@@ -1,0 +1,1565 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "chronic-rule32-evidence",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Preuves cliniques — Maladies chroniques et Règle 32",
+    "en": "Clinical Evidence — Chronic Conditions and Rule 32"
+  },
+  "description": {
+    "fr": "Fiches de synthèse bilingues pour la prise en charge en pharmacie communautaire québécoise des maladies chroniques ciblées par la Règle 32 : dépression majeure, anxiété généralisée, insuffisance cardiaque et coronaropathie, maladie rénale chronique et ostéoporose. Chaque fiche résume les points d’amorçage, de titration, de surveillance, les signaux d’alarme et le counseling prioritaire.",
+    "en": "Bilingual summary cards for Québec community pharmacy management of chronic conditions targeted by Rule 32: major depression, generalized anxiety, heart failure and coronary artery disease, chronic kidney disease, and osteoporosis. Each card covers initiation, titration, monitoring, red flags, and priority counseling."
+  },
+  "disclaimer": {
+    "fr": "Outil de documentation destiné aux pharmacien(ne)s du Québec. Les contenus sont produits automatiquement à partir de lignes directrices et d’articles en accès libre, ne remplacent ni le jugement clinique ni la monographie du fabricant, et doivent être vérifiés par un pharmacien avant toute décision. En cas d’urgence — douleur thoracique, dyspnée sévère, idées suicidaires, convulsions, hémorragie digestive — composer le 911. Pour un avis infirmier non urgent, composer le 811 (Info-Santé).",
+    "en": "Documentation aid for Québec pharmacists. Content is generated automatically from open-access guidelines and literature; it does not replace clinical judgment or the manufacturer’s monograph and must be verified by a pharmacist before any decision. For emergencies — chest pain, severe dyspnea, suicidal thoughts, seizures, gastrointestinal bleeding — call 911. For non-urgent nurse advice, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-09",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Authored clean-room in French and English from Europe PMC and PubMed metadata only (CANMAT 2023, CCS/CHFS (2021-2023), CCS/CAIC 2023, KDIGO 2022-2024, Osteoporosis Canada 2023, and pivotal trials). No proprietary or paywalled prose was reproduced; each citation resolves to a live PubMed E-utilities record.",
+    "lastReviewedAt": "2026-12-09",
+    "sourceAuthority": "Europe PMC / PubMed (NLM) open-access guideline and trial records",
+    "sourceUrls": [
+      "https://pubmed.ncbi.nlm.nih.gov/38711351/",
+      "https://pubmed.ncbi.nlm.nih.gov/33827756/",
+      "https://pubmed.ncbi.nlm.nih.gov/38104631/",
+      "https://pubmed.ncbi.nlm.nih.gov/38490803/",
+      "https://pubmed.ncbi.nlm.nih.gov/36272764/",
+      "https://pubmed.ncbi.nlm.nih.gov/37816527/",
+      "https://pubmed.ncbi.nlm.nih.gov/32970396/",
+      "https://pubmed.ncbi.nlm.nih.gov/36331190/"
+    ]
+  },
+  "items": [
+    {
+      "id": "mdd-first-line-antidepressant",
+      "sourceId": "canmat-2023-mdd",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Dépression majeure — Amorcer un antidépresseur de première intention (CANMAT 2023)",
+        "en": "Major Depression — Starting a First-Line Antidepressant (CANMAT 2023)"
+      },
+      "summary": {
+        "fr": "Chez l’adulte dont le trouble dépressif majeur est confirmé, une échelle validée (PHQ-9) quantifie la sévérité et guide le plan : psychothérapie ou antidépresseur en monothérapie si l’épisode est léger, combinaison des deux s’il est modéré à sévère. Les ISRS, les IRSN, le bupropion, la mirtazapine et la vortioxétine sont les options de première intention. La molécule se choisit selon les effets indésirables, les interactions, les comorbidités et les préférences du patient, puis la réponse est mesurée à 4 puis 8 semaines.",
+        "en": "In adults with confirmed major depressive disorder, a validated scale (PHQ-9) grades severity and shapes the plan: psychotherapy or antidepressant monotherapy for a mild episode, both combined when moderate to severe. SSRIs, SNRIs, bupropion, mirtazapine, and vortioxetine are the first-line options. The agent is chosen on adverse effects, interactions, comorbidity, and patient preference, and response is measured at 4 and 8 weeks."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Mesurer un score de base, puis le répéter : sans mesure, la réponse thérapeutique et l’observance sont surestimées.",
+          "en": "Record a baseline score and repeat it: without measurement, treatment response and adherence are overestimated."
+        },
+        {
+          "fr": "Considérer une réponse insuffisante si l’amélioration est inférieure à 20–25 % après 4 semaines à dose tolérée.",
+          "en": "Consider response inadequate when improvement is under 20–25% after 4 weeks at a tolerated dose."
+        },
+        {
+          "fr": "Prévenir des nausées, de l’insomnie ou de la somnolence selon la molécule, et du délai de 2 à 4 semaines avant l’effet sur l’humeur.",
+          "en": "Warn about nausea, insomnia, or drowsiness depending on the agent, and about the 2- to 4-week delay before mood benefit."
+        },
+        {
+          "fr": "Documenter le risque suicidaire au début du traitement et après chaque changement de dose, surtout avant 25 ans.",
+          "en": "Document suicide risk at treatment start and after each dose change, especially under age 25."
+        }
+      ],
+      "conditions": [
+        "major-depressive-disorder",
+        "depression"
+      ],
+      "medications": [
+        "sertraline",
+        "escitalopram",
+        "fluoxetine",
+        "paroxetine",
+        "venlafaxine",
+        "duloxetine",
+        "bupropion",
+        "mirtazapine",
+        "vortioxetine"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prescription-maladie-chronique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2024-05-06",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "canmat-2023",
+          "authority": "CANMAT / Canadian Journal of Psychiatry",
+          "title": "CANMAT 2023 Update on Clinical Guidelines for Management of Major Depressive Disorder in Adults",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38711351/",
+          "publishedDate": "2024-05-06",
+          "pmid": "38711351",
+          "doi": "10.1177/07067437241245384"
+        },
+        {
+          "id": "cipriani-2018",
+          "authority": "The Lancet",
+          "title": "Comparative efficacy and acceptability of 21 antidepressant drugs for the acute treatment of adults with major depressive disorder: a systematic review and network meta-analysis.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29477251/",
+          "publishedDate": "2018-02-21",
+          "pmid": "29477251",
+          "doi": "10.1016/s0140-6736(17)32802-7"
+        }
+      ]
+    },
+    {
+      "id": "mdd-switch-augment-strategy",
+      "sourceId": "canmat-2023-mdd",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Dépression majeure — Relais ou potentialisation après réponse insuffisante",
+        "en": "Major Depression — Switching or Augmenting After Inadequate Response"
+      },
+      "summary": {
+        "fr": "Avant de modifier la pharmacothérapie, vérifier le diagnostic, l’observance réelle, la dose atteinte, l’usage d’alcool ou de substances et la présence d’une comorbidité non traitée. Si la réponse reste insuffisante après 4 à 8 semaines à dose optimisée, les options sont le relais vers une autre molécule ou la potentialisation par l’aripiprazole, le bupropion, la quétiapine à libération prolongée, le lithium ou la triiodothyronine. Chaque stratégie impose une surveillance propre, notamment électrolytique, thyroïdienne et métabolique.",
+        "en": "Before changing pharmacotherapy, confirm the diagnosis, real adherence, dose reached, alcohol or substance use, and any untreated comorbidity. If response stays inadequate after 4 to 8 weeks at an optimized dose, options are switching to another agent or augmenting with aripiprazole, bupropion, extended-release quetiapine, lithium, or triiodothyronine. Each strategy carries its own monitoring, notably electrolytes, thyroid, and metabolic parameters."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Un « échec » à faible dose n’en est pas un : documenter la dose réelle et la durée avant de conclure.",
+          "en": "A \"failure\" at a low dose is not a failure: document the actual dose and duration before concluding."
+        },
+        {
+          "fr": "Avec le lithium, prévoir créatinine, TSH, calcémie et un dosage sérique; avec la quétiapine, surveiller poids, glycémie et lipides.",
+          "en": "With lithium, plan creatinine, TSH, calcium, and a serum level; with quetiapine, monitor weight, glucose, and lipids."
+        },
+        {
+          "fr": "Ne pas associer deux antidépresseurs sans justification explicite : le risque d’interactions et de mauvaise tolérance augmente.",
+          "en": "Do not combine two antidepressants without an explicit rationale: interaction and tolerability risks rise."
+        }
+      ],
+      "conditions": [
+        "major-depressive-disorder",
+        "treatment-resistant-depression"
+      ],
+      "medications": [
+        "aripiprazole",
+        "bupropion",
+        "quetiapine",
+        "lithium",
+        "liothyronine"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2024-05-06",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "canmat-2023",
+          "authority": "CANMAT / Canadian Journal of Psychiatry",
+          "title": "CANMAT 2023 Update on Clinical Guidelines for Management of Major Depressive Disorder in Adults",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38711351/",
+          "publishedDate": "2024-05-06",
+          "pmid": "38711351",
+          "doi": "10.1177/07067437241245384"
+        }
+      ]
+    },
+    {
+      "id": "antidepressant-tapering-withdrawal",
+      "sourceId": "canmat-2023-mdd",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Arrêt d’un antidépresseur — Décroissance progressive, sevrage ou rechute",
+        "en": "Antidepressant Discontinuation — Gradual Tapering and Withdrawal Versus Relapse"
+      },
+      "summary": {
+        "fr": "Environ trois patients sur dix rapportent au moins un symptôme à l’arrêt d’un antidépresseur, contre environ deux sur dix sous placebo, soit un écart attribuable au médicament d’environ 8 %. Les molécules à demi-vie courte comme la paroxétine et la venlafaxine sont les plus problématiques. Une réduction hyperbolique, par paliers de 10 à 25 % espacés de 2 à 4 semaines et plus lente aux faibles doses, limite les symptômes. La reprise des symptômes dépressifs est fréquente après l’arrêt : maintenir le traitement au moins 6 à 12 mois après la rémission réduit le risque de rechute de moitié environ.",
+        "en": "About three in ten patients report at least one symptom when an antidepressant is stopped, versus about two in ten on placebo, leaving a drug-attributable gap near 8%. Short half-life agents such as paroxetine and venlafaxine are the most troublesome. Hyperbolic tapering, with 10-25% reductions spaced 2-4 weeks apart and slower steps at low doses, limits symptoms. Depressive symptoms commonly return after stopping: continuing treatment at least 6-12 months after remission roughly halves relapse risk."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Distinguer sevrage et rechute : le sevrage débute en quelques jours (étourdissements, paresthésies, irritabilité) et s’atténue; la rechute s’installe sur des semaines.",
+          "en": "Separate withdrawal from relapse: withdrawal starts within days (dizziness, paresthesia, irritability) and fades; relapse builds over weeks."
+        },
+        {
+          "fr": "Ne pas arrêter brutalement un antidépresseur, même après une durée courte, et prévoir un appel de suivi une à deux semaines après chaque palier.",
+          "en": "Never stop an antidepressant abruptly, even after short use, and schedule a follow-up call one to two weeks after each step."
+        },
+        {
+          "fr": "Valider la décision d’arrêt avec le prescripteur lorsque l’épisode était sévère, récurrent ou survenu après 2 ans de traitement.",
+          "en": "Confirm the stop decision with the prescriber when the episode was severe, recurrent, or followed 2 years of treatment."
+        }
+      ],
+      "conditions": [
+        "major-depressive-disorder",
+        "antidepressant-discontinuation"
+      ],
+      "medications": [
+        "paroxetine",
+        "venlafaxine",
+        "sertraline",
+        "escitalopram",
+        "duloxetine"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "demande-consultation"
+      ],
+      "publishedDate": "2024-06-05",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "lancet-psychiatry-2024",
+          "authority": "The Lancet Psychiatry",
+          "title": "Incidence of antidepressant discontinuation symptoms: a systematic review and meta-analysis.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38851198/",
+          "publishedDate": "2024-06-05",
+          "pmid": "38851198",
+          "doi": "10.1016/s2215-0366(24)00133-0"
+        },
+        {
+          "id": "mol-psychiatry-2021",
+          "authority": "Molecular Psychiatry",
+          "title": "Discontinuation of antidepressants after remission with antidepressant medication in major depressive disorder: a systematic review and meta-analysis.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32704061/",
+          "publishedDate": "2020-07-23",
+          "pmid": "32704061",
+          "doi": "10.1038/s41380-020-0843-0"
+        },
+        {
+          "id": "can-pharm-j-2023",
+          "authority": "Canadian Pharmacists Journal",
+          "title": "Antidepressant discontinuation and the role of the pharmacist.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38222887/",
+          "publishedDate": "2023-07-24",
+          "pmid": "38222887",
+          "doi": "10.1177/17151635231188340"
+        }
+      ]
+    },
+    {
+      "id": "antidepressant-hyponatremia-screening",
+      "sourceId": "canmat-2023-mdd",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Antidépresseurs et hyponatrémie — Dépistage ciblé chez la personne âgée",
+        "en": "Antidepressants and Hyponatremia — Targeted Screening in Older Adults"
+      },
+      "summary": {
+        "fr": "L’exposition à un antidépresseur triple environ les probabilités d’hyponatrémie. Les taux d’événements les plus élevés sont observés avec les IRSN (environ 7,4 %), puis les ISRS (environ 5,6 %) et les tricycliques (environ 2,7 %); la mirtazapine est la plus faible (environ 1 %). Les patients de 65 ans et plus, de faible poids, sous diurétique ou avec antécédent de sécrétion inappropriée d’ADH sont les plus à risque. Un contrôle du sodium avant le début, puis 2 à 4 semaines après l’amorçage ou une augmentation de dose, est raisonnable dans ces groupes.",
+        "en": "Antidepressant exposure roughly triples the odds of hyponatremia. Event rates are highest with SNRIs (about 7.4%), then SSRIs (about 5.6%) and tricyclics (about 2.7%); mirtazapine is lowest (about 1%). Patients aged 65 and over, of low body weight, on diuretics, or with prior inappropriate ADH secretion are at greatest risk. A sodium check before starting, then 2-4 weeks after initiation or a dose increase, is reasonable in these groups."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Devant une confusion, des chutes, des céphalées ou des convulsions chez un patient âgé traité, penser à l’hyponatrémie et faire doser le sodium rapidement.",
+          "en": "With confusion, falls, headache, or seizures in a treated older patient, suspect hyponatremia and obtain a sodium level promptly."
+        },
+        {
+          "fr": "Chez un patient déjà hyponatrémique, la mirtazapine est l’option la moins associée au risque selon la méta-analyse, sans être totalement exempte.",
+          "en": "In a patient who is already hyponatremic, mirtazapine carries the lowest associated risk in the meta-analysis, though it is not risk-free."
+        },
+        {
+          "fr": "Réviser les diurétiques et la consommation hydrique avant d’attribuer l’hyponatrémie au seul antidépresseur.",
+          "en": "Review diuretics and fluid intake before attributing hyponatremia to the antidepressant alone."
+        }
+      ],
+      "conditions": [
+        "major-depressive-disorder",
+        "hyponatremia",
+        "geriatrics"
+      ],
+      "medications": [
+        "venlafaxine",
+        "duloxetine",
+        "sertraline",
+        "citalopram",
+        "mirtazapine"
+      ],
+      "relatedBillingActIds": [
+        "laboratoire-prescription-analyse",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2024-02-26",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 540,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "eur-psychiatry-2024",
+          "authority": "European Psychiatry",
+          "title": "The risk of antidepressant-induced hyponatremia: A meta-analysis of antidepressant classes and compounds.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38403888/",
+          "publishedDate": "2024-02-26",
+          "pmid": "38403888",
+          "doi": "10.1192/j.eurpsy.2024.11"
+        },
+        {
+          "id": "canmat-2023",
+          "authority": "CANMAT / Canadian Journal of Psychiatry",
+          "title": "CANMAT 2023 Update on Clinical Guidelines for Management of Major Depressive Disorder in Adults",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38711351/",
+          "publishedDate": "2024-05-06",
+          "pmid": "38711351",
+          "doi": "10.1177/07067437241245384"
+        }
+      ]
+    },
+    {
+      "id": "gad-first-line-pharmacotherapy",
+      "sourceId": "canmat-anxiety",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Anxiété généralisée — Pharmacothérapie de première intention et amorçage prudent",
+        "en": "Generalized Anxiety Disorder — First-Line Pharmacotherapy and Careful Initiation"
+      },
+      "summary": {
+        "fr": "La thérapie cognitivo-comportementale demeure le traitement de première intention du trouble d’anxiété généralisée. Lorsqu’un médicament est indiqué, un ISRS (escitalopram, sertraline, paroxétine) ou un IRSN (venlafaxine à libération prolongée, duloxetine) est privilégié; la prégabaline et le buspirone sont des options de deuxième intention. L’amorçage se fait à faible dose pour limiter l’activation initiale, puis la dose est augmentée après 1 à 2 semaines. La réponse complète peut prendre 8 à 12 semaines.",
+        "en": "Cognitive behavioural therapy remains first-line for generalized anxiety disorder. When medication is indicated, an SSRI (escitalopram, sertraline, paroxetine) or an SNRI (extended-release venlafaxine, duloxetine) is preferred; pregabalin and buspirone are second-line options. Start at a low dose to limit initial activation, then increase after 1-2 weeks. Full response may take 8-12 weeks."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Amorcer l’escitalopram à 5–10 mg ou la sertraline à 25 mg et prévenir d’une activation anxieuse transitoire dans les premiers jours.",
+          "en": "Start escitalopram at 5-10 mg or sertraline at 25 mg and warn about transient anxious activation in the first days."
+        },
+        {
+          "fr": "Éviter la benzodiazépine comme traitement de fond; si elle est utilisée au début, fixer une date d’arrêt dès l’ordonnance.",
+          "en": "Avoid benzodiazepines as maintenance therapy; if used initially, set a stop date on the prescription itself."
+        },
+        {
+          "fr": "Réévaluer à 4–6 semaines avec le GAD-7 et ne conclure à un échec qu’après une dose adéquate et une durée suffisante.",
+          "en": "Reassess at 4-6 weeks with GAD-7 and only call it a failure after an adequate dose and duration."
+        }
+      ],
+      "conditions": [
+        "generalized-anxiety-disorder",
+        "anxiety"
+      ],
+      "medications": [
+        "escitalopram",
+        "sertraline",
+        "paroxetine",
+        "venlafaxine",
+        "duloxetine",
+        "pregabalin",
+        "buspirone"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prescription-maladie-chronique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2014-07-02",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "canmat-anxiety-2014",
+          "authority": "CANMAT / BMC Psychiatry",
+          "title": "Canadian clinical practice guidelines for the management of anxiety, posttraumatic stress and obsessive-compulsive disorders.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25081580/",
+          "publishedDate": "2014-07-02",
+          "pmid": "25081580",
+          "doi": "10.1186/1471-244x-14-s1-s1"
+        },
+        {
+          "id": "expert-opin-2018",
+          "authority": "Expert Opinion on Pharmacotherapy",
+          "title": "Pharmacotherapy for generalized anxiety disorder in adult and pediatric patients: an evidence-based treatment review.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30056792/",
+          "publishedDate": "2018-07-01",
+          "pmid": "30056792",
+          "doi": "10.1080/14656566.2018.1491966"
+        }
+      ]
+    },
+    {
+      "id": "gad-benzodiazepine-deprescribing",
+      "sourceId": "canmat-anxiety",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Benzodiazépines dans l’anxiété — Sevrage structuré et alternatives",
+        "en": "Benzodiazepines in Anxiety — Structured Tapering and Alternatives"
+      },
+      "summary": {
+        "fr": "Les guides internationaux s’accordent : une benzodiazépine ou un agoniste des récepteurs des benzodiazépines ne devrait pas être le traitement de fond d’un trouble anxieux, et son usage devrait rester sous le seuil de quatre semaines. Les risques incluent chutes, troubles cognitifs, dépendance et dépression respiratoire en association avec un opioïde. Le sevrage se planifie : réduction graduelle d’environ 25 % toutes les deux semaines, plus lente vers la fin, avec relais vers une benzodiazépine à demi-vie longue pour les molécules courtes et accompagnement par thérapie cognitivo-comportementale.",
+        "en": "International guidance agrees: a benzodiazepine or benzodiazepine receptor agonist should not be maintenance therapy for an anxiety disorder, and use should stay under four weeks. Risks include falls, cognitive impairment, dependence, and respiratory depression when combined with an opioid. Tapering is planned: gradual reductions of about 25% every two weeks, slower near the end, with a switch to a long half-life benzodiazepine for short-acting agents and concurrent cognitive behavioural therapy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas arrêter une benzodiazépine prise quotidiennement depuis des mois sans plan de sevrage : le risque de convulsions et de sevrage sévère est réel.",
+          "en": "Do not stop a benzodiazepine taken daily for months without a taper plan: seizure and severe withdrawal risk is real."
+        },
+        {
+          "fr": "Calculer l’équivalence en diazépam et documenter le palier suivant avant de remettre la dose au patient.",
+          "en": "Calculate the diazepam equivalent and document the next step before giving the patient the dose."
+        },
+        {
+          "fr": "Coordonner avec le prescripteur et offrir un suivi rapproché; le sevrage réussi s’accompagne souvent d’un traitement de l’anxiété de fond.",
+          "en": "Coordinate with the prescriber and offer close follow-up; successful tapering usually pairs with treatment of the underlying anxiety."
+        }
+      ],
+      "conditions": [
+        "generalized-anxiety-disorder",
+        "benzodiazepine-dependence",
+        "insomnia"
+      ],
+      "medications": [
+        "lorazepam",
+        "clonazepam",
+        "oxazepam",
+        "diazepam",
+        "zopiclone"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "demande-consultation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2024-03-13",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 540,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "eclinicalmedicine-2024",
+          "authority": "eClinicalMedicine",
+          "title": "Prescribing and deprescribing guidance for benzodiazepine and benzodiazepine receptor agonist use in adults with depression, anxiety, and insomnia: an international scoping review.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38516102/",
+          "publishedDate": "2024-03-13",
+          "pmid": "38516102",
+          "doi": "10.1016/j.eclinm.2024.102507"
+        },
+        {
+          "id": "canmat-anxiety-2014",
+          "authority": "CANMAT / BMC Psychiatry",
+          "title": "Canadian clinical practice guidelines for the management of anxiety, posttraumatic stress and obsessive-compulsive disorders.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25081580/",
+          "publishedDate": "2014-07-02",
+          "pmid": "25081580",
+          "doi": "10.1186/1471-244x-14-s1-s1"
+        }
+      ]
+    },
+    {
+      "id": "gad-response-duration-followup",
+      "sourceId": "canmat-anxiety",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Anxiété généralisée — Mesurer la réponse et planifier la durée du traitement",
+        "en": "Generalized Anxiety Disorder — Measuring Response and Planning Treatment Duration"
+      },
+      "summary": {
+        "fr": "Le suivi d’un trouble d’anxiété généralisée s’appuie sur une mesure répétée, le GAD-7, et sur l’évaluation du fonctionnement quotidien. Après l’obtention d’une rémission, le traitement médicamenteux est habituellement poursuivi de 12 à 24 mois, puis retiré lentement. Les rechutes sont fréquentes à l’arrêt et justifient un plan de suivi explicite. L’alcool, la caféine en excès et la mauvaise qualité du sommeil entretiennent les symptômes et doivent être abordés au comptoir.",
+        "en": "Follow-up of generalized anxiety disorder relies on a repeated measure, GAD-7, plus assessment of daily functioning. After remission, medication is usually continued for 12-24 months, then withdrawn slowly. Relapse is common after stopping and warrants an explicit follow-up plan. Alcohol, excess caffeine, and poor sleep sustain symptoms and should be addressed at the counter."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Fixer la prochaine mesure du GAD-7 à la remise du renouvellement, plutôt que d’attendre la prochaine visite médicale.",
+          "en": "Set the next GAD-7 at refill time instead of waiting for the next medical visit."
+        },
+        {
+          "fr": "Prévoir un sevrage progressif sur plusieurs semaines, même après une rémission complète, et prévenir du retour possible de l’anxiété.",
+          "en": "Plan a taper over several weeks even after full remission, and warn about possible return of anxiety."
+        },
+        {
+          "fr": "Signaler au prescripteur toute consommation d’alcool ou de stimulants qui pourrait expliquer une réponse incomplète.",
+          "en": "Flag alcohol or stimulant use to the prescriber when it could explain an incomplete response."
+        }
+      ],
+      "conditions": [
+        "generalized-anxiety-disorder",
+        "anxiety"
+      ],
+      "medications": [
+        "escitalopram",
+        "sertraline",
+        "duloxetine",
+        "pregabalin"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "prolongation-plus-30-jours",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2014-07-02",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "canmat-anxiety-2014",
+          "authority": "CANMAT / BMC Psychiatry",
+          "title": "Canadian clinical practice guidelines for the management of anxiety, posttraumatic stress and obsessive-compulsive disorders.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25081580/",
+          "publishedDate": "2014-07-02",
+          "pmid": "25081580",
+          "doi": "10.1186/1471-244x-14-s1-s1"
+        },
+        {
+          "id": "expert-opin-2018",
+          "authority": "Expert Opinion on Pharmacotherapy",
+          "title": "Pharmacotherapy for generalized anxiety disorder in adult and pediatric patients: an evidence-based treatment review.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30056792/",
+          "publishedDate": "2018-07-01",
+          "pmid": "30056792",
+          "doi": "10.1080/14656566.2018.1491966"
+        }
+      ]
+    },
+    {
+      "id": "hfref-four-pillar-initiation",
+      "sourceId": "ccs-hf",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Insuffisance cardiaque à fraction d’éjection réduite — Amorcer les quatre piliers",
+        "en": "Heart Failure With Reduced Ejection Fraction — Starting the Four Pillars"
+      },
+      "summary": {
+        "fr": "Le traitement de base de l’insuffisance cardiaque à fraction d’éjection réduite repose sur quatre classes : un inhibiteur du système rénine-angiotensine (de préférence sacubitril/valsartan, sinon IECA ou ARA), un bêtabloquant à bénéfice démontré (bisoprolol, carvédilol, métoprolol à libération prolongée ou nébivolol), un antagoniste des récepteurs minéralocorticoïdes et un inhibiteur de SGLT2. Les lignes directrices canadiennes privilégient un amorçage précoce à faibles doses, sans attendre la titration complète d’une classe avant d’introduire la suivante. La tension, la fréquence cardiaque, le potassium et la créatinine se réévaluent 1 à 2 semaines après chaque changement.",
+        "en": "Core therapy for heart failure with reduced ejection fraction rests on four classes: a renin-angiotensin system inhibitor (sacubitril/valsartan preferred, otherwise ACE inhibitor or ARB), an evidence-based beta-blocker (bisoprolol, carvedilol, extended-release metoprolol, or nebivolol), a mineralocorticoid receptor antagonist, and an SGLT2 inhibitor. Canadian guidance favours early low-dose initiation without waiting for full titration of one class before adding the next. Blood pressure, heart rate, potassium, and creatinine are rechecked 1-2 weeks after each change."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Lors d’un passage d’un IECA au sacubitril/valsartan, respecter un intervalle de 36 heures pour éviter un angioedème.",
+          "en": "When switching from an ACE inhibitor to sacubitril/valsartan, observe a 36-hour gap to avoid angioedema."
+        },
+        {
+          "fr": "Interrompre et joindre le prescripteur si la pression systolique est sous 90 mmHg avec symptômes, si le potassium dépasse 5,5 mmol/L ou si la créatinine augmente de plus de 30 %.",
+          "en": "Hold and contact the prescriber if systolic pressure is under 90 mmHg with symptoms, potassium exceeds 5.5 mmol/L, or creatinine rises more than 30%."
+        },
+        {
+          "fr": "Rappeler l’arrêt des anti-inflammatoires non stéroïdiens et la prudence avec les inhibiteurs calciques non dihydropyridiniques.",
+          "en": "Reinforce avoidance of nonsteroidal anti-inflammatory drugs and caution with non-dihydropyridine calcium channel blockers."
+        },
+        {
+          "fr": "Enseigner l’auto-surveillance du poids : une prise de 2 kg en 3 jours ou une orthopnée nouvelle justifie un appel au 811 ou au prescripteur.",
+          "en": "Teach weight self-monitoring: a 2 kg gain in 3 days or new orthopnea warrants a call to 811 or the prescriber."
+        }
+      ],
+      "conditions": [
+        "heart-failure",
+        "reduced-ejection-fraction"
+      ],
+      "medications": [
+        "sacubitril/valsartan",
+        "bisoprolol",
+        "carvedilol",
+        "metoprolol",
+        "spironolactone",
+        "eplerenone",
+        "dapagliflozin",
+        "empagliflozin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle",
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale-multi",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2021-04-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "ccs-chfs-2021",
+          "authority": "Canadian Cardiovascular Society / Canadian Heart Failure Society",
+          "title": "CCS/CHFS Heart Failure Guidelines Update: Defining a New Pharmacologic Standard of Care for Heart Failure With Reduced Ejection Fraction.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33827756/",
+          "publishedDate": "2021-04-01",
+          "pmid": "33827756",
+          "doi": "10.1016/j.cjca.2021.01.017"
+        },
+        {
+          "id": "dapa-hf-2019",
+          "authority": "DAPA-HF Trial / New England Journal of Medicine",
+          "title": "Dapagliflozin in Patients with Heart Failure and Reduced Ejection Fraction.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31535829/",
+          "publishedDate": "2019-09-19",
+          "pmid": "31535829",
+          "doi": "10.1056/nejmoa1911303"
+        },
+        {
+          "id": "emperor-reduced-2020",
+          "authority": "EMPEROR-Reduced Trial / New England Journal of Medicine",
+          "title": "Cardiovascular and Renal Outcomes with Empagliflozin in Heart Failure.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32865377/",
+          "publishedDate": "2020-08-28",
+          "pmid": "32865377",
+          "doi": "10.1056/nejmoa2022190"
+        }
+      ]
+    },
+    {
+      "id": "hf-sglt2-counseling-renal",
+      "sourceId": "ccs-hf",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Inhibiteurs SGLT2 en insuffisance cardiaque — Counseling et suivi rénal",
+        "en": "SGLT2 Inhibitors in Heart Failure — Counseling and Renal Follow-Up"
+      },
+      "summary": {
+        "fr": "Les inhibiteurs de SGLT2 réduisent les hospitalisations et la mortalité cardiovasculaire dans l’insuffisance cardiaque, y compris en présence d’une maladie rénale chronique. Une baisse initiale du débit de filtration glomérulaire de 3 à 5 mL/min/1,73 m² est attendue et ne justifie pas l’arrêt. Le counseling couvre l’hydratation, la suspension temporaire lors d’une maladie aiguë ou d’une chirurgie, l’hygiène génitale pour prévenir les mycoses, et les signes d’acidocétose euglycémique (nausées, douleur abdominale, dyspnée).",
+        "en": "SGLT2 inhibitors reduce hospitalizations and cardiovascular mortality in heart failure, including with chronic kidney disease. An initial glomerular filtration rate dip of 3-5 mL/min/1.73 m² is expected and does not justify stopping. Counseling covers hydration, temporary holds during acute illness or surgery, genital hygiene to prevent mycotic infections, and signs of euglycemic ketoacidosis (nausea, abdominal pain, dyspnea)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas cesser l’inhibiteur de SGLT2 sur une baisse isolée du DFGe : réévaluer plutôt après 2 à 4 semaines.",
+          "en": "Do not stop the SGLT2 inhibitor for an isolated eGFR dip: reassess after 2-4 weeks instead."
+        },
+        {
+          "fr": "Suspendre le médicament en cas de jeûne prolongé, de déshydratation, de sepsis ou avant une chirurgie, selon le protocole local.",
+          "en": "Hold the drug during prolonged fasting, dehydration, sepsis, or before surgery, per local protocol."
+        },
+        {
+          "fr": "Devant des nausées avec douleur abdominale ou une respiration acidosique, orienter rapidement : l’acidocétose peut survenir sans hyperglycémie marquée.",
+          "en": "With nausea plus abdominal pain or acidotic breathing, escalate promptly: ketoacidosis can occur without marked hyperglycemia."
+        }
+      ],
+      "conditions": [
+        "heart-failure",
+        "chronic-kidney-disease",
+        "type-2-diabetes"
+      ],
+      "medications": [
+        "dapagliflozin",
+        "empagliflozin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2019-09-19",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 540,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "dapa-hf-2019",
+          "authority": "DAPA-HF Trial / New England Journal of Medicine",
+          "title": "Dapagliflozin in Patients with Heart Failure and Reduced Ejection Fraction.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31535829/",
+          "publishedDate": "2019-09-19",
+          "pmid": "31535829",
+          "doi": "10.1056/nejmoa1911303"
+        },
+        {
+          "id": "ccs-chfs-2021",
+          "authority": "Canadian Cardiovascular Society / Canadian Heart Failure Society",
+          "title": "CCS/CHFS Heart Failure Guidelines Update: Defining a New Pharmacologic Standard of Care for Heart Failure With Reduced Ejection Fraction.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33827756/",
+          "publishedDate": "2021-04-01",
+          "pmid": "33827756",
+          "doi": "10.1016/j.cjca.2021.01.017"
+        }
+      ]
+    },
+    {
+      "id": "hfpef-hfmref-sglt2-congestion",
+      "sourceId": "ccs-hf",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Insuffisance cardiaque à fraction d’éjection préservée ou modérément réduite — Cibler la congestion et les comorbidités",
+        "en": "Heart Failure With Preserved or Mildly Reduced Ejection Fraction — Targeting Congestion and Comorbidities"
+      },
+      "summary": {
+        "fr": "Dans l’insuffisance cardiaque à fraction d’éjection préservée ou modérément réduite, aucun médicament n’a démontré la même ampleur de bénéfice que dans la forme à fraction réduite, mais un inhibiteur de SGLT2 réduit les hospitalisations et la décongestion reste la priorité symptomatique. Le diurétique de l’anse se titre à la dose minimale efficace selon les symptômes, le poids et la pression artérielle. Le contrôle de l’hypertension, de la fibrillation auriculaire, de la maladie rénale, de l’obésité et de l’apnée du sommeil fait partie intégrante de la prise en charge.",
+        "en": "In heart failure with preserved or mildly reduced ejection fraction, no drug has shown the same magnitude of benefit as in the reduced form, but an SGLT2 inhibitor reduces hospitalizations and decongestion remains the symptomatic priority. Loop diuretic dosing is titrated to the lowest effective dose based on symptoms, weight, and blood pressure. Managing hypertension, atrial fibrillation, kidney disease, obesity, and sleep apnea is integral to care."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Un inhibiteur de SGLT2 est l’ajout médicamenteux le mieux appuyé dans cette population, indépendamment du diabète.",
+          "en": "An SGLT2 inhibitor is the best-supported medication addition in this population, independent of diabetes."
+        },
+        {
+          "fr": "Ajuster le diurétique selon les symptômes et le poids, en surveillant créatinine, sodium et potassium.",
+          "en": "Adjust the diuretic to symptoms and weight while monitoring creatinine, sodium, and potassium."
+        },
+        {
+          "fr": "Une dyspnée de repos, une orthopnée marquée ou une désaturation impose une évaluation urgente (911 si détresse).",
+          "en": "Dyspnea at rest, marked orthopnea, or desaturation requires urgent assessment (911 if distress)."
+        }
+      ],
+      "conditions": [
+        "heart-failure",
+        "preserved-ejection-fraction"
+      ],
+      "medications": [
+        "dapagliflozin",
+        "empagliflozin",
+        "furosemide",
+        "spironolactone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle",
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2023-05-09",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "ccs-chfs-2023",
+          "authority": "Canadian Cardiovascular Society / Canadian Heart Failure Society",
+          "title": "Canadian Cardiovascular Society-Canadian Heart Failure Society Focused Clinical Practice Update of Patients With Differing Heart Failure Phenotypes.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37169222/",
+          "publishedDate": "2023-05-09",
+          "pmid": "37169222",
+          "doi": "10.1016/j.cjca.2023.04.022"
+        },
+        {
+          "id": "ccs-chfs-2021",
+          "authority": "Canadian Cardiovascular Society / Canadian Heart Failure Society",
+          "title": "CCS/CHFS Heart Failure Guidelines Update: Defining a New Pharmacologic Standard of Care for Heart Failure With Reduced Ejection Fraction.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33827756/",
+          "publishedDate": "2021-04-01",
+          "pmid": "33827756",
+          "doi": "10.1016/j.cjca.2021.01.017"
+        }
+      ]
+    },
+    {
+      "id": "hf-post-discharge-pharmacist",
+      "sourceId": "ccs-hf",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Après une hospitalisation pour insuffisance cardiaque — Relais pharmacien dans les 7 jours",
+        "en": "After a Heart Failure Hospitalization — Pharmacist Follow-Up Within 7 Days"
+      },
+      "summary": {
+        "fr": "La période qui suit une hospitalisation pour insuffisance cardiaque concentre les risques de décompensation et d’erreurs médicamenteuses. Une prise en charge structurée par le pharmacien, incluant la réconciliation des médicaments, l’éducation et l’optimisation du traitement, est associée à moins d’hospitalisations dans la littérature. Dans les sept jours, il faut vérifier les symptômes, le poids, la pression artérielle, le plan de diurétique, la reprise des quatre classes et les analyses récentes. Cette visite est aussi l’occasion d’enseigner les signaux d’alerte et le moment de consulter.",
+        "en": "The period after a heart failure hospitalization concentrates decompensation and medication-error risk. Structured pharmacist care, including medication reconciliation, education, and therapy optimization, is associated with fewer hospitalizations in the literature. Within seven days, verify symptoms, weight, blood pressure, the diuretic plan, restarting of the four classes, and recent labs. This visit is also the moment to teach warning signs and when to seek care."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Comparer la liste de sortie à la liste réelle du patient : doubles doses, médicaments suspendus et formes modifiées sont fréquents.",
+          "en": "Compare the discharge list with the patient’s actual list: double doses, held drugs, and changed formulations are common."
+        },
+        {
+          "fr": "Vérifier que le diurétique de l’anse a une dose de secours écrite et que le patient sait quand l’utiliser.",
+          "en": "Ensure the loop diuretic has a written rescue dose and that the patient knows when to use it."
+        },
+        {
+          "fr": "Planifier un appel ou une visite à 7 jours et documenter le poids de référence post-hospitalisation.",
+          "en": "Schedule a call or visit at 7 days and document the post-discharge baseline weight."
+        }
+      ],
+      "conditions": [
+        "heart-failure",
+        "care-transition"
+      ],
+      "medications": [
+        "furosemide",
+        "sacubitril/valsartan",
+        "bisoprolol",
+        "spironolactone",
+        "dapagliflozin"
+      ],
+      "relatedBillingActIds": [
+        "post-hospitalisation",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2021-07-08",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 540,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "esc-hf-2021",
+          "authority": "ESC Heart Failure",
+          "title": "The evidence for pharmacist care in outpatients with heart failure: a systematic review and meta-analysis.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/34240570/",
+          "publishedDate": "2021-07-08",
+          "pmid": "34240570",
+          "doi": "10.1002/ehf2.13508"
+        },
+        {
+          "id": "ccs-chfs-2021",
+          "authority": "Canadian Cardiovascular Society / Canadian Heart Failure Society",
+          "title": "CCS/CHFS Heart Failure Guidelines Update: Defining a New Pharmacologic Standard of Care for Heart Failure With Reduced Ejection Fraction.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33827756/",
+          "publishedDate": "2021-04-01",
+          "pmid": "33827756",
+          "doi": "10.1016/j.cjca.2021.01.017"
+        }
+      ]
+    },
+    {
+      "id": "acs-dual-antiplatelet-duration",
+      "sourceId": "ccs-antiplatelet",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Syndrome coronarien aigu — Durée de la bithérapie antiplaquettaire et risque hémorragique",
+        "en": "Acute Coronary Syndrome — Dual Antiplatelet Duration and Bleeding Risk"
+      },
+      "summary": {
+        "fr": "Après un syndrome coronarien aigu traité par intervention, la bithérapie antiplaquettaire associe l’acide acétylsalicylique à faible dose à un inhibiteur de P2Y12, généralement pendant 12 mois. Chez les patients à haut risque hémorragique, une durée d’un mois suivie d’un antiplaquettaire unique est une option documentée. L’aspirine est poursuivie à long terme. Un inhibiteur de la pompe à protons est ajouté en présence de facteurs de risque digestifs. Toute interruption pour un geste dentaire ou une chirurgie se discute avec le prescripteur, jamais sur simple demande du patient.",
+        "en": "After an acute coronary syndrome treated with intervention, dual antiplatelet therapy pairs low-dose acetylsalicylic acid with a P2Y12 inhibitor, generally for 12 months. In patients at high bleeding risk, one month followed by single antiplatelet therapy is a documented option. Aspirin continues long term. A proton pump inhibitor is added when gastrointestinal risk factors are present. Any interruption for dental work or surgery is discussed with the prescriber, never on patient request alone."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Une hémorragie digestive (méléna, hématémèse) ou une céphalée brutale sous bithérapie impose une évaluation urgente, voire le 911.",
+          "en": "Gastrointestinal bleeding (melena, hematemesis) or sudden severe headache on dual therapy requires urgent assessment, possibly 911."
+        },
+        {
+          "fr": "Ne pas substituer le ticagrélor ou le prasugrel par du clopidogrel sans ordonnance : la puissance antiplaquettaire diffère.",
+          "en": "Do not substitute ticagrelor or prasugrel with clopidogrel without a prescription: antiplatelet potency differs."
+        },
+        {
+          "fr": "Vérifier l’observance et les oublis de dose, fréquents et associés à un risque de thrombose de stent.",
+          "en": "Check adherence and missed doses, which are common and linked to stent thrombosis risk."
+        }
+      ],
+      "conditions": [
+        "acute-coronary-syndrome",
+        "coronary-artery-disease"
+      ],
+      "medications": [
+        "acetylsalicylic-acid",
+        "ticagrelor",
+        "prasugrel",
+        "clopidogrel",
+        "pantoprazole"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie",
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-10-29",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "ccs-caic-2023",
+          "authority": "Canadian Cardiovascular Society / Canadian Association of Interventional Cardiology",
+          "title": "Canadian Cardiovascular Society/Canadian Association of Interventional Cardiology 2023 Focused Update of the Guidelines for the Use of Antiplatelet Therapy.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38104631/",
+          "publishedDate": "2023-10-29",
+          "pmid": "38104631",
+          "doi": "10.1016/j.cjca.2023.10.013"
+        }
+      ]
+    },
+    {
+      "id": "cad-statin-secondary-prevention",
+      "sourceId": "ccs-lipid",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Coronaropathie — Statine de haute intensité et cible de LDL-C",
+        "en": "Coronary Artery Disease — High-Intensity Statin and LDL-C Target"
+      },
+      "summary": {
+        "fr": "En prévention secondaire, la cible canadienne est un LDL-C inférieur à 1,8 mmol/L, accompagné d’une réduction d’au moins 50 % par rapport au niveau de base. Une statine de haute intensité (atorvastatine 40 à 80 mg ou rosuvastatine 20 à 40 mg) constitue le socle; si la cible n’est pas atteinte, l’ézétimibe puis un inhibiteur de PCSK9 sont ajoutés. Une ALT de base est raisonnable, et les douleurs musculaires doivent être caractérisées avant de conclure à une myopathie. La Lipoprotéine(a) se mesure une fois dans la vie.",
+        "en": "In secondary prevention, the Canadian target is LDL-C below 1.8 mmol/L with at least a 50% reduction from baseline. A high-intensity statin (atorvastatin 40-80 mg or rosuvastatin 20-40 mg) is the foundation; if the target is missed, ezetimibe and then a PCSK9 inhibitor are added. A baseline ALT is reasonable, and muscle pain should be characterized before concluding myopathy. Lipoprotein(a) is measured once in a lifetime."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Documenter le LDL-C de base et le contrôle à 3 mois : sans chiffres, l’intensification n’est jamais déclenchée.",
+          "en": "Document baseline LDL-C and the 3-month check: without numbers, intensification never gets triggered."
+        },
+        {
+          "fr": "Devant des myalgies, éliminer les autres causes et vérifier la CK avant d’arrêter la statine; une réintroduction à dose plus faible ou espacée est souvent possible.",
+          "en": "With myalgia, rule out other causes and check CK before stopping the statin; lower-dose or alternate-day rechallenge is often feasible."
+        },
+        {
+          "fr": "Rappeler que la statine se prend de façon continue : l’arrêt fait remonter le LDL-C en quelques semaines.",
+          "en": "Reinforce continuous statin use: stopping raises LDL-C within weeks."
+        }
+      ],
+      "conditions": [
+        "coronary-artery-disease",
+        "dyslipidemia",
+        "secondary-prevention"
+      ],
+      "medications": [
+        "atorvastatin",
+        "rosuvastatin",
+        "ezetimibe",
+        "evolocumab",
+        "alirocumab"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "laboratoire-prescription-analyse",
+        "prolongation-plus-30-jours"
+      ],
+      "publishedDate": "2021-03-26",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "ccs-lipid-2021",
+          "authority": "Canadian Cardiovascular Society",
+          "title": "2021 Canadian Cardiovascular Society Guidelines for the Management of Dyslipidemia for the Prevention of Cardiovascular Disease in Adults.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33781847/",
+          "publishedDate": "2021-03-26",
+          "pmid": "33781847",
+          "doi": "10.1016/j.cjca.2021.03.016"
+        }
+      ]
+    },
+    {
+      "id": "ckd-staging-referral-criteria",
+      "sourceId": "kdigo-ckd",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Maladie rénale chronique — Stadification par DFGe et albuminurie, et critères de référence",
+        "en": "Chronic Kidney Disease — Staging by eGFR and Albuminuria, and Referral Criteria"
+      },
+      "summary": {
+        "fr": "La maladie rénale chronique se définit par une anomalie rénale ou un DFGe inférieur à 60 mL/min/1,73 m² persistant plus de trois mois. La stadification combine le DFGe (G1 à G5) et le ratio albumine/créatinine urinaire (A1 à A3), car l’albuminurie prédit la progression et les événements cardiovasculaires autant que le DFGe. Une confirmation par cystatine C est utile lorsque le DFGe calculé par créatinine est peu fiable (masse musculaire extrême, amputation, cirrhose). Une référence en néphrologie est justifiée notamment si le DFGe est sous 30, si l’albuminurie atteint 30 mg/mmol ou plus, ou si la fonction décline rapidement.",
+        "en": "Chronic kidney disease is defined by a kidney abnormality or an eGFR below 60 mL/min/1.73 m² persisting over three months. Staging combines eGFR (G1-G5) with the urine albumin-to-creatinine ratio (A1-A3), because albuminuria predicts progression and cardiovascular events as much as eGFR. Cystatin C confirmation helps when creatinine-based eGFR is unreliable (extreme muscle mass, amputation, cirrhosis). Nephrology referral is justified notably when eGFR is under 30, albuminuria reaches 30 mg/mmol or more, or function declines rapidly."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas stadifier sur une seule créatinine : exiger une confirmation à plus de trois mois et une bandelette ou un ratio albumine/créatinine.",
+          "en": "Do not stage on a single creatinine: require confirmation beyond three months plus a dipstick or albumin-to-creatinine ratio."
+        },
+        {
+          "fr": "Un DFGe qui chute de plus de 5 mL/min/1,73 m² en un an, un potassium persistant au-dessus de 5,5 mmol/L ou une hypertension résistante motivent une référence.",
+          "en": "An eGFR falling more than 5 mL/min/1.73 m² per year, persistent potassium above 5.5 mmol/L, or resistant hypertension warrants referral."
+        },
+        {
+          "fr": "Utiliser le DFGe (et non la créatinine seule) pour adapter les doses, en documentant l’équation employée.",
+          "en": "Use eGFR (not creatinine alone) to adjust doses, documenting which equation was used."
+        }
+      ],
+      "conditions": [
+        "chronic-kidney-disease",
+        "albuminuria"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale-multi",
+        "laboratoire-prescription-analyse",
+        "demande-consultation"
+      ],
+      "publishedDate": "2024-04-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "kdigo-ckd-2024",
+          "authority": "KDIGO / Kidney International",
+          "title": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38490803/",
+          "publishedDate": "2024-04-01",
+          "pmid": "38490803",
+          "doi": "10.1016/j.kint.2023.10.018"
+        },
+        {
+          "id": "kdigo-ckd-exec-2024",
+          "authority": "KDIGO / Kidney International",
+          "title": "Executive summary of the KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease: known knowns and known unknowns.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38519239/",
+          "publishedDate": "2024-04-01",
+          "pmid": "38519239",
+          "doi": "10.1016/j.kint.2023.10.016"
+        }
+      ]
+    },
+    {
+      "id": "ckd-raasi-sglt2-progression",
+      "sourceId": "kdigo-ckd",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Maladie rénale chronique — Ralentir la progression avec IECA/ARA et inhibiteur de SGLT2",
+        "en": "Chronic Kidney Disease — Slowing Progression With ACEi/ARB and SGLT2 Inhibitors"
+      },
+      "summary": {
+        "fr": "Chez l’adulte avec maladie rénale chronique et albuminurie, un inhibiteur de l’enzyme de conversion ou un antagoniste des récepteurs de l’angiotensine réduit la progression, surtout lorsque l’albuminurie est significative. Un inhibiteur de SGLT2 est recommandé en présence d’une albuminurie ou d’une insuffisance cardiaque, avec ou sans diabète, et son bénéfice persiste à un DFGe d’au moins 20 mL/min/1,73 m². Une hausse modérée de créatinine (jusqu’à 30 %) après l’amorçage est attendue. Potassium et créatinine se contrôlent 2 à 4 semaines après chaque introduction ou augmentation.",
+        "en": "In adults with chronic kidney disease and albuminuria, an ACE inhibitor or angiotensin receptor blocker slows progression, especially when albuminuria is significant. An SGLT2 inhibitor is recommended with albuminuria or heart failure, with or without diabetes, and benefit persists down to an eGFR of at least 20 mL/min/1.73 m². A moderate creatinine rise (up to 30%) after initiation is expected. Potassium and creatinine are checked 2-4 weeks after each start or increase."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas arrêter l’IECA/ARA sur une hausse de créatinine inférieure à 30 %, sans hyperkaliémie : réévaluer plutôt.",
+          "en": "Do not stop the ACEi/ARB for a creatinine rise under 30% without hyperkalemia: reassess instead."
+        },
+        {
+          "fr": "Suspendre temporairement IECA/ARA, SGLT2 et diurétiques lors d’une gastro-entérite ou d’une déshydratation, puis réintroduire.",
+          "en": "Temporarily hold ACEi/ARB, SGLT2 inhibitors, and diuretics during gastroenteritis or dehydration, then restart."
+        },
+        {
+          "fr": "Éviter les anti-inflammatoires non stéroïdiens, surtout en trithérapie avec un IECA/ARA et un diurétique.",
+          "en": "Avoid nonsteroidal anti-inflammatory drugs, especially in triple therapy with an ACEi/ARB and a diuretic."
+        }
+      ],
+      "conditions": [
+        "chronic-kidney-disease",
+        "albuminuria",
+        "heart-failure"
+      ],
+      "medications": [
+        "ramipril",
+        "perindopril",
+        "losartan",
+        "valsartan",
+        "dapagliflozin",
+        "empagliflozin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2024-04-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "kdigo-ckd-2024",
+          "authority": "KDIGO / Kidney International",
+          "title": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38490803/",
+          "publishedDate": "2024-04-01",
+          "pmid": "38490803",
+          "doi": "10.1016/j.kint.2023.10.018"
+        },
+        {
+          "id": "dapa-ckd-2020",
+          "authority": "DAPA-CKD Trial / New England Journal of Medicine",
+          "title": "Dapagliflozin in Patients with Chronic Kidney Disease.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32970396/",
+          "publishedDate": "2020-09-24",
+          "pmid": "32970396",
+          "doi": "10.1056/nejmoa2024816"
+        },
+        {
+          "id": "empa-kidney-2023",
+          "authority": "EMPA-KIDNEY Trial / New England Journal of Medicine",
+          "title": "Empagliflozin in Patients with Chronic Kidney Disease.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36331190/",
+          "publishedDate": "2022-11-04",
+          "pmid": "36331190",
+          "doi": "10.1056/nejmoa2204233"
+        }
+      ]
+    },
+    {
+      "id": "ckd-finerenone-potassium",
+      "sourceId": "kdigo-ckd",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Maladie rénale chronique avec diabète de type 2 — Finérénone et surveillance du potassium",
+        "en": "Chronic Kidney Disease With Type 2 Diabetes — Finerenone and Potassium Monitoring"
+      },
+      "summary": {
+        "fr": "La finérénone, antagoniste non stéroïdien des récepteurs minéralocorticoïdes, réduit la progression rénale et les événements cardiovasculaires chez les patients diabétiques de type 2 avec maladie rénale chronique et albuminurie, en ajout à un IECA ou ARA toléré. Le potassium et le DFGe se mesurent avant l’amorçage, à 4 semaines, puis périodiquement. Le médicament est retenu si le potassium dépasse 5,5 mmol/L et repris à dose réduite après correction. Les inhibiteurs puissants du CYP3A4, comme la clarithromycine ou l’itraconazole, sont à éviter, et l’association avec un autre antagoniste minéralocorticoïde n’a pas sa place.",
+        "en": "Finerenone, a nonsteroidal mineralocorticoid receptor antagonist, reduces kidney progression and cardiovascular events in type 2 diabetes with chronic kidney disease and albuminuria, added to a tolerated ACE inhibitor or ARB. Potassium and eGFR are measured before starting, at 4 weeks, then periodically. The drug is held if potassium exceeds 5.5 mmol/L and resumed at a reduced dose after correction. Strong CYP3A4 inhibitors such as clarithromycin or itraconazole should be avoided, and combining it with another mineralocorticoid antagonist has no place."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier le potassium avant chaque ajustement : une hyperkaliémie même modérée change la conduite.",
+          "en": "Check potassium before each adjustment: even moderate hyperkalemia changes management."
+        },
+        {
+          "fr": "Dépister les inhibiteurs puissants du CYP3A4 dans l’ordonnance et les produits en vente libre avant de délivrer.",
+          "en": "Screen the prescription and over-the-counter products for strong CYP3A4 inhibitors before dispensing."
+        },
+        {
+          "fr": "Ne pas associer finérénone et spironolactone ou eplérénone : le risque d’hyperkaliémie s’additionne.",
+          "en": "Do not combine finerenone with spironolactone or eplerenone: hyperkalemia risk adds up."
+        }
+      ],
+      "conditions": [
+        "chronic-kidney-disease",
+        "type-2-diabetes",
+        "albuminuria"
+      ],
+      "medications": [
+        "finerenone",
+        "ramipril",
+        "losartan"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale-multi",
+        "laboratoire-prescription-analyse",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2021-08-28",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 540,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "fidelio-dkd-2021",
+          "authority": "FIDELIO-DKD Trial / New England Journal of Medicine",
+          "title": "Cardiovascular Events with Finerenone in Kidney Disease and Type 2 Diabetes.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/34449181/",
+          "publishedDate": "2021-08-28",
+          "pmid": "34449181",
+          "doi": "10.1056/nejmoa2110956"
+        },
+        {
+          "id": "kdigo-ckd-2024",
+          "authority": "KDIGO / Kidney International",
+          "title": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38490803/",
+          "publishedDate": "2024-04-01",
+          "pmid": "38490803",
+          "doi": "10.1016/j.kint.2023.10.018"
+        }
+      ]
+    },
+    {
+      "id": "ckd-metformin-renal-dosing",
+      "sourceId": "kdigo-ckd",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Metformine et maladie rénale chronique — Ajustement selon le DFGe",
+        "en": "Metformin and Chronic Kidney Disease — Dosing by eGFR"
+      },
+      "summary": {
+        "fr": "La metformine reste utilisable chez plusieurs patients avec maladie rénale chronique, mais la dose dépend du débit de filtration glomérulaire estimé. Au-dessus de 45 mL/min/1,73 m², la dose habituelle est permise. Entre 30 et 44, la dose maximale est réduite de moitié et la fonction rénale réévaluée tous les 3 à 6 mois. Sous 30, la metformine est cessée. Le médicament est suspendu lors d’une maladie aiguë, d’une déshydratation ou avant un examen avec produit de contraste, puis réintroduit après stabilisation. Une carence en vitamine B12 est possible avec un usage prolongé.",
+        "en": "Metformin remains usable in many patients with chronic kidney disease, but the dose depends on estimated glomerular filtration rate. Above 45 mL/min/1.73 m², the usual dose is allowed. Between 30 and 44, the maximum dose is halved and kidney function rechecked every 3-6 months. Below 30, metformin is stopped. It is held during acute illness, dehydration, or before contrast imaging, then restarted after stabilization. Vitamin B12 deficiency is possible with prolonged use."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas calculer la dose à partir de la créatinine sérique seule : utiliser le DFGe et la tendance.",
+          "en": "Do not calculate the dose from serum creatinine alone: use eGFR and its trend."
+        },
+        {
+          "fr": "Enseigner la règle du « jour de maladie » : suspendre la metformine si vomissements, diarrhée ou apport hydrique insuffisant.",
+          "en": "Teach the sick-day rule: hold metformin with vomiting, diarrhea, or poor fluid intake."
+        },
+        {
+          "fr": "Devant une acidose lactique suspectée (douleur abdominale, hyperventilation, confusion), diriger vers l’urgence sans délai.",
+          "en": "With suspected lactic acidosis (abdominal pain, hyperventilation, confusion), send to the emergency department without delay."
+        }
+      ],
+      "conditions": [
+        "type-2-diabetes",
+        "chronic-kidney-disease"
+      ],
+      "medications": [
+        "metformin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "laboratoire-prescription-analyse",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2022-11-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "kdigo-dm-2022",
+          "authority": "KDIGO / Kidney International",
+          "title": "KDIGO 2022 Clinical Practice Guideline for Diabetes Management in Chronic Kidney Disease.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36272764/",
+          "publishedDate": "2022-11-01",
+          "pmid": "36272764",
+          "doi": "10.1016/j.kint.2022.06.008"
+        },
+        {
+          "id": "kdigo-ckd-2024",
+          "authority": "KDIGO / Kidney International",
+          "title": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38490803/",
+          "publishedDate": "2024-04-01",
+          "pmid": "38490803",
+          "doi": "10.1016/j.kint.2023.10.018"
+        }
+      ]
+    },
+    {
+      "id": "ckd-nephrotoxic-medication-review",
+      "sourceId": "kdigo-ckd",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Maladie rénale chronique — Revue des médicaments néphrotoxiques et adaptation posologique",
+        "en": "Chronic Kidney Disease — Reviewing Nephrotoxic Drugs and Dose Adjustment"
+      },
+      "summary": {
+        "fr": "Le pharmacien occupe une position clé pour retarder la progression rénale : réviser chaque ordonnance selon le DFGe, retirer les médicaments dont le rapport bénéfice-risque devient défavorable et éviter les associations néphrotoxiques. Les anti-inflammatoires non stéroïdiens, y compris en vente libre, sont à proscrire en usage chronique. La trilogie IECA/ARA, diurétique et anti-inflammatoire augmente le risque d’insuffisance rénale aiguë. Les produits de contraste, certains antibiotiques et les suppléments de plantes méritent une validation avant utilisation, et chaque recommandation doit être consignée au dossier.",
+        "en": "The pharmacist is well placed to delay kidney progression: review every prescription against eGFR, remove drugs whose benefit-risk balance turns unfavourable, and avoid nephrotoxic combinations. Nonsteroidal anti-inflammatory drugs, including over-the-counter products, should be avoided for chronic use. The ACEi/ARB, diuretic, and NSAID triad raises acute kidney injury risk. Contrast agents, certain antibiotics, and herbal supplements deserve validation before use, and every recommendation should be documented."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Poser la question des anti-inflammatoires en vente libre à chaque renouvellement : la consommation est souvent invisible au dossier.",
+          "en": "Ask about over-the-counter anti-inflammatory use at every refill: consumption is often invisible in the chart."
+        },
+        {
+          "fr": "Adapter les doses des médicaments à marge thérapeutique étroite (digoxine, lithium, certains antibiotiques) au DFGe actuel.",
+          "en": "Adjust narrow-therapeutic-index drugs (digoxin, lithium, some antibiotics) to current eGFR."
+        },
+        {
+          "fr": "Documenter la recommandation et la transmettre au prescripteur plutôt que de laisser le patient gérer seul un arrêt.",
+          "en": "Document the recommendation and send it to the prescriber rather than leaving the patient to manage a stop alone."
+        }
+      ],
+      "conditions": [
+        "chronic-kidney-disease",
+        "polypharmacy",
+        "nephrotoxicity"
+      ],
+      "medications": [
+        "ibuprofen",
+        "naproxen",
+        "digoxin",
+        "lithium",
+        "metformin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "demande-consultation",
+        "prise-en-charge-chronique-champ-additionnel"
+      ],
+      "publishedDate": "2025-06-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "ajhp-primer-2025",
+          "authority": "American Society of Health-System Pharmacists / AJHP",
+          "title": "KDIGO 2024 clinical practice guideline on evaluation and management of chronic kidney disease: A primer on what pharmacists need to know.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40197825/",
+          "publishedDate": "2025-06-01",
+          "pmid": "40197825",
+          "doi": "10.1093/ajhp/zxaf044"
+        },
+        {
+          "id": "kdigo-ckd-2024",
+          "authority": "KDIGO / Kidney International",
+          "title": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38490803/",
+          "publishedDate": "2024-04-01",
+          "pmid": "38490803",
+          "doi": "10.1016/j.kint.2023.10.018"
+        }
+      ]
+    },
+    {
+      "id": "osteoporosis-risk-stratification",
+      "sourceId": "osteoporosis-canada",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Ostéoporose — Stratifier le risque de fracture avant de choisir un traitement",
+        "en": "Osteoporosis — Stratifying Fracture Risk Before Choosing Treatment"
+      },
+      "summary": {
+        "fr": "La décision de traiter repose sur le risque absolu de fracture à 10 ans, estimé par FRAX avec ou sans densitométrie, et sur la présence d’une fracture de fragilité antérieure. Le risque très élevé correspond notamment à une fracture récente (moins de deux ans), à des fractures multiples, à une fracture survenant malgré un traitement, à une densité minérale osseuse très basse ou à une corticothérapie prolongée. Les mesures de base restent le calcium alimentaire et la supplémentation pour atteindre 1 000 à 1 200 mg par jour au total, la vitamine D à 800 à 1 000 UI par jour, l’exercice en charge, et la réduction du tabac et de l’alcool.",
+        "en": "The decision to treat rests on absolute 10-year fracture risk, estimated with FRAX with or without bone densitometry, plus any prior fragility fracture. Very high risk includes a recent fracture (under two years), multiple fractures, a fracture despite treatment, very low bone mineral density, or prolonged glucocorticoid use. Basics remain dietary calcium plus supplementation to reach 1,000-1,200 mg per day in total, vitamin D 800-1,000 IU per day, weight-bearing exercise, and reduced tobacco and alcohol use."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Relever la taille annuellement : une perte de 4 cm ou plus évoque une fracture vertébrale et justifie une imagerie.",
+          "en": "Measure height yearly: a loss of 4 cm or more suggests vertebral fracture and warrants imaging."
+        },
+        {
+          "fr": "Vérifier l’apport calcique réel avant d’ajouter un supplément : l’excès n’apporte pas de bénéfice supplémentaire.",
+          "en": "Check actual calcium intake before adding a supplement: excess brings no additional benefit."
+        },
+        {
+          "fr": "Une fracture de fragilité après 50 ans change le seuil thérapeutique, même avec une densité minérale osseuse limite.",
+          "en": "A fragility fracture after age 50 changes the treatment threshold, even with borderline bone mineral density."
+        }
+      ],
+      "conditions": [
+        "osteoporosis",
+        "fracture-prevention"
+      ],
+      "medications": [
+        "calcium-carbonate",
+        "cholecalciferol",
+        "alendronate",
+        "risedronate",
+        "zoledronic-acid"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prescription-maladie-chronique",
+        "prolongation-plus-30-jours"
+      ],
+      "publishedDate": "2023-10-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "osteoporosis-canada-2023",
+          "authority": "Osteoporosis Canada / CMAJ",
+          "title": "Clinical practice guideline for management of osteoporosis and fracture prevention in Canada: 2023 update.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37816527/",
+          "publishedDate": "2023-10-01",
+          "pmid": "37816527",
+          "doi": "10.1503/cmaj.221647"
+        }
+      ]
+    },
+    {
+      "id": "osteoporosis-bisphosphonate-duration-holiday",
+      "sourceId": "osteoporosis-canada",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Bisphosphonates oraux — Durée, congé médicamenteux et signaux d’alarme",
+        "en": "Oral Bisphosphonates — Duration, Drug Holiday, and Red Flags"
+      },
+      "summary": {
+        "fr": "Après trois à cinq ans de bisphosphonate oral, le risque de fracture est réévalué et la poursuite décidée selon le risque initial et l’évolution de la densité minérale osseuse. Un congé médicamenteux est envisageable chez les patients dont le risque est devenu faible, alors qu’un risque très élevé ou persistant justifie de continuer. Une douleur nouvelle à la hanche ou à la cuisse, surtout bilatérale et sous charge, peut signaler une fracture fémorale atypique et impose un arrêt et une imagerie. Une ostéonécrose de la mâchoire se présente comme une ulcération gingivale persistante ou une douleur mandibulaire.",
+        "en": "After three to five years of oral bisphosphonate, fracture risk is reassessed and continuation decided from initial risk and bone mineral density change. A drug holiday is reasonable when risk has become low, while very high or persistent risk justifies continuing. New hip or thigh pain, especially bilateral and weight-bearing, may signal an atypical femoral fracture and requires stopping and imaging. Osteonecrosis of the jaw presents as persistent gum ulceration or jaw pain."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Respecter les consignes d’administration : à jeun, avec un grand verre d’eau, et rester assis ou debout 30 minutes.",
+          "en": "Reinforce administration: fasting, with a full glass of water, and remain upright for 30 minutes."
+        },
+        {
+          "fr": "Une douleur de cuisse inexpliquée justifie l’arrêt du bisphosphonate et une évaluation médicale rapide.",
+          "en": "Unexplained thigh pain warrants stopping the bisphosphonate and prompt medical evaluation."
+        },
+        {
+          "fr": "Avant tout traitement, faire un examen dentaire si des soins invasifs sont prévus; une extraction récente est un facteur de risque d’ostéonécrose.",
+          "en": "Before treatment, arrange a dental exam if invasive care is planned; recent extraction is a risk factor for osteonecrosis."
+        }
+      ],
+      "conditions": [
+        "osteoporosis",
+        "bisphosphonate-therapy"
+      ],
+      "medications": [
+        "alendronate",
+        "risedronate",
+        "zoledronic-acid"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "prolongation-plus-30-jours",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-10-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "osteoporosis-canada-2023",
+          "authority": "Osteoporosis Canada / CMAJ",
+          "title": "Clinical practice guideline for management of osteoporosis and fracture prevention in Canada: 2023 update.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37816527/",
+          "publishedDate": "2023-10-01",
+          "pmid": "37816527",
+          "doi": "10.1503/cmaj.221647"
+        },
+        {
+          "id": "jcem-2024",
+          "authority": "Journal of Clinical Endocrinology & Metabolism",
+          "title": "Effect of Oral Bisphosphonate Drug Holiday on Mortality Following Hip Fracture.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38630464/",
+          "publishedDate": "2024-10-01",
+          "pmid": "38630464",
+          "doi": "10.1210/clinem/dgae272"
+        }
+      ]
+    },
+    {
+      "id": "osteoporosis-denosumab-transition",
+      "sourceId": "osteoporosis-canada",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Dénosumab — Ne jamais cesser sans relais vers un bisphosphonate",
+        "en": "Denosumab — Never Stop Without Bridging to a Bisphosphonate"
+      },
+      "summary": {
+        "fr": "Le dénosumab, administré par voie sous-cutanée tous les six mois, est efficace mais expose à une perte osseuse rapide et à des fractures vertébrales multiples s’il est interrompu sans relais. Tout retard ou arrêt doit donc être planifié : un bisphosphonate, idéalement l’acide zolédronique, est administré dans les six mois suivant la dernière dose de dénosumab, puis la densité osseuse est suivie. Un rappel de dose et une vérification de la prochaine injection sont essentiels au comptoir, car l’oubli est fréquent et l’effet rebond peut survenir dès quelques mois après la date prévue.",
+        "en": "Denosumab, given subcutaneously every six months, is effective but exposes patients to rapid bone loss and multiple vertebral fractures if interrupted without bridging. Any delay or stop must be planned: a bisphosphonate, ideally zoledronic acid, is given within six months of the last denosumab dose, then bone density is followed. A dose reminder and next-injection check are essential at the counter, since missed doses are common and rebound can begin within months of the due date."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Un retard de plus de quelques semaines doit déclencher un plan de relais, pas une simple reprise du dénosumab.",
+          "en": "A delay beyond a few weeks should trigger a bridging plan, not just a resumed denosumab dose."
+        },
+        {
+          "fr": "Prévoir le calcium et la vitamine D, et surveiller la calcémie chez les patients à risque d’hypocalcémie.",
+          "en": "Ensure calcium and vitamin D, and monitor calcium in patients at risk of hypocalcemia."
+        },
+        {
+          "fr": "Expliquer clairement qu’un arrêt unilatéral expose à des fractures vertébrales douloureuses et invalidantes.",
+          "en": "Explain clearly that unilateral stopping risks painful, disabling vertebral fractures."
+        }
+      ],
+      "conditions": [
+        "osteoporosis",
+        "denosumab-therapy"
+      ],
+      "medications": [
+        "denosumab",
+        "zoledronic-acid",
+        "calcium-carbonate",
+        "cholecalciferol"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "demande-consultation"
+      ],
+      "publishedDate": "2024-09-24",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 540,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "emcna-2024",
+          "authority": "Endocrinology and Metabolism Clinics of North America",
+          "title": "Prevention and Management of Denosumab Discontinuation Rebound Fractures.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39448137/",
+          "publishedDate": "2024-09-24",
+          "pmid": "39448137",
+          "doi": "10.1016/j.ecl.2024.08.002"
+        },
+        {
+          "id": "osteoporosis-canada-2023",
+          "authority": "Osteoporosis Canada / CMAJ",
+          "title": "Clinical practice guideline for management of osteoporosis and fracture prevention in Canada: 2023 update.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37816527/",
+          "publishedDate": "2023-10-01",
+          "pmid": "37816527",
+          "doi": "10.1503/cmaj.221647"
+        }
+      ]
+    },
+    {
+      "id": "osteoporosis-romosozumab-cardiovascular",
+      "sourceId": "osteoporosis-canada",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Romosozumab — Agent anabolique en risque très élevé et prudence cardiovasculaire",
+        "en": "Romosozumab — Anabolic Therapy in Very High Risk and Cardiovascular Caution"
+      },
+      "summary": {
+        "fr": "Le romosozumab, anticorps dirigé contre la sclérostine administré mensuellement pendant 12 mois, augmente la densité osseuse et réduit les fractures lorsque le risque est très élevé, notamment après une fracture récente. Son usage est contre-indiqué chez les patients ayant présenté un infarctus du myocarde ou un accident vasculaire cérébral dans les 12 mois précédents, et le risque cardiovasculaire doit être évalué avant l’amorçage. Le traitement est suivi d’un agent antirésorptif pour maintenir le gain. Une supplémentation adéquate en calcium et vitamine D est nécessaire, et l’hypocalcémie doit être corrigée avant la première dose.",
+        "en": "Romosozumab, an antisclerostin antibody given monthly for 12 months, increases bone density and reduces fractures when risk is very high, notably after a recent fracture. Its use is contraindicated in patients who had a myocardial infarction or stroke in the preceding 12 months, and cardiovascular risk must be assessed before starting. Treatment is followed by an antiresorptive agent to preserve the gain. Adequate calcium and vitamin D supplementation is required, and hypocalcemia must be corrected before the first dose."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Interroger les antécédents cardiovasculaires récents avant de délivrer : la fenêtre de 12 mois est une contre-indication.",
+          "en": "Ask about recent cardiovascular events before dispensing: the 12-month window is a contraindication."
+        },
+        {
+          "fr": "Planifier dès le départ la séquence vers un antirésorptif, sinon le gain de densité se perd rapidement.",
+          "en": "Plan the sequence to an antiresorptive from the start, or the density gain is quickly lost."
+        },
+        {
+          "fr": "Corriger une hypocalcémie et assurer un apport suffisant en vitamine D avant la première injection.",
+          "en": "Correct hypocalcemia and ensure adequate vitamin D before the first injection."
+        }
+      ],
+      "conditions": [
+        "osteoporosis",
+        "very-high-fracture-risk"
+      ],
+      "medications": [
+        "romosozumab",
+        "alendronate",
+        "zoledronic-acid",
+        "cholecalciferol"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "demande-consultation",
+        "prise-en-charge-chronique-initiale"
+      ],
+      "publishedDate": "2024-08-03",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 540,
+      "licence": "Bibliographic citation only; publisher terms apply",
+      "citations": [
+        {
+          "id": "jot-2024",
+          "authority": "Journal of Orthopaedic Translation",
+          "title": "Treatment effects, adverse outcomes and cardiovascular safety of romosozumab - Existing worldwide data: A systematic review and meta-analysis.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39189010/",
+          "publishedDate": "2024-08-03",
+          "pmid": "39189010",
+          "doi": "10.1016/j.jot.2024.07.011"
+        },
+        {
+          "id": "osteoporosis-canada-2023",
+          "authority": "Osteoporosis Canada / CMAJ",
+          "title": "Clinical practice guideline for management of osteoporosis and fracture prevention in Canada: 2023 update.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37816527/",
+          "publishedDate": "2023-10-01",
+          "pmid": "37816527",
+          "doi": "10.1503/cmaj.221647"
+        }
+      ]
+    }
+  ]
+}

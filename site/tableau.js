@@ -54,6 +54,14 @@ const ACT_LABELS = {
   vaccination: 'Vaccination',
   autre: 'Autre',
 };
+const FOLLOWUP_OUTCOME_LABELS = {
+  intervention: 'Intervention effectuée',
+  stable: 'Stable / cible atteinte',
+  adjusted: 'Ajustement / modification',
+  referred: 'Référence médecin',
+  unreachable: 'Non rejoint',
+  other: 'Autre',
+};
 const PROGRESS_STEPS = [
   { id: 'patient_form', label: 'Formulaire patient', target: 'section-patient-form' },
   { id: 'tech_confirmed', label: 'Tech / ATP', target: 'section-tech-intake' },
@@ -532,6 +540,8 @@ let currentKioskToken = null;
 let pendingRestore = null;
 let pendingSuivisImport = null;
 let editingFollowUpId = '';
+let actingFollowUpId = '';
+let actingFollowUpOutcome = 'intervention';
 let backupDirAdapter = null;
 let checkpointStore = null;
 let backupScheduleTimer = null;
@@ -1603,6 +1613,9 @@ function renderSchedule() {
       if (isMissingRamq) {
         meta.append(el('span', 'followup-flag-pill is-missing-ramq', 'Sans RAMQ'), document.createTextNode(' '));
       }
+      if (fu.outcome && FOLLOWUP_OUTCOME_LABELS[fu.outcome]) {
+        meta.append(el('span', 'followup-flag-pill is-outcome', FOLLOWUP_OUTCOME_LABELS[fu.outcome]), document.createTextNode(' '));
+      }
       meta.append(document.createTextNode([
         `Suivi${occ}`,
         ACT_LABELS[fu.actType] ?? fu.actType,
@@ -1615,20 +1628,37 @@ function renderSchedule() {
       if (fu.note) {
         body.append(el('p', 'slot-note muted small', fu.note));
       }
+      if (fu.interventionNote) {
+        body.append(el('p', 'slot-intervention-note small', `Intervention : ${fu.interventionNote}`));
+      }
       const actions = document.createElement('div');
-      actions.className = 'actions';
-      const editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'secondary';
-      editBtn.textContent = 'Modifier';
-      editBtn.addEventListener('click', () => openFollowUpEditDialog(fu));
-      actions.append(editBtn);
+      actions.className = 'schedule-row-actions';
+      const makeSchedBtn = (label, extraClass, onPress) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `schedule-act-btn ${extraClass}`;
+        btn.textContent = label;
+        btn.addEventListener('click', onPress);
+        return btn;
+      };
       if (fu.status === 'pending') {
-        const completeBtn = document.createElement('button');
-        completeBtn.type = 'button';
-        completeBtn.className = 'secondary';
-        completeBtn.textContent = 'Compléter';
-        completeBtn.addEventListener('click', async () => {
+        actions.append(makeSchedBtn('Traiter', 'is-primary-subtle', () => openFollowUpActionDialog(fu)));
+        if (fu.caseId) {
+          actions.append(makeSchedBtn('Dossier', 'is-ghost', () => { panel('cases'); void openCase(fu.caseId); }));
+        }
+        actions.append(makeSchedBtn('+7 j', 'is-ghost', async () => {
+          const base = validIsoDate(fu.dueOn) ? fu.dueOn : dayKey(new Date());
+          const nextDue = addIsoDays(base, 7);
+          const r = await api('pharmacy-followup-update', { id: fu.id, dueOn: nextDue });
+          if (r?.ok) {
+            await loadFollowUps();
+            renderMonth();
+            renderSchedule();
+            result(`Suivi reporté au ${nextDue}.`);
+          }
+        }));
+        actions.append(makeSchedBtn('Modifier', 'is-ghost', () => openFollowUpEditDialog(fu)));
+        actions.append(makeSchedBtn('Compléter', 'is-ghost is-done-subtle', async () => {
           const r = await api('pharmacy-followup-update', { id: fu.id, status: 'completed' });
           if (r?.ok) {
             await loadFollowUps();
@@ -1637,16 +1667,13 @@ function renderSchedule() {
             renderSettingsStats();
             result('Suivi complété.');
           }
-        });
-        actions.append(completeBtn);
-      }
-      if (fu.caseId) {
-        const openBtn = document.createElement('button');
-        openBtn.type = 'button';
-        openBtn.className = 'secondary';
-        openBtn.textContent = 'Ouvrir dossier';
-        openBtn.addEventListener('click', () => { panel('cases'); void openCase(fu.caseId); });
-        actions.append(openBtn);
+        }));
+      } else {
+        actions.append(makeSchedBtn('Note / Suivi', 'is-ghost', () => openFollowUpActionDialog(fu)));
+        if (fu.caseId) {
+          actions.append(makeSchedBtn('Dossier', 'is-ghost', () => { panel('cases'); void openCase(fu.caseId); }));
+        }
+        actions.append(makeSchedBtn('Modifier', 'is-ghost', () => openFollowUpEditDialog(fu)));
       }
       row.append(time, body, actions);
       list.append(row);
@@ -1676,7 +1703,7 @@ function renderSchedule() {
     body.append(name, meta);
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'secondary';
+    button.className = 'schedule-act-btn is-ghost';
     button.textContent = 'Ouvrir';
     button.addEventListener('click', () => {
       panel('cases');
@@ -2763,15 +2790,43 @@ function buildEvaluationTemplate(key, reply = selectedCase) {
   const answers = form.answers ?? {};
   const clinical = reply?.clinical ?? {};
   const comps = effectiveTechComplements(reply);
+  const tr = reply?.id ? (caseTranslationCache.get(caseTranslationKey(reply.id, dashLang())) ?? null) : null;
+  const trTexts = tr?.clinicalTexts ?? {};
+  const trQaById = new Map();
+  if (Array.isArray(tr?.dynamicQa)) {
+    tr.dynamicQa.forEach((entry, idx) => {
+      if (!entry || typeof entry !== 'object') return;
+      if (entry.id !== undefined && entry.id !== null) trQaById.set(String(entry.id), entry);
+      if (!trQaById.has(`dynamic-${idx}`)) trQaById.set(`dynamic-${idx}`, entry);
+      trQaById.set(`idx:${idx}`, entry);
+    });
+  }
+  const translatedQaLines = (Array.isArray(answers.dynamicQa) ? answers.dynamicQa : [])
+    .map((qa, idx) => {
+      if (!qa || typeof qa !== 'object') return '';
+      const matched = (qa.id !== undefined && qa.id !== null ? trQaById.get(String(qa.id)) : null)
+        ?? trQaById.get(`dynamic-${idx}`)
+        ?? trQaById.get(`idx:${idx}`)
+        ?? null;
+      const q = String(matched?.question || qa.question || '').trim();
+      const a = String(matched?.answer || qa.answer || '').trim();
+      return q && a && a !== '—' ? `${q} : ${a}` : '';
+    })
+    .filter(Boolean)
+    .slice(0, 4);
   const vitals = Array.isArray(clinical.vitals) ? clinical.vitals : [];
   const labs = currentCaseLabs();
 
   const agePart = m.age !== null && m.age !== undefined ? `${m.age} ans` : 'Âge N/D';
   const sexPart = form.identity?.sex === 'female' ? 'F' : form.identity?.sex === 'male' ? 'H' : '';
-  const reason = answers.reason || 'À préciser';
-  const allergies = comps.allergies || form.identity?.allergies || 'À vérifier';
+  const reason = tr?.motif || answers.reason || 'À préciser';
+  const allergies = comps.allergies || trTexts.allergies || form.identity?.allergies || 'À vérifier';
+  const intolerances = comps.intolerances || trTexts.intolerances || form.identity?.intolerances || '';
+  const onsetText = trTexts.onset || answers.onset || '';
   const conditions = clinical.evaluation?.conditions || '—';
   const meds = clinical.evaluation?.meds || '—';
+  const isNewFileCtx = caseCategory(reply) === 'nouveau-dossier'
+    || /\b(?:nouveau dossier|ouverture de dossier|nouvelle ordonnance|nouvelle prescription|new file|new prescription|nueva receta|nuevo expediente)\b/i.test(`${reason} ${clinical.pharmacistClarification || ''}`);
 
   const latestBp = vitals.filter((v) => v.kind === 'blood-pressure' && v.sbp).slice(-1)[0];
   const latestGlu = vitals.filter((v) => v.kind === 'glycemia' && v.glycemia).slice(-1)[0];
@@ -2829,7 +2884,7 @@ function buildEvaluationTemplate(key, reply = selectedCase) {
       `Motif : ${reason} · Allergies : ${allergies}`,
       '',
       '1. TABLEAU CLINIQUE & DRAPEAUX ROUGES',
-      `- Début / évolution : ${[answers.onset, answers.course, answers.intensity].filter(Boolean).join(' · ') || 'À préciser'}`,
+      `- Début / évolution : ${[onsetText, answers.course, answers.intensity].filter(Boolean).join(' · ') || 'À préciser'}`,
       '- Signaux d’alarme exclus : ',
       '',
       '2. CRITÈRES D’ADMISSIBILITÉ (PL 67)',
@@ -2861,11 +2916,31 @@ function buildEvaluationTemplate(key, reply = selectedCase) {
       '- Paramètres d’efficacité/innocuité et échéancier de suivi : ',
     ].join('\n');
   }
+  if (isNewFileCtx) {
+    return [
+      `Modèle : SOAP — Nouveau dossier / nouvelle ordonnance (${agePart}${sexPart ? `, ${sexPart}` : ''})`,
+      'S — SUBJECTIF',
+      `- Motif : ${reason} · Allergies : ${allergies}${intolerances ? ` · Intolérances : ${intolerances}` : ''}`,
+      ...(translatedQaLines.length ? [`- Collecte patient : ${translatedQaLines.join(' ; ')}`] : []),
+      ...(comps.otherPharmacyDetails || answers.otherPharmacyDetails ? [`- Pharmacie antérieure : ${trTexts.otherPharmacyDetails || comps.otherPharmacyDetails || answers.otherPharmacyDetails}`] : []),
+      '',
+      'O — OBJECTIF',
+      `- ${objText}`,
+      '',
+      'A — ANALYSE',
+      `- Conditions : ${conditions}`,
+      `- Médication : ${meds}`,
+      '- Validation globale du nouveau dossier et innocuité de la nouvelle ordonnance (DSQ, allergies, interactions) : ',
+      '',
+      'P — PLAN D’INTERVENTION',
+      '- Création/mise à jour du dossier patient, transfert au besoin, remise de la nouvelle ordonnance et conseils patient (811/911) : ',
+    ].join('\n');
+  }
   return [
     `Modèle : SOAP (${agePart}${sexPart ? `, ${sexPart}` : ''})`,
     `S — SUBJECTIF`,
     `- Motif : ${reason} · Allergies : ${allergies}`,
-    `- Évolution / symptômes : ${[answers.onset, answers.course, answers.intensity].filter(Boolean).join(' · ') || 'À préciser'}`,
+    `- Évolution / symptômes : ${[onsetText, answers.course, answers.intensity].filter(Boolean).join(' · ') || 'À préciser'}`,
     '',
     'O — OBJECTIF',
     `- ${objText}`,
@@ -2971,8 +3046,24 @@ function scrubClientCaseText(value, identity = {}) {
 function scrubClientExtraForAi(extra = {}, identity = {}) {
   if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return {};
   const scrubbed = { ...extra };
-  for (const key of ['evalNotes', 'interventionNotes', 'conditions', 'meds', 'naturalRequest', 'rawText', 'pharmacistClarification']) {
+  for (const key of [
+    'evalNotes',
+    'interventionNotes',
+    'conditions',
+    'meds',
+    'naturalRequest',
+    'rawText',
+    'pharmacistClarification',
+    'existingSoapNote',
+    'existingPatientSummary',
+    'existingNote',
+    'assessment',
+    'finalizedIntervention',
+  ]) {
     if (typeof scrubbed[key] === 'string') scrubbed[key] = scrubClientCaseText(scrubbed[key], identity);
+  }
+  if (scrubbed.previousAnalysis && typeof scrubbed.previousAnalysis === 'object') {
+    scrubbed.previousAnalysis = buildPreviousAnalysisPayload(scrubbed.previousAnalysis, { form: { identity } });
   }
   if (Array.isArray(scrubbed.notes)) {
     scrubbed.notes = scrubbed.notes.map((n) => (typeof n === 'string'
@@ -2992,16 +3083,38 @@ async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { sig
   const identity = caseObj?.form?.identity ?? {};
   const rawClar = ($('pharmacist-clarification')?.value ?? caseObj?.clinical?.pharmacistClarification ?? '').trim();
   const clar = scrubClientCaseText(rawClar, identity);
-  const safeExtra = scrubClientExtraForAi(extra, identity);
+  const cachedEntry = (mode === 'evaluation' || mode === 'intervention') && caseObj?.id
+    ? (caseAnalysisCache.get(caseObj.id) ?? null)
+    : null;
+  const cachedAnalysis = (mode === 'evaluation' || mode === 'intervention') && caseObj?.id
+    ? (cachedEntry?.analysis ?? (currentAiCaseId === caseObj.id ? currentAiAnalysis : null))
+    : null;
+  const cachedContextExtra = cachedAnalysis
+    ? {
+        previousAnalysis: buildPreviousAnalysisPayload(cachedAnalysis, caseObj, cachedEntry?.clarificationSnapshot ?? ''),
+        ...(cachedAnalysis.dkgCache ? { cachedDkgContext: cachedAnalysis.dkgCache } : {}),
+      }
+    : {};
+  const safeExtra = scrubClientExtraForAi({ ...cachedContextExtra, ...extra }, identity);
   const byokHeaders = getByokHeaders();
   const croppedHeaders = safeExtra?.imagesDeidentifiedConfirmed === true
     ? { 'x-ps-images-cropped': '1' }
     : {};
+  const base = caseObj ? buildZeroPiiCasePayloadForAi(caseObj, clar) : null;
   if (!activeVault && selected) {
     const reply = await handoffFetch('pharmacy-ai-assist', {
       id: selected,
       mode,
       pharmacistClarification: clar,
+      ...(base ? {
+        locale: base.locale,
+        patientLocale: base.patientLocale,
+        sourceLocale: base.sourceLocale,
+        motif: base.motif,
+        dynamicQa: base.form?.answers?.dynamicQa,
+        allergies: base.allergies,
+        intolerances: base.intolerances,
+      } : {}),
       metrics: metricsFor(caseObj),
       ...safeExtra,
     }, { headers: { ...byokHeaders, ...croppedHeaders }, ...(signal ? { signal } : {}) });
@@ -3009,13 +3122,12 @@ async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { sig
   }
   if (typeof fetch !== 'function') return null;
   try {
-    const base = caseObj ? buildZeroPiiCasePayloadForAi(caseObj, clar) : {};
     const resp = await fetch('/api/ai/assist', {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...byokHeaders, ...croppedHeaders },
       cache: 'no-store',
       ...(signal ? { signal } : {}),
-      body: JSON.stringify({ ...base, mode, metrics: metricsFor(caseObj), ...safeExtra }),
+      body: JSON.stringify({ ...(base ?? {}), mode, metrics: metricsFor(caseObj), ...safeExtra }),
     });
     if (resp.ok) return await resp.json();
   } catch (err) {
@@ -3061,6 +3173,13 @@ async function requestTechGuidanceForSelected(caseObj = selectedCase) {
   const caseId = selected;
   const seq = ++techGuidanceSeq;
   const openSeq = caseOpenSeq;
+  const targetLang = dashLang();
+  if (caseId
+    && caseSourceLocale(caseObj) !== normalizeDashLang(targetLang)
+    && !caseTranslationCache.has(caseTranslationKey(caseId, targetLang))) {
+    await ensureCaseTranslation(caseId, targetLang, openSeq);
+    if (selected !== caseId || seq !== techGuidanceSeq || openSeq !== caseOpenSeq) return;
+  }
   const reply = await callZeroPiiAssist('tech-guidance', {}, caseObj, { signal: activeCaseAbortController?.signal });
   if (selected !== caseId || seq !== techGuidanceSeq || openSeq !== caseOpenSeq) return;
   if (reply?.ok) renderTechGuidance(reply, caseId);
@@ -3668,6 +3787,9 @@ function renderFollowUps(followUps = []) {
     const occurrence = followUp.plannedCount > 1 && followUp.occurrenceIndex
       ? ` (#${followUp.occurrenceIndex}/${followUp.plannedCount})` : '';
     head.append(el('strong', '', `${ACT_LABELS[followUp.actType] ?? followUp.actType ?? 'Suivi'}${occurrence}`));
+    if (followUp.outcome && FOLLOWUP_OUTCOME_LABELS[followUp.outcome]) {
+      head.append(el('span', 'followup-flag-pill is-outcome', FOLLOWUP_OUTCOME_LABELS[followUp.outcome]));
+    }
     const status = el('span', 'followup-status-badge', followUp.status === 'completed' ? 'Terminé' : followUp.status === 'cancelled' ? 'Annulé' : 'Planifié');
     status.dataset.status = followUp.status ?? 'pending';
     head.append(status);
@@ -3679,6 +3801,24 @@ function renderFollowUps(followUps = []) {
       followUp.note ?? null,
     ].filter(Boolean).join(' · ');
     li.append(head, el('p', 'muted small', meta));
+    if (followUp.interventionNote) {
+      li.append(el('p', 'slot-intervention-note small', `Intervention : ${followUp.interventionNote}`));
+    }
+    if (followUp.status !== 'cancelled') {
+      const rowActions = el('div', 'followup-row-actions');
+      const treatBtn = document.createElement('button');
+      treatBtn.type = 'button';
+      treatBtn.className = 'schedule-act-btn is-primary-subtle';
+      treatBtn.textContent = followUp.status === 'completed' ? 'Note / Suivi' : 'Traiter';
+      treatBtn.addEventListener('click', () => openFollowUpActionDialog(followUp));
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'schedule-act-btn is-ghost';
+      editBtn.textContent = 'Modifier';
+      editBtn.addEventListener('click', () => openFollowUpEditDialog(followUp));
+      rowActions.append(treatBtn, editBtn);
+      li.append(rowActions);
+    }
     host.append(li);
   }
 }
@@ -4112,6 +4252,128 @@ function openFollowUpEditDialog(fu) {
   ($('followup-edit-ramq') ?? $('followup-edit-rx'))?.focus?.({ preventScroll: true });
 }
 
+function setFollowUpActionOutcome(outcome) {
+  const valid = Object.hasOwn(FOLLOWUP_OUTCOME_LABELS, outcome) ? outcome : 'intervention';
+  actingFollowUpOutcome = valid;
+  for (const btn of document.querySelectorAll?.('#followup-act-outcomes button[data-outcome]') ?? []) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.outcome === valid));
+  }
+}
+
+function buildFollowUpErpNote(fu, outcomeKey, noteText, initials) {
+  const actLabel = ACT_LABELS[fu?.actType] ?? fu?.actType ?? 'Suivi clinique';
+  const outLabel = FOLLOWUP_OUTCOME_LABELS[outcomeKey] ?? FOLLOWUP_OUTCOME_LABELS.intervention;
+  const rxBits = [fu?.rxNumber ? `Rx ${fu.rxNumber}` : '', fu?.rxRef ? `Réf. ${fu.rxRef}` : ''].filter(Boolean).join(' · ');
+  return [
+    `SUIVI CLINIQUE PHARMACIE — [Patient] · ${dayKey(new Date())}`,
+    `Acte : ${actLabel}${rxBits ? ` · ${rxBits}` : ''}`,
+    `Résultat : ${outLabel}`,
+    noteText ? `Intervention / évolution :\n${noteText}` : 'Intervention / évolution : Évaluation et conseils effectués au dossier.',
+    initials ? `Initiales : ${initials}` : '',
+  ].filter(Boolean).join('\n');
+}
+
+function openFollowUpActionDialog(fu) {
+  const dialog = $('followup-action-dialog');
+  if (!dialog || !fu) return;
+  actingFollowUpId = fu.id;
+  const fullName = `${fu.patientFirstName ?? ''} ${fu.patientLastName ?? ''}`.trim();
+  const titleLabel = fullName
+    || (fu.patientRamq ? (typeof formatLiveRamq === 'function' ? formatLiveRamq(fu.patientRamq) : fu.patientRamq) : '')
+    || (fu.rxNumber ? `Rx ${fu.rxNumber}` : (fu.rxRef ? `Réf. ${fu.rxRef}` : 'Suivi clinique'));
+  text('followup-act-patient', titleLabel);
+  const ramqDisp = fu.patientRamq && fullName
+    ? `RAMQ ${typeof formatLiveRamq === 'function' ? formatLiveRamq(fu.patientRamq) : fu.patientRamq}`
+    : '';
+  const phoneDisp = fu.patientPhone
+    ? `Tél. ${typeof formatLivePhone === 'function' ? formatLivePhone(fu.patientPhone) : fu.patientPhone}`
+    : '';
+  const metaParts = [
+    ACT_LABELS[fu.actType] ?? fu.actType,
+    fu.dueOn ? `Échéance ${fu.dueOn}` : null,
+    ramqDisp || null,
+    phoneDisp || null,
+    fu.rxNumber ? `Rx ${fu.rxNumber}` : null,
+    fu.rxRef ? `Réf. ${fu.rxRef}` : null,
+  ].filter(Boolean);
+  text('followup-act-meta', metaParts.join(' · '));
+  const origNoteEl = $('followup-act-orig-note');
+  if (origNoteEl) {
+    origNoteEl.textContent = fu.note ? `Note prévue : ${fu.note}` : '';
+    origNoteEl.hidden = !fu.note;
+  }
+  const openCaseBtn = $('followup-act-open-case');
+  if (openCaseBtn) {
+    openCaseBtn.textContent = fu.caseId ? 'Ouvrir le dossier lié' : 'Ouvrir en consultation';
+  }
+  setFollowUpActionOutcome(fu.outcome || 'intervention');
+  if ($('followup-act-note')) $('followup-act-note').value = fu.interventionNote ?? '';
+  if ($('followup-act-initials')) $('followup-act-initials').value = fu.initials ?? '';
+  if ($('followup-act-add-next')) $('followup-act-add-next').checked = false;
+  if ($('followup-act-next-box')) $('followup-act-next-box').hidden = true;
+  if ($('followup-act-next-due')) {
+    const defaultDays = Number(fu.intervalDays) > 0 && Number(fu.intervalDays) <= 90 ? Number(fu.intervalDays) : 14;
+    $('followup-act-next-due').value = addIsoDays(dayKey(new Date()), defaultDays);
+  }
+  if ($('followup-act-next-act')) {
+    const actSel = $('followup-act-next-act');
+    actSel.value = Object.hasOwn(ACT_LABELS, fu.actType) ? fu.actType : 'suivi-clinique';
+  }
+  if ($('followup-act-next-urgency')) {
+    $('followup-act-next-urgency').value = URGENCY_LABELS[fu.urgency] ? fu.urgency : 'non-urgent';
+  }
+  if ($('followup-act-next-count')) $('followup-act-next-count').value = '1';
+  if ($('followup-act-next-interval')) {
+    $('followup-act-next-interval').value = String(Number(fu.intervalDays) > 0 ? Number(fu.intervalDays) : 14);
+  }
+  if ($('followup-act-next-note')) $('followup-act-next-note').value = '';
+  if ($('followup-act-complete')) $('followup-act-complete').hidden = fu.status === 'completed';
+  if ($('followup-act-postpone')) $('followup-act-postpone').hidden = fu.status !== 'pending';
+  if ($('followup-act-cancel')) $('followup-act-cancel').hidden = fu.status === 'cancelled';
+  text('followup-act-message', '');
+  showModal(dialog, true);
+  $('followup-act-note')?.focus?.({ preventScroll: true });
+}
+
+async function promoteFollowUpToConsultation(fu) {
+  if (!fu) return null;
+  if (fu.caseId) {
+    showModal($('followup-action-dialog'), false);
+    panel('cases');
+    await openCase(fu.caseId);
+    return fu.caseId;
+  }
+  const actLabel = ACT_LABELS[fu.actType] ?? fu.actType ?? 'Suivi clinique';
+  const noteDraft = ($('followup-act-note')?.value ?? '').trim() || fu.interventionNote || '';
+  const reasonParts = [actLabel];
+  if (fu.rxNumber) reasonParts.push(`Rx ${fu.rxNumber}`);
+  if (fu.note) reasonParts.push(fu.note);
+  const reply = await api('pharmacy-case-create', {
+    fromFollowUpId: fu.id,
+    ...(fu.patientFirstName ? { firstName: fu.patientFirstName } : {}),
+    ...(fu.patientLastName ? { lastName: fu.patientLastName } : {}),
+    ...(fu.patientPhone ? { phone: fu.patientPhone } : {}),
+    ...(fu.patientRamq ? { ramq: fu.patientRamq } : {}),
+    ...(fu.rxNumber ? { rxNumber: fu.rxNumber } : {}),
+    ...(fu.rxRef ? { rxRef: fu.rxRef } : {}),
+    urgency: URGENCY_LABELS[fu.urgency] ? fu.urgency : 'non-urgent',
+    approach: 'phone',
+    reason: reasonParts.join(' · ').slice(0, 900),
+    ...(noteDraft ? { note: noteDraft } : {}),
+  });
+  if (!reply?.ok || !reply.id) {
+    text('followup-act-message', 'Impossible d’ouvrir une consultation pour ce suivi (identifiant insuffisant).');
+    return null;
+  }
+  actingFollowUpId = '';
+  showModal($('followup-action-dialog'), false);
+  await refreshAll();
+  panel('cases');
+  await openCase(reply.id);
+  result('Consultation créée et liée au suivi.', true);
+  return reply.id;
+}
+
 function renderQuickAiItems(items) {
   const host = $('quick-ai-items');
   if (!host) return;
@@ -4285,6 +4547,7 @@ async function copyText(value, messageId, done) {
 const DASH_LANG_STORAGE_KEY = 'pharmasoins:lang';
 const CASE_TRANSLATION_TEXT_KEYS = [
   'allergies', 'intolerances', 'onset', 'location', 'quality', 'associated', 'tried', 'other', 'product',
+  'medsChangedDetails', 'otcNaturalDetails',
   'smokingAmount', 'vapingDetails', 'alcoholDetails', 'cannabisDetails', 'otherPharmacyDetails',
 ];
 
@@ -4381,6 +4644,8 @@ function buildCaseTranslationPayload(caseData, sourceLocale, targetLocale) {
     tried: answers.tried,
     other: answers.other,
     product: answers.product,
+    medsChangedDetails: answers.medsChangedDetails,
+    otcNaturalDetails: answers.otcNaturalDetails,
     smokingAmount: complements.smokingAmount || answers.smokingAmount,
     vapingDetails: complements.vapingDetails || answers.vapingDetails,
     alcoholDetails: complements.alcoholDetails || answers.alcoholDetails,
@@ -4692,6 +4957,10 @@ function resetCaseAiAndTransientUi({ clearCaptures = true } = {}) {
   }
   text('ai-claimability-disclaimer', '');
 
+  if ($('ai-dkg-sources-box')) $('ai-dkg-sources-box').hidden = true;
+  text('ai-dkg-sources-badge', '');
+  $('ai-dkg-sources-list')?.replaceChildren?.();
+
   if ($('ai-references-card')) $('ai-references-card').hidden = true;
   $('ai-references-list')?.replaceChildren?.();
 
@@ -4890,7 +5159,7 @@ async function openCase(id) {
   const configLang = dashLang();
   const details = await api(`config?lang=${configLang}`);
   if (selected !== id || openSeq !== caseOpenSeq || !details.ok) return;
-  selectedCase = reply;
+  selectedCase = { ...reply, id };
   syncCaseRefuseButton();
   setCaseDetailMinimized(false);
   if ($('new-dossier-validate-btn')) {
@@ -5007,6 +5276,7 @@ async function openCase(id) {
   const cached = caseAnalysisCache.get(id);
   if (cached && cached.caseId === id && cached.fingerprint === fp) {
     renderAiAnalysis(cached.analysis, id);
+    applyAnalysisClinicalDrafts(cached.analysis, id, { isReanalyze: false });
   } else if (!isTerminal) {
     void requestAiAnalysisForSelected({ caseId: id, openSeq, translated });
   } else {
@@ -5033,6 +5303,7 @@ function buildZeroPiiCasePayloadForAi(caseObj, clarification = '', translation =
   trQaList.forEach((entry, idx) => {
     if (!entry || typeof entry !== 'object') return;
     if (entry.id !== undefined && entry.id !== null) trQaById.set(String(entry.id), entry);
+    if (!trQaById.has(`dynamic-${idx}`)) trQaById.set(`dynamic-${idx}`, entry);
     trQaById.set(`idx:${idx}`, entry);
   });
   const ageRaw = typeof calculateAge === 'function' ? calculateAge(identity.dateOfBirth) : null;
@@ -5041,12 +5312,15 @@ function buildZeroPiiCasePayloadForAi(caseObj, clarification = '', translation =
   const safeAnswers = {};
   for (const [k, v] of Object.entries(rawAnswers)) {
     if (typeof v === 'string') {
-      const overlay = trTexts[k] || v;
+      const overlay = k === 'reason' ? (tr?.motif || v) : (trTexts[k] || v);
       safeAnswers[k] = scrubClientCaseText(overlay, identity);
     } else if (k === 'dynamicQa' && Array.isArray(v)) {
       safeAnswers.dynamicQa = v.map((qa, idx) => {
         if (!qa || typeof qa !== 'object') return qa;
-        const matched = (qa.id !== undefined && qa.id !== null ? trQaById.get(String(qa.id)) : null) ?? trQaById.get(`idx:${idx}`) ?? null;
+        const matched = (qa.id !== undefined && qa.id !== null ? trQaById.get(String(qa.id)) : null)
+          ?? trQaById.get(`dynamic-${idx}`)
+          ?? trQaById.get(`idx:${idx}`)
+          ?? null;
         const q = matched?.question || qa.question;
         const a = matched?.answer || qa.answer;
         return {
@@ -5067,9 +5341,30 @@ function buildZeroPiiCasePayloadForAi(caseObj, clarification = '', translation =
         value: typeof l.value === 'string' ? scrubClientCaseText(l.value, identity) : l.value,
       }
     : l));
-  const resolvedLocale = tr?.targetLocale === 'en' ? 'en' : (tr ? 'fr' : (form.locale === 'en' ? 'en' : 'fr'));
+  const rawComplements = clinical.techComplements && typeof clinical.techComplements === 'object' ? clinical.techComplements : null;
+  const translatedComplementKeys = [
+    'allergies', 'intolerances', 'smokingAmount', 'vapingDetails',
+    'alcoholDetails', 'cannabisDetails', 'otherPharmacyDetails',
+  ];
+  let safeTechComplements = null;
+  if (rawComplements || translatedComplementKeys.some((key) => Boolean(trTexts[key]))) {
+    safeTechComplements = { ...(rawComplements ?? {}) };
+    for (const key of translatedComplementKeys) {
+      const val = safeTechComplements[key] || trTexts[key];
+      if (typeof val === 'string' && val.trim()) safeTechComplements[key] = scrubClientCaseText(val, identity);
+    }
+    for (const [k, v] of Object.entries(safeTechComplements)) {
+      if (typeof v === 'string' && !translatedComplementKeys.includes(k)) {
+        safeTechComplements[k] = scrubClientCaseText(v, identity);
+      }
+    }
+  }
+  const resolvedLocale = normalizeDashLang(tr?.targetLocale ?? dashLang());
+  const patientLocale = caseSourceLocale(caseObj);
   return {
     locale: resolvedLocale,
+    patientLocale,
+    sourceLocale: patientLocale,
     category: answers.category || 'consultation',
     motif: scrubClientCaseText(tr?.motif || answers.reason || '', identity),
     ageYears,
@@ -5081,13 +5376,13 @@ function buildZeroPiiCasePayloadForAi(caseObj, clarification = '', translation =
     allergies: scrubClientCaseText(clinical.techComplements?.allergies || trTexts.allergies || identity.allergies || '', identity),
     intolerances: scrubClientCaseText(clinical.techComplements?.intolerances || trTexts.intolerances || identity.intolerances || '', identity),
     form: {
-      locale: resolvedLocale,
+      locale: patientLocale,
       intent: form.intent ?? null,
       answers: safeAnswers,
     },
     clinical: {
       techBiometrics: clinical.techBiometrics ?? null,
-      techComplements: clinical.techComplements ?? null,
+      techComplements: safeTechComplements,
       vitals: Array.isArray(clinical.vitals) ? clinical.vitals : [],
       labs: safeLabs,
       evaluation: clinical.evaluation
@@ -5099,6 +5394,59 @@ function buildZeroPiiCasePayloadForAi(caseObj, clarification = '', translation =
     },
     pharmacistClarification: scrubClientCaseText(clarification, identity),
   };
+}
+
+function renderAiKnowledgeSources(knowledgeMeta) {
+  const box = $('ai-dkg-sources-box');
+  const list = $('ai-dkg-sources-list');
+  if (!box || !list) return;
+  list.replaceChildren();
+  if (!knowledgeMeta || typeof knowledgeMeta !== 'object') {
+    text('ai-dkg-sources-badge', '');
+    box.hidden = true;
+    return;
+  }
+  const entries = [];
+  const seen = new Set();
+  const pushEntry = (kind, rawTitle) => {
+    const title = String(rawTitle ?? '').trim();
+    if (!title) return;
+    const key = `${kind}|${title.toLowerCase()}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    entries.push({ kind, title });
+  };
+  for (const [field, kind, titlePick] of [
+    ['matchedProtocols', 'Protocole', (x) => x.title || x.id],
+    ['matchedGuidelines', 'Guide', (x) => x.conditionName || x.title || x.id],
+    ['matchedDecisionTrees', 'Arbre PL 67', (x) => x.title || x.id],
+    ['matchedClinicalEvidence', 'Donnée probante', (x) => x.title || x.id],
+    ['matchedDrugReferences', 'Monographie', (x) => x.inn || x.id],
+    ['matchedBillingActs', 'Acte RAMQ', (x) => x.title || x.id],
+    ['matchedProfessionalActivities', 'Activité OPQ', (x) => x.title || x.id],
+    ['matchedPiqVaccines', 'Vaccin PIQ', (x) => x.name || x.piqCode || x.id],
+    ['matchedTravelDestinations', 'Voyage', (x) => x.name || x.iso2 || x.id],
+  ]) {
+    const items = Array.isArray(knowledgeMeta[field]) ? knowledgeMeta[field] : [];
+    for (const item of items) {
+      if (item && typeof item === 'object') pushEntry(kind, titlePick(item));
+    }
+  }
+  if (!entries.length) {
+    text('ai-dkg-sources-badge', '');
+    box.hidden = true;
+    return;
+  }
+  for (const item of entries.slice(0, 8)) {
+    const li = document.createElement('li');
+    const chip = el('span', 'ai-dkg-chip');
+    chip.append(el('span', 'ai-dkg-chip-kind', item.kind), document.createTextNode(item.title));
+    li.append(chip);
+    list.append(li);
+  }
+  const cacheTag = knowledgeMeta.reusedCache ? ' · cache' : '';
+  text('ai-dkg-sources-badge', `${entries.length} source${entries.length > 1 ? 's' : ''}${cacheTag}`);
+  box.hidden = false;
 }
 
 function renderAiAnalysis(analysis, caseId = selected) {
@@ -5119,7 +5467,9 @@ function renderAiAnalysis(analysis, caseId = selected) {
     if (analysis?.source === 'protocol-local' || (!aiMeta && analysis?.source !== 'opencode-go')) {
       sourceBadge.textContent = 'Protocoles locaux QC';
     } else {
-      const eff = aiMeta?.reasoningEffort === 'high' ? 'élevé' : 'bas';
+      const eff = aiMeta?.reasoningEffort === 'high'
+        ? 'élevé'
+        : (aiMeta?.reasoningDowngraded ? 'bas · rapide auto' : 'bas');
       const mod = aiMeta?.modelDisplay || 'DeepSeek V4.1 Flash (DS4.1F)';
       const prov = aiMeta?.providerLabel || 'OpenCode Go';
       sourceBadge.textContent = `${mod} · ${prov} (${eff})`;
@@ -5129,9 +5479,19 @@ function renderAiAnalysis(analysis, caseId = selected) {
   if ($('ai-engine-meta') && $('ai-engine-meta-text')) {
     const aiMeta = analysis?.aiMeta;
     if (analysis?.source === 'protocol-local' || (!aiMeta && analysis?.source !== 'opencode-go')) {
-      $('ai-engine-meta-text').textContent = 'Protocoles locaux QC · Analyse déterministe sans transmission externe';
+      const failureSuffixMap = {
+        timeout: ' · Délai IA dépassé (cliquez sur « Régénérer »)',
+        'rate-limit': ' · Limite IA temporairement atteinte',
+        auth: ' · Clé IA refusée (vérifiez Paramètres IA)',
+        'provider-error': ' · IA externe indisponible (cliquez sur « Régénérer »)',
+        network: ' · IA externe hors ligne (cliquez sur « Régénérer »)',
+      };
+      const reasonSuffix = failureSuffixMap[aiMeta?.lastFailureCode] || '';
+      $('ai-engine-meta-text').textContent = `Protocoles locaux QC · Analyse déterministe sans transmission externe${reasonSuffix}`;
     } else {
-      const eff = aiMeta?.reasoningEffort === 'high' ? 'élevé' : 'bas';
+      const eff = aiMeta?.reasoningEffort === 'high'
+        ? 'élevé'
+        : (aiMeta?.reasoningDowngraded ? 'bas (rapide auto)' : 'bas');
       const mod = aiMeta?.modelDisplay || 'DeepSeek V4.1 Flash (DS4.1F)';
       const prov = aiMeta?.providerLabel || 'OpenCode Go';
       const reasons = Array.isArray(aiMeta?.reasoningReasons) && aiMeta.reasoningReasons.length
@@ -5231,26 +5591,123 @@ function renderAiAnalysis(analysis, caseId = selected) {
     }
   }
   if ($('ai-references-card')) $('ai-references-card').hidden = !refsList?.children?.length;
+  renderAiKnowledgeSources(analysis?.knowledgeMeta ?? null);
   if (analysis?.techGuidance?.ok) renderTechGuidance(analysis.techGuidance, targetCaseId);
   renderCalcScores(selectedCase);
 }
 
-async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseOpenSeq, translated = null, force = false } = {}) {
+function buildPreviousAnalysisPayload(analysis, caseObj = selectedCase, clarificationSnapshot = '') {
+  if (!analysis || typeof analysis !== 'object') return null;
+  const identity = caseObj?.form?.identity ?? {};
+  const scrub = (v) => (typeof v === 'string' ? scrubClientCaseText(v, identity) : '');
+  const decision = analysis.decisionRapide && typeof analysis.decisionRapide === 'object' ? analysis.decisionRapide : null;
+  const claim = analysis.claimability && typeof analysis.claimability === 'object' ? analysis.claimability : null;
+  const rawAttention = decision ? decision.attentionPoints : analysis.attentionPoints;
+  const rawPlans = Array.isArray(analysis.planRapide)
+    ? analysis.planRapide.map((item) => item?.label || item?.title || '')
+    : (Array.isArray(analysis.planLabels) ? analysis.planLabels : []);
+  const snapshot = clarificationSnapshot || analysis.clarificationSnapshot || '';
+  const out = {
+    triage: String(decision?.triage ?? analysis.triage ?? '').trim(),
+    headline: scrub(decision?.headline ?? analysis.headline ?? ''),
+    rationale: scrub(decision?.rationale ?? analysis.rationale ?? ''),
+    attentionPoints: (Array.isArray(rawAttention) ? rawAttention : []).slice(0, 3).map(scrub).filter(Boolean),
+    claimabilityRule: scrub(claim?.rule ?? analysis.claimabilityRule ?? ''),
+    claimabilityStatus: String(claim?.status ?? analysis.claimabilityStatus ?? '').trim(),
+    planLabels: rawPlans.slice(0, 5).map(scrub).filter(Boolean),
+    clarificationSnapshot: scrub(snapshot),
+  };
+  if (!out.triage && !out.headline && !out.rationale && !out.claimabilityRule && !out.planLabels.length) return null;
+  return out;
+}
+
+function applyAnalysisClinicalDrafts(analysis, caseId = selected, { isReanalyze = false } = {}) {
+  if (!analysis || !caseId || selected !== caseId) return;
+  const soapEl = $('eval-assessment');
+  const summaryEl = $('intervention-patient-summary');
+  const actEl = $('intervention-act');
+  const soapText = typeof analysis.soapDraft === 'string'
+    ? analysis.soapDraft.trim()
+    : formatEvaluationDraft(analysis.soapDraft).trim();
+  const summaryText = String(analysis.patientSummary ?? '').trim();
+  const tpl = analysis.template || analysis.soapDraft?.template;
+
+  if (isReanalyze) {
+    let updatedAny = false;
+    if (soapEl && soapText) {
+      soapEl.value = soapText;
+      updatedAny = true;
+      if (tpl) {
+        activeEvalTemplate = tpl;
+        updateEvalTemplateButtons(activeEvalTemplate);
+      }
+    }
+    if (summaryEl && summaryText) {
+      summaryEl.value = summaryText;
+      updatedAny = true;
+      syncPatientSummaryBadge(selectedCase);
+    }
+    if (actEl && analysis.actType && INTERVENTION_ACT_LABELS[analysis.actType]) {
+      actEl.value = analysis.actType;
+    }
+    if (analysis.followUpSuggestion) {
+      applyMergedFollowUpSuggestion(analysis.followUpSuggestion, caseId);
+    }
+    if (updatedAny) {
+      text('eval-message', 'Analyse, note SOAP et résumé patient actualisés avec vos précisions — révisez avant d’enregistrer.');
+    }
+    return;
+  }
+
+  if (soapEl && !soapEl.value.trim() && soapText) {
+    soapEl.value = soapText;
+    if (tpl) {
+      activeEvalTemplate = tpl;
+      updateEvalTemplateButtons(activeEvalTemplate);
+    }
+  }
+  if (summaryEl && !summaryEl.value.trim() && summaryText) {
+    summaryEl.value = summaryText;
+    syncPatientSummaryBadge(selectedCase);
+  }
+  if (actEl && analysis.actType && INTERVENTION_ACT_LABELS[analysis.actType] && !selectedCase?.clinical?.intervention?.actType) {
+    actEl.value = analysis.actType;
+  }
+  if (analysis.followUpSuggestion && !(selectedCase?.followUps?.length) && !pendingAiFollowUpItems?.length) {
+    applyMergedFollowUpSuggestion(analysis.followUpSuggestion, caseId);
+  }
+}
+
+async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseOpenSeq, translated = null, force = false, isReanalyze = false } = {}) {
   if (!selected || !selectedCase || !$('ai-clinical-panel')) return;
   if (caseId !== selected || openSeq !== caseOpenSeq) return;
   const targetCase = selectedCase;
   const tr = translated ?? (targetCase?.id ? (caseTranslationCache.get(caseTranslationKey(targetCase.id, dashLang())) ?? null) : null);
   const fp = caseAnalysisFingerprint(targetCase, tr);
-  if (!force) {
-    const cached = caseAnalysisCache.get(caseId);
-    if (cached && cached.caseId === caseId && cached.fingerprint === fp) {
-      renderAiAnalysis(cached.analysis, caseId);
-      return;
-    }
+  const prevCached = caseAnalysisCache.get(caseId) ?? null;
+  if (!force && prevCached && prevCached.caseId === caseId && prevCached.fingerprint === fp) {
+    renderAiAnalysis(prevCached.analysis, caseId);
+    applyAnalysisClinicalDrafts(prevCached.analysis, caseId, { isReanalyze: false });
+    return;
   }
   const seq = ++currentAiRequestSeq;
   const signal = activeCaseAbortController?.signal;
+  const identity = targetCase?.form?.identity ?? {};
   const clarification = ($('pharmacist-clarification')?.value ?? targetCase.clinical?.pharmacistClarification ?? '').trim();
+  const safeClarification = scrubClientCaseText(clarification, identity);
+  const existingSoapRaw = ($('eval-assessment')?.value ?? targetCase.clinical?.evaluation?.assessment ?? '').trim();
+  const existingSummaryRaw = ($('intervention-patient-summary')?.value ?? targetCase.clinical?.intervention?.patientSummary ?? '').trim();
+  const prevAnalysis = prevCached?.analysis ?? (currentAiCaseId === caseId ? currentAiAnalysis : null);
+  const incrementalFields = (prevAnalysis || isReanalyze)
+    ? {
+        ...(prevAnalysis
+          ? { previousAnalysis: buildPreviousAnalysisPayload(prevAnalysis, targetCase, prevCached?.clarificationSnapshot ?? '') }
+          : {}),
+        ...(existingSoapRaw ? { existingSoapNote: scrubClientCaseText(existingSoapRaw, identity) } : {}),
+        ...(existingSummaryRaw ? { existingPatientSummary: scrubClientCaseText(existingSummaryRaw, identity) } : {}),
+        ...(prevAnalysis?.dkgCache ? { cachedDkgContext: prevAnalysis.dkgCache } : {}),
+      }
+    : {};
   const images = pharmImages.slice();
   if (images.length > 0) {
     if (!hasActiveByokKey()) {
@@ -5270,12 +5727,26 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   let reply = null;
   const byokHeaders = getByokHeaders();
   const croppedHeaders = images.length > 0 ? { 'x-ps-images-cropped': '1' } : {};
+  const requestExtras = {
+    template: activeEvalTemplate || 'soap',
+    metrics: metricsFor(targetCase),
+    ...incrementalFields,
+    ...(images.length ? { images, imagesDeidentifiedConfirmed: true } : {}),
+  };
+  const basePayload = buildZeroPiiCasePayloadForAi(targetCase, clarification, tr);
   try {
     if (!activeVault) {
       reply = await handoffFetch('pharmacy-ai-analyze', {
         id: caseId,
-        pharmacistClarification: clarification,
-        ...(images.length ? { images, imagesDeidentifiedConfirmed: true } : {}),
+        pharmacistClarification: safeClarification,
+        locale: basePayload.locale,
+        patientLocale: basePayload.patientLocale,
+        sourceLocale: basePayload.sourceLocale,
+        motif: basePayload.motif,
+        dynamicQa: basePayload.form?.answers?.dynamicQa,
+        allergies: basePayload.allergies,
+        intolerances: basePayload.intolerances,
+        ...requestExtras,
       }, { headers: { ...byokHeaders, ...croppedHeaders }, ...(signal ? { signal } : {}) });
     }
     if ((!reply || !reply.ok) && typeof fetch === 'function' && !signal?.aborted) {
@@ -5285,8 +5756,8 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
         cache: 'no-store',
         ...(signal ? { signal } : {}),
         body: JSON.stringify({
-          ...buildZeroPiiCasePayloadForAi(targetCase, clarification, tr),
-          ...(images.length ? { images, imagesDeidentifiedConfirmed: true } : {}),
+          ...basePayload,
+          ...requestExtras,
         }),
       });
       if (resp.ok) reply = await resp.json();
@@ -5310,8 +5781,14 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   if (selected !== caseId || seq !== currentAiRequestSeq || openSeq !== caseOpenSeq) return;
   if (applied && images.length) clearCaptureImages('pharm');
   const finalFp = caseAnalysisFingerprint(selectedCase, tr);
-  caseAnalysisCache.set(caseId, { caseId, fingerprint: finalFp, analysis: reply });
+  caseAnalysisCache.set(caseId, {
+    caseId,
+    fingerprint: finalFp,
+    analysis: reply,
+    clarificationSnapshot: clarification,
+  });
   renderAiAnalysis(reply, caseId);
+  applyAnalysisClinicalDrafts(reply, caseId, { isReanalyze });
 }
 
 function readLocalToolboxRefs() {
@@ -7506,11 +7983,12 @@ function clearSensitiveDashboardDom() {
   if ($('ai-api-key-input')) $('ai-api-key-input').value = '';
   for (const id of [
     'claim-dialog', 'settings-qr-dialog', 'patient-link-dialog',
-    'assisted-dialog', 'patient-qr-dialog', 'toolbox-dialog', 'complete-confirm-dialog', 'delete-case-confirm-dialog', 'followup-edit-dialog',
+    'assisted-dialog', 'patient-qr-dialog', 'toolbox-dialog', 'complete-confirm-dialog', 'delete-case-confirm-dialog', 'followup-edit-dialog', 'followup-action-dialog', 'tableau-donate-dialog',
   ]) {
     showModal($(id), false);
   }
   editingFollowUpId = '';
+  actingFollowUpId = '';
   pendingSuivisImport = null;
   if ($('suivis-import-file')) $('suivis-import-file').value = '';
   if ($('suivis-import-summary')) {
@@ -7533,13 +8011,14 @@ function clearSensitiveDashboardDom() {
   text('case-detail-title', '');
   caseOpenSeq += 1;
   resetCaseAiAndTransientUi({ clearCaptures: false });
-  for (const id of ['ai-decision-card', 'ai-references-card', 'ai-claimability-box', 'assisted-ai-wrap', 'patient-dossier-drawer']) {
+  for (const id of ['ai-decision-card', 'ai-dkg-sources-box', 'ai-references-card', 'ai-claimability-box', 'assisted-ai-wrap', 'patient-dossier-drawer']) {
     if ($(id)) $(id).hidden = true;
   }
+  text('ai-dkg-sources-badge', '');
   for (const id of [
     'case-answers', 'case-list', 'schedule-list', 'history-list',
     'assisted-ai-list', 'vitals-list', 'labs-list', 'case-notes-list', 'case-followups-list',
-    'ai-references-list', 'ai-attention-list', 'ai-claimability-conditions',
+    'ai-dkg-sources-list', 'ai-references-list', 'ai-attention-list', 'ai-claimability-conditions',
     'ai-facts-list', 'ai-reasoning-list', 'ai-missing-list', 'calc-scores-grid',
     'tech-ai-guidance-chips', 'followup-ai-items', 'patient-history-list',
     'patients-list', 'patient-dossier-cases', 'quick-ai-items',
@@ -7577,6 +8056,7 @@ async function handleVaultLock(reason = 'manual') {
   pendingRestore = null;
   pendingSuivisImport = null;
   editingFollowUpId = '';
+  actingFollowUpId = '';
   pendingGateRestore = null;
   allCases = [];
   allFollowUps = [];
@@ -8688,7 +9168,7 @@ function bindDashboardOnce() {
       'assisted-first-name', 'assisted-last-name', 'assisted-phone', 'assisted-email',
       'assisted-ramq', 'assisted-dob', 'assisted-postal', 'assisted-address',
       'assisted-height', 'assisted-weight', 'assisted-reason', 'assisted-product',
-      'assisted-product-rec', 'assisted-onset', 'assisted-location', 'assisted-quality',
+      'assisted-product-rec', 'assisted-location', 'assisted-quality',
       'assisted-intensity', 'assisted-onset-circumstances', 'assisted-aggravating',
       'assisted-relieving', 'assisted-associated', 'assisted-labs', 'assisted-tried',
       'assisted-other', 'assisted-note',
@@ -8893,7 +9373,6 @@ function bindDashboardOnce() {
       ['assisted-for-self', 'forSelf'],
       ['assisted-product', 'product'],
       ['assisted-product-rec', 'productRecommendedBy'],
-      ['assisted-onset', 'onset'],
       ['assisted-course', 'course'],
       ['assisted-location', 'location'],
       ['assisted-quality', 'quality'],
@@ -9248,6 +9727,154 @@ function bindDashboardOnce() {
     const reply = await api('pharmacy-followup-update', { id: editingFollowUpId, status: 'cancelled' });
     if (!reply?.ok) return text('followup-edit-message', 'Action impossible.');
     closeFollowUpEditDialog();
+    await refreshAll();
+    result('Suivi annulé.', true);
+  });
+
+  const closeFollowUpActionDialog = () => {
+    actingFollowUpId = '';
+    showModal($('followup-action-dialog'), false);
+  };
+  onClick('followup-act-close', closeFollowUpActionDialog);
+  onClick('followup-act-close-btn', closeFollowUpActionDialog);
+  for (const btn of document.querySelectorAll?.('#followup-act-outcomes button[data-outcome]') ?? []) {
+    btn.addEventListener('click', () => setFollowUpActionOutcome(btn.dataset.outcome));
+  }
+  $('followup-act-add-next')?.addEventListener('change', () => {
+    if ($('followup-act-next-box')) $('followup-act-next-box').hidden = !$('followup-act-add-next')?.checked;
+  });
+  for (const btn of document.querySelectorAll?.('#followup-act-next-box button[data-delay-days]') ?? []) {
+    btn.addEventListener('click', () => {
+      const days = Math.max(1, Number(btn.dataset.delayDays) || 7);
+      if ($('followup-act-next-due')) {
+        $('followup-act-next-due').value = addIsoDays(dayKey(new Date()), days);
+        markTableauFieldInvalid($('followup-act-next-due'), false);
+      }
+    });
+  }
+  onClick('followup-act-soap-tpl', () => {
+    const fu = allFollowUps.find((item) => item.id === actingFollowUpId);
+    const noteArea = $('followup-act-note');
+    if (!noteArea) return;
+    const actLabel = ACT_LABELS[fu?.actType] ?? fu?.actType ?? 'Suivi clinique';
+    const snippet = [
+      `S — Évolution patient (${actLabel}${fu?.rxNumber ? ` · Rx ${fu.rxNumber}` : ''}) : `,
+      'O — Paramètres / observance vérifiés (DSQ) : ',
+      'A — Évaluation clinique : ',
+      'P — Intervention / conseils et prochain suivi : ',
+    ].join('\n');
+    noteArea.value = noteArea.value.trim() ? `${noteArea.value.trim()}\n\n${snippet}` : snippet;
+    noteArea.focus?.();
+  });
+  onClick('followup-act-copy-erp', () => {
+    const fu = allFollowUps.find((item) => item.id === actingFollowUpId);
+    const erp = buildFollowUpErpNote(
+      fu,
+      actingFollowUpOutcome,
+      ($('followup-act-note')?.value ?? '').trim(),
+      ($('followup-act-initials')?.value ?? '').trim().toUpperCase(),
+    );
+    void copyText(erp, 'followup-act-message', 'Note ERP copiée (sans identifiants).');
+  });
+  onClick('followup-act-open-case', async () => {
+    const fu = allFollowUps.find((item) => item.id === actingFollowUpId);
+    if (!fu) return;
+    await promoteFollowUpToConsultation(fu);
+  });
+
+  const submitFollowUpAction = async ({ nextStatus = null } = {}) => {
+    const fu = allFollowUps.find((item) => item.id === actingFollowUpId);
+    if (!fu) return;
+    const interventionNote = ($('followup-act-note')?.value ?? '').trim();
+    const initials = ($('followup-act-initials')?.value ?? '').trim().toUpperCase();
+    const addNext = Boolean($('followup-act-add-next')?.checked);
+    let nextDue = '';
+    if (addNext) {
+      nextDue = ($('followup-act-next-due')?.value ?? '').trim();
+      if (!validIsoDate(nextDue)) {
+        markTableauFieldInvalid($('followup-act-next-due'), true);
+        $('followup-act-next-due')?.focus?.();
+        return text('followup-act-message', 'Prochaine échéance invalide (AAAA-MM-JJ).');
+      }
+      markTableauFieldInvalid($('followup-act-next-due'), false);
+    }
+    const patch = {
+      id: fu.id,
+      outcome: actingFollowUpOutcome,
+      interventionNote,
+      ...(initials ? { initials } : {}),
+      ...(nextStatus ? { status: nextStatus } : {}),
+    };
+    const reply = await api('pharmacy-followup-update', patch);
+    if (!reply?.ok) return text('followup-act-message', 'Enregistrement impossible.');
+
+    let createdNext = 0;
+    if (addNext) {
+      const plannedCount = Math.min(6, Math.max(1, Number($('followup-act-next-count')?.value) || 1));
+      const intervalDays = Math.min(365, Math.max(1, Number($('followup-act-next-interval')?.value) || 14));
+      const nextNote = ($('followup-act-next-note')?.value ?? '').trim() || fu.note || undefined;
+      const nextPayload = {
+        ...(fu.patientFirstName ? { firstName: fu.patientFirstName } : {}),
+        ...(fu.patientLastName ? { lastName: fu.patientLastName } : {}),
+        ...(fu.patientPhone ? { phone: fu.patientPhone } : {}),
+        ...(fu.patientRamq ? { ramq: fu.patientRamq } : {}),
+        ...(fu.rxNumber
+          ? { rxNumber: fu.rxNumber }
+          : (!fu.patientRamq && !(fu.patientFirstName && fu.patientLastName && fu.patientPhone) && fu.rxRef
+              ? { rxNumber: fu.rxRef }
+              : {})),
+        ...(fu.rxRef ? { rxRef: fu.rxRef } : {}),
+        ...(fu.caseId ? { caseId: fu.caseId } : {}),
+        actType: $('followup-act-next-act')?.value || fu.actType || 'suivi-clinique',
+        urgency: URGENCY_LABELS[$('followup-act-next-urgency')?.value] ? $('followup-act-next-urgency').value : 'non-urgent',
+        firstDueOn: nextDue,
+        plannedCount,
+        intervalDays,
+        ...(initials ? { initials } : {}),
+        ...(nextNote ? { note: nextNote } : {}),
+      };
+      const createReply = await api('pharmacy-followup-create', nextPayload);
+      if (!createReply?.ok) {
+        await refreshAll();
+        return text('followup-act-message', 'Suivi enregistré, mais la planification suivante a échoué (identifiant requis).');
+      }
+      createdNext = Array.isArray(createReply.followUps) ? createReply.followUps.length : plannedCount;
+    }
+
+    closeFollowUpActionDialog();
+    await refreshAll();
+    const baseMsg = nextStatus === 'completed' ? 'Suivi documenté et complété.' : 'Intervention enregistrée.';
+    result(createdNext > 0 ? `${baseMsg} (+${createdNext} suivi(s) planifié(s)).` : baseMsg, true);
+  };
+  onClick('followup-act-save', () => submitFollowUpAction());
+  onClick('followup-act-complete', () => submitFollowUpAction({ nextStatus: 'completed' }));
+  onClick('followup-act-postpone', async () => {
+    const fu = allFollowUps.find((item) => item.id === actingFollowUpId);
+    if (!fu) return;
+    const base = validIsoDate(fu.dueOn) ? fu.dueOn : dayKey(new Date());
+    const nextDue = addIsoDays(base, 7);
+    const interventionNote = ($('followup-act-note')?.value ?? '').trim();
+    const reply = await api('pharmacy-followup-update', {
+      id: fu.id,
+      dueOn: nextDue,
+      outcome: actingFollowUpOutcome,
+      interventionNote,
+    });
+    if (!reply?.ok) return text('followup-act-message', 'Report impossible.');
+    closeFollowUpActionDialog();
+    await refreshAll();
+    result(`Suivi reporté au ${nextDue}.`, true);
+  });
+  onClick('followup-act-cancel', async () => {
+    if (!actingFollowUpId) return;
+    const reply = await api('pharmacy-followup-update', {
+      id: actingFollowUpId,
+      status: 'cancelled',
+      outcome: actingFollowUpOutcome,
+      interventionNote: ($('followup-act-note')?.value ?? '').trim(),
+    });
+    if (!reply?.ok) return text('followup-act-message', 'Action impossible.');
+    closeFollowUpActionDialog();
     await refreshAll();
     result('Suivi annulé.', true);
   });
@@ -10234,6 +10861,12 @@ function bindDashboardOnce() {
     if (btn) btn.disabled = true;
     text('eval-message', 'Rédaction clinique en cours…');
     try {
+      const targetLang = dashLang();
+      if (caseSourceLocale(selectedCase) !== normalizeDashLang(targetLang)
+        && !caseTranslationCache.has(caseTranslationKey(caseId, targetLang))) {
+        await ensureCaseTranslation(caseId, targetLang, openSeq);
+        if (selected !== caseId || openSeq !== caseOpenSeq) return;
+      }
       const reply = await callZeroPiiAssist('evaluation', {
         template: activeEvalTemplate || 'soap',
         evalNotes: $('eval-assessment')?.value ?? '',
@@ -10256,6 +10889,7 @@ function bindDashboardOnce() {
         if (reply.followUpSuggestion) {
           applyMergedFollowUpSuggestion(reply.followUpSuggestion, caseId);
         }
+        if (reply.knowledgeMeta) renderAiKnowledgeSources(reply.knowledgeMeta);
         text('eval-message', 'Ébauche générée avec résumé patient — révisez avant d’enregistrer.');
       } else {
         text('eval-message', 'Impossible de générer l’ébauche IA.');
@@ -10272,11 +10906,18 @@ function bindDashboardOnce() {
     if (btn) btn.disabled = true;
     text('intervention-message', 'Rédaction du résumé patient…');
     try {
+      const targetLang = dashLang();
+      if (caseSourceLocale(selectedCase) !== normalizeDashLang(targetLang)
+        && !caseTranslationCache.has(caseTranslationKey(caseId, targetLang))) {
+        await ensureCaseTranslation(caseId, targetLang, openSeq);
+        if (selected !== caseId || openSeq !== caseOpenSeq) return;
+      }
       const assessment = $('eval-assessment')?.value ?? '';
       const reply = await callZeroPiiAssist('intervention', {
         assessment,
         evalNotes: assessment,
         interventionNotes: selectedCase?.clinical?.intervention?.summary ?? '',
+        existingNote: $('intervention-patient-summary')?.value ?? '',
         selectedPlan: [],
       }, selectedCase, { signal: activeCaseAbortController?.signal });
       if (selected !== caseId || openSeq !== caseOpenSeq) return;
@@ -10295,6 +10936,7 @@ function bindDashboardOnce() {
         if (reply.followUpSuggestion) {
           applyMergedFollowUpSuggestion(reply.followUpSuggestion, caseId);
         }
+        if (reply.knowledgeMeta) renderAiKnowledgeSources(reply.knowledgeMeta);
         text('intervention-message', 'Résumé patient et acte suggérés.');
       } else {
         text('intervention-message', 'Impossible de générer le résumé patient.');
@@ -10435,7 +11077,7 @@ function bindDashboardOnce() {
     const clar = ($('pharmacist-clarification')?.value ?? '').trim();
     await clinicalFetch({ pharmacistClarification: clar }, 'pharmacist-dictate-status', { quiet: true });
     if (selected !== caseId || openSeq !== caseOpenSeq) return;
-    await requestAiAnalysisForSelected({ caseId, openSeq, force: true });
+    await requestAiAnalysisForSelected({ caseId, openSeq, force: true, isReanalyze: true });
   });
   $('pharmacist-dictate-btn')?.addEventListener('click', () => {
     if (!selected) return;
@@ -10791,7 +11433,248 @@ async function launchDashboard(pharmacy) {
   startIncomingPoll();
 }
 
+const TABLEAU_DON_COPY = Object.freeze({
+  fr: {
+    triggerLabel: 'Faire un don',
+    title: 'Soutenir pharmasoins.ca',
+    closeLabel: 'Fermer',
+    lead: 'Pharmasoins.ca reste gratuit, sans verrouillage fournisseur et open source (GNU GPLv3).',
+    costs: 'L’entretien de la plateforme et certains services intégrés — comme l’IA clinique, les SMS et l’hébergement — entraînent des frais continus. Votre contribution volontaire aide à garder ces outils actifs et gratuits pour toute la profession.',
+    cardLabel: 'Carte, Apple Pay ou Google Pay',
+    freqAria: 'Fréquence de contribution',
+    freqMonthly: 'Don mensuel',
+    freqOnce: 'Don unique',
+    presetsAria: 'Montants prédéfinis en CAD',
+    presetLabel: (amt) => `${amt} $`,
+    customLabel: 'Autre montant (CAD)',
+    suffixMonthly: 'CAD / mois',
+    suffixOnce: 'CAD',
+    submitLabel: 'Donner',
+    submitting: 'Redirection…',
+    monthlyNote: 'Modifiable ou annulable en tout temps depuis votre reçu par courriel.',
+    footnote: 'Contribution volontaire · Aucun reçu d’impôt officiel · La plateforme reste identique pour tous.',
+    fullLink: 'Voir la page complète de don',
+    errAmount: 'Montant invalide : entre 1,00 $ et 10000 $ CAD.',
+    errUnavailable: 'Le paiement par carte n’est pas activé pour le moment. Écrivez-nous à contact@pharmasoins.ca.',
+    errTier: (amounts) => `Montants mensuels disponibles : ${amounts.map((n) => `${n} $`).join(', ')}.`,
+    errGeneric: 'Impossible d’ouvrir le paiement pour le moment. Réessayez dans quelques instants.',
+  },
+  en: {
+    triggerLabel: 'Donate',
+    title: 'Support pharmasoins.ca',
+    closeLabel: 'Close',
+    lead: 'Pharmasoins.ca remains free, without vendor lock-in, and open source (GNU GPLv3).',
+    costs: 'Maintaining the platform and built-in services—such as clinical AI, SMS notifications, and hosting—incurs ongoing costs. Your voluntary contribution helps keep these tools active and free for every pharmacy.',
+    cardLabel: 'Card, Apple Pay, or Google Pay',
+    freqAria: 'Donation frequency',
+    freqMonthly: 'Monthly donation',
+    freqOnce: 'One-time donation',
+    presetsAria: 'Preset CAD amounts',
+    presetLabel: (amt) => `$${amt}`,
+    customLabel: 'Other amount (CAD)',
+    suffixMonthly: 'CAD / mo',
+    suffixOnce: 'CAD',
+    submitLabel: 'Donate',
+    submitting: 'Redirecting…',
+    monthlyNote: 'Modify or cancel anytime from your email receipt.',
+    footnote: 'Voluntary contribution · No official tax receipt issued · The platform stays identical for everyone.',
+    fullLink: 'Open full donation page',
+    errAmount: 'Invalid amount: enter $1.00–$10000 CAD.',
+    errUnavailable: 'Card checkout is not enabled here yet. Write to us at contact@pharmasoins.ca.',
+    errTier: (amounts) => `Available monthly amounts: ${amounts.map((n) => `$${n}`).join(', ')}.`,
+    errGeneric: 'Unable to start checkout right now. Please try again in a moment.',
+  },
+});
+
+let tableauDonateBound = false;
+
+function validateTableauDonateAmount(rawValue) {
+  const num = typeof rawValue === 'number' ? rawValue : Number(String(rawValue ?? '').trim().replace(',', '.'));
+  if (!Number.isFinite(num) || num < 1 || num > 10000) return null;
+  const cents = Math.round(num * 100);
+  if (Math.abs(num * 100 - cents) > 1e-6 || cents < 100) return null;
+  return cents / 100;
+}
+
+function isTrustedTableauStripeUrl(url) {
+  return typeof url === 'string' && /^https:\/\/(?:checkout|buy|donate)\.stripe\.com\//.test(url);
+}
+
+function bindTableauDonateModal() {
+  if (tableauDonateBound) return;
+  const dialog = $('tableau-donate-dialog');
+  const openBtn = $('tableau-donate-open');
+  if (!dialog || !openBtn) return;
+  tableauDonateBound = true;
+
+  let frequency = 'monthly';
+  let selectedAmount = 10;
+
+  const closeBtn = $('tableau-donate-close');
+  const freqButtons = [...dialog.querySelectorAll('.tableau-don-freq-btn')];
+  const presetButtons = [...dialog.querySelectorAll('.tableau-don-preset-btn')];
+  const amountInput = $('tableau-don-amount');
+  const suffixEl = $('tableau-don-suffix');
+  const monthlyNote = $('tableau-don-monthly-note');
+  const errorEl = $('tableau-don-error');
+  const submitBtn = $('tableau-don-submit');
+
+  const copyFor = () => TABLEAU_DON_COPY[dashLang()] || TABLEAU_DON_COPY.fr;
+
+  const syncAmountUi = () => {
+    const c = copyFor();
+    const valid = validateTableauDonateAmount(amountInput ? amountInput.value : selectedAmount);
+    for (const btn of presetButtons) {
+      const amt = Number(btn.dataset.amount);
+      btn.textContent = c.presetLabel(amt);
+      const active = valid === amt;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+    for (const btn of freqButtons) {
+      const active = btn.dataset.frequency === frequency;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+    if (monthlyNote) monthlyNote.hidden = frequency !== 'monthly';
+    if (suffixEl) suffixEl.textContent = frequency === 'monthly' ? c.suffixMonthly : c.suffixOnce;
+    if (submitBtn && !submitBtn.disabled) submitBtn.textContent = c.submitLabel;
+  };
+
+  const applyDonateLocale = () => {
+    const lang = dashLang();
+    const c = TABLEAU_DON_COPY[lang] || TABLEAU_DON_COPY.fr;
+    text('tableau-donate-open-label', c.triggerLabel);
+    text('tableau-donate-title', c.title);
+    if (closeBtn) closeBtn.setAttribute('aria-label', c.closeLabel);
+    text('tableau-donate-lead', c.lead);
+    text('tableau-donate-costs', c.costs);
+    text('tableau-don-card-label', c.cardLabel);
+    $('tableau-don-freq-group')?.setAttribute('aria-label', c.freqAria);
+    text('tableau-don-freq-monthly', c.freqMonthly);
+    text('tableau-don-freq-once', c.freqOnce);
+    $('tableau-don-presets-group')?.setAttribute('aria-label', c.presetsAria);
+    text('tableau-don-amount-label', c.customLabel);
+    text('tableau-don-monthly-note', c.monthlyNote);
+    text('tableau-donate-footnote', c.footnote);
+    text('tableau-don-full-link', c.fullLink);
+    if ($('tableau-don-full-link')) {
+      $('tableau-don-full-link').href = lang === 'en' ? '/don.html?lang=en' : '/don.html';
+    }
+    syncAmountUi();
+  };
+
+  openBtn.addEventListener('click', () => {
+    applyDonateLocale();
+    if (errorEl) errorEl.hidden = true;
+    showModal(dialog, true);
+    submitBtn?.focus?.({ preventScroll: true });
+  });
+  closeBtn?.addEventListener('click', () => showModal(dialog, false));
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) showModal(dialog, false);
+  });
+
+  for (const btn of freqButtons) {
+    btn.addEventListener('click', () => {
+      frequency = btn.dataset.frequency === 'monthly' ? 'monthly' : 'one_time';
+      if (errorEl) errorEl.hidden = true;
+      syncAmountUi();
+    });
+  }
+  for (const btn of presetButtons) {
+    btn.addEventListener('click', () => {
+      const amt = Number(btn.dataset.amount);
+      selectedAmount = amt;
+      if (amountInput) amountInput.value = String(amt);
+      if (errorEl) errorEl.hidden = true;
+      syncAmountUi();
+    });
+  }
+  amountInput?.addEventListener('input', () => {
+    const parsed = validateTableauDonateAmount(amountInput.value);
+    if (parsed !== null) selectedAmount = parsed;
+    if (errorEl) errorEl.hidden = true;
+    syncAmountUi();
+  });
+  amountInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitBtn?.click();
+    }
+  });
+
+  submitBtn?.addEventListener('click', async () => {
+    const locale = dashLang();
+    const c = copyFor();
+    const amount = validateTableauDonateAmount(amountInput ? amountInput.value : selectedAmount);
+    if (amount === null) {
+      if (errorEl) {
+        errorEl.textContent = c.errAmount;
+        errorEl.hidden = false;
+      }
+      amountInput?.focus?.();
+      return;
+    }
+    if (errorEl) errorEl.hidden = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = c.submitting;
+
+    let checkoutTab = null;
+    try {
+      checkoutTab = globalThis.open?.('', '_blank') ?? null;
+      if (checkoutTab) checkoutTab.opener = null;
+    } catch {
+      checkoutTab = null;
+    }
+    const closeCheckoutTab = () => {
+      try {
+        if (checkoutTab && !checkoutTab.closed) checkoutTab.close?.();
+      } catch { /* ignore */ }
+    };
+
+    try {
+      const response = await fetch('/api/donate/checkout', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ amount, frequency, locale }),
+      });
+      const data = await response.json().catch(() => null);
+      if (response.ok && data?.ok && isTrustedTableauStripeUrl(data.url)) {
+        if (checkoutTab && !checkoutTab.closed && checkoutTab.location?.replace) {
+          checkoutTab.location.replace(data.url);
+        } else {
+          globalThis.location?.assign?.(data.url);
+        }
+        showModal(dialog, false);
+        return;
+      }
+      closeCheckoutTab();
+      if (errorEl) {
+        if (data?.code === 'stripe-not-configured') errorEl.textContent = c.errUnavailable;
+        else if (data?.code === 'monthly-tier-unavailable' && Array.isArray(data.availableAmounts)) errorEl.textContent = c.errTier(data.availableAmounts);
+        else if (data?.code === 'invalid-amount') errorEl.textContent = c.errAmount;
+        else errorEl.textContent = c.errGeneric;
+        errorEl.hidden = false;
+      }
+    } catch {
+      closeCheckoutTab();
+      if (errorEl) {
+        errorEl.textContent = c.errGeneric;
+        errorEl.hidden = false;
+      }
+    } finally {
+      submitBtn.disabled = false;
+      syncAmountUi();
+    }
+  });
+
+  globalThis.addEventListener?.('pharmasoins:langchange', applyDonateLocale);
+  applyDonateLocale();
+}
+
 async function init() {
+  bindTableauDonateModal();
   await handleOpenRouterOAuthCallback();
   const signup = document.querySelector('#signin-link a');
   if (pending && signup) signup.href += claimHashSuffix(pending);

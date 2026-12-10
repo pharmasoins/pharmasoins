@@ -1,0 +1,2072 @@
+{
+  "schemaVersion": "pharmasoins-piq-vaccines-v1",
+  "id": "piq-travel-and-immunoglobulins",
+  "jurisdiction": "QC",
+  "effectiveDate": "2026-12-10",
+  "title": {
+    "fr": "Vaccins de voyage ciblés et immunoglobulines du PIQ (Québec)",
+    "en": "Targeted travel vaccines and immunoglobulins from the Quebec immunization protocol"
+  },
+  "description": {
+    "fr": "Fiches de référence dérivées des chapitres publics du Protocole d'immunisation du Québec (PIQ) consacrés aux vaccins de voyage et aux produits d'immunisation passive. Chaque fiche résume les indications cotées G (gratuite), R (recommandée) ou A (autorisée), les schémas d'administration, les contre-indications et les précautions publiés par le MSSS. Outil documentaire : l'éligibilité réelle et la conduite clinique doivent être confirmées avec le PIQ en vigueur et un pharmacien avant toute administration.",
+    "en": "Reference monographs derived from the public chapters of the Quebec immunization protocol (PIQ) covering travel vaccines and passive immunization products. Each record summarizes indications graded G (publicly funded), R (recommended) or A (authorized), the published dosing schedules, contraindications and precautions. Documentation aid only: actual eligibility and clinical conduct must be confirmed against the current PIQ and by a pharmacist before administration."
+  },
+  "disclaimer": {
+    "fr": "Soutien documentaire seulement. Un pharmacien doit vérifier l'indication, la cote de gratuité et le schéma en vigueur au PIQ avant toute administration. Urgence médicale : 911. Renseignements non urgents en santé : Info-Santé 811.",
+    "en": "Documentation support only. A pharmacist must confirm the indication, public-funding status and current PIQ schedule before any administration. Medical emergency: 911. Non-urgent health information: Info-Santé 811."
+  },
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Reformulation originale en français et en anglais à partir de la lecture des pages publiques du PIQ (MSSS) sur les vaccins de voyage et les immunoglobulines. Aucune phrase n'est reproduite; seules de courtes citations de provenance sont conservées à titre de traçabilité. Les actes de facturation liés sont attribués uniformément aux vaccins actifs offerts au Canada, et laissés vides pour les produits non commercialisés ainsi que pour les immunoglobulines et anticorps monoclonaux passifs.",
+    "lastReviewedAt": "2026-12-10",
+    "sourceAuthority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+    "sourceUrls": [
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/fj-vaccin-contre-la-fievre-jaune/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/typh-i-vaccin-injectable-contre-la-typhoide/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/typh-o-vaccin-oral-contre-la-typhoide/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/ha-typh-i-vaccin-injectable-contre-l-hepatite-a-et-la-typhoide/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/cholera-et-la-diarrhee-a-ecet-chol-ecol-o/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/rage-vaccin-contre-la-rage/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/encephalite-japonaise-ej/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/chikungunya-chik/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vpi-vaccin-inactive-contre-la-poliomyelite/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/ac-vrs-anticorps-monoclonal-contre-virus-respiratoire-syncytial/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/hbig-immunoglobulines-contre-l-hepatite-b/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/ig-immunoglobulines-non-specifiques/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/rig-immunoglobulines-contre-la-rage/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/tig-immunoglobulines-contre-le-tetanos/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/varig-immunoglobulines-contre-le-virus-varicelle-zona/"
+    ]
+  },
+  "vaccines": [
+    {
+      "id": "fj",
+      "piqCode": "FJ",
+      "name": {
+        "fr": "Vaccin contre la fièvre jaune",
+        "en": "Yellow fever vaccine"
+      },
+      "category": "travel",
+      "vaccineType": "live-attenuated",
+      "commercialNames": [
+        "YF-VAX"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": false,
+        "hasRecommended": true,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Le PIQ ne publie qu'une seule cote pour ce produit : recommandée (R), chez les voyageurs de 9 mois et plus exposés. Aucune indication gratuite (G) ni autorisée (A) n'y figure, de sorte que le coût est habituellement assumé par le voyageur ou par une clinique de vaccination.",
+          "en": "The PIQ lists a single grade for this product: recommended (R) for exposed travellers aged 9 months and older. No publicly funded (G) or authorized (A) indication appears, so the cost is normally borne by the traveller or a travel clinic."
+        }
+      },
+      "indications": [
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs de 9 mois et plus",
+            "en": "Travellers aged 9 months and older"
+          },
+          "criteria": {
+            "fr": "À proposer aux personnes qui se rendent dans les foyers d'endémie d'Afrique tropicale ou d'Amérique du Sud, même si le pays ne signale aucun cas récent et n'impose pas de preuve vaccinale, ainsi qu'aux voyageurs visés par une exigence d'entrée du Règlement sanitaire international de l'OMS.",
+            "en": "Offered to people heading to endemic foci in tropical Africa or South America, even where the country reports no recent cases and requires no proof of vaccination, and to travellers subject to a WHO International Health Regulations entry requirement."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Personnes de 9 mois et plus",
+            "en": "People aged 9 months and older"
+          },
+          "doses": "1 dose",
+          "route": "SC",
+          "schedule": {
+            "fr": "Injection sous-cutanée unique, à réaliser au moins dix jours avant le départ puisque la protection apparaît dans cet intervalle. Le vaccin reconstitué se conserve entre 2 et 8 °C et s'injecte sans délai, au plus tard une heure après la reconstitution.",
+            "en": "Single subcutaneous injection, completed at least ten days before departure because protection appears within that window. The reconstituted vaccine is kept between 2 and 8 °C and must be given promptly, no later than one hour after reconstitution."
+          },
+          "minimumIntervals": null,
+          "booster": {
+            "fr": "Pas de rappel systématique. Une dose additionnelle est examinée lors d'un voyage à risque ultérieur chez les personnes vivant avec le VIH, ayant reçu la dose initiale pendant le troisième trimestre de grossesse, après une greffe de cellules souches, après une réponse vaccinale initiale insuffisante, ou après une dose fractionnée.",
+            "en": "No routine booster. An additional dose is considered before a later at-risk trip in people living with HIV, those given the first dose during the third trimester of pregnancy, after haematopoietic stem-cell transplant, after a suboptimal initial response, or after a fractional dose."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Réaction anaphylactique déjà survenue avec ce produit, ou avec un autre vaccin partageant l'un de ses composants.",
+          "en": "Prior anaphylactic reaction to this product, or to another vaccine sharing one of its components."
+        },
+        {
+          "fr": "Grossesse en cours.",
+          "en": "Current pregnancy."
+        },
+        {
+          "fr": "Immunodépression, traitement immunomodulateur, VIH symptomatique ou immunosuppression sévère.",
+          "en": "Immunosuppression, immunomodulating therapy, symptomatic HIV or severe immunosuppression."
+        },
+        {
+          "fr": "Enfant de moins de 6 mois, en raison du risque d’encéphalite.",
+          "en": "Infant younger than 6 months, because of the encephalitis risk."
+        },
+        {
+          "fr": "Atteinte thymique telle qu’un thymome, une thymectomie ou une myasthénie grave.",
+          "en": "Thymic disease such as thymoma, thymectomy or myasthenia gravis."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Après 60 ans, et surtout en primo-vaccination, peser soigneusement bénéfices et risques; si la dose ne sert qu'à satisfaire une exigence frontalière sans exposition réelle, une attestation de contre-indication peut être remise.",
+          "en": "Above age 60, especially for a first dose, weigh benefits and risks carefully; when the dose only satisfies a border requirement without real exposure, a medical contraindication certificate may be issued."
+        },
+        {
+          "fr": "Une allergie aux œufs ou à la gélatine avec risque élevé de fièvre jaune justifie un avis allergologique, la vaccination pouvant rester possible après évaluation, tests cutanés et doses progressives.",
+          "en": "Egg or gelatin allergy combined with a high yellow fever risk warrants allergy assessment, since vaccination may still be feasible after evaluation, skin testing and incremental dosing."
+        },
+        {
+          "fr": "Maladie auto-immune : décision individualisée selon la gravité, les comorbidités, les traitements immunosuppresseurs et le risque du séjour.",
+          "en": "Autoimmune disease: individualized decision based on severity, comorbidities, immunosuppressive therapy and trip-related risk."
+        },
+        {
+          "fr": "Grossesse, allaitement d’un nourrisson de moins de 9 mois, enfant de 6 à 8 mois et VIH avec immunodépression modérée : avis d’un spécialiste en médecine des voyages si le séjour ne peut être reporté.",
+          "en": "Pregnancy, breastfeeding an infant under 9 months, a 6-to-8-month-old child and HIV with moderate immunosuppression: seek travel-medicine specialist advice when the trip cannot be postponed."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "La grossesse figure parmi les contre-indications. Chez une femme enceinte, la vaccination n'est discutée qu'avec un spécialiste, si l'exposition est élevée et le départ incompressible. L'allaitement d'un bébé de moins de 9 mois appelle le même avis spécialisé.",
+        "en": "Pregnancy is listed as a contraindication. In a pregnant woman, vaccination is discussed only with a specialist, when exposure is high and departure cannot be moved. Breastfeeding a baby under 9 months calls for the same specialist advice."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-04-30",
+      "sourceQuote": "Le vaccin confère une protection dans près de 100 % des cas.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-fj",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "FJ : vaccin contre la fièvre jaune",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/fj-vaccin-contre-la-fievre-jaune/",
+          "publishedDate": "2026-04-30",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "typh-i",
+      "piqCode": "Typh-I",
+      "name": {
+        "fr": "Vaccin injectable contre la typhoïde",
+        "en": "Injectable typhoid vaccine"
+      },
+      "category": "travel",
+      "vaccineType": "polysaccharide",
+      "commercialNames": [
+        "Typhim Vi"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": false,
+        "hasRecommended": true,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Quatre situations recommandées (R) sont décrites, toutes chez les 2 ans et plus, et aucune n'est cotée gratuite (G) ou autorisée (A) dans le chapitre.",
+          "en": "Four recommended (R) situations are described, all from age 2 onward, and none is graded publicly funded (G) or authorized (A) in the chapter."
+        }
+      },
+      "indications": [
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs de 2 ans et plus vers l’Asie du Sud",
+            "en": "Travellers aged 2 and older to South Asia"
+          },
+          "criteria": {
+            "fr": "Séjour en Afghanistan, au Bangladesh, au Bhoutan, en Inde, aux Maldives, au Népal, au Pakistan ou au Sri Lanka, où la transmission est jugée élevée, sauf bref séjour dans d'excellentes conditions sanitaires.",
+            "en": "Stay in Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan or Sri Lanka, where transmission is considered high, except for a short stay in excellent sanitary conditions."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs de 2 ans et plus vers une zone à risque intermédiaire, faible ou indéterminé",
+            "en": "Travellers aged 2 and older to an area of intermediate, low or undetermined risk"
+          },
+          "criteria": {
+            "fr": "À envisager pour un itinéraire hors des circuits habituels avec hygiène précaire ou accès médical difficile, un long séjour, une visite à la famille ou des contacts rapprochés avec la population, un risque accru de complications (enfant, asplénie, immunodépression) ou une protection gastrique diminuée (achlorhydrie, gastrectomie, vagotomie, antisécrétoires au long cours).",
+            "en": "Consider for off-the-beaten-track travel with poor hygiene or difficult medical access, a long stay, visiting friends or relatives or close contact with locals, a higher complication risk (child, asplenia, immunosuppression) or reduced gastric defences (achlorhydria, gastrectomy, vagotomy, long-term acid suppression)."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Contacts étroits et répétés d’un porteur de Salmonella typhi",
+            "en": "Close, repeated contacts of a Salmonella typhi carrier"
+          },
+          "criteria": {
+            "fr": "Vaccination des personnes de 2 ans et plus vivant ou travaillant régulièrement auprès d'un porteur identifié.",
+            "en": "Vaccinate people aged 2 and older who live or work regularly with an identified carrier."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Personnel de laboratoire manipulant Salmonella typhi",
+            "en": "Laboratory staff handling Salmonella typhi"
+          },
+          "criteria": {
+            "fr": "Employés qui manipulent fréquemment des cultures de cette bactérie.",
+            "en": "Employees who frequently handle cultures of this bacterium."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Personnes de 2 ans et plus",
+            "en": "People aged 2 and older"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une injection intramusculaire de 0,5 ml. La fiole multidose peut servir jusqu'à sa date de péremption.",
+            "en": "One intramuscular injection of 0.5 mL. The multi-dose vial may be used until its expiry date."
+          },
+          "minimumIntervals": null,
+          "booster": {
+            "fr": "Une nouvelle dose tous les 3 ans tant que le risque persiste.",
+            "en": "A repeat dose every 3 years for as long as the risk persists."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Réaction anaphylactique déjà survenue avec ce produit, ou avec un autre vaccin partageant l'un de ses composants.",
+          "en": "Prior anaphylactic reaction to this product, or to another vaccine sharing one of its components."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Le vaccin n'est pas immunogène avant 2 ans : respecter le seuil d'âge et évaluer au cas par cas toute situation clinique particulière avec le PIQ.",
+          "en": "The vaccine is not immunogenic before age 2: respect the age threshold and review any special clinical situation against the PIQ."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2018-11-02",
+      "sourceQuote": "Le vaccin n’entraîne pas une réponse immunitaire suffisante chez les enfants âgés de moins de 2 ans.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-typh-i",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Typh-I : vaccin injectable contre la typhoïde",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/typh-i-vaccin-injectable-contre-la-typhoide/",
+          "publishedDate": "2018-11-02",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "typh-o",
+      "piqCode": "Typh-O",
+      "name": {
+        "fr": "Vaccin oral contre la typhoïde",
+        "en": "Oral typhoid vaccine"
+      },
+      "category": "travel",
+      "vaccineType": "live-attenuated",
+      "commercialNames": [
+        "Vivotif"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": false,
+        "hasRecommended": true,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Quatre indications recommandées (R), à partir de 5 ans. Aucune cote gratuite (G) ni autorisée (A) n'est attribuée dans le chapitre.",
+          "en": "Four recommended (R) indications, from age 5 onward. No publicly funded (G) or authorized (A) grade is assigned in the chapter."
+        }
+      },
+      "indications": [
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs de 5 ans et plus vers l’Asie du Sud",
+            "en": "Travellers aged 5 and older to South Asia"
+          },
+          "criteria": {
+            "fr": "Séjour en Afghanistan, au Bangladesh, au Bhoutan, en Inde, aux Maldives, au Népal, au Pakistan ou au Sri Lanka, régions à transmission élevée, sauf court séjour en conditions sanitaires excellentes.",
+            "en": "Stay in Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan or Sri Lanka, high-transmission areas, except a short stay under excellent sanitary conditions."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs de 5 ans et plus vers une zone à risque intermédiaire, faible ou indéterminé",
+            "en": "Travellers aged 5 and older to an area of intermediate, low or undetermined risk"
+          },
+          "criteria": {
+            "fr": "À considérer en cas d'itinéraire éloigné des circuits avec hygiène déficiente ou soins médicaux éloignés, de séjour prolongé, de visite familiale ou de promiscuité avec les résidents, de vulnérabilité accrue (enfant, asplénie) ou de barrière gastrique altérée (achlorhydrie, chirurgie gastrique, vagotomie, antisécrétoires continus).",
+            "en": "Consider for remote itineraries with poor hygiene or distant medical care, a prolonged stay, family visits or closeness with residents, increased vulnerability (child, asplenia) or an altered gastric barrier (achlorhydria, gastric surgery, vagotomy, continuous acid suppression)."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Contacts étroits et continus d’un porteur de Salmonella typhi",
+            "en": "Close, continuous contacts of a Salmonella typhi carrier"
+          },
+          "criteria": {
+            "fr": "Vaccination des personnes de 5 ans et plus en contact rapproché et soutenu avec un porteur.",
+            "en": "Vaccinate people aged 5 and older in close and sustained contact with a carrier."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Employés de laboratoire exposés aux cultures",
+            "en": "Laboratory employees exposed to cultures"
+          },
+          "criteria": {
+            "fr": "Personnel qui manipule régulièrement des cultures de Salmonella typhi.",
+            "en": "Staff who regularly handle Salmonella typhi cultures."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Personnes de 5 ans et plus",
+            "en": "People aged 5 and older"
+          },
+          "doses": "4 capsules",
+          "route": "PO",
+          "schedule": {
+            "fr": "Une capsule aux jours 1, 3, 5 et 7, avalée sans être croquée, avec un peu d'eau froide ou tiède, à jeun (une heure avant ou deux heures après un repas). La série doit être terminée au moins une semaine avant l'exposition. Quatre capsules prises quatre jours de suite, ou espacées de huit jours ou plus, imposent de reprendre la série complète.",
+            "en": "One capsule on days 1, 3, 5 and 7, swallowed whole with a little cool or lukewarm water on an empty stomach (one hour before or two hours after a meal). The series must be completed at least one week before exposure. Four capsules taken on four consecutive days, or spaced eight days or more apart, require restarting the full series."
+          },
+          "minimumIntervals": {
+            "fr": "Deux jours entre chaque capsule; un intervalle d'au moins 72 heures sépare la dernière capsule du début d'un antibiotique, et réciproquement.",
+            "en": "Two days between capsules; at least 72 hours separates the last capsule from starting an antibiotic, and vice versa."
+          },
+          "booster": {
+            "fr": "Nouvelle série complète tous les 7 ans si le risque demeure.",
+            "en": "A complete new series every 7 years while the risk remains."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Réaction anaphylactique déjà survenue avec ce produit, ou avec un autre vaccin partageant l'un de ses composants.",
+          "en": "Prior anaphylactic reaction to this product, or to another vaccine sharing one of its components."
+        },
+        {
+          "fr": "Immunodépression.",
+          "en": "Immunosuppression."
+        },
+        {
+          "fr": "Grossesse.",
+          "en": "Pregnancy."
+        },
+        {
+          "fr": "Maladie inflammatoire intestinale touchant l’iléon.",
+          "en": "Inflammatory bowel disease involving the ileum."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Reporter la prise 48 heures après la fin de diarrhée ou de vomissements.",
+          "en": "Delay dosing until 48 hours after diarrhoea or vomiting resolves."
+        },
+        {
+          "fr": "Aucun risque de transmission secondaire n'est retenu : à la posologie recommandée, les personnes en bonne santé n'excrètent pas la souche vaccinale.",
+          "en": "No secondary transmission risk is retained: at the recommended dosage, healthy recipients do not shed the vaccine strain."
+        },
+        {
+          "fr": "Respecter les espacements avec le Dukoral (8 heures), le Vaxchora (2 heures) et la méfloquine ou la chloroquine (aucun intervalle requis).",
+          "en": "Observe spacing with Dukoral (8 hours), Vaxchora (2 hours); no interval is needed with mefloquine or chloroquine."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "La grossesse est une contre-indication puisque le produit contient une souche vivante atténuée. Aucune donnée sur l'allaitement n'est fournie dans le chapitre.",
+        "en": "Pregnancy is a contraindication because the product contains a live attenuated strain. The chapter provides no breastfeeding data."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2024-10-01",
+      "sourceQuote": "Le vaccin doit être pris à jeun, 1 heure avant ou 2 heures après le repas",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-typh-o",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Typh-O : vaccin oral contre la typhoïde",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/typh-o-vaccin-oral-contre-la-typhoide/",
+          "publishedDate": "2024-10-01",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "ha-typh-i",
+      "piqCode": "HA-Typh-I",
+      "name": {
+        "fr": "Vaccin injectable contre l’hépatite A et la typhoïde",
+        "en": "Injectable hepatitis A and typhoid vaccine"
+      },
+      "category": "travel",
+      "vaccineType": "inactivated",
+      "commercialNames": [
+        "Vivaxim"
+      ],
+      "availableInCanada": false,
+      "coverageSummary": {
+        "hasFree": false,
+        "hasRecommended": true,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Une seule indication recommandée (R), chez les 15 ans et plus. Le produit n'est toutefois plus commercialisé au Canada depuis avril 2023, ce qui limite son usage réel.",
+          "en": "A single recommended (R) indication, from age 15 onward. The product is, however, no longer marketed in Canada since April 2023, which limits real-world use."
+        }
+      },
+      "indications": [
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs de 15 ans et plus",
+            "en": "Travellers aged 15 and older"
+          },
+          "criteria": {
+            "fr": "Pour les personnes chez qui la protection contre l'hépatite A et contre la fièvre typhoïde est justifiée simultanément, selon les critères propres à chacun des deux vaccins.",
+            "en": "For people in whom protection against both hepatitis A and typhoid fever is warranted at the same time, following the criteria of each individual vaccine."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Personnes de 15 ans et plus",
+            "en": "People aged 15 and older"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une injection intramusculaire de 1 ml, après mélange immédiat des deux compartiments de la seringue selon la technique du fabricant. Une série d'hépatite A amorcée avec un vaccin monovalent peut être poursuivie avec ce produit combiné, et inversement.",
+            "en": "One 1 mL intramuscular injection after immediately mixing the syringe’s two compartments per the manufacturer’s technique. A hepatitis A series started with a monovalent vaccine may be continued with this combination product, and vice versa."
+          },
+          "minimumIntervals": null,
+          "booster": {
+            "fr": "La protection contre la typhoïde justifie une revaccination trois ans plus tard si le risque persiste, avec un vaccin Typh-I ou Typh-O. Le calendrier du volet hépatite A suit le produit utilisé.",
+            "en": "Typhoid protection warrants revaccination three years later if risk persists, using a Typh-I or Typh-O vaccine. The hepatitis A component follows the schedule of the product used."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Réaction anaphylactique déjà survenue avec ce produit, ou avec un autre vaccin partageant l'un de ses composants.",
+          "en": "Prior anaphylactic reaction to this product, or to another vaccine sharing one of its components."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Le produit a été retiré du marché canadien : ne plus planifier de vaccination avec celui-ci et recourir aux vaccins monovalents contre l'hépatite A et contre la typhoïde.",
+          "en": "The product was withdrawn from the Canadian market: stop planning vaccination with it and use the monovalent hepatitis A and typhoid vaccines instead."
+        },
+        {
+          "fr": "Mélanger les antigènes longtemps à l'avance réduit la réponse au volet typhoïde; l'administration doit suivre immédiatement la reconstitution.",
+          "en": "Mixing the antigens well in advance weakens the typhoid response; administration must immediately follow reconstitution."
+        },
+        {
+          "fr": "Des immunoglobulines non spécifiques données au préalable n'empêchent pas la séroconversion contre l'hépatite A, mais le titre obtenu reste inférieur.",
+          "en": "Non-specific immunoglobulins given beforehand do not block hepatitis A seroconversion, but the resulting titre is lower."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Une série d'hépatite A commencée avec un vaccin monovalent peut être complétée par le combiné, et l'inverse est vrai, en respectant les intervalles du vaccin employé.",
+        "en": "A hepatitis A series begun with a monovalent vaccine can be completed with the combination product, and the reverse holds, provided the intervals of the vaccine used are respected."
+      },
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [],
+      "piqUpdatedDate": "2023-04-20",
+      "sourceQuote": "Ce vaccin n’est plus disponible au Canada.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-ha-typh-i",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "HA-Typh-I : vaccin injectable contre l'hépatite A et la typhoïde",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/ha-typh-i-vaccin-injectable-contre-l-hepatite-a-et-la-typhoide/",
+          "publishedDate": "2023-04-20",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "chol-ecol-o",
+      "piqCode": "Chol-Ecol-O",
+      "name": {
+        "fr": "Vaccin oral contre le choléra et la diarrhée à E. coli entérotoxinogène",
+        "en": "Oral cholera and enterotoxigenic E. coli diarrhoea vaccine"
+      },
+      "category": "travel",
+      "vaccineType": "inactivated",
+      "commercialNames": [
+        "Dukoral",
+        "Vaxchora"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": false,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Une indication recommandée (R) pour la prévention du choléra, et une indication autorisée (A) visant la réduction du risque de diarrhée à ECET-TL avec le Dukoral. Aucune cote gratuite (G) n'est accordée. Deux produits sont couverts : le Dukoral inactivé et le Vaxchora vivant atténué, ce dernier n'étant pas indiqué contre la diarrhée à ECET.",
+          "en": "One recommended (R) indication for cholera prevention and one authorized (A) indication for lowering the risk of ETEC diarrhoea with Dukoral. No publicly funded (G) grade is granted. Two products are covered: inactivated Dukoral and live attenuated Vaxchora, the latter not indicated against ETEC diarrhoea."
+        }
+      },
+      "indications": [
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs de 2 ans et plus en zone cholérique",
+            "en": "Travellers aged 2 and older in cholera areas"
+          },
+          "criteria": {
+            "fr": "À envisager pour un séjour en conditions sanitaires déficientes dans une région d'endémie ou d'épidémie, surtout sans accès à de l'eau potable, au contact d'une population démunie isolée des soins, ou en présence d'une barrière gastrique altérée (achlorhydrie, gastrectomie, vagotomie, antisécrétoires au long cours).",
+            "en": "Consider for a stay in poor sanitary conditions in an endemic or epidemic area, especially without safe drinking water, in contact with an impoverished population cut off from care, or with an altered gastric barrier (achlorhydria, gastrectomy, vagotomy, long-term acid suppression)."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Voyageurs de 2 ans et plus désirant réduire le risque de diarrhée à ECET-TL",
+            "en": "Travellers aged 2 and older wishing to lower ETEC diarrhoea risk"
+          },
+          "criteria": {
+            "fr": "Usage du Dukoral chez des personnes se rendant en région à risque et souhaitant diminuer leurs chances de diarrhée à E. coli entérotoxinogène producteur de toxine thermolabile. Le CIQ déconseille néanmoins un emploi systématique pour la diarrhée du voyageur.",
+            "en": "Use of Dukoral in people travelling to an at-risk area who wish to reduce their chances of heat-labile toxin-producing enterotoxigenic E. coli diarrhoea. The CIQ nonetheless advises against routine use for travellers’ diarrhoea."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants de 2 à 6 ans — Dukoral (choléra)",
+            "en": "Children aged 2 to 6 — Dukoral (cholera)"
+          },
+          "doses": "3 doses",
+          "route": "PO",
+          "schedule": {
+            "fr": "Trois prises orales, à une semaine d'intervalle, en respectant un maximum de six semaines entre deux doses; au-delà, reprendre la série. Une seule dose de Vaxchora remplace cette série dans ce groupe d'âge.",
+            "en": "Three oral doses one week apart, with no more than six weeks between doses; beyond that, restart the series. A single Vaxchora dose replaces this series in this age group."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle minimal et recommandé de 7 jours, maximal de 6 semaines.",
+            "en": "Minimum and recommended interval of 7 days, maximum of 6 weeks."
+          },
+          "booster": {
+            "fr": "Une dose de Dukoral tous les 6 mois tant que le risque persiste.",
+            "en": "One Dukoral dose every 6 months while risk persists."
+          }
+        },
+        {
+          "population": {
+            "fr": "Personnes de 7 ans et plus — Dukoral (choléra)",
+            "en": "People aged 7 and older — Dukoral (cholera)"
+          },
+          "doses": "2 doses",
+          "route": "PO",
+          "schedule": {
+            "fr": "Deux prises orales espacées d'au moins une semaine; une revaccination complète est requise si plus de cinq ans séparent de la dernière dose.",
+            "en": "Two oral doses at least one week apart; a full revaccination is required if more than five years have passed since the last dose."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle minimal et recommandé de 7 jours, maximal de 6 semaines.",
+            "en": "Minimum and recommended interval of 7 days, maximum of 6 weeks."
+          },
+          "booster": {
+            "fr": "Une dose de Dukoral tous les 2 ans.",
+            "en": "One Dukoral dose every 2 years."
+          }
+        },
+        {
+          "population": {
+            "fr": "Personnes de 2 ans et plus — Vaxchora (choléra)",
+            "en": "People aged 2 and older — Vaxchora (cholera)"
+          },
+          "doses": "1 dose",
+          "route": "PO",
+          "schedule": {
+            "fr": "Une prise orale unique, reconstituée dans 100 ml d'eau embouteillée à température ambiante et bue dans les 15 minutes. Un intervalle d'au moins 10 jours est requis avant le début d'un antibiotique ou de la chloroquine.",
+            "en": "A single oral dose reconstituted in 100 mL of bottled water at room temperature and drunk within 15 minutes. At least 10 days are required before starting an antibiotic or chloroquine."
+          },
+          "minimumIntervals": null,
+          "booster": {
+            "fr": "La nécessité et le moment d'une dose de rappel ne sont pas établis pour le Vaxchora.",
+            "en": "The need for and timing of a booster are not established for Vaxchora."
+          }
+        },
+        {
+          "population": {
+            "fr": "Personnes de 2 ans et plus — Dukoral (diarrhée à ECET-TL)",
+            "en": "People aged 2 and older — Dukoral (ETEC diarrhoea)"
+          },
+          "doses": "2 doses",
+          "route": "PO",
+          "schedule": {
+            "fr": "Deux prises orales à une semaine d'intervalle, le contenu du sachet tampon étant d'abord dissous dans environ 150 ml d'eau fraîche.",
+            "en": "Two oral doses one week apart, the buffer sachet content first dissolved in about 150 mL of cool water."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle minimal de 7 jours entre les deux prises.",
+            "en": "Minimum interval of 7 days between the two doses."
+          },
+          "booster": {
+            "fr": "Une dose de Dukoral tous les 3 mois si le risque demeure.",
+            "en": "One Dukoral dose every 3 months while risk remains."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Réaction anaphylactique déjà survenue avec ce produit, ou avec un autre vaccin partageant l'un de ses composants.",
+          "en": "Prior anaphylactic reaction to this product, or to another vaccine sharing one of its components."
+        },
+        {
+          "fr": "Pour le Vaxchora uniquement : immunodépression et grossesse, comme pour tout vaccin vivant atténué.",
+          "en": "For Vaxchora only: immunosuppression and pregnancy, as with any live attenuated vaccine."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Attendre la fin d’un épisode de diarrhée ou de vomissements avant d’administrer le produit.",
+          "en": "Wait until a diarrhoea or vomiting episode resolves before giving the product."
+        },
+        {
+          "fr": "Le Vaxchora peut être excrété dans les selles pendant au moins sept jours; une hygiène des mains rigoureuse est conseillée pendant 14 jours, surtout au contact d'une personne immunodéprimée.",
+          "en": "Vaxchora may be shed in stool for at least seven days; rigorous hand hygiene is advised for 14 days, especially around an immunocompromised person."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "Le Vaxchora, vaccin vivant, est contre-indiqué pendant la grossesse; le Dukoral inactivé ne porte pas cette contre-indication dans le PIQ. L'allaitement n'est pas abordé dans le chapitre.",
+        "en": "Vaxchora, a live vaccine, is contraindicated in pregnancy; the inactivated Dukoral carries no such contraindication in the PIQ. Breastfeeding is not addressed in the chapter."
+      },
+      "relatedProtocolIds": [
+        "pl41-diarrhee-voyageur"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2025-04-03",
+      "sourceQuote": "Le CIQ recommande de ne pas utiliser le Dukoral de façon systématique pour prévenir la diarrhée des voyageurs",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-chol-ecol-o",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Chol-Ecol-O : vaccin oral contre le choléra et la diarrhée à Escherichia coli entérotoxinogène",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/cholera-et-la-diarrhee-a-ecet-chol-ecol-o/",
+          "publishedDate": "2025-04-03",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "rage",
+      "piqCode": "Rage",
+      "name": {
+        "fr": "Vaccin contre la rage",
+        "en": "Rabies vaccine"
+      },
+      "category": "travel",
+      "vaccineType": "inactivated",
+      "commercialNames": [
+        "Imovax Rage",
+        "RabAvert"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "La prophylaxie après exposition significative est gratuite (G). La vaccination préexposition est recommandée (R) pour des groupes précis et autorisée (A) pour toute personne exposée qui souhaite réduire son risque.",
+          "en": "Prophylaxis after a significant exposure is publicly funded (G). Pre-exposure vaccination is recommended (R) for defined groups and authorized (A) for any exposed person wishing to lower their risk."
+        }
+      },
+      "indications": [
+        {
+          "code": "R",
+          "population": {
+            "fr": "Groupes à risque professionnel ou de voyage élevé (préexposition)",
+            "en": "Groups at high occupational or travel risk (pre-exposure)"
+          },
+          "criteria": {
+            "fr": "Personnel manipulant le virus vivant, vétérinaires et assistants en pathologie animale, vétérinaires exposés à des mammifères d'une région comportant un secteur à risque élevé, étudiants et personnel de la faculté vétérinaire, personnes manipulant des chauves-souris possiblement infectées, et voyageurs très exposés, notamment les jeunes enfants incapables d'éviter ou de signaler un contact animal et les personnes doutant d'un accès rapide aux vaccins cellulaires et aux immunoglobulines.",
+            "en": "Staff handling live virus, veterinarians and assistants in animal pathology, veterinarians exposed to mammals from a region with a high-risk sector, veterinary students and faculty staff, people handling possibly infected bats, and highly exposed travellers, notably young children unable to avoid or report animal contact and people unsure of rapid access to cell-culture vaccines and immunoglobulins."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes exposées souhaitant réduire leur risque",
+            "en": "Exposed people wishing to lower their risk"
+          },
+          "criteria": {
+            "fr": "Vaccination possible chez toute personne dont les activités comportent un contact avec des animaux possiblement rabiques et qui veut diminuer ce risque.",
+            "en": "Vaccination is possible for anyone whose activities involve contact with potentially rabid animals and who wants to reduce that risk."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personne ayant subi une exposition significative",
+            "en": "Person who had a significant exposure"
+          },
+          "criteria": {
+            "fr": "Prophylaxie après morsure, griffure avec effraction cutanée, ou contact de salive ou de LCR d'un mammifère possiblement infecté avec une plaie fraîche ou une muqueuse. Le lavage de la plaie à l'eau et au savon pendant 10 à 15 minutes, suivi d'un virucide, est prioritaire; la décision est prise sans délai, et la prophylaxie n'est généralement pas utile au-delà de 12 mois.",
+            "en": "Prophylaxis after a bite, a scratch breaking the skin, or contact of a possibly infected mammal’s saliva or CSF with a fresh wound or mucosa. Washing the wound with soap and water for 10 to 15 minutes followed by a virucide comes first; the decision is made without delay, and prophylaxis is generally not useful beyond 12 months."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Préexposition, voie intramusculaire",
+            "en": "Pre-exposure, intramuscular route"
+          },
+          "doses": "3 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose de 1 ml aux jours 0 et 7; une troisième dose entre les jours 21 et 28 s'ajoute chez les personnes immunodéprimées.",
+            "en": "One 1 mL dose on days 0 and 7; a third dose between days 21 and 28 is added in immunocompromised people."
+          },
+          "minimumIntervals": {
+            "fr": "Au moins 7 jours entre les deux premières doses et au moins 14 jours avant la troisième.",
+            "en": "At least 7 days between the first two doses and at least 14 days before the third."
+          },
+          "booster": {
+            "fr": "Un rappel n'est pas planifié d'emblée; le titre est contrôlé selon le niveau d'exposition (tous les 6 mois pour le personnel manipulant le virus, tous les 2 ans en cas d'exposition occulte persistante).",
+            "en": "No booster is planned up front; titres are monitored according to exposure (every 6 months for staff handling the virus, every 2 years for persistent occult exposure)."
+          }
+        },
+        {
+          "population": {
+            "fr": "Préexposition, voie intradermique",
+            "en": "Pre-exposure, intradermal route"
+          },
+          "doses": "2 visites",
+          "route": "ID",
+          "schedule": {
+            "fr": "Deux injections de 0,1 ml à des sites distincts du tiers supérieur du bras, aux jours 0 et 7; le même schéma en trois visites s'applique aux personnes immunodéprimées.",
+            "en": "Two 0.1 mL injections at separate sites on the upper third of the arm, on days 0 and 7; the same three-visit pattern applies to immunocompromised people."
+          },
+          "minimumIntervals": {
+            "fr": "Au moins 7 jours entre les deux visites.",
+            "en": "At least 7 days between the two visits."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Postexposition chez une personne non immunisée",
+            "en": "Post-exposure in a non-immune person"
+          },
+          "doses": "4 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Doses aux jours 0, 3, 7 et 14, avec infiltration des immunoglobulines antirabiques dans et autour des plaies à la première visite; une cinquième dose au jour 28 est réservée aux personnes immunodéprimées.",
+            "en": "Doses on days 0, 3, 7 and 14, with rabies immunoglobulin infiltrated into and around the wounds at the first visit; a fifth dose on day 28 is reserved for immunocompromised people."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalles minimaux : 3 jours entre les doses 1 et 2, 4 jours entre les doses 2 et 3, 7 jours entre les doses 3 et 4, 14 jours avant la cinquième.",
+            "en": "Minimum intervals: 3 days between doses 1 and 2, 4 days between 2 and 3, 7 days between 3 and 4, 14 days before the fifth."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Postexposition chez une personne déjà immunisée",
+            "en": "Post-exposure in an already immune person"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose aux jours 0 et 3, sans immunoglobulines chez la personne immunocompétente ayant déjà complété une série. Un traitement des plaies reste nécessaire si la nouvelle exposition survient moins de trois mois après la série antérieure.",
+            "en": "One dose on days 0 and 3, without immunoglobulin in the immunocompetent person who already completed a series. Wound care is still needed if the new exposure occurs less than three months after the previous series."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle minimal de 3 jours entre les deux doses.",
+            "en": "Minimum interval of 3 days between the two doses."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Avant exposition : anaphylaxie à une dose antérieure du même produit ou à un composant partagé, y compris les œufs pour le RabAvert.",
+          "en": "Before exposure: anaphylaxis to a previous dose of the same product or to a shared component, including eggs for RabAvert."
+        },
+        {
+          "fr": "Après exposition : aucune contre-indication n'est retenue lorsqu'une exposition significative est établie.",
+          "en": "After exposure: no contraindication is retained once a significant exposure is established."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Vérifier le titre d’anticorps de 2 à 4 semaines après la série chez les personnes immunodéprimées, et administrer une dose de rappel si le titre est sous 0,5 UI/ml.",
+          "en": "Check antibody titres 2 to 4 weeks after the series in immunocompromised people, and give a booster dose if the titre is below 0.5 IU/mL."
+        },
+        {
+          "fr": "La voie intradermique provoque un peu plus de réactions locales mais moins de réactions générales que la voie intramusculaire.",
+          "en": "The intradermal route causes slightly more local reactions but fewer systemic ones than the intramuscular route."
+        },
+        {
+          "fr": "Une prophylaxie entreprise à l’étranger selon un calendrier reconnu par l’OMS est poursuivie ou validée selon le schéma du PIQ.",
+          "en": "Prophylaxis begun abroad under a WHO-recognized schedule is continued or accepted according to the PIQ regimen."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Les vaccins antirabiques préparés sur culture cellulaire sont interchangeables entre eux et peuvent être consignés sous leur nom commercial ou selon le type de cellules utilisé.",
+        "en": "Cell-culture rabies vaccines are interchangeable with one another and may be recorded by trade name or by the cell type used."
+      },
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [
+        "pl67-morsures-cutanees"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-09-24",
+      "sourceQuote": "L’efficacité de la PPE (vaccin et RIg) est pratiquement de 100 %.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-rage",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Rage : vaccin contre la rage",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/rage-vaccin-contre-la-rage/",
+          "publishedDate": "2026-09-24",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "ej",
+      "piqCode": "EJ",
+      "name": {
+        "fr": "Vaccin contre l’encéphalite japonaise",
+        "en": "Japanese encephalitis vaccine"
+      },
+      "category": "travel",
+      "vaccineType": "inactivated",
+      "commercialNames": [
+        "Ixiaro"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": false,
+        "hasRecommended": true,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Trois indications recommandées (R) chez les 2 mois et plus, selon la durée et la nature du séjour ainsi que pour le personnel de laboratoire. Aucune cote gratuite (G) ni autorisée (A).",
+          "en": "Three recommended (R) indications from age 2 months onward, based on trip duration and type, plus laboratory staff. No publicly funded (G) or authorized (A) grade."
+        }
+      },
+      "indications": [
+        {
+          "code": "R",
+          "population": {
+            "fr": "Séjour prolongé en zone rurale endémique",
+            "en": "Prolonged stay in an endemic rural area"
+          },
+          "criteria": {
+            "fr": "Voyageurs de 2 mois et plus totalisant plus d'un mois en milieu rural d'une région d'endémie pendant la saison de transmission.",
+            "en": "Travellers aged 2 months and older spending more than one month in a rural endemic area during the transmission season."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Séjours courts à exposition accrue ou en zone d’éclosion",
+            "en": "Short trips with increased exposure or in an outbreak area"
+          },
+          "criteria": {
+            "fr": "À envisager pour un séjour de moins d'un mois hors des villes en période de transmission avec activités ou conditions à risque, un séjour dans une région où sévit une éclosion, ou un itinéraire encore incertain quant à la destination, aux activités ou à la durée. Le vaccin n'est pas indiqué pour un court séjour strictement urbain hors saison.",
+            "en": "Consider for a stay shorter than one month outside cities during transmission with risky activities or conditions, a stay in an area experiencing an outbreak, or an itinerary still uncertain as to destination, activities or duration. The vaccine is not indicated for a short, strictly urban trip off season."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Personnel de laboratoire en contact avec le virus",
+            "en": "Laboratory staff in contact with the virus"
+          },
+          "criteria": {
+            "fr": "Employés manipulant le virus de l'encéphalite japonaise.",
+            "en": "Employees handling the Japanese encephalitis virus."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants de 2 mois à moins de 3 ans",
+            "en": "Children aged 2 months to under 3 years"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux injections de 0,25 ml, la première dose prélevée selon la technique du fabricant.",
+            "en": "Two 0.25 mL injections, the first dose drawn according to the manufacturer’s technique."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 4 semaines; intervalle minimal de 1 semaine.",
+            "en": "Recommended interval of 4 weeks; minimum interval of 1 week."
+          },
+          "booster": {
+            "fr": "Si l’exposition persiste après une primovaccination par Ixiaro, administrer une première dose de rappel à compter de 12 mois après la série primaire (par exemple à 15 mois), puis une seconde dose de rappel 10 ans plus tard.",
+            "en": "When exposure risk persists after an Ixiaro primary series, administer a first booster dose from 12 months onward after finishing the primary series (for example at 15 months), followed by a second booster 10 years later."
+          }
+        },
+        {
+          "population": {
+            "fr": "Personnes de 3 ans et plus",
+            "en": "People aged 3 and older"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux injections correspondant au format unidose, soit 0,5 ml, après agitation de la seringue.",
+            "en": "Two injections of the single-dose format, 0.5 mL, after shaking the syringe."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 4 semaines; intervalle minimal de 1 semaine.",
+            "en": "Recommended interval of 4 weeks; minimum interval of 1 week."
+          },
+          "booster": {
+            "fr": "Si l’exposition persiste après une primovaccination par Ixiaro, administrer une première dose de rappel à compter de 12 mois après la série primaire (par exemple à 15 mois), puis une seconde dose de rappel 10 ans plus tard.",
+            "en": "When exposure risk persists after an Ixiaro primary series, administer a first booster dose from 12 months onward after finishing the primary series (for example at 15 months), followed by a second booster 10 years later."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Réaction anaphylactique déjà survenue avec ce produit, ou avec un autre vaccin partageant l'un de ses composants.",
+          "en": "Prior anaphylactic reaction to this product, or to another vaccine sharing one of its components."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Agiter la seringue juste avant l'injection : l'adjuvant aluminique forme un dépôt blanc qui doit être remis en suspension.",
+          "en": "Shake the syringe right before injecting: the aluminium adjuvant forms a white deposit that must be resuspended."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2018-11-02",
+      "sourceQuote": "Aucune donnée sur l’efficacité d’Ixiaro n’est disponible.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-ej",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "EJ : vaccin contre l'encéphalite japonaise",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/encephalite-japonaise-ej/",
+          "publishedDate": "2018-11-02",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "chik",
+      "piqCode": "CHIK",
+      "name": {
+        "fr": "Vaccin contre le chikungunya",
+        "en": "Chikungunya vaccine"
+      },
+      "category": "travel",
+      "vaccineType": "live-attenuated",
+      "commercialNames": [
+        "Ixchiq",
+        "Vimkunya"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": false,
+        "hasRecommended": false,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Une seule cote autorisée (A) pour les voyageurs de 12 ans et plus vers une zone d’éclosion active, sans gratuité (G) ni recommandation (R). La monographie couvre deux vaccins distincts : Ixchiq (vivant atténué) et Vimkunya (inactivé, VLP, sans les contre-indications de vaccin vivant).",
+          "en": "A single authorized (A) grade for travellers aged 12 and older heading to an active outbreak, with no G or R grade. The chapter spans two distinct vaccines: live attenuated Ixchiq and inactivated VLP Vimkunya (which does not share live-vaccine contraindications)."
+        }
+      },
+      "indications": [
+        {
+          "code": "A",
+          "population": {
+            "fr": "Voyageurs de 12 ans et plus vers une zone d’éclosion",
+            "en": "Travellers aged 12 and older to an outbreak area"
+          },
+          "criteria": {
+            "fr": "À envisager lorsque le séjour se déroule dans un pays où une flambée de chikungunya est active. Le vaccin vivant Ixchiq est écarté à partir de 65 ans, et les produits ne servent pas chez une personne dont l'infection a déjà été confirmée en laboratoire, l'immunité acquise étant considérée à vie.",
+            "en": "Consider when the trip goes to a country with an active chikungunya outbreak. The live Ixchiq vaccine is excluded from age 65 onward, and the products are not used in a person whose infection was already laboratory-confirmed, since acquired immunity is considered lifelong."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Personnes de 12 ans et plus",
+            "en": "People aged 12 and older"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Injection intramusculaire unique, administrée immédiatement après reconstitution pour l'Ixchiq, au plus tard dans les 30 minutes.",
+            "en": "A single intramuscular injection, given immediately after reconstitution for Ixchiq and no later than 30 minutes afterward."
+          },
+          "minimumIntervals": null,
+          "booster": {
+            "fr": "Ni le moment ni la nécessité d'une dose de rappel ne sont établis.",
+            "en": "Neither the timing nor the need for a booster is established."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Réaction anaphylactique déjà survenue avec ce produit, ou avec un autre vaccin partageant l'un de ses composants.",
+          "en": "Prior anaphylactic reaction to this product, or to another vaccine sharing one of its components."
+        },
+        {
+          "fr": "Pour Ixchiq (vivant atténué uniquement) : âge de 65 ans et plus, immunodépression et grossesse. Le vaccin inactivé Vimkunya n’est pas soumis à ces contre-indications de vaccin vivant.",
+          "en": "For live attenuated Ixchiq only: age 65 and older, immunosuppression, and pregnancy. Inactivated Vimkunya is not subject to these live-vaccine contraindications."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Ixchiq : évaluation individualisée chez les personnes ayant une maladie chronique et chez les femmes qui allaitent.",
+          "en": "Ixchiq: individualized assessment in people with chronic disease and in breastfeeding women."
+        },
+        {
+          "fr": "Vimkunya : données insuffisantes pendant la grossesse et l'allaitement, d'où une évaluation soignée des bénéfices et des risques.",
+          "en": "Vimkunya: insufficient data during pregnancy and breastfeeding, hence a careful benefit-risk assessment."
+        },
+        {
+          "fr": "Une pharmacovigilance internationale rapporte des manifestations cardiaques et neurologiques graves après l'Ixchiq, surtout après 65 ans et chez des personnes fragiles ou poly-pathologiques; une mise en garde canadienne a été émise en janvier 2026.",
+          "en": "International pharmacovigilance reports serious cardiac and neurological events after Ixchiq, mostly above age 65 and in frail or multimorbid people; a Canadian warning was issued in January 2026."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "L'Ixchiq vivant est contre-indiqué pendant la grossesse. Le Vimkunya n'est pas recommandé en grossesse ni en allaitement, faute de données suffisantes.",
+        "en": "Live Ixchiq is contraindicated during pregnancy. Vimkunya is not recommended in pregnancy or breastfeeding because data are insufficient."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-11-26",
+      "sourceQuote": "Les vaccins contre CHIKV ne sont pas indiqués chez une personne ayant eu une infection confirmée par laboratoire au virus du chikungunya",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-chik",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "CHIK : vaccin contre le chikungunya",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/chikungunya-chik/",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "vpi",
+      "piqCode": "VPI",
+      "name": {
+        "fr": "Vaccin inactivé contre la poliomyélite",
+        "en": "Inactivated poliomyelitis vaccine"
+      },
+      "category": "travel",
+      "vaccineType": "inactivated",
+      "commercialNames": [
+        "Imovax Polio"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Toutes les indications publiées sont gratuites (G), du calendrier de l'enfance jusqu'aux rappels de voyage et aux adultes jamais vaccinés. Aucune cote recommandée (R) ni autorisée (A) n'apparaît.",
+          "en": "Every published indication is publicly funded (G), from the childhood schedule to travel boosters and never-vaccinated adults. No recommended (R) or authorized (A) grade appears."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Enfants de 2 mois à 17 ans",
+            "en": "Children aged 2 months to 17 years"
+          },
+          "criteria": {
+            "fr": "Vaccination inscrite au calendrier régulier, le plus souvent au moyen des combinaisons contenant le volet polio plutôt que du produit seul.",
+            "en": "Vaccination included in the routine schedule, mostly through combination products containing the polio component rather than the standalone product."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Adultes de 18 ans et plus à risque élevé d’exposition",
+            "en": "Adults aged 18 and older at high exposure risk"
+          },
+          "criteria": {
+            "fr": "Voyageurs vers un pays où le poliovirus circule, personnel de laboratoire manipulant des prélèvements contenant le virus sauvage, et personnes d'une communauté à faible couverture vaccinale où la transmission devient plausible après introduction du virus, sur avis des autorités de santé publique.",
+            "en": "Travellers to a country where poliovirus circulates, laboratory staff handling samples containing wild virus, and people in a community with low vaccine coverage where transmission becomes plausible after virus introduction, on public health advice."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Voyageurs de 18 ans et plus nécessitant un rappel unique",
+            "en": "Travellers aged 18 and older needing a single booster"
+          },
+          "criteria": {
+            "fr": "Une dose de rappel unique pour les adultes exposés au poliovirus lors d'un voyage.",
+            "en": "A single booster dose for adults exposed to poliovirus during travel."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Voyageurs visés par une exigence d’entrée",
+            "en": "Travellers subject to an entry requirement"
+          },
+          "criteria": {
+            "fr": "Rappel pour les personnes se rendant dans un pays qui impose la vaccination contre la poliomyélite selon le Règlement sanitaire international ou une exigence douanière.",
+            "en": "Booster for people going to a country that mandates polio vaccination under the International Health Regulations or a customs requirement."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Adultes non vaccinés ou vaccinés avec un VPO étranger",
+            "en": "Adults unvaccinated or vaccinated with a foreign OPV"
+          },
+          "criteria": {
+            "fr": "Offert aux 18 ans et plus qui demandent le vaccin sans avoir été vaccinés, ou après des doses de VPO monovalent ou bivalent reçues à l'étranger, ces doses ne comptant pas dans le statut vaccinal.",
+            "en": "Offered to people aged 18 and older who request the vaccine without prior vaccination, or after monovalent or bivalent OPV doses received abroad, which do not count toward vaccination status."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants de 2 mois à 17 ans",
+            "en": "Children aged 2 months to 17 years"
+          },
+          "doses": "3 doses + rappel",
+          "route": "SC",
+          "schedule": {
+            "fr": "Trois doses de primovaccination, puis un rappel entre 4 et 6 ans. Avant 4 ans, utiliser une combinaison avec le volet polio; à partir de 4 ans, le vaccin dcaT-VPI.",
+            "en": "Three primary doses, then a booster between ages 4 and 6. Before age 4, use a combination containing the polio component; from age 4 onward, the dcaT-VPI product."
+          },
+          "minimumIntervals": {
+            "fr": "Au moins 4 semaines entre les doses 1 et 2, et 6 mois entre les doses 2 et 3; âge minimal de 6 semaines.",
+            "en": "At least 4 weeks between doses 1 and 2, and 6 months between doses 2 and 3; minimum age of 6 weeks."
+          },
+          "booster": {
+            "fr": "Un rappel est prévu entre 4 et 6 ans dans le calendrier régulier.",
+            "en": "A booster is planned between ages 4 and 6 in the routine schedule."
+          }
+        },
+        {
+          "population": {
+            "fr": "Personnes de 18 ans et plus",
+            "en": "People aged 18 and older"
+          },
+          "doses": "0 à 3 doses",
+          "route": "SC",
+          "schedule": {
+            "fr": "Le nombre de doses dépend de l'indication et du statut vaccinal antérieur. Un rappel unique est offert aux adultes exposés lorsque plus de dix ans se sont écoulés depuis la primovaccination.",
+            "en": "The number of doses depends on the indication and prior vaccination status. A single booster is offered to exposed adults when more than ten years have passed since the primary series."
+          },
+          "minimumIntervals": {
+            "fr": "Au moins 4 semaines entre les doses 1 et 2, et 6 mois entre les doses 2 et 3.",
+            "en": "At least 4 weeks between doses 1 and 2, and 6 months between doses 2 and 3."
+          },
+          "booster": {
+            "fr": "Une dose unique si plus de dix ans séparent de la primovaccination chez un adulte à risque.",
+            "en": "A single dose if more than ten years have passed since the primary series in an at-risk adult."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Réaction anaphylactique déjà survenue avec ce produit, ou avec un autre vaccin partageant l'un de ses composants.",
+          "en": "Prior anaphylactic reaction to this product, or to another vaccine sharing one of its components."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Les doses de VPO monovalent ou bivalent reçues à l'étranger, ainsi que toute dose de VPO donnée avant 6 semaines de vie, ne sont pas comptabilisées dans le statut vaccinal.",
+          "en": "Monovalent or bivalent OPV doses received abroad, and any OPV dose given before 6 weeks of age, do not count toward vaccination status."
+        },
+        {
+          "fr": "Un intervalle d'au moins 4 semaines est requis entre la dernière dose de VPO reçue à l'étranger et le vaccin VPI.",
+          "en": "At least 4 weeks is required between the last OPV dose received abroad and the IPV vaccine."
+        },
+        {
+          "fr": "Le vaccin s’administre même après une poliomyélite antérieure, l’immunité acquise étant propre à chaque type de virus.",
+          "en": "The vaccine is given even after prior poliomyelitis, since acquired immunity is specific to each virus type."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-01-29",
+      "sourceQuote": "Le vaccin produit une séroconversion contre les 3 types de poliovirus chez 99 % des personnes ayant reçu 2 doses de vaccin.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-vpi",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "VPI : vaccin inactivé contre la poliomyélite",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vpi-vaccin-inactive-contre-la-poliomyelite/",
+          "publishedDate": "2026-01-29",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "ac-vrs",
+      "piqCode": "Ac-VRS",
+      "name": {
+        "fr": "Anticorps monoclonal contre le virus respiratoire syncytial (nirsévimab)",
+        "en": "Monoclonal antibody against respiratory syncytial virus (nirsevimab)"
+      },
+      "category": "immunoglobulin-mab",
+      "vaccineType": "immunoglobulin-mab",
+      "commercialNames": [
+        "Beyfortus"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Quatre situations toutes gratuites (G) : nouveau-né de la saison, nourrisson de moins de 6 mois, nourrisson de 6 ou 7 mois vulnérable, et nourrisson de moins de 19 mois porteur d'une condition de vulnérabilité. Aucune cote recommandée (R) ni autorisée (A).",
+          "en": "Four situations, all publicly funded (G): a newborn of the season, an infant under 6 months, a vulnerable 6- or 7-month-old, and an infant under 19 months with a vulnerability condition. No recommended (R) or authorized (A) grade."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Nouveau-né né pendant la saison du VRS",
+            "en": "Newborn born during the RSV season"
+          },
+          "criteria": {
+            "fr": "Administration d'une dose dès la naissance pour les bébés qui voient le jour pendant la saison du virus respiratoire syncytial.",
+            "en": "One dose from birth for babies born during the respiratory syncytial virus season."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Nourrisson de moins de 6 mois au début de la saison",
+            "en": "Infant under 6 months at season start"
+          },
+          "criteria": {
+            "fr": "Nourrisson n'ayant encore jamais reçu d'anticorps monoclonal contre le VRS au moment où la saison commence.",
+            "en": "An infant who has never yet received an RSV monoclonal antibody when the season begins."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Nourrisson de 6 ou 7 mois au début de la saison, vulnérable",
+            "en": "Vulnerable infant aged 6 or 7 months at season start"
+          },
+          "criteria": {
+            "fr": "Nourrisson sans dose antérieure d'Ac-VRS qui présente au moins un critère : naissance avant 37 semaines de grossesse, résidence dans une communauté éloignée ou isolée telle que délimitée par la santé publique, ou l'une des conditions de vulnérabilité énumérées au PIQ.",
+            "en": "An infant without prior Ac-VRS who meets at least one criterion: birth before 37 weeks of gestation, residence in a remote or isolated community as delimited by public health, or one of the vulnerability conditions listed in the PIQ."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Nourrisson de moins de 19 mois au début de la saison avec condition de vulnérabilité",
+            "en": "Infant under 19 months at season start with a vulnerability condition"
+          },
+          "criteria": {
+            "fr": "Conditions retenues : prématurité avant 32 semaines, dysplasie bronchopulmonaire, maladie respiratoire chronique, cardiopathie congénitale ou cardiomyopathie d'importance hémodynamique, hypertension artérielle pulmonaire modérée à sévère, syndrome de Down, fibrose kystique, atteinte neuromusculaire ou malformative entravant l'évacuation des sécrétions, et greffe de moelle, de cellules souches ou d'organe solide. L'admissibilité couvre au plus les deux premières saisons du VRS.",
+            "en": "Retained conditions: prematurity before 32 weeks, bronchopulmonary dysplasia, chronic respiratory disease, congenital heart disease or cardiomyopathy of haemodynamic importance, moderate to severe pulmonary arterial hypertension, Down syndrome, cystic fibrosis, neuromuscular or malformative impairment of secretion clearance, and marrow, stem-cell or solid-organ transplant. Eligibility covers at most the first two RSV seasons."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Nourrisson de moins de 8 mois",
+            "en": "Infant under 8 months"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une injection intramusculaire, dont le volume dépend du poids : 0,5 ml sous 5 kg et 1,0 ml à partir de 5 kg.",
+            "en": "One intramuscular injection whose volume depends on weight: 0.5 mL below 5 kg and 1.0 mL from 5 kg onward."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Nourrisson de 8 à 23 mois",
+            "en": "Infant aged 8 to 23 months"
+          },
+          "doses": "1 dose (2 injections)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux injections de 1,0 ml administrées simultanément à des sites différents. À la demande du médecin traitant, une seule injection de 1,0 ml peut suffire chez un enfant pesant 10 kg ou moins.",
+            "en": "Two 1.0 mL injections given at the same time at different sites. At the treating physician’s request, a single 1.0 mL injection may suffice in a child weighing 10 kg or less."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce produit ou d'un autre anticorps monoclonal anti-VRS, tel que le palivizumab.",
+          "en": "Anaphylaxis after a prior dose of this product or of another anti-RSV monoclonal antibody such as palivizumab."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Un nouveau-né à terme en bonne santé, vivant hors communauté éloignée, dont la mère a reçu un vaccin anti-VRS plus de deux semaines avant l'accouchement, n'a pas besoin du produit pour sa première saison.",
+          "en": "A healthy term newborn living outside a remote community, whose mother received an RSV vaccine more than two weeks before delivery, does not need the product for the first season."
+        },
+        {
+          "fr": "Le produit peut être administré à tout moment de la saison, mais on vise idéalement la période qui précède son début pour un bébé né hors saison.",
+          "en": "The product may be given at any point in the season, but the period just before its start is preferred for a baby born off season."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [],
+      "piqUpdatedDate": "2026-09-24",
+      "sourceQuote": "Administrer 1 dose de 0,5 ml si le poids corporel est < 5 kg",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-ac-vrs",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Ac-VRS : anticorps monoclonal contre le virus respiratoire syncytial (VRS)",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/ac-vrs-anticorps-monoclonal-contre-virus-respiratoire-syncytial/",
+          "publishedDate": "2026-09-24",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "hbig",
+      "piqCode": "HBIg",
+      "name": {
+        "fr": "Immunoglobulines contre l'hépatite B",
+        "en": "Hepatitis B immunoglobulins"
+      },
+      "category": "immunoglobulin-mab",
+      "vaccineType": "immunoglobulin-mab",
+      "commercialNames": [
+        "HyperHEP B S/D",
+        "HepaGam B"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Trois indications postexposition, toutes gratuites (G). Aucune indication préexposition n'est retenue, et aucune cote recommandée (R) ni autorisée (A) n'apparaît.",
+          "en": "Three post-exposure indications, all publicly funded (G). No pre-exposure indication is retained, and no recommended (R) or authorized (A) grade appears."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Nouveau-né exposé au VHB à la naissance",
+            "en": "Newborn exposed to HBV at birth"
+          },
+          "criteria": {
+            "fr": "Immunoglobulines et vaccin anti-HB administrés ensemble chez le nouveau-né réceptif : mère ayant présenté une hépatite B aiguë au troisième trimestre, mère antigène de surface positif, mère ayant fait une hépatite aiguë après l'accouchement sans contagiosité exclue, ou poids de naissance inférieur à 2 000 g avec statut maternel inconnu.",
+            "en": "Immunoglobulins and HBV vaccine given together in the receptive newborn: mother with acute hepatitis B in the third trimester, surface-antigen-positive mother, mother with acute hepatitis after delivery without infectivity excluded, or birth weight under 2,000 g with unknown maternal status."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Contact sexuel ou domestique récent d’une hépatite B aiguë",
+            "en": "Recent sexual or household contact of acute hepatitis B"
+          },
+          "criteria": {
+            "fr": "Personnes ayant eu des rapports sexuels récents avec un cas aigu, personnes vivant sous le même toit et possiblement exposées au sang partagé (rasoir, brosse à dents), et victimes d'agression sexuelle.",
+            "en": "People with recent sexual contact with an acute case, household members possibly exposed to shared blood (razor, toothbrush), and sexual assault victims."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Exposition percutanée ou muqueuse à du sang infecté",
+            "en": "Percutaneous or mucosal exposure to infected blood"
+          },
+          "criteria": {
+            "fr": "À envisager avec ou sans vaccin anti-HB chez la personne réceptive exposée au VHB par piqûre, morsure profonde saignante, éclaboussure oculaire, nasale ou buccale, rapport non protégé ou peau lésée. S'ajoute le cas des partenaires sexuels d'une personne atteinte d'hépatite B chronique, où les immunoglobulines sont envisagées surtout pour un nouveau partenaire exposé depuis moins de 14 jours.",
+            "en": "Consider with or without HBV vaccine in the receptive person exposed to HBV by needle stick, deep bleeding bite, eye, nasal or mouth splash, unprotected intercourse or broken skin. This also covers sexual partners of a chronically infected person, where immunoglobulins are considered mainly for a new partner exposed within the last 14 days."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Exposition périnatale",
+            "en": "Perinatal exposure"
+          },
+          "doses": "1 dose de 0,5 ml",
+          "route": "IM",
+          "schedule": {
+            "fr": "Injection dans les 12 heures suivant la naissance, à un site différent de celui du vaccin anti-HB; si rien n'a été donné à la naissance, agir le plus tôt possible, quel que soit le délai écoulé.",
+            "en": "Injection within 12 hours of birth, at a site different from the HBV vaccine; if nothing was given at birth, act as soon as possible regardless of elapsed time."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Nouveau-né dont la mère fait une hépatite B après l’accouchement",
+            "en": "Newborn whose mother develops hepatitis B after delivery"
+          },
+          "doses": "0,06 ml/kg (min. 0,5 ml)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Administration le plus tôt possible lorsque la contagiosité maternelle au moment de la naissance ne peut être écartée.",
+            "en": "Given as early as possible when maternal infectivity at birth cannot be ruled out."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Exposition sexuelle",
+            "en": "Sexual exposure"
+          },
+          "doses": "0,06 ml/kg",
+          "route": "IM",
+          "schedule": {
+            "fr": "Le plus vite possible après le contact, dans les 14 jours suivant la dernière exposition et de préférence dans les 48 heures.",
+            "en": "As soon as possible after contact, within 14 days of the last exposure and preferably within 48 hours."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Exposition percutanée",
+            "en": "Percutaneous exposure"
+          },
+          "doses": "0,06 ml/kg",
+          "route": "IM",
+          "schedule": {
+            "fr": "Le plus tôt possible, de préférence dans les 48 heures; l'efficacité n'est pas connue si le délai dépasse 7 jours.",
+            "en": "As early as possible, preferably within 48 hours; efficacy is unknown when the delay exceeds 7 days."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce produit ou d'un autre produit partageant un composant identique.",
+          "en": "Anaphylaxis after a prior dose of this product or of another product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Évaluation médicale préalable en présence d’un trouble de la coagulation ou d’une thrombocytopénie sévère.",
+          "en": "Prior medical assessment with a coagulation disorder or severe thrombocytopenia."
+        },
+        {
+          "fr": "Déficience isolée connue en IgA : évaluation médicale avant l’injection.",
+          "en": "Known isolated IgA deficiency: medical assessment before injection."
+        },
+        {
+          "fr": "Les vaccins RRO, Var et RRO-Var sont donnés au moins deux semaines avant les immunoglobulines, ou au plus tôt trois mois après.",
+          "en": "MMR, varicella and MMR-varicella vaccines are given at least two weeks before the immunoglobulins, or no sooner than three months after."
+        }
+      ],
+      "interchangeability": {
+        "fr": "L'HyperHEP B S/D est le produit usuel; l'HepaGam B, réservé surtout aux greffes hépatiques, peut servir d'agent d'immunisation passive s'il est le seul disponible.",
+        "en": "HyperHEP B S/D is the usual product; HepaGam B, used mainly for liver transplants, may serve as the passive immunization agent when it is the only one available."
+      },
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [],
+      "piqUpdatedDate": "2019-05-03",
+      "sourceQuote": "Dans la majorité des cas, les HBIg ne provoquent aucune réaction.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-hbig",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "HBIg : immunoglobulines contre l'hépatite B",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/hbig-immunoglobulines-contre-l-hepatite-b/",
+          "publishedDate": "2019-05-03",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "ig",
+      "piqCode": "Ig",
+      "name": {
+        "fr": "Immunoglobulines non spécifiques",
+        "en": "Non-specific immunoglobulins"
+      },
+      "category": "immunoglobulin-mab",
+      "vaccineType": "immunoglobulin-mab",
+      "commercialNames": [
+        "GamaSTAN"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Cinq indications, toutes gratuites (G) : prévention de l'hépatite A avant et après exposition, usage en éclosion, prophylaxie postexposition de la rougeole et de la rubéole. Aucune cote recommandée (R) ni autorisée (A).",
+          "en": "Five indications, all publicly funded (G): hepatitis A prevention before and after exposure, outbreak use, and measles and rubella post-exposure prophylaxis. No recommended (R) or authorized (A) grade."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Préexposition à l’hépatite A",
+            "en": "Hepatitis A pre-exposure"
+          },
+          "criteria": {
+            "fr": "Réservé aux personnes qui ne peuvent recevoir le vaccin, par exemple un enfant de moins de 6 mois ou une personne chez qui le vaccin est contre-indiqué. Le vaccin demeure la voie privilégiée; l'ajout d'immunoglobulines à la première dose peut se discuter chez un voyageur vivant avec le VIH ou immunodéprimé qui part dans deux semaines ou moins.",
+            "en": "Reserved for people who cannot receive the vaccine, for example an infant under 6 months or someone in whom the vaccine is contraindicated. The vaccine remains the preferred route; adding immunoglobulins to the first dose may be discussed for a traveller living with HIV or immunocompromised who leaves within two weeks or less."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Postexposition à l’hépatite A chez un contact à risque accru",
+            "en": "Hepatitis A post-exposure in a higher-risk contact"
+          },
+          "criteria": {
+            "fr": "Contacts réceptifs jugés à risque accru par la santé publique : nourrisson de moins de 6 mois, personne immunodéprimée ou vivant avec le VIH, maladie hépatique ou rénale chronique. L'exposition doit être significative pendant la période de contagiosité, soit de deux semaines avant l'ictère à une semaine après, et les immunoglobulines sont administrées dans les 14 jours suivant la dernière exposition.",
+            "en": "Receptive contacts deemed higher risk by public health: infant under 6 months, immunocompromised person or person living with HIV, chronic liver or kidney disease. Exposure must be significant during the contagious period, from two weeks before jaundice to one week after, and immunoglobulins are given within 14 days of the last exposure."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Éclosion d’hépatite A",
+            "en": "Hepatitis A outbreak"
+          },
+          "criteria": {
+            "fr": "Administration, avec ou sans vaccin, selon les directives des autorités de santé publique lors d'une éclosion.",
+            "en": "Administration, with or without vaccine, following public health authorities’ directions during an outbreak."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Postexposition à la rougeole",
+            "en": "Measles post-exposure"
+          },
+          "criteria": {
+            "fr": "Contacts ciblés : nourrisson de moins de 6 mois; enfant de 6 à 11 mois lorsque 72 heures ou plus se sont écoulés depuis le premier contact (le vaccin RRO est préféré avant ce délai); enfant immunodéprimé de 1 an et plus pesant moins de 30 kg; personne immunodéprimée de plus de 30 kg ou femme enceinte lorsque les IgIV spécialisées ne sont pas accessibles. Rien n'est donné si le premier contact date de 7 jours ou plus.",
+            "en": "Targeted contacts: infant under 6 months; child aged 6 to 11 months when 72 hours or more have elapsed since the first contact (MMR vaccine is preferred before that delay); immunocompromised child aged 1 year or older weighing under 30 kg; immunocompromised person over 30 kg or pregnant woman when specialized IVIG is unavailable. Nothing is given if the first contact was 7 days ago or more."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Postexposition à la rubéole chez une femme enceinte réceptive",
+            "en": "Rubella post-exposure in a receptive pregnant woman"
+          },
+          "criteria": {
+            "fr": "Femme enceinte réceptive en contact avec un cas de rubéole en début de grossesse. L'efficacité préventive sur la rubéole congénitale n'étant pas démontrée, l'injection dans les 48 heures reste une option discutée lorsque l'interruption de grossesse n'est pas envisagée.",
+            "en": "Receptive pregnant woman in contact with a rubella case early in pregnancy. Since preventive efficacy against congenital rubella is not demonstrated, injection within 48 hours remains a discussed option when pregnancy termination is not considered."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Préexposition à l’hépatite A, séjour d’un mois ou moins",
+            "en": "Hepatitis A pre-exposure, trip of one month or less"
+          },
+          "doses": "0,1 ml/kg",
+          "route": "IM",
+          "schedule": {
+            "fr": "Injection intramusculaire unique; le vaccin reste la première option.",
+            "en": "Single intramuscular injection; the vaccine remains the first option."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Préexposition à l’hépatite A, séjour de plus d’un mois",
+            "en": "Hepatitis A pre-exposure, trip longer than one month"
+          },
+          "doses": "0,2 ml/kg",
+          "route": "IM",
+          "schedule": {
+            "fr": "Dose de 0,2 ml/kg pour un séjour de plus d'un mois et jusqu'à deux mois; au-delà, la dose est répétée toutes les deux mois.",
+            "en": "A 0.2 mL/kg dose for a trip longer than one month and up to two months; beyond that, the dose is repeated every two months."
+          },
+          "minimumIntervals": null,
+          "booster": {
+            "fr": "Répéter la dose toutes les deux mois si le séjour se prolonge.",
+            "en": "Repeat the dose every two months if the trip continues."
+          }
+        },
+        {
+          "population": {
+            "fr": "Postexposition à l’hépatite A",
+            "en": "Hepatitis A post-exposure"
+          },
+          "doses": "0,2 ml/kg",
+          "route": "IM",
+          "schedule": {
+            "fr": "Administration le plus tôt possible, dans les 14 jours suivant la dernière exposition.",
+            "en": "Given as early as possible, within 14 days of the last exposure."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Postexposition à la rougeole",
+            "en": "Measles post-exposure"
+          },
+          "doses": "0,5 ml/kg (max. 15 ml)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Le plus rapidement possible, idéalement dans les trois jours et toujours moins de sept jours après la première exposition.",
+            "en": "As quickly as possible, ideally within three days and always less than seven days after the first exposure."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Postexposition à la rubéole",
+            "en": "Rubella post-exposure"
+          },
+          "doses": "0,55 ml/kg (max. 20 ml)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Administration moins de 48 heures après le premier contact.",
+            "en": "Given less than 48 hours after the first contact."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce produit ou d'un autre produit partageant un composant identique.",
+          "en": "Anaphylaxis after a prior dose of this product or of another product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Évaluation médicale préalable en cas de trouble de la coagulation ou de thrombocytopénie sévère.",
+          "en": "Prior medical assessment with a coagulation disorder or severe thrombocytopenia."
+        },
+        {
+          "fr": "Déficience isolée connue en IgA : avis médical avant l’administration.",
+          "en": "Known isolated IgA deficiency: medical advice before administration."
+        },
+        {
+          "fr": "Les vaccins RRO, Var et RRO-Var précèdent les immunoglobulines d'au moins deux semaines; après l'injection, un intervalle allant jusqu'à six mois peut être nécessaire avant ces vaccins vivants.",
+          "en": "MMR, varicella and MMR-varicella vaccines precede the immunoglobulins by at least two weeks; after the injection, an interval of up to six months may be needed before those live vaccines."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "Aucune contre-indication liée à la grossesse n'est inscrite; la femme enceinte réceptive exposée à la rubéole figure même parmi les bénéficiaires prévues.",
+        "en": "No pregnancy-related contraindication is listed; the receptive pregnant woman exposed to rubella is even among the intended recipients."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [],
+      "piqUpdatedDate": "2026-11-26",
+      "sourceQuote": "Les concentrations plasmatiques maximales sont atteintes de 48 à 72 heures après l'injection IM",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-ig",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Ig : immunoglobulines non spécifiques",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/ig-immunoglobulines-non-specifiques/",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "rig",
+      "piqCode": "RIg",
+      "name": {
+        "fr": "Immunoglobulines contre la rage",
+        "en": "Rabies immunoglobulins"
+      },
+      "category": "immunoglobulin-mab",
+      "vaccineType": "immunoglobulin-mab",
+      "commercialNames": [
+        "HyperRAB"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Une seule indication, gratuite (G) : l'immunisation passive dès que la prophylaxie antirabique après exposition est indiquée. Aucune indication préexposition, recommandée (R) ou autorisée (A).",
+          "en": "A single publicly funded (G) indication: passive immunization as soon as rabies post-exposure prophylaxis is indicated. No pre-exposure, recommended (R) or authorized (A) indication."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Prophylaxie antirabique après exposition",
+            "en": "Rabies post-exposure prophylaxis"
+          },
+          "criteria": {
+            "fr": "Injection le plus tôt possible lorsque la prophylaxie est retenue. Le produit n'est plus utile si la première dose de vaccin remonte à huit jours ou plus, et il n'est pas requis chez une personne correctement vaccinée avec un vaccin cultivé sur cellules, ou dont le titre protecteur atteint 0,5 UI/ml.",
+            "en": "Injection as early as possible when prophylaxis is retained. The product is no longer useful if the first vaccine dose dates back eight days or more, and it is not required in a person properly vaccinated with a cell-culture vaccine, or whose protective titre reaches 0.5 IU/mL."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Personnes exposées, tous âges",
+            "en": "Exposed people, all ages"
+          },
+          "doses": "20 UI/kg",
+          "route": "IM + infiltration",
+          "schedule": {
+            "fr": "La plus grande part de la dose est infiltrée dans la plaie et autour d'elle, le reste étant injecté par voie intramusculaire avec une autre aiguille. En présence de plusieurs blessures, une fraction est répartie dans chacune. La dose peut être diluée deux ou trois fois dans du dextrose à 5 % pour couvrir toutes les plaies, jamais dans du soluté physiologique.",
+            "en": "Most of the dose is infiltrated into and around the wound, the remainder injected intramuscularly with another needle. With several wounds, a fraction is distributed into each. The dose may be diluted two or three times in 5% dextrose to cover every wound, never in normal saline."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Aucune contre-indication n'est retenue lorsqu'une exposition significative à un animal rabique ou fortement suspecté justifie la prophylaxie.",
+          "en": "No contraindication is retained when a significant exposure to a rabid or strongly suspected animal warrants prophylaxis."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Évaluation médicale préalable en cas de trouble de la coagulation ou de thrombocytopénie sévère.",
+          "en": "Prior medical assessment with a coagulation disorder or severe thrombocytopenia."
+        },
+        {
+          "fr": "Déficience isolée connue en IgA : avis médical avant l’injection.",
+          "en": "Known isolated IgA deficiency: medical advice before injection."
+        },
+        {
+          "fr": "Ne pas dépasser la dose recommandée, sous peine de réduire la réponse au vaccin antirabique.",
+          "en": "Do not exceed the recommended dose, which would otherwise blunt the rabies vaccine response."
+        },
+        {
+          "fr": "Les vaccins RRO, Var et RRO-Var sont donnés au moins deux semaines avant les immunoglobulines, ou au plus tôt quatre mois après.",
+          "en": "MMR, varicella and MMR-varicella vaccines are given at least two weeks before the immunoglobulins, or no sooner than four months after."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [
+        "pl67-morsures-cutanees"
+      ],
+      "relatedBillingActIds": [],
+      "piqUpdatedDate": "2019-09-30",
+      "sourceQuote": "Les anticorps apparaissent en moins de 24 heures et atteignent leur concentration plasmatique maximale entre 2 et 13 jours après l'injection.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-rig",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "RIg : immunoglobulines contre la rage",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/rig-immunoglobulines-contre-la-rage/",
+          "publishedDate": "2019-09-30",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "tig",
+      "piqCode": "TIg",
+      "name": {
+        "fr": "Immunoglobulines contre le tétanos",
+        "en": "Tetanus immunoglobulins"
+      },
+      "category": "immunoglobulin-mab",
+      "vaccineType": "immunoglobulin-mab",
+      "commercialNames": [
+        "HyperTET S/D"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Une indication gratuite (G) : plaie à risque tétanigène chez une personne ayant moins de trois doses ou dont le statut vaccinal est inconnu. Aucune cote recommandée (R) ni autorisée (A).",
+          "en": "One publicly funded (G) indication: a tetanus-prone wound in a person with fewer than three doses or an unknown vaccination status. No recommended (R) or authorized (A) grade."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Plaie à risque d’infection par Clostridium tetani",
+            "en": "Wound at risk of Clostridium tetani infection"
+          },
+          "criteria": {
+            "fr": "Administration lorsque la personne a reçu moins de trois doses de vaccin antitétanique ou que son statut est inconnu. Sont considérées à risque les plaies souillées par de la terre, de la poussière, de la salive ou des selles, les plaies pénétrantes, les tissus dévitalisés ou nécrotiques, ainsi que les engelures, brûlures et avulsions.",
+            "en": "Administration when the person has received fewer than three tetanus vaccine doses or the status is unknown. At-risk wounds include those contaminated by soil, dust, saliva or stool, penetrating wounds, devitalized or necrotic tissue, as well as frostbite, burns and avulsions."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Personnes de tous âges",
+            "en": "People of all ages"
+          },
+          "doses": "1 ml",
+          "route": "IM",
+          "schedule": {
+            "fr": "Injection intramusculaire unique, sans âge minimal. Le vaccin contenant le volet tétanique est administré en même temps si nécessaire, à un site différent. Le produit est donné le plus vite possible, idéalement dans les trois jours, et reste utile au-delà puisque l'incubation tétanique dépasse rarement trois semaines.",
+            "en": "A single intramuscular injection with no minimum age. The tetanus-containing vaccine is given at the same time when needed, at a different site. The product is given as early as possible, ideally within three days, and remains useful beyond that since tetanus incubation rarely exceeds three weeks."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Aucune contre-indication n'est inscrite au PIQ pour les immunoglobulines antitétaniques.",
+          "en": "The PIQ lists no contraindication for tetanus immunoglobulins."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Évaluation médicale préalable en cas de trouble de la coagulation ou de thrombocytopénie sévère.",
+          "en": "Prior medical assessment with a coagulation disorder or severe thrombocytopenia."
+        },
+        {
+          "fr": "Déficience isolée connue en IgA : avis médical avant l’injection.",
+          "en": "Known isolated IgA deficiency: medical advice before injection."
+        },
+        {
+          "fr": "Le nettoyage et le débridement de la plaie demeurent indispensables, en parallèle de la prophylaxie médicamenteuse.",
+          "en": "Cleaning and debridement of the wound remain essential alongside drug prophylaxis."
+        },
+        {
+          "fr": "Les vaccins RRO, Var et RRO-Var sont donnés au moins deux semaines avant les immunoglobulines, ou au plus tôt trois mois après.",
+          "en": "MMR, varicella and MMR-varicella vaccines are given at least two weeks before the immunoglobulins, or no sooner than three months after."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [
+        "pl67-morsures-cutanees"
+      ],
+      "relatedBillingActIds": [],
+      "piqUpdatedDate": "2019-11-18",
+      "sourceQuote": "Le nettoyage et le débridement de la plaie sont indispensables.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-tig",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "TIg : immunoglobulines contre le tétanos",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/tig-immunoglobulines-contre-le-tetanos/",
+          "publishedDate": "2019-11-18",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "varig",
+      "piqCode": "VarIg",
+      "name": {
+        "fr": "Immunoglobulines contre le virus varicelle-zona",
+        "en": "Varicella-zoster immunoglobulins"
+      },
+      "category": "immunoglobulin-mab",
+      "vaccineType": "immunoglobulin-mab",
+      "commercialNames": [
+        "VariZIG"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Une indication gratuite (G) : exposition significative à la varicelle ou au zona chez une personne dont le risque de morbidité ou de mortalité est très élevé. Aucune cote recommandée (R) ni autorisée (A).",
+          "en": "One publicly funded (G) indication: significant varicella or zoster exposure in a person at very high risk of morbidity or mortality. No recommended (R) or authorized (A) grade."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personne très vulnérable exposée à la varicelle ou au zona",
+            "en": "Highly vulnerable person exposed to varicella or zoster"
+          },
+          "criteria": {
+            "fr": "Personnes immunodéprimées non considérées comme protégées, receveurs de cellules souches hématopoïétiques tenus pour réceptifs quel que soit leur passé, nouveau-né dont la mère a fait une varicelle dans les cinq jours précédant l'accouchement ou les 48 heures suivantes, prématuré encore hospitalisé né avant 28 semaines ou pesant 1 000 g ou moins, prématuré de 28 à 37 semaines dont la mère n'a jamais eu la varicelle, et femme enceinte réceptive exposée.",
+            "en": "Immunocompromised people not considered protected, haematopoietic stem-cell recipients regarded as receptive whatever their history, a newborn whose mother had varicella within five days before delivery or the following 48 hours, a still-hospitalized premature infant born before 28 weeks or weighing 1,000 g or less, a 28-to-37-week premature infant whose mother never had varicella, and a receptive pregnant woman who was exposed."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Personnes exposées, tous âges",
+            "en": "Exposed people, all ages"
+          },
+          "doses": "125 UI/10 kg",
+          "route": "IM",
+          "schedule": {
+            "fr": "Injection intramusculaire le plus vite possible après l'exposition, dans un délai de 96 heures; entre 96 heures et 10 jours, l'effet porte plutôt sur la gravité de la maladie que sur sa prévention. Une nouvelle exposition plus de trois semaines après une première dose justifie une dose additionnelle. Dose minimale de 125 UI et maximale de 625 UI.",
+            "en": "Intramuscular injection as early as possible after exposure, within 96 hours; between 96 hours and 10 days the effect is on disease severity rather than prevention. A new exposure more than three weeks after a first dose warrants an additional dose. Minimum dose of 125 IU and maximum of 625 IU."
+          },
+          "minimumIntervals": null,
+          "booster": {
+            "fr": "Une dose supplémentaire si une nouvelle exposition survient plus de trois semaines après la précédente.",
+            "en": "An extra dose if a new exposure occurs more than three weeks after the previous one."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce produit ou d'un autre produit partageant un composant identique.",
+          "en": "Anaphylaxis after a prior dose of this product or of another product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Évaluation médicale préalable en cas de trouble de la coagulation ou de thrombocytopénie sévère.",
+          "en": "Prior medical assessment with a coagulation disorder or severe thrombocytopenia."
+        },
+        {
+          "fr": "Déficience isolée connue en IgA : avis médical avant l’injection.",
+          "en": "Known isolated IgA deficiency: medical advice before injection."
+        },
+        {
+          "fr": "L'administration systématique n'est pas recommandée chez une personne réceptive en bonne santé, et le contact avec une éruption varicelliforme d'origine vaccinale ne justifie pas le produit.",
+          "en": "Routine administration is not recommended in a healthy receptive person, and contact with a vaccine-derived varicelliform rash does not warrant the product."
+        },
+        {
+          "fr": "Les vaccins RRO, Var et RRO-Var sont donnés au moins deux semaines avant les immunoglobulines, ou au plus tôt cinq mois après.",
+          "en": "MMR, varicella and MMR-varicella vaccines are given at least two weeks before the immunoglobulins, or no sooner than five months after."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "La femme enceinte réceptive exposée à la varicelle fait partie des bénéficiaires prévues. L'efficacité du produit pour prévenir le syndrome de varicelle congénitale n'est pas établie.",
+        "en": "The receptive pregnant woman exposed to varicella is among the intended recipients. The product’s efficacy in preventing congenital varicella syndrome is not established."
+      },
+      "relatedProtocolIds": [
+        "pl31-zona"
+      ],
+      "relatedBillingActIds": [],
+      "piqUpdatedDate": "2024-11-26",
+      "sourceQuote": "La durée de la protection est inconnue.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-varig",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "VarIg : immunoglobulines contre le virus varicelle-zona",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/varig-immunoglobulines-contre-le-virus-varicelle-zona/",
+          "publishedDate": "2024-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    }
+  ]
+}

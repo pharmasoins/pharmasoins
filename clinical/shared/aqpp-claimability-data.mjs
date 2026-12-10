@@ -142,7 +142,7 @@ export const AQPP_CLAIMABILITY_RULES = Object.freeze([
     coverageRegime: 'couverture-universelle',
     decisionTreeId: 'chronique-38-32-10',
     topics: [
-      'general', 'respiratory', 'pain',
+      'general', 'pain',
       'hypertension', 'diabetes', 'dyslipidemia', 'hypothyroidism', 'asthma', 'migraine',
     ],
     keywords: [
@@ -259,7 +259,7 @@ export const AQPP_CLAIMABILITY_RULES = Object.freeze([
     decisionTreeId: 'chronique-38-32-10',
     cessationTreeId: 'regle-38-cessation',
     topics: [
-      'general', 'respiratory', 'pain',
+      'general', 'pain',
       'hypertension', 'diabetes', 'dyslipidemia', 'hypothyroidism', 'asthma', 'migraine',
     ],
     keywords: [

@@ -246,6 +246,8 @@ export function computeClinicalReasoningEffort({
   extra = {},
   aqppCandidates = [],
   userPreference = 'auto',
+  isIncremental = false,
+  deltaText = '',
 } = {}) {
   const safeTask = String(task ?? 'analyze').trim().toLowerCase();
   const pref = USER_REASONING_MODES.has(String(userPreference ?? '').trim().toLowerCase())
@@ -269,6 +271,59 @@ export function computeClinicalReasoningEffort({
   const pushReason = (label) => {
     if (label && !reasons.includes(label)) reasons.push(label);
   };
+
+  const detectDeltaComplexity = (rawDelta) => {
+    const deltaFold = fold(rawDelta);
+    if (!deltaFold) return;
+    if (/\b(insuffisance renale|\birc\b|\bckd\b|dialyse|cirrhose|insuffisance hepatique|insuffisance cardiaque|nephropathie|renal impairment|kidney disease|heart failure|hepatic impairment)\b/.test(deltaFold)) {
+      pushReason('Atteinte d’organe documentée (rénale, hépatique ou cardiaque)');
+    }
+    const gfrMatch = /\b(?:dfge|egfr|clcr|crcl)\b[^0-9]{0,12}(\d+(?:[.,]\d+)?)/i.exec(deltaFold);
+    if (gfrMatch) {
+      const gfrNum = Number(gfrMatch[1].replace(',', '.'));
+      if (Number.isFinite(gfrNum) && gfrNum > 0 && gfrNum < 60) {
+        pushReason('DFGe/ClCr diminué (< 60)');
+      }
+    }
+    const inrMatch = /\b(?:inr|rin)\b[^0-9]{0,10}(\d+(?:[.,]\d+)?)/i.exec(deltaFold);
+    if (inrMatch) {
+      const inrNum = Number(inrMatch[1].replace(',', '.'));
+      if (Number.isFinite(inrNum) && inrNum > 3.5) {
+        pushReason('RIN / INR élevé (> 3,5)');
+      }
+    }
+    if (/\b(warfarine|warfarin|coumadin|apixaban|eliquis|rivaroxaban|xarelto|dabigatran|pradaxa|edoxaban|lixiana|lithium|digoxine|digoxin|methotrexate|amiodarone|insuline|insulin|tacrolimus|cyclosporine|carbamazepine|phenytoine|phenytoin)\b/.test(deltaFold)) {
+      pushReason('Médicament à marge thérapeutique étroite / haut risque');
+    }
+    if (/\b(grossesse|enceinte|pregnant|allaitement|breastfeeding)\b/.test(deltaFold)) {
+      pushReason('Grossesse ou allaitement');
+    }
+    const allergyBlob = fold([scrubbed?.allergies, scrubbed?.intolerances].filter(Boolean).join(' '));
+    if (
+      /\b(penicilline|penicillin|amoxicill|cephalospor|sulfamid|sulfa|\bains\b|nsaid)\b/.test(allergyBlob)
+      && /\b(fievre|infection|antibio|strep|pharyng|cystit|urinaire|otite|sinus|impetigo|douleur)\b/.test(deltaFold)
+    ) {
+      pushReason('Allergie médicamenteuse majeure en contexte infectieux/analgésique');
+    }
+  };
+
+  if (safeTask === 'intervention' && extra?.hasExistingDraft) {
+    detectDeltaComplexity(deltaText);
+    if ((signals?.newRedFlagsCount ?? 0) > 0) pushReason('Nouveaux signaux d’alarme présents');
+    if (reasons.length > 0) return { effort: 'high', reasons };
+    return { effort: 'low', reasons: ['Rédaction/affinage sur base clinique existante'] };
+  }
+
+  if (isIncremental) {
+    detectDeltaComplexity(deltaText);
+    if ((signals?.newRedFlagsCount ?? signals?.redFlagsPresent?.length ?? 0) > 0 && fold(deltaText).length > 0) {
+      if (/\b(dyspnee|essoufflement|douleur thoracique|syncope|confusion|fievre|oedeme|anaphylaxie|saignement|hematurie|vision)\b/.test(fold(deltaText))) {
+        pushReason('Signaux d’alarme présents');
+      }
+    }
+    if (reasons.length > 0) return { effort: 'high', reasons };
+    return { effort: 'low', reasons: ['Mise à jour ciblée avec contexte existant'] };
+  }
 
   // 1. Vulnerable populations
   const rawAge = extra?.metrics?.ageYears ?? scrubbed?.ageYears;
@@ -341,9 +396,15 @@ export function computeClinicalReasoningEffort({
     pushReason('Signaux d’alarme présents');
   }
 
+  const NON_SPECIFIC_AQPP_RE = /^(?:10|41|regle\s*(?:10|41)|opinion|consultation)$/i;
   const actionableCats = new Set(
     (Array.isArray(aqppCandidates) ? aqppCandidates : [])
       .filter((r) => r?.defaultStatus === 'potentially-claimable')
+      .filter((r) => {
+        const codeOrRule = fold(r?.code || r?.rule || '');
+        const cat = fold(r?.category || '');
+        return !NON_SPECIFIC_AQPP_RE.test(codeOrRule) && !NON_SPECIFIC_AQPP_RE.test(cat);
+      })
       .map((r) => r?.category || r?.rule)
       .filter(Boolean),
   );
@@ -601,7 +662,13 @@ function buildProviderRequest(candidate, { messages, effort, maxTokens, stripped
   if (provider === 'opencode-go') {
     body.reasoning_effort = disableThinking ? 'low' : effort;
     body.temperature = disableThinking ? 0.1 : 0.2;
-    body.max_tokens = maxTokens;
+    if (disableThinking || effort === 'low') {
+      // DeepSeek V4.1 Flash ignores `reasoning_effort: "low"` unless `thinking.type` is explicitly disabled.
+      body.thinking = { type: 'disabled' };
+      body.max_tokens = maxTokens;
+    } else {
+      body.max_tokens = Math.max(maxTokens, 8192);
+    }
   } else if (provider === 'openrouter') {
     body.temperature = disableThinking ? 0.1 : 0.2;
     body.max_tokens = maxTokens;
@@ -906,9 +973,19 @@ async function sendCandidateRequest(candidate, {
   } catch {
     payload = null;
   }
+  const finishReason = payload?.choices?.[0]?.finish_reason
+    ?? payload?.candidates?.[0]?.finishReason
+    ?? payload?.stop_reason
+    ?? '';
   const parsed = extractParsedResponse(candidate.provider, payload);
   if (!parsed) {
-    return { ok: false, status: 502, errorText: 'invalid-json-response' };
+    return {
+      ok: false,
+      status: 502,
+      errorText: 'invalid-json-response',
+      invalidJson: true,
+      finishReason,
+    };
   }
   return { ok: true, data: parsed };
 }
@@ -926,7 +1003,7 @@ export async function invokeClinicalAi({
   reasoningReasons = [],
   disableThinking = false,
   maxTokens = 4000,
-  timeoutMs = 35_000,
+  timeoutMs = null,
   fetchImpl = fetch,
 } = {}) {
   const effort = reasoningEffort === 'high' ? 'high' : 'low';
@@ -935,10 +1012,12 @@ export async function invokeClinicalAi({
     return { data: null, source: 'protocol-local', model: 'protocol-qc-v1', aiMeta: null };
   }
 
-  const totalBudget = Math.max(50, Number(timeoutMs) || 35_000);
+  const totalBudget = Math.max(50, Number(timeoutMs) || (effort === 'high' && !disableThinking ? 55_000 : 35_000));
   const deadline = Date.now() + totalBudget;
   let byokError = '';
   let lastFailureCode = '';
+  const minRescueMs = totalBudget >= 20_000 ? 4_000 : 100;
+
   for (let i = 0; i < candidates.length; i += 1) {
     const candidate = candidates[i];
     const remainingMs = deadline - Date.now();
@@ -946,16 +1025,58 @@ export async function invokeClinicalAi({
       lastFailureCode ||= 'timeout';
       break;
     }
-    try {
-      const result = await sendCandidateRequest(candidate, {
+
+    const runAttempt = async (attemptEffort, attemptDisableThinking, attemptMaxTokens, attemptDeadline) => {
+      const attemptRemaining = attemptDeadline - Date.now();
+      if (attemptRemaining < 20) {
+        throw new DOMException('Timeout', 'TimeoutError');
+      }
+      return sendCandidateRequest(candidate, {
         messages,
-        effort,
-        maxTokens,
-        timeoutMs: remainingMs,
-        disableThinking,
-        deadline,
+        effort: attemptEffort,
+        maxTokens: attemptMaxTokens,
+        timeoutMs: attemptRemaining,
+        disableThinking: attemptDisableThinking,
+        deadline: attemptDeadline,
         fetchImpl,
       });
+    };
+
+    try {
+      const allowHighRescue = !disableThinking && effort === 'high';
+      const reserveForRescue = allowHighRescue && remainingMs >= (minRescueMs * 2 + 100)
+        ? Math.min(18_000, Math.floor(remainingMs / 3))
+        : 0;
+      const attempt1Deadline = reserveForRescue > 0 ? Math.min(deadline, deadline - reserveForRescue) : deadline;
+
+      let usedEffort = effort;
+      let reasoningDowngraded = false;
+      let result = null;
+      let attemptErr = null;
+      try {
+        result = await runAttempt(effort, disableThinking, maxTokens, attempt1Deadline);
+      } catch (err) {
+        attemptErr = err;
+      }
+
+      const attempt1TimedOut = Boolean(attemptErr)
+        && (attemptErr?.name === 'TimeoutError' || attemptErr?.name === 'AbortError' || Date.now() >= attempt1Deadline);
+      const nonRescueStatus = result && (result.status === 401 || result.status === 403 || result.status === 429);
+      const shouldRescueHigh = allowHighRescue
+        && !result?.ok
+        && !nonRescueStatus
+        && (Boolean(result?.invalidJson) || attempt1TimedOut)
+        && (deadline - Date.now()) >= minRescueMs;
+
+      if (shouldRescueHigh) {
+        usedEffort = 'low';
+        reasoningDowngraded = true;
+        attemptErr = null;
+        result = await runAttempt('low', true, Math.max(maxTokens, 4000), deadline);
+      } else if (attemptErr) {
+        throw attemptErr;
+      }
+
       if (result.ok) {
         if (candidate.tier !== 'byok') providerCooldowns.delete(candidate.poolKey);
         return {
@@ -969,7 +1090,8 @@ export async function invokeClinicalAi({
             modelDisplay: candidate.modelDisplay,
             tier: candidate.tier,
             ...(candidate.authMethod ? { authMethod: candidate.authMethod } : {}),
-            reasoningEffort: effort,
+            reasoningEffort: usedEffort,
+            ...(reasoningDowngraded ? { reasoningDowngraded: true } : {}),
             reasoningReasons: Array.isArray(reasoningReasons) ? reasoningReasons.slice(0, 6) : [],
             noTraining: candidate.noTraining,
             zdrGuaranteed: candidate.zdrGuaranteed,
@@ -986,8 +1108,9 @@ export async function invokeClinicalAi({
       if (candidate.tier === 'byok') {
         byokError = result.status ? `HTTP ${result.status}` : 'erreur-connexion';
       } else if (
-        result.status === 429 || result.status === 401 || result.status === 403
-        || result.status === 404 || result.status >= 500 || result.status === 0
+        !result.invalidJson
+        && (result.status === 429 || result.status === 401 || result.status === 403
+          || result.status === 404 || result.status >= 500 || result.status === 0)
       ) {
         setProviderCooldown(candidate.poolKey, result.headers);
       }

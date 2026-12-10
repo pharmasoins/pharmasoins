@@ -1,0 +1,1172 @@
+{
+  "schemaVersion": "pharmasoins-drug-reference-v1",
+  "id": "travel-health-drug-labels",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Référentiel de médicaments de santé des voyageurs – paludisme, diarrhée, altitude et mal des transports",
+    "en": "Travel health drug reference – malaria, travellers' diarrhea, altitude and motion sickness"
+  },
+  "description": {
+    "fr": "Fiches documentaires sur douze médicaments utilisés en santé des voyageurs. Les données canadiennes (DIN, marque, statut de commercialisation) proviennent de la Base de données sur les produits pharmaceutiques (DPD) de Santé Canada; les renseignements américains sur les mises en garde, contre-indications, interactions et populations particulières servent de repère comparatif. Ce référentiel ne remplace ni la monographie canadienne ni le jugement du pharmacien.",
+    "en": "Documentation sheets for twelve medicines used in travel health. Canadian data (DIN, brand, marketing status) come from Health Canada's Drug Product Database (DPD); U.S. information on warnings, contraindications, interactions and special populations is a comparative cross-reference. This catalog replaces neither the Canadian monograph nor pharmacist judgement."
+  },
+  "disclaimer": {
+    "fr": "Outil documentaire seulement, non validé cliniquement. Un pharmacien licencié doit vérifier chaque fait, la dose et la pertinence avant toute décision. En cas d'urgence, composer le 911; pour un avis infirmier, composer le 811 (Info-Santé).",
+    "en": "Documentation tool only, not clinically validated. A licensed pharmacist must verify every fact, dose and applicability before any decision. In an emergency call 911; for nurse advice call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-10",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Every clinical sentence below was written independently in French and English from factual attributes of the product (class, labelled warnings, labelled restrictions). No label paragraph was reproduced: short verbatim source quotes are kept separate in the sourceQuote field for provenance auditing only. Health Canada DPD supplies DIN, brand and status metadata under the Open Government Licence – Canada 2.0.",
+    "lastReviewedAt": "2026-12-10",
+    "sourceAuthority": "Health Canada DPD; U.S. FDA openFDA Drug Label; NLM DailyMed SPL; Health Canada Prescription Drug List; MedlinePlus",
+    "sourceUrls": [
+      "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json",
+      "https://health-products.canada.ca/api/drug/status/?lang=en&type=json",
+      "https://api.fda.gov/drug/label.json",
+      "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json",
+      "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/prescription-drug-list/notices-changes/addition-melatonin.html",
+      "https://medlineplus.gov/druginfo/natural/940.html"
+    ]
+  },
+  "entries": [
+    {
+      "id": "atovaquone-proguanil",
+      "inn": {
+        "fr": "Atovaquone-proguanil",
+        "en": "Atovaquone-proguanil"
+      },
+      "therapeuticClass": {
+        "fr": "Antipaludéen combiné (atovaquone et proguanil)",
+        "en": "Combination antimalarial (atovaquone plus proguanil)"
+      },
+      "bill67Scope": [
+        "PL 41 – chimioprophylaxie du paludisme",
+        "Prévoyage – zones à falciparum résistant à la chloroquine",
+        "PL 41 – traitement du paludisme simple (encadré)"
+      ],
+      "dpdSampleDins": [
+        "02238151",
+        "02264935",
+        "02380927",
+        "02402165",
+        "02421429",
+        "02466783"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Allergie connue à l'atovaquone, au proguanil ou à un excipient de la forme commerciale.",
+          "en": "Known allergy to atovaquone, proguanil, or an excipient of the marketed formulation."
+        },
+        {
+          "fr": "Chimioprophylaxie refusée dès que la clairance de la créatinine descend sous 30 mL/min, à cause d'un risque d'atteinte sanguine rattaché au proguanil.",
+          "en": "Prophylaxis is withheld once creatinine clearance falls under 30 mL/min, because proguanil has been linked to blood cell toxicity in that setting."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Aucun ajustement n'est attendu en insuffisance rénale légère à modérée (clairance de 30 à 80 mL/min) ni en insuffisance hépatique légère à modérée. En insuffisance rénale sévère, la prophylaxie est écartée; le traitement curatif ne s'envisage qu'après pesée du rapport bénéfice-risque.",
+        "en": "No dose change is expected for mild-to-moderate kidney impairment (clearance 30 to 80 mL/min) or mild-to-moderate liver impairment. Severe kidney impairment rules out prophylaxis; curative use is considered only after weighing benefit against risk."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Rifampicine ou rifabutine : chute des concentrations d'atovaquone, association à éviter.",
+          "en": "Rifampin or rifabutin: atovaquone levels drop, so the combination is avoided."
+        },
+        {
+          "fr": "Warfarine et autres coumariniques : effet anticoagulant potentialisé, surveiller l'INR de près.",
+          "en": "Warfarin and other coumarins: anticoagulant effect is potentiated; follow the INR closely."
+        },
+        {
+          "fr": "Tétracycline : baisse de l'atovaquone, surveiller la parasitémie.",
+          "en": "Tetracycline: atovaquone exposure falls; keep watch on parasitemia."
+        },
+        {
+          "fr": "Métoclopramide : absorption de l'atovaquone diminuée.",
+          "en": "Metoclopramide: atovaquone absorption is reduced."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Les données humaines sont trop limitées pour conclure à l'innocuité; comme le paludisme gravidique est grave, la décision se prend avec le prescripteur. Le proguanil passe dans le lait humain et l'atovaquone dans le lait animal; l'allaitement ne se poursuit qu'après évaluation du bénéfice.",
+        "en": "Human data are too limited to declare safety; because malaria in pregnancy is serious, the choice is made with the prescriber. Proguanil enters human milk and atovaquone enters animal milk, so breastfeeding continues only after a benefit assessment."
+      },
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "ajustement-therapie",
+        "prolongation-30-jours-ou-moins",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "No dosage adjustments are needed in patients with mild or moderate hepatic impairment",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-61542",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit MALARONE (DIN 02238151)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=61542&lang=en&type=json",
+          "publishedDate": "2026-06-25",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-atovaquone-proguanil",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine ATOVAQUONE AND PROGUANIL HYDROCHLORIDE",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22ATOVAQUONE+AND+PROGUANIL+HYDROCHLORIDE%22&limit=5",
+          "publishedDate": "2026-11-30",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-atovaquone-proguanil",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – MALARONE (ATOVAQUONE AND PROGUANIL HYDROCHLORIDE) TABLET, FILM COATED [GLAXOSMITHKLINE LLC]",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fc22e8d8-3bfb-4f70-a599-dd81262a4887",
+          "publishedDate": "2026-07-23",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "mefloquine",
+      "inn": {
+        "fr": "Méfloquine",
+        "en": "Mefloquine"
+      },
+      "therapeuticClass": {
+        "fr": "Antipaludéen (méthanol-quinoléine)",
+        "en": "Antimalarial (methanol-quinoline)"
+      },
+      "bill67Scope": [
+        "PL 41 – paludisme résistant (DIN 02244366 actif DPD 2026-12-10)",
+        "Grossesse : 1re option CCMTMV (tous trimestres) si voyage indispensable"
+      ],
+      "dpdSampleDins": [
+        "02244366"
+      ],
+      "boxedWarnings": {
+        "fr": "Encadré noir : des effets neuropsychiatriques peuvent apparaître et persister après l'arrêt (anxiété, dépression, psychose, troubles neurologiques). La prophylaxie est exclue chez les personnes ayant des troubles psychiatriques majeurs; tout symptôme neurologique ou psychique impose l'arrêt et un remplacement.",
+        "en": "Black box: neuropsychiatric effects may arise and linger after the drug is stopped (anxiety, depression, psychosis, neurologic effects). Prophylaxis is barred for people with major psychiatric disorders; any neurologic or mental symptom requires stopping and switching."
+      },
+      "contraindications": [
+        {
+          "fr": "Hypersensibilité à la méfloquine ou aux composés apparentés (quinine, quinidine).",
+          "en": "Hypersensitivity to mefloquine or related compounds (quinine, quinidine)."
+        },
+        {
+          "fr": "Prophylaxie interdite en cas de dépression active ou récente, de trouble anxieux généralisé, de psychose, de schizophrénie ou d'un autre trouble psychiatrique majeur, ou d'antécédent de convulsions.",
+          "en": "Prophylaxis is forbidden with active or recent depression, generalized anxiety disorder, psychosis, schizophrenia or another major psychiatric disorder, or a history of convulsions."
+        },
+        {
+          "fr": "Troubles de la conduction cardiaque ou co-administration avec l'halofantrine (risque d'allongement du QT potentiellement fatal).",
+          "en": "Cardiac conduction disorders or coadministration with halofantrine (risk of potentially fatal QT prolongation)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "L'élimination ralentit en cas d'atteinte hépatique, ce qui augmente l'exposition et le risque d'effets indésirables. L'étiquette ne fournit aucun schéma d'adaptation pour l'insuffisance rénale.",
+        "en": "Elimination slows with liver disease, raising exposure and the chance of adverse effects. The label provides no renal adjustment schedule."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Halofantrine : allongement du QT potentiellement fatal; ne pas associer ni donner dans les 15 semaines suivant la dernière dose.",
+          "en": "Halofantrine: potentially fatal QT prolongation; do not combine, and avoid for 15 weeks after the last mefloquine dose."
+        },
+        {
+          "fr": "Quinine ou quinidine : risque d'anomalies cardiaques et de convulsions majoré.",
+          "en": "Quinine or quinidine: greater risk of cardiac abnormalities and seizures."
+        },
+        {
+          "fr": "Kétoconazole et autres inhibiteurs du CYP3A4 : hausse des concentrations de méfloquine.",
+          "en": "Ketoconazole and other CYP3A4 inhibitors: mefloquine levels rise."
+        },
+        {
+          "fr": "Rifampine : baisse des concentrations de méfloquine et perte possible de protection.",
+          "en": "Rifampin: mefloquine levels fall and protection may be lost."
+        },
+        {
+          "fr": "Valproate : diminution des taux de méfloquine et risque de convulsions.",
+          "en": "Valproate: mefloquine levels drop, with a risk of seizures."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Option de prophylaxie privilégiée par le CCMTMV et les CDC à tous les trimestres de grossesse lorsqu'un séjour en zone résistante à la chloroquine ne peut être reporté; éviter les grossesses non essentielles demeure recommandé. Passage faible dans le lait maternel.",
+        "en": "Preferred chemoprophylaxis option per CATMAT and CDC across all trimesters of pregnancy when unavoidable travel to chloroquine-resistant areas occurs (deferring travel remains safest). Minimal excretion in breast milk."
+      },
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "ajustement-therapie",
+        "prolongation-30-jours-ou-moins",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "Mefloquine may cause neuropsychiatric adverse reactions that can persist after mefloquine has been discontinued.",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-68334",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit MEFLOQUINE (DIN 02244366)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=68334&lang=en&type=json",
+          "publishedDate": "2026-06-17",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-mefloquine",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine MEFLOQUINE HYDROCHLORIDE",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22MEFLOQUINE+HYDROCHLORIDE%22&limit=5",
+          "publishedDate": "2025-09-26",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-mefloquine",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – MEFLOQUINE HYDROCHLORIDE TABLET [TEVA PHARMACEUTICALS USA, INC.]",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09716a24-d7da-42b2-af29-c03a1b6670bd",
+          "publishedDate": "2026-02-04",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "chloroquine",
+      "inn": {
+        "fr": "Chloroquine",
+        "en": "Chloroquine"
+      },
+      "therapeuticClass": {
+        "fr": "Antipaludéen (4-aminoquinoléine)",
+        "en": "Antimalarial (4-aminoquinoline)"
+      },
+      "bill67Scope": [
+        "PL 41 – paludisme à P. vivax ou P. ovale (selon région)",
+        "Prévoyage – zones sans résistance à la chloroquine",
+        "Statut canadien : aucune présentation commercialisée à la DPD"
+      ],
+      "dpdSampleDins": [],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Pour toute indication autre que le paludisme aigu, une atteinte rétinienne ou du champ visuel, quelle qu'en soit la cause, interdit l'usage.",
+          "en": "For any use other than acute malaria, retinal or visual-field damage of any origin rules the drug out."
+        },
+        {
+          "fr": "Hypersensibilité connue aux 4-aminoquinoléines.",
+          "en": "Known hypersensitivity to 4-aminoquinolines."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "La molécule s'accumule dans le foie : prudence en hépatopathie, en alcoolisme ou avec un médicament hépatotoxique. L'étiquette ne prévoit aucun schéma d'adaptation pour l'insuffisance rénale.",
+        "en": "The drug concentrates in the liver: use caution with liver disease, alcohol misuse, or a hepatotoxic co-medication. The label sets out no renal dosing scheme."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Antiacides et kaolin : absorption diminuée, espacer les prises.",
+          "en": "Antacids and kaolin: absorption falls; separate the doses."
+        },
+        {
+          "fr": "Cimétidine : élimination ralentie, exposition accrue.",
+          "en": "Cimetidine: slower elimination and higher exposure."
+        },
+        {
+          "fr": "Cyclosporine : concentrations modifiées, surveiller.",
+          "en": "Cyclosporine: levels shift, so monitor."
+        },
+        {
+          "fr": "Vaccin antirabique intradermique : réponse immunitaire possiblement réduite.",
+          "en": "Intradermal rabies vaccine: immune response may be reduced."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Les études observationnelles ne montrent pas d'augmentation des malformations aux doses antipaludiques; le rapport bénéfice-risque se réévalue avant chaque prescription. Il faut choisir entre poursuivre l'allaitement ou le traitement, selon le bénéfice maternel.",
+        "en": "Observational studies show no rise in malformations at antimalarial doses; the benefit-risk balance is reassessed before each prescription. A choice is made between continuing breastfeeding or the treatment, based on maternal benefit."
+      },
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "Use of chloroquine phosphate tablets are contraindicated in patients with known hypersensitivity to 4-aminoquinoline compounds.",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-15164",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit ARALEN (DIN 02017539), statut « Cancelled Post Market »",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=15164&lang=en&type=json",
+          "publishedDate": "2025-03-22",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-chloroquine",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine CHLOROQUINE PHOSPHATE",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22CHLOROQUINE+PHOSPHATE%22&limit=5",
+          "publishedDate": "2026-10-21",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-chloroquine",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – CHLOROQUINE PHOSPHATE TABLET [RISING PHARMA HOLDINGS, INC.]",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=06c69e2b-211b-4746-9f3a-f86d36520570",
+          "publishedDate": "2026-11-02",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "primaquine",
+      "inn": {
+        "fr": "Primaquine",
+        "en": "Primaquine"
+      },
+      "therapeuticClass": {
+        "fr": "Antipaludéen (8-aminoquinoléine, hypnozoïticide)",
+        "en": "Antimalarial (8-aminoquinoline, hypnozoiticide)"
+      },
+      "bill67Scope": [
+        "PL 41 – cure radicale du paludisme à P. vivax ou P. ovale",
+        "Prévoyage – prévention des rechutes après exposition",
+        "PL 41 – encadrement du dépistage G6PD"
+      ],
+      "dpdSampleDins": [
+        "02017776"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Déficit sévère en glucose-6-phosphate déshydrogénase (G6PD).",
+          "en": "Severe glucose-6-phosphate dehydrogenase (G6PD) deficiency."
+        },
+        {
+          "fr": "Grossesse, en raison du risque d'anémie hémolytique chez un fœtus déficient en G6PD.",
+          "en": "Pregnancy, because of the risk of hemolytic anemia in a G6PD-deficient fetus."
+        },
+        {
+          "fr": "Allaitement lorsque le nourrisson est déficient en G6PD ou de statut inconnu.",
+          "en": "Breastfeeding when the infant is G6PD deficient or of unknown status."
+        },
+        {
+          "fr": "Hypersensibilité à la primaquine, aux autres 8-aminoquinoléines ou emploi récent de quinacrine.",
+          "en": "Hypersensitivity to primaquine or other 8-aminoquinolines, or recent quinacrine use."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Faute de données après doses répétées, aucun schéma d'ajustement précis n'existe; en atteinte rénale ou hépatique sévère, surveiller l'efficacité et la tolérance.",
+        "en": "With no repeated-dose data, no precise adjustment schedule exists; in severe kidney or liver impairment, monitor efficacy and tolerance."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Quinacrine : toxicité accrue, association contre-indiquée.",
+          "en": "Quinacrine: increased toxicity, so the combination is contraindicated."
+        },
+        {
+          "fr": "Autres agents hémolysants ou induisant la méthémoglobinémie : risque additif.",
+          "en": "Other hemolytic or methemoglobin-inducing agents: additive risk."
+        },
+        {
+          "fr": "Médicaments allongeant le QT : surveillance cardiaque renforcée.",
+          "en": "QT-prolonging drugs: closer cardiac monitoring."
+        },
+        {
+          "fr": "Inhibiteurs puissants du CYP2D6 : échec thérapeutique possible par baisse des métabolites actifs.",
+          "en": "Strong CYP2D6 inhibitors: treatment failure is possible as active metabolites fall."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Contre-indiquée pendant la grossesse. Éviter de concevoir pendant le traitement et durant 6 mois ensuite chez la femme; chez l'homme, condom pendant le traitement et 3 mois après.",
+        "en": "Contraindicated in pregnancy. Avoid conception during treatment and for 6 months afterward in women; men should use a condom during treatment and for 3 months after."
+      },
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "Primaquine is contraindicated in pregnant women.",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-18330",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit PRIMAQUINE (DIN 02017776)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=18330&lang=en&type=json",
+          "publishedDate": "2026-06-26",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-primaquine",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine PRIMAQUINE PHOSPHATE",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22PRIMAQUINE+PHOSPHATE%22&limit=5",
+          "publishedDate": "2026-02-23",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-primaquine",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – PRIMAQUINE PHOSPHATE TABLET, FILM COATED [SANOFI-AVENTIS U.S. LLC]",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1bfbf4ae-81b8-4160-a00d-6322aadd4b59",
+          "publishedDate": "2026-02-23",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "acetazolamide",
+      "inn": {
+        "fr": "Acétazolamide",
+        "en": "Acetazolamide"
+      },
+      "therapeuticClass": {
+        "fr": "Inhibiteur de l'anhydrase carbonique",
+        "en": "Carbonic anhydrase inhibitor"
+      },
+      "bill67Scope": [
+        "PL 41 – prophylaxie du mal aigu des montagnes",
+        "Prévoyage – ascension au-delà de 2 500 m",
+        "PL 41 – traitement adjuvant du mal aigu des montagnes"
+      ],
+      "dpdSampleDins": [
+        "00545015",
+        "02537893"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Allergie à l'acétazolamide ou à un excipient; réaction croisée possible avec les sulfamides.",
+          "en": "Allergy to acetazolamide or an excipient; cross-reaction with sulfonamides is possible."
+        },
+        {
+          "fr": "Maladie rénale ou hépatique marquée, insuffisance surrénale, acidose hyperchlorémique ou baisse marquée du sodium ou du potassium.",
+          "en": "Marked kidney or liver disease, adrenal failure, hyperchloremic acidosis, or a marked fall in sodium or potassium."
+        },
+        {
+          "fr": "Cirrhose, en raison du risque d'encéphalopathie hépatique.",
+          "en": "Cirrhosis, because of the risk of hepatic encephalopathy."
+        },
+        {
+          "fr": "Usage prolongé en glaucome chronique à angle fermé non congestif.",
+          "en": "Long-term use in chronic noncongestive angle-closure glaucoma."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "L'emploi est proscrit en maladie rénale ou hépatique marquée et en cirrhose; aucun schéma d'adaptation n'est proposé pour les atteintes légères.",
+        "en": "Use is barred in marked kidney or liver disease and in cirrhosis; no adjustment schedule is proposed for mild impairment."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Salicylates et aspirine : toxicité neurologique et acidose possibles, surtout à forte dose.",
+          "en": "Salicylates and aspirin: neurologic toxicity and acidosis are possible, especially at high doses."
+        },
+        {
+          "fr": "Phénytoïne : taux augmentés et risque d'ostéomalacie en usage chronique.",
+          "en": "Phenytoin: higher levels and a risk of osteomalacia with chronic use."
+        },
+        {
+          "fr": "Primidone : absorption réduite, effet anticonvulsivant amoindri.",
+          "en": "Primidone: reduced absorption and weaker anticonvulsant effect."
+        },
+        {
+          "fr": "Lithium : élimination diminuée, risque de toxicité.",
+          "en": "Lithium: reduced clearance and a risk of toxicity."
+        },
+        {
+          "fr": "Autres inhibiteurs de l'anhydrase carbonique : effets additifs, association déconseillée.",
+          "en": "Other carbonic anhydrase inhibitors: additive effects, so the combination is discouraged."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Tératogène chez plusieurs espèces animales; aucune étude contrôlée chez la femme enceinte. Réserver à la grossesse lorsque le bénéfice dépasse le risque, et peser l'arrêt de l'allaitement ou du médicament.",
+        "en": "Teratogenic in several animal species; no controlled studies in pregnant women. Reserve for pregnancy when benefit exceeds risk, and weigh stopping breastfeeding or the drug."
+      },
+      "relatedProtocolIds": [
+        "pl41-mal-aigu-montagnes"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "Acetazolamide should be used in pregnancy only if the potential benefit justifies the potential risk to the fetus.",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-4899",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit ACETAZOLAMIDE (DIN 00545015)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=4899&lang=en&type=json",
+          "publishedDate": "2026-06-11",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-acetazolamide",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine ACETAZOLAMIDE",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22ACETAZOLAMIDE%22&limit=5",
+          "publishedDate": "2026-05-12",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-acetazolamide",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – ACETAZOLAMIDE TABLET",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0700a910-79aa-4431-aecf-637fe14fcae8",
+          "publishedDate": "2026-05-12",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "loperamide",
+      "inn": {
+        "fr": "Lopéramide",
+        "en": "Loperamide"
+      },
+      "therapeuticClass": {
+        "fr": "Antidiarrhéique opioïde périphérique",
+        "en": "Peripheral opioid antidiarrheal"
+      },
+      "bill67Scope": [
+        "PL 41 – diarrhée du voyageur (traitement symptomatique)",
+        "Prévoyage – trousse d'autotraitement",
+        "PL 67 – diarrhée aiguë sans signe invasif"
+      ],
+      "dpdSampleDins": [
+        "02016095",
+        "02132591",
+        "02225182",
+        "02228351",
+        "02230542",
+        "02238211",
+        "02245185",
+        "02248994"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Selle sanglante ou noire, ou difficulté à avaler la forme solide.",
+          "en": "Bloody or black stool, or trouble swallowing the solid form."
+        },
+        {
+          "fr": "Poussée de colite ulcéreuse aiguë ou colite associée aux antibiotiques; risque de dilatation toxique.",
+          "en": "Acute ulcerative colitis flare or antibiotic-associated colitis; risk of toxic dilation."
+        },
+        {
+          "fr": "Enfant de moins de 2 ans, sauf avis médical.",
+          "en": "Child under 2 years, unless a clinician advises otherwise."
+        }
+      ],
+      "renalHepaticDosing": null,
+      "keyInteractions": [
+        {
+          "fr": "Médicaments allongeant le QT : risque d'arythmie majoré, surtout à forte dose.",
+          "en": "QT-prolonging drugs: greater arrhythmia risk, particularly at high doses."
+        },
+        {
+          "fr": "Inhibiteurs de la CYP3A4 ou de la P-gp : exposition au lopéramide augmentée.",
+          "en": "CYP3A4 or P-gp inhibitors: loperamide exposure rises."
+        },
+        {
+          "fr": "Sédatifs et dépresseurs du système nerveux central : somnolence additive.",
+          "en": "Sedatives and central nervous system depressants: additive drowsiness."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "L'étiquette grand public demande l'avis d'un professionnel de la santé pendant la grossesse ou l'allaitement; aucune donnée de posologie n'est fournie pour ces situations.",
+        "en": "The consumer label asks for advice from a health professional during pregnancy or breastfeeding; no dosing data are provided for these situations."
+      },
+      "relatedProtocolIds": [
+        "pl41-diarrhee-voyageur"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "Heart alert: Taking more than directed can cause serious heart problems or death",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-49614",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit IMODIUM QUICK DISSOLVE (DIN 02230542)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=49614&lang=en&type=json",
+          "publishedDate": "2026-03-17",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-loperamide",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine LOPERAMIDE HYDROCHLORIDE AND SIMETHICONE",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22LOPERAMIDE+HYDROCHLORIDE%22&limit=5",
+          "publishedDate": "2025-04-05",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-loperamide",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – LOPERAMIDE HYDROCHLORIDE AND SIMETHICONE TABLETS, 2 mg/125 mg (OTC)",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0199a50f-f367-40e7-8af0-745a959d3fde",
+          "publishedDate": "2025-04-05",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "bismuth-subsalicylate",
+      "inn": {
+        "fr": "Sous-salicylate de bismuth",
+        "en": "Bismuth subsalicylate"
+      },
+      "therapeuticClass": {
+        "fr": "Antidiarrhéique et antiacide (dérivé salicylé du bismuth)",
+        "en": "Antidiarrheal and antacid (salicylate derivative of bismuth)"
+      },
+      "bill67Scope": [
+        "PL 41 – diarrhée du voyageur (soulagement symptomatique)",
+        "Prévoyage – trousse d'autotraitement",
+        "PL 67 – indigestion et diarrhée légère"
+      ],
+      "dpdSampleDins": [
+        "02097079",
+        "02177994",
+        "02229668",
+        "02237315",
+        "02313162",
+        "02326582",
+        "02328453",
+        "02389215"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Enfant ou adolescent présentant varicelle ou syndrome grippal : risque de syndrome de Reye (contient environ 102 mg de salicylate par comprimé).",
+          "en": "Children or teenagers with or recovering from chickenpox or flu-like symptoms due to Reye's syndrome risk (contains ~102 mg salicylate/tablet)."
+        },
+        {
+          "fr": "Allergie à l'AAS ou aux autres salicylates, ulcère actif, trouble hémorragique ou selles sanglantes/noires avant traitement.",
+          "en": "Allergy to ASA or other salicylates, active ulcer, bleeding disorder, or bloody/black stools prior to therapy."
+        },
+        {
+          "fr": "Diarrhée fébrile ou sanglante (orienter vers une évaluation médicale plutôt que masquer les symptômes).",
+          "en": "High fever or bloody diarrhea (requires medical evaluation rather than symptomatic masking)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Éviter en insuffisance rénale sévère (risque d'accumulation de salicylate et de bismuth); prudence chez le sujet âgé ou déshydraté.",
+        "en": "Avoid in severe renal impairment (risk of salicylate and bismuth accumulation); use caution in older or dehydrated travelers."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Doxycycline et fluoroquinolones : chélation et baisse d'absorption digestive; espacer d'au moins 2 à 4 heures dans les trousses de voyage.",
+          "en": "Doxycycline and fluoroquinolones: chelation lowers antibiotic absorption; separate dosing by at least 2 to 4 hours in travel kits."
+        },
+        {
+          "fr": "Anticoagulants, AAS, AINS et méthotrexate : hausse du risque hémorragique ou de toxicité par apport cumulatif de salicylate.",
+          "en": "Anticoagulants, ASA, NSAIDs, and methotrexate: additive salicylate bleeding or toxicity risk."
+        },
+        {
+          "fr": "Antigoutteux uricosuriques et hypoglycémiants : interaction possible aux doses salicylées élevées; colorie bénignement langue et selles en noir.",
+          "en": "Uricosurics and diabetes agents: potential interaction with high salicylate exposure; harmlessly darkens tongue and stool."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "L'étiquette grand public exige l'avis d'un professionnel de la santé pendant la grossesse ou l'allaitement, sans fournir de posologie pour ces situations.",
+        "en": "The consumer label requires advice from a health professional during pregnancy or breastfeeding, and gives no dosing for these situations."
+      },
+      "relatedProtocolIds": [
+        "pl41-diarrhee-voyageur"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "Contains salicylate. Do not take if you are allergic to salicylates",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-42395",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit PEPTO-BISMOL (DIN 02097079)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=42395&lang=en&type=json",
+          "publishedDate": "2025-03-22",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-bismuth",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine BISMUTH SUBSALICYLATE",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22BISMUTH+SUBSALICYLATE%22&limit=5",
+          "publishedDate": "2018-11-07",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-bismuth",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – BISMUTH SUBSALICYLATE (Drug Facts)",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=015ca07a-f6b5-4741-a7b0-821cf6d4e418",
+          "publishedDate": "2018-11-07",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "rifaximin",
+      "inn": {
+        "fr": "Rifaximine",
+        "en": "Rifaximin"
+      },
+      "therapeuticClass": {
+        "fr": "Antibactérien non absorbé (rifamycine)",
+        "en": "Nonabsorbed antibacterial (rifamycin)"
+      },
+      "bill67Scope": [
+        "PL 41 – diarrhée du voyageur non invasive à E. coli",
+        "Prévoyage – traitement de réserve encadré",
+        "Canada : seule la forme 550 mg figure à la DPD"
+      ],
+      "dpdSampleDins": [
+        "02410702"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypersensibilité à la rifaximine, à un autre rifamycine ou à un composant de la forme commerciale.",
+          "en": "Hypersensitivity to rifaximin, another rifamycin, or a component of the formulation."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "La pharmacocinétique n'a pas été étudiée en insuffisance rénale. En atteinte hépatique, l'exposition augmente nettement mais aucun ajustement n'est recommandé, la molécule agissant surtout localement; prudence en Child-Pugh C.",
+        "en": "Pharmacokinetics have not been studied in kidney impairment. In liver impairment exposure rises sharply yet no adjustment is recommended because the drug acts mainly locally; use caution in Child-Pugh C."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Warfarine : INR et temps de prothrombine à surveiller, un ajustement peut être nécessaire.",
+          "en": "Warfarin: monitor INR and prothrombin time; an adjustment may be needed."
+        },
+        {
+          "fr": "Cyclosporine et autres inhibiteurs de la P-gp : exposition systémique à la rifaximine augmentée.",
+          "en": "Cyclosporine and other P-gp inhibitors: systemic rifaximin exposure increases."
+        },
+        {
+          "fr": "Substrats du CYP3A4 : concentrations possiblement modifiées.",
+          "en": "CYP3A4 substrates: levels may shift."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Aucune donnée humaine; des malformations ont été observées chez l'animal, ce qui fait craindre un risque fœtal. On ne sait pas si la rifaximine passe dans le lait humain.",
+        "en": "No human data; animal studies showed malformations, raising concern for fetal harm. It is unknown whether rifaximin enters human milk."
+      },
+      "relatedProtocolIds": [
+        "pl41-diarrhee-voyageur"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "prolongation-30-jours-ou-moins",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "The pharmacokinetics of rifaximin in patients with impaired renal function has not been studied.",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-89537",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit ZAXINE (DIN 02410702)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=89537&lang=en&type=json",
+          "publishedDate": "2026-06-16",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-rifaximin",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine XIFAXAN (RIFAXIMIN)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22RIFAXIMIN%22&limit=5",
+          "publishedDate": "2026-11-20",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-rifaximin",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – XIFAXAN (RIFAXIMIN) TABLET [SALIX PHARMACEUTICALS, INC.]",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5e8e2fd-7087-4b78-9181-cc259c0be2f1",
+          "publishedDate": "2026-01-07",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "scopolamine",
+      "inn": {
+        "fr": "Scopolamine",
+        "en": "Scopolamine"
+      },
+      "therapeuticClass": {
+        "fr": "Antagoniste muscarinique (anticholinergique)",
+        "en": "Muscarinic antagonist (anticholinergic)"
+      },
+      "bill67Scope": [
+        "Canada : DINs DPD (0,4/0,6 mg/mL) = injectable seulement, pas pour cinétose",
+        "Timbre Transderm-V non commercialisé au Canada (texte = FDA US)",
+        "Mal des transports exclu de la Règle 31 RAMQ"
+      ],
+      "dpdSampleDins": [
+        "02242810",
+        "02242811"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Glaucome à angle fermé.",
+          "en": "Angle-closure glaucoma."
+        },
+        {
+          "fr": "Hypersensibilité à la scopolamine, aux autres alcaloïdes de la belladone ou à un composant du dispositif.",
+          "en": "Hypersensitivity to scopolamine, other belladonna alkaloids, or a component of the delivery system."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Aucune étude spécifique sur le timbre transdermique américain (US-FDA) en atteinte rénale ou hépatique; surveiller étroitement les effets centraux.",
+        "en": "No dedicated study of the US-FDA transdermal patch in renal or hepatic impairment; monitor closely for central anticholinergic effects."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Autres anticholinergiques : effets additifs, surveillance rapprochée.",
+          "en": "Other anticholinergics: additive effects, so monitor closely."
+        },
+        {
+          "fr": "Sédatifs, hypnotiques, opiacés, anxiolytiques et alcool : somnolence et confusion majorées.",
+          "en": "Sedatives, hypnotics, opiates, anxiolytics and alcohol: greater drowsiness and confusion."
+        },
+        {
+          "fr": "Médicaments absorbés dans l'estomac : vitesse d'absorption modifiée par le ralentissement gastrique.",
+          "en": "Drugs absorbed in the stomach: absorption rate shifts as gastric emptying slows."
+        },
+        {
+          "fr": "Épreuve de sécrétion gastrique : cesser le produit 10 jours avant.",
+          "en": "Gastric secretion testing: stop the product 10 days beforehand."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Éviter en cas de prééclampsie sévère, des convulsions éclamptiques ayant été signalées après injection. Les données observationnelles ne montrent pas de risque malformatif majeur; la scopolamine passe dans le lait, sans donnée sur le nourrisson.",
+        "en": "Avoid in severe preeclampsia, since eclamptic seizures were reported after injection. Observational data show no major malformation risk; scopolamine enters milk, with no infant data."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "TRANSDERM SCŌP has not been studied in patients with renal or hepatic impairment.",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-66635",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit SCOPOLAMINE HYDROBROMIDE INJECTION (DIN 02242810)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=66635&lang=en&type=json",
+          "publishedDate": "2026-07-31",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-scopolamine",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine SCOPOLAMINE",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22SCOPOLAMINE%22&limit=5",
+          "publishedDate": "2025-08-23",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-scopolamine",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – TRANSDERM SCOP (SCOPOLAMINE) PATCH, EXTENDED RELEASE [BAXTER HEALTHCARE CORPORATION]",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b877a694-a1d0-4280-937a-a06820b12a88",
+          "publishedDate": "2026-11-06",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "dimenhydrinate",
+      "inn": {
+        "fr": "Dimenhydrinate",
+        "en": "Dimenhydrinate"
+      },
+      "therapeuticClass": {
+        "fr": "Antihistaminique antiémétique (dérivé de la diphenhydramine)",
+        "en": "Antihistamine antiemetic (diphenhydramine derivative)"
+      },
+      "bill67Scope": [
+        "Mal des transports – prévention et traitement",
+        "Hors du champ de la Règle 31 : le mal des transports n'y figure pas",
+        "Voyageurs – autotraitement de courte durée"
+      ],
+      "dpdSampleDins": [
+        "00013609",
+        "00013803",
+        "00230197",
+        "00392537",
+        "00392545",
+        "00392553",
+        "00392731",
+        "00605786"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Enfant de moins de 2 ans, sauf avis d'un professionnel de la santé.",
+          "en": "Child under 2 years, unless a health professional advises otherwise."
+        },
+        {
+          "fr": "Hypersensibilité au dimenhydrinate ou à un antihistaminique apparenté.",
+          "en": "Hypersensitivity to dimenhydrinate or a related antihistamine."
+        },
+        {
+          "fr": "Glaucome, obstruction urinaire prostatique ou maladie respiratoire chronique : avis médical avant l'emploi.",
+          "en": "Glaucoma, prostatic urinary obstruction or chronic respiratory disease: medical advice before use."
+        }
+      ],
+      "renalHepaticDosing": null,
+      "keyInteractions": [
+        {
+          "fr": "Alcool : somnolence majorée, à éviter.",
+          "en": "Alcohol: greater drowsiness, so avoid it."
+        },
+        {
+          "fr": "Sédatifs et tranquillisants : dépression du système nerveux central additive; prudence au volant.",
+          "en": "Sedatives and tranquilizers: additive central nervous system depression; be careful driving."
+        },
+        {
+          "fr": "Autres anticholinergiques : effets secs et confusion possibles.",
+          "en": "Other anticholinergics: dryness and confusion are possible."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "L'étiquette grand public renvoie à l'avis d'un professionnel de la santé pendant la grossesse ou l'allaitement; aucune posologie n'est précisée pour ces situations.",
+        "en": "The consumer label points to advice from a health professional during pregnancy or breastfeeding; no dose is specified for these situations."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "alcohol, sedatives, and tranquilizers may increase drowsiness",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-3944",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit GRAVOL TABLETS (DIN 00013803)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=3944&lang=en&type=json",
+          "publishedDate": "2025-03-22",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-dimenhydrinate",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine MOTION SICKNESS RELIEF (DIMENHYDRINATE)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22DIMENHYDRINATE%22&limit=5",
+          "publishedDate": "2026-07-23",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-dimenhydrinate",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – DRAMAMINE ORANGE (DIMENHYDRINATE) TABLET, CHEWABLE [MEDTECH PRODUCTS INC.]",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=76166156-bce1-492f-833e-6bbd07859c3f",
+          "publishedDate": "2026-09-21",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "meclizine",
+      "inn": {
+        "fr": "Méclizine",
+        "en": "Meclizine"
+      },
+      "therapeuticClass": {
+        "fr": "Antihistaminique antiémétique (pipérazine)",
+        "en": "Antihistamine antiemetic (piperazine)"
+      },
+      "bill67Scope": [
+        "Mal des transports – prévention et traitement",
+        "Hors du champ de la Règle 31 : le mal des transports n'y figure pas",
+        "Canada : aucun produit commercialisé à la DPD"
+      ],
+      "dpdSampleDins": [],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Enfant de moins de 12 ans, sauf avis d'un professionnel de la santé.",
+          "en": "Child under 12 years, unless a health professional advises otherwise."
+        },
+        {
+          "fr": "Hypersensibilité à la méclizine ou à un antihistaminique apparenté.",
+          "en": "Hypersensitivity to meclizine or a related antihistamine."
+        },
+        {
+          "fr": "Glaucome, obstruction urinaire prostatique ou maladie respiratoire chronique : avis médical avant l'emploi.",
+          "en": "Glaucoma, prostatic urinary obstruction or chronic respiratory disease: medical advice before use."
+        }
+      ],
+      "renalHepaticDosing": null,
+      "keyInteractions": [
+        {
+          "fr": "Sédatifs et tranquillisants : somnolence additive, éviter de conduire.",
+          "en": "Sedatives and tranquilizers: additive drowsiness; avoid driving."
+        },
+        {
+          "fr": "Alcool : dépression du système nerveux central majorée.",
+          "en": "Alcohol: greater central nervous system depression."
+        },
+        {
+          "fr": "Autres anticholinergiques : effets additifs possibles.",
+          "en": "Other anticholinergics: additive effects are possible."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "L'étiquette grand public demande l'avis d'un professionnel de la santé pendant la grossesse ou l'allaitement; aucune posologie n'est fournie pour ces situations.",
+        "en": "The consumer label asks for advice from a health professional during pregnancy or breastfeeding; no dosing is supplied for these situations."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "sourceQuote": "Do not use in children under 12 years of age unless directed by a doctor",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-1334",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit BONAMINE (DIN 00220442), statut « Cancelled Post Market »",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=1334&lang=en&type=json",
+          "publishedDate": "2025-03-22",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-meclizine",
+          "authority": "U.S. Food and Drug Administration – openFDA Drug Label",
+          "title": "openFDA – étiquette américaine BONINE (MECLIZINE HYDROCHLORIDE)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22MECLIZINE+HYDROCHLORIDE%22&limit=5",
+          "publishedDate": "2025-03-21",
+          "sourceJurisdiction": "US"
+        },
+        {
+          "id": "dailymed-meclizine",
+          "authority": "U.S. National Library of Medicine – DailyMed (SPL)",
+          "title": "DailyMed – BONINE (MECLIZINE HYDROCHLORIDE) TABLET",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b2ea6b8-b342-4940-8922-898758fbeb31",
+          "publishedDate": "2025-03-21",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "melatonin",
+      "inn": {
+        "fr": "Mélatonine",
+        "en": "Melatonin"
+      },
+      "therapeuticClass": {
+        "fr": "Hormone pinéale (produit de santé naturel; statut d'ordonnance limité au Canada)",
+        "en": "Pineal hormone (natural health product; limited prescription status in Canada)"
+      },
+      "bill67Scope": [
+        "DINs SLENYTO (1/5 mg LP) = ordonnance TSA/SMS pédiatrique seulement",
+        "Mélatonine décalage horaire adulte = PSN (NPN sans DIN), non interchangeable"
+      ],
+      "dpdSampleDins": [
+        "02560798",
+        "02560801"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypersensibilité à la mélatonine ou à un excipient du produit.",
+          "en": "Hypersensitivity to melatonin or a product excipient."
+        },
+        {
+          "fr": "Grossesse et allaitement : usage à éviter, faute de données de sécurité suffisantes.",
+          "en": "Pregnancy and breastfeeding: avoid use, as safety data are insufficient."
+        },
+        {
+          "fr": "Attention au format : ne jamais substituer les comprimés SLENYTO LP pédiatriques aux préparations NHP à libération immédiate du voyageur adulte.",
+          "en": "Formulation caution: do not interchange pediatric Rx prolonged-release SLENYTO tablets with immediate-release NHP adult jet-lag products."
+        }
+      ],
+      "renalHepaticDosing": null,
+      "keyInteractions": [
+        {
+          "fr": "Fluvoxamine : absorption de la mélatonine fortement augmentée.",
+          "en": "Fluvoxamine: melatonin absorption rises sharply."
+        },
+        {
+          "fr": "Warfarine : effet anticoagulant possiblement renforcé, surveiller les saignements.",
+          "en": "Warfarin: anticoagulant effect may be enhanced; watch for bleeding."
+        },
+        {
+          "fr": "Immunosuppresseurs : l'immunostimulation de la mélatonine peut en réduire l'effet.",
+          "en": "Immunosuppressants: melatonin's immune stimulation may reduce their effect."
+        },
+        {
+          "fr": "Antihypertenseurs : baisse tensionnelle additionnelle possible.",
+          "en": "Antihypertensives: an added drop in blood pressure is possible."
+        },
+        {
+          "fr": "Sédatifs et dépresseurs centraux : somnolence et respiration ralentie majorées.",
+          "en": "Sedatives and central depressants: greater drowsiness and slowed breathing."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "La mélatonine est possiblement non sécuritaire en usage régulier ou à forte dose pendant la grossesse; les données sur l'allaitement manquent, ce qui justifie de l'éviter dans les deux cas.",
+        "en": "Melatonin is possibly unsafe with regular or high-dose use in pregnancy; breastfeeding data are lacking, so avoiding it in both situations is justified."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique",
+        "ajustement-therapie"
+      ],
+      "sourceQuote": "A scientific review of this drug containing melatonin for the treatment of insomnia in children and adolescents aged 2 to < (less than) 18 years with Autism Spectrum Disorder (ASD) and / or Smith-Magenis syndrome (SMS)",
+      "retrievedAt": "2026-12-10",
+      "citations": [
+        {
+          "id": "dpd-106382",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – fiche produit SLENYTO (DIN 02560798)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?id=106382&lang=en&type=json",
+          "publishedDate": "2026-07-27",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "hc-pdl-melatonin",
+          "authority": "Santé Canada – Liste des drogues sur ordonnance (LDO)",
+          "title": "Avis de modification – ajout de la mélatonine à la Liste des drogues sur ordonnance (2025-09-09)",
+          "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/prescription-drug-list/notices-changes/addition-melatonin.html",
+          "publishedDate": "2025-09-09",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "medlineplus-melatonin",
+          "authority": "U.S. National Library of Medicine – MedlinePlus Supplements",
+          "title": "MedlinePlus – Melatonin (herbs and supplements monograph)",
+          "url": "https://medlineplus.gov/druginfo/natural/940.html",
+          "publishedDate": "2026-12-09",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    }
+  ]
+}

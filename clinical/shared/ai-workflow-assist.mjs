@@ -15,6 +15,9 @@ import {
   localAiMeta,
   detectConsultationTopic,
   gatherCandidateCatalogReferences,
+  languageNameFor,
+  buildPatientLanguageContextRule,
+  deriveFallbackTechSignals,
 } from './ai-clinical.mjs';
 import {
   AQPP_DISCLAIMER,
@@ -76,7 +79,7 @@ function fold(str) {
 }
 
 // Scrub identifiers on each line while preserving the clinical note's line breaks.
-function scrubMultilineText(value, max = 4500, bannedTokens = []) {
+export function scrubMultilineText(value, max = 4500, bannedTokens = []) {
   return String(value ?? '')
     .normalize('NFC')
     .replace(/\r\n?/g, '\n')
@@ -86,7 +89,7 @@ function scrubMultilineText(value, max = 4500, bannedTokens = []) {
     .slice(0, max);
 }
 
-function sanitizeExtraContext(input = {}, scrubbed, bannedTokens = []) {
+export function sanitizeExtraContext(input = {}, scrubbed, bannedTokens = []) {
   const src = isObj(input) ? input : {};
   const clin = isObj(src.clinical) ? src.clinical : {};
   const evalObj = isObj(src.evaluation) ? src.evaluation : (isObj(clin.evaluation) ? clin.evaluation : {});
@@ -118,20 +121,128 @@ function sanitizeExtraContext(input = {}, scrubbed, bannedTokens = []) {
     conditionsText: scrubTextForAi(src.conditions ?? evalObj.conditions ?? '', 800, bannedTokens),
     medsText: scrubTextForAi(src.meds ?? evalObj.meds ?? '', 800, bannedTokens),
     interventionNotes: scrubTextForAi(src.interventionNotes ?? intObj.summary ?? '', 2000, bannedTokens),
-    interventionPatientSummary: scrubTextForAi(intObj.patientSummary ?? '', 1200, bannedTokens),
+    interventionPatientSummary: scrubTextForAi(src.existingPatientSummary ?? intObj.patientSummary ?? '', 1200, bannedTokens),
     interventionActType: cleanLine(src.actType ?? intObj.actType ?? '', 60),
     selectedPlan: Array.isArray(src.selectedPlan)
       ? src.selectedPlan.slice(0, 8).map((p) => scrubTextForAi(p?.label ?? p, 160, bannedTokens)).filter(Boolean)
       : [],
     decisionHeadline: scrubTextForAi(src.decisionHeadline ?? '', 160, bannedTokens),
     finalNoteExisting: scrubMultilineText(
-      src.finalNoteExisting ?? src.finalizedNote ?? src.finalNote ?? docObj.finalNote ?? intObj.finalizedNote ?? '',
+      src.finalNoteExisting ?? src.finalizedNote ?? src.finalNote ?? src.existingNote ?? docObj.finalNote ?? intObj.finalizedNote ?? '',
       4000,
       bannedTokens,
     ),
     notes: notesArr,
     metrics: safeMetrics,
     followUpsCount: Array.isArray(src.followUps) ? src.followUps.length : 0,
+  };
+}
+
+export function sanitizePreviousAnalysis(raw, bannedTokens = []) {
+  if (!isObj(raw)) return null;
+  const triage = cleanLine(raw.triage ?? '', 40);
+  const headline = scrubTextForAi(raw.headline ?? '', 120, bannedTokens);
+  const rationale = scrubTextForAi(raw.rationale ?? '', 220, bannedTokens);
+  const attentionPoints = Array.isArray(raw.attentionPoints)
+    ? raw.attentionPoints.slice(0, 3).map((x) => scrubTextForAi(x, 120, bannedTokens)).filter(Boolean)
+    : [];
+  const claimabilityRule = cleanLine(raw.claimabilityRule ?? '', 60);
+  const claimabilityStatus = cleanLine(raw.claimabilityStatus ?? '', 40);
+  const planLabels = Array.isArray(raw.planLabels)
+    ? raw.planLabels.slice(0, 5).map((x) => scrubTextForAi(x, 110, bannedTokens)).filter(Boolean)
+    : [];
+  const clarificationSnapshot = scrubMultilineText(raw.clarificationSnapshot ?? '', 1600, bannedTokens);
+  if (!triage && !headline && !rationale && !claimabilityRule && !planLabels.length) return null;
+  return {
+    triage,
+    headline,
+    rationale,
+    attentionPoints,
+    claimabilityRule,
+    claimabilityStatus,
+    planLabels,
+    clarificationSnapshot,
+  };
+}
+
+export function buildAnalysisDraftDefaults({
+  scrubbed,
+  topic,
+  aqppMatches = [],
+  extra = {},
+  bannedTokens = [],
+} = {}) {
+  const safeExtra = isObj(extra) ? extra : {};
+  const template = VALID_TEMPLATES.has(String(safeExtra.template ?? '').trim())
+    ? String(safeExtra.template).trim()
+    : 'soap';
+  const aqppTop = Array.isArray(aqppMatches) ? (aqppMatches[0] ?? null) : null;
+  const draftExtra = { ...safeExtra, template, selectedPlan: Array.isArray(safeExtra.selectedPlan) ? safeExtra.selectedPlan : [] };
+  const rawDraft = buildFallbackEvaluationDraft(scrubbed, topic, aqppTop, draftExtra);
+  const fallbackSoap = formatStructuredClinicalNote(
+    cleanMultiline(scrubMultilineText(rawDraft, 4000, bannedTokens), 4000),
+    template,
+  );
+  const fallbackActType = inferActTypeFallback(scrubbed, topic, draftExtra);
+  const rawSummary = buildPatientSummaryFallback(scrubbed, draftExtra);
+  const fallbackPatientSummary = scrubTextForAi(rawSummary, 1600, bannedTokens) || rawSummary;
+  const fallbackFollowUp = normalizeMergedFollowUpSuggestion(
+    null,
+    buildFallbackFollowUp(scrubbed, topic, { ...draftExtra, notes: Array.isArray(safeExtra.notes) ? safeExtra.notes : [] }),
+    bannedTokens,
+  );
+  return { template, fallbackSoap, fallbackActType, fallbackPatientSummary, fallbackFollowUp };
+}
+
+export function normalizeUnifiedAnalysisDrafts({
+  aiReply,
+  scrubbed,
+  topic,
+  aqppMatches = [],
+  extra = {},
+  bannedTokens = [],
+  existingSoapNote = '',
+  existingPatientSummary = '',
+} = {}) {
+  const defaults = buildAnalysisDraftDefaults({ scrubbed, topic, aqppMatches, extra, bannedTokens });
+  const { template, fallbackSoap, fallbackActType, fallbackPatientSummary, fallbackFollowUp } = defaults;
+
+  const existingFormatted = existingSoapNote
+    ? formatStructuredClinicalNote(cleanMultiline(scrubMultilineText(existingSoapNote, 4000, bannedTokens), 4000), template)
+    : '';
+  const rawSoap = cleanMultiline(
+    scrubMultilineText(aiReply?.soapDraft ?? aiReply?.text ?? '', 4000, bannedTokens),
+    4000,
+  );
+  let soapDraft = rawSoap ? formatStructuredClinicalNote(rawSoap, template) : '';
+  if (template === 'soap' && soapDraft && countSoapSections(soapDraft) < 2) {
+    soapDraft = existingFormatted && countSoapSections(existingFormatted) >= 2 ? existingFormatted : fallbackSoap;
+  }
+  if (!soapDraft) {
+    soapDraft = existingFormatted || fallbackSoap;
+  }
+
+  const rawAct = String(aiReply?.actType ?? '').trim();
+  const actType = VALID_ACT_TYPES.has(rawAct) ? rawAct : fallbackActType;
+  const cleanExistingSummary = existingPatientSummary
+    ? simplifyPatientLanguage(scrubTextForAi(existingPatientSummary, 1600, bannedTokens))
+    : '';
+  const patientSummary = (typeof aiReply?.patientSummary === 'string' && aiReply.patientSummary.trim())
+    ? simplifyPatientLanguage(scrubTextForAi(aiReply.patientSummary, 1600, bannedTokens))
+    : (cleanExistingSummary || fallbackPatientSummary);
+  const followUpSuggestion = normalizeMergedFollowUpSuggestion(
+    aiReply?.followUpSuggestion,
+    fallbackFollowUp,
+    bannedTokens,
+  );
+
+  return {
+    template,
+    soapDraft,
+    actType,
+    actLabel: ACT_LABELS[actType],
+    patientSummary: patientSummary || fallbackPatientSummary,
+    followUpSuggestion,
   };
 }
 
@@ -158,35 +269,10 @@ function compactGuidanceItem(value, max = 100) {
 }
 
 function buildFallbackTechGuidance(scrubbed, topic, extra) {
-  const textBlob = fold([scrubbed.motif, scrubbed.pharmacistClarification, extra.evalNotes, ...extra.notes].join(' '));
-  const suggestedVitals = [];
-  const suggestedLabs = [];
-  const hasCardioRisk = /(hta|tension|pression|hypertens|palpit|etourdis|vertig|cardiaq|dyslipid|cholesterol)/.test(textBlob);
-  const hasDiabetes = /(diabet|glycem|insuline|metform|sglt2|glp1|hba1c)/.test(textBlob);
-
-  if (hasCardioRisk) {
-    suggestedVitals.push('Tension artérielle assise (2 mesures)', 'Pouls / FC', 'Poids', 'Tour de taille');
-    suggestedLabs.push('Créatinine / DFGe', 'Électrolytes (Na, K)', 'Glycémie / HbA1c', 'Bilan lipidique');
-  }
-  if (hasDiabetes) {
-    suggestedVitals.push('Glycémie capillaire', 'Poids', 'Tour de taille');
-    suggestedLabs.push('HbA1c', 'Créatinine / DFGe', 'RAC urinaire', 'Bilan lipidique');
-  }
-  if (topic === 'pharyngitis' || /(fievre|infection|strep|angine|otite|sinus|urinaire|cystite)/.test(textBlob)) {
-    suggestedVitals.push('Température (°C)');
-    if (topic === 'uti' || /(renal|rein|warfarin|anticoag|antibi)/.test(textBlob)) {
-      suggestedLabs.push('Créatinine / DFGe');
-    }
-  }
-  if (/(asthme|mpoc|essouffl|bronch|dyspnee)/.test(textBlob)) {
-    suggestedVitals.push('Fréquence respiratoire / SpO2');
-  }
-  if (/(antibi|ajustement|prolong|renouvel|chronique|anticoag|doac|apixaban|rivaroxaban)/.test(textBlob) && !suggestedLabs.length) {
-    suggestedLabs.push('Créatinine / DFGe');
-  }
-
-  const uniqueVitals = [...new Set(suggestedVitals.map((v) => compactGuidanceItem(v)))].filter(Boolean).slice(0, 4);
-  const uniqueLabs = [...new Set(suggestedLabs.map((l) => compactGuidanceItem(l)))].filter(Boolean).slice(0, 4);
+  const extraText = [extra?.evalNotes, extra?.conditionsText, extra?.medsText, ...(extra?.notes ?? [])].filter(Boolean).join(' ');
+  const { suggestedVitals: rawVitals, suggestedLabs: rawLabs } = deriveFallbackTechSignals(scrubbed, topic, extraText);
+  const uniqueVitals = rawVitals.map((v) => compactGuidanceItem(v)).filter(Boolean).slice(0, 4);
+  const uniqueLabs = rawLabs.map((l) => compactGuidanceItem(l)).filter(Boolean).slice(0, 4);
   const needsCollection = uniqueVitals.length > 0 || uniqueLabs.length > 0;
 
   if (scrubbed.category === 'nouveau-dossier' && !needsCollection) {
@@ -220,13 +306,14 @@ function buildFallbackTechGuidance(scrubbed, topic, extra) {
 export async function generateTechGuidance(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
-  const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category);
+  const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
   const extra = sanitizeExtraContext(input, scrubbed, bannedTokens);
   const fallback = buildFallbackTechGuidance(scrubbed, topic, extra);
 
-  const systemPrompt = scrubbed.locale === 'en'
+  const systemPrompt = (scrubbed.locale === 'en'
     ? 'You assist a Quebec pharmacy technician (ATP/tech) doing initial triage. From strictly de-identified clinical context, output STRICT JSON: { needsCollection: boolean, summary: string (max 160 chars), suggestedVitals: string[] (max 4), suggestedLabs: string[] (max 4), rationale: string (max 220 chars) }. Never request or emit patient identifiers.'
-    : 'Tu aides un technicien / ATP en pharmacie au Québec. À partir de faits cliniques dépersonnalisés, réponds en JSON STRICT uniquement : { "needsCollection": boolean, "summary": string (max 160 car.), "suggestedVitals": string[] (max 4), "suggestedLabs": string[] (max 4), "rationale": string (max 220 car.) }. Indique clairement si des signes vitaux ou laboratoires du DSQ sont pertinents avant l’évaluation pharmacien.';
+    : 'Tu aides un technicien / ATP en pharmacie au Québec. À partir de faits cliniques dépersonnalisés, réponds en JSON STRICT uniquement : { "needsCollection": boolean, "summary": string (max 160 car.), "suggestedVitals": string[] (max 4), "suggestedLabs": string[] (max 4), "rationale": string (max 220 car.) }. Indique clairement si des signes vitaux ou laboratoires du DSQ sont pertinents avant l’évaluation pharmacien.')
+    + buildPatientLanguageContextRule(scrubbed);
 
   const effortRes = computeClinicalReasoningEffort({
     task: 'tech-guidance',
@@ -366,12 +453,40 @@ function countSoapSections(text) {
   return (String(text ?? '').match(/^(?:S|O|A|P) — /gm) || []).length;
 }
 
+export function isNewFileOrNewRxContext(scrubbed, extra = {}) {
+  if (scrubbed?.category === 'nouveau-dossier') return true;
+  const qaBlob = Array.isArray(scrubbed?.dynamicQa)
+    ? scrubbed.dynamicQa.map((q) => `${q?.question || ''} ${q?.answer || ''}`).join(' ')
+    : '';
+  const combined = fold([
+    scrubbed?.motif,
+    scrubbed?.pharmacistClarification,
+    scrubbed?.otherPharmacy,
+    extra?.evalNotes,
+    qaBlob,
+  ].filter(Boolean).join(' '));
+  return /\b(?:nouveau dossier|ouverture de dossier|nouvelle ordonnance|nouvelle prescription|new file|new patient file|new prescription|new rx|nueva receta|nuevo expediente|abrir expediente|transfert de dossier)\b/.test(combined);
+}
+
 function buildFallbackEvaluationDraft(scrubbed, topic, aqppTop, extra) {
   const template = extra.template;
-  const motif = scrubbed.motif || 'Consultation clinique';
+  const isNewFile = isNewFileOrNewRxContext(scrubbed, extra);
+  const motif = scrubbed.motif || (isNewFile ? 'Ouverture de nouveau dossier pharmaceutique et nouvelle ordonnance' : 'Consultation clinique');
   const contextParts = summarizeClinicalLines(scrubbed, extra);
-  const qaLines = scrubbed.dynamicQa.slice(0, 4).map((q) => `${q.question} -> ${q.answer}`).join(' ; ');
+  const qaEntries = scrubbed.dynamicQa.filter((q) => q?.answer && q.answer !== '—');
+  const qaLines = (qaEntries.length ? qaEntries : scrubbed.dynamicQa)
+    .slice(0, isNewFile ? 5 : 4)
+    .map((q) => `${q.question} -> ${q.answer}`)
+    .join(' ; ');
   const clar = [scrubbed.pharmacistClarification, extra.conditionsText, extra.medsText].filter(Boolean).join(' · ');
+  const newFileExtras = isNewFile
+    ? [
+        scrubbed.otherPharmacy ? `Pharmacie antérieure : ${scrubbed.otherPharmacy}` : '',
+        scrubbed.medsChanged ? `Changements récents : ${scrubbed.medsChanged}` : '',
+        scrubbed.otcNatural ? `MVL / PSN : ${scrubbed.otcNatural}` : '',
+      ].filter(Boolean)
+    : [];
+  const clarWithExtras = [newFileExtras.join(' · '), clar].filter(Boolean).join(' · ');
   const planLines = extra.selectedPlan.length
     ? extra.selectedPlan.map((p) => `- ${p}`).join('\n')
     : '- Valider DSQ, allergies et innocuité\n- Option retenue + enseignement patient et drapeaux rouges (48-72 h)';
@@ -379,7 +494,7 @@ function buildFallbackEvaluationDraft(scrubbed, topic, aqppTop, extra) {
 
   if (template === 'plan-de-soins') {
     return [
-      `PROBLÈME / BESOIN : ${motif}${clar ? ` (${clar})` : ''}`,
+      `PROBLÈME / BESOIN : ${motif}${clarWithExtras ? ` (${clarWithExtras})` : ''}`,
       `DONNÉES OBJECTIVÉES : ${contextParts.join(' · ')}${qaLines ? `\nQuestions ciblées : ${qaLines}` : ''}`,
       `OBJECTIF THÉRAPEUTIQUE : Soulager ou stabiliser de façon sécuritaire sans signaux d’alarme.`,
       `PLAN DE SOINS :\n${planLines}`,
@@ -388,7 +503,7 @@ function buildFallbackEvaluationDraft(scrubbed, topic, aqppTop, extra) {
   }
   if (template === 'dap') {
     return [
-      `D — DONNÉES : ${motif}. ${contextParts.join(' · ')}.${qaLines ? ` Collecte : ${qaLines}.` : ''}${clar ? ` Précision : ${clar}.` : ''}`,
+      `D — DONNÉES : ${motif}. ${contextParts.join(' · ')}.${qaLines ? ` Collecte : ${qaLines}.` : ''}${clarWithExtras ? ` Précision : ${clarWithExtras}.` : ''}`,
       `A — ANALYSE : Évaluation clinique en pharmacie (${topic}). Vérification DSQ, contre-indications et admissibilité (${aqppLine}).`,
       `P — PLAN :\n${planLines}`,
     ].join('\n\n');
@@ -396,7 +511,7 @@ function buildFallbackEvaluationDraft(scrubbed, topic, aqppTop, extra) {
   if (template === 'condition-mineure') {
     return [
       `CONDITION MINEURE ÉVALUÉE : ${motif}`,
-      `CRITÈRES CLINIQUES & SÉCURITÉ : ${contextParts.join(' · ')}${qaLines ? `\nRéponses ciblées : ${qaLines}` : ''}${clar ? `\nPrécisions : ${clar}` : ''}`,
+      `CRITÈRES CLINIQUES & SÉCURITÉ : ${contextParts.join(' · ')}${qaLines ? `\nRéponses ciblées : ${qaLines}` : ''}${clarWithExtras ? `\nPrécisions : ${clarWithExtras}` : ''}`,
       `CONDUITE (INESSS / PL 31 / PL 67) :\n${planLines}`,
       `ENCADREMENT : ${aqppLine}. Signes de réorientation remis.`,
     ].join('\n\n');
@@ -404,9 +519,32 @@ function buildFallbackEvaluationDraft(scrubbed, topic, aqppTop, extra) {
   if (template === 'ajustement') {
     return [
       `AJUSTEMENT THÉRAPEUTIQUE : ${motif}`,
-      `PROFIL & FONCTION RÉNO-HÉPATIQUE : ${contextParts.join(' · ')}${clar ? `\nContexte : ${clar}` : ''}`,
+      `PROFIL & FONCTION RÉNO-HÉPATIQUE : ${contextParts.join(' · ')}${clarWithExtras ? `\nContexte : ${clarWithExtras}` : ''}`,
       `MODIFICATION PROPOSÉE & JUSTIFICATION :\n${planLines}`,
       `SURVEILLANCE & COMMUNICATION : Suivi efficacité/tolérance planifié. (${aqppLine})`,
+    ].join('\n\n');
+  }
+  if (isNewFile) {
+    const subjParts = [
+      `Demande d’ouverture de nouveau dossier / nouvelle ordonnance (${motif}).`,
+      qaLines ? `Collecte patient : ${qaLines}.` : '',
+      newFileExtras.length ? `${newFileExtras.join(' · ')}.` : '',
+      clar ? `Précisions : ${clar}.` : '',
+    ].filter(Boolean);
+    const objParts = [...contextParts];
+    if (scrubbed.intolerances) objParts.push(`Intolérances : ${scrubbed.intolerances}`);
+    const newFilePlan = extra.selectedPlan.length
+      ? extra.selectedPlan.map((p) => `- ${p}`).join('\n')
+      : [
+          '- Création et validation complète du nouveau dossier patient au DSQ (allergies, intolérances, profil médicamenteux et transfert de dossier si requis).',
+          '- Validation clinique de la nouvelle ordonnance (indication, posologie, interactions, contre-indications) et remise avec conseils au patient.',
+          '- Enseignement des signes d’alarme et ressources (reconsulter si aggravation / effets indésirables, Info-Santé 811 ou 911 en urgence).',
+        ].join('\n');
+    return [
+      `S — Subjectif :\n${subjParts.join(' ')}`,
+      `O — Objectif :\n${objParts.join(' · ')}.`,
+      'A — Analyse :\nOuverture et validation globale du nouveau dossier pharmaceutique et vérification sécuritaire de la nouvelle ordonnance au DSQ (allergies, interactions, posologie et profil complet).',
+      `P — Plan d’intervention :\n${newFilePlan}`,
     ].join('\n\n');
   }
   return [
@@ -444,8 +582,9 @@ function buildDkgExtraContext(scrubbed, extra) {
 export async function generateEvaluationDraft(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
-  const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category);
+  const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
   const extra = sanitizeExtraContext(input, scrubbed, bannedTokens);
+  const previousAnalysis = sanitizePreviousAnalysis(input?.previousAnalysis, bannedTokens);
   const aqppMatches = matchAqppClaimabilityRules(scrubbed, topic);
   const aqppTop = aqppMatches[0] ?? null;
   const pl67DecisionGuidance = aqppTop
@@ -468,10 +607,23 @@ export async function generateEvaluationDraft(input = {}, { env = null, userAi =
     scrubbed,
     extra: buildDkgExtraContext(scrubbed, extra),
     task: 'evaluation',
+    cachedDkgContext: input?.cachedDkgContext ?? null,
     fetchImpl,
   });
 
-  const baseSystemPrompt = 'Tu es pharmacien clinicien au Québec. Rédige (1) une ébauche concise, structurée et modifiable de la note clinique en français selon le gabarit demandé (par défaut `soap`, ou `plan-de-soins`, `dap`, `condition-mineure`, `ajustement`), (2) un résumé patient (`patientSummary`) simple, chaleureux et sans jargon latin/abréviations (ce qui a été décidé, quoi faire/prendre, quand reconsulter ou appeler le 811/911), ainsi que le meilleur `actType` parmi ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"], ET (3) une suggestion de suivi clinique (`followUpSuggestion`) adaptée au cas. Pour le gabarit SOAP, sépare OBLIGATOIREMENT les sections par des sauts de ligne avec les en-têtes exacts « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : »; n’écris jamais un paragraphe unique. Intègre proprement biométrie, signes vitaux, laboratoires (dont DFGe/IMC/FRS), médicaments et précisions du pharmacien. STRICT ZÉRO PII : n’invente ni n’inclus AUCUN nom, RAMQ, téléphone, DDN ou adresse (utilise [Patient] au besoin). Réponds en JSON STRICT uniquement : { "template": string, "text": string, "patientSummary": string, "actType": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.';
+  const isEnLocale = scrubbed.locale === 'en';
+  const langRule = isEnLocale
+    ? ' Mandatory clinical language: write the entire clinical note (S — Subjectif, O — Objectif, A — Analyse, P — Plan d’intervention) and patientSummary in clinical English. If patient text is in another language (e.g. Spanish, French, Vietnamese, Arabic), ALWAYS translate it faithfully into English in Subjective — never copy foreign text verbatim.'
+    : ' Langue clinique obligatoire : rédige TOUTE la note clinique (S — Subjectif, O — Objectif, A — Analyse, P — Plan d’intervention) et le résumé patient en français clinique du Québec. Si le patient a saisi des réponses dans une autre langue (ex. espagnol, anglais, vietnamien, arabe, chinois), traduis-les TOUJOURS fidèlement en français dans « S — Subjectif » — ne recopie jamais de texte brut en langue étrangère.';
+  const newFileRule = isNewFileOrNewRxContext(scrubbed, extra)
+    ? (isEnLocale
+        ? ' New patient file / new prescription context: structure a complete chart-ready SOAP note for opening/updating the patient file (S: new file opening + new Rx/request translated to English + current meds/transfer; O: de-identified profile, allergies/intolerances, DSQ checks; A: global file & new Rx safety review; P: file creation/transfer if needed, dispensing & counseling + 811/911).'
+        : ' Contexte nouveau dossier / nouvelle ordonnance : structure une note SOAP complète prête à classer au dossier patient (S : ouverture de dossier + demande/nouvelle ordonnance traduite en français + médication actuelle/transfert ; O : profil démographique dépersonnalisé, allergies/intolérances, conditions/médicaments/DSQ ; A : validation globale du dossier et innocuité de la nouvelle ordonnance ; P : création/mise à jour du dossier, transfert si applicable, remise et conseils patient + 811/911).')
+    : '';
+  const baseSystemPrompt = 'Tu es pharmacien clinicien au Québec. Rédige (1) une ébauche concise, structurée et modifiable de la note clinique en français selon le gabarit demandé (par défaut `soap`, ou `plan-de-soins`, `dap`, `condition-mineure`, `ajustement`), (2) un résumé patient (`patientSummary`) simple, chaleureux et sans jargon latin/abréviations (ce qui a été décidé, quoi faire/prendre, quand reconsulter ou appeler le 811/911), ainsi que le meilleur `actType` parmi ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"], ET (3) une suggestion de suivi clinique (`followUpSuggestion`) adaptée au cas. Pour le gabarit SOAP, sépare OBLIGATOIREMENT les sections par des sauts de ligne avec les en-têtes exacts « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : »; n’écris jamais un paragraphe unique. Dans Analyse, fournis un raisonnement clinique précis (différentiel, drapeaux rouges exclus, DSQ/médicaments, cadre PL 67/RAMQ) et dans Plan d’intervention donne des options concrètes (pharmaco/MVL/non pharm., posologie/conseils, drapeaux rouges et délai de suivi). Intègre proprement biométrie, signes vitaux, laboratoires (dont DFGe/IMC/FRS), médicaments et précisions du pharmacien. STRICT ZÉRO PII : n’invente ni n’inclus AUCUN nom, RAMQ, téléphone, DDN ou adresse (utilise [Patient] au besoin). Réponds en JSON STRICT uniquement : { "template": string, "text": string, "patientSummary": string, "actType": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.'
+    + langRule
+    + buildPatientLanguageContextRule(scrubbed)
+    + newFileRule;
   const systemPrompt = dkgContext?.promptBlock
     ? `${baseSystemPrompt} Lorsque \`dkgKnowledgeContext\` est fourni, appuie l’analyse clinique et le plan sur les protocoles DKG Pharmasoins pertinents sans inclure de PII.`
     : baseSystemPrompt;
@@ -490,7 +642,7 @@ export async function generateEvaluationDraft(input = {}, { env = null, userAi =
     reasoningEffort: effortRes.effort,
     reasoningReasons: effortRes.reasons,
     fetchImpl,
-    maxTokens: 3200,
+    maxTokens: 4000,
     messages: [
       { role: 'system', content: systemPrompt },
       {
@@ -501,6 +653,7 @@ export async function generateEvaluationDraft(input = {}, { env = null, userAi =
           metrics: extra.metrics,
           selectedPlan: extra.selectedPlan,
           aqppRule: aqppTop ? { rule: aqppTop.rule, title: aqppTop.title } : null,
+          ...(previousAnalysis ? { previousAnalysis } : {}),
           ...(pl67DecisionGuidance ? { pl67DecisionGuidance } : {}),
           ...(dkgContext?.promptBlock ? { dkgKnowledgeContext: dkgContext.promptBlock } : {}),
         }),
@@ -598,8 +751,9 @@ function buildFallbackFinalizedNote(scrubbed, topic, extra, aqppTop) {
 export async function generateInterventionDraft(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
-  const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category);
+  const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
   const extra = sanitizeExtraContext(input, scrubbed, bannedTokens);
+  const previousAnalysis = sanitizePreviousAnalysis(input?.previousAnalysis, bannedTokens);
   const inferredAct = inferActTypeFallback(scrubbed, topic, extra);
   const aqppMatches = matchAqppClaimabilityRules(scrubbed, topic);
   const aqppTop = aqppMatches[0] ?? null;
@@ -613,20 +767,30 @@ export async function generateInterventionDraft(input = {}, { env = null, userAi
     scrubbed,
     extra: buildDkgExtraContext(scrubbed, extra),
     task: 'intervention',
+    cachedDkgContext: input?.cachedDkgContext ?? null,
     fetchImpl,
   });
 
-  const baseSystemPrompt = 'Tu assistes un pharmacien du Québec à l’étape Intervention. À partir des notes cliniques dépersonnalisées et du brouillon SOAP, (1) finalise la note clinique (`finalizedNote`) selon le gabarit demandé (par défaut SOAP avec les sections « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : »), (2) rédige un résumé patient (`patientSummary`) simple, chaleureux et sans jargon latin/ERP : ce qui a été décidé, ce qu’il doit prendre ou ajuster, et les signes d’alerte, ET (3) propose une suggestion de suivi clinique (`followUpSuggestion`) adaptée. Déduis aussi le meilleur `actType` parmi ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"]. SANS aucune PII. Réponds en JSON STRICT : { "actType": string, "finalizedNote": string, "internalNotes": string, "patientSummary": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.';
+  const isEnLocale = scrubbed.locale === 'en';
+  const langRule = isEnLocale
+    ? ' Mandatory clinical language: translate any foreign-language patient text faithfully into clinical English across finalizedNote and patientSummary; never copy foreign text verbatim.'
+    : ' Langue clinique obligatoire : traduis TOUT texte patient saisi dans une autre langue (espagnol, anglais, vietnamien, etc.) fidèlement en français clinique du Québec dans finalizedNote et patientSummary — ne laisse jamais de texte brut en langue étrangère.';
+  const baseSystemPrompt = 'Tu assistes un pharmacien du Québec à l’étape Intervention. À partir des notes cliniques dépersonnalisées et du brouillon SOAP, (1) finalise la note clinique (`finalizedNote`) selon le gabarit demandé (par défaut SOAP avec les sections « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : »), en veillant à ce que A et P reflètent un raisonnement clinique et des options concrètes propres au motif, (2) rédige un résumé patient (`patientSummary`) simple, chaleureux et sans jargon latin/ERP : ce qui a été décidé, ce qu’il doit prendre ou ajuster, et les signes d’alerte, ET (3) propose une suggestion de suivi clinique (`followUpSuggestion`) adaptée. Déduis aussi le meilleur `actType` parmi ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"]. SANS aucune PII. Réponds en JSON STRICT : { "actType": string, "finalizedNote": string, "internalNotes": string, "patientSummary": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.'
+    + langRule
+    + buildPatientLanguageContextRule(scrubbed);
   const systemPrompt = dkgContext?.promptBlock
     ? `${baseSystemPrompt} Lorsque \`dkgKnowledgeContext\` est fourni, appuie la note finalisée et les consignes patient sur les protocoles DKG Pharmasoins pertinents sans inclure de PII.`
     : baseSystemPrompt;
 
+  const hasExistingDraft = Boolean(extra.evalNotes || extra.finalNoteExisting || extra.interventionPatientSummary);
   const effortRes = computeClinicalReasoningEffort({
     task: 'intervention',
     scrubbed,
-    extra,
+    extra: { ...extra, hasExistingDraft },
     aqppCandidates: aqppMatches,
     userPreference: userAi?.reasoningMode,
+    isIncremental: hasExistingDraft,
+    deltaText: extra.interventionNotes,
   });
   const aiRes = await invokeClinicalAi({
     env,
@@ -635,7 +799,7 @@ export async function generateInterventionDraft(input = {}, { env = null, userAi
     reasoningEffort: effortRes.effort,
     reasoningReasons: effortRes.reasons,
     fetchImpl,
-    maxTokens: 3200,
+    maxTokens: 4000,
     messages: [
       { role: 'system', content: systemPrompt },
       {
@@ -646,6 +810,7 @@ export async function generateInterventionDraft(input = {}, { env = null, userAi
           existingNote: extra.finalNoteExisting.slice(0, 1600),
           optionalPharmacistNotes: extra.interventionNotes,
           selectedPlan: extra.selectedPlan,
+          ...(previousAnalysis ? { previousAnalysis } : {}),
           ...(dkgContext?.promptBlock ? { dkgKnowledgeContext: dkgContext.promptBlock } : {}),
         }),
       },
@@ -702,7 +867,7 @@ export async function generateInterventionDraft(input = {}, { env = null, userAi
 export async function generateDocumentationDraft(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
-  const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category);
+  const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
   const extra = sanitizeExtraContext(input, scrubbed, bannedTokens);
   const aqppTop = matchAqppClaimabilityRules(scrubbed, topic)[0] ?? null;
   const dkgContext = await fetchClinicalKnowledgeContext({ env, scrubbed, extra, task: 'documentation', fetchImpl });
@@ -1152,7 +1317,7 @@ function normalizeMergedFollowUpSuggestion(rawSuggestion, fallbackFollowUp, bann
 export async function generateFollowUpSuggestion(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
-  const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category);
+  const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
   const extra = sanitizeExtraContext(input, scrubbed, bannedTokens);
   const rawNaturalRequest = cleanLine(
     input?.naturalRequest ?? input?.followUpRequest ?? input?.clinical?.naturalRequest ?? '',
@@ -1267,6 +1432,7 @@ export async function generateFollowUpSuggestion(input = {}, { env = null, userA
 
 const TRANSLATION_TEXT_KEYS = [
   'allergies', 'intolerances', 'onset', 'location', 'quality', 'associated', 'tried', 'other', 'product',
+  'medsChangedDetails', 'otcNaturalDetails',
   'smokingAmount', 'vapingDetails', 'alcoholDetails', 'cannabisDetails', 'otherPharmacyDetails',
 ];
 const NEGATIVE_ONLY_RE = /^(?:non|no|none|nil|n\/a|na|aucun[e]?|rien(?:\s+à\s+signaler)?|sans objet|unknown|inconnu[e]?|non connu[e]?|à valider|a valider|à vérifier|a verifier|sin datos|ninguno|ninguna|nessun[oa]?|όχι|κανένα|κανενα|không|khong|không\s+có|khong\s+co|không\s+biết|khong\s+biet|không\s+dị\s+ứng|không\s+có\s+dị\s+ứng|không\s+có\s+không\s+dung\s+nạp|khong\s+co\s+di\s+ung|khong\s+co\s+khong\s+dung\s+nap|无|無|没有|沒有|não|nao|keine|non renseigné[e]?|non renseigne|aucune? allergie[s]?|aucune? allergie connue|aucune? intolérance[s]?|aucune intolérance connue|pas d'?allergie[s]?|no allerg(?:y|ies)|no known allergies|no known intolerances?|nkda|sin alergias|nessuna allergia|无过敏|無過敏|—|-|\.+)[\s.,;:!?…-]*$/i;
@@ -1441,8 +1607,12 @@ export async function translateClinicalSummary(input = {}, { env = null, userAi 
   if (!remainingMotif && !remainingQa.length && !Object.keys(remainingTexts).length) return fallback;
 
   try {
+    const sourceLanguage = languageNameFor(sourceLocale);
     const targetLanguage = targetLocale === 'en' ? 'English' : 'French (Quebec)';
-    const systemPrompt = `You are a professional medical translator for a Quebec community pharmacy. Translate ONLY the supplied clinical text into ${targetLanguage}. Respond with STRICT JSON only using this exact shape: {"motif": string, "dynamicQa": [{"index": number, "question": string, "answer": string}], "clinicalTexts": {${TRANSLATION_TEXT_KEYS.map((key) => `"${key}": string`).join(', ')}}}. Translate accurately, keep medication names, numbers, units and clinical meaning exact, and never add explanations or invent content. Never include patient identifiers.`;
+    const diacriticHint = sourceLocale === 'vi'
+      ? ' In Vietnamese, patients frequently type without accents/diacritics (ASCII Vietnamese): reconstruct the intended accented Vietnamese words from clinical context BEFORE translating (e.g. "bi ho" = "bị ho" = "Toux", "dau hong" = "đau họng" = "Mal de gorge", "sot" = "sốt" = "Fièvre", "khong" = "không" = "Non", "3 ngay" = "3 ngày" = "3 jours", "thuoc ho" = "thuốc ho" = "sirop/médicament contre la toux").'
+      : ' If the patient omitted accents or diacritics in their language, reconstruct the intended words from clinical context before translating.';
+    const systemPrompt = `You are a professional medical translator for a Quebec community pharmacy. The patient submitted this form in ${sourceLanguage} (sourceLocale: "${sourceLocale}"). Translate ONLY the supplied clinical text from ${sourceLanguage} into ${targetLanguage}.${diacriticHint} Respond with STRICT JSON only using this exact shape: {"motif": string, "dynamicQa": [{"index": number, "question": string, "answer": string}], "clinicalTexts": {${TRANSLATION_TEXT_KEYS.map((key) => `"${key}": string`).join(', ')}}}. Translate accurately, keep medication names, numbers, units and clinical meaning exact, and never add explanations or invent unrelated symptoms. Never include patient identifiers.`;
     const aiRes = await invokeClinicalAi({
       env,
       userAi,
@@ -1457,6 +1627,7 @@ export async function translateClinicalSummary(input = {}, { env = null, userAi 
           role: 'user',
           content: JSON.stringify({
             sourceLocale,
+            sourceLanguage,
             targetLocale,
             targetLanguage,
             motif: remainingMotif,

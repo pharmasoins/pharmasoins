@@ -1,0 +1,1457 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "travel-health-clinical-guidance",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Repères cliniques en santé-voyage",
+    "en": "Clinical Guidance for Travel Health"
+  },
+  "description": {
+    "fr": "Fiches bilingues de synthèse pour la consultation de santé-voyage en pharmacie communautaire québécoise : mal des transports, décalage horaire, répulsifs et protection contre les vecteurs, diarrhée du voyageur, prophylaxie du paludisme, mal aigu des montagnes, voyageurs particuliers, rage et fièvre au retour. Chaque fiche distingue les posologies, les contre-indications, les signaux d’alarme et les limites de la facturation.",
+    "en": "Bilingual summary cards for travel-health consultations in Quebec community pharmacy: motion sickness, jet lag, repellents and vector protection, travelers’ diarrhea, malaria prophylaxis, high-altitude illness, special travelers, rabies, and fever after return. Each card distinguishes dosing, contraindications, red flags, and billing boundaries."
+  },
+  "disclaimer": {
+    "fr": "Outil de documentation destiné aux pharmacien(ne)s du Québec. Les contenus sont produits automatiquement à partir de sources publiques et ne remplacent ni le jugement clinique ni la monographie du fabricant; ils doivent être vérifiés par un pharmacien avant toute décision. En cas d’urgence — détresse respiratoire, confusion, convulsions, saignement important ou fièvre au retour d’une zone d’endémie — composer le 911. Pour un avis infirmier non urgent, composer le 811 (Info-Santé).",
+    "en": "Documentation aid for Quebec pharmacists. Content is generated automatically from public sources; it does not replace clinical judgment or the manufacturer’s monograph and must be verified by a pharmacist before any decision. For emergencies — respiratory distress, confusion, seizures, major bleeding, or fever after travel to an endemic area — call 911. For non-urgent nurse advice, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-10",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Authored clean-room in French and English from the CDC Yellow Book 2026, CATMAT/PHAC statements and CCDR chapters, and a public OPQ scope page. Only short verbatim provenance quotes are retained; all titles, summaries, and takeaways are original paraphrase. Billing statements reflect the published 2025-2030 Rule 31 list and must be rechecked against the current agreement.",
+    "lastReviewedAt": "2026-12-10",
+    "sourceAuthority": "CDC Yellow Book 2026; Public Health Agency of Canada (CATMAT/CCDR); OPQ",
+    "sourceUrls": [
+      "https://www.cdc.gov/yellow-book/hcp/travel-air-sea/motion-sickness.html",
+      "https://www.cdc.gov/yellow-book/hcp/travel-air-sea/jet-lag-disorder.html",
+      "https://www.cdc.gov/yellow-book/hcp/preparing-international-travelers/travelers-diarrhea.html",
+      "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/mosquitoes-ticks-and-other-arthropods.html",
+      "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+      "https://www.cdc.gov/yellow-book/hcp/family-travel/pregnant-travelers.html",
+      "https://www.cdc.gov/yellow-book/hcp/family-travel/travel-and-breastfeeding.html",
+      "https://www.cdc.gov/yellow-book/hcp/family-travel/traveling-safely-with-infants-and-children.html",
+      "https://www.cdc.gov/yellow-book/hcp/travelers-with-additional-considerations/immunocompromised-travelers.html",
+      "https://www.cdc.gov/yellow-book/hcp/travelers-with-additional-considerations/travelers-with-chronic-illnesses.html",
+      "https://www.cdc.gov/yellow-book/hcp/travel-associated-infections-diseases/zika.html",
+      "https://www.cdc.gov/yellow-book/hcp/post-travel-evaluation/post-travel-evaluation-of-the-ill-traveler.html",
+      "https://www.canada.ca/en/public-health/services/catmat/canadian-recommendations-prevention-treatment-malaria/chapter-4-prevention-chemoprophylaxis-regimen.html",
+      "https://www.canada.ca/en/public-health/services/reports-publications/canada-communicable-disease-report-ccdr/monthly-issue/2012-38/statement-on-personal-protective-measures-prevent-arthropod-bites.html",
+      "https://www.canada.ca/en/public-health/services/catmat/statement-pre-exposure-vaccination-rabies-animal-bite-prevention-traveller.html",
+      "https://www.canada.ca/content/dam/phac-aspc/migration/phac-aspc/publicat/ccdr-rmtc/11vol37/acs-3/pdf/returningtravellerfever-fievrevoyageurderetour-eng.pdf",
+      "https://www.opq.org/protection-du-public/votre-pharmacien-et-vous/role-du-pharmacien/"
+    ]
+  },
+  "items": [
+    {
+      "id": "travel-motion-sickness-adult-agent-timing",
+      "sourceId": "cdc-yellow-book-2026-motion-sickness",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Mal des transports chez l’adulte : choisir la molécule et la prendre à temps",
+        "en": "Adult Motion Sickness: Choosing the Agent and Timing the Dose"
+      },
+      "summary": {
+        "fr": "Dans la cinétose, la prévention avant exposition prime sur le traitement tardif. La scopolamine transdermique (1 mg sur 72 h) convient aux longs trajets selon le Yellow Book, mais aucun timbre transdermique de scopolamine n'est actuellement commercialisé au Canada (Transderm-V retiré selon la DPD; achat à l'étranger ou importation). Au Québec, les antihistaminiques de première génération (diménhydrinate 50–100 mg; méclizine hors commercialisation au Canada) pris 30 à 60 minutes avant le départ restent les options usuelles. Rappel : mal des transports exclu de la Règle 31 RAMQ.",
+        "en": "In motion sickness, dosing prior to motion exposure outperforms delayed treatment. Transdermal scopolamine (1 mg over 72 h) aids multi-day trips per the Yellow Book, but no transdermal scopolamine patch is currently marketed in Canada (Transderm-V discontinued per DPD; obtained abroad). In community care, first-generation antihistamines such as dimenhydrinate (50–100 mg, 30–60 min pre-travel) remain the practical choice. Counsel on drowsiness and anticholinergic precautions (glaucoma, urinary retention). Motion sickness is outside public RAMQ Rule 31 billing."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Prévenir plutôt que traiter : la dose doit précéder l’exposition, car un antiémétique pris après l’apparition des nausées perd l’essentiel de son efficacité.",
+          "en": "Prevent rather than treat: the dose must precede exposure, because an antiemetic taken after nausea starts loses most of its benefit."
+        },
+        {
+          "fr": "Avertir qu'aucun timbre de scopolamine n'est commercialisé au Canada présentement; s'il est obtenu à l'étranger, ne jamais le découper et évaluer le risque anticholinergique.",
+          "en": "Note that no scopolamine patch is currently marketed in Canada; if sourced abroad, never cut the patch and screen anticholinergic risks."
+        },
+        {
+          "fr": "Les antihistaminiques « peu sédatifs » comme la cétirizine ou la loratadine ne soulagent pas le mal des transports : ils pénètrent mal au cerveau.",
+          "en": "“Less-sedating” antihistamines such as cetirizine or loratadine do not relieve motion sickness because they penetrate the brain poorly."
+        },
+        {
+          "fr": "Proposer une dose d’essai avant le départ afin de repérer une somnolence excessive ou une réaction paradoxale.",
+          "en": "Offer a trial dose before departure to detect excessive sedation or a paradoxical reaction."
+        }
+      ],
+      "conditions": [
+        "motion-sickness",
+        "nausea",
+        "vertigo"
+      ],
+      "medications": [
+        "scopolamine",
+        "dimenhydrinate",
+        "meclizine",
+        "diphenhydramine"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "Individuals should be advised that medication is most effective when taken before exposure, rather than after the onset of symptoms.",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-motion-sickness",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Motion Sickness — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/travel-air-sea/motion-sickness.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-motion-sickness-pediatric-safety",
+      "sourceId": "cdc-yellow-book-2026-motion-sickness",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Mal des transports chez l’enfant : la sécurité prime sur l’efficacité",
+        "en": "Motion Sickness in Children: Safety Comes Before Efficacy"
+      },
+      "summary": {
+        "fr": "Avant deux ans, la cinétose est rare; la sensibilité culmine entre 7 et 12 ans. Chez l’enfant de 6 à 12 ans, le diméhydrinate 12 à 25 mg ou la diphénhydramine 0,5 à 1 mg/kg (maximum 25 mg) peuvent être donnés 1 à 2 heures avant le trajet. Une agitation paradoxale est possible avec les antihistaminiques, d’où l’intérêt d’une dose d’essai. La scopolamine, timbre compris, peut provoquer des hallucinations et de la confusion chez l’enfant et doit être évitée.",
+        "en": "Before age two, motion sickness is uncommon; susceptibility peaks between 7 and 12 years. For children aged 6-12 years, dimenhydrinate 12-25 mg or diphenhydramine 0.5-1 mg/kg (maximum 25 mg) can be given 1-2 hours before travel. Paradoxical agitation can occur with antihistamines, so a test dose is useful. Scopolamine, including patches, can cause hallucinations and confusion in children and should be avoided."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Essayer d’abord les mesures comportementales : regard vers l’horizon, place avant du véhicule, air frais et pauses.",
+          "en": "Try behavioural measures first: gaze at the horizon, front seat, fresh air, and breaks."
+        },
+        {
+          "fr": "Moins de 2 ans : aucun antihistaminique en vente libre sans avis médical; éviter la scopolamine transdermique chez tout enfant.",
+          "en": "Under 2 years of age: do not self-treat with OTC antihistamines without medical advice; never apply scopolamine patches to children."
+        },
+        {
+          "fr": "Ne jamais appliquer de timbre de scopolamine à un enfant, même pour un long trajet.",
+          "en": "Never apply a scopolamine patch to a child, even for a long journey."
+        },
+        {
+          "fr": "Une sédation excessive par antihistaminique peut être dangereuse chez le jeune enfant; respecter la dose et surveiller.",
+          "en": "Excessive antihistamine sedation can be dangerous in young children; respect the dose and monitor."
+        },
+        {
+          "fr": "Chez l’enfant de moins de six ans, valider la posologie et la forme galénique avec le pharmacien avant le départ.",
+          "en": "For children under six, confirm the dose and formulation with the pharmacist before departure."
+        }
+      ],
+      "conditions": [
+        "motion-sickness",
+        "pediatric-travel",
+        "nausea"
+      ],
+      "medications": [
+        "dimenhydrinate",
+        "diphenhydramine",
+        "scopolamine"
+      ],
+      "relatedProtocolIds": [],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "Scopolamine, including patches, can cause dangerous adverse effects such as hallucinations and mental confusion in children and should be avoided.",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-motion-sickness-peds",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Motion Sickness — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/travel-air-sea/motion-sickness.html",
+          "publishedDate": "2025-04-23"
+        }
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ]
+    },
+    {
+      "id": "travel-motion-sickness-quebec-rule31-billing",
+      "sourceId": "opq-role-pharmacien-2026",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Mal des transports et Règle 31 : ce qui est prescrit n’est pas toujours facturable",
+        "en": "Motion Sickness and Rule 31: Prescribing Is Not the Same as Public Billing"
+      },
+      "summary": {
+        "fr": "Depuis le 9 décembre 2026, le pharmacien québécois peut prescrire en prévention dans plusieurs champs, dont la santé-voyage. La Règle 31 de l’entente 2025-2030 encadre toutefois une liste nommée d’actes préventifs admissibles à la facturation publique; le libellé de l’acte « prévention des nausées et vomissements » précise explicitement « excluant le mal des transports ». La prescription pour la cinétose demeure donc dans le champ professionnel du pharmacien, mais elle n’ouvre pas automatiquement un honoraire RAMQ : les modalités relèvent d’une entente privée ou du paiement par le patient. Il faut vérifier l’entente en vigueur et la portée des lois 41 et 67 avant de promettre une couverture.",
+        "en": "Since 9 December 2026, Quebec pharmacists may prescribe preventive therapy in several fields, including travel health. Rule 31 of the 2025-2030 agreement, however, defines a named list of preventive acts eligible for public billing; the wording for “prevention of nausea and vomiting” explicitly adds “excluding motion sickness.” Prescribing for motion sickness therefore remains within the pharmacist’s professional scope but does not automatically generate a RAMQ fee: private arrangement or patient payment applies. Confirm the current agreement and the scope of Bills 41 and 67 before promising coverage."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Séparer l'habilitation professionnelle de la rémunération RAMQ : vérifier l'exclusion du mal des transports directement au Manuel des pharmaciens (Règle 31).",
+          "en": "Separate prescribing scope from RAMQ reimbursement: verify the motion-sickness exclusion directly in the official RAMQ Manuel des pharmaciens (Rule 31)."
+        },
+        {
+          "fr": "Annoncer au patient, avant la consultation, qu’aucun honoraire public n’est prévu pour cette indication et obtenir son accord sur les frais privés.",
+          "en": "Tell the patient before the consultation that no public fee is provided for this indication and obtain consent for private fees."
+        },
+        {
+          "fr": "Documenter la recommandation, les options en vente libre et la décision du patient, même lorsque la prescription est privée.",
+          "en": "Document the recommendation, over-the-counter options, and the patient’s decision, even when the prescription is private."
+        },
+        {
+          "fr": "Ne pas confondre l’élargissement du champ de pratique (lois 41/67) avec une garantie de rémunération : vérifier chaque acte à la source.",
+          "en": "Do not confuse the expanded scope of practice (Bills 41/67) with guaranteed remuneration: verify each act at the source."
+        }
+      ],
+      "conditions": [
+        "motion-sickness",
+        "professional-scope",
+        "billing"
+      ],
+      "medications": [
+        "scopolamine",
+        "dimenhydrinate",
+        "meclizine"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-12-09",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "OPQ public information — short quotation",
+      "sourceQuote": "Prévenir certains problèmes de santé ou répondre à des besoins particuliers, par exemple en matière de santé-voyage, de contraception d’urgence ou de nausées pendant la grossesse.",
+      "citations": [
+        {
+          "id": "opq-role-pharmacien-2026",
+          "authority": "Ordre des pharmaciens du Québec (OPQ)",
+          "title": "Rôle et responsabilités des pharmaciens",
+          "url": "https://www.opq.org/protection-du-public/votre-pharmacien-et-vous/role-du-pharmacien/",
+          "publishedDate": "2026-12-09"
+        }
+      ]
+    },
+    {
+      "id": "travel-jet-lag-melatonin-light-sedatives",
+      "sourceId": "cdc-yellow-book-2026-jet-lag",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Décalage horaire : lumière planifiée, mélatonine à faible dose et prudence avec les sédatifs",
+        "en": "Jet Lag: Timed Light, Low-Dose Melatonin, and Caution with Sedatives"
+      },
+      "summary": {
+        "fr": "Le décalage horaire survient après un franchissement d’au moins deux fuseaux. L’adaptation est plus rapide vers l’ouest que vers l’est. La lumière vive aux bons moments avance ou retarde l’horloge interne; la mélatonine, à 0,5 à 1 mg, potentialise ce virage lorsqu’elle est prise au moment approprié selon la direction du voyage. Les doses supérieures à 5 mg ne sont pas recommandées. Les hypnotiques à longue demi-vie, les benzodiazépines prolongées et les antihistaminiques sédatifs augmentent la confusion et les chutes.",
+        "en": "Jet lag follows travel across at least two time zones. Adaptation is faster westward than eastward. Bright light at the right hour advances or delays the internal clock; melatonin 0.5-1 mg reinforces that shift when taken at the correct time for the direction of travel. Doses above 5 mg are not recommended. Long-half-life hypnotics, long-acting benzodiazepines, and sedating antihistamines increase confusion and falls."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Planifier la lumière selon la destination : lumière du matin pour avancer, lumière du soir pour retarder, et éviter la lumière vive au mauvais moment.",
+          "en": "Plan light by destination: morning light to advance, evening light to delay, and avoid bright light at the wrong time."
+        },
+        {
+          "fr": "Mélatonine 0,5 à 1 mg au coucher local (est) ou en fin de nuit selon le calculateur; éviter les mégadoses et l’utiliser au mauvais moment.",
+          "en": "Melatonin 0.5-1 mg at local bedtime (eastward) or late night per a calculator; avoid megadoses and wrong-time use."
+        },
+        {
+          "fr": "Éviter les hypnotiques à longue action et les antihistaminiques sédatifs, surtout chez les personnes âgées et les conducteurs.",
+          "en": "Avoid long-acting hypnotics and sedating antihistamines, especially in older adults and drivers."
+        },
+        {
+          "fr": "Pour un séjour de moins de deux jours, conserver l’horaire de la maison plutôt que de forcer l’adaptation.",
+          "en": "For trips under two days, keep the home schedule rather than forcing adaptation."
+        }
+      ],
+      "conditions": [
+        "jet-lag",
+        "sleep-disorder",
+        "travel-fatigue"
+      ],
+      "medications": [
+        "melatonin",
+        "zolpidem",
+        "eszopiclone"
+      ],
+      "relatedProtocolIds": [],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "Melatonin dosages vary, but 0.5-1 mg is often sufficient to produce a circadian shift.",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-jet-lag",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Jet Lag Disorder — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/travel-air-sea/jet-lag-disorder.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-repellent-deet-age-tiers",
+      "sourceId": "catmat-arthropod-bites-2012",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Répulsifs au DEET : adapter la concentration à l’âge",
+        "en": "DEET Repellents: Matching Concentration to Age"
+      },
+      "summary": {
+        "fr": "Au Canada, le DEET est autorisé jusqu’à 10 % chez l’enfant de 6 à 24 mois, une application par jour, et jusqu’à 10 % trois fois par jour chez l’enfant de 2 à 12 ans. Pour l’adulte et l’enfant de 12 ans et plus, une concentration de 20 à 30 % offre une protection plus longue. L’icaridine 20 % est le premier choix de 6 mois à 12 ans. Sous 6 mois, aucun produit n’est homologué, mais en zone d’endémie où les vecteurs ne peuvent être exclus, un DEET ou une icaridine jusqu’à 10 % peut être envisagé.",
+        "en": "In Canada, DEET is permitted up to 10% for children aged 6-24 months, once daily, and up to 10% three times daily for ages 2-12 years. For adults and children aged 12 and older, 20-30% provides longer protection. Icaridin 20% is the first choice from 6 months to 12 years. Under 6 months no product is approved, but in endemic areas where vectors cannot be excluded, DEET or icaridin up to 10% may be considered."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Retenir les paliers : 6-24 mois 10 % une fois par jour; 2-12 ans 10 % trois fois par jour; 12 ans et plus 20-30 %.",
+          "en": "Remember the tiers: 6-24 months 10% once daily; 2-12 years 10% three times daily; 12 and older 20-30%."
+        },
+        {
+          "fr": "Sous six mois, privilégier moustiquaire, vêtements couvrants et ombre; ne recourir au répulsif qu’en situation d’endémie inévitable.",
+          "en": "Under six months, favour nets, covering clothes, and shade; use repellent only when endemic exposure is unavoidable."
+        },
+        {
+          "fr": "Une concentration plus élevée prolonge la durée de protection sans augmenter proportionnellement la toxicité; réappliquer selon l’étiquette.",
+          "en": "A higher concentration lengthens protection without a proportional toxicity increase; reapply per the label."
+        },
+        {
+          "fr": "Éviter les mains, le pourtour des yeux et de la bouche, et laver la peau au savon après l’exposition.",
+          "en": "Avoid hands, the eye area, and the mouth, and wash skin with soap after exposure."
+        }
+      ],
+      "conditions": [
+        "arthropod-bite-prevention",
+        "pediatric-travel",
+        "malaria-prevention"
+      ],
+      "medications": [
+        "deet",
+        "icaridin"
+      ],
+      "relatedProtocolIds": [],
+      "publishedDate": "2012-11-01",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "For children, the PMRA currently permits use of up to 10% DEET three times daily for those aged two to 12 years and once a day for children aged six months to two years.",
+      "citations": [
+        {
+          "id": "catmat-arthropod-bites-2012",
+          "authority": "Public Health Agency of Canada — Committee to Advise on Tropical Medicine and Travel (CATMAT)",
+          "title": "Personal Protective Measures to Prevent Arthropod Bites (CCDR 2012;38 ACS-3)",
+          "url": "https://www.canada.ca/en/public-health/services/reports-publications/canada-communicable-disease-report-ccdr/monthly-issue/2012-38/statement-on-personal-protective-measures-prevent-arthropod-bites.html",
+          "publishedDate": "2012-11-01"
+        }
+      ]
+    },
+    {
+      "id": "travel-repellent-icaridin-pregnancy-sunscreen",
+      "sourceId": "catmat-arthropod-bites-2012",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Icaridine, grossesse et ordre d’application avec l’écran solaire",
+        "en": "Icaridin, Pregnancy, and the Sunscreen-Repellent Sequence"
+      },
+      "summary": {
+        "fr": "L’icaridine et le DEET, utilisés selon l’étiquette, conviennent à la grossesse et à l’allaitement. Les produits combinant écran solaire et répulsif ne sont pas recommandés : leurs consignes d’application divergent et l’association peut réduire la protection solaire. Si les deux sont nécessaires, appliquer d’abord l’écran solaire, laisser pénétrer environ 15 minutes, puis appliquer le répulsif. Le PMD est un second choix et n’est pas autorisé avant 3 ans. Les répulsifs « naturels » non homologués ne sont pas recommandés.",
+        "en": "Icaridin and DEET, used as labelled, are appropriate in pregnancy and breastfeeding. Products combining sunscreen and repellent are not recommended: their application instructions diverge and the combination can reduce sun protection. If both are needed, apply sunscreen first, let it penetrate for about 15 minutes, then apply repellent. PMD is a second choice and is not permitted before age 3. Unregistered “natural” repellents are not recommended."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La grossesse n’empêche pas d’utiliser un répulsif homologué; c’est la protection contre les vecteurs qui prime en zone d’endémie.",
+          "en": "Pregnancy does not preclude a registered repellent; vector protection takes priority in endemic areas."
+        },
+        {
+          "fr": "Écran solaire d’abord, pause d’environ 15 minutes, puis répulsif; ne pas acheter de produit « 2 en 1 ».",
+          "en": "Sunscreen first, a pause of about 15 minutes, then repellent; do not buy a “2-in-1” product."
+        },
+        {
+          "fr": "Le PMD convient à partir de 3 ans seulement et sa durée de protection est inférieure à celle du DEET ou de l’icaridine.",
+          "en": "PMD is suitable only from age 3 and its protection time is shorter than DEET or icaridin."
+        },
+        {
+          "fr": "Refuser les répulsifs non enregistrés, même d’origine végétale : l’innocuité n’est pas démontrée.",
+          "en": "Refuse unregistered repellents, even plant-based ones: safety is not established."
+        }
+      ],
+      "conditions": [
+        "arthropod-bite-prevention",
+        "pregnancy",
+        "sun-protection"
+      ],
+      "medications": [
+        "icaridin",
+        "deet",
+        "pmd"
+      ],
+      "relatedProtocolIds": [],
+      "publishedDate": "2012-11-01",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "sunscreen be applied first and allowed to penetrate the skin (e.g., for 15 minutes) before applying repellent",
+      "citations": [
+        {
+          "id": "catmat-arthropod-bites-2012-sunscreen",
+          "authority": "Public Health Agency of Canada — Committee to Advise on Tropical Medicine and Travel (CATMAT)",
+          "title": "Personal Protective Measures to Prevent Arthropod Bites (CCDR 2012;38 ACS-3)",
+          "url": "https://www.canada.ca/en/public-health/services/reports-publications/canada-communicable-disease-report-ccdr/monthly-issue/2012-38/statement-on-personal-protective-measures-prevent-arthropod-bites.html",
+          "publishedDate": "2012-11-01"
+        },
+        {
+          "id": "cdc-yb-arthropods",
+          "authority": "U.S. Centers for Disease Control and Prevention — Yellow Book",
+          "title": "CDC Yellow Book — Mosquitoes, Ticks & Other Arthropods",
+          "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/mosquitoes-ticks-and-other-arthropods.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-repellent-permethrin-clothing",
+      "sourceId": "cdc-yellow-book-2026-arthropods",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Vêtements et moustiquaires imprégnés de perméthrine",
+        "en": "Permethrin-Treated Clothing and Bed Nets"
+      },
+      "summary": {
+        "fr": "La perméthrine à 0,5 % s’applique sur les vêtements, chapeaux, chaussures, moustiquaires et équipement de camping, jamais sur la peau. Le traitement doit sécher 24 à 48 heures avant l’emballage. Les articles pré-imprégnés conservent leur activité après plusieurs lavages, tandis que les traitements maison s’estompent plus vite. Les vêtements imprégnés complètent les répulsifs topiques et les moustiquaires imprégnées d’insecticide, particulièrement pour les tiques et les moustiques.",
+        "en": "Permethrin 0.5% is applied to clothing, hats, shoes, bed nets, and camping gear, never to skin. Treated items must dry 24-48 hours before packing. Pre-treated garments retain activity through several washes, whereas home treatments fade sooner. Impregnated clothing complements topical repellents and insecticide-treated nets, particularly for ticks and mosquitoes."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne jamais vaporiser la perméthrine sur la peau ni sur un vêtement porté; traiter à l’extérieur et laisser sécher.",
+          "en": "Never spray permethrin on skin or on clothing being worn; treat outdoors and let it dry."
+        },
+        {
+          "fr": "Prévoir 24 à 48 heures de séchage avant le départ et respecter l’étiquette pour les retouches.",
+          "en": "Allow 24-48 hours of drying before departure and follow the label for re-treatment."
+        },
+        {
+          "fr": "Combiner vêtements imprégnés et répulsif sur la peau exposée pour une protection contre les tiques et les moustiques.",
+          "en": "Combine treated clothing with repellent on exposed skin for tick and mosquito protection."
+        },
+        {
+          "fr": "Vérifier l’état des moustiquaires et des coutures : une moustiquaire trouée perd sa protection.",
+          "en": "Check nets and seams: a torn net loses its protection."
+        }
+      ],
+      "conditions": [
+        "arthropod-bite-prevention",
+        "tick-bite-prevention",
+        "malaria-prevention"
+      ],
+      "medications": [
+        "permethrin"
+      ],
+      "relatedProtocolIds": [],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "Permethrin should never be applied to the skin but only to clothing, mosquito nets, or other fabrics as directed on the product label.",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-arthropods",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Mosquitoes, Ticks, and Other Arthropods — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/mosquitoes-ticks-and-other-arthropods.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-diarrhea-ors-mild",
+      "sourceId": "cdc-yellow-book-2026-travelers-diarrhea",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Diarrhée du voyageur légère : réhydrater avant de médicamenter",
+        "en": "Mild Travelers’ Diarrhea: Rehydrate Before Medicating"
+      },
+      "summary": {
+        "fr": "Une diarrhée légère, tolérable et sans retentissement sur les activités, ne justifie pas d’antibiotique. La priorité est la réhydratation, de préférence avec une solution de réhydratation orale préparée à partir de sels commerciaux, surtout en cas de pertes importantes. Le bismuth subsalicylate ou le lopéramide peuvent soulager, mais ne remplacent pas les liquides. Une diarrhée modérée ou sévère, ou la présence de sang ou de fièvre, change la conduite.",
+        "en": "Mild diarrhea that is tolerable and does not interfere with activities does not warrant an antibiotic. Rehydration comes first, preferably with an oral rehydration solution made from commercial salts, especially with large losses. Bismuth subsalicylate or loperamide may provide relief but do not replace fluids. Moderate or severe diarrhea, or the presence of blood or fever, changes management."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Classer la diarrhée (légère, modérée, sévère) avant de choisir un traitement : la conduite diffère.",
+          "en": "Grade the diarrhea (mild, moderate, severe) before choosing treatment: management differs."
+        },
+        {
+          "fr": "La solution de réhydratation orale est le socle, en particulier chez l’enfant, la personne âgée et la femme enceinte.",
+          "en": "Oral rehydration solution is the foundation, especially in children, older adults, and pregnancy."
+        },
+        {
+          "fr": "Une diarrhée légère ne justifie pas d’antibiotique d’emblée; réévaluer si les symptômes s’aggravent.",
+          "en": "Mild diarrhea does not warrant an immediate antibiotic; reassess if symptoms worsen."
+        },
+        {
+          "fr": "Prévoir un plan écrit de réhydratation et les signes d’alarme avant le départ.",
+          "en": "Provide a written rehydration plan and warning signs before departure."
+        }
+      ],
+      "conditions": [
+        "travelers-diarrhea",
+        "dehydration"
+      ],
+      "medications": [
+        "oral-rehydration-salts",
+        "bismuth-subsalicylate",
+        "loperamide"
+      ],
+      "relatedProtocolIds": [
+        "pl41-diarrhee-voyageur"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "For severe fluid loss, replacement is best accomplished with oral rehydration solution (ORS) prepared from packaged oral rehydration salts",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-travelers-diarrhea",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Travelers’ Diarrhea — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/preparing-international-travelers/travelers-diarrhea.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-diarrhea-loperamide-contraindications",
+      "sourceId": "cdc-yellow-book-2026-travelers-diarrhea",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Lopéramide : utile si modérée, à écarter avec fièvre ou sang",
+        "en": "Loperamide: Useful in Moderate Illness, Avoided with Fever or Blood"
+      },
+      "summary": {
+        "fr": "Le lopéramide réduit la fréquence des selles et peut faciliter un trajet en avion ou en autocar. Il s’utilise en complément d’un antibiotique dans la diarrhée modérée, avec une dose initiale de 4 mg puis 2 mg après chaque selle liquide, sans dépasser 16 mg par 24 heures. Il est déconseillé en monothérapie dans la diarrhée sanglante ou fébrile, car il peut aggraver une infection invasive. Chez l’enfant de moins de six ans, l’usage est rarement approprié.",
+        "en": "Loperamide reduces stool frequency and can ease a flight or bus journey. It is used as an adjunct to an antibiotic in moderate diarrhea, with an initial 4 mg then 2 mg after each loose stool, not exceeding 16 mg per 24 hours. It is not recommended as monotherapy in bloody or febrile diarrhea because it can worsen invasive infection. In children under six, use is rarely appropriate."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Fièvre ou sang dans les selles : pas de lopéramide seul; orienter vers une évaluation médicale.",
+          "en": "Fever or blood in stool: no loperamide alone; direct to medical assessment."
+        },
+        {
+          "fr": "Respecter le plafond de 16 mg par 24 heures et éviter l’association avec d’autres ralentisseurs du transit.",
+          "en": "Respect the 16 mg per 24 hours ceiling and avoid combining with other transit-slowing agents."
+        },
+        {
+          "fr": "En adjuvant d’un antibiotique, le lopéramide peut raccourcir la durée des symptômes chez l’adulte.",
+          "en": "As an antibiotic adjunct, loperamide can shorten symptom duration in adults."
+        },
+        {
+          "fr": "Chez l’enfant, privilégier la réhydratation et demander un avis avant tout antimotilité.",
+          "en": "In children, prioritize rehydration and seek advice before any antimotility agent."
+        }
+      ],
+      "conditions": [
+        "travelers-diarrhea",
+        "dysentery"
+      ],
+      "medications": [
+        "loperamide"
+      ],
+      "relatedProtocolIds": [
+        "pl41-diarrhee-voyageur"
+      ],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "Antimotility agents alone are not recommended for patients with bloody diarrhea or those who have diarrhea and fever.",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-travelers-diarrhea-loperamide",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Travelers’ Diarrhea — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/preparing-international-travelers/travelers-diarrhea.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-diarrhea-severe-azithromycin",
+      "sourceId": "cdc-yellow-book-2026-travelers-diarrhea",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Diarrhée sévère ou dysentérique : azithromycine en priorité",
+        "en": "Severe or Dysenteric Diarrhea: Azithromycin First"
+      },
+      "summary": {
+        "fr": "Toute dysenterie est considérée comme sévère et justifie un antibiotique. L’azithromycine est préférée, en dose unique de 1 000 mg ou 500 mg par jour pendant trois jours. Les fluoroquinolones restent une option mais leur résistance chez Campylobacter et Shigella, ainsi que le risque de tendinite, limitent leur usage. La rifaximine ne s’adresse qu’aux diarrhées non invasives à E. coli et ne doit pas être utilisée en cas de suspicion d’infection invasive. Une absence d’amélioration impose une évaluation médicale.",
+        "en": "Any dysentery is considered severe and warrants an antibiotic. Azithromycin is preferred, as a single 1,000 mg dose or 500 mg daily for three days. Fluoroquinolones remain an option, but resistance in Campylobacter and Shigella and the risk of tendinitis limit their use. Rifaximin is limited to noninvasive E. coli diarrhea and should not be used when invasive infection is suspected. Lack of improvement requires medical evaluation."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Toute diarrhée sanglante est sévère : ne pas se contenter d’un antimotilité et organiser une évaluation.",
+          "en": "Any bloody diarrhea is severe: do not rely on an antimotility agent alone and arrange assessment."
+        },
+        {
+          "fr": "L’azithromycine est le premier choix empirique, particulièrement en Asie du Sud-Est où la résistance aux fluoroquinolones est fréquente.",
+          "en": "Azithromycin is the preferred empirical choice, particularly in Southeast Asia where fluoroquinolone resistance is common."
+        },
+        {
+          "fr": "Éviter la rifaximine si fièvre ou sang : elle ne couvre pas les pathogènes invasifs.",
+          "en": "Avoid rifaximin with fever or blood: it does not cover invasive pathogens."
+        },
+        {
+          "fr": "Documenter les allergies, les interactions et la fonction rénale avant de proposer un antibiotique de secours.",
+          "en": "Document allergies, interactions, and renal function before offering a standby antibiotic."
+        }
+      ],
+      "conditions": [
+        "travelers-diarrhea",
+        "dysentery",
+        "febrile-diarrhea"
+      ],
+      "medications": [
+        "azithromycin",
+        "ciprofloxacin",
+        "rifaximin",
+        "loperamide"
+      ],
+      "relatedProtocolIds": [
+        "pl41-diarrhee-voyageur"
+      ],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "Antibiotic treatment is advised (single-dose regimens may be used): Azithromycin is preferred",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-travelers-diarrhea-severe",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Travelers’ Diarrhea — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/preparing-international-travelers/travelers-diarrhea.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-diarrhea-bismuth-rifaximin-limits",
+      "sourceId": "cdc-yellow-book-2026-travelers-diarrhea",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Bismuth et rifaximine : des indications étroites",
+        "en": "Bismuth and Rifaximin: Narrow Indications"
+      },
+      "summary": {
+        "fr": "Le bismuth subsalicylate réduit l’incidence de la diarrhée du voyageur d’environ la moitié, au prix de selles et d’une langue noires, de constipation ou d’acouphènes. Il contient un salicylate : prudence en cas d’allergie à l’aspirine, de maladie rénale, de traitement anticoagulant et chez l’enfant ou l’adolescent. La rifaximine est approuvée pour les souches non invasives d’E. coli; comme le voyageur ne peut distinguer une diarrhée invasive, son intérêt empirique reste limité et elle ne remplace pas l’azithromycine dans les formes sévères.",
+        "en": "Bismuth subsalicylate halves the incidence of travelers’ diarrhea at the cost of black stool and tongue, constipation, or tinnitus. It contains a salicylate: use caution with aspirin allergy, kidney disease, anticoagulants, and in children or adolescents. Rifaximin is approved for noninvasive E. coli strains; because travelers cannot distinguish invasive diarrhea, its empirical value is limited and it does not replace azithromycin in severe disease."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Le bismuth est un salicylate : évaluer l’allergie, la fonction rénale, les anticoagulants et l’âge avant de le recommander.",
+          "en": "Bismuth is a salicylate: assess allergy, renal function, anticoagulants, and age before recommending it."
+        },
+        {
+          "fr": "La rifaximine ne doit pas être proposée quand une infection invasive est possible (fièvre, sang, dysenterie).",
+          "en": "Rifaximin should not be offered when invasive infection is possible (fever, blood, dysentery)."
+        },
+        {
+          "fr": "Ces deux options servent surtout à la prévention ou aux formes légères, pas au traitement d’une dysenterie.",
+          "en": "These two options mainly serve prevention or mild illness, not the treatment of dysentery."
+        },
+        {
+          "fr": "Expliquer les effets cosmétiques du bismuth pour éviter une consultation inutile.",
+          "en": "Explain the cosmetic effects of bismuth to avoid an unnecessary consultation."
+        }
+      ],
+      "conditions": [
+        "travelers-diarrhea",
+        "prevention"
+      ],
+      "medications": [
+        "bismuth-subsalicylate",
+        "rifaximin"
+      ],
+      "relatedProtocolIds": [
+        "pl41-diarrhee-voyageur"
+      ],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "Rifaximin has been approved to treat TD caused by noninvasive strains of E. coli.",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-travelers-diarrhea-bismuth",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Travelers’ Diarrhea — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/preparing-international-travelers/travelers-diarrhea.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-malaria-atovaquone-proguanil",
+      "sourceId": "catmat-malaria-2025-ch4",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Atovaquone-proguanil : un schéma court avant et après le voyage",
+        "en": "Atovaquone-Proguanil: A Short Pre- and Post-Travel Regimen"
+      },
+      "summary": {
+        "fr": "L’atovaquone-proguanil est un choix de première intention lorsque plusieurs prophylaxies conviennent. L’adulte prend 250 mg d’atovaquone avec 100 mg de proguanil une fois par jour, avec un repas gras, en commençant 1 à 2 jours avant l’arrivée et en poursuivant 7 jours après le départ de la zone d’endémie. La dose pédiatrique est calculée selon le poids. Une insuffisance rénale sévère est une contre-indication et les données de grossesse sont insuffisantes.",
+        "en": "Atovaquone-proguanil is a first-line choice when several prophylactic options are suitable. Adults take 250 mg atovaquone with 100 mg proguanil once daily with a fatty meal, starting 1-2 days before arrival and continuing 7 days after leaving the endemic area. The pediatric dose is weight-based. Severe renal impairment is a contraindication, and pregnancy safety data are insufficient."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Débuter 1 à 2 jours avant et arrêter 7 jours après le départ : un arrêt trop précoce laisse une fenêtre de risque.",
+          "en": "Start 1-2 days before and stop 7 days after departure: stopping early leaves a risk window."
+        },
+        {
+          "fr": "Prendre avec un repas gras améliore l’absorption et l’observance.",
+          "en": "Take with a fatty meal to improve absorption and adherence."
+        },
+        {
+          "fr": "Vérifier la fonction rénale et la grossesse avant de choisir cette molécule.",
+          "en": "Check renal function and pregnancy status before choosing this agent."
+        },
+        {
+          "fr": "Expliquer la posologie pédiatrique au poids et la nécessité d’un comprimé adapté.",
+          "en": "Explain weight-based pediatric dosing and the need for an appropriate tablet."
+        }
+      ],
+      "conditions": [
+        "malaria-prevention",
+        "travel-prophylaxis"
+      ],
+      "medications": [
+        "atovaquone-proguanil"
+      ],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive"
+      ],
+      "publishedDate": "2025-05-01",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "If several MCP are considered medically suitable for the patient, CATMAT suggests atovaquone-proguanil (AP) over mefloquine or doxycycline.",
+      "citations": [
+        {
+          "id": "catmat-malaria-2025-ch4",
+          "authority": "Public Health Agency of Canada — Committee to Advise on Tropical Medicine and Travel (CATMAT)",
+          "title": "Canadian Recommendations for the Prevention and Treatment of Malaria — Chapter 4",
+          "url": "https://www.canada.ca/en/public-health/services/catmat/canadian-recommendations-prevention-treatment-malaria/chapter-4-prevention-chemoprophylaxis-regimen.html",
+          "publishedDate": "2025-05-01"
+        }
+      ]
+    },
+    {
+      "id": "travel-malaria-doxycycline",
+      "sourceId": "catmat-malaria-2025-ch4",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Doxycycline : commencer tôt et poursuivre quatre semaines",
+        "en": "Doxycycline: Start Early and Continue for Four Weeks"
+      },
+      "summary": {
+        "fr": "La doxycycline se prend à raison de 100 mg par jour, avec eau et nourriture, en débutant 1 à 2 jours avant l'arrivée et en poursuivant 4 semaines après le retour. Elle est généralement déconseillée chez l'enfant de moins de 8 ans (monographie canadienne) : bien que le CCMTMV et l'AAP admettent de courtes cures ≤ 21 jours, la prophylaxie antipaludique dépasse presque toujours ce seuil — préférer une autre option. Contre-indiquée durant la grossesse; éviter l'usage prolongé en allaitement. Surveiller photosensibilité et œsophagite.",
+        "en": "Doxycycline is dosed at 100 mg daily with food and fluid, starting 1 to 2 days before entry and continuing for 4 weeks after departure. It is generally not recommended under 8 years of age (Canadian monograph): although CATMAT and AAP accept short courses <= 21 days, malaria prophylaxis (pre-travel, stay, plus 28 days post-travel) almost always exceeds that threshold — choose an alternative or refer. Contraindicated in pregnancy; avoid prolonged courses during breastfeeding. Counsel on photosensitivity and esophagitis."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La queue de prophylaxie est longue (4 semaines) : le préciser dès le départ pour éviter les arrêts prématurés.",
+          "en": "The prophylaxis tail is long (4 weeks): state this upfront to avoid premature stopping."
+        },
+        {
+          "fr": "Prendre debout avec un grand verre d’eau et éviter le coucher immédiat.",
+          "en": "Take upright with a full glass of water and avoid lying down immediately."
+        },
+        {
+          "fr": "Rappeler la photosensibilité : écran solaire, vêtements couvrants et lunettes.",
+          "en": "Review photosensitivity: sunscreen, covering clothes, and sunglasses."
+        },
+        {
+          "fr": "Vérifier l’âge, la grossesse et l’allaitement avant de proposer cette option.",
+          "en": "Check age, pregnancy, and breastfeeding before offering this option."
+        }
+      ],
+      "conditions": [
+        "malaria-prevention",
+        "travel-prophylaxis"
+      ],
+      "medications": [
+        "doxycycline"
+      ],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "publishedDate": "2025-05-01",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "100 mg daily with food and adequate amounts of fluid",
+      "citations": [
+        {
+          "id": "catmat-malaria-2025-ch4-doxy",
+          "authority": "Public Health Agency of Canada — Committee to Advise on Tropical Medicine and Travel (CATMAT)",
+          "title": "Canadian Recommendations for the Prevention and Treatment of Malaria — Chapter 4",
+          "url": "https://www.canada.ca/en/public-health/services/catmat/canadian-recommendations-prevention-treatment-malaria/chapter-4-prevention-chemoprophylaxis-regimen.html",
+          "publishedDate": "2025-05-01"
+        }
+      ]
+    },
+    {
+      "id": "travel-malaria-mefloquine-neuropsychiatric",
+      "sourceId": "catmat-malaria-2025-ch4",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Méfloquine : dépister les contre-indications neuropsychiatriques",
+        "en": "Mefloquine: Screen for Neuropsychiatric Contraindications"
+      },
+      "summary": {
+        "fr": "La méfloquine se prend à 250 mg une fois par semaine. Elle doit débuter au moins une semaine avant l’arrivée, idéalement 2 à 3 semaines pour permettre un essai de tolérance, et se poursuivre 4 semaines après le départ. Elle est contre-indiquée en cas de dépression active, d’antécédent de trouble psychiatrique ou de convulsions. Les effets neuropsychiatriques non graves sont plus fréquents qu’avec l’atovaquone-proguanil, et la résistance en Asie du Sud-Est limite son usage.",
+        "en": "Mefloquine is taken as 250 mg once weekly. It should start at least one week before arrival, ideally 2-3 weeks to allow a tolerance trial, and continue for 4 weeks after departure. It is contraindicated with active depression, a history of psychiatric disorder, or seizures. Non-serious neuropsychiatric effects are more frequent than with atovaquone-proguanil, and resistance in Southeast Asia limits its use."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Poser explicitement les questions sur l’humeur, les antécédents psychiatriques, les convulsions et les cauchemars.",
+          "en": "Ask explicitly about mood, psychiatric history, seizures, and nightmares."
+        },
+        {
+          "fr": "Commencer 2 à 3 semaines avant le départ quand c’est possible, afin de détecter une intolérance.",
+          "en": "Start 2-3 weeks before departure when possible to detect intolerance."
+        },
+        {
+          "fr": "Poursuivre 4 semaines après le retour et ne pas interrompre sans avis.",
+          "en": "Continue 4 weeks after return and do not stop without advice."
+        },
+        {
+          "fr": "Éviter la méfloquine en Asie du Sud-Est en raison de la résistance.",
+          "en": "Avoid mefloquine in Southeast Asia because of resistance."
+        }
+      ],
+      "conditions": [
+        "malaria-prevention",
+        "travel-prophylaxis"
+      ],
+      "medications": [
+        "mefloquine"
+      ],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "publishedDate": "2025-05-01",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Mefloquine likely results in more non-serious neuropsychiatric adverse effects than AP",
+      "citations": [
+        {
+          "id": "catmat-malaria-2025-ch4-mefloquine",
+          "authority": "Public Health Agency of Canada — Committee to Advise on Tropical Medicine and Travel (CATMAT)",
+          "title": "Canadian Recommendations for the Prevention and Treatment of Malaria — Chapter 4",
+          "url": "https://www.canada.ca/en/public-health/services/catmat/canadian-recommendations-prevention-treatment-malaria/chapter-4-prevention-chemoprophylaxis-regimen.html",
+          "publishedDate": "2025-05-01"
+        }
+      ]
+    },
+    {
+      "id": "travel-malaria-chloroquine-primaquine-g6pd",
+      "sourceId": "catmat-malaria-2025-ch4",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Chloroquine et primaquine : sensibilité géographique et déficit en G6PD",
+        "en": "Chloroquine and Primaquine: Geographic Susceptibility and G6PD Deficiency"
+      },
+      "summary": {
+        "fr": "La chloroquine ou l’hydroxychloroquine ne convient que dans les régions où le parasite y est sensible; elle ne protège pas contre les zones résistantes. La primaquine est une alternative lorsque les autres prophylaxies sont contre-indiquées ou mal tolérées, mais elle exige un dépistage qualitatif du G6PD et se poursuit 7 jours après le départ. Elle est contre-indiquée en grossesse et en cas de déficit en G6PD. La prophylaxie doit être choisie selon la carte de résistance du pays visité.",
+        "en": "Chloroquine or hydroxychloroquine is suitable only where the parasite remains susceptible; it does not protect in resistant areas. Primaquine is an alternative when other prophylactic options are contraindicated or poorly tolerated, but it requires qualitative G6PD screening and continues for 7 days after departure. It is contraindicated in pregnancy and in G6PD deficiency. Prophylaxis must match the resistance map of the destination."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne jamais utiliser la chloroquine en zone de résistance : vérifier la carte pays par pays.",
+          "en": "Never use chloroquine in a resistant area: check the country-by-country map."
+        },
+        {
+          "fr": "Un dépistage du G6PD est obligatoire avant la primaquine, même pour une cure courte.",
+          "en": "G6PD screening is mandatory before primaquine, even for a short course."
+        },
+        {
+          "fr": "La primaquine est contre-indiquée en grossesse; proposer une autre option.",
+          "en": "Primaquine is contraindicated in pregnancy; offer another option."
+        },
+        {
+          "fr": "Expliquer la durée de 7 jours après le retour et le risque d’hémolyse en cas de déficit.",
+          "en": "Explain the 7-day post-return course and the hemolysis risk in deficiency."
+        }
+      ],
+      "conditions": [
+        "malaria-prevention",
+        "g6pd-deficiency"
+      ],
+      "medications": [
+        "chloroquine",
+        "hydroxychloroquine",
+        "primaquine"
+      ],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "publishedDate": "2025-05-01",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Primaquine use in any kind of preventive regimen should be avoided in those with abnormal activity detected on a qualitative G6PD screening test",
+      "citations": [
+        {
+          "id": "catmat-malaria-2025-ch4-primaquine",
+          "authority": "Public Health Agency of Canada — Committee to Advise on Tropical Medicine and Travel (CATMAT)",
+          "title": "Canadian Recommendations for the Prevention and Treatment of Malaria — Chapter 4",
+          "url": "https://www.canada.ca/en/public-health/services/catmat/canadian-recommendations-prevention-treatment-malaria/chapter-4-prevention-chemoprophylaxis-regimen.html",
+          "publishedDate": "2025-05-01"
+        }
+      ]
+    },
+    {
+      "id": "travel-altitude-ascent-rate",
+      "sourceId": "cdc-yellow-book-2026-high-altitude",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Mal aigu des montagnes : ralentir l’ascension au-dessus de 2 500 à 3 000 m",
+        "en": "Acute Mountain Sickness: Slow Ascent Above 2,500-3,000 m"
+      },
+      "summary": {
+        "fr": "Éviter de passer en une journée d’une altitude basse à une altitude de sommeil supérieure à 2 750 m. Prévoir deux à trois nuits vers 2 450 à 2 750 m avant de monter plus haut. Au-delà de 3 000 m, ne pas augmenter l’altitude de sommeil de plus de 500 m par jour et ajouter une journée d’acclimatation par 1 000 m supplémentaires. L’AMS touche environ 25 % des visiteurs dormant au-dessus de 2 450 m; une descente de 300 m l’améliore rapidement.",
+        "en": "Avoid going in one day from low altitude to a sleeping altitude above 2,750 m. Plan two to three nights around 2,450-2,750 m before climbing higher. Above 3,000 m, do not raise sleeping altitude by more than 500 m per day and add an acclimatization day per additional 1,000 m. AMS affects about 25% of visitors sleeping above 2,450 m; a 300 m descent improves it rapidly."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Fixer des limites d’ascension écrites avant le départ et les respecter même si le groupe est asymptomatique.",
+          "en": "Set written ascent limits before departure and respect them even if the group is asymptomatic."
+        },
+        {
+          "fr": "Une nuit de plus à altitude intermédiaire protège davantage qu’une prescription systématique.",
+          "en": "An extra night at intermediate altitude protects more than routine prescribing."
+        },
+        {
+          "fr": "La descente de 300 m est à la fois diagnostique et thérapeutique en cas d’AMS.",
+          "en": "A 300 m descent is both diagnostic and therapeutic in AMS."
+        },
+        {
+          "fr": "Les enfants ne sont pas moins à risque que les adultes et nécessitent la même progressivité.",
+          "en": "Children are not at lower risk than adults and need the same gradual ascent."
+        }
+      ],
+      "conditions": [
+        "acute-mountain-sickness",
+        "high-altitude-illness"
+      ],
+      "medications": [
+        "acetazolamide"
+      ],
+      "relatedProtocolIds": [
+        "pl41-mal-aigu-montagnes"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive"
+      ],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "Once above 3,000 m (9,850 ft), move sleeping altitude by no more than 500 m (1,600 ft) per day",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-high-altitude",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "High-Altitude Travel and Altitude Illness — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-altitude-acetazolamide",
+      "sourceId": "cdc-yellow-book-2026-high-altitude",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Acétazolamide : prophylaxie et traitement de l’AMS",
+        "en": "Acetazolamide: Prophylaxis and Treatment of AMS"
+      },
+      "summary": {
+        "fr": "Une dose prophylactique de 125 mg deux fois par jour, débutée la veille de l’ascension, réduit les paresthésies tout en accélérant l’acclimatation; la dose passe à 250 mg deux fois par jour au-delà de 100 kg. Chez l’enfant, 1,25 mg/kg toutes les 12 heures, sans dépasser 125 mg. Le traitement de l’AMS utilise 250 mg à deux reprises, à 8 heures d’intervalle. L’acétazolamide est un sulfamide non antimicrobien : l’allergie aux sulfamides antibiotiques n’est pas une contre-indication, mais une anaphylaxie médicamenteuse impose la prudence.",
+        "en": "Prophylactic acetazolamide 125 mg twice daily, started the day before ascent, limits paresthesia while speeding acclimatization; the dose becomes 250 mg twice daily above 100 kg. For children, give 1.25 mg per kg twice daily without exceeding 125 mg per dose. To treat AMS, give 250 mg on two occasions eight hours apart. Acetazolamide is a non-antimicrobial sulfonamide: sulfonamide antibiotic allergy is not a contraindication, but prior drug anaphylaxis warrants caution."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Commencer la veille de l’ascension et poursuivre les premiers jours à altitude.",
+          "en": "Start the day before ascent and continue during the first days at altitude."
+        },
+        {
+          "fr": "Distinguer l’allergie aux sulfamides antibiotiques d’une anaphylaxie médicamenteuse : la première n’exclut pas l’acétazolamide.",
+          "en": "Distinguish sulfonamide antibiotic allergy from drug anaphylaxis: the former does not exclude acetazolamide."
+        },
+        {
+          "fr": "La dexaméthasone est plus efficace pour soulager rapidement un AMS modéré à sévère, mais ne remplace pas la descente.",
+          "en": "Dexamethasone relieves moderate-to-severe AMS faster but does not replace descent."
+        },
+        {
+          "fr": "Prévoir une trousse avec acétazolamide et dexaméthasone selon le niveau de risque.",
+          "en": "Provide a kit with acetazolamide and dexamethasone according to risk level."
+        }
+      ],
+      "conditions": [
+        "acute-mountain-sickness",
+        "high-altitude-illness"
+      ],
+      "medications": [
+        "acetazolamide",
+        "dexamethasone"
+      ],
+      "relatedProtocolIds": [
+        "pl41-mal-aigu-montagnes"
+      ],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "An effective dose for prophylaxis that minimizes the common side effects of paresthesia is 125 mg every 12 hours",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-high-altitude-acetazolamide",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "High-Altitude Travel and Altitude Illness — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-altitude-hape-hace-emergency",
+      "sourceId": "cdc-yellow-book-2026-high-altitude",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "HAPE et HACE : descente immédiate et traitement d’urgence",
+        "en": "HAPE and HACE: Immediate Descent and Emergency Treatment"
+      },
+      "summary": {
+        "fr": "L’œdème cérébral de haute altitude se manifeste par une ataxie, une confusion ou une somnolence; l’œdème pulmonaire par une dyspnée au repos, une toux et une désaturation. La dexaméthasone (8 mg puis 4 mg toutes les 6 heures) et la nifédipine à libération prolongée (30 mg toutes les 12 heures), en adjuvant à la descente, peuvent sauver des vies. La descente reste urgente et obligatoire dans la plupart des situations. En milieu isolé, l’oxygène et un caisson hyperbare portable complètent la prise en charge, sans retarder l’évacuation.",
+        "en": "High-altitude cerebral edema presents with ataxia, confusion, or drowsiness; pulmonary edema with dyspnea at rest, cough, and desaturation. Dexamethasone (8 mg then 4 mg every 6 hours) and sustained-release nifedipine (30 mg every 12 hours), as adjuncts to descent, can be lifesaving. Descent remains urgent and mandatory in most situations. In remote settings, oxygen and a portable hyperbaric chamber support care without delaying evacuation."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ataxie, confusion ou dyspnée au repos à altitude : considérer HACE ou HAPE et agir immédiatement.",
+          "en": "Ataxia, confusion, or dyspnea at rest at altitude: consider HACE or HAPE and act immediately."
+        },
+        {
+          "fr": "La descente est le traitement principal; les médicaments sont des adjuvants.",
+          "en": "Descent is the main treatment; medications are adjuncts."
+        },
+        {
+          "fr": "Organiser une évacuation médicale d’urgence et appeler le 911 dès que possible au Canada.",
+          "en": "Arrange emergency medical evacuation and call 911 as soon as possible in Canada."
+        },
+        {
+          "fr": "Ne pas laisser une personne seule : l’état peut se détériorer en quelques heures.",
+          "en": "Do not leave the person alone: the condition can deteriorate within hours."
+        }
+      ],
+      "conditions": [
+        "high-altitude-pulmonary-edema",
+        "high-altitude-cerebral-edema"
+      ],
+      "medications": [
+        "dexamethasone",
+        "nifedipine",
+        "oxygen"
+      ],
+      "relatedProtocolIds": [
+        "pl41-mal-aigu-montagnes"
+      ],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "In field settings, where resources are limited and the margin for error is lower, nifedipine can be used as an adjunct to descent, oxygen, or portable hyperbaric oxygen therapy.",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-high-altitude-hape",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "High-Altitude Travel and Altitude Illness — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-pregnancy-zika-wait-intervals",
+      "sourceId": "cdc-yellow-book-2026-zika",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Grossesse et Zika : éviter les zones actives et respecter les délais",
+        "en": "Pregnancy and Zika: Avoid Active Areas and Respect Waiting Intervals"
+      },
+      "summary": {
+        "fr": "Une femme enceinte devrait éviter les destinations faisant l’objet d’un avis de voyage actif pour le Zika, car l’infection peut provoquer des malformations cérébrales fœtales. Si le voyage est maintenu, la prévention des piqûres et de la transmission sexuelle est essentielle. Après une exposition, les délais de prévention de la transmission sexuelle sont d’au moins 3 mois chez l’homme et 2 mois chez la femme. Les répulsifs homologués ne sont pas restreints pendant la grossesse.",
+        "en": "A pregnant woman should avoid destinations under an active Zika travel notice, because infection can cause fetal brain defects. If travel proceeds, prevention of bites and sexual transmission is essential. After exposure, the intervals to prevent sexual transmission are at least 3 months for men and 2 months for women. Registered repellents are not restricted during pregnancy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier l’avis de voyage Zika du pays avant de planifier une grossesse ou un voyage.",
+          "en": "Check the country’s Zika travel notice before planning pregnancy or travel."
+        },
+        {
+          "fr": "Respecter les délais de 3 mois (homme) et 2 mois (femme) après exposition pour réduire le risque sexuel.",
+          "en": "Respect the 3-month (men) and 2-month (women) intervals after exposure to reduce sexual risk."
+        },
+        {
+          "fr": "Le répulsif homologué reste recommandé pendant la grossesse pour prévenir les piqûres.",
+          "en": "Registered repellent remains recommended during pregnancy to prevent bites."
+        },
+        {
+          "fr": "Il n’existe ni vaccin ni médicament préventif contre le Zika : la protection contre les moustiques est la seule mesure.",
+          "en": "There is no Zika vaccine or preventive drug: mosquito protection is the only measure."
+        }
+      ],
+      "conditions": [
+        "zika",
+        "pregnancy",
+        "travel-prevention"
+      ],
+      "medications": [],
+      "relatedProtocolIds": [],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "advise women who are pregnant to avoid travel to areas with an active Zika Travel Health Notice",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-zika",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Zika — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/travel-associated-infections-diseases/zika.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-breastfeeding-antimalarials",
+      "sourceId": "cdc-yellow-book-2026-breastfeeding",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Allaitement : choisir des antipaludiques compatibles",
+        "en": "Breastfeeding: Choosing Compatible Antimalarials"
+      },
+      "summary": {
+        "fr": "La chloroquine et la méfloquine sont compatibles avec l’allaitement; la doxycycline est considérée compatible pour un usage de courte durée. La primaquine et la tafénoquine exigent un dépistage quantitatif du G6PD chez la mère et le nourrisson. La quantité d’antipaludique transférée dans le lait ne protège pas l’enfant : celui-ci a besoin de sa propre prophylaxie au poids. En cas de diarrhée, éviter le bismuth subsalicylate et préférer le lopéramide.",
+        "en": "Chloroquine and mefloquine are compatible with breastfeeding; doxycycline is considered compatible for short-term use. Primaquine and tafenoquine require quantitative G6PD testing in both mother and infant. The amount of antimalarial transferred into milk does not protect the child: the infant needs its own weight-based prophylaxis. For diarrhea, avoid bismuth subsalicylate and prefer loperamide."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne jamais compter sur le lait maternel pour protéger le nourrisson contre le paludisme.",
+          "en": "Never rely on breast milk to protect an infant against malaria."
+        },
+        {
+          "fr": "Choisir un antipaludique compatible et calculer une prophylaxie distincte pour l’enfant.",
+          "en": "Choose a compatible antimalarial and calculate separate prophylaxis for the child."
+        },
+        {
+          "fr": "Éviter le bismuth subsalicylate pendant l’allaitement en raison du passage du salicylate.",
+          "en": "Avoid bismuth subsalicylate during breastfeeding because of salicylate transfer."
+        },
+        {
+          "fr": "La plupart des vaccins sont compatibles; le vaccin contre la fièvre jaune demande une évaluation individuelle.",
+          "en": "Most vaccines are compatible; yellow fever vaccine requires individual assessment."
+        }
+      ],
+      "conditions": [
+        "breastfeeding",
+        "malaria-prevention",
+        "travelers-diarrhea"
+      ],
+      "medications": [
+        "chloroquine",
+        "mefloquine",
+        "doxycycline",
+        "loperamide"
+      ],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme",
+        "pl41-diarrhee-voyageur"
+      ],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "The quantity of antimalarial drugs transferred to breast milk is not enough to provide protection against malaria for the infant.",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-breastfeeding",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Travel and Breastfeeding — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/family-travel/travel-and-breastfeeding.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-pediatric-malaria-diarrhea",
+      "sourceId": "cdc-yellow-book-2026-infants-children",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Enfant voyageur : paludisme, diarrhée et hydratation",
+        "en": "The Traveling Child: Malaria, Diarrhea, and Hydration"
+      },
+      "summary": {
+        "fr": "Le paludisme est l’une des infections les plus graves chez l’enfant voyageur et peut évoluer rapidement vers une forme sévère. La prophylaxie est calculée au poids et diffère selon la molécule et l’âge. Pour une diarrhée modérée à sévère, l’azithromycine 10 mg/kg une fois par jour pendant trois jours est le schéma habituel, avec réhydratation orale. Les fluoroquinolones ne sont pas approuvées d’emblée avant 18 ans. Les répulsifs homologués s’utilisent selon l’âge et l’étiquette.",
+        "en": "Malaria is one of the most serious infections in traveling children and can progress rapidly to severe disease. Prophylaxis is weight-based and differs by agent and age. For moderate-to-severe diarrhea, azithromycin 10 mg/kg once daily for three days is the usual regimen, with oral rehydration. Fluoroquinolones are not routinely approved before age 18. Registered repellents are used according to age and label."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Calculer la prophylaxie antipaludique au poids et vérifier l’âge minimal de chaque molécule.",
+          "en": "Calculate antimalarial prophylaxis by weight and check each agent’s minimum age."
+        },
+        {
+          "fr": "La réhydratation orale est le traitement de base de la diarrhée de l’enfant.",
+          "en": "Oral rehydration is the foundation of pediatric diarrhea care."
+        },
+        {
+          "fr": "L’azithromycine 10 mg/kg par jour pendant trois jours est le schéma de référence pour une diarrhée modérée à sévère.",
+          "en": "Azithromycin 10 mg/kg daily for three days is the reference regimen for moderate-to-severe diarrhea."
+        },
+        {
+          "fr": "Consulter rapidement si fièvre au retour d’une zone d’endémie, léthargie ou sang dans les selles.",
+          "en": "Seek care promptly for fever after an endemic-area trip, lethargy, or blood in stool."
+        }
+      ],
+      "conditions": [
+        "pediatric-travel",
+        "malaria-prevention",
+        "travelers-diarrhea"
+      ],
+      "medications": [
+        "azithromycin",
+        "oral-rehydration-salts"
+      ],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme",
+        "pl41-diarrhee-voyageur"
+      ],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "Malaria is among the most serious and life-threatening infections acquired by pediatric international travelers.",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-infants-children",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Traveling Safely with Infants and Children — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/family-travel/traveling-safely-with-infants-and-children.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-immunocompromised-chronic-planning",
+      "sourceId": "cdc-yellow-book-2026-immunocompromised",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Voyageur immunodéprimé ou chronique : planifier, vacciner et ajuster",
+        "en": "Immunocompromised or Chronically Ill Travelers: Plan, Vaccinate, and Adjust"
+      },
+      "summary": {
+        "fr": "Une immunosuppression sévère interdit en général les vaccins vivants, et les vaccins inactivés risquent d’être moins efficaces. Il faut vérifier les interactions, reporter le voyage à risque si possible et prévoir une évacuation médicale. Les médicaments essentiels voyagent dans le bagage cabine, en quantité suffisante et dans leur emballage d’origine. Chez la personne diabétique, les fuseaux horaires imposent un ajustement de l’insuline et une surveillance accrue du glucose; les stylos et le matériel doivent rester accessibles.",
+        "en": "Severe immunosuppression generally rules out live vaccines, and inactivated vaccines may be less effective. Check interactions, postpone high-risk travel when possible, and plan medical evacuation. Essential medicines travel in carry-on luggage, in sufficient quantity and original packaging. For people with diabetes, time zones require insulin adjustment and closer glucose monitoring; pens and supplies must remain accessible."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier le statut immunitaire et les traitements immunosuppresseurs avant tout vaccin vivant.",
+          "en": "Check immune status and immunosuppressive therapy before any live vaccine."
+        },
+        {
+          "fr": "Prévoir une lettre médicale, une réserve de médicaments et un plan d’évacuation.",
+          "en": "Prepare a medical letter, a medication reserve, and an evacuation plan."
+        },
+        {
+          "fr": "Chez le diabétique, anticiper le décalage horaire, les repas et l’activité pour ajuster l’insuline.",
+          "en": "In diabetes, anticipate time-zone shifts, meals, and activity to adjust insulin."
+        },
+        {
+          "fr": "Garder les médicaments dans le bagage cabine et éviter les achats sur place sans vérification.",
+          "en": "Keep medicines in carry-on luggage and avoid unverified purchases abroad."
+        }
+      ],
+      "conditions": [
+        "immunocompromised-travel",
+        "chronic-disease",
+        "diabetes"
+      ],
+      "medications": [
+        "insulin"
+      ],
+      "relatedProtocolIds": [],
+      "publishedDate": "2025-04-23",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "U.S. Government work (public domain)",
+      "sourceQuote": "In most cases, severely immunocompromised people should not receive live vaccines, and inactivated vaccines will likely be less effective.",
+      "citations": [
+        {
+          "id": "cdc-yb-2026-immunocompromised",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Immunocompromised Travelers — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/travelers-with-additional-considerations/immunocompromised-travelers.html",
+          "publishedDate": "2025-04-23"
+        },
+        {
+          "id": "cdc-yb-2026-chronic-illness",
+          "authority": "CDC Yellow Book 2026 (Oxford University Press)",
+          "title": "Travelers with Chronic Illnesses — CDC Yellow Book 2026",
+          "url": "https://www.cdc.gov/yellow-book/hcp/travelers-with-additional-considerations/travelers-with-chronic-illnesses.html",
+          "publishedDate": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "id": "travel-rabies-pep-urgency",
+      "sourceId": "catmat-rabies-2026",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Morsure animale : laver et amorcer la prophylaxie sans délai",
+        "en": "Animal Bite: Wash and Start Post-Exposure Prophylaxis Without Delay"
+      },
+      "summary": {
+        "fr": "Après une morsure ou une griffure par un mammifère, laver immédiatement la plaie à l’eau et au savon pendant au moins 15 minutes. La prophylaxie post-exposition doit commencer le plus tôt possible, sans attendre le retour au Canada : immunoglobuline antirabique et 4 à 5 doses de vaccin chez une personne non vaccinée, 2 doses chez une personne déjà vaccinée. La prophylaxie pré-exposition simplifie ensuite la prise en charge. L’infection de plaie reste la complication la plus fréquente et justifie une évaluation.",
+        "en": "After a mammal bite or scratch, wash the wound immediately with soap and water for at least 15 minutes. Post-exposure prophylaxis should start as soon as possible, without waiting to return to Canada: rabies immunoglobulin plus 4-5 vaccine doses in an unvaccinated person, 2 doses in someone previously vaccinated. Pre-exposure prophylaxis later simplifies management. Wound infection remains the most common complication and warrants assessment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Le lavage prolongé est la première mesure et ne doit jamais retarder l’évaluation médicale.",
+          "en": "Prolonged washing is the first measure and must never delay medical assessment."
+        },
+        {
+          "fr": "Ne pas interrompre une série de prophylaxie commencée à l’étranger; récupérer les noms et dates des produits.",
+          "en": "Do not interrupt a prophylaxis series started abroad; obtain product names and dates."
+        },
+        {
+          "fr": "Une prophylaxie pré-exposition facilite la prise en charge mais n’élimine pas toute prophylaxie post-exposition.",
+          "en": "Pre-exposure prophylaxis simplifies care but does not eliminate all post-exposure prophylaxis."
+        },
+        {
+          "fr": "Surveiller la plaie : rougeur, pus, fièvre ou douleur croissante imposent une consultation.",
+          "en": "Monitor the wound: redness, pus, fever, or increasing pain require consultation."
+        }
+      ],
+      "conditions": [
+        "animal-bite",
+        "rabies",
+        "wound-care"
+      ],
+      "medications": [
+        "rabies-vaccine",
+        "rabies-immunoglobulin"
+      ],
+      "relatedProtocolIds": [
+        "pl67-morsures-cutanees"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2026-02-10",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Immediate wound washing with water and soap for at least 15 minutes is an important measure to reduce the risk of infection after animal exposure.",
+      "citations": [
+        {
+          "id": "catmat-rabies-2026",
+          "authority": "Public Health Agency of Canada — Committee to Advise on Tropical Medicine and Travel (CATMAT)",
+          "title": "Statement on Pre-Exposure Vaccination and Animal Bite Prevention for Travellers",
+          "url": "https://www.canada.ca/en/public-health/services/catmat/statement-pre-exposure-vaccination-rabies-animal-bite-prevention-traveller.html",
+          "publishedDate": "2026-02-10"
+        }
+      ]
+    },
+    {
+      "id": "travel-returning-fever-malaria-emergency",
+      "sourceId": "catmat-fever-returning-traveller-2011",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Fièvre au retour : exclure le paludisme en urgence",
+        "en": "Fever After Travel: Rule Out Malaria Urgently"
+      },
+      "summary": {
+        "fr": "Toute fièvre chez un voyageur revenant d’une zone d’endémie doit faire évoquer le paludisme, même si la prophylaxie a été prise correctement. Le paludisme à Plasmodium falciparum est une urgence médicale : le retard diagnostique peut mener à une forme sévère ou au décès. La période à risque s’étend jusqu’à un an après le retour, et plus de 90 % des accès à falciparum surviennent dans les trois mois. Une altération de l’état général, une jaunisse, des saignements ou une détresse respiratoire imposent une évaluation immédiate et l’appel au 911.",
+        "en": "Any fever in a traveler returning from an endemic area should raise malaria, even when prophylaxis was taken correctly. Plasmodium falciparum malaria is a medical emergency: diagnostic delay can lead to severe disease or death. The at-risk period extends up to one year after return, and more than 90% of falciparum episodes occur within three months. Altered mental status, jaundice, bleeding, or respiratory distress require immediate assessment and a 911 call."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Demander systématiquement l’historique de voyage devant une fièvre, même des mois après le retour.",
+          "en": "Always ask about travel history with fever, even months after return."
+        },
+        {
+          "fr": "Prescrire sans délai un test de paludisme (frottis et test rapide) et ne pas attendre le résultat pour orienter si le tableau est grave.",
+          "en": "Order malaria testing promptly (smear and rapid test) and do not wait for results to escalate severe illness."
+        },
+        {
+          "fr": "La prophylaxie n’exclut pas le diagnostic : une observance imparfaite ou une résistance reste possible.",
+          "en": "Prophylaxis does not exclude the diagnosis: imperfect adherence or resistance remains possible."
+        },
+        {
+          "fr": "Appeler le 911 en cas de signes de gravité et organiser une évaluation en urgence.",
+          "en": "Call 911 for severity signs and arrange emergency assessment."
+        }
+      ],
+      "conditions": [
+        "returning-traveler-fever",
+        "malaria",
+        "medical-emergency"
+      ],
+      "medications": [],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "demande-consultation"
+      ],
+      "publishedDate": "2011-07-01",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Malaria should be ruled out in all patients who develop febrile illness after returning from endemic areas",
+      "citations": [
+        {
+          "id": "catmat-fever-returning-traveller-2011",
+          "authority": "Public Health Agency of Canada — Committee to Advise on Tropical Medicine and Travel (CATMAT)",
+          "title": "Fever in the Returning International Traveller: Initial Assessment Guidelines",
+          "url": "https://www.canada.ca/content/dam/phac-aspc/migration/phac-aspc/publicat/ccdr-rmtc/11vol37/acs-3/pdf/returningtravellerfever-fievrevoyageurderetour-eng.pdf",
+          "publishedDate": "2011-07-01"
+        }
+      ]
+    }
+  ]
+}

@@ -14,8 +14,10 @@ import { hex, json, sha256 } from './util.mjs';
 const STATES = ['received', 'callback', 'done', 'cancelled', 'unreachable', 'refused'];
 const APPROACHES = ['counter', 'phone', 'assisted', 'web'];
 const URGENCIES = ['urgent', 'semi-urgent', 'non-urgent'];
+const cleanMultiline = (v, max = 2000) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 const ASSISTED_INTENTS = ['symptoms', 'renewal', 'chronic-followup', 'prevention', 'other', 'consultation', 'voyage', 'cou', 'vaccination', 'nouveau-dossier'];
 const ASSISTED_CATEGORIES = new Set(['consultation', 'voyage', 'cou', 'vaccination', 'nouveau-dossier']);
+const ASSISTED_LOCALES = new Set(['fr', 'en', 'vi', 'es', 'el', 'it', 'zh-Hans', 'zh-Hant', 'ar']);
 const ASSISTED_ANSWER_ENUMS = {
   forSelf: ['self', 'other'],
   alreadyConsulted: ['yes', 'no', 'unknown'],
@@ -37,6 +39,7 @@ const ASSISTED_ANSWER_TEXT = {
 const EMAIL_BASIC = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const WORKFLOW_STEPS = ['patient_form', 'tech_confirmed', 'pharmacist_eval', 'intervention', 'follow_up', 'completed'];
 const FOLLOWUP_STATUSES = ['pending', 'completed', 'cancelled'];
+const FOLLOWUP_OUTCOMES = ['intervention', 'stable', 'adjusted', 'referred', 'unreachable', 'other'];
 const OPENING_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const SLOT_MINUTES = [10, 15, 20, 30, 45, 60];
 const HHMM = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
@@ -904,17 +907,34 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
   }
   if (action === 'pharmacy-case-create') {
     if (!cryptoOps?.seal) return refuse(500, 'unavailable');
-    const firstName = cleanStr(body?.firstName, 60);
-    const lastName = cleanStr(body?.lastName, 60);
-    const phone = cleanStr(body?.phone, 40);
-    const ramq = cleanRamq(body?.ramq).slice(0, 12);
+    const rawFromFuId = typeof body?.fromFollowUpId === 'string' && FOLLOWUP_ID.test(body.fromFollowUpId) ? body.fromFollowUpId : null;
+    if (body?.fromFollowUpId !== undefined && body?.fromFollowUpId !== null && body?.fromFollowUpId !== '' && !rawFromFuId) {
+      return refuse(400, 'request-invalid');
+    }
+    let sourceFuRow = null;
+    let sourceFuData = {};
+    if (rawFromFuId) {
+      sourceFuRow = await db.prepare('SELECT id, due_on, appointment_at, urgency, ciphertext FROM consultation_followups WHERE id = ? AND pharmacy_id = ?')
+        .bind(rawFromFuId, pharmacy.id).first();
+      if (!sourceFuRow) return refuse(404, 'request-unavailable');
+      if (sourceFuRow.ciphertext && cryptoOps?.open) {
+        try { sourceFuData = JSON.parse(await cryptoOps.open(`${sourceFuRow.id}:followup`, sourceFuRow.ciphertext)); } catch { sourceFuData = {}; }
+      }
+    }
+    const firstName = cleanStr(body?.firstName ?? sourceFuData.patientFirstName, 60);
+    const lastName = cleanStr(body?.lastName ?? sourceFuData.patientLastName, 60);
+    const phone = cleanStr(body?.phone ?? sourceFuData.patientPhone, 40);
+    const ramq = cleanRamq(body?.ramq ?? sourceFuData.patientRamq).slice(0, 12);
+    const fuRxNumber = cleanStr(body?.rxNumber ?? sourceFuData.rxNumber, 64);
+    const fuRxRef = cleanStr(body?.rxRef ?? sourceFuData.rxRef, 64);
     const hasNamePhone = Boolean(firstName && lastName && phone);
     const hasRamqPhone = Boolean(ramq.length >= 12 && phone);
-    if (!hasNamePhone && !hasRamqPhone) return refuse(400, 'request-invalid');
-    const approach = body?.approach === undefined ? 'counter' : String(body.approach);
-    const urgency = body?.urgency === undefined ? 'non-urgent' : String(body.urgency);
+    const hasFollowUpAnchor = Boolean(sourceFuRow && (ramq.length >= 4 || fuRxNumber || fuRxRef || (firstName && lastName) || phone));
+    if (!hasNamePhone && !hasRamqPhone && !hasFollowUpAnchor) return refuse(400, 'request-invalid');
+    const approach = body?.approach === undefined ? (sourceFuRow ? 'phone' : 'counter') : String(body.approach);
+    const urgency = body?.urgency === undefined ? (sourceFuRow && URGENCIES.includes(sourceFuRow.urgency) ? sourceFuRow.urgency : 'non-urgent') : String(body.urgency);
     if (!APPROACHES.includes(approach) || !URGENCIES.includes(urgency)) return refuse(400, 'request-invalid');
-    const appointmentAt = body?.appointmentAt === undefined || body?.appointmentAt === null ? null : Number(body.appointmentAt);
+    const appointmentAt = body?.appointmentAt === undefined || body?.appointmentAt === null ? (sourceFuRow?.appointment_at ?? null) : Number(body.appointmentAt);
     if (appointmentAt !== null && (!Number.isSafeInteger(appointmentAt) || appointmentAt < now - 366 * 86_400_000 || appointmentAt > now + 2 * 366 * 86_400_000)) {
       return refuse(400, 'request-invalid');
     }
@@ -939,7 +959,7 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
       ...(firstName ? { firstName } : {}),
       ...(lastName ? { lastName } : {}),
       ...(fullName ? { fullName } : {}),
-      phone,
+      ...(phone ? { phone } : {}),
       ...(cleanEmail && EMAIL_BASIC.test(cleanEmail) ? { email: cleanEmail } : {}),
       ...(ramq ? { ramq } : {}),
       ...(cleanStr(body?.sex, 20) ? { sex: cleanStr(body.sex, 20) } : {}),
@@ -967,8 +987,13 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
       const intensity = Number(rawAnswers.intensity);
       if (Number.isInteger(intensity) && intensity >= 0 && intensity <= 10) answers.intensity = intensity;
     }
-    const reasonText = cleanStr(body?.reason ?? rawAnswers?.reason, 1000);
+    const fallbackFuReason = sourceFuRow
+      ? (cleanStr(sourceFuData.note, 1000) || (fuRxNumber ? `Suivi clinique — Rx ${fuRxNumber}` : 'Suivi clinique'))
+      : '';
+    const reasonText = cleanStr(body?.reason ?? rawAnswers?.reason, 1000) || fallbackFuReason;
     if (reasonText) answers.reason = reasonText;
+    if (sourceFuRow && fuRxNumber && !answers.product) answers.product = `Rx ${fuRxNumber}`;
+    if (sourceFuRow && fuRxRef && !answers.other) answers.other = `Rx Réf. ${fuRxRef}`;
     if (Array.isArray(rawAnswers.dynamicQa) && rawAnswers.dynamicQa.length) {
       const cleanQa = rawAnswers.dynamicQa
         .slice(0, 25)
@@ -991,7 +1016,8 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
     const rawCat = String(rawAnswers?.category ?? '').trim().toLowerCase();
     if (ASSISTED_CATEGORIES.has(rawCat)) answers.category = rawCat;
     else if (ASSISTED_CATEGORIES.has(intent)) answers.category = intent;
-    const form = { version: 1, locale: 'fr', intent, identity, answers };
+    const caseLocale = ASSISTED_LOCALES.has(body?.locale) ? body.locale : 'fr';
+    const form = { version: 1, locale: caseLocale, intent, identity, answers };
     const serialized = JSON.stringify(form);
     const creationHash = hex(crypto.getRandomValues(new Uint8Array(32)));
     const refHash = await sha256('direct:' + creationHash);
@@ -1000,7 +1026,7 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
     const ciphertext = await cryptoOps.seal(creationHash, serialized);
     const caseCode = deriveCaseCode(creationHash);
     const { patientKeyHash, patientLinkId } = await derivePatientLink(derive, pharmacy.id, form);
-    const initialNote = cleanStr(body?.note, 2000);
+    const initialNote = cleanStr(body?.note ?? sourceFuData?.interventionNote ?? sourceFuData?.note, 2000);
     const notesJson = initialNote ? await sealNotes(cryptoOps, creationHash, [{ text: initialNote, at: now }]) : null;
     const workflowStepsJson = approach === 'assisted' ? JSON.stringify({ patient_form: true, tech_confirmed: true }) : null;
     const status = STATES.includes(body?.status) ? body.status : (appointmentAt ? 'callback' : 'received');
@@ -1019,6 +1045,11 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
       approach, urgency, workflowStepsJson, notesJson,
       caseCode, patientLinkId, patientKeyHash,
     ).run();
+    if (sourceFuRow) {
+      await db.prepare('UPDATE consultation_followups SET case_id = ?, updated_at = ? WHERE id = ? AND pharmacy_id = ?')
+        .bind(creationHash, now, sourceFuRow.id, pharmacy.id).run();
+      await persistFollowUpStep(db, pharmacy.id, creationHash, now);
+    }
     return json(201, { ok: true, id: creationHash, caseCode, patientLinkId });
   }
   if (action === 'pharmacy-followups') {
@@ -1188,13 +1219,36 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
       payload = {
         form,
         clinical,
+        ...(body?.locale ? { locale: body.locale } : {}),
+        ...(body?.patientLocale ? { patientLocale: body.patientLocale } : {}),
+        ...(body?.sourceLocale ? { sourceLocale: body.sourceLocale } : {}),
+        ...(typeof body?.motif === 'string' && body.motif.trim() ? { motif: body.motif } : {}),
+        ...(Array.isArray(body?.dynamicQa) ? { dynamicQa: body.dynamicQa } : {}),
+        ...(typeof body?.allergies === 'string' && body.allergies.trim() ? { allergies: body.allergies } : {}),
+        ...(typeof body?.intolerances === 'string' && body.intolerances.trim() ? { intolerances: body.intolerances } : {}),
         pharmacistClarification: body?.pharmacistClarification ?? clinical?.pharmacistClarification ?? '',
+        template: body?.template ?? clinical?.evaluation?.template ?? 'soap',
+        metrics: body?.metrics,
+        ...(body?.previousAnalysis !== undefined ? { previousAnalysis: body.previousAnalysis } : {}),
+        ...(body?.existingSoapNote !== undefined ? { existingSoapNote: body.existingSoapNote } : {}),
+        ...(body?.existingPatientSummary !== undefined ? { existingPatientSummary: body.existingPatientSummary } : {}),
+        ...(body?.cachedDkgContext !== undefined ? { cachedDkgContext: body.cachedDkgContext } : {}),
+        ...(body?.imagesDeidentifiedConfirmed === true ? { imagesDeidentifiedConfirmed: true } : {}),
         ...(images ? { images } : {}),
       };
     } else if (body?.clinical && typeof body.clinical === 'object') {
       payload = {
         ...body.clinical,
+        ...(body?.patientLocale ? { patientLocale: body.patientLocale } : {}),
+        ...(body?.sourceLocale ? { sourceLocale: body.sourceLocale } : {}),
         pharmacistClarification: body?.pharmacistClarification ?? body.clinical?.pharmacistClarification ?? '',
+        template: body?.template ?? body.clinical?.template ?? 'soap',
+        metrics: body?.metrics ?? body.clinical?.metrics,
+        ...(body?.previousAnalysis !== undefined ? { previousAnalysis: body.previousAnalysis } : {}),
+        ...(body?.existingSoapNote !== undefined ? { existingSoapNote: body.existingSoapNote } : {}),
+        ...(body?.existingPatientSummary !== undefined ? { existingPatientSummary: body.existingPatientSummary } : {}),
+        ...(body?.cachedDkgContext !== undefined ? { cachedDkgContext: body.cachedDkgContext } : {}),
+        ...(body?.imagesDeidentifiedConfirmed === true ? { imagesDeidentifiedConfirmed: true } : {}),
         ...(images ? { images } : {}),
       };
     } else {
@@ -1232,8 +1286,14 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
       payload = {
         mode,
         locale: body?.locale ?? form?.locale ?? 'fr',
+        ...(body?.patientLocale ? { patientLocale: body.patientLocale } : {}),
+        ...(body?.sourceLocale ? { sourceLocale: body.sourceLocale } : {}),
         form,
         clinical,
+        ...(typeof body?.motif === 'string' && body.motif.trim() ? { motif: body.motif } : {}),
+        ...(Array.isArray(body?.dynamicQa) ? { dynamicQa: body.dynamicQa } : {}),
+        ...(typeof body?.allergies === 'string' && body.allergies.trim() ? { allergies: body.allergies } : {}),
+        ...(typeof body?.intolerances === 'string' && body.intolerances.trim() ? { intolerances: body.intolerances } : {}),
         notes: await readNotes(existing, cryptoOps),
         pharmacistClarification: body?.pharmacistClarification ?? clinical?.pharmacistClarification ?? '',
         evalNotes: body?.evalNotes ?? clinical?.evaluation?.assessment ?? '',
@@ -1241,6 +1301,10 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
         template: body?.template ?? clinical?.evaluation?.template ?? 'soap',
         selectedPlan: Array.isArray(body?.selectedPlan) ? body.selectedPlan : undefined,
         metrics: body?.metrics,
+        ...(body?.previousAnalysis !== undefined ? { previousAnalysis: body.previousAnalysis } : {}),
+        ...(body?.existingNote !== undefined ? { existingNote: body.existingNote } : {}),
+        ...(body?.existingPatientSummary !== undefined ? { existingPatientSummary: body.existingPatientSummary } : {}),
+        ...(body?.cachedDkgContext !== undefined ? { cachedDkgContext: body.cachedDkgContext } : {}),
         naturalRequest: cleanStr(body?.naturalRequest, 600) || undefined,
         role: ingestRole,
         text: ingestText,
@@ -1251,12 +1315,18 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
         ...body.clinical,
         mode,
         locale: body?.locale ?? body.clinical?.locale ?? 'fr',
+        ...(body?.patientLocale ? { patientLocale: body.patientLocale } : {}),
+        ...(body?.sourceLocale ? { sourceLocale: body.sourceLocale } : {}),
         pharmacistClarification: body?.pharmacistClarification ?? body.clinical?.pharmacistClarification ?? '',
         evalNotes: body?.evalNotes ?? '',
         interventionNotes: body?.interventionNotes ?? '',
         template: body?.template ?? 'soap',
         selectedPlan: Array.isArray(body?.selectedPlan) ? body.selectedPlan : undefined,
         metrics: body?.metrics ?? body.clinical?.metrics,
+        ...(body?.previousAnalysis !== undefined ? { previousAnalysis: body.previousAnalysis } : {}),
+        ...(body?.existingNote !== undefined ? { existingNote: body.existingNote } : {}),
+        ...(body?.existingPatientSummary !== undefined ? { existingPatientSummary: body.existingPatientSummary } : {}),
+        ...(body?.cachedDkgContext !== undefined ? { cachedDkgContext: body.cachedDkgContext } : {}),
         naturalRequest: cleanStr(body?.naturalRequest, 600) || undefined,
         role: ingestRole,
         text: ingestText,
@@ -1419,9 +1489,29 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
     if (nextAppt !== null && (!Number.isSafeInteger(nextAppt) || nextAppt <= 0)) return refuse(400, 'request-invalid');
     const nextUrgency = body?.urgency === undefined ? (existing.urgency ?? 'non-urgent') : String(body.urgency);
     if (!URGENCIES.includes(nextUrgency)) return refuse(400, 'request-invalid');
+    if (Object.hasOwn(body ?? {}, 'outcome') && body.outcome !== null && body.outcome !== '' && !FOLLOWUP_OUTCOMES.includes(body.outcome)) {
+      return refuse(400, 'request-invalid');
+    }
+    let nextCaseId = existing.case_id;
+    if (Object.hasOwn(body ?? {}, 'caseId')) {
+      if (body.caseId === null || body.caseId === '') {
+        nextCaseId = null;
+      } else if (typeof body.caseId === 'string' && TOKEN.test(body.caseId)) {
+        const linkedCase = await db.prepare('SELECT creation_hash FROM consultation_handoffs WHERE creation_hash = ? AND pharmacy_id = ?')
+          .bind(body.caseId, pharmacy.id).first();
+        if (!linkedCase) return refuse(400, 'request-invalid');
+        nextCaseId = body.caseId;
+      } else {
+        return refuse(400, 'request-invalid');
+      }
+    }
 
-    const payloadFields = ['ramq', 'patientRamq', 'firstName', 'patientFirstName', 'lastName', 'patientLastName', 'phone', 'patientPhone', 'rxNumber', 'rxRef', 'initials', 'note', 'actType'];
-    const touchesPayload = payloadFields.some((k) => Object.hasOwn(body ?? {}, k));
+    const payloadFields = [
+      'ramq', 'patientRamq', 'firstName', 'patientFirstName', 'lastName', 'patientLastName',
+      'phone', 'patientPhone', 'rxNumber', 'rxRef', 'initials', 'note', 'actType',
+      'outcome', 'interventionNote', 'completedAt',
+    ];
+    const touchesPayload = payloadFields.some((k) => Object.hasOwn(body ?? {}, k)) || nextStatus !== existing.status;
     let nextCiphertext = existing.ciphertext;
     if (touchesPayload && cryptoOps?.open && cryptoOps?.seal) {
       let data = {};
@@ -1443,6 +1533,10 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
       if (Object.hasOwn(body, 'rxRef')) next.rxRef = cleanStr(body.rxRef, 64) || null;
       if (Object.hasOwn(body, 'initials')) next.initials = cleanStr(body.initials, 16).toUpperCase() || null;
       if (Object.hasOwn(body, 'note')) next.note = cleanStr(body.note, 1000) || null;
+      if (Object.hasOwn(body, 'outcome')) next.outcome = FOLLOWUP_OUTCOMES.includes(body.outcome) ? body.outcome : null;
+      if (Object.hasOwn(body, 'interventionNote')) next.interventionNote = cleanMultiline(body.interventionNote, 2000) || null;
+      if (nextStatus === 'completed' && !next.completedAt) next.completedAt = now;
+      else if (nextStatus === 'pending') next.completedAt = null;
       if (Object.hasOwn(body, 'actType')) {
         const cleanAct = cleanStr(body.actType, 120);
         if (!cleanAct) return refuse(400, 'request-invalid');
@@ -1455,9 +1549,12 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
       nextCiphertext = await cryptoOps.seal(`${id}:followup`, JSON.stringify(next));
     }
 
-    await db.prepare('UPDATE consultation_followups SET status = ?, due_on = ?, appointment_at = ?, urgency = ?, ciphertext = ?, updated_at = ? WHERE id = ? AND pharmacy_id = ?')
-      .bind(nextStatus, nextDue, nextAppt, nextUrgency, nextCiphertext, now, id, pharmacy.id).run();
-    await persistFollowUpStep(db, pharmacy.id, existing.case_id, now);
+    await db.prepare('UPDATE consultation_followups SET case_id = ?, status = ?, due_on = ?, appointment_at = ?, urgency = ?, ciphertext = ?, updated_at = ? WHERE id = ? AND pharmacy_id = ?')
+      .bind(nextCaseId, nextStatus, nextDue, nextAppt, nextUrgency, nextCiphertext, now, id, pharmacy.id).run();
+    await persistFollowUpStep(db, pharmacy.id, nextCaseId, now);
+    if (existing.case_id && existing.case_id !== nextCaseId) {
+      await persistFollowUpStep(db, pharmacy.id, existing.case_id, now);
+    }
     return json(200, { ok: true });
   }
   if (action === 'pharmacy-send-direct-link') {
@@ -1903,6 +2000,7 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
   const history = await patientHistory(db, pharmacy, row.patient_link_id, row.creation_hash, now, openForm, cryptoOps);
   return json(200, {
     ok: true,
+    id: row.creation_hash,
     form,
     status: row.status,
     callback: Boolean(row.callback_requested),

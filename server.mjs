@@ -37,6 +37,11 @@ import {
   lookupBillingCode,
   listPracticeQuestions,
   getPracticeQuestion,
+  listClinicalEvidence,
+  getClinicalEvidence,
+  lookupDrugReference,
+  lookupTravelDestination,
+  lookupPiqVaccine,
   searchClinicalKnowledge,
   listPharmasoinsProtocols,
   listDecisionTrees,
@@ -195,6 +200,11 @@ const READ_TOOLS = [
   "get_professional_activity",
   "list_practice_questions",
   "get_practice_question",
+  "list_clinical_evidence",
+  "get_clinical_evidence",
+  "lookup_drug_reference",
+  "lookup_travel_destination",
+  "lookup_piq_vaccine",
   "list_decision_trees",
   "get_decision_tree",
   "semantic_clinical_search",
@@ -403,6 +413,86 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
     },
   }, async (input) => readCatalog(async () => (await getPracticeQuestion(input.id, input)) || { error: "Practice question not found", id: input.id }));
 
+  server.registerTool("list_clinical_evidence", {
+    description: "List or search clean-room clinical evidence items (Rule 32 chronic diseases, Bill 67 minor ailments, deprescribing algorithms, UBC Therapeutics Letters, Choosing Wisely, INESSS GUO/PMN, PHAC/PIQ vaccination & STI guidance, Pharmactuel/OPQ Bill 67 scope, CPS pediatrics) with conditions, medications, freshness TTL, and related billing acts. Automatically curated; not human verified.",
+    inputSchema: {
+      query: z.string().max(300).optional(),
+      sourceId: z.string().max(120).optional(),
+      clinicalScope: z.enum([
+        "bill-67-minor-ailment",
+        "chronic-condition",
+        "deprescribing",
+        "vaccination",
+        "sti-prevention",
+        "travel-health",
+        "pediatrics-bill-67",
+        "regulatory-scope",
+      ]).optional(),
+      condition: z.string().max(120).optional(),
+      medication: z.string().max(120).optional(),
+      billingActId: z.string().max(120).optional(),
+      limit: z.number().int().min(1).max(100).optional(),
+      offset: z.number().int().min(0).max(5000).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => listClinicalEvidence(input)));
+
+  server.registerTool("get_clinical_evidence", {
+    description: "Retrieve one clean-room clinical evidence item by identifier with structured bilingual clinical takeaways, related protocol and billing act IDs, freshness TTL/stale status, optional short provenance quote, and verified citations (URL/PMID/DOI). Automatically curated; not human verified.",
+    inputSchema: {
+      id: z.string().min(2).max(200),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(async () => (await getClinicalEvidence(input.id, input)) || { error: "Clinical evidence item not found", id: input.id }));
+
+  server.registerTool("lookup_drug_reference", {
+    description: "Look up Bill 67 / chronic retail drug reference facts by INN, query, id, or protocolId: Health Canada DPD sample DINs, therapeutic class, boxed warnings, contraindications, renal/hepatic dosing, key interactions, pregnancy/lactation guidance, and official CA/US citations. Automatically curated; not human verified.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      inn: z.string().max(160).optional(),
+      query: z.string().max(240).optional(),
+      protocolId: z.string().max(120).optional(),
+      limit: z.number().int().min(1).max(50).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupDrugReference(input)));
+
+  server.registerTool("lookup_travel_destination", {
+    description: "Look up country-specific Santé-voyage travel health profiles by ISO2 code, country name, query, malaria risk level, Yellow Fever requirement, or popular Quebec destination flag: recommended/required vaccines, malaria prophylaxis guidance, altitude risk, vector-borne risks, traveler's diarrhea risk, and GAC/PHAC/CDC citations. Automatically curated; not human verified.",
+    inputSchema: {
+      iso2: z.string().max(8).optional(),
+      country: z.string().max(160).optional(),
+      query: z.string().max(240).optional(),
+      malariaRisk: z.enum(["none", "low-regional", "moderate-high"]).optional(),
+      yellowFeverRequired: z.boolean().optional(),
+      popularOnly: z.boolean().optional(),
+      limit: z.number().int().min(1).max(60).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupTravelDestination(input)));
+
+  server.registerTool("lookup_piq_vaccine", {
+    description: "Look up official Quebec MSSS Protocole d'immunisation du Québec (PIQ) vaccine, immunoglobulin, and monoclonal antibody monographs by id, piqCode, query, commercial brand, Quebec coverage code (G=Gratuite/free, R=Recommandée, A=Autorisée), category, or freeOnly flag: indications, dosing schedules, routes, minimum intervals, contraindications, pregnancy/lactation, and PIQ citations. Automatically curated; not human verified.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      piqCode: z.string().max(60).optional(),
+      query: z.string().max(240).optional(),
+      coverageCode: z.enum(["G", "R", "A"]).optional(),
+      category: z.enum([
+        "routine-pediatric",
+        "routine-adult",
+        "seasonal-respiratory",
+        "travel",
+        "high-risk-occupational",
+        "immunoglobulin-mab",
+        "diagnostic-tst",
+      ]).optional(),
+      freeOnly: z.boolean().optional(),
+      limit: z.number().int().min(1).max(60).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupPiqVaccine(input)));
+
   server.registerTool("list_decision_trees", {
     description: "List structured Bill 67 / RAMQ clinical billing decision trees in the pharmasoins DKG context graph (Règles 30, 31, 32, 38, 10 and cessation pathways). Decision-tree data is automatically curated; not human verified and requires pharmacist verification at use time. Zero patient data.",
     inputSchema: {
@@ -421,7 +511,7 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
   }, async (input) => readCatalog(async () => (await getDecisionTree(input.id, input)) || { error: "Decision tree not found", id: input.id }));
 
   server.registerTool("semantic_clinical_search", {
-    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated; not human verified and requires pharmacist verification at use time. Never accepts patient-identifying information.",
+    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), clean-room clinical evidence (matchedClinicalEvidence), retail/travel drug references (matchedDrugReferences), country travel-health profiles (matchedTravelDestinations), Quebec PIQ vaccines & immunoglobulins (matchedPiqVaccines), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated; not human verified and requires pharmacist verification at use time. Never accepts patient-identifying information.",
     inputSchema: {
       query: z.string().max(600).optional(),
       motifs: z.array(z.string().max(120)).max(20).optional(),
@@ -571,6 +661,71 @@ const ACTIVITIES_QUERY_SCHEMA = z.object({
   status: z.enum(["authorized", "authorized-with-training", "authorized-future", "restricted", "not-authorized"]).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
   offset: z.coerce.number().int().min(0).max(5000).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const CLINICAL_EVIDENCE_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  q: z.string().max(300).optional(),
+  query: z.string().max(300).optional(),
+  sourceId: z.string().max(120).optional(),
+  clinicalScope: z.enum([
+    "bill-67-minor-ailment",
+    "chronic-condition",
+    "deprescribing",
+    "vaccination",
+    "sti-prevention",
+    "travel-health",
+    "pediatrics-bill-67",
+    "regulatory-scope",
+  ]).optional(),
+  condition: z.string().max(120).optional(),
+  medication: z.string().max(120).optional(),
+  billingActId: z.string().max(120).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  offset: z.coerce.number().int().min(0).max(5000).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const DRUG_REFERENCES_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  inn: z.string().max(160).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  protocolId: z.string().max(120).optional(),
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const TRAVEL_DESTINATIONS_QUERY_SCHEMA = z.object({
+  iso2: z.string().max(8).optional(),
+  country: z.string().max(160).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  malariaRisk: z.enum(["none", "low-regional", "moderate-high"]).optional(),
+  yellowFeverRequired: z.enum(["true", "false"]).optional(),
+  popularOnly: z.enum(["true", "false"]).optional(),
+  limit: z.coerce.number().int().min(1).max(60).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const PIQ_VACCINES_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  piqCode: z.string().max(60).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  coverageCode: z.enum(["G", "R", "A"]).optional(),
+  category: z.enum([
+    "routine-pediatric",
+    "routine-adult",
+    "seasonal-respiratory",
+    "travel",
+    "high-risk-occupational",
+    "immunoglobulin-mab",
+    "diagnostic-tst",
+  ]).optional(),
+  freeOnly: z.enum(["true", "false"]).optional(),
+  limit: z.coerce.number().int().min(1).max(60).optional(),
   language: z.enum(["fr", "en"]).optional(),
 });
 
@@ -828,6 +983,178 @@ function createApp() {
         res.status(404).json({ error: "Professional activity not found" });
         return;
       }
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/clinical-evidence", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = CLINICAL_EVIDENCE_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+        const release = takeSlot();
+        try {
+          if (input.id) {
+            const item = await getClinicalEvidence(input.id, { language });
+            return item ? { found: true, ...item } : { found: false };
+          }
+          return await listClinicalEvidence({
+            query: input.q ?? input.query ?? "",
+            sourceId: input.sourceId ?? "",
+            clinicalScope: input.clinicalScope ?? "",
+            condition: input.condition ?? "",
+            medication: input.medication ?? "",
+            billingActId: input.billingActId ?? "",
+            limit: input.limit,
+            offset: input.offset,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
+      if (result.found === false) {
+        res.status(404).json({ error: "Clinical evidence item not found" });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/clinical-evidence/:id", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = CLINICAL_EVIDENCE_QUERY_SCHEMA.pick({ language: true }).safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    try {
+      const language = parsed.data.language ?? "fr";
+      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+        const release = takeSlot();
+        try {
+          const item = await getClinicalEvidence(String(req.params.id || ""), { language });
+          return item ? { found: true, ...item } : { found: false };
+        } finally {
+          release();
+        }
+      });
+      if (result.found === false) {
+        res.status(404).json({ error: "Clinical evidence item not found" });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/drug-references", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = DRUG_REFERENCES_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+        const release = takeSlot();
+        try {
+          return await lookupDrugReference({
+            id: input.id ?? "",
+            inn: input.inn ?? "",
+            query: input.q ?? input.query ?? "",
+            protocolId: input.protocolId ?? "",
+            limit: input.limit,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/travel-destinations", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = TRAVEL_DESTINATIONS_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+        const release = takeSlot();
+        try {
+          return await lookupTravelDestination({
+            iso2: input.iso2 ?? "",
+            country: input.country ?? "",
+            query: input.q ?? input.query ?? "",
+            malariaRisk: input.malariaRisk ?? "",
+            yellowFeverRequired: input.yellowFeverRequired === undefined ? undefined : input.yellowFeverRequired === "true",
+            popularOnly: input.popularOnly === "true",
+            limit: input.limit,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/piq-vaccines", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = PIQ_VACCINES_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+        const release = takeSlot();
+        try {
+          return await lookupPiqVaccine({
+            id: input.id ?? "",
+            piqCode: input.piqCode ?? "",
+            query: input.q ?? input.query ?? "",
+            coverageCode: input.coverageCode ?? "",
+            category: input.category ?? "",
+            freeOnly: input.freeOnly === "true",
+            limit: input.limit,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
       res.json(result);
     } catch (err) {
       sendApiError(res, err);

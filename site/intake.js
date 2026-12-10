@@ -3275,7 +3275,7 @@ function renderAiQuestionsSkeleton() {
   host.replaceChildren(wrap);
 }
 
-async function fetchAiQuestionsPayload(payload, { timeoutMs = 9_000 } = {}) {
+async function fetchAiQuestionsPayload(payload, { timeoutMs = 14_000 } = {}) {
   if (!state.offlineQr && !state.localFirst && !state.kiosk) {
     const relayReply = await handoffFetch('ai-questions', payload, { timeoutMs });
     if (relayReply?.ok && Array.isArray(relayReply.questions)) return relayReply;
@@ -3369,7 +3369,7 @@ async function loadAdaptiveQuestionsForStage1({ force = false } = {}) {
   if ($('ai-questions-status')) $('ai-questions-status').textContent = staticText('aiLoading');
   renderAiQuestionsSkeleton();
 
-  const res = await fetchAiQuestionsPayload({ locale, category, motif }, { timeoutMs: 9_000 });
+  const res = await fetchAiQuestionsPayload({ locale, category, motif }, { timeoutMs: 14_000 });
   if (seq !== state.aiQuestionsSeq) return;
   state.aiQuestionsLoading = false;
   state.aiQuestionsKey = key;

@@ -1416,6 +1416,79 @@ test('unclaimed preview returns non-PII clinical apercu, pharmacy-profile update
   assert.equal(updatedRxOnly?.rxRef, 'REF-701B');
   assert.equal(updatedRxOnly?.urgency, 'urgent');
   assert.equal(updatedRxOnly?.note, 'RAMQ ajoutée');
+
+  // 3b. Follow-up outcome + interventionNote persistence, reopen completedAt reset, and fromFollowUpId promotion.
+  const actFuCreate = await send('pharmacy-followup-create', {
+    ramq: 'BRUN82020202',
+    firstName: 'Marc',
+    lastName: 'Brun',
+    phone: '514-555-0244',
+    rxNumber: 'RX-ACT-702',
+    rxRef: 'REF-ACT-702',
+    urgency: 'urgent',
+    actType: 'suivi-clinique',
+    note: 'Vérifier TA après ajustement',
+    firstDueOn: '2026-12-14',
+    plannedCount: 1,
+  }, staff);
+  assert.equal(actFuCreate.status, 201);
+  const actFuId = (await actFuCreate.json()).followUps[0].id;
+
+  const completeWithOutcome = await send('pharmacy-followup-update', {
+    id: actFuId,
+    outcome: 'intervention',
+    interventionNote: 'S — TA 142/88\nA — Amélioration partielle\nP — Poursuivre dose actuelle',
+    status: 'completed',
+  }, staff);
+  assert.equal(completeWithOutcome.status, 200);
+  const completedList = (await (await send('pharmacy-followups', null, staff)).json()).followUps;
+  const completedBody = completedList.find((f) => f.id === actFuId);
+  assert.equal(completedBody?.outcome, 'intervention');
+  assert.equal(completedBody?.interventionNote, 'S — TA 142/88\nA — Amélioration partielle\nP — Poursuivre dose actuelle');
+  assert.equal(completedBody?.status, 'completed');
+  assert.ok(Number.isSafeInteger(completedBody?.completedAt) && completedBody.completedAt > 0);
+
+  const reopenedWorkerFu = await send('pharmacy-followup-update', { id: actFuId, status: 'pending' }, staff);
+  assert.equal(reopenedWorkerFu.status, 200);
+  const reopenedList = (await (await send('pharmacy-followups', null, staff)).json()).followUps;
+  assert.equal(reopenedList.find((f) => f.id === actFuId)?.completedAt, null);
+
+  const promoFuCreate = await send('pharmacy-followup-create', {
+    ramq: '',
+    firstName: '',
+    lastName: '',
+    phone: '',
+    rxNumber: 'RX-ACT-703',
+    rxRef: 'REF-ACT-703',
+    urgency: 'semi-urgent',
+    actType: 'Ajustement',
+    note: 'À réévaluer en consultation',
+    firstDueOn: '2026-12-15',
+    plannedCount: 1,
+  }, staff);
+  assert.equal(promoFuCreate.status, 201);
+  const promoFuId = (await promoFuCreate.json()).followUps[0].id;
+
+  const promoRes = await send('pharmacy-case-create', {
+    fromFollowUpId: promoFuId,
+    locale: 'vi',
+    reason: 'Suivi Ajustement — RX-ACT-703',
+  }, staff);
+  assert.equal(promoRes.status, 201);
+  const promoJson = await promoRes.json();
+  assert.ok(promoJson.id);
+
+  const promoCaseRes = await send('pharmacy-case', { id: promoJson.id }, staff);
+  assert.equal(promoCaseRes.status, 200);
+  const promoCaseJson = await promoCaseRes.json();
+  assert.equal(promoCaseJson.id, promoJson.id);
+  assert.equal(promoCaseJson.form.locale, 'vi');
+
+  const afterPromoList = await (await send('pharmacy-followups', null, staff)).json();
+  const linkedWorkerFu = afterPromoList.followUps.find((f) => f.id === promoFuId);
+  assert.equal(linkedWorkerFu?.caseId, promoJson.id);
+  const dbFuRow = await runner.db.prepare('SELECT case_id FROM consultation_followups WHERE id = ?').bind(promoFuId).first();
+  assert.equal(dbFuRow?.case_id, promoJson.id);
 });
 
 test('Worker vaccination endpoints persist encrypted records, enforce concurrency, Shingrix 2nd dose, waitlist, and backup/restore', async () => {

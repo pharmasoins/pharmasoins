@@ -1,0 +1,1445 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "vaccination-and-sti-guidance",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Vaccination et ITSS : repères cliniques pour la pharmacie communautaire",
+    "en": "Vaccination and STI care: clinical reference points for community pharmacy"
+  },
+  "description": {
+    "fr": "Ensemble de repères tirés du Protocole d'immunisation du Québec, du Guide canadien d'immunisation, des déclarations du CCNI et des guides canadiens sur les ITSS. Il couvre l'acte vaccinal en pharmacie (calendrier, gratuité, technique, observation, anaphylaxie, chaîne de froid) et la prise en charge des ITSS courantes, de la notification aux partenaires aux prophylaxies au VIH et à la doxy-PPE. Les énoncés visent un usage documentaire et doivent être confrontés aux sources officielles à jour.",
+    "en": "A set of reference points drawn from the Quebec Immunization Protocol, the Canadian Immunization Guide, NACI statements, and the Canadian STI guides. It covers pharmacy vaccine delivery (schedule, funding, technique, observation, anaphylaxis, cold chain) and management of common STIs, from partner notification to HIV prophylaxis and doxy-PEP. Statements are for documentation and must be checked against current official sources."
+  },
+  "disclaimer": {
+    "fr": "Document de soutien à la pratique, produit par curation automatisée et non vérifié par un humain. Un pharmacien doit confirmer chaque énoncé, la posologie et l'admissibilité dans les sources officielles avant toute décision clinique. En cas d'urgence médicale, composez le 911. Pour une orientation ou un avis infirmier, composez le 811 (Info-Santé).",
+    "en": "Practice support document produced by automated curation and not human verified. A pharmacist must confirm every statement, dose, and eligibility criterion against official sources before any clinical decision. In a medical emergency, call 911. For nursing advice or guidance, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-09",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Rédaction originale en français et en anglais à partir de pages publiques de l'ASPC et du MSSS. Aucun passage suivi n'a été reproduit : seules de courtes citations balisées sont conservées. Les textes ont été comparés aux pages sources au moyen de shingles de 12 mots, et chaque URL a été vérifiée en HTTP 200 avant l'écriture du fichier.",
+    "lastReviewedAt": "2026-12-09",
+    "sourceAuthority": "Agence de la santé publique du Canada; Ministère de la Santé et des Services sociaux du Québec",
+    "sourceUrls": [
+      "https://www.canada.ca/fr/sante-publique/services/guide-canadien-immunisation.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-1-information-cle-immunisation/page-8-methodes-administration-vaccins.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-9-vaccin-contre-virus-papillome-humain.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vaccins-immunisation/lignes-directrices-nationales-entreposage-manipulation-vaccins-vaccinateurs.html",
+      "https://www.canada.ca/fr/sante-publique/services/immunisation/comite-consultatif-national-immunisation-ccni.html",
+      "https://www.canada.ca/fr/sante-publique/services/rapports-publications/releve-maladies-transmissibles-canada-rmtc/numero-mensuel/2026-52/numero-9-septembre-2026/resume-declaration-ccni-vaccination-antigrippale-saison-2026-2027.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vaccins-immunisation/comite-consultatif-national-immunisation-resume-recommandations-mises-jour-vaccins-virus-respiratoire-syncytial-chez-adultes-ages-risque-eleve-maladie-grave-vrs.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vaccins-immunisation/comite-consultatif-national-immunisation-resume-recommandations-utilisation-vaccins-pneumocoque-adultes-pneu-c-21.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vaccins-immunisation/comite-consultatif-national-immunisation-resume-recommandations-mises-jour-vaccination-zona-adultes-immunodeprimes.html",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/protocole-d-immunisation-du-quebec-piq",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-urgences-liees-a-la-vaccination/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-urgences-liees-a-la-vaccination/protocole-d-intervention-dans-le-cas-d-anaphylaxie-en-milieu-non-hospitalier/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-gestion-des-vaccins/",
+      "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes.html",
+      "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/chlamydia-lgv.html",
+      "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/chlamydia-lgv/traitement-suivi.html",
+      "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/gonorhee/traitement-suivi.html",
+      "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/syphilis/traitement-suivi.html",
+      "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/virus-herpes-simplex.html",
+      "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/syndromes-associes-its/vaginite.html",
+      "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/guide-prevention-itss.html",
+      "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/guide-prevention-itss/biomedical.html",
+      "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/comite-consultatif-national-itss/recommandations-prophylactique-doxycycline-prevention-its-bacteriennes-chlamydia-gonorrhee-syphilis.html"
+    ]
+  },
+  "items": [
+    {
+      "id": "piq-practice-standard",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Le PIQ, norme de pratique reconnue pour la vaccination au Québec",
+        "en": "The PIQ as the recognized practice standard for vaccination in Quebec"
+      },
+      "summary": {
+        "fr": "La septième édition du Protocole d'immunisation du Québec encadre l'acte vaccinal dans la province. Les ordres professionnels la désignent comme la norme de pratique et attendent de leurs membres qu'ils l'appliquent; elle a préséance sur les autres documents québécois portant sur la vaccination. Le contenu est produit par le groupe de travail sur l'acte vaccinal et entériné par le Comité sur l'immunisation du Québec, puis mis à jour en continu dans sa version Web.",
+        "en": "The seventh edition of the Quebec Immunization Protocol governs vaccine delivery in the province. Quebec professional orders designate it as the practice standard and expect members to follow it; it takes precedence over other Quebec vaccination documents. Content is produced by the immunization working group and endorsed by the Quebec immunization committee, then updated continuously in its web version."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier la version courante du PIQ avant de trancher une question de calendrier ou d'admissibilité.",
+          "en": "Check the current PIQ version before deciding any schedule or eligibility question."
+        },
+        {
+          "fr": "En cas d'écart entre le PIQ et un feuillet local, le PIQ guide la conduite professionnelle.",
+          "en": "If a local handout conflicts with the PIQ, the PIQ guides professional conduct."
+        },
+        {
+          "fr": "Suivre la page des principales modifications pour repérer les changements récents.",
+          "en": "Follow the main modifications page to catch recent changes."
+        }
+      ],
+      "conditions": [
+        "vaccination",
+        "immunisation",
+        "norme de pratique",
+        "protocole"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2024-08-08",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "le PIQ est reconnu par les ordres professionnels comme étant la norme de pratique professionnelle au Québec",
+      "citations": [
+        {
+          "id": "piq-intro",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "Protocole d'immunisation du Québec (PIQ) – Introduction",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/protocole-d-immunisation-du-quebec-piq",
+          "publishedDate": "2024-08-08"
+        },
+        {
+          "id": "piq-mods",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Principales modifications",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/",
+          "publishedDate": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "piq-schedule-free-access",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Calendrier régulier, vaccins gratuits et rattrapage vaccinal",
+        "en": "Routine schedule, publicly funded vaccines, and catch-up"
+      },
+      "summary": {
+        "fr": "Le calendrier régulier couvre l'ensemble des personnes vivant au Québec, et des doses additionnelles s'ajoutent selon une condition médicale, un milieu de vie ou une habitude de vie. Tous les vaccins du PQI sont gratuits. Certains vaccins recommandés par le CCNI ou le CIQ, comme ceux contre le zona et le VPH, ne sont pas financés par le Ministère : le vaccinateur doit néanmoins en informer les personnes visées. Pour un retard, on administre les doses manquantes en respectant les âges et intervalles minimaux, puis on reprend le calendrier régulier.",
+        "en": "The routine schedule covers everyone living in Quebec, with additional doses based on a medical condition, living setting, or lifestyle. All PQI vaccines are free. Some vaccines recommended by NACI or the Quebec committee, such as zoster and HPV, are not Ministry-funded: the vaccinator must still inform eligible people about them. For a lagging record, give the missing doses using minimum ages and intervals, then resume the routine schedule."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Distinguer la gratuité provinciale d'une recommandation clinique : un vaccin non financé peut rester indiqué.",
+          "en": "Separate public funding from clinical recommendation: an unfunded vaccine may still be indicated."
+        },
+        {
+          "fr": "Compter les doses valides à partir de l'âge minimal et des intervalles minimaux avant de conclure à une série complète.",
+          "en": "Count valid doses from minimum age and minimum intervals before calling a series complete."
+        },
+        {
+          "fr": "Après un rattrapage, revenir au calendrier régulier plutôt que de prolonger un schéma décalé.",
+          "en": "After catch-up, return to the routine schedule instead of extending an offset series."
+        },
+        {
+          "fr": "Documenter la décision partagée lorsque le vaccin est recommandé mais non couvert.",
+          "en": "Document shared decision-making when a vaccine is recommended but not covered."
+        }
+      ],
+      "conditions": [
+        "calendrier de vaccination",
+        "rattrapage vaccinal",
+        "gratuité",
+        "VPH",
+        "zona"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-04-30",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 180,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Tous les vaccins du PQI sont gratuits",
+      "citations": [
+        {
+          "id": "piq-calendrier",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Calendriers de vaccination (introduction)",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/",
+          "publishedDate": "2026-04-30"
+        },
+        {
+          "id": "piq-vaccins-list",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Liste des vaccins disponibles",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/",
+          "publishedDate": "2026-09-24"
+        }
+      ]
+    },
+    {
+      "id": "piq-injection-technique-multiple",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Injection intramusculaire : site, aiguille et injections multiples",
+        "en": "Intramuscular injection: site, needle choice, and multiple injections"
+      },
+      "summary": {
+        "fr": "Chez l'adolescent et l'adulte, le deltoïde est le point de choix; la face antérolatérale de la cuisse sert de solution de rechange si la masse musculaire est insuffisante. L'aiguille doit atteindre le muscle : sa longueur se choisit selon la voie, l'âge, le poids et la masse musculaire. L'injection se fait à 90 degrés, peau tendue, sans aspiration selon le PIQ. Chaque vaccin reçoit une seringue et une aiguille distinctes, sans mélange dans une même seringue; sur un même membre, les points sont séparés d'au moins 2,5 cm et les produits les plus douloureux passent en dernier.",
+        "en": "In adolescents and adults the deltoid is the preferred site; the anterolateral thigh is the fallback when muscle bulk is insufficient. The needle must reach muscle: length is chosen by route, age, weight, and muscle mass. Inject at 90 degrees with the skin stretched, without aspiration per the PIQ. Each vaccine gets its own syringe and needle, never mixed in one syringe; in the same limb, sites are at least 2.5 cm apart and the most painful products go last."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Préférer une aiguille plus longue plutôt que trop courte : une injection sous-cutanée accidentelle augmente les réactions locales.",
+          "en": "Prefer a longer needle over a short one: accidental subcutaneous injection increases local reactions."
+        },
+        {
+          "fr": "Noter quel vaccin a été injecté à quel endroit pour interpréter une réaction locale.",
+          "en": "Record which vaccine went where so a local reaction can be interpreted."
+        },
+        {
+          "fr": "Placer en dernier les vaccins reconnus comme plus douloureux (RZV, RRO, conjugué pneumococcique, VPH).",
+          "en": "Give the more painful vaccines last (RZV, MMR, pneumococcal conjugate, HPV)."
+        },
+        {
+          "fr": "Saisir chaque occasion : plusieurs vaccins peuvent être administrés lors d'une même visite.",
+          "en": "Seize every opportunity: several vaccines can be given at a single visit."
+        }
+      ],
+      "conditions": [
+        "administration intramusculaire",
+        "deltoïde",
+        "injection multiple",
+        "technique"
+      ],
+      "medications": [
+        "RZV (Shingrix)",
+        "RRO",
+        "Pneu-C-20",
+        "9vVPH"
+      ],
+      "relatedBillingActIds": [
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-12-02",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Les injections IM doivent être administrées à un angle de 90 degrés. La peau doit être tendue (entre le pouce et l'index) au moment de l'administration.",
+      "citations": [
+        {
+          "id": "cig-admin",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Méthodes d'administration des vaccins",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-1-information-cle-immunisation/page-8-methodes-administration-vaccins.html",
+          "publishedDate": "2026-12-02"
+        },
+        {
+          "id": "piq-admin",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Administration des produits immunisants",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/",
+          "publishedDate": "2019-09-27"
+        }
+      ]
+    },
+    {
+      "id": "post-vaccination-observation",
+      "sourceId": "canadian-immunization-guide",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Observation après vaccination : au moins quinze minutes",
+        "en": "Observation after vaccination: at least fifteen minutes"
+      },
+      "summary": {
+        "fr": "La personne vaccinée reste en observation au moins 15 minutes; une période de 30 minutes est préférable lorsqu'on redoute une réaction. Il faut la dissuader de conduire ou de monter un escalier immédiatement et lui expliquer quoi signaler. Les malaises bénins (douleur locale, fièvre) peuvent être soulagés par acétaminophène ou ibuprofène, sans preuve qu'un antipyrétique prévienne les convulsions fébriles. Tout événement inhabituel est déclaré au système de surveillance des effets secondaires.",
+        "en": "Vaccinated people stay under observation for at least 15 minutes; 30 minutes is preferable when a reaction is a concern. Advise against driving or climbing stairs right away and explain what to report. Mild events (local pain, fever) can be managed with acetaminophen or ibuprofen, with no evidence that antipyretics prevent febrile seizures. Any unusual event is reported to the adverse event surveillance system."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ajuster la durée d'observation au niveau de risque perçu plutôt que de la raccourcir pour gagner du temps.",
+          "en": "Scale observation time to perceived risk rather than shortening it to save time."
+        },
+        {
+          "fr": "Rester à portée de voix et prévoir un accompagnateur lorsque la personne quitte rapidement la pharmacie.",
+          "en": "Stay within earshot and arrange a companion when someone leaves the pharmacy quickly."
+        },
+        {
+          "fr": "Consigner la durée d'observation et les conseils donnés au dossier.",
+          "en": "Document observation duration and advice given in the record."
+        }
+      ],
+      "conditions": [
+        "observation post-vaccinale",
+        "malaise vagal",
+        "effets secondaires",
+        "surveillance"
+      ],
+      "relatedBillingActIds": [
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-12-02",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Les personnes vaccinées doivent demeurer en observation pendant au moins 15 minutes après la vaccination, mais une période de 30 minutes est préférable",
+      "citations": [
+        {
+          "id": "cig-observation",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Méthodes d'administration des vaccins",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-1-information-cle-immunisation/page-8-methodes-administration-vaccins.html",
+          "publishedDate": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "anaphylaxis-epinephrine-protocol",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Anaphylaxie : adrénaline intramusculaire sans délai et appel au 911",
+        "en": "Anaphylaxis: immediate intramuscular epinephrine and a 911 call"
+      },
+      "summary": {
+        "fr": "L'anaphylaxie se distingue d'une simple syncope vasovagale, d'une crise d'anxiété ou d'un spasme du sanglot. L'adrénaline est le traitement de première ligne : 0,01 mL/kg d'une solution 1:1 000 par voie intramusculaire, sans dépasser 0,5 mL, injectée à distance du site vaccinal ou à au moins 2,5 cm. En l'absence d'amélioration, la dose est reprise à un autre point toutes les 5 à 15 minutes. Il faut appeler une ambulance, ne jamais laisser la personne seule, surveiller les signes vitaux et documenter l'événement.",
+        "en": "Anaphylaxis must be told apart from simple vasovagal syncope, an anxiety reaction, or a breath-holding spell. Epinephrine is first-line: 0.01 mL/kg of a 1:1,000 solution intramuscularly, capped at 0.5 mL, injected away from the vaccine site or at least 2.5 cm from it. If there is no improvement, repeat at another site every 5 to 15 minutes. Call an ambulance, never leave the person alone, monitor vital signs, and document the event."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas retarder l'adrénaline par crainte d'une injection inappropriée : le risque d'attendre dépasse celui d'agir.",
+          "en": "Do not delay epinephrine for fear of an unnecessary injection: the risk of waiting exceeds that of acting."
+        },
+        {
+          "fr": "Vérifier la trousse avant chaque séance et au moins chaque semaine, sans préparer de seringue à l'avance.",
+          "en": "Check the kit before every session and at least weekly, without pre-drawing a syringe."
+        },
+        {
+          "fr": "Privilégier les ampoules d'adrénaline aux auto-injecteurs pour ajuster la dose à l'âge et au poids.",
+          "en": "Prefer epinephrine ampoules over auto-injectors to match dose to age and weight."
+        },
+        {
+          "fr": "Composer le 911 et organiser le transfert hospitalier même en cas de réponse favorable.",
+          "en": "Call 911 and arrange hospital transfer even after a favourable response."
+        }
+      ],
+      "conditions": [
+        "anaphylaxie",
+        "adrénaline",
+        "urgence",
+        "vaccination"
+      ],
+      "medications": [
+        "adrénaline 1:1000"
+      ],
+      "relatedBillingActIds": [
+        "administration-urgence",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2018-09-28",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Administrer 0,01 ml/kg (maximum 0,5 ml) d'adrénaline 1:1 000 par voie IM.",
+      "citations": [
+        {
+          "id": "piq-anaphylaxie",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Protocole d'intervention dans le cas d'anaphylaxie en milieu non hospitalier",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-urgences-liees-a-la-vaccination/protocole-d-intervention-dans-le-cas-d-anaphylaxie-en-milieu-non-hospitalier/",
+          "publishedDate": "2018-09-28"
+        },
+        {
+          "id": "piq-urgences",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Urgences liées à la vaccination",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-urgences-liees-a-la-vaccination/",
+          "publishedDate": "2018-04-30"
+        }
+      ]
+    },
+    {
+      "id": "vaccine-cold-chain-governance",
+      "sourceId": "phac-vaccine-storage",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Chaîne de froid : cadre fédéral 2026 et responsabilités locales",
+        "en": "Cold chain: 2026 federal framework and local responsibilities"
+      },
+      "summary": {
+        "fr": "Les lignes directrices nationales publiées en 2026 par l'ASPC remplacent la version de 2015 et portent sur la conservation, la préparation, le transport, le suivi des températures et la conduite à tenir en cas d'incident. Une exposition hors plage, une lumière inappropriée, une panne ou un bris de transport peut réduire la puissance d'un vaccin. Au Québec, le PIQ demande des procédures écrites pour les activités courantes et d'urgence, la désignation d'un répondant en gestion des vaccins, et une décision encadrée sur l'usage des produits après un bris.",
+        "en": "The national guidelines published by PHAC in 2026 replace the 2015 version and cover storage, handling, transport, monitoring, and incident management. Out-of-range temperature, inappropriate light, equipment failure, or transport disruption can reduce vaccine potency. In Quebec, the PIQ requires written procedures for routine and emergency activities, a designated vaccine management responder, and a governed decision on using product after a breach."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas remettre un vaccin en circulation après un bris sans validation par le répondant ou l'autorité régionale.",
+          "en": "Do not return vaccine to service after a breach without validation by the responder or regional authority."
+        },
+        {
+          "fr": "Tenir des relevés de température continus et conserver les preuves en cas d'incident.",
+          "en": "Keep continuous temperature records and preserve evidence if an incident occurs."
+        },
+        {
+          "fr": "Former tout le personnel qui manipule ou administre des vaccins aux procédures écrites.",
+          "en": "Train everyone who handles or administers vaccines on the written procedures."
+        }
+      ],
+      "conditions": [
+        "chaîne de froid",
+        "entreposage",
+        "température",
+        "gestion des vaccins"
+      ],
+      "publishedDate": "2026-09-28",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "L'exposition à des températures en dehors des plages recommandées, une exposition inappropriée à la lumière, des pannes d'équipement [...] peuvent réduire la puissance des vaccins",
+      "citations": [
+        {
+          "id": "phac-storage",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Lignes directrices nationales sur l'entreposage et la manipulation des vaccins : Pour les vaccinateurs 2026",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vaccins-immunisation/lignes-directrices-nationales-entreposage-manipulation-vaccins-vaccinateurs.html",
+          "publishedDate": "2026-09-28"
+        },
+        {
+          "id": "piq-cold",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Gestion des vaccins",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-gestion-des-vaccins/",
+          "publishedDate": "2026-06-30"
+        }
+      ]
+    },
+    {
+      "id": "naci-influenza-2026-2027",
+      "sourceId": "naci-influenza",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Vaccination antigrippale 2026-2027 : offre annuelle dès six mois",
+        "en": "2026-2027 influenza vaccination: annual offer from six months of age"
+      },
+      "summary": {
+        "fr": "Le CCNI maintient son avis : le vaccin antigrippal est offert chaque année à toute personne de six mois et plus sans contre-indication. Certains groupes passent en priorité, notamment les jeunes enfants, les personnes atteintes de maladie chronique, les personnes enceintes, les aînés, les résidents d'établissements, le personnel soignant et les contacts familiaux de personnes à haut risque. La vaccination au début de l'automne procure une protection qui couvre la majorité de la saison; aucun changement majeur d'horaire n'est jugé justifié et la couverture demeure le facteur déterminant.",
+        "en": "NACI keeps its advice: influenza vaccine is offered yearly to everyone aged six months and older without a contraindication. Priority groups include young children, people with chronic disease, pregnant people, older adults, facility residents, health workers, and household contacts of high-risk people. Early-autumn vaccination provides protection across most of the season; no major schedule change is judged justified and coverage remains the deciding factor."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Offrir le vaccin à chaque saison, même à une personne déjà vaccinée l'an dernier.",
+          "en": "Offer vaccination every season, even to someone vaccinated last year."
+        },
+        {
+          "fr": "Viser tôt l'automne plutôt que d'attendre un hypothétique moment optimal.",
+          "en": "Aim for early autumn instead of waiting for a hypothetical optimal moment."
+        },
+        {
+          "fr": "Rappeler que le vaccin saisonnier ne protège pas contre le H5N1, mais réduit le risque de co-infection.",
+          "en": "Note that the seasonal vaccine does not protect against H5N1 but lowers co-infection risk."
+        },
+        {
+          "fr": "Revoir les contre-indications et précautions dans le chapitre courant du Guide canadien d'immunisation.",
+          "en": "Review contraindications and precautions in the current Canadian Immunization Guide chapter."
+        }
+      ],
+      "conditions": [
+        "influenza",
+        "grippe",
+        "vaccination annuelle",
+        "H5N1"
+      ],
+      "relatedProtocolIds": [
+        "pl31-influenza-prophylaxie-contacts",
+        "pl31-influenza-traitement-risque"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-09-03",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 120,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "le vaccin antigrippal devrait être offert chaque année à toute personne âgée de six mois ou plus qui ne présente pas de contrindication au vaccin",
+      "citations": [
+        {
+          "id": "naci-flu-2026",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Résumé de la déclaration du CCNI sur la vaccination antigrippale pour la saison 2026-2027",
+          "url": "https://www.canada.ca/fr/sante-publique/services/rapports-publications/releve-maladies-transmissibles-canada-rmtc/numero-mensuel/2026-52/numero-9-septembre-2026/resume-declaration-ccni-vaccination-antigrippale-saison-2026-2027.html",
+          "publishedDate": "2026-09-03"
+        },
+        {
+          "id": "naci-index",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Comité consultatif national de l'immunisation (CCNI) : déclarations et publications",
+          "url": "https://www.canada.ca/fr/sante-publique/services/immunisation/comite-consultatif-national-immunisation-ccni.html",
+          "publishedDate": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "naci-rsv-adults",
+      "sourceId": "naci-rsv",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "VRS chez l'adulte : une dose unique selon l'âge et le risque",
+        "en": "RSV in adults: a single dose based on age and risk"
+      },
+      "summary": {
+        "fr": "Une dose unique de vaccin contre le VRS est recommandée pour les personnes de 75 ans et plus, ainsi que pour celles de 65 à 74 ans qui présentent un risque accru de maladie grave. Les adultes de 18 à 64 ans à risque accru qui ne relèvent pas d'un programme public peuvent envisager la vaccination après discussion. Les produits disponibles comprennent le VRSpreF, le VRSpreF3 dès 50 ans et l'ARNm-1345. La protection observée se maintient au moins trois ans; il ne s'agit pas d'une dose annuelle.",
+        "en": "A single RSV vaccine dose is recommended for people aged 75 and older and for those aged 65 to 74 at increased risk of severe disease. Adults aged 18 to 64 at increased risk who fall outside public programs may consider vaccination after discussion. Available products include RSVpreF, RSVpreF3 from age 50, and mRNA-1345. Observed protection lasts at least three years; this is not an annual dose."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Distinguer la recommandation populationnelle de la couverture provinciale avant de promettre la gratuité.",
+          "en": "Separate the population recommendation from provincial coverage before promising a free vaccine."
+        },
+        {
+          "fr": "Administrer la dose juste avant la saison du VRS pour un effet optimal.",
+          "en": "Give the dose just before RSV season for best effect."
+        },
+        {
+          "fr": "Ne pas répéter la dose chaque année en l'absence de nouvelle recommandation.",
+          "en": "Do not repeat the dose yearly without a new recommendation."
+        },
+        {
+          "fr": "Vérifier les critères de risque élevé dans la liste courante du CCNI.",
+          "en": "Check high-risk criteria against the current NACI list."
+        }
+      ],
+      "conditions": [
+        "VRS",
+        "virus respiratoire syncytial",
+        "adulte âgé",
+        "immunodépression"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-04-10",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 180,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Une seule dose du vaccin contre le VRS est recommandée chez les personnes de 65 à 74 ans qui présentent un risque accru de maladie sévère liée au VRS",
+      "citations": [
+        {
+          "id": "naci-rsv-adults",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Résumé de la déclaration du CCNI du 10 avril 2026 sur les vaccins contre le VRS chez les adultes âgés et à risque élevé",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vaccins-immunisation/comite-consultatif-national-immunisation-resume-recommandations-mises-jour-vaccins-virus-respiratoire-syncytial-chez-adultes-ages-risque-eleve-maladie-grave-vrs.html",
+          "publishedDate": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "naci-pneumococcus-adults",
+      "sourceId": "naci-pneumococcus",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Pneumocoque chez l'adulte : une dose de Pneu-C-20 ou Pneu-C-21",
+        "en": "Pneumococcus in adults: one dose of Pneu-C-20 or Pneu-C-21"
+      },
+      "summary": {
+        "fr": "Une dose de Pneu-C-20 ou de Pneu-C-21 est offerte à l'ensemble des adultes de 65 ans et plus, sans égard à l'antécédent de Pneu-C-13, de Pneu-C-15 ou de Pneu-P-23. Chez une personne déjà vaccinée, on attend au moins un an après la dernière dose, mais un intervalle de huit semaines peut se justifier si un traitement immunosuppresseur approche. Les adultes de 18 ans et plus porteurs de facteurs de risque reçoivent aussi une dose. On ne répète pas une dose de même valence.",
+        "en": "One dose of Pneu-C-20 or Pneu-C-21 is offered to all adults aged 65 and older, regardless of prior Pneu-C-13, Pneu-C-15, or Pneu-P-23. For someone already vaccinated, wait at least one year after the last dose, though eight weeks may be justified if immunosuppressive therapy is imminent. Adults aged 18 and older with risk factors also receive one dose. A same-valence dose is not repeated."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Une seule dose conjuguée de valence élevée suffit chez l'adulte, sans rappel de même valence.",
+          "en": "One high-valence conjugate dose suffices in adults, with no same-valence booster."
+        },
+        {
+          "fr": "Anticiper l'immunosuppression pour raccourcir l'intervalle à huit semaines.",
+          "en": "Anticipate immunosuppression to shorten the interval to eight weeks."
+        },
+        {
+          "fr": "Informer les personnes immunodéprimées du risque de septicémie fulminante malgré la vaccination.",
+          "en": "Tell immunocompromised people about fulminant sepsis risk despite vaccination."
+        },
+        {
+          "fr": "Consigner la valence déjà reçue pour éviter les doublons.",
+          "en": "Record which valence was already given to avoid duplication."
+        }
+      ],
+      "conditions": [
+        "pneumocoque",
+        "infection invasive à pneumocoque",
+        "adulte",
+        "immunodépression"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2024-11-15",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Une (1) dose de Pneu-C-20 ou Pneu-C-21 devrait être proposée à tous les adultes de 65 ans et plus, quel que soit leur statut vaccinal",
+      "citations": [
+        {
+          "id": "naci-pneu",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Résumé : Recommandations sur l'utilisation des vaccins contre le pneumocoque chez les adultes, y compris le PNEU-C-21",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vaccins-immunisation/comite-consultatif-national-immunisation-resume-recommandations-utilisation-vaccins-pneumocoque-adultes-pneu-c-21.html",
+          "publishedDate": "2024-11-15"
+        }
+      ]
+    },
+    {
+      "id": "naci-zoster-immunocompromised",
+      "sourceId": "naci-zoster",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Zona : deux doses de vaccin recombinant, y compris chez l'immunodéprimé",
+        "en": "Herpes zoster: two recombinant vaccine doses, including in immunocompromised people"
+      },
+      "summary": {
+        "fr": "Le vaccin recombinant contre le zona est le seul vaccin contre le zona encore autorisé au Canada depuis le retrait du vaccin vivant en 2023. Il s'administre en deux doses intramusculaires espacées de deux à six mois. La vaccination est recommandée dès 50 ans et dès 18 ans chez les personnes immunodéprimées. Chez ces dernières, la deuxième dose peut être donnée après quatre semaines et la série devrait être complétée au moins 14 jours avant un traitement immunosuppresseur. Un antécédent de zona ou de vaccin vivant impose un délai d'au moins un an.",
+        "en": "The recombinant zoster vaccine is the only zoster vaccine still licensed in Canada since the live vaccine was withdrawn in 2023. It is given as two intramuscular doses two to six months apart. Vaccination is recommended from age 50 and from age 18 in immunocompromised people. In the latter, the second dose may be given after four weeks and the series should be completed at least 14 days before immunosuppressive therapy. Prior zoster or prior live vaccine requires a wait of at least one year."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Planifier la série avant l'introduction d'un immunosuppresseur plutôt que pendant le nadir.",
+          "en": "Plan the series before starting an immunosuppressant, not during the nadir."
+        },
+        {
+          "fr": "Utiliser l'intervalle minimal de quatre semaines seulement lorsque la rapidité est cliniquement utile.",
+          "en": "Use the four-week minimum interval only when speed is clinically useful."
+        },
+        {
+          "fr": "Expliquer que le vaccin réduit le zona et la névralgie post-zostérienne sans les éliminer complètement.",
+          "en": "Explain that the vaccine reduces zoster and post-herpetic neuralgia without eliminating them."
+        }
+      ],
+      "conditions": [
+        "zona",
+        "herpès zoster",
+        "névralgie post-zostérienne",
+        "immunodépression"
+      ],
+      "medications": [
+        "RZV (Shingrix)"
+      ],
+      "relatedProtocolIds": [
+        "pl31-zona"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2025-05-14",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Chez les personnes qui sont ou seront exposées à un risque accru de zona [...] la deuxième dose peut être administrée à un intervalle minimal de 4 semaines ou plus après la première dose.",
+      "citations": [
+        {
+          "id": "naci-zona",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Résumé : Recommandations mises à jour sur la vaccination contre le zona chez les adultes immunodéprimés",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vaccins-immunisation/comite-consultatif-national-immunisation-resume-recommandations-mises-jour-vaccination-zona-adultes-immunodeprimes.html",
+          "publishedDate": "2025-05-14"
+        }
+      ]
+    },
+    {
+      "id": "ccvi-hpv-schedule",
+      "sourceId": "canadian-immunization-guide",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "VPH : calendrier du vaccin 9-valent simplifié selon l'âge",
+        "en": "HPV: age-based 9-valent vaccine schedule"
+      },
+      "summary": {
+        "fr": "Le vaccin 9-valent contre le VPH s'administre en une dose chez les personnes de 9 à 20 ans, un schéma à deux doses restant possible au cas par cas. De 21 à 26 ans, deux doses sont prévues à au moins 24 semaines d'intervalle. À partir de 27 ans, deux doses peuvent être proposées après une décision partagée. Les personnes immunodéprimées ou vivant avec le VIH reçoivent trois doses aux mois 0, 2 et 6. Le vaccin peut être offert pendant la grossesse et n'a aucun effet thérapeutique sur une infection déjà présente.",
+        "en": "The 9-valent HPV vaccine is given as one dose in people aged 9 to 20, with a two-dose schedule still possible case by case. From 21 to 26, two doses are scheduled at least 24 weeks apart. From age 27, two doses may be offered after shared decision-making. Immunocompromised people and those living with HIV receive three doses at months 0, 2, and 6. The vaccine may be offered during pregnancy and has no therapeutic effect on an existing infection."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vacciner avant l'exposition au VPH pour maximiser le bénéfice.",
+          "en": "Vaccinate before HPV exposure to maximize benefit."
+        },
+        {
+          "fr": "Réserver le schéma à trois doses aux personnes immunodéprimées ou vivant avec le VIH.",
+          "en": "Reserve the three-dose series for immunocompromised people or those living with HIV."
+        },
+        {
+          "fr": "Ne pas exiger de test de grossesse avant d'offrir le vaccin.",
+          "en": "Do not require a pregnancy test before offering the vaccine."
+        },
+        {
+          "fr": "Rappeler que le vaccin ne traite pas les lésions ou infections déjà installées.",
+          "en": "Remind people the vaccine does not treat established lesions or infection."
+        }
+      ],
+      "conditions": [
+        "VPH",
+        "papillomavirus humain",
+        "condylomes",
+        "cancer du col"
+      ],
+      "medications": [
+        "9vVPH"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-08-05",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Les personnes âgées de 9 à 20 ans, sauf si immunodéprimés, devraient recevoir une (1) dose de vaccin 9vVPH.",
+      "citations": [
+        {
+          "id": "cig-hpv",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccins contre le virus du papillome humain (VPH)",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-9-vaccin-contre-virus-papillome-humain.html",
+          "publishedDate": "2026-08-05"
+        }
+      ]
+    },
+    {
+      "id": "sti-guideline-framework",
+      "sourceId": "phac-sti-guidelines",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Lignes directrices canadiennes sur les ITSS : portée et limites",
+        "en": "Canadian STI guidelines: scope and limits"
+      },
+      "summary": {
+        "fr": "Les guides de l'ASPC sur les ITSS remplacent les anciennes lignes directrices canadiennes et couvrent le dépistage, le diagnostic et le traitement des infections d'importance nationale. Ils ne remplacent ni les exigences légales et politiques provinciales ni les lignes directrices professionnelles locales, qui peuvent différer selon l'épidémiologie. Chaque recommandation thérapeutique porte un indicateur de niveau et de qualité des données probantes. Les déclarations du CCN-ITSS, notamment sur la doxycycline prophylactique, complètent ces guides.",
+        "en": "PHAC STI guides replace the older Canadian STI guidelines and cover screening, diagnosis, and treatment of nationally important infections. They do not replace provincial legal and policy requirements or local professional guidelines, which may differ with epidemiology. Each treatment recommendation carries a strength and quality-of-evidence rating. CCN-ITSS statements, including on prophylactic doxycycline, complement these guides."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Lire le grade de preuve avant d'appliquer une recommandation à un cas atypique.",
+          "en": "Read the evidence grade before applying a recommendation to an atypical case."
+        },
+        {
+          "fr": "Vérifier les règles québécoises de déclaration et de couverture avant de conclure.",
+          "en": "Check Quebec reporting and coverage rules before concluding."
+        },
+        {
+          "fr": "Considérer le guide comme un socle national à adapter au contexte local.",
+          "en": "Treat the guide as a national baseline to adapt locally."
+        }
+      ],
+      "conditions": [
+        "ITSS",
+        "infections transmissibles sexuellement",
+        "lignes directrices",
+        "santé publique"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2026-09-17",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Ces guides remplacent les Lignes directrices canadiennes sur les infections transmissibles sexuellement.",
+      "citations": [
+        {
+          "id": "phac-sti-index",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Infections transmissibles sexuellement et par le sang : guides à l'intention des professionnels de la santé",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes.html",
+          "publishedDate": "2026-09-17"
+        }
+      ]
+    },
+    {
+      "id": "chlamydia-doxycycline-first-line",
+      "sourceId": "phac-sti-guidelines",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Chlamydia : doxycycline pendant sept jours en première intention",
+        "en": "Chlamydia: seven days of doxycycline as first-line therapy"
+      },
+      "summary": {
+        "fr": "Pour une infection anogénitale ou conjonctivale à Chlamydia trachomatis, la doxycycline 100 mg par voie orale deux fois par jour pendant sept jours est le schéma privilégié. L'azithromycine 1 g en dose unique demeure une option, utile lorsque l'observance est incertaine. En grossesse ou en allaitement, l'azithromycine en dose unique est retenue. Le lymphogranulome vénérien exige 21 jours de doxycycline. L'abstinence avec barrière se poursuit jusqu'à la fin du traitement et sept jours après une dose unique; un dépistage de réinfection est prévu trois mois plus tard.",
+        "en": "For anogenital or conjunctival Chlamydia trachomatis infection, doxycycline 100 mg orally twice daily for seven days is preferred. Azithromycin 1 g as a single dose remains an option, useful when adherence is uncertain. In pregnancy or lactation, single-dose azithromycin is used. Lymphogranuloma venereum requires 21 days of doxycycline. Barrier-protected abstinence continues until treatment completion and seven days after a single dose; rescreening for reinfection is scheduled three months later."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Choisir la doxycycline par défaut et réserver l'azithromycine aux situations où l'observance pose problème.",
+          "en": "Default to doxycycline and reserve azithromycin for adherence concerns."
+        },
+        {
+          "fr": "Ne pas prescrire de doxycycline ni de quinolone pendant la grossesse ou l'allaitement.",
+          "en": "Avoid doxycycline and quinolones during pregnancy or lactation."
+        },
+        {
+          "fr": "Traiter la gonorrhée en même temps si elle n'a pas été exclue par un test négatif.",
+          "en": "Treat gonorrhea concurrently when it has not been excluded by a negative test."
+        }
+      ],
+      "conditions": [
+        "chlamydia",
+        "lymphogranulome vénérien",
+        "urétrite",
+        "cervicite"
+      ],
+      "medications": [
+        "doxycycline",
+        "azithromycine",
+        "érythromycine"
+      ],
+      "relatedProtocolIds": [
+        "pl31-gonorrhee-chlamydia"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "prescription-preventive"
+      ],
+      "publishedDate": "2025-11-27",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Doxycycline 100 mg PO BID pendant 7 jours [A-I]",
+      "citations": [
+        {
+          "id": "phac-chlamydia",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide sur la Chlamydia et LGV : informations importantes et ressources",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/chlamydia-lgv.html",
+          "publishedDate": "2025-11-27"
+        },
+        {
+          "id": "phac-chlamydia-tx",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide sur la Chlamydia et LGV : traitement et suivi",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/chlamydia-lgv/traitement-suivi.html",
+          "publishedDate": "2022-04-28"
+        }
+      ]
+    },
+    {
+      "id": "gonorrhea-ceftriaxone-single-dose",
+      "sourceId": "phac-sti-guidelines",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Gonorrhée : ceftriaxone 500 mg intramusculaire en dose unique",
+        "en": "Gonorrhea: single-dose ceftriaxone 500 mg intramuscularly"
+      },
+      "summary": {
+        "fr": "L'infection gonococcique non compliquée de l'adulte et de l'adolescent de 10 ans ou plus se traite par ceftriaxone 500 mg par voie intramusculaire en une seule dose, en monothérapie. Si la chlamydia n'a pas été exclue, un traitement concomitant est recommandé. Un test de contrôle est prévu pour tous les sites positifs, par culture au moins trois jours après la fin du traitement ou par amplification des acides nucléiques après trois à quatre semaines. Un nouveau dépistage est conseillé six mois plus tard en raison du risque de réinfection.",
+        "en": "Uncomplicated gonococcal infection in adults and adolescents aged 10 or older is treated with a single 500 mg intramuscular dose of ceftriaxone as monotherapy. If chlamydia has not been excluded, concurrent treatment is recommended. A test of cure is planned for every positive site, by culture at least three days after treatment or by nucleic acid amplification after three to four weeks. Repeat screening is advised six months later because of reinfection risk."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas ajouter systématiquement l'azithromycine à la ceftriaxone : la monothérapie est la norme actuelle.",
+          "en": "Do not routinely add azithromycin to ceftriaxone: monotherapy is the current standard."
+        },
+        {
+          "fr": "Reconnaître qu'une allergie à la pénicilline médiée par les IgE ne contre-indique pas la ceftriaxone, alors qu'une allergie aux céphalosporines l'exclut.",
+          "en": "Recognize that IgE-mediated penicillin allergy does not contraindicate ceftriaxone, while cephalosporin allergy does."
+        },
+        {
+          "fr": "Prévoir l'accès à l'adrénaline si une réaction médiée par les IgE survient après l'injection.",
+          "en": "Ensure epinephrine is available if an IgE-mediated reaction follows the injection."
+        }
+      ],
+      "conditions": [
+        "gonorrhée",
+        "Neisseria gonorrhoeae",
+        "urétrite",
+        "cervicite"
+      ],
+      "medications": [
+        "ceftriaxone",
+        "céfixime",
+        "azithromycine"
+      ],
+      "relatedProtocolIds": [
+        "pl31-gonorrhee-chlamydia"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "prescription-preventive"
+      ],
+      "publishedDate": "2026-06-04",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Ceftriaxone 500 mg IM en une seule dose (monothérapie)",
+      "citations": [
+        {
+          "id": "phac-gono-tx",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide sur la gonorrhée : traitement et suivi",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/gonorhee/traitement-suivi.html",
+          "publishedDate": "2026-06-04"
+        }
+      ]
+    },
+    {
+      "id": "syphilis-benzathine-penicillin",
+      "sourceId": "phac-sti-guidelines",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Syphilis : benzathine pénicilline G selon le stade",
+        "en": "Syphilis: benzathine penicillin G by stage"
+      },
+      "summary": {
+        "fr": "La syphilis primaire, secondaire et latente précoce se traite par une dose unique de 2,4 millions d'unités de benzathine pénicilline G par voie intramusculaire. La syphilis latente tardive, cardiovasculaire ou gommeuse exige la même dose chaque semaine pendant trois semaines. En cas d'allergie à la pénicilline, la doxycycline 100 mg deux fois par jour pendant 28 jours est une option après avoir envisagé une désensibilisation. Pendant la grossesse, seule la pénicilline convient. Il faut prévenir de la réaction de Jarisch-Herxheimer et prévoir un suivi sérologique.",
+        "en": "Primary, secondary, and early latent syphilis are treated with a single 2.4 million unit intramuscular dose of benzathine penicillin G. Late latent, cardiovascular, or gummatous syphilis requires the same dose weekly for three weeks. With penicillin allergy, doxycycline 100 mg twice daily for 28 days is an option after considering desensitization. In pregnancy, only penicillin is adequate. Warn about the Jarisch-Herxheimer reaction and arrange serologic follow-up."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier et documenter les traitements antérieurs avant d'ajouter une cure, pour éviter les doubles expositions.",
+          "en": "Verify and document prior treatment before adding a course, to avoid double exposure."
+        },
+        {
+          "fr": "Ne pas utiliser une pénicilline à action brève : elle ne guérit pas la syphilis.",
+          "en": "Do not substitute a short-acting penicillin: it does not cure syphilis."
+        },
+        {
+          "fr": "Expliquer la réaction fébrile possible dans les heures suivant l'injection plutôt que de la laisser surprendre.",
+          "en": "Explain the possible febrile reaction in the hours after injection rather than letting it surprise the person."
+        },
+        {
+          "fr": "Orienter vers une désensibilisation plutôt que vers un substitut chez la personne enceinte allergique.",
+          "en": "Refer for desensitization rather than a substitute in the pregnant person with allergy."
+        }
+      ],
+      "conditions": [
+        "syphilis",
+        "Treponema pallidum",
+        "grossesse",
+        "ulcération génitale"
+      ],
+      "medications": [
+        "benzathine pénicilline G",
+        "doxycycline"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "administration-urgence"
+      ],
+      "publishedDate": "2026-06-08",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Benzathine pénicilline G à action prolongée à raison d'une dose unique par voie intramusculaire (IM) de 2,4 millions d'unités",
+      "citations": [
+        {
+          "id": "phac-syphilis-tx",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide sur la syphilis : traitement et suivi",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/syphilis/traitement-suivi.html",
+          "publishedDate": "2026-06-08"
+        }
+      ]
+    },
+    {
+      "id": "genital-herpes-episodic-suppressive",
+      "sourceId": "phac-sti-guidelines",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Herpès génital : traitement épisodique ou suppressif",
+        "en": "Genital herpes: episodic or suppressive therapy"
+      },
+      "summary": {
+        "fr": "Le traitement repose sur l'aciclovir, le famciclovir ou le valaciclovir par voie orale. Lors d'un premier épisode, il doit commencer dans les trois à sept jours suivant l'apparition des symptômes, pour une durée de cinq à dix jours selon le produit et le tableau. Un traitement suppressif quotidien est recommandé en cas de récurrences fréquentes, plus de six par année, ou très symptomatiques, et peut réduire la transmission. En grossesse, un premier épisode au troisième trimestre oriente vers la césarienne, et une suppression peut débuter à la 36e semaine.",
+        "en": "Treatment relies on oral acyclovir, famciclovir, or valacyclovir. For a first episode it should start within three to seven days of symptom onset, for five to ten days depending on product and presentation. Daily suppressive therapy is recommended for frequent recurrences, more than six per year, or highly symptomatic ones, and can reduce transmission. In pregnancy, a first episode in the third trimester points to cesarean delivery, and suppression may start at week 36."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas attendre la confirmation de laboratoire pour amorcer un antiviral lors d'un premier épisode typique.",
+          "en": "Do not wait for laboratory confirmation to start an antiviral in a typical first episode."
+        },
+        {
+          "fr": "Expliquer que la notification aux partenaires n'est pas une mesure de santé publique exigée pour l'herpès génital.",
+          "en": "Explain that partner notification is not a required public health measure for genital herpes."
+        },
+        {
+          "fr": "Discuter du bénéfice du traitement suppressif chez la personne qui souhaite réduire le risque de transmission.",
+          "en": "Discuss the benefit of suppressive therapy for someone who wants to reduce transmission risk."
+        }
+      ],
+      "conditions": [
+        "herpès génital",
+        "virus herpès simplex",
+        "récurrence",
+        "grossesse"
+      ],
+      "medications": [
+        "aciclovir",
+        "valaciclovir",
+        "famciclovir"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "prescription-preventive"
+      ],
+      "publishedDate": "2021-12-09",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Un traitement suppressif quotidien peut aider à contrôler les signes et les symptômes, à améliorer la qualité de vie et à réduire la transmission du VHS.",
+      "citations": [
+        {
+          "id": "phac-hsv",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide sur l'herpès génital : informations importantes et ressources",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/virus-herpes-simplex.html",
+          "publishedDate": "2021-12-09"
+        }
+      ]
+    },
+    {
+      "id": "trichomoniasis-metronidazole",
+      "sourceId": "phac-sti-guidelines",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Trichomonose : métronidazole en dose unique ou sept jours",
+        "en": "Trichomoniasis: single-dose or seven-day metronidazole"
+      },
+      "summary": {
+        "fr": "Chez la personne non enceinte, la trichomonose se traite par métronidazole 2 g par voie orale en dose unique ou 500 mg deux fois par jour pendant sept jours. L'efficacité se situe entre 82 et 88 % et peut atteindre 95 % lorsque le partenaire est aussi traité. Le gel vaginal de métronidazole n'est pas efficace. En grossesse, la dose unique de 2 g soulage les symptômes, mais on ne traite pas une personne enceinte asymptomatique. Aucun test de contrôle n'est requis sans symptômes persistants.",
+        "en": "In non-pregnant people, trichomoniasis is treated with metronidazole 2 g orally as a single dose or 500 mg twice daily for seven days. Efficacy is 82 to 88 percent and can reach 95 percent when the partner is treated too. Intravaginal metronidazole gel is ineffective. In pregnancy, a single 2 g dose relieves symptoms, but asymptomatic pregnant people are not treated. No test of cure is needed without persistent symptoms."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Traiter le partenaire pour améliorer l'efficacité et réduire la réinfection.",
+          "en": "Treat the partner to improve efficacy and reduce reinfection."
+        },
+        {
+          "fr": "Éviter le gel vaginal, qui n'a pas sa place dans ce traitement.",
+          "en": "Avoid the vaginal gel, which has no role in this treatment."
+        },
+        {
+          "fr": "Vérifier les exigences locales de déclaration, variables selon la province.",
+          "en": "Check local reporting requirements, which vary by province."
+        }
+      ],
+      "conditions": [
+        "trichomonose",
+        "Trichomonas vaginalis",
+        "vaginite",
+        "écoulement vaginal"
+      ],
+      "medications": [
+        "métronidazole"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2021-12-09",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Métronidazole 2 g PO en dose unique [A-I]",
+      "citations": [
+        {
+          "id": "phac-vaginite",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide sur les syndromes associés aux ITS : vaginite",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/syndromes-associes-its/vaginite.html",
+          "publishedDate": "2021-12-09"
+        }
+      ]
+    },
+    {
+      "id": "bacterial-vaginosis-context",
+      "sourceId": "phac-sti-guidelines",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Vaginose bactérienne : la situer parmi les causes de pertes vaginales",
+        "en": "Bacterial vaginosis: placing it among causes of vaginal discharge"
+      },
+      "summary": {
+        "fr": "Parmi les causes infectieuses de pertes vaginales, la vaginose bactérienne arrive en tête chez les personnes en âge de procréer. Elle n'est pas considérée comme une ITSS, mais elle augmente le risque d'acquisition du VIH, du VPH et de la chlamydia. Le diagnostic repose sur un déséquilibre de la flore, avec cellules indicatrices, pH vaginal supérieur à 4,5 et diminution des lactobacilles. Le guide canadien sur la vaginite traite de la trichomonose et précise que la prise en charge de la vaginose et de la candidose n'y est pas abordée.",
+        "en": "Bacterial vaginosis is the most frequent infectious cause of vaginal discharge in reproductive-age people. It is not considered an STI, but it raises the risk of acquiring HIV, HPV, and chlamydia. Diagnosis rests on flora imbalance, with clue cells, vaginal pH above 4.5, and reduced lactobacilli. The Canadian vaginitis guide addresses trichomoniasis and states that management of bacterial vaginosis and candidiasis is not covered there."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Distinguer la vaginose de la trichomonose et de la candidose avant de choisir un traitement.",
+          "en": "Distinguish bacterial vaginosis from trichomoniasis and candidiasis before choosing treatment."
+        },
+        {
+          "fr": "Ne pas présenter la vaginose comme une infection transmissible sexuellement au patient.",
+          "en": "Do not present bacterial vaginosis to the patient as a sexually transmitted infection."
+        },
+        {
+          "fr": "Orienter la prise en charge vers le protocole québécois applicable plutôt que vers le guide ITSS.",
+          "en": "Direct management to the applicable Quebec protocol rather than the STI guide."
+        }
+      ],
+      "conditions": [
+        "vaginose bactérienne",
+        "pertes vaginales",
+        "pH vaginal",
+        "cellules indicatrices"
+      ],
+      "relatedProtocolIds": [
+        "pl67-vaginose-bacterienne"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2021-12-09",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "La VB est la cause infectieuse la plus fréquente de pertes vaginales chez les personnes en âge de procréer.",
+      "citations": [
+        {
+          "id": "phac-vaginite-bv",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide sur les syndromes associés aux ITS : vaginite",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/syndromes-associes-its/vaginite.html",
+          "publishedDate": "2021-12-09"
+        }
+      ]
+    },
+    {
+      "id": "partner-notification-empiric-treatment",
+      "sourceId": "phac-sti-guidelines",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Notification aux partenaires et traitement empirique des contacts",
+        "en": "Partner notification and empiric treatment of contacts"
+      },
+      "summary": {
+        "fr": "Pour la chlamydia comme pour la gonorrhée, la recherche des contacts est centrale. Les partenaires ayant eu un contact sexuel dans les 60 jours précédant l'apparition des symptômes, ou la date du prélèvement si le cas est asymptomatique, sont avisés, évalués, dépistés et traités empiriquement. Ce traitement s'applique sans attendre les résultats et peu importe l'examen. La période de traçabilité s'allonge dans certaines situations, par exemple lorsqu'un partenaire précédent doit être joint. Les autorités de santé publique peuvent soutenir ces démarches.",
+        "en": "For both chlamydia and gonorrhea, contact tracing is central. Partners with sexual contact in the 60 days before symptom onset, or before the specimen date if the case is asymptomatic, are notified, assessed, screened, and treated empirically. That treatment applies without waiting for results and regardless of examination findings. The lookback period extends in some situations, such as when an earlier partner must be reached. Public health authorities can support these steps."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas subordonner le traitement d'un contact à un résultat de laboratoire.",
+          "en": "Do not make a contact's treatment contingent on a laboratory result."
+        },
+        {
+          "fr": "Rappeler l'abstinence avec barrière jusqu'à la fin du traitement de tous les partenaires actuels.",
+          "en": "Reinforce barrier-protected abstinence until all current partners finish treatment."
+        },
+        {
+          "fr": "Documenter les partenaires informés sans inscrire de renseignements identifiants non nécessaires.",
+          "en": "Document which partners were informed without recording unnecessary identifying details."
+        }
+      ],
+      "conditions": [
+        "notification aux partenaires",
+        "chlamydia",
+        "gonorrhée",
+        "traitement empirique"
+      ],
+      "medications": [
+        "doxycycline",
+        "ceftriaxone"
+      ],
+      "relatedProtocolIds": [
+        "pl31-gonorrhee-chlamydia"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2026-06-04",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Le traitement empirique est indiqué peu importe les observations cliniques et sans attendre les résultats de tests de dépistage.",
+      "citations": [
+        {
+          "id": "phac-gono-partners",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide sur la gonorrhée : traitement et suivi",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/gonorhee/traitement-suivi.html",
+          "publishedDate": "2026-06-04"
+        },
+        {
+          "id": "phac-chlam-partners",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide sur la Chlamydia et LGV : traitement et suivi",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/chlamydia-lgv/traitement-suivi.html",
+          "publishedDate": "2022-04-28"
+        }
+      ]
+    },
+    {
+      "id": "hiv-prep-eligibility",
+      "sourceId": "phac-sti-guidelines",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "PPrE au VIH : à proposer à la demande et selon le risque évalué",
+        "en": "HIV PrEP: offer on request and according to assessed risk"
+      },
+      "summary": {
+        "fr": "La prophylaxie préexposition au VIH consiste en antirétroviraux oraux ou injectables pris de façon continue par une personne séronégative. Le guide de pratique clinique canadien de 2025 recommande de la prescrire aux adultes et aux adolescents qui la demandent, ainsi qu'aux personnes jugées à risque de contracter le VIH. Utilisée correctement et régulièrement, elle est très efficace. Les tests de départ et de suivi ainsi que la posologie détaillée figurent dans le guide et les monographies.",
+        "en": "HIV pre-exposure prophylaxis consists of oral or injectable antiretrovirals taken continuously by an HIV-negative person. The 2025 Canadian clinical practice guideline recommends prescribing it to adults and adolescents who request it and to people assessed as being at risk of acquiring HIV. Used correctly and consistently, it is highly effective. Baseline and follow-up testing and detailed dosing are found in the guideline and product monographs."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas exiger un facteur de risque « idéal » : une demande explicite suffit à ouvrir la discussion.",
+          "en": "Do not require an \"ideal\" risk factor: an explicit request is enough to open the discussion."
+        },
+        {
+          "fr": "Planifier les tests de départ et de suivi avant la première dispensation.",
+          "en": "Plan baseline and follow-up testing before the first dispensation."
+        },
+        {
+          "fr": "Réévaluer régulièrement la pertinence, car le risque évolue avec le temps.",
+          "en": "Reassess appropriateness regularly, since risk changes over time."
+        }
+      ],
+      "conditions": [
+        "VIH",
+        "PPrE",
+        "prévention",
+        "antirétroviraux"
+      ],
+      "medications": [
+        "ténofovir/emtricitabine",
+        "cabotégravir"
+      ],
+      "relatedProtocolIds": [
+        "pl67-prophylaxie-pre-exposition-vih"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive"
+      ],
+      "publishedDate": "2026-09-17",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "de prescrire la PPrE au VIH aux adultes et aux adolescents et adolescentes qui en font la demande",
+      "citations": [
+        {
+          "id": "phac-biomedical-prep",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide de prévention des ITSS : prévention biomédicale",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/guide-prevention-itss/biomedical.html",
+          "publishedDate": "2026-09-17"
+        },
+        {
+          "id": "phac-sti-index-prep",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Infections transmissibles sexuellement et par le sang : guides à l'intention des professionnels de la santé",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes.html",
+          "publishedDate": "2026-09-17"
+        }
+      ]
+    },
+    {
+      "id": "hiv-pep-72-hours",
+      "sourceId": "phac-sti-guidelines",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "PPE au VIH : 28 jours de traitement, à démarrer dans les 72 heures",
+        "en": "HIV PEP: 28 days of treatment, started within 72 hours"
+      },
+      "summary": {
+        "fr": "La prophylaxie postexposition au VIH est un traitement antirétroviral oral de 28 jours amorcé le plus tôt possible, et au plus tard dans les 72 heures suivant une exposition potentielle. Elle est recommandée après une exposition à risque modéré ou élevé. Au Canada, cette utilisation demeure hors indication pour les produits concernés, et les monographies fournissent les renseignements pharmacologiques. Une personne dont le risque se poursuit devrait ensuite être orientée vers la PPrE, avec les tests de départ et de suivi prévus.",
+        "en": "HIV post-exposure prophylaxis is a 28-day oral antiretroviral course started as soon as possible and no later than 72 hours after a potential exposure. It is recommended after moderate- or high-risk exposure. In Canada this remains off-label for the products involved, and monographs provide pharmacologic information. Someone whose risk continues should then be transitioned to PrEP, with the planned baseline and follow-up testing."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Traiter l'échéance de 72 heures comme une urgence clinique, sans attendre une consultation non urgente.",
+          "en": "Treat the 72-hour window as a clinical emergency, without waiting for a non-urgent consultation."
+        },
+        {
+          "fr": "Expliquer clairement le caractère hors indication de la PPE au Canada.",
+          "en": "Explain clearly that PEP is off-label in Canada."
+        },
+        {
+          "fr": "Prévoir la transition vers la PPrE si l'exposition risque de se répéter.",
+          "en": "Plan a transition to PrEP if exposure is likely to recur."
+        }
+      ],
+      "conditions": [
+        "VIH",
+        "PPE",
+        "exposition accidentelle",
+        "prévention"
+      ],
+      "medications": [
+        "antirétroviraux combinés"
+      ],
+      "relatedProtocolIds": [
+        "pl31-vih-post-exposition"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2026-09-17",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "amorcer un traitement antirétroviral oral de 28 jours dès que possible dans les 72 heures suivant une exposition potentielle",
+      "citations": [
+        {
+          "id": "phac-biomedical-pep",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide de prévention des ITSS : prévention biomédicale",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/guide-prevention-itss/biomedical.html",
+          "publishedDate": "2026-09-17"
+        }
+      ]
+    },
+    {
+      "id": "doxy-pep-targeted-prophylaxis",
+      "sourceId": "ccn-itss",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Doxy-PPE : 200 mg dans les 72 heures, pour des groupes ciblés",
+        "en": "Doxy-PEP: 200 mg within 72 hours for targeted groups"
+      },
+      "summary": {
+        "fr": "La prophylaxie postexposition par la doxycycline consiste en 200 mg par voie orale, en une seule prise, dans les 72 heures suivant une relation sans condom. Le CCN-ITSS suggère de l'offrir, au sein de services de prévention complets, aux femmes transgenres et aux hommes cisgenres qui ont des relations sexuelles avec des hommes (GBHARSAH, y compris gais et bisexuels) lorsqu'ils présentent un risque élevé d'ITS bactériennes. La recommandation est conditionnelle et la certitude des données modérée. L'usage doit être revu tous les trois à six mois, avec un dépistage du VIH, de la syphilis, de la chlamydia et de la gonorrhée aussi souvent que tous les trois mois.",
+        "en": "Doxycycline post-exposure prophylaxis is a single 200 mg oral dose taken within 72 hours of condomless sex. CCN-ITSS suggests offering it to cisgender gay, bisexual, and other men who have sex with men, and to transgender women at increased risk of bacterial STIs, within comprehensive prevention services. The recommendation is conditional and certainty of evidence moderate. Use should be reviewed every three to six months, with HIV, syphilis, chlamydia, and gonorrhea screening as often as every three months."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Cadrer la Doxy-PPE comme un complément, jamais comme un substitut au préservatif ou au dépistage.",
+          "en": "Frame doxy-PEP as an adjunct, never a substitute for condoms or screening."
+        },
+        {
+          "fr": "Tenir compte de la résistance à la tétracycline, qui limite le bénéfice contre la gonorrhée.",
+          "en": "Account for tetracycline resistance, which limits the gonorrhea benefit."
+        },
+        {
+          "fr": "Réévaluer l'indication à chaque trimestre, car le risque individuel change.",
+          "en": "Reassess the indication each quarter, since individual risk changes."
+        },
+        {
+          "fr": "Ne pas étendre la recommandation aux populations non étudiées sans avis spécialisé.",
+          "en": "Do not extend the recommendation to unstudied populations without specialist advice."
+        }
+      ],
+      "conditions": [
+        "Doxy-PPE",
+        "prophylaxie",
+        "chlamydia",
+        "syphilis",
+        "gonorrhée"
+      ],
+      "medications": [
+        "doxycycline"
+      ],
+      "relatedProtocolIds": [
+        "pl31-gonorrhee-chlamydia"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive"
+      ],
+      "publishedDate": "2025-12-05",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "une prophylaxie post-exposition à la doxycycline (200 mg par voie orale, à prendre dans les 72 heures suivant l’exposition)",
+      "citations": [
+        {
+          "id": "ccn-itss-doxy",
+          "authority": "Agence de la santé publique du Canada – CCN-ITSS",
+          "title": "Recommandations sur l'utilisation prophylactique de la doxycycline pour la prévention des ITS bactériennes",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/comite-consultatif-national-itss/recommandations-prophylactique-doxycycline-prevention-its-bacteriennes-chlamydia-gonorrhee-syphilis.html",
+          "publishedDate": "2025-12-05"
+        },
+        {
+          "id": "phac-biomedical-doxy",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide de prévention des ITSS : prévention biomédicale",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/guide-prevention-itss/biomedical.html",
+          "publishedDate": "2026-09-17"
+        }
+      ]
+    },
+    {
+      "id": "barrier-methods-and-sti-vaccines",
+      "sourceId": "phac-sti-prevention",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Préservatifs, digues dentaires et vaccins contre les ITSS",
+        "en": "Condoms, dental dams, and STI vaccines"
+      },
+      "summary": {
+        "fr": "Les condoms externes ou internes en latex ou en polymère synthétique et les digues dentaires réduisent la transmission du VIH, des hépatites B et C, de la chlamydia et de la gonorrhée. Les condoms en membrane naturelle sont perméables et n'arrêtent pas le VIH. La protection reste partielle contre la syphilis, le VPH, l'herpès et la mpox, car des lésions ou une excrétion asymptomatique peuvent siéger hors des zones couvertes. Les condoms lubrifiés au nonoxynol-9 ne sont pas recommandés, et les lubrifiants à base d'huile abîment le latex.",
+        "en": "Latex or synthetic polymer external and internal condoms, plus dental dams, reduce transmission of HIV, hepatitis B and C, chlamydia, and gonorrhea. Natural membrane condoms are permeable and do not block HIV. Protection remains partial against syphilis, HPV, herpes, and mpox, because lesions or asymptomatic shedding can occur outside covered areas. Nonoxynol-9 lubricated condoms are not recommended, and oil-based lubricants damage latex."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Offrir la vaccination contre l'hépatite A, l'hépatite B, le VPH et la mpox aux personnes à risque, selon le Guide canadien d'immunisation.",
+          "en": "Offer hepatitis A, hepatitis B, HPV, and mpox vaccination to at-risk people, per the Canadian Immunization Guide."
+        },
+        {
+          "fr": "Corriger l'idée qu'un condom suffit à prévenir toute ITSS.",
+          "en": "Correct the idea that a condom prevents every STI."
+        },
+        {
+          "fr": "Recommander un lubrifiant compatible avec le latex plutôt qu'un produit huileux.",
+          "en": "Recommend a latex-compatible lubricant rather than an oil-based product."
+        }
+      ],
+      "conditions": [
+        "préservatif",
+        "digue dentaire",
+        "prévention",
+        "vaccination ITSS"
+      ],
+      "relatedBillingActIds": [
+        "administration-vaccination-pharmacien",
+        "prescription-preventive"
+      ],
+      "publishedDate": "2026-12-07",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Open Government Licence – Canada",
+      "sourceQuote": "Les condoms en membrane naturelle sont perméables et ne protègent pas contre certaines ITSS, y compris le VIH.",
+      "citations": [
+        {
+          "id": "phac-prevention",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide de prévention des ITSS : prévention primaire et secondaire",
+          "url": "https://www.canada.ca/fr/sante-publique/services/maladies-infectieuses/sante-sexuelle-infections-transmissibles-sexuellement/lignes-directrices-canadiennes/guide-prevention-itss.html",
+          "publishedDate": "2026-12-07"
+        },
+        {
+          "id": "cig-index-sti",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation",
+          "url": "https://www.canada.ca/fr/sante-publique/services/guide-canadien-immunisation.html",
+          "publishedDate": "2026-12-01"
+        }
+      ]
+    }
+  ]
+}

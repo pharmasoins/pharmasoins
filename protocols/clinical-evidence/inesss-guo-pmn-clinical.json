@@ -1,0 +1,1552 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "inesss-guo-pmn-clinical",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "INESSS — Guides d'usage optimal et protocoles médicaux nationaux pour les soins courants et les maladies chroniques",
+    "en": "INESSS — Optimal-use guides and national medical protocols for common conditions and chronic diseases"
+  },
+  "description": {
+    "fr": "Synthèse documentaire des guides d'usage optimal et des protocoles médicaux nationaux publiés par l'INESSS et applicables aux soins de première ligne facturables au Québec: affections courantes, infections cutanées et ITSS, hypertension, dyslipidémie, diabète de type 2, anticoagulothérapie et MPOC. Contenu de soutien, non validé sur le plan clinique.",
+    "en": "Documentary digest of INESSS optimal-use guides and national medical protocols relevant to billable primary care in Quebec: common infections, STBBIs, skin and soft-tissue conditions, hypertension, dyslipidaemia, type 2 diabetes, anticoagulation and COPD. Supporting material, not clinically validated."
+  },
+  "disclaimer": {
+    "fr": "Outil de soutien documentaire assemblé automatiquement à partir de publications publiques de l'INESSS. Il ne constitue pas une validation clinique et doit être vérifié par un pharmacien avant toute utilisation. En cas d'urgence vitale, composez le 911. Pour un avis infirmier, composez le 811 (Info-Santé).",
+    "en": "Documentary support assembled automatically from public INESSS publications. It is not a clinical validation and a pharmacist must verify it before any use. In a life-threatening emergency, call 911. For nurse advice, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-09",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Facts distilled from public INESSS PDFs downloaded on 2026-12-09; French and English prose is original paraphrase, not copied text. Publication dates follow the day printed on each document, or the first day of the printed month when only a month appears; the Lyme protocol date comes from the PDF file metadata because the document shows no printed date.",
+    "lastReviewedAt": "2026-12-09",
+    "sourceAuthority": "Institut national d’excellence en santé et en services sociaux (INESSS), Québec",
+    "sourceUrls": [
+      "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide-Otite-Enfant.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide-Rhinosinusite-Adulte.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide-Rhinosinusite-Enfant.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide-PharyngiteAmygdalite.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide_InfectionUrinaire.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/Guides_ITSS/Guide_ITSS-Chlamydia_gonorrhoeae.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/Guides_ITSS/Guide_ITSS-Syndromes.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/Guides_ITSS/INESSS_GUIDE_ITSS_Herpes_genital_GUO.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Vaginite/INESSS_Protocole_medical_national_pertes-vaginales-inhabituelles_Final.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Candidose_buccale_adulte/INESSS_PMN_Candidose_buccale.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/GUO/Cellulite/INESSS-GUO_Cellulite_Adulte.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/GUO/Zona/Guide_ZonaOphtalmique_web_FR_VF.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Rapports/Usage_optimal/Guide_Influenza_enfant_adulte_web_FR_01.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Maladie_Lyme/INESSS_PMN_Lyme.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/Guides_ITSS/ITSS_Syphilis_WEB_FR.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide_BronchiteAigue.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypertension_arterielle/INESSS-Protocole_medical_national.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypolipemiants/INESSS_PMN_hypolipemiants.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Diabete/INESSS_Protocole-ajustement-antidiabetiques.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Anticoagulotherapie/INESSS_Protocole_medical_national_Warfarine.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/EAMPOC/INESSS_Protocole_medical_national_EAMPOC_Final.pdf",
+      "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Rapports/Usage_optimal/INESSS_MPOC_GUO_FR.pdf"
+    ]
+  },
+  "items": [
+    {
+      "id": "otite-moyenne-aigue-enfant",
+      "sourceId": "inesss-guo-otite-moyenne-aigue-enfant",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Otite moyenne aiguë de l'enfant : antibiothérapie ou observation",
+        "en": "Acute otitis media in children: antibiotics or watchful waiting"
+      },
+      "summary": {
+        "fr": "La plupart des otites moyennes aiguës guérissent sans antibiotique. Le guide de l'INESSS sépare les enfants qui doivent recevoir une antibiothérapie d'emblée (moins de 6 mois, symptômes sévères, perforation tympanique) de ceux pour qui une observation de 48 heures avec analgésie est raisonnable. L'amoxicilline à forte dose reste le premier choix; une allergie rapportée aux pénicillines doit être caractérisée avant d'envisager une alternative.",
+        "en": "Most acute otitis media episodes resolve without antibiotics. The INESSS guide separates children who need immediate antibiotics (under 6 months, severe symptoms, eardrum perforation) from those in whom 48 hours of analgesia and observation is reasonable. High-dose amoxicillin remains first-line; a reported penicillin allergy should be characterised before choosing an alternative."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Soulager la douleur et la fièvre avec acétaminophène ou ibuprofène; l'ibuprofène est évité avant l'âge de 6 mois.",
+          "en": "Relieve pain and fever with acetaminophen or ibuprofen; ibuprofen is avoided before 6 months of age."
+        },
+        {
+          "fr": "L'observation de 48 heures convient à certains enfants de 6 mois et plus; elle est inappropriée avant 6 mois ou en cas d'immunodéficience et de maladie cardiopulmonaire chronique.",
+          "en": "A 48-hour observation trial suits some children aged 6 months and older; it is inappropriate before 6 months or with immunodeficiency and chronic heart or lung disease."
+        },
+        {
+          "fr": "Amoxicilline 90 mg/kg/jour en deux prises; 10 jours avant 2 ans ou si symptômes sévères, 5 à 7 jours si non sévère après 2 ans.",
+          "en": "Amoxicillin 90 mg/kg/day in two divided doses; 10 days under age 2 or with severe symptoms, 5 to 7 days for non-severe disease after age 2."
+        },
+        {
+          "fr": "Amoxicilline-clavulanate si antibiothérapie dans les 30 jours ou conjonctivite purulente; ceftriaxone si vomissements importants ou prise orale impossible.",
+          "en": "Amoxicillin-clavulanate after antibiotics in the past 30 days or with purulent conjunctivitis; ceftriaxone when vomiting prevents oral intake."
+        },
+        {
+          "fr": "Référer sans délai un nourrisson de moins de 3 mois fébrile, une suspicion de mastoïdite ou de méningite, ou une altération de l'état général.",
+          "en": "Refer promptly a febrile infant under 3 months, suspected mastoiditis or meningitis, or a child with systemic toxicity."
+        }
+      ],
+      "conditions": [
+        "otite moyenne aiguë",
+        "acute otitis media",
+        "otalgie de l'enfant",
+        "otalgie fébrile"
+      ],
+      "medications": [
+        "Amoxicilline",
+        "Amoxicilline-clavulanate",
+        "Ceftriaxone",
+        "Acétaminophène",
+        "Ibuprofène"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2017-09-01",
+      "sourceQuote": "La majorité des OMA guérissent sans antibiothérapie.",
+      "citations": [
+        {
+          "id": "inesss-guo-otite-moyenne-aigue-enfant",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Otite moyenne aiguë chez l'enfant de 3 mois et plus (mise à jour septembre 2017)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide-Otite-Enfant.pdf",
+          "publishedDate": "2017-09-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "rhinosinusite-aigue-adulte",
+      "sourceId": "inesss-guo-rhinosinusite-aigue-adulte",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Rhinosinusite aiguë de l'adulte : quand envisager un antibiotique",
+        "en": "Acute rhinosinusitis in adults: when to consider an antibiotic"
+      },
+      "summary": {
+        "fr": "La rhinosinusite aiguë est surtout virale et se résorbe en 10 à 14 jours. Le guide réserve l'antibiotique aux tableaux compatibles avec une surinfection bactérienne (symptômes persistants sans amélioration ou aggravation après une amélioration initiale) et module la décision selon l'impact fonctionnel. L'amoxicilline est le premier choix. Une atteinte périorbitaire, une céphalée intense ou une fièvre élevée persistante exigent une consultation urgente.",
+        "en": "Acute rhinosinusitis is mostly viral and settles within 10 to 14 days. The guide reserves antibiotics for presentations suggesting bacterial superinfection (symptoms persisting without improvement, or worsening after initial improvement) and scales the decision to functional impact. Amoxicillin is first-line. Periorbital involvement, severe headache or persistent high fever require urgent assessment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La radiographie n'est pas nécessaire au diagnostic courant.",
+          "en": "Routine imaging is not required for diagnosis."
+        },
+        {
+          "fr": "Critères bactériens: symptômes persistants 10 à 14 jours sans amélioration, ou aggravation après 5 à 7 jours d'amélioration initiale.",
+          "en": "Bacterial criteria: symptoms lasting 10 to 14 days without improvement, or worsening after 5 to 7 days of initial improvement."
+        },
+        {
+          "fr": "Atteinte légère: soutien seulement; modérée: soutien d'abord et observation possible; importante: envisager l'antibiotique.",
+          "en": "Mild impact: supportive care only; moderate: supportive care first with observation; severe: consider an antibiotic."
+        },
+        {
+          "fr": "Amoxicilline 500 mg PO TID en première intention; amoxicilline-clavulanate si antibiotique dans les 3 derniers mois ou facteurs de résistance.",
+          "en": "Amoxicillin 500 mg PO TID first-line; amoxicillin-clavulanate after antibiotics in the past 3 months or with resistance risk factors."
+        },
+        {
+          "fr": "Œdème ou rougeur périorbitaire, céphalée intense, fièvre supérieure à 38 °C persistante: consultation urgente en milieu hospitalier.",
+          "en": "Periorbital swelling or redness, severe headache, persistent fever above 38 °C: urgent hospital assessment."
+        }
+      ],
+      "conditions": [
+        "rhinosinusite aiguë",
+        "sinusite bactérienne aiguë",
+        "acute rhinosinusitis",
+        "sinusite maxillaire"
+      ],
+      "medications": [
+        "Amoxicilline",
+        "Amoxicilline-clavulanate",
+        "Doxycycline",
+        "Acétaminophène",
+        "Ibuprofène"
+      ],
+      "relatedProtocolIds": [
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2017-09-01",
+      "sourceQuote": "La majorité des rhinosinusites aiguës sont d’origine virale",
+      "citations": [
+        {
+          "id": "inesss-guo-rhinosinusite-aigue-adulte",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Rhinosinusite aiguë chez l'adulte (mise à jour septembre 2017)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide-Rhinosinusite-Adulte.pdf",
+          "publishedDate": "2017-09-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "rhinosinusite-aigue-enfant",
+      "sourceId": "inesss-guo-rhinosinusite-aigue-enfant",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Rhinosinusite aiguë de l'enfant : distinguer le viral du bactérien",
+        "en": "Acute rhinosinusitis in children: telling viral from bacterial"
+      },
+      "summary": {
+        "fr": "Chez l'enfant, la rhinosinusite aiguë est le plus souvent virale et ses symptômes chevauchent ceux d'une infection bactérienne. Le diagnostic bactérien repose sur trois tableaux: symptômes persistants de 10 à 14 jours, aggravation après une amélioration initiale, ou symptômes graves avec fièvre d'au moins 39 °C et rhinorrhée purulente pendant trois jours. L'irrigation saline et les antipyrétiques suffisent souvent; l'amoxicilline à forte dose est réservée aux cas bactériens.",
+        "en": "In children, acute rhinosinusitis is usually viral and overlaps with bacterial infection. Bacterial diagnosis rests on three patterns: symptoms persisting 10 to 14 days, worsening after initial improvement, or severe symptoms with fever of at least 39 °C and purulent discharge for three days. Saline irrigation and antipyretics often suffice; high-dose amoxicillin is reserved for bacterial cases."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La radiographie distingue mal le viral du bactérien et n'est pas utile dans les cas non compliqués.",
+          "en": "Plain films poorly separate viral from bacterial disease and are not useful in uncomplicated cases."
+        },
+        {
+          "fr": "Décongestionnants et antihistaminiques n'ont pas démontré d'utilité; le corticostéroïde nasal a un effet modeste.",
+          "en": "Decongestants and antihistamines have not shown benefit; nasal corticosteroids have a modest effect."
+        },
+        {
+          "fr": "Amoxicilline 90 mg/kg/jour en deux prises, 10 à 14 jours selon les experts; 45 mg/kg/jour possible sans facteur de résistance.",
+          "en": "Amoxicillin 90 mg/kg/day twice daily, 10 to 14 days per expert opinion; 45 mg/kg/day is possible without resistance risk factors."
+        },
+        {
+          "fr": "Œdème ou rougeur périorbitaire, atteinte importante de l'état général: suspicion de complication, consultation urgente.",
+          "en": "Periorbital swelling or redness, marked systemic illness: suspect a complication and seek urgent care."
+        }
+      ],
+      "conditions": [
+        "rhinosinusite aiguë",
+        "sinusite bactérienne aiguë",
+        "acute rhinosinusitis",
+        "sinusite pédiatrique"
+      ],
+      "medications": [
+        "Amoxicilline",
+        "Amoxicilline-clavulanate",
+        "Céfuroxime axétil",
+        "Acétaminophène",
+        "Ibuprofène"
+      ],
+      "relatedProtocolIds": [
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2017-09-01",
+      "sourceQuote": "Approximativement 5 % des IVRS se compliquent d’une rhinosinusite aiguë bactérienne.",
+      "citations": [
+        {
+          "id": "inesss-guo-rhinosinusite-aigue-enfant",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Rhinosinusite aiguë chez l'enfant (mise à jour septembre 2017)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide-Rhinosinusite-Enfant.pdf",
+          "publishedDate": "2017-09-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "pharyngite-amygdalite-streptocoque",
+      "sourceId": "inesss-guo-pharyngite-amygdalite",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Pharyngite-amygdalite à streptocoque du groupe A : test rapide et traitement",
+        "en": "Group A streptococcal pharyngitis: rapid testing and treatment"
+      },
+      "summary": {
+        "fr": "La majorité des pharyngites-amygdalites sont virales. Le streptocoque du groupe A explique 5 à 15 % des cas chez l'adulte et 20 à 30 % chez l'enfant; le score de Centor modifié aide à cibler le test rapide. Un score élevé ne confirme pas l'infection, la probabilité atteignant environ 50 % au mieux. Lorsque le test est positif, l'amoxicilline ou la pénicilline V sont privilégiées et l'antibiotique raccourcit les symptômes d'environ une journée.",
+        "en": "Most pharyngitis cases are viral. Group A streptococcus accounts for 5 to 15 % of adult cases and 20 to 30 % of paediatric cases; the modified Centor score helps target rapid testing. A high score does not confirm infection, with probability reaching about 50 % at best. When the test is positive, amoxicillin or penicillin V are preferred and antibiotics shorten symptoms by roughly one day."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Score de Centor modifié de 0 à 2: ni test ni antibiotique, traitement symptomatique.",
+          "en": "Modified Centor score of 0 to 2: no test and no antibiotic, symptomatic care only."
+        },
+        {
+          "fr": "Score de 3 à 5: test rapide de détection des antigènes du streptocoque du groupe A.",
+          "en": "Score of 3 to 5: rapid group A streptococcal antigen test."
+        },
+        {
+          "fr": "En cas de pharyngite virale, aucun antibiotique: la guérison est spontanée dans la grande majorité des cas.",
+          "en": "Viral pharyngitis needs no antibiotic: the great majority resolve spontaneously."
+        },
+        {
+          "fr": "Amoxicilline ou pénicilline V en première intention; clarithromycine ou azithromycine seulement si une bêta-lactamine ne peut être utilisée.",
+          "en": "Amoxicillin or penicillin V first-line; clarithromycin or azithromycin only when a beta-lactam cannot be used."
+        },
+        {
+          "fr": "Évaluer le type et la sévérité de la réaction avant de conclure à une allergie aux pénicillines.",
+          "en": "Assess reaction type and severity before concluding that a penicillin allergy exists."
+        }
+      ],
+      "conditions": [
+        "pharyngite aiguë",
+        "amygdalite",
+        "streptocoque du groupe A",
+        "streptococcal pharyngitis"
+      ],
+      "medications": [
+        "Amoxicilline",
+        "Pénicilline V",
+        "Clarithromycine",
+        "Azithromycine",
+        "Acétaminophène"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl31-strep-test-prelevement"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "laboratoire-realisation-test-puc"
+      ],
+      "publishedDate": "2017-09-01",
+      "sourceQuote": "LES VIRUS sont responsables de la MAJORITÉ DES PHARYNGITES-AMYGDALITES.",
+      "citations": [
+        {
+          "id": "inesss-guo-pharyngite-amygdalite",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Pharyngite-amygdalite chez l'enfant et l'adulte (mise à jour septembre 2017)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide-PharyngiteAmygdalite.pdf",
+          "publishedDate": "2017-09-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "infection-urinaire-cystite-femme",
+      "sourceId": "inesss-guo-infection-urinaire",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Cystite aiguë non compliquée chez la femme : antibiothérapie courte",
+        "en": "Uncomplicated acute cystitis in women: short-course antibiotics"
+      },
+      "summary": {
+        "fr": "Chez la femme, la cystite aiguë non compliquée se traite par voie orale courte: nitrofurantoïne 100 mg deux fois par jour pendant 5 jours, triméthoprime-sulfaméthoxazole 160/800 mg deux fois par jour pendant 3 jours, ou fosfomycine 3 g en dose unique. La bactériurie asymptomatique ne se traite pas, sauf situations particulières. La culture n'est pas requise de routine; elle est indiquée notamment en cas de récidive, de grossesse ou de suspicion de pyélonéphrite.",
+        "en": "In women, uncomplicated acute cystitis is treated with short oral courses: nitrofurantoin 100 mg twice daily for 5 days, trimethoprim-sulfamethoxazole 160/800 mg twice daily for 3 days, or fosfomycin 3 g as a single dose. Asymptomatic bacteriuria is not treated except in specific situations. Routine culture is unnecessary; it is indicated for recurrence, pregnancy or suspected pyelonephritis."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Durées courtes: 5 jours de nitrofurantoïne, 3 jours de triméthoprime-sulfaméthoxazole, dose unique de fosfomycine.",
+          "en": "Short courses: 5 days of nitrofurantoin, 3 days of trimethoprim-sulfamethoxazole, a single fosfomycin dose."
+        },
+        {
+          "fr": "En cystite compliquée ou à risque de le devenir, la durée passe à 7 ou 10 jours.",
+          "en": "For complicated cystitis or risk of complications, duration extends to 7 or 10 days."
+        },
+        {
+          "fr": "La grossesse et les infections nécessitant un traitement parentéral sortent du champ de ce guide.",
+          "en": "Pregnancy and infections requiring parenteral therapy fall outside this guide."
+        },
+        {
+          "fr": "Fièvre, douleur lombaire ou altération de l'état général: évoquer une pyélonéphrite et réévaluer.",
+          "en": "Fever, flank pain or systemic illness: consider pyelonephritis and reassess."
+        },
+        {
+          "fr": "Tenir compte de la résistance locale et ajuster selon l'antibiogramme lorsque disponible.",
+          "en": "Account for local resistance and adjust to susceptibility results when available."
+        }
+      ],
+      "conditions": [
+        "cystite aiguë",
+        "infection urinaire non compliquée",
+        "acute cystitis",
+        "urinary tract infection"
+      ],
+      "medications": [
+        "Nitrofurantoïne",
+        "Triméthoprime-sulfaméthoxazole",
+        "Fosfomycine",
+        "Amoxicilline-clavulanate",
+        "Céfixime"
+      ],
+      "relatedProtocolIds": [
+        "pl41-infection-urinaire-femme"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2023-12-01",
+      "sourceQuote": "La bactériurie asymptomatique ne doit pas être traitée par un antibiotique",
+      "citations": [
+        {
+          "id": "inesss-guo-infection-urinaire",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Infection urinaire chez les personnes de 14 ans et plus (décembre 2023)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide_InfectionUrinaire.pdf",
+          "publishedDate": "2023-12-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "chlamydia-gonorrhee-confirmee",
+      "sourceId": "inesss-guo-chlamydia-gonorrhoeae",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Infection confirmée à Chlamydia trachomatis ou Neisseria gonorrhoeae",
+        "en": "Confirmed Chlamydia trachomatis or Neisseria gonorrhoeae infection"
+      },
+      "summary": {
+        "fr": "Pour une infection confirmée à Chlamydia trachomatis, la doxycycline 100 mg deux fois par jour pendant 7 jours est le premier choix, y compris chez les partenaires asymptomatiques; l'azithromycine 1 g en dose unique est la solution de rechange. Chez la femme enceinte, l'azithromycine 1 g en dose unique est privilégiée. Pour Neisseria gonorrhoeae, la ceftriaxone 500 mg IM en dose unique est le premier choix, avec un traitement concomitant contre le chlamydia si cette infection n'est pas exclue.",
+        "en": "For confirmed Chlamydia trachomatis infection, doxycycline 100 mg twice daily for 7 days is first-line, including for asymptomatic partners; azithromycin 1 g as a single dose is the alternative. In pregnancy, single-dose azithromycin 1 g is preferred. For Neisseria gonorrhoeae, ceftriaxone 500 mg IM as a single dose is first-line, with concurrent chlamydia treatment when that infection is not excluded."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Doxycycline 100 mg PO BID pendant 7 jours pour C. trachomatis; 21 jours si génotype associé à la LGV.",
+          "en": "Doxycycline 100 mg PO BID for 7 days for C. trachomatis; 21 days when the genotype is linked to LGV."
+        },
+        {
+          "fr": "Gonorrhée: ceftriaxone 500 mg IM en dose unique; céfixime 800 mg PO plus azithromycine 2 g en dose unique en seconde intention.",
+          "en": "Gonorrhoea: ceftriaxone 500 mg IM single dose; cefixime 800 mg PO plus azithromycin 2 g single dose as second-line."
+        },
+        {
+          "fr": "Prévoir une culture de N. gonorrhoeae avant le traitement lorsque le diagnostic repose seulement sur un TAAN, sans retarder le traitement.",
+          "en": "Obtain a N. gonorrhoeae culture before treatment when diagnosis rests on NAAT alone, without delaying treatment."
+        },
+        {
+          "fr": "S'abstenir de contacts sexuels jusqu'à 7 jours après une dose unique ou jusqu'à la fin d'un traitement multidose.",
+          "en": "Avoid sexual contact until 7 days after a single dose or until a multidose course is completed."
+        },
+        {
+          "fr": "Rejoindre les partenaires des 60 jours précédents et offrir le traitement épidémiologique au besoin.",
+          "en": "Contact partners from the preceding 60 days and offer epidemiological treatment when appropriate."
+        }
+      ],
+      "conditions": [
+        "chlamydia",
+        "gonorrhée",
+        "Chlamydia trachomatis",
+        "Neisseria gonorrhoeae",
+        "infection transmissible sexuellement"
+      ],
+      "medications": [
+        "Doxycycline",
+        "Azithromycine",
+        "Ceftriaxone",
+        "Céfixime",
+        "Amoxicilline"
+      ],
+      "relatedProtocolIds": [
+        "pl31-gonorrhee-chlamydia"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2026-11-01",
+      "sourceQuote": "Le traitement avec la doxycycline devrait toujours être privilégié, particulièrement lors d’infections rectales",
+      "citations": [
+        {
+          "id": "inesss-guo-chlamydia-gonorrhoeae",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Infection confirmée à Chlamydia trachomatis ou à Neisseria gonorrhoeae (modifié novembre 2026)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/Guides_ITSS/Guide_ITSS-Chlamydia_gonorrhoeae.pdf",
+          "publishedDate": "2026-11-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "itss-approche-syndromique",
+      "sourceId": "inesss-guo-itss-approche-syndromique",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "ITSS : prise en charge syndromique avant les résultats de laboratoire",
+        "en": "STBBI: syndromic management before laboratory results"
+      },
+      "summary": {
+        "fr": "L'approche syndromique s'applique avant les résultats de laboratoire, lorsque l'examen clinique identifie une cervicite, une urétrite, une épididymite, une atteinte inflammatoire pelvienne ou une rectite. Les prélèvements doivent couvrir tous les sites exposés. Le schéma de première intention combine ceftriaxone 500 mg IM en dose unique et doxycycline 100 mg deux fois par jour pendant 7 jours pour la cervicite et l'urétrite; l'atteinte inflammatoire pelvienne exige un traitement plus long.",
+        "en": "Syndromic management applies before laboratory results, when clinical assessment identifies cervicitis, urethritis, epididymitis, pelvic inflammatory disease or proctitis. Sampling must cover every exposed site. First-line therapy combines single-dose ceftriaxone 500 mg IM with doxycycline 100 mg twice daily for 7 days for cervicitis and urethritis; pelvic inflammatory disease requires longer treatment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Cervicite et urétrite: ceftriaxone 500 mg IM en dose unique et doxycycline 100 mg PO BID pendant 7 jours.",
+          "en": "Cervicitis and urethritis: single-dose ceftriaxone 500 mg IM plus doxycycline 100 mg PO BID for 7 days."
+        },
+        {
+          "fr": "Atteinte inflammatoire pelvienne: doxycycline 100 mg PO BID et métronidazole 500 mg PO BID pendant 14 jours, avec ceftriaxone.",
+          "en": "Pelvic inflammatory disease: doxycycline 100 mg PO BID plus metronidazole 500 mg PO BID for 14 days, with ceftriaxone."
+        },
+        {
+          "fr": "Chlamydia, gonorrhée et LGV documentées sont à déclaration obligatoire à la direction régionale de santé publique.",
+          "en": "Documented chlamydia, gonorrhoea and LGV must be reported to the regional public health authority."
+        },
+        {
+          "fr": "La médication est gratuite pour les personnes admissibles; inscrire le code K ou L sur l'ordonnance.",
+          "en": "Medication is free for eligible people; write code K or L on the prescription."
+        },
+        {
+          "fr": "Évaluer ou traiter les partenaires des 60 derniers jours.",
+          "en": "Assess or treat partners from the preceding 60 days."
+        }
+      ],
+      "conditions": [
+        "cervicite",
+        "urétrite",
+        "atteinte inflammatoire pelvienne",
+        "rectite",
+        "ITSS"
+      ],
+      "medications": [
+        "Ceftriaxone",
+        "Doxycycline",
+        "Métronidazole",
+        "Céfixime",
+        "Azithromycine"
+      ],
+      "relatedProtocolIds": [
+        "pl31-gonorrhee-chlamydia"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2024-12-01",
+      "sourceQuote": "Les analyses microbiologiques appropriées doivent être réalisées pour tous les sites exposés.",
+      "citations": [
+        {
+          "id": "inesss-guo-itss-approche-syndromique",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Traitement pharmacologique des ITSS, approche syndromique (décembre 2024)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/Guides_ITSS/Guide_ITSS-Syndromes.pdf",
+          "publishedDate": "2024-12-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "herpes-genital",
+      "sourceId": "inesss-guo-herpes-genital",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Herpès génital : épisode initial, récurrences et suppression",
+        "en": "Genital herpes: initial episode, recurrences and suppression"
+      },
+      "summary": {
+        "fr": "L'herpès génital est une infection chronique par le virus Herpes simplex, souvent peu symptomatique ou asymptomatique. Le diagnostic repose sur la détection virale à partir d'une lésion active. Le valacyclovir 1 g deux fois par jour pendant 10 jours est le premier choix pour un épisode initial; les récurrences se traitent de façon épisodique (valacyclovir 500 mg BID pendant 3 jours) ou en suppression continue. Un traitement amorcé tôt réduit la durée des épisodes.",
+        "en": "Genital herpes is a chronic herpes simplex infection, often mildly symptomatic or silent. Diagnosis relies on viral detection from an active lesion. Valacyclovir 1 g twice daily for 10 days is first-line for an initial episode; recurrences are treated episodically (valacyclovir 500 mg BID for 3 days) or with continuous suppression. Early treatment shortens episodes."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Aucun dépistage sérologique n'est indiqué chez la personne asymptomatique.",
+          "en": "No serological screening is indicated in asymptomatic people."
+        },
+        {
+          "fr": "Prélever une lésion active pour confirmer; les lésions peuvent être absentes au moment de la consultation.",
+          "en": "Sample an active lesion to confirm; lesions may be absent at the visit."
+        },
+        {
+          "fr": "Épisode initial: valacyclovir 1 g PO BID pendant 10 jours; acyclovir 200 mg cinq fois par jour ou famciclovir 250 mg TID en options.",
+          "en": "Initial episode: valacyclovir 1 g PO BID for 10 days; acyclovir 200 mg five times daily or famciclovir 250 mg TID as options."
+        },
+        {
+          "fr": "Récurrence épisodique: valacyclovir 500 mg PO BID pendant 3 jours; la suppression réduit les récurrences de 70 à 80 %.",
+          "en": "Episodic recurrence: valacyclovir 500 mg PO BID for 3 days; suppression reduces recurrences by 70 to 80 %."
+        },
+        {
+          "fr": "L'herpès génital augmente le risque d'acquisition et de transmission du VIH.",
+          "en": "Genital herpes increases the risk of acquiring and transmitting HIV."
+        }
+      ],
+      "conditions": [
+        "herpès génital",
+        "herpès simplex",
+        "genital herpes",
+        "VHS-2"
+      ],
+      "medications": [
+        "Valacyclovir",
+        "Acyclovir",
+        "Famciclovir"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2024-11-01",
+      "sourceQuote": "La majorité des infections sont asymptomatiques ou assez peu symptomatiques pour passer inaperçues.",
+      "citations": [
+        {
+          "id": "inesss-guo-herpes-genital",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Herpès génital (novembre 2024)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/Guides_ITSS/INESSS_GUIDE_ITSS_Herpes_genital_GUO.pdf",
+          "publishedDate": "2024-11-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "pertes-vaginales-inhabituelles",
+      "sourceId": "inesss-pmn-pertes-vaginales",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Pertes vaginales inhabituelles : vaginose, candidose ou ITSS",
+        "en": "Unusual vaginal discharge: bacterial vaginosis, candidiasis or STBBI"
+      },
+      "summary": {
+        "fr": "Devant des pertes vaginales inhabituelles, il faut rechercher une vaginose bactérienne (critères d'Amsel), une candidose vulvovaginale ou une trichomonase, et écarter une ITSS ou une atteinte inflammatoire pelvienne. Le métronidazole 500 mg deux fois par jour pendant 7 jours traite la vaginose. Chez la femme enceinte, seules les formes intravaginales sont recommandées pour la candidose, avec une durée d'au moins 7 jours. Le test de contrôle n'est pas systématique.",
+        "en": "With unusual vaginal discharge, look for bacterial vaginosis (Amsel criteria), vulvovaginal candidiasis or trichomoniasis, and rule out an STBBI or pelvic inflammatory disease. Metronidazole 500 mg twice daily for 7 days treats bacterial vaginosis. In pregnancy, only intravaginal azoles are recommended for candidiasis, for at least 7 days. Test of cure is not routine."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Trois critères d'Amsel suffisent pour retenir une vaginose bactérienne.",
+          "en": "Three Amsel criteria are enough to diagnose bacterial vaginosis."
+        },
+        {
+          "fr": "Vaginose: métronidazole 500 mg PO BID pendant 7 jours.",
+          "en": "Bacterial vaginosis: metronidazole 500 mg PO BID for 7 days."
+        },
+        {
+          "fr": "Candidose: traitement intravaginal ou oral selon le contexte; en grossesse, formes intravaginales prolongées.",
+          "en": "Candidiasis: intravaginal or oral treatment depending on context; in pregnancy, prolonged intravaginal regimens."
+        },
+        {
+          "fr": "Rechercher une ITSS et une atteinte inflammatoire pelvienne avant de conclure à une cause simple.",
+          "en": "Look for an STBBI and pelvic inflammatory disease before settling on a simple cause."
+        },
+        {
+          "fr": "Aucun test de contrôle si les symptômes disparaissent.",
+          "en": "No test of cure when symptoms resolve."
+        }
+      ],
+      "conditions": [
+        "pertes vaginales",
+        "vaginose bactérienne",
+        "candidose vulvovaginale",
+        "trichomonase",
+        "vaginal discharge"
+      ],
+      "medications": [
+        "Métronidazole",
+        "Clotrimazole",
+        "Fluconazole",
+        "Miconazole"
+      ],
+      "relatedProtocolIds": [
+        "pl67-vaginose-bacterienne",
+        "pl41-vaginite-levure"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2025-01-01",
+      "sourceQuote": "Présence des trois critères d’Amsel",
+      "citations": [
+        {
+          "id": "inesss-pmn-pertes-vaginales",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Protocole médical national — Pertes vaginales inhabituelles (janvier 2025)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Vaginite/INESSS_Protocole_medical_national_pertes-vaginales-inhabituelles_Final.pdf",
+          "publishedDate": "2025-01-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "candidose-buccale-adulte",
+      "sourceId": "inesss-pmn-candidose-buccale-adulte",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Candidose buccale de l'adulte : traitement de première intention",
+        "en": "Oral candidiasis in adults: first-line treatment"
+      },
+      "summary": {
+        "fr": "La candidose buccale de l'adulte se traite d'abord localement: nystatine en suspension, 5 mL rincés en bouche quatre fois par jour pendant 14 jours, en respectant deux minutes de contact. Le fluconazole 200 mg par jour pendant 7 à 14 jours est réservé aux personnes qui ne peuvent pas recevoir la nystatine, avec ajustement selon la fonction rénale et surveillance des interactions. Les prothèses dentaires doivent être retirées et nettoyées pendant le traitement.",
+        "en": "Oral candidiasis in adults is treated topically first: nystatin suspension, 5 mL rinsed in the mouth four times daily for 14 days, with two minutes of contact time. Fluconazole 200 mg daily for 7 to 14 days is reserved for people who cannot use nystatin, with renal dose adjustment and interaction monitoring. Dentures should be removed and cleaned during treatment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Facteurs de risque: corticostéroïdes inhalés, prothèses dentaires, diabète, VIH, sécheresse buccale.",
+          "en": "Risk factors: inhaled corticosteroids, dentures, diabetes, HIV, dry mouth."
+        },
+        {
+          "fr": "Nystatine 5 mL (500 000 U) QID pendant 14 jours, deux minutes de contact puis cracher ou avaler.",
+          "en": "Nystatin 5 mL (500 000 U) QID for 14 days, two minutes of contact then spit or swallow."
+        },
+        {
+          "fr": "Fluconazole 200 mg PO DIE pendant 7 à 14 jours si la nystatine ne convient pas; 100 mg si la clairance est de 21 à 50 ml/min.",
+          "en": "Fluconazole 200 mg PO daily for 7 to 14 days when nystatin is unsuitable; 100 mg if clearance is 21 to 50 ml/min."
+        },
+        {
+          "fr": "Dysphagie, douleur thoracique, plaques unilatérales ou fièvre: évoquer une autre affection et référer.",
+          "en": "Dysphagia, chest pain, unilateral plaques or fever: consider another condition and refer."
+        },
+        {
+          "fr": "La nystatine contient du sucrose; la personne diabétique devrait la recracher.",
+          "en": "Nystatin contains sucrose; people with diabetes should spit it out."
+        }
+      ],
+      "conditions": [
+        "candidose buccale",
+        "candidose oropharyngée",
+        "muguet adulte",
+        "oral candidiasis"
+      ],
+      "medications": [
+        "Nystatine",
+        "Fluconazole"
+      ],
+      "relatedProtocolIds": [
+        "pl41-candidose-orale"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2020-02-01",
+      "sourceQuote": "La candidose buccale, malgré des signes cliniques apparents, peut être asymptomatique.",
+      "citations": [
+        {
+          "id": "inesss-pmn-candidose-buccale-adulte",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Protocole médical national — Traitement de première intention de la candidose buccale chez l'adulte (février 2020)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Candidose_buccale_adulte/INESSS_PMN_Candidose_buccale.pdf",
+          "publishedDate": "2020-02-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "cellulite-infectieuse-adulte",
+      "sourceId": "inesss-guo-cellulite-adulte",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Cellulite infectieuse de l’adulte : antibiothérapie orale et signaux d’alarme",
+        "en": "Cellulitis in adults: oral antibiotics and red flags"
+      },
+      "summary": {
+        "fr": "La cellulite infectieuse de l'adulte est le plus souvent unilatérale et siège aux jambes. La voie orale suffit pour les formes légères à modérées: céphalexine 500 à 1 000 mg quatre fois par jour, cloxacilline 500 mg quatre fois par jour ou céfadroxil 500 à 1 000 mg deux fois par jour, généralement 5 jours. Le SARM n'est soupçonné qu'en présence de purulence et de facteurs de risque. Les morsures et les cellulites compliquées sortent du champ de cet outil.",
+        "en": "Cellulitis in adults is usually unilateral and affects the legs. Oral therapy suffices for mild to moderate disease: cephalexin 500 to 1 000 mg four times daily, cloxacillin 500 mg four times daily or cefadroxil 500 to 1 000 mg twice daily, usually for 5 days. MRSA is suspected only with purulence and risk factors. Bites and complicated cellulitis fall outside this tool."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Repérer la porte d'entrée: fissures interdigitales, plaie, eczéma, ulcère.",
+          "en": "Find the entry point: interdigital fissures, wound, eczema, ulcer."
+        },
+        {
+          "fr": "Marquer les limites de l'érythème pour suivre l'évolution.",
+          "en": "Mark the edge of erythema to track progression."
+        },
+        {
+          "fr": "5 jours suffisent habituellement; prolonger jusqu'à 10 jours selon la sévérité ou l'immunosuppression.",
+          "en": "Five days usually suffice; extend to 10 days with severity or immunosuppression."
+        },
+        {
+          "fr": "Antibiothérapie anti-SARM seulement si purulence et facteurs de risque, ou confirmation microbiologique.",
+          "en": "Anti-MRSA therapy only with purulence and risk factors, or microbiological confirmation."
+        },
+        {
+          "fr": "Extension rapide, douleur disproportionnée, bulles ou toxicité systémique: consultation urgente.",
+          "en": "Rapid spread, pain out of proportion, bullae or systemic toxicity: urgent assessment."
+        }
+      ],
+      "conditions": [
+        "cellulite infectieuse",
+        "érysipèle",
+        "infection des tissus mous",
+        "cellulitis"
+      ],
+      "medications": [
+        "Céphalexine",
+        "Cloxacilline",
+        "Céfadroxil",
+        "Céfazoline",
+        "Triméthoprime-sulfaméthoxazole"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2026-11-05",
+      "sourceQuote": "Une durée de 5 jours est généralement suffisante pour une cellulite légère",
+      "citations": [
+        {
+          "id": "inesss-guo-cellulite-adulte",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Outil clinique — Cellulite infectieuse chez l’adulte (publié le 24 juillet 2026, révisé le 5 novembre 2026)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/GUO/Cellulite/INESSS-GUO_Cellulite_Adulte.pdf",
+          "publishedDate": "2026-11-05"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "zona-ophtalmique",
+      "sourceId": "inesss-guo-zona-ophtalmique",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Zona ophtalmique : antiviral et repérage des atteintes oculaires",
+        "en": "Herpes zoster ophthalmicus: antivirals and ocular red flags"
+      },
+      "summary": {
+        "fr": "Le zona ophtalmique touche le dermatome V1 du trijumeau et peut atteindre l'œil dans 20 à 70 % des cas. Les antiviraux réduisent la gravité et la durée de l'épisode; le valacyclovir 1 g trois fois par jour, le famciclovir 500 mg trois fois par jour ou l'acyclovir 800 mg cinq fois par jour sont utilisés. Une lésion sur l'aile du nez (signe de Hutchinson), un œil rouge ou douloureux, une photophobie ou une baisse de vision exigent une évaluation à la lampe à fissure.",
+        "en": "Herpes zoster ophthalmicus involves the V1 trigeminal dermatome and can affect the eye in 20 to 70 % of cases. Antivirals reduce severity and duration; valacyclovir 1 g three times daily, famciclovir 500 mg three times daily or acyclovir 800 mg five times daily are used. A lesion on the nasal tip (Hutchinson sign), a red or painful eye, photophobia or vision loss require slit-lamp assessment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Le zona ophtalmique représente 10 à 20 % de tous les zonas.",
+          "en": "Ophthalmic zoster accounts for 10 to 20 % of all shingles cases."
+        },
+        {
+          "fr": "La névralgie post-herpétique survient chez environ 20 % des personnes et augmente avec l'âge.",
+          "en": "Post-herpetic neuralgia affects about 20 % of people and rises with age."
+        },
+        {
+          "fr": "Une atteinte cutanée disséminée ou une altération de l'état général nécessite une évaluation à l'urgence.",
+          "en": "Disseminated skin involvement or systemic illness requires emergency assessment."
+        },
+        {
+          "fr": "Encourager la vaccination des populations à risque selon le protocole d'immunisation du Québec.",
+          "en": "Encourage vaccination of at-risk groups per the Quebec immunization protocol."
+        },
+        {
+          "fr": "Aucun test microbiologique n'est généralement nécessaire.",
+          "en": "Microbiological testing is generally unnecessary."
+        }
+      ],
+      "conditions": [
+        "zona ophtalmique",
+        "herpès zoster",
+        "zona",
+        "herpes zoster ophthalmicus"
+      ],
+      "medications": [
+        "Valacyclovir",
+        "Famciclovir",
+        "Acyclovir"
+      ],
+      "relatedProtocolIds": [
+        "pl31-zona"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2018-06-01",
+      "sourceQuote": "La névralgie post-herpétique est la complication la plus commune du zona, qui survient chez environ 20 % des patients.",
+      "citations": [
+        {
+          "id": "inesss-guo-zona-ophtalmique",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Zona ophtalmique (juin 2018)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/GUO/Zona/Guide_ZonaOphtalmique_web_FR_VF.pdf",
+          "publishedDate": "2018-06-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "influenza-traitement-prophylaxie",
+      "sourceId": "inesss-guo-influenza",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Influenza : traitement antiviral et prophylaxie chez l'enfant et l'adulte",
+        "en": "Influenza: antiviral treatment and prophylaxis in children and adults"
+      },
+      "summary": {
+        "fr": "Le traitement antiviral de l'influenza vise les personnes à risque de complications qui présentent un syndrome d'allure grippale, idéalement après un test positif. L'oseltamivir est utilisé pendant 5 jours en traitement et 10 jours en prophylaxie, avec ajustement selon l'âge et la fonction rénale. Chez l'adulte, le zanamivir est privilégié pour l'influenza de type B en l'absence de contre-indication. La prophylaxie antivirale n'est généralement pas recommandée.",
+        "en": "Antiviral treatment for influenza targets people at risk of complications who have an influenza-like illness, ideally after a positive test. Oseltamivir is used for 5 days as treatment and 10 days as prophylaxis, adjusted for age and renal function. In adults, zanamivir is preferred for influenza B when not contraindicated. Antiviral prophylaxis is generally not recommended."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Traiter rapidement les personnes à risque; l'efficacité sur les symptômes reste modeste.",
+          "en": "Treat at-risk people promptly; symptom benefit remains modest."
+        },
+        {
+          "fr": "Oseltamivir 5 jours en traitement, 10 jours en prophylaxie.",
+          "en": "Oseltamivir for 5 days as treatment, 10 days as prophylaxis."
+        },
+        {
+          "fr": "Privilégier le zanamivir pour l'influenza B chez l'adulte.",
+          "en": "Prefer zanamivir for influenza B in adults."
+        },
+        {
+          "fr": "La prophylaxie n'est pas systématique; elle se discute selon l'exposition et le risque.",
+          "en": "Prophylaxis is not routine; discuss it according to exposure and risk."
+        },
+        {
+          "fr": "Orienter vers un test lorsque la COVID-19 et l'influenza cocirculent.",
+          "en": "Offer testing when COVID-19 and influenza co-circulate."
+        }
+      ],
+      "conditions": [
+        "influenza",
+        "grippe",
+        "syndrome d’allure grippale",
+        "influenza-like illness"
+      ],
+      "medications": [
+        "Oseltamivir",
+        "Zanamivir"
+      ],
+      "relatedProtocolIds": [
+        "pl31-influenza-traitement-risque",
+        "pl31-influenza-prophylaxie-contacts"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2025-02-01",
+      "sourceQuote": "La prophylaxie antivirale contre l’influenza n’est généralement pas recommandée.",
+      "citations": [
+        {
+          "id": "inesss-guo-influenza",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Traitement et prophylaxie de l'influenza chez l'enfant et l'adulte (février 2025)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Rapports/Usage_optimal/Guide_Influenza_enfant_adulte_web_FR_01.pdf",
+          "publishedDate": "2025-02-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "maladie-lyme-ppe",
+      "sourceId": "inesss-pmn-maladie-lyme-ppe",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Maladie de Lyme : prophylaxie post-exposition par doxycycline",
+        "en": "Lyme disease: doxycycline post-exposure prophylaxis"
+      },
+      "summary": {
+        "fr": "La prophylaxie post-exposition à la maladie de Lyme s'envisage après une piqûre de tique dans un secteur visé, lorsque la tique est restée attachée au moins 24 heures et que le retrait date de 72 heures ou moins. Une dose unique de doxycycline 200 mg est alors proposée, en l'absence de manifestation évocatrice de la maladie. La grossesse et certaines conditions hépatiques ou œsophagiennes demandent une évaluation individuelle.",
+        "en": "Lyme disease post-exposure prophylaxis is considered after a tick bite in a targeted area when the tick was attached for at least 24 hours and removal occurred within 72 hours. A single 200 mg dose of doxycycline is then offered, provided there is no manifestation of the disease. Pregnancy and certain liver or oesophageal conditions require individual assessment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier le secteur géographique visé et l'identification de la tique.",
+          "en": "Confirm the targeted geographic area and tick identification."
+        },
+        {
+          "fr": "Doxycycline 200 mg PO en dose unique, dans les 72 heures suivant le retrait.",
+          "en": "Doxycycline 200 mg PO as a single dose, within 72 hours of removal."
+        },
+        {
+          "fr": "Ne pas donner la prophylaxie si des manifestations de la maladie de Lyme sont présentes; orienter pour évaluation.",
+          "en": "Do not give prophylaxis when Lyme disease manifestations are present; refer for assessment."
+        },
+        {
+          "fr": "Précautions: prendre avec un grand verre d'eau et de la nourriture, rester assis 30 minutes, éviter le soleil 24 heures.",
+          "en": "Precautions: take with a full glass of water and food, stay upright for 30 minutes, avoid sun exposure for 24 hours."
+        }
+      ],
+      "conditions": [
+        "maladie de Lyme",
+        "piqûre de tique",
+        "prophylaxie post-exposition",
+        "Lyme disease"
+      ],
+      "medications": [
+        "Doxycycline"
+      ],
+      "relatedProtocolIds": [
+        "pl31-maladie-lyme-prophylaxie"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2019-05-28",
+      "sourceQuote": "Délai de 72 heures ou moins entre le retrait de la tique et le moment présumé de la prise de la PPE",
+      "citations": [
+        {
+          "id": "inesss-pmn-maladie-lyme-ppe",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Protocole médical national — Initiation de la doxycycline en dose unique après une piqûre de tique (2019)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Maladie_Lyme/INESSS_PMN_Lyme.pdf",
+          "publishedDate": "2019-05-28"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "syphilis-depistage-traitement",
+      "sourceId": "inesss-guo-syphilis",
+      "sourceType": "sti-guidance",
+      "clinicalScope": "sti-prevention",
+      "title": {
+        "fr": "Syphilis : stades, dépistage et traitement de la syphilis précoce",
+        "en": "Syphilis: staging, screening and treatment of early syphilis"
+      },
+      "summary": {
+        "fr": "La syphilis précoce regroupe les stades primaire, secondaire et latent précoce; elle est contagieuse. La pénicilline G benzathine 2,4 millions d'unités IM en dose unique est le traitement de référence. En cas d'allergie, la doxycycline 100 mg deux fois par jour pendant 14 jours est une option, mais la désensibilisation doit être envisagée chez la femme enceinte. Le dépistage est recommandé au premier trimestre, vers 28 semaines et à l'accouchement.",
+        "en": "Early syphilis covers primary, secondary and early latent stages and is infectious. Benzathine penicillin G 2.4 million units IM as a single dose is the reference treatment. With allergy, doxycycline 100 mg twice daily for 14 days is an option, but desensitisation should be considered in pregnancy. Screening is recommended in the first trimester, around 28 weeks and at delivery."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Confirmer le stade avant de choisir la durée du traitement.",
+          "en": "Confirm the stage before choosing treatment duration."
+        },
+        {
+          "fr": "Pénicilline G benzathine 2,4 millions d’unités IM en dose unique pour la syphilis précoce.",
+          "en": "Benzathine penicillin G 2.4 million units IM single dose for early syphilis."
+        },
+        {
+          "fr": "La syphilis est à déclaration obligatoire.",
+          "en": "Syphilis is a notifiable disease."
+        },
+        {
+          "fr": "La syphilis congénitale reste évitable par le dépistage et le traitement pendant la grossesse.",
+          "en": "Congenital syphilis remains preventable through screening and treatment in pregnancy."
+        },
+        {
+          "fr": "La présentation clinique est souvent confondue avec d'autres affections aux stades secondaire et tertiaire.",
+          "en": "Clinical presentation is often confused with other conditions in secondary and tertiary stages."
+        }
+      ],
+      "conditions": [
+        "syphilis",
+        "syphilis précoce",
+        "Treponema pallidum",
+        "syphilis congénitale"
+      ],
+      "medications": [
+        "Pénicilline G benzathine",
+        "Doxycycline"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2025-02-03",
+      "sourceQuote": "La syphilis PRÉCOCE est dite « INFECTIEUSE » puisque le risque de contagion y est le plus élevé",
+      "citations": [
+        {
+          "id": "inesss-guo-syphilis",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Syphilis (avril 2023, révisé le 3 février 2025)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Outils/Guides_ITSS/ITSS_Syphilis_WEB_FR.pdf",
+          "publishedDate": "2025-02-03"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "bronchite-aigue-antibiotiques",
+      "sourceId": "inesss-guo-bronchite-aigue",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Bronchite aiguë : éviter l’antibiotique, soulager la toux",
+        "en": "Acute bronchitis: avoid antibiotics, manage the cough"
+      },
+      "summary": {
+        "fr": "Plus de 90 % des bronchites aiguës sont virales et guérissent seules, généralement en moins de quatre semaines. L'antibiotique n'est pas recommandé chez la personne en santé; il peut être discuté chez certains patients âgés ou fragiles. Le soulagement repose sur les antipyrétiques et, au besoin, sur un antitussif, dont l'effet reste modeste. Une toux de plus de trois semaines avec vomissements ou un contexte évocateur doit faire penser à la coqueluche.",
+        "en": "More than 90 % of acute bronchitis cases are viral and resolve on their own, usually within four weeks. Antibiotics are not recommended in healthy people; they may be discussed in some older or frail patients. Relief relies on antipyretics and, if needed, an antitussive with modest effect. A cough lasting over three weeks with vomiting or a suggestive context should raise suspicion of pertussis."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "L'expectoration colorée ne prédit pas une infection bactérienne.",
+          "en": "Coloured sputum does not predict bacterial infection."
+        },
+        {
+          "fr": "La radiographie n'est pas indiquée sauf suspicion d'une autre pathologie.",
+          "en": "Imaging is not indicated unless another diagnosis is suspected."
+        },
+        {
+          "fr": "Dextrométhorphane: bénéfice modeste; codéine et dérivés opioïdes sont généralement déconseillés.",
+          "en": "Dextromethorphan: modest benefit; codeine and opioids are generally discouraged."
+        },
+        {
+          "fr": "Fièvre, dyspnée ou anomalie auscultatoire: rechercher une pneumonie.",
+          "en": "Fever, dyspnoea or abnormal auscultation: look for pneumonia."
+        },
+        {
+          "fr": "Une toux de plus de trois semaines doit faire évoquer une coqueluche.",
+          "en": "A cough lasting more than three weeks should suggest pertussis."
+        }
+      ],
+      "conditions": [
+        "bronchite aiguë",
+        "toux aiguë",
+        "acute bronchitis",
+        "toux post-virale"
+      ],
+      "medications": [
+        "Dextrométhorphane",
+        "Acétaminophène",
+        "Ibuprofène"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2017-11-01",
+      "sourceQuote": "La majorité (>90 %) des bronchites aiguës sont d’origine virale.",
+      "citations": [
+        {
+          "id": "inesss-guo-bronchite-aigue",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Bronchite aiguë (septembre 2017, mise à jour novembre 2017)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/CDM/UsageOptimal/Guides-serieI/Guide_BronchiteAigue.pdf",
+          "publishedDate": "2017-11-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "hypertension-arterielle-pmn",
+      "sourceId": "inesss-pmn-hypertension-arterielle",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Hypertension artérielle : ajustement et suivi de la médication",
+        "en": "Hypertension: medication adjustment and follow-up"
+      },
+      "summary": {
+        "fr": "Chez l'adulte traité pour une hypertension artérielle primaire, la cible systolique est inférieure à 130 mm Hg lorsqu'aucune cible n'a été fixée par le prescripteur. Les habitudes de vie restent la base du traitement. Les bêta-bloquants ne sont plus un premier choix dans l'hypertension non compliquée. Les associations en un seul comprimé sont privilégiées et l'atteinte des cibles se planifie sur 3 à 6 mois. La grossesse, l'urgence hypertensive et un DFGe inférieur à 30 excluent l'application du protocole.",
+        "en": "In adults treated for primary hypertension, the systolic target is below 130 mm Hg when the prescriber has not set one. Lifestyle remains the foundation. Beta-blockers are no longer first-line in uncomplicated hypertension. Single-pill combinations are preferred and targets are pursued over 3 to 6 months. Pregnancy, hypertensive emergency and eGFR below 30 exclude application of the protocol."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Cible systolique inférieure à 130 mm Hg si le prescripteur n’en a pas fixé.",
+          "en": "Systolic target below 130 mm Hg when the prescriber has not set one."
+        },
+        {
+          "fr": "Bêta-bloquants réservés aux indications particulières (angine, insuffisance cardiaque).",
+          "en": "Beta-blockers reserved for specific indications (angina, heart failure)."
+        },
+        {
+          "fr": "Privilégier les associations en monocomprimé et ajuster sur 3 à 6 mois.",
+          "en": "Prefer single-pill combinations and adjust over 3 to 6 months."
+        },
+        {
+          "fr": "Rechercher l'hypotension orthostatique, surtout chez la personne âgée.",
+          "en": "Look for orthostatic hypotension, especially in older adults."
+        },
+        {
+          "fr": "Grossesse, urgence hypertensive ou DFGe inférieur à 30 ml/min/1,73 m²: ne pas appliquer le protocole.",
+          "en": "Pregnancy, hypertensive emergency or eGFR below 30 ml/min/1.73 m²: do not apply the protocol."
+        }
+      ],
+      "conditions": [
+        "hypertension artérielle",
+        "hypertension artérielle primaire",
+        "hypertension",
+        "HTA"
+      ],
+      "medications": [
+        "Amlodipine",
+        "Ramipril",
+        "Losartan",
+        "Hydrochlorothiazide",
+        "Périndopril"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "prescription-maladie-chronique"
+      ],
+      "publishedDate": "2026-08-01",
+      "sourceQuote": "S’il n’y a pas de cible définie, viser l’atteinte d’une pression artérielle systolique inférieure à 130 mm Hg.",
+      "citations": [
+        {
+          "id": "inesss-pmn-hypertension-arterielle",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Protocole médical national — Ajustement et suivi de la médication antihypertensive (août 2026)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypertension_arterielle/INESSS-Protocole_medical_national.pdf",
+          "publishedDate": "2026-08-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "dyslipidemie-hypolipemiants-pmn",
+      "sourceId": "inesss-pmn-hypolipemiants",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Dyslipidémie : ajustement des statines et de l’ézétimibe",
+        "en": "Dyslipidaemia: adjusting statins and ezetimibe"
+      },
+      "summary": {
+        "fr": "Chez l'adulte avec un risque cardiovasculaire documenté, les statines demeurent le traitement de première intention, en complément des habitudes de vie. L'intensité est choisie selon le risque; les doses élevées sont réservées à la prévention secondaire. Une dose faible ou un schéma aux deux jours n'est pas recommandé à l'amorce en prévention primaire. L'ézétimibe s'ajoute au besoin. Une évaluation est habituellement faite 6 à 8 semaines après le début du traitement.",
+        "en": "In adults with documented cardiovascular risk, statins remain first-line alongside lifestyle measures. Intensity is chosen according to risk; high doses are reserved for secondary prevention. A low dose or an every-other-day schedule is not advised when starting in primary prevention. Ezetimibe is added as needed. Assessment usually occurs 6 to 8 weeks after treatment begins."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Statine d’intensité adaptée au risque, avec évaluation à 6 à 8 semaines.",
+          "en": "Statin intensity matched to risk, with assessment at 6 to 8 weeks."
+        },
+        {
+          "fr": "Chez la personne de plus de 75 ans non fragilisée, commencer par une dose faible à modérée.",
+          "en": "In non-frail people over 75, start with a low to moderate dose."
+        },
+        {
+          "fr": "Les objectifs globaux et les préférences guident l’ajustement, pas seulement un seuil de LDL.",
+          "en": "Overall goals and preferences guide adjustment, not a LDL threshold alone."
+        },
+        {
+          "fr": "Recenser les effets indésirables rapportés, notamment musculaires, avant d’optimiser la dose.",
+          "en": "Review reported adverse effects, especially muscle symptoms, before optimising the dose."
+        },
+        {
+          "fr": "Les autres hypolipémiants viennent à une étape ultérieure du traitement.",
+          "en": "Other lipid-lowering agents come at a later treatment step."
+        }
+      ],
+      "conditions": [
+        "dyslipidémie",
+        "hypercholestérolémie",
+        "risque cardiovasculaire",
+        "dyslipidemia"
+      ],
+      "medications": [
+        "Atorvastatine",
+        "Rosuvastatine",
+        "Simvastatine",
+        "Ézétimibe"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "prescription-maladie-chronique"
+      ],
+      "publishedDate": "2025-05-01",
+      "sourceQuote": "Les intensités de traitement plus élevées devraient être réservées en prévention secondaire.",
+      "citations": [
+        {
+          "id": "inesss-pmn-hypolipemiants",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Protocole médical national — Ajustement des hypolipémiants (statines et ézétimibe) (mai 2025)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypolipemiants/INESSS_PMN_hypolipemiants.pdf",
+          "publishedDate": "2025-05-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "diabete-type-2-pmn",
+      "sourceId": "inesss-pmn-antidiabetiques",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Diabète de type 2 : ajustement de la médication antidiabétique",
+        "en": "Type 2 diabetes: adjusting glucose-lowering medication"
+      },
+      "summary": {
+        "fr": "Dans le diabète de type 2, la metformine en monothérapie est généralement offerte lorsque l'HbA1c dépasse de moins de 1,5 % la cible et que les habitudes de vie ne suffisent pas après 2 à 3 mois. Une bithérapie est envisagée si l'écart atteint 1,5 % ou plus, en tenant compte des objectifs cardiovasculaires, rénaux et de poids. L'insuline est réservée à l'hyperglycémie symptomatique, à la décompensation métabolique ou au besoin de maîtrise rapide.",
+        "en": "In type 2 diabetes, metformin monotherapy is generally offered when HbA1c is less than 1.5 % above target and lifestyle changes are insufficient after 2 to 3 months. Dual therapy is considered when the gap is 1.5 % or more, taking cardiovascular, renal and weight goals into account. Insulin is reserved for symptomatic hyperglycaemia, metabolic decompensation or need for rapid control."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Metformine en monothérapie si l’écart à la cible est inférieur à 1,5 %.",
+          "en": "Metformin monotherapy when the gap to target is below 1.5 %."
+        },
+        {
+          "fr": "Bithérapie si l’écart est de 1,5 % ou plus, avec un choix centré sur la personne.",
+          "en": "Dual therapy when the gap is 1.5 % or more, with a person-centred choice."
+        },
+        {
+          "fr": "Insuline si hyperglycémie symptomatique, cétose ou perte de poids involontaire.",
+          "en": "Insulin for symptomatic hyperglycaemia, ketosis or unintentional weight loss."
+        },
+        {
+          "fr": "Ajuster les doses selon la fonction rénale et revoir les interactions.",
+          "en": "Adjust doses to renal function and review interactions."
+        },
+        {
+          "fr": "Renforcer les habitudes de vie à chaque suivi.",
+          "en": "Reinforce lifestyle measures at every follow-up."
+        }
+      ],
+      "conditions": [
+        "diabète de type 2",
+        "type 2 diabetes",
+        "hyperglycémie",
+        "HbA1c"
+      ],
+      "medications": [
+        "Metformine",
+        "Sémaglutide",
+        "Empagliflozine",
+        "Insuline glargine",
+        "Sitagliptine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "prescription-maladie-chronique"
+      ],
+      "publishedDate": "2024-08-01",
+      "sourceQuote": "Un traitement de metformine en monothérapie est généralement offert si le taux d’hémoglobine glyquée (HbA1c) au diagnostic dépasse de moins de 1,5 % la cible individuelle",
+      "citations": [
+        {
+          "id": "inesss-pmn-antidiabetiques",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Protocole médical national — Ajustement de la médication antidiabétique dans le diabète de type 2 (août 2024)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Diabete/INESSS_Protocole-ajustement-antidiabetiques.pdf",
+          "publishedDate": "2024-08-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "anticoagulotherapie-warfarine-pmn",
+      "sourceId": "inesss-pmn-warfarine",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Anticoagulothérapie par warfarine : ajustement selon le RNI",
+        "en": "Warfarin anticoagulation: INR-guided dose adjustment"
+      },
+      "summary": {
+        "fr": "Chez l'adulte sous warfarine, l'ajustement repose sur le RNI, la dose hebdomadaire et les facteurs qui modifient l'effet anticoagulant. Un facteur temporaire (antibiotique, changement alimentaire, fièvre, diarrhée) appelle un ajustement ponctuel, alors qu'une variation persistante justifie un changement du pourcentage de la dose hebdomadaire. Les antibiotiques et antifongiques, notamment le sulfaméthoxazole, augmentent le risque; un RNI supérieur à 4 accroît le risque hémorragique intracrânien.",
+        "en": "In adults on warfarin, adjustment relies on the INR, the weekly dose and factors that alter anticoagulant effect. A temporary factor (antibiotic, dietary change, fever, diarrhoea) calls for a one-off dose adjustment, whereas a persistent shift warrants changing the weekly dose by a percentage. Antibiotics and antifungals, especially sulfamethoxazole, raise risk; an INR above 4 increases intracranial bleeding risk."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Documenter les facteurs de risque thromboembolique et hémorragique à chaque évaluation.",
+          "en": "Document thromboembolic and bleeding risk factors at each assessment."
+        },
+        {
+          "fr": "Distinguer la variation temporaire du RNI d’une dérive persistante pour choisir l’ajustement.",
+          "en": "Distinguish a temporary INR shift from a persistent drift when choosing the adjustment."
+        },
+        {
+          "fr": "Revoir les interactions lors de l’ajout d’un antibiotique ou d’un antifongique.",
+          "en": "Review interactions when an antibiotic or antifungal is added."
+        },
+        {
+          "fr": "Saignement actif, RNI très élevé ou échec de l’ajustement: consulter le prescripteur.",
+          "en": "Active bleeding, very high INR or failed adjustment: consult the prescriber."
+        },
+        {
+          "fr": "La grossesse et l’allaitement excluent l’application du protocole.",
+          "en": "Pregnancy and breastfeeding exclude application of the protocol."
+        }
+      ],
+      "conditions": [
+        "anticoagulothérapie",
+        "warfarine",
+        "fibrillation auriculaire",
+        "thromboembolie veineuse",
+        "RNI"
+      ],
+      "medications": [
+        "Warfarine",
+        "Sulfaméthoxazole-triméthoprime",
+        "Amiodarone",
+        "Acétaminophène"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-initiale",
+        "prise-en-charge-anticoagulotherapie-mensuelle",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2019-07-01",
+      "citations": [
+        {
+          "id": "inesss-pmn-warfarine",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Protocole médical national — Ajustement de la warfarine (juillet 2019)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Anticoagulotherapie/INESSS_Protocole_medical_national_Warfarine.pdf",
+          "publishedDate": "2019-07-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "eampoc-pmn",
+      "sourceId": "inesss-pmn-eampoc",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Exacerbation aiguë de MPOC : prednisone et antibiothérapie ciblée",
+        "en": "Acute COPD exacerbation: prednisone and targeted antibiotics"
+      },
+      "summary": {
+        "fr": "Une exacerbation aiguë de MPOC se définit par une aggravation de la dyspnée ou des expectorations depuis plus de 48 heures et moins de 14 jours, chez une personne dont la spirométrie post-bronchodilatateur confirme un VEMS/CVF inférieur à 0,7. La prednisone 50 mg par jour pendant 5 jours est recommandée pour les exacerbations modérées ou sévères. L'antibiotique ne s'ajoute que si l'exacerbation est présumée bactérienne, avec amoxicilline 1 g trois fois par jour ou doxycycline 100 mg deux fois par jour pendant 5 jours.",
+        "en": "Acute COPD exacerbation is defined by worsening dyspnoea or sputum for more than 48 hours and less than 14 days in a person whose post-bronchodilator spirometry confirms FEV1/FVC below 0.7. Prednisone 50 mg daily for 5 days is recommended for moderate or severe exacerbations. Antibiotics are added only when the exacerbation is presumed bacterial, using amoxicillin 1 g three times daily or doxycycline 100 mg twice daily for 5 days."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Optimiser le bronchodilatateur à courte durée d’action dans tous les cas.",
+          "en": "Optimise the short-acting bronchodilator in every case."
+        },
+        {
+          "fr": "Prednisone 50 mg PO DIE pendant 5 jours; 25 mg si personne frêle, petit poids ou polymédication.",
+          "en": "Prednisone 50 mg PO daily for 5 days; 25 mg if frail, low weight or on multiple medications."
+        },
+        {
+          "fr": "Antibiotique seulement si exacerbation bactérienne présumée, modérée à sévère et à faible risque.",
+          "en": "Antibiotics only for presumed bacterial exacerbation, moderate to severe and low risk."
+        },
+        {
+          "fr": "Changer de classe d’antibiotique si les épisodes sont espacés de moins de 3 mois.",
+          "en": "Switch antibiotic class when episodes are less than 3 months apart."
+        },
+        {
+          "fr": "Chez une personne sous antivitamine K, surveiller le RNI après le début de la prednisone.",
+          "en": "In people on a vitamin K antagonist, monitor INR after starting prednisone."
+        }
+      ],
+      "conditions": [
+        "exacerbation aiguë de MPOC",
+        "MPOC",
+        "COPD exacerbation",
+        "bronchite chronique obstructive"
+      ],
+      "medications": [
+        "Prednisone",
+        "Amoxicilline",
+        "Doxycycline",
+        "Salbutamol",
+        "Azithromycine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-mpoc"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2025-11-01",
+      "sourceQuote": "À moins d’une contre-indication, amorcer la prise de la prednisone lors d’une exacerbation modérée ou sévère",
+      "citations": [
+        {
+          "id": "inesss-pmn-eampoc",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Protocole médical national — Traitement pharmacologique d'une exacerbation aiguë de MPOC (novembre 2025)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/EAMPOC/INESSS_Protocole_medical_national_EAMPOC_Final.pdf",
+          "publishedDate": "2025-11-01"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    },
+    {
+      "id": "mpoc-traitement-inhalation",
+      "sourceId": "inesss-guo-mpoc",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "MPOC stable : bronchodilatateurs, corticostéroïde inhalé et dispositif",
+        "en": "Stable COPD: bronchodilators, inhaled corticosteroid and device"
+      },
+      "summary": {
+        "fr": "La MPOC se caractérise par une obstruction persistante des voies respiratoires, surtout chez les personnes de 40 ans et plus exposées à la fumée ou à des particules. Le diagnostic repose sur la spirométrie post-bronchodilatateur. Les bronchodilatateurs de longue durée sont à la base du traitement; un corticostéroïde inhalé doit toujours être combiné à un bronchodilatateur de longue durée. Le risque d'exacerbation guide l'intensification, et la maîtrise du dispositif d'inhalation conditionne l'efficacité.",
+        "en": "COPD is a persistent airflow obstruction, mostly in people aged 40 and over exposed to smoke or particles. Diagnosis relies on post-bronchodilator spirometry. Long-acting bronchodilators are the foundation; an inhaled corticosteroid must always be combined with a long-acting bronchodilator. Exacerbation risk guides intensification, and device technique determines effectiveness."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Rechercher deux exacerbations ou plus par année pour stratifier le risque.",
+          "en": "Look for two or more exacerbations per year to stratify risk."
+        },
+        {
+          "fr": "Un corticostéroïde inhalé ne s’utilise jamais seul dans la MPOC.",
+          "en": "An inhaled corticosteroid is never used alone in COPD."
+        },
+        {
+          "fr": "Vérifier la technique d’inhalation à chaque visite.",
+          "en": "Check inhaler technique at every visit."
+        },
+        {
+          "fr": "Tabagisme, vaccination et activité physique font partie de la prise en charge.",
+          "en": "Smoking cessation, vaccination and physical activity are part of care."
+        },
+        {
+          "fr": "Dyspnée persistante depuis 8 à 12 semaines: envisager la spirométrie.",
+          "en": "Dyspnoea persisting for 8 to 12 weeks: consider spirometry."
+        }
+      ],
+      "conditions": [
+        "MPOC",
+        "maladie pulmonaire obstructive chronique",
+        "COPD",
+        "bronchite chronique"
+      ],
+      "medications": [
+        "Tiotropium",
+        "Formotérol",
+        "Salmétérol",
+        "Budésonide",
+        "Salbutamol"
+      ],
+      "relatedProtocolIds": [
+        "chronic-mpoc"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2026-09-14",
+      "sourceQuote": "Un CSI doit toujours être combiné à un ou des bronchodilatateurs à longue durée d’action.",
+      "citations": [
+        {
+          "id": "inesss-guo-mpoc",
+          "authority": "Institut national d’excellence en santé et en services sociaux (INESSS)",
+          "title": "Guide d'usage optimal — Maladie pulmonaire obstructive chronique (septembre 2025, mise à jour 14 septembre 2026)",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Rapports/Usage_optimal/INESSS_MPOC_GUO_FR.pdf",
+          "publishedDate": "2026-09-14"
+        }
+      ],
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "INESSS public document; non-commercial reproduction with source attribution"
+    }
+  ]
+}

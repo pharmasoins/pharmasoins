@@ -1,0 +1,1195 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "quebec-practice-pharmactuel-opq",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Pratique pharmaceutique québécoise : repères Pharmactuel et encadrement OPQ du projet de loi 67",
+    "en": "Quebec Pharmacy Practice: Pharmactuel Evidence and OPQ Bill 67 Guidance"
+  },
+  "description": {
+    "fr": "Recueil bilingue de 22 repères cliniques et réglementaires destinés aux pharmaciens de première ligne : anticoagulothérapie, ajustement posologique, adhésion, déprescription, transitions de soins, vaccination, antibiogouvernance et encadrement des activités professionnelles élargies issues du projet de loi 67 (formation, évaluation clinique, substances désignées).",
+    "en": "Bilingual collection of 22 clinical and regulatory reference points for frontline pharmacists: anticoagulation, dose adjustment, adherence, deprescribing, care transitions, vaccination, antibiotic stewardship, and the framework for expanded professional activities under Bill 67 (training, clinical assessment, designated substances)."
+  },
+  "disclaimer": {
+    "fr": "Outil d'information clinique destiné aux pharmaciens et étudiants en pharmacie du Québec. Les résumés sont produits automatiquement et ne constituent pas un avis médical; ils ne remplacent ni le jugement professionnel ni la vérification par un pharmacien autorisé avant toute décision. En cas d'urgence vitale, composez le 911. Pour une consultation infirmière, composez le 811 (Info-Santé).",
+    "en": "Clinical information tool for Quebec pharmacists and pharmacy students. Summaries are automatically curated and are not medical advice; they do not replace professional judgment or verification by a licensed pharmacist before any decision. In a life-threatening emergency, call 911. For nurse advice, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-09",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Synthèse rédigée à partir des métadonnées OAI-PMH, des pages d'articles et des PDF en libre accès de Pharmactuel, ainsi que des pages publiques de l'Ordre des pharmaciens du Québec. Aucune phrase source n'est reproduite; les énoncés chiffrés ont été relus dans les textes extraits. L'application clinique exige une vérification humaine.",
+    "lastReviewedAt": "2026-12-09",
+    "sourceAuthority": "Pharmactuel (A.P.E.S.) et Ordre des pharmaciens du Québec (OPQ)",
+    "sourceUrls": [
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1345",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1295",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1252",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1215",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1205",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1304",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1305",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1487",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1508",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1436",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1468",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1256",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1402",
+      "https://pharmactuel.com/index.php/pharmactuel/article/view/1136",
+      "https://www.opq.org/nouvelles/le-projet-de-loi-67-entre-en-vigueur-la-pratique-pharmaceutique-evolue-au-quebec/",
+      "https://www.opq.org/nouvelles/le-projet-de-loi-67-adopte-moins-de-barrieres-administratives-plus-dautonomie/",
+      "https://www.opq.org/nouvelles/pl-67-le-projet-de-reglement-publie-dans-la-gazette-pour-consultation-publique/",
+      "https://www.opq.org/nouvelles/pl-67-une-formation-obligatoire-pour-assurer-une-comprehension-commune/",
+      "https://www.opq.org/pratique-professionnelle/questions-de-pratique/evaluation-clinique-prealable-a-la-prescription-quelles-sont-mes-responsabilites/",
+      "https://www.opq.org/pratique-professionnelle/questions-de-pratique/dois-je-aviser-le-prescripteur-lorsque-je-procede-a-lajustement-dun-medicament-ou-a-une-modification-de-dose-afin-datteindre-les-cibles-therapeutiques/",
+      "https://www.opq.org/materiel-documentation/les-substances-designees-dans-lexercice-de-la-pharmacie/",
+      "https://www.opq.org/materiel-documentation/activites-professionnelles-resume-des-nouveautes-projet-de-loi-67/"
+    ]
+  },
+  "items": [
+    {
+      "id": "warfarin-community-vs-clinic-monitoring",
+      "sourceId": "pharmactuel-1345",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Suivi de la warfarine : pharmacie communautaire ou clinique spécialisée",
+        "en": "Warfarin monitoring: community pharmacy versus specialized clinic"
+      },
+      "summary": {
+        "fr": "Étude rétrospective québécoise portant sur 350 patients stabilisés sous warfarine, majoritairement pour une fibrillation auriculaire, suivis avant et après le transfert d'une clinique d'anticoagulation vers des pharmaciens communautaires (2015-2018). Le temps dans l'intervalle thérapeutique (81,2 % contre 80,2 %), la variabilité du RIN et la proportion de RIN extrêmes se sont révélés comparables, sans écart d'incidence des complications thromboemboliques. Les auteurs concluent à une qualité de suivi équivalente pour cette population stable.",
+        "en": "Quebec retrospective study of 350 patients stabilized on warfarin, mostly for atrial fibrillation, monitored before and after transfer from a specialized anticoagulation clinic to community pharmacists (2015-2018). Time in therapeutic range (81.2% vs 80.2%), INR variability and the proportion of extreme INR values were comparable, with no difference in thromboembolic complications. The authors conclude that monitoring quality was equivalent in this stable population."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Un modèle communautaire structuré peut atteindre un temps dans l'intervalle thérapeutique semblable à celui d'une clinique d'anticoagulation.",
+          "en": "A structured community model can achieve time in therapeutic range similar to a specialized anticoagulation clinic."
+        },
+        {
+          "fr": "Ces résultats concernent des patients stables; les situations instables ou à haut risque hémorragique exigent une évaluation individualisée.",
+          "en": "These findings apply to stable patients; unstable or high bleeding-risk situations require individualized assessment."
+        },
+        {
+          "fr": "La confirmation du RIN, la traçabilité des ajustements et un protocole partagé soutiennent la transposition en officine.",
+          "en": "INR confirmation, traceable adjustments and a shared protocol support implementation in community pharmacy."
+        }
+      ],
+      "conditions": [
+        "oral anticoagulation",
+        "atrial fibrillation",
+        "venous thromboembolism"
+      ],
+      "medications": [
+        "warfarine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-initiale",
+        "prise-en-charge-anticoagulotherapie-mensuelle"
+      ],
+      "publishedDate": "2021-04-06",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1345",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Suivi de l'anticoagulothérapie par la warfarine par le pharmacien : comparaison de la qualité et de la sécurité d'un modèle en établissement de santé avec un modèle en pharmacie communautaire",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1345",
+          "publishedDate": "2021-04-06"
+        }
+      ]
+    },
+    {
+      "id": "doac-low-body-weight-dosing",
+      "sourceId": "pharmactuel-1295",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Anticoagulants oraux directs chez les patients de faible poids",
+        "en": "Direct oral anticoagulants in patients with low body weight"
+      },
+      "summary": {
+        "fr": "Mise au point sur la posologie des anticoagulants oraux directs lorsque le poids corporel est faible. Les définitions varient (moins de 50 kg ou moins de 60 kg) et les essais pivots comportaient peu de sujets dans ces strates. L'apixaban requiert 2,5 mg deux fois par jour si deux critères sont réunis parmi un poids d'au plus 60 kg, une créatinine d'au moins 133 µmol/L ou un âge d'au moins 80 ans. L'édoxaban passe à 30 mg par jour à 60 kg ou moins. Le rivaroxaban ne dispose pas d'ajustement pondéral formalisé et le dabigatran exige de la prudence; la fonction rénale pèse davantage que le poids.",
+        "en": "Review of direct oral anticoagulant dosing at low body weight. Definitions vary (under 50 kg or under 60 kg) and pivotal trials included few patients in these strata. Apixaban requires 2.5 mg twice daily when two of the following apply: weight 60 kg or less, creatinine 133 µmol/L or more, or age 80 or more. Edoxaban is reduced to 30 mg daily at 60 kg or less. Rivaroxaban has no formal weight-based adjustment and dabigatran requires caution; renal function matters more than weight."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier poids, créatinine et âge avant de choisir la dose d'apixaban : deux critères suffisent pour la dose réduite.",
+          "en": "Check weight, creatinine and age before selecting apixaban dosing: two criteria are enough for the reduced dose."
+        },
+        {
+          "fr": "Pour l'édoxaban, un poids de 60 kg ou moins justifie 30 mg par jour, quelle que soit l'indication.",
+          "en": "For edoxaban, a weight of 60 kg or less supports 30 mg daily regardless of indication."
+        },
+        {
+          "fr": "Chez les patients cachectiques ou très légers, revoir la balance bénéfices-risques et rapprocher le suivi.",
+          "en": "In cachectic or very low-weight patients, revisit the benefit-risk balance and tighten follow-up."
+        }
+      ],
+      "conditions": [
+        "atrial fibrillation",
+        "venous thromboembolism",
+        "low body weight"
+      ],
+      "medications": [
+        "apixaban",
+        "edoxaban",
+        "rivaroxaban",
+        "dabigatran"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "prise-en-charge-anticoagulotherapie-mensuelle"
+      ],
+      "publishedDate": "2020-06-30",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1295",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Quelles sont les recommandations relatives à l'utilisation des anticoagulants oraux directs pour les patients de faible poids ?",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1295",
+          "publishedDate": "2020-06-30"
+        }
+      ]
+    },
+    {
+      "id": "oral-anticoagulant-adherence-safety",
+      "sourceId": "pharmactuel-1252",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Anticoagulants oraux : l'adhésion comme facteur de sécurité",
+        "en": "Oral anticoagulants: adherence as a safety factor"
+      },
+      "summary": {
+        "fr": "Éditorial rappelant que les anticoagulants oraux figurent parmi les médicaments les plus iatrogènes, particulièrement après 65 ans, et que l'adhésion conditionne le rapport bénéfices-risques. L'auteur compare antivitamines K et anticoagulants oraux directs, souligne le risque hémorragique digestif propre à certaines molécules et propose d'intégrer à chaque renouvellement une évaluation de la prise réelle, de la compréhension et des oublis. Des programmes d'éducation thérapeutique structurés sont présentés comme un levier pour réduire les événements évitables.",
+        "en": "Editorial recalling that oral anticoagulants are among the most iatrogenic medications, especially after age 65, and that adherence directly shapes the benefit-risk balance. The author compares vitamin K antagonists with direct oral anticoagulants, highlights molecule-specific gastrointestinal bleeding risk, and proposes assessing actual intake, understanding and missed doses at every renewal. Structured patient education programs are presented as a lever to reduce preventable events."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Questionner la prise réelle et les oublis à chaque renouvellement, sans se limiter à la présence d'une ordonnance.",
+          "en": "Ask about actual intake and missed doses at each renewal rather than relying on the prescription alone."
+        },
+        {
+          "fr": "Expliquer les signes de saignement et la conduite à tenir, puis consigner le conseil.",
+          "en": "Explain bleeding signs and what to do, then document the counselling."
+        },
+        {
+          "fr": "Une éducation répétée et un support écrit adapté complètent l'ajustement posologique.",
+          "en": "Repeated education and tailored written support complement dose adjustment."
+        }
+      ],
+      "conditions": [
+        "oral anticoagulation",
+        "atrial fibrillation"
+      ],
+      "medications": [
+        "warfarine",
+        "apixaban",
+        "rivaroxaban",
+        "dabigatran",
+        "edoxaban"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-mensuelle",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2018-09-30",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1252",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Utilisation sécuritaire des anticoagulants oraux : attention à l'adhésion médicamenteuse des patients",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1252",
+          "publishedDate": "2018-09-30"
+        }
+      ]
+    },
+    {
+      "id": "perioperative-doac-cessation-resumption",
+      "sourceId": "pharmactuel-1215",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Gestion périopératoire des AOD : mesurer l'écart à la pratique attendue",
+        "en": "Perioperative DOAC management: measuring the gap to expected practice"
+      },
+      "summary": {
+        "fr": "Étude rétrospective menée au CIUSSS de l'Estrie - CHUS chez 90 patients sous anticoagulants oraux directs à dose thérapeutique, opérés entre 2011 et 2015. Les délais d'arrêt et de reprise ont été comparés au guide local. La conformité atteignait 84,4 % avant l'intervention et 69,3 % après celle-ci, sous la cible de 70 % en postopératoire. Les auteurs recommandent de renforcer la planification et la transmission de l'information entre chirurgie, anesthésie et pharmacie.",
+        "en": "Retrospective study at CIUSSS de l'Estrie - CHUS among 90 patients on therapeutic-dose direct oral anticoagulants who underwent surgery between 2011 and 2015. Stop and restart intervals were compared with the local guide. Compliance reached 84.4% before the procedure and 69.3% after it, below the 70% postoperative target. The authors recommend stronger planning and information transfer between surgery, anesthesia and pharmacy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Documenter la date du dernier AOD, la fonction rénale et le geste prévu pour calculer l'arrêt et la reprise.",
+          "en": "Document the last DOAC dose date, renal function and planned procedure to calculate interruption and restart."
+        },
+        {
+          "fr": "La période postopératoire est la plus fragile : prévoir un rappel de reprise plutôt que de laisser le patient gérer seul.",
+          "en": "The postoperative period is the weakest link: plan a restart reminder instead of leaving it to the patient."
+        },
+        {
+          "fr": "Un guide local explicite facilite l'audit et réduit la variabilité entre prescripteurs.",
+          "en": "An explicit local guide supports audit and reduces variability between prescribers."
+        }
+      ],
+      "conditions": [
+        "oral anticoagulation",
+        "perioperative care"
+      ],
+      "medications": [
+        "apixaban",
+        "rivaroxaban",
+        "dabigatran",
+        "edoxaban"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2018-09-30",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1215",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Évaluation de l'utilisation judicieuse et sécuritaire des médicaments anticoagulants au CIUSSS de l'Estrie - CHUS : étude sur l'usage périopératoire des anticoagulants oraux directs",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1215",
+          "publishedDate": "2018-09-30"
+        }
+      ]
+    },
+    {
+      "id": "rivaroxaban-extended-vte-einstein-choice",
+      "sourceId": "pharmactuel-1205",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Rivaroxaban prolongé après une thromboembolie veineuse",
+        "en": "Extended rivaroxaban after venous thromboembolism"
+      },
+      "summary": {
+        "fr": "Analyse critique de l'essai EINSTEIN CHOICE (3 396 patients randomisés, 3 365 analysés) comparant rivaroxaban 20 mg, rivaroxaban 10 mg et aspirine 100 mg pour prolonger l'anticoagulation après une thromboembolie veineuse. La récidive est survenue chez 1,5 % des patients sous 20 mg, 1,2 % sous 10 mg et 4,4 % sous aspirine, soit une réduction relative du risque de 66 % et de 74 %. Les saignements majeurs étaient rares et comparables (0,5 %, 0,4 % et 0,3 %). Les auteurs notent qu'environ 60 % des participants avaient une thromboembolie provoquée.",
+        "en": "Critical appraisal of EINSTEIN CHOICE (3,396 randomized, 3,365 analyzed) comparing rivaroxaban 20 mg, rivaroxaban 10 mg and aspirin 100 mg for extended anticoagulation after venous thromboembolism. Recurrence occurred in 1.5% with 20 mg, 1.2% with 10 mg and 4.4% with aspirin, a relative risk reduction of 66% and 74%. Major bleeding was uncommon and comparable (0.5%, 0.4% and 0.3%). The authors note that about 60% of participants had provoked thromboembolism."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Chez des patients sélectionnés, une dose faible de rivaroxaban réduit la récidive de thromboembolie par rapport à l'aspirine.",
+          "en": "In selected patients, low-dose rivaroxaban reduces thromboembolism recurrence compared with aspirin."
+        },
+        {
+          "fr": "Le risque hémorragique majeur n'était pas significativement différent, mais la sélection des patients limite la transposition.",
+          "en": "Major bleeding risk did not differ significantly, but patient selection limits transferability."
+        },
+        {
+          "fr": "La décision de prolonger doit intégrer le caractère provoqué ou idiopathique de l'événement et le risque de saignement.",
+          "en": "The decision to extend must weigh whether the event was provoked or idiopathic and the bleeding risk."
+        }
+      ],
+      "conditions": [
+        "venous thromboembolism"
+      ],
+      "medications": [
+        "rivaroxaban",
+        "acide acétylsalicylique"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-mensuelle"
+      ],
+      "publishedDate": "2018-09-30",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1205",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Rivaroxaban ou aspirine dans le traitement prolongé de la thromboembolie veineuse : étude EINSTEIN CHOICE",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1205",
+          "publishedDate": "2018-09-30"
+        }
+      ]
+    },
+    {
+      "id": "deprescribing-beyond-geriatrics",
+      "sourceId": "pharmactuel-1304",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Déprescription : une pratique qui dépasse la gériatrie",
+        "en": "Deprescribing: a practice that goes beyond geriatrics"
+      },
+      "summary": {
+        "fr": "Éditorial québécois sur la polymédication et la déprescription. En 2014, 73 % des Québécois de 65 ans et plus recevaient au moins cinq ordonnances et 38 % en recevaient dix ou plus; 11,3 % des adultes de 25 à 64 ans cumulaient au moins deux maladies chroniques. Les auteurs définissent la déprescription comme le retrait supervisé d'un médicament inapproprié, rappellent les programmes EMPOWER, D-PRESCRIBE et PEPS, et plaident pour des modèles interdisciplinaires applicables à tous les adultes polymédicamentés.",
+        "en": "Quebec editorial on polypharmacy and deprescribing. In 2014, 73% of Quebecers aged 65 and older received at least five prescriptions and 38% received ten or more; 11.3% of adults aged 25 to 64 had at least two chronic diseases. The authors define deprescribing as the supervised withdrawal of an inappropriate medication, recall the EMPOWER, D-PRESCRIBE and PEPS programs, and argue for interdisciplinary models applicable to all adults with polypharmacy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas réserver la révision des traitements aux personnes âgées : la polymédication touche aussi les adultes plus jeunes.",
+          "en": "Do not reserve medication review for older adults: polypharmacy also affects younger adults."
+        },
+        {
+          "fr": "Structurer la démarche (indication, bénéfices attendus, risque de sevrage, plan de suivi) et la consigner.",
+          "en": "Structure the process (indication, expected benefits, withdrawal risk, follow-up plan) and document it."
+        },
+        {
+          "fr": "Les outils du Réseau canadien pour la déprescription et les algorithmes canadiens facilitent la discussion avec le prescripteur.",
+          "en": "Canadian Deprescribing Network tools and Canadian algorithms support discussion with the prescriber."
+        }
+      ],
+      "conditions": [
+        "polypharmacy",
+        "multimorbidity",
+        "deprescribing"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel"
+      ],
+      "publishedDate": "2019-09-30",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1304",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "La déprescription : aller au-delà de la gériatrie",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1304",
+          "publishedDate": "2019-09-30"
+        }
+      ]
+    },
+    {
+      "id": "bill-41-reserved-activities-portrait",
+      "sourceId": "pharmactuel-1305",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Activités réservées de la Loi 41 : portrait d'une pratique",
+        "en": "Bill 41 reserved activities: a practice portrait"
+      },
+      "summary": {
+        "fr": "Recension rétrospective des neuf activités réservées de la Loi 41 réalisées en 13 jours par les pharmaciens d'un institut universitaire de cardiologie et de pneumologie. Sur 287 actes, 72,1 % ont été jugés cliniquement significatifs. Les plus fréquents étaient la prescription d'analyses (27,9 %), la prolongation d'ordonnance (26,5 %) et la modification de dose pour la sécurité (19,2 %). Seulement 52,5 % des 80 prescriptions d'analyses comportaient un suivi documenté, ce qui appuie la mise en place d'un agenda de suivi.",
+        "en": "Retrospective inventory of the nine Bill 41 reserved activities performed over 13 days by pharmacists at a university cardiology and pulmonology institute. Of 287 acts, 72.1% were judged clinically significant. The most frequent were ordering laboratory tests (27.9%), renewing a prescription (26.5%) and modifying a dose for safety (19.2%). Only 52.5% of the 80 laboratory test prescriptions had a documented follow-up, supporting implementation of a follow-up agenda."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Les activités réservées s'intègrent à la pratique quotidienne lorsqu'elles sont outillées et documentées.",
+          "en": "Reserved activities become part of daily practice when supported by tools and documentation."
+        },
+        {
+          "fr": "La prescription d'analyses exige un suivi tracé : sans lui, l'acte perd sa valeur clinique.",
+          "en": "Ordering tests requires documented follow-up; without it, the act loses clinical value."
+        },
+        {
+          "fr": "Un tableau de bord des actes aide à objectiver les retombées et à cibler la formation.",
+          "en": "An activity dashboard helps objectify impact and target training."
+        }
+      ],
+      "conditions": [
+        "pharmacy practice",
+        "reserved activities"
+      ],
+      "relatedBillingActIds": [
+        "prolongation-plus-30-jours",
+        "laboratoire-prescription-analyse",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2020-06-30",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1305",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Portrait de l'exercice de la Loi 41 à l'Institut universitaire de cardiologie et de pneumologie de Québec - Université Laval",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1305",
+          "publishedDate": "2020-06-30"
+        }
+      ]
+    },
+    {
+      "id": "gmf-pharmacist-confidence-training",
+      "sourceId": "pharmactuel-1487",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Formation longitudinale et confiance des pharmaciens de GMF",
+        "en": "Longitudinal training and confidence of FMG pharmacists"
+      },
+      "summary": {
+        "fr": "Évaluation d'une formation de 11 modules offerte à 63 pharmaciens de groupes de médecine de famille, répartis en deux cohortes. Un questionnaire mesurait la confiance avant la formation et un mois après. Parmi les 27 répondants aux deux temps, la proportion se disant très confiante est passée de 16,7 % à 38,8 % en moyenne sur 46 interventions, avec un écart significatif pour 20 d'entre elles. Les auteurs concluent à un besoin de développement professionnel continu adapté aux responsabilités élargies.",
+        "en": "Evaluation of an 11-module training program delivered to 63 family medicine group pharmacists in two cohorts. A questionnaire measured confidence before training and one month later. Among the 27 respondents at both time points, the proportion reporting high confidence rose from 16.7% to 38.8% on average across 46 activities, with a significant difference for 20 of them. The authors conclude there is a need for continuing professional development tailored to expanded responsibilities."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Une formation modulaire et espacée peut accroître la confiance des pharmaciens de GMF dans des activités élargies.",
+          "en": "Modular, spaced training can increase family medicine group pharmacists' confidence in expanded activities."
+        },
+        {
+          "fr": "La confiance déclarée n'équivaut pas à la compétence : jumeler formation et rétroaction sur les actes réels.",
+          "en": "Self-reported confidence is not competence: pair training with feedback on actual acts."
+        },
+        {
+          "fr": "Cibler les activités où l'écart pré-post est faible pour prioriser les accompagnements.",
+          "en": "Target activities with little pre-post change to prioritize coaching."
+        }
+      ],
+      "conditions": [
+        "primary care",
+        "professional development"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2023-12-22",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1487",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Évaluation des retombées d'une formation sur la confiance des pharmaciens œuvrant dans des groupes de médecine de famille à effectuer diverses activités professionnelles",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1487",
+          "publishedDate": "2023-12-22"
+        }
+      ]
+    },
+    {
+      "id": "advanced-prescribing-gmf-agreement",
+      "sourceId": "pharmactuel-1508",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Prescription autonome en GMF : conditions de réussite",
+        "en": "Autonomous prescribing in family medicine groups: conditions for success"
+      },
+      "summary": {
+        "fr": "Étude descriptive de deux groupes de médecine de famille universitaires montréalais ayant mis en place une entente de pratique avancée permettant la prescription autonome. Entre mars et septembre 2022, un sondage, 21 entretiens et deux groupes de discussion ont été réalisés. Trois thèmes émergent : organisation du travail, relations interpersonnelles et retombées de l'entente. L'ajustement médicamenteux dominait les actes et la santé mentale était la condition la plus fréquemment traitée. La confiance et la présence quotidienne du pharmacien facilitent l'implantation.",
+        "en": "Descriptive study of two Montreal university family medicine groups that implemented an advanced practice agreement enabling autonomous prescribing. Between March and September 2022, a survey, 21 interviews and two focus groups were conducted. Three themes emerged: work organization, interpersonal relations and the agreement's impact. Medication adjustment was the most frequent act and mental health the most frequently treated condition. Trust and the pharmacist's daily presence facilitated implementation."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Une entente de pratique avancée fonctionne mieux avec une présence régulière et une confiance mutuelle établie.",
+          "en": "An advanced practice agreement works better with regular presence and established mutual trust."
+        },
+        {
+          "fr": "Clarifier les rôles et les canaux de communication réduit les frictions avec les prescripteurs.",
+          "en": "Clarifying roles and communication channels reduces friction with prescribers."
+        },
+        {
+          "fr": "Suivre les catégories d'actes posés permet d'ajuster le mandat et la formation.",
+          "en": "Tracking act categories helps adjust the mandate and training."
+        }
+      ],
+      "conditions": [
+        "primary care",
+        "collaborative practice",
+        "prescribing"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "probleme-sante-courant-evaluation",
+        "prescription-maladie-chronique"
+      ],
+      "publishedDate": "2025-03-28",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1508",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Mise en œuvre d'une pratique avancée de pharmacien prescripteur : exemple de deux groupes de médecine de famille universitaire québécois",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1508",
+          "publishedDate": "2025-03-28",
+          "doi": "10.63209/2025.1508"
+        }
+      ]
+    },
+    {
+      "id": "quebec-health-record-medication-profile",
+      "sourceId": "pharmactuel-1436",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Dossier Santé Québec et profil pharmacologique communautaire",
+        "en": "Québec Health Record and the community medication profile"
+      },
+      "summary": {
+        "fr": "Étude descriptive transversale comparant, après la mise à jour du 19 juin 2020, le profil pharmacologique du Dossier Santé Québec au profil communautaire. Les dossiers de 124 patients totalisaient 1 488 ordonnances; 144 divergences (9,7 %) ont été relevées, l'omission étant la plus fréquente (3,3 %). La fiabilité paraît meilleure qu'avec les versions antérieures, mais certaines situations augmentent encore le risque d'écart. Les auteurs invitent les établissements à considérer le profil communautaire comme complément.",
+        "en": "Cross-sectional descriptive study comparing the Québec Health Record medication profile with the community profile after the June 19, 2020 update. Records of 124 patients covered 1,488 prescriptions; 144 discrepancies (9.7%) were identified, omission being the most frequent (3.3%). Reliability appears better than with earlier versions, but some situations still increase discrepancy risk. The authors invite facilities to consider the community profile as a complement."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Le Dossier Santé Québec ne remplace pas la validation au dossier communautaire, surtout en situation complexe.",
+          "en": "The Québec Health Record does not replace validation against the community record, especially in complex cases."
+        },
+        {
+          "fr": "L'omission est la divergence dominante : vérifier activement les médicaments manquants lors de la conciliation.",
+          "en": "Omission is the leading discrepancy: actively check for missing medications during reconciliation."
+        },
+        {
+          "fr": "Consigner la source utilisée et l'écart corrigé pour garder une traçabilité clinique.",
+          "en": "Document the source used and the discrepancy corrected to maintain clinical traceability."
+        }
+      ],
+      "conditions": [
+        "medication reconciliation",
+        "documentation"
+      ],
+      "publishedDate": "2022-09-30",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1436",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Évaluation de la fiabilité du Dossier Santé Québec comparativement au profil pharmacologique communautaire après la mise à jour de 2020 : une étude descriptive et transversale",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1436",
+          "publishedDate": "2022-09-30"
+        }
+      ]
+    },
+    {
+      "id": "ambulatory-antibiotic-stewardship",
+      "sourceId": "pharmactuel-1468",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Antibiogouvernance en soins ambulatoires : le rôle du pharmacien",
+        "en": "Antibiotic stewardship in ambulatory care: the pharmacist's role"
+      },
+      "summary": {
+        "fr": "Revue narrative sur les interventions d'antibiogouvernance réalisables en clinique médicale, en pharmacie communautaire, à l'urgence et au congé hospitalier. Les auteurs rappellent que la majorité des antibiotiques sont utilisés en externe, souvent sans indication ou avec une durée inappropriée. Les leviers efficaces incluent des protocoles calqués sur la résistance locale, une relecture des cultures par le pharmacien, un retour structuré aux prescripteurs et l'éducation des patients. La combinaison d'interventions et une équipe interdisciplinaire améliorent les résultats.",
+        "en": "Narrative review of antibiotic stewardship interventions feasible in medical clinics, community pharmacies, emergency departments and at hospital discharge. The authors note that most antibiotics are used in the outpatient setting, often without indication or for inappropriate durations. Effective interventions include algorithms adapted to local resistance, pharmacist review of cultures, feedback to prescribers and patient education. Combining interventions within an interdisciplinary team improves outcomes."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier indication, dose, voie et durée à chaque antibioticothérapie, y compris au renouvellement.",
+          "en": "Check indication, dose, route and duration for every antibiotic course, including at renewal."
+        },
+        {
+          "fr": "Les algorithmes locaux et la rétroaction aux prescripteurs sont des leviers accessibles en officine.",
+          "en": "Local algorithms and prescriber feedback are levers accessible in community pharmacy."
+        },
+        {
+          "fr": "Documenter l'intervention et le suivi améliore la crédibilité et la pérennité du programme.",
+          "en": "Documenting the intervention and follow-up improves credibility and program sustainability."
+        }
+      ],
+      "conditions": [
+        "antibiotic stewardship",
+        "respiratory tract infection"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2023-06-30",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1468",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Le rôle du pharmacien dans l'antibiogouvernance en contexte de soins ambulatoires",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1468",
+          "publishedDate": "2023-06-30"
+        }
+      ]
+    },
+    {
+      "id": "transfer-letter-to-community-pharmacist",
+      "sourceId": "pharmactuel-1256",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Lettre de transfert au pharmacien communautaire après une hospitalisation",
+        "en": "Transfer letter to the community pharmacist after hospitalization"
+      },
+      "summary": {
+        "fr": "Analyse de 441 lettres de transfert rédigées entre juin 2015 et juin 2016 à la sortie d'une unité de cardiologie. Près de 59 % informaient d'un conseil donné et 76,6 % contenaient au moins un renseignement complémentaire : indication, justification d'un changement, suivi proposé ou effet indésirable. Un paramètre de laboratoire figurait dans 87,1 % des lettres et la satisfaction des pharmaciens communautaires atteignait 99,2 %. Les suivis suggérés étaient toutefois peu repris comme obligation.",
+        "en": "Analysis of 441 transfer letters written between June 2015 and June 2016 at discharge from a cardiology unit. About 59% reported counselling given and 76.6% contained at least one additional item: indication, rationale for a change, proposed follow-up or adverse effect. A laboratory parameter appeared in 87.1% of letters and community pharmacist satisfaction reached 99.2%. Suggested follow-ups were seldom taken on as an obligation."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Une lettre de transfert structurée (indication, changements, paramètres, suivi) facilite la continuité des soins.",
+          "en": "A structured transfer letter (indication, changes, parameters, follow-up) supports continuity of care."
+        },
+        {
+          "fr": "La satisfaction élevée ne garantit pas l'exécution du suivi proposé : nommer clairement le responsable et l'échéance.",
+          "en": "High satisfaction does not guarantee the proposed follow-up is done: name the responsible person and deadline."
+        },
+        {
+          "fr": "Prévoir un canal de retour vers l'équipe hospitalière pour les questions post-sortie.",
+          "en": "Provide a return channel to the hospital team for post-discharge questions."
+        }
+      ],
+      "conditions": [
+        "care transition",
+        "cardiology"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "transmission-profil"
+      ],
+      "publishedDate": "2019-12-31",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1256",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Transmission d'une lettre de transfert d'information au pharmacien communautaire à la suite de l'hospitalisation d'un patient dans une unité de cardiologie",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1256",
+          "publishedDate": "2019-12-31"
+        }
+      ]
+    },
+    {
+      "id": "weekly-insulin-type-2-diabetes",
+      "sourceId": "pharmactuel-1402",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Insuline hebdomadaire dans le diabète de type 2",
+        "en": "Weekly insulin in type 2 diabetes"
+      },
+      "summary": {
+        "fr": "Analyse critique d'un essai de phase 2 comparant l'insuline icodec hebdomadaire à l'insuline glargine U100 quotidienne chez 247 adultes atteints de diabète de type 2 naïfs d'insuline. La baisse d'HbA1c était de 1,33 point contre 1,15 point, sans différence significative, avec une dose hebdomadaire plus faible sous icodec. Les hypoglycémies de niveau 1 étaient plus fréquentes sous la forme hebdomadaire. Les auteurs concluent à la nécessité d'essais de phase 3 avant toute transposition.",
+        "en": "Critical appraisal of a phase 2 trial comparing weekly insulin icodec with daily insulin glargine U100 in 247 insulin-naive adults with type 2 diabetes. HbA1c fell by 1.33 points versus 1.15 points, without a significant difference, with a lower weekly dose for icodec. Level 1 hypoglycemia was more frequent with the weekly product. The authors conclude that phase 3 trials are needed before any practice change."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Une insuline hebdomadaire pourrait simplifier le schéma, mais son profil d'hypoglycémie reste à préciser.",
+          "en": "A weekly insulin could simplify the regimen, but its hypoglycemia profile remains to be clarified."
+        },
+        {
+          "fr": "Ce résultat de phase 2 ne suffit pas pour modifier une pratique : attendre les essais de phase 3.",
+          "en": "This phase 2 result is insufficient to change practice: wait for phase 3 trials."
+        },
+        {
+          "fr": "Évaluer l'adhésion et le risque hypoglycémique avant de privilégier une injection hebdomadaire.",
+          "en": "Assess adherence and hypoglycemia risk before favouring a weekly injection."
+        }
+      ],
+      "conditions": [
+        "type 2 diabetes"
+      ],
+      "medications": [
+        "insuline icodec",
+        "insuline glargine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prescription-maladie-chronique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2022-06-30",
+      "ttlDays": 365,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1402",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Insuline hebdomadaire pour le traitement du diabète de type 2 sans traitement préalable à l'insuline",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1402",
+          "publishedDate": "2022-06-30"
+        }
+      ]
+    },
+    {
+      "id": "adjuvanted-zoster-vaccine-50-plus",
+      "sourceId": "pharmactuel-1136",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Vaccin zona avec adjuvant chez les 50 ans et plus",
+        "en": "Adjuvanted zoster vaccine in adults 50 and older"
+      },
+      "summary": {
+        "fr": "Analyse critique de l'essai ZOE-50 évaluant deux doses d'un vaccin sous-unitaire adjuvanté contre le virus varicelle-zona chez des adultes de 50 ans et plus. L'efficacité globale contre le zona atteignait 97,2 %, avec un nombre nécessaire à traiter d'environ 37 sur trois ans. Les réactions locales ou générales touchaient 84,4 % des vaccinés contre 37,8 % sous placebo, et 17 % présentaient des effets de grade 3 contre 3,2 %. Les auteurs soulignent la nécessité d'une seconde dose.",
+        "en": "Critical appraisal of ZOE-50, which evaluated two doses of an adjuvanted subunit vaccine against varicella-zoster virus in adults aged 50 and older. Overall efficacy against herpes zoster reached 97.2%, with a number needed to treat of about 37 over three years. Local or systemic reactions affected 84.4% of vaccinees versus 37.8% on placebo, and 17% had grade 3 effects versus 3.2%. The authors stress the need for a second dose."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Un schéma à deux doses offre une protection élevée contre le zona chez les adultes de 50 ans et plus.",
+          "en": "A two-dose schedule provides high protection against herpes zoster in adults aged 50 and older."
+        },
+        {
+          "fr": "Prévoir le counseling sur la réactogénicité, souvent transitoire, pour favoriser la deuxième dose.",
+          "en": "Counsel on often transient reactogenicity to support completion of the second dose."
+        },
+        {
+          "fr": "Vérifier les contre-indications et le statut immunitaire avant de proposer la vaccination.",
+          "en": "Check contraindications and immune status before offering vaccination."
+        }
+      ],
+      "conditions": [
+        "herpes zoster",
+        "vaccination"
+      ],
+      "medications": [
+        "vaccin recombinant contre le zona"
+      ],
+      "relatedProtocolIds": [
+        "pl31-zona"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2017-09-30",
+      "ttlDays": 730,
+      "licence": "A.P.E.S. - accès libre, réutilisation sur autorisation",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "pharmactuel-1136",
+          "authority": "Pharmactuel (A.P.E.S.)",
+          "title": "Efficacité d'un nouveau vaccin avec adjuvant contre le zona pour les adultes de 50 ans et plus",
+          "url": "https://pharmactuel.com/index.php/pharmactuel/article/view/1136",
+          "publishedDate": "2017-09-30"
+        }
+      ]
+    },
+    {
+      "id": "pl67-entry-into-force-scope",
+      "sourceId": "opq-pl67-entry-into-force",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Projet de loi 67 : entrée en vigueur et portée pratique",
+        "en": "Bill 67: coming into force and practical scope"
+      },
+      "summary": {
+        "fr": "L'Ordre annonce l'entrée en vigueur du projet de loi 67 le 9 décembre 2026. Les activités élargies couvrent la prise en charge de certains problèmes de santé courants, le suivi de maladies chroniques, les tests et prélèvements ainsi que le renouvellement d'ordonnances. L'Ordre précise que l'implantation sera progressive et que l'offre variera d'une pharmacie à l'autre selon l'évaluation professionnelle. Des outils et une campagne d'information accompagnent le déploiement.",
+        "en": "The Order announces that Bill 67 comes into force on December 9, 2026. Expanded activities cover selected common health problems, chronic disease follow-up, tests and sampling, and prescription renewal. The Order states that implementation will be gradual and that services will vary between pharmacies according to professional assessment. Tools and a public information campaign accompany the rollout."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Les nouvelles activités s'exercent selon l'évaluation du pharmacien, et non de façon automatique.",
+          "en": "New activities are performed based on pharmacist assessment, not automatically."
+        },
+        {
+          "fr": "L'offre de services peut différer entre pharmacies : orienter le patient en conséquence.",
+          "en": "Service availability may differ between pharmacies: direct patients accordingly."
+        },
+        {
+          "fr": "Consulter les guides d'exercice de l'Ordre avant d'amorcer une nouvelle activité.",
+          "en": "Consult the Order's practice guides before starting a new activity."
+        }
+      ],
+      "conditions": [
+        "pharmacy practice",
+        "scope of practice"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "prescription-maladie-chronique",
+        "laboratoire-prescription-analyse",
+        "prolongation-plus-30-jours"
+      ],
+      "publishedDate": "2026-12-09",
+      "ttlDays": 180,
+      "licence": "OPQ - contenu public, résumé original",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "opq-pl67-entry-into-force",
+          "authority": "Ordre des pharmaciens du Québec",
+          "title": "Le projet de loi 67 entre en vigueur : la pratique pharmaceutique évolue au Québec",
+          "url": "https://www.opq.org/nouvelles/le-projet-de-loi-67-entre-en-vigueur-la-pratique-pharmaceutique-evolue-au-quebec/",
+          "publishedDate": "2026-12-09"
+        }
+      ]
+    },
+    {
+      "id": "pl67-adoption-modernization",
+      "sourceId": "opq-pl67-adoption",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Projet de loi 67 adopté : autonomie professionnelle élargie",
+        "en": "Bill 67 adopted: broader professional autonomy"
+      },
+      "summary": {
+        "fr": "L'Assemblée nationale adopte le projet de loi 67, qui modifie le Code des professions et élargit le champ d'exercice des pharmaciens. L'Ordre rappelle que les droits élargis ne s'appliquent pas immédiatement : ils doivent être circonscrits par des règlements élaborés avec l'Office des professions. Le texte vise aussi à moderniser le système professionnel et à améliorer l'accès aux soins.",
+        "en": "The National Assembly adopts Bill 67, which amends the Professional Code and broadens pharmacists' scope of practice. The Order notes that the expanded rights do not apply immediately: they must be defined by regulations drafted with the Office des professions. The bill also aims to modernize the professional system and improve access to care."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "L'adoption d'une loi ne crée pas un droit exerçable tant que les règlements ne sont pas en vigueur.",
+          "en": "Passing a law does not create an exercisable right until the regulations are in force."
+        },
+        {
+          "fr": "Suivre le calendrier réglementaire plutôt que d'anticiper les nouvelles activités.",
+          "en": "Track the regulatory timeline rather than anticipating new activities."
+        },
+        {
+          "fr": "La modernisation du Code des professions touche plusieurs ordres, pas seulement la pharmacie.",
+          "en": "Modernizing the Professional Code affects several orders, not only pharmacy."
+        }
+      ],
+      "conditions": [
+        "pharmacy practice",
+        "legislation"
+      ],
+      "publishedDate": "2024-11-07",
+      "ttlDays": 365,
+      "licence": "OPQ - contenu public, résumé original",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "opq-pl67-adoption",
+          "authority": "Ordre des pharmaciens du Québec",
+          "title": "Le projet de loi 67 adopté : moins de barrières administratives, plus d’autonomie!",
+          "url": "https://www.opq.org/nouvelles/le-projet-de-loi-67-adopte-moins-de-barrieres-administratives-plus-dautonomie/",
+          "publishedDate": "2024-11-07"
+        }
+      ]
+    },
+    {
+      "id": "pl67-draft-regulation-consultation",
+      "sourceId": "opq-pl67-draft-regulation",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Projet de règlement du PL 67 : consultation publique",
+        "en": "Bill 67 draft regulation: public consultation"
+      },
+      "summary": {
+        "fr": "Le projet de règlement découlant du PL 67 est publié à la Gazette officielle pour une consultation de 20 jours. Les changements annoncés incluent la prescription sans listes de conditions de santé, les prélèvements à la gorge pour traiter certaines infections comme la pharyngite streptococcique après un test positif, l'administration de médicaments par diverses voies sur ordonnance et un recours élargi à la substitution. Une seconde publication précisera la date d'entrée en vigueur, encore inconnue.",
+        "en": "The draft regulation stemming from Bill 67 is published in the Gazette officielle for a 20-day consultation. Announced changes include prescribing without lists of health conditions, throat sampling to treat certain infections such as streptococcal pharyngitis after a positive test, administration of medications by various routes under a prescription, and broader use of substitution. A second publication will set the still-unknown coming-into-force date."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Le retrait des listes de conditions déplace la décision vers une évaluation clinique documentée.",
+          "en": "Removing condition lists shifts the decision toward documented clinical assessment."
+        },
+        {
+          "fr": "Les prélèvements à la gorge s'accompagnent d'une décision thérapeutique conditionnelle au résultat.",
+          "en": "Throat sampling is paired with a therapeutic decision conditional on the result."
+        },
+        {
+          "fr": "La substitution élargie exige de vérifier l'indication et la couverture avant de remplacer.",
+          "en": "Broader substitution requires checking indication and coverage before switching."
+        }
+      ],
+      "conditions": [
+        "pharmacy practice",
+        "regulation"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "substitution-therapeutique",
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2025-06-11",
+      "ttlDays": 365,
+      "licence": "OPQ - contenu public, résumé original",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "opq-pl67-draft-regulation",
+          "authority": "Ordre des pharmaciens du Québec",
+          "title": "PL 67 : le projet de règlement publié dans la Gazette pour consultation publique (juin 2025)",
+          "url": "https://www.opq.org/nouvelles/pl-67-le-projet-de-reglement-publie-dans-la-gazette-pour-consultation-publique/",
+          "publishedDate": "2025-06-11"
+        }
+      ]
+    },
+    {
+      "id": "pl67-mandatory-training",
+      "sourceId": "opq-pl67-training",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Formation obligatoire sur les activités professionnelles élargies",
+        "en": "Mandatory training on expanded professional activities"
+      },
+      "summary": {
+        "fr": "Le conseil d'administration de l'Ordre rend obligatoire une formation de deux heures en autoapprentissage virtuel sur le champ d'exercice élargi, pour tous les pharmaciens sauf les retraités. Elle est comptabilisée dans les heures de l'Ordre et doit être réussie d'ici mars 2028. La formation n'est pas un prérequis pour exercer les nouvelles activités, mais vise une compréhension commune. Elle sera offerte sur Maestro à un tarif de lancement.",
+        "en": "The Order's board makes a two-hour virtual self-learning course on the expanded scope mandatory for all pharmacists except retirees. It counts toward the Order's hours and must be completed by March 2028. The course is not a prerequisite for performing the new activities but aims at a shared understanding. It will be offered on Maestro at a launch rate."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Planifier la formation avant mars 2028 et conserver la preuve de réussite.",
+          "en": "Schedule the training before March 2028 and keep proof of completion."
+        },
+        {
+          "fr": "La formation n'autorise pas à elle seule l'exercice : l'évaluation clinique et les guides s'appliquent.",
+          "en": "Training alone does not authorize practice: clinical assessment and the guides still apply."
+        },
+        {
+          "fr": "Former toute l'équipe aux nouveaux parcours pour éviter les ruptures de service.",
+          "en": "Train the whole team on new workflows to avoid service gaps."
+        }
+      ],
+      "conditions": [
+        "pharmacy practice",
+        "continuing education"
+      ],
+      "publishedDate": "2025-10-15",
+      "ttlDays": 365,
+      "licence": "OPQ - contenu public, résumé original",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "opq-pl67-training",
+          "authority": "Ordre des pharmaciens du Québec",
+          "title": "PL 67 : une formation obligatoire pour assurer une compréhension commune",
+          "url": "https://www.opq.org/nouvelles/pl-67-une-formation-obligatoire-pour-assurer-une-comprehension-commune/",
+          "publishedDate": "2025-10-15"
+        }
+      ]
+    },
+    {
+      "id": "clinical-evaluation-before-prescribing",
+      "sourceId": "opq-clinical-evaluation",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Évaluation clinique avant de prescrire : responsabilités du pharmacien",
+        "en": "Clinical assessment before prescribing: pharmacist responsibilities"
+      },
+      "summary": {
+        "fr": "L'Ordre précise que toute activité de prescription, qu'il s'agisse d'amorcer, d'ajuster, de substituer ou de prolonger, exige une évaluation clinique complète. Celle-ci ne peut être déléguée, même si des données peuvent être recueillies par d'autres intervenants. Le pharmacien demeure responsable de l'évaluation, de la décision, du conseil, de la documentation et du suivi. Si la situation dépasse ses compétences, il doit orienter le patient vers un collègue ou un autre professionnel.",
+        "en": "The Order states that any prescribing activity, whether starting, adjusting, substituting or renewing, requires a complete clinical assessment. This assessment cannot be delegated, although data may be gathered by other providers. The pharmacist remains responsible for the assessment, decision, counselling, documentation and follow-up. If the situation exceeds their competence, they must refer the patient to a colleague or another professional."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne jamais prescrire sur la seule foi d'une évaluation réalisée par un tiers.",
+          "en": "Never prescribe solely on the basis of an assessment performed by someone else."
+        },
+        {
+          "fr": "Valider personnellement les éléments déterminants et consigner le raisonnement clinique.",
+          "en": "Personally validate the key elements and document the clinical reasoning."
+        },
+        {
+          "fr": "Reconnaître les limites de sa compétence et référer sans délai.",
+          "en": "Recognize the limits of one's competence and refer promptly."
+        }
+      ],
+      "conditions": [
+        "pharmacy practice",
+        "prescribing"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "prescription-maladie-chronique"
+      ],
+      "publishedDate": "2026-03-04",
+      "ttlDays": 180,
+      "licence": "OPQ - contenu public, résumé original",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "opq-clinical-evaluation",
+          "authority": "Ordre des pharmaciens du Québec",
+          "title": "Évaluation clinique préalable à la prescription : quelles sont mes responsabilités?",
+          "url": "https://www.opq.org/pratique-professionnelle/questions-de-pratique/evaluation-clinique-prealable-a-la-prescription-quelles-sont-mes-responsabilites/",
+          "publishedDate": "2026-03-04"
+        }
+      ]
+    },
+    {
+      "id": "prescriber-notification-dose-adjustment",
+      "sourceId": "opq-prescriber-notification",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Ajustement de dose : faut-il aviser le prescripteur?",
+        "en": "Dose adjustment: should the prescriber be notified?"
+      },
+      "summary": {
+        "fr": "Question de pratique de l'Ordre sur l'ajustement d'un médicament ou d'une dose pour atteindre une cible thérapeutique. La communication au prescripteur n'est pas obligatoire, mais elle est pertinente lorsque l'information influence ses décisions futures. L'Ordre recommande de se coordonner avec les autres prestataires pour éviter les duplications, d'inscrire l'ajustement et sa justification au dossier, et d'informer le patient.",
+        "en": "The Order's practice question on adjusting a medication or dose to reach a therapeutic target. Notifying the prescriber is not mandatory but is relevant when the information affects their future decisions. The Order recommends coordinating with other providers to avoid duplication, recording the adjustment and its rationale in the record, and informing the patient."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Documenter la cible visée, la valeur avant et après l'ajustement, et la justification.",
+          "en": "Document the target, the value before and after adjustment, and the rationale."
+        },
+        {
+          "fr": "Aviser le prescripteur lorsque le changement modifie la suite de la prise en charge.",
+          "en": "Notify the prescriber when the change alters subsequent management."
+        },
+        {
+          "fr": "Informer le patient et vérifier sa compréhension du nouveau schéma.",
+          "en": "Inform the patient and confirm understanding of the new regimen."
+        }
+      ],
+      "conditions": [
+        "pharmacy practice",
+        "medication adjustment"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-12-08",
+      "ttlDays": 180,
+      "licence": "OPQ - contenu public, résumé original",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "opq-prescriber-notification",
+          "authority": "Ordre des pharmaciens du Québec",
+          "title": "Dois-je aviser le prescripteur lorsque je procède à l'ajustement d'un médicament ou à une modification de dose afin d'atteindre les cibles thérapeutiques?",
+          "url": "https://www.opq.org/pratique-professionnelle/questions-de-pratique/dois-je-aviser-le-prescripteur-lorsque-je-procede-a-lajustement-dun-medicament-ou-a-une-modification-de-dose-afin-datteindre-les-cibles-therapeutiques/",
+          "publishedDate": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "designated-substances-pharmacy-practice",
+      "sourceId": "opq-designated-substances",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Substances désignées : prolongation, modification et substitution",
+        "en": "Designated substances: renewal, modification and substitution"
+      },
+      "summary": {
+        "fr": "Document de l'Ordre sur l'application du Règlement sur les substances désignées. Le pharmacien peut prolonger une ordonnance de substance désignée jusqu'à deux ans après sa réception, en consignant son nom, le numéro de l'ordonnance originale, la date de prolongation et la nouvelle échéance. Il peut modifier la forme ou la dose en tenant compte de la quantité totale prescrite, et substituer une substance désignée dans les mêmes conditions que les autres médicaments. Il ne peut toutefois ni amorcer un traitement ni prescrire une nouvelle substance désignée.",
+        "en": "Order document on applying the Designated Substances Regulations. A pharmacist may renew a designated substance prescription for up to two years after receiving it, recording their name, the original prescription number, the renewal date and the new expiry. They may change the form or dose while accounting for the total prescribed quantity, and substitute a designated substance under the same conditions as other medications. They may not start treatment or prescribe a new designated substance."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Consigner la date de réception de l'ordonnance originale : elle fixe la limite de deux ans.",
+          "en": "Record the date the original prescription was received: it sets the two-year limit."
+        },
+        {
+          "fr": "Lors d'une modification, calculer la quantité restante à partir du total prescrit, et non du dernier service.",
+          "en": "When modifying, calculate the remaining quantity from the total prescribed, not the last dispensed amount."
+        },
+        {
+          "fr": "Le personnel technique ne peut ni prolonger, ni modifier, ni substituer une substance désignée.",
+          "en": "Technical staff may not renew, modify or substitute a designated substance."
+        }
+      ],
+      "conditions": [
+        "designated substances",
+        "opioid therapy"
+      ],
+      "medications": [
+        "hydromorphone",
+        "codeine"
+      ],
+      "relatedBillingActIds": [
+        "prolongation-plus-30-jours",
+        "substitution-therapeutique"
+      ],
+      "publishedDate": "2026-11-03",
+      "ttlDays": 180,
+      "licence": "OPQ - contenu public, résumé original",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "opq-designated-substances",
+          "authority": "Ordre des pharmaciens du Québec",
+          "title": "Les substances désignées dans l'exercice de la pharmacie",
+          "url": "https://www.opq.org/materiel-documentation/les-substances-designees-dans-lexercice-de-la-pharmacie/",
+          "publishedDate": "2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "pl67-new-activities-summary",
+      "sourceId": "opq-pl67-new-activities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Résumé des nouvelles activités professionnelles du PL 67",
+        "en": "Summary of new professional activities under Bill 67"
+      },
+      "summary": {
+        "fr": "Document synthèse de l'Ordre sur le champ d'exercice actualisé. Un problème de santé courant se reconnaît à sa fréquence, à des symptômes typiques faciles à évaluer, à une évolution favorable sous un traitement limité dans le temps et à un faible risque de détérioration. La réglementation ne fixe plus de liste. Le pharmacien peut prescrire pour une maladie chronique diagnostiquée ou en prévention, prolonger sans limite législative de durée et administrer par de nouvelles voies, sans limite d'âge.",
+        "en": "Order summary document on the updated scope of practice. A common health problem is recognized by its frequency, typical signs that are easy to assess, favourable evolution under time-limited treatment, and low risk of deterioration. The regulations no longer set a list. Pharmacists may prescribe for a diagnosed chronic disease or for prevention, renew without a legislative duration limit, and administer by new routes without an age limit."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Appliquer les critères du problème de santé courant plutôt que chercher une liste fermée.",
+          "en": "Apply the common health problem criteria rather than looking for a closed list."
+        },
+        {
+          "fr": "La prolongation relève du jugement professionnel, sans plafond légal de durée.",
+          "en": "Renewal rests on professional judgment, without a legal duration cap."
+        },
+        {
+          "fr": "La substitution est permise malgré la mention « ne pas substituer » si la situation l'exige et avec consentement.",
+          "en": "Substitution is permitted despite a 'do not substitute' note when the situation requires it and the patient consents."
+        }
+      ],
+      "conditions": [
+        "pharmacy practice",
+        "scope of practice"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "prescription-preventive",
+        "prescription-maladie-chronique",
+        "substitution-therapeutique",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-10-13",
+      "ttlDays": 180,
+      "licence": "OPQ - contenu public, résumé original",
+      "retrievedAt": "2026-12-09",
+      "citations": [
+        {
+          "id": "opq-pl67-new-activities",
+          "authority": "Ordre des pharmaciens du Québec",
+          "title": "Activités professionnelles - Résumé des nouveautés (projet de loi 67)",
+          "url": "https://www.opq.org/materiel-documentation/activites-professionnelles-resume-des-nouveautes-projet-de-loi-67/",
+          "publishedDate": "2026-10-13"
+        }
+      ]
+    }
+  ]
+}
