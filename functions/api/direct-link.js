@@ -19,6 +19,7 @@ import {
   takeDurableRateLimit,
   verifyTurnstile,
 } from '../../cloudflare/worker/pages-guard.mjs';
+import { USAGE_METRICS, bindWaitUntil, recordUsageCount } from '../../cloudflare/worker/usage-metrics.mjs';
 
 const MAX_BODY_BYTES = 4096;
 const MAX_URL_LENGTH = 1024;
@@ -203,7 +204,9 @@ function validDirectLinkUrl(rawUrl, expectedOrigin, maxLen = MAX_URL_LENGTH) {
   return null;
 }
 
-export const onRequest = async ({ request, env = {}, fetchImpl = fetch }) => {
+export const onRequest = async (context) => {
+  const { request, env = {}, fetchImpl = fetch } = context ?? {};
+  const waitUntil = bindWaitUntil(context);
   const reqUrl = new URL(request.url);
   const loopback = isLoopbackHost(reqUrl.hostname);
 
@@ -441,6 +444,14 @@ export const onRequest = async ({ request, env = {}, fetchImpl = fetch }) => {
       code,
       ...(sendResult?.providerCode ? { detailCode: sendResult.providerCode } : {}),
     });
+  }
+
+  if (sendResult.simulated !== true) {
+    await recordUsageCount(
+      env,
+      channel === 'sms' ? USAGE_METRICS.DIRECT_LINKS_SMS : USAGE_METRICS.DIRECT_LINKS_EMAIL,
+      { now, waitUntil },
+    );
   }
 
   return apiJson(200, {

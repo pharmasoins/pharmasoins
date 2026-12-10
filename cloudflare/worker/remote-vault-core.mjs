@@ -15,6 +15,7 @@ import {
   takeDurableRateLimit,
   takeDurableRateLimits,
 } from './pages-guard.mjs';
+import { USAGE_METRICS, recordUsageActor, recordUsageCount } from './usage-metrics.mjs';
 
 const VAULT_ID_RE = /^[a-f0-9]{32}$/;
 const PUBLIC_MAILBOX_RE = /^pub-[a-f0-9]{32}$/;
@@ -1103,7 +1104,13 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
           updatedAt: now,
         });
       }
-      await schedulePublicInboxNotify(env, pkInfo.mailboxId, 'inbox', envelope.submissionId, waitUntil);
+      const backgroundTask = Promise.all([
+        notifyPublicInbox(env, pkInfo.mailboxId, 'inbox', envelope.submissionId),
+        recordUsageCount(env, USAGE_METRICS.PATIENT_SUBMISSIONS, { now }),
+        recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, pkInfo.mailboxId, { now }),
+      ]);
+      if (typeof waitUntil === 'function') waitUntil(backgroundTask);
+      else await backgroundTask;
       return apiJson(201, {
         ok: true,
         submissionId: envelope.submissionId,
@@ -1213,6 +1220,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
         expiresAt,
         createdAt: now,
       });
+      await recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, pkInfo.mailboxId, { now, waitUntil });
       return apiJson(200, { ok: true, token, expiresAt });
     }
 
@@ -1494,6 +1502,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
     const sessionToken = hex(randomBytes(32));
     const sessionHash = await sha256Hex(sessionToken);
     await store.createSession({ sessionHash, vaultId, expiresAt: now + SESSION_TTL_MS, createdAt: now });
+    await recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, vaultId, { now, waitUntil });
 
     return apiJson(200, { ok: true, vaultId, syncToken }, {
       'set-cookie': formatSessionCookie(url, sessionToken, Math.floor(SESSION_TTL_MS / 1000)),
@@ -1561,6 +1570,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
     const metaBlob = await store.getBlob({ vaultId: account.vaultId, blobKey: 'meta' });
     let meta = null;
     try { meta = metaBlob?.payload ? JSON.parse(metaBlob.payload) : null; } catch { meta = null; }
+    await recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, account.vaultId, { now, waitUntil });
 
     return apiJson(200, { ok: true, vaultId: account.vaultId, meta }, {
       'set-cookie': formatSessionCookie(url, sessionToken, Math.floor(SESSION_TTL_MS / 1000)),

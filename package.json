@@ -16,7 +16,8 @@
     "test:cloudflare": "node --test test/cloudflare-relay.test.mjs test/connector-socket.test.mjs test/cloudflare-legal.test.mjs",
     "bench:cloudflare": "node scripts/cloudflare-benchmark.mjs --pharmacies 30 --rounds 2",
     "build:pages": "node scripts/build-pages.mjs",
-    "readiness": "node --env-file=.env scripts/readiness.mjs"
+    "readiness": "node --env-file=.env scripts/readiness.mjs",
+    "usage:report": "node scripts/usage-report.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",

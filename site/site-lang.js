@@ -46,6 +46,7 @@ export const SITE_PAGE_EN = Object.freeze({
     trust2: 'In 8 languages',
     trust3: 'Built in Quebec',
     trust4: 'No accounts or cookies',
+    statsAria: 'Pharmasoins by the numbers',
     howEyebrow: 'In 2 minutes',
     howTitle: 'How Pharmasoins works',
     howLede: 'From your phone to the pharmacy counter in three clear steps.',
@@ -426,6 +427,7 @@ function applyLanding(lang) {
   setText(document.querySelector('.footer-about p'), c.footerAboutText, lang);
   setText(document.getElementById('footer-donate-link'), c.footerDonateLink, lang);
   setAttr(document.getElementById('footer-donate-link'), 'href', '/don?lang=en', lang);
+  renderLandingStats(lang);
 }
 
 function applyPatientPage(lang) {
@@ -678,10 +680,142 @@ export function applySitePageLanguage(lang) {
   }
 }
 
+let cachedUsageSnapshot = null;
+let usageSnapshotRequested = false;
+
+export function buildLandingStatCards(snapshot = null, lang = 'fr') {
+  const isEn = lang === 'en';
+  const fmt = new Intl.NumberFormat(isEn ? 'en-CA' : 'fr-CA');
+  const cleanCount = (val) => (Number.isSafeInteger(val) && val > 0 ? val : 0);
+  const active30d = cleanCount(snapshot?.pharmaciesActive30d);
+  const allTime = cleanCount(snapshot?.pharmaciesAllTime);
+  const livePharmacies = active30d >= 1 ? active30d : allTime;
+  const liveSubmissions = cleanCount(snapshot?.patientSubmissionsTotal);
+
+  const protocolsCard = {
+    value: fmt.format(56),
+    label: isEn ? 'Clinical protocols' : 'Protocoles cliniques',
+    sub: isEn ? 'Bills 31 · 41 · 67' : 'Lois 31 · 41 · 67',
+    live: false,
+  };
+  const languagesCard = {
+    value: fmt.format(8),
+    label: isEn ? 'Patient languages' : 'Langues patient',
+    sub: 'FR · EN · VI · ES · EL · IT · ZH',
+    live: false,
+  };
+  const zeroServerCard = {
+    value: fmt.format(0),
+    label: isEn ? 'Files on our servers' : 'Dossier sur nos serveurs',
+    sub: isEn ? 'AES-256 local encryption' : 'Chiffrement local AES-256',
+    live: false,
+  };
+  const freeCard = {
+    value: isEn ? '100%' : '100 %',
+    label: isEn ? 'Free & open source' : 'Gratuit et open source',
+    sub: isEn ? 'GNU GPLv3 · Quebec' : 'Licence GNU GPLv3 · Québec',
+    live: false,
+  };
+  const pharmacyCard = {
+    value: fmt.format(livePharmacies),
+    label: isEn
+      ? (livePharmacies === 1 ? 'Active pharmacy' : 'Active pharmacies')
+      : (livePharmacies === 1 ? 'Pharmacie active' : 'Pharmacies actives'),
+    sub: active30d >= 1
+      ? (isEn ? 'Last 30 days' : '30 derniers jours')
+      : (isEn ? 'Connected workspaces' : 'Espaces connectés'),
+    live: true,
+  };
+  const submissionsCard = {
+    value: fmt.format(liveSubmissions),
+    label: isEn
+      ? (liveSubmissions === 1 ? 'QR form prepared' : 'QR forms prepared')
+      : (liveSubmissions === 1 ? 'Demande préparée' : 'Demandes préparées'),
+    sub: isEn ? 'Encrypted to the counter' : 'Transmises par code QR',
+    live: true,
+  };
+
+  let cards;
+  if (livePharmacies >= 1 && liveSubmissions >= 1) {
+    cards = [pharmacyCard, submissionsCard, protocolsCard, languagesCard];
+  } else if (livePharmacies >= 1) {
+    cards = [pharmacyCard, protocolsCard, languagesCard, zeroServerCard];
+  } else if (liveSubmissions >= 1) {
+    cards = [submissionsCard, protocolsCard, languagesCard, zeroServerCard];
+  } else {
+    cards = [protocolsCard, languagesCard, zeroServerCard, freeCard];
+  }
+
+  let note = null;
+  if (livePharmacies >= 1 || liveSubmissions >= 1) {
+    const updatedRaw = typeof snapshot?.updatedAt === 'string' ? snapshot.updatedAt : '';
+    const parsedDate = updatedRaw ? new Date(updatedRaw) : new Date(NaN);
+    if (!Number.isNaN(parsedDate.getTime())) {
+      const formatted = new Intl.DateTimeFormat(isEn ? 'en-CA' : 'fr-CA', {
+        dateStyle: 'medium',
+        timeZone: 'America/Toronto',
+      }).format(parsedDate);
+      note = isEn
+        ? `Updated ${formatted} · Privacy-preserving aggregate counts (zero patient data)`
+        : `Mise à jour : ${formatted} · Compteurs agrégés sans aucune donnée patient`;
+    } else {
+      note = isEn
+        ? 'Privacy-preserving aggregate counts · Zero patient data'
+        : 'Compteurs agrégés confidentiels · Aucune donnée patient';
+    }
+  }
+  return { cards, note };
+}
+
+function renderLandingStats(lang) {
+  if (typeof document === 'undefined') return;
+  const host = document.getElementById('landing-stats');
+  if (!host) return;
+  const { cards, note } = buildLandingStatCards(cachedUsageSnapshot, lang);
+  for (let i = 0; i < cards.length; i += 1) {
+    const slot = host.querySelector(`[data-stat-slot="${i}"]`);
+    if (!slot) continue;
+    const card = cards[i];
+    const valueEl = slot.querySelector('.landing-stat-value');
+    const labelEl = slot.querySelector('.landing-stat-label');
+    const subEl = slot.querySelector('.landing-stat-sub');
+    if (valueEl) {
+      valueEl.textContent = card.value;
+      valueEl.classList.toggle('is-live', Boolean(card.live));
+    }
+    if (labelEl) labelEl.textContent = card.label;
+    if (subEl) subEl.textContent = card.sub;
+  }
+  const noteEl = document.getElementById('landing-stats-note');
+  if (noteEl) {
+    noteEl.textContent = note || '';
+    noteEl.hidden = !note;
+  }
+}
+
+async function loadLandingUsageSnapshot() {
+  if (usageSnapshotRequested || typeof fetch !== 'function') return;
+  usageSnapshotRequested = true;
+  try {
+    const res = await fetch('/usage-snapshot.json', { headers: { accept: 'application/json' } });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+    cachedUsageSnapshot = data;
+    const active = window.pharmasoinsSiteLang?.get?.() === 'en' ? 'en' : 'fr';
+    renderLandingStats(active);
+  } catch {
+    // Silent fallback: static verified facts remain visible with zero console errors.
+  }
+}
+
 if (typeof document !== 'undefined') {
   const initSiteLang = () => {
     const initial = window.pharmasoinsSiteLang?.get?.() || 'fr';
     if (initial === 'en') applySitePageLanguage('en');
+    if (document.body?.classList.contains('landing-page')) {
+      void loadLandingUsageSnapshot();
+    }
   };
   window.addEventListener('pharmasoins:langchange', (event) => {
     applySitePageLanguage(event?.detail?.lang === 'en' ? 'en' : 'fr');

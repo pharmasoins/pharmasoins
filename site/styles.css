@@ -973,6 +973,53 @@ button.theme-toggle:focus-visible {
   flex: none;
 }
 
+.landing-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 24px 0 0;
+  background: var(--ps-line);
+  border: 1px solid var(--ps-line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.landing-stat {
+  background: var(--ps-surface);
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.landing-stat-value {
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ps-ink);
+}
+.landing-stat-value.is-live {
+  color: var(--ps-teal-ink);
+}
+.landing-stat-label {
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--ps-ink);
+}
+.landing-stat-sub {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ps-body);
+}
+.landing-stats-note {
+  margin: 8px 2px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ps-body);
+}
+
 .landing-section {
   padding: 60px 0;
   border-top: 1px solid var(--ps-line);
@@ -1258,8 +1305,12 @@ button.theme-toggle:focus-visible {
   .home .bar nav a { padding: 8px 9px; font-size: 14px; }
 }
 @media (max-width: 900px) {
+  .landing-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .landing-steps { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .landing-stats { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   .home .bar { padding: 10px 18px; }

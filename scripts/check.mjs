@@ -218,8 +218,10 @@ const FILES = [
   'cloudflare/worker/consultation-phone.mjs',
   'cloudflare/worker/pages-guard.mjs',
   'cloudflare/worker/remote-vault-core.mjs',
+  'cloudflare/worker/usage-metrics.mjs',
   'functions/api/remote-vault/[[path]].js',
   'scripts/setup-remote-vault-cloudflare.mjs',
+  'scripts/usage-report.mjs',
   'scripts/check.mjs',
 ];
 

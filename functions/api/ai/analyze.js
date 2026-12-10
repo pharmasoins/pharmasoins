@@ -10,11 +10,14 @@ import {
   readBoundedJsonWithSize,
   takeDurableRateLimit,
 } from '../../../cloudflare/worker/pages-guard.mjs';
+import { USAGE_METRICS, bindWaitUntil, recordUsageCount } from '../../../cloudflare/worker/usage-metrics.mjs';
 
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const VISION_BYTE_THRESHOLD = 512 * 1024;
 
-export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
+export const onRequest = async (context) => {
+  const { request, env, fetchImpl = fetch } = context ?? {};
+  const waitUntil = bindWaitUntil(context);
   if (request.method !== 'POST') {
     return apiJson(405, { ok: false, code: 'method-not-allowed' });
   }
@@ -82,5 +85,6 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
     ? (({ turnstileToken: _t, ...rest }) => (hasImages ? { ...rest, imagesDeidentifiedConfirmed: true } : rest))(body)
     : body;
   const result = await analyzeConsultation(cleanBody, { env, userAi });
+  await recordUsageCount(env, USAGE_METRICS.AI_ANALYSES, { waitUntil });
   return apiJson(200, result);
 };

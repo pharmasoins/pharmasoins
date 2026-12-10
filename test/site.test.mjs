@@ -320,7 +320,7 @@ test('audience pages carry the current stylesheet and site script versions', asy
   // professionnel.html and patient.html load the 20261208 a11y revision that ships the
   // enlarged-text toggle styles; the other audience pages remain on their earlier revision.
   const expectedStyles = {
-    index: '20261206-ux1', patient: '20261208-a11y', professionnel: '20261208-a11y', agent: '20261206-ux1',
+    index: '20261219-stats', patient: '20261208-a11y', professionnel: '20261208-a11y', agent: '20261206-ux1',
   };
   const scripts = new Set();
   for (const [name, html] of pages) {

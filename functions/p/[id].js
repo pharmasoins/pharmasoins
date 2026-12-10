@@ -2,6 +2,7 @@
 // onto /formulaire?pharmacy=<id>... Keeps SMS messages <= 160 GSM-7 chars without third-party
 // URL shorteners (bit.ly / tinyurl) that Canadian carriers block. Same-origin only, zero PHI.
 import { API_SECURITY_HEADERS } from '../../cloudflare/worker/pages-guard.mjs';
+import { USAGE_METRICS, bindWaitUntil, recordUsageCount } from '../../cloudflare/worker/usage-metrics.mjs';
 
 const VALID_ID = /^[a-zA-Z0-9_-]{3,80}$/;
 const VALID_LOCALES = new Set(['fr', 'en', 'vi', 'es', 'el', 'it', 'zh-Hans', 'zh-Hant']);
@@ -12,7 +13,9 @@ const HEADERS = {
   'x-robots-tag': 'noindex',
 };
 
-export const onRequest = async ({ request, params }) => {
+export const onRequest = async (context) => {
+  const { request, params, env = {} } = context ?? {};
+  const waitUntil = bindWaitUntil(context);
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return Response.json({ ok: false, code: 'method-not-allowed' }, {
       status: 405,
@@ -32,6 +35,10 @@ export const onRequest = async ({ request, params }) => {
 
   const cat = (url.searchParams.get('c') || '').trim();
   if (VALID_CATEGORIES.has(cat)) target.set('category', cat);
+
+  if (request.method === 'GET') {
+    await recordUsageCount(env, USAGE_METRICS.SHORT_LINKS_OPENED, { waitUntil });
+  }
 
   return new Response(null, {
     status: 302,
