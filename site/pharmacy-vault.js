@@ -19,6 +19,7 @@ const STATES = new Set(['received', 'callback', 'done', 'cancelled', 'unreachabl
 const APPROACHES = new Set(['counter', 'phone', 'assisted', 'tablet', 'web']);
 const URGENCIES = new Set(['urgent', 'semi-urgent', 'non-urgent']);
 const FOLLOWUP_STATUSES = new Set(['pending', 'completed', 'cancelled']);
+const FOLLOWUP_OUTCOMES = new Set(['intervention', 'stable', 'adjusted', 'referred', 'unreachable', 'other']);
 const WORKFLOW_STEPS = new Set([
   'patient_form', 'tech_confirmed', 'pharmacist_eval', 'intervention', 'documentation', 'follow_up', 'completed',
 ]);
@@ -85,6 +86,7 @@ const LEGACY_SUIVIS_MAX_OCCURRENCES = 20000;
 const clone = (v) => structuredClone(v);
 const isObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const cleanStr = (v, max = 500) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
+const cleanMultiline = (v, max = 2000) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 
 function parseCsvRows(text) {
   const rows = [];
@@ -1370,6 +1372,10 @@ export class PharmacyVault {
         if (p.appointmentAt !== undefined) f.appointmentAt = p.appointmentAt;
         if (p.urgency && URGENCIES.has(p.urgency)) f.urgency = p.urgency;
         if (typeof p.actType === 'string' && cleanStr(p.actType, 120)) f.actType = cleanStr(p.actType, 120);
+        if (Object.hasOwn(p, 'outcome')) f.outcome = FOLLOWUP_OUTCOMES.has(p.outcome) ? p.outcome : null;
+        if (Object.hasOwn(p, 'interventionNote')) f.interventionNote = p.interventionNote ? String(p.interventionNote) : null;
+        if (Object.hasOwn(p, 'completedAt')) f.completedAt = Number.isSafeInteger(p.completedAt) && p.completedAt > 0 ? p.completedAt : null;
+        if (Object.hasOwn(p, 'caseId')) f.caseId = p.caseId ? String(p.caseId) : null;
         for (const key of ['patientFirstName', 'patientLastName', 'patientPhone', 'patientRamq', 'rxNumber', 'rxRef', 'initials', 'note']) {
           if (Object.hasOwn(p, key)) f[key] = p[key] ? String(p[key]) : null;
         }
@@ -2453,6 +2459,7 @@ export class PharmacyVault {
       const b = this.buildCaseBundle(c);
       return {
         ok: true,
+        id: c.id,
         form: clone(c.form),
         status: c.status,
         callback: Boolean(c.callback),
@@ -2482,16 +2489,22 @@ export class PharmacyVault {
     }
 
     if (action === 'pharmacy-case-create') {
-      const firstName = cleanStr(body.firstName, 60);
-      const lastName = cleanStr(body.lastName, 60);
-      const phone = cleanStr(body.phone, 40);
-      const ramqRaw = cleanStr(body.ramq, 20).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const rawFromFuId = cleanStr(body.fromFollowUpId, 64);
+      const sourceFu = rawFromFuId ? (this.followUps.get(rawFromFuId) ?? null) : null;
+      if (rawFromFuId && !sourceFu) return { ok: false, code: 'request-unavailable' };
+      const firstName = cleanStr(body.firstName ?? sourceFu?.patientFirstName, 60);
+      const lastName = cleanStr(body.lastName ?? sourceFu?.patientLastName, 60);
+      const phone = cleanStr(body.phone ?? sourceFu?.patientPhone, 40);
+      const ramqRaw = cleanStr(body.ramq ?? sourceFu?.patientRamq, 20).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const fuRxNumber = cleanStr(body.rxNumber ?? sourceFu?.rxNumber, 64);
+      const fuRxRef = cleanStr(body.rxRef ?? sourceFu?.rxRef, 64);
       const hasNamePhone = Boolean(firstName && lastName && phone);
       const hasRamqPhone = Boolean(ramqRaw.length >= 12 && phone);
-      if (!hasNamePhone && !hasRamqPhone) return { ok: false, code: 'request-invalid' };
-      const approach = body.approach && APPROACHES.has(body.approach) ? body.approach : 'counter';
-      const urgency = body.urgency && URGENCIES.has(body.urgency) ? body.urgency : 'non-urgent';
-      const appointmentAt = body.appointmentAt ?? null;
+      const hasFollowUpAnchor = Boolean(sourceFu && (ramqRaw.length >= 4 || fuRxNumber || fuRxRef || (firstName && lastName) || phone));
+      if (!hasNamePhone && !hasRamqPhone && !hasFollowUpAnchor) return { ok: false, code: 'request-invalid' };
+      const approach = body.approach && APPROACHES.has(body.approach) ? body.approach : (sourceFu ? 'phone' : 'counter');
+      const urgency = body.urgency && URGENCIES.has(body.urgency) ? body.urgency : (sourceFu && URGENCIES.has(sourceFu.urgency) ? sourceFu.urgency : 'non-urgent');
+      const appointmentAt = body.appointmentAt ?? sourceFu?.appointmentAt ?? null;
       const cleanEmail = cleanStr(body.email, 254).toLowerCase();
       const compactPostal = cleanStr(body.postalCode, 12).toUpperCase().replace(/\s+/g, '');
       const postalCode = /^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(compactPostal)
@@ -2513,7 +2526,7 @@ export class PharmacyVault {
         ...(firstName ? { firstName } : {}),
         ...(lastName ? { lastName } : {}),
         ...(fullName ? { fullName } : {}),
-        phone,
+        ...(phone ? { phone } : {}),
         ...(cleanEmail && EMAIL_BASIC.test(cleanEmail) ? { email: cleanEmail } : {}),
         ...(ramqRaw ? { ramq: ramqRaw.slice(0, 12) } : {}),
         ...(cleanStr(body.sex, 20) ? { sex: cleanStr(body.sex, 20) } : {}),
@@ -2541,8 +2554,13 @@ export class PharmacyVault {
         const intensity = Number(rawAnswers.intensity);
         if (Number.isInteger(intensity) && intensity >= 0 && intensity <= 10) answers.intensity = intensity;
       }
-      const reason = cleanStr(body.reason ?? rawAnswers.reason, 1000);
+      const fallbackFuReason = sourceFu
+        ? (cleanStr(sourceFu.note, 1000) || (fuRxNumber ? `Suivi clinique — Rx ${fuRxNumber}` : 'Suivi clinique'))
+        : '';
+      const reason = cleanStr(body.reason ?? rawAnswers.reason, 1000) || fallbackFuReason;
       if (reason) answers.reason = reason;
+      if (sourceFu && fuRxNumber && !answers.product) answers.product = `Rx ${fuRxNumber}`;
+      if (sourceFu && fuRxRef && !answers.other) answers.other = `Rx Réf. ${fuRxRef}`;
       if (Array.isArray(rawAnswers.dynamicQa) && rawAnswers.dynamicQa.length) {
         const cleanQa = rawAnswers.dynamicQa
           .slice(0, 25)
@@ -2565,11 +2583,13 @@ export class PharmacyVault {
       const rawCat = String(rawAnswers.category ?? '').trim().toLowerCase();
       if (ASSISTED_CATEGORIES.has(rawCat)) answers.category = rawCat;
       else if (ASSISTED_CATEGORIES.has(intent)) answers.category = intent;
-      const form = { version: 1, locale: 'fr', intent, identity, answers };
+      const rawLocale = typeof body.locale === 'string' ? body.locale.trim() : '';
+      const formLocale = /^(?:fr|en|vi|es|el|it|zh-Hans|zh-Hant|ar)$/i.test(rawLocale) ? rawLocale : 'fr';
+      const form = { version: 1, locale: formLocale, intent, identity, answers };
       const id = randomHex(32);
       const caseCode = deriveCaseCode(id);
       const patientLinkId = await this.derivePatientLink(form);
-      const noteText = cleanStr(body.note, 2000);
+      const noteText = cleanStr(body.note ?? sourceFu?.interventionNote ?? sourceFu?.note, 2000);
       const newCase = {
         id,
         caseCode,
@@ -2587,6 +2607,9 @@ export class PharmacyVault {
         updatedAt: now,
       };
       await this.appendEvent('case.upsert', id, { case: newCase });
+      if (sourceFu) {
+        await this.appendEvent('followup.update', sourceFu.id, { id: sourceFu.id, caseId: id });
+      }
       return { ok: true, id, caseCode, patientLinkId };
     }
 
@@ -2954,6 +2977,26 @@ export class PharmacyVault {
       if (body.status !== undefined) {
         if (!FOLLOWUP_STATUSES.has(body.status)) return { ok: false, code: 'request-invalid' };
         patch.status = body.status;
+        if (body.status === 'completed' && !f.completedAt) patch.completedAt = now;
+        else if (body.status === 'pending') patch.completedAt = null;
+      }
+      if (Object.hasOwn(body, 'outcome')) {
+        if (body.outcome !== null && body.outcome !== '' && !FOLLOWUP_OUTCOMES.has(body.outcome)) {
+          return { ok: false, code: 'request-invalid' };
+        }
+        patch.outcome = FOLLOWUP_OUTCOMES.has(body.outcome) ? body.outcome : null;
+      }
+      if (Object.hasOwn(body, 'interventionNote')) {
+        patch.interventionNote = cleanMultiline(body.interventionNote, 2000) || null;
+      }
+      if (Object.hasOwn(body, 'caseId')) {
+        if (body.caseId === null || body.caseId === '') {
+          patch.caseId = null;
+        } else if (typeof body.caseId === 'string' && this.cases.has(body.caseId)) {
+          patch.caseId = body.caseId;
+        } else {
+          return { ok: false, code: 'request-invalid' };
+        }
       }
       if (body.dueOn !== undefined) {
         if (!isValidCalendarDate(String(body.dueOn))) return { ok: false, code: 'request-invalid' };

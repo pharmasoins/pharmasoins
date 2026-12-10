@@ -2639,3 +2639,96 @@ test('PharmacyVault pharmacy-case-delete deletes case + follow-ups, replicates a
   vaultA.lock('done');
   vaultB.lock('done');
 });
+
+test('PharmacyVault follow-up outcome, intervention note, promotion with fromFollowUpId, and pharmacy-case id', async () => {
+  const store = createSharedMemoryStore();
+  const { vault } = await PharmacyVault.create({
+    adapter: new MemoryVaultAdapter(store, 'Poste Suivi Act'),
+    pharmacy: { id: 'rx-suivi-act', name: 'Pharmacie Suivi Act' },
+    passphrase: 'secret passphrase suivi act 2026',
+    iterations: 310_000,
+    modules: { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') }, vaccDomain },
+    idleTimeoutMs: 0,
+  });
+
+  // 1. Create a follow-up and complete it with structured outcome + SOAP intervention note.
+  const fu1Res = await vault.dispatch('pharmacy-followup-create', {
+    ramq: 'MORL75010101',
+    firstName: 'Lucie',
+    lastName: 'Morin',
+    phone: '514-555-0101',
+    rxNumber: 'RX-ACT-101',
+    rxRef: 'REF-ACT-1',
+    urgency: 'urgent',
+    actType: 'suivi-clinique',
+    note: 'Contrôle TA',
+    firstDueOn: '2026-12-12',
+    plannedCount: 1,
+  });
+  assert.equal(fu1Res.ok, true);
+  const fu1Id = fu1Res.followUps[0].id;
+
+  const doneRes = await vault.dispatch('pharmacy-followup-update', {
+    id: fu1Id,
+    outcome: 'intervention',
+    interventionNote: 'S — TA 148/92\nA — Cible non atteinte\nP — Suivi 14 j',
+    status: 'completed',
+  });
+  assert.equal(doneRes.ok, true);
+  assert.equal(doneRes.followUp.outcome, 'intervention');
+  assert.equal(doneRes.followUp.interventionNote, 'S — TA 148/92\nA — Cible non atteinte\nP — Suivi 14 j');
+  assert.equal(doneRes.followUp.status, 'completed');
+  assert.ok(Number.isSafeInteger(doneRes.followUp.completedAt) && doneRes.followUp.completedAt > 0);
+
+  // Reopening to pending clears completedAt while preserving saved outcome/note.
+  const reopened = await vault.dispatch('pharmacy-followup-update', { id: fu1Id, status: 'pending' });
+  assert.equal(reopened.ok, true);
+  assert.equal(reopened.followUp.status, 'pending');
+  assert.equal(reopened.followUp.completedAt, null);
+  assert.equal(reopened.followUp.outcome, 'intervention');
+
+  // Re-complete and verify snapshot export/reload retains outcome and interventionNote.
+  await vault.dispatch('pharmacy-followup-update', { id: fu1Id, outcome: 'adjusted', status: 'completed' });
+  const snap = vault.exportPlainState();
+  vault.loadSnapshotObject(snap);
+  const afterSnap = (await vault.dispatch('pharmacy-followups')).followUps.find((f) => f.id === fu1Id);
+  assert.equal(afterSnap?.outcome, 'adjusted');
+  assert.equal(afterSnap?.interventionNote, 'S — TA 148/92\nA — Cible non atteinte\nP — Suivi 14 j');
+  assert.ok(afterSnap?.completedAt);
+
+  // 2. Create an Rx-only follow-up (no phone) and promote it via fromFollowUpId + custom locale.
+  const fu2Res = await vault.dispatch('pharmacy-followup-create', {
+    ramq: '',
+    firstName: '',
+    lastName: '',
+    phone: '',
+    rxNumber: 'RX-ACT-202',
+    rxRef: 'REF-ACT-2',
+    urgency: 'semi-urgent',
+    actType: 'Ajustement',
+    note: 'Vérifier tolérance gastrique',
+    firstDueOn: '2026-12-13',
+    plannedCount: 1,
+  });
+  assert.equal(fu2Res.ok, true);
+  const fu2Id = fu2Res.followUps[0].id;
+
+  const promoted = await vault.dispatch('pharmacy-case-create', {
+    fromFollowUpId: fu2Id,
+    locale: 'vi',
+    reason: 'Suivi Ajustement — RX-ACT-202',
+  });
+  assert.equal(promoted.ok, true);
+  assert.ok(promoted.id);
+
+  const fetchedCase = await vault.dispatch('pharmacy-case', { id: promoted.id });
+  assert.equal(fetchedCase.ok, true);
+  assert.equal(fetchedCase.id, promoted.id);
+  assert.equal(fetchedCase.form.locale, 'vi');
+  assert.match(fetchedCase.form.answers.reason, /RX-ACT-202/);
+
+  const linkedFu = (await vault.dispatch('pharmacy-followups')).followUps.find((f) => f.id === fu2Id);
+  assert.equal(linkedFu?.caseId, promoted.id);
+
+  vault.lock('done');
+});

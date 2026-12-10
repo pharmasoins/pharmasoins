@@ -316,7 +316,7 @@ try {
   await signin.locator('#assisted-product').fill('Acétaminophène');
   assert.equal(await signin.locator('#assisted-product-rec-wrap').isVisible(), true);
   await signin.locator('#assisted-product-rec').fill('Pharmacien');
-  await signin.locator('#assisted-onset').fill('Depuis 2 jours');
+  assert.equal(await signin.locator('#assisted-onset').count(), 0);
   await signin.locator('#assisted-course').selectOption('progressive');
   await signin.locator('#assisted-symptoms-details summary').click();
   assert.equal(await signin.locator('#assisted-symptoms-details').evaluate((el) => el.open), true);

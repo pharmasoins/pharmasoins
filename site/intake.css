@@ -1685,6 +1685,12 @@ dialog.staff-modal::backdrop { background: rgba(11, 20, 27, 0.55); }
   .filter-bar, .collecte-grid, .dashboard-wrap .two-columns, dialog.staff-modal .two-columns, .hours-row { grid-template-columns: minmax(0, 1fr); }
   .date-nav { width: 100%; flex-wrap: wrap; }
   .appointment-item { grid-template-columns: 4rem minmax(0, 1fr); }
+  .appointment-item .schedule-row-actions,
+  .appointment-item > button.schedule-act-btn {
+    grid-column: 2;
+    justify-content: flex-start;
+    max-width: 100%;
+  }
 }
 
 html { scroll-padding-top: 72px; }
@@ -3503,6 +3509,56 @@ button.tab[aria-pressed="true"] .tab-badge {
   font-size: 0.7rem;
   font-weight: 500;
   color: var(--ps-muted);
+}
+.ai-dkg-sources-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.65rem;
+  padding: 0.48rem 0.68rem;
+  border: 1px solid color-mix(in srgb, var(--ps-teal-600) 28%, var(--ps-line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ps-teal-600) 7%, var(--paper));
+  min-width: 0;
+}
+.ai-dkg-sources-box[hidden] { display: none; }
+.ai-dkg-sources-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.6rem;
+}
+.ai-dkg-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.ai-dkg-chips li { margin: 0; padding: 0; max-width: 100%; }
+.ai-dkg-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ps-teal-600) 32%, var(--ps-line));
+  background: var(--ps-surface);
+  color: var(--ink);
+  font-size: 0.77rem;
+  font-weight: 600;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ai-dkg-chip-kind {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--ps-teal-600);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 .pharmacist-clarification-box {
   background: color-mix(in srgb, var(--ps-blue-050) 40%, var(--paper));
@@ -9162,8 +9218,123 @@ button.a11y-text-toggle[aria-pressed="true"] {
   border-color: var(--ps-warn-border);
   color: var(--ps-warn);
 }
-dialog.staff-modal.followup-edit-modal {
+dialog.staff-modal.followup-edit-modal,
+dialog.staff-modal.followup-action-modal {
   width: min(44rem, calc(100vw - 1.5rem));
+}
+.appointment-item {
+  align-items: start;
+}
+.appointment-item .schedule-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.28rem;
+  max-width: 16.5rem;
+}
+.schedule-list button.schedule-act-btn,
+.appointment-item > button.schedule-act-btn,
+.followup-row-actions button.schedule-act-btn {
+  width: auto;
+  min-height: 28px;
+  padding: 0.22rem 0.56rem;
+  font-size: 0.77rem;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: 7px;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: none;
+  flex: 0 0 auto;
+}
+button.schedule-act-btn.is-primary-subtle {
+  background: color-mix(in srgb, var(--ps-teal-600) 11%, var(--ps-surface));
+  border: 1px solid color-mix(in srgb, var(--ps-teal-600) 36%, var(--ps-line));
+  color: var(--ps-teal-600);
+}
+button.schedule-act-btn.is-primary-subtle:hover,
+button.schedule-act-btn.is-primary-subtle:focus-visible {
+  background: var(--ps-teal-600);
+  border-color: var(--ps-teal-600);
+  color: var(--ps-surface);
+}
+button.schedule-act-btn.is-ghost {
+  background: transparent;
+  border: 1px solid var(--ps-line);
+  color: var(--ps-muted);
+}
+button.schedule-act-btn.is-ghost:hover,
+button.schedule-act-btn.is-ghost:focus-visible {
+  background: var(--ps-canvas);
+  border-color: var(--ps-ink);
+  color: var(--ps-ink);
+}
+button.schedule-act-btn.is-ghost.is-done-subtle:hover,
+button.schedule-act-btn.is-ghost.is-done-subtle:focus-visible {
+  background: var(--ps-green-bg);
+  border-color: var(--ps-green);
+  color: var(--ps-green);
+}
+.followup-flag-pill.is-outcome {
+  background: color-mix(in srgb, var(--ps-teal-600) 10%, var(--ps-surface));
+  border-color: color-mix(in srgb, var(--ps-teal-600) 35%, var(--ps-line));
+  color: var(--ps-teal-600);
+}
+.slot-intervention-note {
+  margin: 0.25rem 0 0;
+  padding: 0.25rem 0.5rem;
+  border-left: 2px solid var(--ps-teal-600);
+  background: color-mix(in srgb, var(--ps-teal-600) 6%, var(--ps-canvas));
+  border-radius: 0 6px 6px 0;
+  color: var(--ps-ink);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.followup-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+.followup-context-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-canvas);
+}
+.followup-context-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+.followup-context-meta {
+  color: var(--ps-muted);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+.followup-outcome-chips,
+.followup-delay-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.followup-next-box {
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-canvas);
+  display: grid;
+  gap: 0.55rem;
 }
 .followup-due-row {
   display: flex;
@@ -9195,4 +9366,195 @@ dialog.staff-modal.followup-edit-modal {
   border-color: var(--ps-danger);
   background: var(--ps-danger-bg);
   color: var(--ps-danger);
+}
+
+/* Header "Faire un don" trigger and compact donation modal on /tableau */
+.tableau-donate-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.35rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--ps-blue-600);
+  background: var(--ps-blue-050);
+  color: var(--ps-blue-600);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.tableau-donate-trigger:hover {
+  background: var(--ps-blue-600);
+  border-color: var(--ps-blue-600);
+  color: #ffffff;
+}
+.tableau-donate-heart {
+  flex: none;
+}
+:root[data-theme="dark"] .tableau-donate-trigger:hover {
+  color: #0B141B;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .tableau-donate-trigger:hover {
+    color: #0B141B;
+  }
+}
+
+dialog.staff-modal.tableau-donate-modal {
+  width: min(32rem, calc(100vw - 1.5rem));
+  padding: 1.15rem 1.25rem;
+}
+.tableau-donate-modal .small {
+  margin: 0 0 0.7rem;
+  line-height: 1.48;
+  color: var(--ps-body);
+}
+.tableau-don-costs {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--ps-line);
+  border-left: 3px solid var(--ps-blue-600);
+  background: var(--ps-canvas);
+  color: var(--ps-ink);
+}
+.tableau-don-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--ps-line);
+  background: var(--ps-canvas);
+}
+.tableau-don-card-label {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ps-ink);
+}
+.tableau-don-freq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.tableau-don-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.tableau-don-freq-btn,
+.tableau-don-preset-btn {
+  min-height: 42px;
+  min-width: 44px;
+  padding: 0 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--ps-border-ui);
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tableau-don-freq-btn:hover,
+.tableau-don-preset-btn:hover {
+  background: var(--ps-blue-050);
+  color: var(--ps-blue-700);
+  border-color: var(--ps-blue-600);
+}
+.tableau-don-freq-btn.is-active,
+.tableau-don-preset-btn.is-active {
+  background: var(--ps-blue-600);
+  color: #ffffff;
+  border-color: var(--ps-blue-600);
+}
+.tableau-don-freq-btn.is-active {
+  font-weight: 700;
+}
+:root[data-theme="dark"] .tableau-don-freq-btn.is-active,
+:root[data-theme="dark"] .tableau-don-preset-btn.is-active {
+  color: #0B141B;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .tableau-don-freq-btn.is-active,
+  :root[data-theme="system"] .tableau-don-preset-btn.is-active {
+    color: #0B141B;
+  }
+}
+.tableau-don-widget .field {
+  margin: 0;
+}
+.tableau-don-amount-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--ps-border-ui);
+  border-radius: 10px;
+  background: var(--ps-surface);
+}
+.tableau-don-amount-wrap span {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ps-muted);
+}
+.tableau-don-amount-wrap input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  padding: 0.5rem 0;
+  min-height: 42px;
+  background: transparent;
+  color: var(--ps-ink);
+  font-size: 1rem;
+}
+.tableau-don-amount-wrap input:focus-visible {
+  outline: none;
+}
+.tableau-don-amount-wrap:focus-within {
+  outline: 3px solid var(--ps-blue-600);
+  outline-offset: 2px;
+}
+.tableau-don-alert {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: var(--ps-danger-bg);
+  color: var(--ps-danger);
+  border: 1px solid var(--ps-danger);
+  font-size: 0.9rem;
+}
+.tableau-don-submit {
+  width: 100%;
+  min-height: 46px;
+}
+.tableau-don-monthly-note {
+  margin: 0 !important;
+  font-size: 0.84rem;
+  color: var(--ps-muted);
+}
+.tableau-don-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ps-line);
+}
+.tableau-don-footer p {
+  margin: 0 !important;
+  font-size: 0.84rem;
+  color: var(--ps-muted);
+}
+.tableau-don-footer a {
+  align-self: flex-start;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+@media (max-width: 480px) {
+  .tableau-don-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -1706,6 +1706,57 @@ try {
   await ws2.locator('#queue-search').fill('TREM80010101');
   await ws2.waitForFunction(() => document.querySelectorAll('#schedule-list li').length === 2);
 
+  // 14a-bis. Discreet inline follow-up actions, Traiter modal (outcome + SOAP + +14j extra suivi), and promotion to consultation.
+  const btnMeasure = await ws2.evaluate(() => {
+    const li = document.querySelector('#schedule-list li');
+    const btn = li?.querySelector('.schedule-act-btn');
+    if (!li || !btn) return null;
+    const lr = li.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    return { liWidth: lr.width, btnWidth: br.width, btnHeight: br.height };
+  });
+  assert.ok(btnMeasure, 'schedule row renders compact .schedule-act-btn buttons');
+  assert.ok(btnMeasure.btnWidth < btnMeasure.liWidth * 0.5,
+    `expected discreet compact action button (<50% row width), got ${JSON.stringify(btnMeasure)}`);
+  assert.ok(btnMeasure.btnHeight <= 44,
+    `expected compact button height <=44px, got ${JSON.stringify(btnMeasure)}`);
+
+  await ws2.locator('#schedule-list li').first().locator('button.schedule-act-btn', { hasText: 'Traiter' }).click();
+  await ws2.locator('#followup-action-dialog').waitFor({ state: 'visible' });
+  const modalOverflow = await ws2.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(modalOverflow <= 0, `followup-action-dialog overflows at 390px by ${modalOverflow}px`);
+
+  await ws2.locator('#followup-act-outcomes button[data-outcome="intervention"]').click();
+  assert.equal(await ws2.locator('#followup-act-outcomes button[data-outcome="intervention"]').getAttribute('aria-pressed'), 'true');
+  await ws2.locator('#followup-act-soap-tpl').click();
+  const tplVal = await ws2.locator('#followup-act-note').inputValue();
+  assert.match(tplVal, /S —[\s\S]*A —[\s\S]*P —/);
+  await ws2.locator('#followup-act-note').fill(`${tplVal}\nINR 2.6 cible atteinte`);
+
+  await ws2.locator('#followup-act-add-next').check();
+  await ws2.locator('#followup-act-next-box').waitFor({ state: 'visible' });
+  await ws2.locator('#followup-act-next-box button[data-delay-days="14"]').click();
+  await ws2.locator('#followup-act-next-note').fill('Suivi INR +14j vérifié');
+  await ws2.locator('#followup-act-complete').click();
+  await ws2.locator('#followup-action-dialog').waitFor({ state: 'hidden' });
+  await ws2.waitForFunction(() => /Suivi INR \+14j vérifié/.test(document.getElementById('schedule-list')?.textContent ?? ''));
+
+  // Promote standalone RX-ONLY-901 follow-up directly into a linked consultation case.
+  await ws2.locator('#queue-search').fill('');
+  await ws2.waitForFunction(() => /RX-ONLY-901/.test(document.getElementById('schedule-list')?.textContent ?? ''));
+  await ws2.locator('#schedule-list li', { hasText: 'RX-ONLY-901' }).first().locator('button.schedule-act-btn', { hasText: 'Traiter' }).click();
+  await ws2.locator('#followup-action-dialog').waitFor({ state: 'visible' });
+  await ws2.locator('#followup-act-open-case').click();
+  await ws2.locator('#followup-action-dialog').waitFor({ state: 'hidden' });
+  await ws2.locator('#cases-panel').waitFor({ state: 'visible' });
+  await ws2.waitForFunction(() => {
+    const fuText = document.getElementById('case-followups-list')?.textContent ?? '';
+    const detailText = document.getElementById('cases-panel')?.textContent ?? '';
+    return fuText.length > 0 && !/Aucun suivi/.test(fuText) && /RX-ONLY-901/.test(detailText);
+  });
+  const caseOverflow = await ws2.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(caseOverflow <= 0, `promoted consultation case overflows at 390px by ${caseOverflow}px`);
+
   // 14b. Right rail permanent delete button removes disposable case across ws1 -> ws2 sync.
   await ws1.locator('button[data-panel="schedule"]').click();
   await ws1.locator('#assisted-open').click();

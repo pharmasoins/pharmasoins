@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261219-flow">
+  <link rel="stylesheet" href="/intake.css?v=20261220-don">
   <link rel="stylesheet" href="/vaccination.css?v=20261210-tools">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -19,6 +19,10 @@
       <a href="/patient.html">Patient</a>
       <a href="/professionnel.html">Pharmacien</a>
       <a href="/">Accueil</a>
+      <button type="button" id="tableau-donate-open" class="tableau-donate-trigger" aria-haspopup="dialog" aria-controls="tableau-donate-dialog">
+        <svg class="tableau-donate-heart" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span id="tableau-donate-open-label">Faire un don</span>
+      </button>
       <button type="button" id="site-lang-toggle" class="site-lang-toggle" aria-label="Switch to English" title="Switch to English" aria-pressed="false"><span data-lang-opt="fr" class="is-active">FR</span><span class="site-lang-sep" aria-hidden="true">/</span><span data-lang-opt="en">EN</span></button><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Passer au mode sombre" title="Passer au mode sombre" aria-pressed="false" data-label-dark="Passer au mode sombre" data-label-light="Passer au mode clair"><svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
     </nav>
   </header>
@@ -719,7 +723,7 @@
                         <label for="pharmacist-clarification">Précisions cliniques (DSQ, examens)</label>
                         <div class="actions">
                           <button type="button" id="pharmacist-dictate-btn" class="secondary compact-btn">Dicter</button>
-                          <button type="button" id="pharmacist-reanalyze-btn" class="secondary compact-btn">Actualiser IA</button>
+                          <button type="button" id="pharmacist-reanalyze-btn" class="secondary compact-btn" title="Met à jour l’analyse, la note SOAP et le résumé patient avec vos précisions">Actualiser IA</button>
                         </div>
                       </div>
                       <textarea id="pharmacist-clarification" rows="2" maxlength="2000" placeholder="Conditions, médication DSQ, observations cliniques…"></textarea>
@@ -737,6 +741,14 @@
                         <div id="pharm-capture-confirm-wrap" class="capture-crop-confirm-wrap" hidden><label class="inline-check small capture-crop-confirm"><input type="checkbox" id="pharm-capture-confirm"> Je confirme que les identifiants patient (nom, DDN, NAM/RAMQ, adresse, téléphone) ont été rognés ou masqués sur ces captures.</label></div>
                         <div id="pharm-capture-previews" class="capture-previews" hidden></div>
                       </div>
+                    </div>
+
+                    <div id="ai-dkg-sources-box" class="ai-dkg-sources-box" hidden>
+                      <div class="ai-dkg-sources-head">
+                        <span id="ai-dkg-sources-label" class="ai-ref-label">Pharmasoins MCP · DKG clinique</span>
+                        <span id="ai-dkg-sources-badge" class="small muted"></span>
+                      </div>
+                      <ul id="ai-dkg-sources-list" class="ai-dkg-chips"></ul>
                     </div>
 
                     <div id="ai-references-card" class="ai-references-strip" hidden>
@@ -2391,7 +2403,6 @@
               <option value="other">Pour une autre personne</option>
             </select>
           </div>
-          <div class="field"><label for="assisted-onset">Depuis quand la situation dure-t-elle ?</label><input id="assisted-onset" maxlength="200" placeholder="ex. depuis 3 jours"></div>
           <div class="field"><label for="assisted-product">Produit ou médicament concerné</label><input id="assisted-product" maxlength="300"></div>
           <div class="field" id="assisted-product-rec-wrap" hidden><label for="assisted-product-rec">Qui a recommandé ce produit ?</label><input id="assisted-product-rec" maxlength="200"></div>
           <div class="field">
@@ -2588,6 +2599,115 @@
     </form>
   </dialog>
 
+  <dialog id="followup-action-dialog" class="staff-modal followup-action-modal" aria-labelledby="followup-act-title">
+    <div class="dashboard-topbar">
+      <h2 id="followup-act-title">Traiter le suivi</h2>
+      <button type="button" class="secondary" id="followup-act-close" aria-label="Fermer">×</button>
+    </div>
+    <div id="followup-act-context" class="followup-context-strip">
+      <div class="followup-context-main">
+        <strong id="followup-act-patient">Patient</strong>
+        <span id="followup-act-meta" class="followup-context-meta"></span>
+        <span id="followup-act-orig-note" class="small muted" hidden></span>
+      </div>
+      <div class="actions">
+        <button type="button" id="followup-act-open-case" class="secondary compact-btn">Ouvrir en consultation</button>
+      </div>
+    </div>
+    <form id="followup-act-form" novalidate>
+      <div class="field">
+        <label id="followup-act-outcome-label">Résultat clinique du suivi</label>
+        <div id="followup-act-outcomes" class="followup-outcome-chips" role="radiogroup" aria-labelledby="followup-act-outcome-label">
+          <button type="button" class="chip" data-outcome="intervention" aria-pressed="true">Intervention effectuée</button>
+          <button type="button" class="chip" data-outcome="stable" aria-pressed="false">Stable / cible atteinte</button>
+          <button type="button" class="chip" data-outcome="adjusted" aria-pressed="false">Ajustement / modification</button>
+          <button type="button" class="chip" data-outcome="referred" aria-pressed="false">Référence médecin</button>
+          <button type="button" class="chip" data-outcome="unreachable" aria-pressed="false">Non rejoint</button>
+          <button type="button" class="chip" data-outcome="other" aria-pressed="false">Autre</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="eval-label-row">
+          <label for="followup-act-note">Note d’intervention (évolution, décision, conseils)</label>
+          <div class="actions">
+            <button type="button" id="followup-act-soap-tpl" class="ghost compact-btn">Gabarit SOAP</button>
+            <button type="button" id="followup-act-copy-erp" class="secondary compact-btn">Copier note ERP</button>
+          </div>
+        </div>
+        <textarea id="followup-act-note" rows="4" maxlength="2000" placeholder="Tolérance, efficacité, paramètres vérifiés, conduite retenue…"></textarea>
+      </div>
+      <div class="two-columns">
+        <div class="field">
+          <label for="followup-act-initials">Initiales</label>
+          <input id="followup-act-initials" autocomplete="off" maxlength="16" placeholder="ex. AB">
+        </div>
+        <div class="field">
+          <label class="inline-check">
+            <input type="checkbox" id="followup-act-add-next">
+            <span>Planifier un suivi supplémentaire</span>
+          </label>
+        </div>
+      </div>
+      <div id="followup-act-next-box" class="followup-next-box" hidden>
+        <div class="followup-delay-chips" role="group" aria-label="Délais rapides">
+          <button type="button" class="chip" data-delay-days="3">+3 j</button>
+          <button type="button" class="chip" data-delay-days="7">+7 j</button>
+          <button type="button" class="chip" data-delay-days="14">+14 j</button>
+          <button type="button" class="chip" data-delay-days="30">+30 j</button>
+          <button type="button" class="chip" data-delay-days="90">+90 j</button>
+        </div>
+        <div class="two-columns">
+          <div class="field">
+            <label for="followup-act-next-due">Prochaine échéance</label>
+            <input id="followup-act-next-due" type="text" inputmode="numeric" maxlength="10" placeholder="AAAA-MM-JJ" data-smart-date="1" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="followup-act-next-act">Acte du prochain suivi</label>
+            <select id="followup-act-next-act">
+              <option value="suivi-clinique">Suivi clinique</option>
+              <option value="ajustement">Ajustement</option>
+              <option value="labo">Labo</option>
+              <option value="vaccination">Vaccination</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-columns">
+          <div class="field">
+            <label for="followup-act-next-urgency">Priorité</label>
+            <select id="followup-act-next-urgency">
+              <option value="non-urgent">Non urgent</option>
+              <option value="semi-urgent">Modéré</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="two-columns">
+            <div class="field">
+              <label for="followup-act-next-count">Nombre</label>
+              <input id="followup-act-next-count" type="number" min="1" max="6" value="1">
+            </div>
+            <div class="field">
+              <label for="followup-act-next-interval">Intervalle (j)</label>
+              <input id="followup-act-next-interval" type="number" min="1" max="365" value="14">
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="followup-act-next-note">Note du prochain suivi</label>
+          <input id="followup-act-next-note" maxlength="500" placeholder="Objectif ou paramètre à réévaluer…">
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="followup-act-complete" class="primary">Enregistrer &amp; compléter</button>
+        <button type="button" id="followup-act-save" class="secondary">Enregistrer</button>
+        <button type="button" id="followup-act-postpone" class="secondary">Reporter +7 j</button>
+        <button type="button" id="followup-act-cancel" class="danger-subtle">Annuler ce suivi</button>
+        <button type="button" id="followup-act-close-btn" class="ghost">Fermer</button>
+      </div>
+      <p class="status" id="followup-act-message" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
   <section id="patient-qr-print-sheet" class="patient-qr-print-sheet" hidden aria-hidden="true"></section>
   <section id="settings-qr-print-sheet" class="settings-qr-print-sheet" hidden aria-hidden="true"></section>
   <section id="tools-print-sheet" class="tools-print-sheet" hidden aria-hidden="true"></section>
@@ -2654,7 +2774,44 @@
     </details>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261219-bio"></script>
+  <dialog id="tableau-donate-dialog" class="staff-modal tableau-donate-modal" aria-labelledby="tableau-donate-title">
+    <div class="dashboard-topbar">
+      <h2 id="tableau-donate-title">Soutenir pharmasoins.ca</h2>
+      <button type="button" class="secondary" id="tableau-donate-close" aria-label="Fermer">×</button>
+    </div>
+    <p id="tableau-donate-lead" class="small">Pharmasoins.ca reste gratuit, sans verrouillage fournisseur et open source (GNU GPLv3).</p>
+    <p id="tableau-donate-costs" class="tableau-don-costs small">L’entretien de la plateforme et certains services intégrés — comme l’IA clinique, les SMS et l’hébergement — entraînent des frais continus. Votre contribution volontaire aide à garder ces outils actifs et gratuits pour toute la profession.</p>
+    <div class="tableau-don-widget">
+      <p id="tableau-don-card-label" class="tableau-don-card-label">Carte, Apple Pay ou Google Pay</p>
+      <div class="tableau-don-freq" role="group" id="tableau-don-freq-group" aria-label="Fréquence de contribution">
+        <button type="button" id="tableau-don-freq-monthly" class="tableau-don-freq-btn is-active" data-frequency="monthly" aria-pressed="true">Don mensuel</button>
+        <button type="button" id="tableau-don-freq-once" class="tableau-don-freq-btn" data-frequency="one_time" aria-pressed="false">Don unique</button>
+      </div>
+      <div class="tableau-don-presets" role="group" id="tableau-don-presets-group" aria-label="Montants prédéfinis en CAD">
+        <button type="button" class="tableau-don-preset-btn" data-amount="5" aria-pressed="false">5 $</button>
+        <button type="button" class="tableau-don-preset-btn is-active" data-amount="10" aria-pressed="true">10 $</button>
+        <button type="button" class="tableau-don-preset-btn" data-amount="25" aria-pressed="false">25 $</button>
+        <button type="button" class="tableau-don-preset-btn" data-amount="50" aria-pressed="false">50 $</button>
+      </div>
+      <div class="field">
+        <label for="tableau-don-amount" id="tableau-don-amount-label">Autre montant (CAD)</label>
+        <div class="tableau-don-amount-wrap">
+          <span aria-hidden="true">$</span>
+          <input id="tableau-don-amount" type="number" inputmode="decimal" min="1" max="10000" step="0.50" value="10" autocomplete="off">
+          <span id="tableau-don-suffix" aria-hidden="true">CAD / mois</span>
+        </div>
+      </div>
+      <p id="tableau-don-error" class="tableau-don-alert" role="alert" hidden></p>
+      <button type="button" id="tableau-don-submit" class="primary tableau-don-submit">Donner</button>
+      <p id="tableau-don-monthly-note" class="small muted tableau-don-monthly-note">Modifiable ou annulable en tout temps depuis votre reçu par courriel.</p>
+    </div>
+    <div class="tableau-don-footer">
+      <p id="tableau-donate-footnote" class="small muted">Contribution volontaire · Aucun reçu d’impôt officiel · La plateforme reste identique pour tous.</p>
+      <a id="tableau-don-full-link" href="/don.html" target="_blank" rel="noopener noreferrer">Voir la page complète de don</a>
+    </div>
+  </dialog>
+
+  <script type="module" src="/tableau.js?v=20261220-don"></script>
   <script type="module" src="/site-lang.js?v=20261219-flow"></script>
 </body>
 </html>

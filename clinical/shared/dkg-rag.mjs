@@ -66,6 +66,7 @@ const CLINICAL_SYNONYMS = [
   ['diabete', 'diabete type 2', 'glycemie', 'hba1c', 'metformine', 'semaglutide', 'empagliflozine', 'sitagliptine', 'insuline'],
   ['dyslipidemie', 'cholesterol', 'ldl', 'statine', 'atorvastatine', 'rosuvastatine', 'ezetimibe'],
   ['asthme', 'inhalateur', 'salbutamol', 'budesonide', 'fluticasone', 'bronchospasme', 'crise respiratoire'],
+  ['toux', 'toux aigue', 'toux seche', 'toux grasse', 'cough', 'rhume', 'cold', 'bronchite', 'bronchite aigue', 'expectoration', 'sirop', 'dextromethorphane', 'guaifenesine', 'miel', 'bi ho'],
   ['mpoc', 'bronchite chronique', 'emphyseme', 'tiotropium', 'umeclidinium', 'exacerbation'],
   ['hypothyroidie', 'tsh', 'thyroide', 'levothyroxine', 'synthroid'],
   ['migraine', 'cephalee migraineuse', 'triptan', 'sumatriptan', 'propranolol', 'amitriptyline', 'topiramate'],
@@ -293,6 +294,90 @@ export function shouldQueryClinicalKnowledge({ task = 'analyze', scrubbed = null
   return false;
 }
 
+export function extractClinicalConceptKeys(rawText) {
+  const phrase = norm(rawText);
+  if (!phrase) return [];
+  const tokens = new Set(phrase.split(/\s+/u).filter((t) => t.length >= 2 && !STOPWORDS.has(t)));
+  const concepts = [];
+  for (let i = 0; i < CLINICAL_SYNONYMS.length; i += 1) {
+    const rawCluster = CLINICAL_SYNONYMS[i];
+    const isArray = Array.isArray(rawCluster);
+    const rawTriggers = isArray ? rawCluster : (rawCluster.triggers || []);
+    const rawExclude = isArray ? [] : (rawCluster.excludeWhen || []);
+    let triggerPhrase = phrase;
+    for (const ex of rawExclude) {
+      const exNorm = norm(ex);
+      if (exNorm) triggerPhrase = triggerPhrase.split(exNorm).join(' ');
+    }
+    const triggerToks = new Set(triggerPhrase.split(/\s+/u).filter((t) => t.length >= 2 && !STOPWORDS.has(t)));
+    const hit = rawTriggers.some((item) => {
+      const entry = norm(item);
+      if (!entry) return false;
+      return entry.includes(' ') ? triggerPhrase.includes(entry) : triggerToks.has(entry);
+    });
+    if (hit) concepts.push(`syn:${i}`);
+  }
+  const RISK_TOKEN_RE = /\b(?:dfge|egfr|clcr|crcl|creatinine|creatinin|grossesse|allaitement|enceinte|dialyse|cirrhose|penicilline|amoxicilline|sulfamide|ains|warfarine|warfarin|apixaban|rivaroxaban|dabigatran|edoxaban|lithium|digoxine|methotrexate|amiodarone|insuline|rin|inr)\b/gu;
+  for (const m of phrase.match(RISK_TOKEN_RE) ?? []) {
+    concepts.push(`risk:${m}`);
+  }
+  return [...new Set(concepts)].sort();
+}
+
+export function knowledgeQueryFingerprint(queryPayload = {}) {
+  const language = queryPayload?.language === 'en' ? 'en' : 'fr';
+  const normList = (arr) => [...new Set(
+    (Array.isArray(arr) ? arr : [])
+      .map((x) => norm(x))
+      .filter(Boolean),
+  )].sort();
+  const categories = normList([
+    ...(queryPayload?.category ? [queryPayload.category] : []),
+    ...(Array.isArray(queryPayload?.categories) ? queryPayload.categories : []),
+  ]);
+  const canonical = {
+    language,
+    query: norm(queryPayload?.query || ''),
+    motifs: normList(queryPayload?.motifs),
+    medications: normList(queryPayload?.medications),
+    categories,
+    ...(Array.isArray(queryPayload?.allergies) && queryPayload.allergies.length
+      ? { allergies: normList(queryPayload.allergies) }
+      : {}),
+  };
+  return JSON.stringify(canonical);
+}
+
+export function validateCachedDkgContext(cached, expectedFingerprint) {
+  if (!cached || typeof cached !== 'object' || Array.isArray(cached)) return null;
+  if (!expectedFingerprint || cached.queryFingerprint !== expectedFingerprint) return null;
+  if (!cached.promptBlock || typeof cached.promptBlock !== 'object' || Array.isArray(cached.promptBlock)) return null;
+  let serializedLen = 0;
+  try {
+    serializedLen = JSON.stringify(cached.promptBlock).length;
+  } catch {
+    return null;
+  }
+  if (!serializedLen || serializedLen > 4200) return null;
+  const safeCitations = Array.isArray(cached.citations)
+    ? cached.citations
+        .filter((c) => c && typeof c === 'object' && isSafePublicHttpsUrl(c.url))
+        .slice(0, 12)
+    : [];
+  const prevMeta = cached.knowledgeMeta && typeof cached.knowledgeMeta === 'object' && !Array.isArray(cached.knowledgeMeta)
+    ? cached.knowledgeMeta
+    : {};
+  return {
+    promptBlock: cached.promptBlock,
+    knowledgeMeta: {
+      ...prevMeta,
+      reusedCache: true,
+    },
+    citations: safeCitations,
+    queryFingerprint: expectedFingerprint,
+  };
+}
+
 function buildKnowledgeQuery({ scrubbed, extra = {} }) {
   const language = scrubbed?.locale === 'en' ? 'en' : 'fr';
   const motifs = splitList(
@@ -329,6 +414,28 @@ function buildKnowledgeQuery({ scrubbed, extra = {} }) {
     360,
   );
 
+  const baseQuery = scrubString(
+    [
+      scrubbed?.motif,
+      scrubbed?.associated,
+      scrubbed?.tried,
+      extra?.conditionsText,
+    ].filter(Boolean).join(' '),
+    360,
+  );
+  const clinicalConcepts = extractClinicalConceptKeys(
+    [
+      scrubbed?.motif,
+      scrubbed?.associated,
+      scrubbed?.tried,
+      scrubbed?.pharmacistClarification,
+      extra?.conditionsText,
+      extra?.medsText,
+      extra?.evalNotes,
+      extra?.interventionNotes,
+    ].filter(Boolean).join(' '),
+  );
+
   return {
     query,
     motifs,
@@ -336,6 +443,8 @@ function buildKnowledgeQuery({ scrubbed, extra = {} }) {
     medications,
     allergies: rawAllergies,
     language,
+    baseQuery,
+    clinicalConcepts,
   };
 }
 
@@ -1080,9 +1189,16 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
 }
 
 const preferMcpRpcOrigins = new Map();
+const dkgRagResultCache = new Map();
+const DKG_RAG_CACHE_TTL_MS = 60_000;
+const DKG_RAG_CACHE_MAX = 32;
 
 export function clearMcpTransportCache() {
   preferMcpRpcOrigins.clear();
+}
+
+export function clearDkgRagCache() {
+  dkgRagResultCache.clear();
 }
 
 async function parseMcpToolResponse(res) {
@@ -1659,8 +1775,9 @@ export async function fetchClinicalKnowledgeContext({
   extra = {},
   task = 'analyze',
   routineNewFile = false,
+  cachedDkgContext = null,
   fetchImpl = fetch,
-  timeoutMs = 4500,
+  timeoutMs = 8500,
 } = {}) {
   if (!shouldQueryClinicalKnowledge({ task, scrubbed, routineNewFile })) return null;
   const mcpOrigin = String(env?.PHARMASOINS_MCP_ORIGIN || env?.MCP_ORIGIN || '').trim();
@@ -1677,12 +1794,60 @@ export async function fetchClinicalKnowledgeContext({
     ? rawGraphId
     : DEFAULT_PHARMASOINS_DKG_GRAPH_ID;
 
+  const queryFingerprint = knowledgeQueryFingerprint({
+    language: queryPayload.language,
+    query: queryPayload.baseQuery,
+    motifs: queryPayload.motifs,
+    medications: queryPayload.medications,
+    categories: [queryPayload.category, ...(queryPayload.clinicalConcepts || [])],
+    allergies: queryPayload.allergies,
+  });
+
+  const validatedClientCache = validateCachedDkgContext(cachedDkgContext, queryFingerprint);
+  if (validatedClientCache) return validatedClientCache;
+
+  const memKey = `${graphId}|${queryFingerprint}`;
+  if (fetchImpl === fetch) {
+    const hit = dkgRagResultCache.get(memKey);
+    if (hit && hit.expiresAt > Date.now()) {
+      return {
+        promptBlock: hit.result.promptBlock,
+        citations: hit.result.citations,
+        knowledgeMeta: { ...hit.result.knowledgeMeta, reusedCache: true },
+        queryFingerprint,
+      };
+    }
+    if (hit) dkgRagResultCache.delete(memKey);
+  }
+
+  const rememberAndReturn = (finalized) => {
+    const out = { ...finalized, queryFingerprint };
+    if (fetchImpl === fetch) {
+      if (dkgRagResultCache.size >= DKG_RAG_CACHE_MAX) {
+        const oldestKey = dkgRagResultCache.keys().next().value;
+        if (oldestKey !== undefined) dkgRagResultCache.delete(oldestKey);
+      }
+      dkgRagResultCache.set(memKey, { expiresAt: Date.now() + DKG_RAG_CACHE_TTL_MS, result: out });
+    }
+    return out;
+  };
+
   if (mcpOrigin) {
     const readerToken = String(env?.AIPHARM_READER_TOKEN || '').trim();
+    const wirePayload = {
+      query: queryPayload.query,
+      motifs: queryPayload.motifs,
+      category: queryPayload.category,
+      medications: queryPayload.medications,
+      allergies: queryPayload.allergies,
+      language: queryPayload.language,
+      limit: 4,
+      includeCatalog: true,
+    };
     const mcpRes = await queryViaMcpApi(
       mcpOrigin,
       readerToken,
-      { ...queryPayload, limit: 4, includeCatalog: true },
+      wirePayload,
       fetchImpl,
       timeoutMs,
     );
@@ -1691,7 +1856,7 @@ export async function fetchClinicalKnowledgeContext({
       graphId: mcpRes.data.contextGraphId || graphId,
       language: queryPayload.language,
     }) : null;
-    if (finalized) return finalized;
+    if (finalized) return rememberAndReturn(finalized);
   }
 
   if (dkgApiUrl) {
@@ -1709,7 +1874,7 @@ export async function fetchClinicalKnowledgeContext({
       graphId,
       language: queryPayload.language,
     }) : null;
-    if (finalized) return finalized;
+    if (finalized) return rememberAndReturn(finalized);
   }
 
   return null;

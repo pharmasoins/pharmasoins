@@ -1062,11 +1062,186 @@ try {
   assert.equal(await mobilePage.locator('#phone-handoff-btn').isVisible(), false, 'phone-handoff stays hidden on mobile');
   await mobileCtx.close();
 
+  // 11. Vietnamese diacritic-free "Bi ho" preserves patientLocale='vi', translates to French SOAP,
+  // propagates context to Tech/ATP, and surfaces Pharmasoins MCP RAG sources without overflow or PII leaks.
+  const viBiHoPage = await patientCtx.newPage();
+  await viBiHoPage.goto(qrHref);
+  await viBiHoPage.locator('#view-form').waitFor({ state: 'visible' });
+  await viBiHoPage.locator('#lang').selectOption('vi');
+  await viBiHoPage.waitForFunction(() => document.documentElement.lang === 'vi');
+  await viBiHoPage.locator('#intake-category-cards button[data-category="consultation"]').click();
+  await viBiHoPage.locator('#public-reason').fill('Bi ho');
+  await viBiHoPage.locator('#stage-next').click();
+  await viBiHoPage.locator('#ai-questions-host .ai-question-card').first().waitFor({ state: 'visible' });
+  await viBiHoPage.locator('#stage-next').click();
+  await viBiHoPage.locator('#stage-next').click();
+  await viBiHoPage.locator('#private-firstName').fill('Nam');
+  await viBiHoPage.locator('#private-lastName').fill('Pham');
+  await viBiHoPage.locator('#private-phone').fill('5145550177');
+  await viBiHoPage.locator('#private-ramq').fill('PHAN65010100');
+  await viBiHoPage.locator('#private-sex button[data-value="male"]').click();
+  await viBiHoPage.locator('#stage-next').click();
+  await viBiHoPage.locator('#stage-review').waitFor({ state: 'visible' });
+  await viBiHoPage.locator('#storage-consent').check();
+  await viBiHoPage.locator('#handoff-submit').click();
+  await viBiHoPage.locator('#direct-sent-box').waitFor({ state: 'visible' });
+  await viBiHoPage.close();
+
+  const capturedBiHoAnalyze = [];
+  const capturedBiHoAssist = [];
+  await staffPage.route('**/api/ai/translate', async (route) => {
+    await safeFulfill(route, {
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        translated: true,
+        source: 'opencode-go',
+        model: 'deepseek-v4.1-flash',
+        sourceLocale: 'vi',
+        targetLocale: 'fr',
+        motif: 'Toux',
+        dynamicQa: [],
+        clinicalTexts: {},
+      }),
+    });
+  });
+  await staffPage.route('**/relay/v1/handoff/pharmacy-ai-analyze', async (route) => {
+    const raw = route.request().postData() || '{}';
+    capturedBiHoAnalyze.push(JSON.parse(raw));
+    await safeFulfill(route, {
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        source: 'opencode-go',
+        model: 'deepseek-v4.1-flash',
+        aiMeta: {
+          provider: 'opencode-go',
+          providerLabel: 'OpenCode Go',
+          model: 'deepseek-v4.1-flash',
+          modelDisplay: 'DeepSeek V4.1 Flash (DS4.1F)',
+          reasoningEffort: 'low',
+          zdrEnforced: false,
+        },
+        knowledgeMeta: {
+          source: 'dkg-pharmasoins',
+          transport: 'mcp-rpc',
+          matchedProtocols: [{ id: 'toux-aigue', title: 'Toux aiguë et symptômes respiratoires' }],
+          matchedBillingActs: [{ id: 'regle-30', title: 'Règle 30 — Condition courante' }],
+        },
+        decisionRapide: {
+          triage: 'pharmacy-treatable',
+          headline: 'Toux aiguë sans drapeau rouge',
+          rationale: 'Évaluation clinique en pharmacie possible après validation DSQ et allergies.',
+          attentionPoints: ['Confirmer absence de dyspnée et prise d’IECA'],
+        },
+        claimability: {
+          status: 'verify-criteria',
+          rule: 'Règle 30',
+          title: 'Condition courante / service à 0 $ si MVL hors annexe I',
+          rationale: 'Vérifier admissibilité selon traitement retenu.',
+          conditionsToVerify: ['Vérifier drapeaux rouges et profil DSQ'],
+        },
+        planRapide: [
+          { id: 'p1', category: 'Conseil', label: 'Mesures non pharmacologiques et sirop adapté', detail: 'Miel, hydratation, DXM au besoin' },
+        ],
+        explainer: { factsUsed: ['Toux traduite du vietnamien'], reasoningSteps: ['Origine virale probable sans drapeau rouge'], missingInfo: [] },
+        patientSummary: 'Hydratez-vous bien et reconsultez si fièvre, essoufflement ou toux > 3 semaines.',
+        soapDraft: [
+          'S — Subjectif :',
+          'Toux aiguë évoluant sans drapeau rouge rapporté.',
+          '',
+          'O — Objectif :',
+          'Âge et profil validés au dossier.',
+          '',
+          'A — Analyse :',
+          'Toux aiguë d’allure virale sans critère de gravité ; exclusion dyspnée et médication à risque au DSQ.',
+          '',
+          'P — Plan d’intervention :',
+          '- Hydratation, miel le soir si toléré, option antitussive/expectorante après validation DSQ ; reconsulter si aggravation ou > 3 semaines.',
+        ].join('\n'),
+        template: 'soap',
+        actType: 'otc-recommendation',
+        techGuidance: {
+          ok: true,
+          source: 'opencode-go',
+          needsCollection: true,
+          summary: 'Vérifier température et essoufflement.',
+          suggestedVitals: ['Température (°C)'],
+          suggestedLabs: [],
+          rationale: 'Toux aiguë.',
+        },
+      }),
+    });
+  });
+  await staffPage.route('**/relay/v1/handoff/pharmacy-ai-assist', async (route) => {
+    const raw = route.request().postData() || '{}';
+    capturedBiHoAssist.push(JSON.parse(raw));
+    await safeFulfill(route, {
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        source: 'opencode-go',
+        model: 'deepseek-v4.1-flash',
+        needsCollection: true,
+        summary: 'Prendre température et vérifier essoufflement au comptoir.',
+        suggestedVitals: ['Température (°C)', 'Fréquence respiratoire / SpO2'],
+        suggestedLabs: [],
+        rationale: 'Toux aiguë chez adulte.',
+      }),
+    });
+  });
+
+  await staffPage.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  const namCard = staffPage.locator('#case-list .case-card-btn', { hasText: 'Nam Pham' });
+  await namCard.waitFor({ state: 'visible', timeout: 15_000 });
+  await namCard.click();
+  await staffPage.waitForFunction(() => /Nam Pham/.test(document.getElementById('case-detail-title')?.textContent ?? ''));
+  await staffPage.locator('#ai-dkg-sources-box').waitFor({ state: 'visible', timeout: 10_000 });
+
+  assert.equal(capturedBiHoAnalyze.length, 1);
+  assert.equal(capturedBiHoAnalyze[0].patientLocale, 'vi');
+  assert.equal(capturedBiHoAnalyze[0].sourceLocale, 'vi');
+  assert.equal(capturedBiHoAnalyze[0].motif, 'Toux');
+  const dkgBoxText = await staffPage.locator('#ai-dkg-sources-box').innerText();
+  assert.match(dkgBoxText, /Toux aiguë et symptômes respiratoires/);
+  assert.match(dkgBoxText, /Règle 30 — Condition courante/);
+  const soapVal = await staffPage.locator('#eval-assessment').inputValue();
+  assert.match(soapVal, /S — Subjectif/);
+  assert.match(soapVal, /Toux aiguë/);
+  assert.doesNotMatch(soapVal, /Bi ho/i);
+
+  await staffPage.locator('#tech-ai-refresh-btn').click();
+  await staffPage.locator('#tech-ai-guidance').waitFor({ state: 'visible', timeout: 10_000 });
+  assert.equal(capturedBiHoAssist.length, 1);
+  assert.equal(capturedBiHoAssist[0].patientLocale, 'vi');
+  assert.equal(capturedBiHoAssist[0].motif, 'Toux');
+  assert.match(await staffPage.locator('#tech-ai-guidance').innerText(), /Température/);
+
+  await staffPage.setViewportSize({ width: 390, height: 844 });
+  const overflow390 = await staffPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(overflow390 <= 1, `unexpected 390px overflow on tableau with DKG sources box: ${overflow390}px`);
+  await staffPage.setViewportSize({ width: 1440, height: 900 });
+
+  await minhCard.click();
+  await staffPage.waitForFunction(() => /Minh Nguyen/.test(document.getElementById('case-detail-title')?.textContent ?? ''));
+  assert.equal(await staffPage.locator('#ai-dkg-sources-box').isVisible(), false, 'DKG sources box hides when switching to a case without knowledgeMeta');
+
+  await staffPage.unroute('**/api/ai/translate');
+  await staffPage.unroute('**/relay/v1/handoff/pharmacy-ai-analyze');
+  await staffPage.unroute('**/relay/v1/handoff/pharmacy-ai-assist');
+
   assert.ok(aiPayloads.length >= 4, `expected captured AI endpoint calls, got ${aiPayloads.length}`);
-  const combinedAiPayloads = aiPayloads.map((p) => `${p.path}:${p.body}`).join('\n');
-  assert.doesNotMatch(
-    combinedAiPayloads,
-    /Léa|Tremblay|TREL92051200|5145550133|Autonome|Privee|PRIA90010100|5145550199|Minh|Nguyen|NGUM90010100|5145550188|Sophie|Gagnon|GAGS91040400|5145550144|data:image\//i,
+  const combinedAiPayloads = aiPayloads.map((p) => `${p.path}:${p.body}`).join('\n')
+    + '\n' + JSON.stringify(capturedBiHoAnalyze)
+    + '\n' + JSON.stringify(capturedBiHoAssist);
+  const piiRe = /Léa|Tremblay|TREL92051200|5145550133|Autonome|Privee|PRIA90010100|5145550199|Minh|Nguyen|NGUM90010100|5145550188|Sophie|Gagnon|GAGS91040400|5145550144|(?<!Việt\s)\bNam\b|\bPham\b|PHAN65010100|5145550177|data:image\//i;
+  const leak = combinedAiPayloads.match(piiRe);
+  assert.equal(
+    leak ? `${leak[0]} @ ${combinedAiPayloads.slice(Math.max(0, leak.index - 60), leak.index + 80)}` : null,
+    null,
     'zero patient PII or base64 photo ever sent to AI endpoints',
   );
 

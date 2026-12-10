@@ -38,7 +38,7 @@ import {
   generateTechGuidance,
   ingestClinicalData,
 } from '../clinical/shared/ai-workflow-assist.mjs';
-import { DEFAULT_PHARMASOINS_DKG_GRAPH_ID } from '../clinical/shared/dkg-rag.mjs';
+import { clearDkgRagCache, DEFAULT_PHARMASOINS_DKG_GRAPH_ID } from '../clinical/shared/dkg-rag.mjs';
 import { onRequest as analyzeOnRequest } from '../functions/api/ai/analyze.js';
 import { onRequest as assistOnRequest } from '../functions/api/ai/assist.js';
 import {
@@ -1077,6 +1077,11 @@ test('routine nouveau-dossier submissions return no plan, references or claimabi
       /Aucun motif clinique|validation globale|sans intervention/i,
       `${label}: global rationale`,
     );
+    assert.equal(out.template, 'soap', `${label}: default template soap`);
+    assert.ok(typeof out.soapDraft === 'string' && out.soapDraft.length > 40, `${label}: routine new file emits chart-ready soapDraft`);
+    for (const heading of ['S — Subjectif :', 'O — Objectif :', 'A — Analyse :', 'P — Plan d’intervention :']) {
+      assert.ok(out.soapDraft.includes(heading), `${label}: soapDraft includes ${heading}`);
+    }
   }
 });
 
@@ -1758,8 +1763,9 @@ test('fetchClinicalKnowledgeContext falls back to DKG SWM (/api/query) and fails
   assert.equal(calledRoutine, false);
 });
 
-test('analyzeConsultation grounds LLM in dkgKnowledgeContext, merges DKG citations, escalates reasoning for >=2 protocols, and includes knowledgeMeta', async () => {
+test('analyzeConsultation grounds LLM in dkgKnowledgeContext, merges DKG citations, keeps routine multi-protocol at low effort, and emits unified drafts', async () => {
   resetPoolState();
+  clearDkgRagCache();
   const capturedMcp = [];
   const capturedLlm = [];
 
@@ -1878,9 +1884,13 @@ test('analyzeConsultation grounds LLM in dkgKnowledgeContext, merges DKG citatio
   assert.ok(userMsg.dkgKnowledgeContext);
   assert.equal(userMsg.dkgKnowledgeContext.matchedProtocols.length, 2);
 
-  assert.equal(capturedLlm[0].body.reasoning_effort, 'high');
-  assert.equal(result.aiMeta.reasoningEffort, 'high');
-  assert.ok(result.aiMeta.reasoningReasons.includes('Multiples protocoles DKG à concilier'));
+  assert.equal(capturedLlm[0].body.reasoning_effort, 'low');
+  assert.equal(result.aiMeta.reasoningEffort, 'low');
+  assert.equal(result.aiMeta.reasoningReasons.includes('Multiples protocoles DKG à concilier'), false);
+  assert.equal(result.template, 'soap');
+  assert.ok(typeof result.soapDraft === 'string' && result.soapDraft.length > 0);
+  assert.ok(typeof result.actType === 'string' && result.actType.length > 0);
+  assert.ok(result.dkgCache?.queryFingerprint);
   assert.equal(result.knowledgeMeta.source, 'dkg-pharmasoins');
   assert.equal(result.knowledgeMeta.matchedProtocols.length, 2);
 
@@ -1892,8 +1902,11 @@ test('analyzeConsultation grounds LLM in dkgKnowledgeContext, merges DKG citatio
   assert.ok(urls.includes('https://www.opq.org/dkg-analgesie-guide'));
   assert.ok(urls.some((u) => catalogUrls.has(u)), 'catalog-verified references must be preserved');
 
-  // Forced reasoningMode: 'low' overrides >=2 DKG protocol escalation
-  const forcedLow = await analyzeConsultation(piiInput, {
+  // Forced reasoningMode: 'low' keeps effort low even when clinical complexity would escalate
+  const forcedLow = await analyzeConsultation({
+    ...piiInput,
+    clinical: { evaluation: { meds: 'Warfarine', conditions: 'Insuffisance rénale DFGe 34' } },
+  }, {
     env: { PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test' },
     userAi: { provider: 'opencode-go', apiKey: 'sk-byok-opencode-1234', reasoningMode: 'low' },
     fetchImpl: mockFetch,
@@ -1902,14 +1915,17 @@ test('analyzeConsultation grounds LLM in dkgKnowledgeContext, merges DKG citatio
   assert.equal(forcedLow.aiMeta.reasoningEffort, 'low');
   assert.equal(forcedLow.aiMeta.reasoningReasons.includes('Multiples protocoles DKG à concilier'), false);
 
-  // Protocol-local fallback path also preserves knowledgeMeta, reasoning escalation, and verified DKG citations
+  // Protocol-local fallback path also preserves knowledgeMeta, unified drafts, low routine effort, and verified DKG citations
   const localOnly = await analyzeConsultation(piiInput, {
     env: { PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test' },
     fetchImpl: mockFetch,
   });
   assert.equal(localOnly.source, 'protocol-local');
-  assert.equal(localOnly.aiMeta.reasoningEffort, 'high');
-  assert.ok(localOnly.aiMeta.reasoningReasons.includes('Multiples protocoles DKG à concilier'));
+  assert.equal(localOnly.aiMeta.reasoningEffort, 'low');
+  assert.equal(localOnly.aiMeta.reasoningReasons.includes('Multiples protocoles DKG à concilier'), false);
+  assert.equal(localOnly.template, 'soap');
+  assert.ok(typeof localOnly.soapDraft === 'string' && localOnly.soapDraft.length > 0);
+  assert.ok(typeof localOnly.actType === 'string' && localOnly.actType.length > 0);
   assert.equal(localOnly.knowledgeMeta.source, 'dkg-pharmasoins');
   assert.ok(localOnly.references.some((r) => r.url === 'https://www.inesss.qc.ca/dkg-protocol-pharyngite'));
 });
@@ -2448,4 +2464,615 @@ test('UX & speed: disableThinking for fast tasks, bundled techGuidance, merged f
   });
   assert.equal(viTr.clinicalTexts.allergies, 'Aucune');
   assert.equal(viTr.clinicalTexts.intolerances, 'Aucune');
+});
+
+test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on low effort and escalates on risk deltas', async () => {
+  resetPoolState();
+  clearDkgRagCache();
+  const capturedMcp = [];
+  const capturedLlm = [];
+
+  const mockFetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    if (url.endsWith('/api/clinical-search')) {
+      capturedMcp.push(body);
+      return new Response(JSON.stringify({
+        contextGraphId: '0x6c6ad1453153ea0dc5e0c86524e1756aa279C1Ad/pharmasoins',
+        matchedProtocols: [
+          {
+            id: 'pharyngite',
+            title: 'Pharyngite aiguë (INESSS)',
+            framework: 'PL 31 / INESSS',
+            score: 21,
+            citations: [
+              {
+                id: 'dkg-pharyngite-opt',
+                title: 'Protocole Pharyngite INESSS',
+                authority: 'INESSS',
+                url: 'https://www.inesss.qc.ca/dkg-opt-pharyngite',
+              },
+            ],
+          },
+        ],
+        catalogReferences: [],
+      }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    capturedLlm.push(body);
+    return openCodeJson({
+      patientSummary: 'Note patient mise à jour avec vos précisions.',
+      decisionRapide: {
+        triage: 'pharmacist-manageable',
+        headline: 'Évaluation pharyngite actualisée',
+        rationale: 'Contexte précédent fusionné sans perte de note manuelle.',
+        attentionPoints: ['Confirmer tolérance'],
+      },
+      planRapide: [{ id: 'p1', category: 'Test', label: 'RADT', detail: 'Selon protocole' }],
+      explainer: { factsUsed: ['Mal de gorge'], reasoningSteps: ['Fusion Option A'], missingInfo: [] },
+      soapDraft: 'S — Subjectif : Mal de gorge.\nO — Objectif : Afébrile, préférence format liquide.\nA — Analyse : Note manuelle conservée.\nP — Plan d’intervention : RADT puis traitement adapté.',
+      actType: 'minor-ailment',
+      followUpSuggestion: {
+        recommended: true,
+        actType: 'suivi-clinique',
+        firstDueInDays: 3,
+        intervalDays: 3,
+        plannedCount: 1,
+        note: 'Suivi à 72 h si fièvre persistante.',
+        rationale: 'Contrôle standard pharyngite.',
+      },
+    });
+  };
+
+  const baseCase = {
+    form: {
+      locale: 'fr',
+      identity: {
+        firstName: 'SecretInc',
+        lastName: 'TestPatient',
+        ramq: 'SECI88010100',
+      },
+      answers: {
+        category: 'consultation',
+        reason: 'Mal de gorge depuis 2 jours chez SecretInc',
+      },
+    },
+    clinical: {
+      evaluation: { meds: 'Acétaminophène' },
+    },
+  };
+  const env = {
+    OPENCODE_GO_API_KEY: 'sk-test-opencode-key-1234',
+    PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test',
+  };
+
+  const initial = await analyzeConsultation(baseCase, { env, fetchImpl: mockFetch });
+  assert.equal(initial.ok, true);
+  assert.equal(capturedMcp.length, 1);
+  assert.equal(capturedLlm[0].reasoning_effort, 'low');
+  assert.ok(initial.dkgCache?.queryFingerprint);
+  assert.equal(initial.template, 'soap');
+  assert.ok(typeof initial.soapDraft === 'string' && initial.soapDraft.length > 0);
+
+  const existingSoap = 'S — Toux et mal de gorge pour SecretInc SECI88010100.\nO — Afébrile.\nA — Note manuelle du pharmacien conservée.\nP — Test rapide.';
+  const nonRiskUpdate = await analyzeConsultation({
+    ...baseCase,
+    pharmacistClarification: 'Patient préfère un format liquide facile à avaler pour SecretInc',
+    previousAnalysis: {
+      triage: initial.decisionRapide?.triage,
+      headline: initial.decisionRapide?.headline,
+      rationale: initial.decisionRapide?.rationale,
+      claimabilityRule: initial.claimability?.rule,
+      planLabels: (initial.planRapide || []).map((p) => p.label),
+      clarificationSnapshot: '',
+    },
+    existingSoapNote: existingSoap,
+    existingPatientSummary: 'Résumé initial rédigé par le pharmacien.',
+    cachedDkgContext: initial.dkgCache,
+  }, { env, fetchImpl: mockFetch });
+
+  assert.equal(nonRiskUpdate.ok, true);
+  assert.equal(capturedMcp.length, 1, 'cachedDkgContext must skip redundant MCP DKG fetch on non-clinical clarification');
+  assert.equal(capturedLlm[1].reasoning_effort, 'low', 'non-risk incremental update must stay on low effort');
+  assert.equal(nonRiskUpdate.aiMeta.reasoningEffort, 'low');
+  assert.ok(typeof nonRiskUpdate.soapDraft === 'string' && nonRiskUpdate.soapDraft.includes('Note manuelle conservée'));
+  assert.ok(nonRiskUpdate.followUpSuggestion?.recommended);
+
+  const wireIncremental = JSON.stringify(capturedLlm[1]);
+  for (const secret of ['SecretInc', 'TestPatient', 'SECI88010100']) {
+    assert.equal(wireIncremental.includes(secret), false, `incremental payload leaked ${secret}`);
+  }
+  const incUserMsg = JSON.parse(capturedLlm[1].messages.find((m) => m.role === 'user').content);
+  assert.ok(incUserMsg.previousAnalysis);
+  assert.ok(incUserMsg.existingSoapNote.includes('Note manuelle du pharmacien'));
+
+  const riskDeltaUpdate = await analyzeConsultation({
+    ...baseCase,
+    pharmacistClarification: 'Ajout contexte : prend warfarine et DFGe 32 mL/min',
+    previousAnalysis: {
+      triage: initial.decisionRapide?.triage,
+      headline: initial.decisionRapide?.headline,
+      rationale: initial.decisionRapide?.rationale,
+    },
+    existingSoapNote: existingSoap,
+    cachedDkgContext: initial.dkgCache,
+  }, { env, fetchImpl: mockFetch });
+
+  assert.equal(riskDeltaUpdate.ok, true);
+  assert.equal(capturedMcp.length, 2, 'clinical delta (warfarine/DFGe) must invalidate cachedDkgContext fingerprint');
+  assert.equal(capturedLlm[2].reasoning_effort, 'high', 'high-risk clinical delta must escalate reasoning to high');
+  assert.equal(riskDeltaUpdate.aiMeta.reasoningEffort, 'high');
+});
+
+test('generateInterventionDraft reuses cachedDkgContext and runs at low effort with existingNote', async () => {
+  resetPoolState();
+  clearDkgRagCache();
+  const capturedMcp = [];
+  const capturedLlm = [];
+
+  const mockFetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    if (url.endsWith('/api/clinical-search')) {
+      capturedMcp.push(body);
+      return new Response(JSON.stringify({
+        contextGraphId: '0x6c6ad1453153ea0dc5e0c86524e1756aa279C1Ad/pharmasoins',
+        matchedProtocols: [
+          { id: 'pharyngite', title: 'Pharyngite aiguë', framework: 'INESSS', score: 18 },
+        ],
+        catalogReferences: [],
+      }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    capturedLlm.push(body);
+    return openCodeJson({
+      actType: 'minor-ailment',
+      finalizedNote: 'S — Mal de gorge.\nO — RADT +.\nA — Pharyngite.\nP — Pénicilline V.',
+      internalNotes: 'Cohérent avec DKG.',
+      patientSummary: 'Terminez le traitement complet et consultez au besoin après 48-72 h.',
+    });
+  };
+
+  const baseCase = {
+    form: {
+      locale: 'fr',
+      answers: { category: 'consultation', reason: 'Mal de gorge aigu' },
+    },
+    clinical: { evaluation: { meds: 'Acétaminophène' } },
+  };
+  const env = {
+    OPENCODE_GO_API_KEY: 'sk-test-opencode-key-1234',
+    PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test',
+  };
+
+  const analyzed = await analyzeConsultation(baseCase, { env, fetchImpl: mockFetch });
+  assert.equal(capturedMcp.length, 1);
+
+  const polished = await generateInterventionDraft({
+    ...baseCase,
+    existingNote: 'Brouillon de résumé patient à polir pour la sortie.',
+    evalNotes: 'S — Mal de gorge. O — Afébrile. A — Pharyngite probable. P — Test rapide.',
+    previousAnalysis: {
+      triage: analyzed.decisionRapide?.triage,
+      headline: analyzed.decisionRapide?.headline,
+      rationale: analyzed.decisionRapide?.rationale,
+    },
+    cachedDkgContext: analyzed.dkgCache,
+  }, { env, fetchImpl: mockFetch });
+
+  assert.equal(polished.ok, true);
+  assert.equal(capturedMcp.length, 1, 'generateInterventionDraft must reuse cachedDkgContext when fingerprint matches');
+  assert.equal(capturedLlm[1].reasoning_effort, 'low', 'existing intervention draft polish must run on low effort');
+  assert.ok(polished.patientSummary);
+});
+
+test('Spanish nouveau-dossier and new-prescription consultation flow translates into French Subjectif and emits file-ready SOAP', async () => {
+  resetPoolState();
+  clearDkgRagCache();
+  const capturedPrompts = [];
+
+  const mockFetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    capturedPrompts.push(body);
+    const sys = body.messages.find((m) => m.role === 'system')?.content || '';
+    if (sys.includes('medical translator')) {
+      return openCodeJson({
+        motif: 'Ouverture de nouveau dossier pour nouvelle ordonnance d’amoxicilline',
+        dynamicQa: [
+          {
+            index: 0,
+            question: 'Quels médicaments prenez-vous chaque jour ?',
+            answer: 'Metformine 500 mg deux fois par jour',
+          },
+        ],
+        clinicalTexts: {
+          allergies: 'Aucune allergie connue',
+          medsChangedDetails: 'Nouvelle ordonnance d’amoxicilline 500 mg trois fois par jour',
+          otcNaturalDetails: 'Acétaminophène au besoin pour fièvre',
+        },
+      });
+    }
+    if (sys.includes('pharmacien clinicien au Québec')) {
+      return openCodeJson({
+        template: 'soap',
+        text: [
+          'S — Subjectif :',
+          'Ouverture de nouveau dossier pharmaceutique et nouvelle ordonnance d’amoxicilline. Collecte patient : Metformine 500 mg BID.',
+          'O — Objectif :',
+          'Aucune allergie connue · Médication actuelle : Metformine 500 mg BID.',
+          'A — Analyse :',
+          'Ouverture de dossier et validation sécuritaire de la nouvelle ordonnance d’amoxicilline au DSQ.',
+          'P — Plan d’intervention :',
+          '- Créer le dossier et valider la nouvelle ordonnance.',
+        ].join('\n'),
+        patientSummary: 'Votre nouveau dossier et votre nouvelle ordonnance ont été vérifiés.',
+        actType: 'consultation',
+      });
+    }
+    return openCodeJson({
+      patientSummary: 'Votre nouveau dossier pharmaceutique et votre nouvelle ordonnance ont été vérifiés.',
+      decisionRapide: {
+        triage: 'pharmacy-treatable',
+        headline: 'Ouverture de dossier et nouvelle ordonnance',
+        rationale: 'Validation globale du dossier et vérification sécuritaire de la nouvelle ordonnance.',
+        attentionPoints: ['Confirmer les allergies au DSQ'],
+      },
+      planRapide: [{ id: 'p1', category: 'Validation', label: 'Vérifier DSQ et interactions', detail: 'Amoxicilline + metformine' }],
+      explainer: { factsUsed: ['Nouveau dossier', 'Nouvelle ordonnance'], reasoningSteps: ['Validation DSQ'], missingInfo: [] },
+      soapDraft: [
+        'S — Subjectif :',
+        'Ouverture de dossier pour nouvelle ordonnance d’amoxicilline ; prend metformine 500 mg BID.',
+        'O — Objectif :',
+        'Allergies : aucune connue.',
+        'A — Analyse :',
+        'Validation globale du nouveau dossier et vérification de l’ordonnance au DSQ.',
+        'P — Plan d’intervention :',
+        '- Créer le dossier, remettre l’ordonnance et conseiller le patient (811/911).',
+      ].join('\n'),
+      actType: 'consultation',
+    });
+  };
+
+  const env = { OPENCODE_GO_API_KEY: 'sk-test-opencode-key-1234' };
+
+  // a. translateClinicalSummary translates medsChangedDetails & otcNaturalDetails with motif & dynamicQa
+  const translated = await translateClinicalSummary({
+    sourceLocale: 'es',
+    targetLocale: 'fr',
+    motif: 'Nuevo expediente para nueva receta de amoxicilina',
+    dynamicQa: [
+      { id: 'nd_meds_current', question: '¿Qué medicamentos toma cada día?', answer: 'Metformina 500 mg dos veces al día' },
+    ],
+    clinicalTexts: {
+      allergies: 'Ninguna alergia conocida',
+      medsChangedDetails: 'Nueva receta de amoxicilina 500 mg cada 8 horas',
+      otcNaturalDetails: 'Paracetamol si fiebre',
+    },
+  }, { env, fetchImpl: mockFetch });
+  assert.equal(translated.translated, true);
+  assert.equal(translated.clinicalTexts.medsChangedDetails, 'Nouvelle ordonnance d’amoxicilline 500 mg trois fois par jour');
+  assert.equal(translated.clinicalTexts.otcNaturalDetails, 'Acétaminophène au besoin pour fièvre');
+  assert.match(translated.motif, /nouveau dossier|nouvelle ordonnance/i);
+
+  // b. Patient selected category 'consultation' by mistake for a Spanish new file + new prescription
+  const mistakenConsultationCase = {
+    locale: 'fr',
+    category: 'consultation',
+    motif: 'Nuevo expediente para nueva receta de amoxicilina',
+    allergies: 'Aucune allergie connue',
+    form: {
+      locale: 'fr',
+      answers: {
+        category: 'consultation',
+        reason: 'Nuevo expediente para nueva receta de amoxicilina',
+        medsChangedDetails: translated.clinicalTexts.medsChangedDetails,
+        otcNaturalDetails: translated.clinicalTexts.otcNaturalDetails,
+        dynamicQa: translated.dynamicQa,
+      },
+    },
+  };
+
+  const analyzed = await analyzeConsultation(mistakenConsultationCase, { env, fetchImpl: mockFetch });
+  assert.equal(analyzed.ok, true);
+  assert.equal(analyzed.template, 'soap');
+  for (const heading of ['S — Subjectif :', 'O — Objectif :', 'A — Analyse :', 'P — Plan d’intervention :']) {
+    assert.ok(analyzed.soapDraft.includes(heading), `analyzed.soapDraft must include ${heading}`);
+  }
+  const analyzeSys = capturedPrompts[1].messages.find((m) => m.role === 'system').content;
+  assert.match(analyzeSys, /traduis-les TOUJOURS fidèlement en français/i);
+  assert.match(analyzeSys, /nouveau dossier et\/ou nouvelle ordonnance/i);
+
+  const offlineAnalyzed = await analyzeConsultation({
+    locale: 'fr',
+    category: 'consultation',
+    motif: 'Ouverture de dossier pour nouvelle ordonnance amoxicilline',
+    form: {
+      locale: 'fr',
+      answers: {
+        category: 'consultation',
+        reason: 'Ouverture de dossier pour nouvelle ordonnance amoxicilline',
+      },
+    },
+  });
+  assert.equal(offlineAnalyzed.source, 'protocol-local');
+  for (const heading of ['S — Subjectif :', 'O — Objectif :', 'A — Analyse :', 'P — Plan d’intervention :']) {
+    assert.ok(offlineAnalyzed.soapDraft.includes(heading), `offline SOAP must include ${heading}`);
+  }
+  assert.match(offlineAnalyzed.soapDraft, /nouveau dossier|nouvelle ordonnance/i);
+
+  // c. generateEvaluationDraft emits French-translation & new-file SOAP guidance
+  const evalDraft = await generateEvaluationDraft(mistakenConsultationCase, { env, fetchImpl: mockFetch });
+  assert.equal(evalDraft.ok, true);
+  const evalSys = capturedPrompts[2].messages.find((m) => m.role === 'system').content;
+  assert.match(evalSys, /traduis-les TOUJOURS fidèlement en français/i);
+  assert.match(evalSys, /Contexte nouveau dossier \/ nouvelle ordonnance/i);
+
+  // d. site/tableau.js keeps translated overlays across template, zero-PII payload, keys, and eval button
+  const tableauJs = await fs.readFile(new URL('../site/tableau.js', import.meta.url), 'utf8');
+  assert.match(tableauJs, /function buildEvaluationTemplate\([\s\S]*?caseTranslationCache\.get/);
+  assert.match(tableauJs, /medsChangedDetails[\s\S]*otcNaturalDetails/);
+  assert.match(tableauJs, /const overlay = k === 'reason' \? \(tr\?\.motif \|\| v\) : \(trTexts\[k\] \|\| v\);/);
+  assert.match(tableauJs, /\$\('eval-ai-generate-btn'\)\?\.addEventListener\('click'[\s\S]*?await ensureCaseTranslation\(/);
+});
+
+test('OpenCode Go disables thinking on low/fast calls, lifts max_tokens on high, rescues length truncation, and avoids invalid-json cooldown', async () => {
+  resetPoolState();
+  const calls = [];
+  const env = { OPENCODE_GO_API_KEY: 'sk-test-opencode-key-1234' };
+
+  // 1. low effort sends thinking.type === 'disabled' and reasoning_effort === 'low'
+  await invokeClinicalAi({
+    env,
+    reasoningEffort: 'low',
+    messages: [{ role: 'user', content: '{}' }],
+    fetchImpl: async (_url, init) => {
+      calls.push(JSON.parse(init.body));
+      return openCodeJson({ ok: true });
+    },
+  });
+  assert.equal(calls[0].reasoning_effort, 'low');
+  assert.deepEqual(calls[0].thinking, { type: 'disabled' });
+
+  // 2. high effort raises max_tokens >= 8192 and omits thinking.disabled
+  await invokeClinicalAi({
+    env,
+    reasoningEffort: 'high',
+    maxTokens: 3200,
+    messages: [{ role: 'user', content: '{}' }],
+    fetchImpl: async (_url, init) => {
+      calls.push(JSON.parse(init.body));
+      return openCodeJson({ ok: true });
+    },
+  });
+  assert.equal(calls[1].reasoning_effort, 'high');
+  assert.equal(calls[1].thinking, undefined);
+  assert.ok(calls[1].max_tokens >= 8192);
+
+  // 3. high effort hitting finish_reason: 'length' / invalid JSON retries once fast on same candidate & skips cooldown
+  let seq = 0;
+  const rescueRes = await invokeClinicalAi({
+    env,
+    reasoningEffort: 'high',
+    reasoningReasons: ['Âge >= 75 ans'],
+    maxTokens: 3600,
+    messages: [{ role: 'user', content: '{}' }],
+    fetchImpl: async (_url, init) => {
+      seq += 1;
+      const body = JSON.parse(init.body);
+      calls.push(body);
+      if (seq === 1) {
+        return new Response(JSON.stringify({
+          choices: [{ finish_reason: 'length', message: { content: '{"truncated":' } }],
+        }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      return openCodeJson({ rescued: true });
+    },
+  });
+  assert.equal(seq, 2);
+  assert.equal(rescueRes.source, 'opencode-go');
+  assert.deepEqual(rescueRes.data, { rescued: true });
+  assert.equal(rescueRes.aiMeta.reasoningEffort, 'low');
+  assert.equal(rescueRes.aiMeta.reasoningDowngraded, true);
+  assert.deepEqual(calls[3].thinking, { type: 'disabled' });
+
+  // 4. synthetic 502 invalid-json on exhausted low call does not cool down managed opencode-go for the next request
+  await invokeClinicalAi({
+    env,
+    reasoningEffort: 'low',
+    messages: [{ role: 'user', content: '{}' }],
+    fetchImpl: async () => new Response(JSON.stringify({
+      choices: [{ finish_reason: 'length', message: { content: '{bad-json' } }],
+    }), { status: 200, headers: { 'content-type': 'application/json' } }),
+  });
+  const nextCall = await invokeClinicalAi({
+    env,
+    reasoningEffort: 'low',
+    messages: [{ role: 'user', content: '{}' }],
+    fetchImpl: async () => openCodeJson({ stillActive: true }),
+  });
+  assert.equal(nextCall.source, 'opencode-go');
+  assert.deepEqual(nextCall.data, { stillActive: true });
+});
+
+test('computeClinicalReasoningEffort ignores generic Règle 10/41 overlap for uncomplicated acute cough while keeping real complexity high', () => {
+  const simpleCough = computeClinicalReasoningEffort({
+    task: 'analyze',
+    scrubbed: { ageYears: 60, motif: 'Toux depuis 3 jours, intensité 7/10', allergies: 'Aucune' },
+    aqppCandidates: [
+      { code: '10', rule: 'Règle 10', category: 'opinion', defaultStatus: 'potentially-claimable' },
+      { code: '30', rule: 'Règle 30', category: 'minor-ailment', defaultStatus: 'potentially-claimable' },
+    ],
+  });
+  assert.equal(simpleCough.effort, 'low');
+  assert.equal(simpleCough.reasons.includes('Multiples cadres cliniques à concilier'), false);
+
+  const overlappingSpecific = computeClinicalReasoningEffort({
+    task: 'analyze',
+    scrubbed: { ageYears: 60, motif: 'Condition mineure et suivi chronique' },
+    aqppCandidates: [
+      { code: '30', rule: 'Règle 30', category: 'minor-ailment', defaultStatus: 'potentially-claimable' },
+      { code: '32', rule: 'Règle 32', category: 'chronic-care', defaultStatus: 'potentially-claimable' },
+    ],
+  });
+  assert.equal(overlappingSpecific.effort, 'high');
+  assert.ok(overlappingSpecific.reasons.includes('Multiples cadres cliniques à concilier'));
+});
+
+test('Vietnamese diacritic-free "Bi ho" propagates patientLocale, reconstructs diacritics across questions/translation/analyze/assist, and expands cough DKG RAG', async () => {
+  resetPoolState();
+  clearDkgRagCache();
+
+  assert.equal(detectConsultationTopic('Bi ho', 'consultation', 'vi'), 'respiratory');
+  assert.equal(detectConsultationTopic('đau họng', 'consultation', 'vi'), 'pharyngitis');
+
+  const scrubbedVi = scrubClinicalPayloadForAi({
+    locale: 'fr',
+    patientLocale: 'vi',
+    form: {
+      locale: 'vi',
+      identity: { firstName: 'NamSecret', lastName: 'PhamPrive', ramq: 'PHAN65010100', sex: 'male', dateOfBirth: '1966-01-01', allergies: 'Aucune' },
+      answers: { category: 'consultation', reason: 'Bi ho' },
+    },
+  });
+  assert.equal(scrubbedVi.locale, 'fr');
+  assert.equal(scrubbedVi.patientLocale, 'vi');
+  assert.equal(scrubbedVi.patientLanguage, 'Vietnamese');
+
+  const capturedMcp = [];
+  const capturedLlm = [];
+  const env = {
+    OPENCODE_GO_API_KEY: 'sk-test-opencode-key-1234',
+    PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test',
+  };
+
+  const mockFetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    if (String(url).endsWith('/api/clinical-search')) {
+      capturedMcp.push(body);
+      return new Response(JSON.stringify({
+        contextGraphId: '0x6c6ad1453153ea0dc5e0c86524e1756aa279C1Ad/pharmasoins',
+        matchedProtocols: [{ id: 'toux-aigue', title: 'Toux aiguë', framework: 'OPQ / PL67', score: 22 }],
+        matchedBillingActs: [{ id: 'regle-30', title: 'Règle 30', feeAmountCad: 20, legalInstrument: 'RGAM' }],
+        catalogReferences: [],
+      }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    capturedLlm.push(body);
+    const sys = body.messages.find((m) => m.role === 'system')?.content || '';
+    if (sys.includes('preparing targeted intake questions')) {
+      return openCodeJson({
+        topicLabel: 'Ho',
+        questions: [
+          { id: 'gen_redflag', group: 'red_flags', type: 'yesno', label: 'Bạn có khó thở hay đau ngực không?', redFlagIf: 'yes' },
+          { id: 'gen_onset', group: 'clinical', type: 'text', label: 'Bạn bị ho từ khi nào?' },
+          { id: 'gen_quality', group: 'clinical', type: 'text', label: 'Ho khan hay ho có đờm?' },
+        ],
+      });
+    }
+    if (sys.includes('medical translator')) {
+      return openCodeJson({
+        motif: 'Toux',
+        dynamicQa: [{ index: 0, question: 'Depuis quand toussez-vous ?', answer: '3 jours' }],
+        clinicalTexts: {},
+      });
+    }
+    if (sys.includes('technicien / ATP')) {
+      return openCodeJson({
+        needsCollection: true,
+        summary: 'Prendre température et vérifier SpO2/essoufflement.',
+        suggestedVitals: ['Température (°C)'],
+        suggestedLabs: [],
+        rationale: 'Toux depuis 3 jours chez adulte de 60 ans.',
+      });
+    }
+    if (sys.includes('pharmacien du Québec à l’étape Intervention') || sys.includes('ébauche concise, structurée et modifiable')) {
+      const baseNote = {
+        template: 'soap',
+        text: 'S — Subjectif :\nToux depuis 3 jours sans amélioration avec sirop MVL.\nO — Objectif :\n60 ans · H · Aucune allergie.\nA — Analyse :\nToux aiguë sans drapeau rouge.\nP — Plan d’intervention :\nHydratation, miel/dextrométhorphane si compatible au DSQ, reconsulter si aggravation ou > 3 semaines.',
+        finalizedNote: 'S — Subjectif :\nToux depuis 3 jours.\nO — Objectif :\n60 ans · H.\nA — Analyse :\nToux aiguë sans drapeau rouge.\nP — Plan d’intervention :\nConseils MVL + signes d’alarme.',
+        internalNotes: 'Vérifier DSQ/IECA.',
+        patientSummary: 'Hydratez-vous bien et reconsultez si fièvre, essoufflement ou toux persistante.',
+        actType: 'otc-recommendation',
+      };
+      return openCodeJson(baseNote);
+    }
+    return openCodeJson({
+      patientSummary: 'Hydratez-vous bien et reconsultez si fièvre, essoufflement ou toux > 3 semaines.',
+      decisionRapide: {
+        triage: 'pharmacy-treatable',
+        headline: 'Toux aiguë sans drapeau rouge',
+        rationale: 'Évaluation clinique en pharmacie après vérification DSQ.',
+        attentionPoints: ['Exclure prise d’IECA'],
+      },
+      planRapide: [{ id: 'p1', category: 'Conseil', label: 'Mesures non pharm. et sirop adapté', detail: 'Hydratation / DXM' }],
+      explainer: { factsUsed: ['Toux 7/10 x 3 j'], reasoningSteps: ['Origine virale probable'], missingInfo: [] },
+      soapDraft: [
+        'S — Subjectif :',
+        'Patient de 60 ans consultant pour toux depuis 3 jours (intensité 7/10), échec sirop MVL, aucun drapeau rouge.',
+        'O — Objectif :',
+        'Aucune allergie connue.',
+        'A — Analyse :',
+        'Toux aiguë probable d’origine virale sans critère d’alarme ; vérifier IECA/DSQ et admissibilité Règle 30.',
+        'P — Plan d’intervention :',
+        '- Hydratation et miel ; option dextrométhorphane si compatible au DSQ ; consulter si fièvre, dyspnée ou durée > 3 semaines.',
+      ].join('\n'),
+      actType: 'otc-recommendation',
+    });
+  };
+
+  // a. generateAdaptiveQuestions disables thinking & includes diacritic-free instruction
+  const qRes = await generateAdaptiveQuestions({ locale: 'vi', category: 'consultation', motif: 'Bi ho' }, { env, fetchImpl: mockFetch });
+  assert.equal(qRes.ok, true);
+  assert.deepEqual(capturedLlm[0].thinking, { type: 'disabled' });
+  assert.match(capturedLlm[0].messages[0].content, /"Bi ho" = "bị ho"/);
+
+  // b. translateClinicalSummary sends sourceLanguage + diacritic-free Vietnamese reconstruction rule
+  const trRes = await translateClinicalSummary({
+    sourceLocale: 'vi',
+    targetLocale: 'fr',
+    motif: 'Bi ho',
+    dynamicQa: [{ id: 'gen_onset', question: 'Bạn bị ho từ khi nào?', answer: '3 ngay' }],
+    clinicalTexts: { allergies: 'Khong' },
+  }, { env, fetchImpl: mockFetch });
+  assert.equal(trRes.translated, true);
+  assert.equal(trRes.motif, 'Toux');
+  assert.match(capturedLlm[1].messages[0].content, /Vietnamese.*sourceLocale: "vi"/);
+  assert.match(capturedLlm[1].messages[0].content, /"bi ho" = "bị ho"/);
+  assert.equal(JSON.parse(capturedLlm[1].messages[1].content).sourceLanguage, 'Vietnamese');
+
+  // c. DKG RAG expands toux / bi ho synonyms
+  const ragRes = await fetchClinicalKnowledgeContext({
+    env,
+    scrubbed: { locale: 'fr', category: 'consultation', motif: 'Bi ho toux sirop bronchite' },
+    fetchImpl: mockFetch,
+  });
+  assert.ok(ragRes?.knowledgeMeta);
+  assert.match(capturedMcp[0].query, /dextromethorphane|bronchite/i);
+
+  // d. analyzeConsultation, generateTechGuidance, generateEvaluationDraft & generateInterventionDraft preserve patientLocale='vi'
+  const casePayload = {
+    locale: 'fr',
+    patientLocale: 'vi',
+    sourceLocale: 'vi',
+    category: 'consultation',
+    motif: 'Toux',
+    ageYears: 60,
+    sex: 'male',
+    allergies: 'Aucune allergie',
+    form: { locale: 'vi', answers: { category: 'consultation', reason: 'Toux' } },
+  };
+  const analyzed = await analyzeConsultation(casePayload, { env, fetchImpl: mockFetch });
+  assert.equal(analyzed.source, 'opencode-go');
+  assert.equal(analyzed.aiMeta.reasoningEffort, 'low');
+  assert.ok(analyzed.knowledgeMeta?.matchedProtocols?.length);
+  const analyzeReq = capturedLlm[2];
+  assert.match(analyzeReq.messages[0].content, /Patient source language context: .*Vietnamese \(vi\)/);
+  assert.equal(JSON.parse(analyzeReq.messages[1].content).clinicalFacts.patientLocale, 'vi');
+
+  await generateTechGuidance(casePayload, { env, fetchImpl: mockFetch });
+  assert.match(capturedLlm[3].messages[0].content, /Vietnamese \(vi\)/);
+
+  await generateEvaluationDraft(casePayload, { env, fetchImpl: mockFetch });
+  assert.match(capturedLlm[4].messages[0].content, /Vietnamese \(vi\)/);
+
+  await generateInterventionDraft(casePayload, { env, fetchImpl: mockFetch });
+  assert.match(capturedLlm[5].messages[0].content, /Vietnamese \(vi\)/);
+
+  const combinedLlm = JSON.stringify(capturedLlm);
+  assert.doesNotMatch(combinedLlm, /NamSecret|PhamPrive|PHAN65010100/);
 });
