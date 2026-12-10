@@ -1,0 +1,1177 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "piq-calendars-and-practice",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Calendriers, rattrapage et vaccinologie pratique du PIQ : repères pour l'acte vaccinal en pharmacie",
+    "en": "PIQ schedules, catch-up, and practical vaccinology: reference points for pharmacy vaccine delivery"
+  },
+  "description": {
+    "fr": "Pack de repères construit à partir des pages publiques du Protocole d'immunisation du Québec : calendrier régulier, portée financée et légende G/R/A, âges et intervalles minimaux, rattrapage par groupe d'âge, conduite devant une preuve vaccinale incertaine, validation des calendriers contre les hépatites, coadministration et injections multiples, doses non conformes, contre-indications et précautions, grossesse et allaitement, immunodépression, asplénie, maladies chroniques et dialyse, travailleurs de la santé, et trois aides à la décision (tétanos, rage, hépatite B). Les énoncés servent uniquement de soutien documentaire et doivent être confrontés au PIQ en vigueur.",
+    "en": "Reference pack built from the public pages of the Quebec Immunization Protocol: routine schedule, publicly funded scope and the G/R/A legend, minimum ages and intervals, catch-up by age group, handling uncertain vaccination proof, validating hepatitis schedules, coadministration and multiple injections, non-compliant doses, contraindications and precautions, pregnancy and breastfeeding, immunocompromise, asplenia, chronic disease and dialysis, healthcare workers, and three decision aids (tetanus, rabies, hepatitis B). Statements are documentation support only and must be checked against the current PIQ."
+  },
+  "disclaimer": {
+    "fr": "Document de soutien produit par curation automatisée et non vérifié par un humain. Un pharmacien doit confirmer chaque énoncé, chaque âge minimal, chaque intervalle et chaque admissibilité dans le PIQ en vigueur avant toute décision clinique ou vaccinale. En cas d'urgence médicale, composez le 911. Pour une orientation ou un avis infirmier, composez le 811 (Info-Santé).",
+    "en": "Support document produced by automated curation and not human verified. A pharmacist must confirm every statement, minimum age, interval, and eligibility criterion against the current PIQ before any clinical or vaccination decision. In a medical emergency, call 911. For nursing guidance or advice, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-10",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Rédaction originale en français et en anglais réalisée à partir de trente pages publiques du MSSS consacrées au PIQ, récupérées en décembre 2026 et converties en Markdown. Aucune phrase, aucun tableau ni aucune mise en page source n'a été reproduit : seules de courtes citations balisées sont conservées pour la traçabilité. Les textes ont été comparés au corpus par shingles de 12 mots (aucun chevauchement toléré) et chaque URL citée a été revérifiée en HTTP 200 avant l'écriture.",
+    "lastReviewedAt": "2026-12-10",
+    "sourceAuthority": "Ministère de la Santé, de la Prévention et des Aînés du Québec — Protocole d'immunisation du Québec",
+    "sourceUrls": [
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/calendrier-regulier-de-vaccination/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-programmes-et-noms-commerciaux-des-vaccins/programme-quebecois-d-immunisation/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-informations-generales/conseils-d-utilisation/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/age-minimal-pour-amorcer-la-vaccination/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/intervalles-minimaux-entre-les-doses-d-un-vaccin/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-enfants-ages-de-3-mois-a-moins-de-1-an/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-enfants-ages-de-1-a-3-ans/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-enfants-ages-de-4-a-17-ans/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/enfants-ayant-des-retards-dans-leur-vaccination-de-base/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-adultes-ages-de-18-ans-ou-plus/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-nouvellement-arrivees-au-quebec/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/liste-des-calendriers-des-vaccins-contre-les-hepatites/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/principes-pour-l-administration-des-vaccins/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-devant-recevoir-des-injections-multiples-lors-d-une-meme-visite/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/administration-non-conforme-des-vaccins/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/contre-indications/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/precautions/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/elements-qui-ne-sont-pas-des-contre-indications-ni-des-precautions/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/grossesse/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/allaitement/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunodepression/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/asplenie-anatomique-ou-fonctionnelle/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/maladies-chroniques/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/dialyse/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunisation-des-travailleurs-de-la-sante/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-pour-la-prophylaxie-antitetanique/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-et-a-la-gestion-d-une-ppe-contre-la-rage/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-pour-la-postexposition-a-l-hepatite-b/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-pour-l-interpretation-de-la-serologie-postvaccinale/"
+    ]
+  },
+  "items": [
+    {
+      "id": "piq-cal-regular-schedule",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Calendrier régulier québécois : la logique derrière chaque âge et chaque dose",
+        "en": "Quebec routine immunization schedule: the reasoning behind each age and dose"
+      },
+      "summary": {
+        "fr": "Le calendrier régulier du Québec repose sur cinq principes : cibler l'âge de risque maximal, administrer un vaccin efficace à cet âge, obtenir une protection rapide avec le nombre de doses prévu, limiter les effets indésirables et planifier la protection durable. Les jalons vont de la naissance (anticorps monoclonal anti-VRS en saison) aux séries de 2, 4, 12 et 18 mois (où l'hépatite B débute à 2 mois via DCaT-HB-VPI-Hib), puis à la dose de 4 à 6 ans, aux programmes scolaires de 4e année du primaire et de 3e année du secondaire, au vaccin dcaT à chaque grossesse idéalement entre 26 et 32 semaines, à la mise à jour à 50 ans, aux vaccins antigrippal et pneumococcique dès 65 ans et au zona à 71 ans.",
+        "en": "Quebec’s routine immunization schedule follows five principles: vaccinate at the age of greatest disease risk, use a vaccine effective at that age, establish prompt protection with the planned series, limit reactogenicity, and maintain long-term immunity. Milestones span from birth (seasonal RSV monoclonal antibody) to infant series at 2, 4, 12, and 18 months (with routine hepatitis B starting at 2 months via DTaP-HB-IPV-Hib), the 4-to-6-year booster, grade 4 elementary and secondary 3 school programs, dcaT during every pregnancy ideally between weeks 26 and 32, an adult check at 50, influenza and pneumococcal vaccines at 65, and zoster vaccination at 71."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Justifier chaque dose par le risque d'âge plutôt que par la seule habitude : le calendrier change quand les données changent.",
+          "en": "Tie each dose to age-specific risk rather than habit alone: the schedule changes when the evidence changes."
+        },
+        {
+          "fr": "Repérer les doses liées à un programme scolaire, car l'âge seul ne suffit pas à déterminer l'admissibilité.",
+          "en": "Identify school-program doses, since age alone does not establish eligibility."
+        },
+        {
+          "fr": "Considérer la grossesse comme un moment vaccinal actif : la dose dcaT revient à chaque grossesse.",
+          "en": "Treat pregnancy as an active vaccination moment: the dcaT dose recurs in every pregnancy."
+        },
+        {
+          "fr": "Vérifier la date de mise à jour du calendrier avant d'affirmer qu'une série est terminée.",
+          "en": "Check the schedule update date before declaring a series complete."
+        }
+      ],
+      "conditions": [
+        "calendrier régulier",
+        "vaccination selon l'âge",
+        "doses de rappel",
+        "programmes scolaires"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-06-30",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Le vaccin est administré à l’âge où le risque d’attraper la maladie est le plus important",
+      "citations": [
+        {
+          "id": "piq-cal-regulier",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Calendrier régulier de vaccination",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/calendrier-regulier-de-vaccination/",
+          "publishedDate": "2026-06-30"
+        }
+      ]
+    },
+    {
+      "id": "piq-cal-free-programs-overview",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Programme québécois d'immunisation : ce qui est financé et comment lire les lettres G, R et A",
+        "en": "Quebec immunization program: what is funded and how to read the G, R, and A letters"
+      },
+      "summary": {
+        "fr": "Le Programme québécois d'immunisation regroupe les programmes soutenus financièrement par le ministère et s'adresse gratuitement à toute personne qui vit au Québec, sans égard à son statut légal ni à sa couverture d'assurance, y compris les personnes en attente de statut. D'autres programmes ciblés peuvent être financés par le gouvernement fédéral ou par des employeurs. Sur les pages de vaccins et dans les calendriers, chaque indication est précédée d'une lettre : G pour gratuite, R pour recommandée et A pour autorisée; la portée exacte de ces mentions est définie dans la section sur les responsabilités professionnelles et légales du PIQ. Il faut donc distinguer le financement public d'une indication clinique, et ne pas promettre la gratuité sans avoir repéré la lettre correspondante.",
+        "en": "The Quebec immunization program gathers the programs financially supported by the ministry and is free for anyone living in Quebec, regardless of legal status or insurance coverage, including people awaiting status. Other targeted programs may be funded by the federal government or by employers. On vaccine pages and in schedules, each indication is preceded by a letter: G for free, R for recommended, and A for authorized; the exact scope of these labels is set out in the PIQ section on professional and legal responsibilities. Public funding must therefore be kept distinct from a clinical indication, and free access should not be promised before the relevant letter has been located."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La gratuité provinciale ne dépend pas du statut d'immigration : une personne sans couverture reste admissible au programme.",
+          "en": "Provincial free access does not depend on immigration status: a person without coverage remains eligible for the program."
+        },
+        {
+          "fr": "Lire la lettre G, R ou A avant d'annoncer un coût au patient, puis confirmer la portée dans la section des responsabilités professionnelles.",
+          "en": "Read the G, R, or A letter before quoting a cost to the patient, then confirm its scope in the professional responsibilities section."
+        },
+        {
+          "fr": "Repérer les programmes financés par un autre payeur, car la trajectoire de facturation diffère.",
+          "en": "Flag programs funded by another payer, since the billing pathway differs."
+        },
+        {
+          "fr": "Considérer qu'un vaccin recommandé peut être non financé : l'indication clinique subsiste.",
+          "en": "Remember that a recommended vaccine may be unfunded: the clinical indication remains."
+        }
+      ],
+      "conditions": [
+        "gratuité des vaccins",
+        "programme public",
+        "légende G R A",
+        "couverture vaccinale"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Le PQI est accessible gratuitement à toute personne vivant au Québec sans égard à son statut ou à sa couverture d’assurance",
+      "citations": [
+        {
+          "id": "piq-pqi",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Programme québécois d'immunisation",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-programmes-et-noms-commerciaux-des-vaccins/programme-quebecois-d-immunisation/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "piq-conseils",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Conseils d'utilisation",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-informations-generales/conseils-d-utilisation/",
+          "publishedDate": "2025-11-03"
+        }
+      ]
+    },
+    {
+      "id": "piq-cal-minimum-ages-intervals",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Âges et intervalles minimaux : décider si une dose compte vraiment",
+        "en": "Minimum ages and intervals: deciding whether a dose actually counts"
+      },
+      "summary": {
+        "fr": "Chaque produit possède un âge minimal d'administration, notamment naissance pour l'hépatite B et l'anticorps anti-VRS, 6 semaines pour Pneu-C, DCaT-VPI-Hib et rotavirus, 6 mois pour influenza injectable, hépatite A et COVID-19 ARNm, 1 an pour RRO et varicelle, 2 ans pour influenza intranasal et Menactra, 9 ans pour VPH, 10 ans pour Trumenba, 12 ans pour COVID-19 à protéine recombinante et 18 ans pour zona. Toute dose trop hâtive est invalide et doit être reprise dès l'âge minimal, l'intervalle étant calculé depuis la dose invalide. Un calendrier interrompu reprend simplement où il s'était arrêté sans repartir à zéro. Un mois vaut 4 semaines (28 jours); au-delà d'un mois, les intervalles se comptent en mois civils, hormis l'intervalle minimal de 8 semaines du vaccin Pneu-C entre 1 et 4 ans.",
+        "en": "Each vaccine carries a minimum starting age—for instance birth for hepatitis B and RSV monoclonal antibody, 6 weeks for conjugate pneumococcal, DTaP-IPV-Hib and rotavirus, 6 months for injectable influenza, hepatitis A and mRNA COVID-19, 1 year for MMR and varicella, 2 years for intranasal influenza and Menactra, 9 years for HPV, 10 years for Trumenba, 12 years for recombinant-protein COVID-19, and 18 years for zoster. Any prematurely given dose is invalid and must be repeated at the minimum age, counting the interval from that early dose. Interrupted schedules never restart from scratch. Intervals of one month equal 4 weeks (28 days); longer intervals follow calendar months, except the explicit 8-week Pneu-C minimum interval for ages 1 to 4."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Recalculer l'intervalle à partir de la dose réellement administrée, jamais à partir de la date prévue.",
+          "en": "Recalculate the interval from the dose actually given, never from the planned date."
+        },
+        {
+          "fr": "Ne pas redémarrer une série incomplète : reprendre la séquence au point d'arrêt.",
+          "en": "Do not restart an incomplete series: resume the sequence at the point of interruption."
+        },
+        {
+          "fr": "Traiter une dose trop précoce comme non valide et la reprendre, sans la compter dans la série.",
+          "en": "Treat a too-early dose as invalid and repeat it, without counting it toward the series."
+        },
+        {
+          "fr": "Compter 4 semaines (28 jours) pour un intervalle d’un mois, puis des mois civils au-delà, sauf l’exception de 8 semaines pour Pneu-C entre 1 et 4 ans.",
+          "en": "Count one-month intervals as 4 weeks (28 days) and longer intervals in calendar months, apart from the 8-week Pneu-C exception at ages 1 to 4."
+        }
+      ],
+      "conditions": [
+        "âge minimal",
+        "intervalle minimal",
+        "dose invalide",
+        "rattrapage"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Si un vaccin a été administré avant l’âge minimal, on considère la dose administrée trop précocement comme non valide.",
+      "citations": [
+        {
+          "id": "piq-age-minimal",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Âge minimal pour amorcer la vaccination",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/age-minimal-pour-amorcer-la-vaccination/",
+          "publishedDate": "2026-09-24"
+        },
+        {
+          "id": "piq-intervalles",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Intervalles minimaux entre les doses d'un vaccin",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/intervalles-minimaux-entre-les-doses-d-un-vaccin/",
+          "publishedDate": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "piq-cal-catchup-infants-toddlers",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Rattrapage du nourrisson et du trottineur : bâtir une séquence courte sans sacrifier la protection",
+        "en": "Catch-up for infants and toddlers: building a short sequence without sacrificing protection"
+      },
+      "summary": {
+        "fr": "Pour un enfant vu pour la première fois entre 3 mois et moins de 1 an, la séquence proposée associe à la première visite le DCaT-HB-VPI-Hib, le Pneu-C-20, le rotavirus et, en saison, l'anticorps monoclonal anti-VRS; les mêmes antigènes reviennent quatre semaines plus tard, puis à 1 an s'ajoutent DCaT-VPI-Hib, Pneu-C-20 et RRO-Var, à 18 mois HAHB, Men-C-ACWY et RRO-Var, et à 4 à 6 ans le dcaT-VPI. Le rotavirus impose une fenêtre étroite : commencer avant 20 semaines et terminer avant 8 mois. Chez le 1 à 3 ans, la première visite combine DCaT-HB-VPI-Hib, RRO-Var, Pneu-C-20 et Men-C-ACWY, la deuxième à quatre semaines ajoute DCaT-VPI et RRO-Var, la troisième le Pneu-C-20 et, six mois plus tard, DCaT-VPI avec HAHB. Les vaccins combinés peuvent ajouter des valences Hib ou polio non requises, sans danger, ce qui simplifie le parcours.",
+        "en": "For a child first seen between 3 months and under 1 year, the sequence pairs DTaP-HB-IPV-Hib, Pneu-C-20, rotavirus, and, in season, the RSV monoclonal antibody at the first visit; the same antigens return four weeks later, then at age 1 DTaP-IPV-Hib, Pneu-C-20, and MMR-Var are added, at 18 months HAHB, Men-C-ACWY, and MMR-Var, and at 4 to 6 years dTaP-IPV. Rotavirus has a narrow window: start before 20 weeks and finish before 8 months. For children aged 1 to 3, visit one combines DTaP-HB-IPV-Hib, MMR-Var, Pneu-C-20, and Men-C-ACWY, visit two four weeks later adds DTaP-IPV and MMR-Var, visit three adds Pneu-C-20, and six months later DTaP-IPV with HAHB. Combination products may add Hib or polio valences that are not required, which is safe and simplifies the pathway."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier d'abord la fenêtre du rotavirus, car elle peut devenir impossible à respecter et changer tout le plan.",
+          "en": "Check the rotavirus window first, since it may become impossible to meet and reshape the whole plan."
+        },
+        {
+          "fr": "Omettre le Pneu-C-20 de rappel si la première dose a été donnée à 2 ans ou plus.",
+          "en": "Omit the Pneu-C-20 booster when the first dose was given at age 2 or older."
+        },
+        {
+          "fr": "Accepter les valences surnuméraires des vaccins combinés : elles n'entraînent pas de risque additionnel.",
+          "en": "Accept extra valences from combination vaccines: they add no meaningful risk."
+        },
+        {
+          "fr": "Revenir au calendrier régulier dès la séquence de rattrapage terminée, sans prolonger un schéma décalé.",
+          "en": "Return to the routine schedule once catch-up ends, without extending an offset scheme."
+        }
+      ],
+      "conditions": [
+        "rattrapage vaccinal",
+        "nourrisson",
+        "enfant d'âge préscolaire",
+        "rotavirus"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Rota : la vaccination doit débuter avant l’âge de 20 semaines et être terminée avant l’âge de 8 mois",
+      "citations": [
+        {
+          "id": "piq-catchup-3mois",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Vaccination des enfants âgés de 3 mois à moins de 1 an",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-enfants-ages-de-3-mois-a-moins-de-1-an/",
+          "publishedDate": "2026-06-30"
+        },
+        {
+          "id": "piq-catchup-1a3ans",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Vaccination des enfants âgés de 1 à 3 ans",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-enfants-ages-de-1-a-3-ans/",
+          "publishedDate": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "piq-cal-catchup-children-adolescents",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Rattrapage de 4 à 17 ans : rattraper le calendrier sans multiplier les visites",
+        "en": "Catch-up from ages 4 to 17: closing the gap without multiplying visits"
+      },
+      "summary": {
+        "fr": "Lors d'un rattrapage chez un jeune de 4 à 17 ans, la première rencontre réunit dcaT-VPI, Hib et Pneu-C-20 (uniquement avant 5 ans), Men-C-ACWY, HB (si né avant le 1er juin 2019 avant la 4e année) ou HAHB pour les autres, RRO-Var (ou RRO simple sans réceptivité à la varicelle), plus VPH-9 dès la 4e année du primaire. La deuxième visite, 4 semaines après, répète dcaT-VPI et RRO-Var. Six mois après la deuxième, la troisième visite redonne dcaT-VPI, en ajoutant HB seulement à partir de la 3e secondaire. Le programme de 4e année du primaire offre VPH-9 et HA (celui-ci pour les enfants nés avant le 1er juin 2019). Dix ans après la 3e visite, dT et Men-C-ACWY sont administrés, sauf dose équivalente déjà reçue dès 10 ans.",
+        "en": "When initiating catch-up immunization between ages 4 and 17, visit 1 bundles dTaP-IPV, Hib and Pneu-C-20 (only under age 5), Men-C-ACWY, HB (children born before 1 June 2019 below grade 4) or HAHB for others, MMR-Var (or plain MMR if not varicella-susceptible), and HPV-9 from grade 4 onward. Visit 2 four weeks later repeats dTaP-IPV and MMR-Var. Six months after visit 2, visit 3 administers dTaP-IPV plus HB only for adolescents who have reached secondary 3. Grade 4 school clinics deliver HPV-9 and HA (HA for cohorts born before 1 June 2019). Ten years after visit 3, dT and Men-C-ACWY are given unless a dose was already received at age 10 or older."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Profiter de chaque visite pour administrer toutes les doses dues, puisqu'une occasion manquée crée souvent le retard.",
+          "en": "Use every visit to give all due doses, since a missed opportunity often creates the delay."
+        },
+        {
+          "fr": "Basculer du RRO-Var au RRO simple lorsque la personne n'est plus réceptive à la varicelle.",
+          "en": "Switch from MMR-Var to MMR alone when the person is no longer varicella-susceptible."
+        },
+        {
+          "fr": "Omettre dT ou Men-C-ACWY à l'adolescence si une dose a déjà été reçue à 10 ans ou plus.",
+          "en": "Omit adolescent dT or Men-C-ACWY when a dose was already received at age 10 or later."
+        },
+        {
+          "fr": "Considérer le VPH-9 dès la 4e année du primaire, et non seulement au secondaire.",
+          "en": "Consider HPV-9 from grade 4 of elementary school, not only in secondary school."
+        }
+      ],
+      "conditions": [
+        "rattrapage vaccinal",
+        "enfant d'âge scolaire",
+        "adolescent",
+        "vaccination incomplète"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-06-30",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Si des retards sont constatés, les intervalles minimaux seront utilisés pour que l’enfant revienne le plus rapidement possible au calendrier régulier prévu pour son âge.",
+      "citations": [
+        {
+          "id": "piq-catchup-4a17",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Vaccination des enfants âgés de 4 à 17 ans",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-enfants-ages-de-4-a-17-ans/",
+          "publishedDate": "2026-06-30"
+        },
+        {
+          "id": "piq-retards-base",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Enfants ayant des retards dans leur vaccination de base",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/enfants-ayant-des-retards-dans-leur-vaccination-de-base/",
+          "publishedDate": "2018-04-30"
+        }
+      ]
+    },
+    {
+      "id": "piq-cal-adults-basic",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Vaccination de base de l'adulte : ce qu'il reste à mettre à jour après 18 ans",
+        "en": "Adult basic vaccination: what still needs updating after age 18"
+      },
+      "summary": {
+        "fr": "À la première visite adulte, le PIQ propose dcaT, RRO ou RRO-Var et VPH-9 pour les 18 à 20 ans; quatre semaines à deux mois plus tard, dT et RRO ou RRO-Var; six à douze mois plus tard, dT. La grossesse justifie une dose de dcaT à chaque fois, de préférence entre 26 et 32 semaines. À 50 ans, la mise à jour par dT est omise lorsqu'une dose a été reçue dans les dix années précédant cet âge; à 65 ans s'ajoutent le pneumocoque conjugué et l'influenza annuelle; à 71 ans, deux doses de zona. Les critères de protection précisent notamment trois doses de diphtérie-tétanos dont une à 10 ans ou plus, une dose de coqueluche dans la vie, deux doses de rougeole chez les personnes nées depuis 1980 et le VPH réservé aux 18 à 20 ans.",
+        "en": "At the first adult visit, the PIQ suggests dTaP, MMR or MMR-Var, and HPV-9 for ages 18 to 20; four weeks to two months later dT and MMR or MMR-Var; six to twelve months later dT. Pregnancy warrants a dTaP dose every time, ideally between weeks 26 and 32. At age 50 the dT update is omitted when a dose was received in the ten years before that age; at 65 conjugate pneumococcal vaccine and annual influenza are added; at 71 two zoster doses. Protection criteria specify three diphtheria-tetanus doses including one at age 10 or later, one pertussis dose in a lifetime, two measles doses for people born since 1980, and HPV limited to ages 18 to 20."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas oublier la coqueluche : une seule dose dans la vie suffit, généralement celle de l'adolescence.",
+          "en": "Do not forget pertussis: one lifetime dose suffices, usually the adolescent one."
+        },
+        {
+          "fr": "Ajuster le nombre de doses de rougeole selon l'année de naissance et le statut de travailleur de la santé ou de voyageur.",
+          "en": "Adjust measles doses by birth year and by healthcare-worker or traveller status."
+        },
+        {
+          "fr": "Réserver le VPH à la tranche 18 à 20 ans dans le calendrier de base adulte.",
+          "en": "Limit HPV to the 18-to-20 bracket in the adult routine schedule."
+        },
+        {
+          "fr": "Planifier le pneumocoque et l'influenza à 65 ans, puis le zona à 71 ans.",
+          "en": "Plan pneumococcal and influenza at 65, then zoster at 71."
+        }
+      ],
+      "conditions": [
+        "vaccination de l'adulte",
+        "rappel dT",
+        "vaccination en grossesse",
+        "vieillissement"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-09-24",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "3 doses, dont 1 dose à l’âge de 10 ans ou plus ET 1 dose additionnelle à l’âge de 50 ans",
+      "citations": [
+        {
+          "id": "piq-adultes",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Vaccination des adultes âgés de 18 ans ou plus",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-adultes-ages-de-18-ans-ou-plus/",
+          "publishedDate": "2026-09-24"
+        }
+      ]
+    },
+    {
+      "id": "piq-cal-newcomers-undocumented",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Arrivants et personnes sans preuve vaccinale : juger la valeur du document avant d'agir",
+        "en": "Newcomers and people without vaccination proof: judging the document before acting"
+      },
+      "summary": {
+        "fr": "Les personnes nouvellement arrivées peuvent être vulnérables : leur pays n'avait pas de programme efficace, le dossier manque, la langue complique l'interprétation ou les produits et calendriers diffèrent. Une preuve n'est recevable que si elle identifie la personne, sa date de naissance, chaque vaccin et les dates d'administration, et si elle concorde avec le calendrier du pays d'origine consulté auprès de l'OMS; le vaccinateur juge de sa validité, puis met à jour ou amorce selon l'âge. Pour un enfant adopté à l'étranger, la famille d'accueil doit aussi être mise à jour. Sans preuve, l'enfant de moins de 18 ans commence un calendrier adapté à son âge sans retarder inutilement, tandis que l'adulte peut souvent s'en passer sauf exigence d'un pays, d'une école ou d'un établissement de santé; l'histoire vaccinale, l'âge et l'année d'introduction des vaccins au Québec aident alors à décider.",
+        "en": "Newcomers may be vulnerable because their country lacked an effective program, because records are missing, because language complicates interpretation, or because products and schedules differ. A record is acceptable only if it identifies the person, date of birth, each vaccine, and administration dates, and if it matches the origin country's schedule as published by WHO; the vaccinator judges validity, then updates according to the criteria or starts an age-based schedule. For a child adopted abroad, the host family's vaccination must also be updated. Without proof, a child under 18 starts an age-adapted schedule without undue delay, while an adult often needs none unless a country, school, or health facility requires it; vaccination history, age, and the year each vaccine reached Quebec then guide the choice."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Exiger les quatre éléments d'une preuve recevable, puis la comparer au calendrier du pays d'origine.",
+          "en": "Require the four elements of acceptable proof, then compare it with the origin country's schedule."
+        },
+        {
+          "fr": "Ne pas retarder la vaccination d'un enfant faute de dossier : amorcer selon l'âge et poursuivre la recherche en parallèle.",
+          "en": "Do not delay a child's vaccination for lack of records: start by age and keep searching in parallel."
+        },
+        {
+          "fr": "Rassurer sur la répétition d'une dose, qui ne cause généralement pas d'effets indésirables.",
+          "en": "Reassure about repeated doses, which generally do not cause adverse effects."
+        },
+        {
+          "fr": "Évaluer individuellement une forte réaction locale aux composants diphtérique et tétanique avant une nouvelle dose.",
+          "en": "Assess individually any major local reaction to diphtheria and tetanus components before another dose."
+        }
+      ],
+      "conditions": [
+        "personne nouvellement arrivée",
+        "preuve de vaccination",
+        "statut vaccinal inconnu",
+        "adoption internationale"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2025-11-03",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "L’administration répétée d’un même vaccin ne provoque généralement pas d’effets indésirables.",
+      "citations": [
+        {
+          "id": "piq-arrivants",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Personnes nouvellement arrivées au Québec",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-nouvellement-arrivees-au-quebec/",
+          "publishedDate": "2024-04-30"
+        },
+        {
+          "id": "piq-sans-preuve",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Personnes qui ne peuvent pas prouver leur statut vaccinal",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal/",
+          "publishedDate": "2025-11-03"
+        }
+      ]
+    },
+    {
+      "id": "piq-cal-hepatitis-schedules",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Statut contre les hépatites : créditer les anciens calendriers sans surévaluer la protection",
+        "en": "Hepatitis status: crediting older schedules without overestimating protection"
+      },
+      "summary": {
+        "fr": "De nombreux calendriers contre les hépatites A et B ont été homologués ou validés au fil des ans, et l'efficacité des vaccins a permis de réduire le nombre de doses requises : les schémas actuels diffèrent donc de ceux d'autrefois. La page recense les calendriers HA, HB et HAHB qui ne sont plus recommandés mais qui permettent de valider une vaccination antérieure. Aujourd'hui, le HA se donne en une dose de 0,5 ml de 1 à 19 ans, ou en deux doses (1 ml puis 0,5 ml) à 0 et 6 à 12 mois à partir de 20 ans. Le HB suit trois doses chez le nourrisson, deux doses à 0 et 60 mois de 1 à 19 ans, trois doses de 1 ml à 0, 1 et 6 mois à partir de 20 ans, ou un schéma à double posologie chez les personnes dont la réponse peut être sous-optimale. Le HAHB combine une dose de 0,5 ml suivie d'une dose de HB 60 mois plus tard chez les 1 à 19 ans, et trois doses de 1 ml chez l'adulte.",
+        "en": "Many hepatitis A and B schedules have been homologated or validated over the years, and vaccine effectiveness has reduced the number of doses needed, so current schemes differ from older ones. The page lists HA, HB, and HAHB schedules that are no longer recommended yet still allow past vaccination to be credited. Today HA is one 0.5 mL dose from ages 1 to 19, or two doses (1 mL then 0.5 mL) at 0 and 6 to 12 months from age 20. HB follows three infant doses, two doses at 0 and 60 months from ages 1 to 19, three 1 mL doses at 0, 1, and 6 months from age 20, or a double-dose scheme when the response may be suboptimal. HAHB combines one 0.5 mL dose followed by an HB dose 60 months later from ages 1 to 19, and three 1 mL doses in adults."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Comparer le dossier au calendrier de l'époque avant de conclure qu'une série est incomplète.",
+          "en": "Compare the record against the schedule of that era before concluding a series is incomplete."
+        },
+        {
+          "fr": "Distinguer le schéma à double posologie des personnes à réponse sous-optimale du schéma standard.",
+          "en": "Distinguish the double-dose scheme for suboptimal responders from the standard scheme."
+        },
+        {
+          "fr": "Ne pas confondre la dose adulte de HAHB avec la dose adulte de HA : elles ne sont pas interchangeables.",
+          "en": "Do not confuse the adult HAHB dose with the adult HA dose: they are not interchangeable."
+        },
+        {
+          "fr": "Reconnaître qu'un calendrier retiré reste utile pour valider des doses déjà reçues.",
+          "en": "Recognize that a retired schedule still helps credit doses already received."
+        }
+      ],
+      "conditions": [
+        "hépatite A",
+        "hépatite B",
+        "calendriers antérieurs",
+        "validation du statut vaccinal"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2025-06-20",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "cette section fournit la liste des différents calendriers des vaccins HA, HB et HAHB qui ne sont plus en vigueur ni recommandés",
+      "citations": [
+        {
+          "id": "piq-hepatites",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Liste des calendriers des vaccins contre les hépatites",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/liste-des-calendriers-des-vaccins-contre-les-hepatites/",
+          "publishedDate": "2025-06-20"
+        }
+      ]
+    },
+    {
+      "id": "piq-prac-coadministration-multiple-sites",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Injections multiples et coadministration : regrouper sans perdre de protection",
+        "en": "Multiple injections and coadministration: bundling without losing protection"
+      },
+      "summary": {
+        "fr": "Toutes les doses dues devraient être administrées à la même visite : la protection s'installe plus vite, les visites diminuent, les effets indésirables n'augmentent généralement pas et l'efficacité est préservée. Si un report est inévitable, il faut expliquer le risque du retard et vacciner dès que possible. Un vaccin inactivé peut côtoyer n'importe quel autre vaccin, sauf après un polysaccharidique lorsqu'un conjugué contre la même maladie suit. Les vivants atténués injectables ou intranasaux se donnent le même jour ou à quatre semaines d'écart, alors que les vivants oraux n'imposent rien. Les immunoglobulines et produits sanguins retardent le RRO et la varicelle de deux semaines avant jusqu'à onze mois après selon le produit, et les dons de sang comportent des délais, dont quatre semaines après le HB et 52 semaines après une prophylaxie antirabique.",
+        "en": "All due doses should be given at the same visit: protection arrives sooner, visits decrease, adverse effects generally do not increase, and efficacy is preserved. If deferral is unavoidable, explain the risk of delay and vaccinate as soon as possible. An inactivated vaccine can accompany any other vaccine, except after a polysaccharide vaccine when a conjugate against the same disease follows. Injectable or intranasal live vaccines are given the same day or four weeks apart, while oral live vaccines impose nothing. Immunoglobulins and blood products delay MMR and varicella from two weeks before to up to eleven months after depending on the product, and blood donation carries delays, including four weeks after HB and 52 weeks after rabies prophylaxis."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Profiter de la visite pour tout administrer : reporter une dose coûte de la protection, pas seulement du temps.",
+          "en": "Use the visit to give everything: deferring a dose costs protection, not just time."
+        },
+        {
+          "fr": "Respecter quatre semaines entre deux vivants injectables ou intranasaux, sauf s'ils sont donnés le même jour.",
+          "en": "Keep four weeks between two injectable or intranasal live vaccines unless they are given the same day."
+        },
+        {
+          "fr": "Vérifier l'intervalle lié aux immunoglobulines avant de planifier un RRO ou une varicelle.",
+          "en": "Check the immunoglobulin interval before planning MMR or varicella."
+        },
+        {
+          "fr": "Informer des délais de don de sang, plus longs après une prophylaxie antirabique.",
+          "en": "Mention blood-donation deferrals, which are longer after rabies prophylaxis."
+        }
+      ],
+      "conditions": [
+        "coadministration",
+        "injections multiples",
+        "intervalles entre vaccins",
+        "produits sanguins"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-09-24",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Administrer un vaccin vivant atténué injectable ou intranasal en même temps (le même jour) qu’un autre vaccin vivant atténué injectable ou que le vaccin Inf intranasal ou à au moins 4 semaines (28 jours) d’intervalle.",
+      "citations": [
+        {
+          "id": "piq-principes-admin",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Principes pour l'administration des vaccins",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/principes-pour-l-administration-des-vaccins/",
+          "publishedDate": "2026-09-24"
+        },
+        {
+          "id": "piq-injections-multiples",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Personnes devant recevoir des injections multiples lors d'une même visite",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-devant-recevoir-des-injections-multiples-lors-d-une-meme-visite/",
+          "publishedDate": "2024-09-24"
+        }
+      ]
+    },
+    {
+      "id": "piq-prac-noncompliant-administration",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Dose non conforme : qualifier l'erreur et décider s'il faut revacciner",
+        "en": "Non-compliant dose: qualifying the error and deciding whether to revaccinate"
+      },
+      "summary": {
+        "fr": "Une dose jugée non conforme est en principe tenue pour non donnée, mais la conduite dépend du type d'erreur. Une dose réduite ne compte pas, même si plusieurs injections totalisent le volume recommandé : on redonne la dose complète le jour même si l'erreur est vue sur place, sinon en respectant l'intervalle minimal depuis l'injection fautive. Le BCG fait exception et ne se répète pas. Deux doses de 25 µg de Spikevax le même jour valent une dose de 50 µg, et deux doses pédiatriques de HA, HB ou HAHB peuvent valoir une dose adulte, la dose adulte de HAHB n'égalant pas celle de HA. Un vaccin périmé est non donné. Une fiole multidose entamée utilisée au-delà de la période de la monographie n'impose pas de reprise, sauf pour la COVID-19, parce que l'enjeu est la stérilité et non l'immunogénicité. Les erreurs d'âge, de voie ou d'intervalle suivent leurs règles propres.",
+        "en": "A dose judged non-compliant is in principle treated as not given, but handling depends on the error type. A reduced dose does not count, even if several injections total the recommended volume: give the full dose the same day if the error is seen on site, otherwise respect the minimum interval from the faulty injection. BCG is the exception and is not repeated. Two 25 µg Spikevax doses on the same day equal one 50 µg dose, and two paediatric HA, HB, or HAHB doses may equal one adult dose, though the adult HAHB dose does not equal the HA adult dose. An expired vaccine counts as not given. A started multidose vial used beyond the monograph period requires no repeat, except for COVID-19, because the concern is sterility rather than immunogenicity. Age, route, and interval errors follow their own rules."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Distinguer l'erreur constatée sur place, qui permet souvent une reprise immédiate, de l'erreur constatée plus tard.",
+          "en": "Distinguish an error caught on site, which often allows immediate repeat, from one found later."
+        },
+        {
+          "fr": "Ne jamais additionner des injections partielles sauf exception prévue au protocole.",
+          "en": "Never add up partial injections except where the protocol explicitly allows it."
+        },
+        {
+          "fr": "Considérer une fiole multidose utilisée trop longtemps comme un enjeu de stérilité, non d'efficacité.",
+          "en": "Treat an over-aged multidose vial as a sterility issue, not an efficacy issue."
+        },
+        {
+          "fr": "Documenter le type d'erreur, la décision de reprise et la nouvelle date planifiée.",
+          "en": "Document the error type, the repeat decision, and the new planned date."
+        }
+      ],
+      "conditions": [
+        "administration non conforme",
+        "dose réduite",
+        "vaccin périmé",
+        "erreur vaccinale"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2025-11-03",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "De façon générale, il faut considérer comme non donnée une dose de vaccin jugée non conforme pour différentes raisons.",
+      "citations": [
+        {
+          "id": "piq-admin-non-conforme",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Administration non conforme des vaccins",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/administration-non-conforme-des-vaccins/",
+          "publishedDate": "2025-11-03"
+        }
+      ]
+    },
+    {
+      "id": "piq-prac-contraindications-precautions-myths",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Contre-indications, précautions et fausses interdictions : trier avant de refuser un vaccin",
+        "en": "Contraindications, precautions, and false barriers: sorting before withholding a vaccine"
+      },
+      "summary": {
+        "fr": "Une contre-indication est un état qui augmente fortement le risque d'effet indésirable grave : le vaccin est alors écarté. Les contre-indications générales couvrent l'anaphylaxie à une dose antérieure ou à un composant, la grossesse pour les vivants et l'immunodépression, avec des délais de 14 jours pour un inactivé et de 28 jours pour un vivant, lorsque l'immunodépression est acquise et prévisible. Des contre-indications propres s'ajoutent, du BCG à la fièvre jaune avant 6 mois, en passant par l'influenza intranasal en cas d'asthme grave et le rotavirus en cas d'immunodéficience combinée grave. La précaution reporte plutôt la vaccination, sauf bénéfice supérieur; une maladie aiguë modérée ou grave s'évalue, mais une maladie bénigne ne retarde rien et n'exige pas de thermomètre. Prématurité, allaitement et convulsions fébriles familiales n'en sont pas.",
+        "en": "A contraindication is a condition that sharply raises the risk of a serious adverse effect, so the vaccine is withheld. General contraindications include anaphylaxis to a previous dose or component, pregnancy for live vaccines, and immunocompromise, with delays of 14 days for an inactivated vaccine and 28 days for a live one, six weeks for varicella, when immunocompromise is acquired and predictable. Product-specific ones range from BCG to yellow fever before 6 months, through intranasal influenza with severe asthma and rotavirus with severe combined immunodeficiency. A precaution instead defers vaccination unless benefit outweighs risk; moderate or severe acute illness warrants assessment, while mild illness delays nothing and needs no thermometer. Prematurity, breastfeeding, and family febrile seizures are neither."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Séparer les trois catégories avant de décider : contre-indication, précaution, ou simple croyance à écarter.",
+          "en": "Separate the three categories before deciding: contraindication, precaution, or mere belief to set aside."
+        },
+        {
+          "fr": "Diriger vers une clinique spécialisée une réaction anaphylactique ou une urticaire généralisée précoce, plutôt que de conclure à une exclusion définitive.",
+          "en": "Refer anaphylaxis or early generalized urticaria to a specialized clinic instead of concluding permanent exclusion."
+        },
+        {
+          "fr": "Ne pas reporter pour une infection bénigne et ne pas mesurer la température systématiquement.",
+          "en": "Do not defer for a mild infection and do not measure temperature routinely."
+        },
+        {
+          "fr": "Retenir que la liste des éléments non pertinents inclut notamment la prématurité, l’allaitement (sauf fièvre jaune) et l’allergie au poulet.",
+          "en": "Remember that non-contraindications also include prematurity, breastfeeding (except yellow fever), and chicken allergy."
+        }
+      ],
+      "conditions": [
+        "contre-indication",
+        "précaution vaccinale",
+        "anaphylaxie",
+        "immunodépression"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Une contre-indication est un état ou une affection qui accroît considérablement le risque d’effets secondaires graves si le vaccin est administré.",
+      "citations": [
+        {
+          "id": "piq-contre-indications",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Contre-indications",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/contre-indications/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "piq-precautions",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Précautions",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/precautions/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "piq-pas-une-ci",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Éléments qui ne sont pas des contre-indications ni des précautions",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/elements-qui-ne-sont-pas-des-contre-indications-ni-des-precautions/",
+          "publishedDate": "2025-04-03"
+        }
+      ]
+    },
+    {
+      "id": "piq-prac-pregnancy-breastfeeding",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Grossesse et allaitement : ce qui peut être administré, ce qui attend l'accouchement",
+        "en": "Pregnancy and breastfeeding: what can be given and what waits until delivery"
+      },
+      "summary": {
+        "fr": "Sauf indication contraire au protocole d'un vaccin, les vaccins inactivés indiqués peuvent être administrés pendant toute la grossesse, et certains sont recommandés : influenza aux deuxième et troisième trimestres, COVID-19 pendant la campagne d'automne, dcaT entre 26 et 32 semaines. Les vivants atténués sont écartés pendant la grossesse, mais devraient être offerts à l'entourage. Pour la rubéole et la varicelle, on demande si la personne est enceinte; si oui, on ne vaccine pas, et si elle ignore son statut, on ne diffère pas ni ne demande de test. On conseille d'éviter une grossesse pendant le mois suivant, on ne propose pas d'interruption après une vaccination accidentelle, et on vaccine les femmes réceptives après l'accouchement. L'allaitement ne constitue pas un obstacle : enfants allaités et mères qui allaitent peuvent recevoir tous les vaccins recommandés.",
+        "en": "Unless a vaccine protocol states otherwise, indicated inactivated vaccines may be given throughout pregnancy, and some are recommended: influenza in the second and third trimesters, COVID-19 during the autumn campaign, and dTaP between weeks 26 and 32. Live vaccines are set aside during pregnancy but should be offered to household contacts. For rubella and varicella, ask whether the person is pregnant; if so, do not vaccinate, and if status is unknown, do not defer or order a test. Advise avoiding pregnancy for the month after vaccination, do not propose termination after inadvertent vaccination, and vaccinate susceptible women after delivery. Breastfeeding is no obstacle: breastfed children and breastfeeding mothers may receive all recommended vaccines."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Considérer la grossesse comme un moment de vaccination active, pas seulement de prudence.",
+          "en": "Treat pregnancy as a time for active vaccination, not only caution."
+        },
+        {
+          "fr": "Ne pas exiger de test de grossesse lorsqu'une personne ignore son statut : vacciner sans différer.",
+          "en": "Do not require a pregnancy test when status is unknown: vaccinate without deferring."
+        },
+        {
+          "fr": "Vacciner l'entourage d'une femme enceinte pour créer une protection indirecte.",
+          "en": "Vaccinate the household of a pregnant woman to build indirect protection."
+        },
+        {
+          "fr": "Rassurer sur l'allaitement, y compris pour les vaccins vivants, sauf la fièvre jaune.",
+          "en": "Reassure about breastfeeding, including live vaccines, except yellow fever."
+        }
+      ],
+      "conditions": [
+        "grossesse",
+        "allaitement",
+        "vaccin vivant atténué",
+        "dcaT"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-06-30",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Les vaccins vivants atténués ne doivent pas être administrés durant la grossesse.",
+      "citations": [
+        {
+          "id": "piq-grossesse",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Grossesse",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/grossesse/",
+          "publishedDate": "2026-06-30"
+        },
+        {
+          "id": "piq-allaitement",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Allaitement",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/allaitement/",
+          "publishedDate": "2019-09-27"
+        }
+      ]
+    },
+    {
+      "id": "piq-prac-immunocompromised",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Immunodépression : calendrier adapté, vaccins vivants et délais après traitement",
+        "en": "Immunocompromise: adapted schedules, live vaccines, and post-treatment delays"
+      },
+      "summary": {
+        "fr": "L'immunodépression réduit l'immunité humorale ou cellulaire et modifie certains schémas. La conduite est individualisée par le vaccinateur selon le PIQ ou par l'équipe traitante en cas de doute. On vaccine au moment optimal, on met à jour l'entourage, on dose les anticorps s'il existe un corrélat (ex. hépatite B) et on écarte les vivants, le BCG restant toujours interdit. Font exception corticoïdes brefs/faibles/topiques/substitutifs, asplénie, dialyse, inhibiteurs du complément et VIH autorisé par le spécialiste. Après GCSH ou thérapie CAR-T, les inactivés reprennent à 3–12 mois; RRO-Var demande au moins 2 ans post-GCSH sans immunosuppresseur actif et les vivants au moins 1 an post-CAR-T sur avis de l'équipe traitante.",
+        "en": "Immunocompromise blunts humoral or cellular immunity, raises severe-infection risk, and modifies select schedules. Vaccination is tailored case by case by the vaccinator under PIQ criteria or by the treating team whenever uncertainty arises. Core rules are vaccinating at optimal immune capacity, immunizing household contacts, checking antibody titres when an established correlate exists (such as hepatitis B), and avoiding live vaccines, with BCG always prohibited. Select settings allow live vaccines (short/low-dose/topical/replacement steroids, asplenia, dialysis, complement inhibitors, or specialist-cleared HIV). After hematopoietic stem-cell transplant or CAR-T therapy, inactivated vaccines restart at 3 to 12 months; live MMR-Var requires waiting at least 2 years post-HSCT without active immunosuppression and at least 1 year post-CAR-T on treating-team recommendation."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vacciner avant la détérioration prévisible plutôt que pendant le nadir immunitaire.",
+          "en": "Vaccinate before predictable deterioration rather than during the immune nadir."
+        },
+        {
+          "fr": "Mettre à jour l'entourage, qui protège la personne immunodéprimée par effet indirect.",
+          "en": "Update household contacts, who protect the immunocompromised person indirectly."
+        },
+        {
+          "fr": "Retenir que le BCG reste interdit même lorsque d'autres vivants sont envisageables.",
+          "en": "Remember that BCG stays prohibited even when other live vaccines are conceivable."
+        },
+        {
+          "fr": "Vérifier le délai propre au traitement avant de reprendre une vaccination après immunosuppression.",
+          "en": "Check the treatment-specific delay before resuming vaccination after immunosuppression."
+        }
+      ],
+      "conditions": [
+        "immunodépression",
+        "vaccin vivant atténué",
+        "corticothérapie",
+        "greffe",
+        "VIH"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Les vaccins vivants atténués (VVA) sont généralement contre-indiqués pour éviter des effets indésirables consécutifs à une réplication incontrôlée du virus vaccinal.",
+      "citations": [
+        {
+          "id": "piq-immunodepression",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Immunodépression",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunodepression/",
+          "publishedDate": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "piq-prac-asplenia-chronic-dialysis",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Asplénie, maladies chroniques et dialyse : les vaccins additionnels à ne pas oublier",
+        "en": "Asplenia, chronic disease, and dialysis: additional vaccines not to overlook"
+      },
+      "summary": {
+        "fr": "L'asplénie (congénitale, chirurgicale ou fonctionnelle) accroît fortement le risque septique grave dû aux bactéries encapsulées (pneumocoque, méningocoque, Hib), jusqu'à 350 fois en cas d'hémoglobinopathie. Vaccins inactivés et vivants peuvent être donnés sans danger. Une splénectomie élective requiert de terminer les vaccins 10 à 14 jours avant la chirurgie; en urgence, vacciner avant le congé dès que l'état le permet. Ajouter vaccins pneumococciques, Men-C-ACWY, Men-B, Hib, influenza, hépatite B après greffe de cellules souches et typhoïde selon voyage. En dialyse, les vivants ne sont pas interdits. En maladie chronique, la morbidité et mortalité accrues justifient de vérifier Inf et Pneu-C.",
+        "en": "Congenital, surgical, or functional asplenia sharply raises severe sepsis risk from encapsulated bacteria (pneumococcus, meningococcus, Hib), up to 350-fold in haemoglobinopathy. Both inactivated and live vaccines are safe. Finish vaccines 10 to 14 days before elective splenectomy; after urgent surgery, vaccinate before discharge once stable. Beyond routine vaccines, add pneumococcal, Men-C-ACWY, Men-B, Hib, influenza, hepatitis B after stem-cell transplant, and typhoid for selected travellers. Dialysis does not bar live vaccines. In chronic illnesses, higher morbidity and mortality justify checking Inf and Pneu-C coverage."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Planifier la vaccination dès qu'une splénectomie élective est connue, avec une fenêtre de 10 à 14 jours avant l'intervention.",
+          "en": "Plan vaccination as soon as elective splenectomy is known, within a 10-to-14-day window before surgery."
+        },
+        {
+          "fr": "Compléter Hib et Pneu-C chez l'asplénique, même lorsque la vaccination de base semble à jour.",
+          "en": "Complete Hib and pneumococcal vaccination in asplenia even when routine vaccination looks current."
+        },
+        {
+          "fr": "Ne pas traiter la dialyse comme une immunodépression : les indications propres à l'immunodépression ne s'appliquent pas.",
+          "en": "Do not treat dialysis as immunocompromise: immunocompromise-specific indications do not apply."
+        },
+        {
+          "fr": "Utiliser le calendrier à réponse sous-optimale pour l'hépatite B chez la personne dialysée.",
+          "en": "Use the suboptimal-response hepatitis B schedule for people on dialysis."
+        }
+      ],
+      "conditions": [
+        "asplénie",
+        "maladie chronique",
+        "dialyse",
+        "bactéries encapsulées"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-09-24",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "la vaccination devrait être terminée de 10 à 14 jours avant une chirurgie élective",
+      "citations": [
+        {
+          "id": "piq-asplenie",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Asplénie anatomique ou fonctionnelle",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/asplenie-anatomique-ou-fonctionnelle/",
+          "publishedDate": "2026-09-24"
+        },
+        {
+          "id": "piq-maladies-chroniques",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Maladies chroniques",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/maladies-chroniques/",
+          "publishedDate": "2026-06-30"
+        },
+        {
+          "id": "piq-dialyse",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Insuffisance rénale terminale et dialyse",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/dialyse/",
+          "publishedDate": "2025-06-20"
+        }
+      ]
+    },
+    {
+      "id": "piq-prac-healthcare-workers",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Travailleurs de la santé : un statut vaccinal à vérifier et à maintenir",
+        "en": "Healthcare workers: a vaccination status to check and maintain"
+      },
+      "summary": {
+        "fr": "Les travailleurs de la santé risquent d'être exposés aux microbes qui circulent dans les établissements ou dans leur clientèle, et risquent aussi de les transmettre; ce risque varie selon les tâches, l'intensité du contact avec les usagers et le mode de transmission. Leur statut vaccinal doit donc être vérifié et maintenu à jour régulièrement, en s'appuyant sur le document provincial consacré à l'immunisation des travailleurs de la santé, stagiaires et enseignants. Pour les programmes d'influenza et de COVID-19, la définition couvre toute personne qui donne des soins ou qui approche étroitement des personnes à risque élevé, que ce soit en CLSC, en clinique médicale ou dentaire, en hôpital, en CHSLD ou ailleurs : médecin, infirmière, ambulancier, pharmacien, professionnel dentaire, étudiant, technicien ou bénévole, sans liste exhaustive, y compris stagiaires et premiers répondants.",
+        "en": "Healthcare workers risk exposure to microbes circulating in facilities or among their clientele, and risk transmitting them as well; that risk varies with tasks, contact intensity, and transmission mode. Their vaccination status must therefore be checked and kept up to date regularly, drawing on the document on immunizing healthcare workers, interns, and their teachers. For influenza and COVID-19 programs, the definition covers anyone who provides care or comes into close contact with high-risk people in a hospital, CHSLD, medical or dental clinic, CLSC, or elsewhere: physician, nurse, paramedic, pharmacist, dental professional, student, technician, or volunteer, without an exhaustive list, including interns, their teachers, and first responders."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Considérer le pharmacien comme travailleur de la santé au sens des programmes d'influenza et de COVID-19.",
+          "en": "Consider the pharmacist a healthcare worker under influenza and COVID-19 programs."
+        },
+        {
+          "fr": "Réévaluer le statut à intervalle régulier plutôt qu'une seule fois à l'embauche.",
+          "en": "Reassess status at regular intervals rather than only at hiring."
+        },
+        {
+          "fr": "Tenir compte du mode de transmission et de l'intensité du contact pour prioriser les vaccins.",
+          "en": "Weigh transmission mode and contact intensity when prioritizing vaccines."
+        },
+        {
+          "fr": "Inclure les stagiaires, leurs professeurs et les premiers répondants dans la même logique.",
+          "en": "Include interns, their teachers, and first responders in the same logic."
+        }
+      ],
+      "conditions": [
+        "travailleur de la santé",
+        "prévention en milieu de soins",
+        "statut vaccinal",
+        "transmission nosocomiale"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2025-11-03",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Il faut vérifier et maintenir à jour régulièrement le statut vaccinal des travailleurs de la santé.",
+      "citations": [
+        {
+          "id": "piq-travailleurs-sante",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Immunisation des travailleurs de la santé",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunisation-des-travailleurs-de-la-sante/",
+          "publishedDate": "2025-11-03"
+        }
+      ]
+    },
+    {
+      "id": "piq-aid-tetanus-wound-pep",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Prophylaxie antitétanique d'une plaie : utiliser l'aide à la décision du PIQ",
+        "en": "Tetanus prophylaxis for a wound: using the PIQ decision aid"
+      },
+      "summary": {
+        "fr": "Le MSSS propose un questionnaire interactif dédié à la prophylaxie antitétanique lors du soin d'une plaie. Accessible à travers des questions simples et applicable quel que soit l'âge du patient, cet outil numérique reproduit exactement les conduites issues des algorithmes du PIQ. Il complète l'examen local de la plaie et permet de documenter la décision retenue au dossier, tout en vérifiant la date de mise à jour affichée et en se reportant aux chapitres complets du PIQ sur les vaccins ou les immunoglobulines tétaniques pour les critères détaillés.",
+        "en": "The MSSS hosts an interactive questionnaire for tetanus prophylaxis in wound management. Driven by straightforward clinical questions and valid across all age groups, this digital decision aid yields the exact recommendations of the official PIQ algorithms. It supports local wound care and chart documentation, provided practitioners verify the posted update date and consult the full PIQ tetanus vaccine and immunoglobulin chapters for detailed criteria."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Employer l'aide interactive pour tout soin de plaie exigeant une évaluation antitétanique, quel que soit l'âge.",
+          "en": "Use the interactive aid for any wound requiring tetanus prophylaxis assessment, regardless of age."
+        },
+        {
+          "fr": "Savoir que ses résultats concordent directement avec les algorithmes officiels du PIQ.",
+          "en": "Rely on outputs that align directly with the official PIQ algorithms."
+        },
+        {
+          "fr": "Consulter la monographie PIQ correspondante pour les contre-indications et précautions du vaccin ou de TIg.",
+          "en": "Check the corresponding PIQ chapters for tetanus vaccine or TIg contraindications and precautions."
+        },
+        {
+          "fr": "Contrôler la date de mise à jour affichée sur la page avant d'appliquer la recommandation.",
+          "en": "Check the page update date before applying the recommendation."
+        }
+      ],
+      "conditions": [
+        "prophylaxie antitétanique",
+        "plaie",
+        "immunoglobuline antitétanique",
+        "aide à la décision"
+      ],
+      "relatedProtocolIds": [
+        "pl67-morsures-cutanees"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2018-11-02",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Cet outil interactif permet de connaître la conduite à tenir pour la prophylaxie antitétanique dans le traitement des plaies en répondant à des questions simples.",
+      "citations": [
+        {
+          "id": "piq-aide-tetanos",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Aide à la décision pour la prophylaxie antitétanique",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-pour-la-prophylaxie-antitetanique/",
+          "publishedDate": "2018-11-02"
+        }
+      ]
+    },
+    {
+      "id": "piq-aid-rabies-pep",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Rage : aide à la décision et gestion d'une prophylaxie postexposition",
+        "en": "Rabies: decision aid and management of post-exposure prophylaxis"
+      },
+      "summary": {
+        "fr": "L'outil interactif du MSSS pour la prophylaxie postexposition contre la rage guide le clinicien au moyen de questions structurées jusqu'à la conduite concordant avec l'algorithme du PIQ. Conçu pour soutenir la décision et sa traçabilité au dossier, il s'accompagne toujours d'une consultation des chapitres complets sur le vaccin antirabique et les immunoglobulines RIg ainsi que de la vérification de la date de mise à jour et d'un recours au spécialiste ou à la santé publique si la situation reste incertaine.",
+        "en": "The MSSS interactive aid for rabies post-exposure prophylaxis steps clinicians through structured questions to reach the conduct prescribed by the official PIQ algorithm. Designed to support clinical decisions and documentation, it always requires consulting the full PIQ rabies vaccine and RIg chapters, checking the tool’s revision date, and contacting public health or a specialist whenever any exposure parameter remains ambiguous."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Utiliser l'outil interactif pour obtenir rapidement la conduite conforme à l'algorithme antirabique du PIQ.",
+          "en": "Use the interactive tool to obtain the conduct matching the official PIQ rabies algorithm."
+        },
+        {
+          "fr": "Consigner les éléments saisis et la décision au dossier sans retarder l’évaluation.",
+          "en": "Document inputs and final conduct in the chart without delaying clinical evaluation."
+        },
+        {
+          "fr": "Se référer aux chapitres PIQ Rage et RIg pour les modalités posologiques et infiltrations.",
+          "en": "Consult the PIQ rabies vaccine and RIg chapters for exact dosing and administration rules."
+        },
+        {
+          "fr": "Vérifier la date de mise à jour et solliciter un avis spécialisé ou de santé publique en cas de doute.",
+          "en": "Verify the page update date and consult public health or a specialist if unsure."
+        }
+      ],
+      "conditions": [
+        "rage",
+        "prophylaxie postexposition",
+        "morsure animale",
+        "immunoglobuline antirabique"
+      ],
+      "relatedProtocolIds": [
+        "pl67-morsures-cutanees"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2018-06-21",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Cet outil interactif permet de connaître la conduite à tenir pour la prophylaxie postexposition contre la rage en répondant à des questions simples.",
+      "citations": [
+        {
+          "id": "piq-aide-rage",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Aide à la décision et à la gestion d'une PPE contre la rage",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-et-a-la-gestion-d-une-ppe-contre-la-rage/",
+          "publishedDate": "2018-06-21"
+        }
+      ]
+    },
+    {
+      "id": "piq-aid-hb-pep-and-serology",
+      "sourceId": "msss-piq",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Hépatite B : aides à la décision pour la postexposition et la sérologie postvaccinale",
+        "en": "Hepatitis B: decision aids for post-exposure and post-vaccination serology"
+      },
+      "summary": {
+        "fr": "Deux outils interactifs distincts du MSSS facilitent la prise en charge liée à l'hépatite B. Le premier guide la prophylaxie postexposition à l'aide de questions simples menant au même résultat que l'algorithme officiel. Le second aide à interpréter la sérologie postvaccinale contre l'hépatite B en reproduisant la démarche algorithmique, afin de confirmer si le vaccin ou les immunoglobulines HBIg s'imposent selon le protocole PIQ complet et la date de révision vérifiée.",
+        "en": "Two separate MSSS interactive tools streamline hepatitis B management. The first guides post-exposure prophylaxis through simple questions matching the official algorithm. The second supports post-vaccination hepatitis B serology interpretation along the corresponding algorithmic pathway, helping verify whether vaccine doses or HBIg are warranted alongside full PIQ chapter criteria and the tool’s posted update date."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Sélectionner l'outil de postexposition pour obtenir la conduite conforme à l'algorithme HB du PIQ.",
+          "en": "Use the post-exposure aid to obtain the conduct matching the PIQ hepatitis B algorithm."
+        },
+        {
+          "fr": "Recourir à l'outil de sérologie postvaccinale pour interpréter les résultats selon l'algorithme officiel.",
+          "en": "Use the post-vaccination serology tool to interpret results along the official algorithm."
+        },
+        {
+          "fr": "Consulter le chapitre PIQ Hépatite B et HBIg pour les schémas posologiques complets et cas particuliers.",
+          "en": "Refer to the PIQ hepatitis B and HBIg chapters for complete schedules and edge cases."
+        },
+        {
+          "fr": "Contrôler la date de mise à jour de chaque outil et documenter l'interprétation au dossier.",
+          "en": "Check the update date on each tool and record the interpretation in the chart."
+        }
+      ],
+      "conditions": [
+        "hépatite B",
+        "prophylaxie postexposition",
+        "sérologie postvaccinale",
+        "aide à la décision"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2024-04-30",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "licence": "MSSS — Protocole d'immunisation du Québec",
+      "sourceQuote": "Cet outil interactif permet de connaître la conduite à tenir pour la prophylaxie postexposition à l’hépatite B en répondant à des questions simples.",
+      "citations": [
+        {
+          "id": "piq-aide-hb-ppe",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Aide à la décision pour la postexposition à l'hépatite B",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-pour-la-postexposition-a-l-hepatite-b/",
+          "publishedDate": "2024-04-30"
+        },
+        {
+          "id": "piq-aide-serologie-hb",
+          "authority": "Ministère de la Santé, de la Prévention et des Aînés du Québec",
+          "title": "PIQ — Aide à la décision pour l'interprétation de la sérologie postvaccinale",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-pour-l-interpretation-de-la-serologie-postvaccinale/",
+          "publishedDate": "2020-08-20"
+        }
+      ]
+    }
+  ]
+}

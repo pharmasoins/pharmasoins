@@ -9,6 +9,7 @@ import { validateProfessionalActivities } from '../clinical/shared/activities.mj
 import { validateClinicalEvidencePack } from '../clinical/shared/clinical-evidence.mjs';
 import { validateDrugReferenceCatalog } from '../clinical/shared/drug-references.mjs';
 import { validateTravelDestinationCatalog } from '../clinical/shared/travel-destinations.mjs';
+import { validatePiqVaccineCatalog } from '../clinical/shared/piq-vaccines.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -23,8 +24,9 @@ export function validateAllProtocols({ root = ROOT } = {}) {
   const evidenceDir = path.join(root, 'protocols', 'clinical-evidence');
   const drugRefDir = path.join(root, 'protocols', 'drug-references');
   const travelDestDir = path.join(root, 'protocols', 'travel-destinations');
+  const piqVacDir = path.join(root, 'protocols', 'piq-vaccines');
   const ramqPath = path.join(root, 'protocols', 'ramq-codes.json');
-  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, travelDestinationDocs: 0, ramqCodes: 0, errors: [] };
+  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, travelDestinationDocs: 0, piqVaccineDocs: 0, ramqCodes: 0, errors: [] };
 
   if (fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir).filter((f) => f.endsWith('.json')).sort();
@@ -155,6 +157,25 @@ export function validateAllProtocols({ root = ROOT } = {}) {
       } catch (err) {
         report.ok = false;
         report.errors.push({ file: `protocols/travel-destinations/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(piqVacDir)) {
+    const files = fs.readdirSync(piqVacDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.piqVaccineDocs += 1;
+      const full = path.join(piqVacDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validatePiqVaccineCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/piq-vaccines/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/piq-vaccines/${file}`, errors: [err.message] });
       }
     }
   }

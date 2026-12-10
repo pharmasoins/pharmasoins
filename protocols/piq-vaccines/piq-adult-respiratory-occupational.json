@@ -1,0 +1,1954 @@
+{
+  "schemaVersion": "pharmasoins-piq-vaccines-v1",
+  "id": "piq-adult-respiratory-occupational",
+  "jurisdiction": "QC",
+  "effectiveDate": "2026-12-10",
+  "title": {
+    "fr": "Vaccins pour adultes : saisonniers, respiratoires, hépatites, mpox, BCG et TCT (PIQ)",
+    "en": "Adult vaccines: seasonal, respiratory, hepatitis, mpox, BCG and TST (PIQ)"
+  },
+  "description": {
+    "fr": "Monographies de travail résumant les indications, la couverture publique, les schémas et les mises en garde des chapitres PIQ consacrés aux vaccins antigrippaux, contre la COVID-19, le VRS, le zona, les hépatites A et B, la variole-mpox et le BCG, ainsi qu'au test cutané à la tuberculine. Rédaction originale à partir des pages publiques du MSSS; toute décision clinique ou de facturation doit être reconfirmée.",
+    "en": "Working monographs summarizing indications, public coverage, schedules and cautions from the PIQ chapters on influenza, COVID-19, RSV, zoster, hepatitis A and B, smallpox-mpox and BCG vaccines, plus the tuberculin skin test. Independently written from MSSS public pages; every clinical or billing decision must be reconfirmed."
+  },
+  "disclaimer": {
+    "fr": "Outil de soutien documentaire seulement. Un pharmacien doit valider l'admissibilité réelle au programme public, le produit, la dose et l'intervalle avant toute administration, car les critères du PIQ changent sans préavis. En cas d'urgence vitale, composer le 911; pour un avis infirmier, composer le 811 (Info-Santé).",
+    "en": "Documentation support only. A pharmacist must confirm actual public-program eligibility, product, dose and interval before any administration, because PIQ criteria change without notice. For a life-threatening emergency call 911; for nurse advice call 811 (Info-Santé)."
+  },
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Clean-room synthesis written from the publicly accessible MSSS Protocole d'immunisation du Québec vaccine chapters retrieved on 2026-12-10; no proprietary compendium, payer bulletin or commercial monograph was consulted. Uniform billing-act convention: active available vaccines carry standard pharmacist prescribing/administration acts, while discontinued/unavailable products and diagnostic TST carry empty arrays.",
+    "lastReviewedAt": "2026-12-10",
+    "sourceAuthority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+    "sourceUrls": [
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/inf-injectable-vaccin-injectable-contre-l-influenza/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/inf-intranasal-vaccin-intranasal-contre-l-influenza/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/inf-aviaire-a-h5n1-vaccin-injectable-contre-influenza-aviaire-a-h5n1/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/covid-19-vaccins/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vrs-vaccin-contre-virus-respiratoire-syncytial/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/zona-su-vaccin-sous-unitaire-contre-le-zona/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hepatite-a-ha/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hb-vaccin-contre-l-hepatite-b/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hahb-vaccin-contre-l-hepatite-a-et-l-hepatite-b/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/variole-vaccin-contre-variole-et-contre-mpox-variole-simienne/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/tuberculose-bcg/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vaccins-et-test-cutane-a-la-tuberculine/"
+    ]
+  },
+  "vaccines": [
+    {
+      "id": "inf-injectable",
+      "piqCode": "Inf injectable",
+      "name": {
+        "fr": "Vaccin injectable contre l'influenza saisonnière",
+        "en": "Injectable seasonal influenza vaccine"
+      },
+      "category": "seasonal-respiratory",
+      "vaccineType": "inactivated",
+      "commercialNames": [
+        "Fluad",
+        "Fluad Pédiatrique",
+        "Flucelvax",
+        "Fluviral",
+        "Fluzone",
+        "Fluzone Haute dose",
+        "Influvac"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Quatre situations ouvrent droit à la gratuité (G) : risque élevé de complications, 65 à 74 ans en santé, personnes susceptibles de contaminer un proche vulnérable et résidents de communautés isolées. Deux indications sont recommandées (R) et une est autorisée (A).",
+          "en": "Four situations are publicly funded (G): high risk of complications, healthy adults aged 65-74, people likely to infect a vulnerable contact, and residents of isolated communities. Two indications are recommended (R) and one is authorized (A)."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes à risque élevé de complications, de tout âge",
+            "en": "People at high risk of complications, any age"
+          },
+          "criteria": {
+            "fr": "Vise les 75 ans et plus, de même que les 6 mois à 74 ans porteurs d'une atteinte cardiaque ou pulmonaire chronique significative, d'un diabète ou d'un autre état chronique, d'un cancer, d'une immunodépression ou d'un trouble nuisant à l'évacuation des sécrétions. Inclut les résidents de CHSLD, de RI-SAPA et d'autres milieux collectifs, les personnes enceintes avec une de ces conditions ainsi que les voyageurs qui en sont atteints.",
+            "en": "Covers adults aged 75 and over, plus people aged 6 months to 74 with significant chronic heart or lung disease, diabetes or another chronic condition, cancer, immunocompromise, or impaired airway clearance. Includes residents of long-term care, RI-SAPA and other collective settings, pregnant people with such a condition, and travellers who have one."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Adultes de 65 à 74 ans sans condition à risque",
+            "en": "Healthy adults aged 65 to 74"
+          },
+          "criteria": {
+            "fr": "Le vaccin est proposé sans frais à ce groupe même en l'absence de maladie chronique.",
+            "en": "The vaccine is offered at no charge to this group even without chronic illness."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes pouvant transmettre l'influenza à un proche vulnérable",
+            "en": "People who may transmit influenza to a vulnerable contact"
+          },
+          "criteria": {
+            "fr": "Couvre les travailleurs de la santé, en priorité ceux qui soignent des usagers en centre hospitalier ou en soins de longue durée, ainsi que les proches vivant sous le même toit qu'une personne à risque élevé et les aidants qui la soutiennent à domicile.",
+            "en": "Covers health workers, prioritizing those giving direct care in hospitals or long-term care, along with household members of a high-risk person and caregivers supporting that person at home."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Résidents de communautés éloignées ou isolées",
+            "en": "Residents of remote or isolated communities"
+          },
+          "criteria": {
+            "fr": "La vaccination y est priorisée, en commençant par les personnes les plus à risque de complications; le découpage du territoire relève des autorités de santé publique.",
+            "en": "Vaccination is prioritized there, starting with those at highest risk of complications; the territory is defined by public health authorities."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Travailleurs des services essentiels",
+            "en": "Essential-service workers"
+          },
+          "criteria": {
+            "fr": "Personnes qui assurent des services essentiels à la collectivité dans l'exercice de leurs fonctions.",
+            "en": "People who deliver essential services to the community as part of their duties."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs en bonne santé",
+            "en": "Healthy travellers"
+          },
+          "criteria": {
+            "fr": "Personnes sans condition à risque qui se rendent dans une région où l'influenza circule, soit les tropiques toute l'année ou l'hémisphère Sud d'avril à septembre.",
+            "en": "People without a risk condition travelling to an area where influenza circulates: the tropics year-round, or the southern hemisphere from April through September."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Toute personne qui veut réduire son risque",
+            "en": "Anyone wishing to lower their risk"
+          },
+          "criteria": {
+            "fr": "Vaccination possible chez une personne qui souhaite diminuer sa probabilité de contracter la grippe ou de la transmettre, sans indication particulière.",
+            "en": "May be given to a person who wants to reduce the chance of catching or spreading influenza, without a specific indication."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants de 6 mois à 8 ans",
+            "en": "Children aged 6 months to 8 years"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux doses intramusculaires lors d'une première saison vaccinale contre l'influenza; la seconde dose n'est pas requise si l'enfant a déjà reçu au moins une dose antérieure. Administrer 0,25 ml pour Fluad Pédiatrique (homologué de 6 à 23 mois) ou 0,5 ml (format unidose ou 0,5 ml du multidose) pour les autres produits.",
+            "en": "Two intramuscular doses during the first influenza vaccination season; omit the second dose if the child previously received at least one influenza dose. Administer 0.25 mL for Fluad Pédiatrique (authorized for ages 6 to 23 months) or 0.5 mL (single-dose format or 0.5 mL from a multidose vial) for standard products."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé et minimal de 4 semaines entre les deux doses.",
+            "en": "Recommended and minimum interval of 4 weeks between both doses."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 9 ans et plus",
+            "en": "People aged 9 and over"
+          },
+          "doses": "1 dose par saison",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une injection intramusculaire de 0,5 ml par campagne. Le calendrier régulier prévoit une administration annuelle, notamment à partir de 65 ans.",
+            "en": "One 0.5 mL intramuscular injection per campaign. The routine schedule calls for annual administration, notably from age 65."
+          },
+          "minimumIntervals": null,
+          "booster": {
+            "fr": "La protection est réévaluée à chaque saison; le calendrier prévoit une dose annuelle.",
+            "en": "Protection is reassessed each season; the schedule provides for an annual dose."
+          }
+        },
+        {
+          "population": {
+            "fr": "Personnes de 65 ans et plus admissibles aux vaccins améliorés",
+            "en": "People aged 65 and over eligible for enhanced vaccines"
+          },
+          "doses": "1 dose par saison",
+          "route": "IM",
+          "schedule": {
+            "fr": "Dans le programme gratuit, Fluad et Fluzone Haute dose sont destinés aux résidents de 65 ans et plus en CHSLD, en maison des aînés ou en RI-SAPA, ainsi qu'aux personnes de 75 ans et plus.",
+            "en": "Within the free program, Fluad and Fluzone High-Dose target residents aged 65 and over in long-term care, seniors' homes or RI-SAPA, and people aged 75 and over."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un vaccin contenant un composant identique. L'anaphylaxie aux œufs ne constitue plus une contre-indication aux vaccins antigrippaux.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a vaccine with an identical component. Egg anaphylaxis is no longer a contraindication to influenza vaccines."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Syndrome oculorespiratoire avec symptômes respiratoires graves lors d'une vaccination antigrippale : revacciner après avoir pesé les risques et les bénéfices.",
+          "en": "Oculorespiratory syndrome with severe respiratory symptoms after an earlier influenza shot: revaccinate only after weighing risks and benefits."
+        },
+        {
+          "fr": "Syndrome de Guillain-Barré survenu dans les 6 semaines suivant une vaccination antigrippale : mieux vaut éviter une nouvelle dose.",
+          "en": "Guillain-Barré syndrome within 6 weeks of an influenza vaccination: a further dose is best avoided."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Les vaccins injectables contre l'influenza saisonnière s'échangent librement entre eux. Faute de données sur l'échange avec le vaccin intranasal, le même produit est préféré pour amorcer la primovaccination avant 9 ans, sans retarder la vaccination si le produit déjà donné n'est pas connu.",
+        "en": "Seasonal injectable influenza vaccines are interchangeable. Without data on exchanging them with the intranasal vaccine, the same product is preferred to start a primary series before age 9, but vaccination is not delayed when the earlier product is unknown."
+      },
+      "pregnancyLactation": {
+        "fr": "L'injection peut être faite à n'importe quel stade de la grossesse. Les personnes enceintes en bonne santé sont admissibles gratuitement aux 2e et 3e trimestres, soit dès 13 semaines.",
+        "en": "The injection may be given at any stage of pregnancy. Healthy pregnant people are publicly funded in the second and third trimesters, from 13 weeks onward."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-11-26",
+      "sourceQuote": "Pour la saison 2026-2027, trois vaccins sont fournis gratuitement : Fluad pour certaines clientèles",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-inf-injectable",
+          "authority": "MSSS — PIQ",
+          "title": "Inf injectable : vaccin injectable contre l'influenza",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/inf-injectable-vaccin-injectable-contre-l-influenza/",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "inf-intranasal",
+      "piqCode": "Inf intranasal",
+      "name": {
+        "fr": "Vaccin intranasal vivant atténué contre l'influenza",
+        "en": "Live attenuated intranasal influenza vaccine"
+      },
+      "category": "seasonal-respiratory",
+      "vaccineType": "live-attenuated",
+      "commercialNames": [
+        "Flumist"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": false,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Aucune indication gratuite pour 2026-2027 : le produit n'est pas retenu par le programme public. Trois situations sont recommandées (R) chez les 2 à 17 ans et une est autorisée (A) chez les 2 à 59 ans en bonne santé.",
+          "en": "No publicly funded indication for 2026-2027: the product is not part of the public program. Three situations are recommended (R) for ages 2-17 and one is authorized (A) for healthy people aged 2-59."
+        }
+      },
+      "indications": [
+        {
+          "code": "R",
+          "population": {
+            "fr": "Enfants de 2 à 17 ans avec une condition à risque",
+            "en": "Children aged 2 to 17 with a risk condition"
+          },
+          "criteria": {
+            "fr": "Vise les atteintes cardiaques ou pulmonaires chroniques assez marquées pour exiger un suivi régulier ou une hospitalisation, divers états chroniques (diabète, obésité importante, troubles hépatiques, rénaux ou hématologiques) et les conditions qui réduisent la clairance des sécrétions ou favorisent l'aspiration.",
+            "en": "Covers chronic heart or lung disease severe enough to need regular follow-up or hospital care, various chronic conditions (diabetes, marked obesity, liver, kidney or blood disorders), and conditions that impair airway clearance or favour aspiration."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Enfants de 2 à 17 ans vivant avec une personne vulnérable",
+            "en": "Children aged 2 to 17 living with a vulnerable person"
+          },
+          "criteria": {
+            "fr": "Enfants partageant le domicile d'une personne à risque élevé de complications, selon la liste du vaccin injectable.",
+            "en": "Children sharing a home with someone at high risk of complications, per the injectable vaccine list."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Enfants de 2 à 17 ans de communautés éloignées",
+            "en": "Children aged 2 to 17 in remote communities"
+          },
+          "criteria": {
+            "fr": "Enfants vivant dans une communauté éloignée ou isolée, en priorisant ceux qui présentent un risque élevé de complications.",
+            "en": "Children in a remote or isolated community, prioritizing those at high risk of complications."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de 2 à 59 ans en bonne santé",
+            "en": "Healthy people aged 2 to 59"
+          },
+          "criteria": {
+            "fr": "Pour qui souhaite réduire sa probabilité de contracter la grippe ou de la transmettre.",
+            "en": "For anyone wanting to lower the chance of catching or spreading influenza."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants de 2 à 8 ans",
+            "en": "Children aged 2 to 8"
+          },
+          "doses": "2 doses la première saison",
+          "route": "Intranasale",
+          "schedule": {
+            "fr": "Vaporisateur unidose de 0,2 ml réparti dans les deux narines (une pulvérisation de chaque côté), donné en deux doses la première saison; la seconde dose est omise si l'enfant a déjà reçu au moins une dose d'un vaccin antigrippal trivalent ou quadrivalent.",
+            "en": "Single-dose 0.2 mL nasal sprayer delivered into both nostrils (one spray per side), given as two doses in the first season; omit the second dose if the child already received at least one trivalent or quadrivalent influenza vaccine dose."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé et minimal de 4 semaines entre les deux doses.",
+            "en": "Recommended and minimum interval of 4 weeks between the two doses."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 9 à 59 ans",
+            "en": "People aged 9 to 59"
+          },
+          "doses": "1 dose",
+          "route": "Intranasale",
+          "schedule": {
+            "fr": "Une seule vaporisation dans chaque narine, sans précision additionnelle au calendrier.",
+            "en": "A single spray into each nostril; the schedule adds no further detail."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un vaccin contenant un composant identique. L'anaphylaxie aux œufs ne constitue plus une contre-indication aux vaccins antigrippaux.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a vaccine with an identical component. Egg anaphylaxis is no longer a contraindication to influenza vaccines."
+        },
+        {
+          "fr": "Immunodépression, grossesse, asthme grave ou respiration sifflante active ayant requis une intervention médicale dans les 7 jours précédents.",
+          "en": "Immunocompromise, pregnancy, severe asthma, or active wheezing needing medical care in the previous 7 days."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Sécrétions nasales abondantes : préférer le vaccin injectable ou attendre la fin du symptôme.",
+          "en": "Copious nasal secretions: prefer the injectable vaccine or wait until the symptom resolves."
+        },
+        {
+          "fr": "Asthme non grave ou autre trouble chronique chez l'adulte : les données sont jugées insuffisantes pour recommander ce produit.",
+          "en": "Non-severe asthma or another chronic condition in adults: evidence is judged insufficient to recommend this product."
+        },
+        {
+          "fr": "Contact étroit avec une personne très gravement immunodéprimée, en raison d'un risque théorique de transmission pendant 2 semaines; utiliser alors le vaccin injectable.",
+          "en": "Close contact with a severely immunocompromised person, because of a theoretical transmission risk for 2 weeks; use the injectable vaccine instead."
+        },
+        {
+          "fr": "Prise d'acide acétylsalicylique : privilégier le vaccin injectable.",
+          "en": "Acetylsalicylic acid use: favour the injectable vaccine."
+        },
+        {
+          "fr": "Syndrome oculorespiratoire grave ou syndrome de Guillain-Barré dans les 6 semaines suivant une vaccination antigrippale : évaluer avant de revacciner.",
+          "en": "Severe oculorespiratory syndrome or Guillain-Barré syndrome within 6 weeks of an influenza shot: assess before revaccinating."
+        },
+        {
+          "fr": "Antiviraux antigrippaux (oseltamivir, zanamivir, amantadine) : cesser au moins 2 jours avant Flumist et éviter pendant les 2 semaines suivant l'administration, sauf indication médicale contraire.",
+          "en": "Anti-influenza antivirals (oseltamivir, zanamivir, amantadine): stop at least 2 days before Flumist and avoid for 2 weeks after administration unless medically indicated."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Les données manquent pour échanger ce produit avec un vaccin injectable. Le même vaccin est donc préféré avant 9 ans, sans toutefois reporter la vaccination si le produit antérieur est inconnu ou indisponible.",
+        "en": "Data are lacking to exchange this product with an injectable vaccine. The same vaccine is therefore preferred before age 9, without delaying vaccination when the earlier product is unknown or unavailable."
+      },
+      "pregnancyLactation": {
+        "fr": "La grossesse figure parmi les contre-indications; le vaccin injectable est alors utilisé.",
+        "en": "Pregnancy is listed as a contraindication; the injectable vaccine is used instead."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-09-24",
+      "sourceQuote": "Cette année, le Flumist n’est pas disponible pour l’application du programme public de vaccination.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-inf-intranasal",
+          "authority": "MSSS — PIQ",
+          "title": "Inf intranasal : vaccin intranasal contre l'influenza",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/inf-intranasal-vaccin-intranasal-contre-l-influenza/",
+          "publishedDate": "2026-09-24",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "inf-aviaire-h5n1",
+      "piqCode": "Inf aviaire A(H5N1)",
+      "name": {
+        "fr": "Vaccin injectable contre l'influenza aviaire A(H5N1)",
+        "en": "Injectable avian influenza A(H5N1) vaccine"
+      },
+      "category": "high-risk-occupational",
+      "vaccineType": "inactivated",
+      "commercialNames": [
+        "Arepanrix H5N1"
+      ],
+      "availableInCanada": false,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Deux indications gratuites (G) visent exclusivement des travailleurs exposés au virus ou à des animaux infectés. Aucune indication recommandée (R) ni autorisée (A) n'est prévue. Le produit n'est plus distribué au pays depuis mars 2026.",
+          "en": "Two publicly funded indications (G) target only workers exposed to the virus or infected animals. No recommended (R) or authorized (A) indication exists. The product has not been distributed in Canada since March 2026."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Travailleurs fortement exposés au virus A(H5N1)",
+            "en": "Workers heavily exposed to A(H5N1) virus"
+          },
+          "criteria": {
+            "fr": "Personnel manipulant le virus vivant en culture ou en production vaccinale, vétérinaires et techniciens pratiquant des nécropsies d'oiseaux possiblement infectés, personnel de laboratoire traitant un grand volume de carcasses, équipes intervenant de façon répétée dans les élevages touchés et personnel des centres de réhabilitation de la faune.",
+            "en": "Staff handling live virus in culture or vaccine production, veterinarians and technicians performing necropsies on possibly infected birds, laboratory staff processing large volumes of carcasses, teams repeatedly responding in affected farms, and wildlife rehabilitation staff."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Travailleurs avec contacts répétés évalués à risque",
+            "en": "Workers with repeated contact deemed at risk"
+          },
+          "criteria": {
+            "fr": "Personnes ayant des contacts étroits ou prolongés et répétés avec des animaux ou des échantillons possiblement infectés, selon l'évaluation du risque des autorités de santé publique.",
+            "en": "People with repeated close or prolonged contact with possibly infected animals or samples, as assessed by public health authorities."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants et adolescents de 6 mois à 17 ans",
+            "en": "Children and adolescents aged 6 months to 17 years"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux injections intramusculaires de 0,25 ml d’Arepanrix H5N1 après reconstitution et mélange par inversion.",
+            "en": "Two 0.25 mL intramuscular injections of Arepanrix H5N1 after reconstitution and gentle mixing by inversion."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 2 mois; intervalle minimal de 21 jours.",
+            "en": "Recommended interval of 2 months; minimum interval of 21 days."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Adultes de 18 ans et plus",
+            "en": "Adults aged 18 and over"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux injections intramusculaires de 0,5 ml. Le vaccin reconstitué se conserve au plus 24 heures et doit être mélangé par inversion avant chaque prélèvement.",
+            "en": "Two 0.5 mL intramuscular injections. Reconstituted vaccine keeps for at most 24 hours and must be mixed by inversion before each withdrawal."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 2 mois; intervalle minimal de 21 jours.",
+            "en": "Recommended interval of 2 months; minimum interval of 21 days."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un vaccin contenant un composant identique; l'allergie aux œufs ne constitue pas une contre-indication.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a vaccine with an identical component; egg allergy is not a contraindication."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Syndrome oculorespiratoire avec symptômes respiratoires graves après une vaccination antigrippale saisonnière ou pandémique : revacciner après évaluation.",
+          "en": "Oculorespiratory syndrome with severe respiratory symptoms after seasonal or pandemic influenza vaccination: revaccinate after assessment."
+        },
+        {
+          "fr": "Syndrome de Guillain-Barré dans les 6 semaines suivant une vaccination antigrippale : mieux vaut éviter une nouvelle dose.",
+          "en": "Guillain-Barré syndrome within 6 weeks of influenza vaccination: a further dose is best avoided."
+        },
+        {
+          "fr": "Grossesse : les données propres à ce vaccin sont insuffisantes, bien qu'aucun risque accru n'ait été observé avec les vaccins antigrippaux en général.",
+          "en": "Pregnancy: product-specific data are insufficient, although no increased risk has been seen with influenza vaccines in general."
+        },
+        {
+          "fr": "Le produit n'est plus distribué au Canada depuis mars 2026 et la page PIQ n'est plus mise à jour.",
+          "en": "The product has not been distributed in Canada since March 2026 and the PIQ page is no longer updated."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "Faute de données suffisantes, la vaccination n'est pas recommandée pendant la grossesse : si une grossesse débute en cours de série, la dose manquante est remise après l'accouchement.",
+        "en": "With insufficient data, vaccination is not recommended during pregnancy: if pregnancy begins mid-series, the remaining dose is given after delivery."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [],
+      "piqUpdatedDate": "2025-07-17",
+      "sourceQuote": "Ce vaccin n’est pas disponible au Canada depuis mars 2026.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-inf-aviaire-h5n1",
+          "authority": "MSSS — PIQ",
+          "title": "Inf aviaire A(H5N1) : vaccin injectable contre l'influenza aviaire A(H5N1)",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/inf-aviaire-a-h5n1-vaccin-injectable-contre-influenza-aviaire-a-h5n1/",
+          "publishedDate": "2025-07-17",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "covid-19",
+      "piqCode": "COVID-19",
+      "name": {
+        "fr": "Vaccins contre la COVID-19",
+        "en": "COVID-19 vaccines"
+      },
+      "category": "seasonal-respiratory",
+      "vaccineType": "mrna",
+      "commercialNames": [
+        "Comirnaty",
+        "Spikevax",
+        "Nuvaxovid"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Gratuit (G) pour les résidents de milieux d'hébergement collectif, les 75 ans et plus, les 6 mois à 74 ans immunodéprimés ou atteints d'une maladie chronique ciblée, les 18 ans et plus de communautés isolées, les personnes enceintes, les travailleurs de la santé et les 65 à 74 ans en santé. Aucune indication recommandée (R); autorisé (A) dès 6 mois pour qui veut réduire son risque.",
+          "en": "Free (G) for residents of collective care settings, people 75 and over, ages 6 months to 74 who are immunocompromised or have a listed chronic disease, adults 18 and over in isolated communities, pregnant people, health workers, and healthy adults 65-74. No recommended (R) indication; authorized (A) from 6 months for anyone wanting to lower their risk."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Groupes à risque de complications, dès 6 mois",
+            "en": "Groups at risk of complications, from 6 months"
+          },
+          "criteria": {
+            "fr": "Résidents de tout âge en CHSLD, maison des aînés ou RI-SAPA, et en RPA ou autre milieu collectif comptant une forte proportion d'aînés. Personnes de 75 ans et plus. Personnes de 6 mois à 74 ans immunodéprimées, dialysées ou vivant avec une atteinte cardiaque ou pulmonaire chronique, un diabète ou autre état chronique, un cancer ou un trouble réduisant la clairance des sécrétions. Adultes de 18 ans et plus de communautés isolées, personnes enceintes et travailleurs de la santé.",
+            "en": "Residents of any age in long-term care, seniors' homes or RI-SAPA, and in private seniors' residences or other collective settings with many frail elders. People 75 and over. Ages 6 months to 74 who are immunocompromised, dialysed, or living with chronic heart or lung disease, diabetes or another chronic state, cancer, or impaired airway clearance. Adults 18 and over in isolated communities, pregnant people, and health workers."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Adultes de 65 à 74 ans en bonne santé",
+            "en": "Healthy adults aged 65 to 74"
+          },
+          "criteria": {
+            "fr": "Le vaccin est offert sans frais à ce groupe au cours de la campagne.",
+            "en": "The vaccine is offered at no charge to this group during the campaign."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de 6 mois et plus",
+            "en": "People aged 6 months and over"
+          },
+          "criteria": {
+            "fr": "Pour qui souhaite réduire son risque de complications liées à la COVID-19, sans autre indication.",
+            "en": "For anyone wanting to reduce the risk of COVID-19 complications, with no other indication."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants de 6 mois à 4 ans (sans immunodépression ni dialyse)",
+            "en": "Children aged 6 months to 4 years (not immunocompromised or on dialysis)"
+          },
+          "doses": "1 ou 2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Spikevax 25 µg (0,10 mg/ml) : 0,25 ml par voie intramusculaire. Administrer 2 doses en l'absence de dose antérieure, 1 dose si 1 dose a déjà été reçue, ou 1 dose de rappel saisonnière si 2 doses ou plus ont déjà été reçues.",
+            "en": "Spikevax 25 µg (0.10 mg/mL): 0.25 mL intramuscularly. Give 2 doses if previously unvaccinated, 1 dose after 1 prior dose, or 1 seasonal booster dose if 2 or more doses were previously given."
+          },
+          "minimumIntervals": {
+            "fr": "8 semaines ou plus entre les 1re et 2e doses (minimal 21 jours); 6 mois ou plus depuis la dernière dose après ≥ 2 doses antérieures (minimal 3 mois).",
+            "en": "8 weeks or more between doses 1 and 2 (minimum 21 days); 6 months or more since the last dose when ≥ 2 prior doses were received (minimum 3 months)."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Enfants de 6 mois à 4 ans immunodéprimés ou dialysés",
+            "en": "Immunocompromised or dialysed children aged 6 months to 4 years"
+          },
+          "doses": "1 à 3 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Spikevax 25 µg (0,10 mg/ml) : 0,25 ml par voie intramusculaire. Administrer 3 doses si aucune dose antérieure, 2 doses si 1 dose reçue, 1 dose si 2 doses reçues, ou 1 dose après 3 doses antérieures ou plus.",
+            "en": "Spikevax 25 µg (0.10 mg/mL): 0.25 mL intramuscularly. Give 3 doses if 0 prior doses, 2 doses if 1 prior dose, 1 dose if 2 prior doses, or 1 dose after 3 or more prior doses."
+          },
+          "minimumIntervals": {
+            "fr": "4 semaines entre les 1re et 2e doses (minimal 21 jours), 4 semaines ou plus entre les 2e et 3e doses (minimal 4 semaines), puis 6 mois ou plus après ≥ 3 doses (minimal 3 mois).",
+            "en": "4 weeks between doses 1 and 2 (minimum 21 days), 4 weeks or more between doses 2 and 3 (minimum 4 weeks), then 6 months or more after ≥ 3 doses (minimum 3 months)."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Enfants de 5 à 11 ans",
+            "en": "Children aged 5 to 11 years"
+          },
+          "doses": "1 dose (2 doses si immunodéprimé ou dialysé non vacciné)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Spikevax 25 µg (0,10 mg/ml) : 0,25 ml par voie intramusculaire. Ne jamais utiliser Comirnaty 30 µg ni Nuvaxovid avant 12 ans. Administrer 2 doses aux enfants immunodéprimés ou dialysés jamais vaccinés.",
+            "en": "Spikevax 25 µg (0.10 mg/mL): 0.25 mL intramuscularly. Never administer Comirnaty 30 µg or Nuvaxovid under age 12. Give 2 doses to previously unvaccinated immunocompromised or dialysed children."
+          },
+          "minimumIntervals": {
+            "fr": "6 mois ou plus depuis la dernière dose (minimal 3 mois); 4 semaines entre les 2 doses en cas d’immunodépression ou de dialyse sans vaccination antérieure (minimal 21 jours).",
+            "en": "6 months or more since the last dose (minimum 3 months); 4 weeks between doses for unvaccinated immunocompromised or dialysed children (minimum 21 days)."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 12 ans et plus",
+            "en": "People aged 12 years and older"
+          },
+          "doses": "1 dose par campagne",
+          "route": "IM",
+          "schedule": {
+            "fr": "Comirnaty 30 µg à 0,3 ml, Nuvaxovid à 0,5 ml ou Spikevax 50 µg à 0,5 ml par voie intramusculaire.",
+            "en": "Comirnaty 30 µg at 0.3 mL, Nuvaxovid at 0.5 mL, or Spikevax 50 µg at 0.5 mL intramuscularly."
+          },
+          "minimumIntervals": {
+            "fr": "6 mois ou plus depuis la dernière dose reçue (minimal 3 mois).",
+            "en": "6 months or more since the last dose received (minimum 3 months)."
+          },
+          "booster": {
+            "fr": "Des campagnes saisonnières emploient les formulations mises à jour pour les souches circulantes.",
+            "en": "Seasonal campaigns use formulations updated for circulating strains."
+          }
+        },
+        {
+          "population": {
+            "fr": "Personnes de 12 ans et plus immunodéprimées ou dialysées jamais vaccinées",
+            "en": "Previously unvaccinated immunocompromised or dialysed people aged 12 years and older"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Comirnaty 30 µg à 0,3 ml, Nuvaxovid à 0,5 ml ou Spikevax 50 µg à 0,5 ml par voie intramusculaire. Une revaccination est également recommandée 3 à 6 mois après une GCSH ou une thérapie CAR-T, quel que soit l’historique antérieur.",
+            "en": "Comirnaty 30 µg at 0.3 mL, Nuvaxovid at 0.5 mL, or Spikevax 50 µg at 0.5 mL intramuscularly. Revaccination is also recommended 3 to 6 months after HSCT or CAR-T therapy regardless of prior COVID-19 doses."
+          },
+          "minimumIntervals": {
+            "fr": "4 semaines entre les deux doses (minimal 21 jours).",
+            "en": "4 weeks between both doses (minimum 21 days)."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie à une dose antérieure ou à un composant : polyéthylèneglycol ou trométamol pour les vaccins à ARNm, polysorbate pour le vaccin à protéine recombinante.",
+          "en": "Anaphylaxis to a previous dose or component: polyethylene glycol or trometamol for mRNA vaccines, polysorbate for the recombinant protein vaccine."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Allergie immédiate non anaphylactique après un vaccin COVID-19 : garder la personne sous observation 30 minutes.",
+          "en": "Immediate non-anaphylactic allergy after a COVID-19 vaccine: keep the person under observation for 30 minutes."
+        },
+        {
+          "fr": "Antécédent de syndrome inflammatoire multisystémique : attendre la guérison puis au moins 90 jours avant de vacciner.",
+          "en": "History of multisystem inflammatory syndrome: wait for recovery and at least 90 days before vaccinating."
+        },
+        {
+          "fr": "Myocardite ou péricardite confirmée dans les 28 jours suivant une dose : décision individualisée après discussion; au moins 90 jours et résolution de l'atteinte sont exigés avant une nouvelle dose.",
+          "en": "Confirmed myocarditis or pericarditis within 28 days of a dose: individualized decision after discussion; at least 90 days and resolution of the injury are required before another dose."
+        },
+        {
+          "fr": "Syndrome de Guillain-Barré dans les 6 semaines suivant un vaccin COVID-19 : revacciner après avis du spécialiste traitant.",
+          "en": "Guillain-Barré syndrome within 6 weeks of a COVID-19 vaccine: revaccinate after advice from the treating specialist."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Le même produit devrait servir pour la série primaire. Si le produit antérieur est inconnu ou indisponible, la série est complétée avec le vaccin disponible, en respectant la dose selon l'âge et l'intervalle minimal.",
+        "en": "The same product should be used for the primary series. If the earlier product is unknown or unavailable, complete the series with the available vaccine while respecting the age-based dose and minimum interval."
+      },
+      "pregnancyLactation": {
+        "fr": "Les personnes enceintes font partie des groupes visés par la gratuité et peuvent être vaccinées pendant la grossesse.",
+        "en": "Pregnant people are among the publicly funded groups and may be vaccinated during pregnancy."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-09-24",
+      "sourceQuote": "Une personne ciblée par la vaccination ne devrait pas recevoir plus de 1 dose par campagne de vaccination",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-covid-19",
+          "authority": "MSSS — PIQ",
+          "title": "COVID-19 : vaccins contre la COVID-19",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/covid-19-vaccins/",
+          "publishedDate": "2026-09-24",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "vrs",
+      "piqCode": "VRS",
+      "name": {
+        "fr": "Vaccins contre le virus respiratoire syncytial (VRS)",
+        "en": "Respiratory syncytial virus (RSV) vaccines"
+      },
+      "category": "seasonal-respiratory",
+      "vaccineType": "subunit-recombinant",
+      "commercialNames": [
+        "Arexvy",
+        "Abrysvo",
+        "mRESVIA"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Gratuit (G) pour les résidents de CHSLD, RI-SAPA et RPA ciblés, les 18 ans et plus greffés récents, et pendant un programme fédéral temporaire pour les 75 ans et plus admissibles à mRESVIA. Recommandé (R) dès 75 ans avec maladie chronique. Autorisé (A) dès 60 ans, de 18 à 59 ans à risque accru, et pendant la grossesse.",
+          "en": "Free (G) for targeted long-term care, RI-SAPA and seniors' residence residents, adults 18 and over with recent transplant, and under a temporary federal program for eligible people 75 and over receiving mRESVIA. Recommended (R) from 75 with chronic disease. Authorized (A) from 60, for ages 18-59 at increased risk, and in pregnancy."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Groupes à risque recevant un vaccin sous-unitaire du PQI",
+            "en": "Risk groups receiving a PQI subunit vaccine"
+          },
+          "criteria": {
+            "fr": "Résidents de 60 ans et plus en CHSLD, maison des aînés ou RI-SAPA, résidents de 75 ans et plus en RPA de catégories 3 et 4, et adultes de 18 ans et plus ayant reçu une GCSH ou une thérapie CAR-T dans les 2 dernières années, une greffe pulmonaire, ou qui en attendent une. Produit employé : Abrysvo ou Arexvy.",
+            "en": "Residents 60 and over in long-term care, seniors' homes or RI-SAPA, residents 75 and over in category 3-4 seniors' residences, and adults 18 and over who had a stem-cell transplant or CAR-T therapy in the past 2 years, a lung transplant, or await one. Products used: Abrysvo or Arexvy."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Programme pilote fédéral temporaire avec mRESVIA",
+            "en": "Temporary federal pilot program with mRESVIA"
+          },
+          "criteria": {
+            "fr": "Résidents de 75 ans et plus des RPA de catégories 1 et 2, ainsi que les personnes de 75 ans et plus vivant dans la communauté.",
+            "en": "Residents 75 and over in category 1-2 seniors' residences, and people 75 and over living in the community."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Personnes de 75 ans et plus avec maladie chronique",
+            "en": "People 75 and over with chronic disease"
+          },
+          "criteria": {
+            "fr": "Vaccination recommandée chez les aînés de 75 ans et plus porteurs d'une maladie chronique.",
+            "en": "Recommended for seniors 75 and over living with a chronic disease."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de 60 ans et plus",
+            "en": "People aged 60 and over"
+          },
+          "criteria": {
+            "fr": "Vaccination autorisée chez toute personne de 60 ans et plus, indépendamment des facteurs de risque.",
+            "en": "Authorized for anyone 60 and over, regardless of risk factors."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de 18 à 59 ans à risque accru",
+            "en": "People aged 18 to 59 at increased risk"
+          },
+          "criteria": {
+            "fr": "Vaccination autorisée chez les adultes de 18 à 59 ans plus susceptibles de complications liées au VRS.",
+            "en": "Authorized for adults 18 to 59 who are more prone to RSV complications."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes enceintes de 32 à 36 semaines",
+            "en": "Pregnant people at 32 to 36 weeks"
+          },
+          "criteria": {
+            "fr": "Une dose d'Abrysvo entre la 32e et la 36e semaine de grossesse, peu importe la saison du VRS. Si le vaccin a déjà été reçu lors d'une grossesse antérieure, l'anticorps monoclonal est préféré pour les grossesses suivantes.",
+            "en": "One Abrysvo dose between 32 and 36 weeks of pregnancy, whatever the RSV season. If the vaccine was already given in an earlier pregnancy, the monoclonal antibody is preferred for later pregnancies."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Adultes de 18 ans et plus",
+            "en": "Adults aged 18 and over"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une injection intramusculaire du format unidose. Arexvy est homologué dès 50 ans, mais peut servir dès 18 ans après une GCSH, une thérapie CAR-T récente ou une greffe pulmonaire.",
+            "en": "One intramuscular injection of the single-dose format. Arexvy is approved from age 50 but may be used from 18 after a stem-cell transplant, recent CAR-T therapy or lung transplant."
+          },
+          "minimumIntervals": null,
+          "booster": {
+            "fr": "À ce jour, le calendrier ne prévoit aucune dose de rappel, peu importe le produit administré.",
+            "en": "No booster dose is recommended to date, whichever product was received."
+          }
+        },
+        {
+          "population": {
+            "fr": "Grossesse de 32 à 36 semaines",
+            "en": "Pregnancy at 32 to 36 weeks"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Employer Abrysvo. L'injection est idéalement faite avant la fin de la 36e semaine, mais demeure possible jusqu'à l'accouchement.",
+            "en": "Use Abrysvo. The injection is ideally given before the end of week 36 but remains possible until delivery."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un vaccin contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a vaccine with an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Évaluer les maladies aiguës modérées ou graves selon les règles générales de vaccinologie pratique avant d’injecter.",
+          "en": "Assess moderate or severe acute illness using general practical vaccinology rules before administering."
+        },
+        {
+          "fr": "Chez la personne enceinte, viser la fenêtre de 32 à 36 semaines pour Abrysvo (possible jusqu’à l’accouchement); si le vaccin a déjà été administré lors d’une grossesse précédente, privilégier un anticorps monoclonal anti-VRS chez les nouveau-nés suivants faute de données sur la revaccination.",
+          "en": "In pregnancy, target weeks 32 to 36 for Abrysvo (possible up to delivery); if Abrysvo was received in an earlier pregnancy, favour an RSV monoclonal antibody for subsequent newborns given lack of revaccination data."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "Abrysvo s'administre entre la 32e et la 36e semaine de grossesse; les autres produits ne sont pas retenus pour la grossesse sur cette page.",
+        "en": "Abrysvo is given between 32 and 36 weeks of pregnancy; the other products are not retained for pregnancy on this page."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-11-26",
+      "sourceQuote": "Vacciner les personnes âgées de 75 ans et plus avec maladies chroniques.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-vrs",
+          "authority": "MSSS — PIQ",
+          "title": "VRS : vaccin contre le virus respiratoire syncytial",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vrs-vaccin-contre-virus-respiratoire-syncytial/",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "zona-su",
+      "piqCode": "Zona-SU",
+      "name": {
+        "fr": "Vaccin sous-unitaire recombinant contre le zona",
+        "en": "Recombinant subunit zoster vaccine"
+      },
+      "category": "routine-adult",
+      "vaccineType": "subunit-recombinant",
+      "commercialNames": [
+        "Shingrix"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Gratuit (G) chez les personnes immunodéprimées de 18 ans et plus et chez toute personne de 71 ans et plus. Recommandé (R) dès 50 ans. Autorisé (A) de 18 à 49 ans en présence de conditions chroniques ciblées.",
+          "en": "Free (G) for immunocompromised people 18 and over and for everyone 71 and over. Recommended (R) from age 50. Authorized (A) for ages 18-49 with listed chronic conditions."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes immunodéprimées de 18 ans et plus",
+            "en": "Immunocompromised people aged 18 and over"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite chez les adultes dont le système immunitaire est affaibli, sans égard au type d'immunodépression en cause.",
+            "en": "Publicly funded for adults with weakened immunity, whatever the cause of the immunocompromise."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 71 ans et plus",
+            "en": "People aged 71 and over"
+          },
+          "criteria": {
+            "fr": "Le calendrier régulier québécois prévoit la vaccination gratuite à partir de 71 ans.",
+            "en": "The Quebec routine schedule provides free vaccination from age 71."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Personnes de 50 ans et plus",
+            "en": "People aged 50 and over"
+          },
+          "criteria": {
+            "fr": "Vaccination recommandée dès 50 ans, même sans condition particulière.",
+            "en": "Recommended from age 50, even without a specific condition."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de 18 à 49 ans avec condition chronique",
+            "en": "People aged 18 to 49 with a chronic condition"
+          },
+          "criteria": {
+            "fr": "Autorisé chez les 18 à 49 ans atteints d'arthrite rhumatoïde, de lupus érythémateux disséminé, de maladie intestinale inflammatoire, de MPOC ou d'asthme bronchique, de maladie rénale chronique ou de diabète insulinodépendant.",
+            "en": "Authorized for ages 18-49 with rheumatoid arthritis, systemic lupus erythematosus, inflammatory bowel disease, COPD or bronchial asthma, chronic kidney disease, or insulin-dependent diabetes."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Adultes de 18 ans et plus",
+            "en": "Adults aged 18 and over"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux injections intramusculaires. Chez les personnes immunodéprimées, l'intervalle recommandé le plus court est préféré et les deux doses sont idéalement données avant le début de l'immunosuppression.",
+            "en": "Two intramuscular injections. In immunocompromised people, the shortest recommended interval is preferred and both doses are ideally given before immunosuppression begins."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 2 à 12 mois; intervalle minimal de 4 semaines.",
+            "en": "Recommended interval of 2 to 12 months; minimum interval of 4 weeks."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un vaccin contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a vaccine with an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Antécédent de zona ophtalmique avec atteinte oculaire : attendre 12 mois depuis le début de l'épisode et 6 mois depuis la fin du traitement actif; informer du risque de récidive.",
+          "en": "Previous ophthalmic zoster with eye involvement: wait 12 months from onset and 6 months from the end of active treatment; inform about recurrence risk."
+        },
+        {
+          "fr": "Syndrome de Guillain-Barré dans les 6 semaines suivant une vaccination contre le zona : mieux vaut ne pas redonner le vaccin.",
+          "en": "Guillain-Barré syndrome within 6 weeks of a zoster vaccination: the vaccine is best not repeated."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "Le produit n'a pas été étudié pendant la grossesse ou l'allaitement; comme la vaccination n'est pas urgente, elle est reportée après cette période.",
+        "en": "The product has not been studied in pregnancy or breastfeeding; since vaccination is not urgent, it is deferred until afterward."
+      },
+      "relatedProtocolIds": [
+        "pl31-zona"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-01-29",
+      "sourceQuote": "Vacciner les personnes âgées de 71 ans et plus.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-zona-su",
+          "authority": "MSSS — PIQ",
+          "title": "Zona-SU : vaccin sous-unitaire contre le zona",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/zona-su-vaccin-sous-unitaire-contre-le-zona/",
+          "publishedDate": "2026-01-29",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "ha",
+      "piqCode": "HA",
+      "name": {
+        "fr": "Vaccin contre l'hépatite A",
+        "en": "Hepatitis A vaccine"
+      },
+      "category": "routine-adult",
+      "vaccineType": "inactivated",
+      "commercialNames": [
+        "Avaxim",
+        "Havrix",
+        "Vaqta"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Gratuit (G) pour le programme scolaire, les 9 à 17 ans non vaccinés, les 6 mois et plus avec maladie chronique du foie, plusieurs groupes exposés au VHA et la prophylaxie après exposition. Recommandé (R) pour certains voyageurs et travailleurs exposés; autorisé (A) pour les manipulateurs d'aliments et toute personne de 1 an et plus.",
+          "en": "Free (G) for the school program, unvaccinated youth aged 9-17, people 6 months and over with chronic liver disease, several groups exposed to HAV, and post-exposure prophylaxis. Recommended (R) for certain travellers and exposed workers; authorized (A) for food handlers and anyone aged 1 and over."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Élèves de 4e année du primaire",
+            "en": "Grade 4 primary school students"
+          },
+          "criteria": {
+            "fr": "Vaccination en milieu scolaire depuis l'année 2023-2024, offerte par le réseau des CISSS et CIUSSS.",
+            "en": "School-based vaccination since the 2023-2024 year, delivered by the CISSS and CIUSSS network."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Jeunes de 9 à 17 ans non vaccinés",
+            "en": "Youth aged 9 to 17 not previously vaccinated"
+          },
+          "criteria": {
+            "fr": "Rattrapage pour les jeunes qui n'ont pas reçu le vaccin en 4e année du primaire.",
+            "en": "Catch-up for youth who did not receive the vaccine in grade 4."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 6 mois et plus avec maladie du foie",
+            "en": "People 6 months and over with liver disease"
+          },
+          "criteria": {
+            "fr": "Porteurs des virus B ou C, cirrhose ou hépatopathie alcoolique, en raison du risque d'hépatite A fulminante.",
+            "en": "Carriers of hepatitis B or C, cirrhosis or alcoholic liver disease, because of the risk of fulminant hepatitis A."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 6 mois et plus exposées au VHA",
+            "en": "People 6 months and over exposed to HAV"
+          },
+          "criteria": {
+            "fr": "Hommes ayant des relations sexuelles avec des hommes, personnes consommant des drogues dans des conditions non hygiéniques, détenus provinciaux, membres de communautés en éclosion ou de forte prévalence, et contacts domiciliaires d'un enfant adopté arrivé depuis moins de 3 mois d'un pays de prévalence modérée à très élevée.",
+            "en": "Men who have sex with men, people using drugs under unhygienic conditions, provincial inmates, members of outbreak or high-prevalence communities, and household contacts of a child adopted less than 3 months ago from a moderate-to-very-high prevalence country."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Prophylaxie après exposition au VHA",
+            "en": "Post-exposure prophylaxis against HAV"
+          },
+          "criteria": {
+            "fr": "Une dose chez une personne non protégée de 6 mois et plus après une exposition significative, si 14 jours ou moins se sont écoulés depuis la dernière exposition.",
+            "en": "One dose for an unprotected person 6 months and over after significant exposure, when 14 days or less have passed since the last exposure."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs et travailleurs exposés au VHA",
+            "en": "Travellers and workers exposed to HAV"
+          },
+          "criteria": {
+            "fr": "Séjour, même improvisé, dans une région de prévalence modérée à très élevée; recherche sur le VHA ou production de vaccins; soins à des primates non humains en zoo ou en laboratoire; travail dans les eaux usées.",
+            "en": "Stays, even last-minute, in moderate-to-very-high prevalence regions; HAV research or vaccine production; care of non-human primates in zoos or laboratories; wastewater work."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes voulant éviter de transmettre l'hépatite A",
+            "en": "People wanting to avoid transmitting hepatitis A"
+          },
+          "criteria": {
+            "fr": "Notamment les manipulateurs d'aliments qui souhaitent réduire ce risque dans le cadre de leur travail.",
+            "en": "Notably food handlers who want to reduce that risk at work."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de 1 an et plus",
+            "en": "People aged 1 and over"
+          },
+          "criteria": {
+            "fr": "Pour qui souhaite réduire son risque de contracter l'hépatite A.",
+            "en": "For anyone wanting to reduce the risk of catching hepatitis A."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Adultes de 20 ans et plus",
+            "en": "Adults aged 20 and over"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Première dose de 1 ml d'Havrix, 1 ml de Vaqta ou 0,5 ml (160 U) d'Avaxim; seconde dose de 0,5 ml d'Havrix ou de Vaqta, ou 0,5 ml (80 U) d'Avaxim. Les personnes immunodéprimées reçoivent la même dose aux deux injections.",
+            "en": "First dose of 1 mL Havrix, 1 mL Vaqta or 0.5 mL (160 U) Avaxim; second dose of 0.5 mL Havrix or Vaqta, or 0.5 mL (80 U) Avaxim. Immunocompromised people receive the same dose for both injections."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 6 à 12 mois; intervalle minimal de 5 mois.",
+            "en": "Recommended interval of 6 to 12 months; minimum interval of 5 months."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 1 à 19 ans",
+            "en": "People aged 1 to 19"
+          },
+          "doses": "1 dose (2 si immunodéprimé)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose de 0,5 ml; une deuxième dose est ajoutée chez les jeunes dont l'immunité est affaiblie, qui vivent avec le VIH ou qui ont une hépatopathie ou une néphropathie chronique. Âge minimal de 6 mois.",
+            "en": "One 0.5 mL dose; a second dose is added for youth who are immunocompromised, HIV-positive, or have chronic liver or kidney disease. Minimum age 6 months."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle minimal de 5 mois pour la deuxième dose.",
+            "en": "Minimum interval of 5 months for the second dose."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un vaccin contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a vaccine with an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Les personnes immunodéprimées, infectées par le VIH ou atteintes d'une maladie hépatique ou rénale chronique peuvent répondre moins bien au vaccin.",
+          "en": "People who are immunocompromised, HIV-positive, or have chronic liver or kidney disease may respond less well to the vaccine."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Les vaccins offerts sont interchangeables pourvu que la posologie prévue pour chacun soit respectée.",
+        "en": "The available vaccines are interchangeable provided each product's intended dose is respected."
+      },
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-06-30",
+      "sourceQuote": "La détection systématique des anticorps contre le VHA avant la vaccination n’est pas recommandée.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-ha",
+          "authority": "MSSS — PIQ",
+          "title": "HA : vaccin contre l'hépatite A",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hepatite-a-ha/",
+          "publishedDate": "2026-06-30",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "hb",
+      "piqCode": "HB",
+      "name": {
+        "fr": "Vaccin contre l'hépatite B",
+        "en": "Hepatitis B vaccine"
+      },
+      "category": "routine-adult",
+      "vaccineType": "inactivated",
+      "commercialNames": [
+        "Engerix-B",
+        "Recombivax HB"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Gratuit (G) pour la vaccination des nourrissons et des élèves de 3e secondaire, les moins de 18 ans à la première dose, une longue liste de groupes à risque et la prophylaxie après exposition. Recommandé (R) pour certains voyageurs et professions exposées au sang; autorisé (A) pour qui veut réduire son risque.",
+          "en": "Free (G) for infant and grade 9 vaccination, people under 18 at first dose, a long list of risk groups, and post-exposure prophylaxis. Recommended (R) for certain travellers and blood-exposed occupations; authorized (A) for anyone wanting to lower their risk."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Nourrissons et élèves de 3e secondaire",
+            "en": "Infants and grade 9 students"
+          },
+          "criteria": {
+            "fr": "Vaccination des nourrissons et des élèves en 3e année du secondaire par le réseau des CISSS et CIUSSS.",
+            "en": "Vaccination of infants and grade 9 students through the CISSS and CIUSSS network."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Jeunes de moins de 18 ans à la première dose",
+            "en": "Youth under 18 at first dose"
+          },
+          "criteria": {
+            "fr": "La gratuité s'applique au moment de la première dose, même si la série se termine après 18 ans.",
+            "en": "Funding applies at the time of the first dose, even if the series finishes after age 18."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes à risque accru d'hépatite B",
+            "en": "People at increased risk of hepatitis B"
+          },
+          "criteria": {
+            "fr": "Maladie chronique du foie, immunodépression incluant greffe de cellules souches, thérapie CAR-T, greffe d'organe, VIH ou déficit immunitaire congénital, dialyse rénale ou péritonéale, hémophilie et produits sanguins fréquents, HARSAH, partenaires multiples ou ITS récente, consommation de drogues par injection ou inhalation partagée, détention provinciale, contacts sexuels ou domiciliaires d'un porteur, fréquentation d'un service de garde avec un enfant infecté, études ou bénévolat exposant au sang, contacts d'un enfant adopté et communautés de forte prévalence.",
+            "en": "Chronic liver disease, immunocompromise including stem-cell transplant, CAR-T therapy, organ transplant, HIV or congenital immune deficiency, renal or peritoneal dialysis, haemophilia and frequent blood products, men who have sex with men, multiple partners or recent STI, injection or shared inhalation drug use, provincial detention, sexual or household contacts of a carrier, daycare attendance with an infected child, studies or volunteering with blood exposure, contacts of an adopted child, and high-prevalence communities."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Prophylaxie après exposition : vaccin et immunoglobulines",
+            "en": "Post-exposure prophylaxis: vaccine plus immunoglobulin"
+          },
+          "criteria": {
+            "fr": "Nouveau-nés dont la mère a eu une hépatite B aiguë au 3e trimestre, dont la mère est AgHBs positive, ou dont la mère a eu une hépatite aiguë après l'accouchement avec contagiosité possible; nouveau-nés de moins de 2 000 g de mère de statut inconnu; contacts sexuels récents d'un cas aigu; personnes vivant sous le même toit qu'un cas et exposées à son sang, par exemple par un rasoir ou une brosse à dents partagés; victimes d'agression sexuelle.",
+            "en": "Infants whose mother had acute hepatitis B in the third trimester, is HBsAg-positive, or had acute hepatitis after delivery with possible contagiousness; infants under 2 000 g born to a mother of unknown status; recent sexual contacts of an acute case; household members exposed to a case's blood, for instance through a shared razor or toothbrush; sexual assault victims."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Prophylaxie après exposition : vaccin avec ou sans immunoglobulines",
+            "en": "Post-exposure prophylaxis: vaccine with or without immunoglobulin"
+          },
+          "criteria": {
+            "fr": "Nouveau-nés de 2 000 g ou plus de mère de statut inconnu, avec recherche de l'AgHBs chez la mère; partenaires sexuels d'une personne porteuse chronique, qui reçoivent le vaccin seul, les immunoglobulines étant envisagées pour un nouveau partenaire exposé depuis moins de 14 jours.",
+            "en": "Infants of 2 000 g or more born to a mother of unknown status, with maternal HBsAg testing; sexual partners of a chronically infected person, who receive vaccine alone, with immunoglobulin considered for a new partner exposed within 14 days."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Exposition percutanée, muqueuse ou cutanée à du sang contaminé",
+            "en": "Percutaneous, mucosal or skin exposure to contaminated blood"
+          },
+          "criteria": {
+            "fr": "Personnes réceptives exposées à du sang possiblement infecté par le VHB, par piqûre d'aiguille ou morsure profonde saignante, par éclaboussure dans un œil, le nez ou la bouche, par relation sexuelle non protégée ou agression sexuelle, ou par une peau lésée; le vaccin est envisagé avec ou sans immunoglobulines.",
+            "en": "Susceptible people exposed to blood possibly infected with HBV through a needlestick or deep bleeding bite, a splash into the eye, nose or mouth, unprotected intercourse or sexual assault, or broken skin; vaccine is considered with or without immunoglobulin."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs et travailleurs exposés au sang",
+            "en": "Travellers and blood-exposed workers"
+          },
+          "criteria": {
+            "fr": "Séjour dans une région ciblée par le guide santé-voyage, exposition professionnelle au sang ou aux produits sanguins (certains travailleurs de la santé, policiers, pompiers, ambulanciers, embaumeurs, personnel des établissements pour déficients intellectuels) et recherche sur le VHB.",
+            "en": "Stays in regions flagged by the travel health guide, occupational exposure to blood or blood products (some health workers, police, firefighters, paramedics, embalmers, staff of intellectual-disability facilities), and HBV research."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de tout âge",
+            "en": "People of any age"
+          },
+          "criteria": {
+            "fr": "Pour qui souhaite réduire son risque de contracter l'hépatite B.",
+            "en": "For anyone wanting to reduce the risk of catching hepatitis B."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Nourrissons de moins de 1 an",
+            "en": "Infants under 1 year of age"
+          },
+          "doses": "3 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Trois doses de 0,5 ml d’Engerix-B ou de Recombivax HB (10 µg/ml) par voie intramusculaire. La première dose est recommandée à partir de 2 mois et la troisième à 1 an ou plus (toutefois valide si administrée avant).",
+            "en": "Three 0.5 mL intramuscular doses of Engerix-B or Recombivax HB (10 µg/mL). The first dose is recommended from 2 months of age and the third at age 1 year or older (still valid if given earlier)."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalles recommandés de 8 semaines entre les deux premières doses puis 5 mois avant la troisième; intervalle minimal de 4 semaines (8 semaines entre les 2e et 3e doses si la 3e est donnée avant 1 an).",
+            "en": "Recommended intervals of 8 weeks between the first two doses then 5 months before the third; minimum interval of 4 weeks (8 weeks between doses 2 and 3 if dose 3 is given before age 1)."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Adultes de 20 ans et plus",
+            "en": "Adults aged 20 and over"
+          },
+          "doses": "3 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Trois injections de 1 ml. Les personnes dont la réponse peut être sous-optimale reçoivent un schéma renforcé : 2 ml d'Engerix-B ou 1 ml de Recombivax HB 40 µg.",
+            "en": "Three 1 mL injections. People whose response may be suboptimal receive a reinforced schedule: 2 mL Engerix-B or 1 mL Recombivax HB 40 µg."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalles recommandés de 4 semaines entre les deux premières doses, puis de 5 mois ou plus avant la troisième; intervalle minimal de 4 semaines.",
+            "en": "Recommended intervals of 4 weeks between the first two doses, then 5 months or more before the third; minimum interval of 4 weeks."
+          },
+          "booster": {
+            "fr": "Aucune dose de rappel systématique n'est recommandée chez les personnes immunocompétentes.",
+            "en": "No routine booster is recommended for immunocompetent people."
+          }
+        },
+        {
+          "population": {
+            "fr": "Personnes de 1 à 19 ans",
+            "en": "People aged 1 to 19"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux doses de 0,5 ml, la seconde passant à 1 ml si elle est donnée à 20 ans ou plus. Le calendrier scolaire prévoit un intervalle de 60 mois après une dose isolée reçue en 4e année.",
+            "en": "Two 0.5 mL doses, the second increased to 1 mL if given at age 20 or later. The school schedule uses a 60-month interval after a single grade 4 dose."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 6 mois; intervalle minimal de 5 mois.",
+            "en": "Recommended interval of 6 months; minimum interval of 5 months."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un vaccin contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a vaccine with an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Une posologie augmentée est recommandée lorsque la réponse peut être insuffisante : immunodépression, VIH, maladie hépatique chronique, dialyse ou attente de dialyse, consommation régulière de drogues dures avec santé précaire.",
+          "en": "A higher dose is recommended when response may be insufficient: immunocompromise, HIV, chronic liver disease, dialysis or pending dialysis, and regular hard-drug use with precarious health."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Les vaccins disponibles sont interchangeables pourvu que la posologie de chacun soit respectée.",
+        "en": "The available vaccines are interchangeable provided each product's dosing is respected."
+      },
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [
+        "pl31-vih-post-exposition"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-11-26",
+      "sourceQuote": "Il est inoffensif de vacciner cette personne si son statut est inconnu.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-hb",
+          "authority": "MSSS — PIQ",
+          "title": "HB : vaccin contre l'hépatite B",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hb-vaccin-contre-l-hepatite-b/",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "hahb",
+      "piqCode": "HAHB",
+      "name": {
+        "fr": "Vaccin combiné contre l'hépatite A et l'hépatite B",
+        "en": "Combined hepatitis A and hepatitis B vaccine"
+      },
+      "category": "routine-adult",
+      "vaccineType": "inactivated",
+      "commercialNames": [
+        "Twinrix"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Gratuit (G) à 18 mois pour les enfants nés depuis le 1er juin 2019, lors de la mise à jour en 3e secondaire et chez les 6 mois et plus à risque pour les deux virus. Recommandé (R) quand les deux vaccins sont indiqués; autorisé (A) pour qui veut réduire son risque.",
+          "en": "Free (G) at 18 months for children born since June 1, 2019, at the grade 9 status update, and for people 6 months and over at risk for both viruses. Recommended (R) when both vaccines are indicated; authorized (A) for anyone wanting to lower their risk."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Enfants de 18 mois nés depuis le 1er juin 2019",
+            "en": "18-month-old children born since June 1, 2019"
+          },
+          "criteria": {
+            "fr": "Une dose au calendrier régulier de l'enfant, en remplacement du schéma séparé.",
+            "en": "One dose in the routine childhood schedule, replacing separate products."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Élèves de 3e secondaire",
+            "en": "Grade 9 students"
+          },
+          "criteria": {
+            "fr": "Offert lors de la mise à jour du statut vaccinal en 3e année du secondaire.",
+            "en": "Offered during the immunization status update in grade 9."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 6 mois et plus à risque pour les deux virus",
+            "en": "People 6 months and over at risk for both viruses"
+          },
+          "criteria": {
+            "fr": "Les indications de gratuité sont celles du vaccin HA et du vaccin HB; le produit combiné sert lorsque les deux s'appliquent.",
+            "en": "Funding criteria follow those of the HA and HB vaccines; the combined product is used when both apply."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Personnes ayant une indication pour HA et pour HB",
+            "en": "People with an indication for both HA and HB"
+          },
+          "criteria": {
+            "fr": "Vaccination recommandée lorsque les deux vaccins monovalents sont justifiés, afin de limiter le nombre d'injections.",
+            "en": "Recommended when both monovalent vaccines are warranted, to limit the number of injections."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de tout âge",
+            "en": "People of any age"
+          },
+          "criteria": {
+            "fr": "Pour qui souhaite réduire son risque de contracter les hépatites A et B.",
+            "en": "For anyone wanting to reduce the risk of catching hepatitis A and B."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Adultes de 20 ans et plus",
+            "en": "Adults aged 20 and over"
+          },
+          "doses": "3 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Trois injections de 1 ml. Pour une protection pré-voyage contre l'hépatite A, l'équivalent d'une dose adulte de vaccin HA doit être atteint avant le départ, soit une dose adulte de HA ou deux doses de HAHB.",
+            "en": "Three 1 mL injections. For pre-travel hepatitis A protection, the equivalent of one adult HA dose must be reached before departure: one adult HA dose or two HAHB doses."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalles minimaux de 4 semaines entre les deux premières doses et de 5 mois avant la troisième.",
+            "en": "Minimum intervals of 4 weeks between the first two doses and 5 months before the third."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 1 à 19 ans",
+            "en": "People aged 1 to 19"
+          },
+          "doses": "1 HAHB + 1 HB",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose de 0,5 ml de HAHB suivie d'une dose de vaccin HB, de préférence dans cet ordre. Une seule dose de HAHB suffit pour la protection contre l'hépatite A.",
+            "en": "One 0.5 mL HAHB dose followed by an HB dose, preferably in that order. A single HAHB dose suffices for hepatitis A protection."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 6 mois; intervalle minimal de 5 mois.",
+            "en": "Recommended interval of 6 months; minimum interval of 5 months."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un vaccin contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a vaccine with an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Ne pas utiliser le produit combiné chez les personnes immunodéprimées, infectées par le VIH, atteintes d'une maladie hépatique ou rénale chronique, dialysées ou en attente de dialyse, ni chez celles qui consomment régulièrement des drogues dures; employer les vaccins monovalents.",
+          "en": "Do not use the combined product in people who are immunocompromised, HIV-positive, have chronic liver or kidney disease, are on or awaiting dialysis, or regularly use hard drugs; use the monovalent vaccines."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Une série amorcée avec le vaccin HA ou HB peut se poursuivre avec le produit combiné, et inversement, si les calendriers sont respectés; noter que la teneur en antigène HA diffère entre les formats adulte et junior.",
+        "en": "A series started with the HA or HB vaccine may continue with the combined product, and vice versa, if schedules are respected; note that HA antigen content differs between adult and junior formats."
+      },
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-09-24",
+      "sourceQuote": "Une vaccination qui a été entreprise avec le vaccin HA ou le vaccin HB peut être poursuivie avec le vaccin HAHB",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-hahb",
+          "authority": "MSSS — PIQ",
+          "title": "HAHB : vaccin contre l'hépatite A et l'hépatite B",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hahb-vaccin-contre-l-hepatite-a-et-l-hepatite-b/",
+          "publishedDate": "2026-09-24",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "variole-mpox",
+      "piqCode": "Variole/mpox",
+      "name": {
+        "fr": "Vaccin non réplicatif contre la variole et la mpox",
+        "en": "Non-replicating smallpox and mpox vaccine"
+      },
+      "category": "high-risk-occupational",
+      "vaccineType": "live-attenuated",
+      "commercialNames": [
+        "Imvamune"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Trois indications gratuites (G) pour ce vaccin non réplicatif : groupes ciblés en préexposition (personnel de laboratoire à haut risque, certains hommes ayant des relations sexuelles avec d’autres hommes et travailleurs du sexe), voyageurs vers une zone africaine à transmission active, et prophylaxie après exposition. Aucune cote R ni A.",
+          "en": "Three publicly funded indications (G) for this non-replicating vaccine: pre-exposure priority groups (high-risk laboratory staff, eligible men who have sex with men and sex workers), travellers to African active-transmission areas, and post-exposure prophylaxis. No R or A grade."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Groupes prioritaires en préexposition (laboratoire, HARSAH et travail du sexe)",
+            "en": "Pre-exposure priority groups (laboratory, MSM, and sex workers)"
+          },
+          "criteria": {
+            "fr": "Personnel de laboratoire exposé à un orthopoxvirus réplicatif; hommes cis ou trans ayant (ou prévoyant) des contacts sexuels avec un homme autre qu’un partenaire régulier, lors d’événements sexuels ou en échange d’argent/biens; personnel ou bénévoles de ces lieux; travailleuses et travailleurs du sexe.",
+            "en": "Research laboratory staff exposed to a replicating orthopoxvirus; cis or trans men having (or expecting) sexual contact with a man other than a regular partner, at sexual venues/events or in exchange for money/goods; staff or volunteers at such venues; sex workers."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Voyageurs en zone de transmission active de mpox",
+            "en": "Travellers to areas of active mpox transmission"
+          },
+          "criteria": {
+            "fr": "Personnes se rendant dans un pays africain où la mpox circule activement, sur référence d'un professionnel en santé voyage, si elles prévoient des contacts sexuels avec des partenaires locaux, des contacts étroits et prolongés avec les populations touchées ou des soins directs à celles-ci.",
+            "en": "People travelling to an African country with active mpox transmission, referred by a travel health professional, if they plan sexual contact with local partners, close prolonged contact with affected populations, or direct care for them."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Prophylaxie après exposition à la mpox",
+            "en": "Post-exposure prophylaxis for mpox"
+          },
+          "criteria": {
+            "fr": "Personnes exposées de façon importante à un cas confirmé ou probable, ou dans un milieu à haut risque, idéalement dans les 4 jours et au plus tard 14 jours après la dernière exposition, selon l'avis des autorités de santé publique.",
+            "en": "People with high-risk contact with a confirmed or probable case, or in a high-risk setting, ideally within 4 days and no later than 14 days after the last exposure, as recommended by public health authorities."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Adultes de 18 ans et plus",
+            "en": "Adults aged 18 and over"
+          },
+          "doses": "2 doses",
+          "route": "SC",
+          "schedule": {
+            "fr": "Deux injections sous-cutanées de 0,5 ml. Le vaccin décongelé est utilisé immédiatement ou gardé de 2 à 8 °C pendant au plus 8 semaines, sans recongélation.",
+            "en": "Two 0.5 mL subcutaneous injections. Thawed vaccine is used immediately or kept at 2-8 °C for up to 8 weeks, without refreezing."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle minimal de 4 semaines entre les deux doses.",
+            "en": "Minimum interval of 4 weeks between the two doses."
+          },
+          "booster": {
+            "fr": "Une dose de rappel après 2 ans pour les travailleurs de laboratoire à haut risque d'orthopoxvirus réplicatif.",
+            "en": "One booster dose after 2 years for laboratory workers at high risk of replicating orthopoxvirus."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un vaccin contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a vaccine with an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Imvamune est un vaccin non réplicatif : il ne comporte pas le risque de dissémination virale d’un vaccin vivant réplicatif, mais n’est pas homologué avant 18 ans.",
+          "en": "Imvamune is a non-replicating vaccine: it avoids the viral dissemination risk of replicating live vaccines, though it is not authorized under age 18."
+        },
+        {
+          "fr": "Produit non autorisé chez les moins de 18 ans : la vaccination reste possible selon les mêmes indications, avec évaluation du rapport risques-bénéfices au cas par cas.",
+          "en": "Not authorized under age 18: vaccination remains possible under the same indications, with case-by-case risk-benefit assessment."
+        },
+        {
+          "fr": "Données très limitées pendant la grossesse, sans signal d'innocuité rapporté; les avantages et les risques sont évalués individuellement.",
+          "en": "Very limited pregnancy data with no reported safety signal; benefits and risks are assessed individually."
+        },
+        {
+          "fr": "Ne pas vacciner une personne qui présente déjà des symptômes compatibles avec la mpox; une infection antérieure confirmée semble protéger contre la réinfection.",
+          "en": "Do not vaccinate someone already showing mpox-compatible symptoms; confirmed prior infection appears to protect against reinfection."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "Les données sont rares, mais aucun enjeu d'innocuité n'a été signalé; la décision se prend au cas par cas en pesant les avantages et les risques.",
+        "en": "Data are scarce but no safety concern has been reported; the decision is made case by case, weighing benefits and risks."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-01-29",
+      "sourceQuote": "Actuellement, le vaccin est réservé aux personnes ciblées par les autorités de santé publique.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-variole-mpox",
+          "authority": "MSSS — PIQ",
+          "title": "Variole : vaccin contre la variole et la mpox (variole simienne)",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/variole-vaccin-contre-variole-et-contre-mpox-variole-simienne/",
+          "publishedDate": "2026-01-29",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "bcg",
+      "piqCode": "BCG",
+      "name": {
+        "fr": "Vaccin BCG contre la tuberculose",
+        "en": "BCG tuberculosis vaccine"
+      },
+      "category": "high-risk-occupational",
+      "vaccineType": "live-attenuated",
+      "commercialNames": [
+        "BCG lyophilisé avec glutamate (Japan BCG Laboratory)"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Gratuit (G) pour les nourrissons et enfants de communautés où la santé publique recommande l'intervention. Recommandé (R) de façon exceptionnelle chez des travailleurs exposés de manière répétée et chez les voyageurs de moins de 5 ans en séjour prolongé en zone de forte incidence. Aucune indication autorisée (A).",
+          "en": "Free (G) for infants and children in communities where public health recommends the intervention. Recommended (R) exceptionally for repeatedly exposed workers and for travellers under 5 on long stays in high-incidence areas. No authorized (A) indication."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Nourrissons et enfants de communautés ciblées",
+            "en": "Infants and children in targeted communities"
+          },
+          "criteria": {
+            "fr": "Enfants vivant dans une communauté où les autorités de santé publique recommandent la vaccination en raison d'une incidence élevée de tuberculose contagieuse.",
+            "en": "Children living in a community where public health authorities recommend vaccination because of high contagious tuberculosis incidence."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Travailleurs exposés de façon répétée",
+            "en": "Repeatedly exposed workers"
+          },
+          "criteria": {
+            "fr": "Notamment les professionnels de la santé et le personnel de laboratoire qui, de façon répétée, sont en contact avec des cas contagieux non traités ou mal traités, avec des cas pharmacorésistants, ou avec le bacille quand la protection est impossible; un expert doit être consulté.",
+            "en": "People, including health workers and laboratory staff, repeatedly exposed to untreated or poorly treated contagious cases, to drug-resistant cases, or to the bacillus when protective measures are impossible; expert advice required."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Voyageurs de moins de 5 ans en séjour prolongé",
+            "en": "Travellers under 5 on long stays"
+          },
+          "criteria": {
+            "fr": "Enfants de moins de 5 ans qui séjourneront 3 mois ou plus dans une région où l'incidence de la tuberculose atteint au moins 100 cas par 100 000 habitants.",
+            "en": "Children under 5 who will stay 3 months or more in a region where tuberculosis incidence reaches at least 100 cases per 100 000 population."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Nourrissons de moins de 1 an",
+            "en": "Infants under 1 year"
+          },
+          "doses": "1 dose",
+          "route": "ID",
+          "schedule": {
+            "fr": "Une injection intradermique de 0,05 ml sur la face externe du bras, au tiers supérieur du deltoïde, dès la naissance. Une papule bien délimitée doit apparaître immédiatement.",
+            "en": "One 0.05 mL intradermal injection on the outer upper arm over the deltoid, from birth. A well-demarcated papule must appear immediately."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 1 an et plus",
+            "en": "People aged 1 and over"
+          },
+          "doses": "1 dose",
+          "route": "ID",
+          "schedule": {
+            "fr": "Une injection intradermique de 0,1 ml au même site, avec la même vérification de la papule.",
+            "en": "One 0.1 mL intradermal injection at the same site, with the same papule check."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un vaccin contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a vaccine with an identical component."
+        },
+        {
+          "fr": "Immunodépression, infection par le VIH, affection cutanée étendue ou brûlures étendues, et antécédent de test cutané à la tuberculine positif.",
+          "en": "Immunocompromise, HIV infection, extensive skin disease or burns, and a previous positive tuberculin skin test."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Reporter la vaccination de la personne enceinte après l'accouchement, même si aucun effet nocif sur le fœtus n'a été observé.",
+          "en": "Defer vaccination of a pregnant person until after delivery, even though no harmful fetal effect has been observed."
+        },
+        {
+          "fr": "Ne pas administrer pendant un traitement antituberculeux, ces médicaments pouvant agir contre la souche vaccinale.",
+          "en": "Do not give during tuberculosis treatment, since those drugs may act against the vaccine strain."
+        },
+        {
+          "fr": "Consulter un médecin avant de vacciner un nourrisson de 6 mois ou moins dont la mère a reçu des agents biologiques comme un inhibiteur du TNF-α pendant la grossesse.",
+          "en": "Consult a physician before vaccinating an infant 6 months or younger whose mother received biologics such as a TNF-alpha inhibitor during pregnancy."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "La vaccination est reportée après l'accouchement.",
+        "en": "Vaccination is deferred until after delivery."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-11-26",
+      "sourceQuote": "Ce vaccin est distribué avec le Programme d’accès spécial de Santé Canada.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-bcg",
+          "authority": "MSSS — PIQ",
+          "title": "BCG : vaccin contre la tuberculose",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/tuberculose-bcg/",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "tct",
+      "piqCode": "TCT",
+      "name": {
+        "fr": "Test cutané à la tuberculine",
+        "en": "Tuberculin skin test"
+      },
+      "category": "diagnostic-tst",
+      "vaccineType": "diagnostic",
+      "commercialNames": [
+        "Tubersol"
+      ],
+      "availableInCanada": true,
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Deux indications gratuites (G) : dépistage d'une infection tuberculeuse chez des groupes ciblés et obtention d'une valeur de base chez les personnes qui pourraient être exposées plus tard. Aucune indication recommandée (R) ni autorisée (A) n'est prévue.",
+          "en": "Two publicly funded indications (G): screening for tuberculosis infection in targeted groups, and establishing a baseline in people who may be exposed later. No recommended (R) or authorized (A) indication exists."
+        }
+      },
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Dépistage d'une infection tuberculeuse",
+            "en": "Screening for tuberculosis infection"
+          },
+          "criteria": {
+            "fr": "Contacts d'un cas contagieux, personnes ciblées lors d'une éclosion, tests prescrits dans une investigation médicale, personnes à risque élevé ou très élevé de progression, enfants et adolescents de moins de 20 ans nés dans un pays de forte incidence, réfugiés de 20 à 50 ans de ces pays, personnes de tout âge ayant séjourné dans un tel pays avec une condition à risque, certains voyageurs, et travailleurs du Nunavik à partir d'un mois cumulatif.",
+            "en": "Contacts of a contagious case, people targeted during an outbreak, tests ordered in a medical investigation, people at high or very high risk of progression, children and teens under 20 born in a high-incidence country, refugees aged 20-50 from such countries, people of any age who lived there with a risk condition, certain travellers, and Nunavik workers from one cumulative month."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Établissement d'une valeur de base",
+            "en": "Establishing a baseline value"
+          },
+          "criteria": {
+            "fr": "Personnes susceptibles d'être exposées plus tard et pour qui le test pourrait être répété, notamment les travailleurs et stagiaires en soins aigus ou de longue durée, le personnel et les bénévoles réguliers des refuges, les techniciens de mycobactériologie, les travailleurs du Nunavik et les personnes y séjournant 3 mois ou plus. Un test en 2 étapes est alors requis.",
+            "en": "People likely to be exposed later for whom the test may be repeated, notably acute or long-term care workers and trainees, regular shelter staff and volunteers, mycobacteriology technicians, Nunavik workers and people staying there 3 months or more. A two-step test is then required."
+          }
+        }
+      ],
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Adultes et enfants de 6 mois et plus",
+            "en": "Adults and children aged 6 months and over"
+          },
+          "doses": "1 test (0,1 ml)",
+          "route": "ID",
+          "schedule": {
+            "fr": "Injection intradermique de 0,1 ml sur la face antérieure moyenne de l'avant-bras ou la partie supérieure du dos. La lecture se fait entre 48 et 72 heures; hors de cette fenêtre, le test est repris. Un test en 2 étapes s'ajoute selon les critères (naissance au Canada en 1976 ou avant, vaccination BCG, exposition passée, séjour prolongé en zone de forte incidence).",
+            "en": "0.1 mL intradermal injection on the mid-anterior forearm or upper back. Reading occurs between 48 and 72 hours; outside that window the test is repeated. A two-step test is added per criteria (born in Canada in 1976 or earlier, BCG vaccination, past exposure, prolonged stay in a high-incidence area)."
+          },
+          "minimumIntervals": {
+            "fr": "Quatre semaines ou plus avant un vaccin vivant atténué injectable ou le vaccin antigrippal intranasal, ou administration le même jour.",
+            "en": "Four weeks or more before an injectable live vaccine or the intranasal influenza vaccine, or same-day administration."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure du même produit ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of the same product or of a product with an identical component."
+        },
+        {
+          "fr": "Antécédent de réaction locale grave à la tuberculine, comme une vésiculation, une ulcération ou une nécrose.",
+          "en": "History of a severe local tuberculin reaction such as blistering, ulceration or necrosis."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Le test n'est pas approprié chez une personne ayant un résultat positif documenté antérieur ou une tuberculose active, traitée ou non : il n'apporte pas d'information et une réaction locale importante est possible.",
+          "en": "The test is not appropriate for someone with a documented prior positive result or active tuberculosis, treated or not: it adds no information and a large local reaction is possible."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [],
+      "piqUpdatedDate": "2026-11-26",
+      "sourceQuote": "On ignore si le TCT est valide avant l’âge de 6 mois.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "piq-tct",
+          "authority": "MSSS — PIQ",
+          "title": "TCT : test cutané à la tuberculine",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vaccins-et-test-cutane-a-la-tuberculine/",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    }
+  ]
+}

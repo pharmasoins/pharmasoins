@@ -41,6 +41,7 @@ import {
   getClinicalEvidence,
   lookupDrugReference,
   lookupTravelDestination,
+  lookupPiqVaccine,
   searchClinicalKnowledge,
   listPharmasoinsProtocols,
   listDecisionTrees,
@@ -203,6 +204,7 @@ const READ_TOOLS = [
   "get_clinical_evidence",
   "lookup_drug_reference",
   "lookup_travel_destination",
+  "lookup_piq_vaccine",
   "list_decision_trees",
   "get_decision_tree",
   "semantic_clinical_search",
@@ -469,6 +471,28 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
     },
   }, async (input) => readCatalog(() => lookupTravelDestination(input)));
 
+  server.registerTool("lookup_piq_vaccine", {
+    description: "Look up official Quebec MSSS Protocole d'immunisation du Québec (PIQ) vaccine, immunoglobulin, and monoclonal antibody monographs by id, piqCode, query, commercial brand, Quebec coverage code (G=Gratuite/free, R=Recommandée, A=Autorisée), category, or freeOnly flag: indications, dosing schedules, routes, minimum intervals, contraindications, pregnancy/lactation, and PIQ citations. Automatically curated; not human verified.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      piqCode: z.string().max(60).optional(),
+      query: z.string().max(240).optional(),
+      coverageCode: z.enum(["G", "R", "A"]).optional(),
+      category: z.enum([
+        "routine-pediatric",
+        "routine-adult",
+        "seasonal-respiratory",
+        "travel",
+        "high-risk-occupational",
+        "immunoglobulin-mab",
+        "diagnostic-tst",
+      ]).optional(),
+      freeOnly: z.boolean().optional(),
+      limit: z.number().int().min(1).max(60).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupPiqVaccine(input)));
+
   server.registerTool("list_decision_trees", {
     description: "List structured Bill 67 / RAMQ clinical billing decision trees in the pharmasoins DKG context graph (Règles 30, 31, 32, 38, 10 and cessation pathways). Decision-tree data is automatically curated; not human verified and requires pharmacist verification at use time. Zero patient data.",
     inputSchema: {
@@ -487,7 +511,7 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
   }, async (input) => readCatalog(async () => (await getDecisionTree(input.id, input)) || { error: "Decision tree not found", id: input.id }));
 
   server.registerTool("semantic_clinical_search", {
-    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), clean-room clinical evidence (matchedClinicalEvidence), retail/travel drug references (matchedDrugReferences), country travel-health profiles (matchedTravelDestinations), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated; not human verified and requires pharmacist verification at use time. Never accepts patient-identifying information.",
+    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), clean-room clinical evidence (matchedClinicalEvidence), retail/travel drug references (matchedDrugReferences), country travel-health profiles (matchedTravelDestinations), Quebec PIQ vaccines & immunoglobulins (matchedPiqVaccines), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated; not human verified and requires pharmacist verification at use time. Never accepts patient-identifying information.",
     inputSchema: {
       query: z.string().max(600).optional(),
       motifs: z.array(z.string().max(120)).max(20).optional(),
@@ -681,6 +705,26 @@ const TRAVEL_DESTINATIONS_QUERY_SCHEMA = z.object({
   malariaRisk: z.enum(["none", "low-regional", "moderate-high"]).optional(),
   yellowFeverRequired: z.enum(["true", "false"]).optional(),
   popularOnly: z.enum(["true", "false"]).optional(),
+  limit: z.coerce.number().int().min(1).max(60).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const PIQ_VACCINES_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  piqCode: z.string().max(60).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  coverageCode: z.enum(["G", "R", "A"]).optional(),
+  category: z.enum([
+    "routine-pediatric",
+    "routine-adult",
+    "seasonal-respiratory",
+    "travel",
+    "high-risk-occupational",
+    "immunoglobulin-mab",
+    "diagnostic-tst",
+  ]).optional(),
+  freeOnly: z.enum(["true", "false"]).optional(),
   limit: z.coerce.number().int().min(1).max(60).optional(),
   language: z.enum(["fr", "en"]).optional(),
 });
@@ -1070,6 +1114,40 @@ function createApp() {
             malariaRisk: input.malariaRisk ?? "",
             yellowFeverRequired: input.yellowFeverRequired === undefined ? undefined : input.yellowFeverRequired === "true",
             popularOnly: input.popularOnly === "true",
+            limit: input.limit,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/piq-vaccines", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = PIQ_VACCINES_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+        const release = takeSlot();
+        try {
+          return await lookupPiqVaccine({
+            id: input.id ?? "",
+            piqCode: input.piqCode ?? "",
+            query: input.q ?? input.query ?? "",
+            coverageCode: input.coverageCode ?? "",
+            category: input.category ?? "",
+            freeOnly: input.freeOnly === "true",
             limit: input.limit,
             language,
           });

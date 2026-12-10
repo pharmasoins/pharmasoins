@@ -35,6 +35,7 @@ export function collectCitationUrls({ root = ROOT, includeCatalog = true } = {})
   const evidenceDir = path.join(root, 'protocols', 'clinical-evidence');
   const drugRefDir = path.join(root, 'protocols', 'drug-references');
   const travelDestDir = path.join(root, 'protocols', 'travel-destinations');
+  const piqVacDir = path.join(root, 'protocols', 'piq-vaccines');
 
   if (fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir).filter((f) => f.endsWith('.json')).sort();
@@ -109,6 +110,22 @@ export function collectCitationUrls({ root = ROOT, includeCatalog = true } = {})
         for (const cit of dest.citations ?? []) {
           const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
           addCitationSource(byUrl, cit?.url, `traveldest:${catId}/${destId}#${citId}`);
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(piqVacDir)) {
+    const files = fs.readdirSync(piqVacDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(piqVacDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-piq-vaccines-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      for (const vac of catalog.vaccines ?? []) {
+        const vacId = typeof vac?.id === 'string' && vac.id.trim() ? vac.id.trim() : 'vaccine';
+        for (const cit of vac.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `piqvaccine:${catId}/${vacId}#${citId}`);
         }
       }
     }

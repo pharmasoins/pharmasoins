@@ -130,7 +130,28 @@ const CLINICAL_SYNONYMS = [
   ['deprescription', 'deprescribing', 'sevrage', 'tapering', 'beers', 'stopp', 'benzodiazepine', 'lorazepam', 'zopiclone'],
   ['obesite', 'obesity', 'gestion poids', 'surpoids', 'liraglutide', 'tirzepatide', 'orlistat'],
   ['douleur chronique', 'chronic pain', 'opioide', 'opioid', 'morphine', 'hydromorphone', 'oxycodone', 'naloxone', 'gabapentine'],
-  ['vaccin', 'vaccination', 'immunisation', 'piq', 'gci', 'ccni', 'naci', 'vrs', 'rsv', 'pneumocoque', 'shingrix', 'vph', 'hpv', 'regle 42'],
+  {
+    triggers: ['vaccin', 'vaccins', 'vaccination', 'immunisation', 'immunization', 'piq', 'gci', 'ccni', 'naci', 'calendrier vaccinal', 'rattrapage vaccinal', 'regle 42'],
+    expand: ['vaccin', 'vaccins', 'vaccination', 'immunisation', 'immunization', 'piq', 'gci', 'ccni', 'naci', 'calendrier', 'rattrapage'],
+  },
+  {
+    triggers: ['shingrix', 'zona-su', 'vaccin zona', 'zoster vaccine'],
+    expand: ['shingrix', 'zona-su', 'zona', 'shingles', 'zoster'],
+  },
+  ['vrs', 'rsv', 'beyfortus', 'nirsevimab', 'ac-vrs', 'arexvy', 'abrysvo', 'mresvia'],
+  ['pneumocoque', 'pneumococcal', 'pneu-c', 'pneu-p', 'capvaxive', 'prevnar', 'vaxneuvance', 'pneumovax'],
+  ['vph', 'hpv', 'gardasil', 'papillome'],
+  ['meningocoque', 'meningococcal', 'men-b', 'men-c', 'men-c-acwy', 'men-c-c', 'bexsero', 'trumenba', 'menactra', 'menveo', 'nimenrix', 'menquadfi', 'neisvac'],
+  ['rro', 'rro-var', 'mmr', 'mmrv', 'rougeole', 'rubeole', 'oreillons', 'priorix', 'proquad'],
+  ['varicelle', 'varicella', 'varivax', 'varilrix', 'varig'],
+  ['rotavirus', 'rotarix', 'rotateq'],
+  ['dcat', 'tdap', 'tetanos', 'coqueluche', 'diphterie', 'pediacel', 'infanrix', 'adacel', 'boostrix', 'tig'],
+  ['hib', 'haemophilus', 'act-hib'],
+  ['fluzone', 'flulaval', 'flumist', 'fluad', 'flucelvax', 'fluviral', 'influvac', 'inf-injectable', 'inf-intranasal', 'arepanrix', 'h5n1'],
+  ['covid', 'covid-19', 'comirnaty', 'spikevax', 'nuvaxovid'],
+  ['imvamune', 'mpox', 'variole'],
+  ['tuberculine', 'tct', 'tubersol', 'bcg'],
+  ['immunoglobuline', 'immunoglobulines', 'hbig', 'varig', 'rig', 'tig'],
 ];
 
 const STOPWORDS = new Set([
@@ -498,6 +519,41 @@ function compactTravelDestinationForPrompt(td) {
   };
 }
 
+function compactPiqVaccineForPrompt(v) {
+  return {
+    id: scrubString(v.id || '', 80),
+    piqCode: scrubString(v.piqCode || v.id || '', 60),
+    name: scrubString(v.name || v.piqCode || v.id || '', 120),
+    ...(Array.isArray(v.commercialNames) && v.commercialNames.length ? {
+      commercialNames: v.commercialNames.slice(0, 5).map((b) => scrubString(b, 60)).filter(Boolean),
+    } : {}),
+    ...(Array.isArray(v.coverageCodes) && v.coverageCodes.length ? {
+      coverageCodes: v.coverageCodes.slice(0, 3).map((c) => scrubString(c, 8)).filter(Boolean),
+    } : {}),
+    ...(v.coverageSummary?.summary ? { coverageSummary: scrubString(v.coverageSummary.summary, 200) } : {}),
+    ...(Array.isArray(v.indications) && v.indications.length ? {
+      indications: v.indications.slice(0, 4).map((ind) => ({
+        code: scrubString(ind.code || '', 4),
+        population: scrubString(ind.population || '', 100),
+        criteria: scrubString(ind.criteria || '', 150),
+      })),
+    } : {}),
+    ...(Array.isArray(v.dosingSchedules) && v.dosingSchedules.length ? {
+      dosingSchedules: v.dosingSchedules.slice(0, 3).map((ds) => ({
+        population: scrubString(ds.population || '', 100),
+        doses: scrubString(ds.doses || '', 60),
+        route: scrubString(ds.route || '', 40),
+        schedule: scrubString(ds.schedule || '', 150),
+      })),
+    } : {}),
+    ...(Array.isArray(v.contraindications) && v.contraindications.length ? {
+      contraindications: v.contraindications.slice(0, 2).map((c) => scrubString(c, 130)).filter(Boolean),
+    } : {}),
+    ...(v.piqUpdatedDate ? { piqUpdatedDate: scrubString(v.piqUpdatedDate, 20) } : {}),
+    curationLabel: scrubString(v.curationLabel || CURATION_DEFAULT_LABEL, 120) || CURATION_DEFAULT_LABEL,
+  };
+}
+
 function compactGuidelineForPrompt(g) {
   return {
     id: scrubString(g.id || '', 80),
@@ -544,6 +600,7 @@ function buildVerifiedCitations(
   matchedClinicalEvidence = [],
   matchedDrugReferences = [],
   matchedTravelDestinations = [],
+  matchedPiqVaccines = [],
 ) {
   const citations = [];
   const seen = new Set();
@@ -689,6 +746,21 @@ function buildVerifiedCitations(
     }
   }
 
+  for (const pv of matchedPiqVaccines || []) {
+    const pvName = pv.name || pv.piqCode || pv.id || 'Vaccin PIQ';
+    for (const cite of pv.citations || []) {
+      pushCite({
+        id: cite.id ? `dkg-pv-${pv.id}-${cite.id}` : `dkg-pv-${pv.id}`,
+        title: cite.title,
+        authority: cite.authority,
+        url: cite.url,
+        whyRelevant: language === 'en'
+          ? `Official MSSS PIQ chapter for « ${pvName} ».`
+          : `Chapitre officiel du PIQ pour « ${pvName} ».`,
+      });
+    }
+  }
+
   return citations.slice(0, 6);
 }
 
@@ -700,6 +772,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
   const matchedClinicalEvidence = Array.isArray(data?.matchedClinicalEvidence) ? data.matchedClinicalEvidence : [];
   const matchedDrugReferences = Array.isArray(data?.matchedDrugReferences) ? data.matchedDrugReferences : [];
   const matchedTravelDestinations = Array.isArray(data?.matchedTravelDestinations) ? data.matchedTravelDestinations : [];
+  const matchedPiqVaccines = Array.isArray(data?.matchedPiqVaccines) ? data.matchedPiqVaccines : [];
   const matchedProfessionalActivities = Array.isArray(data?.matchedProfessionalActivities) ? data.matchedProfessionalActivities : [];
   const matchedPracticeQuestions = Array.isArray(data?.matchedPracticeQuestions) ? data.matchedPracticeQuestions : [];
   const catalogReferences = Array.isArray(data?.catalogReferences) ? data.catalogReferences : [];
@@ -711,6 +784,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     && !matchedClinicalEvidence.length
     && !matchedDrugReferences.length
     && !matchedTravelDestinations.length
+    && !matchedPiqVaccines.length
     && !matchedProfessionalActivities.length
     && !matchedPracticeQuestions.length
     && !catalogReferences.length
@@ -723,6 +797,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
   let detailedPromptEvidence = matchedClinicalEvidence.slice(0, 2).map(compactClinicalEvidenceForPrompt);
   let detailedPromptDrugRefs = matchedDrugReferences.slice(0, 2).map(compactDrugReferenceForPrompt);
   let detailedPromptTravelDests = matchedTravelDestinations.slice(0, 2).map(compactTravelDestinationForPrompt);
+  let detailedPromptPiqVaccines = matchedPiqVaccines.slice(0, 2).map(compactPiqVaccineForPrompt);
   let detailedPromptActivities = matchedProfessionalActivities.slice(0, 3).map(compactActivityForPrompt);
   let detailedPromptQuestions = matchedPracticeQuestions.slice(0, 3).map(compactQuestionForPrompt);
   let compactCatalog = catalogReferences.slice(0, 4).map((c) => ({
@@ -743,6 +818,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     ...(detailedPromptEvidence.length ? { clinicalEvidence: detailedPromptEvidence } : {}),
     ...(detailedPromptDrugRefs.length ? { drugReferences: detailedPromptDrugRefs } : {}),
     ...(detailedPromptTravelDests.length ? { travelDestinations: detailedPromptTravelDests } : {}),
+    ...(detailedPromptPiqVaccines.length ? { piqVaccines: detailedPromptPiqVaccines } : {}),
     ...(detailedPromptActivities.length ? { professionalActivities: detailedPromptActivities } : {}),
     ...(detailedPromptQuestions.length ? { practiceQuestions: detailedPromptQuestions } : {}),
     ...(compactCatalog.length ? { catalogReferences: compactCatalog } : {}),
@@ -769,6 +845,10 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
   }
   if (tooLarge() && detailedPromptDrugRefs.length > 1) {
     detailedPromptDrugRefs = [detailedPromptDrugRefs[0]];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptPiqVaccines.length > 1) {
+    detailedPromptPiqVaccines = [detailedPromptPiqVaccines[0]];
     promptBlock = buildPromptBlock();
   }
   if (tooLarge() && detailedPromptBilling.length > 1) {
@@ -883,6 +963,10 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     detailedPromptTravelDests = [];
     promptBlock = buildPromptBlock();
   }
+  if (tooLarge() && detailedPromptPiqVaccines.length > 0) {
+    detailedPromptPiqVaccines = [];
+    promptBlock = buildPromptBlock();
+  }
   if (tooLarge() && detailedPromptEvidence.length > 0) {
     detailedPromptEvidence = [];
     promptBlock = buildPromptBlock();
@@ -897,6 +981,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     matchedClinicalEvidence,
     matchedDrugReferences,
     matchedTravelDestinations,
+    matchedPiqVaccines,
   );
   const knowledgeMeta = {
     source: 'dkg-pharmasoins',
@@ -962,6 +1047,14 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
         malariaRisk: td.malariaRisk || 'none',
       })),
     } : {}),
+    ...(matchedPiqVaccines.length ? {
+      matchedPiqVaccines: matchedPiqVaccines.slice(0, 4).map((v) => ({
+        id: v.id,
+        piqCode: v.piqCode || v.id,
+        name: v.name || v.piqCode || v.id,
+        hasFree: Boolean(v.coverageSummary?.hasFree),
+      })),
+    } : {}),
     ...(matchedProfessionalActivities.length ? {
       matchedProfessionalActivities: matchedProfessionalActivities.slice(0, 4).map((a) => ({
         id: a.id,
@@ -976,6 +1069,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     clinicalEvidenceCount: matchedClinicalEvidence.length,
     drugReferenceCount: matchedDrugReferences.length,
     travelDestinationCount: matchedTravelDestinations.length,
+    piqVaccineCount: matchedPiqVaccines.length,
     professionalActivityCount: matchedProfessionalActivities.length,
     practiceQuestionCount: matchedPracticeQuestions.length,
     catalogCount: catalogReferences.length,

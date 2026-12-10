@@ -23,7 +23,7 @@ const SIGNAL_PATTERNS = [
   { name: 'altitude', re: /\b\d[\s\u00a0]?\d{3}\s*m\b/giu },
 ];
 
-const HIGH_RISK_TERMS_RE = /\b(?:pediatr|enfant|child|infant|nourrisson|grossesse|pregnan|allait|lactat|boxed|encadr|contraindic|contre-indic|g6pd|primaquine|mefloquine|fievre jaune|yellow fever|anaphyl|911|regle\s*(?:30|31|32|38|42)|malaria|paludisme|acetazolamide|loperamide|rifaximin|scopolamine|rabies|rage|azithromyc|doxycyclin|egfr|dfge|clcr|crcl)\b/i;
+const HIGH_RISK_TERMS_RE = /\b(?:pediatr|enfant|child|infant|nourrisson|grossesse|pregnan|allait|lactat|boxed|encadr|contraindic|contre-indic|g6pd|primaquine|mefloquine|fievre jaune|yellow fever|anaphyl|911|regle\s*(?:30|31|32|38|42)|malaria|paludisme|acetazolamide|loperamide|rifaximin|scopolamine|rabies|rage|azithromyc|doxycyclin|egfr|dfge|clcr|crcl|gratuite|recommandee|autorisee|live-attenuated|vivant|immunodepr|asplen|beyfortus|nirsevimab|shingrix|zona-su|pneu-c|men-b|vrs|vph|rro|varicelle)\b/i;
 
 function extractSignals(record) {
   const flat = JSON.stringify(record);
@@ -112,6 +112,7 @@ function recordsFromDoc(doc) {
   if (Array.isArray(doc?.items)) return { kind: 'clinical-evidence', list: doc.items };
   if (Array.isArray(doc?.entries)) return { kind: 'drug-references', list: doc.entries };
   if (Array.isArray(doc?.destinations)) return { kind: 'travel-destinations', list: doc.destinations };
+  if (Array.isArray(doc?.vaccines)) return { kind: 'piq-vaccines', list: doc.vaccines };
   return { kind: 'unknown', list: [] };
 }
 
@@ -205,6 +206,20 @@ export function prepareClinicalAuditPackets({
       mdLines.push(`- RequiredVaccines: ${JSON.stringify(item.record.requiredVaccines)} | YF: ${item.record.yellowFeverRequirement === null ? 'null' : item.record.yellowFeverRequirement?.en}`);
       mdLines.push(`- MalariaGuidance: ${item.record.malariaProphylaxisGuidance === null ? 'null' : item.record.malariaProphylaxisGuidance?.en}`);
       mdLines.push(`- AltitudeRisk: ${item.record.altitudeRisk === null ? 'null' : item.record.altitudeRisk?.en}`);
+    } else if (item.kind === 'piq-vaccines') {
+      mdLines.push(`- PIQ Code: ${item.record.piqCode} | Name: ${item.record.name?.fr} | Type: ${item.record.vaccineType} | AvailableCA: ${item.record.availableInCanada} | Updated: ${item.record.piqUpdatedDate ?? 'null'}`);
+      mdLines.push(`- CommercialNames: ${JSON.stringify(item.record.commercialNames ?? [])}`);
+      mdLines.push(`- CoverageSummary: G=${item.record.coverageSummary?.hasFree} R=${item.record.coverageSummary?.hasRecommended} A=${item.record.coverageSummary?.hasAuthorized} | ${item.record.coverageSummary?.summary?.fr}`);
+      for (const ind of item.record.indications ?? []) {
+        mdLines.push(`  - [${ind.code}] ${ind.population?.fr}: ${ind.criteria?.fr}`);
+      }
+      for (const ds of item.record.dosingSchedules ?? []) {
+        mdLines.push(`  - Dose (${ds.population?.fr}): ${ds.doses} | Route=${ds.route} | ${ds.schedule?.fr} | MinInt=${ds.minimumIntervals === null ? 'null' : ds.minimumIntervals?.fr}`);
+      }
+      for (const ci of (item.record.contraindications ?? []).slice(0, 3)) {
+        mdLines.push(`  - CI (FR): ${ci.fr}`);
+      }
+      mdLines.push(`- PregnancyLactation: ${item.record.pregnancyLactation === null ? 'null' : item.record.pregnancyLactation?.fr}`);
     }
     mdLines.push(`- Matched Raw Excerpt (${item.corpusMatch.matchedFile || 'none'}):`);
     mdLines.push(`  > ${item.corpusMatch.snippet.slice(0, 600)}`);

@@ -20,6 +20,10 @@ import {
   summarizeTravelDestinationCatalog,
   validateTravelDestinationCatalog,
 } from '../clinical/shared/travel-destinations.mjs';
+import {
+  summarizePiqVaccineCatalog,
+  validatePiqVaccineCatalog,
+} from '../clinical/shared/piq-vaccines.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -377,6 +381,65 @@ export function auditTravelDestinationDoc(doc, {
   };
 }
 
+export function auditPiqVaccineDoc(doc, {
+  fileLabel = 'piq-vaccines',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+  protocolIds = new Set(),
+  billingActIds = new Set(),
+  verifyQuotes = false,
+  requireQuotes = false,
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validatePiqVaccineCatalog(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+
+  checkForbiddenHosts(doc.provenance?.sourceUrls ?? [], 'provenance.sourceUrls', errors);
+  checkCrossRefs(doc.vaccines ?? [], 'vaccines', { protocolIds, billingActIds }, errors);
+
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+
+  const prosePayload = (doc.vaccines ?? []).map((vac) => ({
+    coverageSummary: vac.coverageSummary?.summary,
+    indications: (vac.indications ?? []).map((ind) => ({ population: ind.population, criteria: ind.criteria })),
+    dosingSchedules: (vac.dosingSchedules ?? []).map((ds) => ({
+      population: ds.population,
+      schedule: ds.schedule,
+      minimumIntervals: ds.minimumIntervals,
+      booster: ds.booster,
+    })),
+    contraindications: vac.contraindications,
+    precautions: vac.precautions,
+    interchangeability: vac.interchangeability,
+    pregnancyLactation: vac.pregnancyLactation,
+  }));
+  const overlap = checkOverlap(prosePayload, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+
+  const quoteStats = evaluateQuotes(doc.vaccines ?? [], 'vaccines', corpusShingles, { verifyQuotes, requireQuotes }, errors);
+
+  return {
+    file: fileLabel,
+    id: doc.id,
+    kind: 'piq-vaccines',
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    overlapMatches: overlap.overlapMatches,
+    quoteStats,
+    summary: summarizePiqVaccineCatalog(doc),
+  };
+}
+
 function matchesOnlyFilter(label, onlyFiles = []) {
   if (!onlyFiles.length) return true;
   const base = path.basename(label);
@@ -419,6 +482,7 @@ export function auditAllClinicalEvidence({
   const seenDrugIds = new Map();
   const seenTravelIds = new Map();
   const seenTravelIso2 = new Map();
+  const seenPiqVaccineIds = new Map();
 
   const evDir = path.join(root, 'protocols', 'clinical-evidence');
   if (fs.existsSync(evDir)) {
@@ -527,6 +591,42 @@ export function auditAllClinicalEvidence({
             res.errors.push(`cross-catalog duplicate iso2 "${dest.iso2}" (already in ${seenTravelIso2.get(dest.iso2)})`);
           } else {
             seenTravelIso2.set(dest.iso2, label);
+          }
+        }
+      }
+      results.push(res);
+    }
+  }
+
+  const pvDir = path.join(root, 'protocols', 'piq-vaccines');
+  if (fs.existsSync(pvDir)) {
+    for (const file of fs.readdirSync(pvDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
+      const label = `protocols/piq-vaccines/${file}`;
+      if (!matchesOnlyFilter(label, onlyFiles)) continue;
+      let doc;
+      try {
+        doc = JSON.parse(fs.readFileSync(path.join(pvDir, file), 'utf8'));
+      } catch (err) {
+        results.push({ file: label, kind: 'piq-vaccines', ok: false, errors: [err.message], warnings: [], overlapMatches: 0 });
+        continue;
+      }
+      const res = auditPiqVaccineDoc(doc, {
+        fileLabel: label,
+        corpusShingles: corpusDocs,
+        maxOverlapShingles,
+        shingleSize,
+        protocolIds,
+        billingActIds,
+        verifyQuotes,
+        requireQuotes,
+      });
+      for (const vac of doc.vaccines ?? []) {
+        if (vac?.id) {
+          if (seenPiqVaccineIds.has(vac.id)) {
+            res.ok = false;
+            res.errors.push(`cross-catalog duplicate PIQ vaccine id "${vac.id}" (already in ${seenPiqVaccineIds.get(vac.id)})`);
+          } else {
+            seenPiqVaccineIds.set(vac.id, label);
           }
         }
       }

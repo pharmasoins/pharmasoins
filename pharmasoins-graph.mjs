@@ -16,6 +16,7 @@ const activitiesIndexCache = new Map();
 const evidenceIndexCache = new Map();
 const drugRefIndexCache = new Map();
 const travelDestIndexCache = new Map();
+const piqVaccineIndexCache = new Map();
 
 export function clearPharmasoinsGraphCache() {
   protocolIndexCache.clear();
@@ -27,6 +28,7 @@ export function clearPharmasoinsGraphCache() {
   evidenceIndexCache.clear();
   drugRefIndexCache.clear();
   travelDestIndexCache.clear();
+  piqVaccineIndexCache.clear();
 }
 
 export function isSafePublicHttpsUrl(raw) {
@@ -66,6 +68,7 @@ const ACTIVITIES_BASE_PREFIX = "https://pharmasoins.ca/ka/activities/";
 const EVIDENCE_BASE_PREFIX = "https://pharmasoins.ca/ka/evidence/";
 const DRUG_REF_BASE_PREFIX = "https://pharmasoins.ca/ka/drug-ref/";
 const TRAVEL_DEST_BASE_PREFIX = "https://pharmasoins.ca/ka/travel-dest/";
+const PIQ_VACCINE_BASE_PREFIX = "https://pharmasoins.ca/ka/piq-vaccines/";
 const BILLING_SCHEDULE_ID = "quebec-pharmacy-fee-schedule";
 const GUIDELINE_SECTIONS = new Set([
   "all",
@@ -174,7 +177,28 @@ const CLINICAL_SYNONYMS = [
   ["deprescription", "deprescribing", "sevrage", "tapering", "beers", "stopp", "benzodiazepine", "lorazepam", "zopiclone"],
   ["obesite", "obesity", "gestion poids", "surpoids", "liraglutide", "tirzepatide", "orlistat"],
   ["douleur chronique", "chronic pain", "opioide", "opioid", "morphine", "hydromorphone", "oxycodone", "naloxone", "gabapentine"],
-  ["vaccin", "vaccination", "immunisation", "piq", "gci", "ccni", "naci", "vrs", "rsv", "pneumocoque", "shingrix", "vph", "hpv", "regle 42"],
+  {
+    triggers: ["vaccin", "vaccins", "vaccination", "immunisation", "immunization", "piq", "gci", "ccni", "naci", "calendrier vaccinal", "rattrapage vaccinal", "regle 42"],
+    expand: ["vaccin", "vaccins", "vaccination", "immunisation", "immunization", "piq", "gci", "ccni", "naci", "calendrier", "rattrapage"],
+  },
+  {
+    triggers: ["shingrix", "zona-su", "vaccin zona", "zoster vaccine"],
+    expand: ["shingrix", "zona-su", "zona", "shingles", "zoster"],
+  },
+  ["vrs", "rsv", "beyfortus", "nirsevimab", "ac-vrs", "arexvy", "abrysvo", "mresvia"],
+  ["pneumocoque", "pneumococcal", "pneu-c", "pneu-p", "capvaxive", "prevnar", "vaxneuvance", "pneumovax"],
+  ["vph", "hpv", "gardasil", "papillome"],
+  ["meningocoque", "meningococcal", "men-b", "men-c", "men-c-acwy", "men-c-c", "bexsero", "trumenba", "menactra", "menveo", "nimenrix", "menquadfi", "neisvac"],
+  ["rro", "rro-var", "mmr", "mmrv", "rougeole", "rubeole", "oreillons", "priorix", "proquad"],
+  ["varicelle", "varicella", "varivax", "varilrix", "varig"],
+  ["rotavirus", "rotarix", "rotateq"],
+  ["dcat", "tdap", "tetanos", "coqueluche", "diphterie", "pediacel", "infanrix", "adacel", "boostrix", "tig"],
+  ["hib", "haemophilus", "act-hib"],
+  ["fluzone", "flulaval", "flumist", "fluad", "flucelvax", "fluviral", "influvac", "inf-injectable", "inf-intranasal", "arepanrix", "h5n1"],
+  ["covid", "covid-19", "comirnaty", "spikevax", "nuvaxovid"],
+  ["imvamune", "mpox", "variole"],
+  ["tuberculine", "tct", "tubersol", "bcg"],
+  ["immunoglobuline", "immunoglobulines", "hbig", "varig", "rig", "tig"],
 ];
 
 const STOPWORDS = new Set([
@@ -3013,6 +3037,385 @@ export async function lookupTravelDestination({
   };
 }
 
+async function fetchPiqVaccineIndex({ graphId, language = "fr", request = dkgRequest } = {}) {
+  const targetGraph = graphId || pharmasoinsGraphId();
+  const cacheKey = `piqvac:${targetGraph}:${language}`;
+  if (request === dkgRequest) {
+    const hit = piqVaccineIndexCache.get(cacheKey);
+    if (hit && hit.expiresAt > Date.now()) return hit.data.map((entry) => ({ ...entry }));
+  }
+
+  const rows = await runSwmQuery(
+    `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?vac ?id ?piqCode ?category ?vaccineType ?availableInCanada ?hasFree ?hasRec ?hasAuth ?piqUpdatedDate ?retrievedAt ?ttlDays
+WHERE {
+  ?vac a ps:PiqVaccine ;
+    dcterms:identifier ?id ;
+    ps:piqCode ?piqCode .
+  OPTIONAL { ?vac ps:category ?category }
+  OPTIONAL { ?vac ps:vaccineType ?vaccineType }
+  OPTIONAL { ?vac ps:availableInCanada ?availableInCanada }
+  OPTIONAL { ?vac ps:hasFreeProgram ?hasFree }
+  OPTIONAL { ?vac ps:hasRecommendedProgram ?hasRec }
+  OPTIONAL { ?vac ps:hasAuthorizedOnly ?hasAuth }
+  OPTIONAL { ?vac ps:piqUpdatedDate ?piqUpdatedDate }
+  OPTIONAL { ?vac ps:retrievedAt ?retrievedAt }
+  OPTIONAL { ?vac ps:ttlDays ?ttlDays }
+} LIMIT 200`,
+    { graphId: targetGraph, request },
+  );
+
+  const byUri = new Map();
+  for (const row of rows) {
+    const uri = decodeBinding(row.vac);
+    const id = sanitizeSwmText(decodeBinding(row.id), 120);
+    const piqCode = sanitizeSwmText(decodeBinding(row.piqCode), 60);
+    if (!uri || !id || !SAFE_PROTOCOL_ID.test(id)) continue;
+    let rec = byUri.get(uri);
+    if (!rec) {
+      const ttlRaw = Number(decodeBinding(row.ttlDays));
+      const retrievedAt = sanitizeSwmText(decodeBinding(row.retrievedAt), 20) || "";
+      const ttlDays = Number.isFinite(ttlRaw) && ttlRaw > 0 ? ttlRaw : 180;
+      const updatedRaw = sanitizeSwmText(decodeBinding(row.piqUpdatedDate), 20) || null;
+      rec = {
+        id,
+        piqCode: piqCode || id,
+        uri,
+        category: sanitizeSwmText(decodeBinding(row.category), 60) || "",
+        vaccineType: sanitizeSwmText(decodeBinding(row.vaccineType), 60) || "",
+        availableInCanada: decodeBinding(row.availableInCanada) !== "false",
+        coverageSummary: {
+          hasFree: decodeBinding(row.hasFree) === "true",
+          hasRecommended: decodeBinding(row.hasRec) === "true",
+          hasAuthorized: decodeBinding(row.hasAuth) === "true",
+          summary: "",
+        },
+        commercialNames: [],
+        coverageCodes: [],
+        interchangeability: null,
+        pregnancyLactation: null,
+        relatedProtocolIds: [],
+        relatedBillingActIds: [],
+        piqUpdatedDate: updatedRaw,
+        retrievedAt,
+        ttlDays,
+        stale: isEvidenceStale(retrievedAt, ttlDays),
+      };
+      byUri.set(uri, rec);
+    }
+  }
+
+  if (byUri.size > 0) {
+    const tagRows = await runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+SELECT ?vac ?pred ?val WHERE {
+  ?vac a ps:PiqVaccine ;
+    ?pred ?val .
+  VALUES ?pred { ps:vaccineName ps:coverageSummary ps:commercialName ps:coverageCode ps:interchangeability ps:pregnancyLactation ps:relatedProtocolId ps:relatedBillingActId ps:sourceQuote }
+} LIMIT 4000`,
+      { graphId: targetGraph, request },
+    ).catch(() => []);
+    for (const row of tagRows) {
+      const rec = byUri.get(decodeBinding(row.vac));
+      const pred = decodeBinding(row.pred);
+      if (!rec || !pred) continue;
+      if (pred === `${PHARMASOINS_ONTOLOGY}vaccineName`) { setLocalized(rec, "name", row.val, language); continue; }
+      if (pred === `${PHARMASOINS_ONTOLOGY}coverageSummary`) { setLocalized(rec.coverageSummary, "summary", row.val, language); continue; }
+      if (pred === `${PHARMASOINS_ONTOLOGY}interchangeability`) { setLocalized(rec, "interchangeability", row.val, language); continue; }
+      if (pred === `${PHARMASOINS_ONTOLOGY}pregnancyLactation`) { setLocalized(rec, "pregnancyLactation", row.val, language); continue; }
+      if (pred === `${PHARMASOINS_ONTOLOGY}sourceQuote`) {
+        const q = sanitizeSwmText(decodeBinding(row.val), 240);
+        if (q) rec.sourceQuote = q;
+        continue;
+      }
+      const val = sanitizeSwmText(decodeBinding(row.val), 120);
+      if (!val) continue;
+      if (pred === `${PHARMASOINS_ONTOLOGY}commercialName` && !rec.commercialNames.includes(val)) rec.commercialNames.push(val);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}coverageCode` && !rec.coverageCodes.includes(val)) rec.coverageCodes.push(val);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}relatedProtocolId` && !rec.relatedProtocolIds.includes(val)) rec.relatedProtocolIds.push(val);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}relatedBillingActId` && !rec.relatedBillingActIds.includes(val)) rec.relatedBillingActIds.push(val);
+    }
+  }
+
+  const result = [...byUri.values()].map((rec) => {
+    const cleaned = stripLoc(rec);
+    if (cleaned.coverageSummary) {
+      cleaned.coverageSummary = stripLoc(cleaned.coverageSummary);
+    }
+    return cleaned;
+  });
+  if (request === dkgRequest && result.length > 0) {
+    piqVaccineIndexCache.set(cacheKey, { expiresAt: Date.now() + INDEX_CACHE_TTL_MS, data: result });
+  }
+  return result;
+}
+
+async function hydratePiqVaccines(entries, { graphId, language = "fr", request = dkgRequest } = {}) {
+  if (!entries.length) return [];
+  const targetGraph = graphId || pharmasoinsGraphId();
+  const uris = entries.map((e) => e.uri).filter(Boolean);
+  if (!uris.length) return entries;
+  const valuesClause = uris.map((u) => `<${escapeSparqlString(u)}>`).join(" ");
+
+  const [indRows, doseRows, listRows, citeRows] = await Promise.all([
+    runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+SELECT ?vac ?ind ?pred ?val WHERE {
+  VALUES ?vac { ${valuesClause} }
+  ?vac ps:hasIndication ?ind .
+  ?ind ?pred ?val .
+  VALUES ?pred { ps:coverageCode ps:population ps:criteria }
+} LIMIT 3000`,
+      { graphId: targetGraph, request },
+    ).catch(() => []),
+    runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+SELECT ?vac ?ds ?pred ?val WHERE {
+  VALUES ?vac { ${valuesClause} }
+  ?vac ps:hasDosingSchedule ?ds .
+  ?ds ?pred ?val .
+  VALUES ?pred { ps:population ps:doses ps:route ps:schedule ps:minimumIntervals ps:booster }
+} LIMIT 3000`,
+      { graphId: targetGraph, request },
+    ).catch(() => []),
+    runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?vac ?listPred ?node ?label WHERE {
+  VALUES ?vac { ${valuesClause} }
+  VALUES ?listPred { ps:contraindication ps:precaution }
+  ?vac ?listPred ?node .
+  ?node rdfs:label ?label .
+} LIMIT 1500`,
+      { graphId: targetGraph, request },
+    ).catch(() => []),
+    runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?vac ?c ?authority ?title ?url ?date ?jurisdiction WHERE {
+  VALUES ?vac { ${valuesClause} }
+  ?vac ps:hasCitation ?c .
+  OPTIONAL { ?c ps:authority ?authority }
+  OPTIONAL { ?c dcterms:title ?title }
+  OPTIONAL { ?c ps:sourceDocument ?url }
+  OPTIONAL { ?c ps:publishedDate ?date }
+  OPTIONAL { ?c ps:sourceJurisdiction ?jurisdiction }
+} LIMIT 600`,
+      { graphId: targetGraph, request },
+    ).catch(() => []),
+  ]);
+
+  const byVac = new Map(entries.map((e) => [e.uri, {
+    ...e,
+    indications: [],
+    dosingSchedules: [],
+    contraindications: [],
+    precautions: [],
+    citations: [],
+    _indNodes: new Map(),
+    _dsNodes: new Map(),
+    _ciNodes: new Map(),
+    _precNodes: new Map(),
+  }]));
+
+  const sortBySuffix = (nodeMap) => [...nodeMap.entries()].sort((a, b) => {
+    const ai = Number(a[0].split("/").pop());
+    const bi = Number(b[0].split("/").pop());
+    return (Number.isFinite(ai) && Number.isFinite(bi)) ? ai - bi : a[0].localeCompare(b[0]);
+  });
+
+  for (const row of indRows) {
+    const rec = byVac.get(decodeBinding(row.vac));
+    const node = decodeBinding(row.ind);
+    const pred = decodeBinding(row.pred);
+    if (!rec || !node || !pred) continue;
+    if (!rec._indNodes.has(node)) rec._indNodes.set(node, { code: "" });
+    const target = rec._indNodes.get(node);
+    if (pred === `${PHARMASOINS_ONTOLOGY}coverageCode`) {
+      const code = sanitizeSwmText(decodeBinding(row.val), 8);
+      if (code) target.code = code;
+    } else if (pred === `${PHARMASOINS_ONTOLOGY}population`) {
+      setLocalized(target, "population", row.val, language);
+    } else if (pred === `${PHARMASOINS_ONTOLOGY}criteria`) {
+      setLocalized(target, "criteria", row.val, language);
+    }
+  }
+
+  for (const row of doseRows) {
+    const rec = byVac.get(decodeBinding(row.vac));
+    const node = decodeBinding(row.ds);
+    const pred = decodeBinding(row.pred);
+    if (!rec || !node || !pred) continue;
+    if (!rec._dsNodes.has(node)) rec._dsNodes.set(node, { doses: "", route: "", minimumIntervals: null, booster: null });
+    const target = rec._dsNodes.get(node);
+    if (pred === `${PHARMASOINS_ONTOLOGY}doses`) {
+      target.doses = sanitizeSwmText(decodeBinding(row.val), 120) || target.doses;
+    } else if (pred === `${PHARMASOINS_ONTOLOGY}route`) {
+      target.route = sanitizeSwmText(decodeBinding(row.val), 80) || target.route;
+    } else if (pred === `${PHARMASOINS_ONTOLOGY}population`) {
+      setLocalized(target, "population", row.val, language);
+    } else if (pred === `${PHARMASOINS_ONTOLOGY}schedule`) {
+      setLocalized(target, "schedule", row.val, language);
+    } else if (pred === `${PHARMASOINS_ONTOLOGY}minimumIntervals`) {
+      setLocalized(target, "minimumIntervals", row.val, language);
+    } else if (pred === `${PHARMASOINS_ONTOLOGY}booster`) {
+      setLocalized(target, "booster", row.val, language);
+    }
+  }
+
+  for (const row of listRows) {
+    const rec = byVac.get(decodeBinding(row.vac));
+    const listPred = decodeBinding(row.listPred);
+    const node = decodeBinding(row.node);
+    const val = sanitizeSwmText(decodeBinding(row.label), 500);
+    if (!rec || !listPred || !node || !val) continue;
+    const map = listPred === `${PHARMASOINS_ONTOLOGY}contraindication` ? rec._ciNodes : rec._precNodes;
+    if (!map.has(node)) map.set(node, {});
+    const lang = bindingLang(row.label) || "und";
+    if (!map.get(node)[lang]) map.get(node)[lang] = val;
+  }
+
+  for (const row of citeRows) {
+    const rec = byVac.get(decodeBinding(row.vac));
+    if (!rec) continue;
+    const url = sanitizeSwmText(decodeBinding(row.url), 500) || "";
+    const title = sanitizeSwmText(decodeBinding(row.title), 320) || "";
+    if (!title && !url) continue;
+    const sourceJurisdiction = sanitizeSwmText(decodeBinding(row.jurisdiction), 10);
+    rec.citations.push({
+      authority: sanitizeSwmText(decodeBinding(row.authority), 140) || "",
+      title,
+      url: isSafePublicHttpsUrl(url) ? url : "",
+      publishedDate: sanitizeSwmText(decodeBinding(row.date), 20) || "",
+      ...(sourceJurisdiction ? { sourceJurisdiction } : {}),
+    });
+  }
+
+  return entries.map((e) => {
+    const rec = byVac.get(e.uri);
+    const { _indNodes, _dsNodes, _ciNodes, _precNodes, ...clean } = rec;
+    clean.indications = sortBySuffix(_indNodes).map(([, ind]) => stripLoc(ind));
+    clean.dosingSchedules = sortBySuffix(_dsNodes).map(([, ds]) => stripLoc(ds));
+    clean.contraindications = sortBySuffix(_ciNodes)
+      .map(([, v]) => v[language] ?? v.fr ?? v.en ?? Object.values(v)[0])
+      .filter(Boolean);
+    clean.precautions = sortBySuffix(_precNodes)
+      .map(([, v]) => v[language] ?? v.fr ?? v.en ?? Object.values(v)[0])
+      .filter(Boolean);
+    return clean;
+  });
+}
+
+export async function lookupPiqVaccine({
+  id = "",
+  piqCode = "",
+  query = "",
+  coverageCode = "",
+  category = "",
+  freeOnly = false,
+  limit = 10,
+  language = "fr",
+  graphId,
+  request = dkgRequest,
+} = {}) {
+  const rawId = assertNoPhi(String(id || "").trim(), "id");
+  const cleanId = rawId
+    .replace(/^https:\/\/pharmasoins\.ca\/ka\/piq-vaccines\/[^#]+#vaccine\//u, "")
+    .replace(/^#vaccine\//u, "");
+  if (cleanId && !SAFE_PROTOCOL_ID.test(cleanId)) {
+    throw new Error("Invalid PIQ vaccine id");
+  }
+  const cleanCode = assertNoPhi(String(piqCode || "").trim(), "piqCode");
+  const cleanQuery = assertNoPhi(String(query || "").trim(), "query");
+  const cleanCoverage = assertNoPhi(String(coverageCode || "").trim(), "coverageCode").toUpperCase();
+  if (cleanCoverage && !["G", "R", "A"].includes(cleanCoverage)) {
+    throw new Error("Invalid coverageCode filter (expected G, R, or A)");
+  }
+  const cleanCategory = assertNoPhi(String(category || "").trim(), "category");
+  if (cleanCategory && ![
+    "routine-pediatric",
+    "routine-adult",
+    "seasonal-respiratory",
+    "travel",
+    "high-risk-occupational",
+    "immunoglobulin-mab",
+    "diagnostic-tst",
+  ].includes(cleanCategory)) {
+    throw new Error("Invalid category filter");
+  }
+  const safeLimit = Math.max(1, Math.min(Number(limit) || 10, 60));
+  const targetGraph = graphId || pharmasoinsGraphId();
+
+  const index = await fetchPiqVaccineIndex({ graphId: targetGraph, language, request });
+  const terms = expandClinicalTerms([cleanId, cleanCode, cleanQuery].filter(Boolean));
+  const codeNorm = normalizeClinicalText(cleanCode);
+  const queryNorm = normalizeClinicalText(cleanQuery || cleanCode);
+
+  let matches = index.filter((vac) => {
+    if (cleanId && vac.id !== cleanId) return false;
+    if (cleanCategory && vac.category !== cleanCategory) return false;
+    if (cleanCoverage && !(vac.coverageCodes || []).includes(cleanCoverage)) return false;
+    if (freeOnly && !vac.coverageSummary?.hasFree) return false;
+    return true;
+  }).map((vac) => {
+    const searchable = [
+      vac.id,
+      vac.piqCode,
+      vac.name,
+      vac.category,
+      vac.vaccineType,
+      ...(vac.commercialNames || []),
+      vac.coverageSummary?.summary,
+      vac.interchangeability,
+      vac.pregnancyLactation,
+    ].filter(Boolean).join(" ");
+    const idNorm = normalizeClinicalText(vac.id);
+    const piqCodeNorm = normalizeClinicalText(vac.piqCode);
+    const exactIdHit = Boolean((cleanId && vac.id === cleanId) || (queryNorm && idNorm === queryNorm));
+    const exactCodeHit = Boolean((codeNorm && piqCodeNorm === codeNorm) || (queryNorm && piqCodeNorm === queryNorm));
+    const exactBrandHit = Boolean(
+      queryNorm && (vac.commercialNames || []).some((b) => {
+        const bNorm = normalizeClinicalText(b);
+        return bNorm === queryNorm || (queryNorm.length >= 4 && bNorm.includes(queryNorm));
+      }),
+    );
+    const directHit = exactIdHit || exactCodeHit || exactBrandHit;
+    if (!terms.expandedTerms.length) {
+      return { ...vac, score: vac.coverageSummary?.hasFree ? 2 : 1, directHit, matchedTerms: [] };
+    }
+    const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+    const exactIdBoost = exactIdHit ? 30 : 0;
+    const exactCodeBoost = exactCodeHit ? 25 : 0;
+    const exactBrandBoost = exactBrandHit ? 20 : 0;
+    const exactNameBoost = queryNorm && normalizeClinicalText(vac.name || vac.piqCode || vac.id) === queryNorm ? 15 : 0;
+    return {
+      ...vac,
+      score: score + exactIdBoost + exactCodeBoost + exactBrandBoost + exactNameBoost,
+      directHit,
+      matchedTerms,
+    };
+  });
+
+  if (cleanId || cleanCode || cleanQuery) {
+    matches = matches.filter((m) => m.score > 0);
+    if (matches.some((m) => m.directHit)) {
+      matches = matches.filter((m) => m.directHit);
+    }
+  }
+  matches.sort((a, b) => b.score - a.score || (b.coverageSummary?.hasFree ? 1 : 0) - (a.coverageSummary?.hasFree ? 1 : 0) || a.id.localeCompare(b.id));
+
+  const hydrated = await hydratePiqVaccines(matches.slice(0, safeLimit), { graphId: targetGraph, language, request });
+  return {
+    contextGraphId: targetGraph,
+    view: "shared-working-memory",
+    total: matches.length,
+    limit: safeLimit,
+    items: hydrated,
+    warning: PHARMASOINS_CURATION_WARNING,
+  };
+}
+
 export async function getDecisionTree(id, { language = "fr", graphId, request = dkgRequest } = {}) {
   const cleanId = assertNoPhi(id, "id").replace(/^https:\/\/pharmasoins\.ca\/ka\/decision-tree\//u, "");
   if (!SAFE_PROTOCOL_ID.test(cleanId)) {
@@ -3486,6 +3889,46 @@ export async function searchClinicalKnowledge({
     }
   }
 
+  let piqVaccines = [];
+  if (terms.baseTerms.length > 0) {
+    try {
+      const pvIndex = await fetchPiqVaccineIndex({ graphId: targetGraph, language, request });
+      const pvDomainGate = terms.baseTerms.some((t) => [
+        "vaccin", "vaccins", "vaccination", "immunisation", "immunization", "piq", "rappel", "booster",
+        "calendrier", "rattrapage", "immunoglobuline", "immunoglobulines", "anticorps", "tct", "tuberculine", "bcg",
+      ].includes(t));
+      const rankedPv = pvIndex
+        .map((vac) => {
+          const identityNorm = normalizeClinicalText([vac.id, vac.piqCode, vac.name, ...(vac.commercialNames || [])].filter(Boolean).join(" "));
+          const identityWords = new Set(identityNorm.split(/\s+/u));
+          const hasIdentityHit = terms.baseTerms.some((t) => (t.length >= 3 && identityWords.has(t)) || (t.length >= 4 && identityNorm.includes(t)));
+          if (!hasIdentityHit && !pvDomainGate) return { ...vac, score: 0, matchedTerms: [] };
+          const searchable = [
+            vac.id,
+            vac.piqCode,
+            vac.name,
+            vac.category,
+            vac.vaccineType,
+            ...(vac.commercialNames || []),
+            vac.coverageSummary?.summary,
+            vac.interchangeability,
+            vac.pregnancyLactation,
+          ].filter(Boolean).join(" ");
+          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+          const idBoost = terms.baseTerms.some((t) => identityWords.has(t)) ? 12 : 0;
+          return { ...vac, score: score + idBoost, matchedTerms };
+        })
+        .filter((vac) => vac.score > 0)
+        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+        .slice(0, 3);
+      if (rankedPv.length > 0) {
+        piqVaccines = await hydratePiqVaccines(rankedPv, { graphId: targetGraph, language, request });
+      }
+    } catch {
+      piqVaccines = [];
+    }
+  }
+
   return {
     contextGraphId: targetGraph,
     view: "shared-working-memory",
@@ -3498,6 +3941,7 @@ export async function searchClinicalKnowledge({
     matchedClinicalEvidence: clinicalEvidenceItems,
     matchedDrugReferences: drugReferences,
     matchedTravelDestinations: travelDestinations,
+    matchedPiqVaccines: piqVaccines,
     matchedProfessionalActivities: professionalActivities,
     matchedPracticeQuestions: practiceQuestions,
     protocolSummaries: rankedProtocols,
@@ -3643,7 +4087,7 @@ WHERE {
  */
 export async function listPharmasoinsTopics({ graphId, language = "fr", request = dkgRequest } = {}) {
   const targetGraph = graphId || pharmasoinsGraphId();
-  const [protocols, guidelines, billingActs, professionalActivities, practiceQuestions, clinicalEvidence, drugReferences, travelDestinations, countRows] = await Promise.all([
+  const [protocols, guidelines, billingActs, professionalActivities, practiceQuestions, clinicalEvidence, drugReferences, travelDestinations, piqVaccines, countRows] = await Promise.all([
     fetchProtocolIndex({ graphId: targetGraph, language, request }),
     fetchGuidelineIndex({ graphId: targetGraph, language, request }).catch(() => []),
     fetchBillingIndex({ graphId: targetGraph, language, request }).catch(() => []),
@@ -3652,6 +4096,7 @@ export async function listPharmasoinsTopics({ graphId, language = "fr", request 
     fetchClinicalEvidenceIndex({ graphId: targetGraph, language, request }).catch(() => []),
     fetchDrugReferenceIndex({ graphId: targetGraph, language, request }).catch(() => []),
     fetchTravelDestinationIndex({ graphId: targetGraph, language, request }).catch(() => []),
+    fetchPiqVaccineIndex({ graphId: targetGraph, language, request }).catch(() => []),
     runSwmQuery(
       `SELECT ?type (COUNT(DISTINCT ?s) AS ?count)
 WHERE {
@@ -3701,6 +4146,7 @@ LIMIT 100`,
     totalClinicalEvidence: clinicalEvidence.length,
     totalDrugReferences: drugReferences.length,
     totalTravelDestinations: travelDestinations.length,
+    totalPiqVaccines: piqVaccines.length,
     entityCounts,
     frameworks,
     categories,

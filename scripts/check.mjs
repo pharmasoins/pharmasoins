@@ -173,6 +173,7 @@ const FILES = [
   'clinical/shared/clinical-evidence.mjs',
   'clinical/shared/drug-references.mjs',
   'clinical/shared/travel-destinations.mjs',
+  'clinical/shared/piq-vaccines.mjs',
   'scripts/validate-protocols.mjs',
   'scripts/audit-billing.mjs',
   'scripts/audit-activities.mjs',

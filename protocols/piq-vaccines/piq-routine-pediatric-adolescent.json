@@ -1,0 +1,2036 @@
+{
+  "schemaVersion": "pharmasoins-piq-vaccines-v1",
+  "id": "piq-routine-pediatric-adolescent",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Protocole d'immunisation du Québec : vaccins systématiques de l'enfance et de l'adolescence",
+    "en": "Quebec Immunization Protocol: routine childhood and adolescent vaccines"
+  },
+  "description": {
+    "fr": "Catalogue documentaire de treize monographies du PIQ couvrant les vaccins combinés DCaT-HB-VPI-Hib, dcaT/dT, Hib, Rota, RRO, RRO-Var, Var, VPH, Men-C-C, Men-C-ACWY, Men-B, Pneu-C et Pneu-P. Chaque fiche reprend les indications avec leur code de couverture (G, R ou A), les schémas, les contre-indications et les précautions publiés par le MSSS. Les identifiants d'actes de facturation RAMQ (administration d'un vaccin) sont distincts de l'habilitation professionnelle à immuniser prévue par la Loi sur la pharmacie et encadrée par l'OPQ; aucune valeur n'est attribuée à un acte non vérifié.",
+    "en": "Documentary catalog of thirteen PIQ monographs covering DCaT-HB-VPI-Hib, dcaT/dT, Hib, Rota, MMR, MMRV, Var, HPV, Men-C-C, Men-C-ACWY, Men-B, Pneu-C and Pneu-P. Each entry restates the indications with their coverage code (G, R or A), schedules, contraindications and precautions published by the MSSS. RAMQ billing act identifiers (vaccine administration) are distinct from the professional authority to immunize under the Pharmacy Act, as framed by the OPQ; no value is assigned to an unverified act."
+  },
+  "disclaimer": {
+    "fr": "Outil de documentation pour professionnels de la santé. L'indication, l'admissibilité à la gratuité et l'application du Protocole d'immunisation du Québec doivent être validées par un pharmacien ou un clinicien qualifié au moment de l'utilisation. En cas d'urgence vitale, composez le 911; pour un avis infirmier non urgent, composez le 811 (Info-Santé).",
+    "en": "Documentation tool for health professionals. The indication, funding eligibility and application of the Quebec Immunization Protocol must be validated by a pharmacist or qualified clinician at the time of use. For a life-threatening emergency, call 911; for non-urgent nursing advice, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-10",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Contenu rédigé de façon indépendante à partir des treize pages publiques du PIQ (MSSS) consultées le 2026-12-10. Aucune phrase source n’est reproduite : les énoncés sont reformulés, les listes de conditions sont réorganisées et seules de courtes citations de provenance sont conservées. Les codes G/R/A, les âges limites et les schémas proviennent des pages citées; les champs non documentés sont laissés à null plutôt que déduits. Les actes de facturation liés sont attribués uniformément aux vaccins actifs offerts au Canada, et laissés vides pour les produits non commercialisés.",
+    "lastReviewedAt": "2026-12-10",
+    "sourceAuthority": "Ministère de la Santé et des Services sociaux du Québec (MSSS) — Protocole d’immunisation du Québec (PIQ)",
+    "sourceUrls": [
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hib-vaccin-conjugue-contre-haemophilus-influenzae-de-type-b/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/rota-vaccin-contre-le-rotavirus/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/rro-vaccin-contre-la-rougeole-la-rubeole-et-les-oreillons/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/rro-var-vaccin-contre-la-rougeole-la-rubeole-les-oreillons-et-la-varicelle/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/var-vaccin-contre-la-varicelle/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vph-vaccin-contre-les-virus-du-papillome-humain/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-c-c-vaccin-conjugue-contre-le-meningocoque-de-serogroupe-c/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-c-acwy-vaccin-conjugue-quadrivalent-contre-le-meningocoque/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-b-vaccin-contre-le-meningocoque-de-serogroupe-b/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/pneu-c-vaccin-conjugue-contre-le-pneumocoque/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/pneu-p-vaccin-polysaccharidique-contre-le-pneumocoque/"
+    ]
+  },
+  "vaccines": [
+    {
+      "id": "dcat-hb-vpi-hib",
+      "piqCode": "DCaT-HB-VPI-Hib",
+      "name": {
+        "fr": "Vaccins combinés DCaT-HB-VPI-Hib, DCaT-VPI-Hib et DCaT-VPI (diphtérie, coqueluche, tétanos, hépatite B, poliomyélite et Hib)",
+        "en": "Combined DCaT-HB-VPI-Hib, DCaT-VPI-Hib and DCaT-VPI vaccines (diphtheria, pertussis, tetanus, hepatitis B, polio and Hib)"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "toxoid-conjugate",
+      "commercialNames": [
+        "Infanrix hexa",
+        "Infanrix-IPV/Hib",
+        "Pentacel",
+        "Infanrix-IPV",
+        "Quadracel"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Nourrissons et jeunes enfants de 2 à 47 mois (moins de 4 ans)",
+            "en": "Infants and young children aged 2 to 47 months (under 4 years)"
+          },
+          "criteria": {
+            "fr": "Vaccination offerte sans frais dans le programme québécois. Le schéma associe les valences diphtérie, coqueluche, tétanos, hépatite B, poliomyélite et Haemophilus influenzae de type b. Un enfant ayant déjà eu la diphtérie, le tétanos, la poliomyélite ou une infection invasive à Hib doit recevoir une primovaccination complète, car ces infections ne garantissent pas une immunité durable.",
+            "en": "Provided free of charge under the Quebec program. The schedule combines diphtheria, pertussis, tetanus, hepatitis B, polio and Haemophilus influenzae type b components. A child who already had diphtheria, tetanus, polio or invasive Hib disease still needs a full primary series, because natural infection does not reliably confer immunity."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Une seule indication figure sur la page du PIQ : la gratuité pour les enfants de 2 à 47 mois. Aucune indication de code R ni A n'y est rattachée.",
+          "en": "The PIQ page lists a single funded indication for children aged 2 to 47 months. No R or A indication is attached to this vaccine."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Nourrissons de 2 et 4 mois (vaccin hexavalent)",
+            "en": "Infants at 2 and 4 months (hexavalent vaccine)"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose de vaccin hexavalent est donnée à 2 mois, puis une deuxième à 4 mois. La valence pentavalente (DCaT-VPI-Hib) complète ensuite la série à 1 an.",
+            "en": "One hexavalent dose is given at 2 months and a second at 4 months. The pentavalent formulation (DCaT-VPI-Hib) then completes the series at 1 year."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 6 semaines; au moins 4 semaines entre deux doses.",
+            "en": "Minimum age 6 weeks; at least 4 weeks between doses."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Nourrissons à risque élevé : prématurité (< 32 semaines) ou poids de naissance < 1 500 g, immunodépression, asplénie, implant cochléaire",
+            "en": "High-risk infants: prematurity (< 32 weeks) or birth weight < 1 500 g, immunocompromise, asplenia, cochlear implant"
+          },
+          "doses": "1 dose additionnelle",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose supplémentaire de vaccin pentavalent est offerte à 6 mois, en respectant 8 semaines depuis la dernière dose. Si elle est omise à cet âge, elle reste indiquée jusqu'à 11 mois.",
+            "en": "An additional pentavalent dose is offered at 6 months, 8 weeks after the previous dose. If missed at that age, it remains indicated up to 11 months."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 8 semaines (minimum de 4 semaines).",
+            "en": "Recommended interval 8 weeks (minimum 4 weeks)."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Enfants de 1 an (vaccin pentavalent)",
+            "en": "Children at 1 year (pentavalent vaccine)"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose de DCaT-VPI-Hib à 1 an termine la primovaccination; à partir de 4 ans, on passe aux vaccins à teneur réduite en antigènes.",
+            "en": "One DCaT-VPI-Hib dose at 1 year completes the primary series; from age 4, reduced-antigen vaccines are used."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 1 an; intervalle minimal de 6 mois depuis la dose précédente.",
+            "en": "Minimum age 1 year; minimum interval 6 months since the previous dose."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Névrite brachiale : réaction très rare après un vaccin contenant l'anatoxine tétanique. Les doses ultérieures ne sont pas contre-indiquées, l'évolution étant habituellement réversible.",
+          "en": "Brachial neuritis: a very rare reaction to vaccines containing tetanus toxoid. Later doses are not contraindicated, since the course is usually reversible."
+        },
+        {
+          "fr": "Syndrome de Guillain-Barré survenu dans les 6 semaines suivant une dose contenant l'anatoxine tétanique : la décision de poursuivre repose sur la balance entre les bénéfices et le risque de récidive, laquelle favorise généralement la complétion.",
+          "en": "Guillain-Barré syndrome within 6 weeks of a tetanus toxoid-containing dose: whether to continue depends on benefits versus recurrence risk, and completion is usually favoured."
+        },
+        {
+          "fr": "Agiter la fiole ou la seringue avant l'injection, car les sels d'aluminium forment un dépôt. Utiliser Infanrix hexa ou Infanrix-IPV/Hib dans les 8 heures suivant la reconstitution, en les gardant de 2 à 8 °C.",
+          "en": "Shake the vial or syringe before injection because aluminium salts settle. Use Infanrix hexa or Infanrix-IPV/Hib within 8 hours of reconstitution, keeping them at 2 to 8 °C."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Le calendrier recommandé devrait être respecté, mais la séquence des produits peut être modifiée selon les formats disponibles afin de ne pas retarder la vaccination.",
+        "en": "The recommended schedule should be followed, but the sequence of products may be adapted to available formats so that vaccination is not delayed."
+      },
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-11-26",
+      "sourceQuote": "Le calendrier régulier des nourrissons inclut l’administration d’un vaccin DCaT-HB-VPI-Hib (hexavalent) à l'âge de 2 et 4 mois ainsi que l'administration d’un vaccin DCaT-VPI-Hib (pentavalent) à l'âge de 1 an.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "dcat-hb-vpi-hib-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "DCaT-HB-VPI-Hib, DCaT-VPI-Hib et DCaT-VPI : vaccins contre la diphtérie, la coqueluche, le tétanos, l'hépatite B, la poliomyélite et Hæmophilus influenzæ de type b",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b/",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "dcat-dt-vpi",
+      "piqCode": "dcaT / dcaT-VPI / dT",
+      "name": {
+        "fr": "Vaccins dcaT, dcaT-VPI et dT (diphtérie, coqueluche, tétanos et poliomyélite)",
+        "en": "dcaT, dcaT-VPI and dT vaccines (diphtheria, pertussis, tetanus and polio)"
+      },
+      "category": "routine-adult",
+      "vaccineType": "toxoid-conjugate",
+      "commercialNames": [
+        "Adacel",
+        "Adacel-Polio",
+        "Boostrix",
+        "Boostrix-Polio",
+        "Td Adsorbées"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 4 ans et plus",
+            "en": "People aged 4 years and older"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite dans le cadre du calendrier québécois. Le produit choisi (dcaT, dcaT-VPI ou dT) varie selon l'âge et les antécédents vaccinaux. Une personne ayant déjà eu la diphtérie, le tétanos ou la poliomyélite demeure admissible, ces maladies n'assurant pas une protection acquise fiable.",
+            "en": "Funded under the Quebec schedule. The product used (dcaT, dcaT-VPI or dT) depends on age and vaccination history. Previous diphtheria, tetanus or polio does not reliably confer protection, so such persons remain eligible."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Femmes enceintes, à chaque grossesse",
+            "en": "Pregnant women, during every pregnancy"
+          },
+          "criteria": {
+            "fr": "Une dose de valence coquelucheuse (vaccin dcaT) est offerte gratuitement à chaque grossesse, de préférence entre 26 et 32 semaines de gestation. Elle peut être donnée jusqu'à la fin de la grossesse si ce créneau a été manqué.",
+            "en": "One pertussis-containing dose (dcaT) is funded in every pregnancy, preferably between 26 and 32 weeks of gestation. It may be given until the end of pregnancy if that window was missed."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Deux indications gratuites sont affichées : les personnes de 4 ans et plus, et les femmes enceintes à chaque grossesse. Aucune indication R ni A n'apparaît sur cette page.",
+          "en": "Two funded indications are listed: people aged 4 years and older, and pregnant women in every pregnancy. No R or A indication appears on this page."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants de 4 à 6 ans",
+            "en": "Children aged 4 to 6 years"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose de dcaT-VPI est prévue avant l'entrée scolaire. Un enfant jamais vacciné contre ces quatre maladies reçoit plutôt trois doses de dcaT-VPI.",
+            "en": "One dcaT-VPI dose is scheduled before school entry. A child never vaccinated against these four diseases instead receives three dcaT-VPI doses."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 4 ans; intervalle minimal de 6 mois depuis la dernière dose.",
+            "en": "Minimum age 4 years; minimum interval 6 months since the last dose."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Adolescents de 14 à 16 ans",
+            "en": "Adolescents aged 14 to 16 years"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose de dT est habituellement administrée en troisième année du secondaire. Elle est omise si une dose a déjà été reçue à 10 ans ou plus.",
+            "en": "One dT dose is usually given in the third year of secondary school. It is omitted if a dose was already received at age 10 or later."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 5 à 10 ans depuis la dernière dose.",
+            "en": "Recommended interval 5 to 10 years since the last dose."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Femmes enceintes",
+            "en": "Pregnant women"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose de dcaT à chaque grossesse, quel que soit l'historique vaccinal et le délai depuis la dernière dose. Viser 26 à 32 semaines; ne pas répéter la dose chez une femme déjà vaccinée avant 26 semaines, et offrir le vaccin jusqu'à l'accouchement si le créneau a été manqué.",
+            "en": "One dcaT dose in each pregnancy, regardless of vaccination history or time since the last dose. Target 26 to 32 weeks; do not repeat the dose if given before 26 weeks, and offer it until delivery if the window was missed."
+          },
+          "minimumIntervals": {
+            "fr": "Aucun intervalle minimal n'est exigé entre les grossesses; une dose par grossesse.",
+            "en": "No minimum interval between pregnancies is required; one dose per pregnancy."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 50 ans",
+            "en": "People aged 50 years"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose de rappel de dT à 50 ans. Des doses additionnelles peuvent être nécessaires lors de la prophylaxie antitétanique d'une plaie.",
+            "en": "One dT booster at age 50. Additional doses may be needed for tetanus prophylaxis of a wound."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle usuel depuis la dernière dose : plusieurs années; aucune dose n'est requise avant 50 ans si la primovaccination est complète.",
+            "en": "Usual interval since the last dose: several years; no dose is required before age 50 when the primary series is complete."
+          },
+          "booster": {
+            "fr": "Aucun rappel n'est nécessaire avant 50 ans chez une personne dont la primovaccination est complète, ni si une dose a été reçue à partir de 40 ans. Les doses de rappel peuvent être rapprochées en contexte de prophylaxie antitétanique.",
+            "en": "No booster is needed before age 50 when the primary series is complete, nor if a dose was received at age 40 or later. Booster doses may be given closer together for tetanus prophylaxis."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Une réaction locale importante, avec ou sans fièvre, après une dose d'anatoxine tétanique contre-indique temporairement une nouvelle dose de cette anatoxine pendant au moins 10 ans; il peut s'agir d'une hypersensibilité à complexes immuns.",
+          "en": "A severe local reaction, with or without fever, after a tetanus toxoid dose temporarily precludes another dose of that toxoid for at least 10 years; immune-complex hypersensitivity is possible."
+        },
+        {
+          "fr": "Névrite brachiale : manifestation très rare associée au composant tétanique; la poursuite de la vaccination n'est pas contre-indiquée puisque l'évolution est généralement réversible.",
+          "en": "Brachial neuritis: a very rare event linked to the tetanus component; continuing vaccination is not contraindicated because the course is usually reversible."
+        },
+        {
+          "fr": "Syndrome de Guillain-Barré dans les 6 semaines après une dose contenant l'anatoxine tétanique : évaluer les bénéfices de la poursuite par rapport au risque de récurrence; la complétion est le plus souvent justifiée.",
+          "en": "Guillain-Barré syndrome within 6 weeks of a tetanus toxoid-containing dose: weigh the benefit of continuing against recurrence risk; completion is most often justified."
+        },
+        {
+          "fr": "Les réactions d'hypersensibilité à complexes immuns et les réactions locales importantes sont plus probables chez les personnes dont les titres d'anticorps sont déjà élevés; agiter le produit avant l'injection.",
+          "en": "Immune-complex hypersensitivity and severe local reactions are more likely in people with already high antibody titres; shake the product before injection."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "Le vaccin dcaT est recommandé à chaque grossesse, idéalement entre 26 et 32 semaines, afin de maximiser le transfert d'anticorps au nouveau-né. Les données recueillies chez près de 30 000 femmes enceintes n'ont pas montré davantage de manifestations cliniques ni de signal de sécurité pour la mère ou le fœtus.",
+        "en": "dcaT is recommended in every pregnancy, ideally at 26 to 32 weeks, to maximize antibody transfer to the newborn. Data from nearly 30,000 pregnant women showed no increase in clinical events and no safety signal for mother or fetus."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-01-29",
+      "sourceQuote": "Le calendrier régulier inclut 1 dose du vaccin dcaT-VPI à l'âge de 4 à 6 ans , 1 dose du vaccin dT à l'âge de 14 à 16 ans et 1 dose du vaccin dT à l’âge de 50 ans.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "dcat-dt-vpi-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "dcaT, dcaT-VPI et dT : vaccins contre la diphtérie, la coqueluche, le tétanos et la poliomyélite",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi/",
+          "publishedDate": "2026-01-29",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "hib",
+      "piqCode": "Hib",
+      "name": {
+        "fr": "Hib : vaccin conjugué contre Haemophilus influenzae de type b",
+        "en": "Hib: conjugate vaccine against Haemophilus influenzae type b"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "toxoid-conjugate",
+      "commercialNames": [
+        "Act-HIB"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Enfants de 2 à 59 mois",
+            "en": "Children aged 2 to 59 months"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite. La valence Hib est le plus souvent intégrée aux vaccins combinés contre la diphtérie, la coqueluche, le tétanos et la poliomyélite; le format hexavalent y ajoute l'hépatite B.",
+            "en": "Funded vaccination. The Hib component is usually built into combined diphtheria, pertussis, tetanus and polio vaccines; the hexavalent format also adds hepatitis B."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes non vaccinées de 5 ans et plus à risque accru",
+            "en": "Unvaccinated people aged 5 years and older at increased risk"
+          },
+          "criteria": {
+            "fr": "Gratuit pour les personnes jamais vaccinées qui présentent une asplénie anatomique ou fonctionnelle, un état d'immunodépression ou un implant cochléaire.",
+            "en": "Funded for never-vaccinated people with anatomic or functional asplenia, an immunocompromised state, or a cochlear implant."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Les deux indications affichées sont gratuites : la vaccination des enfants de 2 à 59 mois et celle des personnes non vaccinées de 5 ans et plus à risque accru. Aucune indication R ni A n'est listée.",
+          "en": "Both listed indications are funded: children aged 2 to 59 months, and unvaccinated people aged 5 years and older at increased risk. No R or A indication is listed."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Nourrissons de 2 à 11 mois",
+            "en": "Infants aged 2 to 11 months"
+          },
+          "doses": "3 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Trois doses font partie de la série du nourrisson, dont au moins une à 1 an ou plus. En pratique, la valence Hib est administrée avec les vaccins combinés à 2 mois, 4 mois et 1 an.",
+            "en": "Three doses belong to the infant series, at least one of them at age 1 year or later. In practice the Hib component is given with combined vaccines at 2 months, 4 months and 1 year."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 6 semaines; intervalle recommandé de 8 semaines (minimum de 4 semaines).",
+            "en": "Minimum age 6 weeks; recommended interval 8 weeks (minimum 4 weeks)."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Enfants de 12 à 59 mois",
+            "en": "Children aged 12 to 59 months"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une seule dose suffit pour un enfant qui commence sa vaccination à cet âge.",
+            "en": "A single dose suffices for a child starting vaccination at this age."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 5 ans et plus à risque accru",
+            "en": "People aged 5 years and older at increased risk"
+          },
+          "doses": "0 ou 1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Aucune dose n'est nécessaire chez une personne en bonne santé. Une dose est offerte aux personnes non immunisées dont une condition médicale augmente le risque d'infection invasive. Une dose additionnelle est aussi prévue avant une splénectomie élective chez une personne déjà complètement vaccinée.",
+            "en": "No dose is needed for a healthy person. One dose is offered to non-immune people whose medical condition raises the risk of invasive disease. An additional dose is also planned before elective splenectomy in someone already fully vaccinated."
+          },
+          "minimumIntervals": {
+            "fr": "Dose additionnelle avant splénectomie élective : attendre au moins 2 mois depuis la dose précédente, en visant idéalement un intervalle de 10 à 14 jours avant l'intervention.",
+            "en": "Additional dose before elective splenectomy: wait at least 2 months since the previous dose, ideally aiming for 10 to 14 days before the procedure."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Act-HIB ne protège pas contre le tétanos et ne doit jamais servir à immuniser contre cette maladie, même si la protéine vectrice est l'anatoxine tétanique.",
+          "en": "Act-HIB does not protect against tetanus and must never be used to immunize against it, even though the carrier protein is tetanus toxoid."
+        },
+        {
+          "fr": "Chez une personne à risque accru, terminer si possible la vaccination de 10 à 14 jours avant un traitement immunodépresseur ou une chirurgie élective (splénectomie, implant cochléaire). En splénectomie urgente, vacciner avant le congé hospitalier dès que l'état est stable.",
+          "en": "For a person at increased risk, ideally finish vaccination 10 to 14 days before immunosuppressive treatment or elective surgery (splenectomy, cochlear implant). In urgent splenectomy, vaccinate before hospital discharge once the condition is stable."
+        },
+        {
+          "fr": "Une infection invasive antérieure à Hib n'équivaut pas à une protection : la vaccination reste indiquée selon l'âge et les facteurs de risque. Les personnes à risque devraient aussi recevoir les vaccins contre le pneumocoque et, si elles sont aspléniques, contre le méningocoque.",
+          "en": "Previous invasive Hib disease does not equal protection: vaccination remains indicated according to age and risk factors. At-risk people should also receive pneumococcal vaccine and, if asplenic, meningococcal vaccine."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-04-02",
+      "sourceQuote": "Le calendrier régulier des nourrissons inclut 3 doses du composant contre Hæmophilus influenzæ de type b avec le vaccin DCaT-HB-VPI-Hib à l’âge de 2 et 4 mois ainsi qu'avec le vaccin DCaT-VPI-Hib à l’âge de 1 an.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "hib-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "Hib : vaccin conjugué contre Hæmophilus influenzæ de type b",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hib-vaccin-conjugue-contre-haemophilus-influenzae-de-type-b/",
+          "publishedDate": "2026-04-02",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "rota",
+      "piqCode": "Rota",
+      "name": {
+        "fr": "Rota : vaccin contre le rotavirus",
+        "en": "Rota: rotavirus vaccine"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "live-attenuated",
+      "commercialNames": [
+        "Rotarix",
+        "RotaTeq"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Nourrissons de 2 à 7 mois",
+            "en": "Infants aged 2 to 7 months"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite. La série doit commencer avant 20 semaines de vie et se terminer avant 8 mois. Le vaccin est aussi offert à un nourrisson ayant déjà eu une gastroentérite à rotavirus, l'infection naturelle ne procurant qu'une protection partielle.",
+            "en": "Funded vaccination. The series must start before 20 weeks of life and finish before 8 months. It is also offered to an infant who already had rotavirus gastroenteritis, since natural infection gives only partial protection."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Une seule indication, gratuite, couvre les nourrissons de 2 à 7 mois. Aucune indication R ni A n'est affichée.",
+          "en": "A single funded indication covers infants aged 2 to 7 months. No R or A indication is displayed."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Nourrissons de 6 à 19 semaines au début de la série",
+            "en": "Infants aged 6 to 19 weeks when the series starts"
+          },
+          "doses": "2 doses",
+          "route": "Orale",
+          "schedule": {
+            "fr": "Deux doses, typiquement à 2 et 4 mois. La première doit être donnée avant 20 semaines et la série complétée avant 8 mois.",
+            "en": "Two doses, typically at 2 and 4 months. The first must be given before 20 weeks and the series completed before 8 months."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 6 semaines; intervalle recommandé de 8 semaines (minimum de 4 semaines).",
+            "en": "Minimum age 6 weeks; recommended interval 8 weeks (minimum 4 weeks)."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        },
+        {
+          "fr": "Immunodéficience combinée grave (SCID) diagnostiquée chez le nourrisson.",
+          "en": "Severe combined immunodeficiency (SCID) diagnosed in the infant."
+        },
+        {
+          "fr": "Antécédent d'invagination intestinale, faute de données d'innocuité suffisantes dans ce contexte.",
+          "en": "A history of intussusception, because safety data in this setting are insufficient."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Consulter un médecin avant de vacciner un nourrisson immunodéprimé ou susceptible de l'être, y compris si la mère a reçu un agent biologique pendant la grossesse; les inhibiteurs du TNF-alpha font exception et n'exigent pas cette consultation.",
+          "en": "Consult a physician before vaccinating an immunocompromised or possibly immunocompromised infant, including when the mother received a biologic during pregnancy; TNF-alpha inhibitors are an exception and do not require this consultation."
+        },
+        {
+          "fr": "Vacciner les nourrissons qui cohabitent avec une personne immunodéprimée : le risque d'infection naturelle chez le contact dépasse le risque théorique de transmission du virus vaccinal excrété dans les selles pendant une dizaine de jours.",
+          "en": "Vaccinate infants living with an immunocompromised person: the risk of natural infection in the contact exceeds the theoretical risk of transmitting vaccine virus shed in stools for about ten days."
+        },
+        {
+          "fr": "Chez un prématuré hospitalisé en néonatalogie, la décision revient à l'équipe traitante, en raison de l'excrétion virale et du risque de transmission à d'autres nouveau-nés.",
+          "en": "For a preterm infant in a neonatal unit, the treating team decides, given viral shedding and the risk of transmission to other newborns."
+        },
+        {
+          "fr": "Reporter la vaccination en cas de gastroentérite aiguë modérée ou grave jusqu'à amélioration, à moins que ce report ne fasse sortir l'enfant des âges recommandés.",
+          "en": "Defer vaccination during moderate or severe acute gastroenteritis until improvement, unless deferral would push the child outside the recommended ages."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2024-11-26",
+      "sourceQuote": "La vaccination doit être entreprise avant l’âge de 20 semaines et être complétée avant l’âge de 8 mois.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "rota-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "Rota : vaccin contre le rotavirus",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/rota-vaccin-contre-le-rotavirus/",
+          "publishedDate": "2024-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "rro",
+      "piqCode": "RRO",
+      "name": {
+        "fr": "RRO : vaccin contre la rougeole, la rubéole et les oreillons",
+        "en": "MMR: vaccine against measles, rubella and mumps"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "live-attenuated",
+      "commercialNames": [
+        "M-M-R II",
+        "Priorix"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Enfants le jour de leur premier anniversaire ou peu après",
+            "en": "Children on or shortly after their first birthday"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite au moment du premier anniversaire, ou dès que possible ensuite.",
+            "en": "Funded vaccination at the first birthday, or as soon as possible afterwards."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Enfants de 6 à 11 mois qui voyagent dans une zone d'endémie ou d'épidémie de rougeole",
+            "en": "Children aged 6 to 11 months travelling to a measles-endemic or epidemic area"
+          },
+          "criteria": {
+            "fr": "Dose gratuite avant le voyage lorsque l'exposition à la rougeole est plus probable. Les pays à risque sont décrits dans le guide d'intervention santé-voyage.",
+            "en": "Funded dose before travel when measles exposure is more likely. At-risk countries are described in the travel health intervention guide."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes non considérées comme protégées (préexposition)",
+            "en": "People not considered protected (pre-exposure)"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite des personnes réceptives à au moins une des trois infections, selon les critères de protection détaillés par le PIQ (année de naissance, sérologie, preuve de vaccination ou d'infection).",
+            "en": "Funded vaccination for people susceptible to at least one of the three infections, according to PIQ protection criteria (birth year, serology, proof of vaccination or infection)."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 6 mois et plus non protégées, après exposition à un cas de rougeole",
+            "en": "People aged 6 months and older who are unprotected after exposure to a measles case"
+          },
+          "criteria": {
+            "fr": "Prophylaxie postexposition gratuite dans les 72 heures suivant le premier contact avec un cas. Une dose reçue entre 6 et 11 mois ne compte pas comme protection durable; les Ig ou IgIV sont privilégiées dans certaines situations (grossesse, immunodépression, enfant de moins de 1 an).",
+            "en": "Funded post-exposure prophylaxis within 72 hours of first contact with a case. A dose given between 6 and 11 months does not count as durable protection; Ig or IgIV are preferred in some situations (pregnancy, immunocompromise, infant under 1 year)."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Quatre indications gratuites sont listées : premier anniversaire, voyage en zone à risque chez le nourrisson de 6 à 11 mois, personnes non protégées en préexposition et prophylaxie postexposition. Aucune indication R ni A.",
+          "en": "Four funded indications are listed: first birthday, travel to a risk area for infants aged 6 to 11 months, unprotected people before exposure, and post-exposure prophylaxis. No R or A indication."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants de 1 an et personnes nées depuis 1980",
+            "en": "Children at 1 year and people born since 1980"
+          },
+          "doses": "2 doses",
+          "route": "SC",
+          "schedule": {
+            "fr": "Deux doses à partir de l'âge de 1 an. Un enfant vacciné entre 6 et 11 mois recevra deux doses supplémentaires après son premier anniversaire.",
+            "en": "Two doses from age 1 year. A child vaccinated between 6 and 11 months receives two further doses after the first birthday."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle minimal de 4 semaines entre les doses.",
+            "en": "Minimum interval of 4 weeks between doses."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes nées entre 1970 et 1979",
+            "en": "People born between 1970 and 1979"
+          },
+          "doses": "1 ou 2 doses",
+          "route": "SC",
+          "schedule": {
+            "fr": "Le nombre de doses dépend du statut (travailleur de la santé, stagiaire, voyageur ou recrue militaire, ou non). Une deuxième dose est offerte dans un bilan pré-immunodépression aux personnes de cette cohorte qui n'en ont reçu qu'une.",
+            "en": "The number of doses depends on status (health worker, trainee, traveller or military recruit, or none). A second dose is offered during pre-immunosuppression assessment to cohort members who received only one."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique, à l'exclusion d'une allergie aux œufs.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component, excluding egg allergy."
+        },
+        {
+          "fr": "État d’immunodépression.",
+          "en": "Immunocompromised state."
+        },
+        {
+          "fr": "Grossesse.",
+          "en": "Pregnancy."
+        },
+        {
+          "fr": "Tuberculose active non traitée.",
+          "en": "Untreated active tuberculosis."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Une personne séropositive pour le VIH mais asymptomatique peut être vaccinée si le médecin traitant juge le risque de la maladie supérieur au risque du vaccin; la décision se prend avec un spécialiste.",
+          "en": "A person with HIV who is asymptomatic may be vaccinated if the treating physician judges disease risk to exceed vaccine risk; the decision is made with a specialist."
+        },
+        {
+          "fr": "Une thrombocytopénie survenue dans le mois suivant un vaccin contenant la valence rougeole commande une évaluation médicale avant toute revaccination. Un épisode antérieur non lié au vaccin n'empêche pas la vaccination.",
+          "en": "Thrombocytopenia within a month of a measles-containing vaccine requires medical assessment before revaccination. A prior episode unrelated to the vaccine does not preclude vaccination."
+        },
+        {
+          "fr": "Le vaccin vivant peut être coadministré avec un autre vaccin vivant injectable, ou alors espacé d'au moins 4 semaines. Un test tuberculinique doit précéder, accompagner ou suivre la vaccination d'au moins 4 semaines.",
+          "en": "The live vaccine may be co-administered with another injectable live vaccine, or spaced at least 4 weeks apart. A tuberculin test must precede, accompany, or follow vaccination by at least 4 weeks."
+        },
+        {
+          "fr": "Après des immunoglobulines ou des produits sanguins, un intervalle pouvant atteindre 11 mois est parfois nécessaire avant la vaccination; à l'inverse, le vaccin se donne 2 semaines avant ces produits.",
+          "en": "After immunoglobulins or blood products, an interval of up to 11 months may be needed before vaccination; conversely, the vaccine is given 2 weeks before such products."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "La grossesse est une contre-indication. Une femme enceinte séronégative pour la rubéole peut recevoir le vaccin en post-partum; aucune sérologie de contrôle n'est ensuite requise, ni lors des grossesses ultérieures, et une sérologie négative ne justifie pas une revaccination.",
+        "en": "Pregnancy is a contraindication. A rubella-seronegative pregnant woman may be vaccinated postpartum; no follow-up serology is then required, including in later pregnancies, and a negative serology does not justify revaccination."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-11-26",
+      "sourceQuote": "Vacciner les enfants le jour de leur 1 er anniversaire ou le plus tôt possible après cette date.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "rro-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "RRO : vaccin contre la rougeole, la rubéole et les oreillons",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/rro-vaccin-contre-la-rougeole-la-rubeole-et-les-oreillons/",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "rro-var",
+      "piqCode": "RRO-Var",
+      "name": {
+        "fr": "RRO-Var : vaccin contre la rougeole, la rubéole, les oreillons et la varicelle",
+        "en": "MMRV: vaccine against measles, rubella, mumps and varicella"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "live-attenuated",
+      "commercialNames": [
+        "Priorix-Tetra",
+        "ProQuad"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Enfants le jour de leur premier anniversaire ou peu après",
+            "en": "Children on or shortly after their first birthday"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite au premier anniversaire, puis une seconde dose à 18 mois selon le calendrier régulier.",
+            "en": "Funded at the first birthday, then a second dose at 18 months under the routine schedule."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes réceptives à la varicelle et à au moins une des trois autres maladies",
+            "en": "People susceptible to varicella and to at least one of the other three diseases"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite des personnes non protégées contre la varicelle et contre la rougeole, la rubéole ou les oreillons. Les critères de protection sont ceux des monographies RRO et Var.",
+            "en": "Funded vaccination for people unprotected against varicella and against measles, rubella or mumps. Protection criteria follow the MMR and Var monographs."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Deux indications gratuites : le premier anniversaire et les personnes réceptives à la varicelle et à au moins une autre des trois infections. Aucune indication R ni A.",
+          "en": "Two funded indications: the first birthday, and people susceptible to varicella plus at least one of the other three infections. No R or A indication."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants à partir de 1 an",
+            "en": "Children from age 1 year"
+          },
+          "doses": "2 doses",
+          "route": "SC",
+          "schedule": {
+            "fr": "Une dose à 1 an et une seconde à 18 mois, conformément au calendrier régulier québécois.",
+            "en": "One dose at 1 year and a second at 18 months, in line with the Quebec routine schedule."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 1 an; intervalle minimal de 4 semaines.",
+            "en": "Minimum age 1 year; minimum interval 4 weeks."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique, à l'exclusion d'une allergie aux œufs.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component, excluding egg allergy."
+        },
+        {
+          "fr": "État d’immunodépression.",
+          "en": "Immunocompromised state."
+        },
+        {
+          "fr": "Grossesse.",
+          "en": "Pregnancy."
+        },
+        {
+          "fr": "Tuberculose active non traitée.",
+          "en": "Untreated active tuberculosis."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Une personne infectée par le VIH mais asymptomatique peut être vaccinée lorsque le médecin traitant estime que le risque de maladie l'emporte; un spécialiste participe à la décision.",
+          "en": "A person with HIV who is asymptomatic may be vaccinated when the treating physician judges disease risk to outweigh vaccine risk; a specialist takes part in the decision."
+        },
+        {
+          "fr": "Une thrombocytopénie apparue dans le mois suivant un vaccin contenant la valence rougeole impose une évaluation médicale avant une nouvelle dose; un épisode non lié au vaccin ne contre-indique pas la vaccination.",
+          "en": "Thrombocytopenia within a month of a measles-containing vaccine requires medical assessment before another dose; an episode unrelated to the vaccine does not contraindicate vaccination."
+        },
+        {
+          "fr": "Une éruption varicelliforme peut survenir dans les 4 semaines suivant la vaccination. Un risque infime de transmission du virus vaccinal existe; par prudence, éviter le contact étroit avec des personnes à haut risque de complications pendant l'éruption, sans que cela justifie des VarIg systématiques.",
+          "en": "A varicella-like rash may appear within 4 weeks of vaccination. There is a minimal risk of transmitting vaccine virus; as a precaution, avoid close contact with people at high risk of complications during the rash, without this justifying routine VarIg."
+        },
+        {
+          "fr": "Les antiviraux actifs contre les virus herpès peuvent réduire la réponse à la valence varicelle. En traitement prolongé, le CCNI suggère de les interrompre si possible 24 heures avant la dose et jusqu'à 14 jours après.",
+          "en": "Antivirals active against herpes viruses may reduce the response to the varicella component. During prolonged treatment, NACI suggests stopping them if possible 24 hours before the dose and for up to 14 days after."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "La grossesse figure parmi les contre-indications du vaccin vivant RRO-Var; la vaccination est reportée après l'accouchement.",
+        "en": "Pregnancy is listed among the contraindications for the live MMRV vaccine; vaccination is postponed until after delivery."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-09-24",
+      "sourceQuote": "Le calendrier régulier inclut 1 dose du vaccin RRO-Var dès l’âge de 1 an, puis 1 dose du vaccin RRO-Var à l’âge de 18 mois.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "rro-var-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "RRO-Var : vaccin contre la rougeole, la rubéole, les oreillons et la varicelle",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/rro-var-vaccin-contre-la-rougeole-la-rubeole-les-oreillons-et-la-varicelle/",
+          "publishedDate": "2026-09-24",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "var",
+      "piqCode": "Var",
+      "name": {
+        "fr": "Var : vaccin contre la varicelle",
+        "en": "Var: varicella vaccine"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "live-attenuated",
+      "commercialNames": [
+        "Varilrix",
+        "Varivax"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Enfants nés depuis le 1er avril 2009 n'ayant pas reçu deux doses",
+            "en": "Children born since 1 April 2009 who have not received two doses"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite pour compléter la série de deux doses prévue au calendrier.",
+            "en": "Funded vaccination to complete the two-dose series in the schedule."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes réceptives de 1 an et plus",
+            "en": "Susceptible people aged 1 year and older"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite. Deux doses sont recommandées pour les stagiaires et les nouveaux travailleurs de la santé du réseau québécois. À partir de 50 ans, le vaccin contre le zona est généralement préféré.",
+            "en": "Funded vaccination. Two doses are recommended for trainees and newly hired Quebec health system workers. From age 50, zoster vaccine is generally preferred."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": false,
+        "summary": {
+          "fr": "Deux indications gratuites : les enfants nés depuis avril 2009 sans deux doses, et les personnes réceptives de 1 an et plus. Aucune indication R ni A.",
+          "en": "Two funded indications: children born since April 2009 without two doses, and susceptible people aged 1 year and older. No R or A indication."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants de 1 à 12 ans",
+            "en": "Children aged 1 to 12 years"
+          },
+          "doses": "2 doses",
+          "route": "SC",
+          "schedule": {
+            "fr": "Deux doses, habituellement intégrées au vaccin RRO-Var à 12 et 18 mois dans le calendrier régulier.",
+            "en": "Two doses, usually delivered through MMRV at 12 and 18 months in the routine schedule."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 1 an; intervalle minimal de 4 semaines.",
+            "en": "Minimum age 1 year; minimum interval 4 weeks."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 13 ans et plus",
+            "en": "People aged 13 years and older"
+          },
+          "doses": "2 doses",
+          "route": "SC",
+          "schedule": {
+            "fr": "Deux doses. À partir de 50 ans, on privilégie le vaccin contre le zona, sauf si une sérologie négative fait plutôt opter pour deux doses de vaccin Var.",
+            "en": "Two doses. From age 50, zoster vaccine is preferred, unless a negative serology instead supports two Var doses."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 8 semaines; intervalle minimal de 4 semaines.",
+            "en": "Recommended interval 8 weeks; minimum interval 4 weeks."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        },
+        {
+          "fr": "État d’immunodépression.",
+          "en": "Immunocompromised state."
+        },
+        {
+          "fr": "Grossesse.",
+          "en": "Pregnancy."
+        },
+        {
+          "fr": "Tuberculose active non traitée.",
+          "en": "Untreated active tuberculosis."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Certaines personnes vivant avec le VIH, atteintes de leucémie aiguë ou sous immunosuppresseurs peuvent être vaccinées si le médecin traitant conclut que le bénéfice dépasse le risque, après avis d'un spécialiste.",
+          "en": "Some people with HIV, acute leukemia or on immunosuppressants may be vaccinated if the treating physician concludes benefit exceeds risk, after specialist advice."
+        },
+        {
+          "fr": "Une personne réceptive en attente d'une greffe d'organe solide ou d'un traitement immunodépresseur devrait si possible être vaccinée au moins 6 semaines avant l'intervention ou le début du traitement.",
+          "en": "A susceptible person awaiting solid-organ transplant or immunosuppressive treatment should if possible be vaccinated at least 6 weeks before the procedure or treatment start."
+        },
+        {
+          "fr": "Une éruption varicelliforme peut apparaître dans les 4 semaines suivant la dose. Le risque de transmission du virus vaccinal est infime; par prudence, limiter les contacts étroits avec des personnes très vulnérables pendant l'éruption.",
+          "en": "A varicella-like rash may appear within 4 weeks of the dose. Transmission of vaccine virus is minimal; as a precaution, limit close contact with highly vulnerable people during the rash."
+        },
+        {
+          "fr": "Le vaccin peut être donné le même jour qu'un autre vaccin vivant injectable; sinon, respecter 4 semaines. Un test tuberculinique se fait avant, en même temps, ou au moins 4 semaines après.",
+          "en": "The vaccine may be given the same day as another injectable live vaccine; otherwise allow 4 weeks. A tuberculin test is done before, at the same time, or at least 4 weeks after."
+        },
+        {
+          "fr": "Immunoglobulines et produits sanguins : administrer Var au moins 2 semaines avant ces produits ou attendre jusqu’à 11 mois après leur réception selon les tableaux du PIQ.",
+          "en": "Immunoglobulins and blood products: administer Var at least 2 weeks before those products or wait up to 11 months after receiving them per PIQ spacing tables."
+        },
+        {
+          "fr": "Antiviraux anti-herpétiques au long cours (acyclovir, valacyclovir, famciclovir) : suspendre si possible au moins 24 heures avant le vaccin Var et jusqu’à 14 jours après.",
+          "en": "Long-term anti-herpesvirus antivirals (acyclovir, valacyclovir, famciclovir): interrupt at least 24 hours before Var and withhold until 14 days after when clinically feasible."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": {
+        "fr": "La grossesse contre-indique le vaccin. Une femme enceinte réceptive exposée à la varicelle est évaluée par un médecin, qui peut demander une sérologie et des VarIg; deux doses de vaccin Var sont ensuite prévues en post-partum, au moins 5 mois après les VarIg le cas échéant.",
+        "en": "Pregnancy contraindicates the vaccine. A susceptible pregnant woman exposed to varicella is assessed by a physician, who may request serology and VarIg; two Var doses are then planned postpartum, at least 5 months after VarIg when given."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-11-26",
+      "sourceQuote": "Le calendrier régulier inclut 2 doses du composant contre la varicelle avec le vaccin RRO-Var à l’âge de 12 et 18 mois.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "var-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "Var : vaccin contre la varicelle",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/var-vaccin-contre-la-varicelle/",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "vph",
+      "piqCode": "VPH",
+      "name": {
+        "fr": "VPH : vaccin contre les virus du papillome humain",
+        "en": "HPV: vaccine against human papillomavirus"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "subunit-recombinant",
+      "commercialNames": [
+        "Cervarix",
+        "Gardasil 9"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Élèves de 4e année du primaire",
+            "en": "Grade 4 primary school students"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite en milieu scolaire, offerte annuellement par les CISSS et CIUSSS avec le vaccin VPH-9.",
+            "en": "Funded school-based vaccination, offered annually by the CISSS and CIUSSS with the 9-valent HPV vaccine."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Jeunes de 9 à 20 ans",
+            "en": "Young people aged 9 to 20 years"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite, y compris en rattrapage pour les jeunes qui n'ont pas été rejoints à l'école.",
+            "en": "Funded vaccination, including catch-up for young people not reached at school."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 21 à 45 ans immunodéprimées ou vivant avec le VIH",
+            "en": "People aged 21 to 45 years who are immunocompromised or living with HIV"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite pour ces personnes, qui requièrent un schéma à trois doses.",
+            "en": "Funded vaccination for these people, who require a three-dose schedule."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "HARSAH de 26 ans et moins",
+            "en": "MSM aged 26 years and younger"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite des hommes ayant des relations sexuelles avec des hommes, jusqu'à 26 ans.",
+            "en": "Funded vaccination for men who have sex with men, up to age 26."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Personnes de 21 à 45 ans",
+            "en": "People aged 21 to 45 years"
+          },
+          "criteria": {
+            "fr": "Vaccination recommandée, sans gratuité, pour réduire le risque d'infections par les VPH couverts par les vaccins. Une seule dose offre déjà une très bonne protection.",
+            "en": "Recommended but not funded, to reduce the risk of infection with vaccine-covered HPV types. A single dose already provides very good protection."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de plus de 45 ans",
+            "en": "People over 45 years of age"
+          },
+          "criteria": {
+            "fr": "Vaccination autorisée chez les personnes qui souhaitent réduire leur risque de nouvelles infections par les VPH inclus dans les vaccins, sans gratuité.",
+            "en": "Authorized for people who wish to reduce their risk of new infections with vaccine-covered HPV types, without public funding."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Le programme gratuit couvre les élèves de 4e année, les 9 à 20 ans, les 21 à 45 ans immunodéprimés ou vivant avec le VIH, et les HARSAH de 26 ans et moins. La vaccination est recommandée (R) de 21 à 45 ans et autorisée (A) au-delà de 45 ans, sans gratuité dans les deux cas.",
+          "en": "The funded program covers grade 4 students, ages 9 to 20, immunocompromised people or people living with HIV aged 21 to 45, and MSM aged 26 and under. Vaccination is recommended (R) at ages 21 to 45 and authorized (A) beyond 45, both without funding."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Jeunes de 9 à 20 ans",
+            "en": "Young people aged 9 to 20 years"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose unique de VPH-9, notamment en 4e année du primaire. Les jeunes immunodéprimés ou vivant avec le VIH reçoivent trois doses : 6 mois entre les doses de 9 à 13 ans, ou 2 puis 4 mois entre les doses de 14 à 20 ans.",
+            "en": "A single 9-valent dose, notably in grade 4. Immunocompromised youth or youth living with HIV receive three doses: 6 months between doses at ages 9 to 13, or 2 then 4 months at ages 14 to 20."
+          },
+          "minimumIntervals": {
+            "fr": "Schéma à trois doses : minimum de 4 semaines entre les doses 1 et 2, et de 12 semaines entre les doses 2 et 3.",
+            "en": "Three-dose schedule: minimum 4 weeks between doses 1 and 2, and 12 weeks between doses 2 and 3."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 21 ans et plus",
+            "en": "People aged 21 years and older"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux doses de VPH-9 pour les personnes visées par le programme gratuit. Les personnes immunodéprimées ou vivant avec le VIH reçoivent trois doses, à 2 puis 4 mois d'intervalle.",
+            "en": "Two 9-valent doses for people covered by the funded program. Immunocompromised people or people living with HIV receive three doses, 2 then 4 months apart."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 6 mois (minimum de 5 mois); schéma à trois doses : minimums de 4 et 12 semaines.",
+            "en": "Recommended interval 6 months (minimum 5 months); three-dose schedule: minimums of 4 and 12 weeks."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "La vaccination n'est pas recommandée pendant la grossesse, même si les données n'indiquent pas de risque accru pour la mère ou le fœtus. Les doses manquantes sont administrées après l'accouchement; aucun test de grossesse ni intervention n'est requis si une dose est donnée par inadvertance.",
+          "en": "Vaccination is not recommended during pregnancy, although data show no increased risk to mother or fetus. Remaining doses are given after delivery; no pregnancy test or intervention is needed if a dose is given inadvertently."
+        },
+        {
+          "fr": "La vaccination n'a pas d'effet thérapeutique : elle ne traite pas une infection ou une lésion déjà présente, mais elle prévient de nouvelles infections par des types de VPH non encore contractés.",
+          "en": "Vaccination has no therapeutic effect: it does not treat an existing infection or lesion, but prevents new infections with HPV types not yet acquired."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Les deux vaccins couvrent les VPH 16 et 18; le VPH-9 ajoute les types 6, 11, 31, 33, 45, 52 et 58. Compléter un calendrier avec l'un ou l'autre des produits ne présente pas de risque.",
+        "en": "Both vaccines cover HPV 16 and 18; the 9-valent product adds types 6, 11, 31, 33, 45, 52 and 58. Completing a schedule with either product carries no risk."
+      },
+      "pregnancyLactation": {
+        "fr": "Les données ne montrent pas de risque accru lorsque la vaccination survient pendant la grossesse, mais elles restent insuffisantes pour recommander son usage à ce moment. Les doses restantes sont reportées après l'accouchement.",
+        "en": "Data show no increased risk when vaccination occurs during pregnancy, but remain insufficient to recommend its use at that time. Remaining doses are postponed until after delivery."
+      },
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2025-04-03",
+      "sourceQuote": "Un programme gratuit de vaccination contre les VPH avec le vaccin VPH-9 est réalisé annuellement en milieu scolaire par le réseau des CISSS et CIUSSS.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "vph-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "VPH : vaccin contre les virus du papillome humain",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vph-vaccin-contre-les-virus-du-papillome-humain/",
+          "publishedDate": "2025-04-03",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "men-c-c",
+      "piqCode": "Men-C-C",
+      "name": {
+        "fr": "Men-C-C : vaccin conjugué contre le méningocoque de sérogroupe C",
+        "en": "Men-C-C: conjugate vaccine against serogroup C meningococcus"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "toxoid-conjugate",
+      "commercialNames": [
+        "Menjugate",
+        "NeisVac-C"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes qui souhaitent réduire leur risque d'infection invasive à méningocoque de sérogroupe C",
+            "en": "People who wish to reduce their risk of invasive serogroup C meningococcal disease"
+          },
+          "criteria": {
+            "fr": "Vaccination autorisée, sans gratuité au programme régulier. Un enfant ayant reçu une dose de Men-C-ACWY à 1 an ou plus est considéré comme adéquatement vacciné contre le sérogroupe C. Une personne ayant déjà eu une infection invasive à méningocoque n'a pas besoin d'être vaccinée, sauf si une condition médicale l'expose davantage.",
+            "en": "Authorized vaccination, not funded under the routine program. A child who received a Men-C-ACWY dose at age 1 or later is considered adequately vaccinated against serogroup C. Someone who already had invasive meningococcal disease does not need vaccination unless a medical condition increases risk."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": false,
+        "hasRecommended": false,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Une seule indication, de code A : les personnes qui veulent réduire leur risque d'infection à méningocoque C. Aucune indication gratuite ou recommandée n'est rattachée à ce vaccin.",
+          "en": "A single A-coded indication: people who want to reduce their risk of serogroup C meningococcal disease. No funded or recommended indication is attached to this vaccine."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Nourrissons de 2 à 3 mois",
+            "en": "Infants aged 2 to 3 months"
+          },
+          "doses": "3 doses (NeisVac-C) ou 4 doses (Menjugate)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Trois doses avec NeisVac-C ou quatre avec Menjugate. Si Menjugate figure au schéma, ou si le produit déjà utilisé est inconnu, quatre doses au total sont nécessaires, dont au moins une à 1 an ou plus.",
+            "en": "Three doses with NeisVac-C or four with Menjugate. If Menjugate is part of the series, or the earlier product is unknown, four total doses are needed, at least one at age 1 year or later."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 6 semaines; intervalle recommandé de 8 semaines (minimum de 4 semaines).",
+            "en": "Minimum age 6 weeks; recommended interval 8 weeks (minimum 4 weeks)."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Nourrissons de 4 à 11 mois",
+            "en": "Infants aged 4 to 11 months"
+          },
+          "doses": "2 doses (NeisVac-C) ou 3 doses (Menjugate)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux doses avec NeisVac-C ou trois avec Menjugate, dont au moins une à 1 an ou plus. Si Menjugate est utilisé ou que le produit antérieur est inconnu, trois doses au total.",
+            "en": "Two doses with NeisVac-C or three with Menjugate, at least one at age 1 year or later. If Menjugate is used or the prior product is unknown, three total doses."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 8 semaines (minimum de 4 semaines).",
+            "en": "Recommended interval 8 weeks (minimum 4 weeks)."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 1 an et plus",
+            "en": "People aged 1 year and older"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une seule dose suffit à partir de 1 an.",
+            "en": "A single dose suffices from age 1 year."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Menjugate ne doit pas servir à immuniser contre la diphtérie, ni NeisVac-C contre le tétanos, malgré la protéine vectrice utilisée dans chacun.",
+          "en": "Menjugate must not be used to immunize against diphtheria, nor NeisVac-C against tetanus, despite the carrier protein each contains."
+        },
+        {
+          "fr": "Après un vaccin polysaccharidique contre le méningocoque, un intervalle de 6 mois est requis avant Men-C-C.",
+          "en": "After a meningococcal polysaccharide vaccine, a 6-month interval is required before Men-C-C."
+        },
+        {
+          "fr": "Agiter la fiole ou la seringue avant l'injection (dépôt d'aluminium) et administrer Menjugate rapidement après reconstitution.",
+          "en": "Shake the vial or syringe before injection (aluminium deposit) and give Menjugate promptly after reconstitution."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Les vaccins Men-C-C sont interchangeables. Si la vaccination commence avant 12 mois, le nombre de doses dépend toutefois du produit utilisé.",
+        "en": "Men-C-C vaccines are interchangeable. If vaccination starts before 12 months, however, the number of doses depends on the product used."
+      },
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-06-30",
+      "sourceQuote": "Les enfants qui ont reçu 1 dose de vaccin Men-C-ACWY à l’âge de 1 an ou plus sont considérés comme adéquatement vaccinés contre le sérogroupe C.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "men-c-c-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "Men-C-C : vaccin conjugué contre le méningocoque de sérogroupe C",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-c-c-vaccin-conjugue-contre-le-meningocoque-de-serogroupe-c/",
+          "publishedDate": "2026-06-30",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "men-c-acwy",
+      "piqCode": "Men-C-ACWY",
+      "name": {
+        "fr": "Men-C-ACWY : vaccin conjugué quadrivalent contre le méningocoque",
+        "en": "Men-C-ACWY: quadrivalent conjugate meningococcal vaccine"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "toxoid-conjugate",
+      "commercialNames": [
+        "MenQuadfi",
+        "Menveo",
+        "Nimenrix"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Enfants de 1 à 9 ans",
+            "en": "Children aged 1 to 9 years"
+          },
+          "criteria": {
+            "fr": "Dose gratuite prévue à 18 mois. La revaccination n'est pas nécessaire chez un enfant déjà adéquatement vacciné contre le sérogroupe C; elle demeure possible au choix des parents, sans gratuité.",
+            "en": "Funded dose scheduled at 18 months. Revaccination is unnecessary for a child already adequately vaccinated against serogroup C; it remains possible at parental request, without funding."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Jeunes de 10 à 17 ans",
+            "en": "Young people aged 10 to 17 years"
+          },
+          "criteria": {
+            "fr": "Dose gratuite prévue en troisième année du secondaire.",
+            "en": "Funded dose scheduled in the third year of secondary school."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 2 mois et plus à risque accru (condition médicale)",
+            "en": "People aged 2 months and older at increased risk (medical condition)"
+          },
+          "criteria": {
+            "fr": "Gratuit en cas d'asplénie anatomique ou fonctionnelle, de déficit en complément, en properdine, en facteur D ou en facteur H, de traitement par éculizumab ou de déficit congénital en anticorps. Ces personnes doivent aussi recevoir le vaccin Men-B.",
+            "en": "Funded for anatomic or functional asplenia, complement, properdin, factor D or factor H deficiency, eculizumab therapy, or congenital antibody deficiency. These people must also receive Men-B vaccine."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Contacts étroits d'un cas d'infection invasive à méningocoque",
+            "en": "Close contacts of an invasive meningococcal disease case"
+          },
+          "criteria": {
+            "fr": "Gratuit pour les contacts d'une souche des sérogroupes A, C, W ou Y, d'un sérogroupe jamais connu ou, selon l'épidémiologie, non déterminé après 10 jours.",
+            "en": "Funded for contacts of a serogroup A, C, W or Y strain, of a serogroup that will never be known, or, depending on epidemiology, one not determined after 10 days."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Personnes de 2 mois et plus à risque accru d'exposition",
+            "en": "People aged 2 months and older at increased exposure risk"
+          },
+          "criteria": {
+            "fr": "Vaccination recommandée, sans gratuité, pour le personnel manipulant régulièrement des cultures positives de Neisseria meningitidis, les populations reconnues à risque (recrues militaires) et les voyageurs vers une zone d'endémie ou d'épidémie, notamment pour le hadj ou la Omra.",
+            "en": "Recommended but not funded for staff regularly handling positive Neisseria meningitidis cultures, recognized high-risk populations (military recruits), and travellers to endemic or epidemic areas, notably for Hajj or Umrah."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes qui souhaitent réduire leur risque d'infection",
+            "en": "People who wish to reduce their infection risk"
+          },
+          "criteria": {
+            "fr": "Vaccination autorisée contre les sérogroupes A, C, W et Y, sans gratuité.",
+            "en": "Authorized vaccination against serogroups A, C, W and Y, without funding."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Le volet gratuit vise les enfants de 1 à 9 ans (dose de 18 mois), les 10 à 17 ans (troisième secondaire), les personnes à risque accru pour une raison médicale et les contacts étroits. S'y ajoutent une indication recommandée (R) pour l'exposition accrue et une autorisée (A) pour les personnes qui le souhaitent.",
+          "en": "The funded component covers children aged 1 to 9 (18-month dose), ages 10 to 17 (third year of secondary school), people at increased medical risk, and close contacts. A recommended (R) indication for increased exposure and an authorized (A) indication for those who wish it are also listed."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Nourrissons de 2 à 3 mois",
+            "en": "Infants aged 2 to 3 months"
+          },
+          "doses": "3 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Trois doses, dont au moins une à 1 an ou plus.",
+            "en": "Three doses, at least one at age 1 year or later."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 6 semaines; intervalle recommandé de 8 semaines (minimum de 4 semaines).",
+            "en": "Minimum age 6 weeks; recommended interval 8 weeks (minimum 4 weeks)."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Nourrissons de 4 à 11 mois",
+            "en": "Infants aged 4 to 11 months"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux doses, dont au moins une à 1 an ou plus.",
+            "en": "Two doses, at least one at age 1 year or later."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 8 semaines (minimum de 4 semaines).",
+            "en": "Recommended interval 8 weeks (minimum 4 weeks)."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Enfants de 1 an et plus",
+            "en": "Children aged 1 year and older"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose, prévue à 18 mois dans le calendrier régulier.",
+            "en": "One dose, scheduled at 18 months in the routine schedule."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Jeunes en troisième année du secondaire",
+            "en": "Youth in the third year of secondary school"
+          },
+          "doses": "1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose, indiquée jusqu'à 17 ans. Elle est omise si une dose de Men-C-ACWY a déjà été reçue à 10 ans ou plus.",
+            "en": "One dose, indicated up to age 17. It is omitted if a Men-C-ACWY dose was already received at age 10 or later."
+          },
+          "minimumIntervals": null,
+          "booster": {
+            "fr": "Une dose tous les 5 ans en cas de risque persistant (condition médicale ou exposition accrue), sauf pour les recrues militaires; après une dernière dose reçue avant 7 ans, une dose peut être donnée après 3 ans.",
+            "en": "One dose every 5 years for persistent risk (medical condition or increased exposure), except military recruits; after a last dose received before age 7, one dose may be given after 3 years."
+          }
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "MenQuadfi devrait être évité chez une personne ayant un antécédent de syndrome de Guillain-Barré, à moins que les bienfaits attendus ne l'emportent sur le risque.",
+          "en": "MenQuadfi should be avoided in someone with a history of Guillain-Barré syndrome unless expected benefits outweigh the risk."
+        },
+        {
+          "fr": "Menveo ne doit pas servir à immuniser contre la diphtérie; MenQuadfi et Nimenrix ne protègent pas contre le tétanos.",
+          "en": "Menveo must not be used to immunize against diphtheria; MenQuadfi and Nimenrix do not protect against tetanus."
+        },
+        {
+          "fr": "Respecter au moins 4 semaines après un Men-C-C et 6 mois après un vaccin polysaccharidique contre le méningocoque. Terminer si possible la vaccination de 10 à 14 jours avant une splénectomie élective.",
+          "en": "Allow at least 4 weeks after Men-C-C and 6 months after a meningococcal polysaccharide vaccine. If possible, finish vaccination 10 to 14 days before elective splenectomy."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-09-24",
+      "sourceQuote": "Le calendrier régulier de vaccination des enfants inclut 1 dose de vaccin à l’âge de 18 mois et 1 dose en 3 e année du secondaire.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "men-c-acwy-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "Men-C-ACWY : vaccin conjugué quadrivalent contre le méningocoque",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-c-acwy-vaccin-conjugue-quadrivalent-contre-le-meningocoque/",
+          "publishedDate": "2026-09-24",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "men-b",
+      "piqCode": "Men-B",
+      "name": {
+        "fr": "Men-B : vaccin contre le méningocoque de sérogroupe B",
+        "en": "Men-B: vaccine against serogroup B meningococcus"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "subunit-recombinant",
+      "commercialNames": [
+        "Bexsero",
+        "Trumenba"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 2 mois et plus à risque accru (condition médicale)",
+            "en": "People aged 2 months and older at increased risk (medical condition)"
+          },
+          "criteria": {
+            "fr": "Gratuit en cas d'asplénie anatomique ou fonctionnelle, de déficit du complément, en properdine, en facteur D ou en facteur H, de traitement par éculizumab ou de déficit congénital en anticorps. Ces personnes doivent aussi recevoir le Men-C-ACWY.",
+            "en": "Funded for anatomic or functional asplenia, complement, properdin, factor D or factor H deficiency, eculizumab therapy, or congenital antibody deficiency. These people must also receive Men-C-ACWY."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 2 mois et plus à risque accru d'exposition au sérogroupe B",
+            "en": "People aged 2 months and older at increased exposure risk for serogroup B"
+          },
+          "criteria": {
+            "fr": "Gratuit pour les contacts étroits d'un cas causé par une souche B, un sérogroupe absent des vaccins disponibles, un méningocoque non sérogroupable ou un sérogroupe non déterminé après 10 jours. Gratuit aussi lorsque les autorités de santé publique jugent une population à risque pendant une éclosion ou l'émergence de souches virulentes.",
+            "en": "Funded for close contacts of a case caused by a B strain, a serogroup absent from available vaccines, a non-serogroupable meningococcus, or a serogroup undetermined after 10 days. Also funded when public health authorities deem a population at risk during an outbreak or emergence of virulent strains."
+          }
+        },
+        {
+          "code": "R",
+          "population": {
+            "fr": "Personnes de 2 mois et plus à risque accru d'exposition",
+            "en": "People aged 2 months and older at increased exposure risk"
+          },
+          "criteria": {
+            "fr": "Vaccination recommandée, sans gratuité, pour le personnel de laboratoire exposé régulièrement à des cultures positives de Neisseria meningitidis, les recrues militaires et les voyageurs vers une zone d'endémie ou d'épidémie de sérogroupe B.",
+            "en": "Recommended but not funded for laboratory staff regularly exposed to positive Neisseria meningitidis cultures, military recruits, and travellers to serogroup B endemic or epidemic areas."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes qui souhaitent réduire leur risque d'infection",
+            "en": "People who wish to reduce their infection risk"
+          },
+          "criteria": {
+            "fr": "Vaccination autorisée contre une souche de sérogroupe B, sans gratuité.",
+            "en": "Authorized vaccination against a serogroup B strain, without funding."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": true,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "La gratuité couvre les personnes à risque accru pour raison médicale et celles exposées à une éclosion ou à un contact étroit. Une indication recommandée (R) vise l'exposition professionnelle ou les voyages, et une indication autorisée (A) s'adresse aux personnes qui veulent réduire leur risque.",
+          "en": "Funding covers people at increased medical risk and those exposed to an outbreak or close contact. A recommended (R) indication covers occupational exposure or travel, and an authorized (A) indication is available to people who wish to reduce their risk."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Nourrissons de 2 à 11 mois (Bexsero)",
+            "en": "Infants aged 2 to 11 months (Bexsero)"
+          },
+          "doses": "3 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Calendrier régulier : 3 doses dont au moins une donnée à 1 an ou plus. En contexte d’éclosion : 2e dose 4 semaines après la 1re, puis 3e dose 5 mois après la 2e (aucune dose après 1 an si les 3 doses sont complétées avant 1 an). En prophylaxie postexposition : intervalles minimaux de 4 semaines entre chaque dose (aucune dose après 1 an si les 3 doses sont données avant 1 an).",
+            "en": "Routine schedule: 3 doses with at least one dose given at age 1 year or older. Outbreak setting: 2nd dose 4 weeks after the 1st and 3rd dose 5 months after the 2nd (no additional dose after age 1 if all 3 are finished under age 1). Post-exposure prophylaxis: 4-week minimum interval between all doses (no dose after age 1 if 3 doses are given under age 1)."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal 6 semaines. Régulier : recommandé 8 semaines (min. 4 semaines). Éclosion : 4 semaines puis 5 mois. Postexposition : 4 semaines entre toutes les doses.",
+            "en": "Minimum age 6 weeks. Routine: 8 weeks recommended (min. 4 weeks). Outbreak: 4 weeks then 5 months. Post-exposure: 4 weeks between every dose."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes de 1 an et plus (Bexsero)",
+            "en": "People aged 1 year and older (Bexsero)"
+          },
+          "doses": "2 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux doses par voie IM : espacées de 6 mois en calendrier régulier, de 8 semaines en situation d’éclosion, ou de 4 semaines en prophylaxie postexposition.",
+            "en": "Two IM doses: spaced 6 months apart routinely, 8 weeks apart during an outbreak, or 4 weeks apart for post-exposure prophylaxis."
+          },
+          "minimumIntervals": {
+            "fr": "Régulier : recommandé 6 mois (min. 4 semaines). Éclosion : recommandé 8 semaines (min. 4 semaines). Postexposition : recommandé et minimal 4 semaines.",
+            "en": "Routine: 6 months recommended (min. 4 weeks). Outbreak: 8 weeks recommended (min. 4 weeks). Post-exposure: 4 weeks recommended and minimal."
+          },
+          "booster": {
+            "fr": "Une dose tous les 5 ans en cas de risque persistant (condition médicale ou exposition accrue), sauf pour les recrues militaires; après une dernière dose avant 7 ans, une dose peut être donnée après 3 ans.",
+            "en": "One dose every 5 years for persistent risk (medical condition or increased exposure), except military recruits; after a last dose before age 7, one dose may be given after 3 years."
+          }
+        },
+        {
+          "population": {
+            "fr": "Personnes de 10 ans et plus (Trumenba)",
+            "en": "People aged 10 years and older (Trumenba)"
+          },
+          "doses": "2 ou 3 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Deux doses à 6 mois d'intervalle. Les personnes à risque accru pour raison médicale reçoivent plutôt deux doses à 1 mois d'intervalle, puis une troisième au moins 4 mois après la deuxième.",
+            "en": "Two doses 6 months apart. People at increased medical risk instead receive two doses 1 month apart, then a third at least 4 months after the second."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé de 6 mois (minimum de 4 semaines).",
+            "en": "Recommended interval 6 months (minimum 4 weeks)."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Chez l'enfant de moins de 2 ans, une dose d'acétaminophène donnée rapidement après l'injection, puis reprise aux 4 à 6 heures durant les 12 premières heures, atténue la fièvre.",
+          "en": "In children under 2 years, a dose of acetaminophen given promptly after the injection, then repeated every 4 to 6 hours over the first 12 hours, blunts fever."
+        },
+        {
+          "fr": "Une personne ayant déjà eu une infection invasive à méningocoque n'a pas besoin d'être vaccinée, à moins qu'une condition médicale ne l'expose davantage.",
+          "en": "Someone who already had invasive meningococcal disease does not need vaccination unless a medical condition increases risk."
+        },
+        {
+          "fr": "Terminer si possible la vaccination de 10 à 14 jours avant une splénectomie élective; en chirurgie urgente, vacciner avant le congé hospitalier dès que l'état le permet.",
+          "en": "If possible, finish vaccination 10 to 14 days before elective splenectomy; in urgent surgery, vaccinate before hospital discharge once the condition allows."
+        },
+        {
+          "fr": "Des convulsions ont été rapportées chez 1 à 9 enfants sur 1 000 de moins de 2 ans recevant Bexsero en même temps que les vaccins du calendrier.",
+          "en": "Seizures have been reported in 1 to 9 of 1,000 children under 2 years receiving Bexsero together with routine vaccines."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Bexsero et Trumenba ne sont pas interchangeables, ni pour la série primaire ni pour un rappel. Si le produit utilisé pour la série primaire n'est plus offert pour une dose de rappel, il faut recommencer une série complète avec l'autre vaccin.",
+        "en": "Bexsero and Trumenba are not interchangeable, either for the primary series or for a booster. If the product used for the primary series is no longer available for a booster, a full series must be restarted with the other vaccine."
+      },
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2025-06-20",
+      "sourceQuote": "Deux vaccins inactivés multicomposants contre le méningocoque de sérogroupe B sont distribués au Canada : Bexsero (GSK); Trumenba (Pfizer).",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "men-b-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "Men-B : vaccin contre le méningocoque de sérogroupe B",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-b-vaccin-contre-le-meningocoque-de-serogroupe-b/",
+          "publishedDate": "2025-06-20",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "pneu-c",
+      "piqCode": "Pneu-C",
+      "name": {
+        "fr": "Pneu-C : vaccin conjugué contre le pneumocoque",
+        "en": "Pneu-C: pneumococcal conjugate vaccine"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "toxoid-conjugate",
+      "commercialNames": [
+        "Capvaxive (Pneu-C-21)",
+        "Prevnar 20 (Pneu-C-20)",
+        "Vaxneuvance (Pneu-C-15)"
+      ],
+      "availableInCanada": true,
+      "indications": [
+        {
+          "code": "G",
+          "population": {
+            "fr": "Enfants de 2 à 59 mois",
+            "en": "Children aged 2 to 59 months"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite. Le calendrier régulier utilise le Pneu-C-20 chez l'enfant de moins de 5 ans.",
+            "en": "Funded vaccination. The routine schedule uses Pneu-C-20 in children under 5 years."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes de 65 ans et plus",
+            "en": "People aged 65 years and older"
+          },
+          "criteria": {
+            "fr": "Vaccination gratuite avec le Pneu-C-21, sauf si une dose de Pneu-P-23 a déjà été reçue à 65 ans ou plus, ou si le Pneu-C-20 ou le Pneu-C-21 a déjà été administré.",
+            "en": "Funded vaccination with Pneu-C-21, unless a Pneu-P-23 dose was already received at age 65 or later, or Pneu-C-20 or Pneu-C-21 was already given."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Personnes présentant une condition à risque élevé ou très élevé",
+            "en": "People with a high-risk or very-high-risk condition"
+          },
+          "criteria": {
+            "fr": "Gratuit pour toute personne en risque très élevé (asplénie, immunodépression, cirrhose, dialyse ou insuffisance rénale terminale, syndrome néphrotique, implant cochléaire, fuite chronique de LCR, itinérance, consommation régulière de drogues dures avec santé ou conditions de vie précaires). Gratuit aussi en risque élevé pour les 50 à 64 ans et pour les moins de 18 ans sans primovaccination adéquate (maladie pulmonaire ou cardiaque, diabète, maladie hépatique sans cirrhose, insuffisance rénale chronique, condition compromettant l'évacuation des sécrétions respiratoires).",
+            "en": "Funded for anyone at very high risk (asplenia, immunocompromise, cirrhosis, dialysis or end-stage renal disease, nephrotic syndrome, cochlear implant, chronic CSF leak, homelessness, regular hard-drug use with poor health or precarious living conditions). Also funded at high risk for ages 50 to 64 and for people under 18 without an adequate primary series (lung or heart disease, diabetes, liver disease without cirrhosis, chronic renal insufficiency, a condition impairing clearance of respiratory secretions)."
+          }
+        },
+        {
+          "code": "G",
+          "population": {
+            "fr": "Communautés autochtones des Terres-Cries-de-la-Baie-James et du Nunavik",
+            "en": "Indigenous communities of the Cree Territory of James Bay and Nunavik"
+          },
+          "criteria": {
+            "fr": "Gratuit pour les personnes de 50 ans et plus, ainsi que pour les 18 à 49 ans qui présentent une condition à risque élevé ou très élevé.",
+            "en": "Funded for people aged 50 and older, and for those aged 18 to 49 with a high-risk or very-high-risk condition."
+          }
+        },
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de 2 mois et plus qui souhaitent réduire leur risque",
+            "en": "People aged 2 months and older who wish to reduce their risk"
+          },
+          "criteria": {
+            "fr": "Vaccination autorisée, sans gratuité. Le Pneu-C-15 et le Pneu-C-20 sont autorisés dès 2 mois; le Pneu-C-21 l'est à partir de 18 ans.",
+            "en": "Authorized vaccination, without funding. Pneu-C-15 and Pneu-C-20 are authorized from age 2 months; Pneu-C-21 from age 18."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": true,
+        "hasRecommended": false,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Quatre indications gratuites sont listées : enfants de 2 à 59 mois, personnes de 65 ans et plus, conditions à risque élevé ou très élevé, et communautés autochtones des Terres-Cries et du Nunavik. Une indication autorisée (A) s'ajoute pour les personnes de 2 mois et plus qui le souhaitent; aucune indication R n'est affichée.",
+          "en": "Four funded indications are listed: children aged 2 to 59 months, people aged 65 and older, high-risk or very-high-risk conditions, and Indigenous communities of the Cree Territory and Nunavik. An authorized (A) indication is added for people aged 2 months and older who wish it; no R indication is displayed."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Enfants en bonne santé de moins de 5 ans",
+            "en": "Healthy children under 5 years"
+          },
+          "doses": "3 doses",
+          "route": "IM",
+          "schedule": {
+            "fr": "Trois doses de Pneu-C-20 à 2 mois, 4 mois et 1 an. Une dose additionnelle à 6 mois est offerte aux prématurés de moins de 32 semaines ou de poids de naissance inférieur à 1 500 g; omise, elle reste indiquée jusqu'à 11 mois. Une primovaccination en retard peut être amorcée ou complétée jusqu'à 59 mois.",
+            "en": "Three Pneu-C-20 doses at 2 months, 4 months and 1 year. An additional dose at 6 months is offered to infants born before 32 weeks or weighing under 1,500 g at birth; if missed, it remains indicated up to 11 months. A delayed primary series may be started or completed up to 59 months."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 6 semaines; intervalle recommandé de 8 semaines; minimum de 4 semaines avant 1 an et de 8 semaines pour la dose de 1 an.",
+            "en": "Minimum age 6 weeks; recommended interval 8 weeks; minimum 4 weeks before age 1 and 8 weeks for the 1-year dose."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes en bonne santé de 65 ans et plus",
+            "en": "Healthy people aged 65 years and older"
+          },
+          "doses": "0 ou 1 dose",
+          "route": "IM",
+          "schedule": {
+            "fr": "Une dose de Pneu-C-21, sauf si une dose de Pneu-P-23 a déjà été reçue à 65 ans ou plus, ou si un Pneu-C-20 ou un Pneu-C-21 a déjà été donné. Un intervalle d'un an est recommandé après un autre vaccin pneumococcique.",
+            "en": "One Pneu-C-21 dose, unless a Pneu-P-23 dose was already received at age 65 or later, or Pneu-C-20 or Pneu-C-21 was already given. A one-year interval is recommended after another pneumococcal vaccine."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle recommandé d'un an après la dernière dose d'un autre vaccin pneumococcique.",
+            "en": "Recommended interval of one year after the last dose of another pneumococcal vaccine."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes à risque élevé d’infection invasive",
+            "en": "People at high risk of invasive disease"
+          },
+          "doses": "Variable selon l’âge (0 à 3 doses)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Nourrissons : Pneu-C-20 à 2, 4 et 6 mois. De 1 à 2 ans : une dose si 2 ou 3 doses ont été reçues avant 1 an, sinon deux doses. De 2 à 4 ans : une dose si la primovaccination est incomplète ou sans Pneu-C-20. De 5 à 17 ans : une dose dans les mêmes situations. De 50 à 64 ans : une dose de Pneu-C-21 selon les mêmes règles que chez les 65 ans et plus.",
+            "en": "Infants: Pneu-C-20 at 2, 4 and 6 months. Ages 1 to 2: one dose if 2 or 3 doses were given before age 1, otherwise two. Ages 2 to 4: one dose if the primary series is incomplete or lacks Pneu-C-20. Ages 5 to 17: one dose in the same situations. Ages 50 to 64: one Pneu-C-21 dose under the same rules as for 65 and older."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle minimal de 8 semaines; intervalle recommandé d’un an après un autre vaccin pneumococcique.",
+            "en": "Minimum interval 8 weeks; recommended interval of one year after another pneumococcal vaccine."
+          },
+          "booster": null
+        },
+        {
+          "population": {
+            "fr": "Personnes à risque très élevé d’infection invasive",
+            "en": "People at very high risk of invasive disease"
+          },
+          "doses": "Variable selon l’âge (0 à 3 doses)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Même structure par âge que pour le risque élevé, avec au moins une dose de Pneu-C-20 chez toute personne, même si la primovaccination a été faite avec un autre vaccin conjugué. De 18 ans et plus, une dose de Pneu-C-20 est offerte à ceux qui n'en ont jamais reçu.",
+            "en": "Same age-based structure as for high risk, with at least one Pneu-C-20 dose for everyone, even if the primary series used another conjugate vaccine. From age 18, one Pneu-C-20 dose is offered to those who never received it."
+          },
+          "minimumIntervals": {
+            "fr": "Intervalle minimal de 8 semaines; un intervalle de 8 semaines depuis un Pneu-C ou un Pneu-P peut être utilisé avant une splénectomie ou un traitement immunosuppresseur.",
+            "en": "Minimum interval 8 weeks; an 8-week interval since a Pneu-C or Pneu-P may be used before splenectomy or immunosuppressive treatment."
+          },
+          "booster": {
+            "fr": "Au moins une dose de Pneu-C-20 est requise même lorsque la primovaccination est complète avec un autre vaccin conjugué; le Pneu-C-21 peut s'y ajouter chez l'adulte, sans gratuité.",
+            "en": "At least one Pneu-C-20 dose is required even when the primary series is complete with another conjugate vaccine; Pneu-C-21 may be added in adults, without funding."
+          }
+        },
+        {
+          "population": {
+            "fr": "Résidents des communautés autochtones des Terres-Cries-de-la-Baie-James et du Nunavik",
+            "en": "Residents of Indigenous communities of the Cree Territory of James Bay and Nunavik"
+          },
+          "doses": "Variable selon l’âge (0 à 3 doses)",
+          "route": "IM",
+          "schedule": {
+            "fr": "Nourrissons : trois doses à 2, 4 et 6 mois. De 1 à 2 ans : une ou deux doses selon la série antérieure. De 2 à 17 ans : une dose si la primovaccination est incomplète ou sans Pneu-C-20. De 18 à 49 ans : une dose pour les personnes à risque élevé ou très élevé. À partir de 50 ans : une dose à ceux qui n'ont jamais reçu de Pneu-C-20.",
+            "en": "Infants: three doses at 2, 4 and 6 months. Ages 1 to 2: one or two doses depending on the prior series. Ages 2 to 17: one dose if the primary series is incomplete or lacks Pneu-C-20. Ages 18 to 49: one dose for people at high or very high risk. From age 50: one dose for those who never received Pneu-C-20."
+          },
+          "minimumIntervals": {
+            "fr": "Âge minimal de 6 semaines; intervalle recommandé de 8 semaines; intervalle recommandé d’un an après un autre vaccin pneumococcique selon l’âge.",
+            "en": "Minimum age 6 weeks; recommended interval 8 weeks; recommended one-year interval after another pneumococcal vaccine depending on age."
+          },
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Un intervalle d'un an est requis avant un vaccin Pneu-C lorsqu'un Pneu-P a déjà été administré.",
+          "en": "A one-year interval is required before a Pneu-C vaccine when Pneu-P has already been given."
+        },
+        {
+          "fr": "Agiter la seringue ou la fiole avant l'injection, car l'adjuvant aluminique forme un dépôt, et administrer la dose par voie intramusculaire.",
+          "en": "Shake the syringe or vial before injection because the aluminium adjuvant settles, and give the dose intramuscularly."
+        },
+        {
+          "fr": "Le Pneu-C demeure indiqué après une infection invasive à pneumocoque, l'immunité acquise étant propre au sérotype. Les protéines vectrices ne protègent pas contre la diphtérie.",
+          "en": "Pneu-C remains indicated after invasive pneumococcal disease, since acquired immunity is serotype-specific. Carrier proteins do not protect against diphtheria."
+        }
+      ],
+      "interchangeability": {
+        "fr": "Lorsqu'une série a été amorcée avec un autre vaccin Pneu-C, elle se poursuit avec le Pneu-C-20 plutôt que d'être recommencée.",
+        "en": "When a series was started with another Pneu-C vaccine, it is continued with Pneu-C-20 rather than restarted."
+      },
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "piqUpdatedDate": "2026-04-30",
+      "sourceQuote": "Le calendrier régulier pour les enfants âgés de moins de 5 ans inclut l’administration de 3 doses de Pneu-C-20 à l’âge de 2 mois, 4 mois et 1 an.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "pneu-c-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "Pneu-C : vaccin conjugué contre le pneumocoque",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/pneu-c-vaccin-conjugue-contre-le-pneumocoque/",
+          "publishedDate": "2026-04-30",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "pneu-p",
+      "piqCode": "Pneu-P",
+      "name": {
+        "fr": "Pneu-P : vaccin polysaccharidique contre le pneumocoque",
+        "en": "Pneu-P: pneumococcal polysaccharide vaccine"
+      },
+      "category": "routine-pediatric",
+      "vaccineType": "polysaccharide",
+      "commercialNames": [
+        "Pneumovax 23"
+      ],
+      "availableInCanada": false,
+      "indications": [
+        {
+          "code": "A",
+          "population": {
+            "fr": "Personnes de 2 ans et plus qui souhaitent réduire leur risque",
+            "en": "People aged 2 years and older who wish to reduce their risk"
+          },
+          "criteria": {
+            "fr": "Vaccination autorisée hors du programme public, sauf chez les personnes ayant déjà reçu le Pneu-C-20 ou le Pneu-C-21. Depuis l'arrivée de ces deux vaccins conjugués, le CIQ juge que le Pneu-P n'a plus sa place dans le programme public de vaccination. Le produit n'est plus distribué au Canada.",
+            "en": "Authorized outside the public program, except in people who already received Pneu-C-20 or Pneu-C-21. Since these two conjugate vaccines became available, the CIQ considers that Pneu-P no longer belongs in the public vaccination program. The product is no longer distributed in Canada."
+          }
+        }
+      ],
+      "coverageSummary": {
+        "hasFree": false,
+        "hasRecommended": false,
+        "hasAuthorized": true,
+        "summary": {
+          "fr": "Une seule indication, de code A, s'adresse aux personnes de 2 ans et plus qui veulent réduire leur risque. Aucune indication gratuite ou recommandée n'est listée, et le produit n'est plus distribué au Canada.",
+          "en": "A single A-coded indication covers people aged 2 years and older who want to reduce their risk. No funded or recommended indication is listed, and the product is no longer distributed in Canada."
+        }
+      },
+      "dosingSchedules": [
+        {
+          "population": {
+            "fr": "Personnes de 2 ans et plus",
+            "en": "People aged 2 years and older"
+          },
+          "doses": "1 dose",
+          "route": "IM ou SC",
+          "schedule": {
+            "fr": "Une dose. Le vaccin n'est pas requis après un Pneu-C-20 ou un Pneu-C-21.",
+            "en": "One dose. The vaccine is not required after Pneu-C-20 or Pneu-C-21."
+          },
+          "minimumIntervals": null,
+          "booster": null
+        }
+      ],
+      "contraindications": [
+        {
+          "fr": "Anaphylaxie après une dose antérieure de ce vaccin ou d'un produit contenant un composant identique.",
+          "en": "Anaphylaxis after a previous dose of this vaccine or of a product sharing an identical component."
+        }
+      ],
+      "precautions": [
+        {
+          "fr": "Respecter un intervalle d'un an avant d'administrer un vaccin conjugué Pneu-C à une personne ayant déjà reçu le Pneu-P.",
+          "en": "Allow a one-year interval before giving a Pneu-C conjugate vaccine to someone who already received Pneu-P."
+        },
+        {
+          "fr": "Les réactions locales sont plus fréquentes par voie sous-cutanée que par voie intramusculaire, et davantage après une deuxième dose qu'après la première.",
+          "en": "Local reactions are more frequent subcutaneously than intramuscularly, and more frequent after a second dose than after the first."
+        },
+        {
+          "fr": "Jeter une fiole multidose entamée après 48 heures.",
+          "en": "Discard an opened multidose vial after 48 hours."
+        }
+      ],
+      "interchangeability": null,
+      "pregnancyLactation": null,
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [],
+      "piqUpdatedDate": "2025-11-03",
+      "sourceQuote": "Dans le contexte de l’utilisation des vaccins Pneu-C-20 et Pneu-C-21, le CIQ est d’avis que le Pneu-P ne devrait plus être utilisé dans le programme public de vaccination.",
+      "retrievedAt": "2026-12-10",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "pneu-p-piq",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec (MSSS)",
+          "title": "Pneu-P : vaccin polysaccharidique contre le pneumocoque",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/pneu-p-vaccin-polysaccharidique-contre-le-pneumocoque/",
+          "publishedDate": "2025-11-03",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    }
+  ]
+}

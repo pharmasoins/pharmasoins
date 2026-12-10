@@ -164,9 +164,36 @@ def html_to_markdown(raw_html: str) -> tuple[str, int]:
     out_blocks: list[str] = []
     table_count = 0
 
+    PIQ_BADGE_LABELS = {
+        "G": "[G - Gratuite]",
+        "R": "[R - Recommandée]",
+        "A": "[A - Autorisée]",
+    }
+    for img in list(root.find_all("img")):
+        src = str(img.get("src") or "")
+        classes = [c.lower() for c in (img.get("class") or [])]
+        m_badge = re.search(r"indication-([gra])\.svg", src, re.IGNORECASE)
+        code = m_badge.group(1).upper() if m_badge else ""
+        if not code and "img-indication" in classes:
+            hint = f"{img.get('alt', '')} {img.get('title', '')}".strip().lower()
+            if hint.startswith("gratuit"):
+                code = "G"
+            elif hint.startswith("recommand"):
+                code = "R"
+            elif hint.startswith("autoris"):
+                code = "A"
+        if code in PIQ_BADGE_LABELS:
+            img.replace_with(NavigableString(PIQ_BADGE_LABELS[code]))
+
     def inline_text(node: Tag | NavigableString) -> str:
         text = html_lib.unescape(node.get_text(" ", strip=True) if isinstance(node, Tag) else str(node))
         return re.sub(r"\s+", " ", text).strip()
+
+    def extract_tr_cells(tr: Tag) -> list[str]:
+        cells = [inline_text(c) for c in tr.find_all(["th", "td"], recursive=False)]
+        if not cells:
+            cells = [inline_text(c) for c in tr.find_all(["th", "td"])]
+        return cells
 
     def walk(node: Tag) -> None:
         nonlocal table_count
@@ -180,17 +207,61 @@ def html_to_markdown(raw_html: str) -> tuple[str, int]:
                 out_blocks.append(f"{'#' * min(level + 1, 6)} {txt}")
             return
         if name == "table":
+            caption = node.find("caption", recursive=False)
+            if caption:
+                cap_txt = inline_text(caption)
+                if cap_txt:
+                    out_blocks.append(f"#### {cap_txt}")
+
+            banner_notes: list[str] = []
             rows: list[list[object]] = []
-            for tr in node.find_all("tr"):
-                cells = [inline_text(c) for c in tr.find_all(["th", "td"], recursive=False)]
-                if not cells:
-                    cells = [inline_text(c) for c in tr.find_all(["th", "td"])]
-                if cells:
-                    rows.append(cells)
+            tfoot_notes: list[str] = []
+
+            thead = node.find("thead", recursive=False)
+            tbodies = node.find_all("tbody", recursive=False)
+            tfoot = node.find("tfoot", recursive=False)
+
+            if thead or tbodies or tfoot:
+                if thead:
+                    for tr in thead.find_all("tr", recursive=False):
+                        raw_cells = tr.find_all(["th", "td"], recursive=False)
+                        if len(raw_cells) == 1:
+                            colspan = str(raw_cells[0].get("colspan") or "").strip()
+                            if colspan.isdigit() and int(colspan) > 1:
+                                b_txt = inline_text(raw_cells[0])
+                                if b_txt:
+                                    banner_notes.append(b_txt)
+                                continue
+                        cells = extract_tr_cells(tr)
+                        if cells:
+                            rows.append(cells)
+                for tbody in tbodies:
+                    for tr in tbody.find_all("tr", recursive=False):
+                        cells = extract_tr_cells(tr)
+                        if cells:
+                            rows.append(cells)
+                if tfoot:
+                    for tr in tfoot.find_all("tr", recursive=False):
+                        f_txt = inline_text(tr)
+                        if f_txt:
+                            tfoot_notes.append(f_txt)
+            else:
+                for tr in node.find_all("tr"):
+                    cells = extract_tr_cells(tr)
+                    if cells:
+                        rows.append(cells)
+
+            for b in banner_notes:
+                out_blocks.append(b)
             md_tbl = table_to_markdown(rows)
             if md_tbl:
                 table_count += 1
                 out_blocks.append(md_tbl)
+            if tfoot_notes:
+                joined_notes = " ".join(tfoot_notes)
+                if not re.match(r"^notes?\s*:", joined_notes, re.IGNORECASE):
+                    joined_notes = f"Notes: {joined_notes}"
+                out_blocks.append(joined_notes)
             return
         if name in ("ul", "ol"):
             lines: list[str] = []
