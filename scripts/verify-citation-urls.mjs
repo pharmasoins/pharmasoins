@@ -32,6 +32,8 @@ export function collectCitationUrls({ root = ROOT, includeCatalog = true } = {})
   const byUrl = new Map();
   const condDir = path.join(root, 'protocols', 'conditions');
   const guideDir = path.join(root, 'protocols', 'guidelines');
+  const evidenceDir = path.join(root, 'protocols', 'clinical-evidence');
+  const drugRefDir = path.join(root, 'protocols', 'drug-references');
 
   if (fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir).filter((f) => f.endsWith('.json')).sort();
@@ -59,6 +61,38 @@ export function collectCitationUrls({ root = ROOT, includeCatalog = true } = {})
       for (const res of guide.publicPatientResources ?? []) {
         const resId = typeof res?.id === 'string' && res.id.trim() ? res.id.trim() : 'resource';
         addCitationSource(byUrl, res?.url, `guideline:${guideId}#resource:${resId}`);
+      }
+    }
+  }
+
+  if (fs.existsSync(evidenceDir)) {
+    const files = fs.readdirSync(evidenceDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const pack = JSON.parse(fs.readFileSync(path.join(evidenceDir, file), 'utf8'));
+      if (pack?.schemaVersion !== 'pharmasoins-clinical-evidence-v1') continue;
+      const packId = typeof pack.id === 'string' && pack.id.trim() ? pack.id.trim() : file;
+      for (const item of pack.items ?? []) {
+        const itemId = typeof item?.id === 'string' && item.id.trim() ? item.id.trim() : 'item';
+        for (const cit of item.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `evidence:${packId}/${itemId}#${citId}`);
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(drugRefDir)) {
+    const files = fs.readdirSync(drugRefDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(drugRefDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-drug-reference-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      for (const entry of catalog.entries ?? []) {
+        const entryId = typeof entry?.id === 'string' && entry.id.trim() ? entry.id.trim() : 'entry';
+        for (const cit of entry.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `drugref:${catId}/${entryId}#${citId}`);
+        }
       }
     }
   }

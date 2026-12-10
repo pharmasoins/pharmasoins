@@ -1,0 +1,1825 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "deprescribing-and-appropriate-use",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Déprescription et usage approprié des médicaments — repères canadiens",
+    "en": "Deprescribing and appropriate medication use — Canadian guidance"
+  },
+  "description": {
+    "fr": "Recueil bilingue de repères pour la déprescription et l'usage approprié des médicaments en pharmacie communautaire. Il résume cinq algorithmes canadiens de déprescription (IPP, benzodiazépines et médicaments Z, antipsychotiques, antihyperglycémiants, inhibiteurs de la cholinestérase et mémantine), des lettres thérapeutiques de l'Université de la Colombie-Britannique et des recommandations de Choisir avec soin / Choosing Wisely Canada. Chaque fiche est un soutien documentaire : elle ne remplace ni le jugement clinique ni la vérification par un pharmacien.",
+    "en": "Bilingual collection of guidance for deprescribing and appropriate medication use in community pharmacy. It summarizes five Canadian deprescribing algorithms (PPIs, benzodiazepines and Z-drugs, antipsychotics, antihyperglycemics, cholinesterase inhibitors and memantine), University of British Columbia Therapeutics Letters, and Choosing Wisely Canada recommendations. Each entry is documentary support: it does not replace clinical judgement or verification by a pharmacist."
+  },
+  "disclaimer": {
+    "fr": "Document de soutien clinique destiné aux pharmaciens et aux équipes de soins. Les résumés présentés ne remplacent pas le jugement clinique ni la vérification par un pharmacien licencié avant toute décision. En cas d'urgence vitale, composez le 911. Pour un avis non urgent, composez le 811 (Info-Santé).",
+    "en": "Clinical support document for pharmacists and care teams. These summaries do not replace clinical judgement or verification by a licensed pharmacist before any decision. For a life-threatening emergency, call 911. For non-urgent health advice, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-09",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Original bilingual summaries written from publicly available deprescribing algorithms, UBC Therapeutics Letters, and Choosing Wisely Canada recommendations. No source prose copied; a 12-word shingle audit is enforced against the downloaded corpus.",
+    "lastReviewedAt": "2026-12-09",
+    "sourceAuthority": "Deprescribing.org (Bruyère), UBC Therapeutics Initiative, Choosing Wisely Canada",
+    "sourceUrls": [
+      "https://deprescribing.org/resources/deprescribing-guidelines-algorithms/",
+      "https://deprescribing.org/wp-content/uploads/2018/08/ppi-deprescribing-algorithm_2018_En.pdf",
+      "https://deprescribing.org/wp-content/uploads/2019/04/deprescribing-algorithms-2018_Fr.pdf",
+      "https://deprescribing.org/wp-content/uploads/2018/08/AHG-deprescribing-algorithms-2018-English.pdf",
+      "https://deprescribing.org/wp-content/uploads/2019/04/AHG-deprescribing_algorithms-2018-French.pdf",
+      "https://deprescribing.org/wp-content/uploads/2018/08/AP-deprescribing-algorithm-2018-English.pdf",
+      "https://deprescribing.org/wp-content/uploads/2019/04/AP-deprescribing-algorithms-2018-French.pdf",
+      "https://deprescribing.org/wp-content/uploads/2019/03/deprescribing_algorithms2019_BZRA_vf-locked.pdf",
+      "https://deprescribing.org/wp-content/uploads/2019/04/deprescribing-algorithm-benzodiazepines-2018-fr-1.pdf",
+      "https://deprescribing.org/wp-content/uploads/2026/03/algorithm-cholinesterase-inhibitors-ChEIs-and-Memantine_FR-locked.pdf",
+      "https://www.ti.ubc.ca/2016/01/19/96-benefits-and-harms-of-drugs-for-neuropathic-pain/",
+      "https://www.ti.ubc.ca/2017/11/20/107-empa-reg-outcome-trial-what-does-it-mean/",
+      "https://www.ti.ubc.ca/2019/02/19/117-gabapentin-and-pregabalin-are-high-doses-justified/",
+      "https://www.ti.ubc.ca/2020/06/26/126-serious-harms-with-long-term-ppi-use-in-older-adults/",
+      "https://www.ti.ubc.ca/2021/06/13/130-evidence-for-statins-in-people-over-70/",
+      "https://www.ti.ubc.ca/2022/01/28/133-primary-hypertension-therapy-after-thiazide-an-acei-or-an-arb-2/",
+      "https://www.ti.ubc.ca/2023/12/21/145-minimizing-inhaled-corticosteroids-for-copd/",
+      "https://www.ti.ubc.ca/2024/02/12/146-apixaban-is-safer-and-more-effective-than-rivaroxaban-for-non-valvular-atrial-fibrillation/",
+      "https://www.ti.ubc.ca/2024/10/09/151-minimizing-harms-of-tight-glycemic-control-in-older-people-with-type-2-diabetes/",
+      "https://www.ti.ubc.ca/2025/03/17/153-triple-therapy-copd/",
+      "https://www.ti.ubc.ca/2025/09/17/158-improving-how-we-prescribe-zopiclone-and-trazodone-for-insomnia/",
+      "https://www.ti.ubc.ca/2026/03/12/160-surge-in-doses-of-proton-pump-inhibitors-a-sleight-of-handedness/",
+      "https://www.ti.ubc.ca/2026/03/31/161-appropriate-hemoglobin-a1c-testing-frequency-to-monitor-patients-with-type-2-diabetes/",
+      "https://www.ti.ubc.ca/2026/12/02/avoid-antibiotics-for-self-limited-viral-infections/",
+      "https://choisiravecsoin.org/recommendation/pharmacien/",
+      "https://choisiravecsoin.org/recommendation/medecine-familiale/",
+      "https://choisiravecsoin.org/recommendation/geriatrie/"
+    ]
+  },
+  "items": [
+    {
+      "id": "deprescribing-ppi-algorithm",
+      "sourceId": "deprescribing-org",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Déprescription des inhibiteurs de la pompe à protons : algorithme canadien",
+        "en": "Deprescribing proton pump inhibitors: Canadian algorithm"
+      },
+      "summary": {
+        "fr": "L'algorithme rappelle d'abord l'indication réelle de l'IPP. Une déprescription est proposée lorsque le RGO ou l'œsophagite légère à modérée a été traité quatre à huit semaines, qu'un ulcère peptique a été traité deux à douze semaines, que des symptômes œsogastriques sans endoscopie ont disparu depuis trois jours, qu'une prophylaxie de stress aux soins intensifs n'est plus requise ou qu'une infection à H. pylori non compliquée a été traitée deux semaines. On poursuit l'IPP en présence d'un œsophage de Barrett, d'une œsophagite sévère, d'un antécédent d'ulcère hémorragique ou d'un usage chronique d'AINS avec risque hémorragique. Réduire la dose, arrêter avec usage à la demande ou diminuer progressivement sont des options jugées équivalentes; un suivi à quatre et douze semaines est recommandé.",
+        "en": "The algorithm first confirms why the PPI is being taken. Deprescribing is suggested after four to eight weeks for mild to moderate reflux or esophagitis, two to twelve weeks for peptic ulcer disease, three symptom-free days for upper GI symptoms without endoscopy, resolution of ICU stress-ulcer prophylaxis, or two treated weeks for uncomplicated H. pylori. The PPI is continued with Barrett esophagus, severe esophagitis, a documented bleeding ulcer, or chronic NSAID use with bleeding risk. Lowering the dose, stopping with on-demand use, and a gradual taper are equally acceptable; follow-up at four and twelve weeks is advised."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Confirmer l'indication avant de reconduire l'IPP; plusieurs indications ne justifient qu'une durée limitée.",
+          "en": "Confirm the indication before continuing a PPI; several indications warrant only a limited course."
+        },
+        {
+          "fr": "Poursuivre en cas d'œsophage de Barrett, d'œsophagite sévère, d'ulcère hémorragique documenté ou d'AINS chronique à risque.",
+          "en": "Continue for Barrett esophagus, severe esophagitis, documented bleeding ulcer, or high-risk chronic NSAID use."
+        },
+        {
+          "fr": "Réduire la dose, passer à la demande ou arrêter; aucune stratégie de sevrage ne s'est montrée supérieure.",
+          "en": "Reduce the dose, switch to on-demand use, or stop; no tapering strategy has proven superior."
+        },
+        {
+          "fr": "Revoir la personne à quatre et douze semaines et encadrer une rechute symptomatique.",
+          "en": "Review the person at four and twelve weeks and manage any symptom recurrence."
+        }
+      ],
+      "conditions": [
+        "reflux gastro-œsophagien",
+        "ulcère peptique",
+        "dyspepsie",
+        "prophylaxie de l'ulcère de stress"
+      ],
+      "medications": [
+        "oméprazole",
+        "ésoméprazole",
+        "lansoprazole",
+        "dexansoprazole",
+        "pantoprazole",
+        "rabéprazole"
+      ],
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux",
+        "pl41-prophylaxie-cytoprotectrice-ains"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2018-08-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "CC BY-NC-SA 4.0 — Bruyère Deprescribing Guidelines",
+      "sourceQuote": "Lowering the PPI dose (for example, from twice daily to once daily, or halving the dose, or taking every second day) OR stopping the PPI and using it on-demand are equally recommended strong options",
+      "citations": [
+        {
+          "id": "ppi-en",
+          "authority": "Bruyère Deprescribing Guidelines / Deprescribing.org",
+          "title": "Proton Pump Inhibitor (PPI) Deprescribing Algorithm (English)",
+          "url": "https://deprescribing.org/wp-content/uploads/2018/08/ppi-deprescribing-algorithm_2018_En.pdf",
+          "publishedDate": "2018-08-01"
+        },
+        {
+          "id": "ppi-fr",
+          "authority": "Bruyère Deprescribing Guidelines / Deprescribing.org",
+          "title": "Algorithme de déprescription des inhibiteurs de la pompe à protons (français)",
+          "url": "https://deprescribing.org/wp-content/uploads/2019/04/deprescribing-algorithms-2018_Fr.pdf",
+          "publishedDate": "2018-08-01"
+        }
+      ]
+    },
+    {
+      "id": "deprescribing-bzra-algorithm",
+      "sourceId": "deprescribing-org",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Déprescription des benzodiazépines et des médicaments apparentés (Z)",
+        "en": "Deprescribing benzodiazepines and Z-drugs"
+      },
+      "summary": {
+        "fr": "Chez une personne souffrant d'insomnie isolée ou dont les comorbidités sont maîtrisées, l'algorithme recommande de réduire puis d'arrêter la benzodiazépine ou le médicament Z. La déprescription est proposée à toute personne de 65 ans ou plus, peu importe la durée, et aux adultes de 18 à 64 ans qui en prennent depuis plus de quatre semaines. La réduction se fait avec la personne, par exemple d'environ 25 % toutes les deux semaines, avec des paliers de 12,5 % vers la fin et, au besoin, des jours sans médicament. La TCC et les mesures comportementales sont privilégiées. On surveille toutes les une à deux semaines pendant le sevrage; l'insomnie et l'anxiété de rebond sont habituellement légères et brèves. On poursuit le traitement si l'anxiété ou la dépression n'est pas maîtrisée, en cas de sevrage alcoolique ou lorsque la benzodiazépine traite spécifiquement l'anxiété.",
+        "en": "For insomnia alone, or insomnia whose underlying conditions are managed, the algorithm recommends tapering and then stopping the benzodiazepine or Z-drug. Deprescribing is suggested for everyone aged 65 or older regardless of duration, and for adults aged 18 to 64 who have taken one for more than four weeks. Taper with the person, for example by about 25% every two weeks, using 12.5% steps near the end and planned drug-free days when needed. Cognitive behavioural therapy and behavioural measures come first. Monitor every one to two weeks during the taper; rebound insomnia and anxiety are usually mild and short-lived. Continue when anxiety or depression is unmanaged, during alcohol withdrawal, or when the benzodiazepine specifically treats anxiety."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Proposer l'arrêt à partir de 65 ans même après une courte durée, et après quatre semaines chez l'adulte plus jeune.",
+          "en": "Offer to stop from age 65 even after a short course, and after four weeks in younger adults."
+        },
+        {
+          "fr": "Réduire graduellement, environ 25 % aux deux semaines, en adaptant le rythme avec la personne.",
+          "en": "Taper gradually, about 25% every two weeks, adjusting the pace with the person."
+        },
+        {
+          "fr": "Offrir d'abord la TCC-I et les mesures comportementales; surveiller toutes les une à deux semaines.",
+          "en": "Offer CBT-I and behavioural measures first; monitor every one to two weeks."
+        },
+        {
+          "fr": "Ne pas arrêter d'emblée en cas de trouble anxieux non maîtrisé, de sevrage alcoolique ou d'indication anxiolytique spécifique.",
+          "en": "Do not stop abruptly with unmanaged anxiety, alcohol withdrawal, or a specific anxiolytic indication."
+        }
+      ],
+      "conditions": [
+        "insomnie",
+        "anxiété"
+      ],
+      "medications": [
+        "lorazépam",
+        "oxazépam",
+        "diazépam",
+        "clonazépam",
+        "zopiclone",
+        "zolpidem"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2019-02-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "CC BY-NC-SA 4.0 — Bruyère Deprescribing Guidelines",
+      "sourceQuote": "Taper slowly in collaboration with patient, for example ~25% every two weeks, and if possible, 12.5% reductions near end and/or planned drug-free days",
+      "citations": [
+        {
+          "id": "bzra-en",
+          "authority": "Bruyère Deprescribing Guidelines / Deprescribing.org",
+          "title": "Benzodiazepine and Z-Drug (BZRA) Deprescribing Algorithm (English)",
+          "url": "https://deprescribing.org/wp-content/uploads/2019/03/deprescribing_algorithms2019_BZRA_vf-locked.pdf",
+          "publishedDate": "2019-02-01"
+        },
+        {
+          "id": "bzra-fr",
+          "authority": "Bruyère Deprescribing Guidelines / Deprescribing.org",
+          "title": "Algorithme de déprescription des benzodiazépines et des médicaments Z (français)",
+          "url": "https://deprescribing.org/wp-content/uploads/2019/04/deprescribing-algorithm-benzodiazepines-2018-fr-1.pdf",
+          "publishedDate": "2019-02-01"
+        }
+      ]
+    },
+    {
+      "id": "deprescribing-antipsychotic-algorithm",
+      "sourceId": "deprescribing-org",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Déprescription des antipsychotiques pour les symptômes comportementaux de la démence ou l’insomnie",
+        "en": "Deprescribing antipsychotics for behavioural symptoms of dementia or insomnia"
+      },
+      "summary": {
+        "fr": "L'algorithme vise les antipsychotiques prescrits pour des symptômes comportementaux et psychologiques de démence ou pour l'insomnie. Une déprescription est proposée lorsque ces symptômes sont maîtrisés depuis au moins trois mois ou qu'il n'y a pas eu de réponse au traitement. La réduction se fait lentement avec la personne ou le proche aidant, par exemple de 25 % à 50 % toutes les une à deux semaines, avec une surveillance à ce même rythme. Les approches non pharmacologiques, la recherche de causes physiques et la revue des médicaments aggravants sont prioritaires. Le traitement est maintenu en cas de schizophrénie, de trouble bipolaire, de délirium aigu, de tics, d'autisme ou d'autres indications psychiatriques actives. En cas de rechute, on reprend la plus faible dose utile et on prévoit un nouvel essai.",
+        "en": "The algorithm addresses antipsychotics prescribed for behavioural and psychological symptoms of dementia or for insomnia. Deprescribing is suggested when symptoms have been controlled for at least three months or when there has been no response. Taper slowly with the person or caregiver, for example by 25% to 50% every one to two weeks, with monitoring at the same interval. Non-drug approaches, a search for physical causes, and review of aggravating medications come first. Continue for schizophrenia, bipolar disorder, acute delirium, tics, autism, or other active psychiatric indications. After a relapse, restart the lowest effective dose and plan another attempt."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Envisager la déprescription après trois mois de contrôle ou en cas de non-réponse.",
+          "en": "Consider deprescribing after three months of control or when there is no response."
+        },
+        {
+          "fr": "Réduire de 25 % à 50 % toutes les une à deux semaines, avec une surveillance rapprochée.",
+          "en": "Reduce by 25% to 50% every one to two weeks with close monitoring."
+        },
+        {
+          "fr": "Prioriser les mesures non pharmacologiques et corriger les causes physiques ou médicamenteuses.",
+          "en": "Prioritize non-drug measures and correct physical or medication causes."
+        },
+        {
+          "fr": "Maintenir le traitement pour les indications psychiatriques actives et reprendre la plus faible dose en cas de rechute.",
+          "en": "Continue for active psychiatric indications and restart the lowest dose after relapse."
+        }
+      ],
+      "conditions": [
+        "symptômes comportementaux et psychologiques de la démence",
+        "insomnie",
+        "démence"
+      ],
+      "medications": [
+        "rispéridone",
+        "quétiapine",
+        "olanzapine",
+        "aripiprazole",
+        "halopéridol"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2018-08-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "CC BY-NC-SA 4.0 — Bruyère Deprescribing Guidelines",
+      "sourceQuote": "slowly in collaboration with patient and/or caregiver; e.g. 25%-50% dose reduction every 1-2 weeks",
+      "citations": [
+        {
+          "id": "ap-en",
+          "authority": "Bruyère Deprescribing Guidelines / Deprescribing.org",
+          "title": "Antipsychotic (AP) Deprescribing Algorithm (English)",
+          "url": "https://deprescribing.org/wp-content/uploads/2018/08/AP-deprescribing-algorithm-2018-English.pdf",
+          "publishedDate": "2018-08-01"
+        },
+        {
+          "id": "ap-fr",
+          "authority": "Bruyère Deprescribing Guidelines / Deprescribing.org",
+          "title": "Algorithme de déprescription des antipsychotiques (français)",
+          "url": "https://deprescribing.org/wp-content/uploads/2019/04/AP-deprescribing-algorithms-2018-French.pdf",
+          "publishedDate": "2018-08-01"
+        }
+      ]
+    },
+    {
+      "id": "deprescribing-antihyperglycemic-algorithm",
+      "sourceId": "deprescribing-org",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Déprescription des antihyperglycémiants chez la personne âgée diabétique de type 2",
+        "en": "Deprescribing antihyperglycemic agents in older adults with type 2 diabetes"
+      },
+      "summary": {
+        "fr": "Chez la personne âgée de plus de 65 ans atteinte de diabète de type 2, l'algorithme propose d'individualiser la cible d'A1c et de réduire ou d'arrêter d'abord les agents qui exposent le plus à l'hypoglycémie, notamment les sulfonylurées et l'insuline. On peut remplacer le glyburide par une sulfonylurée à moindre risque ou un agent non sulfonyluré, et passer d'une insuline NPH ou mixte à une insuline basale de longue durée. La surveillance est quotidienne pendant une à deux semaines après chaque changement; les cibles et les seuils de reprise sont convenus d'avance. En cas d'hypoglycémie persistante ou d'effets indésirables, on réduit encore ou on change d'approche; en cas d'hyperglycémie symptomatique ou de dépassement de la cible, on reprend la dose antérieure ou on ajuste.",
+        "en": "For adults over 65 with type 2 diabetes, the algorithm individualizes the A1c target and first reduces or stops the agents most likely to cause hypoglycemia, notably sulfonylureas and insulin. Glyburide can be replaced by a lower-risk sulfonylurea or a non-sulfonylurea agent, and NPH or mixed insulin by a long-acting basal insulin. Monitor daily for one to two weeks after each change, with targets and restart thresholds agreed in advance. If hypoglycemia or adverse effects persist, reduce further or change approach; if symptomatic hyperglycemia or the target is exceeded, return to the previous dose or adjust."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Individualiser la cible d'A1c selon la fragilité, les comorbidités et l'espérance de vie.",
+          "en": "Individualize the A1c target by frailty, comorbidity, and life expectancy."
+        },
+        {
+          "fr": "Réduire ou arrêter d'abord les sulfonylurées et l'insuline, qui exposent le plus à l'hypoglycémie.",
+          "en": "First reduce or stop sulfonylureas and insulin, which carry the highest hypoglycemia risk."
+        },
+        {
+          "fr": "Prévoir les seuils de reprise et une surveillance quotidienne pendant une à deux semaines après chaque changement.",
+          "en": "Set restart thresholds and monitor daily for one to two weeks after each change."
+        },
+        {
+          "fr": "Corriger les facteurs contributifs comme les repas manqués ou les interactions médicamenteuses.",
+          "en": "Address contributors such as missed meals or drug interactions."
+        }
+      ],
+      "conditions": [
+        "diabète de type 2",
+        "hypoglycémie",
+        "personne âgée"
+      ],
+      "medications": [
+        "glyburide",
+        "gliclazide",
+        "insuline",
+        "metformine",
+        "sitagliptine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2018-08-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "CC BY-NC-SA 4.0 — Bruyère Deprescribing Guidelines",
+      "sourceQuote": "Reduce dose(s) or stop agent(s) with lower risk of hypoglycemia",
+      "citations": [
+        {
+          "id": "ahg-en",
+          "authority": "Bruyère Deprescribing Guidelines / Deprescribing.org",
+          "title": "Antihyperglycemics Deprescribing Algorithm (English)",
+          "url": "https://deprescribing.org/wp-content/uploads/2018/08/AHG-deprescribing-algorithms-2018-English.pdf",
+          "publishedDate": "2018-08-01"
+        },
+        {
+          "id": "ahg-fr",
+          "authority": "Bruyère Deprescribing Guidelines / Deprescribing.org",
+          "title": "Algorithme de déprescription des antihyperglycémiants (français)",
+          "url": "https://deprescribing.org/wp-content/uploads/2019/04/AHG-deprescribing_algorithms-2018-French.pdf",
+          "publishedDate": "2018-08-01"
+        }
+      ]
+    },
+    {
+      "id": "deprescribing-cholinesterase-memantine-algorithm",
+      "sourceId": "deprescribing-org",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Déprescription des inhibiteurs de la cholinestérase et de la mémantine",
+        "en": "Deprescribing cholinesterase inhibitors and memantine"
+      },
+      "summary": {
+        "fr": "L'algorithme s'adresse aux inhibiteurs de la cholinestérase et à la mémantine. Une déprescription est envisagée après plus de douze mois de traitement si les facultés cognitives ou le fonctionnement ont diminué, si aucun bénéfice n'a été observé, en cas de démence grave ou terminale, ou encore à la demande de la personne ou de sa famille, en cas de refus, d'intolérance, d'interactions ou d'agitation sévère. La dose est réduite de moitié toutes les quatre semaines jusqu'à la plus faible forme offerte, puis arrêtée; un suivi cognitif, fonctionnel et neuropsychiatrique est planifié toutes les quatre semaines. Une détérioration marquée dans la première semaine, notamment agitation, agressivité, hallucinations ou baisse de conscience, commande un retour immédiat à la dose antérieure et un contact avec le clinicien.",
+        "en": "The algorithm covers cholinesterase inhibitors and memantine. Deprescribing is considered after more than twelve months when cognition or function has declined, when no benefit was observed, in severe or terminal dementia, or at the request of the person or family, with refusal, intolerance, interactions, or severe agitation. Halve the dose every four weeks down to the lowest available form, then stop; plan cognitive, functional, and neuropsychiatric follow-up every four weeks. Marked deterioration in the first week, including agitation, aggression, hallucinations, or reduced consciousness, calls for immediate return to the previous dose and contact with the clinician."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Réévaluer après douze mois et documenter les bénéfices cognitifs, fonctionnels et comportementaux.",
+          "en": "Reassess after twelve months and document cognitive, functional, and behavioural benefit."
+        },
+        {
+          "fr": "Réduire de moitié toutes les quatre semaines jusqu’à la plus faible forme, puis arrêter.",
+          "en": "Halve the dose every four weeks to the lowest available form, then stop."
+        },
+        {
+          "fr": "Planifier un suivi toutes les quatre semaines et exclure les autres causes de détérioration.",
+          "en": "Plan follow-up every four weeks and exclude other causes of deterioration."
+        },
+        {
+          "fr": "Revenir immédiatement à la dose antérieure en cas de symptômes graves de sevrage.",
+          "en": "Return immediately to the previous dose with severe withdrawal symptoms."
+        }
+      ],
+      "conditions": [
+        "démence",
+        "maladie d'Alzheimer",
+        "démence à corps de Lewy"
+      ],
+      "medications": [
+        "donépézil",
+        "rivastigmine",
+        "galantamine",
+        "mémantine"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2018-01-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "CC BY-NC-SA 4.0 — Bruyère Deprescribing Guidelines",
+      "sourceQuote": "Réduire la dose de moitié (ou la diminuer en fonction des formes posologiques offertes) toutes les 4 semaines jusqu’à la dose la plus faible offerte, puis arrêter complètement",
+      "citations": [
+        {
+          "id": "chei-fr",
+          "authority": "Reeve E, Farrell B, Thompson W, et al. / Deprescribing.org",
+          "title": "Déprescription des inhibiteurs de la cholinestérase (IChE) et de la mémantine — Algorithme (français)",
+          "url": "https://deprescribing.org/wp-content/uploads/2026/03/algorithm-cholinesterase-inhibitors-ChEIs-and-Memantine_FR-locked.pdf",
+          "publishedDate": "2018-01-01"
+        }
+      ]
+    },
+    {
+      "id": "ti-164-antibiotics-viral",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Antibiotiques : rarement indiqués pour les infections respiratoires virales",
+        "en": "Antibiotics are rarely indicated for viral respiratory infections"
+      },
+      "summary": {
+        "fr": "La rhinopharyngite, la sinusite aiguë et la bronchite aiguë sont surtout d'origine virale et guérissent seules. La lettre rappelle que les antibiotiques n'améliorent pas la rhinopharyngite ni la bronchite et n'offrent qu'un bénéfice clinique négligeable dans la sinusite, tout en causant des effets indésirables et en favorisant la résistance. Il faut plutôt rechercher les signes de pneumonie bactérienne, soit une tachypnée, une tachycardie ou des foyers auscultatoires, et proposer des soins de soutien, une ordonnance différée et une décision partagée. Des messages clairs sur l'absence d'utilité des antibiotiques réduisent leur usage sans nuire à la satisfaction.",
+        "en": "The common cold, acute sinusitis, and acute bronchitis are mostly viral and self-limiting. The letter notes that antibiotics do not help the common cold or bronchitis and offer negligible clinical benefit in sinusitis, while causing adverse effects and promoting resistance. Instead, look for signs of bacterial pneumonia such as tachypnea, tachycardia, or focal auscultatory findings, and offer supportive care, a delayed prescription, and shared decision-making. Clear messages that antibiotics are unnecessary reduce use without lowering satisfaction."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Éviter l'antibiotique pour le rhume, la pharyngite virale et la bronchite aiguë.",
+          "en": "Avoid antibiotics for the common cold, viral pharyngitis, and acute bronchitis."
+        },
+        {
+          "fr": "Dans la sinusite aiguë, privilégier l'observation ou une ordonnance différée.",
+          "en": "For acute sinusitis, favour observation or a delayed prescription."
+        },
+        {
+          "fr": "Rechercher une pneumonie devant une tachypnée, une tachycardie ou des signes focaux.",
+          "en": "Look for pneumonia with tachypnea, tachycardia, or focal findings."
+        },
+        {
+          "fr": "Utiliser une communication rassurante et des soins symptomatiques.",
+          "en": "Use reassuring communication and symptomatic care."
+        }
+      ],
+      "conditions": [
+        "rhinopharyngite virale",
+        "sinusite aiguë",
+        "bronchite aiguë"
+      ],
+      "medications": [
+        "amoxicilline"
+      ],
+      "relatedProtocolIds": [
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2026-12-02",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-164",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [164] — Avoid antibiotics for self-limited viral infections",
+          "url": "https://www.ti.ubc.ca/2026/12/02/avoid-antibiotics-for-self-limited-viral-infections/",
+          "publishedDate": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "ti-161-a1c-testing-frequency",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Diabète de type 2 stable : espacer le dosage de l’hémoglobine glyquée",
+        "en": "Stable type 2 diabetes: spacing out hemoglobin A1c testing"
+      },
+      "summary": {
+        "fr": "Chez une personne dont le diabète de type 2 est stable et dont la cible est atteinte, un dosage d'A1c aux six mois semble aussi efficace qu'aux trois mois. La lettre rappelle qu'un résultat isolé comporte une imprécision importante et qu'il faut interpréter la tendance plutôt qu'une variation minime. Le dosage aux trois mois reste pertinent lorsque la cible n'est pas atteinte ou que le traitement change. Espacer les tests réduit les déplacements, les prélèvements et l'empreinte environnementale sans compromettre le suivi.",
+        "en": "For a person whose type 2 diabetes is stable and at target, A1c testing every six months appears as effective as every three months. The letter notes that a single result carries substantial imprecision and that the trend matters more than a small change. Three-month testing remains appropriate when targets are unmet or treatment is changing. Spacing tests reduces travel, blood draws, and environmental impact without compromising follow-up."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Espacer à six mois lorsque le diabète est stable et que la cible est atteinte.",
+          "en": "Space testing to six months when diabetes is stable and at target."
+        },
+        {
+          "fr": "Conserver un rythme de trois mois lors d'un ajustement ou d'une cible non atteinte.",
+          "en": "Keep a three-month interval during adjustment or when the target is unmet."
+        },
+        {
+          "fr": "Interpréter la tendance et non une variation isolée de l'A1c.",
+          "en": "Interpret the trend rather than a single A1c change."
+        }
+      ],
+      "conditions": [
+        "diabète de type 2"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2026-03-31",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-161",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [161] — Appropriate hemoglobin A1c testing frequency to monitor patients with type 2 diabetes",
+          "url": "https://www.ti.ubc.ca/2026/03/31/161-appropriate-hemoglobin-a1c-testing-frequency-to-monitor-patients-with-type-2-diabetes/",
+          "publishedDate": "2026-03-31"
+        }
+      ]
+    },
+    {
+      "id": "ti-160-ppi-enantiomers",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "IPP : les énantiomères n’ont pas démontré de supériorité clinique",
+        "en": "PPIs: single enantiomers have not shown clinical superiority"
+      },
+      "summary": {
+        "fr": "Les essais comparant l'ésoméprazole à l'oméprazole et le dexansoprazole au lansoprazole utilisent souvent des doses non équivalentes et présentent un risque de biais élevé. La lettre conclut qu'aucun avantage clinique convaincant ne justifie de préférer ces formes, qui augmentent l'exposition acido-suppressive et les coûts. Elle rappelle aussi que les doses élevées d'IPP ne devraient pas être maintenues pendant de nombreuses années sans données de sécurité à long terme. Le choix de l'oméprazole, du lansoprazole ou du pantoprazole est proposé comme option plus économique.",
+        "en": "Trials comparing esomeprazole with omeprazole and dexlansoprazole with lansoprazole often use non-equivalent doses and carry a high risk of bias. The letter concludes that no convincing clinical advantage justifies preferring these forms, which increase acid-suppressive exposure and cost. It also notes that high PPI doses should not be maintained for many years without long-term safety data. Omeprazole, lansoprazole, or pantoprazole is proposed as a more economical option."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas présumer d'un avantage clinique des formes ésoméprazole ou dexansoprazole.",
+          "en": "Do not assume a clinical advantage for esomeprazole or dexlansoprazole."
+        },
+        {
+          "fr": "Éviter les doses élevées prolongées sans données de sécurité à long terme.",
+          "en": "Avoid prolonged high doses without long-term safety data."
+        },
+        {
+          "fr": "Privilégier l'oméprazole, le lansoprazole ou le pantoprazole lorsque approprié.",
+          "en": "Prefer omeprazole, lansoprazole, or pantoprazole when appropriate."
+        }
+      ],
+      "conditions": [
+        "reflux gastro-œsophagien",
+        "œsophagite érosive"
+      ],
+      "medications": [
+        "ésoméprazole",
+        "oméprazole",
+        "dexansoprazole",
+        "lansoprazole",
+        "pantoprazole"
+      ],
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-03-12",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-160",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [160] — Surge in doses of proton pump inhibitors: a sleight of handedness?",
+          "url": "https://www.ti.ubc.ca/2026/03/12/160-surge-in-doses-of-proton-pump-inhibitors-a-sleight-of-handedness/",
+          "publishedDate": "2026-03-12"
+        }
+      ]
+    },
+    {
+      "id": "ti-158-insomnia-lowest-dose",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Insomnie : réduire la zopiclone et la trazodone à la dose minimale efficace",
+        "en": "Insomnia: reducing zopiclone and trazodone to the lowest effective dose"
+      },
+      "summary": {
+        "fr": "La thérapie cognitivo-comportementale de l'insomnie demeure le traitement de première intention de l'insomnie chronique. Un journal de sommeil d'une semaine avant et après la prescription aide à juger du bénéfice. Si un hypnotique est utilisé pour une insomnie aiguë, la durée devrait rester inférieure à sept jours. La zopiclone se commence à 3,75 mg et ne devrait pas dépasser 7,5 mg, ou 5 mg après 65 ans, avec un avertissement sur la somnolence du lendemain. Pour la trazodone, les données ne soutiennent pas de dépasser 50 mg par jour et l'effet semble s'atténuer en deux semaines. Chez les personnes déjà à dose élevée, une réduction progressive vers la dose minimale efficace est proposée.",
+        "en": "Cognitive behavioural therapy for insomnia remains first-line for chronic insomnia. A one-week sleep diary before and after prescribing helps judge benefit. If a hypnotic is used for acute insomnia, duration should stay under seven days. Start zopiclone at 3.75 mg and do not exceed 7.5 mg, or 5 mg after age 65, with a warning about next-day drowsiness. For trazodone, evidence does not support exceeding 50 mg daily, and the effect appears to wane within two weeks. For people already on high doses, a gradual reduction toward the lowest effective dose is proposed."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Offrir la TCC-I en première intention pour l'insomnie chronique.",
+          "en": "Offer CBT-I first-line for chronic insomnia."
+        },
+        {
+          "fr": "Limiter l'hypnotique à moins de sept jours pour une insomnie aiguë.",
+          "en": "Limit hypnotics to fewer than seven days for acute insomnia."
+        },
+        {
+          "fr": "Commencer la zopiclone à 3,75 mg et ne pas dépasser 7,5 mg, ou 5 mg après 65 ans.",
+          "en": "Start zopiclone at 3.75 mg and do not exceed 7.5 mg, or 5 mg after age 65."
+        },
+        {
+          "fr": "Ne pas dépasser 50 mg de trazodone par jour et réduire progressivement les doses élevées.",
+          "en": "Do not exceed trazodone 50 mg daily and taper high doses."
+        }
+      ],
+      "conditions": [
+        "insomnie chronique",
+        "insomnie aiguë"
+      ],
+      "medications": [
+        "zopiclone",
+        "trazodone"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2025-09-17",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-158",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [158] — Improving how we prescribe zopiclone and trazodone for insomnia",
+          "url": "https://www.ti.ubc.ca/2025/09/17/158-improving-how-we-prescribe-zopiclone-and-trazodone-for-insomnia/",
+          "publishedDate": "2025-09-17"
+        }
+      ]
+    },
+    {
+      "id": "ti-146-apixaban-doac",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Fibrillation auriculaire non valvulaire : préférer l’apixaban comme anticoagulant oral direct",
+        "en": "Non-valvular atrial fibrillation: favouring apixaban as the direct oral anticoagulant"
+      },
+      "summary": {
+        "fr": "Une revue d'études observationnelles portant sur plus de deux millions de personnes suggère que l'apixaban cause moins de saignements majeurs que le rivaroxaban ou le dabigatran, avec une efficacité semblable pour prévenir l'AVC et l'embolie systémique. L'apixaban est aussi associé à moins de décès prématurés et d'hémorragies intracrâniennes que le rivaroxaban. La lettre propose donc l'apixaban comme premier choix chez les personnes qui acceptent deux prises par jour, en tenant compte des préférences, de la fonction rénale et du risque hémorragique. Les formulations génériques ont réduit le coût.",
+        "en": "A review of observational studies covering more than two million people suggests apixaban causes fewer major bleeds than rivaroxaban or dabigatran, with similar efficacy for preventing stroke and systemic embolism. Apixaban is also associated with fewer premature deaths and intracranial hemorrhages than rivaroxaban. The letter therefore proposes apixaban as the first choice for people who accept twice-daily dosing, considering preferences, renal function, and bleeding risk. Generic formulations have lowered the cost."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Considérer l'apixaban comme premier choix chez les personnes qui acceptent deux prises par jour.",
+          "en": "Consider apixaban first-line for people who accept twice-daily dosing."
+        },
+        {
+          "fr": "Comparer le risque hémorragique, la fonction rénale et les préférences avant de choisir.",
+          "en": "Compare bleeding risk, renal function, and preferences before choosing."
+        },
+        {
+          "fr": "Profiter des formulations génériques désormais disponibles.",
+          "en": "Take advantage of the generic formulations now available."
+        }
+      ],
+      "conditions": [
+        "fibrillation auriculaire non valvulaire"
+      ],
+      "medications": [
+        "apixaban",
+        "rivaroxaban",
+        "dabigatran",
+        "edoxaban"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2024-02-12",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-146",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [146] — Apixaban is safer and more effective than rivaroxaban for non-valvular atrial fibrillation",
+          "url": "https://www.ti.ubc.ca/2024/02/12/146-apixaban-is-safer-and-more-effective-than-rivaroxaban-for-non-valvular-atrial-fibrillation/",
+          "publishedDate": "2024-02-12"
+        }
+      ]
+    },
+    {
+      "id": "ti-153-triple-therapy-copd",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "MPOC : la trithérapie inhalée n’est pas un traitement initial de routine",
+        "en": "COPD: inhaled triple therapy is not a routine initial treatment"
+      },
+      "summary": {
+        "fr": "Aucun essai randomisé n'a évalué la trithérapie inhalée comme traitement initial chez des personnes nouvellement diagnostiquées de MPOC. Chez des patients plus avancés, l'ajout d'un corticostéroïde inhalé à une bithérapie bronchodilatatrice ne réduit pas clairement les exacerbations ni la mortalité, et augmente le risque de pneumonie. La lettre recommande de prioriser l'arrêt du tabac, la vaccination et la technique d'inhalation, et de réserver la trithérapie à des situations sélectionnées après une bithérapie. Le taux d'éosinophiles ne suffit pas à lui seul à guider la décision.",
+        "en": "No randomized trial has evaluated inhaled triple therapy as initial treatment in people newly diagnosed with COPD. In more advanced patients, adding an inhaled corticosteroid to dual bronchodilator therapy does not clearly reduce exacerbations or mortality and increases pneumonia risk. The letter recommends prioritizing smoking cessation, vaccination, and inhaler technique, and reserving triple therapy for selected situations after dual therapy. The eosinophil count alone is not enough to guide the decision."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas amorcer une trithérapie inhalée chez une personne nouvellement diagnostiquée.",
+          "en": "Do not start inhaled triple therapy in a newly diagnosed person."
+        },
+        {
+          "fr": "Prioriser l'arrêt du tabac, la vaccination et la technique d'inhalation.",
+          "en": "Prioritize smoking cessation, vaccination, and inhaler technique."
+        },
+        {
+          "fr": "Réserver la trithérapie à des situations sélectionnées après une bithérapie.",
+          "en": "Reserve triple therapy for selected situations after dual therapy."
+        }
+      ],
+      "conditions": [
+        "MPOC"
+      ],
+      "medications": [
+        "fluticasone furoate/umeclidinium/vilanterol",
+        "budésonide/glycopyrrolate/formotérol"
+      ],
+      "relatedProtocolIds": [
+        "chronic-mpoc"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2025-03-17",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-153",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [153] — Triple therapy for COPD: understanding evidence is complicated",
+          "url": "https://www.ti.ubc.ca/2025/03/17/153-triple-therapy-copd/",
+          "publishedDate": "2025-03-17"
+        }
+      ]
+    },
+    {
+      "id": "ti-151-tight-glycemic-older",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Diabète de type 2 chez la personne âgée : éviter le surtraitement glycémique",
+        "en": "Type 2 diabetes in older adults: avoiding glycemic overtreatment"
+      },
+      "summary": {
+        "fr": "Chez les personnes de 65 ans ou plus atteintes de diabète de type 2, viser une A1c inférieure à 7 % avec une sulfonylurée ou de l'insuline expose probablement à plus de torts que de bénéfices. Les grands essais ne montrent pas de réduction des événements cardiovasculaires avec un contrôle intensif, mais augmentent l'hypoglycémie et la mortalité. La lettre propose d'arrêter, de réduire ou de diminuer graduellement d'abord les agents les plus hypoglycémiants, avec un suivi clinique après une à deux semaines. Les cibles devraient être adaptées à l'état de santé, à la fragilité et à l'espérance de vie.",
+        "en": "For people aged 65 or older with type 2 diabetes, aiming for an A1c below 7% with a sulfonylurea or insulin probably causes more harm than benefit. Large trials do not show fewer cardiovascular events with intensive control, but do show more hypoglycemia and mortality. The letter proposes stopping, reducing, or gradually tapering the most hypoglycemia-prone agents first, with clinical follow-up after one to two weeks. Targets should be adapted to health status, frailty, and life expectancy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Éviter une cible d'A1c inférieure à 7 % chez une personne âgée sous sulfonylurée ou insuline.",
+          "en": "Avoid an A1c target below 7% in an older adult taking a sulfonylurea or insulin."
+        },
+        {
+          "fr": "Réduire ou arrêter d’abord les agents les plus hypoglycémiants.",
+          "en": "First reduce or stop the most hypoglycemia-prone agents."
+        },
+        {
+          "fr": "Revoir la personne une à deux semaines après le changement.",
+          "en": "Review the person one to two weeks after the change."
+        }
+      ],
+      "conditions": [
+        "diabète de type 2",
+        "hypoglycémie"
+      ],
+      "medications": [
+        "glyburide",
+        "gliclazide",
+        "insuline",
+        "metformine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2024-10-09",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-151",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [151] — Minimizing harms of tight glycemic control in older people with type 2 diabetes",
+          "url": "https://www.ti.ubc.ca/2024/10/09/151-minimizing-harms-of-tight-glycemic-control-in-older-people-with-type-2-diabetes/",
+          "publishedDate": "2024-10-09"
+        }
+      ]
+    },
+    {
+      "id": "ti-145-ics-copd",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "MPOC : limiter les corticostéroïdes inhalés aux formes sévères",
+        "en": "COPD: limiting inhaled corticosteroids to severe disease"
+      },
+      "summary": {
+        "fr": "Les corticostéroïdes inhalés n'améliorent pas de façon convaincante les symptômes ni la qualité de vie dans la MPOC et n'ont pas démontré de bénéfice sur la mortalité. Ils augmentent le risque de pneumonie et de fractures, même à court terme. Le traitement initial devrait reposer sur des bronchodilatateurs de courte durée, puis sur des bronchodilatateurs de longue durée avant d'envisager un corticostéroïde inhalé. Chez une personne stable avec peu d'exacerbations, le retrait progressif est sécuritaire; lorsque l'éosinophilie est élevée, une diminution sur quelques mois est proposée.",
+        "en": "Inhaled corticosteroids do not convincingly improve symptoms or quality of life in COPD and have not shown a mortality benefit. They increase the risk of pneumonia and fractures, even in the short term. Initial therapy should rely on short-acting bronchodilators, then long-acting bronchodilators, before considering an inhaled corticosteroid. In a stable person with few exacerbations, gradual withdrawal is safe; when eosinophils are elevated, a reduction over several months is suggested."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas utiliser un corticostéroïde inhalé comme traitement initial de la MPOC.",
+          "en": "Do not use an inhaled corticosteroid as initial COPD therapy."
+        },
+        {
+          "fr": "Réserver l’ajout aux personnes avec exacerbations répétées malgré une bithérapie.",
+          "en": "Reserve addition for people with repeated exacerbations despite dual therapy."
+        },
+        {
+          "fr": "Retirer progressivement chez une personne stable avec peu d’exacerbations.",
+          "en": "Withdraw gradually in a stable person with few exacerbations."
+        }
+      ],
+      "conditions": [
+        "MPOC"
+      ],
+      "medications": [
+        "fluticasone",
+        "budésonide",
+        "béclométasone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-mpoc",
+        "chronic-asthme"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-suivi",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2023-12-21",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-145",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [145] — Minimizing inhaled corticosteroids for COPD",
+          "url": "https://www.ti.ubc.ca/2023/12/21/145-minimizing-inhaled-corticosteroids-for-copd/",
+          "publishedDate": "2023-12-21"
+        }
+      ]
+    },
+    {
+      "id": "ti-133-hypertension-first-line",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Hypertension artérielle : thiazidique en premier, IECA en deuxième",
+        "en": "Hypertension: thiazide first, ACE inhibitor second"
+      },
+      "summary": {
+        "fr": "Les diurétiques thiazidiques à faible dose demeurent la classe de choix pour amorcer un traitement antihypertenseur. Les inhibiteurs de l'enzyme de conversion de l'angiotensine sont préférés en deuxième intention, tandis que les antagonistes des récepteurs de l'angiotensine sont réservés aux personnes qui toussent ou présentent un angio-œdème avec un IECA. La lettre rappelle que l'essentiel de l'effet antihypertenseur est obtenu aux doses de départ ou faibles, ce qui limite les hausses de dose inutiles.",
+        "en": "Low-dose thiazide diuretics remain the preferred class for starting antihypertensive therapy. Angiotensin-converting enzyme inhibitors are preferred second-line, while angiotensin receptor blockers are reserved for people who cough or develop angioedema with an ACE inhibitor. The letter notes that most of the blood-pressure-lowering effect is achieved at starting or low doses, which limits unnecessary dose escalation."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Amorcer avec un thiazidique à faible dose.",
+          "en": "Start with a low-dose thiazide."
+        },
+        {
+          "fr": "Ajouter un IECA en deuxième intention et réserver l'ARA aux intolérances.",
+          "en": "Add an ACE inhibitor second-line and reserve ARBs for intolerance."
+        },
+        {
+          "fr": "Attendre l'essentiel de l'effet aux doses faibles avant d'augmenter.",
+          "en": "Expect most of the effect at low doses before escalating."
+        }
+      ],
+      "conditions": [
+        "hypertension artérielle"
+      ],
+      "medications": [
+        "hydrochlorothiazide",
+        "chlorthalidone",
+        "ramipril",
+        "périndopril",
+        "losartan"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2022-01-28",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-133",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [133] — Primary hypertension therapy: after thiazide, an ACEI or an ARB?",
+          "url": "https://www.ti.ubc.ca/2022/01/28/133-primary-hypertension-therapy-after-thiazide-an-acei-or-an-arb-2/",
+          "publishedDate": "2022-01-28"
+        }
+      ]
+    },
+    {
+      "id": "ti-130-statins-over-70",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Statines après 70 ans : bénéfice démontré surtout en prévention secondaire",
+        "en": "Statins after age 70: benefit demonstrated mainly in secondary prevention"
+      },
+      "summary": {
+        "fr": "Chez les personnes de plus de 70 ans, les statines n'ont pas démontré d'augmentation de la survie dans la population combinée de prévention primaire et secondaire. En prévention primaire, elles n'ont pas prouvé de réduction des événements cardiovasculaires graves. En prévention secondaire, elles réduisent ces événements, mais le bénéfice relatif et absolu est moindre que chez les personnes plus jeunes. La décision devrait donc être individualisée selon le risque, les préférences et l'espérance de vie.",
+        "en": "In people over 70, statins have not been shown to increase survival in the combined primary and secondary prevention population. In primary prevention, they have not been proven to reduce serious cardiovascular events. In secondary prevention, they do reduce these events, but the relative and absolute benefit is smaller than in younger people. The decision should therefore be individualized by risk, preferences, and life expectancy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas présumer d’un bénéfice de survie chez les personnes de plus de 70 ans.",
+          "en": "Do not assume a survival benefit in people over 70."
+        },
+        {
+          "fr": "En prévention primaire, le bénéfice sur les événements graves n’est pas démontré.",
+          "en": "In primary prevention, benefit on serious events is not proven."
+        },
+        {
+          "fr": "En prévention secondaire, individualiser selon le risque et l’espérance de vie.",
+          "en": "In secondary prevention, individualize by risk and life expectancy."
+        }
+      ],
+      "conditions": [
+        "dyslipidémie",
+        "prévention cardiovasculaire"
+      ],
+      "medications": [
+        "atorvastatine",
+        "rosuvastatine",
+        "simvastatine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2021-06-13",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-130",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [130] — Evidence for statins in people over 70",
+          "url": "https://www.ti.ubc.ca/2021/06/13/130-evidence-for-statins-in-people-over-70/",
+          "publishedDate": "2021-06-13"
+        }
+      ]
+    },
+    {
+      "id": "ti-126-long-term-ppi-harms",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "IPP au long cours chez la personne âgée : peser les signaux de risque",
+        "en": "Long-term PPIs in older adults: weighing safety signals"
+      },
+      "summary": {
+        "fr": "Des études observationnelles signalent un risque accru de mortalité et d'autres effets graves avec une exposition prolongée aux IPP. Les essais randomisés, souvent de courte durée, pourraient ne pas détecter ces risques. La lettre invite à revoir régulièrement l'indication, à considérer les bénéfices attendus et les dommages potentiels, et à envisager la déprescription lorsqu'aucune indication active ne subsiste. Cette démarche s'inscrit dans une revue globale de la médication chez la personne âgée.",
+        "en": "Observational studies signal an increased risk of mortality and other serious outcomes with prolonged PPI exposure. Randomized trials, often short, may not detect these risks. The letter calls for regularly reviewing the indication, weighing expected benefits against potential harms, and considering deprescribing when no active indication remains. This fits within a broader medication review in older adults."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Revoir régulièrement l’indication d’un IPP au long cours.",
+          "en": "Regularly review the indication for long-term PPI use."
+        },
+        {
+          "fr": "Peser les bénéfices attendus et les signaux de risque.",
+          "en": "Weigh expected benefits against safety signals."
+        },
+        {
+          "fr": "Envisager la déprescription en l’absence d’indication active.",
+          "en": "Consider deprescribing when no active indication remains."
+        }
+      ],
+      "conditions": [
+        "reflux gastro-œsophagien",
+        "exposition prolongée aux IPP"
+      ],
+      "medications": [
+        "oméprazole",
+        "pantoprazole"
+      ],
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux",
+        "pl41-prophylaxie-cytoprotectrice-ains"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2020-06-26",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-126",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [126] — Serious harms with long-term PPI use in older adults",
+          "url": "https://www.ti.ubc.ca/2020/06/26/126-serious-harms-with-long-term-ppi-use-in-older-adults/",
+          "publishedDate": "2020-06-26"
+        }
+      ]
+    },
+    {
+      "id": "ti-117-gabapentinoids-high-dose",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Gabapentine et prégabaline : les fortes doses n’améliorent pas le soulagement",
+        "en": "Gabapentin and pregabalin: high doses do not improve relief"
+      },
+      "summary": {
+        "fr": "La plupart des personnes ne retirent pas de bénéfice analgésique important de la gabapentine ou de la prégabaline. Les doses élevées n'apportent pas un meilleur soulagement, mais augmentent les effets indésirables, notamment la sédation et la dépression respiratoire. Il faut évaluer le bénéfice et les torts dans les une à deux semaines, puis réévaluer régulièrement la possibilité de réduire ou d'arrêter. La prudence est accrue en cas de fragilité, d'insuffisance rénale ou d'association avec d'autres sédatifs ou de l'alcool.",
+        "en": "Most people do not obtain meaningful pain relief from gabapentin or pregabalin. High doses do not provide better relief but increase adverse effects, including sedation and respiratory depression. Assess benefit and harm within one to two weeks, then regularly reassess the option to reduce or stop. Exercise greater caution with frailty, renal impairment, or combination with other sedatives or alcohol."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas attendre un meilleur soulagement des doses élevées.",
+          "en": "Do not expect better relief from high doses."
+        },
+        {
+          "fr": "Évaluer le bénéfice et les torts dans les une à deux semaines.",
+          "en": "Assess benefit and harm within one to two weeks."
+        },
+        {
+          "fr": "Réévaluer souvent la réduction ou l’arrêt, surtout en cas de fragilité ou d’insuffisance rénale.",
+          "en": "Reassess reduction or stopping often, especially with frailty or renal impairment."
+        }
+      ],
+      "conditions": [
+        "douleur neuropathique",
+        "douleur chronique"
+      ],
+      "medications": [
+        "gabapentine",
+        "prégabaline"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2019-02-19",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-117",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [117] — Gabapentin and pregabalin: are high doses justified?",
+          "url": "https://www.ti.ubc.ca/2019/02/19/117-gabapentin-and-pregabalin-are-high-doses-justified/",
+          "publishedDate": "2019-02-19"
+        }
+      ]
+    },
+    {
+      "id": "ti-96-neuropathic-pain",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Douleur neuropathique : bénéfice modeste et effets indésirables fréquents",
+        "en": "Neuropathic pain: modest benefit and frequent adverse effects"
+      },
+      "summary": {
+        "fr": "Les données sur les médicaments de la douleur neuropathique sont fragiles : les effets cliniquement importants sont petits et les essais présentent un risque de biais élevé. Probablement moins d'une personne sur dix obtient une réduction significative de la douleur, alors que la plupart ressentent des effets indésirables comme la somnolence, les étourdissements, la nausée, la sécheresse buccale ou la constipation. Un essai thérapeutique avec évaluation précoce est essentiel pour reconnaître les répondeurs, une rémission spontanée ou un effet placebo. Les doses plus élevées n'apportent pas plus de soulagement et augmentent les risques.",
+        "en": "Evidence on neuropathic pain drugs is weak: clinically meaningful effects are small and trials carry a high risk of bias. Probably fewer than one in ten people achieve a meaningful pain reduction, while most experience adverse effects such as drowsiness, dizziness, nausea, dry mouth, or constipation. A therapeutic trial with early assessment is essential to identify responders, spontaneous remission, or placebo response. Higher doses do not provide more relief and increase risk."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Prévoir un essai thérapeutique avec évaluation précoce.",
+          "en": "Plan a therapeutic trial with early assessment."
+        },
+        {
+          "fr": "Attendre un bénéfice chez moins d’une personne sur dix.",
+          "en": "Expect benefit in fewer than one in ten people."
+        },
+        {
+          "fr": "Ne pas augmenter la dose en espérant plus de soulagement.",
+          "en": "Do not escalate the dose expecting more relief."
+        }
+      ],
+      "conditions": [
+        "douleur neuropathique"
+      ],
+      "medications": [
+        "gabapentine",
+        "prégabaline",
+        "duloxétine",
+        "venlafaxine",
+        "amitriptyline"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2016-01-19",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-96",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [96] — Benefits and harms of drugs for neuropathic pain",
+          "url": "https://www.ti.ubc.ca/2016/01/19/96-benefits-and-harms-of-drugs-for-neuropathic-pain/",
+          "publishedDate": "2016-01-19"
+        }
+      ]
+    },
+    {
+      "id": "ti-107-empagliflozin-empa-reg",
+      "sourceId": "ti-ubc-therapeutics-letter",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Empagliflozine : un bénéfice de mortalité difficile à attribuer dans EMPA-REG",
+        "en": "Empagliflozin: a mortality benefit difficult to attribute in EMPA-REG"
+      },
+      "summary": {
+        "fr": "L'essai EMPA-REG a ajouté l'empagliflozine à un traitement standard dont l'effet sur les résultats cliniques n'était pas connu. Comme l'A1c n'était pas à l'aveugle, davantage de médicaments hypoglycémiants ont été ajoutés dans le groupe placebo. La réduction de mortalité observée ne peut donc pas être attribuée avec certitude à l'empagliflozine plutôt qu'à un traitement concomitant moins intensif. Les résultats ne s'appliquent pas nécessairement à d'autres populations, et des essais indépendants sont nécessaires.",
+        "en": "The EMPA-REG trial added empagliflozin to a standard of care whose effect on clinical outcomes was unknown. Because A1c was unblinded, more glucose-lowering drugs were added in the placebo group. The observed mortality reduction therefore cannot be confidently attributed to empagliflozin rather than to less intensive concomitant treatment. The results do not necessarily apply to other populations, and independent trials are needed."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas attribuer avec certitude le bénéfice de mortalité à l’empagliflozine.",
+          "en": "Do not confidently attribute the mortality benefit to empagliflozin."
+        },
+        {
+          "fr": "Tenir compte des différences de traitement concomitant entre les groupes.",
+          "en": "Account for differences in concomitant treatment between groups."
+        },
+        {
+          "fr": "Attendre des essais indépendants avant de généraliser les résultats.",
+          "en": "Await independent trials before generalizing the results."
+        }
+      ],
+      "conditions": [
+        "diabète de type 2",
+        "maladie cardiovasculaire"
+      ],
+      "medications": [
+        "empagliflozine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2017-11-20",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Therapeutics Initiative, UBC — educational use with attribution",
+      "citations": [
+        {
+          "id": "tl-107",
+          "authority": "Therapeutics Initiative, University of British Columbia",
+          "title": "Therapeutics Letter [107] — EMPA-REG OUTCOME Trial: what does it mean?",
+          "url": "https://www.ti.ubc.ca/2017/11/20/107-empa-reg-outcome-trial-what-does-it-mean/",
+          "publishedDate": "2017-11-20"
+        }
+      ]
+    },
+    {
+      "id": "cw-pharmacist-prescribing-cascade",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Cascades médicamenteuses : ne pas traiter un effet indésirable par un autre médicament",
+        "en": "Prescribing cascades: do not treat an adverse effect with another drug"
+      },
+      "summary": {
+        "fr": "Un nouveau symptôme peut être l'effet indésirable d'un médicament déjà prescrit. Ajouter une deuxième molécule pour le corriger crée une cascade de prescriptions qui augmente les interactions, les effets indésirables et les coûts. Chez les personnes âgées en particulier, il faut d'abord vérifier si le symptôme est lié à un traitement en cours avant de prescrire ou de recommander un ajout. La revue de la médication et la déprescription sont des alternatives à privilégier.",
+        "en": "A new symptom may be an adverse effect of a drug already prescribed. Adding a second agent to correct it creates a prescribing cascade that increases interactions, adverse effects, and costs. Especially in older adults, first check whether the symptom is linked to an existing treatment before prescribing or recommending an addition. Medication review and deprescribing are preferred alternatives."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Se demander si chaque nouveau symptôme est un effet indésirable médicamenteux.",
+          "en": "Ask whether each new symptom is a drug adverse effect."
+        },
+        {
+          "fr": "Éviter d’ajouter une molécule pour corriger un effet secondaire.",
+          "en": "Avoid adding an agent to correct an adverse effect."
+        },
+        {
+          "fr": "Privilégier la revue de la médication et la déprescription.",
+          "en": "Favour medication review and deprescribing."
+        }
+      ],
+      "conditions": [
+        "cascade médicamenteuse",
+        "polypharmacie",
+        "effet indésirable"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2026-10-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-pharmacien-cascade",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Pharmacien — Ne pas traiter les effets secondaires d’un médicament avec un autre médicament",
+          "url": "https://choisiravecsoin.org/recommendation/pharmacien/",
+          "publishedDate": "2026-10-01"
+        }
+      ]
+    },
+    {
+      "id": "cw-pharmacist-otc-codeine",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Codéine en vente libre : éviter pour la douleur aiguë ou chronique",
+        "en": "Over-the-counter codeine: avoid for acute or chronic pain"
+      },
+      "summary": {
+        "fr": "Les données ne soutiennent pas l'utilisation d'analgésiques à faible dose de codéine par rapport aux analgésiques non opioïdes pour la douleur aiguë ou chronique. La codéine expose à l'abus, à la dépendance et à des effets graves, surtout lorsque les produits combinés contiennent aussi de l'ibuprofène, de l'acétaminophène ou de l'AAS. Certaines personnes métabolisent rapidement la codéine et présentent un risque accru de toxicité. Il faut déconseiller ces produits et proposer des alternatives sûres.",
+        "en": "Evidence does not support low-dose codeine analgesics over non-opioid analgesics for acute or chronic pain. Codeine carries risks of misuse, dependence, and serious harm, especially when combination products also contain ibuprofen, acetaminophen, or ASA. Some people metabolize codeine rapidly and face increased toxicity risk. Discourage these products and recommend safe alternatives."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Déconseiller les produits de codéine vendus sans ordonnance pour la douleur.",
+          "en": "Discourage over-the-counter codeine products for pain."
+        },
+        {
+          "fr": "Proposer des analgésiques non opioïdes et des mesures non pharmacologiques.",
+          "en": "Recommend non-opioid analgesics and non-drug measures."
+        },
+        {
+          "fr": "Expliquer les risques d’abus, de dépendance et de toxicité.",
+          "en": "Explain the risks of misuse, dependence, and toxicity."
+        }
+      ],
+      "conditions": [
+        "douleur aiguë",
+        "douleur chronique"
+      ],
+      "medications": [
+        "codéine",
+        "ibuprofène",
+        "acétaminophène",
+        "acide acétylsalicylique"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-10-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-pharmacien-codeine",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Pharmacien — Ne pas recommander les médicaments en vente libre contenant de la codéine",
+          "url": "https://choisiravecsoin.org/recommendation/pharmacien/",
+          "publishedDate": "2026-10-01"
+        }
+      ]
+    },
+    {
+      "id": "cw-pharmacist-ppi-long-term",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "IPP au long cours : réévaluer l’indication, la dose et la durée",
+        "en": "Long-term PPIs: reassess indication, dose, and duration"
+      },
+      "summary": {
+        "fr": "Les IPP sont souvent poursuivis plus longtemps ou à des doses plus élevées que nécessaire. Une utilisation prolongée sans indication active augmente la charge médicamenteuse, les coûts et possiblement certains risques comme les infections entériques, la carence en vitamine B12 et l'hypomagnésémie. Il faut revoir l'indication, la posologie et la durée, puis tenter une réduction, un arrêt ou un usage à la demande chez les personnes appropriées. Les indications qui justifient une poursuite, comme l'œsophage de Barrett ou une œsophagite sévère, doivent être respectées.",
+        "en": "PPIs are often continued longer or at higher doses than necessary. Prolonged use without an active indication increases medication burden, costs, and possibly risks such as enteric infections, vitamin B12 deficiency, and hypomagnesemia. Review the indication, dose, and duration, then attempt reduction, stopping, or on-demand use in appropriate people. Indications that justify continuation, such as Barrett esophagus or severe esophagitis, must be respected."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Revoir l’indication, la posologie et la durée de l’IPP.",
+          "en": "Review the PPI indication, dose, and duration."
+        },
+        {
+          "fr": "Tenter une réduction, un arrêt ou un usage à la demande.",
+          "en": "Attempt reduction, stopping, or on-demand use."
+        },
+        {
+          "fr": "Respecter les indications qui justifient une poursuite.",
+          "en": "Respect indications that justify continuation."
+        }
+      ],
+      "conditions": [
+        "reflux gastro-œsophagien",
+        "symptômes gastro-intestinaux"
+      ],
+      "medications": [
+        "oméprazole",
+        "pantoprazole"
+      ],
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2026-10-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-pharmacien-ppi",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Pharmacien — Éviter de maintenir un traitement de longue durée par IPP sans revoir l’indication",
+          "url": "https://choisiravecsoin.org/recommendation/pharmacien/",
+          "publishedDate": "2026-10-01"
+        }
+      ]
+    },
+    {
+      "id": "cw-pharmacist-antipsychotic-insomnia",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Antipsychotiques pour l’insomnie : un usage à remettre en question",
+        "en": "Antipsychotics for insomnia: an use to question"
+      },
+      "summary": {
+        "fr": "Les antipsychotiques atypiques n'ont pas démontré de bénéfice pour l'insomnie et exposent à la prise de poids, aux chutes et aux troubles métaboliques. Leur usage comme traitement de première intention de l'insomnie est déconseillé, quel que soit l'âge. Ils peuvent rester pertinents lorsqu'une autre indication psychiatrique justifie leur emploi. Il faut privilégier les approches comportementales et la thérapie cognitivo-comportementale de l'insomnie.",
+        "en": "Atypical antipsychotics have not shown benefit for insomnia and carry risks of weight gain, falls, and metabolic disorders. Their use as first-line treatment for insomnia is discouraged at any age. They may remain relevant when another psychiatric indication justifies their use. Prioritize behavioural approaches and cognitive behavioural therapy for insomnia."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas utiliser un antipsychotique comme traitement de première intention de l’insomnie.",
+          "en": "Do not use an antipsychotic as first-line treatment for insomnia."
+        },
+        {
+          "fr": "Privilégier la TCC-I et les approches comportementales.",
+          "en": "Favour CBT-I and behavioural approaches."
+        },
+        {
+          "fr": "Réserver l’antipsychotique à une indication psychiatrique justifiée.",
+          "en": "Reserve antipsychotics for a justified psychiatric indication."
+        }
+      ],
+      "conditions": [
+        "insomnie"
+      ],
+      "medications": [
+        "quétiapine",
+        "olanzapine",
+        "rispéridone"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2026-10-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-pharmacien-antipsychotique",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Pharmacien — Remettre en question l’utilisation d’antipsychotiques pour l’insomnie",
+          "url": "https://choisiravecsoin.org/recommendation/pharmacien/",
+          "publishedDate": "2026-10-01"
+        }
+      ]
+    },
+    {
+      "id": "cw-pharmacist-benzodiazepine-cessation",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Benzodiazépines : prévoir un plan d’arrêt dès la prescription",
+        "en": "Benzodiazepines: include a cessation plan at prescribing"
+      },
+      "summary": {
+        "fr": "Les benzodiazépines sont associées à la tolérance, à la dépendance, à la sédation, aux troubles cognitifs, aux chutes et aux fractures, surtout chez les personnes âgées. Lorsqu'elles sont indiquées, elles ne devraient généralement pas être prescrites à long terme et un plan d'arrêt devrait être intégré au plan de traitement. La thérapie cognitivo-comportementale de l'insomnie et les alternatives non pharmacologiques sont à considérer avant une benzodiazépine. Une réduction progressive est la stratégie recommandée pour l'arrêt.",
+        "en": "Benzodiazepines are associated with tolerance, dependence, sedation, cognitive impairment, falls, and fractures, especially in older adults. When indicated, they should generally not be prescribed long term, and a cessation plan should be built into the treatment plan. Consider cognitive behavioural therapy for insomnia and non-drug alternatives before a benzodiazepine. A gradual taper is the recommended stopping strategy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Intégrer dès le départ un plan d’arrêt au traitement par benzodiazépine.",
+          "en": "Build a cessation plan into benzodiazepine treatment from the start."
+        },
+        {
+          "fr": "Éviter la prescription à long terme lorsqu’elle n’est pas justifiée.",
+          "en": "Avoid long-term prescribing when not justified."
+        },
+        {
+          "fr": "Privilégier la TCC-I et une réduction progressive pour l’arrêt.",
+          "en": "Favour CBT-I and a gradual taper for stopping."
+        }
+      ],
+      "conditions": [
+        "anxiété",
+        "insomnie"
+      ],
+      "medications": [
+        "lorazépam",
+        "oxazépam",
+        "diazépam",
+        "clonazépam"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2026-10-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-pharmacien-benzodiazepine",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Pharmacien — Ne pas prescrire ou remettre des benzodiazépines sans stratégies de cessation",
+          "url": "https://choisiravecsoin.org/recommendation/pharmacien/",
+          "publishedDate": "2026-10-01"
+        }
+      ]
+    },
+    {
+      "id": "cw-family-asymptomatic-bacteriuria",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Bactériurie asymptomatique chez la personne âgée : ne pas traiter sans symptômes urinaires",
+        "en": "Asymptomatic bacteriuria in older adults: do not treat without urinary symptoms"
+      },
+      "summary": {
+        "fr": "Une analyse d'urine ne devrait pas être demandée chez une personne âgée dont l'état mental a changé, à moins d'une preuve évidente d'infection. Le traitement d'une bactériurie asymptomatique n'améliore pas les résultats cliniques et augmente les effets indésirables des antimicrobiens. Il faut rechercher des symptômes urinaires spécifiques avant de conclure à une infection et réserver le dépistage à certaines situations, comme avant une procédure urologique avec saignement prévu.",
+        "en": "A urine test should not be ordered in an older person whose mental status has changed unless there is clear evidence of infection. Treating asymptomatic bacteriuria does not improve clinical outcomes and increases antimicrobial adverse effects. Look for specific urinary symptoms before concluding there is an infection, and reserve screening for selected situations such as before a urologic procedure with expected bleeding."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas demander d’analyse d’urine devant un changement isolé de l’état mental.",
+          "en": "Do not order a urine test for an isolated change in mental status."
+        },
+        {
+          "fr": "Ne pas traiter une bactériurie asymptomatique.",
+          "en": "Do not treat asymptomatic bacteriuria."
+        },
+        {
+          "fr": "Rechercher des symptômes urinaires spécifiques avant de traiter.",
+          "en": "Look for specific urinary symptoms before treating."
+        }
+      ],
+      "conditions": [
+        "bactériurie asymptomatique",
+        "infection urinaire"
+      ],
+      "relatedProtocolIds": [
+        "pl41-infection-urinaire-femme"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-02-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-famille-bacteriurie",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Médecine familiale — Ne pas effectuer d’analyse d’urine chez les personnes âgées dont l’état mental a changé",
+          "url": "https://choisiravecsoin.org/recommendation/medecine-familiale/",
+          "publishedDate": "2026-02-01"
+        }
+      ]
+    },
+    {
+      "id": "cw-family-viral-uri-antibiotics",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Infections respiratoires virales : éviter les antibiotiques",
+        "en": "Viral respiratory infections: avoid antibiotics"
+      },
+      "summary": {
+        "fr": "Les antibiotiques ne sont pas indiqués pour une infection des voies respiratoires supérieures probablement virale, comme une grippe ou une infection sinusienne de moins de sept jours. La plupart de ces épisodes guérissent spontanément et le traitement antibiotique cause des effets indésirables sans bénéfice clinique important. Il faut expliquer le caractère viral, proposer des soins symptomatiques et envisager une ordonnance différée lorsque la situation le permet. Les signes de complication ou de pneumonie doivent être recherchés.",
+        "en": "Antibiotics are not indicated for an upper respiratory infection that is probably viral, such as influenza-like illness or sinus infection lasting less than seven days. Most episodes resolve on their own, and antibiotics cause adverse effects without meaningful clinical benefit. Explain the viral nature, offer symptomatic care, and consider a delayed prescription when appropriate. Look for signs of complications or pneumonia."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas prescrire d’antibiotique pour une infection respiratoire probablement virale.",
+          "en": "Do not prescribe antibiotics for a probably viral respiratory infection."
+        },
+        {
+          "fr": "Expliquer le caractère viral et proposer des soins symptomatiques.",
+          "en": "Explain the viral cause and offer symptomatic care."
+        },
+        {
+          "fr": "Envisager une ordonnance différée et rechercher les complications.",
+          "en": "Consider a delayed prescription and look for complications."
+        }
+      ],
+      "conditions": [
+        "rhinopharyngite virale",
+        "sinusite aiguë"
+      ],
+      "relatedProtocolIds": [
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2026-02-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-famille-viral",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Médecine familiale — Ne pas utiliser d’antibiotiques pour une infection respiratoire virale",
+          "url": "https://choisiravecsoin.org/recommendation/medecine-familiale/",
+          "publishedDate": "2026-02-01"
+        }
+      ]
+    },
+    {
+      "id": "cw-geriatrics-antipsychotic-bpsd",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Symptômes comportementaux de la démence : les antipsychotiques ne sont pas un premier choix",
+        "en": "Behavioural symptoms of dementia: antipsychotics are not a first choice"
+      },
+      "summary": {
+        "fr": "Les antipsychotiques ont des bénéfices limités pour les symptômes comportementaux et psychologiques de la démence et peuvent causer des dommages graves, y compris une mortalité prématurée. Leur usage devrait être réservé aux situations où les approches non pharmacologiques ont échoué et où la personne représente une menace imminente pour elle-même ou pour autrui. Il faut rechercher et traiter les causes du changement de comportement, comme la douleur, l'infection ou la constipation, avant d'ajouter un médicament. La déprescription est à envisager dès que possible.",
+        "en": "Antipsychotics have limited benefit for behavioural and psychological symptoms of dementia and can cause serious harm, including premature death. Their use should be reserved for situations where non-drug approaches have failed and the person poses an imminent threat to themselves or others. Look for and treat causes of the behaviour change, such as pain, infection, or constipation, before adding a drug. Consider deprescribing as soon as possible."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas utiliser un antipsychotique comme premier choix pour les symptômes comportementaux.",
+          "en": "Do not use an antipsychotic as first choice for behavioural symptoms."
+        },
+        {
+          "fr": "Rechercher et traiter les causes du changement de comportement.",
+          "en": "Look for and treat causes of the behaviour change."
+        },
+        {
+          "fr": "Réserver le médicament aux menaces imminentes et envisager la déprescription.",
+          "en": "Reserve the drug for imminent threats and consider deprescribing."
+        }
+      ],
+      "conditions": [
+        "démence",
+        "symptômes comportementaux et psychologiques de la démence"
+      ],
+      "medications": [
+        "rispéridone",
+        "quétiapine",
+        "olanzapine"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2025-04-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-geriatrie-antipsychotique",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Gériatrie — Ne pas utiliser d’antipsychotiques comme premier choix pour les SCPD",
+          "url": "https://choisiravecsoin.org/recommendation/geriatrie/",
+          "publishedDate": "2025-04-01"
+        }
+      ]
+    },
+    {
+      "id": "cw-geriatrics-hypoglycemia-a1c",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Personnes âgées : ne pas viser une A1c basse au prix de l’hypoglycémie",
+        "en": "Older adults: do not target a low A1c at the cost of hypoglycemia"
+      },
+      "summary": {
+        "fr": "Chez les personnes âgées, l'utilisation de médicaments hypoglycémiants pour atteindre une cible d'A1c basse peut causer plus de torts que de bénéfices. Les sulfonylurées et l'insuline sont les agents les plus souvent en cause. Il faut adapter la cible à l'état de santé, à la fragilité et à l'espérance de vie, et réduire ou arrêter un agent lorsque l'hypoglycémie est fréquente ou dangereuse. La prévention des hypoglycémies devrait être un objectif central.",
+        "en": "In older adults, using glucose-lowering drugs to reach a low A1c target may cause more harm than benefit. Sulfonylureas and insulin are the agents most often involved. Adapt the target to health status, frailty, and life expectancy, and reduce or stop an agent when hypoglycemia is frequent or dangerous. Preventing hypoglycemia should be a central goal."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Adapter la cible d’A1c à la fragilité et à l’espérance de vie.",
+          "en": "Adapt the A1c target to frailty and life expectancy."
+        },
+        {
+          "fr": "Réduire ou arrêter un agent en cas d’hypoglycémie fréquente ou dangereuse.",
+          "en": "Reduce or stop an agent with frequent or dangerous hypoglycemia."
+        },
+        {
+          "fr": "Faire de la prévention de l’hypoglycémie un objectif central.",
+          "en": "Make hypoglycemia prevention a central goal."
+        }
+      ],
+      "conditions": [
+        "diabète de type 2",
+        "hypoglycémie"
+      ],
+      "medications": [
+        "glyburide",
+        "gliclazide",
+        "insuline"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2025-04-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-geriatrie-hypoglycemie",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Gériatrie — Éviter les médicaments hypoglycémiants pour atteindre une cible d’A1c",
+          "url": "https://choisiravecsoin.org/recommendation/geriatrie/",
+          "publishedDate": "2025-04-01"
+        }
+      ]
+    },
+    {
+      "id": "cw-geriatrics-cholinesterase-reassessment",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Inhibiteurs de la cholinestérase et mémantine : réévaluer périodiquement les bénéfices",
+        "en": "Cholinesterase inhibitors and memantine: periodically reassess benefit"
+      },
+      "summary": {
+        "fr": "Le traitement de la démence par un inhibiteur de la cholinestérase ou par la mémantine devrait être réévalué régulièrement. Il faut documenter les bénéfices perçus sur les plans cognitif, fonctionnel et comportemental, ainsi que les effets indésirables. Lorsque les risques dépassent les bénéfices, la déprescription est à envisager. Cette décision doit tenir compte des objectifs de soins et des préférences de la personne et de ses proches.",
+        "en": "Dementia treatment with a cholinesterase inhibitor or memantine should be reassessed regularly. Document perceived cognitive, functional, and behavioural benefits, as well as adverse effects. When risks outweigh benefits, consider deprescribing. This decision should account for goals of care and the preferences of the person and their family."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Réévaluer régulièrement les bénéfices cognitifs, fonctionnels et comportementaux.",
+          "en": "Regularly reassess cognitive, functional, and behavioural benefit."
+        },
+        {
+          "fr": "Documenter les effets indésirables et les risques.",
+          "en": "Document adverse effects and risks."
+        },
+        {
+          "fr": "Envisager la déprescription lorsque les risques dépassent les bénéfices.",
+          "en": "Consider deprescribing when risks outweigh benefits."
+        }
+      ],
+      "conditions": [
+        "démence",
+        "maladie d'Alzheimer"
+      ],
+      "medications": [
+        "donépézil",
+        "rivastigmine",
+        "galantamine",
+        "mémantine"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi",
+        "deprescription-medicament-additionnel",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2025-04-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-geriatrie-chei",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Gériatrie — Réévaluer les inhibiteurs de la cholinestérase et la mémantine",
+          "url": "https://choisiravecsoin.org/recommendation/geriatrie/",
+          "publishedDate": "2025-04-01"
+        }
+      ]
+    },
+    {
+      "id": "cw-geriatrics-medication-review-transitions",
+      "sourceId": "choisir-avec-soin",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Transitions de soins : faire le bilan des médicaments et envisager la déprescription",
+        "en": "Care transitions: review medications and consider deprescribing"
+      },
+      "summary": {
+        "fr": "Aucun médicament ne devrait être prescrit sans un bilan préalable de la médication, et la déprescription devrait être envisagée à chaque transition de soins. Les personnes âgées consomment souvent plusieurs médicaments et subissent davantage d'effets indésirables, de chutes et de déclin fonctionnel. Une revue structurée permet de repérer les agents à risque, les interactions et les traitements devenus inutiles. La déprescription vise à réduire la charge médicamenteuse et à optimiser les doses.",
+        "en": "No medication should be prescribed without a prior medication review, and deprescribing should be considered at every care transition. Older adults often take several medications and experience more adverse effects, falls, and functional decline. A structured review identifies high-risk agents, interactions, and treatments that are no longer needed. Deprescribing aims to reduce medication burden and optimize doses."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Faire un bilan de la médication avant toute nouvelle prescription.",
+          "en": "Review medications before any new prescription."
+        },
+        {
+          "fr": "Envisager la déprescription à chaque transition de soins.",
+          "en": "Consider deprescribing at every care transition."
+        },
+        {
+          "fr": "Repérer les agents à risque, les interactions et les traitements inutiles.",
+          "en": "Identify high-risk agents, interactions, and unnecessary treatments."
+        }
+      ],
+      "conditions": [
+        "polypharmacie",
+        "transition de soins"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "prise-en-charge-chronique-initiale",
+        "deprescription-initiale",
+        "deprescription-initiale-multi",
+        "deprescription-suivi"
+      ],
+      "publishedDate": "2025-04-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Choosing Wisely Canada / Choisir avec soin — educational use",
+      "citations": [
+        {
+          "id": "cw-geriatrie-revue",
+          "authority": "Choisir avec soin / Choosing Wisely Canada",
+          "title": "Gériatrie — Faire un bilan des médicaments et envisager la déprescription",
+          "url": "https://choisiravecsoin.org/recommendation/geriatrie/",
+          "publishedDate": "2025-04-01"
+        }
+      ]
+    }
+  ]
+}

@@ -2045,6 +2045,18 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
       : ' Lorsque `dkgKnowledgeContext.practiceQuestions` est présent, applique les balises de pratique de l’Ordre : respecte les conditions et les critères d’orientation indiqués, sans jamais laisser une réponse de FAQ remplacer l’évaluation clinique du pharmacien.';
   }
 
+  if (dkgContext?.promptBlock?.clinicalEvidence?.length) {
+    systemPrompt += scrubbed.locale === 'en'
+      ? ' When `dkgKnowledgeContext.clinicalEvidence` is present, incorporate its structured clinical takeaways, deprescribing/stewardship criteria, vaccination or pediatric thresholds, and cite verified sources without claiming automated clinical validation.'
+      : ' Lorsque `dkgKnowledgeContext.clinicalEvidence` est présent, intègre ses points clés cliniques, critères de déprescription/usage optimal, balises vaccinales ou pédiatriques et cite les sources vérifiées sans prétendre à une validation clinique automatisée.';
+  }
+
+  if (dkgContext?.promptBlock?.drugReferences?.length) {
+    systemPrompt += scrubbed.locale === 'en'
+      ? ' When `dkgKnowledgeContext.drugReferences` is present, verify boxed warnings, renal/hepatic dosing adjustments, drug interactions, and pregnancy/lactation cautions against official Canadian monographs before recommending therapy.'
+      : ' Lorsque `dkgKnowledgeContext.drugReferences` est présent, vérifie les mises en garde encadrées, ajustements rénaux/hépatiques, interactions clés et précautions en grossesse/allaitement avec les monographies canadiennes officielles.';
+  }
+
   if (pl67DecisionTrees.length) {
     systemPrompt += scrubbed.locale === 'en'
       ? ' Follow `pl67DecisionTrees` step by step for `claimability`: separate PL 67 prescribing scope from billing eligibility, apply Article 6.2.4.1 exclusions, check Schedule II/III/unscheduled appropriateness vs Schedule I + named exception lists, route vaccination to Règle 42, respect concomitant R32+R38/R10 and R38 cessation gates, and note insured service at $0 when billing criteria are not met.'

@@ -1,0 +1,398 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  CLINICAL_EVIDENCE_V1_SCHEMA_VERSION,
+  validateClinicalEvidencePack,
+  summarizeClinicalEvidencePack,
+} from '../clinical/shared/clinical-evidence.mjs';
+import { auditClinicalEvidencePack, auditAllClinicalEvidence } from '../scripts/audit-clinical-evidence.mjs';
+import { compileClinicalEvidenceToTriples, compileAll } from '../scripts/compile-protocols-to-dkg.mjs';
+import {
+  listClinicalEvidence,
+  getClinicalEvidence,
+  searchClinicalKnowledge,
+  listPharmasoinsTopics,
+  clearPharmasoinsGraphCache,
+} from '../pharmasoins-graph.mjs';
+import { fetchClinicalKnowledgeContext } from '../clinical/shared/dkg-rag.mjs';
+import { createApp } from '../server.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+function makeSamplePack() {
+  return {
+    schemaVersion: CLINICAL_EVIDENCE_V1_SCHEMA_VERSION,
+    id: 'test-rule32-evidence',
+    jurisdiction: 'QC',
+    effectiveDate: '2026-12-09',
+    title: {
+      fr: 'Synthèse clinique test Règle 32',
+      en: 'Test Rule 32 Clinical Evidence Pack',
+    },
+    description: {
+      fr: 'Données cliniques synthétiques pour valider le schéma et la récupération.',
+      en: 'Synthetic clinical evidence pack to validate schema and retrieval.',
+    },
+    disclaimer: {
+      fr: 'Soutien documentaire uniquement; non vérifié par un pharmacien. En cas d’urgence appeler le 911 ou Info-Santé 811.',
+      en: 'Documentation support only; not verified by a pharmacist. For emergencies call 911 or Info-Santé 811.',
+    },
+    verificationStatus: 'community-proposed',
+    provenance: {
+      curationMode: 'automatically curated; not human verified',
+      humanVerification: 'unverified',
+      cleanRoomBasis: 'Synthesized clean-room clinical takeaways from open-access primary literature.',
+      lastReviewedAt: '2026-12-09',
+      sourceAuthority: 'PubMed / Europe PMC',
+      sourceUrls: ['https://pubmed.ncbi.nlm.nih.gov/39506371/'],
+    },
+    items: [
+      {
+        id: 'canmat-depression-ssri-first-line',
+        sourceId: 'canmat-2023-mdd',
+        sourceType: 'guideline-summary',
+        clinicalScope: 'chronic-condition',
+        title: {
+          fr: 'Dépression majeure — ISRS en première intention et suivi (PMID 39506371)',
+          en: 'Major depressive disorder — first-line SSRI selection and monitoring (PMID 39506371)',
+        },
+        summary: {
+          fr: 'Les inhibiteurs sélectifs de la recapture de la sérotonine demeurent des options de première intention avec réévaluation précoce de la tolérance et du risque suicidaire.',
+          en: 'Selective serotonin reuptake inhibitors remain first-line pharmacotherapy with early tolerability and suicidality reassessment.',
+        },
+        clinicalTakeaways: [
+          {
+            fr: 'Réévaluer tolérance et idéation suicidaire dans les 1 à 2 premières semaines après l’amorce.',
+            en: 'Reassess tolerability and suicidal ideation within the first 1 to 2 weeks after initiation.',
+          },
+          {
+            fr: 'Poursuivre un traitement adéquat pendant au moins 4 à 8 semaines avant d’évaluer la réponse complète.',
+            en: 'Maintain an adequate therapeutic trial for 4 to 8 weeks before concluding non-response.',
+          },
+        ],
+        conditions: ['depression majeure', 'major depressive disorder', 'KM'],
+        medications: ['sertraline', 'escitalopram'],
+        relatedProtocolIds: ['chronic-hypertension-arterielle'],
+        relatedBillingActIds: ['prise-en-charge-chronique-initiale', 'ajustement-therapie'],
+        publishedDate: '2026-01-15',
+        retrievedAt: '2026-12-09',
+        ttlDays: 180,
+        licence: 'Open Access — Attribution',
+        sourceQuote: 'First-line SSRIs require early monitoring and 4 to 8 weeks for full antidepressant response.',
+        citations: [
+          {
+            id: 'canmat-cit-1',
+            authority: 'CANMAT',
+            title: 'Clinical Guidelines for Major Depressive Disorder (PMID 39506371)',
+            url: 'https://pubmed.ncbi.nlm.nih.gov/39506371/',
+            publishedDate: '2026-01-15',
+            pmid: '39506371',
+            doi: '10.1177/07067437241245384',
+          },
+        ],
+      },
+    ],
+  };
+}
+
+test('validateClinicalEvidencePack enforces schema, 911/811, HTTPS, PMID allowance, and RAMQ PII exclusion', () => {
+  const valid = makeSamplePack();
+  assert.deepEqual(validateClinicalEvidencePack(valid), { ok: true, errors: [] });
+
+  const summary = summarizeClinicalEvidencePack(valid);
+  assert.equal(summary.totalItems, 1);
+  assert.equal(summary.byScope['chronic-condition'], 1);
+
+  const badScope = structuredClone(valid);
+  badScope.items[0].clinicalScope = 'inpatient-icu';
+  assert.equal(validateClinicalEvidencePack(badScope).ok, false);
+
+  const badType = structuredClone(valid);
+  badType.items[0].sourceType = 'blog-post';
+  assert.equal(validateClinicalEvidencePack(badType).ok, false);
+
+  const no911 = structuredClone(valid);
+  no911.disclaimer.fr = 'Vérification par un pharmacien requise.';
+  assert.match(validateClinicalEvidencePack(no911).errors.join(' '), /911 and 811/);
+
+  const badUrl = structuredClone(valid);
+  badUrl.items[0].citations[0].url = 'http://pubmed.ncbi.nlm.nih.gov/39506371/';
+  assert.equal(validateClinicalEvidencePack(badUrl).ok, false);
+
+  const forbidden = structuredClone(valid);
+  forbidden.items[0].citations[0].url = 'https://reclamacie.com/algo';
+  assert.match(validateClinicalEvidencePack(forbidden).errors.join(' '), /forbidden host/);
+
+  const ramq = structuredClone(valid);
+  ramq.items[0].summary.fr = 'Patient ABCD12345678 sous sertraline depuis deux semaines.';
+  assert.match(validateClinicalEvidencePack(ramq).errors.join(' '), /RAMQ identifier/);
+});
+
+test('auditClinicalEvidencePack detects forbidden links, unknown IDs, and 12-word shingle overlap', () => {
+  const valid = makeSamplePack();
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-ev-audit-'));
+  try {
+    const corpusFile = path.join(tmpDir, 'source.txt');
+    fs.writeFileSync(corpusFile, 'Unrelated clinical background text with zero shared twelve word phrases here.', 'utf8');
+
+    const cleanAudit = auditClinicalEvidencePack(valid, {
+      protocolIds: new Set(['chronic-hypertension-arterielle']),
+      billingActIds: new Set(['prise-en-charge-chronique-initiale', 'ajustement-therapie']),
+    });
+    assert.equal(cleanAudit.ok, true);
+    assert.equal(cleanAudit.overlapMatches, 0);
+
+    const copied = structuredClone(valid);
+    const copiedPhrase = 'Les inhibiteurs selectifs de la recapture de la serotonine demeurent des options de premiere intention avec reevaluation precoce';
+    fs.writeFileSync(corpusFile, `${copiedPhrase} et autres recommandations cliniques publiques.`, 'utf8');
+    // Confirm 12-word shingle check catches verbatim copying when loaded via auditAllClinicalEvidence or direct tokens
+    const evDir = path.join(tmpDir, 'repo', 'protocols', 'clinical-evidence');
+    fs.mkdirSync(evDir, { recursive: true });
+    fs.writeFileSync(path.join(evDir, 'test-pack.json'), JSON.stringify(copied), 'utf8');
+    const shingleReport = auditAllClinicalEvidence({ root: path.join(tmpDir, 'repo'), corpusDirs: [tmpDir] });
+    assert.equal(shingleReport.ok, false);
+    assert.match(shingleReport.failures[0].errors.join(' '), /12-word shingles/);
+    // Also check unknown protocol / billing act
+    const badLink = structuredClone(valid);
+    badLink.items[0].relatedProtocolIds = ['nonexistent-proto'];
+    badLink.items[0].relatedBillingActIds = ['nonexistent-act'];
+    const badAudit = auditClinicalEvidencePack(badLink, {
+      protocolIds: new Set(['chronic-hypertension-arterielle']),
+      billingActIds: new Set(['ajustement-therapie']),
+    });
+    assert.equal(badAudit.ok, false);
+    assert.match(badAudit.errors.join(' '), /unknown protocol/);
+    assert.match(badAudit.errors.join(' '), /unknown billing act/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('compileClinicalEvidenceToTriples emits expected RDF and compiles via compileAll', () => {
+  const pack = makeSamplePack();
+  const triples = compileClinicalEvidenceToTriples(pack);
+  const nt = triples.join('\n');
+  assert.match(nt, /ClinicalEvidencePack>/);
+  assert.match(nt, /ClinicalEvidenceItem>/);
+  assert.match(nt, /clinicalTakeaway>/);
+  assert.match(nt, /conditionTag> "depression majeure"/);
+  assert.match(nt, /medicationInn> "sertraline"/);
+  assert.match(nt, /relatedBillingActId> "prise-en-charge-chronique-initiale"/);
+  assert.match(nt, /evidenceSha256>/);
+  assert.match(nt, /pmid> "39506371"/);
+  assert.match(nt, /doi> "10\.1177\/07067437241245384"/);
+
+  const tmp = fs.mkdtempSync(path.join(ROOT, '.tmp-ev-compile-'));
+  try {
+    const dir = path.join(tmp, 'protocols', 'clinical-evidence');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${pack.id}.json`), JSON.stringify(pack), 'utf8');
+    const compiled = compileAll({ root: tmp, outDir: path.join(tmp, 'dist'), onlyEvidence: true });
+    assert.equal(compiled.assetCount, 1);
+    assert.equal(compiled.assets[0].kaName, `evidence-${pack.id}`);
+    assert.equal(compiled.assets[0].tripleCount, triples.length);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('pharmasoins-graph, server (/api/clinical-evidence & /mcp), and dkg-rag handle clinical evidence & prompt bounds', async () => {
+  const env = process.env;
+  env[['DKG', 'API', 'TOKEN'].join('_')] ||= 'node-token';
+  env[['AIPHARM', 'READER', 'TOKEN'].join('_')] ||= 'test-reader-token';
+  env[['AIPHARM', 'GRAPH', 'ID'].join('_')] = 'aipharmagent';
+  clearPharmasoinsGraphCache();
+
+  const pack = makeSamplePack();
+  const item = pack.items[0];
+  const baseUri = `https://pharmasoins.ca/ka/evidence/${pack.id}`;
+  const itemUri = `${baseUri}#item/${item.id}`;
+
+  const triples = compileClinicalEvidenceToTriples(pack).map((line) => {
+    const m = /^<([^>]+)>\s+<([^>]+)>\s+(.+)\s+\.$/u.exec(line);
+    const s = { value: m[1] };
+    const p = { value: m[2] };
+    const rawO = m[3];
+    if (rawO.startsWith('<')) return { s, p, o: { value: rawO.slice(1, -1) } };
+    const langM = /^"(.*)"@([a-z-]+)$/u.exec(rawO);
+    if (langM) return { s, p, o: { value: JSON.parse(`"${langM[1]}"`), 'xml:lang': langM[2] } };
+    const typeM = /^"(.*)"\^\^<[^>]+>$/u.exec(rawO);
+    if (typeM) return { s, p, o: { value: JSON.parse(`"${typeM[1]}"`) } };
+    return { s, p, o: { value: JSON.parse(rawO) } };
+  });
+
+  const mockRequest = async (_method, _path, body) => {
+    const sparql = body?.sparql || '';
+    if (sparql.includes('?item a ps:ClinicalEvidenceItem') && sparql.includes('dcterms:identifier "')) {
+      return { result: { bindings: [{ item: { value: itemUri } }] } };
+    }
+    if (sparql.includes('?item a ps:ClinicalEvidenceItem') && sparql.includes('dcterms:identifier ?id')) {
+      return {
+        result: {
+          bindings: [{
+            item: { value: itemUri },
+            id: { value: item.id },
+            title: { value: item.title.fr, 'xml:lang': 'fr' },
+            summary: { value: item.summary.fr, 'xml:lang': 'fr' },
+            sourceId: { value: item.sourceId },
+            sourceType: { value: item.sourceType },
+            scope: { value: item.clinicalScope },
+            publishedDate: { value: item.publishedDate },
+            retrievedAt: { value: item.retrievedAt },
+            ttlDays: { value: String(item.ttlDays) },
+            licence: { value: item.licence },
+            sourceQuote: { value: item.sourceQuote },
+          }],
+        },
+      };
+    }
+    if (sparql.includes('VALUES ?pred { dcterms:title dcterms:description')) {
+      return {
+        result: {
+          bindings: [
+            { item: { value: itemUri }, pred: { value: 'http://purl.org/dc/terms/title' }, val: { value: item.title.fr, 'xml:lang': 'fr' } },
+            { item: { value: itemUri }, pred: { value: 'http://purl.org/dc/terms/description' }, val: { value: item.summary.fr, 'xml:lang': 'fr' } },
+            { item: { value: itemUri }, pred: { value: 'https://pharmasoins.ca/ontology#conditionTag' }, val: { value: 'depression majeure' } },
+            { item: { value: itemUri }, pred: { value: 'https://pharmasoins.ca/ontology#medicationInn' }, val: { value: 'sertraline' } },
+            { item: { value: itemUri }, pred: { value: 'https://pharmasoins.ca/ontology#relatedBillingActId' }, val: { value: 'prise-en-charge-chronique-initiale' } },
+          ],
+        },
+      };
+    }
+    if (sparql.includes('STRSTARTS(STR(?s), "')) {
+      return { result: { bindings: triples } };
+    }
+    if (sparql.includes('hasCitation')) {
+      return {
+        result: {
+          bindings: [{
+            c: { value: `${itemUri}/citation/${item.citations[0].id}` },
+            authority: { value: item.citations[0].authority },
+            title: { value: item.citations[0].title },
+            url: { value: item.citations[0].url },
+            date: { value: item.citations[0].publishedDate },
+            pmid: { value: item.citations[0].pmid },
+            doi: { value: item.citations[0].doi },
+          }],
+        },
+      };
+    }
+    if (sparql.includes('GROUP BY ?type')) {
+      return { result: { bindings: [{ type: { value: 'https://pharmasoins.ca/ontology#ClinicalEvidenceItem' }, count: { value: '1' } }] } };
+    }
+    return { result: { bindings: [] } };
+  };
+
+  await assert.rejects(() => listClinicalEvidence({ query: 'ABCD12345678', request: mockRequest }), /Patient-identifying/i);
+  await assert.rejects(() => getClinicalEvidence('ABCD12345678', { request: mockRequest }), /Patient-identifying/i);
+  await assert.rejects(() => getClinicalEvidence('bad id', { request: mockRequest }), /Invalid clinical evidence id/i);
+
+  const listed = await listClinicalEvidence({ query: 'dépression sertraline', request: mockRequest });
+  assert.equal(listed.total, 1);
+  assert.equal(listed.items[0].id, item.id);
+
+  const detail = await getClinicalEvidence(item.id, { request: mockRequest });
+  assert.equal(detail.item.id, item.id);
+  assert.equal(detail.item.clinicalTakeaways.length, 2);
+  assert.equal(detail.item.citations[0].pmid, '39506371');
+
+  const sem = await searchClinicalKnowledge({ query: 'dépression sertraline', includeCatalog: false, request: mockRequest });
+  assert.equal(sem.matchedClinicalEvidence.length, 1);
+  assert.equal(sem.matchedClinicalEvidence[0].id, item.id);
+
+  const topics = await listPharmasoinsTopics({ request: mockRequest });
+  assert.equal(topics.totalClinicalEvidence, 1);
+  assert.equal(topics.entityCounts.ClinicalEvidenceItem, 1);
+
+  const origFetch = global.fetch;
+  global.fetch = async (url, opts) => {
+    if (!String(url).includes('/api/query')) return origFetch(url, opts);
+    const body = JSON.parse(opts?.body || '{}');
+    return new Response(JSON.stringify(await mockRequest('POST', '/api/query', body)), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  };
+
+  const server = createApp().listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const httpList = await origFetch(`${origin}/api/clinical-evidence?q=sertraline`);
+    assert.equal(httpList.status, 200);
+    assert.equal((await httpList.json()).items[0].id, item.id);
+
+    const httpGet = await origFetch(`${origin}/api/clinical-evidence/${item.id}`);
+    assert.equal(httpGet.status, 200);
+    assert.equal((await httpGet.json()).item.citations[0].pmid, '39506371');
+
+    const httpPhi = await origFetch(`${origin}/api/clinical-evidence?q=ABCD12345678`);
+    assert.equal(httpPhi.status, 400);
+
+    const ragRes = await fetchClinicalKnowledgeContext({
+      env: { PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test' },
+      scrubbed: { locale: 'fr', category: 'consultation', motif: 'Dépression sertraline' },
+      fetchImpl: (u, init) => origFetch(String(u).replace('https://mcp.pharmasoins.test', origin), init),
+    });
+    assert.ok(ragRes);
+    assert.equal(ragRes.knowledgeMeta.clinicalEvidenceCount, 1);
+    assert.equal(ragRes.promptBlock.clinicalEvidence[0].id, item.id);
+    // Verify PMID 39506371 is NOT stripped by RAMQ_RE
+    assert.match(ragRes.promptBlock.clinicalEvidence[0].title, /PMID 39506371/);
+    assert.match(ragRes.citations[0].title, /PMID 39506371/);
+    assert.ok(JSON.stringify(ragRes.promptBlock).length <= 4000);
+
+    // Oversized payload compaction check: serialized promptBlock MUST remain <= 4000 chars
+    const bigString = 'Motif clinique détaillé avec suivi complet et surveillance rigoureuse des paramètres rénaux et hépatiques. '.repeat(12);
+    const oversizedPayload = {
+      contextGraphId: '0x6c6ad1453153ea0dc5e0c86524e1756aa279C1Ad/pharmasoins',
+      matchedProtocols: [1, 2].map((n) => ({
+        id: `proto-${n}`,
+        title: `Protocole ${n}: ${bigString}`,
+        description: bigString,
+        redFlags: [1, 2, 3, 4, 5].map((i) => ({ severity: 'urgent', label: `Drapeau ${i}: ${bigString}` })),
+        therapeuticOptions: [1, 2, 3, 4].map((i) => ({ line: '1st', medicationInn: `med-${i}`, regimen: bigString, duration: '10 jours', cautions: bigString })),
+        citations: [],
+      })),
+      matchedGuidelines: [{
+        id: 'guide-big',
+        title: `Ligne directrice: ${bigString}`,
+        therapeuticTargets: [1, 2, 3].map((i) => ({ population: `Pop ${i}: ${bigString}`, targetRange: bigString })),
+        pharmacotherapyOptions: [1, 2, 3].map((i) => ({ medicationInn: `drug-${i}`, therapyRole: '1st', startingDose: bigString, maintenanceAndMaxDose: bigString })),
+        citations: [],
+      }],
+      matchedDecisionTrees: [1, 2].map((n) => ({
+        id: `tree-${n}`,
+        title: `Arbre ${n}: ${bigString}`,
+        compactSteps: [1, 2, 3, 4].map((i) => `Étape ${i}: ${bigString}`),
+        citations: [],
+      })),
+      matchedBillingActs: [1, 2, 3].map((n) => ({ id: `act-${n}`, title: `Acte ${n}: ${bigString}`, feeAmountCad: 25, feeUnit: 'per-act', legalInstrument: 'rgam', claimability: 'claimable' })),
+      matchedClinicalEvidence: [1, 2].map((n) => ({ id: `ev-${n}`, title: `Evidence ${n}: ${bigString}`, summary: bigString, clinicalTakeaways: [bigString, bigString], citations: [] })),
+      matchedDrugReferences: [1, 2].map((n) => ({ id: `dr-${n}`, inn: `Drug ${n}`, boxedWarnings: bigString, renalHepaticDosing: bigString, pregnancyLactation: bigString, citations: [] })),
+      matchedProfessionalActivities: [{ id: 'act-prof-1', title: bigString, category: 'prescription', status: 'authorized', legalBasis: bigString }],
+      matchedPracticeQuestions: [{ id: 'pq-1', question: bigString }],
+    };
+    const boundedRes = await fetchClinicalKnowledgeContext({
+      env: { PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test/mcp' },
+      scrubbed: { locale: 'fr', category: 'consultation', motif: 'Ajustement complexe' },
+      fetchImpl: async () => new Response(JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        result: { content: [{ type: 'text', text: JSON.stringify(oversizedPayload) }] },
+      }), { status: 200, headers: { 'content-type': 'application/json' } }),
+    });
+    assert.ok(boundedRes);
+    assert.ok(JSON.stringify(boundedRes.promptBlock).length <= 4000, `Expected <= 4000 chars, got ${JSON.stringify(boundedRes.promptBlock).length}`);
+  } finally {
+    global.fetch = origFetch;
+    clearPharmasoinsGraphCache();
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

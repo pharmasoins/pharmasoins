@@ -1,0 +1,1076 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "cps-pediatrics-bill67",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Repères cliniques SCP pour les problèmes pédiatriques courants au comptoir (PL 67)",
+    "en": "CPS clinical reference for common paediatric counter presentations (Bill 67)"
+  },
+  "description": {
+    "fr": "Synthèse originale, en français et en anglais, de documents de principes et de points de pratique de la Société canadienne de pédiatrie applicables aux enfants et adolescents vus en pharmacie communautaire québécoise dans le cadre du PL 67 : otite moyenne aiguë, pharyngite streptococcique, infections cutanées, mycoses superficielles, asthme, poux de tête, analgésie, vaccination et antibiogouvernance ambulatoire.",
+    "en": "Original French and English synthesis of Canadian Paediatric Society position statements and practice points relevant to children and adolescents seen in Quebec community pharmacy under Bill 67: acute otitis media, streptococcal pharyngitis, skin infections, superficial mycoses, asthma, head lice, analgesia, vaccination, and outpatient antimicrobial stewardship."
+  },
+  "disclaimer": {
+    "fr": "Aide documentaire seulement. Ce contenu est une synthèse originale non vérifiée par un humain et ne remplace ni le jugement clinique ni les sources officielles. Un pharmacien doit vérifier chaque seuil, dose et critère avant toute décision. En cas d'urgence vitale, composez le 911. Pour des conseils de santé non urgents, appelez Info-Santé 811.",
+    "en": "Documentation aid only. This is an original, non-human-verified summary and does not replace clinical judgement or official sources. A pharmacist must verify every threshold, dose, and criterion before any decision. For a life-threatening emergency, call 911. For non-urgent health advice, call Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-09",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Original bilingual summaries written from public French CPS/SCP position statements and practice points retrieved on 2026-12-09. No third-party text is reproduced beyond short attributed quotations. Retired, inpatient, neonatal, and rare-disease statements were excluded.",
+    "lastReviewedAt": "2026-12-09",
+    "sourceAuthority": "Canadian Paediatric Society (CPS) / Société canadienne de pédiatrie (SCP)",
+    "sourceUrls": [
+      "https://cps.ca/fr/documents/position/otite-moyenne-aigue",
+      "https://cps.ca/fr/documents/position/la-pharyngite-a-streptocoque",
+      "https://cps.ca/fr/documents/position/infections-de-la-peau-et-des-tissus-mous",
+      "https://cps.ca/fr/documents/position/les-antifongiques-pour-traiter-des-mycoses-pediatriques-courantes-dans-un-contexte-ambulatoire",
+      "https://cps.ca/fr/documents/position/asthme-leger",
+      "https://cps.ca/fr/documents/position/la-prise-en-charge-des-exacerbations-aigues-de-lasthme",
+      "https://cps.ca/fr/documents/position/poux-de-tete",
+      "https://cps.ca/fr/documents/position/vaccins-antigrippaux-enfants",
+      "https://cps.ca/fr/documents/position/gestion-des-antimicrobiens",
+      "https://cps.ca/fr/documents/position/prise-en-charge-des-infections-urinaires",
+      "https://cps.ca/fr/documents/position/les-opioides-par-voie-orale-en-remplacement-de-la-codeine-pour-controler-la-douleur-chez-les-enfants",
+      "https://cps.ca/fr/documents/position/les-vaccins-contre-la-covid-19-pour-les-enfants-et-les-adolescents",
+      "https://cps.ca/fr/documents/position/les-parents-qui-hesitent-a-faire-vacciner-leurs-enfants",
+      "https://cps.ca/fr/documents/position/la-prise-en-charge-des-graves-penuries-de-medicaments"
+    ]
+  },
+  "items": [
+    {
+      "id": "cps-aom-otite-moyenne-aigue",
+      "sourceId": "cps-otite-moyenne-aigue",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Otite moyenne aiguë : antibiothérapie ciblée et attente vigilante",
+        "en": "Acute otitis media: targeted antibiotics and watchful waiting"
+      },
+      "summary": {
+        "fr": "L'otite moyenne aiguë (OMA) se reconnaît à un tympan bombé avec épanchement et inflammation, et non à la seule otalgie. Une antibiothérapie immédiate est justifiée si fièvre ≥ 39 °C, signes systémiques modérés ou graves, otalgie intense ou maladie évoluant depuis 48 h. Sinon, une attente vigilante de 24 à 48 h avec analgésie est possible chez l'enfant de 6 mois et plus. L'amoxicilline reste le premier choix : 75 à 90 mg/kg/jour en deux prises ou 45 à 60 mg/kg/jour en trois prises. La durée est de 5 jours à partir de 2 ans, mais de 10 jours entre 6 et 23 mois, en cas de perforation ou d'OMA récurrente. Une mastoïdite, une paralysie faciale ou des signes méningés imposent une orientation médicale urgente.",
+        "en": "Acute otitis media (AOM) is diagnosed by a bulging tympanic membrane with effusion and inflammation, not by ear pain alone. Immediate antibiotics are justified for fever ≥ 39 °C, moderate or severe systemic signs, intense otalgia, or illness lasting 48 h. Otherwise, 24-48 h watchful waiting with analgesia is reasonable from 6 months of age. Amoxicillin remains first-line: 75-90 mg/kg/day in two doses or 45-60 mg/kg/day in three doses. Treat for 5 days from age 2, but 10 days at 6-23 months, with perforation, or with recurrent AOM. Mastoiditis, facial palsy, or meningeal signs require urgent medical referral."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Diagnostic : bombement tympanique avec épanchement et inflammation aiguë; l'otalgie isolée ne suffit pas.",
+          "en": "Diagnosis: bulging tympanic membrane with effusion and acute inflammation; ear pain alone is insufficient."
+        },
+        {
+          "fr": "Antibiothérapie d'emblée si fièvre ≥ 39 °C, atteinte systémique modérée ou grave, douleur intense ou état grave depuis 48 h.",
+          "en": "Start antibiotics promptly for fever ≥ 39 °C, moderate or severe systemic illness, severe pain, or severe illness for 48 h."
+        },
+        {
+          "fr": "Sinon, observation 24 à 48 h avec analgésie et consigne de reconsultation si aggravation ou absence d'amélioration.",
+          "en": "Otherwise observe for 24-48 h with analgesia and advise reconsultation if worse or not improving."
+        },
+        {
+          "fr": "Amoxicilline 75 à 90 mg/kg/jour en 2 doses ou 45 à 60 mg/kg/jour en 3 doses; 5 jours dès 2 ans, 10 jours de 6 à 23 mois ou si perforation/récidive.",
+          "en": "Amoxicillin 75-90 mg/kg/day in 2 doses or 45-60 mg/kg/day in 3 doses; 5 days from age 2, 10 days at 6-23 months or with perforation/recurrence."
+        },
+        {
+          "fr": "Référer sans délai si mastoïdite (douleur ou œdème rétro-auriculaire), paralysie faciale, signes méningés ou toxicité.",
+          "en": "Refer urgently for mastoiditis (retroauricular pain or swelling), facial palsy, meningeal signs, or toxicity."
+        }
+      ],
+      "conditions": [
+        "otite moyenne aiguë",
+        "otalgie fébrile de l'enfant",
+        "syndrome otite-conjonctivite purulente"
+      ],
+      "medications": [
+        "amoxicilline",
+        "amoxicilline-clavulanate",
+        "céfuroxime-axétil",
+        "ceftriaxone",
+        "acétaminophène",
+        "ibuprofène"
+      ],
+      "relatedProtocolIds": [
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie",
+        "prolongation-30-jours-ou-moins",
+        "demande-consultation"
+      ],
+      "publishedDate": "2016-02-05",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un document de principes SCP (usage personnel)",
+      "sourceQuote": "Un traitement de dix jours convient pour les enfants de moins de deux ans, tandis que cinq jours suffisent pour les enfants plus âgés.",
+      "citations": [
+        {
+          "id": "cps-otite-2016",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "La prise en charge de l'otite moyenne aiguë chez les enfants de six mois et plus",
+          "url": "https://cps.ca/fr/documents/position/otite-moyenne-aigue",
+          "publishedDate": "2016-02-05"
+        }
+      ]
+    },
+    {
+      "id": "cps-pharyngite-streptocoque",
+      "sourceId": "cps-pharyngite-streptocoque",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Pharyngite à streptocoque du groupe A : tester avant de traiter",
+        "en": "Group A streptococcal pharyngitis: test before treating"
+      },
+      "summary": {
+        "fr": "La pharyngite à streptocoque du groupe A (SGA) est rare avant 3 ans et associe fièvre > 38 °C, odynophagie modérée à sévère, adénopathie cervicale antérieure sensible, absence de toux ou de rhinorrhée et amygdales purulentes. Un score CENTOR ≥ 3 chez l'enfant de 3 à 14 ans justifie un écouvillonnage; en région à faible risque, la confirmation microbiologique précède l'antibiotique. Le traitement de choix est l'amoxicilline 50 mg/kg une fois par jour (maximum 1 g/jour) ou la pénicilline V pendant 10 jours. L'acétaminophène ou l'ibuprofène soulagent les symptômes; les corticostéroïdes ne sont pas recommandés. Un abcès périamygdalien, une détresse respiratoire ou une toxicité systémique exigent une consultation médicale urgente.",
+        "en": "Group A streptococcal (GAS) pharyngitis is uncommon before age 3 and combines fever > 38 °C, moderate-to-severe sore throat, tender anterior cervical nodes, absence of cough or rhinorrhoea, and purulent tonsils. A CENTOR score ≥ 3 in children aged 3-14 warrants a throat swab; in low-risk settings, microbiological confirmation precedes antibiotics. First-line therapy is amoxicillin 50 mg/kg once daily (maximum 1 g/day) or penicillin V for 10 days. Acetaminophen or ibuprofen relieve symptoms; corticosteroids are not recommended. Peritonsillar abscess, respiratory distress, or systemic toxicity require urgent medical assessment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Penser au SGA devant fièvre > 38 °C, mal de gorge important, ganglions cervicaux sensibles, absence de toux/rhinorrhée et amygdales purulentes.",
+          "en": "Suspect GAS with fever > 38 °C, significant sore throat, tender cervical nodes, no cough/rhinorrhoea, and purulent tonsils."
+        },
+        {
+          "fr": "Enfant de moins de 3 ans : SGA rare; tester seulement lors d'une éclosion ou d'une suspicion de scarlatine.",
+          "en": "Under age 3: GAS is rare; test only during an outbreak or when scarlet fever is suspected."
+        },
+        {
+          "fr": "CENTOR ≥ 3 (3 à 14 ans) : écouvillonnage; confirmer par test rapide ou culture avant antibiothérapie en zone à faible risque.",
+          "en": "CENTOR ≥ 3 (ages 3-14): swab; confirm by rapid test or culture before antibiotics in low-risk settings."
+        },
+        {
+          "fr": "Amoxicilline 50 mg/kg/jour en 1 prise (max 1 g) ou pénicilline V, 10 jours; céfalexine si allergie non anaphylactique.",
+          "en": "Amoxicillin 50 mg/kg/day once daily (max 1 g) or penicillin V for 10 days; cephalexin for non-anaphylactic allergy."
+        },
+        {
+          "fr": "Analgésie par acétaminophène ou ibuprofène; éviter les corticostéroïdes; référer si abcès, dysphagie sévère ou sepsis.",
+          "en": "Analgesia with acetaminophen or ibuprofen; avoid corticosteroids; refer for abscess, severe dysphagia, or sepsis."
+        }
+      ],
+      "conditions": [
+        "pharyngite streptococcique",
+        "angine à streptocoque du groupe A",
+        "scarlatine"
+      ],
+      "medications": [
+        "amoxicilline",
+        "pénicilline V",
+        "céfalexine",
+        "azithromycine",
+        "clarithromycine",
+        "clindamycine",
+        "acétaminophène",
+        "ibuprofène"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl31-strep-test-prelevement",
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "prolongation-30-jours-ou-moins",
+        "ajustement-therapie",
+        "demande-consultation"
+      ],
+      "publishedDate": "2021-07-29",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un point de pratique SCP (usage personnel)",
+      "sourceQuote": "Le traitement de première intention de la pharyngite à SGA consiste à administrer de l'amoxicilline ou de la pénicilline sur une période de dix jours.",
+      "citations": [
+        {
+          "id": "cps-pharyngite-2021",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "La pharyngite à streptocoque du groupe A : un guide pratique pour le diagnostic et le traitement",
+          "url": "https://cps.ca/fr/documents/position/la-pharyngite-a-streptocoque",
+          "publishedDate": "2021-07-29"
+        }
+      ]
+    },
+    {
+      "id": "cps-infections-peau-tissus-mous",
+      "sourceId": "cps-infections-peau-tissus-mous",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Infections cutanées bactériennes : drainage, céfalexine et signaux d'alarme",
+        "en": "Bacterial skin infections: drainage, cephalexin and red flags"
+      },
+      "summary": {
+        "fr": "Les infections bactériennes de la peau et des tissus mous vont de l'impétigo et de la folliculite à la cellulite et aux abcès. Une collection purulente se traite d'abord par drainage; les infections mineures peuvent guérir avec des soins locaux et, parfois, un anti-infectieux topique de 3 à 5 jours. Quand un antibiotique oral est nécessaire, la céfalexine est le premier choix; le triméthoprime-sulfaméthoxazole est préféré si l'on soupçonne un SARM. Une durée de 5 à 7 jours suffit dans la plupart des cas. Une extension rapide, une nécrose, des crépitations, une douleur disproportionnée ou une toxicité systémique imposent une orientation urgente vers les soins aigus.",
+        "en": "Bacterial skin and soft-tissue infections range from impetigo and folliculitis to cellulitis and abscesses. Purulent collections are managed first by drainage; minor infections may heal with local wound care and, occasionally, a 3-5 day topical anti-infective. When oral antibiotics are needed, cephalexin is first-line; trimethoprim-sulfamethoxazole is preferred when MRSA is suspected. A 5-7 day course is sufficient in most cases. Rapid spread, necrosis, crepitus, disproportionate pain, or systemic toxicity require urgent referral to acute care."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Drainer tout abcès accessible; une petite collection sans cellulite marquée guérit souvent sans antibiotique.",
+          "en": "Drain any accessible abscess; a small collection without marked cellulitis often resolves without antibiotics."
+        },
+        {
+          "fr": "Impétigo ou infection mineure : soins de plaie et anti-infectieux topique court (3 à 5 jours) selon le cas.",
+          "en": "Impetigo or minor infection: wound care and a short topical anti-infective (3-5 days) as appropriate."
+        },
+        {
+          "fr": "Antibiothérapie orale de première intention : céfalexine; triméthoprime-sulfaméthoxazole si SARM soupçonné.",
+          "en": "First-line oral antibiotic: cephalexin; trimethoprim-sulfamethoxazole if MRSA is suspected."
+        },
+        {
+          "fr": "Durée usuelle de 5 à 7 jours; prolonger seulement si infection grave ou compliquée.",
+          "en": "Usual duration 5-7 days; extend only for severe or complicated infection."
+        },
+        {
+          "fr": "Référer d'urgence si progression rapide, nécrose, crépitations, douleur disproportionnée ou état toxique.",
+          "en": "Refer urgently for rapid progression, necrosis, crepitus, disproportionate pain, or toxic appearance."
+        }
+      ],
+      "conditions": [
+        "impétigo",
+        "cellulite bactérienne",
+        "abcès cutané",
+        "folliculite"
+      ],
+      "medications": [
+        "céfalexine",
+        "triméthoprime-sulfaméthoxazole",
+        "clindamycine",
+        "mupirocine",
+        "chlorhexidine"
+      ],
+      "relatedProtocolIds": [
+        "pl67-impetigo",
+        "pl41-dermatite-atopique",
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie",
+        "demande-consultation"
+      ],
+      "publishedDate": "2026-05-26",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un document de principes SCP (usage personnel)",
+      "sourceQuote": "Lorsque la prise d'antimicrobiens par voie orale s'impose, privilégier une monothérapie de céfalexine comme traitement de première intention.",
+      "citations": [
+        {
+          "id": "cps-peau-2026",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "La prise en charge des infections bactériennes de la peau et des tissus mous d'origine communautaire et la prévention des récurrences chez les enfants",
+          "url": "https://cps.ca/fr/documents/position/infections-de-la-peau-et-des-tissus-mous",
+          "publishedDate": "2026-05-26"
+        }
+      ]
+    },
+    {
+      "id": "cps-antifongiques-mycoses-ambulatoires",
+      "sourceId": "cps-antifongiques-mycoses",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Mycoses superficielles de l'enfant : traitement selon la localisation",
+        "en": "Superficial fungal infections in children: site-based treatment"
+      },
+      "summary": {
+        "fr": "Les mycoses superficielles de l'enfant se traitent selon la localisation. Le tinea corporis ou pedis répond à un azole topique ou à la terbinafine une à deux fois par jour, 14 à 21 jours, en poursuivant au moins 14 jours après la disparition des lésions. Le tinea capitis exige un antifongique systémique : la terbinafine est le premier choix, avec des doses de 62,5 mg (10 à 20 kg), 125 mg (20 à 40 kg) ou 250 mg (> 40 kg), pendant 4 à 6 semaines pour Trichophyton et 8 à 12 semaines pour Microsporum. L'érythème fessier à Candida se traite par un antifongique topique et des mesures anti-macération; le muguet léger par la nystatine. Une atteinte étendue, réfractaire ou un hôte immunodéprimé justifie une consultation.",
+        "en": "Superficial fungal infections in children are treated according to site. Tinea corporis or pedis responds to a topical azole or terbinafine once or twice daily for 14-21 days, continued for at least 14 days after lesions clear. Tinea capitis requires systemic therapy: terbinafine is first-line at 62.5 mg (10-20 kg), 125 mg (20-40 kg), or 250 mg (> 40 kg), for 4-6 weeks with Trichophyton and 8-12 weeks with Microsporum. Candida diaper dermatitis is treated with a topical antifungal plus anti-maceration measures; mild oral thrush with nystatin. Extensive, refractory disease or an immunocompromised host warrants consultation."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Tinea corporis/pedis : azole topique ou terbinafine 1 à 2 fois/jour pendant 14 à 21 jours, puis au moins 14 jours après guérison.",
+          "en": "Tinea corporis/pedis: topical azole or terbinafine once or twice daily for 14-21 days, then at least 14 days after clearance."
+        },
+        {
+          "fr": "Tinea capitis : terbinafine orale de première intention, 62,5 mg (10-20 kg), 125 mg (20-40 kg), 250 mg (> 40 kg).",
+          "en": "Tinea capitis: oral terbinafine first-line, 62.5 mg (10-20 kg), 125 mg (20-40 kg), 250 mg (> 40 kg)."
+        },
+        {
+          "fr": "Durée du tinea capitis : 4 à 6 semaines (Trichophyton), 8 à 12 semaines (Microsporum).",
+          "en": "Tinea capitis duration: 4-6 weeks (Trichophyton), 8-12 weeks (Microsporum)."
+        },
+        {
+          "fr": "Érythème fessier à Candida : antifongique topique, changes fréquents et réduction de l'occlusion; pas d'antifongique oral systématique.",
+          "en": "Candida diaper dermatitis: topical antifungal, frequent changes, and less occlusion; no routine oral antifungal."
+        },
+        {
+          "fr": "Muguet : nystatine en première intention; fluconazole réservé aux échecs ou aux formes modérées à graves.",
+          "en": "Oral thrush: nystatin first-line; fluconazole reserved for failure or moderate-to-severe disease."
+        },
+        {
+          "fr": "Référer si atteinte extensive, échec, immunodépression ou signes d'hépatotoxicité sous azole/terbinafine.",
+          "en": "Refer for extensive disease, failure, immunodeficiency, or signs of hepatotoxicity on an azole/terbinafine."
+        }
+      ],
+      "conditions": [
+        "tinea capitis",
+        "tinea corporis",
+        "tinea pedis",
+        "érythème fessier à Candida",
+        "muguet buccal"
+      ],
+      "medications": [
+        "terbinafine",
+        "clotrimazole",
+        "miconazole",
+        "kétoconazole",
+        "nystatine",
+        "fluconazole"
+      ],
+      "relatedProtocolIds": [
+        "pl41-erytheme-fessier",
+        "pl41-muguet-pediatrique",
+        "pl41-candidose-cutanee",
+        "pl67-onychomycose"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie",
+        "prolongation-30-jours-ou-moins"
+      ],
+      "publishedDate": "2021-04-07",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un document de principes SCP (usage personnel)",
+      "sourceQuote": "Le tinea capitis ne répond pas bien à un simple traitement topique. Un traitement systémique est requis, et la terbinafine est privilégiée en première ligne.",
+      "citations": [
+        {
+          "id": "cps-antifongiques-2021",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "Les antifongiques pour traiter des mycoses pédiatriques courantes dans un contexte ambulatoire",
+          "url": "https://cps.ca/fr/documents/position/les-antifongiques-pour-traiter-des-mycoses-pediatriques-courantes-dans-un-contexte-ambulatoire",
+          "publishedDate": "2021-04-07"
+        }
+      ]
+    },
+    {
+      "id": "cps-asthme-leger",
+      "sourceId": "cps-asthme-leger",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Asthme léger et très léger : contrôle et corticostéroïdes inhalés",
+        "en": "Mild and very mild asthma: control and inhaled corticosteroids"
+      },
+      "summary": {
+        "fr": "Chez l'enfant de plus de 1 an, l'asthme est contrôlé si les symptômes diurnes surviennent au plus 2 jours par semaine et si le bronchodilatateur de secours est utilisé au plus 2 doses par semaine. L'asthme très léger peut se traiter par un bêta-2-agoniste à courte durée d'action au besoin, mais les patients à risque d'exacerbation ne doivent pas recevoir ce traitement seul. L'asthme léger justifie des corticostéroïdes inhalés quotidiens à faible dose, associés au bronchodilatateur au besoin; le budésonide-formotérol au besoin est une option dès 12 ans en cas de mauvaise adhésion. Les cures intermittentes courtes de corticostéroïdes inhalés ne sont pas recommandées. Antécédent d'exacerbation grave, plus de 2 inhalateurs de secours par an ou tabagisme actif augmentent le risque.",
+        "en": "In children over 1 year, asthma is controlled when daytime symptoms occur on at most 2 days per week and reliever use is no more than 2 doses per week. Very mild asthma may be treated with a short-acting beta-2 agonist as needed, but patients at risk of exacerbation should not receive this alone. Mild asthma warrants daily low-dose inhaled corticosteroids plus a reliever as needed; as-needed budesonide-formoterol is an option from age 12 when adherence is poor. Short intermittent courses of inhaled corticosteroids are not recommended. Prior severe exacerbation, more than 2 reliever inhalers per year, or active smoking increase risk."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Contrôle : symptômes diurnes ≤ 2 jours/semaine et bronchodilatateur de secours ≤ 2 doses/semaine.",
+          "en": "Control: daytime symptoms ≤ 2 days/week and reliever ≤ 2 doses/week."
+        },
+        {
+          "fr": "Asthme très léger : bronchodilatateur de secours au besoin; éviter ce traitement seul si risque d'exacerbation élevé.",
+          "en": "Very mild asthma: reliever as needed; avoid this alone when exacerbation risk is high."
+        },
+        {
+          "fr": "Asthme léger : corticostéroïdes inhalés quotidiens à faible dose + secours; budésonide-formotérol au besoin dès 12 ans si adhésion difficile.",
+          "en": "Mild asthma: daily low-dose inhaled corticosteroids plus reliever; as-needed budesonide-formoterol from age 12 if adherence is difficult."
+        },
+        {
+          "fr": "Ne pas prescrire de courtes cures intermittentes de corticostéroïdes inhalés.",
+          "en": "Do not prescribe short intermittent courses of inhaled corticosteroids."
+        },
+        {
+          "fr": "Évaluer le risque : exacerbation grave antérieure, plus de 2 inhalateurs de secours par an, tabagisme actif.",
+          "en": "Assess risk: prior severe exacerbation, more than 2 reliever inhalers per year, active smoking."
+        },
+        {
+          "fr": "Référer si exacerbation sévère, symptômes nocturnes fréquents ou besoin de secours croissant.",
+          "en": "Refer for severe exacerbation, frequent night symptoms, or escalating reliever need."
+        }
+      ],
+      "conditions": [
+        "asthme léger de l'enfant",
+        "asthme très léger",
+        "asthme préscolaire"
+      ],
+      "medications": [
+        "salbutamol",
+        "budésonide",
+        "formotérol",
+        "béclométhasone",
+        "montélukast"
+      ],
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie",
+        "prolongation-30-jours-ou-moins",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-12-08",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un point de pratique SCP (usage personnel)",
+      "sourceQuote": "La prise quotidienne de corticostéroïdes inhalés (CSI) est l'approche favorisée chez les personnes atteintes d'un asthme très léger à plus haut risque d'exacerbation ou chez les personnes atteintes d'un asthme léger.",
+      "citations": [
+        {
+          "id": "cps-asthme-leger-2023",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "La prise en charge de l'asthme léger et très léger chez les enfants d'âge préscolaire, les enfants et les adolescents",
+          "url": "https://cps.ca/fr/documents/position/asthme-leger",
+          "publishedDate": "2023-12-08"
+        }
+      ]
+    },
+    {
+      "id": "cps-exacerbation-asthme-aigu",
+      "sourceId": "cps-exacerbation-asthme-aigu",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Exacerbation aiguë d'asthme : gravité, salbutamol et corticostéroïdes",
+        "en": "Acute asthma exacerbation: severity, salbutamol and corticosteroids"
+      },
+      "summary": {
+        "fr": "Une exacerbation aiguë d'asthme se reconnaît à une détresse respiratoire chez un enfant de plus de 1 an ayant un diagnostic connu. La gravité se mesure notamment par la saturation : une SpO2 inférieure à 92 % à l'arrivée est associée à un échec thérapeutique plus fréquent. Le salbutamol inhalé avec chambre d'espacement est le bronchodilatateur de choix; l'ipratropium s'ajoute dans les crises modérées à graves. Les corticostéroïdes systémiques sont indiqués dans les exacerbations modérées à graves, généralement pendant 1 à 5 jours. Une altération de conscience, un silence auscultatoire, une SpO2 < 92 % ou un score PRAM élevé après 1 à 2 heures imposent un transfert urgent.",
+        "en": "An acute asthma exacerbation presents with respiratory distress in a child over 1 year with a known diagnosis. Severity is assessed in part by oxygen saturation: SpO2 below 92% on arrival is associated with more frequent treatment failure. Inhaled salbutamol with a spacer is the preferred bronchodilator; ipratropium is added in moderate-to-severe attacks. Systemic corticosteroids are indicated for moderate-to-severe exacerbations, usually for 1-5 days. Altered consciousness, a silent chest, SpO2 < 92%, or a high PRAM score after 1-2 hours require urgent transfer."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Évaluer rapidement la gravité : SpO2, tirage, entrée d'air, sibilances et état de conscience (score PRAM).",
+          "en": "Assess severity quickly: SpO2, retractions, air entry, wheeze, and consciousness (PRAM score)."
+        },
+        {
+          "fr": "SpO2 < 92 % à l'arrivée : marqueur de morbidité et d'échec du traitement ambulatoire.",
+          "en": "SpO2 < 92% on arrival: marker of morbidity and outpatient treatment failure."
+        },
+        {
+          "fr": "Salbutamol inhalé avec chambre d'espacement en première intention; nébulisation si crise très grave.",
+          "en": "Inhaled salbutamol with a spacer first-line; nebulization for very severe attacks."
+        },
+        {
+          "fr": "Ipratropium en appoint des crises modérées à graves, répété toutes les 20 à 30 minutes pendant 60 à 90 minutes.",
+          "en": "Ipratropium as an adjunct in moderate-to-severe attacks, repeated every 20-30 minutes for 60-90 minutes."
+        },
+        {
+          "fr": "Corticostéroïdes systémiques dans les crises modérées à graves, 1 à 5 jours (prednisolone ou dexaméthasone).",
+          "en": "Systemic corticosteroids for moderate-to-severe attacks, 1-5 days (prednisolone or dexamethasone)."
+        },
+        {
+          "fr": "Référer d'urgence si conscience altérée, silence auscultatoire, SpO2 < 92 % ou PRAM 8-12 après 1 à 2 heures.",
+          "en": "Refer urgently for altered consciousness, silent chest, SpO2 < 92%, or PRAM 8-12 after 1-2 hours."
+        }
+      ],
+      "conditions": [
+        "exacerbation aiguë d'asthme",
+        "crise d'asthme de l'enfant"
+      ],
+      "medications": [
+        "salbutamol",
+        "ipratropium",
+        "prednisolone",
+        "dexaméthasone",
+        "sulfate de magnésium"
+      ],
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "administration-demonstration-usage",
+        "demande-consultation"
+      ],
+      "publishedDate": "2021-11-05",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un document de principes SCP (usage personnel)",
+      "sourceQuote": "Si elle ne dépasse pas 92 % à la consultation, elle est associée à une morbidité plus élevée et à l'échec de la prise en charge à l'urgence.",
+      "citations": [
+        {
+          "id": "cps-asthme-aigu-2021",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "La prise en charge des exacerbations aiguës de l'asthme chez les enfants",
+          "url": "https://cps.ca/fr/documents/position/la-prise-en-charge-des-exacerbations-aigues-de-lasthme",
+          "publishedDate": "2021-11-05"
+        }
+      ]
+    },
+    {
+      "id": "cps-pediculose-poux-de-tete",
+      "sourceId": "cps-pediculose-poux-de-tete",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Pédiculose du cuir chevelu : diagnostic par pou vivant et traitements",
+        "en": "Head lice: diagnosis by live louse and treatment"
+      },
+      "summary": {
+        "fr": "Le diagnostic de pédiculose exige la présence d'un pou vivant; les lentes seules ne prouvent pas une infestation active. Au Canada, les pyréthrines et la perméthrine 1 % restent les traitements de première intention, avec une deuxième application 7 à 10 jours plus tard. La diméticone convient dès 2 ans, la solution de myristate d'isopropyle et de ST-cyclométhicone dès 4 ans, et l'alcool benzylique dès 6 mois. Après un échec documenté par des poux vivants, changer de classe thérapeutique. L'exclusion scolaire n'est pas recommandée. Une surinfection bactérienne des excoriations nécessite une évaluation médicale.",
+        "en": "Diagnosis of head lice requires a live louse; nits alone do not prove an active infestation. In Canada, pyrethrins and permethrin 1% remain first-line, with a second application 7-10 days later. Dimethicone is suitable from age 2, isopropyl myristate/ST-cyclomethicone from age 4, and benzyl alcohol from 6 months. After documented failure with live lice, switch drug class. School exclusion is not recommended. Bacterial superinfection of excoriations requires medical assessment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Confirmer par un pou vivant; la présence de lentes près du cuir chevelu ne suffit pas.",
+          "en": "Confirm with a live louse; nits near the scalp are not sufficient."
+        },
+        {
+          "fr": "Première intention : pyréthrines ou perméthrine 1 %, deux applications à 7-10 jours d'intervalle.",
+          "en": "First-line: pyrethrins or permethrin 1%, two applications 7-10 days apart."
+        },
+        {
+          "fr": "Âges minimaux : perméthrine/pyréthrines ≥ 2 mois, diméticone ≥ 2 ans, myristate/ST-cyclométhicone ≥ 4 ans, alcool benzylique ≥ 6 mois.",
+          "en": "Minimum ages: permethrin/pyrethrins ≥ 2 months, dimethicone ≥ 2 years, myristate/ST-cyclomethicone ≥ 4 years, benzyl alcohol ≥ 6 months."
+        },
+        {
+          "fr": "Échec confirmé par des poux vivants : refaire un traitement complet d'une autre classe.",
+          "en": "Documented failure with live lice: repeat a full course with a different class."
+        },
+        {
+          "fr": "Pas d'exclusion de l'école ou du milieu de garde, ni de désinfection environnementale nécessaire.",
+          "en": "No school or daycare exclusion and no environmental disinfection are needed."
+        },
+        {
+          "fr": "Référer si surinfection cutanée, lésions étendues ou doute diagnostique.",
+          "en": "Refer for skin superinfection, extensive lesions, or diagnostic uncertainty."
+        }
+      ],
+      "conditions": [
+        "pédiculose du cuir chevelu",
+        "poux de tête"
+      ],
+      "medications": [
+        "perméthrine",
+        "pyréthrines",
+        "diméticone",
+        "myristate d'isopropyle",
+        "alcool benzylique"
+      ],
+      "relatedProtocolIds": [
+        "pl41-pediculose"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique",
+        "administration-demonstration-usage"
+      ],
+      "publishedDate": "2025-09-11",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un point de pratique SCP (usage personnel)",
+      "sourceQuote": "Pour poser un diagnostic définitif d'infestation par les poux de tête, il faut déceler un pou vivant.",
+      "citations": [
+        {
+          "id": "cps-poux-2025",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "Les infestations par les poux de tête : une mise à jour clinique",
+          "url": "https://cps.ca/fr/documents/position/poux-de-tete",
+          "publishedDate": "2025-09-11"
+        }
+      ]
+    },
+    {
+      "id": "cps-vaccin-antigrippal-2026-2027",
+      "sourceId": "cps-vaccin-antigrippal-2026-2027",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Vaccin antigrippal 2026-2027 : âges, formats et contre-indications",
+        "en": "Influenza vaccine 2026-2027: ages, formats and contraindications"
+      },
+      "summary": {
+        "fr": "La vaccination antigrippale annuelle est recommandée dès 6 mois. Pour la saison 2026-2027, tous les produits sont trivalents. Les enfants de 6 à 23 mois ne peuvent recevoir qu'un vaccin inactivé; de 2 à 17 ans, un vaccin inactivé ou le vaccin vivant atténué intranasal (0,2 mL) sont possibles si l'enfant n'est pas immunodéprimé. En cas d'immunodépression, seule la forme inactivée est permise. Une anaphylaxie à une dose antérieure ou un syndrome de Guillain-Barré dans les 6 semaines suivant la vaccination contre-indiquent une nouvelle dose. Une maladie fébrile modérée à grave justifie de reporter la vaccination.",
+        "en": "Annual influenza vaccination is recommended from 6 months of age. For the 2026-2027 season, all products are trivalent. Children aged 6-23 months may receive only an inactivated vaccine; from 2-17 years, an inactivated vaccine or the intranasal live attenuated vaccine (0.2 mL) may be used if the child is not immunocompromised. With immunodeficiency, only the inactivated form is permitted. Anaphylaxis to a previous dose or Guillain-Barré syndrome within 6 weeks of vaccination contraindicates another dose. Moderate-to-severe febrile illness warrants deferral."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vacciner chaque année dès l'âge de 6 mois; la protection peut diminuer après une saison.",
+          "en": "Vaccinate annually from 6 months of age; protection may wane after a season."
+        },
+        {
+          "fr": "6 à 23 mois : vaccin inactivé seulement; le vaccin intranasal n'est pas homologué avant 2 ans.",
+          "en": "6-23 months: inactivated vaccine only; the intranasal vaccine is not approved before age 2."
+        },
+        {
+          "fr": "2 à 17 ans sans immunodépression : vaccin inactivé ou vaccin vivant atténué intranasal 0,2 mL.",
+          "en": "2-17 years without immunodeficiency: inactivated vaccine or intranasal live attenuated vaccine 0.2 mL."
+        },
+        {
+          "fr": "Immunodépression : utiliser uniquement le vaccin inactivé.",
+          "en": "Immunodeficiency: use only the inactivated vaccine."
+        },
+        {
+          "fr": "Contre-indications : anaphylaxie à une dose précédente ou syndrome de Guillain-Barré dans les 6 semaines.",
+          "en": "Contraindications: anaphylaxis to a previous dose or Guillain-Barré syndrome within 6 weeks."
+        },
+        {
+          "fr": "Reporter en cas de maladie fébrile modérée ou grave; orienter les cas complexes vers le médecin.",
+          "en": "Defer for moderate or severe febrile illness; refer complex cases to a physician."
+        }
+      ],
+      "conditions": [
+        "vaccination antigrippale",
+        "influenza de l'enfant",
+        "prévention de la grippe"
+      ],
+      "medications": [
+        "vaccin antigrippal inactivé",
+        "vaccin vivant atténué contre l'influenza"
+      ],
+      "relatedProtocolIds": [
+        "pl31-influenza-traitement-risque",
+        "pl31-influenza-prophylaxie-contacts"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "prescription-preventive",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-08-14",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un point de pratique SCP (usage personnel)",
+      "sourceQuote": "La Société canadienne de pédiatrie continue d'encourager la vaccination antigrippale annuelle de TOUS les enfants et les adolescents, dès l'âge de six mois.",
+      "citations": [
+        {
+          "id": "cps-grippe-2026",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "Les recommandations relatives aux vaccins antigrippaux administrés aux enfants et aux adolescents pour la saison 2026-2027",
+          "url": "https://cps.ca/fr/documents/position/vaccins-antigrippaux-enfants",
+          "publishedDate": "2026-08-14"
+        }
+      ]
+    },
+    {
+      "id": "cps-antibiogouvernance-ambulatoire",
+      "sourceId": "cps-antibiogouvernance-ambulatoire",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Antibiogouvernance ambulatoire : diagnostic, dose et durée",
+        "en": "Outpatient antimicrobial stewardship: diagnosis, dose and duration"
+      },
+      "summary": {
+        "fr": "La gestion des antimicrobiens en ambulatoire repose sur le diagnostic, la dose et la durée. La plupart des infections respiratoires aiguës sont virales et ne justifient pas d'antibiotique. Une culture de gorge n'est pas utile chez l'enfant qui tousse ou présente une rhinorrhée, car le SGA peut être un simple porteur. Une OMA unilatérale bénigne chez l'enfant de plus de 6 mois peut être surveillée 48 à 72 heures avec analgésie. Une infection urinaire exige des signes cliniques et une pyurie ou une nitriturie avant traitement. La dose doit être ajustée au poids et la durée efficace la plus courte privilégiée : 5 à 7 jours dans la plupart des infections ambulatoires, 10 jours pour la pharyngite streptococcique.",
+        "en": "Outpatient antimicrobial stewardship rests on diagnosis, dose, and duration. Most acute respiratory infections are viral and do not warrant antibiotics. A throat culture is unhelpful in a child with cough or rhinorrhoea because GAS may simply reflect carriage. A mild unilateral AOM in a child over 6 months may be observed for 48-72 hours with analgesia. Urinary tract infection requires clinical signs plus pyuria or nitrituria before treatment. Dose should be weight-based and the shortest effective course chosen: 5-7 days for most outpatient infections, 10 days for streptococcal pharyngitis."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Infection respiratoire aiguë probablement virale : pas d'antibiotique; réévaluer si détérioration.",
+          "en": "Probably viral acute respiratory infection: no antibiotic; reassess if deterioration."
+        },
+        {
+          "fr": "Éviter la culture de gorge en présence de toux ou de rhinorrhée; le portage de SGA ne se traite pas.",
+          "en": "Avoid throat culture with cough or rhinorrhoea; GAS carriage is not treated."
+        },
+        {
+          "fr": "OMA bénigne unilatérale après 6 mois : observation 48 à 72 h avec analgésie si suivi fiable.",
+          "en": "Mild unilateral AOM after 6 months: observe 48-72 h with analgesia if follow-up is reliable."
+        },
+        {
+          "fr": "Infection urinaire : confirmer par des symptômes et une pyurie/nitriturie avant d'instaurer un antibiotique.",
+          "en": "Urinary tract infection: confirm symptoms and pyuria/nitrituria before starting an antibiotic."
+        },
+        {
+          "fr": "Utiliser la dose pondérale, le spectre le plus étroit et la durée la plus courte efficace.",
+          "en": "Use weight-based dosing, the narrowest spectrum, and the shortest effective course."
+        },
+        {
+          "fr": "Durées usuelles : 5 à 7 jours en ambulatoire, 10 jours pour la pharyngite à SGA.",
+          "en": "Usual durations: 5-7 days outpatient, 10 days for GAS pharyngitis."
+        }
+      ],
+      "conditions": [
+        "antibiogouvernance en ambulatoire",
+        "infection respiratoire virale",
+        "portage de streptocoque du groupe A"
+      ],
+      "medications": [
+        "amoxicilline",
+        "céfalexine",
+        "pénicilline V",
+        "azithromycine"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-sinusite-bacterienne-aigue",
+        "pl67-conjonctivite-bacterienne",
+        "pl67-impetigo"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie",
+        "opinion-pharmaceutique",
+        "demande-consultation"
+      ],
+      "publishedDate": "2014-05-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un document de principes SCP (usage personnel)",
+      "sourceQuote": "La plupart des prescriptions d'antibiotiques en milieu ambulatoire devraient être d'une durée de cinq ou sept jours.",
+      "citations": [
+        {
+          "id": "cps-antimicrobiens-2014",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "La gestion des antimicrobiens dans la pratique quotidienne : administrer une ressource importante",
+          "url": "https://cps.ca/fr/documents/position/gestion-des-antimicrobiens",
+          "publishedDate": "2014-05-01"
+        }
+      ]
+    },
+    {
+      "id": "cps-infection-urinaire-enfant",
+      "sourceId": "cps-infection-urinaire-enfant",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Infection urinaire de l'enfant : confirmation et antibiothérapie raisonnée",
+        "en": "Paediatric urinary tract infection: confirmation and rational antibiotics"
+      },
+      "summary": {
+        "fr": "Une infection urinaire de l'enfant ne se diagnostique pas sur une culture isolée : il faut des symptômes et une pyurie ou une nitriturie. Chez l'enfant incontinent, le prélèvement par cathéter est préférable au sac collecteur. La plupart des infections urinaires fébriles se traitent en ambulatoire par voie orale; la céfalexine, l'amoxicilline-clavulanate et le triméthoprime-sulfaméthoxazole sont les premiers choix. Le céfixime à large spectre est réservé aux situations où ces options ne conviennent pas. La cystite se traite 3 à 5 jours et la pyélonéphrite non compliquée environ 7 jours. Un nourrisson de moins de 2 mois, un état toxique ou une infection compliquée nécessite une prise en charge urgente.",
+        "en": "Paediatric urinary tract infection is not diagnosed on an isolated culture: symptoms plus pyuria or nitrituria are required. In an incontinent child, catheter sampling is preferred over a collection bag. Most febrile urinary tract infections are treated orally as outpatients; cephalexin, amoxicillin-clavulanate, and trimethoprim-sulfamethoxazole are first-line. Broad-spectrum cefixime is reserved for situations where these options are unsuitable. Cystitis is treated for 3-5 days and uncomplicated pyelonephritis for about 7 days. An infant under 2 months, toxic appearance, or complicated infection requires urgent management."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne cultiver l'urine que chez un enfant symptomatique avec pyurie ou nitriturie.",
+          "en": "Culture urine only in a symptomatic child with pyuria or nitrituria."
+        },
+        {
+          "fr": "Enfant incontinent : privilégier le cathéter; le sac collecteur n'est pas adéquat.",
+          "en": "Incontinent child: prefer catheter sampling; a collection bag is inadequate."
+        },
+        {
+          "fr": "Premiers choix oraux : céfalexine, amoxicilline-clavulanate ou triméthoprime-sulfaméthoxazole selon la résistance locale.",
+          "en": "First-line oral options: cephalexin, amoxicillin-clavulanate, or trimethoprim-sulfamethoxazole based on local resistance."
+        },
+        {
+          "fr": "Céfixime et autres céphalosporines à large spectre : seulement si les premiers choix ne conviennent pas.",
+          "en": "Cefixime and other broad-spectrum cephalosporins: only when first-line options are unsuitable."
+        },
+        {
+          "fr": "Cystite 3 à 5 jours; pyélonéphrite non compliquée environ 7 jours; relais IV vers oral à 48-72 h si réponse.",
+          "en": "Cystitis 3-5 days; uncomplicated pyelonephritis about 7 days; switch IV to oral at 48-72 h if responding."
+        },
+        {
+          "fr": "Référer si âge < 2 mois, état toxique, sepsis ou infection compliquée.",
+          "en": "Refer if age < 2 months, toxic appearance, sepsis, or complicated infection."
+        }
+      ],
+      "conditions": [
+        "infection urinaire de l'enfant",
+        "cystite de l'enfant",
+        "pyélonéphrite de l'enfant"
+      ],
+      "medications": [
+        "céfalexine",
+        "amoxicilline-clavulanate",
+        "triméthoprime-sulfaméthoxazole",
+        "ceftriaxone",
+        "gentamicine"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie",
+        "demande-consultation"
+      ],
+      "publishedDate": "2026-08-25",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un document de principes SCP (usage personnel)",
+      "sourceQuote": "La plupart des infections urinaires fébriles peuvent être traitées en milieu ambulatoire au moyen d'antibiotiques par voie orale.",
+      "citations": [
+        {
+          "id": "cps-uti-2026",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "L'optimisation de la prise en charge des infections urinaires chez les enfants : l'importance d'une meilleure antibiogouvernance",
+          "url": "https://cps.ca/fr/documents/position/prise-en-charge-des-infections-urinaires",
+          "publishedDate": "2026-08-25"
+        }
+      ]
+    },
+    {
+      "id": "cps-analgesie-pediatrique-codeine",
+      "sourceId": "cps-analgesie-pediatrique-codeine",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Analgésie pédiatrique : acétaminophène, AINS et éviter la codéine",
+        "en": "Paediatric analgesia: acetaminophen, NSAIDs and avoiding codeine"
+      },
+      "summary": {
+        "fr": "Chez l'enfant, l'analgésie orale de première intention repose sur l'acétaminophène ou un anti-inflammatoire non stéroïdien, utilisé aux doses pondérales appropriées. La codéine doit être évitée en raison du risque de toxicité chez les métaboliseurs ultrarapides du CYP2D6. Si un opioïde est nécessaire, la morphine orale est l'option dont l'efficacité et la sécurité sont les mieux documentées. L'oxycodone, l'hydromorphone et le tramadol ont des données pédiatriques limitées. Une approche multimodale, incluant des mesures non pharmacologiques, est préférable. Une sédation excessive, une dépression respiratoire ou une douleur incontrôlée impose une réévaluation médicale urgente.",
+        "en": "In children, first-line oral analgesia relies on acetaminophen or a non-steroidal anti-inflammatory drug at appropriate weight-based doses. Codeine should be avoided because of toxicity risk in CYP2D6 ultrarapid metabolizers. If an opioid is needed, oral morphine is the option with the best documented efficacy and safety. Oxycodone, hydromorphone, and tramadol have limited paediatric data. A multimodal approach including non-pharmacological measures is preferred. Excessive sedation, respiratory depression, or uncontrolled pain requires urgent medical reassessment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Optimiser d'abord l'acétaminophène ou un AINS à dose pondérale avant d'envisager un opioïde.",
+          "en": "Optimize acetaminophen or an NSAID at weight-based doses before considering an opioid."
+        },
+        {
+          "fr": "Éviter la codéine chez l'enfant : risque de toxicité lié au métabolisme CYP2D6.",
+          "en": "Avoid codeine in children: toxicity risk linked to CYP2D6 metabolism."
+        },
+        {
+          "fr": "Si un opioïde oral est requis, la morphine est la mieux documentée en pédiatrie.",
+          "en": "If an oral opioid is required, morphine is the best documented in paediatrics."
+        },
+        {
+          "fr": "Oxycodone, hydromorphone et tramadol : données pédiatriques insuffisantes, usage prudent.",
+          "en": "Oxycodone, hydromorphone, and tramadol: insufficient paediatric data, use cautiously."
+        },
+        {
+          "fr": "Associer des mesures non pharmacologiques et réévaluer la douleur régulièrement.",
+          "en": "Combine non-pharmacological measures and reassess pain regularly."
+        },
+        {
+          "fr": "Référer d'urgence si sédation anormale, dépression respiratoire ou douleur réfractaire.",
+          "en": "Refer urgently for abnormal sedation, respiratory depression, or refractory pain."
+        }
+      ],
+      "conditions": [
+        "douleur légère à modérée de l'enfant",
+        "analgésie pédiatrique"
+      ],
+      "medications": [
+        "acétaminophène",
+        "ibuprofène",
+        "morphine",
+        "codéine",
+        "oxycodone",
+        "hydromorphone",
+        "tramadol"
+      ],
+      "relatedProtocolIds": [
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie",
+        "opinion-pharmaceutique",
+        "demande-consultation"
+      ],
+      "publishedDate": "2021-03-12",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un document de principes SCP (usage personnel)",
+      "sourceQuote": "Il faut optimiser l'utilisation des anti-inflammatoires non stéroïdiens, de l'acétaminophène ou de ces deux médicaments avant de passer aux opioïdes.",
+      "citations": [
+        {
+          "id": "cps-opioides-2021",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "Les opioïdes par voie orale en remplacement de la codéine pour contrôler la douleur chez les enfants",
+          "url": "https://cps.ca/fr/documents/position/les-opioides-par-voie-orale-en-remplacement-de-la-codeine-pour-controler-la-douleur-chez-les-enfants",
+          "publishedDate": "2021-03-12"
+        }
+      ]
+    },
+    {
+      "id": "cps-vaccin-covid-19-enfants",
+      "sourceId": "cps-vaccin-covid-19-enfants",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Vaccin contre la COVID-19 chez l'enfant : séries et signaux cardiaques",
+        "en": "COVID-19 vaccine in children: series and cardiac signals"
+      },
+      "summary": {
+        "fr": "Un vaccin à ARNm contre la COVID-19 contenant le variant XBB.1.5 est recommandé chez l'enfant. De 5 ans et plus, une seule dose suffit pour une série primaire chez l'immunocompétent; deux doses sont recommandées en cas d'immunodépression modérée à grave. De 6 mois à 4 ans, la série comprend deux doses de Moderna ou trois doses de Pfizer chez l'immunocompétent, avec une dose supplémentaire si immunodéprimé. Il ne faut pas donner d'acétaminophène ou d'ibuprofène de façon prophylactique avant la vaccination, mais ces médicaments peuvent soulager douleur ou fièvre ensuite. Une douleur thoracique, une dyspnée, des palpitations ou une syncope dans les 6 semaines exigent une évaluation médicale immédiate.",
+        "en": "A COVID-19 mRNA vaccine containing the XBB.1.5 variant is recommended in children. From age 5, one dose completes the primary series in immunocompetent children; two doses are recommended with moderate-to-severe immunodeficiency. From 6 months to 4 years, the series is two Moderna doses or three Pfizer doses in immunocompetent children, with an additional dose if immunocompromised. Do not give acetaminophen or ibuprofen prophylactically before vaccination, but these may relieve pain or fever afterwards. Chest pain, dyspnoea, palpitations, or syncope within 6 weeks require immediate medical assessment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "5 ans et plus, immunocompétent : une dose de vaccin ARNm XBB.1.5 pour la série primaire.",
+          "en": "Age 5 and over, immunocompetent: one XBB.1.5 mRNA vaccine dose for the primary series."
+        },
+        {
+          "fr": "Immunodépression modérée à grave : deux doses à 4-8 semaines d'intervalle chez les 5 ans et plus.",
+          "en": "Moderate-to-severe immunodeficiency: two doses 4-8 weeks apart from age 5."
+        },
+        {
+          "fr": "6 mois à 4 ans : deux doses de Moderna ou trois doses de Pfizer; dose supplémentaire si immunodéprimé.",
+          "en": "6 months to 4 years: two Moderna doses or three Pfizer doses; an additional dose if immunocompromised."
+        },
+        {
+          "fr": "Pas d'antipyrétique prophylactique avant la vaccination; usage possible après pour douleur ou fièvre.",
+          "en": "No prophylactic antipyretic before vaccination; use afterwards for pain or fever if needed."
+        },
+        {
+          "fr": "Signes à surveiller : douleur thoracique, dyspnée, palpitations ou syncope dans les 6 semaines.",
+          "en": "Watch for chest pain, dyspnoea, palpitations, or syncope within 6 weeks."
+        },
+        {
+          "fr": "Référer immédiatement si ces signes apparaissent; anaphylaxie antérieure : avis allergologique avant revaccination.",
+          "en": "Refer immediately if these signs occur; prior anaphylaxis: allergy assessment before revaccination."
+        }
+      ],
+      "conditions": [
+        "vaccination contre la COVID-19",
+        "prévention de la COVID-19 chez l'enfant"
+      ],
+      "medications": [
+        "vaccin ARNm XBB.1.5",
+        "acétaminophène",
+        "ibuprofène"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "prescription-preventive",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-12-20",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un document de principes SCP (usage personnel)",
+      "sourceQuote": "Il ne faut pas administrer systématiquement d'analgésiques ni d'antipyrétiques prophylactiques par voie orale, tels que l'acétaminophène ou l'ibuprofène, au moment de la vaccination ou auparavant.",
+      "citations": [
+        {
+          "id": "cps-covid-2023",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "Les vaccins contre la COVID-19 pour les enfants et les adolescents",
+          "url": "https://cps.ca/fr/documents/position/les-vaccins-contre-la-covid-19-pour-les-enfants-et-les-adolescents",
+          "publishedDate": "2023-12-20"
+        }
+      ]
+    },
+    {
+      "id": "cps-parents-hesitants-vaccination",
+      "sourceId": "cps-parents-hesitants-vaccination",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Parents hésitants face à la vaccination : communication pratique",
+        "en": "Vaccine-hesitant parents: practical communication"
+      },
+      "summary": {
+        "fr": "Devant un parent hésitant, le pharmacien garde une attitude empathique, non conflictuelle et sans exclusion. Une approche fondée sur la présomption (« l'enfant doit recevoir tel vaccin aujourd'hui ») est plus efficace qu'une question ouverte sur ce que le parent souhaite. Il faut identifier la préoccupation précise, corriger uniquement les fausses idées soulevées, présenter les risques et bénéfices dans un langage clair et chiffré, et rappeler que la protection collective ne garantit pas la protection individuelle. La douleur de l'injection doit être abordée avec des stratégies reconnues. Un refus persistant ne justifie pas de mettre fin à la relation de soins.",
+        "en": "With a hesitant parent, the pharmacist stays empathetic, non-confrontational, and non-excluding. A presumptive approach (\"the child is due for this vaccine today\") is more effective than an open question about what the parent wants. Identify the specific concern, correct only misconceptions the parent raises, present risks and benefits in plain, quantified language, and note that herd protection does not guarantee individual protection. Injection pain should be addressed with recognized strategies. Persistent refusal does not justify ending the care relationship."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Adopter une approche de présomption plutôt qu'une approche participative pour proposer la vaccination.",
+          "en": "Use a presumptive rather than a participatory approach when offering vaccination."
+        },
+        {
+          "fr": "Écouter la préoccupation précise; ne pas introduire de fausses idées que le parent n'a pas soulevées.",
+          "en": "Listen for the specific concern; do not introduce misconceptions the parent has not raised."
+        },
+        {
+          "fr": "Présenter les risques et bénéfices avec un langage simple, des chiffres clairs et un dénominateur commun.",
+          "en": "Present risks and benefits in plain language, with clear numbers and a common denominator."
+        },
+        {
+          "fr": "Rappeler que la protection collective ne remplace pas la protection individuelle.",
+          "en": "Remind parents that collective protection does not replace individual protection."
+        },
+        {
+          "fr": "Prévenir et soulager la douleur de l'injection (position, distraction, anesthésie topique selon l'âge).",
+          "en": "Prevent and relieve injection pain (positioning, distraction, topical anaesthesia by age)."
+        },
+        {
+          "fr": "Ne jamais exclure un enfant ou un parent de la pratique en raison d'un refus vaccinal.",
+          "en": "Never exclude a child or parent from practice because of vaccine refusal."
+        }
+      ],
+      "conditions": [
+        "hésitation vaccinale",
+        "refus de vaccination",
+        "communication sur les vaccins"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2024-11-19",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un point de pratique SCP (usage personnel)",
+      "sourceQuote": "La manière dont la vaccination est présentée aux parents est importante.",
+      "citations": [
+        {
+          "id": "cps-hesitation-2024",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "Les parents réticents à faire vacciner leurs enfants : une mise à jour",
+          "url": "https://cps.ca/fr/documents/position/les-parents-qui-hesitent-a-faire-vacciner-leurs-enfants",
+          "publishedDate": "2024-11-19"
+        }
+      ]
+    },
+    {
+      "id": "cps-penuries-antibiotiques",
+      "sourceId": "cps-penuries-antibiotiques",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Pénuries de médicaments : prescrire juste, court et disponible",
+        "en": "Drug shortages: prescribe appropriately, briefly and available"
+      },
+      "summary": {
+        "fr": "En contexte de pénurie, la prescription doit rester fondée sur les données probantes et économe en ressources. Les syndromes respiratoires viraux non compliqués ne nécessitent pas d'antibiotique, et les macrolides ne doivent pas être prescrits pour un effet anti-inflammatoire. Une OMA, une pneumonie, une pharyngite à SGA ou une infection urinaire ne se diagnostiquent pas de façon fiable lors d'une rencontre virtuelle isolée. Le traitement efficace le plus court est privilégié, avec des doses pondérales et des formes galéniques disponibles. Par exemple, l'amoxicilline reste le premier choix pour l'OMA et la pneumonie non compliquée, avec des durées adaptées à l'âge et au site. Les profils de résistance locaux guident le choix.",
+        "en": "During a shortage, prescribing must remain evidence-based and resource-conscious. Uncomplicated viral respiratory syndromes do not need antibiotics, and macrolides should not be prescribed for an anti-inflammatory effect. AOM, pneumonia, GAS pharyngitis, or urinary tract infection cannot be reliably diagnosed in a single virtual encounter. Choose the shortest effective course, with weight-based doses and available dosage forms. For example, amoxicillin remains first-line for AOM and uncomplicated pneumonia, with durations adapted to age and site. Local resistance patterns guide selection."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Pas d'antibiotique pour une infection respiratoire virale non compliquée.",
+          "en": "No antibiotic for an uncomplicated viral respiratory infection."
+        },
+        {
+          "fr": "Ne pas utiliser de macrolide pour ses propriétés anti-inflammatoires dans une infection respiratoire banale.",
+          "en": "Do not use a macrolide for anti-inflammatory properties in a routine respiratory infection."
+        },
+        {
+          "fr": "Éviter de diagnostiquer et traiter OMA, pneumonie, pharyngite à SGA ou infection urinaire sur une base virtuelle seule.",
+          "en": "Avoid diagnosing and treating AOM, pneumonia, GAS pharyngitis, or urinary tract infection from a virtual visit alone."
+        },
+        {
+          "fr": "Choisir la durée efficace la plus courte et la dose pondérale exacte.",
+          "en": "Choose the shortest effective course and the exact weight-based dose."
+        },
+        {
+          "fr": "Amoxicilline première intention pour l'OMA et la pneumonie non compliquée; adapter la durée à l'âge et au foyer.",
+          "en": "Amoxicillin first-line for AOM and uncomplicated pneumonia; adapt duration to age and site."
+        },
+        {
+          "fr": "Tenir compte des résistances locales et des formes galéniques réellement disponibles.",
+          "en": "Account for local resistance and dosage forms actually available."
+        }
+      ],
+      "conditions": [
+        "pénurie de médicaments",
+        "antibiothérapie pédiatrique",
+        "prescription économe en ressources"
+      ],
+      "medications": [
+        "amoxicilline",
+        "amoxicilline-clavulanate",
+        "céfuroxime",
+        "clarithromycine",
+        "azithromycine"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-impetigo",
+        "pl67-sinusite-bacterienne-aigue",
+        "pl67-conjonctivite-bacterienne"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie",
+        "prolongation-30-jours-ou-moins",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2022-12-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé original d'un document de principes SCP (usage personnel)",
+      "sourceQuote": "Lors de la prescription d'antibiotiques, le traitement efficace et fondé sur des données probantes le plus court doit être privilégié.",
+      "citations": [
+        {
+          "id": "cps-penuries-2022",
+          "authority": "Société canadienne de pédiatrie (SCP) / Canadian Paediatric Society (CPS)",
+          "title": "La prise en charge des graves pénuries de médicaments en pratique clinique",
+          "url": "https://cps.ca/fr/documents/position/la-prise-en-charge-des-graves-penuries-de-medicaments",
+          "publishedDate": "2022-12-01"
+        }
+      ]
+    }
+  ]
+}

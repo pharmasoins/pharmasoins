@@ -6,6 +6,8 @@ import { validateClinicalProtocol, validateRamqCodeCatalog } from '../clinical/s
 import { validateClinicalGuideline } from '../clinical/shared/guidelines.mjs';
 import { validateBillingSchedule } from '../clinical/shared/billing.mjs';
 import { validateProfessionalActivities } from '../clinical/shared/activities.mjs';
+import { validateClinicalEvidencePack } from '../clinical/shared/clinical-evidence.mjs';
+import { validateDrugReferenceCatalog } from '../clinical/shared/drug-references.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -17,8 +19,10 @@ export function validateAllProtocols({ root = ROOT } = {}) {
   const guideDir = path.join(root, 'protocols', 'guidelines');
   const billingDir = path.join(root, 'protocols', 'billing');
   const activitiesDir = path.join(root, 'protocols', 'activities');
+  const evidenceDir = path.join(root, 'protocols', 'clinical-evidence');
+  const drugRefDir = path.join(root, 'protocols', 'drug-references');
   const ramqPath = path.join(root, 'protocols', 'ramq-codes.json');
-  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, ramqCodes: 0, errors: [] };
+  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, ramqCodes: 0, errors: [] };
 
   if (fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir).filter((f) => f.endsWith('.json')).sort();
@@ -92,6 +96,44 @@ export function validateAllProtocols({ root = ROOT } = {}) {
       } catch (err) {
         report.ok = false;
         report.errors.push({ file: `protocols/activities/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(evidenceDir)) {
+    const files = fs.readdirSync(evidenceDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.evidencePacks += 1;
+      const full = path.join(evidenceDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validateClinicalEvidencePack(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/clinical-evidence/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/clinical-evidence/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(drugRefDir)) {
+    const files = fs.readdirSync(drugRefDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.drugReferenceDocs += 1;
+      const full = path.join(drugRefDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validateDrugReferenceCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/drug-references/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/drug-references/${file}`, errors: [err.message] });
       }
     }
   }

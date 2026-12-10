@@ -249,7 +249,29 @@ Each activity states its legal basis, conditions, exclusions, documentation, rel
 
 ---
 
-## 9. Next Actions Before Merge & Clinical Sign-Off
+## 9. Bill 67 & Chronic-Care Clinical Evidence & Drug Reference Packs (Clean-Room)
+
+Seven clean-room clinical evidence packs (`ps:ClinicalEvidencePack` / `ps:ClinicalEvidenceItem`, **159 bilingual items**, **7,900 DKG triples**) and one Bill 67 / chronic retail drug reference catalog (`ps:DrugReferenceCatalog` / `ps:DrugReferenceEntry`, **56 INNs**, **405 unique Health Canada DPD DINs**, **168 CA/US citations**, **4,228 DKG triples**) close the major chronic-disease, minor-ailment, deprescribing, vaccination/STI, pediatric, and per-drug dosing gaps in `pharmasoins` without copying third-party prose or ingesting recalls, safety advisories, dispensing-error alerts, or new-drug approvals.
+
+| Asset File | Pack / Catalog ID | Scope | Items / Entries | DKG Triples |
+|---|---|---|---:|---:|
+| [`protocols/clinical-evidence/chronic-rule32-evidence.json`](../protocols/clinical-evidence/chronic-rule32-evidence.json) | `chronic-rule32-evidence` | Europe PMC & PubMed: Depression (`KM`), GAD (`KL`), HF/CAD (`KN`), CKD, Osteoporosis | 22 | 1,279 |
+| [`protocols/clinical-evidence/bill67-and-primary-care-studies.json`](../protocols/clinical-evidence/bill67-and-primary-care-studies.json) | `bill67-and-primary-care-studies` | Europe PMC & PubMed (*Tools for Practice*, CMAJ, CPJ): TDAH, gout, obesity, chronic pain, otitis, tinea, pinworms, scabies, short-course stewardship | 26 | 1,147 |
+| [`protocols/clinical-evidence/deprescribing-and-appropriate-use.json`](../protocols/clinical-evidence/deprescribing-and-appropriate-use.json) | `deprescribing-and-appropriate-use` | Deprescribing.org (5 algorithms linked to Rule 38), UBC *Therapeutics Letters* (14), Choosing Wisely Canada (11) | 30 | 1,431 |
+| [`protocols/clinical-evidence/inesss-guo-pmn-clinical.json`](../protocols/clinical-evidence/inesss-guo-pmn-clinical.json) | `inesss-guo-pmn-clinical` | INESSS GUO & PMN algorithms for Bill 67 minor ailments, STBBI, and chronic care | 22 | 1,166 |
+| [`protocols/clinical-evidence/vaccination-and-sti-guidance.json`](../protocols/clinical-evidence/vaccination-and-sti-guidance.json) | `vaccination-and-sti-guidance` | PHAC Canadian Immunization Guide, NACI, STI Guidelines & MSSS PIQ | 23 | 1,113 |
+| [`protocols/clinical-evidence/quebec-practice-pharmactuel-opq.json`](../protocols/clinical-evidence/quebec-practice-pharmactuel-opq.json) | `quebec-practice-pharmactuel-opq` | *Pharmactuel* OAI-PMH community/chronic reviews (14) & OPQ Bill 67 scope clarifications (8) | 22 | 905 |
+| [`protocols/clinical-evidence/cps-pediatrics-bill67.json`](../protocols/clinical-evidence/cps-pediatrics-bill67.json) | `cps-pediatrics-bill67` | CPS French paediatric position statements scoped to Bill 67 / retail care | 14 | 859 |
+| [`protocols/drug-references/bill67-drug-labels.json`](../protocols/drug-references/bill67-drug-labels.json) | `bill67-drug-labels` | Health Canada DPD (`CA`) + openFDA & DailyMed (`US`) cross-referenced drug labels (renal/hepatic dosing, boxed warnings, CI, interactions, pregnancy/lactation) | 56 (`405` DINs) | 4,228 |
+
+**Runtime, RAG & MCP updates:**
+- **25 read-only MCP tools** live on `https://pharmasoins.ca/mcp` (added `list_clinical_evidence`, `get_clinical_evidence`, `lookup_drug_reference`, plus REST `/api/clinical-evidence`, `/api/clinical-evidence/:id`, and `/api/drug-references`), with `matchedClinicalEvidence` and `matchedDrugReferences` integrated into `semantic_clinical_search` and `list_topics` SPARQL `GROUP BY ?type` limit raised to `100`.
+- **`clinical/shared/dkg-rag.mjs` & `clinical/shared/ai-clinical.mjs`:** Fixed `RAMQ_RE` with a `PMID|ISSN|ISBN` negative lookahead so citation PMIDs are preserved in prompts; added `clinicalEvidence` and `drugReferences` compaction with strict progressive trimming keeping serialized `promptBlock <= 4000` chars.
+- **Verification:** `validate-protocols.mjs` (`7` evidence packs, `1` drug reference catalog, `0` errors); `audit-clinical-evidence.mjs` clean-room audit at 12-word shingles across `549` scratch corpus documents (`8/8` passed, `0` failures, `0` overlap); `verify-citation-urls.mjs` (`0` broken `404`/`410` across `667` protocol/guideline/evidence/drug-ref URLs); live MCP queries verified for `tools/list` (`25`), `list_topics` (`159` evidence items, `56` drug references), Rule 32, deprescribing, otitis, vaccination, DIN lookups (`amoxicillin`, `apixaban`), and PHI rejection.
+
+---
+
+## 10. Next Actions Before Merge & Clinical Sign-Off
 
 1. **Pharmacist Clinical Sign-Off Packets (All `55` Conditions Across 4 Review Packets):**
    - **Wave 1 (`PL 67`, 10 conditions):** [`docs/signoff-wave1-pl67.md`](signoff-wave1-pl67.md)

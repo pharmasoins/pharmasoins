@@ -14,7 +14,7 @@ const PROV_PRIMARY = 'http://www.w3.org/ns/prov#hadPrimarySource';
 
 const VALID_TASKS = new Set(['analyze', 'evaluation', 'intervention', 'documentation', 'followup']);
 
-const RAMQ_RE = /\b[A-Z]{4}\s?\d{4}\s?\d{4}\b/gi;
+const RAMQ_RE = /(?<![\p{L}\p{N}])(?!(?:PMID|ISSN|ISBN)(?![\p{L}\p{N}]))(?:[A-Z]{4}[\s-]?\d{4}[\s-]?\d{4})(?![\p{L}\p{N}])/giu;
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const PHONE_RE = /\b(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]\d{4}\b/g;
 const POSTAL_RE = /\b[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ]\s?\d[ABCEGHJKLMNPRSTVWXYZ]\d\b/gi;
@@ -92,6 +92,18 @@ const CLINICAL_SYNONYMS = [
   ['regle 32', 'prise en charge', 'pec', 'maladie chronique'],
   ['regle 38', 'cessation', 'arret de traitement', 'tenue de dossier'],
   ['regle 10', 'opinion pharmaceutique', 'amorce'],
+  ['depression', 'depression majeure', 'major depression', 'antidepresseur', 'isrs', 'ssri', 'snri', 'sertraline', 'escitalopram', 'venlafaxine', 'duloxetine', 'bupropion', 'canmat', 'km'],
+  ['anxiete', 'anxiete generalisee', 'tag', 'gad', 'generalized anxiety', 'anxiety', 'pregabaline', 'buspirone', 'kl'],
+  ['insuffisance cardiaque', 'heart failure', 'fraction ejection', 'furosemide', 'sacubitril', 'spironolactone', 'carvedilol', 'bisoprolol', 'maladie coronarienne', 'kn'],
+  ['insuffisance renale', 'irc', 'ckd', 'chronic kidney', 'dfge', 'egfr', 'creatinine', 'clairance', 'cockcroft', 'kdigo', 'albuminurie'],
+  ['osteoporose', 'osteoporosis', 'denosumab', 'alendronate', 'risedronate', 'zoledronique', 'fracture', 'vitamine d', 'calcium'],
+  ['goutte', 'gout', 'allopurinol', 'colchicine', 'febuxostat', 'acide urique', 'crise de goutte'],
+  ['otite', 'otite moyenne aigue', 'otite externe', 'otalgie', 'ear pain', 'ear infection', 'otitis media', 'otitis externa'],
+  ['tinea', 'teigne', 'pied d athlete', 'dermatophytose', 'oxyures', 'pinworms', 'pyrantel', 'gale', 'scabies'],
+  ['deprescription', 'deprescribing', 'sevrage', 'tapering', 'beers', 'stopp', 'benzodiazepine', 'lorazepam', 'zopiclone'],
+  ['obesite', 'obesity', 'gestion poids', 'surpoids', 'liraglutide', 'tirzepatide', 'orlistat'],
+  ['douleur chronique', 'chronic pain', 'opioide', 'opioid', 'morphine', 'hydromorphone', 'oxycodone', 'naloxone', 'gabapentine'],
+  ['vaccin', 'vaccination', 'immunisation', 'piq', 'gci', 'ccni', 'naci', 'vrs', 'rsv', 'pneumocoque', 'shingrix', 'vph', 'hpv', 'regle 42'],
 ];
 
 const STOPWORDS = new Set([
@@ -387,6 +399,42 @@ function compactQuestionForPrompt(q) {
   };
 }
 
+function compactClinicalEvidenceForPrompt(ev) {
+  return {
+    id: scrubString(ev.id || '', 80),
+    ...(ev.sourceId ? { sourceId: scrubString(ev.sourceId, 60) } : {}),
+    ...(ev.clinicalScope ? { clinicalScope: scrubString(ev.clinicalScope, 60) } : {}),
+    title: scrubString(ev.title || '', 160),
+    ...(ev.summary ? { summary: scrubString(ev.summary, 220) } : {}),
+    ...(Array.isArray(ev.clinicalTakeaways) && ev.clinicalTakeaways.length ? {
+      clinicalTakeaways: ev.clinicalTakeaways.slice(0, 3).map((t) => scrubString(t, 150)).filter(Boolean),
+    } : {}),
+    ...(Array.isArray(ev.relatedBillingActIds) && ev.relatedBillingActIds.length ? {
+      relatedBillingActIds: ev.relatedBillingActIds.slice(0, 3).map((b) => scrubString(b, 80)).filter(Boolean),
+    } : {}),
+    ...(ev.stale ? { stale: true } : {}),
+    curationLabel: scrubString(ev.curationLabel || CURATION_DEFAULT_LABEL, 120) || CURATION_DEFAULT_LABEL,
+  };
+}
+
+function compactDrugReferenceForPrompt(dr) {
+  return {
+    id: scrubString(dr.id || '', 80),
+    inn: scrubString(dr.inn || '', 100),
+    ...(dr.therapeuticClass ? { therapeuticClass: scrubString(dr.therapeuticClass, 100) } : {}),
+    ...(Array.isArray(dr.dpdSampleDins) && dr.dpdSampleDins.length ? {
+      dpdSampleDins: dr.dpdSampleDins.slice(0, 2).map((d) => scrubString(d, 16)).filter(Boolean),
+    } : {}),
+    ...(dr.boxedWarnings ? { boxedWarnings: scrubString(dr.boxedWarnings, 180) } : {}),
+    ...(dr.renalHepaticDosing ? { renalHepaticDosing: scrubString(dr.renalHepaticDosing, 180) } : {}),
+    ...(Array.isArray(dr.keyInteractions) && dr.keyInteractions.length ? {
+      keyInteractions: dr.keyInteractions.slice(0, 2).map((k) => scrubString(k, 130)).filter(Boolean),
+    } : {}),
+    ...(dr.pregnancyLactation ? { pregnancyLactation: scrubString(dr.pregnancyLactation, 160) } : {}),
+    curationLabel: scrubString(dr.curationLabel || CURATION_DEFAULT_LABEL, 120) || CURATION_DEFAULT_LABEL,
+  };
+}
+
 function compactGuidelineForPrompt(g) {
   return {
     id: scrubString(g.id || '', 80),
@@ -424,7 +472,15 @@ function compactGuidelineForPrompt(g) {
   };
 }
 
-function buildVerifiedCitations(matchedProtocols, catalogReferences, language = 'fr', matchedDecisionTrees = [], matchedGuidelines = []) {
+function buildVerifiedCitations(
+  matchedProtocols,
+  catalogReferences,
+  language = 'fr',
+  matchedDecisionTrees = [],
+  matchedGuidelines = [],
+  matchedClinicalEvidence = [],
+  matchedDrugReferences = [],
+) {
   const citations = [];
   const seen = new Set();
 
@@ -523,6 +579,37 @@ function buildVerifiedCitations(matchedProtocols, catalogReferences, language = 
     });
   }
 
+  for (const ev of matchedClinicalEvidence || []) {
+    const evTitle = ev.title || ev.id || 'Données cliniques Pharmasoins';
+    for (const cite of ev.citations || []) {
+      const pmidSuffix = cite.pmid ? ` (PMID ${cite.pmid})` : '';
+      pushCite({
+        id: cite.id ? `dkg-ev-${ev.id}-${cite.id}` : `dkg-ev-${ev.id}`,
+        title: `${cite.title || evTitle}${pmidSuffix}`,
+        authority: cite.authority,
+        url: cite.url,
+        whyRelevant: language === 'en'
+          ? `Clinical evidence source for « ${evTitle} ».`
+          : `Source clinique associée à « ${evTitle} ».`,
+      });
+    }
+  }
+
+  for (const dr of matchedDrugReferences || []) {
+    const drName = dr.inn || dr.id || 'Référence médicament';
+    for (const cite of dr.citations || []) {
+      pushCite({
+        id: cite.id ? `dkg-dr-${dr.id}-${cite.id}` : `dkg-dr-${dr.id}`,
+        title: cite.title,
+        authority: cite.authority,
+        url: cite.url,
+        whyRelevant: language === 'en'
+          ? `Official drug reference for « ${drName} ».`
+          : `Monographie / référence officielle pour « ${drName} ».`,
+      });
+    }
+  }
+
   return citations.slice(0, 6);
 }
 
@@ -531,18 +618,32 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
   const matchedGuidelines = Array.isArray(data?.matchedGuidelines) ? data.matchedGuidelines : [];
   const matchedDecisionTrees = Array.isArray(data?.matchedDecisionTrees) ? data.matchedDecisionTrees : [];
   const matchedBillingActs = Array.isArray(data?.matchedBillingActs) ? data.matchedBillingActs : [];
+  const matchedClinicalEvidence = Array.isArray(data?.matchedClinicalEvidence) ? data.matchedClinicalEvidence : [];
+  const matchedDrugReferences = Array.isArray(data?.matchedDrugReferences) ? data.matchedDrugReferences : [];
   const matchedProfessionalActivities = Array.isArray(data?.matchedProfessionalActivities) ? data.matchedProfessionalActivities : [];
   const matchedPracticeQuestions = Array.isArray(data?.matchedPracticeQuestions) ? data.matchedPracticeQuestions : [];
   const catalogReferences = Array.isArray(data?.catalogReferences) ? data.catalogReferences : [];
-  if (!matchedProtocols.length && !matchedGuidelines.length && !matchedDecisionTrees.length && !matchedBillingActs.length && !matchedProfessionalActivities.length && !matchedPracticeQuestions.length && !catalogReferences.length) return null;
+  if (
+    !matchedProtocols.length
+    && !matchedGuidelines.length
+    && !matchedDecisionTrees.length
+    && !matchedBillingActs.length
+    && !matchedClinicalEvidence.length
+    && !matchedDrugReferences.length
+    && !matchedProfessionalActivities.length
+    && !matchedPracticeQuestions.length
+    && !catalogReferences.length
+  ) return null;
 
   let detailedPromptProtocols = matchedProtocols.slice(0, 2).map(compactProtocolForPrompt);
   let detailedPromptGuidelines = matchedGuidelines.slice(0, 1).map(compactGuidelineForPrompt);
   let detailedPromptTrees = matchedDecisionTrees.slice(0, 2).map(compactDecisionTreeForPrompt);
-  const detailedPromptBilling = matchedBillingActs.slice(0, 3).map(compactBillingForPrompt);
-  const detailedPromptActivities = matchedProfessionalActivities.slice(0, 3).map(compactActivityForPrompt);
-  const detailedPromptQuestions = matchedPracticeQuestions.slice(0, 3).map(compactQuestionForPrompt);
-  const compactCatalog = catalogReferences.slice(0, 4).map((c) => ({
+  let detailedPromptBilling = matchedBillingActs.slice(0, 3).map(compactBillingForPrompt);
+  let detailedPromptEvidence = matchedClinicalEvidence.slice(0, 2).map(compactClinicalEvidenceForPrompt);
+  let detailedPromptDrugRefs = matchedDrugReferences.slice(0, 2).map(compactDrugReferenceForPrompt);
+  let detailedPromptActivities = matchedProfessionalActivities.slice(0, 3).map(compactActivityForPrompt);
+  let detailedPromptQuestions = matchedPracticeQuestions.slice(0, 3).map(compactQuestionForPrompt);
+  let compactCatalog = catalogReferences.slice(0, 4).map((c) => ({
     title: scrubString(c.title || '', 140),
     authority: scrubString(c.authority || '', 60),
     url: isSafePublicHttpsUrl(c.url) ? c.url.trim() : '',
@@ -550,37 +651,56 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
   })).filter((c) => c.title && c.url);
 
   const curationWarning = scrubString(data?.warning || '', 320) || DKG_CURATION_WARNING;
-  let promptBlock = {
+  const buildPromptBlock = () => ({
     graphId: graphId || data?.contextGraphId || DEFAULT_PHARMASOINS_DKG_GRAPH_ID,
     curationNotice: CURATION_DEFAULT_LABEL,
     matchedProtocols: detailedPromptProtocols,
     ...(detailedPromptGuidelines.length ? { matchedGuidelines: detailedPromptGuidelines } : {}),
     ...(detailedPromptTrees.length ? { matchedDecisionTrees: detailedPromptTrees } : {}),
     ...(detailedPromptBilling.length ? { billingActs: detailedPromptBilling } : {}),
+    ...(detailedPromptEvidence.length ? { clinicalEvidence: detailedPromptEvidence } : {}),
+    ...(detailedPromptDrugRefs.length ? { drugReferences: detailedPromptDrugRefs } : {}),
     ...(detailedPromptActivities.length ? { professionalActivities: detailedPromptActivities } : {}),
     ...(detailedPromptQuestions.length ? { practiceQuestions: detailedPromptQuestions } : {}),
     ...(compactCatalog.length ? { catalogReferences: compactCatalog } : {}),
-  };
+  });
 
-  // Bound serialized prompt context cleanly <= 4000 chars.
-  if (JSON.stringify(promptBlock).length > 4000 && detailedPromptProtocols.length > 1) {
+  let promptBlock = buildPromptBlock();
+  const tooLarge = () => JSON.stringify(promptBlock).length > 4000;
+
+  if (tooLarge() && detailedPromptProtocols.length > 1) {
     detailedPromptProtocols = [detailedPromptProtocols[0]];
-    promptBlock = { ...promptBlock, matchedProtocols: detailedPromptProtocols };
+    promptBlock = buildPromptBlock();
   }
-  if (JSON.stringify(promptBlock).length > 4000 && detailedPromptTrees.length > 1) {
+  if (tooLarge() && detailedPromptTrees.length > 1) {
     detailedPromptTrees = [detailedPromptTrees[0]];
-    promptBlock = { ...promptBlock, matchedDecisionTrees: detailedPromptTrees };
+    promptBlock = buildPromptBlock();
   }
-  if (JSON.stringify(promptBlock).length > 4000 && compactCatalog.length > 0) {
-    promptBlock = {
-      graphId: promptBlock.graphId,
-      curationNotice: promptBlock.curationNotice,
-      matchedProtocols: detailedPromptProtocols,
-      ...(detailedPromptGuidelines.length ? { matchedGuidelines: detailedPromptGuidelines } : {}),
-      ...(detailedPromptTrees.length ? { matchedDecisionTrees: detailedPromptTrees } : {}),
-    };
+  if (tooLarge() && compactCatalog.length > 0) {
+    compactCatalog = [];
+    promptBlock = buildPromptBlock();
   }
-  if (JSON.stringify(promptBlock).length > 4000 && detailedPromptGuidelines.length > 0) {
+  if (tooLarge() && detailedPromptEvidence.length > 1) {
+    detailedPromptEvidence = [detailedPromptEvidence[0]];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptDrugRefs.length > 1) {
+    detailedPromptDrugRefs = [detailedPromptDrugRefs[0]];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptBilling.length > 1) {
+    detailedPromptBilling = detailedPromptBilling.slice(0, 1);
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptActivities.length > 1) {
+    detailedPromptActivities = detailedPromptActivities.slice(0, 1);
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptQuestions.length > 1) {
+    detailedPromptQuestions = detailedPromptQuestions.slice(0, 1);
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptGuidelines.length > 0) {
     detailedPromptGuidelines = detailedPromptGuidelines.map((g) => ({
       id: g.id,
       title: g.title,
@@ -589,29 +709,107 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
       ...(g.therapeuticTargets ? { therapeuticTargets: g.therapeuticTargets.slice(0, 2) } : {}),
       ...(g.pharmacotherapyOptions ? { pharmacotherapyOptions: g.pharmacotherapyOptions.slice(0, 2) } : {}),
     }));
-    promptBlock = {
-      graphId: promptBlock.graphId,
-      curationNotice: promptBlock.curationNotice,
-      matchedProtocols: detailedPromptProtocols,
-      matchedGuidelines: detailedPromptGuidelines,
-      ...(detailedPromptTrees.length ? { matchedDecisionTrees: detailedPromptTrees } : {}),
-    };
+    promptBlock = buildPromptBlock();
   }
-  if (JSON.stringify(promptBlock).length > 4000 && detailedPromptGuidelines.length > 0 && detailedPromptProtocols.length > 0) {
-    promptBlock = {
-      graphId: promptBlock.graphId,
-      curationNotice: promptBlock.curationNotice,
-      matchedProtocols: detailedPromptProtocols,
-      matchedGuidelines: [{ id: detailedPromptGuidelines[0].id, title: detailedPromptGuidelines[0].title, curationLabel: detailedPromptGuidelines[0].curationLabel }],
-      ...(detailedPromptTrees.length ? { matchedDecisionTrees: detailedPromptTrees } : {}),
-    };
+  if (tooLarge() && detailedPromptTrees.length > 0) {
+    detailedPromptTrees = detailedPromptTrees.map((t) => ({
+      id: t.id,
+      title: t.title,
+      ...(t.coverageRegime ? { coverageRegime: t.coverageRegime } : {}),
+      ...(t.rules ? { rules: t.rules.slice(0, 2) } : {}),
+      ...(t.compactSteps ? { compactSteps: t.compactSteps.slice(0, 2) } : {}),
+      curationLabel: t.curationLabel,
+    }));
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptProtocols.length > 0) {
+    detailedPromptProtocols = detailedPromptProtocols.map((p) => ({
+      id: p.id,
+      title: p.title,
+      ...(p.framework ? { framework: p.framework } : {}),
+      curationLabel: p.curationLabel,
+      ...(p.redFlags ? { redFlags: p.redFlags.slice(0, 3) } : {}),
+      ...(p.therapeuticOptions ? { therapeuticOptions: p.therapeuticOptions.slice(0, 3) } : {}),
+      ...(p.decisionTree ? { decisionTree: p.decisionTree.slice(0, 2) } : {}),
+    }));
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptEvidence.length > 0) {
+    detailedPromptEvidence = detailedPromptEvidence.map((ev) => ({
+      id: ev.id,
+      title: ev.title,
+      ...(ev.clinicalTakeaways ? { clinicalTakeaways: ev.clinicalTakeaways.slice(0, 1) } : {}),
+      curationLabel: ev.curationLabel,
+    }));
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptDrugRefs.length > 0) {
+    detailedPromptDrugRefs = detailedPromptDrugRefs.map((dr) => ({
+      id: dr.id,
+      inn: dr.inn,
+      ...(dr.boxedWarnings ? { boxedWarnings: dr.boxedWarnings } : {}),
+      ...(dr.renalHepaticDosing ? { renalHepaticDosing: dr.renalHepaticDosing } : {}),
+      curationLabel: dr.curationLabel,
+    }));
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptGuidelines.length > 0 && detailedPromptProtocols.length > 0) {
+    detailedPromptGuidelines = [{
+      id: detailedPromptGuidelines[0].id,
+      title: detailedPromptGuidelines[0].title,
+      curationLabel: detailedPromptGuidelines[0].curationLabel,
+    }];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptQuestions.length > 0) {
+    detailedPromptQuestions = [];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptActivities.length > 0) {
+    detailedPromptActivities = [];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptProtocols.length > 0) {
+    detailedPromptProtocols = [{
+      id: detailedPromptProtocols[0].id,
+      title: detailedPromptProtocols[0].title,
+      ...(detailedPromptProtocols[0].framework ? { framework: detailedPromptProtocols[0].framework } : {}),
+      curationLabel: detailedPromptProtocols[0].curationLabel,
+      ...(detailedPromptProtocols[0].redFlags ? { redFlags: detailedPromptProtocols[0].redFlags.slice(0, 2) } : {}),
+    }];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptTrees.length > 0) {
+    detailedPromptTrees = [{
+      id: detailedPromptTrees[0].id,
+      title: detailedPromptTrees[0].title,
+      ...(detailedPromptTrees[0].coverageRegime ? { coverageRegime: detailedPromptTrees[0].coverageRegime } : {}),
+      curationLabel: detailedPromptTrees[0].curationLabel,
+    }];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptBilling.length > 0) {
+    detailedPromptBilling = [];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptDrugRefs.length > 0) {
+    detailedPromptDrugRefs = [];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptEvidence.length > 0) {
+    detailedPromptEvidence = [];
+    promptBlock = buildPromptBlock();
   }
 
-  if (detailedPromptBilling.length) promptBlock = { ...promptBlock, billingActs: detailedPromptBilling };
-  if (detailedPromptActivities.length) promptBlock = { ...promptBlock, professionalActivities: detailedPromptActivities };
-  if (detailedPromptQuestions.length) promptBlock = { ...promptBlock, practiceQuestions: detailedPromptQuestions };
-
-  const citations = buildVerifiedCitations(matchedProtocols, catalogReferences, language, matchedDecisionTrees, matchedGuidelines);
+  const citations = buildVerifiedCitations(
+    matchedProtocols,
+    catalogReferences,
+    language,
+    matchedDecisionTrees,
+    matchedGuidelines,
+    matchedClinicalEvidence,
+    matchedDrugReferences,
+  );
   const knowledgeMeta = {
     source: 'dkg-pharmasoins',
     transport,
@@ -652,6 +850,22 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
         claimability: scrubString(a.claimability || '', 40),
       })),
     } : {}),
+    ...(matchedClinicalEvidence.length ? {
+      matchedClinicalEvidence: matchedClinicalEvidence.slice(0, 4).map((ev) => ({
+        id: ev.id,
+        title: ev.title || ev.id,
+        ...(ev.sourceId ? { sourceId: scrubString(ev.sourceId, 60) } : {}),
+        ...(ev.clinicalScope ? { clinicalScope: scrubString(ev.clinicalScope, 60) } : {}),
+        ...(ev.stale ? { stale: true } : {}),
+      })),
+    } : {}),
+    ...(matchedDrugReferences.length ? {
+      matchedDrugReferences: matchedDrugReferences.slice(0, 4).map((dr) => ({
+        id: dr.id,
+        inn: dr.inn || dr.id,
+        ...(Array.isArray(dr.dpdSampleDins) && dr.dpdSampleDins.length ? { dpdSampleDins: dr.dpdSampleDins.slice(0, 3) } : {}),
+      })),
+    } : {}),
     ...(matchedProfessionalActivities.length ? {
       matchedProfessionalActivities: matchedProfessionalActivities.slice(0, 4).map((a) => ({
         id: a.id,
@@ -663,6 +877,8 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     guidelineCount: matchedGuidelines.length,
     decisionTreeCount: matchedDecisionTrees.length,
     billingActCount: matchedBillingActs.length,
+    clinicalEvidenceCount: matchedClinicalEvidence.length,
+    drugReferenceCount: matchedDrugReferences.length,
     professionalActivityCount: matchedProfessionalActivities.length,
     practiceQuestionCount: matchedPracticeQuestions.length,
     catalogCount: catalogReferences.length,

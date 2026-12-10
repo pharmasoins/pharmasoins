@@ -1,0 +1,1489 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "bill67-and-primary-care-studies",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Affections mineures (PL 67) et soins primaires : données cliniques choisies",
+    "en": "Minor ailments (Bill 67) and primary care: selected clinical evidence"
+  },
+  "description": {
+    "fr": "Recueil bilingue de sources primaires et secondaires en libre accès sur le TDAH, la goutte, la pharmacothérapie de l’obésité, la douleur chronique et la gérance des opioïdes, ainsi que sur l’otite moyenne, l’otite externe, les teignes, l’oxyurose et la gale. Il regroupe aussi des travaux canadiens sur les cures antibiotiques courtes et sur la prescription pour affections mineures.",
+    "en": "Bilingual collection of open-access primary and secondary sources on ADHD, gout, obesity pharmacotherapy, chronic pain and opioid stewardship, plus acute otitis media, otitis externa, tinea, pinworm and scabies. It also gathers Canadian work on short antibiotic courses and on minor ailment prescribing."
+  },
+  "disclaimer": {
+    "fr": "Document de soutien professionnel destiné aux pharmacien(ne)s. Les synthèses sont produites automatiquement à partir de sources publiques et ne remplacent ni le jugement clinique ni la vérification par un pharmacien licencié avant toute décision de soins. En cas d’urgence, composer le 911; pour un avis de santé non urgent, composer le 811 (Info-Santé).",
+    "en": "Professional support document for pharmacists. Summaries are generated automatically from public sources and do not replace clinical judgement or verification by a licensed pharmacist before any care decision. In an emergency, call 911; for non-urgent health advice, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-09",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Synthèses et points clés rédigés de façon originale en français et en anglais à partir des résumés publics indexés dans Europe PMC et PubMed; aucun texte intégral protégé n’est reproduit et les citations renvoient à la source.",
+    "lastReviewedAt": "2026-12-09",
+    "sourceAuthority": "Europe PMC (EMBL-EBI) et PubMed (NLM)",
+    "sourceUrls": [
+      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32753461&format=json",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=32753461&retmode=json",
+      "https://pmc.ncbi.nlm.nih.gov/",
+      "https://pubmed.ncbi.nlm.nih.gov/"
+    ]
+  },
+  "items": [
+    {
+      "id": "adhd-medication-network-meta-analysis",
+      "sourceId": "lancet-psychiatry",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "TDAH : efficacité et tolérance comparées des médicaments selon l’âge",
+        "en": "ADHD: comparative medication efficacy and tolerability by age group"
+      },
+      "summary": {
+        "fr": "Méta-analyse en réseau de 133 essais randomisés à double insu menés chez des enfants, des adolescents et des adultes. Tous les médicaments étudiés ont surpassé le placebo sur les symptômes cotés par le clinicien, mais l’ampleur de l’effet et la tolérance varient : le méthylphénidate ressort chez les jeunes, alors que les amphétamines dominent chez l’adulte au prix de plus d’abandons pour effets indésirables.",
+        "en": "Network meta-analysis of 133 double-blind randomised trials in children, adolescents and adults. Every drug studied beat placebo on clinician-rated symptoms, yet effect size and tolerability differed: methylphenidate led in younger patients, while amphetamines led in adults at the cost of more adverse-event dropouts."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Chez l’enfant et l’adolescent, le méthylphénidate offre le meilleur équilibre entre efficacité et tolérance à court terme.",
+          "en": "In children and adolescents, methylphenidate offers the best short-term balance between efficacy and tolerability."
+        },
+        {
+          "fr": "Chez l’adulte, les amphétamines sont les plus efficaces, mais les abandons pour effets indésirables y sont plus fréquents qu’avec le placebo.",
+          "en": "In adults, amphetamines are the most effective option, but discontinuation for adverse events is more frequent than with placebo."
+        },
+        {
+          "fr": "Les données au-delà de 12 semaines restent insuffisantes; la revue ne permet pas de conclure sur les effets à long terme.",
+          "en": "Data beyond 12 weeks remain insufficient; the review cannot establish long-term effects."
+        }
+      ],
+      "conditions": [
+        "TDAH de l’enfant et de l’adolescent",
+        "TDAH de l’adulte"
+      ],
+      "medications": [
+        "méthylphénidate",
+        "amphétamines, dont la lisdexamfétamine",
+        "atomoxétine",
+        "guanfacine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-tdah"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "prescription-maladie-chronique",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2018-08-07",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC (CC BY)",
+      "citations": [
+        {
+          "id": "pmid-30097390",
+          "authority": "The Lancet Psychiatry",
+          "title": "Comparative efficacy and tolerability of medications for attention-deficit hyperactivity disorder in children, adolescents, and adults: a systematic review and network meta-analysis",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6109107/",
+          "publishedDate": "2018-08-07",
+          "pmid": "30097390",
+          "doi": "10.1016/S2215-0366(18)30269-4"
+        }
+      ]
+    },
+    {
+      "id": "adhd-methylphenidate-cochrane-review",
+      "sourceId": "cochrane-library",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Méthylphénidate chez les jeunes : bénéfices réels et limites des preuves",
+        "en": "Methylphenidate in young people: real benefits and the limits of the evidence"
+      },
+      "summary": {
+        "fr": "Revue Cochrane d’essais randomisés comparant le méthylphénidate au placebo ou à l’absence d’intervention chez les moins de 18 ans. Le médicament atténue les symptômes du TDAH et améliore le comportement observé par les enseignants, mais il augmente les effets indésirables et la certitude des preuves demeure faible pour plusieurs critères.",
+        "en": "Cochrane review of randomised trials comparing methylphenidate with placebo or no intervention in people under 18. The drug reduces ADHD symptoms and improves teacher-observed behaviour, but it increases adverse events and the certainty of evidence remains low for several outcomes."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Un bénéfice modéré sur les symptômes et le comportement général se maintient à court terme selon les évaluations scolaires.",
+          "en": "A moderate short-term benefit on symptoms and general behaviour holds up in school-based assessments."
+        },
+        {
+          "fr": "Les effets indésirables non graves, comme la diminution de l’appétit et les troubles du sommeil, sont plus fréquents qu’avec le placebo.",
+          "en": "Non-serious adverse events such as reduced appetite and sleep disturbance are more frequent than with placebo."
+        },
+        {
+          "fr": "Le suivi dépasse rarement quelques mois, ce qui limite les conclusions sur la sécurité et l’utilité à long terme.",
+          "en": "Follow-up rarely exceeds a few months, which limits conclusions about long-term safety and usefulness."
+        }
+      ],
+      "conditions": [
+        "TDAH de l’enfant et de l’adolescent"
+      ],
+      "medications": [
+        "méthylphénidate"
+      ],
+      "relatedProtocolIds": [
+        "chronic-tdah"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "prescription-maladie-chronique",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2015-11-25",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Résumé public indexé; texte intégral non reproduit",
+      "citations": [
+        {
+          "id": "pmid-26599576",
+          "authority": "Cochrane Database of Systematic Reviews",
+          "title": "Methylphenidate for children and adolescents with attention deficit hyperactivity disorder (ADHD)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8763351/",
+          "publishedDate": "2015-11-25",
+          "pmid": "26599576",
+          "doi": "10.1002/14651858.CD009885.pub2"
+        }
+      ]
+    },
+    {
+      "id": "gout-acr-2020-guideline",
+      "sourceId": "arthritis-care-research",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Goutte : ligne directrice 2020 du American College of Rheumatology",
+        "en": "Gout: the 2020 American College of Rheumatology guideline"
+      },
+      "summary": {
+        "fr": "Ligne directrice fondée sur la méthode GRADE et 42 recommandations. Elle encadre l’amorce du traitement hypourcémiant, le choix de première intention, la titration vers une cible d’uricémie et la prise en charge des crises, en tenant compte des comorbidités rénales et des préférences du patient.",
+        "en": "GRADE-based guideline with 42 recommendations. It frames when to start urate-lowering therapy, which agent comes first, titration toward a serum urate target and flare management, while accounting for kidney comorbidity and patient preferences."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Un hypourcémiant est fortement recommandé en présence de tophus, de dommages radiologiques attribuables à la goutte ou de crises fréquentes.",
+          "en": "Urate-lowering therapy is strongly recommended with tophi, radiographic gout damage or frequent flares."
+        },
+        {
+          "fr": "L’allopurinol demeure le premier choix, y compris en maladie rénale chronique modérée à sévère, en débutant à 100 mg par jour ou moins.",
+          "en": "Allopurinol remains first-line, including in moderate-to-severe chronic kidney disease, starting at 100 mg daily or less."
+        },
+        {
+          "fr": "La dose est titrée jusqu’à une uricémie inférieure à 6 mg/dL (360 µmol/L), avec une prophylaxie anti-inflammatoire lors de l’amorce.",
+          "en": "The dose is titrated to a serum urate below 6 mg/dL (360 µmol/L), with anti-inflammatory prophylaxis when starting therapy."
+        }
+      ],
+      "conditions": [
+        "Goutte",
+        "Hyperuricémie"
+      ],
+      "medications": [
+        "allopurinol",
+        "fébuxostat",
+        "colchicine"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "ajustement-therapie",
+        "prescription-maladie-chronique",
+        "prise-en-charge-chronique-initiale"
+      ],
+      "publishedDate": "2020-05-11",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Résumé public indexé; texte intégral non reproduit",
+      "citations": [
+        {
+          "id": "pmid-32391934",
+          "authority": "Arthritis Care & Research",
+          "title": "2020 American College of Rheumatology Guideline for the Management of Gout",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10563586/",
+          "publishedDate": "2020-05-11",
+          "pmid": "32391934",
+          "doi": "10.1002/acr.24180"
+        }
+      ]
+    },
+    {
+      "id": "gout-treat-to-target-nurse-led-trial",
+      "sourceId": "lancet",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Goutte : éducation et cible d’uricémie dans un essai randomisé",
+        "en": "Gout: education and a urate target in a randomised trial"
+      },
+      "summary": {
+        "fr": "Essai randomisé britannique chez 517 adultes ayant eu une crise de goutte dans les 12 mois précédents. Une prise en charge structurée, avec information personnalisée et titration de l’hypourcémiant vers une cible, a été comparée aux soins habituels du médecin de famille sur deux ans.",
+        "en": "UK randomised trial in 517 adults with a gout flare in the previous 12 months. Structured care with tailored education and target-driven titration of urate-lowering therapy was compared with usual general-practice care over two years."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Après deux ans, 95 % des participants suivis de façon structurée atteignaient une uricémie sous 360 µmol/L, contre 30 % dans le groupe habituel.",
+          "en": "After two years, 95% of participants in structured care reached a serum urate below 360 µmol/L, versus 30% with usual care."
+        },
+        {
+          "fr": "L’observance au traitement hypourcémiant repose fortement sur l’information, l’engagement du patient et un suivi rapproché.",
+          "en": "Adherence to urate-lowering therapy relies heavily on information, patient engagement and close follow-up."
+        },
+        {
+          "fr": "La stratégie ciblée s’est révélée rentable dans l’analyse coût-efficacité présentée par les auteurs.",
+          "en": "The target-driven strategy proved cost-effective in the authors’ cost-effectiveness analysis."
+        }
+      ],
+      "conditions": [
+        "Goutte"
+      ],
+      "medications": [
+        "allopurinol",
+        "fébuxostat"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2018-10-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC (CC BY-NC-ND)",
+      "citations": [
+        {
+          "id": "pmid-30343856",
+          "authority": "The Lancet",
+          "title": "Efficacy and cost-effectiveness of nurse-led care involving education and engagement of patients and a treat-to-target urate-lowering strategy versus usual care for gout: a randomised controlled trial",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6196879/",
+          "publishedDate": "2018-10-01",
+          "pmid": "30343856",
+          "doi": "10.1016/S0140-6736(18)32158-5"
+        }
+      ]
+    },
+    {
+      "id": "obesity-cmaj-2020-guideline",
+      "sourceId": "cmaj",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Obésité de l’adulte : ligne directrice canadienne",
+        "en": "Obesity in adults: a Canadian clinical practice guideline"
+      },
+      "summary": {
+        "fr": "Ligne directrice canadienne qui définit l’obésité comme une maladie chronique et propose des objectifs axés sur la santé plutôt que sur le seul poids. Elle situe les changements de comportement, la pharmacothérapie et la chirurgie bariatrique dans un continuum individualisé, en insistant sur la collaboration et l’absence de stigmatisation.",
+        "en": "Canadian guideline that frames obesity as a chronic disease and sets health-focused rather than weight-only goals. It places behaviour change, pharmacotherapy and bariatric surgery along an individualised continuum, stressing collaboration and the avoidance of stigma."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Une perte pondérale de 5 à 10 % suffit souvent à améliorer la pression artérielle, la glycémie et les lipides.",
+          "en": "A 5% to 10% weight loss often improves blood pressure, glycaemia and lipids."
+        },
+        {
+          "fr": "Les objectifs irréalistes et la culpabilisation du patient sont déconseillés au profit de cibles durables et mesurables.",
+          "en": "Highly restrictive approaches and patient blaming are discouraged in favour of sustainable goals."
+        },
+        {
+          "fr": "La pharmacothérapie et la chirurgie s’ajoutent à un plan global selon le risque, les comorbidités et les préférences.",
+          "en": "Pharmacotherapy and surgery are added to an overall plan according to risk, comorbidities and preferences."
+        }
+      ],
+      "conditions": [
+        "Obésité de l’adulte",
+        "Surpoids avec comorbidité"
+      ],
+      "medications": [
+        "orlistat",
+        "analogues du GLP-1",
+        "analogues de l’amyline"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "prescription-maladie-chronique",
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2020-08-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC",
+      "citations": [
+        {
+          "id": "pmid-32753461",
+          "authority": "CMAJ",
+          "title": "Obesity in adults: a clinical practice guideline",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828878/",
+          "publishedDate": "2020-08-01",
+          "pmid": "32753461",
+          "doi": "10.1503/cmaj.191707"
+        }
+      ]
+    },
+    {
+      "id": "obesity-semaglutide-step1-trial",
+      "sourceId": "nejm",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Sémaglutide hebdomadaire dans l’obésité : essai STEP 1",
+        "en": "Weekly semaglutide for obesity: the STEP 1 trial"
+      },
+      "summary": {
+        "fr": "Essai randomisé à double insu chez 1961 adultes sans diabète, avec un indice de masse corporelle d’au moins 30, ou d’au moins 27 accompagné d’une comorbidité liée au poids. Le sémaglutide sous-cutané 2,4 mg une fois par semaine a été comparé au placebo pendant 68 semaines, en complément d’une intervention sur le mode de vie.",
+        "en": "Double-blind randomised trial in 1961 adults without diabetes and a body-mass index of at least 30, or at least 27 with a weight-related comorbidity. Once-weekly subcutaneous semaglutide 2.4 mg was compared with placebo for 68 weeks, on top of a lifestyle intervention."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La perte pondérale moyenne atteignait 14,9 % sous sémaglutide contre 2,4 % sous placebo à 68 semaines.",
+          "en": "Mean weight loss reached 14.9% with semaglutide versus 2.4% with placebo at 68 weeks."
+        },
+        {
+          "fr": "Les effets indésirables gastro-intestinaux prédominaient et expliquaient la majorité des arrêts de traitement.",
+          "en": "Gastrointestinal adverse events predominated and accounted for most treatment discontinuations."
+        },
+        {
+          "fr": "Le médicament a été évalué comme complément à une intervention structurée sur le mode de vie, et non comme substitut.",
+          "en": "The drug was evaluated as an adjunct to a structured lifestyle intervention, not as a substitute for it."
+        }
+      ],
+      "conditions": [
+        "Obésité de l’adulte",
+        "Surpoids avec comorbidité"
+      ],
+      "medications": [
+        "sémaglutide 2,4 mg"
+      ],
+      "relatedBillingActIds": [
+        "prescription-maladie-chronique",
+        "prise-en-charge-chronique-initiale",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2021-02-10",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé public indexé; texte intégral non reproduit",
+      "citations": [
+        {
+          "id": "pmid-33567185",
+          "authority": "New England Journal of Medicine",
+          "title": "Once-Weekly Semaglutide in Adults with Overweight or Obesity",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33567185/",
+          "publishedDate": "2021-02-10",
+          "pmid": "33567185",
+          "doi": "10.1056/NEJMoa2032183"
+        }
+      ]
+    },
+    {
+      "id": "obesity-tirzepatide-surmount1-trial",
+      "sourceId": "nejm",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Tirzépatide hebdomadaire dans l’obésité : essai SURMOUNT-1",
+        "en": "Weekly tirzepatide for obesity: the SURMOUNT-1 trial"
+      },
+      "summary": {
+        "fr": "Essai de phase 3 à double insu chez 2539 adultes avec un indice de masse corporelle d’au moins 30, ou d’au moins 27 avec une complication liée au poids, sans diabète. Trois doses hebdomadaires de tirzépatide sous-cutané ont été comparées au placebo sur 72 semaines, incluant une phase de titration de 20 semaines.",
+        "en": "Phase 3 double-blind trial in 2539 adults with a body-mass index of at least 30, or at least 27 with a weight-related complication, without diabetes. Three weekly doses of subcutaneous tirzepatide were compared with placebo over 72 weeks, including a 20-week dose-escalation phase."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La perte pondérale moyenne variait d’environ 15 % à 21 % selon la dose après 72 semaines, contre environ 3 % sous placebo.",
+          "en": "Mean weight loss ranged from about 15% to 21% by dose after 72 weeks, versus about 3% with placebo."
+        },
+        {
+          "fr": "Les effets indésirables les plus fréquents étaient gastro-intestinaux et généralement d’intensité légère à modérée.",
+          "en": "The most frequent adverse events were gastrointestinal and generally mild to moderate."
+        },
+        {
+          "fr": "Les personnes diabétiques étaient exclues; la pertinence en pratique dépend du profil de risque et du remboursement.",
+          "en": "People with diabetes were excluded; practical relevance depends on risk profile and reimbursement."
+        }
+      ],
+      "conditions": [
+        "Obésité de l’adulte",
+        "Surpoids avec comorbidité"
+      ],
+      "medications": [
+        "tirzépatide"
+      ],
+      "relatedBillingActIds": [
+        "prescription-maladie-chronique",
+        "prise-en-charge-chronique-initiale",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2022-06-04",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Résumé public indexé; texte intégral non reproduit",
+      "citations": [
+        {
+          "id": "pmid-35658024",
+          "authority": "New England Journal of Medicine",
+          "title": "Tirzepatide Once Weekly for the Treatment of Obesity",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35658024/",
+          "publishedDate": "2022-06-04",
+          "pmid": "35658024",
+          "doi": "10.1056/NEJMoa2206038"
+        }
+      ]
+    },
+    {
+      "id": "opioid-chronic-pain-canadian-guideline",
+      "sourceId": "cmaj",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Opioïdes et douleur chronique non cancéreuse : ligne directrice canadienne",
+        "en": "Opioids and chronic non-cancer pain: a Canadian guideline"
+      },
+      "summary": {
+        "fr": "Ligne directrice canadienne élaborée selon la méthode GRADE, avec dix recommandations visant un usage plus sûr des opioïdes dans la douleur chronique non cancéreuse. Elle privilégie les approches non opioïdes, encadre l’amorce et la dose, et insiste sur la réduction graduelle et la prévention des surdoses.",
+        "en": "Canadian GRADE-based guideline with ten recommendations aimed at safer opioid use in chronic non-cancer pain. It favours non-opioid approaches, sets boundaries around initiation and dose, and stresses gradual reduction and overdose prevention."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Optimiser d’abord les traitements non opioïdes et les interventions non pharmacologiques.",
+          "en": "Optimise non-opioid treatments and non-pharmacological interventions first."
+        },
+        {
+          "fr": "Si un opioïde est amorcé, viser la dose efficace la plus faible, généralement sous 90 équivalents morphine par jour.",
+          "en": "If an opioid is started, aim for the lowest effective dose, generally below 90 morphine milligram equivalents per day."
+        },
+        {
+          "fr": "Éviter l’association aux benzodiazépines et proposer la naloxone aux personnes à risque de surdose.",
+          "en": "Avoid combining with benzodiazepines and offer naloxone to people at risk of overdose."
+        },
+        {
+          "fr": "Réduire progressivement et en collaboration, surtout chez les patients sous forte dose ou peu soulagés.",
+          "en": "Reduce gradually and collaboratively, especially in patients on high doses or with limited benefit."
+        }
+      ],
+      "conditions": [
+        "Douleur chronique non cancéreuse"
+      ],
+      "medications": [
+        "opioïdes",
+        "naloxone",
+        "benzodiazépines"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2017-05-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC",
+      "citations": [
+        {
+          "id": "pmid-28483845",
+          "authority": "CMAJ",
+          "title": "Guideline for opioid therapy and chronic noncancer pain",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5422149/",
+          "publishedDate": "2017-05-01",
+          "pmid": "28483845",
+          "doi": "10.1503/cmaj.170363"
+        }
+      ]
+    },
+    {
+      "id": "opioid-cdc-2022-guideline",
+      "sourceId": "mmwr",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Prescription d’opioïdes contre la douleur : ligne directrice des CDC de 2022",
+        "en": "Prescribing opioids for pain: the 2022 CDC guideline"
+      },
+      "summary": {
+        "fr": "Mise à jour de la ligne directrice américaine de 2016, couvrant la douleur aiguë et chronique chez l’adulte en ambulatoire. Elle met l’accent sur une décision individualisée, la préférence pour les traitements non opioïdes dans la douleur aiguë et la nécessité d’éviter les sevrages abrupts.",
+        "en": "Update of the 2016 US guideline, covering acute and chronic pain in adults in outpatient settings. It emphasises individualised decisions, a preference for non-opioid treatment in acute pain and the need to avoid abrupt tapering."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Pour la douleur aiguë, privilégier les traitements non opioïdes et, si un opioïde est requis, une forme à libération immédiate pour une courte durée.",
+          "en": "For acute pain, prefer non-opioid treatments and, if an opioid is needed, an immediate-release form for a short duration."
+        },
+        {
+          "fr": "La décision de poursuivre, réduire ou cesser doit être individualisée, car une réduction précipitée peut nuire au patient.",
+          "en": "The decision to continue, reduce or stop must be individualised, since rushed reduction can harm the patient."
+        },
+        {
+          "fr": "Offrir la naloxone aux patients à risque et éviter l’association avec les benzodiazépines.",
+          "en": "Offer naloxone to at-risk patients and avoid combining with benzodiazepines."
+        }
+      ],
+      "conditions": [
+        "Douleur aiguë",
+        "Douleur chronique"
+      ],
+      "medications": [
+        "opioïdes",
+        "naloxone"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "deprescription-initiale",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2022-11-04",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Publication en libre accès (domaine public, MMWR)",
+      "citations": [
+        {
+          "id": "pmid-36327391",
+          "authority": "MMWR Recommendations and Reports",
+          "title": "CDC Clinical Practice Guideline for Prescribing Opioids for Pain - United States, 2022",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9639433/",
+          "publishedDate": "2022-11-04",
+          "pmid": "36327391",
+          "doi": "10.15585/mmwr.rr7103a1"
+        }
+      ]
+    },
+    {
+      "id": "chronic-pain-peer-primary-care-guideline",
+      "sourceId": "canadian-family-physician",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Douleur chronique en soins primaires : ligne directrice PEER simplifiée",
+        "en": "Chronic pain in primary care: the simplified PEER guideline"
+      },
+      "summary": {
+        "fr": "Ligne directrice canadienne consacrée à la lombalgie chronique, à l’arthrose et à la douleur neuropathique. Elle s’appuie sur trois revues systématiques totalisant 285 essais randomisés et sur une démarche de décision partagée, en classant les traitements selon les bénéfices et les risques démontrés.",
+        "en": "Canadian guideline on chronic low back pain, osteoarthritis and neuropathic pain. It draws on three systematic reviews totalling 285 randomised trials and on shared decision-making, sorting treatments by demonstrated benefits and harms."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "L’activité physique constitue le traitement de base de l’arthrose et de la lombalgie chronique.",
+          "en": "Physical activity is the foundation of treatment for osteoarthritis and chronic low back pain."
+        },
+        {
+          "fr": "La thérapie cognitivo-comportementale ou la réduction du stress par la pleine conscience sont des options utiles.",
+          "en": "Cognitive behavioural therapy or mindfulness-based stress reduction are useful options."
+        },
+        {
+          "fr": "Pour la plupart des douleurs chroniques, les opioïdes et les cannabinoïdes comportent des risques qui dépassent probablement les bénéfices.",
+          "en": "For most chronic pain, opioids and cannabinoids carry risks that probably outweigh benefits."
+        }
+      ],
+      "conditions": [
+        "Lombalgie chronique",
+        "Arthrose",
+        "Douleur neuropathique"
+      ],
+      "medications": [
+        "anti-inflammatoires non stéroïdiens",
+        "duloxétine",
+        "gabapentinoïdes"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "deprescription-initiale"
+      ],
+      "publishedDate": "2022-03-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC",
+      "citations": [
+        {
+          "id": "pmid-35292455",
+          "authority": "Canadian Family Physician",
+          "title": "PEER simplified chronic pain guideline: Management of chronic low back, osteoarthritic, and neuropathic pain in primary care",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9833192/",
+          "publishedDate": "2022-03-01",
+          "pmid": "35292455",
+          "doi": "10.46747/cfp.6803179"
+        }
+      ]
+    },
+    {
+      "id": "aom-canadian-paediatric-society-2016",
+      "sourceId": "paediatrics-child-health",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Otite moyenne aiguë chez l’enfant : repères de la Société canadienne de pédiatrie",
+        "en": "Acute otitis media in children: Canadian Paediatric Society guidance"
+      },
+      "summary": {
+        "fr": "Énoncé canadien sur la conduite à tenir devant une otite moyenne aiguë chez l’enfant de six mois et plus. Il précise les signes diagnostiques, les situations qui justifient un antibiotique immédiat, la place de l’ordonnance différée et la durée de traitement selon l’âge.",
+        "en": "Canadian statement on managing acute otitis media in children aged six months and older. It details diagnostic signs, situations warranting immediate antibiotics, the role of delayed prescribing and treatment duration by age."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Un tympan bombé, surtout jaune ou hémorragique, appuie fortement le diagnostic d’otite bactérienne.",
+          "en": "A bulging tympanic membrane, especially yellow or haemorrhagic, strongly supports a bacterial diagnosis."
+        },
+        {
+          "fr": "L’antibiotique immédiat est réservé aux enfants très fébriles, gravement atteints ou souffrant d’otalgie sévère; sinon, une ordonnance différée est possible.",
+          "en": "Immediate antibiotics are reserved for highly febrile, systemically ill or severely otalgic children; otherwise a delayed prescription is an option."
+        },
+        {
+          "fr": "L’amoxicilline demeure le premier choix : dix jours avant deux ans, cinq jours chez l’enfant plus âgé.",
+          "en": "Amoxicillin remains first choice: ten days under age two, five days in older children."
+        }
+      ],
+      "conditions": [
+        "Otite moyenne aiguë"
+      ],
+      "medications": [
+        "amoxicilline"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2016-01-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC",
+      "citations": [
+        {
+          "id": "pmid-26941560",
+          "authority": "Paediatrics & Child Health (Canadian Paediatric Society)",
+          "title": "Management of acute otitis media in children six months of age and older",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4758427/",
+          "publishedDate": "2016-01-01",
+          "pmid": "26941560",
+          "doi": "10.1093/pch/21.1.39"
+        }
+      ]
+    },
+    {
+      "id": "aom-aap-2013-guideline",
+      "sourceId": "pediatrics",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Otite moyenne aiguë : ligne directrice de l’American Academy of Pediatrics",
+        "en": "Acute otitis media: the American Academy of Pediatrics guideline"
+      },
+      "summary": {
+        "fr": "Ligne directrice fondée sur les preuves, révisée en 2013, pour l’enfant de six mois à douze ans présentant une otite moyenne aiguë non compliquée. Elle resserre la définition diagnostique et encadre l’analgésie, l’observation initiale, le choix d’antibiotique et les mesures préventives.",
+        "en": "Evidence-based 2013 revision for children aged six months to twelve years with uncomplicated acute otitis media. It tightens the diagnostic definition and addresses analgesia, initial observation, antibiotic choice and prevention."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Le diagnostic exige des signes d’épanchement et d’inflammation aiguë; la seule otalgie ne suffit pas.",
+          "en": "Diagnosis requires signs of effusion plus acute inflammation; ear pain alone is not enough."
+        },
+        {
+          "fr": "Une observation de 48 à 72 heures est acceptable chez certains enfants non sévères, avec analgésie adéquate.",
+          "en": "Observation for 48 to 72 hours is acceptable in selected non-severe children, with adequate analgesia."
+        },
+        {
+          "fr": "L’amoxicilline à forte dose reste le traitement de première intention lorsque l’antibiotique est indiqué.",
+          "en": "High-dose amoxicillin remains first-line when an antibiotic is indicated."
+        }
+      ],
+      "conditions": [
+        "Otite moyenne aiguë"
+      ],
+      "medications": [
+        "amoxicilline",
+        "amoxicilline-clavulanate"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2013-02-25",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Résumé public indexé; texte intégral non reproduit",
+      "citations": [
+        {
+          "id": "pmid-23439909",
+          "authority": "Pediatrics (American Academy of Pediatrics)",
+          "title": "The diagnosis and management of acute otitis media",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23439909/",
+          "publishedDate": "2013-02-25",
+          "pmid": "23439909",
+          "doi": "10.1542/peds.2012-3488"
+        }
+      ]
+    },
+    {
+      "id": "aom-wait-and-see-randomised-trial",
+      "sourceId": "jama",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Otite moyenne aiguë : ordonnance « attendre et voir » en urgence pédiatrique",
+        "en": "Acute otitis media: a wait-and-see prescription in a paediatric emergency setting"
+      },
+      "summary": {
+        "fr": "Essai randomisé chez 283 enfants de six mois à douze ans vus à l’urgence pour une otite moyenne aiguë. Une ordonnance à ne remplir qu’en cas de non-amélioration ou d’aggravation après 48 heures a été comparée à une ordonnance standard, l’analgésie étant offerte à tous.",
+        "en": "Randomised trial in 283 children aged six months to twelve years seen in an emergency department for acute otitis media. A prescription to be filled only if the child was not better or was worse after 48 hours was compared with a standard prescription, with analgesia offered to all."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La stratégie a fait bondir la proportion d’ordonnances non remplies, de 13 % à 62 %.",
+          "en": "The strategy raised the proportion of unfilled prescriptions from 13% to 62%."
+        },
+        {
+          "fr": "L’évolution clinique et les complications n’ont pas différé de façon significative entre les deux groupes.",
+          "en": "Clinical course and complications did not differ significantly between groups."
+        },
+        {
+          "fr": "La réussite de l’approche exige des consignes claires et un accès rapide à la réévaluation.",
+          "en": "Success of the approach requires clear instructions and rapid access to reassessment."
+        }
+      ],
+      "conditions": [
+        "Otite moyenne aiguë"
+      ],
+      "medications": [
+        "amoxicilline",
+        "ibuprofène",
+        "analgésique otique"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2006-09-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Résumé public indexé; texte intégral non reproduit",
+      "citations": [
+        {
+          "id": "pmid-16968847",
+          "authority": "JAMA",
+          "title": "Wait-and-see prescription for the treatment of acute otitis media: a randomized controlled trial",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/16968847/",
+          "publishedDate": "2006-09-01",
+          "pmid": "16968847",
+          "doi": "10.1001/jama.296.10.1235"
+        }
+      ]
+    },
+    {
+      "id": "otitis-externa-topical-first-guideline",
+      "sourceId": "otolaryngology-hns",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Otite externe diffuse : gouttes topiques d’abord, douleur à traiter",
+        "en": "Diffuse otitis externa: topical drops first, pain to address"
+      },
+      "summary": {
+        "fr": "Ligne directrice américaine mise à jour en 2014 pour l’otite externe diffuse chez les deux ans et plus. Elle recommande de traiter la douleur, de recourir aux préparations topiques et de réserver les antibiotiques systémiques aux situations particulières ou aux extensions hors du conduit.",
+        "en": "US guideline updated in 2014 for diffuse otitis externa in patients aged two and older. It recommends treating pain, using topical preparations and reserving systemic antibiotics for specific situations or spread beyond the canal."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Les gouttes topiques constituent le traitement initial; les antibiotiques systémiques ne sont pas indiqués d’emblée.",
+          "en": "Topical drops are the initial treatment; systemic antibiotics are not indicated up front."
+        },
+        {
+          "fr": "La douleur doit être évaluée et traitée selon son intensité.",
+          "en": "Pain must be assessed and treated according to intensity."
+        },
+        {
+          "fr": "Nettoyer le conduit et poser une mèche au besoin; réévaluer après 48 à 72 heures en cas d’échec et choisir un produit non ototoxique si le tympan est perforé.",
+          "en": "Clean the canal and place a wick if needed; reassess after 48 to 72 hours on failure and choose a non-ototoxic product if the tympanic membrane is perforated."
+        }
+      ],
+      "conditions": [
+        "Otite externe diffuse"
+      ],
+      "medications": [
+        "gouttes antibiotiques topiques",
+        "corticoïdes topiques",
+        "analgésiques"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2014-02-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Résumé public indexé; texte intégral non reproduit",
+      "citations": [
+        {
+          "id": "pmid-24491310",
+          "authority": "Otolaryngology–Head and Neck Surgery",
+          "title": "Clinical practice guideline: acute otitis externa",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24491310/",
+          "publishedDate": "2014-02-01",
+          "pmid": "24491310",
+          "doi": "10.1177/0194599813517083"
+        }
+      ]
+    },
+    {
+      "id": "tinea-pedis-topical-antifungal-cochrane",
+      "sourceId": "cochrane-library",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Pied d’athlète : antifongiques topiques et comparaison des classes",
+        "en": "Athlete’s foot: topical antifungals and class comparison"
+      },
+      "summary": {
+        "fr": "Revue Cochrane de 67 essais randomisés portant sur les infections fongiques de la peau et des ongles des pieds. Les allylamines et les azoles topiques surpassent nettement le placebo, et les allylamines obtiennent un taux de guérison légèrement supérieur à celui des azoles.",
+        "en": "Cochrane review of 67 randomised trials of fungal infections of the skin and nails of the foot. Topical allylamines and azoles clearly outperform placebo, and allylamines achieve a slightly higher cure rate than azoles."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Les allylamines et les azoles topiques réduisent fortement les échecs comparativement au placebo.",
+          "en": "Topical allylamines and azoles sharply reduce failures compared with placebo."
+        },
+        {
+          "fr": "Les allylamines, comme la terbinafine, guérissent un peu plus d’infections que les azoles.",
+          "en": "Allylamines such as terbinafine cure somewhat more infections than azoles."
+        },
+        {
+          "fr": "Les données sur l’atteinte unguéale sont plus minces et suggèrent des applications prolongées.",
+          "en": "Evidence for nail involvement is thinner and suggests prolonged application."
+        }
+      ],
+      "conditions": [
+        "Pied d’athlète",
+        "Teigne des pieds",
+        "Onychomycose"
+      ],
+      "medications": [
+        "terbinafine topique",
+        "clotrimazole",
+        "ciclopirox"
+      ],
+      "relatedProtocolIds": [
+        "pl67-onychomycose"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2007-07-18",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Résumé public indexé; texte intégral non reproduit",
+      "citations": [
+        {
+          "id": "pmid-17636672",
+          "authority": "Cochrane Database of Systematic Reviews",
+          "title": "Topical treatments for fungal infections of the skin and nails of the foot",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7073424/",
+          "publishedDate": "2007-07-18",
+          "pmid": "17636672",
+          "doi": "10.1002/14651858.CD001434.pub2"
+        }
+      ]
+    },
+    {
+      "id": "tinea-terbinafine-resistance-indotineae",
+      "sourceId": "emerging-infectious-diseases",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Teigne résistante à la terbinafine : émergence de Trichophyton indotineae",
+        "en": "Terbinafine-resistant ringworm: the rise of Trichophyton indotineae"
+      },
+      "summary": {
+        "fr": "Description de cas français de dermatophytose étendue causés par Trichophyton indotineae portant des mutations de la squalène époxydase, associées à une résistance à la terbinafine. L’analyse phylogénétique montre une diffusion en Asie et en Europe, et les animaux pourraient servir de réservoir.",
+        "en": "Report of French cases of extensive dermatophytosis caused by Trichophyton indotineae carrying squalene epoxidase mutations linked to terbinafine resistance. Phylogenetic analysis shows spread across Asia and Europe, and animals may act as reservoirs."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Une teigne étendue résistante à la terbinafine a été documentée en France, hors des zones historiquement endémiques.",
+          "en": "Extensive terbinafine-resistant ringworm has been documented in France, outside historically endemic areas."
+        },
+        {
+          "fr": "Une réponse insuffisante à un antifongique bien conduit doit faire envisager une résistance.",
+          "en": "Inadequate response to a properly taken antifungal should raise suspicion of resistance."
+        },
+        {
+          "fr": "La confirmation en laboratoire et l’avis spécialisé sont utiles avant de prolonger ou d’intensifier le traitement.",
+          "en": "Laboratory confirmation and specialist advice are useful before extending or escalating treatment."
+        }
+      ],
+      "conditions": [
+        "Teigne cutanée",
+        "Dermatophytose étendue"
+      ],
+      "medications": [
+        "terbinafine",
+        "itraconazole"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2022-01-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Article en libre accès (CC BY, Emerging Infectious Diseases)",
+      "citations": [
+        {
+          "id": "pmid-34932456",
+          "authority": "Emerging Infectious Diseases (CDC)",
+          "title": "Extensive Dermatophytosis Caused by Terbinafine-Resistant Trichophyton indotineae, France",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8714191/",
+          "publishedDate": "2022-01-01",
+          "pmid": "34932456",
+          "doi": "10.3201/eid2801.210883"
+        }
+      ]
+    },
+    {
+      "id": "pinworm-enterobiasis-treatment-review",
+      "sourceId": "deutsches-arzteblatt-international",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Oxyures : diagnostic, traitement et prévention de la réinfestation",
+        "en": "Pinworms: diagnosis, treatment and preventing reinfection"
+      },
+      "summary": {
+        "fr": "Revue narrative allemande sur l’entérobiase, fréquente chez les enfants d’âge scolaire. Elle résume les limites des données disponibles, l’efficacité des antihelminthiques approuvés et l’importance de traiter tout le foyer et d’appliquer des mesures d’hygiène rigoureuses.",
+        "en": "German narrative review of enterobiasis, common in school-aged children. It summarises the limits of available data, the efficacy of approved anthelmintics and the importance of treating the whole household and applying strict hygiene."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Le mébendazole, le pyrantel et le pyrvinium réussissent dans la majorité des cas, sans grand essai randomisé comparatif direct.",
+          "en": "Mebendazole, pyrantel and pyrvinium succeed in most cases, without a large direct randomised comparison."
+        },
+        {
+          "fr": "Traiter simultanément tous les membres du foyer et renforcer le lavage des mains et la coupe des ongles.",
+          "en": "Treat all household members at the same time and reinforce handwashing and nail trimming."
+        },
+        {
+          "fr": "Les infections récidivantes peuvent nécessiter un schéma répété, parfois prolongé, selon l’évaluation clinique.",
+          "en": "Recurrent infections may require a repeated, sometimes prolonged schedule based on clinical assessment."
+        }
+      ],
+      "conditions": [
+        "Oxyurose (entérobiase)"
+      ],
+      "medications": [
+        "mébendazole",
+        "pyrantel",
+        "pyrvinium"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2019-03-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC",
+      "citations": [
+        {
+          "id": "pmid-31064642",
+          "authority": "Deutsches Ärzteblatt International",
+          "title": "The Diagnosis and Treatment of Pinworm Infection",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6522669/",
+          "publishedDate": "2019-03-01",
+          "pmid": "31064642",
+          "doi": "10.3238/arztebl.2019.0213"
+        }
+      ]
+    },
+    {
+      "id": "scabies-permethrin-ivermectin-cochrane",
+      "sourceId": "cochrane-library",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Gale : perméthrine et ivermectine comparées",
+        "en": "Scabies: permethrin versus ivermectin"
+      },
+      "summary": {
+        "fr": "Revue Cochrane de 15 essais randomisés regroupant 1896 participants et comparant la perméthrine topique à l’ivermectine topique ou orale. Les auteurs ne détectent globalement pas de différence d’efficacité, avec une certitude des preuves faible à modérée et peu d’effets indésirables.",
+        "en": "Cochrane review of 15 randomised trials with 1896 participants comparing topical permethrin with topical or oral ivermectin. The authors find no overall efficacy difference, with low-to-moderate certainty and few adverse events."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Après deux à quatre semaines, la perméthrine et l’ivermectine montrent des taux de guérison comparables.",
+          "en": "After two to four weeks, permethrin and ivermectin show comparable cure rates."
+        },
+        {
+          "fr": "À une semaine, la perméthrine pourrait devancer l’ivermectine orale, sans écart durable ensuite.",
+          "en": "At one week, permethrin may lead oral ivermectin, without a lasting gap afterward."
+        },
+        {
+          "fr": "Les effets indésirables étaient rares et légers; le traitement des contacts demeure essentiel en pratique.",
+          "en": "Adverse events were rare and mild; treating contacts remains essential in practice."
+        }
+      ],
+      "conditions": [
+        "Gale"
+      ],
+      "medications": [
+        "perméthrine 5 %",
+        "ivermectine"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2018-04-02",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC (CC BY-NC)",
+      "citations": [
+        {
+          "id": "pmid-29608022",
+          "authority": "Cochrane Database of Systematic Reviews",
+          "title": "Ivermectin and permethrin for treating scabies",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6494415/",
+          "publishedDate": "2018-04-02",
+          "pmid": "29608022",
+          "doi": "10.1002/14651858.CD012994"
+        }
+      ]
+    },
+    {
+      "id": "antibiotic-duration-shorter-is-better",
+      "sourceId": "jama-internal-medicine",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Durée des antibiotiques : raccourcir la cure sans compromettre le résultat",
+        "en": "Antibiotic duration: shortening the course without compromising outcomes"
+      },
+      "summary": {
+        "fr": "Commentaire de pratique qui conteste les durées prolongées héritées de la tradition. L’auteur rappelle que des essais et des revues ont montré une efficacité comparable de cures plus courtes dans plusieurs infections courantes, avec moins d’exposition et d’effets indésirables.",
+        "en": "Practice commentary challenging prolonged durations inherited from tradition. The author recalls that trials and reviews have shown comparable efficacy for shorter courses in several common infections, with less exposure and fewer adverse effects."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La durée d’un antibiotique devrait s’appuyer sur des données probantes plutôt que sur des habitudes.",
+          "en": "Antibiotic duration should rest on evidence rather than habit."
+        },
+        {
+          "fr": "Des cures plus courtes ont offert une efficacité comparable dans plusieurs infections courantes.",
+          "en": "Shorter courses have delivered comparable efficacy in several common infections."
+        },
+        {
+          "fr": "Réduire l’exposition inutile s’inscrit dans une démarche d’usage judicieux des antimicrobiens.",
+          "en": "Reducing unnecessary exposure is part of judicious antimicrobial use."
+        }
+      ],
+      "conditions": [
+        "Infections courantes traitées en ambulatoire"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2016-09-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC",
+      "citations": [
+        {
+          "id": "pmid-27455385",
+          "authority": "JAMA Internal Medicine",
+          "title": "The New Antibiotic Mantra-\"Shorter Is Better\"",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5233409/",
+          "publishedDate": "2016-09-01",
+          "pmid": "27455385",
+          "doi": "10.1001/jamainternmed.2016.3646"
+        }
+      ]
+    },
+    {
+      "id": "short-course-antibiotics-outpatient-review",
+      "sourceId": "family-practice",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Cures courtes en ambulatoire : synthèse des revues systématiques",
+        "en": "Short courses in ambulatory care: an overview of systematic reviews"
+      },
+      "summary": {
+        "fr": "Survol de neuf revues systématiques portant sur des infections bactériennes traitées en ambulatoire, chez l’enfant comme chez l’adulte. Les auteurs ne retrouvent pas de perte de guérison clinique avec les cures courtes pour la pharyngite streptococcique, la pneumonie, l’otite moyenne aiguë et d’autres infections courantes.",
+        "en": "Overview of nine systematic reviews of bacterial infections managed in outpatient settings, in children and adults. The authors find no loss of clinical cure with short courses for streptococcal pharyngitis, pneumonia, acute otitis media and other common infections."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Pour la pharyngite streptococcique, la pneumonie et l’otite moyenne aiguë, la cure courte n’a pas réduit la guérison clinique.",
+          "en": "For streptococcal pharyngitis, pneumonia and acute otitis media, short courses did not reduce clinical cure."
+        },
+        {
+          "fr": "Les données de qualité sont suffisantes pour remettre en question les durées prolongées systématiques.",
+          "en": "Quality evidence is sufficient to question routine prolonged durations."
+        },
+        {
+          "fr": "L’effet réel sur la résistance et les échecs tardifs reste à préciser.",
+          "en": "The real effect on resistance and late failures remains to be clarified."
+        }
+      ],
+      "conditions": [
+        "Pharyngite streptococcique",
+        "Pneumonie acquise en communauté",
+        "Otite moyenne aiguë"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2017-09-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC",
+      "citations": [
+        {
+          "id": "pmid-28486675",
+          "authority": "Family Practice",
+          "title": "Short-course versus long-course oral antibiotic treatment for infections treated in outpatient settings: a review of systematic reviews",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6390420/",
+          "publishedDate": "2017-09-01",
+          "pmid": "28486675",
+          "doi": "10.1093/fampra/cmx037"
+        }
+      ]
+    },
+    {
+      "id": "uti-nitrofurantoin-five-day-trial",
+      "sourceId": "jama",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Cystite non compliquée : cinq jours de nitrofurantoïne contre une dose de fosfomycine",
+        "en": "Uncomplicated cystitis: five days of nitrofurantoin versus single-dose fosfomycin"
+      },
+      "summary": {
+        "fr": "Essai randomisé multinational chez 513 femmes non enceintes présentant une cystite non compliquée. La nitrofurantoïne orale, 100 mg trois fois par jour pendant cinq jours, a été comparée à une dose unique de fosfomycine 3 g, avec un suivi clinique et microbiologique jusqu’à 28 jours.",
+        "en": "Multinational randomised trial in 513 non-pregnant women with uncomplicated cystitis. Oral nitrofurantoin 100 mg three times daily for five days was compared with a single 3 g fosfomycin dose, with clinical and microbiological follow-up to 28 days."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La résolution clinique a atteint 70 % avec la nitrofurantoïne contre 58 % avec la fosfomycine.",
+          "en": "Clinical resolution reached 70% with nitrofurantoin versus 58% with fosfomycin."
+        },
+        {
+          "fr": "La résolution microbiologique suivait la même tendance, soit 74 % contre 63 %.",
+          "en": "Microbiological resolution followed the same trend, at 74% versus 63%."
+        },
+        {
+          "fr": "Les effets indésirables étaient peu fréquents et surtout gastro-intestinaux.",
+          "en": "Adverse events were infrequent and mostly gastrointestinal."
+        }
+      ],
+      "conditions": [
+        "Cystite non compliquée"
+      ],
+      "medications": [
+        "nitrofurantoïne",
+        "fosfomycine"
+      ],
+      "relatedProtocolIds": [
+        "pl41-infection-urinaire-femme"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2018-05-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC",
+      "citations": [
+        {
+          "id": "pmid-29710295",
+          "authority": "JAMA",
+          "title": "Effect of 5-Day Nitrofurantoin vs Single-Dose Fosfomycin on Clinical Resolution of Uncomplicated Lower Urinary Tract Infection in Women: A Randomized Clinical Trial",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6134435/",
+          "publishedDate": "2018-05-01",
+          "pmid": "29710295",
+          "doi": "10.1001/jama.2018.3627"
+        }
+      ]
+    },
+    {
+      "id": "uti-pharmacist-prescribing-rxoutmap",
+      "sourceId": "canadian-pharmacists-journal",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Cystite au comptoir : résultats du registre RxOUTMAP au Nouveau-Brunswick",
+        "en": "Cystitis at the counter: RxOUTMAP registry results from New Brunswick"
+      },
+      "summary": {
+        "fr": "Registre prospectif mené dans 39 pharmacies communautaires du Nouveau-Brunswick auprès de 750 adultes. Les pharmaciens évaluaient les symptômes, excluaient les drapeaux rouges, puis prescrivaient, modifiaient ou orientaient le traitement selon le cas; la guérison clinique était mesurée après deux semaines.",
+        "en": "Prospective registry in 39 New Brunswick community pharmacies with 750 adults. Pharmacists assessed symptoms, excluded red flags, then prescribed, adjusted or referred as appropriate; clinical cure was measured at two weeks."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La guérison clinique a été obtenue chez 88,9 % des patients pris en charge par le pharmacien.",
+          "en": "Clinical cure was achieved in 88.9% of patients managed by the pharmacist."
+        },
+        {
+          "fr": "Environ 7 % ont signalé des effets indésirables, surtout gastro-intestinaux et transitoires.",
+          "en": "About 7% reported adverse events, mostly gastrointestinal and transient."
+        },
+        {
+          "fr": "L’évaluation structurée et l’exclusion des infections compliquées sont au cœur de la sécurité du service.",
+          "en": "Structured assessment and exclusion of complicated infections are central to the service’s safety."
+        }
+      ],
+      "conditions": [
+        "Cystite non compliquée"
+      ],
+      "medications": [
+        "nitrofurantoïne",
+        "triméthoprime-sulfaméthoxazole",
+        "fosfomycine"
+      ],
+      "relatedProtocolIds": [
+        "pl41-infection-urinaire-femme"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2018-06-03",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC (CC BY-NC)",
+      "citations": [
+        {
+          "id": "pmid-31080530",
+          "authority": "Canadian Pharmacists Journal",
+          "title": "Outcomes of Urinary Tract Infection Management by Pharmacists (RxOUTMAP): A study of pharmacist prescribing and care in patients with uncomplicated urinary tract infections in the community",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6344970/",
+          "publishedDate": "2018-06-03",
+          "pmid": "31080530",
+          "doi": "10.1177/1715163518781175"
+        }
+      ]
+    },
+    {
+      "id": "pharmacist-antimicrobial-prescribing-review",
+      "sourceId": "canadian-pharmacists-journal",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Prescription antimicrobienne par le pharmacien communautaire : revue systématique",
+        "en": "Antimicrobial prescribing by community pharmacists: a systematic review"
+      },
+      "summary": {
+        "fr": "Revue systématique de 14 études sur la prescription d’antimicrobiens systémiques par des pharmaciens communautaires. Les situations les plus fréquentes sont la cystite non compliquée, la pharyngite et l’herpès labial, avec une amélioration clinique élevée, peu de retraitements et une forte satisfaction.",
+        "en": "Systematic review of 14 studies on community pharmacist prescribing of systemic antimicrobials. The most frequent situations are uncomplicated cystitis, pharyngitis and cold sores, with high clinical improvement, little retreatment and strong satisfaction."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Les données concernent surtout la cystite, la pharyngite et l’herpès labial.",
+          "en": "Evidence mainly concerns cystitis, pharyngitis and cold sores."
+        },
+        {
+          "fr": "On observe une amélioration clinique élevée, peu de retraitements et une utilisation réduite des services.",
+          "en": "High clinical improvement, little retreatment and reduced service use are reported."
+        },
+        {
+          "fr": "L’intégration de critères de gérance antimicrobienne diminue les prescriptions inutiles, notamment en pharyngite.",
+          "en": "Embedding antimicrobial stewardship criteria reduces unnecessary prescribing, notably for pharyngitis."
+        }
+      ],
+      "conditions": [
+        "Cystite non compliquée",
+        "Pharyngite aiguë",
+        "Herpès labial"
+      ],
+      "relatedProtocolIds": [
+        "pl41-infection-urinaire-femme",
+        "pl67-pharyngite-streptocoque"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2021-04-08",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC (CC BY-NC)",
+      "citations": [
+        {
+          "id": "pmid-34104272",
+          "authority": "Canadian Pharmacists Journal",
+          "title": "Community pharmacist prescribing of antimicrobials: A systematic review from an antimicrobial stewardship perspective",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8165883/",
+          "publishedDate": "2021-04-08",
+          "pmid": "34104272",
+          "doi": "10.1177/1715163521999417"
+        }
+      ]
+    },
+    {
+      "id": "pharyngitis-short-course-cochrane",
+      "sourceId": "cochrane-library",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Pharyngite streptococcique de l’enfant : cure courte contre dix jours",
+        "en": "Paediatric streptococcal pharyngitis: short course versus ten days"
+      },
+      "summary": {
+        "fr": "Revue Cochrane de 20 essais randomisés regroupant plus de 13 000 enfants atteints de pharyngite à streptocoque du groupe A. Les cures de trois à six jours d’antibiotiques oraux ont été comparées aux dix jours de pénicilline orale, sur les plans clinique et bactériologique.",
+        "en": "Cochrane review of 20 randomised trials with more than 13,000 children with group A streptococcal pharyngitis. Three- to six-day courses of oral antibiotics were compared with ten days of oral penicillin, clinically and bacteriologically."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "La cure courte a raccourci la fièvre et le mal de gorge et réduit l’échec clinique précoce.",
+          "en": "The short course shortened fever and sore throat and reduced early clinical failure."
+        },
+        {
+          "fr": "La rechute bactériologique tardive était plus fréquente, surtout avec l’azithromycine à faible dose.",
+          "en": "Late bacteriological recurrence was more frequent, especially with low-dose azithromycin."
+        },
+        {
+          "fr": "La prudence s’impose là où la fièvre rhumatismale demeure fréquente.",
+          "en": "Caution is warranted where rheumatic fever remains common."
+        }
+      ],
+      "conditions": [
+        "Pharyngite à streptocoque du groupe A"
+      ],
+      "medications": [
+        "pénicilline V",
+        "amoxicilline",
+        "azithromycine"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2009-01-21",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Résumé public indexé; texte intégral non reproduit",
+      "citations": [
+        {
+          "id": "pmid-19160243",
+          "authority": "Cochrane Database of Systematic Reviews",
+          "title": "Short versus standard duration antibiotic therapy for acute streptococcal pharyngitis in children",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19160243/",
+          "publishedDate": "2009-01-21",
+          "pmid": "19160243",
+          "doi": "10.1002/14651858.CD004872.pub2"
+        }
+      ]
+    },
+    {
+      "id": "sinusitis-short-course-meta-analysis",
+      "sourceId": "british-journal-clinical-pharmacology",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Sinusite bactérienne aiguë : durée courte contre durée prolongée",
+        "en": "Acute bacterial sinusitis: short versus long antibiotic courses"
+      },
+      "summary": {
+        "fr": "Méta-analyse de 12 essais randomisés incluant 4430 adultes atteints de sinusite bactérienne aiguë confirmée par imagerie. Les cures de trois à sept jours ont été comparées à des cures plus longues avec le même antibiotique et la même dose quotidienne.",
+        "en": "Meta-analysis of 12 randomised trials including 4,430 adults with imaging-confirmed acute bacterial sinusitis. Three- to seven-day courses were compared with longer courses using the same antibiotic and daily dose."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Le succès clinique était similaire avec les cures courtes et longues.",
+          "en": "Clinical success was similar with short and long courses."
+        },
+        {
+          "fr": "À cinq jours contre dix jours, les effets indésirables étaient moins nombreux.",
+          "en": "At five days versus ten days, adverse events were fewer."
+        },
+        {
+          "fr": "L’antibiothérapie reste réservée aux cas où la probabilité d’infection bactérienne est élevée.",
+          "en": "Antibiotics remain reserved for cases with a high probability of bacterial infection."
+        }
+      ],
+      "conditions": [
+        "Rhinosinusite bactérienne aiguë"
+      ],
+      "medications": [
+        "amoxicilline",
+        "amoxicilline-clavulanate"
+      ],
+      "relatedProtocolIds": [
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2008-09-19",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès sur PMC",
+      "citations": [
+        {
+          "id": "pmid-19154447",
+          "authority": "British Journal of Clinical Pharmacology",
+          "title": "Effectiveness and safety of short vs. long duration of antibiotic therapy for acute bacterial sinusitis: a meta-analysis of randomized trials",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2670373/",
+          "publishedDate": "2008-09-19",
+          "pmid": "19154447",
+          "doi": "10.1111/j.1365-2125.2008.03306.x"
+        }
+      ]
+    },
+    {
+      "id": "ontario-minor-ailments-service-development",
+      "sourceId": "pharmacy-mdpi",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Prescription pour affections mineures : le déploiement ontarien",
+        "en": "Minor ailment prescribing: the Ontario rollout"
+      },
+      "summary": {
+        "fr": "Article de politique professionnelle décrivant l’élaboration du service de prescription pour affections mineures en Ontario, au moment où huit provinces canadiennes l’autorisaient. Il compare les modèles existants et détaille la mobilisation des parties prenantes ainsi que le cadre d’évaluation retenu.",
+        "en": "Professional policy paper describing how Ontario developed its minor ailment prescribing service, when eight Canadian provinces already authorised it. It compares existing models and details stakeholder engagement and the evaluation framework adopted."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Les modèles provinciaux diffèrent par la formation, la liste d’affections et les mécanismes de suivi.",
+          "en": "Provincial models differ in training, the list of conditions and follow-up mechanisms."
+        },
+        {
+          "fr": "Un déploiement réussi repose sur la mobilisation des parties prenantes et des outils d’évaluation.",
+          "en": "Successful rollout relies on stakeholder engagement and evaluation tools."
+        },
+        {
+          "fr": "Le pharmacien doit vérifier le cadre réglementaire et les limites de sa province avant de prescrire.",
+          "en": "Pharmacists must check their province’s regulatory framework and limits before prescribing."
+        }
+      ],
+      "conditions": [
+        "Affections mineures"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "probleme-sante-courant-evaluation-majoree"
+      ],
+      "publishedDate": "2021-04-27",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 730,
+      "licence": "Article en libre accès (CC BY, Pharmacy MDPI)",
+      "citations": [
+        {
+          "id": "pmid-33925675",
+          "authority": "Pharmacy (Basel)",
+          "title": "Pharmacist Prescribing for Minor Ailments Service Development: The Experience in Ontario",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8167622/",
+          "publishedDate": "2021-04-27",
+          "pmid": "33925675",
+          "doi": "10.3390/pharmacy9020096"
+        }
+      ]
+    }
+  ]
+}
