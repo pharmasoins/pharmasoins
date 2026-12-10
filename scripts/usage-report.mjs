@@ -1,22 +1,20 @@
 #!/usr/bin/env node
-// Zero-Worker-invocation usage metrics report & landing-page snapshot CLI for Pharmasoins.
+// Zero-Worker-invocation usage metrics report CLI for Pharmasoins.
 // Queries Cloudflare D1 directly via the D1 HTTP REST API or `npx wrangler@4 d1 execute --remote`.
 //
 //   node scripts/usage-report.mjs
 //   node scripts/usage-report.mjs --json
-//   node scripts/usage-report.mjs --write-snapshot
 //   node scripts/usage-report.mjs --migrate
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildPublicUsageSnapshot, queryUsageSummary } from '../cloudflare/worker/usage-metrics.mjs';
+import { fileURLToPath } from 'node:url';
+import { queryUsageSummary } from '../cloudflare/worker/usage-metrics.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_DB = 'pharmasoins-remote-vault';
 const MIGRATION_REL = path.join('cloudflare', 'remote-vault-migrations', '0003_usage_metrics.sql');
-const SNAPSHOT_REL = path.join('site', 'usage-snapshot.json');
 const IS_WINDOWS = process.platform === 'win32';
 const NPX = IS_WINDOWS ? 'npx.cmd' : 'npx';
 const WRANGLER = ['--yes', 'wrangler@4'];
@@ -27,7 +25,6 @@ export function usageText() {
 
 Options:
   --json             Print raw JSON usage summary
-  --write-snapshot   Write non-PII public summary to site/usage-snapshot.json
   --migrate          Apply 0003_usage_metrics.sql to remote D1 before querying
   --db <name>        D1 database name for Wrangler mode (default: ${DEFAULT_DB})
   --days <n>         Summary lookback window in days, 1-365 (default: 30)
@@ -41,7 +38,6 @@ Authentication (zero Worker invocations):
 export function parseArgs(argv) {
   const opts = {
     json: false,
-    writeSnapshot: false,
     migrate: false,
     help: false,
     db: DEFAULT_DB,
@@ -51,7 +47,6 @@ export function parseArgs(argv) {
     const arg = argv[i];
     switch (arg) {
       case '--json': opts.json = true; break;
-      case '--write-snapshot': opts.writeSnapshot = true; break;
       case '--migrate': opts.migrate = true; break;
       case '--db': opts.db = argv[i + 1] ?? opts.db; i += 1; break;
       case '--days': {
@@ -264,18 +259,10 @@ async function main() {
       await adapter.applyMigration(migPath);
     }
     const summary = await queryUsageSummary(adapter, { days: opts.days });
-    if (opts.writeSnapshot) {
-      const snapPath = path.join(ROOT, SNAPSHOT_REL);
-      const payload = `${JSON.stringify(buildPublicUsageSnapshot(summary), null, 2)}\n`;
-      fs.writeFileSync(snapPath, payload, 'utf8');
-    }
     if (opts.json) {
       console.log(JSON.stringify(summary, null, 2));
     } else {
       console.log(formatUsageReport(summary, { source: adapter.mode }));
-      if (opts.writeSnapshot) {
-        console.log(`\nUpdated ${SNAPSHOT_REL}`);
-      }
     }
   } catch (err) {
     const msg = String(err?.message || err);

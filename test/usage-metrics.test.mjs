@@ -21,7 +21,6 @@ import { onRequest as onShortLink } from '../functions/p/[id].js';
 import { onRequest as onAiAnalyze } from '../functions/api/ai/analyze.js';
 import { buildPages } from '../scripts/build-pages.mjs';
 import { bindSqlLiterals, formatUsageReport, parseArgs } from '../scripts/usage-report.mjs';
-import { buildLandingStatCards } from '../site/site-lang.js';
 
 function createSqliteD1(sqlite) {
   return {
@@ -320,9 +319,8 @@ test('queryUsageSummary and buildPublicUsageSnapshot aggregate time windows and 
     bindSqlLiterals('SELECT * FROM t WHERE a = ?1 AND b = ?2', ['pharmacy_active', 12345]),
     "SELECT * FROM t WHERE a = 'pharmacy_active' AND b = 12345",
   );
-  assert.deepEqual(parseArgs(['--json', '--write-snapshot', '--days', '14', '--db', 'custom']), {
+  assert.deepEqual(parseArgs(['--json', '--days', '14', '--db', 'custom']), {
     json: true,
-    writeSnapshot: true,
     migrate: false,
     help: false,
     db: 'custom',
@@ -330,48 +328,15 @@ test('queryUsageSummary and buildPublicUsageSnapshot aggregate time windows and 
   });
 });
 
-test('buildLandingStatCards renders Day-1, pharmacy-only, and live cards across FR/EN', () => {
-  const dayOneFr = buildLandingStatCards(null, 'fr');
-  assert.equal(dayOneFr.cards.length, 4);
-  assert.equal(dayOneFr.cards[0].value, '56');
-  assert.equal(dayOneFr.note, null);
-  assert.equal(dayOneFr.cards.every((c) => c.live === false), true);
-
-  const phOnlyEn = buildLandingStatCards({
-    updatedAt: '2026-12-10T12:00:00.000Z',
-    pharmaciesActive30d: 4,
-    pharmaciesAllTime: 6,
-    patientSubmissionsTotal: 0,
-  }, 'en');
-  assert.equal(phOnlyEn.cards[0].value, '4');
-  assert.equal(phOnlyEn.cards[0].label, 'Active pharmacies');
-  assert.equal(phOnlyEn.cards[0].live, true);
-  assert.equal(phOnlyEn.cards[3].value, '0');
-  assert.match(phOnlyEn.note, /Privacy-preserving aggregate counts/);
-
-  const bothFr = buildLandingStatCards({
-    updatedAt: '2026-12-10T12:00:00.000Z',
-    pharmaciesActive30d: 1,
-    pharmaciesAllTime: 2,
-    patientSubmissionsTotal: 25,
-  }, 'fr');
-  assert.equal(bothFr.cards[0].value, '1');
-  assert.equal(bothFr.cards[0].label, 'Pharmacie active');
-  assert.equal(bothFr.cards[1].value, '25');
-  assert.equal(bothFr.cards[1].label, 'Demandes préparées');
-  assert.match(bothFr.note, /Mise à jour :/);
-});
-
-test('buildPages ships static /usage-snapshot.json outside _routes.json (zero Worker invocations)', async () => {
+test('buildPages ships clean landing page without usage-snapshot.json or usage routes', async () => {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'ps-usage-build-'));
   try {
     const outDir = path.join(tmp, 'dist');
     buildPages({ outDir });
-    const snapshot = JSON.parse(await fs.readFile(path.join(outDir, 'usage-snapshot.json'), 'utf8'));
-    assert.equal(snapshot.schemaVersion, 1);
-    assert.equal(typeof snapshot.pharmaciesActive30d, 'number');
+    await assert.rejects(fs.access(path.join(outDir, 'usage-snapshot.json')));
+    const indexHtml = await fs.readFile(path.join(outDir, 'index.html'), 'utf8');
+    assert.equal(indexHtml.includes('id="landing-stats"'), false);
     const routes = JSON.parse(await fs.readFile(path.join(outDir, '_routes.json'), 'utf8'));
-    assert.equal(routes.include.includes('/usage-snapshot.json'), false);
     assert.equal(routes.include.some((p) => p.includes('usage')), false);
   } finally {
     await fs.rm(tmp, { recursive: true, force: true });

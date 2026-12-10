@@ -15,7 +15,7 @@ const SHARED = {
 };
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml',
 };
 let statusMode = 'ok';
 const status = (overrides = {}) => ({ officialDocuments: 42, sourceSegments: 221, candidateCount: 42, proposals: 5, sharedClinicalReady: false, updatedAt: '2026-11-07T12:00:00.000Z', sourceVersion: 12, pipeline: { status: 'failed', lastCompletedAt: '2026-11-07T11:00:00.000Z', criticalStages: 2, degradedStages: 1, totalStages: 6 }, reviewedCoverage: { status: 'reported', total: 31, unknown: 31, reviewed: 0 }, independentSourceNeeds: 1, ...overrides });
@@ -232,9 +232,6 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     nav: [...document.querySelectorAll('header nav a')].map((a) => a.getAttribute('href')),
     choices: [...document.querySelectorAll('nav.entrances a')].map((a) => a.getAttribute('href')),
     inventory: document.querySelectorAll('.inventory, #count-documents, #status-message').length,
-    statsVisible: Boolean(document.getElementById('landing-stats'))
-      && document.getElementById('landing-stats').getBoundingClientRect().height > 0,
-    statCards: document.querySelectorAll('#landing-stats .landing-stat').length,
   }));
   check('landing header nav reaches the public pages without /agent.html',
     ['/patient.html', '/professionnel.html', '/documents.html'].every((href) => landing.nav.includes(href))
@@ -242,9 +239,6 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     landing.nav.join(','));
   check('landing has exactly two audience choices', landing.choices.join(',') === '/patient.html,/professionnel.html', landing.choices.join(','));
   check('landing shows no status inventory', landing.inventory === 0, String(landing.inventory));
-  check('landing shows compact 4-card stats strip without Worker calls',
-    landing.statsVisible && landing.statCards === 4,
-    JSON.stringify(landing));
   await context.close();
   for (const route of ['/patient.html', '/professionnel.html']) {
     const { context: pageContext, page: audiencePage } = await pageAt(1440, 900, route);
