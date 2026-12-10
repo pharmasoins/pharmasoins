@@ -208,7 +208,7 @@ export function validateDrugReferenceCatalog(doc) {
           pattern: DIN_RE,
         });
       }
-      if (entry.boxedWarnings !== undefined) {
+      if (entry.boxedWarnings !== undefined && entry.boxedWarnings !== null) {
         validateLocalized(entry.boxedWarnings, `${p}.boxedWarnings`, errors, { minLen: 2, maxLen: 600 });
       }
       if (entry.contraindications !== undefined) {
@@ -219,7 +219,11 @@ export function validateDrugReferenceCatalog(doc) {
           maxLen: 400,
         });
       }
-      validateLocalized(entry.renalHepaticDosing, `${p}.renalHepaticDosing`, errors, { minLen: 2, maxLen: 600 });
+      if (entry.renalHepaticDosing === undefined) {
+        errors.push(`${p}.renalHepaticDosing: required localized object or explicit null`);
+      } else if (entry.renalHepaticDosing !== null) {
+        validateLocalized(entry.renalHepaticDosing, `${p}.renalHepaticDosing`, errors, { minLen: 2, maxLen: 600 });
+      }
       if (entry.keyInteractions !== undefined) {
         validateLocalizedArray(entry.keyInteractions, `${p}.keyInteractions`, errors, {
           minItems: 0,
@@ -228,7 +232,14 @@ export function validateDrugReferenceCatalog(doc) {
           maxLen: 400,
         });
       }
-      validateLocalized(entry.pregnancyLactation, `${p}.pregnancyLactation`, errors, { minLen: 2, maxLen: 600 });
+      if (entry.pregnancyLactation === undefined) {
+        errors.push(`${p}.pregnancyLactation: required localized object or explicit null`);
+      } else if (entry.pregnancyLactation !== null) {
+        validateLocalized(entry.pregnancyLactation, `${p}.pregnancyLactation`, errors, { minLen: 2, maxLen: 600 });
+      }
+      if (entry.sourceQuote !== undefined && entry.sourceQuote !== null && (typeof entry.sourceQuote !== 'string' || entry.sourceQuote.trim().length < 2 || entry.sourceQuote.length > 240)) {
+        errors.push(`${p}.sourceQuote: optional quote must be 2..240 chars or null`);
+      }
 
       if (entry.relatedProtocolIds !== undefined) {
         validateStringArray(entry.relatedProtocolIds, `${p}.relatedProtocolIds`, errors, {
@@ -302,10 +313,16 @@ export function summarizeDrugReferenceCatalog(doc) {
   const entries = Array.isArray(doc?.entries) ? doc.entries : [];
   let withDins = 0;
   let totalDins = 0;
+  let entriesWithSourceQuote = 0;
+  const nullFieldCounts = { boxedWarnings: 0, renalHepaticDosing: 0, pregnancyLactation: 0 };
   for (const e of entries) {
     const dins = Array.isArray(e?.dpdSampleDins) ? e.dpdSampleDins : [];
     if (dins.length > 0) withDins += 1;
     totalDins += dins.length;
+    if (typeof e?.sourceQuote === 'string' && e.sourceQuote.trim()) entriesWithSourceQuote += 1;
+    if (e?.boxedWarnings === null) nullFieldCounts.boxedWarnings += 1;
+    if (e?.renalHepaticDosing === null) nullFieldCounts.renalHepaticDosing += 1;
+    if (e?.pregnancyLactation === null) nullFieldCounts.pregnancyLactation += 1;
   }
   return {
     id: doc?.id ?? null,
@@ -314,5 +331,7 @@ export function summarizeDrugReferenceCatalog(doc) {
     totalEntries: entries.length,
     entriesWithDins: withDins,
     totalDins,
+    entriesWithSourceQuote,
+    nullFieldCounts,
   };
 }

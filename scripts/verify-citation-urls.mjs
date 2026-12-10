@@ -34,6 +34,7 @@ export function collectCitationUrls({ root = ROOT, includeCatalog = true } = {})
   const guideDir = path.join(root, 'protocols', 'guidelines');
   const evidenceDir = path.join(root, 'protocols', 'clinical-evidence');
   const drugRefDir = path.join(root, 'protocols', 'drug-references');
+  const travelDestDir = path.join(root, 'protocols', 'travel-destinations');
 
   if (fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir).filter((f) => f.endsWith('.json')).sort();
@@ -92,6 +93,22 @@ export function collectCitationUrls({ root = ROOT, includeCatalog = true } = {})
         for (const cit of entry.citations ?? []) {
           const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
           addCitationSource(byUrl, cit?.url, `drugref:${catId}/${entryId}#${citId}`);
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(travelDestDir)) {
+    const files = fs.readdirSync(travelDestDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(travelDestDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-travel-destinations-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      for (const dest of catalog.destinations ?? []) {
+        const destId = typeof dest?.id === 'string' && dest.id.trim() ? dest.id.trim() : 'dest';
+        for (const cit of dest.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `traveldest:${catId}/${destId}#${citId}`);
         }
       }
     }

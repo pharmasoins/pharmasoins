@@ -31,7 +31,7 @@ test('owner staging tool is invisible and inaccessible to reader', async () => {
   };
   try {
     const reader = await call('test-reader', 'tools/list', {});
-    assert.deepEqual(reader.result.tools.map(t => t.name).sort(), ['get_billing_act', 'get_clinical_evidence', 'get_decision_tree', 'get_document', 'get_evidence', 'get_guideline', 'get_practice_question', 'get_professional_activity', 'get_protocol', 'graph_info', 'list_billing_acts', 'list_clinical_evidence', 'list_decision_trees', 'list_guidelines', 'list_practice_questions', 'list_professional_activities', 'list_topics', 'lookup_billing_code', 'lookup_drug_reference', 'search_catalog', 'search_evidence', 'search_graph', 'search_products', 'search_protocols', 'semantic_clinical_search']);
+    assert.deepEqual(reader.result.tools.map(t => t.name).sort(), ['get_billing_act', 'get_clinical_evidence', 'get_decision_tree', 'get_document', 'get_evidence', 'get_guideline', 'get_practice_question', 'get_professional_activity', 'get_protocol', 'graph_info', 'list_billing_acts', 'list_clinical_evidence', 'list_decision_trees', 'list_guidelines', 'list_practice_questions', 'list_professional_activities', 'list_topics', 'lookup_billing_code', 'lookup_drug_reference', 'lookup_travel_destination', 'search_catalog', 'search_evidence', 'search_graph', 'search_products', 'search_protocols', 'semantic_clinical_search']);
     const owner = await call('test-owner', 'tools/list', {});
     assert.ok(owner.result.tools.some(t => t.name === 'stage_source'));
     const denied = await call('test-reader', 'tools/call', { name: 'stage_source', arguments: { text: 'source', noPatientData: true } });

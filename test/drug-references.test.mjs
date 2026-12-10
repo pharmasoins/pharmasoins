@@ -135,6 +135,28 @@ test('validateDrugReferenceCatalog enforces DINs, 911/811, HTTPS, and PII guards
   });
   assert.equal(badAudit.ok, false);
   assert.match(badAudit.errors.join(' '), /unknown protocol/);
+
+  // Explicit null discipline: null allowed for boxedWarnings/renalHepaticDosing/pregnancyLactation, undefined rejected
+  const nullable = structuredClone(valid);
+  nullable.entries[0].boxedWarnings = null;
+  nullable.entries[0].renalHepaticDosing = null;
+  nullable.entries[0].pregnancyLactation = null;
+  nullable.entries[0].sourceQuote = 'Extended-spectrum penicillin with renal interval extension below 30 mL/min.';
+  assert.deepEqual(validateDrugReferenceCatalog(nullable), { ok: true, errors: [] });
+  const nullSummary = summarizeDrugReferenceCatalog(nullable);
+  assert.equal(nullSummary.entriesWithSourceQuote, 1);
+  assert.equal(nullSummary.nullFieldCounts.boxedWarnings, 1);
+  assert.equal(nullSummary.nullFieldCounts.renalHepaticDosing, 1);
+  assert.equal(nullSummary.nullFieldCounts.pregnancyLactation, 1);
+  const nullTriples = compileDrugReferencesToTriples(nullable).join('\n');
+  assert.equal(/boxedWarnings>/.test(nullTriples), false);
+  assert.equal(/renalHepaticDosing>/.test(nullTriples), false);
+  assert.equal(/pregnancyLactation>/.test(nullTriples), false);
+  assert.match(nullTriples, /sourceQuote>/);
+
+  const missingRenal = structuredClone(nullable);
+  delete missingRenal.entries[0].renalHepaticDosing;
+  assert.equal(validateDrugReferenceCatalog(missingRenal).ok, false);
 });
 
 test('compileDrugReferencesToTriples emits DrugReferenceEntry triples and compiles via compileAll', () => {

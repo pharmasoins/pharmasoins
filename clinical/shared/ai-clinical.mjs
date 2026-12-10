@@ -2057,6 +2057,12 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
       : ' Lorsque `dkgKnowledgeContext.drugReferences` est présent, vérifie les mises en garde encadrées, ajustements rénaux/hépatiques, interactions clés et précautions en grossesse/allaitement avec les monographies canadiennes officielles.';
   }
 
+  if (dkgContext?.promptBlock?.travelDestinations?.length) {
+    systemPrompt += scrubbed.locale === 'en'
+      ? ' When `dkgKnowledgeContext.travelDestinations` is present, account for country-specific malaria resistance/prophylaxis, Yellow Fever entry vs risk rules, altitude risks, and current GAC/PHAC/PIQ travel health notices.'
+      : ' Lorsque `dkgKnowledgeContext.travelDestinations` est présent, tiens compte des risques pays (résistance/prophylaxie du paludisme, exigence vs recommandation de fièvre jaune, altitude) et vérifie les avis santé-voyage à jour (Gouvernement du Canada / PIQ).';
+  }
+
   if (pl67DecisionTrees.length) {
     systemPrompt += scrubbed.locale === 'en'
       ? ' Follow `pl67DecisionTrees` step by step for `claimability`: separate PL 67 prescribing scope from billing eligibility, apply Article 6.2.4.1 exclusions, check Schedule II/III/unscheduled appropriateness vs Schedule I + named exception lists, route vaccination to Règle 42, respect concomitant R32+R38/R10 and R38 cessation gates, and note insured service at $0 when billing criteria are not met.'

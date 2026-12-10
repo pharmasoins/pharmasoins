@@ -33,6 +33,7 @@ export const EVIDENCE_CLINICAL_SCOPES = Object.freeze([
   'deprescribing',
   'vaccination',
   'sti-prevention',
+  'travel-health',
   'pediatrics-bill-67',
   'regulatory-scope',
 ]);
@@ -277,8 +278,8 @@ export function validateClinicalEvidencePack(doc) {
       if (typeof item.licence !== 'string' || item.licence.trim().length < 2 || item.licence.length > 120) {
         errors.push(`${p}.licence: must be a 2..120 char string`);
       }
-      if (item.sourceQuote !== undefined && (typeof item.sourceQuote !== 'string' || item.sourceQuote.trim().length < 2 || item.sourceQuote.length > 240)) {
-        errors.push(`${p}.sourceQuote: optional quote must be 2..240 chars`);
+      if (item.sourceQuote !== undefined && item.sourceQuote !== null && (typeof item.sourceQuote !== 'string' || item.sourceQuote.trim().length < 2 || item.sourceQuote.length > 240)) {
+        errors.push(`${p}.sourceQuote: optional quote must be 2..240 chars or null`);
       }
 
       if (!Array.isArray(item.citations) || item.citations.length < 1 || item.citations.length > 8) {

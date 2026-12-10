@@ -32,6 +32,7 @@ const EXPECTED_READ_TOOLS = [
   'list_clinical_evidence',
   'get_clinical_evidence',
   'lookup_drug_reference',
+  'lookup_travel_destination',
   'list_decision_trees',
   'get_decision_tree',
   'semantic_clinical_search',
@@ -71,7 +72,7 @@ test('all MCP example JSON files match their target client config shapes without
   assert.match(spec._note || '', /pseudoconfig/i);
 });
 
-test('docs/mcp-ai-harnesses.md documents all 25 tools, fork env vars, rate limits, and embeds no secrets', () => {
+test('docs/mcp-ai-harnesses.md documents all 26 tools, fork env vars, rate limits, and embeds no secrets', () => {
   const guide = fs.readFileSync(GUIDE_PATH, 'utf8');
   assert.equal(SECRET_PATTERN.test(guide), false, 'MCP guide must not contain real tokens or secrets');
   assert.ok(guide.includes(MCP_URL));

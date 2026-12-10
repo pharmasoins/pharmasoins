@@ -1,0 +1,1422 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "travel-vaccines-piq-gci",
+  "title": {
+    "fr": "Vaccination des voyageurs : repères du PIQ et du Guide canadien d'immunisation",
+    "en": "Travel vaccination: reference points from the PIQ and the Canadian Immunization Guide"
+  },
+  "description": {
+    "fr": "Fiche de soutien sur la vaccination pré-voyage au Québec, construite à partir du Protocole d'immunisation du Québec et du Guide canadien d'immunisation. Elle couvre le moment de la consultation, les calendriers accélérés et les principaux vaccins de voyage : hépatites A et B, typhoïde, choléra, fièvre jaune, rage, encéphalite japonaise, chikungunya, méningocoque et poliomyélite.",
+    "en": "Practice support sheet on pre-travel vaccination in Quebec, built from the Quebec Immunization Protocol and the Canadian Immunization Guide. It covers consultation timing, accelerated schedules, and the main travel vaccines: hepatitis A and B, typhoid, cholera, yellow fever, rabies, Japanese encephalitis, chikungunya, meningococcal disease, and polio."
+  },
+  "disclaimer": {
+    "fr": "Document de soutien produit par curation automatisée et non vérifié par un pharmacien. Un pharmacien doit confirmer chaque énoncé, l'indication, la posologie et l'admissibilité dans les sources officielles avant toute décision clinique. En cas d'urgence médicale, composez le 911. Pour une orientation ou un avis infirmier, composez le 811 (Info-Santé).",
+    "en": "Practice support document produced by automated curation and not verified by a pharmacist. A pharmacist must confirm every statement, indication, dose, and eligibility criterion against official sources before any clinical decision. In a medical emergency, call 911. For nursing guidance, call 811 (Info-Santé)."
+  },
+  "jurisdiction": "QC",
+  "effectiveDate": "2026-12-10",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Rédaction originale en français et en anglais à partir de pages publiques du MSSS et de l'ASPC. Les citations sont de courts extraits balisés; les résumés ont été comparés au corpus par shingles de 12 mots. Chaque URL citée a été récupérée en HTTPS avant l'écriture.",
+    "lastReviewedAt": "2026-12-10",
+    "sourceAuthority": "Ministère de la Santé et des Services sociaux du Québec; Agence de la santé publique du Canada",
+    "sourceUrls": [
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/vaccination-des-voyageurs/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-responsabilites-professionnelles-et-legales/habilitation-a-administrer-des-produits-immunisants/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hepatite-a-ha/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hb-vaccin-contre-l-hepatite-b/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hahb-vaccin-contre-l-hepatite-a-et-l-hepatite-b/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/ha-typh-i-vaccin-injectable-contre-l-hepatite-a-et-la-typhoide/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/typh-i-vaccin-injectable-contre-la-typhoide/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/typh-o-vaccin-oral-contre-la-typhoide/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/cholera-et-la-diarrhee-a-ecet-chol-ecol-o/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/fj-vaccin-contre-la-fievre-jaune/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/rage-vaccin-contre-la-rage/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/encephalite-japonaise-ej/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/chikungunya-chik/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-c-acwy-vaccin-conjugue-quadrivalent-contre-le-meningocoque/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vpi-vaccin-inactive-contre-la-poliomyelite/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/grossesse/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunodepression/",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-3-vaccination-populations-particulieres/page-9-immunisation-voyageurs.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-6-vaccin-contre-hepatite-a.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-7-vaccin-contre-hepatite-b.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-23-vaccin-contre-typhoide.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-3-vaccin-contre-cholera-diarrhee-voyageur-escherichia-coli-enterotoxinogene.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-25-vaccin-contre-fievre-jaune.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-18-vaccin-contre-rage.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-11-vaccin-contre-encephalite-japonaise.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-13-vaccin-contre-meningocoque.html",
+      "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-17-vaccin-contre-poliomyelite.html"
+    ]
+  },
+  "items": [
+    {
+      "id": "tv-piq-pretravel-timing",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Consulter une clinique santé-voyage deux à trois mois avant le départ",
+        "en": "Booking a travel-health visit two to three months before departure"
+      },
+      "summary": {
+        "fr": "Le PIQ conseille au voyageur de rencontrer un professionnel ou une clinique spécialisée environ deux à trois mois avant le départ. Cet intervalle laisse le temps de terminer les séries vaccinales et de revoir le statut immunitaire. Une consultation tardive demeure pertinente, mais elle réduit les choix de calendrier.",
+        "en": "The PIQ advises travellers to meet a clinician or a specialised travel clinic roughly two to three months before departure. That window allows vaccine series to be completed and the immunization record to be reviewed. A late consultation is still worthwhile, but it narrows the scheduling choices."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Fixer la rencontre assez tôt pour respecter les intervalles entre les doses.",
+          "en": "Book early enough to respect the intervals between doses."
+        },
+        {
+          "fr": "Mettre à jour les vaccins du calendrier régulier pendant la même visite.",
+          "en": "Update routine-schedule vaccines during the same visit."
+        },
+        {
+          "fr": "Ne pas renoncer à la consultation parce que le départ est proche.",
+          "en": "Do not skip the consultation just because departure is close."
+        }
+      ],
+      "conditions": [
+        "vaccination pré-voyage",
+        "consultation santé-voyage",
+        "calendrier vaccinal",
+        "statut immunitaire"
+      ],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme",
+        "pl41-diarrhee-voyageur"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2019-09-27",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Il y a lieu pour le voyageur à l’étranger de consulter un professionnel de la santé ou une clinique santé-voyage idéalement 2 ou 3 mois avant son départ afin d’avoir suffisamment de temps pour terminer les calendriers de vaccination.",
+      "citations": [
+        {
+          "id": "piq-voyageurs",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Vaccination des voyageurs",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/vaccination-des-voyageurs/",
+          "publishedDate": "2019-09-27"
+        }
+      ]
+    },
+    {
+      "id": "tv-gci-pretravel-window",
+      "sourceId": "gci-phac",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Le GCI situe la consultation idéale quatre à six semaines avant le départ",
+        "en": "The GCI places the ideal consultation four to six weeks before departure"
+      },
+      "summary": {
+        "fr": "La guidance fédérale recommande une rencontre entre quatre et six semaines avant le voyage. Ce délai permet d'appliquer le calendrier optimal; si le départ est imminent, il faut consulter les schémas accélérés propres à chaque vaccin. La consultation précoce sert aussi à évaluer les risques selon l'itinéraire, la durée et les activités prévues.",
+        "en": "Federal guidance recommends a visit four to six weeks before travel. That lead time supports the optimal schedule; when departure is imminent, the accelerated options in each vaccine chapter should be consulted. An early visit also allows risk assessment based on itinerary, duration, and planned activities."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Distinguer le calendrier optimal du schéma accéléré.",
+          "en": "Distinguish the optimal schedule from the accelerated option."
+        },
+        {
+          "fr": "Consulter le chapitre du vaccin concerné lorsque le départ est rapproché.",
+          "en": "Check the relevant vaccine chapter when departure is near."
+        },
+        {
+          "fr": "Personnaliser selon la destination, la durée et les comorbidités.",
+          "en": "Tailor the plan to destination, duration, and comorbidities."
+        }
+      ],
+      "conditions": [
+        "vaccination pré-voyage",
+        "calendrier accéléré",
+        "évaluation du risque",
+        "médecine des voyages"
+      ],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-30",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 180,
+      "licence": "Agence de la santé publique du Canada – contenu public, mention de la source",
+      "sourceQuote": "Les intéressés devraient consulter un fournisseur de soins de santé ou une clinique santé-voyage le plus tôt possible, idéalement de 4 à 6 semaines au moins avant le voyage",
+      "citations": [
+        {
+          "id": "gci-voyageurs",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Immunisation des voyageurs",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-3-vaccination-populations-particulieres/page-9-immunisation-voyageurs.html",
+          "publishedDate": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-pharmacist-immunization-scope",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Champ de pratique : le pharmacien peut initier et administrer les vaccins prévus au PIQ",
+        "en": "Scope of practice: pharmacists may initiate and administer vaccines listed in the PIQ"
+      },
+      "summary": {
+        "fr": "Le PIQ classe les pharmaciens parmi les professionnels habilités. Ils peuvent amorcer l'immunisation et l'effectuer de façon autonome ou sur ordonnance pour les vaccins inscrits au PIQ, qu'ils soient gratuits, recommandés ou autorisés. Cette habilitation repose notamment sur la Loi sur la pharmacie, les règlements professionnels applicables et le cadre du PIQ; la rémunération relève séparément des ententes RAMQ. Elle exige toujours d'évaluer les contre-indications, d'obtenir le consentement et de consigner l'acte.",
+        "en": "The PIQ lists pharmacists among authorized professionals. They may initiate and administer vaccines included in the PIQ independently or by prescription, whether publicly funded, recommended, or permitted. Professional authority stems from Quebec's Pharmacy Act, applicable professional regulations, and the PIQ framework; RAMQ remuneration is governed separately. Pharmacists must still screen contraindications, obtain consent, and document the act."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier le produit et le calendrier avant de prescrire ou d'administrer.",
+          "en": "Check the product and schedule before prescribing or administering."
+        },
+        {
+          "fr": "Consigner l'évaluation, le consentement et les renseignements sur le lot.",
+          "en": "Document the assessment, consent, and lot information."
+        },
+        {
+          "fr": "Référer lorsque la situation dépasse le cadre prévu.",
+          "en": "Refer when the situation falls outside the established framework."
+        }
+      ],
+      "conditions": [
+        "champ de pratique",
+        "pharmacien",
+        "habilitation vaccinale",
+        "immunisation",
+        "consentement"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-04-02",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Les professionnels habilités peuvent procéder à l’immunisation de façon autonome ou sur ordonnance pour les produits qui sont inclus dans le PIQ, qu’ils soient gratuits, recommandés ou autorisés.",
+      "citations": [
+        {
+          "id": "piq-habilitation",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Habilitation à administrer des produits immunisants",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-responsabilites-professionnelles-et-legales/habilitation-a-administrer-des-produits-immunisants/",
+          "publishedDate": "2026-04-02"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-hepatitis-a-schedule",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Hépatite A : deux doses espacées et une dose complète avant le départ",
+        "en": "Hepatitis A: two spaced doses and a full adult dose before departure"
+      },
+      "summary": {
+        "fr": "Chez l'adulte, la primovaccination contre le VHA comporte deux doses, avec un intervalle habituel de six à douze mois et un minimum de cinq mois. Pour une protection pré-voyage, il faut administrer la dose adulte complète avant le départ. Les nourrissons de moins de six mois et les personnes chez qui le vaccin est contre-indiqué peuvent recevoir des immunoglobulines; les personnes immunodéprimées ou infectées par le VIH peuvent recevoir les deux.",
+        "en": "In adults, hepatitis A primary vaccination uses two doses, usually six to twelve months apart with a minimum of five months. For pre-travel protection, the full adult dose must be given before departure. Infants under six months and people for whom the vaccine is contraindicated may receive immune globulin; immunocompromised or HIV-positive travellers may receive both."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas fractionner la dose adulte à l'approche du voyage.",
+          "en": "Do not split the adult dose as departure approaches."
+        },
+        {
+          "fr": "Prévoir la deuxième dose même après le retour.",
+          "en": "Plan the second dose even after return."
+        },
+        {
+          "fr": "Envisager les immunoglobulines si le vaccin ne peut pas être donné.",
+          "en": "Consider immune globulin when the vaccine cannot be given."
+        }
+      ],
+      "conditions": [
+        "hépatite A",
+        "VHA",
+        "immunoglobulines",
+        "voyageur",
+        "prévention"
+      ],
+      "medications": [
+        "Avaxim",
+        "Havrix",
+        "Vaqta"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-06-30",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Les Ig remplaceront le vaccin HA pour les nourrissons âgés de moins de 6 mois et pour les personnes chez qui le vaccin est contre-indiqué.",
+      "citations": [
+        {
+          "id": "piq-ha",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – HA : vaccin contre l'hépatite A",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hepatite-a-ha/",
+          "publishedDate": "2026-06-30"
+        },
+        {
+          "id": "gci-ha",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre l'hépatite A",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-6-vaccin-contre-hepatite-a.html",
+          "publishedDate": "2026-03-25"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-hepatitis-b-start-series",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Hépatite B : commencer la série même si le départ est proche",
+        "en": "Hepatitis B: start the series even when departure is close"
+      },
+      "summary": {
+        "fr": "Le vaccin contre le VHB est offert aux voyageurs non protégés, surtout dans les régions endémiques ou lors de contacts avec du sang ou de contacts sexuels. Lorsque le temps manque pour finir la série, il vaut mieux l'amorcer que de renoncer : les doses restantes seront complétées plus tard. Des schémas accélérés existent pour certains adultes à risque élevé.",
+        "en": "Hepatitis B vaccine is offered to unprotected travellers, especially in endemic regions or when blood or sexual contact is expected. When there is not enough time to finish the series, starting it is better than deferring it: remaining doses can be completed later. Accelerated schedules exist for some high-risk adults."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Repérer les voyageurs non immunisés avant le départ.",
+          "en": "Identify non-immune travellers before departure."
+        },
+        {
+          "fr": "Amorcer la série sans attendre un calendrier parfait.",
+          "en": "Start the series without waiting for a perfect schedule."
+        },
+        {
+          "fr": "Planifier la suite au retour.",
+          "en": "Plan the remaining doses for after return."
+        }
+      ],
+      "conditions": [
+        "hépatite B",
+        "VHB",
+        "voyageur",
+        "série vaccinale",
+        "endémicité"
+      ],
+      "medications": [
+        "Engerix-B",
+        "Recombivax HB"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "il est fortement recommandé de commencer la vaccination contre l’hépatite B si celle-ci est indiquée.",
+      "citations": [
+        {
+          "id": "piq-hb",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – HB : vaccin contre l'hépatite B",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hb-vaccin-contre-l-hepatite-b/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "gci-hb",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre l'hépatite B",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-7-vaccin-contre-hepatite-b.html",
+          "publishedDate": "2026-11-02"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-hahb-accelerated",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Twinrix : calendrier standard ou schéma accéléré 0-7-21 jours puis 12 mois",
+        "en": "Twinrix: standard schedule or accelerated 0-7-21 days then 12 months"
+      },
+      "summary": {
+        "fr": "Le vaccin combiné HAHB convient aux personnes qui ont besoin d'une protection contre les deux hépatites. Chez l'adulte, le calendrier habituel comporte trois doses, à 0, 1 et 6 mois. Pour un voyageur adulte à haut risque de VHB qui part en moins de quatre semaines, un schéma homologué de quatre doses à 0, 7, 21 jours et 12 mois accélère l'apparition des anti-HBs. Si le départ est dans moins de 21 jours, au moins deux doses de Twinrix aux jours 0 et 7 peuvent assurer la couverture contre le VHA.",
+        "en": "The combined HAHB vaccine suits people who need protection against both hepatitis viruses. In adults, the usual schedule has three doses at 0, 1, and 6 months. For an adult traveller at high risk of hepatitis B who leaves in less than four weeks, a licensed four-dose schedule at 0, 7, and 21 days plus 12 months speeds anti-HBs appearance. If departure is in less than 21 days, at least two Twinrix doses on days 0 and 7 can provide hepatitis A coverage."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Le schéma accéléré cible le VHB et ne convient pas à tous les voyageurs.",
+          "en": "The accelerated schedule targets hepatitis B and does not suit every traveller."
+        },
+        {
+          "fr": "Respecter le rappel à 12 mois.",
+          "en": "Respect the 12-month booster."
+        },
+        {
+          "fr": "Adapter la posologie et le nombre de doses à l'âge.",
+          "en": "Adjust dose volume and number of doses to age."
+        }
+      ],
+      "conditions": [
+        "hépatite A",
+        "hépatite B",
+        "vaccin combiné",
+        "Twinrix",
+        "calendrier accéléré"
+      ],
+      "medications": [
+        "Twinrix"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-09-24",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Afin de permettre l’apparition plus rapide des anti-HBs, un calendrier à 4 doses, administrées à 0, 7, 21 jours et 12 mois, est homologué pour les voyageurs adultes à risque élevé d’hépatite B dont le départ est dans moins de 4 semaines.",
+      "citations": [
+        {
+          "id": "piq-hahb",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – HAHB : vaccin contre l'hépatite A et l'hépatite B",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hahb-vaccin-contre-l-hepatite-a-et-l-hepatite-b/",
+          "publishedDate": "2026-09-24"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-hahb-avoid-low-responders",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Quand éviter le vaccin combiné HAHB",
+        "en": "When to avoid the combined HAHB vaccine"
+      },
+      "summary": {
+        "fr": "Le vaccin combiné n'est pas le choix à privilégier lorsque la réponse immunitaire risque d'être faible. Le PIQ mentionne les personnes immunodéprimées, celles qui vivent avec le VIH, les personnes atteintes d'une maladie hépatique ou rénale chronique, les personnes dialysées ou en attente de dialyse, ainsi que certaines personnes qui consomment des drogues dures dans des conditions précaires. Ces situations justifient plutôt les vaccins monovalents HA et HB aux posologies prévues.",
+        "en": "The combined vaccine is not the preferred choice when immune response may be weak. The PIQ names immunocompromised people, those living with HIV, people with chronic liver or kidney disease, those on or awaiting dialysis, and some people who use hard drugs in precarious conditions. These situations call instead for monovalent hepatitis A and B vaccines at their recommended doses."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier le statut immunitaire avant de choisir le combiné.",
+          "en": "Check immune status before choosing the combination."
+        },
+        {
+          "fr": "Passer aux monovalents si la réponse est incertaine.",
+          "en": "Switch to monovalent products when response is uncertain."
+        },
+        {
+          "fr": "Ne pas retarder la protection sous prétexte de simplifier le schéma.",
+          "en": "Do not delay protection merely to simplify the schedule."
+        }
+      ],
+      "conditions": [
+        "immunodépression",
+        "VIH",
+        "maladie rénale",
+        "maladie hépatique",
+        "vaccin combiné"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-09-24",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Afin de maximiser la réponse immunitaire, ne pas utiliser le vaccin combiné HAHB pour les personnes",
+      "citations": [
+        {
+          "id": "piq-hahb",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – HAHB : vaccin contre l'hépatite A et l'hépatite B",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hahb-vaccin-contre-l-hepatite-a-et-l-hepatite-b/",
+          "publishedDate": "2026-09-24"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-ha-typh-i-withdrawn",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Vivaxim (HA-Typh-I) n'est plus offert au Canada",
+        "en": "Vivaxim (HA-Typh-I) is no longer available in Canada"
+      },
+      "summary": {
+        "fr": "Le vaccin combiné injectable contre l'hépatite A et la typhoïde, Vivaxim, a fait l'objet d'un avis de retrait du marché canadien en avril 2023. Il était autorisé chez les voyageurs de 15 ans et plus et nécessitait une revaccination contre la typhoïde après trois ans lorsque le risque persistait. Aujourd'hui, la protection combinée doit être reconstituée avec des produits distincts selon les indications.",
+        "en": "The injectable combination vaccine against hepatitis A and typhoid, Vivaxim, was the subject of a Canadian market withdrawal notice in April 2023. It was authorized for travellers aged 15 years and older and required typhoid revaccination after three years when risk persisted. Today, combined protection must be rebuilt with separate products according to the indications."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas prescrire Vivaxim comme s'il était encore disponible.",
+          "en": "Do not prescribe Vivaxim as though it were still available."
+        },
+        {
+          "fr": "Vérifier les stocks et les alternatives monovalentes.",
+          "en": "Check stock and monovalent alternatives."
+        },
+        {
+          "fr": "Réévaluer la nécessité d'une protection contre la typhoïde.",
+          "en": "Reassess the need for typhoid protection."
+        }
+      ],
+      "conditions": [
+        "hépatite A",
+        "typhoïde",
+        "Vivaxim",
+        "retrait du marché",
+        "voyageur"
+      ],
+      "medications": [
+        "Vivaxim",
+        "Avaxim",
+        "Typhim Vi"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [],
+      "publishedDate": "2023-04-20",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Ce vaccin n’est plus disponible au Canada.",
+      "citations": [
+        {
+          "id": "piq-ha-typh-i",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – HA-Typh-I : vaccin injectable contre l'hépatite A et la typhoïde",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/ha-typh-i-vaccin-injectable-contre-l-hepatite-a-et-la-typhoide/",
+          "publishedDate": "2023-04-20"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-typhoid-injectable",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Typhoïde injectable : une dose dès 2 ans, rappel tous les trois ans",
+        "en": "Injectable typhoid: one dose from age 2, booster every three years"
+      },
+      "summary": {
+        "fr": "Le vaccin polysaccharidique Typh-I s'administre en une dose intramusculaire de 0,5 ml à partir de l'âge de deux ans. La protection estimée dure environ trois ans, ce qui justifie une revaccination si le risque demeure. L'immunogénicité est insuffisante avant deux ans, et l'efficacité clinique rapportée chez les voyageurs reste modeste.",
+        "en": "The Typh-I polysaccharide vaccine is given as a single 0.5 mL intramuscular dose from age two. Estimated protection lasts about three years, supporting revaccination if risk continues. Immunogenicity is insufficient before age two, and reported clinical efficacy in travellers remains modest."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Choisir Typh-I lorsque le voyageur a deux ans ou plus.",
+          "en": "Choose Typh-I when the traveller is two years or older."
+        },
+        {
+          "fr": "Planifier le rappel à trois ans si le risque persiste.",
+          "en": "Plan a booster at three years if risk persists."
+        },
+        {
+          "fr": "Ne pas compter sur ce vaccin comme seule mesure.",
+          "en": "Do not rely on this vaccine as the only measure."
+        }
+      ],
+      "conditions": [
+        "typhoïde",
+        "Typh-I",
+        "vaccin injectable",
+        "voyageur",
+        "rappel"
+      ],
+      "medications": [
+        "Typhim Vi"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2018-11-02",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "L’administration de 1 dose de vaccin entraîne une séroconversion chez au moins 60 % des vaccinés après 1 semaine et chez 93 % des vaccinés après 1 mois.",
+      "citations": [
+        {
+          "id": "piq-typh-i",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Typh-I : vaccin injectable contre la typhoïde",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/typh-i-vaccin-injectable-contre-la-typhoide/",
+          "publishedDate": "2018-11-02"
+        },
+        {
+          "id": "gci-typhoid",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre la typhoïde",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-23-vaccin-contre-typhoide.html",
+          "publishedDate": "2025-10-15"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-typhoid-oral-spacing",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Typhoïde orale : quatre capsules et des intervalles à surveiller",
+        "en": "Oral typhoid: four capsules and intervals to watch"
+      },
+      "summary": {
+        "fr": "Le vaccin oral vivant Typh-O (Vivotif) est autorisé dès cinq ans et comprend quatre capsules prises aux jours 1, 3, 5 et 7. La série doit être terminée au moins une semaine avant l'exposition. Il faut respecter 72 heures entre la dernière capsule et un antibiotique actif contre Salmonella typhi, 8 heures avec Dukoral et 2 heures avec Vaxchora. La méfloquine, la chloroquine et l'atovaquone-proguanil ne demandent pas d'espacement particulier selon le PIQ.",
+        "en": "The live oral Typh-O vaccine (Vivotif) is authorized from age five and consists of four capsules taken on days 1, 3, 5, and 7. The series must finish at least one week before exposure. Respect at least 72 hours between the last capsule and an active antibacterial, 8 hours with Dukoral, and 2 hours with Vaxchora. Mefloquine, chloroquine, and atovaquone-proguanil require no special spacing per the PIQ."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier les antibiotiques et le Dukoral avant de planifier les capsules.",
+          "en": "Check antibiotics and Dukoral before scheduling the capsules."
+        },
+        {
+          "fr": "Éviter ce vaccin chez les personnes immunodéprimées.",
+          "en": "Avoid this vaccine in immunocompromised people."
+        },
+        {
+          "fr": "Reprendre la série au complet si l'intervalle entre deux capsules atteint 8 jours ou plus.",
+          "en": "Restart the series if the interval between capsules is 8 days or more."
+        }
+      ],
+      "conditions": [
+        "typhoïde",
+        "Typh-O",
+        "Vivotif",
+        "antibiotiques",
+        "paludisme"
+      ],
+      "medications": [
+        "Vivotif",
+        "Dukoral",
+        "Malarone"
+      ],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-paludisme"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin"
+      ],
+      "publishedDate": "2024-10-01",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Le vaccin ne doit pas être administré aux personnes qui reçoivent des antibiotiques, par exemple la doxycycline",
+      "citations": [
+        {
+          "id": "piq-typh-o",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Typh-O : vaccin oral contre la typhoïde",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/typh-o-vaccin-oral-contre-la-typhoide/",
+          "publishedDate": "2024-10-01"
+        },
+        {
+          "id": "gci-typhoid",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre la typhoïde",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-23-vaccin-contre-typhoide.html",
+          "publishedDate": "2025-10-15"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-cholera-etec-dukoral",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Choléra et ECET : un rôle ciblé pour Dukoral",
+        "en": "Cholera and ETEC: a targeted role for Dukoral"
+      },
+      "summary": {
+        "fr": "Le vaccin oral Dukoral protège contre le choléra et peut réduire la diarrhée attribuable à ECET. Le PIQ et le GCI le réservent aux voyageurs à risque élevé, notamment ceux qui travaillent dans des conditions sanitaires précaires en zone cholérique. La protection contre le choléra dure environ deux ans chez les six ans et plus, alors que l'effet contre ECET est court, environ trois mois. Le vaccin ne remplace pas les précautions alimentaires et hydriques.",
+        "en": "The oral Dukoral vaccine protects against cholera and may reduce diarrhea caused by ETEC. The PIQ and GCI reserve it for high-risk travellers, particularly those working in poor sanitary conditions in cholera-endemic areas. Cholera protection lasts about two years in people aged six and older, while the ETEC effect is short, about three months. The vaccine does not replace food and water precautions."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas utiliser Dukoral comme prévention systématique de la diarrhée du voyageur.",
+          "en": "Do not use Dukoral as routine prevention of traveller's diarrhea."
+        },
+        {
+          "fr": "Cibler les personnes réellement exposées au choléra.",
+          "en": "Target people with genuine cholera exposure."
+        },
+        {
+          "fr": "Rappeler que l'hygiène reste la mesure principale.",
+          "en": "Remind travellers that hygiene remains the main measure."
+        }
+      ],
+      "conditions": [
+        "choléra",
+        "ECET",
+        "diarrhée du voyageur",
+        "Dukoral",
+        "hygiène"
+      ],
+      "medications": [
+        "Dukoral"
+      ],
+      "relatedProtocolIds": [
+        "pl41-diarrhee-voyageur"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin"
+      ],
+      "publishedDate": "2025-04-03",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Les avantages du vaccin contre le choléra et la diarrhée du voyageur sont limités; son administration n’est donc pas recommandée de façon systématique, sauf pour voyageurs considérés à haut risque.",
+      "citations": [
+        {
+          "id": "piq-chol-ecol-o",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Chol-Ecol-O : vaccin oral contre le choléra et la diarrhée à ECET",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/cholera-et-la-diarrhee-a-ecet-chol-ecol-o/",
+          "publishedDate": "2025-04-03"
+        },
+        {
+          "id": "gci-cholera",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre le choléra et la diarrhée du voyageur due à ECET",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-3-vaccin-contre-cholera-diarrhee-voyageur-escherichia-coli-enterotoxinogene.html",
+          "publishedDate": "2024-09-13"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-yellow-fever-age-risk",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Fièvre jaune : prudence après 60 ans",
+        "en": "Yellow fever: caution after age 60"
+      },
+      "summary": {
+        "fr": "Le vaccin vivant contre la fièvre jaune peut entraîner des effets indésirables graves, plus fréquents chez les personnes âgées. Chez les 60 ans et plus, surtout lors d'une première vaccination, le PIQ demande une évaluation individuelle du rapport bénéfices-risques. La décision tient compte du risque réel d'exposition, des exigences du pays visité et des comorbidités.",
+        "en": "The live yellow fever vaccine can cause serious adverse events, which are more frequent in older people. At age 60 and above, especially for a first vaccination, the PIQ requires an individual benefit-risk assessment. The decision considers actual exposure risk, the destination country's requirements, and comorbidities."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas vacciner automatiquement uniquement pour obtenir un tampon de passeport.",
+          "en": "Do not vaccinate automatically just to obtain a passport stamp."
+        },
+        {
+          "fr": "Documenter l'évaluation bénéfices-risques.",
+          "en": "Document the benefit-risk assessment."
+        },
+        {
+          "fr": "Envisager un certificat de contre-indication si le risque médical l'emporte.",
+          "en": "Consider a medical contraindication certificate when medical risk prevails."
+        }
+      ],
+      "conditions": [
+        "fièvre jaune",
+        "vaccin vivant",
+        "60 ans et plus",
+        "bénéfices-risques",
+        "voyageur"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-04-30",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "La vaccination des personnes âgées de 60 ans et plus, surtout s’il s’agit d’une primovaccination, doit se faire après une évaluation soignée des risques et des bénéfices par le vaccinateur.",
+      "citations": [
+        {
+          "id": "piq-fj",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – FJ : vaccin contre la fièvre jaune",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/fj-vaccin-contre-la-fievre-jaune/",
+          "publishedDate": "2026-04-30"
+        },
+        {
+          "id": "gci-yellow-fever",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre la fièvre jaune",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-25-vaccin-contre-fievre-jaune.html",
+          "publishedDate": "2026-04-15"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-yellow-fever-certificate-validity",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Fièvre jaune : certificat valide dix jours après la primo-vaccination",
+        "en": "Yellow fever: certificate valid ten days after primary vaccination"
+      },
+      "summary": {
+        "fr": "Le certificat international devient valide dix jours après la première dose contre la fièvre jaune. Depuis l'amendement au Règlement sanitaire international entré en vigueur en juillet 2016, sa validité est reconnue à vie et les rappels ne sont plus exigés comme condition d'entrée. Une dose de rappel reste toutefois indiquée si la première dose a été reçue au 3e trimestre de grossesse, avant une greffe de cellules souches hématopoïétiques ou lors d'une immunodépression (incluant le VIH).",
+        "en": "The international certificate becomes valid ten days after the first yellow fever vaccine dose. Under the International Health Regulations amendment effective July 2016, validity is recognized for life and routine entry boosters are no longer required. A booster remains indicated when the first dose was given during the third trimester of pregnancy, prior to hematopoietic stem cell transplantation, or during immunosuppression (including HIV)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Calculer la date de validité avant de réserver le vol.",
+          "en": "Calculate the validity date before booking the flight."
+        },
+        {
+          "fr": "Ne pas promettre une validité immédiate le jour de l'injection.",
+          "en": "Do not promise immediate validity on the day of injection."
+        },
+        {
+          "fr": "Vérifier les exigences du pays, y compris les escales.",
+          "en": "Check the country's requirements, including layovers."
+        }
+      ],
+      "conditions": [
+        "fièvre jaune",
+        "certificat international",
+        "RSI",
+        "validité à vie",
+        "voyageur"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-04-30",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Pour les personnes recevant le vaccin pour la 1 re fois, le Certificat international de vaccination ou de prophylaxie est valide à partir du 10 e jour après la vaccination contre la fièvre jaune.",
+      "citations": [
+        {
+          "id": "piq-fj",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – FJ : vaccin contre la fièvre jaune",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/fj-vaccin-contre-la-fievre-jaune/",
+          "publishedDate": "2026-04-30"
+        },
+        {
+          "id": "gci-yellow-fever",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre la fièvre jaune",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-25-vaccin-contre-fievre-jaune.html",
+          "publishedDate": "2026-04-15"
+        }
+      ]
+    },
+    {
+      "id": "tv-gci-yellow-fever-designated-centres",
+      "sourceId": "gci-phac",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Fièvre jaune : vaccination seulement en centre désigné",
+        "en": "Yellow fever: vaccination only at designated centres"
+      },
+      "summary": {
+        "fr": "Au Canada, le vaccin contre la fièvre jaune est distribué uniquement aux centres désignés par l'Agence de la santé publique du Canada. Ces centres peuvent délivrer le certificat international ou, en cas de contre-indication, le certificat médical d'exemption. Un pharmacien qui n'exerce pas dans un centre désigné ne peut donc pas administrer ce vaccin; son rôle est de vérifier l'indication, de référer au centre approprié et de consigner la démarche.",
+        "en": "In Canada, yellow fever vaccine is distributed only to centres designated by the Public Health Agency of Canada. These centres can issue the international certificate or, when vaccination is contraindicated, the medical exemption certificate. A pharmacist who does not practise in a designated centre therefore cannot administer this vaccine; the role is to confirm the indication, refer to the appropriate centre, and document the process."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Confirmer la désignation du centre avant de diriger le voyageur.",
+          "en": "Confirm the centre's designation before directing the traveller."
+        },
+        {
+          "fr": "Référer tôt, car la validité commence dix jours après la dose.",
+          "en": "Refer early, because validity starts ten days after the dose."
+        },
+        {
+          "fr": "Consigner l'indication, la référence et les documents remis.",
+          "en": "Document the indication, referral, and documents provided."
+        }
+      ],
+      "conditions": [
+        "fièvre jaune",
+        "centre désigné",
+        "ASPC",
+        "référence",
+        "certificat"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "demande-consultation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-04-15",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Agence de la santé publique du Canada – contenu public, mention de la source",
+      "sourceQuote": "Au Canada, le vaccin contre la FJ n’est disponible que dans les centres de vaccination contre la FJ désignés par l’Agence de la santé publique du Canada (ASPC).",
+      "citations": [
+        {
+          "id": "gci-yellow-fever",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre la fièvre jaune",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-25-vaccin-contre-fievre-jaune.html",
+          "publishedDate": "2026-04-15"
+        },
+        {
+          "id": "piq-fj",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – FJ : vaccin contre la fièvre jaune",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/fj-vaccin-contre-la-fievre-jaune/",
+          "publishedDate": "2026-04-30"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-rabies-prep-pep",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Rage : la prophylaxie préexposition ne remplace pas la prise en charge post-exposition",
+        "en": "Rabies: pre-exposure prophylaxis does not replace post-exposure care"
+      },
+      "summary": {
+        "fr": "La vaccination préexposition contre la rage simplifie la conduite après une morsure : elle réduit le nombre de doses et évite les immunoglobulines antirabiques. Elle ne dispense toutefois pas d'une évaluation médicale urgente ni des soins de plaie. Le PIQ propose des schémas par voie intradermique ou intramusculaire aux jours 0 et 7, avec une troisième dose seulement chez les personnes immunodéprimées. Après exposition, les personnes non immunisées reçoivent quatre doses aux jours 0, 3, 7 et 14, avec une cinquième dose si elles sont immunodéprimées.",
+        "en": "Pre-exposure rabies vaccination simplifies management after a bite: it reduces the number of doses and avoids rabies immune globulin. It does not replace urgent medical assessment or wound care. The PIQ offers intradermal or intramuscular schedules on days 0 and 7, with a third dose only for immunocompromised people. After exposure, non-immune people receive four doses on days 0, 3, 7, and 14, with a fifth dose if they are immunocompromised."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Expliquer que la PPrE ne supprime pas la PPE.",
+          "en": "Explain that PrEP does not remove the need for PEP."
+        },
+        {
+          "fr": "Laver la plaie abondamment et orienter sans délai.",
+          "en": "Wash the wound thoroughly and refer without delay."
+        },
+        {
+          "fr": "Adapter le schéma post-exposition au statut immunitaire.",
+          "en": "Adapt the post-exposure schedule to immune status."
+        },
+        {
+          "fr": "Personne immunodéprimée : des immunoglobulines (RRI) peuvent rester requises en PPE malgré une PPrE; la PPE passe par la santé publique ou l'urgence.",
+          "en": "Immunocompromised individuals: rabies immunoglobulin (RIG) may still be needed in PEP despite prior PrEP; PEP is coordinated via public health or the ED."
+        }
+      ],
+      "conditions": [
+        "rage",
+        "prophylaxie préexposition",
+        "prophylaxie postexposition",
+        "voie intradermique",
+        "morsure"
+      ],
+      "medications": [
+        "Imovax Rage",
+        "RabAvert"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-09-24",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "une PPrE appropriée simplifie et accélère la PPE en réduisant le nombre de doses vaccinales nécessaires et en éliminant le besoin d’immunoglobulines antirabiques",
+      "citations": [
+        {
+          "id": "piq-rage",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Rage : vaccin contre la rage",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/rage-vaccin-contre-la-rage/",
+          "publishedDate": "2026-09-24"
+        },
+        {
+          "id": "gci-rabies",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre la rage",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-18-vaccin-contre-rage.html",
+          "publishedDate": "2026-09-21"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-japanese-encephalitis-ixiaro",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Encéphalite japonaise : Ixiaro pour les séjours ruraux prolongés",
+        "en": "Japanese encephalitis: Ixiaro for prolonged rural stays"
+      },
+      "summary": {
+        "fr": "Le vaccin Ixiaro est envisagé chez les voyageurs de deux mois et plus qui passeront plus d'un mois en zone rurale endémique pendant la saison de transmission. Le schéma standard comprend deux doses à quatre semaines d'intervalle, avec un minimum d'une semaine. Un calendrier accéléré aux jours 0 et 7 est possible chez l'adulte de 18 à 65 ans lorsque le temps manque. Un rappel peut être donné après 12 mois si le risque persiste.",
+        "en": "Ixiaro is considered for travellers aged two months and older who will spend more than one month in an endemic rural area during transmission season. The standard schedule has two doses four weeks apart, with a minimum of one week. An accelerated schedule on days 0 and 7 is possible for adults aged 18 to 65 when time is short. A booster may be given after 12 months if risk continues."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Évaluer la durée, la saison et le caractère rural du séjour.",
+          "en": "Assess stay duration, season, and rural exposure."
+        },
+        {
+          "fr": "Distinguer le schéma standard du schéma accéléré.",
+          "en": "Distinguish the standard schedule from the accelerated one."
+        },
+        {
+          "fr": "Planifier le rappel si l'exposition se prolonge.",
+          "en": "Plan a booster if exposure continues."
+        }
+      ],
+      "conditions": [
+        "encéphalite japonaise",
+        "Ixiaro",
+        "voyageur",
+        "zone rurale",
+        "calendrier accéléré"
+      ],
+      "medications": [
+        "Ixiaro"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2018-11-02",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Vacciner les voyageurs âgés de 2 mois et plus qui séjourneront plus de 1 mois au total, durant la période de transmission, en milieu rural dans une région où la maladie est endémique.",
+      "citations": [
+        {
+          "id": "piq-ej",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – EJ : vaccin contre l'encéphalite japonaise",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/encephalite-japonaise-ej/",
+          "publishedDate": "2018-11-02"
+        },
+        {
+          "id": "gci-je",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre l'encéphalite japonaise",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-11-vaccin-contre-encephalite-japonaise.html",
+          "publishedDate": "2025-06-13"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-chikungunya-ixchiq",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Chikungunya : Ixchiq est un vaccin vivant avec des limites d'âge",
+        "en": "Chikungunya: Ixchiq is a live vaccine with age limits"
+      },
+      "summary": {
+        "fr": "Le vaccin vivant atténué Ixchiq peut être envisagé chez les voyageurs de 12 à 64 ans qui se rendent dans une zone où sévit une éclosion. Il est contre-indiqué après 65 ans, pendant la grossesse et en cas d'immunodépression. Un vaccin inactivé, Vimkunya, est aussi offert; le choix dépend de l'âge, du statut immunitaire et des préférences. Une infection antérieure confirmée en laboratoire rend la vaccination inutile.",
+        "en": "The live attenuated Ixchiq vaccine may be considered for travellers aged 12 to 64 going to an outbreak area. It is contraindicated after age 65, during pregnancy, and with immunosuppression. An inactivated vaccine, Vimkunya, is also available; the choice depends on age, immune status, and preferences. A previous laboratory-confirmed infection makes vaccination unnecessary."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier l'âge et le statut immunitaire avant de proposer Ixchiq.",
+          "en": "Check age and immune status before offering Ixchiq."
+        },
+        {
+          "fr": "Discuter des risques et bénéfices lors d'une éclosion.",
+          "en": "Discuss risks and benefits during an outbreak."
+        },
+        {
+          "fr": "Ne pas vacciner une personne déjà infectée.",
+          "en": "Do not vaccinate someone with prior confirmed infection."
+        }
+      ],
+      "conditions": [
+        "chikungunya",
+        "Ixchiq",
+        "Vimkunya",
+        "vaccin vivant",
+        "éclosion"
+      ],
+      "medications": [
+        "Ixchiq",
+        "Vimkunya"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 180,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "le vaccin Ixchiq est contre-indiqué chez les personnes âgées de 65 ans et plus",
+      "citations": [
+        {
+          "id": "piq-chik",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – CHIK : vaccin contre le chikungunya",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/chikungunya-chik/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "gci-voyageurs",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Immunisation des voyageurs",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-3-vaccination-populations-particulieres/page-9-immunisation-voyageurs.html",
+          "publishedDate": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-meningococcal-hajj-umrah",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Méningocoque : preuve exigée pour le Hajj et la Omra",
+        "en": "Meningococcal disease: proof required for Hajj and Umrah"
+      },
+      "summary": {
+        "fr": "Le vaccin conjugué quadrivalent Men-C-ACWY protège contre quatre sérogroupes invasifs et est recommandé aux voyageurs se rendant dans une région d'endémie ou d'épidémie, comme la ceinture de la méningite en Afrique subsaharienne. Pour La Mecque, l'Arabie saoudite exige une preuve de vaccination ACWY des pèlerins du Hajj et de la Omra (dose reçue au moins 10 jours avant l'arrivée; vérifier les règles saoudiennes de validité en vigueur).",
+        "en": "Quadrivalent conjugate Men-C-ACWY vaccine protects against four invasive serogroups and is recommended for travellers visiting endemic or epidemic regions such as the sub-Saharan meningitis belt. For travel to Mecca, Saudi Arabia requires proof of ACWY vaccination for both Hajj and Umrah pilgrims (dose administered at least 10 days before arrival; verify current Saudi entry validity rules)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier l'exigence saoudienne avant le départ.",
+          "en": "Verify the Saudi requirement before departure."
+        },
+        {
+          "fr": "Choisir un vaccin conjugué quadrivalent.",
+          "en": "Choose a quadrivalent conjugate vaccine."
+        },
+        {
+          "fr": "Penser à la ceinture africaine et aux zones épidémiques.",
+          "en": "Consider the African belt and epidemic areas."
+        }
+      ],
+      "conditions": [
+        "méningocoque",
+        "Hajj",
+        "Omra",
+        "Men-C-ACWY",
+        "ceinture de la méningite"
+      ],
+      "medications": [
+        "MenQuadfi",
+        "Menveo",
+        "Nimenrix"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-09-24",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Pour les personnes se rendant à La Mecque pour le hadj ou la Omra, l’Arabie saoudite exige une preuve de vaccination contre le méningocoque.",
+      "citations": [
+        {
+          "id": "piq-men-c-acwy",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Men-C-ACWY : vaccin conjugué quadrivalent contre le méningocoque",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-c-acwy-vaccin-conjugue-quadrivalent-contre-le-meningocoque/",
+          "publishedDate": "2026-09-24"
+        },
+        {
+          "id": "gci-meningococcal",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre le méningocoque",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-13-vaccin-contre-meningocoque.html",
+          "publishedDate": "2026-06-09"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-polio-adult-booster",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Polio : une dose de rappel unique pour l'adulte voyageur à risque",
+        "en": "Polio: a single booster for the at-risk adult traveller"
+      },
+      "summary": {
+        "fr": "L'adulte déjà vacciné contre la polio exposé à un risque accru peut recevoir un rappel unique à vie de VPI si plus de 10 ans se sont écoulés depuis la primovaccination. Cette dose vise les régions où circule un poliovirus sauvage ou dérivé d'une souche vaccinale. Pour tout séjour de 4 semaines ou plus dans un État visé par les recommandations temporaires du RSI, une dose reçue entre 4 semaines et 12 mois avant la sortie du pays peut être exigée au certificat international.",
+        "en": "A previously immunized adult at increased exposure risk may receive a single lifetime IPV booster if more than 10 years have passed since the primary series, when travelling to areas with circulating wild or vaccine-derived poliovirus. Unvaccinated adults need a complete series. For stays of 4 weeks or longer in states under IHR Temporary Recommendations, an IPV dose given 4 weeks to 12 months before leaving that country may be required on the ICVP."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Un seul rappel à vie suffit chez l'adulte déjà vacciné si > 10 ans depuis la primovaccination.",
+          "en": "One lifetime booster suffices in previously vaccinated adults if > 10 years have elapsed since the primary series."
+        },
+        {
+          "fr": "Vérifier la circulation du poliovirus à destination.",
+          "en": "Check poliovirus circulation at the destination."
+        },
+        {
+          "fr": "Consulter les exigences du RSI pour les longs séjours.",
+          "en": "Check IHR requirements for long stays."
+        },
+        {
+          "fr": "Séjour ≥ 4 semaines en zone visée par le RSI : dose requise 4 semaines à 12 mois avant le départ de ce pays et consignée au certificat.",
+          "en": "Stay >= 4 weeks in an IHR-designated state: dose needed 4 weeks to 12 months before departure from that country and recorded on ICVP."
+        }
+      ],
+      "conditions": [
+        "poliomyélite",
+        "VPI",
+        "rappel",
+        "RSI",
+        "voyageur"
+      ],
+      "medications": [
+        "Imovax Polio"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-01-29",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Donner une seule dose de rappel aux adultes à risque d’exposition au poliovirus si plus de 10 ans se sont écoulés depuis leur primovaccination",
+      "citations": [
+        {
+          "id": "piq-vpi",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – VPI : vaccin inactivé contre la poliomyélite",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vpi-vaccin-inactive-contre-la-poliomyelite/",
+          "publishedDate": "2026-01-29"
+        },
+        {
+          "id": "gci-polio",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Vaccin contre la poliomyélite",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-4-agents-immunisation-active/page-17-vaccin-contre-poliomyelite.html",
+          "publishedDate": "2026-11-02"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-pregnancy-live-vaccines",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Grossesse : les vaccins vivants sont à éviter",
+        "en": "Pregnancy: live vaccines should be avoided"
+      },
+      "summary": {
+        "fr": "Les vaccins vivants atténués ne sont pas administrés pendant la grossesse. Les vaccins inactivés peuvent généralement être donnés si une indication existe. Pour la fièvre jaune, une exception est possible lorsque le risque de maladie dépasse le risque théorique pour le fœtus. Les contacts de la personne enceinte devraient être à jour, et une grossesse ne doit pas être interrompue en raison d'une vaccination vivante administrée par inadvertance.",
+        "en": "Live attenuated vaccines are not given during pregnancy. Inactivated vaccines can generally be given when an indication exists. For yellow fever, an exception is possible when disease risk exceeds the theoretical risk to the fetus. Close contacts of the pregnant person should be up to date, and pregnancy should not be interrupted because a live vaccine was given inadvertently."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Demander systématiquement si la personne est enceinte.",
+          "en": "Ask routinely whether the person is pregnant."
+        },
+        {
+          "fr": "Privilégier les vaccins inactivés lorsque possible.",
+          "en": "Prefer inactivated vaccines when possible."
+        },
+        {
+          "fr": "Discuter du risque réel avant d'écarter la fièvre jaune.",
+          "en": "Discuss actual risk before ruling out yellow fever vaccine."
+        }
+      ],
+      "conditions": [
+        "grossesse",
+        "vaccins vivants",
+        "vaccins inactivés",
+        "fièvre jaune",
+        "immunisation"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-06-30",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Les vaccins vivants atténués ne doivent pas être administrés durant la grossesse.",
+      "citations": [
+        {
+          "id": "piq-grossesse",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Vaccinologie pratique : grossesse",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/grossesse/",
+          "publishedDate": "2026-06-30"
+        },
+        {
+          "id": "piq-fj",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – FJ : vaccin contre la fièvre jaune",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/fj-vaccin-contre-la-fievre-jaune/",
+          "publishedDate": "2026-04-30"
+        }
+      ]
+    },
+    {
+      "id": "tv-piq-immunocompromised-live-vaccines",
+      "sourceId": "piq-quebec",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Immunodépression : les vaccins vivants demandent une évaluation",
+        "en": "Immunosuppression: live vaccines require assessment"
+      },
+      "summary": {
+        "fr": "Les vaccins vivants atténués sont généralement contre-indiqués chez les personnes dont l'immunité est compromise, en raison du risque de réplication incontrôlée. Le délai autour d'un traitement immunosuppresseur compte : il faut souvent attendre au moins quatre semaines après une corticothérapie à dose immunosuppressive avant de donner un vaccin vivant. Les vaccins inactivés restent possibles, mais leur réponse peut être réduite. Les voyageurs immunodéprimés doivent être évalués au cas par cas, idéalement avec l'équipe traitante.",
+        "en": "Live attenuated vaccines are generally contraindicated in people with compromised immunity because of the risk of uncontrolled replication. Timing around immunosuppressive treatment matters: a live vaccine often requires waiting at least four weeks after corticosteroid therapy at immunosuppressive doses. Inactivated vaccines remain possible, but response may be reduced. Immunocompromised travellers should be assessed case by case, ideally with the treating team."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas administrer un vaccin vivant pendant un traitement immunosuppresseur.",
+          "en": "Do not give a live vaccine during immunosuppressive treatment."
+        },
+        {
+          "fr": "Respecter les délais avant et après le traitement.",
+          "en": "Respect the intervals before and after treatment."
+        },
+        {
+          "fr": "Réévaluer la protection et la réponse sérologique si indiqué.",
+          "en": "Reassess protection and serologic response when indicated."
+        }
+      ],
+      "conditions": [
+        "immunodépression",
+        "vaccins vivants",
+        "immunosuppresseurs",
+        "voyageur",
+        "évaluation"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "MSSS Québec – contenu public, mention de la source",
+      "sourceQuote": "Les vaccins vivants atténués (VVA) sont généralement contre-indiqués pour éviter des effets indésirables consécutifs à une réplication incontrôlée du virus vaccinal.",
+      "citations": [
+        {
+          "id": "piq-immunodepression",
+          "authority": "Ministère de la Santé et des Services sociaux du Québec",
+          "title": "PIQ – Vaccinologie pratique : immunodépression",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunodepression/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "gci-voyageurs",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Immunisation des voyageurs",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-3-vaccination-populations-particulieres/page-9-immunisation-voyageurs.html",
+          "publishedDate": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "tv-gci-pediatric-travel-vaccination",
+      "sourceId": "gci-phac",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "travel-health",
+      "title": {
+        "fr": "Enfants voyageurs : un risque plus élevé et des calendriers adaptés",
+        "en": "Child travellers: higher risk and adapted schedules"
+      },
+      "summary": {
+        "fr": "Les enfants sont plus exposés à certaines infections liées aux voyages, notamment l'hépatite A, la typhoïde et la rage. Le GCI permet d'amorcer la primovaccination dès six semaines pour les nourrissons qui partent, et le vaccin RRO peut être donné dès six mois dans un contexte de rougeole, avec des doses supplémentaires après le premier anniversaire. Les vaccins vivants restent soumis aux mêmes contre-indications que chez l'adulte, et les intervalles minimaux doivent être respectés.",
+        "en": "Children are more exposed to certain travel-related infections, including hepatitis A, typhoid, and rabies. The GCI allows primary infant vaccination to start at six weeks for departing infants, and MMR vaccine may be given from six months in a measles context, with additional doses after the first birthday. Live vaccines remain subject to the same contraindications as in adults, and minimum intervals must be respected."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier l'âge minimal de chaque vaccin.",
+          "en": "Check the minimum age for each vaccine."
+        },
+        {
+          "fr": "Planifier les doses additionnelles de RRO après 12 mois.",
+          "en": "Plan additional MMR doses after 12 months."
+        },
+        {
+          "fr": "Prévoir une protection contre les morsures d'animaux.",
+          "en": "Plan protection against animal bites."
+        }
+      ],
+      "conditions": [
+        "pédiatrie",
+        "voyageur",
+        "hépatite A",
+        "typhoïde",
+        "rage",
+        "RRO"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien",
+        "administration-vaccination-autre-employe"
+      ],
+      "publishedDate": "2026-11-30",
+      "retrievedAt": "2026-12-09",
+      "ttlDays": 365,
+      "licence": "Agence de la santé publique du Canada – contenu public, mention de la source",
+      "sourceQuote": "Les jeunes voyageurs sont plus susceptibles de contracter certaines infections liées aux voyages, telles que l’HA, la typhoïde et la rage, par rapport aux adultes.",
+      "citations": [
+        {
+          "id": "gci-voyageurs",
+          "authority": "Agence de la santé publique du Canada",
+          "title": "Guide canadien d'immunisation – Immunisation des voyageurs",
+          "url": "https://www.canada.ca/fr/sante-publique/services/publications/vie-saine/guide-canadien-immunisation-partie-3-vaccination-populations-particulieres/page-9-immunisation-voyageurs.html",
+          "publishedDate": "2026-11-30"
+        }
+      ]
+    }
+  ]
+}

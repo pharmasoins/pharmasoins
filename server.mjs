@@ -40,6 +40,7 @@ import {
   listClinicalEvidence,
   getClinicalEvidence,
   lookupDrugReference,
+  lookupTravelDestination,
   searchClinicalKnowledge,
   listPharmasoinsProtocols,
   listDecisionTrees,
@@ -201,6 +202,7 @@ const READ_TOOLS = [
   "list_clinical_evidence",
   "get_clinical_evidence",
   "lookup_drug_reference",
+  "lookup_travel_destination",
   "list_decision_trees",
   "get_decision_tree",
   "semantic_clinical_search",
@@ -420,6 +422,7 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
         "deprescribing",
         "vaccination",
         "sti-prevention",
+        "travel-health",
         "pediatrics-bill-67",
         "regulatory-scope",
       ]).optional(),
@@ -452,6 +455,20 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
     },
   }, async (input) => readCatalog(() => lookupDrugReference(input)));
 
+  server.registerTool("lookup_travel_destination", {
+    description: "Look up country-specific Santé-voyage travel health profiles by ISO2 code, country name, query, malaria risk level, Yellow Fever requirement, or popular Quebec destination flag: recommended/required vaccines, malaria prophylaxis guidance, altitude risk, vector-borne risks, traveler's diarrhea risk, and GAC/PHAC/CDC citations. Automatically curated; not human verified.",
+    inputSchema: {
+      iso2: z.string().max(8).optional(),
+      country: z.string().max(160).optional(),
+      query: z.string().max(240).optional(),
+      malariaRisk: z.enum(["none", "low-regional", "moderate-high"]).optional(),
+      yellowFeverRequired: z.boolean().optional(),
+      popularOnly: z.boolean().optional(),
+      limit: z.number().int().min(1).max(60).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupTravelDestination(input)));
+
   server.registerTool("list_decision_trees", {
     description: "List structured Bill 67 / RAMQ clinical billing decision trees in the pharmasoins DKG context graph (Règles 30, 31, 32, 38, 10 and cessation pathways). Decision-tree data is automatically curated; not human verified and requires pharmacist verification at use time. Zero patient data.",
     inputSchema: {
@@ -470,7 +487,7 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
   }, async (input) => readCatalog(async () => (await getDecisionTree(input.id, input)) || { error: "Decision tree not found", id: input.id }));
 
   server.registerTool("semantic_clinical_search", {
-    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated; not human verified and requires pharmacist verification at use time. Never accepts patient-identifying information.",
+    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), clean-room clinical evidence (matchedClinicalEvidence), retail/travel drug references (matchedDrugReferences), country travel-health profiles (matchedTravelDestinations), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated; not human verified and requires pharmacist verification at use time. Never accepts patient-identifying information.",
     inputSchema: {
       query: z.string().max(600).optional(),
       motifs: z.array(z.string().max(120)).max(20).optional(),
@@ -634,6 +651,7 @@ const CLINICAL_EVIDENCE_QUERY_SCHEMA = z.object({
     "deprescribing",
     "vaccination",
     "sti-prevention",
+    "travel-health",
     "pediatrics-bill-67",
     "regulatory-scope",
   ]).optional(),
@@ -652,6 +670,18 @@ const DRUG_REFERENCES_QUERY_SCHEMA = z.object({
   query: z.string().max(240).optional(),
   protocolId: z.string().max(120).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const TRAVEL_DESTINATIONS_QUERY_SCHEMA = z.object({
+  iso2: z.string().max(8).optional(),
+  country: z.string().max(160).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  malariaRisk: z.enum(["none", "low-regional", "moderate-high"]).optional(),
+  yellowFeverRequired: z.enum(["true", "false"]).optional(),
+  popularOnly: z.enum(["true", "false"]).optional(),
+  limit: z.coerce.number().int().min(1).max(60).optional(),
   language: z.enum(["fr", "en"]).optional(),
 });
 
@@ -1006,6 +1036,40 @@ function createApp() {
             inn: input.inn ?? "",
             query: input.q ?? input.query ?? "",
             protocolId: input.protocolId ?? "",
+            limit: input.limit,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/travel-destinations", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = TRAVEL_DESTINATIONS_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+        const release = takeSlot();
+        try {
+          return await lookupTravelDestination({
+            iso2: input.iso2 ?? "",
+            country: input.country ?? "",
+            query: input.q ?? input.query ?? "",
+            malariaRisk: input.malariaRisk ?? "",
+            yellowFeverRequired: input.yellowFeverRequired === undefined ? undefined : input.yellowFeverRequired === "true",
+            popularOnly: input.popularOnly === "true",
             limit: input.limit,
             language,
           });

@@ -13,6 +13,7 @@ import {
 import { auditClinicalEvidencePack, auditAllClinicalEvidence } from '../scripts/audit-clinical-evidence.mjs';
 import { compileClinicalEvidenceToTriples, compileAll } from '../scripts/compile-protocols-to-dkg.mjs';
 import {
+  expandClinicalTerms,
   listClinicalEvidence,
   getClinicalEvidence,
   searchClinicalKnowledge,
@@ -111,6 +112,10 @@ test('validateClinicalEvidencePack enforces schema, 911/811, HTTPS, PMID allowan
   const badScope = structuredClone(valid);
   badScope.items[0].clinicalScope = 'inpatient-icu';
   assert.equal(validateClinicalEvidencePack(badScope).ok, false);
+
+  const validTravel = structuredClone(valid);
+  validTravel.items[0].clinicalScope = 'travel-health';
+  assert.deepEqual(validateClinicalEvidencePack(validTravel), { ok: true, errors: [] });
 
   const badType = structuredClone(valid);
   badType.items[0].sourceType = 'blog-post';
@@ -395,4 +400,82 @@ test('pharmasoins-graph, server (/api/clinical-evidence & /mcp), and dkg-rag han
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test('on-demand --verify-quotes / --require-quotes checks verbatim quotes without tripping shingle overlap', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-quote-check-'));
+  try {
+    const repoDir = path.join(tmpDir, 'repo');
+    const evDir = path.join(repoDir, 'protocols', 'clinical-evidence');
+    const condDir = path.join(repoDir, 'protocols', 'conditions');
+    const billDir = path.join(repoDir, 'protocols', 'billing');
+    const corpusDir = path.join(tmpDir, 'corpus');
+    fs.mkdirSync(evDir, { recursive: true });
+    fs.mkdirSync(condDir, { recursive: true });
+    fs.mkdirSync(billDir, { recursive: true });
+    fs.mkdirSync(corpusDir, { recursive: true });
+
+    const pack = makeSamplePack();
+    const quoteText = 'First-line SSRIs require early monitoring and 4 to 8 weeks for full antidepressant response.';
+    pack.items[0].sourceQuote = quoteText;
+    fs.writeFileSync(path.join(evDir, 'sample.json'), JSON.stringify(pack), 'utf8');
+    fs.writeFileSync(path.join(corpusDir, 'source.md'), `# Source Guideline\n\nSome header.\n${quoteText}\nExtra clinical table text here.\n`, 'utf8');
+
+    const okReport = auditAllClinicalEvidence({
+      root: repoDir,
+      corpusDirs: [corpusDir],
+      verifyQuotes: true,
+      requireQuotes: true,
+      onlyFiles: ['sample.json'],
+    });
+    assert.equal(okReport.ok, true);
+    assert.equal(okReport.results[0].overlapMatches, 0);
+    assert.equal(okReport.results[0].quoteStats.verifiedInCorpus, 1);
+
+    const badPack = structuredClone(pack);
+    badPack.items[0].sourceQuote = 'Paraphrased sentence that was never in the downloaded source document.';
+    fs.writeFileSync(path.join(evDir, 'sample.json'), JSON.stringify(badPack), 'utf8');
+    const badReport = auditAllClinicalEvidence({
+      root: repoDir,
+      corpusDirs: [corpusDir],
+      verifyQuotes: true,
+      requireQuotes: true,
+      onlyFiles: ['sample.json'],
+    });
+    assert.equal(badReport.ok, false);
+    assert.match(badReport.failures[0].errors.join(' '), /not found verbatim in corpus/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('travel synonym expansion prevents cross-domain pollution across yellow fever, altitude, motion sickness, malaria, and TD', () => {
+  const yf = expandClinicalTerms('vaccin fièvre jaune voyage');
+  assert.equal(yf.expandedTerms.includes('douleur'), false);
+  assert.equal(yf.expandedTerms.includes('acetaminophene'), false);
+  assert.ok(yf.expandedTerms.includes('yellow'));
+  assert.ok(yf.expandedTerms.includes('fever'));
+
+  const alt = expandClinicalTerms('altitude Pérou acétazolamide');
+  assert.equal(alt.expandedTerms.includes('paludisme'), false);
+  assert.equal(alt.expandedTerms.includes('turista'), false);
+  assert.ok(alt.expandedTerms.includes('diamox'));
+
+  const motion = expandClinicalTerms('mal des transports scopolamine');
+  assert.equal(motion.expandedTerms.includes('grossesse'), false);
+  assert.equal(motion.expandedTerms.includes('doxylamine'), false);
+  assert.ok(motion.expandedTerms.includes('dimenhydrinate'));
+
+  const malDoxy = expandClinicalTerms('prophylaxie paludisme doxycycline');
+  assert.equal(malDoxy.expandedTerms.includes('chlamydia'), false);
+  assert.equal(malDoxy.expandedTerms.includes('gonorrhee'), false);
+  assert.equal(malDoxy.expandedTerms.includes('vih'), false);
+  assert.equal(malDoxy.expandedTerms.includes('lyme'), false);
+  assert.ok(malDoxy.expandedTerms.includes('atovaquone'));
+
+  const tdAzith = expandClinicalTerms('diarrhée du voyageur azithromycine');
+  assert.equal(tdAzith.expandedTerms.includes('chlamydia'), false);
+  assert.equal(tdAzith.expandedTerms.includes('gonorrhee'), false);
+  assert.ok(tdAzith.expandedTerms.includes('loperamide'));
+  assert.ok(tdAzith.expandedTerms.includes('rifaximine'));
 });

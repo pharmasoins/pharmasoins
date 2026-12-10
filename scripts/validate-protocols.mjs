@@ -8,6 +8,7 @@ import { validateBillingSchedule } from '../clinical/shared/billing.mjs';
 import { validateProfessionalActivities } from '../clinical/shared/activities.mjs';
 import { validateClinicalEvidencePack } from '../clinical/shared/clinical-evidence.mjs';
 import { validateDrugReferenceCatalog } from '../clinical/shared/drug-references.mjs';
+import { validateTravelDestinationCatalog } from '../clinical/shared/travel-destinations.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -21,8 +22,9 @@ export function validateAllProtocols({ root = ROOT } = {}) {
   const activitiesDir = path.join(root, 'protocols', 'activities');
   const evidenceDir = path.join(root, 'protocols', 'clinical-evidence');
   const drugRefDir = path.join(root, 'protocols', 'drug-references');
+  const travelDestDir = path.join(root, 'protocols', 'travel-destinations');
   const ramqPath = path.join(root, 'protocols', 'ramq-codes.json');
-  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, ramqCodes: 0, errors: [] };
+  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, travelDestinationDocs: 0, ramqCodes: 0, errors: [] };
 
   if (fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir).filter((f) => f.endsWith('.json')).sort();
@@ -134,6 +136,25 @@ export function validateAllProtocols({ root = ROOT } = {}) {
       } catch (err) {
         report.ok = false;
         report.errors.push({ file: `protocols/drug-references/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(travelDestDir)) {
+    const files = fs.readdirSync(travelDestDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.travelDestinationDocs += 1;
+      const full = path.join(travelDestDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validateTravelDestinationCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/travel-destinations/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/travel-destinations/${file}`, errors: [err.message] });
       }
     }
   }

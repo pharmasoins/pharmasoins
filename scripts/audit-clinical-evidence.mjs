@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Clean-room copyright, provenance, cross-reference, and structural audit for
-// protocols/clinical-evidence/*.json and protocols/drug-references/*.json.
-// 12-word shingles are used to detect verbatim copying of downloaded source prose.
+// protocols/clinical-evidence/*.json, protocols/drug-references/*.json, and
+// protocols/travel-destinations/*.json.
+// 12-word shingles detect verbatim copying of downloaded source prose; optional
+// --verify-quotes / --require-quotes flags deterministically verify short provenance quotes.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +16,10 @@ import {
   summarizeDrugReferenceCatalog,
   validateDrugReferenceCatalog,
 } from '../clinical/shared/drug-references.mjs';
+import {
+  summarizeTravelDestinationCatalog,
+  validateTravelDestinationCatalog,
+} from '../clinical/shared/travel-destinations.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -34,15 +40,18 @@ function stripUrls(text) {
   return String(text || '').replace(/https?:\/\/\S+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function tokenizeNormalized(text) {
+export function normalizeAuditText(text) {
   return String(text || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .split(/\s+/)
-    .filter((w) => w.length >= 2);
+    .trim();
+}
+
+function tokenizeNormalized(text) {
+  const norm = normalizeAuditText(text);
+  return norm ? norm.split(/\s+/).filter((w) => w.length >= 2) : [];
 }
 
 function buildShingles(tokens, n = 12) {
@@ -60,7 +69,37 @@ function collectStrings(value, out = []) {
   return out;
 }
 
-function loadCorpusShingles(corpusDirs = [], shingleSize = 12) {
+function decodeBasicEntities(text) {
+  return String(text || '')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&(?:nbsp|apos|rsquo|lsquo|ldquo|rdquo|quot|amp|lt|gt);/gi, (m) => {
+      const k = m.toLowerCase();
+      if (k === '&nbsp;') return ' ';
+      if (k === '&amp;') return '&';
+      if (k === '&lt;') return '<';
+      if (k === '&gt;') return '>';
+      if (k === '&quot;' || k === '&ldquo;' || k === '&rdquo;') return '"';
+      return "'";
+    });
+}
+
+function extractPlainCorpusText(raw, filename) {
+  if (/\.(html|htm|xml)$/i.test(filename)) {
+    return decodeBasicEntities(raw.replace(/<[^>]+>/g, ' '));
+  }
+  if (/\.json$/i.test(filename)) {
+    try {
+      const parsed = JSON.parse(raw);
+      return decodeBasicEntities(collectStrings(parsed).join(' ').replace(/<[^>]+>/g, ' '));
+    } catch {
+      return decodeBasicEntities(raw.replace(/<[^>]+>/g, ' '));
+    }
+  }
+  return raw;
+}
+
+export function loadCorpusDocs(corpusDirs = [], shingleSize = 12) {
   const corpus = [];
   const dirs = Array.isArray(corpusDirs) ? corpusDirs : [corpusDirs];
   for (const corpusDir of dirs) {
@@ -71,15 +110,39 @@ function loadCorpusShingles(corpusDirs = [], shingleSize = 12) {
         if (entry.isDirectory()) walk(full);
         else if (/\.(md|txt|html|htm|xml|json)$/i.test(entry.name)) {
           const raw = fs.readFileSync(full, 'utf8');
-          const plain = /\.(html|htm|xml)$/i.test(entry.name) ? raw.replace(/<[^>]+>/g, ' ') : raw;
-          const tokens = tokenizeNormalized(stripUrls(plain));
-          corpus.push({ file: path.relative(corpusDir, full), shingles: buildShingles(tokens, shingleSize) });
+          const plain = extractPlainCorpusText(raw, entry.name);
+          const cleaned = stripUrls(plain);
+          const normalizedText = normalizeAuditText(cleaned);
+          const tokens = tokenizeNormalized(cleaned);
+          corpus.push({
+            file: path.relative(corpusDir, full),
+            fullPath: full,
+            rawPlain: plain,
+            normalizedText,
+            shingles: buildShingles(tokens, shingleSize),
+          });
         }
       }
     };
     walk(corpusDir);
   }
   return corpus;
+}
+
+export function verifySourceQuoteInCorpus(quote, corpusDocs = []) {
+  if (typeof quote !== 'string' || !quote.trim()) {
+    return { found: false, matchedFile: null, reason: 'missing' };
+  }
+  const normQuote = normalizeAuditText(stripUrls(quote));
+  if (normQuote.length < 12) {
+    return { found: false, matchedFile: null, reason: 'too-short' };
+  }
+  for (const doc of corpusDocs) {
+    if (doc.normalizedText && doc.normalizedText.includes(normQuote)) {
+      return { found: true, matchedFile: doc.file, reason: 'ok' };
+    }
+  }
+  return { found: false, matchedFile: null, reason: 'not-found' };
 }
 
 function checkForbiddenHosts(urls, label, errors) {
@@ -95,13 +158,59 @@ function checkForbiddenHosts(urls, label, errors) {
   }
 }
 
-function checkOverlap(prosePayload, corpusShingles, { shingleSize = 12, maxOverlapShingles = 0 } = {}) {
+function checkCrossRefs(records, arrayLabel, { protocolIds, billingActIds }, errors) {
+  for (const rec of records ?? []) {
+    checkForbiddenHosts((rec.citations ?? []).map((c) => c.url), `${arrayLabel}[${rec.id}].citations`, errors);
+    for (const protoId of rec.relatedProtocolIds ?? []) {
+      if (protocolIds.size > 0 && !protocolIds.has(protoId)) {
+        errors.push(`${arrayLabel}[${rec.id}].relatedProtocolIds: unknown protocol "${protoId}"`);
+      }
+    }
+    for (const actId of rec.relatedBillingActIds ?? []) {
+      if (billingActIds.size > 0 && !billingActIds.has(actId)) {
+        errors.push(`${arrayLabel}[${rec.id}].relatedBillingActIds: unknown billing act "${actId}"`);
+      }
+    }
+  }
+}
+
+function evaluateQuotes(records, arrayLabel, corpusDocs, { verifyQuotes = false, requireQuotes = false } = {}, errors) {
+  const quoteStats = {
+    totalRecords: records.length,
+    withQuote: 0,
+    verifiedInCorpus: 0,
+    missingQuote: 0,
+    unverifiedQuotes: 0,
+  };
+  for (const rec of records) {
+    const hasQuote = typeof rec?.sourceQuote === 'string' && rec.sourceQuote.trim().length > 0;
+    if (hasQuote) quoteStats.withQuote += 1;
+    else quoteStats.missingQuote += 1;
+
+    if (requireQuotes && !hasQuote) {
+      errors.push(`provenance: ${arrayLabel}[${rec?.id || 'unknown'}] missing required sourceQuote`);
+      continue;
+    }
+    if (verifyQuotes && hasQuote && corpusDocs.length > 0) {
+      const check = verifySourceQuoteInCorpus(rec.sourceQuote, corpusDocs);
+      if (check.found) {
+        quoteStats.verifiedInCorpus += 1;
+      } else {
+        quoteStats.unverifiedQuotes += 1;
+        errors.push(`provenance: sourceQuote for ${arrayLabel}[${rec?.id || 'unknown'}] not found verbatim in corpus (${check.reason})`);
+      }
+    }
+  }
+  return quoteStats;
+}
+
+function checkOverlap(prosePayload, corpusDocs, { shingleSize = 12, maxOverlapShingles = 0 } = {}) {
   let maxMatched = 0;
   let matchedFile = null;
-  if (!corpusShingles.length) return { overlapMatches: 0, matchedFile: null };
+  if (!corpusDocs.length) return { overlapMatches: 0, matchedFile: null };
   const tokens = tokenizeNormalized(collectStrings(prosePayload).join(' '));
   const shingles = buildShingles(tokens, shingleSize);
-  for (const corpusDoc of corpusShingles) {
+  for (const corpusDoc of corpusDocs) {
     let matched = 0;
     for (const shingle of shingles) {
       if (corpusDoc.shingles.has(shingle)) matched += 1;
@@ -121,6 +230,8 @@ export function auditClinicalEvidencePack(doc, {
   shingleSize = 12,
   protocolIds = new Set(),
   billingActIds = new Set(),
+  verifyQuotes = false,
+  requireQuotes = false,
 } = {}) {
   const errors = [];
   const warnings = [];
@@ -130,25 +241,14 @@ export function auditClinicalEvidencePack(doc, {
   }
 
   checkForbiddenHosts(doc.provenance?.sourceUrls ?? [], 'provenance.sourceUrls', errors);
-  for (const item of doc.items ?? []) {
-    checkForbiddenHosts((item.citations ?? []).map((c) => c.url), `items[${item.id}].citations`, errors);
-    for (const protoId of item.relatedProtocolIds ?? []) {
-      if (protocolIds.size > 0 && !protocolIds.has(protoId)) {
-        errors.push(`items[${item.id}].relatedProtocolIds: unknown protocol "${protoId}"`);
-      }
-    }
-    for (const actId of item.relatedBillingActIds ?? []) {
-      if (billingActIds.size > 0 && !billingActIds.has(actId)) {
-        errors.push(`items[${item.id}].relatedBillingActIds: unknown billing act "${actId}"`);
-      }
-    }
-  }
+  checkCrossRefs(doc.items ?? [], 'items', { protocolIds, billingActIds }, errors);
 
   const allText = collectStrings(doc).join('\n');
   for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
     if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
   }
 
+  // Keep sourceQuote excluded from prose shingle checks so short verbatim quotes never trip copyright rules.
   const prosePayload = (doc.items ?? []).map((item) => ({
     title: item.title,
     summary: item.summary,
@@ -159,6 +259,8 @@ export function auditClinicalEvidencePack(doc, {
     errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
   }
 
+  const quoteStats = evaluateQuotes(doc.items ?? [], 'items', corpusShingles, { verifyQuotes, requireQuotes }, errors);
+
   return {
     file: fileLabel,
     id: doc.id,
@@ -167,6 +269,7 @@ export function auditClinicalEvidencePack(doc, {
     errors,
     warnings,
     overlapMatches: overlap.overlapMatches,
+    quoteStats,
     summary: summarizeClinicalEvidencePack(doc),
   };
 }
@@ -178,6 +281,8 @@ export function auditDrugReferenceDoc(doc, {
   shingleSize = 12,
   protocolIds = new Set(),
   billingActIds = new Set(),
+  verifyQuotes = false,
+  requireQuotes = false,
 } = {}) {
   const errors = [];
   const warnings = [];
@@ -187,19 +292,7 @@ export function auditDrugReferenceDoc(doc, {
   }
 
   checkForbiddenHosts(doc.provenance?.sourceUrls ?? [], 'provenance.sourceUrls', errors);
-  for (const entry of doc.entries ?? []) {
-    checkForbiddenHosts((entry.citations ?? []).map((c) => c.url), `entries[${entry.id}].citations`, errors);
-    for (const protoId of entry.relatedProtocolIds ?? []) {
-      if (protocolIds.size > 0 && !protocolIds.has(protoId)) {
-        errors.push(`entries[${entry.id}].relatedProtocolIds: unknown protocol "${protoId}"`);
-      }
-    }
-    for (const actId of entry.relatedBillingActIds ?? []) {
-      if (billingActIds.size > 0 && !billingActIds.has(actId)) {
-        errors.push(`entries[${entry.id}].relatedBillingActIds: unknown billing act "${actId}"`);
-      }
-    }
-  }
+  checkCrossRefs(doc.entries ?? [], 'entries', { protocolIds, billingActIds }, errors);
 
   const allText = collectStrings(doc).join('\n');
   for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
@@ -218,6 +311,8 @@ export function auditDrugReferenceDoc(doc, {
     errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
   }
 
+  const quoteStats = evaluateQuotes(doc.entries ?? [], 'entries', corpusShingles, { verifyQuotes, requireQuotes }, errors);
+
   return {
     file: fileLabel,
     id: doc.id,
@@ -226,8 +321,66 @@ export function auditDrugReferenceDoc(doc, {
     errors,
     warnings,
     overlapMatches: overlap.overlapMatches,
+    quoteStats,
     summary: summarizeDrugReferenceCatalog(doc),
   };
+}
+
+export function auditTravelDestinationDoc(doc, {
+  fileLabel = 'travel-destinations',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+  protocolIds = new Set(),
+  billingActIds = new Set(),
+  verifyQuotes = false,
+  requireQuotes = false,
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validateTravelDestinationCatalog(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+
+  checkForbiddenHosts(doc.provenance?.sourceUrls ?? [], 'provenance.sourceUrls', errors);
+  checkCrossRefs(doc.destinations ?? [], 'destinations', { protocolIds, billingActIds }, errors);
+
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+
+  const prosePayload = (doc.destinations ?? []).map((dest) => ({
+    yellowFeverRequirement: dest.yellowFeverRequirement,
+    malariaProphylaxisGuidance: dest.malariaProphylaxisGuidance,
+    altitudeRisk: dest.altitudeRisk,
+    keyClinicalNotes: dest.keyClinicalNotes,
+  }));
+  const overlap = checkOverlap(prosePayload, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+
+  const quoteStats = evaluateQuotes(doc.destinations ?? [], 'destinations', corpusShingles, { verifyQuotes, requireQuotes }, errors);
+
+  return {
+    file: fileLabel,
+    id: doc.id,
+    kind: 'travel-destinations',
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    overlapMatches: overlap.overlapMatches,
+    quoteStats,
+    summary: summarizeTravelDestinationCatalog(doc),
+  };
+}
+
+function matchesOnlyFilter(label, onlyFiles = []) {
+  if (!onlyFiles.length) return true;
+  const base = path.basename(label);
+  return onlyFiles.some((f) => label === f || base === f || label.includes(f));
 }
 
 export function auditAllClinicalEvidence({
@@ -235,6 +388,9 @@ export function auditAllClinicalEvidence({
   corpusDirs = [],
   maxOverlapShingles = 0,
   shingleSize = 12,
+  verifyQuotes = false,
+  requireQuotes = false,
+  onlyFiles = [],
 } = {}) {
   const protocolIds = new Set();
   const condDir = path.join(root, 'protocols', 'conditions');
@@ -257,15 +413,18 @@ export function auditAllClinicalEvidence({
     }
   }
 
-  const corpusShingles = loadCorpusShingles(corpusDirs, shingleSize);
+  const corpusDocs = loadCorpusDocs(corpusDirs, shingleSize);
   const results = [];
   const seenItemIds = new Map();
   const seenDrugIds = new Map();
+  const seenTravelIds = new Map();
+  const seenTravelIso2 = new Map();
 
   const evDir = path.join(root, 'protocols', 'clinical-evidence');
   if (fs.existsSync(evDir)) {
     for (const file of fs.readdirSync(evDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
       const label = `protocols/clinical-evidence/${file}`;
+      if (!matchesOnlyFilter(label, onlyFiles)) continue;
       let doc;
       try {
         doc = JSON.parse(fs.readFileSync(path.join(evDir, file), 'utf8'));
@@ -275,11 +434,13 @@ export function auditAllClinicalEvidence({
       }
       const res = auditClinicalEvidencePack(doc, {
         fileLabel: label,
-        corpusShingles,
+        corpusShingles: corpusDocs,
         maxOverlapShingles,
         shingleSize,
         protocolIds,
         billingActIds,
+        verifyQuotes,
+        requireQuotes,
       });
       for (const item of doc.items ?? []) {
         if (!item?.id) continue;
@@ -298,6 +459,7 @@ export function auditAllClinicalEvidence({
   if (fs.existsSync(drDir)) {
     for (const file of fs.readdirSync(drDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
       const label = `protocols/drug-references/${file}`;
+      if (!matchesOnlyFilter(label, onlyFiles)) continue;
       let doc;
       try {
         doc = JSON.parse(fs.readFileSync(path.join(drDir, file), 'utf8'));
@@ -307,11 +469,13 @@ export function auditAllClinicalEvidence({
       }
       const res = auditDrugReferenceDoc(doc, {
         fileLabel: label,
-        corpusShingles,
+        corpusShingles: corpusDocs,
         maxOverlapShingles,
         shingleSize,
         protocolIds,
         billingActIds,
+        verifyQuotes,
+        requireQuotes,
       });
       for (const entry of doc.entries ?? []) {
         if (!entry?.id) continue;
@@ -326,6 +490,50 @@ export function auditAllClinicalEvidence({
     }
   }
 
+  const tdDir = path.join(root, 'protocols', 'travel-destinations');
+  if (fs.existsSync(tdDir)) {
+    for (const file of fs.readdirSync(tdDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
+      const label = `protocols/travel-destinations/${file}`;
+      if (!matchesOnlyFilter(label, onlyFiles)) continue;
+      let doc;
+      try {
+        doc = JSON.parse(fs.readFileSync(path.join(tdDir, file), 'utf8'));
+      } catch (err) {
+        results.push({ file: label, kind: 'travel-destinations', ok: false, errors: [err.message], warnings: [], overlapMatches: 0 });
+        continue;
+      }
+      const res = auditTravelDestinationDoc(doc, {
+        fileLabel: label,
+        corpusShingles: corpusDocs,
+        maxOverlapShingles,
+        shingleSize,
+        protocolIds,
+        billingActIds,
+        verifyQuotes,
+        requireQuotes,
+      });
+      for (const dest of doc.destinations ?? []) {
+        if (dest?.id) {
+          if (seenTravelIds.has(dest.id)) {
+            res.ok = false;
+            res.errors.push(`cross-catalog duplicate destination id "${dest.id}" (already in ${seenTravelIds.get(dest.id)})`);
+          } else {
+            seenTravelIds.set(dest.id, label);
+          }
+        }
+        if (dest?.iso2) {
+          if (seenTravelIso2.has(dest.iso2)) {
+            res.ok = false;
+            res.errors.push(`cross-catalog duplicate iso2 "${dest.iso2}" (already in ${seenTravelIso2.get(dest.iso2)})`);
+          } else {
+            seenTravelIso2.set(dest.iso2, label);
+          }
+        }
+      }
+      results.push(res);
+    }
+  }
+
   const failures = results.filter((r) => !r.ok);
   const warnings = results.flatMap((r) => (r.warnings ?? []).map((w) => `${r.file}: ${w}`));
   return {
@@ -333,7 +541,9 @@ export function auditAllClinicalEvidence({
     totalFiles: results.length,
     passedFiles: results.length - failures.length,
     failedFiles: failures.length,
-    corpusDocsLoaded: corpusShingles.length,
+    corpusDocsLoaded: corpusDocs.length,
+    verifyQuotes,
+    requireQuotes,
     failures,
     warnings,
     results,
@@ -342,14 +552,26 @@ export function auditAllClinicalEvidence({
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2);
-  const opts = { summary: false, corpusDirs: [] };
+  const opts = { summary: false, corpusDirs: [], verifyQuotes: false, requireQuotes: false, onlyFiles: [] };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--summary') opts.summary = true;
-    else if ((argv[i] === '--corpus' || argv[i] === '--private-corpus') && argv[i + 1]) {
+    else if (argv[i] === '--verify-quotes') opts.verifyQuotes = true;
+    else if (argv[i] === '--require-quotes') opts.requireQuotes = true;
+    else if (argv[i] === '--only' && argv[i + 1]) {
+      for (const part of argv[++i].split(',')) {
+        const clean = part.trim();
+        if (clean) opts.onlyFiles.push(clean);
+      }
+    } else if ((argv[i] === '--corpus' || argv[i] === '--private-corpus') && argv[i + 1]) {
       opts.corpusDirs.push(argv[++i]);
     }
   }
-  const report = auditAllClinicalEvidence({ corpusDirs: opts.corpusDirs });
+  const report = auditAllClinicalEvidence({
+    corpusDirs: opts.corpusDirs,
+    verifyQuotes: opts.verifyQuotes,
+    requireQuotes: opts.requireQuotes,
+    onlyFiles: opts.onlyFiles,
+  });
   if (opts.summary) {
     console.log(JSON.stringify({
       ok: report.ok,
@@ -357,6 +579,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       passedFiles: report.passedFiles,
       failedFiles: report.failedFiles,
       corpusDocsLoaded: report.corpusDocsLoaded,
+      verifyQuotes: report.verifyQuotes,
+      requireQuotes: report.requireQuotes,
+      quoteStatsByFile: Object.fromEntries(report.results.filter((r) => r.quoteStats).map((r) => [r.file, r.quoteStats])),
       failures: report.failures,
       warnings: report.warnings,
     }, null, 2));

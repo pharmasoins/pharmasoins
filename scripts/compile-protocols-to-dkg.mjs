@@ -12,6 +12,7 @@ import { validateBillingSchedule } from '../clinical/shared/billing.mjs';
 import { validateProfessionalActivities } from '../clinical/shared/activities.mjs';
 import { validateClinicalEvidencePack } from '../clinical/shared/clinical-evidence.mjs';
 import { validateDrugReferenceCatalog } from '../clinical/shared/drug-references.mjs';
+import { validateTravelDestinationCatalog } from '../clinical/shared/travel-destinations.mjs';
 import {
   COVERAGE_REGIMES,
   LISTE_6_2_4_1_EXCLUSIONS,
@@ -1374,13 +1375,20 @@ export function compileDrugReferencesToTriples(doc, { billingScheduleId = 'quebe
       triples.push(triple(dIri, `${PS}contraindication`, ciIri));
       addLocalized(triples, ciIri, RDFS_LABEL, ci);
     });
-    addLocalized(triples, dIri, `${PS}renalHepaticDosing`, entry.renalHepaticDosing);
+    if (entry.renalHepaticDosing) {
+      addLocalized(triples, dIri, `${PS}renalHepaticDosing`, entry.renalHepaticDosing);
+    }
     (entry.keyInteractions ?? []).forEach((ki, idx) => {
       const kiIri = iri(`${base}#drug/${encodeURIComponent(entry.id)}/interaction/${idx}`);
       triples.push(triple(dIri, `${PS}keyInteraction`, kiIri));
       addLocalized(triples, kiIri, RDFS_LABEL, ki);
     });
-    addLocalized(triples, dIri, `${PS}pregnancyLactation`, entry.pregnancyLactation);
+    if (entry.pregnancyLactation) {
+      addLocalized(triples, dIri, `${PS}pregnancyLactation`, entry.pregnancyLactation);
+    }
+    if (entry.sourceQuote) {
+      triples.push(triple(dIri, `${PS}sourceQuote`, lit(entry.sourceQuote)));
+    }
     for (const protoId of entry.relatedProtocolIds ?? []) {
       triples.push(triple(dIri, `${PS}relatedProtocolId`, lit(protoId)));
       triples.push(triple(dIri, `${PS}relatesToProtocol`, iri(`https://pharmasoins.ca/ka/protocol/${encodeURIComponent(protoId)}`)));
@@ -1393,6 +1401,101 @@ export function compileDrugReferencesToTriples(doc, { billingScheduleId = 'quebe
 
     (entry.citations ?? []).forEach((c, cIdx) => {
       const cIri = iri(`${base}#drug/${encodeURIComponent(entry.id)}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
+      triples.push(triple(dIri, `${PS}hasCitation`, cIri));
+      triples.push(triple(cIri, RDF_TYPE, iri(`${PS}PrimaryCitation`)));
+      triples.push(triple(cIri, `${PS}authority`, lit(c.authority)));
+      triples.push(triple(cIri, DCTERMS_TITLE, lit(c.title)));
+      triples.push(triple(cIri, `${PS}sourceDocument`, iri(c.url)));
+      triples.push(triple(cIri, PROV_PRIMARY, iri(c.url)));
+      triples.push(triple(cIri, `${PS}publishedDate`, lit(c.publishedDate)));
+      if (c.sourceJurisdiction) triples.push(triple(cIri, `${PS}sourceJurisdiction`, lit(c.sourceJurisdiction)));
+    });
+  }
+
+  return triples;
+}
+
+/**
+ * Compile one validated country travel-health reference catalog into deterministic N-Triples lines.
+ */
+export function compileTravelDestinationsToTriples(doc, { billingScheduleId = 'quebec-pharmacy-fee-schedule' } = {}) {
+  const check = validateTravelDestinationCatalog(doc);
+  if (!check.ok) {
+    throw new Error(`Travel destination catalog "${doc?.id || 'unknown'}" failed validation: ${check.errors.join('; ')}`);
+  }
+
+  const base = `https://pharmasoins.ca/ka/travel-dest/${encodeURIComponent(doc.id)}`;
+  const root = iri(base);
+  const digest = sha256(JSON.stringify(doc));
+  const triples = [];
+
+  triples.push(triple(root, RDF_TYPE, iri(`${PS}TravelDestinationCatalog`)));
+  triples.push(triple(root, DCTERMS_ID, lit(doc.id)));
+  addLocalized(triples, root, RDFS_LABEL, doc.title);
+  addLocalized(triples, root, DCTERMS_TITLE, doc.title);
+  addLocalized(triples, root, DCTERMS_DESC, doc.description);
+  addLocalized(triples, root, `${PS}disclaimer`, doc.disclaimer);
+  triples.push(triple(root, `${PS}jurisdiction`, lit(doc.jurisdiction)));
+  triples.push(triple(root, DCTERMS_DATE, lit(doc.effectiveDate)));
+  triples.push(triple(root, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+  triples.push(triple(root, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+  triples.push(triple(root, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+  triples.push(triple(root, `${PS}cleanRoomBasis`, lit(doc.provenance.cleanRoomBasis)));
+  triples.push(triple(root, `${PS}lastReviewedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}sourceAuthority`, lit(doc.provenance.sourceAuthority)));
+  triples.push(triple(root, `${PS}travelDestSha256`, lit(digest)));
+
+  for (const dest of doc.destinations ?? []) {
+    const dIri = iri(`${base}#dest/${encodeURIComponent(dest.id)}`);
+    triples.push(triple(root, `${PS}hasTravelDestination`, dIri));
+    triples.push(triple(dIri, RDF_TYPE, iri(`${PS}TravelDestination`)));
+    triples.push(triple(dIri, DCTERMS_ID, lit(dest.id)));
+    triples.push(triple(dIri, `${PS}iso2`, lit(dest.iso2)));
+    addLocalized(triples, dIri, RDFS_LABEL, dest.name);
+    addLocalized(triples, dIri, `${PS}countryName`, dest.name);
+    triples.push(triple(dIri, `${PS}region`, lit(dest.region)));
+    triples.push(triple(dIri, `${PS}popularQuebecDestination`, typedLit(Boolean(dest.popularQuebecDestination), XSD_BOOLEAN)));
+    triples.push(triple(dIri, `${PS}malariaRisk`, lit(dest.malariaRisk)));
+    triples.push(triple(dIri, `${PS}travelersDiarrheaRisk`, lit(dest.travelersDiarrheaRisk)));
+    triples.push(triple(dIri, `${PS}retrievedAt`, lit(dest.retrievedAt)));
+    triples.push(triple(dIri, `${PS}ttlDays`, typedLit(dest.ttlDays, XSD_INTEGER)));
+
+    for (const v of dest.recommendedVaccines ?? []) {
+      triples.push(triple(dIri, `${PS}recommendedVaccine`, lit(v)));
+    }
+    for (const v of dest.requiredVaccines ?? []) {
+      triples.push(triple(dIri, `${PS}requiredVaccine`, lit(v)));
+    }
+    for (const r of dest.vectorBorneRisks ?? []) {
+      triples.push(triple(dIri, `${PS}vectorBorneRisk`, lit(r)));
+    }
+    if (dest.yellowFeverRequirement) {
+      addLocalized(triples, dIri, `${PS}yellowFeverRequirement`, dest.yellowFeverRequirement);
+    }
+    if (dest.malariaProphylaxisGuidance) {
+      addLocalized(triples, dIri, `${PS}malariaProphylaxisGuidance`, dest.malariaProphylaxisGuidance);
+    }
+    if (dest.altitudeRisk) {
+      addLocalized(triples, dIri, `${PS}altitudeRisk`, dest.altitudeRisk);
+    }
+    (dest.keyClinicalNotes ?? []).forEach((note, idx) => {
+      const nIri = iri(`${base}#dest/${encodeURIComponent(dest.id)}/note/${idx}`);
+      triples.push(triple(dIri, `${PS}clinicalNote`, nIri));
+      addLocalized(triples, nIri, RDFS_LABEL, note);
+    });
+    for (const protoId of dest.relatedProtocolIds ?? []) {
+      triples.push(triple(dIri, `${PS}relatedProtocolId`, lit(protoId)));
+      triples.push(triple(dIri, `${PS}relatesToProtocol`, iri(`https://pharmasoins.ca/ka/protocol/${encodeURIComponent(protoId)}`)));
+    }
+    for (const billingId of dest.relatedBillingActIds ?? []) {
+      triples.push(triple(dIri, `${PS}relatedBillingActId`, lit(billingId)));
+      triples.push(triple(dIri, `${PS}relatesToBillingAct`, iri(`https://pharmasoins.ca/ka/billing/${encodeURIComponent(billingScheduleId)}#act/${encodeURIComponent(billingId)}`)));
+    }
+    if (dest.sourceQuote) {
+      triples.push(triple(dIri, `${PS}sourceQuote`, lit(dest.sourceQuote)));
+    }
+    (dest.citations ?? []).forEach((c, cIdx) => {
+      const cIri = iri(`${base}#dest/${encodeURIComponent(dest.id)}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
       triples.push(triple(dIri, `${PS}hasCitation`, cIri));
       triples.push(triple(cIri, RDF_TYPE, iri(`${PS}PrimaryCitation`)));
       triples.push(triple(cIri, `${PS}authority`, lit(c.authority)));
@@ -1425,6 +1528,8 @@ export function compileAll({
   onlyEvidence = false,
   compileDrugRefs = false,
   onlyDrugRefs = false,
+  compileTravelDests = false,
+  onlyTravelDests = false,
 } = {}) {
   const condDir = path.join(root, 'protocols', 'conditions');
   const guideDir = path.join(root, 'protocols', 'guidelines');
@@ -1436,7 +1541,7 @@ export function compileAll({
   const onlySet = Array.isArray(onlyIds) && onlyIds.length > 0 ? new Set(onlyIds) : null;
   const assets = [];
 
-  const exclusiveOnly = Boolean(onlyDecisionTrees || onlyGuidelines || onlyBilling || onlyActivities || onlyEvidence || onlyDrugRefs);
+  const exclusiveOnly = Boolean(onlyDecisionTrees || onlyGuidelines || onlyBilling || onlyActivities || onlyEvidence || onlyDrugRefs || onlyTravelDests);
 
   if (!exclusiveOnly && fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir)
@@ -1505,7 +1610,7 @@ export function compileAll({
     }
   }
 
-  if ((compileGuidelines || onlyGuidelines) && !onlyBilling && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && fs.existsSync(guideDir)) {
+  if ((compileGuidelines || onlyGuidelines) && !onlyBilling && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && fs.existsSync(guideDir)) {
     const files = fs.readdirSync(guideDir)
       .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
       .sort();
@@ -1529,7 +1634,7 @@ export function compileAll({
     }
   }
 
-  if ((compileBilling || onlyBilling) && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs) {
+  if ((compileBilling || onlyBilling) && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests) {
     const billingDir = path.join(root, 'protocols', 'billing');
     if (fs.existsSync(billingDir)) {
       const files = fs.readdirSync(billingDir)
@@ -1555,7 +1660,7 @@ export function compileAll({
     }
   }
 
-  if ((compileActivities || onlyActivities) && !onlyBilling && !onlyGuidelines && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs) {
+  if ((compileActivities || onlyActivities) && !onlyBilling && !onlyGuidelines && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests) {
     const activitiesDir = path.join(root, 'protocols', 'activities');
     if (fs.existsSync(activitiesDir)) {
       const files = fs.readdirSync(activitiesDir)
@@ -1581,7 +1686,7 @@ export function compileAll({
     }
   }
 
-  if ((compileEvidence || onlyEvidence) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyDrugRefs) {
+  if ((compileEvidence || onlyEvidence) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyDrugRefs && !onlyTravelDests) {
     const evDir = path.join(root, 'protocols', 'clinical-evidence');
     if (fs.existsSync(evDir)) {
       const files = fs.readdirSync(evDir)
@@ -1607,7 +1712,7 @@ export function compileAll({
     }
   }
 
-  if ((compileDrugRefs || onlyDrugRefs) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence) {
+  if ((compileDrugRefs || onlyDrugRefs) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyTravelDests) {
     const drDir = path.join(root, 'protocols', 'drug-references');
     if (fs.existsSync(drDir)) {
       const files = fs.readdirSync(drDir)
@@ -1618,6 +1723,32 @@ export function compileAll({
         if (onlySet && !onlySet.has(doc.id)) continue;
         const triples = compileDrugReferencesToTriples(doc);
         const kaName = `drugref-${doc.id}`;
+        const ntPath = path.join(outDir, `${kaName}.nt`);
+        const content = `${triples.join('\n')}\n`;
+        fs.writeFileSync(ntPath, content, 'utf8');
+        assets.push({
+          kaName,
+          protocolId: doc.id,
+          protocolSha256: sha256(JSON.stringify(doc)),
+          sha256: sha256(content),
+          tripleCount: triples.length,
+          ntPath,
+        });
+      }
+    }
+  }
+
+  if ((compileTravelDests || onlyTravelDests) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs) {
+    const tdDir = path.join(root, 'protocols', 'travel-destinations');
+    if (fs.existsSync(tdDir)) {
+      const files = fs.readdirSync(tdDir)
+        .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
+        .sort();
+      for (const file of files) {
+        const doc = JSON.parse(fs.readFileSync(path.join(tdDir, file), 'utf8'));
+        if (onlySet && !onlySet.has(doc.id)) continue;
+        const triples = compileTravelDestinationsToTriples(doc);
+        const kaName = `travel-dest-${doc.id}`;
         const ntPath = path.join(outDir, `${kaName}.nt`);
         const content = `${triples.join('\n')}\n`;
         fs.writeFileSync(ntPath, content, 'utf8');
@@ -1703,7 +1834,7 @@ export function pushCompiledAssetsOverSsh(assets, { host, graphId, forceUpdate =
   try {
     const existingOutput = runRemoteBash(
       host,
-      `dkg query '${safeGraphId}' --include-shared-memory -q 'SELECT ?id ?hash WHERE { VALUES ?hashPred { <${PS}protocolSha256> <${PS}decisionTreeSha256> <${PS}guidelineSha256> <${PS}billingSha256> <${PS}activitiesSha256> <${PS}evidenceSha256> <${PS}drugRefSha256> } ?s ?hashPred ?hash . OPTIONAL { ?s <http://purl.org/dc/terms/identifier> ?id } }' 2>/dev/null || true`,
+      `dkg query '${safeGraphId}' --include-shared-memory -q 'SELECT ?id ?hash WHERE { VALUES ?hashPred { <${PS}protocolSha256> <${PS}decisionTreeSha256> <${PS}guidelineSha256> <${PS}billingSha256> <${PS}activitiesSha256> <${PS}evidenceSha256> <${PS}drugRefSha256> <${PS}travelDestSha256> } ?s ?hashPred ?hash . OPTIONAL { ?s <http://purl.org/dc/terms/identifier> ?id } }' 2>/dev/null || true`,
     );
 
     const existingProtocolHashes = new Map();
@@ -1773,6 +1904,8 @@ function parseCliArgs(argv) {
     onlyEvidence: false,
     compileDrugRefs: false,
     onlyDrugRefs: false,
+    compileTravelDests: false,
+    onlyTravelDests: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -1789,6 +1922,8 @@ function parseCliArgs(argv) {
     else if (arg === '--only-evidence') opts.onlyEvidence = true;
     else if (arg === '--compile-drug-refs') opts.compileDrugRefs = true;
     else if (arg === '--only-drug-refs') opts.onlyDrugRefs = true;
+    else if (arg === '--compile-travel-dests') opts.compileTravelDests = true;
+    else if (arg === '--only-travel-dests') opts.onlyTravelDests = true;
     else if (arg === '--dpd-json' && argv[i + 1]) opts.dpdJsonPath = argv[++i];
     else if (arg === '--push-ssh' && argv[i + 1]) opts.pushSsh = argv[++i];
     else if (arg === '--graph' && argv[i + 1]) opts.graphId = argv[++i];
@@ -1817,6 +1952,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     onlyEvidence: opts.onlyEvidence,
     compileDrugRefs: opts.compileDrugRefs,
     onlyDrugRefs: opts.onlyDrugRefs,
+    compileTravelDests: opts.compileTravelDests,
+    onlyTravelDests: opts.onlyTravelDests,
   });
   let pushResults = null;
   if (opts.pushSsh) {
