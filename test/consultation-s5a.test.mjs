@@ -1004,9 +1004,9 @@ test('pharmacy-ai-assist ingests bounded multimodal data without persisting imag
   const body = await assist.json();
   assert.equal(body.ok, true);
   assert.equal(body.source, 'protocol-local');
-  // The Worker re-sanitizes images and requires a separately verified BYOK key; without one they are stripped.
+  // The Worker re-sanitizes images and requires ALLOW_MANAGED_VISION === 'true'; without it they are stripped.
   assert.equal(body.visionBlocked, true);
-  assert.equal(body.visionBlockedReason, 'vision-byok-required');
+  assert.equal(body.visionBlockedReason, 'vision-disabled');
   assert.equal(body.extractedBiometrics.weightKg, 80);
   assert.equal(body.extractedBiometrics.heightCm, 170);
   assert.ok(body.extractedVitals.some((v) => v.kind === 'blood-pressure' && v.sbp === 128 && v.dbp === 82));
@@ -1029,25 +1029,31 @@ test('pharmacy-ai-assist ingests bounded multimodal data without persisting imag
   assert.equal(String(row.clinical_ciphertext ?? '').includes('data:image'), false);
 });
 
-test('AI Functions require BYOK and an explicit crop attestation before processing screenshots', async () => {
+test('AI Functions enforce Law 25 vision opt-in, reject legacy BYOK headers, and require crop attestation', async () => {
   const makeRequest = (path, headers = {}) => new Request(`https://pharmasoins.ca/api/ai/${path}`, {
     method: 'POST',
     headers: { origin: 'https://pharmasoins.ca', 'content-type': 'application/json', ...headers },
     body: JSON.stringify({ mode: 'ingest-data', text: 'TA 128/82', images: [SAMPLE_PNG_DATA_URL] }),
   });
-  const byok = { 'x-ps-ai-provider': 'openai', 'x-ps-ai-key': 'sk-test-byok-key-12345' };
+  const legacyByok = { 'x-ps-ai-provider': 'openai', 'x-ps-ai-key': 'sk-test-byok-key-12345' };
 
-  const analyzeNoByok = await analyzeOnRequest({ request: makeRequest('analyze'), env: {} });
-  assert.equal(analyzeNoByok.status, 403);
-  assert.equal((await analyzeNoByok.json()).code, 'vision-byok-required');
-  const analyzeNoCrop = await analyzeOnRequest({ request: makeRequest('analyze', byok), env: {} });
+  const analyzeDisabled = await analyzeOnRequest({ request: makeRequest('analyze'), env: {} });
+  assert.equal(analyzeDisabled.status, 403);
+  assert.equal((await analyzeDisabled.json()).code, 'vision-disabled');
+  const analyzeLegacy = await analyzeOnRequest({ request: makeRequest('analyze', legacyByok), env: {} });
+  assert.equal(analyzeLegacy.status, 400);
+  assert.equal((await analyzeLegacy.json()).code, 'byok-removed');
+  const analyzeNoCrop = await analyzeOnRequest({ request: makeRequest('analyze'), env: { ALLOW_MANAGED_VISION: 'true' } });
   assert.equal(analyzeNoCrop.status, 400);
   assert.equal((await analyzeNoCrop.json()).code, 'vision-crop-confirmation-required');
 
-  const assistNoByok = await assistOnRequest({ request: makeRequest('assist'), env: {} });
-  assert.equal(assistNoByok.status, 403);
-  assert.equal((await assistNoByok.json()).code, 'vision-byok-required');
-  const assistNoCrop = await assistOnRequest({ request: makeRequest('assist', byok), env: {} });
+  const assistDisabled = await assistOnRequest({ request: makeRequest('assist'), env: {} });
+  assert.equal(assistDisabled.status, 403);
+  assert.equal((await assistDisabled.json()).code, 'vision-disabled');
+  const assistLegacy = await assistOnRequest({ request: makeRequest('assist', legacyByok), env: {} });
+  assert.equal(assistLegacy.status, 400);
+  assert.equal((await assistLegacy.json()).code, 'byok-removed');
+  const assistNoCrop = await assistOnRequest({ request: makeRequest('assist'), env: { ALLOW_MANAGED_VISION: 'true' } });
   assert.equal(assistNoCrop.status, 400);
   assert.equal((await assistNoCrop.json()).code, 'vision-crop-confirmation-required');
 });

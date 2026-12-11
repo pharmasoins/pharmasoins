@@ -722,11 +722,21 @@ test('Wave 2B: zero innerHTML in site JS, reset recovery link, dead DOM pruning,
   assert.match(connexionJs, /reset-vault-tableau-link/);
   assert.match(siteLangJs, /resetTableauLink/);
 
-  assert.match(tableauJs, /sessionStorage\.getItem\(AI_BYOK_STORAGE_KEY\)/);
-  assert.match(tableauJs, /sessionStorage\.setItem\(AI_BYOK_STORAGE_KEY/);
-  assert.doesNotMatch(tableauJs, /localStorage\.getItem\(AI_BYOK_STORAGE_KEY\)|localStorage\.setItem\(AI_BYOK_STORAGE_KEY/);
+  // Law 25 AI settings: the dashboard now uses the two sanctioned providers (Vertex Montréal and an
+  // operator-owned OpenAI-compatible server) through the shared /relay/v1 modules instead of BYOK.
+  assert.match(tableauJs, /\/relay\/v1\/self-hosted-openai-provider\.js/);
+  assert.match(tableauJs, /\/relay\/v1\/privacy-pipeline\.js/);
   assert.match(tableauJs, /function clearSensitiveDashboardDom\(\)/);
-  assert.match(tableauJs, /clearByokConfig\(\)/);
+  const clearSensitiveBody = tableauJs.slice(
+    tableauJs.indexOf('function clearSensitiveDashboardDom()'),
+    tableauJs.indexOf('function clearSensitiveDashboardDom()') + 2400,
+  );
+  assert.match(clearSensitiveBody, /clearSelfHostedApiKey\(/);
+  const signoutBody = tableauJs.slice(tableauJs.indexOf("onClick('signout'"));
+  assert.match(signoutBody.slice(0, 1600), /clearSelfHostedApiKey\(/);
+  assert.equal(/\.innerHTML\b/.test(tableauJs), false, 'tableau.js must not use .innerHTML');
+  assert.doesNotMatch(tableauJs, /\bAI_BYOK_STORAGE_KEY\b|\bclearByokConfig\b/);
+  assert.doesNotMatch(tableauJs, /\bopenrouter\b|\bOpenRouter\b|code_challenge|pkce/i);
   assert.doesNotMatch(tableauJs, /Clé de reprise externe : \$\{recoveryKey\}/);
   assert.match(tableauJs, /summary:\s*selectedCase\?\.clinical\?\.intervention\?\.summary\s*\?\?\s*''/);
   for (const deadId of [

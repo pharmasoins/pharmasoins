@@ -395,7 +395,7 @@ test('relay ai-translate strips PII, returns 200, and rejects an invalid target 
   for (const secret of ['ABCD95031500', 'jean@example.com', '514-555-0199']) {
     assert.ok(!wire.includes(secret), `translation response leaked ${secret}`);
   }
-  assert.match(wire, /\[masqué\]/);
+  assert.match(wire, /\[REDACTED(?:_[A-Z]+)?\]/);
 
   const invalid = await send('ai-translate', { targetLocale: 'de', motif: 'Test' });
   assert.equal(invalid.status, 400);

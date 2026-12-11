@@ -2,7 +2,7 @@ import {
   buildLocalPharmacyCopy, buildZeroPiiAiBrief, computeDashboardMetrics,
   formatZeroPiiAiBriefText, projectDashboardCaseJsonLd,
 } from '../../clinical/shared/clinical-metrics.mjs';
-import { analyzeConsultation, assistConsultation, extractUserAiFromHeaders } from '../../clinical/shared/ai-clinical.mjs';
+import { analyzeConsultation, assistConsultation } from '../../clinical/shared/ai-clinical.mjs';
 import { normalizePhone } from '../../clinical/shared/phone.mjs';
 import { emailConfigured, sendDirectLinkEmail, sendOpaqueLinkEmail } from './consultation-email.mjs';
 import { smsConfigured, sendDirectLinkSms } from './consultation-sms.mjs';
@@ -57,6 +57,19 @@ const CASE_CODE = /^PS-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 const PATIENT_LINK = /^PAT-[A-Z0-9]{4,64}$/;
 const PUBLIC_ORIGIN = 'https://pharmasoins.ca';
 const refuse = (status, code) => json(status, { ok: false, code });
+const REASONING_MODES = new Set(['auto', 'low', 'high']);
+const reasoningModeFrom = (request) => {
+  const raw = String(request?.headers?.get?.('x-ps-ai-reasoning') ?? '').trim().toLowerCase();
+  return REASONING_MODES.has(raw) ? raw : 'auto';
+};
+const vertexUnavailableResponse = (result) => (result?.vertexUnavailable
+  ? json(result.vertexUnavailable.status === 429 ? 429 : 503, {
+      ok: false,
+      error: 'VERTEX_MONTREAL_UNAVAILABLE',
+      region: 'northamerica-northeast1',
+      retryable: true,
+    })
+  : null);
 const liveVerificationRequired = (env, pharmacy) => (
   env?.CONSULTATION_MODE === 'live'
   && pharmacy?.phone_control !== 'verified'
@@ -1254,8 +1267,9 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
     } else {
       return refuse(400, 'request-invalid');
     }
-    const userAi = extractUserAiFromHeaders(request?.headers);
-    const analysis = await analyzeConsultation(payload, { env, userAi });
+    const analysis = await analyzeConsultation(payload, { env, reasoningMode: reasoningModeFrom(request) });
+    const unavailable = vertexUnavailableResponse(analysis);
+    if (unavailable) return unavailable;
     return json(200, analysis);
   }
   if (action === 'pharmacy-ai-assist') {
@@ -1335,8 +1349,9 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
     } else {
       return refuse(400, 'request-invalid');
     }
-    const userAi = extractUserAiFromHeaders(request?.headers);
-    const assisted = await assistConsultation(payload, { env, userAi });
+    const assisted = await assistConsultation(payload, { env, reasoningMode: reasoningModeFrom(request) });
+    const unavailable = vertexUnavailableResponse(assisted);
+    if (unavailable) return unavailable;
     return json(assisted?.code === 'mode-invalid' ? 400 : 200, assisted);
   }
   if (action === 'pharmacy-followup-create') {

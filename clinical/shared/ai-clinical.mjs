@@ -4,20 +4,26 @@
 // every clinical citation against protocols/references-catalog.json.
 
 import {
-  OPENCODE_GO_DEFAULT_BASE_URL,
-  OPENCODE_GO_DEFAULT_MODEL,
+  AI_DEFAULT_PROVIDER,
+  VERTEX_REGION,
+  VERTEX_HOST,
+  VERTEX_DEFAULT_MODEL,
+  ALLOWED_VERTEX_MONTREAL_MODELS,
   AI_PROVIDERS,
   modelDisplayLabel,
-  modelReasoningKind,
-  sanitizeUserAiConfig,
-  extractUserAiFromHeaders,
   computeClinicalReasoningEffort,
   invokeClinicalAi,
   testAiConnection,
-  exchangeOpenRouterPkce,
   getPublicAiStatus as getBasePublicAiStatus,
   resetPoolState,
 } from './ai-provider.mjs';
+import {
+  LOCAL_IDENTIFIER_FIELDS,
+  ageToFiveYearBand,
+  scrubOutboundText,
+  stripIdentifiersForInference,
+  rehydrateLocalNote,
+} from './privacy-pipeline.mjs';
 import { REFERENCES_CATALOG } from './references-catalog-data.mjs';
 import { searchReferences } from './references-catalog.mjs';
 import {
@@ -60,32 +66,35 @@ import {
   stripInternalRagMentions,
 } from './ai-workflow-assist.mjs';
 export {
-  OPENCODE_GO_DEFAULT_BASE_URL,
-  OPENCODE_GO_DEFAULT_MODEL,
+  AI_DEFAULT_PROVIDER,
+  VERTEX_REGION,
+  VERTEX_HOST,
+  VERTEX_DEFAULT_MODEL,
+  ALLOWED_VERTEX_MONTREAL_MODELS,
   AI_PROVIDERS,
   modelDisplayLabel,
-  modelReasoningKind,
-  sanitizeUserAiConfig,
-  extractUserAiFromHeaders,
   computeClinicalReasoningEffort,
   invokeClinicalAi,
   testAiConnection,
-  exchangeOpenRouterPkce,
   resetPoolState,
   fetchClinicalKnowledgeContext,
+  LOCAL_IDENTIFIER_FIELDS,
+  ageToFiveYearBand,
+  scrubOutboundText,
+  stripIdentifiersForInference,
+  rehydrateLocalNote,
 };
 
 /**
- * Public AI status plus the vision-specific safety flags. Managed keys may never
- * process image captures unless the deployment explicitly opts in; images also
- * require a manual crop attestation.
+ * Public AI status plus the vision-specific safety flags. Server-side vision stays disabled unless
+ * the deployment explicitly opts in; an allowed capture still requires a manual crop attestation.
  */
 export function getPublicAiStatus(env = null) {
   const status = getBasePublicAiStatus(env);
   return {
     ...status,
     managedVisionEnabled: env?.ALLOW_MANAGED_VISION === 'true',
-    privacySummaryFr: 'Le texte est dépersonnalisé localement : les champs structurés sont retirés et les motifs connus masqués, mais le texte libre doit toujours être révisé. Les captures d’écran ne sont PAS nettoyées automatiquement : l’analyse d’images exige une clé API personnelle (BYOK) et une attestation manuelle de rognage des identifiants.',
+    privacySummaryFr: 'Traitement au Canada seulement, dans la région Vertex AI de Montréal (northamerica-northeast1). Chaque appel est sans état et n’entraîne aucun entraînement sur vos données. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.',
   };
 }
 
@@ -104,9 +113,8 @@ export function localAiMeta(effortRes = null, fallbackMeta = null) {
     zdrGuaranteed: true,
     zdrEnforced: true,
     privacySummaryFr: 'Traitement 100 % local sans appel réseau externe.',
-    ...(fallbackMeta?.byokError ? { byokError: fallbackMeta.byokError, fallbackUsed: true } : {}),
     ...(fallbackMeta?.lastFailureCode ? { lastFailureCode: fallbackMeta.lastFailureCode } : {}),
-    ...(fallbackMeta?.zdrFallbackBlocked ? { zdrFallbackBlocked: true } : {}),
+    ...(fallbackMeta?.vertexUnavailable ? { vertexUnavailable: true } : {}),
   };
 }
 
@@ -114,24 +122,6 @@ const CATEGORIES = new Set(['consultation', 'voyage', 'cou', 'vaccination', 'nou
 const QUESTION_GROUPS = new Set(['red_flags', 'clinical', 'context', 'tried']);
 const QUESTION_TYPES = new Set(['yesno', 'single', 'multi', 'text', 'scale']);
 const TRIAGE_LEVELS = new Set(['pharmacy-treatable', 'further-assessment', 'medical-referral', 'emergency-911']);
-
-const RAMQ_TEXT_RE = /(?<![\p{L}\p{N}])[A-Z]{4}[\s-]?\d{4}[\s-]?\d{4}(?![\p{L}\p{N}])/giu;
-const EMAIL_TEXT_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
-const PHONE_TEXT_RE = /(?<![\p{N}])(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}(?![\p{N}])/gu;
-const POSTAL_TEXT_RE = /(?<![\p{L}\p{N}])[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ][\s-]?\d[ABCEGHJKLMNPRSTVWXYZ]\d(?![\p{L}\p{N}])/giu;
-const DOB_TEXT_RE = /(?<![\p{N}])(?:(?:19\d{2}|20[0-2]\d)[-/.](?:0[1-9]|1[0-2])[-/.](?:0[1-9]|[12]\d|3[01])|(?:0[1-9]|[12]\d|3[01])[-/.](?:0[1-9]|1[0-2])[-/.](?:19\d{2}|20[0-2]\d))(?![\p{N}])/gu;
-const STREET_ADDRESS_RE = /(?<![\p{L}\p{N}])\d{1,5}(?:\s*-\s*\d{1,5})?\s+(?:rue|avenue|ave\.?|boul\.?|boulevard|chemin|ch\.?|rang|route|place|allée|allee|côte|cote|montée|montee|street|st\.?|road|rd\.?|drive|dr\.?)\s+[\p{L}\p{N}'’.-]+(?:\s+[\p{L}\p{N}'’.-]+){0,3}(?![\p{L}\p{N}])/giu;
-
-const ACCENT_FOLD_MAP = {
-  a: '[aàâäáãå]',
-  c: '[cç]',
-  e: '[eéèêë]',
-  i: '[iîïíì]',
-  n: '[nñ]',
-  o: '[oôöóòõ]',
-  u: '[uûüúù]',
-  y: '[yÿý]',
-};
 
 function strictFiniteNum(val, { positive = false, min = -Infinity, max = Infinity } = {}) {
   if (val === null || val === undefined || typeof val === 'boolean') return null;
@@ -141,19 +131,6 @@ function strictFiniteNum(val, { positive = false, min = -Infinity, max = Infinit
   if (positive && n <= 0) return null;
   if (n < min || n > max) return null;
   return n;
-}
-
-function buildAccentInsensitiveTokenRegex(token) {
-  const folded = String(token ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-  if (folded.length < 3) return null;
-  const pattern = Array.from(folded)
-    .map((ch) => ACCENT_FOLD_MAP[ch] ?? ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .join('');
-  return new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, 'giu');
 }
 
 function isObj(v) {
@@ -263,22 +240,63 @@ function computeAgeYearsFromDob(dob) {
   return age >= 0 && age <= 120 ? age : null;
 }
 
+/**
+ * Parse a coarse age band ("0-4 ans", "5-9 ans", "75-79 ans", "85+ ans") into numeric bounds.
+ * Also accepts a bare age number so unit tests can pass an exact age as a fallback.
+ * Returns { lo, hi } (hi = Infinity for open-ended bands) or null when unknown.
+ */
+function parseAgeBandBounds(ageBand) {
+  if (typeof ageBand === 'number') {
+    return Number.isFinite(ageBand) && ageBand >= 0 && ageBand <= 120
+      ? { lo: Math.trunc(ageBand), hi: Math.trunc(ageBand) }
+      : null;
+  }
+  const text = String(ageBand ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!text) return null;
+  const range = /^(\d{1,3})\s*(?:-|–|—|à|a|to)\s*(\d{1,3})\b/.exec(text);
+  if (range) {
+    const lo = Number(range[1]);
+    const hi = Number(range[2]);
+    if (Number.isFinite(lo) && Number.isFinite(hi) && hi >= lo) return { lo, hi };
+    return null;
+  }
+  const openEnded = /^(\d{1,3})\s*\+/.exec(text);
+  if (openEnded) {
+    const lo = Number(openEnded[1]);
+    if (Number.isFinite(lo)) return { lo, hi: Number.POSITIVE_INFINITY };
+    return null;
+  }
+  const single = /^(\d{1,3})\s*(?:ans?|years?|yrs?)?$/.exec(text);
+  if (single) {
+    const lo = Number(single[1]);
+    if (Number.isFinite(lo)) return { lo, hi: lo };
+  }
+  return null;
+}
+
+/**
+ * Numeric age bounds for the coarse band actually sent to the model, falling back to a numeric
+ * `ageYears` only when a caller (unit tests, local protocol code) passed one explicitly.
+ */
+function resolveAgeBounds(scrubbed) {
+  return parseAgeBandBounds(scrubbed?.ageBand) ?? parseAgeBandBounds(scrubbed?.ageYears);
+}
+
+/**
+ * Direct identifiers are stripped in one shared pass so every caller gets identical behaviour:
+ * known names/identifiers first, then the hard RAMQ / email / phone / postal / date / address rules.
+ * Clinical numbers (HTA 152/94, irbesartan 150 mg, DFGe 65) are left intact.
+ *
+ * Order matters: the hard patterns run first so an address, phone or e-mail is tokenized as a whole
+ * (`[REDACTED_EMAIL]`) instead of being half-consumed by a known-name token such as "jean".
+ */
 export function scrubTextForAi(value, max = 1200, bannedTokens = []) {
   const cleaned = cleanStr(String(value ?? ''), max);
   if (!cleaned) return '';
-  let out = cleaned
-    .replace(RAMQ_TEXT_RE, '[masqué]')
-    .replace(EMAIL_TEXT_RE, '[masqué]')
-    .replace(PHONE_TEXT_RE, '[masqué]')
-    .replace(POSTAL_TEXT_RE, '[masqué]')
-    .replace(DOB_TEXT_RE, '[masqué]')
-    .replace(STREET_ADDRESS_RE, '[masqué]');
-  for (const token of bannedTokens) {
-    if (typeof token !== 'string' || token.trim().length < 3) continue;
-    const rx = buildAccentInsensitiveTokenRegex(token);
-    if (rx) out = out.replace(rx, '[masqué]');
-  }
-  return out;
+  const patterned = scrubOutboundText(cleaned, []).scrubbedText;
+  const tokens = Array.isArray(bannedTokens) ? bannedTokens.filter((t) => typeof t === 'string' && t.trim()) : [];
+  if (!tokens.length) return patterned;
+  return scrubOutboundText(patterned, tokens).scrubbedText;
 }
 
 function normalizeCategory(raw) {
@@ -689,10 +707,10 @@ export function scrubClinicalPayloadForAi(input = {}) {
     1000,
     bannedTokens,
   );
-  const rawAge = strictFiniteNum(src.ageYears, { min: 0, max: 120 });
-  const ageYears = rawAge !== null && Number.isInteger(rawAge)
-    ? rawAge
-    : computeAgeYearsFromDob(identity.dateOfBirth);
+  const rawAge = strictFiniteNum(src.ageYears ?? src.age, { min: 0, max: 120 });
+  const rawDob = identity.dateOfBirth || identity.dob || src.dateOfBirth || src.dob || '';
+  const ageYears = rawAge !== null && Number.isInteger(rawAge) ? rawAge : computeAgeYearsFromDob(rawDob);
+  const ageBand = ageToFiveYearBand(rawDob) || (ageYears !== null ? ageToFiveYearBand(ageYears) : '');
 
   const sexVal = String(src.sex ?? identity.sex ?? '').toLowerCase();
   const sex = ['female', 'male', 'other'].includes(sexVal) ? sexVal : '';
@@ -707,7 +725,8 @@ export function scrubClinicalPayloadForAi(input = {}) {
     ...(patientLocale ? { patientLocale, patientLanguage } : {}),
     category,
     motif,
-    ageYears,
+    // Exact age and date of birth never leave the device: only the coarse 5-year band is shared.
+    ageBand,
     sex,
     weightKg: strictFiniteNum(src.weightKg ?? identity.weightKg ?? clinical.weightKg, { positive: true, min: 1, max: 400 }),
     heightCm: strictFiniteNum(src.heightCm ?? identity.heightCm ?? clinical.heightCm, { positive: true, min: 30, max: 260 }),
@@ -744,35 +763,6 @@ function stripJsonFences(text) {
   const raw = String(text ?? '').trim();
   const match = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(raw);
   return match ? match[1].trim() : raw;
-}
-
-/**
- * Call clinical AI adapter across BYOK / OpenCode Go default / free zero-training fallback pool.
- * Returns parsed JSON object or null when unconfigured / unreachable / invalid.
- */
-export async function callOpenCodeGo({
-  env,
-  userAi = null,
-  task = 'analyze',
-  messages,
-  reasoningEffort = 'low',
-  reasoningReasons = [],
-  maxTokens = 4000,
-  timeoutMs = 35_000,
-  fetchImpl = fetch,
-} = {}) {
-  const res = await invokeClinicalAi({
-    env,
-    userAi,
-    task,
-    messages,
-    reasoningEffort,
-    reasoningReasons,
-    maxTokens,
-    timeoutMs,
-    fetchImpl,
-  });
-  return res?.data ?? null;
 }
 
 function fold(str) {
@@ -1146,10 +1136,13 @@ export function questionsMatchLocale(questions, locale) {
 
 /**
  * Generate tailored intake follow-up questions for a patient's category and motif.
- * Uses OpenCode Go DeepSeek V4.1 Flash (reasoning_effort: 'low') when OPENCODE_GO_API_KEY
- * is set, falling back deterministically to structured Quebec pharmacy protocols.
+ * Uses Vertex AI Montréal (Gemini 3.8 Flash) when the server is configured, falling back
+ * deterministically to structured Quebec pharmacy protocols.
  */
-export async function generateAdaptiveQuestions(input = {}, { env = null, userAi = null, fetchImpl = fetch, timeoutMs = 15_000 } = {}) {
+export async function generateAdaptiveQuestions(
+  input = {},
+  { env = null, reasoningMode = 'auto', userAi = null, fetchImpl = fetch, timeoutMs = 15_000 } = {},
+) {
   const scrubbed = scrubClinicalPayloadForAi(input);
   const { locale, category, motif } = scrubbed;
   const topic = detectConsultationTopic(motif, category, scrubbed.patientLocale || locale);
@@ -1192,15 +1185,14 @@ export async function generateAdaptiveQuestions(input = {}, { env = null, userAi
   const effortRes = computeClinicalReasoningEffort({
     task: 'questions',
     scrubbed,
-    userPreference: userAi?.reasoningMode,
+    userPreference: reasoningMode || userAi?.reasoningMode,
   });
   const aiRes = await invokeClinicalAi({
     env,
-    userAi,
     task: 'questions',
     reasoningEffort: effortRes.effort,
     reasoningReasons: effortRes.reasons,
-    disableThinking: true,
+    thinkingLevel: 'LOW',
     fetchImpl,
     maxTokens: 4000,
     timeoutMs,
@@ -1248,6 +1240,7 @@ export async function generateAdaptiveQuestions(input = {}, { env = null, userAi
     questions: fallback.questions,
     disclaimer,
     privacyNotice: AI_PRIVACY_NOTICE,
+    ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
   };
 }
 
@@ -1343,7 +1336,8 @@ function computeClinicalSignals(scrubbed, topic) {
 
   const scores = [];
   if (topic === 'pharyngitis') {
-    const isPediatricUnder3 = scrubbed.ageYears !== null && scrubbed.ageYears < 3;
+    const ageBounds = resolveAgeBounds(scrubbed);
+    const isPediatricUnder3 = ageBounds !== null && ageBounds.hi < 3;
     if (isPediatricUnder3) {
       redFlagsPresent.push(
         scrubbed.locale === 'en'
@@ -1359,19 +1353,20 @@ function computeClinicalSignals(scrubbed, topic) {
       if (hasYes('throat_nodes')) centor += 1;
       if (hasYes('throat_exudate')) centor += 1;
       let ageAdj = 0;
-      if (scrubbed.ageYears !== null) {
-        if (scrubbed.ageYears >= 3 && scrubbed.ageYears <= 14) ageAdj = 1;
-        else if (scrubbed.ageYears >= 45) ageAdj = -1;
+      if (ageBounds !== null) {
+        // Coarse 5-year bands: apply the McIsaac adjustment only when the whole band falls in it.
+        if (ageBounds.lo >= 3 && ageBounds.hi <= 14) ageAdj = 1;
+        else if (ageBounds.lo >= 45) ageAdj = -1;
       }
       const mcisaac = centor + ageAdj;
-      const finalScore = scrubbed.ageYears !== null ? mcisaac : centor;
-      const scoreName = scrubbed.ageYears !== null ? 'Score de McIsaac (Centor ajusté âge)' : 'Score de Centor (critères cliniques)';
+      const finalScore = ageBounds !== null ? mcisaac : centor;
+      const scoreName = ageBounds !== null ? 'Score de McIsaac (Centor ajusté âge)' : 'Score de Centor (critères cliniques)';
       scores.push({
         id: 'centor_mcisaac',
         name: scoreName,
         label: scoreName,
         score: finalScore,
-        max: scrubbed.ageYears !== null ? 5 : 4,
+        max: ageBounds !== null ? 5 : 4,
         value: String(finalScore),
         interpretation: finalScore <= 2
           ? 'Risque faible (≤ 2) — test rapide (RADT) habituellement non indiqué sauf exposition symptomatique étroite à un cas SGA confirmé.'
@@ -1674,8 +1669,9 @@ export function deriveFallbackTechSignals(scrubbed, topic, extraText = '') {
     scrubbed?.onset,
     ...(Array.isArray(scrubbed?.dynamicQa) ? scrubbed.dynamicQa.map((q) => q?.answer) : []),
   ].filter(Boolean).join(' '));
+  const ageBounds = resolveAgeBounds(scrubbed);
   const isAcuteSignificantResp = topic === 'respiratory'
-    && ((scrubbed?.ageYears !== null && scrubbed?.ageYears >= 60)
+    && ((ageBounds !== null && ageBounds.lo >= 60)
       || (scrubbed?.intensity !== null && scrubbed?.intensity >= 6)
       || /\b(?:[3-9]|\d{2,})\s*(?:j|jours?|d|days?|sem|semaines?|weeks?|ngay)\b/i.test(respDurationBlob));
   if (/(asthme|mpoc|essouffl|bronch|dyspnee)/.test(textBlob) || isAcuteSignificantResp) {
@@ -1816,7 +1812,7 @@ function deterministicAnalysis(scrubbed, topic, signals, candidateRefs, aqppCand
   const factsUsed = [
     scrubbed.motif ? `Motif : ${scrubbed.motif}` : null,
     extra?.subjectiveSummary ? `Résumé patient : ${cleanStr(extra.subjectiveSummary, 220)}` : null,
-    scrubbed.ageYears !== null ? `Âge : ${scrubbed.ageYears} ans` : null,
+    scrubbed.ageBand ? `Âge : ${scrubbed.ageBand}` : null,
     scrubbed.sex ? `Sexe : ${scrubbed.sex}` : null,
     scrubbed.allergies ? `Allergies : ${scrubbed.allergies}` : 'Allergies : non documentées',
     ...scrubbed.dynamicQa.slice(0, 6).map((q) => `${q.question} → ${q.answer}`),
@@ -1835,7 +1831,7 @@ function deterministicAnalysis(scrubbed, topic, signals, candidateRefs, aqppCand
   const missingInfo = [];
   if (!scrubbed.allergies) missingInfo.push('Statut allergique confirmé au dossier pharmacie');
   if (!scrubbed.medsChanged && !scrubbed.otherPharmacy) missingInfo.push('Liste complète des médicaments actifs (DSQ)');
-  if (scrubbed.ageYears === null) missingInfo.push('Âge / date de naissance pour posologie exacte');
+  if (!scrubbed.ageBand) missingInfo.push('Tranche d’âge (5 ans) pour préciser la posologie');
   if (!scrubbed.dynamicQa.length) missingInfo.push('Questions cliniques ciblées complémentaires');
 
   const planRapide = routineNewFile
@@ -2001,19 +1997,21 @@ function mergeClinicalExtraction(offline, aiReply) {
  * Generate Décision rapide, Plan rapide, Bill 67 / RAMQ claimability RAG, verified official references
  * and transparent explainer for a pharmacist dossier. Scrubs ALL PII locally before any AI call.
  */
-export async function analyzeConsultation(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
+export async function analyzeConsultation(
+  input = {},
+  { env = null, reasoningMode = 'auto', userAi = null, fetchImpl = fetch } = {},
+) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
   const rawImages = sanitizeImages(input?.images ?? input?.clinical?.images);
-  const managedVisionAllowed = env?.ALLOW_MANAGED_VISION === 'true';
-  const visionByokOk = Boolean(userAi || managedVisionAllowed);
+  const visionEnabled = env?.ALLOW_MANAGED_VISION === 'true';
   const visionConfirmed = input?.imagesDeidentifiedConfirmed === true;
-  const visionAllowed = rawImages.length > 0 && visionByokOk && visionConfirmed;
+  const visionAllowed = rawImages.length > 0 && visionEnabled && visionConfirmed;
   const images = visionAllowed ? rawImages : [];
   const visionBlockedFields = rawImages.length > 0 && !visionAllowed
     ? {
         visionBlocked: true,
-        visionBlockedReason: !visionByokOk ? 'vision-byok-required' : 'vision-crop-confirmation-required',
+        visionBlockedReason: !visionEnabled ? 'vision-disabled' : 'vision-crop-confirmation-required',
       }
     : {};
   const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
@@ -2154,6 +2152,12 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
       : ' Lorsque `dkgKnowledgeContext.travelDestinations` est présent, tiens compte des risques pays (résistance/prophylaxie du paludisme, exigence vs recommandation de fièvre jaune, altitude) et vérifie les avis santé-voyage à jour (Gouvernement du Canada / PIQ).';
   }
 
+  if (dkgContext?.promptBlock?.practiceNotes?.length) {
+    systemPrompt += scrubbed.locale === 'en'
+      ? ' When `dkgKnowledgeContext.practiceNotes` is present, treat them strictly as secondary, unverified anecdotal pharmacist field notes (useful for anticipating RAMQ billing nuances, order-of-operations pitfalls, or documentation tips). Never present them as official RAMQ adjudication or let them override official OPQ/INESSS/RAMQ rules, always surface when peer consensus is mixed/debated, and never mention "Pharmasoins MCP" or "DKG clinique".'
+      : ' Lorsque `dkgKnowledgeContext.practiceNotes` est présent, traite ces éléments strictement comme des retours terrain anecdotiques et non vérifiés entre pharmaciens (utiles pour anticiper des nuances de facturation RAMQ, l’ordre des actes ou des conseils de documentation). Ne les présente jamais comme une adjudication officielle de la RAMQ, ne les laisse jamais prévaloir sur les règles officielles OPQ/INESSS/RAMQ, signale lorsque le consensus est partagé ou débattu, et ne mentionne jamais « Pharmasoins MCP » ni « DKG clinique ».';
+  }
+
   if (pl67DecisionTrees.length) {
     systemPrompt += scrubbed.locale === 'en'
       ? ' Follow `pl67DecisionTrees` step by step for `claimability`: separate PL 67 prescribing scope from billing eligibility, apply Article 6.2.4.1 exclusions, check Schedule II/III/unscheduled appropriateness vs Schedule I + named exception lists, route vaccination to Règle 42, respect concomitant R32+R38/R10 and R38 cessation gates, and note insured service at $0 when billing criteria are not met.'
@@ -2201,7 +2205,7 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
   const isIncremental = Boolean(previousAnalysis && !images.length);
   const deltaText = deltaClar || existingSoapNote;
 
-  const effortRes = routineNewFile && userAi?.reasoningMode !== 'high'
+  const effortRes = routineNewFile && (reasoningMode || userAi?.reasoningMode) !== 'high'
     ? { effort: 'low', reasons: [] }
     : computeClinicalReasoningEffort({
         task: 'analyze',
@@ -2214,17 +2218,17 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
           evalNotes: [baseExtra.evalNotes, ...baseExtra.notes].filter(Boolean).join(' '),
         },
         aqppCandidates,
-        userPreference: userAi?.reasoningMode,
+        userPreference: reasoningMode || userAi?.reasoningMode,
         isIncremental,
         deltaText,
       });
 
   const aiRes = await invokeClinicalAi({
     env,
-    userAi,
     task: 'analyze',
     reasoningEffort: effortRes.effort,
     reasoningReasons: effortRes.reasons,
+    thinkingLevel: 'HIGH',
     fetchImpl,
     maxTokens: 4000,
     messages: [
@@ -2388,6 +2392,7 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
       ...visionBlockedFields,
       ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
       ...(dkgCachePayload ? { dkgCache: dkgCachePayload } : {}),
+      ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
     };
   }
 
@@ -2451,5 +2456,6 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
     ...visionBlockedFields,
     ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
     ...(dkgCachePayload ? { dkgCache: dkgCachePayload } : {}),
+    ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
   };
 }

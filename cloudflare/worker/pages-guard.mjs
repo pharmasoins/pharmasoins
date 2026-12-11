@@ -299,28 +299,6 @@ export async function enforceTurnstileIfConfigured(request, env, token, { fetchI
   return ok ? { ok: true } : { ok: false, code: 'auth-required' };
 }
 
-export function hasByokCredentialsInput(headers, body = null) {
-  const readHeader = (name) => {
-    if (!headers) return '';
-    if (typeof headers.get === 'function') return String(headers.get(name) ?? '').trim();
-    if (typeof headers === 'object') {
-      const target = name.toLowerCase();
-      for (const [k, v] of Object.entries(headers)) {
-        if (k.toLowerCase() === target) {
-          return String(Array.isArray(v) ? (v[0] ?? '') : (v ?? '')).trim();
-        }
-      }
-    }
-    return '';
-  };
-  if (readHeader('x-ps-ai-provider') || readHeader('x-ps-ai-key')) return true;
-  if (body && typeof body === 'object' && !Array.isArray(body)) {
-    if (typeof body.apiKey === 'string' && body.apiKey.trim()) return true;
-    if (typeof body.provider === 'string' && body.provider.trim()) return true;
-  }
-  return false;
-}
-
 export function apiJson(status, payload, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
     status,

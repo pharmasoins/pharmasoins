@@ -22,6 +22,10 @@ box in this file is not legal approval and is not evidence that a contract or as
 
 - [ ] Cloudflare: plan, account owner, Workers/Pages/D1/Durable Objects/Email Routing, data location
       option, exact processing locations, subprocessor list, contract/DPA.
+- [ ] Google Cloud Vertex AI: project ID, region pinning `northamerica-northeast1` (Montréal, Canada),
+      stateless `generateContent`/`streamGenerateContent` configuration (no tools, grounding, caching or
+      storage), DPA/subprocessor list, service-account key custody (`GCP_CLIENT_EMAIL`/`GCP_PRIVATE_KEY`
+      as Worker secrets), IAM least privilege.
 - [ ] GitHub: repository visibility, Actions logs, artifact retention, who can read them.
 - [ ] Email: `info@pharmasoins.ca` routing destination, mailbox provider, access list, no clinical use.
 - [ ] Any voice/SMS provider: not configured in this slice; do not add without a separate assessment.
@@ -46,30 +50,39 @@ Loi 25 (art. 17) exige que toute communication de renseignements personnels hors
 mesures de protection et le risque résiduel soient pris en compte. Les cases vides restent
 **non résolues** ; ce tableau n’est ni une autorisation, ni une certification.
 
-Statut par défaut du projet : seules des requêtes **texte pré-filtrées** sont permises avec les clés
-gérées par le projet ; l’analyse **vision (captures d’écran) est désactivée** sur ces clés, car les
-images ne sont pas nettoyées au-delà des métadonnées EXIF (réencodage canvas côté appareil). La
-vision n’est permise qu’en **BYOK** avec attestation manuelle de rognage/masquage (nom, DDN,
-NAM/RAMQ, adresse, téléphone).
+Statut par défaut du projet : la seule voie infonuagique d’IA est `vertex-montreal` (Google Cloud
+Vertex AI), épinglée à Montréal (`northamerica-northeast1`, Canada) et appelée en mode **sans état**
+(`generateContent` / `streamGenerateContent`) sans outils, sans ancrage (*grounding*), sans mise en
+cache, sans stockage et sans entraînement sur les requêtes. Les anciens fournisseurs non évalués
+(OpenCode Go, points de terminaison grand public DeepSeek/Zen, Groq, Z.ai, OpenRouter, Gemini/OpenAI/
+Anthropic grand public) ont été retirés du code et de la configuration.
+
+Deux couches de minimisation précèdent toute inférence : séparation locale des identifiants (nom,
+RAMQ, date de naissance, coordonnées et adresse restent sur l’appareil ; l’âge est réduit à une bande
+de 5 ans) puis pare-feu de sortie par expressions régulières et correspondance littérale. L’analyse
+**vision (captures d’écran) demeure désactivée** : les images ne sont pas nettoyées au-delà des
+métadonnées EXIF (réencodage canvas côté appareil).
+
+Comme le traitement par défaut demeure au Canada (Montréal), il ne déclenche pas à lui seul une
+communication hors Québec au sens de l’art. 17 de la Loi 25 ; l’analyse art. 17 reste requise si une
+pharmacie pointe vers un point de terminaison situé hors Québec/Canada. Le point de terminaison
+**auto-hébergé optionnel** (`self-hosted-openai` : Ollama, vLLM ou llama.cpp, appel direct du
+navigateur avec `OLLAMA_ORIGINS=https://pharmasoins.ca`) reste sur l’infrastructure de la pharmacie et
+relève de ses propres obligations Loi 25 / LRSSS (EFVP), sans transfert vers Pharmasoins.
 
 | Fournisseur (`provider`) | Juridiction / traitement | Garantie ZDR (*zero data retention*) | Usage prévu | Vision | Risque résiduel documenté |
 | --- | --- | --- | --- | --- | --- |
-| `opencode-go` | À confirmer (endpoints hors Québec/Canada) | Aucune garantie formelle déclarée | Texte par défaut / secours (clé gérée par le projet) | Désactivée | Noms non détectés en texte libre ; rétention fournisseur non garantie |
-| `groq` | États-Unis | Aucune garantie formelle déclarée | Texte de secours | Désactivée | Noms non détectés en texte libre ; rétention non garantie |
-| `zai` | À confirmer (hors Québec/Canada) | Aucune garantie formelle déclarée | Texte de secours | Désactivée | Noms non détectés en texte libre ; juridiction à documenter |
-| `openrouter` | Selon la route choisie (souvent États-Unis) | Option de routage **ZDR strict** à activer et vérifier | BYOK texte ; option BYOK vision | BYOK + attestation de rognage | Le routage ZDR doit être confirmé par la pharmacie ; fournisseur aval variable |
-| `openai` | États-Unis | À vérifier selon le contrat/plan | BYOK texte et vision | BYOK + attestation de rognage | Rétention/abus à configurer ; transfert hors Canada |
-| `gemini` (Google) | États-Unis / régions Google | À vérifier selon le plan payant | BYOK texte et vision | BYOK + attestation de rognage | Conditions de traitement Google à documenter |
-| `anthropic` | États-Unis | À vérifier selon le contrat | BYOK texte et vision | BYOK + attestation de rognage | Rétention à configurer ; transfert hors Canada |
+| `vertex-montreal` (Google Cloud Vertex AI) | Canada — Montréal (`northamerica-northeast1`) | Sans état : aucune conservation, mise en cache ni entraînement sur les requêtes (à confirmer par le contrat/DPA Google Cloud) | Texte pré-filtré ; unique voie infonuagique par défaut | Désactivée | Noms non détectés en texte libre ; dépendance au contrat Google Cloud et au maintien de la configuration régionale |
+| `self-hosted-openai` (optionnel) | Infrastructure de la pharmacie, aucun transfert à Pharmasoins | Sans objet : aucun tiers ne conserve les requêtes | Texte pré-filtré, appel direct du navigateur (Ollama / vLLM / llama.cpp) | Selon le modèle local ; sous responsabilité de la pharmacie | Sécurité, journalisation et sauvegardes locales ; obligations Loi 25 / LRSSS de la pharmacie |
 
 Points à consigner pour chaque fournisseur avant activation :
 
 - [ ] Base légale et finalité de la communication (assistance clinique au pharmacien, jamais décision automatisée).
-- [ ] Catégories transmises : uniquement du texte filtré ; aucune image sauf BYOK avec attestation.
-- [ ] Sensibilité, volume, fréquence et durée de conservation chez le fournisseur (ZDR ou non).
-- [ ] Mesures : minimisation, filtrage des identifiants structurés, TLS, clés contrôlées par la pharmacie en BYOK.
+- [ ] Catégories transmises : uniquement du texte filtré par les deux couches de minimisation ; aucune image.
+- [ ] Sensibilité, volume, fréquence et durée de conservation chez le fournisseur (sans état pour Vertex ; local pour l’auto-hébergement).
+- [ ] Mesures : minimisation, séparation locale des identifiants et bandes d’âge de 5 ans, pare-feu de sortie, TLS, secrets Worker (`GCP_CLIENT_EMAIL`, `GCP_PRIVATE_KEY`).
 - [ ] Risque résiduel : noms de personnes non détectés dans le texte libre ; métadonnées EXIF seules retirées des images.
-- [ ] Mention explicite dans la politique de confidentialité (`site/documents.html#confidentialite`, section 10).
+- [ ] Mention explicite dans la politique de confidentialité (`PRIVACY.md` et `site/documents.html#confidentialite`, section 10).
 - [ ] Décision, date, responsable et date de révision.
 
 ## Security review inputs

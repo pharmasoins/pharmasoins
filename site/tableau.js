@@ -6,6 +6,8 @@ import { consultationStates, needsIdentityConfirmation, renderAddenda, renderAns
 import { enhanceDateInput, enhanceAllDateInputs } from '/date-input.js';
 import { attachPlacesAutocomplete, formatPlacePhone, isPharmacyPlace } from '/places-autocomplete.js';
 import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters.js';
+import { ageToFiveYearBand, scrubOutboundText, stripIdentifiersForInference } from '/relay/v1/privacy-pipeline.js';
+import { callSelfHostedOpenAi, classifyEndpointUrl, clearSelfHostedApiKey, clearSelfHostedConfig, normalizeBaseUrl, readSelfHostedConfig, saveSelfHostedConfig, testSelfHostedConnection } from '/relay/v1/self-hosted-openai-provider.js';
 
 const $ = (id) => document.getElementById(id);
 function parsePendingClaim() {
@@ -78,160 +80,147 @@ const CATEGORY_DEFS = {
   vaccination: { label: 'Vaccination' },
 };
 
-const AI_BYOK_STORAGE_KEY = 'ps_ai_byok_v1';
-const AI_OR_PKCE_VERIFIER_KEY = 'ps_or_pkce_verifier';
-const AI_PROVIDER_DEFAULTS = {
-  'opencode-go': {
-    label: 'OpenCode Go',
-    defaultModel: 'deepseek-v4.1-flash',
-    modelLabel: 'DeepSeek V4.1 Flash (DS4.1F)',
-    placeholder: 'deepseek-v4.1-flash',
-    zdrSupported: false,
-    curatedModels: [
-      { id: 'deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash (DS4.1F)' },
-      { id: 'kimi-k2.5', label: 'Kimi K2.5' },
-      { id: 'glm-5', label: 'GLM-5' },
-      { id: 'minimax-m2.5', label: 'MiniMax M2.5' },
-    ],
-  },
-  openrouter: {
-    label: 'OpenRouter',
-    defaultModel: 'deepseek/deepseek-chat-v3-0324',
-    modelLabel: 'OpenRouter',
-    placeholder: 'deepseek/deepseek-chat-v3-0324',
-    zdrSupported: true,
-    curatedModels: [
-      { id: 'deepseek/deepseek-chat-v3-0324', label: 'DeepSeek V3 / Chat (recommandé)' },
-      { id: 'deepseek/deepseek-r1', label: 'DeepSeek R1' },
-      { id: 'anthropic/claude-sonnet-4', label: 'Claude Sonnet 4' },
-      { id: 'openai/gpt-4.1-mini', label: 'GPT-4.1 mini' },
-      { id: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
-      { id: 'meta-llama/llama-3.3-70b-instruct', label: 'Llama 3.3 70B Instruct' },
-    ],
-  },
-  openai: {
-    label: 'OpenAI',
-    defaultModel: 'gpt-4.1-mini',
-    modelLabel: 'OpenAI',
-    placeholder: 'gpt-4.1-mini ou o4-mini',
-    zdrSupported: false,
-    curatedModels: [
-      { id: 'gpt-4.1-mini', label: 'GPT-4.1 mini' },
-      { id: 'gpt-4.1', label: 'GPT-4.1' },
-      { id: 'gpt-5-mini', label: 'GPT-5 mini' },
-      { id: 'o4-mini', label: 'o4-mini' },
-    ],
-  },
-  gemini: {
-    label: 'Google Gemini',
-    defaultModel: 'gemini-2.5-flash',
-    modelLabel: 'Gemini',
-    placeholder: 'gemini-2.5-flash',
-    zdrSupported: false,
-    curatedModels: [
-      { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
-      { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' },
-      { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash' },
-    ],
-  },
-  anthropic: {
-    label: 'Anthropic Claude',
-    defaultModel: 'claude-sonnet-4-20250514',
-    modelLabel: 'Claude',
-    placeholder: 'claude-sonnet-4-20250514',
-    zdrSupported: false,
-    curatedModels: [
-      { id: 'claude-sonnet-4-20250514', label: 'Claude Sonnet 4' },
-      { id: 'claude-3-5-haiku-20241022', label: 'Claude 3.5 Haiku' },
-      { id: 'claude-opus-4-20250514', label: 'Claude Opus 4' },
-    ],
-  },
+const AI_REASONING_STORAGE_KEY = 'pharmasoins:ai-reasoning-v1';
+const AI_REASONING_VALUES = ['auto', 'low', 'high'];
+const AI_RETIRED_STORAGE_PREFIXES = ['ps_ai_', 'ps_or_'];
+const AI_MODE_VERTEX = 'vertex-montreal';
+const AI_MODE_SELF_HOSTED = 'self-hosted-openai';
+const AI_VERTEX_MODEL_LABEL = 'Gemini 3.8 Flash (Vertex · Montréal)';
+const AI_VERTEX_PROVIDER_LABEL = 'Google Cloud Vertex AI — Montréal';
+const AI_SELF_HOSTED_LABEL = 'Serveur local auto-hébergé';
+const AI_VERTEX_UNAVAILABLE_MESSAGE = 'Vertex AI Montréal temporairement indisponible (aucun basculement hors Canada). Réessayez dans un instant.';
+const AI_ENDPOINT_BADGE_LABELS = {
+  local: 'Localhost',
+  lan: 'Réseau local',
+  public: 'Hôte public HTTPS',
+  blocked: 'Endpoint refusé',
 };
 let lastPublicAiStatus = null;
-let openRouterOAuthBanner = '';
+let lastAiFailureMessage = '';
 let activeSettingsTab = 'pharmacy';
 
-function getAiProviderCatalogEntry(providerId, statusData = lastPublicAiStatus) {
-  const fallback = AI_PROVIDER_DEFAULTS[providerId] ?? AI_PROVIDER_DEFAULTS['opencode-go'];
-  const remote = Array.isArray(statusData?.providers)
-    ? statusData.providers.find((item) => item?.id === providerId)
-    : null;
-  const curatedModels = Array.isArray(remote?.curatedModels) && remote.curatedModels.length
-    ? remote.curatedModels
-    : fallback.curatedModels;
-  return {
-    id: providerId,
-    label: remote?.label || fallback.label,
-    defaultModel: remote?.defaultModel || fallback.defaultModel,
-    placeholder: fallback.placeholder,
-    zdrSupported: typeof remote?.zdrSupported === 'boolean' ? remote.zdrSupported : Boolean(fallback.zdrSupported),
-    curatedModels,
-  };
-}
-
-function syncAiZdrVisibility(providerId) {
-  const zdrField = $('ai-zdr-field');
-  if (zdrField) zdrField.hidden = providerId !== 'openrouter';
-}
-
-function populateAiModelSelect(providerId, selectedModel = '', statusData = lastPublicAiStatus) {
-  const entry = getAiProviderCatalogEntry(providerId, statusData);
-  const modelSelect = $('ai-model-select');
-  const modelInput = $('ai-model-input');
-  const modelLabel = $('ai-model-input-label');
-  const trimmed = String(selectedModel ?? '').trim();
-  const curatedIds = new Set(entry.curatedModels.map((item) => item.id));
-
-  if (modelInput) modelInput.placeholder = `ex. ${entry.placeholder}`;
-  if (!modelSelect) {
-    if (modelInput && trimmed) modelInput.value = trimmed;
-    return;
-  }
-
-  const options = entry.curatedModels.map((item) => {
-    const opt = document.createElement('option');
-    opt.value = item.id;
-    const isDefault = item.id === entry.defaultModel;
-    opt.textContent = isDefault && !/recommandé|par défaut/i.test(item.label)
-      ? `${item.label} (recommandé)`
-      : item.label;
-    return opt;
-  });
-  const customOpt = document.createElement('option');
-  customOpt.value = 'custom';
-  customOpt.textContent = 'Autre modèle…';
-  options.push(customOpt);
-  modelSelect.replaceChildren(...options);
-
-  let targetValue = entry.defaultModel;
-  let showCustom = false;
-  if (!trimmed) {
-    targetValue = curatedIds.has(entry.defaultModel) ? entry.defaultModel : (entry.curatedModels[0]?.id ?? 'custom');
-    showCustom = targetValue === 'custom';
-  } else if (curatedIds.has(trimmed)) {
-    targetValue = trimmed;
-    showCustom = false;
-  } else {
-    targetValue = 'custom';
-    showCustom = true;
-  }
-
-  modelSelect.value = targetValue;
-  if (modelLabel) modelLabel.hidden = !showCustom;
-  if (modelInput) {
-    modelInput.hidden = !showCustom;
-    modelInput.value = showCustom ? trimmed : targetValue;
+// Clears credentials left behind by the retired per-browser provider, including its OAuth verifier,
+// without keeping any of its key names in the bundle.
+function purgeLegacyAiStorage() {
+  for (const store of [safeStorage('localStorage'), safeStorage('sessionStorage')]) {
+    if (!store || typeof store.length !== 'number' || typeof store.key !== 'function') continue;
+    const doomed = [];
+    for (let index = 0; index < store.length; index += 1) {
+      const key = store.key(index);
+      if (typeof key === 'string' && AI_RETIRED_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))) {
+        doomed.push(key);
+      }
+    }
+    for (const key of doomed) {
+      try { store.removeItem(key); } catch { /* storage blocked */ }
+    }
   }
 }
 
-function resolveSelectedAiModel() {
-  const modelSelect = $('ai-model-select');
-  const modelInput = $('ai-model-input');
-  if (modelSelect) {
-    if (modelSelect.value === 'custom') return (modelInput?.value ?? '').trim();
-    return String(modelSelect.value ?? '').trim();
+function safeStorage(name) {
+  try {
+    return globalThis[name] ?? null;
+  } catch {
+    return null;
   }
-  return (modelInput?.value ?? '').trim();
+}
+
+function readAiProviderConfig() {
+  if (typeof readSelfHostedConfig !== 'function') {
+    return { mode: AI_MODE_VERTEX, baseUrl: '', model: '', publicHostDpaConfirmed: false, apiKey: '' };
+  }
+  try {
+    return readSelfHostedConfig(safeStorage('localStorage'), safeStorage('sessionStorage'));
+  } catch {
+    return { mode: AI_MODE_VERTEX, baseUrl: '', model: '', publicHostDpaConfirmed: false, apiKey: '' };
+  }
+}
+
+// Thin wrappers keep the dashboard bootable even if the static provider module is unavailable.
+function normalizeEndpointUrl(rawUrl) {
+  return typeof normalizeBaseUrl === 'function' ? normalizeBaseUrl(rawUrl) : String(rawUrl ?? '').trim();
+}
+
+function classifyEndpointTier(baseUrl) {
+  return typeof classifyEndpointUrl === 'function' ? classifyEndpointUrl(baseUrl) : 'blocked';
+}
+
+function getAiReasoning() {
+  try {
+    const stored = String(globalThis.localStorage?.getItem(AI_REASONING_STORAGE_KEY) ?? '').trim();
+    return AI_REASONING_VALUES.includes(stored) ? stored : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
+function setAiReasoning(value) {
+  const next = AI_REASONING_VALUES.includes(value) ? value : 'auto';
+  try { globalThis.localStorage?.setItem(AI_REASONING_STORAGE_KEY, next); } catch { /* storage blocked */ }
+  return next;
+}
+
+// Only the reasoning hint may accompany a request; credentials never leave the browser.
+function getAiReasoningHeaders() {
+  return { 'x-ps-ai-reasoning': getAiReasoning() };
+}
+
+function getActiveSelfHostedConfig() {
+  const cfg = readAiProviderConfig();
+  if (cfg.mode !== AI_MODE_SELF_HOSTED) return null;
+  const baseUrl = normalizeEndpointUrl(cfg.baseUrl);
+  const model = String(cfg.model ?? '').trim();
+  if (!baseUrl || !model) return null;
+  const classification = classifyEndpointTier(baseUrl);
+  if (classification === 'blocked') return null;
+  if (classification === 'public' && cfg.publicHostDpaConfirmed !== true) return null;
+  return { ...cfg, baseUrl, model, classification };
+}
+
+function getSelectedAiMode() {
+  const vertexBtn = $('ai-mode-vertex');
+  const selfBtn = $('ai-mode-self-hosted');
+  if (vertexBtn || selfBtn) {
+    return selfBtn?.getAttribute('aria-checked') === 'true' ? AI_MODE_SELF_HOSTED : AI_MODE_VERTEX;
+  }
+  return readAiProviderConfig().mode;
+}
+
+function setAiModeSelection(mode) {
+  const isSelfHosted = mode === AI_MODE_SELF_HOSTED;
+  $('ai-mode-vertex')?.setAttribute('aria-checked', String(!isSelfHosted));
+  $('ai-mode-self-hosted')?.setAttribute('aria-checked', String(isSelfHosted));
+  if ($('ai-self-hosted-fields')) $('ai-self-hosted-fields').hidden = !isSelfHosted;
+  updateSelfHostedEndpointUi();
+  text('ai-settings-message', '');
+}
+function updateSelfHostedEndpointUi() {
+  const urlInput = $('ai-self-hosted-url');
+  const modelInput = $('ai-self-hosted-model');
+  const dpaWrap = $('ai-self-hosted-dpa-wrap');
+  const dpaCheck = $('ai-self-hosted-dpa-check');
+  const saveBtn = $('ai-save-btn');
+  const selfSaveBtn = $('ai-self-hosted-save');
+  const badge = $('ai-self-hosted-badge');
+  const rawUrl = String(urlInput?.value ?? '').trim();
+  const baseUrl = normalizeEndpointUrl(rawUrl);
+  const tier = baseUrl ? classifyEndpointTier(baseUrl) : 'blocked';
+  if (badge) {
+    badge.textContent = baseUrl ? (AI_ENDPOINT_BADGE_LABELS[tier] ?? 'Endpoint refusé') : 'URL requise';
+    badge.dataset.tier = tier;
+  }
+  if (dpaWrap) dpaWrap.hidden = tier !== 'public';
+  if (saveBtn || selfSaveBtn) {
+    const selfHostedSelected = getSelectedAiMode() === AI_MODE_SELF_HOSTED;
+    const model = String(modelInput?.value ?? '').trim();
+    const dpaOk = tier !== 'public' || Boolean(dpaCheck?.checked);
+    const invalid = selfHostedSelected && (!baseUrl || tier === 'blocked' || !dpaOk || !model);
+    for (const btn of [saveBtn, selfSaveBtn]) {
+      if (!btn) continue;
+      btn.disabled = invalid;
+      btn.setAttribute('aria-disabled', String(invalid));
+    }
+  }
 }
 
 function renderAiEngineSummary(summaryEl, primaryLabel, suffixText) {
@@ -241,87 +230,31 @@ function renderAiEngineSummary(summaryEl, primaryLabel, suffixText) {
   summaryEl.replaceChildren(strong, document.createTextNode(suffixText));
 }
 
-function syncAiPrivacyPills({ isByok, provider, zdrOnly }) {
-  const pillNoTraining = $('ai-pill-no-training');
-  const pillZdr = $('ai-pill-zdr');
+function syncAiPrivacyPills({ selfHosted = false } = {}) {
+  const pillRegion = $('ai-pill-region');
+  const pillStateless = $('ai-pill-stateless');
   const pillDepersonalized = $('ai-pill-depersonalized');
-  if (pillNoTraining) {
-    pillNoTraining.textContent = 'Aucun entraînement';
-    pillNoTraining.className = 'ai-privacy-pill is-safe';
+  const pillImages = $('ai-pill-images');
+  if (pillRegion) {
+    pillRegion.textContent = selfHosted ? 'Hôte choisi par la pharmacie' : 'Montréal, QC (Canada)';
+    pillRegion.className = 'ai-privacy-pill is-safe';
   }
-  if (pillZdr) {
-    const strictZdr = Boolean(isByok && provider === 'openrouter' && zdrOnly);
-    pillZdr.textContent = strictZdr ? 'ZDR strict' : 'Sans ZDR garanti';
-    pillZdr.className = strictZdr ? 'ai-privacy-pill is-safe' : 'ai-privacy-pill is-neutral';
+  if (pillStateless) {
+    pillStateless.textContent = 'Sans état · Aucun entraînement';
+    pillStateless.className = 'ai-privacy-pill is-safe';
   }
   if (pillDepersonalized) {
-    pillDepersonalized.textContent = 'Identifiants retirés';
+    pillDepersonalized.textContent = 'Minimisation 2 couches';
     pillDepersonalized.className = 'ai-privacy-pill is-safe';
   }
-}
-
-function readByokConfig() {
-  try {
-    try { localStorage.removeItem(AI_BYOK_STORAGE_KEY); } catch { /* ignore */ }
-    const raw = sessionStorage.getItem(AI_BYOK_STORAGE_KEY);
-    if (!raw) return { mode: 'default', provider: 'opencode-go', apiKey: '', model: '', zdrOnly: true, reasoningOverride: 'auto', authType: 'apikey' };
-    const parsed = JSON.parse(raw);
-    const provider = Object.hasOwn(AI_PROVIDER_DEFAULTS, parsed?.provider) ? parsed.provider : 'opencode-go';
-    const mode = parsed?.mode === 'byok' && typeof parsed?.apiKey === 'string' && parsed.apiKey.trim() ? 'byok' : 'default';
-    return {
-      mode,
-      provider,
-      apiKey: typeof parsed?.apiKey === 'string' ? parsed.apiKey.trim() : '',
-      model: typeof parsed?.model === 'string' ? parsed.model.trim() : '',
-      zdrOnly: parsed?.zdrOnly !== false,
-      reasoningOverride: ['auto', 'low', 'high'].includes(parsed?.reasoningOverride) ? parsed.reasoningOverride : 'auto',
-      authType: parsed?.authType === 'openrouter-oauth' ? 'openrouter-oauth' : 'apikey',
-    };
-  } catch {
-    return { mode: 'default', provider: 'opencode-go', apiKey: '', model: '', zdrOnly: true, reasoningOverride: 'auto', authType: 'apikey' };
+  if (pillImages) {
+    pillImages.textContent = canAnalyzeCaptureImages() ? 'Vision serveur activée' : 'Vision désactivée par défaut';
+    pillImages.className = 'ai-privacy-pill is-neutral';
   }
-}
-
-function saveByokConfig(cfg) {
-  try {
-    try { localStorage.removeItem(AI_BYOK_STORAGE_KEY); } catch { /* ignore */ }
-    sessionStorage.setItem(AI_BYOK_STORAGE_KEY, JSON.stringify({
-      mode: cfg.mode === 'byok' ? 'byok' : 'default',
-      provider: Object.hasOwn(AI_PROVIDER_DEFAULTS, cfg.provider) ? cfg.provider : 'opencode-go',
-      apiKey: String(cfg.apiKey ?? '').trim(),
-      model: String(cfg.model ?? '').trim(),
-      zdrOnly: cfg.zdrOnly !== false,
-      reasoningOverride: ['auto', 'low', 'high'].includes(cfg.reasoningOverride) ? cfg.reasoningOverride : 'auto',
-      authType: cfg.authType === 'openrouter-oauth' ? 'openrouter-oauth' : 'apikey',
-    }));
-  } catch { /* storage blocked */ }
-}
-
-function clearByokConfig() {
-  try { sessionStorage.removeItem(AI_BYOK_STORAGE_KEY); } catch { /* ignore */ }
-  try { localStorage.removeItem(AI_BYOK_STORAGE_KEY); } catch { /* ignore */ }
-}
-
-function getByokHeaders() {
-  const cfg = readByokConfig();
-  if (cfg.mode !== 'byok' || !cfg.apiKey) return {};
-  const headers = {
-    'x-ps-ai-provider': cfg.provider,
-    'x-ps-ai-key': cfg.apiKey,
-    'x-ps-ai-zdr': cfg.zdrOnly ? '1' : '0',
-    'x-ps-ai-reasoning': cfg.reasoningOverride || 'auto',
-    'x-ps-ai-auth': cfg.authType === 'openrouter-oauth' ? 'oauth-pkce' : 'api-key',
-  };
-  if (cfg.model) headers['x-ps-ai-model'] = cfg.model;
-  return headers;
-}
-
-function hasActiveByokKey() {
-  return Boolean(getByokHeaders()['x-ps-ai-key']);
 }
 
 function canAnalyzeCaptureImages() {
-  return Boolean(hasActiveByokKey() || lastPublicAiStatus?.managedVisionEnabled === true);
+  return Boolean(lastPublicAiStatus?.managedVisionEnabled === true);
 }
 
 function syncCapturePrivacyUi() {
@@ -329,132 +262,247 @@ function syncCapturePrivacyUi() {
   if (!noteEl) return;
   const suffix = canAnalyzeCaptureImages()
     ? 'Analyse d’images activée (confirmation de rognage requise).'
-    : 'Analyse d’images réservée aux clés API personnelles (BYOK).';
+    : 'L’analyse d’images côté serveur est désactivée par défaut.';
   noteEl.textContent = `Les captures d’écran ne sont PAS nettoyées automatiquement — rognez ou masquez tout identifiant (nom, DDN, NAM/RAMQ, adresse, téléphone). ${suffix}`;
 }
 
-function base64UrlEncodeBytes(bytes) {
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+const AI_SELF_HOSTED_JSON_RULES =
+  'Réponds uniquement par un objet JSON valide, sans texte hors JSON ni balise Markdown, en français clinique du Québec. N’inclus aucun identifiant direct (nom, DDN, NAM/RAMQ, adresse, téléphone, courriel) : ils sont déjà retirés et doivent rester sur l’appareil.';
 
-async function startOpenRouterPkceOAuth() {
-  if (!globalThis.crypto?.getRandomValues || !globalThis.crypto?.subtle) {
-    return text('ai-settings-message', 'Ce navigateur ne prend pas en charge WebCrypto pour OAuth PKCE.');
+function buildSelfHostedSystemInstruction(task) {
+  if (task === 'analyze') {
+    return `Tu es un pharmacien clinicien virtuel exécuté sur le serveur auto-hébergé de la pharmacie. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"decisionRapide":{"triage":"pharmacy-treatable|further-assessment|medical-referral|emergency-911","headline":"...","rationale":"...","attentionPoints":["..."]},"planRapide":[{"label":"..."}],"soapDraft":"note SOAP complète","patientSummary":"résumé en langage clair pour le patient","claimability":{"status":"...","rule":"...","rationale":"...","conditionsToVerify":["..."]},"explainer":"explication au patient","relevantCalculators":["..."],"actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}. Aucune facturation RAMQ n’est décidée automatiquement : indique seulement ce qui reste à vérifier.`;
   }
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  const verifier = base64UrlEncodeBytes(bytes);
-  try { sessionStorage.setItem(AI_OR_PKCE_VERIFIER_KEY, verifier); } catch { /* ignore */ }
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-  const challenge = base64UrlEncodeBytes(new Uint8Array(digest));
-  const callbackUrl = `${location.origin}/tableau?ai_oauth=openrouter`;
-  const authUrl = `https://openrouter.ai/auth?callback_url=${encodeURIComponent(callbackUrl)}&code_challenge=${encodeURIComponent(challenge)}&code_challenge_method=S256`;
-  location.assign(authUrl);
+  if (task === 'translate') {
+    return `Tu es un traducteur clinique. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"translatedMotif":"...","subjectiveSummary":"...","translatedDynamicQa":[{"id":"...","question":"...","answer":"..."}],"translatedTexts":{"allergies":"...","intolerances":"...","onset":"...","location":"...","quality":"...","associated":"...","tried":"...","other":"...","product":"...","medsChangedDetails":"...","otcNaturalDetails":"...","smokingAmount":"...","vapingDetails":"...","alcoholDetails":"...","cannabisDetails":"...","otherPharmacyDetails":"..."}}. Conserve les valeurs numériques et les unités, et ne traduis pas les noms de médicaments.`;
+  }
+  if (task === 'questions') {
+    return `Tu prépares des questions d’entrevue en pharmacie communautaire québécoise. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"questions":[{"id":"...","label":"...","type":"yesno|text","options":[{"value":"yes","label":"Oui"},{"value":"no","label":"Non"}],"group":"red_flags|clinical","redFlagIf":true,"placeholder":"..."}]}. Maximum 6 questions, aucune redondance, inclus les drapeaux rouges pertinents.`;
+  }
+  if (task === 'followup') {
+    return `Tu planifies des suivis pharmaceutiques. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"actType":"suivi-clinique|ajustement|labo|vaccination|autre","note":"...","rationale":"...","items":[{"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"actType":"suivi-clinique","note":"..."}]}. Si aucun suivi n’est justifié, renvoie {"recommended":false,"rationale":"..."}.`;
+  }
+  return `Tu rédiges la note clinique d’une consultation pharmaceutique au Québec. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"text":"note clinique complète et structurée","template":"soap|soapier|dap|plan-de-soins|condition-mineure|ajustement","actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","patientSummary":"résumé en langage clair","finalizedNote":"note finale si demandée","rationale":"...","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}. Signale les données manquantes plutôt que d’inventer.`;
 }
 
-async function handleOpenRouterOAuthCallback() {
+function selfHostedAiMeta(model) {
+  return {
+    provider: AI_MODE_SELF_HOSTED,
+    providerLabel: AI_SELF_HOSTED_LABEL,
+    model,
+    modelDisplay: model,
+    stateless: true,
+    noTraining: true,
+    zdrGuaranteed: true,
+    browserDirect: true,
+  };
+}
+
+async function runSelfHostedAiJson(task, payload, { signal, maxTokens = 3072 } = {}) {
+  const config = getActiveSelfHostedConfig();
+  if (!config) {
+    return {
+      ok: false,
+      error: 'self-hosted-not-configured',
+      message: 'Serveur local auto-hébergé incomplet (URL, modèle ou confirmation DPA manquant).',
+    };
+  }
+  let result;
   try {
-    const params = new URLSearchParams(String(location.search ?? ''));
-    const code = (params.get('code') ?? '').trim();
-    const isOrCallback = params.get('ai_oauth') === 'openrouter';
-    let verifier = '';
-    try { verifier = sessionStorage.getItem(AI_OR_PKCE_VERIFIER_KEY) ?? ''; } catch { verifier = ''; }
-    if (!code || (!isOrCallback && !verifier)) return;
-    history.replaceState(null, '', location.pathname);
-    try { sessionStorage.removeItem(AI_OR_PKCE_VERIFIER_KEY); } catch { /* ignore */ }
-    if (!verifier) {
-      openRouterOAuthBanner = 'Connexion OpenRouter annulée ou session PKCE expirée. Réessayez depuis Paramètres.';
-      return;
-    }
-    const resp = await fetch('/api/ai/openrouter-exchange', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      cache: 'no-store',
-      body: JSON.stringify({ code, code_verifier: verifier }),
+    result = await callSelfHostedOpenAi({
+      config,
+      systemInstruction: buildSelfHostedSystemInstruction(task),
+      promptText: JSON.stringify(payload ?? {}),
+      temperature: 0.2,
+      maxTokens,
+      jsonMode: true,
+      ...(signal ? { signal } : {}),
     });
-    const result = await resp.json().catch(() => null);
-    if (resp.ok && result?.ok && result?.key) {
-      saveByokConfig({
-        mode: 'byok',
-        provider: 'openrouter',
-        apiKey: result.key,
-        model: '',
-        zdrOnly: true,
-        reasoningOverride: 'auto',
-        authType: 'openrouter-oauth',
-      });
-      openRouterOAuthBanner = 'Compte OpenRouter connecté en 1 clic (ZDR strict activé dans ce navigateur).';
-    } else {
-      openRouterOAuthBanner = 'Échec de l’échange OAuth OpenRouter. Réessayez ou collez votre clé manuellement.';
+  } catch (error) {
+    return {
+      ok: false,
+      error: 'self-hosted-call-failed',
+      message: error?.message || 'Échec de l’appel au serveur local auto-hébergé.',
+    };
+  }
+  if (!result?.ok) {
+    return {
+      ok: false,
+      error: result?.error || 'self-hosted-unavailable',
+      status: result?.status ?? 0,
+      classification: result?.classification ?? config.classification,
+      message: result?.message || 'Le serveur local auto-hébergé n’a pas répondu.',
+    };
+  }
+  const data = result.data && typeof result.data === 'object' && !Array.isArray(result.data) ? result.data : {};
+  const model = result.model || config.model;
+  return {
+    ok: true,
+    source: AI_MODE_SELF_HOSTED,
+    model,
+    aiMeta: selfHostedAiMeta(model),
+    data,
+    text: typeof data.text === 'string' ? data.text : '',
+  };
+}
+
+function normalizeSelfHostedReply(result) {
+  const data = result?.data && typeof result.data === 'object' ? result.data : {};
+  const model = result?.model ?? '';
+  const textValue = typeof data.text === 'string' && data.text.trim()
+    ? data.text
+    : typeof data.finalizedNote === 'string' && data.finalizedNote.trim()
+      ? data.finalizedNote
+      : typeof data.soapDraft === 'string'
+        ? data.soapDraft
+        : '';
+  return {
+    ...data,
+    ok: true,
+    source: AI_MODE_SELF_HOSTED,
+    model,
+    text: textValue,
+    aiMeta: result?.aiMeta ?? selfHostedAiMeta(model),
+  };
+}
+
+function takeAiFailureMessage(fallback) {
+  const message = lastAiFailureMessage;
+  lastAiFailureMessage = '';
+  return message || fallback;
+}
+
+function vertexFailureMessage(status, payload) {
+  const code = String(payload?.error ?? payload?.code ?? '');
+  const vertexDown = /vertex/i.test(code) && /unavailable|indisponible/i.test(code);
+  if (status === 429 || status === 503 || vertexDown || payload?.error === 'VERTEX_MONTREAL_UNAVAILABLE') {
+    return AI_VERTEX_UNAVAILABLE_MESSAGE;
+  }
+  return '';
+}
+
+async function readAiErrorPayload(response) {
+  try {
+    const payload = await response.json();
+    return payload && typeof payload === 'object' ? payload : null;
+  } catch {
+    return null;
+  }
+}
+
+async function testSelfHostedFromSettings() {
+  const setStatus = (message) => {
+    text('ai-self-hosted-test-result', message);
+    text('ai-self-hosted-status', message);
+  };
+  const baseUrl = normalizeEndpointUrl($('ai-self-hosted-url')?.value ?? '');
+  const model = String($('ai-self-hosted-model')?.value ?? '').trim();
+  const apiKey = String($('ai-self-hosted-key')?.value ?? '').trim() || readAiProviderConfig().apiKey;
+  if (!baseUrl) {
+    setStatus('Entrez l’URL de base de votre serveur auto-hébergé.');
+    $('ai-self-hosted-url')?.focus?.();
+    return;
+  }
+  setStatus('Test du serveur local en cours…');
+  const result = await testSelfHostedConnection({ baseUrl, apiKey, model });
+  const parts = [result?.message];
+  if (result?.ok && Array.isArray(result.models) && result.models.length) {
+    parts.push(`Modèles : ${result.models.slice(0, 6).join(', ')}${result.models.length > 6 ? '…' : ''}.`);
+    if (!model && $('ai-self-hosted-model')) {
+      $('ai-self-hosted-model').value = result.models[0];
+      updateSelfHostedEndpointUi();
     }
-  } catch { /* ignore OAuth parse failure */ }
+  }
+  if (result?.latencyMs) parts.push(`${result.latencyMs} ms.`);
+  if (result?.corsHint) parts.push(result.corsHint);
+  setStatus(parts.filter(Boolean).join(' '));
+}
+
+function saveAiProviderSettings() {
+  if ($('ai-default-template-select')) setDefaultEvalTemplate($('ai-default-template-select').value);
+  setAiReasoning($('ai-reasoning-select')?.value);
+  if (getSelectedAiMode() !== AI_MODE_SELF_HOSTED) {
+    saveSelfHostedConfig({
+      mode: AI_MODE_VERTEX,
+      baseUrl: '',
+      model: '',
+      apiKey: '',
+      publicHostDpaConfirmed: false,
+    }, safeStorage('localStorage'), safeStorage('sessionStorage'));
+    syncAiSettingsUi();
+    text('ai-settings-message', 'Vertex AI — Montréal et préférences enregistrés.');
+    return;
+  }
+  const baseUrl = normalizeEndpointUrl($('ai-self-hosted-url')?.value ?? '');
+  const model = String($('ai-self-hosted-model')?.value ?? '').trim();
+  if (!baseUrl) {
+    $('ai-self-hosted-url')?.focus?.();
+    text('ai-settings-message', 'Entrez l’URL de base du serveur auto-hébergé.');
+    return;
+  }
+  const tier = classifyEndpointTier(baseUrl);
+  if (tier === 'blocked') {
+    text('ai-settings-message', 'Endpoint refusé : utilisez localhost, un hôte LAN en http ou un hôte public en HTTPS.');
+    return;
+  }
+  if (tier === 'public' && !$('ai-self-hosted-dpa-check')?.checked) {
+    text('ai-settings-message', 'Confirmez la DPA et l’EFVP (Loi 25) avant d’utiliser un hôte public HTTPS.');
+    return;
+  }
+  if (!model) {
+    $('ai-self-hosted-model')?.focus?.();
+    text('ai-settings-message', 'Indiquez le nom du modèle servi (ex. llama3.2).');
+    return;
+  }
+  const apiKey = String($('ai-self-hosted-key')?.value ?? '').trim() || readAiProviderConfig().apiKey;
+  saveSelfHostedConfig({
+    mode: AI_MODE_SELF_HOSTED,
+    baseUrl,
+    model,
+    apiKey,
+    publicHostDpaConfirmed: tier === 'public' && Boolean($('ai-self-hosted-dpa-check')?.checked),
+  }, safeStorage('localStorage'), safeStorage('sessionStorage'));
+  syncAiSettingsUi();
+  text('ai-settings-message', 'Serveur local auto-hébergé enregistré — la clé reste en session seulement.');
 }
 
 function syncAiSettingsUi(statusData = lastPublicAiStatus) {
-  const cfg = readByokConfig();
-  const isByok = cfg.mode === 'byok' && Boolean(cfg.apiKey);
-  if ($('ai-mode-default')) $('ai-mode-default').setAttribute('aria-checked', String(!isByok));
-  if ($('ai-mode-byok')) $('ai-mode-byok').setAttribute('aria-checked', String(isByok));
-  if ($('ai-byok-fields')) $('ai-byok-fields').hidden = !isByok;
-
-  const provSelect = $('ai-provider-select');
-  if (provSelect && provSelect.value !== cfg.provider) provSelect.value = cfg.provider;
-  const metaDef = getAiProviderCatalogEntry(cfg.provider, statusData);
-  if ($('ai-api-key-input') && $('ai-api-key-input').value !== cfg.apiKey) $('ai-api-key-input').value = cfg.apiKey;
-  populateAiModelSelect(cfg.provider, cfg.model, statusData);
-  syncAiZdrVisibility(cfg.provider);
-  if ($('ai-zdr-only-check')) $('ai-zdr-only-check').checked = cfg.zdrOnly !== false;
-  if ($('ai-reasoning-select')) $('ai-reasoning-select').value = cfg.reasoningOverride || 'auto';
+  const cfg = readAiProviderConfig();
+  const isSelfHosted = cfg.mode === AI_MODE_SELF_HOSTED;
+  $('ai-mode-vertex')?.setAttribute('aria-checked', String(!isSelfHosted));
+  $('ai-mode-self-hosted')?.setAttribute('aria-checked', String(isSelfHosted));
+  if ($('ai-self-hosted-fields')) $('ai-self-hosted-fields').hidden = !isSelfHosted;
+  const urlInput = $('ai-self-hosted-url');
+  if (urlInput && urlInput.value !== cfg.baseUrl) urlInput.value = cfg.baseUrl;
+  const modelInput = $('ai-self-hosted-model');
+  if (modelInput && !modelInput.value.trim() && cfg.model) modelInput.value = cfg.model;
+  if ($('ai-self-hosted-dpa-check')) $('ai-self-hosted-dpa-check').checked = cfg.publicHostDpaConfirmed === true;
+  if ($('ai-reasoning-select')) $('ai-reasoning-select').value = getAiReasoning();
   if ($('ai-default-template-select')) $('ai-default-template-select').value = getDefaultEvalTemplate();
 
   const summaryEl = $('ai-active-engine-summary');
   const privacyEl = $('ai-privacy-stance');
   const poolEl = $('ai-pool-status');
-  if (isByok) {
-    const activeModelId = cfg.model || metaDef.defaultModel;
-    const curatedHit = metaDef.curatedModels.find((m) => m.id === activeModelId);
-    const activeModelDisplay = curatedHit
-      ? curatedHit.label.replace(/\s*\(recommandé\)\s*$/i, '')
-      : activeModelId;
-    const oauthSuffix = cfg.authType === 'openrouter-oauth' ? ' · OAuth OpenRouter' : '';
-    renderAiEngineSummary(summaryEl, activeModelDisplay, ` · ${metaDef.label} (BYOK local${oauthSuffix})`);
+  if (isSelfHosted) {
+    const modelLabel = String(cfg.model ?? '').trim() || 'Modèle non configuré';
+    renderAiEngineSummary(summaryEl, modelLabel, ` · ${AI_SELF_HOSTED_LABEL}`);
     if (privacyEl) {
-      privacyEl.textContent = cfg.provider === 'openrouter' && cfg.zdrOnly
-        ? 'Aucun entraînement · Routage ZDR strict demandé via OpenRouter · Identifiants patient retirés avant envoi.'
-        : 'Aucun entraînement · Clé conservée localement dans ce navigateur · Identifiants patient retirés avant envoi.';
+      privacyEl.textContent = 'Exécution directe depuis ce navigateur vers votre serveur d’inférence : aucun relais par les serveurs Pharmasoins et aucune rétention par un tiers. La clé facultative reste en session seulement et est effacée au verrouillage. Une minimisation en 2 couches s’exécute avant chaque envoi ; révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.';
     }
   } else {
-    const defLabel = statusData?.defaultModelDisplay || 'DeepSeek V4.1 Flash (DS4.1F)';
-    const defProv = statusData?.defaultProviderLabel || 'OpenCode Go';
-    renderAiEngineSummary(summaryEl, defLabel, ` · ${defProv}`);
+    renderAiEngineSummary(summaryEl, AI_VERTEX_MODEL_LABEL, ` · ${AI_VERTEX_PROVIDER_LABEL}`);
     if (privacyEl) {
-      privacyEl.textContent = statusData?.privacySummaryFr || 'Aucun entraînement sur vos données · Sans ZDR garanti par le fournisseur par défaut — tous les identifiants patient sont retirés avant l’envoi.';
+      privacyEl.textContent = 'Vertex AI Montréal (northamerica-northeast1, Canada) exécute chaque requête sans état : aucun entraînement, aucun outil, aucun grounding et aucun cache. Une minimisation en 2 couches s’exécute avant chaque envoi — identifiants locaux conservés sur l’appareil, âge converti en bande de 5 ans et pare-feu de sortie — mais révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.';
     }
   }
-  syncAiPrivacyPills({ isByok, provider: cfg.provider, zdrOnly: cfg.zdrOnly });
+  syncAiPrivacyPills({ selfHosted: isSelfHosted });
   syncCapturePrivacyUi();
-  if (poolEl) {
-    const poolLabels = Array.isArray(statusData?.fallbackProviders) && statusData.fallbackProviders.length
-      ? statusData.fallbackProviders.map((p) => p.label).join(', ')
-      : 'Relais de secours sans entraînement + Protocoles locaux QC';
-    poolEl.textContent = Array.isArray(statusData?.fallbackProviders) && statusData.fallbackProviders.length
-      ? `Relais de secours sans entraînement : ${poolLabels}`
-      : poolLabels;
-  }
-  if ($('ai-openrouter-status')) {
-    if (openRouterOAuthBanner) {
-      $('ai-openrouter-status').textContent = openRouterOAuthBanner;
-    } else if (cfg.mode === 'byok' && cfg.provider === 'openrouter' && cfg.authType === 'openrouter-oauth') {
-      $('ai-openrouter-status').textContent = 'OpenRouter connecté en 1 clic (ZDR actif dans ce navigateur).';
-    } else {
-      $('ai-openrouter-status').textContent = '';
-    }
-  }
+  if (poolEl) poolEl.textContent = 'Aucun basculement hors Canada · Protocoles cliniques locaux disponibles hors ligne.';
+  updateSelfHostedEndpointUi();
 }
 
 async function loadAiSettingsStatus() {
+  purgeLegacyAiStorage();
   syncAiSettingsUi(lastPublicAiStatus);
   if (typeof fetch !== 'function') return;
   try {
@@ -3134,55 +3182,50 @@ function addIsoDays(dateStr, days) {
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
 }
 
-const CLIENT_PII_ADDR_STOP_WORDS = new Set([
-  'rue', 'avenue', 'ave', 'boulevard', 'boul', 'chemin', 'rang', 'route', 'place',
-  'allee', 'allée', 'cote', 'côte', 'montee', 'montée', 'street', 'road', 'drive',
-  'apt', 'app', 'appartement', 'suite', 'bureau', 'montreal', 'montréal', 'quebec',
-  'québec', 'laval', 'longueuil', 'gatineau', 'sherbrooke', 'canada', 'saint', 'sainte',
-]);
-const CLIENT_ACCENT_FOLD_MAP = {
-  a: '[aàâäáãå]', c: '[cç]', e: '[eéèêë]', i: '[iîïíì]',
-  n: '[nñ]', o: '[oôöóòõ]', u: '[uûüúù]', y: '[yÿý]',
-};
-
-function clientIdentityTokens(identity = {}) {
+function clientKnownIdentifiers(identity = {}) {
   const id = identity && typeof identity === 'object' ? identity : {};
-  const names = [id.firstName, id.lastName, id.fullName]
-    .flatMap((v) => {
-      const s = String(v ?? '').trim();
-      return s ? [s, ...s.split(/[\s'-]+/)] : [];
-    })
-    .map((s) => s.trim())
-    .filter((s) => s.length >= 3);
-  const directs = [id.ramq, id.phone, id.email, id.dateOfBirth, id.address, id.street, id.postalCode]
-    .map((v) => String(v ?? '').trim())
-    .filter((s) => s.length >= 4);
-  const addrWords = [id.address, id.street]
-    .flatMap((v) => String(v ?? '').split(/[\s,]+/))
-    .map((s) => s.trim())
-    .filter((s) => s.length >= 4 && !/^\d+$/.test(s) && !CLIENT_PII_ADDR_STOP_WORDS.has(s.toLowerCase()));
-  return [...new Set([...names, ...directs, ...addrWords])];
+  const values = [
+    id.firstName, id.lastName, id.fullName, id.nam, id.ramq, id.dob, id.dateOfBirth,
+    id.birthdate, id.phone, id.email, id.address, id.street, id.postalCode,
+  ];
+  return values
+    .map((value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''))
+    .filter((value) => value.length >= 3);
 }
 
+// Delegates to the shared privacy pipeline so the consultation UI, the relay client and the static
+// module all redact the exact same literals and patterns.
 function scrubClientCaseText(value, identity = {}) {
   if (typeof value !== 'string' || !value.trim()) return value ?? '';
-  let out = value
-    .normalize('NFC')
-    .replace(/(?<![\p{L}\p{N}])[A-Z]{4}[\s-]?\d{4}[\s-]?\d{4}(?![\p{L}\p{N}])/giu, '[masqué]')
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[masqué]')
-    .replace(/(?<![\p{N}])(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}(?![\p{N}])/gu, '[masqué]')
-    .replace(/(?<![\p{L}\p{N}])[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ][\s-]?\d[ABCEGHJKLMNPRSTVWXYZ]\d(?![\p{L}\p{N}])/giu, '[masqué]')
-    .replace(/(?<![\p{N}])(?:(?:19\d{2}|20[0-2]\d)[-/.](?:0[1-9]|1[0-2])[-/.](?:0[1-9]|[12]\d|3[01])|(?:0[1-9]|[12]\d|3[01])[-/.](?:0[1-9]|1[0-2])[-/.](?:19\d{2}|20[0-2]\d))(?![\p{N}])/gu, '[masqué]')
-    .replace(/(?<![\p{L}\p{N}])\d{1,5}(?:\s*-\s*\d{1,5})?\s+(?:rue|avenue|ave\.?|boul\.?|boulevard|chemin|ch\.?|rang|route|place|allée|allee|côte|cote|montée|montee|street|st\.?|road|rd\.?|drive|dr\.?)\s+[\p{L}\p{N}'’.-]+(?:\s+[\p{L}\p{N}'’.-]+){0,3}(?![\p{L}\p{N}])/giu, '[masqué]');
-  for (const token of clientIdentityTokens(identity)) {
-    const folded = token.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-    if (folded.length < 3) continue;
-    const pat = Array.from(folded)
-      .map((ch) => CLIENT_ACCENT_FOLD_MAP[ch] ?? ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-      .join('');
-    out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${pat}(?![\\p{L}\\p{N}])`, 'giu'), '[masqué]');
-  }
-  return out;
+  return scrubOutboundText(value, clientKnownIdentifiers(identity)).scrubbedText;
+}
+
+// Runs the 2-layer minimisation on a drafted outbound payload: strip identifier fields, scrub the
+// remaining strings, replace the exact age with a 5-year band, and keep identifiers local only.
+function finalizeOutboundAiPayload(draft, identity = {}, caseId = '') {
+  const raw = {
+    ...draft,
+    // Identity is present only so the pipeline can learn which literals to redact; it is dropped below.
+    identity: identity && typeof identity === 'object' ? { ...identity } : {},
+  };
+  const { sanitizedPayload, localIdentifiers, ageBand } = stripIdentifiersForInference(raw);
+  const outbound = { ...sanitizedPayload };
+  delete outbound.identity;
+  delete outbound.ageYears;
+  delete outbound.dateOfBirth;
+  delete outbound.dob;
+  const band = ageBand || (draft?.ageYears !== null && draft?.ageYears !== undefined
+    ? ageToFiveYearBand(draft.ageYears)
+    : '');
+  if (band) outbound.ageBand = band;
+  // Local-only identifiers never leave the device: the property is non-enumerable, so no
+  // JSON.stringify, spread or logged request body can include it.
+  Object.defineProperty(outbound, 'localIdentity', {
+    value: { ...localIdentifiers, ...(caseId ? { caseId } : {}) },
+    enumerable: false,
+    configurable: true,
+  });
+  return outbound;
 }
 
 function scrubClientExtraForAi(extra = {}, identity = {}) {
@@ -3238,11 +3281,23 @@ async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { sig
       }
     : {};
   const safeExtra = scrubClientExtraForAi({ ...cachedContextExtra, ...extra }, identity);
-  const byokHeaders = getByokHeaders();
+  const reasoningHeaders = getAiReasoningHeaders();
   const croppedHeaders = safeExtra?.imagesDeidentifiedConfirmed === true
     ? { 'x-ps-images-cropped': '1' }
     : {};
   const base = caseObj ? buildZeroPiiCasePayloadForAi(caseObj, clar) : null;
+  const selfHosted = getActiveSelfHostedConfig();
+  if (selfHosted) {
+    const result = await runSelfHostedAiJson(mode === 'followup' ? 'followup' : 'assist', {
+      mode,
+      case: base ?? {},
+      metrics: metricsFor(caseObj),
+      ...safeExtra,
+    }, { signal, maxTokens: mode === 'followup' ? 1536 : 3072 });
+    if (result.ok) return normalizeSelfHostedReply(result);
+    lastAiFailureMessage = result.message || '';
+    return { ok: false, error: result.error || 'self-hosted-unavailable', message: result.message || '' };
+  }
   if (!activeVault && selected) {
     const reply = await handoffFetch('pharmacy-ai-assist', {
       id: selected,
@@ -3261,19 +3316,22 @@ async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { sig
       } : {}),
       metrics: metricsFor(caseObj),
       ...safeExtra,
-    }, { headers: { ...byokHeaders, ...croppedHeaders }, ...(signal ? { signal } : {}) });
+    }, { headers: { ...reasoningHeaders, ...croppedHeaders }, ...(signal ? { signal } : {}) });
     if (reply?.ok) return reply;
   }
   if (typeof fetch !== 'function') return null;
   try {
     const resp = await fetch('/api/ai/assist', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', ...byokHeaders, ...croppedHeaders },
+      headers: { 'content-type': 'application/json', ...reasoningHeaders, ...croppedHeaders },
       cache: 'no-store',
       ...(signal ? { signal } : {}),
       body: JSON.stringify({ ...(base ?? {}), mode, metrics: metricsFor(caseObj), ...safeExtra }),
     });
     if (resp.ok) return await resp.json();
+    const payload = await readAiErrorPayload(resp);
+    const outage = vertexFailureMessage(resp.status, payload);
+    if (outage) lastAiFailureMessage = outage;
   } catch (err) {
     if (err?.name === 'AbortError') return null;
   }
@@ -4483,12 +4541,21 @@ function renderQuickAiItems(items) {
 }
 
 async function requestQuickAiFollowUpPlan(noteText) {
+  const selfHosted = getActiveSelfHostedConfig();
+  if (selfHosted) {
+    const result = await runSelfHostedAiJson('followup', { mode: 'followup', naturalRequest: noteText }, { maxTokens: 1536 });
+    if (result.ok) {
+      const items = normalizeFollowUpAiItems(normalizeSelfHostedReply(result));
+      return items.length ? items : localFollowUpPlanFromText(noteText);
+    }
+    lastAiFailureMessage = result.message || '';
+  }
   let reply = null;
-  if (typeof fetch === 'function') {
+  if (!selfHosted && typeof fetch === 'function') {
     try {
       const resp = await fetch('/api/ai/assist', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...getByokHeaders() },
+        headers: { 'content-type': 'application/json', ...getAiReasoningHeaders() },
         cache: 'no-store',
         body: JSON.stringify({ mode: 'followup', naturalRequest: noteText }),
       });
@@ -4864,25 +4931,47 @@ function translationLanguageLabel(locale) {
 }
 
 async function fetchCaseTranslation(payload, signal = activeCaseAbortController?.signal) {
+  const selfHosted = getActiveSelfHostedConfig();
+  if (selfHosted) {
+    const result = await runSelfHostedAiJson('translate', payload ?? {}, { signal, maxTokens: 2048 });
+    if (!result.ok) {
+      lastAiFailureMessage = result.message || '';
+      return null;
+    }
+    const data = result.data && typeof result.data === 'object' ? result.data : {};
+    return normalizeCaseTranslation({
+      sourceLocale: payload?.sourceLocale,
+      targetLocale: payload?.targetLocale,
+      motif: typeof data.translatedMotif === 'string' ? data.translatedMotif : '',
+      subjectiveSummary: typeof data.subjectiveSummary === 'string' ? data.subjectiveSummary : '',
+      dynamicQa: data.translatedDynamicQa,
+      clinicalTexts: data.translatedTexts,
+    }, payload);
+  }
   let response = null;
-  const byokHeaders = getByokHeaders();
+  const reasoningHeaders = getAiReasoningHeaders();
   try {
     if (typeof fetch === 'function') {
       const reply = await fetch('/api/ai/translate', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...byokHeaders },
+        headers: { 'content-type': 'application/json', ...reasoningHeaders },
         cache: 'no-store',
         ...(signal ? { signal } : {}),
         body: JSON.stringify(payload),
       });
       if (reply?.ok) response = await reply.json();
+      else {
+        const errorPayload = await readAiErrorPayload(reply);
+        const outage = vertexFailureMessage(reply?.status, errorPayload);
+        if (outage) lastAiFailureMessage = outage;
+      }
     }
   } catch (err) {
     if (err?.name === 'AbortError') return null;
     response = null;
   }
   if ((!response || response.ok === false) && typeof handoffFetch === 'function' && !signal?.aborted) {
-    try { response = await handoffFetch('ai-translate', payload, { headers: byokHeaders, ...(signal ? { signal } : {}) }); } catch { response = null; }
+    try { response = await handoffFetch('ai-translate', payload, { headers: reasoningHeaders, ...(signal ? { signal } : {}) }); } catch { response = null; }
   }
   return normalizeCaseTranslation(response, payload);
 }
@@ -5523,7 +5612,7 @@ function buildZeroPiiCasePayloadForAi(caseObj, clarification = '', translation =
     .slice(-8)
     .map((n) => scrubClientCaseText(String(typeof n === 'string' ? n : (n?.text ?? '')), identity))
     .filter(Boolean);
-  return {
+  const draft = {
     locale: resolvedLocale,
     patientLocale,
     sourceLocale: patientLocale,
@@ -5558,6 +5647,7 @@ function buildZeroPiiCasePayloadForAi(caseObj, clarification = '', translation =
     },
     pharmacistClarification: scrubClientCaseText(clarification, identity),
   };
+  return finalizeOutboundAiPayload(draft, identity, caseObj?.id);
 }
 
 function renderAiAnalysis(analysis, caseId = selected) {
@@ -5573,15 +5663,15 @@ function renderAiAnalysis(analysis, caseId = selected) {
     $('ai-triage-pill').textContent = decision.triageLabel || TRIAGE_FALLBACK_LABELS[triage];
   }
   const aiMeta = analysis?.aiMeta;
-  const isLocalFallback = analysis?.source === 'protocol-local' || (!aiMeta && analysis?.source !== 'opencode-go');
+  const isLocalFallback = analysis?.source === 'protocol-local' || !aiMeta;
   if ($('ai-source-badge')) {
     const sourceBadge = $('ai-source-badge');
     if (isLocalFallback) {
       sourceBadge.textContent = '';
       sourceBadge.hidden = true;
     } else {
-      const mod = aiMeta?.modelDisplay || 'DeepSeek V4.1 Flash (DS4.1F)';
-      const prov = aiMeta?.providerLabel || 'OpenCode Go';
+      const mod = aiMeta?.modelDisplay || AI_VERTEX_MODEL_LABEL;
+      const prov = aiMeta?.providerLabel || AI_VERTEX_PROVIDER_LABEL;
       sourceBadge.textContent = `${mod} · ${prov}`;
       sourceBadge.hidden = false;
     }
@@ -5593,8 +5683,8 @@ function renderAiAnalysis(analysis, caseId = selected) {
         text('ai-panel-status', 'Délai IA dépassé — cliquez sur « Régénérer ».');
       }
     } else {
-      const mod = aiMeta?.modelDisplay || 'DeepSeek V4.1 Flash (DS4.1F)';
-      const prov = aiMeta?.providerLabel || 'OpenCode Go';
+      const mod = aiMeta?.modelDisplay || AI_VERTEX_MODEL_LABEL;
+      const prov = aiMeta?.providerLabel || AI_VERTEX_PROVIDER_LABEL;
       $('ai-engine-meta-text').textContent = `${mod} · ${prov}`;
     }
     $('ai-engine-meta').hidden = false;
@@ -5805,9 +5895,14 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
       }
     : {};
   const images = pharmImages.slice();
+  const selfHosted = getActiveSelfHostedConfig();
   if (images.length > 0) {
+    if (selfHosted) {
+      text('ai-panel-status', 'L’analyse de captures n’est pas offerte au serveur local auto-hébergé. Retirez les captures ou repassez à Vertex AI — Montréal.');
+      return;
+    }
     if (!canAnalyzeCaptureImages()) {
-      text('ai-panel-status', 'L’analyse d’images exige votre propre clé API (BYOK, ex. OpenRouter ZDR) dans Paramètres → IA. Retirez les captures ou configurez votre clé.');
+      text('ai-panel-status', 'L’analyse d’images côté serveur est désactivée par défaut. Retirez les captures ou utilisez les protocoles locaux QC.');
       return;
     }
     if (!$('pharm-capture-confirm')?.checked) {
@@ -5821,7 +5916,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   text('ai-panel-status', 'Analyse clinique en cours…');
 
   let reply = null;
-  const byokHeaders = getByokHeaders();
+  const reasoningHeaders = getAiReasoningHeaders();
   const croppedHeaders = images.length > 0 ? { 'x-ps-images-cropped': '1' } : {};
   const requestExtras = {
     template: activeEvalTemplate || getDefaultEvalTemplate(),
@@ -5831,7 +5926,11 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   };
   const basePayload = buildZeroPiiCasePayloadForAi(targetCase, clarification, tr);
   try {
-    if (!activeVault) {
+    if (selfHosted) {
+      const result = await runSelfHostedAiJson('analyze', { ...basePayload, ...requestExtras }, { signal, maxTokens: 4096 });
+      if (result.ok) reply = normalizeSelfHostedReply(result);
+      else lastAiFailureMessage = result.message || '';
+    } else if (!activeVault) {
       reply = await handoffFetch('pharmacy-ai-analyze', {
         id: caseId,
         pharmacistClarification: safeClarification,
@@ -5845,12 +5944,12 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
         allergies: basePayload.allergies,
         intolerances: basePayload.intolerances,
         ...requestExtras,
-      }, { headers: { ...byokHeaders, ...croppedHeaders }, ...(signal ? { signal } : {}) });
+      }, { headers: { ...reasoningHeaders, ...croppedHeaders }, ...(signal ? { signal } : {}) });
     }
-    if ((!reply || !reply.ok) && typeof fetch === 'function' && !signal?.aborted) {
+    if (!selfHosted && (!reply || !reply.ok) && typeof fetch === 'function' && !signal?.aborted) {
       const resp = await fetch('/api/ai/analyze', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...byokHeaders, ...croppedHeaders },
+        headers: { 'content-type': 'application/json', ...reasoningHeaders, ...croppedHeaders },
         cache: 'no-store',
         ...(signal ? { signal } : {}),
         body: JSON.stringify({
@@ -5859,6 +5958,11 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
         }),
       });
       if (resp.ok) reply = await resp.json();
+      else {
+        const errorPayload = await readAiErrorPayload(resp);
+        const outage = vertexFailureMessage(resp.status, errorPayload);
+        if (outage) lastAiFailureMessage = outage;
+      }
     }
   } catch (err) {
     if (err?.name === 'AbortError') return;
@@ -5871,7 +5975,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   }
   if (selected !== caseId || seq !== currentAiRequestSeq || openSeq !== caseOpenSeq) return;
   if (!reply?.ok) {
-    text('ai-panel-status', 'Analyse clinique indisponible pour ce dossier.');
+    text('ai-panel-status', takeAiFailureMessage('Analyse clinique indisponible pour ce dossier.'));
     return;
   }
   text('ai-panel-status', '');
@@ -5883,9 +5987,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
       text('pharmacist-dictate-status', '');
     }
   } else if (reply.visionBlocked) {
-    text('ai-panel-status', reply.visionBlockedReason === 'vision-byok-required'
-      ? 'L’analyse d’images exige votre propre clé API (BYOK) dans Paramètres → IA.'
-      : 'Confirmez le rognage des identifiants patient avant d’analyser les captures.');
+    text('ai-panel-status', 'L’analyse d’images côté serveur est désactivée par défaut. Confirmez le rognage des identifiants patient ou utilisez les protocoles locaux QC.');
   }
   const finalFp = caseAnalysisFingerprint(selectedCase, tr);
   caseAnalysisCache.set(caseId, {
@@ -8315,8 +8417,8 @@ function adapterModeFor(adapter) {
 }
 
 function clearSensitiveDashboardDom() {
-  clearByokConfig();
-  if ($('ai-api-key-input')) $('ai-api-key-input').value = '';
+  if (typeof clearSelfHostedApiKey === 'function') clearSelfHostedApiKey(safeStorage('sessionStorage'));
+  if ($('ai-self-hosted-key')) $('ai-self-hosted-key').value = '';
   clearCasePrint();
   for (const id of [
     'claim-dialog', 'settings-qr-dialog', 'patient-link-dialog', 'ai-preview-dialog',
@@ -9428,19 +9530,35 @@ function bindDashboardOnce() {
     if ($('assisted-ai-wrap')) $('assisted-ai-wrap').hidden = false;
     text('assisted-ai-status', 'Préparation des questions ciblées sans données personnelles…');
     let res = null;
-    const byokHeaders = getByokHeaders();
+    const selfHosted = getActiveSelfHostedConfig();
+    const reasoningHeaders = getAiReasoningHeaders();
     try {
-      if (typeof fetch === 'function') {
-        const resp = await fetch('/api/ai/questions', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', ...byokHeaders },
-          cache: 'no-store',
-          body: JSON.stringify({ locale: 'fr', category, motif }),
-        });
-        if (resp.ok) res = await resp.json();
-      }
-      if ((!res || !res.ok) && typeof handoffFetch === 'function') {
-        res = await handoffFetch('ai-questions', { locale: 'fr', category, motif }, { headers: byokHeaders });
+      if (selfHosted) {
+        const result = await runSelfHostedAiJson('questions', { locale: 'fr', category, motif }, { maxTokens: 1536 });
+        if (result.ok) {
+          const data = result.data && typeof result.data === 'object' ? result.data : {};
+          res = { ok: true, questions: Array.isArray(data.questions) ? data.questions : [] };
+        } else {
+          lastAiFailureMessage = result.message || '';
+        }
+      } else {
+        if (typeof fetch === 'function') {
+          const resp = await fetch('/api/ai/questions', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', ...reasoningHeaders },
+            cache: 'no-store',
+            body: JSON.stringify({ locale: 'fr', category, motif }),
+          });
+          if (resp.ok) res = await resp.json();
+          else {
+            const errorPayload = await readAiErrorPayload(resp);
+            const outage = vertexFailureMessage(resp.status, errorPayload);
+            if (outage) lastAiFailureMessage = outage;
+          }
+        }
+        if ((!res || !res.ok) && typeof handoffFetch === 'function') {
+          res = await handoffFetch('ai-questions', { locale: 'fr', category, motif }, { headers: reasoningHeaders });
+        }
       }
     } catch { res = null; }
     if (seq !== assistedAiSeq) return;
@@ -9449,7 +9567,7 @@ function bindDashboardOnce() {
       text('assisted-ai-status', res.topicLabel ? `Volet clinique : ${res.topicLabel}` : '');
       renderAssistedAiQuestions();
     } else {
-      text('assisted-ai-status', '');
+      text('assisted-ai-status', takeAiFailureMessage(''));
     }
   };
 
@@ -11244,7 +11362,7 @@ function bindDashboardOnce() {
         }
         text('eval-message', 'Ébauche générée avec résumé patient — révisez avant d’enregistrer.');
       } else {
-        text('eval-message', 'Impossible de générer l’ébauche IA.');
+        text('eval-message', takeAiFailureMessage('Impossible de générer l’ébauche IA.'));
       }
     } finally {
       if (openSeq === caseOpenSeq && btn) btn.disabled = false;
@@ -11291,7 +11409,7 @@ function bindDashboardOnce() {
         }
         text('intervention-message', 'Résumé patient et acte suggérés.');
       } else {
-        text('intervention-message', 'Impossible de générer le résumé patient.');
+        text('intervention-message', takeAiFailureMessage('Impossible de générer le résumé patient.'));
       }
     } finally {
       if (openSeq === caseOpenSeq && btn) btn.disabled = false;
@@ -11371,7 +11489,7 @@ function bindDashboardOnce() {
           }
           return;
         }
-        text('case-fu-message', reply?.ok ? 'Aucun suivi n’a pu être généré.' : 'Génération IA indisponible — utilisez la planification manuelle.');
+        text('case-fu-message', reply?.ok ? 'Aucun suivi n’a pu être généré.' : takeAiFailureMessage('Génération IA indisponible — utilisez la planification manuelle.'));
         return;
       }
 
@@ -11563,117 +11681,56 @@ function bindDashboardOnce() {
     setSettingsTab(visibleTabs[nextIdx].dataset.settingsTab, { focus: true });
   });
 
-  const setAiModeSelection = (useByok) => {
-    if ($('ai-mode-default')) $('ai-mode-default').setAttribute('aria-checked', String(!useByok));
-    if ($('ai-mode-byok')) $('ai-mode-byok').setAttribute('aria-checked', String(useByok));
-    if ($('ai-byok-fields')) $('ai-byok-fields').hidden = !useByok;
-    if (useByok) {
-      const provider = $('ai-provider-select')?.value || 'opencode-go';
-      if ($('ai-model-select') && !$('ai-model-select').options.length) {
-        populateAiModelSelect(provider, readByokConfig().model);
-      }
-      syncAiZdrVisibility(provider);
-    }
-    text('ai-settings-message', '');
-  };
-  $('ai-mode-default')?.addEventListener('click', () => setAiModeSelection(false));
-  $('ai-mode-byok')?.addEventListener('click', () => setAiModeSelection(true));
-  $('ai-provider-select')?.addEventListener('change', () => {
-    const p = $('ai-provider-select').value;
-    populateAiModelSelect(p, '');
-    syncAiZdrVisibility(p);
-  });
-  $('ai-model-select')?.addEventListener('change', () => {
-    const sel = $('ai-model-select');
-    const inp = $('ai-model-input');
-    const lbl = $('ai-model-input-label');
-    const isCustom = sel.value === 'custom';
-    if (lbl) lbl.hidden = !isCustom;
-    if (inp) {
-      inp.hidden = !isCustom;
-      if (isCustom) {
-        const entry = getAiProviderCatalogEntry($('ai-provider-select')?.value || 'opencode-go');
-        if (entry.curatedModels.some((m) => m.id === inp.value.trim())) inp.value = '';
-        inp.focus?.();
-      } else {
-        inp.value = sel.value;
-      }
-    }
-  });
-  $('ai-openrouter-oauth-btn')?.addEventListener('click', () => {
-    void startOpenRouterPkceOAuth();
+  $('ai-mode-vertex')?.addEventListener('click', () => setAiModeSelection(AI_MODE_VERTEX));
+  $('ai-mode-self-hosted')?.addEventListener('click', () => setAiModeSelection(AI_MODE_SELF_HOSTED));
+  $('ai-self-hosted-url')?.addEventListener('input', () => updateSelfHostedEndpointUi());
+  $('ai-self-hosted-model')?.addEventListener('input', () => updateSelfHostedEndpointUi());
+  $('ai-self-hosted-dpa-check')?.addEventListener('change', () => updateSelfHostedEndpointUi());
+  $('ai-self-hosted-test-btn')?.addEventListener('click', () => {
+    void testSelfHostedFromSettings();
   });
   $('ai-default-template-select')?.addEventListener('change', () => {
     const next = setDefaultEvalTemplate($('ai-default-template-select').value);
     text('ai-settings-message', `Style de note clinique par défaut enregistré : ${EVAL_TEMPLATE_LABELS[next] ?? next}.`);
   });
-  $('ai-save-btn')?.addEventListener('click', async () => {
-    if ($('ai-default-template-select')) {
-      setDefaultEvalTemplate($('ai-default-template-select').value);
-    }
-    const useByok = $('ai-mode-byok')?.getAttribute('aria-checked') === 'true';
-    if (!useByok) {
-      clearByokConfig();
-      syncAiSettingsUi();
-      return text('ai-settings-message', 'Moteur par défaut (DS4.1F · OpenCode Go) et préférences enregistrés.');
-    }
-    const prev = readByokConfig();
-    const provider = $('ai-provider-select')?.value || 'opencode-go';
-    const apiKey = ($('ai-api-key-input')?.value ?? '').trim() || prev.apiKey;
-    if (!apiKey) {
-      $('ai-api-key-input')?.focus?.();
-      return text('ai-settings-message', 'Entrez votre clé API ou connectez OpenRouter en 1 clic.');
-    }
-    saveByokConfig({
-      mode: 'byok',
-      provider,
-      apiKey,
-      model: resolveSelectedAiModel(),
-      zdrOnly: $('ai-zdr-only-check')?.checked !== false,
-      reasoningOverride: $('ai-reasoning-select')?.value || 'auto',
-      authType: provider === 'openrouter' && prev.authType === 'openrouter-oauth' && apiKey === prev.apiKey ? 'openrouter-oauth' : 'apikey',
-    });
-    syncAiSettingsUi();
-    text('ai-settings-message', 'Configuration IA enregistrée localement dans ce navigateur.');
+  $('ai-reasoning-select')?.addEventListener('change', () => {
+    setAiReasoning($('ai-reasoning-select')?.value);
   });
+  $('ai-save-btn')?.addEventListener('click', () => saveAiProviderSettings());
+  $('ai-self-hosted-save')?.addEventListener('click', () => saveAiProviderSettings());
   $('ai-reset-btn')?.addEventListener('click', () => {
-    clearByokConfig();
+    clearSelfHostedConfig(safeStorage('localStorage'), safeStorage('sessionStorage'));
     setDefaultEvalTemplate('soap');
-    if ($('ai-api-key-input')) $('ai-api-key-input').value = '';
-    if ($('ai-model-input')) $('ai-model-input').value = '';
-    openRouterOAuthBanner = '';
+    setAiReasoning('auto');
+    for (const id of ['ai-self-hosted-url', 'ai-self-hosted-model', 'ai-self-hosted-key']) {
+      if ($(id)) $(id).value = '';
+    }
+    if ($('ai-self-hosted-dpa-check')) $('ai-self-hosted-dpa-check').checked = false;
+    if ($('ai-self-hosted-test-result')) $('ai-self-hosted-test-result').textContent = '';
+    if ($('ai-self-hosted-status')) $('ai-self-hosted-status').textContent = '';
     syncAiSettingsUi();
-    text('ai-settings-message', 'Configuration réinitialisée au moteur par défaut.');
+    text('ai-settings-message', 'Configuration réinitialisée à Vertex AI — Montréal.');
   });
   $('ai-test-btn')?.addEventListener('click', async () => {
     text('ai-settings-message', 'Test de connexion IA en cours…');
-    const useByok = $('ai-mode-byok')?.getAttribute('aria-checked') === 'true';
-    const hdrs = {};
-    if (useByok) {
-      const prev = readByokConfig();
-      const provider = $('ai-provider-select')?.value || 'opencode-go';
-      const apiKey = ($('ai-api-key-input')?.value ?? '').trim() || prev.apiKey;
-      if (!apiKey) return text('ai-settings-message', 'Entrez une clé API pour tester la configuration BYOK.');
-      hdrs['x-ps-ai-provider'] = provider;
-      hdrs['x-ps-ai-key'] = apiKey;
-      hdrs['x-ps-ai-zdr'] = $('ai-zdr-only-check')?.checked !== false ? '1' : '0';
-      hdrs['x-ps-ai-reasoning'] = $('ai-reasoning-select')?.value || 'auto';
-      const model = resolveSelectedAiModel();
-      if (model) hdrs['x-ps-ai-model'] = model;
+    if (getSelectedAiMode() === AI_MODE_SELF_HOSTED) {
+      await testSelfHostedFromSettings();
+      return text('ai-settings-message', 'Test du serveur local exécuté depuis ce navigateur.');
     }
     try {
       const resp = await fetch('/api/ai/test', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...hdrs },
+        headers: { 'content-type': 'application/json', ...getAiReasoningHeaders() },
         cache: 'no-store',
         body: '{}',
       });
       const res = await resp.json().catch(() => null);
       if (resp.ok && res?.ok) {
-        const label = res.aiMeta?.modelDisplay || res.aiMeta?.model || res.provider || 'IA';
+        const label = res.aiMeta?.modelDisplay || AI_VERTEX_MODEL_LABEL;
         return text('ai-settings-message', `Connexion réussie (${label}${res.latencyMs ? ` · ${res.latencyMs} ms` : ''}).`);
       }
-      return text('ai-settings-message', `Test échoué (${res?.code || 'provider-unavailable'}). Vérifiez la clé API ou le modèle.`);
+      const outage = vertexFailureMessage(resp.status, res);
+      return text('ai-settings-message', outage || `Test échoué (${res?.code || 'vertex-unavailable'}). Vérifiez la configuration Vertex AI — Montréal.`);
     } catch {
       return text('ai-settings-message', 'Service IA inaccessible depuis ce poste.');
     }
@@ -11681,6 +11738,8 @@ function bindDashboardOnce() {
 
   onClick('signout', async () => {
     stopIncomingPoll();
+    if (typeof clearSelfHostedApiKey === 'function') clearSelfHostedApiKey(safeStorage('sessionStorage'));
+    if ($('ai-self-hosted-key')) $('ai-self-hosted-key').value = '';
     customPosterLabel = '';
     syncCustomPosterInputs();
     vaccController?.reset?.();
@@ -11760,9 +11819,6 @@ async function launchDashboard(pharmacy) {
   void loadAiSettingsStatus();
   if (pending) {
     openClaimView({ focus: isPinQrInput(pending) ? 'pin' : 'confirm' });
-  } else if (openRouterOAuthBanner) {
-    panel('settings');
-    setSettingsTab('ai');
   } else {
     panel('schedule', { sync: false });
   }
@@ -12012,7 +12068,7 @@ function bindTableauDonateModal() {
 
 async function init() {
   bindTableauDonateModal();
-  await handleOpenRouterOAuthCallback();
+  purgeLegacyAiStorage();
   const signup = document.querySelector('#signin-link a');
   if (pending && signup) signup.href += claimHashSuffix(pending);
   const reply = await handoffFetch('pharmacy-self');

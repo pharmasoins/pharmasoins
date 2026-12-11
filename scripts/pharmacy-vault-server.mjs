@@ -13,24 +13,30 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildPages, CSP } from './build-pages.mjs';
+import { buildPages, CSP, TABLEAU_CSP } from './build-pages.mjs';
 import {
   generateAdaptiveQuestions,
   analyzeConsultation,
   assistConsultation,
-  extractUserAiFromHeaders,
-  sanitizeUserAiConfig,
   testAiConnection,
-  exchangeOpenRouterPkce,
   getPublicAiStatus,
 } from '../clinical/shared/ai-clinical.mjs';
 import { placesEnabled, placesSearch, placesDetail } from '../cloudflare/worker/consultation-places.mjs';
 import { onRequest as pagesDirectLink } from '../functions/api/direct-link.js';
 import { onRequest as pagesAiTranslate } from '../functions/api/ai/translate.js';
-import { hasByokCredentialsInput } from '../cloudflare/worker/pages-guard.mjs';
 import { createFsRemoteVaultStore, handleRemoteVaultRequest } from '../cloudflare/worker/remote-vault-core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+// Only /tableau and /tableau.html may reach a self-hosted OpenAI-compatible endpoint directly.
+const TABLEAU_PATHS = new Set(['/tableau', '/tableau.html']);
+
+// Relay browser modules the CDN build normally ships in dist/. The source fallback only covers a
+// stale dist/ and keeps these paths off the relay API proxy.
+const RELAY_MODULE_SOURCES = Object.freeze({
+  '/relay/v1/privacy-pipeline.js': path.join(ROOT, 'clinical/shared/privacy-pipeline.mjs'),
+  '/relay/v1/self-hosted-openai-provider.js': path.join(ROOT, 'clinical/shared/self-hosted-openai-provider.mjs'),
+});
 
 function loadLocalEnv(rootDir) {
   for (const name of ['.env', '.dev.vars']) {
@@ -165,8 +171,8 @@ function ensureSelfSignedCert(vaultDir, lanIps) {
   return { cert: fs.readFileSync(certPath), key: fs.readFileSync(keyPath), certPath, keyPath };
 }
 
-function setSecurityHeaders(res, extra = {}) {
-  res.setHeader('Content-Security-Policy', CSP);
+function setSecurityHeaders(res, extra = {}, csp = CSP) {
+  res.setHeader('Content-Security-Policy', csp);
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -481,7 +487,9 @@ export async function startVaultServer(rawOptions = {}) {
         break;
       }
     }
-    if (!chosen) {
+    const moduleSource = !chosen ? (RELAY_MODULE_SOURCES[pathname] ?? null) : null;
+    const served = chosen ?? (moduleSource && fs.existsSync(moduleSource) ? moduleSource : null);
+    if (!served) {
       const notFound = path.join(opts.distDir, '404.html');
       setSecurityHeaders(res, {
         'content-type': 'text/html; charset=utf-8',
@@ -491,13 +499,13 @@ export async function startVaultServer(rawOptions = {}) {
       res.end(fs.existsSync(notFound) ? fs.readFileSync(notFound) : 'Not found');
       return;
     }
-    const ext = path.extname(chosen);
-    const mime = MIME_TYPES[ext] ?? 'application/octet-stream';
+    const ext = path.extname(served);
+    const mime = served === moduleSource ? 'application/javascript; charset=utf-8' : (MIME_TYPES[ext] ?? 'application/octet-stream');
     const cache = ext === '.html' ? 'no-store' : 'no-cache';
     const extraHeaders = { 'content-type': mime, 'cache-control': cache };
-    setSecurityHeaders(res, extraHeaders);
+    setSecurityHeaders(res, extraHeaders, TABLEAU_PATHS.has(pathname) ? TABLEAU_CSP : CSP);
     res.writeHead(200);
-    res.end(fs.readFileSync(chosen));
+    res.end(fs.readFileSync(served));
   };
 
   const handleRequest = async (req, res) => {
@@ -510,19 +518,13 @@ export async function startVaultServer(rawOptions = {}) {
     const pathname = reqUrl.pathname;
 
     const aiEnv = {
-      OPENCODE_GO_API_KEY: process.env.OPENCODE_GO_API_KEY || '',
-      OPENCODE_GO_BASE_URL: process.env.OPENCODE_GO_BASE_URL || '',
-      OPENCODE_GO_MODEL: process.env.OPENCODE_GO_MODEL || '',
-      AI_ROUTING_MODE: process.env.AI_ROUTING_MODE || '',
-      GROQ_API_KEY: process.env.GROQ_API_KEY || '',
-      GROQ_BASE_URL: process.env.GROQ_BASE_URL || '',
-      GROQ_MODEL: process.env.GROQ_MODEL || '',
-      GROQ_ZDR_ENABLED: process.env.GROQ_ZDR_ENABLED || '',
-      ZAI_API_KEY: process.env.ZAI_API_KEY || '',
-      ZAI_BASE_URL: process.env.ZAI_BASE_URL || '',
-      ZAI_MODEL: process.env.ZAI_MODEL || '',
-      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || '',
-      OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || '',
+      AI_DEFAULT_PROVIDER: process.env.AI_DEFAULT_PROVIDER || '',
+      VERTEX_REGION: process.env.VERTEX_REGION || '',
+      VERTEX_PROJECT_ID: process.env.VERTEX_PROJECT_ID || '',
+      VERTEX_MODEL_ID: process.env.VERTEX_MODEL_ID || '',
+      GCP_CLIENT_EMAIL: process.env.GCP_CLIENT_EMAIL || '',
+      GCP_PRIVATE_KEY: process.env.GCP_PRIVATE_KEY || '',
+      ALLOW_MANAGED_VISION: process.env.ALLOW_MANAGED_VISION || '',
       MCP_ORIGIN: process.env.MCP_ORIGIN || '',
       PHARMASOINS_MCP_ORIGIN: process.env.PHARMASOINS_MCP_ORIGIN || '',
       AIPHARM_READER_TOKEN: process.env.AIPHARM_READER_TOKEN || '',
@@ -530,6 +532,23 @@ export async function startVaultServer(rawOptions = {}) {
       DKG_API_TOKEN: process.env.DKG_API_TOKEN || '',
       PHARMASOINS_DKG_GRAPH_ID: process.env.PHARMASOINS_DKG_GRAPH_ID || '',
     };
+    const reasoningMode = ['auto', 'low', 'high'].includes(String(req.headers['x-ps-ai-reasoning'] || '').trim().toLowerCase())
+      ? String(req.headers['x-ps-ai-reasoning'] || '').trim().toLowerCase()
+      : 'auto';
+    const hasLegacyByokHeaders = Boolean(
+      String(req.headers['x-ps-ai-key'] || '').trim() || String(req.headers['x-ps-ai-provider'] || '').trim(),
+    );
+    const vertexUnavailableOutcome = (result) => (result?.vertexUnavailable
+      ? {
+          status: result.vertexUnavailable.status === 429 ? 429 : 503,
+          body: {
+            ok: false,
+            error: 'VERTEX_MONTREAL_UNAVAILABLE',
+            region: 'northamerica-northeast1',
+            retryable: true,
+          },
+        }
+      : null);
 
     if (pathname === '/api/ai/status') {
       if (req.method !== 'GET') return sendJson(res, 405, { ok: false, code: 'method-not-allowed' });
@@ -566,7 +585,7 @@ export async function startVaultServer(rawOptions = {}) {
     }
 
     if (pathname === '/api/ai/questions' || pathname === '/api/ai/analyze' || pathname === '/api/ai/assist'
-      || pathname === '/api/ai/test' || pathname === '/api/ai/openrouter-exchange') {
+      || pathname === '/api/ai/test') {
       if (req.method !== 'POST') return sendJson(res, 405, { ok: false, code: 'method-not-allowed' });
       if (!isValidSameOrigin(req, scheme, rawHost)) {
         return sendJson(res, 403, { ok: false, code: 'origin-refused' });
@@ -582,31 +601,23 @@ export async function startVaultServer(rawOptions = {}) {
           return sendJson(res, err.message === 'payload-too-large' ? 413 : 400, { ok: false, code: err.message });
         }
       }
-      const headerAi = extractUserAiFromHeaders(req.headers);
-      if (pathname === '/api/ai/test') {
-        const bodyAi = body && typeof body === 'object' && body.apiKey ? sanitizeUserAiConfig(body) : null;
-        const userAi = headerAi || bodyAi;
-        if (hasByokCredentialsInput(req.headers, body) && !userAi) {
-          return sendJson(res, 400, { ok: false, code: 'config-invalid', message: 'Clé API ou fournisseur invalide.' });
-        }
-        return sendJson(res, 200, await testAiConnection({ env: aiEnv, userAi }));
-      }
-      if (pathname === '/api/ai/openrouter-exchange') {
-        const ex = await exchangeOpenRouterPkce({
-          code: body?.code,
-          codeVerifier: body?.codeVerifier ?? body?.code_verifier,
+      if (hasLegacyByokHeaders) {
+        return sendJson(res, 400, {
+          ok: false,
+          code: 'byok-removed',
+          message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez Vertex AI Montréal ou configurez un serveur local auto-hébergé directement dans le navigateur.',
         });
-        return sendJson(res, ex.ok ? 200 : 400, ex);
       }
-      if (hasByokCredentialsInput(req.headers, null) && !headerAi) {
-        return sendJson(res, 400, { ok: false, code: 'config-invalid', message: 'Clé API ou fournisseur invalide.' });
+      if (pathname === '/api/ai/test') {
+        return sendJson(res, 200, await testAiConnection({ env: aiEnv }));
       }
-      const userAi = headerAi;
       const result = pathname === '/api/ai/questions'
-        ? await generateAdaptiveQuestions(body ?? {}, { env: aiEnv, userAi })
+        ? await generateAdaptiveQuestions(body ?? {}, { env: aiEnv, reasoningMode })
         : pathname === '/api/ai/assist'
-          ? await assistConsultation(body ?? {}, { env: aiEnv, userAi })
-          : await analyzeConsultation(body ?? {}, { env: aiEnv, userAi });
+          ? await assistConsultation(body ?? {}, { env: aiEnv, reasoningMode })
+          : await analyzeConsultation(body ?? {}, { env: aiEnv, reasoningMode });
+      const unavailable = vertexUnavailableOutcome(result);
+      if (unavailable) return sendJson(res, unavailable.status, unavailable.body);
       return sendJson(res, result?.code === 'mode-invalid' ? 400 : 200, result);
     }
 

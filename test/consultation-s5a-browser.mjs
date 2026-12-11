@@ -790,8 +790,9 @@ try {
       body: JSON.stringify({
         ok: true,
         translated: true,
-        source: 'opencode-go',
-        model: 'deepseek-v4.1-flash',
+        source: 'vertex-montreal',
+        model: 'gemini-3.8-flash',
+        region: 'northamerica-northeast1',
         sourceLocale: 'es',
         targetLocale: 'fr',
         motif: 'Mal de gorge très intense depuis 3 jours',

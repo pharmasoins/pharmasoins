@@ -15,7 +15,7 @@ import { createSharedMemoryStore, MemoryVaultAdapter, LanVaultAdapter, PublicInb
 import { createMemoryRemoteVaultStore, handleRemoteVaultRequest } from '../cloudflare/worker/remote-vault-core.mjs';
 import { resetPagesRateLimits } from '../cloudflare/worker/pages-guard.mjs';
 import { PharmacyVault, LEGACY_SUIVIS_SOURCE, parseLegacyReclamacieSuivis } from '../site/pharmacy-vault.js';
-import { buildPages, CSP } from '../scripts/build-pages.mjs';
+import { buildPages, CSP, TABLEAU_CSP } from '../scripts/build-pages.mjs';
 import { startVaultServer } from '../scripts/pharmacy-vault-server.mjs';
 
 const require = createRequire(import.meta.url);
@@ -490,8 +490,11 @@ test('pharmacy-vault-server serves CSP-compliant pages, syncs vault files, strea
   try {
     const pageRes = await fetch(`${srv.origin}/tableau`);
     assert.equal(pageRes.status, 200);
-    assert.equal(pageRes.headers.get('content-security-policy'), CSP);
+    assert.equal(pageRes.headers.get('content-security-policy'), TABLEAU_CSP);
     assert.equal(pageRes.headers.get('x-frame-options'), 'DENY');
+    const formPageRes = await fetch(`${srv.origin}/formulaire`);
+    assert.equal(formPageRes.status, 200);
+    assert.equal(formPageRes.headers.get('content-security-policy'), CSP);
 
     // Unauthenticated workstation routes must fail closed (401) even on localhost.
     for (const unauthPath of ['/api/vault/meta', '/api/vault/events', '/api/vault/snapshot', '/api/vault/inbox', '/api/vault/stream']) {

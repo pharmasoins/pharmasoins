@@ -1,5 +1,5 @@
 import { qrMatrixH } from '../../clinical/qr.mjs';
-import { extractUserAiFromHeaders, generateAdaptiveQuestions, translateClinicalSummary } from '../../clinical/shared/ai-clinical.mjs';
+import { generateAdaptiveQuestions, translateClinicalSummary } from '../../clinical/shared/ai-clinical.mjs';
 import { LOCALES, normalizeHandoff, record, standaloneDefinition } from '../../clinical/consultation/handoff-definition.mjs';
 import { constantTimeEqual, hex, json, readJson, sha256 } from './util.mjs';
 import { isolatedPharmacyEnabled, pharmacyAccessEnabled, phoneAction, purgePharmacySessions } from './consultation-phone.mjs';
@@ -29,6 +29,12 @@ const TOKEN = /^[a-f0-9]{64}$/;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const fail = (status, code) => json(status, { ok: false, code, form: null });
+
+const REASONING_MODES = new Set(['auto', 'low', 'high']);
+function reasoningModeFrom(request) {
+  const raw = String(request?.headers?.get?.('x-ps-ai-reasoning') ?? '').trim().toLowerCase();
+  return REASONING_MODES.has(raw) ? raw : 'auto';
+}
 
 export function consultationRoute(url, path) {
   return path.startsWith(PREFIX)
@@ -730,31 +736,43 @@ export async function handleConsultation(request, env, url, path, now = Date.now
   if (action === 'ai-questions') {
     const ipLimit = await takeDurableRateLimit(env, 'worker-ai-questions', clientIp, { limit: 20, windowMs: 60_000, now });
     if (!ipLimit.allowed) return rateLimited(ipLimit.retryAfterSec);
-    const userAi = extractUserAiFromHeaders(request?.headers);
-    if (!userAi) {
-      const turnstile = await enforceTurnstileIfConfigured(request, env, body?.turnstileToken);
-      if (!turnstile.ok) return fail(403, turnstile.code);
-      const globalCap = Math.max(1, Number(env?.GLOBAL_AI_HOURLY_LIMIT || 400));
-      const globalLimit = await takeDurableRateLimit(env, 'worker-ai-global', 'global', { limit: globalCap, windowMs: 3_600_000, now });
-      if (!globalLimit.allowed) return rateLimited(globalLimit.retryAfterSec);
-    }
+    const turnstile = await enforceTurnstileIfConfigured(request, env, body?.turnstileToken);
+    if (!turnstile.ok) return fail(403, turnstile.code);
+    const globalCap = Math.max(1, Number(env?.GLOBAL_AI_HOURLY_LIMIT || 400));
+    const globalLimit = await takeDurableRateLimit(env, 'worker-ai-global', 'global', { limit: globalCap, windowMs: 3_600_000, now });
+    if (!globalLimit.allowed) return rateLimited(globalLimit.retryAfterSec);
     const { turnstileToken: _ignoredTurnstile, ...questionInput } = record(body) ? body : {};
-    return json(200, await generateAdaptiveQuestions(questionInput, { env, userAi }));
+    const questions = await generateAdaptiveQuestions(questionInput, { env, reasoningMode: reasoningModeFrom(request) });
+    if (questions?.vertexUnavailable) {
+      return json(questions.vertexUnavailable.status === 429 ? 429 : 503, {
+        ok: false,
+        error: 'VERTEX_MONTREAL_UNAVAILABLE',
+        region: 'northamerica-northeast1',
+        retryable: true,
+      });
+    }
+    return json(200, questions);
   }
   if (action === 'ai-translate') {
     const ipLimit = await takeDurableRateLimit(env, 'worker-ai-translate', clientIp, { limit: 20, windowMs: 60_000, now });
     if (!ipLimit.allowed) return rateLimited(ipLimit.retryAfterSec);
     const payload = translatePayload(body);
     if (!payload) return fail(400, 'locale-invalid');
-    const userAi = extractUserAiFromHeaders(request?.headers);
-    if (!userAi) {
-      const turnstile = await enforceTurnstileIfConfigured(request, env, body?.turnstileToken);
-      if (!turnstile.ok) return fail(403, turnstile.code);
-      const globalCap = Math.max(1, Number(env?.GLOBAL_AI_HOURLY_LIMIT || 400));
-      const globalLimit = await takeDurableRateLimit(env, 'worker-ai-global', 'global', { limit: globalCap, windowMs: 3_600_000, now });
-      if (!globalLimit.allowed) return rateLimited(globalLimit.retryAfterSec);
+    const turnstile = await enforceTurnstileIfConfigured(request, env, body?.turnstileToken);
+    if (!turnstile.ok) return fail(403, turnstile.code);
+    const globalCap = Math.max(1, Number(env?.GLOBAL_AI_HOURLY_LIMIT || 400));
+    const globalLimit = await takeDurableRateLimit(env, 'worker-ai-global', 'global', { limit: globalCap, windowMs: 3_600_000, now });
+    if (!globalLimit.allowed) return rateLimited(globalLimit.retryAfterSec);
+    const translated = await translateClinicalSummary(payload, { env, reasoningMode: reasoningModeFrom(request) });
+    if (translated?.vertexUnavailable) {
+      return json(translated.vertexUnavailable.status === 429 ? 429 : 503, {
+        ok: false,
+        error: 'VERTEX_MONTREAL_UNAVAILABLE',
+        region: 'northamerica-northeast1',
+        retryable: true,
+      });
     }
-    return json(200, await translateClinicalSummary(payload, { env, userAi }));
+    return json(200, translated);
   }
   if (action === 'address-search' || action === 'address-detail'
       || action === 'pharmacy-address-search' || action === 'pharmacy-address-detail') {

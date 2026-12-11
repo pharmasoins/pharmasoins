@@ -8,7 +8,7 @@ import { isIPv4 } from 'node:net';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { buildPages, CSP } from './build-pages.mjs';
+import { buildPages, CSP, TABLEAU_CSP } from './build-pages.mjs';
 import { consultationWorker, origin as apex } from '../test/helpers/consultation-handoff.mjs';
 import { fixtureOtp } from '../cloudflare/worker/consultation-phone.mjs';
 import { startRelay } from '../test/helpers/cloudflare-relay.mjs';
@@ -24,7 +24,6 @@ import { onRequest as pagesAiAssist } from '../functions/api/ai/assist.js';
 import { onRequest as pagesAiTranslate } from '../functions/api/ai/translate.js';
 import { onRequest as pagesAiStatus } from '../functions/api/ai/status.js';
 import { onRequest as pagesAiTest } from '../functions/api/ai/test.js';
-import { onRequest as pagesAiOpenRouterExchange } from '../functions/api/ai/openrouter-exchange.js';
 import { onRequest as pagesPlacesSearch } from '../functions/api/places/search.js';
 import { onRequest as pagesPlacesDetail } from '../functions/api/places/detail.js';
 import { onRequest as pagesShortLink } from '../functions/p/[id].js';
@@ -97,6 +96,7 @@ const secret = () => randomBytes(32).toString('hex');
 
 // Optional local secrets (Google Places, Resend) can live in .env or .dev.vars; both stay untracked.
 // Reading is best effort, never overrides an explicit process env, never prints a value.
+// AI inference is server-side Vertex AI Montréal only; no provider credential is ever printed.
 function loadLocalEnv(rootDir) {
   for (const name of ['.env', '.dev.vars']) {
     let text;
@@ -124,6 +124,20 @@ const security = {
   'content-security-policy': CSP, 'x-frame-options': 'DENY',
   'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer',
 };
+
+// Only /tableau and /tableau.html may reach a self-hosted OpenAI-compatible endpoint directly.
+const TABLEAU_PATHS = new Set(['/tableau', '/tableau.html']);
+
+function securityFor(pathname) {
+  return TABLEAU_PATHS.has(pathname) ? { ...security, 'content-security-policy': TABLEAU_CSP } : security;
+}
+
+// Built relay modules served straight from the generated dist/; the source is only used when a
+// stale dist/ predates the module, so these never fall through to the relay API proxy.
+const RELAY_MODULE_SOURCES = Object.freeze({
+  '/relay/v1/privacy-pipeline.js': path.join(root, 'clinical/shared/privacy-pipeline.mjs'),
+  '/relay/v1/self-hosted-openai-provider.js': path.join(root, 'clinical/shared/self-hosted-openai-provider.mjs'),
+});
 
 async function control(action) {
   try {
@@ -318,7 +332,8 @@ async function serveLan(host) {
         if (request.headers[name]) headers.set(name, request.headers[name]);
       }
       if (pathname.startsWith('/api/ai/') || /^\/relay\/v1\/handoff\/pharmacy-ai-/.test(pathname)) {
-        for (const aiHdr of ['x-ps-ai-provider', 'x-ps-ai-key', 'x-ps-ai-model', 'x-ps-ai-zdr', 'x-ps-ai-reasoning']) {
+        // Non-secret AI hints only: provider keys and credentials never leave the browser host.
+        for (const aiHdr of ['x-ps-ai-reasoning', 'x-ps-images-cropped']) {
           if (request.headers[aiHdr]) headers.set(aiHdr, request.headers[aiHdr]);
         }
       }
@@ -369,27 +384,19 @@ async function serve({ replace = false } = {}) {
     TELNYX_PUBLIC_KEY: telnyxPublicKey,
     TELNYX_FAX_APP_ID: telnyxFaxAppId,
   };
-  const openCodeGoKey = process.env.OPENCODE_GO_API_KEY || '';
-  const openCodeGoBaseUrl = process.env.OPENCODE_GO_BASE_URL || '';
-  const openCodeGoModel = process.env.OPENCODE_GO_MODEL || '';
   const placesEnv = {
     GOOGLE_PLACES_API_KEY: placesKey,
     PLACES_STUB: placesStub ? '1' : '',
   };
   const aiEnv = {
-    OPENCODE_GO_API_KEY: openCodeGoKey,
-    OPENCODE_GO_BASE_URL: openCodeGoBaseUrl,
-    OPENCODE_GO_MODEL: openCodeGoModel,
+    AI_DEFAULT_PROVIDER: process.env.AI_DEFAULT_PROVIDER || '',
+    VERTEX_REGION: process.env.VERTEX_REGION || '',
+    VERTEX_PROJECT_ID: process.env.VERTEX_PROJECT_ID || '',
+    VERTEX_MODEL_ID: process.env.VERTEX_MODEL_ID || '',
     AI_ROUTING_MODE: process.env.AI_ROUTING_MODE || '',
-    GROQ_API_KEY: process.env.GROQ_API_KEY || '',
-    GROQ_BASE_URL: process.env.GROQ_BASE_URL || '',
-    GROQ_MODEL: process.env.GROQ_MODEL || '',
-    GROQ_ZDR_ENABLED: process.env.GROQ_ZDR_ENABLED || '',
-    ZAI_API_KEY: process.env.ZAI_API_KEY || '',
-    ZAI_BASE_URL: process.env.ZAI_BASE_URL || '',
-    ZAI_MODEL: process.env.ZAI_MODEL || '',
-    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || '',
-    OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || '',
+    GCP_CLIENT_EMAIL: process.env.GCP_CLIENT_EMAIL || '',
+    GCP_PRIVATE_KEY: process.env.GCP_PRIVATE_KEY || '',
+    ALLOW_MANAGED_VISION: process.env.ALLOW_MANAGED_VISION || '',
     MCP_ORIGIN: process.env.MCP_ORIGIN || '',
     PHARMASOINS_MCP_ORIGIN: process.env.PHARMASOINS_MCP_ORIGIN || '',
     AIPHARM_READER_TOKEN: process.env.AIPHARM_READER_TOKEN || '',
@@ -423,19 +430,14 @@ async function serve({ replace = false } = {}) {
     CONSULTATION_FIXTURE_RECOVERY_MINUTES: process.env.LOCAL_PREVIEW_RECOVERY_MINUTES || '15',
     LOCAL_PREVIEW_DEMO_PHONES: process.env.LOCAL_PREVIEW_DEMO_PHONES || '',
     CONSULTATION_EXPIRES_AT: new Date(Date.now() + 2 * 24 * 3600_000).toISOString().replace(/\.\d{3}Z$/, 'Z'),
-    OPENCODE_GO_API_KEY: openCodeGoKey,
-    OPENCODE_GO_BASE_URL: openCodeGoBaseUrl,
-    OPENCODE_GO_MODEL: openCodeGoModel,
+    AI_DEFAULT_PROVIDER: aiEnv.AI_DEFAULT_PROVIDER,
+    VERTEX_REGION: aiEnv.VERTEX_REGION,
+    VERTEX_PROJECT_ID: aiEnv.VERTEX_PROJECT_ID,
+    VERTEX_MODEL_ID: aiEnv.VERTEX_MODEL_ID,
+    GCP_CLIENT_EMAIL: aiEnv.GCP_CLIENT_EMAIL,
+    GCP_PRIVATE_KEY: aiEnv.GCP_PRIVATE_KEY,
+    ALLOW_MANAGED_VISION: aiEnv.ALLOW_MANAGED_VISION,
     AI_ROUTING_MODE: aiEnv.AI_ROUTING_MODE,
-    GROQ_API_KEY: aiEnv.GROQ_API_KEY,
-    GROQ_BASE_URL: aiEnv.GROQ_BASE_URL,
-    GROQ_MODEL: aiEnv.GROQ_MODEL,
-    GROQ_ZDR_ENABLED: aiEnv.GROQ_ZDR_ENABLED,
-    ZAI_API_KEY: aiEnv.ZAI_API_KEY,
-    ZAI_BASE_URL: aiEnv.ZAI_BASE_URL,
-    ZAI_MODEL: aiEnv.ZAI_MODEL,
-    OPENROUTER_API_KEY: aiEnv.OPENROUTER_API_KEY,
-    OPENROUTER_MODEL: aiEnv.OPENROUTER_MODEL,
   });
   console.log(placesStub ? 'Places: local stub (set GOOGLE_PLACES_API_KEY to test live lookup)' : 'Places: live (Google Places key loaded)');
   console.log(resendKey.trim().length >= 10 ? 'Email: live (Resend key loaded)' : 'Email: simulated (set RESEND_API_KEY and optional RESEND_FROM for live mail)');
@@ -448,9 +450,12 @@ async function serve({ replace = false } = {}) {
   console.log(decodeTelnyxPublicKey(telnyxPublicKey)
     ? 'Fax webhook: ready (Telnyx public key loaded)'
     : 'Fax webhook: disabled (set TELNYX_PUBLIC_KEY to verify Telnyx fax webhooks)');
-  console.log(openCodeGoKey.trim().length >= 8
-    ? `AI: live OpenCode Go (${openCodeGoModel || 'deepseek-v4.1-flash'})`
-    : 'AI: local deterministic protocols (set OPENCODE_GO_API_KEY in .env for live DeepSeek V4.1 Flash)');
+  const vertexConfigured = Boolean(
+    aiEnv.VERTEX_PROJECT_ID.trim() && aiEnv.GCP_CLIENT_EMAIL.trim() && aiEnv.GCP_PRIVATE_KEY.trim(),
+  );
+  console.log(vertexConfigured
+    ? `AI: live Vertex AI Montréal (${aiEnv.VERTEX_MODEL_ID || 'gemini-3.8-flash'}, northamerica-northeast1)`
+    : 'AI: local deterministic protocols (set VERTEX_PROJECT_ID + GCP_CLIENT_EMAIL + GCP_PRIVATE_KEY for Vertex AI Montréal)');
   console.log(
     donateEnv.STRIPE_SECRET_KEY.trim().length >= 10
       ? 'Stripe: checkout API (secret key loaded)'
@@ -515,12 +520,18 @@ async function serve({ replace = false } = {}) {
       if (!write && fs.existsSync(file) && fs.statSync(file).isFile()) {
         if (url.pathname.endsWith('.html')) {
           const clean = url.pathname === '/index.html' ? '/' : url.pathname.slice(0, -5);
-          return response.writeHead(308, { ...security, 'cache-control': 'no-store', location: clean + url.search }).end();
+          return response.writeHead(308, { ...securityFor(pathname), 'cache-control': 'no-store', location: clean + url.search }).end();
         }
-        const headers = { ...security, 'content-type': (contentTypes[path.extname(file)] || 'application/octet-stream') + '; charset=utf-8' };
+        const headers = { ...securityFor(pathname), 'content-type': (contentTypes[path.extname(file)] || 'application/octet-stream') + '; charset=utf-8' };
         if (path.extname(file) === '.html') headers['cache-control'] = 'no-store';
         if (url.pathname === '/remise' || url.pathname === '/remise.html') headers['x-robots-tag'] = 'noindex';
         return response.writeHead(200, headers).end(request.method === 'HEAD' ? undefined : fs.readFileSync(file));
+      }
+      const moduleSource = !write ? RELAY_MODULE_SOURCES[pathname] : null;
+      if (moduleSource && fs.existsSync(moduleSource)) {
+        return response.writeHead(200, {
+          ...securityFor(pathname), 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache',
+        }).end(request.method === 'HEAD' ? undefined : fs.readFileSync(moduleSource));
       }
 
       if (!write && /^\/p\/([^/]+)$/.test(pathname)) {
@@ -586,8 +597,7 @@ async function serve({ replace = false } = {}) {
         return await send(response, result, request.method);
       }
       if (pathname === '/api/ai/questions' || pathname === '/api/ai/analyze' || pathname === '/api/ai/assist'
-        || pathname === '/api/ai/translate' || pathname === '/api/ai/status'
-        || pathname === '/api/ai/test' || pathname === '/api/ai/openrouter-exchange') {
+        || pathname === '/api/ai/translate' || pathname === '/api/ai/status' || pathname === '/api/ai/test') {
         const aiHeaders = new Headers();
         for (const [name, value] of Object.entries(request.headers)) {
           if (value !== undefined && name !== 'host') aiHeaders.set(name, value);
@@ -607,9 +617,7 @@ async function serve({ replace = false } = {}) {
                 ? pagesAiStatus
                 : pathname === '/api/ai/test'
                   ? pagesAiTest
-                  : pathname === '/api/ai/openrouter-exchange'
-                    ? pagesAiOpenRouterExchange
-                    : pagesAiAnalyze;
+                  : pagesAiAnalyze;
         return await send(response, await aiHandler({ request: aiRequest, env: aiEnv }), request.method);
       }
       if (pathname === '/api/places/search' || pathname === '/api/places/detail') {

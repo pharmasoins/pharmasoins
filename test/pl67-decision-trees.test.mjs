@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
+import { generateKeyPairSync } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+
+import { clearVertexTokenCacheForTests } from '../clinical/shared/vertex-auth.mjs';
 
 import {
   AQPP_DECISION_TREES,
@@ -44,6 +47,27 @@ import {
 } from '../scripts/dkg.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { privateKey: TEST_VERTEX_PRIVATE_KEY } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+});
+
+function vertexTestEnv(extra = {}) {
+  return {
+    VERTEX_PROJECT_ID: 'pharmasoins-pl67-test',
+    VERTEX_REGION: 'northamerica-northeast1',
+    GCP_CLIENT_EMAIL: 'vertex@pharmasoins-pl67-test.iam.gserviceaccount.com',
+    GCP_PRIVATE_KEY: TEST_VERTEX_PRIVATE_KEY,
+    ...extra,
+  };
+}
+
+function vertexJsonResponse(payload) {
+  return Response.json({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(payload) }] } }],
+  });
+}
 
 function walkFiles(dirPath) {
   const results = [];
@@ -493,55 +517,45 @@ test('matchAqppClaimabilityRules et buildCompactDecisionTreeGuidance intègrent 
 });
 
 test('analyzeConsultation, generateEvaluationDraft et generateDocumentationDraft transmettent pl67DecisionTrees/Guidance sans PII', async () => {
+  clearVertexTokenCacheForTests();
   const capturedBodies = [];
-  const mockFetch = async (_url, init) => {
+  const mockFetch = async (url, init) => {
+    if (String(url) === 'https://oauth2.googleapis.com/token') {
+      return Response.json({ access_token: 'ya29.pl67-test', expires_in: 3600 });
+    }
     const body = JSON.parse(init.body);
     capturedBodies.push(body);
-    const sys = body.messages.find((m) => m.role === 'system').content;
+    const sys = body.systemInstruction?.parts?.[0]?.text ?? '';
     if (sys.includes('note clinique finale')) {
-      return new Response(JSON.stringify({
-        choices: [{ message: { content: JSON.stringify({ finalNote: 'NOTE FINALE' }) } }],
-      }), { status: 200, headers: { 'content-type': 'application/json' } });
+      return vertexJsonResponse({ finalNote: 'NOTE FINALE' });
     }
     if (sys.includes('ébauche concise')) {
-      return new Response(JSON.stringify({
-        choices: [{
-          message: {
-            content: JSON.stringify({
-              template: 'soap',
-              text: 'S — Subjectif : Pharyngite.\nO — Objectif : Fièvre.\nA — Analyse : Strep possible.\nP — Plan d’intervention : RADT.',
-              patientSummary: 'Votre pharmacien évaluera votre gorge.',
-              actType: 'minor-ailment',
-            }),
-          },
-        }],
-      }), { status: 200, headers: { 'content-type': 'application/json' } });
+      return vertexJsonResponse({
+        template: 'soap',
+        text: 'S — Subjectif : Pharyngite.\nO — Objectif : Fièvre.\nA — Analyse : Strep possible.\nP — Plan d’intervention : RADT.',
+        patientSummary: 'Votre pharmacien évaluera votre gorge.',
+        actType: 'minor-ailment',
+      });
     }
-    return new Response(JSON.stringify({
-      choices: [{
-        message: {
-          content: JSON.stringify({
-            patientSummary: 'Pharyngite à évaluer',
-            decisionRapide: {
-              triage: 'further-assessment',
-              headline: 'Test streptocoque indiqué',
-              rationale: 'Évaluation annexe I Règle 30.',
-              attentionPoints: [],
-            },
-            claimability: {
-              status: 'potentially-claimable',
-              rule: 'Règle 30',
-              title: 'Condition courante',
-              rationale: 'Médicament annexe I évalué.',
-              conditionsToVerify: ['Collecte de données suffisante'],
-            },
-            planRapide: [{ id: 'p1', category: 'Test', label: 'RADT', detail: 'PUC hors PEC' }],
-            explainer: { factsUsed: ['Fièvre'], reasoningSteps: ['Règle 30'], missingInfo: [] },
-            references: [],
-          }),
-        },
-      }],
-    }), { status: 200, headers: { 'content-type': 'application/json' } });
+    return vertexJsonResponse({
+      patientSummary: 'Pharyngite à évaluer',
+      decisionRapide: {
+        triage: 'further-assessment',
+        headline: 'Test streptocoque indiqué',
+        rationale: 'Évaluation annexe I Règle 30.',
+        attentionPoints: [],
+      },
+      claimability: {
+        status: 'potentially-claimable',
+        rule: 'Règle 30',
+        title: 'Condition courante',
+        rationale: 'Médicament annexe I évalué.',
+        conditionsToVerify: ['Collecte de données suffisante'],
+      },
+      planRapide: [{ id: 'p1', category: 'Test', label: 'RADT', detail: 'PUC hors PEC' }],
+      explainer: { factsUsed: ['Fièvre'], reasoningSteps: ['Règle 30'], missingInfo: [] },
+      references: [],
+    });
   };
 
   const piiInput = {
@@ -561,33 +575,37 @@ test('analyzeConsultation, generateEvaluationDraft et generateDocumentationDraft
       },
     },
   };
-  const env = { OPENCODE_GO_API_KEY: 'sk-test-opencode-key-1234' };
+  const env = vertexTestEnv();
 
-  const analysis = await analyzeConsultation(piiInput, { env, fetchImpl: mockFetch });
-  assert.equal(analysis.claimability.rule, 'Règle 30');
-  assert.equal(analysis.claimability.coverageRegime, 'couverture-universelle');
-  assert.equal(analysis.claimability.decisionTreeId, 'regle-30');
+  try {
+    const analysis = await analyzeConsultation(piiInput, { env, fetchImpl: mockFetch });
+    assert.equal(analysis.claimability.rule, 'Règle 30');
+    assert.equal(analysis.claimability.coverageRegime, 'couverture-universelle');
+    assert.equal(analysis.claimability.decisionTreeId, 'regle-30');
 
-  const analyzeUser = JSON.parse(capturedBodies[0].messages.find((m) => m.role === 'user').content);
-  assert.ok(Array.isArray(analyzeUser.pl67DecisionTrees) && analyzeUser.pl67DecisionTrees.length >= 1);
-  assert.equal(analyzeUser.pl67DecisionTrees[0].id, 'regle-30');
-  assert.equal(analyzeUser.pl67DecisionTrees[0].namedExceptions17.length, 17);
-  assert.equal(analyzeUser.aqppDecisionTrees, undefined);
+    const analyzeUser = JSON.parse(capturedBodies[0].contents[0].parts[0].text);
+    assert.ok(Array.isArray(analyzeUser.pl67DecisionTrees) && analyzeUser.pl67DecisionTrees.length >= 1);
+    assert.equal(analyzeUser.pl67DecisionTrees[0].id, 'regle-30');
+    assert.equal(analyzeUser.pl67DecisionTrees[0].namedExceptions17.length, 17);
+    assert.equal(analyzeUser.aqppDecisionTrees, undefined);
 
-  await generateEvaluationDraft(piiInput, { env, fetchImpl: mockFetch });
-  const evalUser = JSON.parse(capturedBodies[1].messages.find((m) => m.role === 'user').content);
-  assert.equal(evalUser.pl67DecisionGuidance.decisionTreeId, 'regle-30');
-  assert.equal(evalUser.pl67DecisionGuidance.coverageRegime, 'couverture-universelle');
+    await generateEvaluationDraft(piiInput, { env, fetchImpl: mockFetch });
+    const evalUser = JSON.parse(capturedBodies[1].contents[0].parts[0].text);
+    assert.equal(evalUser.pl67DecisionGuidance.decisionTreeId, 'regle-30');
+    assert.equal(evalUser.pl67DecisionGuidance.coverageRegime, 'couverture-universelle');
 
-  await generateDocumentationDraft(piiInput, { env, fetchImpl: mockFetch });
-  const docUser = JSON.parse(capturedBodies[2].messages.find((m) => m.role === 'user').content);
-  assert.equal(docUser.pl67DecisionGuidance.decisionTreeId, 'regle-30');
+    await generateDocumentationDraft(piiInput, { env, fetchImpl: mockFetch });
+    const docUser = JSON.parse(capturedBodies[2].contents[0].parts[0].text);
+    assert.equal(docUser.pl67DecisionGuidance.decisionTreeId, 'regle-30');
 
-  for (const body of capturedBodies) {
-    const wire = JSON.stringify(body);
-    for (const secret of ['JeanSecret', 'Confidentiel', 'CONJ90010100', '514-555-0199', 'jean.secret@example.com']) {
-      assert.equal(wire.includes(secret), false, `wire leaked ${secret}`);
+    for (const body of capturedBodies) {
+      const wire = JSON.stringify(body);
+      for (const secret of ['JeanSecret', 'Confidentiel', 'CONJ90010100', '514-555-0199', 'jean.secret@example.com']) {
+        assert.equal(wire.includes(secret), false, `wire leaked ${secret}`);
+      }
     }
+  } finally {
+    clearVertexTokenCacheForTests();
   }
 });
 
@@ -1128,14 +1146,17 @@ test('generateDocumentationDraft, generateFollowUpSuggestion et getPublicAiStatu
   assert.equal('knowledgeMeta' in offlineDoc, false);
   assert.equal('knowledgeMeta' in offlineFu, false);
 
-  // Avec MCP + OpenCode Go : injection de dkgKnowledgeContext et retour de knowledgeMeta
+  clearVertexTokenCacheForTests();
+  // Avec MCP + Vertex AI Montréal : injection de dkgKnowledgeContext et retour de knowledgeMeta
   const aiBodies = [];
-  const ragEnv = {
-    OPENCODE_GO_API_KEY: 'sk-test-key-1234',
+  const ragEnv = vertexTestEnv({
     PHARMASOINS_MCP_ORIGIN: 'https://pharmasoins.example/mcp',
-  };
+  });
   const ragMockFetch = async (url, init) => {
     const u = String(url);
+    if (u === 'https://oauth2.googleapis.com/token') {
+      return Response.json({ access_token: 'ya29.pl67-rag', expires_in: 3600 });
+    }
     if (u.endsWith('/mcp')) {
       const mcpResult = {
         contextGraphId: PHARMASOINS_GRAPH_ID_DEFAULT,
@@ -1162,46 +1183,41 @@ test('generateDocumentationDraft, generateFollowUpSuggestion et getPublicAiStatu
     }
     const body = JSON.parse(init.body);
     aiBodies.push(body);
-    const sys = body.messages.find((m) => m.role === 'system').content;
+    const sys = body.systemInstruction?.parts?.[0]?.text ?? '';
     if (sys.includes('note clinique finale')) {
-      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ finalNote: 'NOTE AVEC DKG RAG' }) } }] }), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      });
+      return vertexJsonResponse({ finalNote: 'NOTE AVEC DKG RAG' });
     }
-    return new Response(JSON.stringify({
-      choices: [{
-        message: {
-          content: JSON.stringify({
-            recommended: true,
-            actType: 'suivi-clinique',
-            firstDueInDays: 3,
-            intervalDays: 3,
-            plannedCount: 1,
-            note: 'Vérifier amélioration à 48-72 h',
-            rationale: 'Protocole DKG SGA',
-          }),
-        },
-      }],
-    }), { status: 200, headers: { 'content-type': 'application/json' } });
+    return vertexJsonResponse({
+      recommended: true,
+      actType: 'suivi-clinique',
+      firstDueInDays: 3,
+      intervalDays: 3,
+      plannedCount: 1,
+      note: 'Vérifier amélioration à 48-72 h',
+      rationale: 'Protocole DKG SGA',
+    });
   };
 
-  const docRes = await generateDocumentationDraft(sampleInput, { env: ragEnv, fetchImpl: ragMockFetch });
-  assert.equal(docRes.knowledgeMeta?.transport, 'mcp-rpc');
-  assert.equal(docRes.knowledgeMeta?.matchedDecisionTrees?.[0]?.id, 'regle-30');
-  const docUser = JSON.parse(aiBodies[0].messages.find((m) => m.role === 'user').content);
-  assert.equal(docUser.dkgKnowledgeContext.matchedProtocols[0].id, 'pl67-pharyngite-streptocoque');
+  try {
+    const docRes = await generateDocumentationDraft(sampleInput, { env: ragEnv, fetchImpl: ragMockFetch });
+    assert.equal(docRes.knowledgeMeta?.transport, 'mcp-rpc');
+    assert.equal(docRes.knowledgeMeta?.matchedDecisionTrees?.[0]?.id, 'regle-30');
+    const docUser = JSON.parse(aiBodies[0].contents[0].parts[0].text);
+    assert.equal(docUser.dkgKnowledgeContext.matchedProtocols[0].id, 'pl67-pharyngite-streptocoque');
 
-  const fuRes = await generateFollowUpSuggestion(sampleInput, { env: ragEnv, fetchImpl: ragMockFetch });
-  assert.equal(fuRes.knowledgeMeta?.transport, 'mcp-rpc');
-  assert.equal(fuRes.knowledgeMeta?.matchedProtocols?.[0]?.id, 'pl67-pharyngite-streptocoque');
-  const fuUser = JSON.parse(aiBodies[1].messages.find((m) => m.role === 'user').content);
-  assert.equal(fuUser.dkgKnowledgeContext.matchedProtocols[0].followUpPlan[0].timeframe, '48 à 72 h');
+    const fuRes = await generateFollowUpSuggestion(sampleInput, { env: ragEnv, fetchImpl: ragMockFetch });
+    assert.equal(fuRes.knowledgeMeta?.transport, 'mcp-rpc');
+    assert.equal(fuRes.knowledgeMeta?.matchedProtocols?.[0]?.id, 'pl67-pharyngite-streptocoque');
+    const fuUser = JSON.parse(aiBodies[1].contents[0].parts[0].text);
+    assert.equal(fuUser.dkgKnowledgeContext.matchedProtocols[0].followUpPlan[0].timeframe, '48 à 72 h');
 
-  for (const body of aiBodies) {
-    const wire = JSON.stringify(body);
-    for (const secret of ['JeanSecret', 'NomPrivé', 'NOMJ90010100']) {
-      assert.equal(wire.includes(secret), false, `AI payload leaked ${secret}`);
+    for (const body of aiBodies) {
+      const wire = JSON.stringify(body);
+      for (const secret of ['JeanSecret', 'NomPrivé', 'NOMJ90010100']) {
+        assert.equal(wire.includes(secret), false, `AI payload leaked ${secret}`);
+      }
     }
+  } finally {
+    clearVertexTokenCacheForTests();
   }
 });

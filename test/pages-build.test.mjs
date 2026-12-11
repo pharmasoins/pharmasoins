@@ -3,8 +3,33 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { generateKeyPairSync } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { buildPages, CSP } from '../scripts/build-pages.mjs';
+import { buildPages, CSP, TABLEAU_CSP } from '../scripts/build-pages.mjs';
+
+// Ephemeral in-memory service-account key: never a real credential, never written to disk.
+const { privateKey: VERTEX_TEST_PRIVATE_KEY } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+});
+
+function vertexEnv(overrides = {}) {
+  return {
+    VERTEX_PROJECT_ID: 'pharmasoins-test',
+    GCP_CLIENT_EMAIL: 'vertex-test@pharmasoins-test.iam.gserviceaccount.com',
+    GCP_PRIVATE_KEY: VERTEX_TEST_PRIVATE_KEY,
+    VERTEX_MODEL_ID: 'gemini-3.8-flash',
+    ...overrides,
+  };
+}
+
+// The Pages Functions call the platform `fetch`; swap it to observe/no-op upstream traffic.
+function patchGlobalFetch(impl) {
+  const original = globalThis.fetch;
+  globalThis.fetch = impl;
+  return () => { globalThis.fetch = original; };
+}
 
 const root = path.join(os.tmpdir(), 'opencode', `pages-build-${process.pid}`);
 const outDir = path.join(root, 'dist');
@@ -76,6 +101,48 @@ test('_headers carries the strict policy and never caches a page', () => {
     assert.match(block.split('\n\n')[0], /Cache-Control: no-store/, page);
   }
   assert.doesNotMatch(CSP, /unsafe-inline|unsafe-eval/);
+
+  // Law 25: only /tableau may reach a self-hosted OpenAI-compatible endpoint directly.
+  assert.match(TABLEAU_CSP, /connect-src 'self' http: https:/);
+  assert.equal(TABLEAU_CSP, CSP.replace("connect-src 'self'", "connect-src 'self' http: https:"));
+  assert.match(CSP, /connect-src 'self';/);
+  assert.doesNotMatch(CSP, /connect-src 'self' http:/);
+  for (const page of ['/tableau', '/tableau.html']) {
+    const block = headers.slice(headers.indexOf(`\n${page}\n`)).split('\n\n')[0];
+    assert.ok(block.includes(`Content-Security-Policy: ${TABLEAU_CSP}`), `${page} must use TABLEAU_CSP`);
+  }
+  // Every other header block keeps the strict contract (the /* block at the top of the file).
+  const topBlock = headers.split('\n\n')[0];
+  assert.ok(topBlock.includes(`Content-Security-Policy: ${CSP}`), '/* keeps connect-src self');
+  for (const page of ['/', '/formulaire', '/connexion.html', '/professionnel.html']) {
+    const block = headers.slice(headers.indexOf(`\n${page}\n`)).split('\n\n')[0];
+    assert.equal(block.includes('Content-Security-Policy'), false, `${page} must inherit the strict CSP`);
+  }
+});
+
+test('the build publishes the browser privacy modules and never ships Vertex server modules or keys', () => {
+  // Browser-safe shared modules the pharmacist workspace imports directly.
+  for (const file of ['relay/v1/privacy-pipeline.js', 'relay/v1/self-hosted-openai-provider.js']) {
+    assert.ok(exists(file), `${file} must be published`);
+    assert.doesNotMatch(read(file), /^import /m, `${file} must stay dependency-free`);
+  }
+  const routes = JSON.parse(read('_routes.json'));
+  for (const file of ['/relay/v1/privacy-pipeline.js', '/relay/v1/self-hosted-openai-provider.js']) {
+    assert.ok(routes.exclude.includes(file), `${file} must be excluded from the API proxy`);
+  }
+
+  // Server-only Vertex modules and credentials must never reach the CDN.
+  const files = fs.readdirSync(built, { recursive: true });
+  assert.equal(files.some((file) => /vertex-auth/i.test(file)), false, 'no vertex-auth* in dist/');
+  assert.equal(files.some((file) => /vertex-montreal/i.test(file)), false, 'no vertex-montreal* in dist/');
+  for (const file of files) {
+    const full = path.join(built, file);
+    if (!fs.statSync(full).isFile()) continue;
+    if (!/\.(?:js|html|txt|json|xml|css|webmanifest)$/i.test(file)) continue;
+    const source = fs.readFileSync(full, 'utf8');
+    assert.equal(source.includes('GCP_PRIVATE_KEY'), false, `dist/${file} must not reference GCP_PRIVATE_KEY`);
+    assert.equal(source.includes('northamerica-northeast1-aiplatform'), false, `dist/${file} must not embed the Vertex host`);
+  }
 });
 
 test('the build ships crawl assets and a real 404 without inline code', () => {
@@ -494,7 +561,7 @@ test('relay proxy defaults to local-first 404 for handoff routes unless CONSULTA
   assert.equal((await enabledRes.json()).seen, '/relay/v1/handoff/pharmacy-config');
 });
 
-test('relay proxy forwards BYOK AI headers strictly on AI handoff routes', async () => {
+test('relay proxy strips provider credentials and forwards only non-secret AI hints', async () => {
   const { onRequest } = await import('../functions/relay/v1/[[path]].js');
   const seenHeaders = {};
   const upstream = {
@@ -503,31 +570,50 @@ test('relay proxy forwards BYOK AI headers strictly on AI handoff routes', async
       seenHeaders[p] = {
         provider: req.headers.get('x-ps-ai-provider'),
         key: req.headers.get('x-ps-ai-key'),
+        model: req.headers.get('x-ps-ai-model'),
+        zdr: req.headers.get('x-ps-ai-zdr'),
+        auth: req.headers.get('x-ps-ai-auth'),
+        reasoning: req.headers.get('x-ps-ai-reasoning'),
+        cropped: req.headers.get('x-ps-images-cropped'),
       };
       return Response.json({ ok: true });
     },
   };
-  const aiHeaders = {
+  const legacyAiHeaders = {
     'content-type': 'application/json',
     'x-ps-ai-provider': 'openrouter',
     'x-ps-ai-key': 'sk-or-byok-test',
+    'x-ps-ai-model': 'deepseek/deepseek-r1',
+    'x-ps-ai-zdr': 'true',
+    'x-ps-ai-auth': 'Bearer sk-or-byok-test',
+    'x-ps-ai-reasoning': 'high',
+    'x-ps-images-cropped': '1',
   };
   await onRequest({
     request: new Request('https://pharmasoins.ca/relay/v1/handoff/pharmacy-ai-analyze', {
-      method: 'POST', headers: aiHeaders, body: '{}',
+      method: 'POST', headers: legacyAiHeaders, body: '{}',
     }),
     env: { CONSULTATION: upstream, RELAY: upstream, CONSULTATION_CLOUD_ENABLED: 'true' },
   });
   await onRequest({
     request: new Request('https://pharmasoins.ca/relay/v1/handoff/pharmacy-config', {
-      method: 'GET', headers: aiHeaders,
+      method: 'GET', headers: legacyAiHeaders,
     }),
     env: { CONSULTATION: upstream, RELAY: upstream, CONSULTATION_CLOUD_ENABLED: 'true' },
   });
-  assert.equal(seenHeaders['/relay/v1/handoff/pharmacy-ai-analyze']?.provider, 'openrouter');
-  assert.equal(seenHeaders['/relay/v1/handoff/pharmacy-ai-analyze']?.key, 'sk-or-byok-test');
-  assert.equal(seenHeaders['/relay/v1/handoff/pharmacy-config']?.provider, null);
-  assert.equal(seenHeaders['/relay/v1/handoff/pharmacy-config']?.key, null);
+
+  const ai = seenHeaders['/relay/v1/handoff/pharmacy-ai-analyze'];
+  for (const name of ['provider', 'key', 'model', 'zdr', 'auth']) {
+    assert.equal(ai?.[name], null, `x-ps-ai-* credential header ${name} must be stripped by the relay proxy`);
+  }
+  assert.equal(ai?.reasoning, 'high', 'x-ps-ai-reasoning is a non-secret hint and must be forwarded');
+  assert.equal(ai?.cropped, '1', 'x-ps-images-cropped is a non-secret attestation and must be forwarded');
+
+  // Non-AI handoff routes forward none of the AI headers.
+  const config = seenHeaders['/relay/v1/handoff/pharmacy-config'];
+  for (const name of ['provider', 'key', 'model', 'zdr', 'auth', 'reasoning', 'cropped']) {
+    assert.equal(config?.[name], null, `pharmacy-config must not forward AI header ${name}`);
+  }
 });
 
 test('all Pages Functions emit Strict-Transport-Security and anti-sniff/framing headers', async () => {
@@ -545,7 +631,6 @@ test('all Pages Functions emit Strict-Transport-Security and anti-sniff/framing 
     ['../functions/api/ai/translate.js', () => new Request('https://pharmasoins.ca/api/ai/translate', { method: 'GET' }), {}],
     ['../functions/api/ai/status.js', () => new Request('https://pharmasoins.ca/api/ai/status', { method: 'GET' }), {}],
     ['../functions/api/ai/test.js', () => new Request('https://pharmasoins.ca/api/ai/test', { method: 'GET' }), {}],
-    ['../functions/api/ai/openrouter-exchange.js', () => new Request('https://pharmasoins.ca/api/ai/openrouter-exchange', { method: 'GET' }), {}],
     ['../functions/api/places/search.js', () => new Request('https://pharmasoins.ca/api/places/search', { method: 'GET' }), {}],
     ['../functions/api/places/detail.js', () => new Request('https://pharmasoins.ca/api/places/detail', { method: 'GET' }), {}],
     ['../functions/api/telnyx/fax-webhook.js', () => new Request('https://pharmasoins.ca/api/telnyx/fax-webhook', { method: 'GET' }), {}],
@@ -566,10 +651,13 @@ test('all Pages Functions emit Strict-Transport-Security and anti-sniff/framing 
   }
 });
 
-test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits, and BYOK validation without silent server fallback', async () => {
+test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits, and refuse legacy BYOK without silent server fallback', async () => {
   const { resetPagesRateLimits } = await import('../cloudflare/worker/pages-guard.mjs');
   const { onRequest: onAiTest } = await import('../functions/api/ai/test.js');
   const { onRequest: onAiQuestions } = await import('../functions/api/ai/questions.js');
+  const { onRequest: onAiAnalyze } = await import('../functions/api/ai/analyze.js');
+  const { onRequest: onAiAssist } = await import('../functions/api/ai/assist.js');
+  const { onRequest: onAiTranslate } = await import('../functions/api/ai/translate.js');
   const { onRequest: onPlacesSearch } = await import('../functions/api/places/search.js');
   const { placesSearch } = await import('../cloudflare/worker/consultation-places.mjs');
 
@@ -602,8 +690,34 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
     });
     assert.equal(crossSiteRes.status, 403);
 
-    // Invalid BYOK headers/body fail closed 400 config-invalid rather than falling back to server OPENCODE_GO_API_KEY.
-    const badByokTest = await onAiTest({
+    // Legacy BYOK headers are refused with 400 byok-removed and never reach an upstream model.
+    for (const [endpoint, handler] of [
+      ['/api/ai/test', onAiTest],
+      ['/api/ai/analyze', onAiAnalyze],
+      ['/api/ai/assist', onAiAssist],
+      ['/api/ai/translate', onAiTranslate],
+    ]) {
+      const byokHeadersRes = await handler({
+        request: new Request(`https://pharmasoins.ca${endpoint}`, {
+          method: 'POST',
+          headers: {
+            origin: 'https://pharmasoins.ca',
+            'sec-fetch-site': 'same-origin',
+            'cf-connecting-ip': '198.51.100.10',
+            'content-type': 'application/json',
+            'x-ps-ai-provider': 'openrouter',
+            'x-ps-ai-key': 'sk-or-browser-owned-key',
+          },
+          body: '{}',
+        }),
+        env: vertexEnv(),
+      });
+      assert.equal(byokHeadersRes.status, 400, endpoint);
+      assert.equal((await byokHeadersRes.json()).code, 'byok-removed', endpoint);
+    }
+
+    // The readiness probe also refuses BYOK credentials smuggled in the JSON body.
+    const byokBodyRes = await onAiTest({
       request: new Request('https://pharmasoins.ca/api/ai/test', {
         method: 'POST',
         headers: {
@@ -611,35 +725,64 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
           'sec-fetch-site': 'same-origin',
           'cf-connecting-ip': '198.51.100.10',
           'content-type': 'application/json',
-          'x-ps-ai-provider': 'openrouter',
-          'x-ps-ai-key': 'bad',
         },
-        body: '{}',
+        body: JSON.stringify({ apiKey: 'sk-browser-owned-key', provider: 'openai' }),
       }),
-      env: { OPENCODE_GO_API_KEY: 'sk-server-must-not-run' },
+      env: vertexEnv(),
     });
-    assert.equal(badByokTest.status, 400);
-    assert.equal((await badByokTest.json()).code, 'config-invalid');
+    assert.equal(byokBodyRes.status, 400);
+    assert.equal((await byokBodyRes.json()).code, 'byok-removed');
 
-    // Non-loopback /api/ai/test without BYOK returns readiness statusOnly without invoking upstream LLM keys.
-    const statusOnlyTest = await onAiTest({
-      request: new Request('https://pharmasoins.ca/api/ai/test', {
+    // Image captures are served by the operator's own endpoint: managed Vertex vision stays off.
+    const visionRes = await onAiAnalyze({
+      request: new Request('https://pharmasoins.ca/api/ai/analyze', {
         method: 'POST',
         headers: {
           origin: 'https://pharmasoins.ca',
           'sec-fetch-site': 'same-origin',
-          'cf-connecting-ip': '198.51.100.11',
+          'cf-connecting-ip': '198.51.100.20',
           'content-type': 'application/json',
         },
-        body: '{}',
+        body: JSON.stringify({
+          locale: 'fr',
+          images: [{ dataUrl: 'data:image/png;base64,AAAA' }],
+          form: { answers: { motif: 'Capture DSQ' } },
+        }),
       }),
-      env: { OPENCODE_GO_API_KEY: 'sk-server-status-check' },
+      env: vertexEnv(),
     });
-    assert.equal(statusOnlyTest.status, 200);
-    const statusJson = await statusOnlyTest.json();
-    assert.equal(statusJson.ok, true);
-    assert.equal(statusJson.statusOnly, true);
-    assert.equal(statusJson.code, 'managed-ready');
+    assert.equal(visionRes.status, 403);
+    assert.equal((await visionRes.json()).code, 'vision-disabled');
+
+    // Non-loopback /api/ai/test without BYOK reports managed readiness without calling Vertex.
+    let vertexCalls = 0;
+    const restoreFetch = patchGlobalFetch(async () => {
+      vertexCalls += 1;
+      return Response.json({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] });
+    });
+    try {
+      const statusOnlyTest = await onAiTest({
+        request: new Request('https://pharmasoins.ca/api/ai/test', {
+          method: 'POST',
+          headers: {
+            origin: 'https://pharmasoins.ca',
+            'sec-fetch-site': 'same-origin',
+            'cf-connecting-ip': '198.51.100.11',
+            'content-type': 'application/json',
+          },
+          body: '{}',
+        }),
+        env: vertexEnv(),
+      });
+      assert.equal(statusOnlyTest.status, 200);
+      const statusJson = await statusOnlyTest.json();
+      assert.equal(statusJson.ok, true);
+      assert.equal(statusJson.statusOnly, true);
+      assert.equal(statusJson.code, 'managed-ready');
+      assert.equal(vertexCalls, 0, '/api/ai/test must not probe Vertex for a status-only readiness check');
+    } finally {
+      restoreFetch();
+    }
 
     // /api/ai/test enforces 6 requests/min per IP.
     for (let i = 0; i < 6; i += 1) {
@@ -690,9 +833,61 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
   }
 });
 
+test('/api/ai/analyze|assist|translate surface Vertex Montréal 429/503 as VERTEX_MONTREAL_UNAVAILABLE with no fallback', async () => {
+  const { resetPagesRateLimits } = await import('../cloudflare/worker/pages-guard.mjs');
+  const { clearVertexTokenCacheForTests } = await import('../clinical/shared/vertex-auth.mjs');
+  const { onRequest: onAiAnalyze } = await import('../functions/api/ai/analyze.js');
+  const { onRequest: onAiAssist } = await import('../functions/api/ai/assist.js');
+  const { onRequest: onAiTranslate } = await import('../functions/api/ai/translate.js');
+
+  const cases = [
+    ['/api/ai/analyze', onAiAnalyze, { locale: 'fr', form: { answers: { motif: 'Mal de gorge', category: 'consultation' } } }],
+    ['/api/ai/assist', onAiAssist, { locale: 'fr', mode: 'tech-guidance', form: { answers: { motif: 'Mal de gorge', category: 'consultation' } } }],
+    ['/api/ai/translate', onAiTranslate, { sourceLocale: 'fr', targetLocale: 'en', motif: 'Mal de gorge depuis deux jours' }],
+  ];
+
+  for (const [endpoint, handler, body] of cases) {
+    for (const [upstreamStatus, expectedStatus] of [[429, 429], [500, 503], [503, 503]]) {
+      resetPagesRateLimits();
+      clearVertexTokenCacheForTests();
+      let modelCalls = 0;
+      const restoreFetch = patchGlobalFetch(async (url) => {
+        if (String(url) === 'https://oauth2.googleapis.com/token') {
+          return Response.json({ access_token: 'ya29.pages-build-test', expires_in: 3600 });
+        }
+        modelCalls += 1;
+        return new Response(JSON.stringify({ error: { code: upstreamStatus } }), { status: upstreamStatus });
+      });
+      try {
+        const res = await handler({
+          request: new Request(`https://pharmasoins.ca${endpoint}`, {
+            method: 'POST',
+            headers: {
+              origin: 'https://pharmasoins.ca',
+              'sec-fetch-site': 'same-origin',
+              'cf-connecting-ip': '198.51.100.50',
+              'content-type': 'application/json',
+            },
+            body: JSON.stringify(body),
+          }),
+          env: vertexEnv(),
+        });
+        assert.equal(res.status, expectedStatus, `${endpoint} upstream ${upstreamStatus}`);
+        const payload = await res.json();
+        assert.equal(payload.error, 'VERTEX_MONTREAL_UNAVAILABLE', `${endpoint} upstream ${upstreamStatus}`);
+        assert.equal(payload.region, 'northamerica-northeast1');
+        assert.equal(modelCalls, 1, `${endpoint}: one Vertex call, zero fallback`);
+      } finally {
+        restoreFetch();
+        clearVertexTokenCacheForTests();
+        resetPagesRateLimits();
+      }
+    }
+  }
+});
+
 test('Wave 3A: Pages API endpoints cover POST validation, 400/403/405/413, and stub responses', async () => {
   const { resetPagesRateLimits } = await import('../cloudflare/worker/pages-guard.mjs');
-  const { onRequest: onExchange } = await import('../functions/api/ai/openrouter-exchange.js');
   const { onRequest: onAiTest } = await import('../functions/api/ai/test.js');
   const { onRequest: onAiStatus } = await import('../functions/api/ai/status.js');
   const { onRequest: onPlacesSearch } = await import('../functions/api/places/search.js');
@@ -714,22 +909,21 @@ test('Wave 3A: Pages API endpoints cover POST validation, 400/403/405/413, and s
   try {
     // /api/ai/status: GET 200, POST 405.
     assert.equal((await onAiStatus({ request: new Request('https://pharmasoins.ca/api/ai/status', { method: 'POST' }), env: {} })).status, 405);
-    const statusOk = await onAiStatus({ request: new Request('https://pharmasoins.ca/api/ai/status'), env: { OPENCODE_GO_API_KEY: 'sk-secret-must-not-leak' } });
+    const statusOk = await onAiStatus({ request: new Request('https://pharmasoins.ca/api/ai/status'), env: vertexEnv({ GCP_PRIVATE_KEY: 'sk-secret-must-not-leak' }) });
     assert.equal(statusOk.status, 200);
     const statusBody = await statusOk.json();
     assert.equal(statusBody.defaultConfigured, true);
+    assert.equal(statusBody.defaultProvider, 'vertex-montreal');
+    assert.equal(statusBody.region, 'northamerica-northeast1');
+    assert.deepEqual(statusBody.allowedModels, ['gemini-3.8-flash', 'gemini-3.5-flash']);
     assert.equal(JSON.stringify(statusBody).includes('sk-secret-must-not-leak'), false);
+    assert.equal(JSON.stringify(statusBody).includes(VERTEX_TEST_PRIVATE_KEY.slice(0, 40)), false);
 
-    // /api/ai/openrouter-exchange: 405 GET, 403 bad Origin, 400 malformed/missing code, 413 >4KB.
-    assert.equal((await onExchange({ request: new Request('https://pharmasoins.ca/api/ai/openrouter-exchange') })).status, 405);
-    assert.equal((await onExchange({ request: new Request('https://pharmasoins.ca/api/ai/openrouter-exchange', { method: 'POST', body: '{}' }) })).status, 403);
-    assert.equal((await onExchange({ request: mkPost('https://pharmasoins.ca/api/ai/openrouter-exchange', '{bad') })).status, 400);
-    assert.equal((await onExchange({ request: mkPost('https://pharmasoins.ca/api/ai/openrouter-exchange', JSON.stringify({ code: '' })) })).status, 400);
-    assert.equal((await onExchange({ request: mkPost('https://pharmasoins.ca/api/ai/openrouter-exchange', JSON.stringify({ code: 'x'.repeat(5000) })) })).status, 413);
-
-    // /api/ai/test: 405 GET, 400 invalid-provider BYOK body, 413 >16KB.
+    // /api/ai/test: 405 GET, 400 legacy BYOK body (byok-removed), 413 >4KB.
     assert.equal((await onAiTest({ request: new Request('https://pharmasoins.ca/api/ai/test'), env: {} })).status, 405);
-    assert.equal((await onAiTest({ request: mkPost('https://pharmasoins.ca/api/ai/test', JSON.stringify({ provider: 'bogus', apiKey: 'sk-1234567890' })), env: {} })).status, 400);
+    const byokBody = await onAiTest({ request: mkPost('https://pharmasoins.ca/api/ai/test', JSON.stringify({ provider: 'bogus', apiKey: 'sk-1234567890' })), env: {} });
+    assert.equal(byokBody.status, 400);
+    assert.equal((await byokBody.json()).code, 'byok-removed');
     assert.equal((await onAiTest({ request: mkPost('https://pharmasoins.ca/api/ai/test', JSON.stringify({ pad: 'a'.repeat(17000) })), env: {} })).status, 413);
 
     // /api/places/search: 200 GET, 405 DELETE, 403 bad Origin, 400 invalid JSON, 413 >16KB, 404 disabled, 200 stub.

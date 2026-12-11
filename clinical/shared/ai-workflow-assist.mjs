@@ -1,10 +1,10 @@
 // Zero-PII Clinical Workflow AI Assistance for Tech/ATP & Pharmacist Stages.
 // Every exported entry point scrubs identifying data via scrubClinicalPayloadForAi()
-// and scrubTextForAi() before any outbound OpenCode Go call or local fallback synthesis.
+// and scrubTextForAi() before any outbound Vertex AI Montréal call or local fallback synthesis.
 
 import {
   AI_PRIVACY_NOTICE,
-  OPENCODE_GO_DEFAULT_MODEL,
+  VERTEX_DEFAULT_MODEL,
   scrubTextForAi,
   scrubClinicalPayloadForAi,
   extractBannedTokens,
@@ -18,6 +18,7 @@ import {
   languageNameFor,
   buildPatientLanguageContextRule,
   deriveFallbackTechSignals,
+  ageToFiveYearBand,
 } from './ai-clinical.mjs';
 import {
   AQPP_DISCLAIMER,
@@ -61,6 +62,24 @@ const FOLLOWUP_TYPES = new Set(['suivi-clinique', 'vaccination', 'labo', 'autre'
 
 function isObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+/**
+ * Only the coarse 5-year age band is ever forwarded to the model. Exact age and date of birth
+ * stay on the device; `scrubbed.ageBand` is produced by the shared privacy pipeline.
+ */
+function safeAgeBand(metricsSrc, scrubbed) {
+  const band = String(scrubbed?.ageBand ?? '').trim();
+  if (band) return band;
+  return ageToFiveYearBand(metricsSrc?.ageBand ?? metricsSrc?.ageYears ?? metricsSrc?.age);
+}
+
+/**
+ * Propagates a Vertex AI Montréal outage to the caller so the API layer can answer 503/429 instead
+ * of silently serving a local protocol answer as if the model had run.
+ */
+function vertexUnavailableField(aiRes) {
+  return aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {};
 }
 
 function strictFiniteNum(val, { positive = false, min = -Infinity, max = Infinity } = {}) {
@@ -114,7 +133,7 @@ export function sanitizeExtraContext(input = {}, scrubbed, bannedTokens = []) {
 
   const metricsSrc = isObj(src.metrics) ? src.metrics : {};
   const safeMetrics = {
-    ageYears: strictFiniteNum(metricsSrc.ageYears ?? metricsSrc.age, { min: 0, max: 120 }) ?? scrubbed.ageYears,
+    ageBand: safeAgeBand(metricsSrc, scrubbed),
     bmi: strictFiniteNum(metricsSrc.bmi?.value ?? metricsSrc.bmi, { min: 5, max: 120 }),
     egfr: strictFiniteNum(
       metricsSrc.egfrCkdEpi?.value ?? metricsSrc.dfge?.value ?? metricsSrc.egfr?.value ?? metricsSrc.egfr,
@@ -349,7 +368,7 @@ function buildFallbackTechGuidance(scrubbed, topic, extra) {
 /**
  * Guide Tech/ATP on whether vitals or labs should be collected before pharmacist handoff.
  */
-export async function generateTechGuidance(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
+export async function generateTechGuidance(input = {}, { env = null, reasoningMode = 'auto', userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
   const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
@@ -365,15 +384,14 @@ export async function generateTechGuidance(input = {}, { env = null, userAi = nu
     task: 'tech-guidance',
     scrubbed,
     extra,
-    userPreference: userAi?.reasoningMode,
+    userPreference: reasoningMode || userAi?.reasoningMode,
   });
   const aiRes = await invokeClinicalAi({
     env,
-    userAi,
     task: 'tech-guidance',
     reasoningEffort: effortRes.effort,
     reasoningReasons: effortRes.reasons,
-    disableThinking: true,
+    thinkingLevel: 'LOW',
     fetchImpl,
     maxTokens: 900,
     messages: [
@@ -399,6 +417,7 @@ export async function generateTechGuidance(input = {}, { env = null, userAi = nu
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
+      ...vertexUnavailableField(aiRes),
       needsCollection,
       summary: scrubTextForAi(aiReply.summary, 180, bannedTokens) || fallback.summary,
       suggestedVitals,
@@ -413,13 +432,14 @@ export async function generateTechGuidance(input = {}, { env = null, userAi = nu
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
+    ...vertexUnavailableField(aiRes),
     ...scrubAllStrings(fallback, bannedTokens),
   };
 }
 
 function summarizeClinicalLines(scrubbed, extra) {
   const bits = [];
-  if (scrubbed.ageYears !== null) bits.push(`${scrubbed.ageYears} ans`);
+  if (scrubbed.ageBand) bits.push(scrubbed.ageBand);
   if (scrubbed.sex) bits.push(scrubbed.sex === 'female' ? 'F' : scrubbed.sex === 'male' ? 'H' : scrubbed.sex);
   if (scrubbed.weightKg) bits.push(`${scrubbed.weightKg} kg`);
   if (scrubbed.allergies) bits.push(`Allergies : ${scrubbed.allergies}`);
@@ -688,7 +708,7 @@ function buildDkgExtraContext(scrubbed, extra) {
 /**
  * Generate structured editable Évaluation clinique text plus plain-language patientSummary using de-identified clinical data.
  */
-export async function generateEvaluationDraft(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
+export async function generateEvaluationDraft(input = {}, { env = null, reasoningMode = 'auto', userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
   const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
@@ -742,14 +762,14 @@ export async function generateEvaluationDraft(input = {}, { env = null, userAi =
     scrubbed,
     extra,
     aqppCandidates: aqppMatches,
-    userPreference: userAi?.reasoningMode,
+    userPreference: reasoningMode || userAi?.reasoningMode,
   });
   const aiRes = await invokeClinicalAi({
     env,
-    userAi,
     task: 'evaluation',
     reasoningEffort: effortRes.effort,
     reasoningReasons: effortRes.reasons,
+    thinkingLevel: 'HIGH',
     fetchImpl,
     maxTokens: 4000,
     messages: [
@@ -790,6 +810,7 @@ export async function generateEvaluationDraft(input = {}, { env = null, userAi =
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
+      ...vertexUnavailableField(aiRes),
       template: resolvedTemplate,
       actType,
       actLabel: ACT_LABELS[actType],
@@ -809,6 +830,7 @@ export async function generateEvaluationDraft(input = {}, { env = null, userAi =
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
+    ...vertexUnavailableField(aiRes),
     template: extra.template,
     actType: inferredAct,
     actLabel: ACT_LABELS[inferredAct],
@@ -868,7 +890,7 @@ function buildFallbackFinalizedNote(scrubbed, topic, extra, aqppTop) {
  * Infer intervention act type, polish the structured SOAP note, preserve optional
  * pharmacist notes, and draft a plain-language patient summary.
  */
-export async function generateInterventionDraft(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
+export async function generateInterventionDraft(input = {}, { env = null, reasoningMode = 'auto', userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
   const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
@@ -908,16 +930,16 @@ export async function generateInterventionDraft(input = {}, { env = null, userAi
     scrubbed,
     extra: { ...extra, hasExistingDraft },
     aqppCandidates: aqppMatches,
-    userPreference: userAi?.reasoningMode,
+    userPreference: reasoningMode || userAi?.reasoningMode,
     isIncremental: hasExistingDraft,
     deltaText: extra.interventionNotes,
   });
   const aiRes = await invokeClinicalAi({
     env,
-    userAi,
     task: 'intervention',
     reasoningEffort: effortRes.effort,
     reasoningReasons: effortRes.reasons,
+    thinkingLevel: 'HIGH',
     fetchImpl,
     maxTokens: 4000,
     messages: [
@@ -955,6 +977,7 @@ export async function generateInterventionDraft(input = {}, { env = null, userAi
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
+      ...vertexUnavailableField(aiRes),
       actType,
       actLabel: ACT_LABELS[actType],
       finalizedNote: stripInternalRagMentions(finalizedNote || finalizedFallback, scrubbed.locale),
@@ -974,6 +997,7 @@ export async function generateInterventionDraft(input = {}, { env = null, userAi
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
+    ...vertexUnavailableField(aiRes),
     actType: inferredAct,
     actLabel: ACT_LABELS[inferredAct],
     finalizedNote: stripInternalRagMentions(finalizedFallback, scrubbed.locale),
@@ -990,7 +1014,7 @@ export async function generateInterventionDraft(input = {}, { env = null, userAi
 /**
  * Generate a complete, ready-to-copy-paste ERP documentation note with neutral [Patient] header.
  */
-export async function generateDocumentationDraft(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
+export async function generateDocumentationDraft(input = {}, { env = null, reasoningMode = 'auto', userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
   const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
@@ -999,7 +1023,7 @@ export async function generateDocumentationDraft(input = {}, { env = null, userA
   const dkgContext = await fetchClinicalKnowledgeContext({ env, scrubbed, extra, task: 'documentation', fetchImpl });
 
   const headerBits = ['[Patient]'];
-  if (scrubbed.ageYears !== null) headerBits.push(`${scrubbed.ageYears} ans`);
+  if (scrubbed.ageBand) headerBits.push(scrubbed.ageBand);
   if (scrubbed.sex) headerBits.push(scrubbed.sex === 'female' ? 'F' : scrubbed.sex === 'male' ? 'H' : scrubbed.sex);
   const actLabel = ACT_LABELS[extra.interventionActType] || ACT_LABELS[inferActTypeFallback(scrubbed, topic, extra)];
   const evalBlock = extra.evalNotes || 'Évaluation clinique complétée avec validation DSQ et allergies.';
@@ -1039,9 +1063,9 @@ export async function generateDocumentationDraft(input = {}, { env = null, userA
 
   const aiRes = await invokeClinicalAi({
     env,
-    userAi,
     task: 'documentation',
     reasoningEffort: 'low',
+    thinkingLevel: 'HIGH',
     fetchImpl,
     maxTokens: 4500,
     messages: [
@@ -1070,6 +1094,7 @@ export async function generateDocumentationDraft(input = {}, { env = null, userA
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
+      ...vertexUnavailableField(aiRes),
       ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
       finalNote: stripInternalRagMentions(cleanMultiline(scrubTextForAi(aiReply.finalNote, 6000, bannedTokens), 6000), scrubbed.locale) || fallbackNote,
     };
@@ -1081,6 +1106,7 @@ export async function generateDocumentationDraft(input = {}, { env = null, userA
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(null, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
+    ...vertexUnavailableField(aiRes),
     ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
     finalNote: stripInternalRagMentions(cleanMultiline(scrubTextForAi(fallbackNote, 6000, bannedTokens), 6000), scrubbed.locale),
   };
@@ -1440,7 +1466,7 @@ function normalizeMergedFollowUpSuggestion(rawSuggestion, fallbackFollowUp, bann
  * A `naturalRequest` (free-text pharmacist instruction) is parsed deterministically
  * offline, and the same instruction is forwarded to the LLM which may return `items`.
  */
-export async function generateFollowUpSuggestion(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
+export async function generateFollowUpSuggestion(input = {}, { env = null, reasoningMode = 'auto', userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
   const topic = detectConsultationTopic(scrubbed.motif, scrubbed.category, scrubbed.patientLocale || scrubbed.locale);
@@ -1475,10 +1501,9 @@ export async function generateFollowUpSuggestion(input = {}, { env = null, userA
 
   const aiRes = await invokeClinicalAi({
     env,
-    userAi,
     task: 'followup',
     reasoningEffort: 'low',
-    disableThinking: true,
+    thinkingLevel: 'LOW',
     fetchImpl,
     maxTokens: 1200,
     messages: [
@@ -1519,6 +1544,7 @@ export async function generateFollowUpSuggestion(input = {}, { env = null, userA
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
+      ...vertexUnavailableField(aiRes),
       ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
       recommended,
       actType,
@@ -1538,6 +1564,7 @@ export async function generateFollowUpSuggestion(input = {}, { env = null, userA
       model: 'protocol-qc-v1',
       aiMeta: localAiMeta(null, aiRes?.aiMeta),
       privacyNotice: AI_PRIVACY_NOTICE,
+      ...vertexUnavailableField(aiRes),
       ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
       ...scrubAllStrings(parsedNatural, bannedTokens),
     };
@@ -1550,6 +1577,7 @@ export async function generateFollowUpSuggestion(input = {}, { env = null, userA
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(null, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
+    ...vertexUnavailableField(aiRes),
     ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
     ...local,
     items: fallbackFollowUpItem(local),
@@ -1799,7 +1827,7 @@ export function buildDeterministicSubjectiveSummary({
  * Translate a pharmacy clinical summary into English or French without ever sending PII,
  * and synthesize a concise SOAP-Subjective clinical narrative (`subjectiveSummary`).
  */
-export async function translateClinicalSummary(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
+export async function translateClinicalSummary(input = {}, { env = null, reasoningMode = 'auto', userAi = null, fetchImpl = fetch } = {}) {
   const src = isObj(input) ? input : {};
   const bannedTokens = extractBannedTokens(src);
   const rawLocale = String(src.sourceLocale ?? src.locale ?? 'fr').trim();
@@ -1846,10 +1874,9 @@ export async function translateClinicalSummary(input = {}, { env = null, userAi 
     try {
       aiRes = await invokeClinicalAi({
         env,
-        userAi,
         task: 'translate',
         reasoningEffort: 'low',
-        disableThinking: true,
+        thinkingLevel: 'LOW',
         fetchImpl,
         maxTokens: 450,
         messages: [
@@ -1881,6 +1908,7 @@ export async function translateClinicalSummary(input = {}, { env = null, userAi 
       source: usedAi ? (aiRes?.source ?? 'protocol-local') : 'protocol-local',
       model: usedAi ? (aiRes?.model ?? null) : null,
       aiMeta: usedAi ? (aiRes?.aiMeta ?? localAiMeta(null)) : localAiMeta(null, aiRes?.aiMeta),
+      ...vertexUnavailableField(aiRes),
       subjectiveSummary,
     };
   }
@@ -1982,10 +2010,9 @@ export async function translateClinicalSummary(input = {}, { env = null, userAi 
     const systemPrompt = `You are a professional medical translator for a Quebec community pharmacy. The patient submitted this form in ${sourceLanguage} (sourceLocale: "${sourceLocale}"). Translate ONLY the supplied clinical text from ${sourceLanguage} into ${targetLanguage}.${diacriticHint} Respond with STRICT JSON only using this exact shape: ${jsonShape}. Translate accurately, keep medication names, numbers, units and clinical meaning exact, and never add explanations or invent unrelated symptoms.${summaryInstruction} Never include patient identifiers.`;
     const aiRes = await invokeClinicalAi({
       env,
-      userAi,
       task: 'translate',
       reasoningEffort: 'low',
-      disableThinking: true,
+      thinkingLevel: 'LOW',
       fetchImpl,
       maxTokens: 1400,
       messages: [
@@ -2005,7 +2032,7 @@ export async function translateClinicalSummary(input = {}, { env = null, userAi 
       ],
     });
     const aiReply = aiRes?.data ?? null;
-    if (!aiReply) return { ...fallback, aiMeta: localAiMeta(null, aiRes?.aiMeta) };
+    if (!aiReply) return { ...fallback, aiMeta: localAiMeta(null, aiRes?.aiMeta), ...vertexUnavailableField(aiRes) };
 
     let changed = localTextsChanged;
     const finalTexts = { ...localTexts };
@@ -2064,6 +2091,7 @@ export async function translateClinicalSummary(input = {}, { env = null, userAi 
       return {
         ...fallback,
         aiMeta: localAiMeta(null, aiRes?.aiMeta),
+        ...vertexUnavailableField(aiRes),
         ...(aiSubjective ? { subjectiveSummary: aiSubjective } : {}),
       };
     }
@@ -2082,6 +2110,7 @@ export async function translateClinicalSummary(input = {}, { env = null, userAi 
       source: aiRes.source,
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
+      ...vertexUnavailableField(aiRes),
       motif: cleanFinalMotif,
       dynamicQa: finalQa,
       clinicalTexts: finalTexts,
@@ -2177,19 +2206,18 @@ function mergeIngestExtraction(offline, aiReply, bannedTokens, date) {
  * Ingest a tech/pharmacist clinical case (text + optional screenshots) into structured
  * vitals, labs, biometrics, conditions and medications. Zero PII, offline-safe fallback.
  */
-export async function ingestClinicalData(input = {}, { env = null, userAi = null, fetchImpl = fetch } = {}) {
+export async function ingestClinicalData(input = {}, { env = null, reasoningMode = 'auto', userAi = null, fetchImpl = fetch } = {}) {
   const bannedTokens = extractBannedTokens(input);
   const scrubbed = scrubClinicalPayloadForAi(input);
   const rawImages = sanitizeImages(input?.images ?? input?.clinical?.images);
   const managedVisionAllowed = env?.ALLOW_MANAGED_VISION === 'true';
-  const visionByokOk = Boolean(userAi || managedVisionAllowed);
   const visionConfirmed = input?.imagesDeidentifiedConfirmed === true;
-  const visionAllowed = rawImages.length > 0 && visionByokOk && visionConfirmed;
+  const visionAllowed = rawImages.length > 0 && managedVisionAllowed && visionConfirmed;
   const images = visionAllowed ? rawImages : [];
   const visionBlockedFields = rawImages.length > 0 && !visionAllowed
     ? {
         visionBlocked: true,
-        visionBlockedReason: !visionByokOk ? 'vision-byok-required' : 'vision-crop-confirmation-required',
+        visionBlockedReason: !managedVisionAllowed ? 'vision-disabled' : 'vision-crop-confirmation-required',
       }
     : {};
   const role = String(input?.role ?? '').trim().toLowerCase() === 'pharmacist' ? 'pharmacist' : 'tech';
@@ -2227,10 +2255,9 @@ export async function ingestClinicalData(input = {}, { env = null, userAi = null
       : payload;
     aiRes = await invokeClinicalAi({
       env,
-      userAi,
       task: 'ingest-data',
       reasoningEffort: 'low',
-      disableThinking: true,
+      thinkingLevel: 'LOW',
       fetchImpl,
       maxTokens: 1400,
       messages: [
@@ -2239,19 +2266,17 @@ export async function ingestClinicalData(input = {}, { env = null, userAi = null
       ],
     });
     aiReply = aiRes?.data ?? null;
-    // Vision unsupported / provider error: retry text-only once, but skip on timeout/rate-limit/auth/ZDR block.
+    // Vision unsupported / provider error: retry text-only once, but skip on timeout/rate-limit/auth.
     const failureCode = aiRes?.aiMeta?.lastFailureCode;
-    const skipTextRetry = aiRes?.aiMeta?.zdrFallbackBlocked === true
-      || failureCode === 'timeout'
+    const skipTextRetry = failureCode === 'timeout'
       || failureCode === 'rate-limit'
       || failureCode === 'auth';
     if (!aiReply && images.length && safeText && !skipTextRetry) {
       aiRes = await invokeClinicalAi({
         env,
-        userAi,
         task: 'ingest-data',
         reasoningEffort: 'low',
-        disableThinking: true,
+        thinkingLevel: 'LOW',
         fetchImpl,
         maxTokens: 1400,
         messages: [
@@ -2272,6 +2297,7 @@ export async function ingestClinicalData(input = {}, { env = null, userAi = null
     model: aiReply ? aiRes.model : 'protocol-qc-v1',
     aiMeta: aiReply ? aiRes.aiMeta : localAiMeta(null, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
+    ...vertexUnavailableField(aiRes),
     ...visionBlockedFields,
     summaryNote,
     ...extraction,

@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261211-capture">
+  <link rel="stylesheet" href="/intake.css?v=20261211-vertex">
   <link rel="stylesheet" href="/vaccination.css?v=20261210-tools">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -740,7 +740,7 @@
                           </div>
                           <div id="pharm-capture-info" class="capture-info-panel" hidden>
                             <span id="pharm-capture-hint" class="small muted capture-shortcut-hint">Windows : Win + Maj + S puis Ctrl+V dans ce cadre</span>
-                            <p id="pharm-capture-privacy-note" class="small capture-privacy-note">Les captures d’écran ne sont PAS nettoyées automatiquement — rognez ou masquez tout identifiant (nom, DDN, NAM/RAMQ, adresse, téléphone). Analyse d’images réservée aux clés API personnelles (BYOK).</p>
+                            <p id="pharm-capture-privacy-note" class="small capture-privacy-note">Les captures d’écran ne sont PAS nettoyées automatiquement — rognez ou masquez tout identifiant (nom, DDN, NAM/RAMQ, adresse, téléphone). L’analyse d’images côté serveur est désactivée par défaut.</p>
                           </div>
                           <div id="pharm-capture-confirm-wrap" class="capture-crop-confirm-wrap" hidden><label class="inline-check small capture-crop-confirm"><input type="checkbox" id="pharm-capture-confirm"> Je confirme que les identifiants patient (nom, DDN, NAM/RAMQ, adresse, téléphone) ont été rognés ou masqués sur ces captures.</label></div>
                           <div id="pharm-capture-previews" class="capture-previews" hidden></div>
@@ -1645,89 +1645,80 @@
                 <div class="ai-engine-header-row">
                   <div class="ai-engine-title-wrap">
                     <span class="ai-engine-badge-dot" aria-hidden="true"></span>
-                    <p id="ai-active-engine-summary"><strong>DeepSeek V4.1 Flash (DS4.1F)</strong> · OpenCode Go</p>
+                    <p id="ai-active-engine-summary"><strong>Gemini 3.8 Flash (Vertex · Montréal)</strong> · Google Cloud Vertex AI — Montréal</p>
                   </div>
                   <ul id="ai-privacy-pills" class="ai-privacy-pills" aria-label="Garanties de confidentialité">
-                    <li id="ai-pill-no-training" class="ai-privacy-pill is-safe">Aucun entraînement</li>
-                    <li id="ai-pill-zdr" class="ai-privacy-pill is-neutral">Sans ZDR garanti</li>
-                    <li id="ai-pill-depersonalized" class="ai-privacy-pill is-safe">Identifiants texte retirés</li>
-                    <li id="ai-pill-images" class="ai-privacy-pill is-neutral">Images non nettoyées automatiquement</li>
+                    <li id="ai-pill-region" class="ai-privacy-pill is-safe">Montréal, QC (Canada)</li>
+                    <li id="ai-pill-stateless" class="ai-privacy-pill is-safe">Sans état · Aucun entraînement</li>
+                    <li id="ai-pill-depersonalized" class="ai-privacy-pill is-safe">Minimisation 2 couches</li>
+                    <li id="ai-pill-images" class="ai-privacy-pill is-neutral">Vision désactivée par défaut</li>
                   </ul>
                 </div>
-                <p id="ai-privacy-stance" class="muted small">Aucun entraînement sur vos données · Sans ZDR garanti par le fournisseur par défaut — le texte est dépersonnalisé localement (champs structurés retirés, motifs connus masqués; révisez toujours le texte libre). Les captures d’écran ne sont pas nettoyées automatiquement : elles exigent une clé BYOK et une confirmation de rognage manuel.</p>
-                <p id="ai-pool-status" class="muted small"></p>
+                <p id="ai-privacy-stance" class="muted small">Vertex AI Montréal (northamerica-northeast1, Canada) exécute chaque requête sans état : aucun entraînement, aucun outil, aucun grounding et aucun cache. Une minimisation en 2 couches s’exécute avant chaque envoi — identifiants locaux conservés sur l’appareil, âge converti en bande de 5 ans et pare-feu de sortie — mais révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.</p>
+                <p id="ai-pool-status" class="muted small">Aucun basculement hors Canada · Protocoles cliniques locaux disponibles hors ligne.</p>
               </div>
 
-              <div class="ai-oauth-card">
-                <div class="ai-oauth-copy">
-                  <strong>Connexion 1 clic via OpenRouter (ZDR)</strong>
-                  <p class="muted small">Utilisez votre compte OpenRouter avec routage sans rétention (ZDR). La clé demeure uniquement dans ce navigateur.</p>
-                  <p id="ai-openrouter-status" class="small muted" role="status" aria-live="polite"></p>
-                </div>
-                <div class="actions">
-                  <button type="button" id="ai-openrouter-oauth-btn" class="primary">Connecter OpenRouter</button>
-                </div>
+              <div class="ai-mode-switch" role="radiogroup" aria-label="Mode d’intelligence artificielle">
+                <button type="button" id="ai-mode-vertex" class="chip" role="radio" aria-checked="true">Google Cloud Vertex AI — Montréal (northamerica-northeast1)</button>
+                <button type="button" id="ai-mode-self-hosted" class="chip" role="radio" aria-checked="false">Point de terminaison local auto-hébergé (Ollama / vLLM / llama.cpp)</button>
               </div>
 
-              <div class="ai-mode-switch" role="radiogroup" aria-label="Source du moteur d’IA">
-                <button type="button" id="ai-mode-default" class="chip" role="radio" aria-checked="true">Moteur par défaut (DS4.1F)</button>
-                <button type="button" id="ai-mode-byok" class="chip" role="radio" aria-checked="false">Ma propre clé API (BYOK)</button>
-              </div>
-
-              <div id="ai-byok-fields" class="ai-byok-fields" hidden>
-                <p class="hint small">La clé API reste enregistrée uniquement dans ce navigateur et n’est jamais transmise au dossier partagé ni aux sauvegardes.</p>
-                <p class="hint small">L’analyse de captures d’écran n’est disponible qu’avec votre propre clé API (BYOK). Les images ne sont jamais nettoyées automatiquement : confirmez le rognage des identifiants avant chaque envoi.</p>
-                <div class="two-columns">
-                  <div class="field">
-                    <label for="ai-provider-select">Fournisseur IA</label>
-                    <select id="ai-provider-select">
-                      <option value="opencode-go">OpenCode Go (DS4.1F)</option>
-                      <option value="openrouter">OpenRouter (ZDR disponible)</option>
-                      <option value="openai">OpenAI</option>
-                      <option value="gemini">Google Gemini</option>
-                      <option value="anthropic">Anthropic Claude</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="ai-api-key-input">Clé API (ce navigateur)</label>
-                    <input id="ai-api-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-... ou AIza...">
+              <div id="ai-self-hosted-fields" class="ai-self-hosted-fields" hidden>
+                <p id="ai-self-hosted-cors-hint" class="hint small">Exécution directe depuis ce navigateur : chaque requête part en <code>fetch</code> de votre navigateur vers votre serveur, sans passer par les serveurs Pharmasoins. Pour Ollama, autorisez cette origine avec <code>OLLAMA_ORIGINS=https://pharmasoins.ca</code> puis redémarrez Ollama.</p>
+                <div class="field ai-self-hosted-url-row">
+                  <label for="ai-self-hosted-url">URL de base (compatible OpenAI /v1)</label>
+                  <div class="ai-self-hosted-url-input">
+                    <input id="ai-self-hosted-url" type="url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:11434/v1">
+                    <span id="ai-self-hosted-badge" class="ai-endpoint-badge" data-tier="local" role="status" aria-live="polite">Localhost</span>
                   </div>
                 </div>
                 <div class="two-columns">
                   <div class="field">
-                    <label for="ai-model-select">Modèle IA</label>
-                    <select id="ai-model-select"></select>
-                    <label for="ai-model-input" id="ai-model-input-label" class="ai-custom-model-label" hidden>Identifiant du modèle personnalisé</label>
-                    <input id="ai-model-input" type="text" autocomplete="off" spellcheck="false" placeholder="ex. deepseek-v4.1-flash" hidden>
+                    <label for="ai-self-hosted-model">Nom du modèle</label>
+                    <input id="ai-self-hosted-model" type="text" autocomplete="off" spellcheck="false" placeholder="llama3.2">
                   </div>
                   <div class="field">
-                    <label for="ai-reasoning-select">Effort de raisonnement</label>
-                    <select id="ai-reasoning-select">
-                      <option value="auto" selected>Adaptatif (recommandé)</option>
-                      <option value="low">Rapide (bas)</option>
-                      <option value="high">Approfondi (élevé)</option>
-                    </select>
+                    <label for="ai-self-hosted-key">Clé API facultative (session seulement)</label>
+                    <input id="ai-self-hosted-key" type="password" autocomplete="off" spellcheck="false" placeholder="Optionnelle — effacée au verrouillage">
                   </div>
                 </div>
-                <div id="ai-zdr-field" class="field" hidden>
-                  <label class="inline-check"><input type="checkbox" id="ai-zdr-only-check" checked> Exiger le mode ZDR strict (aucune rétention des requêtes sur OpenRouter)</label>
+                <div id="ai-self-hosted-dpa-wrap" class="field ai-dpa-wrap" hidden>
+                  <label class="inline-check"><input type="checkbox" id="ai-self-hosted-dpa-check"> Je confirme disposer d’une entente de traitement des données (DPA) et d’une EFVP (Loi 25) pour cet hôte public HTTPS.</label>
+                </div>
+                <div class="actions ai-self-hosted-actions">
+                  <button type="button" id="ai-self-hosted-test-btn" class="secondary">Tester le serveur local</button>
+                  <button type="button" id="ai-self-hosted-save" class="primary">Enregistrer le serveur local</button>
+                  <span id="ai-self-hosted-test-result" class="small muted" role="status" aria-live="polite"></span>
+                  <span id="ai-self-hosted-status" class="visually-hidden"></span>
                 </div>
               </div>
 
-              <div class="field ai-note-style-field">
-                <label for="ai-default-template-select">Style de note clinique par défaut</label>
-                <select id="ai-default-template-select">
-                  <option value="soap">SOAP (par défaut — Subjectif, Objectif, Analyse, Plan)</option>
-                  <option value="soapier">SOAPIER (Subjectif, Objectif, Analyse, Plan, Intervention, Évaluation, Révision)</option>
-                  <option value="dap">DAP (Données, Analyse, Plan)</option>
-                  <option value="plan-de-soins">Plan de soins pharmaceutique (PSP / OPQ)</option>
-                  <option value="condition-mineure">Condition mineure (PL 31 / PL 67)</option>
-                  <option value="ajustement">Ajustement thérapeutique</option>
-                </select>
+              <div class="two-columns">
+                <div class="field">
+                  <label for="ai-reasoning-select">Effort de raisonnement</label>
+                  <select id="ai-reasoning-select">
+                    <option value="auto" selected>Adaptatif (recommandé)</option>
+                    <option value="low">Rapide (bas)</option>
+                    <option value="high">Approfondi (élevé)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ai-default-template-select">Style de note clinique par défaut</label>
+                  <select id="ai-default-template-select">
+                    <option value="soap">SOAP (par défaut — Subjectif, Objectif, Analyse, Plan)</option>
+                    <option value="soapier">SOAPIER (Subjectif, Objectif, Analyse, Plan, Intervention, Évaluation, Révision)</option>
+                    <option value="dap">DAP (Données, Analyse, Plan)</option>
+                    <option value="plan-de-soins">Plan de soins pharmaceutique (PSP / OPQ)</option>
+                    <option value="condition-mineure">Condition mineure (PL 31 / PL 67)</option>
+                    <option value="ajustement">Ajustement thérapeutique</option>
+                  </select>
+                </div>
               </div>
+
+              <p id="ai-efvp-note" class="hint small ai-efvp-note">Loi 25 / LRSSS : Pharmasoins ne se déclare pas certifié Loi 25 ni LRSSS ; chaque pharmacie demeure responsable de sa propre EFVP et des ententes avec ses fournisseurs. Note: Pharmasoins does not claim Law 25 or LRSSS certification; pharmacies remain responsible for their own privacy impact assessment (EFVP) and vendor agreements.</p>
 
               <div class="actions settings-card-actions">
-                <button type="button" id="ai-test-btn" class="secondary">Tester la connexion</button>
+                <button type="button" id="ai-test-btn" class="secondary">Tester le moteur</button>
                 <button type="button" id="ai-save-btn" class="primary">Enregistrer l’IA</button>
                 <button type="button" id="ai-reset-btn" class="secondary">Revenir par défaut</button>
               </div>
@@ -2812,7 +2803,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261211-capture"></script>
+  <script type="module" src="/tableau.js?v=20261211-vertex"></script>
   <script type="module" src="/site-lang.js?v=20261219-flow"></script>
 </body>
 </html>

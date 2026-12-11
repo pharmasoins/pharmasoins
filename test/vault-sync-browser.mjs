@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -769,7 +770,7 @@ try {
   }
 
   // Compact DSQ capture bar lives only on Pharmacist view with collapsible (i) privacy details,
-  // working "Importer image" file chooser, and BYOK gating.
+  // working "Importer image" file chooser, and managed vision gating.
   assert.equal(await ws1.locator('#tech-capture-dropzone').count(), 0);
   const slimCaptureBox = await ws1.locator('#pharm-capture-dropzone').boundingBox();
   assert.ok(slimCaptureBox && slimCaptureBox.height <= 56, `expected slim capture bar <= 56px, got ${slimCaptureBox?.height}`);
@@ -793,7 +794,7 @@ try {
   await ws1.locator('#pharm-capture-confirm-wrap').waitFor({ state: 'visible' });
   assert.equal(await ws1.locator('#pharm-capture-previews').isVisible(), true);
   await ws1.locator('#pharmacist-reanalyze-btn').click();
-  await ws1.waitForFunction(() => /propre clé API \(BYOK/.test(document.getElementById('ai-panel-status')?.textContent ?? ''));
+  await ws1.waitForFunction(() => /côté serveur est désactivée par défaut/.test(document.getElementById('ai-panel-status')?.textContent ?? ''));
   // Remove the capture cleanly before continuing.
   await ws1.locator('#pharm-capture-previews .capture-remove').first().click();
   await ws1.locator('#pharm-capture-confirm-wrap').waitFor({ state: 'hidden' });
@@ -1241,25 +1242,110 @@ try {
   await ws1.locator('button[data-settings-tab="ai"]').click();
   await ws1.locator('#settings-ai-section').waitFor({ state: 'visible' });
   assert.equal(await ws1.locator('#vault-storage-section').isVisible(), false);
+
+  // 9b. Law 25 two-mode AI settings: Vertex AI Montréal by default, or an operator-owned
+  // OpenAI-compatible server called directly from the browser (never through /api/ai/*).
   const engineSummary = await ws1.locator('#ai-active-engine-summary').innerText();
-  assert.match(engineSummary, /DS4\.1F|DeepSeek V4\.1 Flash/i);
-  assert.match(engineSummary, /OpenCode Go/i);
-  await ws1.locator('#ai-mode-byok').click();
-  await ws1.locator('#ai-byok-fields').waitFor({ state: 'visible' });
-  assert.ok((await ws1.locator('#ai-model-select option').count()) >= 3, '#ai-model-select lists curated models');
-  assert.equal(await ws1.locator('#ai-zdr-field').isVisible(), false, 'ZDR hidden when OpenCode Go is selected');
-  await ws1.locator('#ai-provider-select').selectOption('openrouter');
-  await ws1.locator('#ai-zdr-field').waitFor({ state: 'visible' });
-  await ws1.locator('#ai-model-select').selectOption('custom');
-  await ws1.locator('#ai-model-input').waitFor({ state: 'visible' });
-  await ws1.locator('#ai-provider-select').selectOption('openai');
-  assert.equal(await ws1.locator('#ai-zdr-field').isVisible(), false, 'ZDR hidden again on OpenAI');
-  await ws1.locator('#ai-mode-default').click();
-  const tplOptions = await ws1.locator('#ai-default-template-select option').evaluateAll((opts) => opts.map((o) => o.value));
-  assert.deepEqual(tplOptions, ['soap', 'soapier', 'dap', 'plan-de-soins', 'condition-mineure', 'ajustement']);
-  await ws1.locator('#ai-default-template-select').selectOption('soapier');
-  await ws1.waitForFunction(() => /SOAPIER/.test(document.getElementById('ai-settings-message')?.textContent ?? ''));
-  await ws1.locator('#ai-default-template-select').selectOption('soap');
+  assert.match(engineSummary, /Vertex/i);
+  assert.match(engineSummary, /Montr[eé]al/i);
+  assert.doesNotMatch(engineSummary, /DS4\.1F|DeepSeek|OpenCode/i);
+  assert.equal(await ws1.locator('#ai-mode-vertex').getAttribute('aria-checked'), 'true');
+  assert.equal(await ws1.locator('#ai-self-hosted-fields').isVisible(), false);
+
+  const selfHostedUrl = ws1.locator('#ai-self-hosted-url, #ai-self-hosted-base-url, #ai-self-hosted-fields input[type="url"]').first();
+  const selfHostedModel = ws1.locator('#ai-self-hosted-model, #ai-self-hosted-model-select, #ai-self-hosted-fields select, #ai-self-hosted-fields input[name="model"]').first();
+  const selfHostedSave = ws1.locator('#ai-self-hosted-save, #ai-self-hosted-save-btn').first();
+  const selfHostedTier = async (expected) => {
+    await ws1.waitForFunction(
+      (tier) => document.getElementById('ai-self-hosted-badge')?.dataset?.tier === tier,
+      expected,
+    );
+    return ws1.locator('#ai-self-hosted-badge').getAttribute('data-tier');
+  };
+  const setSelfHostedModel = async (model) => {
+    const tag = await selfHostedModel.evaluate((el) => el.tagName);
+    if (tag === 'SELECT') await selfHostedModel.selectOption(model);
+    else await selfHostedModel.fill(model);
+  };
+  const storedAiConfig = () => ws1.evaluate(() => {
+    try { return JSON.parse(localStorage.getItem('pharmasoins:ai-provider-v2') || 'null'); } catch { return null; }
+  });
+
+  await ws1.locator('#ai-mode-self-hosted').click();
+  await ws1.locator('#ai-self-hosted-fields').waitFor({ state: 'visible' });
+  assert.equal(await ws1.locator('#ai-mode-self-hosted').getAttribute('aria-checked'), 'true');
+  assert.equal(await ws1.locator('#ai-mode-vertex').getAttribute('aria-checked'), 'false');
+
+  // A plain-HTTP public host is refused (only loopback/LAN may use http) and must never activate.
+  await selfHostedUrl.fill('http://ai.example.com/v1');
+  assert.equal(await selfHostedTier('blocked'), 'blocked');
+  assert.equal(await selfHostedSave.isDisabled(), true, 'a blocked endpoint cannot be saved');
+  assert.notEqual((await storedAiConfig())?.baseUrl, 'http://ai.example.com/v1', 'blocked endpoint must not be saved');
+  assert.notEqual((await storedAiConfig())?.mode, 'self-hosted-openai', 'blocked endpoint must not activate self-hosted mode');
+
+  // A public HTTPS host is allowed only after an explicit DPA acknowledgement.
+  await setSelfHostedModel('llama3.2');
+  await selfHostedUrl.fill('https://ai.mypharmacy.ca/v1');
+  assert.equal(await selfHostedTier('public'), 'public');
+  await ws1.locator('#ai-self-hosted-dpa-wrap').waitFor({ state: 'visible' });
+  assert.equal(await selfHostedSave.isDisabled(), true, 'public host needs the DPA acknowledgement');
+  await ws1.locator('#ai-self-hosted-dpa-check').check();
+  assert.equal(await selfHostedSave.isDisabled(), false, 'DPA-confirmed public host becomes saveable');
+  assert.notEqual((await storedAiConfig())?.baseUrl, 'https://ai.mypharmacy.ca/v1', 'nothing saved without an explicit click');
+
+  // A loopback server is trusted and is probed/tested directly by the browser.
+  const selfHostedServer = http.createServer((req, res) => {
+    const cors = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': '*',
+      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    };
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, cors);
+      res.end();
+      return;
+    }
+    if (req.method === 'GET' && req.url === '/v1/models') {
+      res.writeHead(200, { ...cors, 'content-type': 'application/json' });
+      res.end(JSON.stringify({ data: [{ id: 'llama3.2' }] }));
+      return;
+    }
+    if (req.method === 'POST' && req.url === '/v1/chat/completions') {
+      res.writeHead(200, { ...cors, 'content-type': 'application/json' });
+      res.end(JSON.stringify({ model: 'llama3.2', choices: [{ message: { content: '{"ok":true}' } }] }));
+      return;
+    }
+    res.writeHead(404, cors);
+    res.end();
+  });
+  await new Promise((resolve) => selfHostedServer.listen(0, '127.0.0.1', resolve));
+  const selfHostedPort = selfHostedServer.address().port;
+  try {
+    const aiRequestsBefore = ws1AiRequests.length;
+    await selfHostedUrl.fill(`http://127.0.0.1:${selfHostedPort}/v1`);
+    assert.equal(await selfHostedTier('local'), 'local');
+    await setSelfHostedModel('llama3.2');
+    assert.equal(await selfHostedSave.isDisabled(), false, 'loopback server is saveable');
+    await ws1.locator('#ai-self-hosted-test-btn').click();
+    await ws1.waitForFunction(() => /llama3\.2|r[eé]ussie|succ[eè]s/i.test(document.getElementById('ai-self-hosted-status')?.textContent ?? ''));
+    await selfHostedSave.click();
+    await ws1.waitForFunction(() => {
+      try { return JSON.parse(localStorage.getItem('pharmasoins:ai-provider-v2') || 'null')?.mode === 'self-hosted-openai'; } catch { return false; }
+    });
+    const stored = await storedAiConfig();
+    assert.equal(stored.baseUrl, `http://127.0.0.1:${selfHostedPort}/v1`);
+    assert.equal(stored.model, 'llama3.2');
+    assert.equal(JSON.stringify(stored).includes('apiKey'), false, 'non-secret config never stores the API key');
+    assert.equal(ws1AiRequests.length, aiRequestsBefore, 'self-hosted test/save must not touch /api/ai/*');
+  } finally {
+    await new Promise((resolve) => selfHostedServer.close(resolve));
+  }
+
+  // Switching back to Vertex Montréal and resetting restores the managed default cleanly.
+  await ws1.locator('#ai-mode-vertex').click();
+  await ws1.locator('#ai-reset-btn').click();
+  await ws1.waitForFunction(() => /Vertex/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
+  assert.doesNotMatch(await ws1.locator('#ai-active-engine-summary').innerText(), /DS4\.1F|DeepSeek|OpenCode/i);
   const settingsOverflowDesktop = await ws1.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(settingsOverflowDesktop <= 0, `/tableau settings overflows at 1440px by ${settingsOverflowDesktop}px`);
 

@@ -1,12 +1,12 @@
 // Cloudflare Pages Function: generate zero-PII Décision rapide, Plan rapide,
 // catalog-verified references and transparent AI explainer for the pharmacist dashboard.
-import { analyzeConsultation, extractUserAiFromHeaders } from '../../../clinical/shared/ai-clinical.mjs';
+// Inference runs server-side on Vertex AI Montréal (northamerica-northeast1) only.
+import { analyzeConsultation } from '../../../clinical/shared/ai-clinical.mjs';
 import {
   apiJson,
   checkSameOriginPost,
   clientIpFromRequest,
   enforceTurnstileIfConfigured,
-  hasByokCredentialsInput,
   readBoundedJsonWithSize,
   takeDurableRateLimit,
 } from '../../../cloudflare/worker/pages-guard.mjs';
@@ -14,6 +14,24 @@ import { USAGE_METRICS, bindWaitUntil, recordUsageCount } from '../../../cloudfl
 
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const VISION_BYTE_THRESHOLD = 512 * 1024;
+const BYOK_REMOVED = {
+  ok: false,
+  code: 'byok-removed',
+  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez Vertex AI Montréal ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+};
+const REASONING_MODES = new Set(['auto', 'low', 'high']);
+
+function reasoningModeFrom(request) {
+  const raw = String(request.headers.get('x-ps-ai-reasoning') ?? '').trim().toLowerCase();
+  return REASONING_MODES.has(raw) ? raw : 'auto';
+}
+
+function hasLegacyByokHeaders(request) {
+  return Boolean(
+    String(request.headers.get('x-ps-ai-key') ?? '').trim()
+    || String(request.headers.get('x-ps-ai-provider') ?? '').trim(),
+  );
+}
 
 export const onRequest = async (context) => {
   const { request, env, fetchImpl = fetch } = context ?? {};
@@ -25,6 +43,10 @@ export const onRequest = async (context) => {
   if (!originCheck.ok) {
     return apiJson(403, { ok: false, code: originCheck.code });
   }
+  if (hasLegacyByokHeaders(request)) {
+    return apiJson(400, BYOK_REMOVED);
+  }
+  const reasoningMode = reasoningModeFrom(request);
   const ip = clientIpFromRequest(request);
   const rl = await takeDurableRateLimit(env, 'ai-analyze', ip, { limit: 20 });
   if (!rl.allowed) {
@@ -43,18 +65,14 @@ export const onRequest = async (context) => {
       return apiJson(429, { ok: false, code: 'rate-limited' }, { 'retry-after': String(vrl.retryAfterSec) });
     }
   }
-  const userAi = extractUserAiFromHeaders(request.headers);
-  if (hasByokCredentialsInput(request.headers, null) && !userAi) {
-    return apiJson(400, { ok: false, code: 'config-invalid', message: 'Clé API ou fournisseur invalide.' });
-  }
   const hasImages = (Array.isArray(body?.images) && body.images.length > 0)
     || (Array.isArray(body?.clinical?.images) && body.clinical.images.length > 0);
   if (hasImages) {
-    if (!userAi && env?.ALLOW_MANAGED_VISION !== 'true') {
+    if (env?.ALLOW_MANAGED_VISION !== 'true') {
       return apiJson(403, {
         ok: false,
-        code: 'vision-byok-required',
-        message: 'L’analyse de captures d’écran exige votre propre clé API (BYOK) configurée dans Paramètres → IA.',
+        code: 'vision-disabled',
+        message: 'L’analyse de captures d’écran côté serveur est désactivée par défaut pour protéger la confidentialité.',
       });
     }
     const imagesConfirmed = body?.imagesDeidentifiedConfirmed === true
@@ -67,24 +85,30 @@ export const onRequest = async (context) => {
       });
     }
   }
-  if (!userAi) {
-    const turnstile = await enforceTurnstileIfConfigured(request, env, body?.turnstileToken, { fetchImpl });
-    if (!turnstile.ok) {
-      return apiJson(403, { ok: false, code: turnstile.code });
-    }
-    const globalCap = Math.max(1, Number(env?.GLOBAL_AI_HOURLY_LIMIT) || 400);
-    const grl = await takeDurableRateLimit(env, 'ai-managed-global', 'global', {
-      limit: globalCap,
-      windowMs: 3_600_000,
-    });
-    if (!grl.allowed) {
-      return apiJson(429, { ok: false, code: 'rate-limited' }, { 'retry-after': String(grl.retryAfterSec) });
-    }
+  const turnstile = await enforceTurnstileIfConfigured(request, env, body?.turnstileToken, { fetchImpl });
+  if (!turnstile.ok) {
+    return apiJson(403, { ok: false, code: turnstile.code });
+  }
+  const globalCap = Math.max(1, Number(env?.GLOBAL_AI_HOURLY_LIMIT) || 400);
+  const grl = await takeDurableRateLimit(env, 'ai-managed-global', 'global', {
+    limit: globalCap,
+    windowMs: 3_600_000,
+  });
+  if (!grl.allowed) {
+    return apiJson(429, { ok: false, code: 'rate-limited' }, { 'retry-after': String(grl.retryAfterSec) });
   }
   const cleanBody = body && typeof body === 'object' && !Array.isArray(body)
     ? (({ turnstileToken: _t, ...rest }) => (hasImages ? { ...rest, imagesDeidentifiedConfirmed: true } : rest))(body)
     : body;
-  const result = await analyzeConsultation(cleanBody, { env, userAi });
+  const result = await analyzeConsultation(cleanBody, { env, reasoningMode });
+  if (result?.vertexUnavailable) {
+    return apiJson(result.vertexUnavailable.status === 429 ? 429 : 503, {
+      ok: false,
+      error: 'VERTEX_MONTREAL_UNAVAILABLE',
+      region: 'northamerica-northeast1',
+      retryable: true,
+    });
+  }
   await recordUsageCount(env, USAGE_METRICS.AI_ANALYSES, { waitUntil });
   return apiJson(200, result);
 };

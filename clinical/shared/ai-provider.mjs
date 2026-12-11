@@ -1,124 +1,85 @@
-// Multi-Provider Clinical AI Adapter & Adaptive Reasoning Engine for Pharmasoins.
-// Zero-PII, stateless BYOK (API key + OpenRouter OAuth PKCE), managed OpenCode Go default
-// (DeepSeek V4.1 Flash / DS4.1F), and load-balanced zero-training free fallback pool.
-// Runs identically in Node.js, Cloudflare Workers, and Cloudflare Pages Functions.
+// Clinical AI adapter for Pharmasoins — Vertex AI Montréal only.
+// Server-side, stateless, zero-PHI metadata, zero-training and no cross-region or
+// cross-provider fallback. Runs identically in Node.js, Cloudflare Workers and
+// Cloudflare Pages Functions (Web Crypto + fetch only, no npm dependencies).
 
-export const OPENCODE_GO_DEFAULT_BASE_URL = 'https://opencode.ai/zen/go/v1';
-export const OPENCODE_GO_DEFAULT_MODEL = 'deepseek-v4.1-flash';
+import {
+  VERTEX_REGION,
+  VERTEX_HOST,
+  VERTEX_DEFAULT_MODEL,
+  ALLOWED_VERTEX_MONTREAL_MODELS,
+  ALLOWED_THINKING_LEVELS,
+  invokeVertexMontreal,
+} from './vertex-montreal-provider.mjs';
 
-export const GROQ_DEFAULT_BASE_URL = 'https://api.groq.com/openai/v1';
-export const GROQ_DEFAULT_MODEL = 'llama-3.3-70b-versatile';
+export {
+  VERTEX_REGION,
+  VERTEX_HOST,
+  VERTEX_DEFAULT_MODEL,
+  ALLOWED_VERTEX_MONTREAL_MODELS,
+  ALLOWED_THINKING_LEVELS,
+};
 
-export const ZAI_DEFAULT_BASE_URL = 'https://api.z.ai/api/paas/v4';
-export const ZAI_DEFAULT_MODEL = 'glm-4.5-flash';
+export const AI_DEFAULT_PROVIDER = 'vertex-montreal';
 
-export const OPENROUTER_DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1';
-export const OPENROUTER_POOL_DEFAULT_MODEL = 'meta-llama/llama-3.3-70b-instruct:free';
+const VERTEX_PROVIDER_LABEL = 'Google Cloud Vertex AI — Montréal';
+const VERTEX_PRIVACY_SUMMARY_FR = 'Montréal, QC (Canada) · Sans état · Aucun entraînement';
 
-const USER_REASONING_MODES = new Set(['auto', 'low', 'high']);
-const FAST_TASKS = new Set(['questions', 'translate', 'tech-guidance', 'ingest-data', 'followup', 'documentation']);
-const COMPLEX_TASKS = new Set(['analyze', 'evaluation', 'intervention']);
-const UNSUPPORTED_PARAM_RE = /(?:reasoning_effort|reasoning|thinking|thinkingConfig|response_format|temperature|max_completion_tokens|unsupported\s+parameter|unknown\s+field|extra\s+inputs)/i;
+const VERTEX_MODEL_LABELS = Object.freeze({
+  'gemini-3.8-flash': 'Gemini 3.8 Flash (Vertex · Montréal)',
+  'gemini-3.5-flash': 'Gemini 3.5 Flash (Vertex · Montréal)',
+});
 
 export const AI_PROVIDERS = Object.freeze({
-  'opencode-go': Object.freeze({
-    id: 'opencode-go',
-    label: 'OpenCode Go',
-    baseUrl: OPENCODE_GO_DEFAULT_BASE_URL,
-    defaultModel: OPENCODE_GO_DEFAULT_MODEL,
+  'vertex-montreal': Object.freeze({
+    id: 'vertex-montreal',
+    label: VERTEX_PROVIDER_LABEL,
+    defaultModel: VERTEX_DEFAULT_MODEL,
+    region: VERTEX_REGION,
+    host: VERTEX_HOST,
+    serverSide: true,
+    stateless: true,
     noTraining: true,
-    zdrSupported: false,
-    zdrDefault: false,
-    zdrGuaranteed: false,
-    supportsVision: true,
-    privacySummaryFr: 'Aucun entraînement sur vos données · Sans ZDR garanti (données dépersonnalisées uniquement)',
-    curatedModels: Object.freeze([
-      Object.freeze({ id: 'deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash (DS4.1F)' }),
-      Object.freeze({ id: 'kimi-k2.5', label: 'Kimi K2.5' }),
-      Object.freeze({ id: 'glm-5', label: 'GLM-5' }),
-      Object.freeze({ id: 'minimax-m2.5', label: 'MiniMax M2.5' }),
-    ]),
-  }),
-  openrouter: Object.freeze({
-    id: 'openrouter',
-    label: 'OpenRouter',
-    baseUrl: OPENROUTER_DEFAULT_BASE_URL,
-    defaultModel: 'deepseek/deepseek-chat-v3-0324',
-    noTraining: true,
-    zdrSupported: true,
-    zdrDefault: true,
     zdrGuaranteed: true,
     supportsVision: true,
-    privacySummaryFr: 'Aucun entraînement · Routage ZDR strict activable (data_collection: deny)',
-    curatedModels: Object.freeze([
-      Object.freeze({ id: 'deepseek/deepseek-chat-v3-0324', label: 'DeepSeek V3 / Chat (recommandé)' }),
-      Object.freeze({ id: 'deepseek/deepseek-r1', label: 'DeepSeek R1' }),
-      Object.freeze({ id: 'anthropic/claude-sonnet-4', label: 'Claude Sonnet 4' }),
-      Object.freeze({ id: 'openai/gpt-4.1-mini', label: 'GPT-4.1 mini' }),
-      Object.freeze({ id: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash' }),
-      Object.freeze({ id: 'meta-llama/llama-3.3-70b-instruct', label: 'Llama 3.3 70B Instruct' }),
-    ]),
+    privacySummaryFr: VERTEX_PRIVACY_SUMMARY_FR,
+    curatedModels: Object.freeze(
+      [...ALLOWED_VERTEX_MONTREAL_MODELS].map((id) => Object.freeze({
+        id,
+        label: VERTEX_MODEL_LABELS[id] || id,
+      })),
+    ),
   }),
-  openai: Object.freeze({
-    id: 'openai',
-    label: 'OpenAI',
-    baseUrl: 'https://api.openai.com/v1',
-    defaultModel: 'gpt-4.1-mini',
+  'self-hosted-openai': Object.freeze({
+    id: 'self-hosted-openai',
+    label: 'Serveur auto-hébergé (compatible OpenAI)',
+    defaultModel: 'gpt-oss-20b',
+    // Self-hosted inference runs strictly browser-direct: the browser calls the pharmacy's own
+    // endpoint, so the deployment server never holds or forwards those credentials.
+    serverSide: false,
+    stateless: true,
     noTraining: true,
-    zdrSupported: false,
-    zdrDefault: false,
-    zdrGuaranteed: false,
-    supportsVision: true,
-    privacySummaryFr: 'Aucun entraînement via API · Rétention standard (ZDR selon entente OpenAI)',
+    zdrGuaranteed: true,
+    supportsVision: false,
+    privacySummaryFr: 'Infrastructure de l’opérateur · Aucun envoi à un tiers',
     curatedModels: Object.freeze([
-      Object.freeze({ id: 'gpt-4.1-mini', label: 'GPT-4.1 mini' }),
-      Object.freeze({ id: 'gpt-4.1', label: 'GPT-4.1' }),
-      Object.freeze({ id: 'gpt-5-mini', label: 'GPT-5 mini' }),
-      Object.freeze({ id: 'o4-mini', label: 'o4-mini' }),
-    ]),
-  }),
-  gemini: Object.freeze({
-    id: 'gemini',
-    label: 'Google Gemini',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
-    defaultModel: 'gemini-2.5-flash',
-    noTraining: true,
-    zdrSupported: false,
-    zdrDefault: false,
-    zdrGuaranteed: false,
-    supportsVision: true,
-    privacySummaryFr: 'Aucun entraînement avec clé API facturée (données dépersonnalisées uniquement)',
-    curatedModels: Object.freeze([
-      Object.freeze({ id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' }),
-      Object.freeze({ id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' }),
-      Object.freeze({ id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash' }),
-    ]),
-  }),
-  anthropic: Object.freeze({
-    id: 'anthropic',
-    label: 'Anthropic Claude',
-    baseUrl: 'https://api.anthropic.com/v1',
-    defaultModel: 'claude-sonnet-4-20250514',
-    noTraining: true,
-    zdrSupported: false,
-    zdrDefault: false,
-    zdrGuaranteed: false,
-    supportsVision: true,
-    privacySummaryFr: 'Aucun entraînement via API · Rétention limitée Anthropic API',
-    curatedModels: Object.freeze([
-      Object.freeze({ id: 'claude-sonnet-4-20250514', label: 'Claude Sonnet 4' }),
-      Object.freeze({ id: 'claude-3-5-haiku-20241022', label: 'Claude 3.5 Haiku' }),
-      Object.freeze({ id: 'claude-opus-4-20250514', label: 'Claude Opus 4' }),
+      Object.freeze({ id: 'gpt-oss-20b', label: 'GPT-OSS 20B (auto-hébergé)' }),
+      Object.freeze({ id: 'gpt-oss-120b', label: 'GPT-OSS 120B (auto-hébergé)' }),
     ]),
   }),
 });
 
-let poolCursor = 0;
-const providerCooldowns = new Map();
+const USER_REASONING_MODES = new Set(['auto', 'low', 'high']);
+const FAST_TASKS = new Set(['questions', 'translate', 'tech-guidance', 'ingest-data', 'followup', 'documentation']);
+const COMPLEX_TASKS = new Set(['analyze', 'evaluation', 'intervention']);
 
+const LOCAL_SOURCE = 'protocol-local';
+const LOCAL_MODEL = 'protocol-qc-v1';
+const VERTEX_UNAVAILABLE = 'VERTEX_MONTREAL_UNAVAILABLE';
+
+/** Kept for API compatibility: there is no provider pool to reset anymore. */
 export function resetPoolState() {
-  poolCursor = 0;
-  providerCooldowns.clear();
+  // Vertex Montréal is a single server-side provider; nothing pooled/cooled down.
 }
 
 function isObj(v) {
@@ -132,90 +93,14 @@ function fold(str) {
     .toLowerCase();
 }
 
-function hasControlChars(str) {
-  return /[\x00-\x1f\x7f]/.test(str);
-}
-
 export function modelDisplayLabel(providerId, modelId) {
   const cleanId = String(modelId ?? '').trim();
   const provider = AI_PROVIDERS[providerId];
   const hit = provider?.curatedModels?.find((m) => m.id === cleanId);
   if (hit) return hit.label;
-  if (cleanId === 'deepseek-v4.1-flash') return 'DeepSeek V4.1 Flash (DS4.1F)';
+  if (VERTEX_MODEL_LABELS[cleanId]) return VERTEX_MODEL_LABELS[cleanId];
   if (cleanId) return cleanId;
   return provider?.label || 'Protocole local';
-}
-
-/**
- * Validate and normalize a user-supplied stateless AI configuration.
- * Explicitly rejects arbitrary baseUrl/endpoint overrides to prevent SSRF.
- */
-export function sanitizeUserAiConfig(raw) {
-  if (!isObj(raw)) return null;
-  const provider = String(raw.provider ?? '').trim().toLowerCase();
-  const meta = AI_PROVIDERS[provider];
-  if (!meta) return null;
-
-  const apiKey = typeof raw.apiKey === 'string' ? raw.apiKey.trim() : '';
-  if (apiKey.length < 8 || apiKey.length > 512 || hasControlChars(apiKey)) return null;
-
-  const rawModel = typeof raw.model === 'string' ? raw.model.trim() : '';
-  const safeModel = rawModel && rawModel.length <= 140 && /^[A-Za-z0-9._:/-]+$/.test(rawModel)
-    ? rawModel
-    : meta.defaultModel;
-
-  let zdr = meta.zdrDefault === true;
-  if (typeof raw.zdr === 'boolean') zdr = provider === 'openrouter' ? raw.zdr : false;
-  else if (typeof raw.zdr === 'string') {
-    const z = raw.zdr.trim().toLowerCase();
-    if (provider === 'openrouter') {
-      if (z === 'false' || z === '0') zdr = false;
-      else if (z === 'true' || z === '1') zdr = true;
-    } else {
-      zdr = false;
-    }
-  }
-
-  const rawReasoning = String(raw.reasoningMode ?? raw.reasoning ?? 'auto').trim().toLowerCase();
-  const reasoningMode = USER_REASONING_MODES.has(rawReasoning) ? rawReasoning : 'auto';
-  const authMethod = raw.authMethod === 'oauth-pkce' && provider === 'openrouter' ? 'oauth-pkce' : 'api-key';
-
-  return {
-    provider,
-    apiKey,
-    model: safeModel,
-    zdr,
-    reasoningMode,
-    authMethod,
-  };
-}
-
-/**
- * Extract stateless user AI configuration from Fetch Headers or Node request headers.
- */
-export function extractUserAiFromHeaders(headers) {
-  if (!headers) return null;
-  const read = (name) => {
-    if (typeof headers.get === 'function') return headers.get(name);
-    if (isObj(headers)) {
-      const target = name.toLowerCase();
-      for (const [k, v] of Object.entries(headers)) {
-        if (k.toLowerCase() === target) return Array.isArray(v) ? v[0] : v;
-      }
-    }
-    return undefined;
-  };
-  const provider = read('x-ps-ai-provider');
-  const apiKey = read('x-ps-ai-key');
-  if (!provider || !apiKey) return null;
-  return sanitizeUserAiConfig({
-    provider,
-    apiKey,
-    model: read('x-ps-ai-model'),
-    zdr: read('x-ps-ai-zdr'),
-    reasoningMode: read('x-ps-ai-reasoning'),
-    authMethod: read('x-ps-ai-auth'),
-  });
 }
 
 function splitMedItems(raw) {
@@ -232,6 +117,32 @@ function numericLabValue(val) {
   if (val === undefined || val === null || val === '') return null;
   const n = Number(String(val).replace(',', '.').trim());
   return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Parse a coarse age band such as "0-4 ans", "5-9 ans", "75-79 ans", "80-84 ans", "85+ ans".
+ * Returns { lo, hi } bounds (hi = Infinity for open-ended bands) or null.
+ */
+function parseAgeBand(raw) {
+  const text = String(raw ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!text) return null;
+  const range = /^(\d{1,3})\s*(?:-|–|—|à|a|to)\s*(\d{1,3})\b/.exec(text);
+  if (range) {
+    const lo = Number(range[1]);
+    const hi = Number(range[2]);
+    if (Number.isFinite(lo) && Number.isFinite(hi)) return { lo, hi };
+  }
+  const openEnded = /^(\d{1,3})\s*\+/.exec(text);
+  if (openEnded) {
+    const lo = Number(openEnded[1]);
+    if (Number.isFinite(lo)) return { lo, hi: Number.POSITIVE_INFINITY };
+  }
+  const single = /^(\d{1,3})\s*(?:ans?|years?|yrs?)?$/.exec(text);
+  if (single) {
+    const lo = Number(single[1]);
+    if (Number.isFinite(lo)) return { lo, hi: lo };
+  }
+  return null;
 }
 
 /**
@@ -325,13 +236,19 @@ export function computeClinicalReasoningEffort({
     return { effort: 'low', reasons: ['Mise à jour ciblée avec contexte existant'] };
   }
 
-  // 1. Vulnerable populations
+  // 1. Vulnerable populations (numeric ageYears and 5-year age bands)
   const rawAge = extra?.metrics?.ageYears ?? scrubbed?.ageYears;
   const age = rawAge !== null && rawAge !== undefined && rawAge !== '' && Number.isFinite(Number(rawAge))
     ? Number(rawAge)
     : null;
   if (age !== null && age < 12) pushReason('Âge pédiatrique (< 12 ans)');
   else if (age !== null && age >= 75) pushReason('Âge ≥ 75 ans');
+  else if (age === null) {
+    const ageBand = parseAgeBand(scrubbed?.ageBand ?? extra?.metrics?.ageBand)
+      || parseAgeBand(scrubbed?.ageGroup ?? extra?.metrics?.ageGroup);
+    if (ageBand && ageBand.hi < 12) pushReason('Âge pédiatrique (< 12 ans)');
+    else if (ageBand && ageBand.lo >= 75) pushReason('Âge ≥ 75 ans');
+  }
   if (fold(scrubbed?.pregnant) === 'yes' || fold(scrubbed?.pregnant) === 'oui') pushReason('Grossesse');
   if (fold(scrubbed?.breastfeeding) === 'yes' || fold(scrubbed?.breastfeeding) === 'oui') pushReason('Allaitement');
 
@@ -426,40 +343,6 @@ export function computeClinicalReasoningEffort({
   };
 }
 
-/**
- * Determine how a given provider/model accepts reasoning parameters without causing HTTP 400 errors.
- */
-export function modelReasoningKind(provider, model) {
-  const p = String(provider ?? '').trim().toLowerCase();
-  const m = String(model ?? '').trim();
-  if (p === 'opencode-go') return 'reasoning_effort';
-  if (p === 'openai') return /^(?:o[134]|gpt-5)/i.test(m) ? 'openai_reasoning' : 'none';
-  if (p === 'openrouter') {
-    return /(deepseek-(?:r1|v4|chat-v3\.1)|claude-(?:3\.7|sonnet-4|opus-4|4)|gemini-2\.5|gemini-3|o[134]|gpt-5|qwen3|qwq|grok-3|glm-4\.[5-9]|glm-5)/i.test(m)
-      ? 'openrouter_reasoning'
-      : 'none';
-  }
-  if (p === 'anthropic') {
-    return /(claude-(?:3\.7|sonnet-4|opus-4|4))/i.test(m) ? 'anthropic_thinking' : 'none';
-  }
-  if (p === 'gemini') {
-    return /gemini-(?:2\.5|3)/i.test(m) ? 'gemini_thinking' : 'none';
-  }
-  if (p === 'groq') {
-    return /(qwen3|gpt-oss|deepseek-r1)/i.test(m) ? 'reasoning_effort' : 'none';
-  }
-  if (p === 'zai') {
-    return /glm-(?:4\.[5-9]|5|z1)/i.test(m) ? 'zai_thinking' : 'none';
-  }
-  return 'none';
-}
-
-function makeSessionId() {
-  return typeof globalThis.crypto?.randomUUID === 'function'
-    ? `ses_${globalThis.crypto.randomUUID().replace(/-/g, '')}`
-    : `ses_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
-}
-
 function stripJsonFences(text) {
   const raw = String(text ?? '').trim();
   const match = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(raw);
@@ -487,816 +370,293 @@ function parseJsonObject(text) {
   }
 }
 
-function flattenContentToText(content) {
-  if (typeof content === 'string') return content;
-  if (!Array.isArray(content)) return '';
-  return content
-    .map((part) => (part?.type === 'text' && typeof part.text === 'string' ? part.text : ''))
-    .filter(Boolean)
-    .join('\n');
-}
-
-function toTextOnlyMessages(messages) {
-  return (Array.isArray(messages) ? messages : []).map((m) => ({
-    role: m?.role === 'assistant' ? 'assistant' : (m?.role === 'system' ? 'system' : 'user'),
-    content: flattenContentToText(m?.content) || '—',
-  }));
-}
-
-function parseImageDataUrl(url) {
-  const m = /^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/i.exec(String(url ?? '').trim());
-  if (!m) return null;
-  return { mimeType: m[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : m[1].toLowerCase(), data: m[2] };
-}
-
-function toAnthropicPayload(messages) {
-  const sysParts = [];
-  const chat = [];
-  for (const m of Array.isArray(messages) ? messages : []) {
-    if (m?.role === 'system') {
-      const txt = flattenContentToText(m.content);
-      if (txt) sysParts.push(txt);
-      continue;
-    }
-    const role = m?.role === 'assistant' ? 'assistant' : 'user';
-    if (typeof m?.content === 'string') {
-      chat.push({ role, content: m.content });
-    } else if (Array.isArray(m?.content)) {
-      const blocks = [];
-      for (const part of m.content) {
-        if (part?.type === 'text' && typeof part.text === 'string') {
-          blocks.push({ type: 'text', text: part.text });
-        } else if (part?.type === 'image_url') {
-          const parsedImg = parseImageDataUrl(part?.image_url?.url);
-          if (parsedImg) {
-            blocks.push({
-              type: 'image',
-              source: { type: 'base64', media_type: parsedImg.mimeType, data: parsedImg.data },
-            });
-          }
-        }
-      }
-      if (blocks.length) chat.push({ role, content: blocks });
-    }
-  }
+function readVertexEnv(env) {
+  const projectId = typeof env?.VERTEX_PROJECT_ID === 'string' ? env.VERTEX_PROJECT_ID.trim() : '';
+  const clientEmail = typeof env?.GCP_CLIENT_EMAIL === 'string' ? env.GCP_CLIENT_EMAIL.trim() : '';
+  const privateKey = typeof env?.GCP_PRIVATE_KEY === 'string' ? env.GCP_PRIVATE_KEY.trim() : '';
+  const requestedRegion = typeof env?.VERTEX_REGION === 'string' ? env.VERTEX_REGION.trim() : '';
+  const regionMismatch = Boolean(requestedRegion) && requestedRegion !== VERTEX_REGION;
   return {
-    system: sysParts.join('\n\n'),
-    messages: chat.length ? chat : [{ role: 'user', content: '{}' }],
+    projectId,
+    clientEmail,
+    privateKey,
+    requestedRegion,
+    regionMismatch,
+    configured: Boolean(projectId && clientEmail && privateKey) && !regionMismatch,
   };
 }
 
-function toGeminiPayload(messages) {
-  const sysParts = [];
-  const contents = [];
-  for (const m of Array.isArray(messages) ? messages : []) {
-    if (m?.role === 'system') {
-      const txt = flattenContentToText(m.content);
-      if (txt) sysParts.push(txt);
-      continue;
-    }
-    const role = m?.role === 'assistant' ? 'model' : 'user';
-    const parts = [];
-    if (typeof m?.content === 'string') {
-      parts.push({ text: m.content });
-    } else if (Array.isArray(m?.content)) {
-      for (const part of m.content) {
-        if (part?.type === 'text' && typeof part.text === 'string') {
-          parts.push({ text: part.text });
-        } else if (part?.type === 'image_url') {
-          const parsedImg = parseImageDataUrl(part?.image_url?.url);
-          if (parsedImg) {
-            parts.push({ inlineData: { mimeType: parsedImg.mimeType, data: parsedImg.data } });
-          }
-        }
-      }
-    }
-    if (parts.length) contents.push({ role, parts });
-  }
+function buildVertexAiMeta({ model, reasoningEffort, reasoningReasons, thinkingLevel }) {
   return {
-    systemInstruction: sysParts.length ? { parts: [{ text: sysParts.join('\n\n') }] } : null,
-    contents: contents.length ? contents : [{ role: 'user', parts: [{ text: '{}' }] }],
-  };
-}
-
-function buildProviderRequest(candidate, { messages, effort, maxTokens, stripped = false, disableThinking = false }) {
-  const { provider, baseUrl, apiKey, model } = candidate;
-  const safeMsgs = candidate.supportsVision === false ? toTextOnlyMessages(messages) : messages;
-  const rKind = modelReasoningKind(provider, model);
-
-  if (provider === 'anthropic') {
-    const { system, messages: anthropicMsgs } = toAnthropicPayload(safeMsgs);
-    const body = { model, messages: anthropicMsgs, max_tokens: maxTokens };
-    if (system) body.system = system;
-    if (!stripped && !disableThinking && rKind === 'anthropic_thinking' && effort === 'high') {
-      body.thinking = { type: 'enabled', budget_tokens: 2048 };
-      body.max_tokens = Math.max(maxTokens, 4096);
-    } else if (!stripped) {
-      body.temperature = disableThinking ? 0.1 : 0.2;
-    }
-    return {
-      url: `${baseUrl}/messages`,
-      headers: {
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
-      },
-      body,
-    };
-  }
-
-  if (provider === 'gemini') {
-    const { systemInstruction, contents } = toGeminiPayload(safeMsgs);
-    const thinkBudget = disableThinking ? 0 : (effort === 'high' ? 2048 : 256);
-    const generationConfig = {
-      maxOutputTokens: disableThinking
-        ? Math.max(maxTokens, 512)
-        : (rKind === 'gemini_thinking' ? Math.max(maxTokens, thinkBudget + maxTokens) : maxTokens),
-    };
-    if (!stripped) {
-      generationConfig.temperature = disableThinking ? 0.1 : 0.2;
-      generationConfig.responseMimeType = 'application/json';
-      if (rKind === 'gemini_thinking') {
-        generationConfig.thinkingConfig = { thinkingBudget: thinkBudget };
-      }
-    }
-    const body = { contents, generationConfig };
-    if (systemInstruction) body.systemInstruction = systemInstruction;
-    return {
-      url: `${baseUrl}/models/${encodeURIComponent(model)}:generateContent`,
-      headers: {
-        'x-goog-api-key': apiKey,
-        'content-type': 'application/json',
-      },
-      body,
-    };
-  }
-
-  // OpenAI-compatible family: opencode-go, openrouter, openai, groq, zai
-  const headers = {
-    authorization: `Bearer ${apiKey}`,
-    'content-type': 'application/json',
-  };
-  if (provider === 'opencode-go') {
-    headers['x-opencode-session'] = makeSessionId();
-  } else if (provider === 'openrouter') {
-    headers['HTTP-Referer'] = 'https://pharmasoins.ca';
-    headers['X-Title'] = 'Pharmasoins';
-  }
-
-  const body = { model, messages: safeMsgs };
-  if (provider === 'openrouter') {
-    body.provider = {
-      data_collection: 'deny',
-      ...((candidate.zdrEnforced || candidate.zdr) ? { zdr: true } : {}),
-    };
-  }
-
-  if (stripped) {
-    if (rKind === 'openai_reasoning') body.max_completion_tokens = maxTokens;
-    else body.max_tokens = maxTokens;
-    return { url: `${baseUrl}/chat/completions`, headers, body };
-  }
-
-  body.response_format = { type: 'json_object' };
-
-  if (provider === 'opencode-go') {
-    body.reasoning_effort = disableThinking ? 'low' : effort;
-    body.temperature = disableThinking ? 0.1 : 0.2;
-    if (disableThinking || effort === 'low') {
-      // DeepSeek V4.1 Flash ignores `reasoning_effort: "low"` unless `thinking.type` is explicitly disabled.
-      body.thinking = { type: 'disabled' };
-      body.max_tokens = maxTokens;
-    } else {
-      body.max_tokens = Math.max(maxTokens, 8192);
-    }
-  } else if (provider === 'openrouter') {
-    body.temperature = disableThinking ? 0.1 : 0.2;
-    body.max_tokens = maxTokens;
-    if (!disableThinking && rKind === 'openrouter_reasoning') {
-      body.reasoning = { effort, exclude: true };
-    }
-  } else if (provider === 'openai') {
-    if (rKind === 'openai_reasoning') {
-      if (!disableThinking) body.reasoning_effort = effort;
-      body.max_completion_tokens = Math.max(
-        maxTokens,
-        disableThinking ? 512 : (effort === 'high' ? 5000 : Math.max(maxTokens, 1024)),
-      );
-    } else {
-      body.temperature = disableThinking ? 0.1 : 0.2;
-      body.max_tokens = maxTokens;
-    }
-  } else if (provider === 'groq') {
-    body.temperature = disableThinking ? 0.1 : 0.2;
-    body.max_tokens = maxTokens;
-    if (rKind === 'reasoning_effort') body.reasoning_effort = effort;
-  } else if (provider === 'zai') {
-    body.temperature = disableThinking ? 0.1 : 0.2;
-    body.max_tokens = maxTokens;
-    if (rKind === 'zai_thinking') {
-      body.thinking = { type: (!disableThinking && effort === 'high') ? 'enabled' : 'disabled' };
-    }
-  } else {
-    body.temperature = disableThinking ? 0.1 : 0.2;
-    body.max_tokens = maxTokens;
-  }
-
-  return { url: `${baseUrl}/chat/completions`, headers, body };
-}
-
-function extractParsedResponse(provider, payload) {
-  if (!payload || typeof payload !== 'object') return null;
-  if (provider === 'anthropic') {
-    const blocks = Array.isArray(payload.content) ? payload.content : [];
-    const text = blocks.filter((b) => b?.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n');
-    return parseJsonObject(text);
-  }
-  if (provider === 'gemini') {
-    const parts = Array.isArray(payload.candidates?.[0]?.content?.parts) ? payload.candidates[0].content.parts : [];
-    const answerText = parts.filter((p) => typeof p?.text === 'string' && !p.thought).map((p) => p.text).join('\n')
-      || parts.filter((p) => typeof p?.text === 'string').map((p) => p.text).join('\n');
-    return parseJsonObject(answerText);
-  }
-  const content = payload.choices?.[0]?.message?.content;
-  return parseJsonObject(content);
-}
-
-function managedDefaultCandidate(env) {
-  const apiKey = typeof env?.OPENCODE_GO_API_KEY === 'string' ? env.OPENCODE_GO_API_KEY.trim() : '';
-  if (apiKey.length < 8) return null;
-  const baseUrl = String(env?.OPENCODE_GO_BASE_URL || OPENCODE_GO_DEFAULT_BASE_URL).trim().replace(/\/+$/, '');
-  const model = String(env?.OPENCODE_GO_MODEL || OPENCODE_GO_DEFAULT_MODEL).trim() || OPENCODE_GO_DEFAULT_MODEL;
-  const info = AI_PROVIDERS['opencode-go'];
-  return {
-    poolKey: 'managed:opencode-go',
-    source: 'opencode-go',
-    provider: 'opencode-go',
-    label: info.label,
+    provider: AI_DEFAULT_PROVIDER,
+    providerLabel: VERTEX_PROVIDER_LABEL,
     model,
-    modelDisplay: modelDisplayLabel('opencode-go', model),
-    baseUrl,
-    apiKey,
-    tier: 'managed-default',
+    modelDisplay: modelDisplayLabel(AI_DEFAULT_PROVIDER, model),
+    region: VERTEX_REGION,
+    stateless: true,
     noTraining: true,
-    zdrGuaranteed: false,
-    zdrEnforced: false,
-    supportsVision: true,
-    privacySummaryFr: info.privacySummaryFr,
+    zdrGuaranteed: true,
+    reasoningEffort,
+    reasoningReasons: Array.isArray(reasoningReasons) ? reasoningReasons.slice(0, 6) : [],
+    privacySummaryFr: VERTEX_PRIVACY_SUMMARY_FR,
+    ...(thinkingLevel ? { thinkingLevel } : {}),
   };
 }
 
-function configuredFallbackPool(env) {
-  const pool = [];
-  const groqKey = typeof env?.GROQ_API_KEY === 'string' ? env.GROQ_API_KEY.trim() : '';
-  if (groqKey.length >= 8) {
-    const zdrEnabled = String(env?.GROQ_ZDR_ENABLED ?? '').trim().toLowerCase() === 'true';
-    const model = String(env?.GROQ_MODEL || GROQ_DEFAULT_MODEL).trim() || GROQ_DEFAULT_MODEL;
-    pool.push({
-      poolKey: 'pool:groq',
-      source: 'pool:groq',
-      provider: 'groq',
-      label: 'Groq',
-      model,
-      modelDisplay: modelDisplayLabel('groq', model),
-      baseUrl: String(env?.GROQ_BASE_URL || GROQ_DEFAULT_BASE_URL).trim().replace(/\/+$/, ''),
-      apiKey: groqKey,
-      tier: 'free-pool',
-      noTraining: true,
-      zdrGuaranteed: zdrEnabled,
-      zdrEnforced: false,
-      supportsVision: false,
-      privacySummaryFr: zdrEnabled
-        ? 'Aucun entraînement · ZDR activé (Groq)'
-        : 'Aucun entraînement · Sans ZDR garanti (Groq)',
-    });
-  }
-
-  const zaiKey = typeof env?.ZAI_API_KEY === 'string' ? env.ZAI_API_KEY.trim() : '';
-  if (zaiKey.length >= 8) {
-    const model = String(env?.ZAI_MODEL || ZAI_DEFAULT_MODEL).trim() || ZAI_DEFAULT_MODEL;
-    pool.push({
-      poolKey: 'pool:zai',
-      source: 'pool:zai',
-      provider: 'zai',
-      label: 'Z.ai',
-      model,
-      modelDisplay: modelDisplayLabel('zai', model),
-      baseUrl: String(env?.ZAI_BASE_URL || ZAI_DEFAULT_BASE_URL).trim().replace(/\/+$/, ''),
-      apiKey: zaiKey,
-      tier: 'free-pool',
-      noTraining: true,
-      zdrGuaranteed: false,
-      zdrEnforced: false,
-      supportsVision: false,
-      privacySummaryFr: 'Aucun entraînement · Sans ZDR garanti (Z.ai)',
-    });
-  }
-
-  const orKey = typeof env?.OPENROUTER_API_KEY === 'string' ? env.OPENROUTER_API_KEY.trim() : '';
-  if (orKey.length >= 8) {
-    const model = String(env?.OPENROUTER_MODEL || OPENROUTER_POOL_DEFAULT_MODEL).trim() || OPENROUTER_POOL_DEFAULT_MODEL;
-    pool.push({
-      poolKey: 'pool:openrouter',
-      source: 'pool:openrouter',
-      provider: 'openrouter',
-      label: 'OpenRouter (ZDR)',
-      model,
-      modelDisplay: modelDisplayLabel('openrouter', model),
-      baseUrl: OPENROUTER_DEFAULT_BASE_URL,
-      apiKey: orKey,
-      tier: 'free-pool',
-      noTraining: true,
-      zdrGuaranteed: true,
-      zdrEnforced: true,
-      zdr: true,
-      supportsVision: true,
-      privacySummaryFr: 'Aucun entraînement · ZDR strict imposé (OpenRouter)',
-    });
-  }
-  return pool;
-}
-
-function byokCandidate(userAi) {
-  const safe = sanitizeUserAiConfig(userAi);
-  if (!safe) return null;
-  const info = AI_PROVIDERS[safe.provider];
-  const zdrActive = safe.provider === 'openrouter' ? safe.zdr : false;
-  return {
-    poolKey: `byok:${safe.provider}`,
-    source: `byok:${safe.provider}`,
-    provider: safe.provider,
-    label: info.label,
-    model: safe.model,
-    modelDisplay: modelDisplayLabel(safe.provider, safe.model),
-    baseUrl: info.baseUrl,
-    apiKey: safe.apiKey,
-    tier: 'byok',
-    authMethod: safe.authMethod,
-    noTraining: info.noTraining,
-    zdr: zdrActive,
-    zdrEnforced: safe.provider === 'openrouter' && zdrActive,
-    zdrGuaranteed: safe.provider === 'openrouter' ? zdrActive : info.zdrGuaranteed,
-    supportsVision: info.supportsVision,
-    privacySummaryFr: safe.provider === 'openrouter'
-      ? (zdrActive
-          ? 'Votre compte OpenRouter · Aucun entraînement · ZDR strict activé'
-          : 'Votre compte OpenRouter · Aucun entraînement imposé (data_collection: deny)')
-      : `Votre clé ${info.label} · ${info.privacySummaryFr}`,
-  };
-}
-
-function rotatePoolWithCooldown(pool, nowMs) {
-  if (!pool.length) return [];
-  const start = poolCursor % pool.length;
-  poolCursor = (poolCursor + 1) % pool.length;
-  const ordered = [...pool.slice(start), ...pool.slice(0, start)];
-  const healthy = [];
-  const cooled = [];
-  for (const item of ordered) {
-    const until = providerCooldowns.get(item.poolKey) ?? 0;
-    if (until > nowMs) cooled.push(item);
-    else healthy.push(item);
-  }
-  return [...healthy, ...cooled];
-}
-
-function buildCandidates({ env, userAi }) {
-  const list = [];
-  const byok = byokCandidate(userAi);
-  if (byok) {
-    list.push(byok);
-    if (byok.zdrEnforced) return list;
-  }
-
-  const managed = managedDefaultCandidate(env);
-  const pool = rotatePoolWithCooldown(configuredFallbackPool(env), Date.now());
-  const healthyPool = pool.filter((p) => (providerCooldowns.get(p.poolKey) ?? 0) <= Date.now());
-  const cooledPool = pool.filter((p) => (providerCooldowns.get(p.poolKey) ?? 0) > Date.now());
-  const poolFirst = String(env?.AI_ROUTING_MODE ?? '').trim().toLowerCase() === 'pool-first';
-
-  if (poolFirst && pool.length) {
-    list.push(...healthyPool);
-    if (managed) list.push(managed);
-    list.push(...cooledPool);
-  } else {
-    if (managed) list.push(managed);
-    list.push(...healthyPool, ...cooledPool);
-  }
-  return list;
-}
-
-function setProviderCooldown(poolKey, resHeaders = null) {
-  let waitMs = 60_000;
-  const retryRaw = typeof resHeaders?.get === 'function' ? resHeaders.get('retry-after') : '';
-  if (retryRaw && /^\d+$/.test(String(retryRaw).trim())) {
-    const sec = Math.max(5, Math.min(120, Number(retryRaw)));
-    waitMs = sec * 1000;
-  }
-  providerCooldowns.set(poolKey, Date.now() + waitMs);
-}
-
-async function fetchResponseTextWithTimeout(fetchImpl, url, init, timeoutMs) {
-  const boundedTimeout = Math.max(50, Number(timeoutMs) || 35_000);
-  const controller = typeof AbortController === 'function' ? new AbortController() : null;
-  const timer = controller
-    ? globalThis.setTimeout(() => {
-        try {
-          controller.abort(new DOMException('Timeout', 'TimeoutError'));
-        } catch {
-          controller.abort();
-        }
-      }, boundedTimeout)
-    : null;
-  try {
-    const res = await fetchImpl(url, {
-      ...init,
-      ...(controller ? { signal: controller.signal } : {}),
-    });
-    let text = '';
-    if (res) {
-      text = typeof res.text === 'function'
-        ? await res.text()
-        : (typeof res.json === 'function' ? JSON.stringify(await res.json()) : '');
-    }
-    return { res, text };
-  } finally {
-    if (timer !== null) globalThis.clearTimeout(timer);
-  }
-}
-
-async function sendCandidateRequest(candidate, {
-  messages,
-  effort,
-  maxTokens,
-  timeoutMs,
-  disableThinking = false,
-  deadline = null,
-  fetchImpl,
-}) {
-  const sendOnce = async (stripped) => {
-    const remaining = deadline ? (deadline - Date.now()) : timeoutMs;
-    if (remaining < 20) {
-      throw new DOMException('Timeout', 'TimeoutError');
-    }
-    const req = buildProviderRequest(candidate, { messages, effort, maxTokens, stripped, disableThinking });
-    return fetchResponseTextWithTimeout(fetchImpl, req.url, {
-      method: 'POST',
-      headers: req.headers,
-      body: JSON.stringify(req.body),
-    }, Math.min(timeoutMs, remaining));
-  };
-
-  let { res, text } = await sendOnce(false);
-  if (res && (res.status === 400 || res.status === 422)) {
-    if (!text || UNSUPPORTED_PARAM_RE.test(text)) {
-      const remRetry = deadline ? (deadline - Date.now()) : timeoutMs;
-      if (remRetry >= 40) {
-        ({ res, text } = await sendOnce(true));
-      } else {
-        throw new DOMException('Timeout', 'TimeoutError');
-      }
-    } else {
-      return { ok: false, status: res.status, errorText: text.slice(0, 240), headers: res.headers };
-    }
-  }
-  if (!res?.ok) {
-    return {
-      ok: false,
-      status: Number(res?.status || 0),
-      errorText: String(text || '').slice(0, 240),
-      headers: res?.headers,
-    };
-  }
-  let payload = null;
-  try {
-    payload = text ? JSON.parse(text) : null;
-  } catch {
-    payload = null;
-  }
-  const finishReason = payload?.choices?.[0]?.finish_reason
-    ?? payload?.candidates?.[0]?.finishReason
-    ?? payload?.stop_reason
-    ?? '';
-  const parsed = extractParsedResponse(candidate.provider, payload);
-  if (!parsed) {
-    return {
-      ok: false,
-      status: 502,
-      errorText: 'invalid-json-response',
-      invalidJson: true,
-      finishReason,
-    };
-  }
-  return { ok: true, data: parsed };
+function lastFailureCodeFor(status, error) {
+  if (error === 'VERTEX_REGION_MISMATCH') return 'region-mismatch';
+  if (error === 'VERTEX_MODEL_INVALID') return 'model-invalid';
+  if (error === 'VERTEX_THINKING_LEVEL_INVALID') return 'thinking-level-invalid';
+  if (status === 429) return 'rate-limit';
+  if (status === 401 || status === 403) return 'auth';
+  if (status === 504) return 'timeout';
+  if (status >= 500) return 'provider-error';
+  return 'provider-error';
 }
 
 /**
- * Invoke clinical AI across BYOK -> managed OpenCode Go default -> zero-training fallback pool.
- * Never throws and never leaks keys in responses. Returns null `data` if all remote providers fail.
+ * Invoke the server-side Vertex AI Montréal clinical model.
+ * Never throws and never returns an out-of-region or out-of-provider fallback:
+ * when unconfigured or failing, `data` is null and callers use local protocols.
  */
 export async function invokeClinicalAi({
   env = null,
-  userAi = null,
   task = 'analyze',
   messages = [],
   reasoningEffort = 'low',
   reasoningReasons = [],
+  thinkingLevel = null,
   disableThinking = false,
   maxTokens = 4000,
   timeoutMs = null,
   fetchImpl = fetch,
 } = {}) {
   const effort = reasoningEffort === 'high' ? 'high' : 'low';
-  const candidates = buildCandidates({ env, userAi });
-  if (!candidates.length || typeof fetchImpl !== 'function') {
-    return { data: null, source: 'protocol-local', model: 'protocol-qc-v1', aiMeta: null };
+  const config = readVertexEnv(env);
+
+  if (!config.configured || typeof fetchImpl !== 'function') {
+    return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
   }
 
-  const totalBudget = Math.max(50, Number(timeoutMs) || (effort === 'high' && !disableThinking ? 55_000 : 35_000));
-  const deadline = Date.now() + totalBudget;
-  let byokError = '';
-  let lastFailureCode = '';
-  const minRescueMs = totalBudget >= 20_000 ? 4_000 : 100;
+  const safeTask = String(task ?? 'analyze').trim().toLowerCase();
+  const explicitThinkingLevel = thinkingLevel !== null
+    && thinkingLevel !== undefined
+    && String(thinkingLevel).trim() !== '';
 
-  for (let i = 0; i < candidates.length; i += 1) {
-    const candidate = candidates[i];
-    const remainingMs = deadline - Date.now();
-    if (remainingMs < 20) {
-      lastFailureCode ||= 'timeout';
-      break;
-    }
+  let resolvedThinkingLevel;
+  if (explicitThinkingLevel) {
+    // Preserve the caller value verbatim (uppercased): invalid levels fail closed downstream.
+    resolvedThinkingLevel = String(thinkingLevel).trim().toUpperCase();
+  } else if (disableThinking === true || FAST_TASKS.has(safeTask)) {
+    resolvedThinkingLevel = 'LOW';
+  } else if (
+    safeTask === 'analyze'
+    || safeTask === 'evaluation'
+    || safeTask === 'intervention'
+    || safeTask === 'documentation'
+    || effort === 'high'
+  ) {
+    resolvedThinkingLevel = 'HIGH';
+  } else {
+    resolvedThinkingLevel = 'MEDIUM';
+  }
 
-    const runAttempt = async (attemptEffort, attemptDisableThinking, attemptMaxTokens, attemptDeadline) => {
-      const attemptRemaining = attemptDeadline - Date.now();
-      if (attemptRemaining < 20) {
-        throw new DOMException('Timeout', 'TimeoutError');
-      }
-      return sendCandidateRequest(candidate, {
-        messages,
-        effort: attemptEffort,
-        maxTokens: attemptMaxTokens,
-        timeoutMs: attemptRemaining,
-        disableThinking: attemptDisableThinking,
-        deadline: attemptDeadline,
-        fetchImpl,
-      });
+  const budget = Math.max(
+    50,
+    Number(timeoutMs) || (resolvedThinkingLevel === 'HIGH' ? 55_000 : 35_000),
+  );
+  const requestedMaxTokens = Number.isFinite(Number(maxTokens)) && Number(maxTokens) > 0 ? Number(maxTokens) : 4000;
+  let maxOutputTokens;
+  if (resolvedThinkingLevel === 'HIGH') maxOutputTokens = Math.max(requestedMaxTokens, 8192);
+  else if (resolvedThinkingLevel === 'MEDIUM') maxOutputTokens = Math.max(requestedMaxTokens, 4096);
+  else maxOutputTokens = Math.max(requestedMaxTokens, 512);
+
+  let result = null;
+  try {
+    result = await invokeVertexMontreal({
+      env,
+      modelId: null,
+      messages,
+      temperature: resolvedThinkingLevel === 'LOW' ? 0.1 : 0.2,
+      maxOutputTokens,
+      responseMimeType: 'application/json',
+      thinkingLevel: resolvedThinkingLevel,
+      timeoutMs: budget,
+      fetchImpl,
+    });
+  } catch {
+    result = { configured: true, ok: false, status: 503, error: VERTEX_UNAVAILABLE, retryable: true };
+  }
+
+  if (!result?.configured) {
+    return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
+  }
+
+  if (!result.ok) {
+    const status = Number(result.status) || 503;
+    const error = typeof result.error === 'string' ? result.error : VERTEX_UNAVAILABLE;
+    return {
+      data: null,
+      source: LOCAL_SOURCE,
+      model: LOCAL_MODEL,
+      vertexUnavailable: {
+        error: VERTEX_UNAVAILABLE,
+        region: VERTEX_REGION,
+        retryable: result.retryable !== false,
+        status,
+      },
+      aiMeta: {
+        provider: AI_DEFAULT_PROVIDER,
+        region: VERTEX_REGION,
+        lastFailureCode: lastFailureCodeFor(status, error),
+        vertexUnavailable: true,
+      },
     };
-
-    try {
-      const allowHighRescue = !disableThinking && effort === 'high';
-      const reserveForRescue = allowHighRescue && remainingMs >= (minRescueMs * 2 + 100)
-        ? Math.min(18_000, Math.floor(remainingMs / 3))
-        : 0;
-      const attempt1Deadline = reserveForRescue > 0 ? Math.min(deadline, deadline - reserveForRescue) : deadline;
-
-      let usedEffort = effort;
-      let reasoningDowngraded = false;
-      let result = null;
-      let attemptErr = null;
-      try {
-        result = await runAttempt(effort, disableThinking, maxTokens, attempt1Deadline);
-      } catch (err) {
-        attemptErr = err;
-      }
-
-      const attempt1TimedOut = Boolean(attemptErr)
-        && (attemptErr?.name === 'TimeoutError' || attemptErr?.name === 'AbortError' || Date.now() >= attempt1Deadline);
-      const nonRescueStatus = result && (result.status === 401 || result.status === 403 || result.status === 429);
-      const shouldRescueHigh = allowHighRescue
-        && !result?.ok
-        && !nonRescueStatus
-        && (Boolean(result?.invalidJson) || attempt1TimedOut)
-        && (deadline - Date.now()) >= minRescueMs;
-
-      if (shouldRescueHigh) {
-        usedEffort = 'low';
-        reasoningDowngraded = true;
-        attemptErr = null;
-        result = await runAttempt('low', true, Math.max(maxTokens, 4000), deadline);
-      } else if (attemptErr) {
-        throw attemptErr;
-      }
-
-      if (result.ok) {
-        if (candidate.tier !== 'byok') providerCooldowns.delete(candidate.poolKey);
-        return {
-          data: result.data,
-          source: candidate.source,
-          model: candidate.model,
-          aiMeta: {
-            provider: candidate.provider,
-            providerLabel: candidate.label,
-            model: candidate.model,
-            modelDisplay: candidate.modelDisplay,
-            tier: candidate.tier,
-            ...(candidate.authMethod ? { authMethod: candidate.authMethod } : {}),
-            reasoningEffort: usedEffort,
-            ...(reasoningDowngraded ? { reasoningDowngraded: true } : {}),
-            reasoningReasons: Array.isArray(reasoningReasons) ? reasoningReasons.slice(0, 6) : [],
-            noTraining: candidate.noTraining,
-            zdrGuaranteed: candidate.zdrGuaranteed,
-            zdrEnforced: Boolean(candidate.zdrEnforced),
-            privacySummaryFr: candidate.privacySummaryFr,
-            fallbackUsed: candidate.tier === 'free-pool' || Boolean(byokError),
-            ...(byokError ? { byokError } : {}),
-          },
-        };
-      }
-      if (result.status === 429) lastFailureCode = 'rate-limit';
-      else if (result.status === 401 || result.status === 403) lastFailureCode = 'auth';
-      else lastFailureCode = 'provider-error';
-      if (candidate.tier === 'byok') {
-        byokError = result.status ? `HTTP ${result.status}` : 'erreur-connexion';
-      } else if (
-        !result.invalidJson
-        && (result.status === 429 || result.status === 401 || result.status === 403
-          || result.status === 404 || result.status >= 500 || result.status === 0)
-      ) {
-        setProviderCooldown(candidate.poolKey, result.headers);
-      }
-    } catch (err) {
-      const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError' || Date.now() >= deadline;
-      lastFailureCode = timedOut ? 'timeout' : 'network';
-      if (candidate.tier === 'byok') {
-        byokError = timedOut ? 'delai-depasse' : 'erreur-reseau';
-      } else {
-        setProviderCooldown(candidate.poolKey);
-      }
-    }
   }
 
+  const data = parseJsonObject(result.text);
+  if (!data) {
+    return {
+      data: null,
+      source: LOCAL_SOURCE,
+      model: LOCAL_MODEL,
+      aiMeta: {
+        provider: AI_DEFAULT_PROVIDER,
+        region: VERTEX_REGION,
+        lastFailureCode: 'invalid-json',
+        vertexUnavailable: false,
+      },
+    };
+  }
+
+  const model = String(result.model || VERTEX_DEFAULT_MODEL);
   return {
-    data: null,
-    source: 'protocol-local',
-    model: 'protocol-qc-v1',
-    aiMeta: byokError || lastFailureCode
-      ? {
-          ...(byokError ? { byokError, fallbackUsed: true } : {}),
-          ...(lastFailureCode ? { lastFailureCode } : {}),
-          ...(userAi && byokCandidate(userAi)?.zdrEnforced ? { zdrFallbackBlocked: true } : {}),
-        }
-      : null,
+    data,
+    source: 'vertex-montreal',
+    model,
+    region: VERTEX_REGION,
+    tokenUsage: result.tokenUsage ?? null,
+    aiMeta: buildVertexAiMeta({ model, reasoningEffort: effort, reasoningReasons, thinkingLevel: resolvedThinkingLevel }),
   };
 }
 
 /**
- * Test either the pharmacist's stateless BYOK config or the managed OpenCode Go default.
- * Never falls back silently when testing a supplied BYOK credential.
+ * Connectivity probe for the dashboard Settings -> IA panel.
+ * Sends a strict-JSON ping to Vertex Montréal; never leaks credentials.
  */
 export async function testAiConnection({
   env = null,
-  userAi = null,
   fetchImpl = fetch,
   timeoutMs = 12_000,
 } = {}) {
-  const safeByok = userAi ? byokCandidate(userAi) : null;
-  if (userAi && !safeByok) {
-    return { ok: false, code: 'config-invalid', message: 'Clé API ou fournisseur invalide.' };
+  const config = readVertexEnv(env);
+  if (config.regionMismatch) {
+    return {
+      ok: false,
+      code: 'region-mismatch',
+      provider: AI_DEFAULT_PROVIDER,
+      region: VERTEX_REGION,
+      message: `VERTEX_REGION doit être ${VERTEX_REGION} (aucun repli hors région n’est permis).`,
+    };
   }
-  const candidate = safeByok || managedDefaultCandidate(env);
-  if (!candidate) {
+  if (!config.configured) {
     return {
       ok: false,
       code: 'not-configured',
-      message: 'Aucune clé OpenCode Go serveur ni clé personnelle configurée.',
+      provider: AI_DEFAULT_PROVIDER,
+      region: VERTEX_REGION,
+      message: 'Vertex AI Montréal n’est pas configuré côté serveur (VERTEX_PROJECT_ID / GCP_CLIENT_EMAIL / GCP_PRIVATE_KEY).',
     };
   }
+
   const started = Date.now();
+  let result = null;
   try {
-    const result = await sendCandidateRequest(candidate, {
+    result = await invokeVertexMontreal({
+      env,
       messages: [
         { role: 'system', content: 'Return strict JSON only: {"ok":true}' },
         { role: 'user', content: '{"ping":true}' },
       ],
-      effort: 'low',
-      maxTokens: 512,
-      disableThinking: true,
+      temperature: 0.1,
+      maxOutputTokens: 512,
+      responseMimeType: 'application/json',
+      thinkingLevel: 'LOW',
       timeoutMs,
       fetchImpl,
     });
-    const latencyMs = Math.max(1, Date.now() - started);
-    if (!result.ok) {
-      return {
-        ok: false,
-        code: result.status === 401 || result.status === 403 ? 'auth-failed' : 'provider-error',
-        provider: candidate.provider,
-        model: candidate.model,
-        status: result.status,
-        message: result.status === 401 || result.status === 403
-          ? 'Clé API refusée par le fournisseur.'
-          : `Erreur du fournisseur (${result.status || 'réseau'}).`,
-      };
-    }
-    return {
-      ok: true,
-      latencyMs,
-      aiMeta: {
-        provider: candidate.provider,
-        providerLabel: candidate.label,
-        model: candidate.model,
-        modelDisplay: candidate.modelDisplay,
-        tier: candidate.tier,
-        noTraining: candidate.noTraining,
-        zdrGuaranteed: candidate.zdrGuaranteed,
-        zdrEnforced: Boolean(candidate.zdrEnforced),
-        privacySummaryFr: candidate.privacySummaryFr,
-      },
-    };
-  } catch (err) {
+  } catch {
     return {
       ok: false,
       code: 'network-error',
-      provider: candidate.provider,
-      model: candidate.model,
-      message: err?.name === 'TimeoutError' ? 'Délai d’attente dépassé.' : 'Connexion au fournisseur impossible.',
+      provider: AI_DEFAULT_PROVIDER,
+      region: VERTEX_REGION,
+      message: 'Connexion à Vertex AI Montréal impossible.',
     };
   }
-}
 
-/**
- * Exchange an OpenRouter OAuth PKCE authorization code for a user-owned API key.
- */
-export async function exchangeOpenRouterPkce({
-  code,
-  codeVerifier,
-  fetchImpl = fetch,
-  timeoutMs = 15_000,
-} = {}) {
-  const cleanCode = typeof code === 'string' ? code.trim() : '';
-  const cleanVerifier = typeof codeVerifier === 'string' ? codeVerifier.trim() : '';
-  if (!cleanCode || cleanCode.length > 512 || hasControlChars(cleanCode)) {
-    return { ok: false, code: 'code-invalid' };
-  }
-  if (!/^[A-Za-z0-9._~-]{43,128}$/.test(cleanVerifier)) {
-    return { ok: false, code: 'verifier-invalid' };
-  }
-  try {
-    const { res, text } = await fetchResponseTextWithTimeout(fetchImpl, 'https://openrouter.ai/api/v1/auth/keys', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        code: cleanCode,
-        code_verifier: cleanVerifier,
-        code_challenge_method: 'S256',
-      }),
-    }, timeoutMs);
-    if (!res?.ok) {
-      return { ok: false, code: res?.status === 400 || res?.status === 401 ? 'exchange-rejected' : 'exchange-failed' };
-    }
-    let data = null;
-    try { data = text ? JSON.parse(text) : null; } catch { data = null; }
-    const key = typeof data?.key === 'string' ? data.key.trim() : '';
-    if (key.length < 8 || hasControlChars(key)) {
-      return { ok: false, code: 'exchange-invalid-key' };
-    }
+  const latencyMs = Math.max(1, Date.now() - started);
+  if (!result?.ok) {
+    const status = Number(result?.status) || 0;
+    const error = typeof result?.error === 'string' ? result.error : VERTEX_UNAVAILABLE;
     return {
-      ok: true,
-      key,
-      label: typeof data?.label === 'string' ? data.label.trim().slice(0, 80) : '',
+      ok: false,
+      code: lastFailureCodeFor(status, error),
+      provider: AI_DEFAULT_PROVIDER,
+      model: result?.meta?.model || result?.model || VERTEX_DEFAULT_MODEL,
+      region: VERTEX_REGION,
+      status,
+      message: status === 401 || status === 403
+        ? 'Identifiants de service refusés par Google Cloud.'
+        : `Vertex AI Montréal indisponible (${status || 'réseau'}).`,
     };
-  } catch {
-    return { ok: false, code: 'exchange-unavailable' };
   }
+
+  const model = String(result.model || VERTEX_DEFAULT_MODEL);
+  return {
+    ok: true,
+    latencyMs,
+    region: VERTEX_REGION,
+    aiMeta: buildVertexAiMeta({ model, reasoningEffort: 'low', reasoningReasons: [] }),
+  };
 }
 
 /**
  * Zero-secret status inventory for the dashboard Settings -> IA panel.
  */
 export function getPublicAiStatus(env = null) {
-  const managed = managedDefaultCandidate(env);
-  const pool = configuredFallbackPool(env);
-  const routingMode = String(env?.AI_ROUTING_MODE ?? '').trim().toLowerCase() === 'pool-first'
-    ? 'pool-first'
-    : 'opencode-first';
-  const defaultModel = managed?.model || OPENCODE_GO_DEFAULT_MODEL;
-  const dkgRagConfigured = Boolean(String(env?.PHARMASOINS_MCP_ORIGIN || env?.MCP_ORIGIN || env?.DKG_API_URL || '').trim());
+  const config = readVertexEnv(env);
+  const configuredModel = typeof env?.VERTEX_MODEL_ID === 'string' ? env.VERTEX_MODEL_ID.trim() : '';
+  const defaultModel = configuredModel || VERTEX_DEFAULT_MODEL;
+  const modelAllowed = ALLOWED_VERTEX_MONTREAL_MODELS.has(defaultModel);
+  const dkgRagConfigured = Boolean(
+    String(env?.PHARMASOINS_MCP_ORIGIN || env?.MCP_ORIGIN || env?.DKG_API_URL || '').trim(),
+  );
+
   return {
     ok: true,
-    defaultProvider: 'opencode-go',
-    defaultProviderLabel: 'OpenCode Go',
+    defaultProvider: AI_DEFAULT_PROVIDER,
+    defaultProviderLabel: VERTEX_PROVIDER_LABEL,
     defaultModel,
-    defaultModelDisplay: modelDisplayLabel('opencode-go', defaultModel),
-    defaultConfigured: Boolean(managed),
+    defaultModelDisplay: modelDisplayLabel(AI_DEFAULT_PROVIDER, defaultModel),
+    defaultConfigured: config.configured,
+    region: VERTEX_REGION,
+    host: VERTEX_HOST,
+    regionPinned: true,
+    modelAllowed,
+    allowedModels: [...ALLOWED_VERTEX_MONTREAL_MODELS],
     dkgRagConfigured,
-    routingMode,
-    fallbackPoolCount: pool.length,
-    fallbackProviders: pool.map((p) => ({
-      provider: p.provider,
-      label: p.label,
-      model: p.model,
-      noTraining: p.noTraining,
-      zdrGuaranteed: p.zdrGuaranteed,
-    })),
+    stateless: true,
     noTraining: true,
-    zdrGuaranteed: false,
-    privacySummaryFr: AI_PROVIDERS['opencode-go'].privacySummaryFr,
+    zdrGuaranteed: true,
+    privacySummaryFr: VERTEX_PRIVACY_SUMMARY_FR,
     providers: Object.values(AI_PROVIDERS).map((p) => ({
       id: p.id,
       label: p.label,
       defaultModel: p.defaultModel,
+      serverSide: p.serverSide,
+      stateless: p.stateless,
       noTraining: p.noTraining,
-      zdrSupported: p.zdrSupported,
-      zdrDefault: p.zdrDefault,
       zdrGuaranteed: p.zdrGuaranteed,
       privacySummaryFr: p.privacySummaryFr,
       curatedModels: p.curatedModels,

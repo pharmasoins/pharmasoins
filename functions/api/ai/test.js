@@ -1,19 +1,33 @@
-// Cloudflare Pages Function: test a stateless pharmacist BYOK AI connection or check
-// managed OpenCode Go readiness without ever storing keys server-side.
-import { extractUserAiFromHeaders, sanitizeUserAiConfig, testAiConnection, getPublicAiStatus } from '../../../clinical/shared/ai-clinical.mjs';
+// Cloudflare Pages Function: probe the server-side Vertex AI Montréal connection, or report the
+// zero-secret managed readiness summary to non-loopback callers. No credential is ever accepted.
+import { testAiConnection, getPublicAiStatus } from '../../../clinical/shared/ai-clinical.mjs';
 import {
   apiJson,
   checkSameOriginPost,
   clientIpFromRequest,
-  hasByokCredentialsInput,
   isLoopbackHost,
   readBoundedJsonWithSize,
   takeDurableRateLimit,
 } from '../../../cloudflare/worker/pages-guard.mjs';
 
 const MAX_BODY_BYTES = 4 * 1024;
+const BYOK_REMOVED = {
+  ok: false,
+  code: 'byok-removed',
+  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez Vertex AI Montréal ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+};
 
-export const onRequest = async ({ request, env }) => {
+function hasLegacyByokInput(request, body) {
+  if (String(request.headers.get('x-ps-ai-key') ?? '').trim()) return true;
+  if (String(request.headers.get('x-ps-ai-provider') ?? '').trim()) return true;
+  if (body && typeof body === 'object' && !Array.isArray(body)) {
+    if (typeof body.apiKey === 'string' && body.apiKey.trim()) return true;
+    if (typeof body.provider === 'string' && body.provider.trim()) return true;
+  }
+  return false;
+}
+
+export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
   if (request.method !== 'POST') {
     return apiJson(405, { ok: false, code: 'method-not-allowed' });
   }
@@ -31,34 +45,36 @@ export const onRequest = async ({ request, env }) => {
   } catch (err) {
     return apiJson(err?.message === 'body-too-large' ? 413 : 400, { ok: false, code: err?.message || 'body-invalid' });
   }
-  const headerAi = extractUserAiFromHeaders(request.headers);
-  const bodyAi = body && typeof body === 'object' && body.apiKey ? sanitizeUserAiConfig(body) : null;
-  const userAi = headerAi || bodyAi;
-  if (hasByokCredentialsInput(request.headers, body) && !userAi) {
-    return apiJson(400, { ok: false, code: 'config-invalid', message: 'Clé API ou fournisseur invalide.' });
+  if (hasLegacyByokInput(request, body)) {
+    return apiJson(400, BYOK_REMOVED);
   }
-  if (!userAi && !isLoopbackHost(new URL(request.url).hostname)) {
+  if (!isLoopbackHost(new URL(request.url).hostname)) {
     const status = getPublicAiStatus(env);
     return apiJson(200, {
       ok: status.defaultConfigured === true,
       statusOnly: true,
       code: status.defaultConfigured ? 'managed-ready' : 'not-configured',
+      region: status.region,
       aiMeta: status.defaultConfigured
         ? {
             provider: status.defaultProvider,
             providerLabel: status.defaultProviderLabel,
             model: status.defaultModel,
             modelDisplay: status.defaultModelDisplay,
+            region: status.region,
             tier: 'managed-default',
             noTraining: status.noTraining !== false,
             zdrGuaranteed: status.zdrGuaranteed === true,
           }
         : null,
       message: status.defaultConfigured
-        ? 'IA par défaut disponible sur le serveur.'
-        : 'Aucune clé IA serveur ni clé personnelle configurée.',
+        ? 'Vertex AI Montréal est configuré côté serveur.'
+        : 'Vertex AI Montréal n’est pas configuré côté serveur.',
     });
   }
-  const result = await testAiConnection({ env, userAi });
-  return apiJson(200, result);
+  const result = await testAiConnection({ env, fetchImpl });
+  if (result?.ok || result?.code === 'not-configured') {
+    return apiJson(200, result);
+  }
+  return apiJson(Number(result?.status) === 429 ? 429 : 503, result);
 };

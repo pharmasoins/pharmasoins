@@ -41,6 +41,14 @@ BODY_LIMIT_BYTES = "131072"
 INFLIGHT_PER_PHARMACY = "32"
 ACTIVATION_POLICY = "synthetic-only"
 DEMO_NOTICE = ""
+# AI clinical gateway — non-secret Vertex AI configuration only, pinned to Montréal (Canada).
+# Never store credentials in this file; use Worker secrets instead:
+#   wrangler secret put GCP_CLIENT_EMAIL
+#   wrangler secret put GCP_PRIVATE_KEY
+AI_DEFAULT_PROVIDER = "vertex-montreal"
+VERTEX_REGION = "northamerica-northeast1"
+VERTEX_PROJECT_ID = "pharmasoins-mtl"
+VERTEX_MODEL_ID = "gemini-3.8-flash"
 
 # Secret to set outside this file:
 #   wrangler secret put OPERATOR_TOKEN
@@ -90,3 +98,7 @@ BODY_LIMIT_BYTES = "131072"
 INFLIGHT_PER_PHARMACY = "32"
 ACTIVATION_POLICY = "synthetic-only"
 DEMO_NOTICE = "Environnement de démonstration synthétique — aucune donnée de patient réelle."
+AI_DEFAULT_PROVIDER = "vertex-montreal"
+VERTEX_REGION = "northamerica-northeast1"
+VERTEX_PROJECT_ID = "pharmasoins-mtl"
+VERTEX_MODEL_ID = "gemini-3.8-flash"

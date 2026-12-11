@@ -17,13 +17,11 @@ const AI_HANDOFF_PATHS = new Set([
   '/relay/v1/handoff/ai-questions',
   '/relay/v1/handoff/ai-translate',
 ]);
-const AI_BYOK_HEADERS = [
-  'x-ps-ai-provider',
-  'x-ps-ai-key',
-  'x-ps-ai-model',
-  'x-ps-ai-zdr',
+const AI_HANDOFF_HEADERS = [
+  // Non-secret hints only. Provider credentials never ride through this proxy: the browser talks
+  // to its own self-hosted endpoint, or the deployment's key stays server-side.
   'x-ps-ai-reasoning',
-  'x-ps-ai-auth',
+  'x-ps-images-cropped',
 ];
 const closedHeaders = API_SECURITY_HEADERS;
 
@@ -98,7 +96,7 @@ export const onRequest = async ({ request, env }) => {
   const permitted = consultation
     ? [
         'content-type', 'origin', 'sec-fetch-site', 'cookie', 'cf-connecting-ip', 'x-ps-turnstile-token',
-        ...(AI_HANDOFF_PATHS.has(path) ? AI_BYOK_HEADERS : []),
+        ...(AI_HANDOFF_PATHS.has(path) ? AI_HANDOFF_HEADERS : []),
       ]
     : allowedHeadersFor(path, request.method);
   for (const name of permitted) {

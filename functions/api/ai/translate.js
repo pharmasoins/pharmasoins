@@ -1,18 +1,36 @@
 // Cloudflare Pages Function: translate a zero-PII clinical summary to French or English.
 // Only allowlisted clinical fields leave the browser; identifiers are dropped here even when a
 // caller sends a whole intake form by mistake.
-import { translateClinicalSummary, extractUserAiFromHeaders, scrubTextForAi } from '../../../clinical/shared/ai-clinical.mjs';
+import { translateClinicalSummary, scrubTextForAi } from '../../../clinical/shared/ai-clinical.mjs';
 import {
   apiJson,
   checkSameOriginPost,
   clientIpFromRequest,
   enforceTurnstileIfConfigured,
-  hasByokCredentialsInput,
   readBoundedJsonWithSize,
   takeDurableRateLimit,
 } from '../../../cloudflare/worker/pages-guard.mjs';
 
 const MAX_BODY_BYTES = 32 * 1024;
+const BYOK_REMOVED = {
+  ok: false,
+  code: 'byok-removed',
+  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez Vertex AI Montréal ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+};
+const REASONING_MODES = new Set(['auto', 'low', 'high']);
+
+function reasoningModeFrom(request) {
+  const raw = String(request.headers.get('x-ps-ai-reasoning') ?? '').trim().toLowerCase();
+  return REASONING_MODES.has(raw) ? raw : 'auto';
+}
+
+function hasLegacyByokHeaders(request) {
+  return Boolean(
+    String(request.headers.get('x-ps-ai-key') ?? '').trim()
+    || String(request.headers.get('x-ps-ai-provider') ?? '').trim(),
+  );
+}
+
 const ALLOWED_FIELDS = ['sourceLocale', 'targetLocale', 'motif', 'dynamicQa', 'clinicalTexts'];
 const PII_FIELDS = new Set([
   'name', 'firstname', 'lastname', 'fullname', 'ramq', 'phone', 'email', 'address',
@@ -97,6 +115,9 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
   if (!rl.allowed) {
     return apiJson(429, { ok: false, code: 'rate-limited' }, { 'retry-after': String(rl.retryAfterSec) });
   }
+  if (hasLegacyByokHeaders(request)) {
+    return apiJson(400, BYOK_REMOVED);
+  }
   let body;
   try {
     ({ data: body } = await readBoundedJsonWithSize(request, MAX_BODY_BYTES));
@@ -105,25 +126,28 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
   }
   const { payload, error } = translatePayload(body);
   if (error) return apiJson(400, { ok: false, code: error });
-  const userAi = extractUserAiFromHeaders(request.headers);
-  if (hasByokCredentialsInput(request.headers, null) && !userAi) {
-    return apiJson(400, { ok: false, code: 'config-invalid', message: 'Clé API ou fournisseur invalide.' });
+  const reasoningMode = reasoningModeFrom(request);
+  const turnstile = await enforceTurnstileIfConfigured(request, env, body?.turnstileToken, { fetchImpl });
+  if (!turnstile.ok) {
+    return apiJson(403, { ok: false, code: turnstile.code });
   }
-  if (!userAi) {
-    const turnstile = await enforceTurnstileIfConfigured(request, env, body?.turnstileToken, { fetchImpl });
-    if (!turnstile.ok) {
-      return apiJson(403, { ok: false, code: turnstile.code });
-    }
-    const globalCap = Math.max(1, Number(env?.GLOBAL_AI_HOURLY_LIMIT) || 400);
-    const grl = await takeDurableRateLimit(env, 'ai-managed-global', 'global', {
-      limit: globalCap,
-      windowMs: 3_600_000,
+  const globalCap = Math.max(1, Number(env?.GLOBAL_AI_HOURLY_LIMIT) || 400);
+  const grl = await takeDurableRateLimit(env, 'ai-managed-global', 'global', {
+    limit: globalCap,
+    windowMs: 3_600_000,
+  });
+  if (!grl.allowed) {
+    return apiJson(429, { ok: false, code: 'rate-limited' }, { 'retry-after': String(grl.retryAfterSec) });
+  }
+  const result = await translateClinicalSummary(payload, { env, reasoningMode, fetchImpl });
+  if (result?.vertexUnavailable) {
+    return apiJson(result.vertexUnavailable.status === 429 ? 429 : 503, {
+      ok: false,
+      error: 'VERTEX_MONTREAL_UNAVAILABLE',
+      region: 'northamerica-northeast1',
+      retryable: true,
     });
-    if (!grl.allowed) {
-      return apiJson(429, { ok: false, code: 'rate-limited' }, { 'retry-after': String(grl.retryAfterSec) });
-    }
   }
-  const result = await translateClinicalSummary(payload, { env, userAi, fetchImpl });
   const status = ['body-invalid', 'locale-invalid', 'payload-invalid'].includes(result?.code) ? 400 : 200;
   return apiJson(status, result);
 };
