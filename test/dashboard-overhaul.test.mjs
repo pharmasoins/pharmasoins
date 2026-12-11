@@ -439,8 +439,10 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   // Patients tab/panel and the core capture dialogs are present in the markup.
   assert.match(tableauHtml, /id="patients-panel"/);
   assert.match(tableauHtml, /data-panel="patients"[^>]*>\s*Patients/);
-  assert.match(tableauHtml, /id="tech-capture-dropzone"/);
+  assert.doesNotMatch(tableauHtml, /id="tech-capture-dropzone"/);
   assert.match(tableauHtml, /id="pharm-capture-dropzone"/);
+  assert.match(tableauHtml, /id="pharm-capture-info-btn"/);
+  assert.match(tableauHtml, /id="pharm-capture-info"/);
   assert.match(tableauHtml, /id="complete-confirm-dialog"/);
 
   // The claim workflow moved into its own modal, launched from the cases panel.

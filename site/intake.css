@@ -7290,12 +7290,89 @@ body.consultation-dashboard .dossier-section-followup .stage-step-num {
   padding: 0.45rem 0.7rem;
   gap: 0.25rem;
 }
+.capture-dropzone.capture-dropzone-slim {
+  margin: 0.35rem 0 0;
+  padding: 0.3rem 0.55rem;
+  gap: 0.3rem;
+  border-width: 1px;
+  border-radius: 8px;
+}
 .capture-dropzone-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.45rem;
+}
+.capture-dropzone-slim .capture-dropzone-row {
+  min-height: 30px;
+  gap: 0.4rem;
+}
+.capture-dropzone-slim .capture-dropzone-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.capture-dropzone-slim .capture-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.capture-dropzone-slim .capture-preview,
+.capture-dropzone-slim .capture-thumb,
+.capture-dropzone-slim .capture-preview-item {
+  width: 56px;
+  height: 56px;
+}
+.capture-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--ps-line);
+  background: var(--ps-surface);
+  color: var(--ps-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  cursor: pointer;
+}
+.capture-info-btn:hover,
+.capture-info-btn:focus-visible,
+.capture-info-btn[aria-expanded="true"] {
+  border-color: var(--ps-blue-600);
+  color: var(--ps-blue-700);
+  background: var(--ps-blue-050);
+  outline: none;
+}
+:root[data-theme="dark"] .capture-info-btn:hover,
+:root[data-theme="dark"] .capture-info-btn:focus-visible,
+:root[data-theme="dark"] .capture-info-btn[aria-expanded="true"] {
+  border-color: #60a5fa;
+  color: #bfdbfe;
+  background: #172554;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .capture-info-btn:hover,
+  :root[data-theme="system"] .capture-info-btn:focus-visible,
+  :root[data-theme="system"] .capture-info-btn[aria-expanded="true"] {
+    border-color: #60a5fa;
+    color: #bfdbfe;
+    background: #172554;
+  }
+}
+.capture-info-panel {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.2rem;
+}
+.capture-info-panel[hidden] {
+  display: none;
 }
 
 .case-translation-banner {

@@ -378,7 +378,7 @@ try {
   // Section 2 (Tech / ATP): plain text note button reads "Ajouter", saves locally WITHOUT calling AI ingest,
   // and Collecte de données tabs hold biometrics, vitals, and labs.
   assert.equal((await staffPage.locator('#save-case-note').innerText()).trim(), 'Ajouter');
-  await staffPage.locator('#tech-capture-dropzone').waitFor({ state: 'visible' });
+  assert.equal(await staffPage.locator('#tech-capture-dropzone').count(), 0);
   const aiCountBeforeNote = aiPayloads.length;
   await staffPage.locator('#case-note-input').fill('Température 38,6 °C au comptoir, dysphagie légère sans stridor.');
   await staffPage.locator('#save-case-note').click();
@@ -472,6 +472,13 @@ try {
   // Section 3 (Pharmacist View): side-by-side .pharm-plan-grid on desktop, compact footer bar, zero MCP/DKG/deterministic noise.
   assert.equal((await staffPage.locator('#ai-panel-title').innerText()).trim(), 'Suggestion IA (pharmacien)');
   await staffPage.locator('#pharm-capture-dropzone').waitFor({ state: 'visible' });
+  const slimBox = await staffPage.locator('#pharm-capture-dropzone').boundingBox();
+  assert.ok(slimBox && slimBox.height <= 56, `expected compact capture bar <= 56px, got ${slimBox?.height}`);
+  assert.equal(await staffPage.locator('#pharm-capture-info').evaluate((el) => el.hidden), true);
+  await staffPage.locator('#pharm-capture-info-btn').click();
+  await staffPage.locator('#pharm-capture-privacy-note').waitFor({ state: 'visible' });
+  await staffPage.locator('#pharm-capture-info-btn').click();
+  assert.equal(await staffPage.locator('#pharm-capture-info').evaluate((el) => el.hidden), true);
   await staffPage.locator('#pharmacist-reanalyze-btn').waitFor({ state: 'visible' });
   const aiPanelText = await staffPage.locator('#ai-clinical-panel').innerText();
   assert.doesNotMatch(aiPanelText, /Sans PII|IA OpenCode Go|Pharmasoins MCP|DKG clinique/i);

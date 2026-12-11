@@ -768,25 +768,35 @@ try {
     assert.equal(await ws1.locator(`#${presentId}`).count(), 1, `#${presentId} must exist`);
   }
 
-  // Wave 1 privacy notes + BYOK gate: captures are never auto-deidentified and must be explicitly
-  // confirmed; without a personal API key the tech ingest stays blocked.
-  await ws1.locator('#tech-capture-privacy-note').waitFor({ state: 'visible' });
-  assert.match(await ws1.locator('#tech-capture-privacy-note').innerText(), /PAS nettoyées automatiquement/);
+  // Compact DSQ capture bar lives only on Pharmacist view with collapsible (i) privacy details,
+  // working "Importer image" file chooser, and BYOK gating.
+  assert.equal(await ws1.locator('#tech-capture-dropzone').count(), 0);
+  const slimCaptureBox = await ws1.locator('#pharm-capture-dropzone').boundingBox();
+  assert.ok(slimCaptureBox && slimCaptureBox.height <= 56, `expected slim capture bar <= 56px, got ${slimCaptureBox?.height}`);
+  assert.equal(await ws1.locator('#pharm-capture-info').evaluate((el) => el.hidden), true);
+  await ws1.locator('#pharm-capture-info-btn').click();
+  await ws1.locator('#pharm-capture-info').waitFor({ state: 'visible' });
   await ws1.locator('#pharm-capture-privacy-note').waitFor({ state: 'visible' });
   assert.match(await ws1.locator('#pharm-capture-privacy-note').innerText(), /PAS nettoyées automatiquement/);
+  await ws1.locator('#pharm-capture-info-btn').click();
+  await ws1.locator('#pharm-capture-info').waitFor({ state: 'hidden' });
+
   const capturePath = path.join(dir, 'capture.png');
   const capturePng = new PNG({ width: 8, height: 8 });
   capturePng.data.fill(255);
   await fs.writeFile(capturePath, PNG.sync.write(capturePng));
-  await ws1.locator('#tech-capture-file').setInputFiles(capturePath);
-  await ws1.locator('#tech-capture-confirm-wrap').waitFor({ state: 'visible' });
-  assert.equal(await ws1.locator('#tech-capture-previews').isVisible(), true);
-  await ws1.locator('#case-note-input').fill('');
-  await ws1.locator('#save-case-note').click();
-  await ws1.waitForFunction(() => /propre clé API \(BYOK/.test(document.getElementById('tech-ingest-status')?.textContent ?? ''));
-  // The blocked submission leaves the case untouched; remove the capture before the text ingest below.
-  await ws1.locator('#tech-capture-previews .capture-remove').first().click();
-  await ws1.locator('#tech-capture-confirm-wrap').waitFor({ state: 'hidden' });
+  const [fc] = await Promise.all([
+    ws1.waitForEvent('filechooser'),
+    ws1.locator('#pharm-capture-browse').click(),
+  ]);
+  await fc.setFiles(capturePath);
+  await ws1.locator('#pharm-capture-confirm-wrap').waitFor({ state: 'visible' });
+  assert.equal(await ws1.locator('#pharm-capture-previews').isVisible(), true);
+  await ws1.locator('#pharmacist-reanalyze-btn').click();
+  await ws1.waitForFunction(() => /propre clé API \(BYOK/.test(document.getElementById('ai-panel-status')?.textContent ?? ''));
+  // Remove the capture cleanly before continuing.
+  await ws1.locator('#pharm-capture-previews .capture-remove').first().click();
+  await ws1.locator('#pharm-capture-confirm-wrap').waitFor({ state: 'hidden' });
 
   // Identity alert stays inside #section-tech-intake; the binary Urgent toggle + elapsed timer
   // now sit in the case detail context actions (top right), not in the tech section.
@@ -933,7 +943,6 @@ try {
 
   // Tech "Ajouter des données": plain text note saves locally WITHOUT calling AI ingest.
   await ws1.waitForTimeout(900); // let the debounced lab save settle so note save stays clean
-  await ws1.locator('#tech-capture-dropzone').waitFor({ state: 'visible' });
   const ws1AiBeforeNote = ws1AiRequests.length;
   await ws1.locator('#case-note-input').fill('Température 38,5 °C au comptoir.');
   await ws1.locator('#save-case-note').click();

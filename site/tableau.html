@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261211-clinical">
+  <link rel="stylesheet" href="/intake.css?v=20261211-capture">
   <link rel="stylesheet" href="/vaccination.css?v=20261210-tools">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -627,19 +627,6 @@
                       <label for="case-note-input">Résultats (DSQ, labos, vitaux) ou note clinique</label>
                       <textarea id="case-note-input" rows="2" maxlength="4000" placeholder="ex. TA 138/86, Créatinine 84 µmol/L, HbA1c 7,1 %…"></textarea>
                     </div>
-                    <div id="tech-capture-dropzone" class="capture-dropzone capture-dropzone-compact" tabindex="0">
-                      <div class="capture-dropzone-row">
-                        <span class="capture-dropzone-label">Captures résultats (Ctrl+V ou importer)</span>
-                        <div class="capture-actions">
-                          <button type="button" id="tech-capture-browse" class="secondary compact-btn">Importer image</button>
-                          <input type="file" id="tech-capture-file" accept="image/*" multiple hidden>
-                        </div>
-                      </div>
-                      <span id="tech-capture-hint" class="small muted capture-shortcut-hint">Win + Maj + S puis Ctrl+V · Mac : ⌘ + Maj + 4 puis ⌘+V</span>
-                      <p id="tech-capture-privacy-note" class="small capture-privacy-note">Les captures d’écran ne sont PAS nettoyées automatiquement — rognez ou masquez tout identifiant (nom, DDN, NAM/RAMQ, adresse, téléphone). Analyse d’images réservée aux clés API personnelles (BYOK).</p>
-                      <div id="tech-capture-confirm-wrap" class="capture-crop-confirm-wrap" hidden><label class="inline-check small capture-crop-confirm"><input type="checkbox" id="tech-capture-confirm"> Je confirme que les identifiants patient (nom, DDN, NAM/RAMQ, adresse, téléphone) ont été rognés ou masqués sur ces captures.</label></div>
-                      <div id="tech-capture-previews" class="capture-previews" hidden></div>
-                    </div>
                     <div class="actions">
                       <button type="button" id="save-case-note" class="primary compact-btn">Ajouter</button>
                     </div>
@@ -742,16 +729,19 @@
                         </div>
                         <textarea id="pharmacist-clarification" rows="2" maxlength="2000" placeholder="Conditions, médication DSQ, observations cliniques…"></textarea>
                         <span id="pharmacist-dictate-status" class="small muted" role="status" aria-live="polite"></span>
-                        <div id="pharm-capture-dropzone" class="capture-dropzone capture-dropzone-compact" tabindex="0">
+                        <div id="pharm-capture-dropzone" class="capture-dropzone capture-dropzone-slim" tabindex="0">
                           <div class="capture-dropzone-row">
-                            <span class="capture-dropzone-label">Captures DSQ / labos (Ctrl+V ou importer)</span>
+                            <span class="capture-dropzone-label">Captures DSQ / labos <span class="muted">(Ctrl+V)</span></span>
                             <div class="capture-actions">
                               <button type="button" id="pharm-capture-browse" class="secondary compact-btn">Importer image</button>
+                              <button type="button" id="pharm-capture-info-btn" class="capture-info-btn" aria-expanded="false" aria-controls="pharm-capture-info" aria-label="Raccourcis et confidentialité des captures" title="Raccourcis et confidentialité">i</button>
                               <input type="file" id="pharm-capture-file" accept="image/*" multiple hidden>
                             </div>
                           </div>
-                          <span id="pharm-capture-hint" class="small muted capture-shortcut-hint">Collez vos captures avant d’actualiser l’analyse IA.</span>
-                          <p id="pharm-capture-privacy-note" class="small capture-privacy-note">Les captures d’écran ne sont PAS nettoyées automatiquement — rognez ou masquez tout identifiant (nom, DDN, NAM/RAMQ, adresse, téléphone). Analyse d’images réservée aux clés API personnelles (BYOK).</p>
+                          <div id="pharm-capture-info" class="capture-info-panel" hidden>
+                            <span id="pharm-capture-hint" class="small muted capture-shortcut-hint">Windows : Win + Maj + S puis Ctrl+V dans ce cadre</span>
+                            <p id="pharm-capture-privacy-note" class="small capture-privacy-note">Les captures d’écran ne sont PAS nettoyées automatiquement — rognez ou masquez tout identifiant (nom, DDN, NAM/RAMQ, adresse, téléphone). Analyse d’images réservée aux clés API personnelles (BYOK).</p>
+                          </div>
                           <div id="pharm-capture-confirm-wrap" class="capture-crop-confirm-wrap" hidden><label class="inline-check small capture-crop-confirm"><input type="checkbox" id="pharm-capture-confirm"> Je confirme que les identifiants patient (nom, DDN, NAM/RAMQ, adresse, téléphone) ont été rognés ou masqués sur ces captures.</label></div>
                           <div id="pharm-capture-previews" class="capture-previews" hidden></div>
                         </div>
@@ -2822,7 +2812,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261211-clinical"></script>
+  <script type="module" src="/tableau.js?v=20261211-capture"></script>
   <script type="module" src="/site-lang.js?v=20261219-flow"></script>
 </body>
 </html>

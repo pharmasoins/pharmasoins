@@ -320,6 +320,19 @@ function hasActiveByokKey() {
   return Boolean(getByokHeaders()['x-ps-ai-key']);
 }
 
+function canAnalyzeCaptureImages() {
+  return Boolean(hasActiveByokKey() || lastPublicAiStatus?.managedVisionEnabled === true);
+}
+
+function syncCapturePrivacyUi() {
+  const noteEl = $('pharm-capture-privacy-note');
+  if (!noteEl) return;
+  const suffix = canAnalyzeCaptureImages()
+    ? 'Analyse d’images activée (confirmation de rognage requise).'
+    : 'Analyse d’images réservée aux clés API personnelles (BYOK).';
+  noteEl.textContent = `Les captures d’écran ne sont PAS nettoyées automatiquement — rognez ou masquez tout identifiant (nom, DDN, NAM/RAMQ, adresse, téléphone). ${suffix}`;
+}
+
 function base64UrlEncodeBytes(bytes) {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
@@ -421,6 +434,7 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
     }
   }
   syncAiPrivacyPills({ isByok, provider: cfg.provider, zdrOnly: cfg.zdrOnly });
+  syncCapturePrivacyUi();
   if (poolEl) {
     const poolLabels = Array.isArray(statusData?.fallbackProviders) && statusData.fallbackProviders.length
       ? statusData.fallbackProviders.map((p) => p.label).join(', ')
@@ -596,7 +610,6 @@ let toolboxActiveCategory = 'all';
 const TOOLBOX_LOCAL_KEY = 'ps_local_references_v1';
 const TOOLBOX_FAVORITES_KEY = 'ps_toolbox_favorites_v1';
 const MAX_CAPTURE_IMAGES = 4;
-let techImages = [];
 let pharmImages = [];
 let qrStudioTemplate = 'poster-full';
 let customPosterLabel = '';
@@ -3283,11 +3296,15 @@ function captureHintText() {
 }
 
 function syncCaptureHints() {
-  const hint = captureHintText();
-  for (const id of ['tech-capture-hint', 'pharm-capture-hint']) {
-    const node = $(id);
-    if (node) node.textContent = hint;
-  }
+  const node = $('pharm-capture-hint');
+  if (node) node.textContent = captureHintText();
+}
+
+function isImageFile(file) {
+  return Boolean(file && (
+    String(file.type ?? '').startsWith('image/')
+    || /\.(png|jpe?g|webp|gif|bmp)$/i.test(String(file.name ?? ''))
+  ));
 }
 
 function readFileAsDataUrl(file) {
@@ -3313,7 +3330,7 @@ function loadImageElement(src) {
 }
 
 async function compressImageFile(file, maxSide = 1400, quality = 0.82) {
-  if (!file || !String(file.type ?? '').startsWith('image/')) return null;
+  if (!isImageFile(file)) return null;
   try {
     const dataUrl = await readFileAsDataUrl(file);
     if (!dataUrl || !dataUrl.startsWith('data:image/')) return null;
@@ -3326,30 +3343,38 @@ async function compressImageFile(file, maxSide = 1400, quality = 0.82) {
     canvas.width = Math.max(1, Math.round(width * scale));
     canvas.height = Math.max(1, Math.round(height * scale));
     const ctx = canvas.getContext?.('2d');
-    if (!ctx) return null;
+    if (!ctx) return dataUrl.length <= 2_000_000 ? dataUrl : null;
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL?.('image/jpeg', quality) || null;
+    const encoded = canvas.toDataURL?.('image/jpeg', quality);
+    if (encoded) return encoded;
+    return dataUrl.length <= 2_000_000 ? dataUrl : null;
   } catch {
     return null;
   }
 }
 
-function captureImagesFor(key) {
-  return key === 'pharm' ? pharmImages : techImages;
+function captureImagesFor(_key) {
+  return pharmImages;
 }
 
-function setCaptureImages(key, images) {
-  if (key === 'pharm') pharmImages = images;
-  else techImages = images;
+function setCaptureImages(_key, images) {
+  pharmImages = images;
 }
 
-function clearCaptureImages(key) {
+function clearCaptureImages(key = 'pharm') {
   setCaptureImages(key, []);
   renderCapturePreviews(key);
 }
 
-function renderCapturePreviews(key) {
-  const host = $(key === 'pharm' ? 'pharm-capture-previews' : 'tech-capture-previews');
+function resetCaptureInfoPanel() {
+  const panel = $('pharm-capture-info');
+  const btn = $('pharm-capture-info-btn');
+  if (panel) panel.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function renderCapturePreviews(key = 'pharm') {
+  const host = $('pharm-capture-previews');
   if (!host) return;
   host.replaceChildren();
   const images = captureImagesFor(key);
@@ -3361,67 +3386,101 @@ function renderCapturePreviews(key) {
     const remove = el('button', 'capture-remove', '×');
     remove.type = 'button';
     remove.setAttribute('aria-label', `Retirer la capture ${index + 1}`);
-    remove.addEventListener('click', () => {
+    remove.addEventListener('click', (event) => {
+      event.stopPropagation();
       const next = captureImagesFor(key).slice();
       next.splice(index, 1);
       setCaptureImages(key, next);
       renderCapturePreviews(key);
+      if (!next.length && /capture/i.test($('pharmacist-dictate-status')?.textContent ?? '')) {
+        text('pharmacist-dictate-status', '');
+      }
     });
     figure.append(img, remove);
     host.append(figure);
   });
-  const confirm = $(key === 'pharm' ? 'pharm-capture-confirm' : 'tech-capture-confirm');
+  const confirm = $('pharm-capture-confirm');
   if (confirm) confirm.checked = false;
-  const confirmWrap = $(key === 'pharm' ? 'pharm-capture-confirm-wrap' : 'tech-capture-confirm-wrap');
+  const confirmWrap = $('pharm-capture-confirm-wrap');
   if (confirmWrap) confirmWrap.hidden = images.length === 0;
   host.hidden = images.length === 0;
 }
 
 async function addCaptureFiles(key, files) {
-  const incoming = [...(files ?? [])].filter((file) => String(file?.type ?? '').startsWith('image/'));
-  if (!incoming.length) return;
+  const rawList = [...(files ?? [])];
+  if (!rawList.length) return;
+  const incoming = rawList.filter(isImageFile);
+  if (!incoming.length) {
+    text('pharmacist-dictate-status', 'Format non pris en charge (PNG, JPG ou WebP uniquement).');
+    return;
+  }
   const current = captureImagesFor(key).slice();
   const room = Math.max(0, MAX_CAPTURE_IMAGES - current.length);
   if (!room) {
-    text(key === 'pharm' ? 'pharmacist-dictate-status' : 'tech-message', `Maximum ${MAX_CAPTURE_IMAGES} captures par zone.`);
+    text('pharmacist-dictate-status', `Maximum ${MAX_CAPTURE_IMAGES} captures par zone.`);
     return;
   }
   let failed = 0;
+  let added = 0;
   for (const file of incoming.slice(0, room)) {
     const dataUrl = await compressImageFile(file);
-    if (dataUrl) current.push(dataUrl);
-    else failed += 1;
+    if (dataUrl) {
+      current.push(dataUrl);
+      added += 1;
+    } else {
+      failed += 1;
+    }
   }
   setCaptureImages(key, current.slice(0, MAX_CAPTURE_IMAGES));
   renderCapturePreviews(key);
   if (incoming.length > room) {
-    text(key === 'pharm' ? 'pharmacist-dictate-status' : 'tech-message', `Maximum ${MAX_CAPTURE_IMAGES} captures par zone.`);
+    text('pharmacist-dictate-status', `Maximum ${MAX_CAPTURE_IMAGES} captures par zone.`);
   } else if (failed) {
-    text(key === 'pharm' ? 'pharmacist-dictate-status' : 'tech-message', 'Une capture n’a pas pu être importée.');
+    text('pharmacist-dictate-status', 'Une capture n’a pas pu être importée.');
+  } else if (added > 0) {
+    text('pharmacist-dictate-status', `${current.length} capture(s) prête(s) — cochez la confirmation puis cliquez sur « Actualiser IA ».`);
   }
 }
 
-function bindCaptureDropzone({ key, dropzoneId, browseId, fileId, previewsId, hintId, pasteTargetIds = [] }) {
+function bindCaptureDropzone({ key, dropzoneId, browseId, fileId, previewsId, hintId, infoBtnId, infoPanelId, pasteTargetIds = [] }) {
   syncCaptureHints();
   const hint = $(hintId);
   if (hint) hint.textContent = captureHintText();
   const zone = $(dropzoneId);
   const browse = $(browseId);
   const fileInput = $(fileId);
+  const infoBtn = $(infoBtnId);
+  const infoPanel = $(infoPanelId);
   if (previewsId) renderCapturePreviews(key);
   if (browse && fileInput && !browse.dataset.captureBound) {
     browse.dataset.captureBound = '1';
-    browse.addEventListener('click', () => fileInput.click?.());
+    browse.addEventListener('click', (event) => {
+      event.stopPropagation();
+      fileInput.click?.();
+    });
+  }
+  if (infoBtn && infoPanel && !infoBtn.dataset.captureBound) {
+    infoBtn.dataset.captureBound = '1';
+    infoBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      infoPanel.hidden = !infoPanel.hidden;
+      infoBtn.setAttribute('aria-expanded', String(!infoPanel.hidden));
+    });
   }
   if (fileInput && !fileInput.dataset.captureBound) {
     fileInput.dataset.captureBound = '1';
     fileInput.addEventListener('change', () => {
-      void addCaptureFiles(key, fileInput.files);
+      const picked = Array.from(fileInput.files ?? []);
       fileInput.value = '';
+      void addCaptureFiles(key, picked);
     });
   }
   if (zone && !zone.dataset.captureBound) {
     zone.dataset.captureBound = '1';
+    zone.addEventListener('click', (event) => {
+      if (event.target?.closest?.('button, input, label, .capture-info-panel, .capture-previews, .capture-crop-confirm-wrap')) return;
+      fileInput?.click?.();
+    });
     zone.addEventListener('dragover', (event) => {
       event.preventDefault?.();
       zone.classList?.add('is-dragover');
@@ -3452,23 +3511,17 @@ function bindCaptureDropzone({ key, dropzoneId, browseId, fileId, previewsId, hi
 
 function bindAllCaptureZones() {
   bindCaptureDropzone({
-    key: 'tech',
-    dropzoneId: 'tech-capture-dropzone',
-    browseId: 'tech-capture-browse',
-    fileId: 'tech-capture-file',
-    previewsId: 'tech-capture-previews',
-    hintId: 'tech-capture-hint',
-    pasteTargetIds: ['tech-capture-dropzone', 'case-note-input'],
-  });
-  bindCaptureDropzone({
     key: 'pharm',
     dropzoneId: 'pharm-capture-dropzone',
     browseId: 'pharm-capture-browse',
     fileId: 'pharm-capture-file',
     previewsId: 'pharm-capture-previews',
     hintId: 'pharm-capture-hint',
+    infoBtnId: 'pharm-capture-info-btn',
+    infoPanelId: 'pharm-capture-info',
     pasteTargetIds: ['pharm-capture-dropzone', 'pharmacist-clarification'],
   });
+  syncCapturePrivacyUi();
 }
 
 function toFiniteNumber(value) {
@@ -3662,72 +3715,22 @@ async function persistCaseNote(note) {
 async function ingestCaseData() {
   if (!selected || !selectedCase) return result('Choisissez une consultation.', true);
   const note = $('case-note-input')?.value.trim() ?? '';
-  const images = techImages.slice();
   const statusId = $('tech-ingest-status') ? 'tech-ingest-status' : 'tech-message';
-  if (!note && !images.length) return text(statusId, 'Ajoutez du texte ou une capture avant d’envoyer.');
+  if (!note) return text(statusId, 'Ajoutez du texte avant d’envoyer.');
   const caseId = selected;
   const openSeq = caseOpenSeq;
-  if (images.length === 0) {
-    const saved = await persistCaseNote(note);
-    if (selected !== caseId || openSeq !== caseOpenSeq) return;
-    if (saved?.ok) {
-      if ($('case-note-input')) $('case-note-input').value = '';
-      renderTechValidationAlerts(selectedCase);
-      syncTechComplementsDetails(selectedCase);
-      renderCalcScores(selectedCase);
-      renderMetricsPreview(selectedCase);
-      text(statusId, 'Note enregistrée.');
-    } else {
-      text(statusId, 'Enregistrement impossible.');
-    }
-    return;
-  }
-  if (!hasActiveByokKey()) {
-    return text(statusId, 'L’analyse d’images exige votre propre clé API (BYOK, ex. OpenRouter ZDR) dans Paramètres → IA. Retirez les captures ou configurez votre clé.');
-  }
-  if (!$('tech-capture-confirm')?.checked) {
-    $('tech-capture-confirm')?.focus?.();
-    return text(statusId, 'Cochez la confirmation que les identifiants patient ont été rognés ou masqués sur chaque capture.');
-  }
-  text(statusId, 'Analyse des données en cours…');
-  const reply = await callZeroPiiAssist('ingest-data', {
-    role: 'tech',
-    text: note,
-    images,
-    ...(images.length > 0 ? { imagesDeidentifiedConfirmed: true } : {}),
-  }, selectedCase, { signal: activeCaseAbortController?.signal });
+  const saved = await persistCaseNote(note);
   if (selected !== caseId || openSeq !== caseOpenSeq) return;
-  if (!reply?.ok) {
-    // Preserve the previous plain-note behaviour when the AI ingestion endpoint is unavailable.
-    if (note) {
-      const saved = await persistCaseNote(note);
-      if (selected !== caseId || openSeq !== caseOpenSeq) return;
-      if (saved?.ok) {
-        if ($('case-note-input')) $('case-note-input').value = '';
-        clearCaptureImages('tech');
-        text(statusId, 'Note ajoutée.');
-      }
-    } else {
-      text(statusId, 'Analyse indisponible.');
-    }
-    return;
+  if (saved?.ok) {
+    if ($('case-note-input')) $('case-note-input').value = '';
+    renderTechValidationAlerts(selectedCase);
+    syncTechComplementsDetails(selectedCase);
+    renderCalcScores(selectedCase);
+    renderMetricsPreview(selectedCase);
+    text(statusId, 'Note enregistrée.');
+  } else {
+    text(statusId, 'Enregistrement impossible.');
   }
-  const summary = String(reply.summaryNote ?? '').trim();
-  if (summary) await persistCaseNote(summary);
-  if (selected !== caseId || openSeq !== caseOpenSeq) return;
-  if (note && !summary) await persistCaseNote(note);
-  if (selected !== caseId || openSeq !== caseOpenSeq) return;
-  await applyAiExtractedClinical(reply, statusId, caseId, openSeq);
-  if (selected !== caseId || openSeq !== caseOpenSeq) return;
-  if ($('case-note-input')) $('case-note-input').value = '';
-  clearCaptureImages('tech');
-  renderVitals(Array.isArray(selectedCase?.clinical?.vitals) ? selectedCase.clinical.vitals : []);
-  renderLabs(Array.isArray(selectedCase?.clinical?.labs) ? selectedCase.clinical.labs : []);
-  renderCalcScores(selectedCase);
-  renderTechValidationAlerts(selectedCase);
-  syncTechComplementsDetails(selectedCase);
-  text(statusId, 'Données ajoutées — cliquez sur « Actualiser IA » si besoin.');
-  result('Données cliniques ajoutées.');
 }
 
 async function saveEvaluation() {
@@ -5141,9 +5144,9 @@ function resetCaseAiAndTransientUi({ clearCaptures = true } = {}) {
     if ($(btnId)) $(btnId).disabled = false;
   }
   if (clearCaptures) {
-    clearCaptureImages('tech');
     clearCaptureImages('pharm');
   }
+  resetCaptureInfoPanel();
 }
 
 function syncPatientSummaryBadge(reply = selectedCase) {
@@ -5803,7 +5806,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
     : {};
   const images = pharmImages.slice();
   if (images.length > 0) {
-    if (!hasActiveByokKey()) {
+    if (!canAnalyzeCaptureImages()) {
       text('ai-panel-status', 'L’analyse d’images exige votre propre clé API (BYOK, ex. OpenRouter ZDR) dans Paramètres → IA. Retirez les captures ou configurez votre clé.');
       return;
     }
@@ -5872,9 +5875,18 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
     return;
   }
   text('ai-panel-status', '');
-  const applied = await applyAiExtractedClinical(reply, 'ai-panel-status', caseId, openSeq);
+  await applyAiExtractedClinical(reply, 'ai-panel-status', caseId, openSeq);
   if (selected !== caseId || seq !== currentAiRequestSeq || openSeq !== caseOpenSeq) return;
-  if (applied && images.length) clearCaptureImages('pharm');
+  if (images.length && !reply.visionBlocked) {
+    clearCaptureImages('pharm');
+    if (/capture/i.test($('pharmacist-dictate-status')?.textContent ?? '')) {
+      text('pharmacist-dictate-status', '');
+    }
+  } else if (reply.visionBlocked) {
+    text('ai-panel-status', reply.visionBlockedReason === 'vision-byok-required'
+      ? 'L’analyse d’images exige votre propre clé API (BYOK) dans Paramètres → IA.'
+      : 'Confirmez le rognage des identifiants patient avant d’analyser les captures.');
+  }
   const finalFp = caseAnalysisFingerprint(selectedCase, tr);
   caseAnalysisCache.set(caseId, {
     caseId,
@@ -8324,8 +8336,8 @@ function clearSensitiveDashboardDom() {
   if ($('suivis-import-confirm')) $('suivis-import-confirm').hidden = true;
   $('assisted-form')?.reset?.();
   $('quick-form')?.reset?.();
-  clearCaptureImages('tech');
   clearCaptureImages('pharm');
+  resetCaptureInfoPanel();
   if ($('case-detail')) {
     $('case-detail').hidden = true;
     for (const field of $('case-detail').querySelectorAll?.('input, textarea') ?? []) {

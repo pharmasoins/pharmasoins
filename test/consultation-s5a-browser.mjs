@@ -371,7 +371,7 @@ try {
 
   // Section 2 (Tech / ATP): #save-case-note reads "Ajouter" and saves plain text WITHOUT calling AI ingest.
   assert.equal((await signin.locator('#save-case-note').innerText()).trim(), 'Ajouter');
-  await signin.locator('#tech-capture-dropzone').waitFor({ state: 'visible' });
+  assert.equal(await signin.locator('#tech-capture-dropzone').count(), 0);
   const aiReqCountBeforeNote = signinAiRequests.length;
   await signin.locator('#case-note-input').fill('Patient signale céphalée légère au comptoir.');
   await signin.locator('#save-case-note').click();
