@@ -1,7 +1,9 @@
 # Release note template
 
-Copy this file to `docs/releases/YYYY-MM-DD.md`, fill every section, link it from
-[`docs/README.md`](../README.md), and publish the same text as a GitHub Release on the deployed commit.
+Copy this file to `docs/releases/YYYY-MM-DD.md` (or `YYYY-MM-DD-N.md` when publishing multiple releases
+on the same calendar date — always use the actual Quebec calendar date, never a future date),
+fill every section, link it from [`docs/README.md`](../README.md), and publish the same text as
+a GitHub Release (`vYYYY.MM.DD` or `vYYYY.MM.DD.N`) on the deployed commit.
 
 - **Release date:**
 - **Branch:** `release/next` → `main`

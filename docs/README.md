@@ -65,16 +65,18 @@ commits, user-facing changes, operational requirements, verification, known limi
 Start from [`releases/TEMPLATE.md`](releases/TEMPLATE.md); the requirement is recorded in
 [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
-- [`releases/2026-12-10.md`](releases/2026-12-10.md) — dashboard/toolbox fixes, sync performance, chronic guidelines
-- [`releases/2026-12-11.md`](releases/2026-12-11.md) — zero-knowledge patient status back-channel for local-first receipts
-- [`releases/2026-12-12.md`](releases/2026-12-12.md) — photo-sized submissions and access-code UX
-- [`releases/2026-12-13.md`](releases/2026-12-13.md) — word access code, resume tracking, authenticated sends
-- [`releases/2026-12-14.md`](releases/2026-12-14.md) — live `PublicInboxHub` DO WebSocket hibernation activation & hardening
-- [`releases/2026-12-15.md`](releases/2026-12-15.md) — vector SVG QR printing fix, consolidated waiting-room poster UI & upgraded templates
-- [`releases/2026-12-16.md`](releases/2026-12-16.md) — legacy Réclamacie suivis import, Rx-only scheduling & follow-up identity editor
-- [`releases/2026-12-17.md`](releases/2026-12-17.md) — compact scrollable Horaire sidebar, Importation tab, 1-click reopen & SMS sender resolution
-- [`releases/2026-12-18.md`](releases/2026-12-18.md) — Telnyx HTTP 409 sender resolution & unified QR / direct-link button
-- [`releases/2026-12-19.md`](releases/2026-12-19.md) — dossier accordion flow, minimized Laboratoires tab & permanent consultation deletion
+- [`releases/2026-12-08-1.md`](releases/2026-12-08-1.md) — dashboard/toolbox fixes, sync performance, chronic guidelines
+- [`releases/2026-12-08-2.md`](releases/2026-12-08-2.md) — zero-knowledge patient status back-channel for local-first receipts
+- [`releases/2026-12-09-1.md`](releases/2026-12-09-1.md) — photo-sized submissions and access-code UX
+- [`releases/2026-12-09-2.md`](releases/2026-12-09-2.md) — word access code, resume tracking, authenticated sends
+- [`releases/2026-12-09-3.md`](releases/2026-12-09-3.md) — live `PublicInboxHub` DO WebSocket hibernation activation & hardening
+- [`releases/2026-12-09-4.md`](releases/2026-12-09-4.md) — vector SVG QR printing fix, consolidated waiting-room poster UI & upgraded templates
+- [`releases/2026-12-09-5.md`](releases/2026-12-09-5.md) — legacy Réclamacie suivis import, Rx-only scheduling & follow-up identity editor
+- [`releases/2026-12-09-6.md`](releases/2026-12-09-6.md) — compact scrollable Horaire sidebar, Importation tab, 1-click reopen & SMS sender resolution
+- [`releases/2026-12-09-7.md`](releases/2026-12-09-7.md) — Telnyx HTTP 409 sender resolution & unified QR / direct-link button
+- [`releases/2026-12-09-8.md`](releases/2026-12-09-8.md) — dossier accordion flow, minimized Laboratoires tab & permanent consultation deletion
+- [`releases/2026-12-10.md`](releases/2026-12-10.md) — PIQ vaccination & travel health catalogs, D1 usage counters, multilingual AI/MCP RAG & Traiter workflow
+- [`releases/2026-12-11.md`](releases/2026-12-11.md) — concise SOAP-S summary, Tech-confirmed AI workflow, Paramètres note styles, Print/PDF, Suivi & live QR sync
 
 ## Archive
 

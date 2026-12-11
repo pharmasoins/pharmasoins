@@ -64,12 +64,15 @@ npm run preview:8795  # prévisualisation locale (données synthétiques)
 
 Toute mise en production sur `main` — version ou correctif — doit inclure une note de version.
 
-1. Copier [`docs/releases/TEMPLATE.md`](docs/releases/TEMPLATE.md) vers `docs/releases/AAAA-MM-JJ.md`.
+1. Copier [`docs/releases/TEMPLATE.md`](docs/releases/TEMPLATE.md) vers `docs/releases/AAAA-MM-JJ.md`
+   (ou `AAAA-MM-JJ-N.md` s’il y a plusieurs déploiements le même jour — toujours selon la date
+   civile réelle au Québec, sans jamais incrémenter vers une date future).
 2. Remplir les commits, les changements visibles, les notes d’exploitation, les vérifications, les
    limites connues et la procédure de rollback.
 3. Ajouter le lien dans la section **Releases** de [`docs/README.md`](docs/README.md).
 4. Publier la même note dans une GitHub Release sur le commit déployé, par exemple
-   `gh release create vAAAA.MM.JJ --target <sha> --notes-file docs/releases/AAAA-MM-JJ.md`.
+   `gh release create vAAAA.MM.JJ --target <sha> --notes-file docs/releases/AAAA-MM-JJ.md`
+   (ou `vAAAA.MM.JJ.N` pour un déploiement supplémentaire le même jour).
 5. Vérifier le site en direct après le déploiement et consigner le résultat dans la note.
 
 Ne jamais inclure de secret, de jeton, de donnée patient réelle ou de configuration locale dans une
