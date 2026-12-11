@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261220-don">
+  <link rel="stylesheet" href="/intake.css?v=20261211-clinical">
   <link rel="stylesheet" href="/vaccination.css?v=20261210-tools">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -517,16 +517,6 @@
                     <ul id="tech-missing-list" class="tech-missing-chips" hidden></ul>
                   </div>
 
-                  <div id="tech-ai-guidance" class="tech-ai-guidance" hidden>
-                    <div class="tech-ai-guidance-head">
-                      <strong>Suggestion IA (Tech / ATP)</strong>
-                      <button type="button" id="tech-ai-refresh-btn" class="secondary compact-btn">Actualiser</button>
-                    </div>
-                    <p id="tech-ai-guidance-summary" class="small"></p>
-                    <ul id="tech-ai-guidance-chips" class="tech-ai-chips" hidden></ul>
-                    <p id="tech-ai-guidance-rationale" class="small muted"></p>
-                  </div>
-
                   <details id="tech-complements-details" class="details-compact collecte-card" open>
                     <summary id="tech-complements-summary">Collecte de données (à compléter)</summary>
                     <div id="tech-collecte-tabs" class="collecte-tabs" role="tablist" aria-label="Onglets de collecte de données">
@@ -651,7 +641,7 @@
                       <div id="tech-capture-previews" class="capture-previews" hidden></div>
                     </div>
                     <div class="actions">
-                      <button type="button" id="save-case-note" class="primary compact-btn">Ajouter (IA)</button>
+                      <button type="button" id="save-case-note" class="primary compact-btn">Ajouter</button>
                     </div>
                     <p id="tech-ingest-status" class="status small" role="status" aria-live="polite"></p>
                   </div>
@@ -707,76 +697,6 @@
                       </div>
                       <div id="ai-scores-box" class="ai-scores-box" hidden></div>
                     </div>
-
-                    <div id="ai-claimability-box" class="ai-claimability-box" hidden>
-                      <div class="ai-claimability-head">
-                        <span id="ai-claimability-status-pill" class="claimability-pill" data-claim-status="verify-criteria"></span>
-                        <strong id="ai-claimability-rule"></strong>
-                      </div>
-                      <p id="ai-claimability-rationale" class="small"></p>
-                      <ul id="ai-claimability-conditions" class="ai-claimability-conditions" hidden></ul>
-                      <p id="ai-claimability-disclaimer" class="small muted"></p>
-                    </div>
-
-                    <div class="field pharmacist-clarification-box">
-                      <div class="eval-label-row">
-                        <label for="pharmacist-clarification">Précisions cliniques (DSQ, examens)</label>
-                        <div class="actions">
-                          <button type="button" id="pharmacist-dictate-btn" class="secondary compact-btn">Dicter</button>
-                          <button type="button" id="pharmacist-reanalyze-btn" class="secondary compact-btn" title="Met à jour l’analyse, la note SOAP et le résumé patient avec vos précisions">Actualiser IA</button>
-                        </div>
-                      </div>
-                      <textarea id="pharmacist-clarification" rows="2" maxlength="2000" placeholder="Conditions, médication DSQ, observations cliniques…"></textarea>
-                      <span id="pharmacist-dictate-status" class="small muted" role="status" aria-live="polite"></span>
-                      <div id="pharm-capture-dropzone" class="capture-dropzone capture-dropzone-compact" tabindex="0">
-                        <div class="capture-dropzone-row">
-                          <span class="capture-dropzone-label">Captures DSQ / labos (Ctrl+V ou importer)</span>
-                          <div class="capture-actions">
-                            <button type="button" id="pharm-capture-browse" class="secondary compact-btn">Importer image</button>
-                            <input type="file" id="pharm-capture-file" accept="image/*" multiple hidden>
-                          </div>
-                        </div>
-                        <span id="pharm-capture-hint" class="small muted capture-shortcut-hint">Collez vos captures avant d’actualiser l’analyse IA.</span>
-                        <p id="pharm-capture-privacy-note" class="small capture-privacy-note">Les captures d’écran ne sont PAS nettoyées automatiquement — rognez ou masquez tout identifiant (nom, DDN, NAM/RAMQ, adresse, téléphone). Analyse d’images réservée aux clés API personnelles (BYOK).</p>
-                        <div id="pharm-capture-confirm-wrap" class="capture-crop-confirm-wrap" hidden><label class="inline-check small capture-crop-confirm"><input type="checkbox" id="pharm-capture-confirm"> Je confirme que les identifiants patient (nom, DDN, NAM/RAMQ, adresse, téléphone) ont été rognés ou masqués sur ces captures.</label></div>
-                        <div id="pharm-capture-previews" class="capture-previews" hidden></div>
-                      </div>
-                    </div>
-
-                    <div id="ai-dkg-sources-box" class="ai-dkg-sources-box" hidden>
-                      <div class="ai-dkg-sources-head">
-                        <span id="ai-dkg-sources-label" class="ai-ref-label">Pharmasoins MCP · DKG clinique</span>
-                        <span id="ai-dkg-sources-badge" class="small muted"></span>
-                      </div>
-                      <ul id="ai-dkg-sources-list" class="ai-dkg-chips"></ul>
-                    </div>
-
-                    <div id="ai-references-card" class="ai-references-strip" hidden>
-                      <span class="ai-ref-label">Références</span>
-                      <ul id="ai-references-list" class="ai-ref-chips"></ul>
-                    </div>
-
-                    <details id="ai-explainer-details" class="clinixio-details ai-explainer-details" hidden>
-                      <summary>Raisonnement IA</summary>
-                      <div class="ai-explainer-body">
-                        <h6>Faits cliniques utilisés</h6>
-                        <ul id="ai-facts-list"></ul>
-                        <h6>Étapes d’analyse</h6>
-                        <ol id="ai-reasoning-list"></ol>
-                        <div id="ai-missing-wrap" hidden>
-                          <h6>Données à confirmer</h6>
-                          <ul id="ai-missing-list"></ul>
-                        </div>
-                        <p id="ai-disclaimer" class="small muted"></p>
-                      </div>
-                    </details>
-                    <div id="ai-engine-meta" class="ai-engine-meta" hidden>
-                      <div class="ai-engine-meta-info">
-                        <span class="ai-engine-meta-dot" aria-hidden="true"></span>
-                        <span id="ai-engine-meta-text" class="ai-engine-meta-text small"></span>
-                      </div>
-                      <button type="button" id="ai-open-settings-btn" class="ghost compact-btn">Paramètres IA</button>
-                    </div>
                   </section>
 
                   <div id="calc-scores-wrap" class="calc-scores-wrap" hidden>
@@ -784,30 +704,77 @@
                     <div class="calc-kpi-grid" id="calc-scores-grid"></div>
                   </div>
 
-                  <div class="field structured-note-box">
-                    <div class="eval-label-row">
-                      <label for="eval-assessment">Note clinique (SOAP par défaut)</label>
-                      <div class="eval-ai-toolbar">
-                        <button type="button" id="eval-ai-generate-btn" class="primary compact-btn">Générer SOAP + résumé (IA)</button>
-                        <div id="eval-template-bar" class="eval-template-bar" role="group" aria-label="Modèles de note clinique">
-                          <button type="button" class="chip template-chip" data-eval-template="soap" aria-pressed="true">SOAP</button>
-                          <button type="button" class="chip template-chip" data-eval-template="plan-de-soins" aria-pressed="false">Plan de soins</button>
-                          <button type="button" class="chip template-chip" data-eval-template="dap" aria-pressed="false">DAP</button>
-                          <button type="button" class="chip template-chip" data-eval-template="condition-mineure" aria-pressed="false">Condition mineure</button>
-                          <button type="button" class="chip template-chip" data-eval-template="ajustement" aria-pressed="false">Ajustement</button>
+                  <div class="pharm-plan-grid">
+                    <div class="pharm-plan-main">
+                      <div class="field structured-note-box">
+                        <div class="eval-label-row">
+                          <label for="eval-assessment">Note clinique</label>
+                          <div class="eval-ai-toolbar">
+                            <button type="button" id="eval-ai-generate-btn" class="primary compact-btn">Générer note + résumé (IA)</button>
+                            <div id="eval-template-bar" class="eval-template-bar" role="group" aria-label="Modèles de note clinique">
+                              <button type="button" class="chip template-chip" data-eval-template="soap" aria-pressed="true">SOAP</button>
+                              <button type="button" class="chip template-chip" data-eval-template="soapier" aria-pressed="false">SOAPIER</button>
+                              <button type="button" class="chip template-chip" data-eval-template="plan-de-soins" aria-pressed="false">Plan de soins</button>
+                              <button type="button" class="chip template-chip" data-eval-template="dap" aria-pressed="false">DAP</button>
+                              <button type="button" class="chip template-chip" data-eval-template="condition-mineure" aria-pressed="false">Condition mineure</button>
+                              <button type="button" class="chip template-chip" data-eval-template="ajustement" aria-pressed="false">Ajustement</button>
+                            </div>
+                          </div>
+                        </div>
+                        <div id="eval-template-confirm" class="eval-template-confirm" hidden>
+                          <span>La note contient déjà du texte.</span>
+                          <button type="button" id="eval-tpl-replace" class="secondary compact-btn">Remplacer</button>
+                          <button type="button" id="eval-tpl-append" class="secondary compact-btn">Ajouter</button>
+                          <button type="button" id="eval-tpl-cancel" class="ghost compact-btn">Annuler</button>
+                        </div>
+                        <textarea id="eval-assessment" rows="10" maxlength="6000"></textarea>
+                      </div>
+
+                      <p class="status" id="eval-message" role="status" aria-live="polite"></p>
+
+                      <div class="field pharmacist-clarification-box">
+                        <div class="eval-label-row">
+                          <label for="pharmacist-clarification">Précisions cliniques (DSQ, examens)</label>
+                          <div class="actions">
+                            <button type="button" id="pharmacist-dictate-btn" class="secondary compact-btn">Dicter</button>
+                            <button type="button" id="pharmacist-reanalyze-btn" class="secondary compact-btn" title="Met à jour l’analyse, la note clinique et le résumé patient avec vos précisions">Actualiser IA</button>
+                          </div>
+                        </div>
+                        <textarea id="pharmacist-clarification" rows="2" maxlength="2000" placeholder="Conditions, médication DSQ, observations cliniques…"></textarea>
+                        <span id="pharmacist-dictate-status" class="small muted" role="status" aria-live="polite"></span>
+                        <div id="pharm-capture-dropzone" class="capture-dropzone capture-dropzone-compact" tabindex="0">
+                          <div class="capture-dropzone-row">
+                            <span class="capture-dropzone-label">Captures DSQ / labos (Ctrl+V ou importer)</span>
+                            <div class="capture-actions">
+                              <button type="button" id="pharm-capture-browse" class="secondary compact-btn">Importer image</button>
+                              <input type="file" id="pharm-capture-file" accept="image/*" multiple hidden>
+                            </div>
+                          </div>
+                          <span id="pharm-capture-hint" class="small muted capture-shortcut-hint">Collez vos captures avant d’actualiser l’analyse IA.</span>
+                          <p id="pharm-capture-privacy-note" class="small capture-privacy-note">Les captures d’écran ne sont PAS nettoyées automatiquement — rognez ou masquez tout identifiant (nom, DDN, NAM/RAMQ, adresse, téléphone). Analyse d’images réservée aux clés API personnelles (BYOK).</p>
+                          <div id="pharm-capture-confirm-wrap" class="capture-crop-confirm-wrap" hidden><label class="inline-check small capture-crop-confirm"><input type="checkbox" id="pharm-capture-confirm"> Je confirme que les identifiants patient (nom, DDN, NAM/RAMQ, adresse, téléphone) ont été rognés ou masqués sur ces captures.</label></div>
+                          <div id="pharm-capture-previews" class="capture-previews" hidden></div>
                         </div>
                       </div>
                     </div>
-                    <div id="eval-template-confirm" class="eval-template-confirm" hidden>
-                      <span>La note contient déjà du texte.</span>
-                      <button type="button" id="eval-tpl-replace" class="secondary compact-btn">Remplacer</button>
-                      <button type="button" id="eval-tpl-append" class="secondary compact-btn">Ajouter</button>
-                      <button type="button" id="eval-tpl-cancel" class="ghost compact-btn">Annuler</button>
-                    </div>
-                    <textarea id="eval-assessment" rows="10" maxlength="6000"></textarea>
-                  </div>
 
-                  <p class="status" id="eval-message" role="status" aria-live="polite"></p>
+                    <aside class="pharm-plan-side">
+                      <div id="ai-claimability-box" class="ai-claimability-box" hidden>
+                        <div class="ai-claimability-head">
+                          <span id="ai-claimability-status-pill" class="claimability-pill" data-claim-status="verify-criteria"></span>
+                          <strong id="ai-claimability-rule"></strong>
+                        </div>
+                        <p id="ai-claimability-rationale" class="small"></p>
+                        <ul id="ai-claimability-conditions" class="ai-claimability-conditions" hidden></ul>
+                        <p id="ai-claimability-disclaimer" class="small muted"></p>
+                      </div>
+
+                      <div id="ai-references-card" class="ai-references-strip" hidden>
+                        <span class="ai-ref-label">Références</span>
+                        <ul id="ai-references-list" class="ai-ref-chips"></ul>
+                      </div>
+                    </aside>
+                  </div>
 
                   <div id="intervention-block" class="intervention-subsection">
                     <input type="hidden" id="intervention-act" value="consultation">
@@ -836,15 +803,34 @@
                       <button type="button" id="copy-local-btn" class="secondary">Copier la note</button>
                       <button type="button" id="copy-ai-btn" class="secondary">Copier (anonyme)</button>
                       <button type="button" id="print-case-btn" class="secondary">Imprimer</button>
+                      <button type="button" id="export-case-pdf-btn" class="secondary">Enregistrer en PDF</button>
+                      <button type="button" id="ai-preview-btn" class="secondary">Aperçu dépersonnalisé</button>
                       <button type="button" id="email-summary-btn" class="secondary">Courriel patient</button>
                     </div>
 
                     <p class="status" id="intervention-message" role="status" aria-live="polite"></p>
-                    <details class="details-card" id="ai-preview-details">
-                      <summary>Aperçu dépersonnalisé</summary>
-                      <pre class="preview-text" id="ai-brief-preview"></pre>
-                    </details>
                     <button type="button" id="eval-save-btn" class="primary" hidden>Enregistrer l’évaluation</button>
+                  </div>
+
+                  <div id="ai-engine-meta" class="ai-footer-bar" hidden>
+                    <details id="ai-explainer-details" class="clinixio-details ai-explainer-details ai-explainer-inline" hidden>
+                      <summary>
+                        <span>Raisonnement IA</span>
+                        <span id="ai-engine-meta-text" class="ai-engine-meta-text small muted"></span>
+                      </summary>
+                      <div class="ai-explainer-body">
+                        <h6>Faits cliniques utilisés</h6>
+                        <ul id="ai-facts-list"></ul>
+                        <h6>Étapes d’analyse</h6>
+                        <ol id="ai-reasoning-list"></ol>
+                        <div id="ai-missing-wrap" hidden>
+                          <h6>Données à confirmer</h6>
+                          <ul id="ai-missing-list"></ul>
+                        </div>
+                        <p id="ai-disclaimer" class="small muted"></p>
+                      </div>
+                    </details>
+                    <button type="button" id="ai-open-settings-btn" class="ghost compact-btn ai-footer-settings-btn">Paramètres IA</button>
                   </div>
                     </div>
                   </div>
@@ -866,20 +852,20 @@
                   </h4>
                   <div class="dossier-section-collapse">
                     <div class="dossier-section-body" id="section-followups-body">
-                  <div class="field">
-                    <label for="case-fu-nl-input">Instructions de suivi (IA)</label>
-                    <textarea id="case-fu-nl-input" rows="2" maxlength="600" placeholder="ex. : suivi TA aux mois (2x) et prise de sang dans 8 sem."></textarea>
-                  </div>
-                  <div class="actions">
-                    <button type="button" id="case-fu-ai-plan-btn" class="primary">Planifier (IA)</button>
-                    <button type="button" id="followup-ai-suggest-btn" class="secondary">Suggérer (IA)</button>
-                    <button type="button" id="no-followup-btn" class="secondary">Aucun suivi</button>
-                  </div>
-                  <div id="followup-ai-box" class="followup-ai-box" hidden>
+                  <div id="followup-ai-box" class="followup-ai-box">
+                    <div class="followup-ai-head">
+                      <strong>Suivi recommandé</strong>
+                      <button type="button" id="followup-ai-edit-btn" class="ghost icon-btn followup-edit-btn" aria-label="Modifier les instructions de suivi" title="Modifier les instructions de suivi" aria-expanded="false">✎</button>
+                    </div>
                     <p id="followup-ai-rationale" class="small"></p>
                     <ul id="followup-ai-items" class="ai-followup-items-preview" hidden></ul>
+                    <div id="followup-ai-edit-wrap" class="followup-ai-edit-wrap" hidden>
+                      <label for="followup-ai-edit-input" class="small">Modifier les instructions de suivi</label>
+                      <textarea id="followup-ai-edit-input" rows="2" maxlength="600" placeholder="ex. : suivi TA aux mois (2x) et prise de sang dans 8 sem."></textarea>
+                    </div>
                     <div class="actions">
-                      <button type="button" id="followup-ai-apply-btn" class="primary compact-btn" hidden>Appliquer (1 clic)</button>
+                      <button type="button" id="followup-ai-apply-btn" class="primary">Planifier suivi (IA)</button>
+                      <button type="button" id="no-followup-btn" class="secondary">Aucun suivi</button>
                     </div>
                   </div>
                   <ul id="case-followups-list" class="patient-followups-list"></ul>
@@ -1736,6 +1722,18 @@
                 <div id="ai-zdr-field" class="field" hidden>
                   <label class="inline-check"><input type="checkbox" id="ai-zdr-only-check" checked> Exiger le mode ZDR strict (aucune rétention des requêtes sur OpenRouter)</label>
                 </div>
+              </div>
+
+              <div class="field ai-note-style-field">
+                <label for="ai-default-template-select">Style de note clinique par défaut</label>
+                <select id="ai-default-template-select">
+                  <option value="soap">SOAP (par défaut — Subjectif, Objectif, Analyse, Plan)</option>
+                  <option value="soapier">SOAPIER (Subjectif, Objectif, Analyse, Plan, Intervention, Évaluation, Révision)</option>
+                  <option value="dap">DAP (Données, Analyse, Plan)</option>
+                  <option value="plan-de-soins">Plan de soins pharmaceutique (PSP / OPQ)</option>
+                  <option value="condition-mineure">Condition mineure (PL 31 / PL 67)</option>
+                  <option value="ajustement">Ajustement thérapeutique</option>
+                </select>
               </div>
 
               <div class="actions settings-card-actions">
@@ -2711,6 +2709,19 @@
   <section id="patient-qr-print-sheet" class="patient-qr-print-sheet" hidden aria-hidden="true"></section>
   <section id="settings-qr-print-sheet" class="settings-qr-print-sheet" hidden aria-hidden="true"></section>
   <section id="tools-print-sheet" class="tools-print-sheet" hidden aria-hidden="true"></section>
+  <section id="case-print-sheet" class="case-print-sheet" hidden aria-hidden="true"></section>
+
+  <dialog id="ai-preview-dialog" class="staff-modal modal-dialog ai-preview-dialog" aria-labelledby="ai-preview-dialog-title">
+    <div class="dashboard-topbar">
+      <h2 id="ai-preview-dialog-title">Aperçu dépersonnalisé</h2>
+      <button type="button" class="secondary" id="ai-preview-close-btn" aria-label="Fermer">×</button>
+    </div>
+    <pre class="preview-text" id="ai-brief-preview"></pre>
+    <div class="actions">
+      <button type="button" id="ai-preview-copy-btn" class="secondary">Copier l’aperçu</button>
+    </div>
+    <p class="status small" id="ai-preview-copy-status" role="status" aria-live="polite"></p>
+  </dialog>
 
   <dialog id="toolbox-dialog" class="staff-modal toolbox-modal" aria-labelledby="toolbox-modal-title">
     <div class="dashboard-topbar">
@@ -2811,7 +2822,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261220-don"></script>
+  <script type="module" src="/tableau.js?v=20261211-clinical"></script>
   <script type="module" src="/site-lang.js?v=20261219-flow"></script>
 </body>
 </html>

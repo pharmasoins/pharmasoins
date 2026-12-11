@@ -154,6 +154,9 @@ try {
   assert.match(await patient.locator('#direct-sent-note').innerText(), /Uniprix Nada Test/);
   assert.equal(await patient.locator('#handoff-tracking-card').isVisible(), true, 'local zero-knowledge progress card is live');
   assert.equal(await patient.locator('#handoff-progress-list li').count(), 6);
+  const readStates = (page, sel) => page.evaluate((selector) => Array.from(document.querySelectorAll(`${selector} li`))
+    .map((li) => li.dataset.state), sel);
+  assert.deepEqual(await readStates(patient, '#handoff-progress-list'), ['done', 'current', 'pending', 'pending', 'pending', 'pending']);
   assert.equal(await patient.locator('#direct-track-box').isVisible(), true, 'resume tracking link offered');
   const resumeUrl = await patient.locator('#direct-track-open').getAttribute('data-resume-url');
   assert.ok(resumeUrl && resumeUrl.includes('/suivi#mb=pub-'), `expected a resume URL, got ${resumeUrl}`);
@@ -161,6 +164,7 @@ try {
   await resumePage.goto(resumeUrl);
   await resumePage.waitForFunction(() => document.querySelectorAll('#suivi-progress li').length === 6);
   assert.match(await resumePage.locator('#suivi-status').innerText(), /Reçue/);
+  assert.deepEqual(await readStates(resumePage, '#suivi-progress'), ['done', 'current', 'pending', 'pending', 'pending', 'pending']);
   assert.equal(await resumePage.locator('#handoff-notify-box').isVisible(), false, 'no web-push box on direct drop');
   assert.equal(await patient.locator('#qr-result').isVisible(), false, 'backup QR starts collapsed');
   await patient.locator('#direct-backup-qr-toggle').waitFor({ state: 'visible' });
@@ -194,13 +198,58 @@ try {
   await pharm.locator('#case-detail').waitFor({ state: 'visible' });
   assert.equal(await pharm.locator('#case-list > li').count(), 1, 'claiming backup PSV1: QR must deduplicate');
 
-  // Saving Résumé simplifié pour le patient syncs immediately to both /formulaire receipt & /suivi tracking (#mb= intact on refresh).
+  // Live QR progression across received -> tech_confirmed -> pharmacist_eval -> intervention -> completed,
+  // and verifying patientSummary persists & publishes reliably on Terminer without clicking Enregistrer again.
+  assert.equal(await pharm.locator('#ai-decision-card').isVisible(), false, 'Pharmacist AI waits for Tech confirm');
+  await pharm.locator('#tech-initials').fill('AB');
+  await pharm.locator('#tech-confirm-btn').click();
+  await pharm.waitForFunction(() => /transmise au pharmacien/.test(document.getElementById('tech-message')?.textContent ?? ''));
+  await pharm.locator('#ai-decision-card').waitFor({ state: 'visible', timeout: 10_000 });
+
+  await resumePage.locator('#suivi-refresh').click();
+  await resumePage.waitForFunction(() => document.querySelectorAll('#suivi-progress li')[1]?.dataset?.state === 'done');
+  assert.deepEqual(await readStates(resumePage, '#suivi-progress'), ['done', 'done', 'current', 'pending', 'pending', 'pending']);
+  await patient.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await patient.waitForFunction(() => document.querySelectorAll('#handoff-progress-list li')[1]?.dataset?.state === 'done');
+  assert.deepEqual(await readStates(patient, '#handoff-progress-list'), ['done', 'done', 'current', 'pending', 'pending', 'pending']);
+
+  // Generate evaluation + save intervention -> pharmacist_eval & intervention both done on /suivi and #handoff-tracking-card.
+  await pharm.locator('#eval-ai-generate-btn').click();
+  await pharm.waitForFunction(() => /S — Subjectif/.test(document.getElementById('eval-assessment')?.value ?? ''));
   await pharm.locator('#intervention-patient-summary').fill('Prenez 2 bouffées au besoin et évitez les déclencheurs.');
   await pharm.locator('#intervention-save-btn').click();
   await pharm.waitForFunction(() => /Attaché et synchronisé/.test(document.getElementById('patient-summary-sync-badge')?.textContent ?? ''));
+
   await resumePage.locator('#suivi-refresh').click();
   await resumePage.waitForFunction(() => /Prenez 2 bouffées/.test(document.getElementById('suivi-summary-text')?.textContent ?? ''));
+  assert.deepEqual(await readStates(resumePage, '#suivi-progress'), ['done', 'done', 'done', 'done', 'current', 'pending']);
   assert.match(new URL(resumePage.url()).hash, /^#mb=pub-/, 'Actualiser button preserves capability hash');
+  await patient.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await patient.waitForFunction(() => /Prenez 2 bouffées/.test(document.getElementById('handoff-summary-text')?.textContent ?? ''));
+  assert.deepEqual(await readStates(patient, '#handoff-progress-list'), ['done', 'done', 'done', 'done', 'current', 'pending']);
+
+  // Edit patientSummary WITHOUT clicking Enregistrer again, then complete via Aucun suivi -> Terminer:
+  // Terminer must persist & publish the edited summary and move both /suivi and #handoff-tracking-card to completed.
+  if (await pharm.locator('#section-pharmacist-eval').evaluate((el) => el.classList.contains('is-collapsed'))) {
+    await pharm.locator('.stage-collapse-btn[data-collapse-section="section-pharmacist-eval"]').click();
+  }
+  await pharm.locator('#intervention-patient-summary').waitFor({ state: 'visible' });
+  await pharm.locator('#intervention-patient-summary').fill('Prenez 2 bouffées au besoin, rincez la bouche après chaque dose et consultez si essoufflement.');
+  await pharm.waitForFunction(() => /Modifications non enregistrées/.test(document.getElementById('patient-summary-sync-badge')?.textContent ?? ''));
+  await pharm.locator('#no-followup-btn').click();
+  await pharm.locator('#complete-confirm-dialog[open]').waitFor();
+  await pharm.locator('#complete-confirm-ok').click();
+  await pharm.locator('#complete-confirm-dialog[open]').waitFor({ state: 'detached' });
+  await pharm.waitForFunction(() => document.getElementById('case-elapsed-timer')?.dataset?.stopped === 'true');
+
+  await resumePage.locator('#suivi-refresh').click();
+  await resumePage.waitForFunction(() => /rincez la bouche/.test(document.getElementById('suivi-summary-text')?.textContent ?? ''));
+  await resumePage.waitForFunction(() => document.getElementById('suivi-status')?.dataset?.status === 'done');
+  assert.match(await resumePage.locator('#suivi-status').innerText(), /Terminée/);
+  assert.deepEqual(await readStates(resumePage, '#suivi-progress'), ['done', 'done', 'done', 'done', 'done', 'done']);
+  await patient.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await patient.waitForFunction(() => /rincez la bouche/.test(document.getElementById('handoff-summary-text')?.textContent ?? ''));
+  assert.deepEqual(await readStates(patient, '#handoff-progress-list'), ['done', 'done', 'done', 'done', 'done', 'done']);
   await resumePage.close();
   await patient.reload().catch(() => {});
   await patientCtx.close();
@@ -246,7 +295,9 @@ try {
   await pharm.locator('#case-detail').waitFor({ state: 'visible' });
   await pharm.waitForFunction(() => /Luc ModeHorsLigne/.test(document.getElementById('case-answers')?.innerText ?? ''));
   assert.match(await pharm.locator('#case-answers').innerText(), /Luc ModeHorsLigne/);
-  assert.equal(await pharm.locator('#case-list > li').count(), 2);
+  assert.equal(await pharm.locator('#case-list > li').count(), 1, 'open filter shows 1 active case (Nadia is completed)');
+  await pharm.locator('#case-group').selectOption('all');
+  assert.equal(await pharm.locator('#case-list > li').count(), 2, 'all filter shows both Nadia (completed) and Luc (open)');
 
   await pharmCtx.close();
   assert.deepEqual(pageErrors, [], `unexpected page errors: ${pageErrors.join(' | ')}`);

@@ -53,10 +53,11 @@ const mailboxId = fragment.get('mb') ?? '';
 const submissionId = fragment.get('sid') ?? '';
 const statusKey = fragment.get('k') ?? '';
 const statusAuth = fragment.get('a') ?? '';
-const caseCode = (fragment.get('cc') ?? '').slice(0, 12);
+const caseCode = (fragment.get('cc') ?? '').slice(0, 16);
 const pharmacyName = (fragment.get('pn') ?? '').slice(0, 160);
 const locale = LOCALES.has(fragment.get('l') ?? '') ? fragment.get('l') : 'fr';
 const copy = followupCopy(locale);
+const DONE_SUMMARY_GRACE_POLLS = 6;
 
 document.documentElement.lang = locale;
 $('suivi-title').textContent = copy.patientOverviewTitle || 'Suivi de votre demande';
@@ -75,6 +76,8 @@ const valid = /^pub-[a-f0-9]{32}$/.test(mailboxId)
 let timer = null;
 let inFlight = false;
 let cryptoModule = null;
+let doneGracePolls = 0;
+let expired = false;
 
 function showError(message) {
   const error = $('suivi-error');
@@ -133,10 +136,11 @@ function renderStatus(data) {
   renderProgress(data.workflowSteps ?? { patient_form: true }, refused);
   $('suivi-status').textContent = statusLabel(copy, data.state || 'received');
   $('suivi-status').dataset.status = data.state || 'received';
-  if (caseCode) {
+  const activeCode = (typeof data.caseCode === 'string' && data.caseCode.trim() ? data.caseCode.trim() : caseCode).slice(0, 16);
+  if (activeCode) {
     $('suivi-subtitle').textContent = pharmacyName
-      ? `${pharmacyName} · ${caseCode}`
-      : `${copy.caseCodeLabel ?? 'Demande'} · ${caseCode}`;
+      ? `${pharmacyName} · ${activeCode}`
+      : `${copy.caseCodeLabel ?? 'Demande'} · ${activeCode}`;
   }
   if (data.appointmentAt) {
     const appointment = new Date(Number(data.appointmentAt));
@@ -175,6 +179,7 @@ function renderStatus(data) {
     $('suivi-summary').textContent = '';
     if (summaryBlock) summaryBlock.hidden = true;
     if (summaryTextEl) summaryTextEl.textContent = '';
+    if ($('suivi-summary-status')) $('suivi-summary-status').textContent = '';
     if (summaryActEl) {
       summaryActEl.textContent = '';
       summaryActEl.hidden = true;
@@ -209,6 +214,7 @@ function stopPolling() {
 }
 
 function showExpired() {
+  expired = true;
   stopPolling();
   showError(locale === 'en'
     ? 'This tracking link has expired or is no longer valid. Contact the pharmacy.'
@@ -223,7 +229,7 @@ async function loadCrypto() {
 }
 
 async function poll() {
-  if (!valid || inFlight) return;
+  if (!valid || expired || inFlight) return;
   inFlight = true;
   try {
     const url = `/api/remote-vault/public-inbox/status/${mailboxId}/${submissionId}?auth=${statusAuth}`;
@@ -236,6 +242,7 @@ async function poll() {
     const payload = await response.json().catch(() => null);
     if (!payload?.ok) return;
     if (payload.pending || !payload.envelope) {
+      doneGracePolls = 0;
       renderStatus({ state: 'received', workflowSteps: { patient_form: true } });
       return;
     }
@@ -252,7 +259,17 @@ async function poll() {
     }
     showError('');
     renderStatus(opened);
-    if (TERMINAL.has(opened.state)) stopPolling();
+    const summaryReady = Boolean(typeof opened.interventionSummary?.text === 'string' && opened.interventionSummary.text.trim());
+    if (TERMINAL.has(opened.state)) {
+      if (opened.state !== 'done' || summaryReady) {
+        stopPolling();
+      } else {
+        doneGracePolls += 1;
+        if (doneGracePolls >= DONE_SUMMARY_GRACE_POLLS) stopPolling();
+      }
+    } else {
+      doneGracePolls = 0;
+    }
   } catch {
     // Keep the last rendered status; the next poll retries.
   } finally {
@@ -260,7 +277,7 @@ async function poll() {
   }
 }
 
-$('suivi-refresh')?.addEventListener('click', () => { void poll(); });
+$('suivi-refresh')?.addEventListener('click', () => { if (!expired) void poll(); });
 $('suivi-summary-copy')?.addEventListener('click', async () => {
   const value = $('suivi-summary-text')?.textContent?.trim() ?? '';
   const status = $('suivi-summary-status');
@@ -285,6 +302,6 @@ if (!valid) {
   void poll();
   timer = setInterval(() => { void poll(); }, 15_000);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) void poll();
+    if (!document.hidden && !expired && timer !== null) void poll();
   });
 }

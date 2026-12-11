@@ -79,6 +79,9 @@ function translatePayload(body) {
     const clean = withoutPii(source[field], 0, field);
     if (clean !== undefined) payload[field] = clean;
   }
+  if (typeof source.includeSubjectiveSummary === 'boolean') {
+    payload.includeSubjectiveSummary = source.includeSubjectiveSummary;
+  }
   return { payload };
 }
 
@@ -120,7 +123,7 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
       return apiJson(429, { ok: false, code: 'rate-limited' }, { 'retry-after': String(grl.retryAfterSec) });
     }
   }
-  const result = await translateClinicalSummary(payload, { env, userAi });
+  const result = await translateClinicalSummary(payload, { env, userAi, fetchImpl });
   const status = ['body-invalid', 'locale-invalid', 'payload-invalid'].includes(result?.code) ? 400 : 200;
   return apiJson(status, result);
 };

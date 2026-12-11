@@ -28,9 +28,9 @@ function publicStatusResumeUrl(receipt) {
     k: ps.statusKey,
     a: ps.statusAuth,
   });
-  if (receipt.caseCode) params.set('cc', receipt.caseCode);
-  if (receipt.pharmacyName) params.set('pn', receipt.pharmacyName);
-  const lang = document.documentElement?.lang || 'fr';
+  if (receipt.caseCode) params.set('cc', String(receipt.caseCode).slice(0, 16));
+  if (receipt.pharmacyName) params.set('pn', String(receipt.pharmacyName).slice(0, 160));
+  const lang = receipt.locale || document.documentElement?.lang || 'fr';
   if (lang) params.set('l', lang);
   return `${location.origin}/suivi#${params.toString()}`;
 }
@@ -760,6 +760,7 @@ export function bindHandoff({
   function reset() {
     receipt = undefined;
     backupQrVisible = false;
+    resumeUrl = '';
     previousPayload = undefined;
     attempt = undefined;
     failed = false;
@@ -780,6 +781,9 @@ export function bindHandoff({
     if ($('handoff-email-box')) $('handoff-email-box').hidden = true;
     if ($('kiosk-sent-box')) $('kiosk-sent-box').hidden = true;
     if ($('direct-sent-box')) $('direct-sent-box').hidden = true;
+    if ($('direct-track-box')) $('direct-track-box').hidden = true;
+    if ($('direct-track-status')) $('direct-track-status').textContent = '';
+    if ($('direct-track-open')) delete $('direct-track-open').dataset.resumeUrl;
     if ($('direct-backup-qr-toggle')) $('direct-backup-qr-toggle').hidden = true;
     if ($('kiosk-qr-actions')) $('kiosk-qr-actions').hidden = true;
     if ($('handoff-download-qr')) $('handoff-download-qr').hidden = true;
@@ -936,13 +940,15 @@ export function bindHandoff({
     }
   });
   $('direct-track-open')?.addEventListener('click', () => {
-    if (resumeUrl) location.href = resumeUrl;
+    const targetUrl = $('direct-track-open')?.dataset?.resumeUrl || resumeUrl;
+    if (targetUrl) location.href = targetUrl;
   });
   $('direct-track-copy')?.addEventListener('click', async () => {
-    if (!resumeUrl) return;
+    const targetUrl = $('direct-track-open')?.dataset?.resumeUrl || resumeUrl;
+    if (!targetUrl) return;
     const en = document.documentElement?.lang === 'en';
     try {
-      await navigator.clipboard.writeText(resumeUrl);
+      await navigator.clipboard.writeText(targetUrl);
       $('direct-track-status').textContent = en ? 'Tracking link copied.' : 'Lien de suivi copié.';
     } catch {
       $('direct-track-status').textContent = en ? 'Copy failed.' : 'Copie impossible.';

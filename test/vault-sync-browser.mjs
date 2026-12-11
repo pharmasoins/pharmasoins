@@ -669,6 +669,8 @@ try {
 
   await ipad.locator('#public-reason').fill('Fièvre tablette');
   await ipad.locator('#stage-next').click();
+  await ipad.locator('#ai-questions-host .ai-question-card').first().waitFor({ state: 'visible' });
+  await ipad.locator('#ai-questions-host .ai-question-card button.toggle-pill').first().click();
   await ipad.locator('#stage-next').click();
   assert.equal(await ipad.locator('#private-intolerances-choice button[data-value="none"]').getAttribute('aria-pressed'), 'false');
   await ipad.locator('#private-intolerances-choice button[data-value="none"]').click();
@@ -707,11 +709,24 @@ try {
   await ws1.locator('#case-search').fill('');
   await ws1.waitForFunction(() => /Léo Tablette/.test(document.getElementById('case-list')?.textContent ?? ''));
 
+  const ws1AiRequests = [];
+  ws1.on('request', (req) => {
+    const pathname = new URL(req.url()).pathname;
+    if (pathname.startsWith('/api/ai/') || /\/pharmacy-ai-/.test(pathname)) {
+      ws1AiRequests.push({ path: pathname, body: req.postData() || '' });
+    }
+  });
   await ws1.locator('#case-list .case-card-btn', { hasText: 'Léo Tablette' }).click();
   await ws1.locator('#case-detail').waitFor({ state: 'visible' });
   await ws1.waitForFunction(() => document.querySelector('.case-card-btn.is-active')?.textContent?.includes('Léo Tablette'));
   assert.equal(await ws1.evaluate(() => document.getElementById('cases-panel')?.classList.contains('has-open-case')), true);
   assert.match(await ws1.locator('#case-detail-title').innerText(), /Léo Tablette/);
+
+  // Section 1: concise SOAP-S narrative + collapsed raw Q&A details.
+  await ws1.locator('#case-answers .summary-subjective-card').waitFor({ state: 'visible' });
+  assert.match(await ws1.locator('#case-answers .summary-subjective-text').innerText(), /Fièvre/i);
+  await ws1.locator('#case-answers .summary-qa-details').waitFor({ state: 'visible' });
+  assert.equal(await ws1.locator('#case-answers .summary-qa-details').evaluate((el) => el.open), false);
 
   const detailHeadings = await ws1.locator('#case-detail').innerText();
   assert.doesNotMatch(detailHeadings, /Dossier de consultation|Collecte technicien|Évaluation du pharmacien|Conditions \/ problèmes actifs|Progression du dossier/);
@@ -734,23 +749,22 @@ try {
     'Suivi', 'Terminé',
   ]);
   for (const absentId of ['section-documentation', 'section-closure', 'section-intervention', 'workflow-jump-ai',
-    'tech-complements-none-missing', 'patient-link-select', 'ai-plan-details', 'calc-optional-details']) {
+    'tech-complements-none-missing', 'patient-link-select', 'ai-plan-details', 'calc-optional-details',
+    'tech-ai-guidance', 'ai-dkg-sources-box', 'ai-preview-details', 'case-fu-nl-input', 'case-fu-ai-plan-btn', 'followup-ai-suggest-btn']) {
     assert.equal(await ws1.locator(`#${absentId}`).count(), 0, `#${absentId} must be absent`);
   }
-  await ws1.locator('#tech-ai-guidance').waitFor({ state: 'visible' });
-  await ws1.waitForFunction(() => document.querySelectorAll('#tech-ai-guidance .tech-ai-group').length > 0);
-  assert.ok(await ws1.locator('#tech-ai-guidance .tech-ai-group').count() <= 2,
-    'Tech AI guidance must stay grouped to <= 2 rows');
+  // Unconfirmed tablet case waits for Tech / ATP confirmation before Pharmacist AI runs.
+  assert.equal(await ws1.locator('#ai-decision-card').isVisible(), false);
+  assert.match(await ws1.locator('#ai-panel-status').innerText(), /En attente de validation Tech \/ ATP/);
+  assert.equal(ws1AiRequests.filter((r) => /analyze$/.test(r.path)).length, 0);
+  assert.equal((await ws1.locator('#save-case-note').innerText()).trim(), 'Ajouter');
   await ws1.locator('#pharm-capture-dropzone').waitFor({ state: 'visible' });
   await ws1.locator('#pharmacist-reanalyze-btn').waitFor({ state: 'visible' });
   assert.equal((await ws1.locator('#ai-panel-title').innerText()).trim(), 'Suggestion IA (pharmacien)');
-  await ws1.locator('#ai-decision-card').waitFor({ state: 'visible' });
-  assert.doesNotMatch(await ws1.locator('#ai-clinical-panel').innerText(), /Sans PII|IA OpenCode Go/);
-  assert.ok((await ws1.locator('#ai-disclaimer').innerText()).length < 240, 'AI disclaimer must stay short');
-  assert.equal(await ws1.locator('#ai-explainer-details').evaluate((el) => el.open), false);
+  assert.doesNotMatch(await ws1.locator('body').innerText(), /Sans PII|IA OpenCode Go|Pharmasoins MCP|DKG clinique|Analyse déterministe sans transmission externe/i);
   await ws1.locator('#section-pharmacist-eval #intervention-block').waitFor({ state: 'visible' });
   assert.equal((await ws1.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner résumé (IA)');
-  for (const presentId of ['eval-assessment', 'intervention-patient-summary', 'copy-local-btn', 'copy-ai-btn', 'print-case-btn']) {
+  for (const presentId of ['eval-assessment', 'intervention-patient-summary', 'copy-local-btn', 'copy-ai-btn', 'print-case-btn', 'export-case-pdf-btn', 'ai-preview-btn']) {
     assert.equal(await ws1.locator(`#${presentId}`).count(), 1, `#${presentId} must exist`);
   }
 
@@ -917,29 +931,94 @@ try {
   await ws1.locator('.calc-kpi-card', { hasText: 'PAM' }).locator('.calc-info-btn').hover();
   assert.equal(await ws1.locator('.calc-kpi-card', { hasText: 'PAM' }).locator('.calc-info-popover').isVisible(), true);
 
-  // Tech "Ajouter des données": one AI ingest from the dropzone fills vitals and labs automatically.
-  await ws1.waitForTimeout(900); // let the debounced lab save settle so ingest is not merged into a dirty draft
+  // Tech "Ajouter des données": plain text note saves locally WITHOUT calling AI ingest.
+  await ws1.waitForTimeout(900); // let the debounced lab save settle so note save stays clean
   await ws1.locator('#tech-capture-dropzone').waitFor({ state: 'visible' });
-  await ws1.locator('#case-note-input').fill('TA 152/96 mmHg, pouls 88/min. Créatinine 84 µmol/L, HbA1c 7.1 %.');
+  const ws1AiBeforeNote = ws1AiRequests.length;
+  await ws1.locator('#case-note-input').fill('Température 38,5 °C au comptoir.');
   await ws1.locator('#save-case-note').click();
-  await ws1.waitForFunction(() => /152\/96/.test(document.getElementById('vitals-list')?.textContent ?? ''));
-  await ws1.waitForFunction(() => /Créatinine/.test(document.getElementById('labs-list')?.textContent ?? ''));
-  await ws1.waitForFunction(() => /Données ajoutées/.test(document.getElementById('tech-ingest-status')?.textContent ?? ''));
+  await ws1.waitForFunction(() => /Note enregistrée/.test(document.getElementById('tech-ingest-status')?.textContent ?? ''));
+  await ws1.waitForFunction(() => /38,5 °C/.test(document.getElementById('case-notes-list')?.textContent ?? ''));
+  assert.equal(ws1AiRequests.length, ws1AiBeforeNote, 'plain-text note must not call AI endpoints');
+  assert.equal(ws1AiRequests.some((r) => /ingest-data/.test(r.path)), false);
 
-  // Tech confirm auto-collapses Stage 2 (with ✓ Confirmé pill) and glides smoothly to Stage 3.
+  // Tech confirm auto-collapses Stage 2 (with ✓ Confirmé pill), glides smoothly to Stage 3,
+  // and triggers unified Pharmacist AI analysis including Tech notes + patient subjectiveSummary.
+  const ws1AnalyzeBeforeConfirm = ws1AiRequests.filter((r) => /analyze$/.test(r.path)).length;
   await ws1.locator('#tech-initials').fill('AB');
   await ws1.locator('#tech-confirm-btn').click();
   await ws1.waitForFunction(() => /transmise au pharmacien/.test(document.getElementById('tech-message')?.textContent ?? ''));
+  await ws1.locator('#ai-decision-card').waitFor({ state: 'visible', timeout: 10_000 });
   assert.equal(await ws1.locator('#section-tech-intake').evaluate((el) => el.classList.contains('is-collapsed')), true);
   assert.equal(await ws1.locator('.stage-collapse-btn[data-collapse-section="section-tech-intake"]').getAttribute('aria-expanded'), 'false');
   assert.match(await ws1.locator('#stage-done-tech').innerText(), /✓ Confirmé/);
   assert.equal(await ws1.locator('#section-pharmacist-eval').evaluate((el) => el.classList.contains('is-collapsed')), false);
+  const ws1AnalyzePayloads = ws1AiRequests.filter((r) => /analyze$/.test(r.path)).slice(ws1AnalyzeBeforeConfirm);
+  assert.equal(ws1AnalyzePayloads.length, 1);
+  const ws1AnalyzeJson = JSON.parse(ws1AnalyzePayloads[0].body);
+  assert.ok(Array.isArray(ws1AnalyzeJson.notes) && ws1AnalyzeJson.notes.some((n) => /38,5 °C/.test(String(n))));
+
+  // Section 3 (Pharmacist View): side-by-side .pharm-plan-grid, collapsed #ai-explainer-details in .ai-footer-bar,
+  // zero MCP/DKG/deterministic noise, #ai-preview-dialog, and #export-case-pdf-btn print sheet.
+  assert.equal(await ws1.locator('#ai-explainer-details').evaluate((el) => el.open), false);
+  assert.ok((await ws1.locator('#ai-disclaimer').innerText()).length < 240, 'AI disclaimer must stay short');
+  assert.doesNotMatch(await ws1.locator('body').innerText(), /Sans PII|IA OpenCode Go|Pharmasoins MCP|DKG clinique|Analyse déterministe sans transmission externe/i);
+  assert.equal(
+    await ws1.evaluate(() => {
+      const bar = document.getElementById('ai-engine-meta');
+      const exp = document.getElementById('ai-explainer-details');
+      const btn = document.getElementById('ai-open-settings-btn');
+      return Boolean(bar?.classList.contains('ai-footer-bar') && exp && btn && bar.contains(exp) && bar.contains(btn)
+        && btn.getBoundingClientRect().left >= exp.getBoundingClientRect().left);
+    }),
+    true,
+    'compact .ai-footer-bar aligns #ai-explainer-details and #ai-open-settings-btn',
+  );
+  await ws1.locator('#ai-claimability-box').waitFor({ state: 'visible' });
+  assert.equal(
+    await ws1.evaluate(() => {
+      const evalRect = document.getElementById('eval-assessment')?.getBoundingClientRect();
+      const claimRect = document.getElementById('ai-claimability-box')?.getBoundingClientRect();
+      return Boolean(document.querySelector('.pharm-plan-grid') && evalRect && claimRect && claimRect.left >= evalRect.right - 2);
+    }),
+    true,
+    '#eval-assessment and #ai-claimability-box sit side-by-side inside .pharm-plan-grid',
+  );
 
   await ws1.locator('#eval-ai-generate-btn').click();
   await ws1.waitForFunction(() => /S — Subjectif/.test(document.getElementById('eval-assessment')?.value ?? ''));
   const generatedSoap = await ws1.locator('#eval-assessment').inputValue();
   for (const section of ['S — Subjectif :', 'O — Objectif :', 'A — Analyse :', 'P — Plan d’intervention :']) {
     assert.ok(generatedSoap.includes(section), `structured SOAP note must include ${section}`);
+  }
+  await ws1.locator('#ai-preview-btn').click();
+  await ws1.locator('#ai-preview-dialog[open]').waitFor();
+  assert.ok((await ws1.locator('#ai-brief-preview').innerText()).length > 20);
+  await ws1.locator('#ai-preview-close-btn').click();
+  await ws1.locator('#ai-preview-dialog[open]').waitFor({ state: 'detached' });
+
+  await ws1.evaluate(() => {
+    window.__origWs1Print = window.print;
+    window.__ws1PrintText = '';
+    window.print = () => {
+      window.__ws1PrintText = document.getElementById('case-print-sheet')?.innerText ?? '';
+    };
+  });
+  try {
+    await ws1.locator('#export-case-pdf-btn').click();
+    const ws1Print = await ws1.evaluate(() => window.__ws1PrintText);
+    assert.match(ws1Print, /Pharmacie Test Sync/);
+    assert.match(ws1Print, /Fièvre/);
+    assert.match(ws1Print, /145\/90/);
+    assert.match(ws1Print, /S — Subjectif/);
+    assert.match(ws1Print, /Résumé simplifié pour le patient/);
+  } finally {
+    await ws1.evaluate(() => {
+      window.dispatchEvent(new Event('afterprint'));
+      if (window.__origWs1Print) window.print = window.__origWs1Print;
+      delete window.__origWs1Print;
+      delete window.__ws1PrintText;
+    });
   }
   await ws1.locator('#eval-assessment').fill('');
 
@@ -958,16 +1037,26 @@ try {
   assert.match(await ws1.locator('#stage-done-pharm').innerText(), /✓ Enregistré/);
   assert.equal(await ws1.locator('#section-followups').evaluate((el) => el.classList.contains('is-collapsed')), false);
 
-  // Follow-up AI autofill and completion confirmation from linked follow-up and "no follow-up".
-  await ws1.locator('#followup-ai-suggest-btn').click();
-  await ws1.waitForFunction(() => /Suivi recommandé|Suivi conditionnel/.test(document.getElementById('followup-ai-rationale')?.textContent ?? ''));
-  await ws1.waitForFunction(() => (document.getElementById('case-fu-date')?.value ?? '').length === 10);
+  // Section 4 (Suivi): consolidated #followup-ai-box with collapsed ✎ edit box, 1-click Planifier suivi (IA),
+  // Aucun suivi, and collapsed manual details.
+  await ws1.locator('#followup-ai-box').waitFor({ state: 'visible' });
+  assert.equal(await ws1.locator('#followup-ai-edit-wrap').isVisible(), false);
   assert.equal(await ws1.locator('#followup-ai-apply-btn').isVisible(), true);
+  assert.equal(await ws1.locator('#case-fu-manual-details').evaluate((el) => el.open), false);
+
+  await ws1.locator('#followup-ai-edit-btn').click();
+  await ws1.locator('#followup-ai-edit-wrap').waitFor({ state: 'visible' });
+  await ws1.locator('#followup-ai-edit-input').fill('Contrôle fièvre dans 7 jours');
+  await ws1.locator('#followup-ai-apply-btn').click();
+  await ws1.waitForFunction(() => /Suivi\(s\) enregistré\(s\)/.test(document.getElementById('case-fu-message')?.textContent ?? ''));
+  assert.equal(await ws1.locator('#followup-ai-edit-wrap').isVisible(), false);
+
   // Manual follow-up inputs live in a collapsed details block; open it before using the date.
   if (!(await ws1.locator('#case-fu-manual-details').evaluate((el) => el.open))) {
     await ws1.locator('#case-fu-manual-details summary').click();
   }
   assert.equal(await ws1.locator('#case-fu-manual-details').evaluate((el) => el.open), true);
+  await ws1.locator('#case-fu-date').fill('2026-12-20');
   await ws1.locator('#case-fu-add').click();
   await ws1.locator('#complete-confirm-dialog[open]').waitFor();
   await ws1.locator('#complete-confirm-keep').click();
@@ -1157,6 +1246,11 @@ try {
   await ws1.locator('#ai-provider-select').selectOption('openai');
   assert.equal(await ws1.locator('#ai-zdr-field').isVisible(), false, 'ZDR hidden again on OpenAI');
   await ws1.locator('#ai-mode-default').click();
+  const tplOptions = await ws1.locator('#ai-default-template-select option').evaluateAll((opts) => opts.map((o) => o.value));
+  assert.deepEqual(tplOptions, ['soap', 'soapier', 'dap', 'plan-de-soins', 'condition-mineure', 'ajustement']);
+  await ws1.locator('#ai-default-template-select').selectOption('soapier');
+  await ws1.waitForFunction(() => /SOAPIER/.test(document.getElementById('ai-settings-message')?.textContent ?? ''));
+  await ws1.locator('#ai-default-template-select').selectOption('soap');
   const settingsOverflowDesktop = await ws1.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(settingsOverflowDesktop <= 0, `/tableau settings overflows at 1440px by ${settingsOverflowDesktop}px`);
 

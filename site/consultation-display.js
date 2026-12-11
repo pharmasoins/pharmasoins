@@ -323,6 +323,13 @@ function summaryCopy(locale) {
     yes: en ? 'Yes' : 'Oui',
     edd: en ? 'EDD' : 'DPA',
     mainReason: en ? 'Reason' : 'Motif principal',
+    subjectiveHeading: en ? 'Clinical summary (Subjective)' : 'Résumé clinique (Subjectif)',
+    questionnaireDetails: (count) => (en
+      ? `Questionnaire details (${count} ${count === 1 ? 'answer' : 'answers'})`
+      : `Détails du questionnaire (${count} ${count === 1 ? 'réponse' : 'réponses'})`),
+    redFlagCountPill: (count) => (en
+      ? `${count} red flag${count > 1 ? 's' : ''}`
+      : `${count} drapeau${count > 1 ? 's' : ''} rouge${count > 1 ? 's' : ''}`),
     dictation: en ? 'Voice dictation entry' : 'Saisie par dictée vocale',
     forWhom: en ? 'For' : 'Pour',
     forSelf: en ? 'myself' : 'moi',
@@ -366,6 +373,108 @@ function summaryCopy(locale) {
       otherPharmacyDetails: en ? 'Other pharmacy details' : 'Autre pharmacie (précision)',
     },
   };
+}
+
+function isInformativeSubjectiveAnswer(value) {
+  if (!isFilled(value)) return false;
+  const raw = String(value).trim();
+  if (raw === '—' || raw === '-') return false;
+  const norm = normalizeDisplayWord(raw);
+  if (!norm || norm === 'inconnu' || norm === 'inconnue' || norm === 'unknown') return false;
+  return hasFinding(raw);
+}
+
+export function buildFallbackSubjectiveSummary(answers = {}, copy = summaryCopy('fr'), dynamicQa = [], translatedFor = () => '', locale = 'fr', translatedMotif = '') {
+  const en = localeKey(locale) === 'en';
+  const trGet = typeof translatedFor === 'function' ? translatedFor : (() => '');
+  const endSentence = (text) => {
+    const s = String(text ?? '').trim();
+    if (!s) return '';
+    return /[.!?]$/.test(s) ? s : `${s}.`;
+  };
+  const reason = String(translatedMotif || trGet('reason') || answers?.reason || '').trim();
+  const onset = String(trGet('onset') || answers?.onset || '').trim();
+  const courseMap = en
+    ? { sudden: 'sudden onset', progressive: 'progressive onset' }
+    : { sudden: 'début subit', progressive: 'évolution progressive' };
+  const course = courseMap[answers?.course] ?? (isFilled(answers?.course) ? String(answers.course).trim() : '');
+  const intensity = isFilled(answers?.intensity) && Number.isFinite(Number(answers.intensity))
+    ? (en ? `intensity ${answers.intensity}/10` : `intensité ${answers.intensity}/10`)
+    : '';
+  const timingParts = [onset, course, intensity].filter(Boolean);
+  const forOtherSuffix = answers?.forSelf === 'other'
+    ? (en ? ' (for someone else)' : ' (pour une autre personne)')
+    : '';
+
+  const sentences = [];
+  if (reason) {
+    const timingSuffix = timingParts.length ? ` (${timingParts.join(', ')})` : '';
+    sentences.push(endSentence(`${en ? 'Reason' : 'Motif'} : ${reason}${forOtherSuffix}${timingSuffix}`));
+  } else if (timingParts.length) {
+    sentences.push(endSentence(`${en ? 'Presentation' : 'Présentation'} : ${timingParts.join(', ')}${forOtherSuffix}`));
+  }
+
+  const featureDefs = en
+    ? [
+        ['location', 'location'], ['quality', 'characteristics'], ['associated', 'associated symptoms'],
+        ['aggravating', 'aggravating factors'], ['relieving', 'relieving factors'],
+        ['onsetCircumstances', 'circumstances'], ['product', 'product'],
+      ]
+    : [
+        ['location', 'localisation'], ['quality', 'caractéristiques'], ['associated', 'symptômes associés'],
+        ['aggravating', 'facteurs aggravants'], ['relieving', 'facteurs calmants'],
+        ['onsetCircumstances', 'circonstances'], ['product', 'produit'],
+      ];
+  const featureParts = [];
+  for (const [id, label] of featureDefs) {
+    const rawVal = trGet(id) || answers?.[id];
+    const textVal = Array.isArray(rawVal) ? rawVal.filter(Boolean).join(', ') : String(rawVal ?? '').trim();
+    if (!isInformativeSubjectiveAnswer(textVal)) continue;
+    featureParts.push(`${label} : ${textVal}`);
+    if (featureParts.length >= 4) break;
+  }
+  if (featureParts.length) {
+    sentences.push(endSentence(`${en ? 'Reported features' : 'Éléments rapportés'} : ${featureParts.join(' ; ')}`));
+  }
+
+  const qaHighlights = [];
+  for (const qa of Array.isArray(dynamicQa) ? dynamicQa : []) {
+    if (!qa?.question) continue;
+    const qText = String(qa.question).replace(/[?\s]+$/g, '').trim();
+    const aText = String(qa.answer ?? '').trim();
+    if (!qText || !isInformativeSubjectiveAnswer(aText)) continue;
+    const isYesOnly = /^(?:oui|yes)$/i.test(aText);
+    const formatted = isYesOnly ? `${qText} (${aText})` : `${qText} : ${aText}`;
+    qaHighlights.push(qa.isRedFlag && /^(oui|yes)\b/i.test(aText) ? `⚠ ${formatted}` : formatted);
+    if (qaHighlights.length >= 3) break;
+  }
+  if (qaHighlights.length) {
+    sentences.push(endSentence(`${en ? 'Key screening findings' : 'Éléments pertinents au questionnaire'} : ${qaHighlights.join(' ; ')}`));
+  }
+
+  const extraParts = [];
+  const triedVal = String(trGet('tried') || answers?.tried || '').trim();
+  if (isInformativeSubjectiveAnswer(triedVal)) {
+    extraParts.push(`${en ? 'Measures tried' : 'Mesures essayées'} : ${triedVal}`);
+  }
+  if (isInformativeSubjectiveAnswer(answers?.labs)) {
+    extraParts.push(`${en ? 'Tests' : 'Analyses'} : ${String(answers.labs).trim()}`);
+  }
+  if (answers?.alreadyConsulted === 'yes') {
+    extraParts.push(en ? 'already consulted' : 'déjà consulté');
+  }
+  if (answers?.familyDoctorAware === 'yes') {
+    extraParts.push(en ? 'doctor informed' : 'médecin informé');
+  }
+  const otherVal = String(trGet('other') || answers?.other || '').trim();
+  if (!extraParts.length && isInformativeSubjectiveAnswer(otherVal)) {
+    extraParts.push(otherVal);
+  }
+  if (extraParts.length && sentences.length < 4) {
+    sentences.push(endSentence(extraParts.slice(0, 3).join(' · ')));
+  }
+
+  return sentences.slice(0, 4).join(' ') || (copy?.notSpecified ?? (en ? 'Not specified' : 'Non précisé'));
 }
 
 /**
@@ -420,7 +529,9 @@ export function renderPharmacistSummary(host, form = {}, definition = {}, extra 
   const displayedAllergies = translatedAllergies || identity.allergies;
   const displayedIntolerances = translatedIntolerances || identity.intolerances;
   const dynamicQa = Array.isArray(answers.dynamicQa) ? answers.dynamicQa : [];
-  const translationInUse = Boolean(translatedMotif || translatedAllergies || translatedIntolerances
+  const sourceBaseLocale = String(translation?.sourceLocale ?? '').trim().toLowerCase().split('-')[0];
+  const isSameLanguage = Boolean(sourceBaseLocale && sourceBaseLocale === locale);
+  const translationInUse = !isSameLanguage && Boolean(translatedMotif || translatedAllergies || translatedIntolerances
     || TRANSLATED_CLINICAL_KEYS
       .filter((key) => key !== 'allergies' && key !== 'intolerances')
       .some((key) => translatedFor(key))
@@ -560,9 +671,13 @@ export function renderPharmacistSummary(host, form = {}, definition = {}, extra 
     item.append(node('span', 'summary-qa-key', labelFor(id)), node('span', 'summary-qa-value', Array.isArray(value) ? value.join(', ') : String(value)));
     grid.append(item);
   }
-  if (grid.children.length) hma.append(grid);
+
+  const resolvedDynamicQa = [];
+  const positiveRedFlags = [];
+  let dynWrap = null;
+  let dynCount = 0;
   if (dynamicQa.length) {
-    const dynWrap = node('div', 'summary-dynamic-qa');
+    dynWrap = node('div', 'summary-dynamic-qa');
     dynWrap.append(node('p', 'summary-hma-label', copy.targetedQuestions));
     const dynGrid = node('div', 'summary-qa-grid');
     for (const qa of dynamicQa) {
@@ -571,6 +686,8 @@ export function renderPharmacistSummary(host, form = {}, definition = {}, extra 
       const questionText = pickTranslated(translatedQa?.question, qa.question) || qa.question;
       const answerStr = pickTranslated(translatedQa?.answer, qa.answer) || String(qa.answer ?? '—');
       const flagged = Boolean(qa.isRedFlag) && /^(oui|yes)\b/i.test(answerStr);
+      resolvedDynamicQa.push({ ...qa, question: questionText, answer: answerStr });
+      if (flagged) positiveRedFlags.push({ question: questionText, answer: answerStr });
       const item = node('div', flagged ? 'summary-qa-item is-redflag' : 'summary-qa-item');
       item.append(node('span', 'summary-qa-key', questionText));
       const valNode = node('span', 'summary-qa-value', answerStr);
@@ -580,10 +697,42 @@ export function renderPharmacistSummary(host, form = {}, definition = {}, extra 
       item.append(valNode);
       dynGrid.append(item);
     }
-    if (dynGrid.children.length) {
-      dynWrap.append(dynGrid);
-      hma.append(dynWrap);
+    dynCount = dynGrid.children.length;
+    if (dynCount) dynWrap.append(dynGrid);
+    else dynWrap = null;
+  }
+
+  const aiSubjectiveSummary = typeof translation?.subjectiveSummary === 'string' ? translation.subjectiveSummary.trim() : '';
+  const subjectiveText = aiSubjectiveSummary
+    || buildFallbackSubjectiveSummary(answers, copy, resolvedDynamicQa, translatedFor, locale, translatedMotif);
+  const subjectiveCard = node('section', 'summary-subjective-card');
+  subjectiveCard.append(
+    node('h5', 'summary-subjective-heading', copy.subjectiveHeading),
+    node('p', 'summary-subjective-text', subjectiveText),
+  );
+  if (positiveRedFlags.length) {
+    const flagStrip = node('div', 'summary-subjective-redflags');
+    for (const flag of positiveRedFlags) {
+      flagStrip.append(node('span', 'summary-redflag-pill', `⚠ ${flag.question} : ${flag.answer}`));
     }
+    subjectiveCard.append(flagStrip);
+  }
+  hma.append(subjectiveCard);
+
+  const totalQaAnswers = grid.children.length + dynCount;
+  if (totalQaAnswers > 0) {
+    const qaDetails = document.createElement('details');
+    qaDetails.className = 'summary-qa-details';
+    qaDetails.open = false;
+    const qaSummary = document.createElement('summary');
+    qaSummary.append(node('span', 'summary-qa-details-title', copy.questionnaireDetails(totalQaAnswers)));
+    if (positiveRedFlags.length) {
+      qaSummary.append(' ', node('span', 'summary-redflag-badge', copy.redFlagCountPill(positiveRedFlags.length)));
+    }
+    qaDetails.append(qaSummary);
+    if (grid.children.length) qaDetails.append(grid);
+    if (dynWrap) qaDetails.append(dynWrap);
+    hma.append(qaDetails);
   }
 
   const photoUrl = answers.photoAttachment?.dataUrl;

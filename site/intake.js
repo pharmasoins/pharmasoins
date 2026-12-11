@@ -1164,6 +1164,7 @@ const state = {
   receiptLastState: null,
   receiptLastAppt: null,
   receiptLastSummary: false,
+  receiptDoneWithoutSummaryPolls: 0,
   resumedDraft: false,
   trackingBound: false,
   trackingActiveKey: 'aipharmagent.tracking.active',
@@ -4165,7 +4166,7 @@ function startStandalone(definition, { offlineMode = null, customSubmit = null }
         && typeof publicStatus.statusAuth === 'string'
         ? publicStatus
         : null;
-      if (state.receiptPublicStatus) {
+      if (state.receiptPublicStatus && !isKioskTablet) {
         try {
           globalThis.localStorage?.setItem(
             `ps_public_status_${publicStatus.submissionId}`,
@@ -4455,7 +4456,7 @@ async function startKioskMode(kioskConfig) {
       if (kioskConfig.mode === 'lan' && !globalThis.crypto?.subtle) {
         return { ok: false, message: 'Chiffrement indisponible sur HTTP non sécurisé.' };
       }
-      const { decodePublicKeyCompact, sealInboxSubmission, encodeVaultQr, createPublicStatusKey, publicStatusAuth } = await import('/relay/v1/vault-crypto.js');
+      const { decodePublicKeyCompact, sealInboxSubmission, encodeVaultQr, createPublicStatusKey, publicStatusAuth, computePublicInboxMailboxId } = await import('/relay/v1/vault-crypto.js');
       const recipientPublicJwk = decodePublicKeyCompact(kioskConfig.publicKeyCompact);
       if (kioskConfig.mode === 'lan') {
         const envelope = await sealInboxSubmission(recipientPublicJwk, kioskConfig.vaultId, {
@@ -4524,15 +4525,20 @@ async function startKioskMode(kioskConfig) {
           if (submitRes.ok) {
             const submitJson = await submitRes.json().catch(() => null);
             if (submitJson?.ok) {
+              const mailboxId = submitJson.mailboxId
+                || (typeof computePublicInboxMailboxId === 'function'
+                  ? await computePublicInboxMailboxId(kioskConfig.vaultId, kioskConfig.publicKeyCompact).catch(() => '')
+                  : '');
               return {
                 ok: true,
                 kind: 'vault-inbox-direct',
                 deliveredOnline: true,
                 pharmacyName: kioskConfig.pharmacyName,
+                locale: state.locale,
                 caseCode: submissionId.slice(0, 6).toUpperCase(),
-                publicStatus: submitJson.mailboxId
+                publicStatus: mailboxId
                   ? {
-                    mailboxId: submitJson.mailboxId,
+                    mailboxId,
                     submissionId,
                     statusKey,
                     statusAuth,
@@ -4932,6 +4938,7 @@ const HANDOFF_PROGRESS_STEPS = ['patient_form', 'tech_confirmed', 'pharmacist_ev
 const HANDOFF_PROGRESS_COPY = ['stepForm', 'stepTech', 'stepEval', 'stepIntervention', 'stepFollowup', 'stepDone'];
 const HANDOFF_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const HANDOFF_TERMINAL_STATES = new Set(['done', 'cancelled', 'refused', 'unreachable']);
+const HANDOFF_DONE_SUMMARY_GRACE_POLLS = 6;
 const SUMMARY_ACT_LABELS = {
   fr: {
     consultation: 'Consultation',
@@ -5062,13 +5069,27 @@ function isHandoffTerminal(data) {
   return Boolean(data?.expired || data?.revoked || HANDOFF_TERMINAL_STATES.has(data?.status?.state));
 }
 
+function shouldStopHandoffPolling(data) {
+  if (!isHandoffTerminal(data)) {
+    state.receiptDoneWithoutSummaryPolls = 0;
+    return false;
+  }
+  if (data?.expired || data?.revoked || data?.status?.state !== 'done') {
+    return true;
+  }
+  const hasSummary = Boolean(typeof data?.interventionSummary?.text === 'string' && data.interventionSummary.text.trim());
+  if (hasSummary) return true;
+  state.receiptDoneWithoutSummaryPolls = (state.receiptDoneWithoutSummaryPolls ?? 0) + 1;
+  return state.receiptDoneWithoutSummaryPolls >= HANDOFF_DONE_SUMMARY_GRACE_POLLS;
+}
+
 function handoffTrackingSig(data) {
   const steps = HANDOFF_PROGRESS_STEPS.map((key) => (handoffStepDone(data?.workflowSteps, key) ? '1' : '0')).join('');
   return [
     data?.status?.state ?? '',
     data?.appointmentAt ?? '',
     data?.waitPosition?.position ?? '',
-    data?.interventionSummary?.text ? String(data.interventionSummary.text).slice(0, 80) : '',
+    data?.interventionSummary?.text ? String(data.interventionSummary.text).trim() : '',
     Array.isArray(data?.followUps) ? data.followUps.length : 0,
     steps,
   ].join('|');
@@ -5081,6 +5102,7 @@ function stopHandoffPolling() {
   state.receiptLastState = null;
   state.receiptLastAppt = null;
   state.receiptLastSummary = false;
+  state.receiptDoneWithoutSummaryPolls = 0;
 }
 
 function renderHandoffProgress(workflowSteps = null, refused = false, caseCode = state.receiptCaseCode) {
@@ -5193,9 +5215,16 @@ async function pollPublicStatus() {
   } catch {
     return;
   }
+  if (response.status === 404) {
+    stopHandoffPolling();
+    return;
+  }
   if (!response.ok) return;
   const payload = await response.json().catch(() => null);
-  if (!payload?.ok || !payload.envelope) return;
+  if (!payload?.ok || !payload.envelope) {
+    if (payload?.ok && payload.pending) state.receiptDoneWithoutSummaryPolls = 0;
+    return;
+  }
   let opened;
   try {
     opened = await cryptoMod.openPublicStatus(ps.statusKey, ps.submissionId, payload.envelope);
@@ -5214,7 +5243,21 @@ async function pollPublicStatus() {
     interventionSummary: opened.interventionSummary ?? null,
     followUps: Array.isArray(opened.followUps) ? opened.followUps : [],
   };
-  if (next.caseCode) state.receiptCaseCode = next.caseCode;
+  if (next.caseCode) {
+    state.receiptCaseCode = next.caseCode;
+    const trackOpen = $('direct-track-open');
+    if (trackOpen?.dataset?.resumeUrl) {
+      try {
+        const parsedUrl = new URL(trackOpen.dataset.resumeUrl, location.origin);
+        const hashParams = new URLSearchParams(parsedUrl.hash.slice(1));
+        if (hashParams.get('cc') !== next.caseCode) {
+          hashParams.set('cc', next.caseCode);
+          parsedUrl.hash = hashParams.toString();
+          trackOpen.dataset.resumeUrl = parsedUrl.toString();
+        }
+      } catch { /* ignore invalid resume URL */ }
+    }
+  }
   renderHandoffProgress(next.workflowSteps, next.status.state === 'refused', state.receiptCaseCode);
   renderHandoffSummary(next);
   syncHandoffNotifyUi(next);
@@ -5226,7 +5269,7 @@ async function pollPublicStatus() {
   state.receiptLastState = next.status.state;
   state.receiptLastAppt = next.appointmentAt ?? null;
   state.receiptLastSummary = Boolean(next.interventionSummary?.text);
-  if (isHandoffTerminal(next)) stopHandoffPolling();
+  if (shouldStopHandoffPolling(next)) stopHandoffPolling();
 }
 
 async function pollHandoffProgress() {
@@ -5251,7 +5294,7 @@ async function pollHandoffProgress() {
   state.receiptLastState = next.status?.state ?? null;
   state.receiptLastAppt = next.appointmentAt ?? null;
   state.receiptLastSummary = Boolean(next.interventionSummary?.text);
-  if (isHandoffTerminal(next)) stopHandoffPolling();
+  if (shouldStopHandoffPolling(next)) stopHandoffPolling();
 }
 
 function startHandoffPolling() {

@@ -1566,3 +1566,115 @@ test('public-inbox/socket-ticket requires session auth, advertises socket honest
   assert.equal(pubStatusRes.status, 200);
   assert.equal(notifyCalls.length, 1, 'status updates do not wake the pharmacy WebSocket');
 });
+
+test('public-inbox status relay streams encrypted 6-step progression and interventionSummary across the full consultation lifecycle', async () => {
+  resetPagesRateLimits();
+  const publicOrigin = 'https://pharmasoins.ca';
+  const store = createMemoryRemoteVaultStore();
+  const env = { PUBLIC_ORIGIN: publicOrigin, CONSULTATION_PHARMACY_MODE: 'isolated-fixtures' };
+
+  const keyPair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const privJwk = await crypto.subtle.exportKey('jwk', keyPair.privateKey);
+  const pubJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
+  const pk = vaultCrypto.encodePublicKeyCompact(pubJwk);
+  const vaultId = 'e'.repeat(32);
+  const submissionId = '7'.repeat(32);
+  const statusKey = vaultCrypto.createPublicStatusKey();
+  const statusAuth = await vaultCrypto.publicStatusAuth(statusKey);
+
+  const envelope = await vaultCrypto.sealInboxSubmission(pubJwk, vaultId, {
+    submissionId,
+    statusKey,
+    statusAuth,
+    form: SAMPLE_FORM,
+    approach: 'web',
+  });
+  const submitRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/submit`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json' },
+    body: JSON.stringify({ vaultId, pk, statusAuth, envelope }),
+  }), env, { store });
+  assert.equal(submitRes.status, 201);
+  const { mailboxId } = await submitRes.json();
+
+  const chal = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/challenge`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json' },
+    body: JSON.stringify({ vaultId, pk }),
+  }), env, { store })).json();
+  const proof = await vaultCrypto.computePublicInboxProof(privJwk, vaultId, pk, chal.challengeId, chal.serverEpk);
+  const { token } = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/session`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json' },
+    body: JSON.stringify({ vaultId, pk, challengeId: chal.challengeId, proof }),
+  }), env, { store })).json();
+
+  const statusGetUrl = `${publicOrigin}/api/remote-vault/public-inbox/status/${mailboxId}/${submissionId}?auth=${statusAuth}`;
+  const stages = [
+    {
+      state: 'received',
+      caseCode: 'PS-1000-2000',
+      workflowSteps: { patient_form: true, tech_confirmed: false, pharmacist_eval: false, intervention: false, follow_up: false, completed: false },
+      interventionSummary: null,
+      followUps: [],
+    },
+    {
+      state: 'received',
+      caseCode: 'PS-1000-2000',
+      workflowSteps: { patient_form: true, tech_confirmed: true, pharmacist_eval: false, intervention: false, follow_up: false, completed: false },
+      interventionSummary: null,
+      followUps: [],
+    },
+    {
+      state: 'received',
+      caseCode: 'PS-1000-2000',
+      workflowSteps: { patient_form: true, tech_confirmed: true, pharmacist_eval: true, intervention: false, follow_up: false, completed: false },
+      interventionSummary: null,
+      followUps: [],
+    },
+    {
+      state: 'received',
+      caseCode: 'PS-1000-2000',
+      workflowSteps: { patient_form: true, tech_confirmed: true, pharmacist_eval: true, intervention: true, follow_up: false, completed: false },
+      interventionSummary: { actType: 'prolongation', text: 'Ordonnance prolongée pour 30 jours.', recordedAt: '2026-12-11T16:00:00.000Z' },
+      followUps: [],
+    },
+    {
+      state: 'received',
+      caseCode: 'PS-1000-2000',
+      workflowSteps: { patient_form: true, tech_confirmed: true, pharmacist_eval: true, intervention: true, follow_up: true, completed: false },
+      interventionSummary: { actType: 'prolongation', text: 'Ordonnance prolongée pour 30 jours.', recordedAt: '2026-12-11T16:00:00.000Z' },
+      followUps: [{ actType: 'suivi-clinique', dueOn: '2026-12-25', plannedCount: 1, occurrenceIndex: 1, status: 'pending' }],
+    },
+    {
+      state: 'done',
+      caseCode: 'PS-1000-2000',
+      workflowSteps: { patient_form: true, tech_confirmed: true, pharmacist_eval: true, intervention: true, follow_up: true, completed: true },
+      interventionSummary: { actType: 'prolongation', text: 'Ordonnance prolongée pour 30 jours.', recordedAt: '2026-12-11T16:00:00.000Z' },
+      followUps: [{ actType: 'suivi-clinique', dueOn: '2026-12-25', plannedCount: 1, occurrenceIndex: 1, status: 'pending' }],
+    },
+  ];
+
+  for (const stage of stages) {
+    const sealed = await vaultCrypto.sealPublicStatus(statusKey, submissionId, stage);
+    const putRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/status`, {
+      method: 'POST',
+      headers: { origin: publicOrigin, 'content-type': 'application/json', 'x-ps-inbox-token': token },
+      body: JSON.stringify({ submissionId, envelope: sealed }),
+    }), env, { store });
+    assert.equal(putRes.status, 200);
+
+    const getRes = await handleRemoteVaultRequest(new Request(statusGetUrl, { method: 'GET' }), env, { store });
+    assert.equal(getRes.status, 200);
+    const getJson = await getRes.json();
+    const opened = await vaultCrypto.openPublicStatus(statusKey, submissionId, getJson.envelope);
+    assert.equal(opened.state, stage.state);
+    assert.deepEqual(opened.workflowSteps, stage.workflowSteps);
+    assert.deepEqual(opened.interventionSummary, stage.interventionSummary);
+    assert.deepEqual(opened.followUps, stage.followUps);
+  }
+
+  const storedRows = await store.listBlobs({ vaultId: mailboxId, kind: 'public_status', includePayload: true });
+  assert.equal(storedRows.length, 1);
+  assert.doesNotMatch(String(storedRows[0].payload), /Ordonnance prolongée|prolongation|PS-1000-2000|completed/);
+});

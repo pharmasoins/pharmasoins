@@ -41,6 +41,7 @@ import {
 import { clearDkgRagCache, DEFAULT_PHARMASOINS_DKG_GRAPH_ID } from '../clinical/shared/dkg-rag.mjs';
 import { onRequest as analyzeOnRequest } from '../functions/api/ai/analyze.js';
 import { onRequest as assistOnRequest } from '../functions/api/ai/assist.js';
+import { onRequest as translateOnRequest } from '../functions/api/ai/translate.js';
 import {
   AI_DISCLAIMERS,
   SEVEN_DIMENSION_IDS,
@@ -551,22 +552,38 @@ function openCodeJson(content) {
   }), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 
-test('translateClinicalSummary is a noop for the same locale or empty input', async () => {
-  const same = await translateClinicalSummary({
+test('translateClinicalSummary is a noop when opted out or empty, and synthesizes same-locale subjectiveSummary by default', async () => {
+  const optedOut = await translateClinicalSummary({
+    sourceLocale: 'fr',
+    targetLocale: 'fr',
+    includeSubjectiveSummary: false,
+    motif: 'Mal de gorge',
+    dynamicQa: [{ id: 'cou_delay', question: 'x', answer: 'Moins de 24 h' }],
+  });
+  assert.equal(optedOut.ok, true);
+  assert.equal(optedOut.translated, false);
+  assert.equal(optedOut.source, 'noop');
+  assert.equal(optedOut.subjectiveSummary, '');
+  assert.equal(optedOut.motif, 'Mal de gorge');
+  assert.equal(optedOut.privacyNotice, AI_PRIVACY_NOTICE);
+
+  const sameDefault = await translateClinicalSummary({
     sourceLocale: 'fr',
     targetLocale: 'fr',
     motif: 'Mal de gorge',
     dynamicQa: [{ id: 'cou_delay', question: 'x', answer: 'Moins de 24 h' }],
   });
-  assert.equal(same.ok, true);
-  assert.equal(same.translated, false);
-  assert.equal(same.source, 'noop');
-  assert.equal(same.motif, 'Mal de gorge');
-  assert.equal(same.privacyNotice, AI_PRIVACY_NOTICE);
+  assert.equal(sameDefault.ok, true);
+  assert.equal(sameDefault.translated, false);
+  assert.equal(sameDefault.source, 'protocol-local');
+  assert.equal(sameDefault.motif, 'Mal de gorge');
+  assert.match(sameDefault.subjectiveSummary, /Mal de gorge/);
+  assert.match(sameDefault.subjectiveSummary, /Moins de 24 h/);
 
   const empty = await translateClinicalSummary({ sourceLocale: 'fr', targetLocale: 'en' });
   assert.equal(empty.translated, false);
   assert.equal(empty.source, 'noop');
+  assert.equal(empty.subjectiveSummary, '');
   assert.deepEqual(empty.dynamicQa, []);
 });
 
@@ -3075,4 +3092,329 @@ test('Vietnamese diacritic-free "Bi ho" propagates patientLocale, reconstructs d
 
   const combinedLlm = JSON.stringify(capturedLlm);
   assert.doesNotMatch(combinedLlm, /NamSecret|PhamPrive|PHAN65010100/);
+});
+
+test('translateClinicalSummary synthesizes concise SOAP-S subjectiveSummary for fr->fr and vi ("Bi ho")->fr without repeating Non or leaking PII', async () => {
+  resetPoolState();
+
+  // 1. Same-language fr -> fr deterministic local fallback
+  const frLocal = await translateClinicalSummary({
+    sourceLocale: 'fr',
+    targetLocale: 'fr',
+    identity: {
+      firstName: 'ClaireSecret',
+      lastName: 'TremblayPrive',
+      ramq: 'TREC90010100',
+      phone: '514-555-0199',
+    },
+    motif: 'Mal de gorge intense pour ClaireSecret TREC90010100',
+    clinicalTexts: {
+      onset: 'depuis 2 jours',
+      tried: 'Acétaminophène',
+      allergies: 'Aucune',
+    },
+    dynamicQa: [
+      { id: 'throat_breath', group: 'red_flags', isRedFlag: true, question: 'Difficulté à respirer ?', answer: 'Non' },
+      { id: 'throat_neck', group: 'red_flags', isRedFlag: true, question: 'Raideur de la nuque ?', answer: 'Non' },
+      { id: 'throat_cough', group: 'clinical', isRedFlag: false, question: 'Toux ?', answer: 'Non' },
+      { id: 'throat_fever', group: 'clinical', isRedFlag: false, question: 'Fièvre ≥ 38,0 °C ?', answer: 'Oui' },
+      { id: 'throat_exudate', group: 'clinical', isRedFlag: false, question: 'Plaques blanches sur les amygdales ?', answer: 'Oui' },
+    ],
+  });
+  assert.equal(frLocal.ok, true);
+  assert.equal(frLocal.translated, false);
+  assert.equal(frLocal.source, 'protocol-local');
+  assert.match(frLocal.subjectiveSummary, /Mal de gorge intense/);
+  assert.match(frLocal.subjectiveSummary, /depuis 2 jours/);
+  assert.match(frLocal.subjectiveSummary, /Fièvre/);
+  assert.match(frLocal.subjectiveSummary, /Acétaminophène/);
+  assert.match(frLocal.subjectiveSummary, /Aucun symptôme d’alarme/i);
+  assert.doesNotMatch(frLocal.subjectiveSummary, /\bNon\b/);
+  assert.doesNotMatch(frLocal.subjectiveSummary, /ClaireSecret|TremblayPrive|TREC90010100|514-555-0199/);
+
+  // 2. Same-language fr -> fr with mocked LLM
+  const frCaptured = [];
+  const frLive = await translateClinicalSummary({
+    sourceLocale: 'fr',
+    targetLocale: 'fr',
+    motif: 'Douleur pharyngée',
+    dynamicQa: [{ id: 'throat_breath', group: 'red_flags', isRedFlag: true, question: 'Dyspnée ?', answer: 'Non' }],
+  }, {
+    env: { OPENCODE_GO_API_KEY: 'sk-test-opencode-key-1234' },
+    fetchImpl: async (_url, init) => {
+      frCaptured.push(JSON.parse(init.body));
+      return openCodeJson({
+        subjectiveSummary: 'Consultation pour douleur pharyngée aiguë. Aucun symptôme d’alarme signalé au questionnaire.',
+      });
+    },
+  });
+  assert.equal(frLive.ok, true);
+  assert.equal(frLive.translated, false);
+  assert.equal(frLive.source, 'opencode-go');
+  assert.equal(frCaptured[0].reasoning_effort, 'low');
+  assert.deepEqual(frCaptured[0].thinking, { type: 'disabled' });
+  assert.match(frLive.subjectiveSummary, /douleur pharyngée/);
+
+  // 3. Cross-language Vietnamese diacritic-free "Bi ho" -> fr (AI returns translated fields + omits subjectiveSummary so deterministic SOAP-S fallback kicks in cleanly)
+  const viCaptured = [];
+  const viTranslated = await translateClinicalSummary({
+    sourceLocale: 'vi',
+    targetLocale: 'fr',
+    identity: { firstName: 'MinhSecret', lastName: 'PhamPrive', ramq: 'PHAM85010100' },
+    motif: 'Bi ho pour MinhSecret PHAM85010100',
+    clinicalTexts: { allergies: 'Không có dị ứng', tried: 'thuoc ho' },
+    dynamicQa: [
+      { id: 'resp_dyspnea', group: 'red_flags', isRedFlag: true, question: 'Bạn có khó thở không?', answer: 'Không' },
+      { id: 'resp_fever', group: 'clinical', isRedFlag: false, question: 'Bạn có sốt không?', answer: 'Không' },
+      { id: 'resp_duration', group: 'context', isRedFlag: false, question: 'Bạn bị ho từ khi nào?', answer: '3 ngay' },
+    ],
+  }, {
+    env: { OPENCODE_GO_API_KEY: 'sk-test-opencode-key-1234' },
+    fetchImpl: async (_url, init) => {
+      viCaptured.push(JSON.parse(init.body));
+      return openCodeJson({
+        motif: 'Toux',
+        dynamicQa: [
+          { index: 0, question: 'Essoufflement au repos ?', answer: 'Non' },
+          { index: 1, question: 'Fièvre depuis plus de 48 heures ?', answer: 'Non' },
+          { index: 2, question: 'Depuis combien de jours toussez-vous ?', answer: '3 jours' },
+        ],
+        clinicalTexts: { tried: 'Sirop contre la toux' },
+      });
+    },
+  });
+  assert.equal(viTranslated.ok, true);
+  assert.equal(viTranslated.translated, true);
+  assert.equal(viTranslated.source, 'opencode-go');
+  assert.equal(viTranslated.motif, 'Toux');
+  assert.match(viTranslated.subjectiveSummary, /Consultation pour Toux/i);
+  assert.match(viTranslated.subjectiveSummary, /3 jours/);
+  assert.match(viTranslated.subjectiveSummary, /Sirop contre la toux/);
+  assert.match(viTranslated.subjectiveSummary, /aucune allergie connue/i);
+  assert.match(viTranslated.subjectiveSummary, /Aucun symptôme d’alarme/i);
+  assert.doesNotMatch(viTranslated.subjectiveSummary, /\bNon\b|\bKhông\b/);
+  const viJoined = JSON.stringify({ wire: viCaptured, out: viTranslated });
+  assert.doesNotMatch(viJoined, /MinhSecret|PhamPrive|PHAM85010100/);
+
+  // 4. /api/ai/translate endpoint forwards includeSubjectiveSummary and returns subjectiveSummary
+  const httpDefault = await translateOnRequest({
+    request: new Request('https://pharmasoins.ca/api/ai/translate', {
+      method: 'POST',
+      headers: { origin: 'https://pharmasoins.ca', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        sourceLocale: 'fr',
+        targetLocale: 'fr',
+        motif: 'Toux sèche depuis 3 jours',
+        dynamicQa: [{ id: 'resp_dyspnea', group: 'red_flags', isRedFlag: true, question: 'Essoufflement ?', answer: 'Non' }],
+      }),
+    }),
+    env: {},
+  });
+  assert.equal(httpDefault.status, 200);
+  const httpDefaultBody = await httpDefault.json();
+  assert.equal(httpDefaultBody.ok, true);
+  assert.equal(httpDefaultBody.translated, false);
+  assert.match(httpDefaultBody.subjectiveSummary, /Toux sèche/);
+  assert.doesNotMatch(httpDefaultBody.subjectiveSummary, /\bNon\b/);
+
+  const httpOptOut = await translateOnRequest({
+    request: new Request('https://pharmasoins.ca/api/ai/translate', {
+      method: 'POST',
+      headers: { origin: 'https://pharmasoins.ca', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        sourceLocale: 'fr',
+        targetLocale: 'fr',
+        includeSubjectiveSummary: false,
+        motif: 'Toux sèche depuis 3 jours',
+      }),
+    }),
+    env: {},
+  });
+  assert.equal(httpOptOut.status, 200);
+  const httpOptOutBody = await httpOptOut.json();
+  assert.equal(httpOptOutBody.source, 'noop');
+  assert.equal(httpOptOutBody.subjectiveSummary, '');
+});
+
+test('analyzeConsultation integrates subjectiveSummary + Tech notes, supports requestedTemplate soapier, and emits zero Pharmasoins MCP / DKG clinique in user-facing output', async () => {
+  resetPoolState();
+  clearDkgRagCache();
+
+  const soapierHeaders = [
+    'S — Subjectif :',
+    'O — Objectif :',
+    'A — Analyse :',
+    'P — Plan d’intervention :',
+    'I — Intervention :',
+    'E — Évaluation :',
+    'R — Révision / Suivi :',
+  ];
+
+  const baseInput = {
+    requestedTemplate: 'soapier',
+    subjectiveSummary: 'Consultation pour toux sèche depuis 4 jours chez SecretPatient TREP80010100. Aucun symptôme d’alarme signalé.',
+    notes: ['TA 134/82 mmHg prise assise', 'DFGe 58 mL/min au DSQ', 'Poids 78 kg pour SecretPatient'],
+    form: {
+      locale: 'fr',
+      identity: {
+        firstName: 'SecretPatient',
+        lastName: 'ConfidNom',
+        ramq: 'TREP80010100',
+        dateOfBirth: '1978-05-12',
+        phone: '514-555-8888',
+        sex: 'female',
+        allergies: 'Aucune',
+      },
+      answers: {
+        category: 'consultation',
+        reason: 'Toux sèche persistante',
+      },
+    },
+  };
+
+  // 1. Offline deterministic SOAPIER + extraction from Tech notes
+  const offline = await analyzeConsultation(baseInput);
+  assert.equal(offline.ok, true);
+  assert.equal(offline.source, 'protocol-local');
+  assert.equal(offline.template, 'soapier');
+  for (const h of soapierHeaders) {
+    assert.ok(offline.soapDraft.includes(h), `offline soapDraft missing SOAPIER header: ${h}`);
+  }
+  assert.match(offline.soapDraft, /toux sèche depuis 4 jours/i);
+  assert.match(offline.soapDraft, /TA 134\/82 mmHg prise assise/);
+  assert.ok(offline.extractedVitals.some((v) => v.kind === 'blood-pressure' && v.sbp === 134 && v.dbp === 82));
+  assert.ok(offline.extractedLabs.some((l) => l.key === 'dfge' && l.value === '58'));
+  assert.equal(offline.extractedBiometrics.weightKg, 78);
+  assert.ok(offline.claimability && typeof offline.claimability.rule === 'string');
+  assert.ok(typeof offline.patientSummary === 'string' && offline.patientSummary.length > 20);
+  assert.ok(offline.followUpSuggestion && typeof offline.followUpSuggestion.note === 'string');
+
+  const offlineUserText = JSON.stringify({
+    subjectiveSummary: offline.subjectiveSummary,
+    decisionRapide: offline.decisionRapide,
+    claimability: offline.claimability,
+    soapDraft: offline.soapDraft,
+    patientSummary: offline.patientSummary,
+    explainer: offline.explainer,
+    followUpSuggestion: offline.followUpSuggestion,
+  });
+  assert.doesNotMatch(offlineUserText, /SecretPatient|ConfidNom|TREP80010100|514-555-8888/);
+  assert.doesNotMatch(offlineUserText, /Pharmasoins MCP|DKG clinique/i);
+
+  // 2. Live mocked OpenCode Go + silent MCP DKG RAG: strips any leaked "Pharmasoins MCP" / "DKG clinique" from user-facing output
+  const capturedMcp = [];
+  const capturedLlm = [];
+  const env = {
+    OPENCODE_GO_API_KEY: 'sk-test-opencode-key-1234',
+    PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test',
+  };
+  const mockFetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    if (String(url).endsWith('/api/clinical-search')) {
+      capturedMcp.push(body);
+      return new Response(JSON.stringify({
+        contextGraphId: '0x6c6ad1453153ea0dc5e0c86524e1756aa279C1Ad/pharmasoins',
+        matchedProtocols: [{ id: 'toux-aigue', title: 'Toux aiguë', framework: 'OPQ', score: 22 }],
+        matchedBillingActs: [{ id: 'regle-30', title: 'Règle 30', feeAmountCad: 20, legalInstrument: 'RGAM' }],
+        catalogReferences: [],
+      }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    capturedLlm.push(body);
+    return openCodeJson({
+      patientSummary: 'Hydratez-vous bien selon Pharmasoins MCP et reconsultez si fièvre.',
+      decisionRapide: {
+        triage: 'pharmacy-treatable',
+        headline: 'Toux sèche évaluée (DKG clinique)',
+        rationale: 'Selon Pharmasoins MCP et DKG clinique, prise en charge sécuritaire en pharmacie.',
+        attentionPoints: ['Vérifier DFGe 58 mL/min via Pharmasoins MCP'],
+      },
+      claimability: {
+        status: 'potentially-claimable',
+        rule: 'Règle 30',
+        title: 'Condition courante — DKG clinique',
+        rationale: 'Critères vérifiés selon Pharmasoins MCP.',
+        conditionsToVerify: ['Confirmer absence de drapeau rouge'],
+      },
+      planRapide: [{ id: 'p1', category: 'Conseil', label: 'Hydratation et miel', detail: 'Option MVL sûre' }],
+      explainer: {
+        factsUsed: ['Toux sèche 4 j', 'TA 134/82 mmHg'],
+        reasoningSteps: ['Analyse silencieuse via Pharmasoins MCP et DKG clinique'],
+        missingInfo: [],
+      },
+      actType: 'otc-recommendation',
+      soapDraft: [
+        'S — Subjectif :',
+        'Toux sèche depuis 4 jours, sans signal d’alarme.',
+        'O — Objectif :',
+        'TA 134/82 mmHg · DFGe 58 mL/min · Poids 78 kg.',
+        'A — Analyse :',
+        'Selon Pharmasoins MCP, toux aiguë compatible avec mesures de confort ; DFGe 58 pris en compte.',
+        'P — Plan d’intervention :',
+        'Hydratation, miel, pastilles ; éviter AINS/décongestionnants.',
+        'I — Intervention :',
+        'Conseils remis au patient et vérification DSQ complétée.',
+        'E — Évaluation :',
+        'Compréhension des consignes confirmée d’après DKG clinique.',
+        'R — Révision / Suivi :',
+        'Suivi à 72 h si persistance ou fièvre ; 811/911 si dyspnée.',
+      ].join('\n'),
+      followUpSuggestion: {
+        recommended: true,
+        actType: 'suivi-clinique',
+        firstDueInDays: 3,
+        intervalDays: 3,
+        plannedCount: 1,
+        note: 'Suivi clinique à 72 h selon DKG clinique.',
+        rationale: 'Vérifier évolution selon Pharmasoins MCP.',
+      },
+    });
+  };
+
+  const live = await analyzeConsultation(baseInput, { env, fetchImpl: mockFetch });
+  assert.equal(live.ok, true);
+  assert.equal(live.source, 'opencode-go');
+  assert.equal(live.template, 'soapier');
+  assert.equal(capturedMcp.length, 1);
+  assert.equal(capturedLlm.length, 1);
+  assert.ok(live.knowledgeMeta?.matchedProtocols?.length, 'silent MCP/DKG RAG still populates knowledgeMeta');
+
+  const llmSys = capturedLlm[0].messages.find((m) => m.role === 'system').content;
+  const llmUser = JSON.parse(capturedLlm[0].messages.find((m) => m.role === 'user').content);
+  assert.equal(llmUser.requestedTemplate, 'soapier');
+  assert.match(llmUser.subjectiveSummary, /toux sèche depuis 4 jours/i);
+  assert.deepEqual(llmUser.notes, ['TA 134/82 mmHg prise assise', 'DFGe 58 mL/min au DSQ', 'Poids 78 kg pour [masqué]']);
+  assert.ok(llmUser.dkgKnowledgeContext);
+  assert.match(llmSys, /soapier/);
+  assert.match(llmSys, /I — Intervention :/);
+
+  for (const h of soapierHeaders) {
+    assert.ok(live.soapDraft.includes(h), `live soapDraft missing SOAPIER header: ${h}`);
+  }
+  assert.equal(live.claimability.rule, 'Règle 30');
+  assert.equal(live.followUpSuggestion.recommended, true);
+
+  const liveUserFacing = JSON.stringify({
+    decisionRapide: live.decisionRapide,
+    claimability: live.claimability,
+    soapDraft: live.soapDraft,
+    patientSummary: live.patientSummary,
+    explainer: live.explainer,
+    followUpSuggestion: live.followUpSuggestion,
+  });
+  assert.doesNotMatch(liveUserFacing, /Pharmasoins MCP|DKG clinique/i);
+  assert.doesNotMatch(JSON.stringify({ capturedMcp, capturedLlm, live }), /SecretPatient|ConfidNom|TREP80010100|514-555-8888/);
+
+  // 3. All evaluation templates (soap, soapier, plan-de-soins, dap, condition-mineure, ajustement) produce clean structured output
+  for (const tpl of ['soap', 'soapier', 'plan-de-soins', 'dap', 'condition-mineure', 'ajustement']) {
+    const evalOut = await generateEvaluationDraft({ ...baseInput, template: tpl });
+    assert.equal(evalOut.ok, true, tpl);
+    assert.equal(evalOut.template, tpl, tpl);
+    assert.ok(evalOut.text.length > 40, tpl);
+    assert.doesNotMatch(evalOut.text, /SecretPatient|TREP80010100|Pharmasoins MCP|DKG clinique/i);
+    if (tpl === 'soapier') {
+      for (const h of soapierHeaders) {
+        assert.ok(evalOut.text.includes(h), `generateEvaluationDraft soapier missing ${h}`);
+      }
+    }
+  }
 });

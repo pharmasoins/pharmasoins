@@ -57,6 +57,7 @@ import {
   sanitizePreviousAnalysis,
   normalizeUnifiedAnalysisDrafts,
   isNewFileOrNewRxContext,
+  stripInternalRagMentions,
 } from './ai-workflow-assist.mjs';
 export {
   OPENCODE_GO_DEFAULT_BASE_URL,
@@ -1431,7 +1432,7 @@ function verifyCatalogReferences(rawRefs, fallbackCandidates, motif, dkgCitation
       if (seenDkgUrls.has(urlKey)) continue;
       seenDkgUrls.add(urlKey);
       const id = cleanStr(String(cite.id || `dkg-${verifiedDkg.length + 1}`), 120) || `dkg-${verifiedDkg.length + 1}`;
-      const authority = cleanStr(String(cite.authority || 'Pharmasoins DKG'), 80) || 'Pharmasoins DKG';
+      const authority = cleanStr(String(cite.authority || 'Référence clinique'), 80) || 'Référence clinique';
       const entry = {
         id,
         title: cleanStr(String(cite.title || authority || cleanUrl), 180) || cleanUrl,
@@ -1439,7 +1440,7 @@ function verifyCatalogReferences(rawRefs, fallbackCandidates, motif, dkgCitation
         url: cleanUrl,
         accessType: cleanStr(String(cite.accessType || 'open'), 32) || 'open',
         whyRelevant: cleanStr(String(cite.whyRelevant || ''), 240)
-          || `Référence clinique DKG (${authority}) pertinente pour : ${motif || 'consultation'}.`,
+          || `Référence clinique (${authority}) pertinente pour : ${motif || 'consultation'}.`,
         source: 'dkg-pharmasoins',
       };
       verifiedDkg.push(entry);
@@ -1740,7 +1741,7 @@ function buildCompactTechGuidance(scrubbed, topic, routineNewFile = false) {
   };
 }
 
-function deterministicAnalysis(scrubbed, topic, signals, candidateRefs, aqppCandidates = [], dkgCitations = []) {
+function deterministicAnalysis(scrubbed, topic, signals, candidateRefs, aqppCandidates = [], dkgCitations = [], extra = {}) {
   const isEn = scrubbed.locale === 'en';
   const hasRedFlag = signals.redFlagsPresent.length > 0;
   const routineNewFile = isRoutineNewFileWithoutClinicalMotif(scrubbed, signals);
@@ -1814,10 +1815,12 @@ function deterministicAnalysis(scrubbed, topic, signals, candidateRefs, aqppCand
 
   const factsUsed = [
     scrubbed.motif ? `Motif : ${scrubbed.motif}` : null,
+    extra?.subjectiveSummary ? `Résumé patient : ${cleanStr(extra.subjectiveSummary, 220)}` : null,
     scrubbed.ageYears !== null ? `Âge : ${scrubbed.ageYears} ans` : null,
     scrubbed.sex ? `Sexe : ${scrubbed.sex}` : null,
     scrubbed.allergies ? `Allergies : ${scrubbed.allergies}` : 'Allergies : non documentées',
     ...scrubbed.dynamicQa.slice(0, 6).map((q) => `${q.question} → ${q.answer}`),
+    ...(Array.isArray(extra?.notes) ? extra.notes.slice(0, 3).map((n) => `Note tech : ${n}`) : []),
     scrubbed.pharmacistClarification ? `Note pharmacien : ${scrubbed.pharmacistClarification}` : null,
   ].filter(Boolean);
 
@@ -2021,8 +2024,11 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
   const pl67DecisionTrees = routineNewFile
     ? []
     : buildCompactDecisionTreeGuidance(aqppCandidates.map((r) => r.decisionTreeId || r.code || r.rule));
+  const baseExtra = sanitizeExtraContext(input, scrubbed, bannedTokens);
   const extractionText = [
     scrubbed.pharmacistClarification,
+    baseExtra.subjectiveSummary,
+    ...baseExtra.notes,
     scrubbed.motif,
     scrubbed.tried,
     scrubbed.associated,
@@ -2034,7 +2040,6 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
     ].filter(Boolean).join(' ')),
   ].filter(Boolean).join(' ');
   const offlineExtraction = parseClinicalTextOffline(extractionText, todayIsoDate());
-  const baseExtra = sanitizeExtraContext(input, scrubbed, bannedTokens);
   const existingSoapNote = scrubMultilineText(
     input?.existingSoapNote ?? input?.existingAssessment ?? '',
     4000,
@@ -2067,6 +2072,7 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
     candidateRefs,
     aqppCandidates,
     dkgContext?.citations ?? [],
+    baseExtra,
   );
 
   const catalogOptions = candidateRefs.map((r) => ({
@@ -2079,8 +2085,8 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
 
   const isEnLocale = scrubbed.locale === 'en';
   let systemPrompt = isEnLocale
-    ? 'You assist a Quebec community pharmacist. From de-identified clinical facts, optional images, closed `catalogCandidates` and `aqppCandidates`, output STRICT JSON ONLY: patientSummary (warm plain-language patient instructions without Latin/ERP abbreviations: decision, what to do/take, when to follow up or call 811/911), decisionRapide ({ triage: "pharmacy-treatable"|"further-assessment"|"medical-referral"|"emergency-911", headline (<=85 chars), rationale (1-2 crisp sentences, <=160 chars), attentionPoints (max 3 short strings) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule, title, rationale (<=200 chars), conditionsToVerify (max 3 strings), combinableHint (optional short string) }), planRapide (3-4 short items { id, category, label (<=105 chars), detail (<=95 chars) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (array selecting ONLY warranted clinical calculators from ["bmi","clcr","egfr","frs"] — return [] for simple acute minor ailments like sore throat, cold, mild allergy, mild rash or routine new file with no chronic/renal/CV indication), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] choosing ONLY ids from catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (editable clinical note in `requestedTemplate` — for `soap`, MUST use newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :", NEVER a single paragraph and NEVER any PII; give specific, clinically reasoned Assessment with differential/red-flag exclusion/DSQ checks/PL 67 scope and concrete Plan with pharmacologic/OTC/non-pharmacologic options, counseling, red flags and follow-up window), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). For claimability, give ONLY brief motif-specific criteria without unrelated drug examples or lists of irrelevant exceptions. Mandatory clinical language: write ALL fields (decisionRapide, planRapide, soapDraft, patientSummary, explainer, followUpSuggestion) in clinical English. If any patient-submitted text is in another language (e.g. Spanish, French, Vietnamese, etc.), ALWAYS translate it accurately into English inside Subjective and all SOAP sections — never copy foreign-language sentences verbatim.'
-    : 'Tu assistes un pharmacien communautaire au Québec (INESSS / OPQ / PL 67 / RAMQ). Tu reçois UNIQUEMENT des faits dépersonnalisés, des images optionnelles, `catalogCandidates` (Boîte à outils) et `aqppCandidates` (règles PL 67 / RAMQ). Sois TRÈS CONCIS dans Décision rapide. Réponds UNIQUEMENT en JSON valide : patientSummary (consignes patient simples, chaleureuses et sans abréviations latines/ERP : décision, conduite/traitement, quand reconsulter ou appeler le 811/911), decisionRapide ({ triage: "pharmacy-treatable"|"further-assessment"|"medical-referral"|"emergency-911", headline (max 85 car.), rationale (1-2 phrases courtes max 160 car.), attentionPoints (max 3 points brefs) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule (ex. "Règle 30"), title, rationale (max 200 car.), conditionsToVerify (max 3 conditions brèves), combinableHint (facultatif, court) }), planRapide (3 à 4 actions { id, category, label (max 105 car.), detail (max 95 car.) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (liste contenant UNIQUEMENT les calculateurs cliniquement pertinents parmi ["bmi","clcr","egfr","frs"] — retourne [] pour une condition mineure aiguë simple comme mal de gorge, rhume, allergie bénigne ou nouveau dossier de routine sans contexte rénal/cardio/poids), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] en choisissant UNIQUEMENT des `id` de catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (note clinique structurée selon `requestedTemplate` — pour `soap`, sépare OBLIGATOIREMENT les sections avec les en-têtes exacts « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : », jamais un paragraphe unique et ZÉRO PII ; dans « A — Analyse », fournis un raisonnement clinique ciblé : diagnostic différentiel, exclusion des drapeaux rouges, vérifications DSQ/médicaments et cadre PL 67/RAMQ ; dans « P — Plan d’intervention », donne des options concrètes pharmaco/MVL/non pharm., posologie/conseils, drapeaux rouges et délai de suivi), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). Pour claimability, donne UNIQUEMENT les critères brefs propres au motif sans exemples sans rapport ni liste d’autres exceptions. Langue clinique obligatoire : rédige TOUS les champs (decisionRapide, planRapide, soapDraft, patientSummary, explainer, followUpSuggestion) en français clinique du Québec. Si le patient a saisi des textes dans une autre langue (ex. espagnol, anglais, vietnamien, arabe, chinois, etc.), traduis-les TOUJOURS fidèlement en français dans « S — Subjectif » et partout dans la note SOAP — ne recopie jamais de texte brut en langue étrangère.';
+    ? 'You assist a Quebec community pharmacist. From de-identified clinical facts, optional images, closed `catalogCandidates` and `aqppCandidates`, output STRICT JSON ONLY: patientSummary (warm plain-language patient instructions without Latin/ERP abbreviations: decision, what to do/take, when to follow up or call 811/911), decisionRapide ({ triage: "pharmacy-treatable"|"further-assessment"|"medical-referral"|"emergency-911", headline (<=85 chars), rationale (1-2 crisp sentences, <=160 chars), attentionPoints (max 3 short strings) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule, title, rationale (<=200 chars), conditionsToVerify (max 3 strings), combinableHint (optional short string) }), planRapide (3-4 short items { id, category, label (<=105 chars), detail (<=95 chars) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (array selecting ONLY warranted clinical calculators from ["bmi","clcr","egfr","frs"] — return [] for simple acute minor ailments like sore throat, cold, mild allergy, mild rash or routine new file with no chronic/renal/CV indication), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] choosing ONLY ids from catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (editable clinical note in `requestedTemplate` — for `soap`, MUST use newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :"; for `soapier`, MUST use all 7 newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :", "I — Intervention :", "E — Évaluation :", "R — Révision / Suivi :", NEVER a single paragraph and NEVER any PII; when `subjectiveSummary` is provided, base "S — Subjectif :" concisely on it; integrate `notes` (Tech notes), vitals, labs and biometrics into "O — Objectif :" and your reasoning; give specific, clinically reasoned Assessment with differential/red-flag exclusion/DSQ checks/PL 67 scope and concrete Plan with pharmacologic/OTC/non-pharmacologic options, counseling, red flags and follow-up window), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). For claimability, give ONLY brief motif-specific criteria without unrelated drug examples or lists of irrelevant exceptions. Use `dkgKnowledgeContext` and `aqppCandidates` silently behind the scenes and NEVER emit "Pharmasoins MCP" or "DKG clinique" in any user-facing output (`soapDraft`, `patientSummary`, `decisionRapide`, `claimability`, `explainer`, `followUpSuggestion`). Mandatory clinical language: write ALL fields (decisionRapide, planRapide, soapDraft, patientSummary, explainer, followUpSuggestion) in clinical English. If any patient-submitted text is in another language (e.g. Spanish, French, Vietnamese, etc.), ALWAYS translate it accurately into English inside Subjective and all SOAP sections — never copy foreign-language sentences verbatim.'
+    : 'Tu assistes un pharmacien communautaire au Québec (INESSS / OPQ / PL 67 / RAMQ). Tu reçois UNIQUEMENT des faits dépersonnalisés, des images optionnelles, `catalogCandidates` (Boîte à outils) et `aqppCandidates` (règles PL 67 / RAMQ). Sois TRÈS CONCIS dans Décision rapide. Réponds UNIQUEMENT en JSON valide : patientSummary (consignes patient simples, chaleureuses et sans abréviations latines/ERP : décision, conduite/traitement, quand reconsulter ou appeler le 811/911), decisionRapide ({ triage: "pharmacy-treatable"|"further-assessment"|"medical-referral"|"emergency-911", headline (max 85 car.), rationale (1-2 phrases courtes max 160 car.), attentionPoints (max 3 points brefs) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule (ex. "Règle 30"), title, rationale (max 200 car.), conditionsToVerify (max 3 conditions brèves), combinableHint (facultatif, court) }), planRapide (3 à 4 actions { id, category, label (max 105 car.), detail (max 95 car.) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (liste contenant UNIQUEMENT les calculateurs cliniquement pertinents parmi ["bmi","clcr","egfr","frs"] — retourne [] pour une condition mineure aiguë simple comme mal de gorge, rhume, allergie bénigne ou nouveau dossier de routine sans contexte rénal/cardio/poids), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] en choisissant UNIQUEMENT des `id` de catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (note clinique structurée selon `requestedTemplate` — pour `soap`, sépare OBLIGATOIREMENT les sections avec les en-têtes exacts « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : » ; pour `soapier`, sépare OBLIGATOIREMENT les 7 sections avec « S — Subjectif : », « O — Objectif : », « A — Analyse : », « P — Plan d’intervention : », « I — Intervention : », « E — Évaluation : » et « R — Révision / Suivi : », jamais un paragraphe unique et ZÉRO PII ; lorsque `subjectiveSummary` est fourni, appuie « S — Subjectif : » de façon concise sur celui-ci ; intègre `notes` (notes tech/ATP), signes vitaux, labos et biométrie dans « O — Objectif : » et ton raisonnement ; dans « A — Analyse », fournis un raisonnement clinique ciblé : diagnostic différentiel, exclusion des drapeaux rouges, vérifications DSQ/médicaments et cadre PL 67/RAMQ ; dans « P — Plan d’intervention », donne des options concrètes pharmaco/MVL/non pharm., posologie/conseils, drapeaux rouges et délai de suivi), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). Pour claimability, donne UNIQUEMENT les critères brefs propres au motif sans exemples sans rapport ni liste d’autres exceptions. Appuie-toi silencieusement sur `dkgKnowledgeContext` et `aqppCandidates` en arrière-plan sans JAMAIS écrire « Pharmasoins MCP » ni « DKG clinique » dans les champs visibles (`soapDraft`, `patientSummary`, `decisionRapide`, `claimability`, `explainer`, `followUpSuggestion`). Langue clinique obligatoire : rédige TOUS les champs (decisionRapide, planRapide, soapDraft, patientSummary, explainer, followUpSuggestion) en français clinique du Québec. Si le patient a saisi des textes dans une autre langue (ex. espagnol, anglais, vietnamien, arabe, chinois, etc.), traduis-les TOUJOURS fidèlement en français dans « S — Subjectif » et partout dans la note SOAP — ne recopie jamais de texte brut en langue étrangère.';
   systemPrompt += buildPatientLanguageContextRule(scrubbed);
 
   if (previousAnalysis || existingSoapNote) {
@@ -2108,8 +2114,8 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
 
   if (dkgContext?.promptBlock) {
     systemPrompt += scrubbed.locale === 'en'
-      ? ' When `dkgKnowledgeContext` is present, ground triage, red flags, therapeutic options, follow-up and citations in those Pharmasoins DKG protocols without inventing external URLs.'
-      : ' Lorsque `dkgKnowledgeContext` est présent, appuie le triage, les drapeaux rouges, les options thérapeutiques, le suivi et les citations sur ces protocoles DKG Pharmasoins sans inventer d’URL externe.';
+      ? ' When `dkgKnowledgeContext` is present, ground triage, red flags, therapeutic options, follow-up and citations silently in those Quebec clinical protocols without inventing external URLs and without ever mentioning "Pharmasoins MCP" or "DKG clinique" in user-facing output.'
+      : ' Lorsque `dkgKnowledgeContext` est présent, appuie silencieusement le triage, les drapeaux rouges, les options thérapeutiques, le suivi et les citations sur ces protocoles cliniques du Québec sans inventer d’URL externe ni jamais nommer « Pharmasoins MCP » ou « DKG clinique » dans les champs visibles.';
   }
 
   if (dkgContext?.promptBlock?.billingActs?.length) {
@@ -2159,6 +2165,8 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
     clinicalFacts: scrubbed,
     computedSignals: signals,
     routineNewFile,
+    ...(baseExtra.subjectiveSummary ? { subjectiveSummary: baseExtra.subjectiveSummary } : {}),
+    ...(baseExtra.notes.length ? { notes: baseExtra.notes } : {}),
     ...(Object.values(baseExtra.metrics).some((v) => v !== null && v !== undefined) ? { metrics: baseExtra.metrics } : {}),
     ...(previousAnalysis ? { previousAnalysis } : {}),
     ...(existingSoapNote ? { existingSoapNote } : {}),
@@ -2201,8 +2209,9 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
         signals,
         extra: {
           metrics: isObj(input?.metrics) ? input.metrics : {},
-          conditionsText: offlineExtraction.extractedConditions.join(', '),
+          conditionsText: [baseExtra.conditionsText, offlineExtraction.extractedConditions.join(', ')].filter(Boolean).join(', '),
           medsText,
+          evalNotes: [baseExtra.evalNotes, ...baseExtra.notes].filter(Boolean).join(' '),
         },
         aqppCandidates,
         userPreference: userAi?.reasoningMode,
@@ -2239,6 +2248,10 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
     medsText,
   };
 
+  const cleanUiText = (val, max) => stripInternalRagMentions(
+    cleanStr(scrubTextForAi(val ?? '', max, bannedTokens), max),
+    scrubbed.locale,
+  );
   const extraction = mergeClinicalExtraction(offlineExtraction, aiReply);
   const VALID_CLAIM_STATUS = new Set(['potentially-claimable', 'verify-criteria', 'non-claimable']);
   if (aiReply && isObj(aiReply.decisionRapide)) {
@@ -2248,8 +2261,8 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
       ? aiReply.planRapide.slice(0, 4).filter(isObj).map((p, idx) => ({
           id: cleanStr(String(p.id || `plan_${idx + 1}`), 48) || `plan_${idx + 1}`,
           category: cleanStr(String(p.category || 'Action'), 40),
-          label: cleanStr(String(p.label || ''), 110),
-          detail: cleanStr(String(p.detail || ''), 100),
+          label: cleanUiText(String(p.label || ''), 110),
+          detail: cleanUiText(String(p.detail || ''), 100),
           selected: true,
         })).filter((p) => p.label)
       : fallback.planRapide;
@@ -2312,7 +2325,7 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
       patientSummary: routineNewFile
-        ? (cleanStr(String(aiReply.patientSummary || fallback.patientSummary), 1200) || fallback.patientSummary)
+        ? (cleanUiText(String(aiReply.patientSummary || fallback.patientSummary), 1200) || fallback.patientSummary)
         : unifiedDrafts.patientSummary,
       soapDraft: unifiedDrafts.soapDraft,
       template: unifiedDrafts.template,
@@ -2324,10 +2337,10 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
         : {
             triage,
             triageLabel: (TRIAGE_LABELS[scrubbed.locale] ?? TRIAGE_LABELS.fr)[triage],
-            headline: cleanStr(String(aiReply.decisionRapide.headline || fallback.decisionRapide.headline), 85),
-            rationale: cleanStr(String(aiReply.decisionRapide.rationale || fallback.decisionRapide.rationale), 160),
+            headline: cleanUiText(String(aiReply.decisionRapide.headline || fallback.decisionRapide.headline), 85),
+            rationale: cleanUiText(String(aiReply.decisionRapide.rationale || fallback.decisionRapide.rationale), 160),
             attentionPoints: Array.isArray(aiReply.decisionRapide.attentionPoints)
-              ? aiReply.decisionRapide.attentionPoints.map((x) => cleanStr(String(x), 120)).filter(Boolean).slice(0, 3)
+              ? aiReply.decisionRapide.attentionPoints.map((x) => cleanUiText(String(x), 120)).filter(Boolean).slice(0, 3)
               : fallback.decisionRapide.attentionPoints,
             scores: signals.scores,
           },
@@ -2335,33 +2348,33 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
         status: claimStatus,
         statusLabel: CLAIM_LABELS_MAP[claimStatus] || fallbackClaim?.statusLabel,
         rule: cleanStr(String(rawClaim?.rule || matchedAqpp?.rule || fallbackClaim?.rule || ''), 60),
-        title: cleanStr(String(rawClaim?.title || matchedAqpp?.title || fallbackClaim?.title || ''), 140),
-        rationale: cleanStr(String(rawClaim?.rationale || fallbackClaim?.rationale || ''), 240),
+        title: cleanUiText(String(rawClaim?.title || matchedAqpp?.title || fallbackClaim?.title || ''), 140),
+        rationale: cleanUiText(String(rawClaim?.rationale || fallbackClaim?.rationale || ''), 240),
         ...(matchedAqpp?.coverageRegime || fallbackClaim?.coverageRegime
           ? { coverageRegime: matchedAqpp?.coverageRegime || fallbackClaim?.coverageRegime }
           : {}),
         ...(matchedAqpp?.decisionTreeId || fallbackClaim?.decisionTreeId
           ? { decisionTreeId: matchedAqpp?.decisionTreeId || fallbackClaim?.decisionTreeId }
           : {}),
-        combinableHint: cleanStr(String(rawClaim?.combinableHint || matchedAqpp?.combinableHint || fallbackClaim?.combinableHint || ''), 220),
+        combinableHint: cleanUiText(String(rawClaim?.combinableHint || matchedAqpp?.combinableHint || fallbackClaim?.combinableHint || ''), 220),
         conditionsToVerify: Array.isArray(rawClaim?.conditionsToVerify) && rawClaim.conditionsToVerify.length
-          ? rawClaim.conditionsToVerify.map((x) => cleanStr(String(x), 140)).filter(Boolean).slice(0, 4)
-          : (fallbackClaim?.conditionsToVerify ?? []),
-        exclusions: matchedAqpp?.exclusions ?? fallbackClaim?.exclusions ?? [],
+          ? rawClaim.conditionsToVerify.map((x) => cleanUiText(String(x), 140)).filter(Boolean).slice(0, 4)
+          : (fallbackClaim?.conditionsToVerify ?? []).map((x) => cleanUiText(x, 140)),
+        exclusions: (matchedAqpp?.exclusions ?? fallbackClaim?.exclusions ?? []).map((x) => cleanUiText(x, 160)),
         sourceRef: matchedAqpp?.sourceRef || fallbackClaim?.sourceRef || 'PL 67 / RAMQ',
         disclaimer: AQPP_DISCLAIMER,
       },
       planRapide: finalPlan,
       explainer: {
         factsUsed: Array.isArray(aiReply.explainer?.factsUsed) && aiReply.explainer.factsUsed.length
-          ? aiReply.explainer.factsUsed.map((x) => cleanStr(String(x), 240)).filter(Boolean).slice(0, 10)
-          : fallback.explainer.factsUsed,
+          ? aiReply.explainer.factsUsed.map((x) => cleanUiText(String(x), 240)).filter(Boolean).slice(0, 10)
+          : fallback.explainer.factsUsed.map((x) => cleanUiText(x, 240)),
         reasoningSteps: Array.isArray(aiReply.explainer?.reasoningSteps) && aiReply.explainer.reasoningSteps.length
-          ? aiReply.explainer.reasoningSteps.map((x) => cleanStr(String(x), 320)).filter(Boolean).slice(0, 8)
-          : fallback.explainer.reasoningSteps,
+          ? aiReply.explainer.reasoningSteps.map((x) => cleanUiText(String(x), 320)).filter(Boolean).slice(0, 8)
+          : fallback.explainer.reasoningSteps.map((x) => cleanUiText(x, 320)),
         missingInfo: Array.isArray(aiReply.explainer?.missingInfo)
-          ? aiReply.explainer.missingInfo.map((x) => cleanStr(String(x), 220)).filter(Boolean).slice(0, 6)
-          : fallback.explainer.missingInfo,
+          ? aiReply.explainer.missingInfo.map((x) => cleanUiText(String(x), 220)).filter(Boolean).slice(0, 6)
+          : fallback.explainer.missingInfo.map((x) => cleanUiText(x, 220)),
         disclaimer: fallback.explainer.disclaimer,
       },
       references: routineNewFile ? [] : verifyCatalogReferences(aiReply.references, candidateRefs, scrubbed.motif, dkgContext?.citations ?? []),
@@ -2408,7 +2421,27 @@ export async function analyzeConsultation(input = {}, { env = null, userAi = nul
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
     ...fallback,
-    patientSummary: routineNewFile ? fallback.patientSummary : localUnifiedDrafts.patientSummary,
+    decisionRapide: {
+      ...fallback.decisionRapide,
+      headline: cleanUiText(fallback.decisionRapide.headline, 85),
+      rationale: cleanUiText(fallback.decisionRapide.rationale, 160),
+      attentionPoints: (fallback.decisionRapide.attentionPoints ?? []).map((x) => cleanUiText(x, 120)).filter(Boolean),
+    },
+    claimability: fallback.claimability ? {
+      ...fallback.claimability,
+      title: cleanUiText(fallback.claimability.title, 140),
+      rationale: cleanUiText(fallback.claimability.rationale, 240),
+      combinableHint: cleanUiText(fallback.claimability.combinableHint, 220),
+      conditionsToVerify: (fallback.claimability.conditionsToVerify ?? []).map((x) => cleanUiText(x, 140)),
+      exclusions: (fallback.claimability.exclusions ?? []).map((x) => cleanUiText(x, 160)),
+    } : null,
+    explainer: {
+      ...fallback.explainer,
+      factsUsed: (fallback.explainer.factsUsed ?? []).map((x) => cleanUiText(x, 240)),
+      reasoningSteps: (fallback.explainer.reasoningSteps ?? []).map((x) => cleanUiText(x, 320)),
+      missingInfo: (fallback.explainer.missingInfo ?? []).map((x) => cleanUiText(x, 220)),
+    },
+    patientSummary: routineNewFile ? cleanUiText(fallback.patientSummary, 1200) : localUnifiedDrafts.patientSummary,
     soapDraft: localUnifiedDrafts.soapDraft,
     template: localUnifiedDrafts.template,
     actType: localUnifiedDrafts.actType,

@@ -333,12 +333,25 @@ try {
   await signin.locator('#assisted-smoking-amount').waitFor({ state: 'visible' });
   await signin.locator('#assisted-smoking-amount').fill('5 cig/jour');
   await signin.locator('#assisted-consent').check();
+  // Track AI requests on signin page so we can assert plain-text Tech note makes zero /api/ai/ingest-data calls.
+  const signinAiRequests = [];
+  signin.on('request', (req) => {
+    const pathname = new URL(req.url()).pathname;
+    if (pathname.startsWith('/api/ai/') || /\/pharmacy-ai-/.test(pathname)) {
+      signinAiRequests.push({ path: pathname, body: req.postData() || '' });
+    }
+  });
   await signin.locator('#assisted-submit').click();
   await signin.locator('#case-detail').waitFor({ state: 'visible' });
 
-  // Phase 2 dossier: fixed 6-step rail, grouped Tech AI guidance, Tech AI ingest, consolidated
-  // 5-step workflow rail (Formulaire patient, Tech / ATP, Intervention pharmacien, Suivi, Terminé)
-  // and removed legacy documentation/closure/section-intervention.
+  // Section 1: concise SOAP-S narrative + collapsed raw Q&A details.
+  await signin.locator('#case-answers .summary-subjective-card').waitFor({ state: 'visible' });
+  assert.match(await signin.locator('#case-answers .summary-subjective-text').innerText(), /Collecte tableau unifiée|Acétaminophène/i);
+  await signin.locator('#case-answers .summary-qa-details').waitFor({ state: 'visible' });
+  assert.equal(await signin.locator('#case-answers .summary-qa-details').evaluate((el) => el.open), false);
+
+  // Phase 2 dossier: consolidated 5-step workflow rail (Formulaire patient, Tech / ATP, Intervention pharmacien, Suivi, Terminé)
+  // and removed legacy documentation/closure/section-intervention/Tech-AI/DKG/NL-follow-up controls.
   assert.equal(await signin.locator('#workflow-progress-list li').count(), 5);
   const railLabels = await signin.evaluate(() => Array.from(document.querySelectorAll('#workflow-progress-list li'))
     .map((li) => li.querySelector('.workflow-step-label')?.childNodes?.[0]?.textContent?.trim() ?? ''));
@@ -348,35 +361,70 @@ try {
   ]);
   assert.equal(await signin.locator('#workflow-progress-list li[data-state="done"] .workflow-step-sub').count(), 0);
   for (const absentId of ['section-documentation', 'section-closure', 'section-intervention', 'workflow-jump-ai',
-    'tech-complements-none-missing', 'patient-link-select', 'ai-plan-details', 'calc-optional-details']) {
+    'tech-complements-none-missing', 'patient-link-select', 'ai-plan-details', 'calc-optional-details',
+    'tech-ai-guidance', 'ai-dkg-sources-box', 'ai-preview-details', 'case-fu-nl-input', 'case-fu-ai-plan-btn', 'followup-ai-suggest-btn']) {
     assert.equal(await signin.locator(`#${absentId}`).count(), 0, `#${absentId} must be absent`);
   }
   // Right-rail utilities live under the progression list.
   assert.equal(await signin.locator('#workflow-progress-panel #rail-toolbox-btn').count(), 1);
   assert.equal(await signin.locator('#workflow-progress-panel #rail-scroll-top-btn').count(), 1);
 
-  await signin.locator('#tech-ai-guidance').waitFor({ state: 'visible' });
-  assert.ok(await signin.locator('#tech-ai-guidance .tech-ai-group').count() <= 2,
-    'Tech AI guidance must stay grouped to <= 2 rows');
-
+  // Section 2 (Tech / ATP): #save-case-note reads "Ajouter" and saves plain text WITHOUT calling AI ingest.
+  assert.equal((await signin.locator('#save-case-note').innerText()).trim(), 'Ajouter');
   await signin.locator('#tech-capture-dropzone').waitFor({ state: 'visible' });
-  await signin.locator('#case-note-input').fill('TA 138/86 mmHg, pouls 80/min. Créatinine 90 µmol/L, HbA1c 7.1 %.');
+  const aiReqCountBeforeNote = signinAiRequests.length;
+  await signin.locator('#case-note-input').fill('Patient signale céphalée légère au comptoir.');
   await signin.locator('#save-case-note').click();
-  await signin.waitForFunction(() => /138\/86/.test(document.getElementById('vitals-list')?.textContent ?? ''));
+  await signin.waitForFunction(() => /Note enregistrée/.test(document.getElementById('tech-ingest-status')?.textContent ?? ''));
+  await signin.waitForFunction(() => /céphalée légère/.test(document.getElementById('case-notes-list')?.textContent ?? ''));
+  assert.equal(signinAiRequests.length, aiReqCountBeforeNote, 'plain-text note must not call AI endpoints');
+  assert.equal(signinAiRequests.some((r) => /ingest-data/.test(r.path)), false);
+
+  // Add Créatinine & HbA1c through structured Laboratoires tab.
+  if (!(await signin.locator('#tech-complements-details').evaluate((el) => el.open))) {
+    await signin.locator('#tech-complements-summary').click();
+  }
+  await signin.locator('#collecte-tab-labs').click();
+  await signin.locator('#lab-panels button[data-panel="renal"]').click();
+  await signin.locator('#lab-panel-body input[aria-label="Valeur Créatinine"]').fill('90');
+  await signin.waitForFunction(() => document.getElementById('lab-save-status')?.dataset?.state === 'saved');
+  await signin.locator('#lab-panels button[data-panel="diabete"]').click();
+  await signin.locator('#lab-panel-body input[aria-label="Valeur HbA1c"]').fill('7.1');
+  await signin.waitForFunction(() => document.getElementById('lab-save-status')?.dataset?.state === 'saved');
   await signin.waitForFunction(() => /Créatinine/.test(document.getElementById('labs-list')?.textContent ?? ''));
-  await signin.waitForFunction(() => /Données ajoutées/.test(document.getElementById('tech-ingest-status')?.textContent ?? ''));
 
   assert.equal((await signin.locator('#ai-panel-title').innerText()).trim(), 'Suggestion IA (pharmacien)');
   await signin.locator('#pharm-capture-dropzone').waitFor({ state: 'visible' });
   await signin.locator('#pharmacist-reanalyze-btn').waitFor({ state: 'visible' });
   await signin.locator('#ai-decision-card').waitFor({ state: 'visible' });
-  assert.doesNotMatch(await signin.locator('#ai-clinical-panel').innerText(), /Sans PII|IA OpenCode Go/);
+  assert.doesNotMatch(await signin.locator('body').innerText(), /Sans PII|IA OpenCode Go|Pharmasoins MCP|DKG clinique|Analyse déterministe sans transmission externe/i);
   assert.ok((await signin.locator('#ai-disclaimer').innerText()).length < 240, 'AI disclaimer must stay short');
   assert.equal(await signin.locator('#ai-explainer-details').evaluate((el) => el.open), false);
+  assert.equal(
+    await signin.evaluate(() => {
+      const bar = document.getElementById('ai-engine-meta');
+      const exp = document.getElementById('ai-explainer-details');
+      const btn = document.getElementById('ai-open-settings-btn');
+      return Boolean(bar?.classList.contains('ai-footer-bar') && exp && btn && bar.contains(exp) && bar.contains(btn)
+        && btn.getBoundingClientRect().left >= exp.getBoundingClientRect().left);
+    }),
+    true,
+    '#ai-explainer-details and #ai-open-settings-btn sit in compact .ai-footer-bar',
+  );
+  await signin.locator('#ai-claimability-box').waitFor({ state: 'visible' });
+  assert.equal(
+    await signin.evaluate(() => {
+      const evalRect = document.getElementById('eval-assessment')?.getBoundingClientRect();
+      const claimRect = document.getElementById('ai-claimability-box')?.getBoundingClientRect();
+      return Boolean(document.querySelector('.pharm-plan-grid') && evalRect && claimRect && claimRect.left >= evalRect.right - 2);
+    }),
+    true,
+    '#eval-assessment and #ai-claimability-box sit side-by-side inside .pharm-plan-grid on desktop',
+  );
 
   await signin.locator('#section-pharmacist-eval #intervention-block').waitFor({ state: 'visible' });
   assert.equal((await signin.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner résumé (IA)');
-  for (const presentId of ['eval-assessment', 'intervention-patient-summary', 'copy-local-btn', 'copy-ai-btn', 'print-case-btn']) {
+  for (const presentId of ['eval-assessment', 'intervention-patient-summary', 'copy-local-btn', 'copy-ai-btn', 'print-case-btn', 'export-case-pdf-btn', 'ai-preview-btn']) {
     assert.equal(await signin.locator(`#${presentId}`).count(), 1, `#${presentId} must exist`);
   }
 
@@ -423,6 +471,38 @@ try {
     assert.ok(evalDraft.includes(section), `structured SOAP note must include ${section}`);
   }
   await signin.waitForFunction(() => (document.getElementById('intervention-patient-summary')?.value ?? '').trim().length > 10);
+
+  await signin.locator('#ai-preview-btn').click();
+  await signin.locator('#ai-preview-dialog[open]').waitFor();
+  assert.ok((await signin.locator('#ai-brief-preview').innerText()).length > 20);
+  await signin.locator('#ai-preview-close-btn').click();
+  await signin.locator('#ai-preview-dialog[open]').waitFor({ state: 'detached' });
+
+  await signin.evaluate(() => {
+    window.__origS5aPrint = window.print;
+    window.__s5aPrintText = '';
+    window.print = () => {
+      window.__s5aPrintText = document.getElementById('case-print-sheet')?.innerText ?? '';
+    };
+  });
+  try {
+    await signin.locator('#export-case-pdf-btn').click();
+    const s5aPrint = await signin.evaluate(() => window.__s5aPrintText);
+    assert.match(s5aPrint, /Pharmacie Fictive Nord/);
+    assert.match(s5aPrint, /Collecte .* unifiée/);
+    assert.match(s5aPrint, /128\/82/);
+    assert.match(s5aPrint, /cr[eé]atinine\s*:\s*90/i);
+    assert.match(s5aPrint, /S — Subjectif/);
+    assert.match(s5aPrint, /Résumé simplifié pour le patient/);
+  } finally {
+    await signin.evaluate(() => {
+      window.dispatchEvent(new Event('afterprint'));
+      if (window.__origS5aPrint) window.print = window.__origS5aPrint;
+      delete window.__origS5aPrint;
+      delete window.__s5aPrintText;
+    });
+  }
+
   await signin.locator('#intervention-ai-draft-btn').click();
   await signin.waitForFunction(() => /Résumé patient et acte suggérés/.test(document.getElementById('intervention-message')?.textContent ?? ''));
 
@@ -592,16 +672,32 @@ try {
   await signin.locator('#patient-link-close').click();
   await signin.locator('#patient-link-dialog[open]').waitFor({ state: 'detached' });
 
-  // Follow-up AI autofill and completion confirmation from both linked follow-up and "no follow-up".
-  await signin.locator('#followup-ai-suggest-btn').click();
-  await signin.waitForFunction(() => /Suivi recommandé|Suivi conditionnel/.test(document.getElementById('followup-ai-rationale')?.textContent ?? ''));
-  await signin.waitForFunction(() => (document.getElementById('case-fu-date')?.value ?? '').length === 10);
+  // Unconfirmed QR case waits for Tech / ATP confirm before auto-running Pharmacist AI.
+  assert.equal(await signin.locator('#ai-decision-card').isVisible(), false);
+  assert.match(await signin.locator('#ai-panel-status').innerText(), /En attente de validation Tech \/ ATP/);
+  await signin.locator('#tech-confirm-btn').click();
+  await signin.locator('#ai-decision-card').waitFor({ state: 'visible', timeout: 10_000 });
+
+  // Consolidated Section 4 (Suivi): #followup-ai-box with collapsed ✎ edit box, 1-click Planifier suivi (IA),
+  // Aucun suivi, and collapsed manual details.
+  await signin.locator('#followup-ai-box').waitFor({ state: 'visible' });
+  assert.equal(await signin.locator('#followup-ai-edit-wrap').isVisible(), false);
   assert.equal(await signin.locator('#followup-ai-apply-btn').isVisible(), true);
+  assert.equal(await signin.locator('#case-fu-manual-details').evaluate((el) => el.open), false);
+
+  await signin.locator('#followup-ai-edit-btn').click();
+  await signin.locator('#followup-ai-edit-wrap').waitFor({ state: 'visible' });
+  await signin.locator('#followup-ai-edit-input').fill('Suivi symptômes dans 7 jours');
+  await signin.locator('#followup-ai-apply-btn').click();
+  await signin.waitForFunction(() => /Suivi\(s\) enregistré\(s\)/.test(document.getElementById('case-fu-message')?.textContent ?? ''));
+  assert.equal(await signin.locator('#followup-ai-edit-wrap').isVisible(), false);
+
   // Manual follow-up inputs live in a collapsed details block; open it before using the date.
   if (!(await signin.locator('#case-fu-manual-details').evaluate((el) => el.open))) {
     await signin.locator('#case-fu-manual-details summary').click();
   }
   assert.equal(await signin.locator('#case-fu-manual-details').evaluate((el) => el.open), true);
+  await signin.locator('#case-fu-date').fill('2026-12-20');
   await signin.locator('#case-fu-add').click();
   await signin.locator('#complete-confirm-dialog[open]').waitFor();
   await signin.locator('#complete-confirm-keep').click();

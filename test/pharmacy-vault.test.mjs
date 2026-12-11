@@ -2732,3 +2732,393 @@ test('PharmacyVault follow-up outcome, intervention note, promotion with fromFol
 
   vault.lock('done');
 });
+
+test('PharmacyVault appendEvent publishes immediately across all 6 workflow milestones and preserves interventionSummary under concurrent saves', async () => {
+  const store = createSharedMemoryStore();
+  const published = [];
+  let publishDelayMs = 0;
+  const fakeClient = {
+    async publishStatus(submissionId, envelope) {
+      if (publishDelayMs > 0) await new Promise((r) => setTimeout(r, publishDelayMs));
+      published.push({ submissionId, envelope });
+      return true;
+    },
+  };
+  const modules = {
+    crypto: vaultCrypto,
+    metrics: clinicalMetrics,
+    definitions: { fr: standaloneDefinition('fr') },
+    vaccDomain,
+  };
+  const adapter = new MemoryVaultAdapter(store, 'Poste Milestones');
+  const { vault } = await PharmacyVault.create({
+    adapter,
+    pharmacy: { name: 'Pharmacie Progression' },
+    passphrase: '',
+    accessMode: 'direct',
+    iterations: 310_000,
+    modules,
+    publicInboxClient: fakeClient,
+    idleTimeoutMs: 0,
+  });
+
+  const pubJwk = vault.meta.inboxIdentity.publicJwk;
+  const submissionId = 'e5'.repeat(16);
+  const statusKey = vaultCrypto.createPublicStatusKey();
+  const statusAuth = await vaultCrypto.publicStatusAuth(statusKey);
+  const env1 = await vaultCrypto.sealInboxSubmission(pubJwk, vault.meta.vaultId, {
+    submissionId,
+    statusKey,
+    statusAuth,
+    form: { version: 1, locale: 'fr', identity: { firstName: 'Sonia', lastName: 'Live', phone: '5145550777' }, answers: { reason: 'Sinusite' } },
+    approach: 'web',
+  });
+
+  // 1. case.upsert publishes immediately with caseCode + step 1 (patient_form).
+  assert.equal(await vault._ingestSealedSubmission(env1, []), true);
+  assert.equal(published.length, 1, 'case.upsert publishes immediately without sleep');
+  const caseId = [...vault.cases.keys()][0];
+  let opened = await vaultCrypto.openPublicStatus(statusKey, submissionId, published.at(-1).envelope);
+  assert.equal(opened.state, 'received');
+  assert.match(opened.caseCode, /^PS-[A-F0-9]{4}-[A-F0-9]{4}$/);
+  assert.equal(opened.workflowSteps.patient_form, true);
+  assert.equal(opened.workflowSteps.tech_confirmed, false);
+
+  // 2. confirmTech (case.clinical) publishes immediately.
+  const countBeforeTech = published.length;
+  const techRes = await vault.dispatch('pharmacy-case-clinical', { id: caseId, confirmTech: true, techInitials: 'AT' });
+  assert.equal(techRes.ok, true);
+  assert.equal(published.length, countBeforeTech + 1, 'confirmTech publishes immediately');
+  opened = await vaultCrypto.openPublicStatus(statusKey, submissionId, published.at(-1).envelope);
+  assert.equal(opened.workflowSteps.tech_confirmed, true);
+  assert.equal(opened.workflowSteps.pharmacist_eval, false);
+
+  // 3. evaluation (case.clinical) publishes immediately.
+  const countBeforeEval = published.length;
+  const evalRes = await vault.dispatch('pharmacy-case-clinical', {
+    id: caseId,
+    evaluation: { assessment: 'Rhinosinusite virale probable', pharmInitials: 'PH' },
+  });
+  assert.equal(evalRes.ok, true);
+  assert.equal(published.length, countBeforeEval + 1, 'evaluation publishes immediately');
+  opened = await vaultCrypto.openPublicStatus(statusKey, submissionId, published.at(-1).envelope);
+  assert.equal(opened.workflowSteps.pharmacist_eval, true);
+  assert.equal(opened.workflowSteps.intervention, false);
+
+  // 4. whitespace-only patientSummary stays null; trimmed non-empty patientSummary awaits flush.
+  await vault.dispatch('pharmacy-case-clinical', {
+    id: caseId,
+    intervention: { actType: 'consultation', summary: 'Conseils', patientSummary: '   \n  ' },
+  });
+  opened = await vaultCrypto.openPublicStatus(statusKey, submissionId, published.at(-1).envelope);
+  assert.equal(opened.workflowSteps.intervention, true);
+  assert.equal(opened.interventionSummary, null);
+
+  const countBeforeSummary = published.length;
+  const intRes = await vault.dispatch('pharmacy-case-clinical', {
+    id: caseId,
+    intervention: {
+      actType: 'minor-ailment',
+      summary: 'Vaporisateur nasal recommandé',
+      patientSummary: '  Utilisez la solution saline 3 fois par jour pendant 7 jours.  ',
+    },
+  });
+  assert.equal(intRes.ok, true);
+  assert.equal(published.length, countBeforeSummary + 1, 'intervention awaits publish flush');
+  opened = await vaultCrypto.openPublicStatus(statusKey, submissionId, published.at(-1).envelope);
+  assert.equal(opened.interventionSummary?.text, 'Utilisez la solution saline 3 fois par jour pendant 7 jours.');
+  assert.equal(opened.interventionSummary?.actType, 'minor-ailment');
+  assert.ok(opened.interventionSummary?.recordedAt);
+
+  // 5. followup.upsert and followup.update publish immediately.
+  const countBeforeFu = published.length;
+  const fuRes = await vault.dispatch('pharmacy-followup-create-by-case', {
+    id: caseId,
+    firstDueOn: '2026-12-24',
+    intervalDays: 7,
+    plannedCount: 1,
+    actType: 'suivi-clinique',
+  });
+  assert.equal(fuRes.ok, true);
+  assert.equal(published.length, countBeforeFu + 1, 'followup.upsert publishes immediately');
+  opened = await vaultCrypto.openPublicStatus(statusKey, submissionId, published.at(-1).envelope);
+  assert.equal(opened.workflowSteps.follow_up, true);
+  assert.equal(opened.followUps.length, 1);
+  assert.equal(opened.followUps[0].dueOn, '2026-12-24');
+
+  const fuId = fuRes.createdIds[0];
+  const countBeforeFuUpd = published.length;
+  await vault.dispatch('pharmacy-followup-update', { id: fuId, dueOn: '2026-12-26' });
+  assert.equal(published.length, countBeforeFuUpd + 1, 'followup.update publishes immediately');
+  opened = await vaultCrypto.openPublicStatus(statusKey, submissionId, published.at(-1).envelope);
+  assert.equal(opened.followUps[0].dueOn, '2026-12-26');
+
+  // 6. Rapid back-to-back intervention save + case.state = 'done' with slow relay preserves done + summary.
+  publishDelayMs = 25;
+  const pIntervention = vault.appendEvent('case.clinical', caseId, {
+    id: caseId,
+    intervention: {
+      actType: 'minor-ailment',
+      summary: 'Finalisé',
+      patientSummary: 'Prenez 1 comprimé si fièvre.',
+    },
+    interventionSavedAt: Date.now(),
+    workflowSteps: { intervention: true },
+  });
+  await new Promise((r) => setTimeout(r, 3));
+  const pDone = vault.appendEvent('case.state', caseId, { id: caseId, status: 'done' });
+  await Promise.all([pIntervention, pDone]);
+  publishDelayMs = 0;
+
+  const finalOpened = await vaultCrypto.openPublicStatus(statusKey, submissionId, published.at(-1).envelope);
+  assert.equal(finalOpened.state, 'done');
+  assert.equal(finalOpened.workflowSteps.patient_form, true);
+  assert.equal(finalOpened.workflowSteps.tech_confirmed, true);
+  assert.equal(finalOpened.workflowSteps.pharmacist_eval, true);
+  assert.equal(finalOpened.workflowSteps.intervention, true);
+  assert.equal(finalOpened.workflowSteps.follow_up, true);
+  assert.equal(finalOpened.workflowSteps.completed, true);
+  assert.equal(finalOpened.interventionSummary?.text, 'Prenez 1 comprimé si fièvre.');
+
+  // 7. Direct appendEvent('case.meta', ...) and appendEvent('case.clinical', ..., { confirmTech: true }) publish immediately.
+  const sub2 = 'f6'.repeat(16);
+  const key2 = vaultCrypto.createPublicStatusKey();
+  const auth2 = await vaultCrypto.publicStatusAuth(key2);
+  const env2 = await vaultCrypto.sealInboxSubmission(pubJwk, vault.meta.vaultId, {
+    submissionId: sub2,
+    statusKey: key2,
+    statusAuth: auth2,
+    form: { version: 1, locale: 'fr', identity: { firstName: 'Marc', lastName: 'DirectEv', phone: '5145550888' }, answers: { reason: 'Toux' } },
+  });
+  await vault._ingestSealedSubmission(env2, []);
+  const id2 = [...vault.cases.values()].find((c) => c.submissionId === sub2).id;
+  const beforeDirectTech = published.length;
+  await vault.appendEvent('case.clinical', id2, { id: id2, confirmTech: true, techConfirmedAt: Date.now(), workflowSteps: { tech_confirmed: true } });
+  assert.equal(published.length, beforeDirectTech + 1);
+  const beforeMeta = published.length;
+  await vault.appendEvent('case.meta', id2, { id: id2, step: 'pharmacist_eval', done: true });
+  assert.equal(published.length, beforeMeta + 1);
+  const opened2 = await vaultCrypto.openPublicStatus(key2, sub2, published.at(-1).envelope);
+  assert.equal(opened2.workflowSteps.tech_confirmed, true);
+  assert.equal(opened2.workflowSteps.pharmacist_eval, true);
+
+  vault.lock('done');
+});
+
+test('suivi.js keeps polling done until interventionSummary arrives (max 6 grace polls) and renders 6 steps + summary + followUps', async () => {
+  const suiviSource = await fs.readFile(new URL('../site/suivi.js', import.meta.url), 'utf8');
+  const followupCopySource = await fs.readFile(new URL('../site/consultation-followup-copy.js', import.meta.url), 'utf8');
+  const handoffCopySource = await fs.readFile(new URL('../site/handoff-copy.js', import.meta.url), 'utf8');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'suivi-poll-test-'));
+
+  const makeEl = (tag = 'div', id = '') => {
+    const node = {
+      tagName: tag.toUpperCase(),
+      id,
+      hidden: false,
+      textContent: '',
+      className: '',
+      href: '',
+      dataset: {},
+      children: [],
+      listeners: new Map(),
+      append(...items) {
+        for (const item of items) node.children.push(item);
+      },
+      replaceChildren(...items) {
+        node.children = [...items];
+      },
+      addEventListener(type, fn) {
+        if (!node.listeners.has(type)) node.listeners.set(type, []);
+        node.listeners.get(type).push(fn);
+      },
+      click() {
+        for (const fn of node.listeners.get('click') ?? []) fn({});
+      },
+    };
+    return node;
+  };
+
+  try {
+    const cryptoPath = path.join(dir, 'vault-crypto.mjs');
+    const cryptoSource = await fs.readFile(new URL('../clinical/shared/vault-crypto.mjs', import.meta.url), 'utf8');
+    await fs.writeFile(cryptoPath, cryptoSource);
+    await fs.writeFile(path.join(dir, 'handoff-copy.js'), handoffCopySource);
+    await fs.writeFile(
+      path.join(dir, 'consultation-followup-copy.js'),
+      followupCopySource.replace("from '/handoff-copy.js';", "from './handoff-copy.js';"),
+    );
+    const rewrittenSuivi = suiviSource
+      .replace("from '/consultation-followup-copy.js';", "from './consultation-followup-copy.js';")
+      .replace("import('/relay/v1/vault-crypto.js')", "import('./vault-crypto.mjs')");
+    assert.doesNotMatch(rewrittenSuivi, /\.innerHTML\b/, 'suivi.js must never use innerHTML');
+
+    const runScenario = async (responses, tag) => {
+      const ids = [
+        'suivi-title', 'suivi-progress-title', 'suivi-new-request', 'suivi-refresh', 'suivi-subtitle',
+        'suivi-card', 'suivi-status', 'suivi-progress', 'suivi-updated', 'suivi-appointment',
+        'suivi-summary', 'suivi-summary-block', 'suivi-summary-title', 'suivi-summary-act',
+        'suivi-summary-text', 'suivi-summary-copy', 'suivi-summary-print', 'suivi-summary-status',
+        'suivi-followups-block', 'suivi-followups-title', 'suivi-followups-list', 'suivi-error',
+      ];
+      const nodes = new Map(ids.map((id) => [id, makeEl(id.includes('list') || id === 'suivi-progress' ? 'ol' : 'div', id)]));
+      nodes.get('suivi-card').hidden = true;
+      nodes.get('suivi-summary-block').hidden = true;
+      nodes.get('suivi-followups-block').hidden = true;
+
+      let intervalFn = null;
+      let clearedCount = 0;
+      let responseIdx = 0;
+
+      const prevGlobals = {
+        document: globalThis.document,
+        location: globalThis.location,
+        fetch: globalThis.fetch,
+        setInterval: globalThis.setInterval,
+        clearInterval: globalThis.clearInterval,
+      };
+      const sid = 'ab'.repeat(16);
+      const mb = `pub-${'cd'.repeat(16)}`;
+      const key = vaultCrypto.createPublicStatusKey();
+      const auth = await vaultCrypto.publicStatusAuth(key);
+
+      globalThis.document = {
+        hidden: false,
+        documentElement: { lang: 'fr' },
+        getElementById: (id) => nodes.get(id) ?? null,
+        createElement: (tagName) => makeEl(tagName),
+        addEventListener() {},
+      };
+      globalThis.location = {
+        hash: `#mb=${mb}&sid=${sid}&k=${key}&a=${auth}&cc=PS-0001-0002&pn=Pharmacie%20Test&l=fr`,
+      };
+      globalThis.setInterval = (fn) => {
+        intervalFn = fn;
+        return 42;
+      };
+      globalThis.clearInterval = (id) => {
+        if (id === 42) {
+          clearedCount += 1;
+          intervalFn = null;
+        }
+      };
+      globalThis.fetch = async () => {
+        const body = await responses[Math.min(responseIdx, responses.length - 1)]({ sid, key });
+        responseIdx += 1;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => body,
+        };
+      };
+
+      const restoreGlobals = () => {
+        globalThis.document = prevGlobals.document;
+        globalThis.location = prevGlobals.location;
+        globalThis.fetch = prevGlobals.fetch;
+        globalThis.setInterval = prevGlobals.setInterval;
+        globalThis.clearInterval = prevGlobals.clearInterval;
+      };
+
+      try {
+        const modFile = path.join(dir, `suivi-${tag}.mjs`);
+        await fs.writeFile(modFile, rewrittenSuivi);
+        await import(pathToFileURL(modFile).href);
+        await new Promise((r) => setTimeout(r, 30));
+        return {
+          nodes,
+          tick: async () => {
+            if (intervalFn) await intervalFn();
+            await new Promise((r) => setTimeout(r, 30));
+          },
+          isPollingActive: () => intervalFn !== null,
+          getClearedCount: () => clearedCount,
+          cleanup: restoreGlobals,
+        };
+      } catch (err) {
+        restoreGlobals();
+        throw err;
+      }
+    };
+
+    // Scenario 1: Poll 1 returns state=done WITHOUT summary -> stays polling; Poll 2 returns summary + followUps -> renders & stops.
+    const s1 = await runScenario([
+      async ({ sid, key }) => ({
+        ok: true,
+        envelope: await vaultCrypto.sealPublicStatus(key, sid, {
+          state: 'done',
+          caseCode: 'PS-9999-0001',
+          workflowSteps: { patient_form: true, tech_confirmed: true, pharmacist_eval: true, intervention: true, follow_up: true, completed: true },
+          interventionSummary: null,
+          followUps: [],
+        }),
+      }),
+      async ({ sid, key }) => ({
+        ok: true,
+        envelope: await vaultCrypto.sealPublicStatus(key, sid, {
+          state: 'done',
+          caseCode: 'PS-9999-0001',
+          workflowSteps: { patient_form: true, tech_confirmed: true, pharmacist_eval: true, intervention: true, follow_up: true, completed: true },
+          interventionSummary: { actType: 'consultation', text: 'Prenez 1 comprimé au déjeuner.' },
+          followUps: [{ actType: 'suivi-clinique', dueOn: '2026-12-30', plannedCount: 1, occurrenceIndex: 1, status: 'pending' }],
+        }),
+      }),
+    ], 'grace-arrives');
+    try {
+      assert.equal(s1.isPollingActive(), true, 'done without summary keeps polling for grace cycles');
+      assert.equal(s1.getClearedCount(), 0);
+      await s1.tick();
+      assert.equal(s1.isPollingActive(), false, 'stops polling once summary arrives');
+      assert.equal(s1.getClearedCount(), 1);
+      assert.equal(s1.nodes.get('suivi-progress').children.length, 6);
+      assert.equal(s1.nodes.get('suivi-summary-block').hidden, false);
+      assert.equal(s1.nodes.get('suivi-summary-text').textContent, 'Prenez 1 comprimé au déjeuner.');
+      assert.equal(s1.nodes.get('suivi-followups-block').hidden, false);
+      assert.equal(s1.nodes.get('suivi-followups-list').children.length, 1);
+    } finally {
+      s1.cleanup();
+    }
+
+    // Scenario 2: 6 consecutive done polls without summary stop on the 6th poll.
+    const s2 = await runScenario([
+      async ({ sid, key }) => ({
+        ok: true,
+        envelope: await vaultCrypto.sealPublicStatus(key, sid, {
+          state: 'done',
+          workflowSteps: { patient_form: true, tech_confirmed: true, pharmacist_eval: true, intervention: true, follow_up: true, completed: true },
+          interventionSummary: null,
+          followUps: [],
+        }),
+      }),
+    ], 'grace-limit');
+    try {
+      for (let i = 1; i < 6; i += 1) {
+        assert.equal(s2.isPollingActive(), true, `poll ${i} keeps polling`);
+        await s2.tick();
+      }
+      assert.equal(s2.isPollingActive(), false, 'stops after 6 grace polls without summary');
+    } finally {
+      s2.cleanup();
+    }
+
+    // Scenario 3: refused stops immediately on poll 1.
+    const s3 = await runScenario([
+      async ({ sid, key }) => ({
+        ok: true,
+        envelope: await vaultCrypto.sealPublicStatus(key, sid, {
+          state: 'refused',
+          workflowSteps: { patient_form: true, tech_confirmed: false, pharmacist_eval: false, intervention: false, follow_up: false, completed: false },
+          interventionSummary: null,
+          followUps: [],
+        }),
+      }),
+    ], 'refused-stops');
+    try {
+      assert.equal(s3.isPollingActive(), false, 'refused stops polling immediately');
+    } finally {
+      s3.cleanup();
+    }
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});

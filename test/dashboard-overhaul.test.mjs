@@ -526,24 +526,66 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   inside(confirmStack, byId('tech-confirm-btn'), '#tech-confirm-btn inside .tech-confirm-stack');
   assert.ok(complements.start < ingest.start, '#tech-complements-details above #tech-ingest-block');
 
-  // Intervention pharmacien combines evaluation, Précisions above compact Références, SOAP and summary sync badge.
+  // Intervention pharmacien combines Décision rapide, side-by-side .pharm-plan-grid (clinical note + Précisions on left,
+  // AQPP claimability + compact Références on right), patient summary + sync badge + preview/PDF actions, and compact .ai-footer-bar.
   const pharmSection = byId('section-pharmacist-eval');
   const aiPanel = byId('ai-clinical-panel');
+  const planGrid = byClass('pharm-plan-grid');
+  const planMain = byClass('pharm-plan-main');
+  const planSide = byClass('pharm-plan-side');
   const clarBox = byClass('field pharmacist-clarification-box');
   const refCard = byId('ai-references-card');
+  const claimBox = byId('ai-claimability-box');
   const interBlock = byId('intervention-block');
+  const aiFooter = byId('ai-engine-meta');
   inside(pharmSection, aiPanel, '#ai-clinical-panel inside #section-pharmacist-eval');
-  inside(aiPanel, clarBox, '.pharmacist-clarification-box inside #ai-clinical-panel');
-  inside(aiPanel, refCard, '#ai-references-card inside #ai-clinical-panel');
-  assert.ok(clarBox.end < refCard.start, 'Précisions cliniques must sit above compact Références');
-  inside(pharmSection, byId('eval-assessment'), '#eval-assessment inside #section-pharmacist-eval');
+  inside(pharmSection, planGrid, '.pharm-plan-grid inside #section-pharmacist-eval');
+  inside(planGrid, planMain, '.pharm-plan-main inside .pharm-plan-grid');
+  inside(planGrid, planSide, '.pharm-plan-side inside .pharm-plan-grid');
+  inside(planMain, byId('eval-assessment'), '#eval-assessment inside .pharm-plan-main');
+  inside(planMain, clarBox, '.pharmacist-clarification-box inside .pharm-plan-main');
+  inside(planSide, claimBox, '#ai-claimability-box inside .pharm-plan-side');
+  inside(planSide, refCard, '#ai-references-card inside .pharm-plan-side');
   inside(pharmSection, interBlock, '#intervention-block inside #section-pharmacist-eval');
   inside(interBlock, byId('intervention-patient-summary'), '#intervention-patient-summary inside #intervention-block');
   inside(interBlock, byId('patient-summary-sync-badge'), '#patient-summary-sync-badge inside #intervention-block');
+  inside(interBlock, byId('print-case-btn'), '#print-case-btn inside #intervention-block');
+  inside(interBlock, byId('export-case-pdf-btn'), '#export-case-pdf-btn inside #intervention-block');
+  inside(interBlock, byId('ai-preview-btn'), '#ai-preview-btn inside #intervention-block');
+  inside(pharmSection, aiFooter, '#ai-engine-meta inside #section-pharmacist-eval');
+  inside(aiFooter, byId('ai-explainer-details'), '#ai-explainer-details inside #ai-engine-meta');
+  inside(aiFooter, byId('ai-open-settings-btn'), '#ai-open-settings-btn inside #ai-engine-meta');
 
-  // New-dossier validation and the hidden AI/manual follow-up controls are wired in the markup.
+  // Depersonalized preview modal + printable case sheet live at root dialog/sheet level (no inline #ai-preview-details).
+  const previewDialog = byId('ai-preview-dialog');
+  inside(previewDialog, byId('ai-brief-preview'), '#ai-brief-preview inside #ai-preview-dialog');
+  assert.ok(byId('case-print-sheet'), '#case-print-sheet exists');
+  assert.equal(tableauHtml.includes('id="ai-preview-details"'), false, '#ai-preview-details is retired');
+
+  // Paramètres -> IA exposes the default clinical note template selector with all 6 styles.
+  const aiPane = byId('settings-pane-ai');
+  const tplSelect = byId('ai-default-template-select');
+  inside(aiPane, tplSelect, '#ai-default-template-select inside #settings-pane-ai');
+  const tplSelectMarkup = tableauHtml.slice(tplSelect.innerStart, tplSelect.innerEnd);
+  for (const tplVal of ['soap', 'soapier', 'dap', 'plan-de-soins', 'condition-mineure', 'ajustement']) {
+    assert.match(tplSelectMarkup, new RegExp(`<option value="${tplVal}"`), `missing default template option ${tplVal}`);
+  }
+
+  // Follow-up stage consolidates AI rationale, inline edit toggle, 1-click Planifier suivi (IA), Aucun suivi, and collapsed manual details.
+  const followUpSection = byId('section-followups');
+  const followUpAiBox = byId('followup-ai-box');
+  inside(followUpSection, followUpAiBox, '#followup-ai-box inside #section-followups');
+  inside(followUpAiBox, byId('followup-ai-edit-btn'), '#followup-ai-edit-btn inside #followup-ai-box');
+  inside(followUpAiBox, byId('followup-ai-edit-input'), '#followup-ai-edit-input inside #followup-ai-box');
+  inside(followUpAiBox, byId('followup-ai-apply-btn'), '#followup-ai-apply-btn inside #followup-ai-box');
+  inside(followUpAiBox, byId('no-followup-btn'), '#no-followup-btn inside #followup-ai-box');
+  assert.match(tableauHtml.slice(byId('followup-ai-apply-btn').innerStart, byId('followup-ai-apply-btn').innerEnd), /Planifier suivi \(IA\)/);
+  inside(followUpSection, byId('case-fu-manual-details'), '#case-fu-manual-details inside #section-followups');
+  assert.doesNotMatch(tableauHtml, /<details id="case-fu-manual-details"[^>]*\bopen\b/, '#case-fu-manual-details starts collapsed');
+
+  // New-dossier validation and quick follow-up controls are wired in the markup.
   for (const id of [
-    'new-dossier-validate-btn', 'case-fu-nl-input', 'case-fu-ai-plan-btn', 'case-fu-manual-details',
+    'new-dossier-validate-btn', 'case-fu-manual-details',
     'quick-ai-note', 'quick-ai-fill-btn', 'quick-ai-items', 'quick-manual-details',
   ]) {
     assert.ok(byId(id), `#${id} exists`);
@@ -558,7 +600,10 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
     'rail-toolbox-btn', 'rail-patient-link-btn', 'rail-scroll-top-btn', 'rail-delete-case-btn',
     'patient-link-dialog', 'delete-case-confirm-dialog', 'pharmacy-case-delete',
     'case-detail-identity', 'case-urgent-toggle', 'case-elapsed-timer', 'new-dossier-validate-btn',
-    'case-fu-nl-input', 'case-fu-ai-plan-btn', 'quick-ai-note', 'quick-ai-fill-btn', 'quick-ai-items',
+    'ai-default-template-select', 'ai-preview-btn', 'ai-preview-dialog', 'ai-brief-preview',
+    'export-case-pdf-btn', 'case-print-sheet',
+    'followup-ai-box', 'followup-ai-edit-btn', 'followup-ai-edit-input', 'followup-ai-apply-btn', 'no-followup-btn',
+    'quick-ai-note', 'quick-ai-fill-btn', 'quick-ai-items',
     'stat-cases-open', 'stat-cases-done', 'stat-cases-urgent', 'stat-followups-count',
     'stat-avg-duration', 'stat-categories-breakdown', 'tech-collecte-tabs', 'patient-summary-sync-badge',
   ]) {
@@ -566,16 +611,36 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   }
   assert.match(tableauJs, /\badvanceToStage\b/, 'advanceToStage helper defined');
 
-  // Retired sections/controls and old Plan rapide / duplicate panels are gone from the rendered dashboard.
+  // Retired sections/controls and old Plan rapide / Tech AI / DKG / NL follow-up panels are gone from the rendered dashboard.
   for (const id of [
     'section-documentation', 'section-closure', 'section-intervention', 'workflow-jump-ai',
     'rail-jump-tech-btn', 'rail-jump-eval-btn', 'rail-jump-followup-btn',
     'tech-complements-none-missing', 'tech-biometrics-details', 'tech-vitals-details', 'tech-labs-details',
+    'tech-ai-guidance', 'ai-dkg-sources-box', 'ai-preview-details',
+    'case-fu-nl-input', 'case-fu-ai-plan-btn', 'followup-ai-suggest-btn',
     'ai-plan-details', 'ai-plan-card', 'ai-plan-custom-input', 'ai-document-plan-btn',
     'calc-optional-details', 'calc-optional-grid',
   ]) {
-    assert.equal(tableauHtml.includes(`id="${id}"`), false, id);
+    assert.equal(tableauHtml.includes(`id="${id}"`), false, `tableau.html must not contain #${id}`);
+    assert.equal(tableauJs.includes(`'${id}'`), false, `tableau.js must not reference #${id}`);
   }
+  const consultationDisplayJs = fs.readFileSync(new URL('../site/consultation-display.js', import.meta.url), 'utf8');
+  const intakeCss = fs.readFileSync(new URL('../site/intake.css', import.meta.url), 'utf8');
+  for (const [name, src] of Object.entries({
+    'tableau.html': tableauHtml,
+    'tableau.js': tableauJs,
+    'consultation-display.js': consultationDisplayJs,
+  })) {
+    assert.doesNotMatch(src, /Pharmasoins MCP|DKG clinique/i, `${name} must not expose internal MCP/DKG branding`);
+    assert.doesNotMatch(src, /Analyse déterministe sans transmission externe/i, `${name} must not emit deterministic-fallback footer noise`);
+  }
+  assert.match(consultationDisplayJs, /summary-subjective-card/);
+  assert.match(consultationDisplayJs, /summary-subjective-text/);
+  assert.match(consultationDisplayJs, /summary-qa-details/);
+  assert.match(consultationDisplayJs, /qaDetails\.open\s*=\s*false/);
+  assert.match(intakeCss, /\.pharm-plan-grid\b/);
+  assert.match(intakeCss, /\.ai-footer-bar\b/);
+  assert.match(intakeCss, /\.case-print-sheet\b/);
   assert.doesNotMatch(tableauHtml, /Sans PII/);
   assert.doesNotMatch(tableauJs, /Sans PII/);
   assert.doesNotMatch(vaultJs, /Sans PII/);
