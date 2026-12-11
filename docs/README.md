@@ -78,6 +78,7 @@ Start from [`releases/TEMPLATE.md`](releases/TEMPLATE.md); the requirement is re
 - [`releases/2026-12-10.md`](releases/2026-12-10.md) — PIQ vaccination & travel health catalogs, D1 usage counters, multilingual AI/MCP RAG & Traiter workflow
 - [`releases/2026-12-11.md`](releases/2026-12-11.md) — concise SOAP-S summary, Tech-confirmed AI workflow, Paramètres note styles, Print/PDF, Suivi & live QR sync
 - [`releases/2026-12-11-2.md`](releases/2026-12-11-2.md) — slim pharmacist DSQ capture bar, `(i)` disclosure, **Importer image** fix & `?v=20261211-capture`
+- [`releases/2026-12-11-3.md`](releases/2026-12-11-3.md) — Vertex AI Montréal (`gemini-3.8-flash` + `thinkingLevel`), two-layer Law 25 privacy pipeline & browser-direct self-hosted endpoint
 
 ## Archive
 
