@@ -22,6 +22,7 @@ import {
   VERTEX_REGION,
   buildVertexMontrealUrl,
   buildVertexPayload,
+  extractSafeVertexErrorMeta,
   extractVertexText,
   invokeVertexMontreal,
   parseVertexSseStream,
@@ -783,4 +784,49 @@ test('6. invokeVertexMontreal fails closed when the region is pinned elsewhere o
 
   assert.equal(called, 0, 'no upstream call for mismatched region, missing credentials or invalid model');
   clearVertexTokenCacheForTests();
+});
+
+test('6. extractSafeVertexErrorMeta extracts structured tokens without echoing arbitrary clinical text', () => {
+  const unknown = extractSafeVertexErrorMeta(400, JSON.stringify({
+    error: {
+      code: 400,
+      status: 'INVALID_ARGUMENT',
+      message: 'Invalid JSON payload received. Unknown name "thinkingLevel" at \'generation_config.thinking_config\': patient TremblayJean SECRET_XYZ.',
+      details: [{
+        reason: 'INVALID_FIELD',
+        fieldViolations: [{ field: 'generationConfig.thinkingConfig.thinkingLevel', description: 'sensitive text' }],
+      }],
+    },
+  }));
+  assert.deepEqual(unknown, {
+    googleCode: 400,
+    googleStatus: 'INVALID_ARGUMENT',
+    googleReasons: ['INVALID_FIELD'],
+    fieldViolations: ['generationConfig.thinkingConfig.thinkingLevel'],
+    schemaHint: 'unknown_field:thinkingLevel',
+  });
+  assert.equal(JSON.stringify(unknown).includes('TremblayJean'), false);
+  assert.equal(JSON.stringify(unknown).includes('SECRET_XYZ'), false);
+
+  const denied = extractSafeVertexErrorMeta(403, JSON.stringify({
+    error: {
+      code: 403,
+      status: 'PERMISSION_DENIED',
+      message: "Permission 'aiplatform.endpoints.predict' denied on resource '//aiplatform.googleapis.com/projects/pharmasoins-mtl'.",
+      details: [{ reason: 'IAM_PERMISSION_DENIED' }],
+    },
+  }));
+  assert.equal(denied.googleStatus, 'PERMISSION_DENIED');
+  assert.deepEqual(denied.googleReasons, ['IAM_PERMISSION_DENIED']);
+  assert.equal(denied.schemaHint, 'denied_permission:aiplatform.endpoints.predict');
+
+  const notFound = extractSafeVertexErrorMeta(404, JSON.stringify({
+    error: {
+      code: 404,
+      status: 'NOT_FOUND',
+      message: 'Publisher Model `projects/pharmasoins-mtl/locations/northamerica-northeast1/publishers/google/models/gemini-3.8-flash` was not found or your project does not have access to it.',
+    },
+  }));
+  assert.equal(notFound.googleStatus, 'NOT_FOUND');
+  assert.equal(notFound.schemaHint, 'model_or_resource_not_found');
 });

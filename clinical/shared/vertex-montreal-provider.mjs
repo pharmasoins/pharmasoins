@@ -256,6 +256,65 @@ export async function parseVertexSseStream(stream, onDelta) {
   return accumulated;
 }
 
+export function extractSafeVertexErrorMeta(status, rawText) {
+  let body = null;
+  try {
+    body = rawText ? JSON.parse(String(rawText)) : null;
+  } catch {
+    body = null;
+  }
+  const first = Array.isArray(body) ? body[0] : body;
+  const err = isObj(first?.error) ? first.error : isObj(first) ? first : null;
+
+  const rawCode = Number(err?.code);
+  const googleCode = err && err.code !== undefined && err.code !== null && err.code !== '' && Number.isFinite(rawCode)
+    ? rawCode
+    : null;
+
+  const rawStatus = typeof err?.status === 'string' ? err.status.trim() : '';
+  const googleStatus = /^[A-Z0-9_]{1,40}$/.test(rawStatus) ? rawStatus : null;
+
+  const details = Array.isArray(err?.details) ? err.details : [];
+  const googleReasons = [];
+  const fieldViolations = [];
+  for (const detail of details) {
+    if (!isObj(detail)) continue;
+    const reason = typeof detail.reason === 'string' ? detail.reason.trim() : '';
+    if (googleReasons.length < 3 && /^[A-Z0-9_.-]{1,64}$/.test(reason)) {
+      googleReasons.push(reason);
+    }
+    if (Array.isArray(detail.fieldViolations)) {
+      for (const fv of detail.fieldViolations) {
+        const field = typeof fv?.field === 'string' ? fv.field.trim() : '';
+        if (fieldViolations.length < 5 && /^[A-Za-z0-9_.\[\]-]{1,80}$/.test(field)) {
+          fieldViolations.push(field);
+        }
+      }
+    }
+  }
+
+  const msg = typeof err?.message === 'string' ? err.message : '';
+  let schemaHint = null;
+  const unknownMatch = /Unknown name "([A-Za-z0-9_]{1,40})"/.exec(msg);
+  const invalidMatch = /Invalid value at '([A-Za-z0-9_.\[\]-]{1,60})'/.exec(msg);
+  const permMatch = /Permission '([A-Za-z0-9_.-]{1,80})' denied/.exec(msg);
+  if (unknownMatch) schemaHint = `unknown_field:${unknownMatch[1]}`;
+  else if (invalidMatch) schemaHint = `invalid_field:${invalidMatch[1]}`;
+  else if (permMatch) schemaHint = `denied_permission:${permMatch[1]}`;
+  else if (/was not found/i.test(msg)) schemaHint = 'model_or_resource_not_found';
+  else if (/API has not been used|is disabled/i.test(msg)) schemaHint = 'api_disabled';
+  else if (/billing/i.test(msg)) schemaHint = 'billing_issue';
+  else if (/thinking/i.test(msg)) schemaHint = 'thinking_config_rejected';
+
+  return {
+    googleCode: googleCode ?? (Number.isFinite(Number(status)) && Number(status) > 0 ? null : null),
+    googleStatus,
+    googleReasons,
+    fieldViolations,
+    schemaHint,
+  };
+}
+
 function unavailable(meta, status, retryable = true, error = 'VERTEX_MONTREAL_UNAVAILABLE') {
   return {
     configured: true,
@@ -378,11 +437,13 @@ export async function invokeVertexMontreal({
 
   let res = null;
   let text = '';
+  let stage = 'oauth';
   try {
     const accessToken = await getVertexAccessToken(
       { projectId, clientEmail, privateKey },
       { fetchImpl },
     );
+    stage = 'vertex_fetch';
     const networkRes = await fetchImpl(url, {
       method: 'POST',
       headers: {
@@ -397,6 +458,26 @@ export async function invokeVertexMontreal({
   } catch (err) {
     const latencyMs = Math.max(1, Date.now() - startedAt);
     const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    if (fetchImpl === fetch) {
+      const msg = typeof err?.message === 'string' ? err.message : '';
+      const oauthMatch = stage === 'oauth' ? /^Vertex (?:auth|OAuth)[^.\r\n]{0,80}/.exec(msg) : null;
+      const reason = timedOut
+        ? 'timeout'
+        : stage === 'oauth'
+          ? (oauthMatch ? oauthMatch[0] : 'oauth_error')
+          : String(err?.name || 'FetchError').slice(0, 40);
+      console.warn(JSON.stringify({
+        event: 'vertex_montreal_failure',
+        stage,
+        requestId,
+        provider: 'vertex-montreal',
+        region: VERTEX_REGION,
+        model,
+        status: timedOut ? 504 : 502,
+        latencyMs,
+        reason,
+      }));
+    }
     return unavailable(
       { requestId, provider: 'vertex-montreal', region: VERTEX_REGION, model, status: timedOut ? 504 : 502, latencyMs, tokenUsage: null },
       timedOut ? 504 : 502,
@@ -410,6 +491,20 @@ export async function invokeVertexMontreal({
   const status = Number(res?.status) || 0;
 
   if (!res?.ok) {
+    if (fetchImpl === fetch) {
+      const errMeta = extractSafeVertexErrorMeta(status, text);
+      console.warn(JSON.stringify({
+        event: 'vertex_montreal_failure',
+        stage: 'vertex_http',
+        requestId,
+        provider: 'vertex-montreal',
+        region: VERTEX_REGION,
+        model,
+        status,
+        latencyMs,
+        ...errMeta,
+      }));
+    }
     const meta = { requestId, provider: 'vertex-montreal', region: VERTEX_REGION, model, status: status || 503, latencyMs, tokenUsage: null };
     if (status === 429) return unavailable(meta, 429, true);
     if (status >= 500 || status === 0) return unavailable(meta, 503, true);
