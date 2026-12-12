@@ -346,7 +346,8 @@ try {
 
   // Section 1: concise SOAP-S narrative + collapsed raw Q&A details.
   await signin.locator('#case-answers .summary-subjective-card').waitFor({ state: 'visible' });
-  assert.match(await signin.locator('#case-answers .summary-subjective-text').innerText(), /Collecte tableau unifiée|Acétaminophène/i);
+  // The patient surname is a known identifier, so the reason may render it as [REDACTED].
+  assert.match(await signin.locator('#case-answers .summary-subjective-text').innerText(), /Collecte (?:tableau|\[REDACTED\]) unifiée|Acétaminophène/i);
   await signin.locator('#case-answers .summary-qa-details').waitFor({ state: 'visible' });
   assert.equal(await signin.locator('#case-answers .summary-qa-details').evaluate((el) => el.open), false);
 
