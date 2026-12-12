@@ -112,6 +112,8 @@ try {
     assert.equal(await page.locator('#handoff-callback-btn').isVisible(), false);
     assert.equal(await page.locator('#handoff-submit').isDisabled(), true);
     await page.locator('#storage-consent').check();
+    assert.equal(await page.locator('#handoff-submit').isDisabled(), true, 'privacy consent is also required');
+    await page.locator('#patient-privacy-consent').check();
     assert.equal(await page.locator('#handoff-submit').isDisabled(), false);
     assert.equal(await page.locator('#handoff-submit').isVisible(), true);
     // Two tabs start with no owner cookie, then submit different requests together.
@@ -128,6 +130,7 @@ try {
     await sibling.locator('#private-sex button[data-value="female"]').click();
     await sibling.locator('#stage-next').click();
     await sibling.locator('#storage-consent').check();
+    await sibling.locator('#patient-privacy-consent').check();
     const receipts = await Promise.all([page, sibling].map(async (tab) => {
       const [response] = await Promise.all([
         tab.waitForResponse((res) => res.url().endsWith('/handoff/requests')), tab.locator('#handoff-submit').click(),
