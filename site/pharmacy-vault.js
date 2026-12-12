@@ -980,6 +980,7 @@ export class PharmacyVault {
     pharmacy,
     passphrase = '',
     accessMode,
+    acknowledgeDirectOpenRisk = false,
     iterations,
     modules = null,
     deviceId,
@@ -995,7 +996,7 @@ export class PharmacyVault {
     const resolved = modules ?? await defaultBrowserModules();
     const effectiveMode = accessMode ?? (passphrase ? 'passphrase' : 'direct');
     const { meta, vmk, inboxPrivateJwk, recoveryKey } = await resolved.crypto.createVaultMeta({
-      pharmacy, passphrase, accessMode: effectiveMode, iterations,
+      pharmacy, passphrase, accessMode: effectiveMode, iterations, acknowledgeDirectOpenRisk,
     });
     await adapter.writeMeta(meta);
     const vault = new PharmacyVault({

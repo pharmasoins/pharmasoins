@@ -50,6 +50,43 @@ const PUBLIC_INBOX_ENVELOPE_KEYS = new Set([
 ]);
 const PUBLIC_INBOX_EPH_KEYS = new Set(['kty', 'crv', 'x', 'y']);
 
+const LOCAL_DEV_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+
+function normalizeHostname(rawHost) {
+  if (!rawHost) return '';
+  const trimmed = String(rawHost).trim().toLowerCase();
+  if (trimmed.startsWith('[')) {
+    const end = trimmed.indexOf(']');
+    return end > 0 ? trimmed.slice(0, end + 1) : trimmed;
+  }
+  return trimmed.split(':')[0];
+}
+
+/**
+ * Dev enrollment codes are only allowed on an explicit, local, non-production development request.
+ * A misconfigured REMOTE_VAULT_ALLOW_DEV_CODE=true on production or a public host must fail closed.
+ */
+export function isDevOtpCodeAllowed(env, request) {
+  if (String(env?.REMOTE_VAULT_ALLOW_DEV_CODE || '').trim().toLowerCase() !== 'true') return false;
+  const envName = String(env?.ENVIRONMENT || env?.APP_ENV || env?.NODE_ENV || '').trim().toLowerCase();
+  if (envName === 'production' || envName === 'prod') return false;
+  if (String(env?.CF_PAGES_BRANCH || '').trim().toLowerCase() === 'main') return false;
+  if (emailConfigured(env)) return false;
+  let urlHost = '';
+  try {
+    urlHost = normalizeHostname(new URL(request?.url || '').hostname);
+  } catch {
+    return false;
+  }
+  if (!LOCAL_DEV_HOSTS.has(urlHost)) return false;
+  const headerHost = request?.headers?.get?.('host');
+  if (headerHost) {
+    const normalizedHeaderHost = normalizeHostname(headerHost);
+    if (!LOCAL_DEV_HOSTS.has(normalizedHeaderHost)) return false;
+  }
+  return true;
+}
+
 const enc = new TextEncoder();
 
 function randomBytes(n) {
@@ -1420,9 +1457,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
       pharmacyName: String(body?.pharmacyName ?? ''),
       locale: body?.locale === 'en' ? 'en' : 'fr',
     }, fetchImpl);
-    const devAllowed = !emailConfigured(env)
-      && isLoopbackHost(url.hostname)
-      && env?.REMOTE_VAULT_ALLOW_DEV_CODE !== 'false';
+    const devAllowed = isDevOtpCodeAllowed(env, request);
     if (!mailRes.ok && mailRes.code === 'email-unavailable' && devAllowed) {
       return apiJson(200, { ok: true, challengeId, devCode: code, simulated: true });
     }

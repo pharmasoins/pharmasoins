@@ -230,8 +230,9 @@ try {
   await ws1.locator('#vault-create-form').waitFor({ state: 'visible' });
   assert.match(ws1.url(), /\/tableau/);
   assert.equal(await ws1.locator('#vault-use-browser').count(), 0, 'browser-only gate option is removed');
-  assert.equal(await ws1.locator('#vault-create-use-password').isChecked(), false, 'password protection starts unchecked by default');
-  await ws1.locator('#vault-create-use-password').check();
+  assert.equal(await ws1.locator('#vault-create-mode-password').isChecked(), true, 'team password is the default');
+  assert.equal(await ws1.locator('#vault-create-mode-direct').isChecked(), false);
+  assert.equal(await ws1.locator('#vault-create-password-fields').isVisible(), true);
 
   const gateOverflow = await ws1.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(gateOverflow <= 0, `/tableau vault gate overflows at 1440px by ${gateOverflow}px`);
@@ -355,6 +356,8 @@ try {
         || document.getElementById('vault-create-form')?.hidden === false);
       if (await testPage.locator('#dashboard').isHidden()) {
         await testPage.locator('#vault-create-name').fill('Pharmacie Mode Test');
+        await testPage.locator('#vault-create-mode-direct').check();
+        await testPage.locator('#vault-direct-open-ack').check();
         await testPage.locator('#vault-create-submit').click();
       }
       await testPage.locator('#dashboard').waitFor({ state: 'visible' });
@@ -2016,6 +2019,7 @@ try {
       pharmacy: { name: 'Pharmacie Reopen Direct' },
       passphrase: '',
       accessMode: 'direct',
+      acknowledgeDirectOpenRisk: true,
       modules: { crypto: vc },
       idleTimeoutMs: 0,
     });

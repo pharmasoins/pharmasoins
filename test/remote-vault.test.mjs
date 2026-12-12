@@ -25,6 +25,7 @@ import {
   createFsRemoteVaultStore,
   createD1RemoteVaultStore,
   handleRemoteVaultRequest,
+  isDevOtpCodeAllowed,
 } from '../cloudflare/worker/remote-vault-core.mjs';
 import { resetPagesRateLimits, takeDurableRateLimits } from '../cloudflare/worker/pages-guard.mjs';
 import { hmacSha256 } from '../cloudflare/worker/util.mjs';
@@ -131,6 +132,7 @@ test('split-key derivation, sync token sealing, recovery rotation, and direct-mo
     adapter,
     pharmacy: { name: 'Pharmacie Test' },
     accessMode: 'direct',
+    acknowledgeDirectOpenRisk: true,
     modules: MODULES,
   });
   assert.equal(vault.idleTimeoutMs, 0, 'inactivity timeout is off by default');
@@ -1677,4 +1679,25 @@ test('public-inbox status relay streams encrypted 6-step progression and interve
   const storedRows = await store.listBlobs({ vaultId: mailboxId, kind: 'public_status', includePayload: true });
   assert.equal(storedRows.length, 1);
   assert.doesNotMatch(String(storedRows[0].payload), /Ordonnance prolongée|prolongation|PS-1000-2000|completed/);
+});
+
+test('dev OTP codes are limited to explicit local development and fail closed in production', () => {
+  const localRequest = new Request('http://127.0.0.1:8788/api/remote-vault/enroll/start', {
+    headers: { host: '127.0.0.1:8788' },
+  });
+  assert.equal(isDevOtpCodeAllowed({ REMOTE_VAULT_ALLOW_DEV_CODE: 'true' }, localRequest), true);
+  assert.equal(isDevOtpCodeAllowed({}, localRequest), false);
+  assert.equal(isDevOtpCodeAllowed({ REMOTE_VAULT_ALLOW_DEV_CODE: 'false' }, localRequest), false);
+  assert.equal(isDevOtpCodeAllowed({ REMOTE_VAULT_ALLOW_DEV_CODE: 'true', ENVIRONMENT: 'production' }, localRequest), false);
+  assert.equal(isDevOtpCodeAllowed({ REMOTE_VAULT_ALLOW_DEV_CODE: 'true', APP_ENV: 'prod' }, localRequest), false);
+  assert.equal(isDevOtpCodeAllowed({ REMOTE_VAULT_ALLOW_DEV_CODE: 'true', CF_PAGES_BRANCH: 'main' }, localRequest), false);
+  assert.equal(isDevOtpCodeAllowed({ REMOTE_VAULT_ALLOW_DEV_CODE: 'true', RESEND_API_KEY: 're_test_key_12345' }, localRequest), false);
+  assert.equal(isDevOtpCodeAllowed(
+    { REMOTE_VAULT_ALLOW_DEV_CODE: 'true' },
+    new Request('https://pharmasoins.ca/api/remote-vault/enroll/start'),
+  ), false);
+  assert.equal(isDevOtpCodeAllowed(
+    { REMOTE_VAULT_ALLOW_DEV_CODE: 'true' },
+    new Request('http://127.0.0.1:8788/api/remote-vault/enroll/start', { headers: { host: 'pharmasoins.ca' } }),
+  ), false);
 });

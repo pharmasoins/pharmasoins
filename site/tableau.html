@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261211-vertex">
+  <link rel="stylesheet" href="/intake.css?v=20261211-vault">
   <link rel="stylesheet" href="/vaccination.css?v=20261210-tools">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -131,11 +131,16 @@
             <ul id="vault-create-address-suggestions" class="address-suggestions" role="listbox" hidden></ul>
             <p id="vault-create-places-hint" class="hint small" role="status" aria-live="polite" hidden></p>
           </div>
-          <div class="field vault-optional-pw-box">
-            <label class="inline-check"><input type="checkbox" id="vault-create-use-password"> Protéger ce dossier avec un mot de passe d’équipe (facultatif)</label>
-            <p class="hint small">Par défaut, le dossier s’ouvre directement sans mot de passe au comptoir. Cochez cette option pour chiffrer la clé avec un mot de passe d’équipe (recommandé si ce dossier est synchronisé dans OneDrive ou activé à distance).</p>
+          <fieldset class="field vault-access-mode-box">
+            <legend>Protection du dossier</legend>
+            <label class="inline-check"><input type="radio" name="vault-create-access-mode" id="vault-create-mode-password" value="passphrase" checked> Mot de passe d’équipe (recommandé)</label>
+            <label class="inline-check"><input type="radio" name="vault-create-access-mode" id="vault-create-mode-direct" value="direct"> Ouverture directe sans mot de passe</label>
+          </fieldset>
+          <div id="vault-direct-open-warning" class="note vault-direct-open-warning" hidden>
+            <p id="vault-direct-open-warning-text"></p>
+            <label class="inline-check"><input type="checkbox" id="vault-direct-open-ack"> <span id="vault-direct-open-ack-text"></span></label>
           </div>
-          <div id="vault-create-password-fields" class="two-columns" hidden>
+          <div id="vault-create-password-fields" class="two-columns">
             <div class="field"><label for="vault-create-passphrase">Mot de passe d’équipe (12 caractères min.) *</label><input id="vault-create-passphrase" type="password" autocomplete="new-password" minlength="12"></div>
             <div class="field"><label for="vault-create-confirm">Confirmer le mot de passe *</label><input id="vault-create-confirm" type="password" autocomplete="new-password" minlength="12"></div>
           </div>
@@ -193,6 +198,11 @@
           <button id="vault-lock" type="button" class="secondary compact-btn" hidden>Verrouiller</button>
           <button id="signout" type="button" class="secondary compact-btn">Se déconnecter</button>
         </div>
+      </div>
+
+      <div id="vault-passwordless-reminder" class="note vault-passwordless-reminder" hidden>
+        <p id="vault-passwordless-reminder-text"></p>
+        <button type="button" id="vault-passwordless-reminder-dismiss" class="secondary compact-btn">Fermer</button>
       </div>
 
       <div id="vault-test-mode-banner" class="vault-test-mode-banner" role="alert" hidden><p class="small"><strong>Mode test seulement</strong> — Les données restent temporairement dans ce navigateur et ne sont <strong>PAS</strong> enregistrées sur le serveur de votre pharmacie.</p><button type="button" id="vault-test-mode-switch" class="secondary small-button">Connecter le dossier de ma pharmacie</button></div>
@@ -2803,7 +2813,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261211-vertex"></script>
+  <script type="module" src="/tableau.js?v=20261211-vault"></script>
   <script type="module" src="/site-lang.js?v=20261219-flow"></script>
 </body>
 </html>

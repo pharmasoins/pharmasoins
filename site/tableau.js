@@ -8820,14 +8820,32 @@ async function initVaultGate() {
       activeVault.startSyncLoop(3000);
       await launchDashboard(activeVault.meta.pharmacy);
     });
+    const createAccessMode = () => ($('vault-create-mode-direct')?.checked ? 'direct' : 'passphrase');
     const syncCreatePasswordFields = () => {
-      const usePw = Boolean($('vault-create-use-password')?.checked);
+      const mode = createAccessMode();
+      const usePw = mode === 'passphrase';
       if ($('vault-create-password-fields')) $('vault-create-password-fields').hidden = !usePw;
       if ($('vault-create-passphrase')) $('vault-create-passphrase').required = usePw;
       if ($('vault-create-confirm')) $('vault-create-confirm').required = usePw;
+      if ($('vault-direct-open-warning')) $('vault-direct-open-warning').hidden = usePw;
+      const acked = Boolean($('vault-direct-open-ack')?.checked);
+      if ($('vault-create-submit')) $('vault-create-submit').disabled = !usePw && !acked;
+      const en = dashLang() === 'en';
+      if ($('vault-direct-open-warning-text')) {
+        $('vault-direct-open-warning-text').textContent = en
+          ? 'Without a team password, patient records are protected only by OS folder permissions on this workstation. Watch out for unlocked PCs, backups, and cloud sync tools (e.g., OneDrive, Dropbox, Google Drive).'
+          : 'Sans mot de passe d’équipe, les dossiers patients sont protégés uniquement par les droits d’accès du dossier sur ce poste. Attention aux postes non verrouillés, copies de sauvegarde et synchronisations infonuagiques (ex. OneDrive, Dropbox, Google Drive).';
+      }
+      if ($('vault-direct-open-ack-text')) {
+        $('vault-direct-open-ack-text').textContent = en
+          ? 'I understand this risk and confirm this folder is protected by pharmacy OS permissions and excluded from unauthorized cloud sync.'
+          : 'Je comprends ce risque et je confirme que ce dossier est protégé par les droits d’accès de la pharmacie et exclu des synchronisations infonuagiques non autorisées.';
+      }
     };
     syncCreatePasswordFields();
-    $('vault-create-use-password')?.addEventListener('change', syncCreatePasswordFields);
+    for (const id of ['vault-create-mode-password', 'vault-create-mode-direct', 'vault-direct-open-ack']) {
+      $(id)?.addEventListener('change', syncCreatePasswordFields);
+    }
 
     $('vault-create-form')?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -8835,10 +8853,14 @@ async function initVaultGate() {
       const name = $('vault-create-name')?.value.trim() ?? '';
       const phone = $('vault-create-phone')?.value.trim() ?? '';
       const address = $('vault-create-address')?.value.trim() ?? '';
-      const usePw = Boolean($('vault-create-use-password')?.checked);
+      const accessMode = createAccessMode();
+      const usePw = accessMode === 'passphrase';
       const passphrase = usePw ? ($('vault-create-passphrase')?.value ?? '') : '';
       const confirm = usePw ? ($('vault-create-confirm')?.value ?? '') : '';
       if (!name) return text('vault-gate-message', 'Le nom de la pharmacie est requis.');
+      if (!usePw && !$('vault-direct-open-ack')?.checked) {
+        return text('vault-gate-message', 'Confirmez le risque de l’ouverture directe avant de continuer.');
+      }
       if (usePw && passphrase.length < 12) return text('vault-gate-message', 'Le mot de passe d’équipe doit compter au moins 12 caractères.');
       if (usePw && passphrase !== confirm) return text('vault-gate-message', 'Les mots de passe ne correspondent pas.');
       if ($('vault-create-submit')) $('vault-create-submit').disabled = true;
@@ -8848,7 +8870,8 @@ async function initVaultGate() {
           adapter: selectedAdapter,
           pharmacy: { name, phone, address },
           passphrase,
-          accessMode: usePw ? 'passphrase' : 'direct',
+          accessMode,
+          acknowledgeDirectOpenRisk: !usePw,
           idleTimeoutMs: 0,
           publicInboxClient: createPublicInboxClient(mods),
           onStatus: updateVaultSyncUi,
@@ -9138,6 +9161,9 @@ function bindDashboardOnce() {
   document.addEventListener?.('pointerdown', () => activeVault?.touchActivity?.());
   document.addEventListener?.('keydown', () => activeVault?.touchActivity?.());
   globalThis.addEventListener?.('pharmasoins:langchange', (event) => handleDashboardLangChange(event));
+  $('vault-passwordless-reminder-dismiss')?.addEventListener('click', () => {
+    if ($('vault-passwordless-reminder')) $('vault-passwordless-reminder').hidden = true;
+  });
 
   for (const button of document.querySelectorAll('[data-panel]')) {
     button.addEventListener('click', () => {
@@ -11781,6 +11807,15 @@ async function launchDashboard(pharmacy) {
   if ($('vault-sync-refresh')) $('vault-sync-refresh').hidden = !isVault;
   if ($('vault-lock')) $('vault-lock').hidden = !isVault || isRemoteVault;
   if ($('vault-test-mode-banner')) $('vault-test-mode-banner').hidden = activeVault?.adapter?.kind !== 'browser';
+  const passwordlessVault = Boolean(activeVault && (activeVault.crypto?.isVaultPasswordless?.(activeVault.meta) ?? activeVault.meta?.accessMode === 'direct'));
+  if ($('vault-passwordless-reminder')) {
+    $('vault-passwordless-reminder').hidden = !passwordlessVault;
+    if (passwordlessVault && $('vault-passwordless-reminder-text')) {
+      $('vault-passwordless-reminder-text').textContent = dashLang() === 'en'
+        ? 'This folder opens without a team password. Add a team password in Settings → Dossier local to protect backups and any shared or synced folder.'
+        : 'Ce dossier s’ouvre sans mot de passe d’équipe. Ajoutez un mot de passe d’équipe dans Paramètres → Dossier local pour protéger les sauvegardes et tout dossier partagé ou synchronisé.';
+    }
+  }
   if ($('settings-tab-storage')) $('settings-tab-storage').hidden = !isVault;
   if ($('settings-tab-import')) $('settings-tab-import').hidden = !isVault;
   if ($('vault-storage-section')) $('vault-storage-section').hidden = !isVault;

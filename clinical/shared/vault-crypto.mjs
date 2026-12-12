@@ -228,9 +228,13 @@ export async function createVaultMeta({
   passphrase = '',
   accessMode = 'passphrase',
   iterations = DEFAULT_KDF_ITERATIONS,
+  acknowledgeDirectOpenRisk = false,
 }) {
   const mode = accessMode === 'direct' ? 'direct' : 'passphrase';
   if (mode === 'passphrase') validatePassphrase(passphrase);
+  if (mode === 'direct' && acknowledgeDirectOpenRisk !== true) {
+    throw new Error('DIRECT_OPEN_RISK_ACK_REQUIRED');
+  }
   if (!pharmacy || typeof pharmacy.name !== 'string' || !pharmacy.name.trim()) {
     throw new Error('vault-pharmacy-invalid');
   }
@@ -276,6 +280,7 @@ export async function createVaultMeta({
     format: 'pharmasoins-vault-meta',
     version: VAULT_FORMAT_VERSION,
     accessMode: mode,
+    ...(mode === 'direct' ? { directOpenRiskAcknowledgedAt: new Date().toISOString() } : {}),
     vaultId,
     createdAt: new Date().toISOString(),
     pharmacy: {
@@ -307,6 +312,16 @@ export async function createVaultMeta({
     },
   };
   return { meta, vmk, inboxPrivateJwk, recoveryKey };
+}
+
+/** True when the opened metadata uses the local passwordless direct-open wrap. */
+export function isVaultPasswordless(meta) {
+  return Boolean(
+    meta
+    && meta.accessMode === 'direct'
+    && meta.directWrap
+    && typeof meta.directKey === 'string',
+  );
 }
 
 async function unwrapRawVmkWithMeta(meta, secret = '') {

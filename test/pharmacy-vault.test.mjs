@@ -204,6 +204,36 @@ test('vault-crypto handles key derivation, sealing, backups, ECDH inbox and offl
   assert.equal(legacyDecoded.form.identity.firstName, 'Camille');
 });
 
+test('new direct vaults require an explicit risk acknowledgement while existing direct vaults still open', async () => {
+  await assert.rejects(
+    () => vaultCrypto.createVaultMeta({
+      pharmacy: { name: 'Pharmacie Risque' }, passphrase: '', accessMode: 'direct',
+    }),
+    /DIRECT_OPEN_RISK_ACK_REQUIRED/,
+  );
+  const created = await vaultCrypto.createVaultMeta({
+    pharmacy: { name: 'Pharmacie Risque' },
+    passphrase: '',
+    accessMode: 'direct',
+    acknowledgeDirectOpenRisk: true,
+  });
+  assert.equal(created.meta.accessMode, 'direct');
+  assert.match(created.meta.directOpenRiskAcknowledgedAt, /^\d{4}-\d{2}-\d{2}T/);
+  assert.equal(vaultCrypto.isVaultPasswordless(created.meta), true);
+  const opened = await vaultCrypto.unlockVaultMeta(created.meta);
+  assert.ok(opened.vmk);
+  const legacy = { ...created.meta };
+  delete legacy.directOpenRiskAcknowledgedAt;
+  const legacyOpened = await vaultCrypto.unlockVaultMeta(legacy);
+  assert.ok(legacyOpened.vmk, 'existing direct vaults open without the new acknowledgement timestamp');
+  assert.equal(vaultCrypto.isVaultPasswordless(legacy), true);
+  const passphraseVault = await vaultCrypto.createVaultMeta({
+    pharmacy: { name: 'Pharmacie MotDePasse' },
+    passphrase: 'StrongPassphrase2026!',
+  });
+  assert.equal(vaultCrypto.isVaultPasswordless(passphraseVault.meta), false);
+});
+
 test('hardened PSQ1/PSV1 payloads carry 7-day expiry and decode case/space/hyphen-insensitively', async () => {
   const FAST_KDF = 310_000;
   const NOW = Date.parse('2026-12-08T12:00:00.000Z');
@@ -926,6 +956,7 @@ test('PharmacyVault supports optional passwordless direct mode with encrypted re
     pharmacy: { name: 'Pharmacie Ouverture Directe', phone: '514-555-0188' },
     passphrase: '',
     accessMode: 'direct',
+    acknowledgeDirectOpenRisk: true,
     iterations: FAST_KDF,
     modules,
     idleTimeoutMs: 0,
@@ -1418,6 +1449,7 @@ test('Wave 3A: direct-mode unwrap refuses explicit wrong secret and LAN Vault om
     pharmacy: { name: 'Pharmacie Directe' },
     passphrase: '',
     accessMode: 'direct',
+    acknowledgeDirectOpenRisk: true,
   });
   await assert.rejects(
     () => vaultCrypto.unlockVaultMeta(created.meta, 'wrong-passphrase-2026'),
@@ -1605,6 +1637,7 @@ test('PharmacyVault stores the patient status capability and publishes an encryp
     pharmacy: { name: 'Pharmacie Statut' },
     passphrase: '',
     accessMode: 'direct',
+    acknowledgeDirectOpenRisk: true,
     iterations: 310_000,
     modules,
     publicInboxClient: fakeClient,
@@ -1684,6 +1717,7 @@ test('PharmacyVault polls PublicInboxClient, deletes server ciphertext, deduplic
     pharmacy: { name: 'Pharmacie Inbox Live' },
     passphrase: '',
     accessMode: 'direct',
+    acknowledgeDirectOpenRisk: true,
     iterations: 310_000,
     modules,
     publicInboxClient,
@@ -1874,6 +1908,7 @@ test('PharmacyVault.getCloudPollIntervals scales active -> idle -> deep idle and
     adapter,
     pharmacy: { name: 'Pharmacie Quota' },
     accessMode: 'direct',
+    acknowledgeDirectOpenRisk: true,
     iterations: 310_000,
     modules,
     idleTimeoutMs: 0,
@@ -2156,6 +2191,7 @@ test('PublicInboxClient.connect exchanges a 60s ticket (never raw session token)
     pharmacy: { name: 'Pharmacie Socket Lifecycle' },
     passphrase: '',
     accessMode: 'direct',
+    acknowledgeDirectOpenRisk: true,
     iterations: 310_000,
     modules,
     publicInboxClient,
@@ -2759,6 +2795,7 @@ test('PharmacyVault appendEvent publishes immediately across all 6 workflow mile
     pharmacy: { name: 'Pharmacie Progression' },
     passphrase: '',
     accessMode: 'direct',
+    acknowledgeDirectOpenRisk: true,
     iterations: 310_000,
     modules,
     publicInboxClient: fakeClient,

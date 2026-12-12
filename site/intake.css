@@ -7971,6 +7971,54 @@ body.consultation-dashboard .vault-gate {
   border-radius: 10px;
   background: var(--ps-surface);
 }
+.vault-access-mode-box {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-surface);
+}
+.vault-access-mode-box legend {
+  padding: 0 0.25rem;
+  font-weight: 700;
+  color: var(--ps-ink);
+}
+.vault-direct-open-warning {
+  margin-top: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid color-mix(in srgb, #b45309 45%, var(--ps-line));
+  border-left: 5px solid var(--ps-warn);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ps-warn-bg) 80%, var(--ps-surface));
+}
+.vault-direct-open-warning[hidden] {
+  display: none;
+}
+.vault-direct-open-warning p {
+  margin: 0 0 0.55rem;
+}
+.vault-passwordless-reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--ps-line);
+  border-left: 5px solid var(--ps-blue-600);
+  border-radius: 10px;
+  background: var(--ps-blue-050);
+  color: var(--ps-ink);
+}
+.vault-passwordless-reminder[hidden] {
+  display: none;
+}
+.vault-passwordless-reminder p {
+  flex: 1 1 260px;
+  margin: 0;
+}
 .vault-recovery-card {
   padding: 1.1rem 1.2rem;
   border-radius: 14px;
