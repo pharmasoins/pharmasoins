@@ -1,6 +1,6 @@
 import { CATALOG } from './i18n.mjs';
 import { INTAKE_COPY } from './intake-copy.mjs';
-import { CONSULTATION_QUESTIONS, LOCALES, PRIVATE_FIELDS, normalizeEmail, normalizePostalCode, normalizeText, validIsoDate } from './schema.mjs';
+import { CONSULTATION_QUESTIONS, LOCALES, PRIVATE_FIELDS, normalizeEmail, normalizePostalCode, normalizePrivacyConsent, normalizeText, validIsoDate } from './schema.mjs';
 import { deriveRamq, normalizeRamq } from '../shared/ramq.mjs';
 import { PL67_INTENTS } from './pl67.mjs';
 
@@ -183,12 +183,14 @@ function extractAdaptiveAnswers(rawAnswers) {
 }
 
 export function normalizeHandoff(body, { retainLegacy = false } = {}) {
-  const keys = ['locale', 'intent', 'storageConsent', 'answers', 'identity', 'attempt'];
+  const keys = ['locale', 'intent', 'storageConsent', 'privacyConsent', 'answers', 'identity', 'attempt'];
   // Retained cases created before S5A can still carry the removed shareConsent flag. Accept it only
   // while renewing that exact stored payload; new intake keeps the strict key list.
   if (!record(body) || !Object.keys(body).every((key) => keys.includes(key) || (retainLegacy && key === 'shareConsent'))
       || !LOCALES.includes(body.locale) || body.storageConsent !== true
       || (body.intent !== null && !PL67_INTENTS.includes(body.intent))) return null;
+  const privacy = normalizePrivacyConsent(body.privacyConsent);
+  if (!privacy.ok) return null;
   const questionFields = retainLegacy
     ? CONSULTATION_QUESTIONS
     : CONSULTATION_QUESTIONS.filter((field) => !STANDALONE_EXCLUDED_QUESTIONS.has(field.id));
@@ -279,5 +281,6 @@ export function normalizeHandoff(body, { retainLegacy = false } = {}) {
   if (!ramq && !(identity.address && identity.postalCode)) return null;
   return {
     locale: body.locale, intent: body.intent, storageConsent: true, answers, identity,
+    ...(privacy.privacyConsent ? { privacyConsent: privacy.privacyConsent } : {}),
   };
 }

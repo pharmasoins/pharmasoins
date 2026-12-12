@@ -5,9 +5,11 @@ counsel. The accountable owner and the legal operator identity remain **TBD**.
 
 ## Who to contact
 
-Current general/privacy contact: `Responsable de la protection des renseignements personnels — Projet
-Pharmasoins`, `info@pharmasoins.ca`. Email is a general channel only: tell the requester **not** to send
-health information, a RAMQ number, a date of birth or clinical documents by email.
+Current privacy contact: `Responsable de la protection des renseignements personnels — Projet
+Pharmasoins`, **`confidentialite@pharmasoins.ca`** for access, correction, portability and incident
+matters; `info@pharmasoins.ca` remains the general-inquiry channel. Email is a general channel only: tell
+the requester **not** to send health information, a RAMQ number, a date of birth or clinical documents by
+email.
 
 ## Intake
 
@@ -48,5 +50,5 @@ health information, a RAMQ number, a date of birth or clinical documents by emai
 ## Escalation
 
 Unresolved requests, suspected incidents, or requests involving clinical records go to the privacy
-officer and, where necessary, counsel. There is no automated approval or self-service clinical
-disclosure.
+officer at `confidentialite@pharmasoins.ca` and, where necessary, counsel. There is no automated approval
+or self-service clinical disclosure.

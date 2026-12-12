@@ -20,6 +20,10 @@ export const SITE_PAGE_EN = Object.freeze({
     footerTerms: 'Terms',
     footerGithub: 'GitHub',
     footerDonate: 'Donate',
+    footerRprpTitle: 'Privacy Officer (RPRP) — Pharmacist',
+    footerRprpLaw25: 'Law 25 — pharmacy adoption sheet',
+    footerRprpEfvp: 'EFVP checklist',
+    footerRprpIncident: 'Incident response guide',
     a11yTextLarge: 'Increase text size',
     a11yTextNormal: 'Normal text size',
   },
@@ -383,10 +387,14 @@ function applySharedChrome(lang) {
     ['footer a[href="/documents.html#confidentialite"]', s.footerPrivacy],
     ['footer a[href="#confidentialite"]', s.footerPrivacy],
     ['footer a[href="/conditions.html"]', s.footerTerms],
-    ['footer a[href^="https://github.com/pharmasoins/"]', s.footerGithub],
+    ['footer a[href="https://github.com/pharmasoins/pharmasoins"]', s.footerGithub],
     ['footer a[href^="/don"]', s.footerDonate],
   ]) {
     for (const el of document.querySelectorAll(sel)) setText(el, val, lang);
+  }
+  for (const el of document.querySelectorAll('footer [data-i18n^="footerRprp"]')) {
+    const key = el.dataset.i18n;
+    if (Object.hasOwn(s, key)) setText(el, s[key], lang);
   }
   const a11yToggle = document.getElementById('a11y-text-toggle');
   if (a11yToggle) {

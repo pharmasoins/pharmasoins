@@ -19,6 +19,27 @@ const text = () => handoffCopy(document.documentElement.lang);
 // Display-only formatting for the patient-held access code: 12-char Base32 codes group
 // as XXXX-XXXX-XXXX, legacy 6-digit PINs as XXX XXX. Never used for encryption.
 const ACCESS_CODE_RE = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]+$/;
+const PATIENT_CONSENT_VERSION = '2026-12-loi25-rgam-v1';
+const PRIVACY_CONSENT_COPY = {
+  fr: {
+    title: 'Consentement à la confidentialité et aux soins à distance',
+    purpose: 'Finalité : ces renseignements servent à l’évaluation clinique du pharmacien et au suivi en vertu de la Loi sur la pharmacie (PL 67).',
+    storage: 'Stockage local et IA : votre dossier est conservé localement à la pharmacie; la soumission par code QR est chiffrée de bout en bout sur le relais (max 24 h); un outil d’aide à la rédaction hébergé à Montréal peut structurer les notes après réduction des identifiants directs, toujours sous révision du pharmacien.',
+    remote: 'Soins à distance et urgence (RGAM) : vous consentez à un suivi à distance, sachant qu’une évaluation en personne à la pharmacie ou une consultation urgente (Info-Santé 811 ou 911) demeure disponible au besoin.',
+    rights: 'Droits : vous pouvez demander l’accès, la rectification ou le retrait de votre consentement auprès du RPRP de la pharmacie (ou confidentialite@pharmasoins.ca pour le site).',
+    label: 'J’ai lu et j’accepte le consentement à la confidentialité et aux soins à distance.',
+    error: 'Veuillez lire et accepter le consentement à la confidentialité et aux soins à distance avant d’envoyer.',
+  },
+  en: {
+    title: 'Privacy & Remote-Care Consent',
+    purpose: 'Purpose: this information is collected for the pharmacist’s clinical assessment and follow-up under the Pharmacy Act (Bill 67).',
+    storage: 'Local storage & AI: your record is kept locally at the pharmacy; QR submission is end-to-end encrypted on the relay (max 24 h); a drafting-assistance tool hosted in Montreal may structure the notes after direct identifiers are reduced, always under pharmacist review.',
+    remote: 'Remote care & urgent fallback (RGAM): you consent to remote follow-up, knowing that an in-person assessment at the pharmacy or urgent care (Info-Santé 811 or 911) remains available if needed.',
+    rights: 'Rights: you may request access, correction, or withdrawal of your consent from the pharmacy’s Privacy Officer (or confidentialite@pharmasoins.ca for the site).',
+    label: 'I have read and accept the privacy and remote-care consent.',
+    error: 'Please read and accept the privacy and remote-care consent before sending.',
+  },
+};
 function publicStatusResumeUrl(receipt) {
   const ps = receipt?.publicStatus;
   if (!ps?.mailboxId || !ps?.submissionId || !ps?.statusKey || !ps?.statusAuth) return '';
@@ -556,7 +577,7 @@ export function bindHandoff({
   const directPharmacy = () => (offlineMode || currentEdit() || typeof getDirectPharmacy !== 'function' ? null : getDirectPharmacy());
   const callbackAvailable = () => !offlineMode && !currentEdit() && !directPharmacy() && listed && pharmacies.length > 0;
   const chosen = () => (callbackAvailable() && callbackOpen ? selection.value : '');
-  const duringSubmit = ['stage-back', 'storage-consent', 'handoff-submit',
+  const duringSubmit = ['stage-back', 'storage-consent', 'patient-privacy-consent', 'handoff-submit',
     'handoff-callback-btn', 'callback-confirm-submit', 'callback-pharmacy'];
 
   function paint() {
@@ -575,7 +596,19 @@ export function bindHandoff({
       if ($(id)) $(id).textContent = copy[key] ?? '';
     }
     const direct = directPharmacy();
-    const consentChecked = $('storage-consent').checked;
+    const privacyCopy = PRIVACY_CONSENT_COPY[locale === 'en' ? 'en' : 'fr'];
+    if ($('patient-privacy-consent-title')) $('patient-privacy-consent-title').textContent = privacyCopy.title;
+    if ($('patient-privacy-consent-purpose')) $('patient-privacy-consent-purpose').textContent = privacyCopy.purpose;
+    if ($('patient-privacy-consent-storage')) $('patient-privacy-consent-storage').textContent = privacyCopy.storage;
+    if ($('patient-privacy-consent-remote')) $('patient-privacy-consent-remote').textContent = privacyCopy.remote;
+    if ($('patient-privacy-consent-rights')) $('patient-privacy-consent-rights').textContent = privacyCopy.rights;
+    if ($('patient-privacy-consent-label')) $('patient-privacy-consent-label').textContent = privacyCopy.label;
+    const privacyChecked = Boolean($('patient-privacy-consent')?.checked);
+    if (privacyChecked && $('patient-privacy-consent-error')) {
+      $('patient-privacy-consent-error').hidden = true;
+      $('patient-privacy-consent-error').textContent = '';
+    }
+    const consentChecked = $('storage-consent').checked && privacyChecked;
     if (!callbackAvailable()) callbackOpen = false;
     if (busy) {
       $('handoff-submit').textContent = extraText(locale).sending;
@@ -773,6 +806,11 @@ export function bindHandoff({
     if ($('callback-picker')) $('callback-picker').hidden = true;
     if ($('callback-message')) $('callback-message').textContent = '';
     if ($('storage-consent')) $('storage-consent').checked = false;
+    if ($('patient-privacy-consent')) $('patient-privacy-consent').checked = false;
+    if ($('patient-privacy-consent-error')) {
+      $('patient-privacy-consent-error').hidden = true;
+      $('patient-privacy-consent-error').textContent = '';
+    }
     if (selection) selection.value = '';
     $('form-error').hidden = true;
     $('qr-result').hidden = true;
@@ -817,10 +855,28 @@ export function bindHandoff({
 
   async function submit(mode = 'visit') {
     if (busy || receipt || !$('storage-consent').checked) return;
+    if (!$('patient-privacy-consent')?.checked) {
+      const privacyCopy = PRIVACY_CONSENT_COPY[document.documentElement.lang === 'en' ? 'en' : 'fr'];
+      const error = $('patient-privacy-consent-error');
+      if (error) {
+        error.textContent = privacyCopy.error;
+        error.hidden = false;
+      }
+      $('patient-privacy-consent')?.focus?.();
+      return;
+    }
     if (mode === 'callback' && !chosen()) return;
     if (validateBeforeSubmit && !validateBeforeSubmit()) return;
     const editId = currentEdit();
-    const form = { ...getForm(), storageConsent: true };
+    const form = {
+      ...getForm(),
+      storageConsent: true,
+      privacyConsent: {
+        accepted: true,
+        version: PATIENT_CONSENT_VERSION,
+        acceptedAt: new Date().toISOString(),
+      },
+    };
     const direct = directPharmacy();
     if (mode === 'visit' && direct?.id && !editId) form.targetPharmacy = direct.id;
     else if (mode === 'callback' && chosen()) form.callbackPharmacy = chosen();
@@ -867,6 +923,7 @@ export function bindHandoff({
     paint();
     void loadDirectory();
   });
+  $('patient-privacy-consent')?.addEventListener('change', () => paint());
   selection.addEventListener('change', () => paint());
   $('handoff-submit').addEventListener('click', () => void submit('visit'));
   $('handoff-callback-btn').addEventListener('click', () => {

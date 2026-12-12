@@ -1,13 +1,134 @@
-# Vendor and EFVP checklist — Cloudflare public plane
+# Vendor and EFVP checklist — ready-to-sign template (Loi 25 / LRSSS)
 
-Status: checklist for the owner/privacy officer and counsel. Empty boxes mean **unresolved**. A checked
-box in this file is not legal approval and is not evidence that a contract or assessment exists.
+Status: template for the pharmacy's privacy officer (RPRP) and counsel. Empty boxes mean **unresolved**.
+A checked box is not legal approval and is not evidence that a contract or assessment exists. Complete
+one copy per pharmacy, keep it with the pharmacy's privacy governance records, and review it at least
+annually or whenever an integration, region or vendor changes.
 
-## Processing inventory
+This template reflects the code as of 2026-12-11: `functions/api/*`, `cloudflare/worker/*`,
+`clinical/shared/*` and the local-first consultation app in `site/`. If a new integration is added,
+update Section 2 **before** it is enabled for real patients.
+
+## 1. Architecture and access control
+
+### 1.1 Local-first by design
+
+- [ ] Consultation notes, SOAP drafts and Bill 67 / PL 67 documentation are created and stored in the
+      pharmacy's own local folder. There is **no central patient database**: the platform does not
+      hold clinical dossiers, and no clinical record is uploaded to a central store.
+- [ ] The optional relay fails closed. `functions/relay/v1/[[path]].js` returns
+      `404 { ok: false, code: 'handoff-disabled', localFirst: true }` unless an operator explicitly sets
+      `CONSULTATION_CLOUD_ENABLED=true` on a self-hosted private deployment.
+- [ ] The app remains usable offline; cloud AI is optional and can be disabled entirely.
+
+### 1.2 Access control: no in-app staff accounts
+
+- [ ] Confirm there are **no in-app staff login accounts** in the local-first app: no central staff
+      directory, no server-side password or session store, no cloud identity to phish. Access is
+      possession of the workstation plus the local vault secret.
+- [ ] Each staff member uses their own operating-system account. Shared Windows sessions are not used
+      for clinical work.
+- [ ] The workstation locks automatically (target: 5 minutes or less) and is locked manually whenever
+      the pharmacist walks away. Screen savers do not substitute for a lock.
+- [ ] Full-disk encryption is enabled on the workstation (for example BitLocker) and the recovery key is
+      held by the pharmacy, not by the platform.
+- [ ] Local folder permissions (NTFS ACLs) are restricted to the pharmacy's clinical staff group. Other
+      local users, guests, interns and remote-support tools do not have read access.
+
+### 1.3 Vault encryption and password default
+
+- [ ] The local vault is protected by a **team password by default** (checkbox
+      `vault-create-mode-password` is pre-selected in `site/tableau.html`).
+- [ ] Records and backups are encrypted with **AES-256-GCM**. The vault master key is wrapped by a key
+      derived from the team password with **PBKDF2-SHA-256, 600,000 iterations** (`clinical/shared/vault-crypto.mjs`);
+      a separate recovery key wraps the same master key.
+- [ ] The team password is not stored in the vault, in the repository, in a ticket, or in a shared
+      password note. The recovery key is printed/stored offline in a sealed envelope or safe.
+- [ ] Encrypted backups (`.psbackup.enc`) are tested by restoring onto a clean workstation; the backup
+      passphrase is not stored beside the backup.
+- [ ] If **passwordless direct open** is used, the pharmacy has signed a written justification (see
+      Section 4) acknowledging that records are then protected only by OS folder permissions, and the
+      folder is **never** placed in OneDrive, Dropbox, Google Drive or any other sync service.
+
+### 1.4 Supporting controls
+
+- [ ] No third-party analytics, session-replay or advertising scripts run inside the clinical app.
+- [ ] Staff are trained not to type patient identifiers into free-text fields sent to AI, and to use the
+      built-in two-layer identifier reduction (see Section 2, Vertex AI row).
+- [ ] Access to `info@pharmasoins.ca` / `confidentialite@pharmasoins.ca` is limited to named individuals;
+      neither mailbox is used for clinical content.
+
+## 2. Complete vendor and data-flow matrix
+
+Every runtime integration currently present in `functions/api` and `cloudflare/worker` is listed below.
+Rows marked **not configured** must stay disabled until a separate assessment is signed.
+
+| Integration (code reference) | Role | Jurisdiction / processing location | Personal information involved | Protection and retention | Contract / due diligence |
+| --- | --- | --- | --- | --- | --- |
+| **Local pharmacy folder** (`site/tableau.html`, `site/pharmacy-vault.js`, `clinical/shared/vault-crypto.mjs`) | Local-first consultation, SOAP and Bill 67 documentation | Québec — pharmacy's on-premise workstation / server | Full clinical dossiers, patient identifiers, notes | AES-256-GCM under a pharmacy-controlled vault key; team password (PBKDF2-SHA-256, 600k) wraps the key; encrypted backups. **Never uploaded to a central database.** Retention set by the pharmacy's recordkeeping schedule. | No vendor. Pharmacy owns the device, folder and keys. |
+| **Google Cloud Vertex AI** (`clinical/shared/vertex-montreal-provider.mjs`, `vertex-auth.mjs`) | Pharmacist-assist interpretation, SOAP drafting, intake questions, translation | Canada — Montréal (`northamerica-northeast1`), pinned; no global/US/EU fallback | De-identified clinical text only: two-layer local reduction removes names, RAMQ, DOB, contact details and addresses (`clinical/shared/privacy-pipeline.mjs`); age reduced to 5-year bands. No images (vision disabled). | Model `gemini-3.8-flash`; stateless `generateContent` / `streamGenerateContent`; `thinkingLevel` **HIGH** for pharmacist interpretation/SOAP, **LOW** for intake/translation. Payload omits tools, grounding, `cachedContent` and `store`; implicit caching stays off (`disableCache: true` where the adapter/API exposes it, and no cache handle is ever sent). TLS; service-account secrets held as Worker secrets; least-privilege IAM. | Google Cloud Data Processing Addendum (CDPA): https://cloud.google.com/terms/data-processing-addendum. Customer prompts are not used to train foundation models. **BigQuery request/response logging must be OFF and the console verification output archived privately** — do not assume the default. ZDR / abuse-monitoring opt-out confirmation archived before real-patient use. |
+| **Self-hosted OpenAI-compatible provider** (`clinical/shared/self-hosted-openai-provider.mjs`) | Optional local AI for pharmacies that require 100% zero cloud egress | Pharmacy infrastructure (Ollama, vLLM or llama.cpp); browser calls the local endpoint directly | De-identified clinical text only, same local reduction | No third party receives the prompt. Security, logging, backups and model choice are the pharmacy's responsibility. | No vendor transfer to Pharmasoins. Pharmacy's own Loi 25 / LRSSS assessment applies. |
+| **Cloudflare** (Pages, Workers, D1, QR relay, Turnstile; `cloudflare/worker/*`, `functions/api/remote-vault/*`) | App hosting, static site, encrypted QR intake relay, abuse protection (`challenges.cloudflare.com/turnstile`) | Global network, primarily United States; account/zone configurable | Registration/contact metadata, routing metadata, operator review evidence, Turnstile abuse signals, logs. QR blobs are **ciphertext only** (P-256 + HKDF-SHA-256 + AES-256-GCM), unreadable by Cloudflare. **No clinical record and no central patient DB.** | QR `public_inbox` blobs are deleted on retrieval or purged within **24 hours maximum**. No ciphertext, token, password or patient answer is intentionally logged; exact platform log retention is a vendor setting. | Cloudflare customer DPA: https://www.cloudflare.com/cloudflare-customer-dpa/. Confirm subprocessor list, plan and exact processing locations. |
+| **Telnyx** (`cloudflare/worker/consultation-sms.mjs`, `functions/api/direct-link.js`, optional `functions/api/telnyx/fax-webhook.js`) | SMS OTP / opaque-link delivery; optional fax event webhook | United States / global carrier network | Phone number and delivery metadata. **SMS body is strictly a generic OTP or link with zero clinical content.** Fax webhook extracts only non-PHI event metadata. | Fax integration is **disabled unless configured** (`TELNYX_PUBLIC_KEY`, `TELNYX_FAX_APP_ID`, Ed25519 signature verification). If clinical faxes are enabled, a separate pharmacy EFVP is required. | Telnyx Data Processing Addendum: https://telnyx.com/legal/data-processing-addendum. Confirm opt-out/consent handling and retention. |
+| **Resend** (`functions/api/email-receipt.js`, `cloudflare/worker/consultation-email.mjs`) | Transactional operational and verification email | United States / global | Recipient email address, opaque link or receipt metadata. **No clinical content.** | Used only for non-clinical operational/verification messages. **Resend is not HIPAA-compliant and must never carry SOAP notes, diagnoses, laboratory values or any clinical data.** | Resend DPA: https://resend.com/legal/dpa · Security / GDPR: https://resend.com/security/gdpr. Confirm current subprocessors. |
+| **Google Places** (`functions/api/places/search.js`, `functions/api/places/detail.js`, `cloudflare/worker/consultation-places.mjs`) | Public pharmacy directory lookup | Global (Google) | **Zero patient data.** Public place names/addresses only. | Server-side API key; no clinical or patient payload. | Google Cloud/Google Maps terms; confirm key restrictions and quota. |
+| **Stripe** (`functions/api/donate/checkout.js`) | Voluntary support payments (donations) | Global (Stripe) | **Zero patient data.** Donor payment data handled by Stripe. | Hosted Checkout / Payment Links; no card data touches Pharmasoins servers. | Stripe services agreement / DPA. Donations have no clinical effect and grant no access. |
+
+Supporting infrastructure that does not receive patient data at runtime: GitHub (source hosting and CI;
+no patient data in builds or logs) and Cloudflare Email Routing for `info@pharmasoins.ca`. Both remain
+subject to repository and mailbox access review.
+
+### 2.1 Private compliance archive
+
+- [ ] Executed DPAs, SOC 2 Type II reports, penetration-test attestation letters and GCP verification
+      outputs (BigQuery logging, ZDR / abuse-monitoring settings, region pinning) are archived in a
+      private compliance binder outside this repository.
+- [ ] These documents are **not committed to public GitHub** because of vendor confidentiality terms.
+      They are available to partner pharmacies on request at **confidentialite@pharmasoins.ca**, under
+      the vendor's own disclosure terms.
+- [ ] Do not invent, paraphrase or "renew" a vendor certification. Request the current report directly
+      from the vendor and record its date and scope.
+
+## 3. Risk and mitigation register
+
+| # | Risk | Concrete technical mitigation | Procedural mitigation | Residual risk / owner |
+| --- | --- | --- | --- | --- |
+| a | **Indirect PII in free text before an AI call.** A pharmacist types a name, RAMQ number or unique detail into a narrative field that the regex pipeline does not recognize. | Two-layer local reduction: known-identifier separation (name, RAMQ, DOB, contact, address stay on device; age → 5-year band) followed by outbound regex/literal firewall (`clinical/shared/privacy-pipeline.mjs`). Show the scrubbed preview before sending. Vision disabled; attachments blocked by default. | Train staff to use structured identifier fields and to review the preview. Spot-audit prompts. Report misses and add patterns. Never paste a full chart or a referral letter into free text. | Names embedded in unusual prose may still escape. Owner: pharmacist on duty / RPRP. |
+| b | **Unlocked workstation or cloud sync of a passwordless vault.** A shared PC is left open, or a "direct open" folder is synced to OneDrive/Dropbox/Google Drive, exposing plaintext copies and version history. | Team password is the default (AES-256-GCM + PBKDF2-SHA-256 600k). Auto-lock ≤ 5 min, BitLocker, per-user OS accounts, restricted NTFS ACLs. The app warns on direct-open creation and requires an explicit acknowledgement. | Written justification for any passwordless vault. Prohibit sync-tool installation on clinical workstations or block it by policy/MDM. Quarterly check that the vault folder is local-only. | A determined local admin or stolen unlocked device can still read an open vault. Owner: pharmacy owner / IT. |
+| c | **Foreign legal access (e.g. US CLOUD Act) to data held by US-parented vendors.** Cloudflare, Telnyx, Resend and Google's US parent may be compelled to disclose data they hold, even when processed elsewhere. | Data minimization and local-first architecture: clinical dossiers never leave the pharmacy. QR relay holds only ciphertext for ≤ 24 h. Vertex is region-pinned to Montréal. Optional self-hosted AI keeps prompts entirely on pharmacy infrastructure. | Review each vendor's DPA, government-request and transparency terms; record the legal entity and jurisdiction. Prefer the self-hosted provider where the pharmacy's risk tolerance requires zero foreign egress. Obtain counsel's view before real-patient activation. | Compelled disclosure of metadata or ciphertext remains possible; ciphertext is unreadable without pharmacy keys. Owner: RPRP + counsel. |
+| d | **30-day retention of safety-flagged prompts under standard online GCP terms.** Automated abuse monitoring may retain a flagged prompt in-region for up to 30 days, which is not zero data retention. | Only de-identified text is sent, so a retained prompt should not contain direct identifiers. Region pinning keeps retention in Canada. Optionally use the self-hosted provider for 100% zero egress. | Disclose this in the pharmacy's EFVP and patient/staff notices. Seek an enterprise Master Agreement / ZDR exception where 100% zero retention is required; archive the signed confirmation. Review flagged-content handling annually. | A safety flag on de-identified text can still retain sensitive clinical context for 30 days. Owner: RPRP, with vendor contract owner. |
+
+## 4. RPRP sign-off
+
+Complete one row per pharmacy. The signature confirms that this assessment was actually performed and
+that the residual risks are accepted for this deployment; it does **not** certify any vendor.
+
+| Field | Entry |
+| --- | --- |
+| Pharmacy legal name | |
+| Address / installation site | |
+| RPRP name | |
+| RPRP title | |
+| RPRP email | |
+| Date of assessment | |
+| Québec legal review status (completed / pending / not required — justify) | |
+| Counsel or advisor (if any) | |
+| Passwordless direct-open justification attached (yes / no / not used) | |
+| AI mode selected (Vertex AI Montréal / self-hosted / disabled) | |
+| Optional fax integration enabled (yes / no — separate EFVP attached) | |
+| Residual risks accepted (Section 3) | |
+| Next annual review date | |
+| RPRP signature | |
+| Pharmacy owner / director signature | |
+
+By signing, the pharmacy confirms that it has read Sections 1–3, that the vendor contracts in Section 2
+are executed and archived, and that staff have been trained on the controls above.
+
+## 5. Processing inventory
 
 - [ ] Confirm the legal operator/controller and the RPRP (name/title/contact).
 - [ ] Confirm the purposes: public directory, pharmacy enrollment/review, encrypted relay, abuse
-      protection, operational audit.
+      protection, operational audit, pharmacist-assist AI.
 - [ ] Confirm categories of personal information: registration contact/identity claims, optional coarse
       geolocation, representative/authority evidence, terms acceptance, routing metadata, operator
       review evidence, logs.
@@ -17,33 +138,10 @@ box in this file is not legal approval and is not evidence that a contract or as
       24 hours).
 - [ ] Confirm retention per category, including backups, logs and CI/build artifacts. Today: undefined /
       platform setting unknown.
+- [ ] Confirm the mailbox provider, access list and retention for `info@pharmasoins.ca` and
+      `confidentialite@pharmasoins.ca`; neither is a clinical channel.
 
-## Vendors and locations
-
-- [ ] Cloudflare: plan, account owner, Workers/Pages/D1/Durable Objects/Email Routing, data location
-      option, exact processing locations, subprocessor list, contract/DPA.
-- [ ] Google Cloud Vertex AI: project ID, region pinning `northamerica-northeast1` (Montréal, Canada),
-      stateless `generateContent`/`streamGenerateContent` configuration (no tools, grounding, caching or
-      storage), DPA/subprocessor list, service-account key custody (`GCP_CLIENT_EMAIL`/`GCP_PRIVATE_KEY`
-      as Worker secrets), IAM least privilege.
-- [ ] GitHub: repository visibility, Actions logs, artifact retention, who can read them.
-- [ ] Email: `info@pharmasoins.ca` routing destination, mailbox provider, access list, no clinical use.
-- [ ] Any voice/SMS provider: not configured in this slice; do not add without a separate assessment.
-- [ ] Domain/DNS registrar and any tunnel/tunnel provider.
-
-## EFVP / Loi 25 analysis (outside-Québec transfers)
-
-- [ ] Describe the data flow (`docs/cloudflare-data-flow.md`) and validate it against the deployed
-      configuration.
-- [ ] Assess sensitivity, volume, use, retention and access.
-- [ ] Assess the possibility that data is processed outside Québec and the resulting risks.
-- [ ] Identify mitigation: minimization, encryption in transit/at rest, access control, TTL, redaction,
-      no third-party analytics.
-- [ ] Record residual risk and whether the transfer is acceptable.
-- [ ] Decide whether a privacy impact assessment must be updated before real-patient activation.
-- [ ] Record the decision, date, owner and review date.
-
-## Loi 25 art. 17 — EFVP : transferts hors Québec des fournisseurs d’IA
+## 6. Loi 25 art. 17 — EFVP : transferts hors Québec des fournisseurs d’IA
 
 Loi 25 (art. 17) exige que toute communication de renseignements personnels hors Québec soit
 évaluée avant la communication, documentée, et que la sensibilité des données, la finalité, les
@@ -72,7 +170,7 @@ relève de ses propres obligations Loi 25 / LRSSS (EFVP), sans transfert vers Ph
 
 | Fournisseur (`provider`) | Juridiction / traitement | Garantie ZDR (*zero data retention*) | Usage prévu | Vision | Risque résiduel documenté |
 | --- | --- | --- | --- | --- | --- |
-| `vertex-montreal` (Google Cloud Vertex AI) | Canada — Montréal (`northamerica-northeast1`) | Sans état : aucune conservation, mise en cache ni entraînement sur les requêtes (à confirmer par le contrat/DPA Google Cloud) | Texte pré-filtré ; unique voie infonuagique par défaut | Désactivée | Noms non détectés en texte libre ; dépendance au contrat Google Cloud et au maintien de la configuration régionale |
+| `vertex-montreal` (Google Cloud Vertex AI) | Canada — Montréal (`northamerica-northeast1`) | Sans état : aucune conservation, mise en cache ni entraînement sur les requêtes (à confirmer par le contrat/DPA Google Cloud). Les invites signalées par les systèmes de sécurité peuvent être conservées dans la région jusqu’à 30 jours pour la surveillance des abus, sauf exception ZDR / entente cadre. | Texte pré-filtré ; unique voie infonuagique par défaut | Désactivée | Noms non détectés en texte libre ; dépendance au contrat Google Cloud et au maintien de la configuration régionale ; rétention de 30 jours des invites signalées |
 | `self-hosted-openai` (optionnel) | Infrastructure de la pharmacie, aucun transfert à Pharmasoins | Sans objet : aucun tiers ne conserve les requêtes | Texte pré-filtré, appel direct du navigateur (Ollama / vLLM / llama.cpp) | Selon le modèle local ; sous responsabilité de la pharmacie | Sécurité, journalisation et sauvegardes locales ; obligations Loi 25 / LRSSS de la pharmacie |
 
 Points à consigner pour chaque fournisseur avant activation :
@@ -81,11 +179,11 @@ Points à consigner pour chaque fournisseur avant activation :
 - [ ] Catégories transmises : uniquement du texte filtré par les deux couches de minimisation ; aucune image.
 - [ ] Sensibilité, volume, fréquence et durée de conservation chez le fournisseur (sans état pour Vertex ; local pour l’auto-hébergement).
 - [ ] Mesures : minimisation, séparation locale des identifiants et bandes d’âge de 5 ans, pare-feu de sortie, TLS, secrets Worker (`GCP_CLIENT_EMAIL`, `GCP_PRIVATE_KEY`).
-- [ ] Risque résiduel : noms de personnes non détectés dans le texte libre ; métadonnées EXIF seules retirées des images.
+- [ ] Risque résiduel : noms de personnes non détectés dans le texte libre ; métadonnées EXIF seules retirées des images ; rétention 30 jours des invites signalées.
 - [ ] Mention explicite dans la politique de confidentialité (`PRIVACY.md` et `site/documents.html#confidentialite`, section 10).
 - [ ] Décision, date, responsable et date de révision.
 
-## Security review inputs
+## 7. Security review inputs
 
 - [ ] Threat model the public Worker, D1, Durable Objects, Pages service binding, GitHub Actions and
       operator token.
@@ -96,7 +194,7 @@ Points à consigner pour chaque fournisseur avant activation :
 - [ ] Verify backup/restore and deletion limitations are documented, not overclaimed.
 - [ ] Independent security/privacy/clinical review signed off.
 
-## Contract and professional questions
+## 8. Contract and professional questions
 
 - [ ] Determine whether the service is a technology service only; do not claim it is a clinical service.
 - [ ] Confirm pharmacy professional obligations, recordkeeping, identity verification and emergency
@@ -105,19 +203,20 @@ Points à consigner pour chaque fournisseur avant activation :
 - [ ] Confirm mandatory-law carve-outs and the enforceability of the participation conditions.
 - [ ] Confirm insurance, liability and the legal entity status (do not invent them).
 
-## Real-patient launch gate
+## 9. Real-patient launch gate
 
 All of the following must be true and recorded by the owner, not by a config boolean:
 
 1. Legal operator/RPRP identified.
-2. EFVP completed, including outside-Québec processing.
-3. Processor contracts and locations recorded.
+2. EFVP completed, including outside-Québec processing and the 30-day safety-flag disclosure.
+3. Processor contracts and locations recorded; DPAs archived privately.
 4. LRSSS/professional opinion obtained.
 5. Retention, backup and deletion schedule approved.
 6. Access/correction/portability procedure and accountable owner in place.
-7. Incident response and private register in place.
+7. Incident response and private register in place (`docs/incident-response.md`).
 8. Independent security, privacy and clinical review complete.
 9. Participation conditions validated by Québec counsel and versioned.
 10. Explicit owner authorization to collect real patient data.
 
-Until then: synthetic/demo only; `realPatientReady:false`.
+Until then: synthetic/demo only; `realPatientReady:false`. This template is a practical compliance aid,
+not legal advice.

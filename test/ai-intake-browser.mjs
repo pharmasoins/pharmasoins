@@ -251,6 +251,9 @@ try {
   assert.match(reviewText, /Consultation/);
   assert.match(reviewText, /Photo jointe/);
   await patientPage.locator('#storage-consent').check();
+  assert.equal(await patientPage.locator('#handoff-submit').isDisabled(), true, 'privacy consent is required before submission');
+  await patientPage.locator('#patient-privacy-consent').check();
+  assert.equal(await patientPage.locator('#handoff-submit').isDisabled(), false);
   await patientPage.locator('#handoff-submit').click();
   await patientPage.locator('#direct-sent-box').waitFor({ state: 'visible' });
   assert.match(await patientPage.locator('#direct-sent-box').innerText(), /Pharmacie Clinixio QC/);
@@ -854,6 +857,8 @@ try {
   await viTravelPage.locator('#stage-next').click();
   await viTravelPage.locator('#stage-review').waitFor({ state: 'visible' });
   await viTravelPage.locator('#storage-consent').check();
+
+  await viTravelPage.locator('#patient-privacy-consent').check();
   await viTravelPage.locator('#handoff-submit').click();
   await viTravelPage.locator('#direct-sent-box').waitFor({ state: 'visible' });
   await viTravelPage.close();
@@ -875,6 +880,8 @@ try {
   await frRashPage.locator('#stage-next').click();
   await frRashPage.locator('#stage-review').waitFor({ state: 'visible' });
   await frRashPage.locator('#storage-consent').check();
+
+  await frRashPage.locator('#patient-privacy-consent').check();
   await frRashPage.locator('#handoff-submit').click();
   await frRashPage.locator('#direct-sent-box').waitFor({ state: 'visible' });
   await frRashPage.close();
@@ -1009,6 +1016,8 @@ try {
   await autoPage.locator('#stage-review').waitFor({ state: 'visible' });
   assert.match(await autoPage.locator('#review-summary').innerText(), /7\/10/);
   await autoPage.locator('#storage-consent').check();
+
+  await autoPage.locator('#patient-privacy-consent').check();
   await autoPage.locator('#handoff-submit').click();
   await autoPage.locator('#handoff-link').waitFor({ state: 'visible' });
   const remUrl = await autoPage.locator('#handoff-link').getAttribute('href');
@@ -1153,6 +1162,8 @@ try {
   await esPage.locator('#stage-review').waitFor({ state: 'visible' });
   assert.doesNotMatch(await esPage.locator('body').innerText(), ES_FR_LEAK_RE, 'Stage 4 review Spanish has zero French chrome');
   await esPage.locator('#storage-consent').check();
+
+  await esPage.locator('#patient-privacy-consent').check();
   await esPage.locator('#handoff-submit').click();
   await esPage.locator('#handoff-link').waitFor({ state: 'visible' });
   assert.equal((await esPage.locator('#handoff-email-send').innerText()).trim(), 'Enviarme el formulario por correo');
@@ -1279,6 +1290,8 @@ try {
   await viBiHoPage.locator('#stage-next').click();
   await viBiHoPage.locator('#stage-review').waitFor({ state: 'visible' });
   await viBiHoPage.locator('#storage-consent').check();
+
+  await viBiHoPage.locator('#patient-privacy-consent').check();
   await viBiHoPage.locator('#handoff-submit').click();
   await viBiHoPage.locator('#direct-sent-box').waitFor({ state: 'visible' });
   await viBiHoPage.close();

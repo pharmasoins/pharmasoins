@@ -427,6 +427,26 @@ legend { font-size: 1.12rem; font-weight: 700; padding: 0; margin-bottom: 0.55re
   cursor: pointer;
 }
 .consent input { flex: 0 0 auto; margin-top: 0.2rem; }
+.consent-panel {
+  margin: 0.85rem 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafcff;
+}
+.consent-panel h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1rem;
+}
+.consent-points {
+  margin: 0 0 0.25rem;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.consent-points li { margin: 0.2rem 0; }
+.consent-panel .consent { margin: 0.5rem 0 0; }
+.consent-panel .error { margin: 0.35rem 0 0; }
 .consent-list .consent {
   padding: 0.65rem 0.8rem;
   border: 1px solid var(--line);

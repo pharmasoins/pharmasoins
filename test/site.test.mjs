@@ -146,8 +146,8 @@ test('public branding is Pharmasoins on pharmasoins.ca while the clinical graph 
 
 test('the privacy notice names Pharmasoins and its privacy contact without attributing the project to a pharmacy', async () => {
   const documents = await fs.readFile(new URL('../site/documents.html', import.meta.url), 'utf8');
-  assert.match(documents, /Responsable de la protection des renseignements personnels — Projet Pharmasoins/);
-  assert.match(documents, /info@pharmasoins\.ca/);
+  assert.match(documents, /Responsable de la protection des renseignements personnels \(RPRP\) — Pharmacien/);
+  assert.match(documents, /confidentialite@pharmasoins\.ca/);
   assert.match(documents, /N’envoyez jamais de renseignements de santé[^<]*par courriel/);
   assert.match(documents, /ne se déclare pas conforme à la Loi 25 ou à la LRSSS/);
   assert.match(documents, /ni hébergé au Québec/);

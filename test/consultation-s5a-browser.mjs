@@ -901,6 +901,8 @@ try {
   assert.equal(await intake.locator('#private-address-suggestions').count(), 0);
   await intake.locator('#stage-next').click();
   await intake.locator('#storage-consent').check();
+
+  await intake.locator('#patient-privacy-consent').check();
   const [receipt] = await Promise.all([
     intake.waitForResponse((response) => response.url().endsWith('/handoff/requests')),
     intake.locator('#handoff-submit').click(),

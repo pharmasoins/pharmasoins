@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
   <meta name="referrer" content="no-referrer">
   <title>Demande de consultation — Pharmasoins</title>
-  <link rel="stylesheet" href="/intake.css?v=20261219-consult">
-  <link rel="modulepreload" href="/intake.js?v=20261219-consult">
+  <link rel="stylesheet" href="/intake.css?v=20261211-consent">
+  <link rel="modulepreload" href="/intake.js?v=20261211-consent">
   <link rel="modulepreload" href="/relay/v1/central/handoff-definition.js">
   <script src="/theme.js?v=20261208-a11y"></script>
   <meta name="description" content="Formulaire de consultation Pharmasoins : choisissez votre pharmacie, décrivez votre besoin et transmettez votre demande de façon sécurisée.">
@@ -192,6 +192,17 @@
           <div id="handoff-review" hidden>
             <label class="consent"><input id="storage-consent" type="checkbox"><span id="storage-label">Je confirme que ces renseignements sont exacts et j’accepte de les transmettre de façon chiffrée à la pharmacie de mon choix.</span></label>
             <a href="/documents#confidentialite" id="privacy-link" target="_blank" rel="noopener noreferrer">Confidentialité</a>
+            <section id="patient-privacy-consent-panel" class="consent-panel" aria-labelledby="patient-privacy-consent-title">
+              <h3 id="patient-privacy-consent-title">Consentement à la confidentialité et aux soins à distance</h3>
+              <ul class="consent-points">
+                <li id="patient-privacy-consent-purpose">Finalité : ces renseignements servent à l’évaluation clinique du pharmacien et au suivi en vertu de la Loi sur la pharmacie (PL 67).</li>
+                <li id="patient-privacy-consent-storage">Stockage local et IA : votre dossier est conservé localement à la pharmacie; la soumission par code QR est chiffrée de bout en bout sur le relais (max 24 h); un outil d’aide à la rédaction hébergé à Montréal peut structurer les notes après réduction des identifiants directs, toujours sous révision du pharmacien.</li>
+                <li id="patient-privacy-consent-remote">Soins à distance et urgence (RGAM) : vous consentez à un suivi à distance, sachant qu’une évaluation en personne à la pharmacie ou une consultation urgente (Info-Santé 811 ou 911) demeure disponible au besoin.</li>
+                <li id="patient-privacy-consent-rights">Droits : vous pouvez demander l’accès, la rectification ou le retrait de votre consentement auprès du RPRP de la pharmacie (ou confidentialite@pharmasoins.ca pour le site).</li>
+              </ul>
+              <label class="consent"><input type="checkbox" id="patient-privacy-consent" name="patientPrivacyConsent"> <span id="patient-privacy-consent-label">J’ai lu et j’accepte le consentement à la confidentialité et aux soins à distance.</span></label>
+              <p id="patient-privacy-consent-error" class="error" role="alert" hidden></p>
+            </section>
             <div id="handoff-choices">
               <div class="handoff-action-row">
                 <button type="button" id="handoff-submit" class="primary" disabled>Je suis sur place</button>
@@ -382,6 +393,6 @@
       </div>
     </dialog>
   </main>
-  <script type="module" src="/intake.js?v=20261219-consult"></script>
+  <script type="module" src="/intake.js?v=20261211-consent"></script>
 </body>
 </html>

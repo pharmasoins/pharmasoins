@@ -96,6 +96,8 @@ try {
     await fillStageZeroPatient(page, { firstName, lastName, phone, ramq, sex });
     await page.locator('#stage-next').click();
     await page.locator('#storage-consent').check();
+
+    await page.locator('#patient-privacy-consent').check();
     await page.locator('#handoff-submit').click();
     await page.waitForFunction(() => !document.getElementById('qr-result')?.hidden || !document.getElementById('direct-sent-box')?.hidden);
     if (await page.locator('#direct-backup-qr-toggle').isVisible()) {
@@ -163,6 +165,8 @@ try {
   await walkin.locator('#public-reason').fill('Toux persistante');
   for (let i = 0; i < 4; i += 1) await walkin.locator('#stage-next').click();
   await walkin.locator('#storage-consent').check();
+
+  await walkin.locator('#patient-privacy-consent').check();
   await walkin.locator('#handoff-submit').click();
   await walkin.locator('#qr-result').waitFor({ state: 'visible' });
   await walkin.locator('#handoff-pin-box').waitFor({ state: 'visible' });
@@ -685,6 +689,8 @@ try {
   });
   await ipad.locator('#stage-next').click();
   await ipad.locator('#storage-consent').check();
+
+  await ipad.locator('#patient-privacy-consent').check();
   await ipad.locator('#handoff-submit').click();
 
   await ipad.locator('#kiosk-sent-box').waitFor({ state: 'visible' });

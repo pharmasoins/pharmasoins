@@ -98,7 +98,15 @@ test('licence GNU GPLv3, collaboration ouverte et droits de tiers', () => {
   assert.match(page, /ne s’applique pas automatiquement aux documents et extraits de tiers/);
   assert.match(llms, /licence GNU GPLv3/);
   assert.doesNotMatch(llms, /licence MIT|licence Apache 2\.0|Aucun dépôt public/);
-  for (const text of [page, llms]) assert.doesNotMatch(text, /github\.com|gitlab\.com|href="\/LICENSE"/i);
+  for (const text of [page, llms]) {
+    assert.doesNotMatch(text, /gitlab\.com|href="\/LICENSE"/i);
+    for (const link of text.matchAll(/https:\/\/github\.com\/[^"'\s<]+/g)) {
+      assert.ok(
+        link[0].startsWith('https://github.com/pharmasoins/pharmasoins/blob/main/docs/'),
+        `only governance-doc links are allowed on public pages, got ${link[0]}`,
+      );
+    }
+  }
 });
 
 test('sources classées : extraits publiés, cibles de collecte et références externes', () => {

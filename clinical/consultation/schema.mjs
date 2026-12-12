@@ -1,6 +1,8 @@
 // Synthetic-only consultation questionnaire. Two layers: a private layer that never leaves the
 // server except to the authenticated pharmacist, and the consultation layer that is the assistant's
 // territory and appears in the case summary. Codes, never labels, are stored.
+import { PATIENT_CONSENT_VERSION } from '../shared/privacy-governance.mjs';
+export { PATIENT_CONSENT_VERSION };
 export const LOCALES = ['fr', 'en', 'vi', 'zh-Hans', 'zh-Hant', 'es', 'el', 'it'];
 export const AUTHORED_LOCALES = ['fr', 'en'];
 export const SCHEMA_VERSION = 'consultation-v1';
@@ -115,6 +117,30 @@ export function normalizeText(value, max) {
   if (!text) return '';
   if (text.length > max || CONTROL.test(text)) return null;
   return text;
+}
+
+/**
+ * Validate the patient privacy / remote-care consent envelope. Absence stays valid for legacy
+ * records unless the caller explicitly requires it; a present envelope must carry the exact
+ * published version and an explicit acceptance.
+ */
+export function normalizePrivacyConsent(input, { requireAccepted = false } = {}) {
+  if (input === undefined || input === null) {
+    return requireAccepted
+      ? { ok: false, code: 'privacy-consent-required' }
+      : { ok: true, privacyConsent: null };
+  }
+  if (typeof input !== 'object' || Array.isArray(input)) {
+    return { ok: false, code: 'privacy-consent-invalid' };
+  }
+  if (input.accepted !== true) return { ok: false, code: 'privacy-consent-required' };
+  const version = typeof input.version === 'string' ? input.version.trim() : '';
+  if (version !== PATIENT_CONSENT_VERSION) return { ok: false, code: 'privacy-consent-invalid' };
+  const rawAcceptedAt = typeof input.acceptedAt === 'string' ? input.acceptedAt.trim() : '';
+  const acceptedAt = rawAcceptedAt && Number.isFinite(Date.parse(rawAcceptedAt))
+    ? rawAcceptedAt
+    : new Date().toISOString();
+  return { ok: true, privacyConsent: { accepted: true, version, acceptedAt } };
 }
 
 // Québec postal code, with or without the usual space; the normalized form keeps one space.

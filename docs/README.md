@@ -11,6 +11,7 @@ here is a clinical approval, a legal opinion or a Law 25 certification.
   transfer analysis, including the AI provider table.
 - [`public-claims-audit.md`](public-claims-audit.md) — documentary audit of public claims.
 - [`incident-response.md`](incident-response.md) — incident handling and privacy register.
+- [`adoption-loi25-pharmacie.md`](adoption-loi25-pharmacie.md) — printable pre-adoption Law 25 / LRSSS checklist for pharmacies.
 - [`relay-threat-model.md`](relay-threat-model.md) — threats for the optional encrypted relay.
 - [`local-sovereignty-architecture.md`](local-sovereignty-architecture.md) — local-first / no-central-database design.
 - [`cloudflare-data-flow.md`](cloudflare-data-flow.md) — public plane data flow.
@@ -80,6 +81,7 @@ Start from [`releases/TEMPLATE.md`](releases/TEMPLATE.md); the requirement is re
 - [`releases/2026-12-11-2.md`](releases/2026-12-11-2.md) — slim pharmacist DSQ capture bar, `(i)` disclosure, **Importer image** fix & `?v=20261211-capture`
 - [`releases/2026-12-11-3.md`](releases/2026-12-11-3.md) - Vertex AI Montréal (`gemini-3.8-flash` + `thinkingLevel`), two-layer Law 25 privacy pipeline & browser-direct self-hosted endpoint
 - [`releases/2026-12-11-4.md`](releases/2026-12-11-4.md) - password-first vaults and dev-OTP hard block
+- [`releases/2026-12-11-5.md`](releases/2026-12-11-5.md) - Law 25 / LRSSS governance suite and patient consent
 
 ## Archive
 

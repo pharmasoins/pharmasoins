@@ -150,6 +150,10 @@
       ['footer a[href="/conditions.html"]', 'Terms'],
       ['footer a[href="/professionnel.html"]', 'Pharmacist space'],
       ['footer a[href^="/don"]', 'Donate'],
+      ['footer [data-i18n="footerRprpTitle"]', 'Privacy Officer (RPRP) — Pharmacist'],
+      ['footer a[href$="adoption-loi25-pharmacie.md"]', 'Law 25 — pharmacy adoption sheet'],
+      ['footer a[href$="vendor-efvp-checklist.md"]', 'EFVP checklist'],
+      ['footer a[href$="incident-response.md"]', 'Incident response guide'],
     ];
     for (var i = 0; i < pairs.length; i += 1) {
       setTextWithCache(document.querySelector(pairs[i][0]), pairs[i][1], lang);
