@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import * as vaultCrypto from '../clinical/shared/vault-crypto.mjs';
 import { PATIENT_CONSENT_VERSION, PRIVACY_OFFICER_EMAIL } from '../clinical/shared/privacy-governance.mjs';
 import { normalizePrivacyConsent } from '../clinical/consultation/schema.mjs';
-import { isDevOtpCodeAllowed } from '../cloudflare/worker/remote-vault-core.mjs';
+import { isDevOtpCodeAllowed, handleRemoteVaultRequest, createMemoryRemoteVaultStore } from '../cloudflare/worker/remote-vault-core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -44,7 +44,7 @@ test('new passwordless vaults require the direct-open acknowledgement; legacy va
   assert.equal(vaultCrypto.isVaultPasswordless(passwordVault.meta), false);
 });
 
-test('dev OTP is limited to explicit local development and fails closed elsewhere', () => {
+test('dev OTP is limited to explicit local development and fails closed elsewhere', async () => {
   const local = new Request('http://127.0.0.1:8787/api/remote-vault/enroll/start', {
     headers: { host: '127.0.0.1:8787' },
   });
@@ -56,6 +56,7 @@ test('dev OTP is limited to explicit local development and fails closed elsewher
   assert.equal(isDevOtpCodeAllowed({}, local), false);
   assert.equal(isDevOtpCodeAllowed({ REMOTE_VAULT_ALLOW_DEV_CODE: 'false' }, local), false);
   assert.equal(isDevOtpCodeAllowed({ REMOTE_VAULT_ALLOW_DEV_CODE: 'true', ENVIRONMENT: 'production' }, local), false);
+  assert.equal(isDevOtpCodeAllowed({ REMOTE_VAULT_ALLOW_DEV_CODE: 'true', ENVIRONMENT: 'preview', NODE_ENV: 'production' }, local), false);
   for (const url of [
     'https://pharmasoins.ca/api/remote-vault/enroll/start',
     'https://pharmasoins-relay.workers.dev/api/remote-vault/enroll/start',
@@ -67,6 +68,32 @@ test('dev OTP is limited to explicit local development and fails closed elsewher
     { REMOTE_VAULT_ALLOW_DEV_CODE: 'true' },
     new Request('http://127.0.0.1:8787/api/remote-vault/enroll/start', { headers: { host: 'pharmasoins.ca' } }),
   ), false);
+
+  const errors = [];
+  const origError = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    const store = createMemoryRemoteVaultStore();
+    const res = await handleRemoteVaultRequest(
+      new Request('https://pharmasoins.ca/api/remote-vault/enroll/start', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', host: 'pharmasoins.ca' },
+        body: JSON.stringify({
+          email: 'audit@pharmasoins.example',
+          vaultId: '0123456789abcdef0123456789abcdef',
+          pharmacyName: 'Pharmacie Audit',
+        }),
+      }),
+      { REMOTE_VAULT_ALLOW_DEV_CODE: 'true', ENVIRONMENT: 'production' },
+      { store },
+    );
+    assert.equal(res.status, 503);
+    const body = await res.json();
+    assert.equal(body.devCode, undefined);
+    assert.ok(errors.some((line) => line.includes('[remote-vault] REMOTE_VAULT_ALLOW_DEV_CODE ignored: forbidden outside local dev host')));
+  } finally {
+    console.error = origError;
+  }
 });
 
 test('privacy consent metadata is versioned and backward-compatible with legacy records', () => {

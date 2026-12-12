@@ -132,9 +132,9 @@
             <p id="vault-create-places-hint" class="hint small" role="status" aria-live="polite" hidden></p>
           </div>
           <fieldset class="field vault-access-mode-box">
-            <legend>Protection du dossier</legend>
-            <label class="inline-check"><input type="radio" name="vault-create-access-mode" id="vault-create-mode-password" value="passphrase" checked> Mot de passe d’équipe (recommandé)</label>
-            <label class="inline-check"><input type="radio" name="vault-create-access-mode" id="vault-create-mode-direct" value="direct"> Ouverture directe sans mot de passe</label>
+            <legend id="vault-create-access-legend">Protection du dossier</legend>
+            <label class="inline-check"><input type="radio" name="vault-create-access-mode" id="vault-create-mode-password" value="passphrase" checked> <span id="vault-create-mode-password-text">Mot de passe d’équipe (recommandé)</span></label>
+            <label class="inline-check"><input type="radio" name="vault-create-access-mode" id="vault-create-mode-direct" value="direct"> <span id="vault-create-mode-direct-text">Ouverture directe sans mot de passe</span></label>
           </fieldset>
           <div id="vault-direct-open-warning" class="note vault-direct-open-warning" hidden>
             <p id="vault-direct-open-warning-text"></p>

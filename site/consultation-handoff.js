@@ -26,7 +26,8 @@ const PRIVACY_CONSENT_COPY = {
     purpose: 'Finalité : ces renseignements servent à l’évaluation clinique du pharmacien et au suivi en vertu de la Loi sur la pharmacie (PL 67).',
     storage: 'Stockage local et IA : votre dossier est conservé localement à la pharmacie; la soumission par code QR est chiffrée de bout en bout sur le relais (max 24 h); un outil d’aide à la rédaction hébergé à Montréal peut structurer les notes après réduction des identifiants directs, toujours sous révision du pharmacien.',
     remote: 'Soins à distance et urgence (RGAM) : vous consentez à un suivi à distance, sachant qu’une évaluation en personne à la pharmacie ou une consultation urgente (Info-Santé 811 ou 911) demeure disponible au besoin.',
-    rights: 'Droits : vous pouvez demander l’accès, la rectification ou le retrait de votre consentement auprès du RPRP de la pharmacie (ou confidentialite@pharmasoins.ca pour le site).',
+    rightsPrefix: 'Droits : vous pouvez demander l’accès, la rectification ou le retrait de votre consentement auprès du RPRP de la pharmacie (ou ',
+    rightsSuffix: ' pour le site).',
     label: 'J’ai lu et j’accepte le consentement à la confidentialité et aux soins à distance.',
     error: 'Veuillez lire et accepter le consentement à la confidentialité et aux soins à distance avant d’envoyer.',
   },
@@ -35,7 +36,8 @@ const PRIVACY_CONSENT_COPY = {
     purpose: 'Purpose: this information is collected for the pharmacist’s clinical assessment and follow-up under the Pharmacy Act (Bill 67).',
     storage: 'Local storage & AI: your record is kept locally at the pharmacy; QR submission is end-to-end encrypted on the relay (max 24 h); a drafting-assistance tool hosted in Montreal may structure the notes after direct identifiers are reduced, always under pharmacist review.',
     remote: 'Remote care & urgent fallback (RGAM): you consent to remote follow-up, knowing that an in-person assessment at the pharmacy or urgent care (Info-Santé 811 or 911) remains available if needed.',
-    rights: 'Rights: you may request access, correction, or withdrawal of your consent from the pharmacy’s Privacy Officer (or confidentialite@pharmasoins.ca for the site).',
+    rightsPrefix: 'Rights: you may request access, correction, or withdrawal of your consent from the pharmacy’s Privacy Officer (or ',
+    rightsSuffix: ' for the site).',
     label: 'I have read and accept the privacy and remote-care consent.',
     error: 'Please read and accept the privacy and remote-care consent before sending.',
   },
@@ -601,7 +603,16 @@ export function bindHandoff({
     if ($('patient-privacy-consent-purpose')) $('patient-privacy-consent-purpose').textContent = privacyCopy.purpose;
     if ($('patient-privacy-consent-storage')) $('patient-privacy-consent-storage').textContent = privacyCopy.storage;
     if ($('patient-privacy-consent-remote')) $('patient-privacy-consent-remote').textContent = privacyCopy.remote;
-    if ($('patient-privacy-consent-rights')) $('patient-privacy-consent-rights').textContent = privacyCopy.rights;
+    if ($('patient-privacy-consent-rights')) {
+      const rightsLink = document.createElement('a');
+      rightsLink.href = 'mailto:confidentialite@pharmasoins.ca';
+      rightsLink.textContent = 'confidentialite@pharmasoins.ca';
+      $('patient-privacy-consent-rights').replaceChildren(
+        document.createTextNode(privacyCopy.rightsPrefix),
+        rightsLink,
+        document.createTextNode(privacyCopy.rightsSuffix),
+      );
+    }
     if ($('patient-privacy-consent-label')) $('patient-privacy-consent-label').textContent = privacyCopy.label;
     const privacyChecked = Boolean($('patient-privacy-consent')?.checked);
     if (privacyChecked && $('patient-privacy-consent-error')) {

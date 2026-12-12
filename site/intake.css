@@ -761,6 +761,7 @@ legend { font-size: 1.12rem; font-weight: 700; padding: 0; margin-bottom: 0.55re
   :root[data-theme="system"] .theme-control select { border-color: #8ea1bb; }
 }
 
+:root[data-theme="dark"] .consent-panel,
 :root[data-theme="dark"] .consent-list .consent,
 :root[data-theme="dark"] .timeline li,
 :root[data-theme="dark"] .cards li,
@@ -768,6 +769,7 @@ legend { font-size: 1.12rem; font-weight: 700; padding: 0; margin-bottom: 0.55re
 :root[data-theme="dark"] .cards li:hover,
 :root[data-theme="dark"] .prior label:hover { background: var(--accent-soft); }
 @media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .consent-panel,
   :root[data-theme="system"] .consent-list .consent,
   :root[data-theme="system"] .timeline li,
   :root[data-theme="system"] .cards li,
@@ -8042,6 +8044,28 @@ body.consultation-dashboard .vault-gate {
 .vault-recovery-card {
   padding: 1.1rem 1.2rem;
   border-radius: 14px;
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  align-items: baseline;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--muted);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.footer a,
+.footer span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.wrap p,
+.wrap li {
+  overflow-wrap: anywhere;
 }
 
 /* ---- Parametres Tabbed Workspace (#settings-panel) ---- */

@@ -68,8 +68,10 @@ function normalizeHostname(rawHost) {
  */
 export function isDevOtpCodeAllowed(env, request) {
   if (String(env?.REMOTE_VAULT_ALLOW_DEV_CODE || '').trim().toLowerCase() !== 'true') return false;
-  const envName = String(env?.ENVIRONMENT || env?.APP_ENV || env?.NODE_ENV || '').trim().toLowerCase();
-  if (envName === 'production' || envName === 'prod') return false;
+  const envNames = [env?.ENVIRONMENT, env?.APP_ENV, env?.NODE_ENV]
+    .map((value) => String(value || '').trim().toLowerCase())
+    .filter(Boolean);
+  if (envNames.includes('production') || envNames.includes('prod')) return false;
   if (String(env?.CF_PAGES_BRANCH || '').trim().toLowerCase() === 'main') return false;
   if (emailConfigured(env)) return false;
   let urlHost = '';
@@ -1457,7 +1459,11 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
       pharmacyName: String(body?.pharmacyName ?? ''),
       locale: body?.locale === 'en' ? 'en' : 'fr',
     }, fetchImpl);
+    const devFlagEnabled = String(env?.REMOTE_VAULT_ALLOW_DEV_CODE || '').trim().toLowerCase() === 'true';
     const devAllowed = isDevOtpCodeAllowed(env, request);
+    if (devFlagEnabled && !devAllowed) {
+      console.error('[remote-vault] REMOTE_VAULT_ALLOW_DEV_CODE ignored: forbidden outside local dev host');
+    }
     if (!mailRes.ok && mailRes.code === 'email-unavailable' && devAllowed) {
       return apiJson(200, { ok: true, challengeId, devCode: code, simulated: true });
     }

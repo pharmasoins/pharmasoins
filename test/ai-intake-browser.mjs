@@ -251,6 +251,12 @@ try {
   assert.match(reviewText, /Consultation/);
   assert.match(reviewText, /Photo jointe/);
   await patientPage.locator('#storage-consent').check();
+  assert.equal(await patientPage.locator('#patient-privacy-consent').isChecked(), false);
+  assert.equal(
+    await patientPage.locator('#patient-privacy-consent-rights a[href="mailto:confidentialite@pharmasoins.ca"]').count(),
+    1,
+    'RPRP mailto link stays clickable after paint',
+  );
   assert.equal(await patientPage.locator('#handoff-submit').isDisabled(), true, 'privacy consent is required before submission');
   await patientPage.locator('#patient-privacy-consent').check();
   assert.equal(await patientPage.locator('#handoff-submit').isDisabled(), false);
