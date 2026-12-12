@@ -394,6 +394,8 @@ try {
     assert.equal(await page.locator('#callback-picker').isVisible(), false);
     assert.equal(await page.locator('#handoff-submit').isDisabled(), true);
     await page.locator('#storage-consent').check();
+    assert.equal(await page.locator('#handoff-submit').isDisabled(), true);
+    await page.locator('#patient-privacy-consent').check();
     assert.equal(await page.locator('#handoff-submit').isDisabled(), false);
     await page.locator('#storage-consent').uncheck();
     assert.equal(await page.locator('#handoff-submit').isDisabled(), true);

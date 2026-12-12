@@ -60,6 +60,8 @@ async function intake(page, firstName, lastName, reason, callback, language = 'f
     assert.equal(await page.locator('#handoff-submit').isDisabled(), true);
     assert.equal(await page.locator('#handoff-callback-btn').isDisabled(), true);
     await page.locator('#storage-consent').check();
+    assert.equal(await page.locator('#handoff-submit').isDisabled(), true);
+    await page.locator('#patient-privacy-consent').check();
     assert.equal(await page.locator('#handoff-submit').isDisabled(), false);
     assert.equal(await page.locator('#handoff-callback-btn').isDisabled(), false);
     await page.locator('#handoff-callback-btn').click();
@@ -85,6 +87,8 @@ async function intake(page, firstName, lastName, reason, callback, language = 'f
     assert.equal(await page.locator('#handoff-callback-btn').isVisible(), false);
     assert.equal(await page.locator('#handoff-submit').innerText(), language === 'fr' ? 'Finaliser mon formulaire' : 'Finalize my form');
     await page.locator('#storage-consent').check();
+    assert.equal(await page.locator('#handoff-submit').isDisabled(), true);
+    await page.locator('#patient-privacy-consent').check();
     assert.equal(await page.locator('#handoff-submit').isDisabled(), false);
     await page.locator('#handoff-submit').click();
   }

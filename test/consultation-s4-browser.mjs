@@ -164,6 +164,7 @@ try {
   await fillIdentity(requestPage);
   await requestPage.locator('#stage-next').click();
   await requestPage.locator('#storage-consent').check();
+  await requestPage.locator('#patient-privacy-consent').check();
   const [receipt] = await Promise.all([
     requestPage.waitForResponse((response) => response.url().endsWith('/handoff/requests')),
     requestPage.locator('#handoff-submit').click(),
@@ -255,6 +256,7 @@ try {
   assert.equal(await editPage.locator('#private-lastName').inputValue(), 'Browser');
   await editPage.locator('#stage-next').click();
   await editPage.locator('#storage-consent').check();
+  await editPage.locator('#patient-privacy-consent').check();
   const [edited] = await Promise.all([
     editPage.waitForResponse((response) => response.url().endsWith('/handoff/edit')),
     editPage.locator('#handoff-submit').click(),

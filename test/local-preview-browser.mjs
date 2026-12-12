@@ -67,6 +67,7 @@ for (const [name, engine, options, width] of engines) {
     assert.equal(await page.locator('#validation-notice').isVisible(), false);
     assert.equal(await page.locator('#view-lookup').isVisible(), false);
     await page.locator('#storage-consent').check();
+    await page.locator('#patient-privacy-consent').check();
     assert.equal(await page.locator('#handoff-callback-btn').isVisible(), false);
     assert.equal(await page.locator('#handoff-submit').isVisible(), true);
     assert.equal(await page.locator('#handoff-submit').isDisabled(), false);

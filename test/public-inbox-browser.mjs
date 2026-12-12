@@ -90,6 +90,7 @@ async function fillAndSubmitPatientForm(page, { firstName, lastName, phone, ramq
   await page.locator(`#private-sex button[data-value="${sex}"]`).click();
   await page.locator('#stage-next').click();
   await page.locator('#storage-consent').check();
+  await page.locator('#patient-privacy-consent').check();
   await page.locator('#handoff-submit').click();
 }
 
@@ -120,7 +121,12 @@ try {
   await pharm.goto(`${srv.origin}/tableau`);
   await pharm.locator('#vault-create-form').waitFor({ state: 'visible' });
   await pharm.locator('#vault-create-name').fill('Uniprix Nada Test');
+  await pharm.locator('#vault-create-passphrase').fill('PublicInboxTest2026!');
+  await pharm.locator('#vault-create-confirm').fill('PublicInboxTest2026!');
   await pharm.locator('#vault-create-submit').click();
+  await pharm.locator('#vault-recovery-panel').waitFor({ state: 'visible' });
+  await pharm.locator('#vault-recovery-ack').check();
+  await pharm.locator('#vault-recovery-continue').click();
   await pharm.locator('#dashboard').waitFor({ state: 'visible' });
   await pharm.waitForFunction(() => document.getElementById('vault-sync-text')?.textContent === 'Synchronisé');
   await pharm.locator('#schedule-claim-open').waitFor({ state: 'visible' });
