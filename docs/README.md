@@ -82,6 +82,7 @@ Start from [`releases/TEMPLATE.md`](releases/TEMPLATE.md); the requirement is re
 - [`releases/2026-12-11-3.md`](releases/2026-12-11-3.md) - Vertex AI Montréal (`gemini-3.8-flash` + `thinkingLevel`), two-layer Law 25 privacy pipeline & browser-direct self-hosted endpoint
 - [`releases/2026-12-11-4.md`](releases/2026-12-11-4.md) - password-first vaults and dev-OTP hard block
 - [`releases/2026-12-11-5.md`](releases/2026-12-11-5.md) - Law 25 / LRSSS governance suite and patient consent
+- [`releases/2026-12-12.md`](releases/2026-12-12.md) — Law 25 audit remediation, RPRP contact links, bilingual vault gate & mobile footer wrap
 
 ## Archive
 
