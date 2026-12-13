@@ -1710,17 +1710,71 @@ try {
   await ws1.locator('#tools-transfer-save-requester').click();
   await ws1.waitForFunction(() => /enregistr/i.test(document.getElementById('tools-transfer-status')?.textContent ?? ''));
 
+  const parsePdfMetrics = (buf) => {
+    const raw = Buffer.from(buf).toString('latin1');
+    const pages = (raw.match(/\/Type\s*\/Page\b(?!s)/g) || []).length;
+    const boxMatch = /\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(raw);
+    const widthPt = boxMatch ? Number(boxMatch[3]) - Number(boxMatch[1]) : 0;
+    const heightPt = boxMatch ? Number(boxMatch[4]) - Number(boxMatch[2]) : 0;
+    return { pages, widthPt, heightPt };
+  };
+
   await ws1.locator('#tools-tab-calculator').click();
+  await ws1.locator('#tools-calc-type').selectOption('pedi');
+  await ws1.locator('#tools-calc-poidsKg').fill('20');
+  await ws1.locator('#tools-calc-presets button', { hasText: 'Acétaminophène 15 mg/kg' }).click();
+  assert.match(await ws1.locator('#tools-calc-result').innerText(), /1200 mg[\s\S]*9\.4 mL \(300 mg\)/);
+
   await ws1.locator('#tools-calc-type').selectOption('pyrantel');
   await ws1.locator('#tools-calc-poidsKg').fill('100');
   await ws1.locator('#tools-calc-submit').click();
   assert.match(await ws1.locator('#tools-calc-result').innerText(), /8 comprimé\(s\)[\s\S]*1000 mg/);
+
   await ws1.locator('#tools-calc-type').selectOption('warfarin');
   await ws1.locator('#tools-calc-inr').fill('4.8');
   await ws1.locator('#tools-calc-weekly').fill('35');
   await ws1.locator('#tools-calc-submit').click();
   assert.equal(await ws1.locator('#tools-calc-copy-preview').isVisible(), true);
   assert.match(await ws1.locator('#tools-calc-copy-preview').innerText(), /INR = 4,8/);
+
+  await ws1.locator('#tools-calc-type').selectOption('renal');
+  await ws1.locator('#tools-calc-age').fill('72');
+  await ws1.locator('#tools-calc-sex').selectOption('female');
+  await ws1.locator('#tools-calc-poidsKg').fill('85');
+  await ws1.locator('#tools-calc-tailleCm').fill('160');
+  await ws1.locator('#tools-calc-creat').fill('110');
+  await ws1.locator('#tools-calc-submit').click();
+  const renalOut = await ws1.locator('#tools-calc-result').innerText();
+  assert.match(renalOut, /DFGe \(CKD-EPI 2021\)[\s\S]*ClCr Cockcroft-Gault \(poids réel\)[\s\S]*Poids idéal Devine[\s\S]*Poids ajusté[\s\S]*ClCr \(poids ajusté\)/);
+  assert.equal(await ws1.locator('#tools-calc-copy-preview').isVisible(), true);
+
+  await ws1.locator('#tools-calc-type').selectOption('corticoid');
+  await ws1.locator('#tools-calc-source').selectOption('prednisone');
+  await ws1.locator('#tools-calc-doseMg').fill('40');
+  await ws1.locator('#tools-calc-target').selectOption('dexamethasone');
+  await ws1.locator('#tools-calc-submit').click();
+  assert.match(await ws1.locator('#tools-calc-result').innerText(), /6 mg \(Dexaméthasone/);
+
+  await ws1.locator('#tools-calc-type').selectOption('opioid');
+  await ws1.locator('#tools-calc-source').selectOption('hydromorphone_po');
+  await ws1.locator('#tools-calc-dailyDose').fill('12');
+  await ws1.locator('#tools-calc-submit').click();
+  const opioidOut = await ws1.locator('#tools-calc-result').innerText();
+  assert.match(opioidOut, /60 mg ÉMO\/jr[\s\S]*Dose ≥ 50 mg ÉMO\/jr/);
+
+  await ws1.locator('#tools-calc-type').selectOption('anthro');
+  await ws1.locator('#tools-calc-poidsKg').fill('80');
+  await ws1.locator('#tools-calc-heightCm').fill('170');
+  await ws1.locator('#tools-calc-submit').click();
+  const anthroOut = await ws1.locator('#tools-calc-result').innerText();
+  assert.match(anthroOut, /27,7 kg\/m²[\s\S]*1,94 m²[\s\S]*lévonorgestrel/);
+
+  await ws1.locator('#tools-calc-type').selectOption('labs');
+  await ws1.locator('#tools-calc-caMmol').fill('2.05');
+  await ws1.locator('#tools-calc-albGL').fill('30');
+  await ws1.locator('#tools-calc-hba1cPct').fill('7.5');
+  await ws1.locator('#tools-calc-submit').click();
+  assert.match(await ws1.locator('#tools-calc-result').innerText(), /2,25 mmol\/L[\s\S]*9,3 mmol\/L/);
 
   await ws1.locator('#tools-tab-dispill').click();
   await ws1.locator('#tools-dispill-generate').click();
@@ -1736,6 +1790,138 @@ try {
   await ws1.locator('#tools-timesheet-start').fill('2026-12-07');
   await ws1.locator('#tools-timesheet-generate').click();
   assert.equal(await ws1.locator('#tools-timesheet-weeks table').count(), 2);
+
+  // Real Chromium print + PDF layout parity verification (transfer, dispill empty & dated, 2-week landscape horaire).
+  await ws1.evaluate(() => {
+    window.__origToolsPrint = window.print;
+    window.print = () => {};
+  });
+  const finishPrintCapture = async () => {
+    await ws1.emulateMedia({ media: 'screen' });
+    await ws1.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  };
+  try {
+    // Transfer form print (1 page Portrait)
+    await ws1.locator('#tools-tab-transfer').click();
+    await ws1.locator('#tools-transfer-patient').fill('Patient Transfert Fictif');
+    await ws1.locator('#tools-transfer-ddn').fill('1985-05-05');
+    await ws1.locator('#tools-transfer-contact-phone').fill('514-555-0199');
+    await ws1.locator('#tools-transfer-consent').check();
+    await ws1.locator('#tools-transfer-urgency-hour').check();
+    await ws1.locator('#tools-transfer-type-definitif').check();
+    await ws1.locator('#tools-transfer-print').click();
+    await ws1.emulateMedia({ media: 'print' });
+    const trMetrics = await ws1.evaluate(() => {
+      const box = document.querySelector('#tools-print-sheet .tools-print-box').getBoundingClientRect();
+      const tall = document.querySelector('#tools-print-sheet .tools-print-note.is-large').getBoundingClientRect();
+      const s8 = document.querySelector('#tools-print-sheet .tools-print-grid .span-8').getBoundingClientRect();
+      const s4 = document.querySelector('#tools-print-sheet .tools-print-grid .span-4').getBoundingClientRect();
+      return {
+        boxVisible: box.height >= 20,
+        tallHeight: tall.height,
+        sameRowDiff: Math.abs(s8.top - s4.top),
+      };
+    });
+    assert.equal(trMetrics.boxVisible, true);
+    assert.ok(trMetrics.tallHeight >= 60, `transfer large note box height ${trMetrics.tallHeight}`);
+    assert.ok(trMetrics.sameRowDiff <= 2, `transfer patient/DDN same row diff ${trMetrics.sameRowDiff}`);
+    const trPdf = parsePdfMetrics(await ws1.pdf({ preferCSSPageSize: true, printBackground: true }));
+    assert.equal(trPdf.pages, 1, `transfer PDF expected 1 page, got ${JSON.stringify(trPdf)}`);
+    assert.ok(trPdf.widthPt < trPdf.heightPt, `transfer PDF expected Portrait: ${JSON.stringify(trPdf)}`);
+    await finishPrintCapture();
+
+    // Dispill blank 35 rows + dated 36 rows print (1 page Portrait each, exact 70/70/150/150/150 widths)
+    await ws1.locator('#tools-tab-dispill').click();
+    await ws1.locator('#tools-dispill-patient').fill('');
+    await ws1.locator('#tools-dispill-start').fill('');
+    await ws1.locator('#tools-dispill-print').click();
+    await ws1.emulateMedia({ media: 'print' });
+    const dpBlankMetrics = await ws1.evaluate(() => {
+      const cells = [...document.querySelectorAll('#tools-print-sheet .tools-dispill-table thead tr:first-child th')];
+      const firstRow = document.querySelector('#tools-print-sheet .tools-dispill-table tbody tr:first-child');
+      return {
+        rows: document.querySelectorAll('#tools-print-sheet .tools-dispill-table tbody tr').length,
+        widths: cells.map((c) => Math.round(c.getBoundingClientRect().width)),
+        firstRowHeight: firstRow ? firstRow.getBoundingClientRect().height : 0,
+      };
+    });
+    assert.equal(dpBlankMetrics.rows, 35);
+    assert.ok(dpBlankMetrics.firstRowHeight >= 18, `blank Dispill rows must not collapse (${dpBlankMetrics.firstRowHeight}px)`);
+    const expectedDpWidths = [70, 70, 150, 150, 150];
+    dpBlankMetrics.widths.forEach((w, idx) => {
+      assert.ok(Math.abs(w - expectedDpWidths[idx]) <= 6, `Dispill blank col ${idx} width=${w} expected ~${expectedDpWidths[idx]}`);
+    });
+    const dpBlankPdf = parsePdfMetrics(await ws1.pdf({ preferCSSPageSize: true, printBackground: true }));
+    assert.equal(dpBlankPdf.pages, 1, `Dispill blank PDF expected 1 page, got ${JSON.stringify(dpBlankPdf)}`);
+    assert.ok(dpBlankPdf.widthPt < dpBlankPdf.heightPt, `Dispill blank PDF expected Portrait: ${JSON.stringify(dpBlankPdf)}`);
+    await finishPrintCapture();
+
+    await ws1.locator('#tools-dispill-patient').fill('Patient Dispill Fictif');
+    await ws1.locator('#tools-dispill-start').fill('2026-12-07');
+    await ws1.locator('#tools-dispill-q7').check();
+    await ws1.locator('#tools-dispill-print').click();
+    await ws1.emulateMedia({ media: 'print' });
+    const dpDatedMetrics = await ws1.evaluate(() => {
+      const cells = [...document.querySelectorAll('#tools-print-sheet .tools-dispill-table thead tr:first-child th')];
+      return {
+        rows: document.querySelectorAll('#tools-print-sheet .tools-dispill-table tbody tr').length,
+        widths: cells.map((c) => Math.round(c.getBoundingClientRect().width)),
+      };
+    });
+    assert.equal(dpDatedMetrics.rows, 36);
+    dpDatedMetrics.widths.forEach((w, idx) => {
+      assert.ok(Math.abs(w - expectedDpWidths[idx]) <= 6, `Dispill dated col ${idx} width=${w} expected ~${expectedDpWidths[idx]}`);
+    });
+    const dpDatedPdf = parsePdfMetrics(await ws1.pdf({ preferCSSPageSize: true, printBackground: true }));
+    assert.equal(dpDatedPdf.pages, 1, `Dispill dated PDF expected 1 page, got ${JSON.stringify(dpDatedPdf)}`);
+    assert.ok(dpDatedPdf.widthPt < dpDatedPdf.heightPt, `Dispill dated PDF expected Portrait: ${JSON.stringify(dpDatedPdf)}`);
+    await finishPrintCapture();
+
+    // Horaire 2-week Landscape A4 print (7 synthetic employees, aligned Week 1 & Week 2 columns)
+    await ws1.locator('#tools-tab-timesheet').click();
+    await ws1.locator('#tools-timesheet-edit-config').click();
+    await ws1.locator('#tools-timesheet-employees').fill('Employe 1\nEmploye 2\nEmploye 3\nEmploye 4\nEmploye 5\nEmploye 6\nEmploye 7');
+    await ws1.locator('#tools-timesheet-save').click();
+    await ws1.locator('#tools-timesheet-start').fill('2026-12-07');
+    await ws1.locator('#tools-timesheet-generate').click();
+    await ws1.locator('#tools-timesheet-print').click();
+    await ws1.emulateMedia({ media: 'print' });
+    const tsMetrics = await ws1.evaluate(() => {
+      const tables = [...document.querySelectorAll('#tools-print-sheet .tools-print-ts-table')];
+      if (tables.length !== 2) return { count: tables.length };
+      const getCols = (t) => [...t.querySelectorAll('thead tr:first-child th')].map((th) => {
+        const r = th.getBoundingClientRect();
+        return { left: r.left, width: r.width };
+      });
+      const t1Rect = tables[0].getBoundingClientRect();
+      const c1 = getCols(tables[0]);
+      const c2 = getCols(tables[1]);
+      return {
+        count: tables.length,
+        layout1: getComputedStyle(tables[0]).tableLayout,
+        layout2: getComputedStyle(tables[1]).tableLayout,
+        empPct: (c1[0].width / t1Rect.width) * 100,
+        maxLeftDiff: Math.max(...c1.map((x, i) => Math.abs(x.left - c2[i].left))),
+        maxWidthDiff: Math.max(...c1.map((x, i) => Math.abs(x.width - c2[i].width))),
+      };
+    });
+    assert.equal(tsMetrics.count, 2);
+    assert.equal(tsMetrics.layout1, 'fixed');
+    assert.equal(tsMetrics.layout2, 'fixed');
+    assert.ok(tsMetrics.empPct >= 17 && tsMetrics.empPct <= 19, `timesheet col 1 expected ~18%, got ${tsMetrics.empPct}%`);
+    assert.ok(tsMetrics.maxLeftDiff <= 1.5 && tsMetrics.maxWidthDiff <= 1.5, `timesheet week alignment drift: ${JSON.stringify(tsMetrics)}`);
+    const tsPdf = parsePdfMetrics(await ws1.pdf({ preferCSSPageSize: true, printBackground: true }));
+    assert.equal(tsPdf.pages, 1, `timesheet PDF expected 1 page, got ${JSON.stringify(tsPdf)}`);
+    assert.ok(tsPdf.widthPt > tsPdf.heightPt && tsPdf.widthPt > 800, `timesheet PDF expected A4 landscape: ${JSON.stringify(tsPdf)}`);
+  } finally {
+    await finishPrintCapture();
+    await ws1.evaluate(() => {
+      if (window.__origToolsPrint) {
+        window.print = window.__origToolsPrint;
+        delete window.__origToolsPrint;
+      }
+    });
+  }
 
   await ws1.locator('button[data-panel="schedule"]').click();
   await ws1.locator('#qr-print-open').click();
@@ -1783,25 +1969,48 @@ try {
   assert.equal(await ws1.locator('#quick-initials').count(), 0, 'Nouveau suivi omits Initiales');
   assert.doesNotMatch(await ws1.locator('#quick-panel').innerText(), /Indiquez au moins un numéro Rx #/);
 
-  // Verify sticky viewport-bounded right sidebar + scrollable Nouveau suivi + Vaccination-style calendar resizer.
+  // Verify sticky viewport-bounded right sidebar + compact Nouveau suivi + #quick-ai-note fit + calendar resizer.
   const horaireSidebar = await ws1.evaluate(() => {
     const sidebar = document.querySelector('.dashboard-wrap .right-sidebar').getBoundingClientRect();
     const quick = document.querySelector('#quick-panel').getBoundingClientRect();
+    const saveBtn = document.querySelector('#quick-save').getBoundingClientRect();
     const cal = document.querySelector('#month-calendar').getBoundingClientRect();
+    const aiNote = document.querySelector('#quick-ai-note');
     const quickCs = getComputedStyle(document.querySelector('#quick-panel'));
     return {
       sidebarPos: getComputedStyle(document.querySelector('.dashboard-wrap .right-sidebar')).position,
       quickOverflowY: quickCs.overflowY,
       sidebarBottom: sidebar.bottom,
       quickHeight: quick.height,
+      quickBottom: quick.bottom,
+      saveBtnBottom: saveBtn.bottom,
       calHeight: cal.height,
       calBottom: cal.bottom,
+      viewportH: window.innerHeight,
+      aiNoteClientH: aiNote.clientHeight,
+      aiNoteScrollH: aiNote.scrollHeight,
     };
   });
   assert.equal(horaireSidebar.sidebarPos, 'sticky');
   assert.equal(horaireSidebar.quickOverflowY, 'auto');
   assert.ok(horaireSidebar.calBottom <= horaireSidebar.sidebarBottom + 2,
     `calendar fits inside right-sidebar: ${JSON.stringify(horaireSidebar)}`);
+  assert.ok(horaireSidebar.quickBottom - horaireSidebar.saveBtnBottom <= 40,
+    `#quick-panel hugs #quick-save cleanly without excess bottom gap: ${JSON.stringify(horaireSidebar)}`);
+  assert.ok(horaireSidebar.calBottom <= horaireSidebar.viewportH + 2,
+    `month calendar fits above the fold at desktop viewport: ${JSON.stringify(horaireSidebar)}`);
+  assert.ok(horaireSidebar.aiNoteClientH >= 50 && horaireSidebar.aiNoteScrollH <= horaireSidebar.aiNoteClientH + 2,
+    `#quick-ai-note is tall enough without overflow: ${JSON.stringify(horaireSidebar)}`);
+
+  const aiPlaceholder = await ws1.locator('#quick-ai-note').getAttribute('placeholder');
+  await ws1.locator('#quick-ai-note').fill(aiPlaceholder ?? '');
+  const aiFilled = await ws1.evaluate(() => {
+    const el = document.querySelector('#quick-ai-note');
+    return { clientHeight: el.clientHeight, scrollHeight: el.scrollHeight };
+  });
+  assert.ok(aiFilled.scrollHeight <= aiFilled.clientHeight + 2,
+    `#quick-ai-note fits full 2-line placeholder example without scrollbar: ${JSON.stringify(aiFilled)}`);
+  await ws1.locator('#quick-ai-note').fill('');
 
   await ws1.locator('#splitter').focus();
   await ws1.keyboard.press('ArrowUp');
@@ -1815,6 +2024,14 @@ try {
   assert.ok(afterSplitterUp.quickHeight < horaireSidebar.quickHeight, 'ArrowUp shrinks quick panel smoothly');
   assert.ok(afterSplitterUp.calBottom <= afterSplitterUp.sidebarBottom + 2, 'month calendar stays within sidebar after resize');
   await ws1.keyboard.press('ArrowDown');
+  const afterSplitterDown = await ws1.evaluate(() => ({
+    quickHeight: document.querySelector('#quick-panel').getBoundingClientRect().height,
+    calHeight: document.querySelector('#month-calendar').getBoundingClientRect().height,
+  }));
+  assert.ok(Math.abs(afterSplitterDown.quickHeight - horaireSidebar.quickHeight) <= 2,
+    `ArrowDown restores #quick-panel natural height: ${JSON.stringify({ initial: horaireSidebar.quickHeight, after: afterSplitterDown.quickHeight })}`);
+  assert.ok(Math.abs(afterSplitterDown.calHeight - horaireSidebar.calHeight) <= 2,
+    `ArrowDown restores #month-calendar default height: ${JSON.stringify({ initial: horaireSidebar.calHeight, after: afterSplitterDown.calHeight })}`);
 
   await ws1.locator('#quick-ramq').fill('');
   await ws1.locator('#quick-rx').fill('RX-ONLY-901');

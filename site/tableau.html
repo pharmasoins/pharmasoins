@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261213-dash">
+  <link rel="stylesheet" href="/intake.css?v=20261213-tools">
   <link rel="stylesheet" href="/vaccination.css?v=20261210-tools">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -347,7 +347,7 @@
                     <label for="quick-ai-note">Description libre du suivi (IA)</label>
                     <button type="button" id="quick-ai-fill-btn" class="secondary compact-btn quick-ai-btn">Générer et planifier (IA)</button>
                   </div>
-                  <textarea id="quick-ai-note" rows="1" maxlength="600" placeholder="ex. : suivi TA aux mois pour 2 reprises et prise de sang dans 8 semaines"></textarea>
+                  <textarea id="quick-ai-note" rows="2" maxlength="600" placeholder="ex. : suivi TA aux mois pour 2 reprises et prise de sang dans 8 semaines"></textarea>
                   <ul id="quick-ai-items" class="ai-followup-items-preview" hidden></ul>
                 </div>
                 <div class="two-columns">
@@ -371,7 +371,7 @@
               </form>
             </section>
 
-            <div class="splitter" id="splitter" role="separator" aria-orientation="horizontal" aria-label="Redimensionner Nouveau suivi et calendrier" aria-valuemin="160" aria-valuemax="380" aria-valuenow="230" tabindex="0"><span aria-hidden="true">=</span></div>
+            <div class="splitter" id="splitter" role="separator" aria-orientation="horizontal" aria-label="Redimensionner Nouveau suivi et calendrier" aria-valuemin="160" aria-valuemax="380" aria-valuenow="215" tabindex="0"><span aria-hidden="true">=</span></div>
 
             <aside class="dashboard-card month-calendar" id="month-calendar" aria-labelledby="month-title">
               <div class="month-head">
@@ -2806,7 +2806,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261213-audit"></script>
+  <script type="module" src="/tableau.js?v=20261213-tools"></script>
   <script type="module" src="/site-lang.js?v=20261213-audit"></script>
 </body>
 </html>

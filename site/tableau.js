@@ -866,7 +866,7 @@ async function ensureExtraToolsMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js');
+  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261213-tools');
   const mod = await extraToolsModulePromise;
   if (!extraToolsController && mod?.mountExtraToolsView) {
     extraToolsController = mod.mountExtraToolsView(host, {
@@ -6550,44 +6550,88 @@ function onClick(id, work) {
 function setupSplitter() {
   const splitter = $('splitter');
   const layoutEl = document.querySelector?.('.dashboard-wrap .schedule-layout');
-  const sidebarEl = document.querySelector?.('.dashboard-wrap .right-sidebar');
+  const quickEl = $('quick-panel');
+  const calEl = $('month-calendar');
   if (!splitter || !layoutEl) return;
 
   const MIN_CAL = 160;
   const MAX_CAL = 380;
-  const DEFAULT_CAL = 230;
+  const DEFAULT_CAL = 215;
+  const MIN_QUICK = 180;
   let currentCal = DEFAULT_CAL;
+  let anchorTotal = null;
 
-  const clampCal = (value) => {
-    const sidebarHeight = sidebarEl?.getBoundingClientRect?.().height ?? 0;
-    const dynamicMax = sidebarHeight > 0
-      ? Math.max(MIN_CAL, Math.min(MAX_CAL, Math.round(sidebarHeight - 180)))
+  const isStacked = () => (
+    typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1180px)')?.matches
+  );
+
+  const getViewportBudget = () => (
+    typeof window !== 'undefined' && window.innerHeight > 0
+      ? Math.round(window.innerHeight - 126)
+      : 0
+  );
+
+  const measureBaseTotal = () => {
+    const qh = quickEl?.getBoundingClientRect?.().height ?? 0;
+    const ch = calEl?.getBoundingClientRect?.().height ?? 0;
+    if (!(qh > 0 && ch > 0)) return 0;
+    const raw = Math.round(qh + Math.max(ch, DEFAULT_CAL));
+    const vp = getViewportBudget();
+    return vp > 0 ? Math.min(raw, vp) : raw;
+  };
+
+  const clampCal = (value, totalOverride = null) => {
+    const vp = getViewportBudget();
+    const rawBudget = totalOverride ?? anchorTotal ?? measureBaseTotal();
+    const budget = vp > 0 && rawBudget > 0 ? Math.min(rawBudget, vp) : rawBudget;
+    const dynamicMax = budget > 0
+      ? Math.max(MIN_CAL, Math.min(MAX_CAL, Math.round(budget - MIN_QUICK)))
       : MAX_CAL;
     return Math.max(MIN_CAL, Math.min(dynamicMax, Math.round(value)));
   };
 
-  const setCalendarHeight = (value) => {
-    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1180px)')?.matches) {
-      layoutEl.style.removeProperty('--schedule-calendar-height');
-      splitter.setAttribute('aria-valuenow', String(DEFAULT_CAL));
+  const resetSplit = () => {
+    anchorTotal = null;
+    layoutEl.style.removeProperty('--schedule-calendar-height');
+    layoutEl.style.removeProperty('--schedule-quick-max-height');
+    splitter.setAttribute('aria-valuenow', String(DEFAULT_CAL));
+  };
+
+  const setCalendarHeight = (value, { totalOverride = null } = {}) => {
+    if (isStacked()) {
+      resetSplit();
       return;
     }
-    const height = clampCal(value);
+    const vp = getViewportBudget();
+    const rawTotal = totalOverride ?? anchorTotal ?? measureBaseTotal();
+    const baseTotal = vp > 0 && rawTotal > 0 ? Math.min(rawTotal, vp) : rawTotal;
+    const height = clampCal(value, baseTotal || null);
     currentCal = height;
     layoutEl.style.setProperty('--schedule-calendar-height', `${height}px`);
+    if (height > DEFAULT_CAL && baseTotal > 0) {
+      anchorTotal = baseTotal;
+      layoutEl.style.setProperty('--schedule-quick-max-height', `${Math.max(MIN_QUICK, Math.round(baseTotal - height))}px`);
+    } else {
+      anchorTotal = null;
+      layoutEl.style.removeProperty('--schedule-quick-max-height');
+    }
     splitter.setAttribute('aria-valuenow', String(height));
-    const maxNow = clampCal(MAX_CAL);
+    const maxNow = clampCal(MAX_CAL, baseTotal || null);
     splitter.setAttribute('aria-valuemax', String(maxNow));
   };
 
   let drag = null;
   splitter.addEventListener('pointerdown', (event) => {
     if (event.button !== undefined && event.button !== 0) return;
-    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1180px)')?.matches) return;
-    const measured = $('month-calendar')?.getBoundingClientRect?.().height;
+    if (isStacked()) return;
+    const qh = quickEl?.getBoundingClientRect?.().height ?? 0;
+    const ch = calEl?.getBoundingClientRect?.().height;
+    const measured = Number.isFinite(ch) && ch > 0 ? ch : currentCal;
+    const total = anchorTotal ?? (qh > 0 ? Math.round(qh + Math.max(measured, DEFAULT_CAL)) : 0);
     drag = {
       y: event.clientY,
-      height: Number.isFinite(measured) && measured > 0 ? measured : currentCal,
+      height: measured,
+      total,
     };
     splitter.setPointerCapture?.(event.pointerId);
     splitter.focus?.({ preventScroll: true });
@@ -6595,7 +6639,7 @@ function setupSplitter() {
   });
   splitter.addEventListener('pointermove', (event) => {
     if (!drag) return;
-    setCalendarHeight(drag.height + drag.y - event.clientY);
+    setCalendarHeight(drag.height + drag.y - event.clientY, { totalOverride: drag.total || null });
   });
   for (const evType of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     splitter.addEventListener(evType, () => { drag = null; });
@@ -6614,9 +6658,10 @@ function setupSplitter() {
     setCalendarHeight(map[event.key]);
   });
   globalThis.addEventListener?.('resize', () => {
-    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1180px)')?.matches) {
-      layoutEl.style.removeProperty('--schedule-calendar-height');
+    if (isStacked()) {
+      resetSplit();
     } else {
+      anchorTotal = null;
       setCalendarHeight(currentCal);
     }
   });

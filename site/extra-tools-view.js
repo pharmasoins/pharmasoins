@@ -1,8 +1,9 @@
-// Dashboard "Autres outils" tab: transfer request form (persisted in the local pharmacy folder),
-// clinical dose calculators, 35-period Dispill pillbox calendar, and 2-week team schedule.
+// Dashboard "Autres outils" tab: transfer form, expanded clinical calculators, 35-period
+// blister-pack calendar (Dispill), and 2-week team schedule — backed by local pharmacy storage.
 // Strictly DOM-safe (pure createElement/textContent, zero third-party requests, zero client cookies).
 
 const KG_PER_LB = 0.45359237;
+const CM_PER_IN = 2.54;
 const DAYS_FR = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 const PEDI_REF_ROWS = [
   ['Acétaminophène', '10–15 mg/kg/dose', 'q4–6h', '1000 mg/dose · 5×/jour · 75 mg/kg/jour · 4 g/jour'],
@@ -228,18 +229,16 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
 
   const requesterBox = node('div', 'tools-requester-box');
   requesterBox.append(node('h4', '', 'Pharmacie requérante (sauvegarde dossier local)'));
-  const reqGrid1 = node('div', 'two-columns');
-  reqGrid1.append(trPharmName.wrap, trPharmAddr.wrap);
-  const reqGrid2 = node('div', 'two-columns');
-  reqGrid2.append(trPharmPhone.wrap, trPharmFax.wrap);
-  const reqGrid3 = node('div', 'two-columns');
-  reqGrid3.append(trPharmacist.wrap, trLicense.wrap);
+  const reqPhoneRow = node('div', 'tools-transfer-row');
+  trPharmPhone.wrap.classList.add('tools-transfer-small');
+  trPharmFax.wrap.classList.add('tools-transfer-small');
+  reqPhoneRow.append(trPharmPhone.wrap, trPharmFax.wrap);
   const saveReqRow = node('div', 'actions tools-inline-actions');
   const saveReqBtn = node('button', 'secondary compact-btn', 'Enregistrer ces coordonnées locales');
   saveReqBtn.type = 'button';
   saveReqBtn.id = 'tools-transfer-save-requester';
   saveReqRow.append(saveReqBtn, transferStatus);
-  requesterBox.append(reqGrid1, reqGrid2, reqGrid3, saveReqRow);
+  requesterBox.append(trPharmName.wrap, trPharmAddr.wrap, reqPhoneRow, saveReqRow);
 
   function readRequesterFromInputs() {
     return {
@@ -294,12 +293,12 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const reqPatientGrid = node('div', 'tools-transfer-row3');
   reqPatientGrid.append(trDate.wrap, trPatient.wrap, trDdn.wrap);
 
-  const trContactPhone = labeledInput('tools-transfer-contact-phone', 'Téléphone', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40 });
-  const trContactFax = labeledInput('tools-transfer-contact-fax', 'Télécopieur', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40 });
+  const trContactPhone = labeledInput('tools-transfer-contact-phone', 'Téléphone', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40, fieldClass: 'tools-transfer-small' });
+  const trContactFax = labeledInput('tools-transfer-contact-fax', 'Télécopieur', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40, fieldClass: 'tools-transfer-small' });
   trContactPhone.input.addEventListener('blur', () => { trContactPhone.input.value = formatPhoneDash(trContactPhone.input.value); });
   trContactFax.input.addEventListener('blur', () => { trContactFax.input.value = formatPhoneDash(trContactFax.input.value); });
 
-  const contactGrid = node('div', 'two-columns');
+  const contactGrid = node('div', 'tools-transfer-row');
   contactGrid.append(trContactPhone.wrap, trContactFax.wrap);
 
   const consentRow = node('div', 'tools-consent-row');
@@ -313,7 +312,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
 
   const urgencyGroup = node('fieldset', 'tools-fieldset');
   urgencyGroup.append(node('legend', '', 'Priorité du transfert'));
-  const urgencyWrap = node('div', 'tools-radio-row');
+  const urgencyWrap = node('div', 'tools-transfer-checks');
   for (const [val, labelText, idSuffix] of [
     ['Urgent', 'Urgent', 'urgent'],
     ['Dans la prochaine heure', 'Dans la prochaine heure', 'hour'],
@@ -332,6 +331,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
 
   const typeGroup = node('fieldset', 'tools-fieldset');
   typeGroup.append(node('legend', '', 'À transférer'));
+  const typeChecks = node('div', 'tools-transfer-checks');
   const trPartielRadio = document.createElement('input');
   trPartielRadio.type = 'radio';
   trPartielRadio.name = 'tools-transfer-type';
@@ -358,7 +358,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const partielLine = node('label', 'inline-check tools-duration-line');
   partielLine.append(trPartielRadio, node('span', '', 'Transfert partiel pour'), trPartielDuration, trPartielUnit);
   const trPartielMeds = labeledInput('tools-transfer-partial-meds', 'Médicaments (partiel)', {
-    tag: 'textarea', rows: 2, placeholder: 'Médicaments concernés pour le transfert partiel…',
+    tag: 'textarea', rows: 2, placeholder: 'Médicaments concernés pour le transfert partiel…', fieldClass: 'tools-transfer-box',
   });
 
   const trCompletRadio = document.createElement('input');
@@ -369,7 +369,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const completLine = node('label', 'inline-check');
   completLine.append(trCompletRadio, node('span', '', 'Transfert complet pour certains médicaments'));
   const trCompletMeds = labeledInput('tools-transfer-complete-meds', 'Médicaments (complet)', {
-    tag: 'textarea', rows: 2, placeholder: 'Médicaments à transférer complètement…',
+    tag: 'textarea', rows: 2, placeholder: 'Médicaments à transférer complètement…', fieldClass: 'tools-transfer-box',
   });
 
   const trDefinitifRadio = document.createElement('input');
@@ -380,7 +380,8 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const definitifLine = node('label', 'inline-check');
   definitifLine.append(trDefinitifRadio, node('span', '', 'Transfert de dossier définitif (complet)'));
 
-  typeGroup.append(partielLine, trPartielMeds.wrap, completLine, trCompletMeds.wrap, definitifLine);
+  typeChecks.append(partielLine, trPartielMeds.wrap, completLine, trCompletMeds.wrap, definitifLine);
+  typeGroup.append(typeChecks);
 
   const trInsuranceLbl = node('label', 'inline-check');
   const trInsurance = document.createElement('input');
@@ -394,8 +395,8 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   trMaster.id = 'tools-transfer-master';
   trMasterLbl.append(trMaster, node('span', '', 'SVP joindre le dossier maître.'));
 
-  const trNotes = labeledInput('tools-transfer-notes', 'Notes importantes', { tag: 'textarea', rows: 2, placeholder: 'Information complémentaire…' });
-  const trContinuity = labeledInput('tools-transfer-continuity', 'Notes particulières pour la pharmacie requérante', { tag: 'textarea', rows: 2, placeholder: 'Notes particulières utiles pour la pharmacie requérante…' });
+  const trNotes = labeledInput('tools-transfer-notes', 'Notes importantes', { tag: 'textarea', rows: 2, placeholder: 'Information complémentaire…', fieldClass: 'tools-transfer-box' });
+  const trContinuity = labeledInput('tools-transfer-continuity', 'Notes particulières pour la pharmacie requérante', { tag: 'textarea', rows: 2, placeholder: 'Notes particulières utiles pour la pharmacie requérante…', fieldClass: 'tools-transfer-box' });
 
   const trActions = node('div', 'actions');
   const trResetBtn = node('button', 'secondary', 'Réinitialiser');
@@ -421,11 +422,13 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     transferStatus.textContent = 'Formulaire réinitialisé (coordonnées locales conservées).';
   });
 
-  function printBlock(labelText, valueText, { box = false, tall = false } = {}) {
-    const wrap = node('div', 'tools-print-block');
-    wrap.append(node('div', 'tools-print-label', labelText));
-    const valEl = node('div', box ? (tall ? 'tools-print-note is-tall' : 'tools-print-note') : 'tools-print-field', valueText || ' ');
-    wrap.append(valEl);
+  function printLabeledField(labelText, valueText, { box = false, tall = false, labelClass = '', valueClass = '' } = {}) {
+    const wrap = node('div');
+    wrap.append(node('div', `tools-print-label ${labelClass}`.trim(), labelText));
+    const cls = box
+      ? (tall ? 'tools-print-note is-large' : 'tools-print-note')
+      : 'tools-print-field';
+    wrap.append(node('div', `${cls} ${valueClass}`.trim(), valueText || '\u00A0'));
     return wrap;
   }
 
@@ -433,37 +436,51 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     const req = readRequesterFromInputs();
     const pageEl = node('article', 'tools-print-page tools-print-transfer');
     const hdr = node('div', 'tools-print-header');
-    hdr.append(node('h1', 'tools-print-title', 'Formulaire de demande de transfert'));
+    hdr.append(node('div', 'tools-print-title', 'Formulaire de demande de transfert'));
 
+    // Block 1: Pharmacie requérante
     const reqBlock = node('div', 'tools-print-block');
     reqBlock.append(
       node('div', 'tools-print-label', 'Pharmacie requérante'),
-      node('div', 'tools-print-plain is-strong', req.pharmacyName),
-      node('div', 'tools-print-plain', req.address),
-      node('div', 'tools-print-plain', [req.phone && `Tél. : ${req.phone}`, req.fax && `Téléc. : ${req.fax}`].filter(Boolean).join(' | ')),
+      node('div', 'tools-print-plain is-strong', req.pharmacyName || '\u00A0'),
+      node('div', 'tools-print-plain', req.address || '\u00A0'),
+      node('div', 'tools-print-plain tools-print-telfax', [req.phone && `Tél.: ${req.phone}`, req.fax && `Fax: ${req.fax}`].filter(Boolean).join(' | ') || '\u00A0'),
     );
 
-    const ptRow = node('div', 'tools-print-cols3');
-    ptRow.append(
-      printBlock('Date', trDate.input.value.trim()),
-      printBlock('Patient', trPatient.input.value.trim()),
-      printBlock('DDN', trDdn.input.value.trim()),
+    // Block 2: Date + Patient + DDN
+    const ptBlock = node('div', 'tools-print-block');
+    ptBlock.append(
+      node('div', 'tools-print-label', 'Date'),
+      node('div', 'tools-print-field span-4', trDate.input.value.trim() || '\u00A0'),
+      node('div', 'tools-print-label tools-print-mt4', 'Patient'),
     );
+    const ptGrid = node('div', 'tools-print-grid');
+    ptGrid.append(
+      node('div', 'tools-print-field span-8', trPatient.input.value.trim() || '\u00A0'),
+      node('div', 'tools-print-field span-4', trDdn.input.value.trim() ? `DDN: ${trDdn.input.value.trim()}` : '\u00A0'),
+    );
+    ptBlock.append(ptGrid);
 
+    // Block 3: Pharmacie à contacter + Consentement + Priorité
+    const contactBlock = node('div', 'tools-print-block');
     const contactLine = [
-      trContactPhone.input.value.trim() && `Tél. : ${trContactPhone.input.value.trim()}`,
-      trContactFax.input.value.trim() && `Téléc. : ${trContactFax.input.value.trim()}`,
+      trContactPhone.input.value.trim() && `Tél.: ${trContactPhone.input.value.trim()}`,
+      trContactFax.input.value.trim() && `Fax: ${trContactFax.input.value.trim()}`,
     ].filter(Boolean).join(' | ');
-    const contactBlock = printBlock('Pharmacie à contacter', contactLine);
-
-    const urgChecked = transferPane.querySelector('input[name="tools-transfer-urgency"]:checked');
-    const consentText = (trConsent.checked ? 'Oui' : 'Non') + (trAtp.input.value.trim() ? ` | Initiales ATP : ${trAtp.input.value.trim()}` : '');
-    const metaCols = node('div', 'tools-print-cols2');
-    metaCols.append(
-      printBlock('Consentement obtenu', consentText),
-      printBlock('Priorité du transfert', urgChecked?.value || ''),
+    contactBlock.append(
+      node('div', 'tools-print-label', 'Pharmacie à contacter'),
+      node('div', 'tools-print-box', contactLine || '\u00A0'),
     );
+    const urgChecked = transferPane.querySelector('input[name="tools-transfer-urgency"]:checked');
+    const consentText = (trConsent.checked ? 'Oui' : 'Non') + (trAtp.input.value.trim() ? ` | Initiales ATP: ${trAtp.input.value.trim()}` : '');
+    const metaCols = node('div', 'tools-print-two-col tools-print-mt4');
+    metaCols.append(
+      printLabeledField('Consentement obtenu', consentText),
+      printLabeledField('Priorité du transfert', urgChecked?.value || ''),
+    );
+    contactBlock.append(metaCols);
 
+    // Block 4: À transférer + Médicaments / détails
     let trTypeLabel = '';
     let trTypeDetails = '';
     if (trDefinitifRadio.checked) {
@@ -475,50 +492,60 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       trTypeLabel = `Transfert partiel pour ${trPartielDuration.value.trim() || '___'} ${trPartielUnit.value || 'jours'}`;
       trTypeDetails = trPartielMeds.input.value.trim();
     }
+    const transferBlock = node('div', 'tools-print-block');
+    transferBlock.append(
+      node('div', 'tools-print-label', 'À transférer'),
+      node('div', 'tools-print-field', trTypeLabel || '\u00A0'),
+      node('div', 'tools-print-label tools-print-mt4', 'Médicaments / détails'),
+      node('div', 'tools-print-note is-large', trTypeDetails || '\u00A0'),
+    );
 
+    // Block 5: Information complémentaire + Notes + Notes particulières
     const extraLine = [
-      trInsurance.checked ? 'Assurances : Oui' : 'Assurances : Non',
-      trMaster.checked ? 'Joindre dossier maître : Oui' : '',
+      trInsurance.checked ? 'Assurances: Oui' : 'Assurances: Non',
+      trMaster.checked ? 'Joindre dossier maître: Oui' : '',
     ].filter(Boolean).join(' | ');
+    const compBlock = node('div', 'tools-print-block');
+    compBlock.append(
+      node('div', 'tools-print-label', 'Information complémentaire'),
+      node('div', 'tools-print-field', extraLine),
+      node('div', 'tools-print-label tools-print-mt4', 'Notes'),
+      node('div', 'tools-print-note', trNotes.input.value.trim() || '\u00A0'),
+      node('div', 'tools-print-label tools-print-mt6', 'Notes particulières pour la pharmacie requérante'),
+      node('div', 'tools-print-note', trContinuity.input.value.trim() || '\u00A0'),
+    );
 
-    const signCols = node('div', 'tools-print-cols2');
+    // Block 6: Pharmacien en service + # Licence
+    const signCols = node('div', 'tools-print-block tools-print-two-col');
     signCols.append(
-      printBlock('Pharmacien en service', req.pharmacistName),
-      printBlock('# Licence', req.licenseNumber ? `Licence : ${req.licenseNumber}` : ''),
+      printLabeledField('Pharmacien en service', req.pharmacistName),
+      printLabeledField('# Licence', req.licenseNumber ? `Licence : ${req.licenseNumber}` : ''),
     );
 
-    pageEl.append(
-      hdr,
-      reqBlock,
-      ptRow,
-      contactBlock,
-      metaCols,
-      printBlock('À transférer', trTypeLabel),
-      printBlock('Médicaments / détails', trTypeDetails, { box: true, tall: true }),
-      printBlock('Information complémentaire', extraLine),
-      printBlock('Notes importantes', trNotes.input.value.trim(), { box: true }),
-      printBlock('Notes particulières pour la pharmacie requérante', trContinuity.input.value.trim(), { box: true }),
-      signCols,
-    );
+    pageEl.append(hdr, reqBlock, ptBlock, contactBlock, transferBlock, compBlock, signCols);
     openPrintHost('transfer', [pageEl]);
   });
 
-  const contactHeading = node('h4', '', 'Pharmacie à contacter & détails de la demande');
-  const compHeading = node('h4', '', 'Information complémentaire');
+  const contactHeading = node('div', 'tools-transfer-section-title', 'Pharmacie à contacter');
+  const compHeading = node('div', 'tools-transfer-section-title', 'Information complémentaire');
+  const compChecks = node('div', 'tools-transfer-checks');
+  compChecks.append(trInsuranceLbl, trNotes.wrap, trMasterLbl);
+  const signerRow = node('div', 'tools-transfer-row');
+  trLicense.wrap.classList.add('tools-transfer-small');
+  signerRow.append(trPharmacist.wrap, trLicense.wrap);
   transferCard.append(
     transferHead,
     requesterBox,
-    contactHeading,
     reqPatientGrid,
+    contactHeading,
     contactGrid,
     consentRow,
     urgencyGroup,
     typeGroup,
     compHeading,
-    trInsuranceLbl,
-    trMasterLbl,
-    trNotes.wrap,
+    compChecks,
     trContinuity.wrap,
+    signerRow,
     trActions,
   );
   transferPane.append(transferCard);
@@ -533,6 +560,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   calcPane.hidden = true;
 
   const round1 = (n) => Math.round(n * 10) / 10;
+  const round2 = (n) => Math.round(n * 100) / 100;
   const num1 = (n) => Number(n).toFixed(1).replace('.', ',');
   const fmtSmart = (n, dec = 2) => {
     const x = Number(n);
@@ -547,6 +575,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     return d.toISOString().slice(0, 10);
   };
   const getWeightKg = (v) => (v.poidsKg ? v.poidsKg : v.poidsLb ? v.poidsLb * KG_PER_LB : 0);
+  const getHeightCm = (v) => (v.heightCm ? v.heightCm : v.heightIn ? v.heightIn * CM_PER_IN : 0);
   const classifyWarfarin = (inr, t23) => {
     if (t23) return inr < 2 ? 'sous-thérapeutique' : inr <= 3 ? 'thérapeutique' : 'suprathérapeutique';
     return inr < 2.5 ? 'sous-thérapeutique' : inr <= 3.5 ? 'thérapeutique' : 'suprathérapeutique';
@@ -570,6 +599,31 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     return { n: n2, unit: u, label: `${m[1]}${m[2] ? `–${m[2]}` : ''} ${base}` };
   };
 
+  const CORTICOIDS = {
+    prednisone: { label: 'Prednisone (PO)', eqMg: 5, halfLife: '12–36 h (intermédiaire)', mineralo: '1 (réf.)' },
+    prednisolone: { label: 'Prednisolone (PO)', eqMg: 5, halfLife: '12–36 h (intermédiaire)', mineralo: '1' },
+    methylprednisolone: { label: 'Méthylprednisolone (PO)', eqMg: 4, halfLife: '12–36 h (intermédiaire)', mineralo: '0,5' },
+    hydrocortisone: { label: 'Hydrocortisone (PO/IV)', eqMg: 20, halfLife: '8–12 h (courte)', mineralo: '2' },
+    dexamethasone: { label: 'Dexaméthasone (PO/IV)', eqMg: 0.75, halfLife: '36–72 h (longue)', mineralo: '0 (minimal)' },
+    betamethasone: { label: 'Bétaméthasone (PO/IV)', eqMg: 0.75, halfLife: '36–72 h (longue)', mineralo: '0 (minimal)' },
+  };
+
+  const OPIOID_SOURCES = {
+    morphine_po: { label: 'Morphine PO (facteur ×1)', unit: 'mg/jr', minF: 1, maxF: 1 },
+    hydromorphone_po: { label: 'Hydromorphone PO (facteur ×5)', unit: 'mg/jr', minF: 5, maxF: 5 },
+    oxycodone_po: { label: 'Oxycodone PO (facteur ×1,5)', unit: 'mg/jr', minF: 1.5, maxF: 1.5 },
+    codeine_po: { label: 'Codéine PO (facteur ×0,15)', unit: 'mg/jr', minF: 0.15, maxF: 0.15 },
+    tramadol_po: { label: 'Tramadol PO (facteur ×0,1 à 0,2)', unit: 'mg/jr', minF: 0.1, maxF: 0.2 },
+    tapentadol_po: { label: 'Tapentadol PO (facteur ×0,4)', unit: 'mg/jr', minF: 0.4, maxF: 0.4 },
+    fentanyl_td: { label: 'Fentanyl transdermique (µg/h · timbre 72 h)', unit: 'µg/h', minF: 2.4, maxF: 4.0 },
+  };
+  const OPIOID_TARGETS = {
+    none: { label: 'Aucune (ÉMO seulement)', factor: 1 },
+    morphine_po: { label: 'Morphine PO', factor: 1 },
+    hydromorphone_po: { label: 'Hydromorphone PO', factor: 5 },
+    oxycodone_po: { label: 'Oxycodone PO', factor: 1.5 },
+  };
+
   const calcResultBox = node('div', 'tools-calc-result');
   calcResultBox.id = 'tools-calc-result';
   calcResultBox.setAttribute('role', 'status');
@@ -591,15 +645,27 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     }
   }
 
+  let calcCopyBtn;
+  let calcTypeField;
+
   function updateCopyPreview(text) {
     lastCalcCopyText = text || '';
     calcCopyPreview.textContent = lastCalcCopyText;
     calcCopyPreview.hidden = !lastCalcCopyText;
+    if (calcCopyBtn && calcTypeField) {
+      calcCopyBtn.hidden = !lastCalcCopyText && calcTypeField.input.value !== 'warfarin';
+    }
   }
 
   const CALC_DEFS = {
     pedi: {
       label: 'Pédiatrique',
+      presets: [
+        { label: 'Acétaminophène 15 mg/kg (160/5mL)', set: { dose: '15', conc: '160', concMode: 'mg5ml' } },
+        { label: 'Acétaminophène gouttes (80 mg/mL)', set: { dose: '15', conc: '80', concMode: 'mgml' } },
+        { label: 'Ibuprofène 10 mg/kg (100/5mL)', set: { dose: '10', conc: '100', concMode: 'mg5ml' } },
+        { label: 'Diphenhydramine 1,25 mg/kg (12,5/5mL)', set: { dose: '1.25', conc: '12.5', concMode: 'mg5ml' } },
+      ],
       fields: [
         { id: 'poidsPair', label: 'Poids', type: 'weightPair' },
         { id: 'dose', label: 'Dose (mg/kg/dose)', type: 'number', value: '' },
@@ -646,6 +712,13 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     },
     abx_ped: {
       label: 'Antibiotique pédiatrique',
+      presets: [
+        { label: 'Amoxicilline 50 mg/kg/jr BID (250/5mL)', set: { dose: '50', doseMode: 'day', prises: '2', concMg5: '250', duree: '7' } },
+        { label: 'Amoxicilline OMA 90 mg/kg/jr BID (250/5mL)', set: { dose: '90', doseMode: 'day', prises: '2', concMg5: '250', duree: '10' } },
+        { label: 'Céfadroxil 30 mg/kg/jr BID (250/5mL)', set: { dose: '30', doseMode: 'day', prises: '2', concMg5: '250', duree: '10' } },
+        { label: 'Clarithromycine 15 mg/kg/jr BID (250/5mL)', set: { dose: '15', doseMode: 'day', prises: '2', concMg5: '250', duree: '7' } },
+        { label: 'Azithromycine 10 mg/kg DIE (200/5mL)', set: { dose: '10', doseMode: 'day', prises: '1', concMg5: '200', duree: '1' } },
+      ],
       fields: [
         { id: 'poidsPair', label: 'Poids', type: 'weightPair' },
         { id: 'dose', label: 'Dose', type: 'number', value: '50' },
@@ -741,6 +814,240 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
         return renderCalcResult(rows, [suggestion], 'warn');
       },
     },
+    renal: {
+      label: 'Fonction rénale (ClCr & DFGe)',
+      fields: [
+        { id: 'age', label: 'Âge (ans)', type: 'number', value: '' },
+        { id: 'sex', label: 'Sexe biologique', type: 'select', value: 'female', options: [['female', 'Féminin'], ['male', 'Masculin']] },
+        { id: 'poidsPair', label: 'Poids', type: 'weightPair' },
+        { id: 'tailleCm', label: 'Taille (cm, facultatif pour IBW / AdjBW)', type: 'number', value: '' },
+        { id: 'creatPair', label: 'Créatinine sérique', type: 'unitPair', inputId: 'creat', unitId: 'creatUnit', value: '', unit: 'umol', options: [['umol', 'µmol/L'], ['mgdl', 'mg/dL']] },
+      ],
+      run: (v) => {
+        const age = Number(v.age);
+        if (!Number.isInteger(age) || age < 18 || age > 120) {
+          updateCopyPreview('');
+          return renderCalcResult([], ['Âge adulte entier requis (18 à 120 ans) pour CKD-EPI 2021 et Cockcroft-Gault.'], 'warn');
+        }
+        const creatUmol = v.creatUnit === 'mgdl' ? v.creat * 88.4 : v.creat;
+        if (!Number.isFinite(creatUmol) || creatUmol < 10 || creatUmol > 3000) {
+          updateCopyPreview('');
+          return renderCalcResult([], ['Créatinine sérique requise (10 à 3000 µmol/L).'], 'warn');
+        }
+        const female = v.sex === 'female';
+        const scr = creatUmol / 88.4;
+        const kappa = female ? 0.7 : 0.9;
+        const alpha = female ? -0.241 : -0.302;
+        const sexFactor = female ? 1.012 : 1.0;
+        const egfr = Math.round(142 * (Math.min(scr / kappa, 1) ** alpha) * (Math.max(scr / kappa, 1) ** -1.2) * (0.9938 ** age) * sexFactor);
+        const stage = egfr >= 90 ? 'G1' : egfr >= 60 ? 'G2' : egfr >= 45 ? 'G3a' : egfr >= 30 ? 'G3b' : egfr >= 15 ? 'G4' : 'G5';
+
+        const rows = [
+          ['Créatinine sérique', `${fmtSmart(creatUmol, 1)} µmol/L (${fmtSmart(scr, 2)} mg/dL)`],
+          ['DFGe (CKD-EPI 2021)', `${egfr} mL/min/1,73 m² (stade KDIGO ${stage})`],
+        ];
+        const notes = [];
+        let clcrActual = null;
+        let clcrAdj = null;
+        let ibwKg = null;
+        let adjBwKg = null;
+
+        const kg = getWeightKg(v);
+        if (kg >= 20 && kg <= 350) {
+          clcrActual = Math.round(((140 - age) * kg * (female ? 0.85 : 1)) / (0.814 * creatUmol));
+          rows.push(['ClCr Cockcroft-Gault (poids réel)', `${clcrActual} mL/min (${fmtSmart(kg, 1)} kg)`]);
+          if (v.tailleCm >= 152 && v.tailleCm <= 260) {
+            ibwKg = round1((female ? 45.5 : 50) + 2.3 * (v.tailleCm / CM_PER_IN - 60));
+            const bmi = round1(kg / ((v.tailleCm / 100) ** 2));
+            rows.push(['Poids idéal Devine (IBW) · IMC', `${num1(ibwKg)} kg · ${num1(bmi)} kg/m²`]);
+            if (kg > 1.2 * ibwKg) {
+              adjBwKg = round1(ibwKg + 0.4 * (kg - ibwKg));
+              clcrAdj = Math.round(((140 - age) * adjBwKg * (female ? 0.85 : 1)) / (0.814 * creatUmol));
+              const clcrIbw = Math.round(((140 - age) * ibwKg * (female ? 0.85 : 1)) / (0.814 * creatUmol));
+              rows.push(['Poids ajusté (+40 %)', `${num1(adjBwKg)} kg`]);
+              rows.push(['ClCr (poids ajusté)', `${clcrAdj} mL/min`]);
+              rows.push(['ClCr (poids idéal)', `${clcrIbw} mL/min`]);
+              notes.push('Poids réel > 120 % du poids idéal : comparer la ClCr selon poids ajusté ou idéal selon la monographie du médicament.');
+            }
+          }
+        } else {
+          notes.push('Entrez un poids valide (20–350 kg) pour calculer la ClCr (Cockcroft-Gault).');
+        }
+
+        const minRenal = Math.min(egfr, clcrActual ?? egfr, clcrAdj ?? egfr);
+        const level = minRenal < 60 ? 'warn' : 'ok';
+        if (minRenal < 30) {
+          notes.push('Clairance < 30 mL/min : vérification critique des ajustements et contre-indications rénales (AOD, metformine, nitrofurantoïne, gabapentinoïdes, etc.).');
+        } else if (minRenal < 60) {
+          notes.push('Clairance < 60 mL/min : vérifier les ajustements posologiques rénaux requis selon la monographie et le contexte clinique.');
+        }
+
+        const copyParts = [
+          `${todayIso()}: Créat ${fmtSmart(creatUmol, 1)} µmol/L`,
+          `DFGe (CKD-EPI 2021) = ${egfr} mL/min/1,73 m² (${stage})`,
+        ];
+        if (clcrActual !== null) copyParts.push(`ClCr (poids réel ${fmtSmart(kg, 1)} kg) = ${clcrActual} mL/min`);
+        if (clcrAdj !== null) copyParts.push(`ClCr (poids ajusté ${num1(adjBwKg)} kg) = ${clcrAdj} mL/min`);
+        updateCopyPreview(`${copyParts.join(' · ')}. Validation clinique requise.`);
+        return renderCalcResult(rows, notes, level);
+      },
+    },
+    corticoid: {
+      label: 'Corticostéroïdes (équivalence)',
+      fields: [
+        { id: 'source', label: 'Corticostéroïde de départ', type: 'select', value: 'prednisone', options: Object.entries(CORTICOIDS).map(([k, info]) => [k, info.label]) },
+        { id: 'doseMg', label: 'Dose de départ (mg)', type: 'number', value: '' },
+        { id: 'target', label: 'Corticostéroïde cible', type: 'select', value: 'dexamethasone', options: Object.entries(CORTICOIDS).map(([k, info]) => [k, info.label]) },
+      ],
+      run: (v) => {
+        const src = CORTICOIDS[v.source] || CORTICOIDS.prednisone;
+        const tgt = CORTICOIDS[v.target] || CORTICOIDS.dexamethasone;
+        if (!Number.isFinite(v.doseMg) || v.doseMg <= 0) {
+          updateCopyPreview('');
+          return renderCalcResult([], ['Entrez une dose positive (mg) pour calculer l’équivalence anti-inflammatoire.'], 'warn');
+        }
+        const eqUnits = v.doseMg / src.eqMg;
+        const predEq = eqUnits * CORTICOIDS.prednisone.eqMg;
+        const tgtMg = eqUnits * tgt.eqMg;
+        const rows = [
+          ['Dose équivalente cible', `${fmtSmart(round2(tgtMg), 2)} mg (${tgt.label})`],
+          ['Équivalent prednisone', `${fmtSmart(round1(predEq), 1)} mg`],
+          ['Demi-vie biologique · Minéralocorticoïde (cible)', `${tgt.halfLife} · ${tgt.mineralo}`],
+        ];
+        const notes = ['Équivalence basée sur l’activité anti-inflammatoire orale; prévoir un sevrage graduel si traitement prolongé (≥ 2–3 semaines) et vérifier le contexte clinique.'];
+        updateCopyPreview(`${todayIso()}: Équivalence corticoïde — ${fmtSmart(v.doseMg, 2)} mg ${src.label} ≈ ${fmtSmart(round2(tgtMg), 2)} mg ${tgt.label} (éq. prednisone ${fmtSmart(round1(predEq), 1)} mg).`);
+        return renderCalcResult(rows, notes, 'ok');
+      },
+    },
+    opioid: {
+      label: 'Opioïdes (ÉMO / MME & rotation)',
+      fields: [
+        { id: 'source', label: 'Opioïde actuel', type: 'select', value: 'hydromorphone_po', options: Object.entries(OPIOID_SOURCES).map(([k, o]) => [k, o.label]) },
+        { id: 'dailyDose', label: 'Dose quotidienne totale (mg/jr ou µg/h)', type: 'number', value: '' },
+        { id: 'target', label: 'Rotation vers', type: 'select', value: 'none', options: Object.entries(OPIOID_TARGETS).map(([k, o]) => [k, o.label]) },
+        { id: 'reductionPct', label: 'Réduction tolérance croisée', type: 'select', value: '30', options: [['30', '30 % (recommandé)'], ['25', '25 %'], ['50', '50 % (prudence / âgé)']] },
+      ],
+      run: (v) => {
+        const src = OPIOID_SOURCES[v.source] || OPIOID_SOURCES.morphine_po;
+        if (!Number.isFinite(v.dailyDose) || v.dailyDose <= 0) {
+          updateCopyPreview('');
+          return renderCalcResult([], [`Entrez une dose quotidienne positive (${src.unit}).`], 'warn');
+        }
+        const emoMin = round1(v.dailyDose * src.minF);
+        const emoMax = round1(v.dailyDose * src.maxF);
+        const isRange = Math.abs(emoMin - emoMax) > 0.05;
+        const emoLabel = isRange ? `${fmtSmart(emoMin, 1)} à ${fmtSmart(emoMax, 1)} mg ÉMO/jr` : `${fmtSmart(emoMin, 1)} mg ÉMO/jr`;
+        const rows = [['Équivalent morphine orale (ÉMO)', emoLabel]];
+
+        const tgt = OPIOID_TARGETS[v.target] || OPIOID_TARGETS.none;
+        const redPct = Number(v.reductionPct || 30);
+        if (v.target !== 'none' && tgt.factor > 0) {
+          const rawMin = round1(emoMin / tgt.factor);
+          const rawMax = round1(emoMax / tgt.factor);
+          const mult = 1 - redPct / 100;
+          const adjMin = round1(rawMin * mult);
+          const adjMax = round1(rawMax * mult);
+          const rawStr = isRange ? `${fmtSmart(rawMin, 1)}–${fmtSmart(rawMax, 1)} mg/jr` : `${fmtSmart(rawMin, 1)} mg/jr`;
+          const adjStr = isRange ? `${fmtSmart(adjMin, 1)}–${fmtSmart(adjMax, 1)} mg/jr` : `${fmtSmart(adjMin, 1)} mg/jr`;
+          rows.push([`Équivalent brut (${tgt.label})`, rawStr]);
+          rows.push([`Dose cible suggérée (−${redPct} % tolérance croisée)`, adjStr]);
+        }
+
+        const notes = [];
+        let level = 'ok';
+        if (emoMax >= 90) {
+          level = 'warn';
+          notes.push('Dose ≥ 90 mg ÉMO/jr : seuil élevé — évaluer la pertinence clinique, les interactions sédatives et la remise de naloxone à emporter.');
+        } else if (emoMax >= 50) {
+          level = 'warn';
+          notes.push('Dose ≥ 50 mg ÉMO/jr : vigilance accrue (effets indésirables, interactions SNC, offre de naloxone recommandée).');
+        }
+        notes.push('Tolérance croisée incomplète : valider chaque rotation selon les guides québécois (INESSS/RxVigilance); ne jamais initier le fentanyl transdermique chez un patient naïf aux opioïdes.');
+        updateCopyPreview(`${todayIso()}: Calcul ÉMO — ${fmtSmart(v.dailyDose, 2)} ${src.unit} (${src.label}) ≈ ${emoLabel}.`);
+        return renderCalcResult(rows, notes, level);
+      },
+    },
+    anthro: {
+      label: 'IMC, BSA & Poids idéal / ajusté',
+      fields: [
+        { id: 'sex', label: 'Sexe biologique (Devine IBW)', type: 'select', value: 'female', options: [['female', 'Féminin'], ['male', 'Masculin']] },
+        { id: 'poidsPair', label: 'Poids', type: 'weightPair' },
+        { id: 'heightPair', label: 'Taille', type: 'heightPair' },
+      ],
+      run: (v) => {
+        const kg = getWeightKg(v);
+        const cm = getHeightCm(v);
+        if (kg < 1 || kg > 400 || cm < 30 || cm > 260) {
+          updateCopyPreview('');
+          return renderCalcResult([], ['Poids (1–400 kg) et taille (30–260 cm) valides requis.'], 'warn');
+        }
+        const bmi = round1(kg / ((cm / 100) ** 2));
+        const bsa = round2(Math.sqrt((cm * kg) / 3600));
+        const cat = bmi < 18.5 ? 'Insuffisance pondérale (< 18,5)' : bmi < 25 ? 'Poids normal (18,5–24,9)' : bmi < 30 ? 'Embonpoint (25,0–29,9)' : 'Obésité (≥ 30,0)';
+        const rows = [
+          ['IMC', `${num1(bmi)} kg/m² (${cat})`],
+          ['Surface corporelle (Mosteller BSA)', `${bsa.toFixed(2).replace('.', ',')} m²`],
+        ];
+        const notes = [];
+        if (cm >= 152) {
+          const female = v.sex === 'female';
+          const ibw = round1((female ? 45.5 : 50) + 2.3 * (cm / CM_PER_IN - 60));
+          rows.push(['Poids idéal (Devine IBW)', `${num1(ibw)} kg`]);
+          if (kg > 1.2 * ibw) {
+            const adj = round1(ibw + 0.4 * (kg - ibw));
+            rows.push(['Poids ajusté (+40 %)', `${num1(adj)} kg (poids réel > 120 % IBW)`]);
+          }
+        }
+        if (kg >= 75 || bmi >= 25) {
+          notes.push('Contraception orale d’urgence : poids ≥ 75 kg ou IMC ≥ 25 — efficacité réduite du lévonorgestrel; considérer ulipristal (≤ 120 h) ou stérilet au cuivre.');
+        }
+        updateCopyPreview(`${todayIso()}: Poids ${fmtSmart(kg, 1)} kg · Taille ${fmtSmart(cm, 1)} cm — IMC = ${num1(bmi)} kg/m² · BSA Mosteller = ${bsa.toFixed(2).replace('.', ',')} m².`);
+        return renderCalcResult(rows, notes, notes.length ? 'warn' : 'ok');
+      },
+    },
+    labs: {
+      label: 'Corrections labo SI (Ca, Na, HbA1c)',
+      fields: [
+        { id: 'caMmol', label: 'Calcium total (mmol/L)', type: 'number', value: '' },
+        { id: 'albGL', label: 'Albumine (g/L)', type: 'number', value: '' },
+        { id: 'naMmol', label: 'Sodium mesuré (mmol/L)', type: 'number', value: '' },
+        { id: 'gluMmol', label: 'Glycémie concomitante (mmol/L)', type: 'number', value: '' },
+        { id: 'hba1cPct', label: 'HbA1c (%)', type: 'number', value: '' },
+      ],
+      run: (v) => {
+        const rows = [];
+        const notes = [];
+        let level = 'ok';
+        const copyParts = [];
+
+        if (v.caMmol > 0 && v.albGL > 0) {
+          const caCorr = round2(v.caMmol + 0.02 * (40 - v.albGL));
+          rows.push(['Calcium corrigé (albumine)', `${caCorr.toFixed(2).replace('.', ',')} mmol/L (réf. 2,15–2,55)`]);
+          copyParts.push(`Ca corrigé = ${caCorr.toFixed(2).replace('.', ',')} mmol/L (Ca ${fmtSmart(v.caMmol, 2)}, Alb ${fmtSmart(v.albGL, 1)} g/L)`);
+        }
+        if (v.naMmol > 0 && v.gluMmol > 0) {
+          if (v.gluMmol <= 10) {
+            level = 'warn';
+            notes.push('Correction du sodium (Katz) appliquée habituellement en hyperglycémie (> 10 mmol/L).');
+          } else {
+            const naCorr = round1(v.naMmol + 0.3 * (v.gluMmol - 5.5));
+            rows.push(['Sodium corrigé (Katz SI)', `${num1(naCorr)} mmol/L (réf. 135–145)`]);
+            copyParts.push(`Na corrigé = ${num1(naCorr)} mmol/L (Na ${fmtSmart(v.naMmol, 1)}, Glu ${fmtSmart(v.gluMmol, 1)} mmol/L)`);
+          }
+        }
+        if (v.hba1cPct > 0) {
+          const eag = round1(1.59 * v.hba1cPct - 2.59);
+          rows.push(['Glycémie moyenne estimée (ADAG)', `${num1(eag)} mmol/L (pour HbA1c ${fmtSmart(v.hba1cPct, 1)} %)`]);
+          copyParts.push(`Glycémie moyenne estimée = ${num1(eag)} mmol/L (HbA1c ${fmtSmart(v.hba1cPct, 1)} %)`);
+        }
+        if (!rows.length && !notes.length) {
+          updateCopyPreview('');
+          return renderCalcResult([], ['Complétez Calcium + Albumine, Sodium + Glycémie (> 10 mmol/L) et/ou HbA1c (%).'], 'warn');
+        }
+        updateCopyPreview(copyParts.length ? `${todayIso()}: ${copyParts.join(' · ')}.` : '');
+        return renderCalcResult(rows, notes, level);
+      },
+    },
     custom: {
       label: 'Autre',
       fields: [
@@ -774,12 +1081,15 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const calcCard = node('div', 'tools-card');
   calcCard.append(
     node('h3', '', 'Calculateur clinique adaptatif'),
-    node('p', 'small muted', 'Doses pédiatriques, pyrantel, antibiotiques, warfarine — validation clinique finale par le pharmacien requise.'),
+    node('p', 'small muted', 'Pédiatrie, pyrantel, antibiotiques, warfarine, fonction rénale (ClCr/DFGe), corticostéroïdes, opioïdes (ÉMO), anthropométrie et corrections SI — validation clinique finale par le pharmacien requise.'),
   );
-  const calcTypeField = labeledInput('tools-calc-type', 'Type de calculateur', {
+  calcTypeField = labeledInput('tools-calc-type', 'Type de calculateur', {
     tag: 'select',
     options: Object.entries(CALC_DEFS).map(([k, v]) => [k, v.label]),
   });
+  const calcPresets = node('div', 'tools-calc-presets');
+  calcPresets.id = 'tools-calc-presets';
+  calcPresets.hidden = true;
   const calcForm = node('div', 'tools-calc-grid');
   calcForm.id = 'tools-calc-form';
 
@@ -809,7 +1119,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const calcResetBtn = node('button', 'secondary', 'Réinitialiser');
   calcResetBtn.type = 'button';
   calcResetBtn.id = 'tools-calc-reset';
-  const calcCopyBtn = node('button', 'secondary', 'Copier la note');
+  calcCopyBtn = node('button', 'secondary', 'Copier la note');
   calcCopyBtn.type = 'button';
   calcCopyBtn.id = 'tools-calc-copy';
   calcCopyBtn.hidden = true;
@@ -818,6 +1128,28 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   function renderCalcFields() {
     const modeKey = calcTypeField.input.value || 'pedi';
     const def = CALC_DEFS[modeKey] || CALC_DEFS.pedi;
+    calcPresets.replaceChildren();
+    if (Array.isArray(def.presets) && def.presets.length) {
+      calcPresets.append(node('span', 'tools-calc-presets-label', 'Préréglages rapides :'));
+      for (const preset of def.presets) {
+        const pBtn = node('button', 'tools-calc-preset-btn', preset.label);
+        pBtn.type = 'button';
+        pBtn.addEventListener('click', () => {
+          for (const [fKey, fVal] of Object.entries(preset.set)) {
+            const targetEl = document.getElementById(`tools-calc-${fKey}`);
+            if (targetEl) targetEl.value = String(fVal);
+          }
+          const kgVal = Number(document.getElementById('tools-calc-poidsKg')?.value || 0);
+          if (kgVal > 0) calcSubmitBtn.click();
+          else document.getElementById('tools-calc-poidsKg')?.focus?.();
+        });
+        calcPresets.append(pBtn);
+      }
+      calcPresets.hidden = false;
+    } else {
+      calcPresets.hidden = true;
+    }
+
     calcForm.replaceChildren();
     calcResultBox.replaceChildren();
     updateCopyPreview('');
@@ -850,26 +1182,55 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
         pair.append(kg, lb);
         wrap.append(lbl, pair);
         calcForm.append(wrap);
-      } else if (field.type === 'concPair') {
+      } else if (field.type === 'heightPair') {
+        const wrap = node('div', 'field');
+        const lbl = node('span', 'tools-field-label', field.label);
+        const pair = node('div', 'tools-pair-grid');
+        const cm = document.createElement('input');
+        cm.type = 'number';
+        cm.step = 'any';
+        cm.id = 'tools-calc-heightCm';
+        cm.placeholder = 'cm';
+        cm.setAttribute('aria-label', 'Taille en cm');
+        const inches = document.createElement('input');
+        inches.type = 'number';
+        inches.step = 'any';
+        inches.id = 'tools-calc-heightIn';
+        inches.placeholder = 'po';
+        inches.setAttribute('aria-label', 'Taille en pouces');
+        cm.addEventListener('input', () => {
+          const val = parseFloat(cm.value);
+          inches.value = Number.isFinite(val) ? (val / CM_PER_IN).toFixed(1) : '';
+        });
+        inches.addEventListener('input', () => {
+          const val = parseFloat(inches.value);
+          cm.value = Number.isFinite(val) ? (val * CM_PER_IN).toFixed(1) : '';
+        });
+        pair.append(cm, inches);
+        wrap.append(lbl, pair);
+        calcForm.append(wrap);
+      } else if (field.type === 'concPair' || field.type === 'unitPair') {
+        const inpId = field.inputId || 'conc';
+        const unitId = field.unitId || 'concMode';
         const wrap = node('div', 'field');
         const lbl = node('label', '', field.label);
-        lbl.htmlFor = 'tools-calc-conc';
+        lbl.htmlFor = `tools-calc-${inpId}`;
         const pair = node('div', 'tools-pair-grid');
         const concInp = document.createElement('input');
         concInp.type = 'number';
         concInp.step = 'any';
-        concInp.id = 'tools-calc-conc';
+        concInp.id = `tools-calc-${inpId}`;
         concInp.value = field.value || '';
         const concMode = document.createElement('select');
-        concMode.id = 'tools-calc-concMode';
-        concMode.setAttribute('aria-label', 'Unité de concentration');
+        concMode.id = `tools-calc-${unitId}`;
+        concMode.setAttribute('aria-label', `Unité — ${field.label}`);
         for (const [val, txt] of field.options || []) {
           const opt = document.createElement('option');
           opt.value = val;
           opt.textContent = txt;
           concMode.append(opt);
         }
-        concMode.value = field.mode || 'mg5ml';
+        concMode.value = field.unit || field.mode || 'mg5ml';
         pair.append(concInp, concMode);
         wrap.append(lbl, pair);
         calcForm.append(wrap);
@@ -896,9 +1257,14 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       if (m.type === 'weightPair') {
         vals.poidsKg = Number(document.getElementById('tools-calc-poidsKg')?.value || 0);
         vals.poidsLb = Number(document.getElementById('tools-calc-poidsLb')?.value || 0);
-      } else if (m.type === 'concPair') {
-        vals.conc = Number(document.getElementById('tools-calc-conc')?.value || 0);
-        vals.concMode = document.getElementById('tools-calc-concMode')?.value || 'mg5ml';
+      } else if (m.type === 'heightPair') {
+        vals.heightCm = Number(document.getElementById('tools-calc-heightCm')?.value || 0);
+        vals.heightIn = Number(document.getElementById('tools-calc-heightIn')?.value || 0);
+      } else if (m.type === 'concPair' || m.type === 'unitPair') {
+        const inpId = m.inputId || 'conc';
+        const unitId = m.unitId || 'concMode';
+        vals[inpId] = Number(document.getElementById(`tools-calc-${inpId}`)?.value || 0);
+        vals[unitId] = document.getElementById(`tools-calc-${unitId}`)?.value || m.unit || m.mode || 'mg5ml';
       } else {
         const raw = document.getElementById(`tools-calc-${m.id}`)?.value ?? '';
         vals[m.id] = m.type === 'number' ? Number(raw || 0) : raw;
@@ -915,6 +1281,12 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       renderCalcResult([], ['Paramètres invalides.'], 'warn');
     }
   });
+  calcForm.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && event.target?.tagName === 'INPUT') {
+      event.preventDefault();
+      calcSubmitBtn.click();
+    }
+  });
   calcResetBtn.addEventListener('click', () => renderCalcFields());
   calcTypeField.input.addEventListener('change', () => renderCalcFields());
   calcCopyBtn.addEventListener('click', async () => {
@@ -929,7 +1301,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   });
   renderCalcFields();
 
-  calcCard.append(calcTypeField.wrap, calcForm, calcActions, calcResultBox, calcCopyPreview);
+  calcCard.append(calcTypeField.wrap, calcPresets, calcForm, calcActions, calcResultBox, calcCopyPreview);
   calcPane.append(calcCard, pediRefCard);
 
   // ---------------------------------------------------------------------------
@@ -990,9 +1362,15 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     const stepDays = Number(checkedFreq?.value || 7);
 
     const wrap = node('div', 'tools-dispill-sheet');
-    if (patient) wrap.append(node('p', 'tools-dispill-patient-title', patient));
+    wrap.append(node('div', 'tools-dispill-patient-title', patient || '\u00A0'));
 
     const table = node('table', 'tools-dispill-table');
+    const colgroup = document.createElement('colgroup');
+    for (const cls of ['tools-dispill-col-date', 'tools-dispill-col-date', 'tools-dispill-col-wide', 'tools-dispill-col-wide', 'tools-dispill-col-wide']) {
+      const col = document.createElement('col');
+      col.className = cls;
+      colgroup.append(col);
+    }
     const thead = document.createElement('thead');
     const htr = document.createElement('tr');
     for (const col of ['Début', 'Fin', 'Préparé par', 'Vérification', 'Changement']) htr.append(node('th', '', col));
@@ -1001,7 +1379,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
 
     const rows = [];
     if (!startRaw) {
-      for (let i = 0; i < 35; i += 1) rows.push(['', '']);
+      for (let i = 0; i < 35; i += 1) rows.push(['\u00A0', '\u00A0']);
     } else {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startRaw);
       if (m) {
@@ -1027,7 +1405,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       tr.append(node('td', 'is-date', d1), node('td', 'is-date', d2), node('td'), node('td'), node('td'));
       tbody.append(tr);
     }
-    table.append(thead, tbody);
+    table.append(colgroup, thead, tbody);
     wrap.append(table);
     return wrap;
   }
@@ -1111,13 +1489,27 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     return lines.length ? lines : [''];
   }
 
+  function createTimesheetColgroup() {
+    const colgroup = document.createElement('colgroup');
+    const empCol = document.createElement('col');
+    empCol.className = 'tools-ts-col-emp';
+    colgroup.append(empCol);
+    for (let i = 0; i < 6; i += 1) {
+      const dayCol = document.createElement('col');
+      dayCol.className = 'tools-ts-col-day';
+      colgroup.append(dayCol);
+    }
+    return colgroup;
+  }
+
   function buildWeekTable(mondayUtcMs, employees) {
+    const weekWrap = node('div', 'tools-ts-week-wrap');
     const table = node('table', 'tools-timesheet-table');
     const thead = document.createElement('thead');
     const row1 = document.createElement('tr');
     const cornerTh = document.createElement('th');
     cornerTh.rowSpan = 2;
-    cornerTh.textContent = 'Employé';
+    cornerTh.setAttribute('aria-label', 'Employé');
     row1.append(cornerTh);
     for (let i = 0; i < 6; i += 1) {
       const d = new Date(mondayUtcMs + i * 86_400_000);
@@ -1130,7 +1522,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     const tbody = document.createElement('tbody');
     for (const emp of employees) {
       const tr = document.createElement('tr');
-      const nameTd = document.createElement('td');
+      const nameTd = node('td', 'ts-emp-cell');
       const nameInp = document.createElement('input');
       nameInp.type = 'text';
       nameInp.className = 'ts-emp-input';
@@ -1149,8 +1541,9 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       }
       tbody.append(tr);
     }
-    table.append(thead, tbody);
-    return table;
+    table.append(createTimesheetColgroup(), thead, tbody);
+    weekWrap.append(table);
+    return weekWrap;
   }
 
   function generateTimesheetWeeks() {
@@ -1208,22 +1601,26 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       generateTimesheetWeeks();
     }
     const pageEl = node('article', 'tools-print-page tools-print-timesheet');
-    pageEl.append(node('h1', 'tools-print-title tools-print-ts-title', tsHeading.textContent));
+    pageEl.append(node('h1', 'tools-print-ts-title', tsHeading.textContent));
     for (const liveTable of tsWeeksContainer.querySelectorAll('table')) {
+      const weekWrap = node('div', 'tools-print-ts-week');
       const printTable = document.createElement('table');
       printTable.className = 'tools-print-ts-table';
+      printTable.append(createTimesheetColgroup());
       printTable.append(liveTable.querySelector('thead').cloneNode(true));
       const printBody = document.createElement('tbody');
       for (const tr of liveTable.querySelectorAll('tbody tr')) {
         const outTr = document.createElement('tr');
         for (const td of tr.querySelectorAll('td')) {
           const inp = td.querySelector('input');
-          outTr.append(node('td', '', inp ? inp.value : td.textContent));
+          const cellVal = (inp ? inp.value : td.textContent).trim();
+          outTr.append(node('td', '', cellVal || '\u00A0'));
         }
         printBody.append(outTr);
       }
       printTable.append(printBody);
-      pageEl.append(printTable);
+      weekWrap.append(printTable);
+      pageEl.append(weekWrap);
     }
     openPrintHost('timesheet', [pageEl]);
   });
