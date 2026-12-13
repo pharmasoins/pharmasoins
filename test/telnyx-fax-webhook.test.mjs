@@ -86,8 +86,17 @@ test('fax webhook deduplicates replays through D1 across isolates and never trea
   assert.equal(replay.status, 200);
   assert.equal((await replay.json()).duplicate, true);
 
-  // With no D1, env.RL is not trusted as a limit:1 dedup store: a fresh isolate accepts the event again.
-  const cfOnlyEnv = { TELNYX_PUBLIC_KEY: rawPubB64, RL: { limit: async () => ({ success: true }) } };
+  // With no D1, env.RL is not trusted or consumed as a limit:1 dedup store: a fresh isolate accepts the event again.
+  let rlCalls = 0;
+  const cfOnlyEnv = {
+    TELNYX_PUBLIC_KEY: rawPubB64,
+    RL: {
+      limit: async () => {
+        rlCalls += 1;
+        return { success: true };
+      },
+    },
+  };
   resetFaxReplayCache();
   const cfFirst = await onFaxWebhook({ request: makeRequest(), env: cfOnlyEnv, nowSec });
   assert.equal(cfFirst.status, 200);
@@ -96,4 +105,38 @@ test('fax webhook deduplicates replays through D1 across isolates and never trea
   const cfReplay = await onFaxWebhook({ request: makeRequest(), env: cfOnlyEnv, nowSec: nowSec + 5 });
   assert.equal(cfReplay.status, 200);
   assert.equal((await cfReplay.json()).duplicate, undefined, 'env.RL must not deduplicate fax replays');
+  assert.equal(rlCalls, 0, 'env.RL.limit must not be called for per-event replay dedup');
+});
+
+test('WO-5: fax webhook rejects oversized chunked streams without content-length and cancels early', async () => {
+  const kp = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);
+  const rawPubB64 = b64(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)));
+  let pulled = 0;
+  let canceled = false;
+  const chunk = new Uint8Array(32 * 1024).fill(65);
+  const body = new ReadableStream({
+    pull(controller) {
+      pulled += 1;
+      if (pulled > 10) {
+        controller.close();
+        return;
+      }
+      controller.enqueue(chunk);
+    },
+    cancel() {
+      canceled = true;
+    },
+  });
+  const req = new Request('https://pharmasoins.ca/api/telnyx/fax-webhook', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body,
+    duplex: 'half',
+  });
+  assert.equal(req.headers.get('content-length'), null);
+  const res = await onFaxWebhook({ request: req, env: { TELNYX_PUBLIC_KEY: rawPubB64 } });
+  assert.equal(res.status, 413);
+  assert.deepEqual(await res.json(), { ok: false, code: 'payload-too-large' });
+  assert.equal(canceled, true, 'oversized stream should cancel early');
+  assert.ok(pulled <= 4, `expected early abort after >64KB, pulled ${pulled} chunks`);
 });

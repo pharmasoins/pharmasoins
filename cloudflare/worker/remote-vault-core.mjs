@@ -157,11 +157,14 @@ function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
-function resolvePepper(env) {
-  if (typeof env?.REMOTE_VAULT_PEPPER === 'string' && env.REMOTE_VAULT_PEPPER.trim()) {
-    return env.REMOTE_VAULT_PEPPER.trim();
+const MIN_PEPPER_LENGTH = 32;
+
+function resolvePepper(env, { loopback = false } = {}) {
+  const raw = typeof env?.REMOTE_VAULT_PEPPER === 'string' ? env.REMOTE_VAULT_PEPPER.trim() : '';
+  if (loopback || env?.CONSULTATION_PHARMACY_MODE === 'isolated-fixtures') {
+    return raw || 'pharmasoins-remote-vault-default-pepper';
   }
-  return 'pharmasoins-remote-vault-default-pepper';
+  return raw.length >= MIN_PEPPER_LENGTH ? raw : null;
 }
 
 async function hashEmail(pepper, email) {
@@ -1004,10 +1007,10 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
     return jsonError(503, 'remote-vault-not-configured');
   }
 
-  const pepper = resolvePepper(env);
+  const loopback = isLoopbackHost(url.hostname);
+  const pepper = resolvePepper(env, { loopback });
   const ip = clientIpFromRequest(request);
   const now = Date.now();
-  const loopback = isLoopbackHost(url.hostname);
 
   if (sub === '/public-inbox' || sub.startsWith('/public-inbox/')) {
     if ((method === 'POST' || method === 'DELETE') && !loopback && reqOrigin !== allowedOrigin) {
@@ -1411,6 +1414,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
   }
 
   if (sub === '/enroll/start' && method === 'POST') {
+    if (!pepper) return jsonError(503, 'remote-vault-pepper-missing');
     const ipLimit = await takeDurableRateLimit(env, 'remote-vault-enroll-ip', ip, { limit: 15, windowMs: 15 * 60_000, now });
     if (!ipLimit.allowed) return jsonError(429, 'rate-limited', { retryAfterSec: ipLimit.retryAfterSec });
     let body;
@@ -1474,6 +1478,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
   }
 
   if (sub === '/enroll/complete' && method === 'POST') {
+    if (!pepper) return jsonError(503, 'remote-vault-pepper-missing');
     let body;
     try { ({ data: body } = await readBoundedJsonWithSize(request, MAX_SMALL_BODY)); } catch (err) {
       return jsonError(err?.message === 'body-too-large' ? 413 : 400, err?.message || 'body-invalid');
@@ -1551,6 +1556,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
   }
 
   if (sub === '/auth-params' && method === 'POST') {
+    if (!pepper) return jsonError(503, 'remote-vault-pepper-missing');
     const ipLimit = await takeDurableRateLimit(env, 'remote-vault-auth-params', ip, { limit: 60, windowMs: 60_000, now });
     if (!ipLimit.allowed) return jsonError(429, 'rate-limited', { retryAfterSec: ipLimit.retryAfterSec });
     let body;
@@ -1566,6 +1572,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
   }
 
   if (sub === '/login' && method === 'POST') {
+    if (!pepper) return jsonError(503, 'remote-vault-pepper-missing');
     const ipLimit = await takeDurableRateLimit(env, 'remote-vault-login', ip, { limit: 30, windowMs: 15 * 60_000, now });
     if (!ipLimit.allowed) return jsonError(429, 'signin-locked', { retryAfterSec: ipLimit.retryAfterSec });
     let body;

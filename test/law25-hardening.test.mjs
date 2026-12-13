@@ -7,6 +7,10 @@ import * as vaultCrypto from '../clinical/shared/vault-crypto.mjs';
 import { PATIENT_CONSENT_VERSION, PRIVACY_OFFICER_EMAIL } from '../clinical/shared/privacy-governance.mjs';
 import { normalizePrivacyConsent } from '../clinical/consultation/schema.mjs';
 import { isDevOtpCodeAllowed, handleRemoteVaultRequest, createMemoryRemoteVaultStore } from '../cloudflare/worker/remote-vault-core.mjs';
+import { ConsultationStore } from '../clinical/consultation/store.mjs';
+import { createConsultationService } from '../clinical/consultation/service.mjs';
+import { randomBytes } from 'node:crypto';
+import os from 'node:os';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -84,7 +88,7 @@ test('dev OTP is limited to explicit local development and fails closed elsewher
           pharmacyName: 'Pharmacie Audit',
         }),
       }),
-      { REMOTE_VAULT_ALLOW_DEV_CODE: 'true', ENVIRONMENT: 'production' },
+      { REMOTE_VAULT_ALLOW_DEV_CODE: 'true', ENVIRONMENT: 'production', REMOTE_VAULT_PEPPER: 'prod-audit-pepper-0123456789abcdef' },
       { store },
     );
     assert.equal(res.status, 503);
@@ -135,4 +139,145 @@ test('Law 25 governance docs carry the RPRP contact, Montreal region, register a
   assert.match(incident, /cai\.gouv\.qc\.ca/);
   assert.match(incident, /5 ans|5 years/);
   assert.match(adoption, /RPRP/);
+});
+
+test('WO-7: legacy consultation patient view enforces Law 25 consent gate and persists privacyConsent cleanly', () => {
+  const html = read('clinical/public/consultation/patient.html');
+  const js = read('clinical/public/consultation/patient.js');
+  assert.match(html, /id="patient-privacy-consent"/);
+  assert.doesNotMatch(html, /id="patient-privacy-consent"[^>]*\bchecked\b/i);
+  assert.match(html, /id="patient-privacy-consent-error"/);
+  const consentRenderBlock = js.slice(js.indexOf('function renderPrivacyConsent'), js.indexOf('function syncSubmitConsentGate'));
+  assert.equal(consentRenderBlock.includes('.innerHTML'), false);
+  assert.match(consentRenderBlock, /replaceChildren/);
+  assert.match(js, /Info-Santé 811/);
+  assert.match(js, /911/);
+  assert.match(js, /mailto:\$\{PRIVACY_OFFICER_EMAIL\}/);
+  assert.match(js, /privacyConsent/);
+
+  const backupKey = randomBytes(32);
+  const backupDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-wo7-backup-'));
+  try {
+    const store = new ConsultationStore(':memory:');
+    const pharmacyId = 'pharmacie-wo7-test';
+    store.ensurePharmacy(pharmacyId, 'Pharmacie WO-7');
+    store.db.prepare('UPDATE pharmacies SET connected = 1 WHERE id = ?').run(pharmacyId);
+    const service = createConsultationService({
+      store,
+      backupKey,
+      backupDir,
+      staffRoleResolver: () => 'pharmacist',
+    });
+
+    const reg = service.register({ email: 'wo7-patient@example.test', password: 'SyntheticPassword2026!', locale: 'fr' });
+    assert.equal(reg.ok, true);
+    const session = service.sessionFromToken(reg.token);
+
+    const legacyCase = service.createConsultation({ accountId: session.account.id, locale: 'fr' });
+    const legacySaved = service.saveConsultation({
+      accountId: session.account.id,
+      consultationId: legacyCase.consultation.id,
+      revision: 0,
+      operationId: 'wo7-save-legacy',
+      publicAnswers: { reason: 'Motif hérité sans consentement structuré' },
+      privateAnswers: { fullName: 'Patient Hérité' },
+    });
+    assert.equal(legacySaved.ok, true);
+    const legacySubmit = service.submitConsultation({
+      accountId: session.account.id,
+      consultationId: legacyCase.consultation.id,
+      revision: legacySaved.revision,
+      pharmacyId,
+      publicAnswers: { reason: 'Motif hérité sans consentement structuré' },
+      privateAnswers: { fullName: 'Patient Hérité' },
+      submissionId: 'wo7-sub-legacy-0001',
+    });
+    assert.equal(legacySubmit.ok, true);
+    assert.equal(service.getConsultation({ accountId: session.account.id, consultationId: legacyCase.consultation.id }).ok, true);
+
+    const consentedCase = service.createConsultation({ accountId: session.account.id, locale: 'fr' });
+    const saved = service.saveConsultation({
+      accountId: session.account.id,
+      consultationId: consentedCase.consultation.id,
+      revision: 0,
+      operationId: 'wo7-save-consent',
+      publicAnswers: { reason: 'Motif avec consentement Loi 25' },
+      privateAnswers: { fullName: 'Patient Loi25' },
+    });
+    assert.equal(saved.ok, true);
+
+    const refusedFalse = service.submitConsultation({
+      accountId: session.account.id,
+      consultationId: consentedCase.consultation.id,
+      revision: saved.revision,
+      pharmacyId,
+      publicAnswers: { reason: 'Motif avec consentement Loi 25' },
+      privateAnswers: { fullName: 'Patient Loi25' },
+      submissionId: 'wo7-sub-bad-0001',
+      privacyConsent: { accepted: false, version: PATIENT_CONSENT_VERSION },
+    });
+    assert.equal(refusedFalse.ok, false);
+    assert.equal(refusedFalse.code, 'privacy-consent-required');
+
+    const refusedVersion = service.submitConsultation({
+      accountId: session.account.id,
+      consultationId: consentedCase.consultation.id,
+      revision: saved.revision,
+      pharmacyId,
+      publicAnswers: { reason: 'Motif avec consentement Loi 25' },
+      privateAnswers: { fullName: 'Patient Loi25' },
+      submissionId: 'wo7-sub-bad-0002',
+      privacyConsent: { accepted: true, version: 'obsolete-version' },
+    });
+    assert.equal(refusedVersion.ok, false);
+    assert.equal(refusedVersion.code, 'privacy-consent-invalid');
+
+    const acceptedAt = '2026-12-12T15:00:00.000Z';
+    const submitted = service.submitConsultation({
+      accountId: session.account.id,
+      consultationId: consentedCase.consultation.id,
+      revision: saved.revision,
+      pharmacyId,
+      publicAnswers: { reason: 'Motif avec consentement Loi 25' },
+      privateAnswers: { fullName: 'Patient Loi25' },
+      submissionId: 'wo7-sub-good-0001',
+      privacyConsent: { accepted: true, version: PATIENT_CONSENT_VERSION, acceptedAt },
+    });
+    assert.equal(submitted.ok, true);
+
+    const staffRow = service.staffCase({ pharmacyId, consultationId: consentedCase.consultation.id });
+    assert.equal(staffRow.ok, true);
+    assert.deepEqual(staffRow.consultation.consent.privacyConsent, {
+      accepted: true,
+      version: PATIENT_CONSENT_VERSION,
+      acceptedAt,
+    });
+
+    const exported = service.createBackup({ pharmacyId });
+    assert.equal(exported.ok, true);
+    const targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-wo7-restore-'));
+    try {
+      const targetStore = new ConsultationStore(':memory:');
+      targetStore.ensurePharmacy(pharmacyId, 'Pharmacie WO-7');
+      const targetService = createConsultationService({
+        store: targetStore,
+        backupKey,
+        backupDir: targetDir,
+        staffRoleResolver: () => 'pharmacist',
+      });
+      const restored = targetService.restoreBackup({ pharmacyId, envelope: exported.envelope, confirm: true });
+      assert.equal(restored.ok, true, JSON.stringify(restored));
+      const restoredCase = targetService.staffCase({ pharmacyId, consultationId: consentedCase.consultation.id });
+      assert.equal(restoredCase.ok, true);
+      assert.deepEqual(restoredCase.consultation.consent.privacyConsent, {
+        accepted: true,
+        version: PATIENT_CONSENT_VERSION,
+        acceptedAt,
+      });
+    } finally {
+      fs.rmSync(targetDir, { recursive: true, force: true });
+    }
+  } finally {
+    fs.rmSync(backupDir, { recursive: true, force: true });
+  }
 });

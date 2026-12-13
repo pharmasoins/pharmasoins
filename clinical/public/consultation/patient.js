@@ -17,6 +17,60 @@ const LANG_KEY = 'consultation:lang';
 const EDITABLE = ['draft', 'interviewing'];
 const DELIVERED = ['submitted', 'booked', 'completed', 'cancelled'];
 const LONG_FIELDS = ['reason', 'associated', 'tried', 'other', 'labs'];
+const PATIENT_CONSENT_VERSION = DEFINITION.privacyGovernance?.consentVersion || '2026-12-loi25-rgam-v1';
+const PRIVACY_OFFICER_EMAIL = DEFINITION.privacyGovernance?.officerEmail || 'confidentialite@pharmasoins.ca';
+const PRIVACY_CONSENT_COPY = {
+  fr: {
+    title: 'Consentement à la confidentialité et aux soins à distance',
+    purpose: 'Finalité : ces renseignements servent à l’évaluation clinique du pharmacien et au suivi en vertu de la Loi sur la pharmacie (PL 67).',
+    storage: 'Stockage local et IA : votre dossier est conservé localement à la pharmacie; la soumission par code QR est chiffrée de bout en bout sur le relais (max 24 h); un outil d’aide à la rédaction hébergé à Montréal peut structurer les notes après réduction des identifiants directs, toujours sous révision du pharmacien.',
+    remote: 'Soins à distance et urgence (RGAM) : vous consentez à un suivi à distance, sachant qu’une évaluation en personne à la pharmacie ou une consultation urgente (Info-Santé 811 ou 911) demeure disponible au besoin.',
+    rightsPrefix: 'Droits : vous pouvez demander l’accès, la rectification ou le retrait de votre consentement auprès du RPRP de la pharmacie (ou ',
+    rightsSuffix: ' pour le site).',
+    label: 'J’ai lu et j’accepte le consentement à la confidentialité et aux soins à distance.',
+    error: 'Veuillez lire et accepter le consentement à la confidentialité et aux soins à distance avant d’envoyer.',
+  },
+  en: {
+    title: 'Privacy & Remote-Care Consent',
+    purpose: 'Purpose: this information is collected for the pharmacist’s clinical assessment and follow-up under the Pharmacy Act (Bill 67).',
+    storage: 'Local storage & AI: your record is kept locally at the pharmacy; QR submission is end-to-end encrypted on the relay (max 24 h); a drafting-assistance tool hosted in Montreal may structure the notes after direct identifiers are reduced, always under pharmacist review.',
+    remote: 'Remote care & urgent fallback (RGAM): you consent to remote follow-up, knowing that an in-person assessment at the pharmacy or urgent care (Info-Santé 811 or 911) remains available if needed.',
+    rightsPrefix: 'Rights: you may request access, correction, or withdrawal of your consent from the pharmacy’s Privacy Officer (or ',
+    rightsSuffix: ' for the site).',
+    label: 'I have read and accept the privacy and remote-care consent.',
+    error: 'Please read and accept the privacy and remote-care consent before sending.',
+  },
+};
+const privacyConsentCopy = () => PRIVACY_CONSENT_COPY[state.lang === 'en' ? 'en' : 'fr'];
+
+function renderPrivacyConsent() {
+  const copy = privacyConsentCopy();
+  text('patient-privacy-consent-title', copy.title);
+  text('patient-privacy-consent-purpose', copy.purpose);
+  text('patient-privacy-consent-storage', copy.storage);
+  text('patient-privacy-consent-remote', copy.remote);
+  text('patient-privacy-consent-label', copy.label);
+  const rightsEl = byId('patient-privacy-consent-rights');
+  if (rightsEl) {
+    const link = document.createElement('a');
+    link.href = `mailto:${PRIVACY_OFFICER_EMAIL}`;
+    link.textContent = PRIVACY_OFFICER_EMAIL;
+    rightsEl.replaceChildren(
+      document.createTextNode(copy.rightsPrefix),
+      link,
+      document.createTextNode(copy.rightsSuffix),
+    );
+  }
+  syncSubmitConsentGate();
+}
+
+function syncSubmitConsentGate() {
+  const checked = Boolean(byId('patient-privacy-consent')?.checked);
+  if (checked) {
+    setState('patient-privacy-consent-error', '');
+    show('patient-privacy-consent-error', false);
+  }
+}
 const STAGE_GROUPS = [
   { key: 'groupSymptoms', ids: ['onset', 'course', 'location', 'quality', 'intensity', 'associated'] },
   { key: 'groupHistory', ids: ['alreadyConsulted', 'familyDoctorAware'] },
@@ -216,6 +270,7 @@ function applyLanguage() {
   text('pharmacy-note', c().draft.pharmacyNote);
   text('submit-note', c().draft.submitNote);
   text('submit', c().draft.submit);
+  renderPrivacyConsent();
   text('assistant-title', c().draft.assistantTitle);
   text('assistant-note', c().draft.assistantNote);
   text('assistant-message-label', c().draft.yourMessage);
@@ -964,6 +1019,10 @@ function resetCaseState() {
   setState('app-message', '');
   setState('submit-message', '');
   setState('calendar-message', '');
+  const consentBox = byId('patient-privacy-consent');
+  if (consentBox) consentBox.checked = false;
+  setState('patient-privacy-consent-error', '');
+  show('patient-privacy-consent-error', false);
   byId('assistant-message').value = '';
 }
 
@@ -1142,6 +1201,16 @@ async function submit() {
     return setState('submit-message', c().steps.nameRequired, 'error');
   }
   setFieldError(nameControl, '');
+  const consentBox = byId('patient-privacy-consent');
+  if (!consentBox?.checked) {
+    const consentCopy = privacyConsentCopy();
+    setState('patient-privacy-consent-error', consentCopy.error, 'error');
+    show('patient-privacy-consent-error', true);
+    consentBox?.focus();
+    return setState('submit-message', consentCopy.error, 'error');
+  }
+  setState('patient-privacy-consent-error', '');
+  show('patient-privacy-consent-error', false);
   // The guard is set before the first await, so a double tap cannot start a second submission.
   state.submitting = true;
   byId('submit').disabled = true;
@@ -1159,6 +1228,11 @@ async function submit() {
         privateAnswers: { ...state.answers.privateAnswers },
         submissionId: state.submitId,
         finalComment: byId('final-comment')?.value ?? '',
+        privacyConsent: {
+          accepted: true,
+          version: PATIENT_CONSENT_VERSION,
+          acceptedAt: new Date().toISOString(),
+        },
       },
     });
     if (!result.ok) {
@@ -1562,6 +1636,7 @@ async function boot() {
   byId('save').addEventListener('click', () => { void requestSave(); });
   byId('reload-server').addEventListener('click', () => { void reloadServer(); });
   byId('submit').addEventListener('click', () => { void submit(); });
+  byId('patient-privacy-consent')?.addEventListener('change', syncSubmitConsentGate);
   byId('pharmacy').addEventListener('change', () => { state.pharmacyId = byId('pharmacy').value; });
   byId('assistant-form').addEventListener('submit', sendTurn);
   byId('notify-enable').addEventListener('click', () => { void enableNotifications(); });

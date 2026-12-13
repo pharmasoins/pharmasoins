@@ -1468,6 +1468,12 @@ test('Wave 3A: direct-mode unwrap refuses explicit wrong secret and LAN Vault om
     assert.equal(dlGet.status, 200);
     assert.equal(dlGet.headers.get('strict-transport-security'), null);
 
+    for (const legacyPath of ['/staff', '/staff.html', '/equipe', '/equipe.html']) {
+      const redir = await fetch(`${srv.origin}${legacyPath}`, { redirect: 'manual' });
+      assert.equal(redir.status, 308, `${legacyPath} should redirect`);
+      assert.equal(redir.headers.get('location'), '/professionnel', `${legacyPath} -> /professionnel`);
+    }
+
     const trGet = await fetch(`${srv.origin}/api/ai/translate`);
     assert.equal(trGet.status, 405);
     assert.equal(trGet.headers.get('strict-transport-security'), null);

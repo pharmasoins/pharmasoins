@@ -15,6 +15,7 @@ import { escapeHtml, renderPrintBody } from './print-document.mjs';
 import { qrMatrix } from '../qr.mjs';
 import { normalizeIpKey, verifyStaffPassword } from '../collecte-http.mjs';
 import { DEFAULT_ENVIRONMENT, environmentStatus, resolveNonclinicalEnvironment } from '../shared/environment.mjs';
+import { PATIENT_CONSENT_VERSION, PRIVACY_OFFICER_EMAIL } from '../shared/privacy-governance.mjs';
 
 const PATIENT_COOKIE = 'consultation_patient';
 const STAFF_COOKIE = 'consultation_staff';
@@ -544,7 +545,7 @@ export function createConsultationApp({
   router.post('/api/consultations/:id/submit', patientWrite(({ account, body, req }) => service.submitConsultation({
     accountId: account.id, consultationId: req.params.id, revision: body.revision,
     pharmacyId: body.pharmacyId, publicAnswers: body.publicAnswers, privateAnswers: body.privateAnswers,
-    submissionId: body.submissionId, consentDetails: body.consentDetails,
+    submissionId: body.submissionId, consentDetails: body.consentDetails, privacyConsent: body.privacyConsent,
   })));
 
   router.post('/api/consultations/:id/assistant/start', patientWrite(({ account, req }) => service.startInterview({
@@ -1619,6 +1620,10 @@ ${body}
       // Registration and public tracking pages live on the central directory, not on this
       // pharmacy-local origin: a relative link would 404 on a staff-only deployment.
       relay: { origin: centralOrigin },
+      privacyGovernance: {
+        consentVersion: PATIENT_CONSENT_VERSION,
+        officerEmail: PRIVACY_OFFICER_EMAIL,
+      },
     };
     res.type('application/javascript').set({ ...HEADERS, 'content-security-policy': CSP })
       .send(`export const DEFINITION = ${JSON.stringify(definition)};\n`);

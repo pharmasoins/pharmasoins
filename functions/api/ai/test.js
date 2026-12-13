@@ -1,6 +1,7 @@
 // Cloudflare Pages Function: probe the server-side Canadian AI connection (AWS Bedrock Canada /
 // Vertex AI Montréal fallback), or report zero-secret managed readiness to non-loopback callers.
 import { testAiConnection, getPublicAiStatus } from '../../../clinical/shared/ai-clinical.mjs';
+import { BYOK_REMOVED, hasLegacyByokInput } from '../../../cloudflare/worker/ai-route-guard.mjs';
 import {
   apiJson,
   checkSameOriginPost,
@@ -11,21 +12,6 @@ import {
 } from '../../../cloudflare/worker/pages-guard.mjs';
 
 const MAX_BODY_BYTES = 4 * 1024;
-const BYOK_REMOVED = {
-  ok: false,
-  code: 'byok-removed',
-  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (AWS Bedrock / Vertex AI Montréal) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
-};
-
-function hasLegacyByokInput(request, body) {
-  if (String(request.headers.get('x-ps-ai-key') ?? '').trim()) return true;
-  if (String(request.headers.get('x-ps-ai-provider') ?? '').trim()) return true;
-  if (body && typeof body === 'object' && !Array.isArray(body)) {
-    if (typeof body.apiKey === 'string' && body.apiKey.trim()) return true;
-    if (typeof body.provider === 'string' && body.provider.trim()) return true;
-  }
-  return false;
-}
 
 export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
   if (request.method !== 'POST') {

@@ -144,6 +144,20 @@
               <textarea id="final-comment" maxlength="1000" aria-describedby="final-comment-note"></textarea>
               <p class="muted small" id="final-comment-note"></p>
             </div>
+            <section id="patient-privacy-consent-panel" class="consent-panel" aria-labelledby="patient-privacy-consent-title">
+              <h4 id="patient-privacy-consent-title"></h4>
+              <ul class="consent-points">
+                <li id="patient-privacy-consent-purpose"></li>
+                <li id="patient-privacy-consent-storage"></li>
+                <li id="patient-privacy-consent-remote"></li>
+                <li id="patient-privacy-consent-rights"></li>
+              </ul>
+              <label class="consent-check" for="patient-privacy-consent">
+                <input type="checkbox" id="patient-privacy-consent" name="patientPrivacyConsent" required aria-required="true">
+                <span id="patient-privacy-consent-label"></span>
+              </label>
+              <p class="status error hidden" id="patient-privacy-consent-error" role="alert"></p>
+            </section>
             <div class="row"><button type="button" id="submit"></button></div>
             <p class="status" id="submit-message" role="status" aria-live="polite"></p>
           </div>
