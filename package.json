@@ -28,7 +28,7 @@
   "devDependencies": {
     "jsqr": "1.4.0",
     "miniflare": "^4.20260730.0",
-    "playwright": "1.65.1",
+    "playwright": "1.66.0",
     "pngjs": "7.0.0"
   }
 }
