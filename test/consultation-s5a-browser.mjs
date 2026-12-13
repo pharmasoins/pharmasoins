@@ -194,7 +194,9 @@ try {
   await register.locator('#r-address').fill('1234 Rue Sainte');
   await register.locator('#r-address-suggestions li').first().waitFor({ state: 'visible' });
   await register.locator('#r-address-suggestions li').first().click();
-  await register.waitForFunction(() => (document.getElementById('r-address')?.value ?? '').includes('1234 Rue Sainte-Catherine Ouest'));
+  await register.waitForFunction(() => (document.getElementById('r-address')?.value ?? '').includes('1234 Rue Sainte-Catherine Ouest')
+    && (document.getElementById('r-name')?.value ?? '') === 'Pharmacie Fictive Stub'
+    && /514\D*555\D*0199/.test(document.getElementById('r-phone')?.value ?? ''));
   assert.match(await register.locator('#r-address').inputValue(), /1234 Rue Sainte-Catherine Ouest, Montréal, QC H3G 1P1/);
   assert.equal(await register.locator('#r-name').inputValue(), 'Pharmacie Fictive Stub');
   assert.match(await register.locator('#r-phone').inputValue(), /514\D*555\D*0199/);
@@ -373,6 +375,8 @@ try {
   // Section 2 (Tech / ATP): #save-case-note reads "Ajouter" and saves plain text WITHOUT calling AI ingest.
   assert.equal((await signin.locator('#save-case-note').innerText()).trim(), 'Ajouter');
   assert.equal(await signin.locator('#tech-capture-dropzone').count(), 0);
+  await signin.locator('#ai-decision-card').waitFor({ state: 'visible' });
+  await signin.locator('#ai-claimability-box').waitFor({ state: 'visible' });
   const aiReqCountBeforeNote = signinAiRequests.length;
   await signin.locator('#case-note-input').fill('Patient signale céphalée légère au comptoir.');
   await signin.locator('#save-case-note').click();
