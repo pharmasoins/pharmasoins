@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 export const DEFAULT_AUTH_STORE_PATH = path.join(ROOT, 'data', 'mcp-auth.json');
 
-export const VALID_ROLES = Object.freeze(['reader', 'contributor']);
+export const VALID_ROLES = Object.freeze(['reader', 'contributor', 'admin']);
 export const DEFAULT_ACCESS_TOKEN_TTL_SEC = 86400; // 24 hours
 export const DEFAULT_REFRESH_TOKEN_TTL_MS = 90 * 86400 * 1000; // 90 days
 export const AUTH_CODE_TTL_MS = 5 * 60 * 1000; // 5 minutes
@@ -31,7 +31,9 @@ export function resolveAuthStorePath(explicitPath = null) {
 }
 
 export function scopeForRole(role) {
-  return role === 'contributor' ? 'mcp:read mcp:contribute' : 'mcp:read';
+  if (role === 'admin') return 'mcp:read mcp:contribute mcp:admin';
+  if (role === 'contributor') return 'mcp:read mcp:contribute';
+  return 'mcp:read';
 }
 
 export function normalizeInviteCode(code) {
@@ -770,15 +772,31 @@ export function createAuthStore({ storePath = null } = {}) {
 
   function rotateGrantToken(idOrLabel, { expiresIn = undefined } = {}) {
     return withStoreLock((store) => {
-      const target = resolveTargetInStore(store, idOrLabel, { preferredTypes: ['grant'] });
-      if (target.kind !== 'grant') {
-        throw new Error(`Expected a grant ID/label to rotate token; got invite ${target.record.id}`);
+      const target = resolveTargetInStore(store, idOrLabel, { preferredTypes: ['grant', 'invite'] });
+      const nowMs = Date.now();
+      const nowIso = new Date(nowMs).toISOString();
+
+      if (target.kind === 'invite') {
+        const inv = target.record;
+        if (inv.status === 'revoked') {
+          throw new Error(`Invite ${inv.id} is revoked and cannot be rotated.`);
+        }
+        if (inv.status === 'used' || inv.uses >= inv.maxUses) {
+          throw new Error(`Invite ${inv.id} has already been used and cannot be rotated.`);
+        }
+        const rawCode = formatInviteCode();
+        inv.codeHash = hashSecret(rawCode);
+        inv.codePrefix = `${rawCode.slice(0, 12)}…`;
+        if (expiresIn !== undefined) {
+          inv.expiresAt = computeExpiresAt(expiresIn, nowMs);
+        }
+        appendAudit(store, 'invite.rotate_code', inv.id, inv.label, `prefix=${inv.codePrefix}`);
+        return { kind: 'invite', invite: { ...inv }, code: rawCode };
       }
+
       if (target.record.status === 'revoked') {
         throw new Error(`Grant ${target.record.id} is revoked and cannot be rotated.`);
       }
-      const nowMs = Date.now();
-      const nowIso = new Date(nowMs).toISOString();
       let revokedCount = 0;
       for (const tok of store.tokens) {
         if (tok.grantId === target.record.id && tok.kind === 'personal' && !tok.revokedAt) {
@@ -806,7 +824,7 @@ export function createAuthStore({ storePath = null } = {}) {
       };
       store.tokens.push(tokenRecord);
       appendAudit(store, 'grant.rotate_token', target.record.id, target.record.label, `revoked=${revokedCount}`);
-      return { grant: { ...target.record }, token: rawToken, tokenRecord: { ...tokenRecord }, revokedCount };
+      return { kind: 'grant', grant: { ...target.record }, token: rawToken, tokenRecord: { ...tokenRecord }, revokedCount };
     });
   }
 
@@ -952,7 +970,7 @@ export function createAuthStore({ storePath = null } = {}) {
     const store = loadStore();
     const nowMs = Date.now();
     const grantsByStatus = { active: 0, paused: 0, expired: 0, revoked: 0 };
-    const grantsByRole = { reader: 0, contributor: 0 };
+    const grantsByRole = { reader: 0, contributor: 0, admin: 0 };
     for (const g of store.grants) {
       const s = effectiveGrantStatus(g, nowMs);
       grantsByStatus[s] = (grantsByStatus[s] || 0) + 1;
@@ -1283,6 +1301,42 @@ export function createAuthStore({ storePath = null } = {}) {
       }
       appendAudit(store, `batch.${action}`, null, tag || (expiredOnly ? 'expired' : 'ids'), `count=${summary.length}`);
       return { dryRun: false, action, count: summary.length, targets: summary };
+    });
+  }
+
+  function batchRotateInvites({ ids = [], tag = null, expiresIn = undefined, dryRun = false } = {}) {
+    const idSet = new Set((Array.isArray(ids) ? ids : []).map((s) => String(s).trim()).filter(Boolean));
+    const normTag = tag ? sanitizeTags([tag])[0] : null;
+    if (!idSet.size && !normTag) {
+      throw new Error('Specify --ids or --tag for batch invite rotation');
+    }
+    const nowMs = Date.now();
+    return withStoreLock((store, { skipSave }) => {
+      const matches = store.invites.filter((inv) => {
+        if (inv.status === 'revoked' || inv.status === 'used' || inv.uses >= inv.maxUses) return false;
+        const byId = idSet.size > 0 && (idSet.has(inv.id) || idSet.has(inv.label));
+        const byTag = Boolean(normTag && (inv.tags || []).includes(normTag));
+        return byId || byTag;
+      });
+      if (dryRun || matches.length === 0) {
+        skipSave();
+        return {
+          dryRun,
+          count: matches.length,
+          items: matches.map((inv) => ({ id: inv.id, label: inv.label, role: inv.role })),
+        };
+      }
+      const nextExpiresAt = expiresIn !== undefined ? computeExpiresAt(expiresIn, nowMs) : undefined;
+      const issued = [];
+      for (const inv of matches) {
+        const rawCode = formatInviteCode();
+        inv.codeHash = hashSecret(rawCode);
+        inv.codePrefix = `${rawCode.slice(0, 12)}…`;
+        if (nextExpiresAt !== undefined) inv.expiresAt = nextExpiresAt;
+        issued.push({ invite: { ...inv }, code: rawCode });
+      }
+      appendAudit(store, 'batch.rotate_invites', null, normTag || 'ids', `count=${issued.length}`);
+      return { dryRun: false, count: issued.length, items: issued };
     });
   }
 
@@ -1641,6 +1695,7 @@ export function createAuthStore({ storePath = null } = {}) {
     batchImport,
     batchSetRole,
     batchSetStatus,
+    batchRotateInvites,
     batchPrune,
     registerClient,
     getClient,

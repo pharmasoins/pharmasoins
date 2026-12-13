@@ -45,6 +45,15 @@ test('CSV helpers parse and quote cleanly and single/batch CLI operations manage
     assert.ok(inv.code.startsWith('PHS-INV-'));
     assert.equal(inv.invite.role, 'reader');
 
+    // Rename invite via `rename` and `update --label`
+    const renamedInv = JSON.parse((await execCli(['rename', inv.invite.id, 'dr-alice-renamed', '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(renamedInv.kind, 'invite');
+    assert.equal(renamedInv.record.label, 'dr-alice-renamed');
+    const updatedInv = JSON.parse((await execCli(['update', inv.invite.id, '--label', 'dr-alice-final', '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(updatedInv.record.label, 'dr-alice-final');
+    const inspectedInv = JSON.parse((await execCli(['inspect', inv.invite.id, '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(inspectedInv.record.label, 'dr-alice-final');
+
     const tok = JSON.parse((await execCli(['token', 'internal-agent', '--role', 'reader', '--rpm', '120', '--tag', 'cohort1', '--json'], { storePath, submissionsPath })).stdout);
     assert.ok(tok.token.startsWith('phs_tok_'));
     assert.equal(tok.grant.rateLimitPerMin, 120);
@@ -61,6 +70,12 @@ test('CSV helpers parse and quote cleanly and single/batch CLI operations manage
     const upd = JSON.parse((await execCli(['update', tok.grant.id, '--add-tag', 'vip', '--rpm', '240', '--json'], { storePath, submissionsPath })).stdout);
     assert.equal(upd.record.rateLimitPerMin, 240);
     assert.ok(upd.record.tags.includes('vip'));
+
+    const adminUp = JSON.parse((await execCli(['set-role', tok.grant.id, 'admin', '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(adminUp.record.role, 'admin');
+    const adminStatus = JSON.parse((await execCli(['status', '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(adminStatus.grantsByRole.admin, 1);
+    assert.equal((await execCli(['set-role', tok.grant.id, 'contributor', '--json'], { storePath, submissionsPath })).code, 0);
 
     // Pause / resume / rotate
     assert.equal((await execCli(['pause', tok.grant.id, '--json'], { storePath, submissionsPath })).code, 0);
@@ -81,6 +96,24 @@ test('CSV helpers parse and quote cleanly and single/batch CLI operations manage
     assert.equal(exportedRows.length, 3);
     assert.match(exportedRows[0].secret, /^PHS-INV-/);
 
+    // Single unused invite rotate + batch rotate --tag wave2 --out
+    const invRotated = JSON.parse((await execCli(['rotate', inv.invite.id, '--expires', '14d', '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(invRotated.kind, 'invite');
+    assert.match(invRotated.code, /^PHS-INV-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    assert.notEqual(invRotated.code, inv.code);
+    assert.equal(invRotated.invite.codePrefix, `${invRotated.code.slice(0, 12)}…`);
+
+    const rotatedCsvOut = path.join(dir, 'rotated-invites.csv');
+    const batchRotated = JSON.parse((await execCli([
+      'batch', 'rotate', '--tag', 'wave2', '--out', rotatedCsvOut, '--json',
+    ], { storePath, submissionsPath })).stdout);
+    assert.equal(batchRotated.count, 3);
+    assert.equal(fs.existsSync(rotatedCsvOut), true);
+    const rotatedRows = parseCsv(fs.readFileSync(rotatedCsvOut, 'utf8'));
+    assert.equal(rotatedRows.length, 3);
+    assert.match(rotatedRows[0].secret, /^PHS-INV-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    assert.notEqual(rotatedRows[0].secret, exportedRows[0].secret);
+
     // Batch import from CSV (dry-run then live tokens)
     const importCsv = [
       'label,role,expiresIn,rpm,tags',
@@ -99,6 +132,15 @@ test('CSV helpers parse and quote cleanly and single/batch CLI operations manage
     assert.equal(liveImp.dryRun, false);
     assert.equal(liveImp.count, 2);
     assert.ok(liveImp.items[0].token.startsWith('phs_tok_'));
+
+    // Non-JSON table output of `batch import --kind token` prints full 51-char phs_tok_... without truncation
+    const tableCsv = 'label,role,tags\npharm-table,reader,table-group\n';
+    const tableRes = await execCli(['batch', 'import', '--stdin', '--format', 'csv', '--kind', 'token'], {
+      storePath, submissionsPath, stdinText: tableCsv,
+    });
+    assert.equal(tableRes.code, 0);
+    assert.doesNotMatch(tableRes.stdout, /phs_tok_[A-Za-z0-9_-]*…/);
+    assert.match(tableRes.stdout, /phs_tok_[A-Za-z0-9_-]{43}/);
 
     // Batch set-role & batch pause/resume/revoke by tag
     const batchRole = JSON.parse((await execCli(['batch', 'set-role', '--tag', 'import-group', '--role', 'contributor', '--json'], { storePath, submissionsPath })).stdout);

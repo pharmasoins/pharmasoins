@@ -372,7 +372,7 @@ function buildAuthorizePage({ clientName, redirectUri, scope, flowToken, error =
     body: `
       <span class="badge">Pharmasoins MCP · OAuth 2.1 + PKCE</span>
       <h1>Autoriser l’accès MCP / Authorize MCP Access</h1>
-      <p class="sub">Entrez votre code d’invitation à usage unique pour connecter votre client IA au graphe de connaissances Pharmasoins.</p>
+      <p class="sub">Entrez votre code d’invitation à usage unique (PHS-INV-…) ou votre jeton personnel (phs_tok_…) pour connecter votre client IA au graphe de connaissances Pharmasoins.</p>
       <div class="box">
         <div><strong>Client / App :</strong> ${escapeHtml(clientName)}</div>
         <div><strong>Redirection :</strong> <code>${escapeHtml(redirectHost)}</code></div>
@@ -381,8 +381,8 @@ function buildAuthorizePage({ clientName, redirectUri, scope, flowToken, error =
       ${errorBox}
       <form method="POST" action="/oauth/authorize">
         <input type="hidden" name="flow_token" value="${escapeHtml(flowToken)}">
-        <label for="invite_code">Code d’invitation à usage unique / One-time invite code</label>
-        <input id="invite_code" name="invite_code" type="text" placeholder="PHS-INV-XXXX-XXXX-XXXX" autocomplete="off" autofocus required maxlength="80">
+        <label for="invite_code">Code d’invitation (PHS-INV-…) ou jeton personnel (phs_tok_…) / Invite code or personal token</label>
+        <input id="invite_code" name="invite_code" type="text" placeholder="PHS-INV-XXXX-XXXX-XXXX ou phs_tok_..." autocomplete="off" autofocus required maxlength="120">
         <button type="submit">Autoriser la connexion / Authorize</button>
       </form>
       <div class="box notice">
@@ -489,7 +489,7 @@ export function mountMcpOAuth(app, {
       resource: `${base}/mcp`,
       authorization_servers: [base],
       bearer_methods_supported: ['header'],
-      scopes_supported: ['mcp:read', 'mcp:contribute'],
+      scopes_supported: ['mcp:read', 'mcp:contribute', 'mcp:admin'],
       resource_name: 'Pharmasoins Clinical Knowledge MCP',
       resource_documentation: `${base}/oauth/access`,
     });
@@ -510,7 +510,7 @@ export function mountMcpOAuth(app, {
       grant_types_supported: ['authorization_code', 'refresh_token'],
       code_challenge_methods_supported: ['S256'],
       token_endpoint_auth_methods_supported: ['none', 'client_secret_post'],
-      scopes_supported: ['mcp:read', 'mcp:contribute'],
+      scopes_supported: ['mcp:read', 'mcp:contribute', 'mcp:admin'],
       service_documentation: `${base}/oauth/access`,
     });
   };
@@ -646,20 +646,38 @@ export function mountMcpOAuth(app, {
       }), { extraFormAction });
     }
 
-    const redeemed = store.redeemInvite({
-      code: body.invite_code,
-      mode: 'oauth',
-      clientId: flow.clientId,
-    });
-    if (!redeemed.ok) {
-      recordFailure(authFailures, key, AUTH_ATTEMPT_WINDOW_MS);
-      return sendHtml(res, 400, buildAuthorizePage({
-        clientName: flow.clientName,
-        redirectUri: flow.redirectUri,
-        scope: flow.scope,
-        flowToken: String(body.flow_token || ''),
-        error: redeemed.error,
-      }), { extraFormAction });
+    const rawCredential = String(body.invite_code || '').trim().replace(/^Bearer\s+/i, '').trim();
+    let authorizedGrant = null;
+    if (rawCredential.startsWith('phs_tok_')) {
+      const verified = store.verifyAccessToken(rawCredential, { touch: false });
+      if (!verified.ok || verified.tokenRecord?.kind !== 'personal') {
+        recordFailure(authFailures, key, AUTH_ATTEMPT_WINDOW_MS);
+        return sendHtml(res, 400, buildAuthorizePage({
+          clientName: flow.clientName,
+          redirectUri: flow.redirectUri,
+          scope: flow.scope,
+          flowToken: String(body.flow_token || ''),
+          error: 'Jeton personnel invalide, suspendu, expiré ou révoqué / Invalid, paused, expired, or revoked personal token.',
+        }), { extraFormAction });
+      }
+      authorizedGrant = verified.grant;
+    } else {
+      const redeemed = store.redeemInvite({
+        code: rawCredential,
+        mode: 'oauth',
+        clientId: flow.clientId,
+      });
+      if (!redeemed.ok) {
+        recordFailure(authFailures, key, AUTH_ATTEMPT_WINDOW_MS);
+        return sendHtml(res, 400, buildAuthorizePage({
+          clientName: flow.clientName,
+          redirectUri: flow.redirectUri,
+          scope: flow.scope,
+          flowToken: String(body.flow_token || ''),
+          error: redeemed.error,
+        }), { extraFormAction });
+      }
+      authorizedGrant = redeemed.grant;
     }
 
     const { code } = store.createAuthCode({
@@ -668,8 +686,8 @@ export function mountMcpOAuth(app, {
       codeChallenge: flow.codeChallenge,
       codeChallengeMethod: 'S256',
       resource: flow.resource,
-      scope: scopeForRole(redeemed.grant.role),
-      grantId: redeemed.grant.id,
+      scope: scopeForRole(authorizedGrant.role),
+      grantId: authorizedGrant.id,
     });
 
     const redirectTarget = new URL(flow.redirectUri);

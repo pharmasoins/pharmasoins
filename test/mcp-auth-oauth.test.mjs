@@ -430,3 +430,159 @@ test('resolvePublicBaseUrl ignores non-loopback IP Host headers and preserves ca
     'https://pharmasoins.ca',
   );
 });
+
+test('admin role unlocks all 34 read, contributor staging, and curator/owner tools live without server restart', async () => {
+  const dir = makeTempDir();
+  const authStorePath = path.join(dir, 'mcp-auth.json');
+  const submissionsPath = path.join(dir, 'mcp-submissions.json');
+  const store = createAuthStore({ storePath: authStorePath });
+  const { server, base } = await startServer({ publicRead: false, authStorePath, submissionsPath });
+
+  try {
+    const adminTok = store.createPersonalToken({ label: 'workstation-admin', role: 'reader' });
+    const before = await rpc(base, adminTok.token, 'tools/list');
+    assert.equal(before.status, 200);
+    assert.equal(before.parsed.result.tools.length, 28);
+
+    // Upgrade live to admin
+    store.setGrantRole(adminTok.grant.id, 'admin');
+
+    const after = await rpc(base, adminTok.token, 'tools/list');
+    assert.equal(after.status, 200);
+    const toolNames = after.parsed.result.tools.map((t) => t.name);
+    assert.equal(toolNames.length, 34);
+    for (const expected of [
+      'stage_source',
+      'list_pending_submissions',
+      'review_submission',
+      'submit_practice_note_draft',
+      'submit_contribution_proposal',
+      'my_submissions',
+    ]) {
+      assert.ok(toolNames.includes(expected), `missing tool: ${expected}`);
+    }
+
+    const info = JSON.parse((await rpc(base, adminTok.token, 'tools/call', { name: 'graph_info', arguments: {} })).parsed.result.content[0].text);
+    assert.equal(info.role, 'admin');
+    assert.equal(info.access, 'admin-curator');
+
+    // Admin can stage a de-identified draft and approve it (reviewer defaults to grant label)
+    const draft = JSON.parse((await rpc(base, adminTok.token, 'tools/call', {
+      name: 'submit_practice_note_draft',
+      arguments: {
+        topic: 'documentation',
+        title: 'Note test admin',
+        scenario: 'Scénario clinique dépersonnalisé soumis par rôle admin.',
+        practicalTakeaway: 'Validation explicite au dossier avant réclamation RAMQ.',
+        consent: true,
+        noPatientData: true,
+      },
+    })).parsed.result.content[0].text);
+    assert.equal(draft.ok, true);
+    assert.equal(draft.status, 'pending-curation');
+
+    const approved = JSON.parse((await rpc(base, adminTok.token, 'tools/call', {
+      name: 'review_submission',
+      arguments: { submissionId: draft.submissionId, decision: 'approve', curatorNote: 'Admin verified' },
+    })).parsed.result.content[0].text);
+    assert.equal(approved.status, 'approved');
+    assert.equal(approved.review.reviewer, 'workstation-admin');
+    assert.equal(approved.review.curatorNote, 'Admin verified');
+
+    // Bearer header parsing tolerates copied whitespace and duplicate Bearer prefix, rejects multi-arg/empty
+    for (const headerVal of [`Bearer  ${adminTok.token}  `, `Bearer Bearer ${adminTok.token}`]) {
+      const okRes = await fetch(`${base}/mcp`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          authorization: headerVal,
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }),
+      });
+      assert.equal(okRes.status, 200);
+    }
+    for (const badHeader of [`Bearer ${adminTok.token} extra`, 'Bearer   ']) {
+      const badRes = await fetch(`${base}/mcp`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          authorization: badHeader,
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/list', params: {} }),
+      });
+      assert.equal(badRes.status, 401);
+    }
+
+    // OAuth /oauth/authorize also accepts an active personal phs_tok_... token (with optional Bearer prefix/spaces)
+    const dcrRes = await fetch(`${base}/oauth/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        client_name: 'T3 Code Admin',
+        redirect_uris: ['http://127.0.0.1:43210/callback'],
+      }),
+    });
+    assert.equal(dcrRes.status, 201);
+    const adminClient = await dcrRes.json();
+    const verifier = 'v'.repeat(50);
+    const challenge = createHash('sha256').update(verifier).digest('base64url');
+    const authUrl = new URL(`${base}/oauth/authorize`);
+    authUrl.searchParams.set('response_type', 'code');
+    authUrl.searchParams.set('client_id', adminClient.client_id);
+    authUrl.searchParams.set('redirect_uri', 'http://127.0.0.1:43210/callback');
+    authUrl.searchParams.set('code_challenge', challenge);
+    authUrl.searchParams.set('code_challenge_method', 'S256');
+    authUrl.searchParams.set('state', 'adm-state');
+
+    const getAuth = await fetch(authUrl);
+    assert.equal(getAuth.status, 200);
+    const csrfCookie = (getAuth.headers.get('set-cookie') || '').split(';')[0];
+    const authHtml = await getAuth.text();
+    const flowTok = authHtml.match(/name="flow_token" value="([^"]+)"/)?.[1];
+    assert.ok(flowTok);
+
+    // Invalid personal token returns 400
+    const badTokAuth = await fetch(`${base}/oauth/authorize`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: csrfCookie },
+      body: new URLSearchParams({ flow_token: flowTok, invite_code: 'phs_tok_not_valid_123' }),
+      redirect: 'manual',
+    });
+    assert.equal(badTokAuth.status, 400);
+
+    // Valid admin personal token authorizes PKCE code and yields 34-tool admin OAuth access token
+    const okTokAuth = await fetch(`${base}/oauth/authorize`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: csrfCookie },
+      body: new URLSearchParams({ flow_token: flowTok, invite_code: `  Bearer ${adminTok.token}  ` }),
+      redirect: 'manual',
+    });
+    assert.equal(okTokAuth.status, 302);
+    const oauthCode = new URL(okTokAuth.headers.get('location')).searchParams.get('code');
+    assert.ok(oauthCode);
+
+    const oauthTokRes = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        code: oauthCode,
+        client_id: adminClient.client_id,
+        redirect_uri: 'http://127.0.0.1:43210/callback',
+        code_verifier: verifier,
+      }),
+    });
+    assert.equal(oauthTokRes.status, 200);
+    const oauthTok = await oauthTokRes.json();
+    assert.equal(oauthTok.scope, 'mcp:read mcp:contribute mcp:admin');
+    const oauthInfo = JSON.parse((await rpc(base, oauthTok.access_token, 'tools/call', { name: 'graph_info', arguments: {} })).parsed.result.content[0].text);
+    assert.equal(oauthInfo.role, 'admin');
+    assert.equal(oauthInfo.access, 'admin-curator');
+    assert.equal(oauthInfo.tools.length, 34);
+  } finally {
+    await stopServer(server);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

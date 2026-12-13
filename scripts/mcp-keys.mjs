@@ -67,7 +67,9 @@ function relativeTime(iso) {
 }
 
 function roleBadge(role, c) {
-  return role === 'contributor' ? c.magenta('[CONTRIBUTOR]') : c.cyan('[READER]');
+  if (role === 'admin') return c.yellow('[ADMIN]');
+  if (role === 'contributor') return c.magenta('[CONTRIBUTOR]');
+  return c.cyan('[READER]');
 }
 
 function statusBadge(status, c) {
@@ -98,13 +100,14 @@ function drawBox(title, lines, c, width = 72) {
 function drawTable(columns, rows, c) {
   const widths = columns.map((col, idx) => {
     const cellMax = rows.reduce((m, r) => Math.max(m, visLen(r[idx] ?? '')), 0);
-    return Math.min(col.max || 40, Math.max(col.label.length, cellMax));
+    const natural = Math.max(col.label.length, cellMax);
+    return col.noTruncate ? natural : Math.min(col.max || 40, natural);
   });
   const header = columns.map((col, i) => c.bold(padRight(col.label, widths[i]))).join('  ');
   const rule = c.dim(widths.map((w) => '─'.repeat(w)).join('  '));
-  const body = rows.map((row) => columns.map((_col, i) => {
+  const body = rows.map((row) => columns.map((col, i) => {
     const raw = String(row[i] ?? '');
-    const clipped = visLen(raw) > widths[i] && stripAnsi(raw) === raw ? truncate(raw, widths[i]) : raw;
+    const clipped = !col.noTruncate && visLen(raw) > widths[i] && stripAnsi(raw) === raw ? truncate(raw, widths[i]) : raw;
     return padRight(clipped, widths[i]);
   }).join('  '));
   return [header, rule, ...body].join('\n');
@@ -268,22 +271,24 @@ ${c.cyan('Single User / Invite Commands:')}
   list [--type all|grants|invites] [--role ...]     Filter & list grants/invites
        [--status active|paused|revoked|expired|used] [--tag t] [--search q]
   inspect <id-or-label>                             Full detail, tokens, and audit trail
-  invite <label> [--role reader|contributor]        Mint one-time invite code (OAuth or Bearer)
+  invite <label> [--role reader|contributor|admin]  Mint one-time invite code (OAuth or Bearer)
          [--expires 7d] [--max-uses 1] [--grant-expires 90d|never] [--rpm 60] [--tag a,b] [--note "..."]
-  token <label> [--role reader|contributor]         Mint direct personal Bearer token
+  token <label> [--role reader|contributor|admin]   Mint direct personal Bearer token
         [--expires 90d|never] [--rpm 60] [--tag a,b] [--note "..."]
-  set-role <id-or-label> <reader|contributor>       Change permissions on the fly (zero restart)
+  set-role <id-or-label> <reader|contributor|admin> Change permissions on the fly (zero restart)
+  rename <id-or-label> <new-label>                  Rename a grant or invite label
   update <id-or-label> [--label ...] [--role ...]   Update label, role, expiry, RPM, tags, notes
          [--expires ...] [--rpm N|default] [--add-tag x] [--remove-tag y] [--note "..."]
   pause <id-or-label>                               Temporarily suspend a grant
   resume <id-or-label>                              Re-enable a paused grant
-  rotate <id-or-label> [--expires 90d]              Revoke old personal token & issue new one
+  rotate <id-or-label> [--expires 90d]              Revoke old personal token or unused invite code & issue a new one
   revoke <id-or-label> [--reason "..."]             Permanently revoke invite or grant + all tokens
   remove <id-or-label> [--force]                    Delete record from store
 
 ${c.cyan('Batch Operations:')}
   batch invite --count <N> --prefix <name> [...] [--out file.csv|file.json]
   batch import <file.csv|file.json> [--kind invite|token] [--dry-run] [--out issued.csv]
+  batch rotate (--ids id1,id2 | --tag <t>) [--expires 7d] [--dry-run] [--out file.csv|file.json]
   batch set-role (--ids id1,id2 | --tag <t> | --all-active) --role <r> [--dry-run]
   batch pause (--ids id1,id2 | --tag <t>) [--dry-run]
   batch resume (--ids id1,id2 | --tag <t>) [--dry-run]
@@ -330,6 +335,58 @@ function forwardOverSsh(argv, flags) {
     stdinPayload = fs.readFileSync(localFile, 'utf8');
     const ext = path.extname(localFile).toLowerCase() === '.csv' ? 'csv' : 'json';
     forwarded = ['batch', 'import', '--stdin', '--format', ext, ...forwarded.slice(3)];
+  }
+
+  // If `--out <localPath>` is passed on a remote batch command, save the exported CSV/JSON locally.
+  const localOut = forwarded[0] === 'batch' && ['invite', 'import', 'rotate'].includes(forwarded[1]) && flags.out && !flags['dry-run']
+    ? String(flags.out)
+    : null;
+  if (localOut) {
+    const stripped = [];
+    for (let i = 0; i < forwarded.length; i += 1) {
+      const a = forwarded[i];
+      if (a === '--out' && i + 1 < forwarded.length) {
+        i += 1;
+        continue;
+      }
+      if (a.startsWith('--out=')) continue;
+      stripped.push(a);
+    }
+    if (!stripped.includes('--json')) stripped.push('--json');
+    const cmd = `cd ${shellEscapePosix(remoteDir)} && node scripts/mcp-keys.mjs ${stripped.map(shellEscapePosix).join(' ')}`;
+    const res = spawnSync('ssh', [host, cmd], { input: stdinPayload, encoding: 'utf8' });
+    if (res.status !== 0) {
+      if (res.stderr) process.stderr.write(res.stderr);
+      if (res.stdout) process.stdout.write(res.stdout);
+      return res.status ?? 1;
+    }
+    const parsed = JSON.parse(res.stdout);
+    const items = parsed.items || [];
+    const writtenTo = writeBatchOutput(localOut, items);
+    if (flags.json) {
+      process.stdout.write(`${JSON.stringify({ ...parsed, writtenTo }, null, 2)}\n`);
+      return 0;
+    }
+    const c = makeTheme(Boolean(process.stdout.isTTY) && !flags['no-color'] && !process.env.NO_COLOR);
+    process.stdout.write(`${c.green('✓')} Saved ${items.length} item(s) locally -> ${writtenTo}\n`);
+    if (items.length) {
+      process.stdout.write(`${drawTable(
+        [
+          { label: 'ID', max: 14 },
+          { label: 'LABEL', max: 22 },
+          { label: 'ROLE', max: 15 },
+          { label: 'SECRET (SHOWN ONCE)', noTruncate: true },
+        ],
+        items.map((item) => [
+          item.id || item.invite?.id || item.grant?.id || '',
+          item.label || item.invite?.label || item.grant?.label || '',
+          roleBadge(item.role || item.invite?.role || item.grant?.role || 'reader', c),
+          item.code || item.token || '',
+        ]),
+        c,
+      )}\n`);
+    }
+    return 0;
   }
 
   const cmd = `cd ${shellEscapePosix(remoteDir)} && node scripts/mcp-keys.mjs ${forwarded.map(shellEscapePosix).join(' ')}`;
@@ -412,7 +469,7 @@ export async function runCli(argv, {
       if (flags.json) return outJson(payload);
       stdout(drawBox('Pharmasoins MCP Access Dashboard', [
         `${c.bold('Store file:')}      ${summary.storePath} ${summary.exists ? c.green('(ready)') : c.dim('(not initialized yet)')}`,
-        `${c.bold('Active Grants:')}   ${c.green(String(summary.grantsByStatus.active))}  (${c.cyan(`reader: ${summary.grantsByRole.reader}`)}, ${c.magenta(`contributor: ${summary.grantsByRole.contributor}`)})`,
+        `${c.bold('Active Grants:')}   ${c.green(String(summary.grantsByStatus.active))}  (${c.cyan(`reader: ${summary.grantsByRole.reader}`)}, ${c.magenta(`contributor: ${summary.grantsByRole.contributor}`)}, ${c.yellow(`admin: ${summary.grantsByRole.admin || 0}`)})`,
         `${c.bold('Paused / Revoked:')} ${c.yellow(String(summary.grantsByStatus.paused))} paused · ${c.red(String(summary.grantsByStatus.revoked))} revoked · ${c.dim(String(summary.grantsByStatus.expired))} expired`,
         `${c.bold('One-Time Invites:')} ${c.green(String(summary.invitesByStatus.active))} active · ${c.blue(String(summary.invitesByStatus.used))} used · ${c.red(String(summary.invitesByStatus.revoked))} revoked`,
         `${c.bold('Active Tokens:')}   ${summary.activeTokens} (personal + OAuth) · ${summary.oauthClients} OAuth clients`,
@@ -506,6 +563,9 @@ export async function runCli(argv, {
         `${c.bold('Tags:')}      ${(r.tags || []).join(', ') || c.dim('(none)')}`,
         ...(r.notes ? [`${c.bold('Notes:')}     ${r.notes}`] : []),
         ...(r.revokeReason ? [`${c.bold('Revoke Reason:')} ${r.revokeReason}`] : []),
+        ...(info.kind === 'invite' && r.effectiveStatus !== 'used' && r.effectiveStatus !== 'revoked'
+          ? [c.dim(`Full code is SHA-256 hashed on disk (shown once). Run "rotate ${r.id}" or "batch rotate --tag ..." to issue a new code.`)]
+          : []),
       ];
       stdout(drawBox(`Inspect ${r.id}`, lines, c));
       if (info.tokens?.length) {
@@ -538,7 +598,7 @@ export async function runCli(argv, {
 
     if (cmd === 'invite') {
       const label = positionals[1] || flags.label;
-      if (!label) throw new Error('Usage: invite <label> [--role reader|contributor] [--expires 7d] [--max-uses 1]');
+      if (!label) throw new Error('Usage: invite <label> [--role reader|contributor|admin] [--expires 7d] [--max-uses 1]');
       const out = store.createInvite({
         label,
         role: flags.role || 'reader',
@@ -555,7 +615,7 @@ export async function runCli(argv, {
         `${c.bold('Label:')}       ${out.invite.label}`,
         `${c.bold('Role:')}        ${roleBadge(out.invite.role, c)} · Uses: ${out.invite.maxUses}`,
         `${c.bold('Expires:')}     ${out.invite.expiresAt || 'never'} (${relativeTime(out.invite.expiresAt)})`,
-        `${c.bold('Invite Code:')} ${c.bgTeal(` ${out.code} `)}`,
+        `${c.bold('Invite Code:')} ${c.bgTeal(out.code)}`,
         '',
         c.bold('Share with invited user:'),
         `  • ChatGPT / Claude.ai Web: connect to ${c.cyan(mcpUrl)} and enter the code`,
@@ -566,7 +626,7 @@ export async function runCli(argv, {
 
     if (cmd === 'token') {
       const label = positionals[1] || flags.label;
-      if (!label) throw new Error('Usage: token <label> [--role reader|contributor] [--expires 90d|never]');
+      if (!label) throw new Error('Usage: token <label> [--role reader|contributor|admin] [--expires 90d|never]');
       const out = store.createPersonalToken({
         label,
         role: flags.role || 'reader',
@@ -580,7 +640,7 @@ export async function runCli(argv, {
         `${c.bold('Grant ID:')} ${out.grant.id} · ${c.bold('Token ID:')} ${out.tokenRecord.id}`,
         `${c.bold('Label:')}    ${out.grant.label} · ${c.bold('Role:')} ${roleBadge(out.grant.role, c)}`,
         `${c.bold('Expires:')}  ${out.grant.expiresAt || 'never'}`,
-        `${c.bold('Token:')}    ${c.bgTeal(` ${out.token} `)}`,
+        `${c.bold('Token:')}    ${c.bgTeal(out.token)}`,
         '',
         c.dim(`claude mcp add --transport http --header "Authorization: Bearer ${out.token}" pharmasoins ${mcpUrl}`),
       ], c));
@@ -590,10 +650,20 @@ export async function runCli(argv, {
     if (cmd === 'set-role') {
       const target = positionals[1];
       const role = positionals[2] || flags.role;
-      if (!target || !role) throw new Error('Usage: set-role <id-or-label> <reader|contributor>');
+      if (!target || !role) throw new Error('Usage: set-role <id-or-label> <reader|contributor|admin>');
       const out = store.setGrantRole(target, role);
       if (flags.json) return outJson(out);
       stdout(`${c.green('✓')} Updated ${out.kind} ${c.bold(out.record.id)} ("${out.record.label}") role: ${out.previousRole} -> ${roleBadge(out.record.role, c)} ${c.dim('(active immediately)')}`);
+      return 0;
+    }
+
+    if (cmd === 'rename') {
+      const target = positionals[1];
+      const newLabel = positionals[2] || flags.label;
+      if (!target || !newLabel) throw new Error('Usage: rename <id-or-label> <new-label>');
+      const out = store.updateGrant(target, { label: newLabel });
+      if (flags.json) return outJson(out);
+      stdout(`${c.green('✓')} Renamed ${out.kind} ${c.bold(out.record.id)} -> "${out.record.label}"`);
       return 0;
     }
 
@@ -637,10 +707,18 @@ export async function runCli(argv, {
       if (!target) throw new Error('Usage: rotate <id-or-label> [--expires 90d|never]');
       const out = store.rotateGrantToken(target, { expiresIn: flags.expires });
       if (flags.json) return outJson(out);
+      if (out.kind === 'invite') {
+        stdout(drawBox('INVITE CODE ROTATED (SHOWN ONCE)', [
+          `${c.bold('Invite ID:')}   ${out.invite.id} ("${out.invite.label}") · ${roleBadge(out.invite.role, c)}`,
+          `${c.bold('Expires:')}     ${out.invite.expiresAt || 'never'} (${relativeTime(out.invite.expiresAt)})`,
+          `${c.bold('New Code:')}    ${c.bgTeal(out.code)}`,
+        ], c));
+        return 0;
+      }
       stdout(drawBox('PERSONAL TOKEN ROTATED (SHOWN ONCE)', [
         `${c.bold('Grant ID:')} ${out.grant.id} ("${out.grant.label}") · ${roleBadge(out.grant.role, c)}`,
         `${c.bold('Revoked old personal tokens:')} ${out.revokedCount}`,
-        `${c.bold('New Token:')} ${c.bgTeal(` ${out.token} `)}`,
+        `${c.bold('New Token:')} ${c.bgTeal(out.token)}`,
       ], c));
       return 0;
     }
@@ -668,7 +746,7 @@ export async function runCli(argv, {
       if (sub === 'invite') {
         const count = Number(flags.count);
         const prefix = flags.prefix || positionals[2] || 'invite';
-        if (!Number.isInteger(count) || count < 1) throw new Error('Usage: batch invite --count <N> --prefix <name> [--role reader|contributor]');
+        if (!Number.isInteger(count) || count < 1) throw new Error('Usage: batch invite --count <N> --prefix <name> [--role reader|contributor|admin]');
         const issued = store.batchCreateInvites({
           count,
           prefix,
@@ -691,7 +769,7 @@ export async function runCli(argv, {
             { label: 'ID', max: 14 },
             { label: 'LABEL', max: 22 },
             { label: 'ROLE', max: 15 },
-            { label: 'INVITE CODE', max: 26 },
+            { label: 'INVITE CODE', noTruncate: true },
             { label: 'EXPIRES', max: 12 },
           ],
           issued.map((item) => [
@@ -736,7 +814,7 @@ export async function runCli(argv, {
               { label: 'ID', max: 14 },
               { label: 'LABEL', max: 22 },
               { label: 'ROLE', max: 15 },
-              { label: 'SECRET (SHOWN ONCE)', max: 44 },
+              { label: 'SECRET (SHOWN ONCE)', noTruncate: true },
             ],
             result.items.map((item) => [item.id, item.label, roleBadge(item.role, c), item.code || item.token || '']),
             c,
@@ -745,9 +823,44 @@ export async function runCli(argv, {
         return 0;
       }
 
+      if (sub === 'rotate') {
+        const result = store.batchRotateInvites({
+          ids: flags.ids ? String(flags.ids).split(',') : [],
+          tag: flags.tag || null,
+          expiresIn: flags.expires,
+          dryRun: Boolean(flags['dry-run']),
+        });
+        let writtenTo = null;
+        if (!result.dryRun && flags.out) {
+          writtenTo = writeBatchOutput(flags.out, result.items);
+        }
+        if (flags.json) return outJson({ ...result, writtenTo });
+        stdout(`${c.green('✓')} ${result.dryRun ? '[DRY-RUN] ' : ''}Rotated ${result.count} unused invite(s)${writtenTo ? ` -> ${writtenTo}` : ''}:`);
+        if (!result.dryRun && result.items.length) {
+          stdout(drawTable(
+            [
+              { label: 'ID', max: 14 },
+              { label: 'LABEL', max: 22 },
+              { label: 'ROLE', max: 15 },
+              { label: 'NEW INVITE CODE', noTruncate: true },
+              { label: 'EXPIRES', max: 12 },
+            ],
+            result.items.map((item) => [
+              item.invite.id,
+              item.invite.label,
+              roleBadge(item.invite.role, c),
+              item.code,
+              item.invite.expiresAt ? relativeTime(item.invite.expiresAt) : 'never',
+            ]),
+            c,
+          ));
+        }
+        return 0;
+      }
+
       if (sub === 'set-role') {
         const role = flags.role || positionals[2];
-        if (!role) throw new Error('Usage: batch set-role (--ids id1,id2 | --tag t | --all-active) --role <reader|contributor>');
+        if (!role) throw new Error('Usage: batch set-role (--ids id1,id2 | --tag t | --all-active) --role <reader|contributor|admin>');
         const result = store.batchSetRole({
           ids: flags.ids ? String(flags.ids).split(',') : [],
           tag: flags.tag || null,
@@ -952,20 +1065,21 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
   };
 
   const execAction = (subArgs, localFn) => (remoteExec ? remoteExec(subArgs) : localFn());
+  const pauseToRead = () => rl.question(c.dim('\nPress Enter to return to menu...'));
 
   try {
     while (true) {
       const summary = execAction(['status'], () => ({ ...store.getSummary(), queue: subStore.getQueueCounts() }));
       stdout('');
       stdout(drawBox(`Pharmasoins MCP Access Manager ${sshHost ? `(SSH: ${sshHost})` : '(Local)'}`, [
-        `Active grants: ${c.green(String(summary.grantsByStatus.active))} (${summary.grantsByRole.reader} reader, ${summary.grantsByRole.contributor} contributor) · Active invites: ${c.green(String(summary.invitesByStatus.active))}`,
+        `Active grants: ${c.green(String(summary.grantsByStatus.active))} (${summary.grantsByRole.reader} reader, ${summary.grantsByRole.contributor} contributor, ${summary.grantsByRole.admin || 0} admin) · Active invites: ${c.green(String(summary.invitesByStatus.active))}`,
         `Curator queue: ${c.yellow(String(summary.queue['pending-curation']))} pending · Store: ${summary.storePath}`,
       ], c));
       stdout([
         `  ${c.bold('1.')} List grants & invites`,
         `  ${c.bold('2.')} Create one-time invite code`,
         `  ${c.bold('3.')} Create personal Bearer token`,
-        `  ${c.bold('4.')} Change role / permissions on the fly (reader <-> contributor, RPM, expiry)`,
+        `  ${c.bold('4.')} Edit grant or invite (rename label, role, expiry, RPM, tags, notes)`,
         `  ${c.bold('5.')} Pause / Resume / Rotate / Revoke / Remove a grant or invite`,
         `  ${c.bold('6.')} Batch actions (mint N invites, bulk role change, prune)`,
         `  ${c.bold('7.')} Curator queue (review & approve/reject contributor drafts)`,
@@ -1002,7 +1116,7 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
           }
         } else if (choice === '2') {
           const label = await ask('Label (e.g. colleague-name)');
-          const role = await ask('Role (reader/contributor)', 'reader');
+          const role = await ask('Role (reader/contributor/admin)', 'reader');
           const expires = await ask('Invite expiry (e.g. 7d, 24h, never)', '7d');
           const grantExpires = await ask('Issued grant expiry (e.g. 90d, never)', 'never');
           const maxUses = await ask('Max uses', '1');
@@ -1023,12 +1137,13 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
           }));
           stdout(drawBox('ONE-TIME INVITE CODE', [
             `ID: ${out.invite.id} · Label: ${out.invite.label} · ${roleBadge(out.invite.role, c)}`,
-            `Code: ${c.bgTeal(` ${out.code} `)}`,
+            `Code: ${c.bgTeal(out.code)}`,
             `Connect at ${baseUrl}/mcp (OAuth) or redeem at ${baseUrl}/oauth/access`,
           ], c));
+          await pauseToRead();
         } else if (choice === '3') {
           const label = await ask('Label');
-          const role = await ask('Role (reader/contributor)', 'reader');
+          const role = await ask('Role (reader/contributor/admin)', 'reader');
           const expires = await ask('Expiry (e.g. 90d, never)', 'never');
           const rpm = await ask('Rate limit RPM (or default)', 'default');
           const args = ['token', label, '--role', role, '--expires', expires];
@@ -1041,19 +1156,42 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
           }));
           stdout(drawBox('PERSONAL BEARER TOKEN (SHOWN ONCE)', [
             `Grant: ${out.grant.id} · Label: ${out.grant.label} · ${roleBadge(out.grant.role, c)}`,
-            `Token: ${c.bgTeal(` ${out.token} `)}`,
+            `Token: ${c.bgTeal(out.token)}`,
           ], c));
+          await pauseToRead();
         } else if (choice === '4') {
           const target = await ask('Grant or Invite ID / exact label');
-          const role = await ask(`New role (${VALID_ROLES.join('/')})`, 'contributor');
-          const rpm = await ask('Rate limit RPM (leave blank to keep, or number / default)', '');
-          const args = ['update', target, '--role', role];
+          const label = await ask('New label (Enter to keep)', '');
+          const role = await ask(`New role (${VALID_ROLES.join('/')}, Enter to keep)`, '');
+          const expires = await ask('New expiry (e.g. 7d, 90d, never, Enter to keep)', '');
+          const rpm = await ask('Rate limit RPM (number, "default", or Enter to keep)', '');
+          const addTagsRaw = await ask('Add tag(s) (comma-separated, Enter to skip)', '');
+          const removeTagsRaw = await ask('Remove tag(s) (comma-separated, Enter to skip)', '');
+          const notes = await ask('Notes (Enter to keep)', '');
+          const addTags = addTagsRaw ? addTagsRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+          const removeTags = removeTagsRaw ? removeTagsRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+          if (!label && !role && !expires && !rpm && !addTags.length && !removeTags.length && !notes) {
+            stdout(c.dim('No changes requested.'));
+            continue;
+          }
+          const args = ['update', target];
+          if (label) args.push('--label', label);
+          if (role) args.push('--role', role);
+          if (expires) args.push('--expires', expires);
           if (rpm) args.push('--rpm', rpm);
+          for (const t of addTags) args.push('--add-tag', t);
+          for (const t of removeTags) args.push('--remove-tag', t);
+          if (notes) args.push('--note', notes);
           const out = execAction(args, () => store.updateGrant(target, {
-            role,
+            ...(label ? { label } : {}),
+            ...(role ? { role } : {}),
+            ...(expires ? { expiresIn: expires } : {}),
             ...(rpm ? { rateLimitPerMin: rpm } : {}),
+            addTags,
+            removeTags,
+            ...(notes ? { notes } : {}),
           }));
-          stdout(`${c.green('✓')} Updated ${out.record.id} ("${out.record.label}") -> ${roleBadge(out.record.role, c)}`);
+          stdout(`${c.green('✓')} Updated ${out.kind} ${c.bold(out.record.id)} ("${out.record.label}"): ${out.changes.join(', ') || 'no changes'}`);
         } else if (choice === '5') {
           const op = await ask('Action (pause/resume/rotate/revoke/remove)', 'revoke');
           const target = await ask('Grant or Invite ID / exact label');
@@ -1072,7 +1210,12 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
             stdout(`${c.green('●')} Resumed ${res.id}`);
           } else if (op === 'rotate') {
             const res = execAction(['rotate', target], () => store.rotateGrantToken(target));
-            stdout(drawBox('NEW ROTATED TOKEN', [`Grant: ${res.grant.id}`, `Token: ${c.bgTeal(` ${res.token} `)}`], c));
+            if (res.kind === 'invite') {
+              stdout(drawBox('NEW ROTATED INVITE CODE', [`Invite: ${res.invite.id} ("${res.invite.label}")`, `Code: ${c.bgTeal(res.code)}`], c));
+            } else {
+              stdout(drawBox('NEW ROTATED TOKEN', [`Grant: ${res.grant.id}`, `Token: ${c.bgTeal(res.token)}`], c));
+            }
+            await pauseToRead();
           } else if (op === 'revoke') {
             const reason = await ask('Reason (optional)', '');
             const args = ['revoke', target, ...(reason ? ['--reason', reason] : [])];
@@ -1085,21 +1228,50 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
             stdout(`${c.green('✓')} Removed ${res.removedId}`);
           }
         } else if (choice === '6') {
-          const sub = await ask('Batch action (invite/set-role/prune)', 'invite');
+          const sub = await ask('Batch action (invite/rotate/set-role/prune)', 'invite');
           if (sub === 'invite') {
             const count = await ask('How many invites (1..200)', '5');
             const prefix = await ask('Label prefix', 'pilot');
-            const role = await ask('Role (reader/contributor)', 'reader');
+            const role = await ask('Role (reader/contributor/admin)', 'reader');
             const tag = await ask('Tag (e.g. wave1)', 'batch');
             const out = execAction(['batch', 'invite', '--count', count, '--prefix', prefix, '--role', role, '--tag', tag], () => ({
               items: store.batchCreateInvites({ count: Number(count), prefix, role, tags: [tag] }),
             }));
-            for (const item of out.items) {
-              stdout(`  ${item.invite.id}  ${item.invite.label}  ${c.cyan(item.code)}`);
+            stdout(drawBox('BATCH INVITE CODES (SHOWN ONCE)', out.items.map(
+              (item) => `${item.invite.id}  ${item.invite.label}  ${c.cyan(item.code)}`,
+            ), c));
+            const outFile = await ask('Save full codes to local CSV/JSON file (e.g. invites.csv, Enter to skip)', '');
+            if (outFile) {
+              const saved = writeBatchOutput(outFile, out.items);
+              stdout(`${c.green('✓')} Saved ${out.items.length} code(s) to ${saved}`);
             }
+            await pauseToRead();
+          } else if (sub === 'rotate') {
+            const tag = await ask('Target tag (leave blank to specify IDs)', 'batch');
+            const ids = tag ? '' : await ask('Comma-separated Invite IDs or labels', '');
+            const expires = await ask('New expiry (e.g. 7d, 24h, never, or Enter to keep)', '');
+            const args = ['batch', 'rotate', ...(tag ? ['--tag', tag] : ['--ids', ids]), ...(expires ? ['--expires', expires] : [])];
+            const out = execAction(args, () => store.batchRotateInvites({
+              tag: tag || null,
+              ids: ids ? ids.split(',') : [],
+              ...(expires ? { expiresIn: expires } : {}),
+            }));
+            if (!out.items?.length) {
+              stdout(c.dim('No matching unused invites found.'));
+            } else {
+              stdout(drawBox('ROTATED INVITE CODES (SHOWN ONCE)', out.items.map(
+                (item) => `${item.invite.id}  ${item.invite.label}  ${c.cyan(item.code)}`,
+              ), c));
+              const outFile = await ask('Save full codes to local CSV/JSON file (e.g. rotated.csv, Enter to skip)', '');
+              if (outFile) {
+                const saved = writeBatchOutput(outFile, out.items);
+                stdout(`${c.green('✓')} Saved ${out.items.length} code(s) to ${saved}`);
+              }
+            }
+            await pauseToRead();
           } else if (sub === 'set-role') {
             const tag = await ask('Target tag');
-            const role = await ask('New role (reader/contributor)', 'contributor');
+            const role = await ask('New role (reader/contributor/admin)', 'contributor');
             const out = execAction(['batch', 'set-role', '--tag', tag, '--role', role], () => store.batchSetRole({ tag, role }));
             stdout(`${c.green('✓')} Updated ${out.count} target(s).`);
           } else if (sub === 'prune') {

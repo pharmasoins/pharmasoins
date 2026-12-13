@@ -113,8 +113,8 @@ function sameToken(presented, expected = READER_TOKEN) {
 }
 
 function bearer(req) {
-  const header = req.headers.authorization || "";
-  const match = /^Bearer\s+(\S+)$/i.exec(header);
+  const header = String(req.headers.authorization || "").trim();
+  const match = /^(?:Bearer\s+)+(\S+)$/i.exec(header);
   return match ? match[1] : "";
 }
 
@@ -240,7 +240,11 @@ function mountTools(server, {
   baseUrl = PUBLIC_URL,
 } = {}) {
   const exposedTools = owner
-    ? [...READ_TOOLS, ...(submissionsStore ? OWNER_CURATOR_TOOLS : ["stage_source"])]
+    ? [
+      ...READ_TOOLS,
+      ...(submissionsStore ? OWNER_CURATOR_TOOLS : ["stage_source"]),
+      ...(contributor && submissionsStore && grant ? CONTRIBUTOR_TOOLS : []),
+    ]
     : (contributor && submissionsStore ? [...READ_TOOLS, ...CONTRIBUTOR_TOOLS] : READ_TOOLS);
   const localizedInput = z.union([
     z.string().min(2).max(1100),
@@ -368,14 +372,14 @@ function mountTools(server, {
           id: input.submissionId,
           decision: input.decision,
           curatorNote: input.curatorNote || "",
-          reviewer: input.reviewer || "owner",
+          reviewer: input.reviewer || grant?.label || "owner",
           addToPack: false,
         }));
       } finally { release(); }
     });
   }
 
-  if (contributor && !owner && submissionsStore && grant) {
+  if (contributor && submissionsStore && grant) {
     server.registerTool("submit_practice_note_draft", {
       description: "Contributor staging tool only. Submit a strictly de-identified anecdotal pharmacist field-note draft into the owner's local curation queue. Never writes directly to DKG SWM and rejects any PHI, social URLs, or chat headers.",
       inputSchema: {
@@ -776,6 +780,15 @@ function authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore = null, pub
   let role = "public-reader";
   let grant = null;
   let rateLimitPerMin = null;
+  const log401 = (reason) => {
+    const trimmed = String(rawAuth || "").trim();
+    const shape = !trimmed
+      ? "none"
+      : (/^Bearer\s+/i.test(trimmed)
+        ? `bearer(parts=${trimmed.split(/\s+/).length},tokLen=${token.length})`
+        : `non-bearer(len=${trimmed.length})`);
+    console.warn(`[mcp] 401 ${req.method} ${req.path} auth=${shape} reason=${reason}`);
+  };
 
   if (rawAuth) {
     if (sameToken(token, ownerTok)) {
@@ -790,10 +803,12 @@ function authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore = null, pub
       if (verified.ok) {
         grant = verified.grant;
         role = verified.role;
-        contributor = verified.role === "contributor";
-        access = contributor ? "contributor-staging" : "reader";
+        owner = verified.role === "admin";
+        contributor = verified.role === "contributor" || verified.role === "admin";
+        access = owner ? "admin-curator" : (contributor ? "contributor-staging" : "reader");
         rateLimitPerMin = verified.rateLimitPerMin ?? null;
       } else {
+        log401(verified.reason || "invalid");
         res.set("WWW-Authenticate", buildWwwAuthenticate(baseUrl, {
           error: "invalid_token",
           description: verified.reason || "Token invalid, paused, expired, or revoked",
@@ -802,11 +817,13 @@ function authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore = null, pub
         return null;
       }
     } else {
+      log401("no-auth-store");
       res.set("WWW-Authenticate", buildWwwAuthenticate(baseUrl, { error: "invalid_token" }));
       res.status(401).json({ error: "invalid bearer token" });
       return null;
     }
   } else if (!allowPublicRead) {
+    log401("no-auth-header");
     res.set("WWW-Authenticate", buildWwwAuthenticate(baseUrl, { scope: "mcp:read" }));
     res.status(401).json({ error: "reader token required" });
     return null;
