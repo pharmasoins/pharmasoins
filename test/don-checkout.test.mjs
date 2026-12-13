@@ -174,6 +174,21 @@ test('POST /api/donate/checkout enforces origin, creates one-time and monthly St
   });
   assert.equal(badOrigin.status, 403);
 
+  const badFetchSite = await onRequest({
+    request: new Request('https://pharmasoins.ca/api/donate/checkout', {
+      method: 'POST',
+      headers: {
+        origin: 'https://pharmasoins.ca',
+        'sec-fetch-site': 'cross-site',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ amount: 10, frequency: 'one_time' }),
+    }),
+    env: { PUBLIC_ORIGIN: 'https://pharmasoins.ca', STRIPE_SECRET_KEY: 'sk_test_mock_123456' },
+  });
+  assert.equal(badFetchSite.status, 403);
+  assert.deepEqual(await badFetchSite.json(), { ok: false, code: 'origin-refused' });
+
   let captured = null;
   const mockFetch = async (url, init) => {
     captured = { url, init };
@@ -220,7 +235,7 @@ test('POST /api/donate/checkout enforces origin, creates one-time and monthly St
   assert.equal(monthlyRes.status, 200);
   const monthlyParams = new URLSearchParams(captured.init.body);
   assert.equal(monthlyParams.get('mode'), 'subscription');
-  assert.equal(monthlyParams.get('submit_type'), 'donate');
+  assert.equal(monthlyParams.get('submit_type'), null);
   assert.equal(monthlyParams.get('locale'), 'en');
   assert.equal(monthlyParams.get('line_items[0][price_data][unit_amount]'), '500');
   assert.equal(monthlyParams.get('line_items[0][price_data][recurring][interval]'), 'month');

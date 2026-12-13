@@ -223,7 +223,7 @@ test('remote-vault-core enforces zero-knowledge, security guards, lockout, and F
       };
       const env = {
         PUBLIC_ORIGIN: 'https://pharmasoins.ca',
-        REMOTE_VAULT_PEPPER: 'test-pepper',
+        REMOTE_VAULT_PEPPER: 'test-pepper-0123456789abcdef0123456789',
         RESEND_API_KEY: 're_remote_vault_test_key',
         REMOTE_VAULT_ALLOW_DEV_CODE: 'true',
       };
@@ -463,7 +463,7 @@ test('remote-vault never leaks dev codes off-loopback, does not enumerate emails
 
   const env = {
     PUBLIC_ORIGIN: publicOrigin,
-    REMOTE_VAULT_PEPPER: 'guard-pepper',
+    REMOTE_VAULT_PEPPER: 'guard-pepper-0123456789abcdef012345678',
     REMOTE_VAULT_ALLOW_DEV_CODE: 'true',
   };
   const store = createMemoryRemoteVaultStore();
@@ -1700,4 +1700,54 @@ test('dev OTP codes are limited to explicit local development and fail closed in
     { REMOTE_VAULT_ALLOW_DEV_CODE: 'true' },
     new Request('http://127.0.0.1:8788/api/remote-vault/enroll/start', { headers: { host: 'pharmasoins.ca' } }),
   ), false);
+});
+
+test('WO-4: production remote-vault routes fail closed without a 32+ char pepper while loopback and fixtures stay enabled', async () => {
+  resetPagesRateLimits();
+  const store = createMemoryRemoteVaultStore();
+  const publicOrigin = 'https://pharmasoins.ca';
+  const routes = [
+    ['/enroll/start', { email: 'pepper@pharmasoins.example', vaultId: 'a'.repeat(32) }],
+    ['/enroll/complete', { email: 'pepper@pharmasoins.example', vaultId: 'a'.repeat(32), code: '123456' }],
+    ['/auth-params', { email: 'pepper@pharmasoins.example' }],
+    ['/login', { email: 'pepper@pharmasoins.example', clientAuthKey: 'dummy' }],
+  ];
+
+  for (const prodEnv of [{ PUBLIC_ORIGIN: publicOrigin }, { PUBLIC_ORIGIN: publicOrigin, REMOTE_VAULT_PEPPER: 'x'.repeat(31) }]) {
+    const statusRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/status`), prodEnv, { store });
+    assert.equal(statusRes.status, 200);
+    for (const [sub, payload] of routes) {
+      const res = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault${sub}`, {
+        method: 'POST',
+        headers: { origin: publicOrigin, 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      }), prodEnv, { store });
+      assert.equal(res.status, 503, `${sub} must fail closed`);
+      assert.deepEqual(await res.json(), { ok: false, code: 'remote-vault-pepper-missing' });
+    }
+  }
+
+  const loopbackRes = await handleRemoteVaultRequest(new Request('http://127.0.0.1:8796/api/remote-vault/auth-params', {
+    method: 'POST',
+    headers: { origin: 'http://127.0.0.1:8796', 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'pepper@pharmasoins.example' }),
+  }), {}, { store });
+  assert.equal(loopbackRes.status, 200);
+  assert.equal((await loopbackRes.json()).ok, true);
+
+  const fixtureRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/auth-params`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'pepper@pharmasoins.example' }),
+  }), { PUBLIC_ORIGIN: publicOrigin, CONSULTATION_PHARMACY_MODE: 'isolated-fixtures' }, { store });
+  assert.equal(fixtureRes.status, 200);
+  assert.equal((await fixtureRes.json()).ok, true);
+
+  const prodOkRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/auth-params`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'pepper@pharmasoins.example' }),
+  }), { PUBLIC_ORIGIN: publicOrigin, REMOTE_VAULT_PEPPER: 'p'.repeat(32) }, { store });
+  assert.equal(prodOkRes.status, 200);
+  assert.equal((await prodOkRes.json()).ok, true);
 });

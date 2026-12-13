@@ -323,7 +323,26 @@ test('negative intolerance tokens classify as ok and translated overlays keep th
     assert.equal(byLabel.get('Allergies').children[1].textContent, 'Penicillin');
     assert.equal(byLabel.get('Intolerances').children[1].textContent, 'No known intolerance');
     assert.equal(all.some((n) => n.textContent === 'Original reason in English'), true);
-    assert.equal(all.some((n) => n.className === 'summary-translation-badge' && /Translated from: fr/.test(n.textContent)), true);
+    assert.equal(all.some((n) => n.className === 'summary-translation-badge' && /Translated from: French/.test(n.textContent)), true);
+
+    const ptHost = makeNode('div');
+    renderPharmacistSummary(ptHost, {
+      identity: { allergies: 'None' },
+      answers: { reason: 'Motivo original' },
+    }, definition, {
+      caseCode: 'PS-0001-0003',
+      age: 40,
+      locale: 'en',
+      translated: {
+        sourceLocale: 'pt',
+        targetLocale: 'en',
+        motif: 'Original reason in English',
+      },
+    });
+    assert.equal(
+      walk(ptHost).some((n) => n.className === 'summary-translation-badge' && /Translated from: pt/.test(n.textContent)),
+      true,
+    );
 
     const details = all.find((n) => n.tag === 'details' && n.className === 'translation-original');
     assert.ok(details, 'collapsible original text block');

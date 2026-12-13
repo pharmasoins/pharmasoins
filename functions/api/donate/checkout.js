@@ -120,7 +120,9 @@ export async function createStripeCheckoutSession(
 
   const params = new URLSearchParams();
   params.set('mode', mode);
-  params.set('submit_type', 'donate');
+  if (mode === 'payment') {
+    params.set('submit_type', 'donate');
+  }
   params.set('locale', locale === 'en' ? 'en' : 'fr-CA');
   params.set('line_items[0][quantity]', '1');
   params.set('line_items[0][price_data][currency]', 'cad');
@@ -176,7 +178,8 @@ export async function onRequest({ request, env }, fetchImpl = fetch) {
   }
 
   const origin = publicOriginOf(env);
-  if (request.headers.get('origin') !== origin) {
+  const fetchSite = request.headers.get('sec-fetch-site');
+  if (request.headers.get('origin') !== origin || (fetchSite && fetchSite !== 'same-origin')) {
     return json(403, { ok: false, code: 'origin-refused' });
   }
 

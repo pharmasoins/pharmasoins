@@ -310,29 +310,23 @@ export function apiJson(status, payload, extraHeaders = {}) {
   });
 }
 
-export async function readBoundedJsonWithSize(request, limit, { optional = false } = {}) {
-  const len = Number(request.headers.get('content-length') ?? 0);
+export async function readBoundedBytes(request, limit) {
+  const len = Number(request.headers?.get?.('content-length') ?? 0);
   if (Number.isFinite(len) && len > limit) throw new Error('body-too-large');
-  if (!request.body) {
-    if (optional) return { data: {}, byteLength: 0 };
-    throw new Error('body-invalid');
-  }
+  if (!request.body) throw new Error('body-invalid');
   const reader = request.body.getReader();
   const chunks = [];
   let total = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    total += value.byteLength;
+    const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+    total += chunk.byteLength;
     if (total > limit) {
       try { await reader.cancel(); } catch { /* ignore */ }
       throw new Error('body-too-large');
     }
-    chunks.push(value);
-  }
-  if (!total) {
-    if (optional) return { data: {}, byteLength: 0 };
-    throw new Error('body-invalid');
+    chunks.push(chunk);
   }
   const buf = new Uint8Array(total);
   let off = 0;
@@ -340,8 +334,23 @@ export async function readBoundedJsonWithSize(request, limit, { optional = false
     buf.set(c, off);
     off += c.byteLength;
   }
+  return buf;
+}
+
+export async function readBoundedJsonWithSize(request, limit, { optional = false } = {}) {
+  const len = Number(request.headers?.get?.('content-length') ?? 0);
+  if (Number.isFinite(len) && len > limit) throw new Error('body-too-large');
+  if (!request.body) {
+    if (optional) return { data: {}, byteLength: 0 };
+    throw new Error('body-invalid');
+  }
+  const buf = await readBoundedBytes(request, limit);
+  if (!buf.byteLength) {
+    if (optional) return { data: {}, byteLength: 0 };
+    throw new Error('body-invalid');
+  }
   return {
     data: JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buf)),
-    byteLength: total,
+    byteLength: buf.byteLength,
   };
 }

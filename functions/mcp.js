@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: proxies /mcp to the private MCP host when the owner configures
 // MCP_ORIGIN. Without it (or while that host is offline) the endpoint answers 503 instead of
 // looking like a working source service.
-import { API_SECURITY_HEADERS } from '../cloudflare/worker/pages-guard.mjs';
+import { API_SECURITY_HEADERS, readBoundedBytes } from '../cloudflare/worker/pages-guard.mjs';
 
 const FORWARDED = ['authorization', 'content-type', 'accept', 'mcp-session-id', 'mcp-protocol-version'];
 // Matches Pages `_headers` and the relay Worker's SECURITY_HEADERS.
@@ -21,29 +21,6 @@ const jsonError = (status, code, message, extraHeaders = {}) => new Response(
     },
   },
 );
-
-async function readBoundedBytes(request, limit) {
-  const declared = Number(request.headers.get('content-length') ?? 0);
-  if (Number.isFinite(declared) && declared > limit) throw new Error('body-too-large');
-  if (!request.body) throw new Error('body-invalid');
-  const reader = request.body.getReader();
-  const chunks = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > limit) {
-      try { await reader.cancel(); } catch { /* ignore */ }
-      throw new Error('body-too-large');
-    }
-    chunks.push(value);
-  }
-  const buf = new Uint8Array(total);
-  let off = 0;
-  for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
-  return buf;
-}
 
 const unavailable = () => new Response(JSON.stringify({ ok: false, code: 'mcp-unavailable' }), {
   status: 503,

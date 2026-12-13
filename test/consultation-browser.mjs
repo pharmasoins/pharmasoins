@@ -512,6 +512,18 @@ try {
   desktop.page.on('request', (request) => {
     if (request.url().includes('/submit')) submitRequests.push(request.url());
   });
+  check('privacy consent checkbox starts unchecked on legacy patient form',
+    (await desktop.page.isChecked('#patient-privacy-consent')) === false);
+  check('legacy patient form exposes clickable RPRP mailto and 811/911 notice',
+    (await desktop.page.getAttribute('#patient-privacy-consent-rights a', 'href')) === 'mailto:confidentialite@pharmasoins.ca'
+      && /811/.test(await desktop.page.textContent('#patient-privacy-consent-remote') ?? '')
+      && /911/.test(await desktop.page.textContent('#patient-privacy-consent-remote') ?? ''));
+  await desktop.page.click('#submit');
+  await desktop.page.waitForSelector('#patient-privacy-consent-error:not(.hidden)');
+  check('unchecked privacy consent blocks submission without sending network request',
+    submitRequests.length === 0
+      && (await desktop.page.textContent('#patient-privacy-consent-error') ?? '').length > 5);
+  await desktop.page.check('#patient-privacy-consent');
   await desktop.page.evaluate(() => {
     const button = document.querySelector('#submit');
     button.click();
@@ -552,6 +564,7 @@ try {
   await goStage(hostile.page, 3);
   await hostile.page.fill('#private-fullName', 'Patient Hostile Fictif');
   await hostile.page.selectOption('#pharmacy', PHARMACY);
+  await hostile.page.check('#patient-privacy-consent');
   await hostile.page.click('#submit');
   await hostile.page.waitForSelector('#submitted-panel:not(.hidden)');
   const hostileHref = await hostile.page.getAttribute('#print-link', 'href');
@@ -1220,6 +1233,7 @@ try {
   await goStage(calendarPatient.page, 3);
   await calendarPatient.page.fill('#private-fullName', 'Patient Fictif Calendrier');
   await calendarPatient.page.selectOption('#pharmacy', PHARMACY);
+  await calendarPatient.page.check('#patient-privacy-consent');
   await calendarPatient.page.click('#submit');
   await calendarPatient.page.waitForSelector('#submitted-panel:not(.hidden)');
   await calendarPatient.page.waitForSelector('#slot-list li button');

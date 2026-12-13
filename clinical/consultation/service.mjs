@@ -9,7 +9,7 @@ import {
   LOCALES, isLocale, normalizeEmail, normalizePrivateAnswers, normalizeConsultationAnswers,
   buildSummary, presenceFlags, STATUSES, CASE_KINDS, FORM_VERSIONS, NEW_RX_FORM_VERSION,
   questionsFor, normalizeAnswersFor, buildNewRxSummary, normalizeFinalComment, missingQuestionsFor,
-  FOLLOW_UP_PRIORITIES,
+  FOLLOW_UP_PRIORITIES, normalizePrivacyConsent,
 } from './schema.mjs';
 import { buildPrivateMatchers, redactPrivate as redactPrivateValue } from './privacy.mjs';
 import {
@@ -279,7 +279,7 @@ function normalizeConsent(value, { at = null, channel = null } = {}) {
   if (value === undefined || value === null) return { ok: true, value: null };
   if (typeof value !== 'object' || Array.isArray(value)) return { ok: false, code: 'invalid-consent' };
   for (const key of Object.keys(value)) {
-    if (!CONSENT_KEYS.includes(key) && key !== 'consentedAt' && key !== 'channel') {
+    if (!CONSENT_KEYS.includes(key) && key !== 'consentedAt' && key !== 'channel' && key !== 'privacyConsent') {
       return { ok: false, code: 'invalid-consent' };
     }
   }
@@ -289,6 +289,8 @@ function normalizeConsent(value, { at = null, channel = null } = {}) {
   if (value.channel !== undefined && value.channel !== null && !CHANNELS.includes(value.channel)) {
     return { ok: false, code: 'invalid-consent' };
   }
+  const privacy = normalizePrivacyConsent(value.privacyConsent);
+  if (!privacy.ok) return { ok: false, code: 'invalid-consent' };
   const consentedAt = at ?? asTimestamp(value.consentedAt);
   if (!consentedAt) return { ok: false, code: 'invalid-consent' };
   return {
@@ -299,6 +301,7 @@ function normalizeConsent(value, { at = null, channel = null } = {}) {
       deidentifiedAiHelp: value.deidentifiedAiHelp === true,
       consentedAt,
       channel: CHANNELS.includes(value.channel) ? value.channel : (CHANNELS.includes(channel) ? channel : null),
+      ...(privacy.privacyConsent ? { privacyConsent: privacy.privacyConsent } : {}),
     },
   };
 }
@@ -1435,7 +1438,7 @@ export function createConsultationService({
 
   function submitConsultation({
     accountId, consultationId, revision, pharmacyId, publicAnswers, privateAnswers, submissionId,
-    finalComment, consentDetails,
+    finalComment, consentDetails, privacyConsent,
   } = {}) {
     if (!Number.isInteger(revision) || revision < 0) return fail('invalid-revision');
     if (!isSubmissionId(submissionId)) return fail('invalid-submission');
@@ -1444,6 +1447,8 @@ export function createConsultationService({
     // this case and never implied by the submission.
     const consentLayer = normalizeConsent(consentDetails, { at: stamp() });
     if (!consentLayer.ok) return fail(consentLayer.code);
+    const privacyLayer = normalizePrivacyConsent(privacyConsent);
+    if (!privacyLayer.ok) return fail(privacyLayer.code);
     // The form version is read before normalization because the rules differ; the transaction below
     // re-checks ownership, revision and status, so this read is never the authorization.
     const preview = store.getConsultationForAccount(accountId, String(consultationId ?? ''));
@@ -1505,10 +1510,22 @@ export function createConsultationService({
       store.linkRamq({
         consultationId: current.id, pharmacyId: pharmacy.id, privateAnswers: privateLayer.answers, at,
       });
-      if (consentLayer.value) {
+      if (consentLayer.value || privacyLayer.privacyConsent) {
+        const mergedConsent = consentLayer.value
+          ? { ...consentLayer.value, channel: consentLayer.value.channel ?? current.channel }
+          : {
+              collection: true,
+              recordRetention: true,
+              deidentifiedAiHelp: true,
+              consentedAt: at,
+              channel: current.channel,
+            };
+        if (privacyLayer.privacyConsent) {
+          mergedConsent.privacyConsent = privacyLayer.privacyConsent;
+        }
         store.updateConsultationMeta({
           id: current.id, pharmacyId: pharmacy.id, at,
-          consentJson: JSON.stringify({ ...consentLayer.value, channel: consentLayer.value.channel ?? current.channel }),
+          consentJson: JSON.stringify(mergedConsent),
         });
       }
       store.addNotification({

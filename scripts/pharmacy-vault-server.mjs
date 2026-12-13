@@ -76,8 +76,10 @@ const LEGACY_REDIRECTS = {
   '/intake.html': '/formulaire',
   '/register': '/inscription',
   '/register.html': '/inscription',
-  '/staff': '/equipe',
-  '/staff.html': '/equipe',
+  '/staff': '/professionnel',
+  '/staff.html': '/professionnel',
+  '/equipe': '/professionnel',
+  '/equipe.html': '/professionnel',
   '/invite': '/invitation',
   '/invite.html': '/invitation',
   '/soutenir': '/don',
@@ -331,7 +333,7 @@ function isValidSameOrigin(req, expectedScheme, validHost, { requireOrigin = fal
   }
 }
 
-const STAFF_COOKIE_PATHS = new Set(['/tableau', '/connexion', '/inscription', '/equipe', '/invitation']);
+const STAFF_COOKIE_PATHS = new Set(['/tableau', '/connexion', '/inscription', '/professionnel', '/equipe', '/invitation']);
 
 export async function startVaultServer(rawOptions = {}) {
   const opts = {

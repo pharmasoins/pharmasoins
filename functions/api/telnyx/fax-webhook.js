@@ -4,7 +4,7 @@
 // `${telnyx-timestamp}|${rawBody}`) and enforces a strict zero-PHI contract: phone numbers,
 // media URLs, client_state and document contents are never read, logged or echoed.
 
-import { apiJson, sha256Hex, takeDurableRateLimit } from '../../../cloudflare/worker/pages-guard.mjs';
+import { apiJson, readBoundedBytes, sha256Hex, takeDurableRateLimit } from '../../../cloudflare/worker/pages-guard.mjs';
 
 const MAX_REPLAY_ENTRIES = 5000;
 const seenFaxEvents = new Map();
@@ -181,19 +181,14 @@ export const onRequest = async ({ request, env, nowSec } = {}) => {
     return apiJson(503, { ok: false, code: 'webhook-not-configured' });
   }
 
-  const declaredLen = Number(request.headers?.get('content-length'));
-  if (Number.isFinite(declaredLen) && declaredLen > MAX_BODY_BYTES) {
-    return apiJson(413, { ok: false, code: 'payload-too-large' });
-  }
-
   let rawBytes;
   try {
-    rawBytes = new Uint8Array(await request.arrayBuffer());
-  } catch {
+    rawBytes = await readBoundedBytes(request, MAX_BODY_BYTES);
+  } catch (err) {
+    if (err?.message === 'body-too-large') {
+      return apiJson(413, { ok: false, code: 'payload-too-large' });
+    }
     return apiJson(400, { ok: false, code: 'payload-invalid' });
-  }
-  if (rawBytes.byteLength > MAX_BODY_BYTES) {
-    return apiJson(413, { ok: false, code: 'payload-too-large' });
   }
 
   const checkNowSec = Number.isFinite(nowSec) ? nowSec : Math.floor(Date.now() / 1000);
@@ -229,7 +224,7 @@ export const onRequest = async ({ request, env, nowSec } = {}) => {
   const db = env?.RATE_LIMIT_DB || env?.REMOTE_VAULT_DB || env?.CONSULTATION_DB;
   let duplicate = false;
   let usedDurable = false;
-  if (typeof env?.RL?.limit === 'function' || typeof db?.prepare === 'function') {
+  if (typeof db?.prepare === 'function') {
     const check = await takeDurableRateLimit(env, 'telnyx-fax-evt', replayKey, {
       limit: 1,
       windowMs: (MAX_TIMESTAMP_DRIFT_SEC + 60) * 1000,
