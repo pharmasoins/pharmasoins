@@ -9629,7 +9629,16 @@ function bindDashboardOnce() {
       list.append(row);
     }
   };
+  const cancelAssistedAiQuestions = () => {
+    if (assistedAiTimer) {
+      globalThis.clearTimeout?.(assistedAiTimer);
+      assistedAiTimer = null;
+    }
+    assistedAiSeq += 1;
+  };
   const loadAssistedAiQuestions = async () => {
+    const assistedDlg = $('assisted-dialog');
+    if (assistedDlg && !assistedDlg.open && !assistedDlg.hasAttribute?.('open')) return;
     if (typeof fetch !== 'function' && typeof handoffFetch !== 'function') return;
     const motif = ($('assisted-reason')?.value ?? '').trim();
     const intent = $('assisted-intent')?.value || 'consultation';
@@ -9844,14 +9853,23 @@ function bindDashboardOnce() {
   $('assisted-reason')?.addEventListener('input', () => {
     markTableauFieldInvalid($('assisted-reason'), false);
     if (assistedAiTimer) globalThis.clearTimeout?.(assistedAiTimer);
-    assistedAiTimer = globalThis.setTimeout?.(() => { void loadAssistedAiQuestions(); }, 450);
+    assistedAiTimer = globalThis.setTimeout?.(() => {
+      assistedAiTimer = null;
+      void loadAssistedAiQuestions();
+    }, 450);
   });
   for (const id of ['assisted-first-name', 'assisted-last-name', 'assisted-dob', 'assisted-consent']) {
     $(id)?.addEventListener(id === 'assisted-consent' ? 'change' : 'input', () => markTableauFieldInvalid($(id), false));
   }
   $('assisted-product')?.addEventListener('input', syncAssistedProductFollowUp);
-  $('assisted-close')?.addEventListener('click', () => showModal($('assisted-dialog'), false));
-  $('assisted-cancel')?.addEventListener('click', () => showModal($('assisted-dialog'), false));
+  $('assisted-close')?.addEventListener('click', () => {
+    cancelAssistedAiQuestions();
+    showModal($('assisted-dialog'), false);
+  });
+  $('assisted-cancel')?.addEventListener('click', () => {
+    cancelAssistedAiQuestions();
+    showModal($('assisted-dialog'), false);
+  });
   $('assisted-none-all')?.addEventListener('click', () => {
     for (const item of document.querySelectorAll('#assisted-triage-grid .collecte-item, #assisted-lifestyle-grid .collecte-item')) {
       if (item.hidden) continue;
@@ -9988,6 +10006,7 @@ function bindDashboardOnce() {
 
     const assistedIntent = $('assisted-intent')?.value || 'consultation';
     answers.category = assistedAiCategory(assistedIntent);
+    cancelAssistedAiQuestions();
     const reply = await api('pharmacy-case-create', {
       ...(firstName ? { firstName } : {}),
       ...(lastName ? { lastName } : {}),
