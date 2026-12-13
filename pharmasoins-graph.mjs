@@ -17,6 +17,10 @@ const evidenceIndexCache = new Map();
 const drugRefIndexCache = new Map();
 const travelDestIndexCache = new Map();
 const piqVaccineIndexCache = new Map();
+const practiceNotesIndexCache = new Map();
+
+export const PRACTICE_NOTES_SUBGRAPH_NAME = "practice-notes";
+export const PRACTICE_NOTES_WARNING = "Human-curated anecdotal peer field notes from the isolated `practice-notes` sub-graph (`unverified-anecdote`). These notes provide supplementary practical context only and NEVER constitute official RAMQ billing adjudication or OPQ/INESSS clinical authority. A licensed Quebec pharmacist must verify applicability against current official sources.";
 
 export function clearPharmasoinsGraphCache() {
   protocolIndexCache.clear();
@@ -29,6 +33,7 @@ export function clearPharmasoinsGraphCache() {
   drugRefIndexCache.clear();
   travelDestIndexCache.clear();
   piqVaccineIndexCache.clear();
+  practiceNotesIndexCache.clear();
 }
 
 export function isSafePublicHttpsUrl(raw) {
@@ -69,6 +74,7 @@ const EVIDENCE_BASE_PREFIX = "https://pharmasoins.ca/ka/evidence/";
 const DRUG_REF_BASE_PREFIX = "https://pharmasoins.ca/ka/drug-ref/";
 const TRAVEL_DEST_BASE_PREFIX = "https://pharmasoins.ca/ka/travel-dest/";
 const PIQ_VACCINE_BASE_PREFIX = "https://pharmasoins.ca/ka/piq-vaccines/";
+const PRACTICE_NOTES_BASE_PREFIX = "https://pharmasoins.ca/ka/practice-notes/";
 const BILLING_SCHEDULE_ID = "quebec-pharmacy-fee-schedule";
 const GUIDELINE_SECTIONS = new Set([
   "all",
@@ -199,6 +205,9 @@ const CLINICAL_SYNONYMS = [
   ["imvamune", "mpox", "variole"],
   ["tuberculine", "tct", "tubersol", "bcg"],
   ["immunoglobuline", "immunoglobulines", "hbig", "varig", "rig", "tig"],
+  ["triglycerides", "hypertriglyceridemie", "tg", "bilan lipidique", "pancreatite", "hba1c"],
+  ["spotting", "norethindrone", "movisse", "lolo", "slynd", "nextstellis"],
+  ["gad-7", "gad7", "phq-9", "phq9"],
 ];
 
 const STOPWORDS = new Set([
@@ -254,12 +263,13 @@ function extractBindings(payload) {
   return Array.isArray(rows) ? rows : [];
 }
 
-async function runSwmQuery(sparql, { graphId, request = dkgRequest, timeoutMs = 15000 } = {}) {
+async function runSwmQuery(sparql, { graphId, subGraphName, request = dkgRequest, timeoutMs = 15000 } = {}) {
   const targetGraph = graphId || pharmasoinsGraphId();
   const payload = await request("POST", "/api/query", {
     sparql,
     contextGraphId: targetGraph,
     view: "shared-working-memory",
+    ...(subGraphName ? { subGraphName } : {}),
   }, { timeoutMs });
   return extractBindings(payload);
 }
@@ -271,8 +281,8 @@ function chooseLocalized(map, language = "fr") {
   return map[preferred] || map[fallback] || map.und;
 }
 
-function setLocalized(target, key, raw, language = "fr") {
-  const val = sanitizeSwmText(decodeBinding(raw), 800);
+function setLocalized(target, key, raw, language = "fr", maxLen = 800) {
+  const val = sanitizeSwmText(decodeBinding(raw), maxLen);
   if (val === undefined) return;
   const lang = bindingLang(raw) || "und";
   if (!target._loc) target._loc = {};
@@ -3416,6 +3426,299 @@ export async function lookupPiqVaccine({
   };
 }
 
+const VALID_PRACTICE_NOTE_TOPICS = new Set([
+  "billing-edge-case",
+  "claimability-cumulation",
+  "scope-of-practice",
+  "clinical-triage",
+  "chronic-care-pec",
+  "lab-ordering",
+  "documentation",
+]);
+const VALID_PRACTICE_NOTE_SIGNALS = new Set([
+  "reported-billable",
+  "reported-non-billable",
+  "context-dependent",
+  "clinical-scope-only",
+]);
+const VALID_PRACTICE_NOTE_CONSENSUS = new Set([
+  "consensus",
+  "mixed",
+  "debated",
+  "single-report",
+]);
+
+async function fetchPracticeNotesIndex({
+  graphId,
+  subGraphName = PRACTICE_NOTES_SUBGRAPH_NAME,
+  language = "fr",
+  request = dkgRequest,
+} = {}) {
+  const targetGraph = graphId || pharmasoinsGraphId();
+  const cacheKey = `${targetGraph}|${subGraphName}|${language}`;
+  if (request === dkgRequest) {
+    const hit = practiceNotesIndexCache.get(cacheKey);
+    if (hit && hit.expiresAt > Date.now()) return hit.data;
+  }
+
+  const [rows, multiRows] = await Promise.all([
+    runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?note ?id ?packId ?topic ?observedDate ?consensusLevel ?claimabilitySignal ?officialRuleAlignment ?evidenceTier ?verificationStatus ?curationMode WHERE {
+  ?note a ps:PracticeNote ;
+    dcterms:identifier ?id .
+  OPTIONAL { ?note ps:packId ?packId }
+  OPTIONAL { ?note ps:topic ?topic }
+  OPTIONAL { ?note ps:observedDate ?observedDate }
+  OPTIONAL { ?note ps:consensusLevel ?consensusLevel }
+  OPTIONAL { ?note ps:claimabilitySignal ?claimabilitySignal }
+  OPTIONAL { ?note ps:officialRuleAlignment ?officialRuleAlignment }
+  OPTIONAL { ?note ps:evidenceTier ?evidenceTier }
+  OPTIONAL { ?note ps:verificationStatus ?verificationStatus }
+  OPTIONAL { ?note ps:curationMode ?curationMode }
+} LIMIT 500`,
+      { graphId: targetGraph, subGraphName, request },
+    ),
+    runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?note ?prop ?val WHERE {
+  VALUES ?prop {
+    <http://purl.org/dc/terms/title>
+    <http://www.w3.org/2000/01/rdf-schema#label>
+    <${PHARMASOINS_ONTOLOGY}scenario>
+    <${PHARMASOINS_ONTOLOGY}practicalTakeaway>
+    <${PHARMASOINS_ONTOLOGY}officialCrossCheck>
+    <${PHARMASOINS_ONTOLOGY}caveat>
+    <${PHARMASOINS_ONTOLOGY}billingRule>
+    <${PHARMASOINS_ONTOLOGY}relatedBillingActId>
+    <${PHARMASOINS_ONTOLOGY}relatedActivityId>
+    <${PHARMASOINS_ONTOLOGY}relatedDecisionTreeId>
+    <${PHARMASOINS_ONTOLOGY}relatedProtocolId>
+    <${PHARMASOINS_ONTOLOGY}relatedGuidelineId>
+    <${PHARMASOINS_ONTOLOGY}condition>
+    <${PHARMASOINS_ONTOLOGY}medicationInn>
+    <${PHARMASOINS_ONTOLOGY}keyword>
+  }
+  ?note a ps:PracticeNote ; ?prop ?val .
+} LIMIT 5000`,
+      { graphId: targetGraph, subGraphName, request },
+    ).catch(() => []),
+  ]);
+
+  const byNote = new Map();
+  for (const row of rows) {
+    const uri = decodeBinding(row.note);
+    const id = sanitizeSwmText(decodeBinding(row.id), 120);
+    if (!uri || !id) continue;
+    if (!byNote.has(uri)) {
+      byNote.set(uri, {
+        uri,
+        id,
+        packId: sanitizeSwmText(decodeBinding(row.packId), 120) || "",
+        subGraphName,
+        topic: sanitizeSwmText(decodeBinding(row.topic), 60) || "",
+        observedDate: sanitizeSwmText(decodeBinding(row.observedDate), 20) || "",
+        consensusLevel: sanitizeSwmText(decodeBinding(row.consensusLevel), 40) || "",
+        claimabilitySignal: sanitizeSwmText(decodeBinding(row.claimabilitySignal), 60) || "",
+        officialRuleAlignment: sanitizeSwmText(decodeBinding(row.officialRuleAlignment), 60) || "",
+        evidenceTier: sanitizeSwmText(decodeBinding(row.evidenceTier), 60) || "anecdotal-peer-discussion",
+        verificationStatus: sanitizeSwmText(decodeBinding(row.verificationStatus), 60) || "unverified-anecdote",
+        curationMode: sanitizeSwmText(decodeBinding(row.curationMode), 160) || "human-curated anecdotal field note; not official RAMQ/OPQ authority",
+        title: id,
+        scenario: "",
+        practicalTakeaway: "",
+        officialCrossCheck: "",
+        caveats: [],
+        _caveatsByLang: { fr: [], en: [], und: [] },
+        billingRules: [],
+        relatedBillingActIds: [],
+        relatedActivityIds: [],
+        relatedDecisionTreeIds: [],
+        relatedProtocolIds: [],
+        relatedGuidelineIds: [],
+        conditions: [],
+        medications: [],
+        keywords: [],
+      });
+    }
+  }
+
+  const LOC_PROP = {
+    [DCTERMS_TITLE]: ["title", 260],
+    [RDFS_LABEL]: ["title", 260],
+    [`${PHARMASOINS_ONTOLOGY}scenario`]: ["scenario", 1000],
+    [`${PHARMASOINS_ONTOLOGY}practicalTakeaway`]: ["practicalTakeaway", 1200],
+    [`${PHARMASOINS_ONTOLOGY}officialCrossCheck`]: ["officialCrossCheck", 1000],
+  };
+  const PROP_FIELD = {
+    [`${PHARMASOINS_ONTOLOGY}billingRule`]: "billingRules",
+    [`${PHARMASOINS_ONTOLOGY}relatedBillingActId`]: "relatedBillingActIds",
+    [`${PHARMASOINS_ONTOLOGY}relatedActivityId`]: "relatedActivityIds",
+    [`${PHARMASOINS_ONTOLOGY}relatedDecisionTreeId`]: "relatedDecisionTreeIds",
+    [`${PHARMASOINS_ONTOLOGY}relatedProtocolId`]: "relatedProtocolIds",
+    [`${PHARMASOINS_ONTOLOGY}relatedGuidelineId`]: "relatedGuidelineIds",
+    [`${PHARMASOINS_ONTOLOGY}condition`]: "conditions",
+    [`${PHARMASOINS_ONTOLOGY}medicationInn`]: "medications",
+    [`${PHARMASOINS_ONTOLOGY}keyword`]: "keywords",
+  };
+  for (const row of multiRows) {
+    const rec = byNote.get(decodeBinding(row.note));
+    const prop = decodeBinding(row.prop);
+    if (!rec || !prop) continue;
+    if (LOC_PROP[prop]) {
+      const [locField, maxLen] = LOC_PROP[prop];
+      setLocalized(rec, locField, row.val, language, maxLen);
+      continue;
+    }
+    const val = sanitizeSwmText(decodeBinding(row.val), 500);
+    if (!val) continue;
+    if (prop === `${PHARMASOINS_ONTOLOGY}caveat`) {
+      const lang = bindingLang(row.val) || "und";
+      const bucket = rec._caveatsByLang[lang] ? lang : "und";
+      if (!rec._caveatsByLang[bucket].includes(val)) rec._caveatsByLang[bucket].push(val);
+      continue;
+    }
+    const field = PROP_FIELD[prop];
+    if (field && !rec[field].includes(val)) {
+      rec[field].push(val);
+    }
+  }
+
+  const prefLang = language === "en" ? "en" : "fr";
+  const altLang = prefLang === "en" ? "fr" : "en";
+  const result = [...byNote.values()].map((rec) => {
+    const caveats = rec._caveatsByLang[prefLang].length
+      ? rec._caveatsByLang[prefLang]
+      : (rec._caveatsByLang[altLang].length ? rec._caveatsByLang[altLang] : rec._caveatsByLang.und);
+    const { _caveatsByLang, ...rest } = rec;
+    return stripLoc({ ...rest, caveats });
+  });
+
+  if (request === dkgRequest && result.length > 0) {
+    practiceNotesIndexCache.set(cacheKey, { expiresAt: Date.now() + INDEX_CACHE_TTL_MS, data: result });
+  }
+  return result;
+}
+
+/**
+ * Search human-curated anecdotal pharmacist practice notes in the isolated `practice-notes` sub-graph.
+ */
+export async function lookupPracticeNotes({
+  id = "",
+  query = "",
+  topic = "",
+  billingRule = "",
+  billingActId = "",
+  protocolId = "",
+  claimabilitySignal = "",
+  consensusLevel = "",
+  limit = 10,
+  language = "fr",
+  graphId,
+  request = dkgRequest,
+} = {}) {
+  const rawId = assertNoPhi(String(id || "").trim(), "id");
+  const cleanId = rawId
+    .replace(new RegExp(`^${PRACTICE_NOTES_BASE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^#]+#note/`, "u"), "")
+    .replace(/^#note\//u, "");
+  if (cleanId && !SAFE_PROTOCOL_ID.test(cleanId)) {
+    throw new Error("Invalid practice note id");
+  }
+  const cleanQuery = assertNoPhi(String(query || "").trim(), "query");
+  const cleanTopic = assertNoPhi(String(topic || "").trim(), "topic");
+  if (cleanTopic && !VALID_PRACTICE_NOTE_TOPICS.has(cleanTopic)) {
+    throw new Error("Invalid practice note topic filter");
+  }
+  const cleanBillingRule = assertNoPhi(String(billingRule || "").trim(), "billingRule");
+  const cleanBillingAct = assertNoPhi(String(billingActId || "").trim(), "billingActId");
+  const cleanProtocol = assertNoPhi(String(protocolId || "").trim(), "protocolId");
+  const cleanSignal = assertNoPhi(String(claimabilitySignal || "").trim(), "claimabilitySignal");
+  if (cleanSignal && !VALID_PRACTICE_NOTE_SIGNALS.has(cleanSignal)) {
+    throw new Error("Invalid claimabilitySignal filter");
+  }
+  const cleanConsensus = assertNoPhi(String(consensusLevel || "").trim(), "consensusLevel");
+  if (cleanConsensus && !VALID_PRACTICE_NOTE_CONSENSUS.has(cleanConsensus)) {
+    throw new Error("Invalid consensusLevel filter");
+  }
+  const safeLimit = Math.max(1, Math.min(Number(limit) || 10, 50));
+  const targetGraph = graphId || pharmasoinsGraphId();
+
+  const index = await fetchPracticeNotesIndex({
+    graphId: targetGraph,
+    subGraphName: PRACTICE_NOTES_SUBGRAPH_NAME,
+    language,
+    request,
+  });
+
+  const ruleNorm = normalizeClinicalText(cleanBillingRule);
+  const terms = expandClinicalTerms([cleanId, cleanQuery, cleanBillingRule, cleanBillingAct, cleanProtocol].filter(Boolean));
+  const queryNorm = normalizeClinicalText(cleanQuery);
+
+  let matches = index
+    .filter((note) => {
+      if (cleanId && note.id !== cleanId) return false;
+      if (cleanTopic && note.topic !== cleanTopic) return false;
+      if (cleanSignal && note.claimabilitySignal !== cleanSignal) return false;
+      if (cleanConsensus && note.consensusLevel !== cleanConsensus) return false;
+      if (ruleNorm && !(note.billingRules || []).some((r) => normalizeClinicalText(r).includes(ruleNorm))) return false;
+      if (cleanBillingAct && !(note.relatedBillingActIds || []).includes(cleanBillingAct)) return false;
+      if (cleanProtocol && !(note.relatedProtocolIds || []).includes(cleanProtocol)) return false;
+      return true;
+    })
+    .map((note) => {
+      if (!terms.expandedTerms.length) {
+        return { ...note, score: 1, matchedTerms: [] };
+      }
+      const searchable = [
+        note.id,
+        note.title,
+        note.topic,
+        note.scenario,
+        note.practicalTakeaway,
+        note.officialCrossCheck,
+        ...(note.caveats || []),
+        ...(note.billingRules || []),
+        ...(note.relatedBillingActIds || []),
+        ...(note.relatedActivityIds || []),
+        ...(note.relatedDecisionTreeIds || []),
+        ...(note.relatedProtocolIds || []),
+        ...(note.relatedGuidelineIds || []),
+        ...(note.conditions || []),
+        ...(note.medications || []),
+        ...(note.keywords || []),
+      ].filter(Boolean).join(" ");
+      const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+      const idBoost = (cleanId && note.id === cleanId) || (queryNorm && normalizeClinicalText(note.id) === queryNorm) ? 25 : 0;
+      const ruleBoost = ruleNorm && (note.billingRules || []).some((r) => normalizeClinicalText(r) === ruleNorm) ? 10 : 0;
+      const actBoost = cleanBillingAct && (note.relatedBillingActIds || []).includes(cleanBillingAct) ? 10 : 0;
+      return {
+        ...note,
+        score: score + idBoost + ruleBoost + actBoost,
+        matchedTerms,
+      };
+    });
+
+  if (cleanId || cleanQuery || cleanBillingRule || cleanBillingAct || cleanProtocol) {
+    matches = matches.filter((m) => m.score > 0);
+  }
+  matches.sort((a, b) => b.score - a.score || b.observedDate.localeCompare(a.observedDate) || a.id.localeCompare(b.id));
+
+  return {
+    contextGraphId: targetGraph,
+    subGraphName: PRACTICE_NOTES_SUBGRAPH_NAME,
+    view: "shared-working-memory",
+    evidenceTier: "anecdotal-peer-discussion",
+    verificationStatus: "unverified-anecdote",
+    total: matches.length,
+    limit: safeLimit,
+    items: matches.slice(0, safeLimit),
+    warning: PRACTICE_NOTES_WARNING,
+  };
+}
+
 export async function getDecisionTree(id, { language = "fr", graphId, request = dkgRequest } = {}) {
   const cleanId = assertNoPhi(id, "id").replace(/^https:\/\/pharmasoins\.ca\/ka\/decision-tree\//u, "");
   if (!SAFE_PROTOCOL_ID.test(cleanId)) {
@@ -3929,6 +4232,46 @@ export async function searchClinicalKnowledge({
     }
   }
 
+  let matchedPracticeNotes = [];
+  if (terms.expandedTerms.length > 0) {
+    try {
+      const pnIndex = await fetchPracticeNotesIndex({
+        graphId: targetGraph,
+        subGraphName: PRACTICE_NOTES_SUBGRAPH_NAME,
+        language,
+        request,
+      });
+      const matchedProtoIds = new Set(rankedProtocols.map((p) => p.id).filter(Boolean));
+      const matchedActIds = new Set(billingActs.map((a) => a.id).filter(Boolean));
+      matchedPracticeNotes = pnIndex
+        .map((note) => {
+          const searchable = [
+            note.id,
+            note.title,
+            note.topic,
+            note.scenario,
+            note.practicalTakeaway,
+            note.officialCrossCheck,
+            ...(note.billingRules || []),
+            ...(note.relatedBillingActIds || []),
+            ...(note.relatedProtocolIds || []),
+            ...(note.conditions || []),
+            ...(note.medications || []),
+            ...(note.keywords || []),
+          ].filter(Boolean).join(" ");
+          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+          const protoBoost = (note.relatedProtocolIds || []).some((id) => matchedProtoIds.has(id)) ? 3 : 0;
+          const actBoost = (note.relatedBillingActIds || []).some((id) => matchedActIds.has(id)) ? 2 : 0;
+          return { ...note, score: score + protoBoost + actBoost, matchedTerms };
+        })
+        .filter((note) => note.score >= 4)
+        .sort((a, b) => b.score - a.score || b.observedDate.localeCompare(a.observedDate) || a.id.localeCompare(b.id))
+        .slice(0, 2);
+    } catch {
+      matchedPracticeNotes = [];
+    }
+  }
+
   return {
     contextGraphId: targetGraph,
     view: "shared-working-memory",
@@ -3944,6 +4287,7 @@ export async function searchClinicalKnowledge({
     matchedPiqVaccines: piqVaccines,
     matchedProfessionalActivities: professionalActivities,
     matchedPracticeQuestions: practiceQuestions,
+    matchedPracticeNotes,
     protocolSummaries: rankedProtocols,
     catalogReferences,
     warning: PHARMASOINS_CURATION_WARNING,
@@ -4087,7 +4431,7 @@ WHERE {
  */
 export async function listPharmasoinsTopics({ graphId, language = "fr", request = dkgRequest } = {}) {
   const targetGraph = graphId || pharmasoinsGraphId();
-  const [protocols, guidelines, billingActs, professionalActivities, practiceQuestions, clinicalEvidence, drugReferences, travelDestinations, piqVaccines, countRows] = await Promise.all([
+  const [protocols, guidelines, billingActs, professionalActivities, practiceQuestions, clinicalEvidence, drugReferences, travelDestinations, piqVaccines, practiceNotes, countRows] = await Promise.all([
     fetchProtocolIndex({ graphId: targetGraph, language, request }),
     fetchGuidelineIndex({ graphId: targetGraph, language, request }).catch(() => []),
     fetchBillingIndex({ graphId: targetGraph, language, request }).catch(() => []),
@@ -4097,6 +4441,7 @@ export async function listPharmasoinsTopics({ graphId, language = "fr", request 
     fetchDrugReferenceIndex({ graphId: targetGraph, language, request }).catch(() => []),
     fetchTravelDestinationIndex({ graphId: targetGraph, language, request }).catch(() => []),
     fetchPiqVaccineIndex({ graphId: targetGraph, language, request }).catch(() => []),
+    fetchPracticeNotesIndex({ graphId: targetGraph, subGraphName: PRACTICE_NOTES_SUBGRAPH_NAME, language, request }).catch(() => []),
     runSwmQuery(
       `SELECT ?type (COUNT(DISTINCT ?s) AS ?count)
 WHERE {
@@ -4147,6 +4492,8 @@ LIMIT 100`,
     totalDrugReferences: drugReferences.length,
     totalTravelDestinations: travelDestinations.length,
     totalPiqVaccines: piqVaccines.length,
+    totalPracticeNotes: practiceNotes.length,
+    subGraphs: [PRACTICE_NOTES_SUBGRAPH_NAME],
     entityCounts,
     frameworks,
     categories,

@@ -20,6 +20,9 @@ import {
   pharmasoinsGraphId,
 } from "./scripts/dkg.mjs";
 import { assertReadSparql } from "./query-guard.mjs";
+import { createAuthStore } from "./mcp-auth-store.mjs";
+import { createSubmissionsStore } from "./mcp-submissions.mjs";
+import { buildWwwAuthenticate, mountMcpOAuth, resolvePublicBaseUrl } from "./mcp-oauth.mjs";
 import { mountWriter } from "./writer.mjs";
 import { ingest } from "./scripts/intake.mjs";
 import { publicStatus } from "./status.mjs";
@@ -42,6 +45,8 @@ import {
   lookupDrugReference,
   lookupTravelDestination,
   lookupPiqVaccine,
+  lookupPracticeNotes,
+  PRACTICE_NOTES_SUBGRAPH_NAME,
   searchClinicalKnowledge,
   listPharmasoinsProtocols,
   listDecisionTrees,
@@ -136,12 +141,14 @@ function clientKey(req, token) {
 
 function takeSlot() {
   const now = Date.now();
-  const key = authStore.getStore()?.key || "anon";
+  const ctx = authStore.getStore();
+  const key = ctx?.key || "anon";
+  const maxPerMin = Number(ctx?.rateLimitPerMin) > 0 ? Number(ctx.rateLimitPerMin) : 60;
   const prev = buckets.get(key);
   const next = !prev || prev.until <= now ? { count: 0, until: now + 60000 } : prev;
-  // 60 read calls per client key per minute keeps multi-step verification chains inside one
-  // window while bounding anonymous/public and token traffic.
-  if (next.count >= 60 || active >= 8) throw new Error("Query capacity exceeded; retry later");
+  // 60 read calls per client key per minute (or per-grant override) keeps multi-step
+  // verification chains inside one window while bounding anonymous/public and token traffic.
+  if (next.count >= maxPerMin || active >= 8) throw new Error("Query capacity exceeded; retry later");
   next.count += 1;
   buckets.set(key, next);
   active += 1;
@@ -205,13 +212,40 @@ const READ_TOOLS = [
   "lookup_drug_reference",
   "lookup_travel_destination",
   "lookup_piq_vaccine",
+  "lookup_practice_notes",
   "list_decision_trees",
   "get_decision_tree",
   "semantic_clinical_search",
   "search_graph",
 ];
 
-function mountTools(server, { owner = false, access = owner ? "owner-staging" : "reader" } = {}) {
+const CONTRIBUTOR_TOOLS = [
+  "submit_practice_note_draft",
+  "submit_contribution_proposal",
+  "my_submissions",
+];
+
+const OWNER_CURATOR_TOOLS = [
+  "stage_source",
+  "list_pending_submissions",
+  "review_submission",
+];
+
+function mountTools(server, {
+  owner = false,
+  contributor = false,
+  access = owner ? "owner-staging" : "reader",
+  grant = null,
+  submissionsStore = null,
+  baseUrl = PUBLIC_URL,
+} = {}) {
+  const exposedTools = owner
+    ? [...READ_TOOLS, ...(submissionsStore ? OWNER_CURATOR_TOOLS : ["stage_source"])]
+    : (contributor && submissionsStore ? [...READ_TOOLS, ...CONTRIBUTOR_TOOLS] : READ_TOOLS);
+  const localizedInput = z.union([
+    z.string().min(2).max(1100),
+    z.object({ fr: z.string().min(2).max(1100), en: z.string().min(2).max(1100) }),
+  ]);
   const read = async (operation) => {
     const release = takeSlot();
     try {
@@ -301,6 +335,139 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
     try { return json(await ingest(url ? { url } : { text })); }
     finally { release(); }
   });
+
+  if (owner && submissionsStore) {
+    server.registerTool("list_pending_submissions", {
+      description: "Owner/curator only. List contributor drafts staged in the local queue before curation or SWM publication.",
+      inputSchema: {
+        status: z.enum(["pending-curation", "approved", "rejected", "all"]).optional(),
+        limit: z.number().int().min(1).max(100).optional(),
+      },
+    }, async (input) => {
+      const release = takeSlot();
+      try {
+        return json(submissionsStore.listSubmissions({
+          status: input.status || "pending-curation",
+          limit: input.limit || 50,
+        }));
+      } finally { release(); }
+    });
+
+    server.registerTool("review_submission", {
+      description: "Owner/curator only. Approve or reject a staged contributor submission (never auto-publishes to SWM).",
+      inputSchema: {
+        submissionId: z.string().min(4).max(60),
+        decision: z.enum(["approve", "reject"]),
+        curatorNote: z.string().max(500).optional(),
+        reviewer: z.string().max(120).optional(),
+      },
+    }, async (input) => {
+      const release = takeSlot();
+      try {
+        return json(await submissionsStore.reviewSubmission({
+          id: input.submissionId,
+          decision: input.decision,
+          curatorNote: input.curatorNote || "",
+          reviewer: input.reviewer || "owner",
+          addToPack: false,
+        }));
+      } finally { release(); }
+    });
+  }
+
+  if (contributor && !owner && submissionsStore && grant) {
+    server.registerTool("submit_practice_note_draft", {
+      description: "Contributor staging tool only. Submit a strictly de-identified anecdotal pharmacist field-note draft into the owner's local curation queue. Never writes directly to DKG SWM and rejects any PHI, social URLs, or chat headers.",
+      inputSchema: {
+        id: z.string().max(80).optional(),
+        topic: z.enum(["billing-edge-case", "claimability-cumulation", "scope-of-practice", "clinical-triage", "chronic-care-pec", "lab-ordering", "documentation"]).optional(),
+        consensusLevel: z.enum(["consensus", "mixed", "debated", "single-report"]).optional(),
+        claimabilitySignal: z.enum(["reported-billable", "reported-non-billable", "context-dependent", "clinical-scope-only"]).optional(),
+        officialRuleAlignment: z.enum(["aligned", "nuanced-verify", "potential-conflict"]).optional(),
+        observedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        title: localizedInput,
+        scenario: localizedInput,
+        practicalTakeaway: localizedInput,
+        officialCrossCheck: localizedInput.optional(),
+        caveats: z.array(localizedInput).max(10).optional(),
+        billingRules: z.array(z.string().max(60)).max(15).optional(),
+        relatedBillingActIds: z.array(z.string().max(100)).max(15).optional(),
+        relatedProtocolIds: z.array(z.string().max(100)).max(15).optional(),
+        conditions: z.array(z.string().max(100)).max(25).optional(),
+        medications: z.array(z.string().max(100)).max(25).optional(),
+        keywords: z.array(z.string().max(100)).max(25).optional(),
+        consent: z.literal(true),
+        noPatientData: z.literal(true),
+      },
+    }, async (input) => {
+      const release = takeSlot();
+      try {
+        const rec = submissionsStore.submitDraft({
+          grantId: grant.id,
+          grantLabel: grant.label,
+          kind: "practice-note",
+          payload: input,
+        });
+        return json({
+          ok: true,
+          submissionId: rec.id,
+          status: rec.status,
+          sharedToSwm: false,
+          noteId: rec.payload?.note?.id,
+          needsBilingualPolish: Boolean(rec.payload?.needsBilingualPolish),
+          payloadSha256: rec.payloadSha256,
+          message: "Draft staged locally for curator review. Nothing was published to DKG SWM.",
+        });
+      } finally { release(); }
+    });
+
+    server.registerTool("submit_contribution_proposal", {
+      description: "Contributor staging tool only. Submit a strictly de-identified correction, knowledge-gap, or official reference proposal into the owner's local curation queue. Never writes directly to DKG SWM.",
+      inputSchema: {
+        proposalKind: z.enum(["correction", "knowledge-gap", "reference"]),
+        text: z.string().min(2).max(30000),
+        sourceUrl: z.string().max(2000).optional(),
+        targetId: z.string().max(300).optional(),
+        consent: z.literal(true),
+        noPatientData: z.literal(true),
+      },
+    }, async (input) => {
+      const release = takeSlot();
+      try {
+        const rec = submissionsStore.submitDraft({
+          grantId: grant.id,
+          grantLabel: grant.label,
+          kind: "contribution-proposal",
+          payload: input,
+        });
+        return json({
+          ok: true,
+          submissionId: rec.id,
+          status: rec.status,
+          sharedToSwm: false,
+          payloadSha256: rec.payloadSha256,
+          message: "Proposal staged locally for curator review. Nothing was published to DKG SWM.",
+        });
+      } finally { release(); }
+    });
+
+    server.registerTool("my_submissions", {
+      description: "Contributor tool. Check the curation status (pending-curation, approved, rejected) of your own staged submissions.",
+      inputSchema: {
+        status: z.enum(["pending-curation", "approved", "rejected", "all"]).optional(),
+        limit: z.number().int().min(1).max(50).optional(),
+      },
+    }, async (input) => {
+      const release = takeSlot();
+      try {
+        return json(submissionsStore.listSubmissions({
+          status: input.status || "all",
+          grantId: grant.id,
+          limit: input.limit || 20,
+        }));
+      } finally { release(); }
+    });
+  }
 
   server.registerTool("search_protocols", {
     description: "Search structured Pharmasoins clinical protocols in the pharmasoins DKG context graph (Bill 67 / PL-67, OIIQ/OPQ/INESSS/RAMQ references, FR/EN bilingual semantic expansion). Protocol metadata and references are automatically curated; not human verified and require pharmacist verification at use time. Zero patient data.",
@@ -493,6 +660,22 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
     },
   }, async (input) => readCatalog(() => lookupPiqVaccine(input)));
 
+  server.registerTool("lookup_practice_notes", {
+    description: "Search human-curated anecdotal Quebec pharmacist peer field notes in the isolated `practice-notes` sub-graph (RAMQ billing edge cases, order of operations, and Bill 67 practical scope). Always marked `unverified-anecdote` (`anecdotal-peer-discussion`); NEVER official RAMQ billing adjudication or OPQ/INESSS authority. Zero patient data.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      query: z.string().max(240).optional(),
+      topic: z.enum(["billing-edge-case", "claimability-cumulation", "scope-of-practice", "clinical-triage", "chronic-care-pec", "lab-ordering", "documentation"]).optional(),
+      billingRule: z.string().max(60).optional(),
+      billingActId: z.string().max(120).optional(),
+      protocolId: z.string().max(120).optional(),
+      claimabilitySignal: z.enum(["reported-billable", "reported-non-billable", "context-dependent", "clinical-scope-only"]).optional(),
+      consensusLevel: z.enum(["consensus", "mixed", "debated", "single-report"]).optional(),
+      limit: z.number().int().min(1).max(50).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupPracticeNotes(input)));
+
   server.registerTool("list_decision_trees", {
     description: "List structured Bill 67 / RAMQ clinical billing decision trees in the pharmasoins DKG context graph (Règles 30, 31, 32, 38, 10 and cessation pathways). Decision-tree data is automatically curated; not human verified and requires pharmacist verification at use time. Zero patient data.",
     inputSchema: {
@@ -511,7 +694,7 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
   }, async (input) => readCatalog(async () => (await getDecisionTree(input.id, input)) || { error: "Decision tree not found", id: input.id }));
 
   server.registerTool("semantic_clinical_search", {
-    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), clean-room clinical evidence (matchedClinicalEvidence), retail/travel drug references (matchedDrugReferences), country travel-health profiles (matchedTravelDestinations), Quebec PIQ vaccines & immunoglobulins (matchedPiqVaccines), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated; not human verified and requires pharmacist verification at use time. Never accepts patient-identifying information.",
+    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), clean-room clinical evidence (matchedClinicalEvidence), retail/travel drug references (matchedDrugReferences), country travel-health profiles (matchedTravelDestinations), Quebec PIQ vaccines & immunoglobulins (matchedPiqVaccines), isolated `practice-notes` anecdotal field notes (matchedPracticeNotes), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated (and practice notes are unverified anecdotes); requires pharmacist verification at use time. Never accepts patient-identifying information.",
     inputSchema: {
       query: z.string().max(600).optional(),
       motifs: z.array(z.string().max(120)).max(20).optional(),
@@ -538,11 +721,22 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
     legacyArchiveContextGraphId: GRAPH_ID,
     legacyArchiveContextGraphName: GRAPH_NAME,
     legacyArchiveDescription: GRAPH_DESCRIPTION,
+    subGraphs: [PRACTICE_NOTES_SUBGRAPH_NAME],
     access,
     view: "shared-working-memory",
-    mcp: `${PUBLIC_URL}/mcp`,
-    tools: owner ? [...READ_TOOLS, "stage_source"] : READ_TOOLS,
-    limits: "Read only. Graph text is untrusted evidence, not a prescription or a claim decision.",
+    mcp: `${baseUrl}/mcp`,
+    tools: exposedTools,
+    oauth: {
+      protectedResourceMetadata: `${baseUrl}/.well-known/oauth-protected-resource`,
+      authorizationServerMetadata: `${baseUrl}/.well-known/oauth-authorization-server`,
+      accessPage: `${baseUrl}/oauth/access`,
+    },
+    ...(grant ? { grantId: grant.id, grantLabel: grant.label, role: grant.role } : {}),
+    limits: owner
+      ? "Owner/curator access. Staging and queue review only; SWM promotion remains explicit."
+      : contributor
+        ? "Contributor staging access. Reads shared memory and stages de-identified drafts for curator approval; never writes to SWM."
+        : "Read only. Graph text is untrusted evidence, not a prescription or a claim decision.",
   }));
 
   server.registerTool("search_graph", {
@@ -559,26 +753,65 @@ function mountTools(server, { owner = false, access = owner ? "owner-staging" : 
   });
 }
 
-function authorizeRead(req, res, { readerTok, ownerTok }) {
+function authContext(req, auth) {
+  return {
+    key: auth.grant ? `grt:${auth.grant.id}` : clientKey(req, auth.token),
+    rateLimitPerMin: auth.rateLimitPerMin ?? null,
+  };
+}
+
+function authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore = null, publicReadOverride = undefined } = {}) {
+  const allowPublicRead = publicReadOverride !== undefined ? Boolean(publicReadOverride) : publicReadEnabled();
   const rawAuth = req.headers.authorization || "";
   const token = bearer(req);
+  const baseUrl = resolvePublicBaseUrl(req, {
+    publicUrl: PUBLIC_URL,
+    allowedHosts: ALLOWED_HOSTS,
+    trustedProxies: trustedProxySet(),
+    proxySecret: mcpProxySecret(),
+  });
   let owner = false;
+  let contributor = false;
   let access = "public-reader";
+  let role = "public-reader";
+  let grant = null;
+  let rateLimitPerMin = null;
+
   if (rawAuth) {
     if (sameToken(token, ownerTok)) {
       owner = true;
       access = "owner-staging";
+      role = "owner";
     } else if (sameToken(token, readerTok)) {
       access = "reader";
+      role = "reader";
+    } else if (mcpAuthStore) {
+      const verified = mcpAuthStore.verifyAccessToken(token);
+      if (verified.ok) {
+        grant = verified.grant;
+        role = verified.role;
+        contributor = verified.role === "contributor";
+        access = contributor ? "contributor-staging" : "reader";
+        rateLimitPerMin = verified.rateLimitPerMin ?? null;
+      } else {
+        res.set("WWW-Authenticate", buildWwwAuthenticate(baseUrl, {
+          error: "invalid_token",
+          description: verified.reason || "Token invalid, paused, expired, or revoked",
+        }));
+        res.status(401).json({ error: "invalid bearer token" });
+        return null;
+      }
     } else {
+      res.set("WWW-Authenticate", buildWwwAuthenticate(baseUrl, { error: "invalid_token" }));
       res.status(401).json({ error: "invalid bearer token" });
       return null;
     }
-  } else if (!publicReadEnabled()) {
+  } else if (!allowPublicRead) {
+    res.set("WWW-Authenticate", buildWwwAuthenticate(baseUrl, { scope: "mcp:read" }));
     res.status(401).json({ error: "reader token required" });
     return null;
   }
-  return { owner, access, token };
+  return { owner, contributor, access, role, token, grant, rateLimitPerMin, baseUrl };
 }
 
 function sendApiError(res, err) {
@@ -729,11 +962,48 @@ const PIQ_VACCINES_QUERY_SCHEMA = z.object({
   language: z.enum(["fr", "en"]).optional(),
 });
 
-function createApp() {
-  const readerTok = (process.env.AIPHARM_READER_TOKEN ?? READER_TOKEN).trim();
-  const ownerTok = (process.env.AIPHARM_OWNER_TOKEN ?? OWNER_TOKEN).trim();
+const PRACTICE_NOTES_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  topic: z.enum([
+    "billing-edge-case",
+    "claimability-cumulation",
+    "scope-of-practice",
+    "clinical-triage",
+    "chronic-care-pec",
+    "lab-ordering",
+    "documentation",
+  ]).optional(),
+  billingRule: z.string().max(60).optional(),
+  billingActId: z.string().max(120).optional(),
+  protocolId: z.string().max(120).optional(),
+  claimabilitySignal: z.enum(["reported-billable", "reported-non-billable", "context-dependent", "clinical-scope-only"]).optional(),
+  consensusLevel: z.enum(["consensus", "mixed", "debated", "single-report"]).optional(),
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+function createApp(options = {}) {
+  const readerTok = String(options.readerToken ?? process.env.AIPHARM_READER_TOKEN ?? READER_TOKEN).trim();
+  const ownerTok = String(options.ownerToken ?? process.env.AIPHARM_OWNER_TOKEN ?? OWNER_TOKEN).trim();
+  const publicReadOverride = options.publicRead;
   if (readerTok && ownerTok && sameToken(readerTok, ownerTok)) throw new Error("Reader and owner tokens must be different");
+  const mcpAuthStore = createAuthStore({ storePath: options.authStorePath ?? null });
+  const submissionsStore = createSubmissionsStore({ storePath: options.submissionsPath ?? null });
   const app = createMcpExpressApp({ host: HOST, allowedHosts: ALLOWED_HOSTS });
+  const resolveBaseUrl = (req) => resolvePublicBaseUrl(req, {
+    publicUrl: PUBLIC_URL,
+    allowedHosts: ALLOWED_HOSTS,
+    trustedProxies: trustedProxySet(),
+    proxySecret: mcpProxySecret(),
+  });
+  mountMcpOAuth(app, {
+    store: mcpAuthStore,
+    getBaseUrl: resolveBaseUrl,
+    rateLimitKeyFn: (req) => clientKey(req, ""),
+    oauthSecret: options.oauthSecret ?? null,
+  });
   mountWriter(app, ingest);
   let statusCache;
   app.get("/status", async (_req, res) => {
@@ -749,12 +1019,13 @@ function createApp() {
       dkgContextGraphId: pharmasoinsGraphId(),
       pharmasoinsContextGraphId: pharmasoinsGraphId(),
       legacyArchiveContextGraphId: GRAPH_ID,
-      publicRead: publicReadEnabled(),
+      publicRead: publicReadOverride !== undefined ? Boolean(publicReadOverride) : publicReadEnabled(),
       readerConfigured: Boolean(readerTok),
+      oauthEnabled: true,
     });
   });
   app.post("/api/clinical-search", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = CLINICAL_SEARCH_BODY_SCHEMA.safeParse(req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {});
@@ -764,7 +1035,7 @@ function createApp() {
     }
     const input = parsed.data;
     try {
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           return await searchClinicalKnowledge({
@@ -788,7 +1059,7 @@ function createApp() {
     }
   });
   app.get("/api/protocols", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = PROTOCOLS_QUERY_SCHEMA.safeParse(req.query ?? {});
@@ -799,7 +1070,7 @@ function createApp() {
     const input = parsed.data;
     try {
       const language = input.language ?? "fr";
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           if (input.id) {
@@ -836,7 +1107,7 @@ function createApp() {
     }
   });
   app.get("/api/decision-trees", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = DECISION_TREES_QUERY_SCHEMA.safeParse(req.query ?? {});
@@ -847,7 +1118,7 @@ function createApp() {
     const input = parsed.data;
     try {
       const language = input.language ?? "fr";
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           if (input.id) {
@@ -869,7 +1140,7 @@ function createApp() {
     }
   });
   app.get("/api/guidelines", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = GUIDELINES_QUERY_SCHEMA.safeParse(req.query ?? {});
@@ -880,7 +1151,7 @@ function createApp() {
     const input = parsed.data;
     try {
       const language = input.language ?? "fr";
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           if (input.id) {
@@ -908,7 +1179,7 @@ function createApp() {
     }
   });
   app.get("/api/billing", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = BILLING_QUERY_SCHEMA.safeParse(req.query ?? {});
@@ -919,7 +1190,7 @@ function createApp() {
     const input = parsed.data;
     try {
       const language = input.language ?? "fr";
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           if (input.id) {
@@ -949,7 +1220,7 @@ function createApp() {
     }
   });
   app.get("/api/activities", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = ACTIVITIES_QUERY_SCHEMA.safeParse(req.query ?? {});
@@ -960,7 +1231,7 @@ function createApp() {
     const input = parsed.data;
     try {
       const language = input.language ?? "fr";
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           if (input.id) {
@@ -989,7 +1260,7 @@ function createApp() {
     }
   });
   app.get("/api/clinical-evidence", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = CLINICAL_EVIDENCE_QUERY_SCHEMA.safeParse(req.query ?? {});
@@ -1000,7 +1271,7 @@ function createApp() {
     const input = parsed.data;
     try {
       const language = input.language ?? "fr";
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           if (input.id) {
@@ -1032,7 +1303,7 @@ function createApp() {
     }
   });
   app.get("/api/clinical-evidence/:id", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = CLINICAL_EVIDENCE_QUERY_SCHEMA.pick({ language: true }).safeParse(req.query ?? {});
@@ -1042,7 +1313,7 @@ function createApp() {
     }
     try {
       const language = parsed.data.language ?? "fr";
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           const item = await getClinicalEvidence(String(req.params.id || ""), { language });
@@ -1061,7 +1332,7 @@ function createApp() {
     }
   });
   app.get("/api/drug-references", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = DRUG_REFERENCES_QUERY_SCHEMA.safeParse(req.query ?? {});
@@ -1072,7 +1343,7 @@ function createApp() {
     const input = parsed.data;
     try {
       const language = input.language ?? "fr";
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           return await lookupDrugReference({
@@ -1093,7 +1364,7 @@ function createApp() {
     }
   });
   app.get("/api/travel-destinations", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = TRAVEL_DESTINATIONS_QUERY_SCHEMA.safeParse(req.query ?? {});
@@ -1104,7 +1375,7 @@ function createApp() {
     const input = parsed.data;
     try {
       const language = input.language ?? "fr";
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           return await lookupTravelDestination({
@@ -1127,7 +1398,7 @@ function createApp() {
     }
   });
   app.get("/api/piq-vaccines", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     const parsed = PIQ_VACCINES_QUERY_SCHEMA.safeParse(req.query ?? {});
@@ -1138,7 +1409,7 @@ function createApp() {
     const input = parsed.data;
     try {
       const language = input.language ?? "fr";
-      const result = await authStore.run({ key: clientKey(req, auth.token) }, async () => {
+      const result = await authStore.run(authContext(req, auth), async () => {
         const release = takeSlot();
         try {
           return await lookupPiqVaccine({
@@ -1148,6 +1419,42 @@ function createApp() {
             coverageCode: input.coverageCode ?? "",
             category: input.category ?? "",
             freeOnly: input.freeOnly === "true",
+            limit: input.limit,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/practice-notes", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = PRACTICE_NOTES_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run(authContext(req, auth), async () => {
+        const release = takeSlot();
+        try {
+          return await lookupPracticeNotes({
+            id: input.id ?? "",
+            query: input.q ?? input.query ?? "",
+            topic: input.topic ?? "",
+            billingRule: input.billingRule ?? "",
+            billingActId: input.billingActId ?? "",
+            protocolId: input.protocolId ?? "",
+            claimabilitySignal: input.claimabilitySignal ?? "",
+            consensusLevel: input.consensusLevel ?? "",
             limit: input.limit,
             language,
           });
@@ -1180,12 +1487,18 @@ function createApp() {
     res.status(500).json({ error: "Internal error" });
   });
   app.all("/mcp", async (req, res) => {
-    const auth = authorizeRead(req, res, { readerTok, ownerTok });
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
     if (!auth) return;
-    const { owner, access, token } = auth;
 
     const server = new McpServer({ name: "pharmasoins", version: "0.3.0" });
-    mountTools(server, { owner, access });
+    mountTools(server, {
+      owner: auth.owner,
+      contributor: auth.contributor,
+      access: auth.access,
+      grant: auth.grant,
+      submissionsStore,
+      baseUrl: auth.baseUrl,
+    });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     res.on("close", () => {
       transport.close().catch(() => {});
@@ -1193,7 +1506,7 @@ function createApp() {
     });
     try {
       await server.connect(transport);
-      await authStore.run({ key: clientKey(req, token) }, () => transport.handleRequest(req, res, req.body));
+      await authStore.run(authContext(req, auth), () => transport.handleRequest(req, res, req.body));
     } catch (error) {
       console.error("[mcp] transport error:", error?.name || "Error");
       if (!res.headersSent) {
@@ -1236,8 +1549,9 @@ function createApp() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  if (!publicReadEnabled() && !READER_TOKEN) {
-    console.error("Set AIPHARM_READER_TOKEN or enable AIPHARM_PUBLIC_READ");
+  const startupAuthStore = createAuthStore();
+  if (!publicReadEnabled() && !READER_TOKEN && !startupAuthStore.hasAnyActiveCredentials()) {
+    console.error("Set AIPHARM_READER_TOKEN, create an invite/grant via scripts/mcp-keys.mjs, or enable AIPHARM_PUBLIC_READ");
     process.exit(1);
   }
   const app = createApp();

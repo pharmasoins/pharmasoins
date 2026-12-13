@@ -319,7 +319,17 @@ Seven clean-room clinical evidence packs (`ps:ClinicalEvidencePack` / `ps:Clinic
 
 ---
 
-## 12. Next Actions Before Merge & Clinical Sign-Off
+## 12. Anecdotal Pharmacist Practice Notes Sub-Graph (`practice-notes`)
+
+- **DKG Sub-Graph & Seed Pack:** Registered DKG v10 sub-graph `practice-notes` (`did:dkg:context-graph:0x6c6ad1453153ea0dc5e0c86524e1756aa279C1Ad/pharmasoins/practice-notes`) and published [`protocols/practice-notes/quebec-billing-and-pl67-field-notes.json`](../protocols/practice-notes/quebec-billing-and-pl67-field-notes.json) (`practice-notes-quebec-billing-and-pl67-field-notes`, **7** de-identified bilingual `ps:PracticeNote` entries + **1** `ps:PracticeNotesPack`, **8** entities, **345** triples in `practice-notes/_shared_memory/...`).
+- **Schema, Provenance & Guardrails:** [`clinical/shared/practice-notes.mjs`](../clinical/shared/practice-notes.mjs) (`pharmasoins-practice-notes-v1`) enforces `evidenceTier: "anecdotal-peer-discussion"`, `verificationStatus: "unverified-anecdote"`, `911`/`811` + RAMQ/OPQ verification disclaimers, and recursive rejection of RAMQ numbers, emails, phone numbers, Facebook URLs, and private chat headers.
+- **Human-in-the-Loop Intake & Validation:** Added [`scripts/add-practice-note.mjs`](../scripts/add-practice-note.mjs) (fail-closed upsert CLI with optional `--compile` and `--push-ssh`), wired `validate-protocols.mjs` (`practiceNotePacks: 1`), and added `--compile-practice-notes` / `--only-practice-notes` + native `--sub-graph-name` DKG lifecycle support in [`scripts/compile-protocols-to-dkg.mjs`](../scripts/compile-protocols-to-dkg.mjs).
+- **MCP (`28` Read Tools), REST & RAG Separation:** Added `lookup_practice_notes`, `graph_info.subGraphs: ["practice-notes"]`, `list_topics.totalPracticeNotes: 7`, `semantic_clinical_search.matchedPracticeNotes`, and `GET /api/practice-notes` in [`pharmasoins-graph.mjs`](../pharmasoins-graph.mjs) and [`server.mjs`](../server.mjs); wired early-trimming `practiceNotes` compaction (never emitted into official `citations`) in [`clinical/shared/dkg-rag.mjs`](../clinical/shared/dkg-rag.mjs) and non-authoritative secondary prompt restraint in [`clinical/shared/ai-clinical.mjs`](../clinical/shared/ai-clinical.mjs).
+- **Live Verification:** Verified `https://pharmasoins.ca/mcp` (`28` tools, `graph_info.subGraphs`, `list_topics.totalPracticeNotes: 7`, `7/7` targeted scenario matches, `semantic_clinical_search`, and PHI rejection), `GET /api/practice-notes` (`200` on query, `400` on PHI), DKG sub-graph counts (`8` entities, `345` triples, `0` `ClinicalProtocol` inside `practice-notes`), and idempotent re-publish (`EXISTS_SKIPPED`).
+
+---
+
+## 13. Next Actions Before Merge & Clinical Sign-Off
 
 1. **Pharmacist Clinical Sign-Off Packets (All `55` Conditions Across 4 Review Packets):**
    - **Wave 1 (`PL 67`, 10 conditions):** [`docs/signoff-wave1-pl67.md`](signoff-wave1-pl67.md)

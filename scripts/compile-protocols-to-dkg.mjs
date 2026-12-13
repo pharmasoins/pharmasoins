@@ -14,6 +14,7 @@ import { validateClinicalEvidencePack } from '../clinical/shared/clinical-eviden
 import { validateDrugReferenceCatalog } from '../clinical/shared/drug-references.mjs';
 import { validateTravelDestinationCatalog } from '../clinical/shared/travel-destinations.mjs';
 import { validatePiqVaccineCatalog } from '../clinical/shared/piq-vaccines.mjs';
+import { PRACTICE_NOTES_SUBGRAPH_NAME, validatePracticeNotesPack } from '../clinical/shared/practice-notes.mjs';
 import {
   COVERAGE_REGIMES,
   LISTE_6_2_4_1_EXCLUSIONS,
@@ -1643,6 +1644,92 @@ export function compilePiqVaccinesToTriples(doc, { billingScheduleId = 'quebec-p
   return triples;
 }
 
+/**
+ * Compile one validated practice-notes pack into deterministic N-Triples lines for the `practice-notes` sub-graph.
+ */
+export function compilePracticeNotesToTriples(pack) {
+  const check = validatePracticeNotesPack(pack);
+  if (!check.ok) {
+    throw new Error(`Practice notes pack "${pack?.id || 'unknown'}" failed validation: ${check.errors.join('; ')}`);
+  }
+
+  const subGraphName = pack.subGraphName || PRACTICE_NOTES_SUBGRAPH_NAME;
+  const base = `https://pharmasoins.ca/ka/practice-notes/${encodeURIComponent(pack.id)}`;
+  const root = iri(base);
+  const digest = sha256(JSON.stringify(pack));
+  const triples = [];
+
+  triples.push(triple(root, RDF_TYPE, iri(`${PS}PracticeNotesPack`)));
+  triples.push(triple(root, DCTERMS_ID, lit(pack.id)));
+  addLocalized(triples, root, RDFS_LABEL, pack.title);
+  addLocalized(triples, root, DCTERMS_TITLE, pack.title);
+  addLocalized(triples, root, DCTERMS_DESC, pack.description);
+  triples.push(triple(root, DCTERMS_DATE, lit(pack.effectiveDate)));
+  triples.push(triple(root, `${PS}schemaVersion`, lit(pack.schemaVersion)));
+  triples.push(triple(root, `${PS}subGraphName`, lit(subGraphName)));
+  triples.push(triple(root, `${PS}evidenceTier`, lit(pack.evidenceTier)));
+  triples.push(triple(root, `${PS}verificationStatus`, lit(pack.verificationStatus)));
+  triples.push(triple(root, `${PS}curationMode`, lit(pack.provenance.curationMode)));
+  addLocalized(triples, root, `${PS}disclaimer`, pack.disclaimer);
+  triples.push(triple(root, `${PS}practiceNotesSha256`, lit(digest)));
+
+  for (const note of pack.notes ?? []) {
+    const nIri = iri(`${base}#note/${encodeURIComponent(note.id)}`);
+    triples.push(triple(root, `${PS}hasPracticeNote`, nIri));
+    triples.push(triple(nIri, RDF_TYPE, iri(`${PS}PracticeNote`)));
+    triples.push(triple(nIri, DCTERMS_ID, lit(note.id)));
+    addLocalized(triples, nIri, RDFS_LABEL, note.title);
+    addLocalized(triples, nIri, DCTERMS_TITLE, note.title);
+    triples.push(triple(nIri, `${PS}packId`, lit(pack.id)));
+    triples.push(triple(nIri, `${PS}subGraphName`, lit(subGraphName)));
+    triples.push(triple(nIri, `${PS}topic`, lit(note.topic)));
+    triples.push(triple(nIri, `${PS}observedDate`, lit(note.observedDate)));
+    triples.push(triple(nIri, `${PS}consensusLevel`, lit(note.consensusLevel)));
+    triples.push(triple(nIri, `${PS}claimabilitySignal`, lit(note.claimabilitySignal)));
+    triples.push(triple(nIri, `${PS}officialRuleAlignment`, lit(note.officialRuleAlignment)));
+    triples.push(triple(nIri, `${PS}evidenceTier`, lit(pack.evidenceTier)));
+    triples.push(triple(nIri, `${PS}verificationStatus`, lit(pack.verificationStatus)));
+    triples.push(triple(nIri, `${PS}curationMode`, lit(pack.provenance.curationMode)));
+
+    addLocalized(triples, nIri, `${PS}scenario`, note.scenario);
+    addLocalized(triples, nIri, `${PS}practicalTakeaway`, note.practicalTakeaway);
+    addLocalized(triples, nIri, `${PS}officialCrossCheck`, note.officialCrossCheck);
+
+    for (const caveat of note.caveats ?? []) {
+      addLocalized(triples, nIri, `${PS}caveat`, caveat);
+    }
+    for (const rule of note.billingRules ?? []) {
+      triples.push(triple(nIri, `${PS}billingRule`, lit(rule)));
+    }
+    for (const actId of note.relatedBillingActIds ?? []) {
+      triples.push(triple(nIri, `${PS}relatedBillingActId`, lit(actId)));
+    }
+    for (const actId of note.relatedActivityIds ?? []) {
+      triples.push(triple(nIri, `${PS}relatedActivityId`, lit(actId)));
+    }
+    for (const dtId of note.relatedDecisionTreeIds ?? []) {
+      triples.push(triple(nIri, `${PS}relatedDecisionTreeId`, lit(dtId)));
+    }
+    for (const protoId of note.relatedProtocolIds ?? []) {
+      triples.push(triple(nIri, `${PS}relatedProtocolId`, lit(protoId)));
+    }
+    for (const guideId of note.relatedGuidelineIds ?? []) {
+      triples.push(triple(nIri, `${PS}relatedGuidelineId`, lit(guideId)));
+    }
+    for (const cond of note.conditions ?? []) {
+      triples.push(triple(nIri, `${PS}condition`, lit(cond)));
+    }
+    for (const med of note.medications ?? []) {
+      triples.push(triple(nIri, `${PS}medicationInn`, lit(med)));
+    }
+    for (const kw of note.keywords ?? []) {
+      triples.push(triple(nIri, `${PS}keyword`, lit(kw)));
+    }
+  }
+
+  return triples;
+}
+
 export function compileAll({
   root = ROOT,
   outDir = DEFAULT_OUT_DIR,
@@ -1665,6 +1752,8 @@ export function compileAll({
   onlyTravelDests = false,
   compilePiqVaccines = false,
   onlyPiqVaccines = false,
+  compilePracticeNotes = false,
+  onlyPracticeNotes = false,
 } = {}) {
   const condDir = path.join(root, 'protocols', 'conditions');
   const guideDir = path.join(root, 'protocols', 'guidelines');
@@ -1676,7 +1765,7 @@ export function compileAll({
   const onlySet = Array.isArray(onlyIds) && onlyIds.length > 0 ? new Set(onlyIds) : null;
   const assets = [];
 
-  const exclusiveOnly = Boolean(onlyDecisionTrees || onlyGuidelines || onlyBilling || onlyActivities || onlyEvidence || onlyDrugRefs || onlyTravelDests || onlyPiqVaccines);
+  const exclusiveOnly = Boolean(onlyDecisionTrees || onlyGuidelines || onlyBilling || onlyActivities || onlyEvidence || onlyDrugRefs || onlyTravelDests || onlyPiqVaccines || onlyPracticeNotes);
 
   if (!exclusiveOnly && fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir)
@@ -1745,7 +1834,7 @@ export function compileAll({
     }
   }
 
-  if ((compileGuidelines || onlyGuidelines) && !onlyBilling && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && fs.existsSync(guideDir)) {
+  if ((compileGuidelines || onlyGuidelines) && !onlyBilling && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && fs.existsSync(guideDir)) {
     const files = fs.readdirSync(guideDir)
       .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
       .sort();
@@ -1769,7 +1858,7 @@ export function compileAll({
     }
   }
 
-  if ((compileBilling || onlyBilling) && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines) {
+  if ((compileBilling || onlyBilling) && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes) {
     const billingDir = path.join(root, 'protocols', 'billing');
     if (fs.existsSync(billingDir)) {
       const files = fs.readdirSync(billingDir)
@@ -1795,7 +1884,7 @@ export function compileAll({
     }
   }
 
-  if ((compileActivities || onlyActivities) && !onlyBilling && !onlyGuidelines && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines) {
+  if ((compileActivities || onlyActivities) && !onlyBilling && !onlyGuidelines && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes) {
     const activitiesDir = path.join(root, 'protocols', 'activities');
     if (fs.existsSync(activitiesDir)) {
       const files = fs.readdirSync(activitiesDir)
@@ -1821,7 +1910,7 @@ export function compileAll({
     }
   }
 
-  if ((compileEvidence || onlyEvidence) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines) {
+  if ((compileEvidence || onlyEvidence) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes) {
     const evDir = path.join(root, 'protocols', 'clinical-evidence');
     if (fs.existsSync(evDir)) {
       const files = fs.readdirSync(evDir)
@@ -1847,7 +1936,7 @@ export function compileAll({
     }
   }
 
-  if ((compileDrugRefs || onlyDrugRefs) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyTravelDests && !onlyPiqVaccines) {
+  if ((compileDrugRefs || onlyDrugRefs) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes) {
     const drDir = path.join(root, 'protocols', 'drug-references');
     if (fs.existsSync(drDir)) {
       const files = fs.readdirSync(drDir)
@@ -1873,7 +1962,7 @@ export function compileAll({
     }
   }
 
-  if ((compileTravelDests || onlyTravelDests) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyPiqVaccines) {
+  if ((compileTravelDests || onlyTravelDests) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyPiqVaccines && !onlyPracticeNotes) {
     const tdDir = path.join(root, 'protocols', 'travel-destinations');
     if (fs.existsSync(tdDir)) {
       const files = fs.readdirSync(tdDir)
@@ -1899,7 +1988,7 @@ export function compileAll({
     }
   }
 
-  if ((compilePiqVaccines || onlyPiqVaccines) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests) {
+  if ((compilePiqVaccines || onlyPiqVaccines) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPracticeNotes) {
     const pvDir = path.join(root, 'protocols', 'piq-vaccines');
     if (fs.existsSync(pvDir)) {
       const files = fs.readdirSync(pvDir)
@@ -1916,6 +2005,33 @@ export function compileAll({
         assets.push({
           kaName,
           protocolId: doc.id,
+          protocolSha256: sha256(JSON.stringify(doc)),
+          sha256: sha256(content),
+          tripleCount: triples.length,
+          ntPath,
+        });
+      }
+    }
+  }
+
+  if ((compilePracticeNotes || onlyPracticeNotes) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines) {
+    const pnDir = path.join(root, 'protocols', 'practice-notes');
+    if (fs.existsSync(pnDir)) {
+      const files = fs.readdirSync(pnDir)
+        .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
+        .sort();
+      for (const file of files) {
+        const doc = JSON.parse(fs.readFileSync(path.join(pnDir, file), 'utf8'));
+        if (onlySet && !onlySet.has(doc.id)) continue;
+        const triples = compilePracticeNotesToTriples(doc);
+        const kaName = `practice-notes-${doc.id}`;
+        const ntPath = path.join(outDir, `${kaName}.nt`);
+        const content = `${triples.join('\n')}\n`;
+        fs.writeFileSync(ntPath, content, 'utf8');
+        assets.push({
+          kaName,
+          protocolId: doc.id,
+          subGraphName: doc.subGraphName || PRACTICE_NOTES_SUBGRAPH_NAME,
           protocolSha256: sha256(JSON.stringify(doc)),
           sha256: sha256(content),
           tripleCount: triples.length,
@@ -1965,6 +2081,7 @@ export function compileAll({
 
 const SAFE_SSH_HOST_RE = /^[A-Za-z0-9][A-Za-z0-9._@-]{0,127}$/;
 const SAFE_KA_NAME_RE = /^[a-z0-9][a-z0-9._-]{0,140}$/i;
+const SAFE_SUBGRAPH_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 function runRemoteBash(host, scriptText) {
   return execFileSync('ssh', ['-o', 'BatchMode=yes', '--', host, 'bash', '-s'], {
@@ -1987,48 +2104,108 @@ export function pushCompiledAssetsOverSsh(assets, { host, graphId, forceUpdate =
     if (typeof asset?.kaName !== 'string' || !SAFE_KA_NAME_RE.test(asset.kaName)) {
       throw new Error(`Invalid KA name: ${String(asset?.kaName ?? '')}`);
     }
+    if (asset?.subGraphName !== undefined && asset?.subGraphName !== null) {
+      if (typeof asset.subGraphName !== 'string' || !SAFE_SUBGRAPH_RE.test(asset.subGraphName)) {
+        throw new Error(`Invalid subGraphName: ${String(asset.subGraphName)}`);
+      }
+    }
   }
+  const distinctSubGraphs = [...new Set((assets ?? []).map((a) => a.subGraphName).filter(Boolean))];
   const stageDir = `/tmp/pharmasoins-ka-staging-${Date.now()}`;
   const results = [];
 
   runRemoteBash(host, `mkdir -p '${stageDir}'`);
   try {
-    const existingOutput = runRemoteBash(
-      host,
-      `dkg query '${safeGraphId}' --include-shared-memory -q 'SELECT ?id ?hash WHERE { VALUES ?hashPred { <${PS}protocolSha256> <${PS}decisionTreeSha256> <${PS}guidelineSha256> <${PS}billingSha256> <${PS}activitiesSha256> <${PS}evidenceSha256> <${PS}drugRefSha256> <${PS}travelDestSha256> <${PS}piqVaccineSha256> } ?s ?hashPred ?hash . OPTIONAL { ?s <http://purl.org/dc/terms/identifier> ?id } }' 2>/dev/null || true`,
-    );
+    for (const sg of distinctSubGraphs) {
+      runRemoteBash(host, `dkg context-graph create-sub-graph '${safeGraphId}' '${sg}' >/dev/null 2>&1 || true`);
+    }
 
-    const existingProtocolHashes = new Map();
-    for (const line of existingOutput.split(/\r?\n/)) {
-      const m = /^(\S+)\s+([a-f0-9]{64})\s*$/.exec(line.trim());
-      if (m) {
-        if (!existingProtocolHashes.has(m[1])) existingProtocolHashes.set(m[1], new Set());
-        existingProtocolHashes.get(m[1]).add(m[2]);
+    const hashQuerySparql = `SELECT ?id ?hash WHERE { VALUES ?hashPred { <${PS}protocolSha256> <${PS}decisionTreeSha256> <${PS}guidelineSha256> <${PS}billingSha256> <${PS}activitiesSha256> <${PS}evidenceSha256> <${PS}drugRefSha256> <${PS}travelDestSha256> <${PS}piqVaccineSha256> <${PS}practiceNotesSha256> } ?s ?hashPred ?hash . OPTIONAL { ?s <http://purl.org/dc/terms/identifier> ?id } }`;
+    const existingOutput = assets.some((a) => !a.subGraphName)
+      ? runRemoteBash(
+          host,
+          `dkg query '${safeGraphId}' --include-shared-memory -q '${hashQuerySparql}' 2>/dev/null || true`,
+        )
+      : '';
+
+    const parseHashLines = (raw) => {
+      const map = new Map();
+      for (const line of String(raw || '').split(/\r?\n/)) {
+        const m = /^(\S+)\s+([a-f0-9]{64})\s*$/.exec(line.trim());
+        if (m) {
+          if (!map.has(m[1])) map.set(m[1], new Set());
+          map.get(m[1]).add(m[2]);
+        }
       }
+      return map;
+    };
+    const existingProtocolHashes = parseHashLines(existingOutput);
+
+    const existingSubGraphHashes = new Map();
+    for (const sg of distinctSubGraphs) {
+      const sgScript = `
+node - <<'EOF' 2>/dev/null || true
+const fs = require("node:fs");
+let tok = "";
+for (const line of (fs.existsSync("/root/aipharmagent-cg/.env") ? fs.readFileSync("/root/aipharmagent-cg/.env", "utf8").split(/\\r?\\n/) : [])) {
+  const m = /^DKG_API_TOKEN=(.+)$/.exec(line.trim());
+  if (m) tok = m[1].replace(/^["']|["']$/g, "");
+}
+if (!tok && fs.existsSync("/root/.dkg/auth.token")) tok = fs.readFileSync("/root/.dkg/auth.token", "utf8").trim();
+(async () => {
+  if (!tok) return;
+  const res = await fetch("http://127.0.0.1:9200/api/query", {
+    method: "POST",
+    headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
+    body: JSON.stringify({
+      sparql: ${JSON.stringify(hashQuerySparql)},
+      contextGraphId: ${JSON.stringify(safeGraphId)},
+      view: "shared-working-memory",
+      subGraphName: ${JSON.stringify(sg)}
+    })
+  });
+  if (!res.ok) return;
+  const data = await res.json();
+  const rows = data?.result?.bindings ?? data?.results?.bindings ?? [];
+  for (const r of rows) {
+    const clean = (v) => String(v?.value ?? v ?? "").replace(/^"|"$/g, "");
+    const id = clean(r.id);
+    const hash = clean(r.hash);
+    if (id && hash) console.log(id + " " + hash);
+  }
+})().catch(() => {});
+EOF
+`;
+      const sgOutput = runRemoteBash(host, sgScript);
+      existingSubGraphHashes.set(sg, parseHashLines(sgOutput));
     }
 
     for (const asset of assets) {
       const remoteNt = `${stageDir}/${asset.kaName}.nt`;
       const ntB64 = Buffer.from(fs.readFileSync(asset.ntPath, 'utf8'), 'utf8').toString('base64');
-      const remoteHashes = asset.protocolId ? existingProtocolHashes.get(asset.protocolId) : null;
+      const hashSource = asset.subGraphName
+        ? (existingSubGraphHashes.get(asset.subGraphName) ?? new Map())
+        : existingProtocolHashes;
+      const remoteHashes = asset.protocolId ? hashSource.get(asset.protocolId) : null;
       const shouldUpdate = Boolean(
         forceUpdate
         || (asset.protocolId && asset.protocolSha256 && (!remoteHashes || remoteHashes.size !== 1 || !remoteHashes.has(asset.protocolSha256))),
       );
+      const sgFlag = asset.subGraphName ? ` --sub-graph-name '${asset.subGraphName}'` : '';
       const remoteScript = `
 set -e
 echo '${ntB64}' | base64 -d > '${remoteNt}'
-if dkg ka history '${asset.kaName}' -c '${safeGraphId}' >/dev/null 2>&1; then
+if dkg ka history '${asset.kaName}' -c '${safeGraphId}'${sgFlag} >/dev/null 2>&1; then
   if [ '${shouldUpdate ? '1' : '0'}' = '1' ]; then
-    dkg ka pull-from '${asset.kaName}' -c '${safeGraphId}' --layer swm --on-conflict replace >/dev/null 2>&1 || true
-    dkg ka discard '${asset.kaName}' -c '${safeGraphId}' >/dev/null 2>&1 || true
-    dkg ka create '${asset.kaName}' -c '${safeGraphId}' -f '${remoteNt}' --format ntriples --share >/dev/null
+    dkg ka pull-from '${asset.kaName}' -c '${safeGraphId}'${sgFlag} --layer swm --on-conflict replace >/dev/null 2>&1 || true
+    dkg ka discard '${asset.kaName}' -c '${safeGraphId}'${sgFlag} >/dev/null 2>&1 || true
+    dkg ka create '${asset.kaName}' -c '${safeGraphId}'${sgFlag} -f '${remoteNt}' --format ntriples --share >/dev/null
     echo "UPDATED ${asset.kaName}"
   else
     echo "EXISTS_SKIPPED ${asset.kaName}"
   fi
 else
-  dkg ka create '${asset.kaName}' -c '${safeGraphId}' -f '${remoteNt}' --format ntriples --share >/dev/null
+  dkg ka create '${asset.kaName}' -c '${safeGraphId}'${sgFlag} -f '${remoteNt}' --format ntriples --share >/dev/null
   echo "CREATED_SHARED ${asset.kaName}"
 fi
 `;
@@ -2069,6 +2246,8 @@ function parseCliArgs(argv) {
     onlyTravelDests: false,
     compilePiqVaccines: false,
     onlyPiqVaccines: false,
+    compilePracticeNotes: false,
+    onlyPracticeNotes: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -2089,6 +2268,8 @@ function parseCliArgs(argv) {
     else if (arg === '--only-travel-dests') opts.onlyTravelDests = true;
     else if (arg === '--compile-piq-vaccines') opts.compilePiqVaccines = true;
     else if (arg === '--only-piq-vaccines') opts.onlyPiqVaccines = true;
+    else if (arg === '--compile-practice-notes') opts.compilePracticeNotes = true;
+    else if (arg === '--only-practice-notes') opts.onlyPracticeNotes = true;
     else if (arg === '--dpd-json' && argv[i + 1]) opts.dpdJsonPath = argv[++i];
     else if (arg === '--push-ssh' && argv[i + 1]) opts.pushSsh = argv[++i];
     else if (arg === '--graph' && argv[i + 1]) opts.graphId = argv[++i];
@@ -2121,6 +2302,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     onlyTravelDests: opts.onlyTravelDests,
     compilePiqVaccines: opts.compilePiqVaccines,
     onlyPiqVaccines: opts.onlyPiqVaccines,
+    compilePracticeNotes: opts.compilePracticeNotes,
+    onlyPracticeNotes: opts.onlyPracticeNotes,
   });
   let pushResults = null;
   if (opts.pushSsh) {

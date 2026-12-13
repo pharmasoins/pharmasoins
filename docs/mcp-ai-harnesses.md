@@ -8,7 +8,22 @@ The **Pharmasoins context graph** (`pharmasoins`, with read-only legacy archive 
 
 - **Public endpoint:** `https://pharmasoins.ca/mcp` (or `http://127.0.0.1:27133/mcp` for a local/forked instance with `AIPHARM_MCP_HOST=127.0.0.1`)
 - **Transport:** Streamable HTTP (`HTTP`)
-- **Authentication:** No token required for public read-only access (public limits apply: **60 reads/min per client, 8 concurrent**). Optional `Authorization: Bearer` header for a dedicated reader token (`AIPHARM_READER_TOKEN`) or owner `stage_source` writes (`AIPHARM_OWNER_TOKEN`). **Not OAuth.** Never commit tokens to Git or paste them in public chats.
+- **Authentication:** Optional `Authorization: Bearer` token (`AIPHARM_READER_TOKEN`, personal invite-redeemed token, or `AIPHARM_OWNER_TOKEN`), or **OAuth 2.1 + PKCE (`S256`)** gated by one-time invite codes (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/oauth/authorize`, `/oauth/access`). When `AIPHARM_PUBLIC_READ=false` is set on the host, anonymous `/mcp` access fails closed (`401`) with RFC 9728 discovery metadata; public/authenticated limits remain **60 reads/min per client, 8 concurrent** (overridable per grant). Never commit tokens or invite codes to Git or paste them in public chats.
+
+---
+
+## Private Invite-Only Access, OAuth 2.1 & Curator-Gated Contributors
+
+When `AIPHARM_PUBLIC_READ=false` is active, the underlying `0x6c6ad1453153ea0dc5e0c86524e1756aa279C1Ad/pharmasoins` context graph remains publicly verifiable on the DKG network, while the hosted `/mcp` compute endpoint is restricted to invited users and Pharmasoins internal services:
+
+- **Pharmasoins internal agents (`dkg-rag.mjs`):** Authenticate using `AIPHARM_READER_TOKEN` in `Authorization: Bearer <TOKEN>` (kept in Cloudflare Pages & server secrets).
+- **Web AI connectors (ChatGPT, Claude.ai, OAuth Gemini connectors):** Point the connector to `https://pharmasoins.ca/mcp`. It discovers OAuth 2.1 + PKCE + Dynamic Client Registration automatically and opens `/oauth/authorize`, where the invited user enters their single-use invite code (`PHS-INV-...`) once.
+- **CLI / IDE / API harnesses (Gemini CLI, Claude Code, Cursor, OpenCode):** Redeem a one-time invite code once at `https://pharmasoins.ca/oauth/access` (or `POST /oauth/redeem`) to obtain a personal Bearer token (`Authorization: Bearer <PERSONAL_TOKEN>`), or pass a token issued directly via `npm run mcp:keys`.
+- **Roles & Curator Gate (`reader` vs `contributor`):**
+  - `reader`: 28 read-only tools (`mcp:read`).
+  - `contributor`: 28 read-only tools plus 3 local staging-only tools (`submit_practice_note_draft`, `submit_contribution_proposal`, `my_submissions`) that enforce consent + zero-PHI checks and write **only** to a private local queue (`data/mcp-submissions.json`) — never directly to DKG SWM.
+  - `owner` / `curator` (`AIPHARM_OWNER_TOKEN` or `npm run mcp:keys -- queue ...`): inspects, approves, or rejects staged submissions before any compilation or promotion to SWM.
+- **Operator CLI (`npm run mcp:keys`):** Interactive TUI menu when run with no arguments, plus scriptable single/batch management (`invite`, `token`, `list`, `inspect`, `set-role`, `update`, `pause`, `resume`, `rotate`, `revoke`, `remove`, `batch invite|import|set-role|pause|resume|revoke|prune`, `queue list|inspect|approve|reject`, `--ssh miniclaw`). Role changes, pauses, and revocations take effect immediately without restarting `server.mjs`.
 - **Expected graph ID:** Always call `graph_info` first and verify `contextGraphId === "pharmasoins"` (with `pharmasoinsContextGraphId` resolving the full `0x.../pharmasoins` DKG context graph and `legacyArchiveContextGraphId: "aipharmagent"` exposing the read-only historical archive).
 - **Authoritative setup file:** [site/llms.txt](../site/llms.txt)
 
@@ -40,7 +55,8 @@ The **Pharmasoins context graph** (`pharmasoins`, with read-only legacy archive 
 24. `lookup_drug_reference` — Look up Bill 67 / chronic / travel drug reference facts by INN, query, id, or protocolId: Health Canada DPD sample DINs, therapeutic class, boxed warnings, contraindications, renal/hepatic dosing, key interactions, pregnancy/lactation guidance, and official CA/US citations.
 25. `lookup_travel_destination` — Look up country-specific Santé-voyage health profiles (recommended/required vaccines, Yellow Fever rules, malaria risk/prophylaxis, altitude risk, vector risks, traveler's diarrhea risk) sourced cleanly from Global Affairs Canada / PHAC and CDC Travelers' Health.
 26. `lookup_piq_vaccine` — Look up official Quebec MSSS Protocole d'immunisation du Québec (PIQ) vaccine, immunoglobulin, and monoclonal antibody monographs by `id`, `piqCode`, `query`, Quebec coverage code (`G` Gratuite/free, `R` Recommandée, `A` Autorisée), `category`, or `freeOnly`: indications, dosing schedules, routes, minimum intervals, contraindications, pregnancy/lactation, and PIQ citations.
-27. `semantic_clinical_search` — Semantic clinical search across `pharmasoins` protocols, clinical practice guidelines (`matchedGuidelines`), clean-room clinical evidence (`matchedClinicalEvidence`), retail/travel drug references (`matchedDrugReferences`), country travel-health profiles (`matchedTravelDestinations`), Quebec PIQ vaccines & immunoglobulins (`matchedPiqVaccines`), fee-schedule acts (`matchedBillingActs`), professional activities (`matchedProfessionalActivities`), practice questions (`matchedPracticeQuestions`), Bill 67 / RAMQ decision trees (`matchedDecisionTrees`), and catalog references (no patient PII; `automatically curated; not human verified`).
+27. `lookup_practice_notes` — Search human-curated anecdotal Quebec pharmacist peer field notes in the isolated `practice-notes` sub-graph (RAMQ billing edge cases, act sequencing, and practical Bill 67 scope nuances). Always tagged `unverified-anecdote` (`anecdotal-peer-discussion`); never official RAMQ billing adjudication or OPQ/INESSS authority.
+28. `semantic_clinical_search` — Semantic clinical search across `pharmasoins` protocols, clinical practice guidelines (`matchedGuidelines`), clean-room clinical evidence (`matchedClinicalEvidence`), retail/travel drug references (`matchedDrugReferences`), country travel-health profiles (`matchedTravelDestinations`), Quebec PIQ vaccines & immunoglobulins (`matchedPiqVaccines`), isolated `practice-notes` anecdotal field notes (`matchedPracticeNotes`), fee-schedule acts (`matchedBillingActs`), professional activities (`matchedProfessionalActivities`), practice questions (`matchedPracticeQuestions`), Bill 67 / RAMQ decision trees (`matchedDecisionTrees`), and catalog references (no patient PII; `automatically curated; not human verified`).
 
 ---
 

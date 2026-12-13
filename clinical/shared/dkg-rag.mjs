@@ -153,6 +153,9 @@ const CLINICAL_SYNONYMS = [
   ['imvamune', 'mpox', 'variole'],
   ['tuberculine', 'tct', 'tubersol', 'bcg'],
   ['immunoglobuline', 'immunoglobulines', 'hbig', 'varig', 'rig', 'tig'],
+  ['triglycerides', 'hypertriglyceridemie', 'tg', 'bilan lipidique', 'pancreatite', 'hba1c'],
+  ['spotting', 'norethindrone', 'movisse', 'lolo', 'slynd', 'nextstellis'],
+  ['gad-7', 'gad7', 'phq-9', 'phq9'],
 ];
 
 const STOPWORDS = new Set([
@@ -663,6 +666,23 @@ function compactPiqVaccineForPrompt(v) {
   };
 }
 
+function compactPracticeNoteForPrompt(note) {
+  return {
+    id: scrubString(note.id || '', 90),
+    title: scrubString(note.title || note.id || '', 160),
+    evidenceTier: 'anecdotal-peer-discussion',
+    consensusLevel: scrubString(note.consensusLevel || '', 30),
+    claimabilitySignal: scrubString(note.claimabilitySignal || '', 40),
+    officialRuleAlignment: scrubString(note.officialRuleAlignment || '', 40),
+    ...(Array.isArray(note.billingRules) && note.billingRules.length ? {
+      billingRules: note.billingRules.slice(0, 4).map((r) => scrubString(r, 40)).filter(Boolean),
+    } : {}),
+    practicalTakeaway: scrubString(note.practicalTakeaway || '', 320),
+    officialCrossCheck: scrubString(note.officialCrossCheck || '', 260),
+    ...(note.observedDate ? { observedDate: scrubString(note.observedDate, 20) } : {}),
+  };
+}
+
 function compactGuidelineForPrompt(g) {
   return {
     id: scrubString(g.id || '', 80),
@@ -884,6 +904,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
   const matchedPiqVaccines = Array.isArray(data?.matchedPiqVaccines) ? data.matchedPiqVaccines : [];
   const matchedProfessionalActivities = Array.isArray(data?.matchedProfessionalActivities) ? data.matchedProfessionalActivities : [];
   const matchedPracticeQuestions = Array.isArray(data?.matchedPracticeQuestions) ? data.matchedPracticeQuestions : [];
+  const matchedPracticeNotes = Array.isArray(data?.matchedPracticeNotes) ? data.matchedPracticeNotes : [];
   const catalogReferences = Array.isArray(data?.catalogReferences) ? data.catalogReferences : [];
   if (
     !matchedProtocols.length
@@ -896,6 +917,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     && !matchedPiqVaccines.length
     && !matchedProfessionalActivities.length
     && !matchedPracticeQuestions.length
+    && !matchedPracticeNotes.length
     && !catalogReferences.length
   ) return null;
 
@@ -909,6 +931,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
   let detailedPromptPiqVaccines = matchedPiqVaccines.slice(0, 2).map(compactPiqVaccineForPrompt);
   let detailedPromptActivities = matchedProfessionalActivities.slice(0, 3).map(compactActivityForPrompt);
   let detailedPromptQuestions = matchedPracticeQuestions.slice(0, 3).map(compactQuestionForPrompt);
+  let detailedPromptPracticeNotes = matchedPracticeNotes.slice(0, 2).map(compactPracticeNoteForPrompt);
   let compactCatalog = catalogReferences.slice(0, 4).map((c) => ({
     title: scrubString(c.title || '', 140),
     authority: scrubString(c.authority || '', 60),
@@ -930,11 +953,33 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     ...(detailedPromptPiqVaccines.length ? { piqVaccines: detailedPromptPiqVaccines } : {}),
     ...(detailedPromptActivities.length ? { professionalActivities: detailedPromptActivities } : {}),
     ...(detailedPromptQuestions.length ? { practiceQuestions: detailedPromptQuestions } : {}),
+    ...(detailedPromptPracticeNotes.length ? { practiceNotes: detailedPromptPracticeNotes } : {}),
     ...(compactCatalog.length ? { catalogReferences: compactCatalog } : {}),
   });
 
   let promptBlock = buildPromptBlock();
   const tooLarge = () => JSON.stringify(promptBlock).length > 4000;
+
+  if (tooLarge() && detailedPromptPracticeNotes.length > 1) {
+    detailedPromptPracticeNotes = detailedPromptPracticeNotes.slice(0, 1);
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptPracticeNotes.length > 0) {
+    detailedPromptPracticeNotes = detailedPromptPracticeNotes.map((n) => ({
+      id: n.id,
+      title: n.title,
+      evidenceTier: n.evidenceTier,
+      consensusLevel: n.consensusLevel,
+      claimabilitySignal: n.claimabilitySignal,
+      officialRuleAlignment: n.officialRuleAlignment,
+      practicalTakeaway: scrubString(n.practicalTakeaway || '', 160),
+    }));
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptPracticeNotes.length > 0) {
+    detailedPromptPracticeNotes = [];
+    promptBlock = buildPromptBlock();
+  }
 
   if (tooLarge() && detailedPromptProtocols.length > 1) {
     detailedPromptProtocols = [detailedPromptProtocols[0]];
@@ -1172,6 +1217,15 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
         status: scrubString(a.status || '', 40),
       })),
     } : {}),
+    ...(matchedPracticeNotes.length ? {
+      matchedPracticeNotes: matchedPracticeNotes.slice(0, 4).map((n) => ({
+        id: n.id,
+        title: n.title || n.id,
+        consensusLevel: scrubString(n.consensusLevel || '', 30),
+        claimabilitySignal: scrubString(n.claimabilitySignal || '', 40),
+        officialRuleAlignment: scrubString(n.officialRuleAlignment || '', 40),
+      })),
+    } : {}),
     guidelineCount: matchedGuidelines.length,
     decisionTreeCount: matchedDecisionTrees.length,
     billingActCount: matchedBillingActs.length,
@@ -1181,6 +1235,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     piqVaccineCount: matchedPiqVaccines.length,
     professionalActivityCount: matchedProfessionalActivities.length,
     practiceQuestionCount: matchedPracticeQuestions.length,
+    practiceNotesCount: detailedPromptPracticeNotes.length,
     catalogCount: catalogReferences.length,
     warning: curationWarning,
   };

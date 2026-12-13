@@ -10,6 +10,7 @@ import { validateClinicalEvidencePack } from '../clinical/shared/clinical-eviden
 import { validateDrugReferenceCatalog } from '../clinical/shared/drug-references.mjs';
 import { validateTravelDestinationCatalog } from '../clinical/shared/travel-destinations.mjs';
 import { validatePiqVaccineCatalog } from '../clinical/shared/piq-vaccines.mjs';
+import { validatePracticeNotesPack } from '../clinical/shared/practice-notes.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -25,8 +26,9 @@ export function validateAllProtocols({ root = ROOT } = {}) {
   const drugRefDir = path.join(root, 'protocols', 'drug-references');
   const travelDestDir = path.join(root, 'protocols', 'travel-destinations');
   const piqVacDir = path.join(root, 'protocols', 'piq-vaccines');
+  const practiceNotesDir = path.join(root, 'protocols', 'practice-notes');
   const ramqPath = path.join(root, 'protocols', 'ramq-codes.json');
-  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, travelDestinationDocs: 0, piqVaccineDocs: 0, ramqCodes: 0, errors: [] };
+  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, travelDestinationDocs: 0, piqVaccineDocs: 0, practiceNotePacks: 0, ramqCodes: 0, errors: [] };
 
   if (fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir).filter((f) => f.endsWith('.json')).sort();
@@ -176,6 +178,25 @@ export function validateAllProtocols({ root = ROOT } = {}) {
       } catch (err) {
         report.ok = false;
         report.errors.push({ file: `protocols/piq-vaccines/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(practiceNotesDir)) {
+    const files = fs.readdirSync(practiceNotesDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.practiceNotePacks += 1;
+      const full = path.join(practiceNotesDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validatePracticeNotesPack(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/practice-notes/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/practice-notes/${file}`, errors: [err.message] });
       }
     }
   }

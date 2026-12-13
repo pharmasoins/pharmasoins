@@ -1,0 +1,432 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createAuthStore } from '../mcp-auth-store.mjs';
+import { resolvePublicBaseUrl } from '../mcp-oauth.mjs';
+import { createSubmissionsStore } from '../mcp-submissions.mjs';
+import { createApp } from '../server.mjs';
+
+function makeTempDir() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'pharmasoins-mcp-auth-'));
+}
+
+async function startServer({ publicRead = false, authStorePath, submissionsPath }) {
+  const app = createApp({
+    publicRead,
+    readerToken: 'env-reader-secret',
+    ownerToken: 'env-owner-secret',
+    authStorePath,
+    submissionsPath,
+    oauthSecret: 'test-oauth-hmac-secret',
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  return { server, base };
+}
+
+async function stopServer(server) {
+  server.closeAllConnections?.();
+  await new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+}
+
+async function rpc(base, token, method, params = {}) {
+  const headers = {
+    'content-type': 'application/json',
+    accept: 'application/json, text/event-stream',
+  };
+  if (token) headers.authorization = `Bearer ${token}`;
+  const res = await fetch(`${base}/mcp`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  const raw = await res.text();
+  const dataLine = raw.split(/\r?\n/).find((l) => l.startsWith('data:'));
+  let parsed = null;
+  try {
+    parsed = JSON.parse(dataLine ? dataLine.slice(5) : raw);
+  } catch {
+    parsed = { raw };
+  }
+  return { status: res.status, headers: res.headers, parsed };
+}
+
+test('OAuth 2.1 + PKCE + DCR + one-time invite flow, live role updates, pause/resume/revoke, and token redemption', async () => {
+  const dir = makeTempDir();
+  const authStorePath = path.join(dir, 'mcp-auth.json');
+  const submissionsPath = path.join(dir, 'mcp-submissions.json');
+  const store = createAuthStore({ storePath: authStorePath });
+  const { server, base } = await startServer({ publicRead: false, authStorePath, submissionsPath });
+
+  try {
+    // 1. Unauthenticated /mcp fails closed with RFC 9728 WWW-Authenticate header
+    const unauth = await rpc(base, null, 'tools/list');
+    assert.equal(unauth.status, 401);
+    const wwwAuth = unauth.headers.get('www-authenticate') || '';
+    assert.match(wwwAuth, /Bearer resource_metadata="http:\/\/127\.0\.0\.1:\d+\/\.well-known\/oauth-protected-resource"/);
+
+    // 2. Metadata discovery endpoints
+    const prm = await (await fetch(`${base}/.well-known/oauth-protected-resource`)).json();
+    assert.equal(prm.resource, `${base}/mcp`);
+    assert.deepEqual(prm.authorization_servers, [base]);
+
+    const prmMcp = await (await fetch(`${base}/.well-known/oauth-protected-resource/mcp`)).json();
+    assert.equal(prmMcp.resource, `${base}/mcp`);
+
+    const asm = await (await fetch(`${base}/.well-known/oauth-authorization-server`)).json();
+    assert.equal(asm.authorization_endpoint, `${base}/oauth/authorize`);
+    assert.equal(asm.token_endpoint, `${base}/oauth/token`);
+    assert.equal(asm.registration_endpoint, `${base}/oauth/register`);
+    assert.deepEqual(asm.code_challenge_methods_supported, ['S256']);
+
+    // 3. DCR rejects unsafe redirect URIs and accepts HTTPS / loopback
+    const badDcr = await fetch(`${base}/oauth/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ client_name: 'Bad', redirect_uris: ['javascript:alert(1)'] }),
+    });
+    assert.equal(badDcr.status, 400);
+
+    const dcrRes = await fetch(`${base}/oauth/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        client_name: 'ChatGPT Connector',
+        redirect_uris: ['https://chatgpt.com/connector_platform_oauth_redirect'],
+      }),
+    });
+    assert.equal(dcrRes.status, 201);
+    const client = await dcrRes.json();
+    assert.ok(client.client_id.startsWith('cli_'));
+
+    // 4. Issue single-use invite and authorize with PKCE S256
+    const { invite, code: inviteCode } = store.createInvite({ label: 'dr-alice', role: 'reader', expiresIn: '24h' });
+    const verifier = 'a'.repeat(50);
+    const challenge = createHash('sha256').update(verifier).digest('base64url');
+    const authUrl = new URL(`${base}/oauth/authorize`);
+    authUrl.searchParams.set('response_type', 'code');
+    authUrl.searchParams.set('client_id', client.client_id);
+    authUrl.searchParams.set('redirect_uri', 'https://chatgpt.com/connector_platform_oauth_redirect');
+    authUrl.searchParams.set('code_challenge', challenge);
+    authUrl.searchParams.set('code_challenge_method', 'S256');
+    authUrl.searchParams.set('state', 'xyz-state');
+
+    // Rejects plain PKCE
+    const badPkceUrl = new URL(authUrl);
+    badPkceUrl.searchParams.set('code_challenge_method', 'plain');
+    assert.equal((await fetch(badPkceUrl)).status, 400);
+
+    const authPageRes = await fetch(authUrl);
+    assert.equal(authPageRes.status, 200);
+    assert.equal(authPageRes.headers.get('x-frame-options'), 'DENY');
+    assert.equal(authPageRes.headers.get('cache-control'), 'no-store');
+    const authCsp = authPageRes.headers.get('content-security-policy') || '';
+    assert.match(authCsp, /^default-src 'none';/);
+    assert.doesNotMatch(authCsp, /script-src/i);
+    assert.match(authCsp, /form-action 'self' https:\/\/chatgpt\.com/);
+    const cookie = (authPageRes.headers.get('set-cookie') || '').split(';')[0];
+    assert.match(cookie, /^ps_oauth_csrf=/);
+    const html = await authPageRes.text();
+    assert.doesNotMatch(html, /<script/i);
+    const flowToken = html.match(/name="flow_token" value="([^"]+)"/)?.[1];
+    assert.ok(flowToken);
+
+    // Invalid invite code returns 400 and does not burn real invite
+    const badSubmit = await fetch(`${base}/oauth/authorize`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie },
+      body: new URLSearchParams({ flow_token: flowToken, invite_code: 'PHS-INV-WRONG-0000-0000' }),
+      redirect: 'manual',
+    });
+    assert.equal(badSubmit.status, 400);
+
+    // Valid invite code burns invite and returns 302 redirect with auth code
+    const okSubmit = await fetch(`${base}/oauth/authorize`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie },
+      body: new URLSearchParams({ flow_token: flowToken, invite_code: inviteCode.toLowerCase() }),
+      redirect: 'manual',
+    });
+    assert.equal(okSubmit.status, 302);
+    const redirected = new URL(okSubmit.headers.get('location'));
+    assert.equal(redirected.origin, 'https://chatgpt.com');
+    assert.equal(redirected.searchParams.get('state'), 'xyz-state');
+    const authCode = redirected.searchParams.get('code');
+    assert.ok(authCode);
+
+    // Reusing the burned invite fails
+    const reuseInvite = await fetch(`${base}/oauth/redeem`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ inviteCode }),
+    });
+    assert.equal(reuseInvite.status, 400);
+
+    // 5. Wrong PKCE verifier fails; valid verifier yields access + refresh token
+    const badTokenRes = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        code: authCode,
+        client_id: client.client_id,
+        redirect_uri: 'https://chatgpt.com/connector_platform_oauth_redirect',
+        code_verifier: 'b'.repeat(50),
+      }),
+    });
+    assert.equal(badTokenRes.status, 400);
+
+    const tokenRes = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        code: authCode,
+        client_id: client.client_id,
+        redirect_uri: 'https://chatgpt.com/connector_platform_oauth_redirect',
+        code_verifier: verifier,
+      }),
+    });
+    assert.equal(tokenRes.status, 200);
+    const tokJson = await tokenRes.json();
+    assert.ok(tokJson.access_token.startsWith('phs_oat_'));
+    assert.ok(tokJson.refresh_token.startsWith('phs_ort_'));
+    assert.equal(tokJson.scope, 'mcp:read');
+
+    // Reader token sees exact 28 read tools (0 write tools)
+    const readerTools = await rpc(base, tokJson.access_token, 'tools/list');
+    assert.equal(readerTools.status, 200);
+    const toolNames = readerTools.parsed.result.tools.map((t) => t.name);
+    assert.equal(toolNames.length, 28);
+    assert.equal(toolNames.includes('submit_practice_note_draft'), false);
+
+    // 6. Hot-reload on-the-fly permission upgrade WITHOUT server restart
+    const invDetails = store.inspectRecord(invite.id);
+    const grantId = invDetails.linkedGrants[0].id;
+    store.setGrantRole(grantId, 'contributor');
+
+    const upgradedTools = await rpc(base, tokJson.access_token, 'tools/list');
+    assert.equal(upgradedTools.status, 200);
+    const upgradedNames = upgradedTools.parsed.result.tools.map((t) => t.name);
+    assert.ok(upgradedNames.includes('submit_practice_note_draft'));
+    assert.ok(upgradedNames.includes('submit_contribution_proposal'));
+    assert.ok(upgradedNames.includes('my_submissions'));
+    assert.equal(upgradedNames.includes('stage_source'), false);
+    assert.equal(upgradedNames.includes('review_submission'), false);
+
+    // Pause -> 401 immediately; Resume -> 200 immediately
+    store.pauseGrant(grantId);
+    assert.equal((await rpc(base, tokJson.access_token, 'tools/list')).status, 401);
+    store.resumeGrant(grantId);
+    assert.equal((await rpc(base, tokJson.access_token, 'tools/list')).status, 200);
+
+    // Refresh token rotation picks up updated role scope and invalidates old refresh token
+    const refreshRes = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        grant_type: 'refresh_token',
+        refresh_token: tokJson.refresh_token,
+        client_id: client.client_id,
+      }),
+    });
+    assert.equal(refreshRes.status, 200);
+    const rotated = await refreshRes.json();
+    assert.equal(rotated.scope, 'mcp:read mcp:contribute');
+    assert.notEqual(rotated.refresh_token, tokJson.refresh_token);
+
+    const oldRefresh = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ grant_type: 'refresh_token', refresh_token: tokJson.refresh_token }),
+    });
+    assert.equal(oldRefresh.status, 400);
+
+    // Replay of authCode triggers OAuth 2.1 revocation of active tokens for grant+client
+    const replayRes = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        grant_type: 'authorization_code',
+        code: authCode,
+        client_id: client.client_id,
+        redirect_uri: 'https://chatgpt.com/connector_platform_oauth_redirect',
+        code_verifier: verifier,
+      }),
+    });
+    assert.equal(replayRes.status, 400);
+    assert.equal((await rpc(base, rotated.access_token, 'tools/list')).status, 401);
+
+    // 7. Personal token redemption + env AIPHARM_READER_TOKEN backwards compat
+    const { code: cliInvite } = store.createInvite({ label: 'gemini-cli', role: 'reader' });
+    const redeemRes = await fetch(`${base}/oauth/redeem`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ inviteCode: cliInvite }),
+    });
+    assert.equal(redeemRes.status, 201);
+    const redeemed = await redeemRes.json();
+    assert.ok(redeemed.token.startsWith('phs_tok_'));
+    assert.equal((await rpc(base, redeemed.token, 'tools/call', { name: 'graph_info', arguments: {} })).status, 200);
+    assert.equal((await rpc(base, 'env-reader-secret', 'tools/call', { name: 'graph_info', arguments: {} })).status, 200);
+
+    // 8. Verify no plaintext secret exists inside mcp-auth.json on disk
+    const rawDisk = fs.readFileSync(authStorePath, 'utf8');
+    assert.equal(rawDisk.includes(inviteCode), false);
+    assert.equal(rawDisk.includes(cliInvite), false);
+    assert.equal(rawDisk.includes(redeemed.token), false);
+    assert.equal(rawDisk.includes(tokJson.access_token), false);
+  } finally {
+    await stopServer(server);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('resolvePublicBaseUrl ignores non-loopback IP Host headers and preserves canonical publicUrl', () => {
+  const allowedHosts = ['127.0.0.1', '172.18.0.1', 'pharmasoins.ca', 'mcp.pharmasoins.ca'];
+  const opts = { publicUrl: 'https://pharmasoins.ca', allowedHosts };
+
+  assert.equal(
+    resolvePublicBaseUrl({ headers: { host: '172.18.0.1:27133' } }, opts),
+    'https://pharmasoins.ca',
+  );
+  assert.equal(
+    resolvePublicBaseUrl({ headers: { host: '127.0.0.1:27133' } }, opts),
+    'http://127.0.0.1:27133',
+  );
+  assert.equal(
+    resolvePublicBaseUrl({ headers: { host: 'mcp.pharmasoins.ca' } }, opts),
+    'https://mcp.pharmasoins.ca',
+  );
+  assert.equal(
+    resolvePublicBaseUrl({
+      headers: {
+        host: 'mcp.pharmasoins.ca',
+        'x-pharmasoins-forwarded-origin': 'https://pharmasoins.ca',
+      },
+    }, opts),
+    'https://pharmasoins.ca',
+  );
+});
+
+test('contributor staging queue enforces zero-PHI/consent rules and keeps writes isolated until owner curates', async () => {
+  const dir = makeTempDir();
+  const authStorePath = path.join(dir, 'mcp-auth.json');
+  const submissionsPath = path.join(dir, 'mcp-submissions.json');
+  const store = createAuthStore({ storePath: authStorePath });
+  const subStore = createSubmissionsStore({ storePath: submissionsPath });
+  const { server, base } = await startServer({ publicRead: false, authStorePath, submissionsPath });
+
+  try {
+    const c1 = store.createPersonalToken({ label: 'contrib-one', role: 'contributor' });
+    const c2 = store.createPersonalToken({ label: 'contrib-two', role: 'contributor' });
+
+    // PHI rejected fail-closed
+    const phiAttempt = await rpc(base, c1.token, 'tools/call', {
+      name: 'submit_practice_note_draft',
+      arguments: {
+        title: 'Cas clinique test',
+        scenario: 'Patient Jean Tremblay RAMQ ABCD12345678 avec infection urinaire.',
+        practicalTakeaway: 'Toujours vérifier la fonction rénale avant nitrofurantoïne.',
+        consent: true,
+        noPatientData: true,
+      },
+    });
+    assert.equal(phiAttempt.parsed.result?.isError, true);
+
+    // Facebook URL rejected fail-closed
+    const socialAttempt = await rpc(base, c1.token, 'tools/call', {
+      name: 'submit_practice_note_draft',
+      arguments: {
+        title: 'Discussion RAMQ règle 38',
+        scenario: 'Voir discussion sur https://facebook.com/groups/pharmaciens pour détail complet.',
+        practicalTakeaway: 'Documenter la chronologie de cessation avant amorce préventive.',
+        consent: true,
+        noPatientData: true,
+      },
+    });
+    assert.equal(socialAttempt.parsed.result?.isError, true);
+    assert.equal(subStore.getQueueCounts().total, 0);
+
+    // Clean de-identified submission succeeds -> pending-curation, sharedToSwm: false
+    const cleanSubmit = await rpc(base, c1.token, 'tools/call', {
+      name: 'submit_practice_note_draft',
+      arguments: {
+        topic: 'claimability-cumulation',
+        title: 'Règle 38 cessation suivie d’une amorce préventive',
+        scenario: 'Patiente présentant une intolérance à un contraceptif oral combiné avant transition vers progestatif seul.',
+        practicalTakeaway: 'Lorsque la cessation est effectuée en premier pour effet indésirable puis l’amorce ensuite, les pairs rapportent les deux actes.',
+        billingRules: ['Règle 38', 'Règle 31'],
+        consent: true,
+        noPatientData: true,
+      },
+    });
+    assert.notEqual(cleanSubmit.parsed.result?.isError, true);
+    const receipt = JSON.parse(cleanSubmit.parsed.result.content[0].text);
+    assert.equal(receipt.ok, true);
+    assert.equal(receipt.status, 'pending-curation');
+    assert.equal(receipt.sharedToSwm, false);
+
+    // Contributor 1 sees own submission; Contributor 2 does NOT see Contributor 1's submission
+    const mine1 = JSON.parse((await rpc(base, c1.token, 'tools/call', { name: 'my_submissions', arguments: {} })).parsed.result.content[0].text);
+    assert.equal(mine1.total, 1);
+    const mine2 = JSON.parse((await rpc(base, c2.token, 'tools/call', { name: 'my_submissions', arguments: {} })).parsed.result.content[0].text);
+    assert.equal(mine2.total, 0);
+
+    // Contributor cannot call owner curator tools
+    const forbiddenReview = await rpc(base, c1.token, 'tools/call', {
+      name: 'review_submission',
+      arguments: { submissionId: receipt.submissionId, decision: 'approve' },
+    });
+    assert.ok(forbiddenReview.parsed.error || forbiddenReview.parsed.result?.isError);
+
+    // Owner lists pending queue and approves it
+    const pendingRes = JSON.parse((await rpc(base, 'env-owner-secret', 'tools/call', {
+      name: 'list_pending_submissions',
+      arguments: { status: 'pending-curation' },
+    })).parsed.result.content[0].text);
+    assert.equal(pendingRes.total, 1);
+    assert.equal(pendingRes.submissions[0].id, receipt.submissionId);
+
+    const approveRes = JSON.parse((await rpc(base, 'env-owner-secret', 'tools/call', {
+      name: 'review_submission',
+      arguments: { submissionId: receipt.submissionId, decision: 'approve', curatorNote: 'Verified against LAM/RGAM' },
+    })).parsed.result.content[0].text);
+    assert.equal(approveRes.status, 'approved');
+    assert.equal(approveRes.review.curatorNote, 'Verified against LAM/RGAM');
+  } finally {
+    await stopServer(server);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('resolvePublicBaseUrl ignores non-loopback IP Host headers and preserves canonical publicUrl', () => {
+  const allowedHosts = ['127.0.0.1', '172.18.0.1', 'pharmasoins.ca', 'mcp.pharmasoins.ca'];
+  const opts = { publicUrl: 'https://pharmasoins.ca', allowedHosts };
+
+  assert.equal(
+    resolvePublicBaseUrl({ headers: { host: '172.18.0.1:27133' } }, opts),
+    'https://pharmasoins.ca',
+  );
+  assert.equal(
+    resolvePublicBaseUrl({ headers: { host: '127.0.0.1:27133' } }, opts),
+    'http://127.0.0.1:27133',
+  );
+  assert.equal(
+    resolvePublicBaseUrl({ headers: { host: 'mcp.pharmasoins.ca' } }, opts),
+    'https://mcp.pharmasoins.ca',
+  );
+  assert.equal(
+    resolvePublicBaseUrl({
+      headers: {
+        host: 'mcp.pharmasoins.ca',
+        'x-pharmasoins-forwarded-origin': 'https://pharmasoins.ca',
+      },
+    }, opts),
+    'https://pharmasoins.ca',
+  );
+});

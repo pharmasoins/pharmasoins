@@ -1,0 +1,509 @@
+{
+  "schemaVersion": "pharmasoins-practice-notes-v1",
+  "id": "quebec-billing-and-pl67-field-notes",
+  "subGraphName": "practice-notes",
+  "jurisdiction": "QC",
+  "effectiveDate": "2026-12-11",
+  "evidenceTier": "anecdotal-peer-discussion",
+  "verificationStatus": "unverified-anecdote",
+  "title": {
+    "fr": "Notes terrain de pratique pharmaceutique au Québec — facturation RAMQ et Loi 67",
+    "en": "Quebec Pharmacy Practice Field Notes — RAMQ Billing and Bill 67"
+  },
+  "description": {
+    "fr": "Synthèse dépersonnalisée et curée par l'humain de retours terrain entre pharmaciens québécois sur des cas limites de facturation (Entente MSSS–pharmaciens 2025–2030), l'ordre des actes et le jugement clinique sous la Loi 67. Ces notes complètent le contexte documentaire sans jamais remplacer les textes officiels.",
+    "en": "De-identified, human-curated summary of peer discussions among Quebec pharmacists covering RAMQ billing edge cases (2025–2030 Agreement), act sequencing, and clinical scope under Bill 67. These field notes provide supplementary context and never replace official texts."
+  },
+  "disclaimer": {
+    "fr": "Retours terrain anecdotiques et non vérifiés : ne constituent ni une adjudication officielle de la RAMQ, ni une norme clinique de l'OPQ ou de l'INESSS. Le pharmacien doit toujours vérifier l'admissibilité au Manuel des pharmaciens de la RAMQ et aux guides de l'OPQ avant de facturer ou d'agir. En situation d'urgence médicale, diriger vers le 911 ; pour un triage infirmier hors urgence vitale, orienter vers Info-Santé 811.",
+    "en": "Unverified anecdotal field notes: they do not constitute official RAMQ billing adjudication or official OPQ/INESSS clinical authority. A licensed Quebec pharmacist must always verify eligibility against the RAMQ Manuel des pharmaciens and OPQ guidelines before billing or acting. In a medical emergency, direct to 911; for non-life-threatening nursing triage, direct to Info-Santé 811."
+  },
+  "provenance": {
+    "curationMode": "human-curated anecdotal field note; not official RAMQ/OPQ authority",
+    "humanCurated": true,
+    "deidentifiedConfirmed": true,
+    "noVerbatimThirdPartyPosts": true,
+    "lastReviewedAt": "2026-12-11"
+  },
+  "notes": [
+    {
+      "id": "r38-cessation-antibiotique-conditionnel-non-servi",
+      "topic": "billing-edge-case",
+      "observedDate": "2026-12-11",
+      "consensusLevel": "consensus",
+      "claimabilitySignal": "reported-non-billable",
+      "officialRuleAlignment": "aligned",
+      "title": {
+        "fr": "Cessation d'un antibiotique dentaire conditionnel jamais servi sans test négatif (Règle 38)",
+        "en": "Discontinuation of an undispensed conditional dental antibiotic without a negative test (Rule 38)"
+      },
+      "scenario": {
+        "fr": "Ordonnance dentaire combinant dexaméthasone et amoxicilline avec mention de ne débuter l'antibiotique que si l'œdème persiste malgré le corticostéroïde. L'amoxicilline n'a jamais été servie et la situation clinique s'est résolue dans les 7 jours ; question de facturer une cessation pour tenue de dossier sans test négatif.",
+        "en": "Dental prescription pairing dexamethasone and amoxicillin with instructions to start the antibiotic only if swelling persists despite the corticosteroid. Amoxicillin was never dispensed and symptoms resolved within 7 days; question on billing a file-maintenance discontinuation without a negative test."
+      },
+      "practicalTakeaway": {
+        "fr": "Non facturable sous la Règle 38 (volet cessation). Lorsqu'un médicament n'a jamais été débuté ni servi, la cessation pour tenue de dossier n'est rémunérée que dans deux exceptions précises : un antibiotique jamais servi à la suite d'un test diagnostique négatif (ex. test streptococcique ou culture d'urine) dans les 7 jours suivant la prescription, ou une substance désignée jamais servie dans les 90 jours. La résolution spontanée d'un problème dentaire sans test négatif ne permet pas la réclamation.",
+        "en": "Not billable under Rule 38 (discontinuation). When a medication was never initiated or dispensed, file-maintenance discontinuation is billable only under two narrow exceptions: an antibiotic left undispensed after a negative diagnostic test (e.g., rapid strep test or urine culture) within 7 days of prescribing, or an undispensed designated substance within 90 days. Clinical resolution of dental swelling without a negative test does not qualify."
+      },
+      "officialCrossCheck": {
+        "fr": "Conforme à l'arbre décisionnel Règle 38 (regle-38-cessation) et à la fiche ajustement-therapie : hors traitement déjà débuté, seules les exceptions « antibiotique jamais servi sur test négatif ≤ 7 jours » et « substance désignée jamais servie ≤ 90 jours » ouvrent droit au tarif ; service assuré autrement tarifé à 0 $.",
+        "en": "Aligned with the Rule 38 discontinuation decision tree (regle-38-cessation) and ajustement-therapie fee schedule: for unstarted treatments, only 'antibiotic never dispensed after negative test <= 7 days' and 'designated substance never dispensed <= 90 days' are billable; otherwise the insured service is $0."
+      },
+      "caveats": [
+        {
+          "fr": "La cessation administrative au dossier reste requise pour la sécurité, même à 0 $.",
+          "en": "Updating the patient chart to close the unused prescription remains necessary for safety, even at $0."
+        }
+      ],
+      "billingRules": [
+        "Règle 38"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie"
+      ],
+      "relatedActivityIds": [
+        "suivi-therapie"
+      ],
+      "relatedDecisionTreeIds": [
+        "regle-38-cessation"
+      ],
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "conditions": [
+        "infection dentaire",
+        "cessation antibiotique",
+        "tenue de dossier"
+      ],
+      "medications": [
+        "amoxicilline",
+        "dexamethasone"
+      ],
+      "keywords": [
+        "amox",
+        "dexa",
+        "dentiste",
+        "non servi",
+        "test negatif",
+        "7 jours",
+        "cesser"
+      ]
+    },
+    {
+      "id": "tg-eleves-sous-statine-prevention-primaire-hba1c",
+      "topic": "lab-ordering",
+      "observedDate": "2026-12-11",
+      "consensusLevel": "mixed",
+      "claimabilitySignal": "clinical-scope-only",
+      "officialRuleAlignment": "nuanced-verify",
+      "title": {
+        "fr": "Triglycérides isolés élevés sous statine en prévention primaire, statut à jeun et dépistage HbA1c",
+        "en": "Isolated elevated triglycerides on primary-prevention statin, fasting status, and HbA1c screening"
+      },
+      "scenario": {
+        "fr": "Adulte de moins de 55 ans sous rosuvastatine 10 mg depuis environ 1 an en prévention primaire (HTA, sans diabète connu), avec bilan probablement non à jeun montrant des triglycérides passés de 4,3 à 6,7 mmol/L alors que les autres paramètres lipidiques demeurent acceptables.",
+        "en": "Adult under 55 on rosuvastatin 10 mg for ~1 year in primary prevention (hypertension, no known diabetes) with a likely non-fasting panel showing triglycerides rising from 4.3 to 6.7 mmol/L while other lipid markers remain acceptable."
+      },
+      "practicalTakeaway": {
+        "fr": "Éviter de traiter pharmacologiquement une hausse isolée possiblement non à jeun. Selon les repères INESSS évoqués en pratique, des TG élevés et un HDL bas augmentent le risque cardiovasculaire sans preuve probante qu'un traitement visant les TG réduise les événements CV, mais des taux nettement élevés exposent à un risque de pancréatite. Vérifier si le prélèvement était à jeun, questionner la consommation d'alcool, contrôler le bilan à distance (ex. 3 mois) et obtenir une HbA1c récente, le diabète non diagnostiqué (favorisé entre autres par les statines) étant une cause fréquente d'hypertriglycéridémie isolée.",
+        "en": "Avoid treating an isolated, potentially non-fasting elevation immediately with TG-lowering drugs. Practical INESSS takeaways note high TG/low HDL mark higher CV risk without conclusive proof that pharmacologic TG lowering reduces CV events, though markedly elevated TG raise pancreatitis risk. Confirm fasting status, assess alcohol intake, repeat the lipid panel (e.g., at 3 months), and check a recent HbA1c because undiagnosed diabetes (with added statin-associated dysglycemia risk) is a common driver of isolated hypertriglyceridemia."
+      },
+      "officialCrossCheck": {
+        "fr": "Nuance réglementaire : certains pairs hésitaient à prescrire l'HbA1c sans diagnostic de diabète ni antidiabétique au dossier et proposaient de référer au médecin. Or, sous la Loi 67 (prescription-tests), le pharmacien peut prescrire des analyses pour vérifier la sécurité d'un médicament (dysglycémie sous statine) ou dépister une maladie sans restriction de liste ; toutefois, la prescription/interprétation de tests n'est pas facturable (laboratoire-prescription-analyse) et une référence médicale demeure indiquée pour confirmer un diagnostic ou investiguer une hypertriglycéridémie persistante.",
+        "en": "Regulatory nuance: some peers hesitated to order HbA1c without an existing diabetes diagnosis or antidiabetic Rx and favored MD referral. Under Bill 67 (prescription-tests), Quebec pharmacists are authorized to order lab tests for medication safety monitoring (such as statin-associated dysglycemia) or disease screening without a closed test list; however, lab ordering/interpretation is non-billable (laboratoire-prescription-analyse), and medical referral remains appropriate for formal diagnosis or persistent severe hypertriglyceridemia."
+      },
+      "caveats": [
+        {
+          "fr": "Surveiller les seuils critiques de TG associés au risque de pancréatite aiguë et les signes d'alerte abdominaux (911 si douleur sévère aiguë).",
+          "en": "Monitor critical TG thresholds associated with acute pancreatitis risk and abdominal warning signs (911 for severe acute abdominal pain)."
+        }
+      ],
+      "billingRules": [],
+      "relatedBillingActIds": [
+        "laboratoire-prescription-analyse"
+      ],
+      "relatedActivityIds": [
+        "prescription-tests",
+        "evaluation-clinique"
+      ],
+      "relatedDecisionTreeIds": [],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie",
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "dyslipidemie",
+        "diabete-type-2"
+      ],
+      "conditions": [
+        "dyslipidemie",
+        "hypertriglyceridemie",
+        "triglycerides",
+        "prevention primaire",
+        "diabete",
+        "pancreatite"
+      ],
+      "medications": [
+        "rosuvastatine",
+        "statine"
+      ],
+      "keywords": [
+        "crestor",
+        "tg",
+        "a jeun",
+        "alcool",
+        "hba1c",
+        "bilan lipidique",
+        "pancreatite"
+      ]
+    },
+    {
+      "id": "r38-cessation-intolerance-avant-r31-contraception",
+      "topic": "claimability-cumulation",
+      "observedDate": "2026-12-11",
+      "consensusLevel": "consensus",
+      "claimabilitySignal": "reported-billable",
+      "officialRuleAlignment": "nuanced-verify",
+      "title": {
+        "fr": "Cessation d'un contraceptif pour intolérance avant amorce préventive — portée de « à la suite de » (Règle 38 + Règle 31)",
+        "en": "Discontinuing a contraceptive for intolerance before preventive initiation — meaning of 'following' (Rule 38 + Rule 31)"
+      },
+      "scenario": {
+        "fr": "Patiente sans allaitement ni signal d'alarme passée d'une pilule progestative (noréthindrone) à un contraceptif œstroprogestatif faiblement dosé il y a 1 mois sur ordonnance médicale. Spotting mal toléré sous le nouveau traitement ; refus d'autres options et demande de revenir à la noréthindrone.",
+        "en": "Non-breastfeeding patient without red flags switched by prescriber from norethindrone POP to a low-dose combined oral contraceptive 1 month ago. Intolerable spotting on the COC; declines alternative agents and requests returning to norethindrone."
+      },
+      "practicalTakeaway": {
+        "fr": "Selon l'interprétation pratique des pairs, l'ordre des actes est déterminant autour de l'expression « à la suite de ». Ici, la patiente présente d'abord une intolérance à un traitement actif déjà débuté, ce qui justifie en premier lieu une cessation (Règle 38), puis le pharmacien amorce ensuite la noréthindrone à titre préventif pour maintenir la continuité contraceptive (Règle 31). La cessation n'étant pas la conséquence d'une prescription du pharmacien, les deux actes sont considérés facturables. À l'inverse, amorcer une statine chez un diabétique puis cesser le fénofibrate en conséquence de cet ajout rend la cessation non facturable.",
+        "en": "Under peer interpretation, sequence of operations hinges on the phrase 'à la suite de' (following / as a consequence of). Here, the patient first experiences intolerance on an active started therapy—justifying Rule 38 discontinuation first—and the pharmacist then initiates norethindrone preventively (Rule 31) for contraceptive continuity. Because the discontinuation is not consequent to the pharmacist's prescribing act, peers consider both acts billable. By contrast, initiating a statin in diabetes and subsequently stopping fenofibrate because of the statin makes the cessation non-billable."
+      },
+      "officialCrossCheck": {
+        "fr": "Recoupement avec regle-38-cessation et regle-31 : une cessation effectuée « à la suite d'une prescription (Règle 30 ou 31), d'une substitution (Règle 37) ou d'une modification/prescription (Règle 38) » n'est pas facturable séparément. En cas d'actes concomitants le même jour dans la même classe contraceptive, une inspection RAMQ peut examiner la chronologie : documenter clairement au dossier que la cessation pour effet indésirable a précédé et motivé indépendamment le choix préventif, et confirmer au Manuel des pharmaciens.",
+        "en": "Cross-check against regle-38-cessation and regle-31: discontinuation performed 'following a prescription (Rule 30 or 31), substitution (Rule 37), or modification/prescription (Rule 38)' is not separately billable. Same-day cessation and preventive re-initiation within the same contraceptive class may draw RAMQ audit review: clearly document that discontinuation for intolerance occurred independently first before evaluating preventive continuity, and verify the RAMQ Manuel des pharmaciens."
+      },
+      "caveats": [
+        {
+          "fr": "Exclure grossesse, saignement anormal à investiguer et règles de chevauchement lors du relais contraceptif.",
+          "en": "Exclude pregnancy, abnormal bleeding needing medical workup, and overlap gaps during contraceptive transition."
+        }
+      ],
+      "billingRules": [
+        "Règle 38",
+        "Règle 31"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "prescription-preventive"
+      ],
+      "relatedActivityIds": [
+        "prescription-preventive",
+        "suivi-therapie"
+      ],
+      "relatedDecisionTreeIds": [
+        "regle-38-cessation",
+        "regle-31"
+      ],
+      "relatedProtocolIds": [
+        "pl41-contraception-hormonale"
+      ],
+      "relatedGuidelineIds": [],
+      "conditions": [
+        "contraception orale",
+        "spotting",
+        "intolerance",
+        "cessation"
+      ],
+      "medications": [
+        "norethindrone",
+        "ethinylestradiol",
+        "fenofibrate",
+        "statine"
+      ],
+      "keywords": [
+        "movisse",
+        "lolo",
+        "slynd",
+        "nextstellis",
+        "a la suite de",
+        "cumul",
+        "ordre des actes",
+        "contraceptif"
+      ]
+    },
+    {
+      "id": "r30-conjonctivite-virale-refus-prescrire",
+      "topic": "billing-edge-case",
+      "observedDate": "2026-12-11",
+      "consensusLevel": "consensus",
+      "claimabilitySignal": "reported-billable",
+      "officialRuleAlignment": "aligned",
+      "title": {
+        "fr": "Conjonctivite d'allure virale et refus justifié de prescrire un antibiotique ophtalmique (Règle 30)",
+        "en": "Likely viral conjunctivitis and justified refusal to prescribe an ophthalmic antibiotic (Rule 30)"
+      },
+      "scenario": {
+        "fr": "Consultation pour symptômes de conjonctivite dont l'évaluation clinique oriente vers une origine probablement virale à faible risque de complication, sans pouvoir exclure à 100 % une composante bactérienne au comptoir ; décision de ne pas prescrire d'antibiotique d'annexe I (ex. acide fusidique) et de recommander des soins de soutien.",
+        "en": "Consultation for conjunctivitis symptoms whose clinical assessment points toward a likely viral etiology with negligible complication risk, while bacterial etiology cannot be 100% excluded at the counter; pharmacist decides not to prescribe a Schedule I antibiotic (e.g., fusidic acid) and recommends supportive care."
+      },
+      "practicalTakeaway": {
+        "fr": "Consensus pratique pour réclamer l'évaluation sous la Règle 30 malgré l'absence d'ordonnance : lorsque le pharmacien évalue formellement la pertinence d'un antibiotique ophtalmique d'annexe I (les gouttes antibactériennes MVL étant généralement évitées vu le risque d'hypersensibilité ou l'absence d'indication virale) et conclut à un refus justifié de prescrire avec mesures de soutien et consignes de retour en cas de détérioration, l'évaluation demeure facturable si bien documentée.",
+        "en": "Practical peer consensus supports billing Rule 30 despite no prescription issued: when the pharmacist genuinely assesses the need for a Schedule I ophthalmic antibiotic (OTC antibacterial drops generally being avoided due to hypersensitivity risk or non-indication in viral cases) and documents a reasoned refusal to prescribe with supportive measures and deterioration return precautions, the assessment remains billable."
+      },
+      "officialCrossCheck": {
+        "fr": "Conforme à l'arbre regle-30 et à l'acte probleme-sante-courant-evaluation : la Règle 30 est payable « qu'il y ait ou non prescription d'un médicament » dès que le pharmacien est le bon professionnel, les critères FIERR sont satisfaits, aucune exclusion 6.2.4.1 ne s'applique et les traitements d'annexes II/III/hors annexe ne sont pas appropriés pour répondre au besoin évalué.",
+        "en": "Aligned with the regle-30 tree and probleme-sante-courant-evaluation: Rule 30 is payable 'whether or not a medication is prescribed' provided the pharmacist is the right professional, FIERR criteria hold, no 6.2.4.1 exclusion applies, and Schedule II/III/unscheduled options are inappropriate for the evaluated need."
+      },
+      "caveats": [
+        {
+          "fr": "Exclure d'emblée douleur oculaire sévère, baisse d'acuité visuelle, photophobie marquée ou port de lentilles cornéennes avec suspicion de kératite (référence médicale urgente).",
+          "en": "Exclude severe eye pain, visual acuity loss, marked photophobia, or contact-lens-associated suspected keratitis (urgent medical referral)."
+        }
+      ],
+      "billingRules": [
+        "Règle 30"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "relatedActivityIds": [
+        "prescription-probleme-sante-courant",
+        "evaluation-clinique"
+      ],
+      "relatedDecisionTreeIds": [
+        "regle-30"
+      ],
+      "relatedProtocolIds": [
+        "pl67-conjonctivite-bacterienne",
+        "pl41-conjonctivite-allergique"
+      ],
+      "relatedGuidelineIds": [],
+      "conditions": [
+        "conjonctivite",
+        "conjonctivite virale",
+        "conjonctivite bacterienne",
+        "refus de prescrire"
+      ],
+      "medications": [
+        "acide fusidique",
+        "polymyxine"
+      ],
+      "keywords": [
+        "fucithalmic",
+        "polysporin",
+        "oeil rouge",
+        "refus",
+        "sans ordonnance",
+        "traitement de support"
+      ]
+    },
+    {
+      "id": "pl67-acne-moderee-chronique-vs-fierr-atb-po",
+      "topic": "scope-of-practice",
+      "observedDate": "2026-12-11",
+      "consensusLevel": "mixed",
+      "claimabilitySignal": "context-dependent",
+      "officialRuleAlignment": "aligned",
+      "title": {
+        "fr": "Acné modérée et antibiothérapie orale (doxy/mino) : maladie chronique diagnostiquée vs critères FIERR",
+        "en": "Moderate acne and oral tetracyclines (doxy/mino): diagnosed chronic disease vs FIERR criteria"
+      },
+      "scenario": {
+        "fr": "Patiente présentant une acné faciale modérée sans nodules ni kystes, avec intolérance cutanée et échec aux topiques malgré l'optimisation de l'application ; interrogation sur la possibilité d'amorcer doxycycline ou minocycline orale × 3 mois sous la Loi 67 (notamment sans médecin de famille) alors que les protocoles de condition mineure ne couvrent que les topiques.",
+        "en": "Patient with moderate facial acne without nodules/cysts experiencing cutaneous intolerance and treatment failure on topicals despite optimized application; question on initiating oral doxycycline or minocycline for 3 months under Bill 67 (especially without a family physician) when minor-ailment tools cover only topicals."
+      },
+      "practicalTakeaway": {
+        "fr": "Si l'acné est déjà diagnostiquée comme maladie chronique par un médecin ou une IPS avec faible risque de détérioration, le pharmacien peut amorcer et facturer l'ordonnance autonome (hors substances désignées et exclusions 6.2.4.1) même si l'acné ne figure pas aux 11 champs de la Règle 32. Sans diagnostic préalable, l'usage des critères FIERR (Règle 30) est débattu car un traitement chronique prolongé cadre mal avec un traitement limité dans le temps (jours/semaines plutôt qu'années). En clinique, toute tétracycline orale devrait s'accompagner d'un traitement topique (ex. peroxyde de benzoyle) pour limiter la résistance bactérienne et assurer le maintien après 3 mois ; collaborer avec le médecin traitant lorsqu'il y en a un.",
+        "en": "If acne was previously diagnosed as a chronic condition by an MD/NP with low short-term deterioration risk, the pharmacist may autonomously initiate and bill chronic prescribing (excluding designated substances and 6.2.4.1 exclusions) even though acne is outside Rule 32's 11 targeted fields. Without a prior diagnosis, peers debate whether multi-month acne therapy meets FIERR's 'time-limited treatment' criterion (days/weeks rather than years) under Rule 30. Clinically, oral tetracyclines should always be paired with a topical agent (e.g., benzoyl peroxide) to reduce resistance and support post-3-month maintenance; collaborate with the family physician when available."
+      },
+      "officialCrossCheck": {
+        "fr": "Conforme à prescription-maladie-chronique et chronique-38-32-10 : aucune liste fermée de maladies chroniques diagnostiquées pour la prescription autonome (Règle 38, code PC), contrairement aux 11 champs ciblés de la prise en charge (Règle 32). Si non diagnostiquée, tous les critères FIERR de la Règle 30 doivent être démontrés et documentés.",
+        "en": "Aligned with prescription-maladie-chronique and chronique-38-32-10: no closed list of diagnosed chronic diseases restricts autonomous chronic prescribing (Rule 38, code PC), unlike Rule 32's 11 targeted management fields. If undiagnosed, every FIERR criterion under Rule 30 must be met and documented."
+      },
+      "caveats": [
+        {
+          "fr": "Vérifier l'absence de grossesse (contre-indication absolue des tétracyclines), photosensibilisation et lésions nodulokystiques cicatricielles nécessitant un avis médical/dermatologique.",
+          "en": "Exclude pregnancy (tetracyclines are contraindicated), counsel on photosensitivity, and refer nodulocystic/scarring acne for medical/dermatology care."
+        }
+      ],
+      "billingRules": [
+        "Règle 38",
+        "Règle 30"
+      ],
+      "relatedBillingActIds": [
+        "prescription-maladie-chronique",
+        "probleme-sante-courant-evaluation"
+      ],
+      "relatedActivityIds": [
+        "prescription-maladie-chronique",
+        "prescription-probleme-sante-courant"
+      ],
+      "relatedDecisionTreeIds": [
+        "chronique-38-32-10",
+        "regle-30"
+      ],
+      "relatedProtocolIds": [
+        "pl41-acne-mineure"
+      ],
+      "relatedGuidelineIds": [],
+      "conditions": [
+        "acne",
+        "acne moderee",
+        "acne mineure",
+        "maladie chronique"
+      ],
+      "medications": [
+        "doxycycline",
+        "minocycline",
+        "peroxyde de benzoyle",
+        "adapalene"
+      ],
+      "keywords": [
+        "atb po",
+        "antibiotique oral",
+        "topique",
+        "fierr",
+        "sans medecin de famille",
+        "maintien",
+        "resistance"
+      ]
+    },
+    {
+      "id": "pl67-itu-recidive-3-semaines-culture-vs-reference",
+      "topic": "clinical-triage",
+      "observedDate": "2026-12-11",
+      "consensusLevel": "debated",
+      "claimabilitySignal": "context-dependent",
+      "officialRuleAlignment": "nuanced-verify",
+      "title": {
+        "fr": "Symptômes d'infection urinaire récidivant à 3 semaines : culture et traitement vs référence médicale",
+        "en": "Recurrent urinary tract symptoms at 3 weeks: urine culture + prescribing vs medical referral"
+      },
+      "scenario": {
+        "fr": "Patiente présentant de nouveaux symptômes typiques d'infection urinaire seulement 3 semaines après un épisode antérieur. Question clinique et de facturation : prescrire un antibiotique accompagné d'une culture d'urine ou orienter vers le médecin, et savoir si une référence seule est facturable.",
+        "en": "Female patient presenting typical acute UTI symptoms only 3 weeks after a prior UTI episode. Clinical and billing question: prescribe an antibiotic alongside ordering a urine culture versus referring to a physician, and whether referral alone is billable."
+      },
+      "practicalTakeaway": {
+        "fr": "Sujet débattu entre pharmaciens. La majorité prudente considère une récidive à 3 semaines comme un signal d'alarme (échec thérapeutique, résistance bactérienne ou infection compliquée/haute) qui dépasse l'évaluation autonome d'un problème courant et justifie une référence médicale avec culture. Une minorité estime qu'en tableau bas typique sans aucun symptôme systémique ni douleur lombaire, certains pharmaciens à l'aise peuvent documenter le jugement clinique, demander une culture et assurer un suivi étroit.",
+        "en": "Topic debated among peers. The cautious majority views recurrence at 3 weeks as a red flag (possible treatment failure, antimicrobial resistance, or complicated/upper-tract infection) exceeding simple common-condition scope and warranting medical referral with urine culture. A minority considers that in a clear lower-tract presentation with zero systemic or flank symptoms, comfortable clinicians occasionally order a culture, prescribe selectively, document thoroughly, and schedule close follow-up."
+      },
+      "officialCrossCheck": {
+        "fr": "Recoupement officiel (INESSS / protocole pl41-infection-urinaire-femme et arbre regle-30) : la rechute < 2–4 semaines post-traitement (comme ≥ 2 épisodes en 6 mois ou ≥ 3 en 12 mois) est explicitement listée comme critère d'exclusion requérant une évaluation médicale et une culture. Sous la Règle 30, si l'évaluation conclut que le pharmacien n'est pas le bon professionnel et doit référer, l'acte n'est pas facturable (service assuré tarifé à 0 $) ; la demande de culture seule n'est pas non plus rémunérée.",
+        "en": "Official cross-check (INESSS / protocol pl41-infection-urinaire-femme and regle-30 tree): relapse < 2–4 weeks post-therapy (as well as >= 2 UTIs in 6 months or >= 3 in 12 months) is explicitly listed as an exclusion requiring medical evaluation and urine culture. Under Rule 30, if data collection shows the pharmacist is not the appropriate professional and referral is required, Rule 30 is non-billable (insured service at $0), and lab ordering is non-billable."
+      },
+      "caveats": [
+        {
+          "fr": "Tout signe de pyélonéphrite (fièvre > 38 °C, frissons, douleur lombaire/flanc, vomissements) impose une orientation médicale urgente ou 911.",
+          "en": "Any sign of pyelonephritis (fever > 38 °C, rigors, flank/lumbar pain, vomiting) requires urgent medical evaluation or 911."
+        }
+      ],
+      "billingRules": [
+        "Règle 30"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "laboratoire-prescription-analyse"
+      ],
+      "relatedActivityIds": [
+        "prescription-probleme-sante-courant",
+        "prescription-tests"
+      ],
+      "relatedDecisionTreeIds": [
+        "regle-30"
+      ],
+      "relatedProtocolIds": [
+        "pl41-infection-urinaire-femme"
+      ],
+      "relatedGuidelineIds": [],
+      "conditions": [
+        "infection urinaire",
+        "cystite",
+        "itu recidivante",
+        "rechute"
+      ],
+      "medications": [
+        "nitrofurantoine",
+        "trimethoprime",
+        "fosfomycine"
+      ],
+      "keywords": [
+        "culture d urine",
+        "3 semaines",
+        "echec traitement",
+        "resistance",
+        "drapeau rouge",
+        "reference",
+        "red flag"
+      ]
+    },
+    {
+      "id": "r32-pec-tag-depression-majeure-confirmation-indication",
+      "topic": "chronic-care-pec",
+      "observedDate": "2026-12-11",
+      "consensusLevel": "consensus",
+      "claimabilitySignal": "context-dependent",
+      "officialRuleAlignment": "aligned",
+      "title": {
+        "fr": "PEC Règle 32 en TAG ou dépression majeure : confirmer l'indication (patient / télécopie MD) et utiliser GAD-7 / PHQ-9",
+        "en": "Rule 32 chronic care in GAD or MDD: confirming indication (patient / MD fax) and using GAD-7 / PHQ-9"
+      },
+      "scenario": {
+        "fr": "Ordonnance d'ajustement progressif d'un antidépresseur (ex. sertraline débutée à 25 mg jusqu'à 100 mg) sans indication écrite. Les patients décrivent souvent un mélange « d'anxiété et de dépression » sans connaître le diagnostic précis, alors que la PEC Règle 32 vise spécifiquement le TAG ou le trouble dépressif majeur.",
+        "en": "Antidepressant titration prescription (e.g., sertraline starting 25 mg up to 100 mg) without a written indication. Patients often describe mixed 'anxiety and depression' without knowing their exact diagnosis, whereas Rule 32 chronic care targets specifically GAD or major depressive disorder (MDD)."
+      },
+      "practicalTakeaway": {
+        "fr": "Conduite pratique retenue par les pairs : questionner d'abord le patient pour vérifier si une indication précise (ex. trouble d'anxiété généralisée vs dépression majeure) lui a été confirmée ; si le diagnostic demeure flou ou incertain, télécopier ou contacter le prescripteur afin d'obtenir la confirmation écrite de l'indication avant d'ouvrir et facturer une PEC Règle 32. Appuyer la titration et le suivi des cibles sur l'échelle validée correspondante : GAD-7 pour le TAG et PHQ-9 pour la dépression majeure.",
+        "en": "Practical peer workflow: first interview the patient to see whether a specific diagnosis (e.g., generalized anxiety disorder vs major depression) was communicated; if unclear or uncertain, fax or contact the prescriber to obtain confirmation of the indication before initiating and billing Rule 32 chronic care. Anchor titration and target monitoring to the corresponding validated tool: GAD-7 for GAD and PHQ-9 for major depressive disorder."
+      },
+      "officialCrossCheck": {
+        "fr": "Conforme à la Règle 32 (prise-en-charge-chronique-initiale, codes W2 KL pour TAG et KM pour trouble dépressif majeur, arbre chronique-38-32-10) : seuls ces diagnostics ciblés (et non un trouble panique, une anxiété sociale ou une symptomatologie non précisée) ouvrent droit à la PEC Règle 32 lorsque la cible n'est pas atteinte et que le patient consent. Si la maladie est hors liste Règle 32 ou non confirmée pour la PEC, évaluer séparément la Règle 38 (ajustement) si ses critères sont remplis.",
+        "en": "Aligned with Rule 32 (prise-en-charge-chronique-initiale, W2 codes KL for GAD and KM for MDD, chronique-38-32-10 tree): only those targeted diagnoses (not panic disorder, social anxiety, or unspecified anxiety alone) qualify for Rule 32 chronic care when targets are unmet and the patient consents. If outside Rule 32's 11 fields or unconfirmed, evaluate Rule 38 therapy adjustment separately when applicable."
+      },
+      "caveats": [
+        {
+          "fr": "Dépister toute idéation suicidaire ou détérioration aiguë lors des suivis d'amorce/titration d'ISRS (orientation urgente / 911 si risque imminent).",
+          "en": "Screen for suicidal ideation or acute worsening during SSRI initiation/titration follow-ups (urgent referral / 911 if imminent risk)."
+        }
+      ],
+      "billingRules": [
+        "Règle 32",
+        "Règle 38"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie"
+      ],
+      "relatedActivityIds": [
+        "suivi-therapie",
+        "prescription-maladie-chronique"
+      ],
+      "relatedDecisionTreeIds": [
+        "chronique-38-32-10"
+      ],
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "conditions": [
+        "trouble anxiete generalisee",
+        "tag",
+        "depression majeure",
+        "anxiete",
+        "depression"
+      ],
+      "medications": [
+        "sertraline",
+        "antidepresseur",
+        "isrs"
+      ],
+      "keywords": [
+        "pec",
+        "gad-7",
+        "gad7",
+        "phq-9",
+        "phq9",
+        "indication",
+        "fax md",
+        "kl",
+        "km",
+        "w2"
+      ]
+    }
+  ]
+}

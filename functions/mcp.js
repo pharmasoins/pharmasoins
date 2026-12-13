@@ -41,11 +41,12 @@ export const onRequest = async ({ request, env }) => {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  headers.set('x-pharmasoins-forwarded-origin', new URL(request.url).origin);
+  const proxySecret = String(env?.MCP_PROXY_SECRET || '').trim();
+  if (proxySecret) headers.set('x-pharmasoins-proxy-secret', proxySecret);
   const clientIp = request.headers.get('cf-connecting-ip');
   if (clientIp && /^[0-9a-fA-F:.]{2,64}$/.test(clientIp.trim())) {
     headers.set('x-pharmasoins-client-ip', clientIp.trim());
-    const proxySecret = String(env?.MCP_PROXY_SECRET || '').trim();
-    if (proxySecret) headers.set('x-pharmasoins-proxy-secret', proxySecret);
   }
   const hasBody = request.method === 'POST';
   const contentType = (request.headers.get('content-type') || '').toLowerCase().split(';')[0].trim();
@@ -98,7 +99,7 @@ export const onRequest = async ({ request, env }) => {
     'content-type': upstream.headers.get('content-type') || 'application/json; charset=utf-8',
     ...SECURITY_HEADERS,
   };
-  for (const name of ['mcp-session-id', 'mcp-protocol-version']) {
+  for (const name of ['mcp-session-id', 'mcp-protocol-version', 'www-authenticate']) {
     const value = upstream.headers.get(name);
     if (value) responseHeaders[name] = value;
   }
