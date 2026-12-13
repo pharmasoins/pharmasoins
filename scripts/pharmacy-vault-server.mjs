@@ -519,6 +519,11 @@ export async function startVaultServer(rawOptions = {}) {
 
     const aiEnv = {
       AI_DEFAULT_PROVIDER: process.env.AI_DEFAULT_PROVIDER || '',
+      AI_FALLBACK_PROVIDER: process.env.AI_FALLBACK_PROVIDER || '',
+      BEDROCK_REGION: process.env.BEDROCK_REGION || '',
+      BEDROCK_MODEL_ID: process.env.BEDROCK_MODEL_ID || '',
+      AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID || '',
+      AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY || '',
       VERTEX_REGION: process.env.VERTEX_REGION || '',
       VERTEX_PROJECT_ID: process.env.VERTEX_PROJECT_ID || '',
       VERTEX_MODEL_ID: process.env.VERTEX_MODEL_ID || '',
@@ -538,17 +543,20 @@ export async function startVaultServer(rawOptions = {}) {
     const hasLegacyByokHeaders = Boolean(
       String(req.headers['x-ps-ai-key'] || '').trim() || String(req.headers['x-ps-ai-provider'] || '').trim(),
     );
-    const vertexUnavailableOutcome = (result) => (result?.vertexUnavailable
-      ? {
-          status: result.vertexUnavailable.status === 429 ? 429 : 503,
-          body: {
-            ok: false,
-            error: 'VERTEX_MONTREAL_UNAVAILABLE',
-            region: 'northamerica-northeast1',
-            retryable: true,
-          },
-        }
-      : null);
+    const aiUnavailableOutcome = (result) => {
+      const outage = result?.aiUnavailable || result?.vertexUnavailable;
+      return outage
+        ? {
+            status: outage.status === 429 ? 429 : 503,
+            body: {
+              ok: false,
+              error: 'AI_CANADA_UNAVAILABLE',
+              region: outage.region || 'ca-central-1',
+              retryable: outage.retryable !== false,
+            },
+          }
+        : null;
+    };
 
     if (pathname === '/api/ai/status') {
       if (req.method !== 'GET') return sendJson(res, 405, { ok: false, code: 'method-not-allowed' });
@@ -605,7 +613,7 @@ export async function startVaultServer(rawOptions = {}) {
         return sendJson(res, 400, {
           ok: false,
           code: 'byok-removed',
-          message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez Vertex AI Montréal ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+          message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (AWS Bedrock / Vertex AI Montréal) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
         });
       }
       if (pathname === '/api/ai/test') {
@@ -616,7 +624,7 @@ export async function startVaultServer(rawOptions = {}) {
         : pathname === '/api/ai/assist'
           ? await assistConsultation(body ?? {}, { env: aiEnv, reasoningMode })
           : await analyzeConsultation(body ?? {}, { env: aiEnv, reasoningMode });
-      const unavailable = vertexUnavailableOutcome(result);
+      const unavailable = aiUnavailableOutcome(result);
       if (unavailable) return sendJson(res, unavailable.status, unavailable.body);
       return sendJson(res, result?.code === 'mode-invalid' ? 400 : 200, result);
     }

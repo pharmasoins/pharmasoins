@@ -41,11 +41,17 @@ BODY_LIMIT_BYTES = "131072"
 INFLIGHT_PER_PHARMACY = "32"
 ACTIVATION_POLICY = "synthetic-only"
 DEMO_NOTICE = ""
-# AI clinical gateway — non-secret Vertex AI configuration only, pinned to Montréal (Canada).
+# AI clinical gateway — non-secret AWS Bedrock Canada primary + Vertex AI Montréal fallback.
 # Never store credentials in this file; use Worker secrets instead:
+#   wrangler secret put AWS_ACCESS_KEY_ID
+#   wrangler secret put AWS_SECRET_ACCESS_KEY
 #   wrangler secret put GCP_CLIENT_EMAIL
 #   wrangler secret put GCP_PRIVATE_KEY
-AI_DEFAULT_PROVIDER = "vertex-montreal"
+AI_DEFAULT_PROVIDER = "bedrock-canada"
+AI_FALLBACK_PROVIDER = "vertex-montreal"
+BEDROCK_REGION = "ca-central-1"
+# Temporary active model; switch to "ca.anthropic.claude-haiku-5-5" once AWS Support Case 179711184800695 approves
+BEDROCK_MODEL_ID = "ca.amazon.nova-lite-v1:0"
 VERTEX_REGION = "northamerica-northeast1"
 VERTEX_PROJECT_ID = "pharmasoins-mtl"
 VERTEX_MODEL_ID = "gemini-3.8-flash"
@@ -98,7 +104,11 @@ BODY_LIMIT_BYTES = "131072"
 INFLIGHT_PER_PHARMACY = "32"
 ACTIVATION_POLICY = "synthetic-only"
 DEMO_NOTICE = "Environnement de démonstration synthétique — aucune donnée de patient réelle."
-AI_DEFAULT_PROVIDER = "vertex-montreal"
+AI_DEFAULT_PROVIDER = "bedrock-canada"
+AI_FALLBACK_PROVIDER = "vertex-montreal"
+BEDROCK_REGION = "ca-central-1"
+# Temporary active model; switch to "ca.anthropic.claude-haiku-5-5" once AWS Support Case 179711184800695 approves
+BEDROCK_MODEL_ID = "ca.amazon.nova-lite-v1:0"
 VERTEX_REGION = "northamerica-northeast1"
 VERTEX_PROJECT_ID = "pharmasoins-mtl"
 VERTEX_MODEL_ID = "gemini-3.8-flash"

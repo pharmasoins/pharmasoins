@@ -1,5 +1,5 @@
-// Cloudflare Pages Function: probe the server-side Vertex AI Montréal connection, or report the
-// zero-secret managed readiness summary to non-loopback callers. No credential is ever accepted.
+// Cloudflare Pages Function: probe the server-side Canadian AI connection (AWS Bedrock Canada /
+// Vertex AI Montréal fallback), or report zero-secret managed readiness to non-loopback callers.
 import { testAiConnection, getPublicAiStatus } from '../../../clinical/shared/ai-clinical.mjs';
 import {
   apiJson,
@@ -14,7 +14,7 @@ const MAX_BODY_BYTES = 4 * 1024;
 const BYOK_REMOVED = {
   ok: false,
   code: 'byok-removed',
-  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez Vertex AI Montréal ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (AWS Bedrock / Vertex AI Montréal) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
 };
 
 function hasLegacyByokInput(request, body) {
@@ -54,22 +54,27 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
       ok: status.defaultConfigured === true,
       statusOnly: true,
       code: status.defaultConfigured ? 'managed-ready' : 'not-configured',
-      region: status.region,
+      region: status.activeRegion || status.region,
+      fallbackProvider: status.fallbackProvider,
+      fallbackConfigured: status.fallbackConfigured === true,
       aiMeta: status.defaultConfigured
         ? {
-            provider: status.defaultProvider,
-            providerLabel: status.defaultProviderLabel,
-            model: status.defaultModel,
-            modelDisplay: status.defaultModelDisplay,
-            region: status.region,
+            provider: status.activeProvider || status.defaultProvider,
+            providerLabel: status.activeProviderLabel || status.defaultProviderLabel,
+            model: status.activeModel || status.defaultModel,
+            modelDisplay: status.activeModelDisplay || status.defaultModelDisplay,
+            region: status.activeRegion || status.region,
+            providerUsed: status.activeProvider || status.defaultProvider,
+            modelUsed: status.activeModel || status.defaultModel,
+            regionUsed: status.activeRegion || status.region,
             tier: 'managed-default',
             noTraining: status.noTraining !== false,
             zdrGuaranteed: status.zdrGuaranteed === true,
           }
         : null,
       message: status.defaultConfigured
-        ? 'Vertex AI Montréal est configuré côté serveur.'
-        : 'Vertex AI Montréal n’est pas configuré côté serveur.',
+        ? 'Le service d’IA clinique canadien (AWS Bedrock Canada / repli Vertex AI Montréal) est configuré côté serveur.'
+        : 'Aucun fournisseur d’IA clinique canadien (AWS Bedrock Canada / Vertex AI Montréal) n’est configuré côté serveur.',
     });
   }
   const result = await testAiConnection({ env, fetchImpl });

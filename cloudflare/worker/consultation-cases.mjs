@@ -62,14 +62,17 @@ const reasoningModeFrom = (request) => {
   const raw = String(request?.headers?.get?.('x-ps-ai-reasoning') ?? '').trim().toLowerCase();
   return REASONING_MODES.has(raw) ? raw : 'auto';
 };
-const vertexUnavailableResponse = (result) => (result?.vertexUnavailable
-  ? json(result.vertexUnavailable.status === 429 ? 429 : 503, {
-      ok: false,
-      error: 'VERTEX_MONTREAL_UNAVAILABLE',
-      region: 'northamerica-northeast1',
-      retryable: true,
-    })
-  : null);
+const aiUnavailableResponse = (result) => {
+  const outage = result?.aiUnavailable || result?.vertexUnavailable;
+  return outage
+    ? json(outage.status === 429 ? 429 : 503, {
+        ok: false,
+        error: 'AI_CANADA_UNAVAILABLE',
+        region: outage.region || 'ca-central-1',
+        retryable: outage.retryable !== false,
+      })
+    : null;
+};
 const liveVerificationRequired = (env, pharmacy) => (
   env?.CONSULTATION_MODE === 'live'
   && pharmacy?.phone_control !== 'verified'
@@ -1268,7 +1271,7 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
       return refuse(400, 'request-invalid');
     }
     const analysis = await analyzeConsultation(payload, { env, reasoningMode: reasoningModeFrom(request) });
-    const unavailable = vertexUnavailableResponse(analysis);
+    const unavailable = aiUnavailableResponse(analysis);
     if (unavailable) return unavailable;
     return json(200, analysis);
   }
@@ -1350,7 +1353,7 @@ export async function pharmacyCaseAction(action, env, request, body, now, caseEx
       return refuse(400, 'request-invalid');
     }
     const assisted = await assistConsultation(payload, { env, reasoningMode: reasoningModeFrom(request) });
-    const unavailable = vertexUnavailableResponse(assisted);
+    const unavailable = aiUnavailableResponse(assisted);
     if (unavailable) return unavailable;
     return json(assisted?.code === 'mode-invalid' ? 400 : 200, assisted);
   }

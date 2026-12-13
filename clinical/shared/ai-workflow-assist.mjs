@@ -75,11 +75,14 @@ function safeAgeBand(metricsSrc, scrubbed) {
 }
 
 /**
- * Propagates a Vertex AI Montréal outage to the caller so the API layer can answer 503/429 instead
- * of silently serving a local protocol answer as if the model had run.
+ * Propagates a Canadian AI gateway outage to the caller so the API layer can answer 503/429
+ * instead of silently serving a local protocol answer as if the model had run.
  */
 function vertexUnavailableField(aiRes) {
-  return aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {};
+  return {
+    ...(aiRes?.aiUnavailable ? { aiUnavailable: aiRes.aiUnavailable } : {}),
+    ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
+  };
 }
 
 function strictFiniteNum(val, { positive = false, min = -Infinity, max = Infinity } = {}) {

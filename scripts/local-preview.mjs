@@ -390,6 +390,11 @@ async function serve({ replace = false } = {}) {
   };
   const aiEnv = {
     AI_DEFAULT_PROVIDER: process.env.AI_DEFAULT_PROVIDER || '',
+    AI_FALLBACK_PROVIDER: process.env.AI_FALLBACK_PROVIDER || '',
+    BEDROCK_REGION: process.env.BEDROCK_REGION || '',
+    BEDROCK_MODEL_ID: process.env.BEDROCK_MODEL_ID || '',
+    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID || '',
+    AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY || '',
     VERTEX_REGION: process.env.VERTEX_REGION || '',
     VERTEX_PROJECT_ID: process.env.VERTEX_PROJECT_ID || '',
     VERTEX_MODEL_ID: process.env.VERTEX_MODEL_ID || '',
@@ -431,6 +436,11 @@ async function serve({ replace = false } = {}) {
     LOCAL_PREVIEW_DEMO_PHONES: process.env.LOCAL_PREVIEW_DEMO_PHONES || '',
     CONSULTATION_EXPIRES_AT: new Date(Date.now() + 2 * 24 * 3600_000).toISOString().replace(/\.\d{3}Z$/, 'Z'),
     AI_DEFAULT_PROVIDER: aiEnv.AI_DEFAULT_PROVIDER,
+    AI_FALLBACK_PROVIDER: aiEnv.AI_FALLBACK_PROVIDER,
+    BEDROCK_REGION: aiEnv.BEDROCK_REGION,
+    BEDROCK_MODEL_ID: aiEnv.BEDROCK_MODEL_ID,
+    AWS_ACCESS_KEY_ID: aiEnv.AWS_ACCESS_KEY_ID,
+    AWS_SECRET_ACCESS_KEY: aiEnv.AWS_SECRET_ACCESS_KEY,
     VERTEX_REGION: aiEnv.VERTEX_REGION,
     VERTEX_PROJECT_ID: aiEnv.VERTEX_PROJECT_ID,
     VERTEX_MODEL_ID: aiEnv.VERTEX_MODEL_ID,
@@ -450,12 +460,21 @@ async function serve({ replace = false } = {}) {
   console.log(decodeTelnyxPublicKey(telnyxPublicKey)
     ? 'Fax webhook: ready (Telnyx public key loaded)'
     : 'Fax webhook: disabled (set TELNYX_PUBLIC_KEY to verify Telnyx fax webhooks)');
+  const bedrockConfigured = Boolean(
+    aiEnv.AWS_ACCESS_KEY_ID.trim() && aiEnv.AWS_SECRET_ACCESS_KEY.trim(),
+  );
   const vertexConfigured = Boolean(
     aiEnv.VERTEX_PROJECT_ID.trim() && aiEnv.GCP_CLIENT_EMAIL.trim() && aiEnv.GCP_PRIVATE_KEY.trim(),
   );
-  console.log(vertexConfigured
-    ? `AI: live Vertex AI Montréal (${aiEnv.VERTEX_MODEL_ID || 'gemini-3.8-flash'}, northamerica-northeast1)`
-    : 'AI: local deterministic protocols (set VERTEX_PROJECT_ID + GCP_CLIENT_EMAIL + GCP_PRIVATE_KEY for Vertex AI Montréal)');
+  if (bedrockConfigured && vertexConfigured) {
+    console.log(`AI: live AWS Bedrock Canada (${aiEnv.BEDROCK_MODEL_ID || 'ca.amazon.nova-lite-v1:0'}, ca-central-1) + Vertex AI Montréal fallback (${aiEnv.VERTEX_MODEL_ID || 'gemini-3.8-flash'})`);
+  } else if (bedrockConfigured) {
+    console.log(`AI: live AWS Bedrock Canada (${aiEnv.BEDROCK_MODEL_ID || 'ca.amazon.nova-lite-v1:0'}, ca-central-1)`);
+  } else if (vertexConfigured) {
+    console.log(`AI: live Vertex AI Montréal fallback (${aiEnv.VERTEX_MODEL_ID || 'gemini-3.8-flash'}, northamerica-northeast1)`);
+  } else {
+    console.log('AI: local deterministic protocols (set AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY for Bedrock Canada, or Vertex AI Montréal vars)');
+  }
   console.log(
     donateEnv.STRIPE_SECRET_KEY.trim().length >= 10
       ? 'Stripe: checkout API (secret key loaded)'

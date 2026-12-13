@@ -36,7 +36,12 @@ import {
 } from '../clinical/shared/ai-clinical.mjs';
 import {
   AI_DEFAULT_PROVIDER,
+  AI_FALLBACK_PROVIDER,
   AI_PROVIDERS,
+  BEDROCK_DEFAULT_MODEL,
+  BEDROCK_HOST,
+  BEDROCK_REGION,
+  ALLOWED_BEDROCK_CANADA_MODELS,
   computeClinicalReasoningEffort,
   getPublicAiStatus,
   invokeClinicalAi,
@@ -79,6 +84,32 @@ const { privateKey: TEST_VERTEX_KEY } = generateKeyPairSync('rsa', {
   privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
   publicKeyEncoding: { type: 'spki', format: 'pem' },
 });
+
+const TEST_AWS_KEY_ID = 'AKIAIOSFODNN7EXAMPLE';
+const TEST_AWS_SECRET = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY';
+
+function bedrockEnv(overrides = {}) {
+  return {
+    AWS_ACCESS_KEY_ID: TEST_AWS_KEY_ID,
+    AWS_SECRET_ACCESS_KEY: TEST_AWS_SECRET,
+    BEDROCK_REGION,
+    BEDROCK_MODEL_ID: BEDROCK_DEFAULT_MODEL,
+    ...overrides,
+  };
+}
+
+function bedrockJson(content) {
+  return new Response(JSON.stringify({
+    output: {
+      message: {
+        role: 'assistant',
+        content: [{ text: typeof content === 'string' ? content : JSON.stringify(content) }],
+      },
+    },
+    usage: { inputTokens: 120, outputTokens: 60 },
+    stopReason: 'end_turn',
+  }), { status: 200, headers: { 'content-type': 'application/json' } });
+}
 
 function vertexEnv(overrides = {}) {
   return {
@@ -1510,46 +1541,85 @@ test('fetchClinicalKnowledgeContext falls back to DKG SWM (/api/query) and fails
 });
 
 // ---------------------------------------------------------------------------
-// Provider contract: Vertex Montréal only
+// Provider contract: AWS Bedrock Canada primary + Vertex AI Montréal fallback
 // ---------------------------------------------------------------------------
 
-test('AI provider inventory is Montréal-only, zero-secret and free of BYOK/pool providers', () => {
-  assert.equal(AI_DEFAULT_PROVIDER, 'vertex-montreal');
-  assert.deepEqual(Object.keys(AI_PROVIDERS), ['vertex-montreal', 'self-hosted-openai']);
+test('AI provider inventory is Canadian-only, zero-secret and free of BYOK/pool providers', () => {
+  assert.equal(AI_DEFAULT_PROVIDER, 'bedrock-canada');
+  assert.equal(AI_FALLBACK_PROVIDER, 'vertex-montreal');
+  assert.deepEqual(Object.keys(AI_PROVIDERS), ['bedrock-canada', 'vertex-montreal', 'self-hosted-openai']);
+  assert.equal(AI_PROVIDERS['bedrock-canada'].region, BEDROCK_REGION);
+  assert.equal(AI_PROVIDERS['bedrock-canada'].serverSide, true);
+  assert.equal(AI_PROVIDERS['bedrock-canada'].zdrGuaranteed, true);
   assert.equal(AI_PROVIDERS['vertex-montreal'].region, VERTEX_REGION);
   assert.equal(AI_PROVIDERS['vertex-montreal'].serverSide, true);
   assert.equal(AI_PROVIDERS['vertex-montreal'].zdrGuaranteed, true);
+  assert.equal(modelDisplayLabel('bedrock-canada', 'ca.amazon.nova-lite-v1:0'), 'Amazon Nova Lite (Bedrock · Canada)');
+  assert.equal(modelDisplayLabel('bedrock-canada', 'ca.anthropic.claude-haiku-5-5'), 'Claude Haiku 5.5 (Bedrock · Canada)');
   assert.equal(modelDisplayLabel('vertex-montreal', 'gemini-3.8-flash'), 'Gemini 3.8 Flash (Vertex · Montréal)');
   assert.equal(modelDisplayLabel('vertex-montreal', 'gemini-3.5-flash'), 'Gemini 3.5 Flash (Vertex · Montréal)');
 
-  const env = vertexEnv({ VERTEX_MODEL_ID: 'gemini-3.5-flash' });
+  const env = { ...bedrockEnv({ BEDROCK_MODEL_ID: 'ca.anthropic.claude-haiku-5-5' }), ...vertexEnv({ VERTEX_MODEL_ID: 'gemini-3.5-flash' }) };
   const status = getPublicAiStatus(env);
   assert.equal(status.ok, true);
-  assert.equal(status.defaultProvider, 'vertex-montreal');
-  assert.equal(status.defaultProviderLabel, 'Google Cloud Vertex AI — Montréal');
-  assert.equal(status.defaultModel, 'gemini-3.5-flash');
+  assert.equal(status.defaultProvider, 'bedrock-canada');
+  assert.equal(status.defaultProviderLabel, 'AWS Bedrock — Canada (Montréal / Calgary)');
+  assert.equal(status.defaultModel, 'ca.anthropic.claude-haiku-5-5');
   assert.equal(status.defaultConfigured, true);
-  assert.equal(status.region, VERTEX_REGION);
+  assert.equal(status.primaryConfigured, true);
+  assert.equal(status.fallbackProvider, 'vertex-montreal');
+  assert.equal(status.fallbackConfigured, true);
+  assert.equal(status.region, BEDROCK_REGION);
   assert.equal(status.regionPinned, true);
   assert.equal(status.modelAllowed, true);
-  assert.deepEqual(status.allowedModels, [...ALLOWED_VERTEX_MONTREAL_MODELS]);
+  assert.deepEqual(status.allowedModels, [...ALLOWED_BEDROCK_CANADA_MODELS]);
   assert.equal(status.stateless, true);
   assert.equal(status.noTraining, true);
   assert.equal(status.zdrGuaranteed, true);
 
+  const vertexOnlyStatus = getPublicAiStatus(vertexEnv({ VERTEX_MODEL_ID: 'gemini-3.5-flash' }));
+  assert.equal(vertexOnlyStatus.defaultConfigured, true);
+  assert.equal(vertexOnlyStatus.primaryConfigured, false);
+  assert.equal(vertexOnlyStatus.fallbackConfigured, true);
+  assert.equal(vertexOnlyStatus.activeProvider, 'vertex-montreal');
+  assert.equal(vertexOnlyStatus.activeModel, 'gemini-3.5-flash');
+  assert.equal(vertexOnlyStatus.activeRegion, VERTEX_REGION);
+
   const serialized = JSON.stringify(status);
-  assert.doesNotMatch(serialized, /sk-|PRIVATE KEY|ya29\./);
+  assert.doesNotMatch(serialized, /sk-|PRIVATE KEY|ya29\.|AKIA/);
   assert.equal(serialized.includes(TEST_VERTEX_KEY.slice(30, 90)), false, 'private key must never be serialized');
+  assert.equal(serialized.includes(TEST_AWS_SECRET), false, 'AWS secret must never be serialized');
   assert.equal('fallbackPoolCount' in status, false);
   assert.equal(status.providers.some((p) => /openrouter|groq|zai|opencode/i.test(p.id)), false);
 
   const unconfigured = getPublicAiStatus({});
   assert.equal(unconfigured.defaultConfigured, false);
-  assert.equal(unconfigured.region, VERTEX_REGION);
+  assert.equal(unconfigured.region, BEDROCK_REGION);
   assert.equal(unconfigured.allowedModels.includes('gpt-4o'), false);
 });
 
-test('invokeClinicalAi returns a Montréal answer and zero-secret metadata on success', async () => {
+test('invokeClinicalAi returns a Canadian answer and zero-secret metadata on Bedrock primary and Vertex fallback', async () => {
+  resetAll();
+  const bedrockCalls = [];
+  const resBedrock = await invokeClinicalAi({
+    env: bedrockEnv({ BEDROCK_MODEL_ID: 'ca.anthropic.claude-haiku-5-5' }),
+    messages: [{ role: 'system', content: 'Retourne du JSON strict.' }, { role: 'user', content: '{"ping":true}' }],
+    reasoningEffort: 'high',
+    reasoningReasons: ['Âge ≥ 75 ans'],
+    fetchImpl: async (url, init) => {
+      bedrockCalls.push({ url: String(url), body: JSON.parse(init.body) });
+      return bedrockJson('{"ok":true}');
+    },
+  });
+  assert.equal(resBedrock.data.ok, true);
+  assert.equal(resBedrock.source, 'bedrock-canada');
+  assert.equal(resBedrock.model, 'ca.anthropic.claude-haiku-5-5');
+  assert.equal(resBedrock.region, BEDROCK_REGION);
+  assert.equal(resBedrock.aiMeta.provider, 'bedrock-canada');
+  assert.equal(resBedrock.aiMeta.fallbackUsed, false);
+  assert.equal(bedrockCalls.length, 1);
+  assert.deepEqual(bedrockCalls[0].body.additionalModelRequestFields, { output_config: { effort: 'high' } });
+
   resetAll();
   const fetchImpl = vertexFetch(async () => vertexJson('{"ok":true}'));
   const res = await invokeClinicalAi({
@@ -1565,6 +1635,7 @@ test('invokeClinicalAi returns a Montréal answer and zero-secret metadata on su
   assert.equal(res.model, 'gemini-3.8-flash');
   assert.equal(res.region, VERTEX_REGION);
   assert.equal(res.aiMeta.provider, 'vertex-montreal');
+  assert.equal(res.aiMeta.fallbackUsed, true);
   assert.equal(res.aiMeta.modelDisplay, 'Gemini 3.8 Flash (Vertex · Montréal)');
   assert.equal(res.aiMeta.zdrGuaranteed, true);
   assert.equal(res.aiMeta.reasoningEffort, 'high');
@@ -1580,7 +1651,7 @@ test('invokeClinicalAi returns a Montréal answer and zero-secret metadata on su
   assert.equal(JSON.stringify(res).includes('PRIVATE KEY'), false);
 });
 
-test('invokeClinicalAi degrades to protocol-local on 429/503 and never falls back to another provider', async () => {
+test('invokeClinicalAi degrades to protocol-local on 429/503 with AI_CANADA_UNAVAILABLE', async () => {
   for (const upstreamStatus of [429, 500, 503]) {
     resetAll();
     const fetchImpl = vertexFetch(async () => new Response('{"error":{}}', { status: upstreamStatus }));
@@ -1592,10 +1663,11 @@ test('invokeClinicalAi degrades to protocol-local on 429/503 and never falls bac
     assert.equal(res.data, null, `status ${upstreamStatus}`);
     assert.equal(res.source, 'protocol-local', `status ${upstreamStatus}`);
     assert.equal(res.model, 'protocol-qc-v1');
+    assert.equal(res.aiUnavailable?.error, 'AI_CANADA_UNAVAILABLE');
     assert.equal(res.vertexUnavailable?.error, 'VERTEX_MONTREAL_UNAVAILABLE');
     assert.equal(res.vertexUnavailable?.region, VERTEX_REGION);
     assert.equal(res.vertexUnavailable?.retryable, true);
-    assert.equal(fetchImpl.calls.length, 1, `status ${upstreamStatus}: single call, zero fallback`);
+    assert.equal(fetchImpl.calls.length, 1, `status ${upstreamStatus}: single Vertex fallback call`);
     for (const url of fetchImpl.calls.map((call) => call.url)) {
       assert.ok(url.includes('northamerica-northeast1-aiplatform.googleapis.com'), url);
     }
@@ -1609,6 +1681,22 @@ test('invokeClinicalAi fails closed on an out-of-region pin, a bad model or miss
     calls += 1;
     return vertexJson('{"ok":true}');
   };
+
+  const bedrockMismatch = await invokeClinicalAi({
+    env: { ...bedrockEnv({ BEDROCK_REGION: 'us-east-1' }), ...vertexEnv() },
+    messages: [{ role: 'user', content: '{}' }],
+    fetchImpl,
+  });
+  assert.equal(bedrockMismatch.data, null);
+  assert.equal(bedrockMismatch.source, 'protocol-local');
+
+  const badBedrockModel = await invokeClinicalAi({
+    env: bedrockEnv({ BEDROCK_MODEL_ID: 'gpt-4o' }),
+    messages: [{ role: 'user', content: '{}' }],
+    fetchImpl,
+  });
+  assert.equal(badBedrockModel.data, null);
+  assert.equal(badBedrockModel.aiMeta?.lastFailureCode, 'model-invalid');
 
   const mismatch = await invokeClinicalAi({
     env: vertexEnv({ VERTEX_REGION: 'us-central1' }),
@@ -1639,17 +1727,33 @@ test('testAiConnection reports not-configured, region mismatch, success and upst
   const notConfigured = await testAiConnection({ env: {} });
   assert.equal(notConfigured.ok, false);
   assert.equal(notConfigured.code, 'not-configured');
-  assert.equal(notConfigured.region, VERTEX_REGION);
+  assert.equal(notConfigured.region, BEDROCK_REGION);
+
+  const bedrockMismatch = await testAiConnection({ env: bedrockEnv({ BEDROCK_REGION: 'us-east-1' }) });
+  assert.equal(bedrockMismatch.ok, false);
+  assert.equal(bedrockMismatch.code, 'region-mismatch');
 
   const mismatch = await testAiConnection({ env: vertexEnv({ VERTEX_REGION: 'global' }) });
   assert.equal(mismatch.ok, false);
   assert.equal(mismatch.code, 'region-mismatch');
+
+  const okBedrock = await testAiConnection({
+    env: bedrockEnv(),
+    fetchImpl: async (url) => {
+      assert.ok(String(url).startsWith(BEDROCK_HOST));
+      return bedrockJson('{"ok":true}');
+    },
+  });
+  assert.equal(okBedrock.ok, true);
+  assert.equal(okBedrock.region, BEDROCK_REGION);
+  assert.equal(okBedrock.aiMeta.provider, 'bedrock-canada');
 
   const fetchImpl = vertexFetch(async () => vertexJson('{"ok":true}'));
   const ok = await testAiConnection({ env: vertexEnv(), fetchImpl });
   assert.equal(ok.ok, true);
   assert.equal(ok.region, VERTEX_REGION);
   assert.equal(ok.aiMeta.model, 'gemini-3.8-flash');
+  assert.equal(ok.aiMeta.fallbackUsed, true);
   assert.ok(ok.latencyMs >= 1);
   const sent = fetchImpl.calls[0].body;
   const probeThinking = sent.generationConfig.thinkingConfig;
@@ -1721,7 +1825,7 @@ test('/api/ai/* refuses legacy BYOK credentials with 400 byok-removed', async ()
   assert.equal((await testBody.json()).code, 'byok-removed');
 });
 
-test('/api/ai/analyze|assist|translate map Vertex 429/503 to VERTEX_MONTREAL_UNAVAILABLE with a single call', async () => {
+test('/api/ai/analyze|assist|translate map upstream 429/503 to AI_CANADA_UNAVAILABLE after fallback', async () => {
   const { resetPagesRateLimits } = await import('../cloudflare/worker/pages-guard.mjs');
   const cases = [
     ['/api/ai/analyze', analyzeOnRequest, { locale: 'fr', form: { answers: { motif: 'Mal de gorge', category: 'consultation' } } }],
@@ -1746,9 +1850,9 @@ test('/api/ai/analyze|assist|translate map Vertex 429/503 to VERTEX_MONTREAL_UNA
         const res = await handler({ request: apiPost(path, body), env: vertexEnv() });
         assert.equal(res.status, expectedStatus, `${path} upstream ${upstreamStatus}`);
         const payload = await res.json();
-        assert.equal(payload.error, 'VERTEX_MONTREAL_UNAVAILABLE', `${path} upstream ${upstreamStatus}`);
+        assert.equal(payload.error, 'AI_CANADA_UNAVAILABLE', `${path} upstream ${upstreamStatus}`);
         assert.equal(payload.region, VERTEX_REGION);
-        assert.equal(modelCalls, 1, `${path}: exactly one Vertex call`);
+        assert.equal(modelCalls, 1, `${path}: exactly one Vertex fallback call`);
       } finally {
         globalThis.fetch = originalFetch;
         resetPagesRateLimits();
@@ -1758,7 +1862,7 @@ test('/api/ai/analyze|assist|translate map Vertex 429/503 to VERTEX_MONTREAL_UNA
   }
 });
 
-test('/api/ai/test returns managed-ready without probing Vertex for non-loopback readiness checks', async () => {
+test('/api/ai/test returns managed-ready without probing upstream for non-loopback readiness checks', async () => {
   resetAll();
   let calls = 0;
   const originalFetch = globalThis.fetch;
@@ -1774,7 +1878,14 @@ test('/api/ai/test returns managed-ready without probing Vertex for non-loopback
     assert.equal(body.statusOnly, true);
     assert.equal(body.code, 'managed-ready');
     assert.equal(body.aiMeta.provider, 'vertex-montreal');
-    assert.equal(calls, 0, 'readiness must not spend a Vertex call');
+
+    const resBedrock = await testOnRequest({ request: apiPost('/api/ai/test', {}), env: bedrockEnv() });
+    assert.equal(resBedrock.status, 200);
+    const bodyBedrock = await resBedrock.json();
+    assert.equal(bodyBedrock.ok, true);
+    assert.equal(bodyBedrock.aiMeta.provider, 'bedrock-canada');
+    assert.equal(bodyBedrock.aiMeta.model, 'ca.amazon.nova-lite-v1:0');
+    assert.equal(calls, 0, 'readiness must not spend an upstream call');
   } finally {
     globalThis.fetch = originalFetch;
     resetAll();

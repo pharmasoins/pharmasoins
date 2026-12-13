@@ -131,8 +131,9 @@ test('the build publishes the browser privacy modules and never ships Vertex ser
     assert.ok(routes.exclude.includes(file), `${file} must be excluded from the API proxy`);
   }
 
-  // Server-only Vertex modules and credentials must never reach the CDN.
+  // Server-only Bedrock and Vertex modules and credentials must never reach the CDN.
   const files = fs.readdirSync(built, { recursive: true });
+  assert.equal(files.some((file) => /bedrock-canada/i.test(file)), false, 'no bedrock-canada* in dist/');
   assert.equal(files.some((file) => /vertex-auth/i.test(file)), false, 'no vertex-auth* in dist/');
   assert.equal(files.some((file) => /vertex-montreal/i.test(file)), false, 'no vertex-montreal* in dist/');
   for (const file of files) {
@@ -140,6 +141,9 @@ test('the build publishes the browser privacy modules and never ships Vertex ser
     if (!fs.statSync(full).isFile()) continue;
     if (!/\.(?:js|html|txt|json|xml|css|webmanifest)$/i.test(file)) continue;
     const source = fs.readFileSync(full, 'utf8');
+    assert.equal(source.includes('AWS_ACCESS_KEY_ID'), false, `dist/${file} must not reference AWS_ACCESS_KEY_ID`);
+    assert.equal(source.includes('AWS_SECRET_ACCESS_KEY'), false, `dist/${file} must not reference AWS_SECRET_ACCESS_KEY`);
+    assert.equal(source.includes('bedrock-runtime.'), false, `dist/${file} must not embed the Bedrock host`);
     assert.equal(source.includes('GCP_PRIVATE_KEY'), false, `dist/${file} must not reference GCP_PRIVATE_KEY`);
     assert.equal(source.includes('northamerica-northeast1-aiplatform'), false, `dist/${file} must not embed the Vertex host`);
   }
@@ -833,7 +837,7 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
   }
 });
 
-test('/api/ai/analyze|assist|translate surface Vertex Montréal 429/503 as VERTEX_MONTREAL_UNAVAILABLE with no fallback', async () => {
+test('/api/ai/analyze|assist|translate surface Canadian AI 429/503 outages as AI_CANADA_UNAVAILABLE', async () => {
   const { resetPagesRateLimits } = await import('../cloudflare/worker/pages-guard.mjs');
   const { clearVertexTokenCacheForTests } = await import('../clinical/shared/vertex-auth.mjs');
   const { onRequest: onAiAnalyze } = await import('../functions/api/ai/analyze.js');
@@ -874,15 +878,60 @@ test('/api/ai/analyze|assist|translate surface Vertex Montréal 429/503 as VERTE
         });
         assert.equal(res.status, expectedStatus, `${endpoint} upstream ${upstreamStatus}`);
         const payload = await res.json();
-        assert.equal(payload.error, 'VERTEX_MONTREAL_UNAVAILABLE', `${endpoint} upstream ${upstreamStatus}`);
+        assert.equal(payload.error, 'AI_CANADA_UNAVAILABLE', `${endpoint} upstream ${upstreamStatus}`);
         assert.equal(payload.region, 'northamerica-northeast1');
-        assert.equal(modelCalls, 1, `${endpoint}: one Vertex call, zero fallback`);
+        assert.equal(modelCalls, 1, `${endpoint}: one Vertex fallback call`);
       } finally {
         restoreFetch();
         clearVertexTokenCacheForTests();
         resetPagesRateLimits();
       }
     }
+  }
+
+  // Primary Bedrock + fallback Vertex both failing 503 -> single Bedrock attempt + single Vertex fallback -> AI_CANADA_UNAVAILABLE.
+  resetPagesRateLimits();
+  clearVertexTokenCacheForTests();
+  let bedrockAttempts = 0;
+  let vertexAttempts = 0;
+  const restoreBoth = patchGlobalFetch(async (url) => {
+    const u = String(url);
+    if (u.startsWith('https://bedrock-runtime.ca-central-1.amazonaws.com')) {
+      bedrockAttempts += 1;
+      return new Response('{"__type":"ServiceUnavailableException"}', { status: 503 });
+    }
+    if (u === 'https://oauth2.googleapis.com/token') {
+      return Response.json({ access_token: 'ya29.pages-build-both', expires_in: 3600 });
+    }
+    vertexAttempts += 1;
+    return new Response('{"error":{"code":503}}', { status: 503 });
+  });
+  try {
+    const bothRes = await onAiAnalyze({
+      request: new Request('https://pharmasoins.ca/api/ai/analyze', {
+        method: 'POST',
+        headers: {
+          origin: 'https://pharmasoins.ca',
+          'sec-fetch-site': 'same-origin',
+          'cf-connecting-ip': '198.51.100.51',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ locale: 'fr', form: { answers: { motif: 'Mal de gorge', category: 'consultation' } } }),
+      }),
+      env: {
+        AWS_ACCESS_KEY_ID: 'AKIAIOSFODNN7EXAMPLE',
+        AWS_SECRET_ACCESS_KEY: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+        ...vertexEnv(),
+      },
+    });
+    assert.equal(bothRes.status, 503);
+    assert.equal((await bothRes.json()).error, 'AI_CANADA_UNAVAILABLE');
+    assert.equal(bedrockAttempts, 1);
+    assert.equal(vertexAttempts, 1);
+  } finally {
+    restoreBoth();
+    clearVertexTokenCacheForTests();
+    resetPagesRateLimits();
   }
 });
 
@@ -913,9 +962,17 @@ test('Wave 3A: Pages API endpoints cover POST validation, 400/403/405/413, and s
     assert.equal(statusOk.status, 200);
     const statusBody = await statusOk.json();
     assert.equal(statusBody.defaultConfigured, true);
-    assert.equal(statusBody.defaultProvider, 'vertex-montreal');
-    assert.equal(statusBody.region, 'northamerica-northeast1');
-    assert.deepEqual(statusBody.allowedModels, ['gemini-3.8-flash', 'gemini-3.5-flash']);
+    assert.equal(statusBody.defaultProvider, 'bedrock-canada');
+    assert.equal(statusBody.fallbackProvider, 'vertex-montreal');
+    assert.equal(statusBody.fallbackConfigured, true);
+    assert.equal(statusBody.activeProvider, 'vertex-montreal');
+    assert.equal(statusBody.region, 'ca-central-1');
+    assert.equal(statusBody.fallbackRegion, 'northamerica-northeast1');
+    assert.deepEqual(statusBody.allowedModels, [
+      'ca.amazon.nova-lite-v1:0',
+      'ca.anthropic.claude-haiku-5-5',
+      'ca.anthropic.claude-sonnet-5-5',
+    ]);
     assert.equal(JSON.stringify(statusBody).includes('sk-secret-must-not-leak'), false);
     assert.equal(JSON.stringify(statusBody).includes(VERTEX_TEST_PRIVATE_KEY.slice(0, 40)), false);
 

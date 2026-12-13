@@ -5,6 +5,11 @@
 
 import {
   AI_DEFAULT_PROVIDER,
+  AI_FALLBACK_PROVIDER,
+  BEDROCK_REGION,
+  BEDROCK_HOST,
+  BEDROCK_DEFAULT_MODEL,
+  ALLOWED_BEDROCK_CANADA_MODELS,
   VERTEX_REGION,
   VERTEX_HOST,
   VERTEX_DEFAULT_MODEL,
@@ -67,6 +72,11 @@ import {
 } from './ai-workflow-assist.mjs';
 export {
   AI_DEFAULT_PROVIDER,
+  AI_FALLBACK_PROVIDER,
+  BEDROCK_REGION,
+  BEDROCK_HOST,
+  BEDROCK_DEFAULT_MODEL,
+  ALLOWED_BEDROCK_CANADA_MODELS,
   VERTEX_REGION,
   VERTEX_HOST,
   VERTEX_DEFAULT_MODEL,
@@ -94,7 +104,7 @@ export function getPublicAiStatus(env = null) {
   return {
     ...status,
     managedVisionEnabled: env?.ALLOW_MANAGED_VISION === 'true',
-    privacySummaryFr: 'Traitement au Canada seulement, dans la région Vertex AI de Montréal (northamerica-northeast1). Chaque appel est sans état et n’entraîne aucun entraînement sur vos données. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.',
+    privacySummaryFr: 'Traitement au Canada seulement : AWS Bedrock Canada (ca-central-1 Montréal / ca-west-1 Calgary, ZDR mode=none, BAA HIPAA) en principal avec repli automatique Google Cloud Vertex AI Montréal (northamerica-northeast1). Chaque appel est sans état et n’entraîne aucun entraînement sur vos données. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.',
   };
 }
 
@@ -114,6 +124,7 @@ export function localAiMeta(effortRes = null, fallbackMeta = null) {
     zdrEnforced: true,
     privacySummaryFr: 'Traitement 100 % local sans appel réseau externe.',
     ...(fallbackMeta?.lastFailureCode ? { lastFailureCode: fallbackMeta.lastFailureCode } : {}),
+    ...(fallbackMeta?.aiUnavailable ? { aiUnavailable: true } : {}),
     ...(fallbackMeta?.vertexUnavailable ? { vertexUnavailable: true } : {}),
   };
 }
@@ -1240,6 +1251,7 @@ export async function generateAdaptiveQuestions(
     questions: fallback.questions,
     disclaimer,
     privacyNotice: AI_PRIVACY_NOTICE,
+    ...(aiRes?.aiUnavailable ? { aiUnavailable: aiRes.aiUnavailable } : {}),
     ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
   };
 }
@@ -2392,6 +2404,7 @@ export async function analyzeConsultation(
       ...visionBlockedFields,
       ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
       ...(dkgCachePayload ? { dkgCache: dkgCachePayload } : {}),
+      ...(aiRes?.aiUnavailable ? { aiUnavailable: aiRes.aiUnavailable } : {}),
       ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
     };
   }
@@ -2456,6 +2469,7 @@ export async function analyzeConsultation(
     ...visionBlockedFields,
     ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
     ...(dkgCachePayload ? { dkgCache: dkgCachePayload } : {}),
+    ...(aiRes?.aiUnavailable ? { aiUnavailable: aiRes.aiUnavailable } : {}),
     ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
   };
 }

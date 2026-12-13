@@ -30,20 +30,17 @@ facteurs relatifs à la vie privée (EFVP), ni un avis juridique.
 
 ## 2. Assistance par intelligence artificielle
 
-### 2.1 Fournisseur unique : Google Cloud Vertex AI, à Montréal
+### 2.1 Fournisseur principal AWS Bedrock Canada et repli Google Cloud Vertex AI Montréal
 
-Lorsque l'assistance IA est utilisée, l'inférence est assurée **exclusivement par Google Cloud
-Vertex AI**, épinglé à la région de **Montréal** (`northamerica-northeast1`, Canada).
+Lorsque l'assistance IA est utilisée, l'inférence demeure **entièrement au Canada** :
 
-- Appels **sans état** uniquement : `generateContent` et `streamGenerateContent`.
-- **Aucun outil** (function calling), **aucun ancrage** (*grounding*), **aucune mise en cache**,
-  **aucun stockage** et **aucun entraînement** sur les requêtes.
-- Les identifiants du compte de service (`GCP_CLIENT_EMAIL`, `GCP_PRIVATE_KEY`) sont des **secrets
-  Worker** définis par `wrangler secret put`. Ils ne sont jamais versionnés dans `wrangler.toml`,
-  ni exposés au navigateur ni aux bundles clients.
-- La région, le fournisseur et le modèle (`AI_DEFAULT_PROVIDER=vertex-montreal`,
-  `VERTEX_REGION=northamerica-northeast1`, `VERTEX_MODEL_ID=gemini-3.8-flash`) sont des variables
-  non secrètes, documentées dans `.env.example` et les fichiers `wrangler*.toml`.
+- **Fournisseur principal : AWS Bedrock Canada**, épinglé à la région de **Montréal (`ca-central-1`)** (avec profils d'inférence géographiques `ca.*` routés exclusivement entre `ca-central-1` Montréal et `ca-west-1` Calgary) :
+  - appels **sans état** via l'API Bedrock Converse ;
+  - rétention zéro au niveau du compte (**Zero Data Retention, `mode = none`**) vérifiée dans les deux régions canadiennes, journalisation des invocations désactivée, entente **AWS HIPAA BAA** acceptée et aucun cache ni entraînement ;
+  - profils autorisés : `ca.amazon.nova-lite-v1:0` (actif par défaut), `ca.anthropic.claude-haiku-5-5`, `ca.anthropic.claude-sonnet-5-5` ;
+  - identifiants IAM (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) détenus exclusivement comme **secrets Worker/Pages** et jamais exposés au navigateur ni dans `dist/`.
+- **Repli automatique canadien : Google Cloud Vertex AI à Montréal (`northamerica-northeast1`)**, modèle `gemini-3.8-flash` (appels sans état `generateContent`, sans outils, sans *grounding*, sans cache, BigQuery logging désactivé, CDPA acceptée). Conservé uniquement en repli en cas d'indisponibilité/limitation Bedrock, car les conditions standard Google Cloud en ligne peuvent conserver les invites signalées par les filtres de sécurité jusqu'à 30 jours.
+- Variables de routage non secrètes documentées dans `.env.example` et `cloudflare/wrangler*.toml` : `AI_DEFAULT_PROVIDER=bedrock-canada`, `AI_FALLBACK_PROVIDER=vertex-montreal`, `BEDROCK_REGION=ca-central-1`, `BEDROCK_MODEL_ID=ca.amazon.nova-lite-v1:0`.
 
 Le traitement par défaut demeure donc au Canada. Il ne déclenche pas à lui seul une communication
 hors Québec au sens de l'art. 17 de la Loi 25 ; une pharmacie qui configure un point de terminaison
@@ -101,8 +98,10 @@ journaux, ses sauvegardes et la configuration de son modèle.
 
 - **Cloudflare** : distribution du site statique (TLS), Workers/Pages, D1 et Durable Objects pour
   la file éphémère et le miroir chiffré optionnel. Les paquets sont chiffrés par le client.
-- **Google Cloud Vertex AI** : inférence de texte épinglée à Montréal (`northamerica-northeast1`),
-  en mode sans état.
+- **AWS Bedrock Canada** : fournisseur principal d'inférence clinique épinglé à `ca-central-1`
+  (Montréal / profils `ca.*` `ca-west-1` Calgary), sans état, ZDR `mode = none`, BAA HIPAA.
+- **Google Cloud Vertex AI** : repli automatique canadien épinglé à Montréal
+  (`northamerica-northeast1`), en mode sans état.
 - **Service d'envoi de courriel transactionnel** : utilisé uniquement pour un lien de reprise
   opaque (`#case=`/`#r=`), sans donnée clinique ni code d'accès.
 - **Google Places API** : recherche d'adresses et de pharmacies, clé strictement côté serveur.
@@ -161,11 +160,14 @@ clinique au comptoir. En cas d'urgence : **911**. Situations non urgentes : **In
 
 Pharmasoins is a free, open-source (GPL-3.0-or-later) local-first platform built in Quebec.
 Pharmacy records stay in each pharmacy's own encrypted local folder; there is no central patient
-database. When AI assistance is enabled, inference is provided **only** by Google Cloud Vertex AI
-pinned to Montréal (`northamerica-northeast1`, Canada), using stateless `generateContent` /
-`streamGenerateContent` with no tools, grounding, caching, storage or training. Legacy unvetted
-providers (OpenCode Go, consumer DeepSeek/Zen endpoints, Groq, Z.ai, OpenRouter, consumer
-Gemini/OpenAI/Anthropic and BYOK cloud keys) have been removed. Two minimization layers run before
+database. When AI assistance is enabled, inference remains **inside Canada**: **AWS Bedrock
+Canada** (`ca-central-1` Montréal / `ca-west-1` Calgary via `ca.*` profiles, account-level Zero Data
+Retention `mode = none`, invocation logging OFF, HIPAA BAA) serves as the primary provider, with
+automatic Canadian fallback to **Google Cloud Vertex AI** pinned to Montréal
+(`northamerica-northeast1`, Canada, stateless `generateContent` with no tools, grounding, caching,
+storage or training; kept as fallback only because online GCP terms may retain safety-flagged prompts
+for up to 30 days). Legacy unvetted providers (OpenCode Go, consumer DeepSeek/Zen endpoints, Groq,
+Z.ai, OpenRouter, consumer Gemini/OpenAI/Anthropic and BYOK cloud keys) have been removed. Two minimization layers run before
 inference: local identifier separation (with 5-year age bands) and an outbound regex/literal PII
 firewall. Pharmacies may optionally use a browser-only self-hosted OpenAI-compatible endpoint
 (Ollama / vLLM / llama.cpp with `OLLAMA_ORIGINS=https://pharmasoins.ca`), which keeps requests on

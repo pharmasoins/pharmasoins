@@ -15,7 +15,7 @@ const MAX_BODY_BYTES = 32 * 1024;
 const BYOK_REMOVED = {
   ok: false,
   code: 'byok-removed',
-  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez Vertex AI Montréal ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (AWS Bedrock / Vertex AI Montréal) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
 };
 const REASONING_MODES = new Set(['auto', 'low', 'high']);
 
@@ -140,12 +140,13 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
     return apiJson(429, { ok: false, code: 'rate-limited' }, { 'retry-after': String(grl.retryAfterSec) });
   }
   const result = await translateClinicalSummary(payload, { env, reasoningMode, fetchImpl });
-  if (result?.vertexUnavailable) {
-    return apiJson(result.vertexUnavailable.status === 429 ? 429 : 503, {
+  const outage = result?.aiUnavailable || result?.vertexUnavailable;
+  if (outage) {
+    return apiJson(outage.status === 429 ? 429 : 503, {
       ok: false,
-      error: 'VERTEX_MONTREAL_UNAVAILABLE',
-      region: 'northamerica-northeast1',
-      retryable: true,
+      error: 'AI_CANADA_UNAVAILABLE',
+      region: outage.region || 'ca-central-1',
+      retryable: outage.retryable !== false,
     });
   }
   const status = ['body-invalid', 'locale-invalid', 'payload-invalid'].includes(result?.code) ? 400 : 200;

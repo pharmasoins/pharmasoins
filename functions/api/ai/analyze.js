@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: generate zero-PII Décision rapide, Plan rapide,
 // catalog-verified references and transparent AI explainer for the pharmacist dashboard.
-// Inference runs server-side on Vertex AI Montréal (northamerica-northeast1) only.
+// Inference runs server-side on AWS Bedrock Canada (ca-central-1) with Vertex AI Montréal (northamerica-northeast1) fallback.
 import { analyzeConsultation } from '../../../clinical/shared/ai-clinical.mjs';
 import {
   apiJson,
@@ -17,7 +17,7 @@ const VISION_BYTE_THRESHOLD = 512 * 1024;
 const BYOK_REMOVED = {
   ok: false,
   code: 'byok-removed',
-  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez Vertex AI Montréal ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (AWS Bedrock / Vertex AI Montréal) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
 };
 const REASONING_MODES = new Set(['auto', 'low', 'high']);
 
@@ -101,12 +101,13 @@ export const onRequest = async (context) => {
     ? (({ turnstileToken: _t, ...rest }) => (hasImages ? { ...rest, imagesDeidentifiedConfirmed: true } : rest))(body)
     : body;
   const result = await analyzeConsultation(cleanBody, { env, reasoningMode });
-  if (result?.vertexUnavailable) {
-    return apiJson(result.vertexUnavailable.status === 429 ? 429 : 503, {
+  const outage = result?.aiUnavailable || result?.vertexUnavailable;
+  if (outage) {
+    return apiJson(outage.status === 429 ? 429 : 503, {
       ok: false,
-      error: 'VERTEX_MONTREAL_UNAVAILABLE',
-      region: 'northamerica-northeast1',
-      retryable: true,
+      error: 'AI_CANADA_UNAVAILABLE',
+      region: outage.region || 'ca-central-1',
+      retryable: outage.retryable !== false,
     });
   }
   await recordUsageCount(env, USAGE_METRICS.AI_ANALYSES, { waitUntil });

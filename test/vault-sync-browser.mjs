@@ -1252,13 +1252,17 @@ try {
   await ws1.locator('#settings-ai-section').waitFor({ state: 'visible' });
   assert.equal(await ws1.locator('#vault-storage-section').isVisible(), false);
 
-  // 9b. Law 25 two-mode AI settings: Vertex AI Montréal by default, or an operator-owned
-  // OpenAI-compatible server called directly from the browser (never through /api/ai/*).
+  // 9b. Law 25 two-mode AI settings: Canadian managed AI (Bedrock primary + Vertex fallback) by default,
+  // or an operator-owned OpenAI-compatible server called directly from the browser (never through /api/ai/*).
   const engineSummary = await ws1.locator('#ai-active-engine-summary').innerText();
+  assert.match(engineSummary, /Bedrock/i);
+  assert.match(engineSummary, /Canada|Montr[eé]al/i);
   assert.match(engineSummary, /Vertex/i);
-  assert.match(engineSummary, /Montr[eé]al/i);
   assert.doesNotMatch(engineSummary, /DS4\.1F|DeepSeek|OpenCode/i);
   assert.equal(await ws1.locator('#ai-mode-vertex').getAttribute('aria-checked'), 'true');
+  assert.equal(await ws1.locator('#ai-routing-grid').isVisible(), true);
+  assert.match(await ws1.locator('#ai-primary-card').innerText(), /Bedrock|Nova Lite/i);
+  assert.match(await ws1.locator('#ai-fallback-card').innerText(), /Vertex|Gemini/i);
   assert.equal(await ws1.locator('#ai-self-hosted-fields').isVisible(), false);
 
   const selfHostedUrl = ws1.locator('#ai-self-hosted-url, #ai-self-hosted-base-url, #ai-self-hosted-fields input[type="url"]').first();
@@ -1282,6 +1286,7 @@ try {
 
   await ws1.locator('#ai-mode-self-hosted').click();
   await ws1.locator('#ai-self-hosted-fields').waitFor({ state: 'visible' });
+  assert.equal(await ws1.locator('#ai-routing-grid').isVisible(), false);
   assert.equal(await ws1.locator('#ai-mode-self-hosted').getAttribute('aria-checked'), 'true');
   assert.equal(await ws1.locator('#ai-mode-vertex').getAttribute('aria-checked'), 'false');
 
@@ -1350,10 +1355,11 @@ try {
     await new Promise((resolve) => selfHostedServer.close(resolve));
   }
 
-  // Switching back to Vertex Montréal and resetting restores the managed default cleanly.
+  // Switching back to managed Canadian AI and resetting restores the managed default cleanly.
   await ws1.locator('#ai-mode-vertex').click();
   await ws1.locator('#ai-reset-btn').click();
-  await ws1.waitForFunction(() => /Vertex/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
+  await ws1.waitForFunction(() => /Bedrock/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? '') && /Canada|Montr[eé]al/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
+  assert.equal(await ws1.locator('#ai-routing-grid').isVisible(), true);
   assert.doesNotMatch(await ws1.locator('#ai-active-engine-summary').innerText(), /DS4\.1F|DeepSeek|OpenCode/i);
   const settingsOverflowDesktop = await ws1.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(settingsOverflowDesktop <= 0, `/tableau settings overflows at 1440px by ${settingsOverflowDesktop}px`);

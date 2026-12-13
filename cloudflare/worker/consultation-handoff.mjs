@@ -743,12 +743,13 @@ export async function handleConsultation(request, env, url, path, now = Date.now
     if (!globalLimit.allowed) return rateLimited(globalLimit.retryAfterSec);
     const { turnstileToken: _ignoredTurnstile, ...questionInput } = record(body) ? body : {};
     const questions = await generateAdaptiveQuestions(questionInput, { env, reasoningMode: reasoningModeFrom(request) });
-    if (questions?.vertexUnavailable) {
-      return json(questions.vertexUnavailable.status === 429 ? 429 : 503, {
+    const qOutage = questions?.aiUnavailable || questions?.vertexUnavailable;
+    if (qOutage) {
+      return json(qOutage.status === 429 ? 429 : 503, {
         ok: false,
-        error: 'VERTEX_MONTREAL_UNAVAILABLE',
-        region: 'northamerica-northeast1',
-        retryable: true,
+        error: 'AI_CANADA_UNAVAILABLE',
+        region: qOutage.region || 'ca-central-1',
+        retryable: qOutage.retryable !== false,
       });
     }
     return json(200, questions);
@@ -764,12 +765,13 @@ export async function handleConsultation(request, env, url, path, now = Date.now
     const globalLimit = await takeDurableRateLimit(env, 'worker-ai-global', 'global', { limit: globalCap, windowMs: 3_600_000, now });
     if (!globalLimit.allowed) return rateLimited(globalLimit.retryAfterSec);
     const translated = await translateClinicalSummary(payload, { env, reasoningMode: reasoningModeFrom(request) });
-    if (translated?.vertexUnavailable) {
-      return json(translated.vertexUnavailable.status === 429 ? 429 : 503, {
+    const trOutage = translated?.aiUnavailable || translated?.vertexUnavailable;
+    if (trOutage) {
+      return json(trOutage.status === 429 ? 429 : 503, {
         ok: false,
-        error: 'VERTEX_MONTREAL_UNAVAILABLE',
-        region: 'northamerica-northeast1',
-        retryable: true,
+        error: 'AI_CANADA_UNAVAILABLE',
+        region: trOutage.region || 'ca-central-1',
+        retryable: trOutage.retryable !== false,
       });
     }
     return json(200, translated);

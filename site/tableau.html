@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261211-vault">
+  <link rel="stylesheet" href="/intake.css?v=20261213-bedrock">
   <link rel="stylesheet" href="/vaccination.css?v=20261210-tools">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -1655,21 +1655,39 @@
                 <div class="ai-engine-header-row">
                   <div class="ai-engine-title-wrap">
                     <span class="ai-engine-badge-dot" aria-hidden="true"></span>
-                    <p id="ai-active-engine-summary"><strong>Gemini 3.8 Flash (Vertex · Montréal)</strong> · Google Cloud Vertex AI — Montréal</p>
+                    <p id="ai-active-engine-summary"><strong>Amazon Nova Lite (Bedrock · Canada)</strong> · AWS Bedrock Canada (repli Vertex AI Montréal)</p>
                   </div>
                   <ul id="ai-privacy-pills" class="ai-privacy-pills" aria-label="Garanties de confidentialité">
-                    <li id="ai-pill-region" class="ai-privacy-pill is-safe">Montréal, QC (Canada)</li>
-                    <li id="ai-pill-stateless" class="ai-privacy-pill is-safe">Sans état · Aucun entraînement</li>
+                    <li id="ai-pill-region" class="ai-privacy-pill is-safe">Canada (Montréal / Calgary)</li>
+                    <li id="ai-pill-stateless" class="ai-privacy-pill is-safe">ZDR (mode=none) · BAA HIPAA</li>
                     <li id="ai-pill-depersonalized" class="ai-privacy-pill is-safe">Minimisation 2 couches</li>
                     <li id="ai-pill-images" class="ai-privacy-pill is-neutral">Vision désactivée par défaut</li>
                   </ul>
                 </div>
-                <p id="ai-privacy-stance" class="muted small">Vertex AI Montréal (northamerica-northeast1, Canada) exécute chaque requête sans état : aucun entraînement, aucun outil, aucun grounding et aucun cache. Une minimisation en 2 couches s’exécute avant chaque envoi — identifiants locaux conservés sur l’appareil, âge converti en bande de 5 ans et pare-feu de sortie — mais révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.</p>
+                <div id="ai-routing-grid" class="ai-routing-grid">
+                  <div id="ai-primary-card" class="ai-route-card is-primary">
+                    <div class="ai-route-card-head">
+                      <span class="ai-route-eyebrow">Moteur principal</span>
+                      <span id="ai-primary-status-badge" class="ai-route-badge is-active">Actif</span>
+                    </div>
+                    <p id="ai-primary-model" class="ai-route-model"><strong>Amazon Nova Lite (Bedrock · Canada)</strong></p>
+                    <p id="ai-primary-details" class="muted small">AWS Bedrock · ca-central-1 (Montréal) / ca-west-1 (Calgary) · Rétention zéro (mode=none) vérifiée, journalisation désactivée, BAA HIPAA, aucun entraînement.</p>
+                  </div>
+                  <div id="ai-fallback-card" class="ai-route-card is-fallback">
+                    <div class="ai-route-card-head">
+                      <span class="ai-route-eyebrow">Repli automatique canadien</span>
+                      <span id="ai-fallback-status-badge" class="ai-route-badge is-standby">Prêt (repli)</span>
+                    </div>
+                    <p id="ai-fallback-model" class="ai-route-model"><strong>Gemini 3.8 Flash (Vertex · Montréal)</strong></p>
+                    <p id="ai-fallback-details" class="muted small">Google Cloud Vertex AI · northamerica-northeast1 (Montréal) · Sans état, BigQuery désactivé, CDPA · Utilisé uniquement si Bedrock est indisponible (403/429/5xx/délai).</p>
+                  </div>
+                </div>
+                <p id="ai-privacy-stance" class="muted small">Une minimisation en 2 couches s’exécute avant chaque envoi : les identifiants locaux restent sur l’appareil, l’âge est converti en bande de 5 ans et un pare-feu de sortie filtre les requêtes — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.</p>
                 <p id="ai-pool-status" class="muted small">Aucun basculement hors Canada · Protocoles cliniques locaux disponibles hors ligne.</p>
               </div>
 
               <div class="ai-mode-switch" role="radiogroup" aria-label="Mode d’intelligence artificielle">
-                <button type="button" id="ai-mode-vertex" class="chip" role="radio" aria-checked="true">Google Cloud Vertex AI — Montréal (northamerica-northeast1)</button>
+                <button type="button" id="ai-mode-vertex" class="chip" role="radio" aria-checked="true">IA gérée au Canada — AWS Bedrock (repli Vertex AI Montréal)</button>
                 <button type="button" id="ai-mode-self-hosted" class="chip" role="radio" aria-checked="false">Point de terminaison local auto-hébergé (Ollama / vLLM / llama.cpp)</button>
               </div>
 
@@ -2813,7 +2831,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261211-vault"></script>
+  <script type="module" src="/tableau.js?v=20261213-bedrock"></script>
   <script type="module" src="/site-lang.js?v=20261219-flow"></script>
 </body>
 </html>

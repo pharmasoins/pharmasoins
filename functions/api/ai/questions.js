@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: generate adaptive zero-PII follow-up questions
-// for the Clinixio-style patient intake using Vertex AI Montréal or local protocols.
+// for the Clinixio-style patient intake using AWS Bedrock Canada / Vertex AI Montréal fallback or local protocols.
 import { generateAdaptiveQuestions } from '../../../clinical/shared/ai-clinical.mjs';
 import {
   apiJson,
@@ -14,7 +14,7 @@ const MAX_BODY_BYTES = 32 * 1024;
 const BYOK_REMOVED = {
   ok: false,
   code: 'byok-removed',
-  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez Vertex AI Montréal ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (AWS Bedrock / Vertex AI Montréal) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
 };
 const REASONING_MODES = new Set(['auto', 'low', 'high']);
 
@@ -68,12 +68,13 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
     ? (({ turnstileToken: _t, ...rest }) => rest)(body)
     : body;
   const result = await generateAdaptiveQuestions(cleanBody, { env, reasoningMode });
-  if (result?.vertexUnavailable) {
-    return apiJson(result.vertexUnavailable.status === 429 ? 429 : 503, {
+  const outage = result?.aiUnavailable || result?.vertexUnavailable;
+  if (outage) {
+    return apiJson(outage.status === 429 ? 429 : 503, {
       ok: false,
-      error: 'VERTEX_MONTREAL_UNAVAILABLE',
-      region: 'northamerica-northeast1',
-      retryable: true,
+      error: 'AI_CANADA_UNAVAILABLE',
+      region: outage.region || 'ca-central-1',
+      retryable: outage.retryable !== false,
     });
   }
   return apiJson(200, result);
