@@ -1,6 +1,6 @@
 import { CATALOG, LOCALES } from '/consultation/i18n.js';
 import { DEFINITION } from '/consultation/definition.js';
-import { renderPrintBody } from '/consultation/print-document.js';
+import { renderPrintDom } from '/consultation/print-document.js';
 
 const byId = (id) => document.getElementById(id);
 const text = (id, value) => { const element = byId(id); if (element) element.textContent = value; };
@@ -851,7 +851,9 @@ function renderGuest() {
 // The local print view uses the same renderer as the server document, so escaping and the
 // "patient-authored content only" rule exist once. Nothing is sent or stored.
 function printGuest() {
-  const body = renderPrintBody({
+  const host = byId('guest-print');
+  if (!host) return;
+  const nodes = renderPrintDom(document, {
     c: c(),
     questions: DEFINITION.questions,
     publicAnswers: state.guest.publicAnswers,
@@ -860,8 +862,7 @@ function printGuest() {
     pharmacyName: c().steps.pharmacyPlaceholder,
     locale: state.lang,
   });
-  const host = byId('guest-print');
-  host.innerHTML = body;
+  host.replaceChildren(...nodes);
   host.classList.remove('hidden');
   document.body.classList.add('guest-printing');
   try { window.print(); } catch { setState('guest-message', c().steps.saveBlocked, 'error'); }

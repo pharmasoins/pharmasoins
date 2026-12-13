@@ -9,7 +9,7 @@ import { definitionSource, handoffDefinitionSource, i18nSource } from '../relay/
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SKIP_SITE_FILES = new Set(['nginx-mcp.conf', 'agent.html', 'equipe.html']);
 // Same policy the relay sends with every page it serves itself.
-export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'";
 
 // Only the pharmacist workspace may talk to a self-hosted OpenAI-compatible endpoint
 // (localhost / LAN / private HTTPS). Every other page keeps connect-src 'self'.
@@ -29,7 +29,7 @@ const HTML_PAGES = [
   '/', '/index.html', '/patient.html', '/professionnel.html', '/documents.html', '/faq.html',
   '/formulaire.html', '/remise.html', '/connexion.html', '/inscription.html', '/invitation.html',
   '/patient-demo.html', '/demo-origin.html', '/conditions.html', '/tableau.html', '/demandes.html', '/don.html',
-  '/suivi.html',
+  '/commentaires.html', '/suivi.html',
 ];
 
 // Pages answers `/x.html` with a 308 to `/x`, so both forms need the no-store block or the served
@@ -114,13 +114,17 @@ export function buildPages({ root = ROOT, outDir = path.join(ROOT, 'dist') } = {
     '/soutenir.html /don 308',
     '/comment /documents 308',
     '/comment.html /documents 308',
+    '/feedback /commentaires 308',
+    '/feedback.html /commentaires 308',
+    '/avis /commentaires 308',
+    '/avis.html /commentaires 308',
     '/agent / 302',
     '/agent.html / 302',
     '',
   ].join('\n'));
   write(outDir, '_routes.json', `${JSON.stringify({
     version: 1,
-    include: ['/relay/v1/*', '/mcp', '/status', '/api/donate/*', '/api/email-receipt', '/api/direct-link', '/api/ai/*', '/api/places/*', '/api/telnyx/*', '/api/remote-vault/*', '/p/*'],
+    include: ['/relay/v1/*', '/mcp', '/.well-known/*', '/oauth/*', '/status', '/api/donate/*', '/api/email-receipt', '/api/direct-link', '/api/feedback', '/api/ai/*', '/api/places/*', '/api/telnyx/*', '/api/remote-vault/*', '/p/*'],
     exclude: [...STATIC_MODULE_PATHS, '/relay/v1/central/*'],
   }, null, 2)}\n`);
   return outDir;

@@ -17,6 +17,7 @@ import { onRequest as pagesStatus } from '../functions/status.js';
 import { onRequest as pagesMcp } from '../functions/mcp.js';
 import { onRequest as pagesDonateCheckout } from '../functions/api/donate/checkout.js';
 import { onRequest as pagesEmailReceipt } from '../functions/api/email-receipt.js';
+import { onRequest as pagesFeedback } from '../functions/api/feedback.js';
 import { onRequest as pagesDirectLink } from '../functions/api/direct-link.js';
 import { onRequest as pagesAiQuestions } from '../functions/api/ai/questions.js';
 import { onRequest as pagesAiAnalyze } from '../functions/api/ai/analyze.js';
@@ -91,6 +92,10 @@ const LEGACY_REDIRECTS = Object.freeze({
   '/soutenir.html': '/don',
   '/comment': '/documents',
   '/comment.html': '/documents',
+  '/feedback': '/commentaires',
+  '/feedback.html': '/commentaires',
+  '/avis': '/commentaires',
+  '/avis.html': '/commentaires',
 });
 const secret = () => randomBytes(32).toString('hex');
 
@@ -587,6 +592,32 @@ async function serve({ replace = false } = {}) {
           CONSULTATION_PHARMACY_MODE: 'isolated-fixtures',
         };
         return await send(response, await pagesEmailReceipt({ request: emailRequest, env: emailEnv }), request.method);
+      }
+      if (pathname === '/api/feedback') {
+        const feedbackHeaders = new Headers();
+        for (const [name, value] of Object.entries(request.headers)) {
+          if (value !== undefined && name !== 'host') {
+            feedbackHeaders.set(name, Array.isArray(value) ? value.join(', ') : value);
+          }
+        }
+        const feedbackRequest = new Request(ORIGIN + url.pathname + url.search, {
+          method: request.method,
+          headers: feedbackHeaders,
+          body: write ? await bodyOf(request) : undefined,
+        });
+        const feedbackEnv = {
+          RESEND_API_KEY: resendKey,
+          FEEDBACK_TO_EMAIL: process.env.FEEDBACK_TO_EMAIL || '',
+          RESEND_FEEDBACK_FROM: process.env.RESEND_FEEDBACK_FROM || '',
+          RESEND_FROM: resendFrom,
+          RESEND_CONTACT_FROM: process.env.RESEND_CONTACT_FROM || '',
+          CONSULTATION_PHARMACY_MODE: resendKey.trim().length >= 10 ? '' : 'isolated-fixtures',
+        };
+        const result = await pagesFeedback({ request: feedbackRequest, env: feedbackEnv });
+        if (request.method === 'POST' && result.ok) {
+          await logSimulatedEmail(result.clone(), pathname);
+        }
+        return await send(response, result, request.method);
       }
       if (pathname === '/api/direct-link') {
         const directHeaders = new Headers();

@@ -43,12 +43,14 @@ test('the static build produces every public page and generated module', () => {
   for (const file of [
     'index.html', 'formulaire.html', 'intake.js', 'intake.css', 'date-input.js', 'connexion.html', 'staff-discovery.js',
     'inscription.html', 'register.js', 'invitation.html', 'invite-central.js', 'documents.html', 'llms.txt', 'manifest.webmanifest', 'pro-lightbox.js',
-    'demo-origin.html', 'demo-origin.css', 'remise.html', 'remise.js', 'consultation-handoff.js', 'don.html', 'don.js', 'site-lang.js', '_redirects',
+    'demo-origin.html', 'demo-origin.css', 'remise.html', 'remise.js', 'consultation-handoff.js', 'don.html', 'don.js', 'commentaires.html', 'commentaires.js', 'site-lang.js', '_redirects',
     'robots.txt', 'sitemap.xml', '404.html', '_headers',
   ]) assert.ok(exists(file), file);
   const redirects = read('_redirects');
   assert.ok(redirects.includes('/soutenir /don 308'), redirects);
   assert.ok(redirects.includes('/soutenir.html /don 308'), redirects);
+  assert.ok(redirects.includes('/feedback /commentaires 308'), redirects);
+  assert.ok(redirects.includes('/avis /commentaires 308'), redirects);
   for (const rule of ['/comment /documents 308', '/comment.html /documents 308', '/agent / 302', '/agent.html / 302',
     '/equipe /professionnel 308', '/equipe.html /professionnel 308']) assert.ok(redirects.includes(rule), rule);
   assert.equal(exists('comment.html'), false);
@@ -93,6 +95,8 @@ test('the generated page modules are valid JavaScript with the relay contract', 
 test('_headers carries the strict policy and never caches a page', () => {
   const headers = read('_headers');
   assert.ok(headers.includes(`Content-Security-Policy: ${CSP}`), 'strict CSP');
+  assert.match(CSP, /require-trusted-types-for 'script'/);
+  assert.match(TABLEAU_CSP, /require-trusted-types-for 'script'/);
   for (const line of ['X-Frame-Options: DENY', 'X-Content-Type-Options: nosniff', 'Referrer-Policy: no-referrer', 'Strict-Transport-Security: max-age=31536000']) {
     assert.ok(headers.includes(line), line);
   }
@@ -164,7 +168,7 @@ test('the build ships crawl assets and a real 404 without inline code', () => {
   assert.deepEqual(locs, [
     'https://pharmasoins.ca/', 'https://pharmasoins.ca/patient', 'https://pharmasoins.ca/professionnel',
     'https://pharmasoins.ca/documents', 'https://pharmasoins.ca/faq',
-    'https://pharmasoins.ca/don', 'https://pharmasoins.ca/formulaire',
+    'https://pharmasoins.ca/don', 'https://pharmasoins.ca/commentaires', 'https://pharmasoins.ca/formulaire',
   ]);
   assert.doesNotMatch(sitemap, /\.html<\/loc>/);
   // A sitemap URL that is also noindex is flagged by search consoles as contradictory.
@@ -194,6 +198,7 @@ test('public pages canonicalize to clean URLs and carry complete metadata', () =
     'faq.html': 'https://pharmasoins.ca/faq',
     'conditions.html': 'https://pharmasoins.ca/conditions',
     'don.html': 'https://pharmasoins.ca/don',
+    'commentaires.html': 'https://pharmasoins.ca/commentaires',
     'formulaire.html': 'https://pharmasoins.ca/formulaire',
     'inscription.html': 'https://pharmasoins.ca/inscription',
     'connexion.html': 'https://pharmasoins.ca/connexion',
@@ -205,7 +210,7 @@ test('public pages canonicalize to clean URLs and carry complete metadata', () =
     const ogUrl = html.match(/<meta property="og:url" content="([^"]+)">/)?.[1];
     if (ogUrl) assert.equal(ogUrl, expected, `${file} og:url`);
   }
-  for (const file of ['conditions.html', 'formulaire.html', 'connexion.html', 'inscription.html']) {
+  for (const file of ['conditions.html', 'commentaires.html', 'formulaire.html', 'connexion.html', 'inscription.html']) {
     const description = read(file).match(/<meta name="description" content="([^"]+)">/)?.[1];
     assert.ok(description, `${file} description`);
     assert.ok(description.length >= 120 && description.length <= 160, `${file} description length ${description.length}`);
@@ -217,7 +222,7 @@ test('public pages canonicalize to clean URLs and carry complete metadata', () =
 
 test('_routes.json keeps the CDN modules out of the API proxy function', () => {
   const routes = JSON.parse(read('_routes.json'));
-  assert.deepEqual(routes.include, ['/relay/v1/*', '/mcp', '/status', '/api/donate/*', '/api/email-receipt', '/api/direct-link', '/api/ai/*', '/api/places/*', '/api/telnyx/*', '/api/remote-vault/*', '/p/*']);
+  assert.deepEqual(routes.include, ['/relay/v1/*', '/mcp', '/.well-known/*', '/oauth/*', '/status', '/api/donate/*', '/api/email-receipt', '/api/direct-link', '/api/feedback', '/api/ai/*', '/api/places/*', '/api/telnyx/*', '/api/remote-vault/*', '/p/*']);
   assert.match(CSP, /manifest-src 'self'/);
   for (const file of ['/relay/v1/envelope.js', '/relay/v1/ramq.js', '/relay/v1/clinical-metrics.js']) {
     assert.ok(routes.exclude.includes(file), file);
@@ -1104,6 +1109,57 @@ test('Security Wave 1: durable D1 rate limits, IPv6 /64 normalization, Turnstile
       assert.equal(mcpOk.status, 200);
       assert.equal(forwardedHeaders.get('x-pharmasoins-client-ip'), '198.51.100.1');
       assert.equal(forwardedHeaders.get('x-pharmasoins-proxy-secret'), 'edge-proxy-secret');
+      assert.equal(forwardedHeaders.get('x-pharmasoins-forwarded-origin'), 'https://pharmasoins.ca');
+
+      // OAuth / well-known Pages proxies fail closed (503) without origin and forward metadata + 302 Location/Cookie cleanly
+      const prmMod = await import('../functions/.well-known/oauth-protected-resource.js');
+      const oidcMod = await import('../functions/.well-known/openid-configuration.js');
+      const oauthMod = await import('../functions/oauth/[[path]].js');
+      assert.equal((await prmMod.onRequest({ request: new Request('https://pharmasoins.ca/.well-known/oauth-protected-resource'), env: {} })).status, 503);
+      assert.equal((await oidcMod.onRequest({ request: new Request('https://pharmasoins.ca/.well-known/openid-configuration'), env: {} })).status, 503);
+      assert.equal((await oauthMod.onRequest({ request: new Request('https://pharmasoins.ca/oauth/unknown'), env: { MCP_ORIGIN: 'https://mcp.pharmasoins.ca' } })).status, 404);
+
+      let oidcPath = null;
+      globalThis.fetch = async (url, init) => {
+        oidcPath = String(url);
+        forwardedHeaders = init?.headers;
+        return new Response(JSON.stringify({ issuer: 'https://pharmasoins.ca' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json; charset=utf-8' },
+        });
+      };
+      const oidcRes = await oidcMod.onRequest({
+        request: new Request('https://pharmasoins.ca/.well-known/openid-configuration'),
+        env: { MCP_ORIGIN: 'https://mcp.pharmasoins.ca', MCP_PROXY_SECRET: 'edge-proxy-secret' },
+      });
+      assert.equal(oidcRes.status, 200);
+      assert.equal(oidcPath, 'https://mcp.pharmasoins.ca/.well-known/openid-configuration');
+      assert.deepEqual(await oidcRes.json(), { issuer: 'https://pharmasoins.ca' });
+      assert.equal(forwardedHeaders.get('x-pharmasoins-forwarded-origin'), 'https://pharmasoins.ca');
+      assert.equal(forwardedHeaders.get('x-pharmasoins-proxy-secret'), 'edge-proxy-secret');
+
+      globalThis.fetch = async (url, init) => {
+        forwardedHeaders = init?.headers;
+        return new Response(null, {
+          status: 302,
+          headers: {
+            location: 'https://chatgpt.com/connector_platform_oauth_redirect?code=abc',
+            'set-cookie': 'ps_oauth_csrf=; Path=/oauth; Max-Age=0; HttpOnly',
+          },
+        });
+      };
+      const oauthRedirect = await oauthMod.onRequest({
+        request: new Request('https://pharmasoins.ca/oauth/authorize', {
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: 'invite_code=test',
+        }),
+        params: { path: ['authorize'] },
+        env: { MCP_ORIGIN: 'https://mcp.pharmasoins.ca', MCP_PROXY_SECRET: 'edge-proxy-secret' },
+      });
+      assert.equal(oauthRedirect.status, 302);
+      assert.equal(oauthRedirect.headers.get('location'), 'https://chatgpt.com/connector_platform_oauth_redirect?code=abc');
+      assert.equal(forwardedHeaders.get('x-pharmasoins-forwarded-origin'), 'https://pharmasoins.ca');
     } finally {
       globalThis.fetch = realFetch;
     }

@@ -237,6 +237,8 @@ try {
   assert.equal(await ws1.locator('#vault-create-mode-password').isChecked(), true, 'team password is the default');
   assert.equal(await ws1.locator('#vault-create-mode-direct').isChecked(), false);
   assert.equal(await ws1.locator('#vault-create-password-fields').isVisible(), true);
+  assert.equal(await ws1.locator('#vault-create-law25-notice').isVisible(), true);
+  assert.match(await ws1.locator('#vault-create-law25-notice').innerText(), /Loi 25/);
 
   const gateOverflow = await ws1.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(gateOverflow <= 0, `/tableau vault gate overflows at 1440px by ${gateOverflow}px`);
@@ -1364,6 +1366,25 @@ try {
   const settingsOverflowDesktop = await ws1.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(settingsOverflowDesktop <= 0, `/tableau settings overflows at 1440px by ${settingsOverflowDesktop}px`);
 
+  // Audit Law 25 explicit disabled mode + 15-minute shared-PC idle option in settings.
+  await ws1.locator('button[data-settings-tab="storage"]').click();
+  assert.equal(await ws1.locator('#vault-idle-timeout option[value="900000"]').count(), 1);
+  await ws1.locator('button[data-settings-tab="ai"]').click();
+  const requestsBeforeDisabled = ws1AiRequests.length;
+  await ws1.locator('#ai-mode-disabled').click();
+  assert.equal(await ws1.locator('#ai-mode-disabled').getAttribute('aria-checked'), 'true');
+  assert.equal(await ws1.locator('#ai-routing-grid').isVisible(), false);
+  await ws1.locator('#ai-save-btn').click();
+  await ws1.waitForFunction(() => {
+    try { return JSON.parse(localStorage.getItem('pharmasoins:ai-provider-v2') || 'null')?.mode === 'disabled'; } catch { return false; }
+  });
+  await ws1.locator('#ai-test-btn').click();
+  await ws1.waitForFunction(() => /d[eé]sactiv[eé]e|disabled/i.test(document.getElementById('ai-settings-message')?.textContent ?? ''));
+  assert.equal(ws1AiRequests.length, requestsBeforeDisabled, 'disabled AI test must not call /api/ai/*');
+  await ws1.locator('#ai-mode-vertex').click();
+  await ws1.locator('#ai-reset-btn').click();
+  await ws1.waitForFunction(() => /Bedrock/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
+
   // Rendered contrast & focus ring check on tabbed Settings in light and dark mode.
   const lightSettingsContrast = await auditRenderedContrast(ws1);
   assert.deepEqual(lightSettingsContrast.failures, [], `light settings contrast: ${JSON.stringify(lightSettingsContrast.failures)}`);
@@ -1754,9 +1775,12 @@ try {
   assert.ok(toolsOverflow <= 0, `Autres outils overflows at 390px by ${toolsOverflow}px`);
 
   // 14. Compact scrollable Nouveau suivi, Vaccination-style Horaire splitter, Paramètres -> Importation tab,
-  //     Rx-only follow-up creation, legacy Reclamacie suivis import, filters, manual RAMQ edit & ws2 sync.
+  //     Rx-only & Full-name follow-up creation, legacy Reclamacie suivis import, filters, manual RAMQ edit & ws2 sync.
   await ws1.locator('button[data-panel="schedule"]').click();
   assert.equal(await ws1.locator('#schedule-import-suivis-btn').count(), 0, 'front page Nouveau suivi removes Import button');
+  assert.equal(await ws1.locator('#open-slot-row').count(), 0, 'Horaire view omits Créneaux disponibles chips row');
+  assert.equal(await ws1.locator('#quick-manual-details').count(), 0, 'Nouveau suivi omits Récurrence manuelle details');
+  assert.equal(await ws1.locator('#quick-initials').count(), 0, 'Nouveau suivi omits Initiales');
   assert.doesNotMatch(await ws1.locator('#quick-panel').innerText(), /Indiquez au moins un numéro Rx #/);
 
   // Verify sticky viewport-bounded right sidebar + scrollable Nouveau suivi + Vaccination-style calendar resizer.

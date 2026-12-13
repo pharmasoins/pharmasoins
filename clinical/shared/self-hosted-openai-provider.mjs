@@ -9,7 +9,7 @@
 export const SELF_HOSTED_STORAGE_KEY = 'pharmasoins:ai-provider-v2';
 export const SELF_HOSTED_KEY_SESSION_KEY = 'pharmasoins:ai-self-hosted-key-v1';
 
-export const PROVIDER_MODES = Object.freeze(['vertex-montreal', 'self-hosted-openai']);
+export const PROVIDER_MODES = Object.freeze(['vertex-montreal', 'self-hosted-openai', 'disabled']);
 
 const DEFAULT_MODE = 'vertex-montreal';
 const BLOCKED_HOSTS = Object.freeze(['opencode.ai', 'api.deepseek.com', 'deepseek.com']);
@@ -50,7 +50,9 @@ function safeRemoveItem(store, key) {
 }
 
 function normalizeMode(mode) {
-  return mode === 'self-hosted-openai' ? 'self-hosted-openai' : DEFAULT_MODE;
+  if (mode === 'self-hosted-openai') return 'self-hosted-openai';
+  if (mode === 'disabled') return 'disabled';
+  return DEFAULT_MODE;
 }
 
 function normalizeString(value) {

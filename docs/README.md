@@ -31,6 +31,7 @@ here is a clinical approval, a legal opinion or a Law 25 certification.
 - [`voluntary-support.md`](voluntary-support.md) — voluntary donations (no clinical effect).
 - [`backend-readiness.md`](backend-readiness.md), [`backend-delivery-gates.md`](backend-delivery-gates.md),
   [`readiness-checks.md`](readiness-checks.md), [`foundation-loop.md`](foundation-loop.md) — readiness and delivery.
+- [`feedback-agent-ingestion.md`](feedback-agent-ingestion.md) — website feedback form (`/commentaires`) and `pharmasoins.feedback.v1` agent ingestion contract.
 - [`browser-checks.md`](browser-checks.md), [`cloudflare-benchmark.md`](cloudflare-benchmark.md) — verification tooling.
 - [`professional-site-checkpoint.md`](professional-site-checkpoint.md), [`review.md`](review.md) — checkpoints.
 - [`pharmasoins-cg-build-report.md`](pharmasoins-cg-build-report.md) — build report.

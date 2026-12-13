@@ -581,6 +581,9 @@ test('remote-vault never leaks dev codes off-loopback, does not enumerate emails
   }), env, { store });
   assert.equal(otherIpLogin.status, 200);
   assert.equal((await otherIpLogin.json()).ok, true);
+  const maxAgeMatch = /Max-Age=(\d+)/i.exec(otherIpLogin.headers.get('set-cookie') ?? '');
+  assert.ok(maxAgeMatch && Number(maxAgeMatch[1]) > 0 && Number(maxAgeMatch[1]) <= 12 * 3600,
+    `remote vault session TTL must be <= 12h (got ${maxAgeMatch?.[1]})`);
 
   const unknownLogin = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/login`, {
     method: 'POST',

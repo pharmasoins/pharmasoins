@@ -45,8 +45,9 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 
 | Service | Utilisation prévue | Statut |
 | --- | --- | --- |
-| **IA — Vertex AI Montréal** (`northamerica-northeast1`, `gemini-3.8-flash`) | Interprétation pharmacien, rédaction SOAP, questions d’accueil, traduction | ☐ Activé ☐ Désactivé |
+| **IA — AWS Bedrock Canada (principal)** (`ca-central-1` Montréal / `ca-west-1` Calgary, profils `ca.*`) + **repli Vertex AI Montréal** (`northamerica-northeast1`, `gemini-3.8-flash`) | Interprétation pharmacien, rédaction SOAP, questions d’accueil, traduction | ☐ Activé ☐ Désactivé (mode local) |
 | **IA — auto-hébergée** (Ollama / vLLM / llama.cpp sur l’infrastructure de la pharmacie) | Aucune sortie infonuagique | ☐ Activé ☐ Désactivé |
+| **IA — désactivée** (mode local seulement dans **Paramètres → IA clinique**) | Protocoles cliniques locaux hors ligne seulement, zéro sortie réseau | ☐ Activé ☐ Désactivé |
 | **Relais QR chiffré de bout en bout** (Cloudflare) | Collecte d’accueil; blobs chiffrés AES-256-GCM supprimés en **24 h maximum** | ☐ Compris ☐ Non utilisé |
 | **SMS (Telnyx)** | OTP ou lien générique seulement, **aucun contenu clinique** | ☐ Activé ☐ Désactivé |
 | **Courriel (Resend)** | Messages opérationnels ou de vérification seulement, **aucun contenu clinique** (Resend n’est pas conforme HIPAA) | ☐ Activé ☐ Désactivé |
@@ -55,11 +56,13 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 - [ ] Aucun renseignement clinique n’est envoyé par SMS ou par courriel.
 - [ ] Les identifiants patients ne sont pas saisis dans les champs de texte libre envoyés à l’IA; l’aperçu
       filtré est vérifié avant l’envoi.
-- [ ] Si l’IA infonuagique est utilisée, la pharmacie accepte la divulgation suivante : sous les conditions
-      en ligne standard de Google Cloud, une invite signalée par les systèmes de sécurité peut être
-      conservée dans la région (Montréal) jusqu’à 30 jours pour la surveillance des abus, sauf exception
-      ZDR / entente cadre. Une pharmacie exigeant 100 % de zéro sortie infonuagique doit utiliser le
-      fournisseur auto-hébergé.
+- [ ] Si l’IA infonuagique est utilisée, la pharmacie accepte la divulgation suivante : le moteur principal
+      **AWS Bedrock Canada** (`ca-central-1` / `ca-west-1`) fonctionne avec **Zero Data Retention**
+      vérifié au niveau du compte (`mode=none`), journalisation désactivée et **BAA HIPAA**; le repli
+      automatique **Google Cloud Vertex AI Montréal** (`northamerica-northeast1`, CDPA) peut conserver une
+      invite signalée par les systèmes de sécurité jusqu’à 30 jours dans la région de Montréal durant un
+      basculement de secours uniquement. Une pharmacie exigeant 100 % de zéro sortie infonuagique peut choisir
+      le fournisseur auto-hébergé ou **désactiver l’IA externe** dans **Paramètres → IA clinique**.
 
 ## 4. Validation des documents et des contrats — *Documents & agreements*
 

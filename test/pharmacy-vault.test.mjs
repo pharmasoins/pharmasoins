@@ -271,6 +271,22 @@ test('hardened PSQ1/PSV1 payloads carry 7-day expiry and decode case/space/hyphe
   const legacyBase32Decoded = await vaultCrypto.decodePinQr(legacyBase32.payload, 'k7m9 p4x2 q8nr', { nowMs: NOW });
   assert.equal(legacyBase32Decoded.form.identity.firstName, 'Camille');
 
+  // Long 4-word codes (28+ chars), French accents + smart dashes, and four 3-letter words stay intact.
+  const longWordCode = 'vital-dioxyde-effigie-enzyme';
+  const longPinQr = await vaultCrypto.encodePinQr(SAMPLE_FORM, { pin: longWordCode, iterations: FAST_KDF, nowMs: NOW });
+  assert.equal(longPinQr.pin, longWordCode);
+  const longPinDecoded = await vaultCrypto.decodePinQr(longPinQr.payload, longWordCode, { nowMs: NOW });
+  assert.equal(longPinDecoded.form.identity.firstName, 'Camille');
+  await assert.rejects(() => vaultCrypto.decodePinQr(longPinQr.payload, longWordCode.slice(0, 20), { nowMs: NOW }), /pin-qr-decrypt-failed/);
+
+  assert.equal(vaultCrypto.normalizeWordCode('vidéo–vipère—zèbre zénith'), 'video-vipere-zebre-zenith');
+  const accentedPinQr = await vaultCrypto.encodePinQr(SAMPLE_FORM, { pin: 'video-vipere-zebre-zenith', iterations: FAST_KDF, nowMs: NOW });
+  const accentedDecoded = await vaultCrypto.decodePinQr(accentedPinQr.payload, 'vidéo–vipère—zèbre zénith', { nowMs: NOW });
+  assert.equal(accentedDecoded.form.identity.lastName, 'Fictive');
+
+  assert.equal(vaultCrypto.normalizeWordCode('bac-bec-cap-duc'), 'bac-bec-cap-duc');
+  assert.equal(vaultCrypto.formatPinQrCode('bac-bec-cap-duc'), 'bac-bec-cap-duc');
+
   const created = await vaultCrypto.createVaultMeta({
     pharmacy: { name: 'Pharmacie Expiry' },
     passphrase: 'expiry-passphrase-2026',
@@ -3166,5 +3182,28 @@ test('suivi.js keeps polling done until interventionSummary arrives (max 6 grace
     }
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('QR access code inputs in remise.html and tableau.html accommodate full multi-word codes', async () => {
+  const [remiseHtml, tableauHtml] = await Promise.all([
+    fs.readFile(new URL('../site/remise.html', import.meta.url), 'utf8'),
+    fs.readFile(new URL('../site/tableau.html', import.meta.url), 'utf8'),
+  ]);
+  assert.doesNotMatch(remiseHtml, /K7M9-P4X2-Q8NR/);
+  assert.doesNotMatch(tableauHtml, /K7M9-P4X2-Q8NR/);
+
+  const apercuInput = remiseHtml.match(/<input\b[^>]*\bid="apercu-pin-input"[^>]*>/)?.[0];
+  const claimInput = tableauHtml.match(/<input\b[^>]*\bid="claim-pin"[^>]*>/)?.[0];
+  assert.ok(apercuInput, 'remise.html contains #apercu-pin-input');
+  assert.ok(claimInput, 'tableau.html contains #claim-pin');
+
+  for (const [label, tag] of [['#apercu-pin-input', apercuInput], ['#claim-pin', claimInput]]) {
+    assert.doesNotMatch(tag, /\bmaxlength="20"/i, `${label} must not truncate at 20 chars`);
+    const maxMatch = tag.match(/\bmaxlength="(\d+)"/i);
+    assert.ok(maxMatch && Number(maxMatch[1]) >= 103, `${label} maxlength must be >= 103 (got ${maxMatch?.[1]})`);
+    assert.match(tag, /\bautocapitalize="none"/i, `${label} sets autocapitalize="none"`);
+    assert.match(tag, /\bspellcheck="false"/i, `${label} sets spellcheck="false"`);
+    assert.match(tag, /\bautocorrect="off"/i, `${label} sets autocorrect="off"`);
   }
 });

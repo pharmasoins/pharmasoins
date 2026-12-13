@@ -570,6 +570,11 @@ test('5. saveSelfHostedConfig keeps the API key out of localStorage and clearSel
   assert.equal(sessionStore.getItem(SELF_HOSTED_KEY_SESSION_KEY), 'sk-second');
   saveSelfHostedConfig({ mode: 'self-hosted-openai', baseUrl: 'http://127.0.0.1:11434/v1', model: 'llama3.2', apiKey: '' }, localStore, sessionStore);
   assert.equal(sessionStore.getItem(SELF_HOSTED_KEY_SESSION_KEY), null);
+
+  // Disabled mode persists without keeping a baseUrl/model/key.
+  const disabled = saveSelfHostedConfig({ mode: 'disabled' }, localStore, sessionStore);
+  assert.equal(disabled.mode, 'disabled');
+  assert.equal(readSelfHostedConfig(localStore, sessionStore).mode, 'disabled');
 });
 
 // ---------------------------------------------------------------------------

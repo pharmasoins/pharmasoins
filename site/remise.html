@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#f6f9fc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
   <title>Demande de consultation — Pharmasoins</title>
-  <link rel="stylesheet" href="/intake.css?v=20261213-word">
+  <link rel="stylesheet" href="/intake.css?v=20261214-pinlen">
   <script src="/theme.js?v=20261207-audit"></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
         <div id="apercu-pin-box" hidden>
           <div class="field">
             <label for="apercu-pin-input">Code d’accès fourni par le patient</label>
-            <input id="apercu-pin-input" type="text" inputmode="text" autocapitalize="characters" maxlength="20" autocomplete="off" placeholder="ex. K7M9-P4X2-Q8NR">
+            <input id="apercu-pin-input" type="text" inputmode="text" autocapitalize="none" spellcheck="false" autocorrect="off" maxlength="128" autocomplete="off" placeholder="ex. sable-avion-rouge-lune">
           </div>
           <div class="actions">
             <button type="button" id="apercu-pin-unlock" class="secondary">Afficher l’aperçu</button>
@@ -173,6 +173,6 @@
       </section>
     </section>
   </main>
-  <script type="module" src="/remise.js?v=20261213-word"></script>
+  <script type="module" src="/remise.js?v=20261214-pinlen"></script>
 </body>
 </html>

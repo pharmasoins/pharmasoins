@@ -2798,8 +2798,10 @@ const WORD_CODE_DEFAULT = 4;
 /** Return a lowercase hyphen-joined word code when the input looks like 2-8 words. */
 export function normalizeWordCode(raw) {
   const tokens = String(raw ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .split(/[\s-]+/)
+    .split(/[\s\u2010-\u2015-]+/)
     .filter(Boolean);
   if (tokens.length < WORD_CODE_MIN || tokens.length > WORD_CODE_MAX) return null;
   if (!tokens.every((token) => /^[a-z]{3,12}$/.test(token))) return null;

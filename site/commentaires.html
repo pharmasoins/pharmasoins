@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
+  <meta name="theme-color" content="#f6f9fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
+  <title>Commentaires et suggestions | Pharmasoins</title>
+  <meta name="description" content="Transmettez vos commentaires, bogues ou suggestions pour améliorer Pharmasoins. Formulaire simple et bilingue pour patients et pharmaciens du Québec.">
+  <link rel="canonical" href="https://pharmasoins.ca/commentaires">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pharmasoins">
+  <meta property="og:locale" content="fr_CA">
+  <meta property="og:title" content="Commentaires et suggestions | Pharmasoins">
+  <meta property="og:description" content="Transmettez vos commentaires, bogues ou suggestions pour améliorer Pharmasoins. Formulaire simple et bilingue pour patients et pharmaciens du Québec.">
+  <meta property="og:url" content="https://pharmasoins.ca/commentaires">
+  <meta property="og:image" content="https://pharmasoins.ca/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions pour les agents">
+  <link rel="stylesheet" href="/styles.css?v=20261212-feedback">
+  <script src="/theme.js?v=20261207-audit"></script>
+  <script type="module" src="/commentaires.js?v=20261212-feedback"></script>
+</head>
+<body class="home feedback-page">
+  <a class="skip" href="#main" data-i18n="skip">Aller au contenu</a>
+  <header class="bar">
+    <a class="mark" href="/"><span class="home-cross" aria-hidden="true">+</span><span>Pharmasoins<small data-i18n="brandSub">Pharmacie · Québec</small></span></a>
+    <nav aria-label="Navigation principale" data-i18n-aria-label="navAria"><a href="/" data-i18n="navHome">Accueil</a><a href="/patient.html" data-i18n="navPatient">Patient</a><a href="/professionnel.html" data-i18n="navPharmacist">Pharmacien</a><a href="/documents.html" data-i18n="navDocs">Documents</a><a href="/faq.html" data-i18n="navFaq">FAQ</a><a href="/don.html" data-i18n="navDonate">Don</a><button type="button" id="site-lang-toggle" class="site-lang-toggle" aria-label="Switch to English" title="Switch to English" aria-pressed="false"><span data-lang-opt="fr" class="is-active">FR</span><span class="site-lang-sep" aria-hidden="true">/</span><span data-lang-opt="en">EN</span></button><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Passer au mode sombre" title="Passer au mode sombre" aria-pressed="false" data-label-dark="Passer au mode sombre" data-label-light="Passer au mode clair"><svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></nav>
+  </header>
+
+  <main id="main" class="home-main feedback-main" tabindex="-1">
+    <section class="feedback-hero" aria-labelledby="fb-hero-title">
+      <p class="eyebrow" data-i18n="eyebrow">Amélioration continue</p>
+      <h1 id="fb-hero-title" data-i18n="heroTitle">Commentaires et suggestions</h1>
+      <p class="home-lede" data-i18n="heroLead">Aidez-nous à améliorer Pharmasoins pour les patients et les équipes en pharmacie. Aucun compte requis.</p>
+    </section>
+
+    <aside class="feedback-safety-card" aria-labelledby="fb-safety-title">
+      <h2 id="fb-safety-title" data-i18n="safetyTitle">Avis important — urgence et confidentialité</h2>
+      <p class="feedback-safety-line">
+        <span data-i18n="safetyUrgentLead">Urgence médicale : composez le </span><a href="tel:911">911</a><span data-i18n="safetyUrgentMid">. Situation non urgente ou avis infirmier : Info-Santé </span><a href="tel:811">811</a><span data-i18n="safetyUrgentTail">. Ce formulaire ne traite aucune demande de soins.</span>
+      </p>
+      <p class="feedback-privacy-line" data-i18n="privacyWarn">N’inscrivez jamais de nom de patient, numéro RAMQ, ordonnance, numéro de téléphone ou question médicale personnelle dans ce formulaire.</p>
+    </aside>
+
+    <section id="fb-success-card" class="feedback-card feedback-success-card" role="status" aria-live="polite" hidden>
+      <h2 data-i18n="successTitle">Merci pour votre commentaire !</h2>
+      <p data-i18n="successBody">Votre message a bien été transmis à l’équipe Pharmasoins.</p>
+      <p class="feedback-ref-row"><span data-i18n="successRefLabel">Référence : </span><code id="fb-success-id"></code></p>
+      <button type="button" id="fb-reset-btn" class="button secondary" data-i18n="successAnotherBtn">Envoyer un autre commentaire</button>
+    </section>
+
+    <section id="fb-form-section" class="feedback-form-wrap" aria-labelledby="fb-form-title">
+      <form id="feedback-form" class="feedback-card feedback-card-primary" novalidate>
+        <h2 id="fb-form-title" data-i18n="formTitle">Partager un commentaire</h2>
+
+        <div class="feedback-field">
+          <span id="fb-role-label" class="feedback-label" data-i18n="roleLabel">Vous utilisez Pharmasoins comme</span>
+          <div class="feedback-role-group" role="group" aria-labelledby="fb-role-label">
+            <button type="button" id="fb-role-patient" class="feedback-role-btn is-active" data-role="patient" aria-pressed="true" data-i18n="rolePatient">Patient</button>
+            <button type="button" id="fb-role-pharmacist" class="feedback-role-btn" data-role="pharmacist" aria-pressed="false" data-i18n="rolePharmacist">Pharmacien / équipe</button>
+            <button type="button" id="fb-role-other" class="feedback-role-btn" data-role="other" aria-pressed="false" data-i18n="roleOther">Autre</button>
+          </div>
+        </div>
+
+        <div class="feedback-row-two">
+          <div class="feedback-field">
+            <label for="fb-category" data-i18n="categoryLabel">Type de commentaire</label>
+            <select id="fb-category" name="category">
+              <option value="enhancement" data-i18n="catEnhancement">Proposer une amélioration</option>
+              <option value="bug" data-i18n="catBug">Signaler un bogue</option>
+              <option value="clinical-workflow" data-i18n="catClinicalWorkflow">Règle clinique / flux de travail</option>
+              <option value="ux-copy" data-i18n="catUxCopy">Texte / interface / accessibilité</option>
+              <option value="question" data-i18n="catQuestion">Question générale</option>
+              <option value="other" data-i18n="catOther">Autre</option>
+            </select>
+          </div>
+
+          <div class="feedback-field">
+            <label for="fb-area" data-i18n="areaLabel">Section concernée</label>
+            <select id="fb-area" name="area">
+              <option value="formulaire" data-i18n="areaFormulaire">Formulaire patient</option>
+              <option value="tableau" data-i18n="areaTableau">Tableau de bord pharmacie</option>
+              <option value="vaccination" data-i18n="areaVaccination">Vaccination / santé voyage</option>
+              <option value="outils" data-i18n="areaOutils">Outils et références</option>
+              <option value="site-public" data-i18n="areaSitePublic">Site public / FAQ</option>
+              <option value="autre" data-i18n="areaAutre">Autre</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="feedback-field">
+          <label for="fb-title" data-i18n="titleLabel">Résumé court</label>
+          <input id="fb-title" name="title" type="text" maxlength="140" required autocomplete="off" placeholder="Ex. Bouton difficile à lire sur mobile">
+        </div>
+
+        <div class="feedback-field">
+          <div class="feedback-label-row">
+            <label for="fb-message" data-i18n="messageLabel">Détails de votre commentaire</label>
+            <span id="fb-message-count" class="feedback-char-count">0 / 3000</span>
+          </div>
+          <textarea id="fb-message" name="message" rows="6" maxlength="3000" required placeholder="Décrivez votre suggestion, le comportement attendu ou les étapes pour reproduire le problème (sans aucune donnée patient)."></textarea>
+        </div>
+
+        <div class="feedback-field">
+          <label for="fb-reply-email" data-i18n="emailLabel">Courriel de suivi (facultatif)</label>
+          <input id="fb-reply-email" name="replyEmail" type="email" maxlength="254" autocomplete="email" placeholder="nom@exemple.ca">
+          <p class="feedback-field-hint" data-i18n="emailHint">Uniquement si vous souhaitez une réponse. Laissez vide pour envoyer de façon anonyme.</p>
+        </div>
+
+        <div class="fb-hp" aria-hidden="true">
+          <label for="fb-company-url">Site web</label>
+          <input id="fb-company-url" name="companyUrl" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <label class="feedback-consent" for="fb-privacy-confirm">
+          <input id="fb-privacy-confirm" name="privacyConfirmed" type="checkbox" required>
+          <span data-i18n="privacyCheck">Je confirme que ce commentaire ne contient aucun renseignement personnel de patient (nom, RAMQ, téléphone, adresse ou dossier clinique).</span>
+        </label>
+
+        <p id="fb-error" class="feedback-inline-alert" role="alert" hidden></p>
+
+        <button type="submit" id="fb-submit" class="button feedback-submit-btn" data-i18n="submitBtn">Envoyer mon commentaire</button>
+      </form>
+    </section>
+
+    <section class="feedback-card feedback-alt-card" aria-labelledby="fb-alt-title">
+      <h2 id="fb-alt-title" data-i18n="altTitle">Autres façons de nous joindre</h2>
+      <p><span data-i18n="altLead">Pour une question générale ou une suggestion par courriel, écrivez à </span><!--email_off--><a href="mailto:contact@pharmasoins.ca">contact@pharmasoins.ca</a><!--/email_off--><span data-i18n="altTail">.</span></p>
+    </section>
+
+    <footer class="footer">
+      <span class="footer-brand">Pharmasoins <span>· Québec</span></span>
+      <a href="/" data-i18n="navHome">Accueil</a>
+      <a href="/#a-propos" data-i18n="footerAbout">À propos</a>
+      <a href="/documents.html" data-i18n="navDocs">Documents</a>
+      <a href="/faq.html" data-i18n="navFaq">FAQ</a>
+      <a href="/documents.html#confidentialite" data-i18n="footerPrivacy">Confidentialité</a>
+      <a href="/conditions.html" data-i18n="footerTerms">Conditions</a>
+      <a href="/don.html" data-i18n="navDonate">Don</a>
+      <a href="/commentaires.html" aria-current="page" data-i18n="footerFeedback">Commentaires</a>
+      <span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span>
+    </footer>
+  </main>
+</body>
+</html>

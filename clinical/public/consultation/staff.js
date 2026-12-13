@@ -2014,16 +2014,42 @@ async function revokeInvitation() {
 function showPatientSheet() {
   if (!lastQr) return;
   const win = window.open('', '_blank');
-  if (!win) return;
-  const esc = (value) => String(value ?? '').replace(/[&<>"']/g,
-    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  win.document.write(`<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(c().invitation.title)}</title>
-<link rel="stylesheet" href="/consultation/assets/consultation.css?v=20261117s1"></head>
-<body class="print-page"><h1>${esc(session?.pharmacyName || c().staff.title)}</h1>
-<p>${esc(c().invitation.scan)}</p><img src="${esc(lastQr.qrSvg)}" alt="${esc(c().invitation.alt)}" width="320" height="320">
-<p class="fine">${esc(lastQr.url)}</p><p class="fine">${esc(c().invitation.expires)}: ${esc(lastQr.expiresAt)}</p></body></html>`);
-  win.document.close();
+  if (!win?.document) return;
+  const doc = win.document;
+  doc.documentElement.lang = String(lang || 'fr');
+  const head = doc.head ?? doc.createElement('head');
+  const metaCharset = doc.createElement('meta');
+  metaCharset.setAttribute('charset', 'utf-8');
+  const metaViewport = doc.createElement('meta');
+  metaViewport.name = 'viewport';
+  metaViewport.content = 'width=device-width, initial-scale=1';
+  const titleEl = doc.createElement('title');
+  titleEl.textContent = c().invitation.title;
+  const linkEl = doc.createElement('link');
+  linkEl.rel = 'stylesheet';
+  linkEl.href = '/consultation/assets/consultation.css?v=20261117s1';
+  head.replaceChildren(metaCharset, metaViewport, titleEl, linkEl);
+
+  const body = doc.body ?? doc.createElement('body');
+  body.className = 'print-page';
+  const h1 = doc.createElement('h1');
+  h1.textContent = session?.pharmacyName || c().staff.title;
+  const scanP = doc.createElement('p');
+  scanP.textContent = c().invitation.scan;
+  const img = doc.createElement('img');
+  if (typeof lastQr.qrSvg === 'string' && /^data:image\/svg\+xml[;,]/i.test(lastQr.qrSvg)) {
+    img.src = lastQr.qrSvg;
+  }
+  img.alt = c().invitation.alt;
+  img.width = 320;
+  img.height = 320;
+  const urlP = doc.createElement('p');
+  urlP.className = 'fine';
+  urlP.textContent = lastQr.url;
+  const expP = doc.createElement('p');
+  expP.className = 'fine';
+  expP.textContent = `${c().invitation.expires}: ${lastQr.expiresAt}`;
+  body.replaceChildren(h1, scanP, img, urlP, expP);
   win.focus();
   win.print?.();
 }

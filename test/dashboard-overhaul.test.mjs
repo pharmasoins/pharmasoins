@@ -588,10 +588,11 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   // New-dossier validation and quick follow-up controls are wired in the markup.
   for (const id of [
     'new-dossier-validate-btn', 'case-fu-manual-details',
-    'quick-ai-note', 'quick-ai-fill-btn', 'quick-ai-items', 'quick-manual-details',
+    'quick-patient-name', 'quick-urgent-toggle', 'quick-ai-note', 'quick-ai-fill-btn', 'quick-ai-items',
   ]) {
     assert.ok(byId(id), `#${id} exists`);
   }
+  assert.match(tableauHtml, /class="quick-panel-head"[\s\S]*id="quick-title"[\s\S]*id="quick-urgent-toggle"/);
   assert.match(tableauHtml, /<input type="hidden" id="case-fu-act"/);
   assert.match(tableauHtml, /<input type="hidden" id="quick-act-type"/);
 
@@ -622,6 +623,8 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
     'case-fu-nl-input', 'case-fu-ai-plan-btn', 'followup-ai-suggest-btn',
     'ai-plan-details', 'ai-plan-card', 'ai-plan-custom-input', 'ai-document-plan-btn',
     'calc-optional-details', 'calc-optional-grid',
+    'open-slot-row', 'open-slot-chips', 'quick-first-name', 'quick-last-name',
+    'quick-initials', 'quick-manual-details', 'quick-interval', 'quick-count',
   ]) {
     assert.equal(tableauHtml.includes(`id="${id}"`), false, `tableau.html must not contain #${id}`);
     assert.equal(tableauJs.includes(`'${id}'`), false, `tableau.js must not reference #${id}`);
@@ -701,6 +704,18 @@ test('Wave 2B: zero innerHTML in site JS, reset recovery link, dead DOM pruning,
     const src = fs.readFileSync(new URL(name, siteDir), 'utf8');
     assert.equal(/\.innerHTML\b/.test(src), false, `${name} must not use .innerHTML`);
   }
+  for (const legacyFile of ['../clinical/public/consultation/patient.js', '../clinical/public/consultation/staff.js']) {
+    const legacySrc = fs.readFileSync(new URL(legacyFile, import.meta.url), 'utf8');
+    assert.equal(/\.innerHTML\b/.test(legacySrc), false, `${legacyFile} must not use .innerHTML`);
+    assert.equal(/\.document\.write\b/.test(legacySrc), false, `${legacyFile} must not use document.write`);
+  }
+  const codeqlYml = fs.readFileSync(new URL('../.github/workflows/codeql.yml', import.meta.url), 'utf8');
+  const codeqlActions = [...codeqlYml.matchAll(/uses: ([^@\s]+)@([0-9a-f]+)/g)];
+  assert.ok(codeqlActions.length >= 3, 'codeql workflow uses pinned actions');
+  for (const [, actionName, sha] of codeqlActions) assert.match(sha, /^[0-9a-f]{40}$/, actionName);
+  const dependabotYml = fs.readFileSync(new URL('../.github/dependabot.yml', import.meta.url), 'utf8');
+  assert.match(dependabotYml, /package-ecosystem:\s*["']?npm["']?/);
+  assert.match(dependabotYml, /package-ecosystem:\s*["']?github-actions["']?/);
 
   const tableauHtml = fs.readFileSync(new URL('../site/tableau.html', import.meta.url), 'utf8');
   const tableauJs = fs.readFileSync(new URL('../site/tableau.js', import.meta.url), 'utf8');
@@ -710,7 +725,14 @@ test('Wave 2B: zero innerHTML in site JS, reset recovery link, dead DOM pruning,
   const intakeCss = fs.readFileSync(new URL('../site/intake.css', import.meta.url), 'utf8');
 
   assert.match(tableauHtml, /<template id="vacc-workspace-template">/);
+  assert.match(tableauHtml, /id="vault-create-law25-notice"/);
+  assert.match(tableauHtml, /id="ai-mode-disabled"/);
+  assert.match(tableauHtml, /<option value="900000">/);
   assert.doesNotMatch(siteLangJs, /\bfrHtmlCache\b|\bsetHtml\b/);
+  assert.doesNotMatch(siteLangJs, /#schedule-panel \.eyebrow/);
+  for (const tabKey of ['schedule', 'cases', 'vaccination', 'patients', 'history', 'tools', 'settings']) {
+    assert.match(siteLangJs, new RegExp(`\\b${tabKey}:\\s*'`), `SITE_PAGE_EN.tableau.tabs missing ${tabKey}`);
+  }
 
   const formEnd = connexionHtml.indexOf('</form>', connexionHtml.indexOf('id="reset-request-form"'));
   const panelEnd = connexionHtml.indexOf('</section>', connexionHtml.indexOf('id="reset-request-panel"'));

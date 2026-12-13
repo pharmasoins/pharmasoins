@@ -192,7 +192,7 @@ async function initPharmacyLauncher() {
       location.assign(fallbackUrl);
       return;
     }
-    if (nextUrl.origin !== location.origin || typeof DOMParser !== 'function'
+    if (nextUrl.origin !== location.origin || typeof XMLHttpRequest !== 'function'
         || typeof document.importNode !== 'function' || typeof history?.pushState !== 'function') {
       location.assign(fallbackUrl);
       return;
@@ -202,10 +202,19 @@ async function initPharmacyLauncher() {
     let tableauModuleHref = '';
     let stylesheets = [];
     try {
-      const res = await fetch(nextUrl.pathname + nextUrl.search, { credentials: 'same-origin', cache: 'no-store' });
-      if (!res.ok) throw new Error('fetch-failed');
-      const html = await res.text();
-      doc = new DOMParser().parseFromString(html, 'text/html');
+      // Load the same-origin document via XHR responseType="document" so the browser HTML parser
+      // parses the response directly without DOMParser.parseFromString (blocked by Trusted Types).
+      doc = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', nextUrl.pathname + nextUrl.search, true);
+        xhr.responseType = 'document';
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300 && xhr.responseXML) resolve(xhr.responseXML);
+          else reject(new Error('fetch-failed'));
+        };
+        xhr.onerror = () => reject(new Error('fetch-failed'));
+        xhr.send();
+      });
       stylesheets = [...doc.querySelectorAll('link[rel="stylesheet"][href]')]
         .map((el) => el.getAttribute('href'))
         .filter((h) => h && h.startsWith('/') && !h.startsWith('//'));

@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261213-bedrock">
+  <link rel="stylesheet" href="/intake.css?v=20261213-dash">
   <link rel="stylesheet" href="/vaccination.css?v=20261210-tools">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -19,6 +19,7 @@
       <a href="/patient.html">Patient</a>
       <a href="/professionnel.html">Pharmacien</a>
       <a href="/">Accueil</a>
+      <a id="tableau-feedback-link" href="/commentaires.html?role=pharmacist&amp;from=tableau" target="_blank" rel="noopener noreferrer">Commentaires</a>
       <button type="button" id="tableau-donate-open" class="tableau-donate-trigger" aria-haspopup="dialog" aria-controls="tableau-donate-dialog">
         <svg class="tableau-donate-heart" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         <span id="tableau-donate-open-label">Faire un don</span>
@@ -143,6 +144,9 @@
           <div id="vault-create-password-fields" class="two-columns">
             <div class="field"><label for="vault-create-passphrase">Mot de passe d’équipe (12 caractères min.) *</label><input id="vault-create-passphrase" type="password" autocomplete="new-password" minlength="12"></div>
             <div class="field"><label for="vault-create-confirm">Confirmer le mot de passe *</label><input id="vault-create-confirm" type="password" autocomplete="new-password" minlength="12"></div>
+          </div>
+          <div id="vault-create-law25-notice" class="note small">
+            <strong>Avant d’utiliser avec de vrais patients (Loi 25 / LRSSS) :</strong> consultez la fiche <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer">À remplir avant d’utiliser Pharmasoins</a>, l’<a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer">inventaire EFVP fournisseurs</a> et le <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer">guide des incidents</a>.
           </div>
           <div class="actions"><button type="submit" id="vault-create-submit" class="primary">Créer et ouvrir le tableau de bord</button></div>
         </form>
@@ -307,17 +311,16 @@
             </div>
             <ol class="schedule-list" id="schedule-list"></ol>
             <p class="muted" id="schedule-empty" hidden></p>
-
-            <div id="open-slot-row">
-              <span class="muted small">Créneaux disponibles</span>
-              <div class="chips" id="open-slot-chips"></div>
-            </div>
           </section>
 
           <aside class="right-sidebar" aria-label="Nouveau suivi et calendrier">
             <section class="dashboard-card" id="quick-panel" aria-labelledby="quick-title">
-              <h2 id="quick-title">Nouveau suivi</h2>
+              <div class="quick-panel-head">
+                <h2 id="quick-title">Nouveau suivi</h2>
+                <button type="button" id="quick-urgent-toggle" class="urgent-toggle-btn" aria-pressed="false">Urgent</button>
+              </div>
               <form id="quick-form" novalidate>
+                <input type="hidden" id="quick-urgency" value="non-urgent">
                 <div class="two-columns">
                   <div class="field">
                     <label for="quick-ramq">RAMQ</label>
@@ -330,33 +333,21 @@
                 </div>
                 <div class="two-columns">
                   <div class="field">
-                    <label for="quick-first-name">Prénom</label>
-                    <input id="quick-first-name" autocomplete="off" maxlength="60">
+                    <label for="quick-patient-name">Nom complet</label>
+                    <input id="quick-patient-name" autocomplete="off" maxlength="120" placeholder="Prénom Nom">
                   </div>
-                  <div class="field">
-                    <label for="quick-last-name">Nom</label>
-                    <input id="quick-last-name" autocomplete="off" maxlength="60">
-                  </div>
-                </div>
-                <div class="two-columns">
                   <div class="field">
                     <label for="quick-phone">Téléphone</label>
                     <input id="quick-phone" type="tel" autocomplete="off" maxlength="40">
                   </div>
-                  <div class="field">
-                    <label for="quick-initials">Initiales</label>
-                    <input id="quick-initials" autocomplete="off" maxlength="16">
-                  </div>
                 </div>
                 <input type="hidden" id="quick-act-type" value="suivi-clinique">
                 <div class="quick-ai-card">
-                  <div class="field">
+                  <div class="quick-ai-head">
                     <label for="quick-ai-note">Description libre du suivi (IA)</label>
-                    <textarea id="quick-ai-note" rows="2" maxlength="600" placeholder="ex. : suivi TA aux mois pour 2 reprises et prise de sang dans 8 semaines"></textarea>
+                    <button type="button" id="quick-ai-fill-btn" class="secondary compact-btn quick-ai-btn">Générer et planifier (IA)</button>
                   </div>
-                  <div class="actions">
-                    <button type="button" id="quick-ai-fill-btn" class="secondary">Générer et planifier (IA)</button>
-                  </div>
+                  <textarea id="quick-ai-note" rows="1" maxlength="600" placeholder="ex. : suivi TA aux mois pour 2 reprises et prise de sang dans 8 semaines"></textarea>
                   <ul id="quick-ai-items" class="ai-followup-items-preview" hidden></ul>
                 </div>
                 <div class="two-columns">
@@ -369,24 +360,6 @@
                     <select id="quick-time"><option value="">—</option></select>
                   </div>
                 </div>
-                <div class="field">
-                  <label for="quick-urgent-toggle">Priorité</label>
-                  <button type="button" id="quick-urgent-toggle" class="urgent-toggle-btn" aria-pressed="false">Urgent</button>
-                  <input type="hidden" id="quick-urgency" value="non-urgent">
-                </div>
-                <details id="quick-manual-details" class="details-compact">
-                  <summary>Récurrence manuelle (intervalle / reprises)</summary>
-                  <div class="two-columns">
-                    <div class="field">
-                      <label for="quick-interval">Intervalle (jours)</label>
-                      <input id="quick-interval" type="number" min="1" max="365" value="14">
-                    </div>
-                    <div class="field">
-                      <label for="quick-count">Nb de suivis planifiés</label>
-                      <input id="quick-count" type="number" min="1" max="12" value="1">
-                    </div>
-                  </div>
-                </details>
                 <div class="field">
                   <label for="quick-notes">Note</label>
                   <input id="quick-notes" maxlength="1000">
@@ -1689,6 +1662,7 @@
               <div class="ai-mode-switch" role="radiogroup" aria-label="Mode d’intelligence artificielle">
                 <button type="button" id="ai-mode-vertex" class="chip" role="radio" aria-checked="true">IA gérée au Canada — AWS Bedrock (repli Vertex AI Montréal)</button>
                 <button type="button" id="ai-mode-self-hosted" class="chip" role="radio" aria-checked="false">Point de terminaison local auto-hébergé (Ollama / vLLM / llama.cpp)</button>
+                <button type="button" id="ai-mode-disabled" class="chip" role="radio" aria-checked="false">IA externe désactivée (protocoles cliniques locaux seulement)</button>
               </div>
 
               <div id="ai-self-hosted-fields" class="ai-self-hosted-fields" hidden>
@@ -1906,6 +1880,7 @@
                         <label for="vault-idle-timeout">Verrouillage automatique après inactivité</label>
                         <select id="vault-idle-timeout">
                           <option value="0" selected>Désactivé (toute la session — par défaut)</option>
+                          <option value="900000">15 minutes (recommandé sur poste partagé)</option>
                           <option value="1800000">30 minutes</option>
                           <option value="3600000">1 heure</option>
                           <option value="14400000">4 heures</option>
@@ -2074,7 +2049,7 @@
       </div>
       <div class="field" id="claim-pin-field" hidden>
         <label for="claim-pin">Code d’accès du patient (QR hors ligne)</label>
-        <input type="text" id="claim-pin" inputmode="text" autocapitalize="none" spellcheck="false" autocorrect="off" maxlength="80" autocomplete="off" placeholder="ex. sable-avion-rouge-lune">
+        <input type="text" id="claim-pin" inputmode="text" autocapitalize="none" spellcheck="false" autocorrect="off" maxlength="128" autocomplete="off" placeholder="ex. sable-avion-rouge-lune">
       </div>
       <div class="actions">
         <button type="button" id="claim-confirm" class="primary">Ajouter à ma pharmacie</button>
@@ -2831,7 +2806,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261213-bedrock"></script>
-  <script type="module" src="/site-lang.js?v=20261219-flow"></script>
+  <script type="module" src="/tableau.js?v=20261213-audit"></script>
+  <script type="module" src="/site-lang.js?v=20261213-audit"></script>
 </body>
 </html>

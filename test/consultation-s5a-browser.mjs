@@ -150,18 +150,19 @@ try {
   await guestContext.close();
 
   // 2b. Signed-out PSQ1: PIN-QR scan still offers the #apercu-pin-box preview when pharmacy-config is 200.
-  const pinQr = await encodePinQr(form(), { pin: '482910' });
+  const pinQr = await encodePinQr(form(), { pin: 'vital-dioxyde-effigie-enzyme' });
   const pinGuestContext = await context({ width: 1440, height: 900 });
   const pinGuest = await pinGuestContext.newPage();
   await pinGuest.goto(origin + '/remise?lang=fr#q=' + encodeURIComponent(pinQr.payload));
   await pinGuest.locator('#apercu-panel').waitFor({ state: 'visible' });
   assert.equal(new URL(pinGuest.url()).pathname, '/remise');
   await pinGuest.locator('#apercu-pin-box').waitFor({ state: 'visible' });
-  await pinGuest.locator('#apercu-pin-input').fill('000000');
+  await pinGuest.locator('#apercu-pin-input').fill('sable-avion-rouge-lune');
   await pinGuest.locator('#apercu-pin-unlock').click();
   await pinGuest.waitForFunction(() => /invalide/i.test(document.getElementById('apercu-pin-status')?.textContent ?? ''));
-  await pinGuest.locator('#apercu-pin-input').fill('482910');
-  await pinGuest.locator('#apercu-pin-unlock').click();
+  await pinGuest.locator('#apercu-pin-input').fill('vital-dioxyde-effigie-enzyme');
+  assert.equal(await pinGuest.locator('#apercu-pin-input').inputValue(), 'vital-dioxyde-effigie-enzyme');
+  await pinGuest.locator('#apercu-pin-input').press('Enter');
   await pinGuest.locator('#apercu-answers').waitFor({ state: 'visible' });
   const pinApercu = await pinGuest.locator('#apercu-panel').innerText();
   assert.match(pinApercu, /Fictional secret reason/);
@@ -254,10 +255,32 @@ try {
   await signin.locator('button[data-panel="schedule"]').click();
   assert.equal(await signin.locator('#quick-panel').isVisible(), true);
   assert.equal(await signin.locator('#quick-panel .eyebrow').count(), 0);
+  assert.equal(await signin.locator('#open-slot-row').count(), 0);
+  assert.equal(await signin.locator('#open-slot-chips').count(), 0);
+  assert.equal(await signin.locator('#quick-initials').count(), 0);
+  assert.equal(await signin.locator('#quick-manual-details').count(), 0);
+  assert.equal(await signin.locator('#quick-patient-name').isVisible(), true);
   assert.equal(await signin.locator('#quick-urgent-toggle').evaluate((node) => node.tagName), 'BUTTON');
   assert.equal(await signin.locator('#quick-urgent-toggle').getAttribute('aria-pressed'), 'false');
   assert.equal(await signin.locator('#quick-urgency').inputValue(), 'non-urgent');
-  assert.doesNotMatch(await signin.locator('#open-slot-row').innerText(), /selon vos heures/i);
+  const quickHeaderLayout = await signin.evaluate(() => {
+    const titleRect = document.getElementById('quick-title').getBoundingClientRect();
+    const urgentRect = document.getElementById('quick-urgent-toggle').getBoundingClientRect();
+    const nameRect = document.getElementById('quick-patient-name').getBoundingClientRect();
+    const phoneRect = document.getElementById('quick-phone').getBoundingClientRect();
+    return {
+      titleTop: titleRect.top,
+      urgentTop: urgentRect.top,
+      urgentRightOfTitle: urgentRect.left > titleRect.right,
+      nameTop: nameRect.top,
+      phoneTop: phoneRect.top,
+      phoneRightOfName: phoneRect.left > nameRect.right,
+    };
+  });
+  assert.ok(Math.abs(quickHeaderLayout.titleTop - quickHeaderLayout.urgentTop) <= 12, 'Urgent toggle aligns on same header line as Nouveau suivi');
+  assert.equal(quickHeaderLayout.urgentRightOfTitle, true, 'Urgent toggle sits to the right of Nouveau suivi');
+  assert.ok(Math.abs(quickHeaderLayout.nameTop - quickHeaderLayout.phoneTop) <= 8, 'Full name and phone sit on the same row');
+  assert.equal(quickHeaderLayout.phoneRightOfName, true, 'Phone sits to the right of Full name');
   assert.equal(await signin.locator('#month-calendar').isVisible(), true);
 
   // Printable Patient QR dialog + 3 format switches (Papier standard, Étiquette pharmacie, Reçu).
@@ -515,23 +538,32 @@ try {
   await signin.locator('#intervention-save-btn').click();
   await signin.waitForFunction(() => document.querySelector('#workflow-progress-list li:nth-child(3)')?.getAttribute('data-state') === 'done');
 
-  // Nouveau suivi (RAMQ live-formatted primary ID, binary Urgent toggle, no Vaccination actType)
+  // Nouveau suivi (RAMQ live-formatted or combined Full name + Phone, clickable/unclickable header Urgent toggle)
   await signin.locator('button[data-panel="schedule"]').click();
   assert.equal(await signin.locator('#quick-rx-ref').count(), 0);
   assert.equal(await signin.locator('#quick-act-type option[value="vaccination"]').count(), 0);
   await signin.locator('#quick-ramq').fill('SUIV90010101');
   assert.equal(await signin.locator('#quick-ramq').inputValue(), 'SUIV 9001 0101');
   await signin.locator('#quick-rx').fill('RX-102');
+  await signin.locator('#quick-patient-name').fill('Marc Testeur');
+  await signin.locator('#quick-phone').fill('5145550191');
   await signin.locator('#quick-urgent-toggle').click();
   assert.equal(await signin.locator('#quick-urgent-toggle').getAttribute('aria-pressed'), 'true');
-  // Recurrence inputs live in a collapsed details block in the quick follow-up form.
-  if (!(await signin.locator('#quick-manual-details').evaluate((el) => el.open))) {
-    await signin.locator('#quick-manual-details summary').click();
-  }
-  assert.equal(await signin.locator('#quick-manual-details').evaluate((el) => el.open), true);
-  await signin.locator('#quick-count').fill('2');
+  assert.equal(await signin.locator('#quick-urgency').inputValue(), 'urgent');
+  await signin.locator('#quick-urgent-toggle').click();
+  assert.equal(await signin.locator('#quick-urgent-toggle').getAttribute('aria-pressed'), 'false');
+  assert.equal(await signin.locator('#quick-urgency').inputValue(), 'non-urgent');
+  await signin.locator('#quick-urgent-toggle').click();
+  assert.equal(await signin.locator('#quick-urgent-toggle').getAttribute('aria-pressed'), 'true');
   await signin.locator('#quick-save').click();
   await signin.waitForFunction(() => /Suivi\(s\) planifié\(s\)/.test(document.getElementById('quick-message')?.textContent ?? ''));
+  await signin.waitForFunction(() => /Marc Testeur/.test(document.getElementById('schedule-list')?.textContent ?? ''));
+
+  // Full name + Phone alone (no RAMQ, no Rx #) succeeds through splitFullName -> firstName/lastName + phone.
+  await signin.locator('#quick-patient-name').fill('Sophie Tremblay');
+  await signin.locator('#quick-phone').fill('5145550192');
+  await signin.locator('#quick-save').click();
+  await signin.waitForFunction(() => /Sophie Tremblay/.test(document.getElementById('schedule-list')?.textContent ?? ''));
 
   await signin.locator('button[data-panel="settings"]').click();
   await signin.locator('#pharmacy-profile-section').waitFor({ state: 'visible' });
@@ -566,6 +598,55 @@ try {
   assert.equal(await signin.locator('#opening-hours-grid .hours-row input[type="time"]').first().isDisabled(), true);
   await signin.locator('#hours-save').click();
   await signin.waitForFunction(() => /enregistrées/i.test(document.getElementById('hours-message')?.textContent ?? ''));
+
+  // Updating opening hours in Paramètres -> Horaire updates available slots in Nouveau suivi > Heure disponible.
+  await signin.locator('button[data-panel="schedule"]').click();
+  await signin.locator('#quick-date').fill('2026-12-15');
+  await signin.locator('#quick-date').dispatchEvent('change');
+  await signin.waitForFunction(() => [...document.querySelectorAll('#quick-time option')].some((opt) => /(?:h\s*|:)45/.test(opt.textContent ?? '')));
+  await signin.locator('#quick-date').fill('2026-12-14');
+  await signin.locator('#quick-date').dispatchEvent('change');
+  await signin.waitForFunction(() => /fermée|closed/i.test(document.getElementById('quick-time')?.options?.[0]?.textContent ?? ''));
+  const desktopOverflow = await signin.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(desktopOverflow <= 0, `Schedule desktop should not overflow horizontally (got ${desktopOverflow}px)`);
+
+  // Switch dashboard language FR -> EN -> FR and verify both static chrome and dynamic content toggle cleanly.
+  await signin.locator('#site-lang-toggle').click();
+  await signin.waitForFunction(() => document.documentElement.dataset.siteLang === 'en');
+  assert.equal((await signin.locator('button[data-panel="schedule"]').innerText()).trim(), 'Schedule');
+  assert.equal((await signin.locator('button[data-panel="tools"]').innerText()).trim(), 'More tools');
+  assert.equal((await signin.locator('button[data-panel="settings"]').innerText()).trim(), 'Settings');
+  assert.equal((await signin.locator('#toolbox-open').innerText()).trim(), 'Toolbox');
+  assert.equal((await signin.locator('#quick-title').innerText()).trim(), 'New follow-up');
+  assert.equal((await signin.locator('label[for="quick-patient-name"]').innerText()).trim(), 'Full name');
+  assert.equal((await signin.locator('#quick-ai-fill-btn').innerText()).trim(), 'Generate & schedule (AI)');
+  assert.equal((await signin.locator('#quick-save').innerText()).trim(), 'Schedule follow-up');
+  assert.equal((await signin.locator('label:has(#filter-all-dates)').innerText()).trim(), 'All dates');
+  assert.equal(await signin.locator('#filter-all-dates').count(), 1, '#filter-all-dates checkbox remains intact after translation');
+  assert.match(await signin.locator('#day-summary').innerText(), /item\(s\)/);
+  assert.doesNotMatch(await signin.locator('#day-summary').innerText(), /Appointments · Consultations/);
+  assert.equal((await signin.locator('#month-calendar .month-weekdays span').first().innerText()).trim(), 'MON');
+  assert.match(await signin.locator('#quick-time option').first().innerText(), /Pharmacy closed/);
+
+  await signin.locator('button[data-panel="settings"]').click();
+  await signin.locator('button[data-settings-tab="hours"]').click();
+  assert.equal((await signin.locator('#settings-tab-ai').innerText()).trim(), 'Clinical AI');
+  assert.match(await signin.locator('#opening-hours-grid .hours-row strong').first().innerText(), /Monday/);
+
+  await signin.locator('#site-lang-toggle').click();
+  await signin.waitForFunction(() => document.documentElement.dataset.siteLang === 'fr');
+  assert.equal((await signin.locator('button[data-panel="schedule"]').innerText()).trim(), 'Horaire');
+  assert.equal((await signin.locator('button[data-panel="tools"]').innerText()).trim(), 'Autres outils');
+  assert.equal((await signin.locator('#settings-tab-ai').innerText()).trim(), 'IA clinique');
+  assert.match(await signin.locator('#opening-hours-grid .hours-row strong').first().innerText(), /Lundi/);
+  await signin.locator('button[data-panel="schedule"]').click();
+  assert.equal((await signin.locator('#quick-title').innerText()).trim(), 'Nouveau suivi');
+  assert.equal((await signin.locator('label[for="quick-patient-name"]').innerText()).trim(), 'Nom complet');
+  assert.equal((await signin.locator('label:has(#filter-all-dates)').innerText()).trim(), 'Toutes les dates');
+  assert.equal((await signin.locator('#month-calendar .month-weekdays span').first().innerText()).trim(), 'LUN');
+  assert.match(await signin.locator('#day-summary').innerText(), /élément\(s\)/);
+  assert.match(await signin.locator('#quick-time option').first().innerText(), /Pharmacie fermée/);
+  await signin.locator('#date-today').click();
 
   // Switch to Vaccination tab, configure lot/pharmacist, create appointment, test triage/PIQ/Shingrix 2nd dose/waitlist/stats, and reload.
   await signin.locator('button[data-panel="vaccination"]').click();

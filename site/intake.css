@@ -1608,9 +1608,25 @@ button.tab[aria-pressed="true"] {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.7rem 0.85rem;
+  padding: 0.6rem 0.78rem;
 }
-.dashboard-wrap #quick-panel h2 { margin: 0 0 0.45rem; font-size: 1.02rem; }
+.dashboard-wrap #quick-panel .quick-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+}
+.dashboard-wrap #quick-panel .quick-panel-head h2 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.dashboard-wrap #quick-panel .quick-panel-head .urgent-toggle-btn {
+  min-height: 28px;
+  padding: 0.14rem 0.6rem;
+  font-size: 0.76rem;
+  flex: 0 0 auto;
+}
 .dashboard-wrap .two-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
 .dashboard-wrap .right-sidebar .two-columns { gap: 0.45rem; }
 .dashboard-wrap .right-sidebar .field { margin: 0 0 0.38rem; }
@@ -2670,7 +2686,7 @@ button.site-lang-toggle:hover {
 /* Print: only the dossier content, never the navigation, buttons or the progress rail. */
 @media print {
   .top, .view-tabs, .date-nav, .filter-bar, .urgency-legend, .right-sidebar, .splitter,
-  .workflow-rail, .dossier-rail, .actions, .doc-actions, .skip, #open-slot-row,
+  .workflow-rail, .dossier-rail, .actions, .doc-actions, .skip,
   #schedule-empty, #case-list, .cases-head-bar, #case-detail-close,
   .eval-template-bar, .eval-template-confirm, .smart-date-picker-btn,
   .theme-toggle, .site-lang-toggle, #result { display: none !important; }
@@ -2848,7 +2864,8 @@ button.site-lang-toggle:hover {
 }
 body.kiosk-mode .top nav.lang a[href="/patient.html"],
 body.kiosk-mode .top nav.lang a[href="/demandes"],
-body.kiosk-mode .top nav.lang a[href="/"] {
+body.kiosk-mode .top nav.lang a[href="/"],
+body.kiosk-mode .top nav.lang a[href^="/commentaires"] {
   display: none;
 }
 .handoff-qr-card {
@@ -2897,10 +2914,11 @@ body.kiosk-mode .top nav.lang a[href="/"] {
 .handoff-pin-code {
   margin: 0.1rem 0 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 1.55rem;
+  font-size: clamp(1.05rem, 4.2vw, 1.45rem);
   font-weight: 800;
-  letter-spacing: 0.1em;
-  line-height: 1.15;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   color: var(--ps-ink);
 }
 .handoff-pin-box .compact-btn {
@@ -6585,8 +6603,7 @@ dialog.patient-link-modal::backdrop {
   opacity: 0.85;
   font-style: italic;
 }
-textarea#followup-ai-edit-input,
-textarea#quick-ai-note {
+textarea#followup-ai-edit-input {
   min-height: 4.5rem;
   resize: vertical;
 }
@@ -6639,34 +6656,29 @@ textarea#quick-ai-note {
   font-weight: 700;
 }
 #tech-complements-details,
-#case-fu-manual-details,
-#quick-manual-details {
+#case-fu-manual-details {
   margin: 0.6rem 0 0.8rem;
   color: var(--ps-ink);
 }
 #tech-complements-details > summary,
-#case-fu-manual-details > summary,
-#quick-manual-details > summary {
+#case-fu-manual-details > summary {
   color: var(--ps-ink);
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.45;
 }
 #tech-complements-details[open] > summary,
-#case-fu-manual-details[open] > summary,
-#quick-manual-details[open] > summary {
+#case-fu-manual-details[open] > summary {
   margin-bottom: 0.55rem;
 }
 :root[data-theme="dark"] #tech-complements-details,
-:root[data-theme="dark"] #case-fu-manual-details,
-:root[data-theme="dark"] #quick-manual-details {
+:root[data-theme="dark"] #case-fu-manual-details {
   background: var(--ps-surface);
   border-color: var(--ps-line);
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] #tech-complements-details,
-  :root[data-theme="system"] #case-fu-manual-details,
-  :root[data-theme="system"] #quick-manual-details {
+  :root[data-theme="system"] #case-fu-manual-details {
     background: var(--ps-surface);
     border-color: var(--ps-line);
   }
@@ -7033,14 +7045,40 @@ body.consultation-dashboard .schedule-head-bar {
   margin-bottom: 0.65rem;
 }
 body.consultation-dashboard .quick-ai-card {
-  padding: 0.7rem 0.8rem;
-  margin: 0.45rem 0 0.7rem;
+  padding: 0.42rem 0.55rem;
+  margin: 0.3rem 0 0.4rem;
   border: 1px solid color-mix(in srgb, var(--ps-teal-600) 35%, var(--ps-line));
-  border-radius: 12px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--ps-teal-050) 55%, var(--ps-surface));
 }
-body.consultation-dashboard .quick-ai-card .actions {
-  margin: 0.45rem 0 0;
+body.consultation-dashboard .quick-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.45rem;
+  margin: 0 0 0.25rem;
+}
+body.consultation-dashboard .quick-ai-head label {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+body.consultation-dashboard .quick-ai-btn {
+  min-height: 26px !important;
+  padding: 0.14rem 0.5rem !important;
+  font-size: 0.74rem !important;
+  line-height: 1.15;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+body.consultation-dashboard textarea#quick-ai-note {
+  min-height: 2.15rem;
+  padding: 0.32rem 0.52rem;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  border-radius: 8px;
+  resize: vertical;
 }
 body.consultation-dashboard .cases-title-row {
   display: flex;

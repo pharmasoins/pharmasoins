@@ -806,6 +806,13 @@ function showPinQrApercu(qrValue, nav, { allowVault = false } = {}) {
   bindApercuLinks(qrValue, 'q', { allowVault, signupVisible: true });
   $('apercu-panel').hidden = false;
   $('apercu-pin-input')?.focus?.();
+  if ($('apercu-pin-input')) {
+    $('apercu-pin-input').onkeydown = (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault?.();
+      $('apercu-pin-unlock')?.click?.();
+    };
+  }
   $('apercu-pin-unlock').onclick = async () => {
     const pin = ($('apercu-pin-input')?.value ?? '').trim();
     if (!pin) {
@@ -916,12 +923,23 @@ async function openLocalReceipt(localId) {
     $('local-qr').setAttribute('aria-label', copy.qrLabel);
     if (entry.kind === 'pin-qr' && entry.pin) {
       $('local-pin-box').hidden = false;
-      const compact = String(entry.pin).replace(/[\s-]+/g, '').toUpperCase();
-      $('local-pin-code').textContent = /^\d{6}$/.test(compact)
-        ? `${compact.slice(0, 3)} ${compact.slice(3, 6)}`
-        : (/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$/.test(compact)
-          ? `${compact.slice(0, 4)}-${compact.slice(4, 8)}-${compact.slice(8, 12)}`
-          : String(entry.pin));
+      const rawPin = String(entry.pin).trim();
+      const words = rawPin
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .split(/[\s\u2010-\u2015-]+/)
+        .filter(Boolean);
+      if (words.length >= 2 && words.length <= 8 && words.every((w) => /^[a-z]{3,12}$/.test(w))) {
+        $('local-pin-code').textContent = words.join('-');
+      } else {
+        const compact = rawPin.replace(/[\s-]+/g, '').toUpperCase();
+        $('local-pin-code').textContent = /^\d{6}$/.test(compact)
+          ? `${compact.slice(0, 3)} ${compact.slice(3, 6)}`
+          : (/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$/.test(compact)
+            ? `${compact.slice(0, 4)}-${compact.slice(4, 8)}-${compact.slice(8, 12)}`
+            : rawPin);
+      }
     } else {
       $('local-pin-box').hidden = true;
     }

@@ -40,6 +40,7 @@ if (location.hash) history.replaceState(null, '', location.pathname + location.s
 const TORONTO = 'America/Toronto';
 const closed = new Set(['done', 'cancelled', 'unreachable', 'refused']);
 const APPROACH_LABELS = { counter: 'Comptoir', phone: 'Téléphone', assisted: 'Assisté', tablet: 'Tablette', web: 'En ligne' };
+const APPROACH_LABELS_EN = { counter: 'Counter', phone: 'Phone', assisted: 'Assisted', tablet: 'Tablet', web: 'Online' };
 const APPROACH_FORM_LABELS = {
   web: 'Rempli en ligne',
   counter: 'Rempli au comptoir',
@@ -47,7 +48,15 @@ const APPROACH_FORM_LABELS = {
   assisted: 'Rempli au comptoir (mode assisté)',
   tablet: 'Rempli sur tablette (kiosque)',
 };
+const APPROACH_FORM_LABELS_EN = {
+  web: 'Filled online',
+  counter: 'Filled at counter',
+  phone: 'Filled by phone',
+  assisted: 'Filled at counter (assisted)',
+  tablet: 'Filled on tablet (kiosk)',
+};
 const URGENCY_LABELS = { urgent: 'Urgent', 'semi-urgent': 'Semi-urgent', 'non-urgent': 'Non urgent' };
+const URGENCY_LABELS_EN = { urgent: 'Urgent', 'semi-urgent': 'Semi-urgent', 'non-urgent': 'Non-urgent' };
 const URGENCY_ORDER = { urgent: 0, 'semi-urgent': 1, 'non-urgent': 2 };
 const ACT_LABELS = {
   'suivi-clinique': 'Suivi clinique',
@@ -55,6 +64,13 @@ const ACT_LABELS = {
   labo: 'Labo',
   vaccination: 'Vaccination',
   autre: 'Autre',
+};
+const ACT_LABELS_EN = {
+  'suivi-clinique': 'Clinical follow-up',
+  ajustement: 'Adjustment',
+  labo: 'Lab',
+  vaccination: 'Vaccination',
+  autre: 'Other',
 };
 const FOLLOWUP_OUTCOME_LABELS = {
   intervention: 'Intervention effectuée',
@@ -64,20 +80,37 @@ const FOLLOWUP_OUTCOME_LABELS = {
   unreachable: 'Non rejoint',
   other: 'Autre',
 };
+const FOLLOWUP_OUTCOME_LABELS_EN = {
+  intervention: 'Intervention done',
+  stable: 'Stable / target met',
+  adjusted: 'Adjustment / change',
+  referred: 'MD referral',
+  unreachable: 'Unreachable',
+  other: 'Other',
+};
+const CASE_STATUS_EN = {
+  received: 'Pending',
+  callback: 'Scheduled',
+  done: 'Completed',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+  unreachable: 'Unreachable',
+  refused: 'Declined',
+};
 const PROGRESS_STEPS = [
-  { id: 'patient_form', label: 'Formulaire patient', target: 'section-patient-form' },
-  { id: 'tech_confirmed', label: 'Tech / ATP', target: 'section-tech-intake' },
-  { id: 'intervention', label: 'Intervention pharmacien', target: 'section-pharmacist-eval' },
-  { id: 'follow_up', label: 'Suivi', target: 'section-followups' },
-  { id: 'completed', label: 'Terminé', target: 'section-followups' },
+  { id: 'patient_form', label: 'Formulaire patient', en: 'Patient form', target: 'section-patient-form' },
+  { id: 'tech_confirmed', label: 'Tech / ATP', en: 'Tech / PTA', target: 'section-tech-intake' },
+  { id: 'intervention', label: 'Intervention pharmacien', en: 'Pharmacist intervention', target: 'section-pharmacist-eval' },
+  { id: 'follow_up', label: 'Suivi', en: 'Follow-up', target: 'section-followups' },
+  { id: 'completed', label: 'Terminé', en: 'Completed', target: 'section-followups' },
 ];
 // Category catalogue shared by the queue cards, schedule rows and patient index.
 const CATEGORY_DEFS = {
-  consultation: { label: 'Consultation' },
-  voyage: { label: 'Santé voyage' },
-  cou: { label: 'COU' },
-  'nouveau-dossier': { label: 'Nouveau dossier' },
-  vaccination: { label: 'Vaccination' },
+  consultation: { label: 'Consultation', en: 'Consultation' },
+  voyage: { label: 'Santé voyage', en: 'Travel health' },
+  cou: { label: 'COU', en: 'EC' },
+  'nouveau-dossier': { label: 'Nouveau dossier', en: 'New file' },
+  vaccination: { label: 'Vaccination', en: 'Vaccination' },
 };
 
 const AI_REASONING_STORAGE_KEY = 'pharmasoins:ai-reasoning-v1';
@@ -85,9 +118,12 @@ const AI_REASONING_VALUES = ['auto', 'low', 'high'];
 const AI_RETIRED_STORAGE_PREFIXES = ['ps_ai_', 'ps_or_'];
 const AI_MODE_VERTEX = 'vertex-montreal';
 const AI_MODE_SELF_HOSTED = 'self-hosted-openai';
+const AI_MODE_DISABLED = 'disabled';
 const AI_MANAGED_MODEL_LABEL = 'Amazon Nova Lite (Bedrock · Canada)';
 const AI_MANAGED_PROVIDER_LABEL = 'AWS Bedrock — Canada (Montréal / Calgary)';
+const AI_MANAGED_PROVIDER_LABEL_EN = 'AWS Bedrock — Canada (Montreal / Calgary)';
 const AI_SELF_HOSTED_LABEL = 'Serveur local auto-hébergé';
+const AI_SELF_HOSTED_LABEL_EN = 'Self-hosted local server';
 const AI_CANADA_UNAVAILABLE_MESSAGE = 'IA clinique canadienne temporairement indisponible (AWS Bedrock Canada / repli Vertex AI Montréal — aucun basculement hors Canada). Réessayez dans un instant.';
 const AI_ENDPOINT_BADGE_LABELS = {
   local: 'Localhost',
@@ -95,9 +131,24 @@ const AI_ENDPOINT_BADGE_LABELS = {
   public: 'Hôte public HTTPS',
   blocked: 'Endpoint refusé',
 };
+const AI_ENDPOINT_BADGE_LABELS_EN = {
+  local: 'Localhost',
+  lan: 'Local network',
+  public: 'Public HTTPS host',
+  blocked: 'Blocked endpoint',
+};
 let lastPublicAiStatus = null;
+let lastVaultSyncStatus = null;
 let lastAiFailureMessage = '';
 let activeSettingsTab = 'pharmacy';
+const isDashEn = () => dashLang() === 'en';
+const dashLocaleTag = () => (isDashEn() ? 'en-CA' : 'fr-CA');
+const approachLabel = (value) => (isDashEn() ? (APPROACH_LABELS_EN[value] ?? 'Online') : (APPROACH_LABELS[value] ?? 'En ligne'));
+const approachFormLabel = (value) => (isDashEn() ? (APPROACH_FORM_LABELS_EN[value] ?? APPROACH_FORM_LABELS_EN.web) : (APPROACH_FORM_LABELS[value] ?? APPROACH_FORM_LABELS.web));
+const urgencyLabel = (value) => (isDashEn() ? (URGENCY_LABELS_EN[value] ?? 'Non-urgent') : (URGENCY_LABELS[value] ?? 'Non urgent'));
+const actLabelText = (value) => (isDashEn() ? (ACT_LABELS_EN[value] ?? value ?? 'Follow-up') : (ACT_LABELS[value] ?? value ?? 'Suivi'));
+const followUpOutcomeLabel = (value) => (isDashEn() ? FOLLOWUP_OUTCOME_LABELS_EN[value] : FOLLOWUP_OUTCOME_LABELS[value]);
+const categoryLabel = (category) => (isDashEn() ? (CATEGORY_DEFS[category]?.en ?? 'Consultation') : (CATEGORY_DEFS[category]?.label ?? 'Consultation'));
 
 // Clears credentials left behind by the retired per-browser provider, including its OAuth verifier,
 // without keeping any of its key names in the bundle.
@@ -165,6 +216,10 @@ function getAiReasoningHeaders() {
   return { 'x-ps-ai-reasoning': getAiReasoning() };
 }
 
+function isAiDisabled() {
+  return readAiProviderConfig().mode === AI_MODE_DISABLED;
+}
+
 function getActiveSelfHostedConfig() {
   const cfg = readAiProviderConfig();
   if (cfg.mode !== AI_MODE_SELF_HOSTED) return null;
@@ -178,24 +233,29 @@ function getActiveSelfHostedConfig() {
 }
 
 function getSelectedAiMode() {
-  const vertexBtn = $('ai-mode-vertex');
   const selfBtn = $('ai-mode-self-hosted');
-  if (vertexBtn || selfBtn) {
+  const disabledBtn = $('ai-mode-disabled');
+  if ($('ai-mode-vertex') || selfBtn || disabledBtn) {
+    if (disabledBtn?.getAttribute('aria-checked') === 'true') return AI_MODE_DISABLED;
     return selfBtn?.getAttribute('aria-checked') === 'true' ? AI_MODE_SELF_HOSTED : AI_MODE_VERTEX;
   }
   return readAiProviderConfig().mode;
 }
 
 function setAiModeSelection(mode) {
-  const isSelfHosted = mode === AI_MODE_SELF_HOSTED;
-  $('ai-mode-vertex')?.setAttribute('aria-checked', String(!isSelfHosted));
+  const isDisabled = mode === AI_MODE_DISABLED;
+  const isSelfHosted = !isDisabled && mode === AI_MODE_SELF_HOSTED;
+  const isManaged = !isDisabled && !isSelfHosted;
+  $('ai-mode-vertex')?.setAttribute('aria-checked', String(isManaged));
   $('ai-mode-self-hosted')?.setAttribute('aria-checked', String(isSelfHosted));
+  $('ai-mode-disabled')?.setAttribute('aria-checked', String(isDisabled));
   if ($('ai-self-hosted-fields')) $('ai-self-hosted-fields').hidden = !isSelfHosted;
-  if ($('ai-routing-grid')) $('ai-routing-grid').hidden = isSelfHosted;
+  if ($('ai-routing-grid')) $('ai-routing-grid').hidden = !isManaged;
   updateSelfHostedEndpointUi();
   text('ai-settings-message', '');
 }
 function updateSelfHostedEndpointUi() {
+  const en = isDashEn();
   const urlInput = $('ai-self-hosted-url');
   const modelInput = $('ai-self-hosted-model');
   const dpaWrap = $('ai-self-hosted-dpa-wrap');
@@ -207,7 +267,8 @@ function updateSelfHostedEndpointUi() {
   const baseUrl = normalizeEndpointUrl(rawUrl);
   const tier = baseUrl ? classifyEndpointTier(baseUrl) : 'blocked';
   if (badge) {
-    badge.textContent = baseUrl ? (AI_ENDPOINT_BADGE_LABELS[tier] ?? 'Endpoint refusé') : 'URL requise';
+    const map = en ? AI_ENDPOINT_BADGE_LABELS_EN : AI_ENDPOINT_BADGE_LABELS;
+    badge.textContent = baseUrl ? (map[tier] ?? (en ? 'Blocked endpoint' : 'Endpoint refusé')) : (en ? 'URL required' : 'URL requise');
     badge.dataset.tier = tier;
   }
   if (dpaWrap) dpaWrap.hidden = tier !== 'public';
@@ -231,25 +292,36 @@ function renderAiEngineSummary(summaryEl, primaryLabel, suffixText) {
   summaryEl.replaceChildren(strong, document.createTextNode(suffixText));
 }
 
-function syncAiPrivacyPills({ selfHosted = false } = {}) {
+function syncAiPrivacyPills({ selfHosted = false, disabled = false } = {}) {
+  const en = isDashEn();
   const pillRegion = $('ai-pill-region');
   const pillStateless = $('ai-pill-stateless');
   const pillDepersonalized = $('ai-pill-depersonalized');
   const pillImages = $('ai-pill-images');
   if (pillRegion) {
-    pillRegion.textContent = selfHosted ? 'Hôte choisi par la pharmacie' : 'Canada (Montréal / Calgary)';
+    pillRegion.textContent = disabled
+      ? (en ? 'Local PC only' : 'Poste local seulement')
+      : selfHosted
+        ? (en ? 'Pharmacy-chosen host' : 'Hôte choisi par la pharmacie')
+        : (en ? 'Canada (Montreal / Calgary)' : 'Canada (Montréal / Calgary)');
     pillRegion.className = 'ai-privacy-pill is-safe';
   }
   if (pillStateless) {
-    pillStateless.textContent = selfHosted ? 'Sans état · Aucun entraînement' : 'ZDR (mode=none) · BAA HIPAA';
+    pillStateless.textContent = disabled
+      ? (en ? 'Zero network AI' : 'Zéro sortie IA')
+      : selfHosted
+        ? (en ? 'Stateless · No training' : 'Sans état · Aucun entraînement')
+        : 'ZDR (mode=none) · BAA HIPAA';
     pillStateless.className = 'ai-privacy-pill is-safe';
   }
   if (pillDepersonalized) {
-    pillDepersonalized.textContent = 'Minimisation 2 couches';
+    pillDepersonalized.textContent = en ? '2-layer minimization' : 'Minimisation 2 couches';
     pillDepersonalized.className = 'ai-privacy-pill is-safe';
   }
   if (pillImages) {
-    pillImages.textContent = canAnalyzeCaptureImages() ? 'Vision serveur activée' : 'Vision désactivée par défaut';
+    pillImages.textContent = (disabled || !canAnalyzeCaptureImages())
+      ? (en ? 'Vision disabled by default' : 'Vision désactivée par défaut')
+      : (en ? 'Server vision enabled' : 'Vision serveur activée');
     pillImages.className = 'ai-privacy-pill is-neutral';
   }
 }
@@ -261,6 +333,14 @@ function canAnalyzeCaptureImages() {
 function syncCapturePrivacyUi() {
   const noteEl = $('pharm-capture-privacy-note');
   if (!noteEl) return;
+  const en = isDashEn();
+  if (en) {
+    const suffix = canAnalyzeCaptureImages()
+      ? 'Image analysis enabled (crop confirmation required).'
+      : 'Server-side image analysis is disabled by default.';
+    noteEl.textContent = `Screenshots are NOT automatically scrubbed — crop or mask all identifiers (name, DOB, RAMQ, address, phone). ${suffix}`;
+    return;
+  }
   const suffix = canAnalyzeCaptureImages()
     ? 'Analyse d’images activée (confirmation de rognage requise).'
     : 'L’analyse d’images côté serveur est désactivée par défaut.';
@@ -420,9 +500,25 @@ async function testSelfHostedFromSettings() {
 }
 
 function saveAiProviderSettings() {
+  const en = isDashEn();
   if ($('ai-default-template-select')) setDefaultEvalTemplate($('ai-default-template-select').value);
   setAiReasoning($('ai-reasoning-select')?.value);
-  if (getSelectedAiMode() !== AI_MODE_SELF_HOSTED) {
+  const selectedMode = getSelectedAiMode();
+  if (selectedMode === AI_MODE_DISABLED) {
+    saveSelfHostedConfig({
+      mode: AI_MODE_DISABLED,
+      baseUrl: '',
+      model: '',
+      apiKey: '',
+      publicHostDpaConfirmed: false,
+    }, safeStorage('localStorage'), safeStorage('sessionStorage'));
+    syncAiSettingsUi();
+    text('ai-settings-message', en
+      ? 'External AI disabled — local Quebec clinical protocols only.'
+      : 'IA externe désactivée — protocoles cliniques locaux seulement.');
+    return;
+  }
+  if (selectedMode !== AI_MODE_SELF_HOSTED) {
     saveSelfHostedConfig({
       mode: AI_MODE_VERTEX,
       baseUrl: '',
@@ -431,7 +527,9 @@ function saveAiProviderSettings() {
       publicHostDpaConfirmed: false,
     }, safeStorage('localStorage'), safeStorage('sessionStorage'));
     syncAiSettingsUi();
-    text('ai-settings-message', 'IA gérée au Canada (AWS Bedrock · repli Vertex AI Montréal) et préférences enregistrées.');
+    text('ai-settings-message', en
+      ? 'Managed Canadian AI (AWS Bedrock · Vertex AI Montreal fallback) and preferences saved.'
+      : 'IA gérée au Canada (AWS Bedrock · repli Vertex AI Montréal) et préférences enregistrées.');
     return;
   }
   const baseUrl = normalizeEndpointUrl($('ai-self-hosted-url')?.value ?? '');
@@ -468,10 +566,14 @@ function saveAiProviderSettings() {
 }
 
 function syncAiSettingsUi(statusData = lastPublicAiStatus) {
+  const en = isDashEn();
   const cfg = readAiProviderConfig();
+  const isDisabled = cfg.mode === AI_MODE_DISABLED;
   const isSelfHosted = cfg.mode === AI_MODE_SELF_HOSTED;
-  $('ai-mode-vertex')?.setAttribute('aria-checked', String(!isSelfHosted));
+  const isManaged = !isDisabled && !isSelfHosted;
+  $('ai-mode-vertex')?.setAttribute('aria-checked', String(isManaged));
   $('ai-mode-self-hosted')?.setAttribute('aria-checked', String(isSelfHosted));
+  $('ai-mode-disabled')?.setAttribute('aria-checked', String(isDisabled));
   if ($('ai-self-hosted-fields')) $('ai-self-hosted-fields').hidden = !isSelfHosted;
   const urlInput = $('ai-self-hosted-url');
   if (urlInput && urlInput.value !== cfg.baseUrl) urlInput.value = cfg.baseUrl;
@@ -489,18 +591,31 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
   const fallbackBadgeEl = $('ai-fallback-status-badge');
   const privacyEl = $('ai-privacy-stance');
   const poolEl = $('ai-pool-status');
-  if (routingGridEl) routingGridEl.hidden = isSelfHosted;
-  if (isSelfHosted) {
-    const modelLabel = String(cfg.model ?? '').trim() || 'Modèle non configuré';
-    renderAiEngineSummary(summaryEl, modelLabel, ` · ${AI_SELF_HOSTED_LABEL}`);
+  if (routingGridEl) routingGridEl.hidden = !isManaged;
+  if (isDisabled) {
+    renderAiEngineSummary(
+      summaryEl,
+      en ? 'External AI disabled' : 'IA externe désactivée',
+      en ? ' · Local Quebec clinical protocols offline only' : ' · Protocoles cliniques locaux hors ligne seulement',
+    );
     if (privacyEl) {
-      privacyEl.textContent = 'Exécution directe depuis ce navigateur vers votre serveur d’inférence : aucun relais par les serveurs Pharmasoins et aucune rétention par un tiers. La clé facultative reste en session seulement et est effacée au verrouillage. Une minimisation en 2 couches s’exécute avant chaque envoi ; révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.';
+      privacyEl.textContent = en
+        ? 'External AI inference is disabled for this browser: zero clinical prompts are transmitted outside the workstation. Local reference protocols (OPQ / INESSS / Bill 67) remain available offline.'
+        : 'L’inférence IA externe est désactivée sur ce poste : aucune donnée clinique n’est transmise hors du poste de travail. Les protocoles cliniques locaux (OPQ / INESSS / PL 67) demeurent disponibles hors ligne.';
+    }
+  } else if (isSelfHosted) {
+    const modelLabel = String(cfg.model ?? '').trim() || (en ? 'Model not configured' : 'Modèle non configuré');
+    renderAiEngineSummary(summaryEl, modelLabel, ` · ${en ? AI_SELF_HOSTED_LABEL_EN : AI_SELF_HOSTED_LABEL}`);
+    if (privacyEl) {
+      privacyEl.textContent = en
+        ? 'Runs directly from this browser to your inference server: zero relay through Pharmasoins servers and zero third-party retention. The optional key stays in session only and clears on lock. 2-layer minimization runs before each call; always review free text. Screenshots are not automatically scrubbed.'
+        : 'Exécution directe depuis ce navigateur vers votre serveur d’inférence : aucun relais par les serveurs Pharmasoins et aucune rétention par un tiers. La clé facultative reste en session seulement et est effacée au verrouillage. Une minimisation en 2 couches s’exécute avant chaque envoi ; révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.';
     }
   } else {
     const modelLabel = statusData?.activeModelDisplay || statusData?.defaultModelDisplay || AI_MANAGED_MODEL_LABEL;
-    const baseProviderLabel = statusData?.activeProviderLabel || statusData?.defaultProviderLabel || AI_MANAGED_PROVIDER_LABEL;
+    const baseProviderLabel = statusData?.activeProviderLabel || statusData?.defaultProviderLabel || (en ? AI_MANAGED_PROVIDER_LABEL_EN : AI_MANAGED_PROVIDER_LABEL);
     const fallbackNote = statusData?.fallbackEnabled !== false && statusData?.activeProvider !== 'vertex-montreal'
-      ? ' (repli Vertex AI Montréal)'
+      ? (en ? ' (Vertex AI Montreal fallback)' : ' (repli Vertex AI Montréal)')
       : '';
     renderAiEngineSummary(summaryEl, modelLabel, ` · ${baseProviderLabel}${fallbackNote}`);
 
@@ -511,7 +626,9 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
     if (primaryBadgeEl) {
       const hasStatus = Boolean(statusData && typeof statusData === 'object');
       const primaryActive = hasStatus ? statusData.primaryConfigured === true : true;
-      primaryBadgeEl.textContent = hasStatus ? (primaryActive ? 'Actif' : 'Non configuré') : 'Actif';
+      primaryBadgeEl.textContent = hasStatus
+        ? (primaryActive ? (en ? 'Active' : 'Actif') : (en ? 'Not configured' : 'Non configuré'))
+        : (en ? 'Active' : 'Actif');
       primaryBadgeEl.className = `ai-route-badge ${primaryActive ? 'is-active' : 'is-standby'}`;
     }
 
@@ -520,16 +637,16 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
       renderAiEngineSummary(fallbackModelEl, fallbackDisplay, '');
     }
     if (fallbackBadgeEl) {
-      let badgeText = 'Prêt (repli)';
+      let badgeText = en ? 'Ready (fallback)' : 'Prêt (repli)';
       let badgeClass = 'is-standby';
       if (statusData?.fallbackEnabled === false) {
-        badgeText = 'Désactivé';
+        badgeText = en ? 'Disabled' : 'Désactivé';
       } else if (statusData && typeof statusData === 'object') {
         if (statusData.fallbackConfigured && !statusData.primaryConfigured) {
-          badgeText = 'Actif (repli)';
+          badgeText = en ? 'Active (fallback)' : 'Actif (repli)';
           badgeClass = 'is-active';
         } else if (!statusData.fallbackConfigured) {
-          badgeText = 'Non configuré';
+          badgeText = en ? 'Not configured' : 'Non configuré';
         }
       }
       fallbackBadgeEl.textContent = badgeText;
@@ -537,15 +654,19 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
     }
 
     if (privacyEl) {
-      privacyEl.textContent = 'Une minimisation en 2 couches s’exécute avant chaque envoi : les identifiants locaux restent sur l’appareil, l’âge est converti en bande de 5 ans et un pare-feu de sortie filtre les requêtes — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.';
+      privacyEl.textContent = en
+        ? '2-layer minimization runs before every call: local identifiers remain on-device, age is converted into a 5-year band, and an outbound firewall filters requests — always review free text. Screenshots are not automatically scrubbed.'
+        : 'Une minimisation en 2 couches s’exécute avant chaque envoi : les identifiants locaux restent sur l’appareil, l’âge est converti en bande de 5 ans et un pare-feu de sortie filtre les requêtes — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.';
     }
   }
-  syncAiPrivacyPills({ selfHosted: isSelfHosted });
+  syncAiPrivacyPills({ selfHosted: isSelfHosted, disabled: isDisabled });
   syncCapturePrivacyUi();
   if (poolEl) {
-    poolEl.textContent = statusData?.fallbackEnabled === false
-      ? 'Repli cloud désactivé · Aucun basculement hors Canada · Protocoles cliniques locaux disponibles hors ligne.'
-      : 'Aucun basculement hors Canada · Protocoles cliniques locaux disponibles hors ligne.';
+    poolEl.textContent = isDisabled
+      ? (en ? 'Zero external AI egress · Local clinical protocols available offline.' : 'Aucune sortie IA externe · Protocoles cliniques locaux disponibles hors ligne.')
+      : statusData?.fallbackEnabled === false
+        ? (en ? 'Cloud fallback disabled · No failover outside Canada · Local clinical protocols available offline.' : 'Repli cloud désactivé · Aucun basculement hors Canada · Protocoles cliniques locaux disponibles hors ligne.')
+        : (en ? 'No failover outside Canada · Local clinical protocols available offline.' : 'Aucun basculement hors Canada · Protocoles cliniques locaux disponibles hors ligne.');
   }
   updateSelfHostedEndpointUi();
 }
@@ -610,9 +731,13 @@ const INTERVENTION_ACT_LABELS = {
   other: 'Autre acte clinique',
 };
 const WEEK_DAYS = [
-  { key: 'mon', label: 'Lundi' }, { key: 'tue', label: 'Mardi' }, { key: 'wed', label: 'Mercredi' },
-  { key: 'thu', label: 'Jeudi' }, { key: 'fri', label: 'Vendredi' }, { key: 'sat', label: 'Samedi' },
-  { key: 'sun', label: 'Dimanche' },
+  { key: 'mon', label: 'Lundi', en: 'Monday' },
+  { key: 'tue', label: 'Mardi', en: 'Tuesday' },
+  { key: 'wed', label: 'Mercredi', en: 'Wednesday' },
+  { key: 'thu', label: 'Jeudi', en: 'Thursday' },
+  { key: 'fri', label: 'Vendredi', en: 'Friday' },
+  { key: 'sat', label: 'Samedi', en: 'Saturday' },
+  { key: 'sun', label: 'Dimanche', en: 'Sunday' },
 ];
 const DEFAULT_HOURS = {
   slotMinutes: 30,
@@ -750,6 +875,7 @@ async function ensureExtraToolsMounted() {
       openToolbox: () => { void openToolboxDialog(); },
       onStatus: (msg) => result(msg),
     });
+    globalThis.window?.pharmasoinsRefreshSiteLang?.();
   }
   return extraToolsController;
 }
@@ -778,6 +904,7 @@ async function ensureVaccinationMounted() {
         }
       },
     });
+    globalThis.window?.pharmasoinsRefreshSiteLang?.();
   }
   return vaccController;
 }
@@ -808,17 +935,18 @@ function torontoEpoch(value) {
 const caseDate = (item) => new Date(item.createdAt ?? item.updatedAt);
 const appointmentDate = (item) => (Number.isFinite(item.appointmentAt) ? new Date(item.appointmentAt) : null);
 
-const dateLabel = (date) => new Intl.DateTimeFormat('fr-CA', {
+const dateLabel = (date) => new Intl.DateTimeFormat(dashLocaleTag(), {
   timeZone: TORONTO, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
 }).format(date);
-const shortDate = (date) => new Intl.DateTimeFormat('fr-CA', { timeZone: TORONTO, dateStyle: 'medium' }).format(date);
-const timeLabel = (date) => new Intl.DateTimeFormat('fr-CA', { timeZone: TORONTO, hour: '2-digit', minute: '2-digit' }).format(date);
+const shortDate = (date) => new Intl.DateTimeFormat(dashLocaleTag(), { timeZone: TORONTO, dateStyle: 'medium' }).format(date);
+const timeLabel = (date) => new Intl.DateTimeFormat(dashLocaleTag(), { timeZone: TORONTO, hour: '2-digit', minute: '2-digit' }).format(date);
 const caseStatusText = (value) => {
-  if (value === 'refused') return dashLang() === 'en' ? 'Declined' : 'Refusée';
+  if (isDashEn()) return CASE_STATUS_EN[value] ?? value;
+  if (value === 'refused') return 'Refusée';
   return consultationStates[value] ?? value;
 };
-const statusLabel = (item) => `${caseStatusText(item.status)}${item.callback ? ' · Rappel demandé' : ''}`;
-const cardStatusLabel = (item) => `${item.callback ? 'Rappel demandé · ' : ''}${caseStatusText(item.status)}`;
+const statusLabel = (item) => `${caseStatusText(item.status)}${item.callback ? (isDashEn() ? ' · Callback requested' : ' · Rappel demandé') : ''}`;
+const cardStatusLabel = (item) => `${item.callback ? (isDashEn() ? 'Callback requested · ' : 'Rappel demandé · ') : ''}${caseStatusText(item.status)}`;
 
 // The page harness strips module imports and renders with plain fakes; every helper that depends on
 // an imported module stays behind a typeof guard so a missing stub can never throw at render time.
@@ -958,6 +1086,9 @@ function panel(name, { sync = true } = {}) {
       void activeVault.syncNow?.({ forceCloud: true });
     }
   }
+  if (name === 'schedule') {
+    populateSlotSelect('quick-time', $('quick-date')?.value || selectedDay, selectedSlotStartsAt);
+  }
   if (name === 'settings') {
     if (!$('opening-hours-grid')?.children?.length) renderOpeningHours();
     void renderSettingsQrStudio();
@@ -1042,10 +1173,10 @@ function makeUrgencyPill(urgency, isCompleted = false) {
   pill.className = 'urgency-pill';
   if (isCompleted) {
     pill.dataset.status = 'completed';
-    pill.textContent = 'Complété';
+    pill.textContent = isDashEn() ? 'Completed' : 'Complété';
   } else if (urgency === 'urgent' || urgency === 'semi-urgent') {
     pill.dataset.urgency = urgency;
-    pill.textContent = URGENCY_LABELS[urgency];
+    pill.textContent = urgencyLabel(urgency);
   } else {
     pill.hidden = true;
   }
@@ -1078,12 +1209,12 @@ function updateDetailUrgencyBadge(urgency, isCompleted = false) {
     badge.hidden = false;
     badge.dataset.status = 'completed';
     delete badge.dataset.urgency;
-    badge.textContent = 'Complété';
+    badge.textContent = isDashEn() ? 'Completed' : 'Complété';
   } else if (urgency === 'urgent' || urgency === 'semi-urgent') {
     badge.hidden = false;
     delete badge.dataset.status;
     badge.dataset.urgency = urgency;
-    badge.textContent = URGENCY_LABELS[urgency];
+    badge.textContent = urgencyLabel(urgency);
   } else {
     delete badge.dataset.status;
     delete badge.dataset.urgency;
@@ -1204,10 +1335,16 @@ function generateAvailableSlots(dateStr) {
 function populateSlotSelect(selectId, dateStr, preferred = 0) {
   const select = $(selectId);
   if (!select) return;
+  const en = isDashEn();
   const { open, slots } = generateAvailableSlots(dateStr);
   const previous = select.value;
   select.replaceChildren();
-  select.append(new Option(!open ? 'Pharmacie fermée' : (slots.length ? '—' : 'Aucun créneau disponible'), ''));
+  select.append(new Option(
+    !open
+      ? (en ? 'Pharmacy closed' : 'Pharmacie fermée')
+      : (slots.length ? '—' : (en ? 'No available slots' : 'Aucun créneau disponible')),
+    '',
+  ));
   for (const slot of slots) {
     select.append(new Option(slot.label, String(slot.startsAt)));
   }
@@ -1219,14 +1356,15 @@ function populateSlotSelect(selectId, dateStr, preferred = 0) {
 function renderOpeningHours() {
   const host = $('opening-hours-grid');
   if (!host) return;
+  const en = isDashEn();
   if ($('hours-slot-minutes')) $('hours-slot-minutes').value = String(openingHours.slotMinutes ?? 30);
   host.replaceChildren();
-  for (const { key, label } of WEEK_DAYS) {
+  for (const { key, label, en: enLabel } of WEEK_DAYS) {
     const cfg = openingHours.days?.[key] ?? DEFAULT_HOURS.days[key];
     const row = document.createElement('div');
     row.className = 'hours-row';
     const nameEl = document.createElement('strong');
-    nameEl.textContent = label;
+    nameEl.textContent = en ? enLabel : label;
     const checkWrap = document.createElement('label');
     checkWrap.className = 'inline-check';
     const check = document.createElement('input');
@@ -1234,7 +1372,7 @@ function renderOpeningHours() {
     check.dataset.hoursDay = key;
     check.checked = Boolean(cfg.open);
     const span = document.createElement('span');
-    span.textContent = cfg.open ? 'Ouvert' : 'Fermée';
+    span.textContent = cfg.open ? (en ? 'Open' : 'Ouvert') : (en ? 'Closed' : 'Fermée');
     const startInput = document.createElement('input');
     startInput.type = 'time';
     startInput.value = cfg.start ?? '09:00';
@@ -1246,7 +1384,8 @@ function renderOpeningHours() {
     endInput.dataset.hoursEnd = key;
     endInput.disabled = !cfg.open;
     check.addEventListener('change', () => {
-      span.textContent = check.checked ? 'Ouvert' : 'Fermée';
+      const openNow = isDashEn();
+      span.textContent = check.checked ? (openNow ? 'Open' : 'Ouvert') : (openNow ? 'Closed' : 'Fermée');
       startInput.disabled = !check.checked;
       endInput.disabled = !check.checked;
     });
@@ -1285,7 +1424,9 @@ function populatePharmacyProfile(pharmacy) {
   currentPharmacy = { ...(currentPharmacy ?? {}), ...pharmacy };
   currentPharmacyProfile = { ...(currentPharmacyProfile ?? {}), ...pharmacy };
   text('address', pharmacy.address || pharmacy.name || '');
-  text('profile-phone', pharmacy.phone ? `Téléphone : ${formatDashPhone(pharmacy.phone)}` : '—');
+  text('profile-phone', pharmacy.phone
+    ? (isDashEn() ? `Phone: ${formatDashPhone(pharmacy.phone)}` : `Téléphone : ${formatDashPhone(pharmacy.phone)}`)
+    : '—');
   const fallback = (!pharmacy.street || !pharmacy.city || !pharmacy.postalCode)
     ? parseAddressFallback(pharmacy.address) : {};
   if ($('profile-name')) $('profile-name').value = pharmacy.name || '';
@@ -1482,7 +1623,7 @@ function caseCategory(item) {
 
 function makeCategoryPill(item) {
   const category = caseCategory(item);
-  const pill = el('span', 'cat-pill', CATEGORY_DEFS[category]?.label ?? 'Consultation');
+  const pill = el('span', 'cat-pill', categoryLabel(category));
   pill.dataset.cat = category;
   return pill;
 }
@@ -1555,16 +1696,16 @@ function listCases() {
     }
 
     const head = el('span', 'case-card-head');
-    head.append(el('strong', 'case-card-name', item.patientName || 'Patient sans nom'));
+    head.append(el('strong', 'case-card-name', item.patientName || (isDashEn() ? 'Unnamed patient' : 'Patient sans nom')));
     head.append(makeUrgencyPill(item.urgency, item.status === 'done'));
     head.append(makeCategoryPill(item));
-    if (isActive) head.append(el('span', 'case-card-open-tag', 'Ouvert'));
-    head.append(el('span', 'case-chip', APPROACH_FORM_LABELS[item.approach] ?? APPROACH_FORM_LABELS.web));
+    if (isActive) head.append(el('span', 'case-card-open-tag', isDashEn() ? 'Open' : 'Ouvert'));
+    head.append(el('span', 'case-chip', approachFormLabel(item.approach)));
     head.append(el('span', 'case-chip case-chip-status', cardStatusLabel(item)));
 
     const appointment = appointmentDate(item);
     const meta = [
-      appointment ? `Rendez-vous ${shortDate(appointment)} ${timeLabel(appointment)}` : null,
+      appointment ? `${isDashEn() ? 'Appointment' : 'Rendez-vous'} ${shortDate(appointment)} ${timeLabel(appointment)}` : null,
       compactWhen(item.updatedAt ?? item.createdAt),
     ].filter(Boolean).join(' · ');
     head.append(el('span', 'case-card-time', meta));
@@ -1577,7 +1718,7 @@ function listCases() {
   }
   if (!shown.length) {
     const row = document.createElement('li');
-    row.textContent = 'Aucune consultation.';
+    row.textContent = isDashEn() ? 'No consultations.' : 'Aucune consultation.';
     listEl.append(row);
   }
   if ($('patients-panel') && !$('patients-panel').hidden) renderPatientsPanel();
@@ -1588,7 +1729,7 @@ function renderMonth() {
   if (!grid) return;
   const year = monthCursor.getFullYear();
   const month = monthCursor.getMonth();
-  text('month-title', new Intl.DateTimeFormat('fr-CA', { month: 'long', year: 'numeric' }).format(monthCursor));
+  text('month-title', new Intl.DateTimeFormat(dashLocaleTag(), { month: 'long', year: 'numeric' }).format(monthCursor));
   const counts = new Map();
   for (const item of allCases) {
     const date = appointmentDate(item);
@@ -1710,9 +1851,10 @@ function renderSchedule() {
     }
     return a.sortAt - b.sortAt;
   });
-  text('day-summary', `${combined.length} élément(s)`);
+  text('day-summary', isDashEn() ? `${combined.length} item(s)` : `${combined.length} élément(s)`);
   list.replaceChildren();
   const todayKey = dayKey(new Date());
+  const en = isDashEn();
 
   for (const entry of combined) {
     const row = document.createElement('li');
@@ -1737,26 +1879,27 @@ function renderSchedule() {
       const title = document.createElement('strong');
       const occ = fu.plannedCount > 1 && fu.occurrenceIndex ? ` (#${fu.occurrenceIndex}/${fu.plannedCount})` : '';
       const fullName = `${fu.patientFirstName ?? ''} ${fu.patientLastName ?? ''}`.trim();
-      title.textContent = fullName || fu.patientRamq || (fu.rxNumber ? `Rx ${fu.rxNumber}` : (fu.rxRef ? `Réf. ${fu.rxRef}` : 'Suivi clinique'));
+      title.textContent = fullName || fu.patientRamq || (fu.rxNumber ? `Rx ${fu.rxNumber}` : (fu.rxRef ? `${en ? 'Ref.' : 'Réf.'} ${fu.rxRef}` : (en ? 'Clinical follow-up' : 'Suivi clinique')));
       const meta = document.createElement('div');
       meta.className = 'slot-meta';
       meta.append(makeUrgencyPill(fu.urgency, fu.status === 'completed'), document.createTextNode(' '));
       meta.append(makeCategoryPill({ category: followUpCategory(fu) }), document.createTextNode(' '));
       if (isOverdue) {
-        meta.append(el('span', 'followup-flag-pill is-overdue', 'En retard'), document.createTextNode(' '));
+        meta.append(el('span', 'followup-flag-pill is-overdue', en ? 'Overdue' : 'En retard'), document.createTextNode(' '));
       }
       if (isMissingRamq) {
-        meta.append(el('span', 'followup-flag-pill is-missing-ramq', 'Sans RAMQ'), document.createTextNode(' '));
+        meta.append(el('span', 'followup-flag-pill is-missing-ramq', en ? 'No RAMQ' : 'Sans RAMQ'), document.createTextNode(' '));
       }
-      if (fu.outcome && FOLLOWUP_OUTCOME_LABELS[fu.outcome]) {
-        meta.append(el('span', 'followup-flag-pill is-outcome', FOLLOWUP_OUTCOME_LABELS[fu.outcome]), document.createTextNode(' '));
+      const outcomeText = followUpOutcomeLabel(fu.outcome);
+      if (fu.outcome && outcomeText) {
+        meta.append(el('span', 'followup-flag-pill is-outcome', outcomeText), document.createTextNode(' '));
       }
       meta.append(document.createTextNode([
-        `Suivi${occ}`,
-        ACT_LABELS[fu.actType] ?? fu.actType,
+        `${en ? 'Follow-up' : 'Suivi'}${occ}`,
+        actLabelText(fu.actType),
         fu.patientRamq && fullName ? `RAMQ ${fu.patientRamq}` : null,
         fu.rxNumber && (fullName || fu.patientRamq) ? `Rx ${fu.rxNumber}` : null,
-        fu.rxRef && (fullName || fu.patientRamq || fu.rxNumber) ? `Réf. ${fu.rxRef}` : null,
+        fu.rxRef && (fullName || fu.patientRamq || fu.rxNumber) ? `${en ? 'Ref.' : 'Réf.'} ${fu.rxRef}` : null,
         fu.initials ? `Init. ${fu.initials}` : null,
       ].filter(Boolean).join(' · ')));
       body.append(title, meta);
@@ -1764,7 +1907,7 @@ function renderSchedule() {
         body.append(el('p', 'slot-note muted small', fu.note));
       }
       if (fu.interventionNote) {
-        body.append(el('p', 'slot-intervention-note small', `Intervention : ${fu.interventionNote}`));
+        body.append(el('p', 'slot-intervention-note small', `${en ? 'Intervention:' : 'Intervention :'} ${fu.interventionNote}`));
       }
       const actions = document.createElement('div');
       actions.className = 'schedule-row-actions';
@@ -1777,11 +1920,11 @@ function renderSchedule() {
         return btn;
       };
       if (fu.status === 'pending') {
-        actions.append(makeSchedBtn('Traiter', 'is-primary-subtle', () => openFollowUpActionDialog(fu)));
+        actions.append(makeSchedBtn(en ? 'Handle' : 'Traiter', 'is-primary-subtle', () => openFollowUpActionDialog(fu)));
         if (fu.caseId) {
-          actions.append(makeSchedBtn('Dossier', 'is-ghost', () => { panel('cases'); void openCase(fu.caseId); }));
+          actions.append(makeSchedBtn(en ? 'File' : 'Dossier', 'is-ghost', () => { panel('cases'); void openCase(fu.caseId); }));
         }
-        actions.append(makeSchedBtn('+7 j', 'is-ghost', async () => {
+        actions.append(makeSchedBtn(en ? '+7 d' : '+7 j', 'is-ghost', async () => {
           const base = validIsoDate(fu.dueOn) ? fu.dueOn : dayKey(new Date());
           const nextDue = addIsoDays(base, 7);
           const r = await api('pharmacy-followup-update', { id: fu.id, dueOn: nextDue });
@@ -1789,26 +1932,26 @@ function renderSchedule() {
             await loadFollowUps();
             renderMonth();
             renderSchedule();
-            result(`Suivi reporté au ${nextDue}.`);
+            result(en ? `Follow-up rescheduled to ${nextDue}.` : `Suivi reporté au ${nextDue}.`);
           }
         }));
-        actions.append(makeSchedBtn('Modifier', 'is-ghost', () => openFollowUpEditDialog(fu)));
-        actions.append(makeSchedBtn('Compléter', 'is-ghost is-done-subtle', async () => {
+        actions.append(makeSchedBtn(en ? 'Edit' : 'Modifier', 'is-ghost', () => openFollowUpEditDialog(fu)));
+        actions.append(makeSchedBtn(en ? 'Complete' : 'Compléter', 'is-ghost is-done-subtle', async () => {
           const r = await api('pharmacy-followup-update', { id: fu.id, status: 'completed' });
           if (r?.ok) {
             await loadFollowUps();
             renderMonth();
             renderSchedule();
             renderSettingsStats();
-            result('Suivi complété.');
+            result(en ? 'Follow-up completed.' : 'Suivi complété.');
           }
         }));
       } else {
-        actions.append(makeSchedBtn('Note / Suivi', 'is-ghost', () => openFollowUpActionDialog(fu)));
+        actions.append(makeSchedBtn(en ? 'Note / Follow-up' : 'Note / Suivi', 'is-ghost', () => openFollowUpActionDialog(fu)));
         if (fu.caseId) {
-          actions.append(makeSchedBtn('Dossier', 'is-ghost', () => { panel('cases'); void openCase(fu.caseId); }));
+          actions.append(makeSchedBtn(en ? 'File' : 'Dossier', 'is-ghost', () => { panel('cases'); void openCase(fu.caseId); }));
         }
-        actions.append(makeSchedBtn('Modifier', 'is-ghost', () => openFollowUpEditDialog(fu)));
+        actions.append(makeSchedBtn(en ? 'Edit' : 'Modifier', 'is-ghost', () => openFollowUpEditDialog(fu)));
       }
       row.append(time, body, actions);
       list.append(row);
@@ -1831,7 +1974,7 @@ function renderSchedule() {
     meta.append(makeUrgencyPill(item.urgency, isCompleted), document.createTextNode(' '));
     meta.append(makeCategoryPill(item), document.createTextNode(' '));
     meta.append(document.createTextNode([
-      APPROACH_LABELS[item.approach] ?? 'En ligne',
+      approachLabel(item.approach),
       statusLabel(item),
       item.reason,
     ].filter(Boolean).join(' · ')));
@@ -1839,7 +1982,7 @@ function renderSchedule() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'schedule-act-btn is-ghost';
-    button.textContent = 'Ouvrir';
+    button.textContent = en ? 'Open' : 'Ouvrir';
     button.addEventListener('click', () => {
       panel('cases');
       void openCase(item.id);
@@ -1849,34 +1992,14 @@ function renderSchedule() {
   }
   if ($('schedule-empty')) {
     $('schedule-empty').hidden = combined.length > 0;
-    $('schedule-empty').textContent = combined.length ? '' : 'Aucun rendez-vous à cette date.';
-  }
-
-  const chips = $('open-slot-chips');
-  if (chips) {
-    chips.replaceChildren();
-    const { slots } = generateAvailableSlots(selectedDay);
-    for (const slot of slots) {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chip';
-      chip.textContent = slot.label;
-      chip.setAttribute('aria-pressed', String(selectedSlotStartsAt === slot.startsAt));
-      chip.addEventListener('click', () => {
-        selectedSlotStartsAt = slot.startsAt;
-        if ($('quick-date')) $('quick-date').value = selectedDay;
-        populateSlotSelect('quick-time', selectedDay, slot.startsAt);
-        renderSchedule();
-      });
-      chips.append(chip);
-    }
-    if ($('open-slot-row')) $('open-slot-row').hidden = slots.length === 0;
+    $('schedule-empty').textContent = combined.length ? '' : (en ? 'No appointments on this date.' : 'Aucun rendez-vous à cette date.');
   }
 }
 
 function renderHistory() {
   const list = $('history-list');
   if (!list) return;
+  const en = isDashEn();
   list.replaceChildren();
   const needle = ($('history-search')?.value ?? '').trim().toLowerCase();
   const items = allCases.filter((item) => !needle
@@ -1888,8 +2011,9 @@ function renderHistory() {
     button.type = 'button';
     const isCompleted = item.status === 'done';
     const who = item.patientName ? `${item.patientName} · ` : '';
-    const app = APPROACH_LABELS[item.approach] ? `${APPROACH_LABELS[item.approach]} · ` : '';
-    const urg = isCompleted ? 'Complété' : (URGENCY_LABELS[item.urgency] ?? 'Non urgent');
+    const app = (en ? APPROACH_LABELS_EN[item.approach] : APPROACH_LABELS[item.approach])
+      ? `${approachLabel(item.approach)} · ` : '';
+    const urg = isCompleted ? (en ? 'Completed' : 'Complété') : urgencyLabel(item.urgency);
     button.textContent = `${compactWhen(caseDate(item))} · ${who}${app}${urg} · ${statusLabel(item)}`;
     button.addEventListener('click', () => {
       panel('cases');
@@ -1900,13 +2024,14 @@ function renderHistory() {
   }
   if ($('history-empty')) {
     $('history-empty').hidden = items.length > 0;
-    $('history-empty').textContent = items.length ? '' : 'Aucune consultation dans l’historique.';
+    $('history-empty').textContent = items.length ? '' : (en ? 'No consultations in history.' : 'Aucune consultation dans l’historique.');
   }
 }
 
 function renderCaseWorkflow(reply) {
   const host = $('workflow-progress-list');
   if (!host) return;
+  const en = isDashEn();
   host.replaceChildren();
   const overrides = reply?.workflowSteps ?? {};
   const clinical = reply?.clinical ?? {};
@@ -1921,6 +2046,7 @@ function renderCaseWorkflow(reply) {
   };
   const states = PROGRESS_STEPS.map((step) => ({
     ...step,
+    label: en ? (step.en ?? step.label) : step.label,
     done: step.id === 'intervention'
       ? (typeof overrides.intervention === 'boolean' ? overrides.intervention : auto.intervention)
       : (typeof overrides[step.id] === 'boolean' ? overrides[step.id] : auto[step.id]),
@@ -1935,12 +2061,15 @@ function renderCaseWorkflow(reply) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'workflow-step-nav';
-    button.setAttribute('aria-label', `${step.label} — ${step.done ? 'Terminé' : state === 'current' ? 'En cours' : 'À faire'}`);
+    button.setAttribute(
+      'aria-label',
+      `${step.label} — ${step.done ? (en ? 'Completed' : 'Terminé') : state === 'current' ? (en ? 'In progress' : 'En cours') : (en ? 'To do' : 'À faire')}`,
+    );
     const label = document.createElement('span');
     label.className = 'workflow-step-label';
     label.textContent = step.label;
     if (state === 'current') {
-      const sub = el('span', 'workflow-step-sub', 'En cours');
+      const sub = el('span', 'workflow-step-sub', en ? 'In progress' : 'En cours');
       label.append(sub);
     }
     button.append(label);
@@ -1952,12 +2081,13 @@ function renderCaseWorkflow(reply) {
   const techBadge = $('stage-done-tech');
   if (techBadge) {
     const initials = String(clinical.techInitials ?? '').trim();
-    techBadge.textContent = auto.tech_confirmed ? (initials ? `✓ Confirmé (${initials})` : '✓ Confirmé') : '';
+    const confirmedLabel = en ? '✓ Confirmed' : '✓ Confirmé';
+    techBadge.textContent = auto.tech_confirmed ? (initials ? `${confirmedLabel} (${initials})` : confirmedLabel) : '';
     techBadge.hidden = !auto.tech_confirmed;
   }
   const pharmBadge = $('stage-done-pharm');
   if (pharmBadge) {
-    pharmBadge.textContent = auto.intervention ? '✓ Enregistré' : '';
+    pharmBadge.textContent = auto.intervention ? (en ? '✓ Saved' : '✓ Enregistré') : '';
     pharmBadge.hidden = !auto.intervention;
   }
   const followUpBadge = $('stage-done-followup');
@@ -3313,6 +3443,7 @@ function scrubClientExtraForAi(extra = {}, identity = {}) {
 }
 
 async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { signal = activeCaseAbortController?.signal } = {}) {
+  if (isAiDisabled()) return null;
   if (!caseObj && !Object.keys(extra).length) return null;
   const identity = caseObj?.form?.identity ?? {};
   const rawClar = ($('pharmacist-clarification')?.value ?? caseObj?.clinical?.pharmacistClarification ?? '').trim();
@@ -3981,9 +4112,10 @@ async function validateNewDossier() {
 function renderFollowUps(followUps = []) {
   const host = $('case-followups-list');
   if (!host) return;
+  const en = isDashEn();
   host.replaceChildren();
   if (!followUps.length) {
-    host.append(el('li', 'muted small', 'Aucun suivi lié à ce dossier.'));
+    host.append(el('li', 'muted small', en ? 'No follow-ups linked to this consultation.' : 'Aucun suivi lié à ce dossier.'));
     return;
   }
   for (const followUp of followUps) {
@@ -3991,35 +4123,43 @@ function renderFollowUps(followUps = []) {
     const head = el('div', 'followup-head');
     const occurrence = followUp.plannedCount > 1 && followUp.occurrenceIndex
       ? ` (#${followUp.occurrenceIndex}/${followUp.plannedCount})` : '';
-    head.append(el('strong', '', `${ACT_LABELS[followUp.actType] ?? followUp.actType ?? 'Suivi'}${occurrence}`));
-    if (followUp.outcome && FOLLOWUP_OUTCOME_LABELS[followUp.outcome]) {
-      head.append(el('span', 'followup-flag-pill is-outcome', FOLLOWUP_OUTCOME_LABELS[followUp.outcome]));
+    head.append(el('strong', '', `${actLabelText(followUp.actType)}${occurrence}`));
+    const outcomeText = followUpOutcomeLabel(followUp.outcome);
+    if (followUp.outcome && outcomeText) {
+      head.append(el('span', 'followup-flag-pill is-outcome', outcomeText));
     }
-    const status = el('span', 'followup-status-badge', followUp.status === 'completed' ? 'Terminé' : followUp.status === 'cancelled' ? 'Annulé' : 'Planifié');
+    const statusText = followUp.status === 'completed'
+      ? (en ? 'Completed' : 'Terminé')
+      : followUp.status === 'cancelled'
+        ? (en ? 'Cancelled' : 'Annulé')
+        : (en ? 'Scheduled' : 'Planifié');
+    const status = el('span', 'followup-status-badge', statusText);
     status.dataset.status = followUp.status ?? 'pending';
     head.append(status);
     const meta = [
-      followUp.dueOn ? `Prévu ${followUp.dueOn}` : null,
+      followUp.dueOn ? `${en ? 'Due' : 'Prévu'} ${followUp.dueOn}` : null,
       Number.isFinite(followUp.appointmentAt) ? compactWhen(followUp.appointmentAt) : null,
       followUp.rxNumber ? `Rx ${followUp.rxNumber}` : null,
-      followUp.rxRef ? `Réf. ${followUp.rxRef}` : null,
+      followUp.rxRef ? `${en ? 'Ref.' : 'Réf.'} ${followUp.rxRef}` : null,
       followUp.note ?? null,
     ].filter(Boolean).join(' · ');
     li.append(head, el('p', 'muted small', meta));
     if (followUp.interventionNote) {
-      li.append(el('p', 'slot-intervention-note small', `Intervention : ${followUp.interventionNote}`));
+      li.append(el('p', 'slot-intervention-note small', `${en ? 'Intervention:' : 'Intervention :'} ${followUp.interventionNote}`));
     }
     if (followUp.status !== 'cancelled') {
       const rowActions = el('div', 'followup-row-actions');
       const treatBtn = document.createElement('button');
       treatBtn.type = 'button';
       treatBtn.className = 'schedule-act-btn is-primary-subtle';
-      treatBtn.textContent = followUp.status === 'completed' ? 'Note / Suivi' : 'Traiter';
+      treatBtn.textContent = followUp.status === 'completed'
+        ? (en ? 'Note / Follow-up' : 'Note / Suivi')
+        : (en ? 'Handle' : 'Traiter');
       treatBtn.addEventListener('click', () => openFollowUpActionDialog(followUp));
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'schedule-act-btn is-ghost';
-      editBtn.textContent = 'Modifier';
+      editBtn.textContent = en ? 'Edit' : 'Modifier';
       editBtn.addEventListener('click', () => openFollowUpEditDialog(followUp));
       rowActions.append(treatBtn, editBtn);
       li.append(rowActions);
@@ -4130,6 +4270,7 @@ function renderPatientDossierDrawer(entry) {
 function renderPatientsPanel() {
   const host = $('patients-list');
   if (!host) return;
+  const en = isDashEn();
   const needle = normSearch($('patients-search')?.value ?? '');
   const category = $('patients-category-filter')?.value ?? 'all';
   const entries = patientEntries().filter((entry) => {
@@ -4147,7 +4288,7 @@ function renderPatientsPanel() {
     const button = el('button', 'case-card-btn patient-card-btn');
     button.type = 'button';
     const head = el('span', 'case-card-head');
-    head.append(el('strong', 'case-card-name', entry.name || 'Patient sans nom'));
+    head.append(el('strong', 'case-card-name', entry.name || (en ? 'Unnamed patient' : 'Patient sans nom')));
     head.append(makeCategoryPill(entry.latest));
     head.append(el('span', 'case-chip', `${entry.cases.length} consultation(s)`));
     button.append(head);
@@ -4159,16 +4300,18 @@ function renderPatientsPanel() {
     row.append(button);
     host.append(row);
   }
-  if (!entries.length) host.append(el('li', 'muted small', 'Aucun patient ne correspond à la recherche.'));
+  if (!entries.length) {
+    host.append(el('li', 'muted small', en ? 'No patient matches the search.' : 'Aucun patient ne correspond à la recherche.'));
+  }
   if (patientDossierKey) {
     const current = entries.find((entry) => entry.key === patientDossierKey);
     if (current) renderPatientDossierDrawer(current);
     else if ($('patient-dossier-drawer')) $('patient-dossier-drawer').hidden = true;
   }
-  text('patients-count', dashLang() === 'en'
+  text('patients-count', en
     ? `${entries.length} patient${entries.length === 1 ? '' : 's'}`
     : `${entries.length} patient${entries.length > 1 ? 's' : ''}`);
-  text('patients-empty', entries.length ? '' : 'Aucun patient.');
+  text('patients-empty', entries.length ? '' : (en ? 'No patients.' : 'Aucun patient.'));
   if ($('patients-empty')) $('patients-empty').hidden = entries.length > 0;
 }
 
@@ -4307,6 +4450,10 @@ function followUpItemLabel(item) {
   const days = Math.max(0, Number(item?.firstDueInDays) || 0);
   const interval = Math.max(1, Number(item?.intervalDays) || 14);
   const count = Math.max(1, Number(item?.plannedCount) || 1);
+  if (isDashEn()) {
+    const schedule = count > 1 ? `then every ${interval} d · ${count} repeats` : 'single occurrence';
+    return `Follow-up in ${days} d — ${schedule}${item?.note ? ` · ${item.note}` : ''}`;
+  }
   const schedule = count > 1 ? `puis tous les ${interval} j · ${count} reprises` : `une seule fois`;
   return `Suivi dans ${days} j — ${schedule}${item?.note ? ` · ${item.note}` : ''}`;
 }
@@ -4382,9 +4529,16 @@ function localFollowUpPlanFromText(text) {
   }];
 }
 
+function splitFullName(raw) {
+  const clean = String(raw ?? '').trim().replace(/\s+/g, ' ');
+  if (!clean) return { firstName: '', lastName: '' };
+  const idx = clean.indexOf(' ');
+  if (idx === -1) return { firstName: clean, lastName: '' };
+  return { firstName: clean.slice(0, idx).trim(), lastName: clean.slice(idx + 1).trim() };
+}
+
 function quickFollowUpIdentity() {
-  const firstName = $('quick-first-name')?.value.trim() ?? '';
-  const lastName = $('quick-last-name')?.value.trim() ?? '';
+  const { firstName, lastName } = splitFullName($('quick-patient-name')?.value ?? '');
   const phone = $('quick-phone')?.value.trim() ?? '';
   const ramq = ($('quick-ramq')?.value.trim() ?? '').replace(/\s+/g, '').toUpperCase();
   const rxNumber = $('quick-rx')?.value.trim() ?? '';
@@ -4590,6 +4744,7 @@ function renderQuickAiItems(items) {
 }
 
 async function requestQuickAiFollowUpPlan(noteText) {
+  if (isAiDisabled()) return localFollowUpPlanFromText(noteText);
   const selfHosted = getActiveSelfHostedConfig();
   if (selfHosted) {
     const result = await runSelfHostedAiJson('followup', { mode: 'followup', naturalRequest: noteText }, { maxTokens: 1536 });
@@ -4618,7 +4773,6 @@ async function requestQuickAiFollowUpPlan(noteText) {
 async function createQuickFollowUpItems(items) {
   if (!Array.isArray(items) || !items.length) return false;
   const { firstName, lastName, phone, ramq } = quickFollowUpIdentity();
-  const initials = $('quick-initials')?.value.trim() || undefined;
   const urgency = $('quick-urgency')?.value === 'urgent' ? 'urgent' : 'non-urgent';
   const rawTime = $('quick-time')?.value;
   for (const item of items) {
@@ -4636,7 +4790,6 @@ async function createQuickFollowUpItems(items) {
       firstDueOn,
       intervalDays,
       plannedCount,
-      initials,
       note: item?.note || $('quick-notes')?.value.trim() || undefined,
       appointmentAt: rawTime ? Number(rawTime) : null,
     });
@@ -4980,6 +5133,7 @@ function translationLanguageLabel(locale) {
 }
 
 async function fetchCaseTranslation(payload, signal = activeCaseAbortController?.signal) {
+  if (isAiDisabled()) return null;
   const selfHosted = getActiveSelfHostedConfig();
   if (selfHosted) {
     const result = await runSelfHostedAiJson('translate', payload ?? {}, { signal, maxTokens: 2048 });
@@ -5099,8 +5253,29 @@ function syncPasswordlessReminder() {
 function handleDashboardLangChange(event) {
   const lang = normalizeDashLang(event?.detail?.lang ?? dashLang());
   syncPasswordlessReminder();
+  if (currentPharmacy) populatePharmacyProfile(currentPharmacy);
+  if (activeVault) updateVaultSyncUi(lastVaultSyncStatus);
+  renderMonth();
+  renderSchedule();
+  populateSlotSelect('quick-time', $('quick-date')?.value || selectedDay, selectedSlotStartsAt);
+  renderOpeningHours();
+  listCases();
+  renderHistory();
+  renderSettingsStats();
+  syncAiSettingsUi(lastPublicAiStatus);
+  if ($('settings-qr-studio')?.children?.length) void renderSettingsQrStudio();
   if (!selected || !selectedCase) return;
   const caseId = selected;
+  text('case-approach-label', [
+    approachFormLabel(selectedCase.approach),
+    caseStatusText(selectedCase.status),
+    compactWhen(selectedCase.updatedAt ?? selectedCase.createdAt),
+    selectedCase.caseCode,
+  ].filter(Boolean).join(' · '));
+  updateDetailUrgencyBadge(selectedCase.urgency ?? 'non-urgent', selectedCase.status === 'done');
+  renderCaseWorkflow(selectedCase);
+  renderFollowUps(selectedCase.followUps ?? []);
+  renderPatientHistory(selectedCase);
   void (async () => {
     try {
       const reply = await api(`config?lang=${lang}`);
@@ -5492,7 +5667,7 @@ async function openCase(id) {
   renderCaseAddenda(reply, lang);
   setUrgencyGroup('case-urgency-group', reply.urgency ?? 'non-urgent');
   text('case-approach-label', [
-    APPROACH_FORM_LABELS[reply.approach] ?? APPROACH_FORM_LABELS.web,
+    approachFormLabel(reply.approach),
     caseStatusText(reply.status),
     compactWhen(reply.updatedAt ?? reply.createdAt),
     reply.caseCode,
@@ -5962,6 +6137,12 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
       }
     : {};
   const images = pharmImages.slice();
+  if (isAiDisabled()) {
+    text('ai-panel-status', isDashEn()
+      ? 'External AI is disabled — using offline local Quebec clinical protocols only.'
+      : 'IA externe désactivée — utilisation des protocoles cliniques locaux hors ligne seulement.');
+    return;
+  }
   const selfHosted = getActiveSelfHostedConfig();
   if (images.length > 0) {
     if (selfHosted) {
@@ -6532,6 +6713,7 @@ function stopClaimScanner() {
 
 function renderVaultStorageMeta(status = null) {
   if (!activeVault) return;
+  const en = isDashEn();
   const s = status ?? {
     revision: activeVault.revision,
     cases: activeVault.cases.size,
@@ -6542,18 +6724,26 @@ function renderVaultStorageMeta(status = null) {
   };
   const when = s.lastSyncedAt ? timeLabel(new Date(s.lastSyncedAt)) : '—';
   const rState = s.remoteState ?? activeVault.adapter?.remoteState;
-  const remoteSuffix = rState === 'offline'
-    ? ' · Distant hors ligne'
-    : (rState === 'unauthorized' ? ' · Accès à distance révoqué' : (rState === 'synced' ? ' · Distant synchronisé' : ''));
-  text('vault-storage-meta', `${s.adapterLabel ?? activeVault.adapter?.label ?? 'Dossier'} · Révision ${s.revision ?? 0} · ${s.cases ?? 0} consultation(s) · ${s.followUps ?? 0} suivi(s) · Dernière synchro ${when}${remoteSuffix}`);
+  const remoteSuffix = en
+    ? (rState === 'offline'
+      ? ' · Remote offline'
+      : (rState === 'unauthorized' ? ' · Remote access revoked' : (rState === 'synced' ? ' · Remote synced' : '')))
+    : (rState === 'offline'
+      ? ' · Distant hors ligne'
+      : (rState === 'unauthorized' ? ' · Accès à distance révoqué' : (rState === 'synced' ? ' · Distant synchronisé' : '')));
+  text('vault-storage-meta', en
+    ? `${s.adapterLabel ?? activeVault.adapter?.label ?? 'Folder'} · Revision ${s.revision ?? 0} · ${s.cases ?? 0} consultation(s) · ${s.followUps ?? 0} follow-up(s) · Last sync ${when}${remoteSuffix}`
+    : `${s.adapterLabel ?? activeVault.adapter?.label ?? 'Dossier'} · Révision ${s.revision ?? 0} · ${s.cases ?? 0} consultation(s) · ${s.followUps ?? 0} suivi(s) · Dernière synchro ${when}${remoteSuffix}`);
 }
 
 let syncPillDelayTimer = null;
 
 function updateVaultSyncUi(status) {
+  lastVaultSyncStatus = status ?? lastVaultSyncStatus;
   const pill = $('vault-sync-pill');
   const syncText = $('vault-sync-text');
   if (!pill || !syncText) return;
+  const en = isDashEn();
   if (syncPillDelayTimer) {
     globalThis.clearTimeout?.(syncPillDelayTimer);
     syncPillDelayTimer = null;
@@ -6568,12 +6758,12 @@ function updateVaultSyncUi(status) {
         if (!p || !t) return;
         p.classList?.remove('is-synced', 'is-syncing', 'is-offline');
         p.classList?.add('is-syncing');
-        t.textContent = 'Synchronisation…';
+        t.textContent = isDashEn() ? 'Syncing…' : 'Synchronisation…';
       }, 500) ?? null;
     } else {
       pill.classList?.remove('is-synced', 'is-syncing', 'is-offline');
       pill.classList?.add('is-syncing');
-      syncText.textContent = 'Synchronisation…';
+      syncText.textContent = en ? 'Syncing…' : 'Synchronisation…';
     }
     renderVaultStorageMeta(status);
     return;
@@ -6581,10 +6771,10 @@ function updateVaultSyncUi(status) {
   pill.classList?.remove('is-synced', 'is-syncing', 'is-offline');
   if (status?.state === 'offline' || status?.state === 'error') {
     pill.classList?.add('is-offline');
-    syncText.textContent = 'Synchronisation interrompue';
+    syncText.textContent = en ? 'Sync paused' : 'Synchronisation interrompue';
   } else {
     pill.classList?.add('is-synced');
-    syncText.textContent = 'Synchronisé';
+    syncText.textContent = en ? 'Synced' : 'Synchronisé';
   }
   renderVaultStorageMeta(status);
 }
@@ -7853,12 +8043,17 @@ function renderSettingsStats() {
       if (Object.hasOwn(counts, category)) counts[category] += 1;
     }
     breakdown.replaceChildren();
-    for (const [key, label] of [
+    for (const [key, label] of (isDashEn() ? [
+      ['consultation', 'Consultation'],
+      ['nouveau-dossier', 'New file'],
+      ['voyage', 'Travel health'],
+      ['cou', 'EC'],
+    ] : [
       ['consultation', 'Consultation'],
       ['nouveau-dossier', 'Nouveau dossier'],
       ['voyage', 'Santé voyage'],
       ['cou', 'COU'],
-    ]) {
+    ])) {
       const row = el('li', 'stat-category-row');
       row.append(el('span', 'stat-category-label', `${label} : `), el('strong', 'stat-category-count', String(counts[key])));
       breakdown.append(row);
@@ -7870,6 +8065,10 @@ function setQrStudioTemplate(template) {
   qrStudioTemplate = QR_STUDIO_TEMPLATES.some((item) => item.id === template) ? template : 'poster-full';
   for (const button of document.querySelectorAll?.('#settings-qr-studio button[data-qr-template]') ?? []) {
     const active = button.dataset.qrTemplate === qrStudioTemplate;
+    const tpl = QR_STUDIO_TEMPLATES.find((item) => item.id === button.dataset.qrTemplate);
+    if (tpl && button.classList?.contains('qr-studio-template-btn')) {
+      button.textContent = en ? tpl.en : tpl.fr;
+    }
     button.setAttribute?.('aria-checked', String(active));
     button.classList?.toggle?.('is-selected', active);
   }
@@ -7919,6 +8118,10 @@ async function renderSettingsQrStudio() {
   }
   for (const button of document.querySelectorAll?.('#settings-qr-studio button[data-qr-template]') ?? []) {
     const active = button.dataset.qrTemplate === qrStudioTemplate;
+    const tpl = QR_STUDIO_TEMPLATES.find((item) => item.id === button.dataset.qrTemplate);
+    if (tpl && button.classList?.contains('qr-studio-template-btn')) {
+      button.textContent = en ? tpl.en : tpl.fr;
+    }
     button.setAttribute?.('aria-checked', String(active));
     button.classList?.toggle?.('is-selected', active);
     if (button.dataset.qrStudioBound) continue;
@@ -9639,6 +9842,11 @@ function bindDashboardOnce() {
   const loadAssistedAiQuestions = async () => {
     const assistedDlg = $('assisted-dialog');
     if (assistedDlg && !assistedDlg.open && !assistedDlg.hasAttribute?.('open')) return;
+    if (isAiDisabled()) {
+      if ($('assisted-ai-wrap')) $('assisted-ai-wrap').hidden = true;
+      text('assisted-ai-status', '');
+      return;
+    }
     if (typeof fetch !== 'function' && typeof handoffFetch !== 'function') return;
     const motif = ($('assisted-reason')?.value ?? '').trim();
     const intent = $('assisted-intent')?.value || 'consultation';
@@ -10040,6 +10248,17 @@ function bindDashboardOnce() {
   });
 
   // Nouveau suivi (sidebar)
+  const resetQuickFollowUpForm = () => {
+    for (const id of ['quick-ramq', 'quick-rx', 'quick-patient-name', 'quick-phone', 'quick-notes', 'quick-ai-note']) {
+      if ($(id)) $(id).value = '';
+    }
+    for (const id of ['quick-ramq', 'quick-rx', 'quick-patient-name', 'quick-phone', 'quick-date']) {
+      markTableauFieldInvalid($(id), false);
+    }
+    setUrgentToggle('quick-urgent-toggle', 'quick-urgency', 'non-urgent');
+    renderQuickAiItems([]);
+    selectedSlotStartsAt = 0;
+  };
   $('quick-date')?.addEventListener('change', () => {
     const val = ($('quick-date').value ?? '').trim();
     markTableauFieldInvalid($('quick-date'), false);
@@ -10048,75 +10267,75 @@ function bindDashboardOnce() {
     populateSlotSelect('quick-time', val || selectedDay, 0);
   });
   $('quick-ai-fill-btn')?.addEventListener('click', async () => {
+    const en = isDashEn();
     const btn = $('quick-ai-fill-btn');
     const noteText = $('quick-ai-note')?.value.trim() ?? '';
-    if (!noteText) return text('quick-message', 'Décrivez le suivi souhaité pour l’IA.');
+    if (!noteText) {
+      return text('quick-message', en ? 'Describe the desired follow-up for AI.' : 'Décrivez le suivi souhaité pour l’IA.');
+    }
     if (btn) btn.disabled = true;
-    text('quick-message', 'Génération du suivi…');
+    text('quick-message', en ? 'Generating follow-up…' : 'Génération du suivi…');
     try {
       const items = await requestQuickAiFollowUpPlan(noteText);
-      if (!items.length) return text('quick-message', 'Aucun suivi généré — précisez la demande.');
+      if (!items.length) {
+        return text('quick-message', en ? 'No follow-up generated — clarify your request.' : 'Aucun suivi généré — précisez la demande.');
+      }
       renderQuickAiItems(items);
       const first = items[0];
       if ($('quick-date')) $('quick-date').value = addIsoDays(dayKey(new Date()), first.firstDueInDays || 0);
-      if ($('quick-interval')) $('quick-interval').value = String(first.intervalDays || 14);
-      if ($('quick-count')) $('quick-count').value = String(first.plannedCount || 1);
       if ($('quick-notes') && first.note) $('quick-notes').value = first.note;
       if (quickIdentityReady()) {
         const saved = await createQuickFollowUpItems(items);
-        if (!saved) return text('quick-message', 'Planification impossible.');
+        if (!saved) return text('quick-message', en ? 'Unable to schedule follow-up.' : 'Planification impossible.');
         pendingQuickAiItems = [];
-        for (const id of ['quick-ramq', 'quick-rx', 'quick-first-name', 'quick-last-name', 'quick-phone', 'quick-initials', 'quick-notes', 'quick-ai-note']) {
-          if ($(id)) $(id).value = '';
-        }
-        if ($('quick-count')) $('quick-count').value = '1';
-        setUrgentToggle('quick-urgent-toggle', 'quick-urgency', 'non-urgent');
-        renderQuickAiItems([]);
-        selectedSlotStartsAt = 0;
+        resetQuickFollowUpForm();
         await refreshAll();
-        text('quick-message', 'Suivi(s) généré(s) et planifié(s) dans l’horaire.');
+        text('quick-message', en ? 'Follow-up(s) generated and scheduled.' : 'Suivi(s) généré(s) et planifié(s) dans l’horaire.');
       } else {
         pendingQuickAiItems = items;
         ($('quick-rx') ?? $('quick-ramq'))?.focus?.();
-        text('quick-message', 'Suivi généré par l’IA — entrez un numéro Rx # ou une RAMQ puis cliquez sur Planifier.');
+        text('quick-message', en
+          ? 'AI follow-up ready — enter an Rx # or RAMQ then click Schedule follow-up.'
+          : 'Suivi généré par l’IA — entrez un numéro Rx # ou une RAMQ puis cliquez sur Planifier.');
       }
     } finally {
       if (btn) btn.disabled = false;
     }
   });
   onClick('quick-save', async () => {
+    const en = isDashEn();
     const { firstName, lastName, phone, ramq, rxNumber } = quickFollowUpIdentity();
     if (!quickIdentityReady()) {
-      markTableauFieldInvalid($('quick-ramq'), true);
-      markTableauFieldInvalid($('quick-rx'), true);
-      markTableauFieldInvalid($('quick-phone'), Boolean(firstName || lastName) && !phone);
+      const missingLastOnly = Boolean(firstName && !lastName && ramq.length < 4 && !rxNumber);
+      markTableauFieldInvalid($('quick-ramq'), !missingLastOnly);
+      markTableauFieldInvalid($('quick-rx'), !missingLastOnly);
+      markTableauFieldInvalid($('quick-patient-name'), missingLastOnly);
+      markTableauFieldInvalid($('quick-phone'), Boolean(firstName && lastName) && !phone);
+      if (missingLastOnly) {
+        $('quick-patient-name')?.focus?.();
+        return text('quick-message', en ? 'Enter first and last name (or an Rx # / RAMQ).' : 'Entrez le prénom et le nom (ou un numéro Rx # / RAMQ).');
+      }
       ($('quick-rx') ?? $('quick-ramq'))?.focus?.();
-      return text('quick-message', 'Entrez un numéro Rx # ou une RAMQ.');
+      return text('quick-message', en ? 'Enter an Rx # or RAMQ (or full name + phone).' : 'Entrez un numéro Rx # ou une RAMQ.');
     }
-    markTableauFieldInvalid($('quick-ramq'), false);
-    markTableauFieldInvalid($('quick-rx'), false);
-    markTableauFieldInvalid($('quick-phone'), false);
+    for (const id of ['quick-ramq', 'quick-rx', 'quick-patient-name', 'quick-phone']) {
+      markTableauFieldInvalid($(id), false);
+    }
     if (pendingQuickAiItems.length) {
       const items = pendingQuickAiItems.slice();
       const saved = await createQuickFollowUpItems(items);
-      if (!saved) return text('quick-message', 'Planification impossible.');
+      if (!saved) return text('quick-message', en ? 'Unable to schedule follow-up.' : 'Planification impossible.');
       pendingQuickAiItems = [];
-      for (const id of ['quick-ramq', 'quick-rx', 'quick-first-name', 'quick-last-name', 'quick-phone', 'quick-initials', 'quick-notes', 'quick-ai-note']) {
-        if ($(id)) $(id).value = '';
-      }
-      if ($('quick-count')) $('quick-count').value = '1';
-      setUrgentToggle('quick-urgent-toggle', 'quick-urgency', 'non-urgent');
-      renderQuickAiItems([]);
-      selectedSlotStartsAt = 0;
+      resetQuickFollowUpForm();
       await refreshAll();
-      text('quick-message', `Suivi(s) planifié(s) — ${items.length} item(s) IA.`);
+      text('quick-message', en ? `Follow-up(s) scheduled — ${items.length} AI item(s).` : `Suivi(s) planifié(s) — ${items.length} item(s) IA.`);
       return;
     }
     const day = $('quick-date')?.value || selectedDay;
     if (!validIsoDate(day)) {
       markTableauFieldInvalid($('quick-date'), true);
       $('quick-date')?.focus?.();
-      return text('quick-message', 'Date invalide (AAAA-MM-JJ).');
+      return text('quick-message', en ? 'Invalid date (YYYY-MM-DD).' : 'Date invalide (AAAA-MM-JJ).');
     }
     markTableauFieldInvalid($('quick-date'), false);
     const rawTime = $('quick-time')?.value;
@@ -10129,24 +10348,17 @@ function bindDashboardOnce() {
       actType: $('quick-act-type')?.value || 'suivi-clinique',
       urgency: $('quick-urgency')?.value === 'urgent' ? 'urgent' : 'non-urgent',
       firstDueOn: day,
-      intervalDays: Number($('quick-interval')?.value || 14),
-      plannedCount: Number($('quick-count')?.value || 1),
-      initials: $('quick-initials')?.value.trim() || undefined,
+      intervalDays: 14,
+      plannedCount: 1,
       note: $('quick-notes')?.value.trim() || undefined,
       appointmentAt: rawTime ? Number(rawTime) : null,
     });
-    if (!reply?.ok) return text('quick-message', 'Planification impossible.');
-    for (const id of ['quick-ramq', 'quick-rx', 'quick-first-name', 'quick-last-name', 'quick-phone', 'quick-initials', 'quick-notes', 'quick-ai-note']) {
-      if ($(id)) $(id).value = '';
-    }
-    if ($('quick-count')) $('quick-count').value = '1';
-    setUrgentToggle('quick-urgent-toggle', 'quick-urgency', 'non-urgent');
-    renderQuickAiItems([]);
-    selectedSlotStartsAt = 0;
+    if (!reply?.ok) return text('quick-message', en ? 'Unable to schedule follow-up.' : 'Planification impossible.');
+    resetQuickFollowUpForm();
     selectedDay = day;
     if ($('staff-date')) $('staff-date').value = day;
     await refreshAll();
-    text('quick-message', 'Suivi(s) planifié(s).');
+    text('quick-message', en ? 'Follow-up(s) scheduled.' : 'Suivi(s) planifié(s).');
   });
 
   const resetSuivisImportUi = () => {
@@ -10706,24 +10918,25 @@ function bindDashboardOnce() {
   });
 
   onClick('hours-save', async () => {
+    const en = isDashEn();
     const days = {};
     for (const { key } of WEEK_DAYS) {
       const open = Boolean(document.querySelector(`[data-hours-day="${key}"]`)?.checked);
       const start = document.querySelector(`[data-hours-start="${key}"]`)?.value || '09:00';
       const end = document.querySelector(`[data-hours-end="${key}"]`)?.value || '18:00';
       if (open && start >= end) {
-        return text('hours-message', 'L’heure de fermeture doit être postérieure à l’heure d’ouverture.');
+        return text('hours-message', en ? 'Closing time must be after opening time.' : 'L’heure de fermeture doit être postérieure à l’heure d’ouverture.');
       }
       days[key] = { open, start, end };
     }
     const slotMinutes = Number($('hours-slot-minutes')?.value || 30);
     const reply = await api('pharmacy-hours', { openingHours: { slotMinutes, days } });
-    if (!reply?.ok) return text('hours-message', 'Impossible d’enregistrer les heures.');
+    if (!reply?.ok) return text('hours-message', en ? 'Unable to save opening hours.' : 'Impossible d’enregistrer les heures.');
     openingHours = reply.openingHours;
     renderOpeningHours();
     renderSchedule();
     populateSlotSelect('quick-time', $('quick-date')?.value || selectedDay, selectedSlotStartsAt);
-    text('hours-message', 'Heures d’ouverture enregistrées.');
+    text('hours-message', en ? 'Opening hours saved.' : 'Heures d’ouverture enregistrées.');
   });
 
   // Vault storage, backups, restore, passphrase & kiosk settings
@@ -10738,10 +10951,11 @@ function bindDashboardOnce() {
   $('vault-sync-refresh')?.addEventListener('click', async () => {
     const btn = $('vault-sync-refresh');
     if (!activeVault || btn?.disabled) return;
-    const prevText = btn?.textContent || 'Actualiser';
+    const en = isDashEn();
+    const prevText = btn?.textContent || (en ? 'Refresh' : 'Actualiser');
     if (btn) {
       btn.disabled = true;
-      btn.textContent = 'Actualisation…';
+      btn.textContent = en ? 'Refreshing…' : 'Actualisation…';
     }
     try {
       await activeVault.syncNow({ forceCloud: true });
@@ -10749,7 +10963,7 @@ function bindDashboardOnce() {
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = prevText;
+        btn.textContent = isDashEn() ? 'Refresh' : prevText;
       }
     }
   });
@@ -11814,6 +12028,7 @@ function bindDashboardOnce() {
 
   $('ai-mode-vertex')?.addEventListener('click', () => setAiModeSelection(AI_MODE_VERTEX));
   $('ai-mode-self-hosted')?.addEventListener('click', () => setAiModeSelection(AI_MODE_SELF_HOSTED));
+  $('ai-mode-disabled')?.addEventListener('click', () => setAiModeSelection(AI_MODE_DISABLED));
   $('ai-self-hosted-url')?.addEventListener('input', () => updateSelfHostedEndpointUi());
   $('ai-self-hosted-model')?.addEventListener('input', () => updateSelfHostedEndpointUi());
   $('ai-self-hosted-dpa-check')?.addEventListener('change', () => updateSelfHostedEndpointUi());
@@ -11843,7 +12058,13 @@ function bindDashboardOnce() {
     text('ai-settings-message', 'Configuration réinitialisée à l’IA gérée au Canada (AWS Bedrock · repli Vertex AI Montréal).');
   });
   $('ai-test-btn')?.addEventListener('click', async () => {
-    text('ai-settings-message', 'Test de connexion IA en cours…');
+    const en = isDashEn();
+    if (getSelectedAiMode() === AI_MODE_DISABLED) {
+      return text('ai-settings-message', en
+        ? 'External AI disabled — local clinical protocols available offline without network calls.'
+        : 'IA externe désactivée — protocoles cliniques locaux disponibles hors ligne sans appel réseau.');
+    }
+    text('ai-settings-message', en ? 'Testing AI connection…' : 'Test de connexion IA en cours…');
     if (getSelectedAiMode() === AI_MODE_SELF_HOSTED) {
       await testSelfHostedFromSettings();
       return text('ai-settings-message', 'Test du serveur local exécuté depuis ce navigateur.');

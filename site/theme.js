@@ -150,6 +150,7 @@
       ['footer a[href="/conditions.html"]', 'Terms'],
       ['footer a[href="/professionnel.html"]', 'Pharmacist space'],
       ['footer a[href^="/don"]', 'Donate'],
+      ['footer a[href^="/commentaires"]', 'Feedback'],
       ['footer [data-i18n="footerRprpTitle"]', 'Privacy Officer (RPRP) — Pharmacist'],
       ['footer a[href$="adoption-loi25-pharmacie.md"]', 'Law 25 — pharmacy adoption sheet'],
       ['footer a[href$="vendor-efvp-checklist.md"]', 'EFVP checklist'],

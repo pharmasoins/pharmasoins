@@ -6,6 +6,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const FILES = [
   'server.mjs',
+  'mcp-auth-store.mjs',
+  'mcp-submissions.mjs',
+  'mcp-oauth.mjs',
+  'scripts/mcp-keys.mjs',
   'scripts/stage.mjs',
   'scripts/curate.mjs',
   'scripts/publish-eligible.mjs',
@@ -65,8 +69,11 @@ const FILES = [
   'site/site-lang.js',
   'site/date-input.js',
   'site/don.js',
+  'site/commentaires.js',
+  'clinical/shared/feedback-schema.mjs',
   'functions/api/donate/checkout.js',
   'functions/api/email-receipt.js',
+  'functions/api/feedback.js',
   'clinical/workflow.mjs',
   'clinical/invitation.mjs',
   'clinical/invitation-api.mjs',
@@ -135,6 +142,12 @@ const FILES = [
   'functions/mcp.js',
   'functions/status.js',
   'functions/relay/v1/[[path]].js',
+  'functions/.well-known/oauth-protected-resource.js',
+  'functions/.well-known/oauth-protected-resource/mcp.js',
+  'functions/.well-known/oauth-authorization-server.js',
+  'functions/.well-known/openid-configuration.js',
+  'functions/oauth/[[path]].js',
+  'cloudflare/worker/mcp-oauth-proxy.mjs',
   'relay/registration-core.mjs',
   'cloudflare/worker/util.mjs',
   'cloudflare/worker/terms.mjs',
@@ -174,6 +187,8 @@ const FILES = [
   'clinical/shared/drug-references.mjs',
   'clinical/shared/travel-destinations.mjs',
   'clinical/shared/piq-vaccines.mjs',
+  'clinical/shared/practice-notes.mjs',
+  'scripts/add-practice-note.mjs',
   'scripts/validate-protocols.mjs',
   'scripts/audit-billing.mjs',
   'scripts/audit-activities.mjs',
@@ -231,19 +246,27 @@ const FILES = [
   'cloudflare/worker/usage-metrics.mjs',
   'functions/api/remote-vault/[[path]].js',
   'scripts/setup-remote-vault-cloudflare.mjs',
+  'scripts/sync-releases.mjs',
   'scripts/usage-report.mjs',
   'scripts/check.mjs',
 ];
 
+import { checkAllReleases } from './sync-releases.mjs';
+
 /**
  * Run `node --check` on every repository JS/MJS entry point without exceeding
- * Windows cmd.exe command-line length limits.
+ * Windows cmd.exe command-line length limits, then verify bilingual release notes.
  */
 function runSyntaxChecks() {
   for (const file of FILES) {
     execFileSync(process.execPath, ['--check', path.join(ROOT, file)], { stdio: 'inherit' });
   }
-  console.log(`check: ${FILES.length} files OK`);
+  const releases = checkAllReleases();
+  if (!releases.ok) {
+    for (const issue of releases.issues) console.error(`release-check: ${issue}`);
+    process.exit(1);
+  }
+  console.log(`check: ${FILES.length} files OK (${releases.files.length} bilingual release notes OK)`);
 }
 
 runSyntaxChecks();

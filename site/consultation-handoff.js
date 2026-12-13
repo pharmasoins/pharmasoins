@@ -59,7 +59,12 @@ function publicStatusResumeUrl(receipt) {
 }
 function formatHandoffPin(raw) {
   const value = String(raw ?? '').trim();
-  const words = value.toLowerCase().split(/[\s-]+/).filter(Boolean);
+  const words = value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(/[\s\u2010-\u2015-]+/)
+    .filter(Boolean);
   if (words.length >= 2 && words.length <= 8 && words.every((word) => /^[a-z]{3,12}$/.test(word))) {
     return words.join('-');
   }

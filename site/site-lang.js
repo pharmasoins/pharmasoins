@@ -20,6 +20,7 @@ export const SITE_PAGE_EN = Object.freeze({
     footerTerms: 'Terms',
     footerGithub: 'GitHub',
     footerDonate: 'Donate',
+    footerFeedback: 'Feedback',
     footerRprpTitle: 'Privacy Officer (RPRP) — Pharmacist',
     footerRprpLaw25: 'Law 25 — pharmacy adoption sheet',
     footerRprpEfvp: 'EFVP checklist',
@@ -236,20 +237,76 @@ export const SITE_PAGE_EN = Object.freeze({
     tabs: {
       schedule: 'Schedule',
       cases: 'Consultations',
+      vaccination: 'Vaccination',
+      patients: 'Patients',
       claim: 'Add a consultation request',
       history: 'History',
+      tools: 'More tools',
       settings: 'Settings',
     },
+    settingsTabs: {
+      pharmacy: 'Pharmacy',
+      hours: 'Schedule',
+      accueil: 'Reception & QR',
+      ai: 'Clinical AI',
+      storage: 'Folder & backups',
+      import: 'Import',
+      stats: 'Statistics',
+    },
     signOut: 'Sign out',
-    scheduleEyebrow: 'Appointments · Consultations',
+    toolboxOpen: 'Toolbox',
+    lock: 'Lock',
+    refreshBtn: 'Refresh',
+    refreshTitle: 'Refresh requests now',
     scheduleTitle: 'Schedule',
     claimHeading: 'Add a consultation request',
     qrPrintOpen: 'QR code / Send link',
+    scanPatientQr: 'Scan patient QR',
     assistedOpen: 'Assisted mode',
     today: 'Today',
     searchLabel: 'Search',
     allDatesLabel: 'All dates',
     statusLabel: 'Status',
+    weekdays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
+    filterStatus: {
+      all: 'All',
+      received: 'Pending',
+      callback: 'Scheduled',
+      done: 'Completed',
+      cancelled: 'Cancelled',
+    },
+    filterApproach: {
+      all: 'All',
+      counter: 'Counter',
+      phone: 'Phone',
+      assisted: 'Assisted',
+      tablet: 'Tablet',
+      web: 'Online',
+    },
+    filterUrgency: {
+      all: 'All',
+      urgent: 'Urgent only',
+      followup: 'Follow-ups only',
+      overdue: 'Overdue follow-ups',
+      'missing-ramq': 'Follow-ups without RAMQ',
+    },
+    filterSort: {
+      time: 'Time',
+      urgency: 'Urgency',
+    },
+    priorityLanes: {
+      'onsite-urgent': 'Walk-in / Urgent',
+      'phone-callback': 'Phone callback',
+      followup: 'Scheduled follow-up',
+      completed: 'Completed',
+    },
+    quickTitle: 'New follow-up',
+    quickNameLabel: 'Full name',
+    quickNamePlaceholder: 'First Last',
+    quickAiLabel: 'Free-text follow-up (AI)',
+    quickAiPlaceholder: 'e.g. BP follow-up monthly x2 and blood test in 8 weeks',
+    quickAiBtn: 'Generate & schedule (AI)',
+    quickSaveBtn: 'Schedule follow-up',
   },
   conditions: {
     pageTitle: 'Pharmacy participation terms — Pharmasoins',
@@ -338,6 +395,34 @@ function setAttr(el, attr, enVal, lang) {
   if (target !== null && target !== undefined) el.setAttribute(attr, target);
 }
 
+function setPlaceholder(el, enVal, lang) {
+  setAttr(el, 'placeholder', enVal, lang);
+}
+
+function setCheckLabelText(inputEl, enText, lang) {
+  const label = inputEl?.closest?.('label');
+  if (!label || enText === undefined) return;
+  const targetNode = Array.from(label.childNodes).find((n) => n.nodeType === 3 && n.nodeValue.trim());
+  if (!targetNode) return;
+  if (!frTextCache.has(label)) frTextCache.set(label, targetNode.nodeValue);
+  targetNode.nodeValue = lang === 'en' ? ` ${enText}` : frTextCache.get(label);
+}
+
+function setLeadingTextNode(el, enText, lang, suffix = ' ') {
+  if (!el || enText === undefined) return;
+  const firstText = [...el.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim());
+  if (!firstText) return;
+  if (!frTextCache.has(el)) frTextCache.set(el, firstText.nodeValue.trim());
+  firstText.nodeValue = `${lang === 'en' ? enText : frTextCache.get(el)}${suffix}`;
+}
+
+function setSelectOptions(selectEl, map, lang) {
+  if (!selectEl || !map) return;
+  for (const opt of selectEl.options ?? []) {
+    if (Object.hasOwn(map, opt.value)) setText(opt, map[opt.value], lang);
+  }
+}
+
 function setRichNodes(el, buildEnNodes, lang) {
   if (!el || typeof buildEnNodes !== 'function') return;
   if (!frNodesCache.has(el)) {
@@ -379,6 +464,7 @@ function applySharedChrome(lang) {
     ['header nav a[href="/documents.html"]', s.navDocs],
     ['header nav a[href="/faq.html"]', s.navFaq],
     ['header nav a[href="/don.html"]', s.navDonate],
+    ['header nav a[href^="/commentaires"]', s.footerFeedback],
     ['header nav a[href="/inscription"]', SITE_PAGE_EN.connexion.register],
     ['header nav a[href="/connexion"]', SITE_PAGE_EN.professionnel.signIn],
     ['footer a[href="/"]', s.navHome],
@@ -390,6 +476,7 @@ function applySharedChrome(lang) {
     ['footer a[href="/conditions.html"]', s.footerTerms],
     ['footer a[href="https://github.com/pharmasoins/pharmasoins"]', s.footerGithub],
     ['footer a[href^="/don"]', s.footerDonate],
+    ['footer a[href^="/commentaires"]', s.footerFeedback],
   ]) {
     for (const el of document.querySelectorAll(sel)) setText(el, val, lang);
   }
@@ -612,33 +699,508 @@ function applyInscriptionPage(lang) {
 
 function applyTableauPage(lang) {
   const c = SITE_PAGE_EN.tableau;
+  const byId = (id) => document.getElementById(id);
+  const qs = (sel) => document.querySelector(sel);
+
   setDocTitle(c.pageTitle, lang);
-  setText(document.querySelector('main h1'), c.title, lang);
-  setText(document.getElementById('closed'), c.closed, lang);
-  setText(document.querySelector('#signin-link a'), c.signIn, lang);
+  setText(qs('main h1'), c.title, lang);
+  setText(byId('closed'), c.closed, lang);
+  setText(qs('#signin-link a'), c.signIn, lang);
   for (const btn of document.querySelectorAll('.view-tabs .tab')) {
     const key = btn.dataset.panel;
     if (!key || !c.tabs[key]) continue;
-    const badge = btn.querySelector('.tab-badge');
-    if (badge) {
-      const firstText = [...btn.childNodes].find((n) => n.nodeType === 3);
-      if (firstText) {
-        if (!frTextCache.has(btn)) frTextCache.set(btn, firstText.nodeValue.trim());
-        firstText.nodeValue = `${lang === 'en' ? c.tabs[key] : frTextCache.get(btn)} `;
-      }
-    } else {
-      setText(btn, c.tabs[key], lang);
+    if (btn.querySelector('.tab-badge')) setLeadingTextNode(btn, c.tabs[key], lang);
+    else setText(btn, c.tabs[key], lang);
+  }
+
+  for (const [id, val] of [
+    ['toolbox-open', c.toolboxOpen],
+    ['vault-lock', c.lock],
+    ['signout', c.signOut],
+    ['vault-sync-refresh', c.refreshBtn],
+    ['vault-pick-dir', 'Open my pharmacy folder'],
+    ['vault-reconnect-dir', 'Reopen my shared local folder'],
+    ['vault-copy-brave-flag', 'Copy brave://flags/#file-system-access-api'],
+    ['vault-gate-remote-link', 'Sign in remotely'],
+    ['vault-gate-restore-open', 'Restore a backup (.psbackup.enc)'],
+    ['vault-use-lan', 'Local pharmacy server (internal network)'],
+    ['vault-gate-restore-preview', 'Verify backup'],
+    ['vault-gate-restore-confirm', 'Restore and open dashboard'],
+    ['vault-gate-restore-cancel', 'Cancel'],
+    ['vault-create-submit', 'Create and open dashboard'],
+    ['vault-recovery-copy', 'Copy key'],
+    ['vault-recovery-print', 'Print recovery sheet'],
+    ['vault-recovery-continue', 'Open dashboard'],
+    ['vault-unlock-submit', 'Open dashboard'],
+    ['vault-try-test-mode', 'Open in test mode (this browser only)'],
+    ['vault-test-mode-switch', 'Connect my pharmacy folder'],
+    ['vault-reminder-export', 'Back up now'],
+    ['vault-reminder-settings', 'Configure backups'],
+    ['vault-reminder-dismiss', 'Later'],
+    ['incoming-toast-title', 'New request received'],
+    ['incoming-toast-open', 'Open'],
+    ['schedule-title', c.scheduleTitle],
+    ['date-today', c.today],
+    ['qr-print-open', c.qrPrintOpen],
+    ['schedule-claim-open', c.scanPatientQr],
+    ['assisted-open', c.assistedOpen],
+    ['quick-title', c.quickTitle],
+    ['quick-urgent-toggle', 'Urgent'],
+    ['quick-ai-fill-btn', c.quickAiBtn],
+    ['quick-save', c.quickSaveBtn],
+    ['cases-claim-open', '+ Add a consultation request'],
+    ['case-urgent-toggle', 'Urgent'],
+    ['case-refuse-btn', 'Decline'],
+    ['section-patient-form-title', 'Patient form'],
+    ['case-addenda-title', 'Dated addenda'],
+    ['section-tech-intake-title', 'Data collection · Tech / PTA'],
+    ['identity-alert', 'Identity to confirm (no address)'],
+    ['tech-complements-summary', 'Data collection (to complete)'],
+    ['collecte-tab-general', 'General data'],
+    ['tech-biometrics-summary', 'Biometrics (Weight / Height)'],
+    ['vital-add', 'Add'],
+    ['save-case-note', 'Add'],
+    ['tech-confirm-btn', 'Confirm Tech / PTA'],
+    ['section-pharmacist-eval-title', 'Pharmacist intervention'],
+    ['ai-panel-title', 'AI suggestion (pharmacist)'],
+    ['ai-analyze-btn', 'Regenerate'],
+    ['calc-scores-heading', 'Relevant clinical calculations'],
+    ['eval-ai-generate-btn', 'Generate note + summary (AI)'],
+    ['eval-tpl-replace', 'Replace'],
+    ['eval-tpl-append', 'Append'],
+    ['eval-tpl-cancel', 'Cancel'],
+    ['pharmacist-dictate-btn', 'Dictate'],
+    ['pharmacist-reanalyze-btn', 'Refresh AI'],
+    ['pharm-capture-browse', 'Upload image'],
+    ['intervention-ai-draft-btn', 'Refine summary (AI)'],
+    ['copy-patient-summary-btn', 'Copy summary'],
+    ['new-dossier-validate-btn', 'Validate without intervention'],
+    ['intervention-save-btn', 'Save'],
+    ['copy-local-btn', 'Copy note'],
+    ['copy-ai-btn', 'Copy (anonymous)'],
+    ['print-case-btn', 'Print'],
+    ['export-case-pdf-btn', 'Save as PDF'],
+    ['ai-preview-btn', 'De-identified preview'],
+    ['email-summary-btn', 'Patient email'],
+    ['ai-open-settings-btn', 'AI settings'],
+    ['section-followups-title', 'Follow-up'],
+    ['followup-ai-apply-btn', 'Schedule follow-up (AI)'],
+    ['no-followup-btn', 'No follow-up'],
+    ['case-fu-add', 'Schedule linked follow-up'],
+    ['progress-title', 'Progress'],
+    ['rail-toolbox-btn', 'Toolbox & references'],
+    ['rail-scroll-top-btn', '↑ Top'],
+    ['patients-panel-title', 'Patients'],
+    ['patient-dossier-close', 'Close'],
+    ['pharmacy-profile-title', 'Pharmacy information'],
+    ['profile-save', 'Save information'],
+    ['save-settings', 'Save preferences'],
+    ['opening-hours-title', 'Pharmacy opening hours'],
+    ['hours-save', 'Save opening hours'],
+    ['settings-posters-title', 'Posters & QR code'],
+    ['settings-qr-open', 'Pharmacy posters'],
+    ['vault-kiosk-title', 'Tablet / kiosk mode'],
+    ['kiosk-save', 'Save & generate pairing'],
+    ['kiosk-rotate-token', 'Regenerate kiosk token'],
+    ['kiosk-copy-link', 'Copy tablet link'],
+    ['settings-ai-title', 'Clinical artificial intelligence'],
+    ['ai-mode-vertex', 'Managed AI in Canada — AWS Bedrock (Vertex AI Montreal fallback)'],
+    ['ai-mode-self-hosted', 'Self-hosted local endpoint (Ollama / vLLM / llama.cpp)'],
+    ['ai-mode-disabled', 'External AI disabled (local clinical protocols only)'],
+    ['ai-self-hosted-test-btn', 'Test local server'],
+    ['ai-self-hosted-save', 'Save local server'],
+    ['ai-test-btn', 'Test engine'],
+    ['ai-save-btn', 'Save AI settings'],
+    ['ai-reset-btn', 'Reset to default'],
+    ['vault-storage-title', 'Shared folder & backups'],
+    ['vault-sync-now', 'Sync now'],
+    ['vault-compact-now', 'Compact snapshot'],
+    ['vault-migrate-folder', 'Link another shared folder'],
+    ['vault-backup-run-now', 'Back up now'],
+    ['vault-quick-export', 'Download backup (.psbackup.enc)'],
+    ['vault-cloud-pw-cta', 'Enable a password'],
+    ['vault-backup-pick-dir', 'Choose backup folder'],
+    ['vault-backup-reconnect-dir', 'Reauthorize folder'],
+    ['vault-backup-clear-dir', 'Disconnect folder'],
+    ['vault-checkpoint-now', 'Create checkpoint'],
+    ['vault-export-backup', 'Download with separate passphrase'],
+    ['vault-restore-preview', 'Verify backup'],
+    ['vault-restore-confirm', 'Restore this backup'],
+    ['vault-pw-change', 'Update password'],
+    ['vault-pw-disable-btn', 'Remove password'],
+    ['vault-remote-start', 'Send verification code'],
+    ['vault-remote-confirm', 'Confirm and enable remote access'],
+    ['vault-remote-sync-now', 'Sync with server'],
+    ['vault-remote-rotate-token', 'Regenerate sync token'],
+    ['vault-remote-disable', 'Disable remote access'],
+    ['vault-import-title', 'Import from Réclamacie'],
+    ['suivis-import-preview', 'Analyze file'],
+    ['suivis-import-confirm', 'Import to schedule'],
+    ['settings-stats-title', 'Pharmacy statistics'],
+    ['claim-heading', c.claimHeading],
+    ['claim-confirm', 'Add to my pharmacy'],
+    ['claim-scan-btn', 'Scan with camera'],
+    ['claim-scan-stop', 'Stop camera'],
+    ['settings-qr-studio-title', 'Printable waiting-room QR code'],
+    ['patient-qr-title', 'QR code — Patient form'],
+    ['patient-qr-cancel', 'Close'],
+    ['direct-link-send-title', 'Send direct link to patient'],
+    ['assisted-modal-title', 'Assisted mode'],
+    ['followup-edit-title', 'Edit follow-up'],
+    ['followup-edit-save', 'Save'],
+    ['followup-edit-complete', 'Mark completed'],
+    ['followup-edit-cancel-fu', 'Cancel this follow-up'],
+    ['followup-edit-close-btn', 'Close'],
+    ['followup-act-title', 'Handle follow-up'],
+    ['followup-act-complete', 'Save & complete'],
+    ['followup-act-save', 'Save'],
+    ['followup-act-postpone', 'Postpone +7 d'],
+    ['followup-act-cancel', 'Cancel this follow-up'],
+    ['followup-act-close-btn', 'Close'],
+    ['ai-preview-dialog-title', 'De-identified preview'],
+    ['ai-preview-copy-btn', 'Copy preview'],
+    ['toolbox-modal-title', 'Clinical toolbox (Quebec)'],
+  ]) {
+    setText(byId(id), val, lang);
+  }
+
+  for (const [id, val] of [
+    ['collecte-tab-vitals', 'Vital signs'],
+    ['collecte-tab-labs', 'Labs'],
+    ['rail-patient-link-btn', 'File & history'],
+  ]) {
+    setLeadingTextNode(byId(id), val, lang);
+  }
+
+  for (const [sel, val] of [
+    ['#vault-gate-header .eyebrow', 'Pharmacy space · No web account'],
+    ['#vault-gate-title', 'Open your pharmacy folder'],
+    ['#vault-gate-header .vault-gate-lead', 'Select the shared folder on your pharmacy server to access consultations and follow-ups.'],
+    ['.vault-mode-card-primary .vault-mode-badge', 'Recommended'],
+    ['.vault-mode-card-primary .vault-mode-card-head strong', 'Pharmacy workstations'],
+    ['.vault-mode-card-primary .vault-mode-desc', 'Share and sync records in real time across workstations with no installation.'],
+    ['#vault-reconnect-tip', 'Chrome / Edge / Brave tip: choose “Allow on every visit” when prompted so this workstation reopens directly.'],
+    ['.vault-mode-card-secondary .vault-mode-card-head strong', 'Remote access & recovery'],
+    ['.vault-mode-card-secondary .vault-mode-desc', 'Sign in remotely if your pharmacy enabled it, or restore a backup.'],
+    ['#vault-create-form h3', 'Create pharmacy space'],
+    ['#vault-create-form .hint', 'Type your pharmacy name or address to pre-fill name, phone, and address (all fields stay editable).'],
+    ['#vault-unlock-form h3', 'Open dashboard'],
+    ['#vault-unlock-hint', 'Enter the team password configured in Settings for this folder.'],
+    ['#vault-test-mode-details summary', 'Test mode only (no data saved on the pharmacy server)'],
+    ['#vault-gate-restore-panel h3', 'Restore records from a backup (.psbackup.enc)'],
+    ['#vault-recovery-panel h3', 'Recovery key (store securely)'],
+    ['#cases-panel .cases-title-row h2', 'Consultations'],
+    ['#section-patient-form .section-role-badge', 'Read-only'],
+    ['#section-tech-intake .section-role-badge', 'Tech / PTA'],
+    ['#section-pharmacist-eval .section-role-badge', 'Pharmacist'],
+    ['#section-followups .section-role-badge', 'Follow-up'],
+    ['#tech-ingest-block h5', 'Add data'],
+    ['#ai-attention-box h6', 'Key points'],
+    ['#ai-explainer-details summary span:first-child', 'AI reasoning'],
+    ['#followup-ai-box .followup-ai-head strong', 'Recommended follow-up'],
+    ['#case-fu-manual-details summary', 'Manual scheduling (date / interval)'],
+    ['#patients-panel .patients-head-title p', 'Indexed directory of patient records and consultations.'],
+    ['#patient-dossier-drawer h4', 'Consultations & follow-ups'],
+    ['#history-panel h2', 'History'],
+    ['#history-panel .dashboard-topbar p', 'All consultations and follow-ups for this pharmacy.'],
+    ['#settings-panel .settings-header h2', 'Settings'],
+    ['#pharmacy-profile-section .settings-card-eyebrow', 'Identification'],
+    ['#settings-save-footer h3', 'Intake preferences'],
+    ['#opening-hours-section .settings-card-eyebrow', 'Availability'],
+    ['#opening-hours-section > p.muted', 'Automatically defines available time slots for appointments.'],
+    ['#settings-posters-card .settings-card-eyebrow', 'Patient reception'],
+    ['#settings-posters-card .settings-posters-copy p', 'Patients scan this QR code: their forms arrive automatically (end-to-end encrypted) on your dashboard, with an offline backup QR code.'],
+    ['#vault-kiosk-section .settings-card-eyebrow', 'Counter & waiting room'],
+    ['#vault-kiosk-section > p.muted', 'Lets patients complete the form at the counter with direct delivery or a dedicated QR code for your pharmacy.'],
+    ['#settings-ai-section .settings-card-eyebrow', 'Engine & privacy'],
+    ['#ai-primary-card .ai-route-eyebrow', 'Primary engine'],
+    ['#ai-primary-details', 'AWS Bedrock · ca-central-1 (Montreal) / ca-west-1 (Calgary) · Verified Zero Data Retention (mode=none), logging off, HIPAA BAA, zero training.'],
+    ['#ai-fallback-card .ai-route-eyebrow', 'Automatic Canadian fallback'],
+    ['#ai-fallback-details', 'Google Cloud Vertex AI · northamerica-northeast1 (Montreal) · Stateless, BigQuery off, CDPA · Used only if Bedrock is unavailable (403/429/5xx/timeout).'],
+    ['#vault-storage-section .settings-card-eyebrow', 'Local storage'],
+    ['.vault-subcard-sync h4', 'Sync & shared folder'],
+    ['.vault-quick-export-card h4', 'Quick backup'],
+    ['#vault-autobackup-details .settings-accordion-title', 'Automatic backups & checkpoints'],
+    ['#vault-autobackup-details .settings-accordion-hint', 'Backup folder, frequency, retention, and reminder'],
+    ['#vault-export-passphrase-details .settings-accordion-title', 'Export with separate passphrase'],
+    ['#vault-export-passphrase-details .settings-accordion-hint', 'Protect a .psbackup.enc file with a dedicated password'],
+    ['#vault-restore-details .settings-accordion-title', 'Restore a backup or checkpoint'],
+    ['#vault-restore-details .settings-accordion-hint', 'A local checkpoint is created before each restore'],
+    ['#vault-password-details .settings-accordion-title', 'Team password & auto-lock'],
+    ['#vault-password-details .settings-accordion-hint', 'Opening password and inactivity timeout'],
+    ['#vault-remote-details .settings-accordion-title', 'Remote access (email + password)'],
+    ['#vault-remote-details .settings-accordion-hint', 'View and sync records outside the pharmacy (end-to-end encrypted)'],
+    ['#vault-import-suivis-details .settings-accordion-title', 'Import clinical follow-ups (Réclamacie JSON / CSV)'],
+    ['#vault-import-suivis-details .settings-accordion-hint', 'Encrypted local import — duplicates skipped automatically'],
+    ['#vault-import-section .settings-card-eyebrow', 'Local migration'],
+    ['#settings-stats-section .settings-card-eyebrow', 'Clinical activity'],
+    ['#claim-dialog .dashboard-topbar h2', 'Add request'],
+    ['#settings-qr-dialog .dashboard-topbar h2', 'Posters & QR code'],
+  ]) {
+    setText(qs(sel), val, lang);
+  }
+
+  for (const [forId, val] of [
+    ['vault-reconnect-secret', 'Team password'],
+    ['vault-create-name', 'Pharmacy name *'],
+    ['vault-create-phone', 'Phone'],
+    ['vault-create-address', 'Address'],
+    ['vault-create-passphrase', 'Team password (12+ chars) *'],
+    ['vault-create-confirm', 'Confirm password *'],
+    ['vault-unlock-secret', 'Pharmacy password'],
+    ['queue-search', c.searchLabel],
+    ['filter-status', c.statusLabel],
+    ['filter-approach', 'Approach'],
+    ['filter-urgency', 'Priority / Type'],
+    ['filter-sort', 'Sort by'],
+    ['quick-patient-name', c.quickNameLabel],
+    ['quick-phone', 'Phone'],
+    ['quick-ai-note', c.quickAiLabel],
+    ['quick-date', 'Date'],
+    ['quick-time', 'Available time'],
+    ['quick-notes', 'Note'],
+    ['case-search', c.searchLabel],
+    ['case-group', 'Filter'],
+    ['case-urgency-filter', 'Priority'],
+    ['case-sort', 'Sort by'],
+    ['tech-weight', 'Weight (kg or lb)'],
+    ['tech-height', 'Height (cm, ft/in, or in)'],
+    ['vital-sbp', 'SBP (mmHg)'],
+    ['vital-dbp', 'DBP (mmHg)'],
+    ['vital-pulse', 'Pulse'],
+    ['vital-glycemia', 'Glucose (mmol/L)'],
+    ['lab-search', 'Search'],
+    ['lab-date', 'Test date'],
+    ['case-note-input', 'Results (DSQ, labs, vitals) or clinical note'],
+    ['tech-initials', 'Tech / PTA initials'],
+    ['eval-assessment', 'Clinical note'],
+    ['pharmacist-clarification', 'Clinical details (DSQ, exam)'],
+    ['intervention-patient-summary', 'Simplified patient summary'],
+    ['eval-pharm-initials', 'Initials'],
+    ['case-fu-date', 'First date'],
+    ['case-fu-interval', 'Interval (days)'],
+    ['case-fu-count', 'Follow-ups count'],
+    ['case-fu-note', 'Note'],
+    ['patients-search', c.searchLabel],
+    ['patients-category-filter', 'Category'],
+    ['history-search', c.searchLabel],
+    ['profile-name', 'Pharmacy name *'],
+    ['profile-applicant', 'Pharmacist / lead name'],
+    ['profile-street', 'Street *'],
+    ['profile-city', 'City *'],
+    ['profile-province', 'Province *'],
+    ['profile-postal', 'Postal code *'],
+    ['profile-phone-input', 'Primary phone *'],
+    ['profile-fax', 'Fax'],
+    ['profile-email', 'Primary email'],
+    ['hours-slot-minutes', 'Time slot window'],
+    ['kiosk-transport', 'Tablet link mode'],
+    ['kiosk-lan-url', 'Local server URL (LAN)'],
+    ['ai-self-hosted-url', 'Base URL (OpenAI /v1 compatible)'],
+    ['ai-self-hosted-model', 'Model name'],
+    ['ai-self-hosted-key', 'Optional API key (session only)'],
+    ['ai-reasoning-select', 'Reasoning effort'],
+    ['ai-default-template-select', 'Default clinical note style'],
+    ['vault-backup-schedule', 'Automatic frequency'],
+    ['vault-backup-retention', 'Folder retention'],
+    ['vault-backup-remind-days', 'External copy reminder'],
+    ['vault-export-passphrase', 'Separate passphrase (12+ chars)'],
+    ['vault-restore-file', 'Backup file'],
+    ['vault-restore-passphrase', 'Password or PS-… key'],
+    ['vault-restore-mode', 'Restore mode'],
+    ['vault-idle-timeout', 'Auto-lock after inactivity'],
+    ['vault-pw-current', 'Current password (or PS-… key)'],
+    ['vault-pw-next', 'New password (12+ chars)'],
+    ['vault-remote-email', 'Remote login email *'],
+    ['vault-remote-password', 'Team password (12+ chars) *'],
+    ['vault-remote-code', '6-digit verification code'],
+    ['suivis-import-file', 'Réclamacie export file (.json or .csv)'],
+    ['claim-ref', 'Request code or QR content'],
+    ['claim-pin', 'Patient access code (offline QR)'],
+  ]) {
+    setText(qs(`label[for="${forId}"]`), val, lang);
+  }
+
+  for (const [id, val] of [
+    ['vault-reconnect-secret', 'Password configured for this folder'],
+    ['staff-date', 'YYYY-MM-DD'],
+    ['queue-search', 'Patient, RAMQ, reason, Rx…'],
+    ['quick-patient-name', c.quickNamePlaceholder],
+    ['quick-ai-note', c.quickAiPlaceholder],
+    ['quick-date', 'YYYY-MM-DD'],
+    ['case-search', 'Name, reason, symptom, product, RAMQ…'],
+    ['patients-search', 'Name, phone, RAMQ, PAT-… dossier'],
+    ['ai-self-hosted-key', 'Optional — cleared on lock'],
+    ['claim-ref', '64-char code, PSQ1:… or PSV1:…'],
+  ]) {
+    setPlaceholder(byId(id), val, lang);
+  }
+
+  for (const [id, val] of [
+    ['filter-all-dates', c.allDatesLabel],
+    ['callbacks', 'Accept callback requests'],
+    ['kiosk-enabled', 'Enable tablet / kiosk mode'],
+    ['kiosk-offline-only', 'Strict offline mode (no online encrypted relay — counter QR scan only)'],
+    ['ai-self-hosted-dpa-check', 'I confirm a Data Processing Agreement (DPA) and Law 25 EFVP cover this public HTTPS host.'],
+    ['suivis-import-pending-only', 'Import pending follow-ups only (skip completed)'],
+    ['vault-recovery-ack', 'I have noted or printed this recovery key.'],
+    ['pharm-capture-confirm', 'I confirm patient identifiers (name, DOB, RAMQ, address, phone) were cropped or masked on these screenshots.'],
+  ]) {
+    setCheckLabelText(byId(id), val, lang);
+  }
+
+  setRichNodes(qs('#settings-terms')?.closest?.('label')?.querySelector('span'), () => {
+    const link = makeLink('/conditions', 'participation terms');
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return [document.createTextNode('I accept the '), link, document.createTextNode('.')];
+  }, lang);
+
+  setRichNodes(byId('vault-create-law25-notice'), () => {
+    const lead = document.createElement('strong');
+    lead.textContent = 'Before using with real patients (Law 25 / LRSSS):';
+    const ext = (href, label) => Object.assign(makeLink(href, label), { target: '_blank', rel: 'noopener noreferrer' });
+    return [
+      lead,
+      document.createTextNode(' review '),
+      ext('https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md', 'Before using Pharmasoins'),
+      document.createTextNode(', the '),
+      ext('https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md', 'vendor EFVP inventory'),
+      document.createTextNode(' and the '),
+      ext('https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md', 'incident response guide'),
+      document.createTextNode('.'),
+    ];
+  }, lang);
+
+  setSelectOptions(byId('filter-status'), c.filterStatus, lang);
+  setSelectOptions(byId('filter-approach'), c.filterApproach, lang);
+  setSelectOptions(byId('filter-urgency'), c.filterUrgency, lang);
+  setSelectOptions(byId('filter-sort'), c.filterSort, lang);
+  setSelectOptions(byId('case-group'), { open: 'Open', closed: 'Closed', all: 'All' }, lang);
+  setSelectOptions(byId('case-urgency-filter'), { all: 'All', urgent: 'Urgent' }, lang);
+  setSelectOptions(byId('case-sort'), { urgency: 'Urgency', recent: 'Most recent', oldest: 'Oldest' }, lang);
+  setSelectOptions(byId('patients-category-filter'), {
+    all: 'All',
+    consultation: 'Consultation',
+    voyage: 'Travel health',
+    cou: 'EC',
+    'nouveau-dossier': 'New file',
+    vaccination: 'Vaccination',
+  }, lang);
+  setSelectOptions(byId('ai-reasoning-select'), {
+    auto: 'Adaptive (recommended)',
+    low: 'Fast (low)',
+    high: 'Deep (high)',
+  }, lang);
+  setSelectOptions(byId('vault-backup-schedule'), {
+    off: 'Disabled (manual only)',
+    'on-change': 'On every change (30 s)',
+    hourly: 'Every hour',
+    daily: 'Once per day (recommended)',
+    'on-lock': 'When dashboard locks',
+  }, lang);
+  setSelectOptions(byId('vault-backup-retention'), {
+    10: 'Last 10 backups',
+    30: 'Last 30 backups',
+    60: 'Last 60 backups',
+    90: 'Last 90 backups',
+  }, lang);
+  setSelectOptions(byId('vault-backup-remind-days'), {
+    0: 'No reminder',
+    3: 'After 3 days',
+    7: 'After 7 days',
+    14: 'After 14 days',
+    30: 'After 30 days',
+  }, lang);
+  setSelectOptions(byId('vault-restore-mode'), {
+    replace: 'Replace current records (full restore)',
+    merge: 'Merge with current records (lossless)',
+  }, lang);
+  setSelectOptions(byId('vault-idle-timeout'), {
+    0: 'Disabled (entire session — default)',
+    900000: '15 minutes (recommended on shared PC)',
+    1800000: '30 minutes',
+    3600000: '1 hour',
+    14400000: '4 hours',
+    43200000: '12 hours (full shift)',
+  }, lang);
+
+  for (const [lane, label] of Object.entries(c.priorityLanes)) {
+    for (const pill of document.querySelectorAll(`.priority-legend-pill[data-priority-lane="${lane}"]`)) {
+      setText(pill, label, lang);
     }
   }
-  setText(document.getElementById('signout'), c.signOut, lang);
-  setText(document.querySelector('#schedule-panel .eyebrow'), c.scheduleEyebrow, lang);
-  setText(document.getElementById('schedule-title'), c.scheduleTitle, lang);
-  setText(document.getElementById('claim-heading'), c.claimHeading, lang);
-  setText(document.getElementById('qr-print-open'), c.qrPrintOpen, lang);
-  setText(document.getElementById('assisted-open'), c.assistedOpen, lang);
-  setText(document.getElementById('date-today'), c.today, lang);
-  setText(document.querySelector('label[for="queue-search"]'), c.searchLabel, lang);
-  setText(document.querySelector('label[for="filter-status"]'), c.statusLabel, lang);
+  const weekdays = document.querySelectorAll('#month-calendar .month-weekdays span');
+  c.weekdays.forEach((day, idx) => setText(weekdays[idx], day, lang));
+
+  setAttr(byId('vault-sync-refresh'), 'title', c.refreshTitle, lang);
+  setAttr(byId('date-prev'), 'aria-label', 'Previous day', lang);
+  setAttr(byId('date-next'), 'aria-label', 'Next day', lang);
+  setAttr(byId('staff-date'), 'aria-label', 'Selected date', lang);
+  setAttr(byId('splitter'), 'aria-label', 'Resize New follow-up and calendar', lang);
+  setAttr(byId('month-prev'), 'aria-label', 'Previous month', lang);
+  setAttr(byId('month-next'), 'aria-label', 'Next month', lang);
+
+  for (const btn of document.querySelectorAll('#settings-tabs [data-settings-tab]')) {
+    const key = btn.dataset.settingsTab;
+    if (key && c.settingsTabs[key]) setText(btn, c.settingsTabs[key], lang);
+  }
+  const statLabels = [
+    'Open consultations',
+    'Completed',
+    'Urgent requests',
+    'Scheduled follow-ups',
+    'Average time',
+    'Breakdown by category',
+  ];
+  document.querySelectorAll('#settings-pane-stats .stat-kpi-label').forEach((node, idx) => {
+    setText(node, statLabels[idx], lang);
+  });
+
+  if (byId('vacc-btnStats')) {
+    for (const [sel, val] of [
+      ['#vaccination-panel .vacc-subbar-title h2', 'Vaccination clinic'],
+      ['#vaccination-panel .vacc-schedule-heading .eyebrow', 'APPOINTMENTS'],
+      ['#vacc-btnStats', 'Statistics'],
+      ['#vacc-btnSettings', 'Settings & backup'],
+      ['#vacc-btnShortcutInterests', 'Waitlist'],
+      ['#vacc-btnShortcutNew', '+ Appointment'],
+      ['#vacc-btnShortcutTop', '↑ Top'],
+      ['#vacc-btnNew', '+ New appointment'],
+      ['#vacc-btnToday', 'Today'],
+      ['#vacc-globalSearchTitle', 'All dates'],
+      ['label[for="vacc-search"]', c.searchLabel],
+    ]) {
+      setText(qs(sel), val, lang);
+    }
+    setLeadingTextNode(byId('vacc-btnOpenInterests'), 'Waitlist', lang);
+    setCheckLabelText(byId('vacc-searchAllDates'), c.allDatesLabel, lang);
+    setPlaceholder(byId('vacc-search'), 'Name, phone or RAMQ', lang);
+    for (const [selectId, labelText, opts] of [
+      ['vacc-statusFilter', 'Status', { '': 'All statuses' }],
+      ['vacc-vaccineFilter', 'Vaccine', { '': 'All vaccines', grippe: 'Flu', pneumonie: 'Pneumonia', zona: 'Shingles', zona_missing_second: 'Shingles (missing 2nd dose)', vrs: 'RSV · mRESVIA', other: 'Other' }],
+      ['vacc-ageFilter', 'Age', { '': 'All' }],
+    ]) {
+      const selEl = byId(selectId);
+      setText(selEl?.closest?.('label')?.querySelector('span'), labelText, lang);
+      setSelectOptions(selEl, opts, lang);
+    }
+  }
+
+  if (byId('tools-panel-title')) {
+    setText(byId('tools-panel-title'), 'More tools', lang);
+    setText(qs('#tools-panel .tools-header-bar p.muted'), 'Transfer form, clinical calculators, blister-pack calendar, and schedule — stored locally in your pharmacy folder.', lang);
+    setText(byId('tools-open-toolbox-btn'), 'Toolbox & references', lang);
+    for (const [id, val] of [
+      ['tools-tab-transfer', 'Transfer form'],
+      ['tools-tab-calculator', 'Clinical calculator'],
+      ['tools-tab-dispill', 'Blister-pack calendar (Dispill)'],
+      ['tools-tab-timesheet', 'Schedule'],
+      ['tools-transfer-save-requester', 'Save local details'],
+    ]) {
+      setText(byId(id), val, lang);
+    }
+  }
 }
 
 function applyConditionsPage(lang) {
@@ -688,6 +1250,9 @@ export function applySitePageLanguage(lang) {
 }
 
 if (typeof document !== 'undefined') {
+  if (typeof window !== 'undefined') {
+    window.pharmasoinsRefreshSiteLang = () => applySitePageLanguage(window.pharmasoinsSiteLang?.get?.() || 'fr');
+  }
   const initSiteLang = () => {
     const initial = window.pharmasoinsSiteLang?.get?.() || 'fr';
     if (initial === 'en') applySitePageLanguage('en');
