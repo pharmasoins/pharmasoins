@@ -60,20 +60,21 @@ npm run preview:8795  # prévisualisation locale (données synthétiques)
 - [ ] Fin de ligne LF et zéro espace superflue (`git diff --check` vide).
 - [ ] `npm run check` et les tests pertinents passent localement.
 
-## Notes de version (obligatoire depuis 2026-12-10)
+## Notes de version bilingues FR / EN (obligatoire depuis 2026-12-10)
 
-Toute mise en production sur `main` — version ou correctif — doit inclure une note de version.
+Toute mise en production sur `main` — version ou correctif — doit inclure une note de version **bilingue (français et anglais)**.
 
 1. Copier [`docs/releases/TEMPLATE.md`](docs/releases/TEMPLATE.md) vers `docs/releases/AAAA-MM-JJ.md`
    (ou `AAAA-MM-JJ-N.md` s’il y a plusieurs déploiements le même jour — toujours selon la date
    civile réelle au Québec, sans jamais incrémenter vers une date future).
-2. Remplir les commits, les changements visibles, les notes d’exploitation, les vérifications, les
-   limites connues et la procédure de rollback.
+2. Remplir **les deux sections `## Français` et `## English`** (résumé, changements visibles,
+   notes d’exploitation, limites connues), ainsi que les commits, les vérifications et le rollback.
 3. Ajouter le lien dans la section **Releases** de [`docs/README.md`](docs/README.md).
-4. Publier la même note dans une GitHub Release sur le commit déployé, par exemple
+4. Valider le format bilingue avec `node scripts/sync-releases.mjs --check-only` (et `npm run check`).
+5. Publier la même note bilingue dans une GitHub Release sur le commit déployé, par exemple
    `gh release create vAAAA.MM.JJ --target <sha> --notes-file docs/releases/AAAA-MM-JJ.md`
    (ou `vAAAA.MM.JJ.N` pour un déploiement supplémentaire le même jour).
-5. Vérifier le site en direct après le déploiement et consigner le résultat dans la note.
+6. Vérifier le site en direct après le déploiement et consigner le résultat dans la note.
 
 Ne jamais inclure de secret, de jeton, de donnée patient réelle ou de configuration locale dans une
 note de version.
