@@ -786,3 +786,133 @@ test('confidential OAuth clients (client_secret_post and client_secret_basic) is
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('multi-use invites seal codes securely on disk, reveal while uses remain, wipe on exhaustion/revocation, and handle legacy hash-only records', () => {
+  const dir = makeTempDir();
+  const authStorePath = path.join(dir, 'mcp-auth.json');
+  const store = createAuthStore({ storePath: authStorePath });
+
+  try {
+    // 1. Mint multi-use invite (maxUses: 3)
+    const { invite, code: inviteCode } = store.createInvite({
+      label: 'clinic-team',
+      role: 'reader',
+      maxUses: 3,
+      expiresIn: '7d',
+      tags: ['wave1'],
+    });
+    assert.equal(invite.remainingUses, 3);
+    assert.equal(invite.canReveal, true);
+    assert.equal('codeSealed' in invite, false);
+
+    // Key file exists and plaintext invite code is never written to mcp-auth.json
+    assert.equal(fs.existsSync(`${authStorePath}.key`), true);
+    const rawDiskInitial = fs.readFileSync(authStorePath, 'utf8');
+    assert.equal(rawDiskInitial.includes(inviteCode), false);
+
+    // listRecords & inspectRecord must never leak codeSealed
+    const listedInitial = store.listRecords({ type: 'invites' });
+    assert.equal(listedInitial.invites.length, 1);
+    assert.equal(listedInitial.invites[0].remainingUses, 3);
+    assert.equal(listedInitial.invites[0].canReveal, true);
+    assert.equal('codeSealed' in listedInitial.invites[0], false);
+
+    const inspectedInitial = store.inspectRecord(invite.id);
+    assert.equal(inspectedInitial.record.remainingUses, 3);
+    assert.equal(inspectedInitial.record.canReveal, true);
+    assert.equal('codeSealed' in inspectedInitial.record, false);
+
+    // 2. revealInviteCode returns exact code + records invite.reveal audit entry
+    const revealed0 = store.revealInviteCode(invite.id);
+    assert.equal(revealed0.code, inviteCode);
+    assert.equal(revealed0.remainingUses, 3);
+    assert.equal(revealed0.invite.uses, 0);
+    assert.equal('codeSealed' in revealed0.invite, false);
+    assert.ok(store.getAuditLog({ limit: 10 }).some((e) => e.action === 'invite.reveal' && e.targetId === invite.id));
+
+    // 3. Redeem once (1/3): invite remains active and revealable with 2 uses left
+    const r1 = store.redeemInvite({ code: inviteCode, mode: 'personal' });
+    assert.equal(r1.ok, true);
+    assert.equal(r1.invite.uses, 1);
+    assert.equal(r1.invite.remainingUses, 2);
+    assert.equal(r1.invite.canReveal, true);
+
+    const revealed1 = store.revealInviteCode(invite.id);
+    assert.equal(revealed1.code, inviteCode);
+    assert.equal(revealed1.remainingUses, 2);
+    assert.equal(revealed1.invite.uses, 1);
+
+    // Redeem second time using the revealed code (2/3)
+    const r2 = store.redeemInvite({ code: revealed1.code, mode: 'personal' });
+    assert.equal(r2.ok, true);
+    assert.equal(r2.invite.uses, 2);
+    assert.equal(r2.invite.remainingUses, 1);
+
+    // 4. Redeem third time (3/3): codeSealed wiped on disk and revealInviteCode refuses
+    const r3 = store.redeemInvite({ code: inviteCode, mode: 'personal' });
+    assert.equal(r3.ok, true);
+    assert.equal(r3.invite.uses, 3);
+    assert.equal(r3.invite.remainingUses, 0);
+    assert.equal(r3.invite.canReveal, false);
+
+    const diskExhausted = JSON.parse(fs.readFileSync(authStorePath, 'utf8'));
+    const rawExhaustedInv = diskExhausted.invites.find((i) => i.id === invite.id);
+    assert.equal(rawExhaustedInv.codeSealed, null);
+    assert.throws(() => store.revealInviteCode(invite.id), /no uses left \(3\/3\)/);
+
+    // 5. Revoking an active invite wipes codeSealed and blocks revealInviteCode
+    const toRevoke = store.createInvite({ label: 'temp-revoke', role: 'reader', maxUses: 2 });
+    assert.equal(store.revealInviteCode(toRevoke.invite.id).code, toRevoke.code);
+    const revoked = store.revokeTarget(toRevoke.invite.id, { reason: 'done' });
+    assert.equal(revoked.record.canReveal, false);
+    assert.equal(revoked.record.remainingUses, 0);
+    const diskRevoked = JSON.parse(fs.readFileSync(authStorePath, 'utf8'));
+    assert.equal(diskRevoked.invites.find((i) => i.id === toRevoke.invite.id).codeSealed, null);
+    assert.throws(() => store.revealInviteCode(toRevoke.invite.id), /revoked and has no remaining uses/);
+
+    // 6. Legacy hash-only invite (simulated by removing codeSealed after 1/4 redemption)
+    const legacy = store.createInvite({ label: 'legacy-clinic', role: 'contributor', maxUses: 4, tags: ['legacy'] });
+    assert.equal(store.redeemInvite({ code: legacy.code, mode: 'personal' }).ok, true);
+    const diskLegacy = JSON.parse(fs.readFileSync(authStorePath, 'utf8'));
+    const rawLegacyInv = diskLegacy.invites.find((i) => i.id === legacy.invite.id);
+    delete rawLegacyInv.codeSealed;
+    fs.writeFileSync(authStorePath, `${JSON.stringify(diskLegacy, null, 2)}\n`, 'utf8');
+
+    assert.throws(
+      () => store.revealInviteCode(legacy.invite.id),
+      new RegExp(`3/4 use\\(s\\) left.*rotate ${legacy.invite.id}`),
+    );
+
+    const listMix = store.listRevealableInvites();
+    const legacyEntry = listMix.items.find((x) => x.invite.id === legacy.invite.id);
+    assert.ok(legacyEntry);
+    assert.equal(legacyEntry.recoverable, false);
+    assert.equal(legacyEntry.code, null);
+    assert.equal(legacyEntry.remainingUses, 3);
+    assert.equal(legacyEntry.reason, 'legacy-hash-only');
+
+    // Rotating the partially-used legacy invite preserves uses=1/4 and seals the new code
+    const rotatedLegacy = store.rotateGrantToken(legacy.invite.id);
+    assert.equal(rotatedLegacy.kind, 'invite');
+    assert.equal(rotatedLegacy.invite.uses, 1);
+    assert.equal(rotatedLegacy.invite.maxUses, 4);
+    assert.equal(rotatedLegacy.invite.remainingUses, 3);
+    assert.equal(rotatedLegacy.invite.canReveal, true);
+    assert.notEqual(rotatedLegacy.code, legacy.code);
+
+    const revealedAfterRotate = store.revealInviteCode(legacy.invite.id);
+    assert.equal(revealedAfterRotate.code, rotatedLegacy.code);
+    assert.equal(revealedAfterRotate.remainingUses, 3);
+    assert.equal(store.redeemInvite({ code: revealedAfterRotate.code, mode: 'personal' }).ok, true);
+    assert.equal(store.revealInviteCode(legacy.invite.id).remainingUses, 2);
+
+    // 7. Personal token passed to revealInviteCode throws a clear error
+    const personal = store.createPersonalToken({ label: 'direct-bot', role: 'reader' });
+    assert.throws(
+      () => store.revealInviteCode(personal.grant.id),
+      /one-way hashed personal or OAuth token.*rotate/,
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

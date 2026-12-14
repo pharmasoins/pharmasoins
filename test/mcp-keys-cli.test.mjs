@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createAuthStore } from '../mcp-auth-store.mjs';
 import { buildNumberedIndex, formatCsv, parseCsv, resolveMenuSelection, resolveMultiMenuSelection, runCli } from '../scripts/mcp-keys.mjs';
 import { createSubmissionsStore } from '../mcp-submissions.mjs';
 
@@ -196,6 +197,100 @@ test('CSV helpers parse and quote cleanly and single/batch CLI operations manage
     assert.ok(audit.length > 0);
     const cfg = JSON.parse((await execCli(['config', '--json'], { storePath, submissionsPath })).stdout);
     assert.equal(cfg.mcpUrl, 'https://pharmasoins.ca/mcp');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI `show` reveals active multi-use invites, works after batch invite/rotate, and refuses exhausted/legacy codes', async () => {
+  const dir = makeTempDir();
+  const storePath = path.join(dir, 'auth.json');
+  const submissionsPath = path.join(dir, 'submissions.json');
+
+  try {
+    // Mint a 3-use invite
+    const minted = JSON.parse((await execCli([
+      'invite', 'clinic-multi', '--role', 'reader', '--max-uses', '3', '--expires', '7d', '--tag', 'team', '--json',
+    ], { storePath, submissionsPath })).stdout);
+    assert.equal(minted.invite.remainingUses, 3);
+    assert.equal(minted.invite.canReveal, true);
+    assert.equal('codeSealed' in minted.invite, false);
+
+    // list --json and inspect --json never leak codeSealed
+    const listed = JSON.parse((await execCli(['list', '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(listed.invites[0].remainingUses, 3);
+    assert.equal(listed.invites[0].canReveal, true);
+    assert.equal('codeSealed' in listed.invites[0], false);
+
+    const inspectedJson = JSON.parse((await execCli(['inspect', minted.invite.id, '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(inspectedJson.record.remainingUses, 3);
+    assert.equal('codeSealed' in inspectedJson.record, false);
+
+    const inspectedText = await execCli(['inspect', minted.invite.id], { storePath, submissionsPath });
+    assert.equal(inspectedText.code, 0);
+    assert.match(inspectedText.stdout, /Uses:\s+0\/3 \(3 left\)/);
+    assert.match(inspectedText.stdout, new RegExp(`Run "show ${minted.invite.id}"`));
+
+    // `show <id>` JSON + human-readable (full code without truncation)
+    const showJson = JSON.parse((await execCli(['show', minted.invite.id, '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(showJson.code, minted.code);
+    assert.equal(showJson.remainingUses, 3);
+
+    const showText = await execCli(['show', minted.invite.id], { storePath, submissionsPath });
+    assert.equal(showText.code, 0);
+    assert.match(showText.stdout, new RegExp(minted.code));
+    assert.match(showText.stdout, /0\/3 \(3 left\)/);
+
+    // Redeem once via auth store (1/3 used -> 2 left)
+    const store = createAuthStore({ storePath });
+    assert.equal(store.redeemInvite({ code: minted.code, mode: 'personal' }).ok, true);
+
+    const showAfterOne = JSON.parse((await execCli(['show', minted.invite.id, '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(showAfterOne.code, minted.code);
+    assert.equal(showAfterOne.invite.uses, 1);
+    assert.equal(showAfterOne.remainingUses, 2);
+
+    // Batch invite & batch rotate remain showable
+    const batchInv = JSON.parse((await execCli([
+      'batch', 'invite', '--count', '2', '--prefix', 'group', '--role', 'reader', '--tag', 'wave-show', '--json',
+    ], { storePath, submissionsPath })).stdout);
+    assert.equal(batchInv.count, 2);
+    assert.equal((await execCli(['show', batchInv.items[0].invite.id, '--json'], { storePath, submissionsPath })).code, 0);
+
+    const batchRot = JSON.parse((await execCli([
+      'batch', 'rotate', '--tag', 'wave-show', '--json',
+    ], { storePath, submissionsPath })).stdout);
+    assert.equal(batchRot.count, 2);
+    const showRotated = JSON.parse((await execCli(['show', batchRot.items[1].invite.id, '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(showRotated.code, batchRot.items[1].code);
+
+    // Simulate one legacy hash-only invite alongside active sealed invites
+    const legacy = JSON.parse((await execCli([
+      'invite', 'legacy-one', '--role', 'reader', '--max-uses', '2', '--json',
+    ], { storePath, submissionsPath })).stdout);
+    const disk = JSON.parse(fs.readFileSync(storePath, 'utf8'));
+    delete disk.invites.find((i) => i.id === legacy.invite.id).codeSealed;
+    fs.writeFileSync(storePath, `${JSON.stringify(disk, null, 2)}\n`, 'utf8');
+
+    const showAllJson = JSON.parse((await execCli(['show', '--json'], { storePath, submissionsPath })).stdout);
+    assert.equal(showAllJson.count, 4);
+    assert.equal(showAllJson.revealedCount, 3);
+    const legacyItem = showAllJson.items.find((i) => i.invite.id === legacy.invite.id);
+    assert.equal(legacyItem.recoverable, false);
+    assert.equal(legacyItem.reason, 'legacy-hash-only');
+
+    const showAllTable = await execCli(['show'], { storePath, submissionsPath });
+    assert.equal(showAllTable.code, 0);
+    assert.match(showAllTable.stdout, new RegExp(minted.code));
+    assert.match(showAllTable.stdout, new RegExp(batchRot.items[1].code));
+    assert.match(showAllTable.stdout, new RegExp(`legacy hash-only — run: rotate ${legacy.invite.id}`));
+
+    // Exhaust minted 3-use invite -> `show <id>` fails cleanly with non-zero exit
+    assert.equal(store.redeemInvite({ code: minted.code, mode: 'personal' }).ok, true);
+    assert.equal(store.redeemInvite({ code: minted.code, mode: 'personal' }).ok, true);
+    const exhaustedRes = await execCli(['show', minted.invite.id], { storePath, submissionsPath });
+    assert.equal(exhaustedRes.code, 1);
+    assert.match(exhaustedRes.stderr, /no uses left \(3\/3\)/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -355,6 +355,8 @@ ${c.cyan('Single User / Invite Commands:')}
   list [--type all|grants|invites] [--role ...]     Filter & list grants/invites
        [--status active|paused|revoked|expired|used] [--tag t] [--search q]
   inspect <id-or-label>                             Full detail, tokens, and audit trail
+  show [id-or-label] [--role ...] [--tag t] [--search q]
+                                                    Reveal active invite code(s) that still have uses left
   invite <label> [--role reader|contributor|admin]  Mint one-time invite code (OAuth or Bearer)
          [--expires 7d] [--max-uses 1] [--grant-expires 90d|never] [--rpm 60] [--tag a,b] [--note "..."]
   token <label> [--role reader|contributor|admin]   Mint direct personal Bearer token
@@ -365,7 +367,7 @@ ${c.cyan('Single User / Invite Commands:')}
          [--expires ...] [--rpm N|default] [--add-tag x] [--remove-tag y] [--note "..."]
   pause <id-or-label>                               Temporarily suspend a grant
   resume <id-or-label>                              Re-enable a paused grant
-  rotate <id-or-label> [--expires 90d]              Revoke old personal token or unused invite code & issue a new one
+  rotate <id-or-label> [--expires 90d]              Revoke old personal token or rotate invite code (preserving uses)
   revoke <id-or-label> [--reason "..."]             Permanently revoke invite or grant + all tokens
   remove <id-or-label> [--force]                    Delete record from store
 
@@ -647,16 +649,27 @@ export async function runCli(argv, {
         `${c.bold('Kind:')}      ${info.kind} · ${c.bold('ID:')} ${r.id}`,
         `${c.bold('Label:')}     ${r.label}`,
         `${c.bold('Role:')}      ${roleBadge(r.role, c)} · ${c.bold('Status:')} ${statusBadge(r.effectiveStatus, c)}`,
+        ...(info.kind === 'invite'
+          ? [`${c.bold('Uses:')}      ${r.uses}/${r.maxUses} (${r.remainingUses ?? 0} left)`]
+          : []),
         `${c.bold('Created:')}   ${r.createdAt} · ${c.bold('Expires:')} ${r.expiresAt || 'never'}`,
         `${c.bold('RPM Limit:')} ${r.rateLimitPerMin ? `${r.rateLimitPerMin}/min` : 'default (60/min)'}`,
         `${c.bold('Tags:')}      ${(r.tags || []).join(', ') || c.dim('(none)')}`,
         ...(r.notes ? [`${c.bold('Notes:')}     ${r.notes}`] : []),
         ...(r.revokeReason ? [`${c.bold('Revoke Reason:')} ${r.revokeReason}`] : []),
-        ...(info.kind === 'invite' && r.effectiveStatus !== 'used' && r.effectiveStatus !== 'revoked'
-          ? [c.dim(`Full code is SHA-256 hashed on disk (shown once). Run "rotate ${r.id}" or "batch rotate --tag ..." to issue a new code.`)]
+        ...(info.kind === 'invite' && r.effectiveStatus === 'active'
+          ? [c.dim(r.canReveal
+            ? `Run "show ${r.id}" to reveal the active code, or "rotate ${r.id}" to issue a replacement.`
+            : `Legacy hash-only invite (shown once). Run "rotate ${r.id}" to issue a new showable code preserving ${r.uses}/${r.maxUses} uses.`)]
           : []),
       ];
       stdout(drawBox(`Inspect ${r.id}`, lines, c));
+      if (info.linkedGrants?.length) {
+        stdout(`\n${c.bold('Redeemed Grants:')}`);
+        for (const lg of info.linkedGrants) {
+          stdout(`  ${lg.id}  "${lg.label}"  ${roleBadge(lg.role, c)}  ${statusBadge(lg.effectiveStatus, c)}`);
+        }
+      }
       if (info.tokens?.length) {
         stdout(`\n${c.bold('Tokens:')}`);
         stdout(drawTable(
@@ -682,6 +695,61 @@ export async function runCli(argv, {
           stdout(`  ${c.dim(a.at)}  ${c.cyan(a.action)}  ${a.detail}`);
         }
       }
+      return 0;
+    }
+
+    if (cmd === 'show') {
+      const target = positionals[1];
+      if (target) {
+        const out = store.revealInviteCode(target);
+        if (flags.json) return outJson(out);
+        stdout(drawBox('ACTIVE INVITE CODE (USES REMAINING)', [
+          `${c.bold('Invite ID:')}   ${out.invite.id}`,
+          `${c.bold('Label:')}       ${out.invite.label}`,
+          `${c.bold('Role:')}        ${roleBadge(out.invite.role, c)} · Uses: ${out.invite.uses}/${out.invite.maxUses} (${out.remainingUses} left)`,
+          `${c.bold('Expires:')}     ${out.invite.expiresAt || 'never'} (${relativeTime(out.invite.expiresAt)})`,
+          `${c.bold('Invite Code:')} ${c.bgTeal(out.code)}`,
+          '',
+          c.bold('Share with invited user:'),
+          `  • ChatGPT / Claude.ai Web: connect to ${c.cyan(mcpUrl)} and enter the code`,
+          `  • Gemini CLI / Claude Code / Cursor: redeem once at ${c.cyan(`${baseUrl}/oauth/access`)}`,
+        ], c));
+        return 0;
+      }
+
+      const res = store.listRevealableInvites({
+        role: flags.role || null,
+        tag: flags.tag || null,
+        search: flags.search || '',
+      });
+      if (flags.json) return outJson(res);
+      if (!res.items.length) {
+        stdout(c.dim('No active invites with remaining uses found.'));
+        return 0;
+      }
+      stdout(drawTable(
+        [
+          { label: 'ID', max: 14 },
+          { label: 'LABEL', max: 22 },
+          { label: 'ROLE', max: 15 },
+          { label: 'USES LEFT', max: 11 },
+          { label: 'EXPIRES', max: 12 },
+          { label: 'INVITE CODE', noTruncate: true },
+        ],
+        res.items.map((item) => [
+          item.invite.id,
+          item.invite.label,
+          roleBadge(item.invite.role, c),
+          `${item.remainingUses}/${item.invite.maxUses}`,
+          item.invite.expiresAt ? relativeTime(item.invite.expiresAt) : 'never',
+          item.recoverable
+            ? item.code
+            : (item.reason === 'legacy-hash-only'
+              ? c.dim(`(legacy hash-only — run: rotate ${item.invite.id})`)
+              : c.red(`(${item.reason} — run: rotate ${item.invite.id})`)),
+        ]),
+        c,
+      ));
       return 0;
     }
 
@@ -797,8 +865,10 @@ export async function runCli(argv, {
       const out = store.rotateGrantToken(target, { expiresIn: flags.expires });
       if (flags.json) return outJson(out);
       if (out.kind === 'invite') {
-        stdout(drawBox('INVITE CODE ROTATED (SHOWN ONCE)', [
+        const left = out.invite.remainingUses ?? Math.max(0, Number(out.invite.maxUses || 0) - Number(out.invite.uses || 0));
+        stdout(drawBox('INVITE CODE ROTATED', [
           `${c.bold('Invite ID:')}   ${out.invite.id} ("${out.invite.label}") · ${roleBadge(out.invite.role, c)}`,
+          `${c.bold('Uses:')}        ${out.invite.uses}/${out.invite.maxUses} (${left} left)`,
           `${c.bold('Expires:')}     ${out.invite.expiresAt || 'never'} (${relativeTime(out.invite.expiresAt)})`,
           `${c.bold('New Code:')}    ${c.bgTeal(out.code)}`,
         ], c));
@@ -1210,7 +1280,7 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
         `  ${c.bold('2.')} Create one-time invite code`,
         `  ${c.bold('3.')} Create personal Bearer token`,
         `  ${c.bold('4.')} Edit grant or invite (rename label, role, expiry, RPM, tags, notes)`,
-        `  ${c.bold('5.')} Pause / Resume / Rotate / Revoke / Remove a grant or invite`,
+        `  ${c.bold('5.')} Show / Pause / Resume / Rotate / Revoke / Remove a grant or invite`,
         `  ${c.bold('6.')} Batch actions (mint N invites, bulk rotate/role/revoke, prune)`,
         `  ${c.bold('7.')} Curator queue (review & approve/reject contributor drafts)`,
         `  ${c.bold('8.')} View audit log`,
@@ -1314,11 +1384,13 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
           }));
           stdout(`${c.green('✓')} Updated ${out.kind} ${c.bold(out.record.id)} ("${out.record.label}"): ${out.changes.join(', ') || 'no changes'}`);
         } else if (choice === '5') {
-          const op = await ask('Action (pause/resume/rotate/revoke/remove)', 'revoke');
+          const op = await ask('Action (show/pause/resume/rotate/revoke/remove)', 'show');
           const grantsOnly = op === 'pause' || op === 'resume';
+          const invitesOnly = op === 'show';
+          const typeFilter = grantsOnly ? 'grants' : (invitesOnly ? 'invites' : 'all');
           const data = execAction(
-            grantsOnly ? ['list', '--type', 'grants'] : ['list'],
-            () => store.listRecords({ type: grantsOnly ? 'grants' : 'all' }),
+            typeFilter === 'all' ? ['list'] : ['list', '--type', typeFilter],
+            () => store.listRecords({ type: typeFilter }),
           );
           const entries = renderCatalog(data);
           if (!entries.length) continue;
@@ -1337,7 +1409,16 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
               continue;
             }
           }
-          if (op === 'pause') {
+          if (op === 'show') {
+            const res = execAction(['show', target], () => store.revealInviteCode(target));
+            stdout(drawBox('ACTIVE INVITE CODE', [
+              `ID: ${res.invite.id} · Label: ${res.invite.label} · ${roleBadge(res.invite.role, c)}`,
+              `Uses: ${res.invite.uses}/${res.invite.maxUses} (${res.remainingUses} left)`,
+              `Expires: ${res.invite.expiresAt || 'never'} (${relativeTime(res.invite.expiresAt)})`,
+              `Code: ${c.bgTeal(res.code)}`,
+            ], c));
+            await pauseToRead();
+          } else if (op === 'pause') {
             const res = execAction(['pause', target], () => store.pauseGrant(target));
             stdout(`${c.yellow('◐')} Paused ${res.id}`);
           } else if (op === 'resume') {

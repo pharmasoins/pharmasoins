@@ -1,7 +1,9 @@
 // Hot-reloading, atomic 0600 auth store for Pharmasoins MCP invites, personal tokens,
 // dynamic per-user grants, and OAuth 2.1 PKCE clients/codes/refresh tokens.
-// Zero external dependencies; never stores plaintext secrets on disk.
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+// Zero external dependencies; never writes plaintext secrets to disk.
+// Active invite codes are AES-256-GCM sealed with a 0600 sibling .key file (or AIPHARM_AUTH_SEAL_KEY)
+// and wiped when exhausted or revoked.
+import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -224,14 +226,112 @@ function effectiveGrantStatus(grant, nowMs = Date.now()) {
   return 'active';
 }
 
+function sanitizePublicInvite(inv, nowMs = Date.now()) {
+  if (!inv) return null;
+  const { codeSealed, ...rest } = inv;
+  const eff = effectiveInviteStatus(inv, nowMs);
+  const remainingUses = eff === 'active'
+    ? Math.max(0, Number(inv.maxUses || 0) - Number(inv.uses || 0))
+    : 0;
+  return {
+    ...rest,
+    remainingUses,
+    canReveal: Boolean(codeSealed) && eff === 'active',
+  };
+}
+
 /**
  * Create a store handle bound to a JSON file path with atomic locking and mtimeMs hot-reload.
  */
-export function createAuthStore({ storePath = null } = {}) {
+export function createAuthStore({ storePath = null, sealKey = null } = {}) {
   let cachedStatKey = null;
   let cachedStore = null;
 
   const getPath = () => resolveAuthStorePath(storePath);
+  const getSealKeyPath = () => `${getPath()}.key`;
+
+  function deriveSealKeyBytes(raw) {
+    return createHash('sha256')
+      .update('pharmasoins-mcp-invite-seal-v1:', 'utf8')
+      .update(String(raw), 'utf8')
+      .digest();
+  }
+
+  function readSealKeyFile(keyPath) {
+    const raw = fs.readFileSync(keyPath, 'utf8').trim();
+    if (/^[0-9a-f]{64}$/i.test(raw)) {
+      return Buffer.from(raw, 'hex');
+    }
+    if (raw.length >= 16) {
+      return deriveSealKeyBytes(raw);
+    }
+    throw new Error(`Invalid seal key file at ${keyPath}`);
+  }
+
+  function loadSealKey({ createIfMissing = false } = {}) {
+    if (sealKey !== null && sealKey !== undefined && String(sealKey).trim()) {
+      return deriveSealKeyBytes(String(sealKey).trim());
+    }
+    const envKey = String(process.env.AIPHARM_AUTH_SEAL_KEY || '').trim();
+    if (envKey) {
+      return deriveSealKeyBytes(envKey);
+    }
+    const keyPath = getSealKeyPath();
+    try {
+      return readSealKeyFile(keyPath);
+    } catch (err) {
+      if (err?.code !== 'ENOENT') throw err;
+      if (!createIfMissing) return null;
+      fs.mkdirSync(path.dirname(keyPath), { recursive: true, mode: 0o700 });
+      const keyBuf = randomBytes(32);
+      try {
+        fs.writeFileSync(keyPath, `${keyBuf.toString('hex')}\n`, { flag: 'wx', mode: 0o600, encoding: 'utf8' });
+        try { fs.chmodSync(keyPath, 0o600); } catch { /* ignore on Windows */ }
+        return keyBuf;
+      } catch (writeErr) {
+        if (writeErr?.code === 'EEXIST') {
+          return readSealKeyFile(keyPath);
+        }
+        throw writeErr;
+      }
+    }
+  }
+
+  function sealInviteCode(rawCode, inviteId) {
+    const key = loadSealKey({ createIfMissing: true });
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', key, iv);
+    cipher.setAAD(Buffer.from(String(inviteId), 'utf8'));
+    const ct = Buffer.concat([cipher.update(String(rawCode), 'utf8'), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    return `v1:${iv.toString('base64url')}:${tag.toString('base64url')}:${ct.toString('base64url')}`;
+  }
+
+  function unsealInviteCode(sealed, inviteId) {
+    if (typeof sealed !== 'string' || !sealed.startsWith('v1:')) {
+      return { ok: false, reason: 'decrypt-failed' };
+    }
+    const parts = sealed.split(':');
+    if (parts.length !== 4 || !parts[1] || !parts[2] || !parts[3]) {
+      return { ok: false, reason: 'decrypt-failed' };
+    }
+    const key = loadSealKey({ createIfMissing: false });
+    if (!key) {
+      return { ok: false, reason: 'missing-key' };
+    }
+    try {
+      const iv = Buffer.from(parts[1], 'base64url');
+      const tag = Buffer.from(parts[2], 'base64url');
+      const ct = Buffer.from(parts[3], 'base64url');
+      const decipher = createDecipheriv('aes-256-gcm', key, iv);
+      decipher.setAAD(Buffer.from(String(inviteId), 'utf8'));
+      decipher.setAuthTag(tag);
+      const plain = Buffer.concat([decipher.update(ct), decipher.final()]).toString('utf8');
+      return { ok: true, code: plain };
+    } catch {
+      return { ok: false, reason: 'decrypt-failed' };
+    }
+  }
 
   function readUncached(file) {
     try {
@@ -382,10 +482,13 @@ export function createAuthStore({ storePath = null } = {}) {
     }
     if (matches.length === 1) return matches[0];
 
-    // Disambiguate when an active grant shares a label with its originating used invite.
-    const activeGrants = matches.filter((m) => m.kind === 'grant' && effectiveGrantStatus(m.record) !== 'revoked');
-    if (activeGrants.length === 1 && preferredTypes[0] === 'grant') {
-      return activeGrants[0];
+    // Disambiguate by preferred record type when grants and invites share a label.
+    if (preferredTypes[0] === 'grant') {
+      const nonRevokedGrants = matches.filter((m) => m.kind === 'grant' && effectiveGrantStatus(m.record) !== 'revoked');
+      if (nonRevokedGrants.length === 1) return nonRevokedGrants[0];
+    } else if (preferredTypes[0] === 'invite') {
+      const activeInvites = matches.filter((m) => m.kind === 'invite' && effectiveInviteStatus(m.record) === 'active');
+      if (activeInvites.length === 1) return activeInvites[0];
     }
     const activePreferred = matches.filter((m) => {
       if (m.kind === 'grant') return effectiveGrantStatus(m.record) === 'active';
@@ -427,10 +530,12 @@ export function createAuthStore({ storePath = null } = {}) {
     const code = formatInviteCode();
 
     return withStoreLock((store) => {
+      const id = makeId('inv');
       const invite = {
-        id: makeId('inv'),
+        id,
         codeHash: hashSecret(normalizeInviteCode(code)),
         codePrefix: `${code.slice(0, 12)}…`,
+        codeSealed: sealInviteCode(code, id),
         label: cleanLabel,
         role: cleanRole,
         maxUses: usesCap,
@@ -448,7 +553,7 @@ export function createAuthStore({ storePath = null } = {}) {
       };
       store.invites.push(invite);
       appendAudit(store, 'invite.create', invite.id, invite.label, `role=${cleanRole} maxUses=${usesCap}`);
-      return { invite: { ...invite }, code };
+      return { invite: sanitizePublicInvite(invite, nowMs), code };
     });
   }
 
@@ -484,6 +589,7 @@ export function createAuthStore({ storePath = null } = {}) {
       matched.usedAt = new Date(nowMs).toISOString();
       if (matched.uses >= matched.maxUses) {
         matched.status = 'used';
+        matched.codeSealed = null;
       }
 
       const grantLabel = matched.maxUses > 1 ? `${matched.label} (#${matched.uses})` : matched.label;
@@ -512,7 +618,7 @@ export function createAuthStore({ storePath = null } = {}) {
 
       if (mode === 'oauth') {
         appendAudit(store, 'invite.redeem_oauth', grant.id, grant.label, `invite=${matched.id} client=${clientId || 'unknown'}`);
-        return { ok: true, grant: { ...grant }, invite: { ...matched } };
+        return { ok: true, grant: { ...grant }, invite: sanitizePublicInvite(matched, nowMs) };
       }
 
       const rawToken = formatToken('personal');
@@ -531,7 +637,7 @@ export function createAuthStore({ storePath = null } = {}) {
       };
       store.tokens.push(tokenRecord);
       appendAudit(store, 'invite.redeem_token', grant.id, grant.label, `invite=${matched.id}`);
-      return { ok: true, grant: { ...grant }, token: rawToken, tokenRecord: { ...tokenRecord }, invite: { ...matched } };
+      return { ok: true, grant: { ...grant }, token: rawToken, tokenRecord: { ...tokenRecord }, invite: sanitizePublicInvite(matched, nowMs) };
     });
   }
 
@@ -659,7 +765,7 @@ export function createAuthStore({ storePath = null } = {}) {
         const prevRole = target.record.role;
         target.record.role = nextRole;
         appendAudit(store, 'invite.set_role', target.record.id, target.record.label, `${prevRole} -> ${nextRole}`);
-        return { kind: 'invite', record: { ...target.record }, previousRole: prevRole };
+        return { kind: 'invite', record: sanitizePublicInvite(target.record), previousRole: prevRole };
       }
       const prevRole = target.record.role;
       target.record.role = nextRole;
@@ -735,7 +841,8 @@ export function createAuthStore({ storePath = null } = {}) {
       }
       if (target.kind === 'grant') rec.updatedAt = nowIso;
       appendAudit(store, `${target.kind}.update`, rec.id, rec.label, changes.join(' '));
-      return { kind: target.kind, record: { ...rec }, changes };
+      const publicRecord = target.kind === 'invite' ? sanitizePublicInvite(rec, nowMs) : { ...rec };
+      return { kind: target.kind, record: publicRecord, changes };
     });
   }
 
@@ -786,13 +893,14 @@ export function createAuthStore({ storePath = null } = {}) {
           throw new Error(`Invite ${inv.id} has already been used and cannot be rotated.`);
         }
         const rawCode = formatInviteCode();
-        inv.codeHash = hashSecret(rawCode);
+        inv.codeHash = hashSecret(normalizeInviteCode(rawCode));
         inv.codePrefix = `${rawCode.slice(0, 12)}…`;
+        inv.codeSealed = sealInviteCode(rawCode, inv.id);
         if (expiresIn !== undefined) {
           inv.expiresAt = computeExpiresAt(expiresIn, nowMs);
         }
         appendAudit(store, 'invite.rotate_code', inv.id, inv.label, `prefix=${inv.codePrefix}`);
-        return { kind: 'invite', invite: { ...inv }, code: rawCode };
+        return { kind: 'invite', invite: sanitizePublicInvite(inv, nowMs), code: rawCode };
       }
 
       if (target.record.status === 'revoked') {
@@ -838,8 +946,9 @@ export function createAuthStore({ storePath = null } = {}) {
         target.record.status = 'revoked';
         target.record.revokedAt = nowIso;
         target.record.revokeReason = cleanReason || null;
+        target.record.codeSealed = null;
         appendAudit(store, 'invite.revoke', target.record.id, target.record.label, cleanReason);
-        return { kind: 'invite', record: { ...target.record }, revokedTokens: 0 };
+        return { kind: 'invite', record: sanitizePublicInvite(target.record), revokedTokens: 0 };
       }
       target.record.status = 'revoked';
       target.record.revokedAt = nowIso;
@@ -919,7 +1028,7 @@ export function createAuthStore({ storePath = null } = {}) {
     const invites = (type === 'all' || type === 'invites')
       ? store.invites
         .map((inv) => ({
-          ...inv,
+          ...sanitizePublicInvite(inv, nowMs),
           effectiveStatus: effectiveInviteStatus(inv, nowMs),
         }))
         .filter((inv) => filterRow(inv, inv.effectiveStatus))
@@ -939,7 +1048,7 @@ export function createAuthStore({ storePath = null } = {}) {
       const audit = store.auditLog.filter((a) => a.targetId === target.record.id).slice(-20);
       return {
         kind: 'invite',
-        record: { ...target.record, effectiveStatus: effectiveInviteStatus(target.record, nowMs) },
+        record: { ...sanitizePublicInvite(target.record, nowMs), effectiveStatus: effectiveInviteStatus(target.record, nowMs) },
         linkedGrants,
         audit,
       };
@@ -1042,10 +1151,12 @@ export function createAuthStore({ storePath = null } = {}) {
       for (let i = 1; i <= n; i += 1) {
         const label = `${cleanPrefix}-${String(i).padStart(pad, '0')}`;
         const code = formatInviteCode();
+        const id = makeId('inv');
         const invite = {
-          id: makeId('inv'),
+          id,
           codeHash: hashSecret(normalizeInviteCode(code)),
           codePrefix: `${code.slice(0, 12)}…`,
+          codeSealed: sealInviteCode(code, id),
           label,
           role: cleanRole,
           maxUses: usesCap,
@@ -1062,7 +1173,7 @@ export function createAuthStore({ storePath = null } = {}) {
           revokeReason: null,
         };
         store.invites.push(invite);
-        issued.push({ invite: { ...invite }, code });
+        issued.push({ invite: sanitizePublicInvite(invite, nowMs), code });
       }
       appendAudit(store, 'batch.invite_create', null, cleanPrefix, `count=${n} role=${cleanRole}`);
       return issued;
@@ -1110,10 +1221,12 @@ export function createAuthStore({ storePath = null } = {}) {
       for (const row of prepared) {
         if (kind === 'invite') {
           const code = formatInviteCode();
+          const id = makeId('inv');
           const invite = {
-            id: makeId('inv'),
+            id,
             codeHash: hashSecret(normalizeInviteCode(code)),
             codePrefix: `${code.slice(0, 12)}…`,
+            codeSealed: sealInviteCode(code, id),
             label: row.label,
             role: row.role,
             maxUses: row.maxUses,
@@ -1292,7 +1405,9 @@ export function createAuthStore({ storePath = null } = {}) {
           t.record.status = 'revoked';
           t.record.revokedAt = nowIso;
           t.record.revokeReason = cleanReason || null;
-          if (t.kind === 'grant') {
+          if (t.kind === 'invite') {
+            t.record.codeSealed = null;
+          } else if (t.kind === 'grant') {
             t.record.updatedAt = nowIso;
             for (const tok of store.tokens) {
               if (tok.grantId === t.record.id && !tok.revokedAt) tok.revokedAt = nowIso;
@@ -1331,10 +1446,11 @@ export function createAuthStore({ storePath = null } = {}) {
       const issued = [];
       for (const inv of matches) {
         const rawCode = formatInviteCode();
-        inv.codeHash = hashSecret(rawCode);
+        inv.codeHash = hashSecret(normalizeInviteCode(rawCode));
         inv.codePrefix = `${rawCode.slice(0, 12)}…`;
+        inv.codeSealed = sealInviteCode(rawCode, inv.id);
         if (nextExpiresAt !== undefined) inv.expiresAt = nextExpiresAt;
-        issued.push({ invite: { ...inv }, code: rawCode });
+        issued.push({ invite: sanitizePublicInvite(inv, nowMs), code: rawCode });
       }
       appendAudit(store, 'batch.rotate_invites', null, normTag || 'ids', `count=${issued.length}`);
       return { dryRun: false, count: issued.length, items: issued };
@@ -1717,6 +1833,121 @@ export function createAuthStore({ storePath = null } = {}) {
     });
   }
 
+  function revealInviteCode(idOrLabel) {
+    const nowMs = Date.now();
+    return withStoreLock((store, { skipSave }) => {
+      const target = resolveTargetInStore(store, idOrLabel, { preferredTypes: ['invite', 'grant'] });
+      if (target.kind !== 'invite') {
+        skipSave();
+        throw new Error(
+          `Grant ${target.record.id} ("${target.record.label}") uses a one-way hashed personal or OAuth token that cannot be shown again. Run "rotate ${target.record.id}" to issue a new personal token.`,
+        );
+      }
+
+      const inv = target.record;
+      const eff = effectiveInviteStatus(inv, nowMs);
+      if (eff === 'revoked') {
+        skipSave();
+        throw new Error(`Invite ${inv.id} ("${inv.label}") is revoked and has no remaining uses.`);
+      }
+      if (eff === 'used' || inv.uses >= inv.maxUses) {
+        skipSave();
+        throw new Error(`Invite ${inv.id} ("${inv.label}") has no uses left (${inv.uses}/${inv.maxUses}).`);
+      }
+      if (eff === 'expired') {
+        skipSave();
+        throw new Error(
+          `Invite ${inv.id} ("${inv.label}") expired at ${inv.expiresAt}. Run "update ${inv.id} --expires 7d" to extend or "rotate ${inv.id} --expires 7d" to mint a new code.`,
+        );
+      }
+
+      const remainingUses = Math.max(0, Number(inv.maxUses || 0) - Number(inv.uses || 0));
+      if (!inv.codeSealed) {
+        skipSave();
+        throw new Error(
+          `Invite ${inv.id} ("${inv.label}") still has ${remainingUses}/${inv.maxUses} use(s) left, but it was minted before recoverable sealing was enabled (only its SHA-256 hash is on disk). Run "rotate ${inv.id}" to issue a new showable code while preserving ${inv.uses}/${inv.maxUses} uses.`,
+        );
+      }
+
+      const unsealed = unsealInviteCode(inv.codeSealed, inv.id);
+      if (!unsealed.ok || !safeHexEqual(hashSecret(normalizeInviteCode(unsealed.code)), inv.codeHash)) {
+        skipSave();
+        const keyHint = unsealed.reason === 'missing-key'
+          ? `Seal key not found at ${getSealKeyPath()} (or AIPHARM_AUTH_SEAL_KEY).`
+          : `Could not decrypt invite ${inv.id} with ${getSealKeyPath()} (or AIPHARM_AUTH_SEAL_KEY).`;
+        throw new Error(`${keyHint} Run "rotate ${inv.id}" to issue a new showable code.`);
+      }
+
+      appendAudit(store, 'invite.reveal', inv.id, inv.label, `remaining=${remainingUses}/${inv.maxUses}`);
+      return {
+        invite: { ...sanitizePublicInvite(inv, nowMs), effectiveStatus: eff },
+        code: unsealed.code,
+        remainingUses,
+      };
+    });
+  }
+
+  function listRevealableInvites({ role = null, tag = null, search = '' } = {}) {
+    const nowMs = Date.now();
+    const normSearch = String(search || '').trim().toLowerCase();
+    const normTag = tag ? sanitizeTags([tag])[0] : null;
+    const normRole = role ? validateRole(role) : null;
+
+    return withStoreLock((store, { skipSave }) => {
+      const items = [];
+      let revealedCount = 0;
+
+      for (const inv of store.invites) {
+        const eff = effectiveInviteStatus(inv, nowMs);
+        if (eff !== 'active') continue;
+        if (normRole && inv.role !== normRole) continue;
+        if (normTag && !(inv.tags || []).includes(normTag)) continue;
+        if (normSearch) {
+          const hay = `${inv.id} ${inv.label} ${(inv.tags || []).join(' ')} ${inv.notes || ''}`.toLowerCase();
+          if (!hay.includes(normSearch)) continue;
+        }
+
+        const remainingUses = Math.max(0, Number(inv.maxUses || 0) - Number(inv.uses || 0));
+        let code = null;
+        let recoverable = false;
+        let reason = null;
+
+        if (!inv.codeSealed) {
+          reason = 'legacy-hash-only';
+        } else {
+          const unsealed = unsealInviteCode(inv.codeSealed, inv.id);
+          if (unsealed.ok && safeHexEqual(hashSecret(normalizeInviteCode(unsealed.code)), inv.codeHash)) {
+            code = unsealed.code;
+            recoverable = true;
+            revealedCount += 1;
+          } else {
+            reason = unsealed.reason || 'decrypt-failed';
+          }
+        }
+
+        items.push({
+          invite: { ...sanitizePublicInvite(inv, nowMs), effectiveStatus: eff },
+          code,
+          remainingUses,
+          recoverable,
+          reason,
+        });
+      }
+
+      if (revealedCount > 0) {
+        appendAudit(store, 'invite.reveal_list', null, normTag || normRole || 'active', `revealed=${revealedCount}/${items.length}`);
+      } else {
+        skipSave();
+      }
+
+      return {
+        count: items.length,
+        revealedCount,
+        items,
+      };
+    });
+  }
+
   function hasAnyActiveCredentials() {
     const store = loadStore();
     const nowMs = Date.now();
@@ -1737,6 +1968,8 @@ export function createAuthStore({ storePath = null } = {}) {
     pauseGrant,
     resumeGrant,
     rotateGrantToken,
+    revealInviteCode,
+    listRevealableInvites,
     revokeTarget,
     removeTarget,
     listRecords,
