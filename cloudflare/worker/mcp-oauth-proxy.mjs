@@ -3,7 +3,7 @@
 // and strict security headers while failing closed (503) if MCP_ORIGIN is unconfigured.
 import { API_SECURITY_HEADERS, readBoundedBytes } from './pages-guard.mjs';
 
-const OAUTH_HTML_CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https: http://127.0.0.1:* http://localhost:* cursor: vscode:";
+const OAUTH_HTML_CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'";
 const ALLOWED_OAUTH_PATHS = new Set(['register', 'authorize', 'token', 'revoke', 'access', 'redeem']);
 const MAX_OAUTH_BODY_BYTES = 32 * 1024;
 const FORWARD_REQ_HEADERS = ['authorization', 'content-type', 'accept', 'cookie'];

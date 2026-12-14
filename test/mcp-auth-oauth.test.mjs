@@ -82,6 +82,9 @@ test('OAuth 2.1 + PKCE + DCR + one-time invite flow, live role updates, pause/re
     assert.equal(asm.token_endpoint, `${base}/oauth/token`);
     assert.equal(asm.registration_endpoint, `${base}/oauth/register`);
     assert.deepEqual(asm.code_challenge_methods_supported, ['S256']);
+    assert.ok(asm.token_endpoint_auth_methods_supported.includes('client_secret_post'));
+    assert.ok(asm.token_endpoint_auth_methods_supported.includes('client_secret_basic'));
+    assert.equal(asm.authorization_response_iss_parameter_supported, true);
 
     // 3. DCR rejects unsafe redirect URIs and accepts HTTPS / loopback
     const badDcr = await fetch(`${base}/oauth/register`, {
@@ -127,7 +130,12 @@ test('OAuth 2.1 + PKCE + DCR + one-time invite flow, live role updates, pause/re
     const authCsp = authPageRes.headers.get('content-security-policy') || '';
     assert.match(authCsp, /^default-src 'none';/);
     assert.doesNotMatch(authCsp, /script-src/i);
-    assert.match(authCsp, /form-action 'self' https:\/\/chatgpt\.com/);
+    assert.doesNotMatch(authCsp, /form-action/i);
+
+    // /oauth/access still enforces form-action 'self'
+    const accessPageRes = await fetch(`${base}/oauth/access`);
+    assert.equal(accessPageRes.status, 200);
+    assert.match(accessPageRes.headers.get('content-security-policy') || '', /form-action 'self'/);
     const cookie = (authPageRes.headers.get('set-cookie') || '').split(';')[0];
     assert.match(cookie, /^ps_oauth_csrf=/);
     const html = await authPageRes.text();
@@ -155,6 +163,7 @@ test('OAuth 2.1 + PKCE + DCR + one-time invite flow, live role updates, pause/re
     const redirected = new URL(okSubmit.headers.get('location'));
     assert.equal(redirected.origin, 'https://chatgpt.com');
     assert.equal(redirected.searchParams.get('state'), 'xyz-state');
+    assert.equal(redirected.searchParams.get('iss'), base);
     const authCode = redirected.searchParams.get('code');
     assert.ok(authCode);
 
@@ -581,6 +590,197 @@ test('admin role unlocks all 34 read, contributor staging, and curator/owner too
     assert.equal(oauthInfo.role, 'admin');
     assert.equal(oauthInfo.access, 'admin-curator');
     assert.equal(oauthInfo.tools.length, 34);
+  } finally {
+    await stopServer(server);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('confidential OAuth clients (client_secret_post and client_secret_basic) issue hashed secrets and enforce client authentication', async () => {
+  const dir = makeTempDir();
+  const authStorePath = path.join(dir, 'mcp-auth.json');
+  const submissionsPath = path.join(dir, 'mcp-submissions.json');
+  const store = createAuthStore({ storePath: authStorePath });
+  const { server, base } = await startServer({ publicRead: false, authStorePath, submissionsPath });
+
+  try {
+    // 1. Register Google-style client_secret_post client
+    const postRedirect = 'https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-test';
+    const dcrPostRes = await fetch(`${base}/oauth/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        client_name: 'Google',
+        redirect_uris: [postRedirect],
+        token_endpoint_auth_method: 'client_secret_post',
+      }),
+    });
+    assert.equal(dcrPostRes.status, 201);
+    const postClient = await dcrPostRes.json();
+    assert.ok(postClient.client_id.startsWith('cli_'));
+    assert.ok(postClient.client_secret.startsWith('phs_cs_'));
+    assert.equal(postClient.client_secret_expires_at, 0);
+    assert.equal(postClient.token_endpoint_auth_method, 'client_secret_post');
+
+    // Verify client_secret is hashed, never plaintext, on disk
+    const rawDisk = fs.readFileSync(authStorePath, 'utf8');
+    assert.equal(rawDisk.includes(postClient.client_secret), false);
+
+    // 2. Authorize with one-time contributor invite
+    const { code: inviteCode } = store.createInvite({ label: 'google-contrib', role: 'contributor' });
+    const verifier = 'g'.repeat(50);
+    const challenge = createHash('sha256').update(verifier).digest('base64url');
+    const authUrl = new URL(`${base}/oauth/authorize`);
+    authUrl.searchParams.set('response_type', 'code');
+    authUrl.searchParams.set('client_id', postClient.client_id);
+    authUrl.searchParams.set('redirect_uri', postRedirect);
+    authUrl.searchParams.set('code_challenge', challenge);
+    authUrl.searchParams.set('code_challenge_method', 'S256');
+    authUrl.searchParams.set('state', 'g-state');
+
+    const getAuth = await fetch(authUrl);
+    assert.equal(getAuth.status, 200);
+    assert.doesNotMatch(getAuth.headers.get('content-security-policy') || '', /form-action/i);
+    const csrfCookie = (getAuth.headers.get('set-cookie') || '').split(';')[0];
+    const html = await getAuth.text();
+    const flowToken = html.match(/name="flow_token" value="([^"]+)"/)?.[1];
+    assert.ok(flowToken);
+
+    const postAuth = await fetch(`${base}/oauth/authorize`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: csrfCookie },
+      body: new URLSearchParams({ flow_token: flowToken, invite_code: inviteCode }),
+      redirect: 'manual',
+    });
+    assert.equal(postAuth.status, 302);
+    const loc = new URL(postAuth.headers.get('location'));
+    assert.equal(loc.searchParams.get('iss'), base);
+    const authCode = loc.searchParams.get('code');
+    assert.ok(authCode);
+
+    // 3. Missing or wrong client_secret returns 401 invalid_client WITHOUT burning authCode
+    for (const secretAttempt of [undefined, 'phs_cs_wrong_secret']) {
+      const form = new URLSearchParams({
+        grant_type: 'authorization_code',
+        code: authCode,
+        client_id: postClient.client_id,
+        redirect_uri: postRedirect,
+        code_verifier: verifier,
+      });
+      if (secretAttempt !== undefined) form.set('client_secret', secretAttempt);
+      const badTok = await fetch(`${base}/oauth/token`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: form,
+      });
+      assert.equal(badTok.status, 401);
+      const errJson = await badTok.json();
+      assert.equal(errJson.error, 'invalid_client');
+    }
+
+    // 4. Valid client_secret_post succeeds (200) and refresh enforces client_secret too
+    const okTok = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        code: authCode,
+        client_id: postClient.client_id,
+        client_secret: postClient.client_secret,
+        redirect_uri: postRedirect,
+        code_verifier: verifier,
+      }),
+    });
+    assert.equal(okTok.status, 200);
+    const tokJson = await okTok.json();
+    assert.equal(tokJson.scope, 'mcp:read mcp:contribute');
+
+    const badRefresh = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: tokJson.refresh_token,
+        client_id: postClient.client_id,
+        client_secret: 'wrong',
+      }),
+    });
+    assert.equal(badRefresh.status, 401);
+
+    const okRefresh = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: tokJson.refresh_token,
+        client_id: postClient.client_id,
+        client_secret: postClient.client_secret,
+      }),
+    });
+    assert.equal(okRefresh.status, 200);
+    const refreshed = await okRefresh.json();
+    assert.equal((await rpc(base, refreshed.access_token, 'tools/call', { name: 'graph_info', arguments: {} })).status, 200);
+
+    // 5. Register client_secret_basic client and test Authorization: Basic header on token & refresh
+    const dcrBasicRes = await fetch(`${base}/oauth/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        client_name: 'Basic Client',
+        redirect_uris: ['https://example.org/cb'],
+        token_endpoint_auth_method: 'client_secret_basic',
+      }),
+    });
+    assert.equal(dcrBasicRes.status, 201);
+    const basicClient = await dcrBasicRes.json();
+    assert.ok(basicClient.client_secret.startsWith('phs_cs_'));
+    assert.equal(basicClient.client_secret_expires_at, 0);
+
+    const { code: basicInvite } = store.createInvite({ label: 'basic-reader', role: 'reader' });
+    const verifier2 = 'b'.repeat(50);
+    const challenge2 = createHash('sha256').update(verifier2).digest('base64url');
+    const getAuth2 = await fetch(
+      `${base}/oauth/authorize?response_type=code&client_id=${basicClient.client_id}&redirect_uri=${encodeURIComponent('https://example.org/cb')}&code_challenge=${challenge2}&code_challenge_method=S256&state=s2`,
+    );
+    const csrf2 = (getAuth2.headers.get('set-cookie') || '').split(';')[0];
+    const flow2 = (await getAuth2.text()).match(/name="flow_token" value="([^"]+)"/)?.[1];
+    const postAuth2 = await fetch(`${base}/oauth/authorize`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: csrf2 },
+      body: new URLSearchParams({ flow_token: flow2, invite_code: basicInvite }),
+      redirect: 'manual',
+    });
+    const code2 = new URL(postAuth2.headers.get('location')).searchParams.get('code');
+
+    const basicHeader = `Basic ${Buffer.from(`${encodeURIComponent(basicClient.client_id)}:${encodeURIComponent(basicClient.client_secret)}`).toString('base64')}`;
+    const basicTokRes = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        authorization: basicHeader,
+      },
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        code: code2,
+        redirect_uri: 'https://example.org/cb',
+        code_verifier: verifier2,
+      }),
+    });
+    assert.equal(basicTokRes.status, 200);
+    const basicTok = await basicTokRes.json();
+
+    const basicRefRes = await fetch(`${base}/oauth/token`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        authorization: basicHeader,
+      },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: basicTok.refresh_token,
+      }),
+    });
+    assert.equal(basicRefRes.status, 200);
   } finally {
     await stopServer(server);
     fs.rmSync(dir, { recursive: true, force: true });

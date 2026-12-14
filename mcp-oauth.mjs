@@ -5,7 +5,8 @@ import { isIP } from 'node:net';
 import express from 'express';
 import { scopeForRole } from './mcp-auth-store.mjs';
 
-const HTML_CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+const ACCESS_HTML_CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+const AUTHORIZE_HTML_CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'";
 const FORBIDDEN_SCHEMES = new Set(['javascript:', 'data:', 'vbscript:', 'file:', 'about:', 'blob:']);
 const FLOW_TTL_MS = 15 * 60 * 1000;
 const AUTH_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
@@ -300,19 +301,7 @@ function renderHtmlShell({ title, body }) {
 </html>`;
 }
 
-function formActionTarget(redirectUri) {
-  if (!isAllowedRedirectUri(redirectUri)) return '';
-  try {
-    const parsed = new URL(redirectUri);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.origin;
-    return parsed.protocol;
-  } catch {
-    return '';
-  }
-}
-
-function sendHtml(res, status, html, { extraFormAction = '' } = {}) {
-  const csp = extraFormAction ? `${HTML_CSP} ${extraFormAction}` : HTML_CSP;
+function sendHtml(res, status, html, { csp = ACCESS_HTML_CSP } = {}) {
   res.status(status).set({
     'content-type': 'text/html; charset=utf-8',
     'content-security-policy': csp,
@@ -322,6 +311,44 @@ function sendHtml(res, status, html, { extraFormAction = '' } = {}) {
     'cache-control': 'no-store',
     'x-robots-tag': 'noindex, nofollow',
   }).send(html);
+}
+
+function decodeFormComponent(raw) {
+  const withSpaces = String(raw ?? '').replace(/\+/g, ' ');
+  try {
+    return decodeURIComponent(withSpaces);
+  } catch {
+    return String(raw ?? '');
+  }
+}
+
+function extractClientCredentials(req, body) {
+  const bodyClientId = typeof body?.client_id === 'string' ? body.client_id : '';
+  const bodyClientSecret = typeof body?.client_secret === 'string' ? body.client_secret : '';
+  const authHeader = String(req.headers?.authorization || '').trim();
+  if (!/^Basic\s+/i.test(authHeader)) {
+    return { ok: true, clientId: bodyClientId, clientSecret: bodyClientSecret, usedBasic: false };
+  }
+  const encoded = authHeader.slice(authHeader.search(/\s/) + 1).trim();
+  if (!encoded || /[^A-Za-z0-9+/=]/.test(encoded)) {
+    return { ok: false, status: 401, error: 'invalid_client', error_description: 'Malformed Basic authorization header', usedBasic: true };
+  }
+  let decoded = '';
+  try {
+    decoded = Buffer.from(encoded, 'base64').toString('utf8');
+  } catch {
+    return { ok: false, status: 401, error: 'invalid_client', error_description: 'Malformed Basic authorization header', usedBasic: true };
+  }
+  const colonIdx = decoded.indexOf(':');
+  if (colonIdx <= 0) {
+    return { ok: false, status: 401, error: 'invalid_client', error_description: 'Malformed Basic client credentials', usedBasic: true };
+  }
+  const basicId = decodeFormComponent(decoded.slice(0, colonIdx));
+  const basicSecret = decodeFormComponent(decoded.slice(colonIdx + 1));
+  if (bodyClientId && bodyClientId !== basicId) {
+    return { ok: false, status: 400, error: 'invalid_request', error_description: 'Conflicting client_id in Authorization header and body', usedBasic: true };
+  }
+  return { ok: true, clientId: basicId, clientSecret: basicSecret || bodyClientSecret, usedBasic: true };
 }
 
 function setCorsHeaders(res) {
@@ -509,8 +536,9 @@ export function mountMcpOAuth(app, {
       response_modes_supported: ['query'],
       grant_types_supported: ['authorization_code', 'refresh_token'],
       code_challenge_methods_supported: ['S256'],
-      token_endpoint_auth_methods_supported: ['none', 'client_secret_post'],
+      token_endpoint_auth_methods_supported: ['none', 'client_secret_post', 'client_secret_basic'],
       scopes_supported: ['mcp:read', 'mcp:contribute', 'mcp:admin'],
+      authorization_response_iss_parameter_supported: true,
       service_documentation: `${base}/oauth/access`,
     });
   };
@@ -531,6 +559,7 @@ export function mountMcpOAuth(app, {
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
     const redirectUris = Array.isArray(body.redirect_uris) ? body.redirect_uris : [];
     if (!redirectUris.length || redirectUris.length > 10 || !redirectUris.every(isAllowedRedirectUri)) {
+      console.warn(`[oauth] register 400 reason=invalid_redirect_uri count=${redirectUris.length}`);
       return res.status(400).json({
         error: 'invalid_redirect_uri',
         error_description: 'Provide 1..10 valid HTTPS, loopback HTTP, or safe native redirect_uris without fragments or credentials',
@@ -544,8 +573,10 @@ export function mountMcpOAuth(app, {
         responseTypes: body.response_types,
         tokenEndpointAuthMethod: body.token_endpoint_auth_method || 'none',
       });
+      console.info(`[oauth] register 201 client=${client.clientId} auth=${client.tokenEndpointAuthMethod} uris=${client.redirectUris.length}`);
       return res.status(201).json({
         client_id: client.clientId,
+        ...(client.clientSecret ? { client_secret: client.clientSecret, client_secret_expires_at: 0 } : {}),
         client_id_issued_at: Math.floor(Date.parse(client.createdAt) / 1000),
         client_name: client.clientName,
         redirect_uris: client.redirectUris,
@@ -554,6 +585,7 @@ export function mountMcpOAuth(app, {
         token_endpoint_auth_method: client.tokenEndpointAuthMethod,
       });
     } catch (err) {
+      console.warn(`[oauth] register 400 reason=invalid_client_metadata`);
       return res.status(400).json({ error: 'invalid_client_metadata', error_description: err.message });
     }
   });
@@ -562,7 +594,7 @@ export function mountMcpOAuth(app, {
     const q = req.query || {};
     const responseType = String(q.response_type || '');
     const clientId = String(q.client_id || '');
-    const redirectUri = String(q.redirect_uri || '');
+    let redirectUri = String(q.redirect_uri || '');
     const codeChallenge = String(q.code_challenge || '');
     const codeChallengeMethod = String(q.code_challenge_method || '');
     const state = typeof q.state === 'string' ? q.state : '';
@@ -571,33 +603,42 @@ export function mountMcpOAuth(app, {
 
     const client = store.getClient(clientId);
     if (!client) {
+      console.warn(`[oauth] authorize GET 400 client=${clientId || 'missing'} reason=unknown-client`);
       return sendHtml(res, 400, renderHtmlShell({
         title: 'Pharmasoins MCP — Erreur OAuth',
         body: '<h1>Client inconnu / Unknown client</h1><div class="box err">Paramètre <code>client_id</code> invalide ou non enregistré.</div>',
-      }));
+      }), { csp: AUTHORIZE_HTML_CSP });
+    }
+    if (!redirectUri && client.redirectUris.length === 1) {
+      redirectUri = client.redirectUris[0];
     }
     if (!client.redirectUris.includes(redirectUri)) {
+      console.warn(`[oauth] authorize GET 400 client=${client.clientId} reason=invalid-redirect-uri`);
       return sendHtml(res, 400, renderHtmlShell({
         title: 'Pharmasoins MCP — Erreur OAuth',
         body: '<h1>Redirection refusée / Invalid redirect_uri</h1><div class="box err">L’URI de redirection ne correspond pas à l’enregistrement du client.</div>',
-      }));
+      }), { csp: AUTHORIZE_HTML_CSP });
     }
     if (responseType !== 'code') {
+      console.warn(`[oauth] authorize GET 400 client=${client.clientId} reason=unsupported-response-type`);
       return sendHtml(res, 400, renderHtmlShell({
         title: 'Pharmasoins MCP — Erreur OAuth',
         body: '<h1>Type non supporté</h1><div class="box err">Seul <code>response_type=code</code> est accepté.</div>',
-      }));
+      }), { csp: AUTHORIZE_HTML_CSP });
     }
     if (codeChallengeMethod !== 'S256' || !/^[A-Za-z0-9_-]{43,128}$/.test(codeChallenge)) {
+      console.warn(`[oauth] authorize GET 400 client=${client.clientId} reason=pkce-required`);
       return sendHtml(res, 400, renderHtmlShell({
         title: 'Pharmasoins MCP — Erreur PKCE',
         body: '<h1>PKCE S256 requis / PKCE S256 required</h1><div class="box err">Un <code>code_challenge</code> valide avec <code>code_challenge_method=S256</code> est obligatoire.</div>',
-      }));
+      }), { csp: AUTHORIZE_HTML_CSP });
     }
 
+    const base = getBaseUrl(req);
     const nonce = randomBytes(16).toString('hex');
     const flowToken = signFlowPayload({
       nonce,
+      issuer: base,
       clientId: client.clientId,
       clientName: client.clientName,
       redirectUri,
@@ -609,7 +650,6 @@ export function mountMcpOAuth(app, {
       exp: Date.now() + FLOW_TTL_MS,
     }, secret);
 
-    const base = getBaseUrl(req);
     const cookieParts = [`ps_oauth_csrf=${nonce}`, 'Path=/oauth', 'HttpOnly', 'SameSite=Lax'];
     if (base.startsWith('https://')) cookieParts.push('Secure');
     res.setHeader('Set-Cookie', cookieParts.join('; '));
@@ -619,7 +659,7 @@ export function mountMcpOAuth(app, {
       redirectUri,
       scope,
       flowToken,
-    }), { extraFormAction: formActionTarget(redirectUri) });
+    }), { csp: AUTHORIZE_HTML_CSP });
   });
 
   app.post('/oauth/authorize', urlEncoded, (req, res) => {
@@ -627,38 +667,41 @@ export function mountMcpOAuth(app, {
     const flow = verifyFlowToken(String(body.flow_token || ''), secret);
     const cookies = parseCookies(req.headers.cookie);
     if (!flow || !cookies.ps_oauth_csrf || !safeStrEqual(cookies.ps_oauth_csrf, flow.nonce)) {
+      console.warn(`[oauth] authorize POST 400 reason=session-expired hasFlow=${Boolean(flow)} hasCookie=${Boolean(cookies.ps_oauth_csrf)}`);
       return sendHtml(res, 400, renderHtmlShell({
         title: 'Pharmasoins MCP — Session expirée',
         body: '<h1>Session expirée / Session expired</h1><div class="box err">Relancez la connexion depuis votre application IA pour obtenir un nouvel écran d’autorisation.</div>',
-      }));
+      }), { csp: AUTHORIZE_HTML_CSP });
     }
 
-    const extraFormAction = formActionTarget(flow.redirectUri);
     const key = rateLimitKeyFn(req);
     const quota = takeAttemptQuota(authFailures, key, MAX_AUTH_FAILURES_PER_WINDOW, AUTH_ATTEMPT_WINDOW_MS);
     if (!quota.allowed) {
+      console.warn(`[oauth] authorize POST 429 client=${flow.clientId} reason=rate-limited`);
       return sendHtml(res.set('Retry-After', String(quota.retryAfterSec)), 429, buildAuthorizePage({
         clientName: flow.clientName,
         redirectUri: flow.redirectUri,
         scope: flow.scope,
         flowToken: String(body.flow_token || ''),
         error: 'Trop de tentatives. Réessayez dans 15 minutes / Too many attempts.',
-      }), { extraFormAction });
+      }), { csp: AUTHORIZE_HTML_CSP });
     }
 
     const rawCredential = String(body.invite_code || '').trim().replace(/^Bearer\s+/i, '').trim();
+    const credentialKind = rawCredential.startsWith('phs_tok_') ? 'personal' : 'invite';
     let authorizedGrant = null;
-    if (rawCredential.startsWith('phs_tok_')) {
+    if (credentialKind === 'personal') {
       const verified = store.verifyAccessToken(rawCredential, { touch: false });
       if (!verified.ok || verified.tokenRecord?.kind !== 'personal') {
         recordFailure(authFailures, key, AUTH_ATTEMPT_WINDOW_MS);
+        console.warn(`[oauth] authorize POST 400 client=${flow.clientId} kind=personal reason=invalid-token`);
         return sendHtml(res, 400, buildAuthorizePage({
           clientName: flow.clientName,
           redirectUri: flow.redirectUri,
           scope: flow.scope,
           flowToken: String(body.flow_token || ''),
           error: 'Jeton personnel invalide, suspendu, expiré ou révoqué / Invalid, paused, expired, or revoked personal token.',
-        }), { extraFormAction });
+        }), { csp: AUTHORIZE_HTML_CSP });
       }
       authorizedGrant = verified.grant;
     } else {
@@ -669,13 +712,14 @@ export function mountMcpOAuth(app, {
       });
       if (!redeemed.ok) {
         recordFailure(authFailures, key, AUTH_ATTEMPT_WINDOW_MS);
+        console.warn(`[oauth] authorize POST 400 client=${flow.clientId} kind=invite reason=invalid-invite`);
         return sendHtml(res, 400, buildAuthorizePage({
           clientName: flow.clientName,
           redirectUri: flow.redirectUri,
           scope: flow.scope,
           flowToken: String(body.flow_token || ''),
           error: redeemed.error,
-        }), { extraFormAction });
+        }), { csp: AUTHORIZE_HTML_CSP });
       }
       authorizedGrant = redeemed.grant;
     }
@@ -690,13 +734,21 @@ export function mountMcpOAuth(app, {
       grantId: authorizedGrant.id,
     });
 
+    const issuer = flow.issuer || getBaseUrl(req);
     const redirectTarget = new URL(flow.redirectUri);
     redirectTarget.searchParams.set('code', code);
     if (flow.state) redirectTarget.searchParams.set('state', flow.state);
+    redirectTarget.searchParams.set('iss', issuer);
 
+    let redirectHost = 'unknown';
+    try { redirectHost = new URL(flow.redirectUri).host || 'unknown'; } catch { /* ignore */ }
+    console.info(`[oauth] authorize POST 302 client=${flow.clientId} grant=${authorizedGrant.id} kind=${credentialKind} redirectHost=${redirectHost}`);
+
+    const clearCookieParts = ['ps_oauth_csrf=', 'Path=/oauth', 'Max-Age=0', 'HttpOnly', 'SameSite=Lax'];
+    if (issuer.startsWith('https://')) clearCookieParts.push('Secure');
     res.set({
       'cache-control': 'no-store',
-      'set-cookie': 'ps_oauth_csrf=; Path=/oauth; Max-Age=0; HttpOnly; SameSite=Lax',
+      'set-cookie': clearCookieParts.join('; '),
     });
     return res.redirect(302, redirectTarget.toString());
   });
@@ -705,18 +757,32 @@ export function mountMcpOAuth(app, {
     res.set({ 'cache-control': 'no-store', pragma: 'no-cache' });
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
     const grantType = String(body.grant_type || '');
-    const clientId = typeof body.client_id === 'string' ? body.client_id : '';
+    const creds = extractClientCredentials(req, body);
+    if (!creds.ok) {
+      if (creds.status === 401 && creds.usedBasic) {
+        res.set('WWW-Authenticate', 'Basic realm="pharmasoins-oauth"');
+      }
+      console.warn(`[oauth] token POST ${creds.status} grant_type=${grantType || 'missing'} error=${creds.error}`);
+      return res.status(creds.status).json({ error: creds.error, error_description: creds.error_description });
+    }
 
     if (grantType === 'authorization_code') {
       const result = store.exchangeAuthCode({
         code: body.code,
-        clientId,
+        clientId: creds.clientId,
+        clientSecret: creds.clientSecret,
         redirectUri: String(body.redirect_uri || ''),
         codeVerifier: body.code_verifier,
       });
       if (!result.ok) {
-        return res.status(400).json({ error: result.error, error_description: result.error_description });
+        const status = result.status === 401 ? 401 : 400;
+        if (status === 401 && creds.usedBasic) {
+          res.set('WWW-Authenticate', 'Basic realm="pharmasoins-oauth"');
+        }
+        console.warn(`[oauth] token POST ${status} grant_type=authorization_code client=${creds.clientId || 'missing'} error=${result.error}`);
+        return res.status(status).json({ error: result.error, error_description: result.error_description });
       }
+      console.info(`[oauth] token POST 200 grant_type=authorization_code client=${creds.clientId || 'unknown'} grant=${result.grant?.id || 'unknown'}`);
       return res.json({
         access_token: result.access_token,
         token_type: result.token_type,
@@ -729,11 +795,18 @@ export function mountMcpOAuth(app, {
     if (grantType === 'refresh_token') {
       const result = store.exchangeRefreshToken({
         refreshToken: body.refresh_token,
-        clientId: clientId || null,
+        clientId: creds.clientId || null,
+        clientSecret: creds.clientSecret || null,
       });
       if (!result.ok) {
-        return res.status(400).json({ error: result.error, error_description: result.error_description });
+        const status = result.status === 401 ? 401 : 400;
+        if (status === 401 && creds.usedBasic) {
+          res.set('WWW-Authenticate', 'Basic realm="pharmasoins-oauth"');
+        }
+        console.warn(`[oauth] token POST ${status} grant_type=refresh_token client=${creds.clientId || 'missing'} error=${result.error}`);
+        return res.status(status).json({ error: result.error, error_description: result.error_description });
       }
+      console.info(`[oauth] token POST 200 grant_type=refresh_token client=${creds.clientId || 'unknown'} grant=${result.grant?.id || 'unknown'}`);
       return res.json({
         access_token: result.access_token,
         token_type: result.token_type,
@@ -743,6 +816,7 @@ export function mountMcpOAuth(app, {
       });
     }
 
+    console.warn(`[oauth] token POST 400 grant_type=${grantType || 'missing'} error=unsupported_grant_type`);
     return res.status(400).json({
       error: 'unsupported_grant_type',
       error_description: 'Supported grant_type values: authorization_code, refresh_token',

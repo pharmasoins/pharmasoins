@@ -10,6 +10,7 @@ const ROOT = fileURLToPath(new URL('.', import.meta.url));
 export const DEFAULT_AUTH_STORE_PATH = path.join(ROOT, 'data', 'mcp-auth.json');
 
 export const VALID_ROLES = Object.freeze(['reader', 'contributor', 'admin']);
+export const VALID_CLIENT_AUTH_METHODS = Object.freeze(['none', 'client_secret_post', 'client_secret_basic']);
 export const DEFAULT_ACCESS_TOKEN_TTL_SEC = 86400; // 24 hours
 export const DEFAULT_REFRESH_TOKEN_TTL_MS = 90 * 86400 * 1000; // 90 days
 export const AUTH_CODE_TTL_MS = 5 * 60 * 1000; // 5 minutes
@@ -1383,6 +1384,37 @@ export function createAuthStore({ storePath = null } = {}) {
 
   // ---- OAuth 2.1 DCR, Authorization Code + PKCE S256 & Refresh Tokens ----
 
+  function sanitizePublicClient(client) {
+    if (!client) return null;
+    const { clientSecretHash, ...rest } = client;
+    return {
+      ...rest,
+      redirectUris: [...(rest.redirectUris || [])],
+      grantTypes: [...(rest.grantTypes || [])],
+      responseTypes: [...(rest.responseTypes || [])],
+      hasClientSecret: Boolean(clientSecretHash),
+    };
+  }
+
+  function verifyClientSecret(store, expectedClientId, presentedClientId, clientSecret) {
+    const client = expectedClientId ? store.clients.find((c) => c.clientId === expectedClientId) : null;
+    if (!client?.clientSecretHash) return { ok: true, client };
+    if (
+      presentedClientId !== expectedClientId
+      || typeof clientSecret !== 'string'
+      || !clientSecret
+      || !safeHexEqual(hashSecret(clientSecret), client.clientSecretHash)
+    ) {
+      return {
+        ok: false,
+        status: 401,
+        error: 'invalid_client',
+        error_description: 'Client authentication failed',
+      };
+    }
+    return { ok: true, client };
+  }
+
   function registerClient({
     clientName = 'MCP Client',
     redirectUris = [],
@@ -1395,6 +1427,13 @@ export function createAuthStore({ storePath = null } = {}) {
     if (!cleanUris.length || cleanUris.length > 10) {
       throw new Error('redirect_uris must be a non-empty array (max 10)');
     }
+    const authMethod = String(tokenEndpointAuthMethod || 'none').trim();
+    if (!VALID_CLIENT_AUTH_METHODS.includes(authMethod)) {
+      throw new Error(`Unsupported token_endpoint_auth_method "${authMethod}". Supported: ${VALID_CLIENT_AUTH_METHODS.join(', ')}`);
+    }
+    const clientSecret = (authMethod === 'client_secret_post' || authMethod === 'client_secret_basic')
+      ? `phs_cs_${randomBytes(32).toString('base64url')}`
+      : null;
     const nowMs = Date.now();
     return withStoreLock((store) => {
       // Prune stale clients (> 30d unused) if nearing cap.
@@ -1411,13 +1450,15 @@ export function createAuthStore({ storePath = null } = {}) {
         redirectUris: cleanUris,
         grantTypes: Array.isArray(grantTypes) && grantTypes.length ? grantTypes.map(String) : ['authorization_code', 'refresh_token'],
         responseTypes: Array.isArray(responseTypes) && responseTypes.length ? responseTypes.map(String) : ['code'],
-        tokenEndpointAuthMethod: String(tokenEndpointAuthMethod || 'none'),
+        tokenEndpointAuthMethod: authMethod,
+        clientSecretHash: clientSecret ? hashSecret(clientSecret) : null,
         createdAt: new Date(nowMs).toISOString(),
         lastUsedAt: new Date(nowMs).toISOString(),
       };
       store.clients.push(client);
-      appendAudit(store, 'oauth.register_client', client.clientId, client.clientName);
-      return { ...client };
+      appendAudit(store, 'oauth.register_client', client.clientId, client.clientName, `auth=${authMethod}`);
+      const pub = sanitizePublicClient(client);
+      return clientSecret ? { ...pub, clientSecret } : pub;
     });
   }
 
@@ -1425,7 +1466,7 @@ export function createAuthStore({ storePath = null } = {}) {
     if (typeof clientId !== 'string' || !clientId) return null;
     const store = loadStore();
     const found = store.clients.find((c) => c.clientId === clientId);
-    return found ? { ...found } : null;
+    return sanitizePublicClient(found);
   }
 
   function createAuthCode({ clientId, redirectUri, codeChallenge, codeChallengeMethod = 'S256', resource = null, scope = 'mcp:read', grantId }) {
@@ -1448,11 +1489,12 @@ export function createAuthStore({ storePath = null } = {}) {
         expiresAt: new Date(nowMs + AUTH_CODE_TTL_MS).toISOString(),
         usedAt: null,
       });
+      appendAudit(store, 'oauth.authorize_code', grantId, clientId, `scope=${scope}`);
       return { code: rawCode };
     });
   }
 
-  function exchangeAuthCode({ code, clientId, redirectUri, codeVerifier }) {
+  function exchangeAuthCode({ code, clientId, clientSecret = null, redirectUri, codeVerifier }) {
     if (typeof code !== 'string' || !code || typeof codeVerifier !== 'string' || !/^[A-Za-z0-9._~-]{43,128}$/.test(codeVerifier)) {
       return { ok: false, error: 'invalid_grant', error_description: 'Invalid authorization code or PKCE code_verifier' };
     }
@@ -1487,6 +1529,11 @@ export function createAuthStore({ storePath = null } = {}) {
         skipSave();
         return { ok: false, error: 'invalid_grant', error_description: 'client_id mismatch' };
       }
+      const clientAuth = verifyClientSecret(store, entry.clientId, clientId, clientSecret);
+      if (!clientAuth.ok) {
+        skipSave();
+        return { ok: false, status: clientAuth.status, error: clientAuth.error, error_description: clientAuth.error_description };
+      }
       if (entry.redirectUri !== redirectUri) {
         skipSave();
         return { ok: false, error: 'invalid_grant', error_description: 'redirect_uri mismatch' };
@@ -1504,7 +1551,7 @@ export function createAuthStore({ storePath = null } = {}) {
       }
 
       entry.usedAt = nowIso;
-      const client = store.clients.find((c) => c.clientId === entry.clientId);
+      const client = clientAuth.client;
       if (client) client.lastUsedAt = nowIso;
 
       const accessToken = formatToken('oauth_access');
@@ -1558,7 +1605,7 @@ export function createAuthStore({ storePath = null } = {}) {
     });
   }
 
-  function exchangeRefreshToken({ refreshToken, clientId = null }) {
+  function exchangeRefreshToken({ refreshToken, clientId = null, clientSecret = null }) {
     if (typeof refreshToken !== 'string' || !refreshToken) {
       return { ok: false, error: 'invalid_grant', error_description: 'Missing refresh_token' };
     }
@@ -1586,6 +1633,11 @@ export function createAuthStore({ storePath = null } = {}) {
       if (clientId && rt.clientId && rt.clientId !== clientId) {
         skipSave();
         return { ok: false, error: 'invalid_grant', error_description: 'client_id mismatch' };
+      }
+      const clientAuth = verifyClientSecret(store, rt.clientId, clientId, clientSecret);
+      if (!clientAuth.ok) {
+        skipSave();
+        return { ok: false, status: clientAuth.status, error: clientAuth.error, error_description: clientAuth.error_description };
       }
       const grant = store.grants.find((g) => g.id === rt.grantId);
       if (!grant || effectiveGrantStatus(grant, nowMs) !== 'active') {

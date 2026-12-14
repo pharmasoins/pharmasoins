@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { formatCsv, parseCsv, runCli } from '../scripts/mcp-keys.mjs';
+import { buildNumberedIndex, formatCsv, parseCsv, resolveMenuSelection, resolveMultiMenuSelection, runCli } from '../scripts/mcp-keys.mjs';
 import { createSubmissionsStore } from '../mcp-submissions.mjs';
 
 function makeTempDir() {
@@ -62,6 +62,13 @@ test('CSV helpers parse and quote cleanly and single/batch CLI operations manage
     const status = JSON.parse((await execCli(['status', '--json'], { storePath, submissionsPath })).stdout);
     assert.equal(status.grantsByStatus.active, 1);
     assert.equal(status.invitesByStatus.active, 1);
+
+    // Non-JSON list renders continuous # column across grants and invites
+    const listTable = await execCli(['list'], { storePath, submissionsPath });
+    assert.equal(listTable.code, 0);
+    assert.match(listTable.stdout, /^#\s+ID\s+LABEL/m);
+    assert.match(listTable.stdout, new RegExp(`^1\\s+${tok.grant.id}\\s+internal-agent`, 'm'));
+    assert.match(listTable.stdout, new RegExp(`^2\\s+${inv.invite.id}\\s+dr-alice-final`, 'm'));
 
     // Live role change & update
     const roleUp = JSON.parse((await execCli(['set-role', 'internal-agent', 'contributor', '--json'], { storePath, submissionsPath })).stdout);
@@ -192,4 +199,55 @@ test('CSV helpers parse and quote cleanly and single/batch CLI operations manage
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('numbered menu helpers index grants and invites continuously and resolve single/multi selections', () => {
+  const indexed = buildNumberedIndex({
+    grants: [
+      { id: 'grt_1111aaaa', label: 'my-workstation' },
+      { id: 'grt_2222bbbb', label: 'agent-reader' },
+    ],
+    invites: [
+      { id: 'inv_3333cccc', label: 'pilot-1' },
+      { id: 'inv_4444dddd', label: 'pilot-2' },
+    ],
+  });
+  assert.equal(indexed.entries.length, 4);
+  assert.deepEqual(indexed.grants.map((g) => g.index), [1, 2]);
+  assert.deepEqual(indexed.invites.map((i) => i.index), [3, 4]);
+
+  assert.equal(resolveMenuSelection('', indexed.entries), null);
+  assert.equal(resolveMenuSelection('   ', indexed.entries), null);
+  assert.deepEqual(resolveMenuSelection('3', indexed.entries), {
+    index: 3,
+    kind: 'invite',
+    id: 'inv_3333cccc',
+    label: 'pilot-1',
+  });
+  assert.deepEqual(resolveMenuSelection('#3', indexed.entries), {
+    index: 3,
+    kind: 'invite',
+    id: 'inv_3333cccc',
+    label: 'pilot-1',
+  });
+  assert.deepEqual(resolveMenuSelection('grt_2222bbbb', indexed.entries), {
+    index: 2,
+    kind: 'grant',
+    id: 'grt_2222bbbb',
+    label: 'agent-reader',
+  });
+  assert.deepEqual(resolveMenuSelection('MY-WORKSTATION', indexed.entries), {
+    index: 1,
+    kind: 'grant',
+    id: 'grt_1111aaaa',
+    label: 'my-workstation',
+  });
+  assert.throws(() => resolveMenuSelection('5', indexed.entries), /1\.\.4/);
+  assert.throws(() => resolveMenuSelection('#0', indexed.entries), /1\.\.4/);
+
+  assert.deepEqual(resolveMultiMenuSelection('1,3', indexed.entries), ['grt_1111aaaa', 'inv_3333cccc']);
+  assert.deepEqual(resolveMultiMenuSelection('2-4', indexed.entries), ['grt_2222bbbb', 'inv_3333cccc', 'inv_4444dddd']);
+  assert.deepEqual(resolveMultiMenuSelection('#1,inv_3333cccc,1', indexed.entries), ['grt_1111aaaa', 'inv_3333cccc']);
+  assert.throws(() => resolveMultiMenuSelection('4-2', indexed.entries), /Invalid range/);
+  assert.throws(() => resolveMultiMenuSelection('1-9', indexed.entries), /Invalid range/);
 });

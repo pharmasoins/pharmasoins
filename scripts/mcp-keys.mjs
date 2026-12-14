@@ -113,6 +113,90 @@ function drawTable(columns, rows, c) {
   return [header, rule, ...body].join('\n');
 }
 
+// ---- Numbered Index & Menu Selection Helpers ----
+
+export function buildNumberedIndex(listData = {}) {
+  const rawGrants = Array.isArray(listData?.grants) ? listData.grants : [];
+  const rawInvites = Array.isArray(listData?.invites) ? listData.invites : [];
+  const entries = [];
+  const grants = rawGrants.map((g) => {
+    const index = entries.length + 1;
+    entries.push({ index, kind: 'grant', id: g.id, label: g.label, record: g });
+    return { ...g, index };
+  });
+  const invites = rawInvites.map((inv) => {
+    const index = entries.length + 1;
+    entries.push({ index, kind: 'invite', id: inv.id, label: inv.label, record: inv });
+    return { ...inv, index };
+  });
+  return { entries, grants, invites };
+}
+
+export function resolveMenuSelection(rawInput, entries = []) {
+  const trimmed = String(rawInput ?? '').trim();
+  if (!trimmed) return null;
+  const numMatch = /^#?(\d+)$/.exec(trimmed);
+  if (numMatch) {
+    const num = Number(numMatch[1]);
+    if (!entries.length || num < 1 || num > entries.length) {
+      throw new Error(
+        entries.length
+          ? `Selection #${num} is out of range. Choose 1..${entries.length} or enter an ID/label`
+          : `Selection #${num} is invalid: no records available`,
+      );
+    }
+    const found = entries[num - 1];
+    return { index: found.index, kind: found.kind, id: found.id, label: found.label };
+  }
+  const exactId = entries.find((e) => e.id === trimmed);
+  if (exactId) {
+    return { index: exactId.index, kind: exactId.kind, id: exactId.id, label: exactId.label };
+  }
+  const lower = trimmed.toLowerCase();
+  const labelMatches = entries.filter((e) => String(e.label || '').toLowerCase() === lower);
+  if (labelMatches.length === 1) {
+    const m = labelMatches[0];
+    return { index: m.index, kind: m.kind, id: m.id, label: m.label };
+  }
+  return { index: null, kind: null, id: trimmed, label: trimmed };
+}
+
+export function resolveMultiMenuSelection(rawInput, entries = []) {
+  const trimmed = String(rawInput ?? '').trim();
+  if (!trimmed) return [];
+  const out = [];
+  const seen = new Set();
+  const pushUnique = (val) => {
+    if (val && !seen.has(val)) {
+      seen.add(val);
+      out.push(val);
+    }
+  };
+  for (const rawPart of trimmed.split(',')) {
+    const part = rawPart.trim();
+    if (!part) continue;
+    const rangeMatch = /^#?(\d+)\s*-\s*#?(\d+)$/.exec(part);
+    if (rangeMatch) {
+      const start = Number(rangeMatch[1]);
+      const end = Number(rangeMatch[2]);
+      if (!entries.length || start < 1 || end < start || end > entries.length) {
+        throw new Error(
+          entries.length
+            ? `Invalid range "${part}". Choose 1..${entries.length} or enter IDs/labels`
+            : `Invalid range "${part}": no records available`,
+        );
+      }
+      for (let n = start; n <= end; n += 1) {
+        pushUnique(entries[n - 1].id);
+      }
+      continue;
+    }
+    const sel = resolveMenuSelection(part, entries);
+    if (sel) pushUnique(sel.id);
+  }
+  return out;
+}
+
 // ---- CSV Helpers ----
 
 export function parseCsv(text) {
@@ -491,10 +575,12 @@ export async function runCli(argv, {
         stdout(c.dim('No matching grants or invites found.'));
         return 0;
       }
-      if (res.grants.length) {
-        stdout(`\n${c.bold('Issued Grants & Tokens')} (${res.grants.length})`);
+      const indexed = buildNumberedIndex(res);
+      if (indexed.grants.length) {
+        stdout(`\n${c.bold('Issued Grants & Tokens')} (${indexed.grants.length})`);
         stdout(drawTable(
           [
+            { label: '#', max: 4 },
             { label: 'ID', max: 14 },
             { label: 'LABEL', max: 24 },
             { label: 'ROLE', max: 15 },
@@ -505,7 +591,8 @@ export async function runCli(argv, {
             { label: 'LAST USED', max: 12 },
             { label: 'TAGS', max: 20 },
           ],
-          res.grants.map((g) => [
+          indexed.grants.map((g) => [
+            String(g.index),
             g.id,
             g.label,
             roleBadge(g.role, c),
@@ -519,10 +606,11 @@ export async function runCli(argv, {
           c,
         ));
       }
-      if (res.invites.length) {
-        stdout(`\n${c.bold('Invite Codes')} (${res.invites.length})`);
+      if (indexed.invites.length) {
+        stdout(`\n${c.bold('Invite Codes')} (${indexed.invites.length})`);
         stdout(drawTable(
           [
+            { label: '#', max: 4 },
             { label: 'ID', max: 14 },
             { label: 'LABEL', max: 24 },
             { label: 'CODE PREFIX', max: 14 },
@@ -532,7 +620,8 @@ export async function runCli(argv, {
             { label: 'EXPIRES', max: 12 },
             { label: 'TAGS', max: 20 },
           ],
-          res.invites.map((inv) => [
+          indexed.invites.map((inv) => [
+            String(inv.index),
             inv.id,
             inv.label,
             inv.codePrefix,
@@ -1066,6 +1155,47 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
 
   const execAction = (subArgs, localFn) => (remoteExec ? remoteExec(subArgs) : localFn());
   const pauseToRead = () => rl.question(c.dim('\nPress Enter to return to menu...'));
+  const renderCatalog = (data) => {
+    const indexed = buildNumberedIndex(data);
+    if (!indexed.entries.length) {
+      stdout(c.dim('No grants or invites yet.'));
+      return [];
+    }
+    if (indexed.grants.length) {
+      stdout(`\n${c.bold('Grants:')}`);
+      stdout(drawTable(
+        [{ label: '#', max: 4 }, { label: 'ID', max: 14 }, { label: 'LABEL', max: 22 }, { label: 'ROLE', max: 15 }, { label: 'STATUS', max: 12 }, { label: 'EXPIRES', max: 12 }],
+        indexed.grants.map((g) => [String(g.index), g.id, g.label, roleBadge(g.role, c), statusBadge(g.effectiveStatus, c), g.expiresAt ? relativeTime(g.expiresAt) : 'never']),
+        c,
+      ));
+    }
+    if (indexed.invites.length) {
+      stdout(`\n${c.bold('Invites:')}`);
+      stdout(drawTable(
+        [{ label: '#', max: 4 }, { label: 'ID', max: 14 }, { label: 'LABEL', max: 22 }, { label: 'PREFIX', max: 14 }, { label: 'ROLE', max: 15 }, { label: 'STATUS', max: 12 }, { label: 'USES', max: 7 }],
+        indexed.invites.map((inv) => [String(inv.index), inv.id, inv.label, inv.codePrefix, roleBadge(inv.role, c), statusBadge(inv.effectiveStatus, c), `${inv.uses}/${inv.maxUses}`]),
+        c,
+      ));
+    }
+    return indexed.entries;
+  };
+  const askBatchSelector = async (typeFilter = 'all') => {
+    const tag = await ask('Target tag (Enter to pick # from list)', '');
+    if (tag) return { tag, ids: [] };
+    const data = execAction(
+      typeFilter === 'all' ? ['list'] : ['list', '--type', typeFilter],
+      () => store.listRecords({ type: typeFilter }),
+    );
+    const entries = renderCatalog(data);
+    if (!entries.length) return null;
+    const rawPick = await ask('Select # (e.g. 1,2 or 1-4), IDs, or labels (Enter to cancel)', '');
+    const ids = resolveMultiMenuSelection(rawPick, entries);
+    if (!ids.length) {
+      stdout(c.dim('Cancelled.'));
+      return null;
+    }
+    return { tag: '', ids };
+  };
 
   try {
     while (true) {
@@ -1081,7 +1211,7 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
         `  ${c.bold('3.')} Create personal Bearer token`,
         `  ${c.bold('4.')} Edit grant or invite (rename label, role, expiry, RPM, tags, notes)`,
         `  ${c.bold('5.')} Pause / Resume / Rotate / Revoke / Remove a grant or invite`,
-        `  ${c.bold('6.')} Batch actions (mint N invites, bulk role change, prune)`,
+        `  ${c.bold('6.')} Batch actions (mint N invites, bulk rotate/role/revoke, prune)`,
         `  ${c.bold('7.')} Curator queue (review & approve/reject contributor drafts)`,
         `  ${c.bold('8.')} View audit log`,
         `  ${c.bold('9.')} Show AI harness snippets (ChatGPT / Claude / Gemini / Cursor)`,
@@ -1094,26 +1224,7 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
       try {
         if (choice === '1') {
           const data = execAction(['list'], () => store.listRecords({}));
-          if (!data.grants.length && !data.invites.length) {
-            stdout(c.dim('No grants or invites yet.'));
-          } else {
-            if (data.grants.length) {
-              stdout(`\n${c.bold('Grants:')}`);
-              stdout(drawTable(
-                [{ label: 'ID', max: 14 }, { label: 'LABEL', max: 22 }, { label: 'ROLE', max: 15 }, { label: 'STATUS', max: 12 }, { label: 'EXPIRES', max: 12 }],
-                data.grants.map((g) => [g.id, g.label, roleBadge(g.role, c), statusBadge(g.effectiveStatus, c), g.expiresAt ? relativeTime(g.expiresAt) : 'never']),
-                c,
-              ));
-            }
-            if (data.invites.length) {
-              stdout(`\n${c.bold('Invites:')}`);
-              stdout(drawTable(
-                [{ label: 'ID', max: 14 }, { label: 'LABEL', max: 22 }, { label: 'PREFIX', max: 14 }, { label: 'ROLE', max: 15 }, { label: 'STATUS', max: 12 }, { label: 'USES', max: 7 }],
-                data.invites.map((inv) => [inv.id, inv.label, inv.codePrefix, roleBadge(inv.role, c), statusBadge(inv.effectiveStatus, c), `${inv.uses}/${inv.maxUses}`]),
-                c,
-              ));
-            }
-          }
+          renderCatalog(data);
         } else if (choice === '2') {
           const label = await ask('Label (e.g. colleague-name)');
           const role = await ask('Role (reader/contributor/admin)', 'reader');
@@ -1160,7 +1271,17 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
           ], c));
           await pauseToRead();
         } else if (choice === '4') {
-          const target = await ask('Grant or Invite ID / exact label');
+          const data = execAction(['list'], () => store.listRecords({}));
+          const entries = renderCatalog(data);
+          if (!entries.length) continue;
+          const rawTarget = await ask(`Select # (1..${entries.length}), ID, or label (Enter to cancel)`, '');
+          const sel = resolveMenuSelection(rawTarget, entries);
+          if (!sel) {
+            stdout(c.dim('Cancelled.'));
+            continue;
+          }
+          const target = sel.id;
+          stdout(`${c.cyan('→')} Editing ${sel.index ? `#${sel.index} ${sel.kind} ` : ''}${c.bold(target)}${sel.label && sel.label !== target ? ` ("${sel.label}")` : ''}`);
           const label = await ask('New label (Enter to keep)', '');
           const role = await ask(`New role (${VALID_ROLES.join('/')}, Enter to keep)`, '');
           const expires = await ask('New expiry (e.g. 7d, 90d, never, Enter to keep)', '');
@@ -1194,9 +1315,23 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
           stdout(`${c.green('✓')} Updated ${out.kind} ${c.bold(out.record.id)} ("${out.record.label}"): ${out.changes.join(', ') || 'no changes'}`);
         } else if (choice === '5') {
           const op = await ask('Action (pause/resume/rotate/revoke/remove)', 'revoke');
-          const target = await ask('Grant or Invite ID / exact label');
+          const grantsOnly = op === 'pause' || op === 'resume';
+          const data = execAction(
+            grantsOnly ? ['list', '--type', 'grants'] : ['list'],
+            () => store.listRecords({ type: grantsOnly ? 'grants' : 'all' }),
+          );
+          const entries = renderCatalog(data);
+          if (!entries.length) continue;
+          const rawTarget = await ask(`Select # (1..${entries.length}), ID, or label (Enter to cancel)`, '');
+          const sel = resolveMenuSelection(rawTarget, entries);
+          if (!sel) {
+            stdout(c.dim('Cancelled.'));
+            continue;
+          }
+          const target = sel.id;
+          const displayTarget = `${sel.index ? `#${sel.index} ` : ''}${target}${sel.label && sel.label !== target ? ` ("${sel.label}")` : ''}`;
           if (op === 'revoke' || op === 'remove') {
-            const confirm = await ask(`Confirm ${op} "${target}"? (yes/no)`, 'no');
+            const confirm = await ask(`Confirm ${op} ${displayTarget}? (yes/no)`, 'no');
             if (confirm.toLowerCase() !== 'yes') {
               stdout(c.dim('Cancelled.'));
               continue;
@@ -1228,7 +1363,7 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
             stdout(`${c.green('✓')} Removed ${res.removedId}`);
           }
         } else if (choice === '6') {
-          const sub = await ask('Batch action (invite/rotate/set-role/prune)', 'invite');
+          const sub = await ask('Batch action (invite/rotate/set-role/revoke/prune)', 'invite');
           if (sub === 'invite') {
             const count = await ask('How many invites (1..200)', '5');
             const prefix = await ask('Label prefix', 'pilot');
@@ -1247,13 +1382,13 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
             }
             await pauseToRead();
           } else if (sub === 'rotate') {
-            const tag = await ask('Target tag (leave blank to specify IDs)', 'batch');
-            const ids = tag ? '' : await ask('Comma-separated Invite IDs or labels', '');
+            const sel = await askBatchSelector('invites');
+            if (!sel) continue;
             const expires = await ask('New expiry (e.g. 7d, 24h, never, or Enter to keep)', '');
-            const args = ['batch', 'rotate', ...(tag ? ['--tag', tag] : ['--ids', ids]), ...(expires ? ['--expires', expires] : [])];
+            const args = ['batch', 'rotate', ...(sel.tag ? ['--tag', sel.tag] : ['--ids', sel.ids.join(',')]), ...(expires ? ['--expires', expires] : [])];
             const out = execAction(args, () => store.batchRotateInvites({
-              tag: tag || null,
-              ids: ids ? ids.split(',') : [],
+              tag: sel.tag || null,
+              ids: sel.ids,
               ...(expires ? { expiresIn: expires } : {}),
             }));
             if (!out.items?.length) {
@@ -1270,10 +1405,24 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
             }
             await pauseToRead();
           } else if (sub === 'set-role') {
-            const tag = await ask('Target tag');
+            const sel = await askBatchSelector('all');
+            if (!sel) continue;
             const role = await ask('New role (reader/contributor/admin)', 'contributor');
-            const out = execAction(['batch', 'set-role', '--tag', tag, '--role', role], () => store.batchSetRole({ tag, role }));
+            const args = ['batch', 'set-role', ...(sel.tag ? ['--tag', sel.tag] : ['--ids', sel.ids.join(',')]), '--role', role];
+            const out = execAction(args, () => store.batchSetRole({ tag: sel.tag || null, ids: sel.ids, role }));
             stdout(`${c.green('✓')} Updated ${out.count} target(s).`);
+          } else if (sub === 'revoke') {
+            const sel = await askBatchSelector('all');
+            if (!sel) continue;
+            const reason = await ask('Reason (optional)', '');
+            const confirm = await ask(`Confirm batch revoke (${sel.tag ? `tag=${sel.tag}` : `${sel.ids.length} target(s)`})? (yes/no)`, 'no');
+            if (confirm.toLowerCase() !== 'yes') {
+              stdout(c.dim('Cancelled.'));
+              continue;
+            }
+            const args = ['batch', 'revoke', ...(sel.tag ? ['--tag', sel.tag] : ['--ids', sel.ids.join(',')]), ...(reason ? ['--reason', reason] : [])];
+            const out = execAction(args, () => store.batchSetStatus({ tag: sel.tag || null, ids: sel.ids, action: 'revoke', reason }));
+            stdout(`${c.red('✕')} Revoked ${out.count} target(s).`);
           } else if (sub === 'prune') {
             const out = execAction(['batch', 'prune', '--expired', '--revoked', '--used-invites'], () => store.batchPrune({ expired: true, revoked: true, usedInvites: true }));
             stdout(`${c.green('✓')} Pruned ${out.invitesRemoved} invite(s), ${out.grantsRemoved} grant(s).`);
@@ -1283,12 +1432,21 @@ async function runInteractiveTui({ store, subStore, sshHost, remoteDir, baseUrl,
           if (!list.submissions.length) {
             stdout(c.dim('Curator queue is empty.'));
           } else {
-            for (const s of list.submissions) {
+            list.submissions.forEach((s, idx) => {
               const title = s.kind === 'practice-note' ? (s.payload?.note?.title?.fr || s.payload?.note?.id) : s.payload?.text?.slice(0, 60);
-              stdout(`  ${s.id}  [${s.kind}]  ${statusBadge(s.status, c)}  by=${s.submittedBy?.label}  ${title}`);
-            }
-            const subId = await ask('Submission ID to approve/reject (or Enter to skip)', '');
-            if (subId) {
+              stdout(`  ${c.bold(`${idx + 1}.`)} ${s.id}  [${s.kind}]  ${statusBadge(s.status, c)}  by=${s.submittedBy?.label}  ${title}`);
+            });
+            const rawSub = await ask(`Select # (1..${list.submissions.length}) or Submission ID (Enter to skip)`, '');
+            if (rawSub) {
+              let subId = rawSub;
+              const numMatch = /^#?(\d+)$/.exec(rawSub.trim());
+              if (numMatch) {
+                const idx = Number(numMatch[1]);
+                if (idx < 1 || idx > list.submissions.length) {
+                  throw new Error(`Choose 1..${list.submissions.length} or enter a Submission ID`);
+                }
+                subId = list.submissions[idx - 1].id;
+              }
               const dec = await ask('Decision (approve/reject)', 'approve');
               const note = await ask(dec === 'reject' ? 'Rejection reason (required)' : 'Curator note (optional)', '');
               const addPack = dec === 'approve' && (await ask('Add approved practice note to JSON pack? (yes/no)', 'no')).toLowerCase() === 'yes';
