@@ -217,7 +217,30 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
   let clinicalDraftTarget = '';
   let backupStatus = { configured: false, encryptedAtRest: false, legacyImportSupported: false };
   let pendingRestore = null;
+  let focusMode = false;
   const pendingShingrix = new Set();
+
+  function syncFocusButtonLabel() {
+    const btn = $('#vacc-btnFocus');
+    if (!btn) return;
+    const rawLang = globalThis.window?.pharmasoinsSiteLang?.get?.() || document.documentElement.lang || '';
+    const en = String(rawLang).toLowerCase().startsWith('en');
+    btn.setAttribute('aria-pressed', String(focusMode));
+    btn.textContent = en ? (focusMode ? 'Minimize' : 'Expand') : (focusMode ? 'Réduire' : 'Agrandir');
+    btn.title = en
+      ? (focusMode ? 'Exit vaccination focus mode' : 'Expand vaccination workspace')
+      : (focusMode ? 'Réduire l’espace vaccination' : 'Agrandir l’espace vaccination');
+  }
+
+  function setFocusMode(enabled, { persist = true } = {}) {
+    focusMode = Boolean(enabled);
+    document.body.classList.toggle('vacc-focus-mode', focusMode);
+    syncFocusButtonLabel();
+    if (persist) {
+      try { sessionStorage.setItem('vaccination.focusMode', focusMode ? '1' : '0'); } catch {}
+    }
+    window.dispatchEvent(new Event('resize'));
+  }
 
   function localDate(date = new Date()) {
     const offset = date.getTimezoneOffset() * 60000;
@@ -2759,7 +2782,9 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
         document.body.classList.remove('has-schedule-shortcuts');
         return;
       }
-      const header = document.querySelector('header.top');
+      const header = document.body.classList.contains('vacc-focus-mode')
+        ? null
+        : document.querySelector('header.top');
       const boundary = header ? header.getBoundingClientRect().bottom : 0;
       const showShortcuts = filters.getBoundingClientRect().bottom <= boundary;
       shortcuts.classList.toggle('hidden', !showShortcuts);
@@ -2787,6 +2812,8 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
   }
 
   function bindEvents() {
+    $('#vacc-btnFocus')?.addEventListener('click', () => setFocusMode(!focusMode));
+    window.addEventListener('pharmasoins:langchange', syncFocusButtonLabel);
     $('#vacc-btnStats').addEventListener('click', () => { renderStats(); $('#vacc-statsDialog').showModal(); });
     $('#vacc-btnCloseStats').addEventListener('click', () => $('#vacc-statsDialog').close());
     $('#vacc-appointmentForm').addEventListener('submit', handleSave);
@@ -2956,6 +2983,9 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
 
   async function activate() {
     applyRoleAndBackupGates();
+    let storedFocus = false;
+    try { storedFocus = sessionStorage.getItem('vaccination.focusMode') === '1'; } catch {}
+    setFocusMode(storedFocus, { persist: false });
     if (!pollTimer) pollTimer = window.setInterval(() => { void poll(); }, POLL_MS);
     const token = mountToken;
     try {
@@ -2974,10 +3004,13 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
     }
     root.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
     $('#vacc-scheduleShortcuts')?.classList.add('hidden');
-    document.body.classList.remove('has-schedule-shortcuts', 'vacc-printing-interests');
+    document.body.classList.remove('has-schedule-shortcuts', 'vacc-printing-interests', 'vacc-focus-mode');
+    focusMode = false;
+    syncFocusButtonLabel();
   }
 
   function reset() {
+    try { sessionStorage.removeItem('vaccination.focusMode'); } catch {}
     mountToken += 1;
     deactivate();
     appointments = [];

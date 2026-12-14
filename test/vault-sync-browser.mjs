@@ -1589,6 +1589,62 @@ try {
   await ws1.waitForFunction(() => /Fictive Réclamacie/.test(document.getElementById('vacc-schedule')?.textContent ?? ''));
   assert.match(await ws1.locator('#vacc-schedule').innerText(), /LOT-REC-26/);
 
+  // Verify compact N° call-number input when Présent is clicked and Vaccination focus expand/minimize mode.
+  await ws1.locator('[data-appointment-id="rec-browser-1"] .vacc-quick-present').click();
+  const callNumInput = ws1.locator('[data-appointment-id="rec-browser-1"][data-status="present"] .vacc-call-number input');
+  await callNumInput.waitFor({ state: 'visible' });
+  const callNumBox = await callNumInput.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { width: r.width, height: r.height };
+  });
+  assert.ok(callNumBox.width > 20 && callNumBox.width <= 70, `N° input width should stay compact (got ${callNumBox.width}px)`);
+  assert.ok(callNumBox.height >= 20 && callNumBox.height <= 40, `N° input height should stay compact (got ${callNumBox.height}px)`);
+
+  await ws1.locator('#vacc-btnFocus').click();
+  await ws1.waitForFunction(() => document.body.classList.contains('vacc-focus-mode'));
+  const expandedState = await ws1.evaluate(() => {
+    const btn = document.getElementById('vacc-btnFocus');
+    const hdr = document.querySelector('header.top');
+    const titleRow = document.querySelector('.dashboard-title-row');
+    const topbar = document.querySelector('.dashboard-workspace-topbar');
+    const panel = document.getElementById('vaccination-panel');
+    return {
+      pressed: btn?.getAttribute('aria-pressed'),
+      text: btn?.textContent?.trim(),
+      hdrDisplay: hdr ? getComputedStyle(hdr).display : '',
+      titleDisplay: titleRow ? getComputedStyle(titleRow).display : '',
+      topbarDisplay: topbar ? getComputedStyle(topbar).display : '',
+      panelTop: panel ? panel.getBoundingClientRect().top : 999,
+    };
+  });
+  assert.equal(expandedState.pressed, 'true');
+  assert.equal(expandedState.text, 'Réduire');
+  assert.equal(expandedState.hdrDisplay, 'none');
+  assert.equal(expandedState.titleDisplay, 'none');
+  assert.equal(expandedState.topbarDisplay, 'none');
+  assert.ok(expandedState.panelTop <= 35, `expanded vaccination panel should reach near top of viewport (got ${expandedState.panelTop}px)`);
+
+  await ws1.locator('#vacc-btnFocus').click();
+  await ws1.waitForFunction(() => !document.body.classList.contains('vacc-focus-mode'));
+  const minimizedState = await ws1.evaluate(() => {
+    const btn = document.getElementById('vacc-btnFocus');
+    const hdr = document.querySelector('header.top');
+    const titleRow = document.querySelector('.dashboard-title-row');
+    const topbar = document.querySelector('.dashboard-workspace-topbar');
+    return {
+      pressed: btn?.getAttribute('aria-pressed'),
+      text: btn?.textContent?.trim(),
+      hdrDisplay: hdr ? getComputedStyle(hdr).display : '',
+      titleDisplay: titleRow ? getComputedStyle(titleRow).display : '',
+      topbarDisplay: topbar ? getComputedStyle(topbar).display : '',
+    };
+  });
+  assert.equal(minimizedState.pressed, 'false');
+  assert.equal(minimizedState.text, 'Agrandir');
+  assert.notEqual(minimizedState.hdrDisplay, 'none');
+  assert.notEqual(minimizedState.titleDisplay, 'none');
+  assert.notEqual(minimizedState.topbarDisplay, 'none');
+
   await ws2.locator('button[data-panel="vaccination"]').click();
   await ws2.locator('#vaccination-panel').waitFor({ state: 'visible' });
   await ws2.waitForFunction(() => document.querySelector('#vacc-syncStatus')?.classList.contains('online'));

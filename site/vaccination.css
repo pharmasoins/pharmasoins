@@ -200,6 +200,37 @@
   color: var(--danger);
 }
 
+#vaccination-panel .vacc-focus-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+body.consultation-dashboard.vacc-focus-mode header.top,
+body.consultation-dashboard.vacc-focus-mode .dashboard-title-row,
+body.consultation-dashboard.vacc-focus-mode .dashboard-workspace-topbar {
+  display: none !important;
+}
+
+body.consultation-dashboard.vacc-focus-mode .wrap.dashboard-wrap {
+  max-width: min(1680px, 100%);
+  padding-top: 0.6rem;
+}
+
+body.consultation-dashboard.vacc-focus-mode #vaccination-panel {
+  gap: 0.65rem;
+}
+
+body.consultation-dashboard.vacc-focus-mode #vaccination-panel .vacc-subbar {
+  padding: 0.5rem 0.85rem;
+}
+
+body.consultation-dashboard.vacc-focus-mode #vaccination-panel .vacc-right-sidebar {
+  height: calc(100dvh - 1.4rem);
+  top: 0.7rem;
+}
+
 #vaccination-panel .vacc-shell {
   --vacc-calendar-height: 180px;
   align-items: start;
@@ -336,7 +367,7 @@
   gap: 0.25rem;
 }
 
-#vaccination-panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#vaccination-panel input:where(:not([type="checkbox"]):not([type="radio"]):not([type="file"])),
 #vaccination-panel select,
 #vaccination-panel textarea {
   background: var(--surface);
@@ -597,6 +628,7 @@
 #vaccination-panel .vacc-call-number {
   align-items: center;
   display: inline-flex;
+  flex: 0 0 auto;
   gap: 0.25rem;
 }
 
@@ -604,18 +636,20 @@
   color: var(--accent-contrast);
   font-size: 0.72rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-#vaccination-panel .vacc-call-number input {
+#vaccination-panel .vacc-call-number input[type="text"] {
+  border-radius: 7px;
   flex: 0 0 auto;
-  font-size: 0.9rem;
-  font-weight: 700;
-  height: 1.7rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  height: 1.75rem;
   line-height: 1.1;
   min-height: 0;
-  padding: 0.05rem 0.3rem;
+  padding: 0.05rem 0.25rem;
   text-align: center;
-  width: 2.9rem;
+  width: 3.1rem;
 }
 
 #vaccination-panel .vacc-patient-meta {

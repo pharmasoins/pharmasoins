@@ -1158,6 +1158,16 @@ function applyTableauPage(lang) {
   });
 
   if (byId('vacc-btnStats')) {
+    const vaccFocusBtn = byId('vacc-btnFocus');
+    if (vaccFocusBtn) {
+      const expanded = vaccFocusBtn.getAttribute('aria-pressed') === 'true';
+      vaccFocusBtn.textContent = lang === 'en'
+        ? (expanded ? 'Minimize' : 'Expand')
+        : (expanded ? 'Réduire' : 'Agrandir');
+      vaccFocusBtn.title = lang === 'en'
+        ? (expanded ? 'Exit vaccination focus mode' : 'Expand vaccination workspace')
+        : (expanded ? 'Réduire l’espace vaccination' : 'Agrandir l’espace vaccination');
+    }
     for (const [sel, val] of [
       ['#vaccination-panel .vacc-subbar-title h2', 'Vaccination clinic'],
       ['#vaccination-panel .vacc-schedule-heading .eyebrow', 'APPOINTMENTS'],
