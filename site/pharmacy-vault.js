@@ -501,10 +501,10 @@ let cachedModules = null;
 async function defaultBrowserModules() {
   if (cachedModules) return cachedModules;
   const [cryptoMod, metricsMod, defMod, vaccMod] = await Promise.all([
-    import('/relay/v1/vault-crypto.js'),
+    import('/relay/v1/vault-crypto.js?v=20261214-vacc1'),
     import('/relay/v1/clinical-metrics.js'),
     import('/relay/v1/central/handoff-definition.js'),
-    import('/relay/v1/vaccination-domain.js'),
+    import('/relay/v1/vaccination-domain.js?v=20261214-vacc1'),
   ]);
   cachedModules = {
     crypto: cryptoMod,
@@ -1567,7 +1567,8 @@ export class PharmacyVault {
   async appendEvent(type, entityId, payload) {
     if (this.locked) throw new Error('vault-locked');
     this.touchActivity();
-    const ts = Date.now();
+    const ts = Math.max(Date.now(), (this._lastEventTs ?? 0) + 1);
+    this._lastEventTs = ts;
     const id = randomHex(8);
     const event = { id, ts, deviceId: this.deviceId, type, entityId, payload };
     const relPath = `${monthKey(ts)}/${String(ts).padStart(15, '0')}_${this.deviceId}_${id}.enc`;
@@ -3344,7 +3345,8 @@ export class PharmacyVault {
     }
 
     if (action === 'pharmacy-tools-save') {
-      const updatedAt = new Date().toISOString();
+      const prevToolsMs = Date.parse(this.tools?.updatedAt || '') || 0;
+      const updatedAt = new Date(Math.max(Date.now(), prevToolsMs + 1)).toISOString();
       const delta = { updatedAt };
       const mergedInput = {
         transferRequester: this.tools.transferRequester,

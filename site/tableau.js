@@ -8482,9 +8482,9 @@ async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
       import('/vault-adapters.js'),
-      import('/pharmacy-vault.js?v=20261219-tools2'),
+      import('/pharmacy-vault.js?v=20261214-vacc1'),
       import('/relay/v1/qr.js'),
-      import('/relay/v1/vault-crypto.js'),
+      import('/relay/v1/vault-crypto.js?v=20261214-vacc1'),
     ]);
     vaultModules = { ...adapters, ...engine, ...qr, ...crypto };
   }

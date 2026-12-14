@@ -98,7 +98,7 @@ export function buildPages({ root = ROOT, outDir = path.join(ROOT, 'dist') } = {
   write(outDir, 'relay/v1/central/definition.js', definitionSource());
   write(outDir, 'relay/v1/central/handoff-definition.js', handoffDefinitionSource());
 
-  write(outDir, '_headers', `${HEADERS}${NO_STORE_PATHS.map((page) => `\n${page}\n${headerBlock(page)}`).join('')}`);
+  write(outDir, '_headers', `${HEADERS}${NO_STORE_PATHS.map((page) => `\n${page}\n${headerBlock(page)}`).join('')}\n/relay/v1/*\n  Cache-Control: no-cache\n`);
   write(outDir, '_redirects', [
     '/intake /formulaire 308',
     '/intake.html /formulaire 308',

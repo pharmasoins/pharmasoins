@@ -104,6 +104,8 @@ test('_headers carries the strict policy and never caches a page', () => {
     const block = headers.slice(headers.indexOf(`\n${page}\n`));
     assert.match(block.split('\n\n')[0], /Cache-Control: no-store/, page);
   }
+  const relayModBlock = headers.slice(headers.indexOf('\n/relay/v1/*\n')).split('\n\n')[0];
+  assert.match(relayModBlock, /Cache-Control: no-cache/, '/relay/v1/* must revalidate via ETag');
   assert.doesNotMatch(CSP, /unsafe-inline|unsafe-eval/);
 
   // Law 25: only /tableau may reach a self-hosted OpenAI-compatible endpoint directly.
