@@ -2414,6 +2414,25 @@ try {
   await reopenPage.locator('#schedule-panel').waitFor({ state: 'visible' });
   assert.equal(new URL(reopenPage.url()).pathname, '/tableau');
   assert.equal(await reopenPage.locator('#vault-reconnect-dir').isVisible(), false, 'zero duplicate Rouvrir click required on /tableau');
+  await reopenPage.locator('#vault-passwordless-reminder').waitFor({ state: 'visible' });
+  await reopenPage.locator('#vault-passwordless-reminder-never').waitFor({ state: 'visible' });
+  assert.equal((await reopenPage.locator('#vault-passwordless-reminder-never').innerText()).trim(), 'Ne plus afficher');
+  await reopenPage.locator('#site-lang-toggle').click();
+  await reopenPage.waitForFunction(() => document.getElementById('vault-passwordless-reminder-never')?.textContent?.trim() === 'Don’t show again');
+  await reopenPage.locator('#site-lang-toggle').click();
+  await reopenPage.waitForFunction(() => document.getElementById('vault-passwordless-reminder-never')?.textContent?.trim() === 'Ne plus afficher');
+  await reopenPage.locator('#vault-passwordless-reminder-never').click();
+  await reopenPage.locator('#vault-passwordless-reminder').waitFor({ state: 'hidden' });
+  const dismissedStored = await reopenPage.evaluate(() => Object.keys(localStorage).some(
+    (k) => k.startsWith('pharmasoins:passwordless-reminder-dismissed:v1:') && localStorage.getItem(k) === '1',
+  ));
+  assert.equal(dismissedStored, true, 'persistent passwordless reminder preference saved in localStorage');
+  await reopenPage.goto(`${srv.origin}/professionnel`);
+  await reopenPage.waitForFunction(() => /Rouvrir : Pharmacie Reopen Direct/.test(document.getElementById('open-workspace-link')?.textContent ?? ''));
+  await reopenPage.locator('#open-workspace-link').click();
+  await reopenPage.locator('#dashboard').waitFor({ state: 'visible' });
+  await reopenPage.locator('#schedule-panel').waitFor({ state: 'visible' });
+  assert.equal(await reopenPage.locator('#vault-passwordless-reminder').isVisible(), false, 'passwordless reminder stays hidden across reload');
   await reopenPage.locator('#theme-toggle').click();
   assert.equal(await reopenPage.evaluate(() => document.documentElement.dataset.theme), 'dark', 'theme toggle keeps working after seamless transition');
   await reopenCtx.close();

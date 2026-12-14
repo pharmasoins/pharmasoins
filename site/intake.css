@@ -8096,6 +8096,12 @@ body.consultation-dashboard .vault-gate {
   flex: 1 1 260px;
   margin: 0;
 }
+.vault-passwordless-reminder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .vault-recovery-card {
   padding: 1.1rem 1.2rem;
   border-radius: 14px;

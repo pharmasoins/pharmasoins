@@ -5235,15 +5235,45 @@ async function ensureCaseTranslation(caseId = selected, lang = dashLang(), openS
   return translation;
 }
 
+const PASSWORDLESS_REMINDER_DISMISSED_PREFIX = 'pharmasoins:passwordless-reminder-dismissed:v1:';
+let passwordlessReminderSessionDismissedKey = null;
+
+function passwordlessReminderVaultKey(meta = activeVault?.meta) {
+  return String(meta?.vaultId ?? '').trim() || 'default';
+}
+
+function isPasswordlessReminderDismissed(meta = activeVault?.meta) {
+  try {
+    return safeStorage('localStorage')?.getItem(`${PASSWORDLESS_REMINDER_DISMISSED_PREFIX}${passwordlessReminderVaultKey(meta)}`) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setPasswordlessReminderDismissed(meta = activeVault?.meta, dismissed = true) {
+  const key = `${PASSWORDLESS_REMINDER_DISMISSED_PREFIX}${passwordlessReminderVaultKey(meta)}`;
+  try {
+    const store = safeStorage('localStorage');
+    if (!store) return;
+    if (dismissed) store.setItem(key, '1');
+    else store.removeItem(key);
+  } catch { /* storage blocked */ }
+}
+
 function syncPasswordlessReminder() {
   const passwordlessVault = Boolean(activeVault && (activeVault.crypto?.isVaultPasswordless?.(activeVault.meta) ?? activeVault.meta?.accessMode === 'direct'));
+  const vaultKey = passwordlessReminderVaultKey(activeVault?.meta);
+  const dismissed = passwordlessReminderSessionDismissedKey === vaultKey || isPasswordlessReminderDismissed(activeVault?.meta);
   if (!$('vault-passwordless-reminder')) return;
-  $('vault-passwordless-reminder').hidden = !passwordlessVault;
+  $('vault-passwordless-reminder').hidden = !passwordlessVault || dismissed;
   const en = dashLang() === 'en';
   if (passwordlessVault && $('vault-passwordless-reminder-text')) {
     $('vault-passwordless-reminder-text').textContent = en
       ? 'This folder opens without a team password. Add a team password in Settings → Dossier local to protect backups and any shared or synced folder.'
       : 'Ce dossier s’ouvre sans mot de passe d’équipe. Ajoutez un mot de passe d’équipe dans Paramètres → Dossier local pour protéger les sauvegardes et tout dossier partagé ou synchronisé.';
+  }
+  if ($('vault-passwordless-reminder-never')) {
+    $('vault-passwordless-reminder-never').textContent = en ? 'Don’t show again' : 'Ne plus afficher';
   }
   if ($('vault-passwordless-reminder-dismiss')) {
     $('vault-passwordless-reminder-dismiss').textContent = en ? 'Dismiss' : 'Fermer';
@@ -9496,6 +9526,12 @@ function bindDashboardOnce() {
   document.addEventListener?.('keydown', () => activeVault?.touchActivity?.());
   globalThis.addEventListener?.('pharmasoins:langchange', (event) => handleDashboardLangChange(event));
   $('vault-passwordless-reminder-dismiss')?.addEventListener('click', () => {
+    passwordlessReminderSessionDismissedKey = passwordlessReminderVaultKey(activeVault?.meta);
+    if ($('vault-passwordless-reminder')) $('vault-passwordless-reminder').hidden = true;
+  });
+  $('vault-passwordless-reminder-never')?.addEventListener('click', () => {
+    setPasswordlessReminderDismissed(activeVault?.meta, true);
+    passwordlessReminderSessionDismissedKey = passwordlessReminderVaultKey(activeVault?.meta);
     if ($('vault-passwordless-reminder')) $('vault-passwordless-reminder').hidden = true;
   });
 
@@ -11297,6 +11333,9 @@ function bindDashboardOnce() {
       if ($('vault-pw-current')) $('vault-pw-current').value = '';
       if ($('vault-pw-next')) $('vault-pw-next').value = '';
       syncVaultPasswordModeUi();
+      setPasswordlessReminderDismissed(activeVault?.meta, false);
+      passwordlessReminderSessionDismissedKey = null;
+      syncPasswordlessReminder();
       renderCloudFolderWarning();
       text('vault-settings-message', 'Mot de passe de la pharmacie mis à jour.');
     } catch {
@@ -11326,6 +11365,7 @@ function bindDashboardOnce() {
       if ($('vault-pw-current')) $('vault-pw-current').value = '';
       if ($('vault-pw-next')) $('vault-pw-next').value = '';
       syncVaultPasswordModeUi();
+      syncPasswordlessReminder();
       renderCloudFolderWarning();
       text('vault-settings-message', 'Protection par mot de passe retirée : ce dossier s’ouvrira directement.');
     } catch {

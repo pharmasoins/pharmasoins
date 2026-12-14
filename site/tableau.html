@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261213-tools2">
+  <link rel="stylesheet" href="/intake.css?v=20261214-pwremind">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -206,7 +206,10 @@
 
       <div id="vault-passwordless-reminder" class="note vault-passwordless-reminder" hidden>
         <p id="vault-passwordless-reminder-text"></p>
-        <button type="button" id="vault-passwordless-reminder-dismiss" class="secondary compact-btn">Fermer</button>
+        <div class="vault-passwordless-reminder-actions">
+          <button type="button" id="vault-passwordless-reminder-never" class="secondary compact-btn">Ne plus afficher</button>
+          <button type="button" id="vault-passwordless-reminder-dismiss" class="secondary compact-btn">Fermer</button>
+        </div>
       </div>
 
       <div id="vault-test-mode-banner" class="vault-test-mode-banner" role="alert" hidden><p class="small"><strong>Mode test seulement</strong> — Les données restent temporairement dans ce navigateur et ne sont <strong>PAS</strong> enregistrées sur le serveur de votre pharmacie.</p><button type="button" id="vault-test-mode-switch" class="secondary small-button">Connecter le dossier de ma pharmacie</button></div>
@@ -2807,7 +2810,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261214-vacc2"></script>
+  <script type="module" src="/tableau.js?v=20261214-pwremind"></script>
   <script type="module" src="/site-lang.js?v=20261214-vacc2"></script>
 </body>
 </html>

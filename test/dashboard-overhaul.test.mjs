@@ -959,3 +959,21 @@ test('20261208 pre-public: Autres outils suite, Places autofill hints, and edita
     assert.match(extraToolsJs, new RegExp(`tools-tab-${subTab}`), `missing ${subTab} sub-tab`);
   }
 });
+
+test('passwordless reminder banner offers persistent Don’t show again dismissal', () => {
+  const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
+  const tableauHtml = readSite('tableau.html');
+  const tableauJs = readSite('tableau.js');
+
+  for (const id of [
+    'vault-passwordless-reminder',
+    'vault-passwordless-reminder-never',
+    'vault-passwordless-reminder-dismiss',
+  ]) {
+    assert.match(tableauHtml, new RegExp(`id="${id}"`), `tableau.html missing #${id}`);
+  }
+  assert.match(tableauJs, /vault-passwordless-reminder-never/);
+  assert.match(tableauJs, /pharmasoins:passwordless-reminder-dismissed:v1:/);
+  assert.match(tableauJs, /Ne plus afficher/);
+  assert.match(tableauJs, /Don’t show again/);
+});
