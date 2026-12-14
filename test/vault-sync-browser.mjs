@@ -172,10 +172,10 @@ try {
   await walkin.locator('#handoff-pin-box').waitFor({ state: 'visible' });
 
   const pinDisplay1 = (await walkin.locator('#handoff-pin-code').innerText()).trim();
-  assert.match(pinDisplay1, /^[a-z]{3,12}(?:-[a-z]{3,12}){3}$/,
-    `offline access code must use the 4-word format, got ${pinDisplay1}`);
+  assert.match(pinDisplay1, /^[a-z]{3,12}-[a-z]{3,12}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/,
+    `offline access code must use the 2-word + 5 Base32 format, got ${pinDisplay1}`);
   const pinCode1 = pinDisplay1.replace(/[\s-]+/g, '');
-  assert.equal(pinDisplay1.split('-').length, 4);
+  assert.equal(pinDisplay1.split('-').length, 3);
   const decodedUrl1 = decodePngQr(await walkin.locator('#handoff-qr').screenshot());
   assert.ok(decodedUrl1 && decodedUrl1.startsWith(`${srv.origin}/remise#q=PSQ1:`));
 
@@ -200,7 +200,7 @@ try {
     expectPin: true,
   });
   const pinDisplay2 = (await walkin.locator('#handoff-pin-code').innerText()).trim();
-  assert.match(pinDisplay2, /^[a-z]{3,12}(?:-[a-z]{3,12}){3}$/);
+  assert.match(pinDisplay2, /^[a-z]{3,12}-[a-z]{3,12}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/);
   const pinCode2 = pinDisplay2.replace(/[\s-]+/g, '');
   const decodedUrl2 = decodePngQr(await walkin.locator('#handoff-qr').screenshot());
   assert.ok(decodedUrl2 && decodedUrl2.startsWith(`${srv.origin}/remise#q=PSQ1:`));

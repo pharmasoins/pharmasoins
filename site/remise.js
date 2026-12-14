@@ -924,13 +924,20 @@ async function openLocalReceipt(localId) {
     if (entry.kind === 'pin-qr' && entry.pin) {
       $('local-pin-box').hidden = false;
       const rawPin = String(entry.pin).trim();
-      const words = rawPin
+      const tokens = rawPin
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
         .split(/[\s\u2010-\u2015-]+/)
         .filter(Boolean);
-      if (words.length >= 2 && words.length <= 8 && words.every((w) => /^[a-z]{3,12}$/.test(w))) {
+      const words = tokens.map((w) => w.toLowerCase());
+      if (
+        tokens.length === 3
+        && /^[a-z]{3,12}$/i.test(tokens[0])
+        && /^[a-z]{3,12}$/i.test(tokens[1])
+        && /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/i.test(tokens[2])
+      ) {
+        $('local-pin-code').textContent = `${tokens[0].toLowerCase()}-${tokens[1].toLowerCase()}-${tokens[2].toUpperCase()}`;
+      } else if (words.length >= 2 && words.length <= 8 && words.every((w) => /^[a-z]{3,12}$/.test(w))) {
         $('local-pin-code').textContent = words.join('-');
       } else {
         const compact = rawPin.replace(/[\s-]+/g, '').toUpperCase();

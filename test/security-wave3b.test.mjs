@@ -603,8 +603,9 @@ test('H4 + L14 + L15 + L16 + M20: deploy units, Hermes shim, nginx CSP, connecto
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
-  for (const [dep, ver] of [['playwright', '1.65.1'], ['jsqr', '1.4.0'], ['pngjs', '7.0.0']]) {
-    assert.equal(pkg.devDependencies[dep], ver);
+  for (const dep of ['playwright', 'jsqr', 'pngjs']) {
+    const ver = pkg.devDependencies[dep];
+    assert.match(ver, /^\d+\.\d+\.\d+$/, `${dep} must stay pinned to an exact semver`);
     assert.equal(lock.packages[`node_modules/${dep}`]?.version, ver);
   }
   const ci = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');

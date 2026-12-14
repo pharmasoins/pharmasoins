@@ -240,8 +240,8 @@ test('hardened PSQ1/PSV1 payloads carry 7-day expiry and decode case/space/hyphe
   const weekMs = 7 * 24 * 60 * 60 * 1000;
 
   const pinQr = await vaultCrypto.encodePinQr(SAMPLE_FORM, { iterations: FAST_KDF, nowMs: NOW });
-  assert.match(pinQr.pin, /^[a-z]{3,12}(?:-[a-z]{3,12}){3}$/);
-  assert.equal(pinQr.pin.split('-').length, 4, '4-word access code (~44 bits, PBKDF2-stretched)');
+  assert.match(pinQr.pin, /^[a-z]{3,12}-[a-z]{3,12}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/);
+  assert.equal(pinQr.pin.split('-').length, 3, '2-word + 5 Base32 hybrid access code (~47 bits, PBKDF2-stretched)');
   assert.ok(pinQr.expiresAt);
   const pinExpiry = Date.parse(pinQr.expiresAt);
   assert.ok(Number.isFinite(pinExpiry));
@@ -251,6 +251,22 @@ test('hardened PSQ1/PSV1 payloads carry 7-day expiry and decode case/space/hyphe
   const pinDecoded = await vaultCrypto.decodePinQr(pinQr.payload, messyPin, { nowMs: NOW + 1000 });
   assert.equal(pinDecoded.form.answers.reason, SAMPLE_FORM.answers.reason);
   assert.equal(pinDecoded.expiresAt, pinQr.expiresAt);
+
+  // Default encodePinQr uses DEFAULT_KDF_ITERATIONS (600,000) and normalizes mixed case/spaces/accents.
+  const defaultHybrid = await vaultCrypto.encodePinQr(SAMPLE_FORM, { nowMs: NOW });
+  assert.match(defaultHybrid.pin, /^[a-z]{3,12}-[a-z]{3,12}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/);
+  const packedBytes = vaultCrypto.fromBase64Url(defaultHybrid.payload.slice(5));
+  const encodedIterations = new DataView(packedBytes.buffer, packedBytes.byteOffset, packedBytes.byteLength).getUint32(1, false);
+  assert.equal(encodedIterations, vaultCrypto.DEFAULT_KDF_ITERATIONS, 'default PSQ1 uses 600,000 PBKDF2 iterations');
+  assert.equal(vaultCrypto.normalizeHybridCode('Lune Sable k7m9p'), 'lune-sable-K7M9P');
+  assert.equal(vaultCrypto.formatPinQrCode('vidéo–sable—k7m9p'), 'video-sable-K7M9P');
+  const [hw1, hw2, hsuf] = defaultHybrid.pin.split('-');
+  const defaultDecoded = await vaultCrypto.decodePinQr(
+    defaultHybrid.payload,
+    `${hw1[0].toUpperCase()}${hw1.slice(1)} ${hw2.toUpperCase()}–${hsuf.toLowerCase()}`,
+    { nowMs: NOW + 1000 },
+  );
+  assert.equal(defaultDecoded.form.identity.firstName, 'Camille');
 
   await assert.rejects(
     () => vaultCrypto.decodePinQr(pinQr.payload, pinQr.pin, { nowMs: NOW + weekMs + 1 }),

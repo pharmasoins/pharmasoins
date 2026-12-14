@@ -59,12 +59,20 @@ function publicStatusResumeUrl(receipt) {
 }
 function formatHandoffPin(raw) {
   const value = String(raw ?? '').trim();
-  const words = value
+  const tokens = value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
     .split(/[\s\u2010-\u2015-]+/)
     .filter(Boolean);
+  if (
+    tokens.length === 3
+    && /^[a-z]{3,12}$/i.test(tokens[0])
+    && /^[a-z]{3,12}$/i.test(tokens[1])
+    && /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/i.test(tokens[2])
+  ) {
+    return `${tokens[0].toLowerCase()}-${tokens[1].toLowerCase()}-${tokens[2].toUpperCase()}`;
+  }
+  const words = tokens.map((word) => word.toLowerCase());
   if (words.length >= 2 && words.length <= 8 && words.every((word) => /^[a-z]{3,12}$/.test(word))) {
     return words.join('-');
   }

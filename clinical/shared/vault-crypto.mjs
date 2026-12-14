@@ -2815,7 +2815,47 @@ export function generateWordCode(count = WORD_CODE_DEFAULT) {
   return [...picks].map((value) => ACCESS_CODE_WORDS[value % size]).join('-');
 }
 
+export function normalizeHybridCode(raw) {
+  const tokens = String(raw ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[\s\u2010-\u2015-]+/)
+    .filter(Boolean);
+  if (tokens.length !== 3) return null;
+  const [w1, w2, suffixRaw] = tokens;
+  if (!/^[a-z]{3,12}$/i.test(w1) || !/^[a-z]{3,12}$/i.test(w2)) return null;
+  const suffix = suffixRaw.toUpperCase();
+  if (!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/.test(suffix)) return null;
+  return `${w1.toLowerCase()}-${w2.toLowerCase()}-${suffix}`;
+}
+
+function randomBase32Chars(length) {
+  const alphabet = PIN_QR_ALPHABET;
+  const size = alphabet.length; // 32 chars
+  // 256 % 32 === 0, so `byte & 31` is already unbiased; rejection sampling keeps this
+  // correct even if the alphabet size ever changes to a non-power-of-two.
+  const limit = Math.floor(256 / size) * size;
+  const chars = [];
+  while (chars.length < length) {
+    const bytes = crypto.getRandomValues(new Uint8Array(length - chars.length));
+    for (const byte of bytes) {
+      if (byte >= limit) continue;
+      chars.push(alphabet[byte & (size - 1)]);
+      if (chars.length === length) break;
+    }
+  }
+  return chars.join('');
+}
+
+export function generateHybridAccessCode(wordCount = 2, suffixLength = 5) {
+  const words = generateWordCode(wordCount);
+  const suffix = randomBase32Chars(suffixLength);
+  return `${words}-${suffix}`;
+}
+
 export function formatPinQrCode(raw) {
+  const hybridCode = normalizeHybridCode(raw);
+  if (hybridCode) return hybridCode;
   const wordCode = normalizeWordCode(raw);
   if (wordCode) return wordCode;
   const normalized = normalizePinQrCode(raw);
@@ -2832,36 +2872,24 @@ export function formatPinQrCode(raw) {
 }
 
 export function generatePinQrSecret(length = 12) {
-  const alphabet = PIN_QR_ALPHABET;
-  const size = alphabet.length; // 32 chars
-  // 256 % 32 === 0, so `byte & 31` is already unbiased; rejection sampling keeps this
-  // correct even if the alphabet size ever changes to a non-power-of-two.
-  const limit = Math.floor(256 / size) * size;
-  const chars = [];
-  while (chars.length < length) {
-    const bytes = crypto.getRandomValues(new Uint8Array(length - chars.length));
-    for (const byte of bytes) {
-      if (byte >= limit) continue;
-      chars.push(alphabet[byte & (size - 1)]);
-      if (chars.length === length) break;
-    }
-  }
-  return formatPinQrCode(chars.join(''));
+  return formatPinQrCode(randomBase32Chars(length));
 }
 
 /**
  * Self-contained compressed + access-code-encrypted QR payload (`PSQ1:...`) requiring zero server
- * storage. When no `pin` is supplied, a 4-word code (~44 bits) is generated and returned separately
- * from the QR payload so it can be handed to the patient out-of-band.
+ * storage. When no `pin` is supplied, a 2-word + 5 unambiguous Base32 code (~47 bits, stretched with
+ * 600,000 PBKDF2-SHA256 iterations) is generated and returned separately so it can be handed to
+ * the patient out-of-band.
  */
-export async function encodePinQr(form, { pin, iterations = MIN_KDF_ITERATIONS, ttlMs = PIN_QR_DEFAULT_TTL_MS, nowMs = Date.now() } = {}) {
-  const chosenPin = pin === undefined ? generateWordCode() : String(pin).trim();
-  const wordCode = normalizeWordCode(chosenPin);
-  const kdfPin = wordCode ?? normalizePinQrCode(chosenPin);
+export async function encodePinQr(form, { pin, iterations = DEFAULT_KDF_ITERATIONS, ttlMs = PIN_QR_DEFAULT_TTL_MS, nowMs = Date.now() } = {}) {
+  const chosenPin = pin === undefined ? generateHybridAccessCode() : String(pin).trim();
+  const hybridCode = normalizeHybridCode(chosenPin);
+  const wordCode = hybridCode ? null : normalizeWordCode(chosenPin);
+  const kdfPin = hybridCode ?? wordCode ?? normalizePinQrCode(chosenPin);
   const base32 = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8,16}$/.test(kdfPin);
   // Legacy numeric PIN fixtures stay decodable for backwards compatibility.
   const legacyNumeric = /^\d{4,12}$/.test(kdfPin);
-  if (!wordCode && !base32 && !legacyNumeric) throw new Error('pin-qr-pin-invalid');
+  if (!hybridCode && !wordCode && !base32 && !legacyNumeric) throw new Error('pin-qr-pin-invalid');
   if (!Number.isInteger(iterations) || iterations < MIN_KDF_ITERATIONS) throw new Error('vault-kdf-invalid');
 
   const createdAt = new Date(nowMs).toISOString();
@@ -2901,8 +2929,10 @@ export async function decodePinQr(text, pin, { nowMs = Date.now(), allowExpired 
   const iv = packed.slice(21, 33);
   const ct = packed.slice(33);
   const candidates = [];
+  const hybridCode = normalizeHybridCode(pin);
+  if (hybridCode) candidates.push(hybridCode);
   const wordCode = normalizeWordCode(pin);
-  if (wordCode) candidates.push(wordCode);
+  if (wordCode && !candidates.includes(wordCode)) candidates.push(wordCode);
   const legacyCode = normalizePinQrCode(pin);
   if (legacyCode && !candidates.includes(legacyCode)) candidates.push(legacyCode);
   let decompressed = null;
