@@ -866,7 +866,7 @@ async function ensureExtraToolsMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261213-tools');
+  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261213-tools2');
   const mod = await extraToolsModulePromise;
   if (!extraToolsController && mod?.mountExtraToolsView) {
     extraToolsController = mod.mountExtraToolsView(host, {
@@ -8482,7 +8482,7 @@ async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
       import('/vault-adapters.js'),
-      import('/pharmacy-vault.js?v=20261219-flow'),
+      import('/pharmacy-vault.js?v=20261219-tools2'),
       import('/relay/v1/qr.js'),
       import('/relay/v1/vault-crypto.js'),
     ]);

@@ -1809,6 +1809,8 @@ try {
     await ws1.locator('#tools-transfer-consent').check();
     await ws1.locator('#tools-transfer-urgency-hour').check();
     await ws1.locator('#tools-transfer-type-definitif').check();
+    const transferCardHeight = await ws1.evaluate(() => document.querySelector('#tools-pane-transfer .tools-transfer-compact').getBoundingClientRect().height);
+    assert.ok(transferCardHeight <= 760, `compact transfer form too tall: ${transferCardHeight}px`);
     await ws1.locator('#tools-transfer-print').click();
     await ws1.emulateMedia({ media: 'print' });
     const trMetrics = await ws1.evaluate(() => {
@@ -1829,6 +1831,26 @@ try {
     assert.equal(trPdf.pages, 1, `transfer PDF expected 1 page, got ${JSON.stringify(trPdf)}`);
     assert.ok(trPdf.widthPt < trPdf.heightPt, `transfer PDF expected Portrait: ${JSON.stringify(trPdf)}`);
     await finishPrintCapture();
+
+    // Compact transfer conditional panels, duration/note quick chips, and collapsible requester fields
+    assert.equal(await ws1.locator('#tools-transfer-partial-panel').isVisible(), false);
+    assert.equal(await ws1.locator('#tools-transfer-complete-panel').isVisible(), false);
+    await ws1.locator('#tools-transfer-type-partiel').check();
+    assert.equal(await ws1.locator('#tools-transfer-partial-panel').isVisible(), true);
+    assert.equal(await ws1.locator('#tools-transfer-complete-panel').isVisible(), false);
+    await ws1.locator('#tools-transfer-duration-chips button', { hasText: '14 j' }).click();
+    assert.equal(await ws1.locator('#tools-transfer-partial-duration').inputValue(), '14');
+    assert.equal(await ws1.locator('#tools-transfer-partial-unit').inputValue(), 'jours');
+    await ws1.locator('#tools-transfer-type-complet').check();
+    assert.equal(await ws1.locator('#tools-transfer-partial-panel').isVisible(), false);
+    assert.equal(await ws1.locator('#tools-transfer-complete-panel').isVisible(), true);
+    await ws1.locator('#tools-transfer-note-chips button', { hasText: '+ Profil & allergies' }).click();
+    await ws1.locator('#tools-transfer-note-chips button', { hasText: '+ Profil & allergies' }).click();
+    assert.equal(await ws1.locator('#tools-transfer-notes').inputValue(), 'Joindre profil pharmacologique et allergies.');
+    await ws1.locator('#tools-transfer-requester-toggle').click();
+    assert.equal(await ws1.locator('#tools-transfer-requester-fields').isVisible(), false);
+    await ws1.locator('#tools-transfer-requester-toggle').click();
+    assert.equal(await ws1.locator('#tools-transfer-requester-fields').isVisible(), true);
 
     // Dispill blank 35 rows + dated 36 rows print (1 page Portrait each, exact 70/70/150/150/150 widths)
     await ws1.locator('#tools-tab-dispill').click();
@@ -1913,6 +1935,52 @@ try {
     const tsPdf = parsePdfMetrics(await ws1.pdf({ preferCSSPageSize: true, printBackground: true }));
     assert.equal(tsPdf.pages, 1, `timesheet PDF expected 1 page, got ${JSON.stringify(tsPdf)}`);
     assert.ok(tsPdf.widthPt > tsPdf.heightPt && tsPdf.widthPt > 800, `timesheet PDF expected A4 landscape: ${JSON.stringify(tsPdf)}`);
+    await finishPrintCapture();
+
+    // Named Horaire presets: create 2nd preset with custom printed title, save default shifts, switch, duplicate, delete, and print
+    await ws1.locator('#tools-timesheet-preset-new').click();
+    await ws1.locator('#tools-timesheet-config').waitFor({ state: 'visible' });
+    await ws1.locator('#tools-timesheet-preset-name').fill('Pharmaciens');
+    await ws1.locator('#tools-timesheet-pharmacy').fill('Pharmacie Horaire Test');
+    await ws1.locator('#tools-timesheet-sheet-title').fill('Pharmacie Horaire Test – Équipe Pharmaciens');
+    await ws1.locator('#tools-timesheet-employees').fill('Dr. Marc\nDr. Sophie');
+    await ws1.locator('#tools-timesheet-save').click();
+    assert.equal(await ws1.locator('#tools-timesheet-preset-chips button').count(), 2);
+    assert.equal((await ws1.locator('#tools-timesheet-title').textContent()).trim(), 'Pharmacie Horaire Test – Équipe Pharmaciens');
+
+    await ws1.locator('#tools-timesheet-weeks table').first().locator('tbody tr').first().locator('.ts-shift-input').first().fill('9h-17h');
+    await ws1.locator('#tools-timesheet-copy-w1').click();
+    assert.equal(
+      await ws1.locator('#tools-timesheet-weeks table').nth(1).locator('tbody tr').first().locator('.ts-shift-input').first().inputValue(),
+      '9h-17h',
+    );
+    await ws1.locator('#tools-timesheet-save-shifts').click();
+    await ws1.waitForFunction(() => /enregistr/i.test(document.getElementById('tools-timesheet-status')?.textContent ?? ''));
+
+    await ws1.locator('#tools-timesheet-preset-chips button').first().click();
+    assert.equal(await ws1.locator('#tools-timesheet-weeks table').first().locator('tbody tr').count(), 7);
+    await ws1.locator('#tools-timesheet-preset-chips button', { hasText: 'Pharmaciens' }).click();
+    assert.equal((await ws1.locator('#tools-timesheet-title').textContent()).trim(), 'Pharmacie Horaire Test – Équipe Pharmaciens');
+    assert.equal(
+      await ws1.locator('#tools-timesheet-weeks table').first().locator('tbody tr').first().locator('.ts-shift-input').first().inputValue(),
+      '9h-17h',
+    );
+
+    await ws1.locator('#tools-timesheet-preset-duplicate').click();
+    await ws1.locator('#tools-timesheet-save').click();
+    assert.equal(await ws1.locator('#tools-timesheet-preset-chips button').count(), 3);
+    await ws1.locator('#tools-timesheet-preset-delete').click();
+    await ws1.locator('#tools-timesheet-preset-delete').click();
+    assert.equal(await ws1.locator('#tools-timesheet-preset-chips button').count(), 2);
+
+    await ws1.locator('#tools-timesheet-preset-chips button', { hasText: 'Pharmaciens' }).click();
+    await ws1.locator('#tools-timesheet-print').click();
+    await ws1.emulateMedia({ media: 'print' });
+    const customTitlePrinted = await ws1.evaluate(() => document.querySelector('#tools-print-sheet .tools-print-ts-title')?.textContent?.trim() ?? '');
+    assert.equal(customTitlePrinted, 'Pharmacie Horaire Test – Équipe Pharmaciens');
+    const tsPresetPdf = parsePdfMetrics(await ws1.pdf({ preferCSSPageSize: true, printBackground: true }));
+    assert.equal(tsPresetPdf.pages, 1, `timesheet preset PDF expected 1 page, got ${JSON.stringify(tsPresetPdf)}`);
+    assert.ok(tsPresetPdf.widthPt > tsPresetPdf.heightPt && tsPresetPdf.widthPt > 800, `timesheet preset PDF expected A4 landscape: ${JSON.stringify(tsPresetPdf)}`);
   } finally {
     await finishPrintCapture();
     await ws1.evaluate(() => {
@@ -1959,6 +2027,10 @@ try {
   assert.equal(await ws2.locator('#tools-transfer-license').inputValue(), '99887');
   const toolsOverflow = await ws2.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(toolsOverflow <= 0, `Autres outils overflows at 390px by ${toolsOverflow}px`);
+  await ws2.locator('#tools-tab-timesheet').click();
+  await ws2.waitForFunction(() => document.querySelectorAll('#tools-timesheet-preset-chips button').length >= 2);
+  const tsOverflow = await ws2.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(tsOverflow <= 0, `Horaire presets overflow at 390px by ${tsOverflow}px`);
 
   // 14. Compact scrollable Nouveau suivi, Vaccination-style Horaire splitter, Paramètres -> Importation tab,
   //     Rx-only & Full-name follow-up creation, legacy Reclamacie suivis import, filters, manual RAMQ edit & ws2 sync.

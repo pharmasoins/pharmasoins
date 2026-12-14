@@ -120,7 +120,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     transferRequester: {
       pharmacyName: '', address: '', phone: '', fax: '', pharmacistName: '', licenseNumber: '',
     },
-    timesheet: { pharmacyName: '', employees: [] },
+    timesheet: { pharmacyName: '', employees: [], activePresetId: '', presets: [] },
     posterLabel: '',
   };
   let lastSavedRequesterJson = '';
@@ -202,43 +202,67 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   }
 
   // ---------------------------------------------------------------------------
-  // 1. Formulaire de transfert (requester coords saved in local pharmacy folder)
+  // 1. Formulaire de transfert (compact screen layout, exact 1-page print sheet)
   // ---------------------------------------------------------------------------
   const transferPane = node('section', 'tools-pane');
   transferPane.id = 'tools-pane-transfer';
   transferPane.setAttribute('role', 'tabpanel');
   transferPane.setAttribute('aria-labelledby', 'tools-tab-transfer');
 
-  const transferCard = node('div', 'tools-card');
-  const transferHead = node('div', 'tools-section-head');
-  transferHead.append(
-    node('h3', '', 'Formulaire de demande de transfert'),
-    node('p', 'small muted', 'Les coordonnées de la pharmacie requérante sont conservées dans votre dossier local (elles restent même si l’historique du navigateur est effacé).'),
-  );
+  const transferCard = node('div', 'tools-card tools-transfer-compact');
+  const transferTopbar = node('div', 'tools-transfer-topbar');
+  transferTopbar.append(node('h3', '', 'Formulaire de demande de transfert'));
+  const transferTopActions = node('div', 'tools-transfer-topbar-actions');
   const transferStatus = node('p', 'status small', '');
   transferStatus.id = 'tools-transfer-status';
   transferStatus.setAttribute('role', 'status');
   transferStatus.setAttribute('aria-live', 'polite');
+  const reqToggleBtn = node('button', 'secondary compact-btn', 'Masquer coordonnées');
+  reqToggleBtn.type = 'button';
+  reqToggleBtn.id = 'tools-transfer-requester-toggle';
+  reqToggleBtn.setAttribute('aria-expanded', 'true');
+  reqToggleBtn.setAttribute('aria-controls', 'tools-transfer-requester-fields');
+  transferTopActions.append(transferStatus, reqToggleBtn);
+  transferTopbar.append(transferTopActions);
 
-  const trPharmName = labeledInput('tools-transfer-pharm-name', 'Pharmacie requérante – Nom', { autocomplete: 'organization', maxLength: 160 });
+  const trPharmName = labeledInput('tools-transfer-pharm-name', 'Nom', { autocomplete: 'organization', maxLength: 160 });
   const trPharmAddr = labeledInput('tools-transfer-pharm-address', 'Adresse', { autocomplete: 'street-address', maxLength: 300 });
   const trPharmPhone = labeledInput('tools-transfer-pharm-phone', 'Téléphone', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40 });
   const trPharmFax = labeledInput('tools-transfer-pharm-fax', 'Télécopieur', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40 });
   const trPharmacist = labeledInput('tools-transfer-pharmacist', 'Pharmacien en service', { placeholder: 'Nom du pharmacien', maxLength: 120 });
-  const trLicense = labeledInput('tools-transfer-license', '# Licence', { placeholder: '_____', maxLength: 40 });
+  const trLicense = labeledInput('tools-transfer-license', '# Licence', { placeholder: '_____', maxLength: 40, fieldClass: 'tools-tiny-inline-field' });
 
-  const requesterBox = node('div', 'tools-requester-box');
-  requesterBox.append(node('h4', '', 'Pharmacie requérante (sauvegarde dossier local)'));
-  const reqPhoneRow = node('div', 'tools-transfer-row');
-  trPharmPhone.wrap.classList.add('tools-transfer-small');
-  trPharmFax.wrap.classList.add('tools-transfer-small');
-  reqPhoneRow.append(trPharmPhone.wrap, trPharmFax.wrap);
-  const saveReqRow = node('div', 'actions tools-inline-actions');
+  const requesterBox = node('div', 'tools-requester-box tools-transfer-requester-compact');
+  const requesterHead = node('div', 'tools-requester-head');
+  const requesterHeadInfo = node('div', 'tools-requester-head-info');
+  const requesterSummary = node('span', 'tools-transfer-requester-summary', '');
+  requesterSummary.id = 'tools-transfer-requester-summary';
+  requesterHeadInfo.append(node('strong', '', 'Pharmacie requérante'), requesterSummary);
   const saveReqBtn = node('button', 'secondary compact-btn', 'Enregistrer ces coordonnées locales');
   saveReqBtn.type = 'button';
   saveReqBtn.id = 'tools-transfer-save-requester';
-  saveReqRow.append(saveReqBtn, transferStatus);
-  requesterBox.append(trPharmName.wrap, trPharmAddr.wrap, reqPhoneRow, saveReqRow);
+  requesterHead.append(requesterHeadInfo, saveReqBtn);
+
+  const reqFieldsWrap = node('div', 'tools-transfer-req-grid');
+  reqFieldsWrap.id = 'tools-transfer-requester-fields';
+  reqFieldsWrap.append(trPharmName.wrap, trPharmAddr.wrap, trPharmPhone.wrap, trPharmFax.wrap);
+  requesterBox.append(requesterHead, reqFieldsWrap);
+
+  function updateRequesterSummary() {
+    const parts = [
+      trPharmName.input.value.trim(),
+      trPharmPhone.input.value.trim() && `Tél. ${trPharmPhone.input.value.trim()}`,
+      trPharmFax.input.value.trim() && `Fax ${trPharmFax.input.value.trim()}`,
+    ].filter(Boolean);
+    requesterSummary.textContent = parts.length ? parts.join(' · ') : 'Non configurée (dossier local)';
+  }
+
+  reqToggleBtn.addEventListener('click', () => {
+    const nextHidden = !reqFieldsWrap.hidden;
+    reqFieldsWrap.hidden = nextHidden;
+    reqToggleBtn.setAttribute('aria-expanded', String(!nextHidden));
+    reqToggleBtn.textContent = nextHidden ? 'Modifier coordonnées' : 'Masquer coordonnées';
+  });
 
   function readRequesterFromInputs() {
     return {
@@ -258,12 +282,14 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     trPharmFax.input.value = reqObj.fax || '';
     trPharmacist.input.value = reqObj.pharmacistName || '';
     trLicense.input.value = reqObj.licenseNumber || '';
+    updateRequesterSummary();
   }
 
   async function persistRequester({ announce = false } = {}) {
-    if (typeof api !== 'function') return;
     trPharmPhone.input.value = formatPhoneDash(trPharmPhone.input.value);
     trPharmFax.input.value = formatPhoneDash(trPharmFax.input.value);
+    updateRequesterSummary();
+    if (typeof api !== 'function') return;
     const next = readRequesterFromInputs();
     const serialized = JSON.stringify(next);
     if (!announce && serialized === lastSavedRequesterJson) return;
@@ -281,62 +307,118 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   }
 
   for (const field of [trPharmName.input, trPharmAddr.input, trPharmPhone.input, trPharmFax.input, trPharmacist.input, trLicense.input]) {
+    field.addEventListener('input', updateRequesterSummary);
     field.addEventListener('blur', () => { void persistRequester({ announce: false }); });
   }
   saveReqBtn.addEventListener('click', () => { void persistRequester({ announce: true }); });
+  updateRequesterSummary();
 
   const trDate = labeledInput('tools-transfer-date', 'Date', { type: 'date', value: todayLocalYmd() });
   const trPatient = labeledInput('tools-transfer-patient', 'Patient', { placeholder: 'Nom, prénom', maxLength: 140 });
-  const trDdn = labeledInput('tools-transfer-ddn', 'DDN', { inputMode: 'numeric', placeholder: 'AAAAMMJJ', maxLength: 12 });
+  const trDdn = labeledInput('tools-transfer-ddn', 'DDN', { inputMode: 'numeric', placeholder: 'AAAA-MM-JJ', maxLength: 12 });
+  trDdn.input.addEventListener('input', () => {
+    if (/^\d{8}$/.test(trDdn.input.value.trim())) {
+      trDdn.input.value = formatDdnInput(trDdn.input.value);
+    }
+  });
   trDdn.input.addEventListener('blur', () => { trDdn.input.value = formatDdnInput(trDdn.input.value); });
 
-  const reqPatientGrid = node('div', 'tools-transfer-row3');
-  reqPatientGrid.append(trDate.wrap, trPatient.wrap, trDdn.wrap);
+  const ptGroup = node('div', 'tools-transfer-group');
+  ptGroup.append(node('div', 'tools-transfer-group-title', 'Patient'));
+  const ptGrid = node('div', 'tools-transfer-pt-grid');
+  ptGrid.append(trPatient.wrap, trDdn.wrap, trDate.wrap);
+  ptGroup.append(ptGrid);
 
-  const trContactPhone = labeledInput('tools-transfer-contact-phone', 'Téléphone', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40, fieldClass: 'tools-transfer-small' });
-  const trContactFax = labeledInput('tools-transfer-contact-fax', 'Télécopieur', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40, fieldClass: 'tools-transfer-small' });
-  trContactPhone.input.addEventListener('blur', () => { trContactPhone.input.value = formatPhoneDash(trContactPhone.input.value); });
-  trContactFax.input.addEventListener('blur', () => { trContactFax.input.value = formatPhoneDash(trContactFax.input.value); });
+  const trContactPhone = labeledInput('tools-transfer-contact-phone', 'Téléphone', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40 });
+  const trContactFax = labeledInput('tools-transfer-contact-fax', 'Télécopieur', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40 });
+  for (const telField of [trContactPhone.input, trContactFax.input]) {
+    telField.addEventListener('input', () => {
+      if (/^\d{10}$/.test(telField.value.trim())) telField.value = formatPhoneDash(telField.value);
+    });
+    telField.addEventListener('blur', () => { telField.value = formatPhoneDash(telField.value); });
+  }
 
-  const contactGrid = node('div', 'tools-transfer-row');
+  const contactGroup = node('div', 'tools-transfer-group');
+  contactGroup.append(node('div', 'tools-transfer-group-title', 'Pharmacie à contacter'));
+  const contactGrid = node('div', 'tools-transfer-contact-grid');
   contactGrid.append(trContactPhone.wrap, trContactFax.wrap);
+  contactGroup.append(contactGrid);
 
-  const consentRow = node('div', 'tools-consent-row');
-  const consentLabel = node('label', 'inline-check');
+  const splitRow = node('div', 'tools-transfer-split');
+  splitRow.append(ptGroup, contactGroup);
+
+  const metaBar = node('div', 'tools-transfer-meta-bar');
+  const consentGroup = node('div', 'tools-transfer-consent-group');
+  const consentLabel = node('label', 'inline-check tools-transfer-consent-lbl');
   const trConsent = document.createElement('input');
   trConsent.type = 'checkbox';
   trConsent.id = 'tools-transfer-consent';
-  consentLabel.append(trConsent, node('span', '', 'Consentement au transfert obtenu de la part du patient.'));
-  const trAtp = labeledInput('tools-transfer-atp', 'Initiales ATP', { maxLength: 12, fieldClass: 'tools-tiny-field' });
-  consentRow.append(consentLabel, trAtp.wrap);
+  consentLabel.append(trConsent, node('span', '', 'Consentement obtenu du patient'));
+  const trAtp = labeledInput('tools-transfer-atp', 'ATP', { maxLength: 12, placeholder: 'Init.', fieldClass: 'tools-tiny-inline-field' });
+  consentGroup.append(consentLabel, trAtp.wrap);
 
-  const urgencyGroup = node('fieldset', 'tools-fieldset');
-  urgencyGroup.append(node('legend', '', 'Priorité du transfert'));
-  const urgencyWrap = node('div', 'tools-transfer-checks');
-  for (const [val, labelText, idSuffix] of [
-    ['Urgent', 'Urgent', 'urgent'],
-    ['Dans la prochaine heure', 'Dans la prochaine heure', 'hour'],
-    ['Non-urgent', 'Non-urgent', 'nonurgent'],
+  const urgencyGroup = node('div', 'tools-transfer-urgency-group');
+  urgencyGroup.setAttribute('role', 'radiogroup');
+  urgencyGroup.setAttribute('aria-label', 'Priorité du transfert');
+  urgencyGroup.append(node('span', 'tools-transfer-inline-label', 'Priorité :'));
+  const urgencySeg = node('div', 'tools-seg-group');
+  const segPills = [];
+  for (const [val, labelText, idSuffix, extraClass] of [
+    ['Urgent', 'Urgent', 'urgent', 'is-urgent'],
+    ['Dans la prochaine heure', 'Prochaine heure', 'hour', ''],
+    ['Non-urgent', 'Non-urgent', 'nonurgent', ''],
   ]) {
-    const lbl = node('label', 'inline-check');
+    const lbl = node('label', `tools-seg-pill ${extraClass}`.trim());
     const radio = document.createElement('input');
     radio.type = 'radio';
     radio.name = 'tools-transfer-urgency';
     radio.value = val;
     radio.id = `tools-transfer-urgency-${idSuffix}`;
     lbl.append(radio, node('span', '', labelText));
-    urgencyWrap.append(lbl);
+    segPills.push({ lbl, radio });
+    urgencySeg.append(lbl);
   }
-  urgencyGroup.append(urgencyWrap);
+  urgencyGroup.append(urgencySeg);
+  metaBar.append(consentGroup, urgencyGroup);
 
-  const typeGroup = node('fieldset', 'tools-fieldset');
-  typeGroup.append(node('legend', '', 'À transférer'));
-  const typeChecks = node('div', 'tools-transfer-checks');
+  const typeGroup = node('div', 'tools-transfer-group');
+  typeGroup.id = 'tools-transfer-type-group';
+  const typeBar = node('div', 'tools-transfer-type-bar');
+  typeBar.setAttribute('role', 'radiogroup');
+  typeBar.setAttribute('aria-label', 'À transférer');
+  typeBar.append(node('span', 'tools-transfer-inline-label', 'À transférer :'));
+  const typeSeg = node('div', 'tools-seg-group');
+
+  const trDefinitifRadio = document.createElement('input');
+  trDefinitifRadio.type = 'radio';
+  trDefinitifRadio.name = 'tools-transfer-type';
+  trDefinitifRadio.value = 'definitif';
+  trDefinitifRadio.id = 'tools-transfer-type-definitif';
+  const definitifLine = node('label', 'tools-seg-pill');
+  definitifLine.append(trDefinitifRadio, node('span', '', 'Définitif (complet)'));
+  segPills.push({ lbl: definitifLine, radio: trDefinitifRadio });
+
+  const trCompletRadio = document.createElement('input');
+  trCompletRadio.type = 'radio';
+  trCompletRadio.name = 'tools-transfer-type';
+  trCompletRadio.value = 'complet';
+  trCompletRadio.id = 'tools-transfer-type-complet';
+  const completLine = node('label', 'tools-seg-pill');
+  completLine.append(trCompletRadio, node('span', '', 'Complet (certains Rx)'));
+  segPills.push({ lbl: completLine, radio: trCompletRadio });
+
   const trPartielRadio = document.createElement('input');
   trPartielRadio.type = 'radio';
   trPartielRadio.name = 'tools-transfer-type';
   trPartielRadio.value = 'partiel';
   trPartielRadio.id = 'tools-transfer-type-partiel';
+  const partielLine = node('label', 'tools-seg-pill');
+  partielLine.append(trPartielRadio, node('span', '', 'Partiel'));
+  segPills.push({ lbl: partielLine, radio: trPartielRadio });
+
+  typeSeg.append(definitifLine, completLine, partielLine);
+  typeBar.append(typeSeg);
+
   const trPartielDuration = document.createElement('input');
   trPartielDuration.type = 'text';
   trPartielDuration.id = 'tools-transfer-partial-duration';
@@ -355,50 +437,125 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     opt.textContent = u;
     trPartielUnit.append(opt);
   }
-  const partielLine = node('label', 'inline-check tools-duration-line');
-  partielLine.append(trPartielRadio, node('span', '', 'Transfert partiel pour'), trPartielDuration, trPartielUnit);
+  const durationChips = node('div', 'tools-quick-chips');
+  durationChips.id = 'tools-transfer-duration-chips';
   const trPartielMeds = labeledInput('tools-transfer-partial-meds', 'Médicaments (partiel)', {
     tag: 'textarea', rows: 2, placeholder: 'Médicaments concernés pour le transfert partiel…', fieldClass: 'tools-transfer-box',
   });
+  const partialPanel = node('div', 'tools-transfer-conditional');
+  partialPanel.id = 'tools-transfer-partial-panel';
+  partialPanel.hidden = true;
+  const partialBar = node('div', 'tools-transfer-partial-bar');
+  partialBar.append(node('span', 'tools-transfer-inline-label', 'Pour'), trPartielDuration, trPartielUnit, durationChips);
+  partialPanel.append(partialBar, trPartielMeds.wrap);
 
-  const trCompletRadio = document.createElement('input');
-  trCompletRadio.type = 'radio';
-  trCompletRadio.name = 'tools-transfer-type';
-  trCompletRadio.value = 'complet';
-  trCompletRadio.id = 'tools-transfer-type-complet';
-  const completLine = node('label', 'inline-check');
-  completLine.append(trCompletRadio, node('span', '', 'Transfert complet pour certains médicaments'));
   const trCompletMeds = labeledInput('tools-transfer-complete-meds', 'Médicaments (complet)', {
     tag: 'textarea', rows: 2, placeholder: 'Médicaments à transférer complètement…', fieldClass: 'tools-transfer-box',
   });
+  const completePanel = node('div', 'tools-transfer-conditional');
+  completePanel.id = 'tools-transfer-complete-panel';
+  completePanel.hidden = true;
+  completePanel.append(trCompletMeds.wrap);
 
-  const trDefinitifRadio = document.createElement('input');
-  trDefinitifRadio.type = 'radio';
-  trDefinitifRadio.name = 'tools-transfer-type';
-  trDefinitifRadio.value = 'definitif';
-  trDefinitifRadio.id = 'tools-transfer-type-definitif';
-  const definitifLine = node('label', 'inline-check');
-  definitifLine.append(trDefinitifRadio, node('span', '', 'Transfert de dossier définitif (complet)'));
+  function syncTransferTypeVisibility({ focusInput = false } = {}) {
+    partialPanel.hidden = !trPartielRadio.checked;
+    completePanel.hidden = !trCompletRadio.checked;
+    for (const item of segPills) {
+      item.lbl.classList.toggle('is-selected', Boolean(item.radio.checked));
+    }
+    if (focusInput) {
+      if (trPartielRadio.checked) trPartielDuration.focus();
+      else if (trCompletRadio.checked) trCompletMeds.input.focus();
+    }
+  }
 
-  typeChecks.append(partielLine, trPartielMeds.wrap, completLine, trCompletMeds.wrap, definitifLine);
-  typeGroup.append(typeChecks);
+  for (const [val, unit, chipLabel] of [
+    ['7', 'jours', '7 j'],
+    ['14', 'jours', '14 j'],
+    ['30', 'jours', '30 j'],
+    ['1', 'mois', '1 mois'],
+    ['3', 'mois', '3 mois'],
+    ['1', 'fois', '1 fois'],
+  ]) {
+    const chip = node('button', 'tools-quick-chip', chipLabel);
+    chip.type = 'button';
+    chip.addEventListener('click', () => {
+      trPartielRadio.checked = true;
+      trPartielDuration.value = val;
+      trPartielUnit.value = unit;
+      syncTransferTypeVisibility();
+      trPartielMeds.input.focus();
+    });
+    durationChips.append(chip);
+  }
+
+  for (const item of segPills) {
+    const isType = item.radio.name === 'tools-transfer-type';
+    item.radio.addEventListener('change', () => syncTransferTypeVisibility({ focusInput: isType }));
+  }
+  for (const el of [trPartielDuration, trPartielMeds.input]) {
+    el.addEventListener('input', () => {
+      if (!trPartielRadio.checked) {
+        trPartielRadio.checked = true;
+        syncTransferTypeVisibility();
+      }
+    });
+  }
+  trCompletMeds.input.addEventListener('input', () => {
+    if (!trCompletRadio.checked) {
+      trCompletRadio.checked = true;
+      syncTransferTypeVisibility();
+    }
+  });
+
+  typeGroup.append(typeBar, partialPanel, completePanel);
+  syncTransferTypeVisibility();
 
   const trInsuranceLbl = node('label', 'inline-check');
   const trInsurance = document.createElement('input');
   trInsurance.type = 'checkbox';
   trInsurance.id = 'tools-transfer-insurance';
-  trInsuranceLbl.append(trInsurance, node('span', '', 'Information des assurances'));
+  trInsuranceLbl.append(trInsurance, node('span', '', 'Assurances'));
 
   const trMasterLbl = node('label', 'inline-check');
   const trMaster = document.createElement('input');
   trMaster.type = 'checkbox';
   trMaster.id = 'tools-transfer-master';
-  trMasterLbl.append(trMaster, node('span', '', 'SVP joindre le dossier maître.'));
+  trMasterLbl.append(trMaster, node('span', '', 'Joindre dossier maître'));
 
   const trNotes = labeledInput('tools-transfer-notes', 'Notes importantes', { tag: 'textarea', rows: 2, placeholder: 'Information complémentaire…', fieldClass: 'tools-transfer-box' });
-  const trContinuity = labeledInput('tools-transfer-continuity', 'Notes particulières pour la pharmacie requérante', { tag: 'textarea', rows: 2, placeholder: 'Notes particulières utiles pour la pharmacie requérante…', fieldClass: 'tools-transfer-box' });
+  const trContinuity = labeledInput('tools-transfer-continuity', 'Notes particulières (pharmacie requérante)', { tag: 'textarea', rows: 2, placeholder: 'Notes particulières utiles pour la pharmacie requérante…', fieldClass: 'tools-transfer-box' });
 
-  const trActions = node('div', 'actions');
+  const compBar = node('div', 'tools-transfer-comp-bar');
+  const compChecks = node('div', 'tools-transfer-comp-checks');
+  compChecks.append(trInsuranceLbl, trMasterLbl);
+  const noteChips = node('div', 'tools-quick-chips');
+  noteChips.id = 'tools-transfer-note-chips';
+  for (const [chipLabel, snippet] of [
+    ['+ Profil & allergies', 'Joindre profil pharmacologique et allergies.'],
+    ['+ Date dernier service', 'Indiquer la date du dernier service et les renouvellements restants.'],
+    ['+ Pilulier / Dispill', 'Patient en pilulier (Dispill) — confirmer le prochain changement.'],
+  ]) {
+    const chip = node('button', 'tools-quick-chip', chipLabel);
+    chip.type = 'button';
+    chip.addEventListener('click', () => {
+      const existing = trNotes.input.value.trim();
+      if (!existing.toLowerCase().includes(snippet.toLowerCase())) {
+        trNotes.input.value = existing ? `${existing}\n${snippet}` : snippet;
+      }
+      trNotes.input.focus();
+    });
+    noteChips.append(chip);
+  }
+  compBar.append(compChecks, noteChips);
+
+  const notesGrid = node('div', 'tools-transfer-notes-grid');
+  notesGrid.append(trNotes.wrap, trContinuity.wrap);
+
+  const trFooter = node('div', 'tools-transfer-footer');
+  const signerGroup = node('div', 'tools-transfer-signer-group');
+  signerGroup.append(trPharmacist.wrap, trLicense.wrap);
+  const trActions = node('div', 'actions tools-transfer-footer-actions');
   const trResetBtn = node('button', 'secondary', 'Réinitialiser');
   trResetBtn.type = 'button';
   trResetBtn.id = 'tools-transfer-reset';
@@ -406,6 +563,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   trPrintBtn.type = 'button';
   trPrintBtn.id = 'tools-transfer-print';
   trActions.append(trResetBtn, trPrintBtn);
+  trFooter.append(signerGroup, trActions);
 
   trResetBtn.addEventListener('click', () => {
     for (const el of [trDate.input, trPatient.input, trDdn.input, trContactPhone.input, trContactFax.input, trAtp.input, trPartielDuration, trPartielMeds.input, trCompletMeds.input, trNotes.input, trContinuity.input]) {
@@ -417,9 +575,11 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     for (const r of transferPane.querySelectorAll('input[name="tools-transfer-urgency"]')) {
       r.checked = false;
     }
+    syncTransferTypeVisibility();
     applyRequesterToInputs(storeTools.transferRequester);
     trDate.input.value = todayLocalYmd();
     transferStatus.textContent = 'Formulaire réinitialisé (coordonnées locales conservées).';
+    trPatient.input.focus();
   });
 
   function printLabeledField(labelText, valueText, { box = false, tall = false, labelClass = '', valueClass = '' } = {}) {
@@ -526,27 +686,15 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     openPrintHost('transfer', [pageEl]);
   });
 
-  const contactHeading = node('div', 'tools-transfer-section-title', 'Pharmacie à contacter');
-  const compHeading = node('div', 'tools-transfer-section-title', 'Information complémentaire');
-  const compChecks = node('div', 'tools-transfer-checks');
-  compChecks.append(trInsuranceLbl, trNotes.wrap, trMasterLbl);
-  const signerRow = node('div', 'tools-transfer-row');
-  trLicense.wrap.classList.add('tools-transfer-small');
-  signerRow.append(trPharmacist.wrap, trLicense.wrap);
   transferCard.append(
-    transferHead,
+    transferTopbar,
     requesterBox,
-    reqPatientGrid,
-    contactHeading,
-    contactGrid,
-    consentRow,
-    urgencyGroup,
+    splitRow,
+    metaBar,
     typeGroup,
-    compHeading,
-    compChecks,
-    trContinuity.wrap,
-    signerRow,
-    trActions,
+    compBar,
+    notesGrid,
+    trFooter,
   );
   transferPane.append(transferCard);
 
@@ -1425,7 +1573,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   dispillPane.append(dispillCard);
 
   // ---------------------------------------------------------------------------
-  // 4. Horaire / Feuille de temps (1 seule copie, sauvegarde dossier local)
+  // 4. Horaire / Feuille de temps (préréglages nommés, sauvegarde dossier local)
   // ---------------------------------------------------------------------------
   const timesheetPane = node('section', 'tools-pane');
   timesheetPane.id = 'tools-pane-timesheet';
@@ -1437,12 +1585,34 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const tsHeaderRow = node('div', 'tools-section-head');
   const tsHeading = node('h3', '', 'Feuille de temps / Horaire');
   tsHeading.id = 'tools-timesheet-title';
-  const tsSub = node('p', 'small muted', 'Configuration d’équipe enregistrée dans le dossier local de votre pharmacie — période de 2 semaines (lundi au samedi).');
+  const tsSub = node('p', 'small muted', 'Créez un ou plusieurs préréglages nommés (équipes, titres imprimés et quarts par défaut) — enregistrés localement sur 2 semaines (lundi au samedi).');
   tsHeaderRow.append(tsHeading, tsSub);
+
+  const tsPresetBar = node('div', 'tools-ts-preset-bar');
+  tsPresetBar.id = 'tools-timesheet-preset-bar';
+  const tsPresetChips = node('div', 'tools-ts-preset-chips');
+  tsPresetChips.id = 'tools-timesheet-preset-chips';
+  const tsPresetActions = node('div', 'tools-ts-preset-actions');
+  const tsPresetNewBtn = node('button', 'secondary compact-btn', '+ Nouveau');
+  tsPresetNewBtn.type = 'button';
+  tsPresetNewBtn.id = 'tools-timesheet-preset-new';
+  const tsPresetDupBtn = node('button', 'secondary compact-btn', 'Dupliquer');
+  tsPresetDupBtn.type = 'button';
+  tsPresetDupBtn.id = 'tools-timesheet-preset-duplicate';
+  const tsPresetDeleteBtn = node('button', 'secondary compact-btn tools-ts-preset-delete', 'Supprimer');
+  tsPresetDeleteBtn.type = 'button';
+  tsPresetDeleteBtn.id = 'tools-timesheet-preset-delete';
+  tsPresetDeleteBtn.hidden = true;
+  tsPresetActions.append(tsPresetNewBtn, tsPresetDupBtn, tsPresetDeleteBtn);
+  tsPresetBar.append(node('span', 'tools-ts-preset-label', 'Préréglages :'), tsPresetChips, tsPresetActions);
 
   const tsConfigBox = node('div', 'tools-requester-box');
   tsConfigBox.id = 'tools-timesheet-config';
+  const tsPresetNameInput = labeledInput('tools-timesheet-preset-name', 'Nom du préréglage', { placeholder: 'ex. Équipe ATP, Pharmaciens, Été', maxLength: 80 });
   const tsPharmInput = labeledInput('tools-timesheet-pharmacy', 'Nom de la pharmacie', { placeholder: 'ex. Pharmacie Centrale', maxLength: 160 });
+  const tsConfigTopGrid = node('div', 'tools-ts-config-grid');
+  tsConfigTopGrid.append(tsPresetNameInput.wrap, tsPharmInput.wrap);
+  const tsSheetTitleInput = labeledInput('tools-timesheet-sheet-title', 'Titre imprimé (facultatif)', { placeholder: 'Auto : Pharmacie – Horaire (Préréglage)', maxLength: 180 });
   const tsEmpsInput = labeledInput('tools-timesheet-employees', 'Noms des employés (un par ligne)', {
     tag: 'textarea', rows: 4, placeholder: 'ex.\nAlex\nCamille\nMarie',
   });
@@ -1458,30 +1628,213 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   tsSkipBtn.type = 'button';
   tsSkipBtn.id = 'tools-timesheet-skip';
   tsConfigActions.append(tsSaveBtn, tsSkipBtn, tsStatus);
-  tsConfigBox.append(tsPharmInput.wrap, tsEmpsInput.wrap, tsConfigActions);
+  tsConfigBox.append(tsConfigTopGrid, tsSheetTitleInput.wrap, tsEmpsInput.wrap, tsConfigActions);
 
   const tsControls = node('div', 'tools-timesheet-controls');
   tsControls.id = 'tools-timesheet-controls';
   const tsStartField = labeledInput('tools-timesheet-start', 'Premier lundi de la période', { type: 'date' });
-  const tsCtrlActions = node('div', 'actions');
+  const tsCtrlActions = node('div', 'actions tools-ts-ctrl-actions');
   const tsGenerateBtn = node('button', 'secondary', 'Générer l’horaire (2 semaines)');
   tsGenerateBtn.type = 'button';
   tsGenerateBtn.id = 'tools-timesheet-generate';
+  const tsCopyW1Btn = node('button', 'secondary', 'Copier sem. 1 → sem. 2');
+  tsCopyW1Btn.type = 'button';
+  tsCopyW1Btn.id = 'tools-timesheet-copy-w1';
+  const tsSaveShiftsBtn = node('button', 'secondary', 'Enregistrer les quarts');
+  tsSaveShiftsBtn.type = 'button';
+  tsSaveShiftsBtn.id = 'tools-timesheet-save-shifts';
+  const tsClearShiftsBtn = node('button', 'secondary', 'Vider les quarts');
+  tsClearShiftsBtn.type = 'button';
+  tsClearShiftsBtn.id = 'tools-timesheet-clear-shifts';
   const tsEditConfigBtn = node('button', 'secondary', 'Modifier la configuration');
   tsEditConfigBtn.type = 'button';
   tsEditConfigBtn.id = 'tools-timesheet-edit-config';
   const tsPrintBtn = node('button', 'primary', 'Imprimer');
   tsPrintBtn.type = 'button';
   tsPrintBtn.id = 'tools-timesheet-print';
-  tsCtrlActions.append(tsGenerateBtn, tsEditConfigBtn, tsPrintBtn);
+  tsCtrlActions.append(tsGenerateBtn, tsCopyW1Btn, tsSaveShiftsBtn, tsClearShiftsBtn, tsEditConfigBtn, tsPrintBtn);
   tsControls.append(tsStartField.wrap, tsCtrlActions);
 
   const tsWeeksContainer = node('div', 'tools-timesheet-weeks');
   tsWeeksContainer.id = 'tools-timesheet-weeks';
 
+  let tsEditingMode = 'edit';
+  let tsDraftSourceShifts = { week1: [], week2: [] };
+  let tsDeleteArmedId = '';
+  let tsDeleteTimer = null;
+
+  function getTimesheetPresets() {
+    return Array.isArray(storeTools.timesheet.presets) ? storeTools.timesheet.presets : [];
+  }
+
+  function getActiveTimesheetPreset() {
+    const presets = getTimesheetPresets();
+    if (presets.length) {
+      return presets.find((p) => p.id === storeTools.timesheet.activePresetId) || presets[0];
+    }
+    return {
+      id: 'default',
+      name: 'Horaire principal',
+      pharmacyName: storeTools.timesheet.pharmacyName || '',
+      sheetTitle: '',
+      employees: Array.isArray(storeTools.timesheet.employees) ? [...storeTools.timesheet.employees] : [],
+      defaultShifts: { week1: [], week2: [] },
+    };
+  }
+
+  function createPresetId(name) {
+    const base = String(name ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 36) || 'horaire';
+    const taken = new Set(getTimesheetPresets().map((p) => p.id));
+    if (!taken.has(base)) return base;
+    let n = 2;
+    while (taken.has(`${base}-${n}`)) n += 1;
+    return `${base}-${n}`;
+  }
+
+  function computeTimesheetHeading(preset) {
+    const sheetTitle = String(preset?.sheetTitle ?? '').trim();
+    if (sheetTitle) return sheetTitle;
+    const pharmacyName = String(preset?.pharmacyName ?? '').trim();
+    const presetName = String(preset?.name ?? '').trim();
+    const hasCustomName = Boolean(presetName && presetName !== 'Horaire principal');
+    if (pharmacyName) {
+      if (hasCustomName) {
+        return /horaire/i.test(presetName) ? `${pharmacyName} – ${presetName}` : `${pharmacyName} – Horaire (${presetName})`;
+      }
+      return `${pharmacyName} – Horaire`;
+    }
+    if (hasCustomName) return `Horaire – ${presetName}`;
+    return 'Feuille de temps / Horaire';
+  }
+
   function updateTimesheetTitle() {
-    const name = tsPharmInput.input.value.trim();
-    tsHeading.textContent = name ? `${name} – Horaire` : 'Feuille de temps / Horaire';
+    const active = getActiveTimesheetPreset();
+    const preview = tsConfigBox.hidden
+      ? active
+      : {
+        name: tsPresetNameInput.input.value.trim() || active.name,
+        pharmacyName: tsPharmInput.input.value.trim(),
+        sheetTitle: tsSheetTitleInput.input.value.trim(),
+      };
+    tsHeading.textContent = computeTimesheetHeading(preview);
+  }
+
+  function disarmDeletePreset() {
+    if (tsDeleteTimer) {
+      globalThis.clearTimeout?.(tsDeleteTimer);
+      tsDeleteTimer = null;
+    }
+    tsDeleteArmedId = '';
+    tsPresetDeleteBtn.textContent = 'Supprimer';
+    tsPresetDeleteBtn.classList.remove('is-danger');
+  }
+
+  function applyTimesheetInputsFromPreset(preset) {
+    tsPresetNameInput.input.value = preset.name || 'Horaire principal';
+    tsPharmInput.input.value = preset.pharmacyName || '';
+    tsSheetTitleInput.input.value = preset.sheetTitle || '';
+    tsEmpsInput.input.value = Array.isArray(preset.employees) ? preset.employees.join('\n') : '';
+    updateTimesheetTitle();
+  }
+
+  function remapDefaultShiftsForEmployees(prevEmployees, prevShifts, nextEmployees) {
+    const buckets = new Map();
+    const oldEmps = Array.isArray(prevEmployees) ? prevEmployees : [];
+    const oldW1 = Array.isArray(prevShifts?.week1) ? prevShifts.week1 : [];
+    const oldW2 = Array.isArray(prevShifts?.week2) ? prevShifts.week2 : [];
+    for (let i = 0; i < oldEmps.length; i += 1) {
+      const key = String(oldEmps[i] ?? '').trim().toLowerCase();
+      if (!key) continue;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push({
+        w1: Array.isArray(oldW1[i]) ? [...oldW1[i]] : ['', '', '', '', '', ''],
+        w2: Array.isArray(oldW2[i]) ? [...oldW2[i]] : ['', '', '', '', '', ''],
+      });
+    }
+    const week1 = [];
+    const week2 = [];
+    for (let i = 0; i < nextEmployees.length; i += 1) {
+      const key = String(nextEmployees[i] ?? '').trim().toLowerCase();
+      const q = key ? buckets.get(key) : null;
+      if (q && q.length) {
+        const entry = q.shift();
+        week1.push(entry.w1);
+        week2.push(entry.w2);
+      } else {
+        week1.push(Array.isArray(oldW1[i]) && !oldEmps[i] ? [...oldW1[i]] : ['', '', '', '', '', '']);
+        week2.push(Array.isArray(oldW2[i]) && !oldEmps[i] ? [...oldW2[i]] : ['', '', '', '', '', '']);
+      }
+    }
+    return { week1, week2 };
+  }
+
+  function readLiveShiftsFromWeeks() {
+    const tables = [...tsWeeksContainer.querySelectorAll('table')];
+    const readTable = (table) => {
+      const emps = [];
+      const rows = [];
+      if (!table) return { emps, rows };
+      for (const tr of table.querySelectorAll('tbody tr')) {
+        const empVal = tr.querySelector('.ts-emp-input')?.value?.trim() || '';
+        const rowShifts = [...tr.querySelectorAll('.ts-shift-input')].slice(0, 6).map((inp) => inp.value.trim());
+        while (rowShifts.length < 6) rowShifts.push('');
+        emps.push(empVal);
+        rows.push(rowShifts);
+      }
+      return { emps, rows };
+    };
+    const w1 = readTable(tables[0]);
+    const w2 = readTable(tables[1]);
+    return {
+      employees: w1.emps.filter(Boolean).slice(0, 60),
+      defaultShifts: { week1: w1.rows, week2: w2.rows },
+    };
+  }
+
+  async function saveTimesheetStore(statusMsg, toastMsg) {
+    if (typeof api !== 'function') return false;
+    try {
+      const reply = await api('pharmacy-tools-save', { timesheet: storeTools.timesheet });
+      if (reply?.ok) {
+        if (reply.tools?.timesheet) storeTools.timesheet = reply.tools.timesheet;
+        tsStatus.textContent = statusMsg;
+        if (toastMsg) onStatus(toastMsg);
+        return true;
+      }
+    } catch {
+      tsStatus.textContent = 'Impossible d’enregistrer la configuration.';
+    }
+    return false;
+  }
+
+  function renderPresetBar() {
+    const presets = getTimesheetPresets();
+    const active = getActiveTimesheetPreset();
+    tsPresetChips.replaceChildren();
+    if (!presets.length) {
+      tsPresetChips.append(node('span', 'muted small', 'Aucun préréglage enregistré'));
+    } else {
+      for (const preset of presets) {
+        const isActive = preset.id === active.id;
+        const chip = node('button', `tools-ts-preset-chip${isActive ? ' is-active' : ''}`, preset.name);
+        chip.type = 'button';
+        chip.dataset.presetId = preset.id;
+        chip.setAttribute('aria-pressed', String(isActive));
+        chip.addEventListener('click', () => {
+          void selectTimesheetPreset(preset.id);
+        });
+        tsPresetChips.append(chip);
+      }
+    }
+    tsPresetDupBtn.hidden = presets.length === 0;
+    tsPresetDeleteBtn.hidden = presets.length <= 1;
+    if (tsDeleteArmedId && tsDeleteArmedId !== active.id) disarmDeletePreset();
   }
 
   function currentEmployeesList() {
@@ -1502,7 +1855,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     return colgroup;
   }
 
-  function buildWeekTable(mondayUtcMs, employees) {
+  function buildWeekTable(mondayUtcMs, employees, weekShifts = [], weekIndex = 0) {
     const weekWrap = node('div', 'tools-ts-week-wrap');
     const table = node('table', 'tools-timesheet-table');
     const thead = document.createElement('thead');
@@ -1520,7 +1873,8 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     thead.append(row1, row2);
 
     const tbody = document.createElement('tbody');
-    for (const emp of employees) {
+    for (let rowIdx = 0; rowIdx < employees.length; rowIdx += 1) {
+      const emp = employees[rowIdx];
       const tr = document.createElement('tr');
       const nameTd = node('td', 'ts-emp-cell');
       const nameInp = document.createElement('input');
@@ -1528,13 +1882,20 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       nameInp.className = 'ts-emp-input';
       nameInp.value = emp;
       nameInp.setAttribute('aria-label', 'Nom de l’employé');
+      nameInp.addEventListener('input', () => {
+        const otherTable = tsWeeksContainer.querySelectorAll('table')[weekIndex === 0 ? 1 : 0];
+        const peer = otherTable?.querySelectorAll('tbody tr')?.[rowIdx]?.querySelector('.ts-emp-input');
+        if (peer && peer.value !== nameInp.value) peer.value = nameInp.value;
+      });
       nameTd.append(nameInp);
       tr.append(nameTd);
+      const savedRow = Array.isArray(weekShifts[rowIdx]) ? weekShifts[rowIdx] : [];
       for (let i = 0; i < 6; i += 1) {
         const cellTd = document.createElement('td');
         const shiftInp = document.createElement('input');
         shiftInp.type = 'text';
         shiftInp.className = 'ts-shift-input';
+        shiftInp.value = savedRow[i] || '';
         shiftInp.setAttribute('aria-label', `${emp || 'Employé'} — ${DAYS_FR[i]}`);
         cellTd.append(shiftInp);
         tr.append(cellTd);
@@ -1554,43 +1915,237 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     const day = picked.getUTCDay() || 7;
     const nextMonday = picked.getTime() + (day === 1 ? 0 : (8 - day) * 86_400_000);
     const emps = currentEmployeesList();
+    const active = getActiveTimesheetPreset();
     tsWeeksContainer.replaceChildren(
-      buildWeekTable(nextMonday, emps),
-      buildWeekTable(nextMonday + 7 * 86_400_000, emps),
+      buildWeekTable(nextMonday, emps, active.defaultShifts?.week1 || [], 0),
+      buildWeekTable(nextMonday + 7 * 86_400_000, emps, active.defaultShifts?.week2 || [], 1),
     );
+  }
+
+  async function selectTimesheetPreset(presetId, { saveActive = true } = {}) {
+    disarmDeletePreset();
+    const presets = getTimesheetPresets();
+    const target = presets.find((p) => p.id === presetId);
+    if (!target) return;
+    tsEditingMode = 'edit';
+    storeTools.timesheet = {
+      ...storeTools.timesheet,
+      activePresetId: target.id,
+      pharmacyName: target.pharmacyName,
+      employees: [...target.employees],
+    };
+    applyTimesheetInputsFromPreset(target);
+    renderPresetBar();
+    tsConfigBox.hidden = true;
+    tsControls.hidden = false;
+    const hasSavedShifts = Boolean(target.defaultShifts?.week1?.length || target.defaultShifts?.week2?.length);
+    if (tsWeeksContainer.children.length || hasSavedShifts) {
+      if (!tsStartField.input.value) tsStartField.input.value = todayLocalYmd();
+      generateTimesheetWeeks();
+    }
+    tsStatus.textContent = `Préréglage « ${target.name} » sélectionné.`;
+    if (saveActive) {
+      await saveTimesheetStore(`Préréglage « ${target.name} » actif.`);
+    }
   }
 
   tsStartField.input.addEventListener('change', generateTimesheetWeeks);
   tsGenerateBtn.addEventListener('click', generateTimesheetWeeks);
+  for (const field of [tsPresetNameInput.input, tsPharmInput.input, tsSheetTitleInput.input]) {
+    field.addEventListener('input', updateTimesheetTitle);
+  }
 
-  tsSaveBtn.addEventListener('click', async () => {
-    const pharmacyName = tsPharmInput.input.value.trim();
-    const employees = tsEmpsInput.input.value.split('\n').map((n) => n.trim()).filter(Boolean).slice(0, 60);
-    storeTools.timesheet = { pharmacyName, employees };
+  tsPresetNewBtn.addEventListener('click', () => {
+    disarmDeletePreset();
+    const active = getActiveTimesheetPreset();
+    const pharm = getPharmacy() || {};
+    tsEditingMode = 'new';
+    tsDraftSourceShifts = { week1: [], week2: [] };
+    tsPresetNameInput.input.value = '';
+    tsPharmInput.input.value = active.pharmacyName || pharm.name || '';
+    tsSheetTitleInput.input.value = '';
+    tsEmpsInput.input.value = '';
+    tsConfigBox.hidden = false;
+    tsControls.hidden = true;
     updateTimesheetTitle();
-    if (typeof api === 'function') {
-      try {
-        const reply = await api('pharmacy-tools-save', { timesheet: storeTools.timesheet });
-        if (reply?.ok) {
-          tsStatus.textContent = 'Configuration enregistrée dans le dossier de la pharmacie.';
-          onStatus('Configuration d’horaire enregistrée.');
-        }
-      } catch {
-        tsStatus.textContent = 'Impossible d’enregistrer la configuration.';
-      }
+    tsPresetNameInput.input.focus();
+  });
+
+  tsPresetDupBtn.addEventListener('click', () => {
+    disarmDeletePreset();
+    const active = getActiveTimesheetPreset();
+    tsEditingMode = 'duplicate';
+    tsDraftSourceShifts = tsWeeksContainer.children.length
+      ? readLiveShiftsFromWeeks().defaultShifts
+      : {
+        week1: (active.defaultShifts?.week1 || []).map((r) => [...r]),
+        week2: (active.defaultShifts?.week2 || []).map((r) => [...r]),
+      };
+    tsPresetNameInput.input.value = `${active.name} (copie)`.slice(0, 80);
+    tsPharmInput.input.value = active.pharmacyName || '';
+    tsSheetTitleInput.input.value = active.sheetTitle || '';
+    tsEmpsInput.input.value = (active.employees || []).join('\n');
+    tsConfigBox.hidden = false;
+    tsControls.hidden = true;
+    updateTimesheetTitle();
+    tsPresetNameInput.input.focus();
+  });
+
+  tsPresetDeleteBtn.addEventListener('click', async () => {
+    const presets = getTimesheetPresets();
+    if (presets.length <= 1) return;
+    const active = getActiveTimesheetPreset();
+    if (tsDeleteArmedId !== active.id) {
+      tsDeleteArmedId = active.id;
+      tsPresetDeleteBtn.textContent = 'Confirmer suppression';
+      tsPresetDeleteBtn.classList.add('is-danger');
+      tsDeleteTimer = globalThis.setTimeout?.(disarmDeletePreset, 5000);
+      return;
     }
+    disarmDeletePreset();
+    const remaining = presets.filter((p) => p.id !== active.id);
+    const nextActive = remaining[0];
+    storeTools.timesheet = {
+      pharmacyName: nextActive.pharmacyName,
+      employees: [...nextActive.employees],
+      activePresetId: nextActive.id,
+      presets: remaining,
+    };
+    applyTimesheetInputsFromPreset(nextActive);
+    renderPresetBar();
     tsConfigBox.hidden = true;
     tsControls.hidden = false;
-    if (tsStartField.input.value) generateTimesheetWeeks();
+    if (tsWeeksContainer.children.length || nextActive.defaultShifts?.week1?.length) {
+      if (!tsStartField.input.value) tsStartField.input.value = todayLocalYmd();
+      generateTimesheetWeeks();
+    }
+    await saveTimesheetStore(`Préréglage « ${active.name} » supprimé.`, 'Préréglage supprimé.');
+  });
+
+  tsCopyW1Btn.addEventListener('click', () => {
+    if (!tsWeeksContainer.children.length) {
+      if (!tsStartField.input.value) tsStartField.input.value = todayLocalYmd();
+      generateTimesheetWeeks();
+    }
+    const tables = tsWeeksContainer.querySelectorAll('table');
+    if (tables.length < 2) return;
+    const w1Rows = [...tables[0].querySelectorAll('tbody tr')];
+    const w2Rows = [...tables[1].querySelectorAll('tbody tr')];
+    for (let i = 0; i < Math.min(w1Rows.length, w2Rows.length); i += 1) {
+      const src = [...w1Rows[i].querySelectorAll('.ts-shift-input')];
+      const dst = [...w2Rows[i].querySelectorAll('.ts-shift-input')];
+      for (let d = 0; d < Math.min(src.length, dst.length); d += 1) {
+        dst[d].value = src[d].value;
+      }
+    }
+    tsStatus.textContent = 'Semaine 1 copiée vers la semaine 2.';
+  });
+
+  tsClearShiftsBtn.addEventListener('click', () => {
+    for (const inp of tsWeeksContainer.querySelectorAll('.ts-shift-input')) {
+      inp.value = '';
+    }
+    tsStatus.textContent = 'Quarts vidés dans la grille.';
+  });
+
+  tsSaveShiftsBtn.addEventListener('click', async () => {
+    if (!tsWeeksContainer.children.length) {
+      if (!tsStartField.input.value) tsStartField.input.value = todayLocalYmd();
+      generateTimesheetWeeks();
+    }
+    const live = readLiveShiftsFromWeeks();
+    const presets = [...getTimesheetPresets()];
+    let active = getActiveTimesheetPreset();
+    if (!presets.length) {
+      active = {
+        id: 'default',
+        name: tsPresetNameInput.input.value.trim() || 'Horaire principal',
+        pharmacyName: tsPharmInput.input.value.trim(),
+        sheetTitle: tsSheetTitleInput.input.value.trim(),
+        employees: live.employees,
+        defaultShifts: live.defaultShifts,
+      };
+      presets.push(active);
+    } else {
+      const idx = presets.findIndex((p) => p.id === active.id);
+      const nextEmps = live.employees.length ? live.employees : active.employees;
+      const updated = { ...active, employees: nextEmps, defaultShifts: live.defaultShifts };
+      if (idx >= 0) presets[idx] = updated;
+      else presets.push(updated);
+      active = updated;
+    }
+    storeTools.timesheet = {
+      pharmacyName: active.pharmacyName,
+      employees: [...active.employees],
+      activePresetId: active.id,
+      presets,
+    };
+    tsEmpsInput.input.value = active.employees.join('\n');
+    renderPresetBar();
+    await saveTimesheetStore(`Quarts par défaut enregistrés pour « ${active.name} ».`, 'Quarts par défaut enregistrés.');
+  });
+
+  tsSaveBtn.addEventListener('click', async () => {
+    disarmDeletePreset();
+    const presets = [...getTimesheetPresets()];
+    const active = getActiveTimesheetPreset();
+    const pharmacyName = tsPharmInput.input.value.trim();
+    const sheetTitle = tsSheetTitleInput.input.value.trim();
+    const employees = tsEmpsInput.input.value.split('\n').map((n) => n.trim()).filter(Boolean).slice(0, 60);
+    const fallbackName = tsEditingMode === 'new' ? `Horaire ${presets.length + 1}` : (active.name || 'Horaire principal');
+    const name = tsPresetNameInput.input.value.trim() || fallbackName;
+
+    let savedPreset;
+    if (tsEditingMode === 'new' || tsEditingMode === 'duplicate' || !presets.length) {
+      const id = tsEditingMode === 'edit' && !presets.length ? 'default' : createPresetId(name);
+      const defaultShifts = tsEditingMode === 'duplicate'
+        ? remapDefaultShiftsForEmployees(active.employees, tsDraftSourceShifts, employees)
+        : { week1: [], week2: [] };
+      savedPreset = { id, name, pharmacyName, sheetTitle, employees, defaultShifts };
+      presets.push(savedPreset);
+    } else {
+      const sourceShifts = tsWeeksContainer.children.length
+        ? readLiveShiftsFromWeeks().defaultShifts
+        : (active.defaultShifts || { week1: [], week2: [] });
+      const remapped = remapDefaultShiftsForEmployees(active.employees, sourceShifts, employees);
+      savedPreset = { ...active, name, pharmacyName, sheetTitle, employees, defaultShifts: remapped };
+      const idx = presets.findIndex((p) => p.id === active.id);
+      if (idx >= 0) presets[idx] = savedPreset;
+      else presets.push(savedPreset);
+    }
+
+    tsEditingMode = 'edit';
+    tsDraftSourceShifts = { week1: [], week2: [] };
+    storeTools.timesheet = {
+      pharmacyName: savedPreset.pharmacyName,
+      employees: [...savedPreset.employees],
+      activePresetId: savedPreset.id,
+      presets,
+    };
+    applyTimesheetInputsFromPreset(savedPreset);
+    renderPresetBar();
+    tsConfigBox.hidden = true;
+    tsControls.hidden = false;
+    if (tsStartField.input.value || tsWeeksContainer.children.length) {
+      if (!tsStartField.input.value) tsStartField.input.value = todayLocalYmd();
+      generateTimesheetWeeks();
+    }
+    await saveTimesheetStore(`Préréglage « ${savedPreset.name} » enregistré dans le dossier de la pharmacie.`, 'Configuration d’horaire enregistrée.');
   });
 
   tsSkipBtn.addEventListener('click', () => {
-    updateTimesheetTitle();
+    disarmDeletePreset();
+    tsEditingMode = 'edit';
+    tsDraftSourceShifts = { week1: [], week2: [] };
+    applyTimesheetInputsFromPreset(getActiveTimesheetPreset());
     tsConfigBox.hidden = true;
     tsControls.hidden = false;
   });
 
   tsEditConfigBtn.addEventListener('click', () => {
+    disarmDeletePreset();
+    tsEditingMode = 'edit';
+    applyTimesheetInputsFromPreset(getActiveTimesheetPreset());
     tsConfigBox.hidden = false;
     tsControls.hidden = true;
   });
@@ -1625,7 +2180,8 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     openPrintHost('timesheet', [pageEl]);
   });
 
-  tsCard.append(tsHeaderRow, tsConfigBox, tsControls, tsWeeksContainer);
+  renderPresetBar();
+  tsCard.append(tsHeaderRow, tsPresetBar, tsConfigBox, tsControls, tsWeeksContainer);
   timesheetPane.append(tsCard);
 
   paneMap.set('transfer', transferPane);
@@ -1647,6 +2203,29 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       const pharm = reply.profile || getPharmacy() || {};
       const vaccSet = reply.vaccSettings || {};
       const tools = reply.tools || {};
+      const rawTs = tools.timesheet || {};
+      const presets = Array.isArray(rawTs.presets) ? rawTs.presets.map((p) => ({
+        id: String(p.id || ''),
+        name: String(p.name || ''),
+        pharmacyName: String(p.pharmacyName || ''),
+        sheetTitle: String(p.sheetTitle || ''),
+        employees: Array.isArray(p.employees) ? [...p.employees] : [],
+        defaultShifts: {
+          week1: Array.isArray(p.defaultShifts?.week1) ? p.defaultShifts.week1.map((r) => [...r]) : [],
+          week2: Array.isArray(p.defaultShifts?.week2) ? p.defaultShifts.week2.map((r) => [...r]) : [],
+        },
+      })) : [];
+      if (!presets.length && (rawTs.pharmacyName || (Array.isArray(rawTs.employees) && rawTs.employees.length))) {
+        presets.push({
+          id: 'default',
+          name: 'Horaire principal',
+          pharmacyName: String(rawTs.pharmacyName || pharm.name || ''),
+          sheetTitle: '',
+          employees: Array.isArray(rawTs.employees) ? [...rawTs.employees] : [],
+          defaultShifts: { week1: [], week2: [] },
+        });
+      }
+      const activePreset = presets.find((p) => p.id === rawTs.activePresetId) || presets[0] || null;
       storeTools = {
         transferRequester: {
           pharmacyName: tools.transferRequester?.pharmacyName || pharm.name || '',
@@ -1657,20 +2236,29 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
           licenseNumber: tools.transferRequester?.licenseNumber || vaccSet.licenseNumber || '',
         },
         timesheet: {
-          pharmacyName: tools.timesheet?.pharmacyName || pharm.name || '',
-          employees: Array.isArray(tools.timesheet?.employees) ? [...tools.timesheet.employees] : [],
+          pharmacyName: activePreset?.pharmacyName || rawTs.pharmacyName || pharm.name || '',
+          employees: activePreset ? [...activePreset.employees] : (Array.isArray(rawTs.employees) ? [...rawTs.employees] : []),
+          activePresetId: activePreset?.id || '',
+          presets,
         },
         posterLabel: String(tools.posterLabel ?? ''),
       };
       applyRequesterToInputs(storeTools.transferRequester);
       lastSavedRequesterJson = JSON.stringify(storeTools.transferRequester);
 
-      tsPharmInput.input.value = storeTools.timesheet.pharmacyName || '';
-      tsEmpsInput.input.value = storeTools.timesheet.employees.join('\n');
-      updateTimesheetTitle();
-      const hasTsConfig = Boolean(storeTools.timesheet.pharmacyName || storeTools.timesheet.employees.length);
+      disarmDeletePreset();
+      tsEditingMode = 'edit';
+      tsDraftSourceShifts = { week1: [], week2: [] };
+      const initialPreset = getActiveTimesheetPreset();
+      applyTimesheetInputsFromPreset(initialPreset);
+      renderPresetBar();
+      const hasTsConfig = Boolean(presets.length || storeTools.timesheet.pharmacyName || storeTools.timesheet.employees.length);
       tsConfigBox.hidden = hasTsConfig;
       tsControls.hidden = !hasTsConfig;
+      if (hasTsConfig && (initialPreset.defaultShifts?.week1?.length || initialPreset.defaultShifts?.week2?.length)) {
+        if (!tsStartField.input.value) tsStartField.input.value = todayLocalYmd();
+        generateTimesheetWeeks();
+      }
     } catch {
       // Keep interactive local form usable even if tools storage isn't backed yet.
     }
@@ -1691,13 +2279,20 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
         transferRequester: {
           pharmacyName: '', address: '', phone: '', fax: '', pharmacistName: '', licenseNumber: '',
         },
-        timesheet: { pharmacyName: '', employees: [] },
+        timesheet: { pharmacyName: '', employees: [], activePresetId: '', presets: [] },
         posterLabel: '',
       };
       lastSavedRequesterJson = '';
+      disarmDeletePreset();
+      tsEditingMode = 'edit';
+      tsDraftSourceShifts = { week1: [], week2: [] };
       applyRequesterToInputs(storeTools.transferRequester);
+      tsPresetNameInput.input.value = 'Horaire principal';
       tsPharmInput.input.value = '';
+      tsSheetTitleInput.input.value = '';
       tsEmpsInput.input.value = '';
+      renderPresetBar();
+      updateTimesheetTitle();
       tsWeeksContainer.replaceChildren();
       dpOutput.replaceChildren();
       transferStatus.textContent = '';

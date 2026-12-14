@@ -1580,6 +1580,105 @@ test('PharmacyVault persists transferRequester, timesheet, and posterLabel acros
   restoredVault.lock('done');
 });
 
+test('PharmacyVault persists multiple named timesheet presets, default shifts, legacy partial updates, sync and backup', async () => {
+  const store = createSharedMemoryStore();
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+  const pass = 'presets-vault-sync-2026';
+  const FAST_KDF = 310_000;
+  const adapterA = new MemoryVaultAdapter(store, 'Poste A');
+  const adapterB = new MemoryVaultAdapter(store, 'Poste B');
+
+  const { vault: vaultA } = await PharmacyVault.create({
+    adapter: adapterA,
+    pharmacy: { name: 'Pharmacie Presets' },
+    passphrase: pass,
+    iterations: FAST_KDF,
+    modules,
+    deviceId: 'ws-a',
+    idleTimeoutMs: 0,
+  });
+  const vaultB = await PharmacyVault.unlock({
+    adapter: adapterB,
+    secret: pass,
+    modules,
+    deviceId: 'ws-b',
+    idleTimeoutMs: 0,
+  });
+
+  const saved = await vaultA.dispatch('pharmacy-tools-save', {
+    timesheet: {
+      activePresetId: 'pharmaciens',
+      presets: [
+        {
+          id: 'atp',
+          name: 'Équipe ATP',
+          pharmacyName: 'Pharmacie Presets',
+          sheetTitle: 'Horaire ATP',
+          employees: ['Alice', 'Bob'],
+          defaultShifts: {
+            week1: [['8h-16h', '8h-16h', '', '8h-16h', '8h-16h', '']],
+            week2: [['8h-16h', '', '8h-16h', '8h-16h', '8h-16h', '9h-17h']],
+          },
+        },
+        {
+          id: 'pharmaciens',
+          name: 'Pharmaciens',
+          pharmacyName: 'Pharmacie Presets',
+          sheetTitle: 'Équipe Pharmaciens',
+          employees: ['Dr. Marc', 'Dr. Sophie'],
+          defaultShifts: {
+            week1: [['9h-18h', '9h-18h', '', '', '', '']],
+            week2: [['', '', '9h-18h', '9h-18h', '', '']],
+          },
+        },
+      ],
+    },
+  });
+  assert.equal(saved.ok, true);
+  assert.equal(saved.tools.timesheet.activePresetId, 'pharmaciens');
+  assert.equal(saved.tools.timesheet.presets.length, 2);
+  assert.deepEqual(saved.tools.timesheet.employees, ['Dr. Marc', 'Dr. Sophie']);
+
+  // Legacy partial update without presets preserves other presets and updates active preset only
+  const partialSave = await vaultA.dispatch('pharmacy-tools-save', {
+    timesheet: {
+      employees: ['Dr. Marc', 'Dr. Sophie', 'Dr. Éric'],
+    },
+  });
+  assert.equal(partialSave.ok, true);
+  assert.equal(partialSave.tools.timesheet.presets.length, 2);
+  assert.deepEqual(partialSave.tools.timesheet.employees, ['Dr. Marc', 'Dr. Sophie', 'Dr. Éric']);
+  assert.deepEqual(partialSave.tools.timesheet.presets[0].employees, ['Alice', 'Bob']);
+
+  await vaultB.syncNow();
+  const gotB = await vaultB.dispatch('pharmacy-tools-get');
+  assert.equal(gotB.tools.timesheet.activePresetId, 'pharmaciens');
+  assert.equal(gotB.tools.timesheet.presets.length, 2);
+  assert.equal(gotB.tools.timesheet.presets[1].sheetTitle, 'Équipe Pharmaciens');
+  assert.equal(gotB.tools.timesheet.presets[0].defaultShifts.week1[0][0], '8h-16h');
+
+  const backupText = await vaultB.exportBackup(pass);
+  vaultA.lock('done');
+  vaultB.lock('done');
+
+  const freshStore = createSharedMemoryStore();
+  const freshAdapter = new MemoryVaultAdapter(freshStore, 'Poste Neuf');
+  const { vault: restoredVault } = await PharmacyVault.create({
+    adapter: freshAdapter,
+    pharmacy: { name: 'Vide' },
+    passphrase: pass,
+    iterations: FAST_KDF,
+    modules,
+    idleTimeoutMs: 0,
+  });
+  await restoredVault.restoreBackup(backupText, pass, { mode: 'replace' });
+  const gotRestored = await restoredVault.dispatch('pharmacy-tools-get');
+  assert.equal(gotRestored.tools.timesheet.presets.length, 2);
+  assert.equal(gotRestored.tools.timesheet.presets[1].name, 'Pharmaciens');
+  assert.deepEqual(gotRestored.tools.timesheet.employees, ['Dr. Marc', 'Dr. Sophie', 'Dr. Éric']);
+  restoredVault.lock('done');
+});
+
 test('PharmacyVault stores pharmacy-uploaded toolbox references in the encrypted sync folder', async () => {
   const store = createSharedMemoryStore();
   const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };

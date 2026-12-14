@@ -541,6 +541,8 @@ function createDefaultToolsState() {
     timesheet: {
       pharmacyName: '',
       employees: [],
+      activePresetId: '',
+      presets: [],
     },
     references: [],
     posterLabel: '',
@@ -588,16 +590,132 @@ function normalizeToolReferences(raw) {
   return out;
 }
 
+const MAX_TIMESHEET_PRESETS = 24;
+const TIMESHEET_DAYS_PER_WEEK = 6;
+
+function normalizeShiftRows(rawRows, maxRows = 60) {
+  if (!Array.isArray(rawRows)) return [];
+  const rows = [];
+  for (const row of rawRows.slice(0, maxRows)) {
+    const arr = Array.isArray(row) ? row : [];
+    const normalized = [];
+    for (let i = 0; i < TIMESHEET_DAYS_PER_WEEK; i += 1) {
+      normalized.push(cleanStr(arr[i] ?? '', 40));
+    }
+    rows.push(normalized);
+  }
+  while (rows.length && rows[rows.length - 1].every((cell) => !cell)) {
+    rows.pop();
+  }
+  return rows;
+}
+
+function normalizeTimesheetPreset(rawPreset, index = 0) {
+  const p = isObj(rawPreset) ? rawPreset : {};
+  const id = cleanStr(p.id, 48) || `preset-${index + 1}`;
+  const name = cleanStr(p.name, 80) || (index === 0 ? 'Horaire principal' : `Horaire ${index + 1}`);
+  const pharmacyName = cleanStr(p.pharmacyName, 160);
+  const sheetTitle = cleanStr(p.sheetTitle, 180);
+  const rawEmps = Array.isArray(p.employees) ? p.employees : [];
+  const employees = rawEmps.map((entry) => cleanStr(entry, 80)).filter(Boolean).slice(0, 60);
+  const ds = isObj(p.defaultShifts) ? p.defaultShifts : {};
+  return {
+    id,
+    name,
+    pharmacyName,
+    sheetTitle,
+    employees,
+    defaultShifts: {
+      week1: normalizeShiftRows(ds.week1, Math.max(employees.length, 60)),
+      week2: normalizeShiftRows(ds.week2, Math.max(employees.length, 60)),
+    },
+  };
+}
+
+function normalizeTimesheetState(raw) {
+  const ts = isObj(raw) ? raw : {};
+  const rawPresets = Array.isArray(ts.presets) ? ts.presets : [];
+  const presets = [];
+  const seen = new Set();
+  for (let i = 0; i < rawPresets.length && presets.length < MAX_TIMESHEET_PRESETS; i += 1) {
+    const preset = normalizeTimesheetPreset(rawPresets[i], i);
+    if (seen.has(preset.id)) continue;
+    seen.add(preset.id);
+    presets.push(preset);
+  }
+  if (!presets.length) {
+    const pharmacyName = cleanStr(ts.pharmacyName, 160);
+    const rawEmps = Array.isArray(ts.employees) ? ts.employees : [];
+    const employees = rawEmps.map((entry) => cleanStr(entry, 80)).filter(Boolean).slice(0, 60);
+    if (pharmacyName || employees.length) {
+      presets.push(normalizeTimesheetPreset({
+        id: 'default',
+        name: 'Horaire principal',
+        pharmacyName,
+        sheetTitle: '',
+        employees,
+      }, 0));
+    }
+  }
+  if (!presets.length) {
+    return {
+      pharmacyName: '',
+      employees: [],
+      activePresetId: '',
+      presets: [],
+    };
+  }
+  const reqActive = cleanStr(ts.activePresetId, 48);
+  const active = presets.find((p) => p.id === reqActive) || presets[0];
+  return {
+    pharmacyName: active.pharmacyName,
+    employees: [...active.employees],
+    activePresetId: active.id,
+    presets,
+  };
+}
+
+function mergeTimesheetState(currentTs, incomingTs) {
+  const cur = normalizeTimesheetState(currentTs);
+  if (!isObj(incomingTs)) return cur;
+  if (Array.isArray(incomingTs.presets)) {
+    return normalizeTimesheetState({
+      ...incomingTs,
+      activePresetId: incomingTs.activePresetId !== undefined ? incomingTs.activePresetId : cur.activePresetId,
+    });
+  }
+  const nextPresets = clone(cur.presets);
+  const requestedId = cleanStr(incomingTs.activePresetId, 48) || cur.activePresetId;
+  let target = nextPresets.find((p) => p.id === requestedId);
+  if (!target && nextPresets.length) {
+    target = nextPresets[0];
+  }
+  if (!target) {
+    target = normalizeTimesheetPreset({ id: requestedId || 'default', name: 'Horaire principal' }, 0);
+    nextPresets.push(target);
+  }
+  if (typeof incomingTs.pharmacyName === 'string') target.pharmacyName = cleanStr(incomingTs.pharmacyName, 160);
+  if (Array.isArray(incomingTs.employees)) {
+    target.employees = incomingTs.employees.map((entry) => cleanStr(entry, 80)).filter(Boolean).slice(0, 60);
+  }
+  if (typeof incomingTs.name === 'string') target.name = cleanStr(incomingTs.name, 80) || target.name;
+  if (typeof incomingTs.sheetTitle === 'string') target.sheetTitle = cleanStr(incomingTs.sheetTitle, 180);
+  if (isObj(incomingTs.defaultShifts)) {
+    target.defaultShifts = {
+      week1: normalizeShiftRows(incomingTs.defaultShifts.week1),
+      week2: normalizeShiftRows(incomingTs.defaultShifts.week2),
+    };
+  }
+  return normalizeTimesheetState({
+    activePresetId: target.id,
+    presets: nextPresets,
+  });
+}
+
 function normalizeToolsState(raw) {
   const def = createDefaultToolsState();
   if (!isObj(raw)) return def;
   const tr = isObj(raw.transferRequester) ? raw.transferRequester : {};
-  const ts = isObj(raw.timesheet) ? raw.timesheet : {};
-  const rawEmps = Array.isArray(ts.employees) ? ts.employees : [];
-  const employees = rawEmps
-    .map((entry) => cleanStr(entry, 80))
-    .filter(Boolean)
-    .slice(0, 60);
   return {
     transferRequester: {
       pharmacyName: cleanStr(tr.pharmacyName, 160),
@@ -607,10 +725,7 @@ function normalizeToolsState(raw) {
       pharmacistName: cleanStr(tr.pharmacistName, 120),
       licenseNumber: cleanStr(tr.licenseNumber, 40),
     },
-    timesheet: {
-      pharmacyName: cleanStr(ts.pharmacyName, 160),
-      employees,
-    },
+    timesheet: normalizeTimesheetState(raw.timesheet),
     references: normalizeToolReferences(raw.references),
     posterLabel: cleanStr(raw.posterLabel, 140),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : '',
@@ -1435,7 +1550,7 @@ export class PharmacyVault {
               ? { ...this.tools.transferRequester, ...clone(p.tools.transferRequester) }
               : this.tools.transferRequester,
             timesheet: isObj(p.tools.timesheet)
-              ? { ...this.tools.timesheet, ...clone(p.tools.timesheet) }
+              ? mergeTimesheetState(this.tools.timesheet, clone(p.tools.timesheet))
               : this.tools.timesheet,
             references: nextReferences ?? this.tools.references,
             posterLabel: typeof p.tools.posterLabel === 'string' ? p.tools.posterLabel : this.tools.posterLabel,
@@ -3242,7 +3357,7 @@ export class PharmacyVault {
         mergedInput.transferRequester = { ...this.tools.transferRequester, ...clone(body.transferRequester) };
       }
       if (isObj(body.timesheet)) {
-        mergedInput.timesheet = { ...this.tools.timesheet, ...clone(body.timesheet) };
+        mergedInput.timesheet = mergeTimesheetState(this.tools.timesheet, clone(body.timesheet));
       }
       if (typeof body.posterLabel === 'string') {
         mergedInput.posterLabel = body.posterLabel;

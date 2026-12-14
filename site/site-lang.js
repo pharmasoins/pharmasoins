@@ -1197,6 +1197,19 @@ function applyTableauPage(lang) {
       ['tools-tab-dispill', 'Blister-pack calendar (Dispill)'],
       ['tools-tab-timesheet', 'Schedule'],
       ['tools-transfer-save-requester', 'Save local details'],
+      ['tools-transfer-reset', 'Reset'],
+      ['tools-transfer-print', 'Print'],
+      ['tools-timesheet-preset-new', '+ New preset'],
+      ['tools-timesheet-preset-duplicate', 'Duplicate'],
+      ['tools-timesheet-preset-delete', 'Delete'],
+      ['tools-timesheet-save', 'Save to local folder'],
+      ['tools-timesheet-skip', 'Continue to grid'],
+      ['tools-timesheet-generate', 'Generate schedule (2 weeks)'],
+      ['tools-timesheet-copy-w1', 'Copy Wk 1 → Wk 2'],
+      ['tools-timesheet-save-shifts', 'Save default shifts'],
+      ['tools-timesheet-clear-shifts', 'Clear shifts'],
+      ['tools-timesheet-edit-config', 'Edit configuration'],
+      ['tools-timesheet-print', 'Print'],
     ]) {
       setText(byId(id), val, lang);
     }
