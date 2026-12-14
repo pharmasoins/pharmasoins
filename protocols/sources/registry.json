@@ -1,0 +1,525 @@
+{
+  "schemaVersion": "pharmasoins-source-registry-v1",
+  "jurisdiction": "QC",
+  "effectiveDate": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "maintainerNotice": {
+    "fr": "Registre des sources cliniques et gouvernementales autorisées pour l'enrichissement hors ligne du graphe Pharmasoins. Aucun contournement de robots.txt, pare-feu applicatif ou portail authentifié n'est permis.",
+    "en": "Registry of authorized clinical and government sources for offline Pharmasoins context graph enrichment. Bypassing robots.txt, WAF challenges, or authenticated portals is strictly prohibited."
+  },
+  "sources": [
+    {
+      "id": "health-canada-dpd",
+      "name": "Health Canada Drug Product Database (DPD) REST API",
+      "authority": "Health Canada / Santé Canada",
+      "homepage": "https://health-products.canada.ca/dpd-bdpp/",
+      "allowedHosts": [
+        "health-products.canada.ca"
+      ],
+      "licence": {
+        "name": "Open Government Licence - Canada",
+        "spdxOrTag": "OGL-Canada-2.0",
+        "url": "https://open.canada.ca/en/open-government-licence-canada"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "api",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "no-robots-404",
+      "updateCadenceHours": 168,
+      "entities": [
+        "ps:DrugProduct",
+        "ps:DrugReference"
+      ],
+      "priority": 1,
+      "notes": "robots.txt returns HTTP 404 (no disallow rules); REST JSON API (/api/drug/*) verified HTTP 200."
+    },
+    {
+      "id": "health-canada-recalls-opendata",
+      "name": "Health Canada Recalls and Safety Alerts Open Data",
+      "authority": "Health Canada / Santé Canada",
+      "homepage": "https://recalls-rappels.canada.ca/",
+      "allowedHosts": [
+        "recalls-rappels.canada.ca"
+      ],
+      "licence": {
+        "name": "Open Government Licence - Canada",
+        "spdxOrTag": "OGL-Canada-2.0",
+        "url": "https://open.canada.ca/en/open-government-licence-canada"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "open-data-json",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 24,
+      "entities": [
+        "ps:SafetyAlert"
+      ],
+      "priority": 1,
+      "notes": "Uses official open data export /sites/default/files/opendata-donneesouvertes/SCRSAMDonneesOuvertes.json under Drupal robots.txt rules."
+    },
+    {
+      "id": "health-product-shortages-canada",
+      "name": "Health Product Shortages Canada (formerly Drug Shortages Canada)",
+      "authority": "Health Canada / Health Product Shortages Canada",
+      "homepage": "https://healthproductshortages.ca/",
+      "allowedHosts": [
+        "healthproductshortages.ca"
+      ],
+      "licence": {
+        "name": "Health Product Shortages Canada Portal Terms",
+        "spdxOrTag": "Canada-Crown-Attribution",
+        "url": null
+      },
+      "rightsStatus": "attribution",
+      "accessMethod": "api",
+      "status": "permission-required",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "waf-challenge",
+      "updateCadenceHours": 24,
+      "entities": [
+        "ps:ShortageAlert"
+      ],
+      "priority": 1,
+      "notes": "www.drugshortagescanada.ca redirects to healthproductshortages.ca, which serves a Cloudflare Managed Challenge on /robots.txt and requires registered API credentials. Never bypassed; kept fail-closed until operator configures approved credentials."
+    },
+    {
+      "id": "openfda-drug-label",
+      "name": "U.S. FDA openFDA Drug Labeling API",
+      "authority": "U.S. Food and Drug Administration (FDA)",
+      "homepage": "https://open.fda.gov/",
+      "allowedHosts": [
+        "api.fda.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain & openFDA Terms",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://open.fda.gov/license/"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "api",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:DrugReference"
+      ],
+      "priority": 1,
+      "notes": "Fallback US labeling provenance for black-box, pregnancy/lactation, and hepatic/renal fields when Health Canada DPD lacks structured label fields."
+    },
+    {
+      "id": "nlm-dailymed-spl",
+      "name": "NLM DailyMed Structured Product Labeling (SPL) API v2",
+      "authority": "U.S. National Library of Medicine (NIH)",
+      "homepage": "https://dailymed.nlm.nih.gov/dailymed/",
+      "allowedHosts": [
+        "dailymed.nlm.nih.gov"
+      ],
+      "licence": {
+        "name": "NLM DailyMed Public Web Services Terms",
+        "spdxOrTag": "US-NLM-Public-API",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "api",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "disallowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:DrugReference"
+      ],
+      "priority": 1,
+      "notes": "Live robotsPermits() verified /robots.txt returns HTML (refused fail-closed by scripts/robots.mjs); kept disabled for automated fetch until plain-text robots.txt is served. Use openfda-drug-label on api.fda.gov where robotsPermits=true."
+    },
+    {
+      "id": "msss-piq",
+      "name": "Protocole d'immunisation du Québec (PIQ) — MSSS",
+      "authority": "Ministère de la Santé et des Services sociaux du Québec",
+      "homepage": "https://www.msss.gouv.qc.ca/professionnels/vaccination/piq-accueil/",
+      "allowedHosts": [
+        "www.msss.gouv.qc.ca",
+        "msss.gouv.qc.ca"
+      ],
+      "licence": {
+        "name": "Droits d'auteur Gouvernement du Québec (attribution)",
+        "spdxOrTag": "QC-Gov-Attribution",
+        "url": null
+      },
+      "rightsStatus": "attribution",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:PiqVaccine"
+      ],
+      "priority": 2,
+      "notes": "Official Quebec immunization protocol pages and product monographs."
+    },
+    {
+      "id": "gac-phac-travel-health",
+      "name": "Global Affairs Canada / PHAC Travel Advice & Health Advisories Open Data",
+      "authority": "Government of Canada / Public Health Agency of Canada",
+      "homepage": "https://travel.gc.ca/travelling/advisories",
+      "allowedHosts": [
+        "data.international.gc.ca",
+        "travel.gc.ca",
+        "www.canada.ca"
+      ],
+      "licence": {
+        "name": "Open Government Licence - Canada",
+        "spdxOrTag": "OGL-Canada-2.0",
+        "url": "https://open.canada.ca/en/open-government-licence-canada"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "open-data-json",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 168,
+      "entities": [
+        "ps:TravelDestination"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "cdc-travelers-health",
+      "name": "CDC Travelers' Health & Yellow Book",
+      "authority": "U.S. Centers for Disease Control and Prevention",
+      "homepage": "https://wwwnc.cdc.gov/travel",
+      "allowedHosts": [
+        "wwwnc.cdc.gov",
+        "www.cdc.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": null
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:TravelDestination",
+        "ps:PiqVaccine"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "inesss-guo-pmn",
+      "name": "INESSS — Guides d'usage optimal (GUO) et protocoles médicaux nationaux (PMN)",
+      "authority": "Institut national d'excellence en santé et en services sociaux",
+      "homepage": "https://www.inesss.qc.ca/",
+      "allowedHosts": [
+        "www.inesss.qc.ca"
+      ],
+      "licence": {
+        "name": "INESSS Clinical Reference — Cite-Only & Short Verbatim Provenance",
+        "spdxOrTag": "INESSS-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "pdf",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:EvidenceItem"
+      ],
+      "priority": 2,
+      "notes": "Distill recommendations cleanly in original clinical summary language plus <=240-char verbatim sourceQuote and URL."
+    },
+    {
+      "id": "opq-practice-guides",
+      "name": "Ordre des pharmaciens du Québec (OPQ) — Guides d'exercice et outils",
+      "authority": "Ordre des pharmaciens du Québec",
+      "homepage": "https://www.opq.org/",
+      "allowedHosts": [
+        "www.opq.org"
+      ],
+      "licence": {
+        "name": "OPQ Clinical Practice Guides — Cite-Only Provenance",
+        "spdxOrTag": "OPQ-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "pdf",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:Guideline",
+        "ps:ProfessionalActivity"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "ramq-liste-medicaments",
+      "name": "RAMQ — Liste des médicaments et codes de médicaments d'exception",
+      "authority": "Régie de l'assurance maladie du Québec",
+      "homepage": "https://www.ramq.gouv.qc.ca/",
+      "allowedHosts": [
+        "www.ramq.gouv.qc.ca"
+      ],
+      "licence": {
+        "name": "Gouvernement du Québec Attribution (Manual Export)",
+        "spdxOrTag": "QC-Gov-Attribution",
+        "url": null
+      },
+      "rightsStatus": "attribution",
+      "accessMethod": "manual-drop",
+      "status": "manual-drop",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "manual-only",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:RamqCoverage",
+        "ps:BillingAct"
+      ],
+      "priority": 2,
+      "notes": "Operator manually places official RAMQ publication PDF/table outside Git before offline parsing; never scraped."
+    },
+    {
+      "id": "ramq-manuel-pharmaciens",
+      "name": "RAMQ — Manuel des pharmaciens (facturation et services couverts)",
+      "authority": "Régie de l'assurance maladie du Québec",
+      "homepage": "https://www.ramq.gouv.qc.ca/",
+      "allowedHosts": [
+        "www.ramq.gouv.qc.ca"
+      ],
+      "licence": {
+        "name": "Gouvernement du Québec Attribution (Manual Export)",
+        "spdxOrTag": "QC-Gov-Attribution",
+        "url": null
+      },
+      "rightsStatus": "attribution",
+      "accessMethod": "manual-drop",
+      "status": "manual-drop",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "manual-only",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:BillingAct",
+        "ps:ProfessionalActivity"
+      ],
+      "priority": 2,
+      "notes": "Operator manually supplies official RAMQ Manuel updates; never automated-scraped."
+    },
+    {
+      "id": "inspq-itss-vaccination",
+      "name": "INSPQ — Guides ITSS, prophylaxie et santé publique",
+      "authority": "Institut national de santé publique du Québec",
+      "homepage": "https://www.inspq.qc.ca/",
+      "allowedHosts": [
+        "www.inspq.qc.ca"
+      ],
+      "licence": {
+        "name": "INSPQ Public Health Reference — Cite-Only (Manual Review)",
+        "spdxOrTag": "INSPQ-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "manual-drop",
+      "status": "manual-drop",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "manual-only",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:ClinicalCondition",
+        "ps:Guideline",
+        "ps:EvidenceItem"
+      ],
+      "priority": 3,
+      "notes": "INSPQ edge protection blocks unattended bots; kept manual-only without WAF bypass."
+    },
+    {
+      "id": "pubmed-eutilities",
+      "name": "NCBI PubMed E-utilities API",
+      "authority": "U.S. National Library of Medicine (NIH)",
+      "homepage": "https://pubmed.ncbi.nlm.nih.gov/",
+      "allowedHosts": [
+        "eutils.ncbi.nlm.nih.gov",
+        "pubmed.ncbi.nlm.nih.gov"
+      ],
+      "licence": {
+        "name": "NCBI E-utilities Public API Terms",
+        "spdxOrTag": "NLM-Terms",
+        "url": "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "api",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:EvidenceItem"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "europe-pmc",
+      "name": "Europe PMC RESTful Web Service",
+      "authority": "EMBL-EBI / Europe PMC",
+      "homepage": "https://europepmc.org/",
+      "allowedHosts": [
+        "www.ebi.ac.uk",
+        "europepmc.org"
+      ],
+      "licence": {
+        "name": "Europe PMC Open API Terms",
+        "spdxOrTag": "Europe-PMC-API",
+        "url": "https://europepmc.org/RestfulWebService"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "api",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:EvidenceItem"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "nih-lactmed",
+      "name": "NIH Drugs and Lactation Database (LactMed) via NCBI Bookshelf",
+      "authority": "U.S. National Library of Medicine (NIH)",
+      "homepage": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
+      "allowedHosts": [
+        "www.ncbi.nlm.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "api",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:DrugReference",
+        "ps:EvidenceItem"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "quebec-public-lab-intervals",
+      "name": "Répertoires publics d'analyses biomédicales du Québec (CHUM / CHU de Québec / MUHC / Santé Canada)",
+      "authority": "CHUM / CHU de Québec-Université Laval / MUHC / Health Canada",
+      "homepage": "https://www.chudequebec.ca/",
+      "allowedHosts": [
+        "www.chumontreal.qc.ca",
+        "www.chudequebec.ca",
+        "muhc.ca",
+        "www.canada.ca"
+      ],
+      "licence": {
+        "name": "Public Hospital & Government Laboratory Reference Attribution",
+        "spdxOrTag": "QC-Public-Lab-Attribution",
+        "url": null
+      },
+      "rightsStatus": "attribution",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 8760,
+      "entities": [
+        "ps:LabInterval"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "legis-quebec",
+      "name": "LégisQuébec — Lois et règlements (Loi sur la pharmacie, Loi 31, Loi 67)",
+      "authority": "Gouvernement du Québec / Publications Québec",
+      "homepage": "https://www.legisquebec.gouv.qc.ca/",
+      "allowedHosts": [
+        "www.legisquebec.gouv.qc.ca"
+      ],
+      "licence": {
+        "name": "Droits d'auteur Gouvernement du Québec (attribution)",
+        "spdxOrTag": "QC-Gov-Attribution",
+        "url": null
+      },
+      "rightsStatus": "attribution",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:ProfessionalActivity"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "deprescribing-org",
+      "name": "Deprescribing.org Evidence-Based Algorithms",
+      "authority": "Bruyère Research Institute / Deprescribing.org",
+      "homepage": "https://deprescribing.org/",
+      "allowedHosts": [
+        "deprescribing.org"
+      ],
+      "licence": {
+        "name": "Deprescribing.org Open Clinical Algorithms — Attribution / Cite-Only",
+        "spdxOrTag": "Deprescribing-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "pdf",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:PracticeNote"
+      ],
+      "priority": 4
+    },
+    {
+      "id": "cps-pediatrics-and-pharmactuel",
+      "name": "Canadian Paediatric Society, Pharmactuel & Choosing Wisely Canada",
+      "authority": "CPS / A.P.E.S. Pharmactuel / Choosing Wisely Canada",
+      "homepage": "https://choosingwiselycanada.org/",
+      "allowedHosts": [
+        "cps.ca",
+        "pharmactuel.com",
+        "choosingwiselycanada.org"
+      ],
+      "licence": {
+        "name": "Society Clinical Guidance — Cite-Only Provenance",
+        "spdxOrTag": "Clinical-Society-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-14",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:PracticeNote",
+        "ps:EvidenceItem"
+      ],
+      "priority": 4
+    }
+  ]
+}

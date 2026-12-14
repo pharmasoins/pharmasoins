@@ -249,6 +249,12 @@ const FILES = [
   'scripts/sync-releases.mjs',
   'scripts/usage-report.mjs',
   'scripts/check.mjs',
+  'clinical/shared/source-registry.mjs',
+  'scripts/enrich/fetch.mjs',
+  'scripts/refresh-sources.mjs',
+  'clinical/shared/lab-intervals.mjs',
+  'clinical/shared/safety-alerts.mjs',
+  'scripts/build-health-canada-recalls.mjs',
 ];
 
 import { checkAllReleases } from './sync-releases.mjs';

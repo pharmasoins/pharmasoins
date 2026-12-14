@@ -666,6 +666,56 @@ function compactPiqVaccineForPrompt(v) {
   };
 }
 
+function compactLabIntervalForPrompt(li) {
+  const ranges = Array.isArray(li.referenceRanges) ? li.referenceRanges : [];
+  const primary = ranges[0] || null;
+  return {
+    id: scrubString(li.id || '', 80),
+    analyteCode: scrubString(li.analyteCode || '', 48),
+    name: scrubString(li.name || li.analyteCode || li.id || '', 120),
+    panel: scrubString(li.panel || '', 40),
+    siUnit: scrubString(li.siUnit ?? '', 32),
+    ...(primary ? {
+      primaryRange: {
+        population: scrubString(primary.population || '', 120),
+        low: typeof primary.low === 'number' && Number.isFinite(primary.low) ? primary.low : null,
+        high: typeof primary.high === 'number' && Number.isFinite(primary.high) ? primary.high : null,
+      },
+    } : {}),
+    ...(li.criticalThresholds ? {
+      criticalThresholds: {
+        low: typeof li.criticalThresholds.low === 'number' && Number.isFinite(li.criticalThresholds.low) ? li.criticalThresholds.low : null,
+        high: typeof li.criticalThresholds.high === 'number' && Number.isFinite(li.criticalThresholds.high) ? li.criticalThresholds.high : null,
+        action: scrubString(li.criticalThresholds.action || '', 180),
+      },
+    } : {}),
+    ...(li.clinicalSignificance?.pharmacistRole ? {
+      pharmacistRole: scrubString(li.clinicalSignificance.pharmacistRole, 180),
+    } : {}),
+    ...(li.samplingNotes ? { samplingNotes: scrubString(li.samplingNotes, 150) } : {}),
+    curationLabel: scrubString(li.curationLabel || CURATION_DEFAULT_LABEL, 120) || CURATION_DEFAULT_LABEL,
+  };
+}
+
+function compactSafetyAlertForPrompt(sa) {
+  return {
+    id: scrubString(sa.id || '', 80),
+    nid: scrubString(sa.nid || '', 20),
+    publishedAt: scrubString(sa.publishedAt || '', 20),
+    recallClass: scrubString(sa.recallClass || '', 24),
+    category: scrubString(sa.category || '', 40),
+    title: scrubString(sa.title || '', 180),
+    product: scrubString(sa.product || '', 160),
+    issue: scrubString(sa.issue || '', 140),
+    actionSummary: scrubString(sa.actionSummary || '', 220),
+    ...(Array.isArray(sa.matchedInns) && sa.matchedInns.length ? {
+      matchedInns: sa.matchedInns.slice(0, 4).map((m) => scrubString(m, 60)).filter(Boolean),
+    } : {}),
+    ...(Array.isArray(sa.dins) && sa.dins.length ? { dins: sa.dins.slice(0, 4) } : {}),
+    curationLabel: scrubString(sa.curationLabel || CURATION_DEFAULT_LABEL, 120) || CURATION_DEFAULT_LABEL,
+  };
+}
+
 function compactPracticeNoteForPrompt(note) {
   return {
     id: scrubString(note.id || '', 90),
@@ -730,6 +780,8 @@ function buildVerifiedCitations(
   matchedDrugReferences = [],
   matchedTravelDestinations = [],
   matchedPiqVaccines = [],
+  matchedLabIntervals = [],
+  matchedSafetyAlerts = [],
 ) {
   const citations = [];
   const seen = new Set();
@@ -890,6 +942,33 @@ function buildVerifiedCitations(
     }
   }
 
+  for (const li of matchedLabIntervals || []) {
+    const liName = li.name || li.analyteCode || li.id || 'Analyse SI';
+    for (const cite of li.citations || []) {
+      pushCite({
+        id: cite.id ? `dkg-li-${li.id}-${cite.id}` : `dkg-li-${li.id}`,
+        title: cite.title,
+        authority: cite.authority,
+        url: cite.url,
+        whyRelevant: language === 'en'
+          ? `Quebec SI reference & clinical guidance for « ${liName} ».`
+          : `Référence SI Québec et suivi clinique pour « ${liName} ».`,
+      });
+    }
+  }
+
+  for (const sa of matchedSafetyAlerts || []) {
+    pushCite({
+      id: sa.id ? `dkg-sa-${sa.id}` : '',
+      title: sa.title,
+      authority: sa.organization || 'Santé Canada',
+      url: sa.url,
+      whyRelevant: language === 'en'
+        ? `Health Canada safety alert (${sa.recallClass || 'Alert'}) — ${sa.product || sa.title}.`
+        : `Avis de rappel Santé Canada (${sa.recallClass || 'Alerte'}) — ${sa.product || sa.title}.`,
+    });
+  }
+
   return citations.slice(0, 6);
 }
 
@@ -902,6 +981,8 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
   const matchedDrugReferences = Array.isArray(data?.matchedDrugReferences) ? data.matchedDrugReferences : [];
   const matchedTravelDestinations = Array.isArray(data?.matchedTravelDestinations) ? data.matchedTravelDestinations : [];
   const matchedPiqVaccines = Array.isArray(data?.matchedPiqVaccines) ? data.matchedPiqVaccines : [];
+  const matchedLabIntervals = Array.isArray(data?.matchedLabIntervals) ? data.matchedLabIntervals : [];
+  const matchedSafetyAlerts = Array.isArray(data?.matchedSafetyAlerts) ? data.matchedSafetyAlerts : [];
   const matchedProfessionalActivities = Array.isArray(data?.matchedProfessionalActivities) ? data.matchedProfessionalActivities : [];
   const matchedPracticeQuestions = Array.isArray(data?.matchedPracticeQuestions) ? data.matchedPracticeQuestions : [];
   const matchedPracticeNotes = Array.isArray(data?.matchedPracticeNotes) ? data.matchedPracticeNotes : [];
@@ -915,6 +996,8 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     && !matchedDrugReferences.length
     && !matchedTravelDestinations.length
     && !matchedPiqVaccines.length
+    && !matchedLabIntervals.length
+    && !matchedSafetyAlerts.length
     && !matchedProfessionalActivities.length
     && !matchedPracticeQuestions.length
     && !matchedPracticeNotes.length
@@ -929,6 +1012,8 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
   let detailedPromptDrugRefs = matchedDrugReferences.slice(0, 2).map(compactDrugReferenceForPrompt);
   let detailedPromptTravelDests = matchedTravelDestinations.slice(0, 2).map(compactTravelDestinationForPrompt);
   let detailedPromptPiqVaccines = matchedPiqVaccines.slice(0, 2).map(compactPiqVaccineForPrompt);
+  let detailedPromptLabIntervals = matchedLabIntervals.slice(0, 2).map(compactLabIntervalForPrompt);
+  let detailedPromptSafetyAlerts = matchedSafetyAlerts.slice(0, 2).map(compactSafetyAlertForPrompt);
   let detailedPromptActivities = matchedProfessionalActivities.slice(0, 3).map(compactActivityForPrompt);
   let detailedPromptQuestions = matchedPracticeQuestions.slice(0, 3).map(compactQuestionForPrompt);
   let detailedPromptPracticeNotes = matchedPracticeNotes.slice(0, 2).map(compactPracticeNoteForPrompt);
@@ -951,6 +1036,8 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     ...(detailedPromptDrugRefs.length ? { drugReferences: detailedPromptDrugRefs } : {}),
     ...(detailedPromptTravelDests.length ? { travelDestinations: detailedPromptTravelDests } : {}),
     ...(detailedPromptPiqVaccines.length ? { piqVaccines: detailedPromptPiqVaccines } : {}),
+    ...(detailedPromptLabIntervals.length ? { labIntervals: detailedPromptLabIntervals } : {}),
+    ...(detailedPromptSafetyAlerts.length ? { safetyAlerts: detailedPromptSafetyAlerts } : {}),
     ...(detailedPromptActivities.length ? { professionalActivities: detailedPromptActivities } : {}),
     ...(detailedPromptQuestions.length ? { practiceQuestions: detailedPromptQuestions } : {}),
     ...(detailedPromptPracticeNotes.length ? { practiceNotes: detailedPromptPracticeNotes } : {}),
@@ -1003,6 +1090,14 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
   }
   if (tooLarge() && detailedPromptPiqVaccines.length > 1) {
     detailedPromptPiqVaccines = [detailedPromptPiqVaccines[0]];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptLabIntervals.length > 1) {
+    detailedPromptLabIntervals = [detailedPromptLabIntervals[0]];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptSafetyAlerts.length > 1) {
+    detailedPromptSafetyAlerts = [detailedPromptSafetyAlerts[0]];
     promptBlock = buildPromptBlock();
   }
   if (tooLarge() && detailedPromptBilling.length > 1) {
@@ -1121,6 +1216,14 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     detailedPromptPiqVaccines = [];
     promptBlock = buildPromptBlock();
   }
+  if (tooLarge() && detailedPromptLabIntervals.length > 0) {
+    detailedPromptLabIntervals = [];
+    promptBlock = buildPromptBlock();
+  }
+  if (tooLarge() && detailedPromptSafetyAlerts.length > 0) {
+    detailedPromptSafetyAlerts = [];
+    promptBlock = buildPromptBlock();
+  }
   if (tooLarge() && detailedPromptEvidence.length > 0) {
     detailedPromptEvidence = [];
     promptBlock = buildPromptBlock();
@@ -1136,6 +1239,8 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     matchedDrugReferences,
     matchedTravelDestinations,
     matchedPiqVaccines,
+    matchedLabIntervals,
+    matchedSafetyAlerts,
   );
   const knowledgeMeta = {
     source: 'dkg-pharmasoins',
@@ -1209,6 +1314,25 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
         hasFree: Boolean(v.coverageSummary?.hasFree),
       })),
     } : {}),
+    ...(matchedLabIntervals.length ? {
+      matchedLabIntervals: matchedLabIntervals.slice(0, 4).map((li) => ({
+        id: li.id,
+        analyteCode: li.analyteCode || li.id,
+        name: li.name || li.analyteCode || li.id,
+        panel: li.panel || '',
+        siUnit: li.siUnit ?? '',
+      })),
+    } : {}),
+    ...(matchedSafetyAlerts.length ? {
+      matchedSafetyAlerts: matchedSafetyAlerts.slice(0, 4).map((sa) => ({
+        id: sa.id,
+        nid: sa.nid || '',
+        publishedAt: sa.publishedAt || '',
+        recallClass: sa.recallClass || 'Unknown',
+        category: sa.category || 'health-product',
+        title: sa.title || sa.id,
+      })),
+    } : {}),
     ...(matchedProfessionalActivities.length ? {
       matchedProfessionalActivities: matchedProfessionalActivities.slice(0, 4).map((a) => ({
         id: a.id,
@@ -1233,6 +1357,8 @@ function finalizeKnowledgeResult(data, { transport, graphId, language }) {
     drugReferenceCount: matchedDrugReferences.length,
     travelDestinationCount: matchedTravelDestinations.length,
     piqVaccineCount: matchedPiqVaccines.length,
+    labIntervalCount: matchedLabIntervals.length,
+    safetyAlertCount: matchedSafetyAlerts.length,
     professionalActivityCount: matchedProfessionalActivities.length,
     practiceQuestionCount: matchedPracticeQuestions.length,
     practiceNotesCount: detailedPromptPracticeNotes.length,

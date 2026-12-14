@@ -256,6 +256,38 @@ const INN_SYNONYM_GROUPS = [
   ['cyclobenzaprine'],
   ['glucagon'],
   ['dextrose'],
+  ['asa', 'aas', 'aspirin', 'acetylsalicylic'],
+  ['lithium', 'carbonate de lithium'],
+  ['digoxin', 'digoxine'],
+  ['vancomycin', 'vancomycine'],
+  ['phenytoin', 'phenytoine', 'divalproex'],
+  ['carbamazepine'],
+  ['valproic', 'valproique', 'valproate', 'divalproex'],
+  ['theophylline'],
+  ['allopurinol'],
+  ['febuxostat'],
+  ['colchicine'],
+  ['denosumab'],
+  ['alendronate'],
+  ['risedronate'],
+  ['sacubitril'],
+  ['furosemide'],
+  ['carvedilol'],
+  ['amiodarone'],
+  ['clozapine'],
+  ['methotrexate'],
+  ['methimazole'],
+  ['tirzepatide'],
+  ['sertraline'],
+  ['escitalopram'],
+  ['venlafaxine'],
+  ['pregabalin', 'pregabaline'],
+  ['gabapentin', 'gabapentine'],
+  ['lamotrigine'],
+  ['sevelamer'],
+  ['enoxaparin', 'enoxaparine'],
+  ['duloxetine'],
+  ['piperacillin', 'piperacilline'],
   ['shingrix', 'zoster'],
 ];
 
@@ -273,15 +305,49 @@ const NON_DRUG_ADVISORY_RE = /(?:^avoid\b|^eviter\b|^none$|^aucun|^non[- ]pharm|
  * Extract unique medicationInn strings across authored clinical protocols.
  */
 export function collectProtocolInns(root = ROOT) {
-  const condDir = path.join(root, 'protocols', 'conditions');
   const inns = new Set();
-  if (!fs.existsSync(condDir)) return [];
+  const readJsonDir = (relDir) => {
+    const dir = path.join(root, 'protocols', relDir);
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir)
+      .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
+      .sort()
+      .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+  };
 
-  for (const file of fs.readdirSync(condDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
-    const proto = JSON.parse(fs.readFileSync(path.join(condDir, file), 'utf8'));
+  for (const proto of readJsonDir('conditions')) {
     for (const opt of proto.therapeuticOptions ?? []) {
       if (typeof opt?.medicationInn === 'string' && opt.medicationInn.trim()) {
         inns.add(opt.medicationInn.trim());
+      }
+    }
+  }
+  for (const guide of readJsonDir('guidelines')) {
+    for (const opt of guide.pharmacotherapyOptions ?? []) {
+      if (typeof opt?.medicationInn === 'string' && opt.medicationInn.trim()) {
+        inns.add(opt.medicationInn.trim());
+      }
+    }
+  }
+  for (const dr of readJsonDir('drug-references')) {
+    for (const entry of dr.entries ?? []) {
+      if (typeof entry?.inn === 'string' && entry.inn.trim()) {
+        inns.add(entry.inn.trim());
+      } else if (entry?.inn && typeof entry.inn === 'object') {
+        for (const lang of ['fr', 'en']) {
+          if (typeof entry.inn[lang] === 'string' && entry.inn[lang].trim()) {
+            inns.add(entry.inn[lang].trim());
+          }
+        }
+      }
+    }
+  }
+  for (const li of readJsonDir('lab-intervals')) {
+    for (const entry of li.intervals ?? []) {
+      for (const med of entry?.relatedMedications ?? []) {
+        if (typeof med === 'string' && med.trim()) {
+          inns.add(med.trim());
+        }
       }
     }
   }

@@ -45,6 +45,8 @@ import {
   lookupDrugReference,
   lookupTravelDestination,
   lookupPiqVaccine,
+  lookupLabInterval,
+  lookupSafetyAlerts,
   lookupPracticeNotes,
   PRACTICE_NOTES_SUBGRAPH_NAME,
   searchClinicalKnowledge,
@@ -212,6 +214,8 @@ const READ_TOOLS = [
   "lookup_drug_reference",
   "lookup_travel_destination",
   "lookup_piq_vaccine",
+  "lookup_lab_interval",
+  "lookup_safety_alerts",
   "lookup_practice_notes",
   "list_decision_trees",
   "get_decision_tree",
@@ -664,6 +668,36 @@ function mountTools(server, {
     },
   }, async (input) => readCatalog(() => lookupPiqVaccine(input)));
 
+  server.registerTool("lookup_lab_interval", {
+    description: "Look up Quebec SI laboratory reference intervals, therapeutic targets, and narrow-therapeutic-index TDM targets (lithium, digoxin, vancomycin, phenytoin, carbamazepine, valproic acid, theophylline), including critical 911/811 panic thresholds, conventional-unit conversion factors, and preanalytical sampling guidance. Automatically curated; not human verified. Zero patient-identifying data.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      analyteCode: z.string().max(48).optional(),
+      panel: z.enum(["fsc", "lipidique", "ferrique", "renal", "diabete", "hepatique", "thyroide", "autres", "tdm", "coagulation-cardio"]).optional(),
+      category: z.enum(["reference-interval", "therapeutic-target", "tdm-range"]).optional(),
+      query: z.string().max(240).optional(),
+      medication: z.string().max(120).optional(),
+      limit: z.number().int().min(1).max(60).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupLabInterval(input)));
+
+  server.registerTool("lookup_safety_alerts", {
+    description: "Look up active Health Canada pharmacy recalls and safety alerts (OGL-Canada v2.0 from recalls-rappels.canada.ca) by alert id, NID, query, medication INN, 8-digit DIN, category, or recallClass (Type I/II/III). Automatically curated; not human verified. Verify lots/DINs against official Health Canada notices at use time. Zero patient data.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      nid: z.string().max(20).optional(),
+      query: z.string().max(240).optional(),
+      medication: z.string().max(120).optional(),
+      din: z.string().max(12).optional(),
+      category: z.enum(["drug", "biologic-vaccine", "natural-health-product", "medical-device", "health-product"]).optional(),
+      recallClass: z.enum(["Type I", "Type II", "Type III", "Advisory", "Unknown"]).optional(),
+      activeOnly: z.boolean().optional(),
+      limit: z.number().int().min(1).max(60).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupSafetyAlerts(input)));
+
   server.registerTool("lookup_practice_notes", {
     description: "Search human-curated anecdotal Quebec pharmacist peer field notes in the isolated `practice-notes` sub-graph (RAMQ billing edge cases, order of operations, and Bill 67 practical scope). Always marked `unverified-anecdote` (`anecdotal-peer-discussion`); NEVER official RAMQ billing adjudication or OPQ/INESSS authority. Zero patient data.",
     inputSchema: {
@@ -698,7 +732,7 @@ function mountTools(server, {
   }, async (input) => readCatalog(async () => (await getDecisionTree(input.id, input)) || { error: "Decision tree not found", id: input.id }));
 
   server.registerTool("semantic_clinical_search", {
-    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), clean-room clinical evidence (matchedClinicalEvidence), retail/travel drug references (matchedDrugReferences), country travel-health profiles (matchedTravelDestinations), Quebec PIQ vaccines & immunoglobulins (matchedPiqVaccines), isolated `practice-notes` anecdotal field notes (matchedPracticeNotes), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated (and practice notes are unverified anecdotes); requires pharmacist verification at use time. Never accepts patient-identifying information.",
+    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), clean-room clinical evidence (matchedClinicalEvidence), retail/travel drug references (matchedDrugReferences), country travel-health profiles (matchedTravelDestinations), Quebec PIQ vaccines & immunoglobulins (matchedPiqVaccines), Quebec SI lab reference intervals & TDM targets (matchedLabIntervals), active Health Canada pharmacy recalls & safety alerts (matchedSafetyAlerts), isolated `practice-notes` anecdotal field notes (matchedPracticeNotes), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated (and practice notes are unverified anecdotes); requires pharmacist verification at use time. Never accepts patient-identifying information.",
     inputSchema: {
       query: z.string().max(600).optional(),
       motifs: z.array(z.string().max(120)).max(20).optional(),
@@ -975,6 +1009,32 @@ const PIQ_VACCINES_QUERY_SCHEMA = z.object({
     "diagnostic-tst",
   ]).optional(),
   freeOnly: z.enum(["true", "false"]).optional(),
+  limit: z.coerce.number().int().min(1).max(60).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const LAB_INTERVALS_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  analyteCode: z.string().max(48).optional(),
+  panel: z.enum(["fsc", "lipidique", "ferrique", "renal", "diabete", "hepatique", "thyroide", "autres", "tdm", "coagulation-cardio"]).optional(),
+  category: z.enum(["reference-interval", "therapeutic-target", "tdm-range"]).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  medication: z.string().max(120).optional(),
+  limit: z.coerce.number().int().min(1).max(60).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const SAFETY_ALERTS_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  nid: z.string().max(20).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  medication: z.string().max(120).optional(),
+  din: z.string().max(12).optional(),
+  category: z.enum(["drug", "biologic-vaccine", "natural-health-product", "medical-device", "health-product"]).optional(),
+  recallClass: z.enum(["Type I", "Type II", "Type III", "Advisory", "Unknown"]).optional(),
+  activeOnly: z.enum(["true", "false"]).optional(),
   limit: z.coerce.number().int().min(1).max(60).optional(),
   language: z.enum(["fr", "en"]).optional(),
 });
@@ -1436,6 +1496,76 @@ function createApp(options = {}) {
             coverageCode: input.coverageCode ?? "",
             category: input.category ?? "",
             freeOnly: input.freeOnly === "true",
+            limit: input.limit,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/lab-intervals", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = LAB_INTERVALS_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run(authContext(req, auth), async () => {
+        const release = takeSlot();
+        try {
+          return await lookupLabInterval({
+            id: input.id ?? "",
+            analyteCode: input.analyteCode ?? "",
+            panel: input.panel ?? "",
+            category: input.category ?? "",
+            query: input.q ?? input.query ?? "",
+            medication: input.medication ?? "",
+            limit: input.limit,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/safety-alerts", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = SAFETY_ALERTS_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run(authContext(req, auth), async () => {
+        const release = takeSlot();
+        try {
+          return await lookupSafetyAlerts({
+            id: input.id ?? "",
+            nid: input.nid ?? "",
+            query: input.q ?? input.query ?? "",
+            medication: input.medication ?? "",
+            din: input.din ?? "",
+            category: input.category ?? "",
+            recallClass: input.recallClass ?? "",
+            activeOnly: input.activeOnly !== "false",
             limit: input.limit,
             language,
           });

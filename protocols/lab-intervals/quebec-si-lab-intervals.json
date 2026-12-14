@@ -1,0 +1,5035 @@
+{
+  "schemaVersion": "pharmasoins-lab-intervals-v1",
+  "id": "quebec-si-lab-intervals",
+  "jurisdiction": "QC",
+  "effectiveDate": "2026-12-14",
+  "verificationStatus": "community-proposed",
+  "title": {
+    "fr": "Intervalles de référence et cibles de laboratoire (unités SI Québec) — Pharmasoins",
+    "en": "Quebec SI Laboratory Reference Intervals and TDM Targets — Pharmasoins"
+  },
+  "description": {
+    "fr": "Référentiel structuré bilingue des analyses biomédicales en unités SI utilisées au Québec (44 paramètres des bilans pharmaceutiques courants, 7 dosages thérapeutiques TDM à marge étroite et 7 paramètres cliniques complémentaires), incluant les seuils critiques 911/811, les facteurs de conversion en unités conventionnelles et les notes préanalytiques pour le pharmacien.",
+    "en": "Structured bilingual reference of clinical laboratory analytes in Quebec SI units (44 standard pharmacy panel analytes, 7 narrow-therapeutic-index TDM drugs, and 7 essential clinical monitoring analytes), including 911/811 critical panic thresholds, conventional-unit conversion factors, and pharmacist sampling guidance."
+  },
+  "disclaimer": {
+    "fr": "Outil documentaire généré automatiquement et non vérifié par un clinicien humain. Chaque laboratoire hospitalier ou privé du Québec publie ses propres intervalles de référence selon la méthode analytique, l’âge et le contexte clinique : vérifiez toujours le rapport de laboratoire du patient et les protocoles de l’INESSS/OPQ avant d’agir. En cas de résultat critique ou de symptôme d’alarme, appelez le 911 (urgence vitale) ou orientez selon le triage clinique et Info-Santé 811.",
+    "en": "Automatically curated reference material; not human verified. Individual Quebec hospital and community laboratories establish method-, age-, and assay-specific reference intervals: always verify against the patient’s actual laboratory report and current INESSS/OPQ guidance before acting. For panic/critical results or severe symptoms, call 911 immediately or triage with Info-Santé 811."
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room bilingual synthesis derived strictly from public Quebec hospital SI laboratory references (CHU de Québec-Université Laval, CHUM, MUHC/CUSM), INESSS national medical protocols, OPQ Bill 31/67 laboratory monitoring guidance, Diabetes Canada, Thrombosis Canada, KDIGO CKD guidelines, and Health Canada product monographs. Proprietary third-party tables or copyrighted tools were excluded.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-14",
+    "sourceAuthority": "CHU de Québec / CHUM / MUHC / INESSS / OPQ / KDIGO / Diabetes Canada / Thrombosis Canada / Health Canada"
+  },
+  "intervals": [
+    {
+      "id": "fsc-gb-wbc",
+      "analyteCode": "gb",
+      "panel": "fsc",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Globules blancs (leucocytes / GB)",
+        "en": "White blood cells (leukocytes / WBC)"
+      },
+      "aliases": [
+        "GB",
+        "WBC",
+        "leucocytes",
+        "globules blancs",
+        "neutrophiles"
+      ],
+      "siUnit": "x10^9/L",
+      "conventionalUnit": "x10^3/uL",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 x10^9/L = 1 x10^3/uL (équivalence numérique directe)",
+          "en": "1 x10^9/L = 1 x10^3/uL (1:1 numeric equivalence)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (base clinique Québec)",
+            "en": "Adult (Quebec clinical baseline)"
+          },
+          "sex": "any",
+          "low": 4,
+          "high": 11
+        }
+      ],
+      "criticalThresholds": {
+        "low": 2,
+        "high": 30,
+        "action": {
+          "fr": "Leucopénie sévère (< 2,0) ou hyperleucocytose (>= 30) : vérifier fièvre/neutropénie et orienter d’urgence (911 si sepsis/détresse, sinon médecin/811).",
+          "en": "Severe leukopenia (< 2.0) or marked leukocytosis (> 30): check fever/neutropenia and refer urgently (911 if sepsis/distress, otherwise physician/811)."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Leucopénie/neutropénie : infection virale, aplasie ou toxicité médicamenteuse (clozapine, méthotrexate, carbamazépine, thiamazole).",
+          "en": "Leukopenia/neutropenia: viral illness, marrow suppression, or drug toxicity (clozapine, methotrexate, carbamazepine, methimazole)."
+        },
+        "high": {
+          "fr": "Leucocytose : infection bactérienne, inflammation aiguë, corticothérapie ou trouble hématologique.",
+          "en": "Leukocytosis: bacterial infection, acute inflammation, corticosteroids, or hematologic disorder."
+        },
+        "pharmacistRole": {
+          "fr": "Vérifier la formule leucocytaire (PNN/ANC) avant délivrance d’immunosuppresseurs ou clozapine; dépister une neutropénie fébrile.",
+          "en": "Review differential (ANC) before dispensing immunosuppressants or clozapine; screen for febrile neutropenia."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Clozapine",
+        "Méthotrexate",
+        "Carbamazépine",
+        "Prednisone"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-impetigo"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fsc-hb-hemoglobine",
+      "analyteCode": "hb",
+      "panel": "fsc",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Hémoglobine (Hb)",
+        "en": "Hemoglobin (Hb)"
+      },
+      "aliases": [
+        "Hb",
+        "Hgb",
+        "hémoglobine",
+        "hemoglobin"
+      ],
+      "siUnit": "g/L",
+      "conventionalUnit": "g/dL",
+      "conversionToConventional": {
+        "factor": 0.1,
+        "formula": {
+          "fr": "Diviser g/L par 10 pour obtenir g/dL",
+          "en": "Divide g/L by 10 to obtain g/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (femme / repère général)",
+            "en": "Adult (female / general baseline)"
+          },
+          "sex": "female",
+          "low": 120,
+          "high": 160
+        },
+        {
+          "population": {
+            "fr": "Adulte (homme)",
+            "en": "Adult (male)"
+          },
+          "sex": "male",
+          "low": 135,
+          "high": 175
+        }
+      ],
+      "criticalThresholds": {
+        "low": 70,
+        "high": 200,
+        "action": {
+          "fr": "Anémie critique (< 70 g/L) ou polyglobulie sévère (> 200 g/L) : vérifier dyspnée, syncope ou saignement actif et activer 911 au besoin.",
+          "en": "Critical anemia (< 70 g/L) or severe polycythemia (> 200 g/L): assess dyspnea, syncope, or active bleeding and call 911 if unstable."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Anémie (ferriprive, inflammatoire, carence B12/folates, saignement occulte sous AINS ou anticoagulant).",
+          "en": "Anemia (iron deficiency, chronic inflammation, B12/folate deficiency, occult GI bleeding on NSAIDs or anticoagulants)."
+        },
+        "high": {
+          "fr": "Polyglobulie : hypoxémie chronique (MPOC), déshydratation, thérapie à la testostérone ou syndrome myéloprolifératif.",
+          "en": "Polycythemia: chronic hypoxemia (COPD), dehydration, testosterone therapy, or myeloproliferative disorder."
+        },
+        "pharmacistRole": {
+          "fr": "Repérer une baisse d’Hb sous warfarine/AOD/AINS, évaluer VGM et ferritine pour distinguer carence en fer vs B12, ajuster suppléments.",
+          "en": "Flag dropping Hb on warfarin/DOAC/NSAIDs, review MCV and ferritin to separate iron vs B12 deficiency, optimize supplementation."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Warfarine",
+        "Apixaban",
+        "Naproxène",
+        "Fer ferreux"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie",
+        "pl41-prophylaxie-cytoprotectrice-ains",
+        "pl41-supplementation-vitaminique-perinatalite"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chum-repertoire-lab",
+          "authority": "CHUM",
+          "title": "Centre hospitalier de l’Université de Montréal — Référence des analyses biomédicales SI",
+          "url": "https://www.chumontreal.qc.ca/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fsc-ht-hematocrite",
+      "analyteCode": "ht",
+      "panel": "fsc",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Hématocrite (Ht / Hct)",
+        "en": "Hematocrit (Ht / Hct)"
+      },
+      "aliases": [
+        "Ht",
+        "Hct",
+        "hématocrite",
+        "hematocrit"
+      ],
+      "siUnit": "L/L",
+      "conventionalUnit": "%",
+      "conversionToConventional": {
+        "factor": 100,
+        "formula": {
+          "fr": "Multiplier L/L par 100 pour obtenir %",
+          "en": "Multiply L/L by 100 to obtain %"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (femme / repère général)",
+            "en": "Adult (female / general baseline)"
+          },
+          "sex": "female",
+          "low": 0.36,
+          "high": 0.47
+        },
+        {
+          "population": {
+            "fr": "Adulte (homme)",
+            "en": "Adult (male)"
+          },
+          "sex": "male",
+          "low": 0.4,
+          "high": 0.52
+        }
+      ],
+      "criticalThresholds": {
+        "low": 0.2,
+        "high": 0.65,
+        "action": {
+          "fr": "Hématocrite critique (< 0,20 ou > 0,65 L/L) : évaluation médicale immédiate / 911 si instabilité hémodynamique.",
+          "en": "Critical hematocrit (< 0.20 or > 0.65 L/L): urgent medical assessment / 911 if hemodynamically unstable."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hémodilution ou anémie (pertes sanguines, carences nutritionnelles, insuffisance rénale).",
+          "en": "Hemodilution or anemia (blood loss, nutritional deficiencies, renal impairment)."
+        },
+        "high": {
+          "fr": "Hémoconcentration (déshydratation) ou érythrocytose (hypoxie chronique, androgènes).",
+          "en": "Hemoconcentration (dehydration) or erythrocytosis (chronic hypoxia, androgens)."
+        },
+        "pharmacistRole": {
+          "fr": "Interpréter conjointement avec l’Hb et l’état d’hydratation (diurétiques, ISGLT2, testostérone).",
+          "en": "Interpret alongside Hb and hydration status (diuretics, SGLT2 inhibitors, testosterone)."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Testostérone",
+        "Furosémide"
+      ],
+      "relatedProtocolIds": [
+        "chronic-mpoc",
+        "chronic-hypertension-arterielle"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fsc-vgm-mcv",
+      "analyteCode": "vgm",
+      "panel": "fsc",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Volume globulaire moyen (VGM / MCV)",
+        "en": "Mean corpuscular volume (MCV)"
+      },
+      "aliases": [
+        "VGM",
+        "MCV",
+        "volume globulaire moyen"
+      ],
+      "siUnit": "fL",
+      "conventionalUnit": "fL",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Unité SI et conventionnelle identiques (fL = um^3)",
+          "en": "SI and conventional units identical (fL = um^3)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 80,
+          "high": 100
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Microcytose (< 80 fL) : carence martiale, thalassémie ou anémie inflammatoire prolongée.",
+          "en": "Microcytosis (< 80 fL): iron deficiency, thalassemia trait, or chronic inflammatory anemia."
+        },
+        "high": {
+          "fr": "Macrocytose (> 100 fL) : carence en vitamine B12 ou folates, alcool, hypothyroïdie, méthotrexate ou hydroxyurée.",
+          "en": "Macrocytosis (> 100 fL): vitamin B12 or folate deficiency, alcohol use, hypothyroidism, methotrexate, or hydroxyurea."
+        },
+        "pharmacistRole": {
+          "fr": "Orienter la recherche étiologique d’une anémie (ferritine si microcytaire; B12/folates/TSH si macrocytaire).",
+          "en": "Guide anemia workup (ferritin if microcytic; B12/folate/TSH if macrocytic)."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Metformine",
+        "Méthotrexate",
+        "Vitamine B12",
+        "Acide folique"
+      ],
+      "relatedProtocolIds": [
+        "pl41-supplementation-vitaminique-perinatalite",
+        "chronic-hypothyroidie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fsc-plt-plaquettes",
+      "analyteCode": "plt",
+      "panel": "fsc",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Plaquettes (thrombocytes / Plaq)",
+        "en": "Platelets (thrombocytes / Plt)"
+      },
+      "aliases": [
+        "Plaq",
+        "Plt",
+        "PLT",
+        "plaquettes",
+        "platelets"
+      ],
+      "siUnit": "x10^9/L",
+      "conventionalUnit": "x10^3/uL",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 x10^9/L = 1 x10^3/uL",
+          "en": "1 x10^9/L = 1 x10^3/uL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 150,
+          "high": 400
+        }
+      ],
+      "criticalThresholds": {
+        "low": 50,
+        "high": 1000,
+        "action": {
+          "fr": "Thrombopénie sévère (< 50) ou thrombocytose extrême (> 1000) : vérifier pétéchies/saignement, suspendre antiplaquettaires/anticoagulants avec le prescripteur, 911 si hémorragie.",
+          "en": "Severe thrombocytopenia (< 50) or extreme thrombocytosis (> 1000): assess petechiae/bleeding, hold antiplatelets/anticoagulants with prescriber, 911 if bleeding."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Thrombopénie : thrombopénie induite par l’héparine (TIH), acide valproïque, cotrimoxazole, infection virale ou hypersplénisme.",
+          "en": "Thrombocytopenia: heparin-induced thrombocytopenia (HIT), valproate, TMP-SMX, viral infection, or hypersplenism."
+        },
+        "high": {
+          "fr": "Thrombocytose réactionnelle (inflammation, carence martiale, post-splénectomie) ou néoplasie myéloproliférative.",
+          "en": "Reactive thrombocytosis (inflammation, iron deficiency, post-splenectomy) or myeloproliferative neoplasm."
+        },
+        "pharmacistRole": {
+          "fr": "Vérifier le décompte plaquettaire avant d’amorcer ou poursuivre anticoagulants/antiplaquettaires et dépister TIH ou toxicité du valproate.",
+          "en": "Verify platelets before starting/continuing anticoagulants or antiplatelets and screen for HIT or valproate toxicity."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Énoxaparine",
+        "Acide valproïque",
+        "AAS",
+        "Sulfaméthoxazole-triméthoprime"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "thrombosis-canada",
+          "authority": "Thrombosis Canada",
+          "title": "Clinical Guides — Anticoagulation INR and Renal Laboratory Monitoring",
+          "url": "https://thrombosiscanada.ca/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fsc-gr-rbc",
+      "analyteCode": "gr",
+      "panel": "fsc",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Globules rouges (érythrocytes / GR)",
+        "en": "Red blood cells (erythrocytes / RBC)"
+      },
+      "aliases": [
+        "GR",
+        "RBC",
+        "érythrocytes",
+        "globules rouges"
+      ],
+      "siUnit": "x10^12/L",
+      "conventionalUnit": "x10^6/uL",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 x10^12/L = 1 x10^6/uL",
+          "en": "1 x10^12/L = 1 x10^6/uL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (repère général)",
+            "en": "Adult (general baseline)"
+          },
+          "sex": "any",
+          "low": 4,
+          "high": 5.5
+        },
+        {
+          "population": {
+            "fr": "Adulte (femme)",
+            "en": "Adult (female)"
+          },
+          "sex": "female",
+          "low": 3.8,
+          "high": 5.1
+        },
+        {
+          "population": {
+            "fr": "Adulte (homme)",
+            "en": "Adult (male)"
+          },
+          "sex": "male",
+          "low": 4.3,
+          "high": 5.7
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Diminution compatible avec anémie ou perte sanguine.",
+          "en": "Decreased RBC count consistent with anemia or blood loss."
+        },
+        "high": {
+          "fr": "Érythrocytose ou microcytose compensée (ex. trait thalassémique avec VGM bas).",
+          "en": "Erythrocytosis or compensated microcytosis (e.g., thalassemia trait with low MCV)."
+        },
+        "pharmacistRole": {
+          "fr": "Croiser avec Hb, Ht et VGM pour interpréter la lignée érythrocytaire.",
+          "en": "Evaluate together with Hb, Ht, and MCV to interpret red cell indices."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Fer ferreux",
+        "Époétine alfa"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fsc-tgmh-mch",
+      "analyteCode": "tgmh",
+      "panel": "fsc",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Teneur globulaire moyenne en hémoglobine (TGMH / MCH)",
+        "en": "Mean corpuscular hemoglobin (MCH)"
+      },
+      "aliases": [
+        "TGMH",
+        "MCH",
+        "teneur globulaire moyenne en hémoglobine"
+      ],
+      "siUnit": "pg",
+      "conventionalUnit": "pg",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Unité SI identique (pg)",
+          "en": "Identical unit (pg)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 27,
+          "high": 33
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hypochromie (souvent parallèle à la microcytose ferriprive).",
+          "en": "Hypochromia (commonly parallels microcytic iron deficiency)."
+        },
+        "high": {
+          "fr": "Macrocytose (contenu total en Hb augmenté proportionnellement au volume cellulaire).",
+          "en": "Macrocytosis (higher total Hb per enlarged red cell)."
+        },
+        "pharmacistRole": {
+          "fr": "Corroborer l’interprétation du VGM lors du suivi de supplémentation en fer ou B12.",
+          "en": "Corroborate MCV interpretation during iron or B12 repletion."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Fer ferreux"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fsc-cgmh-mchc",
+      "analyteCode": "cgmh",
+      "panel": "fsc",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Concentration globulaire moyenne en hémoglobine (CGMH / MCHC)",
+        "en": "Mean corpuscular hemoglobin concentration (MCHC)"
+      },
+      "aliases": [
+        "CGMH",
+        "MCHC"
+      ],
+      "siUnit": "g/L",
+      "conventionalUnit": "g/dL",
+      "conversionToConventional": {
+        "factor": 0.1,
+        "formula": {
+          "fr": "Diviser g/L par 10 pour g/dL",
+          "en": "Divide g/L by 10 for g/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 320,
+          "high": 360
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hypochromie marquée (carence en fer avancée ou thalassémie).",
+          "en": "Marked hypochromia (advanced iron deficiency or thalassemia)."
+        },
+        "high": {
+          "fr": "Sphérocytose ou artéfact analytique (agglutinines froides, lipémie).",
+          "en": "Spherocytosis or analytical artifact (cold agglutinins, lipemia)."
+        },
+        "pharmacistRole": {
+          "fr": "Indice complémentaire de la lignée rouge; vérifier artéfacts si > 360 g/L.",
+          "en": "Supportive RBC index; verify analytical artifacts if > 360 g/L."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fsc-vpm-mpv",
+      "analyteCode": "vpm",
+      "panel": "fsc",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Volume plaquettaire moyen (VPM / MPV)",
+        "en": "Mean platelet volume (MPV)"
+      },
+      "aliases": [
+        "VPM",
+        "MPV",
+        "volume plaquettaire moyen"
+      ],
+      "siUnit": "fL",
+      "conventionalUnit": "fL",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Unité SI identique (fL)",
+          "en": "Identical unit (fL)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 7.5,
+          "high": 11.5
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Production médullaire diminuée ou hypoplasie mégacaryocytaire.",
+          "en": "Reduced marrow platelet production."
+        },
+        "high": {
+          "fr": "Renouvellement plaquettaire accru (destruction périphérique ou réponse inflammatoire).",
+          "en": "Increased platelet turnover (peripheral consumption or inflammatory state)."
+        },
+        "pharmacistRole": {
+          "fr": "Analyser uniquement en complément du décompte plaquettaire total.",
+          "en": "Interpret strictly alongside total platelet count."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fsc-dve-rdw",
+      "analyteCode": "dve",
+      "panel": "fsc",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Indice de distribution érythrocytaire (DVE / RDW)",
+        "en": "Red cell distribution width (RDW)"
+      },
+      "aliases": [
+        "DVE",
+        "RDW",
+        "IDR",
+        "anisocytose"
+      ],
+      "siUnit": "%",
+      "conventionalUnit": "%",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Pourcentage identique (%)",
+          "en": "Identical percentage (%)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 11.5,
+          "high": 14.5
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Sans signification clinique habituelle.",
+          "en": "Usually not clinically significant."
+        },
+        "high": {
+          "fr": "Anisocytose : carence martiale débutante, déficit mixte (fer + B12/folates) ou post-transfusion.",
+          "en": "Anisocytosis: early iron deficiency, combined iron + B12/folate deficiency, or post-transfusion."
+        },
+        "pharmacistRole": {
+          "fr": "Un DVE élevé avec VGM normal peut révéler une carence mixte fer + B12.",
+          "en": "Elevated RDW with normal MCV can unmask combined iron and B12 deficiency."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Fer ferreux",
+        "Vitamine B12"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "lipid-chol-total",
+      "analyteCode": "chol_total",
+      "panel": "lipidique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Cholestérol total",
+        "en": "Total cholesterol"
+      },
+      "aliases": [
+        "Chol",
+        "cholestérol total",
+        "total cholesterol",
+        "TC"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 38.67,
+        "formula": {
+          "fr": "Multiplier mmol/L par 38,67 pour mg/dL",
+          "en": "Multiply mmol/L by 38.67 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Repère adulte souhaitable (dépistage)",
+            "en": "Adult desirable screening threshold"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 5.2
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Malabsorption, hyperthyroïdie, dénutrition ou traitement hypolipémiant intensif.",
+          "en": "Malabsorption, hyperthyroidism, malnutrition, or intensive lipid-lowering therapy."
+        },
+        "high": {
+          "fr": "Hypercholestérolémie : alimente le calcul du non-HDL et du score cardiovasculaire (Framingham).",
+          "en": "Hypercholesterolemia: contributes to non-HDL calculation and cardiovascular risk scoring (Framingham)."
+        },
+        "pharmacistRole": {
+          "fr": "Calculer le cholestérol non-HDL (Chol total - HDL) qui ne nécessite pas le jeûne selon la SCC/INESSS.",
+          "en": "Calculate non-HDL cholesterol (Total chol - HDL), valid without fasting per CCS/INESSS."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Atorvastatine",
+        "Rosuvastatine",
+        "Ézétimibe"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "inesss-hypolipemiants",
+          "authority": "INESSS",
+          "title": "Protocole médical national — Ajustement des hypolipémiants et bilan lipidique",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypolipemiants/INESSS_PMN_hypolipemiants.pdf",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "lipid-triglycerides",
+      "analyteCode": "tg",
+      "panel": "lipidique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Triglycérides (TG)",
+        "en": "Triglycerides (TG)"
+      },
+      "aliases": [
+        "TG",
+        "triglycérides",
+        "triglycerides"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 88.57,
+        "formula": {
+          "fr": "Multiplier mmol/L par 88,57 pour mg/dL",
+          "en": "Multiply mmol/L by 88.57 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (à jeun <= 1,7 mmol/L)",
+            "en": "Adult (fasting <= 1.7 mmol/L)"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 1.7,
+          "note": {
+            "fr": "Si non à jeun >= 2,0 mmol/L, répéter bilan à jeun (> 4,5 mmol/L invalide la formule de Friedewald pour LDL).",
+            "en": "If non-fasting >= 2.0 mmol/L, repeat fasting (> 4.5 mmol/L invalidates Friedewald LDL estimate)."
+          }
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 11.3,
+        "action": {
+          "fr": "Hypertriglycéridémie sévère (> 11,3 mmol/L) : risque élevé de pancréatite aiguë; évaluation médicale urgente et 911 si douleur abdominale sévère.",
+          "en": "Severe hypertriglyceridemia (> 11.3 mmol/L): high acute pancreatitis risk; urgent medical evaluation and 911 if severe abdominal pain."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Sans inquiétude clinique habituelle.",
+          "en": "Generally without clinical concern."
+        },
+        "high": {
+          "fr": "Résistance à l’insuline, alcool, hypothyroïdie, rétinoïdes (isotrétinoïne), bêtabloquants ou syndrome métabolique.",
+          "en": "Insulin resistance, alcohol, hypothyroidism, retinoids (isotretinoin), beta-blockers, or metabolic syndrome."
+        },
+        "pharmacistRole": {
+          "fr": "Prioriser le non-HDL si TG >= 1,5 mmol/L; vérifier les causes secondaires (glycémie, TSH, alcool) et l’indication d’icosapent éthyle/fibrate.",
+          "en": "Prefer non-HDL if TG >= 1.5 mmol/L; check secondary causes (glucose, TSH, alcohol) and consider fibrate/icosapent ethyl if severely elevated."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prélèvement sans jeûne acceptable pour le dépistage; répéter à jeun (10–12 h) si TG initiaux > 2,0 ou > 4,5 mmol/L.",
+        "en": "Non-fasting sampling acceptable initially; repeat fasting (10–12 h) if initial TG > 2.0 or > 4.5 mmol/L."
+      },
+      "relatedMedications": [
+        "Fénofibrate",
+        "Icosapent éthyle",
+        "Isotrétinoïne"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie",
+        "chronic-diabete-type-2"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "inesss-hypolipemiants",
+          "authority": "INESSS",
+          "title": "Protocole médical national — Ajustement des hypolipémiants et bilan lipidique",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypolipemiants/INESSS_PMN_hypolipemiants.pdf",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "lipid-hdl",
+      "analyteCode": "hdl",
+      "panel": "lipidique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Cholestérol HDL (HDL-C)",
+        "en": "HDL cholesterol (HDL-C)"
+      },
+      "aliases": [
+        "HDL",
+        "HDL-C",
+        "bon cholestérol"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 38.67,
+        "formula": {
+          "fr": "Multiplier mmol/L par 38,67 pour mg/dL",
+          "en": "Multiply mmol/L by 38.67 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (seuil minimal général)",
+            "en": "Adult (general minimum threshold)"
+          },
+          "sex": "any",
+          "low": 1,
+          "high": null
+        },
+        {
+          "population": {
+            "fr": "Adulte (femme souhaitable >= 1,2–1,3)",
+            "en": "Adult (female desirable >= 1.2–1.3)"
+          },
+          "sex": "female",
+          "low": 1.2,
+          "high": null
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Facteur de risque cardiovasculaire fréquent dans le syndrome métabolique, le tabagisme et la sédentarité.",
+          "en": "Cardiovascular risk marker frequently seen in metabolic syndrome, smoking, and sedentary lifestyle."
+        },
+        "high": {
+          "fr": "Généralement favorable dans les scores cliniques, sans valeur cible médicamenteuse spécifique.",
+          "en": "Generally favorable in risk models; no specific pharmacologic raising target."
+        },
+        "pharmacistRole": {
+          "fr": "Utilisé avec le cholestérol total dans l’estimation Framingham et le calcul du non-HDL.",
+          "en": "Used alongside total cholesterol for Framingham risk scoring and non-HDL calculation."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Atorvastatine",
+        "Rosuvastatine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie",
+        "pl41-cessation-tabagique"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "inesss-hypolipemiants",
+          "authority": "INESSS",
+          "title": "Protocole médical national — Ajustement des hypolipémiants et bilan lipidique",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypolipemiants/INESSS_PMN_hypolipemiants.pdf",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "lipid-non-hdl",
+      "analyteCode": "non_hdl",
+      "panel": "lipidique",
+      "category": "therapeutic-target",
+      "name": {
+        "fr": "Cholestérol non-HDL (non-HDL-C)",
+        "en": "Non-HDL cholesterol (non-HDL-C)"
+      },
+      "aliases": [
+        "non-HDL",
+        "non-HDL-C",
+        "cholestérol non-HDL"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 38.67,
+        "formula": {
+          "fr": "Multiplier mmol/L par 38,67 pour mg/dL",
+          "en": "Multiply mmol/L by 38.67 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Repère adulte (dépistage < 4,2; cible prévention secondaire < 2,4 mmol/L)",
+            "en": "Adult threshold (screening < 4.2; secondary prevention target < 2.4 mmol/L)"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 4.2
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Traduit une charge réduite en lipoprotéines athérogènes.",
+          "en": "Indicates low atherogenic lipoprotein burden."
+        },
+        "high": {
+          "fr": "Augmentation des particules athérogènes contenant l’apoB; privilégier lorsque TG > 1,5 mmol/L.",
+          "en": "Elevated apoB-containing atherogenic lipoproteins; preferred marker when TG > 1.5 mmol/L."
+        },
+        "pharmacistRole": {
+          "fr": "Suivre les cibles INESSS/SCC (< 2,4 mmol/L ou baisse >= 50 % en prévention secondaire; seuil d’intensification avec ézétimibe/anti-PCSK9).",
+          "en": "Track INESSS/CCS targets (< 2.4 mmol/L or >= 50% reduction in secondary prevention; guide ezetimibe/PCSK9i intensification)."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Rosuvastatine",
+        "Atorvastatine",
+        "Ézétimibe",
+        "Évolocumab"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "inesss-hypolipemiants",
+          "authority": "INESSS",
+          "title": "Protocole médical national — Ajustement des hypolipémiants et bilan lipidique",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypolipemiants/INESSS_PMN_hypolipemiants.pdf",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "lipid-ldl",
+      "analyteCode": "ldl",
+      "panel": "lipidique",
+      "category": "therapeutic-target",
+      "name": {
+        "fr": "Cholestérol LDL (LDL-C)",
+        "en": "LDL cholesterol (LDL-C)"
+      },
+      "aliases": [
+        "LDL",
+        "LDL-C",
+        "cholestérol LDL"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 38.67,
+        "formula": {
+          "fr": "Multiplier mmol/L par 38,67 pour mg/dL",
+          "en": "Multiply mmol/L by 38.67 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Repère général < 3,5 mmol/L (cible prévention secondaire < 1,8 mmol/L)",
+            "en": "General baseline < 3.5 mmol/L (secondary prevention target < 1.8 mmol/L)"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 3.5
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Cible thérapeutique intensive atteinte en prévention cardiovasculaire secondaire.",
+          "en": "Intensive lipid-lowering target achieved in secondary cardiovascular prevention."
+        },
+        "high": {
+          "fr": "Excès athérogène; seuil >= 5,0 mmol/L oriente vers une hypercholestérolémie familiale.",
+          "en": "Atherogenic excess; untreated LDL >= 5.0 mmol/L suggests familial hypercholesterolemia."
+        },
+        "pharmacistRole": {
+          "fr": "Titrer statine/ézétimibe selon le risque INESSS/SCC (prévention secondaire < 1,8 mmol/L; primaire risque élevé >= 50 % ou < 2,0 mmol/L).",
+          "en": "Titrate statin/ezetimibe to INESSS/CCS targets (< 1.8 mmol/L secondary prevention; >= 50% drop or < 2.0 mmol/L high-risk primary)."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Atorvastatine",
+        "Rosuvastatine",
+        "Ézétimibe"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie",
+        "chronic-diabete-type-2"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "inesss-hypolipemiants",
+          "authority": "INESSS",
+          "title": "Protocole médical national — Ajustement des hypolipémiants et bilan lipidique",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypolipemiants/INESSS_PMN_hypolipemiants.pdf",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "diabetes-canada",
+          "authority": "Diabetes Canada",
+          "title": "Clinical Practice Guidelines — Glycemic Targets and Chronic Monitoring",
+          "url": "https://guidelines.diabetes.ca/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fer-ferritine",
+      "analyteCode": "ferritine",
+      "panel": "ferrique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Ferritine sérique",
+        "en": "Serum ferritin"
+      },
+      "aliases": [
+        "ferritine",
+        "ferritin"
+      ],
+      "siUnit": "ug/L",
+      "conventionalUnit": "ng/mL",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 ug/L = 1 ng/mL",
+          "en": "1 ug/L = 1 ng/mL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (repère général / homme 30–300)",
+            "en": "Adult (general / male 30–300)"
+          },
+          "sex": "any",
+          "low": 30,
+          "high": 300
+        },
+        {
+          "population": {
+            "fr": "Adulte (femme préménopausée 15–200)",
+            "en": "Adult (premenopausal female 15–200)"
+          },
+          "sex": "female",
+          "low": 15,
+          "high": 200
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 1000,
+        "action": {
+          "fr": "Hyperferritinémie marquée (> 1000 ug/L) : vérifier syndrome inflammatoire sévère, hémochromatose ou surcharge transfusionnelle et orienter vers le médecin.",
+          "en": "Marked hyperferritinemia (> 1000 ug/L): evaluate for severe inflammation, hemochromatosis, or iron overload and refer to physician."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Seul marqueur spécifique de carence martiale (< 30 ug/L très évocateur même avant baisse de l’Hb).",
+          "en": "Specific marker of depleted iron stores (< 30 ug/L strongly indicates iron deficiency even before anemia develops)."
+        },
+        "high": {
+          "fr": "Inflammation aiguë/chronique (protéine de phase aiguë), atteinte hépatique, alcool ou surcharge en fer.",
+          "en": "Acute/chronic inflammation (acute-phase reactant), liver disease, alcohol, or iron overload."
+        },
+        "pharmacistRole": {
+          "fr": "Recommander un schéma de fer oral optimal (ex. un jour sur deux, à distance des IPP/calcium/tannins) et éviter les suppléments si ferritinémie élevée non expliquée.",
+          "en": "Counsel optimal oral iron dosing (e.g., alternate-day dosing away from PPIs/calcium/tea) and avoid empiric iron if ferritin is elevated."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Sulfate ferreux",
+        "Fumarate ferreux",
+        "Complexe fer-polysaccharide"
+      ],
+      "relatedProtocolIds": [
+        "pl41-supplementation-vitaminique-perinatalite"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chum-repertoire-lab",
+          "authority": "CHUM",
+          "title": "Centre hospitalier de l’Université de Montréal — Référence des analyses biomédicales SI",
+          "url": "https://www.chumontreal.qc.ca/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fer-fer-serique",
+      "analyteCode": "fer",
+      "panel": "ferrique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Fer sérique",
+        "en": "Serum iron"
+      },
+      "aliases": [
+        "Fer",
+        "fer sérique",
+        "serum iron"
+      ],
+      "siUnit": "umol/L",
+      "conventionalUnit": "ug/dL",
+      "conversionToConventional": {
+        "factor": 5.585,
+        "formula": {
+          "fr": "Multiplier umol/L par 5,585 pour ug/dL",
+          "en": "Multiply umol/L by 5.585 for ug/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 10,
+          "high": 30
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Carence martiale ou séquestration inflammatoire du fer.",
+          "en": "Iron deficiency or inflammatory iron sequestration."
+        },
+        "high": {
+          "fr": "Intoxication aiguë au fer (urgence 911 pédiatrique/adulte), hémolyse ou hémochromatose.",
+          "en": "Acute iron poisoning (911 emergency), hemolysis, or hemochromatosis."
+        },
+        "pharmacistRole": {
+          "fr": "Peu fiable isolément (variation circadienne); privilégier ferritine + saturation de la transferrine.",
+          "en": "Diurnal fluctuation limits standalone use; interpret with ferritin and transferrin saturation."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Fer ferreux"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fer-transferrine",
+      "analyteCode": "transferrine",
+      "panel": "ferrique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Transferrine / CTFF (TIBC)",
+        "en": "Transferrin / TIBC"
+      },
+      "aliases": [
+        "transferrine",
+        "TIBC",
+        "CTFF",
+        "capacité totale de fixation du fer"
+      ],
+      "siUnit": "g/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 100,
+        "formula": {
+          "fr": "Multiplier g/L par 100 pour mg/dL",
+          "en": "Multiply g/L by 100 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 2,
+          "high": 3.6
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Inflammation chronique, syndrome néphrotique ou dénutrition.",
+          "en": "Chronic inflammation, nephrotic syndrome, or malnutrition."
+        },
+        "high": {
+          "fr": "Carence martiale (synthèse hépatique augmentée), grossesse ou estrogènes.",
+          "en": "Iron deficiency (upregulated synthesis), pregnancy, or estrogens."
+        },
+        "pharmacistRole": {
+          "fr": "Utile lorsque la ferritine est faussement normale en contexte inflammatoire.",
+          "en": "Helps distinguish iron deficiency when ferritin is confounded by inflammation."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Fer ferreux"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fer-sat-transferrine",
+      "analyteCode": "sat_transferrine",
+      "panel": "ferrique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Saturation de la transferrine (TSAT)",
+        "en": "Transferrin saturation (TSAT)"
+      },
+      "aliases": [
+        "saturation transferrine",
+        "TSAT",
+        "coefficient de saturation"
+      ],
+      "siUnit": "%",
+      "conventionalUnit": "%",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Pourcentage identique (%)",
+          "en": "Identical percentage (%)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 20,
+          "high": 50
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Carence martiale vraie ou fonctionnelle (< 20 %; seuil clé en MRC et insuffisance cardiaque selon KDIGO).",
+          "en": "Absolute or functional iron deficiency (< 20%; key threshold in CKD and heart failure per KDIGO)."
+        },
+        "high": {
+          "fr": "Hémochromatose (> 45–50 %), surcharge martiale ou prise récente de fer oral avant le prélèvement.",
+          "en": "Hemochromatosis (> 45–50%), iron overload, or recent oral iron ingestion before blood draw."
+        },
+        "pharmacistRole": {
+          "fr": "Vérifier l’abstinence de supplément de fer le matin du prélèvement; interpréter avec ferritine chez les patients avec MRC.",
+          "en": "Verify patient held morning oral iron before draw; interpret with ferritin in CKD patients."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prélèvement idéalement le matin à jeun, sans comprimé de fer pris dans les heures précédentes.",
+        "en": "Morning fasting draw preferred; hold morning iron supplement before sampling."
+      },
+      "relatedMedications": [
+        "Sulfate ferreux",
+        "Fer-saccharose"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "kdigo-ckd",
+          "authority": "KDIGO",
+          "title": "Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+          "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fer-vitamine-b12",
+      "analyteCode": "b12",
+      "panel": "ferrique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Vitamine B12 (cobalamine)",
+        "en": "Vitamin B12 (cobalamin)"
+      },
+      "aliases": [
+        "Vitamine B12",
+        "B12",
+        "cobalamine",
+        "cyanocobalamine"
+      ],
+      "siUnit": "pmol/L",
+      "conventionalUnit": "pg/mL",
+      "conversionToConventional": {
+        "factor": 1.355,
+        "formula": {
+          "fr": "Multiplier pmol/L par 1,355 pour pg/mL",
+          "en": "Multiply pmol/L by 1.355 for pg/mL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (zone grise 150–220 pmol/L)",
+            "en": "Adult (borderline 150–220 pmol/L)"
+          },
+          "sex": "any",
+          "low": 150,
+          "high": 650
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Carence (< 150 pmol/L, probable si 150–220 avec symptômes) : metformine au long cours, IPP/anti-H2, anémie pernicieuse ou régime végane.",
+          "en": "Deficiency (< 150 pmol/L; borderline 150–220): chronic metformin, PPI/H2RA, pernicious anemia, or vegan diet."
+        },
+        "high": {
+          "fr": "Supplémentation récente ou, si non supplémenté, affection hépatique/hématologique à signaler au médecin.",
+          "en": "Recent supplementation or, if unsupplemented, hepatic/hematologic condition warranting medical review."
+        },
+        "pharmacistRole": {
+          "fr": "Recommander un contrôle sous metformine/IPP prolongés; amorcer supplémentation orale haute dose (ex. 1000 ug/jour) après exclusion d’urgence neurologique.",
+          "en": "Monitor during long-term metformin/PPI therapy; counsel high-dose oral replacement (e.g., 1000 mcg/day) when indicated."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Cyanocobalamine",
+        "Metformine",
+        "Oméprazole",
+        "Pantoprazole"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "pl41-dyspepsie-reflux"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "diabetes-canada",
+          "authority": "Diabetes Canada",
+          "title": "Clinical Practice Guidelines — Glycemic Targets and Chronic Monitoring",
+          "url": "https://guidelines.diabetes.ca/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "renal-sodium",
+      "analyteCode": "na",
+      "panel": "renal",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Sodium sérique (Na)",
+        "en": "Serum sodium (Na)"
+      },
+      "aliases": [
+        "Sodium",
+        "Na",
+        "Na+",
+        "natrémie"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mEq/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 mmol/L = 1 mEq/L",
+          "en": "1 mmol/L = 1 mEq/L"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 135,
+          "high": 145
+        }
+      ],
+      "criticalThresholds": {
+        "low": 120,
+        "high": 160,
+        "action": {
+          "fr": "Dyskaliémie/dysnatrémie sévère (< 120 ou > 160 mmol/L) : risque de convulsions/coma — appeler le 911 ou orientation urgence immédiate.",
+          "en": "Severe dysnatremia (< 120 or > 160 mmol/L): seizure/coma risk — call 911 or immediate emergency referral."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hyponatrémie : thiazides (hydrochlorothiazide, indapamide), ISRS/IRSN, carbamazépine, oxcarbazépine, SIADH ou polydipsie.",
+          "en": "Hyponatremia: thiazides (HCTZ, indapamide), SSRIs/SNRIs, carbamazepine, oxcarbazepine, SIADH, or polydipsia."
+        },
+        "high": {
+          "fr": "Hypernatrémie : déshydratation libre, pertes hydriques, diabète insipide ou lithium.",
+          "en": "Hypernatremia: free-water loss/dehydration, diabetes insipidus, or lithium."
+        },
+        "pharmacistRole": {
+          "fr": "Vérifier 2 à 4 semaines après initiation d’un thiazide, d’un ISRS ou de la carbamazépine chez l’aîné; alerter si confusion/chutes.",
+          "en": "Check 2–4 weeks after starting a thiazide, SSRI, or carbamazepine in older adults; red-flag confusion or falls."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Hydrochlorothiazide",
+        "Indapamide",
+        "Sertraline",
+        "Carbamazépine",
+        "Lithium"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "inesss-pmn",
+          "authority": "INESSS",
+          "title": "Protocoles médicaux nationaux et ordonnances associées — suivi biologique et cibles",
+          "url": "https://www.inesss.qc.ca/thematiques/medicaments/protocoles-medicaux-nationaux-et-ordonnances-associees.html",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "renal-potassium",
+      "analyteCode": "k",
+      "panel": "renal",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Potassium sérique (K)",
+        "en": "Serum potassium (K)"
+      },
+      "aliases": [
+        "Potassium",
+        "K",
+        "K+",
+        "kaliémie"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mEq/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 mmol/L = 1 mEq/L",
+          "en": "1 mmol/L = 1 mEq/L"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 3.5,
+          "high": 5
+        }
+      ],
+      "criticalThresholds": {
+        "low": 2.5,
+        "high": 6.5,
+        "action": {
+          "fr": "Hypo/hyperkaliémie critique (< 2,5 ou > 6,5 mmol/L) : risque d’arythmie mortelle — référer immédiatement aux urgences / 911; suspendre IECA/ARA/ARM/suppléments de K selon protocole prescripteur.",
+          "en": "Critical hypo/hyperkalemia (< 2.5 or > 6.5 mmol/L): lethal arrhythmia risk — immediate emergency / 911; hold ACEi/ARB/MRA/K supplements with prescriber."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hypokaliémie : diurétiques thiazidiques ou de l’anse (furosémide), laxatifs stimulants, bêta-2 agonistes haute dose ou vomissements; augmente le risque de toxicité à la digoxine et de torsades de pointes.",
+          "en": "Hypokalemia: thiazide or loop diuretics (furosemide), stimulant laxatives, high-dose beta-2 agonists, or vomiting; increases digoxin toxicity and torsades de pointes risk."
+        },
+        "high": {
+          "fr": "Hyperkaliémie : IECA, ARA, spironolactone/finérénone, cotrimoxazole, AINS, bêtabloquants ou MRC; exclure hémolyse/faux prélèvement (garrot prolongé).",
+          "en": "Hyperkalemia: ACEi, ARB, spironolactone/finerenone, TMP-SMX, NSAIDs, beta-blockers, or CKD; exclude hemolysis/fist-clenching pseudohyperkalemia."
+        },
+        "pharmacistRole": {
+          "fr": "Prescrire/contrôler selon Loi 31/INESSS 1–2 semaines après ajout/titration d’IECA, ARA ou diurétique; prévenir le cumul IECA+ARA+ARM ou cotrimoxazole+spironolactone.",
+          "en": "Monitor per INESSS/Bill 31 1–2 weeks after ACEi/ARB/diuretic initiation or titration; prevent unsafe K-sparing combinations."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Périndopril",
+        "Valsartan",
+        "Spironolactone",
+        "Furosémide",
+        "Hydrochlorothiazide",
+        "Digoxine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle",
+        "chronic-diabete-type-2"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "inesss-pmn",
+          "authority": "INESSS",
+          "title": "Protocoles médicaux nationaux et ordonnances associées — suivi biologique et cibles",
+          "url": "https://www.inesss.qc.ca/thematiques/medicaments/protocoles-medicaux-nationaux-et-ordonnances-associees.html",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "kdigo-ckd",
+          "authority": "KDIGO",
+          "title": "Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+          "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "renal-chlorure",
+      "analyteCode": "cl",
+      "panel": "renal",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Chlorure sérique (Cl)",
+        "en": "Serum chloride (Cl)"
+      },
+      "aliases": [
+        "Chlorure",
+        "Cl",
+        "Cl-",
+        "chlorémie",
+        "chloride"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mEq/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 mmol/L = 1 mEq/L",
+          "en": "1 mmol/L = 1 mEq/L"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 98,
+          "high": 107
+        }
+      ],
+      "criticalThresholds": {
+        "low": 80,
+        "high": 120,
+        "action": {
+          "fr": "Déséquilibre chlorémique sévère (< 80 ou > 120 mmol/L) : orientation médicale urgente / 811 ou 911 selon état clinique.",
+          "en": "Severe chloride imbalance (< 80 or > 120 mmol/L): urgent medical assessment / 811 or 911 depending on clinical status."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Alcalose métabolique (diurétiques de l’anse, vomissements) ou compensation d’acidose respiratoire chronique (MPOC).",
+          "en": "Metabolic alkalosis (loop diuretics, vomiting) or chronic respiratory acidosis compensation (COPD)."
+        },
+        "high": {
+          "fr": "Acidose métabolique hyperchlorémique (diarrhée, acidose tubulaire rénale, excès de NaCl 0,9 %).",
+          "en": "Hyperchloremic metabolic acidosis (diarrhea, renal tubular acidosis, excessive 0.9% NaCl)."
+        },
+        "pharmacistRole": {
+          "fr": "Calculer le trou anionique [Na - (Cl + HCO3)] lors d’évaluation métabolique (ex. suspicion d’acidocétose sous ISGLT2).",
+          "en": "Calculate anion gap [Na - (Cl + HCO3)] when screening metabolic acidosis (e.g., SGLT2i euglycemic DKA)."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Furosémide",
+        "Empagliflozine",
+        "Acétazolamide"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-mpoc"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "renal-glucose",
+      "analyteCode": "glucose",
+      "panel": "renal",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Glucose plasmatique (bilan biochimique)",
+        "en": "Plasma glucose (biochemistry panel)"
+      },
+      "aliases": [
+        "Glucose",
+        "glycémie veineuse",
+        "FPG",
+        "glucose biochimie"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 18.016,
+        "formula": {
+          "fr": "Multiplier mmol/L par 18,016 pour mg/dL (ou diviser mg/dL par 18,016)",
+          "en": "Multiply mmol/L by 18.016 for mg/dL (or divide mg/dL by 18.016)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte à jeun (cible/référence générale)",
+            "en": "Adult fasting reference"
+          },
+          "sex": "any",
+          "low": 4,
+          "high": 7,
+          "note": {
+            "fr": "À jeun normal < 6,1 mmol/L; anomalie glycémie à jeun 6,1–6,9; diabète >= 7,0 mmol/L ou >= 11,1 aléatoire avec symptômes.",
+            "en": "Normal fasting < 6.1 mmol/L; impaired fasting 6.1–6.9; diabetes >= 7.0 mmol/L fasting or >= 11.1 random with symptoms."
+          }
+        }
+      ],
+      "criticalThresholds": {
+        "low": 2.8,
+        "high": 25,
+        "action": {
+          "fr": "Hypoglycémie critique (< 2,8 mmol/L) ou hyperglycémie extrême (> 25 mmol/L) : règle des 15 g si conscient, glucagon/911 si altération de conscience ou signes d’acidocétose/hyperosmolarité.",
+          "en": "Critical hypoglycemia (< 2.8 mmol/L) or severe hyperglycemia (> 25 mmol/L): 15 g fast carbs if conscious, glucagon/911 if altered mental status or DKA/HHS signs."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hypoglycémie (insuline, sulfonylurées, jeûne prolongé, insuffisance rénale ou surrénalienne).",
+          "en": "Hypoglycemia (insulin, sulfonylureas, prolonged fasting, renal or adrenal insufficiency)."
+        },
+        "high": {
+          "fr": "Diabète, corticothérapie systémique, antipsychotiques atypiques, stress infectieux aigu.",
+          "en": "Diabetes, systemic corticosteroids, atypical antipsychotics, acute infectious stress."
+        },
+        "pharmacistRole": {
+          "fr": "Vérifier si le prélèvement était à jeun; prévenir l’hypoglycémie sous insuline/gliclazide lors de perte d’appétit ou d’insuffisance rénale.",
+          "en": "Confirm fasting vs random status; mitigate hypoglycemia on insulin/sulfonylureas during poor PO intake or declining renal function."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Insuline glargine",
+        "Gliclazide",
+        "Prednisone",
+        "Metformine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "diabetes-canada",
+          "authority": "Diabetes Canada",
+          "title": "Clinical Practice Guidelines — Glycemic Targets and Chronic Monitoring",
+          "url": "https://guidelines.diabetes.ca/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "renal-creatinine",
+      "analyteCode": "creatinine",
+      "panel": "renal",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Créatinine sérique (Cr / Créat)",
+        "en": "Serum creatinine (SCr)"
+      },
+      "aliases": [
+        "Créatinine",
+        "Creatinine",
+        "Cr",
+        "SCr",
+        "Créat"
+      ],
+      "siUnit": "umol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 0.011312,
+        "formula": {
+          "fr": "Diviser umol/L par 88,4 (multiplier par 0,011312) pour obtenir mg/dL",
+          "en": "Divide umol/L by 88.4 (multiply by 0.011312) for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (repère général)",
+            "en": "Adult (general baseline)"
+          },
+          "sex": "any",
+          "low": 45,
+          "high": 105
+        },
+        {
+          "population": {
+            "fr": "Adulte (femme)",
+            "en": "Adult (female)"
+          },
+          "sex": "female",
+          "low": 45,
+          "high": 90
+        },
+        {
+          "population": {
+            "fr": "Adulte (homme)",
+            "en": "Adult (male)"
+          },
+          "sex": "male",
+          "low": 60,
+          "high": 110
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 400,
+        "action": {
+          "fr": "Élévation aiguë ou créatinine > 400 umol/L : soupçonner insuffisance rénale aiguë — orienter rapidement vers médecin / urgences / 811-911 et réviser les médicaments néphrotoxiques/rénaux.",
+          "en": "Acute rise or creatinine > 400 umol/L: suspect AKI — urgent medical evaluation / 811-911 and hold/adjust nephrotoxic or renally cleared drugs."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Faible masse musculaire (dénutrition, sarcopénie, amputation) pouvant surestimer la ClCr estimée.",
+          "en": "Low muscle mass (malnutrition, sarcopenia, amputation) which may overestimate estimated CrCl."
+        },
+        "high": {
+          "fr": "Insuffisance rénale aiguë ou chronique, déshydratation, AINS, IECA/ARA (hausse > 30 % anormale), triméthoprime/cobicistat (hausse non-lésionnelle par blocage tubulaire).",
+          "en": "AKI or CKD, dehydration, NSAIDs, ACEi/ARB (> 30% rise abnormal), trimethoprim/cobicistat (benign tubular secretion inhibition)."
+        },
+        "pharmacistRole": {
+          "fr": "Calculer ClCr (Cockcroft-Gault en mL/min) pour l’ajustement posologique des AOD/antiviraux/antibiotiques et éviter l’usage de mg/dL sans conversion (/ 88,4).",
+          "en": "Calculate Cockcroft-Gault CrCl (mL/min) for DOAC/antiviral/antibiotic dosing and never read mg/dL as umol/L."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Apixaban",
+        "Rivaroxaban",
+        "Metformine",
+        "Gabapentine",
+        "Valacyclovir",
+        "Allopurinol"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie",
+        "chronic-diabete-type-2",
+        "pl31-zona",
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "kdigo-ckd",
+          "authority": "KDIGO",
+          "title": "Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+          "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "thrombosis-canada",
+          "authority": "Thrombosis Canada",
+          "title": "Clinical Guides — Anticoagulation INR and Renal Laboratory Monitoring",
+          "url": "https://thrombosiscanada.ca/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "renal-dfge-egfr",
+      "analyteCode": "dfge",
+      "panel": "renal",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Débit de filtration glomérulaire estimé (DFGe / CKD-EPI)",
+        "en": "Estimated glomerular filtration rate (eGFR / CKD-EPI)"
+      },
+      "aliases": [
+        "DFGe",
+        "eGFR",
+        "DFG",
+        "CKD-EPI"
+      ],
+      "siUnit": "mL/min/1.73m2",
+      "conventionalUnit": null,
+      "conversionToConventional": null,
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (G1 >= 90; G2 60–89; MRC si < 60 pendant > 3 mois)",
+            "en": "Adult (G1 >= 90; G2 60–89; CKD if < 60 for > 3 months)"
+          },
+          "sex": "any",
+          "low": 60,
+          "high": null
+        }
+      ],
+      "criticalThresholds": {
+        "low": 15,
+        "high": null,
+        "action": {
+          "fr": "DFGe < 15 mL/min/1,73 m² (stade G5) : insuffisance rénale terminale — suivi néphrologique urgent, revoir immédiatement metformine/AINS/AOD/morphine.",
+          "en": "eGFR < 15 mL/min/1.73 m2 (stage G5): kidney failure — urgent nephrology/medical follow-up, immediately review metformin/NSAIDs/DOACs/opioids."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Stadification KDIGO de la MRC (G3a 45–59, G3b 30–44, G4 15–29, G5 < 15); seuil clé pour metformine (< 30 contre-indiquée; 30–44 max 1000 mg/j), ISGLT2 et iDPP-4.",
+          "en": "KDIGO CKD staging (G3a 45–59, G3b 30–44, G4 15–29, G5 < 15); key cutoffs for metformin (< 30 contraindicated; 30–44 max 1000 mg/day), SGLT2i, DPP-4i."
+        },
+        "high": {
+          "fr": "Filtration normale (>= 90) ou hyperfiltration glomérulaire précoce.",
+          "en": "Normal filtration (>= 90) or early glomerular hyperfiltration."
+        },
+        "pharmacistRole": {
+          "fr": "Utiliser CKD-EPI (DFGe) pour la stadification MRC/néphroprotection (ISGLT2/IECA) et Cockcroft-Gault (ClCr en mL/min) pour l’ajustement des AOD selon la monographie.",
+          "en": "Use CKD-EPI (eGFR) for CKD staging/nephroprotection and Cockcroft-Gault (CrCl mL/min) for DOAC dose adjustments per product monographs."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Metformine",
+        "Empagliflozine",
+        "Dapagliflozine",
+        "Sitagliptine",
+        "Ténofovir disoproxil"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-hypertension-arterielle",
+        "pl67-prophylaxie-pre-exposition-vih"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "kdigo-ckd",
+          "authority": "KDIGO",
+          "title": "Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+          "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "diabetes-canada",
+          "authority": "Diabetes Canada",
+          "title": "Clinical Practice Guidelines — Glycemic Targets and Chronic Monitoring",
+          "url": "https://guidelines.diabetes.ca/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "diabete-hba1c",
+      "analyteCode": "hba1c",
+      "panel": "diabete",
+      "category": "therapeutic-target",
+      "name": {
+        "fr": "Hémoglobine glyquée (HbA1c)",
+        "en": "Glycated hemoglobin (HbA1c)"
+      },
+      "aliases": [
+        "HbA1c",
+        "A1c",
+        "hémoglobine glyquée",
+        "glycated hemoglobin"
+      ],
+      "siUnit": "%",
+      "conventionalUnit": "mmol/mol",
+      "conversionToConventional": {
+        "factor": 10.929,
+        "formula": {
+          "fr": "Approximation IFCC : mmol/mol = (HbA1c % - 2,15) x 10,929 (outil indicatif, voir formule exacte)",
+          "en": "IFCC equation: mmol/mol = (HbA1c % - 2.15) x 10.929 (ratio factor ~10.929)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Cible générale Diabète Canada (normale < 6,0 %; prédiabète 6,0–6,4 %; diabète >= 6,5 %)",
+            "en": "General Diabetes Canada target (normal < 6.0%; prediabetes 6.0–6.4%; diabetes >= 6.5%)"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 7,
+          "note": {
+            "fr": "Cible individualisable (<= 6,5 % pour réduire néphropathie si faible risque d’hypoglycémie; 7,1–8,5 % chez patient fragile).",
+            "en": "Individualized target (<= 6.5% to reduce nephropathy if low hypoglycemia risk; 7.1–8.5% if frail)."
+          }
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Si HbA1c < 6,0–6,5 % sous insuline ou sulfonylurée chez un patient âgé/fragile : dépister les hypoglycémies silencieuses et envisager la déprescription.",
+          "en": "If HbA1c < 6.0–6.5% on insulin or sulfonylurea in older/frail patients: screen for occult hypoglycemia and consider de-intensification."
+        },
+        "high": {
+          "fr": "Hyperglycémie chronique sur les ~2 à 3 derniers mois (> 7,0 % au-delà de la cible usuelle; > 8,5–9,0 % contrôle nettement insuffisant).",
+          "en": "Chronic hyperglycemia over prior ~2–3 months (> 7.0% above standard target; > 8.5–9.0% markedly suboptimal control)."
+        },
+        "pharmacistRole": {
+          "fr": "Ajuster les antihyperglycémiants tous les 3 mois (ou 6 mois si stable); attention aux faux résultats en cas d’anémie, d’hémoglobinopathie ou de transfusion.",
+          "en": "Titrate antihyperglycemics every 3 months (6 months when stable); note false values with anemia, hemoglobinopathies, or transfusion."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Metformine",
+        "Sémaglutide",
+        "Empagliflozine",
+        "Gliclazide",
+        "Insuline glargine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "diabetes-canada",
+          "authority": "Diabetes Canada",
+          "title": "Clinical Practice Guidelines — Glycemic Targets and Chronic Monitoring",
+          "url": "https://guidelines.diabetes.ca/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "inesss-pmn",
+          "authority": "INESSS",
+          "title": "Protocoles médicaux nationaux et ordonnances associées — suivi biologique et cibles",
+          "url": "https://www.inesss.qc.ca/thematiques/medicaments/protocoles-medicaux-nationaux-et-ordonnances-associees.html",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "diabete-glycemie",
+      "analyteCode": "glycemie",
+      "panel": "diabete",
+      "category": "therapeutic-target",
+      "name": {
+        "fr": "Glycémie (cible préprandiale / à jeun)",
+        "en": "Blood glucose (fasting / preprandial target)"
+      },
+      "aliases": [
+        "Glycémie",
+        "Glucose",
+        "capillary glucose",
+        "glycémie capillaire"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 18.016,
+        "formula": {
+          "fr": "Multiplier mmol/L par 18,016 pour mg/dL",
+          "en": "Multiply mmol/L by 18.016 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Cible préprandiale / à jeun Diabète Canada (post-prandiale 2 h : 5,0–10,0 mmol/L)",
+            "en": "Diabetes Canada fasting/preprandial target (2h PP: 5.0–10.0 mmol/L)"
+          },
+          "sex": "any",
+          "low": 4,
+          "high": 7
+        }
+      ],
+      "criticalThresholds": {
+        "low": 2.8,
+        "high": 20,
+        "action": {
+          "fr": "Glycémie < 2,8 mmol/L (hypoglycémie sévère) ou > 20,0 mmol/L (hyperglycémie avec risque d’acidocétose/SHH) : traiter hypoglycémie immédiatement ou orienter 911 si cétones/vomissements/confusion.",
+          "en": "Glucose < 2.8 mmol/L (severe hypoglycemia) or > 20.0 mmol/L (hyperglycemia with DKA/HHS risk): treat hypoglycemia promptly or call 911 if ketones/vomiting/confusion."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hypoglycémie (< 4,0 mmol/L : seuil d’action 15 g glucides; < 3,0 mmol/L cliniquement significative).",
+          "en": "Hypoglycemia (< 4.0 mmol/L: treat with 15 g fast carbs; < 3.0 mmol/L clinically serious)."
+        },
+        "high": {
+          "fr": "Hyperglycémie : évaluer observance, maladie aiguë, apport glucidique ou titration d’insuline basale/bolus.",
+          "en": "Hyperglycemia: review adherence, intercurrent illness, carbohydrate load, or insulin titration."
+        },
+        "pharmacistRole": {
+          "fr": "Enseigner la règle des 15 g / 15 min, les jours de maladie (arrêt temporaire SADMANS dont metformine et ISGLT2) et l’ajustement sécuritaire de l’insuline.",
+          "en": "Teach the 15 g / 15 min hypoglycemia rule, sick-day SADMANS holds (including metformin and SGLT2i), and safe insulin titration."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Insuline glargine",
+        "Insuline lispro",
+        "Gliclazide",
+        "Empagliflozine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "diabetes-canada",
+          "authority": "Diabetes Canada",
+          "title": "Clinical Practice Guidelines — Glycemic Targets and Chronic Monitoring",
+          "url": "https://guidelines.diabetes.ca/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "hep-alt",
+      "analyteCode": "alt",
+      "panel": "hepatique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Alanine aminotransférase (ALT / ALAT)",
+        "en": "Alanine aminotransferase (ALT)"
+      },
+      "aliases": [
+        "ALT",
+        "ALAT",
+        "SGPT",
+        "transaminase ALT"
+      ],
+      "siUnit": "U/L",
+      "conventionalUnit": "U/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Unité SI identique (U/L)",
+          "en": "Identical unit (U/L)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (repère général / homme <= 45 U/L)",
+            "en": "Adult (general / male <= 45 U/L)"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 45
+        },
+        {
+          "population": {
+            "fr": "Adulte (femme <= 35 U/L)",
+            "en": "Adult (female <= 35 U/L)"
+          },
+          "sex": "female",
+          "low": null,
+          "high": 35
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 500,
+        "action": {
+          "fr": "Cytolyse hépatique marquée (ALT > 500 U/L ou > 3x LSN avec ictère/coagulopathie) : cesser hépatotoxiques potentiels et diriger en urgence (911 si encéphalopathie/ictère aigu sévère).",
+          "en": "Severe hepatocellular injury (ALT > 500 U/L or > 3x ULN with jaundice/coagulopathy): hold hepatotoxins and urgent referral (911 if encephalopathy/acute liver failure)."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Sans signification pathologique usuelle.",
+          "en": "No usual clinical significance."
+        },
+        "high": {
+          "fr": "Cytolyse hépatocellulaire (stéatose, hépatite virale, alcool, paracétamol/acétaminophène, statine > 3x LSN, méthotrexate, terbinafine, amoxicilline-clavulanate).",
+          "en": "Hepatocellular injury (steatosis, viral hepatitis, alcohol, acetaminophen, statin > 3x ULN, methotrexate, terbinafine, amoxicillin-clavulanate)."
+        },
+        "pharmacistRole": {
+          "fr": "Vérifier ALT de base avant terbinafine orale (onychomycose PL 67) ou méthotrexate; suspendre une statine uniquement si ALT >= 3x LSN persistante ou symptômes hépatiques.",
+          "en": "Check baseline ALT before oral terbinafine (onychomycosis PL 67) or methotrexate; hold statin only if persistent >= 3x ULN or symptomatic."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Terbinafine",
+        "Atorvastatine",
+        "Méthotrexate",
+        "Acétaminophène",
+        "Acide valproïque"
+      ],
+      "relatedProtocolIds": [
+        "pl67-onychomycose",
+        "chronic-dyslipidemie",
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "inesss-hypolipemiants",
+          "authority": "INESSS",
+          "title": "Protocole médical national — Ajustement des hypolipémiants et bilan lipidique",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypolipemiants/INESSS_PMN_hypolipemiants.pdf",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "hep-ast",
+      "analyteCode": "ast",
+      "panel": "hepatique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Aspartate aminotransférase (AST / ASAT)",
+        "en": "Aspartate aminotransferase (AST)"
+      },
+      "aliases": [
+        "AST",
+        "ASAT",
+        "SGOT"
+      ],
+      "siUnit": "U/L",
+      "conventionalUnit": "U/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Unité SI identique (U/L)",
+          "en": "Identical unit (U/L)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 35
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 500,
+        "action": {
+          "fr": "AST > 500 U/L : exclure rhabdomyolyse (vérifier CK) ou hépatite aiguë sévère; référence médicale immédiate / 911 si ictère ou instabilité.",
+          "en": "AST > 500 U/L: rule out rhabdomyolysis (check CK) or acute hepatitis; urgent medical referral / 911 if jaundiced or unstable."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Sans signification clinique habituelle.",
+          "en": "Usually not clinically significant."
+        },
+        "high": {
+          "fr": "Atteinte hépatique (ratio AST/ALT >= 2 évoquant hépatopathie alcoolique ou cirrhose) ou source musculaire/cardiaque (vérifier CK).",
+          "en": "Hepatic injury (AST:ALT >= 2 suggests alcoholic liver disease/cirrhosis) or skeletal/cardiac muscle injury (check CK)."
+        },
+        "pharmacistRole": {
+          "fr": "Toujours croiser une AST isolément élevée avec ALT et CK pour différencier toxicité hépatique vs myotoxicité sous statine.",
+          "en": "Compare isolated AST elevation against ALT and CK to separate hepatic toxicity from statin myotoxicity."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Rosuvastatine",
+        "Atorvastatine",
+        "Terbinafine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie",
+        "pl67-onychomycose"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "hep-alp",
+      "analyteCode": "alp",
+      "panel": "hepatique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Phosphatase alcaline (PAL / ALP)",
+        "en": "Alkaline phosphatase (ALP)"
+      },
+      "aliases": [
+        "PAL",
+        "ALP",
+        "phosphatase alcaline",
+        "alkaline phosphatase"
+      ],
+      "siUnit": "U/L",
+      "conventionalUnit": "U/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Unité SI identique (U/L)",
+          "en": "Identical unit (U/L)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (hors croissance pédiatrique/grossesse)",
+            "en": "Adult (non-pregnant/non-pediatric)"
+          },
+          "sex": "any",
+          "low": 35,
+          "high": 120
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hypophosphatasie, carence en zinc ou hypothyroïdie sévère (rare).",
+          "en": "Hypophosphatasia, zinc deficiency, or severe hypothyroidism (rare)."
+        },
+        "high": {
+          "fr": "Cholestase médicamenteuse ou biliaire (confirmée par GGT élevée : amoxicilline-clavulanate, œstrogènes, stéroïdes anabolisants) ou remodelage osseux (Paget, vitamine D basse).",
+          "en": "Cholestasis (confirmed by elevated GGT: amoxicillin-clavulanate, estrogens, anabolic steroids) or bone turnover (Paget disease, osteomalacia)."
+        },
+        "pharmacistRole": {
+          "fr": "Utiliser la GGT pour confirmer l’origine hépatobiliaire d’une PAL élevée et dépister une cholestase médicamenteuse.",
+          "en": "Pair with GGT to confirm hepatobiliary origin of elevated ALP and screen for drug-induced cholestasis."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Amoxicilline-clavulanate",
+        "Éthinylestradiol",
+        "Dénosumab"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "hep-ggt",
+      "analyteCode": "ggt",
+      "panel": "hepatique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Gamma-glutamyltransférase (GGT)",
+        "en": "Gamma-glutamyl transferase (GGT)"
+      },
+      "aliases": [
+        "GGT",
+        "gamma-GT"
+      ],
+      "siUnit": "U/L",
+      "conventionalUnit": "U/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Unité SI identique (U/L)",
+          "en": "Identical unit (U/L)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 55
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Sans signification clinique.",
+          "en": "No clinical significance."
+        },
+        "high": {
+          "fr": "Cholestase, consommation d’alcool ou induction enzymatique hépatique (phénytoïne, carbamazépine, phénobarbital).",
+          "en": "Cholestasis, alcohol use, or hepatic enzyme induction (phenytoin, carbamazepine, phenobarbital)."
+        },
+        "pharmacistRole": {
+          "fr": "Confirme l’origine biliaire d’une PAL élevée; interpréter avec prudence sous anticonvulsivants inducteurs.",
+          "en": "Confirms biliary origin of elevated ALP; recognize benign elevation with enzyme-inducing anticonvulsants."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Phénytoïne",
+        "Carbamazépine",
+        "Amoxicilline-clavulanate"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "hep-bilirubine",
+      "analyteCode": "bilirubine",
+      "panel": "hepatique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Bilirubine totale",
+        "en": "Total bilirubin"
+      },
+      "aliases": [
+        "Bilirubine",
+        "bilirubine totale",
+        "total bilirubin",
+        "BT"
+      ],
+      "siUnit": "umol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 0.05848,
+        "formula": {
+          "fr": "Diviser umol/L par 17,1 (multiplier par 0,05848) pour mg/dL",
+          "en": "Divide umol/L by 17.1 (multiply by 0.05848) for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 21
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 100,
+        "action": {
+          "fr": "Hyperbilirubinémie sévère (> 100 umol/L) ou ictère + ALT > 3x LSN (loi de Hy) : référence urgente / 911 si encéphalopathie ou sepsis biliaire.",
+          "en": "Severe hyperbilirubinemia (> 100 umol/L) or jaundice + ALT > 3x ULN (Hy’s law): urgent referral / 911 if encephalopathy or biliary sepsis."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Sans signification clinique.",
+          "en": "No clinical significance."
+        },
+        "high": {
+          "fr": "Ictère pré-hépatique (hémolyse, syndrome de Gilbert, atazanavir), hépatocellulaire (hépatite médicamenteuse — loi de Hy si combinée à ALT >= 3x LSN) ou cholestatique.",
+          "en": "Pre-hepatic (hemolysis, Gilbert syndrome, atazanavir), hepatocellular (DILI — Hy’s law when paired with ALT >= 3x ULN), or cholestatic jaundice."
+        },
+        "pharmacistRole": {
+          "fr": "Tout ictère ou bilirubine > 2x LSN associée à ALT >= 3x LSN impose l’arrêt immédiat du médicament suspect et une consultation médicale urgente.",
+          "en": "Jaundice or bilirubin > 2x ULN alongside ALT >= 3x ULN requires prompt discontinuation of suspect drug and urgent medical evaluation."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Atazanavir",
+        "Terbinafine",
+        "Amoxicilline-clavulanate",
+        "Isoniazide"
+      ],
+      "relatedProtocolIds": [
+        "pl67-onychomycose"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "hep-albumine",
+      "analyteCode": "albumine",
+      "panel": "hepatique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Albumine sérique",
+        "en": "Serum albumin"
+      },
+      "aliases": [
+        "Albumine",
+        "Albumin",
+        "Alb"
+      ],
+      "siUnit": "g/L",
+      "conventionalUnit": "g/dL",
+      "conversionToConventional": {
+        "factor": 0.1,
+        "formula": {
+          "fr": "Diviser g/L par 10 pour g/dL",
+          "en": "Divide g/L by 10 for g/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 35,
+          "high": 50
+        }
+      ],
+      "criticalThresholds": {
+        "low": 20,
+        "high": null,
+        "action": {
+          "fr": "Hypoalbuminémie sévère (< 20 g/L) : anasarque, syndrome néphrotique ou insuffisance hépatique grave — référer rapidement; corriger phénytoïne totale/calcium.",
+          "en": "Severe hypoalbuminemia (< 20 g/L): anasarca, nephrotic syndrome, or severe liver failure — urgent medical review; adjust phenytoin/calcium."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Malnutrition, inflammation chronique, cirrhose ou syndrome néphrotique; augmente la fraction libre de phénytoïne, acide valproïque et warfarine, et abaisse faussement le calcium total.",
+          "en": "Malnutrition, chronic inflammation, cirrhosis, or nephrotic syndrome; raises free fraction of phenytoin, valproate, warfarin, and falsely lowers total calcium."
+        },
+        "high": {
+          "fr": "Déshydratation aiguë (hémoconcentration).",
+          "en": "Acute dehydration (hemoconcentration)."
+        },
+        "pharmacistRole": {
+          "fr": "Indispensable pour ajuster la phénytoïne totale (équation de Sheiner-Tozer) et le calcium corrigé : Ca_corr = Ca_mesuré + 0,02 x (40 - Albumine g/L).",
+          "en": "Essential to correct total phenytoin (Sheiner-Tozer) and serum calcium: Ca_corr = Ca + 0.02 x (40 - Albumin g/L)."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Phénytoïne",
+        "Acide valproïque",
+        "Warfarine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chum-repertoire-lab",
+          "authority": "CHUM",
+          "title": "Centre hospitalier de l’Université de Montréal — Référence des analyses biomédicales SI",
+          "url": "https://www.chumontreal.qc.ca/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "hep-amylase",
+      "analyteCode": "amylase",
+      "panel": "hepatique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Amylase sérique",
+        "en": "Serum amylase"
+      },
+      "aliases": [
+        "Amylase",
+        "amylasémie"
+      ],
+      "siUnit": "U/L",
+      "conventionalUnit": "U/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Unité SI identique (U/L)",
+          "en": "Identical unit (U/L)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 30,
+          "high": 110
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 330,
+        "action": {
+          "fr": "Amylase >= 3x LSN (> 330 U/L) : soupçonner pancréatite aiguë — diriger vers les urgences / 911 en présence de douleur épigastrique sévère irradiant au dos.",
+          "en": "Amylase >= 3x ULN (> 330 U/L): suspect acute pancreatitis — emergency / 911 referral if severe epigastric pain radiating to back."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Insuffisance pancréatique exocrine avancée (peu spécifique).",
+          "en": "Advanced exocrine pancreatic insufficiency (nonspecific)."
+        },
+        "high": {
+          "fr": "Pancréatite aiguë (lipase plus spécifique), parotidite, macroamylasémie ou insuffisance rénale.",
+          "en": "Acute pancreatitis (lipase more specific), parotitis, macroamylasemia, or renal impairment."
+        },
+        "pharmacistRole": {
+          "fr": "En présence de douleur abdominale sévère sous agoniste GLP-1, iDPP-4, acide valproïque ou azathioprine, privilégier le dosage de la lipase et orienter sans délai.",
+          "en": "For severe abdominal pain on GLP-1 RAs, DPP-4i, valproate, or azathioprine, prefer lipase and refer promptly."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Sémaglutide",
+        "Sitagliptine",
+        "Acide valproïque",
+        "Azathioprine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "hep-lipase",
+      "analyteCode": "lipase",
+      "panel": "hepatique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Lipase sérique",
+        "en": "Serum lipase"
+      },
+      "aliases": [
+        "Lipase",
+        "lipasémie"
+      ],
+      "siUnit": "U/L",
+      "conventionalUnit": "U/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Unité SI identique (U/L)",
+          "en": "Identical unit (U/L)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 60
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 180,
+        "action": {
+          "fr": "Lipase >= 3x LSN (> 180 U/L) : critère diagnostique majeur de pancréatite aiguë — urgence / 911 et arrêt des médicaments suspects.",
+          "en": "Lipase >= 3x ULN (> 180 U/L): major acute pancreatitis threshold — emergency / 911 referral and hold suspect drugs."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Rarement significatif.",
+          "en": "Rarely clinically significant."
+        },
+        "high": {
+          "fr": "Pancréatite aiguë (marqueur plus sensible et spécifique que l’amylase), cholécystite ou insuffisance rénale sévère.",
+          "en": "Acute pancreatitis (more sensitive and specific than amylase), cholecystitis, or severe renal impairment."
+        },
+        "pharmacistRole": {
+          "fr": "Cesser agoniste GLP-1 / iDPP-4 / valproate suspect et orienter immédiatement aux urgences si douleur abdominale persistante avec vomissements.",
+          "en": "Discontinue suspect GLP-1 RA / DPP-4i / valproate and refer immediately to ED if persistent abdominal pain with vomiting."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Sémaglutide",
+        "Dulaglutide",
+        "Acide valproïque"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "hep-urate",
+      "analyteCode": "urate",
+      "panel": "hepatique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Acide urique / urate sérique",
+        "en": "Serum uric acid / urate"
+      },
+      "aliases": [
+        "Urate",
+        "acide urique",
+        "uricémie",
+        "uric acid"
+      ],
+      "siUnit": "umol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 0.01681,
+        "formula": {
+          "fr": "Diviser umol/L par 59,48 (multiplier par 0,01681) pour mg/dL",
+          "en": "Divide umol/L by 59.48 (multiply by 0.01681) for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (repère général / cible goutte < 360 umol/L)",
+            "en": "Adult (general / gout treat-to-target < 360 umol/L)"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 420,
+          "note": {
+            "fr": "En goutte chronique sous allopurinol/fébuxostat, viser < 360 umol/L (< 300 si tophi).",
+            "en": "In chronic gout on allopurinol/febuxostat, treat to < 360 umol/L (< 300 if tophaceous)."
+          }
+        },
+        {
+          "population": {
+            "fr": "Adulte (femme)",
+            "en": "Adult (female)"
+          },
+          "sex": "female",
+          "low": 140,
+          "high": 360
+        },
+        {
+          "population": {
+            "fr": "Adulte (homme)",
+            "en": "Adult (male)"
+          },
+          "sex": "male",
+          "low": 210,
+          "high": 420
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Rarement préoccupant (SIADH, surdosage hypo-uricémiant).",
+          "en": "Rarely concerning (SIADH, intensive urate-lowering)."
+        },
+        "high": {
+          "fr": "Hyperuricémie et crise de goutte : diurétiques thiazidiques/de l’anse, AAS faible dose, pyrazinamide, MRC ou purines alimentaires.",
+          "en": "Hyperuricemia and gout flares: thiazide/loop diuretics, low-dose ASA, pyrazinamide, CKD, or dietary purines."
+        },
+        "pharmacistRole": {
+          "fr": "Titrer l’allopurinol graduellement (selon DFGe/ClCr) jusqu’à < 360 umol/L en évitant les crises initiales (colchicine prophylactique); lors d’une crise aiguë, l’urate peut être faussement normal.",
+          "en": "Titrate allopurinol slowly (adjusted for renal function) to < 360 umol/L with flare prophylaxis; note urate can drop transiently during acute gout attacks."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Allopurinol",
+        "Fébuxostat",
+        "Colchicine",
+        "Hydrochlorothiazide"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chum-repertoire-lab",
+          "authority": "CHUM",
+          "title": "Centre hospitalier de l’Université de Montréal — Référence des analyses biomédicales SI",
+          "url": "https://www.chumontreal.qc.ca/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "thyroide-tsh",
+      "analyteCode": "tsh",
+      "panel": "thyroide",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Thyréostimuline (TSH)",
+        "en": "Thyroid-stimulating hormone (TSH)"
+      },
+      "aliases": [
+        "TSH",
+        "thyréostimuline",
+        "thyrotropine"
+      ],
+      "siUnit": "mUI/L",
+      "conventionalUnit": "uIU/mL",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 mUI/L = 1 uIU/mL",
+          "en": "1 mIU/L = 1 uIU/mL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (hors grossesse par trimestre)",
+            "en": "Adult (non-pregnant)"
+          },
+          "sex": "any",
+          "low": 0.4,
+          "high": 4,
+          "note": {
+            "fr": "Cible générale sous lévothyroxine : moitié inférieure ~0,5–2,5 mUI/L selon symptôme et âge (éviter suppression < 0,4 chez l’aîné).",
+            "en": "General levothyroxine target ~0.5–2.5 mIU/L tailored to age/symptoms (avoid suppression < 0.4 in older adults)."
+          }
+        }
+      ],
+      "criticalThresholds": {
+        "low": 0.05,
+        "high": 20,
+        "action": {
+          "fr": "TSH critique (< 0,05 avec thyrotoxicose/FA ou > 20 mUI/L avec hypothermie/confusion) : alerter le prescripteur rapidement; 911 si tempête thyroïdienne ou coma myxœdémateux.",
+          "en": "Critical TSH (< 0.05 with thyrotoxicosis/AF or > 20 mIU/L with hypothermia/lethargy): prompt physician alert; 911 if thyroid storm or myxedema coma signs."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hyperthyroïdie ou surdosage en lévothyroxine (risque de FA et perte osseuse), ou interférence par la biotine haute dose.",
+          "en": "Hyperthyroidism or levothyroxine over-replacement (AF and bone-loss risk), or high-dose biotin assay interference."
+        },
+        "high": {
+          "fr": "Hypothyroïdie primaire, malobservance de la lévothyroxine ou interaction d’absorption (calcium, fer, IPP, sucralfate, café pris ensemble).",
+          "en": "Primary hypothyroidism, levothyroxine non-adherence, or absorption interference (calcium, iron, PPIs, sucralfate, coffee co-administration)."
+        },
+        "pharmacistRole": {
+          "fr": "Attendre 6 à 8 semaines après un changement de dose de lévothyroxine avant de recontrôler; vérifier la prise à jeun espacée de 4 h du calcium/fer et dépister la prise de biotine (> 5 mg) avant le test.",
+          "en": "Wait 6–8 weeks after levothyroxine dose changes before rechecking; counsel empty-stomach dosing 4h apart from calcium/iron and stop high-dose biotin supplements before testing."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prise matinale idéale avant le comprimé de lévothyroxine; éviter suppléments de biotine >= 48–72 h avant prise de sang.",
+        "en": "Draw prior to morning levothyroxine dose; pause biotin supplements 48–72 h beforehand if applicable."
+      },
+      "relatedMedications": [
+        "Lévothyroxine",
+        "Méthimazole",
+        "Amiodarone",
+        "Lithium"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "inesss-pmn",
+          "authority": "INESSS",
+          "title": "Protocoles médicaux nationaux et ordonnances associées — suivi biologique et cibles",
+          "url": "https://www.inesss.qc.ca/thematiques/medicaments/protocoles-medicaux-nationaux-et-ordonnances-associees.html",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "thyroide-t4-libre",
+      "analyteCode": "t4l",
+      "panel": "thyroide",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Thyroxine libre (T4 libre / T4L)",
+        "en": "Free thyroxine (Free T4 / FT4)"
+      },
+      "aliases": [
+        "T4 libre",
+        "Free T4",
+        "T4L",
+        "FT4"
+      ],
+      "siUnit": "pmol/L",
+      "conventionalUnit": "ng/dL",
+      "conversionToConventional": {
+        "factor": 0.0777,
+        "formula": {
+          "fr": "Diviser pmol/L par 12,87 (multiplier par 0,0777) pour ng/dL",
+          "en": "Divide pmol/L by 12.87 (multiply by 0.0777) for ng/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 9,
+          "high": 23
+        }
+      ],
+      "criticalThresholds": {
+        "low": 4,
+        "high": 40,
+        "action": {
+          "fr": "T4 libre critique (< 4 ou > 40 pmol/L) : évaluation médicale urgente et 911 si signes cardiovasculaires/neurologiques aigus.",
+          "en": "Critical free T4 (< 4 or > 40 pmol/L): urgent medical evaluation and 911 if acute cardiovascular/neurologic instability."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hypothyroïdie franche (avec TSH élevée) ou hypothyroïdie centrale (avec TSH normale/basse).",
+          "en": "Overt hypothyroidism (with high TSH) or central hypothyroidism (with low/normal TSH)."
+        },
+        "high": {
+          "fr": "Hyperthyroïdie franche, thyrotoxicose factice ou pic post-prise de lévothyroxine.",
+          "en": "Overt hyperthyroidism, factitious thyrotoxicosis, or recent post-dose levothyroxine peak."
+        },
+        "pharmacistRole": {
+          "fr": "Complète la TSH lors d’initiation/titration d’antithyroïdien, d’amiodarone ou d’hypothyroïdie centrale.",
+          "en": "Supports TSH interpretation during antithyroid titration, amiodarone monitoring, or central hypothyroidism."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prélever avant la prise quotidienne de lévothyroxine pour éviter une fausse élévation post-dose.",
+        "en": "Sample before morning levothyroxine ingestion to avoid transient post-dose peak."
+      },
+      "relatedMedications": [
+        "Lévothyroxine",
+        "Méthimazole",
+        "Amiodarone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "inesss-pmn",
+          "authority": "INESSS",
+          "title": "Protocoles médicaux nationaux et ordonnances associées — suivi biologique et cibles",
+          "url": "https://www.inesss.qc.ca/thematiques/medicaments/protocoles-medicaux-nationaux-et-ordonnances-associees.html",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "autres-inr-rni",
+      "analyteCode": "inr",
+      "panel": "autres",
+      "category": "therapeutic-target",
+      "name": {
+        "fr": "Rapport normalisé international (RNI / INR)",
+        "en": "International Normalized Ratio (INR)"
+      },
+      "aliases": [
+        "INR",
+        "RNI",
+        "temps de Quick"
+      ],
+      "siUnit": "",
+      "conventionalUnit": null,
+      "conversionToConventional": null,
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Cible anticoagulothérapie standard (FA, TEV — hors valve mécanique 2,5–3,5)",
+            "en": "Standard warfarin target (AF, VTE — mechanical valves often 2.5–3.5)"
+          },
+          "sex": "any",
+          "low": 2,
+          "high": 3,
+          "note": {
+            "fr": "Sans anticoagulant, RNI physiologique ~0,8–1,2.",
+            "en": "Without anticoagulation, physiological INR is ~0.8–1.2."
+          }
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 4.5,
+        "action": {
+          "fr": "RNI > 4,5 (ou tout RNI suprathérapeutique avec hémorragie) : appliquer l’algorithme INESSS Warfarine (omettre dose / vitamine K orale selon contexte, consulter d’urgence; 911 si saignement actif, hématémèse, méléna ou déficit neurologique).",
+          "en": "INR > 4.5 (or any supratherapeutic INR with bleeding): apply INESSS Warfarin protocol (hold dose / oral vitamin K per threshold, prompt medical contact; 911 for active hemorrhage, melena, or neuro deficits)."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "RNI < 2,0 sous warfarine : risque thromboembolique (ou valeur normale si non anticoagulé).",
+          "en": "Subtherapeutic INR < 2.0 on warfarin: thrombotic risk (or normal value if unanticoagulated)."
+        },
+        "high": {
+          "fr": "Risque hémorragique accru (antibiotiques comme cotrimoxazole/métronidazole/ciprofloxacine, amiodarone, fluconazole, acétaminophène haute dose, jeûne ou maladie aiguë).",
+          "en": "Elevated bleeding risk (interacting antibiotics TMP-SMX/metronidazole/ciprofloxacin, amiodarone, fluconazole, high-dose acetaminophen, acute illness/diet drop)."
+        },
+        "pharmacistRole": {
+          "fr": "Ajuster la dose hebdomadaire de warfarine selon le PMN INESSS et recontrôler 3–5 jours après introduction d’un antibactérien/antifongique interactif.",
+          "en": "Adjust weekly warfarin dose per INESSS PMN and recheck INR 3–5 days after starting interacting antimicrobials."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Warfarine",
+        "Phytonadione (Vitamine K1)",
+        "Sulfaméthoxazole-triméthoprime",
+        "Fluconazole",
+        "Amiodarone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "inesss-warfarine",
+          "authority": "INESSS",
+          "title": "Protocole médical national — Ajustement de la warfarine selon le RNI/INR",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Anticoagulotherapie/INESSS_Protocole_medical_national_Warfarine.pdf",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "thrombosis-canada",
+          "authority": "Thrombosis Canada",
+          "title": "Clinical Guides — Anticoagulation INR and Renal Laboratory Monitoring",
+          "url": "https://thrombosiscanada.ca/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "autres-ck-cpk",
+      "analyteCode": "ck",
+      "panel": "autres",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Créatine kinase (CK / CPK)",
+        "en": "Creatine kinase (CK / CPK)"
+      },
+      "aliases": [
+        "CK",
+        "CPK",
+        "créatine kinase"
+      ],
+      "siUnit": "U/L",
+      "conventionalUnit": "U/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "Unité SI identique (U/L)",
+          "en": "Identical unit (U/L)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (au repos; peut dépasser 200 après exercice intense)",
+            "en": "Adult (resting; may exceed 200 after vigorous exercise)"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 200
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 1000,
+        "action": {
+          "fr": "CK > 1000 U/L (ou > 5–10x LSN) avec myalgies/faiblesse ou urines foncées : soupçonner rhabdomyolyse — cesser statine/colchicine/fibrate suspect et référer d’urgence (911 si oligurie/atteinte aiguë).",
+          "en": "CK > 1000 U/L (or > 5–10x ULN) with myalgia/weakness or dark urine: suspect rhabdomyolysis — hold statin/colchicine/fibrate and urgent referral (911 if oliguria)."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Masse musculaire réduite (sans intérêt pathologique).",
+          "en": "Low muscle mass (unremarkable)."
+        },
+        "high": {
+          "fr": "Myopathie aux statines, effort physique intense récent, hypothyroïdie, injection IM ou traumatisme musculaire.",
+          "en": "Statin myopathy, recent vigorous exercise, hypothyroidism, IM injection, or muscle injury."
+        },
+        "pharmacistRole": {
+          "fr": "Ne pas doser systématiquement sans symptôme sous statine; doser si myalgies symétriques inexpliquées (vérifier aussi TSH et fonction rénale).",
+          "en": "Reserve testing for unexplained symmetric muscle pain/weakness on statins; pair with TSH and creatinine if elevated."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Atorvastatine",
+        "Rosuvastatine",
+        "Simvastatine",
+        "Colchicine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie",
+        "chronic-hypothyroidie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "inesss-hypolipemiants",
+          "authority": "INESSS",
+          "title": "Protocole médical national — Ajustement des hypolipémiants et bilan lipidique",
+          "url": "https://www.inesss.qc.ca/fileadmin/doc/INESSS/Ordonnances_collectives/Hypolipemiants/INESSS_PMN_hypolipemiants.pdf",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "autres-calcium",
+      "analyteCode": "ca",
+      "panel": "autres",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Calcium sérique total (Ca)",
+        "en": "Total serum calcium (Ca)"
+      },
+      "aliases": [
+        "Calcium",
+        "Ca",
+        "calcémie"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 4.008,
+        "formula": {
+          "fr": "Multiplier mmol/L par 4,008 pour mg/dL",
+          "en": "Multiply mmol/L by 4.008 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (à corriger si albumine basse)",
+            "en": "Adult (correct if albumin is low)"
+          },
+          "sex": "any",
+          "low": 2.15,
+          "high": 2.55
+        }
+      ],
+      "criticalThresholds": {
+        "low": 1.75,
+        "high": 3,
+        "action": {
+          "fr": "Hypocalcémie (< 1,75 : tétanie, QT long) ou hypercalcémie sévère (> 3,00 mmol/L : confusion, arythmie) : orientation urgence / 911 immédiate.",
+          "en": "Severe hypocalcemia (< 1.75: tetany, QTc prolongation) or severe hypercalcemia (> 3.00 mmol/L: confusion, arrhythmia): immediate emergency / 911 referral."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hypocalcémie : dénosumab/bisphosphonate IV avec déficit en vitamine D, hypoparathyroïdie, MRC ou hypoalbuminémie factice.",
+          "en": "Hypocalcemia: denosumab/IV bisphosphonate with vitamin D deficiency, hypoparathyroidism, CKD, or factitious hypoalbuminemia."
+        },
+        "high": {
+          "fr": "Hyperparathyroïdie primaire, néoplasie, thiazides, lithium ou intoxication à la vitamine D.",
+          "en": "Primary hyperparathyroidism, malignancy, thiazides, lithium, or vitamin D toxicity."
+        },
+        "pharmacistRole": {
+          "fr": "Vérifier l’albumine (calcium corrigé) et s’assurer d’une calcémie/vitamine D normales avant injection de dénosumab.",
+          "en": "Always evaluate with serum albumin (corrected calcium) and confirm normal Ca/Vit D prior to denosumab administration."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Dénosumab",
+        "Alendronate",
+        "Carbonate de calcium",
+        "Lithium",
+        "Hydrochlorothiazide"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "autres-magnesium",
+      "analyteCode": "mg",
+      "panel": "autres",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Magnésium sérique (Mg)",
+        "en": "Serum magnesium (Mg)"
+      },
+      "aliases": [
+        "Magnésium",
+        "Mg",
+        "magnésémie"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 2.43,
+        "formula": {
+          "fr": "Multiplier mmol/L par 2,43 pour mg/dL",
+          "en": "Multiply mmol/L by 2.43 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 0.65,
+          "high": 1.05
+        }
+      ],
+      "criticalThresholds": {
+        "low": 0.45,
+        "high": 2,
+        "action": {
+          "fr": "Hypomagnésémie sévère (< 0,45 : torsades de pointes) ou hypermagnésémie (>= 2,00 mmol/L : aréflexie/dépression respiratoire) : appel 911 / urgence immédiate.",
+          "en": "Severe hypomagnesemia (< 0.45: torsades de pointes) or hypermagnesemia (>= 2.00 mmol/L: areflexia/respiratory depression): immediate emergency / 911."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hypomagnésémie : IPP au long cours (> 1 an), diurétiques de l’anse/thiazides, diarrhée chronique, amphotéricine B/cisplatine; entretient une hypokaliémie réfractaire.",
+          "en": "Hypomagnesemia: chronic PPI use (> 1 year), loop/thiazide diuretics, chronic diarrhea, amphotericin/cisplatin; causes refractory hypokalemia."
+        },
+        "high": {
+          "fr": "Insuffisance rénale associée à des laxatifs/antiacides riches en magnésium (lait de magnésie).",
+          "en": "Renal impairment combined with magnesium-containing antacids or laxatives."
+        },
+        "pharmacistRole": {
+          "fr": "Corriger le magnésium pour résoudre une hypokaliémie réfractaire ou réduire le risque de torsades de pointes; éviter les sels de Mg si DFGe < 30 mL/min.",
+          "en": "Replete magnesium when potassium remains refractory or QTc is prolonged; avoid OTC magnesium salts if eGFR < 30 mL/min."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Pantoprazole",
+        "Furosémide",
+        "Oxyde de magnésium",
+        "Digoxine"
+      ],
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "autres-vitamine-d",
+      "analyteCode": "vitd",
+      "panel": "autres",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Vitamine D totale (25-hydroxyvitamine D)",
+        "en": "25-hydroxyvitamin D (25-OH-D)"
+      },
+      "aliases": [
+        "Vitamine D",
+        "Vitamin D",
+        "25-OH-D",
+        "calcidiol"
+      ],
+      "siUnit": "nmol/L",
+      "conventionalUnit": "ng/mL",
+      "conversionToConventional": {
+        "factor": 0.4006,
+        "formula": {
+          "fr": "Diviser nmol/L par 2,496 (multiplier par 0,4006) pour ng/mL",
+          "en": "Divide nmol/L by 2.496 (multiply by 0.4006) for ng/mL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (suffisance >= 75 nmol/L; carence < 30 nmol/L; insuffisance 30–74)",
+            "en": "Adult (sufficiency >= 75 nmol/L; deficiency < 30 nmol/L)"
+          },
+          "sex": "any",
+          "low": 75,
+          "high": null
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 250,
+        "action": {
+          "fr": "Taux potentiellement toxique (> 250 nmol/L) : vérifier calcium/créatinine et suspendre fortes doses de vitamine D.",
+          "en": "Potentially toxic level (> 250 nmol/L): verify calcium/creatinine and hold high-dose vitamin D supplementation."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Ostéomalacie, risque accru d’hypocalcémie sous antirésorptifs (dénosumab, acide zolédronique), apport insuffisant l’hiver québécois ou malabsorption.",
+          "en": "Osteomalacia, hypocalcemia risk on antiresorptives (denosumab, zoledronic acid), low Quebec winter synthesis, or malabsorption."
+        },
+        "high": {
+          "fr": "Surdosage chronique en cholécalciférol (risque d’hypercalcémie et néphrolithiase).",
+          "en": "Chronic cholecalciferol excess (hypercalcemia and nephrolithiasis risk)."
+        },
+        "pharmacistRole": {
+          "fr": "Vérifier le taux avant un antirésorptif puissant et conseiller un apport quotidien adapté (800–2000 UI/j en ostéoporose, max 4000 UI/j sans suivi).",
+          "en": "Verify before potent antiresorptives and counsel standard daily cholecalciferol (800–2000 IU/day for osteoporosis; avoid > 4000 IU/day without monitoring)."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Cholécalciférol",
+        "Dénosumab",
+        "Alendronate"
+      ],
+      "relatedProtocolIds": [
+        "pl41-supplementation-vitaminique-perinatalite"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chum-repertoire-lab",
+          "authority": "CHUM",
+          "title": "Centre hospitalier de l’Université de Montréal — Référence des analyses biomédicales SI",
+          "url": "https://www.chumontreal.qc.ca/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "tdm-lithium",
+      "analyteCode": "lithium_tdm",
+      "panel": "tdm",
+      "category": "tdm-range",
+      "name": {
+        "fr": "Lithium sérique (lithémie — suivi thérapeutique)",
+        "en": "Serum lithium (TDM trough)"
+      },
+      "aliases": [
+        "Lithium",
+        "lithémie",
+        "Li+"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mEq/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 mmol/L = 1 mEq/L",
+          "en": "1 mmol/L = 1 mEq/L"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Maintien adulte (creux 12 h post-dose)",
+            "en": "Adult maintenance (12-h trough)"
+          },
+          "sex": "any",
+          "low": 0.6,
+          "high": 0.8
+        },
+        {
+          "population": {
+            "fr": "Phase aiguë / manie (creux 12 h)",
+            "en": "Acute mania (12-h trough)"
+          },
+          "sex": "any",
+          "low": 0.8,
+          "high": 1.2,
+          "note": {
+            "fr": "Chez l’aîné, privilégier 0,4–0,8 mmol/L.",
+            "en": "In older adults, prefer lower target 0.4–0.8 mmol/L."
+          }
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 1.5,
+        "action": {
+          "fr": "Lithémie toxique (> 1,5 mmol/L ; alerte clinique dès >= 1,5) : tenir la dose, dépister tremblements grossiers/ataxie/dysarthrie/vomissements, orienter d’urgence (911 si confusion ou signes neuro-toxiques), vérifier créatinine, Na et interactions (AINS, thiazides, IECA/ARA).",
+          "en": "Toxic lithium (> 1.5 mmol/L; toxicity threshold >= 1.5): hold dose, screen for coarse tremor/ataxia/dysarthria/vomiting, refer urgently (911 if neurotoxic), check SCr/Na and interactions (NSAIDs, thiazides, ACEi/ARBs)."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Risque de rechute thymique (< 0,6 mmol/L en maintien général).",
+          "en": "Mood relapse risk if subtherapeutic (< 0.6 mmol/L in maintenance)."
+        },
+        "high": {
+          "fr": "Intoxication au lithium précipitée par déshydratation, vomissements/diarrhée, baisse de Na, AINS (ibuprofène/naproxène MVL), thiazides ou IECA/ARA.",
+          "en": "Lithium toxicity precipitated by dehydration, GI fluid loss, hyponatremia, NSAIDs (OTC ibuprofen/naproxen), thiazides, or ACEi/ARBs."
+        },
+        "pharmacistRole": {
+          "fr": "Avertir fermement contre tout AINS en vente libre; exiger le prélèvement exactement 12 h après la dernière dose à l’état d’équilibre (5–7 jours après ajustement); surveiller TSH et créatinine tous les 6 mois.",
+          "en": "Counsel strictly against OTC NSAIDs; require exact 12-h trough draw at steady state (5–7 days post-change); check TSH and SCr every 6 months."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prélèvement AU CREUX exactement 12 heures (+/- 30 min) après la dernière dose du soir, avant la dose du matin (en mono-prise vespérale, 12 h post-prise).",
+        "en": "Draw strictly at 12-hour trough (+/- 30 min) after last dose prior to morning dose."
+      },
+      "relatedMedications": [
+        "Carbonate de lithium",
+        "Ibuprofène",
+        "Hydrochlorothiazide",
+        "Périndopril"
+      ],
+      "relatedProtocolIds": [
+        "pl67-douleur-legere-a-moderee",
+        "chronic-hypertension-arterielle"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "hc-dpd",
+          "authority": "Santé Canada",
+          "title": "Base de données sur les produits pharmaceutiques — monographies et suivi biologique",
+          "url": "https://health-products.canada.ca/dpd-bdpp/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "tdm-digoxine",
+      "analyteCode": "digoxine_tdm",
+      "panel": "tdm",
+      "category": "tdm-range",
+      "name": {
+        "fr": "Digoxine sérique (digoxinémie)",
+        "en": "Serum digoxin (TDM trough)"
+      },
+      "aliases": [
+        "Digoxine",
+        "Digoxin",
+        "digoxinémie"
+      ],
+      "siUnit": "nmol/L",
+      "conventionalUnit": "ng/mL",
+      "conversionToConventional": {
+        "factor": 0.7808,
+        "formula": {
+          "fr": "Diviser nmol/L par 1,2807 (multiplier par 0,7808) pour ng/mL",
+          "en": "Divide nmol/L by 1.2807 (multiply by 0.7808) for ng/mL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Insuffisance cardiaque (cible stricte 0,6–1,0 nmol/L)",
+            "en": "Heart failure (target 0.6–1.0 nmol/L)"
+          },
+          "sex": "any",
+          "low": 0.6,
+          "high": 1
+        },
+        {
+          "population": {
+            "fr": "Fibrillation auriculaire (0,6–1,3 nmol/L)",
+            "en": "Atrial fibrillation (0.6–1.3 nmol/L)"
+          },
+          "sex": "any",
+          "low": 0.6,
+          "high": 1.3
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 2.6,
+        "action": {
+          "fr": "Digoxinémie toxique (> 2,6 nmol/L ; ~2,0 ng/mL) : alerte immédiate — arythmie, bradycardie, nausées, halos visuels jaunes-verts; vérifier K+/Mg2+/créatinine et orienter d’urgence / 911.",
+          "en": "Toxic digoxin (> 2.6 nmol/L; ~2.0 ng/mL): immediate emergency / 911 if arrhythmia, bradycardia, vomiting, or xanthopsia; check K+/Mg2+/creatinine."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Contrôle insuffisant de la fréquence ventriculaire si < 0,6 nmol/L en FA.",
+          "en": "Suboptimal ventricular rate control if < 0.6 nmol/L in AF."
+        },
+        "high": {
+          "fr": "Toxicité favorisée par déclin rénal, hypokaliémie, hypomagnésémie, hypercalcémie ou inhibiteurs P-gp (amiodarone, vérapamil, clarithromycine).",
+          "en": "Toxicity worsened by declining renal function, hypokalemia, hypomagnesemia, hypercalcemia, or P-gp inhibitors (amiodarone, verapamil, clarithromycin)."
+        },
+        "pharmacistRole": {
+          "fr": "Diminuer la dose de digoxine de ~50 % lors de l’ajout d’amiodarone et toujours vérifier K+/Mg2+/ClCr; refuser tout dosage prélevé < 6–8 h après la dose (phase de distribution tissulaire faussement haute).",
+          "en": "Reduce digoxin dose ~50% when adding amiodarone, always pair with K+/Mg2+/CrCl, and discard levels drawn < 6–8 h post-dose (tissue distribution peak)."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prélever au minimum 6 à 8 heures après la prise (idéalement juste avant la dose suivante), après 7–14 jours de dose stable.",
+        "en": "Draw at least 6–8 hours post-dose (ideally trough before next dose) after 7–14 days at steady state."
+      },
+      "relatedMedications": [
+        "Digoxine",
+        "Amiodarone",
+        "Furosémide",
+        "Clarithromycine",
+        "Vérapamil"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "hc-dpd",
+          "authority": "Santé Canada",
+          "title": "Base de données sur les produits pharmaceutiques — monographies et suivi biologique",
+          "url": "https://health-products.canada.ca/dpd-bdpp/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "tdm-vancomycine",
+      "analyteCode": "vancomycine_tdm",
+      "panel": "tdm",
+      "category": "tdm-range",
+      "name": {
+        "fr": "Vancomycine sérique (creux / suivi AUC-CMI)",
+        "en": "Serum vancomycin (trough / AUC-MIC TDM)"
+      },
+      "aliases": [
+        "Vancomycine",
+        "Vancomycin",
+        "vanco",
+        "AUC/CMI"
+      ],
+      "siUnit": "mg/L",
+      "conventionalUnit": "ug/mL",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 mg/L = 1 ug/mL",
+          "en": "1 mg/L = 1 ug/mL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Creux classique (10–20 mg/L ; cible AUC/CMI 400–600 mg·h/L recommandée)",
+            "en": "Classic trough (10–20 mg/L; AUC/MIC 400–600 mg*h/L preferred)"
+          },
+          "sex": "any",
+          "low": 10,
+          "high": 20,
+          "note": {
+            "fr": "Selon ASHP/IDSA, le suivi bayésien par AUC24/CMI 400–600 (souvent creux 10–15) réduit la néphrotoxicité versus creux 15–20.",
+            "en": "Per ASHP/IDSA, AUC24/MIC 400–600 (often troughs 10–15) lowers AKI risk vs aggressive 15–20 troughs."
+          }
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 20,
+        "action": {
+          "fr": "Creux > 20 mg/L : risque majeur de néphrotoxicité (amplifié par pipéracilline-tazobactam ou aminosides) — retenir la prochaine dose, contrôler créatinine et ajuster schéma avant réadministration.",
+          "en": "Trough > 20 mg/L: high nephrotoxicity risk (amplified by piperacillin-tazobactam or aminoglycosides) — hold next dose, check SCr, and adjust regimen."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Sous-exposition (< 10 mg/L ou AUC/CMI < 400) : risque d’échec thérapeutique et de résistance sur SARM.",
+          "en": "Subtherapeutic (< 10 mg/L or AUC/MIC < 400): treatment failure and MRSA resistance risk."
+        },
+        "high": {
+          "fr": "Accumulation rénale et néphrotoxicité tubulaire (surtout si co-administration de pipéracilline-tazobactam ou déshydratation).",
+          "en": "Renal accumulation and nephrotoxicity (especially with concomitant piperacillin-tazobactam or volume depletion)."
+        },
+        "pharmacistRole": {
+          "fr": "Vérifier l’horaire exact du creux (0–30 min avant la 4e dose) et la fonction rénale avant chaque perfusion en antibiothérapie intraveineuse ambulatoire (ATIVAD).",
+          "en": "Verify exact trough timing (0–30 min before 4th dose) and serum creatinine during outpatient IV therapy (OPAT)."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prélever 0 à 30 minutes AVANT la 4e dose (ou pic + creux 1–2 h post-perfusion pour calcul d’AUC24).",
+        "en": "Draw 0–30 minutes BEFORE the 4th dose (or peak + trough for Bayesian/trapezoidal AUC24)."
+      },
+      "relatedMedications": [
+        "Vancomycine",
+        "Pipéracilline-tazobactam",
+        "Gentamicine"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "muhc-lab-ref",
+          "authority": "MUHC / CUSM",
+          "title": "McGill University Health Centre — Clinical Laboratory SI Reference Manual",
+          "url": "https://muhc.ca/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "tdm-phenytoine",
+      "analyteCode": "phenytoine_tdm",
+      "panel": "tdm",
+      "category": "tdm-range",
+      "name": {
+        "fr": "Phénytoïne sérique (totale / libre)",
+        "en": "Serum phenytoin (total / free TDM)"
+      },
+      "aliases": [
+        "Phénytoïne",
+        "Phenytoin",
+        "Dilantin"
+      ],
+      "siUnit": "umol/L",
+      "conventionalUnit": "ug/mL",
+      "conversionToConventional": {
+        "factor": 0.252,
+        "formula": {
+          "fr": "Multiplier umol/L par 0,252 pour ug/mL (40–80 umol/L = 10–20 ug/mL)",
+          "en": "Multiply umol/L by 0.252 for ug/mL (40–80 umol/L = 10–20 ug/mL)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Phénytoïne totale adulte (fraction libre cible : 4–8 umol/L)",
+            "en": "Adult total phenytoin (free target: 4–8 umol/L)"
+          },
+          "sex": "any",
+          "low": 40,
+          "high": 80,
+          "note": {
+            "fr": "Corriger selon albumine basse ou ClCr < 15 (Sheiner-Tozer) ou doser la fraction libre.",
+            "en": "Correct for low albumin or CrCl < 15 (Sheiner-Tozer) or measure free phenytoin."
+          }
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 100,
+        "action": {
+          "fr": "Phénytoïne > 100 umol/L (~25 ug/mL) : neurotoxicité dose-dépendante (nystagmus, ataxie, léthargie) en raison de la cinétique de Michaelis-Menten — suspendre et consulter d’urgence / 911 si altération de conscience.",
+          "en": "Phenytoin > 100 umol/L (~25 mcg/mL): non-linear Michaelis-Menten toxicity (nystagmus, ataxia, lethargy) — hold dose and seek urgent care / 911 if obtunded."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Risque de récidive convulsive; vérifier observance ou interaction par acide valproïque (déplacement protéique abaissant la fraction totale mais maintenant la libre active).",
+          "en": "Seizure recurrence risk; assess adherence or valproate displacement (lowers total while free fraction stays normal or elevated)."
+        },
+        "high": {
+          "fr": "Cinétique non linéaire (saturation enzymatique) : de très petites hausses de dose (< 30–50 mg) font bondir la phénytoïnémie.",
+          "en": "Zero-order saturation kinetics: small dose increases produce disproportionate serum jumps."
+        },
+        "pharmacistRole": {
+          "fr": "Ne jamais interpréter la phénytoïne totale sans l’albumine (formule de Sheiner-Tozer); demander la phénytoïne libre en présence d’acide valproïque ou d’insuffisance rénale; ajuster par petits paliers de 25–30 mg.",
+          "en": "Never interpret total phenytoin without albumin (Sheiner-Tozer); request free level with valproate or renal failure; make tiny 25–30 mg adjustments."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prélèvement au creux juste avant la dose suivante; attendre 2–4 semaines à dose modifiée en raison du T1/2 allongé à saturation.",
+        "en": "Draw trough immediately before next dose; wait 2–4 weeks after dose changes due to prolonged half-life."
+      },
+      "relatedMedications": [
+        "Phénytoïne",
+        "Acide valproïque",
+        "Warfarine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "hc-dpd",
+          "authority": "Santé Canada",
+          "title": "Base de données sur les produits pharmaceutiques — monographies et suivi biologique",
+          "url": "https://health-products.canada.ca/dpd-bdpp/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "tdm-carbamazepine",
+      "analyteCode": "carbamazepine_tdm",
+      "panel": "tdm",
+      "category": "tdm-range",
+      "name": {
+        "fr": "Carbamazépine sérique",
+        "en": "Serum carbamazepine (TDM)"
+      },
+      "aliases": [
+        "Carbamazépine",
+        "Carbamazepine",
+        "Tegretol"
+      ],
+      "siUnit": "umol/L",
+      "conventionalUnit": "ug/mL",
+      "conversionToConventional": {
+        "factor": 0.2363,
+        "formula": {
+          "fr": "Multiplier umol/L par 0,2363 pour ug/mL (17–51 umol/L = 4–12 ug/mL)",
+          "en": "Multiply umol/L by 0.2363 for ug/mL (17–51 umol/L = 4–12 ug/mL)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (creux pré-dose)",
+            "en": "Adult (pre-dose trough)"
+          },
+          "sex": "any",
+          "low": 17,
+          "high": 51
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 64,
+        "action": {
+          "fr": "Carbamazépine > 64 umol/L (~15 ug/mL) : vertiges sévères, diplopie, ataxie, troubles de conduction ou hyponatrémie — retenir la dose et consultation urgente / 911 si somnolence ou arythmie.",
+          "en": "Carbamazepine > 64 umol/L (~15 mcg/mL): severe dizziness, diplopia, ataxia, conduction block, or hyponatremia — hold and seek urgent care / 911 if obtunded."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Auto-induction enzymatique du CYP3A4 sur les 3–5 premières semaines abaissant la concentration initiale; vérifier interactions avec phénytoïne ou rifampicine.",
+          "en": "CYP3A4 auto-induction over the first 3–5 weeks reduces initial levels; verify adherence or concomitant inducers."
+        },
+        "high": {
+          "fr": "Inhibition par clarithromycine, érythromycine, fluconazole ou diltiazem/vérapamil déclenchant une toxicité aiguë du SNC.",
+          "en": "Acute CNS toxicity triggered by CYP3A4 inhibitors (clarithromycin, erythromycin, fluconazole, diltiazem, verapamil)."
+        },
+        "pharmacistRole": {
+          "fr": "Prendre en compte l’auto-induction (recontrôler à 4–6 semaines); éviter macrolides/azoles; vérifier Na+, FSC et HLA-B*1502 selon origine avant initiation.",
+          "en": "Account for auto-induction (recheck at 4–6 weeks); avoid macrolide/azole interactions; monitor Na+, CBC, and HLA-B*1502 risk where indicated."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prélèvement au creux avant la dose du matin, une fois l’auto-induction stabilisée (3–5 semaines).",
+        "en": "Draw pre-dose morning trough once CYP3A4 auto-induction stabilizes (3–5 weeks)."
+      },
+      "relatedMedications": [
+        "Carbamazépine",
+        "Clarithromycine",
+        "Diltiazem",
+        "Apixaban"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "hc-dpd",
+          "authority": "Santé Canada",
+          "title": "Base de données sur les produits pharmaceutiques — monographies et suivi biologique",
+          "url": "https://health-products.canada.ca/dpd-bdpp/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "tdm-acide-valproique",
+      "analyteCode": "acide_valproique_tdm",
+      "panel": "tdm",
+      "category": "tdm-range",
+      "name": {
+        "fr": "Acide valproïque / valproate sérique",
+        "en": "Serum valproic acid (TDM)"
+      },
+      "aliases": [
+        "Acide valproïque",
+        "Valproate",
+        "Divalproex",
+        "Depakene",
+        "Epival"
+      ],
+      "siUnit": "umol/L",
+      "conventionalUnit": "ug/mL",
+      "conversionToConventional": {
+        "factor": 0.1442,
+        "formula": {
+          "fr": "Multiplier umol/L par 0,1442 pour ug/mL (350–700 umol/L = 50–100 ug/mL)",
+          "en": "Multiply umol/L by 0.1442 for ug/mL (350–700 umol/L = 50–100 mcg/mL)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (épilepsie / trouble bipolaire ; creux)",
+            "en": "Adult (epilepsy / bipolar; trough)"
+          },
+          "sex": "any",
+          "low": 350,
+          "high": 700
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 850,
+        "action": {
+          "fr": "Valproate > 850 umol/L (~122 ug/mL) : encéphalopathie hyperammoniémique ou sédation sévère — mesurer ammoniémie/ALT/plaquettes et orienter d’urgence / 911.",
+          "en": "Valproate > 850 umol/L (~122 mcg/mL): hyperammonemic encephalopathy or severe sedation — check ammonia/ALT/platelets and urgent referral / 911."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Chute brutale et dangereuse lors de co-administration de carbapénèmes (méropénem/ertapénem réduisent le valproate de > 60–90 % en 24–48 h).",
+          "en": "Rapid, severe drop during carbapenem co-administration (meropenem/ertapenem lower valproate by > 60–90% within 24–48 h)."
+        },
+        "high": {
+          "fr": "Somnolence, tremblements, thrombopénie, hépatotoxicité et hyperammoniémie (même avec transaminases normales).",
+          "en": "Somnolence, tremor, thrombocytopenia, hepatotoxicity, and hyperammonemia (can occur with normal LFTs)."
+        },
+        "pharmacistRole": {
+          "fr": "Contre-indiquer autant que possible l’association avec carbapénèmes; surveiller FSC/plaquettes, ALT et ammoniémie si léthargie inexpliquée; avertir du risque tératogène majeur.",
+          "en": "Flag carbapenem interaction immediately; monitor CBC/platelets, ALT, and ammonia if unexplained lethargy appears; uphold pregnancy prevention counseling."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prélèvement au creux juste avant la dose suivante après >= 3–4 jours à dose stable.",
+        "en": "Draw trough immediately before next dose after >= 3–4 days at steady state."
+      },
+      "relatedMedications": [
+        "Divalproex sodique",
+        "Acide valproïque",
+        "Méropénem",
+        "Lamotrigine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-migraine"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "hc-dpd",
+          "authority": "Santé Canada",
+          "title": "Base de données sur les produits pharmaceutiques — monographies et suivi biologique",
+          "url": "https://health-products.canada.ca/dpd-bdpp/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "tdm-theophylline",
+      "analyteCode": "theophylline_tdm",
+      "panel": "tdm",
+      "category": "tdm-range",
+      "name": {
+        "fr": "Théophylline sérique",
+        "en": "Serum theophylline (TDM)"
+      },
+      "aliases": [
+        "Théophylline",
+        "Theophylline",
+        "Uniphyl"
+      ],
+      "siUnit": "umol/L",
+      "conventionalUnit": "ug/mL",
+      "conversionToConventional": {
+        "factor": 0.1802,
+        "formula": {
+          "fr": "Multiplier umol/L par 0,1802 pour ug/mL (55–110 umol/L = 10–20 ug/mL)",
+          "en": "Multiply umol/L by 0.1802 for ug/mL (55–110 umol/L = 10–20 mcg/mL)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (bronchodilatation 55–110 ; cible prudente 55–85 umol/L)",
+            "en": "Adult (55–110; conservative target 55–85 umol/L)"
+          },
+          "sex": "any",
+          "low": 55,
+          "high": 110
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 111,
+        "action": {
+          "fr": "Théophylline > 111 umol/L (> 20 ug/mL) : risque de tachyarythmies et convulsions réfractaires — suspendre immédiatement et orientation urgence / 911.",
+          "en": "Theophylline > 111 umol/L (> 20 mcg/mL): tachyarrhythmia and intractable seizure risk — hold immediately and emergency / 911 referral."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Induction du CYP1A2 par tabagisme actif ou oméprazole diminuant la concentration.",
+          "en": "CYP1A2 induction by active tobacco smoking or omeprazole lowering levels."
+        },
+        "high": {
+          "fr": "Inhibition CYP1A2 par ciprofloxacine, fluvoxamine, cimétidine ou arrêt subit du tabagisme.",
+          "en": "CYP1A2 inhibition by ciprofloxacin, fluvoxamine, cimetidine, or abrupt smoking cessation."
+        },
+        "pharmacistRole": {
+          "fr": "Diminuer la dose lors d’arrêt tabagique ou ajout de ciprofloxacine/fluvoxamine; préférer la cible prudente 55–85 umol/L dans la MPOC.",
+          "en": "Adjust dose down when stopping smoking or adding ciprofloxacin/fluvoxamine; favor conservative 55–85 umol/L target in COPD."
+        }
+      },
+      "samplingNotes": {
+        "fr": "Prélèvement au creux avant la dose (comprimés à libération prolongée : environ 8–12 h post-prise selon formulation).",
+        "en": "Trough sampling prior to dose (ER formulations ~8–12 h post-dose depending on product)."
+      },
+      "relatedMedications": [
+        "Théophylline",
+        "Ciprofloxacine",
+        "Fluvoxamine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-mpoc",
+        "chronic-asthme",
+        "pl41-cessation-tabagique"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "hc-dpd",
+          "authority": "Santé Canada",
+          "title": "Base de données sur les produits pharmaceutiques — monographies et suivi biologique",
+          "url": "https://health-products.canada.ca/dpd-bdpp/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "renal-rac-urinaire",
+      "analyteCode": "rac_urinaire",
+      "panel": "renal",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Ratio albumine/créatinine urinaire (RAC / uACR)",
+        "en": "Urine albumin-to-creatinine ratio (uACR)"
+      },
+      "aliases": [
+        "RAC",
+        "uACR",
+        "ACR",
+        "microalbuminurie",
+        "ratio albumine/créatinine"
+      ],
+      "siUnit": "mg/mmol",
+      "conventionalUnit": "mg/g",
+      "conversionToConventional": {
+        "factor": 8.84,
+        "formula": {
+          "fr": "Multiplier mg/mmol par 8,84 pour mg/g (3,0 mg/mmol ~ 26,5 mg/g)",
+          "en": "Multiply mg/mmol by 8.84 for mg/g (3.0 mg/mmol ~ 26.5 mg/g)"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Normal KDIGO A1 (< 3,0 mg/mmol ; dépistage diabétique < 2,0 mg/mmol)",
+            "en": "KDIGO A1 normal (< 3.0 mg/mmol; diabetes screen < 2.0 mg/mmol)"
+          },
+          "sex": "any",
+          "low": 0,
+          "high": 2.9,
+          "note": {
+            "fr": "Albuminurie A2 modérée : 3–30 mg/mmol; A3 sévère : > 30 mg/mmol (confirmer sur 2 de 3 prélèvements sur 3 mois).",
+            "en": "Moderate albuminuria A2: 3–30 mg/mmol; severe A3: > 30 mg/mmol (confirm 2 of 3 samples over 3 months)."
+          }
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Absence d’albuminurie pathologique.",
+          "en": "No pathological albuminuria."
+        },
+        "high": {
+          "fr": "Néphropathie diabétique ou hypertensive (indication prioritaire d’IECA/ARA, ISGLT2 et finérénone selon KDIGO); faux positif transitoire si IVU, fièvre ou exercice.",
+          "en": "Diabetic or hypertensive kidney disease (key indication for ACEi/ARB, SGLT2i, finerenone per KDIGO); transient false positive from UTI, fever, or exercise."
+        },
+        "pharmacistRole": {
+          "fr": "Repérer l’albuminurie persistante >= 2,0–3,0 mg/mmol en diabète/HTA pour recommander un blocage du SRAA et un ISGLT2 néphroprotecteur.",
+          "en": "Identify persistent albuminuria >= 2.0–3.0 mg/mmol in diabetes/HTN to support nephroprotective RAAS blockade and SGLT2i."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Empagliflozine",
+        "Dapagliflozine",
+        "Périndopril",
+        "Finérénone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-hypertension-arterielle"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "kdigo-ckd",
+          "authority": "KDIGO",
+          "title": "Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+          "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "diabetes-canada",
+          "authority": "Diabetes Canada",
+          "title": "Clinical Practice Guidelines — Glycemic Targets and Chronic Monitoring",
+          "url": "https://guidelines.diabetes.ca/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "renal-bicarbonate",
+      "analyteCode": "bicarbonate",
+      "panel": "renal",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Bicarbonate sérique / CO2 total (HCO3-)",
+        "en": "Serum bicarbonate / total CO2 (HCO3-)"
+      },
+      "aliases": [
+        "Bicarbonate",
+        "HCO3",
+        "CO2 total",
+        "bicarbonatémie"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mEq/L",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 mmol/L = 1 mEq/L",
+          "en": "1 mmol/L = 1 mEq/L"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 22,
+          "high": 29
+        }
+      ],
+      "criticalThresholds": {
+        "low": 15,
+        "high": 40,
+        "action": {
+          "fr": "Acidose métabolique sévère (HCO3- < 15 : acidocétose euglycémique sous ISGLT2, acidose lactique sous metformine) ou alcalose sévère (> 40 mmol/L) : 911 / urgence immédiate.",
+          "en": "Severe metabolic acidosis (HCO3- < 15: euglycemic DKA on SGLT2i, lactic acidosis on metformin) or severe alkalosis (> 40 mmol/L): immediate emergency / 911."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Acidose métabolique (acidocétose euglycémique sous canagliflozine/empagliflozine/dapagliflozine, MRC avancée, topiramate, acétazolamide, diarrhée).",
+          "en": "Metabolic acidosis (euglycemic DKA on SGLT2i, advanced CKD, topiramate, acetazolamide, diarrhea)."
+        },
+        "high": {
+          "fr": "Alcalose métabolique (vomissements, diurétiques) ou rétention chronique de CO2 (MPOC sévère).",
+          "en": "Metabolic alkalosis (vomiting, diuretics) or chronic hypercapnic compensation (severe COPD)."
+        },
+        "pharmacistRole": {
+          "fr": "Penser à l’acidocétose euglycémique si nausées/dyspnée/bicarbonate bas sous ISGLT2 même avec une glycémie < 14 mmol/L; vérifier prise SADMANS.",
+          "en": "Suspect euglycemic DKA if nausea/dyspnea/low bicarbonate occurs on SGLT2i even when glucose is < 14 mmol/L."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Empagliflozine",
+        "Metformine",
+        "Topiramate",
+        "Acétazolamide"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-mpoc"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "diabetes-canada",
+          "authority": "Diabetes Canada",
+          "title": "Clinical Practice Guidelines — Glycemic Targets and Chronic Monitoring",
+          "url": "https://guidelines.diabetes.ca/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "renal-phosphate",
+      "analyteCode": "phosphate",
+      "panel": "renal",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Phosphate / phosphore inorganique sérique",
+        "en": "Serum phosphate / inorganic phosphorus"
+      },
+      "aliases": [
+        "Phosphate",
+        "Phosphore",
+        "PO4",
+        "phosphatémie"
+      ],
+      "siUnit": "mmol/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 3.097,
+        "formula": {
+          "fr": "Multiplier mmol/L par 3,097 pour mg/dL",
+          "en": "Multiply mmol/L by 3.097 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 0.8,
+          "high": 1.45
+        }
+      ],
+      "criticalThresholds": {
+        "low": 0.4,
+        "high": 2.5,
+        "action": {
+          "fr": "Hypophosphatémie sévère (< 0,40 : faiblesse musculaire, hémolyse, syndrome de renutrition) ou hyperphosphatémie extrême (> 2,50 mmol/L) : évaluation médicale urgente.",
+          "en": "Severe hypophosphatemia (< 0.40: weakness, hemolysis, refeeding syndrome) or extreme hyperphosphatemia (> 2.50 mmol/L): urgent medical evaluation."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Hypophosphatémie : carboxymaltose ferrique/dérisomaltose ferrique IV, ténofovir disoproxil (tubulopathie), antiacides à l’aluminium/sucralfate, syndrome de renutrition ou hyperparathyroïdie.",
+          "en": "Hypophosphatemia: IV ferric carboxymaltose, TDF tubular wasting, aluminum antacids/sucralfate, refeeding, or hyperparathyroidism."
+        },
+        "high": {
+          "fr": "Hyperphosphatémie : MRC stades G4–G5, hypoparathyroïdie, syndrome de lyse tumorale ou lavement au phosphate de sodium (Fleet).",
+          "en": "Hyperphosphatemia: CKD stages G4–G5, hypoparathyroidism, tumor lysis, or sodium phosphate enema use."
+        },
+        "pharmacistRole": {
+          "fr": "Contre-indiquer les laxatifs/lavements au phosphate oral/rectal en insuffisance rénale ou chez l’aîné; surveiller le phosphate sous TDF ou chélateurs du phosphore.",
+          "en": "Avoid sodium phosphate enemas/laxatives in CKD or frail elderly; monitor phosphate on TDF or phosphate binders."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Ténofovir disoproxil",
+        "Sévélamer",
+        "Carbonate de calcium",
+        "Sucralfate"
+      ],
+      "relatedProtocolIds": [
+        "pl67-prophylaxie-pre-exposition-vih",
+        "pl31-vih-post-exposition"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "kdigo-ckd",
+          "authority": "KDIGO",
+          "title": "Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+          "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "cardio-crp",
+      "analyteCode": "crp",
+      "panel": "coagulation-cardio",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Protéine C-réactive (CRP)",
+        "en": "C-reactive protein (CRP)"
+      },
+      "aliases": [
+        "CRP",
+        "protéine C-réactive",
+        "hs-CRP"
+      ],
+      "siUnit": "mg/L",
+      "conventionalUnit": "mg/dL",
+      "conversionToConventional": {
+        "factor": 0.1,
+        "formula": {
+          "fr": "Diviser mg/L par 10 pour mg/dL",
+          "en": "Divide mg/L by 10 for mg/dL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte (standard inflammatoire < 5,0 mg/L)",
+            "en": "Adult (standard inflammatory < 5.0 mg/L)"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 5
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 100,
+        "action": {
+          "fr": "CRP > 100 mg/L : inflammation ou infection bactérienne sévère probable (ex. pneumonie, pyélonéphrite, sepsis) — évaluation médicale rapide / 911 si signes de choc ou détresse.",
+          "en": "CRP > 100 mg/L: marked acute inflammation or bacterial infection (e.g., pneumonia, pyelonephritis, sepsis) — urgent medical review / 911 if shock or respiratory distress."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Absence d’inflammation systémique active.",
+          "en": "Absence of active systemic inflammation."
+        },
+        "high": {
+          "fr": "Infection bactérienne, poussée inflammatoire (MICI, polyarthrite), nécrose tissulaire ou traumatisme; élève faussement la ferritine.",
+          "en": "Bacterial infection, inflammatory flare (IBD, RA), tissue injury; confounds serum ferritin interpretation."
+        },
+        "pharmacistRole": {
+          "fr": "Toujours tenir compte d’une CRP élevée lors de l’interprétation de la ferritine (la carence en fer reste possible jusqu’à ferritine < 100 ug/L en contexte inflammatoire).",
+          "en": "Adjust ferritin interpretation when CRP is elevated (iron deficiency may still be present with ferritin up to 100 ug/L)."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Prednisone",
+        "Méthotrexate",
+        "Infliximab"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "cardio-nt-probnp",
+      "analyteCode": "nt_probnp",
+      "panel": "coagulation-cardio",
+      "category": "reference-interval",
+      "name": {
+        "fr": "NT-proBNP (peptide natriurétique)",
+        "en": "NT-proBNP (N-terminal pro-B-type natriuretic peptide)"
+      },
+      "aliases": [
+        "NT-proBNP",
+        "proBNP",
+        "peptide natriurétique"
+      ],
+      "siUnit": "ng/L",
+      "conventionalUnit": "pg/mL",
+      "conversionToConventional": {
+        "factor": 1,
+        "formula": {
+          "fr": "1 ng/L = 1 pg/mL",
+          "en": "1 ng/L = 1 pg/mL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte — exclusion insuffisance cardiaque non aiguë (< 125 ng/L ; aiguë < 300 ng/L)",
+            "en": "Adult — non-acute heart failure rule-out (< 125 ng/L; acute < 300 ng/L)"
+          },
+          "sex": "any",
+          "low": null,
+          "high": 125,
+          "note": {
+            "fr": "Les seuils décisionnels d’inclusion aiguë montent avec l’âge (> 450 si < 50 ans, > 900 si 50–75 ans, > 1800 si > 75 ans) et la MRC; le sacubitril/valsartan préserve sa valeur pronostique (préférer NT-proBNP au BNP sous Entresto).",
+            "en": "Acute rule-in cutoffs rise with age (> 450 if < 50y, > 900 if 50–75y, > 1800 if > 75y) and CKD; unlike BNP, NT-proBNP remains reliable during sacubitril/valsartan therapy."
+          }
+        }
+      ],
+      "criticalThresholds": {
+        "low": null,
+        "high": 1800,
+        "action": {
+          "fr": "NT-proBNP > 1800 ng/L : surcharge cardiaque/décompensation probable — évaluer dyspnée au repos/orthopnée/œdème pulmonaire et appeler le 911 si détresse respiratoire.",
+          "en": "NT-proBNP > 1800 ng/L: likely cardiac decompensation — check rest dyspnea/orthopnea/pulmonary edema and call 911 for respiratory distress."
+        }
+      },
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Rend l’insuffisance cardiaque décompensée peu probable (faux négatif possible en obésité marquée).",
+          "en": "Makes decompensated heart failure unlikely (note lower baseline values in severe obesity)."
+        },
+        "high": {
+          "fr": "Insuffisance cardiaque, fibrillation auriculaire, insuffisance rénale, âge avancé ou embolie pulmonaire.",
+          "en": "Heart failure, atrial fibrillation, CKD, advanced age, or pulmonary embolism."
+        },
+        "pharmacistRole": {
+          "fr": "Se rappeler que le sacubitril/valsartan élève le BNP mais PAS le NT-proBNP; vérifier adhésion aux 4 piliers de l’ICFEr et rétention hydrique.",
+          "en": "Remember sacubitril/valsartan increases BNP via neprilysin inhibition but does NOT artifactually raise NT-proBNP."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Sacubitril-valsartan",
+        "Furosémide",
+        "Empagliflozine",
+        "Bisoprolol",
+        "Spironolactone"
+      ],
+      "relatedProtocolIds": [],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "fer-folate",
+      "analyteCode": "folate",
+      "panel": "ferrique",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Folate sérique (acide folique)",
+        "en": "Serum folate (folic acid)"
+      },
+      "aliases": [
+        "Folate",
+        "acide folique",
+        "vitamine B9",
+        "folic acid"
+      ],
+      "siUnit": "nmol/L",
+      "conventionalUnit": "ng/mL",
+      "conversionToConventional": {
+        "factor": 0.4414,
+        "formula": {
+          "fr": "Diviser nmol/L par 2,266 (multiplier par 0,4414) pour ng/mL",
+          "en": "Divide nmol/L by 2.266 (multiply by 0.4414) for ng/mL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 10,
+          "high": null
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Carence en folates : alcoolisme, malabsorption, méthotrexate, phénytoïne, carbamazépine, valproate ou grossesse sans supplément.",
+          "en": "Folate deficiency: alcohol use disorder, malabsorption, methotrexate, phenytoin, carbamazepine, valproate, or unsupplemented pregnancy."
+        },
+        "high": {
+          "fr": "Supplémentation récente (sans toxicité directe, mais un excès d’acide folique peut masquer l’anémie d’une carence en B12 pendant que les lésions neurologiques progressent).",
+          "en": "Recent supplementation (non-toxic directly, yet excess folic acid can mask B12 anemia while neurological damage progresses)."
+        },
+        "pharmacistRole": {
+          "fr": "Toujours vérifier la vitamine B12 avant d’amorcer un supplément d’acide folique pour anémie macrocytaire; assurer une supplémentation >= 0,4 mg/j (ou 5 mg/j si haut risque) en périconception.",
+          "en": "Always check vitamin B12 before treating macrocytic anemia with folic acid; counsel prenatal supplementation (>= 0.4 mg/day or higher per risk)."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Acide folique",
+        "Méthotrexate",
+        "Phénytoïne",
+        "Vitamine B12"
+      ],
+      "relatedProtocolIds": [
+        "pl41-supplementation-vitaminique-perinatalite"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "thyroide-t3-libre",
+      "analyteCode": "t3l",
+      "panel": "thyroide",
+      "category": "reference-interval",
+      "name": {
+        "fr": "Triiodothyronine libre (T3 libre / T3L)",
+        "en": "Free triiodothyronine (Free T3 / FT3)"
+      },
+      "aliases": [
+        "T3 libre",
+        "Free T3",
+        "T3L",
+        "FT3"
+      ],
+      "siUnit": "pmol/L",
+      "conventionalUnit": "pg/mL",
+      "conversionToConventional": {
+        "factor": 0.651,
+        "formula": {
+          "fr": "Diviser pmol/L par 1,536 (multiplier par 0,651) pour pg/mL",
+          "en": "Divide pmol/L by 1.536 (multiply by 0.651) for pg/mL"
+        }
+      },
+      "referenceRanges": [
+        {
+          "population": {
+            "fr": "Adulte",
+            "en": "Adult"
+          },
+          "sex": "any",
+          "low": 3.1,
+          "high": 6.8
+        }
+      ],
+      "criticalThresholds": null,
+      "clinicalSignificance": {
+        "low": {
+          "fr": "Syndrome de basse T3 en maladie aiguë non thyroïdienne, ou hypothyroïdie avancée.",
+          "en": "Low T3 syndrome during non-thyroidal critical illness, or advanced hypothyroidism."
+        },
+        "high": {
+          "fr": "Hyperthyroïdie à T3 (lorsque TSH supprimée et T4L normale) ou surdosage en liothyronine (T3).",
+          "en": "T3 toxicosis (suppressed TSH with normal FT4) or liothyronine excess."
+        },
+        "pharmacistRole": {
+          "fr": "Inutile en dépistage de routine de l’hypothyroïdie (privilégier la TSH seule); réservé au bilan d’hyperthyroïdie ou de prise de liothyronine.",
+          "en": "Not needed for routine hypothyroidism screening (TSH preferred); reserved for hyperthyroidism evaluation or liothyronine monitoring."
+        }
+      },
+      "samplingNotes": null,
+      "relatedMedications": [
+        "Méthimazole",
+        "Liothyronine",
+        "Lévothyroxine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "retrievedAt": "2026-12-14",
+      "ttlDays": 180,
+      "citations": [
+        {
+          "id": "chu-quebec-labo",
+          "authority": "CHU de Québec-Université Laval",
+          "title": "Analyses de laboratoire — Manuel de prélèvement et valeurs SI de référence (Québec)",
+          "url": "https://www.chudequebec.ca/professionnels-de-la-sante/laboratoires/analyses-de-laboratoire.aspx",
+          "publishedDate": "2026-12-14"
+        },
+        {
+          "id": "opq-pratique",
+          "authority": "OPQ",
+          "title": "Ordre des pharmaciens du Québec — Pratique professionnelle, Loi 31 et Loi 67 (analyses de laboratoire)",
+          "url": "https://www.opq.org/pratique-professionnelle/",
+          "publishedDate": "2026-12-14"
+        }
+      ]
+    }
+  ]
+}

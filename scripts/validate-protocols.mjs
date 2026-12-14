@@ -11,6 +11,9 @@ import { validateDrugReferenceCatalog } from '../clinical/shared/drug-references
 import { validateTravelDestinationCatalog } from '../clinical/shared/travel-destinations.mjs';
 import { validatePiqVaccineCatalog } from '../clinical/shared/piq-vaccines.mjs';
 import { validatePracticeNotesPack } from '../clinical/shared/practice-notes.mjs';
+import { validateLabIntervalCatalog } from '../clinical/shared/lab-intervals.mjs';
+import { validateSafetyAlertCatalog } from '../clinical/shared/safety-alerts.mjs';
+import { validateSourceRegistry } from '../clinical/shared/source-registry.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -27,8 +30,11 @@ export function validateAllProtocols({ root = ROOT } = {}) {
   const travelDestDir = path.join(root, 'protocols', 'travel-destinations');
   const piqVacDir = path.join(root, 'protocols', 'piq-vaccines');
   const practiceNotesDir = path.join(root, 'protocols', 'practice-notes');
+  const labIntervalsDir = path.join(root, 'protocols', 'lab-intervals');
+  const safetyAlertsDir = path.join(root, 'protocols', 'safety-alerts');
+  const sourceRegistryPath = path.join(root, 'protocols', 'sources', 'registry.json');
   const ramqPath = path.join(root, 'protocols', 'ramq-codes.json');
-  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, travelDestinationDocs: 0, piqVaccineDocs: 0, practiceNotePacks: 0, ramqCodes: 0, errors: [] };
+  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, travelDestinationDocs: 0, piqVaccineDocs: 0, practiceNotePacks: 0, labIntervalDocs: 0, safetyAlertDocs: 0, sourceRegistryEntries: 0, ramqCodes: 0, errors: [] };
 
   if (fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir).filter((f) => f.endsWith('.json')).sort();
@@ -201,6 +207,44 @@ export function validateAllProtocols({ root = ROOT } = {}) {
     }
   }
 
+  if (fs.existsSync(labIntervalsDir)) {
+    const files = fs.readdirSync(labIntervalsDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.labIntervalDocs += 1;
+      const full = path.join(labIntervalsDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validateLabIntervalCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/lab-intervals/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/lab-intervals/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(safetyAlertsDir)) {
+    const files = fs.readdirSync(safetyAlertsDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.safetyAlertDocs += 1;
+      const full = path.join(safetyAlertsDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validateSafetyAlertCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/safety-alerts/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/safety-alerts/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
   if (fs.existsSync(ramqPath)) {
     try {
       const parsed = JSON.parse(fs.readFileSync(ramqPath, 'utf8'));
@@ -217,6 +261,24 @@ export function validateAllProtocols({ root = ROOT } = {}) {
   } else {
     report.ok = false;
     report.errors.push({ file: 'protocols/ramq-codes.json', errors: ['Missing RAMQ catalog'] });
+  }
+
+  if (fs.existsSync(sourceRegistryPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(sourceRegistryPath, 'utf8'));
+      const res = validateSourceRegistry(parsed);
+      report.sourceRegistryEntries = Array.isArray(parsed.sources) ? parsed.sources.length : 0;
+      if (!res.ok) {
+        report.ok = false;
+        report.errors.push({ file: 'protocols/sources/registry.json', errors: res.errors });
+      }
+    } catch (err) {
+      report.ok = false;
+      report.errors.push({ file: 'protocols/sources/registry.json', errors: [err.message] });
+    }
+  } else {
+    report.ok = false;
+    report.errors.push({ file: 'protocols/sources/registry.json', errors: ['Missing source registry'] });
   }
 
   return report;

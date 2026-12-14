@@ -36,6 +36,8 @@ export function collectCitationUrls({ root = ROOT, includeCatalog = true } = {})
   const drugRefDir = path.join(root, 'protocols', 'drug-references');
   const travelDestDir = path.join(root, 'protocols', 'travel-destinations');
   const piqVacDir = path.join(root, 'protocols', 'piq-vaccines');
+  const labIntervalsDir = path.join(root, 'protocols', 'lab-intervals');
+  const safetyAlertsDir = path.join(root, 'protocols', 'safety-alerts');
 
   if (fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir).filter((f) => f.endsWith('.json')).sort();
@@ -128,6 +130,33 @@ export function collectCitationUrls({ root = ROOT, includeCatalog = true } = {})
           addCitationSource(byUrl, cit?.url, `piqvaccine:${catId}/${vacId}#${citId}`);
         }
       }
+    }
+  }
+
+  if (fs.existsSync(labIntervalsDir)) {
+    const files = fs.readdirSync(labIntervalsDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(labIntervalsDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-lab-intervals-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      for (const entry of catalog.intervals ?? []) {
+        const intId = typeof entry?.id === 'string' && entry.id.trim() ? entry.id.trim() : 'interval';
+        for (const cit of entry.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `labinterval:${catId}/${intId}#${citId}`);
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(safetyAlertsDir)) {
+    const files = fs.readdirSync(safetyAlertsDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(safetyAlertsDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-safety-alerts-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      addCitationSource(byUrl, catalog?.provenance?.sourceUrl, `safetyalerts:${catId}#source`);
+      addCitationSource(byUrl, catalog?.licence?.url, `safetyalerts:${catId}#licence`);
     }
   }
 

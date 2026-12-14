@@ -206,11 +206,11 @@ test('OAuth 2.1 + PKCE + DCR + one-time invite flow, live role updates, pause/re
     assert.ok(tokJson.refresh_token.startsWith('phs_ort_'));
     assert.equal(tokJson.scope, 'mcp:read');
 
-    // Reader token sees exact 28 read tools (0 write tools)
+    // Reader token sees exact 30 read tools (0 write tools)
     const readerTools = await rpc(base, tokJson.access_token, 'tools/list');
     assert.equal(readerTools.status, 200);
     const toolNames = readerTools.parsed.result.tools.map((t) => t.name);
-    assert.equal(toolNames.length, 28);
+    assert.equal(toolNames.length, 30);
     assert.equal(toolNames.includes('submit_practice_note_draft'), false);
 
     // 6. Hot-reload on-the-fly permission upgrade WITHOUT server restart
@@ -440,7 +440,7 @@ test('resolvePublicBaseUrl ignores non-loopback IP Host headers and preserves ca
   );
 });
 
-test('admin role unlocks all 34 read, contributor staging, and curator/owner tools live without server restart', async () => {
+test('admin role unlocks all 36 read, contributor staging, and curator/owner tools live without server restart', async () => {
   const dir = makeTempDir();
   const authStorePath = path.join(dir, 'mcp-auth.json');
   const submissionsPath = path.join(dir, 'mcp-submissions.json');
@@ -451,7 +451,7 @@ test('admin role unlocks all 34 read, contributor staging, and curator/owner too
     const adminTok = store.createPersonalToken({ label: 'workstation-admin', role: 'reader' });
     const before = await rpc(base, adminTok.token, 'tools/list');
     assert.equal(before.status, 200);
-    assert.equal(before.parsed.result.tools.length, 28);
+    assert.equal(before.parsed.result.tools.length, 30);
 
     // Upgrade live to admin
     store.setGrantRole(adminTok.grant.id, 'admin');
@@ -459,7 +459,7 @@ test('admin role unlocks all 34 read, contributor staging, and curator/owner too
     const after = await rpc(base, adminTok.token, 'tools/list');
     assert.equal(after.status, 200);
     const toolNames = after.parsed.result.tools.map((t) => t.name);
-    assert.equal(toolNames.length, 34);
+    assert.equal(toolNames.length, 36);
     for (const expected of [
       'stage_source',
       'list_pending_submissions',
@@ -589,7 +589,7 @@ test('admin role unlocks all 34 read, contributor staging, and curator/owner too
     const oauthInfo = JSON.parse((await rpc(base, oauthTok.access_token, 'tools/call', { name: 'graph_info', arguments: {} })).parsed.result.content[0].text);
     assert.equal(oauthInfo.role, 'admin');
     assert.equal(oauthInfo.access, 'admin-curator');
-    assert.equal(oauthInfo.tools.length, 34);
+    assert.equal(oauthInfo.tools.length, 36);
   } finally {
     await stopServer(server);
     fs.rmSync(dir, { recursive: true, force: true });
