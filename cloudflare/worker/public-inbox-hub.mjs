@@ -73,6 +73,11 @@ export class PublicInboxHub {
   }
 
   async webSocketClose(socket, code, reason) {
-    try { socket.close(code, reason); } catch { /* already closed */ }
+    const safeCode = (Number.isInteger(code) && (code === 1000 || (code >= 3000 && code <= 4999))) ? code : 1000;
+    try { socket.close(safeCode, typeof reason === 'string' ? reason.slice(0, 120) : ''); } catch { /* already closed */ }
+  }
+
+  async webSocketError(socket) {
+    try { socket.close(1011, 'ws-error'); } catch { /* already closed */ }
   }
 }

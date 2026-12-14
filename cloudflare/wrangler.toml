@@ -32,7 +32,7 @@ tag = "v2"
 new_sqlite_classes = ["PublicInboxHub"]
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["*/15 * * * *"]
 
 [vars]
 PUBLIC_ORIGIN = "https://pharmasoins.ca"
@@ -95,7 +95,7 @@ tag = "v2"
 new_sqlite_classes = ["PublicInboxHub"]
 
 [env.preview.triggers]
-crons = ["*/5 * * * *"]
+crons = ["0 * * * *"]
 
 [env.preview.vars]
 PUBLIC_ORIGIN = "https://preview.pharmasoins.ca"

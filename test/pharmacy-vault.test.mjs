@@ -12,7 +12,7 @@ import * as clinicalMetrics from '../clinical/shared/clinical-metrics.mjs';
 import * as vaccDomain from '../clinical/shared/vaccination-domain.mjs';
 import { standaloneDefinition } from '../clinical/consultation/handoff-definition.mjs';
 import { createSharedMemoryStore, MemoryVaultAdapter, LanVaultAdapter, PublicInboxClient, RemoteCloudAdapter, HybridMirrorAdapter } from '../site/vault-adapters.js';
-import { createMemoryRemoteVaultStore, handleRemoteVaultRequest } from '../cloudflare/worker/remote-vault-core.mjs';
+import { createMemoryRemoteVaultStore, handleRemoteVaultRequest, resetRemoteVaultMaintenanceClocks } from '../cloudflare/worker/remote-vault-core.mjs';
 import { resetPagesRateLimits } from '../cloudflare/worker/pages-guard.mjs';
 import { PharmacyVault, LEGACY_SUIVIS_SOURCE, parseLegacyReclamacieSuivis } from '../site/pharmacy-vault.js';
 import { buildPages, CSP, TABLEAU_CSP } from '../scripts/build-pages.mjs';
@@ -2501,7 +2501,7 @@ test('PublicInboxClient.connect exchanges a 60s ticket (never raw session token)
   }
   assert.equal(vault._inboxSocketFailures, 3);
 
-  // 4th attempt fires 'open' -> resets failure counter and enforces 5-minute safety-net poll cooldown.
+  // 4th attempt fires 'open' -> resets failure counter and enforces 10-minute safety-net poll cooldown.
   vault.connectInboxSocketIfAvailable({ WebSocketImpl: FakeInboxSocket });
   const openSock = await waitForSocket(sockets.length + 1);
   assert.ok(openSock);
@@ -2516,13 +2516,13 @@ test('PublicInboxClient.connect exchanges a 60s ticket (never raw session token)
     polls += 1;
     return origList(opts);
   };
-  vault._lastPublicInboxPollAt = Date.now() - 60_000;
+  vault._lastPublicInboxPollAt = Date.now() - 540_000;
   await vault.syncNow({ background: true });
-  assert.equal(polls, 0, 'open socket keeps polling at 5-minute safety-net cadence');
+  assert.equal(polls, 0, 'open socket keeps polling at 10-minute safety-net cadence');
 
-  vault._lastPublicInboxPollAt = Date.now() - 301_000;
+  vault._lastPublicInboxPollAt = Date.now() - 601_000;
   await vault.syncNow({ background: true });
-  assert.equal(polls, 1, 'safety-net poll still runs every 5 minutes even when socket stays open');
+  assert.equal(polls, 1, 'safety-net poll still runs every 10 minutes even when socket stays open');
 
   vault.lock('done');
   assert.equal(openSock.closed, true);
@@ -3440,5 +3440,420 @@ test('QR access code inputs in remise.html and tableau.html accommodate full mul
     assert.match(tag, /\bautocapitalize="none"/i, `${label} sets autocapitalize="none"`);
     assert.match(tag, /\bspellcheck="false"/i, `${label} sets spellcheck="false"`);
     assert.match(tag, /\bautocorrect="off"/i, `${label} sets autocorrect="off"`);
+  }
+});
+
+test('hidden-tab VaultTabLeader keeps WebSocket connected when hidden, yields to visible tab, and avoids wakeup forceCloud', async () => {
+  const storageMap = new Map();
+  const hadStorage = Object.hasOwn(globalThis, 'localStorage');
+  const prevStorage = globalThis.localStorage;
+  const hadChannel = Object.hasOwn(globalThis, 'BroadcastChannel');
+  const prevChannel = globalThis.BroadcastChannel;
+  const hadDocument = Object.hasOwn(globalThis, 'document');
+  const prevDocument = globalThis.document;
+  const channels = [];
+  const docListeners = new Map();
+  let mockHidden = true;
+
+  class MockBroadcastChannel {
+    constructor(name) { this.name = name; this.onmessage = null; channels.push(this); }
+    postMessage(data) {
+      for (const ch of channels) {
+        if (ch !== this && ch.name === this.name) ch.onmessage?.({ data });
+      }
+    }
+    close() {
+      const idx = channels.indexOf(this);
+      if (idx >= 0) channels.splice(idx, 1);
+    }
+  }
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
+      setItem: (k, v) => { storageMap.set(k, String(v)); },
+      removeItem: (k) => { storageMap.delete(k); },
+    },
+  });
+  Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: MockBroadcastChannel });
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: {
+      get hidden() { return mockHidden; },
+      addEventListener: (t, fn) => {
+        if (!docListeners.has(t)) docListeners.set(t, []);
+        docListeners.get(t).push(fn);
+      },
+      removeEventListener: (t, fn) => {
+        const list = docListeners.get(t);
+        if (list) docListeners.set(t, list.filter((f) => f !== fn));
+      },
+    },
+  });
+
+  const sockets = [];
+  class FakeWs {
+    constructor(url, protocols) {
+      this.url = url;
+      this.protocols = protocols;
+      this.closeArgs = null;
+      this.listeners = new Map();
+      sockets.push(this);
+    }
+    addEventListener(name, fn) {
+      if (!this.listeners.has(name)) this.listeners.set(name, []);
+      this.listeners.get(name).push(fn);
+    }
+    emit(name, ev = {}) {
+      for (const fn of this.listeners.get(name) ?? []) fn(ev);
+    }
+    send() {}
+    close(code, reason) {
+      this.closeArgs = [code, reason];
+      this.emit('close', {});
+    }
+  }
+
+  let vault = null;
+  let visibleTab = null;
+  try {
+    const store = createSharedMemoryStore();
+    const adapter = new MemoryVaultAdapter(store, 'HiddenWS');
+    let inboxPolls = 0;
+    const inboxClient = {
+      async connect(_authOpts, { onEvent }) {
+        const s = new FakeWs('wss://example.test/socket', ['ps-inbox', '1700000000000.0123456789abcdef.0']);
+        s._onEvent = onEvent;
+        return s;
+      },
+      async listMessages() {
+        inboxPolls += 1;
+        return [];
+      },
+      async deleteFile() { return true; },
+    };
+    const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+    ({ vault } = await PharmacyVault.create({
+      adapter,
+      pharmacy: { name: 'Pharmacie Hidden WS' },
+      passphrase: 'passphrase-secrete-1234',
+      iterations: 310_000,
+      modules,
+      publicInboxClient: inboxClient,
+      idleTimeoutMs: 0,
+    }));
+
+    vault.startSyncLoop(60_000);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(vault._isCloudLeader(), true, 'single hidden tab retains cloud leadership');
+    assert.equal(sockets.length, 1);
+    const sock1 = sockets[0];
+    vault._lastPublicInboxPollAt = Date.now();
+    sock1.emit('open');
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(vault._inboxSocketOpen, true, 'hidden leader connects hibernating WS');
+    assert.equal(inboxPolls, 0, 'socket.open within 5s does not double-poll listMessages');
+
+    // Staying hidden does not close the WS on visibilitychange, and push event still syncs immediately.
+    for (const fn of docListeners.get('visibilitychange') ?? []) fn();
+    assert.equal(vault._inboxSocketOpen, true, 'hidden visibilitychange preserves open WS');
+    sock1._onEvent?.({ type: 'inbox', submissionId: 'sub1' });
+    await new Promise((r) => setTimeout(r, 25));
+    assert.equal(inboxPolls, 1, 'hidden leader processes WS inbox push immediately');
+
+    // Switching back to visible with open WS & recent poll skips redundant forceCloud poll.
+    mockHidden = false;
+    vault._lastPublicInboxPollAt = Date.now();
+    vault._lastWakeupSyncAt = 0;
+    const pollsBeforeWake = inboxPolls;
+    for (const fn of docListeners.get('visibilitychange') ?? []) fn();
+    await new Promise((r) => setTimeout(r, 25));
+    assert.equal(inboxPolls, pollsBeforeWake, 'visible wakeup skips forceCloud when WS stayed open');
+
+    // Going hidden again, then having a visible tab claim the lease preempts the hidden leader via leader-claimed (code 1000).
+    mockHidden = true;
+    for (const fn of docListeners.get('visibilitychange') ?? []) fn();
+    storageMap.set(
+      `ps_vault_leader_${vault.meta.vaultId}`,
+      JSON.stringify({ tabId: 'visible-tab-2', hidden: false, expiresAt: Date.now() + 25_000 }),
+    );
+    visibleTab = new MockBroadcastChannel('pharmasoins-vault-sync');
+    visibleTab.postMessage({ type: 'leader-claimed', vaultId: vault.meta.vaultId, tabId: 'visible-tab-2' });
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(vault._inboxSocketOpen, false, 'preempted hidden leader closes WS cleanly');
+    assert.equal(sock1.closeArgs?.[0], 1000, 'WS closed with valid close code 1000');
+  } finally {
+    vault?.lock('done');
+    visibleTab?.close?.();
+    if (hadStorage) Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: prevStorage });
+    else delete globalThis.localStorage;
+    if (hadChannel) Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, writable: true, value: prevChannel });
+    else delete globalThis.BroadcastChannel;
+    if (hadDocument) Object.defineProperty(globalThis, 'document', { configurable: true, writable: true, value: prevDocument });
+    else delete globalThis.document;
+  }
+});
+
+test('RemoteCloudAdapter syncNow gates remote reads via mirrorMs and manifest signature cache', async () => {
+  const remoteStore = createSharedMemoryStore();
+  const backing = new MemoryVaultAdapter(remoteStore, 'Backing');
+  const calls = [];
+  let updatedAt = 1000;
+  let eventFiles = [];
+
+  const remoteAdapter = {
+    kind: 'remote',
+    label: 'Remote Test',
+    async reconnect() { return true; },
+    async readMeta() { return backing.readMeta(); },
+    async writeMeta(m) { return backing.writeMeta(m); },
+    async readManifest() {
+      calls.push('manifest');
+      return { ok: true, updatedAt, hasSnapshot: Boolean(await backing.readLatestSnapshot()), eventCount: eventFiles.length, inboxCount: 0 };
+    },
+    async readLatestSnapshot() { calls.push('snapshot'); return backing.readLatestSnapshot(); },
+    async writeLatestSnapshot(s) { return backing.writeLatestSnapshot(s); },
+    async listEventFiles(m) { calls.push('listEvents'); eventFiles = await backing.listEventFiles(m); return eventFiles; },
+    async readEventFile(p) { calls.push('readEvent'); return backing.readEventFile(p); },
+    async writeEventFile(p, o) { return backing.writeEventFile(p, o); },
+    async listInboxFiles() { calls.push('listInbox'); return []; },
+    async readInboxFile() { return null; },
+    async writeInboxFile() {},
+    async deleteInboxFile() {},
+  };
+
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+  const { vault } = await PharmacyVault.create({
+    adapter: remoteAdapter,
+    pharmacy: { name: 'Pharmacie Remote Manifest' },
+    passphrase: 'passphrase-secrete-1234',
+    iterations: 310_000,
+    modules,
+    idleTimeoutMs: 0,
+  });
+
+  calls.length = 0;
+  await vault.syncNow({ initial: true });
+  assert.deepEqual(calls, ['manifest', 'snapshot', 'listEvents', 'listInbox']);
+
+  // Background poll inside mirrorMs (30s) -> 0 network calls.
+  calls.length = 0;
+  await vault.syncNow({ background: true });
+  assert.deepEqual(calls, [], 'remote background poll within mirrorMs makes zero calls');
+
+  // Past mirrorMs with unchanged manifest -> 1 manifest call only, zero snapshot/events/inbox reads.
+  vault._remoteLastCheckAt = Date.now() - 40_000;
+  calls.length = 0;
+  await vault.syncNow({ background: true });
+  assert.deepEqual(calls, ['manifest'], 'unchanged manifest skips snapshot, events, and inbox');
+
+  // Remote change bumps manifest signature -> pulls events normally.
+  const otherSnap = vault.exportPlainState();
+  const sealedOther = await vaultCrypto.sealEvent(vault.vmk, vault.meta.vaultId, {
+    id: 'evtremote1', ts: Date.now() + 50, deviceId: 'dev2', type: 'openingHours.save', entityId: null, payload: { openingHours: otherSnap.openingHours },
+  });
+  const month = new Date().toISOString().slice(0, 7);
+  await backing.writeEventFile(`${month}/000000000001000_dev2_evtremote1.enc`, sealedOther);
+  updatedAt = 2000;
+  eventFiles = [`${month}/000000000001000_dev2_evtremote1.enc`];
+  vault._remoteLastCheckAt = Date.now() - 40_000;
+  calls.length = 0;
+  await vault.syncNow({ background: true });
+  assert.equal(calls.includes('manifest'), true);
+  assert.equal(calls.includes('readEvent'), true);
+  assert.equal(vault.seenEventIds.has('evtremote1'), true);
+  vault.lock('done');
+});
+
+test('HybridMirrorAdapter syncNow honors manifest cache on forceCloud and skips syncMirror on publicInboxOnly', async () => {
+  const localAdapter = new MemoryVaultAdapter(createSharedMemoryStore(), 'Local');
+  const remoteBase = new MemoryVaultAdapter(createSharedMemoryStore(), 'Remote');
+  const calls = [];
+  const remoteAdapter = {
+    kind: 'remote',
+    async readManifest() { calls.push('manifest'); return { ok: true, updatedAt: 1000, hasSnapshot: false, eventCount: 0, inboxCount: 0 }; },
+    async readMeta() { calls.push('readMeta'); return remoteBase.readMeta(); },
+    async writeMeta(m) { calls.push('writeMeta'); return remoteBase.writeMeta(m); },
+    async listEventFiles(m) { calls.push('listEvents'); return remoteBase.listEventFiles(m); },
+    async readEventFile(p) { return remoteBase.readEventFile(p); },
+    async writeEventFile(p, o) { return remoteBase.writeEventFile(p, o); },
+    async readLatestSnapshot() { calls.push('snapshot'); return remoteBase.readLatestSnapshot(); },
+    async writeLatestSnapshot(o) { return remoteBase.writeLatestSnapshot(o); },
+    async listInboxFiles() { calls.push('listInbox'); return remoteBase.listInboxFiles(); },
+    async readInboxFile(n) { return remoteBase.readInboxFile(n); },
+    async deleteInboxFile(n) { return remoteBase.deleteInboxFile(n); },
+  };
+  const hybrid = new HybridMirrorAdapter({ localAdapter, remoteAdapter });
+  let publicPolls = 0;
+  const fakeInbox = {
+    async listMessages() { publicPolls += 1; return []; },
+    async deleteFile() { return true; },
+  };
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+  const { vault } = await PharmacyVault.create({
+    adapter: hybrid,
+    pharmacy: { name: 'Pharmacie Hybrid Cache' },
+    passphrase: 'passphrase-secrete-1234',
+    iterations: 310_000,
+    modules,
+    publicInboxClient: fakeInbox,
+    idleTimeoutMs: 0,
+  });
+
+  await vault.syncNow({ initial: true });
+  calls.length = 0;
+  publicPolls = 0;
+
+  // forceCloud without forceFullMirror hits readManifest immediately and honors unchanged signature cache.
+  await vault.syncNow({ forceCloud: true });
+  assert.deepEqual(calls, ['manifest'], 'forceCloud honors unchanged manifest signature without full mirror');
+  assert.equal(publicPolls, 1);
+
+  // publicInboxOnly (WS push) skips syncMirror completely and only checks publicInbox.
+  calls.length = 0;
+  publicPolls = 0;
+  await vault.syncNow({ forceCloud: true, publicInboxOnly: true });
+  assert.deepEqual(calls, [], 'publicInboxOnly skips syncMirror');
+  assert.equal(publicPolls, 1);
+
+  // forceFullMirror explicitly bypasses unchanged signature cache.
+  calls.length = 0;
+  await vault.syncNow({ forceCloud: true, forceFullMirror: true });
+  assert.equal(calls.includes('listEvents'), true, 'forceFullMirror forces full reconciliation');
+  vault.lock('done');
+});
+
+test('suivi.js pauses interval when hidden, adapts poll interval on backoff, and supports ETag 304', async () => {
+  const suiviSource = await fs.readFile(new URL('../site/suivi.js', import.meta.url), 'utf8');
+  const followupCopySource = await fs.readFile(new URL('../site/consultation-followup-copy.js', import.meta.url), 'utf8');
+  const handoffCopySource = await fs.readFile(new URL('../site/handoff-copy.js', import.meta.url), 'utf8');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'suivi-backoff-'));
+
+  const makeEl = (tag = 'div', id = '') => ({
+    tagName: tag.toUpperCase(),
+    id,
+    hidden: false,
+    textContent: '',
+    dataset: {},
+    children: [],
+    listeners: new Map(),
+    append(...items) { for (const i of items) this.children.push(i); },
+    replaceChildren(...items) { this.children = [...items]; },
+    addEventListener(type, fn) {
+      if (!this.listeners.has(type)) this.listeners.set(type, []);
+      this.listeners.get(type).push(fn);
+    },
+  });
+
+  const prevGlobals = {
+    document: globalThis.document,
+    location: globalThis.location,
+    fetch: globalThis.fetch,
+    setInterval: globalThis.setInterval,
+    clearInterval: globalThis.clearInterval,
+  };
+
+  try {
+    await fs.writeFile(path.join(dir, 'vault-crypto.mjs'), await fs.readFile(new URL('../clinical/shared/vault-crypto.mjs', import.meta.url), 'utf8'));
+    await fs.writeFile(path.join(dir, 'handoff-copy.js'), handoffCopySource);
+    await fs.writeFile(
+      path.join(dir, 'consultation-followup-copy.js'),
+      followupCopySource.replace("from '/handoff-copy.js';", "from './handoff-copy.js';"),
+    );
+    const rewritten = suiviSource
+      .replace("from '/consultation-followup-copy.js';", "from './consultation-followup-copy.js';")
+      .replace("import('/relay/v1/vault-crypto.js')", "import('./vault-crypto.mjs')");
+
+    const ids = [
+      'suivi-title', 'suivi-progress-title', 'suivi-new-request', 'suivi-refresh', 'suivi-subtitle',
+      'suivi-card', 'suivi-status', 'suivi-progress', 'suivi-updated', 'suivi-appointment',
+      'suivi-summary', 'suivi-summary-block', 'suivi-summary-title', 'suivi-summary-act',
+      'suivi-summary-text', 'suivi-summary-copy', 'suivi-summary-print', 'suivi-summary-status',
+      'suivi-followups-block', 'suivi-followups-title', 'suivi-followups-list', 'suivi-error',
+    ];
+    const nodes = new Map(ids.map((id) => [id, makeEl('div', id)]));
+    const docListeners = new Map();
+    let hiddenFlag = false;
+    let activeInterval = null;
+    const intervals = [];
+    const seenIfNoneMatch = [];
+    let fetchCount = 0;
+
+    const sid = 'ab'.repeat(16);
+    const mb = `pub-${'ef'.repeat(16)}`;
+    const key = vaultCrypto.createPublicStatusKey();
+    const auth = await vaultCrypto.publicStatusAuth(key);
+    const sealed = await vaultCrypto.sealPublicStatus(key, sid, {
+      state: 'callback',
+      workflowSteps: { patient_form: true, tech_confirmed: true },
+      interventionSummary: null,
+      followUps: [],
+    });
+
+    globalThis.document = {
+      get hidden() { return hiddenFlag; },
+      documentElement: { lang: 'fr' },
+      getElementById: (id) => nodes.get(id) ?? null,
+      createElement: (tagName) => makeEl(tagName),
+      addEventListener: (t, fn) => {
+        if (!docListeners.has(t)) docListeners.set(t, []);
+        docListeners.get(t).push(fn);
+      },
+    };
+    globalThis.location = { hash: `#mb=${mb}&sid=${sid}&k=${key}&a=${auth}&pn=Pharmacie&l=fr` };
+    globalThis.setInterval = (fn, ms) => {
+      activeInterval = { fn, ms };
+      intervals.push(ms);
+      return intervals.length;
+    };
+    globalThis.clearInterval = () => {
+      activeInterval = null;
+    };
+    globalThis.fetch = async (_url, init = {}) => {
+      fetchCount += 1;
+      seenIfNoneMatch.push(init?.headers?.['if-none-match'] || null);
+      if (seenIfNoneMatch.at(-1) === '"ps-1000"') {
+        return { ok: false, status: 304, headers: new Headers({ etag: '"ps-1000"' }) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers({ etag: '"ps-1000"' }),
+        json: async () => ({ ok: true, envelope: sealed, updatedAt: 1000 }),
+      };
+    };
+
+    const modPath = path.join(dir, 'suivi-backoff.mjs');
+    await fs.writeFile(modPath, rewritten);
+    await import(pathToFileURL(modPath).href);
+    await new Promise((r) => setTimeout(r, 30));
+
+    assert.equal(intervals[0], 15_000, 'starts at 15s polling');
+    assert.ok(activeInterval);
+
+    // 2nd poll sends ETag and receives 304 without re-decrypting error.
+    await activeInterval.fn();
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(seenIfNoneMatch[1], '"ps-1000"');
+
+    // Hiding tab clears interval completely.
+    hiddenFlag = true;
+    for (const fn of docListeners.get('visibilitychange') ?? []) fn();
+    assert.equal(activeInterval, null, 'hidden tab pauses polling interval');
+
+    // Returning to tab resumes interval and polls immediately.
+    hiddenFlag = false;
+    const beforeReturn = fetchCount;
+    for (const fn of docListeners.get('visibilitychange') ?? []) fn();
+    await new Promise((r) => setTimeout(r, 20));
+    assert.ok(activeInterval !== null, 'visible tab resumes polling interval');
+    assert.equal(fetchCount, beforeReturn + 1, 'visible tab triggers immediate status refresh');
+  } finally {
+    globalThis.document = prevGlobals.document;
+    globalThis.location = prevGlobals.location;
+    globalThis.fetch = prevGlobals.fetch;
+    globalThis.setInterval = prevGlobals.setInterval;
+    globalThis.clearInterval = prevGlobals.clearInterval;
+    await fs.rm(dir, { recursive: true, force: true });
   }
 });

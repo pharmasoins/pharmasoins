@@ -9,7 +9,7 @@ preview_urls = false
 enabled = false
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["0 */6 * * *"]
 
 [vars]
 CONSULTATION_MODE = "off"

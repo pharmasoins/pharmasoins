@@ -74,10 +74,42 @@ const valid = /^pub-[a-f0-9]{32}$/.test(mailboxId)
   && HEX64.test(statusAuth);
 
 let timer = null;
+let currentIntervalMs = 0;
+let pollingActive = false;
 let inFlight = false;
 let cryptoModule = null;
 let doneGracePolls = 0;
 let expired = false;
+let lastStatusSig = null;
+let lastStatusChangedAt = Date.now();
+let lastEtag = '';
+
+function nextStatusPollDelayMs(unchangedMs) {
+  if (unchangedMs >= 3_600_000) return 120_000;
+  if (unchangedMs >= 900_000) return 60_000;
+  if (unchangedMs >= 180_000) return 30_000;
+  return 15_000;
+}
+
+function ensurePollTimer() {
+  const hidden = typeof document !== 'undefined' && Boolean(document.hidden);
+  if (!pollingActive || expired || hidden) {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+    currentIntervalMs = 0;
+    return;
+  }
+  const nextMs = nextStatusPollDelayMs(Math.max(0, Date.now() - lastStatusChangedAt));
+  if (timer !== null && currentIntervalMs === nextMs) return;
+  if (timer !== null) clearInterval(timer);
+  currentIntervalMs = nextMs;
+  timer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    void poll();
+  }, nextMs);
+}
 
 function showError(message) {
   const error = $('suivi-error');
@@ -209,7 +241,9 @@ function renderStatus(data) {
 }
 
 function stopPolling() {
-  if (timer) clearInterval(timer);
+  pollingActive = false;
+  currentIntervalMs = 0;
+  if (timer !== null) clearInterval(timer);
   timer = null;
 }
 
@@ -233,16 +267,27 @@ async function poll() {
   inFlight = true;
   try {
     const url = `/api/remote-vault/public-inbox/status/${mailboxId}/${submissionId}?auth=${statusAuth}`;
-    const response = await fetch(url, { cache: 'no-store' });
+    const response = await fetch(url, {
+      cache: 'no-store',
+      ...(lastEtag ? { headers: { 'if-none-match': lastEtag } } : {}),
+    });
+    if (response.status === 304) return;
     if (response.status === 404) {
       showExpired();
       return;
     }
     if (!response.ok) return;
+    const etag = response.headers?.get?.('etag');
+    if (etag) lastEtag = etag;
     const payload = await response.json().catch(() => null);
     if (!payload?.ok) return;
     if (payload.pending || !payload.envelope) {
       doneGracePolls = 0;
+      const pendingSig = 'pending';
+      if (lastStatusSig !== pendingSig) {
+        lastStatusSig = pendingSig;
+        lastStatusChangedAt = Date.now();
+      }
       renderStatus({ state: 'received', workflowSteps: { patient_form: true } });
       return;
     }
@@ -258,6 +303,18 @@ async function poll() {
       return;
     }
     showError('');
+    const nextSig = JSON.stringify([
+      opened.state ?? null,
+      opened.workflowSteps ?? null,
+      opened.caseCode ?? null,
+      opened.appointmentAt ?? null,
+      opened.interventionSummary?.text ?? null,
+      Array.isArray(opened.followUps) ? opened.followUps.length : 0,
+    ]);
+    if (lastStatusSig !== nextSig) {
+      lastStatusSig = nextSig;
+      lastStatusChangedAt = Date.now();
+    }
     renderStatus(opened);
     const summaryReady = Boolean(typeof opened.interventionSummary?.text === 'string' && opened.interventionSummary.text.trim());
     if (TERMINAL.has(opened.state)) {
@@ -274,10 +331,16 @@ async function poll() {
     // Keep the last rendered status; the next poll retries.
   } finally {
     inFlight = false;
+    ensurePollTimer();
   }
 }
 
-$('suivi-refresh')?.addEventListener('click', () => { if (!expired) void poll(); });
+$('suivi-refresh')?.addEventListener('click', () => {
+  if (!expired) {
+    lastStatusChangedAt = Date.now();
+    void poll();
+  }
+});
 $('suivi-summary-copy')?.addEventListener('click', async () => {
   const value = $('suivi-summary-text')?.textContent?.trim() ?? '';
   const status = $('suivi-summary-status');
@@ -299,9 +362,16 @@ if (!valid) {
     : 'Ce lien de suivi est incomplet ou invalide. Ouvrez le lien de votre reçu.');
   stopPolling();
 } else {
+  pollingActive = true;
+  lastStatusChangedAt = Date.now();
+  ensurePollTimer();
   void poll();
-  timer = setInterval(() => { void poll(); }, 15_000);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !expired && timer !== null) void poll();
+    if (typeof document !== 'undefined' && document.hidden) {
+      ensurePollTimer();
+    } else if (!expired && pollingActive) {
+      ensurePollTimer();
+      void poll();
+    }
   });
 }

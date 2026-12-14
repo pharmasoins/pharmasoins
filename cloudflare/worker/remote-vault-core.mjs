@@ -5,6 +5,7 @@
 
 import { sendRemoteAccessCodeEmail, emailConfigured } from './consultation-email.mjs';
 import {
+  API_SECURITY_HEADERS,
   apiJson,
   clientIpFromRequest,
   describeRateLimitBackend,
@@ -14,6 +15,7 @@ import {
   releaseDurableRateLimit,
   takeDurableRateLimit,
   takeDurableRateLimits,
+  takeRateLimit,
 } from './pages-guard.mjs';
 import { USAGE_METRICS, recordUsageActor, recordUsageCount } from './usage-metrics.mjs';
 
@@ -35,9 +37,46 @@ const SESSION_TTL_MS = 12 * 60 * 60_000;
 const PUBLIC_INBOX_TTL_MS = 24 * 60 * 60_000;
 const PUBLIC_STATUS_TTL_MS = 30 * 24 * 60 * 60_000;
 const PUBLIC_INBOX_CHALLENGE_TTL_MS = 60_000;
-const PUBLIC_INBOX_SESSION_TTL_MS = 2 * 60 * 60_000;
+const PUBLIC_INBOX_SESSION_TTL_MS = 12 * 60 * 60_000;
 const PUBLIC_INBOX_WS_TICKET_TTL_MS = 60_000;
 const PUBLIC_INBOX_MAX_PENDING = 100;
+const STORE_PRUNE_INTERVAL_MS = 6 * 60 * 60_000;
+const STATUS_PURGE_INTERVAL_MS = 60 * 60_000;
+const MAX_TRACKED_PURGE_MAILBOXES = 1024;
+const VALID_BLOB_PREFIX_RE = /^[A-Za-z0-9:.-]+\/?$/;
+
+let lastStorePruneAt = 0;
+const lastStatusPurgeByMailbox = new Map();
+
+export function resetRemoteVaultMaintenanceClocks() {
+  lastStorePruneAt = 0;
+  lastStatusPurgeByMailbox.clear();
+}
+
+function normalizeBlobPrefixes(keyPrefixes) {
+  if (!Array.isArray(keyPrefixes) || keyPrefixes.length === 0) return null;
+  const clean = [];
+  for (const raw of keyPrefixes) {
+    const p = String(raw ?? '').trim();
+    if (p && VALID_BLOB_PREFIX_RE.test(p) && !clean.includes(p)) {
+      clean.push(p);
+      if (clean.length >= 12) break;
+    }
+  }
+  return clean.length > 0 ? clean : null;
+}
+
+function nextBlobPrefix(prefix) {
+  return prefix.slice(0, -1) + String.fromCharCode(prefix.charCodeAt(prefix.length - 1) + 1);
+}
+
+function maybeScheduleStorePrune(store, now, waitUntil) {
+  if (typeof store?.pruneExpired !== 'function') return;
+  if (now - lastStorePruneAt < STORE_PRUNE_INTERVAL_MS) return;
+  lastStorePruneAt = now;
+  const task = Promise.resolve(store.pruneExpired({ now })).catch(() => null);
+  if (typeof waitUntil === 'function') waitUntil(task);
+}
 const LOGIN_LOCKOUT_MS = 15 * 60_000;
 const LOGIN_MAX_FAILURES = 5;
 const SERVER_PBKDF2_ITERATIONS = 100_000;
@@ -451,10 +490,12 @@ export function createMemoryRemoteVaultStore() {
       const row = blobs.get(blobCompositeKey(vaultId, blobKey));
       return row ? structuredClone(row) : null;
     },
-    async listBlobs({ vaultId, kind, includePayload = false }) {
+    async listBlobs({ vaultId, kind, includePayload = false, keyPrefixes = null }) {
+      const prefixes = normalizeBlobPrefixes(keyPrefixes);
       const out = [];
       for (const row of blobs.values()) {
         if (row.vaultId === vaultId && (!kind || row.kind === kind)) {
+          if (prefixes && !prefixes.some((p) => row.blobKey.startsWith(p))) continue;
           out.push(includePayload
             ? { blobKey: row.blobKey, kind: row.kind, updatedAt: row.updatedAt, payload: row.payload }
             : { blobKey: row.blobKey, kind: row.kind, updatedAt: row.updatedAt });
@@ -462,6 +503,24 @@ export function createMemoryRemoteVaultStore() {
       }
       out.sort((a, b) => a.blobKey.localeCompare(b.blobKey));
       return out;
+    },
+    async getManifestSummary({ vaultId }) {
+      let updatedAt = 0;
+      let hasSnapshot = false;
+      let eventCount = 0;
+      let inboxCount = 0;
+      for (const row of blobs.values()) {
+        if (row.vaultId !== vaultId) continue;
+        if (row.updatedAt > updatedAt) updatedAt = row.updatedAt;
+        if (row.kind === 'snapshot') hasSnapshot = true;
+        else if (row.kind === 'event') eventCount += 1;
+        else if (row.kind === 'inbox') inboxCount += 1;
+      }
+      return { updatedAt, hasSnapshot, eventCount, inboxCount };
+    },
+    async pruneExpired({ now = Date.now() } = {}) {
+      for (const [id, ch] of challenges) if (ch.expiresAt <= now) challenges.delete(id);
+      for (const [id, s] of sessions) if (s.expiresAt <= now) sessions.delete(id);
     },
     async deleteBlob({ vaultId, blobKey }) {
       blobs.delete(blobCompositeKey(vaultId, blobKey));
@@ -650,10 +709,12 @@ export function createFsRemoteVaultStore(dir, deps = {}) {
         return null;
       }
     },
-    async listBlobs({ vaultId, kind, includePayload = false }) {
+    async listBlobs({ vaultId, kind, includePayload = false, keyPrefixes = null }) {
       const vaultDir = path.join(blobsRoot, vaultId);
+      const prefixes = normalizeBlobPrefixes(keyPrefixes);
       const out = [];
       const addIfExists = (blobKey, k, file) => {
+        if (prefixes && !prefixes.some((p) => blobKey.startsWith(p))) return;
         if (fs.existsSync(file)) {
           let updatedAt = 0;
           let payload = null;
@@ -739,6 +800,31 @@ export function createFsRemoteVaultStore(dir, deps = {}) {
     async deleteBlob({ vaultId, blobKey }) {
       const target = resolveBlobFile(vaultId, blobKey);
       try { fs.unlinkSync(target); } catch { /* ignore */ }
+    },
+    async getManifestSummary({ vaultId }) {
+      const rows = await this.listBlobs({ vaultId });
+      let updatedAt = 0;
+      let hasSnapshot = false;
+      let eventCount = 0;
+      let inboxCount = 0;
+      for (const row of rows) {
+        if (row.updatedAt > updatedAt) updatedAt = row.updatedAt;
+        if (row.kind === 'snapshot') hasSnapshot = true;
+        else if (row.kind === 'event') eventCount += 1;
+        else if (row.kind === 'inbox') inboxCount += 1;
+      }
+      return { updatedAt, hasSnapshot, eventCount, inboxCount };
+    },
+    async pruneExpired({ now = Date.now() } = {}) {
+      const state = readState();
+      let dirty = false;
+      for (const [id, ch] of Object.entries(state.challenges)) {
+        if (Number(ch?.expiresAt ?? 0) <= now) { delete state.challenges[id]; dirty = true; }
+      }
+      for (const [id, s] of Object.entries(state.sessions)) {
+        if (Number(s?.expiresAt ?? 0) <= now) { delete state.sessions[id]; dirty = true; }
+      }
+      if (dirty) writeState(state);
     },
     async deleteVaultAccountAndAllBlobs(vaultId) {
       const state = readState();
@@ -902,18 +988,60 @@ export function createD1RemoteVaultStore(db, r2Bucket = null) {
       }
       return { blobKey: row.blob_key, kind: row.kind, payload, updatedAt: Number(row.updated_at ?? 0) };
     },
-    async listBlobs({ vaultId, kind, includePayload = false }) {
+    async listBlobs({ vaultId, kind, includePayload = false, keyPrefixes = null }) {
       const cols = includePayload ? 'blob_key, kind, payload, updated_at' : 'blob_key, kind, updated_at';
-      const stmt = kind
-        ? db.prepare(`SELECT ${cols} FROM remote_vault_blobs WHERE vault_id = ? AND kind = ? ORDER BY blob_key ASC`)
-          .bind(vaultId, kind)
-        : db.prepare(`SELECT ${cols} FROM remote_vault_blobs WHERE vault_id = ? ORDER BY blob_key ASC`)
-          .bind(vaultId);
+      const prefixes = normalizeBlobPrefixes(keyPrefixes);
+      let stmt;
+      if (prefixes) {
+        const clauses = prefixes.map(() => '(blob_key >= ? AND blob_key < ?)').join(' OR ');
+        const rangeBinds = [];
+        for (const p of prefixes) rangeBinds.push(p, nextBlobPrefix(p));
+        const binds = [vaultId, ...(kind ? [kind] : []), ...rangeBinds];
+        const kindSql = kind ? 'AND kind = ? ' : '';
+        stmt = db.prepare(
+          `SELECT ${cols} FROM remote_vault_blobs WHERE vault_id = ? ${kindSql}AND (${clauses}) ORDER BY blob_key ASC`,
+        ).bind(...binds);
+      } else {
+        stmt = kind
+          ? db.prepare(`SELECT ${cols} FROM remote_vault_blobs WHERE vault_id = ? AND kind = ? ORDER BY blob_key ASC`)
+            .bind(vaultId, kind)
+          : db.prepare(`SELECT ${cols} FROM remote_vault_blobs WHERE vault_id = ? ORDER BY blob_key ASC`)
+            .bind(vaultId);
+      }
       const res = await stmt.all();
       const rows = Array.isArray(res?.results) ? res.results : [];
       return rows.map((row) => (includePayload
         ? { blobKey: row.blob_key, kind: row.kind, payload: row.payload ?? null, updatedAt: Number(row.updated_at ?? 0) }
         : { blobKey: row.blob_key, kind: row.kind, updatedAt: Number(row.updated_at ?? 0) }));
+    },
+    async getManifestSummary({ vaultId }) {
+      const row = await db.prepare(
+        `SELECT
+           COALESCE(MAX(updated_at), 0) AS max_updated,
+           SUM(CASE WHEN kind = 'snapshot' THEN 1 ELSE 0 END) AS snapshot_count,
+           SUM(CASE WHEN kind = 'event' THEN 1 ELSE 0 END) AS event_count,
+           SUM(CASE WHEN kind = 'inbox' THEN 1 ELSE 0 END) AS inbox_count
+         FROM remote_vault_blobs
+         WHERE vault_id = ?`,
+      ).bind(vaultId).first();
+      return {
+        updatedAt: Number(row?.max_updated ?? 0),
+        hasSnapshot: Number(row?.snapshot_count ?? 0) > 0,
+        eventCount: Number(row?.event_count ?? 0),
+        inboxCount: Number(row?.inbox_count ?? 0),
+      };
+    },
+    async pruneExpired({ now = Date.now() } = {}) {
+      const stmts = [
+        db.prepare('DELETE FROM remote_vault_sessions WHERE expires_at <= ?').bind(now),
+        db.prepare('DELETE FROM remote_vault_challenges WHERE expires_at <= ?').bind(now),
+        db.prepare('DELETE FROM api_rate_limits WHERE expires_at <= ?').bind(now),
+      ];
+      if (typeof db.batch === 'function') {
+        await db.batch(stmts).catch(() => null);
+      } else {
+        await Promise.all(stmts.map((s) => s.run().catch(() => null)));
+      }
     },
     async deleteBlob({ vaultId, blobKey }) {
       await db.prepare('DELETE FROM remote_vault_blobs WHERE vault_id = ? AND blob_key = ?').bind(vaultId, blobKey).run();
@@ -1109,22 +1237,6 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
       if (activeCount >= PUBLIC_INBOX_MAX_PENDING) {
         return jsonError(429, 'inbox-full');
       }
-      // Bounded opportunistic purge of expired patient status capabilities for this mailbox.
-      const statusRows = await store.listBlobs({
-        vaultId: pkInfo.mailboxId,
-        kind: 'public_status_meta',
-        includePayload: true,
-      });
-      for (const row of statusRows) {
-        const id = parseBlobListKey(row.blobKey, 'pubstatusmeta:');
-        if (!id) continue;
-        let meta = null;
-        try { meta = JSON.parse(row.payload); } catch { meta = null; }
-        if (!meta || Number(meta.expiresAt ?? 0) <= now) {
-          await store.deleteBlob({ vaultId: pkInfo.mailboxId, blobKey: `pubstatusmeta:${id}` });
-          await store.deleteBlob({ vaultId: pkInfo.mailboxId, blobKey: `pubstatus:${id}` });
-        }
-      }
       const blobKey = `pubinbox:${String(now).padStart(15, '0')}_${envelope.submissionId}.inbox.enc`;
       await store.putBlob({
         vaultId: pkInfo.mailboxId,
@@ -1146,10 +1258,36 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
           updatedAt: now,
         });
       }
+      const prevStatusPurge = lastStatusPurgeByMailbox.get(pkInfo.mailboxId) ?? 0;
+      let statusPurgePromise = Promise.resolve();
+      if (now - prevStatusPurge >= STATUS_PURGE_INTERVAL_MS) {
+        if (lastStatusPurgeByMailbox.size >= MAX_TRACKED_PURGE_MAILBOXES) {
+          const oldest = lastStatusPurgeByMailbox.keys().next().value;
+          if (oldest !== undefined) lastStatusPurgeByMailbox.delete(oldest);
+        }
+        lastStatusPurgeByMailbox.set(pkInfo.mailboxId, now);
+        statusPurgePromise = (async () => {
+          const statusRows = await store.listBlobs({
+            vaultId: pkInfo.mailboxId,
+            kind: 'public_status_meta',
+            includePayload: false,
+          });
+          const statusCutoff = now - PUBLIC_STATUS_TTL_MS;
+          for (const row of statusRows) {
+            const id = parseBlobListKey(row.blobKey, 'pubstatusmeta:');
+            if (!id) continue;
+            if (Number(row.updatedAt ?? 0) <= statusCutoff) {
+              await store.deleteBlob({ vaultId: pkInfo.mailboxId, blobKey: `pubstatusmeta:${id}` });
+              await store.deleteBlob({ vaultId: pkInfo.mailboxId, blobKey: `pubstatus:${id}` });
+            }
+          }
+        })().catch(() => null);
+      }
       const backgroundTask = Promise.all([
         notifyPublicInbox(env, pkInfo.mailboxId, 'inbox', envelope.submissionId),
         recordUsageCount(env, USAGE_METRICS.PATIENT_SUBMISSIONS, { now }),
         recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, pkInfo.mailboxId, { now }),
+        statusPurgePromise,
       ]);
       if (typeof waitUntil === 'function') waitUntil(backgroundTask);
       else await backgroundTask;
@@ -1263,6 +1401,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
         createdAt: now,
       });
       await recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, pkInfo.mailboxId, { now, waitUntil });
+      maybeScheduleStorePrune(store, now, waitUntil);
       return apiJson(200, { ok: true, token, expiresAt });
     }
 
@@ -1327,10 +1466,24 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
       const mailboxId = pubStatusMatch[1];
       const submissionId = pubStatusMatch[2];
       const auth = String(url.searchParams.get('auth') ?? '').trim();
-      const readLimit = await takeDurableRateLimit(env, 'pubstatus-read-ip', ip, {
-        limit: 600, windowMs: 10 * 60_000, now,
-      });
-      if (!readLimit.allowed) return jsonError(429, 'rate-limited', { retryAfterSec: readLimit.retryAfterSec });
+      let allowed = true;
+      let retryAfterSec = 0;
+      if (typeof env?.RL?.limit === 'function') {
+        try {
+          const rl = await env.RL.limit({ key: `pubstatus-read-ip:${normalizeRateKey(ip)}` });
+          allowed = Boolean(rl?.success);
+          retryAfterSec = allowed ? 0 : 60;
+        } catch {
+          const mem = takeRateLimit('pubstatus-read-ip', ip, { limit: 600, windowMs: 10 * 60_000, now });
+          allowed = mem.allowed;
+          retryAfterSec = mem.retryAfterSec;
+        }
+      } else {
+        const mem = takeRateLimit('pubstatus-read-ip', ip, { limit: 600, windowMs: 10 * 60_000, now });
+        allowed = mem.allowed;
+        retryAfterSec = mem.retryAfterSec;
+      }
+      if (!allowed) return jsonError(429, 'rate-limited', { retryAfterSec });
       if (!HEX_64_RE.test(auth)) return jsonError(404, 'status-unknown');
 
       const meta = await store.getBlob({ vaultId: mailboxId, blobKey: `pubstatusmeta:${submissionId}` });
@@ -1347,12 +1500,26 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
       }
       const row = await store.getBlob({ vaultId: mailboxId, blobKey: `pubstatus:${submissionId}` });
       if (!row?.payload) return apiJson(200, { ok: true, pending: true, updatedAt: 0 });
+      const updatedAt = Number(row.updatedAt ?? 0);
+      const etag = updatedAt > 0 ? `"ps-${updatedAt}"` : '';
+      if (etag) {
+        const ifNoneMatch = String(request.headers.get('if-none-match') ?? '').trim();
+        if (ifNoneMatch === etag || ifNoneMatch === `W/${etag}`) {
+          return new Response(null, {
+            status: 304,
+            headers: {
+              ...API_SECURITY_HEADERS,
+              etag,
+            },
+          });
+        }
+      }
       let envelope = null;
       try { envelope = JSON.parse(row.payload); } catch { envelope = null; }
       if (!envelope || validateCipherBlob(envelope, 'status')) {
         return apiJson(200, { ok: true, pending: true, updatedAt: 0 });
       }
-      return apiJson(200, { ok: true, envelope, updatedAt: Number(row.updatedAt ?? 0) });
+      return apiJson(200, { ok: true, envelope, updatedAt }, etag ? { etag } : {});
     }
 
     if (sub === '/public-inbox/messages' && method === 'GET') {
@@ -1619,6 +1786,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
     let meta = null;
     try { meta = metaBlob?.payload ? JSON.parse(metaBlob.payload) : null; } catch { meta = null; }
     await recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, account.vaultId, { now, waitUntil });
+    maybeScheduleStorePrune(store, now, waitUntil);
 
     return apiJson(200, { ok: true, vaultId: account.vaultId, meta }, {
       'set-cookie': formatSessionCookie(url, sessionToken, Math.floor(SESSION_TTL_MS / 1000)),
@@ -1714,6 +1882,16 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
   }
 
   if (sub === '/manifest' && method === 'GET') {
+    if (typeof store.getManifestSummary === 'function') {
+      const summary = await store.getManifestSummary({ vaultId });
+      return apiJson(200, {
+        ok: true,
+        updatedAt: Math.max(account.updatedAt ?? 0, Number(summary?.updatedAt ?? 0)),
+        hasSnapshot: Boolean(summary?.hasSnapshot),
+        eventCount: Number(summary?.eventCount ?? 0),
+        inboxCount: Number(summary?.inboxCount ?? 0),
+      });
+    }
     const all = await store.listBlobs({ vaultId });
     let updatedAt = account.updatedAt ?? 0;
     let hasSnapshot = false;
@@ -1733,7 +1911,14 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
     const filterMonths = monthsParam
       ? new Set(monthsParam.split(',').map((m) => m.trim()).filter((m) => MONTH_DIR_RE.test(m)))
       : null;
-    const rows = await store.listBlobs({ vaultId, kind: 'event' });
+    const keyPrefixes = filterMonths && filterMonths.size > 0
+      ? [...filterMonths].slice(0, 12).map((m) => `event:${m}/`)
+      : null;
+    const rows = await store.listBlobs({
+      vaultId,
+      kind: 'event',
+      ...(keyPrefixes ? { keyPrefixes } : {}),
+    });
     const files = [];
     for (const row of rows) {
       const rel = parseBlobListKey(row.blobKey, 'event:');

@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { startRelay } from './helpers/cloudflare-relay.mjs';
 import { hmacSha256, originAllowed, sha256 } from '../cloudflare/worker/util.mjs';
 import { PharmacyRelay } from '../cloudflare/worker/pharmacy.mjs';
+import { PublicInboxHub } from '../cloudflare/worker/public-inbox-hub.mjs';
 import { generateIdentity, sealRequest, openRequest, openResponse } from '../clinical/shared/envelope.mjs';
 import { onRequest as pagesRelay } from '../functions/relay/v1/[[path]].js';
 import workerEntry from '../cloudflare/worker/index.mjs';
@@ -2469,4 +2470,22 @@ test('PublicInboxHub authenticates signed 60s HMAC tickets, blocks public /notif
   assert.ok(wakeFrame, 'WebSocket receives live inbox wake notification');
   assert.deepEqual(JSON.parse(wakeFrame), { type: 'inbox', submissionId: 'sub1234567890abcdef' });
   socket.close(1000, 'done');
+});
+
+test('PublicInboxHub sanitizes reserved close codes (1005 -> 1000) and handles webSocketError cleanly', async () => {
+  const hub = new PublicInboxHub({ getWebSockets: () => [] }, {});
+  const closed = [];
+  const makeSock = () => ({
+    close(code, reason) { closed.push({ code, reason }); },
+  });
+
+  await hub.webSocketClose(makeSock(), 1005, '');
+  await hub.webSocketClose(makeSock(), 4000, 'pong-timeout');
+  await hub.webSocketError(makeSock());
+
+  assert.deepEqual(closed, [
+    { code: 1000, reason: '' },
+    { code: 4000, reason: 'pong-timeout' },
+    { code: 1011, reason: 'ws-error' },
+  ]);
 });

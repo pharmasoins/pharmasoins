@@ -1646,7 +1646,7 @@ export class PublicInboxClient {
       this.unavailableUntil = 0;
       this.session = {
         token: sess.token,
-        expiresAt: Number(sess.expiresAt ?? (now + 2 * 60 * 60_000)),
+        expiresAt: Number(sess.expiresAt ?? (now + 12 * 60 * 60_000)),
         mailboxKey,
       };
       return this.session.token;

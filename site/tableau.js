@@ -5,7 +5,7 @@ import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/
 import { consultationStates, needsIdentityConfirmation, renderAddenda, renderAnswers, renderPharmacistSummary, formatCompactDateTime } from '/consultation-display.js';
 import { enhanceDateInput, enhanceAllDateInputs } from '/date-input.js';
 import { attachPlacesAutocomplete, formatPlacePhone, isPharmacyPlace } from '/places-autocomplete.js';
-import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters.js';
+import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters.js?v=20261214-sync1';
 import { ageToFiveYearBand, scrubOutboundText, stripIdentifiersForInference } from '/relay/v1/privacy-pipeline.js';
 import { callSelfHostedOpenAi, classifyEndpointUrl, clearSelfHostedApiKey, clearSelfHostedConfig, normalizeBaseUrl, readSelfHostedConfig, saveSelfHostedConfig, testSelfHostedConnection } from '/relay/v1/self-hosted-openai-provider.js';
 
@@ -815,11 +815,16 @@ let scanStream = null;
 let scanActive = false;
 let syncRefreshQueue = Promise.resolve();
 let knownCaseIds = null;
+const notifiedIncomingIds = new Set();
 let unreadCaseCount = 0;
 let latestIncomingCaseId = '';
 let incomingPollTimer = null;
 let incomingToastTimer = null;
 let incomingVisibilityBound = false;
+const INCOMING_ALERT_PREFS_KEY = 'ps_incoming_alert_prefs';
+const INITIAL_DOCUMENT_TITLE = (typeof document !== 'undefined' && document.title)
+  ? document.title.replace(/^\(\d+\+?\)\s+/, '')
+  : 'Pharmasoins — Tableau de la pharmacie';
 let currentAiAnalysis = null;
 let currentAiCaseId = '';
 let currentAiRequestSeq = 0;
@@ -1080,10 +1085,13 @@ function panel(name, { sync = true } = {}) {
   }
   if (name === 'cases') clearCasesBadge();
   if (sync && (name === 'cases' || name === 'schedule') && activeVault && !activeVault.locked) {
-    const now = Date.now();
-    if (now - lastPanelCloudSyncAt >= 5000) {
-      lastPanelCloudSyncAt = now;
-      void activeVault.syncNow?.({ forceCloud: true });
+    const isCloudAdapter = activeVault.adapter?.kind === 'hybrid' || activeVault.adapter?.kind === 'remote';
+    if (!activeVault._inboxSocketOpen || isCloudAdapter) {
+      const now = Date.now();
+      if (now - lastPanelCloudSyncAt >= 30_000) {
+        lastPanelCloudSyncAt = now;
+        void activeVault.syncNow?.({ forceCloud: true });
+      }
     }
   }
   if (name === 'schedule') {
@@ -1474,31 +1482,169 @@ async function loadCases() {
   }
   allCases = (reply.cases ?? []).map((item) => ({ ...item }));
   const nextIds = new Set(allCases.map((item) => item.id).filter(Boolean));
-  if (knownCaseIds !== null) {
-    const newlyArrived = allCases.filter((item) => item?.id && !knownCaseIds.has(item.id) && !closed.has(item.status));
+  if (knownCaseIds === null) {
+    for (const id of nextIds) notifiedIncomingIds.add(id);
+  } else {
+    const newlyArrived = allCases.filter(
+      (item) => item?.id && !knownCaseIds.has(item.id) && !notifiedIncomingIds.has(item.id) && !closed.has(item.status),
+    );
     if (newlyArrived.length) {
-      const casesHidden = !$('cases-panel') || $('cases-panel').hidden;
-      if (casesHidden) {
+      const hiddenOrAway = (typeof document !== 'undefined' && Boolean(document.hidden))
+        || !$('cases-panel')
+        || $('cases-panel').hidden;
+      if (hiddenOrAway) {
         unreadCaseCount += newlyArrived.length;
         updateCasesBadge();
       }
       showIncomingToast(newlyArrived[0]);
+      for (const item of newlyArrived) {
+        notifiedIncomingIds.add(item.id);
+      }
     }
   }
   knownCaseIds = nextIds;
   return true;
 }
 
+function loadIncomingAlertPrefs() {
+  try {
+    const raw = globalThis.localStorage?.getItem?.(INCOMING_ALERT_PREFS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        sound: parsed?.sound !== false,
+        desktop: parsed?.desktop === true,
+      };
+    }
+  } catch { /* ignore storage restrictions */ }
+  return { sound: true, desktop: false };
+}
+
+function saveIncomingAlertPrefs(prefs) {
+  try {
+    globalThis.localStorage?.setItem?.(INCOMING_ALERT_PREFS_KEY, JSON.stringify({
+      sound: prefs?.sound !== false,
+      desktop: prefs?.desktop === true,
+    }));
+  } catch { /* ignore storage restrictions */ }
+}
+
+function playIncomingChime() {
+  const Ctor = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (typeof Ctor !== 'function') return;
+  try {
+    const ctx = new Ctor();
+    const now = ctx.currentTime;
+    const notes = [587.33, 880];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = now + idx * 0.09;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.08, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.15);
+    });
+    setTimeout(() => { try { void ctx.close?.(); } catch { /* ignore */ } }, 500)?.unref?.();
+  } catch { /* AudioContext blocked or unsupported */ }
+}
+
+function sendDesktopIncomingNotification(item = null, { isTest = false } = {}) {
+  const prefs = loadIncomingAlertPrefs();
+  if (!prefs.desktop && !isTest) return false;
+  if (typeof Notification !== 'function' || Notification.permission !== 'granted') return false;
+  const en = isDashEn();
+  const title = en ? 'Pharmasoins — New request' : 'Pharmasoins — Nouvelle demande';
+  const codePart = !isTest && item?.caseCode ? ` (${item.caseCode})` : '';
+  const body = isTest
+    ? (en ? 'Desktop alert test (no patient data shown).' : 'Test de notification bureau (aucune donnée nominative affichée).')
+    : (en
+      ? `A new consultation request has arrived${codePart}. Open Consultations to review.`
+      : `Une nouvelle demande de consultation est arrivée${codePart}. Ouvrez Consultations pour la traiter.`);
+  try {
+    const tag = isTest ? 'ps-incoming-test' : (item?.id ? `ps-case-${item.id}` : 'ps-incoming');
+    const notif = new Notification(title, { body, tag, renotify: false });
+    notif.onclick = () => {
+      try { globalThis.focus?.(); } catch { /* ignore */ }
+      try { notif.close?.(); } catch { /* ignore */ }
+      panel('cases');
+      if (!isTest && item?.id) void openCase(item.id);
+    };
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isWorkstationAlertLeader() {
+  if (!activeVault?._tabLeader) return true;
+  return Boolean(activeVault._tabLeader._leader);
+}
+
+function triggerIncomingFeedback(item = null) {
+  if (!isWorkstationAlertLeader()) return;
+  const prefs = loadIncomingAlertPrefs();
+  if (prefs.sound) playIncomingChime();
+  if (prefs.desktop) sendDesktopIncomingNotification(item);
+}
+
+function syncIncomingAlertsUi(customMessage = '') {
+  const prefs = loadIncomingAlertPrefs();
+  if ($('alert-sound-enabled')) $('alert-sound-enabled').checked = prefs.sound;
+  if ($('alert-desktop-enabled')) {
+    const granted = typeof Notification === 'function' && Notification.permission === 'granted';
+    $('alert-desktop-enabled').checked = Boolean(prefs.desktop && (granted || typeof Notification !== 'function'));
+  }
+  const statusEl = $('alert-desktop-status');
+  if (!statusEl) return;
+  const en = isDashEn();
+  if (customMessage) {
+    statusEl.textContent = customMessage;
+    return;
+  }
+  if (typeof Notification !== 'function') {
+    statusEl.textContent = en
+      ? 'Desktop notifications are unavailable in this browser. The tab title and chime remain active.'
+      : 'Notifications bureau non prises en charge sur ce navigateur. Le titre d’onglet et le son restent actifs.';
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    statusEl.textContent = en
+      ? 'Browser notification permission is blocked in site settings (no patient data would ever be shown).'
+      : 'Permission bloquée dans les réglages du navigateur (aucune donnée nominative n’est jamais affichée).';
+    return;
+  }
+  statusEl.textContent = en
+    ? 'No patient-identifying information (name, RAMQ, reason) is ever shown in desktop notifications.'
+    : 'Aucune donnée nominative (nom, RAMQ, motif) n’est affichée dans la notification bureau.';
+}
+
+function baseDocumentTitle() {
+  return isDashEn() ? 'Pharmacy Dashboard — Pharmasoins' : INITIAL_DOCUMENT_TITLE;
+}
+
 function updateCasesBadge() {
   const badge = $('cases-badge');
-  if (!badge) return;
-  badge.hidden = unreadCaseCount <= 0;
-  badge.textContent = unreadCaseCount > 99 ? '99+' : String(unreadCaseCount);
+  if (badge) {
+    badge.hidden = unreadCaseCount <= 0;
+    badge.textContent = unreadCaseCount > 99 ? '99+' : String(unreadCaseCount);
+  }
+  if (typeof document !== 'undefined' && prevCasePrintTitle === null) {
+    const base = baseDocumentTitle();
+    const prefix = unreadCaseCount > 0 ? `(${unreadCaseCount > 99 ? '99+' : unreadCaseCount}) ` : '';
+    document.title = `${prefix}${base}`;
+  }
 }
 
 function clearCasesBadge() {
   unreadCaseCount = 0;
   updateCasesBadge();
+  dismissIncomingToast();
 }
 
 function dismissIncomingToast() {
@@ -1510,29 +1656,30 @@ function dismissIncomingToast() {
 }
 
 function showIncomingToast(item) {
+  if (item?.id && !notifiedIncomingIds.has(item.id)) {
+    notifiedIncomingIds.add(item.id);
+    triggerIncomingFeedback(item);
+  }
   const toast = $('incoming-toast');
   if (!toast || !item) return;
   const titleEl = $('incoming-toast-title');
   const detailEl = $('incoming-toast-detail');
+  const en = isDashEn();
   if (titleEl) {
     titleEl.textContent = item.patientName
-      ? `Nouvelle demande — ${item.patientName}`
-      : 'Nouvelle demande reçue';
+      ? (en ? `New request — ${item.patientName}` : `Nouvelle demande — ${item.patientName}`)
+      : (en ? 'New request received' : 'Nouvelle demande reçue');
   }
   if (detailEl) {
-    detailEl.textContent = [item.reason, item.caseCode].filter(Boolean).join(' · ') || 'Consultez l’onglet Consultations.';
+    detailEl.textContent = [item.reason, item.caseCode].filter(Boolean).join(' · ')
+      || (en ? 'Open the Consultations tab.' : 'Consultez l’onglet Consultations.');
   }
   latestIncomingCaseId = item.id || '';
   if ($('incoming-toast-open')) $('incoming-toast-open').hidden = !latestIncomingCaseId;
   toast.hidden = false;
   if (incomingToastTimer && typeof clearTimeout === 'function') {
     clearTimeout(incomingToastTimer);
-  }
-  if (typeof setTimeout === 'function') {
-    incomingToastTimer = setTimeout(() => {
-      incomingToastTimer = null;
-      if ($('incoming-toast')) $('incoming-toast').hidden = true;
-    }, 12000);
+    incomingToastTimer = null;
   }
 }
 
@@ -1546,7 +1693,11 @@ function handleVaultInboxReceived(item) {
   result(item?.approach === 'tablet'
     ? `Nouvelle demande reçue depuis la tablette (${code}).`
     : `Nouvelle demande patient reçue (${code}).`);
-  if (knownCaseIds === null && (!$('cases-panel') || $('cases-panel').hidden)) {
+  const alreadyNotified = Boolean(item?.id && notifiedIncomingIds.has(item.id));
+  const hiddenOrAway = (typeof document !== 'undefined' && Boolean(document.hidden))
+    || !$('cases-panel')
+    || $('cases-panel').hidden;
+  if (!alreadyNotified && hiddenOrAway) {
     unreadCaseCount += 1;
     updateCasesBadge();
   }
@@ -1592,6 +1743,7 @@ function stopIncomingPoll() {
     incomingPollTimer = null;
   }
   knownCaseIds = null;
+  notifiedIncomingIds.clear();
   unreadCaseCount = 0;
   latestIncomingCaseId = '';
   updateCasesBadge();
@@ -5283,6 +5435,8 @@ function syncPasswordlessReminder() {
 function handleDashboardLangChange(event) {
   const lang = normalizeDashLang(event?.detail?.lang ?? dashLang());
   syncPasswordlessReminder();
+  updateCasesBadge();
+  syncIncomingAlertsUi();
   if (currentPharmacy) populatePharmacyProfile(currentPharmacy);
   if (activeVault) updateVaultSyncUi(lastVaultSyncStatus);
   renderMonth();
@@ -5628,6 +5782,7 @@ async function openCase(id) {
     if (openSeq !== caseOpenSeq) return;
   }
   selected = id;
+  if (unreadCaseCount > 0 && (!$('cases-panel') || !$('cases-panel').hidden)) clearCasesBadge();
   if (switchingCase) {
     selectedCase = null;
     selectedCaseDefinition = null;
@@ -7554,6 +7709,7 @@ function clearCasePrint() {
   if (prevCasePrintTitle !== null) {
     document.title = prevCasePrintTitle;
     prevCasePrintTitle = null;
+    updateCasesBadge();
   }
   const printHost = $('case-print-sheet');
   if (printHost) {
@@ -8511,8 +8667,8 @@ function createPublicInboxClient(mods) {
 async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
-      import('/vault-adapters.js'),
-      import('/pharmacy-vault.js?v=20261214-vacc1'),
+      import('/vault-adapters.js?v=20261214-sync1'),
+      import('/pharmacy-vault.js?v=20261214-sync1'),
       import('/relay/v1/qr.js'),
       import('/relay/v1/vault-crypto.js?v=20261214-vacc1'),
     ]);
@@ -9736,7 +9892,10 @@ function bindDashboardOnce() {
   $('patient-qr-print')?.addEventListener('click', () => {
     printPatientQrSheet();
   });
-  $('incoming-toast-dismiss')?.addEventListener('click', () => dismissIncomingToast());
+  $('incoming-toast-dismiss')?.addEventListener('click', () => {
+    if ($('cases-panel') && !$('cases-panel').hidden) clearCasesBadge();
+    else dismissIncomingToast();
+  });
   $('incoming-toast-open')?.addEventListener('click', () => {
     const targetId = latestIncomingCaseId;
     dismissIncomingToast();
@@ -11050,7 +11209,7 @@ function bindDashboardOnce() {
   });
   onClick('vault-sync-now', async () => {
     if (!activeVault) return;
-    await activeVault.syncNow({ forceCloud: true });
+    await activeVault.syncNow({ forceCloud: true, forceFullMirror: true });
     await refreshAll();
     text('vault-settings-message', 'Synchronisation terminée.');
   });
@@ -11499,7 +11658,7 @@ function bindDashboardOnce() {
 
   onClick('vault-remote-sync-now', async () => {
     if (!activeVault) return;
-    await activeVault.syncNow({ forceCloud: true });
+    await activeVault.syncNow({ forceCloud: true, forceFullMirror: true });
     await refreshAll();
     await renderRemoteVaultUi();
     text('vault-settings-message', 'Synchronisation distante terminée.');
@@ -11576,6 +11735,46 @@ function bindDashboardOnce() {
   onClick('kiosk-rotate-token', () => saveKioskConfig(true));
   $('kiosk-copy-link')?.addEventListener('click', () => {
     void copyText($('kiosk-pairing-link')?.href ?? '', 'kiosk-message', 'Lien tablette copié.');
+  });
+  $('alert-sound-enabled')?.addEventListener('change', () => {
+    const prefs = loadIncomingAlertPrefs();
+    prefs.sound = Boolean($('alert-sound-enabled')?.checked);
+    saveIncomingAlertPrefs(prefs);
+  });
+  $('alert-desktop-enabled')?.addEventListener('change', async () => {
+    const prefs = loadIncomingAlertPrefs();
+    const want = Boolean($('alert-desktop-enabled')?.checked);
+    if (!want) {
+      prefs.desktop = false;
+      saveIncomingAlertPrefs(prefs);
+      syncIncomingAlertsUi();
+      return;
+    }
+    if (typeof Notification !== 'function') {
+      prefs.desktop = false;
+      saveIncomingAlertPrefs(prefs);
+      syncIncomingAlertsUi();
+      return;
+    }
+    let perm = Notification.permission;
+    if (perm === 'default' && typeof Notification.requestPermission === 'function') {
+      try { perm = await Notification.requestPermission(); } catch { perm = 'denied'; }
+    }
+    prefs.desktop = perm === 'granted';
+    saveIncomingAlertPrefs(prefs);
+    syncIncomingAlertsUi();
+  });
+  onClick('alert-test-btn', () => {
+    const prefs = loadIncomingAlertPrefs();
+    if (prefs.sound) playIncomingChime();
+    const en = isDashEn();
+    if (prefs.desktop && sendDesktopIncomingNotification(null, { isTest: true })) {
+      syncIncomingAlertsUi(en ? 'Test alert sent.' : 'Alerte test envoyée.');
+    } else if (prefs.sound) {
+      syncIncomingAlertsUi(en ? 'Sound test played.' : 'Son de test joué.');
+    } else {
+      syncIncomingAlertsUi(en ? 'Enable sound or desktop alerts to test.' : 'Activez le son ou la notification bureau pour tester.');
+    }
   });
 
   onClick('save-case-note', async () => {
@@ -12224,6 +12423,7 @@ async function launchDashboard(pharmacy) {
   if ($('vault-storage-section')) $('vault-storage-section').hidden = !isVault;
   if ($('vault-import-section')) $('vault-import-section').hidden = !isVault;
   if ($('vault-kiosk-section')) $('vault-kiosk-section').hidden = !isVault;
+  syncIncomingAlertsUi();
   if ($('signout')) $('signout').hidden = isVault && !isRemoteVault;
   setSettingsTab(activeSettingsTab);
 

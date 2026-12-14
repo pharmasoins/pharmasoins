@@ -653,10 +653,18 @@ try {
   await ws1.waitForFunction(() => /Sophie SalleAttente/.test(document.getElementById('case-answers')?.innerText ?? ''));
   assert.match(await ws1.locator('#case-answers').innerText(), /Sophie SalleAttente/);
 
-  // 7. Enable iPad Kiosk LAN mode -> submit from iPad viewport (zero QR, scrubbed URL, auto-ingest).
+  // 7. Enable iPad Kiosk LAN mode + verify workstation incoming alert settings & persistent unread title/toast.
   await ws1.locator('button[data-panel="settings"]').click();
   await ws1.locator('button[data-settings-tab="accueil"]').click();
   await ws1.locator('#vault-kiosk-section').waitFor({ state: 'visible' });
+  await ws1.locator('#incoming-alerts-section').waitFor({ state: 'visible' });
+  assert.equal(await ws1.locator('#alert-sound-enabled').isChecked(), true);
+  await ws1.locator('#alert-sound-enabled').uncheck();
+  await ws1.locator('#alert-test-btn').click();
+  await ws1.waitForFunction(() => /son|sound/i.test(document.getElementById('alert-desktop-status')?.textContent ?? ''));
+  assert.equal(JSON.parse(await ws1.evaluate(() => localStorage.getItem('ps_incoming_alert_prefs'))).sound, false);
+  await ws1.locator('#alert-sound-enabled').check();
+  assert.equal(JSON.parse(await ws1.evaluate(() => localStorage.getItem('ps_incoming_alert_prefs'))).sound, true);
   await ws1.locator('#kiosk-enabled').check();
   await ws1.locator('#kiosk-transport').selectOption('lan');
   await ws1.locator('#kiosk-save').click();
@@ -708,9 +716,27 @@ try {
   await ipadCtx.close();
 
   // Both workstations receive the iPad patient automatically via inbox + sync.
+  // While ws1 is still away from Consultations, incoming alert banner stays visible and prefixes document.title.
+  await ws1.locator('#incoming-toast').waitFor({ state: 'visible', timeout: 10_000 });
+  assert.match(await ws1.evaluate(() => document.title), /^\(1\)\s+/);
+  assert.equal(await ws1.locator('#incoming-toast').isVisible(), true);
   await ws1.locator('button[data-panel="cases"]').click();
+  await ws1.locator('#incoming-toast').waitFor({ state: 'hidden' });
+  assert.doesNotMatch(await ws1.evaluate(() => document.title), /^\(\d+\)\s+/);
   await ws1.waitForFunction(() => /Léo Tablette/.test(document.getElementById('case-list')?.textContent ?? ''));
   await ws2.waitForFunction(() => /Léo Tablette/.test(document.getElementById('case-list')?.textContent ?? ''));
+
+  // Reload ws1 once after toggling sound preference off/back to verify alert preference persists across reload.
+  await ws1.locator('button[data-panel="settings"]').click();
+  await ws1.locator('button[data-settings-tab="accueil"]').click();
+  await ws1.locator('#alert-sound-enabled').uncheck();
+  await ws1.reload();
+  await ws1.locator('#dashboard').waitFor({ state: 'visible' });
+  await ws1.locator('button[data-panel="settings"]').click();
+  await ws1.locator('button[data-settings-tab="accueil"]').click();
+  assert.equal(await ws1.locator('#alert-sound-enabled').isChecked(), false, 'alert sound preference persists across reload');
+  await ws1.locator('#alert-sound-enabled').check();
+  await ws1.locator('button[data-panel="cases"]').click();
 
   // 7b. Verify clinical workflow overhaul (items 1-20) across desktop (ws1) and mobile 390px (ws2).
   assert.equal(await ws1.locator('select#case-urgency-filter').count(), 1);

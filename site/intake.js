@@ -1121,6 +1121,7 @@ const state = {
   expired: false,
   tracking: null,
   trackingTimer: null,
+  trackingIntervalMs: 0,
   saveTimer: null,
   memoryPins: new Map(),
   memoryVerifications: new Map(),
@@ -1160,6 +1161,12 @@ const state = {
   receiptUrl: '',
   receiptCaseCode: '',
   receiptPollTimer: null,
+  receiptPollIntervalMs: 0,
+  receiptPollingActive: false,
+  receiptPollInFlight: false,
+  receiptLastChangedAt: 0,
+  receiptPublicEtag: '',
+  receiptVisBound: false,
   receiptLastSig: null,
   receiptLastState: null,
   receiptLastAppt: null,
@@ -1167,6 +1174,7 @@ const state = {
   receiptDoneWithoutSummaryPolls: 0,
   resumedDraft: false,
   trackingBound: false,
+  trackingLastChangedAt: 0,
   trackingActiveKey: 'aipharmagent.tracking.active',
   slots: [],
   slotsFor: null,
@@ -5095,9 +5103,20 @@ function handoffTrackingSig(data) {
   ].join('|');
 }
 
+function nextStatusPollDelayMs(unchangedMs) {
+  if (unchangedMs >= 3_600_000) return 120_000;
+  if (unchangedMs >= 900_000) return 60_000;
+  if (unchangedMs >= 180_000) return 30_000;
+  return 15_000;
+}
+
 function stopHandoffPolling() {
-  if (state.receiptPollTimer && typeof clearInterval === 'function') clearInterval(state.receiptPollTimer);
+  state.receiptPollingActive = false;
+  if (state.receiptPollTimer !== null && typeof clearInterval === 'function') clearInterval(state.receiptPollTimer);
   state.receiptPollTimer = null;
+  state.receiptPollIntervalMs = 0;
+  state.receiptLastChangedAt = 0;
+  state.receiptPublicEtag = '';
   state.receiptLastSig = null;
   state.receiptLastState = null;
   state.receiptLastAppt = null;
@@ -5211,18 +5230,27 @@ async function pollPublicStatus() {
   const statusUrl = `/api/remote-vault/public-inbox/status/${encodeURIComponent(ps.mailboxId)}/${encodeURIComponent(ps.submissionId)}?auth=${encodeURIComponent(ps.statusAuth)}`;
   let response;
   try {
-    response = await fetch(statusUrl, { cache: 'no-store' });
+    response = await fetch(statusUrl, {
+      cache: 'no-store',
+      ...(state.receiptPublicEtag ? { headers: { 'if-none-match': state.receiptPublicEtag } } : {}),
+    });
   } catch {
     return;
   }
+  if (response.status === 304) return;
   if (response.status === 404) {
     stopHandoffPolling();
     return;
   }
   if (!response.ok) return;
+  const etag = response.headers?.get?.('etag');
+  if (etag) state.receiptPublicEtag = etag;
   const payload = await response.json().catch(() => null);
   if (!payload?.ok || !payload.envelope) {
-    if (payload?.ok && payload.pending) state.receiptDoneWithoutSummaryPolls = 0;
+    if (payload?.ok && payload.pending) {
+      state.receiptDoneWithoutSummaryPolls = 0;
+      if (!state.receiptLastChangedAt) state.receiptLastChangedAt = Date.now();
+    }
     return;
   }
   let opened;
@@ -5262,6 +5290,9 @@ async function pollPublicStatus() {
   renderHandoffSummary(next);
   syncHandoffNotifyUi(next);
   const nextSig = handoffTrackingSig(next);
+  if (state.receiptLastSig !== nextSig) {
+    state.receiptLastChangedAt = Date.now();
+  }
   if (state.receiptLastSig !== null && nextSig !== state.receiptLastSig) {
     emitHandoffNotification(state.receiptLastAppt, state.receiptLastSummary, next, state.receiptLastState);
   }
@@ -5272,39 +5303,83 @@ async function pollPublicStatus() {
   if (shouldStopHandoffPolling(next)) stopHandoffPolling();
 }
 
-async function pollHandoffProgress() {
-  if (state.kiosk?.kioskTablet || $('view-handoff')?.hidden) return;
-  if (state.receiptPublicStatus) {
-    await pollPublicStatus();
+function scheduleHandoffPoll() {
+  const hidden = typeof document !== 'undefined' && Boolean(document.hidden);
+  if (!state.receiptPollingActive || state.kiosk?.kioskTablet || hidden) {
+    if (state.receiptPollTimer !== null && typeof clearInterval === 'function') clearInterval(state.receiptPollTimer);
+    state.receiptPollTimer = null;
+    state.receiptPollIntervalMs = 0;
     return;
   }
-  if (!state.receiptCaseId) return;
-  const caseId = state.receiptCaseId;
-  const next = await handoffFetch('followup', { caseId }).catch(() => null);
-  if (!next?.ok || state.receiptCaseId !== caseId) return;
-  if (next.caseCode) state.receiptCaseCode = next.caseCode;
-  renderHandoffProgress(next.workflowSteps ?? null, next.status?.state === 'refused', state.receiptCaseCode);
-  renderHandoffSummary(next);
-  syncHandoffNotifyUi(next);
-  const nextSig = handoffTrackingSig(next);
-  if (state.receiptLastSig !== null && nextSig !== state.receiptLastSig) {
-    emitHandoffNotification(state.receiptLastAppt, state.receiptLastSummary, next, state.receiptLastState);
+  if (typeof setInterval !== 'function') return;
+  const elapsed = Math.max(0, Date.now() - (state.receiptLastChangedAt || Date.now()));
+  const delay = nextStatusPollDelayMs(elapsed);
+  if (state.receiptPollTimer !== null && state.receiptPollIntervalMs === delay) return;
+  if (state.receiptPollTimer !== null && typeof clearInterval === 'function') clearInterval(state.receiptPollTimer);
+  state.receiptPollIntervalMs = delay;
+  state.receiptPollTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    void pollHandoffProgress();
+  }, delay);
+}
+
+async function pollHandoffProgress() {
+  if (state.receiptPollInFlight) return;
+  if (state.kiosk?.kioskTablet || $('view-handoff')?.hidden || (typeof document !== 'undefined' && document.hidden)) {
+    scheduleHandoffPoll();
+    return;
   }
-  state.receiptLastSig = nextSig;
-  state.receiptLastState = next.status?.state ?? null;
-  state.receiptLastAppt = next.appointmentAt ?? null;
-  state.receiptLastSummary = Boolean(next.interventionSummary?.text);
-  if (shouldStopHandoffPolling(next)) stopHandoffPolling();
+  state.receiptPollInFlight = true;
+  try {
+    if (state.receiptPublicStatus) {
+      await pollPublicStatus();
+      return;
+    }
+    if (!state.receiptCaseId) return;
+    const caseId = state.receiptCaseId;
+    const next = await handoffFetch('followup', { caseId }).catch(() => null);
+    if (!next?.ok || state.receiptCaseId !== caseId) return;
+    if (next.caseCode) state.receiptCaseCode = next.caseCode;
+    renderHandoffProgress(next.workflowSteps ?? null, next.status?.state === 'refused', state.receiptCaseCode);
+    renderHandoffSummary(next);
+    syncHandoffNotifyUi(next);
+    const nextSig = handoffTrackingSig(next);
+    if (state.receiptLastSig !== nextSig) {
+      state.receiptLastChangedAt = Date.now();
+    }
+    if (state.receiptLastSig !== null && nextSig !== state.receiptLastSig) {
+      emitHandoffNotification(state.receiptLastAppt, state.receiptLastSummary, next, state.receiptLastState);
+    }
+    state.receiptLastSig = nextSig;
+    state.receiptLastState = next.status?.state ?? null;
+    state.receiptLastAppt = next.appointmentAt ?? null;
+    state.receiptLastSummary = Boolean(next.interventionSummary?.text);
+    if (shouldStopHandoffPolling(next)) stopHandoffPolling();
+  } finally {
+    state.receiptPollInFlight = false;
+    scheduleHandoffPoll();
+  }
 }
 
 function startHandoffPolling() {
   if ((!state.receiptCaseId && !state.receiptPublicStatus) || state.kiosk?.kioskTablet || typeof setInterval !== 'function') return;
-  if (!state.receiptPollTimer) {
+  if (!state.receiptVisBound && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    state.receiptVisBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (state.receiptPollTimer !== null && typeof clearInterval === 'function') clearInterval(state.receiptPollTimer);
+        state.receiptPollTimer = null;
+        state.receiptPollIntervalMs = 0;
+      } else if (state.receiptPollingActive && !$('view-handoff')?.hidden) {
+        scheduleHandoffPoll();
+        void pollHandoffProgress();
+      }
+    });
+  }
+  if (!state.receiptPollingActive) {
+    state.receiptPollingActive = true;
+    state.receiptLastChangedAt = Date.now();
     void pollHandoffProgress();
-    const intervalMs = 15_000;
-    state.receiptPollTimer = setInterval(() => {
-      if (!$('view-handoff')?.hidden) void pollHandoffProgress();
-    }, intervalMs);
   }
 }
 
@@ -5379,7 +5454,7 @@ function paintReceiptActions() {
   paintReceiptEmergency($('handoff-emergency'));
   renderHandoffProgress();
   syncHandoffNotifyUi();
-  if ((state.receiptCaseId || state.receiptPublicStatus) && !isKioskTablet && !state.receiptPollTimer) startHandoffPolling();
+  if ((state.receiptCaseId || state.receiptPublicStatus) && !isKioskTablet && !state.receiptPollingActive) startHandoffPolling();
   const emailBox = $('handoff-email-box');
   if (emailBox) {
     let hasRemiseUrl = false;
@@ -6930,15 +7005,17 @@ async function openTracking({ pharmacyId, keyId, token } = {}) {
     if (!result?.ok) throw { code: result?.code || 'tracking-invalid' };
     renderTracking(result, token);
     state.tracking = { token, pharmacyId, lastStatus: result.status };
-    clearInterval(state.trackingTimer);
-    state.trackingTimer = setInterval(() => refreshTracking(token), 15_000);
+    state.trackingLastChangedAt = Date.now();
+    scheduleTrackingPoll();
     if (!state.trackingBound) {
       state.trackingBound = true;
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) clearInterval(state.trackingTimer);
-        else if (state.tracking) {
-          clearInterval(state.trackingTimer);
-          state.trackingTimer = setInterval(() => refreshTracking(state.tracking.token), 15_000);
+        if (document.hidden) {
+          if (state.trackingTimer !== null && typeof clearInterval === 'function') clearInterval(state.trackingTimer);
+          state.trackingTimer = null;
+          state.trackingIntervalMs = 0;
+        } else if (state.tracking) {
+          scheduleTrackingPoll();
           void refreshTracking(state.tracking.token);
         }
       });
@@ -6951,17 +7028,41 @@ async function openTracking({ pharmacyId, keyId, token } = {}) {
   }
 }
 
+function scheduleTrackingPoll() {
+  const hidden = typeof document !== 'undefined' && Boolean(document.hidden);
+  if (!state.tracking || hidden) {
+    if (state.trackingTimer !== null && typeof clearInterval === 'function') clearInterval(state.trackingTimer);
+    state.trackingTimer = null;
+    state.trackingIntervalMs = 0;
+    return;
+  }
+  if (typeof setInterval !== 'function') return;
+  const elapsed = Math.max(0, Date.now() - (state.trackingLastChangedAt || Date.now()));
+  const delay = nextStatusPollDelayMs(elapsed);
+  if (state.trackingTimer !== null && state.trackingIntervalMs === delay) return;
+  if (state.trackingTimer !== null && typeof clearInterval === 'function') clearInterval(state.trackingTimer);
+  state.trackingIntervalMs = delay;
+  state.trackingTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (state.tracking) void refreshTracking(state.tracking.token);
+  }, delay);
+}
+
 async function refreshTracking(token) {
   if (document.hidden || !state.pharmacy) return;
   try {
     const result = await relayCall(state.pharmacy, 'tracking.status', { token });
     if (!result?.ok) return;
     if (result.status !== state.tracking?.lastStatus) {
+      state.trackingLastChangedAt = Date.now();
       notifyStatus(result.status);
       state.tracking.lastStatus = result.status;
     }
     renderTracking(result, token);
   } catch { /* the next poll retries; no false status is shown */ }
+  finally {
+    scheduleTrackingPoll();
+  }
 }
 
 function notifyStatus(status) {

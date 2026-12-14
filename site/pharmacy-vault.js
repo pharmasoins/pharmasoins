@@ -841,17 +841,22 @@ const VAULT_LEADER_RENEW_MS = 10_000;
 
 /**
  * Coordinates multi-tab cloud polling on one workstation via BroadcastChannel and a
- * localStorage lease so only one visible tab polls Cloudflare while followers read locally.
+ * localStorage lease so only one tab polls Cloudflare or holds the hibernating WebSocket
+ * while followers read locally. Visible tabs preempt hidden leaders; if all tabs are hidden,
+ * one hidden tab retains leadership so background consultations are never missed.
  */
 class VaultTabLeader {
-  constructor({ vaultId, onSyncChanged = null } = {}) {
+  constructor({ vaultId, onSyncChanged = null, onLeaderLost = null, onLeaderAcquired = null } = {}) {
     this.vaultId = String(vaultId || '');
     this.tabId = randomHex(6);
     this.leaseKey = `ps_vault_leader_${this.vaultId}`;
     this.onSyncChanged = onSyncChanged;
-    this._leader = true;
+    this.onLeaderLost = onLeaderLost;
+    this.onLeaderAcquired = onLeaderAcquired;
+    this._leader = false;
     this._channel = null;
     this._renewTimer = null;
+    this._hiddenAcquireTimer = null;
     this._unloadHandler = null;
     this._started = false;
   }
@@ -870,14 +875,13 @@ class VaultTabLeader {
     return typeof document !== 'undefined' && Boolean(document.hidden);
   }
 
-  tryAcquire(now = Date.now()) {
-    if (this._isDocumentHidden()) {
-      this._leader = false;
-      return false;
-    }
+  tryAcquire(now = Date.now(), { notifyAcquire = false } = {}) {
+    const isHidden = this._isDocumentHidden();
     const storage = this._storage();
     if (!storage || !this.vaultId) {
+      const wasLeader = this._leader;
       this._leader = true;
+      if (notifyAcquire && !wasLeader) this.onLeaderAcquired?.();
       return true;
     }
     try {
@@ -887,25 +891,43 @@ class VaultTabLeader {
         try { current = JSON.parse(raw); } catch { current = null; }
       }
       const expired = !current || Number(current.expiresAt ?? 0) <= now;
-      if (expired || current.tabId === this.tabId) {
-        storage.setItem(this.leaseKey, JSON.stringify({ tabId: this.tabId, expiresAt: now + VAULT_LEADER_TTL_MS }));
+      const sameTab = Boolean(current && current.tabId === this.tabId);
+      const preemptHidden = !isHidden && current?.hidden === true;
+      if (expired || sameTab || preemptHidden) {
+        storage.setItem(this.leaseKey, JSON.stringify({
+          tabId: this.tabId,
+          hidden: isHidden,
+          expiresAt: now + VAULT_LEADER_TTL_MS,
+        }));
         const verifyRaw = storage.getItem(this.leaseKey);
         const verified = verifyRaw ? JSON.parse(verifyRaw) : null;
-        this._leader = verified?.tabId === this.tabId;
-        return this._leader;
+        const acquired = verified?.tabId === this.tabId;
+        const wasLeader = this._leader;
+        this._leader = acquired;
+        if (acquired && current && current.tabId !== this.tabId) {
+          try {
+            this._channel?.postMessage?.({ type: 'leader-claimed', vaultId: this.vaultId, tabId: this.tabId });
+          } catch { /* ignore */ }
+        }
+        if (acquired && !wasLeader && notifyAcquire) this.onLeaderAcquired?.();
+        if (!acquired && wasLeader) this.onLeaderLost?.();
+        return acquired;
       }
+      const wasLeader = this._leader;
       this._leader = false;
+      if (wasLeader) this.onLeaderLost?.();
       return false;
     } catch {
+      const wasLeader = this._leader;
       this._leader = true;
+      if (notifyAcquire && !wasLeader) this.onLeaderAcquired?.();
       return true;
     }
   }
 
   isLeader() {
-    if (this._isDocumentHidden()) return false;
     if (!this._storage() || !this.vaultId) return true;
-    return this.tryAcquire();
+    return this.tryAcquire(Date.now(), { notifyAcquire: this._started });
   }
 
   release() {
@@ -934,7 +956,7 @@ class VaultTabLeader {
   start() {
     this.stop();
     this._started = true;
-    if (!this._isDocumentHidden()) this.tryAcquire();
+    this.tryAcquire();
     if (typeof globalThis.BroadcastChannel === 'function') {
       try {
         this._channel = new globalThis.BroadcastChannel(VAULT_LEADER_CHANNEL);
@@ -943,8 +965,22 @@ class VaultTabLeader {
           if (!msg || msg.vaultId !== this.vaultId || msg.tabId === this.tabId) return;
           if (msg.type === 'sync-changed') {
             this.onSyncChanged?.();
-          } else if (msg.type === 'leader-released' && !this._isDocumentHidden()) {
+          } else if (msg.type === 'leader-claimed') {
+            if (this._hiddenAcquireTimer) {
+              clearTimeout(this._hiddenAcquireTimer);
+              this._hiddenAcquireTimer = null;
+            }
             this.tryAcquire();
+          } else if (msg.type === 'leader-released') {
+            if (!this._isDocumentHidden()) {
+              this.tryAcquire(Date.now(), { notifyAcquire: true });
+            } else if (!this._hiddenAcquireTimer) {
+              this._hiddenAcquireTimer = setTimeout(() => {
+                this._hiddenAcquireTimer = null;
+                if (this._started) this.tryAcquire(Date.now(), { notifyAcquire: true });
+              }, 150);
+              this._hiddenAcquireTimer?.unref?.();
+            }
           }
         };
       } catch {
@@ -952,8 +988,8 @@ class VaultTabLeader {
       }
     }
     this._renewTimer = setInterval(() => {
-      if (!this._started || this._isDocumentHidden()) return;
-      this.tryAcquire();
+      if (!this._started) return;
+      this.tryAcquire(Date.now(), { notifyAcquire: true });
     }, VAULT_LEADER_RENEW_MS);
     this._renewTimer?.unref?.();
     if (typeof globalThis.addEventListener === 'function') {
@@ -967,6 +1003,10 @@ class VaultTabLeader {
     if (this._renewTimer) {
       clearInterval(this._renewTimer);
       this._renewTimer = null;
+    }
+    if (this._hiddenAcquireTimer) {
+      clearTimeout(this._hiddenAcquireTimer);
+      this._hiddenAcquireTimer = null;
     }
     this.release();
     if (this._unloadHandler && typeof globalThis.removeEventListener === 'function') {
@@ -1079,7 +1119,10 @@ export class PharmacyVault {
     this._activityHandler = null;
     this._tabLeader = null;
     this._lastWakeupSyncAt = 0;
+    this._lastWakeupCloudSyncAt = 0;
     this._lastPublicInboxPollAt = 0;
+    this._remoteLastManifestSig = null;
+    this._remoteLastCheckAt = 0;
     this._inboxSocket = null;
     this._inboxSocketOpen = false;
     this._inboxSocketConnecting = false;
@@ -1087,7 +1130,11 @@ export class PharmacyVault {
     this._inboxSocketRetry = null;
     this._inboxSocketHeartbeat = null;
     this._inboxSocketPongTimer = null;
+    this._inboxSocketPongAt = 0;
     this._inboxSocketClosing = false;
+    this._inboxSafetyNetMs = 600_000;
+    this._inboxSafetyJitterMs = 0;
+    this._inboxPushJitterTimer = null;
   }
 
   static async create({
@@ -1575,6 +1622,7 @@ export class PharmacyVault {
     const sealed = await this.crypto.sealEvent(this.vmk, this.meta.vaultId, event);
     this.setStatus('syncing');
     await this.adapter.writeEventFile(relPath, sealed);
+    if (this.adapter?.kind === 'remote') this._remoteLastManifestSig = null;
     const prevFollowUpCaseId = type === 'followup.update'
       ? (this.followUps.get(entityId ?? payload?.id)?.caseId ?? null)
       : null;
@@ -1638,6 +1686,7 @@ export class PharmacyVault {
     const snap = this.exportPlainState();
     const sealed = await this.crypto.sealSnapshot(this.vmk, this.meta.vaultId, snap);
     await this.adapter.writeLatestSnapshot(sealed);
+    if (this.adapter?.kind === 'remote') this._remoteLastManifestSig = null;
     this.uncompactedCount = 0;
     this.snapshotCreatedAt = snap.createdAt;
     if (!quiet) this.setStatus('synced');
@@ -1843,15 +1892,17 @@ export class PharmacyVault {
     return await promise;
   }
 
-  async ingestInboxFiles({ pollPublicInbox = false } = {}) {
+  async ingestInboxFiles({ pollPublicInbox = false, skipLocalInbox = false } = {}) {
     const readAdapter = this.adapter.localReadAdapter || this.adapter;
-    const inboxNames = await readAdapter.listInboxFiles();
     const received = [];
-    for (const name of inboxNames) {
-      const sealed = await readAdapter.readInboxFile(name);
-      if (!sealed) continue;
-      if (!(await this._ingestSealedSubmission(sealed, received))) continue;
-      await this.adapter.deleteInboxFile(name);
+    if (!skipLocalInbox) {
+      const inboxNames = await readAdapter.listInboxFiles();
+      for (const name of inboxNames) {
+        const sealed = await readAdapter.readInboxFile(name);
+        if (!sealed) continue;
+        if (!(await this._ingestSealedSubmission(sealed, received))) continue;
+        await this.adapter.deleteInboxFile(name);
+      }
     }
     if (pollPublicInbox && this.publicInboxClient && !this.kiosk?.offlineOnly) {
       const authOpts = this.publicInboxAuthOpts();
@@ -1885,7 +1936,19 @@ export class PharmacyVault {
     return received;
   }
 
-  async syncNow({ initial = false, background = false, forceCloud = false, localOnly = false } = {}) {
+  _nextInboxSafetyJitterMs() {
+    if (!this._syncLoopActive || typeof globalThis.window === 'undefined') return 0;
+    return Math.round((Math.random() - 0.5) * 60_000);
+  }
+
+  async syncNow({
+    initial = false,
+    background = false,
+    forceCloud = false,
+    forceFullMirror = false,
+    publicInboxOnly = false,
+    localOnly = false,
+  } = {}) {
     if (this.locked) return { changed: false, received: [] };
     if (this._syncInFlight) {
       const prev = this._syncQueuedOpts;
@@ -1893,8 +1956,10 @@ export class PharmacyVault {
       this._syncQueuedOpts = {
         initial: Boolean(prev?.initial || initial),
         forceCloud: Boolean(prev?.forceCloud || forceCloud),
-        background: prev ? (prev.background && background && !forceCloud && !initial) : (background && !forceCloud && !initial),
-        localOnly: prev ? (prev.localOnly && localOnly && !forceCloud && !initial) : (localOnly && !forceCloud && !initial),
+        forceFullMirror: Boolean(prev?.forceFullMirror || forceFullMirror),
+        background: prev ? (prev.background && background && !forceCloud && !initial && !forceFullMirror) : (background && !forceCloud && !initial && !forceFullMirror),
+        publicInboxOnly: prev ? (prev.publicInboxOnly && publicInboxOnly && !initial && !forceFullMirror) : (publicInboxOnly && !initial && !forceFullMirror),
+        localOnly: prev ? (prev.localOnly && localOnly && !forceCloud && !initial && !forceFullMirror) : (localOnly && !forceCloud && !initial && !forceFullMirror),
       };
       return this._syncInFlight;
     }
@@ -1905,88 +1970,124 @@ export class PharmacyVault {
       let received = [];
       try {
         const intervals = this.getCloudPollIntervals();
-        const allowCloud = !localOnly && (forceCloud || initial || !background || this._isCloudLeader());
+        const allowCloud = !localOnly && (forceCloud || initial || forceFullMirror || !background || this._isCloudLeader());
         const readAdapter = this.adapter.localReadAdapter || this.adapter;
         const canReadAdapter = !localOnly || this.adapter.kind !== 'remote';
+        const isPublicInboxOnly = Boolean(publicInboxOnly && !initial && !forceFullMirror);
         if (!allowCloud && !localOnly && this._inboxSocket) {
           this._closeInboxSocket({ intentional: true });
         } else if (allowCloud && this._syncLoopActive && !this._inboxSocket && !this._inboxSocketConnecting && !this._inboxSocketRetry) {
           this.connectInboxSocketIfAvailable();
         }
 
-        if (typeof this.adapter.syncMirror === 'function' && allowCloud) {
+        if (!isPublicInboxOnly && typeof this.adapter.syncMirror === 'function' && allowCloud) {
           await this.adapter.syncMirror({
-            force: Boolean(forceCloud || initial),
-            minIntervalMs: background && !forceCloud ? intervals.mirrorMs : 0,
+            force: Boolean(initial || forceFullMirror),
+            minIntervalMs: background && !forceCloud && !forceFullMirror ? intervals.mirrorMs : 0,
           }).catch(() => null);
         }
 
         if (canReadAdapter) {
-          // 1. Check for a newer remote snapshot (initial open or remote restore/compaction).
-          const sealedSnap = await readAdapter.readLatestSnapshot();
-          if (sealedSnap && sealedSnap.revision > this.revision) {
-            const snap = await this.crypto.openSnapshot(this.vmk, this.meta.vaultId, sealedSnap);
-            const wasEmpty = this.revision === 0 && this.cases.size === 0;
-            this.loadSnapshotObject(snap);
-            changed = true;
-            if (!wasEmpty) restored = true;
+          let shouldReadVault = !isPublicInboxOnly;
+          let pendingRemoteSig = null;
+          if (!isPublicInboxOnly && this.adapter.kind === 'remote') {
+            const now = Date.now();
+            const remoteThrottled = Boolean(
+              background && !initial && !forceCloud && !forceFullMirror
+              && (now - this._remoteLastCheckAt < intervals.mirrorMs),
+            );
+            if (remoteThrottled) {
+              shouldReadVault = false;
+            } else if (typeof readAdapter.readManifest === 'function') {
+              const manifest = await readAdapter.readManifest();
+              this._remoteLastCheckAt = Date.now();
+              const sig = manifest?.ok
+                ? `${manifest.updatedAt}|${manifest.hasSnapshot}|${manifest.eventCount}|${manifest.inboxCount}`
+                : null;
+              if (!initial && !forceFullMirror && sig && this._remoteLastManifestSig === sig) {
+                shouldReadVault = false;
+              } else {
+                pendingRemoteSig = sig;
+              }
+            }
           }
 
-          // 2. Pull any unseen encrypted events (full scan on first sync without snapshot, recent months afterward).
-          const months = initial && this.revision === 0 ? null : recentMonths();
-          const files = await readAdapter.listEventFiles(months);
-          const unseen = files.filter((relPath) => {
-            const id = parseEventIdFromFilename(relPath);
-            return !id || !this.seenEventIds.has(id);
-          });
-          if (unseen.length > 0) {
-            const loaded = [];
-            for (const relPath of unseen) {
-              const sealed = await readAdapter.readEventFile(relPath);
-              if (!sealed) continue;
-              try {
-                const ev = await this.crypto.openEvent(this.vmk, this.meta.vaultId, sealed);
-                loaded.push(ev);
-              } catch { /* skip unreadable event */ }
+          if (shouldReadVault) {
+            // 1. Check for a newer remote snapshot (initial open or remote restore/compaction).
+            const sealedSnap = await readAdapter.readLatestSnapshot();
+            if (sealedSnap && sealedSnap.revision > this.revision) {
+              const snap = await this.crypto.openSnapshot(this.vmk, this.meta.vaultId, sealedSnap);
+              const wasEmpty = this.revision === 0 && this.cases.size === 0;
+              this.loadSnapshotObject(snap);
+              changed = true;
+              if (!wasEmpty) restored = true;
             }
-            loaded.sort((a, b) => (a.ts - b.ts) || String(a.deviceId).localeCompare(String(b.deviceId)) || String(a.id).localeCompare(String(b.id)));
-            for (const ev of loaded) {
-              if (ev.type === 'snapshot.restore' && ev.payload?.snapshotId && ev.payload.snapshotId !== this.loadedSnapshotId) {
-                const newerSnap = await readAdapter.readLatestSnapshot();
-                if (newerSnap) {
-                  const opened = await this.crypto.openSnapshot(this.vmk, this.meta.vaultId, newerSnap);
-                  if (ev.payload.scope === 'vaccination') {
-                    this.vaccination = normalizeVaccSnapshot(opened.vaccination);
-                    this.loadedSnapshotId = opened.snapshotId ?? this.loadedSnapshotId;
-                    this.revision = Math.max(this.revision, Number(opened.revision ?? 0));
-                  } else {
-                    this.loadSnapshotObject(opened);
+
+            // 2. Pull any unseen encrypted events (full scan on first sync without snapshot, recent months afterward).
+            const months = initial && this.revision === 0 ? null : recentMonths();
+            const files = await readAdapter.listEventFiles(months);
+            const unseen = files.filter((relPath) => {
+              const id = parseEventIdFromFilename(relPath);
+              return !id || !this.seenEventIds.has(id);
+            });
+            if (unseen.length > 0) {
+              const loaded = [];
+              for (const relPath of unseen) {
+                const sealed = await readAdapter.readEventFile(relPath);
+                if (!sealed) continue;
+                try {
+                  const ev = await this.crypto.openEvent(this.vmk, this.meta.vaultId, sealed);
+                  loaded.push(ev);
+                } catch { /* skip unreadable event */ }
+              }
+              loaded.sort((a, b) => (a.ts - b.ts) || String(a.deviceId).localeCompare(String(b.deviceId)) || String(a.id).localeCompare(String(b.id)));
+              for (const ev of loaded) {
+                if (ev.type === 'snapshot.restore' && ev.payload?.snapshotId && ev.payload.snapshotId !== this.loadedSnapshotId) {
+                  const newerSnap = await readAdapter.readLatestSnapshot();
+                  if (newerSnap) {
+                    const opened = await this.crypto.openSnapshot(this.vmk, this.meta.vaultId, newerSnap);
+                    if (ev.payload.scope === 'vaccination') {
+                      this.vaccination = normalizeVaccSnapshot(opened.vaccination);
+                      this.loadedSnapshotId = opened.snapshotId ?? this.loadedSnapshotId;
+                      this.revision = Math.max(this.revision, Number(opened.revision ?? 0));
+                    } else {
+                      this.loadSnapshotObject(opened);
+                    }
+                    changed = true;
+                    restored = true;
                   }
-                  changed = true;
-                  restored = true;
                 }
+                if (this.restoredAt && ev.ts < this.restoredAt) {
+                  this.seenEventIds.add(ev.id);
+                  continue;
+                }
+                if (this.applyEvent(ev, { fromRemote: true })) changed = true;
               }
-              if (this.restoredAt && ev.ts < this.restoredAt) {
-                this.seenEventIds.add(ev.id);
-                continue;
-              }
-              if (this.applyEvent(ev, { fromRemote: true })) changed = true;
+            }
+            if (this.adapter.kind === 'remote' && pendingRemoteSig) {
+              this._remoteLastManifestSig = pendingRemoteSig;
             }
           }
 
           // 3. Process any encrypted iPad / kiosk or zero-knowledge waiting-room inbox drops.
-          // While a WebSocket is open, keep a 5-minute safety-net poll in case NAT or sleep drops a frame.
+          // While a WebSocket is open, stretch the HTTP safety-net poll to 10 minutes (+ small jitter).
           const effectiveInboxIntervalMs = this._inboxSocketOpen
-            ? Math.max(intervals.publicInboxMs, 300_000)
+            ? Math.max(intervals.publicInboxMs, this._inboxSafetyNetMs + (this._inboxSafetyJitterMs || 0))
             : intervals.publicInboxMs;
           const shouldPollPublicInbox = Boolean(
             allowCloud
             && this.publicInboxClient
             && !this.kiosk?.offlineOnly
-            && (forceCloud || initial || Date.now() - this._lastPublicInboxPollAt >= effectiveInboxIntervalMs),
+            && (forceCloud || initial || forceFullMirror || Date.now() - this._lastPublicInboxPollAt >= effectiveInboxIntervalMs),
           );
-          if (shouldPollPublicInbox) this._lastPublicInboxPollAt = Date.now();
-          received = await this.ingestInboxFiles({ pollPublicInbox: shouldPollPublicInbox });
+          if (shouldPollPublicInbox) {
+            this._lastPublicInboxPollAt = Date.now();
+            this._inboxSafetyJitterMs = this._nextInboxSafetyJitterMs();
+          }
+          received = await this.ingestInboxFiles({
+            pollPublicInbox: shouldPollPublicInbox,
+            skipLocalInbox: isPublicInboxOnly || (!shouldReadVault && this.adapter.kind === 'remote'),
+          });
           if (received.length > 0) changed = true;
         }
 
@@ -2027,7 +2128,21 @@ export class PharmacyVault {
       this._pollTimer = null;
       if (this.locked || !this._syncLoopActive) return;
       const hidden = typeof document !== 'undefined' && Boolean(document.hidden);
-      const run = hidden ? Promise.resolve() : this.syncNow({ background: true });
+      let run;
+      if (hidden) {
+        if (!this._isCloudLeader()) {
+          run = Promise.resolve();
+        } else if (this._inboxSocketOpen) {
+          const elapsed = Date.now() - this._lastPublicInboxPollAt;
+          const due = elapsed >= (this._inboxSafetyNetMs + (this._inboxSafetyJitterMs || 0));
+          run = due ? this.syncNow({ background: true, publicInboxOnly: true }) : Promise.resolve();
+        } else {
+          const elapsed = Date.now() - this._lastPublicInboxPollAt;
+          run = elapsed >= 120_000 ? this.syncNow({ background: true, publicInboxOnly: true }) : Promise.resolve();
+        }
+      } else {
+        run = this.syncNow({ background: true });
+      }
       Promise.resolve(run).finally(() => {
         if (!this.locked && this._syncLoopActive) {
           this._scheduleNextPoll();
@@ -2044,6 +2159,10 @@ export class PharmacyVault {
 
   _closeInboxSocket({ intentional = true } = {}) {
     this._clearInboxHeartbeat();
+    if (this._inboxPushJitterTimer) {
+      clearTimeout(this._inboxPushJitterTimer);
+      this._inboxPushJitterTimer = null;
+    }
     if (intentional && this._inboxSocketRetry) {
       clearTimeout(this._inboxSocketRetry);
       this._inboxSocketRetry = null;
@@ -2053,7 +2172,7 @@ export class PharmacyVault {
       const sock = this._inboxSocket;
       this._inboxSocketClosing = intentional;
       this._inboxSocket = null;
-      try { sock.close(); } catch { /* already closed */ }
+      try { sock.close(1000, intentional ? 'closing' : 'reset'); } catch { /* already closed */ }
     }
   }
 
@@ -2067,10 +2186,24 @@ export class PharmacyVault {
       WebSocketImpl,
       onEvent: (event) => {
         if (event?.type === 'inbox') {
-          void this.syncNow({ forceCloud: true });
+          const useStagger = (this.adapter?.kind === 'folder' || this.adapter?.kind === 'hybrid')
+            && typeof globalThis.window !== 'undefined';
+          if (useStagger) {
+            if (!this._inboxPushJitterTimer) {
+              const jitter = Math.floor(Math.random() * 800);
+              this._inboxPushJitterTimer = setTimeout(() => {
+                this._inboxPushJitterTimer = null;
+                void this.syncNow({ forceCloud: true, publicInboxOnly: true });
+              }, jitter);
+              this._inboxPushJitterTimer?.unref?.();
+            }
+          } else {
+            void this.syncNow({ forceCloud: true, publicInboxOnly: true });
+          }
         }
       },
       onPong: () => {
+        this._inboxSocketPongAt = Date.now();
         if (this._inboxSocketPongTimer) {
           clearTimeout(this._inboxSocketPongTimer);
           this._inboxSocketPongTimer = null;
@@ -2080,7 +2213,7 @@ export class PharmacyVault {
       this._inboxSocketConnecting = false;
       if (!socket) return;
       if (this.locked || !this._syncLoopActive || !this._isCloudLeader()) {
-        try { socket.close(); } catch { /* already closed */ }
+        try { socket.close(1000, 'not-leader'); } catch { /* already closed */ }
         return;
       }
       this._inboxSocket = socket;
@@ -2088,11 +2221,12 @@ export class PharmacyVault {
       this._inboxSocketClosing = false;
       socket.addEventListener('open', () => {
         if (this._inboxSocket !== socket || this.locked || !this._syncLoopActive || !this._isCloudLeader()) {
-          try { socket.close(); } catch { /* already closed */ }
+          try { socket.close(1000, 'superseded'); } catch { /* already closed */ }
           return;
         }
         this._inboxSocketOpen = true;
         this._inboxSocketFailures = 0;
+        this._inboxSocketPongAt = Date.now();
         this._clearInboxHeartbeat();
         this._inboxSocketHeartbeat = setInterval(() => {
           if (this._inboxSocket !== socket || this.locked || !this._inboxSocketOpen || !this._isCloudLeader()) {
@@ -2114,11 +2248,13 @@ export class PharmacyVault {
             socket.send('ping');
           } catch {
             this._clearInboxHeartbeat();
-            try { socket.close(); } catch { /* already closed */ }
+            try { socket.close(1000, 'send-failed'); } catch { /* already closed */ }
           }
         }, 60_000);
         this._inboxSocketHeartbeat?.unref?.();
-        void this.syncNow({ forceCloud: true });
+        if (Date.now() - this._lastPublicInboxPollAt >= 5000) {
+          void this.syncNow({ forceCloud: true, publicInboxOnly: true });
+        }
       });
       socket.addEventListener('close', () => {
         this._clearInboxHeartbeat();
@@ -2136,7 +2272,7 @@ export class PharmacyVault {
         this._inboxSocketRetry?.unref?.();
       });
       socket.addEventListener('error', () => {
-        try { socket.close(); } catch { /* already gone */ }
+        try { socket.close(1000, 'error'); } catch { /* already gone */ }
       });
     }).catch(() => {
       this._inboxSocketConnecting = false;
@@ -2153,6 +2289,12 @@ export class PharmacyVault {
       onSyncChanged: () => {
         if (!this.locked) void this.syncNow({ localOnly: true, background: true });
       },
+      onLeaderLost: () => {
+        this._closeInboxSocket({ intentional: true });
+      },
+      onLeaderAcquired: () => {
+        if (!this.locked && this._syncLoopActive) this.connectInboxSocketIfAvailable();
+      },
     });
     this._tabLeader.start();
     this.connectInboxSocketIfAvailable();
@@ -2161,15 +2303,28 @@ export class PharmacyVault {
     }
     this._scheduleNextPoll();
 
-    const triggerWakeupSync = () => {
+    const triggerWakeupSync = ({ reason = 'focus' } = {}) => {
       if (this.locked) return;
       if (typeof document !== 'undefined' && document.hidden) return;
       this.recordUserActivity();
-      this._tabLeader?.tryAcquire?.();
+      this._tabLeader?.tryAcquire?.(Date.now(), { notifyAcquire: true });
+      if (this._isCloudLeader() && !this._inboxSocket && !this._inboxSocketConnecting && !this._inboxSocketRetry) {
+        this.connectInboxSocketIfAvailable();
+      }
       const now = Date.now();
       if (now - this._lastWakeupSyncAt < 5000) return;
       this._lastWakeupSyncAt = now;
-      void this.syncNow({ forceCloud: true });
+      const isCloudAdapter = this.adapter?.kind === 'hybrid' || this.adapter?.kind === 'remote';
+      const needsCloudWakeup = reason === 'online'
+        || !this._inboxSocketOpen
+        || (now - this._lastPublicInboxPollAt >= 120_000)
+        || (isCloudAdapter && (now - this._lastWakeupCloudSyncAt >= 30_000));
+      if (needsCloudWakeup) {
+        this._lastWakeupCloudSyncAt = now;
+        void this.syncNow({ forceCloud: true });
+      } else {
+        void this.syncNow({ localOnly: true, background: true });
+      }
     };
 
     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
@@ -2184,17 +2339,16 @@ export class PharmacyVault {
       document.addEventListener('keydown', this._activityHandler, { passive: true });
       this._visHandler = () => {
         if (document.hidden) {
-          this._tabLeader?.release?.();
-          this._closeInboxSocket({ intentional: true });
+          this._tabLeader?.tryAcquire?.();
         } else {
-          triggerWakeupSync();
+          triggerWakeupSync({ reason: 'visible' });
         }
       };
       document.addEventListener('visibilitychange', this._visHandler);
     }
     if (typeof globalThis.addEventListener === 'function') {
-      this._focusHandler = () => { triggerWakeupSync(); };
-      this._onlineHandler = () => { triggerWakeupSync(); };
+      this._focusHandler = () => { triggerWakeupSync({ reason: 'focus' }); };
+      this._onlineHandler = () => { triggerWakeupSync({ reason: 'online' }); };
       globalThis.addEventListener('focus', this._focusHandler);
       globalThis.addEventListener('online', this._onlineHandler);
     }
@@ -2315,6 +2469,7 @@ export class PharmacyVault {
       if (isObj(state.profile) || isObj(state.kiosk)) await this.adapter.writeMeta(this.meta);
     }
     await this.adapter.writeLatestSnapshot(sealedSnap);
+    if (this.adapter?.kind === 'remote') this._remoteLastManifestSig = null;
     await this.appendEvent('snapshot.restore', null, { targetRevision: nextRevision, snapshotId });
     this.onChange?.({ reason: 'restore', local: true, received: [] });
     return { revision: nextRevision, cases: this.cases.size, followUps: this.followUps.size, mode: safeMode };
@@ -2336,6 +2491,8 @@ export class PharmacyVault {
     const sealedSnap = await this.crypto.sealSnapshot(this.vmk, this.meta.vaultId, snap);
     await newAdapter.writeLatestSnapshot(sealedSnap);
     this.adapter = newAdapter;
+    this._remoteLastManifestSig = null;
+    this._remoteLastCheckAt = 0;
     if (wasRunning) this.startSyncLoop(prevBaseLoopMs);
     this.setStatus('synced');
     return { ok: true, kind: newAdapter.kind, label: newAdapter.label };

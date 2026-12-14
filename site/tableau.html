@@ -1619,6 +1619,19 @@
               </div>
               <p class="status" id="kiosk-message" role="status" aria-live="polite"></p>
             </section>
+
+            <section class="form-section settings-card" id="incoming-alerts-section" aria-labelledby="incoming-alerts-title">
+              <div class="settings-card-head">
+                <span class="settings-card-eyebrow">Notifications poste</span>
+                <h3 id="incoming-alerts-title">Alertes de nouvelles demandes</h3>
+              </div>
+              <p class="kiosk-enable-row"><label class="inline-check"><input type="checkbox" id="alert-sound-enabled" checked> Son discret à l’arrivée d’une nouvelle demande</label></p>
+              <p class="kiosk-enable-row"><label class="inline-check"><input type="checkbox" id="alert-desktop-enabled"> Notification bureau (même si Pharmasoins est en arrière-plan)</label></p>
+              <p class="hint small" id="alert-desktop-status">Aucune donnée nominative (nom, RAMQ, motif) n’est affichée dans la notification bureau.</p>
+              <div class="actions settings-card-actions">
+                <button type="button" id="alert-test-btn" class="secondary small-button">Tester l’alerte</button>
+              </div>
+            </section>
           </div>
 
           <div id="settings-pane-ai" class="settings-tab-panel" role="tabpanel" data-settings-pane="ai" aria-labelledby="settings-tab-ai" hidden>
@@ -2810,7 +2823,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261214-pwremind"></script>
-  <script type="module" src="/site-lang.js?v=20261214-vacc2"></script>
+  <script type="module" src="/tableau.js?v=20261214-sync1"></script>
+  <script type="module" src="/site-lang.js?v=20261214-sync1"></script>
 </body>
 </html>

@@ -1754,3 +1754,237 @@ test('WO-4: production remote-vault routes fail closed without a 32+ char pepper
   assert.equal(prodOkRes.status, 200);
   assert.equal((await prodOkRes.json()).ok, true);
 });
+
+test('D1 remote vault optimizes /manifest aggregate SQL, /events LIKE prefix, 12h session TTL, 0-D1-write status GET ETag/304, and pruneExpired', async () => {
+  resetPagesRateLimits();
+  const publicOrigin = 'https://pharmasoins.ca';
+  const vaultId = 'e'.repeat(32);
+  const syncToken = 'f'.repeat(64);
+  const syncDigest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(syncToken)))]
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+
+  const accountRow = {
+    vault_id: vaultId,
+    email_hash: 'a'.repeat(64),
+    auth_salt: vaultCrypto.generateRemoteAuthSalt(),
+    server_salt: vaultCrypto.generateRemoteAuthSalt(),
+    auth_verifier_hash: 'verif',
+    sync_token_hash: syncDigest,
+    failed_attempts: 0,
+    locked_until: 0,
+    updated_at: 1000,
+    created_at: 1000,
+  };
+  const blobRows = new Map([
+    [`${vaultId}|snapshot`, { vault_id: vaultId, blob_key: 'snapshot', kind: 'snapshot', payload: '{"v":1,"iv":"i","ct":"c"}', r2_key: null, updated_at: 2000 }],
+    [`${vaultId}|event:2026-11/001.enc`, { vault_id: vaultId, blob_key: 'event:2026-11/001.enc', kind: 'event', payload: '{"v":1,"id":"1","iv":"i","ct":"c"}', r2_key: null, updated_at: 1500 }],
+    [`${vaultId}|event:2026-12/002.enc`, { vault_id: vaultId, blob_key: 'event:2026-12/002.enc', kind: 'event', payload: '{"v":1,"id":"2","iv":"i","ct":"c"}', r2_key: null, updated_at: 3000 }],
+    [`${vaultId}|inbox:in1.enc`, { vault_id: vaultId, blob_key: 'inbox:in1.enc', kind: 'inbox', payload: '{}', r2_key: null, updated_at: 2500 }],
+  ]);
+  const sessionRows = new Map([
+    ['expired-sess', { session_hash: 'expired-sess', vault_id: vaultId, expires_at: Date.now() - 10_000, created_at: 100 }],
+    ['live-sess', { session_hash: 'live-sess', vault_id: vaultId, expires_at: Date.now() + 60_000, created_at: 100 }],
+  ]);
+  const challengeRows = new Map([
+    ['expired-chal', { challenge_id: 'expired-chal', vault_id: vaultId, email_hash: 'x', code_hash: 'y', attempts: 0, expires_at: Date.now() - 10_000, created_at: 100 }],
+  ]);
+  const rateLimitRows = new Map([
+    ['expired-rl', { bucket_key: 'expired-rl', window_start: 1, count: 1, expires_at: Date.now() - 10_000 }],
+  ]);
+
+  const sqlLog = [];
+  const rateWrites = [];
+  const mockD1 = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          const entry = { sql, args };
+          return {
+            sql,
+            args,
+            first: async () => {
+              sqlLog.push(entry);
+              if (sql.includes('INSERT INTO api_rate_limits')) {
+                rateWrites.push(entry);
+                return { count: 1, expires_at: args[2] };
+              }
+              if (sql.includes('FROM remote_vault_accounts WHERE sync_token_hash = ?')) {
+                return args[0] === accountRow.sync_token_hash ? accountRow : null;
+              }
+              if (sql.includes('MAX(updated_at)') && sql.includes('FROM remote_vault_blobs')) {
+                const rows = [...blobRows.values()].filter((r) => r.vault_id === args[0]);
+                return {
+                  max_updated: rows.reduce((m, r) => Math.max(m, r.updated_at), 0),
+                  snapshot_count: rows.filter((r) => r.kind === 'snapshot').length,
+                  event_count: rows.filter((r) => r.kind === 'event').length,
+                  inbox_count: rows.filter((r) => r.kind === 'inbox').length,
+                };
+              }
+              if (sql.includes('FROM remote_vault_blobs WHERE vault_id = ? AND blob_key = ?')) {
+                return blobRows.get(`${args[0]}|${args[1]}`) ?? null;
+              }
+              return null;
+            },
+            all: async () => {
+              sqlLog.push(entry);
+              if (sql.includes('FROM remote_vault_blobs')) {
+                const vid = args[0];
+                const kind = sql.includes('AND kind = ?') ? args[1] : null;
+                const prefixArgStart = kind ? 2 : 1;
+                let ranges = null;
+                if (sql.includes('blob_key >= ? AND blob_key < ?')) {
+                  ranges = [];
+                  for (let i = prefixArgStart; i + 1 < args.length; i += 2) {
+                    ranges.push([args[i], args[i + 1]]);
+                  }
+                }
+                const results = [...blobRows.values()]
+                  .filter((r) => r.vault_id === vid && (!kind || r.kind === kind))
+                  .filter((r) => !ranges || ranges.some(([lo, hi]) => r.blob_key >= lo && r.blob_key < hi))
+                  .sort((a, b) => a.blob_key.localeCompare(b.blob_key));
+                return { results };
+              }
+              return { results: [] };
+            },
+            run: async () => {
+              sqlLog.push(entry);
+              if (sql.includes('INSERT INTO remote_vault_blobs')) {
+                const [vid, blobKey, kind, payload, r2Key, updatedAt] = args;
+                blobRows.set(`${vid}|${blobKey}`, { vault_id: vid, blob_key: blobKey, kind, payload, r2_key: r2Key, updated_at: updatedAt });
+              } else if (sql.includes('DELETE FROM remote_vault_blobs WHERE vault_id = ? AND blob_key = ?')) {
+                blobRows.delete(`${args[0]}|${args[1]}`);
+              } else if (sql.includes('DELETE FROM remote_vault_sessions WHERE expires_at <= ?')) {
+                for (const [k, v] of sessionRows) if (v.expires_at <= args[0]) sessionRows.delete(k);
+              } else if (sql.includes('DELETE FROM remote_vault_challenges WHERE expires_at <= ?')) {
+                for (const [k, v] of challengeRows) if (v.expires_at <= args[0]) challengeRows.delete(k);
+              } else if (sql.includes('DELETE FROM api_rate_limits WHERE expires_at <= ?')) {
+                for (const [k, v] of rateLimitRows) if (v.expires_at <= args[0]) rateLimitRows.delete(k);
+              }
+              return { success: true };
+            },
+          };
+        },
+      };
+    },
+    async batch(stmts) {
+      const out = [];
+      for (const s of stmts) out.push(await s.run());
+      return out;
+    },
+  };
+
+  const d1Store = createD1RemoteVaultStore(mockD1);
+  const env = { PUBLIC_ORIGIN: publicOrigin, REMOTE_VAULT_DB: mockD1 };
+
+  // 1. GET /manifest uses 1 aggregate query instead of scanning rows.
+  sqlLog.length = 0;
+  const manRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/manifest`, {
+    method: 'GET',
+    headers: { 'x-ps-remote-sync': syncToken },
+  }), env, { store: d1Store });
+  assert.equal(manRes.status, 200);
+  assert.deepEqual(await manRes.json(), {
+    ok: true, updatedAt: 3000, hasSnapshot: true, eventCount: 2, inboxCount: 1,
+  });
+  assert.equal(sqlLog.filter((q) => q.sql.includes('MAX(updated_at)')).length, 1);
+  assert.equal(sqlLog.filter((q) => q.sql.includes('ORDER BY blob_key')).length, 0);
+
+  // 2. GET /events?months=2026-12 filters by blob_key B-tree range in SQL.
+  sqlLog.length = 0;
+  const evRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/events?months=2026-12`, {
+    method: 'GET',
+    headers: { 'x-ps-remote-sync': syncToken },
+  }), env, { store: d1Store });
+  assert.equal(evRes.status, 200);
+  assert.deepEqual((await evRes.json()).files, ['2026-12/002.enc']);
+  const rangeQuery = sqlLog.find((q) => q.sql.includes('blob_key >= ? AND blob_key < ?'));
+  assert.ok(rangeQuery);
+  assert.equal(rangeQuery.args.includes('event:2026-12/'), true);
+  assert.equal(rangeQuery.args.includes('event:2026-120'), true);
+
+  // 3. GET /public-inbox/status writes 0 rows to api_rate_limits, returns ETag, supports 304, and rejects wrong auth.
+  const keyPair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const privJwk = await crypto.subtle.exportKey('jwk', keyPair.privateKey);
+  const pubJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
+  const pk = vaultCrypto.encodePublicKeyCompact(pubJwk);
+  const sid = '7'.repeat(32);
+  const sKey = vaultCrypto.createPublicStatusKey();
+  const sAuth = await vaultCrypto.publicStatusAuth(sKey);
+  const mailboxId = await vaultCrypto.computePublicInboxMailboxId(vaultId, pk);
+
+  const memStore = createMemoryRemoteVaultStore();
+  const envWithD1Rl = { PUBLIC_ORIGIN: publicOrigin, REMOTE_VAULT_DB: mockD1 };
+  const submitRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/submit`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.44' },
+    body: JSON.stringify({
+      vaultId,
+      pk,
+      statusAuth: sAuth,
+      envelope: await vaultCrypto.sealInboxSubmission(pubJwk, vaultId, { submissionId: sid, statusKey: sKey, statusAuth: sAuth, form: SAMPLE_FORM }),
+    }),
+  }), envWithD1Rl, { store: memStore });
+  assert.equal(submitRes.status, 201);
+
+  const chal = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/challenge`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.45' },
+    body: JSON.stringify({ vaultId, pk }),
+  }), envWithD1Rl, { store: memStore })).json();
+  const sessRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/session`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.45' },
+    body: JSON.stringify({
+      vaultId,
+      pk,
+      challengeId: chal.challengeId,
+      proof: await vaultCrypto.computePublicInboxProof(privJwk, vaultId, pk, chal.challengeId, chal.serverEpk),
+    }),
+  }), envWithD1Rl, { store: memStore });
+  const sessJson = await sessRes.json();
+  assert.equal(sessRes.status, 200);
+  const ttlHours = (sessJson.expiresAt - Date.now()) / 3_600_000;
+  assert.ok(ttlHours > 11.9 && ttlHours < 12.1, `expected ~12h public-inbox session TTL, got ${ttlHours}h`);
+
+  const sealedStatus = await vaultCrypto.sealPublicStatus(sKey, sid, {
+    state: 'callback',
+    workflowSteps: { patient_form: true, tech_confirmed: true },
+  });
+  await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/status`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'x-ps-inbox-token': sessJson.token, 'cf-connecting-ip': '203.0.113.45' },
+    body: JSON.stringify({ submissionId: sid, envelope: sealedStatus }),
+  }), envWithD1Rl, { store: memStore });
+
+  rateWrites.length = 0;
+  const statusUrl = `${publicOrigin}/api/remote-vault/public-inbox/status/${mailboxId}/${sid}?auth=${sAuth}`;
+  const getRes = await handleRemoteVaultRequest(new Request(statusUrl, {
+    method: 'GET',
+    headers: { 'cf-connecting-ip': '203.0.113.46' },
+  }), envWithD1Rl, { store: memStore });
+  assert.equal(getRes.status, 200);
+  assert.equal(rateWrites.length, 0, 'GET /public-inbox/status must perform 0 D1 api_rate_limits writes');
+  const etag = getRes.headers.get('etag');
+  assert.match(etag || '', /^"ps-\d+"$/);
+
+  const notModRes = await handleRemoteVaultRequest(new Request(statusUrl, {
+    method: 'GET',
+    headers: { 'cf-connecting-ip': '203.0.113.46', 'if-none-match': etag },
+  }), envWithD1Rl, { store: memStore });
+  assert.equal(notModRes.status, 304);
+  assert.equal(notModRes.headers.get('etag'), etag);
+  assert.equal(rateWrites.length, 0);
+
+  const wrongAuthWithEtag = await handleRemoteVaultRequest(new Request(
+    `${publicOrigin}/api/remote-vault/public-inbox/status/${mailboxId}/${sid}?auth=${'0'.repeat(64)}`,
+    { method: 'GET', headers: { 'cf-connecting-ip': '203.0.113.46', 'if-none-match': etag } },
+  ), envWithD1Rl, { store: memStore });
+  assert.equal(wrongAuthWithEtag.status, 404, 'invalid auth never returns 304 even with matching ETag');
+
+  // 4. pruneExpired cleans expired D1 sessions, challenges, and rate limits while preserving live sessions.
+  await d1Store.pruneExpired({ now: Date.now() });
+  assert.equal(sessionRows.has('expired-sess'), false);
+  assert.equal(sessionRows.has('live-sess'), true);
+  assert.equal(challengeRows.size, 0);
+  assert.equal(rateLimitRows.size, 0);
+});
