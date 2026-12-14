@@ -470,17 +470,35 @@ export async function sealSnapshot(vmk, vaultId, snapshot) {
   if (!TOKEN_32.test(vaultId ?? '') || !snapshot || !Number.isInteger(snapshot.revision)) {
     throw new Error('vault-snapshot-invalid');
   }
-  const aad = `snapshot|${vaultId}|${snapshot.revision}`;
-  const sealed = await encryptAesGcm(vmk, aad, enc.encode(canonicalJson(snapshot)));
-  return { v: VAULT_FORMAT_VERSION, revision: snapshot.revision, createdAt: snapshot.createdAt ?? new Date().toISOString(), ...sealed };
+  const rawBytes = enc.encode(canonicalJson(snapshot));
+  const compression = typeof CompressionStream === 'function' ? 'deflate-raw' : 'none';
+  const payloadBytes = compression === 'deflate-raw' ? await compressBytes(rawBytes) : rawBytes;
+  const aad = compression === 'deflate-raw'
+    ? `snapshot|${vaultId}|${snapshot.revision}|deflate-raw`
+    : `snapshot|${vaultId}|${snapshot.revision}`;
+  const sealed = await encryptAesGcm(vmk, aad, payloadBytes);
+  return {
+    v: VAULT_FORMAT_VERSION,
+    revision: snapshot.revision,
+    createdAt: snapshot.createdAt ?? new Date().toISOString(),
+    ...(compression === 'deflate-raw' ? { compression } : {}),
+    ...sealed,
+  };
 }
 
 export async function openSnapshot(vmk, vaultId, sealed) {
   if (!TOKEN_32.test(vaultId ?? '') || !sealed || sealed.v !== VAULT_FORMAT_VERSION || !Number.isInteger(sealed.revision)) {
     throw new Error('vault-snapshot-invalid');
   }
-  const aad = `snapshot|${vaultId}|${sealed.revision}`;
-  const plain = await decryptAesGcm(vmk, aad, sealed.iv, sealed.ct);
+  if (sealed.compression !== undefined && sealed.compression !== 'none' && sealed.compression !== 'deflate-raw') {
+    throw new Error('vault-snapshot-invalid');
+  }
+  const compressed = sealed.compression === 'deflate-raw';
+  const aad = compressed
+    ? `snapshot|${vaultId}|${sealed.revision}|deflate-raw`
+    : `snapshot|${vaultId}|${sealed.revision}`;
+  const raw = await decryptAesGcm(vmk, aad, sealed.iv, sealed.ct);
+  const plain = compressed ? await decompressBytes(raw) : raw;
   const snapshot = JSON.parse(dec.decode(plain));
   if (snapshot.revision !== sealed.revision) throw new Error('vault-snapshot-tampered');
   return snapshot;

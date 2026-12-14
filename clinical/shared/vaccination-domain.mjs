@@ -1034,9 +1034,8 @@ export class VaccinationMemoryStore {
       throw badRequest('Backup invalide: élément actif et supprimé');
     }
     const linkedAppointmentWillExist = (id) => {
-      const existing = this.appointments.get(id);
-      if (incomingAppointmentIds.has(id)) return replace || !existing || !existing.deleted;
-      return Boolean(!replace && existing && !existing.deleted);
+      if (incomingAppointmentIds.has(id) || deletedAppointmentIds.has(id)) return true;
+      return Boolean(!replace && this.appointments.has(id));
     };
     const invalidInterestLink = validatedInterests.find(({ interest }) => (
       interest.status === 'planifie' && !linkedAppointmentWillExist(interest.appointmentId)

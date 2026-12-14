@@ -134,8 +134,77 @@ test('vault-crypto handles key derivation, sealing, backups, ECDH inbox and offl
 
   const snap = { v: 1, revision: 3, cases: [{ id: 'c1' }] };
   const sealedSnap = await vaultCrypto.sealSnapshot(unlockedPass.vmk, created.meta.vaultId, snap);
+  if (typeof CompressionStream === 'function') {
+    assert.equal(sealedSnap.compression, 'deflate-raw');
+  }
   assert.deepEqual(await vaultCrypto.openSnapshot(unlockedPass.vmk, created.meta.vaultId, sealedSnap), snap);
   await assert.rejects(() => vaultCrypto.openSnapshot(unlockedPass.vmk, created.meta.vaultId, { ...sealedSnap, revision: 4 }));
+  await assert.rejects(() => vaultCrypto.openSnapshot(unlockedPass.vmk, created.meta.vaultId, { ...sealedSnap, compression: 'none' }));
+  await assert.rejects(() => vaultCrypto.openSnapshot(unlockedPass.vmk, created.meta.vaultId, { ...sealedSnap, compression: 'gzip' }), /vault-snapshot-invalid/);
+
+  // Legacy uncompressed snapshot (without `compression` field) remains readable.
+  const legacyUncompSnap = { v: 1, revision: 7, cases: [{ id: 'legacy-uncomp' }] };
+  const legacyUncompIv = crypto.getRandomValues(new Uint8Array(12));
+  const legacyUncompCt = new Uint8Array(await globalThis.crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv: legacyUncompIv, additionalData: new TextEncoder().encode(`snapshot|${created.meta.vaultId}|7`) },
+    unlockedPass.vmk,
+    new TextEncoder().encode(vaultCrypto.canonicalJson(legacyUncompSnap)),
+  ));
+  assert.deepEqual(await vaultCrypto.openSnapshot(unlockedPass.vmk, created.meta.vaultId, {
+    v: 1,
+    revision: 7,
+    iv: vaultCrypto.toBase64Url(legacyUncompIv),
+    ct: vaultCrypto.toBase64Url(legacyUncompCt),
+  }), legacyUncompSnap);
+
+  // Large ~1.2 MB vaccination snapshot compresses well below 350 KB JSON and round-trips cleanly.
+  const largeSyntheticSnap = {
+    v: 1,
+    revision: 8,
+    cases: [],
+    vaccination: {
+      schemaVersion: 6,
+      appointments: Array.from({ length: 1200 }, (_, i) => ({
+        id: `snap-appt-${i}`,
+        date: '2026-10-15',
+        time: '09:03',
+        name: `Patient Compresse ${i}`,
+        phone: '514-555-0100',
+        ramq: 'COMP80010101',
+        birthDate: '1980-01-01',
+        vaccines: { grippe: true, covid: true },
+        vaccineDetails: {
+          grippeProduct: 'fluzone',
+          pneumoniaDoseAfter65: '',
+          shingrixDose: '',
+          eligibilityResults: [
+            { label: 'Grippe · Fluzone', state: 'covered', text: 'Gratuit selon les critères saisis.' },
+            { label: 'COVID', state: 'covered', text: 'Gratuit selon les critères saisis.' },
+          ],
+          preImmunization: {
+            answers: {
+              health: { value: 'non', details: '' },
+              immunosuppression: { value: 'non', details: '' },
+              reactions: { value: 'non', details: '' },
+              coagulation: { value: 'non', details: '' },
+              bloodProducts: { value: 'non', details: '' },
+              pregnancy: { value: 'sans-objet', details: '' },
+              maternalBiologics: { value: 'sans-objet', details: '' },
+              precautions: { value: 'non', details: '' },
+            },
+            consent: { informationGiven: true, decision: 'consent', givenBy: 'patient', details: '', witness: '' },
+            review: { reviewedAt: '2026-10-15T12:00:00.000Z', pharmacistName: 'Dr Synthetique', licenseNumber: '112233', source: 'individual' },
+          },
+        },
+        status: 'vaccine',
+        notes: 'Note clinique répétitive synthétique pour vérifier la compression deflate-raw des instantanés.',
+      })),
+    },
+  };
+  assert.ok(Buffer.byteLength(JSON.stringify(largeSyntheticSnap), 'utf8') > 1_000_000);
+  const sealedLargeSnap = await vaultCrypto.sealSnapshot(unlockedPass.vmk, created.meta.vaultId, largeSyntheticSnap);
+  assert.ok(Buffer.byteLength(JSON.stringify(sealedLargeSnap), 'utf8') < 350_000);
+  assert.deepEqual(await vaultCrypto.openSnapshot(unlockedPass.vmk, created.meta.vaultId, sealedLargeSnap), largeSyntheticSnap);
 
   // Encrypted backup export, SHA-256 verification and corruption detection.
   const backupObj = await vaultCrypto.exportEncryptedBackup({ revision: 3, cases: [{ id: 'c1' }], followUps: [] }, created.meta, 'backup-pass-2026', FAST_KDF);
@@ -1197,6 +1266,17 @@ test('PharmacyVault imports legacy reclamacie-vaccination JSON (small & >600 KB 
         appointmentId: 'rec-appt-3',
         revision: 2,
       },
+      {
+        id: 'rec-int-deleted-appt',
+        name: 'Patient Attente Archivee',
+        phone: '514-555-0119',
+        ramq: 'ARCA65010101',
+        birthDate: '1965-01-01',
+        vaccines: { zona: true },
+        status: 'planifie',
+        appointmentId: 'rec-appt-3-del',
+        revision: 2,
+      },
     ],
     manifest: {
       deletedAppointments: [
@@ -1217,7 +1297,7 @@ test('PharmacyVault imports legacy reclamacie-vaccination JSON (small & >600 KB 
   assert.equal(preview.legacyReclamacie, true);
   assert.equal(preview.sourcePharmacyId, 'default');
   assert.equal(preview.appointments, 3);
-  assert.equal(preview.interests, 2);
+  assert.equal(preview.interests, 3);
   assert.equal(preview.vaccineLots, 2);
 
   // Confirm replace import.
@@ -1228,11 +1308,11 @@ test('PharmacyVault imports legacy reclamacie-vaccination JSON (small & >600 KB 
   });
   assert.equal(imported.ok, true);
   assert.equal(imported.legacyReclamacie, true);
-  assert.equal(imported.imported, 5);
+  assert.equal(imported.imported, 6);
 
   const bootAfter = await vaultA.dispatch('pharmacy-vaccination-bootstrap');
   assert.equal(bootAfter.appointments.length, 3);
-  assert.equal(bootAfter.interests.length, 2);
+  assert.equal(bootAfter.interests.length, 3);
   assert.equal(bootAfter.settings.pharmacistName, 'Dr Synthetique Migrateur');
   assert.equal(bootAfter.settings.vaccineLots.length, 2);
   const appt1 = bootAfter.appointments.find((a) => a.id === 'rec-appt-1');
@@ -1242,6 +1322,20 @@ test('PharmacyVault imports legacy reclamacie-vaccination JSON (small & >600 KB 
   assert.equal(appt1.vaccineDetails.shingrixSecondDoseAppointmentId, 'rec-appt-2');
   assert.equal(appt1.vaccineDetails.preImmunization.answers.health.value, 'oui');
   assert.ok(bootAfter.manifest.deletedAppointments.some((d) => d.id === 'rec-appt-3-del'));
+  assert.ok(bootAfter.interests.some((i) => i.id === 'rec-int-deleted-appt' && i.status === 'planifie' && i.appointmentId === 'rec-appt-3-del'));
+
+  // Re-export from Pharmasoins and restore round-trip must also preserve deleted-appointment waitlist link.
+  const exportedPs = await vaultA.dispatch('pharmacy-vaccination-backup-export');
+  assert.equal(exportedPs.ok, true);
+  const reImportRes = await vaultA.dispatch('pharmacy-vaccination-backup-restore', {
+    envelope: exportedPs.envelope,
+    confirm: true,
+    replace: true,
+  });
+  assert.equal(reImportRes.ok, true);
+  assert.equal(reImportRes.imported, 6);
+  const bootRoundTrip = await vaultA.dispatch('pharmacy-vaccination-bootstrap');
+  assert.ok(bootRoundTrip.interests.some((i) => i.id === 'rec-int-deleted-appt' && i.status === 'planifie'));
 
   // 3. Merge mode preserves higher-revision existing records while importing newer/missing ones.
   const mergePayload = {
@@ -1310,6 +1404,28 @@ test('PharmacyVault imports legacy reclamacie-vaccination JSON (small & >600 KB 
   });
   assert.equal(errLink.ok, false);
   assert.equal(errLink.code, 'bad_request');
+  assert.equal((await vaultA.dispatch('pharmacy-vaccination-bootstrap')).appointments.length, 4);
+
+  const badLegacyMissingApptLink = {
+    ...mergePayload,
+    interests: [{
+      id: 'rec-int-missing-appt',
+      name: 'Patient Lien Manquant',
+      phone: '514-555-0115',
+      ramq: 'LIEM80010101',
+      birthDate: '1980-01-01',
+      vaccines: { covid: true },
+      status: 'planifie',
+      appointmentId: 'nonexistent-appt-id',
+      revision: 1,
+    }],
+  };
+  const errMissingLink = await vaultA.dispatch('pharmacy-vaccination-backup-restore', {
+    envelope: badLegacyMissingApptLink, confirm: true, replace: true,
+  });
+  assert.equal(errMissingLink.ok, false);
+  assert.equal(errMissingLink.code, 'bad_request');
+  assert.match(errMissingLink.message, /rendez-vous lié introuvable/i);
   assert.equal((await vaultA.dispatch('pharmacy-vaccination-bootstrap')).appointments.length, 4);
 
   // 5. Large-log (>600 KB, 1200 appts + 150 interests) + concurrent consultation on Workstation B.
@@ -1414,8 +1530,12 @@ test('PharmacyVault imports legacy reclamacie-vaccination JSON (small & >600 KB 
   assert.ok(Buffer.byteLength(JSON.stringify(lastEventEntry), 'utf8') < 4096);
   assert.doesNotMatch(JSON.stringify(lastEventEntry), /Patient GrandLog|BIGA50010110/);
 
-  // Encrypted snapshot must contain no plaintext PII.
+  // Encrypted snapshot must stay compressed (<400 KB) & contain no plaintext PII.
   const sealedSnapStr = JSON.stringify(store.snapshot);
+  if (typeof CompressionStream === 'function') {
+    assert.equal(store.snapshot.compression, 'deflate-raw');
+    assert.ok(Buffer.byteLength(sealedSnapStr, 'utf8') < 400_000);
+  }
   assert.doesNotMatch(sealedSnapStr, /Patient GrandLog|Attente GrandLog|BIGA50010110/);
 
   // Sync both workstations and confirm both have all 1200 appts, 150 interests, AND Workstation B's concurrent consultation!
