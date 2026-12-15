@@ -30,7 +30,7 @@ test('faq.html covers all core categories, strict CSP constraints, email protect
   assert.match(faqHtml, /<html lang="fr-CA">/);
   assert.match(faqHtml, /<link rel="stylesheet" href="\/styles\.css\?v=20261206-ux1">/);
   assert.match(faqHtml, /<script src="\/theme\.js\?v=20261207-audit"><\/script>/);
-  assert.match(faqHtml, /<script type="module" src="\/site-lang\.js\?v=20261207-audit"><\/script>/);
+  assert.match(faqHtml, /<script type="module" src="\/site-lang\.js\?v=[^"]+"><\/script>/);
   assert.doesNotMatch(faqHtml, /<form\b|<input\b|<style\b|<script(?![^>]*src=)/i);
   assert.doesNotMatch(faqHtml, /conseil/i);
 

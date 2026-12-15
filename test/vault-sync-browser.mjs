@@ -1883,6 +1883,9 @@ try {
     await ws1.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   };
   try {
+    if (await ws1.locator('#incoming-toast').isVisible()) {
+      await ws1.locator('#incoming-toast-dismiss').click();
+    }
     // Transfer form print (1 page Portrait)
     await ws1.locator('#tools-tab-transfer').click();
     await ws1.locator('#tools-transfer-patient').fill('Patient Transfert Fictif');

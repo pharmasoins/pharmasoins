@@ -3327,6 +3327,9 @@ button.tab[aria-pressed="true"] .tab-badge {
   color: var(--ink);
   box-shadow: 0 14px 36px rgba(15, 29, 46, 0.18);
 }
+body.consultation-dashboard main {
+  padding-bottom: 5.5rem;
+}
 .incoming-toast-body {
   min-width: 0;
   flex: 1;
