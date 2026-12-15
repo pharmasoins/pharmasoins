@@ -7,7 +7,7 @@
 //   node scripts/usage-report.mjs --html
 //   node scripts/usage-report.mjs --public-json
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +15,7 @@ import { buildPublicUsageSnapshot, queryUsageSummary } from '../cloudflare/worke
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_DB = 'pharmasoins-remote-vault';
-const DEFAULT_HTML_OUT = path.join('tmp', 'pharmasoins-usage-report.html');
+const DEFAULT_HTML_OUT = path.join('.tmp-usage', 'pharmasoins-usage-report.html');
 const MIGRATION_REL = path.join('cloudflare', 'remote-vault-migrations', '0003_usage_metrics.sql');
 const IS_WINDOWS = process.platform === 'win32';
 const NPX = IS_WINDOWS ? 'npx.cmd' : 'npx';
@@ -28,6 +28,7 @@ export function usageText() {
 Options:
   --json                 Print raw JSON usage summary
   --html [path]          Generate a self-contained HTML dashboard (default: ${DEFAULT_HTML_OUT})
+  --open                 Generate the HTML dashboard and open it in the default browser
   --public-json [path]   Output buildPublicUsageSnapshot JSON (stdout if omitted)
   --migrate              Apply 0003_usage_metrics.sql to remote D1 before querying
   --db <name>            D1 database name for Wrangler mode / auto-discovery (default: ${DEFAULT_DB})
@@ -43,6 +44,7 @@ export function parseArgs(argv) {
   const opts = {
     json: false,
     html: null,
+    open: false,
     publicJson: null,
     migrate: false,
     help: false,
@@ -54,6 +56,10 @@ export function parseArgs(argv) {
     switch (arg) {
       case '--json': opts.json = true; break;
       case '--migrate': opts.migrate = true; break;
+      case '--open':
+        opts.open = true;
+        if (!opts.html) opts.html = DEFAULT_HTML_OUT;
+        break;
       case '--html': {
         const next = argv[i + 1];
         if (next && !next.startsWith('-')) {
@@ -496,6 +502,26 @@ export function renderUsageHtmlReport(summary, { source = 'remote D1' } = {}) {
 </html>`;
 }
 
+function openFileInBrowser(targetPath) {
+  try {
+    if (IS_WINDOWS) {
+      const child = spawn('cmd.exe', ['/d', '/c', 'start', '', targetPath], {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: true,
+      });
+      child.unref();
+      return true;
+    }
+    const cmd = process.platform === 'darwin' ? 'open' : 'xdg-open';
+    const child = spawn(cmd, [targetPath], { detached: true, stdio: 'ignore' });
+    child.unref();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
@@ -531,6 +557,10 @@ async function main() {
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, renderUsageHtmlReport(summary, { source: adapter.mode }), 'utf8');
       console.log(`Generated HTML usage dashboard: ${target}`);
+      if (opts.open) {
+        const launched = openFileInBrowser(target);
+        console.log(launched ? 'Opened dashboard in your default browser.' : 'Open the generated HTML file manually in your browser.');
+      }
     }
     if (opts.publicJson) {
       const snap = JSON.stringify(buildPublicUsageSnapshot(summary), null, 2);

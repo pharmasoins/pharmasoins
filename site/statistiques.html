@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
+  <meta name="theme-color" content="#f6f9fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
+  <title>Statistiques d’usage — Pharmasoins</title>
+  <meta name="description" content="Indicateurs agrégés et anonymes d’utilisation de pharmasoins.ca : aucune donnée patient, double hachage et seuils de confidentialité.">
+  <link rel="canonical" href="https://pharmasoins.ca/statistiques">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions pour les agents">
+  <link rel="stylesheet" href="/styles.css?v=20261206-ux1">
+  <script src="/theme.js?v=20261207-audit"></script>
+  <script type="module" src="/statistiques.js?v=20261215-stats1"></script>
+</head>
+<body class="home stats-page">
+  <a class="skip" href="#main" data-i18n="skip">Aller au contenu</a>
+  <header class="bar">
+    <a class="mark" href="/"><span class="home-cross" aria-hidden="true">+</span><span>Pharmasoins<small data-i18n="brandSub">Pharmacie · Québec</small></span></a>
+    <nav aria-label="Navigation principale" data-i18n-aria-label="navAria"><a href="/" data-i18n="navHome">Accueil</a><a href="/patient.html" data-i18n="navPatient">Patient</a><a href="/professionnel.html" data-i18n="navPharmacist">Pharmacien</a><a href="/documents.html" data-i18n="navDocs">Documents</a><a href="/faq.html" data-i18n="navFaq">FAQ</a><a href="/don.html" data-i18n="navDonate">Don</a><button type="button" id="site-lang-toggle" class="site-lang-toggle" aria-label="Switch to English" title="Switch to English" aria-pressed="false"><span data-lang-opt="fr" class="is-active">FR</span><span class="site-lang-sep" aria-hidden="true">/</span><span data-lang-opt="en">EN</span></button><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Passer au mode sombre" title="Passer au mode sombre" aria-pressed="false" data-label-dark="Passer au mode sombre" data-label-light="Passer au mode clair"><svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></nav>
+  </header>
+
+  <main id="main" class="home-main stats-main" tabindex="-1">
+    <section id="stats-hero" class="stats-hero" aria-labelledby="stats-title">
+      <p id="stats-status-pill" class="hero-pill"><span class="hero-dot" aria-hidden="true"></span><span id="stats-pill-text" data-i18n="pillChecking">Vérification de la confidentialité…</span></p>
+      <h1 id="stats-title" data-i18n="heroTitle">Statistiques d’usage</h1>
+      <p id="stats-lead" class="home-lede" data-i18n="heroLead">Indicateurs agrégés et non identifiants de pharmasoins.ca, conçus sans donnée patient ni suivi individuel.</p>
+    </section>
+
+    <div id="stats-loading" class="stats-status-banner" role="status" aria-live="polite" data-i18n="loadingBanner">Chargement des indicateurs agrégés…</div>
+
+    <p id="stats-load-error" class="stats-inline-alert" role="alert" hidden></p>
+
+    <section id="stats-private-card" class="stats-card stats-private-card" aria-labelledby="stats-private-title" hidden>
+      <h2 id="stats-private-title" data-i18n="privateTitle">Tableau public en préparation — accès réservé</h2>
+      <p class="stats-copy" data-i18n="privateBody">L’affichage public des statistiques est actuellement désactivé par défaut sur ce déploiement. L’ouverture au grand public peut être activée à tout moment au moyen d’une seule variable d’environnement, tout en maintenant les seuils de confidentialité.</p>
+
+      <form id="stats-founder-form" class="stats-auth-form" hidden>
+        <div class="stats-field">
+          <label for="stats-founder-token" data-i18n="tokenLabel">Jeton administrateur de lecture</label>
+          <input id="stats-founder-token" type="password" autocomplete="off" spellcheck="false" required>
+          <p class="stats-field-hint" data-i18n="tokenHint">Conservé uniquement dans sessionStorage pour cet onglet et effacé lors du verrouillage.</p>
+        </div>
+        <p id="stats-auth-error" class="stats-inline-alert" role="alert" hidden></p>
+        <button type="submit" id="stats-unlock-btn" class="stats-btn-primary" data-i18n="unlockBtn">Consulter les statistiques</button>
+      </form>
+
+      <div id="stats-cli-hint" class="stats-cli-hint" hidden>
+        <p class="stats-copy" data-i18n="cliHintLead">Aucun jeton web n’est encore configuré sur Cloudflare Pages. Pour consulter vos statistiques dès maintenant ou activer l’accès web :</p>
+        <ul class="stats-cmd-list">
+          <li><code>npm run usage:open</code> <span data-i18n="cliHintOpen">— Ouvre le tableau de bord local dans votre navigateur</span></li>
+          <li><code>npm run usage:report</code> <span data-i18n="cliHintReport">— Affiche le résumé dans le terminal</span></li>
+          <li><code>npm run usage:founder-token</code> <span data-i18n="cliHintToken">— Configure le jeton administrateur pour cette page</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="stats-dashboard" class="stats-dashboard" aria-label="Indicateurs agrégés" data-i18n-aria-label="dashboardAria" hidden>
+      <div id="stats-toolbar" class="stats-toolbar stats-card">
+        <div class="stats-toolbar-meta">
+          <span id="stats-public-flag" class="stats-mode-badge"></span>
+          <span id="stats-updated-at" class="stats-updated-at"></span>
+        </div>
+        <div class="stats-toolbar-actions">
+          <div id="stats-view-switch" class="stats-view-switch" role="group" aria-label="Mode d’affichage" data-i18n-aria-label="viewSwitchAria" hidden>
+            <button type="button" id="stats-mode-founder" class="stats-mode-btn is-active" aria-pressed="true" data-i18n="viewFounder">Vue administrateur</button>
+            <button type="button" id="stats-mode-public-preview" class="stats-mode-btn" aria-pressed="false" data-i18n="viewPublicPreview">Aperçu public (k ≥ 3)</button>
+          </div>
+          <button type="button" id="stats-refresh-btn" class="stats-btn-secondary" data-i18n="refreshBtn">Actualiser</button>
+          <button type="button" id="stats-export-btn" class="stats-btn-secondary" data-i18n="exportBtn">Exporter JSON</button>
+          <button type="button" id="stats-lock-btn" class="stats-btn-secondary" data-i18n="lockBtn" hidden>Verrouiller</button>
+        </div>
+      </div>
+
+      <div id="stats-cohort-notice" class="stats-cohort-notice" role="status" aria-live="polite" hidden>
+        <p id="stats-cohort-notice-text"></p>
+      </div>
+
+      <div id="stats-kpi-grid" class="stats-kpi-grid" aria-live="polite"></div>
+
+      <section id="stats-chart-card" class="stats-card stats-chart-card" aria-labelledby="stats-chart-title">
+        <div class="stats-section-head">
+          <h2 id="stats-chart-title" data-i18n="chartTitle">Tendance sur 14 jours (UTC)</h2>
+          <div class="stats-chart-legend">
+            <span class="stats-legend-item"><span class="stats-dot stats-dot-created" aria-hidden="true"></span><span data-i18n="legendCreated">Consultations créées</span></span>
+            <span class="stats-legend-item"><span class="stats-dot stats-dot-completed" aria-hidden="true"></span><span data-i18n="legendCompleted">Consultations terminées</span></span>
+            <span class="stats-legend-item"><span class="stats-dot stats-dot-third" aria-hidden="true"></span><span id="stats-legend-third-text" data-i18n="legendThirdPublic">Formulaires patients (QR)</span></span>
+          </div>
+        </div>
+        <div id="stats-chart-mount" class="stats-chart-mount"></div>
+      </section>
+
+      <section id="stats-table-card" class="stats-card stats-table-card" aria-labelledby="stats-table-title">
+        <div class="stats-section-head">
+          <h2 id="stats-table-title" data-i18n="tableTitle">Détail quotidien (UTC)</h2>
+          <p id="stats-table-subtitle" class="stats-table-subtitle"></p>
+        </div>
+        <div class="stats-table-wrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="colDay">Jour (UTC)</th>
+                <th scope="col" data-i18n="colPharmacies">Pharmacies actives</th>
+                <th scope="col" data-i18n="colConsCreated">Consultations créées</th>
+                <th scope="col" data-i18n="colConsDone">Terminées</th>
+                <th scope="col" data-i18n="colFollowups">Suivis faits</th>
+                <th scope="col" data-i18n="colVacc">Vaccinations</th>
+                <th scope="col" data-i18n="colQr">Formulaires QR</th>
+                <th scope="col" data-i18n="colAi">Usages IA</th>
+              </tr>
+            </thead>
+            <tbody id="stats-daily-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <details id="stats-admin-disclosure" class="stats-card stats-admin-disclosure" hidden>
+        <summary id="stats-admin-summary" data-i18n="adminSummary">Accès administrateur (vue opérationnelle complète)</summary>
+        <div id="stats-admin-form-mount" class="stats-admin-body">
+          <form id="stats-public-founder-form" class="stats-auth-form">
+            <div class="stats-field">
+              <label for="stats-public-founder-token" data-i18n="tokenLabel">Jeton administrateur de lecture</label>
+              <input id="stats-public-founder-token" type="password" autocomplete="off" spellcheck="false" required>
+              <p class="stats-field-hint" data-i18n="tokenHint">Conservé uniquement dans sessionStorage pour cet onglet et effacé lors du verrouillage.</p>
+            </div>
+            <p id="stats-public-auth-error" class="stats-inline-alert" role="alert" hidden></p>
+            <button type="submit" id="stats-public-unlock-btn" class="stats-btn-primary" data-i18n="unlockBtn">Consulter les statistiques</button>
+          </form>
+        </div>
+      </details>
+    </section>
+
+    <section id="stats-privacy-card" class="stats-card stats-privacy-card" aria-labelledby="stats-privacy-title">
+      <h2 id="stats-privacy-title" data-i18n="privacyTitle">Confidentialité, Loi 25 et méthodologie</h2>
+      <ul class="stats-privacy-list">
+        <li data-i18n="privBulletZeroPhi">Aucune donnée clinique ni renseignement personnel : aucun nom, numéro RAMQ, téléphone, courriel, adresse IP ou narratif patient n’est envoyé ou conservé dans ces compteurs.</li>
+        <li data-i18n="privBulletDoubleHash">Double hachage sans clé réversible : les identifiants techniques de dossier sont hachés côté poste puis hachés à nouveau côté serveur uniquement pour compter des pharmaciens distincts sans pouvoir remonter à une pharmacie.</li>
+        <li data-i18n="privBulletThreshold">Protection des petits groupes (k ≥ 3) : en mode public, les journées ou cohortes comptant moins de 3 pharmacies distinctes sont masquées afin d’éviter toute réidentification indirecte.</li>
+        <li data-i18n="privBulletOptOut">Exclusions automatiques : les postes en mode hors ligne strict ou ayant désactivé l’envoi d’indicateurs anonymes dans les réglages ne transmettent rien.</li>
+        <li><span data-i18n="privBulletHonestyLead">Transparence réglementaire : pharmasoins.ca ne se déclare pas certifié Loi 25 ni LRSSS. Consultez </span><a href="/documents.html#confidentialite" data-i18n="privBulletDocsLink">la politique de confidentialité</a><span data-i18n="privBulletHonestyMid"> ou écrivez à </span><!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--><span data-i18n="privBulletHonestyTail">.</span></li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <span class="footer-brand">Pharmasoins <span>· Québec</span></span>
+      <a href="/" data-i18n="navHome">Accueil</a>
+      <a href="/#a-propos" data-i18n="footerAbout">À propos</a>
+      <a href="/documents.html" data-i18n="navDocs">Documents</a>
+      <a href="/faq.html" data-i18n="navFaq">FAQ</a>
+      <a href="/documents.html#confidentialite" data-i18n="footerPrivacy">Confidentialité</a>
+      <a href="/conditions.html" data-i18n="footerTerms">Conditions</a>
+      <a href="/commentaires.html?from=statistiques" data-i18n="footerFeedback">Commentaires</a>
+      <span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span>
+    </footer>
+  </main>
+</body>
+</html>

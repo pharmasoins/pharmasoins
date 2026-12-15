@@ -19,6 +19,11 @@
     "readiness": "node --env-file=.env scripts/readiness.mjs",
     "usage:report": "node scripts/usage-report.mjs",
     "usage:dashboard": "node scripts/usage-report.mjs --html",
+    "usage:open": "node scripts/usage-report.mjs --open",
+    "usage:public:status": "node scripts/public-stats-config.mjs --status",
+    "usage:public:on": "node scripts/public-stats-config.mjs --public on",
+    "usage:public:off": "node scripts/public-stats-config.mjs --public off",
+    "usage:founder-token": "node scripts/public-stats-config.mjs --init-founder-token",
     "mcp:keys": "node scripts/mcp-keys.mjs"
   },
   "dependencies": {

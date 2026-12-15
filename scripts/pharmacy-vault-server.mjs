@@ -743,6 +743,17 @@ export async function startVaultServer(rawOptions = {}) {
       return sendJson(res, 202, { ok: true, accepted: 0, local: true });
     }
 
+    if (pathname === '/api/usage/public') {
+      if (req.method !== 'GET') return sendJson(res, 405, { ok: false, code: 'method-not-allowed' });
+      return sendJson(res, 200, {
+        ok: true,
+        public: false,
+        mode: 'private',
+        founderAuthConfigured: false,
+        local: true,
+      });
+    }
+
     if (!pathname.startsWith('/api/vault/')) {
       return serveStatic(req, res, pathname, reqUrl);
     }

@@ -29,7 +29,7 @@ const HTML_PAGES = [
   '/', '/index.html', '/patient.html', '/professionnel.html', '/documents.html', '/faq.html',
   '/formulaire.html', '/remise.html', '/connexion.html', '/inscription.html', '/invitation.html',
   '/patient-demo.html', '/demo-origin.html', '/conditions.html', '/tableau.html', '/demandes.html', '/don.html',
-  '/commentaires.html', '/suivi.html',
+  '/commentaires.html', '/statistiques.html', '/suivi.html',
 ];
 
 // Pages answers `/x.html` with a 308 to `/x`, so both forms need the no-store block or the served
@@ -118,6 +118,10 @@ export function buildPages({ root = ROOT, outDir = path.join(ROOT, 'dist') } = {
     '/feedback.html /commentaires 308',
     '/avis /commentaires 308',
     '/avis.html /commentaires 308',
+    '/stats /statistiques 308',
+    '/stats.html /statistiques 308',
+    '/analytics /statistiques 308',
+    '/analytics.html /statistiques 308',
     '/agent / 302',
     '/agent.html / 302',
     '',

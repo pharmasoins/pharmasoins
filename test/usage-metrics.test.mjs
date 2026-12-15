@@ -9,6 +9,7 @@ import { createD1RemoteVaultStore, handleRemoteVaultRequest } from '../cloudflar
 import { resetPagesRateLimits } from '../cloudflare/worker/pages-guard.mjs';
 import {
   USAGE_METRICS,
+  buildConfidentialPublicStats,
   buildPublicUsageSnapshot,
   hashUsageActor,
   queryUsageSummary,
@@ -25,8 +26,11 @@ import { onRequest as onAiTranslate } from '../functions/api/ai/translate.js';
 import { onRequest as onEmailReceipt } from '../functions/api/email-receipt.js';
 import { onRequest as onFeedback } from '../functions/api/feedback.js';
 import { onRequest as onUsageBeacon } from '../functions/api/usage/beacon.js';
+import { onRequest as onUsagePublic } from '../functions/api/usage/public.js';
 import { buildPages } from '../scripts/build-pages.mjs';
+import { buildEnvPatchPayload, parsePublicConfigArgs } from '../scripts/public-stats-config.mjs';
 import { bindSqlLiterals, formatUsageReport, parseArgs, renderUsageHtmlReport } from '../scripts/usage-report.mjs';
+import { buildTrendChartSvg, formatQuebecTimestamp, formatStatsNumber, STATS_COPY } from '../site/statistiques.js';
 
 function createSqliteD1(sqlite) {
   return {
@@ -338,6 +342,7 @@ test('queryUsageSummary and buildPublicUsageSnapshot aggregate time windows and 
   assert.deepEqual(parseArgs(['--json', '--days', '14', '--db', 'custom']), {
     json: true,
     html: null,
+    open: false,
     publicJson: null,
     migrate: false,
     help: false,
@@ -346,7 +351,11 @@ test('queryUsageSummary and buildPublicUsageSnapshot aggregate time windows and 
   });
   const htmlOpts = parseArgs(['--html', '--public-json', 'out.json']);
   assert.ok(htmlOpts.html && htmlOpts.html.endsWith('pharmasoins-usage-report.html'));
+  assert.equal(htmlOpts.open, false);
   assert.equal(htmlOpts.publicJson, 'out.json');
+  const openOpts = parseArgs(['--open']);
+  assert.equal(openOpts.open, true);
+  assert.equal(openOpts.html, path.join('.tmp-usage', 'pharmasoins-usage-report.html'));
 });
 
 test('usage beacon validates strictly without PHI/PII and new server piggybacks record aggregates', async () => {
@@ -523,7 +532,249 @@ test('buildPages ships clean landing page without usage-snapshot.json while keep
     const routes = JSON.parse(await fs.readFile(path.join(outDir, '_routes.json'), 'utf8'));
     assert.equal(routes.include.includes('/api/usage/*'), true);
     assert.equal(routes.include.includes('/api/usage'), false);
+
+    // Ready-to-flip public analytics page, headers, and redirects are shipped cleanly.
+    const statsHtml = await fs.readFile(path.join(outDir, 'statistiques.html'), 'utf8');
+    assert.match(statsHtml, /<link rel="canonical" href="https:\/\/pharmasoins\.ca\/statistiques">/);
+    assert.match(statsHtml, /<meta name="robots" content="noindex">/);
+    const statsJs = await fs.readFile(path.join(outDir, 'statistiques.js'), 'utf8');
+    assert.doesNotMatch(statsJs, /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/);
+    const headers = await fs.readFile(path.join(outDir, '_headers'), 'utf8');
+    for (const p of ['/statistiques', '/statistiques.html']) {
+      const idx = headers.indexOf(`\n${p}\n`);
+      assert.ok(idx >= 0, `${p} missing from _headers`);
+      assert.match(headers.slice(idx).split('\n\n')[0], /Cache-Control: no-store/, p);
+    }
+    const redirects = await fs.readFile(path.join(outDir, '_redirects'), 'utf8');
+    assert.ok(redirects.includes('/stats /statistiques 308'), redirects);
+    assert.ok(redirects.includes('/analytics /statistiques 308'), redirects);
   } finally {
     await fs.rm(tmp, { recursive: true, force: true });
   }
+});
+
+test('buildConfidentialPublicStats enforces zero-PHI & k-anonymity suppression across empty, small, and mature cohorts', async () => {
+  const emptySummary = await queryUsageSummary(null, { now: Date.UTC(2026, 11, 20, 12, 0, 0), days: 30 });
+  const emptyPublic = buildConfidentialPublicStats(emptySummary);
+  assert.equal(emptyPublic.privacy.cohortSuppressed, false);
+  assert.equal(emptyPublic.privacy.suppressedDays, 0);
+  assert.equal(emptyPublic.adoption.foldersCreatedTotal, 0);
+  assert.equal(emptyPublic.totals.consultationCompletionRatePct, null);
+  const emptyJson = JSON.stringify(emptyPublic);
+  for (const forbidden of ['liveSessionsNow', 'activeRemoteSessionsNow', 'trustedRemoteDevicesNow', 'cloudMirrorAccounts', 'remoteEnrollments', 'remoteLogins', 'testModeStarted', 'emailReceipts', 'feedbackSubmitted']) {
+    assert.equal(emptyJson.includes(forbidden), false, `must not expose ${forbidden}`);
+  }
+
+  // Small cohort (< 3 distinct pharmacies/folders): suppress totals & all daily rows.
+  const smallStats = buildConfidentialPublicStats({
+    updatedAt: '2026-12-20T12:00:00Z',
+    windowDays: 30,
+    pharmacies: { active30d: 2, allTime: 2, liveSessionsNow: 1 },
+    folders: { created30d: 2, createdAllTime: 2, activeAllTime: 2 },
+    totals: { consultationsCreated: 12, consultationsCompleted: 9, patientSubmissions: 5 },
+    last30d: { consultationsCreated: 12, consultationsCompleted: 9, patientSubmissions: 5 },
+    daily: [{ day: '2026-12-20', pharmaciesActive: 2, foldersActive: 2, consultationsCreated: 12 }],
+  });
+  assert.equal(smallStats.privacy.cohortSuppressed, true);
+  assert.equal(smallStats.adoption.pharmaciesAllTime, null);
+  assert.equal(smallStats.adoption.pharmaciesActive30dSuppressed, true);
+  assert.equal(smallStats.totals.consultationsCreated, null);
+  assert.equal(smallStats.last30d.consultationsCreated, null);
+  assert.deepEqual(smallStats.daily, [{ day: '2026-12-20', suppressed: true }]);
+
+  // Mature cohort (>= 3): show mature days & cumulative counts, suppress single sub-threshold days.
+  const matureStats = buildConfidentialPublicStats({
+    updatedAt: '2026-12-20T12:00:00Z',
+    windowDays: 30,
+    pharmacies: { active30d: 4, allTime: 5, liveSessionsNow: 3, activeRemoteSessionsNow: 2, trustedRemoteDevicesNow: 6 },
+    folders: { created30d: 3, createdAllTime: 6, activeAllTime: 5 },
+    totals: { consultationsCreated: 10, consultationsCompleted: 8, followupsCompleted: 4, vaccinationsRecorded: 7, patientSubmissions: 9, directLinksSms: 2, directLinksEmail: 3, aiAnalyses: 4, aiAssists: 2, aiQuestions: 1, aiTranslations: 1, backupsExported: 5 },
+    last30d: { consultationsCreated: 6, consultationsCompleted: 5, followupsCompleted: 3, vaccinationsRecorded: 4, patientSubmissions: 5, directLinksSms: 1, directLinksEmail: 2, aiAnalyses: 2, aiAssists: 1, aiQuestions: 1, aiTranslations: 0 },
+    daily: [
+      { day: '2026-12-20', pharmaciesActive: 4, foldersActive: 4, consultationsCreated: 6, consultationsCompleted: 5, followupsCompleted: 3, vaccinationsRecorded: 2, patientSubmissions: 4, aiTotal: 3 },
+      { day: '2026-12-19', pharmaciesActive: 2, foldersActive: 2, consultationsCreated: 4, consultationsCompleted: 3, followupsCompleted: 1, vaccinationsRecorded: 5, patientSubmissions: 5, aiTotal: 1 },
+    ],
+  });
+  assert.equal(matureStats.privacy.cohortSuppressed, false);
+  assert.equal(matureStats.privacy.suppressedDays, 1);
+  assert.equal(matureStats.adoption.foldersCreatedTotal, 6);
+  assert.equal(matureStats.adoption.pharmaciesActive30d, 4);
+  assert.equal(matureStats.totals.consultationCompletionRatePct, 80);
+  assert.equal(matureStats.totals.directLinks, 5);
+  assert.equal(matureStats.totals.aiTotalUses, 8);
+  assert.equal(matureStats.daily[0].suppressed, false);
+  assert.equal(matureStats.daily[0].pharmaciesActive, 4);
+  assert.deepEqual(matureStats.daily[1], { day: '2026-12-19', suppressed: true });
+
+  // Fewer than 5 total consultations leaves completion rate null.
+  const lowVolume = buildConfidentialPublicStats({
+    pharmacies: { active30d: 3, allTime: 3 },
+    folders: { createdAllTime: 3 },
+    totals: { consultationsCreated: 4, consultationsCompleted: 3 },
+    last30d: {},
+    daily: [],
+  });
+  assert.equal(lowVolume.totals.consultationCompletionRatePct, null);
+});
+
+test('/api/usage/public fails closed by default, enforces founder Bearer auth, and caches k-anonymized public mode', async () => {
+  resetUsageMetricsCache();
+  resetPagesRateLimits();
+  const { db } = await setupMigratedDb({ includeUsage: true });
+  const now = Date.now();
+  for (let i = 1; i <= 4; i += 1) {
+    await recordUsageActor({ REMOTE_VAULT_DB: db }, USAGE_METRICS.PHARMACY_ACTIVE, `pub-${i}`, { now });
+    await recordUsageActor({ REMOTE_VAULT_DB: db }, USAGE_METRICS.VAULT_CREATED, `folder-${i}`, { now });
+  }
+  await recordUsageCount({ REMOTE_VAULT_DB: db }, USAGE_METRICS.CONSULTATION_CREATED, { delta: 6, now });
+  await recordUsageCount({ REMOTE_VAULT_DB: db }, USAGE_METRICS.CONSULTATION_COMPLETED, { delta: 4, now });
+
+  const founderToken = 'founder-secret-token-1234567890';
+  const baseUrl = 'https://pharmasoins.ca/api/usage/public';
+
+  // Method & query-string token rejection.
+  assert.equal((await onUsagePublic({ request: new Request(baseUrl, { method: 'POST' }), env: { REMOTE_VAULT_DB: db } })).status, 405);
+  const queryTokenRes = await onUsagePublic({ request: new Request(`${baseUrl}?token=leak`), env: { REMOTE_VAULT_DB: db } });
+  assert.equal(queryTokenRes.status, 400);
+  assert.equal((await queryTokenRes.json()).code, 'token-in-query-forbidden');
+
+  // Private mode does not touch D1.
+  const throwingDb = {
+    prepare() {
+      throw new Error('D1 should not be queried in private mode without auth');
+    },
+  };
+  const privRes = await onUsagePublic({
+    request: new Request(baseUrl, { method: 'GET' }),
+    env: { REMOTE_VAULT_DB: throwingDb, USAGE_STATS_READ_TOKEN: founderToken },
+  });
+  assert.equal(privRes.status, 200);
+  assert.equal(privRes.headers.get('cache-control'), 'no-store');
+  assert.equal(privRes.headers.get('vary'), 'Authorization');
+  assert.deepEqual(await privRes.json(), {
+    ok: true,
+    public: false,
+    mode: 'private',
+    founderAuthConfigured: true,
+  });
+
+  // Invalid Bearer returns 401; valid Bearer unlocks full summary + publicPreview.
+  const badAuthRes = await onUsagePublic({
+    request: new Request(baseUrl, { headers: { authorization: 'Bearer wrong-token', 'cf-connecting-ip': '198.51.100.10' } }),
+    env: { REMOTE_VAULT_DB: db, USAGE_STATS_READ_TOKEN: founderToken },
+  });
+  assert.equal(badAuthRes.status, 401);
+
+  const okFounderRes = await onUsagePublic({
+    request: new Request(baseUrl, { headers: { authorization: `Bearer ${founderToken}`, 'cf-connecting-ip': '198.51.100.11' } }),
+    env: { REMOTE_VAULT_DB: db, USAGE_STATS_READ_TOKEN: founderToken },
+  });
+  assert.equal(okFounderRes.status, 200);
+  assert.equal(okFounderRes.headers.get('cache-control'), 'no-store');
+  const founderBody = await okFounderRes.json();
+  assert.equal(founderBody.mode, 'founder');
+  assert.equal(founderBody.public, false);
+  assert.equal(founderBody.summary.folders.createdAllTime, 4);
+  assert.equal(founderBody.publicPreview.totals.consultationsCreated, 6);
+
+  // Brute-force auth rate limit (> 20 attempts / 10 min per IP).
+  resetPagesRateLimits();
+  for (let i = 0; i < 20; i += 1) {
+    const r = await onUsagePublic({
+      request: new Request(baseUrl, { headers: { authorization: 'Bearer bad', 'cf-connecting-ip': '198.51.100.77' } }),
+      env: { REMOTE_VAULT_DB: db, USAGE_STATS_READ_TOKEN: founderToken },
+    });
+    assert.equal(r.status, 401);
+  }
+  const throttled = await onUsagePublic({
+    request: new Request(baseUrl, { headers: { authorization: 'Bearer bad', 'cf-connecting-ip': '198.51.100.77' } }),
+    env: { REMOTE_VAULT_DB: db, USAGE_STATS_READ_TOKEN: founderToken },
+  });
+  assert.equal(throttled.status, 429);
+  assert.ok(Number(throttled.headers.get('retry-after')) >= 1);
+
+  // Public mode returns 5-min cached k-anonymized payload with no operational leakage.
+  resetPagesRateLimits();
+  const pubRes = await onUsagePublic({
+    request: new Request(baseUrl, { headers: { 'cf-connecting-ip': '198.51.100.88' } }),
+    env: { REMOTE_VAULT_DB: db, PUBLIC_USAGE_STATS_ENABLED: 'true', USAGE_STATS_READ_TOKEN: founderToken },
+  });
+  assert.equal(pubRes.status, 200);
+  assert.equal(pubRes.headers.get('cache-control'), 'public, max-age=300, stale-while-revalidate=60');
+  assert.equal(pubRes.headers.get('vary'), 'Authorization');
+  const pubBody = await pubRes.json();
+  assert.equal(pubBody.public, true);
+  assert.equal(pubBody.mode, 'public');
+  assert.equal(pubBody.stats.adoption.foldersCreatedTotal, 4);
+  assert.equal(pubBody.stats.totals.consultationsCreated, 6);
+  assert.equal('summary' in pubBody, false);
+});
+
+test('public-stats-config parses arguments cleanly and patches only target production env vars', () => {
+  assert.deepEqual(parsePublicConfigArgs([]), {
+    mode: 'status',
+    publicValue: null,
+    project: 'pharmasoins-git',
+    origin: 'https://pharmasoins.ca',
+    deploy: true,
+    help: false,
+  });
+  assert.deepEqual(parsePublicConfigArgs(['--public', 'on', '--no-deploy', '--project', 'custom-proj']), {
+    mode: 'set-public',
+    publicValue: true,
+    project: 'custom-proj',
+    origin: 'https://pharmasoins.ca',
+    deploy: false,
+    help: false,
+  });
+  assert.equal(parsePublicConfigArgs(['--public', 'off']).publicValue, false);
+  assert.equal(parsePublicConfigArgs(['--init-founder-token']).mode, 'init-founder-token');
+  assert.throws(() => parsePublicConfigArgs(['--public', 'maybe']), /Invalid --public value/);
+
+  const patch = buildEnvPatchPayload({
+    PUBLIC_USAGE_STATS_ENABLED: { type: 'plain_text', value: 'true' },
+  });
+  assert.deepEqual(patch, {
+    deployment_configs: {
+      production: {
+        env_vars: {
+          PUBLIC_USAGE_STATS_ENABLED: { type: 'plain_text', value: 'true' },
+        },
+      },
+    },
+  });
+});
+
+test('statistiques frontend helpers format FR/EN values cleanly without inline hacks', () => {
+  assert.equal(typeof STATS_COPY.fr.heroTitle, 'string');
+  assert.equal(typeof STATS_COPY.en.heroTitle, 'string');
+  assert.equal(formatStatsNumber(null, 'fr'), '—');
+  assert.ok(formatStatsNumber(1234, 'en').includes('1'));
+  assert.match(formatQuebecTimestamp('2026-12-20T15:00:00Z', 'fr'), /heure du Québec/);
+  assert.match(formatQuebecTimestamp('2026-12-20T15:00:00Z', 'en'), /Quebec time/);
+
+  // Minimal XML-capable mock Document verifies pure createElementNS SVG construction.
+  const fakeDoc = {
+    createElementNS(ns, tag) {
+      const attrs = {};
+      const children = [];
+      return {
+        ns,
+        tag,
+        attrs,
+        children,
+        textContent: '',
+        setAttribute(k, v) { attrs[k] = v; },
+        appendChild(c) { children.push(c); return c; },
+      };
+    },
+  };
+  assert.equal(buildTrendChartSvg([{ day: '2026-12-20', suppressed: true }], { doc: fakeDoc }), null);
+  const svg = buildTrendChartSvg([
+    { day: '2026-12-20', suppressed: false, consultationsCreated: 5, consultationsCompleted: 4, patientSubmissions: 3 },
+    { day: '2026-12-19', suppressed: false, consultationsCreated: 2, consultationsCompleted: 1, patientSubmissions: 2 },
+  ], { doc: fakeDoc });
+  assert.equal(svg.tag, 'svg');
+  assert.ok(svg.children.some((c) => c.tag === 'polyline'));
+  assert.ok(svg.children.some((c) => c.tag === 'circle'));
 });

@@ -487,3 +487,147 @@ export function buildPublicUsageSnapshot(summary = {}) {
     aiTotalUses,
   };
 }
+
+/**
+ * Build a Law 25-aware, k-anonymized public statistics payload.
+ * Never exposes real-time session counts, operational auth metrics, actor hashes, or sub-threshold cohorts.
+ */
+export function buildConfidentialPublicStats(
+  summary = {},
+  { minCohort = 3, minDailyPharmacies = 3 } = {},
+) {
+  const pharmacies = summary?.pharmacies ?? {};
+  const folders = summary?.folders ?? {};
+  const t = summary?.totals ?? {};
+  const w = summary?.last30d ?? {};
+
+  const networkCohort = Math.max(
+    nonNegInt(pharmacies.allTime),
+    nonNegInt(folders.createdAllTime),
+    nonNegInt(folders.activeAllTime),
+  );
+  const cohortSuppressed = networkCohort > 0 && networkCohort < minCohort;
+
+  const rawDaily = Array.isArray(summary?.daily) ? summary.daily.slice(0, 14) : [];
+  let suppressedDays = 0;
+  const daily = rawDaily.map((row) => {
+    const day = String(row?.day ?? '');
+    if (cohortSuppressed) {
+      return { day, suppressed: true };
+    }
+    const activeCohort = Math.max(
+      nonNegInt(row?.pharmaciesActive),
+      nonNegInt(row?.foldersActive),
+    );
+    if (activeCohort > 0 && activeCohort < minDailyPharmacies) {
+      suppressedDays += 1;
+      return { day, suppressed: true };
+    }
+    return {
+      day,
+      suppressed: false,
+      pharmaciesActive: activeCohort,
+      consultationsCreated: nonNegInt(row?.consultationsCreated),
+      consultationsCompleted: nonNegInt(row?.consultationsCompleted),
+      followupsCompleted: nonNegInt(row?.followupsCompleted),
+      vaccinationsRecorded: nonNegInt(row?.vaccinationsRecorded),
+      patientSubmissions: nonNegInt(row?.patientSubmissions),
+      aiTotal: nonNegInt(row?.aiTotal),
+    };
+  });
+
+  let adoption;
+  let totals;
+  let last30d;
+
+  if (cohortSuppressed) {
+    adoption = {
+      foldersCreatedTotal: null,
+      pharmaciesActive30d: null,
+      pharmaciesActive30dSuppressed: true,
+      pharmaciesAllTime: null,
+    };
+    totals = {
+      consultationsCreated: null,
+      consultationsCompleted: null,
+      consultationCompletionRatePct: null,
+      followupsCompleted: null,
+      vaccinationsRecorded: null,
+      patientSubmissions: null,
+      directLinks: null,
+      aiTotalUses: null,
+      backupsExported: null,
+    };
+    last30d = {
+      foldersCreated: null,
+      consultationsCreated: null,
+      consultationsCompleted: null,
+      followupsCompleted: null,
+      vaccinationsRecorded: null,
+      patientSubmissions: null,
+      directLinks: null,
+      aiTotalUses: null,
+    };
+  } else {
+    const active30dRaw = nonNegInt(pharmacies.active30d);
+    const active30dSuppressed = active30dRaw > 0 && active30dRaw < minCohort;
+    adoption = {
+      foldersCreatedTotal: nonNegInt(folders.createdAllTime),
+      pharmaciesActive30d: active30dSuppressed ? null : active30dRaw,
+      pharmaciesActive30dSuppressed: active30dSuppressed,
+      pharmaciesAllTime: nonNegInt(pharmacies.allTime),
+    };
+    const createdAll = nonNegInt(t.consultationsCreated);
+    const completedAll = nonNegInt(t.consultationsCompleted);
+    const completionRatePct = createdAll >= 5
+      ? Math.min(100, Math.round((completedAll / createdAll) * 100))
+      : null;
+    const aiAll = nonNegInt(t.aiAnalyses)
+      + nonNegInt(t.aiAssists)
+      + nonNegInt(t.aiQuestions)
+      + nonNegInt(t.aiTranslations);
+    const ai30 = nonNegInt(w.aiAnalyses)
+      + nonNegInt(w.aiAssists)
+      + nonNegInt(w.aiQuestions)
+      + nonNegInt(w.aiTranslations);
+    totals = {
+      consultationsCreated: createdAll,
+      consultationsCompleted: completedAll,
+      consultationCompletionRatePct: completionRatePct,
+      followupsCompleted: nonNegInt(t.followupsCompleted),
+      vaccinationsRecorded: nonNegInt(t.vaccinationsRecorded),
+      patientSubmissions: nonNegInt(t.patientSubmissions),
+      directLinks: nonNegInt(t.directLinksSms) + nonNegInt(t.directLinksEmail),
+      aiTotalUses: aiAll,
+      backupsExported: nonNegInt(t.backupsExported),
+    };
+    last30d = {
+      foldersCreated: nonNegInt(folders.created30d),
+      consultationsCreated: nonNegInt(w.consultationsCreated),
+      consultationsCompleted: nonNegInt(w.consultationsCompleted),
+      followupsCompleted: nonNegInt(w.followupsCompleted),
+      vaccinationsRecorded: nonNegInt(w.vaccinationsRecorded),
+      patientSubmissions: nonNegInt(w.patientSubmissions),
+      directLinks: nonNegInt(w.directLinksSms) + nonNegInt(w.directLinksEmail),
+      aiTotalUses: ai30,
+    };
+  }
+
+  return {
+    schemaVersion: 2,
+    updatedAt: typeof summary?.updatedAt === 'string' && summary.updatedAt ? summary.updatedAt : null,
+    windowDays: nonNegInt(summary?.windowDays || 30) || 30,
+    adoption,
+    totals,
+    last30d,
+    daily,
+    privacy: {
+      zeroPhi: true,
+      doubleHashedActors: true,
+      minCohort,
+      minDailyPharmacies,
+      cohortSuppressed,
+      suppressedDays,
+    },
+  };
+}
