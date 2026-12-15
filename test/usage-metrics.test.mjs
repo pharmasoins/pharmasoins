@@ -27,10 +27,13 @@ import { onRequest as onEmailReceipt } from '../functions/api/email-receipt.js';
 import { onRequest as onFeedback } from '../functions/api/feedback.js';
 import { onRequest as onUsageBeacon } from '../functions/api/usage/beacon.js';
 import { onRequest as onUsagePublic } from '../functions/api/usage/public.js';
+import { fetchStripeDonationsSummary } from '../cloudflare/worker/stripe-donations.mjs';
+import { buildTransparencyEconomics, computeClinicalImpact } from '../cloudflare/worker/transparency-economics.mjs';
 import { buildPages } from '../scripts/build-pages.mjs';
 import { buildEnvPatchPayload, parsePublicConfigArgs } from '../scripts/public-stats-config.mjs';
+import { computeGitActivityFromTimestamps } from '../scripts/refresh-git-activity.mjs';
 import { bindSqlLiterals, formatUsageReport, parseArgs, renderUsageHtmlReport } from '../scripts/usage-report.mjs';
-import { buildTrendChartSvg, formatQuebecTimestamp, formatStatsNumber, STATS_COPY } from '../site/statistiques.js';
+import { buildTrendChartSvg, formatCadCurrency, formatQuebecTimestamp, formatStatsNumber, STATS_COPY } from '../site/statistiques.js';
 
 function createSqliteD1(sqlite) {
   return {
@@ -707,6 +710,10 @@ test('/api/usage/public fails closed by default, enforces founder Bearer auth, a
   assert.equal(pubBody.mode, 'public');
   assert.equal(pubBody.stats.adoption.foldersCreatedTotal, 4);
   assert.equal(pubBody.stats.totals.consultationsCreated, 6);
+  assert.equal(pubBody.stats.impact.consultationsCompleted, 4);
+  assert.ok(pubBody.stats.economics.costItems.length >= 9);
+  assert.equal(founderBody.impact.consultationsCompleted, 4);
+  assert.ok(founderBody.economics.directCosts.cumulativeCad > 0);
   assert.equal('summary' in pubBody, false);
 });
 
@@ -777,4 +784,166 @@ test('statistiques frontend helpers format FR/EN values cleanly without inline h
   assert.equal(svg.tag, 'svg');
   assert.ok(svg.children.some((c) => c.tag === 'polyline'));
   assert.ok(svg.children.some((c) => c.tag === 'circle'));
+  assert.equal(formatCadCurrency(null, 'fr'), '—');
+  assert.match(formatCadCurrency(134.95, 'fr'), /^134,95\s\$ CAD$/);
+  assert.equal(formatCadCurrency(134.95, 'en'), '$134.95 CAD');
+});
+
+test('computeGitActivityFromTimestamps clusters sessions cleanly across multi-day commit history', () => {
+  const empty = computeGitActivityFromTimestamps([]);
+  assert.deepEqual(empty, {
+    commits: 0,
+    firstCommit: null,
+    lastCommit: null,
+    activeDays: 0,
+    codingSessions: 0,
+    estimatedHours: 0,
+    methodology: { sessionGapMinutes: 120, preCommitRampMinutes: 25, minSessionMinutes: 30 },
+  });
+
+  // 1 commit on day 1 -> 1 session, min 30 min = 1h rounded; gap > 2h starts session 2 (90m + 25m = 115m)
+  const base = Math.trunc(Date.UTC(2026, 10, 10, 14, 0, 0) / 1000);
+  const res = computeGitActivityFromTimestamps([
+    base + 14400 + 5400, // Session 2 end (+90m)
+    base,                // Session 1
+    base + 14400,        // Session 2 start (+4h > 2h gap)
+  ]);
+  assert.equal(res.commits, 3);
+  assert.equal(res.activeDays, 1);
+  assert.equal(res.codingSessions, 2);
+  // 30 + 115 = 145 min -> Math.round(145/60) = 2h
+  assert.equal(res.estimatedHours, 2);
+  assert.equal(res.firstCommit, '2026-11-10');
+  assert.equal(res.lastCommit, '2026-11-10');
+});
+
+test('fetchStripeDonationsSummary aggregates paginated CAD transactions without donor PII and fails open', async () => {
+  const unconf = await fetchStripeDonationsSummary({});
+  assert.equal(unconf.configured, false);
+  assert.equal(unconf.status, 'unconfigured');
+  assert.equal(unconf.netCad, 0);
+
+  const now = Date.UTC(2026, 11, 15, 18, 0, 0);
+  const recentSec = Math.trunc((now - 5 * 86_400_000) / 1000);
+  const oldSec = Math.trunc((now - 45 * 86_400_000) / 1000);
+  const urls = [];
+  const fakeFetch = async (url) => {
+    urls.push(url);
+    if (!url.includes('starting_after=')) {
+      return {
+        ok: true,
+        async json() {
+          return {
+            has_more: true,
+            data: [
+              { id: 'txn_1', type: 'charge', currency: 'cad', amount: 2500, fee: 103, net: 2397, created: recentSec, customer: 'cus_secret' },
+              { id: 'txn_2', type: 'charge', currency: 'cad', amount: 5000, fee: 175, net: 4825, created: oldSec, billing_details: { email: 'donor@example.com' } },
+              { id: 'txn_usd', type: 'charge', currency: 'usd', amount: 9999, fee: 500, net: 9499, created: recentSec },
+            ],
+          };
+        },
+      };
+    }
+    return {
+      ok: true,
+      async json() {
+        return {
+          has_more: false,
+          data: [
+            { id: 'txn_3', type: 'refund', currency: 'cad', amount: -500, fee: 0, net: -500, created: recentSec },
+          ],
+        };
+      },
+    };
+  };
+
+  const okSum = await fetchStripeDonationsSummary({ STRIPE_SECRET_KEY: 'sk_test_1234567890' }, { fetchImpl: fakeFetch, now });
+  assert.equal(urls.length, 2);
+  assert.equal(okSum.status, 'ok');
+  assert.equal(okSum.grossCad, 75);
+  assert.equal(okSum.stripeFeesCad, 2.78);
+  assert.equal(okSum.refundsCad, 5);
+  assert.equal(okSum.netCad, 67.22);
+  assert.equal(okSum.donationCount, 2);
+  assert.equal(okSum.last30dNetCad, 23.97);
+  assert.equal(okSum.last30dCount, 1);
+  assert.equal(JSON.stringify(okSum).includes('donor@example.com'), false);
+  assert.equal(JSON.stringify(okSum).includes('cus_secret'), false);
+
+  const failed = await fetchStripeDonationsSummary(
+    { STRIPE_SECRET_KEY: 'sk_test_1234567890' },
+    { fetchImpl: async () => ({ ok: false, status: 500 }) },
+  );
+  assert.equal(failed.configured, true);
+  assert.equal(failed.status, 'unavailable');
+  assert.equal(failed.netCad, 0);
+});
+
+test('buildTransparencyEconomics and computeClinicalImpact compute exact cost formulas, coverage, and k-anonymity masking', () => {
+  const sampleSummary = {
+    pharmacies: { allTime: 16, active30d: 16 },
+    folders: { createdAllTime: 4 },
+    totals: {
+      consultationsCreated: 10,
+      consultationsCompleted: 8,
+      followupsCompleted: 6,
+      vaccinationsRecorded: 5,
+      patientSubmissions: 12,
+      directLinksSms: 20,
+      directLinksEmail: 4,
+      aiAnalyses: 30,
+      aiAssists: 10,
+      aiQuestions: 8,
+      aiTranslations: 2,
+    },
+    last30d: {
+      directLinksSms: 10,
+      aiAnalyses: 20,
+      aiAssists: 5,
+      aiQuestions: 5,
+      aiTranslations: 0,
+    },
+  };
+
+  const suppressedImpact = computeClinicalImpact(sampleSummary, { cohortSuppressed: true });
+  assert.equal(suppressedImpact.suppressed, true);
+  assert.equal(suppressedImpact.estimatedHoursSaved, null);
+
+  const impact = computeClinicalImpact(sampleSummary, { cohortSuppressed: false });
+  assert.equal(impact.suppressed, false);
+  assert.equal(impact.aiTotalUses, 50);
+  // 12*4 + 8*5 + 6*2 + 5*3 + 50*1.5 = 48 + 40 + 12 + 15 + 75 = 190 min = 3.2 hrs
+  assert.equal(impact.estimatedMinutesSaved, 190);
+  assert.equal(impact.estimatedHoursSaved, 3.2);
+
+  const econ = buildTransparencyEconomics({
+    summary: sampleSummary,
+    stripeDonations: { status: 'ok', grossCad: 50, netCad: 48.25, stripeFeesCad: 1.75, refundsCad: 0, donationCount: 2, last30dNetCad: 48.25 },
+    env: {
+      COST_OTHER_MONTHLY_CAD: '12.50',
+      COST_OTHER_LABEL_FR: 'Registre test',
+      COST_OTHER_LABEL_EN: 'Test registry',
+      MANUAL_DONATIONS_CAD: '20',
+      MANUAL_DONATIONS_COUNT: '0',
+      PERSONAL_TIME_EXTRA_HOURS: '10',
+    },
+    gitActivity: { commits: 100, activeDays: 20, codingSessions: 30, estimatedHours: 90, firstCommit: '2026-11-07', lastCommit: '2026-12-15' },
+    now: Date.UTC(2026, 11, 15, 0, 0, 0),
+    publicMode: true,
+  });
+
+  const byId = new Map(econ.costItems.map((i) => [i.id, i]));
+  assert.equal(byId.get('google_ai_pro').monthlyCad, 134.95);
+  assert.equal(byId.get('telnyx_sms').liveUsageCount, 20);
+  assert.equal(byId.get('clinical_ai_canada').cumulativeCad, 0.2);
+  assert.equal(byId.get('domain_ca').cumulativeCad, 18);
+  assert.equal(byId.get('other_ops').monthlyCad, 12.5);
+  assert.equal(econ.volunteerTime.estimatedHours, 100);
+  assert.equal(econ.volunteerTime.estimatedValueCad, 7500);
+  assert.equal(econ.donations.netCad, 68.25);
+  assert.equal(econ.donations.donationCountSuppressed, true);
+  assert.equal(econ.donations.donationCount, null);
+  assert.ok(econ.donations.coverageDirectPct > 0);
+  assert.equal(econ.donations.founderOutOfPocketCad, Math.round((econ.directCosts.cumulativeCad - 68.25) * 100) / 100);
+  assert.doesNotMatch(JSON.stringify(econ.costItems), /\b(?:Resend|coffre)\b/i);
 });

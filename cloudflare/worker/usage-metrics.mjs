@@ -2,6 +2,7 @@
 // Zero static `node:*` imports so Cloudflare Workers/Pages bundles cleanly without nodejs_compat.
 
 import { sha256Hex } from './pages-guard.mjs';
+import { computeClinicalImpact } from './transparency-economics.mjs';
 
 export const USAGE_METRICS = Object.freeze({
   PHARMACY_ACTIVE: 'pharmacy_active',
@@ -621,6 +622,7 @@ export function buildConfidentialPublicStats(
     totals,
     last30d,
     daily,
+    impact: computeClinicalImpact(summary, { cohortSuppressed }),
     privacy: {
       zeroPhi: true,
       doubleHashedActors: true,

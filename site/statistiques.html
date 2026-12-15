@@ -13,7 +13,7 @@
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions pour les agents">
   <link rel="stylesheet" href="/styles.css?v=20261206-ux1">
   <script src="/theme.js?v=20261207-audit"></script>
-  <script type="module" src="/statistiques.js?v=20261215-stats1"></script>
+  <script type="module" src="/statistiques.js?v=20261215-stats2"></script>
 </head>
 <body class="home stats-page">
   <a class="skip" href="#main" data-i18n="skip">Aller au contenu</a>
@@ -77,6 +77,46 @@
       <div id="stats-cohort-notice" class="stats-cohort-notice" role="status" aria-live="polite" hidden>
         <p id="stats-cohort-notice-text"></p>
       </div>
+
+      <section id="stats-impact-section" class="stats-card stats-impact-card" aria-labelledby="stats-impact-title" hidden>
+        <div class="stats-section-head">
+          <div>
+            <h2 id="stats-impact-title" data-i18n="impactTitle">Comment Pharmasoins aide les pharmacies du Québec</h2>
+            <p class="stats-section-sub" data-i18n="impactSubtitle">Indicateurs cumulatifs anonymes à l’échelle du réseau (zéro donnée patient).</p>
+          </div>
+        </div>
+        <div id="stats-impact-grid" class="stats-impact-grid"></div>
+        <p id="stats-impact-formula" class="stats-formula-note"></p>
+      </section>
+
+      <section id="stats-economics-section" class="stats-card stats-econ-card" aria-labelledby="stats-econ-title" hidden>
+        <div class="stats-section-head">
+          <div>
+            <h2 id="stats-econ-title" data-i18n="econTitle">Coûts réels vs Dons reçus</h2>
+            <p id="stats-econ-subtitle" class="stats-section-sub" data-i18n="econSubtitle">Transparence complète des coûts d’exploitation, du temps bénévole GitHub et des dons comptabilisés.</p>
+          </div>
+          <a href="/don.html" class="stats-donate-cta" data-i18n="donateCta">Soutenir pharmasoins.ca</a>
+        </div>
+        <div id="stats-econ-cards" class="stats-econ-grid"></div>
+        <div class="stats-funding-wrap">
+          <progress id="stats-funding-progress" class="stats-funding-bar" value="0" max="100"></progress>
+          <p id="stats-funding-caption" class="stats-funding-caption"></p>
+        </div>
+        <div class="stats-table-wrap">
+          <table id="stats-cost-table" class="stats-table stats-cost-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="colCostItem">Poste de coût</th>
+                <th scope="col" data-i18n="colCostFormula">Formule / Hypothèse</th>
+                <th scope="col" data-i18n="colCostMonthly">Mensuel (CAD)</th>
+                <th scope="col" data-i18n="colCostCumulative">Cumulatif (CAD)</th>
+              </tr>
+            </thead>
+            <tbody id="stats-cost-body"></tbody>
+          </table>
+        </div>
+        <p id="stats-econ-footnote" class="stats-formula-note"></p>
+      </section>
 
       <div id="stats-kpi-grid" class="stats-kpi-grid" aria-live="polite"></div>
 

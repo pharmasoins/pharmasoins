@@ -12,6 +12,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPublicUsageSnapshot, queryUsageSummary } from '../cloudflare/worker/usage-metrics.mjs';
+import { fetchStripeDonationsSummary } from '../cloudflare/worker/stripe-donations.mjs';
+import { buildTransparencyEconomics, computeClinicalImpact } from '../cloudflare/worker/transparency-economics.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_DB = 'pharmasoins-remote-vault';
@@ -283,7 +285,19 @@ function escapeHtml(raw) {
     .replaceAll("'", '&#39;');
 }
 
-export function formatUsageReport(summary, { source = 'remote D1' } = {}) {
+function cad(amount) {
+  const num = Number(amount);
+  return Number.isFinite(num) ? `$${num.toFixed(2)} CAD` : '—';
+}
+
+export function formatUsageReport(
+  summary,
+  {
+    source = 'remote D1',
+    impact = computeClinicalImpact(summary),
+    economics = buildTransparencyEconomics({ summary }),
+  } = {},
+) {
   const p = summary?.pharmacies ?? {};
   const f = summary?.folders ?? {};
   const tr = summary?.trials ?? {};
@@ -333,7 +347,26 @@ export function formatUsageReport(summary, { source = 'remote D1' } = {}) {
     `  Adaptive questions:      ${n(w.aiQuestions)} / ${n(t.aiQuestions)}`,
     `  Translations:            ${n(w.aiTranslations)} / ${n(t.aiTranslations)}`,
     `  Total AI calls:          ${aiWin} / ${aiAll}`,
+    '',
+    'Quebec Pharmacy Impact (cumulative estimates):',
+    `  Pharmacies / folders:    ${n(impact?.pharmaciesReachedAllTime)} pharmacies / ${n(impact?.foldersCreatedTotal)} folders`,
+    `  Clinical actions:        ${n(impact?.totalClinicalActions)} (${n(impact?.patientSubmissions)} QR · ${n(impact?.consultationsCompleted)} solved · ${n(impact?.followupsCompleted)} FU · ${n(impact?.vaccinationsRecorded)} vacc · ${aiAll} AI)`,
+    `  Est. clinical time saved: ${impact?.estimatedHoursSaved ?? 0} hrs (${impact?.estimatedMinutesSaved ?? 0} min)`,
+    '',
+    `Operating Costs vs. Donations (${economics?.period?.startDate ?? '2026-11-07'}, ${economics?.period?.daysActive ?? 1}d / ${economics?.period?.monthsActive ?? 1} mo):`,
   ];
+  for (const item of economics?.costItems ?? []) {
+    lines.push(`  - ${item.labelEn.padEnd(46)} ${cad(item.monthlyCad).padStart(12)}/mo | ${cad(item.cumulativeCad).padStart(14)} cum.`);
+  }
+  const vt = economics?.volunteerTime ?? {};
+  const don = economics?.donations ?? {};
+  lines.push(
+    `  Direct costs subtotal:   ${cad(economics?.directCosts?.monthlyRunRateCad)}/mo | ${cad(economics?.directCosts?.cumulativeCad)} cumulative`,
+    `  Founder volunteer time:  ${vt.commits ?? 0} commits (${vt.activeDays ?? 0} active days, ~${vt.estimatedHours ?? 0} hrs @ ${cad(vt.hourlyRateCad)}/hr = ${cad(vt.estimatedValueCad)})`,
+    `  Total economic cost:     ${cad(economics?.totalEconomicCostCad)}`,
+    `  Donations received:      ${cad(don.netCad)} net (${cad(don.grossCad)} gross - ${cad(don.stripeFeesCad)} Stripe fees, ${don.donationCount ?? 0} donations, Stripe: ${don.stripeStatus})`,
+    `  Direct cost coverage:    ${don.coverageDirectPct ?? 0}% (founder out-of-pocket: ${cad(don.founderOutOfPocketCad)})`,
+  );
   const daily = Array.isArray(summary?.daily) ? summary.daily : [];
   if (daily.length > 0) {
     lines.push('', 'Recent UTC days:');
@@ -399,7 +432,14 @@ function renderTrendSvg(dailyDesc) {
   </svg>`;
 }
 
-export function renderUsageHtmlReport(summary, { source = 'remote D1' } = {}) {
+export function renderUsageHtmlReport(
+  summary,
+  {
+    source = 'remote D1',
+    impact = computeClinicalImpact(summary),
+    economics = buildTransparencyEconomics({ summary }),
+  } = {},
+) {
   const p = summary?.pharmacies ?? {};
   const f = summary?.folders ?? {};
   const tr = summary?.trials ?? {};
@@ -441,6 +481,15 @@ export function renderUsageHtmlReport(summary, { source = 'remote D1' } = {}) {
     </tr>`;
   }).join('');
 
+  const costRowHtml = (economics?.costItems ?? []).map((item) => `<tr>
+    <td>${escapeHtml(item.labelEn)}</td>
+    <td style="text-align:left">${escapeHtml(item.formulaEn)}</td>
+    <td>${escapeHtml(cad(item.monthlyCad))}</td>
+    <td>${escapeHtml(cad(item.cumulativeCad))}</td>
+  </tr>`).join('');
+  const vt = economics?.volunteerTime ?? {};
+  const don = economics?.donations ?? {};
+
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -478,6 +527,25 @@ export function renderUsageHtmlReport(summary, { source = 'remote D1' } = {}) {
     <div class="meta">Double-hashed opaque metrics only · Zero PHI/PII</div>
   </header>
   <section class="grid">${cardHtml}</section>
+  <section class="card" style="margin-bottom:16px">
+    <h2 style="margin:0 0 8px;font-size:1rem">Impact &amp; Operating Costs vs. Donations Received</h2>
+    <p class="muted" style="margin:0 0 10px">
+      Est. clinical time saved: <strong>${escapeHtml(String(impact?.estimatedHoursSaved ?? 0))} hrs</strong> (${n(impact?.totalClinicalActions)} actions across ${n(impact?.pharmaciesReachedAllTime)} pharmacies) ·
+      Direct costs: <strong>${escapeHtml(cad(economics?.directCosts?.cumulativeCad))}</strong> (${escapeHtml(cad(economics?.directCosts?.monthlyRunRateCad))}/mo) ·
+      Net donations: <strong>${escapeHtml(cad(don.netCad))}</strong> (${escapeHtml(String(don.coverageDirectPct ?? 0))}% direct coverage; founder out-of-pocket: <strong>${escapeHtml(cad(don.founderOutOfPocketCad))}</strong>)
+    </p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Cost Line Item</th><th style="text-align:left">Formula</th><th>Monthly</th><th>Cumulative</th></tr></thead>
+        <tbody>
+          ${costRowHtml}
+          <tr style="font-weight:700;background:#eef5fc"><td colspan="2" style="text-align:left">Subtotal — Direct infrastructure &amp; tool costs</td><td>${escapeHtml(cad(economics?.directCosts?.monthlyRunRateCad))}</td><td>${escapeHtml(cad(economics?.directCosts?.cumulativeCad))}</td></tr>
+          <tr><td>Founder volunteer time (${n(vt.commits)} commits · ${n(vt.activeDays)} days · ${n(vt.estimatedHours)} hrs)</td><td style="text-align:left">Estimated GitHub sessions × ${escapeHtml(cad(vt.hourlyRateCad))}/hr</td><td>—</td><td>${escapeHtml(cad(vt.estimatedValueCad))}</td></tr>
+          <tr style="font-weight:700;background:#e6f4f1"><td colspan="2" style="text-align:left">Total economic cost (direct + volunteer time)</td><td>—</td><td>${escapeHtml(cad(economics?.totalEconomicCostCad))}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
   <section class="card" style="margin-bottom:16px">
     <h2 style="margin:0 0 8px;font-size:1rem">Recent 14-day Trend</h2>
     <div class="legend">
@@ -551,11 +619,25 @@ async function main() {
       const migPath = path.join(ROOT, MIGRATION_REL);
       await adapter.applyMigration(migPath);
     }
-    const summary = await queryUsageSummary(adapter, { days: opts.days });
+    const [summary, stripeDonations] = await Promise.all([
+      queryUsageSummary(adapter, { days: opts.days }),
+      fetchStripeDonationsSummary(process.env),
+    ]);
+    const impact = computeClinicalImpact(summary);
+    const economics = buildTransparencyEconomics({
+      summary,
+      stripeDonations,
+      env: process.env,
+      publicMode: false,
+    });
     if (opts.html) {
       const target = path.resolve(ROOT, opts.html);
       fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, renderUsageHtmlReport(summary, { source: adapter.mode }), 'utf8');
+      fs.writeFileSync(
+        target,
+        renderUsageHtmlReport(summary, { source: adapter.mode, impact, economics }),
+        'utf8',
+      );
       console.log(`Generated HTML usage dashboard: ${target}`);
       if (opts.open) {
         const launched = openFileInBrowser(target);
@@ -574,9 +656,9 @@ async function main() {
       }
     }
     if (opts.json) {
-      console.log(JSON.stringify(summary, null, 2));
+      console.log(JSON.stringify({ summary, impact, economics }, null, 2));
     } else if (!opts.html && !opts.publicJson) {
-      console.log(formatUsageReport(summary, { source: adapter.mode }));
+      console.log(formatUsageReport(summary, { source: adapter.mode, impact, economics }));
     }
   } catch (err) {
     const msg = String(err?.message || err);

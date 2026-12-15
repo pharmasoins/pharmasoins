@@ -20,6 +20,7 @@
     "usage:report": "node scripts/usage-report.mjs",
     "usage:dashboard": "node scripts/usage-report.mjs --html",
     "usage:open": "node scripts/usage-report.mjs --open",
+    "usage:sync-git": "node scripts/refresh-git-activity.mjs",
     "usage:public:status": "node scripts/public-stats-config.mjs --status",
     "usage:public:on": "node scripts/public-stats-config.mjs --public on",
     "usage:public:off": "node scripts/public-stats-config.mjs --public off",

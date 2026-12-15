@@ -13,10 +13,15 @@ import {
   queryUsageSummary,
   resolveUsageDb,
 } from '../../../cloudflare/worker/usage-metrics.mjs';
+import { fetchStripeDonationsSummary } from '../../../cloudflare/worker/stripe-donations.mjs';
+import {
+  buildTransparencyEconomics,
+  computeClinicalImpact,
+} from '../../../cloudflare/worker/transparency-economics.mjs';
 
 const PUBLIC_FLAG_VALUES = new Set(['true', '1', 'yes', 'on']);
 const FORBIDDEN_QUERY_PARAMS = ['token', 'auth', 'key'];
-const PUBLIC_CACHE_URL = 'https://pharmasoins.ca/api/usage/public?v=2';
+const PUBLIC_CACHE_URL = 'https://pharmasoins.ca/api/usage/public?v=3';
 
 export async function onRequest(context) {
   const { request, env = {} } = context ?? {};
@@ -64,8 +69,15 @@ export async function onRequest(context) {
       return apiJson(401, { ok: false, code: 'unauthorized' }, { vary: 'Authorization' });
     }
 
-    const summary = await queryUsageSummary(resolveUsageDb(env), { days: 30 });
+    const [summary, stripeDonations] = await Promise.all([
+      queryUsageSummary(resolveUsageDb(env), { days: 30 }),
+      fetchStripeDonationsSummary(env),
+    ]);
+    const impact = computeClinicalImpact(summary, { cohortSuppressed: false });
+    const economics = buildTransparencyEconomics({ summary, stripeDonations, env, publicMode: false });
     const publicPreview = buildConfidentialPublicStats(summary);
+    publicPreview.economics = buildTransparencyEconomics({ summary, stripeDonations, env, publicMode: true });
+
     return apiJson(
       200,
       {
@@ -74,6 +86,8 @@ export async function onRequest(context) {
         mode: 'founder',
         founderAuthConfigured: true,
         summary,
+        impact,
+        economics,
         publicPreview,
       },
       { 'cache-control': 'no-store', vary: 'Authorization' },
@@ -117,8 +131,13 @@ export async function onRequest(context) {
     );
   }
 
-  const summary = await queryUsageSummary(resolveUsageDb(env), { days: 30 });
+  const [summary, stripeDonations] = await Promise.all([
+    queryUsageSummary(resolveUsageDb(env), { days: 30 }),
+    fetchStripeDonationsSummary(env),
+  ]);
   const stats = buildConfidentialPublicStats(summary);
+  stats.economics = buildTransparencyEconomics({ summary, stripeDonations, env, publicMode: true });
+
   const response = apiJson(
     200,
     {

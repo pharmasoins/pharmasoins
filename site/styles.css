@@ -3333,3 +3333,126 @@ details.faq-item summary:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.stats-section-sub {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ps-muted);
+}
+.stats-impact-card {
+  border-top: 3px solid var(--ps-teal-600);
+}
+.stats-econ-card {
+  border-top: 3px solid var(--ps-blue-600);
+}
+.stats-impact-grid,
+.stats-econ-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.stats-impact-kpi,
+.stats-econ-kpi {
+  background: var(--ps-canvas);
+  border: 1px solid var(--ps-line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.stats-formula-note {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ps-muted);
+}
+.stats-donate-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--ps-blue-600);
+  border: 1px solid var(--ps-blue-600);
+  color: #ffffff;
+  white-space: nowrap;
+}
+.stats-donate-cta:hover {
+  background: var(--ps-blue-700);
+  border-color: var(--ps-blue-700);
+}
+.stats-funding-wrap {
+  margin: 16px 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stats-funding-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  accent-color: var(--ps-teal-600);
+  background: var(--ps-line);
+  border: 0;
+}
+.stats-funding-caption {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ps-ink);
+}
+.stats-table td.stats-cost-formula {
+  text-align: left;
+  white-space: normal;
+  min-width: 190px;
+  color: var(--ps-body);
+  font-size: 13.5px;
+}
+.stats-cost-table th:nth-child(2) {
+  text-align: left;
+}
+.stats-table tr.stats-row-subtotal td {
+  background: var(--ps-blue-050);
+  color: var(--ps-ink);
+  font-weight: 700;
+  border-top: 2px solid var(--ps-line);
+}
+.stats-table tr.stats-row-volunteer td {
+  color: var(--ps-ink);
+}
+.stats-table tr.stats-row-total td {
+  background: var(--ps-teal-050);
+  color: var(--ps-ink);
+  font-weight: 700;
+}
+:root[data-theme="dark"] .stats-donate-cta {
+  background: #8fbcf2;
+  border-color: #8fbcf2;
+  color: #0b141b;
+}
+:root[data-theme="dark"] .stats-donate-cta:hover {
+  background: #b3d2f7;
+  border-color: #b3d2f7;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .stats-donate-cta {
+    background: #8fbcf2;
+    border-color: #8fbcf2;
+    color: #0b141b;
+  }
+  :root[data-theme="system"] .stats-donate-cta:hover {
+    background: #b3d2f7;
+    border-color: #b3d2f7;
+  }
+}
+@media (max-width: 600px) {
+  .stats-impact-grid,
+  .stats-econ-grid {
+    grid-template-columns: 1fr;
+  }
+}

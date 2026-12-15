@@ -1,4 +1,4 @@
-// Privacy-first usage statistics controller for `/statistiques` (bilingual FR/EN).
+// Privacy-first usage statistics, clinical impact, and cost-vs-donations controller for `/statistiques`.
 // Builds all DOM and SVG nodes strictly with createElement, createElementNS, and textContent
 // so strict Trusted Types CSP holds without unsafe HTML sinks.
 const FOUNDER_TOKEN_KEY = 'ps_usage_stats_founder_token';
@@ -62,6 +62,27 @@ export const STATS_COPY = Object.freeze({
     cohortNoticeAll: (min) => `Par confidentialité, les totaux et données journalières restent masqués (—) tant que moins de ${min} espaces distincts ont été utilisés.`,
     cohortNoticePartial: (days, min) => `${days} journée(s) ou sous-totaux comptant moins de ${min} pharmacies actives sont masqués (< ${min}) afin d’éviter toute réidentification indirecte.`,
     cohortNotice30dOnly: (min) => `Le compteur de pharmacies actives sur 30 jours (< ${min}) est masqué pour protéger la confidentialité des petits groupes.`,
+    impactTitle: 'Comment Pharmasoins aide les pharmacies du Québec',
+    impactSubtitle: 'Indicateurs cumulatifs anonymes à l’échelle du réseau (zéro donnée patient).',
+    impactFormula: (a) => `Formule d’estimation du temps clinique économisé : ${a.patientSubmissionMin} min par formulaire QR patient + ${a.consultationCompletedMin} min par consultation complétée + ${a.followupCompletedMin} min par suivi + ${a.vaccinationRecordedMin} min par vaccination + ${a.aiUseMin} min par assistance IA.`,
+    impactFormulaSuppressed: 'Les totaux d’impact restent masqués (—) tant que le seuil minimal de confidentialité du réseau n’est pas atteint.',
+    econTitle: 'Coûts réels vs Dons reçus',
+    econSubtitle: 'Transparence complète des coûts d’exploitation, du temps bénévole GitHub et des dons comptabilisés.',
+    donateCta: 'Soutenir pharmasoins.ca',
+    colCostItem: 'Poste de coût',
+    colCostFormula: 'Formule / Hypothèse',
+    colCostMonthly: 'Mensuel (CAD)',
+    colCostCumulative: 'Cumulatif (CAD)',
+    econDirectSubtotal: 'Sous-total — Coûts directs (infrastructure et outils)',
+    econVolunteerRow: (v) => `Temps bénévole du fondateur (activité GitHub : ${v.commits} commits · ${v.activeDays} jours actifs · ${v.hours} h)`,
+    econVolunteerFormula: (v) => `${v.hours} h estimées (regroupement de sessions ≤ ${v.gapMin} min) × ${v.hourly}/h (non facturé)`,
+    econTotalEconomicRow: 'Total économique estimé (coûts directs + temps bénévole)',
+    econTotalEconomicFormula: 'Valeur économique complète nécessaire pour bâtir et opérer la plateforme',
+    econFundingCaption: (d) => `Couverture des coûts directs par les dons nets : ${d.pct}% · Solde à la charge du fondateur : ${d.outOfPocket}`,
+    econFootnote: (e) => `Période active depuis le ${e.startDate} (${e.daysActive} jours / ${e.monthsActive} mois) · Taux de change de référence : 1 USD = ${e.usdToCad} CAD · Statut Stripe : ${e.stripeStatus}. Formule open source auditable sur GitHub.`,
+    stripeStatusOk: 'actif (soldes CAD agrégés)',
+    stripeStatusUnconfigured: 'non configuré (0 $ Stripe)',
+    stripeStatusUnavailable: 'temporairement indisponible',
     chartTitle: 'Tendance sur 14 jours (UTC)',
     chartEmpty: 'Aucune donnée temporelle disponible pour le graphique pour le moment.',
     chartSuppressed: 'Graphique masqué tant que le seuil minimal de confidentialité n’est pas atteint.',
@@ -151,6 +172,27 @@ export const STATS_COPY = Object.freeze({
     cohortNoticeAll: (min) => `For confidentiality, totals and daily figures stay hidden (—) until at least ${min} distinct workspaces have recorded activity.`,
     cohortNoticePartial: (days, min) => `${days} daily row(s) or active counts with fewer than ${min} active pharmacies are masked (< ${min}) to prevent indirect identification.`,
     cohortNotice30dOnly: (min) => `The 30-day active pharmacy count (< ${min}) is masked to protect small-cohort confidentiality.`,
+    impactTitle: 'How Pharmasoins Has Helped Quebec Pharmacies',
+    impactSubtitle: 'Cumulative non-identifying network metrics (zero patient data).',
+    impactFormula: (a) => `Estimated clinical time saved formula: ${a.patientSubmissionMin} min per QR intake form + ${a.consultationCompletedMin} min per completed consultation + ${a.followupCompletedMin} min per follow-up + ${a.vaccinationRecordedMin} min per vaccination + ${a.aiUseMin} min per AI clinical assist.`,
+    impactFormulaSuppressed: 'Impact totals stay hidden (—) until the minimum network confidentiality cohort is reached.',
+    econTitle: 'Operating Costs vs. Donations Received',
+    econSubtitle: 'Full breakdown of direct infrastructure costs, GitHub-derived volunteer time, and community donations.',
+    donateCta: 'Support pharmasoins.ca',
+    colCostItem: 'Cost Line Item',
+    colCostFormula: 'Formula / Assumption',
+    colCostMonthly: 'Monthly (CAD)',
+    colCostCumulative: 'Cumulative (CAD)',
+    econDirectSubtotal: 'Subtotal — Direct out-of-pocket costs (infra & tools)',
+    econVolunteerRow: (v) => `Founder volunteer time (GitHub activity: ${v.commits} commits · ${v.activeDays} active days · ${v.hours} hrs)`,
+    econVolunteerFormula: (v) => `${v.hours} hrs estimated (session clustering ≤ ${v.gapMin} min gap) × ${v.hourly}/hr (unpaid)`,
+    econTotalEconomicRow: 'Estimated total economic cost (direct + volunteer time)',
+    econTotalEconomicFormula: 'Full economic value required to build and operate the platform',
+    econFundingCaption: (d) => `Direct costs covered by net donations: ${d.pct}% · Remaining founder out-of-pocket: ${d.outOfPocket}`,
+    econFootnote: (e) => `Active window since ${e.startDate} (${e.daysActive} days / ${e.monthsActive} months) · Reference FX: 1 USD = ${e.usdToCad} CAD · Stripe status: ${e.stripeStatus}. Open-source formula auditable on GitHub.`,
+    stripeStatusOk: 'live (aggregated CAD balance)',
+    stripeStatusUnconfigured: 'unconfigured ($0 Stripe)',
+    stripeStatusUnavailable: 'temporarily unavailable',
     chartTitle: '14-Day Trend (UTC)',
     chartEmpty: 'No time-series data available for the chart yet.',
     chartSuppressed: 'Chart hidden until the minimum confidentiality cohort is reached.',
@@ -192,6 +234,24 @@ export function formatStatsNumber(value, locale = 'fr') {
     return new Intl.NumberFormat(loc).format(Math.trunc(Number(value)));
   } catch {
     return String(Math.trunc(Number(value)));
+  }
+}
+
+export function formatCadCurrency(amount, locale = 'fr') {
+  if (amount === null || amount === undefined || Number.isNaN(Number(amount))) return '—';
+  const num = Number(amount);
+  const abs = Math.abs(num);
+  const sign = num < 0 ? '-' : '';
+  const loc = locale === 'en' ? 'en-CA' : 'fr-CA';
+  try {
+    const formatted = new Intl.NumberFormat(loc, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(abs);
+    return locale === 'en' ? `${sign}$${formatted} CAD` : `${sign}${formatted} $ CAD`;
+  } catch {
+    const fallback = abs.toFixed(2);
+    return locale === 'en' ? `${sign}$${fallback} CAD` : `${sign}${fallback} $ CAD`;
   }
 }
 
@@ -352,6 +412,76 @@ function detectInitialLocale() {
   return 'fr';
 }
 
+function createStatCardNode(doc, { label, value, sub, cardClass = 'stats-kpi-card', labelClass = 'stats-kpi-label', valueClass = 'stats-kpi-value', subClass = 'stats-kpi-sub' }) {
+  const article = doc.createElement('article');
+  article.className = cardClass;
+  const lbl = doc.createElement('p');
+  lbl.className = labelClass;
+  lbl.textContent = label;
+  const val = doc.createElement('p');
+  val.className = valueClass;
+  val.textContent = value;
+  const subEl = doc.createElement('p');
+  subEl.className = subClass;
+  subEl.textContent = sub;
+  article.append(lbl, val, subEl);
+  return article;
+}
+
+function buildImpactCards(impact, locale) {
+  const fmt = (v) => formatStatsNumber(v, locale);
+  const hrs = impact?.estimatedHoursSaved === null || impact?.estimatedHoursSaved === undefined
+    ? '—'
+    : (locale === 'en' ? `${impact.estimatedHoursSaved} hrs` : `${String(impact.estimatedHoursSaved).replace('.', ',')} h`);
+
+  if (locale === 'en') {
+    return [
+      {
+        label: 'Quebec pharmacies & folders',
+        value: fmt(impact?.pharmaciesReachedAllTime),
+        sub: `${fmt(impact?.foldersCreatedTotal)} folders created · ${fmt(impact?.pharmaciesActive30d)} active (30d)`,
+      },
+      {
+        label: 'Clinical workflows assisted',
+        value: fmt(impact?.totalClinicalActions),
+        sub: `${fmt(impact?.consultationsCompleted)} consultations · ${fmt(impact?.followupsCompleted)} follow-ups · ${fmt(impact?.vaccinationsRecorded)} vaccinations`,
+      },
+      {
+        label: 'Patient intake & Canadian AI',
+        value: fmt(impact?.patientSubmissions),
+        sub: `${fmt(impact?.directLinks)} direct links · ${fmt(impact?.aiTotalUses)} clinical AI assists`,
+      },
+      {
+        label: 'Est. clinical time saved',
+        value: hrs,
+        sub: impact?.suppressed ? 'Protected (k ≥ 3 threshold)' : `${fmt(impact?.estimatedMinutesSaved)} min across structured tasks`,
+      },
+    ];
+  }
+  return [
+    {
+      label: 'Pharmacies du Québec et dossiers',
+      value: fmt(impact?.pharmaciesReachedAllTime),
+      sub: `${fmt(impact?.foldersCreatedTotal)} dossiers créés · ${fmt(impact?.pharmaciesActive30d)} actives (30 j)`,
+    },
+    {
+      label: 'Actes cliniques accompagnés',
+      value: fmt(impact?.totalClinicalActions),
+      sub: `${fmt(impact?.consultationsCompleted)} consultations · ${fmt(impact?.followupsCompleted)} suivis · ${fmt(impact?.vaccinationsRecorded)} vaccinations`,
+    },
+    {
+      label: 'Formulaires patients et IA Canada',
+      value: fmt(impact?.patientSubmissions),
+      sub: `${fmt(impact?.directLinks)} liens directs · ${fmt(impact?.aiTotalUses)} aides IA cliniques`,
+    },
+    {
+      label: 'Temps clinique estimé économisé',
+      value: hrs,
+      sub: impact?.suppressed ? 'Masqué (seuil k ≥ 3)' : `${fmt(impact?.estimatedMinutesSaved)} min sur les tâches structurées`,
+    },
+  ];
+}
+
 function buildFounderCards(summary, locale) {
   const f = summary?.folders ?? {};
   const p = summary?.pharmacies ?? {};
@@ -440,6 +570,8 @@ if (typeof document !== 'undefined') {
       isPublic: false,
       founderAuthConfigured: false,
       summary: null,
+      impact: null,
+      economics: null,
       publicStats: null,
       activeView: 'public',
       lastError: '',
@@ -469,6 +601,18 @@ if (typeof document !== 'undefined') {
 
     const cohortNoticeEl = $('stats-cohort-notice');
     const cohortNoticeText = $('stats-cohort-notice-text');
+
+    const impactSectionEl = $('stats-impact-section');
+    const impactGridEl = $('stats-impact-grid');
+    const impactFormulaEl = $('stats-impact-formula');
+
+    const econSectionEl = $('stats-economics-section');
+    const econCardsEl = $('stats-econ-cards');
+    const fundingProgressEl = $('stats-funding-progress');
+    const fundingCaptionEl = $('stats-funding-caption');
+    const costBodyEl = $('stats-cost-body');
+    const econFootnoteEl = $('stats-econ-footnote');
+
     const kpiGridEl = $('stats-kpi-grid');
     const legendThirdText = $('stats-legend-third-text');
     const chartMountEl = $('stats-chart-mount');
@@ -482,6 +626,189 @@ if (typeof document !== 'undefined') {
     const publicUnlockBtn = $('stats-public-unlock-btn');
 
     const copyFor = () => STATS_COPY[locale] || STATS_COPY.fr;
+
+    function renderImpactAndEconomics(isFounderView, copy) {
+      const statsObj = state.publicStats;
+      const activeImpact = isFounderView ? state.impact : (statsObj?.impact ?? state.impact);
+      const activeEcon = isFounderView ? state.economics : (statsObj?.economics ?? state.economics);
+
+      if (impactSectionEl) {
+        impactSectionEl.hidden = !activeImpact;
+        if (activeImpact && impactGridEl) {
+          const cards = buildImpactCards(activeImpact, locale);
+          impactGridEl.replaceChildren(...cards.map((c) => createStatCardNode(document, {
+            ...c,
+            cardClass: 'stats-impact-kpi',
+          })));
+        }
+        if (activeImpact && impactFormulaEl) {
+          impactFormulaEl.textContent = activeImpact.suppressed
+            ? copy.impactFormulaSuppressed
+            : copy.impactFormula(activeImpact.assumptions ?? {
+              patientSubmissionMin: 4,
+              consultationCompletedMin: 5,
+              followupCompletedMin: 2,
+              vaccinationRecordedMin: 3,
+              aiUseMin: 1.5,
+            });
+        }
+      }
+
+      if (econSectionEl) {
+        econSectionEl.hidden = !activeEcon;
+        if (activeEcon) {
+          const dc = activeEcon.directCosts ?? {};
+          const don = activeEcon.donations ?? {};
+          const vt = activeEcon.volunteerTime ?? {};
+          const per = activeEcon.period ?? {};
+          const donorCountTxt = don.donationCountSuppressed
+            ? '< 3'
+            : formatStatsNumber(don.donationCount ?? 0, locale);
+
+          const summaryCards = locale === 'en'
+            ? [
+              {
+                label: 'Direct operating costs (cumulative)',
+                value: formatCadCurrency(dc.cumulativeCad, locale),
+                sub: `${formatCadCurrency(dc.monthlyRunRateCad, locale)} / mo run rate`,
+              },
+              {
+                label: 'Net donations received',
+                value: formatCadCurrency(don.netCad, locale),
+                sub: `${formatCadCurrency(don.grossCad, locale)} gross · ${formatCadCurrency(don.stripeFeesCad, locale)} fees · ${donorCountTxt} donor(s)`,
+              },
+              {
+                label: 'Direct cost coverage',
+                value: `${don.coverageDirectPct ?? 0}%`,
+                sub: `${formatCadCurrency(don.founderOutOfPocketCad, locale)} founder out-of-pocket (+ ${formatStatsNumber(vt.estimatedHours ?? 0, locale)} volunteer hrs)`,
+              },
+            ]
+            : [
+              {
+                label: 'Coûts directs cumulés (infra et outils)',
+                value: formatCadCurrency(dc.cumulativeCad, locale),
+                sub: `Rythme mensuel : ${formatCadCurrency(dc.monthlyRunRateCad, locale)} / mois`,
+              },
+              {
+                label: 'Dons nets reçus à ce jour',
+                value: formatCadCurrency(don.netCad, locale),
+                sub: `${formatCadCurrency(don.grossCad, locale)} brut · ${formatCadCurrency(don.stripeFeesCad, locale)} frais · ${donorCountTxt} don(s)`,
+              },
+              {
+                label: 'Couverture des coûts directs',
+                value: `${String(don.coverageDirectPct ?? 0).replace('.', ',')}%`,
+                sub: `${formatCadCurrency(don.founderOutOfPocketCad, locale)} à la charge du fondateur (+ ${formatStatsNumber(vt.estimatedHours ?? 0, locale)} h bénévoles)`,
+              },
+            ];
+
+          if (econCardsEl) {
+            econCardsEl.replaceChildren(...summaryCards.map((c) => createStatCardNode(document, {
+              ...c,
+              cardClass: 'stats-econ-kpi',
+            })));
+          }
+
+          const pctClamped = Math.max(0, Math.min(100, Number(don.coverageDirectPct) || 0));
+          if (fundingProgressEl) {
+            fundingProgressEl.value = pctClamped;
+            fundingProgressEl.max = 100;
+          }
+          if (fundingCaptionEl) {
+            const pctStr = locale === 'en'
+              ? String(don.coverageDirectPct ?? 0)
+              : String(don.coverageDirectPct ?? 0).replace('.', ',');
+            fundingCaptionEl.textContent = copy.econFundingCaption({
+              pct: pctStr,
+              outOfPocket: formatCadCurrency(don.founderOutOfPocketCad, locale),
+            });
+          }
+
+          if (costBodyEl) {
+            const trs = [];
+            for (const item of activeEcon.costItems ?? []) {
+              const tr = document.createElement('tr');
+              const tdLabel = document.createElement('td');
+              tdLabel.textContent = locale === 'en' ? item.labelEn : item.labelFr;
+              const tdFormula = document.createElement('td');
+              tdFormula.className = 'stats-cost-formula';
+              tdFormula.textContent = locale === 'en' ? item.formulaEn : item.formulaFr;
+              const tdMonthly = document.createElement('td');
+              tdMonthly.textContent = formatCadCurrency(item.monthlyCad, locale);
+              const tdCumulative = document.createElement('td');
+              tdCumulative.textContent = formatCadCurrency(item.cumulativeCad, locale);
+              tr.append(tdLabel, tdFormula, tdMonthly, tdCumulative);
+              trs.push(tr);
+            }
+
+            const trSub = document.createElement('tr');
+            trSub.className = 'stats-row-subtotal';
+            const tdSubLabel = document.createElement('td');
+            tdSubLabel.colSpan = 2;
+            tdSubLabel.textContent = copy.econDirectSubtotal;
+            const tdSubMo = document.createElement('td');
+            tdSubMo.textContent = formatCadCurrency(dc.monthlyRunRateCad, locale);
+            const tdSubCum = document.createElement('td');
+            tdSubCum.textContent = formatCadCurrency(dc.cumulativeCad, locale);
+            trSub.append(tdSubLabel, tdSubMo, tdSubCum);
+            trs.push(trSub);
+
+            const hoursFormatted = formatStatsNumber(vt.estimatedHours ?? 0, locale);
+            const trVol = document.createElement('tr');
+            trVol.className = 'stats-row-volunteer';
+            const tdVolLabel = document.createElement('td');
+            tdVolLabel.textContent = copy.econVolunteerRow({
+              commits: formatStatsNumber(vt.commits ?? 0, locale),
+              activeDays: formatStatsNumber(vt.activeDays ?? 0, locale),
+              hours: hoursFormatted,
+            });
+            const tdVolFormula = document.createElement('td');
+            tdVolFormula.className = 'stats-cost-formula';
+            tdVolFormula.textContent = copy.econVolunteerFormula({
+              hours: hoursFormatted,
+              gapMin: vt.methodology?.sessionGapMinutes ?? 120,
+              hourly: formatCadCurrency(vt.hourlyRateCad ?? 75, locale),
+            });
+            const tdVolMo = document.createElement('td');
+            tdVolMo.textContent = '—';
+            const tdVolCum = document.createElement('td');
+            tdVolCum.textContent = formatCadCurrency(vt.estimatedValueCad, locale);
+            trVol.append(tdVolLabel, tdVolFormula, tdVolMo, tdVolCum);
+            trs.push(trVol);
+
+            const trTotal = document.createElement('tr');
+            trTotal.className = 'stats-row-total';
+            const tdTotalLabel = document.createElement('td');
+            tdTotalLabel.textContent = copy.econTotalEconomicRow;
+            const tdTotalFormula = document.createElement('td');
+            tdTotalFormula.className = 'stats-cost-formula';
+            tdTotalFormula.textContent = copy.econTotalEconomicFormula;
+            const tdTotalMo = document.createElement('td');
+            tdTotalMo.textContent = '—';
+            const tdTotalCum = document.createElement('td');
+            tdTotalCum.textContent = formatCadCurrency(activeEcon.totalEconomicCostCad, locale);
+            trTotal.append(tdTotalLabel, tdTotalFormula, tdTotalMo, tdTotalCum);
+            trs.push(trTotal);
+
+            costBodyEl.replaceChildren(...trs);
+          }
+
+          if (econFootnoteEl) {
+            const stripeStatusLabel = don.stripeStatus === 'ok'
+              ? copy.stripeStatusOk
+              : don.stripeStatus === 'unavailable'
+                ? copy.stripeStatusUnavailable
+                : copy.stripeStatusUnconfigured;
+            econFootnoteEl.textContent = copy.econFootnote({
+              startDate: per.startDate ?? '2026-11-07',
+              daysActive: formatStatsNumber(per.daysActive ?? 1, locale),
+              monthsActive: locale === 'en' ? String(per.monthsActive ?? 1) : String(per.monthsActive ?? 1).replace('.', ','),
+              usdToCad: locale === 'en' ? Number(activeEcon.usdToCad ?? 1.4).toFixed(2) : Number(activeEcon.usdToCad ?? 1.4).toFixed(2).replace('.', ','),
+              stripeStatus: stripeStatusLabel,
+            });
+          }
+        }
+      }
+    }
 
     function renderAll() {
       const copy = copyFor();
@@ -553,7 +880,6 @@ if (typeof document !== 'undefined') {
         publicAuthErrorEl.textContent = state.authError || '';
       }
 
-      // Confidentiality cohort banner (public / preview views)
       if (cohortNoticeEl && cohortNoticeText) {
         if (!isFounderView && statsObj?.privacy) {
           const { cohortSuppressed, suppressedDays, minCohort = 3, minDailyPharmacies = 3 } = statsObj.privacy;
@@ -574,30 +900,15 @@ if (typeof document !== 'undefined') {
         }
       }
 
-      // KPI cards (pure DOM via createElement + textContent)
+      renderImpactAndEconomics(isFounderView, copy);
+
       if (kpiGridEl) {
         const cards = isFounderView
           ? buildFounderCards(state.summary, locale)
           : buildPublicCards(statsObj, locale);
-        const nodes = cards.map((card) => {
-          const article = document.createElement('article');
-          article.className = 'stats-kpi-card';
-          const lbl = document.createElement('p');
-          lbl.className = 'stats-kpi-label';
-          lbl.textContent = card.label;
-          const val = document.createElement('p');
-          val.className = 'stats-kpi-value';
-          val.textContent = card.value;
-          const sub = document.createElement('p');
-          sub.className = 'stats-kpi-sub';
-          sub.textContent = card.sub;
-          article.append(lbl, val, sub);
-          return article;
-        });
-        kpiGridEl.replaceChildren(...nodes);
+        kpiGridEl.replaceChildren(...cards.map((c) => createStatCardNode(document, c)));
       }
 
-      // 14-day trend SVG chart
       const thirdKey = isFounderView ? 'foldersActive' : 'patientSubmissions';
       if (legendThirdText) {
         legendThirdText.textContent = isFounderView ? copy.legendThirdFounder : copy.legendThirdPublic;
@@ -621,7 +932,6 @@ if (typeof document !== 'undefined') {
         }
       }
 
-      // Daily table subtitle & rows
       if (tableSubEl) {
         if (isFounderView) {
           const t = state.summary?.totals ?? {};
@@ -761,6 +1071,8 @@ if (typeof document !== 'undefined') {
           if (token) writeStoredToken(token);
           state.mode = 'founder';
           state.summary = data.summary;
+          state.impact = data.impact ?? null;
+          state.economics = data.economics ?? null;
           state.publicStats = data.publicPreview ?? null;
           state.activeView = state.activeView === 'public' && isUnlockAttempt ? 'founder' : (state.activeView || 'founder');
           if (!isUnlockAttempt && state.mode === 'founder' && state.activeView !== 'public') {
@@ -772,11 +1084,15 @@ if (typeof document !== 'undefined') {
         } else if (data.mode === 'public' && data.stats) {
           state.mode = 'public';
           state.summary = null;
+          state.impact = data.stats.impact ?? null;
+          state.economics = data.stats.economics ?? null;
           state.publicStats = data.stats;
           state.activeView = 'public';
         } else {
           state.mode = 'private';
           state.summary = null;
+          state.impact = null;
+          state.economics = null;
           state.publicStats = null;
         }
         renderAll();
@@ -826,6 +1142,8 @@ if (typeof document !== 'undefined') {
     lockBtn?.addEventListener('click', () => {
       writeStoredToken('');
       state.summary = null;
+      state.impact = null;
+      state.economics = null;
       state.activeView = 'public';
       state.authError = '';
       void loadStats();
@@ -833,7 +1151,7 @@ if (typeof document !== 'undefined') {
 
     exportBtn?.addEventListener('click', () => {
       const payload = (state.mode === 'founder' && state.activeView === 'founder')
-        ? state.summary
+        ? { summary: state.summary, impact: state.impact, economics: state.economics }
         : state.publicStats;
       if (!payload) return;
       const blob = new Blob([`${JSON.stringify(payload, null, 2)}\n`], { type: 'application/json' });
