@@ -66,8 +66,8 @@ async function submitVaultSignin(error) {
   $('login-submit').disabled = true;
   try {
     const [{ detectVaultState, SharedDirectoryAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef }, { PharmacyVault }] = await Promise.all([
-      import('/vault-adapters.js'),
-      import('/pharmacy-vault.js'),
+      import('/vault-adapters.js?v=20261214-sync1'),
+      import('/pharmacy-vault.js?v=20261214-sync1'),
     ]);
     const state = await detectVaultState();
     let targetAdapter = state.adapter;
@@ -137,8 +137,8 @@ async function submitRemoteSignin(error) {
       RemoteCloudAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef, readIdlePrefs,
     }, { PharmacyVault }] = await Promise.all([
       import('/relay/v1/vault-crypto.js'),
-      import('/vault-adapters.js'),
-      import('/pharmacy-vault.js'),
+      import('/vault-adapters.js?v=20261214-sync1'),
+      import('/pharmacy-vault.js?v=20261214-sync1'),
     ]);
     let email = '';
     try {
@@ -371,7 +371,7 @@ async function init() {
   }
   for (const link of document.querySelectorAll('a[href^="/inscription"]')) link.hidden = true;
   try {
-    const { detectVaultState, RemoteCloudAdapter, stashPendingClaimRef } = await import('/vault-adapters.js');
+    const { detectVaultState, RemoteCloudAdapter, stashPendingClaimRef } = await import('/vault-adapters.js?v=20261214-sync1');
     const [remoteStatus, state] = await Promise.all([
       RemoteCloudAdapter.status(),
       detectVaultState(),

@@ -58,7 +58,7 @@ const TABLEAU_PATHS = new Set(['/tableau', '/tableau.html']);
 function headerBlock(page) {
   return [
     '  Cache-Control: no-store\n',
-    ...(TABLEAU_PATHS.has(page) ? [`  Content-Security-Policy: ${TABLEAU_CSP}\n`] : []),
+    ...(TABLEAU_PATHS.has(page) ? ['  ! Content-Security-Policy\n', `  Content-Security-Policy: ${TABLEAU_CSP}\n`] : []),
     ...(REMISE_PATHS.has(page) ? ['  X-Robots-Tag: noindex\n'] : []),
   ].join('');
 }

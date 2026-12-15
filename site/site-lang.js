@@ -270,6 +270,7 @@ export const SITE_PAGE_EN = Object.freeze({
     weekdays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
     filterStatus: {
       all: 'All',
+      pending: 'To do',
       received: 'Pending',
       callback: 'Scheduled',
       done: 'Completed',
@@ -287,7 +288,7 @@ export const SITE_PAGE_EN = Object.freeze({
       all: 'All',
       urgent: 'Urgent only',
       followup: 'Follow-ups only',
-      overdue: 'Overdue follow-ups',
+      overdue: 'Overdue',
       'missing-ramq': 'Follow-ups without RAMQ',
     },
     filterSort: {
@@ -854,6 +855,8 @@ function applyTableauPage(lang) {
     ['followup-edit-cancel-fu', 'Cancel this follow-up'],
     ['followup-edit-close-btn', 'Close'],
     ['followup-act-title', 'Handle follow-up'],
+    ['followup-act-soap-tpl', 'SOAP template'],
+    ['followup-act-copy-erp', 'Copy note'],
     ['followup-act-complete', 'Save & complete'],
     ['followup-act-save', 'Save'],
     ['followup-act-postpone', 'Postpone +7 d'],

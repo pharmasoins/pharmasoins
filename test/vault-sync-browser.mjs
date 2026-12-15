@@ -2254,11 +2254,27 @@ try {
   assert.equal(await ws1.locator('#suivis-import-confirm').isVisible(), false);
 
   await ws1.locator('button[data-panel="schedule"]').click();
-  await ws1.locator('#filter-urgency').selectOption('overdue');
+  await ws1.locator('#day-summary [data-schedule-stat="overdue"]').waitFor({ state: 'visible' });
+  await ws1.locator('#day-summary [data-schedule-stat="pending"]').click();
+  assert.equal(await ws1.locator('#filter-status').inputValue(), 'pending');
+  await ws1.locator('#day-summary [data-schedule-stat="pending"]').click();
+  assert.equal(await ws1.locator('#filter-status').inputValue(), 'all');
+  await ws1.locator('#day-summary [data-schedule-stat="completed"]').click();
+  assert.equal(await ws1.locator('#filter-status').inputValue(), 'done');
+  await ws1.locator('#day-summary [data-schedule-stat="completed"]').click();
+  assert.equal(await ws1.locator('#filter-status').inputValue(), 'all');
+  const overdueChipCount = await ws1.locator('#day-summary [data-schedule-stat="overdue"] .schedule-stat-count').innerText();
+  assert.match(overdueChipCount.trim(), /^[1-9]\d*$/, 'overdue stat chip shows overdue count while on today view');
+  await ws1.locator('#day-summary [data-schedule-stat="overdue"]').click();
+  assert.equal(await ws1.locator('#filter-urgency').inputValue(), 'overdue');
+  assert.equal(await ws1.locator('#day-summary [data-schedule-stat="overdue"]').getAttribute('aria-pressed'), 'true');
   await ws1.waitForFunction(() => /RX-LEG-100/.test(document.getElementById('schedule-list')?.textContent ?? ''));
   assert.match(await ws1.locator('#schedule-list li', { hasText: 'RX-LEG-100' }).first().innerText(), /En retard/);
   assert.match(await ws1.locator('#schedule-list li', { hasText: 'RX-LEG-100' }).first().innerText(), /Sans RAMQ/);
   assert.equal(await ws1.locator('#schedule-list li', { hasText: 'RX-LEG-200' }).count(), 0);
+  await ws1.locator('#day-summary [data-schedule-stat="overdue"]').click();
+  assert.equal(await ws1.locator('#filter-urgency').inputValue(), 'all');
+  await ws1.locator('#filter-urgency').selectOption('overdue');
 
   await ws1.locator('#filter-urgency').selectOption('missing-ramq');
   await ws1.waitForFunction(() => /RX-ONLY-901/.test(document.getElementById('schedule-list')?.textContent ?? '')
@@ -2322,6 +2338,7 @@ try {
 
   await ws2.locator('#schedule-list li').first().locator('button.schedule-act-btn', { hasText: 'Traiter' }).click();
   await ws2.locator('#followup-action-dialog').waitFor({ state: 'visible' });
+  assert.equal((await ws2.locator('#followup-act-copy-erp').innerText()).trim(), 'Copier note');
   const modalOverflow = await ws2.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(modalOverflow <= 0, `followup-action-dialog overflows at 390px by ${modalOverflow}px`);
 

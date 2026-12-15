@@ -881,7 +881,7 @@ async function openQrScan(qrValue, qrKind) {
     return;
   }
   try {
-    const { detectVaultState } = await import('/vault-adapters.js');
+    const { detectVaultState } = await import('/vault-adapters.js?v=20261214-sync1');
     if (nav !== navigation) return;
     const vaultState = await detectVaultState({ includeMeta: false });
     if (nav !== navigation) return;

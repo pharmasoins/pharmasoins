@@ -1417,7 +1417,41 @@ button.tab[aria-pressed="true"] {
 .urgency-legend {
   display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; align-items: center;
 }
-.schedule-meta-row #day-summary { margin: 0; }
+.schedule-meta-row #day-summary,
+.schedule-stats-bar {
+  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  gap: 0.35rem; margin: 0;
+}
+.schedule-stat-chip {
+  display: inline-flex; align-items: center; gap: 0.32rem;
+  width: auto; margin: 0; min-height: 26px; padding: 0.14rem 0.5rem;
+  border-radius: 999px; border: 1px solid var(--ps-line);
+  background: var(--ps-surface); color: var(--ps-muted);
+  font-size: 0.74rem; font-weight: 700; line-height: 1.2;
+  white-space: nowrap; cursor: pointer;
+}
+.schedule-stat-chip:hover { filter: brightness(0.97); border-color: color-mix(in srgb, currentColor 45%, var(--ps-line)); }
+.schedule-stat-chip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.schedule-stat-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.15rem; padding: 0 0.3rem; border-radius: 999px;
+  font-size: 0.7rem; font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.schedule-stat-chip.is-overdue.has-count {
+  background: var(--ps-danger-bg); border-color: var(--ps-danger); color: var(--ps-danger);
+}
+.schedule-stat-chip.is-pending {
+  background: color-mix(in srgb, var(--ps-blue-600) 9%, var(--ps-surface));
+  border-color: color-mix(in srgb, var(--ps-blue-600) 42%, var(--ps-line));
+  color: var(--ps-ink);
+}
+.schedule-stat-chip.is-completed {
+  background: var(--ps-green-bg);
+  border-color: color-mix(in srgb, var(--ps-green) 48%, transparent);
+  color: var(--ps-green);
+}
+.schedule-stat-chip.is-active { box-shadow: 0 0 0 2px currentColor; }
 .urgency-pill {
   display: inline-flex; align-items: center; gap: 0.3rem;
   border-radius: 999px; padding: 0.14rem 0.6rem; font-size: 0.76rem; font-weight: 700;
@@ -5719,6 +5753,7 @@ dialog.staff-modal.ai-preview-dialog {
 .dossier-section > .field:last-child { margin-bottom: 0; }
 @media (max-width: 720px) {
   .dossier-main { gap: 0.6rem; }
+  .schedule-stats-bar { justify-content: flex-start; }
   .dossier-section { padding: 0.8rem 0.8rem; border-radius: 12px; }
   .patients-toolbar { grid-template-columns: minmax(0, 1fr); }
   .patients-count { justify-self: start; }

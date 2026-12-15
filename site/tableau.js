@@ -1925,6 +1925,7 @@ function renderMonth() {
     }
     cell.addEventListener('click', () => {
       selectedDay = key;
+      clearOverdueFilterOnDateNav();
       if ($('staff-date')) $('staff-date').value = key;
       if ($('quick-date')) $('quick-date').value = key;
       populateSlotSelect('quick-time', key, 0);
@@ -1942,9 +1943,36 @@ function renderMonth() {
   text('month-message', '');
 }
 
+function followUpDayKey(fu) {
+  return Number.isFinite(fu.appointmentAt) ? dayKey(new Date(fu.appointmentAt)) : (fu.dueOn ?? '');
+}
+
+function caseDayKey(item) {
+  const appt = appointmentDate(item);
+  return appt ? dayKey(appt) : dayKey(caseDate(item));
+}
+
+function isFollowUpOverdue(fu, todayKey = dayKey(new Date())) {
+  const d = fu.dueOn || followUpDayKey(fu);
+  return fu.status === 'pending' && Boolean(d) && d < todayKey;
+}
+
+function isCaseOverdue(item, todayKey = dayKey(new Date())) {
+  const d = caseDayKey(item);
+  return !closed.has(item.status) && Boolean(d) && d < todayKey;
+}
+
+function clearOverdueFilterOnDateNav() {
+  if ($('filter-urgency')?.value === 'overdue') {
+    $('filter-urgency').value = 'all';
+  }
+}
+
 function renderSchedule() {
   const list = $('schedule-list');
   if (!list) return;
+  const todayKey = dayKey(new Date());
+  const en = isDashEn();
   const date = new Date(`${selectedDay}T12:00:00`);
   text('schedule-date-title', dateLabel(date));
   const search = ($('queue-search')?.value ?? '').trim().toLowerCase();
@@ -1956,11 +1984,17 @@ function renderSchedule() {
 
   const matchSearch = (parts) => !search || parts.filter(Boolean).join(' ').toLowerCase().includes(search);
 
-  const caseItems = urgencyFilter === 'followup' ? [] : allCases.filter((item) => {
-    const appt = appointmentDate(item);
-    const itemDay = appt ? dayKey(appt) : dayKey(caseDate(item));
-    if (!allDates && (!appt ? itemDay !== selectedDay : dayKey(appt) !== selectedDay)) return false;
-    if (statusFilter !== 'all' && item.status !== statusFilter) return false;
+  const caseItems = (urgencyFilter === 'followup' || urgencyFilter === 'missing-ramq') ? [] : allCases.filter((item) => {
+    if (urgencyFilter === 'overdue') {
+      if (!isCaseOverdue(item, todayKey)) return false;
+    } else if (!allDates && caseDayKey(item) !== selectedDay) {
+      return false;
+    }
+    if (statusFilter === 'pending') {
+      if (closed.has(item.status)) return false;
+    } else if (statusFilter !== 'all' && item.status !== statusFilter) {
+      return false;
+    }
     if (approachFilter !== 'all' && (item.approach ?? 'web') !== approachFilter) return false;
     if (['urgent', 'semi-urgent', 'non-urgent'].includes(urgencyFilter) && (item.urgency ?? 'non-urgent') !== urgencyFilter) return false;
     return matchSearch([item.patientName, item.phone, item.reason, item.id]);
@@ -1970,15 +2004,15 @@ function renderSchedule() {
     item,
   }));
 
-  const fuItems = (approachFilter !== 'all' || (statusFilter !== 'all' && statusFilter !== 'received' && statusFilter !== 'done'))
+  const fuItems = (approachFilter !== 'all' || (statusFilter !== 'all' && statusFilter !== 'pending' && statusFilter !== 'received' && statusFilter !== 'done'))
     ? []
     : allFollowUps.filter((fu) => {
       if (fu.status === 'cancelled') return false;
-      const todayDay = dayKey(new Date());
-      const fuDay = Number.isFinite(fu.appointmentAt) ? dayKey(new Date(fu.appointmentAt)) : fu.dueOn;
+      const fuDay = followUpDayKey(fu);
       if (!allDates && urgencyFilter !== 'overdue' && urgencyFilter !== 'missing-ramq' && fuDay !== selectedDay) return false;
+      if ((statusFilter === 'pending' || statusFilter === 'received') && fu.status !== 'pending') return false;
       if (statusFilter === 'done' && fu.status !== 'completed') return false;
-      if (urgencyFilter === 'overdue' && !(fu.status === 'pending' && fu.dueOn && fu.dueOn < todayDay)) return false;
+      if (urgencyFilter === 'overdue' && !isFollowUpOverdue(fu, todayKey)) return false;
       if (urgencyFilter === 'missing-ramq' && !(fu.status === 'pending' && !fu.patientRamq)) return false;
       if (['urgent', 'semi-urgent', 'non-urgent'].includes(urgencyFilter) && fu.urgency !== urgencyFilter) return false;
       return matchSearch([
@@ -1991,7 +2025,7 @@ function renderSchedule() {
       item: fu,
     }));
 
-  const isFuOnlyFilter = urgencyFilter === 'followup' || urgencyFilter === 'overdue' || urgencyFilter === 'missing-ramq';
+  const isFuOnlyFilter = urgencyFilter === 'followup' || urgencyFilter === 'missing-ramq';
   const filteredCases = isFuOnlyFilter ? [] : caseItems;
   const rankOf = (entry) => (entry.kind === 'followup'
     ? urgencyRank(entry.item.urgency)
@@ -2003,10 +2037,96 @@ function renderSchedule() {
     }
     return a.sortAt - b.sortAt;
   });
-  text('day-summary', isDashEn() ? `${combined.length} item(s)` : `${combined.length} élément(s)`);
+
+  const overdueCount = allFollowUps.filter((fu) => isFollowUpOverdue(fu, todayKey)).length
+    + allCases.filter((item) => isCaseOverdue(item, todayKey)).length;
+  const pendingCount = allFollowUps.filter((fu) => fu.status === 'pending' && (allDates || followUpDayKey(fu) === selectedDay)).length
+    + allCases.filter((item) => !closed.has(item.status) && (allDates || caseDayKey(item) === selectedDay)).length;
+  const completedCount = allFollowUps.filter((fu) => fu.status === 'completed' && (allDates || followUpDayKey(fu) === selectedDay)).length
+    + allCases.filter((item) => item.status === 'done' && (allDates || caseDayKey(item) === selectedDay)).length;
+
+  const summaryHost = $('day-summary');
+  if (summaryHost) {
+    summaryHost.setAttribute('aria-label', en ? 'Schedule statistics' : 'Statistiques de l’horaire');
+    const overdueActive = urgencyFilter === 'overdue';
+    const pendingActive = statusFilter === 'pending' && !overdueActive;
+    const completedActive = statusFilter === 'done' && !overdueActive;
+    const makeStatChip = ({ key, label, count, extraClass, active, title, onSelect }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `schedule-stat-chip ${extraClass}${count > 0 ? ' has-count' : ''}${active ? ' is-active' : ''}`;
+      btn.dataset.scheduleStat = key;
+      btn.setAttribute('aria-pressed', String(active));
+      if (title) btn.title = title;
+      const lbl = document.createElement('span');
+      lbl.className = 'schedule-stat-label';
+      lbl.textContent = label;
+      const num = document.createElement('strong');
+      num.className = 'schedule-stat-count';
+      num.textContent = String(count);
+      btn.append(lbl, num);
+      btn.addEventListener('click', onSelect);
+      return btn;
+    };
+    summaryHost.replaceChildren(
+      makeStatChip({
+        key: 'overdue',
+        label: en ? 'Overdue' : 'En retard',
+        count: overdueCount,
+        extraClass: 'is-overdue',
+        active: overdueActive,
+        title: en ? 'Show all overdue follow-ups and consultations' : 'Voir tous les suivis et consultations en retard',
+        onSelect: () => {
+          if ($('filter-urgency')?.value === 'overdue') {
+            $('filter-urgency').value = 'all';
+          } else {
+            if ($('filter-urgency')) $('filter-urgency').value = 'overdue';
+            if ($('filter-status')) $('filter-status').value = 'all';
+            if ($('filter-approach')) $('filter-approach').value = 'all';
+            if ($('queue-search')) $('queue-search').value = '';
+            if ($('filter-all-dates')) $('filter-all-dates').checked = false;
+          }
+          renderSchedule();
+          if ($('filter-urgency')?.value === 'overdue') {
+            $('schedule-list')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+          }
+        },
+      }),
+      makeStatChip({
+        key: 'pending',
+        label: en ? 'Pending' : 'En attente',
+        count: pendingCount,
+        extraClass: 'is-pending',
+        active: pendingActive,
+        onSelect: () => {
+          if (pendingActive) {
+            if ($('filter-status')) $('filter-status').value = 'all';
+          } else {
+            if ($('filter-status')) $('filter-status').value = 'pending';
+            if ($('filter-urgency')?.value === 'overdue') $('filter-urgency').value = 'all';
+          }
+          renderSchedule();
+        },
+      }),
+      makeStatChip({
+        key: 'completed',
+        label: en ? 'Completed' : 'Complété',
+        count: completedCount,
+        extraClass: 'is-completed',
+        active: completedActive,
+        onSelect: () => {
+          if (completedActive) {
+            if ($('filter-status')) $('filter-status').value = 'all';
+          } else {
+            if ($('filter-status')) $('filter-status').value = 'done';
+            if ($('filter-urgency')?.value === 'overdue') $('filter-urgency').value = 'all';
+          }
+          renderSchedule();
+        },
+      }),
+    );
+  }
   list.replaceChildren();
-  const todayKey = dayKey(new Date());
-  const en = isDashEn();
 
   for (const entry of combined) {
     const row = document.createElement('li');
@@ -2111,13 +2231,15 @@ function renderSchedule() {
     }
     const item = entry.item;
     const isCompleted = item.status === 'done';
+    const caseOverdue = isCaseOverdue(item, todayKey);
     row.dataset.urgency = item.urgency ?? 'non-urgent';
     row.dataset.priorityLane = priorityLaneFor(item);
     if (isCompleted) row.dataset.status = 'completed';
     const time = document.createElement('span');
     time.className = 'slot-time';
     const appt = appointmentDate(item);
-    time.textContent = appt ? timeLabel(appt) : timeLabel(caseDate(item));
+    const shortTime = appt ? timeLabel(appt) : timeLabel(caseDate(item));
+    time.textContent = (allDates || urgencyFilter === 'overdue') ? `${caseDayKey(item)} · ${shortTime}` : shortTime;
     const body = document.createElement('div');
     const name = document.createElement('strong');
     name.textContent = item.patientName || statusLabel(item);
@@ -2125,6 +2247,9 @@ function renderSchedule() {
     meta.className = 'slot-meta';
     meta.append(makeUrgencyPill(item.urgency, isCompleted), document.createTextNode(' '));
     meta.append(makeCategoryPill(item), document.createTextNode(' '));
+    if (caseOverdue) {
+      meta.append(el('span', 'followup-flag-pill is-overdue', en ? 'Overdue' : 'En retard'), document.createTextNode(' '));
+    }
     meta.append(document.createTextNode([
       approachLabel(item.approach),
       statusLabel(item),
@@ -2144,7 +2269,17 @@ function renderSchedule() {
   }
   if ($('schedule-empty')) {
     $('schedule-empty').hidden = combined.length > 0;
-    $('schedule-empty').textContent = combined.length ? '' : (en ? 'No appointments on this date.' : 'Aucun rendez-vous à cette date.');
+    let emptyMsg = '';
+    if (!combined.length) {
+      if (urgencyFilter === 'overdue') {
+        emptyMsg = en ? 'No overdue follow-ups or consultations.' : 'Aucun suivi ni consultation en retard.';
+      } else if (allDates) {
+        emptyMsg = en ? 'No matching items.' : 'Aucun élément correspondant.';
+      } else {
+        emptyMsg = en ? 'No appointments on this date.' : 'Aucun rendez-vous à cette date.';
+      }
+    }
+    $('schedule-empty').textContent = emptyMsg;
   }
 }
 
@@ -7548,12 +7683,7 @@ async function resolveQrMatrix(url, cache) {
 
 async function loadQrModules() {
   if (!qrModulesLoader) {
-    qrModulesLoader = import('/relay/v1/qr.js')
-      .catch(() => null)
-      .then((mod) => {
-        if (typeof mod?.qrMatrixAuto === 'function') return mod;
-        return import('/qr.mjs').catch(() => null);
-      });
+    qrModulesLoader = import('/relay/v1/qr.js').catch(() => null);
   }
   return await qrModulesLoader;
 }
@@ -9769,6 +9899,7 @@ function bindDashboardOnce() {
     const d = new Date(`${selectedDay}T12:00:00Z`);
     d.setUTCDate(d.getUTCDate() - 1);
     selectedDay = dayKey(d);
+    clearOverdueFilterOnDateNav();
     monthCursor = new Date(d.getUTCFullYear(), d.getUTCMonth(), 1);
     if ($('staff-date')) $('staff-date').value = selectedDay;
     if ($('quick-date')) $('quick-date').value = selectedDay;
@@ -9780,6 +9911,7 @@ function bindDashboardOnce() {
     const d = new Date(`${selectedDay}T12:00:00Z`);
     d.setUTCDate(d.getUTCDate() + 1);
     selectedDay = dayKey(d);
+    clearOverdueFilterOnDateNav();
     monthCursor = new Date(d.getUTCFullYear(), d.getUTCMonth(), 1);
     if ($('staff-date')) $('staff-date').value = selectedDay;
     if ($('quick-date')) $('quick-date').value = selectedDay;
@@ -9789,6 +9921,7 @@ function bindDashboardOnce() {
   });
   $('date-today')?.addEventListener('click', () => {
     selectedDay = dayKey(new Date());
+    clearOverdueFilterOnDateNav();
     monthCursor = new Date();
     if ($('staff-date')) $('staff-date').value = selectedDay;
     if ($('quick-date')) $('quick-date').value = selectedDay;
@@ -9800,6 +9933,7 @@ function bindDashboardOnce() {
     const val = $('staff-date').value;
     if (!validIsoDate(val)) return;
     selectedDay = val;
+    clearOverdueFilterOnDateNav();
     const [y, m] = selectedDay.split('-').map(Number);
     if (y && m) monthCursor = new Date(y, m - 1, 1);
     if ($('quick-date')) $('quick-date').value = selectedDay;
@@ -10811,7 +10945,7 @@ function bindDashboardOnce() {
       ($('followup-act-note')?.value ?? '').trim(),
       ($('followup-act-initials')?.value ?? '').trim().toUpperCase(),
     );
-    void copyText(erp, 'followup-act-message', 'Note ERP copiée (sans identifiants).');
+    void copyText(erp, 'followup-act-message', isDashEn() ? 'Note copied (no identifiers).' : 'Note copiée (sans identifiants).');
   });
   onClick('followup-act-open-case', async () => {
     const fu = allFollowUps.find((item) => item.id === actingFollowUpId);

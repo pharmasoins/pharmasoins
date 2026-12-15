@@ -977,3 +977,17 @@ test('passwordless reminder banner offers persistent Don’t show again dismissa
   assert.match(tableauJs, /Ne plus afficher/);
   assert.match(tableauJs, /Don’t show again/);
 });
+
+test('horaire stats bar replaces item count and Traiter note button omits ERP', () => {
+  const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
+  const tableauHtml = readSite('tableau.html');
+  const tableauJs = readSite('tableau.js');
+  const siteLangJs = readSite('site-lang.js');
+
+  assert.match(tableauHtml, /id="followup-act-copy-erp"[^>]*>\s*Copier note\s*<\/button>/);
+  assert.doesNotMatch(tableauHtml, /Copier note ERP/);
+  assert.match(siteLangJs, /\['followup-act-copy-erp',\s*'Copy note'\]/);
+  assert.match(tableauHtml, /class="schedule-stats-bar"\s+id="day-summary"/);
+  assert.doesNotMatch(tableauJs, /élément\(s\)/);
+  assert.doesNotMatch(tableauJs, /Note ERP copiée/);
+});

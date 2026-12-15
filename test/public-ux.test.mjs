@@ -58,7 +58,8 @@ test('patient intake has a directory list, a prior-file gate, staged form and a 
   assert.doesNotMatch(script, /key-code|keyInputLabel|keyVerifyButton/, 'the public manual key code is removed, not hidden');
   assert.match(script, /requestDirectoryKey/, 'the approved directory-trust self-start requests the connector token');
   assert.doesNotMatch(script, /console\.(?:log|error|warn)\(/);
-  assert.match(script, /setInterval\(\(\) => refreshTracking\(token\), 15_000\)/);
+  assert.match(script, /function scheduleTrackingPoll\(\)/);
+  assert.match(script, /nextStatusPollDelayMs\(/);
 });
 
 test('pharmacy workspace entry and registration are discoverable from the professional and staff pages', async () => {

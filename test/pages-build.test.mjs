@@ -115,7 +115,10 @@ test('_headers carries the strict policy and never caches a page', () => {
   assert.doesNotMatch(CSP, /connect-src 'self' http:/);
   for (const page of ['/tableau', '/tableau.html']) {
     const block = headers.slice(headers.indexOf(`\n${page}\n`)).split('\n\n')[0];
-    assert.ok(block.includes(`Content-Security-Policy: ${TABLEAU_CSP}`), `${page} must use TABLEAU_CSP`);
+    const unsetIdx = block.indexOf('  ! Content-Security-Policy\n');
+    const setIdx = block.indexOf(`Content-Security-Policy: ${TABLEAU_CSP}`);
+    assert.ok(unsetIdx >= 0, `${page} must unset the global Content-Security-Policy before overriding`);
+    assert.ok(setIdx > unsetIdx, `${page} must apply TABLEAU_CSP after unsetting`);
   }
   // Every other header block keeps the strict contract (the /* block at the top of the file).
   const topBlock = headers.split('\n\n')[0];

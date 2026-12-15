@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261214-pwremind">
+  <link rel="stylesheet" href="/intake.css?v=20261214-horaire1">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -267,6 +267,7 @@
                 <label for="filter-status">Statut</label>
                 <select id="filter-status">
                   <option value="all">Tous</option>
+                  <option value="pending">À traiter</option>
                   <option value="received">En attente</option>
                   <option value="callback">Planifiée</option>
                   <option value="done">Complétée</option>
@@ -290,7 +291,7 @@
                   <option value="all">Tous</option>
                   <option value="urgent">Urgent seulement</option>
                   <option value="followup">Suivis seulement</option>
-                  <option value="overdue">Suivis en retard</option>
+                  <option value="overdue">En retard</option>
                   <option value="missing-ramq">Suivis sans RAMQ</option>
                 </select>
               </div>
@@ -310,7 +311,7 @@
                 <span class="priority-legend-pill" data-priority-lane="followup">Suivi planifié</span>
                 <span class="priority-legend-pill" data-priority-lane="completed">Complété</span>
               </div>
-              <p class="eyebrow" id="day-summary"></p>
+              <div class="schedule-stats-bar" id="day-summary" role="group" aria-label="Statistiques de l’horaire"></div>
             </div>
             <ol class="schedule-list" id="schedule-list"></ol>
             <p class="muted" id="schedule-empty" hidden></p>
@@ -2630,7 +2631,7 @@
           <label for="followup-act-note">Note d’intervention (évolution, décision, conseils)</label>
           <div class="actions">
             <button type="button" id="followup-act-soap-tpl" class="ghost compact-btn">Gabarit SOAP</button>
-            <button type="button" id="followup-act-copy-erp" class="secondary compact-btn">Copier note ERP</button>
+            <button type="button" id="followup-act-copy-erp" class="secondary compact-btn">Copier note</button>
           </div>
         </div>
         <textarea id="followup-act-note" rows="4" maxlength="2000" placeholder="Tolérance, efficacité, paramètres vérifiés, conduite retenue…"></textarea>
@@ -2823,7 +2824,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261214-sync1"></script>
-  <script type="module" src="/site-lang.js?v=20261214-sync1"></script>
+  <script type="module" src="/tableau.js?v=20261214-horaire1"></script>
+  <script type="module" src="/site-lang.js?v=20261214-horaire1"></script>
 </body>
 </html>

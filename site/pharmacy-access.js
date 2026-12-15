@@ -71,7 +71,7 @@ if (summary) void handoffFetch('pharmacy-config').then(async (reply) => {
   }
   if (String(location?.protocol ?? '').startsWith('http')) {
     try {
-      const { LanVaultAdapter } = await import('/vault-adapters.js');
+      const { LanVaultAdapter } = await import('/vault-adapters.js?v=20261214-sync1');
       const lan = await LanVaultAdapter.detect();
       if (lan.available) summary.textContent = 'Serveur local de la pharmacie détecté — ouvrez directement votre tableau de bord sans compte.';
     } catch { /* stay quiet */ }
@@ -105,7 +105,7 @@ async function initPharmacyLauncher() {
 
   let mods = null;
   try {
-    mods = await import('/vault-adapters.js');
+    mods = await import('/vault-adapters.js?v=20261214-sync1');
   } catch {
     mods = null;
   }

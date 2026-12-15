@@ -623,7 +623,9 @@ try {
   assert.equal((await signin.locator('#quick-save').innerText()).trim(), 'Schedule follow-up');
   assert.equal((await signin.locator('label:has(#filter-all-dates)').innerText()).trim(), 'All dates');
   assert.equal(await signin.locator('#filter-all-dates').count(), 1, '#filter-all-dates checkbox remains intact after translation');
-  assert.match(await signin.locator('#day-summary').innerText(), /item\(s\)/);
+  assert.match(await signin.locator('#day-summary').innerText(), /Overdue/);
+  assert.match(await signin.locator('#day-summary').innerText(), /Pending/);
+  assert.match(await signin.locator('#day-summary').innerText(), /Completed/);
   assert.doesNotMatch(await signin.locator('#day-summary').innerText(), /Appointments · Consultations/);
   assert.equal((await signin.locator('#month-calendar .month-weekdays span').first().innerText()).trim(), 'MON');
   assert.match(await signin.locator('#quick-time option').first().innerText(), /Pharmacy closed/);
@@ -644,7 +646,9 @@ try {
   assert.equal((await signin.locator('label[for="quick-patient-name"]').innerText()).trim(), 'Nom complet');
   assert.equal((await signin.locator('label:has(#filter-all-dates)').innerText()).trim(), 'Toutes les dates');
   assert.equal((await signin.locator('#month-calendar .month-weekdays span').first().innerText()).trim(), 'LUN');
-  assert.match(await signin.locator('#day-summary').innerText(), /élément\(s\)/);
+  assert.match(await signin.locator('#day-summary').innerText(), /En retard/);
+  assert.match(await signin.locator('#day-summary').innerText(), /En attente/);
+  assert.match(await signin.locator('#day-summary').innerText(), /Complété/);
   assert.match(await signin.locator('#quick-time option').first().innerText(), /Pharmacie fermée/);
   await signin.locator('#date-today').click();
 
