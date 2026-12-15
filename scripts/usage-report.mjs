@@ -364,7 +364,7 @@ export function formatUsageReport(
     `  Direct costs subtotal:   ${cad(economics?.directCosts?.monthlyRunRateCad)}/mo | ${cad(economics?.directCosts?.cumulativeCad)} cumulative`,
     `  Founder volunteer time:  ${vt.commits ?? 0} commits (${vt.activeDays ?? 0} active days, ~${vt.estimatedHours ?? 0} hrs @ ${cad(vt.hourlyRateCad)}/hr = ${cad(vt.estimatedValueCad)})`,
     `  Total economic cost:     ${cad(economics?.totalEconomicCostCad)}`,
-    `  Donations received:      ${cad(don.netCad)} net (${cad(don.grossCad)} gross - ${cad(don.stripeFeesCad)} Stripe fees, ${don.donationCount ?? 0} donations, Stripe: ${don.stripeStatus})`,
+    `  Donations received:      ${cad(don.netCad)} net (${cad(don.grossCad)} gross - ${cad(don.stripeFeesCad)} processing fees, ${don.donationCount ?? 0} donations, online donations: ${don.stripeStatus})`,
     `  Direct cost coverage:    ${don.coverageDirectPct ?? 0}% (founder out-of-pocket: ${cad(don.founderOutOfPocketCad)})`,
   );
   const daily = Array.isArray(summary?.daily) ? summary.daily : [];

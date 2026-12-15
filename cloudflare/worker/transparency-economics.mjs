@@ -1,19 +1,19 @@
 // Auditable Pharmasoins impact & operating-cost vs. donations formula engine.
-// Zero `node:*` imports and zero forbidden strings so Cloudflare Pages/Workers bundles cleanly.
+// Uses concise, vendor-neutral descriptions and zero `node:*` imports so Workers/Pages bundles cleanly.
 import { GIT_ACTIVITY_SNAPSHOT } from './git-activity-snapshot.mjs';
 
 export const DEFAULT_ECONOMICS_CONFIG = Object.freeze({
   projectStartDate: '2026-11-07',
   usdToCad: 1.4,
-  googleAiProSubsCount: 5,
-  googleAiProSubMonthlyCad: 26.99,
+  devAiMonthlyPreTaxCad: 100.0,
+  qcTaxRate: 0.14975,
   serverHostMonthlyCad: 20.0,
-  cloudflareWorkersMonthlyUsd: 5.0,
-  telnyxBaseMonthlyUsd: 1.0,
-  telnyxPerSmsUsd: 0.0085,
-  clinicalAiPerCallCad: 0.004,
+  webInfraMonthlyUsd: 5.0,
+  smsBaseMonthlyUsd: 1.0,
+  smsPerMessageUsd: 0.0085,
+  clinicalAiPerCallCad: 0.04,
   domainAnnualCad: 18.0,
-  googlePlacesMonthlyCad: 0.0,
+  directoryMonthlyCad: 0.0,
   transactionalEmailMonthlyCad: 0.0,
   otherMonthlyCad: 0.0,
   otherLabelFr: 'Autres frais d’exploitation',
@@ -37,12 +37,14 @@ function round2(value) {
   return Math.round((Number(value) || 0) * 100) / 100;
 }
 
-function readNum(env, key, fallback, { min = 0, max = 1_000_000 } = {}) {
-  const raw = env?.[key];
-  if (raw === undefined || raw === null || String(raw).trim() === '') return fallback;
-  const n = Number(String(raw).trim());
-  if (!Number.isFinite(n) || n < min || n > max) return fallback;
-  return n;
+function readNumFirst(env, keys, fallback, { min = 0, max = 1_000_000 } = {}) {
+  for (const key of keys) {
+    const raw = env?.[key];
+    if (raw === undefined || raw === null || String(raw).trim() === '') continue;
+    const n = Number(String(raw).trim());
+    if (Number.isFinite(n) && n >= min && n <= max) return n;
+  }
+  return fallback;
 }
 
 function readStr(env, key, fallback) {
@@ -60,24 +62,40 @@ export function resolveEconomicsConfig(env = {}) {
 
   return {
     projectStartDate,
-    usdToCad: readNum(env, 'COST_USD_TO_CAD', DEFAULT_ECONOMICS_CONFIG.usdToCad, { min: 0.5, max: 5 }),
-    googleAiProSubsCount: Math.trunc(readNum(env, 'COST_GOOGLE_AI_PRO_COUNT', DEFAULT_ECONOMICS_CONFIG.googleAiProSubsCount, { min: 0, max: 100 })),
-    googleAiProSubMonthlyCad: readNum(env, 'COST_GOOGLE_AI_PRO_MONTHLY_CAD', DEFAULT_ECONOMICS_CONFIG.googleAiProSubMonthlyCad),
-    serverHostMonthlyCad: readNum(env, 'COST_SERVER_HOST_MONTHLY_CAD', DEFAULT_ECONOMICS_CONFIG.serverHostMonthlyCad),
-    cloudflareWorkersMonthlyUsd: readNum(env, 'COST_CLOUDFLARE_MONTHLY_USD', DEFAULT_ECONOMICS_CONFIG.cloudflareWorkersMonthlyUsd),
-    telnyxBaseMonthlyUsd: readNum(env, 'COST_TELNYX_BASE_MONTHLY_USD', DEFAULT_ECONOMICS_CONFIG.telnyxBaseMonthlyUsd),
-    telnyxPerSmsUsd: readNum(env, 'COST_TELNYX_PER_SMS_USD', DEFAULT_ECONOMICS_CONFIG.telnyxPerSmsUsd),
-    clinicalAiPerCallCad: readNum(env, 'COST_CLINICAL_AI_PER_CALL_CAD', DEFAULT_ECONOMICS_CONFIG.clinicalAiPerCallCad),
-    domainAnnualCad: readNum(env, 'COST_DOMAIN_ANNUAL_CAD', DEFAULT_ECONOMICS_CONFIG.domainAnnualCad),
-    googlePlacesMonthlyCad: readNum(env, 'COST_PLACES_MONTHLY_CAD', DEFAULT_ECONOMICS_CONFIG.googlePlacesMonthlyCad),
-    transactionalEmailMonthlyCad: readNum(env, 'COST_EMAIL_MONTHLY_CAD', DEFAULT_ECONOMICS_CONFIG.transactionalEmailMonthlyCad),
-    otherMonthlyCad: readNum(env, 'COST_OTHER_MONTHLY_CAD', DEFAULT_ECONOMICS_CONFIG.otherMonthlyCad),
+    usdToCad: readNumFirst(env, ['COST_USD_TO_CAD'], DEFAULT_ECONOMICS_CONFIG.usdToCad, { min: 0.5, max: 5 }),
+    devAiMonthlyPreTaxCad: readNumFirst(env, ['COST_DEV_AI_MONTHLY_CAD'], DEFAULT_ECONOMICS_CONFIG.devAiMonthlyPreTaxCad),
+    qcTaxRate: readNumFirst(env, ['COST_QC_TAX_RATE'], DEFAULT_ECONOMICS_CONFIG.qcTaxRate, { min: 0, max: 0.5 }),
+    serverHostMonthlyCad: readNumFirst(env, ['COST_SERVER_HOST_MONTHLY_CAD'], DEFAULT_ECONOMICS_CONFIG.serverHostMonthlyCad),
+    webInfraMonthlyUsd: readNumFirst(
+      env,
+      ['COST_WEB_INFRA_MONTHLY_USD', 'COST_CLOUDFLARE_MONTHLY_USD'],
+      DEFAULT_ECONOMICS_CONFIG.webInfraMonthlyUsd,
+    ),
+    smsBaseMonthlyUsd: readNumFirst(
+      env,
+      ['COST_SMS_BASE_MONTHLY_USD', 'COST_TELNYX_BASE_MONTHLY_USD'],
+      DEFAULT_ECONOMICS_CONFIG.smsBaseMonthlyUsd,
+    ),
+    smsPerMessageUsd: readNumFirst(
+      env,
+      ['COST_SMS_PER_MSG_USD', 'COST_TELNYX_PER_SMS_USD'],
+      DEFAULT_ECONOMICS_CONFIG.smsPerMessageUsd,
+    ),
+    clinicalAiPerCallCad: readNumFirst(env, ['COST_CLINICAL_AI_PER_CALL_CAD'], DEFAULT_ECONOMICS_CONFIG.clinicalAiPerCallCad),
+    domainAnnualCad: readNumFirst(env, ['COST_DOMAIN_ANNUAL_CAD'], DEFAULT_ECONOMICS_CONFIG.domainAnnualCad),
+    directoryMonthlyCad: readNumFirst(
+      env,
+      ['COST_DIRECTORY_MONTHLY_CAD', 'COST_PLACES_MONTHLY_CAD'],
+      DEFAULT_ECONOMICS_CONFIG.directoryMonthlyCad,
+    ),
+    transactionalEmailMonthlyCad: readNumFirst(env, ['COST_EMAIL_MONTHLY_CAD'], DEFAULT_ECONOMICS_CONFIG.transactionalEmailMonthlyCad),
+    otherMonthlyCad: readNumFirst(env, ['COST_OTHER_MONTHLY_CAD'], DEFAULT_ECONOMICS_CONFIG.otherMonthlyCad),
     otherLabelFr: readStr(env, 'COST_OTHER_LABEL_FR', DEFAULT_ECONOMICS_CONFIG.otherLabelFr),
     otherLabelEn: readStr(env, 'COST_OTHER_LABEL_EN', DEFAULT_ECONOMICS_CONFIG.otherLabelEn),
-    personalTimeHourlyCad: readNum(env, 'PERSONAL_TIME_HOURLY_CAD', DEFAULT_ECONOMICS_CONFIG.personalTimeHourlyCad),
-    personalTimeExtraHours: readNum(env, 'PERSONAL_TIME_EXTRA_HOURS', DEFAULT_ECONOMICS_CONFIG.personalTimeExtraHours),
-    manualDonationsCad: readNum(env, 'MANUAL_DONATIONS_CAD', DEFAULT_ECONOMICS_CONFIG.manualDonationsCad),
-    manualDonationsCount: Math.trunc(readNum(env, 'MANUAL_DONATIONS_COUNT', DEFAULT_ECONOMICS_CONFIG.manualDonationsCount)),
+    personalTimeHourlyCad: readNumFirst(env, ['PERSONAL_TIME_HOURLY_CAD'], DEFAULT_ECONOMICS_CONFIG.personalTimeHourlyCad),
+    personalTimeExtraHours: readNumFirst(env, ['PERSONAL_TIME_EXTRA_HOURS'], DEFAULT_ECONOMICS_CONFIG.personalTimeExtraHours),
+    manualDonationsCad: readNumFirst(env, ['MANUAL_DONATIONS_CAD'], DEFAULT_ECONOMICS_CONFIG.manualDonationsCad),
+    manualDonationsCount: Math.trunc(readNumFirst(env, ['MANUAL_DONATIONS_COUNT'], DEFAULT_ECONOMICS_CONFIG.manualDonationsCount)),
   };
 }
 
@@ -189,72 +207,72 @@ export function buildTransparencyEconomics({
     + nonNegInt(w.aiQuestions)
     + nonNegInt(w.aiTranslations);
 
-  const googleAiMonthly = round2(cfg.googleAiProSubsCount * cfg.googleAiProSubMonthlyCad);
+  const devAiMonthly = round2(cfg.devAiMonthlyPreTaxCad * (1 + cfg.qcTaxRate));
   const serverHostMonthly = round2(cfg.serverHostMonthlyCad);
-  const cfMonthly = round2(cfg.cloudflareWorkersMonthlyUsd * cfg.usdToCad);
-  const telnyxBaseMonthly = cfg.telnyxBaseMonthlyUsd * cfg.usdToCad;
-  const telnyxPerSmsCad = cfg.telnyxPerSmsUsd * cfg.usdToCad;
-  const telnyxMonthly = round2(telnyxBaseMonthly + sms30d * telnyxPerSmsCad);
-  const telnyxCumulative = round2(telnyxBaseMonthly * monthsActive + smsTotal * telnyxPerSmsCad);
+  const webInfraMonthly = round2(cfg.webInfraMonthlyUsd * cfg.usdToCad);
+  const smsBaseMonthly = cfg.smsBaseMonthlyUsd * cfg.usdToCad;
+  const smsPerMsgCad = cfg.smsPerMessageUsd * cfg.usdToCad;
+  const smsMonthly = round2(smsBaseMonthly + sms30d * smsPerMsgCad);
+  const smsCumulative = round2(smsBaseMonthly * monthsActive + smsTotal * smsPerMsgCad);
   const clinicalAiMonthly = round2(ai30d * cfg.clinicalAiPerCallCad);
   const clinicalAiCumulative = round2(aiTotal * cfg.clinicalAiPerCallCad);
   const domainMonthly = round2(cfg.domainAnnualCad / 12);
   const domainCumulative = round2(
     cfg.domainAnnualCad > 0 ? Math.max(cfg.domainAnnualCad, domainMonthly * monthsActive) : 0,
   );
-  const placesMonthly = round2(cfg.googlePlacesMonthlyCad);
+  const directoryMonthly = round2(cfg.directoryMonthlyCad);
   const emailMonthly = round2(cfg.transactionalEmailMonthlyCad);
-  const stripeFeesCad = round2(Math.max(0, Number(stripeDonations?.stripeFeesCad) || 0));
+  const processingFeesCad = round2(Math.max(0, Number(stripeDonations?.stripeFeesCad) || 0));
 
   const costItems = [
     {
-      id: 'google_ai_pro',
+      id: 'dev_ai_tools',
       category: 'direct',
-      labelFr: `Abonnements Google AI Pro (${cfg.googleAiProSubsCount}×)`,
-      labelEn: `Google AI Pro subscriptions (${cfg.googleAiProSubsCount}×)`,
-      formulaFr: `${cfg.googleAiProSubsCount} × ${cfg.googleAiProSubMonthlyCad.toFixed(2)} $ CAD/mois × ${monthsActive} mois`,
-      formulaEn: `${cfg.googleAiProSubsCount} × $${cfg.googleAiProSubMonthlyCad.toFixed(2)} CAD/mo × ${monthsActive} mo`,
-      monthlyCad: googleAiMonthly,
-      cumulativeCad: round2(googleAiMonthly * monthsActive),
+      labelFr: 'Outils IA de développement et maintenance',
+      labelEn: 'AI development & maintenance tools',
+      formulaFr: `${cfg.devAiMonthlyPreTaxCad.toFixed(2)} $ CAD/mois + taxes (${devAiMonthly.toFixed(2)} $/mois)`,
+      formulaEn: `$${cfg.devAiMonthlyPreTaxCad.toFixed(2)} CAD/mo + tax ($${devAiMonthly.toFixed(2)}/mo)`,
+      monthlyCad: devAiMonthly,
+      cumulativeCad: round2(devAiMonthly * monthsActive),
     },
     {
       id: 'server_host',
       category: 'direct',
-      labelFr: 'Serveur pharmasoins.ca (graphe clinique et MCP)',
-      labelEn: 'pharmasoins.ca server host (clinical graph & MCP)',
+      labelFr: 'Hébergement serveur pharmasoins.ca',
+      labelEn: 'pharmasoins.ca server hosting',
       formulaFr: `${serverHostMonthly.toFixed(2)} $ CAD/mois × ${monthsActive} mois`,
       formulaEn: `$${serverHostMonthly.toFixed(2)} CAD/mo × ${monthsActive} mo`,
       monthlyCad: serverHostMonthly,
       cumulativeCad: round2(serverHostMonthly * monthsActive),
     },
     {
-      id: 'cloudflare_workers',
+      id: 'web_infra',
       category: 'direct',
-      labelFr: 'Cloudflare Workers, Pages et base D1',
-      labelEn: 'Cloudflare Workers, Pages & D1',
-      formulaFr: `${cfg.cloudflareWorkersMonthlyUsd.toFixed(2)} $ USD/mois (× ${cfg.usdToCad.toFixed(2)} CAD)`,
-      formulaEn: `$${cfg.cloudflareWorkersMonthlyUsd.toFixed(2)} USD/mo (× ${cfg.usdToCad.toFixed(2)} CAD)`,
-      monthlyCad: cfMonthly,
-      cumulativeCad: round2(cfMonthly * monthsActive),
+      labelFr: 'Infrastructure Web infonuagique et base de données',
+      labelEn: 'Cloud web infrastructure & database',
+      formulaFr: `${cfg.webInfraMonthlyUsd.toFixed(2)} $ USD/mois (× ${cfg.usdToCad.toFixed(2)} CAD)`,
+      formulaEn: `$${cfg.webInfraMonthlyUsd.toFixed(2)} USD/mo (× ${cfg.usdToCad.toFixed(2)} CAD)`,
+      monthlyCad: webInfraMonthly,
+      cumulativeCad: round2(webInfraMonthly * monthsActive),
     },
     {
-      id: 'telnyx_sms',
+      id: 'sms_delivery',
       category: 'direct',
-      labelFr: 'Telnyx SMS (ligne + envois à l’usage)',
-      labelEn: 'Telnyx SMS (number + pay-per-use)',
-      formulaFr: `${cfg.telnyxBaseMonthlyUsd.toFixed(2)} $ USD/mois + ${smsTotal} SMS × ${cfg.telnyxPerSmsUsd.toFixed(4)} $ USD`,
-      formulaEn: `$${cfg.telnyxBaseMonthlyUsd.toFixed(2)} USD/mo + ${smsTotal} SMS × $${cfg.telnyxPerSmsUsd.toFixed(4)} USD`,
-      monthlyCad: telnyxMonthly,
-      cumulativeCad: telnyxCumulative,
+      labelFr: 'Service d’envoi de textos (SMS)',
+      labelEn: 'SMS delivery service',
+      formulaFr: `${cfg.smsBaseMonthlyUsd.toFixed(2)} $ USD/mois + ${smsTotal} SMS à l’usage`,
+      formulaEn: `$${cfg.smsBaseMonthlyUsd.toFixed(2)} USD/mo + ${smsTotal} pay-per-use SMS`,
+      monthlyCad: smsMonthly,
+      cumulativeCad: smsCumulative,
       liveUsageCount: smsTotal,
     },
     {
       id: 'clinical_ai_canada',
       category: 'direct',
-      labelFr: 'IA clinique au Canada (Bedrock + Vertex Montréal)',
-      labelEn: 'Canadian clinical AI (Bedrock + Vertex Montreal)',
-      formulaFr: `${aiTotal} appels à l’usage × ${cfg.clinicalAiPerCallCad.toFixed(3)} $ CAD`,
-      formulaEn: `${aiTotal} pay-per-use calls × $${cfg.clinicalAiPerCallCad.toFixed(3)} CAD`,
+      labelFr: 'IA clinique au Canada (règles de confidentialité du Québec)',
+      labelEn: 'Canadian clinical AI (Quebec confidentiality rules)',
+      formulaFr: `${aiTotal} appels à l’usage × ${cfg.clinicalAiPerCallCad.toFixed(2)} $ CAD`,
+      formulaEn: `${aiTotal} pay-per-use calls × $${cfg.clinicalAiPerCallCad.toFixed(2)} CAD`,
       monthlyCad: clinicalAiMonthly,
       cumulativeCad: clinicalAiCumulative,
       liveUsageCount: aiTotal,
@@ -263,41 +281,41 @@ export function buildTransparencyEconomics({
       id: 'domain_ca',
       category: 'direct',
       labelFr: 'Nom de domaine pharmasoins.ca (.ca)',
-      labelEn: 'pharmasoins.ca (.ca) domain registration',
+      labelEn: 'pharmasoins.ca (.ca) domain name',
       formulaFr: `${cfg.domainAnnualCad.toFixed(2)} $ CAD/an (payé d’avance)`,
       formulaEn: `$${cfg.domainAnnualCad.toFixed(2)} CAD/yr (paid upfront)`,
       monthlyCad: domainMonthly,
       cumulativeCad: domainCumulative,
     },
     {
-      id: 'google_places',
+      id: 'directory_lookup',
       category: 'direct',
-      labelFr: 'API Google Places (annuaire)',
-      labelEn: 'Google Places API (directory)',
-      formulaFr: placesMonthly === 0 ? 'Crédit mensuel gratuit (0 $ hors dépassement)' : `${placesMonthly.toFixed(2)} $ CAD/mois`,
-      formulaEn: placesMonthly === 0 ? 'Within free monthly credit ($0 unless exceeded)' : `$${placesMonthly.toFixed(2)} CAD/mo`,
-      monthlyCad: placesMonthly,
-      cumulativeCad: round2(placesMonthly * monthsActive),
+      labelFr: 'Service d’annuaire et d’adresses',
+      labelEn: 'Directory & address lookup service',
+      formulaFr: directoryMonthly === 0 ? 'Palier gratuit (0 $ hors dépassement)' : `${directoryMonthly.toFixed(2)} $ CAD/mois`,
+      formulaEn: directoryMonthly === 0 ? 'Free tier ($0 unless exceeded)' : `$${directoryMonthly.toFixed(2)} CAD/mo`,
+      monthlyCad: directoryMonthly,
+      cumulativeCad: round2(directoryMonthly * monthsActive),
     },
     {
       id: 'transactional_email',
       category: 'direct',
-      labelFr: 'Courriels transactionnels (reçus et codes 2FA)',
-      labelEn: 'Transactional email (receipts & 2FA codes)',
+      labelFr: 'Service de courriels transactionnels',
+      labelEn: 'Transactional email service',
       formulaFr: emailMonthly === 0 ? 'Palier gratuit (0 $ hors dépassement)' : `${emailMonthly.toFixed(2)} $ CAD/mois`,
-      formulaEn: emailMonthly === 0 ? 'Within free tier ($0 unless upgraded)' : `$${emailMonthly.toFixed(2)} CAD/mo`,
+      formulaEn: emailMonthly === 0 ? 'Free tier ($0 unless exceeded)' : `$${emailMonthly.toFixed(2)} CAD/mo`,
       monthlyCad: emailMonthly,
       cumulativeCad: round2(emailMonthly * monthsActive),
     },
     {
-      id: 'stripe_fees',
+      id: 'payment_processing',
       category: 'direct',
-      labelFr: 'Frais de traitement Stripe sur les dons',
-      labelEn: 'Stripe payment processing fees',
-      formulaFr: 'Déduits directement sur les transactions CAD reçues',
-      formulaEn: 'Actual processing fees deducted on CAD donations',
-      monthlyCad: round2(stripeFeesCad / monthsActive),
-      cumulativeCad: stripeFeesCad,
+      labelFr: 'Frais de traitement des dons en ligne',
+      labelEn: 'Online donation processing fees',
+      formulaFr: 'Frais réels retenus sur les dons reçus',
+      formulaEn: 'Actual processing fees deducted on donations',
+      monthlyCad: round2(processingFeesCad / monthsActive),
+      cumulativeCad: processingFeesCad,
     },
   ];
 
@@ -371,7 +389,7 @@ export function buildTransparencyEconomics({
     donations: {
       stripeStatus: String(stripeDonations?.status ?? 'unconfigured'),
       grossCad,
-      stripeFeesCad,
+      stripeFeesCad: processingFeesCad,
       refundsCad: round2(stripeRefunds),
       manualCad: round2(cfg.manualDonationsCad),
       netCad,

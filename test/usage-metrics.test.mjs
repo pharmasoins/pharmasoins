@@ -933,10 +933,17 @@ test('buildTransparencyEconomics and computeClinicalImpact compute exact cost fo
   });
 
   const byId = new Map(econ.costItems.map((i) => [i.id, i]));
-  assert.equal(byId.get('google_ai_pro').monthlyCad, 134.95);
-  assert.equal(byId.get('telnyx_sms').liveUsageCount, 20);
-  assert.equal(byId.get('clinical_ai_canada').cumulativeCad, 0.2);
+  assert.equal(byId.get('dev_ai_tools').monthlyCad, 114.98);
+  assert.equal(byId.get('server_host').monthlyCad, 20);
+  assert.equal(byId.get('web_infra').monthlyCad, 7);
+  assert.equal(byId.get('sms_delivery').liveUsageCount, 20);
+  assert.equal(byId.get('clinical_ai_canada').cumulativeCad, 2);
+  assert.match(byId.get('clinical_ai_canada').labelFr, /règles de confidentialité du Québec/);
+  assert.match(byId.get('clinical_ai_canada').labelEn, /Quebec confidentiality rules/);
   assert.equal(byId.get('domain_ca').cumulativeCad, 18);
+  assert.equal(byId.get('directory_lookup').monthlyCad, 0);
+  assert.equal(byId.get('transactional_email').monthlyCad, 0);
+  assert.equal(byId.get('payment_processing').cumulativeCad, 1.75);
   assert.equal(byId.get('other_ops').monthlyCad, 12.5);
   assert.equal(econ.volunteerTime.estimatedHours, 100);
   assert.equal(econ.volunteerTime.estimatedValueCad, 7500);
@@ -945,5 +952,9 @@ test('buildTransparencyEconomics and computeClinicalImpact compute exact cost fo
   assert.equal(econ.donations.donationCount, null);
   assert.ok(econ.donations.coverageDirectPct > 0);
   assert.equal(econ.donations.founderOutOfPocketCad, Math.round((econ.directCosts.cumulativeCad - 68.25) * 100) / 100);
-  assert.doesNotMatch(JSON.stringify(econ.costItems), /\b(?:Resend|coffre)\b/i);
+  assert.doesNotMatch(
+    JSON.stringify(econ.costItems),
+    /\b(?:Google AI Pro|Telnyx|Cloudflare|Bedrock|Vertex|Google Places|Stripe|Resend|Haiku|Sonnet|coffre)\b/i,
+  );
+  assert.doesNotMatch(JSON.stringify(econ.costItems), /certifié Loi 25/i);
 });
