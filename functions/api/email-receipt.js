@@ -15,6 +15,7 @@ import {
   sha256Hex,
   takeDurableRateLimit,
 } from '../../cloudflare/worker/pages-guard.mjs';
+import { USAGE_METRICS, bindWaitUntil, recordUsageCount } from '../../cloudflare/worker/usage-metrics.mjs';
 
 const MAX_BODY_BYTES = 4096;
 const ALLOWED_LOCALES = new Set(['fr', 'en', 'vi', 'es', 'el', 'it', 'zh-Hans', 'zh-Hant']);
@@ -45,7 +46,9 @@ function validRemiseUrl(rawUrl, expectedOrigin) {
   return parsed.toString();
 }
 
-export const onRequest = async ({ request, env = {}, fetchImpl = fetch }) => {
+export const onRequest = async (context) => {
+  const { request, env = {}, fetchImpl = fetch } = context ?? {};
+  const waitUntil = bindWaitUntil(context);
   if (request.method !== 'POST') {
     return apiJson(405, { ok: false, code: 'method-not-allowed' });
   }
@@ -152,6 +155,9 @@ export const onRequest = async ({ request, env = {}, fetchImpl = fetch }) => {
     await rollback();
     const status = sent.code === 'email-invalid' ? 400 : (sent.code === 'email-unavailable' ? 503 : 502);
     return apiJson(status, { ok: false, code: sent.code });
+  }
+  if (sent.simulated !== true) {
+    await recordUsageCount(env, USAGE_METRICS.EMAIL_RECEIPTS, { now, waitUntil });
   }
   return apiJson(200, {
     ok: true,

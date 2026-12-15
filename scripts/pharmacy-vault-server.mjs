@@ -737,6 +737,12 @@ export async function startVaultServer(rawOptions = {}) {
       return;
     }
 
+    if (pathname === '/api/usage/beacon') {
+      if (req.method !== 'POST') return sendJson(res, 405, { ok: false, code: 'method-not-allowed' });
+      if (!isValidSameOrigin(req, scheme, rawHost)) return sendJson(res, 403, { ok: false, code: 'origin-refused' });
+      return sendJson(res, 202, { ok: true, accepted: 0, local: true });
+    }
+
     if (!pathname.startsWith('/api/vault/')) {
       return serveStatic(req, res, pathname, reqUrl);
     }

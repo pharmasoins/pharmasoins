@@ -18,10 +18,13 @@ import {
   readBoundedJsonWithSize,
   takeDurableRateLimit,
 } from '../../../cloudflare/worker/pages-guard.mjs';
+import { USAGE_METRICS, bindWaitUntil, recordUsageCount } from '../../../cloudflare/worker/usage-metrics.mjs';
 
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 
-export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
+export const onRequest = async (context) => {
+  const { request, env, fetchImpl = fetch } = context ?? {};
+  const waitUntil = bindWaitUntil(context);
   if (request.method !== 'POST') {
     return apiJson(405, { ok: false, code: 'method-not-allowed' });
   }
@@ -60,5 +63,8 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
   const unavailable = aiUnavailableResponse(result);
   if (unavailable) return unavailable;
   const status = result?.code === 'mode-invalid' ? 400 : 200;
+  if (status === 200) {
+    await recordUsageCount(env, USAGE_METRICS.AI_ASSISTS, { waitUntil });
+  }
   return apiJson(status, result);
 };

@@ -221,6 +221,16 @@ export const SITE_PAGE_EN = Object.freeze({
     forgot: 'Forgot password?',
     resetTableauLink: 'Open dashboard (PS-… recovery key)',
     resetCancel: 'Back to sign in',
+    mfaTitle: 'Two-step verification',
+    mfaLead: 'Enter the 6-digit code sent to your remote access email (valid for 15 minutes).',
+    mfaCodeLabel: '6-digit verification code *',
+    mfaTrustLabel: 'Trust this browser for 30 days (personal device only)',
+    mfaSubmit: 'Verify and open',
+    mfaResend: 'Resend code',
+    mfaBack: 'Back',
+    remoteSetupTitle: 'First time? How to enable remote access',
+    remoteSetupHint: '1-minute setup from a pharmacy workstation',
+    remoteSetupAlt: 'Each new unrecognized browser requires a 6-digit email code and locks automatically after 15 min of inactivity.',
   },
   inscription: {
     pageTitle: 'Register my pharmacy — Pharmasoins',
@@ -687,6 +697,16 @@ function applyConnexionPage(lang) {
   setText(document.getElementById('forgot-password-toggle'), c.forgot, lang);
   setText(document.getElementById('reset-vault-tableau-link'), c.resetTableauLink, lang);
   setText(document.getElementById('reset-request-cancel'), c.resetCancel, lang);
+  setText(document.getElementById('remote-mfa-title'), c.mfaTitle, lang);
+  setText(document.getElementById('remote-mfa-lead'), c.mfaLead, lang);
+  setText(document.getElementById('remote-mfa-code-label'), c.mfaCodeLabel, lang);
+  setText(document.getElementById('remote-mfa-trust-label'), c.mfaTrustLabel, lang);
+  setText(document.getElementById('remote-mfa-submit'), c.mfaSubmit, lang);
+  setText(document.getElementById('remote-mfa-resend'), c.mfaResend, lang);
+  setText(document.getElementById('remote-mfa-back'), c.mfaBack, lang);
+  setText(document.getElementById('remote-setup-title'), c.remoteSetupTitle, lang);
+  setText(document.getElementById('remote-setup-hint'), c.remoteSetupHint, lang);
+  setText(document.getElementById('remote-setup-alt'), c.remoteSetupAlt, lang);
 }
 
 function applyInscriptionPage(lang) {

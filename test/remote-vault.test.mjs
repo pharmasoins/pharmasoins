@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import * as vaultCrypto from '../clinical/shared/vault-crypto.mjs';
 import * as clinicalMetrics from '../clinical/shared/clinical-metrics.mjs';
 import * as vaccDomain from '../clinical/shared/vaccination-domain.mjs';
@@ -341,15 +342,49 @@ test('remote-vault-core enforces zero-knowledge, security guards, lockout, and F
         assert.equal(failRes.status, i < 4 ? 401 : 429);
       }
 
-      // Reset lockout directly in test store and clear the per-IP failure gate to verify a valid login.
+      // Reset lockout directly in test store and clear the per-IP failure gate to verify 2FA login + trusted device flow.
       await store.updateAccount(vault.meta.vaultId, { failedAttempts: 0, lockedUntil: 0 });
       resetPagesRateLimits();
+      const sentCountBeforeLogin = sentMail.length;
       const loginRes = await fetcher('https://pharmasoins.ca/api/remote-vault/login', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: 'owner@pharmacie.ca', clientAuthKey }),
       });
-      assert.equal((await loginRes.json()).ok, true);
+      const loginJson = await loginRes.json();
+      assert.equal(loginJson.ok, true);
+      assert.equal(loginJson.mfaRequired, true, `${name}: new browser requires 2FA OTP`);
+      assert.match(loginJson.challengeId, /^[a-f0-9]{32}$/);
+      assert.equal(sentMail.length, sentCountBeforeLogin + 1, `${name}: login sends 6-digit OTP email`);
+      const loginCode = (String(sentMail.at(-1)?.text ?? '').match(/\b\d{6}\b/) ?? [])[0];
+      assert.match(loginCode, /^\d{6}$/);
+
+      // Unverified login has no session yet.
+      const preVerifyMeta = await fetcher('https://pharmasoins.ca/api/remote-vault/meta');
+      assert.equal(preVerifyMeta.status, 401);
+
+      // Wrong 2FA code fails cleanly, then valid code with trustDevice=true opens session + trusted-device cookies.
+      const badVerify = await fetcher('https://pharmasoins.ca/api/remote-vault/login/verify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'owner@pharmacie.ca', challengeId: loginJson.challengeId, code: '000000' }),
+      });
+      assert.equal(badVerify.status, 400);
+      assert.equal((await badVerify.json()).code, 'code-invalid');
+
+      const verifyRes = await fetcher('https://pharmasoins.ca/api/remote-vault/login/verify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: 'owner@pharmacie.ca',
+          challengeId: loginJson.challengeId,
+          code: loginCode,
+          trustDevice: true,
+        }),
+      });
+      const verifyJson = await verifyRes.json();
+      assert.equal(verifyJson.ok, true);
+      assert.equal(verifyJson.trustedDevice, true);
 
       // Offline-first HybridMirrorAdapter tests
       await vault.configureRemoteSync({ enabled: true, email: 'owner@pharmacie.ca', syncToken: completeJson.syncToken });
@@ -397,6 +432,54 @@ test('remote-vault-core enforces zero-knowledge, security guards, lockout, and F
 
       await vault.syncNow();
       assert.equal(vault.cases.size, 3, 'lab hybrid adapter pulls remote-created consultation');
+
+      // Trusted browser skips OTP after logout, GET /sessions reports counts, and revoke-all forces fresh 2FA.
+      await fetcher('https://pharmasoins.ca/api/remote-vault/logout', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+      const trustedLogin = await fetcher('https://pharmasoins.ca/api/remote-vault/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'owner@pharmacie.ca', clientAuthKey }),
+      });
+      const trustedJson = await trustedLogin.json();
+      assert.equal(trustedJson.ok, true);
+      assert.equal(trustedJson.mfaRequired, false, `${name}: trusted browser skips OTP`);
+      assert.equal(trustedJson.trustedDevice, true);
+
+      const sessCountRes = await handleRemoteVaultRequest(new Request('https://pharmasoins.ca/api/remote-vault/sessions', {
+        method: 'GET',
+        headers: { 'x-ps-remote-sync': completeJson.syncToken },
+      }), env, { store });
+      assert.equal(sessCountRes.status, 200);
+      const sessCounts = await sessCountRes.json();
+      assert.equal(sessCounts.activeSessions, 1);
+      assert.equal(sessCounts.trustedDevices, 1);
+
+      const revokeRes = await handleRemoteVaultRequest(new Request('https://pharmasoins.ca/api/remote-vault/sessions/revoke-all', {
+        method: 'POST',
+        headers: {
+          origin: 'https://pharmasoins.ca',
+          'content-type': 'application/json',
+          'x-ps-remote-sync': completeJson.syncToken,
+        },
+        body: JSON.stringify({ notifyEmail: 'owner@pharmacie.ca' }),
+      }), env, { store, fetchImpl: mailFetch });
+      assert.equal(revokeRes.status, 200);
+      const revokedJson = await revokeRes.json();
+      assert.equal(revokedJson.activeSessions, 0);
+      assert.equal(revokedJson.trustedDevices, 0);
+      assert.equal((await fetcher('https://pharmasoins.ca/api/remote-vault/meta')).status, 401);
+
+      // Next login from same cookie jar requires 2FA again because trusted device was revoked.
+      const afterRevokeLogin = await fetcher('https://pharmasoins.ca/api/remote-vault/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'owner@pharmacie.ca', clientAuthKey }),
+      });
+      assert.equal((await afterRevokeLogin.json()).mfaRequired, true);
 
       // Delete remote account + verify login fails afterward
       const delRes = await fetcher('https://pharmasoins.ca/api/remote-vault/account', {
@@ -574,14 +657,33 @@ test('remote-vault never leaks dev codes off-loopback, does not enumerate emails
     if (i === 4) assert.equal((await failRes.json()).code, 'signin-locked');
   }
 
+  const loginSentMail = [];
+  const loginMailFetch = async (_url, init) => {
+    loginSentMail.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({ id: 'login-otp' }), { status: 200 });
+  };
+  const envWithMail = { ...env, RESEND_API_KEY: 're_test_key_123456' };
   const otherIpLogin = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/login`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'cf-connecting-ip': '198.51.100.20' },
     body: JSON.stringify({ email, clientAuthKey: nextClientAuthKey }),
-  }), env, { store });
+  }), envWithMail, { store, fetchImpl: loginMailFetch });
   assert.equal(otherIpLogin.status, 200);
-  assert.equal((await otherIpLogin.json()).ok, true);
-  const maxAgeMatch = /Max-Age=(\d+)/i.exec(otherIpLogin.headers.get('set-cookie') ?? '');
+  const otherIpBody = await otherIpLogin.json();
+  assert.equal(otherIpBody.ok, true);
+  assert.equal(otherIpBody.mfaRequired, true);
+  assert.equal(otherIpLogin.headers.get('set-cookie'), null, 'no session cookie before 2FA verification');
+
+  const verifyCode = (String(loginSentMail.at(-1)?.text ?? '').match(/\b\d{6}\b/) ?? [])[0];
+  assert.match(verifyCode, /^\d{6}$/);
+  const otherIpVerify = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/login/verify`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': '198.51.100.20' },
+    body: JSON.stringify({ email, challengeId: otherIpBody.challengeId, code: verifyCode }),
+  }), envWithMail, { store });
+  assert.equal(otherIpVerify.status, 200);
+  assert.equal((await otherIpVerify.json()).ok, true);
+  const maxAgeMatch = /Max-Age=(\d+)/i.exec(otherIpVerify.headers.get('set-cookie') ?? '');
   assert.ok(maxAgeMatch && Number(maxAgeMatch[1]) > 0 && Number(maxAgeMatch[1]) <= 12 * 3600,
     `remote vault session TTL must be <= 12h (got ${maxAgeMatch?.[1]})`);
 
@@ -1987,4 +2089,131 @@ test('D1 remote vault optimizes /manifest aggregate SQL, /events LIKE prefix, 12
   assert.equal(sessionRows.has('live-sess'), true);
   assert.equal(challengeRows.size, 0);
   assert.equal(rateLimitRows.size, 0);
+});
+
+test('0004_remote_access_hardening D1 store revokes all remote sessions & trusted devices on /password and /rotate-sync-token', async () => {
+  resetPagesRateLimits();
+  const sqlite = new DatabaseSync(':memory:');
+  for (const rel of [
+    '../cloudflare/remote-vault-migrations/0001_remote_vault.sql',
+    '../cloudflare/remote-vault-migrations/0002_rate_limits.sql',
+    '../cloudflare/remote-vault-migrations/0003_usage_metrics.sql',
+    '../cloudflare/remote-vault-migrations/0004_remote_access_hardening.sql',
+  ]) {
+    sqlite.exec(await fs.readFile(new URL(rel, import.meta.url), 'utf8'));
+  }
+  const db = {
+    prepare(sql) {
+      let args = [];
+      return {
+        bind(...binds) { args = binds; return this; },
+        async first() { return sqlite.prepare(sql).get(...args) ?? null; },
+        async all() { return { results: sqlite.prepare(sql).all(...args) }; },
+        async run() { sqlite.prepare(sql).run(...args); return { success: true }; },
+      };
+    },
+  };
+  const store = createD1RemoteVaultStore(db);
+  const publicOrigin = 'https://pharmasoins.ca';
+  const sentMail = [];
+  const mailFetch = async (_url, init) => {
+    sentMail.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({ id: 'mail-id' }), { status: 200 });
+  };
+  const env = {
+    PUBLIC_ORIGIN: publicOrigin,
+    REMOTE_VAULT_DB: db,
+    REMOTE_VAULT_PEPPER: 'sqlite-pepper-0123456789abcdef0123456',
+    RESEND_API_KEY: 're_test_key_123456',
+  };
+
+  const pass1 = 'InitialRemotePass2026!';
+  const pass2 = 'RotatedRemotePass2026!';
+  const created = await vaultCrypto.createVaultMeta({
+    pharmacy: { name: 'Pharmacie D1 Hardened' },
+    passphrase: pass1,
+    iterations: 310_000,
+  });
+  const vaultId = created.meta.vaultId;
+  const email = 'd1@pharmacie.example';
+  const authSalt1 = vaultCrypto.generateRemoteAuthSalt();
+  const authKey1 = await vaultCrypto.deriveRemoteAuthKey({ email, passphrase: pass1, authSalt: authSalt1, iterations: 310_000 });
+
+  const jar = makeCookieJarFetch((req) => handleRemoteVaultRequest(req, env, { store, fetchImpl: mailFetch }));
+  await jar(`${publicOrigin}/api/remote-vault/enroll/start`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, vaultId }),
+  });
+  const enrollCode = (String(sentMail.at(-1)?.text ?? '').match(/\b\d{6}\b/) ?? [])[0];
+  const complete = await (await jar(`${publicOrigin}/api/remote-vault/enroll/complete`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, code: enrollCode, vaultId, authSalt: authSalt1, clientAuthKey: authKey1, meta: created.meta }),
+  })).json();
+  const syncToken1 = complete.syncToken;
+
+  // Separate remote browser signs in with 2FA + trustDevice=true
+  const remoteBrowser = makeCookieJarFetch((req) => handleRemoteVaultRequest(req, env, { store, fetchImpl: mailFetch }));
+  const loginInit = await (await remoteBrowser(`${publicOrigin}/api/remote-vault/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, clientAuthKey: authKey1 }),
+  })).json();
+  const loginOtp = (String(sentMail.at(-1)?.text ?? '').match(/\b\d{6}\b/) ?? [])[0];
+  await remoteBrowser(`${publicOrigin}/api/remote-vault/login/verify`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, challengeId: loginInit.challengeId, code: loginOtp, trustDevice: true }),
+  });
+  assert.equal((await remoteBrowser(`${publicOrigin}/api/remote-vault/meta`)).status, 200);
+  const sess1 = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/sessions`, {
+    method: 'GET',
+    headers: { 'x-ps-remote-sync': syncToken1 },
+  }), env, { store })).json();
+  assert.equal(sess1.activeSessions, 2);
+  assert.equal(sess1.trustedDevices, 1);
+
+  // POST /password from lab syncToken revokes all remote sessions & trusted devices
+  const authSalt2 = vaultCrypto.generateRemoteAuthSalt();
+  const authKey2 = await vaultCrypto.deriveRemoteAuthKey({ email, passphrase: pass2, authSalt: authSalt2, iterations: 310_000 });
+  const pwRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/password`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'x-ps-remote-sync': syncToken1 },
+    body: JSON.stringify({
+      currentClientAuthKey: authKey1,
+      newAuthSalt: authSalt2,
+      newClientAuthKey: authKey2,
+      meta: created.meta,
+      notifyEmail: email,
+    }),
+  }), env, { store, fetchImpl: mailFetch });
+  assert.equal(pwRes.status, 200);
+  assert.equal((await remoteBrowser(`${publicOrigin}/api/remote-vault/meta`)).status, 401);
+  assert.equal((await store.countActiveSessionsForVault(vaultId)), 0);
+  assert.equal((await store.countTrustedDevicesForVault(vaultId)), 0);
+
+  // Re-verify remote browser with pass2 + trustDevice=true, then rotate-sync-token revokes sessions & trusted devices again
+  const loginInit2 = await (await remoteBrowser(`${publicOrigin}/api/remote-vault/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, clientAuthKey: authKey2 }),
+  })).json();
+  assert.equal(loginInit2.mfaRequired, true);
+  const loginOtp2 = (String(sentMail.at(-1)?.text ?? '').match(/\b\d{6}\b/) ?? [])[0];
+  await remoteBrowser(`${publicOrigin}/api/remote-vault/login/verify`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, challengeId: loginInit2.challengeId, code: loginOtp2, trustDevice: true }),
+  });
+  assert.equal((await remoteBrowser(`${publicOrigin}/api/remote-vault/meta`)).status, 200);
+
+  const rotRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/rotate-sync-token`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'x-ps-remote-sync': syncToken1 },
+    body: JSON.stringify({ currentClientAuthKey: authKey2 }),
+  }), env, { store });
+  assert.equal(rotRes.status, 200);
+  assert.equal((await remoteBrowser(`${publicOrigin}/api/remote-vault/meta`)).status, 401);
+  assert.equal((await store.countTrustedDevicesForVault(vaultId)), 0);
 });

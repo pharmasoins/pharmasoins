@@ -18,6 +18,7 @@
     "build:pages": "node scripts/build-pages.mjs",
     "readiness": "node --env-file=.env scripts/readiness.mjs",
     "usage:report": "node scripts/usage-report.mjs",
+    "usage:dashboard": "node scripts/usage-report.mjs --html",
     "mcp:keys": "node scripts/mcp-keys.mjs"
   },
   "dependencies": {

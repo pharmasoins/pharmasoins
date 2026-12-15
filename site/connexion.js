@@ -53,6 +53,10 @@ let fixtures = false;
 let vaultMode = false;
 let remoteMode = false;
 let activeResetToken = resetToken;
+let pendingRemoteMfa = null;
+
+const REMOTE_DEFAULT_IDLE_MS = 15 * 60_000;
+const REMOTE_MAX_IDLE_MS = 60 * 60_000;
 
 function normalizePhoneDigits(value) {
   let digits = String(value ?? '').replace(/\D/g, '');
@@ -128,10 +132,60 @@ async function submitVaultSignin(error) {
   }
 }
 
+async function finishRemoteUnlock({
+  secret,
+  RemoteCloudAdapter,
+  PharmacyVault,
+  readIdlePrefs,
+  setVaultHandoffSession,
+  setActiveVaultSession,
+  stashPendingClaimRef,
+}) {
+  const adapter = new RemoteCloudAdapter();
+  const vault = await PharmacyVault.unlock({ adapter, secret });
+  const savedIdle = Number(readIdlePrefs(vault.meta?.vaultId).idleTimeoutMs ?? 0);
+  const idleTimeoutMs = savedIdle > 0 ? Math.min(savedIdle, REMOTE_MAX_IDLE_MS) : REMOTE_DEFAULT_IDLE_MS;
+  const pharmacyName = vault.meta?.pharmacy?.name ?? '';
+  vault.lock('handoff');
+  const sessionInfo = { mode: 'remote', secret, direct: false, pharmacyName, idleTimeoutMs };
+  setVaultHandoffSession(sessionInfo);
+  setActiveVaultSession(sessionInfo);
+  if (pendingRef) stashPendingClaimRef(pendingRef);
+  location.assign('/tableau' + pendingSuffix);
+}
+
+function showRemoteMfaForm(loginData) {
+  if ($('connexion-form')) $('connexion-form').hidden = true;
+  if ($('reset-request-panel')) $('reset-request-panel').hidden = true;
+  if ($('reset-confirm-form')) $('reset-confirm-form').hidden = true;
+  if ($('remote-mfa-form')) $('remote-mfa-form').hidden = false;
+  if ($('remote-mfa-error')) {
+    $('remote-mfa-error').textContent = '';
+    $('remote-mfa-error').hidden = true;
+  }
+  if ($('remote-mfa-status')) $('remote-mfa-status').textContent = '';
+  if ($('remote-mfa-code')) $('remote-mfa-code').value = '';
+  if ($('remote-mfa-trust-device')) $('remote-mfa-trust-device').checked = false;
+  if ($('remote-mfa-dev-code')) {
+    if (loginData?.devCode) {
+      const isEn = document.documentElement?.lang?.startsWith('en');
+      $('remote-mfa-dev-code').textContent = isEn
+        ? `Local mode: verification code ${loginData.devCode}`
+        : `Mode local : code de vérification ${loginData.devCode}`;
+      $('remote-mfa-dev-code').hidden = false;
+    } else {
+      $('remote-mfa-dev-code').textContent = '';
+      $('remote-mfa-dev-code').hidden = true;
+    }
+  }
+  $('remote-mfa-code')?.focus?.();
+}
+
 async function submitRemoteSignin(error) {
   $('login-password').required = true;
   if (!$('connexion-form').reportValidity()) return;
   $('login-submit').disabled = true;
+  const isEn = Boolean(document.documentElement?.lang?.startsWith('en'));
   try {
     const [{ normalizeRemoteEmail, deriveRemoteAuthKey }, {
       RemoteCloudAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef, readIdlePrefs,
@@ -144,7 +198,7 @@ async function submitRemoteSignin(error) {
     try {
       email = normalizeRemoteEmail($('login-phone').value);
     } catch {
-      error.textContent = 'Indiquez une adresse courriel valide.';
+      error.textContent = isEn ? 'Enter a valid email address.' : 'Indiquez une adresse courriel valide.';
       error.hidden = false;
       $('login-phone')?.focus?.();
       return;
@@ -159,7 +213,7 @@ async function submitRemoteSignin(error) {
     });
     const paramsData = await paramsRes.json().catch(() => null);
     if (!paramsRes.ok || !paramsData?.authSalt) {
-      error.textContent = 'Service de connexion à distance indisponible.';
+      error.textContent = isEn ? 'Remote sign-in service is unavailable.' : 'Service de connexion à distance indisponible.';
       error.hidden = false;
       return;
     }
@@ -173,29 +227,51 @@ async function submitRemoteSignin(error) {
       credentials: 'same-origin',
       cache: 'no-store',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email, clientAuthKey }),
+      body: JSON.stringify({ email, clientAuthKey, locale: isEn ? 'en' : 'fr' }),
     });
     const loginData = await loginRes.json().catch(() => null);
     if (!loginRes.ok || !loginData?.ok) {
-      error.textContent = loginData?.code === 'signin-locked'
-        ? 'Trop de tentatives. Attendez quelques minutes avant de réessayer.'
-        : 'Courriel ou mot de passe incorrect.';
+      const msgMap = isEn
+        ? {
+            'signin-locked': 'Too many attempts. Wait a few minutes before trying again.',
+            'wait-before-resend': 'Wait a few minutes before requesting another verification code.',
+            'email-unavailable': 'Verification email sending is currently unavailable.',
+          }
+        : {
+            'signin-locked': 'Trop de tentatives. Attendez quelques minutes avant de réessayer.',
+            'wait-before-resend': 'Patientez quelques minutes avant de demander un nouveau code de vérification.',
+            'email-unavailable': 'L’envoi du code par courriel n’est pas disponible actuellement.',
+          };
+      error.textContent = msgMap[loginData?.code]
+        ?? (isEn ? 'Incorrect email or password.' : 'Courriel ou mot de passe incorrect.');
       error.hidden = false;
       $('login-error').focus?.();
       return;
     }
-    const adapter = new RemoteCloudAdapter();
-    const vault = await PharmacyVault.unlock({ adapter, secret });
-    const idleTimeoutMs = readIdlePrefs(vault.meta?.vaultId).idleTimeoutMs ?? 0;
-    const pharmacyName = vault.meta?.pharmacy?.name ?? '';
-    vault.lock('handoff');
-    const sessionInfo = { mode: 'remote', secret, direct: false, pharmacyName, idleTimeoutMs };
-    setVaultHandoffSession(sessionInfo);
-    setActiveVaultSession(sessionInfo);
-    if (pendingRef) stashPendingClaimRef(pendingRef);
-    location.assign('/tableau' + pendingSuffix);
+
+    if (loginData.mfaRequired) {
+      pendingRemoteMfa = {
+        email,
+        secret,
+        clientAuthKey,
+        challengeId: String(loginData.challengeId ?? ''),
+      };
+      if ($('login-password')) $('login-password').value = '';
+      showRemoteMfaForm(loginData);
+      return;
+    }
+
+    await finishRemoteUnlock({
+      secret,
+      RemoteCloudAdapter,
+      PharmacyVault,
+      readIdlePrefs,
+      setVaultHandoffSession,
+      setActiveVaultSession,
+      stashPendingClaimRef,
+    });
   } catch {
-    error.textContent = 'Courriel ou mot de passe incorrect.';
+    error.textContent = isEn ? 'Incorrect email or password.' : 'Courriel ou mot de passe incorrect.';
     error.hidden = false;
     $('login-error').focus?.();
   } finally {
@@ -237,9 +313,149 @@ $('connexion-form').addEventListener('submit', async (event) => {
 
 function showSigninForm() {
   if ($('connexion-form')) $('connexion-form').hidden = false;
+  if ($('remote-mfa-form')) $('remote-mfa-form').hidden = true;
   if ($('reset-request-panel')) $('reset-request-panel').hidden = true;
   if ($('reset-confirm-form')) $('reset-confirm-form').hidden = true;
 }
+
+$('remote-mfa-form')?.addEventListener?.('submit', async (event) => {
+  event.preventDefault();
+  if (!pendingRemoteMfa) return showSigninForm();
+  const isEn = Boolean(document.documentElement?.lang?.startsWith('en'));
+  const errEl = $('remote-mfa-error');
+  const statusEl = $('remote-mfa-status');
+  if (errEl) errEl.hidden = true;
+  if (statusEl) statusEl.textContent = '';
+
+  const code = String($('remote-mfa-code')?.value ?? '').trim();
+  if (!/^\d{6}$/.test(code)) {
+    if (errEl) {
+      errEl.textContent = isEn ? 'Enter the 6-digit verification code.' : 'Entrez le code de vérification à 6 chiffres.';
+      errEl.hidden = false;
+    }
+    $('remote-mfa-code')?.focus?.();
+    return;
+  }
+
+  if ($('remote-mfa-submit')) $('remote-mfa-submit').disabled = true;
+  try {
+    const res = await fetch('/api/remote-vault/login/verify', {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        email: pendingRemoteMfa.email,
+        challengeId: pendingRemoteMfa.challengeId,
+        code,
+        trustDevice: Boolean($('remote-mfa-trust-device')?.checked),
+      }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok) {
+      const msgMap = isEn
+        ? {
+            'code-expired': 'Code expired. Click "Resend code".',
+            'code-locked': 'Too many invalid codes. Click "Resend code".',
+            'rate-limited': 'Too many attempts. Wait a moment before trying again.',
+          }
+        : {
+            'code-expired': 'Code expiré. Cliquez sur « Renvoyer le code ».',
+            'code-locked': 'Trop de codes invalides. Cliquez sur « Renvoyer le code ».',
+            'rate-limited': 'Trop de tentatives. Patientez un instant.',
+          };
+      if (errEl) {
+        errEl.textContent = msgMap[data?.code] ?? (isEn ? 'Invalid verification code.' : 'Code de vérification invalide.');
+        errEl.hidden = false;
+      }
+      $('remote-mfa-code')?.focus?.();
+      return;
+    }
+
+    const secret = pendingRemoteMfa.secret;
+    pendingRemoteMfa = null;
+    if ($('remote-mfa-code')) $('remote-mfa-code').value = '';
+    const [{ RemoteCloudAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef, readIdlePrefs }, { PharmacyVault }] = await Promise.all([
+      import('/vault-adapters.js?v=20261214-sync1'),
+      import('/pharmacy-vault.js?v=20261214-sync1'),
+    ]);
+    await finishRemoteUnlock({
+      secret,
+      RemoteCloudAdapter,
+      PharmacyVault,
+      readIdlePrefs,
+      setVaultHandoffSession,
+      setActiveVaultSession,
+      stashPendingClaimRef,
+    });
+  } catch {
+    if (errEl) {
+      errEl.textContent = isEn ? 'Unable to open your pharmacy workspace.' : 'Impossible d’ouvrir le tableau de bord.';
+      errEl.hidden = false;
+    }
+  } finally {
+    if ($('remote-mfa-submit')) $('remote-mfa-submit').disabled = false;
+  }
+});
+
+$('remote-mfa-resend')?.addEventListener?.('click', async () => {
+  if (!pendingRemoteMfa) return;
+  const isEn = Boolean(document.documentElement?.lang?.startsWith('en'));
+  const errEl = $('remote-mfa-error');
+  const statusEl = $('remote-mfa-status');
+  if (errEl) errEl.hidden = true;
+  if ($('remote-mfa-resend')) $('remote-mfa-resend').disabled = true;
+  try {
+    const res = await fetch('/api/remote-vault/login', {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        email: pendingRemoteMfa.email,
+        clientAuthKey: pendingRemoteMfa.clientAuthKey,
+        locale: isEn ? 'en' : 'fr',
+      }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok || !data.challengeId) {
+      if (errEl) {
+        errEl.textContent = data?.code === 'wait-before-resend'
+          ? (isEn ? 'Wait a few minutes before requesting another code.' : 'Patientez quelques minutes avant de demander un autre code.')
+          : (isEn ? 'Unable to send a new code right now.' : 'Impossible d’envoyer un nouveau code pour le moment.');
+        errEl.hidden = false;
+      }
+      return;
+    }
+    pendingRemoteMfa.challengeId = String(data.challengeId);
+    if ($('remote-mfa-dev-code')) {
+      if (data.devCode) {
+        $('remote-mfa-dev-code').textContent = isEn
+          ? `Local mode: verification code ${data.devCode}`
+          : `Mode local : code de vérification ${data.devCode}`;
+        $('remote-mfa-dev-code').hidden = false;
+      } else {
+        $('remote-mfa-dev-code').hidden = true;
+      }
+    }
+    if (statusEl) {
+      statusEl.textContent = isEn ? 'A new verification code has been sent.' : 'Un nouveau code de vérification vient d’être envoyé.';
+    }
+    $('remote-mfa-code')?.focus?.();
+  } finally {
+    if ($('remote-mfa-resend')) $('remote-mfa-resend').disabled = false;
+  }
+});
+
+$('remote-mfa-back')?.addEventListener?.('click', () => {
+  pendingRemoteMfa = null;
+  if ($('remote-mfa-code')) $('remote-mfa-code').value = '';
+  if ($('remote-mfa-dev-code')) $('remote-mfa-dev-code').hidden = true;
+  if ($('remote-mfa-error')) $('remote-mfa-error').hidden = true;
+  if ($('remote-mfa-status')) $('remote-mfa-status').textContent = '';
+  showSigninForm();
+  $('login-password')?.focus?.();
+});
 
 function showResetRequest() {
   const localOrRemote = vaultMode || remoteMode;
@@ -404,6 +620,9 @@ async function init() {
         link.textContent = isEn ? 'Open shared local folder →' : 'Ouvrir le dossier local partagé →';
         hint.append(link);
         hint.hidden = false;
+      }
+      if ($('connexion-remote-setup-guide')) {
+        $('connexion-remote-setup-guide').hidden = false;
       }
       showSigninForm();
       return;

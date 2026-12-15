@@ -1,19 +1,21 @@
 #!/usr/bin/env node
-// Zero-Worker-invocation usage metrics report CLI for Pharmasoins.
+// Zero-Worker-invocation usage metrics report CLI & founder dashboard generator for Pharmasoins.
 // Queries Cloudflare D1 directly via the D1 HTTP REST API or `npx wrangler@4 d1 execute --remote`.
 //
 //   node scripts/usage-report.mjs
 //   node scripts/usage-report.mjs --json
-//   node scripts/usage-report.mjs --migrate
+//   node scripts/usage-report.mjs --html
+//   node scripts/usage-report.mjs --public-json
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { queryUsageSummary } from '../cloudflare/worker/usage-metrics.mjs';
+import { buildPublicUsageSnapshot, queryUsageSummary } from '../cloudflare/worker/usage-metrics.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_DB = 'pharmasoins-remote-vault';
+const DEFAULT_HTML_OUT = path.join('tmp', 'pharmasoins-usage-report.html');
 const MIGRATION_REL = path.join('cloudflare', 'remote-vault-migrations', '0003_usage_metrics.sql');
 const IS_WINDOWS = process.platform === 'win32';
 const NPX = IS_WINDOWS ? 'npx.cmd' : 'npx';
@@ -24,20 +26,24 @@ export function usageText() {
   node scripts/usage-report.mjs [options]
 
 Options:
-  --json             Print raw JSON usage summary
-  --migrate          Apply 0003_usage_metrics.sql to remote D1 before querying
-  --db <name>        D1 database name for Wrangler mode (default: ${DEFAULT_DB})
-  --days <n>         Summary lookback window in days, 1-365 (default: 30)
-  --help, -h         Show this help
+  --json                 Print raw JSON usage summary
+  --html [path]          Generate a self-contained HTML dashboard (default: ${DEFAULT_HTML_OUT})
+  --public-json [path]   Output buildPublicUsageSnapshot JSON (stdout if omitted)
+  --migrate              Apply 0003_usage_metrics.sql to remote D1 before querying
+  --db <name>            D1 database name for Wrangler mode / auto-discovery (default: ${DEFAULT_DB})
+  --days <n>             Summary lookback window in days, 1-365 (default: 30)
+  --help, -h             Show this help
 
 Authentication (zero Worker invocations):
-  Option 1: CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_D1_DATABASE_ID
+  Option 1: CLOUDFLARE_API_TOKEN (auto-resolves account & D1 ID) + optional CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_D1_DATABASE_ID
   Option 2: Authenticated Wrangler CLI (npx wrangler@4 login)`;
 }
 
 export function parseArgs(argv) {
   const opts = {
     json: false,
+    html: null,
+    publicJson: null,
     migrate: false,
     help: false,
     db: DEFAULT_DB,
@@ -48,6 +54,26 @@ export function parseArgs(argv) {
     switch (arg) {
       case '--json': opts.json = true; break;
       case '--migrate': opts.migrate = true; break;
+      case '--html': {
+        const next = argv[i + 1];
+        if (next && !next.startsWith('-')) {
+          opts.html = next;
+          i += 1;
+        } else {
+          opts.html = DEFAULT_HTML_OUT;
+        }
+        break;
+      }
+      case '--public-json': {
+        const next = argv[i + 1];
+        if (next && !next.startsWith('-')) {
+          opts.publicJson = next;
+          i += 1;
+        } else {
+          opts.publicJson = '-';
+        }
+        break;
+      }
       case '--db': opts.db = argv[i + 1] ?? opts.db; i += 1; break;
       case '--days': {
         const parsed = Number(argv[i + 1]);
@@ -152,6 +178,45 @@ function createWranglerD1Adapter(dbName) {
   };
 }
 
+export async function resolveCloudflareD1Ids({
+  apiToken,
+  accountId = '',
+  databaseId = '',
+  dbName = DEFAULT_DB,
+  fetchImpl = fetch,
+}) {
+  let resolvedAccountId = String(accountId ?? '').trim();
+  let resolvedDatabaseId = String(databaseId ?? '').trim();
+  const headers = { authorization: `Bearer ${apiToken}` };
+
+  if (!resolvedAccountId) {
+    const res = await fetchImpl('https://api.cloudflare.com/client/v4/accounts?per_page=10', { headers });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.success || !Array.isArray(data.result) || data.result.length === 0) {
+      throw new Error('Unable to resolve CLOUDFLARE_ACCOUNT_ID from CLOUDFLARE_API_TOKEN');
+    }
+    resolvedAccountId = String(data.result[0].id ?? '').trim();
+  }
+
+  if (!resolvedDatabaseId) {
+    const res = await fetchImpl(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(resolvedAccountId)}/d1/database?name=${encodeURIComponent(dbName)}`,
+      { headers },
+    );
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.success || !Array.isArray(data.result)) {
+      throw new Error(`Unable to resolve D1 database ID for ${dbName}`);
+    }
+    const exact = data.result.find((d) => d?.name === dbName) ?? data.result[0];
+    resolvedDatabaseId = String(exact?.uuid ?? exact?.id ?? '').trim();
+    if (!resolvedDatabaseId) {
+      throw new Error(`D1 database not found: ${dbName}`);
+    }
+  }
+
+  return { accountId: resolvedAccountId, databaseId: resolvedDatabaseId };
+}
+
 export function createRestD1Adapter({ accountId, databaseId, apiToken, fetchImpl = fetch }) {
   const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/d1/database/${encodeURIComponent(databaseId)}/query`;
   const execSql = async (sql, params = []) => {
@@ -198,44 +263,237 @@ export function createRestD1Adapter({ accountId, databaseId, apiToken, fetchImpl
   };
 }
 
+function n(value) {
+  const v = Number(value);
+  return Number.isFinite(v) && v >= 0 ? Math.trunc(v) : 0;
+}
+
+function escapeHtml(raw) {
+  return String(raw ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 export function formatUsageReport(summary, { source = 'remote D1' } = {}) {
   const p = summary?.pharmacies ?? {};
+  const f = summary?.folders ?? {};
+  const tr = summary?.trials ?? {};
+  const c = summary?.consultations ?? {};
   const t = summary?.totals ?? {};
   const w = summary?.last30d ?? {};
   const winLabel = `${summary?.windowDays ?? 30}d`;
+  const aiWin = n(w.aiAnalyses) + n(w.aiAssists) + n(w.aiQuestions) + n(w.aiTranslations);
+  const aiAll = n(t.aiAnalyses) + n(t.aiAssists) + n(t.aiQuestions) + n(t.aiTranslations);
+
   const lines = [
     `Pharmasoins Usage Report (${source})`,
     `Generated: ${summary?.updatedAt ?? new Date().toISOString()}`,
     '',
-    'Pharmacies (distinct hashed workspaces / mailboxes):',
-    `  Active today (UTC):      ${p.activeToday ?? 0}`,
-    `  Active last 7 days:      ${p.active7d ?? 0}`,
-    `  Active last 30 days:     ${p.active30d ?? 0}`,
-    `  All-time recorded:       ${p.allTime ?? 0}`,
-    `  Cloud mirror accounts:   ${p.cloudMirrorAccounts ?? 0}`,
-    `  Live inbox sessions now: ${p.liveSessionsNow ?? 0}`,
+    'Pharmasoins Folders & Attempts (distinct double-hashed workspaces):',
+    `  Folders created (today/7d/30d/all): ${n(f.createdToday)} / ${n(f.created7d)} / ${n(f.created30d)} / ${n(f.createdAllTime)}`,
+    `  Folders opened (today/7d/30d/all):  ${n(f.activeToday)} / ${n(f.active7d)} / ${n(f.active30d)} / ${n(f.activeAllTime)}`,
+    `  Test mode trials (${winLabel}/all/sessions): ${n(tr.startedWindow)} / ${n(tr.startedAllTime)} / ${n(tr.distinctSessionsAllTime)}`,
     '',
-    `Activity counters (${winLabel} / all-time):`,
-    `  Patient submissions:     ${w.patientSubmissions ?? 0} / ${t.patientSubmissions ?? 0}`,
-    `  Direct SMS links:        ${w.directLinksSms ?? 0} / ${t.directLinksSms ?? 0}`,
-    `  Direct Email links:      ${w.directLinksEmail ?? 0} / ${t.directLinksEmail ?? 0}`,
-    `  Short links (/p/*):      ${w.shortLinksOpened ?? 0} / ${t.shortLinksOpened ?? 0}`,
-    `  AI clinical analyses:    ${w.aiAnalyses ?? 0} / ${t.aiAnalyses ?? 0}`,
+    'Pharmacies (public-inbox & remote mailboxes):',
+    `  Active today (UTC):      ${n(p.activeToday)}`,
+    `  Active last 7 days:      ${n(p.active7d)}`,
+    `  Active last 30 days:     ${n(p.active30d)}`,
+    `  All-time recorded:       ${n(p.allTime)}`,
+    `  Cloud mirror accounts:   ${n(p.cloudMirrorAccounts)}`,
+    `  Live inbox sessions now: ${n(p.liveSessionsNow)}`,
+    `  Active remote sessions:  ${n(p.activeRemoteSessionsNow)} (${n(p.trustedRemoteDevicesNow)} trusted devices)`,
+    '',
+    `Clinical Activity (${winLabel} / all-time):`,
+    `  Consultations created:   ${n(c.createdWindow ?? w.consultationsCreated)} / ${n(c.createdAllTime ?? t.consultationsCreated)}`,
+    `  Consultations solved:    ${n(c.completedWindow ?? w.consultationsCompleted)} / ${n(c.completedAllTime ?? t.consultationsCompleted)} (${n(c.resolutionRateAllTimePct)}% solved)`,
+    `  Follow-ups created:      ${n(w.followupsCreated)} / ${n(t.followupsCreated)}`,
+    `  Follow-ups completed:    ${n(w.followupsCompleted)} / ${n(t.followupsCompleted)}`,
+    `  Vaccinations recorded:   ${n(w.vaccinationsRecorded)} / ${n(t.vaccinationsRecorded)}`,
+    `  Patient submissions:     ${n(w.patientSubmissions)} / ${n(t.patientSubmissions)}`,
+    `  Direct SMS links:        ${n(w.directLinksSms)} / ${n(t.directLinksSms)}`,
+    `  Direct Email links:      ${n(w.directLinksEmail)} / ${n(t.directLinksEmail)}`,
+    `  Email receipts:          ${n(w.emailReceipts)} / ${n(t.emailReceipts)}`,
+    `  Short links (/p/*):      ${n(w.shortLinksOpened)} / ${n(t.shortLinksOpened)}`,
+    `  Backups exported:        ${n(w.backupsExported)} / ${n(t.backupsExported)}`,
+    `  Remote enroll / logins:  ${n(w.remoteEnrollments)} / ${n(t.remoteEnrollments)} enroll | ${n(w.remoteLogins)} / ${n(t.remoteLogins)} logins`,
+    `  Feedback submitted:      ${n(w.feedbackSubmitted)} / ${n(t.feedbackSubmitted)}`,
+    '',
+    `AI Clinical Assistance (${winLabel} / all-time):`,
+    `  Analyses:                ${n(w.aiAnalyses)} / ${n(t.aiAnalyses)}`,
+    `  Workflow assists:        ${n(w.aiAssists)} / ${n(t.aiAssists)}`,
+    `  Adaptive questions:      ${n(w.aiQuestions)} / ${n(t.aiQuestions)}`,
+    `  Translations:            ${n(w.aiTranslations)} / ${n(t.aiTranslations)}`,
+    `  Total AI calls:          ${aiWin} / ${aiAll}`,
   ];
   const daily = Array.isArray(summary?.daily) ? summary.daily : [];
   if (daily.length > 0) {
     lines.push('', 'Recent UTC days:');
-    lines.push('  Day         | Pharmacies | Forms | SMS | Email | /p/ | AI');
-    lines.push('  ------------+------------+-------+-----+-------+-----+----');
+    lines.push('  Day         | Phm | FldNew | FldAct | Test | Cons+ | Solved | Forms | AI');
+    lines.push('  ------------+-----+--------+--------+------+-------+--------+-------+----');
     for (const row of daily) {
+      const aiDay = row.aiTotal !== undefined
+        ? n(row.aiTotal)
+        : (n(row.aiAnalyses) + n(row.aiAssists) + n(row.aiQuestions) + n(row.aiTranslations));
       lines.push(
-        `  ${String(row.day).padEnd(11)} | ${String(row.pharmaciesActive).padStart(10)} | ${String(row.patientSubmissions).padStart(5)} | ${String(row.directLinksSms).padStart(3)} | ${String(row.directLinksEmail).padStart(5)} | ${String(row.shortLinksOpened).padStart(3)} | ${String(row.aiAnalyses).padStart(2)}`,
+        `  ${String(row.day).padEnd(11)} | ${String(n(row.pharmaciesActive)).padStart(3)} | ${String(n(row.foldersCreated)).padStart(6)} | ${String(n(row.foldersActive)).padStart(6)} | ${String(n(row.testModeStarted)).padStart(4)} | ${String(n(row.consultationsCreated)).padStart(5)} | ${String(n(row.consultationsCompleted)).padStart(6)} | ${String(n(row.patientSubmissions)).padStart(5)} | ${String(aiDay).padStart(2)}`,
       );
     }
   } else {
     lines.push('', 'No daily metric rows recorded yet.');
   }
   return lines.join('\n');
+}
+
+function renderTrendSvg(dailyDesc) {
+  const rows = [...(Array.isArray(dailyDesc) ? dailyDesc : [])].slice(0, 14).reverse();
+  if (!rows.length) {
+    return '<p class="muted">No daily activity recorded in this window yet.</p>';
+  }
+  const w = 720;
+  const h = 190;
+  const padL = 36;
+  const padR = 16;
+  const padT = 16;
+  const padB = 28;
+  const chartW = w - padL - padR;
+  const chartH = h - padT - padB;
+  const maxVal = Math.max(
+    1,
+    ...rows.map((r) => Math.max(n(r.consultationsCreated), n(r.consultationsCompleted), n(r.foldersActive), n(r.patientSubmissions))),
+  );
+  const slotW = chartW / rows.length;
+  const barW = Math.max(4, Math.min(18, Math.floor((slotW - 6) / 2)));
+
+  const bars = [];
+  const linePts = [];
+  const labels = [];
+  rows.forEach((row, idx) => {
+    const cx = padL + idx * slotW + slotW / 2;
+    const cH = (n(row.consultationsCreated) / maxVal) * chartH;
+    const sH = (n(row.consultationsCompleted) / maxVal) * chartH;
+    const fy = padT + chartH - (n(row.foldersActive) / maxVal) * chartH;
+    bars.push(`<rect x="${(cx - barW - 1).toFixed(1)}" y="${(padT + chartH - cH).toFixed(1)}" width="${barW}" height="${cH.toFixed(1)}" rx="3" fill="#0f766e" opacity="0.85"><title>${escapeHtml(row.day)}: ${n(row.consultationsCreated)} created</title></rect>`);
+    bars.push(`<rect x="${(cx + 1).toFixed(1)}" y="${(padT + chartH - sH).toFixed(1)}" width="${barW}" height="${sH.toFixed(1)}" rx="3" fill="#2563eb" opacity="0.85"><title>${escapeHtml(row.day)}: ${n(row.consultationsCompleted)} solved</title></rect>`);
+    linePts.push(`${cx.toFixed(1)},${fy.toFixed(1)}`);
+    if (idx === 0 || idx === rows.length - 1 || idx % Math.ceil(rows.length / 5) === 0) {
+      labels.push(`<text x="${cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="10" fill="#526574">${escapeHtml(String(row.day).slice(5))}</text>`);
+    }
+  });
+
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="14-day Pharmasoins trend chart">
+    <line x1="${padL}" y1="${padT + chartH}" x2="${w - padR}" y2="${padT + chartH}" stroke="#d5e2ea" stroke-width="1"/>
+    <text x="${padL - 6}" y="${padT + 8}" text-anchor="end" font-size="10" fill="#526574">${maxVal}</text>
+    <text x="${padL - 6}" y="${padT + chartH}" text-anchor="end" font-size="10" fill="#526574">0</text>
+    ${bars.join('')}
+    <polyline fill="none" stroke="#d97706" stroke-width="2" points="${linePts.join(' ')}"/>
+    ${labels.join('')}
+  </svg>`;
+}
+
+export function renderUsageHtmlReport(summary, { source = 'remote D1' } = {}) {
+  const p = summary?.pharmacies ?? {};
+  const f = summary?.folders ?? {};
+  const tr = summary?.trials ?? {};
+  const c = summary?.consultations ?? {};
+  const t = summary?.totals ?? {};
+  const w = summary?.last30d ?? {};
+  const daily = Array.isArray(summary?.daily) ? summary.daily : [];
+  const aiAll = n(t.aiAnalyses) + n(t.aiAssists) + n(t.aiQuestions) + n(t.aiTranslations);
+
+  const cards = [
+    ['Folders created (all-time)', n(f.createdAllTime), `${n(f.created30d)} last 30d · ${n(f.active30d)} active folders (30d)`],
+    ['Test mode trials (all-time)', n(tr.startedAllTime), `${n(tr.distinctSessionsAllTime)} distinct trial sessions`],
+    ['Consultations created / solved', `${n(c.createdAllTime)} / ${n(c.completedAllTime)}`, `${n(c.resolutionRateAllTimePct)}% solved · ${n(c.completedWindow)} solved (${n(summary?.windowDays || 30)}d)`],
+    ['Active pharmacies (30d / all)', `${n(p.active30d)} / ${n(p.allTime)}`, `${n(p.cloudMirrorAccounts)} remote accounts · ${n(p.activeRemoteSessionsNow)} live remote`],
+    ['Follow-ups & vaccinations', `${n(t.followupsCompleted)} / ${n(t.vaccinationsRecorded)}`, `${n(t.followupsCreated)} follow-ups created · ${n(t.patientSubmissions)} QR forms`],
+    ['AI assistance (total)', aiAll, `${n(t.aiAnalyses)} analyses · ${n(t.aiAssists)} assists · ${n(t.aiQuestions)} Q&amp;A · ${n(t.aiTranslations)} trans.`],
+  ];
+
+  const cardHtml = cards.map(([label, value, sub]) => (
+    `<article class="kpi"><div class="kpi-label">${escapeHtml(label)}</div><div class="kpi-val">${escapeHtml(String(value))}</div><div class="kpi-sub">${sub}</div></article>`
+  )).join('');
+
+  const rowHtml = daily.map((row) => {
+    const aiDay = row.aiTotal !== undefined
+      ? n(row.aiTotal)
+      : (n(row.aiAnalyses) + n(row.aiAssists) + n(row.aiQuestions) + n(row.aiTranslations));
+    return `<tr>
+      <td>${escapeHtml(row.day)}</td>
+      <td>${n(row.pharmaciesActive)}</td>
+      <td>${n(row.foldersCreated)}</td>
+      <td>${n(row.foldersActive)}</td>
+      <td>${n(row.testModeStarted)}</td>
+      <td>${n(row.consultationsCreated)}</td>
+      <td>${n(row.consultationsCompleted)}</td>
+      <td>${n(row.followupsCompleted)}</td>
+      <td>${n(row.vaccinationsRecorded)}</td>
+      <td>${n(row.patientSubmissions)}</td>
+      <td>${aiDay}</td>
+    </tr>`;
+  }).join('');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pharmasoins Zero-PHI Usage Dashboard</title>
+<style>
+  body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f7fa;color:#11212c}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px}
+  h1{margin:0;font-size:1.5rem;color:#084c47}
+  .meta{font-size:0.85rem;color:#526574}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:18px}
+  .kpi,.card{background:#fff;border:1px solid #d9e4ec;border-radius:12px;padding:14px 16px}
+  .kpi-label{font-size:0.82rem;color:#526574;font-weight:600}
+  .kpi-val{font-size:1.65rem;font-weight:800;color:#0e2534;margin:4px 0}
+  .kpi-sub{font-size:0.8rem;color:#526574}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:0.82rem;color:#3e5260;margin-bottom:8px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  table{width:100%;border-collapse:collapse;font-size:0.84rem;margin-top:8px}
+  th,td{padding:7px 8px;border-bottom:1px solid #e6edf3;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:#3e5260;font-weight:600;background:#f8fbfd}
+  .muted{color:#526574;font-size:0.85rem}
+  .foot{margin-top:14px;font-size:0.78rem;color:#526574}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Pharmasoins · Zero-PHI Usage Dashboard</h1>
+      <div class="meta">Source: ${escapeHtml(source)} · Generated: ${escapeHtml(summary?.updatedAt ?? new Date().toISOString())} · Window: ${n(summary?.windowDays || 30)} days</div>
+    </div>
+    <div class="meta">Double-hashed opaque metrics only · Zero PHI/PII</div>
+  </header>
+  <section class="grid">${cardHtml}</section>
+  <section class="card" style="margin-bottom:16px">
+    <h2 style="margin:0 0 8px;font-size:1rem">Recent 14-day Trend</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:#0f766e"></i>Consultations created</span>
+      <span><i class="dot" style="background:#2563eb"></i>Consultations solved</span>
+      <span><i class="dot" style="background:#d97706"></i>Active folders</span>
+    </div>
+    ${renderTrendSvg(daily)}
+  </section>
+  <section class="card">
+    <h2 style="margin:0 0 8px;font-size:1rem">Daily UTC Breakdown (${n(w.remoteEnrollments)} remote enrolls · ${n(w.remoteLogins)} remote logins · ${n(w.emailReceipts)} email receipts · ${n(t.backupsExported)} backups)</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Day (UTC)</th><th>Pharmacies</th><th>Folders+</th><th>Folders Act.</th><th>Trials</th><th>Cons+</th><th>Solved</th><th>FU Done</th><th>Vacc</th><th>QR Forms</th><th>AI</th></tr></thead>
+        <tbody>${rowHtml || '<tr><td colspan="11">No daily rows yet</td></tr>'}</tbody>
+      </table>
+    </div>
+  </section>
+  <p class="foot">Note: Workstations with strict offline mode enabled or telemetry opted-out in Settings are excluded automatically.</p>
+</div>
+</body>
+</html>`;
 }
 
 async function main() {
@@ -246,8 +504,17 @@ async function main() {
   }
 
   const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
-  const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
-  const databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID ?? '').trim();
+  let accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+  let databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID ?? '').trim();
+
+  if (token && (!accountId || !databaseId)) {
+    ({ accountId, databaseId } = await resolveCloudflareD1Ids({
+      apiToken: token,
+      accountId,
+      databaseId,
+      dbName: opts.db,
+    }));
+  }
 
   const adapter = (token && accountId && databaseId)
     ? createRestD1Adapter({ accountId, databaseId, apiToken: token })
@@ -259,9 +526,26 @@ async function main() {
       await adapter.applyMigration(migPath);
     }
     const summary = await queryUsageSummary(adapter, { days: opts.days });
+    if (opts.html) {
+      const target = path.resolve(ROOT, opts.html);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, renderUsageHtmlReport(summary, { source: adapter.mode }), 'utf8');
+      console.log(`Generated HTML usage dashboard: ${target}`);
+    }
+    if (opts.publicJson) {
+      const snap = JSON.stringify(buildPublicUsageSnapshot(summary), null, 2);
+      if (opts.publicJson === '-') {
+        console.log(snap);
+      } else {
+        const target = path.resolve(ROOT, opts.publicJson);
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, `${snap}\n`, 'utf8');
+        console.log(`Generated public usage snapshot: ${target}`);
+      }
+    }
     if (opts.json) {
       console.log(JSON.stringify(summary, null, 2));
-    } else {
+    } else if (!opts.html && !opts.publicJson) {
       console.log(formatUsageReport(summary, { source: adapter.mode }));
     }
   } catch (err) {
@@ -270,7 +554,7 @@ async function main() {
       console.error('Unable to query Cloudflare D1: Wrangler is not authenticated and D1 REST env vars are not set.');
       console.error('Run either:');
       console.error('  npx wrangler@4 login');
-      console.error('or set CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and CLOUDFLARE_D1_DATABASE_ID.');
+      console.error('or set CLOUDFLARE_API_TOKEN (with optional CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_D1_DATABASE_ID).');
     } else {
       console.error(`Usage report failed: ${msg}`);
     }

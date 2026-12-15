@@ -10,7 +10,41 @@ export const USAGE_METRICS = Object.freeze({
   DIRECT_LINKS_EMAIL: 'direct_links_email',
   SHORT_LINKS_OPENED: 'short_links_opened',
   AI_ANALYSES: 'ai_analyses',
+  AI_ASSISTS: 'ai_assists',
+  AI_QUESTIONS: 'ai_questions',
+  AI_TRANSLATIONS: 'ai_translations',
+  EMAIL_RECEIPTS: 'email_receipts',
+  FEEDBACK_SUBMITTED: 'feedback_submitted',
+  REMOTE_ENROLLMENTS: 'remote_enrollments',
+  REMOTE_LOGINS: 'remote_logins',
+  VAULT_CREATED: 'vault_created',
+  VAULT_OPENED: 'vault_opened',
+  TEST_MODE_STARTED: 'test_mode_started',
+  CONSULTATION_CREATED: 'consultation_created',
+  CONSULTATION_COMPLETED: 'consultation_completed',
+  FOLLOWUP_CREATED: 'followup_created',
+  FOLLOWUP_COMPLETED: 'followup_completed',
+  VACCINATION_RECORDED: 'vaccination_recorded',
+  BACKUP_EXPORTED: 'backup_exported',
 });
+
+export const CLIENT_BEACON_METRICS = new Set([
+  USAGE_METRICS.VAULT_CREATED,
+  USAGE_METRICS.VAULT_OPENED,
+  USAGE_METRICS.TEST_MODE_STARTED,
+  USAGE_METRICS.CONSULTATION_CREATED,
+  USAGE_METRICS.CONSULTATION_COMPLETED,
+  USAGE_METRICS.FOLLOWUP_CREATED,
+  USAGE_METRICS.FOLLOWUP_COMPLETED,
+  USAGE_METRICS.VACCINATION_RECORDED,
+  USAGE_METRICS.BACKUP_EXPORTED,
+]);
+
+export const CLIENT_ACTOR_METRICS = new Set([
+  USAGE_METRICS.VAULT_CREATED,
+  USAGE_METRICS.VAULT_OPENED,
+  USAGE_METRICS.TEST_MODE_STARTED,
+]);
 
 const KNOWN_METRICS = new Set(Object.values(USAGE_METRICS));
 const MAX_SEEN_ACTORS = 4096;
@@ -156,6 +190,21 @@ function emptyMetricTotals() {
     directLinksEmail: 0,
     shortLinksOpened: 0,
     aiAnalyses: 0,
+    aiAssists: 0,
+    aiQuestions: 0,
+    aiTranslations: 0,
+    emailReceipts: 0,
+    feedbackSubmitted: 0,
+    remoteEnrollments: 0,
+    remoteLogins: 0,
+    vaultCreated: 0,
+    testModeStarted: 0,
+    consultationsCreated: 0,
+    consultationsCompleted: 0,
+    followupsCreated: 0,
+    followupsCompleted: 0,
+    vaccinationsRecorded: 0,
+    backupsExported: 0,
   };
 }
 
@@ -167,22 +216,48 @@ function assignMetricRow(target, metric, total) {
     case USAGE_METRICS.DIRECT_LINKS_EMAIL: target.directLinksEmail = val; break;
     case USAGE_METRICS.SHORT_LINKS_OPENED: target.shortLinksOpened = val; break;
     case USAGE_METRICS.AI_ANALYSES: target.aiAnalyses = val; break;
+    case USAGE_METRICS.AI_ASSISTS: target.aiAssists = val; break;
+    case USAGE_METRICS.AI_QUESTIONS: target.aiQuestions = val; break;
+    case USAGE_METRICS.AI_TRANSLATIONS: target.aiTranslations = val; break;
+    case USAGE_METRICS.EMAIL_RECEIPTS: target.emailReceipts = val; break;
+    case USAGE_METRICS.FEEDBACK_SUBMITTED: target.feedbackSubmitted = val; break;
+    case USAGE_METRICS.REMOTE_ENROLLMENTS: target.remoteEnrollments = val; break;
+    case USAGE_METRICS.REMOTE_LOGINS: target.remoteLogins = val; break;
+    case USAGE_METRICS.VAULT_CREATED: target.vaultCreated = val; break;
+    case USAGE_METRICS.TEST_MODE_STARTED: target.testModeStarted = val; break;
+    case USAGE_METRICS.CONSULTATION_CREATED: target.consultationsCreated = val; break;
+    case USAGE_METRICS.CONSULTATION_COMPLETED: target.consultationsCompleted = val; break;
+    case USAGE_METRICS.FOLLOWUP_CREATED: target.followupsCreated = val; break;
+    case USAGE_METRICS.FOLLOWUP_COMPLETED: target.followupsCompleted = val; break;
+    case USAGE_METRICS.VACCINATION_RECORDED: target.vaccinationsRecorded = val; break;
+    case USAGE_METRICS.BACKUP_EXPORTED: target.backupsExported = val; break;
     default: break;
   }
+}
+
+function actorAggSql(whereExtra = '') {
+  return `SELECT
+    COUNT(DISTINCT CASE WHEN day = ?2 THEN actor_hash END) AS active_today,
+    COUNT(DISTINCT CASE WHEN day >= ?3 THEN actor_hash END) AS active_7d,
+    COUNT(DISTINCT CASE WHEN day >= ?4 THEN actor_hash END) AS active_30d,
+    COUNT(DISTINCT actor_hash) AS all_time
+  FROM usage_daily_actors
+  WHERE metric = ?1${whereExtra}`;
 }
 
 export async function queryUsageSummary(db, { now = Date.now(), days = 30 } = {}) {
   const ts = Number.isFinite(Number(now)) ? Math.trunc(Number(now)) : Date.now();
   const windowDays = Math.min(365, Math.max(1, Math.trunc(Number(days) || 30)));
+  const dailyHorizon = Math.min(windowDays, 30);
   const today = utcDayKey(ts);
   const since7d = shiftUtcDay(today, -6);
-  const since14d = shiftUtcDay(today, -13);
   const since30d = shiftUtcDay(today, -29);
   const sinceWindow = shiftUtcDay(today, -(windowDays - 1));
+  const sinceDaily = shiftUtcDay(today, -(dailyHorizon - 1));
 
   if (!db || typeof db.prepare !== 'function') {
     return {
-      schemaVersion: 1,
+      schemaVersion: 2,
       updatedAt: new Date(ts).toISOString(),
       windowDays,
       pharmacies: {
@@ -192,6 +267,33 @@ export async function queryUsageSummary(db, { now = Date.now(), days = 30 } = {}
         allTime: 0,
         cloudMirrorAccounts: 0,
         liveSessionsNow: 0,
+        activeRemoteSessionsNow: 0,
+        trustedRemoteDevicesNow: 0,
+      },
+      folders: {
+        createdToday: 0,
+        created7d: 0,
+        created30d: 0,
+        createdAllTime: 0,
+        activeToday: 0,
+        active7d: 0,
+        active30d: 0,
+        activeAllTime: 0,
+      },
+      trials: {
+        startedWindow: 0,
+        startedAllTime: 0,
+        distinctSessionsToday: 0,
+        distinctSessions7d: 0,
+        distinctSessions30d: 0,
+        distinctSessionsAllTime: 0,
+      },
+      consultations: {
+        createdWindow: 0,
+        createdAllTime: 0,
+        completedWindow: 0,
+        completedAllTime: 0,
+        resolutionRateAllTimePct: 0,
       },
       totals: emptyMetricTotals(),
       last30d: emptyMetricTotals(),
@@ -201,28 +303,36 @@ export async function queryUsageSummary(db, { now = Date.now(), days = 30 } = {}
 
   const [
     actorAgg,
+    vaultCreatedAgg,
+    vaultOpenedAgg,
+    trialAgg,
     cloudAccountsRow,
     liveSessionsRow,
+    activeRemoteSessionsRow,
+    trustedDevicesRow,
     allCountsRows,
     windowCountsRows,
     dailyActorRows,
     dailyCountRows,
   ] = await Promise.all([
-    safeFirst(
-      db,
-      `SELECT
-         COUNT(DISTINCT CASE WHEN day = ?2 THEN actor_hash END) AS active_today,
-         COUNT(DISTINCT CASE WHEN day >= ?3 THEN actor_hash END) AS active_7d,
-         COUNT(DISTINCT CASE WHEN day >= ?4 THEN actor_hash END) AS active_30d,
-         COUNT(DISTINCT actor_hash) AS all_time
-       FROM usage_daily_actors
-       WHERE metric = ?1`,
-      [USAGE_METRICS.PHARMACY_ACTIVE, today, since7d, since30d],
-    ),
+    safeFirst(db, actorAggSql(), [USAGE_METRICS.PHARMACY_ACTIVE, today, since7d, since30d]),
+    safeFirst(db, actorAggSql(), [USAGE_METRICS.VAULT_CREATED, today, since7d, since30d]),
+    safeFirst(db, actorAggSql(), [USAGE_METRICS.VAULT_OPENED, today, since7d, since30d]),
+    safeFirst(db, actorAggSql(), [USAGE_METRICS.TEST_MODE_STARTED, today, since7d, since30d]),
     safeFirst(db, 'SELECT COUNT(*) AS n FROM remote_vault_accounts'),
     safeFirst(
       db,
       "SELECT COUNT(DISTINCT vault_id) AS n FROM remote_vault_sessions WHERE vault_id LIKE 'pub-%' AND expires_at > ?1",
+      [ts],
+    ),
+    safeFirst(
+      db,
+      "SELECT COUNT(*) AS n FROM remote_vault_sessions WHERE vault_id NOT LIKE 'pub-%' AND expires_at > ?1",
+      [ts],
+    ),
+    safeFirst(
+      db,
+      'SELECT COUNT(*) AS n FROM remote_vault_trusted_devices WHERE expires_at > ?1',
       [ts],
     ),
     safeAll(
@@ -236,13 +346,17 @@ export async function queryUsageSummary(db, { now = Date.now(), days = 30 } = {}
     ),
     safeAll(
       db,
-      'SELECT day, COUNT(DISTINCT actor_hash) AS active FROM usage_daily_actors WHERE metric = ?1 AND day >= ?2 GROUP BY day ORDER BY day DESC',
-      [USAGE_METRICS.PHARMACY_ACTIVE, since14d],
+      `SELECT day, metric, COUNT(DISTINCT actor_hash) AS active
+       FROM usage_daily_actors
+       WHERE metric IN (?1, ?2, ?3) AND day >= ?4
+       GROUP BY day, metric
+       ORDER BY day DESC`,
+      [USAGE_METRICS.PHARMACY_ACTIVE, USAGE_METRICS.VAULT_CREATED, USAGE_METRICS.VAULT_OPENED, sinceDaily],
     ),
     safeAll(
       db,
       'SELECT day, metric, count FROM usage_daily_counts WHERE day >= ?1 ORDER BY day DESC, metric ASC',
-      [since14d],
+      [sinceDaily],
     ),
   ]);
 
@@ -263,6 +377,9 @@ export async function queryUsageSummary(db, { now = Date.now(), days = 30 } = {}
       dailyMap.set(key, {
         day: key,
         pharmaciesActive: 0,
+        foldersCreated: 0,
+        foldersActive: 0,
+        aiTotal: 0,
         ...emptyMetricTotals(),
       });
     }
@@ -270,18 +387,37 @@ export async function queryUsageSummary(db, { now = Date.now(), days = 30 } = {}
   };
   for (const row of dailyActorRows) {
     if (!row?.day) continue;
-    ensureDay(row.day).pharmaciesActive = nonNegInt(row.active);
+    const entry = ensureDay(row.day);
+    if (row.metric === USAGE_METRICS.PHARMACY_ACTIVE) entry.pharmaciesActive = nonNegInt(row.active);
+    else if (row.metric === USAGE_METRICS.VAULT_CREATED) entry.foldersCreated = nonNegInt(row.active);
+    else if (row.metric === USAGE_METRICS.VAULT_OPENED) entry.foldersActive = nonNegInt(row.active);
   }
   for (const row of dailyCountRows) {
     if (!row?.day) continue;
-    assignMetricRow(ensureDay(row.day), row.metric, row.count);
+    const entry = ensureDay(row.day);
+    assignMetricRow(entry, row.metric, row.count);
+  }
+  for (const entry of dailyMap.values()) {
+    entry.aiTotal = nonNegInt(entry.aiAnalyses)
+      + nonNegInt(entry.aiAssists)
+      + nonNegInt(entry.aiQuestions)
+      + nonNegInt(entry.aiTranslations);
   }
   const daily = [...dailyMap.values()]
     .sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0))
-    .slice(0, 14);
+    .slice(0, dailyHorizon);
+
+  const distinctFoldersCreated = nonNegInt(vaultCreatedAgg?.all_time);
+  const foldersCreatedAllTime = distinctFoldersCreated > 0 ? distinctFoldersCreated : totals.vaultCreated;
+  const foldersCreated30d = nonNegInt(vaultCreatedAgg?.active_30d);
+  const createdTotal = totals.consultationsCreated;
+  const completedTotal = totals.consultationsCompleted;
+  const resolutionRateAllTimePct = createdTotal > 0
+    ? Math.min(100, Math.round((completedTotal / createdTotal) * 100))
+    : 0;
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     updatedAt: new Date(ts).toISOString(),
     windowDays,
     pharmacies: {
@@ -291,6 +427,33 @@ export async function queryUsageSummary(db, { now = Date.now(), days = 30 } = {}
       allTime: nonNegInt(actorAgg?.all_time),
       cloudMirrorAccounts: nonNegInt(cloudAccountsRow?.n),
       liveSessionsNow: nonNegInt(liveSessionsRow?.n),
+      activeRemoteSessionsNow: nonNegInt(activeRemoteSessionsRow?.n),
+      trustedRemoteDevicesNow: nonNegInt(trustedDevicesRow?.n),
+    },
+    folders: {
+      createdToday: nonNegInt(vaultCreatedAgg?.active_today),
+      created7d: nonNegInt(vaultCreatedAgg?.active_7d),
+      created30d: foldersCreated30d,
+      createdAllTime: foldersCreatedAllTime,
+      activeToday: nonNegInt(vaultOpenedAgg?.active_today),
+      active7d: nonNegInt(vaultOpenedAgg?.active_7d),
+      active30d: nonNegInt(vaultOpenedAgg?.active_30d),
+      activeAllTime: nonNegInt(vaultOpenedAgg?.all_time),
+    },
+    trials: {
+      startedWindow: last30d.testModeStarted,
+      startedAllTime: totals.testModeStarted,
+      distinctSessionsToday: nonNegInt(trialAgg?.active_today),
+      distinctSessions7d: nonNegInt(trialAgg?.active_7d),
+      distinctSessions30d: nonNegInt(trialAgg?.active_30d),
+      distinctSessionsAllTime: nonNegInt(trialAgg?.all_time),
+    },
+    consultations: {
+      createdWindow: last30d.consultationsCreated,
+      createdAllTime: createdTotal,
+      completedWindow: last30d.consultationsCompleted,
+      completedAllTime: completedTotal,
+      resolutionRateAllTimePct,
     },
     totals,
     last30d,
@@ -300,16 +463,27 @@ export async function queryUsageSummary(db, { now = Date.now(), days = 30 } = {}
 
 export function buildPublicUsageSnapshot(summary = {}) {
   const pharmacies = summary?.pharmacies ?? {};
+  const folders = summary?.folders ?? {};
   const totals = summary?.totals ?? {};
   const sms = nonNegInt(totals.directLinksSms);
   const email = nonNegInt(totals.directLinksEmail);
+  const aiTotalUses = nonNegInt(totals.aiAnalyses)
+    + nonNegInt(totals.aiAssists)
+    + nonNegInt(totals.aiQuestions)
+    + nonNegInt(totals.aiTranslations);
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     updatedAt: typeof summary?.updatedAt === 'string' && summary.updatedAt ? summary.updatedAt : null,
     pharmaciesActive30d: nonNegInt(pharmacies.active30d),
     pharmaciesAllTime: nonNegInt(pharmacies.allTime),
     patientSubmissionsTotal: nonNegInt(totals.patientSubmissions),
     directLinksTotal: sms + email,
     aiAnalysesTotal: nonNegInt(totals.aiAnalyses),
+    foldersCreatedTotal: nonNegInt(folders.createdAllTime),
+    consultationsCreatedTotal: nonNegInt(totals.consultationsCreated),
+    consultationsCompletedTotal: nonNegInt(totals.consultationsCompleted),
+    followupsCompletedTotal: nonNegInt(totals.followupsCompleted),
+    vaccinationsRecordedTotal: nonNegInt(totals.vaccinationsRecorded),
+    aiTotalUses,
   };
 }

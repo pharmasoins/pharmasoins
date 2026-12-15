@@ -783,6 +783,113 @@ const REMOTE_CODE_COPY = {
   },
 };
 
+const REMOTE_LOGIN_CODE_COPY = {
+  fr: {
+    brandSub: 'Pharmacie · Québec',
+    badge: 'Connexion à distance',
+    subject: 'Code de connexion Pharmasoins — Accès à distance',
+    title: 'Confirmez votre connexion à distance',
+    greeting: 'Bonjour,',
+    lead: 'Une connexion à l’accès à distance de votre pharmacie vient d’être demandée depuis un appareil ou navigateur non approuvé. Entrez ce code à 6 chiffres pour ouvrir la session :',
+    expiry: 'Ce code expire dans 15 minutes.',
+    privacy: 'Si vous n’êtes pas à l’origine de cette tentative, ne partagez jamais ce code et modifiez immédiatement votre mot de passe d’équipe depuis un poste de la pharmacie.',
+  },
+  en: {
+    brandSub: 'Pharmacy · Quebec',
+    badge: 'Remote sign-in',
+    subject: 'Pharmasoins sign-in code — Remote access',
+    title: 'Confirm your remote sign-in',
+    greeting: 'Hello,',
+    lead: 'A sign-in to your pharmacy remote access was requested from an unrecognized browser or device. Enter this 6-digit code to open the session:',
+    expiry: 'This code expires in 15 minutes.',
+    privacy: 'If you did not initiate this sign-in, never share this code and immediately change your team password from a pharmacy workstation.',
+  },
+};
+
+const REMOTE_SECURITY_COPY = {
+  fr: {
+    brandSub: 'Pharmacie · Québec',
+    badge: 'Sécurité',
+    events: {
+      enrolled: {
+        subject: 'Pharmasoins — Accès à distance activé',
+        title: 'Accès à distance activé',
+        lead: 'La synchronisation chiffrée à distance vient d’être activée pour le dossier de votre pharmacie.',
+      },
+      password_changed: {
+        subject: 'Pharmasoins — Mot de passe d’accès à distance modifié',
+        title: 'Mot de passe mis à jour',
+        lead: 'Le mot de passe d’équipe de votre accès à distance a été modifié. Toutes les autres sessions et appareils approuvés ont été déconnectés par sécurité.',
+      },
+      sessions_revoked: {
+        subject: 'Pharmasoins — Appareils distants déconnectés',
+        title: 'Appareils distants déconnectés',
+        lead: 'Toutes les sessions distantes et les navigateurs approuvés ont été révoqués. Un nouveau code par courriel sera exigé à la prochaine connexion.',
+      },
+      disabled: {
+        subject: 'Pharmasoins — Accès à distance désactivé',
+        title: 'Accès à distance désactivé',
+        lead: 'L’accès à distance a été désactivé et la copie chiffrée distante a été supprimée du serveur. Vos dossiers locaux de pharmacie demeurent intacts.',
+      },
+    },
+    privacy: 'Ce message ne contient aucune donnée patient. Si cette action est inattendue, vérifiez immédiatement l’accès de votre équipe sur votre poste en pharmacie.',
+  },
+  en: {
+    brandSub: 'Pharmacy · Quebec',
+    badge: 'Security',
+    events: {
+      enrolled: {
+        subject: 'Pharmasoins — Remote access enabled',
+        title: 'Remote access enabled',
+        lead: 'End-to-end encrypted remote access has been enabled for your pharmacy workspace.',
+      },
+      password_changed: {
+        subject: 'Pharmasoins — Remote access password updated',
+        title: 'Password updated',
+        lead: 'Your remote access team password was changed. All other remote sessions and trusted browsers have been signed out for security.',
+      },
+      sessions_revoked: {
+        subject: 'Pharmasoins — Remote devices signed out',
+        title: 'Remote devices signed out',
+        lead: 'All remote sessions and trusted browsers have been revoked. Email verification will be required at the next remote sign-in.',
+      },
+      disabled: {
+        subject: 'Pharmasoins — Remote access disabled',
+        title: 'Remote access disabled',
+        lead: 'Remote access was turned off and the remote encrypted mirror was deleted from the server. Your local pharmacy folder remains intact.',
+      },
+    },
+    privacy: 'This notice contains no patient data. If this action was unexpected, check your team access immediately from a pharmacy workstation.',
+  },
+};
+
+function renderRemoteEmailFrame({ brandSub, badge, title, greeting = 'Bonjour,', pharmacy = null, lead, code = null, note = '', privacy }) {
+  const html = [
+    '<!doctype html><html><body style="margin:0;padding:0;background:#f4f7fa;color:#12212b;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">',
+    '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f4f7fa;padding:24px 12px">',
+    '<tr><td align="center">',
+    '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;background:#ffffff;border:1px solid #d9e4ec;border-radius:16px;overflow:hidden">',
+    '<tr><td style="background:#086b65;padding:18px 24px">',
+    '<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>',
+    '<td style="vertical-align:middle">',
+    '<span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:rgba(255,255,255,0.18);color:#ffffff;font-weight:800;font-size:18px;vertical-align:middle;margin-right:10px">+</span>',
+    `<span style="display:inline-block;vertical-align:middle"><span style="display:block;color:#ffffff;font-size:17px;font-weight:700;line-height:1.2">Pharmasoins</span><span style="display:block;color:#d6efec;font-size:12px;line-height:1.25">${escapeHtml(brandSub)}</span></span>`,
+    '</td>',
+    `<td align="right" style="vertical-align:middle"><span style="display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.3);color:#ffffff;font-size:12px;font-weight:700">${escapeHtml(badge)}</span></td>`,
+    '</tr></table></td></tr>',
+    '<tr><td style="padding:24px">',
+    `<p style="margin:0 0 8px;font-size:15px;color:#3e5260">${escapeHtml(greeting)}</p>`,
+    `<h1 style="margin:0 0 10px;font-size:21px;line-height:1.28;color:#0e2534;font-weight:700">${escapeHtml(title)}</h1>`,
+    ...(pharmacy ? [`<p style="margin:0 0 12px"><span style="display:inline-block;padding:6px 12px;border-radius:8px;background:#eef6f6;border:1px solid #cce3e1;color:#086b65;font-size:13px;font-weight:600">${escapeHtml(pharmacy)}</span></p>`] : []),
+    `<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#273c4a">${escapeHtml(lead)}</p>`,
+    ...(code ? [`<div style="margin:0 0 14px;padding:16px;text-align:center;background:#f4f7fa;border:1px solid #d5e2ea;border-radius:12px"><span style="font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:30px;font-weight:800;letter-spacing:0.25em;color:#086b65">${escapeHtml(code)}</span></div>`] : []),
+    ...(note ? [`<p style="margin:0 0 12px;font-size:13px;color:#5a6b74">${escapeHtml(note)}</p>`] : []),
+    `<p style="margin:0;padding-top:12px;border-top:1px solid #e6edf3;color:#5a6b74;font-size:12px;line-height:1.45">${escapeHtml(privacy)}</p>`,
+    '</td></tr></table></td></tr></table></body></html>',
+  ].join('');
+  return html;
+}
+
 /**
  * Send a 6-digit email verification code for opt-in zero-knowledge remote access.
  * Strictly zero-PHI: accepts only { to, code, pharmacyName, locale }.
@@ -812,29 +919,17 @@ export async function sendRemoteAccessCodeEmail(env, {
     copy.expiry,
     copy.privacy,
   ].join('\n');
-  const html = [
-    '<!doctype html><html><body style="margin:0;padding:0;background:#f4f7fa;color:#12212b;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">',
-    '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f4f7fa;padding:24px 12px">',
-    '<tr><td align="center">',
-    '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;background:#ffffff;border:1px solid #d9e4ec;border-radius:16px;overflow:hidden">',
-    '<tr><td style="background:#086b65;padding:18px 24px">',
-    '<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>',
-    '<td style="vertical-align:middle">',
-    '<span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:rgba(255,255,255,0.18);color:#ffffff;font-weight:800;font-size:18px;vertical-align:middle;margin-right:10px">+</span>',
-    `<span style="display:inline-block;vertical-align:middle"><span style="display:block;color:#ffffff;font-size:17px;font-weight:700;line-height:1.2">Pharmasoins</span><span style="display:block;color:#d6efec;font-size:12px;line-height:1.25">${escapeHtml(copy.brandSub)}</span></span>`,
-    '</td>',
-    `<td align="right" style="vertical-align:middle"><span style="display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.3);color:#ffffff;font-size:12px;font-weight:700">${escapeHtml(copy.badge)}</span></td>`,
-    '</tr></table></td></tr>',
-    '<tr><td style="padding:24px">',
-    `<p style="margin:0 0 8px;font-size:15px;color:#3e5260">${escapeHtml(copy.greeting)}</p>`,
-    `<h1 style="margin:0 0 10px;font-size:21px;line-height:1.28;color:#0e2534;font-weight:700">${escapeHtml(copy.title)}</h1>`,
-    ...(pharmacy ? [`<p style="margin:0 0 12px"><span style="display:inline-block;padding:6px 12px;border-radius:8px;background:#eef6f6;border:1px solid #cce3e1;color:#086b65;font-size:13px;font-weight:600">${escapeHtml(copy.pharmacy(pharmacy))}</span></p>`] : []),
-    `<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#273c4a">${escapeHtml(copy.lead)}</p>`,
-    `<div style="margin:0 0 14px;padding:16px;text-align:center;background:#f4f7fa;border:1px solid #d5e2ea;border-radius:12px"><span style="font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:30px;font-weight:800;letter-spacing:0.25em;color:#086b65">${escapeHtml(cleanCode)}</span></div>`,
-    `<p style="margin:0 0 12px;font-size:13px;color:#5a6b74">${escapeHtml(copy.expiry)}</p>`,
-    `<p style="margin:0;padding-top:12px;border-top:1px solid #e6edf3;color:#5a6b74;font-size:12px;line-height:1.45">${escapeHtml(copy.privacy)}</p>`,
-    '</td></tr></table></td></tr></table></body></html>',
-  ].join('');
+  const html = renderRemoteEmailFrame({
+    brandSub: copy.brandSub,
+    badge: copy.badge,
+    title: copy.title,
+    greeting: copy.greeting,
+    pharmacy: pharmacy ? copy.pharmacy(pharmacy) : null,
+    lead: copy.lead,
+    code: cleanCode,
+    note: copy.expiry,
+    privacy: copy.privacy,
+  });
 
   let payload = null;
   try {
@@ -852,4 +947,99 @@ export async function sendRemoteAccessCodeEmail(env, {
     return { ok: false, code: 'email-failed' };
   }
   return { ok: true, id: payload?.id ?? null };
+}
+
+/**
+ * Send a 6-digit email verification code before opening a remote session on a new/untrusted device.
+ * Strictly zero-PHI: accepts only { to, code, locale }.
+ */
+export async function sendRemoteLoginCodeEmail(env, {
+  to, code, locale = 'fr',
+} = {}, fetchImpl = fetch) {
+  if (typeof to !== 'string' || !EMAIL.test(to.trim())) return { ok: false, code: 'email-invalid' };
+  const cleanCode = String(code ?? '').trim();
+  if (!/^\d{6}$/.test(cleanCode)) return { ok: false, code: 'code-invalid' };
+  if (!emailConfigured(env)) return { ok: false, code: 'email-unavailable' };
+
+  const recipient = to.trim();
+  const copy = REMOTE_LOGIN_CODE_COPY[locale === 'en' ? 'en' : 'fr'];
+  const from = contactEmailFrom(env);
+  const text = [
+    copy.greeting,
+    '',
+    copy.lead,
+    cleanCode,
+    '',
+    copy.expiry,
+    copy.privacy,
+  ].join('\n');
+  const html = renderRemoteEmailFrame({
+    brandSub: copy.brandSub,
+    badge: copy.badge,
+    title: copy.title,
+    greeting: copy.greeting,
+    lead: copy.lead,
+    code: cleanCode,
+    note: copy.expiry,
+    privacy: copy.privacy,
+  });
+
+  let payload = null;
+  try {
+    const res = await fetchImpl(ENDPOINT, {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer ' + env.RESEND_API_KEY.trim(),
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ from, to: [recipient], subject: copy.subject, text, html }),
+    });
+    if (!res?.ok) return { ok: false, code: 'email-failed' };
+    try { payload = await res.json(); } catch { payload = null; }
+  } catch {
+    return { ok: false, code: 'email-failed' };
+  }
+  return { ok: true, id: payload?.id ?? null };
+}
+
+/**
+ * Send a zero-PHI remote access security notification email (no IPs, no clinical data, no secrets).
+ */
+export async function sendRemoteSecurityNoticeEmail(env, {
+  to, event = 'enrolled', locale = 'fr',
+} = {}, fetchImpl = fetch) {
+  if (typeof to !== 'string' || !EMAIL.test(to.trim())) return { ok: false, code: 'email-invalid' };
+  if (!emailConfigured(env)) return { ok: false, code: 'email-unavailable' };
+  const copy = REMOTE_SECURITY_COPY[locale === 'en' ? 'en' : 'fr'];
+  const ev = copy.events[event];
+  if (!ev) return { ok: false, code: 'event-invalid' };
+
+  const recipient = to.trim();
+  const from = contactEmailFrom(env);
+  const greeting = locale === 'en' ? 'Hello,' : 'Bonjour,';
+  const text = [greeting, '', ev.lead, '', copy.privacy].join('\n');
+  const html = renderRemoteEmailFrame({
+    brandSub: copy.brandSub,
+    badge: copy.badge,
+    title: ev.title,
+    greeting,
+    lead: ev.lead,
+    privacy: copy.privacy,
+  });
+
+  try {
+    const res = await fetchImpl(ENDPOINT, {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer ' + env.RESEND_API_KEY.trim(),
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ from, to: [recipient], subject: ev.subject, text, html }),
+    });
+    if (!res?.ok) return { ok: false, code: 'email-failed' };
+    const payload = await res.json().catch(() => null);
+    return { ok: true, id: payload?.id ?? null };
+  } catch {
+    return { ok: false, code: 'email-failed' };
+  }
 }

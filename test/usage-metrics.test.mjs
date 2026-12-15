@@ -19,8 +19,14 @@ import {
 import { onRequest as onDirectLink } from '../functions/api/direct-link.js';
 import { onRequest as onShortLink } from '../functions/p/[id].js';
 import { onRequest as onAiAnalyze } from '../functions/api/ai/analyze.js';
+import { onRequest as onAiAssist } from '../functions/api/ai/assist.js';
+import { onRequest as onAiQuestions } from '../functions/api/ai/questions.js';
+import { onRequest as onAiTranslate } from '../functions/api/ai/translate.js';
+import { onRequest as onEmailReceipt } from '../functions/api/email-receipt.js';
+import { onRequest as onFeedback } from '../functions/api/feedback.js';
+import { onRequest as onUsageBeacon } from '../functions/api/usage/beacon.js';
 import { buildPages } from '../scripts/build-pages.mjs';
-import { bindSqlLiterals, formatUsageReport, parseArgs } from '../scripts/usage-report.mjs';
+import { bindSqlLiterals, formatUsageReport, parseArgs, renderUsageHtmlReport } from '../scripts/usage-report.mjs';
 
 function createSqliteD1(sqlite) {
   return {
@@ -302,18 +308,28 @@ test('queryUsageSummary and buildPublicUsageSnapshot aggregate time windows and 
 
   const snapshot = buildPublicUsageSnapshot(summary);
   assert.deepEqual(snapshot, {
-    schemaVersion: 1,
+    schemaVersion: 2,
     updatedAt: '2026-12-20T15:00:00.000Z',
     pharmaciesActive30d: 3,
     pharmaciesAllTime: 4,
     patientSubmissionsTotal: 57,
     directLinksTotal: 7,
     aiAnalysesTotal: 9,
+    foldersCreatedTotal: 0,
+    consultationsCreatedTotal: 0,
+    consultationsCompletedTotal: 0,
+    followupsCompletedTotal: 0,
+    vaccinationsRecordedTotal: 0,
+    aiTotalUses: 9,
   });
 
   const report = formatUsageReport(summary, { source: 'test' });
   assert.match(report, /Active last 30 days:\s+3/);
   assert.match(report, /Patient submissions:\s+17 \/ 57/);
+
+  const htmlReport = renderUsageHtmlReport(summary, { source: 'test' });
+  assert.match(htmlReport, /Zero-PHI Usage Dashboard/);
+  assert.match(htmlReport, /<svg viewBox="0 0 720 190"/);
 
   assert.equal(
     bindSqlLiterals('SELECT * FROM t WHERE a = ?1 AND b = ?2', ['pharmacy_active', 12345]),
@@ -321,14 +337,182 @@ test('queryUsageSummary and buildPublicUsageSnapshot aggregate time windows and 
   );
   assert.deepEqual(parseArgs(['--json', '--days', '14', '--db', 'custom']), {
     json: true,
+    html: null,
+    publicJson: null,
     migrate: false,
     help: false,
     db: 'custom',
     days: 14,
   });
+  const htmlOpts = parseArgs(['--html', '--public-json', 'out.json']);
+  assert.ok(htmlOpts.html && htmlOpts.html.endsWith('pharmasoins-usage-report.html'));
+  assert.equal(htmlOpts.publicJson, 'out.json');
 });
 
-test('buildPages ships clean landing page without usage-snapshot.json or usage routes', async () => {
+test('usage beacon validates strictly without PHI/PII and new server piggybacks record aggregates', async () => {
+  resetUsageMetricsCache();
+  resetPagesRateLimits();
+  const { sqlite, db } = await setupMigratedDb({ includeUsage: true });
+  const publicOrigin = 'https://pharmasoins.ca';
+  const env = {
+    PUBLIC_ORIGIN: publicOrigin,
+    REMOTE_VAULT_DB: db,
+    RESEND_API_KEY: 're_test_key_123456',
+    RESEND_FROM: 'Pharmasoins <noreply@example.com>',
+    EMAIL_RECEIPT_AUTH_TOKEN: 'rcpt-secret-token-1234',
+  };
+
+  // Reject GET, cross-origin, PII fields, unknown metrics, oversized deltas, bad workspaceHash
+  assert.equal((await onUsageBeacon({
+    request: new Request(`${publicOrigin}/api/usage/beacon`, { method: 'GET' }),
+    env,
+  })).status, 405);
+  assert.equal((await onUsageBeacon({
+    request: new Request(`${publicOrigin}/api/usage/beacon`, {
+      method: 'POST',
+      headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
+      body: JSON.stringify({ events: [{ metric: 'consultation_created' }] }),
+    }),
+    env,
+  })).status, 403);
+  for (const badBody of [
+    { events: [{ metric: 'vault_created', name: 'Jean Patient' }] },
+    { events: [{ metric: 'consultation_created', ramq: 'JEAJ80010100' }] },
+    { events: [{ metric: 'unknown_metric' }] },
+    { events: [{ metric: 'vault_opened', workspaceHash: 'not-24-hex' }] },
+    { events: [{ metric: 'consultation_created', delta: 999 }] },
+  ]) {
+    const res = await onUsageBeacon({
+      request: new Request(`${publicOrigin}/api/usage/beacon`, {
+        method: 'POST',
+        headers: { origin: publicOrigin, 'content-type': 'application/json' },
+        body: JSON.stringify(badBody),
+      }),
+      env,
+    });
+    assert.equal(res.status, 400);
+  }
+
+  // Accept valid batched events & deduplicate distinct folder hashes
+  const h1 = 'a'.repeat(24);
+  const h2 = 'b'.repeat(24);
+  const trialHash = 'c'.repeat(24);
+  const b1 = await onUsageBeacon({
+    request: new Request(`${publicOrigin}/api/usage/beacon`, {
+      method: 'POST',
+      headers: { origin: publicOrigin, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        events: [
+          { metric: 'vault_created', workspaceHash: h1 },
+          { metric: 'vault_created', workspaceHash: h1 },
+          { metric: 'vault_created', workspaceHash: h2 },
+          { metric: 'vault_opened', workspaceHash: h1 },
+          { metric: 'test_mode_started', workspaceHash: trialHash },
+          { metric: 'consultation_created', delta: 4 },
+          { metric: 'consultation_completed', delta: 3 },
+          { metric: 'followup_created', delta: 2 },
+          { metric: 'followup_completed', delta: 1 },
+          { metric: 'vaccination_recorded', delta: 2 },
+        ],
+      }),
+    }),
+    env,
+  });
+  assert.equal(b1.status, 202);
+  assert.equal((await b1.json()).accepted, 10);
+
+  // Server piggybacks: ai/assist, ai/questions, ai/translate, email-receipt, feedback
+  const assistRes = await onAiAssist({
+    request: new Request(`${publicOrigin}/api/ai/assist`, {
+      method: 'POST',
+      headers: { origin: publicOrigin, 'content-type': 'application/json' },
+      body: JSON.stringify({ mode: 'evaluation', category: 'consultation', form: { answers: { reason: 'Toux' } } }),
+    }),
+    env,
+  });
+  assert.equal(assistRes.status, 200);
+
+  const qRes = await onAiQuestions({
+    request: new Request(`${publicOrigin}/api/ai/questions`, {
+      method: 'POST',
+      headers: { origin: publicOrigin, 'content-type': 'application/json' },
+      body: JSON.stringify({ motif: 'Mal de gorge' }),
+    }),
+    env,
+  });
+  assert.equal(qRes.status, 200);
+
+  const trRes = await onAiTranslate({
+    request: new Request(`${publicOrigin}/api/ai/translate`, {
+      method: 'POST',
+      headers: { origin: publicOrigin, 'content-type': 'application/json' },
+      body: JSON.stringify({ targetLocale: 'en', motif: 'Toux sèche' }),
+    }),
+    env,
+  });
+  assert.equal(trRes.status, 200);
+
+  const okFetch = async () => new Response(JSON.stringify({ id: 'msg-ok' }), { status: 200 });
+  const rcptRes = await onEmailReceipt({
+    request: new Request(`${publicOrigin}/api/email-receipt`, {
+      method: 'POST',
+      headers: {
+        origin: publicOrigin,
+        'content-type': 'application/json',
+        'x-ps-email-receipt-token': env.EMAIL_RECEIPT_AUTH_TOKEN,
+      },
+      body: JSON.stringify({
+        email: 'patient@example.invalid',
+        url: `${publicOrigin}/remise#r=${'1'.repeat(64)}`,
+        caseCode: 'PS123',
+        locale: 'fr',
+      }),
+    }),
+    env,
+    fetchImpl: okFetch,
+  });
+  assert.equal(rcptRes.status, 200);
+
+  const fbRes = await onFeedback({
+    request: new Request(`${publicOrigin}/api/feedback`, {
+      method: 'POST',
+      headers: { origin: publicOrigin, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        role: 'pharmacist',
+        category: 'enhancement',
+        area: 'tableau',
+        title: 'Amélioration triage',
+        message: 'Très utile au comptoir pour le triage des consultations.',
+        privacyConfirmed: true,
+        locale: 'fr',
+      }),
+    }),
+    env,
+    fetchImpl: okFetch,
+  });
+  assert.equal(fbRes.status, 200);
+
+  const summary = await queryUsageSummary(db, { now: Date.now(), days: 30 });
+  assert.equal(summary.folders.createdAllTime, 2);
+  assert.equal(summary.folders.activeAllTime, 1);
+  assert.equal(summary.trials.startedAllTime, 1);
+  assert.equal(summary.trials.distinctSessionsAllTime, 1);
+  assert.equal(summary.consultations.createdAllTime, 4);
+  assert.equal(summary.consultations.completedAllTime, 3);
+  assert.equal(summary.consultations.resolutionRateAllTimePct, 75);
+  assert.equal(summary.totals.followupsCreated, 2);
+  assert.equal(summary.totals.followupsCompleted, 1);
+  assert.equal(summary.totals.vaccinationsRecorded, 2);
+  assert.equal(summary.totals.aiAssists, 1);
+  assert.equal(summary.totals.aiQuestions, 1);
+  assert.equal(summary.totals.aiTranslations, 1);
+  assert.equal(summary.totals.emailReceipts, 1);
+  assert.equal(summary.totals.feedbackSubmitted, 1);
+  assert.ok(!JSON.stringify(sqlite.prepare('SELECT actor_hash FROM usage_daily_actors').all()).includes(h1),
+    'server re-hashes workspaceHash before storage');
+});
+
+test('buildPages ships clean landing page without usage-snapshot.json while keeping write-only usage beacon route', async () => {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'ps-usage-build-'));
   try {
     const outDir = path.join(tmp, 'dist');
@@ -337,7 +521,8 @@ test('buildPages ships clean landing page without usage-snapshot.json or usage r
     const indexHtml = await fs.readFile(path.join(outDir, 'index.html'), 'utf8');
     assert.equal(indexHtml.includes('id="landing-stats"'), false);
     const routes = JSON.parse(await fs.readFile(path.join(outDir, '_routes.json'), 'utf8'));
-    assert.equal(routes.include.some((p) => p.includes('usage')), false);
+    assert.equal(routes.include.includes('/api/usage/*'), true);
+    assert.equal(routes.include.includes('/api/usage'), false);
   } finally {
     await fs.rm(tmp, { recursive: true, force: true });
   }

@@ -3,7 +3,12 @@
 // (vault.meta.json in passphrase mode only, events/*.enc, snapshot, and inbox/*.enc).
 // Zero static `node:*` imports so Cloudflare Workers/Pages bundles cleanly without nodejs_compat.
 
-import { sendRemoteAccessCodeEmail, emailConfigured } from './consultation-email.mjs';
+import {
+  sendRemoteAccessCodeEmail,
+  sendRemoteLoginCodeEmail,
+  sendRemoteSecurityNoticeEmail,
+  emailConfigured,
+} from './consultation-email.mjs';
 import {
   API_SECURITY_HEADERS,
   apiJson,
@@ -27,6 +32,8 @@ const SAFE_FILE_RE = /^[A-Za-z0-9._-]+\.(?:enc|json)$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CODE_RE = /^\d{6}$/;
 const HEX_64_RE = /^[a-f0-9]{64}$/;
+const CHALLENGE_ID_RE = /^[a-f0-9]{32}$/;
+const LOGIN_CHALLENGE_PREFIX = 'mfa:';
 
 const MAX_SMALL_BODY = 256 * 1024;
 const MAX_PUBLIC_INBOX_BODY = 512 * 1024;
@@ -34,6 +41,7 @@ const MAX_SNAPSHOT_BODY = 10 * 1024 * 1024;
 const CHALLENGE_TTL_MS = 15 * 60_000;
 const CHALLENGE_MAX_ATTEMPTS = 5;
 const SESSION_TTL_MS = 12 * 60 * 60_000;
+const TRUSTED_DEVICE_TTL_MS = 30 * 24 * 60 * 60_000;
 const PUBLIC_INBOX_TTL_MS = 24 * 60 * 60_000;
 const PUBLIC_STATUS_TTL_MS = 30 * 24 * 60 * 60_000;
 const PUBLIC_INBOX_CHALLENGE_TTL_MS = 60_000;
@@ -235,14 +243,24 @@ function cookieNameForUrl(url) {
   return url.protocol === 'https:' ? '__Host-ps_remote_vault' : 'ps_remote_vault';
 }
 
-function formatSessionCookie(url, token, maxAgeSec) {
-  const name = cookieNameForUrl(url);
+function deviceCookieNameForUrl(url) {
+  return url.protocol === 'https:' ? '__Host-ps_remote_device' : 'ps_remote_device';
+}
+
+function formatNamedCookie(url, name, token, maxAgeSec) {
   const base = `${name}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAgeSec}`;
   return url.protocol === 'https:' ? `${base}; Secure` : base;
 }
 
-function parseSessionCookie(request, url) {
-  const name = cookieNameForUrl(url);
+function formatSessionCookie(url, token, maxAgeSec) {
+  return formatNamedCookie(url, cookieNameForUrl(url), token, maxAgeSec);
+}
+
+function formatDeviceCookie(url, token, maxAgeSec) {
+  return formatNamedCookie(url, deviceCookieNameForUrl(url), token, maxAgeSec);
+}
+
+function parseNamedCookie(request, name) {
   const rawCookie = request.headers.get('cookie') ?? '';
   if (!rawCookie) return '';
   for (const part of rawCookie.split(';')) {
@@ -254,6 +272,33 @@ function parseSessionCookie(request, url) {
     if (HEX_64_RE.test(val)) return val;
   }
   return '';
+}
+
+function parseSessionCookie(request, url) {
+  return parseNamedCookie(request, cookieNameForUrl(url));
+}
+
+function parseDeviceCookie(request, url) {
+  return parseNamedCookie(request, deviceCookieNameForUrl(url));
+}
+
+function apiJsonWithCookies(status, payload, cookies = []) {
+  const res = apiJson(status, payload);
+  for (const cookie of cookies) {
+    if (cookie) res.headers.append('set-cookie', cookie);
+  }
+  return res;
+}
+
+async function maybeSendVerifiedSecurityNotice(env, account, pepper, body, event, fetchImpl, waitUntil) {
+  const notifyEmail = normalizeEmail(body?.notifyEmail ?? body?.email);
+  if (!notifyEmail || !pepper || !account?.emailHash) return;
+  const candidateHash = await hashEmail(pepper, notifyEmail);
+  if (!constantTimeEqual(candidateHash, account.emailHash)) return;
+  const locale = body?.locale === 'en' ? 'en' : 'fr';
+  const task = sendRemoteSecurityNoticeEmail(env, { to: notifyEmail, event, locale }, fetchImpl).catch(() => null);
+  if (typeof waitUntil === 'function') waitUntil(task);
+  else await task;
 }
 
 function validateRemoteMeta(meta, expectedVaultId = null) {
@@ -417,6 +462,7 @@ export function createMemoryRemoteVaultStore() {
   const emailIndex = new Map();
   const challenges = new Map();
   const sessions = new Map();
+  const trustedDevices = new Map();
   const blobs = new Map();
 
   const blobCompositeKey = (vaultId, blobKey) => `${vaultId}|${blobKey}`;
@@ -483,6 +529,54 @@ export function createMemoryRemoteVaultStore() {
     async deleteSession(sessionHash) {
       sessions.delete(sessionHash);
     },
+    async deleteSessionsForVault(vaultId, { exceptSessionHash = null } = {}) {
+      let removed = 0;
+      for (const [id, s] of sessions) {
+        if (s.vaultId === vaultId && id !== exceptSessionHash) {
+          sessions.delete(id);
+          removed += 1;
+        }
+      }
+      return removed;
+    },
+    async countActiveSessionsForVault(vaultId, { now = Date.now() } = {}) {
+      let n = 0;
+      for (const s of sessions.values()) {
+        if (s.vaultId === vaultId && s.expiresAt > now) n += 1;
+      }
+      return n;
+    },
+    async createTrustedDevice(device) {
+      trustedDevices.set(device.deviceHash, structuredClone(device));
+    },
+    async getTrustedDevice(deviceHash) {
+      const d = trustedDevices.get(deviceHash);
+      return d ? structuredClone(d) : null;
+    },
+    async touchTrustedDevice(deviceHash, lastUsedAt) {
+      const d = trustedDevices.get(deviceHash);
+      if (d) d.lastUsedAt = lastUsedAt;
+    },
+    async deleteTrustedDevice(deviceHash) {
+      trustedDevices.delete(deviceHash);
+    },
+    async deleteTrustedDevicesForVault(vaultId) {
+      let removed = 0;
+      for (const [id, d] of trustedDevices) {
+        if (d.vaultId === vaultId) {
+          trustedDevices.delete(id);
+          removed += 1;
+        }
+      }
+      return removed;
+    },
+    async countTrustedDevicesForVault(vaultId, { now = Date.now() } = {}) {
+      let n = 0;
+      for (const d of trustedDevices.values()) {
+        if (d.vaultId === vaultId && d.expiresAt > now) n += 1;
+      }
+      return n;
+    },
     async putBlob({ vaultId, blobKey, kind, payloadText, updatedAt }) {
       blobs.set(blobCompositeKey(vaultId, blobKey), { vaultId, blobKey, kind, payload: payloadText, updatedAt });
     },
@@ -521,6 +615,7 @@ export function createMemoryRemoteVaultStore() {
     async pruneExpired({ now = Date.now() } = {}) {
       for (const [id, ch] of challenges) if (ch.expiresAt <= now) challenges.delete(id);
       for (const [id, s] of sessions) if (s.expiresAt <= now) sessions.delete(id);
+      for (const [id, d] of trustedDevices) if (d.expiresAt <= now) trustedDevices.delete(id);
     },
     async deleteBlob({ vaultId, blobKey }) {
       blobs.delete(blobCompositeKey(vaultId, blobKey));
@@ -529,8 +624,10 @@ export function createMemoryRemoteVaultStore() {
       const cur = accounts.get(vaultId);
       if (cur) emailIndex.delete(cur.emailHash);
       accounts.delete(vaultId);
-      for (const [id, ch] of challenges) if (ch.vaultId === vaultId) challenges.delete(id);
+      const mfaKey = `${LOGIN_CHALLENGE_PREFIX}${vaultId}`;
+      for (const [id, ch] of challenges) if (ch.vaultId === vaultId || ch.vaultId === mfaKey) challenges.delete(id);
       for (const [id, s] of sessions) if (s.vaultId === vaultId) sessions.delete(id);
+      for (const [id, d] of trustedDevices) if (d.vaultId === vaultId) trustedDevices.delete(id);
       for (const [k, row] of blobs) if (row.vaultId === vaultId) blobs.delete(k);
     },
   };
@@ -566,9 +663,10 @@ export function createFsRemoteVaultStore(dir, deps = {}) {
         accounts: parsed?.accounts && typeof parsed.accounts === 'object' ? parsed.accounts : {},
         challenges: parsed?.challenges && typeof parsed.challenges === 'object' ? parsed.challenges : {},
         sessions: parsed?.sessions && typeof parsed.sessions === 'object' ? parsed.sessions : {},
+        trustedDevices: parsed?.trustedDevices && typeof parsed.trustedDevices === 'object' ? parsed.trustedDevices : {},
       };
     } catch {
-      return { accounts: {}, challenges: {}, sessions: {} };
+      return { accounts: {}, challenges: {}, sessions: {}, trustedDevices: {} };
     }
   };
 
@@ -695,6 +793,69 @@ export function createFsRemoteVaultStore(dir, deps = {}) {
         delete state.sessions[sessionHash];
         writeState(state);
       }
+    },
+    async deleteSessionsForVault(vaultId, { exceptSessionHash = null } = {}) {
+      const state = readState();
+      let removed = 0;
+      for (const [id, s] of Object.entries(state.sessions)) {
+        if (s?.vaultId === vaultId && id !== exceptSessionHash) {
+          delete state.sessions[id];
+          removed += 1;
+        }
+      }
+      if (removed > 0) writeState(state);
+      return removed;
+    },
+    async countActiveSessionsForVault(vaultId, { now = Date.now() } = {}) {
+      const state = readState();
+      let n = 0;
+      for (const s of Object.values(state.sessions)) {
+        if (s?.vaultId === vaultId && Number(s?.expiresAt ?? 0) > now) n += 1;
+      }
+      return n;
+    },
+    async createTrustedDevice(device) {
+      const state = readState();
+      state.trustedDevices[device.deviceHash] = structuredClone(device);
+      writeState(state);
+    },
+    async getTrustedDevice(deviceHash) {
+      const state = readState();
+      return state.trustedDevices[deviceHash] ? structuredClone(state.trustedDevices[deviceHash]) : null;
+    },
+    async touchTrustedDevice(deviceHash, lastUsedAt) {
+      const state = readState();
+      if (state.trustedDevices[deviceHash]) {
+        state.trustedDevices[deviceHash].lastUsedAt = lastUsedAt;
+        writeState(state);
+      }
+    },
+    async deleteTrustedDevice(deviceHash) {
+      const state = readState();
+      if (deviceHash in state.trustedDevices) {
+        delete state.trustedDevices[deviceHash];
+        writeState(state);
+      }
+    },
+    async deleteTrustedDevicesForVault(vaultId) {
+      const state = readState();
+      let removed = 0;
+      for (const [id, d] of Object.entries(state.trustedDevices)) {
+        if (d?.vaultId === vaultId) {
+          delete state.trustedDevices[id];
+          removed += 1;
+        }
+      }
+      if (removed > 0) writeState(state);
+      return removed;
+    },
+    async countTrustedDevicesForVault(vaultId, { now = Date.now() } = {}) {
+      const state = readState();
+      let n = 0;
+      for (const d of Object.values(state.trustedDevices)) {
+        if (d?.vaultId === vaultId && Number(d?.expiresAt ?? 0) > now) n += 1;
+      }
+      return n;
     },
     async putBlob({ vaultId, blobKey, kind, payloadText, updatedAt }) {
       const target = resolveBlobFile(vaultId, blobKey);
@@ -824,16 +985,23 @@ export function createFsRemoteVaultStore(dir, deps = {}) {
       for (const [id, s] of Object.entries(state.sessions)) {
         if (Number(s?.expiresAt ?? 0) <= now) { delete state.sessions[id]; dirty = true; }
       }
+      for (const [id, d] of Object.entries(state.trustedDevices)) {
+        if (Number(d?.expiresAt ?? 0) <= now) { delete state.trustedDevices[id]; dirty = true; }
+      }
       if (dirty) writeState(state);
     },
     async deleteVaultAccountAndAllBlobs(vaultId) {
       const state = readState();
       delete state.accounts[vaultId];
+      const mfaKey = `${LOGIN_CHALLENGE_PREFIX}${vaultId}`;
       for (const [id, ch] of Object.entries(state.challenges)) {
-        if (ch.vaultId === vaultId) delete state.challenges[id];
+        if (ch.vaultId === vaultId || ch.vaultId === mfaKey) delete state.challenges[id];
       }
       for (const [id, s] of Object.entries(state.sessions)) {
         if (s.vaultId === vaultId) delete state.sessions[id];
+      }
+      for (const [id, d] of Object.entries(state.trustedDevices)) {
+        if (d.vaultId === vaultId) delete state.trustedDevices[id];
       }
       writeState(state);
       const vaultDir = path.join(blobsRoot, vaultId);
@@ -957,6 +1125,79 @@ export function createD1RemoteVaultStore(db, r2Bucket = null) {
     async deleteSession(sessionHash) {
       await db.prepare('DELETE FROM remote_vault_sessions WHERE session_hash = ?').bind(sessionHash).run();
     },
+    async deleteSessionsForVault(vaultId, { exceptSessionHash = null } = {}) {
+      if (exceptSessionHash) {
+        await db.prepare('DELETE FROM remote_vault_sessions WHERE vault_id = ? AND session_hash != ?')
+          .bind(vaultId, exceptSessionHash).run();
+      } else {
+        await db.prepare('DELETE FROM remote_vault_sessions WHERE vault_id = ?').bind(vaultId).run();
+      }
+    },
+    async countActiveSessionsForVault(vaultId, { now = Date.now() } = {}) {
+      const row = await db.prepare('SELECT COUNT(*) AS n FROM remote_vault_sessions WHERE vault_id = ? AND expires_at > ?')
+        .bind(vaultId, now).first();
+      return Number(row?.n ?? 0);
+    },
+    async createTrustedDevice(device) {
+      try {
+        await db.prepare(
+          'INSERT OR REPLACE INTO remote_vault_trusted_devices (device_hash, vault_id, expires_at, last_used_at, created_at) VALUES (?, ?, ?, ?, ?)',
+        ).bind(device.deviceHash, device.vaultId, device.expiresAt, device.lastUsedAt, device.createdAt).run();
+      } catch (err) {
+        if (!/no such table/i.test(String(err?.message ?? ''))) throw err;
+      }
+    },
+    async getTrustedDevice(deviceHash) {
+      try {
+        const row = await db.prepare(
+          'SELECT device_hash, vault_id, expires_at, last_used_at, created_at FROM remote_vault_trusted_devices WHERE device_hash = ? LIMIT 1',
+        ).bind(deviceHash).first();
+        if (!row) return null;
+        return {
+          deviceHash: row.device_hash,
+          vaultId: row.vault_id,
+          expiresAt: Number(row.expires_at ?? 0),
+          lastUsedAt: Number(row.last_used_at ?? 0),
+          createdAt: Number(row.created_at ?? 0),
+        };
+      } catch (err) {
+        if (/no such table/i.test(String(err?.message ?? ''))) return null;
+        throw err;
+      }
+    },
+    async touchTrustedDevice(deviceHash, lastUsedAt) {
+      try {
+        await db.prepare('UPDATE remote_vault_trusted_devices SET last_used_at = ? WHERE device_hash = ?')
+          .bind(lastUsedAt, deviceHash).run();
+      } catch (err) {
+        if (!/no such table/i.test(String(err?.message ?? ''))) throw err;
+      }
+    },
+    async deleteTrustedDevice(deviceHash) {
+      try {
+        await db.prepare('DELETE FROM remote_vault_trusted_devices WHERE device_hash = ?').bind(deviceHash).run();
+      } catch (err) {
+        if (!/no such table/i.test(String(err?.message ?? ''))) throw err;
+      }
+    },
+    async deleteTrustedDevicesForVault(vaultId) {
+      try {
+        await db.prepare('DELETE FROM remote_vault_trusted_devices WHERE vault_id = ?').bind(vaultId).run();
+      } catch (err) {
+        if (!/no such table/i.test(String(err?.message ?? ''))) throw err;
+      }
+    },
+    async countTrustedDevicesForVault(vaultId, { now = Date.now() } = {}) {
+      try {
+        const row = await db.prepare(
+          'SELECT COUNT(*) AS n FROM remote_vault_trusted_devices WHERE vault_id = ? AND expires_at > ?',
+        ).bind(vaultId, now).first();
+        return Number(row?.n ?? 0);
+      } catch (err) {
+        if (/no such table/i.test(String(err?.message ?? ''))) return 0;
+        throw err;
+      }
+    },
     async putBlob({ vaultId, blobKey, kind, payloadText, updatedAt }) {
       let storedPayload = payloadText;
       let r2Key = null;
@@ -1042,6 +1283,7 @@ export function createD1RemoteVaultStore(db, r2Bucket = null) {
       } else {
         await Promise.all(stmts.map((s) => s.run().catch(() => null)));
       }
+      await db.prepare('DELETE FROM remote_vault_trusted_devices WHERE expires_at <= ?').bind(now).run().catch(() => null);
     },
     async deleteBlob({ vaultId, blobKey }) {
       await db.prepare('DELETE FROM remote_vault_blobs WHERE vault_id = ? AND blob_key = ?').bind(vaultId, blobKey).run();
@@ -1055,9 +1297,11 @@ export function createD1RemoteVaultStore(db, r2Bucket = null) {
           if (row?.r2_key) await r2Bucket.delete(row.r2_key).catch(() => null);
         }
       }
+      const mfaKey = `${LOGIN_CHALLENGE_PREFIX}${vaultId}`;
       await db.prepare('DELETE FROM remote_vault_blobs WHERE vault_id = ?').bind(vaultId).run();
       await db.prepare('DELETE FROM remote_vault_sessions WHERE vault_id = ?').bind(vaultId).run();
-      await db.prepare('DELETE FROM remote_vault_challenges WHERE vault_id = ?').bind(vaultId).run();
+      await db.prepare('DELETE FROM remote_vault_trusted_devices WHERE vault_id = ?').bind(vaultId).run().catch(() => null);
+      await db.prepare('DELETE FROM remote_vault_challenges WHERE vault_id = ? OR vault_id = ?').bind(vaultId, mfaKey).run();
       await db.prepare('DELETE FROM remote_vault_accounts WHERE vault_id = ?').bind(vaultId).run();
     },
   };
@@ -1115,7 +1359,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
   };
 
   const resolvePrincipal = async () => {
-    return (await resolveSessionAuth()) ?? (await resolveSyncTokenAuth());
+    return (await resolveSyncTokenAuth()) ?? (await resolveSessionAuth());
   };
 
   if (sub === '/status' && method === 'GET') {
@@ -1646,6 +1890,8 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
 
   if (sub === '/enroll/complete' && method === 'POST') {
     if (!pepper) return jsonError(503, 'remote-vault-pepper-missing');
+    const ipLimit = await takeDurableRateLimit(env, 'remote-vault-enroll-complete', ip, { limit: 20, windowMs: 15 * 60_000, now });
+    if (!ipLimit.allowed) return jsonError(429, 'rate-limited', { retryAfterSec: ipLimit.retryAfterSec });
     let body;
     try { ({ data: body } = await readBoundedJsonWithSize(request, MAX_SMALL_BODY)); } catch (err) {
       return jsonError(err?.message === 'body-too-large' ? 413 : 400, err?.message || 'body-invalid');
@@ -1716,6 +1962,16 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
     const sessionHash = await sha256Hex(sessionToken);
     await store.createSession({ sessionHash, vaultId, expiresAt: now + SESSION_TTL_MS, createdAt: now });
     await recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, vaultId, { now, waitUntil });
+    await recordUsageCount(env, USAGE_METRICS.REMOTE_ENROLLMENTS, { now, waitUntil });
+    if (emailConfigured(env)) {
+      const notice = sendRemoteSecurityNoticeEmail(env, {
+        to: email,
+        event: 'enrolled',
+        locale: body?.locale === 'en' ? 'en' : 'fr',
+      }, fetchImpl).catch(() => null);
+      if (typeof waitUntil === 'function') waitUntil(notice);
+      else await notice;
+    }
 
     return apiJson(200, { ok: true, vaultId, syncToken }, {
       'set-cookie': formatSessionCookie(url, sessionToken, Math.floor(SESSION_TTL_MS / 1000)),
@@ -1779,24 +2035,172 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
 
     await releaseDurableRateLimit(env, 'remote-vault-login-fail', failKey, { windowMs: LOGIN_LOCKOUT_MS, now });
     await store.updateAccount(account.vaultId, { failedAttempts: 0, lockedUntil: 0, updatedAt: now });
+
+    // Recognized trusted browser skips email OTP until revoked or expired (30d).
+    const rawDeviceToken = parseDeviceCookie(request, url);
+    if (rawDeviceToken) {
+      const deviceHash = await sha256Hex(rawDeviceToken);
+      const trusted = await store.getTrustedDevice(deviceHash);
+      if (trusted && trusted.vaultId === account.vaultId && trusted.expiresAt > now) {
+        await store.touchTrustedDevice(deviceHash, now);
+        const sessionToken = hex(randomBytes(32));
+        const sessionHash = await sha256Hex(sessionToken);
+        await store.createSession({ sessionHash, vaultId: account.vaultId, expiresAt: now + SESSION_TTL_MS, createdAt: now });
+        const metaBlob = await store.getBlob({ vaultId: account.vaultId, blobKey: 'meta' });
+        let meta = null;
+        try { meta = metaBlob?.payload ? JSON.parse(metaBlob.payload) : null; } catch { meta = null; }
+        await recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, account.vaultId, { now, waitUntil });
+        await recordUsageCount(env, USAGE_METRICS.REMOTE_LOGINS, { now, waitUntil });
+        maybeScheduleStorePrune(store, now, waitUntil);
+
+        return apiJson(200, { ok: true, mfaRequired: false, trustedDevice: true, vaultId: account.vaultId, meta }, {
+          'set-cookie': formatSessionCookie(url, sessionToken, Math.floor(SESSION_TTL_MS / 1000)),
+        });
+      }
+    }
+
+    // New/untrusted browser requires 6-digit email OTP verification before session issuance.
+    const otpLimit = await takeDurableRateLimit(env, 'remote-vault-login-otp-email', emailHash, {
+      limit: 5,
+      windowMs: 15 * 60_000,
+      now,
+    });
+    if (!otpLimit.allowed) {
+      return jsonError(429, 'wait-before-resend', { retryAfterSec: otpLimit.retryAfterSec });
+    }
+
+    const code = generateSixDigitCode();
+    const challengeId = hex(randomBytes(16));
+    const mfaVaultKey = `${LOGIN_CHALLENGE_PREFIX}${account.vaultId}`;
+    const codeHash = await sha256Hex(`${pepper}|login-mfa|${challengeId}|${account.vaultId}|${emailHash}|${code}`);
+    await store.saveChallenge({
+      challengeId,
+      vaultId: mfaVaultKey,
+      emailHash,
+      codeHash,
+      attempts: 0,
+      expiresAt: now + CHALLENGE_TTL_MS,
+      createdAt: now,
+    });
+
+    const mailRes = await sendRemoteLoginCodeEmail(env, {
+      to: email,
+      code,
+      locale: body?.locale === 'en' ? 'en' : 'fr',
+    }, fetchImpl);
+    const devFlagEnabled = String(env?.REMOTE_VAULT_ALLOW_DEV_CODE || '').trim().toLowerCase() === 'true';
+    const devAllowed = isDevOtpCodeAllowed(env, request);
+    if (devFlagEnabled && !devAllowed) {
+      console.error('[remote-vault] REMOTE_VAULT_ALLOW_DEV_CODE ignored: forbidden outside local dev host');
+    }
+    if (!mailRes.ok && mailRes.code === 'email-unavailable' && devAllowed) {
+      return apiJson(200, {
+        ok: true,
+        mfaRequired: true,
+        challengeId,
+        expiresInSec: Math.floor(CHALLENGE_TTL_MS / 1000),
+        devCode: code,
+        simulated: true,
+      });
+    }
+    if (!mailRes.ok) {
+      return jsonError(mailRes.code === 'email-unavailable' ? 503 : 502, mailRes.code || 'email-failed');
+    }
+    return apiJson(200, {
+      ok: true,
+      mfaRequired: true,
+      challengeId,
+      expiresInSec: Math.floor(CHALLENGE_TTL_MS / 1000),
+      simulated: false,
+    });
+  }
+
+  if (sub === '/login/verify' && method === 'POST') {
+    if (!pepper) return jsonError(503, 'remote-vault-pepper-missing');
+    const ipLimit = await takeDurableRateLimit(env, 'remote-vault-login-verify', ip, { limit: 30, windowMs: 15 * 60_000, now });
+    if (!ipLimit.allowed) return jsonError(429, 'rate-limited', { retryAfterSec: ipLimit.retryAfterSec });
+    let body;
+    try { ({ data: body } = await readBoundedJsonWithSize(request, MAX_SMALL_BODY)); } catch (err) {
+      return jsonError(err?.message === 'body-too-large' ? 413 : 400, err?.message || 'body-invalid');
+    }
+    const email = normalizeEmail(body?.email);
+    const challengeId = String(body?.challengeId ?? '').trim();
+    const code = String(body?.code ?? '').trim();
+    const trustDevice = body?.trustDevice === true;
+    if (!email) return jsonError(400, 'email-invalid');
+    if (!CHALLENGE_ID_RE.test(challengeId) || !CODE_RE.test(code)) return jsonError(400, 'code-invalid');
+
+    const emailHash = await hashEmail(pepper, email);
+    const account = await store.getAccountByEmailHash(emailHash);
+    if (!account) {
+      await sha256Hex(`${pepper}|login-mfa-dummy|${challengeId}|${emailHash}|${code}`);
+      return jsonError(400, 'code-invalid');
+    }
+
+    const mfaVaultKey = `${LOGIN_CHALLENGE_PREFIX}${account.vaultId}`;
+    const challenge = await store.getLatestChallenge(mfaVaultKey, emailHash);
+    if (!challenge || challenge.challengeId !== challengeId || challenge.expiresAt <= now) {
+      return jsonError(400, 'code-expired');
+    }
+    if (challenge.attempts >= CHALLENGE_MAX_ATTEMPTS) {
+      return jsonError(429, 'code-locked');
+    }
+
+    const presentedHash = await sha256Hex(`${pepper}|login-mfa|${challengeId}|${account.vaultId}|${emailHash}|${code}`);
+    if (!constantTimeEqual(presentedHash, challenge.codeHash)) {
+      await store.incrementChallengeAttempts(challenge.challengeId);
+      return jsonError(400, 'code-invalid');
+    }
+    await store.deleteChallengesForVault(mfaVaultKey);
+
+    const failKey = await sha256Hex(`${pepper}|login-fail|${emailHash}|${normalizeRateKey(ip)}`);
+    await releaseDurableRateLimit(env, 'remote-vault-login-fail', failKey, { windowMs: LOGIN_LOCKOUT_MS, now }).catch(() => null);
+
     const sessionToken = hex(randomBytes(32));
     const sessionHash = await sha256Hex(sessionToken);
     await store.createSession({ sessionHash, vaultId: account.vaultId, expiresAt: now + SESSION_TTL_MS, createdAt: now });
+
+    const cookies = [formatSessionCookie(url, sessionToken, Math.floor(SESSION_TTL_MS / 1000))];
+    if (trustDevice) {
+      const deviceToken = hex(randomBytes(32));
+      const deviceHash = await sha256Hex(deviceToken);
+      await store.createTrustedDevice({
+        deviceHash,
+        vaultId: account.vaultId,
+        expiresAt: now + TRUSTED_DEVICE_TTL_MS,
+        lastUsedAt: now,
+        createdAt: now,
+      });
+      cookies.push(formatDeviceCookie(url, deviceToken, Math.floor(TRUSTED_DEVICE_TTL_MS / 1000)));
+    }
+
     const metaBlob = await store.getBlob({ vaultId: account.vaultId, blobKey: 'meta' });
     let meta = null;
     try { meta = metaBlob?.payload ? JSON.parse(metaBlob.payload) : null; } catch { meta = null; }
     await recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, account.vaultId, { now, waitUntil });
+    await recordUsageCount(env, USAGE_METRICS.REMOTE_LOGINS, { now, waitUntil });
     maybeScheduleStorePrune(store, now, waitUntil);
 
-    return apiJson(200, { ok: true, vaultId: account.vaultId, meta }, {
-      'set-cookie': formatSessionCookie(url, sessionToken, Math.floor(SESSION_TTL_MS / 1000)),
-    });
+    return apiJsonWithCookies(200, {
+      ok: true,
+      vaultId: account.vaultId,
+      meta,
+      trustedDevice: trustDevice,
+    }, cookies);
   }
 
   if (sub === '/logout' && method === 'POST') {
     const token = parseSessionCookie(request, url);
     if (token) await store.deleteSession(await sha256Hex(token));
-    return apiJson(200, { ok: true }, { 'set-cookie': formatSessionCookie(url, '', 0) });
+    const parsed = await readBoundedJsonWithSize(request, MAX_SMALL_BODY, { optional: true }).catch(() => ({ data: {} }));
+    const forgetDevice = parsed?.data?.forgetDevice === true;
+    const cookies = [formatSessionCookie(url, '', 0)];
+    if (forgetDevice) {
+      const devToken = parseDeviceCookie(request, url);
+      if (devToken) await store.deleteTrustedDevice(await sha256Hex(devToken));
+      cookies.push(formatDeviceCookie(url, '', 0));
+    }
+    return apiJsonWithCookies(200, { ok: true }, cookies);
   }
 
   const principal = await resolvePrincipal();
@@ -1806,7 +2210,44 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
   const { account } = principal;
   const vaultId = account.vaultId;
 
+  if (sub === '/sessions' && method === 'GET') {
+    const [activeSessions, trustedDevices] = await Promise.all([
+      store.countActiveSessionsForVault(vaultId, { now }),
+      store.countTrustedDevicesForVault(vaultId, { now }),
+    ]);
+    return apiJson(200, {
+      ok: true,
+      activeSessions,
+      trustedDevices,
+      currentKind: principal.kind,
+    });
+  }
+
+  if (sub === '/sessions/revoke-all' && method === 'POST') {
+    const ipLimit = await takeDurableRateLimit(env, 'remote-vault-revoke-all', ip, { limit: 15, windowMs: 15 * 60_000, now });
+    if (!ipLimit.allowed) return jsonError(429, 'rate-limited', { retryAfterSec: ipLimit.retryAfterSec });
+    const parsed = await readBoundedJsonWithSize(request, MAX_SMALL_BODY, { optional: true }).catch(() => ({ data: {} }));
+    const body = parsed?.data ?? {};
+    const includeCurrent = body?.includeCurrent === true;
+    const exceptSessionHash = (!includeCurrent && principal.kind === 'session') ? principal.sessionHash : null;
+    await store.deleteSessionsForVault(vaultId, { exceptSessionHash });
+    await store.deleteTrustedDevicesForVault(vaultId);
+    await maybeSendVerifiedSecurityNotice(env, account, pepper, body, 'sessions_revoked', fetchImpl, waitUntil);
+    const activeSessions = await store.countActiveSessionsForVault(vaultId, { now });
+    const cookies = (includeCurrent || principal.kind === 'sync')
+      ? [formatSessionCookie(url, '', 0), formatDeviceCookie(url, '', 0)]
+      : [formatDeviceCookie(url, '', 0)];
+    return apiJsonWithCookies(200, {
+      ok: true,
+      revokedAll: true,
+      activeSessions,
+      trustedDevices: 0,
+    }, cookies);
+  }
+
   if (sub === '/password' && method === 'POST') {
+    const ipLimit = await takeDurableRateLimit(env, 'remote-vault-password', ip, { limit: 15, windowMs: 15 * 60_000, now });
+    if (!ipLimit.allowed) return jsonError(429, 'rate-limited', { retryAfterSec: ipLimit.retryAfterSec });
     let body;
     try { ({ data: body } = await readBoundedJsonWithSize(request, MAX_SMALL_BODY)); } catch (err) {
       return jsonError(err?.message === 'body-too-large' ? 413 : 400, err?.message || 'body-invalid');
@@ -1834,10 +2275,16 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
       updatedAt: now,
     });
     await store.putBlob({ vaultId, blobKey: 'meta', kind: 'meta', payloadText: JSON.stringify(body.meta), updatedAt: now });
-    return apiJson(200, { ok: true, vaultId });
+    const exceptSessionHash = principal.kind === 'session' ? principal.sessionHash : null;
+    await store.deleteSessionsForVault(vaultId, { exceptSessionHash });
+    await store.deleteTrustedDevicesForVault(vaultId);
+    await maybeSendVerifiedSecurityNotice(env, account, pepper, body, 'password_changed', fetchImpl, waitUntil);
+    return apiJsonWithCookies(200, { ok: true, vaultId, revokedOtherSessions: true }, [formatDeviceCookie(url, '', 0)]);
   }
 
   if (sub === '/rotate-sync-token' && method === 'POST') {
+    const ipLimit = await takeDurableRateLimit(env, 'remote-vault-rotate-sync', ip, { limit: 15, windowMs: 15 * 60_000, now });
+    if (!ipLimit.allowed) return jsonError(429, 'rate-limited', { retryAfterSec: ipLimit.retryAfterSec });
     let body;
     try { ({ data: body } = await readBoundedJsonWithSize(request, MAX_SMALL_BODY)); } catch (err) {
       return jsonError(err?.message === 'body-too-large' ? 413 : 400, err?.message || 'body-invalid');
@@ -1851,12 +2298,20 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
     const syncToken = hex(randomBytes(32));
     const syncTokenHash = await sha256Hex(syncToken);
     await store.updateAccount(vaultId, { syncTokenHash, updatedAt: now });
-    return apiJson(200, { ok: true, syncToken });
+    const exceptSessionHash = principal.kind === 'session' ? principal.sessionHash : null;
+    await store.deleteSessionsForVault(vaultId, { exceptSessionHash });
+    await store.deleteTrustedDevicesForVault(vaultId);
+    return apiJsonWithCookies(200, { ok: true, syncToken, revokedOtherSessions: true }, [formatDeviceCookie(url, '', 0)]);
   }
 
   if (sub === '/account' && method === 'DELETE') {
+    const parsed = await readBoundedJsonWithSize(request, MAX_SMALL_BODY, { optional: true }).catch(() => ({ data: {} }));
+    await maybeSendVerifiedSecurityNotice(env, account, pepper, parsed?.data ?? {}, 'disabled', fetchImpl, waitUntil);
     await store.deleteVaultAccountAndAllBlobs(vaultId);
-    return apiJson(200, { ok: true }, { 'set-cookie': formatSessionCookie(url, '', 0) });
+    return apiJsonWithCookies(200, { ok: true }, [
+      formatSessionCookie(url, '', 0),
+      formatDeviceCookie(url, '', 0),
+    ]);
   }
 
   if (sub === '/meta') {

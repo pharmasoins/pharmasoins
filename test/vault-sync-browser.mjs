@@ -1707,14 +1707,20 @@ try {
   await ws1.locator('#claim-dialog[open]').waitFor({ state: 'detached' });
   await ws1.waitForFunction(() => /Anne Quatrieme/.test(document.getElementById('case-answers')?.innerText ?? ''));
 
-  // 12. Option A: Opt-in zero-knowledge remote access enrollment, off-site /connexion login, bidirectional sync & disable.
+  // 12. Option A: Opt-in zero-knowledge remote access enrollment, 2FA off-site /connexion login,
+  //     bidirectional sync, remote idle auto-lock default, session revocation & disable.
   await ws1.locator('button[data-panel="settings"]').click();
   await ws1.locator('button[data-settings-tab="storage"]').click();
   await ws1.locator('#vault-storage-section').waitFor({ state: 'visible' });
-  assert.equal(await ws1.locator('#vault-idle-timeout').inputValue(), '0', 'idle lock defaults to 0 (disabled)');
-  if (!(await ws1.locator('#vault-remote-details').evaluate((el) => el.open))) {
-    await ws1.locator('#vault-remote-details > summary').click();
-  }
+  assert.equal(await ws1.locator('#vault-idle-timeout').inputValue(), '0', 'local idle lock defaults to 0 (disabled)');
+  await ws1.locator('#vault-privacy-telemetry-details > summary').click();
+  assert.equal(await ws1.locator('#vault-usage-telemetry-opt-in').isChecked(), true);
+  await ws1.locator('#vault-usage-telemetry-opt-in').uncheck();
+  assert.equal(await ws1.locator('#vault-usage-telemetry-opt-in').isChecked(), false);
+  await ws1.locator('#vault-usage-telemetry-opt-in').check();
+  assert.equal(await ws1.locator('#vault-usage-telemetry-opt-in').isChecked(), true);
+
+  await ws1.locator('#vault-remote-jump-btn').click();
   await ws1.locator('#vault-remote-enroll-panel').waitFor({ state: 'visible' });
   await ws1.locator('#vault-remote-email').fill('remote@pharmacie-test.ca');
   await ws1.locator('#vault-remote-password').fill(PASS);
@@ -1728,8 +1734,10 @@ try {
   await ws1.locator('#vault-remote-confirm').click();
   await ws1.locator('#vault-remote-active-panel').waitFor({ state: 'visible' });
   assert.match(await ws1.locator('#vault-remote-linked-email').innerText(), /remote@pharmacie-test\.ca/);
+  await ws1.locator('#vault-remote-qr-host svg').waitFor({ state: 'visible' });
+  await ws1.locator('#vault-remote-copy-link').waitFor({ state: 'visible' });
 
-  // Off-site browser context with no LAN vault and no shared folder handle logs in on /connexion.
+  // Off-site browser context with no LAN vault and no shared folder handle logs in on /connexion with 2FA.
   const remoteCtx = await openContext({ width: 1280, height: 860 });
   const remotePage = await remoteCtx.newPage();
   await remotePage.route('**/api/vault/health', (route) => route.fulfill({
@@ -1740,10 +1748,26 @@ try {
   await remotePage.goto(`${srv.origin}/connexion`);
   await remotePage.locator('#connexion-form').waitFor({ state: 'visible' });
   assert.equal(await remotePage.locator('label[for="login-phone"]').innerText(), 'Courriel de connexion à distance');
+  await remotePage.locator('#connexion-remote-setup-guide').waitFor({ state: 'visible' });
   await remotePage.locator('#login-phone').fill('remote@pharmacie-test.ca');
   await remotePage.locator('#login-password').fill(PASS);
   await remotePage.locator('#login-submit').click();
+
+  await remotePage.locator('#remote-mfa-form').waitFor({ state: 'visible' });
+  await remotePage.locator('#remote-mfa-dev-code').waitFor({ state: 'visible' });
+  const mfaCodeMatch = /(\d{6})/.exec(await remotePage.locator('#remote-mfa-dev-code').innerText());
+  assert.ok(mfaCodeMatch, 'expected 6-digit login dev code');
+  await remotePage.locator('#remote-mfa-trust-device').check();
+  await remotePage.locator('#remote-mfa-code').fill(mfaCodeMatch[1]);
+  await remotePage.locator('#remote-mfa-submit').click();
   await remotePage.locator('#dashboard').waitFor({ state: 'visible' });
+
+  // Remote browser enforces 15-minute idle lock default (never 0) and sees live session counter.
+  await remotePage.locator('button[data-panel="settings"]').click();
+  await remotePage.locator('button[data-settings-tab="storage"]').click();
+  await remotePage.locator('#vault-storage-section').waitFor({ state: 'visible' });
+  assert.equal(await remotePage.locator('#vault-idle-timeout').inputValue(), '900000', 'remote idle lock defaults to 15 min');
+
   await remotePage.locator('button[data-panel="cases"]').click();
   await remotePage.waitForFunction(() => /Camille Synchronisée/.test(document.getElementById('case-list')?.innerText ?? ''));
 
@@ -1763,12 +1787,36 @@ try {
   await remotePage.locator('#case-detail').waitFor({ state: 'visible' });
 
   await ws1.locator('#vault-remote-sync-now').click();
+  await ws1.waitForFunction(() => /Synchronisation distante terminée\./.test(document.getElementById('vault-settings-message')?.innerText ?? ''));
+  await ws1.waitForFunction(() => /Sessions distantes actives : [12]/.test(document.getElementById('vault-remote-sessions-status')?.innerText ?? ''));
+
+  // Revoking remote sessions from the lab invalidates trusted devices & forces a fresh 2FA challenge on next login.
+  allowExpected401 = true;
+  try {
+    await ws1.locator('#vault-remote-revoke-sessions').click();
+    await ws1.waitForFunction(() => /Sessions distantes actives : 0 · Navigateurs approuvés : 0/.test(document.getElementById('vault-remote-sessions-status')?.innerText ?? ''));
+    await remotePage.locator('#signout').click();
+    await remotePage.locator('#connexion-form').waitFor({ state: 'visible' });
+  } finally {
+    allowExpected401 = false;
+  }
+
+  await remotePage.locator('#login-phone').fill('remote@pharmacie-test.ca');
+  await remotePage.locator('#login-password').fill(PASS);
+  await remotePage.locator('#login-submit').click();
+  await remotePage.locator('#remote-mfa-form').waitFor({ state: 'visible' });
+  const mfaCode2 = /(\d{6})/.exec(await remotePage.locator('#remote-mfa-dev-code').innerText());
+  assert.ok(mfaCode2, 'revoked device requires 2FA again');
+  await remotePage.locator('#remote-mfa-code').fill(mfaCode2[1]);
+  await remotePage.locator('#remote-mfa-submit').click();
+  await remotePage.locator('#dashboard').waitFor({ state: 'visible' });
+  await remotePage.locator('#signout').click();
+  await remotePage.locator('#connexion-form').waitFor({ state: 'visible' });
+
   await ws1.locator('button[data-panel="cases"]').click();
   await ws1.waitForFunction(() => /Rémi Distant/.test(document.getElementById('case-list')?.innerText ?? ''));
 
-  // Remote signout returns to /connexion, and disabling remote access revokes login.
-  await remotePage.locator('#signout').click();
-  await remotePage.locator('#connexion-form').waitFor({ state: 'visible' });
+  // Disabling remote access revokes login.
   await ws1.locator('button[data-panel="settings"]').click();
   await ws1.locator('button[data-settings-tab="storage"]').click();
   await ws1.locator('#vault-remote-disable').click();

@@ -17,6 +17,7 @@ import {
   readBoundedJsonWithSize,
   takeDurableRateLimit,
 } from '../../../cloudflare/worker/pages-guard.mjs';
+import { USAGE_METRICS, bindWaitUntil, recordUsageCount } from '../../../cloudflare/worker/usage-metrics.mjs';
 
 const MAX_BODY_BYTES = 32 * 1024;
 
@@ -92,7 +93,9 @@ function translatePayload(body) {
   return { payload };
 }
 
-export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
+export const onRequest = async (context) => {
+  const { request, env, fetchImpl = fetch } = context ?? {};
+  const waitUntil = bindWaitUntil(context);
   if (request.method !== 'POST') {
     return apiJson(405, { ok: false, code: 'method-not-allowed' });
   }
@@ -126,5 +129,8 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
   const unavailable = aiUnavailableResponse(result);
   if (unavailable) return unavailable;
   const status = ['body-invalid', 'locale-invalid', 'payload-invalid'].includes(result?.code) ? 400 : 200;
+  if (status === 200) {
+    await recordUsageCount(env, USAGE_METRICS.AI_TRANSLATIONS, { waitUntil });
+  }
   return apiJson(status, result);
 };

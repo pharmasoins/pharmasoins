@@ -13,6 +13,7 @@ import {
   releaseDurableRateLimit,
   takeDurableRateLimit,
 } from '../../cloudflare/worker/pages-guard.mjs';
+import { USAGE_METRICS, bindWaitUntil, recordUsageCount } from '../../cloudflare/worker/usage-metrics.mjs';
 import {
   composeFeedbackEmail,
   validateFeedbackInput,
@@ -37,7 +38,9 @@ export function resolveFeedbackFrom(env) {
   return contactEmailFrom(env);
 }
 
-export async function onRequest({ request, env = {}, fetchImpl } = {}, fetchImplArg = fetch) {
+export async function onRequest(context = {}, fetchImplArg = fetch) {
+  const { request, env = {}, fetchImpl } = context ?? {};
+  const waitUntil = bindWaitUntil(context);
   const doFetch = fetchImpl || fetchImplArg || fetch;
 
   if (request.method === 'OPTIONS') {
@@ -175,6 +178,8 @@ export async function onRequest({ request, env = {}, fetchImpl } = {}, fetchImpl
     await rollback();
     return apiJson(502, { ok: false, code: 'feedback-send-failed' });
   }
+
+  await recordUsageCount(env, USAGE_METRICS.FEEDBACK_SUBMITTED, { now, waitUntil });
 
   return apiJson(200, {
     ok: true,

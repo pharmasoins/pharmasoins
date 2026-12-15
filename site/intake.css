@@ -8935,6 +8935,79 @@ button.settings-tab:focus-visible {
   padding-top: 0.75rem;
   border-top: 1px solid var(--ps-line);
 }
+.vault-remote-alternatives {
+  margin-bottom: 0.8rem;
+}
+.vault-remote-alternatives ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+.vault-remote-alternatives li + li {
+  margin-top: 0.25rem;
+}
+.vault-remote-connect-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0.7rem 0 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-canvas);
+}
+.vault-remote-connect-info {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.vault-remote-connect-info p {
+  margin: 0.25rem 0 0.55rem;
+}
+.vault-remote-qr-host {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 4px;
+}
+.vault-remote-qr-host svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@media (min-width: 820px) {
+  .vault-primary-grid .vault-remote-quick-card {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+  }
+  .vault-primary-grid .vault-remote-quick-card h4 {
+    margin: 0;
+  }
+  .vault-primary-grid .vault-remote-quick-card p {
+    margin: 0;
+    flex: 1 1 260px;
+  }
+  .vault-primary-grid .vault-remote-quick-card .actions {
+    margin: 0;
+  }
+}
+#connexion-remote-setup-guide {
+  margin-top: 1rem;
+}
+#remote-setup-steps {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+#remote-setup-steps li + li {
+  margin-top: 0.3rem;
+}
 .vault-legacy-notice {
   margin-top: 0.65rem;
   padding: 0.65rem 0.75rem;

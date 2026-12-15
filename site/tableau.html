@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261214-horaire2">
+  <link rel="stylesheet" href="/intake.css?v=20261215-rem1">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -70,6 +70,7 @@
             <strong>Accès à distance et reprise</strong>
           </div>
           <p class="vault-mode-desc">Connectez-vous à distance si votre pharmacie l’a activé, ou restaurez une sauvegarde.</p>
+          <p id="vault-gate-remote-setup-hint" class="hint small" hidden>Pour activer l’accès à distance, ouvrez d’abord votre dossier local sur un poste de la pharmacie puis allez dans <strong>Paramètres → Dossier et sauvegardes</strong>.</p>
           <div class="vault-mode-actions">
             <a id="vault-gate-remote-link" class="button secondary" href="/connexion" hidden>Se connecter à distance</a>
             <button type="button" id="vault-gate-restore-open" class="secondary">Restaurer une sauvegarde (.psbackup.enc)</button>
@@ -1774,6 +1775,14 @@
                     <button type="button" id="vault-quick-export" class="primary">Télécharger une sauvegarde (.psbackup.enc)</button>
                   </div>
                 </div>
+
+                <div class="vault-subcard vault-remote-quick-card" id="vault-remote-quick-card">
+                  <h4>Accès à distance</h4>
+                  <p id="vault-remote-quick-summary" class="muted small">Désactivé — activez en 1 minute pour vous connecter hors de la pharmacie.</p>
+                  <div class="actions">
+                    <button type="button" id="vault-remote-jump-btn" class="secondary">Configurer l’accès à distance</button>
+                  </div>
+                </div>
               </div>
 
               <div id="vault-cloud-folder-warning" class="note vault-cloud-warning" role="status" hidden>
@@ -1937,6 +1946,14 @@
                       <p id="vault-remote-status" class="muted small"></p>
                       <p class="hint small">Chiffrement de bout en bout : vos consultations restent chiffrées avec la clé de votre pharmacie avant tout envoi, et votre mot de passe n’est jamais transmis en clair au serveur.</p>
                       <div id="vault-remote-enroll-panel" hidden>
+                        <div class="vault-remote-alternatives note small">
+                          <strong>Options simples pour travailler sur plusieurs appareils :</strong>
+                          <ul>
+                            <li><strong>Accès à distance chiffré (ci-dessous)</strong> — idéal pour maison, tablette ou garde sur <code>/connexion</code>, avec code courriel à 6 chiffres et verrouillage auto 15 min.</li>
+                            <li><strong>Dossier local synchronisé (VPN / OneDrive / réseau interne)</strong> — sans relais distant : ajoutez simplement un mot de passe d’équipe (12 car. min.) dans la section précédente.</li>
+                            <li><strong>Sauvegarde chiffrée (<code>.psbackup.enc</code>)</strong> — ponctuel sans connexion continue : exportez puis restaurez sur un autre ordinateur.</li>
+                          </ul>
+                        </div>
                         <div class="two-columns">
                           <div class="field">
                             <label for="vault-remote-email">Courriel de connexion à distance *</label>
@@ -1967,13 +1984,36 @@
                       <div id="vault-remote-active-panel" hidden>
                         <p id="vault-remote-linked-email" class="small"></p>
                         <p id="vault-remote-mirror-status" class="muted small"></p>
+                        <p id="vault-remote-sessions-status" class="note small"></p>
+                        <div id="vault-remote-connect-card" class="vault-remote-connect-card">
+                          <div class="vault-remote-connect-info">
+                            <strong class="small">Connecter un autre appareil</strong>
+                            <p class="hint small">Ouvrez <code id="vault-remote-connect-url">/connexion</code> sur un autre ordinateur, tablette ou téléphone (courriel + mot de passe d’équipe + code à 6 chiffres).</p>
+                            <div class="actions">
+                              <button type="button" id="vault-remote-copy-link" class="secondary small-button">Copier le lien /connexion</button>
+                            </div>
+                          </div>
+                          <div id="vault-remote-qr-host" class="vault-remote-qr-host" aria-label="Code QR pour ouvrir /connexion"></div>
+                        </div>
                         <div class="actions">
                           <button type="button" id="vault-remote-sync-now" class="secondary">Synchroniser avec le serveur</button>
+                          <button type="button" id="vault-remote-revoke-sessions" class="secondary">Déconnecter tous les appareils distants</button>
                           <button type="button" id="vault-remote-rotate-token" class="secondary">Régénérer le jeton de synchro</button>
                           <button type="button" id="vault-remote-disable" class="secondary">Désactiver l’accès à distance</button>
                         </div>
                       </div>
                     </div>
+                  </div>
+                </details>
+
+                <details id="vault-privacy-telemetry-details" class="settings-accordion">
+                  <summary class="settings-accordion-summary">
+                    <span class="settings-accordion-title">Statistiques d’usage anonymes (zéro donnée patient)</span>
+                    <span class="settings-accordion-hint">Compteurs généraux sans renseignement personnel ni nom de pharmacie</span>
+                  </summary>
+                  <div class="settings-accordion-body">
+                    <p><label class="inline-check"><input type="checkbox" id="vault-usage-telemetry-opt-in" checked> <span>Partager uniquement des compteurs agrégés anonymes (dossiers créés, consultations résolues, suivis et vaccination)</span></label></p>
+                    <p id="vault-usage-telemetry-note" class="hint small">Aucune donnée patient, aucun nom, aucune adresse IP et aucun texte libre n’est transmis. Automatiquement désactivé si le mode hors ligne strict est activé.</p>
                   </div>
                 </details>
               </div>
@@ -2824,7 +2864,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261214-horaire1"></script>
-  <script type="module" src="/site-lang.js?v=20261214-horaire1"></script>
+  <script type="module" src="/tableau.js?v=20261215-rem1"></script>
+  <script type="module" src="/site-lang.js?v=20261215-rem1"></script>
 </body>
 </html>

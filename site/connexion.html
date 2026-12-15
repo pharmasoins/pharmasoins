@@ -11,7 +11,7 @@
   <link rel="canonical" href="https://pharmasoins.ca/connexion">
   <title>Se connecter — Pharmasoins</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261207-audit">
+  <link rel="stylesheet" href="/intake.css?v=20261215-rem1">
   <script src="/theme.js?v=20261207-audit"></script>
 </head>
 <body class="discovery">
@@ -47,6 +47,43 @@
       <p id="connexion-vault-hint" class="hint" hidden></p>
       <p id="connexion-remote-lab-hint" class="hint" hidden></p>
       <p><button type="button" id="forgot-password-toggle" class="link-button">Mot de passe oublié?</button></p>
+      <details id="connexion-remote-setup-guide" class="settings-accordion" hidden>
+        <summary id="remote-setup-summary" class="settings-accordion-summary">
+          <span id="remote-setup-title" class="settings-accordion-title">Première fois ? Comment activer l’accès à distance</span>
+          <span id="remote-setup-hint" class="settings-accordion-hint">Configuration en 1 minute depuis un poste de la pharmacie</span>
+        </summary>
+        <div class="settings-accordion-body">
+          <ol id="remote-setup-steps" class="small">
+            <li>Ouvrez le dossier partagé de votre pharmacie dans <a href="/tableau">Tableau de bord</a> sur un poste de la pharmacie.</li>
+            <li>Allez dans <strong>Paramètres → Dossier et sauvegardes → Accès à distance</strong>.</li>
+            <li>Entrez votre courriel de connexion et confirmez avec le code à 6 chiffres reçu (mot de passe d’équipe 12 car. min. requis).</li>
+          </ol>
+          <p id="remote-setup-alt" class="hint small">Chaque nouvelle connexion sur un appareil non approuvé demande un code par courriel et active le verrouillage automatique après 15 min.</p>
+        </div>
+      </details>
+    </form>
+
+    <form id="remote-mfa-form" class="step-card" novalidate hidden aria-labelledby="remote-mfa-title">
+      <h2 id="remote-mfa-title" tabindex="-1">Vérification en deux étapes</h2>
+      <p id="remote-mfa-lead" class="hint">Entrez le code à 6 chiffres envoyé à l’adresse courriel associée à votre accès à distance (valide 15 minutes).</p>
+      <p id="remote-mfa-dev-code" class="note small" hidden></p>
+      <div class="field">
+        <label id="remote-mfa-code-label" for="remote-mfa-code">Code de vérification à 6 chiffres *</label>
+        <input id="remote-mfa-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+      </div>
+      <p class="field">
+        <label class="inline-check">
+          <input id="remote-mfa-trust-device" type="checkbox">
+          <span id="remote-mfa-trust-label">Faire confiance à ce navigateur pendant 30 jours (appareil personnel uniquement)</span>
+        </label>
+      </p>
+      <p class="error" id="remote-mfa-error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="remote-mfa-submit" type="submit" class="primary">Vérifier et ouvrir</button>
+        <button id="remote-mfa-resend" type="button" class="secondary">Renvoyer le code</button>
+        <button id="remote-mfa-back" type="button" class="secondary">Retour</button>
+      </div>
+      <p id="remote-mfa-status" class="status" role="status" aria-live="polite"></p>
     </form>
 
     <section id="reset-request-panel" class="step-card" hidden aria-labelledby="reset-request-title">
@@ -87,7 +124,7 @@
       <p id="reset-confirm-status" class="status" role="status" aria-live="polite"></p>
     </form>
   </main>
-  <script type="module" src="/connexion.js?v=20261207-audit"></script>
-  <script type="module" src="/site-lang.js?v=20261214-horaire1"></script>
+  <script type="module" src="/connexion.js?v=20261215-rem1"></script>
+  <script type="module" src="/site-lang.js?v=20261215-rem1"></script>
 </body>
 </html>

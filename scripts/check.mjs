@@ -245,6 +245,8 @@ const FILES = [
   'cloudflare/worker/remote-vault-core.mjs',
   'cloudflare/worker/usage-metrics.mjs',
   'functions/api/remote-vault/[[path]].js',
+  'functions/api/usage/beacon.js',
+  'site/usage-beacon.js',
   'scripts/setup-remote-vault-cloudflare.mjs',
   'scripts/sync-releases.mjs',
   'scripts/usage-report.mjs',
