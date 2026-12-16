@@ -64,8 +64,6 @@ test('every data-i18n key used by the intake page exists in all eight patient lo
     assert.ok(INTAKE_COPY[locale], locale);
     for (const extraKey of [
       'lookupError', 'directoryEmpty', 'noMatch',
-      'dictateBtn', 'dictateStop', 'dictateListening', 'dictateStopped', 'dictateUnsupported',
-      'dictatePermissionDenied', 'dictateNoSpeech', 'dictateNoMic', 'dictateLangUnsupported',
       'addPhotoBtn', 'photoPrivacyNote', 'removePhotoBtn', 'photoPreviewAlt', 'photoSizeUnit', 'datePlaceholder',
       'extraSymptomsSummary', 'receiptEmailSend',
       'phoneHandoffBtn', 'phoneHandoffTitle', 'phoneHandoffDesc', 'phoneHandoffQrAlt', 'phoneHandoffNote',
@@ -91,6 +89,18 @@ test('every data-i18n key used by the intake page exists in all eight patient lo
   assert.ok(html.includes('id="phone-handoff-btn"'), 'formulaire.html must include phone-handoff-btn');
   assert.ok(html.includes('id="phone-handoff-dialog"'), 'formulaire.html must include phone-handoff-dialog');
   assert.ok(html.includes('id="phone-handoff-qr"'), 'formulaire.html must include phone-handoff-qr');
+  // Voice dictation (SpeechRecognition) is removed across intake and dashboard runtime assets.
+  const rawIntakeJs = await fs.readFile(new URL('../site/intake.js', import.meta.url), 'utf8');
+  const tableauHtml = await fs.readFile(new URL('../site/tableau.html', import.meta.url), 'utf8');
+  const tableauJs = await fs.readFile(new URL('../site/tableau.js', import.meta.url), 'utf8');
+  for (const [name, content] of [
+    ['formulaire.html', html],
+    ['intake.js', rawIntakeJs],
+    ['tableau.html', tableauHtml],
+    ['tableau.js', tableauJs],
+  ]) {
+    assert.doesNotMatch(content, /SpeechRecognition|webkitSpeechRecognition|intake-dictate-btn|pharmacist-dictate-btn|assisted-dictate-btn/, `${name} must not expose browser voice dictation`);
+  }
   assert.equal(STATIC.fr.receiptEmailSend, 'M’envoyer le formulaire par courriel');
   assert.equal(STATIC.en.receiptEmailSend, 'Email me the form');
   assert.doesNotMatch(STATIC.en.receiptEmailSend, /\bQR\b/);

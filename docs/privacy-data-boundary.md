@@ -57,7 +57,7 @@ implemented policy. The public privacy contact is the project maintainer, identi
 personal name, professional designation or legal entity:
 
 > Responsable de la protection des renseignements personnels — Projet Pharmasoins
-> info@pharmasoins.ca
+> confidentialite@pharmasoins.ca
 
 Pharmasoins is an independent, open-source, donation-supported project. It is not owned or operated by
 any single pharmacy, and each pharmacy controls its own encrypted patient records locally. The formal
@@ -156,26 +156,16 @@ receive those worklist fields.
 - Backups: encrypted snapshots are retained by the pharmacy's backup policy. The backup key is held by
   the pharmacy; losing it makes the snapshot unrecoverable.
 
-## Analytics
+## Analytics and usage counters
 
-Local workflow measures never include identifiers or free text. The authorized aggregate export omits
-patient/case ids, hashed identifiers, clinical descriptions, exact appointment times and raw event
-streams, suppresses small cells and is de-duplicated by batch id + revision. There is no automatic
-sharing, no public counter and no linkage between care access and any funding permission.
+Local workflow measures never include patient identifiers, case payloads, IPs or free text. First-party aggregate counter pings (`site/usage-beacon.js` → `/api/usage/beacon`) send only strictly aggregate non-clinical workflow counters hashed one-way per pharmacy folder, are opt-outable (`ps_usage_telemetry_opt_out_v1` in Settings), and remain completely disabled whenever `kiosk.offlineOnly` is active. In standalone private deployments, authorized aggregate export omits patient/case ids, hashed identifiers, clinical descriptions, exact appointment times and raw event streams.
 
 ## Open prerequisites before real patient use
 
 Legal controller/privacy officer, EFVP and processor agreements, retention/deletion procedures,
 incident response, a qualified pharmacist review of the machine-draft locales, Windows hosting
-verification, independent security review, and an explicit decision on tracking retention and relay
-operation. None of these is provided by passing tests.
+verification, independent security review, LRSSS PST/TGV compliance assessment (`r. 1` / `r. 2` / `C.T. 212626`), and an explicit decision on tracking retention and relay operation. None of these is provided by passing tests.
 
-## AI-facing consultation copy is structural (2026-11-18, local)
+## AI-facing consultation copy and client-side scrubbing (updated 2026-12-16)
 
-`Copier (codes structurés pour IA)` no longer runs a regex over arbitrary clinical text. It is built
-from a whitelist: case kind, channel, enum and bounded numeric answer codes, laboratory analyte
-availability codes and vital-sign kind codes. Free-text answers, notes, attachments, identity fields,
-dates and the pharmacy/tenant identity are structurally absent rather than redacted, so a name typed
-into "motif" cannot reach the copy. The complete `Copier (dossier pharmacie)` copy is a separate,
-explicitly local action that carries PHI; neither action transmits anything, and the consultation
-service records no request bodies or PHI in logs.
+Browser voice dictation (`SpeechRecognition`) is disabled across all patient and staff flows. Both `/formulaire` (`site/intake.js`) and assisted counter entry (`site/tableau.js`) run client-side identifier scrubbing (`stripIdentifiersForInference` / `scrubOutboundText` via `/relay/v1/privacy-pipeline.js`) before sending `motif` to `/api/ai/questions`. `Copier (codes structurés pour IA)` builds a structural whitelist so free-text fields, notes, attachments and identifiers remain absent. Neither client-side scrubbing nor whitelist filtering constitutes legal anonymization under Law 25 or LRSSS; clinicians must still review free text before external inference.

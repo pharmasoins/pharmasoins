@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261216-ios1">
+  <link rel="stylesheet" href="/intake.css?v=20261216-audit1">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -200,6 +200,7 @@
         </nav>
         <div class="topbar-utilities">
           <button id="toolbox-open" type="button" class="secondary compact-btn">Boîte à outils</button>
+          <button id="vault-active-staff-btn" type="button" class="secondary compact-btn" hidden>Utilisateur</button>
           <button id="vault-lock" type="button" class="secondary compact-btn" hidden>Verrouiller</button>
           <button id="signout" type="button" class="secondary compact-btn">Se déconnecter</button>
         </div>
@@ -668,6 +669,7 @@
                         <span id="ai-triage-pill" class="ai-triage-pill" data-triage="pharmacy-treatable"></span>
                         <span id="ai-source-badge" class="section-role-badge" hidden></span>
                       </div>
+                      <p id="ai-triage-basis" class="ai-triage-basis small muted" hidden></p>
                       <p id="ai-decision-headline" class="ai-decision-headline"></p>
                       <p id="ai-decision-rationale" class="small muted"></p>
                       <div id="ai-attention-box" class="ai-attention-box" hidden>
@@ -675,6 +677,10 @@
                         <ul id="ai-attention-list"></ul>
                       </div>
                       <div id="ai-scores-box" class="ai-scores-box" hidden></div>
+                      <div id="ai-plan-box" class="ai-plan-box" hidden>
+                        <h6>Pistes d’action (avec source)</h6>
+                        <ul id="ai-plan-list"></ul>
+                      </div>
                     </div>
                   </section>
 
@@ -715,7 +721,6 @@
                         <div class="eval-label-row">
                           <label for="pharmacist-clarification">Précisions cliniques (DSQ, examens)</label>
                           <div class="actions">
-                            <button type="button" id="pharmacist-dictate-btn" class="secondary compact-btn">Dicter</button>
                             <button type="button" id="pharmacist-reanalyze-btn" class="secondary compact-btn" title="Met à jour l’analyse, la note clinique et le résumé patient avec vos précisions">Actualiser IA</button>
                           </div>
                         </div>
@@ -762,7 +767,10 @@
                     <input type="hidden" id="intervention-act" value="consultation">
                     <div class="field patient-summary-field">
                       <div class="eval-label-row">
-                        <label for="intervention-patient-summary">Résumé simplifié pour le patient</label>
+                        <span class="patient-summary-heading">
+                          <label for="intervention-patient-summary">Résumé simplifié pour le patient</label>
+                          <span id="patient-summary-review-badge" class="section-role-badge">Ébauche à réviser par le pharmacien</span>
+                        </span>
                         <div class="actions">
                           <button type="button" id="intervention-ai-draft-btn" class="secondary compact-btn">Affiner résumé (IA)</button>
                           <button type="button" id="copy-patient-summary-btn" class="secondary compact-btn">Copier résumé</button>
@@ -2010,6 +2018,74 @@
                   </div>
                 </details>
 
+                <details id="vault-staff-roster-details" class="settings-accordion">
+                  <summary class="settings-accordion-summary">
+                    <span class="settings-accordion-title">Équipe et accès nominatifs (NIP local)</span>
+                    <span class="settings-accordion-hint">Identifier chaque pharmacien, ATP ou stagiaire dans le journal d’audit</span>
+                  </summary>
+                  <div class="settings-accordion-body">
+                    <p class="hint small">Chaque membre ajouté ici dispose d’un accès nominatif tracé dans le dossier chiffré. Définissez un NIP local (4 chiffres minimum) pour verrouiller le changement d’utilisateur au comptoir.</p>
+                    <div id="vault-staff-list" class="staff-roster-list"></div>
+                    <div class="two-columns">
+                      <label class="field"><span>Nom complet *</span><input id="vault-staff-name" type="text" maxlength="120" placeholder="Ex. Marie-Claude Tremblay"></label>
+                      <label class="field"><span>Rôle</span>
+                        <select id="vault-staff-role">
+                          <option value="pharmacist">Pharmacien(ne)</option>
+                          <option value="atp">ATP / Technicien(ne)</option>
+                          <option value="intern">Interne / Stagiaire</option>
+                          <option value="resident">Résident(e)</option>
+                          <option value="student">Étudiant(e)</option>
+                          <option value="admin">Administration</option>
+                        </select>
+                      </label>
+                      <label class="field"><span>Initiales</span><input id="vault-staff-initials" type="text" maxlength="12" placeholder="MCT"></label>
+                      <label class="field"><span>N° permis OPQ (facultatif)</span><input id="vault-staff-license" type="text" maxlength="40" placeholder="Ex. 214567"></label>
+                      <label class="field"><span>NIP local (4+ car., facultatif)</span><input id="vault-staff-pin" type="password" inputmode="numeric" maxlength="32" autocomplete="new-password" placeholder="Laisser vide si aucun NIP"></label>
+                    </div>
+                    <div class="actions">
+                      <button type="button" id="vault-staff-add-btn" class="primary compact-btn">Ajouter le membre</button>
+                      <button type="button" id="vault-staff-switch-btn" class="secondary compact-btn">Changer d’utilisateur actif</button>
+                    </div>
+                    <p id="vault-staff-status" class="status small" role="status" aria-live="polite"></p>
+                  </div>
+                </details>
+
+                <details id="vault-audit-register-details" class="settings-accordion">
+                  <summary class="settings-accordion-summary">
+                    <span class="settings-accordion-title">Journal d’audit et registre des communications (art. 265 LRSSS)</span>
+                    <span class="settings-accordion-hint">Historique intégral non tronqué des accès et communications externes</span>
+                  </summary>
+                  <div class="settings-accordion-body">
+                    <p id="vault-audit-summary" class="small muted">0 événement(s) tracé(s) dans le journal d’audit local.</p>
+                    <p id="vault-comm-summary" class="small muted">0 communication(s) externe(s) inscrite(s) au registre (art. 265 LRSSS).</p>
+                    <div class="actions audit-export-actions">
+                      <button type="button" id="vault-export-audit-csv" class="secondary compact-btn">Exporter audit (CSV)</button>
+                      <button type="button" id="vault-export-audit-json" class="secondary compact-btn">Exporter audit (JSON)</button>
+                      <button type="button" id="vault-export-comm-csv" class="secondary compact-btn">Exporter registre art. 265 (CSV)</button>
+                      <button type="button" id="vault-export-comm-json" class="secondary compact-btn">Exporter registre art. 265 (JSON)</button>
+                    </div>
+                    <div class="two-columns">
+                      <label class="field"><span>Canal de communication</span>
+                        <select id="vault-comm-channel">
+                          <option value="fax-transfer">Télécopieur / transfert pharmacie</option>
+                          <option value="patient-summary">Remise au patient (imprimé / lien)</option>
+                          <option value="prescriber-consult">Communication prescripteur / clinique</option>
+                          <option value="export-dossier">Exportation manuelle du dossier</option>
+                          <option value="other">Autre communication externe</option>
+                        </select>
+                      </label>
+                      <label class="field"><span>Destinataire *</span><input id="vault-comm-recipient" type="text" maxlength="160" placeholder="Ex. Clinique médicale / Patient"></label>
+                      <label class="field"><span>Base légale / consentement</span><input id="vault-comm-basis" type="text" maxlength="120" value="Art. 265 LRSSS / soins pharmaceutiques"></label>
+                      <label class="field"><span>Finalité / objet</span><input id="vault-comm-purpose" type="text" maxlength="240" placeholder="Ex. Vérification ordonnance ou suivi clinique"></label>
+                    </div>
+                    <div class="actions">
+                      <button type="button" id="vault-comm-add-btn" class="primary compact-btn">Consigner au registre</button>
+                    </div>
+                    <p id="vault-comm-status" class="status small" role="status" aria-live="polite"></p>
+                    <ul id="vault-comm-list" class="comm-register-list"></ul>
+                  </div>
+                </details>
+
                 <details id="vault-privacy-telemetry-details" class="settings-accordion">
                   <summary class="settings-accordion-summary">
                     <span class="settings-accordion-title">Statistiques d’usage anonymes (zéro donnée patient)</span>
@@ -2416,17 +2492,8 @@
         </div>
 
         <div class="field">
-          <div class="eval-label-row">
-            <label for="assisted-reason">Motif principal de la consultation *</label>
-            <div class="actions">
-              <button type="button" id="assisted-dictate-btn" class="secondary compact-btn" aria-pressed="false">
-                <svg class="assist-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-                <span>Dicter</span>
-              </button>
-            </div>
-          </div>
+          <label for="assisted-reason">Motif principal de la consultation *</label>
           <textarea id="assisted-reason" rows="2" maxlength="1000" required placeholder="Symptôme, condition ou demande clinique…"></textarea>
-          <span id="assisted-dictate-status" class="small muted" role="status" aria-live="polite"></span>
         </div>
 
         <div id="assisted-ai-wrap" class="assisted-ai-wrap" hidden>
@@ -2868,7 +2935,21 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261216-ios1"></script>
-  <script type="module" src="/site-lang.js?v=20261215-ux2"></script>
+  <dialog id="vault-staff-dialog" class="staff-modal vault-staff-dialog" aria-labelledby="vault-staff-dialog-title">
+    <h3 id="vault-staff-dialog-title">Identification de l’utilisateur actif</h3>
+    <p class="small muted">Sélectionnez votre nom avant de consulter ou modifier un dossier patient.</p>
+    <div id="vault-staff-select-list" class="vault-staff-select-list" role="radiogroup" aria-label="Membres de l’équipe"></div>
+    <div id="vault-staff-pin-wrap" class="field" hidden>
+      <label for="vault-staff-pin-input">NIP personnel</label>
+      <input id="vault-staff-pin-input" type="password" inputmode="numeric" maxlength="32" autocomplete="current-password" placeholder="Entrez votre NIP">
+    </div>
+    <p id="vault-staff-dialog-status" class="status small" role="status" aria-live="polite"></p>
+    <div class="confirm-dialog-actions">
+      <button type="button" id="vault-staff-dialog-close" class="secondary compact-btn">Fermer</button>
+      <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
+    </div>
+  </dialog>
+  <script type="module" src="/tableau.js?v=20261216-audit1"></script>
+  <script type="module" src="/site-lang.js?v=20261216-audit1"></script>
 </body>
 </html>

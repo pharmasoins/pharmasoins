@@ -1,6 +1,6 @@
 # À remplir avant d’utiliser Pharmasoins — Liste de vérification Loi 25 / LRSSS
 
-**Pharmacy pre-deployment checklist (Québec)** · Version 2026-12-11
+**Pharmacy pre-deployment checklist (Québec)** · Version 2026-12-16
 
 Cette liste doit être remplie, datée et signée par le responsable de la protection des renseignements
 personnels (RPRP) de la pharmacie **avant** d’utiliser Pharmasoins avec de vrais patients. Une copie par
@@ -29,6 +29,10 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 - [ ] **Ouverture directe sans mot de passe** : non utilisée ☐ / utilisée ☐ — si utilisée, une
       justification écrite et signée est jointe (les dossiers ne sont alors protégés que par les
       permissions du système d’exploitation).
+- [ ] **Registre nominatif du personnel (NIP PBKDF2), journal d’audit intégral et registre art. 265 LRSSS**
+      activés dans **Paramètres → Dossier & sauvegardes** : chaque membre s’identifie avant d’ouvrir un
+      dossier, les consultations et écritures sont journalisées sans troncature et les communications externes
+      sont consignées pour export CSV/JSON.
 - [ ] **Verrouillage automatique** du poste activé (5 minutes ou moins) et verrouillage manuel chaque
       fois que le pharmacien quitte le poste.
 - [ ] Chaque membre du personnel utilise son **propre compte Windows**. Aucun compte partagé.
@@ -56,19 +60,26 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 - [ ] Aucun renseignement clinique n’est envoyé par SMS ou par courriel.
 - [ ] Les identifiants patients ne sont pas saisis dans les champs de texte libre envoyés à l’IA; l’aperçu
       filtré est vérifié avant l’envoi.
-- [ ] Si l’IA infonuagique est utilisée, la pharmacie accepte la divulgation suivante : le moteur principal
-      **AWS Bedrock Canada** (`ca-central-1` / `ca-west-1`) fonctionne avec **Zero Data Retention**
-      vérifié au niveau du compte (`mode=none`), journalisation désactivée et **BAA HIPAA**; le repli
+- [ ] Si l’IA infonuagique est utilisée, la pharmacie accepte la divulgation suivante : la dictée vocale par
+      navigateur est désactivée, le filtrage côté client précède `/api/ai/questions` (minimisation technique,
+      non une anonymisation juridique au sens de la Loi 25 / LRSSS), et le moteur principal **AWS Bedrock
+      Canada** fonctionne soit en mode **strict Montréal** (`BEDROCK_STRICT_MONTREAL=true` sur `ca-central-1`),
+      soit via profils **`ca.*`** (`ca-central-1` Montréal / `ca-west-1` Calgary) avec **Zero Data Retention**
+      vérifié (`mode=none`), journalisation désactivée et **BAA HIPAA** ; le recours à `ca-west-1` Calgary
+      constitue une communication **hors Québec** exigeant une EFVP (art. 17 Loi 25 / art. 78 LRSSS). Le repli
       automatique **Google Cloud Vertex AI Montréal** (`northamerica-northeast1`, CDPA) peut conserver une
-      invite signalée par les systèmes de sécurité jusqu’à 30 jours dans la région de Montréal durant un
-      basculement de secours uniquement. Une pharmacie exigeant 100 % de zéro sortie infonuagique peut choisir
-      le fournisseur auto-hébergé ou **désactiver l’IA externe** dans **Paramètres → IA clinique**.
+      invite signalée jusqu’à 30 jours dans la région de Montréal durant un basculement de secours uniquement.
+      Une pharmacie exigeant zéro sortie infonuagique peut choisir le serveur auto-hébergé ou **désactiver l’IA
+      externe** dans **Paramètres → IA clinique** (le triage déterministe reste verrouillé localement).
 
 ## 4. Validation des documents et des contrats — *Documents & agreements*
 
 - [ ] **DPA des fournisseurs** obtenus et archivés : Google Cloud (CDPA), Cloudflare, Telnyx, Resend
       (et Stripe / Google Places si utilisés).
-- [ ] **EFVP complétée et signée** : [`docs/vendor-efvp-checklist.md`](vendor-efvp-checklist.md), y compris
+- [ ] **Contrat / mandat fournisseur (art. 77 LRSSS)** : [`docs/contrat-art77-modele.md`](contrat-art77-modele.md).
+- [ ] **EFVP et transfert hors Québec (art. 106 / 78 LRSSS)** : [`docs/efvp-art106-art78-modele.md`](efvp-art106-art78-modele.md).
+- [ ] **Registre PST / gouvernance (art. 107 LRSSS)** : [`docs/registre-pst-art107-modele.md`](registre-pst-art107-modele.md).
+- [ ] **EFVP fournisseurs complétée et signée** : [`docs/vendor-efvp-checklist.md`](vendor-efvp-checklist.md), y compris
       la section 3 (risques) et la section 4 (signature du RPRP).
 - [ ] **Registre des incidents** en place : [`docs/incident-response.md`](incident-response.md), avec la
       procédure de notification à la CAI et la conservation minimale de 5 ans.

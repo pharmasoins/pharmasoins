@@ -8,7 +8,9 @@ import { test } from 'node:test';
 
 import {
   ALLOWED_BEDROCK_CANADA_MODELS,
+  ALLOWED_BEDROCK_MONTREAL_MODELS,
   BEDROCK_DEFAULT_MODEL,
+  BEDROCK_MONTREAL_DEFAULT_MODEL,
   BEDROCK_HOST,
   BEDROCK_NOVA_LITE_MAX_TOKENS,
   BEDROCK_REGION,
@@ -17,6 +19,7 @@ import {
   extractBedrockText,
   extractSafeBedrockErrorMeta,
   invokeBedrockCanada,
+  isBedrockStrictMontreal,
   signAwsRequest,
 } from '../clinical/shared/bedrock-canada-provider.mjs';
 import {
@@ -498,4 +501,59 @@ test('7. PII firewall scrubs patient identifiers before Bedrock and Vertex recei
   assert.equal(testBoth.ok, true);
   assert.equal(testBoth.provider, 'bedrock-canada');
   assert.equal(testBoth.aiMeta.fallbackUsed, false);
+});
+
+test('10. BEDROCK_STRICT_MONTREAL enforces single-region ca-central-1 models and blocks ca.* Calgary routing', async () => {
+  assert.ok(ALLOWED_BEDROCK_MONTREAL_MODELS.has('anthropic.claude-haiku-5-5'));
+  assert.ok(ALLOWED_BEDROCK_MONTREAL_MODELS.has('anthropic.claude-sonnet-5-5'));
+  assert.equal(isBedrockStrictMontreal({ BEDROCK_STRICT_MONTREAL: 'true' }), true);
+  assert.equal(isBedrockStrictMontreal({}), false);
+
+  const mtlUrl = buildBedrockConverseUrl('anthropic.claude-haiku-5-5', { strictMontreal: true });
+  assert.equal(mtlUrl, `${BEDROCK_HOST}/model/anthropic.claude-haiku-5-5/converse`);
+
+  for (const blocked of [
+    'ca.anthropic.claude-haiku-5-5',
+    'ca.amazon.nova-lite-v1:0',
+    'us.anthropic.claude-haiku-5-5',
+    'global.amazon.nova-lite-v1:0',
+  ]) {
+    assert.throws(() => buildBedrockConverseUrl(blocked, { strictMontreal: true }), /strict Montreal/i);
+  }
+
+  let calls = 0;
+  const rejected = await invokeBedrockCanada({
+    env: bedrockEnv({ BEDROCK_STRICT_MONTREAL: 'true', BEDROCK_MODEL_ID: 'ca.anthropic.claude-haiku-5-5' }),
+    messages: [{ role: 'user', content: '{"ping":true}' }],
+    fetchImpl: async () => {
+      calls += 1;
+      return bedrockJson('{"ok":true}');
+    },
+  });
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.error, 'BEDROCK_MODEL_INVALID');
+  assert.equal(calls, 0, 'strict Montreal mode must fail closed before network when ca.* profile is given');
+
+  const ok = await invokeBedrockCanada({
+    env: bedrockEnv({ BEDROCK_STRICT_MONTREAL: 'true', BEDROCK_MODEL_ID: 'anthropic.claude-sonnet-5-5' }),
+    messages: [{ role: 'user', content: '{"ping":true}' }],
+    fetchImpl: async (url) => {
+      assert.equal(String(url), `${BEDROCK_HOST}/model/anthropic.claude-sonnet-5-5/converse`);
+      return bedrockJson('{"ok":true}');
+    },
+  });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.model, 'anthropic.claude-sonnet-5-5');
+
+  const statusDefault = getPublicAiStatus(bedrockEnv());
+  assert.equal(statusDefault.strictMontreal, false);
+  assert.equal(statusDefault.residency, 'canada-montreal-calgary');
+
+  const statusStrict = getPublicAiStatus(bedrockEnv({
+    BEDROCK_STRICT_MONTREAL: 'true',
+    BEDROCK_MODEL_ID: BEDROCK_MONTREAL_DEFAULT_MODEL,
+  }));
+  assert.equal(statusStrict.strictMontreal, true);
+  assert.equal(statusStrict.residency, 'quebec-montreal');
+  assert.match(statusStrict.privacySummaryFr, /Montréal, QC uniquement/);
 });

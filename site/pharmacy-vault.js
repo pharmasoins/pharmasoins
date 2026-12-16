@@ -1020,6 +1020,159 @@ class VaultTabLeader {
   }
 }
 
+const STAFF_ROLES = new Set(['pharmacist', 'atp', 'intern', 'resident', 'student', 'admin']);
+const STAFF_PIN_ITERATIONS = 100_000;
+
+function bytesToHex(bytes) {
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function hexToBytes(hexStr) {
+  const clean = String(hexStr ?? '').trim();
+  if (!/^[0-9a-f]+$/i.test(clean) || clean.length % 2 !== 0) return new Uint8Array(0);
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i += 1) {
+    out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+function timingSafeEqualStr(a, b) {
+  const sa = String(a ?? '');
+  const sb = String(b ?? '');
+  if (!sa || sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i += 1) {
+    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+async function hashStaffPin(pin, saltHex = randomHex(16), iterations = STAFF_PIN_ITERATIONS) {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) throw new Error('webcrypto-unavailable');
+  const keyMaterial = await subtle.importKey(
+    'raw',
+    new TextEncoder().encode(String(pin ?? '')),
+    'PBKDF2',
+    false,
+    ['deriveBits'],
+  );
+  const saltBytes = hexToBytes(saltHex);
+  const bits = await subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: saltBytes, iterations },
+    keyMaterial,
+    256,
+  );
+  return {
+    pinHash: bytesToHex(new Uint8Array(bits)),
+    pinSalt: saltHex,
+    pinIterations: iterations,
+  };
+}
+
+function deriveStaffInitials(name, explicit = '') {
+  const clean = cleanStr(explicit, 12).toUpperCase();
+  if (clean) return clean;
+  return cleanStr(name, 120)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 4)
+    .toUpperCase();
+}
+
+function normalizeStaffMember(raw) {
+  if (!isObj(raw)) return null;
+  const name = cleanStr(raw.name, 120);
+  if (!name) return null;
+  const id = cleanStr(raw.id, 48) || randomHex(8);
+  const role = STAFF_ROLES.has(raw.role) ? raw.role : 'pharmacist';
+  const pinHash = cleanStr(raw.pinHash, 128).toLowerCase();
+  const pinSalt = cleanStr(raw.pinSalt, 64).toLowerCase();
+  const pinIterations = Number.isInteger(raw.pinIterations) && raw.pinIterations >= 10_000
+    ? raw.pinIterations
+    : (pinHash && pinSalt ? STAFF_PIN_ITERATIONS : 0);
+  const createdAt = Number(raw.createdAt) || Date.now();
+  const updatedAt = Number(raw.updatedAt) || createdAt;
+  return {
+    id,
+    name,
+    role,
+    initials: deriveStaffInitials(name, raw.initials),
+    licenseNumber: cleanStr(raw.licenseNumber, 40),
+    pinHash: pinHash && pinSalt ? pinHash : '',
+    pinSalt: pinHash && pinSalt ? pinSalt : '',
+    pinIterations,
+    active: raw.active !== false,
+    createdAt,
+    updatedAt,
+  };
+}
+
+function toPublicStaffMember(member) {
+  return {
+    id: member.id,
+    name: member.name,
+    role: member.role,
+    initials: member.initials,
+    licenseNumber: member.licenseNumber,
+    hasPin: Boolean(member.pinHash && member.pinSalt),
+    active: member.active !== false,
+    createdAt: member.createdAt,
+    updatedAt: member.updatedAt,
+  };
+}
+
+function normalizeAuditEntry(raw) {
+  const item = isObj(raw) ? raw : {};
+  return {
+    ts: Number(item.ts) || 0,
+    deviceId: cleanStr(item.deviceId, 48),
+    type: cleanStr(item.type, 64),
+    action: item.action ? cleanStr(item.action, 60) : null,
+    entityId: item.entityId ? cleanStr(item.entityId, 80) : null,
+    actorId: item.actorId ? cleanStr(item.actorId, 48) : null,
+    actorName: item.actorName ? cleanStr(item.actorName, 120) : null,
+    actorRole: item.actorRole ? cleanStr(item.actorRole, 32) : null,
+    actorLicense: item.actorLicense ? cleanStr(item.actorLicense, 40) : null,
+    detail: item.detail ? cleanStr(item.detail, 200) : null,
+  };
+}
+
+function normalizeCommunicationEntry(raw) {
+  if (!isObj(raw)) return null;
+  const channel = cleanStr(raw.channel, 60);
+  const recipient = cleanStr(raw.recipient, 160);
+  if (!channel || !recipient) return null;
+  return {
+    id: cleanStr(raw.id, 48) || randomHex(8),
+    ts: Number(raw.ts) || Date.now(),
+    caseId: raw.caseId ? cleanStr(raw.caseId, 64) : null,
+    caseCode: raw.caseCode ? cleanStr(raw.caseCode, 32) : null,
+    channel,
+    recipient,
+    legalBasis: cleanStr(raw.legalBasis, 120),
+    purpose: cleanStr(raw.purpose, 240),
+    depersonalized: typeof raw.depersonalized === 'boolean' ? raw.depersonalized : true,
+    actorId: raw.actorId ? cleanStr(raw.actorId, 48) : null,
+    actorName: raw.actorName ? cleanStr(raw.actorName, 120) : null,
+    actorRole: raw.actorRole ? cleanStr(raw.actorRole, 32) : null,
+    actorLicense: raw.actorLicense ? cleanStr(raw.actorLicense, 40) : null,
+    deviceId: cleanStr(raw.deviceId, 48),
+    notes: cleanStr(raw.notes, 400),
+  };
+}
+
+function escapeCsvCell(value) {
+  let s = String(value ?? '');
+  if (/^[=+\-@\t\r\n]/.test(s) || /^[\t\r\n ]+[=+\-@]/.test(s)) {
+    s = `'${s}`;
+  }
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
 export class PharmacyVault {
   constructor({
     adapter,
@@ -1093,7 +1246,11 @@ export class PharmacyVault {
     this.seenEventIds = new Set();
     this.ingestedSubmissions = new Set();
     this.deletedCaseIds = new Set();
+    this.staffRoster = [];
+    this.activeActor = null;
+    this.communicationsLog = [];
     this.auditLog = [];
+    this._pendingWrites = new Set();
     this.revision = 0;
     this.uncompactedCount = 0;
     this.snapshotCreatedAt = 0;
@@ -1353,6 +1510,10 @@ export class PharmacyVault {
     this.cases.clear();
     this.followUps.clear();
     this.deletedCaseIds?.clear?.();
+    this.staffRoster = [];
+    this.activeActor = null;
+    this.communicationsLog = [];
+    this.auditLog = [];
     this.tools = createDefaultToolsState();
     this.setStatus('locked');
     this.onLock?.(reason);
@@ -1376,7 +1537,9 @@ export class PharmacyVault {
       tools: clone(this.tools),
       cases: [...this.cases.values()].map(clone),
       followUps: [...this.followUps.values()].map(clone),
-      auditLog: clone(this.auditLog.slice(-500)),
+      staffRoster: clone(this.staffRoster),
+      communicationsLog: clone(this.communicationsLog),
+      auditLog: clone(this.auditLog),
     };
   }
 
@@ -1398,7 +1561,26 @@ export class PharmacyVault {
     this.seenEventIds = new Set(Array.isArray(snap.seenEventIds) ? snap.seenEventIds : []);
     this.ingestedSubmissions = new Set(Array.isArray(snap.ingestedSubmissions) ? snap.ingestedSubmissions : []);
     this.deletedCaseIds = new Set(Array.isArray(snap.deletedCaseIds) ? snap.deletedCaseIds : []);
-    this.auditLog = Array.isArray(snap.auditLog) ? clone(snap.auditLog) : [];
+    this.staffRoster = Array.isArray(snap.staffRoster)
+      ? snap.staffRoster.map(normalizeStaffMember).filter(Boolean)
+      : [];
+    this.communicationsLog = Array.isArray(snap.communicationsLog)
+      ? snap.communicationsLog.map(normalizeCommunicationEntry).filter(Boolean)
+      : [];
+    this.auditLog = Array.isArray(snap.auditLog) ? snap.auditLog.map(normalizeAuditEntry) : [];
+    if (this.activeActor) {
+      const matched = this.staffRoster.find((m) => m.id === this.activeActor.id && m.active !== false);
+      this.activeActor = matched
+        ? {
+            id: matched.id,
+            name: matched.name,
+            role: matched.role,
+            initials: matched.initials,
+            licenseNumber: matched.licenseNumber,
+            selectedAt: this.activeActor.selectedAt || Date.now(),
+          }
+        : null;
+    }
     this.revision = Number.isInteger(snap.revision) ? snap.revision : 0;
     this.snapshotCreatedAt = Number(snap.createdAt ?? 0);
     this.restoredAt = Number(snap.restoredAt ?? 0);
@@ -1407,13 +1589,18 @@ export class PharmacyVault {
   }
 
   recordAudit(event) {
-    this.auditLog.push({
+    this.auditLog.push(normalizeAuditEntry({
       ts: event.ts,
       deviceId: event.deviceId,
       type: event.type,
+      action: event.payload?.action ?? null,
       entityId: event.entityId ?? null,
-    });
-    if (this.auditLog.length > 1000) this.auditLog.splice(0, this.auditLog.length - 1000);
+      actorId: event.actor?.id ?? null,
+      actorName: event.actor?.name ?? null,
+      actorRole: event.actor?.role ?? null,
+      actorLicense: event.actor?.licenseNumber ?? null,
+      detail: event.payload?.detail ?? null,
+    }));
   }
 
   /**
@@ -1605,21 +1792,88 @@ export class PharmacyVault {
         }
         break;
       }
+      case 'staff.upsert': {
+        const member = normalizeStaffMember(p.member);
+        if (!member) break;
+        const idx = this.staffRoster.findIndex((item) => item.id === member.id);
+        if (idx >= 0) {
+          this.staffRoster[idx] = member;
+        } else {
+          this.staffRoster.push(member);
+        }
+        if (this.activeActor && this.activeActor.id === member.id) {
+          if (member.active === false) {
+            this.activeActor = null;
+          } else {
+            this.activeActor = {
+              id: member.id,
+              name: member.name,
+              role: member.role,
+              initials: member.initials,
+              licenseNumber: member.licenseNumber,
+              selectedAt: this.activeActor.selectedAt || Date.now(),
+            };
+          }
+        }
+        break;
+      }
+      case 'staff.deactivate': {
+        const targetId = cleanStr(event.entityId ?? p.id, 48);
+        const member = this.staffRoster.find((item) => item.id === targetId);
+        if (member) {
+          member.active = false;
+          member.updatedAt = Number(event.ts) || Date.now();
+        }
+        if (this.activeActor && this.activeActor.id === targetId) {
+          this.activeActor = null;
+        }
+        break;
+      }
+      case 'audit.access': {
+        // Already appended to this.auditLog by recordAudit(event) above.
+        break;
+      }
+      case 'comm.log': {
+        const entry = normalizeCommunicationEntry(p.entry);
+        if (entry && !this.communicationsLog.some((item) => item.id === entry.id)) {
+          this.communicationsLog.push(entry);
+        }
+        break;
+      }
       default:
         break;
     }
     return fromRemote;
   }
 
+  async flushPendingWrites() {
+    while (this._pendingWrites?.size > 0) {
+      await Promise.allSettled([...this._pendingWrites]);
+    }
+  }
+
   async appendEvent(type, entityId, payload) {
+    if (this.locked) throw new Error('vault-locked');
+    const pending = this._appendEventImpl(type, entityId, payload);
+    this._pendingWrites.add(pending);
+    try {
+      return await pending;
+    } finally {
+      this._pendingWrites.delete(pending);
+    }
+  }
+
+  async _appendEventImpl(type, entityId, payload) {
     if (this.locked) throw new Error('vault-locked');
     this.touchActivity();
     const ts = Math.max(Date.now(), (this._lastEventTs ?? 0) + 1);
     this._lastEventTs = ts;
     const id = randomHex(8);
-    const event = { id, ts, deviceId: this.deviceId, type, entityId, payload };
+    const actor = this.currentActorMeta();
+    const event = { id, ts, deviceId: this.deviceId, ...(actor ? { actor } : {}), type, entityId, payload };
     const relPath = `${monthKey(ts)}/${String(ts).padStart(15, '0')}_${this.deviceId}_${id}.enc`;
     const sealed = await this.crypto.sealEvent(this.vmk, this.meta.vaultId, event);
+    if (this.locked) throw new Error('vault-locked');
     this.setStatus('syncing');
     await this.adapter.writeEventFile(relPath, sealed);
     if (this.adapter?.kind === 'remote') this._remoteLastManifestSig = null;
@@ -2440,6 +2694,31 @@ export class PharmacyVault {
       }
       if (isObj(state.vaccination)) mergeVaccSnapshot(this.vaccination, state.vaccination);
       if (isObj(state.tools)) mergeToolsState(this.tools, state.tools);
+      const mergedStaff = new Map(this.staffRoster.map((m) => [m.id, m]));
+      for (const rawStaff of Array.isArray(state.staffRoster) ? state.staffRoster : []) {
+        const m = normalizeStaffMember(rawStaff);
+        if (!m) continue;
+        const prev = mergedStaff.get(m.id);
+        if (!prev || m.updatedAt >= prev.updatedAt) mergedStaff.set(m.id, m);
+      }
+      this.staffRoster = [...mergedStaff.values()];
+      const mergedComms = new Map(this.communicationsLog.map((c) => [c.id, c]));
+      for (const rawComm of Array.isArray(state.communicationsLog) ? state.communicationsLog : []) {
+        const c = normalizeCommunicationEntry(rawComm);
+        if (c && !mergedComms.has(c.id)) mergedComms.set(c.id, c);
+      }
+      this.communicationsLog = [...mergedComms.values()].sort((a, b) => a.ts - b.ts);
+      const auditSeen = new Set();
+      const mergedAudit = [];
+      for (const rawAudit of [...this.auditLog, ...(Array.isArray(state.auditLog) ? state.auditLog : [])]) {
+        const entry = normalizeAuditEntry(rawAudit);
+        const key = `${entry.ts}|${entry.deviceId}|${entry.type}|${entry.entityId ?? ''}`;
+        if (auditSeen.has(key)) continue;
+        auditSeen.add(key);
+        mergedAudit.push(entry);
+      }
+      mergedAudit.sort((a, b) => a.ts - b.ts);
+      this.auditLog = mergedAudit;
     } else {
       this.cases = new Map((state.cases ?? []).map((c) => [c.id, clone(c)]));
       this.followUps = new Map((state.followUps ?? []).map((f) => [f.id, clone(f)]));
@@ -2455,6 +2734,28 @@ export class PharmacyVault {
         : createDefaultVaccinationState();
       this.tools = normalizeToolsState(state.tools);
       this.ingestedSubmissions = new Set(Array.isArray(state.ingestedSubmissions) ? state.ingestedSubmissions : []);
+      this.staffRoster = Array.isArray(state.staffRoster)
+        ? state.staffRoster.map(normalizeStaffMember).filter(Boolean)
+        : [];
+      this.communicationsLog = Array.isArray(state.communicationsLog)
+        ? state.communicationsLog.map(normalizeCommunicationEntry).filter(Boolean)
+        : [];
+      this.auditLog = Array.isArray(state.auditLog)
+        ? state.auditLog.map(normalizeAuditEntry)
+        : [];
+    }
+    if (this.activeActor) {
+      const matched = this.staffRoster.find((m) => m.id === this.activeActor.id && m.active !== false);
+      this.activeActor = matched
+        ? {
+            id: matched.id,
+            name: matched.name,
+            role: matched.role,
+            initials: matched.initials,
+            licenseNumber: matched.licenseNumber,
+            selectedAt: this.activeActor.selectedAt || Date.now(),
+          }
+        : null;
     }
     this.revision = nextRevision;
     this.restoredAt = restoredAt;
@@ -2649,6 +2950,249 @@ export class PharmacyVault {
         reason: other.form?.answers?.reason ?? null,
       }));
     return { followUps, workflowSteps, metrics, aiBrief, aiBriefText, dkgJsonLd, localCopy, history };
+  }
+
+  currentActorMeta() {
+    if (!this.activeActor) return null;
+    return {
+      id: this.activeActor.id,
+      name: this.activeActor.name,
+      role: this.activeActor.role,
+      initials: this.activeActor.initials,
+      licenseNumber: this.activeActor.licenseNumber,
+    };
+  }
+
+  listStaffMembers({ includeInactive = false } = {}) {
+    return this.staffRoster
+      .filter((member) => includeInactive || member.active !== false)
+      .map(toPublicStaffMember);
+  }
+
+  requiresStaffSelection() {
+    return this.staffRoster.some((member) => member.active !== false) && !this.activeActor;
+  }
+
+  async upsertStaffMember({
+    id = '',
+    name,
+    role = 'pharmacist',
+    initials = '',
+    licenseNumber = '',
+    pin = null,
+    clearPin = false,
+    active = true,
+  } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const cleanName = cleanStr(name, 120);
+    if (!cleanName) throw new Error('staff-name-required');
+    const targetId = cleanStr(id, 48) || randomHex(8);
+    const existing = this.staffRoster.find((item) => item.id === targetId) ?? null;
+    const now = Date.now();
+
+    let pinFields = existing && !clearPin
+      ? {
+          pinHash: existing.pinHash || '',
+          pinSalt: existing.pinSalt || '',
+          pinIterations: existing.pinIterations || 0,
+        }
+      : { pinHash: '', pinSalt: '', pinIterations: 0 };
+
+    if (pin !== null && pin !== undefined && String(pin).trim() !== '') {
+      const cleanPin = String(pin).trim();
+      if (cleanPin.length < 4) throw new Error('staff-pin-too-short');
+      pinFields = await hashStaffPin(cleanPin);
+    }
+
+    const member = normalizeStaffMember({
+      id: targetId,
+      name: cleanName,
+      role,
+      initials,
+      licenseNumber,
+      ...pinFields,
+      active,
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+    });
+    if (!member) throw new Error('staff-invalid');
+    await this.appendEvent('staff.upsert', member.id, { member });
+    return toPublicStaffMember(member);
+  }
+
+  async deactivateStaffMember(id) {
+    if (this.locked) throw new Error('vault-locked');
+    const targetId = cleanStr(id, 48);
+    const existing = this.staffRoster.find((item) => item.id === targetId);
+    if (!existing) throw new Error('staff-not-found');
+    await this.appendEvent('staff.deactivate', targetId, { id: targetId });
+    return true;
+  }
+
+  async selectStaffMember(id, { pin = '' } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const targetId = cleanStr(id, 48);
+    const member = this.staffRoster.find((item) => item.id === targetId && item.active !== false);
+    if (!member) throw new Error('staff-not-found');
+    if (member.pinHash && member.pinSalt) {
+      const candidate = String(pin ?? '').trim();
+      if (!candidate) throw new Error('staff-pin-invalid');
+      const { pinHash } = await hashStaffPin(candidate, member.pinSalt, member.pinIterations || STAFF_PIN_ITERATIONS);
+      if (!timingSafeEqualStr(pinHash, member.pinHash)) {
+        throw new Error('staff-pin-invalid');
+      }
+    }
+    this.activeActor = {
+      id: member.id,
+      name: member.name,
+      role: member.role,
+      initials: member.initials,
+      licenseNumber: member.licenseNumber,
+      selectedAt: Date.now(),
+    };
+    await this.appendEvent('audit.access', member.id, {
+      action: 'staff.select',
+      detail: member.name,
+    });
+    return this.currentActorMeta();
+  }
+
+  clearActiveStaff() {
+    this.activeActor = null;
+  }
+
+  async recordAccess(action, entityId = null, detail = '') {
+    if (this.locked) throw new Error('vault-locked');
+    const cleanAction = cleanStr(action, 60) || 'access';
+    const cleanDetail = cleanStr(detail, 160);
+    await this.appendEvent('audit.access', entityId ? cleanStr(entityId, 80) : null, {
+      action: cleanAction,
+      detail: cleanDetail,
+    });
+    return true;
+  }
+
+  async recordCommunication({
+    caseId = null,
+    caseCode = null,
+    channel,
+    recipient,
+    legalBasis = '',
+    purpose = '',
+    depersonalized = true,
+    notes = '',
+  } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const actor = this.currentActorMeta();
+    const entry = normalizeCommunicationEntry({
+      id: randomHex(8),
+      ts: Date.now(),
+      caseId,
+      caseCode,
+      channel,
+      recipient,
+      legalBasis,
+      purpose,
+      depersonalized,
+      actorId: actor?.id ?? null,
+      actorName: actor?.name ?? null,
+      actorRole: actor?.role ?? null,
+      actorLicense: actor?.licenseNumber ?? null,
+      deviceId: this.deviceId,
+      notes,
+    });
+    if (!entry) throw new Error('communication-invalid');
+    await this.appendEvent('comm.log', entry.caseId, { entry });
+    return clone(entry);
+  }
+
+  exportAuditLogJson() {
+    return JSON.stringify(this.auditLog.map(normalizeAuditEntry), null, 2);
+  }
+
+  exportAuditLogCsv() {
+    const headers = [
+      'ts_iso',
+      'ts_ms',
+      'type',
+      'action',
+      'entity_id',
+      'actor_id',
+      'actor_name',
+      'actor_role',
+      'actor_license',
+      'device_id',
+      'detail',
+    ];
+    const rows = [headers.map(escapeCsvCell).join(',')];
+    for (const raw of this.auditLog) {
+      const entry = normalizeAuditEntry(raw);
+      const tsIso = entry.ts > 0 ? new Date(entry.ts).toISOString() : '';
+      rows.push([
+        tsIso,
+        entry.ts,
+        entry.type,
+        entry.action ?? '',
+        entry.entityId ?? '',
+        entry.actorId ?? '',
+        entry.actorName ?? '',
+        entry.actorRole ?? '',
+        entry.actorLicense ?? '',
+        entry.deviceId ?? '',
+        entry.detail ?? '',
+      ].map(escapeCsvCell).join(','));
+    }
+    return rows.join('\n');
+  }
+
+  exportCommunicationsRegisterJson() {
+    return JSON.stringify(this.communicationsLog.map(normalizeCommunicationEntry).filter(Boolean), null, 2);
+  }
+
+  exportCommunicationsRegisterCsv() {
+    const headers = [
+      'ts_iso',
+      'ts_ms',
+      'id',
+      'case_id',
+      'case_code',
+      'channel',
+      'recipient',
+      'legal_basis',
+      'purpose',
+      'depersonalized',
+      'actor_id',
+      'actor_name',
+      'actor_role',
+      'actor_license',
+      'device_id',
+      'notes',
+    ];
+    const rows = [headers.map(escapeCsvCell).join(',')];
+    for (const raw of this.communicationsLog) {
+      const entry = normalizeCommunicationEntry(raw);
+      if (!entry) continue;
+      const tsIso = entry.ts > 0 ? new Date(entry.ts).toISOString() : '';
+      rows.push([
+        tsIso,
+        entry.ts,
+        entry.id,
+        entry.caseId ?? '',
+        entry.caseCode ?? '',
+        entry.channel,
+        entry.recipient,
+        entry.legalBasis,
+        entry.purpose,
+        entry.depersonalized ? 'true' : 'false',
+        entry.actorId ?? '',
+        entry.actorName ?? '',
+        entry.actorRole ?? '',
+        entry.actorLicense ?? '',
+        entry.deviceId ?? '',
+        entry.notes,
+      ].map(escapeCsvCell).join(','));
+    }
+    return rows.join('\n');
   }
 
   /**

@@ -1040,14 +1040,15 @@ try {
   assert.doesNotMatch(apercuHtml, /data:image\//);
 
   // 6. Language selection works at Stage 0, locks/hides after leaving Stage 0, and translated controls
-  // (Dicter, Ajouter une photo, Précisions complémentaires, targeted AI questions) load cleanly in target language.
+  // (Ajouter une photo, Précisions complémentaires, targeted AI questions) load cleanly in target language
+  // while voice dictation remains removed.
   const localeCtx = await openContext({ width: 390, height: 844 });
   const localePage = await localeCtx.newPage();
   await localePage.goto(`${origin}/formulaire?lang=fr`);
   await localePage.locator('#public-reason').waitFor({ state: 'visible' });
   await localePage.locator('#lang').selectOption('zh-Hans');
   await localePage.waitForFunction(() => document.documentElement.lang === 'zh-Hans');
-  assert.equal((await localePage.locator('#intake-dictate-label').innerText()).trim(), '语音输入');
+  assert.equal(await localePage.locator('#intake-dictate-btn').count(), 0);
   assert.equal((await localePage.locator('#intake-photo-label-text').innerText()).trim(), '添加照片');
   await localePage.locator('#public-reason').fill('喉咙痛和发烧2天');
   const payloadCountBefore = aiPayloads.length;
@@ -1068,13 +1069,13 @@ try {
     .find((entry) => entry?.locale === 'zh-Hans' && entry?.category);
   assert.ok(zhPayload, 'expected an AI question request in Simplified Chinese');
 
-  // Verify Vietnamese also switches cleanly at Stage 0 and produces Vietnamese Stage 1 Q&A + Dicter/Photo.
+  // Verify Vietnamese also switches cleanly at Stage 0 and produces Vietnamese Stage 1 Q&A + Photo.
   const viPage = await localeCtx.newPage();
   await viPage.goto(`${origin}/formulaire?lang=fr`);
   await viPage.locator('#public-reason').waitFor({ state: 'visible' });
   await viPage.locator('#lang').selectOption('vi');
   await viPage.waitForFunction(() => document.documentElement.lang === 'vi');
-  assert.equal((await viPage.locator('#intake-dictate-label').innerText()).trim(), 'Đọc chính tả');
+  assert.equal(await viPage.locator('#intake-dictate-btn').count(), 0);
   assert.equal((await viPage.locator('#intake-photo-label-text').innerText()).trim(), 'Thêm ảnh');
   await viPage.locator('#public-reason').fill('Đau họng và sốt 2 ngày');
   await viPage.locator('#stage-next').click();
@@ -1085,59 +1086,6 @@ try {
   assert.doesNotMatch(viQuestions, /Avez-vous|Depuis quand|Quelle est|Êtes-vous|Difficulté à respirer/);
   assert.equal((await viPage.locator('#intake-classic-symptoms-summary').innerText()).trim(), 'Chi tiết bổ sung (không bắt buộc)');
   await localeCtx.close();
-
-  // 6c. Voice dictation works across all 8 languages and falls back across BCP-47 tags on language-not-supported.
-  const speechCtx = await openContext({ width: 390, height: 844 });
-  const speechPage = await speechCtx.newPage();
-  await speechPage.addInitScript(() => {
-    window.__speechCalls = [];
-    window.SpeechRecognition = class MockSpeechRecognition {
-      constructor() {
-        this.lang = '';
-        this.onresult = null;
-        this.onerror = null;
-        this.onend = null;
-      }
-      start() {
-        window.__speechCalls.push(this.lang);
-        if (this.lang === 'zh-CN') {
-          queueMicrotask(() => this.onerror?.({ error: 'language-not-supported' }));
-          return;
-        }
-        queueMicrotask(() => {
-          const sampleByLang = {
-            'vi-VN': 'đau đầu nhẹ',
-            'cmn-Hans-CN': '喉咙痛',
-            'es-ES': 'dolor de cabeza',
-            'el-GR': 'πονόλαιμος',
-          };
-          const text = sampleByLang[this.lang] || 'symptom';
-          this.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: text } }] });
-          this.onend?.();
-        });
-      }
-      stop() { this.onend?.(); }
-      abort() {}
-    };
-  });
-  for (const [loc, expectedLangs, expectedText] of [
-    ['vi', ['vi-VN'], 'đau đầu nhẹ'],
-    ['zh-Hans', ['zh-CN', 'cmn-Hans-CN'], '喉咙痛'],
-    ['es', ['es-ES'], 'dolor de cabeza'],
-    ['el', ['el-GR'], 'πονόλαιμος'],
-  ]) {
-    await speechPage.goto(`${origin}/formulaire?lang=${loc}`);
-    await speechPage.locator('#intake-dictate-btn').waitFor({ state: 'visible' });
-    await speechPage.evaluate(() => { window.__speechCalls = []; });
-    await speechPage.locator('#intake-dictate-btn').click();
-    await speechPage.waitForFunction(
-      (needle) => (document.getElementById('public-reason')?.value ?? '').includes(needle),
-      expectedText,
-    );
-    const calls = await speechPage.evaluate(() => window.__speechCalls);
-    assert.deepEqual(calls, expectedLangs, `expected SpeechRecognition tags for ${loc}`);
-  }
-  await speechCtx.close();
 
   // 6b. Selecting Spanish on Stage 0 localizes every stage, AI Q&A, extra details & receipt with zero French leaks.
   const esCtx = await openContext({ width: 390, height: 844 });

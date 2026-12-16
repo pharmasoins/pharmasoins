@@ -22,6 +22,7 @@ const RELAY_BROWSER_MODULE = fileURLToPath(new URL('../clinical/shared/relay-bro
 // Pure RAMQ format/derive helpers, imported by the public intake page. No clinical data, no network.
 const RAMQ_MODULE = fileURLToPath(new URL('../clinical/shared/ramq.mjs', import.meta.url));
 const INPUT_FORMAT_MODULE = fileURLToPath(new URL('../clinical/shared/input-format.mjs', import.meta.url));
+const PRIVACY_PIPELINE_MODULE = fileURLToPath(new URL('../clinical/shared/privacy-pipeline.mjs', import.meta.url));
 const CLINICAL_METRICS_MODULE = fileURLToPath(new URL('../clinical/shared/clinical-metrics.mjs', import.meta.url));
 const CONSULTATION_PUBLIC = fileURLToPath(new URL('../clinical/public/consultation/', import.meta.url));
 const STAFF_PAGE = fileURLToPath(new URL('../site/equipe.html', import.meta.url));
@@ -790,6 +791,7 @@ export function createRelayApp({ config, store = null, now = () => Date.now(), l
   app.get('/relay/v1/relay-browser.js', (_req, res) => page(res, RELAY_BROWSER_MODULE, 'text/javascript'));
   app.get('/relay/v1/ramq.js', (_req, res) => page(res, RAMQ_MODULE, 'text/javascript'));
   app.get('/relay/v1/input-format.js', (_req, res) => page(res, INPUT_FORMAT_MODULE, 'text/javascript'));
+  app.get('/relay/v1/privacy-pipeline.js', (_req, res) => page(res, PRIVACY_PIPELINE_MODULE, 'text/javascript'));
   app.get('/relay/v1/clinical-metrics.js', (_req, res) => page(res, CLINICAL_METRICS_MODULE, 'text/javascript'));
   app.get('/consultation/assets/consultation.css', (_req, res) => page(res, `${CONSULTATION_PUBLIC}consultation.css`, 'text/css'));
   app.get('/consultation/assets/staff.js', (_req, res) => page(res, `${CONSULTATION_PUBLIC}staff.js`, 'text/javascript'));

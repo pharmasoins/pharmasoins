@@ -11,6 +11,7 @@ const SHARED = {
   '/relay/v1/relay-browser.js': '../clinical/shared/relay-browser.mjs',
   '/relay/v1/ramq.js': '../clinical/shared/ramq.mjs',
   '/relay/v1/input-format.js': '../clinical/shared/input-format.mjs',
+  '/relay/v1/privacy-pipeline.js': '../clinical/shared/privacy-pipeline.mjs',
   '/relay/v1/clinical-metrics.js': '../clinical/shared/clinical-metrics.mjs',
 };
 const TYPES = {

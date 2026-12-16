@@ -149,26 +149,36 @@ Loi 25 (art. 17) exige que toute communication de renseignements personnels hors
 mesures de protection et le risque résiduel soient pris en compte. Les cases vides restent
 **non résolues** ; ce tableau n’est ni une autorisation, ni une certification.
 
-Statut par défaut du projet : la voie infonuagique principale d’IA est `bedrock-canada` (AWS Bedrock,
-épinglé à `ca-central-1` Montréal avec profils `ca.*` `ca-central-1` / `ca-west-1` Calgary, rétention zéro
-`mode = none`, journalisation désactivée et AWS HIPAA BAA) avec repli automatique canadien vers
-`vertex-montreal` (Google Cloud Vertex AI Montréal, `northamerica-northeast1`, sans état, sans outils,
-sans *grounding*, sans mise en cache et sans entraînement). Les anciens fournisseurs non évalués
-(OpenCode Go, points de terminaison grand public DeepSeek/Zen, Groq, Z.ai, OpenRouter, Gemini/OpenAI/
-Anthropic grand public) ont été retirés du code et de la configuration.
+Statut par défaut du projet : la voie infonuagique principale d’IA est `bedrock-canada` (AWS Bedrock
+épinglé à `ca-central-1` Montréal, avec deux modes : **mode strict Montréal uniquement**
+`BEDROCK_STRICT_MONTREAL=true` sur modèles directs `ca-central-1`, ou **profils `ca.*`** routés entre
+`ca-central-1` Montréal et `ca-west-1` Calgary, rétention zéro `mode = none`, journalisation désactivée
+et AWS HIPAA BAA) avec repli automatique canadien vers `vertex-montreal` (Google Cloud Vertex AI
+Montréal, `northamerica-northeast1`, sans état, sans outils, sans *grounding*, sans mise en cache et
+sans entraînement). Les anciens fournisseurs non évalués ont été retirés du code et de la configuration.
 
-Deux couches de minimisation précèdent toute inférence : séparation locale des identifiants (nom,
-RAMQ, date de naissance, coordonnées et adresse restent sur l’appareil ; l’âge est réduit à une bande
-de 5 ans) puis pare-feu de sortie par expressions régulières et correspondance littérale. L’analyse
-**vision (captures d’écran) demeure désactivée** : les images ne sont pas nettoyées au-delà des
-métadonnées EXIF (réencodage canvas côté appareil).
+Deux couches de minimisation technique précèdent toute inférence (plus filtrage côté navigateur avant
+`/api/ai/questions` via `/relay/v1/privacy-pipeline.js` ; dictée vocale navigateur désactivée) :
+séparation locale des identifiants (nom, RAMQ, date de naissance, coordonnées et adresse restent sur
+l’appareil ; l’âge est réduit à une bande de 5 ans) puis pare-feu de sortie par expressions régulières,
+correspondance littérale et heuristique contextuelle. Cette minimisation technique ne constitue pas une
+anonymisation juridique au sens de la Loi 25 ou de la LRSSS. L’analyse **vision (captures d’écran)
+demeure désactivée** : les images ne sont pas nettoyées au-delà des métadonnées EXIF.
 
-Comme le traitement par défaut demeure au Canada (Montréal), il ne déclenche pas à lui seul une
-communication hors Québec au sens de l’art. 17 de la Loi 25 ; l’analyse art. 17 reste requise si une
-pharmacie pointe vers un point de terminaison situé hors Québec/Canada. Le point de terminaison
-**auto-hébergé optionnel** (`self-hosted-openai` : Ollama, vLLM ou llama.cpp, appel direct du
-navigateur avec `OLLAMA_ORIGINS=https://pharmasoins.ca`) reste sur l’infrastructure de la pharmacie et
-relève de ses propres obligations Loi 25 / LRSSS (EFVP), sans transfert vers Pharmasoins.
+**Important (art. 17 Loi 25 / art. 78 LRSSS) :** lorsque les profils `ca.*` d’AWS Bedrock Canada
+routent vers `ca-west-1` (Calgary, Alberta), ce traitement a lieu **hors Québec** et exige une EFVP et
+un encadrement contractuel documentés avant utilisation avec de vrais patients (voir
+[`docs/efvp-art106-art78-modele.md`](efvp-art106-art78-modele.md)). L’activation de
+`BEDROCK_STRICT_MONTREAL=true` (Montréal uniquement), d’un serveur local **auto-hébergé**
+(`self-hosted-openai` : Ollama, vLLM ou llama.cpp, appel direct avec `OLLAMA_ORIGINS=https://pharmasoins.ca`)
+ou la désactivation de l’IA externe évite tout traitement hors Québec ; en mode auto-hébergé, la
+pharmacie assume ses propres obligations Loi 25 / LRSSS (EFVP), y compris son registre local du
+personnel (NIP PBKDF2), son journal d’audit non tronqué et son registre art. 265 LRSSS.
+
+Modèles et guides complémentaires :
+- [`docs/contrat-art77-modele.md`](contrat-art77-modele.md) (mandat fournisseur art. 77 LRSSS / art. 18.3 Loi 25)
+- [`docs/efvp-art106-art78-modele.md`](efvp-art106-art78-modele.md) (EFVP art. 106 et transfert hors Québec art. 78 LRSSS)
+- [`docs/registre-pst-art107-modele.md`](registre-pst-art107-modele.md) (registre PST art. 107 et journal art. 265 LRSSS)
 
 | Fournisseur (`provider`) | Juridiction / traitement | Garantie ZDR (*zero data retention*) | Usage prévu | Vision | Risque résiduel documenté |
 | --- | --- | --- | --- | --- | --- |

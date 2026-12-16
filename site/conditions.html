@@ -24,7 +24,7 @@
   </header>
   <main id='main' class='wrap'>
     <h1 id='terms-title' tabindex='-1'>Conditions de participation des pharmacies</h1>
-    <p class='note'><strong>Version en vigueur : <code>2026-12-04-v1</code> · Statut : Active · Contact : <!--email_off-->info@pharmasoins.ca<!--/email_off--></strong></p>
+    <p class='note'><strong>Version en vigueur : <code>2026-12-04-v1</code> · Statut : Active · Contact : <!--email_off-->confidentialite@pharmasoins.ca<!--/email_off--></strong></p>
 
     <section aria-labelledby='nature'>
       <h2 id='nature'>1. Nature et limites du service</h2>
@@ -58,15 +58,19 @@
       <h2 id='privacy'>4. Confidentialité et rôles</h2>
       <p>La pharmacie demeure responsable de ses dossiers patients locaux, de ses sauvegardes (automatiques ou manuelles) et de ses décisions cliniques. La plateforme n’héberge aucune base centrale des dossiers patients, mots de passe ou sessions locales du dossier partagé de la pharmacie.</p>
       <p>Une assistance par intelligence artificielle (IA) peut faciliter certaines étapes du parcours :
-        pour le patient, en générant des questions cliniques ciblées pendant la saisie du formulaire; pour
-        l’équipe de la pharmacie ou du laboratoire, en préparant, structurant et traduisant les résumés
-        cliniques vers la langue du tableau de bord. Seuls des éléments cliniques dé-identifiés (motif de
-        consultation, symptômes, réponses structurées) peuvent être transmis à l’IA. Les renseignements
-        personnels identifiants — nom complet, numéro RAMQ, date de naissance, numéro de téléphone, adresse
-        courriel et adresse domiciliaire — ne doivent jamais entrer dans l’IA. L’assistance par IA suit donc
-        un flux sans renseignement personnel identifiant (zéro PII) : aucune donnée identifiante n’est
-        transmise ni conservée pour l’IA. L’IA ne sert jamais à poser un diagnostic : le pharmacien conserve
-        l’entière responsabilité clinique.</p>
+        pour le patient, en générant des questions cliniques ciblées pendant la saisie du formulaire
+        (après filtrage local préalable dans le navigateur) ; pour l’équipe de la pharmacie, en aidant
+        à documenter, structurer et traduire les résumés cliniques vers la langue du tableau de bord.
+        La dictée vocale par navigateur est désactivée. Des filtres techniques retirent les identifiants
+        directs (nom complet, numéro RAMQ, date de naissance remplacée par une tranche de 5 ans,
+        téléphone, courriel, adresse) avant l’envoi ; toutefois, cette minimisation technique ne constitue
+        pas une anonymisation juridique au sens de la Loi 25 ou de la LRSSS, et le pharmacien demeure
+        tenu de vérifier les champs de texte libre avant toute inférence externe. Lorsque les profils
+        <code>ca.*</code> d’AWS Bedrock Canada basculent vers Calgary (<code>ca-west-1</code>), ce
+        traitement hors Québec requiert une EFVP conforme à l’art. 17 de la Loi 25 / art. 78 de la LRSSS
+        à moins d’utiliser le mode strict Montréal (<code>ca-central-1</code>) ou un serveur local
+        auto-hébergé. L’IA ne pose aucun diagnostic : les règles locales verrouillent le triage et le
+        pharmacien conserve l’entière responsabilité clinique.</p>
       <p>Le dossier local partagé de la pharmacie — chiffré, utilisé sans déploiement lourd et contrôlé par la
         pharmacie — ne conserve aucune donnée de santé de patient sur les serveurs centraux de la plateforme.</p>
       <p>Les renseignements d’inscription et les métadonnées opérationnelles sont traités par la plateforme et
@@ -108,6 +112,6 @@
     </section>
     <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/documents.html">Documents</a><a href="/faq.html">FAQ</a><a href="/commentaires.html?from=conditions">Commentaires</a><a href="/documents.html#confidentialite">Confidentialité</a><a href="/conditions.html">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
   </main>
-  <script type="module" src="/site-lang.js?v=20261214-horaire1"></script>
+  <script type="module" src="/site-lang.js?v=20261216-audit1"></script>
 </body>
 </html>

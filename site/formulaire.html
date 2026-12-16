@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
   <meta name="referrer" content="no-referrer">
   <title>Demande de consultation — Pharmasoins</title>
-  <link rel="stylesheet" href="/intake.css?v=20261216-ios1">
-  <link rel="modulepreload" href="/intake.js?v=20261216-ios1">
+  <link rel="stylesheet" href="/intake.css?v=20261216-audit1">
+  <link rel="modulepreload" href="/intake.js?v=20261216-audit1">
   <link rel="modulepreload" href="/relay/v1/central/handoff-definition.js">
   <script src="/theme.js?v=20261208-a11y"></script>
   <meta name="description" content="Formulaire de consultation Pharmasoins : choisissez votre pharmacie, décrivez votre besoin et transmettez votre demande de façon sécurisée.">
@@ -131,16 +131,11 @@
             <div id="intake-category-cards" class="category-cards" role="radiogroup" aria-label="Catégorie de consultation"></div>
             <div id="clinixio-reason-slot"></div>
             <div class="intake-assist-bar">
-              <button type="button" id="intake-dictate-btn" class="secondary intake-assist-btn" aria-pressed="false">
-                <svg class="assist-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-                <span id="intake-dictate-label" data-i18n="dictateBtn">Dicter</span>
-              </button>
               <label class="button secondary intake-photo-label intake-assist-btn" for="intake-photo-input">
                 <svg class="assist-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <span id="intake-photo-label-text" data-i18n="addPhotoBtn">Ajouter une photo</span>
                 <input id="intake-photo-input" class="sr-only" type="file" accept="image/*">
               </label>
-              <span id="intake-dictate-status" class="small muted" role="status" aria-live="polite"></span>
             </div>
             <div id="intake-photo-preview-wrap" class="intake-photo-preview" hidden>
               <img id="intake-photo-thumb" class="intake-photo-thumb" alt="Aperçu de la photo jointe">
@@ -387,7 +382,7 @@
     </dialog>
     <dialog id="phone-handoff-dialog" class="intake-confirm-dialog phone-handoff-dialog" aria-labelledby="phone-handoff-title" aria-describedby="phone-handoff-desc">
       <p id="phone-handoff-title" class="confirm-dialog-title">Continuer sur votre téléphone</p>
-      <p id="phone-handoff-desc" class="confirm-dialog-body">Scannez ce code QR avec l’appareil photo de votre téléphone pour ouvrir ce formulaire et utiliser la dictée vocale ou l’appareil photo.</p>
+      <p id="phone-handoff-desc" class="confirm-dialog-body">Scannez ce code QR avec l’appareil photo de votre téléphone pour ouvrir ce formulaire et utiliser votre appareil photo.</p>
       <div class="phone-handoff-qr-wrap">
         <canvas id="phone-handoff-qr" class="phone-handoff-qr" role="img" aria-label="Code QR pour ouvrir le formulaire sur votre téléphone"></canvas>
       </div>
@@ -399,6 +394,6 @@
       </div>
     </dialog>
   </main>
-  <script type="module" src="/intake.js?v=20261216-ios1"></script>
+  <script type="module" src="/intake.js?v=20261216-audit1"></script>
 </body>
 </html>

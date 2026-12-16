@@ -13,6 +13,7 @@ import { deriveRamq } from '/relay/v1/ramq.js';
 import { parseWeightInput, parseHeightInput, formatWeightDual, formatHeightDual } from '/relay/v1/clinical-metrics.js';
 import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/input-format.js?v=20261216-ios1';
 import { enhanceDateInput } from '/date-input.js?v=20261216-ios1';
+import { stripIdentifiersForInference, scrubOutboundText } from '/relay/v1/privacy-pipeline.js?v=20261216-audit1';
 import { handoffCopy } from '/consultation-handoff-copy.js';
 import { bindHandoff, closedHandoff, drawHandoff, handoffFetch } from '/consultation-handoff.js';
 import { clearDraft, readContact, readDraft, saveDraft, saveLocalHandoff } from '/consultation-local.js';
@@ -893,12 +894,6 @@ for (const [locale, copy] of Object.entries(RECEIPT_UX)) Object.assign(STATIC[lo
 const FORM_CHROME_UX = {
   fr: {
     brandSub: 'Pharmacie · Québec', navPatient: 'Patient', navMyRequests: 'Mes demandes', navHome: 'Accueil',
-    dictateBtn: 'Dicter', dictateStop: 'Arrêter', dictateListening: 'Écoute en cours…',
-    dictateStopped: 'Dictée interrompue.', dictateUnsupported: 'La dictée vocale n’est pas disponible sur ce navigateur.',
-    dictatePermissionDenied: 'Autorisation du microphone refusée. Vérifiez les réglages du navigateur.',
-    dictateNoSpeech: 'Aucune voix détectée. Parlez plus près du microphone et réessayez.',
-    dictateNoMic: 'Aucun microphone détecté sur cet appareil.',
-    dictateLangUnsupported: 'La dictée vocale n’est pas offerte dans cette langue sur ce navigateur.',
     addPhotoBtn: 'Ajouter une photo', photoPrivacyNote: 'Photo transmise uniquement au pharmacien — jamais envoyée à l’IA.',
     removePhotoBtn: 'Retirer la photo', photoError: 'Impossible de joindre cette image. Choisissez une photo plus petite.',
     photoPreviewAlt: 'Aperçu de la photo jointe', photoSizeUnit: 'Ko', datePlaceholder: 'AAAA-MM-JJ',
@@ -909,7 +904,7 @@ const FORM_CHROME_UX = {
     addressStubHint: 'Saisie libre de l’adresse (autocomplétion Google Places inactive en aperçu local).',
     phoneHandoffBtn: 'Continuer sur mon téléphone',
     phoneHandoffTitle: 'Continuer sur votre téléphone',
-    phoneHandoffDesc: 'Scannez ce code QR avec l’appareil photo de votre téléphone pour ouvrir ce formulaire et utiliser la dictée vocale ou l’appareil photo.',
+    phoneHandoffDesc: 'Scannez ce code QR avec l’appareil photo de votre téléphone pour ouvrir ce formulaire et utiliser votre appareil photo.',
     phoneHandoffQrAlt: 'Code QR pour ouvrir le formulaire sur votre téléphone',
     phoneHandoffNote: 'Aucun renseignement personnel n’est inclus dans ce code QR.',
     phoneHandoffCopy: 'Copier le lien',
@@ -919,12 +914,6 @@ const FORM_CHROME_UX = {
   },
   en: {
     brandSub: 'Pharmacy · Quebec', navPatient: 'Patient', navMyRequests: 'My requests', navHome: 'Home',
-    dictateBtn: 'Dictate', dictateStop: 'Stop', dictateListening: 'Listening…',
-    dictateStopped: 'Dictation stopped.', dictateUnsupported: 'Voice dictation is not supported on this browser.',
-    dictatePermissionDenied: 'Microphone permission was denied. Check your browser settings.',
-    dictateNoSpeech: 'No speech detected. Speak closer to your microphone and try again.',
-    dictateNoMic: 'No microphone was detected on this device.',
-    dictateLangUnsupported: 'Voice dictation is not available in this language on this browser.',
     addPhotoBtn: 'Add photo', photoPrivacyNote: 'Photo shared with your pharmacist only — never sent to AI.',
     removePhotoBtn: 'Remove photo', photoError: 'Could not attach image. Please choose a smaller JPEG or PNG.',
     photoPreviewAlt: 'Attached photo preview', photoSizeUnit: 'KB', datePlaceholder: 'YYYY-MM-DD',
@@ -935,7 +924,7 @@ const FORM_CHROME_UX = {
     addressStubHint: 'Enter your address manually (Google Places autocomplete inactive in local preview).',
     phoneHandoffBtn: 'Continue on my phone',
     phoneHandoffTitle: 'Continue on your phone',
-    phoneHandoffDesc: 'Scan this QR code with your phone camera to open this form and use voice dictation or your camera.',
+    phoneHandoffDesc: 'Scan this QR code with your phone camera to open this form and use your camera.',
     phoneHandoffQrAlt: 'QR code to open this form on your phone',
     phoneHandoffNote: 'No personal information is included in this QR code.',
     phoneHandoffCopy: 'Copy link',
@@ -945,12 +934,6 @@ const FORM_CHROME_UX = {
   },
   vi: {
     brandSub: 'Nhà thuốc · Québec', navPatient: 'Bệnh nhân', navMyRequests: 'Yêu cầu của tôi', navHome: 'Trang chủ',
-    dictateBtn: 'Đọc chính tả', dictateStop: 'Dừng', dictateListening: 'Đang nghe…',
-    dictateStopped: 'Đã dừng đọc chính tả.', dictateUnsupported: 'Trình duyệt này không hỗ trợ nhập bằng giọng nói.',
-    dictatePermissionDenied: 'Quyền micro bị từ chối. Hãy kiểm tra cài đặt trình duyệt.',
-    dictateNoSpeech: 'Không phát hiện giọng nói. Hãy nói gần micro hơn và thử lại.',
-    dictateNoMic: 'Không tìm thấy micro trên thiết bị này.',
-    dictateLangUnsupported: 'Trình duyệt này không hỗ trợ đọc chính tả cho ngôn ngữ này.',
     addPhotoBtn: 'Thêm ảnh', photoPrivacyNote: 'Ảnh chỉ gửi cho dược sĩ — không bao giờ gửi cho AI.',
     removePhotoBtn: 'Xóa ảnh', photoError: 'Không thể đính kèm ảnh. Hãy chọn ảnh JPEG hoặc PNG nhỏ hơn.',
     photoPreviewAlt: 'Xem trước ảnh đã đính kèm', photoSizeUnit: 'KB', datePlaceholder: 'YYYY-MM-DD',
@@ -961,7 +944,7 @@ const FORM_CHROME_UX = {
     addressStubHint: 'Nhập địa chỉ thủ công (gợi ý Google Places không hoạt động ở chế độ xem trước cục bộ).',
     phoneHandoffBtn: 'Tiếp tục trên điện thoại',
     phoneHandoffTitle: 'Tiếp tục trên điện thoại của bạn',
-    phoneHandoffDesc: 'Quét mã QR này bằng camera điện thoại để mở biểu mẫu này và dùng đọc chính tả hoặc camera.',
+    phoneHandoffDesc: 'Quét mã QR này bằng camera điện thoại để mở biểu mẫu này và dùng camera.',
     phoneHandoffQrAlt: 'Mã QR để mở biểu mẫu này trên điện thoại của bạn',
     phoneHandoffNote: 'Mã QR này không chứa bất kỳ thông tin cá nhân nào.',
     phoneHandoffCopy: 'Sao chép liên kết',
@@ -971,12 +954,6 @@ const FORM_CHROME_UX = {
   },
   es: {
     brandSub: 'Farmacia · Québec', navPatient: 'Paciente', navMyRequests: 'Mis solicitudes', navHome: 'Inicio',
-    dictateBtn: 'Dictar', dictateStop: 'Detener', dictateListening: 'Escuchando…',
-    dictateStopped: 'Dictado interrumpido.', dictateUnsupported: 'El dictado por voz no está disponible en este navegador.',
-    dictatePermissionDenied: 'Se denegó el permiso del micrófono. Revise los ajustes del navegador.',
-    dictateNoSpeech: 'No se detectó voz. Hable más cerca del micrófono e inténtelo de nuevo.',
-    dictateNoMic: 'No se detectó ningún micrófono en este dispositivo.',
-    dictateLangUnsupported: 'El dictado por voz no está disponible para este idioma en este navegador.',
     addPhotoBtn: 'Añadir foto', photoPrivacyNote: 'Foto enviada solo al farmacéutico — nunca se envía a la IA.',
     removePhotoBtn: 'Quitar foto', photoError: 'No se pudo adjuntar la imagen. Elija una foto más pequeña.',
     photoPreviewAlt: 'Vista previa de la foto adjunta', photoSizeUnit: 'KB', datePlaceholder: 'AAAA-MM-JJ',
@@ -987,7 +964,7 @@ const FORM_CHROME_UX = {
     addressStubHint: 'Escriba su dirección manualmente (autocompletado desactivado en vista local).',
     phoneHandoffBtn: 'Continuar en mi teléfono',
     phoneHandoffTitle: 'Continuar en su teléfono',
-    phoneHandoffDesc: 'Escanee este código QR con la cámara de su teléfono para abrir este formulario y usar el dictado por voz o la cámara.',
+    phoneHandoffDesc: 'Escanee este código QR con la cámara de su teléfono para abrir este formulario y usar la cámara.',
     phoneHandoffQrAlt: 'Código QR para abrir este formulario en su teléfono',
     phoneHandoffNote: 'No se incluye ninguna información personal en este código QR.',
     phoneHandoffCopy: 'Copiar enlace',
@@ -997,12 +974,6 @@ const FORM_CHROME_UX = {
   },
   el: {
     brandSub: 'Φαρμακείο · Κεμπέκ', navPatient: 'Ασθενής', navMyRequests: 'Τα αιτήματά μου', navHome: 'Αρχική',
-    dictateBtn: 'Υπαγόρευση', dictateStop: 'Διακοπή', dictateListening: 'Ακρόαση…',
-    dictateStopped: 'Η υπαγόρευση διακόπηκε.', dictateUnsupported: 'Η φωνητική υπαγόρευση δεν υποστηρίζεται σε αυτό το πρόγραμμα περιήγησης.',
-    dictatePermissionDenied: 'Απορρίφθηκε η άδεια μικροφώνου. Ελέγξτε τις ρυθμίσεις του προγράμματος περιήγησης.',
-    dictateNoSpeech: 'Δεν εντοπίστηκε ομιλία. Μιλήστε πιο κοντά στο μικρόφωνο και δοκιμάστε ξανά.',
-    dictateNoMic: 'Δεν εντοπίστηκε μικρόφωνο σε αυτή τη συσκευή.',
-    dictateLangUnsupported: 'Η φωνητική υπαγόρευση δεν είναι διαθέσιμη για αυτή τη γλώσσα σε αυτό το πρόγραμμα περιήγησης.',
     addPhotoBtn: 'Προσθήκη φωτογραφίας', photoPrivacyNote: 'Η φωτογραφία αποστέλλεται μόνο στον φαρμακοποιό — ποτέ στην ΤΝ.',
     removePhotoBtn: 'Αφαίρεση φωτογραφίας', photoError: 'Δεν ήταν δυνατή η επισύναψη. Επιλέξτε μικρότερη εικόνα.',
     photoPreviewAlt: 'Προεπισκόπηση συνημμένης φωτογραφίας', photoSizeUnit: 'KB', datePlaceholder: 'YYYY-MM-DD',
@@ -1013,7 +984,7 @@ const FORM_CHROME_UX = {
     addressStubHint: 'Εισαγάγετε τη διεύθυνση χειροκίνητα (η αυτόματη συμπλήρωση είναι ανενεργή τοπικά).',
     phoneHandoffBtn: 'Συνέχεια στο τηλέφωνό μου',
     phoneHandoffTitle: 'Συνέχεια στο τηλέφωνό σας',
-    phoneHandoffDesc: 'Σαρώστε αυτόν τον κωδικό QR με την κάμερα του τηλεφώνου σας για να ανοίξετε τη φόρμα και να χρησιμοποιήσετε φωνητική υπαγόρευση ή την κάμερα.',
+    phoneHandoffDesc: 'Σαρώστε αυτόν τον κωδικό QR με την κάμερα του τηλεφώνου σας για να ανοίξετε τη φόρμα και να χρησιμοποιήσετε την κάμερα.',
     phoneHandoffQrAlt: 'Κωδικός QR για άνοιγμα αυτής της φόρμας στο τηλέφωνό σας',
     phoneHandoffNote: 'Δεν περιλαμβάνεται καμία προσωπική πληροφορία σε αυτόν τον κωδικό QR.',
     phoneHandoffCopy: 'Αντιγραφή συνδέσμου',
@@ -1023,12 +994,6 @@ const FORM_CHROME_UX = {
   },
   it: {
     brandSub: 'Farmacia · Québec', navPatient: 'Paziente', navMyRequests: 'Le mie richieste', navHome: 'Home',
-    dictateBtn: 'Dettare', dictateStop: 'Ferma', dictateListening: 'Ascolto in corso…',
-    dictateStopped: 'Dettatura interrotta.', dictateUnsupported: 'La dettatura vocale non è disponibile su questo browser.',
-    dictatePermissionDenied: 'Autorizzazione al microfono negata. Controlli le impostazioni del browser.',
-    dictateNoSpeech: 'Nessuna voce rilevata. Parli più vicino al microfono e riprovi.',
-    dictateNoMic: 'Nessun microfono rilevato su questo dispositivo.',
-    dictateLangUnsupported: 'La dettatura vocale non è disponibile per questa lingua in questo browser.',
     addPhotoBtn: 'Aggiungi foto', photoPrivacyNote: 'Foto inviata solo al farmacista — mai all’IA.',
     removePhotoBtn: 'Rimuovi foto', photoError: 'Impossibile allegare l’immagine. Scelga un file più piccolo.',
     photoPreviewAlt: 'Anteprima della foto allegata', photoSizeUnit: 'KB', datePlaceholder: 'AAAA-MM-JJ',
@@ -1039,7 +1004,7 @@ const FORM_CHROME_UX = {
     addressStubHint: 'Inserisca l’indirizzo manualmente (autocompletamento non attivo in anteprima locale).',
     phoneHandoffBtn: 'Continua sul mio telefono',
     phoneHandoffTitle: 'Continua sul tuo telefono',
-    phoneHandoffDesc: 'Inquadra questo codice QR con la fotocamera del telefono per aprire il modulo e usare la dettatura vocale o la fotocamera.',
+    phoneHandoffDesc: 'Inquadra questo codice QR con la fotocamera del telefono per aprire il modulo e usare la fotocamera.',
     phoneHandoffQrAlt: 'Codice QR per aprire questo modulo sul telefono',
     phoneHandoffNote: 'Questo codice QR non contiene alcuna informazione personale.',
     phoneHandoffCopy: 'Copia link',
@@ -1049,12 +1014,6 @@ const FORM_CHROME_UX = {
   },
   'zh-Hans': {
     brandSub: '药房 · 魁北克', navPatient: '患者', navMyRequests: '我的请求', navHome: '首页',
-    dictateBtn: '语音输入', dictateStop: '停止', dictateListening: '正在聆听…',
-    dictateStopped: '语音输入已停止。', dictateUnsupported: '此浏览器不支持语音输入。',
-    dictatePermissionDenied: '麦克风权限被拒绝。请检查浏览器设置。',
-    dictateNoSpeech: '未检测到语音。请靠近麦克风说话后重试。',
-    dictateNoMic: '未在此设备上检测到麦克风。',
-    dictateLangUnsupported: '此浏览器暂不支持该语言的语音输入。',
     addPhotoBtn: '添加照片', photoPrivacyNote: '照片仅传送给药剂师 — 绝不发送给 AI。',
     removePhotoBtn: '移除照片', photoError: '无法附上图片，请选择较小的照片。',
     photoPreviewAlt: '已附照片预览', photoSizeUnit: 'KB', datePlaceholder: 'YYYY-MM-DD',
@@ -1065,7 +1024,7 @@ const FORM_CHROME_UX = {
     addressStubHint: '请手动输入地址（本地预览未启用地址自动补全）。',
     phoneHandoffBtn: '在手机上继续',
     phoneHandoffTitle: '在您的手机上继续',
-    phoneHandoffDesc: '使用手机相机扫描此二维码即可在手机上打开此表格，并使用语音输入或拍照功能。',
+    phoneHandoffDesc: '使用手机相机扫描此二维码即可在手机上打开此表格并使用拍照功能。',
     phoneHandoffQrAlt: '在手机上打开此表格的二维码',
     phoneHandoffNote: '此二维码不包含任何个人信息。',
     phoneHandoffCopy: '复制链接',
@@ -1075,12 +1034,6 @@ const FORM_CHROME_UX = {
   },
   'zh-Hant': {
     brandSub: '藥局 · 魁北克', navPatient: '患者', navMyRequests: '我的請求', navHome: '首頁',
-    dictateBtn: '語音輸入', dictateStop: '停止', dictateListening: '正在聆聽…',
-    dictateStopped: '語音輸入已停止。', dictateUnsupported: '此瀏覽器不支援語音輸入。',
-    dictatePermissionDenied: '麥克風權限被拒絕。請檢查瀏覽器設定。',
-    dictateNoSpeech: '未偵測到語音。請靠近麥克風說話後重試。',
-    dictateNoMic: '未在此裝置上偵測到麥克風。',
-    dictateLangUnsupported: '此瀏覽器暫不支援該語言的語音輸入。',
     addPhotoBtn: '新增照片', photoPrivacyNote: '照片僅傳送給藥師 — 絕不傳送給 AI。',
     removePhotoBtn: '移除照片', photoError: '無法附上圖片，請選擇較小的照片。',
     photoPreviewAlt: '已附照片預覽', photoSizeUnit: 'KB', datePlaceholder: 'YYYY-MM-DD',
@@ -1091,7 +1044,7 @@ const FORM_CHROME_UX = {
     addressStubHint: '請手動輸入地址（本機預覽未啟用地址自動補全）。',
     phoneHandoffBtn: '在手機上繼續',
     phoneHandoffTitle: '在您的手機上繼續',
-    phoneHandoffDesc: '使用手機相機掃描此 QR 碼即可在手機上開啟此表單，並使用語音輸入或拍照功能。',
+    phoneHandoffDesc: '使用手機相機掃描此 QR 碼即可在手機上開啟此表單並使用拍照功能。',
     phoneHandoffQrAlt: '在手機上開啟此表單的 QR 碼',
     phoneHandoffNote: '此 QR 碼不包含任何個人資訊。',
     phoneHandoffCopy: '複製連結',
@@ -1246,12 +1199,6 @@ function foldText(value) {
 }
 
 function syncClinixioChromeText() {
-  const dictateBtn = $('intake-dictate-btn');
-  const dictateLabel = $('intake-dictate-label');
-  if (dictateLabel) {
-    const listening = Boolean(dictateBtn?.classList?.contains('is-listening'));
-    dictateLabel.textContent = staticText(listening ? 'dictateStop' : 'dictateBtn');
-  }
   const photoLabel = $('intake-photo-label-text');
   if (photoLabel) photoLabel.textContent = staticText('addPhotoBtn');
   const photoPrivacy = $('intake-photo-privacy');
@@ -1350,7 +1297,6 @@ function setLocale(locale, { persist = true } = {}) {
   if (state.standalone) paintLocalNotices();
   if (state.receiptRef || state.receiptLocalId || state.lastSubmittedForm || state.receiptUrl) paintReceiptActions();
   syncClinixioChromeText();
-  if ($('intake-dictate-status')) $('intake-dictate-status').textContent = '';
   paintClearUi();
 }
 
@@ -1371,7 +1317,6 @@ async function switchLocale(locale, { force = false } = {}) {
     return;
   }
   if (state.standalone) {
-    stopActiveDictation();
     state.aiQuestionsSeq = (state.aiQuestionsSeq || 0) + 1;
     state.aiQuestions = [];
     state.aiQuestionsKey = '';
@@ -2521,149 +2466,7 @@ async function compressIntakePhoto(file) {
   };
 }
 
-const SPEECH_LOCALE_CANDIDATES = {
-  fr: ['fr-CA', 'fr-FR', 'fr'],
-  en: ['en-CA', 'en-US', 'en'],
-  vi: ['vi-VN', 'vi'],
-  es: ['es-ES', 'es-419', 'es-US', 'es'],
-  el: ['el-GR', 'el'],
-  it: ['it-IT', 'it'],
-  'zh-Hans': ['zh-CN', 'cmn-Hans-CN', 'zh'],
-  'zh-Hant': ['zh-TW', 'cmn-Hant-TW', 'zh-HK', 'zh'],
-};
-
-let activeDictationStop = null;
-function stopActiveDictation() {
-  if (typeof activeDictationStop === 'function') activeDictationStop();
-}
-
 function bindClinixioStep0Tools() {
-  const dictateBtn = $('intake-dictate-btn');
-  const dictateLabel = $('intake-dictate-label') || dictateBtn;
-  const dictateStatus = $('intake-dictate-status');
-  const setDictateState = (listening) => {
-    if (dictateLabel) dictateLabel.textContent = staticText(listening ? 'dictateStop' : 'dictateBtn');
-    if (dictateBtn) {
-      dictateBtn.classList.toggle('is-listening', listening);
-      dictateBtn.setAttribute('aria-pressed', listening ? 'true' : 'false');
-    }
-  };
-  if (dictateBtn && !dictateBtn.dataset.bound) {
-    dictateBtn.dataset.bound = '1';
-    let recognition = null;
-    let userStopped = false;
-    const stopCurrent = ({ clearStatus = true } = {}) => {
-      userStopped = true;
-      const current = recognition;
-      recognition = null;
-      activeDictationStop = null;
-      setDictateState(false);
-      if (clearStatus && dictateStatus) dictateStatus.textContent = '';
-      try { current?.stop?.(); } catch { /* ignore */ }
-    };
-    const startAttempt = (Ctor, candidates, candidateIdx) => {
-      if (candidateIdx >= candidates.length) {
-        recognition = null;
-        activeDictationStop = null;
-        setDictateState(false);
-        if (dictateStatus) dictateStatus.textContent = staticText('dictateLangUnsupported');
-        return;
-      }
-      userStopped = false;
-      let retrying = false;
-      const instance = new Ctor();
-      recognition = instance;
-      activeDictationStop = () => stopCurrent({ clearStatus: true });
-      instance.lang = candidates[candidateIdx];
-      instance.continuous = false;
-      instance.interimResults = false;
-      instance.maxAlternatives = 1;
-      setDictateState(true);
-      if (dictateStatus) dictateStatus.textContent = staticText('dictateListening');
-      instance.onresult = (event) => {
-        const startIdx = Math.max(0, Number(event?.resultIndex) || 0);
-        const parts = [];
-        const list = event?.results ?? [];
-        for (let i = startIdx; i < list.length; i += 1) {
-          const entry = list[i];
-          if (entry && entry.isFinal === false) continue;
-          const piece = String(entry?.[0]?.transcript ?? '').trim();
-          if (piece) parts.push(piece);
-        }
-        const cjk = String(state.locale).startsWith('zh');
-        const transcript = parts.join(cjk ? '' : ' ').trim();
-        const reasonInput = $('public-reason');
-        if (transcript && reasonInput) {
-          const prev = String(reasonInput.value ?? '').trim();
-          reasonInput.value = prev ? `${prev}${cjk ? '' : ' '}${transcript}` : transcript;
-          state.answers.reason = reasonInput.value;
-          state.answers.dictationUsed = true;
-          if (dictateStatus) dictateStatus.textContent = '';
-          reasonInput.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      };
-      instance.onerror = (event) => {
-        const err = String(event?.error || '').toLowerCase();
-        if (err === 'language-not-supported' && candidateIdx + 1 < candidates.length) {
-          retrying = true;
-          recognition = null;
-          try { instance.abort?.(); } catch { /* ignore */ }
-          startAttempt(Ctor, candidates, candidateIdx + 1);
-          return;
-        }
-        if (dictateStatus) {
-          if (err === 'not-allowed' || err === 'service-not-allowed') {
-            dictateStatus.textContent = staticText('dictatePermissionDenied');
-          } else if (err === 'no-speech') {
-            dictateStatus.textContent = staticText('dictateNoSpeech');
-          } else if (err === 'audio-capture') {
-            dictateStatus.textContent = staticText('dictateNoMic');
-          } else if (err === 'language-not-supported') {
-            dictateStatus.textContent = staticText('dictateLangUnsupported');
-          } else if (err === 'aborted' && userStopped) {
-            dictateStatus.textContent = '';
-          } else {
-            dictateStatus.textContent = staticText('dictateStopped');
-          }
-        }
-      };
-      instance.onend = () => {
-        if (retrying) return;
-        if (recognition === instance) {
-          recognition = null;
-          activeDictationStop = null;
-          setDictateState(false);
-        }
-      };
-      try {
-        instance.start();
-      } catch {
-        if (candidateIdx + 1 < candidates.length) {
-          retrying = true;
-          recognition = null;
-          startAttempt(Ctor, candidates, candidateIdx + 1);
-        } else {
-          recognition = null;
-          activeDictationStop = null;
-          setDictateState(false);
-          if (dictateStatus) dictateStatus.textContent = staticText('dictateStopped');
-        }
-      }
-    };
-    dictateBtn.addEventListener('click', () => {
-      const Ctor = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
-      if (!Ctor) {
-        if (dictateStatus) dictateStatus.textContent = staticText('dictateUnsupported');
-        return;
-      }
-      if (recognition) {
-        stopCurrent({ clearStatus: true });
-        return;
-      }
-      const candidates = SPEECH_LOCALE_CANDIDATES[state.locale] ?? ['fr-CA', 'fr'];
-      startAttempt(Ctor, candidates, 0);
-    });
-  }
   const photoInput = $('intake-photo-input');
   if (photoInput && !photoInput.dataset.bound) {
     photoInput.dataset.bound = '1';
@@ -3378,7 +3181,11 @@ async function loadAdaptiveQuestionsForStage1({ force = false } = {}) {
   if ($('ai-questions-status')) $('ai-questions-status').textContent = staticText('aiLoading');
   renderAiQuestionsSkeleton();
 
-  const res = await fetchAiQuestionsPayload({ locale, category, motif }, { timeoutMs: 14_000 });
+  const scrubbedMotif = stripIdentifiersForInference({
+    identity: state.privateAnswers,
+    motif,
+  })?.sanitizedPayload?.motif ?? scrubOutboundText(motif).scrubbedText;
+  const res = await fetchAiQuestionsPayload({ locale, category, motif: scrubbedMotif }, { timeoutMs: 14_000 });
   if (seq !== state.aiQuestionsSeq) return;
   state.aiQuestionsLoading = false;
   state.aiQuestionsKey = key;
@@ -4306,7 +4113,6 @@ function clearKioskTimers() {
 
 function resetKioskForNextPatient() {
   if (!state.kiosk) return;
-  stopActiveDictation();
   clearKioskTimers();
   stopHandoffPolling();
   renderHandoffSummary(null);
@@ -4894,7 +4700,6 @@ function ensurePhoneHandoffDialog() {
 }
 
 function clearRequest() {
-  stopActiveDictation();
   clearTimeout(state.saveTimer);
   state.saveTimer = null;
   clearDraft();
@@ -6060,7 +5865,6 @@ function renderStage({ focusHeading = true } = {}) {
     const panel = $(review ? 'stage-review' : `stage-${index}`);
     panel.hidden = index !== state.stage;
   }
-  if (state.stage !== 0) stopActiveDictation();
   syncLanguagePickerLock();
   const progress = $('form-progress-list') ?? $('form-progress');
   if (progress) progress.replaceChildren();

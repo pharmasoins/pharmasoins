@@ -335,7 +335,7 @@ try {
   await signin.locator('#assisted-address').fill('100 Rue Exemple');
   await signin.locator('#assisted-postal').fill('h2x1y4');
   assert.equal(await signin.locator('#assisted-intent-pills .category-card').count(), 4);
-  assert.equal(await signin.locator('#assisted-dictate-btn').isVisible(), true);
+  assert.equal(await signin.locator('#assisted-dictate-btn').count(), 0);
   await signin.locator('#assisted-intent-pills button[data-assisted-intent="consultation"]').click();
   await signin.locator('#assisted-reason').fill('Collecte tableau unifiée');
   await signin.locator('#assisted-product').fill('Acétaminophène');

@@ -16,6 +16,21 @@ export const ALLOWED_BEDROCK_CANADA_MODELS = new Set([
   'ca.anthropic.claude-sonnet-5-5',
 ]);
 
+// Single-region Montréal-only (ca-central-1) direct model IDs for strict Quebec-only inference
+// when BEDROCK_STRICT_MONTREAL=true (blocks ca.* Calgary cross-region routing).
+export const BEDROCK_MONTREAL_DEFAULT_MODEL = 'anthropic.claude-haiku-5-5';
+export const ALLOWED_BEDROCK_MONTREAL_MODELS = new Set([
+  'amazon.nova-lite-v1:0',
+  'anthropic.claude-haiku-5-5',
+  'anthropic.claude-haiku-5-5-v1:0',
+  'anthropic.claude-sonnet-5-5',
+  'anthropic.claude-sonnet-5-5-v1:0',
+]);
+
+export function isBedrockStrictMontreal(env = null) {
+  return String(env?.BEDROCK_STRICT_MONTREAL ?? '').trim().toLowerCase() === 'true';
+}
+
 export const ALLOWED_THINKING_LEVELS = new Set(['LOW', 'MEDIUM', 'HIGH']);
 
 const IMAGE_DATA_URL_RE = /^data:(image\/(?:png|jpeg|jpg|gif|webp));base64,([A-Za-z0-9+/=]+)$/i;
@@ -98,11 +113,18 @@ export function resolveBedrockThinkingLevel(value) {
 /**
  * Build the regional Bedrock Converse API URL. Fails closed on empty, unlisted,
  * or non-Canadian geographic inference profile IDs (e.g., us.*, eu.*, global.*).
+ * When strictMontreal is true, only direct ca-central-1 single-region model IDs are accepted
+ * (blocking ca.* cross-region Calgary failover).
  */
-export function buildBedrockConverseUrl(modelId) {
+export function buildBedrockConverseUrl(modelId, { strictMontreal = false } = {}) {
   const cleanModel = typeof modelId === 'string' ? modelId.trim() : '';
-  if (!cleanModel || !cleanModel.startsWith('ca.') || !ALLOWED_BEDROCK_CANADA_MODELS.has(cleanModel)) {
-    throw new Error(`Bedrock Canada URL: model "${cleanModel}" is not allowed in ${BEDROCK_REGION}.`);
+  const allowed = strictMontreal
+    ? Boolean(cleanModel) && !cleanModel.startsWith('ca.') && ALLOWED_BEDROCK_MONTREAL_MODELS.has(cleanModel)
+    : Boolean(cleanModel) && cleanModel.startsWith('ca.') && ALLOWED_BEDROCK_CANADA_MODELS.has(cleanModel);
+  if (!allowed) {
+    throw new Error(
+      `Bedrock Canada URL: model "${cleanModel}" is not allowed in ${BEDROCK_REGION}${strictMontreal ? ' (strict Montreal mode)' : ''}.`,
+    );
   }
   return `${BEDROCK_HOST}/model/${encodeURIComponent(cleanModel)}/converse`;
 }
@@ -406,6 +428,7 @@ function bedrockUnavailable(meta, status, retryable = true, error = 'BEDROCK_CAN
 export async function invokeBedrockCanada({
   env = null,
   modelId = null,
+  strictMontreal = null,
   messages = [],
   systemInstruction = '',
   promptText = '',
@@ -433,14 +456,16 @@ export async function invokeBedrockCanada({
     return { configured: false, ok: false, region: BEDROCK_REGION };
   }
 
+  const strictMtl = strictMontreal === null ? isBedrockStrictMontreal(env) : Boolean(strictMontreal);
   const envModel = typeof env?.BEDROCK_MODEL_ID === 'string' ? env.BEDROCK_MODEL_ID.trim() : '';
-  const model = String(modelId || envModel || BEDROCK_DEFAULT_MODEL).trim();
+  const defaultModel = strictMtl ? BEDROCK_MONTREAL_DEFAULT_MODEL : BEDROCK_DEFAULT_MODEL;
+  const model = String(modelId || envModel || defaultModel).trim();
   const requestId = makeRequestId();
   const startedAt = Date.now();
 
   let url;
   try {
-    url = buildBedrockConverseUrl(model);
+    url = buildBedrockConverseUrl(model, { strictMontreal: strictMtl });
   } catch {
     return {
       configured: true,

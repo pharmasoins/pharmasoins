@@ -8,8 +8,11 @@ import {
   BEDROCK_REGION,
   BEDROCK_HOST,
   BEDROCK_DEFAULT_MODEL,
+  BEDROCK_MONTREAL_DEFAULT_MODEL,
   BEDROCK_NOVA_LITE_MAX_TOKENS,
   ALLOWED_BEDROCK_CANADA_MODELS,
+  ALLOWED_BEDROCK_MONTREAL_MODELS,
+  isBedrockStrictMontreal,
   invokeBedrockCanada,
 } from './bedrock-canada-provider.mjs';
 import {
@@ -25,8 +28,11 @@ export {
   BEDROCK_REGION,
   BEDROCK_HOST,
   BEDROCK_DEFAULT_MODEL,
+  BEDROCK_MONTREAL_DEFAULT_MODEL,
   BEDROCK_NOVA_LITE_MAX_TOKENS,
   ALLOWED_BEDROCK_CANADA_MODELS,
+  ALLOWED_BEDROCK_MONTREAL_MODELS,
+  isBedrockStrictMontreal,
   VERTEX_REGION,
   VERTEX_HOST,
   VERTEX_DEFAULT_MODEL,
@@ -39,6 +45,8 @@ export const AI_FALLBACK_PROVIDER = 'vertex-montreal';
 
 const BEDROCK_PROVIDER_LABEL = 'AWS Bedrock — Canada (Montréal / Calgary)';
 const BEDROCK_PRIVACY_SUMMARY_FR = 'Canada (ca-central-1 Montréal / ca-west-1 Calgary) · ZDR (mode=none) · BAA HIPAA · Aucun entraînement';
+const BEDROCK_MONTREAL_PROVIDER_LABEL = 'AWS Bedrock — Montréal uniquement (ca-central-1)';
+const BEDROCK_MONTREAL_PRIVACY_SUMMARY_FR = 'Montréal, QC uniquement (ca-central-1, sans routage Calgary) · ZDR (mode=none) · BAA HIPAA · Aucun entraînement';
 
 const VERTEX_PROVIDER_LABEL = 'Google Cloud Vertex AI — Montréal';
 const VERTEX_PRIVACY_SUMMARY_FR = 'Montréal, QC (Canada) · Sans état · Aucun entraînement';
@@ -47,6 +55,11 @@ const BEDROCK_MODEL_LABELS = Object.freeze({
   'ca.amazon.nova-lite-v1:0': 'Amazon Nova Lite (Bedrock · Canada)',
   'ca.anthropic.claude-haiku-5-5': 'Claude Haiku 5.5 (Bedrock · Canada)',
   'ca.anthropic.claude-sonnet-5-5': 'Claude Sonnet 5.5 (Bedrock · Canada)',
+  'amazon.nova-lite-v1:0': 'Amazon Nova Lite (Bedrock · Montréal ca-central-1)',
+  'anthropic.claude-haiku-5-5': 'Claude Haiku 5.5 (Bedrock · Montréal ca-central-1)',
+  'anthropic.claude-haiku-5-5-v1:0': 'Claude Haiku 5.5 (Bedrock · Montréal ca-central-1)',
+  'anthropic.claude-sonnet-5-5': 'Claude Sonnet 5.5 (Bedrock · Montréal ca-central-1)',
+  'anthropic.claude-sonnet-5-5-v1:0': 'Claude Sonnet 5.5 (Bedrock · Montréal ca-central-1)',
 });
 
 const VERTEX_MODEL_LABELS = Object.freeze({
@@ -421,14 +434,19 @@ function readBedrockEnv(env) {
   const secretAccessKey = typeof env?.AWS_SECRET_ACCESS_KEY === 'string' ? env.AWS_SECRET_ACCESS_KEY.trim() : '';
   const requestedRegion = typeof env?.BEDROCK_REGION === 'string' ? env.BEDROCK_REGION.trim() : '';
   const configuredModel = typeof env?.BEDROCK_MODEL_ID === 'string' ? env.BEDROCK_MODEL_ID.trim() : '';
-  const model = configuredModel || BEDROCK_DEFAULT_MODEL;
+  const strictMontreal = isBedrockStrictMontreal(env);
+  const model = configuredModel || (strictMontreal ? BEDROCK_MONTREAL_DEFAULT_MODEL : BEDROCK_DEFAULT_MODEL);
   const regionMismatch = Boolean(requestedRegion) && requestedRegion !== BEDROCK_REGION;
+  const modelAllowed = strictMontreal
+    ? ALLOWED_BEDROCK_MONTREAL_MODELS.has(model)
+    : ALLOWED_BEDROCK_CANADA_MODELS.has(model);
   return {
     accessKeyId,
     secretAccessKey,
     requestedRegion,
+    strictMontreal,
     model,
-    modelAllowed: ALLOWED_BEDROCK_CANADA_MODELS.has(model),
+    modelAllowed,
     regionMismatch,
     configured: Boolean(accessKeyId && secretAccessKey) && !regionMismatch,
   };
@@ -471,6 +489,7 @@ function buildProviderAiMeta({
   model,
   region,
   primaryProvider,
+  strictMontreal = false,
   fallbackUsed = false,
   fallbackReason = null,
   reasoningEffort,
@@ -478,15 +497,18 @@ function buildProviderAiMeta({
   thinkingLevel,
 }) {
   const isBedrock = provider === 'bedrock-canada';
+  const bedrockLabel = strictMontreal ? BEDROCK_MONTREAL_PROVIDER_LABEL : BEDROCK_PROVIDER_LABEL;
+  const bedrockPrivacy = strictMontreal ? BEDROCK_MONTREAL_PRIVACY_SUMMARY_FR : BEDROCK_PRIVACY_SUMMARY_FR;
   return {
     provider,
-    providerLabel: isBedrock ? BEDROCK_PROVIDER_LABEL : VERTEX_PROVIDER_LABEL,
+    providerLabel: isBedrock ? bedrockLabel : VERTEX_PROVIDER_LABEL,
     model,
     modelDisplay: modelDisplayLabel(provider, model),
     region,
     providerUsed: provider,
     modelUsed: model,
     regionUsed: region,
+    ...(isBedrock ? { strictMontreal: Boolean(strictMontreal) } : {}),
     ...(primaryProvider ? { primaryProvider } : {}),
     fallbackUsed,
     fallbackReason: fallbackReason ?? null,
@@ -495,7 +517,7 @@ function buildProviderAiMeta({
     zdrGuaranteed: true,
     reasoningEffort,
     reasoningReasons: Array.isArray(reasoningReasons) ? reasoningReasons.slice(0, 6) : [],
-    privacySummaryFr: isBedrock ? BEDROCK_PRIVACY_SUMMARY_FR : VERTEX_PRIVACY_SUMMARY_FR,
+    privacySummaryFr: isBedrock ? bedrockPrivacy : VERTEX_PRIVACY_SUMMARY_FR,
     ...(thinkingLevel ? { thinkingLevel } : {}),
   };
 }
@@ -813,6 +835,7 @@ export async function invokeClinicalAi({
             model,
             region: BEDROCK_REGION,
             primaryProvider,
+            strictMontreal: bedrockCfg.strictMontreal,
             fallbackUsed: true,
             fallbackReason,
             reasoningEffort: effort,
@@ -1078,6 +1101,7 @@ export async function testAiConnection({
         model,
         region: BEDROCK_REGION,
         primaryProvider,
+        strictMontreal: bedrockCfg.strictMontreal,
         fallbackUsed,
         fallbackReason,
         reasoningEffort: 'low',
@@ -1242,21 +1266,25 @@ export function getPublicAiStatus(env = null) {
   const { primaryProvider, fallbackProvider } = resolveRoutingEnv(env);
   const bedrockCfg = readBedrockEnv(env);
   const vertexCfg = readVertexEnv(env);
+  const bedrockLabel = bedrockCfg.strictMontreal ? BEDROCK_MONTREAL_PROVIDER_LABEL : BEDROCK_PROVIDER_LABEL;
+  const bedrockPrivacy = bedrockCfg.strictMontreal ? BEDROCK_MONTREAL_PRIVACY_SUMMARY_FR : BEDROCK_PRIVACY_SUMMARY_FR;
 
   const primaryIsVertex = primaryProvider === 'vertex-montreal';
-  const primaryProviderLabel = primaryIsVertex ? VERTEX_PROVIDER_LABEL : BEDROCK_PROVIDER_LABEL;
+  const primaryProviderLabel = primaryIsVertex ? VERTEX_PROVIDER_LABEL : bedrockLabel;
   const primaryModel = primaryIsVertex ? vertexCfg.model : bedrockCfg.model;
   const primaryRegion = primaryIsVertex ? VERTEX_REGION : BEDROCK_REGION;
   const primaryHost = primaryIsVertex ? VERTEX_HOST : BEDROCK_HOST;
   const primaryConfigured = primaryIsVertex ? vertexCfg.configured : bedrockCfg.configured;
   const primaryModelAllowed = primaryIsVertex ? vertexCfg.modelAllowed : bedrockCfg.modelAllowed;
-  const primaryAllowedModels = primaryIsVertex ? [...ALLOWED_VERTEX_MONTREAL_MODELS] : [...ALLOWED_BEDROCK_CANADA_MODELS];
+  const primaryAllowedModels = primaryIsVertex
+    ? [...ALLOWED_VERTEX_MONTREAL_MODELS]
+    : [...(bedrockCfg.strictMontreal ? ALLOWED_BEDROCK_MONTREAL_MODELS : ALLOWED_BEDROCK_CANADA_MODELS)];
 
   const fallbackEnabled = fallbackProvider !== 'none';
   const fallbackIsBedrock = fallbackProvider === 'bedrock-canada';
   const fallbackProviderLabel = !fallbackEnabled
     ? null
-    : (fallbackIsBedrock ? BEDROCK_PROVIDER_LABEL : VERTEX_PROVIDER_LABEL);
+    : (fallbackIsBedrock ? bedrockLabel : VERTEX_PROVIDER_LABEL);
   const fallbackModel = !fallbackEnabled
     ? null
     : (fallbackIsBedrock ? bedrockCfg.model : vertexCfg.model);
@@ -1273,6 +1301,9 @@ export function getPublicAiStatus(env = null) {
   const activeModel = useFallbackAsActive ? fallbackModel : primaryModel;
   const activeModelDisplay = modelDisplayLabel(activeProvider, activeModel);
   const activeRegion = useFallbackAsActive ? fallbackRegion : primaryRegion;
+  const activeIsMontrealOnly = activeProvider === 'vertex-montreal'
+    || (activeProvider === 'bedrock-canada' && bedrockCfg.strictMontreal);
+  const residency = activeIsMontrealOnly ? 'quebec-montreal' : 'canada-montreal-calgary';
 
   const dkgRagConfigured = Boolean(
     String(env?.PHARMASOINS_MCP_ORIGIN || env?.MCP_ORIGIN || env?.DKG_API_URL || '').trim(),
@@ -1288,6 +1319,8 @@ export function getPublicAiStatus(env = null) {
     region: primaryRegion,
     host: primaryHost,
     regionPinned: true,
+    strictMontreal: bedrockCfg.strictMontreal,
+    residency,
     modelAllowed: primaryModelAllowed,
     allowedModels: primaryAllowedModels,
     primaryProvider,
@@ -1312,7 +1345,7 @@ export function getPublicAiStatus(env = null) {
     stateless: true,
     noTraining: true,
     zdrGuaranteed: true,
-    privacySummaryFr: primaryIsVertex ? VERTEX_PRIVACY_SUMMARY_FR : BEDROCK_PRIVACY_SUMMARY_FR,
+    privacySummaryFr: primaryIsVertex ? VERTEX_PRIVACY_SUMMARY_FR : bedrockPrivacy,
     providers: Object.values(AI_PROVIDERS).map((p) => ({
       id: p.id,
       label: p.label,

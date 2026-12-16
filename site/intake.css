@@ -11217,7 +11217,131 @@ body.consultation-dashboard .date-nav {
   .schedule-range-popover,
   .schedule-range-pill,
   .schedule-range-clear,
-  .month-range-toggle {
+  .month-range-toggle,
+  dialog.vault-staff-dialog {
     display: none !important;
   }
+}
+
+.staff-roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+.staff-roster-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-canvas);
+}
+.staff-roster-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+.staff-roster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.audit-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.6rem 0 0.85rem;
+}
+.comm-register-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.65rem 0 0;
+  padding-left: 1.15rem;
+}
+.comm-register-row {
+  color: var(--ps-body);
+  line-height: 1.4;
+}
+.vault-staff-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.staff-select-option {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  padding: 0.65rem 0.85rem;
+  border: 1.5px solid var(--ps-border-ui);
+  border-radius: 10px;
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.staff-select-option[aria-checked="true"] {
+  border-color: var(--ps-blue-600);
+  background: var(--ps-blue-050);
+}
+.staff-select-option:focus-visible {
+  outline: 2px solid var(--ps-blue-600);
+  outline-offset: 2px;
+}
+.ai-triage-basis {
+  margin: 0;
+  line-height: 1.4;
+}
+.ai-plan-box {
+  margin-top: 0.2rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-canvas);
+}
+.ai-plan-box h6 {
+  margin: 0 0 0.35rem;
+  font-size: 0.84rem;
+  color: var(--ps-ink);
+}
+#ai-plan-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.ai-plan-item {
+  font-size: 0.86rem;
+  color: var(--ps-ink);
+  line-height: 1.4;
+}
+.ai-plan-label {
+  font-weight: 600;
+}
+.ai-plan-basis {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--ps-line);
+  background: var(--ps-surface);
+  color: var(--ps-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.patient-summary-heading {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
 }

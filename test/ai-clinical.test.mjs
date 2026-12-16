@@ -1914,3 +1914,91 @@ test('ensureSevenDimensions appends the 7 OPQ dimensions without duplicates', ()
   assert.deepEqual(questions.map((q) => q.id), [...SEVEN_DIMENSION_IDS]);
   assert.ok(AI_DISCLAIMERS.fr.length > 0);
 });
+
+test('5A SaMD hardening: deterministic triage stays locked against conflicting LLM output, exposes triageBasis + plan basis, and flags pharmacist review', async () => {
+  resetAll();
+  const fetchConflictDowngrade = vertexFetch(async () => vertexJson({
+    patientSummary: 'Conseils simplifiés de pharyngite.',
+    decisionRapide: {
+      triage: 'pharmacy-treatable',
+      headline: 'Suggestion modèle',
+      rationale: 'Le modèle tente de rétrograder un drapeau rouge.',
+      attentionPoints: ['Point 1'],
+    },
+    planRapide: [
+      { id: 'p1', category: 'Décision', label: 'Surveiller à domicile', detail: 'Sans urgence' },
+      { id: 'p2', category: 'Conseils', label: 'Donner consignes 811/911', detail: '', basis: 'Norme OPQ — filet de sécurité' },
+    ],
+    explainer: { factsUsed: ['Drapeau rouge'], reasoningSteps: ['Règle locale'], missingInfo: [] },
+    soapDraft: 'S — Subjectif : Difficulté à avaler salive.\nO — Objectif : À vérifier.\nA — Analyse : Drapeau rouge.\nP — Plan d’intervention : Orienter 911.',
+  }));
+
+  const emergencyRes = await analyzeConsultation({
+    form: {
+      locale: 'fr',
+      identity: { dateOfBirth: '1985-05-05', sex: 'female' },
+      answers: {
+        category: 'consultation',
+        reason: 'Mal de gorge sévère',
+        dynamicQa: [
+          { id: 'rf_airway', group: 'red_flags', question: 'Difficulté à respirer ou à avaler votre salive ?', answer: 'Oui', isRedFlag: true },
+        ],
+      },
+    },
+  }, { env: vertexEnv(), fetchImpl: fetchConflictDowngrade });
+
+  assert.equal(emergencyRes.decisionRapide.triage, 'emergency-911', 'LLM cannot downgrade red-flag deterministic triage');
+  assert.equal(emergencyRes.decisionRapide.triageSource, 'deterministic-rules');
+  assert.ok(typeof emergencyRes.decisionRapide.triageBasis === 'string' && emergencyRes.decisionRapide.triageBasis.length > 10);
+  assert.equal(emergencyRes.patientSummaryRequiresPharmacistReview, true);
+  assert.ok(emergencyRes.planRapide.length >= 1);
+  for (const item of emergencyRes.planRapide) {
+    assert.ok(typeof item.basis === 'string' && item.basis.length > 3, `planRapide item missing basis: ${JSON.stringify(item)}`);
+  }
+
+  resetAll();
+  const fetchConflictEscalate = vertexFetch(async () => vertexJson({
+    patientSummary: 'Gargarismes d’eau salée.',
+    decisionRapide: {
+      triage: 'emergency-911',
+      headline: 'Mal de gorge viral',
+      rationale: 'Aucun signal d’alarme.',
+      attentionPoints: [],
+    },
+    planRapide: [{ id: 'p1', category: 'Conseils', label: 'Soulagement MVL', detail: 'Acétaminophène' }],
+    explainer: { factsUsed: ['Mal de gorge léger'], reasoningSteps: ['Centor faible'], missingInfo: [] },
+    soapDraft: 'S — Subjectif : Gorge qui gratte.\nO — Objectif : Afébrile.\nA — Analyse : Viral probable.\nP — Plan d’intervention : MVL.',
+  }));
+
+  const mildRes = await analyzeConsultation({
+    form: {
+      locale: 'fr',
+      identity: { dateOfBirth: '1995-03-10', sex: 'male' },
+      answers: { category: 'consultation', reason: 'Mal de gorge léger sans fièvre' },
+    },
+  }, { env: vertexEnv(), fetchImpl: fetchConflictEscalate });
+
+  assert.equal(mildRes.decisionRapide.triage, 'pharmacy-treatable', 'LLM cannot override low-Centor deterministic triage');
+  assert.equal(mildRes.decisionRapide.triageSource, 'deterministic-rules');
+  assert.match(mildRes.decisionRapide.triageBasis, /Centor/i);
+  assert.equal(mildRes.patientSummaryRequiresPharmacistReview, true);
+  for (const item of mildRes.planRapide) {
+    assert.ok(typeof item.basis === 'string' && item.basis.length > 3);
+  }
+
+  resetAll();
+  const localOnly = await analyzeConsultation({
+    form: {
+      locale: 'fr',
+      identity: { dateOfBirth: '1995-03-10', sex: 'male' },
+      answers: { category: 'consultation', reason: 'Mal de gorge léger' },
+    },
+  });
+  assert.equal(localOnly.source, 'protocol-local');
+  assert.equal(localOnly.decisionRapide.triageSource, 'deterministic-rules');
+  assert.ok(localOnly.decisionRapide.triageBasis.length > 10);
+  assert.equal(localOnly.patientSummaryRequiresPharmacistReview, true);
+  for (const item of localOnly.planRapide) {
+    assert.ok(typeof item.basis === 'string' && item.basis.length > 3);
+  }
+});
