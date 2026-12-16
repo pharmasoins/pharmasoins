@@ -914,7 +914,7 @@ async function ensureExtraToolsMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261213-tools2');
+  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261215-safety1');
   const mod = await extraToolsModulePromise;
   if (!extraToolsController && mod?.mountExtraToolsView) {
     extraToolsController = mod.mountExtraToolsView(host, {
@@ -3372,6 +3372,7 @@ function buildDepersonalizedPreviewText(caseObj = selectedCase) {
   if (!baseText) {
     baseText = String(caseObj.aiBriefText ?? caseObj.aiBrief?.text ?? '').trim();
   }
+  if (baseText) baseText = scrubClientCaseText(baseText, identity);
   const extraLines = [];
   if (liveClar) extraLines.push(`Précisions pharmacien : ${scrubClientCaseText(liveClar, identity)}`);
   if (liveAssessment) extraLines.push(`Note clinique :\n${scrubClientCaseText(liveAssessment, identity)}`);
@@ -4045,13 +4046,20 @@ function addIsoDays(dateStr, days) {
 
 function clientKnownIdentifiers(identity = {}) {
   const id = identity && typeof identity === 'object' ? identity : {};
+  const fn = typeof id.firstName === 'string' ? id.firstName.trim() : '';
+  const ln = typeof id.lastName === 'string' ? id.lastName.trim() : '';
   const values = [
-    id.firstName, id.lastName, id.fullName, id.nam, id.ramq, id.dob, id.dateOfBirth,
+    id.firstName, id.lastName, id.fullName,
+    fn && ln ? `${fn} ${ln}` : '',
+    fn && ln ? `${ln} ${fn}` : '',
+    fn && ln ? `${ln}, ${fn}` : '',
+    id.prescriberName, id.clinicName,
+    id.nam, id.ramq, id.dob, id.dateOfBirth,
     id.birthdate, id.phone, id.email, id.address, id.street, id.postalCode,
   ];
   return values
     .map((value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''))
-    .filter((value) => value.length >= 3);
+    .filter((value) => value.length >= 2);
 }
 
 // Delegates to the shared privacy pipeline so the consultation UI, the relay client and the static

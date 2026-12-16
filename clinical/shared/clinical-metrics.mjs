@@ -746,7 +746,17 @@ const replaceAllInsensitive = (text, needle) => {
   if (typeof needle !== 'string') return text;
   const trimmed = needle.trim();
   if (trimmed.length < 2) return text;
-  return text.replace(new RegExp(trimmed.replace(PII_ESCAPE, '\\$&'), 'giu'), PII_PLACEHOLDER);
+  const escaped = trimmed.replace(PII_ESCAPE, '\\$&');
+  if (trimmed.length === 2 && /^\p{L}{2}$/u.test(trimmed)) {
+    const title = trimmed[0].toLocaleUpperCase('fr-CA') + trimmed[1].toLocaleLowerCase('fr-CA');
+    const upper = trimmed.toLocaleUpperCase('fr-CA');
+    const pat = `${title.replace(PII_ESCAPE, '\\$&')}|${upper.replace(PII_ESCAPE, '\\$&')}`;
+    return text.replace(new RegExp(`(?<![\\p{L}\\p{N}])(?:${pat})(?![\\p{L}\\p{N}])`, 'gu'), PII_PLACEHOLDER);
+  }
+  if (trimmed.length <= 3 && /^\p{L}+$/u.test(trimmed)) {
+    return text.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'giu'), PII_PLACEHOLDER);
+  }
+  return text.replace(new RegExp(escaped, 'giu'), PII_PLACEHOLDER);
 };
 
 /**

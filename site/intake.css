@@ -9946,6 +9946,7 @@ button.a11y-text-toggle[aria-pressed="true"] {
 .tools-calc-preset-btn:hover {
   background: var(--ps-blue-050);
   border-color: var(--ps-blue-600);
+  color: var(--ps-blue-700);
 }
 :root[data-theme="dark"] .tools-calc-preset-btn {
   background: rgba(30, 58, 95, 0.32);
@@ -9955,6 +9956,7 @@ button.a11y-text-toggle[aria-pressed="true"] {
 :root[data-theme="dark"] .tools-calc-preset-btn:hover {
   background: rgba(59, 130, 246, 0.22);
   border-color: #93c5fd;
+  color: #dbeafe;
 }
 .tools-calc-grid {
   display: grid;

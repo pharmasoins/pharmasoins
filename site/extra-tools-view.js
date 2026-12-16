@@ -14,6 +14,196 @@ const PEDI_REF_ROWS = [
   ['Azithromycine', '10 mg/kg (J1) · 5 mg/kg (J2–5)', 'DIE', '500 mg J1 · 250 mg J2–5'],
 ];
 
+export const PEDI_DOSE_CAPS = Object.freeze({
+  acetaminophen: Object.freeze({ label: 'Acétaminophène', maxDoseMg: 1000, maxDayMg: 4000, maxMgKgDay: 75 }),
+  ibuprofen: Object.freeze({ label: 'Ibuprofène', maxDoseMg: 400, maxDayMg: 1200, maxMgKgDay: 40 }),
+  diphenhydramine: Object.freeze({ label: 'Diphénhydramine', maxDoseMg: 75, maxDayMg: 300, maxMgKgDay: 0 }),
+});
+
+export const ABX_PED_DOSE_CAPS = Object.freeze({
+  amoxicillin: Object.freeze({ label: 'Amoxicilline (standard)', maxDoseMg: 500, maxDayMg: 1000 }),
+  amoxicillinOma: Object.freeze({ label: 'Amoxicilline (OMA haute dose)', maxDoseMg: 1500, maxDayMg: 3000 }),
+  cefadroxil: Object.freeze({ label: 'Céfadroxil', maxDoseMg: 1000, maxDayMg: 2000 }),
+  clarithromycin: Object.freeze({ label: 'Clarithromycine', maxDoseMg: 500, maxDayMg: 1000 }),
+  azithromycin: Object.freeze({ label: 'Azithromycine', maxDoseMg: 500, maxDayMg: 500 }),
+});
+
+function posNum(val) {
+  const n = Number(val);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+export function computePediatricDose({
+  kg,
+  doseMgKg,
+  prises = 4,
+  conc,
+  concMode = 'mg5ml',
+  maxDoseMg = 0,
+  maxDayMg = 0,
+  maxMgKgDay = 0,
+} = {}) {
+  const safeKg = Number(kg);
+  const safeDoseKg = Number(doseMgKg);
+  const safeConc = Number(conc);
+  if (!Number.isFinite(safeKg) || safeKg <= 0 || !Number.isFinite(safeDoseKg) || safeDoseKg <= 0 || !Number.isFinite(safeConc) || safeConc <= 0) {
+    return { ok: false, error: 'Poids, dose et concentration valides requis.' };
+  }
+  if (safeKg > 400) {
+    return { ok: false, error: 'Poids invalide (0,1–400 kg).' };
+  }
+  const safePrises = Math.max(1, Math.min(12, Math.round(Number(prises) || 4)));
+  const rawDoseMg = safeKg * safeDoseKg;
+  const rawDayMg = rawDoseMg * safePrises;
+
+  const capSingle = posNum(maxDoseMg) || Infinity;
+  const capAbsDay = posNum(maxDayMg) || Infinity;
+  const maxKgDay = posNum(maxMgKgDay);
+  const capKgDay = maxKgDay ? safeKg * maxKgDay : Infinity;
+  const capDay = Math.min(capAbsDay, capKgDay);
+
+  let doseMg = Math.min(rawDoseMg, capSingle);
+  let doseDay = doseMg * safePrises;
+  if (doseDay > capDay) {
+    doseDay = capDay;
+    doseMg = capDay / safePrises;
+  }
+
+  const cappedSingle = rawDoseMg > capSingle + 1e-6;
+  const cappedAbsDay = rawDayMg > capAbsDay + 1e-6;
+  const cappedKgDay = rawDayMg > capKgDay + 1e-6;
+  const cappedDay = cappedAbsDay || cappedKgDay;
+  const capped = cappedSingle || cappedDay;
+
+  const mgPerMl = concMode === 'mg5ml' ? safeConc / 5 : safeConc;
+  const mlDose = doseMg / Math.max(0.0001, mgPerMl);
+
+  const activeCaps = [];
+  if (Number.isFinite(capSingle)) activeCaps.push(`${Math.round(capSingle)} mg/prise`);
+  if (Number.isFinite(capAbsDay)) activeCaps.push(`${Math.round(capAbsDay)} mg/jour`);
+  if (maxKgDay) activeCaps.push(`${maxKgDay} mg/kg/jour (${Math.round(capKgDay)} mg)`);
+
+  const notes = [];
+  let level = 'ok';
+  if (capped) {
+    level = 'warn';
+    const triggered = [];
+    if (cappedSingle) triggered.push(`max ${Math.round(capSingle)} mg/prise`);
+    if (cappedAbsDay) triggered.push(`max ${Math.round(capAbsDay)} mg/jour`);
+    if (cappedKgDay) triggered.push(`max ${maxKgDay} mg/kg/jour (${Math.round(capKgDay)} mg/jour)`);
+    notes.push(`Dose plafonnée (${triggered.join(' · ')}) — calcul brut : ${Math.round(rawDoseMg)} mg/prise, ${Math.round(rawDayMg)} mg/jour. Vérifier la posologie maximale selon l’indication et l’âge.`);
+  } else if (activeCaps.length) {
+    notes.push(`Plafonds actifs vérifiés : max ${activeCaps.join(' · ')}.`);
+  } else {
+    level = 'warn';
+    notes.push('Aucun plafond de dose saisi — sélectionner un préréglage ou saisir le plafond maximal (mg/prise et mg/jour) selon la monographie.');
+  }
+  if (safeKg >= 60) {
+    level = 'warn';
+    notes.push('Poids ≥ 60 kg : vérifier si la posologie adulte standard s’applique.');
+  }
+
+  return {
+    ok: true,
+    doseMg,
+    doseDay,
+    rawDoseMg,
+    rawDayMg,
+    mlDose,
+    prises: safePrises,
+    capped,
+    cappedSingle,
+    cappedDay,
+    cappedAbsDay,
+    cappedKgDay,
+    level,
+    notes,
+  };
+}
+
+export function computePediatricAbxDose({
+  kg,
+  dose,
+  doseMode = 'day',
+  prises = 2,
+  concMg5 = 250,
+  duree = 7,
+  maxDoseMg = 0,
+  maxDayMg = 0,
+} = {}) {
+  const safeKg = Number(kg);
+  const safeDose = Number(dose);
+  const safeConc = Number(concMg5);
+  if (!Number.isFinite(safeKg) || safeKg <= 0 || !Number.isFinite(safeDose) || safeDose <= 0 || !Number.isFinite(safeConc) || safeConc <= 0) {
+    return { ok: false, error: 'Poids, dose et concentration valides requis.' };
+  }
+  if (safeKg > 400) {
+    return { ok: false, error: 'Poids invalide (0,1–400 kg).' };
+  }
+  const safePrises = Math.max(1, Math.min(12, Math.round(Number(prises) || 1)));
+  const safeDuree = Math.max(1, Math.min(90, Number(duree) || 1));
+
+  const rawDosePer = doseMode === 'day' ? (safeKg * safeDose) / safePrises : safeKg * safeDose;
+  const rawDoseDay = rawDosePer * safePrises;
+
+  const capSingle = posNum(maxDoseMg) || Infinity;
+  const capDay = posNum(maxDayMg) || Infinity;
+
+  let dosePer = Math.min(rawDosePer, capSingle);
+  let doseDay = dosePer * safePrises;
+  if (doseDay > capDay) {
+    doseDay = capDay;
+    dosePer = capDay / safePrises;
+  }
+
+  const cappedSingle = rawDosePer > capSingle + 1e-6;
+  const cappedDay = rawDoseDay > capDay + 1e-6;
+  const capped = cappedSingle || cappedDay;
+
+  const mlPer = (dosePer * 5) / Math.max(0.0001, safeConc);
+  const totalMl = mlPer * safePrises * safeDuree;
+
+  const activeCaps = [];
+  if (Number.isFinite(capSingle)) activeCaps.push(`${Math.round(capSingle)} mg/prise`);
+  if (Number.isFinite(capDay)) activeCaps.push(`${Math.round(capDay)} mg/jour`);
+
+  const notes = [];
+  let level = 'ok';
+  if (capped) {
+    level = 'warn';
+    const triggered = [];
+    if (cappedSingle) triggered.push(`max ${Math.round(capSingle)} mg/prise`);
+    if (cappedDay) triggered.push(`max ${Math.round(capDay)} mg/jour`);
+    notes.push(`Dose plafonnée (${triggered.join(' · ')}) — calcul brut : ${Math.round(rawDosePer)} mg/prise, ${Math.round(rawDoseDay)} mg/jour. Vérifier la posologie maximale adulte/indication.`);
+  } else if (activeCaps.length) {
+    notes.push(`Plafonds actifs vérifiés : max ${activeCaps.join(' · ')}.`);
+  } else {
+    level = 'warn';
+    notes.push('Aucun plafond de dose saisi — sélectionner un préréglage ou saisir les maximums (mg/prise et mg/jour) selon la monographie.');
+  }
+  if (safeKg >= 60) {
+    level = 'warn';
+    notes.push('Poids ≥ 60 kg : vérifier si la dose maximale adulte (souvent atteinte dès 40–60 kg) s’applique.');
+  }
+
+  return {
+    ok: true,
+    dosePer,
+    doseDay,
+    rawDosePer,
+    rawDoseDay,
+    mlPer,
+    totalMl,
+    prises: safePrises,
+    duree: safeDuree,
+    capped,
+    cappedSingle,
+    cappedDay,
+    level,
+    notes,
+  };
+}
+
 function node(tag, className = '', textContent = '') {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -809,27 +999,41 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     pedi: {
       label: 'Pédiatrique',
       presets: [
-        { label: 'Acétaminophène 15 mg/kg (160/5mL)', set: { dose: '15', conc: '160', concMode: 'mg5ml' } },
-        { label: 'Acétaminophène gouttes (80 mg/mL)', set: { dose: '15', conc: '80', concMode: 'mgml' } },
-        { label: 'Ibuprofène 10 mg/kg (100/5mL)', set: { dose: '10', conc: '100', concMode: 'mg5ml' } },
-        { label: 'Diphenhydramine 1,25 mg/kg (12,5/5mL)', set: { dose: '1.25', conc: '12.5', concMode: 'mg5ml' } },
+        { label: 'Acétaminophène 15 mg/kg (160/5mL)', set: { dose: '15', prises: '4', conc: '160', concMode: 'mg5ml', maxDoseMg: '1000', maxDayMg: '4000', maxMgKgDay: '75' } },
+        { label: 'Acétaminophène gouttes (80 mg/mL)', set: { dose: '15', prises: '4', conc: '80', concMode: 'mgml', maxDoseMg: '1000', maxDayMg: '4000', maxMgKgDay: '75' } },
+        { label: 'Ibuprofène 10 mg/kg (100/5mL)', set: { dose: '10', prises: '4', conc: '100', concMode: 'mg5ml', maxDoseMg: '400', maxDayMg: '1200', maxMgKgDay: '40' } },
+        { label: 'Diphenhydramine 1,25 mg/kg (12,5/5mL)', set: { dose: '1.25', prises: '4', conc: '12.5', concMode: 'mg5ml', maxDoseMg: '75', maxDayMg: '300', maxMgKgDay: '' } },
       ],
       fields: [
         { id: 'poidsPair', label: 'Poids', type: 'weightPair' },
         { id: 'dose', label: 'Dose (mg/kg/dose)', type: 'number', value: '' },
+        { id: 'prises', label: 'Prises / jour', type: 'number', value: '4' },
         { id: 'concPair', label: 'Concentration', type: 'concPair', value: '', mode: 'mg5ml', options: [['mgml', 'mg/mL'], ['mg5ml', 'mg/5mL']] },
+        { id: 'maxDoseMg', label: 'Plafond / prise (mg)', type: 'number', value: '' },
+        { id: 'maxDayMg', label: 'Plafond / jour (mg)', type: 'number', value: '' },
+        { id: 'maxMgKgDay', label: 'Plafond (mg/kg/jour)', type: 'number', value: '' },
       ],
       run: (v) => {
-        const kg = getWeightKg(v);
-        const doseMg = kg * v.dose;
-        const doseDay = doseMg * 4;
-        const mgPerMl = v.concMode === 'mg5ml' ? v.conc / 5 : v.conc;
-        const mlDose = doseMg / Math.max(0.0001, mgPerMl);
+        const res = computePediatricDose({
+          kg: getWeightKg(v),
+          doseMgKg: v.dose,
+          prises: v.prises,
+          conc: v.conc,
+          concMode: v.concMode,
+          maxDoseMg: v.maxDoseMg,
+          maxDayMg: v.maxDayMg,
+          maxMgKgDay: v.maxMgKgDay,
+        });
         updateCopyPreview('');
-        return renderCalcResult([
-          ['Dose quotidienne', `${Math.round(doseDay)} mg`],
-          ['Dose par prise', `${round1(mlDose).toFixed(1)} mL (${Math.round(doseMg)} mg)`],
-        ]);
+        if (!res.ok) return renderCalcResult([], [res.error], 'warn');
+        const rows = [
+          ['Dose quotidienne', `${Math.round(res.doseDay)} mg`],
+          ['Dose par prise', `${round1(res.mlDose).toFixed(1)} mL (${Math.round(res.doseMg)} mg)`],
+        ];
+        if (res.capped) {
+          rows.push(['Calcul brut non plafonné', `${Math.round(res.rawDoseMg)} mg/prise · ${Math.round(res.rawDayMg)} mg/jour`]);
+        }
+        return renderCalcResult(rows, res.notes, res.level);
       },
     },
     pyrantel: {
@@ -861,11 +1065,11 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     abx_ped: {
       label: 'Antibiotique pédiatrique',
       presets: [
-        { label: 'Amoxicilline 50 mg/kg/jr BID (250/5mL)', set: { dose: '50', doseMode: 'day', prises: '2', concMg5: '250', duree: '7' } },
-        { label: 'Amoxicilline OMA 90 mg/kg/jr BID (250/5mL)', set: { dose: '90', doseMode: 'day', prises: '2', concMg5: '250', duree: '10' } },
-        { label: 'Céfadroxil 30 mg/kg/jr BID (250/5mL)', set: { dose: '30', doseMode: 'day', prises: '2', concMg5: '250', duree: '10' } },
-        { label: 'Clarithromycine 15 mg/kg/jr BID (250/5mL)', set: { dose: '15', doseMode: 'day', prises: '2', concMg5: '250', duree: '7' } },
-        { label: 'Azithromycine 10 mg/kg DIE (200/5mL)', set: { dose: '10', doseMode: 'day', prises: '1', concMg5: '200', duree: '1' } },
+        { label: 'Amoxicilline 50 mg/kg/jr BID (250/5mL)', set: { dose: '50', doseMode: 'day', prises: '2', concMg5: '250', duree: '7', maxDoseMg: '500', maxDayMg: '1000' } },
+        { label: 'Amoxicilline OMA 90 mg/kg/jr BID (250/5mL)', set: { dose: '90', doseMode: 'day', prises: '2', concMg5: '250', duree: '10', maxDoseMg: '1500', maxDayMg: '3000' } },
+        { label: 'Céfadroxil 30 mg/kg/jr BID (250/5mL)', set: { dose: '30', doseMode: 'day', prises: '2', concMg5: '250', duree: '10', maxDoseMg: '1000', maxDayMg: '2000' } },
+        { label: 'Clarithromycine 15 mg/kg/jr BID (250/5mL)', set: { dose: '15', doseMode: 'day', prises: '2', concMg5: '250', duree: '7', maxDoseMg: '500', maxDayMg: '1000' } },
+        { label: 'Azithromycine 10 mg/kg DIE (200/5mL)', set: { dose: '10', doseMode: 'day', prises: '1', concMg5: '200', duree: '1', maxDoseMg: '500', maxDayMg: '500' } },
       ],
       fields: [
         { id: 'poidsPair', label: 'Poids', type: 'weightPair' },
@@ -874,20 +1078,31 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
         { id: 'prises', label: 'Prises / jour', type: 'number', value: '2' },
         { id: 'concMg5', label: 'Suspension (mg/5mL)', type: 'number', value: '250' },
         { id: 'duree', label: 'Durée traitement (jours)', type: 'number', value: '7' },
+        { id: 'maxDoseMg', label: 'Plafond / prise (mg)', type: 'number', value: '' },
+        { id: 'maxDayMg', label: 'Plafond / jour (mg)', type: 'number', value: '' },
       ],
       run: (v) => {
-        const kg = getWeightKg(v);
-        const prises = Math.max(1, v.prises || 1);
-        const dosePer = v.doseMode === 'day' ? (kg * v.dose) / prises : kg * v.dose;
-        const doseDay = dosePer * prises;
-        const mlPer = (dosePer * 5) / Math.max(0.0001, v.concMg5);
-        const totalMl = mlPer * prises * Math.max(1, v.duree || 1);
+        const res = computePediatricAbxDose({
+          kg: getWeightKg(v),
+          dose: v.dose,
+          doseMode: v.doseMode,
+          prises: v.prises,
+          concMg5: v.concMg5,
+          duree: v.duree,
+          maxDoseMg: v.maxDoseMg,
+          maxDayMg: v.maxDayMg,
+        });
         updateCopyPreview('');
-        return renderCalcResult([
-          ['Dose quotidienne', `${Math.round(doseDay)} mg`],
-          ['Dose par prise', `${round1(mlPer).toFixed(1)} mL (${Math.round(dosePer)} mg)`],
-          ['Total mL traitement', `${round1(totalMl).toFixed(1)} mL`],
-        ]);
+        if (!res.ok) return renderCalcResult([], [res.error], 'warn');
+        const rows = [
+          ['Dose quotidienne', `${Math.round(res.doseDay)} mg`],
+          ['Dose par prise', `${round1(res.mlPer).toFixed(1)} mL (${Math.round(res.dosePer)} mg)`],
+          ['Total mL traitement', `${round1(res.totalMl).toFixed(1)} mL`],
+        ];
+        if (res.capped) {
+          rows.push(['Calcul brut non plafonné', `${Math.round(res.rawDosePer)} mg/prise · ${Math.round(res.rawDoseDay)} mg/jour`]);
+        }
+        return renderCalcResult(rows, res.notes, res.level);
       },
     },
     warfarin: {

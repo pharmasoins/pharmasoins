@@ -49,6 +49,77 @@ const STOP_WORDS = new Set([
   'sainte',
 ]);
 
+// Common 2-letter French/English function words and clinical abbreviations that must never be
+// redacted as standalone text tokens unless explicitly preceded by a person title/label.
+const SHORT_TOKEN_STOP_WORDS = new Set([
+  'le', 'la', 'de', 'du', 'au', 'en', 'un', 'ou', 'si', 'se', 'ne', 'ce', 'me', 'te', 'je', 'tu',
+  'il', 'on', 'ni', 'et', 'ca', 'va', 'vu', 'eu', 'lu', 'su', 'pu', 'nu', 'an', 'ma', 'sa', 'ta',
+  'os', 'ph', 'rx', 'mg', 'ml', 'kg', 'lb', 'po', 'iv', 'im', 'sc', 'id', 'qd', 'hs', 'pr', 'fc',
+  'fr', 'di', 'jr', 'dr', 'mr', 'ms', 'my', 'no', 'go', 'do', 'so', 'to', 'in', 'of', 'at', 'by',
+  'or', 'as', 'is', 'it', 'be', 'if', 'up', 'we', 'he', 'us', 'ok', 'qi', 'ie', 'eg', 'na', 'cl',
+]);
+
+// Clinical terms, medical eponyms, places, calendar words, and medications that must not be
+// mistaken for person names by the contextual free-text pass.
+const CLINICAL_NON_NAME_WORDS = new Set([
+  ...STOP_WORDS,
+  'allee', 'cote', 'montee', 'street', 'road', 'drive', 'st', 'ste',
+  'trois-rivieres', 'saguenay', 'levis', 'terrebonne', 'brossard', 'repentigny', 'calgary',
+  'ottawa', 'toronto', 'hopital', 'chsld', 'clsc', 'clinique', 'pharmacie', 'centre', 'service',
+  'urgence', 'patient', 'patiente', 'medecin', 'docteur', 'docteure', 'pharmacien', 'pharmacienne',
+  'infirmier', 'infirmiere', 'dossier', 'consultation', 'suivi', 'evaluation', 'intervention',
+  'traitement', 'ordonnance', 'prescription', 'renouvellement', 'posologie', 'dose', 'dosage',
+  'comprime', 'comprimes', 'capsule', 'sirop', 'creme', 'onguent', 'gouttes', 'inhalateur',
+  'symptome', 'symptomes', 'douleur', 'fievre', 'toux', 'nausee', 'nausees', 'vomissement',
+  'diarrhee', 'asthme', 'diabete', 'hypertension', 'migraine', 'anxiete', 'depression',
+  'allergie', 'allergies', 'intolerance', 'infection', 'otite', 'sinusite', 'pharyngite',
+  'pneumonie', 'bronchite', 'grossesse', 'allaitement', 'pediatrie', 'adulte', 'enfant', 'bebe',
+  'maladie', 'syndrome', 'trouble', 'signe', 'reflexe', 'test', 'score', 'echelle', 'critere',
+  'criteres', 'indice', 'bilan', 'vaccin', 'vaccins', 'vaccination', 'loi', 'regle', 'guide',
+  'protocole', 'note', 'notes', 'alerte', 'raison', 'motif', 'histoire', 'objectif', 'plan',
+  'crohn', 'parkinson', 'alzheimer', 'raynaud', 'cushing', 'addison', 'hashimoto', 'graves',
+  'meniere', 'sjogren', 'kawasaki', 'lyme', 'bell', 'wells', 'centor', 'braden', 'coombs',
+  'guillain', 'barre', 'apgar', 'glasgow', 'becker', 'hodgkin', 'justine', 'maisonneuve',
+  'rosemont', 'lemoyne', 'sacre-coeur', 'victoria', 'royal', 'general', 'jewish',
+  'tylenol', 'advil', 'motrin', 'benadryl', 'gravol', 'ozempic', 'synthroid', 'amoxicilline',
+  'azithromycine', 'clavulin', 'irbesartan', 'metformine', 'warfarine', 'coumadin', 'eliquis',
+  'xarelto', 'lipitor', 'crestor', 'januvia', 'ventolin', 'flovent', 'symbicort', 'acetaminophene',
+  'ibuprofene', 'clarithromycine', 'cefadroxil', 'prednisone', 'dexamethasone', 'morphine',
+  'hydromorphone', 'oxycodone', 'pharmasoins', 'aipharmagent', 'clinixio', 'inesss', 'opq',
+  'ramq', 'dsq', 'info-sante', 'sante', 'info', 'projet', 'reglement',
+  'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche',
+  'janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre',
+  'octobre', 'novembre', 'decembre',
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+  'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september',
+  'october', 'november', 'december',
+  'bonjour', 'merci', 'salut', 'oui', 'non', 'demain', 'hier', 'matin', 'soir', 'nuit',
+]);
+
+// High-frequency Quebec/Canadian given names used only to gate Pass 3 (Given + Surname pairs).
+const COMMON_GIVEN_NAMES = new Set([
+  'jean', 'marie', 'pierre', 'michel', 'andre', 'claude', 'jacques', 'denis', 'daniel', 'alain',
+  'richard', 'robert', 'marc', 'luc', 'paul', 'yves', 'mario', 'martin', 'patrick', 'stephane',
+  'eric', 'francois', 'christian', 'sylvain', 'benoit', 'david', 'kevin', 'alexandre', 'nicolas',
+  'maxime', 'samuel', 'guillaume', 'vincent', 'thomas', 'antoine', 'gabriel', 'felix', 'leo',
+  'nathan', 'olivier', 'mathieu', 'simon', 'jonathan', 'sebastien', 'philippe', 'dominique',
+  'julien', 'charles', 'louis', 'henri', 'bernard', 'gilles', 'guy', 'serge', 'roger', 'rene',
+  'raymond', 'gerard', 'marcel', 'normand', 'real', 'gaetan', 'yvon', 'ghislain', 'rejean',
+  'nathalie', 'sylvie', 'chantal', 'nancy', 'julie', 'sophie', 'isabelle', 'martine', 'johanne',
+  'manon', 'line', 'lyne', 'france', 'diane', 'louise', 'nicole', 'monique', 'francine', 'helene',
+  'suzanne', 'carole', 'celine', 'brigitte', 'josee', 'genevieve', 'caroline', 'catherine',
+  'melanie', 'stephanie', 'annie', 'karine', 'valerie', 'amelie', 'camille', 'chloe', 'emma',
+  'lea', 'alice', 'sarah', 'jessica', 'audrey', 'claudia', 'nadia', 'sonia', 'veronique',
+  'myriam', 'emilie', 'noemie', 'anne', 'claire', 'elise', 'laurie', 'maude', 'jade', 'zoe',
+  'mia', 'charlotte', 'olivia', 'florence', 'rosalie', 'beatrice', 'john', 'michael', 'james',
+  'william', 'mary', 'patricia', 'jennifer', 'linda', 'elizabeth', 'susan', 'karen', 'lisa',
+  'mark', 'steven', 'andrew', 'brian', 'george', 'edward', 'alex', 'sam', 'ben', 'tom', 'max',
+  'dan', 'kim', 'ian', 'amy', 'eva', 'eve', 'ana', 'anh', 'minh', 'linh', 'tuan', 'nhi',
+  'mohamed', 'ali', 'ahmed', 'fatima', 'karim', 'youssef', 'amina', 'jose', 'maria', 'carlos',
+  'juan', 'luis', 'marc-antoine', 'jean-francois', 'jean-luc', 'jean-pierre', 'marie-eve',
+  'marie-claire', 'marie-pier', 'marie-soleil', 'anne-marie',
+]);
+
 // Lowercase base letter -> every common French accented variant. The `i` flag covers uppercase.
 const ACCENT_VARIANTS = {
   a: 'aàâäáãå',
@@ -72,6 +143,14 @@ const PATTERN_RULES = [
   [/\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d\b/gi, '[REDACTED_POSTAL]'],
   [/\b(?:19|20)\d{2}[-/.](?:0?[1-9]|1[0-2])[-/.](?:0?[1-9]|[12]\d|3[01])\b/g, '[REDACTED_DATE]'],
   [/\b(?:0?[1-9]|[12]\d|3[01])[-/.](?:0?[1-9]|1[0-2])[-/.](?:19|20)\d{2}\b/g, '[REDACTED_DATE]'],
+  [
+    /\b(?:né|née|ne|nee|ddn|dob|born)\b(?:\s*(?::|le|on))?\s+\d{1,2}\s+(?:janv?\.?|janvier|févr?\.?|fevr?\.?|février|fevrier|mars|avr\.?|avril|mai|juin|juil\.?|juillet|août|aout|sept\.?|septembre|oct\.?|octobre|nov\.?|novembre|déc\.?|dec\.?|décembre|decembre|jan\.?|feb\.?|mar\.?|apr\.?|may|jun\.?|jul\.?|aug\.?|sep\.?|oct\.?|nov\.?|dec\.?)\s+(?:19|20)\d{2}\b/giu,
+    '[REDACTED_DATE]',
+  ],
+  [
+    /\b(?:né|née|ne|nee|ddn|dob|born)\b(?:\s*(?::|le|on))?\s+(?:janv?\.?|janvier|févr?\.?|fevr?\.?|février|fevrier|mars|avr\.?|avril|mai|juin|juil\.?|juillet|août|aout|sept\.?|septembre|oct\.?|octobre|nov\.?|novembre|déc\.?|dec\.?|décembre|decembre|jan\.?|feb\.?|mar\.?|apr\.?|may|jun\.?|jul\.?|aug\.?|sep\.?|oct\.?|nov\.?|dec\.?)\s+\d{1,2},?\s+(?:19|20)\d{2}\b/giu,
+    '[REDACTED_DATE]',
+  ],
   [
     /(?<![\p{L}\p{N}])\d{1,5}(?:\s*-\s*\d{1,5})?\s+(?:rue|avenue|ave\.?|boul\.?|boulevard|chemin|ch\.?|rang|route|place|allée|allee|côte|cote|montée|montee|street|st\.?|road|rd\.?|drive|dr\.?)\s+[\p{L}\p{N}'’.-]+(?:\s+[\p{L}\p{N}'’.-]+){0,3}(?![\p{L}\p{N}])/giu,
     '[REDACTED_ADDRESS]',
@@ -129,11 +208,179 @@ function buildIdentifierPattern(identifier) {
 
 function replaceAndCount(text, regex, replacement) {
   let count = 0;
-  const scrubbedText = text.replace(regex, () => {
+  const scrubbedText = text.replace(regex, (...args) => {
     count += 1;
-    return replacement;
+    return typeof replacement === 'function' ? replacement(...args) : replacement;
   });
   return { scrubbedText, count };
+}
+
+function twoCharVariantsPattern(twoChar) {
+  const chars = [...String(twoChar).normalize('NFC')];
+  if (chars.length !== 2) return null;
+  const charClass = (ch, upperCase) => {
+    const base = foldLoose(ch);
+    const variants = ACCENT_VARIANTS[base] || base;
+    const mapped = [...variants]
+      .map((c) => (upperCase ? c.toLocaleUpperCase('fr-CA') : c.toLocaleLowerCase('fr-CA')))
+      .join('');
+    return `[${escapeRegExp(mapped)}]`;
+  };
+  const titleBody = `${charClass(chars[0], true)}${charClass(chars[1], false)}`;
+  const upperBody = `${charClass(chars[0], true)}${charClass(chars[1], true)}`;
+  return `(?:${titleBody}|${upperBody})`;
+}
+
+const TITLE_PREFIX_PART = '(?:Dre?\\.?|Docteure?|Monsieur|Madame|M\\.|Mme\\.?|Mlle\\.?|Mr\\.?|Mrs\\.?|Ms\\.?)';
+const STRONG_INTRO_RE = /(?<![\p{L}\p{N}])(?:[Jj]e\s+m['’]appelle|[Ss]['’]appelle|[Mm]on\s+nom\s+est|[Mm]y\s+name\s+is|[Aa]u\s+nom\s+de|[Nn]om\s+complet\s*:|[Nn]om\s+du\s+patient\s*:|[Nn]om\s+de\s+la\s+patiente\s*:|[Pp]rescripteur\s*:|[Mm][eé]decin\s+(?:de\s+famille|traitant)\s*:|[Pp]rescrit\s+par|[Rr][eé]f[eé]r[eé]\s+par|[Ss]uivi\s+par)\s+/gu;
+const REL_OR_LABEL_RE = /(?<![\p{L}\p{N}])(?:[Mm]on\s+fils|[Mm]a\s+fille|[Mm]on\s+conjoint|[Mm]a\s+conjointe|[Mm]on\s+mari|[Mm]a\s+femme|[Mm]a\s+m[eè]re|[Mm]on\s+p[eè]re|[Mm]on\s+[eé]poux|[Mm]on\s+[eé]pouse|[Pp]atiente?\s*:)\s+/gu;
+const PLACE_PREFIX_BEFORE_RE = /(?:saint|sainte|st|ste|rue|avenue|boulevard|chemin|hopital|chsld|clsc)\s*$/i;
+const TITLE_NAME_RE = /(?<![\p{L}\p{N}])(Dre?\.?|Docteure?|Monsieur|Madame|M\.|Mme\.?|Mlle\.?|Mr\.?|Mrs\.?|Ms\.?)(\s+)(?=[A-ZÀ-ÖØ-Þ])/gu;
+const SINGLE_TITLE_TOKEN_RE = /^(?:[A-ZÀ-ÖØ-Þ]['’][A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’]+|Mc[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’]+|[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’]+)$/;
+const INITIALS_TOKEN_RE = /^(?:[A-ZÀ-ÖØ-Þ]\.?\s*-\s*)?[A-ZÀ-ÖØ-Þ]\.$/;
+const PARTICLE_RE = /^(?:d['’]|de\s+la\s+|de\s+|du\s+|des\s+)/i;
+
+function isPlausibleNameToken(rawToken, { allowTwoLetterCommon = false, allowInitials = false } = {}) {
+  const tok = String(rawToken ?? '').trim();
+  if (!tok || tok.length < 2 || tok.includes('[') || tok.includes(']')) return false;
+  if (allowInitials && INITIALS_TOKEN_RE.test(tok)) return true;
+  if (tok.includes('-')) {
+    const parts = tok.split('-').filter(Boolean);
+    if (parts.length < 2) return false;
+    for (const part of parts) {
+      if (!SINGLE_TITLE_TOKEN_RE.test(part)) return false;
+      const pf = foldLoose(part);
+      if (CLINICAL_NON_NAME_WORDS.has(pf) || STOP_WORDS.has(pf)) return false;
+    }
+    return true;
+  }
+  if (!SINGLE_TITLE_TOKEN_RE.test(tok)) return false;
+  const folded = foldLoose(tok);
+  if (CLINICAL_NON_NAME_WORDS.has(folded)) return false;
+  if (!allowTwoLetterCommon && tok.length === 2 && SHORT_TOKEN_STOP_WORDS.has(folded)) return false;
+  return true;
+}
+
+// Consumes 1..3 consecutive capitalized plausible name tokens starting at `tail`.
+function consumeLeadingNameSpan(tail, { maxTokens = 3, allowTwoLetterFirst = false, allowInitialsFirst = false } = {}) {
+  let cursor = 0;
+  let tokenCount = 0;
+  const tokens = [];
+
+  while (tokenCount < maxTokens) {
+    let partPrefixLen = 0;
+    const sub = tail.slice(cursor);
+    if (tokenCount > 0) {
+      const spaceMatch = /^\s+/.exec(sub);
+      if (!spaceMatch) break;
+      const afterSpace = sub.slice(spaceMatch[0].length);
+      const particleMatch = PARTICLE_RE.exec(afterSpace);
+      if (particleMatch) {
+        partPrefixLen = spaceMatch[0].length + particleMatch[0].length;
+      } else {
+        partPrefixLen = spaceMatch[0].length;
+      }
+    }
+    const tokenSlice = tail.slice(cursor + partPrefixLen);
+    const wordMatch = /^((?:[A-ZÀ-ÖØ-Þ]\.?\s*-\s*[A-ZÀ-ÖØ-Þ]\.)|(?:[A-ZÀ-ÖØ-Þ]['’][A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’-]+)|(?:[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]+))(?![\p{L}\p{N}_])/u.exec(tokenSlice);
+    if (!wordMatch) break;
+    const candidate = wordMatch[1].replace(/\.+$/, (dots) => (INITIALS_TOKEN_RE.test(wordMatch[1]) ? dots : ''));
+    const valid = isPlausibleNameToken(candidate, {
+      allowTwoLetterCommon: tokenCount > 0 || allowTwoLetterFirst,
+      allowInitials: tokenCount === 0 && allowInitialsFirst,
+    });
+    if (!valid) break;
+    tokens.push(candidate);
+    cursor += partPrefixLen + candidate.length;
+    tokenCount += 1;
+  }
+
+  if (!tokens.length) return null;
+  if (tokens.length === 1 && INITIALS_TOKEN_RE.test(tokens[0])) return null;
+  return { length: cursor, tokens };
+}
+
+function replaceAtSpans(text, regex, consumer) {
+  let out = '';
+  let lastIndex = 0;
+  let redactions = 0;
+  regex.lastIndex = 0;
+  let match;
+  while ((match = regex.exec(text)) !== null) {
+    const start = match.index;
+    if (start < lastIndex) continue;
+    const afterStart = start + match[0].length;
+    const span = consumer(text.slice(afterStart), match, text.slice(0, start));
+    if (!span) continue;
+    out += text.slice(lastIndex, afterStart) + '[REDACTED_NAME]';
+    lastIndex = afterStart + span.length;
+    redactions += 1;
+    regex.lastIndex = lastIndex;
+  }
+  out += text.slice(lastIndex);
+  return { scrubbedText: out, count: redactions };
+}
+
+/**
+ * Contextual free-text person-name filter: catches unlisted clinician/patient/relative names
+ * (titles, self-introductions, relationship labels, and given+surname pairs) while preserving
+ * clinical acronyms, drugs, eponyms, and hospitals.
+ */
+export function scrubFreeTextNames(text) {
+  if (!text || typeof text !== 'string') {
+    return { scrubbedText: '', redactionCount: 0 };
+  }
+
+  let current = text;
+  let redactionCount = 0;
+
+  // Pass 1: Honorific/title + name (Dr, Dre, M., Mme, Mlle, Mr, Mrs, Ms...)
+  const pass1 = replaceAtSpans(current, TITLE_NAME_RE, (tail) =>
+    consumeLeadingNameSpan(tail, { maxTokens: 3, allowTwoLetterFirst: true, allowInitialsFirst: true }),
+  );
+  current = pass1.scrubbedText;
+  redactionCount += pass1.count;
+
+  // Pass 2a: Explicit self-intro / named-role phrases
+  const pass2a = replaceAtSpans(current, STRONG_INTRO_RE, (tail) =>
+    consumeLeadingNameSpan(tail, { maxTokens: 3, allowTwoLetterFirst: true, allowInitialsFirst: true }),
+  );
+  current = pass2a.scrubbedText;
+  redactionCount += pass2a.count;
+
+  // Pass 2b: Relationship / patient labels (require >= 2 name tokens OR 1 recognized given name)
+  const pass2b = replaceAtSpans(current, REL_OR_LABEL_RE, (tail) => {
+    const span = consumeLeadingNameSpan(tail, { maxTokens: 3, allowTwoLetterFirst: false, allowInitialsFirst: false });
+    if (!span) return null;
+    if (span.tokens.length >= 2) return span;
+    return COMMON_GIVEN_NAMES.has(foldLoose(span.tokens[0])) ? span : null;
+  });
+  current = pass2b.scrubbedText;
+  redactionCount += pass2b.count;
+
+  // Pass 3: Standalone Given-Name + Surname pair (gated on COMMON_GIVEN_NAMES)
+  const pairRe = /(?<![\p{L}\p{N}_])([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’-]+(?:\s+))([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’-]+)(?![\p{L}\p{N}_])/gu;
+  let out3 = '';
+  let last3 = 0;
+  let m3;
+  while ((m3 = pairRe.exec(current)) !== null) {
+    const start = m3.index;
+    const before = current.slice(Math.max(0, start - 24), start);
+    if (PLACE_PREFIX_BEFORE_RE.test(foldLoose(before))) continue;
+    const firstTok = m3[1].trim();
+    const secondTok = m3[2].trim();
+    const firstFolded = foldLoose(firstTok);
+    const firstBase = firstFolded.split('-')[0];
+    if (!COMMON_GIVEN_NAMES.has(firstFolded) && !COMMON_GIVEN_NAMES.has(firstBase)) continue;
+    if (!isPlausibleNameToken(firstTok) || !isPlausibleNameToken(secondTok, { allowTwoLetterCommon: true })) continue;
+    out3 += current.slice(last3, start) + '[REDACTED_NAME]';
+    last3 = start + m3[0].length;
+    redactionCount += 1;
+    pairRe.lastIndex = last3;
+  }
+  out3 += current.slice(last3);
+
+  return { scrubbedText: out3, redactionCount };
 }
 
 /**
@@ -206,16 +453,33 @@ export function scrubOutboundText(text, knownIdentifiers = []) {
   for (const candidate of candidates) {
     if (typeof candidate !== 'string') continue;
     const trimmed = candidate.trim();
-    if (trimmed.length < 3) continue;
+    if (trimmed.length < 2) continue;
     const folded = foldLoose(trimmed);
     if (STOP_WORDS.has(folded) || seen.has(folded)) continue;
     seen.add(folded);
     literals.push(trimmed);
   }
-  // Longest first so "Marie-Claire Tremblay" is removed before "Marie".
+  // Longest first so "Marie-Claire Tremblay" / "Li Ma" are removed before "Marie" / "Li".
   literals.sort((left, right) => right.length - left.length);
 
   for (const literal of literals) {
+    const folded = foldLoose(literal);
+    if (literal.length === 2) {
+      const body2 = twoCharVariantsPattern(literal);
+      if (!body2) continue;
+      if (SHORT_TOKEN_STOP_WORDS.has(folded)) {
+        const titledRe = new RegExp(`((?<![\\p{L}\\p{N}])${TITLE_PREFIX_PART}\\s*:?\\s+|(?<![\\p{L}\\p{N}])(?:Patient|Patiente|Nom|Pr[eé]nom)\\s*:?\\s+)${body2}(?![\\p{L}\\p{N}])`, 'gu');
+        const replaced = replaceAndCount(scrubbedText, titledRe, '$1[REDACTED]');
+        scrubbedText = replaced.scrubbedText;
+        redactionCount += replaced.count;
+      } else {
+        const strictRe = new RegExp(`(?<![\\p{L}\\p{N}])${body2}(?![\\p{L}\\p{N}])`, 'gu');
+        const replaced = replaceAndCount(scrubbedText, strictRe, '[REDACTED]');
+        scrubbedText = replaced.scrubbedText;
+        redactionCount += replaced.count;
+      }
+      continue;
+    }
     const regex = new RegExp(buildIdentifierPattern(literal), 'giu');
     const replaced = replaceAndCount(scrubbedText, regex, '[REDACTED]');
     scrubbedText = replaced.scrubbedText;
@@ -227,6 +491,10 @@ export function scrubOutboundText(text, knownIdentifiers = []) {
     scrubbedText = replaced.scrubbedText;
     redactionCount += replaced.count;
   }
+
+  const freeText = scrubFreeTextNames(scrubbedText);
+  scrubbedText = freeText.scrubbedText;
+  redactionCount += freeText.count ?? freeText.redactionCount;
 
   return { scrubbedText, redactionCount };
 }
@@ -259,15 +527,22 @@ function buildKnownIdentifiers(localIdentifiers) {
   const knownIdentifiers = [];
   const add = (value) => {
     const trimmed = String(value ?? '').trim();
-    if (trimmed.length < 3) return;
+    if (trimmed.length < 2) return;
     const folded = foldLoose(trimmed);
     if (!folded || seen.has(folded)) return;
     seen.add(folded);
     knownIdentifiers.push(trimmed);
   };
 
-  // Every full identifier value is scrubbed as one literal.
+  // Every full identifier value is scrubbed as one literal, plus composite first+last pairs.
   for (const value of Object.values(localIdentifiers)) add(value);
+  const fn = String(localIdentifiers.firstName ?? '').trim();
+  const ln = String(localIdentifiers.lastName ?? '').trim();
+  if (fn && ln) {
+    add(`${fn} ${ln}`);
+    add(`${ln} ${fn}`);
+    add(`${ln}, ${fn}`);
+  }
   // Only names are split into tokens; splitting phone/RAMQ/postal values would redact digits that
   // legitimately appear in clinical values.
   for (const field of NAME_TOKEN_FIELDS) {

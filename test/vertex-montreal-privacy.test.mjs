@@ -409,6 +409,43 @@ test('4. ageToFiveYearBand and computeClinicalReasoningEffort agree on 5-year co
   assert.equal(computeClinicalReasoningEffort({ scrubbed: { ageBand: '35-39 ans' }, motif: 'Toux légère' }).effort, 'low');
 });
 
+test('4. scrubOutboundText handles 2-letter known names safely while keeping French/clinical 2-letter words intact', () => {
+  const twoLetterCase = stripIdentifiersForInference({
+    identity: { firstName: 'Li', lastName: 'Ma' },
+    motif: 'Li Ma consulte pour toux. Li a de la fièvre le soir et prend 5 mL de sirop.',
+  });
+  assert.doesNotMatch(twoLetterCase.sanitizedPayload.motif, /\bLi\b|\bMa\b/);
+  assert.ok(twoLetterCase.sanitizedPayload.motif.includes('la fièvre le soir'));
+  assert.ok(twoLetterCase.sanitizedPayload.motif.includes('5 mL de sirop'));
+
+  const stopWordName = stripIdentifiersForInference({
+    identity: { firstName: 'An', lastName: 'Le' },
+    notes: 'Patient: An Le. Dr Le recommande un suivi pour 1 an et la toux s’est améliorée.',
+  });
+  assert.doesNotMatch(stopWordName.sanitizedPayload.notes, /An Le|\bDr Le\b/);
+  assert.ok(stopWordName.sanitizedPayload.notes.includes('pour 1 an'));
+  assert.ok(stopWordName.sanitizedPayload.notes.includes('la toux'));
+});
+
+test('4. scrubOutboundText catches unlisted free-text person names and written DOBs without clinical false positives', () => {
+  const unlisted = scrubOutboundText(
+    'Vu par Dre Sophie Gagnon et Dr J.-P. Li. Mon fils Léo Tremblay a de la fièvre. Je m’appelle Marc-Antoine Bélanger, rappeler Julie Roy. Alice Li prend du Synthroid 50 mcg, née le 12 avril 1985.',
+  );
+  for (const leaked of ['Sophie', 'Gagnon', 'J.-P.', 'Léo', 'Tremblay', 'Marc-Antoine', 'Bélanger', 'Julie', 'Roy', 'Alice', '12 avril 1985']) {
+    assert.equal(unlisted.scrubbedText.includes(leaked), false, `unlisted free-text leaked: ${leaked} in ${unlisted.scrubbedText}`);
+  }
+  assert.doesNotMatch(unlisted.scrubbedText, /\bLi\b/);
+  assert.match(unlisted.scrubbedText, /\[REDACTED_NAME\]/);
+  assert.match(unlisted.scrubbedText, /\[REDACTED_DATE\]/);
+  assert.ok(unlisted.scrubbedText.includes('Synthroid 50 mcg'));
+  assert.ok(unlisted.scrubbedText.includes('a de la fièvre'));
+
+  const clinicalText = 'Patient : Douleur thoracique, HTA 152/94, MPOC, DFGe 65, M. pneumoniae traité par Azithromycine, Maladie de Crohn, Syndrome de Raynaud, Hôpital Sainte-Justine, Tylenol 500 mg depuis Mardi.';
+  const clean = scrubOutboundText(clinicalText);
+  assert.equal(clean.scrubbedText, clinicalText);
+  assert.equal(clean.redactionCount, 0);
+});
+
 // ---------------------------------------------------------------------------
 // Test 5 — Endpoint classifier & browser-direct self-hosted provider
 // ---------------------------------------------------------------------------
