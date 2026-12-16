@@ -1379,8 +1379,11 @@ button.toggle-pill[aria-checked="true"]:hover {
   background: var(--ps-blue-050);
   font-weight: 600;
 }
-.date-single { max-width: 14rem; }
+.date-single,
+.smart-date-wrap-single { max-width: 14rem; }
 @media (max-width: 600px) {
+  .date-single,
+  .smart-date-wrap-single { max-width: 100%; }
   .field-row.ramq-sex,
   .field-row.allergies-row { grid-template-columns: minmax(0, 1fr); }
 }
@@ -2294,7 +2297,7 @@ button.ghost:hover {
   position: relative; display: flex; align-items: center; width: 100%; min-width: 0;
 }
 .smart-date-wrap > input[data-smart-date] {
-  width: 100%; padding-right: 2.35rem; font-variant-numeric: tabular-nums;
+  width: 100%; padding-right: 2.55rem; font-variant-numeric: tabular-nums;
 }
 .smart-date-wrap > input[data-date-invalid="true"] {
   border-color: var(--ps-danger) !important;
@@ -2311,6 +2314,17 @@ button.ghost:hover {
 .smart-date-native {
   position: absolute; right: 0; bottom: 0; width: 1px; height: 1px;
   opacity: 0; pointer-events: none; min-height: 0 !important; padding: 0 !important; border: 0 !important;
+}
+.smart-date-wrap:not([data-custom-picker="1"]) > .smart-date-native {
+  position: absolute; right: 0.25rem; top: 50%; transform: translateY(-50%);
+  width: 2.1rem !important; height: 2.1rem !important;
+  min-height: 0 !important; min-width: 0 !important;
+  padding: 0 !important; border: 0 !important; margin: 0 !important;
+  font-size: 16px !important;
+  opacity: 0; pointer-events: auto; cursor: pointer; z-index: 2;
+}
+.smart-date-wrap:not([data-custom-picker="1"]) > .smart-date-picker-btn {
+  z-index: 1;
 }
 .summary-hma-card {
   border: 1px solid var(--ps-line); border-radius: 14px; background: var(--ps-surface);

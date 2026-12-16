@@ -100,7 +100,9 @@ export function enhanceDateInput(input) {
       }
       if (formatted !== raw) {
         input.value = formatted;
-        if (typeof input.setSelectionRange === 'function') {
+        const doc = input.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
+        const isFocused = !doc?.activeElement || doc.activeElement === input;
+        if (isFocused && typeof input.setSelectionRange === 'function') {
           let seen = 0;
           let cursor = 0;
           while (cursor < formatted.length && seen < digitsBefore) {
@@ -154,8 +156,11 @@ export function enhanceDateInput(input) {
   const parent = input.parentNode;
   if (input.dataset.smartDateWrapped !== '1' && parent && typeof document !== 'undefined' && typeof document.createElement === 'function' && !input.closest?.('.smart-date-wrap')) {
     input.dataset.smartDateWrapped = '1';
+    const isCustomPicker = input.dataset.customPicker === '1';
     const wrap = document.createElement('span');
     wrap.className = 'smart-date-wrap';
+    if (input.classList?.contains('date-single')) wrap.classList.add('smart-date-wrap-single');
+    if (isCustomPicker) wrap.dataset.customPicker = '1';
     parent.insertBefore(wrap, input);
     wrap.append(input);
 
@@ -164,6 +169,14 @@ export function enhanceDateInput(input) {
     nativePicker.className = 'smart-date-native';
     nativePicker.tabIndex = -1;
     nativePicker.setAttribute('aria-hidden', 'true');
+    if (!isCustomPicker) {
+      nativePicker.setAttribute('aria-label', 'Choisir une date');
+      nativePicker.title = 'Calendrier';
+    }
+
+    const syncNativeValue = () => {
+      nativePicker.value = validIso(input.value) ? input.value : '';
+    };
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -173,12 +186,23 @@ export function enhanceDateInput(input) {
     btn.title = 'Calendrier';
     btn.append(makeCalendarIcon());
 
+    if (!isCustomPicker) {
+      nativePicker.addEventListener('pointerdown', syncNativeValue);
+      nativePicker.addEventListener('focus', syncNativeValue);
+      nativePicker.addEventListener('click', () => {
+        syncNativeValue();
+        if (typeof nativePicker.showPicker === 'function') {
+          try { nativePicker.showPicker(); } catch { /* native tap handles mobile */ }
+        }
+      });
+    }
+
     btn.addEventListener('click', () => {
       if (input.dataset.customPicker === '1') {
         input.dispatchEvent(new CustomEvent('pharmasoins:datepicker-open', { bubbles: true }));
         return;
       }
-      nativePicker.value = validIso(input.value) ? input.value : '';
+      syncNativeValue();
       if (typeof nativePicker.showPicker === 'function') {
         try {
           nativePicker.showPicker();

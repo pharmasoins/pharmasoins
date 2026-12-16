@@ -71,8 +71,9 @@ function caretAfterFormatCharacters(formatted, count) {
  *
  * The formatter runs on both 'input' and 'blur'. Re-entrancy is blocked with a flag so a formatter
  * or onFormatted callback that sets the value or dispatches another event cannot start a loop.
- * The caret is moved back to the position that keeps the same number of significant characters
- * before it, so typing in the middle of a formatted value does not jump to the end.
+ * Caret restoration via setSelectionRange only runs during active 'input' events when the value
+ * changed and the input holds focus, never on 'blur', unchanged values, or unfocused inputs
+ * (calling setSelectionRange on blur re-focuses the input in iOS WebKit and traps the user).
  *
  * Returns a cleanup function that removes the listeners. It is safe to call on a null input or on
  * an object that is not a DOM element.
@@ -85,19 +86,26 @@ export function attachLiveFormatter(input, formatter, { onFormatted } = {}) {
 
   let handling = false;
 
-  const handleEvent = () => {
+  const handleEvent = (event) => {
     if (handling) return;
     handling = true;
     try {
+      const isBlur = event?.type === 'blur';
       const current = input.value == null ? '' : String(input.value);
-      const caret = typeof input.selectionStart === 'number' ? input.selectionStart : null;
+      const formatted = String(formatter(current));
+      const valueChanged = input.value !== formatted;
+      const doc = input.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
+      const isFocused = !doc?.activeElement || doc.activeElement === input;
+      const shouldRestoreCaret = !isBlur && valueChanged && isFocused;
+      const caret = shouldRestoreCaret && typeof input.selectionStart === 'number'
+        ? input.selectionStart
+        : null;
       const significantBeforeCaret =
         caret === null ? null : countFormatCharacters(current.slice(0, caret));
 
-      const formatted = String(formatter(current));
-      if (input.value !== formatted) input.value = formatted;
+      if (valueChanged) input.value = formatted;
 
-      if (significantBeforeCaret !== null && typeof input.setSelectionRange === 'function') {
+      if (shouldRestoreCaret && significantBeforeCaret !== null && typeof input.setSelectionRange === 'function') {
         const nextCaret = caretAfterFormatCharacters(formatted, significantBeforeCaret);
         try {
           input.setSelectionRange(nextCaret, nextCaret);

@@ -11,8 +11,8 @@ import { actualKeyId, normalizeKeyId } from '/relay/v1/relay-browser.js';
 import { buildCallbackIcs, googleCalendarUrl } from '/relay/v1/ics.js';
 import { deriveRamq } from '/relay/v1/ramq.js';
 import { parseWeightInput, parseHeightInput, formatWeightDual, formatHeightDual } from '/relay/v1/clinical-metrics.js';
-import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/input-format.js';
-import { enhanceDateInput } from '/date-input.js';
+import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/input-format.js?v=20261216-ios1';
+import { enhanceDateInput } from '/date-input.js?v=20261216-ios1';
 import { handoffCopy } from '/consultation-handoff-copy.js';
 import { bindHandoff, closedHandoff, drawHandoff, handoffFetch } from '/consultation-handoff.js';
 import { clearDraft, readContact, readDraft, saveDraft, saveLocalHandoff } from '/consultation-local.js';
@@ -3806,13 +3806,14 @@ function attachPostalFormat() {
   const postal = $('private-postalCode');
   if (!postal) return;
   postal.addEventListener('input', () => {
-    postal.value = postal.value.toUpperCase();
-    state.privateAnswers.postalCode = postal.value || undefined;
+    const upper = postal.value.toUpperCase();
+    if (postal.value !== upper) postal.value = upper;
+    state.privateAnswers.postalCode = upper || undefined;
   });
   postal.addEventListener('blur', () => {
     const normalized = postal.value.toUpperCase().replace(/\s+/g, '').replace(/^(.{3})(.+)$/, '$1 $2');
     if (QC_POSTAL.test(normalized)) {
-      postal.value = normalized;
+      if (postal.value !== normalized) postal.value = normalized;
       state.privateAnswers.postalCode = normalized;
     }
   });

@@ -1,9 +1,9 @@
 import { downloadQrPng, drawHandoff, handoffFetch } from '/consultation-handoff.js';
 import { LAB_PANELS, computeDashboardMetrics, calculateAge, buildZeroPiiAiBrief, formatZeroPiiAiBriefText, buildLocalPharmacyCopy, buildPharmacistNoteCopy, inferRelevantCalculators, parseWeightInput, parseHeightInput, formatWeightDual, formatHeightDual, isValidIsoDate } from '/relay/v1/clinical-metrics.js';
 import { deriveRamq } from '/relay/v1/ramq.js';
-import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/input-format.js';
+import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/input-format.js?v=20261216-ios1';
 import { consultationStates, needsIdentityConfirmation, renderAddenda, renderAnswers, renderPharmacistSummary, formatCompactDateTime } from '/consultation-display.js';
-import { enhanceDateInput, enhanceAllDateInputs } from '/date-input.js';
+import { enhanceDateInput, enhanceAllDateInputs } from '/date-input.js?v=20261216-ios1';
 import { attachPlacesAutocomplete, formatPlacePhone, isPharmacyPlace } from '/places-autocomplete.js';
 import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters.js?v=20261214-sync1';
 import { ageToFiveYearBand, scrubOutboundText, stripIdentifiersForInference } from '/relay/v1/privacy-pipeline.js';

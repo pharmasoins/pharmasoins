@@ -8,13 +8,14 @@ import {
 } from '../clinical/shared/input-format.mjs';
 
 // Minimal DOM-like input: value, listener registry, event dispatch and selection range.
-function createMockInput(initialValue = '') {
+function createMockInput(initialValue = '', { activeElement } = {}) {
   const listeners = new Map();
 
   const input = {
     value: initialValue,
     selectionStart: initialValue.length,
     selectionEnd: initialValue.length,
+    setSelectionRangeCalls: 0,
     events: [],
     addEventListener(type, listener) {
       if (!listeners.has(type)) listeners.set(type, new Set());
@@ -39,10 +40,15 @@ function createMockInput(initialValue = '') {
       return true;
     },
     setSelectionRange(start, end = start) {
+      input.setSelectionRangeCalls += 1;
       input.selectionStart = start;
       input.selectionEnd = end;
     }
   };
+
+  if (activeElement !== undefined) {
+    input.ownerDocument = { activeElement };
+  }
 
   return input;
 }
@@ -154,9 +160,11 @@ test('attachLiveFormatter invokes onFormatted with the formatted value', () => {
   cleanup();
 });
 
-test('attachLiveFormatter keeps the caret near the same significant characters', () => {
+test('attachLiveFormatter keeps the caret near the same significant characters on focused input', () => {
   const input = createMockInput('5145');
+  input.ownerDocument = { activeElement: input };
   input.setSelectionRange(2, 2);
+  input.setSelectionRangeCalls = 0;
   const cleanup = attachLiveFormatter(input, formatLivePhone);
 
   input.dispatchEvent({ type: 'input' });
@@ -164,6 +172,59 @@ test('attachLiveFormatter keeps the caret near the same significant characters',
   assert.equal(input.value, '(514) 5');
   assert.equal(input.selectionStart, 3);
   assert.equal(input.selectionEnd, 3);
+  assert.equal(input.setSelectionRangeCalls, 1);
+  cleanup();
+});
+
+test('attachLiveFormatter formats unformatted value on blur without calling setSelectionRange', () => {
+  const input = createMockInput('5145550199');
+  input.ownerDocument = { activeElement: input };
+  const seen = [];
+  const cleanup = attachLiveFormatter(input, formatLivePhone, {
+    onFormatted: (value) => seen.push(value)
+  });
+
+  input.dispatchEvent({ type: 'blur' });
+
+  assert.equal(input.value, '(514) 555-0199');
+  assert.deepEqual(seen, ['(514) 555-0199']);
+  assert.equal(input.setSelectionRangeCalls, 0);
+  cleanup();
+});
+
+test('attachLiveFormatter never calls setSelectionRange on blur when value is already formatted', () => {
+  const input = createMockInput('(514) 555-0199');
+  input.ownerDocument = { activeElement: input };
+  const cleanup = attachLiveFormatter(input, formatLivePhone);
+
+  input.dispatchEvent({ type: 'blur' });
+
+  assert.equal(input.value, '(514) 555-0199');
+  assert.equal(input.setSelectionRangeCalls, 0);
+  cleanup();
+});
+
+test('attachLiveFormatter never calls setSelectionRange on input when formatted value is unchanged', () => {
+  const input = createMockInput('(514) 555-0199');
+  input.ownerDocument = { activeElement: input };
+  const cleanup = attachLiveFormatter(input, formatLivePhone);
+
+  input.dispatchEvent({ type: 'input' });
+
+  assert.equal(input.value, '(514) 555-0199');
+  assert.equal(input.setSelectionRangeCalls, 0);
+  cleanup();
+});
+
+test('attachLiveFormatter never calls setSelectionRange on input when input is not focused', () => {
+  const otherElement = { id: 'private-ramq' };
+  const input = createMockInput('5145550199', { activeElement: otherElement });
+  const cleanup = attachLiveFormatter(input, formatLivePhone);
+
+  input.dispatchEvent({ type: 'input' });
+
+  assert.equal(input.value, '(514) 555-0199');
+  assert.equal(input.setSelectionRangeCalls, 0);
   cleanup();
 });
 
