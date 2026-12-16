@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261215-rem1">
+  <link rel="stylesheet" href="/intake.css?v=20261215-ux2">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -245,9 +245,12 @@
               </div>
               <div class="date-nav" aria-label="Navigation par date">
                 <button type="button" class="secondary" id="date-prev" aria-label="Jour précédent">‹</button>
-                <input type="text" inputmode="numeric" maxlength="10" placeholder="AAAA-MM-JJ" data-smart-date="1" autocomplete="off" id="staff-date" aria-label="Date sélectionnée">
+                <input type="text" inputmode="numeric" maxlength="10" placeholder="AAAA-MM-JJ" data-smart-date="1" data-custom-picker="1" autocomplete="off" id="staff-date" aria-label="Date sélectionnée">
+                <button type="button" id="schedule-range-pill" class="schedule-range-pill" hidden></button>
+                <button type="button" id="schedule-range-clear" class="secondary schedule-range-clear" aria-label="Revenir à un seul jour" title="Revenir à un seul jour" hidden>×</button>
                 <button type="button" class="secondary" id="date-next" aria-label="Jour suivant">›</button>
                 <button type="button" class="secondary" id="date-today">Aujourd’hui</button>
+                <div id="schedule-range-popover" class="schedule-range-popover" role="dialog" aria-label="Choisir une date ou une plage de dates" hidden></div>
               </div>
               <div class="intake-mode-actions">
                 <button type="button" class="primary btn-qr-standout" id="qr-print-open">Code QR / Envoyer lien</button>
@@ -382,6 +385,7 @@
               <div class="month-head">
                 <button type="button" class="icon-button" id="month-prev" aria-label="Mois précédent">‹</button>
                 <h2 id="month-title" tabindex="-1"></h2>
+                <button type="button" id="month-range-toggle" class="secondary compact-btn month-range-toggle" aria-pressed="false" title="Sélectionner une plage de dates">Plage</button>
                 <button type="button" class="icon-button" id="month-next" aria-label="Mois suivant">›</button>
               </div>
               <div class="month-weekdays" aria-hidden="true"><span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span><span>DIM</span></div>
@@ -2864,7 +2868,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="/tableau.js?v=20261215-rem1"></script>
-  <script type="module" src="/site-lang.js?v=20261215-rem1"></script>
+  <script type="module" src="/tableau.js?v=20261215-ux2"></script>
+  <script type="module" src="/site-lang.js?v=20261215-ux2"></script>
 </body>
 </html>

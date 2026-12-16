@@ -388,7 +388,7 @@ try {
     assert.equal(await page.locator('#share-consent').count(), 0);
     assert.equal(await page.locator('#visit-toggle').count(), 0);
     assert.equal(await page.locator('#storage-label').innerText(),
-      'Je confirme que ces renseignements sont exacts et j’accepte de les transmettre de façon chiffrée à la pharmacie de mon choix.');
+      'Je confirme que ces renseignements sont exacts et j’accepte de les transmettre de façon encryptée à la pharmacie de mon choix.');
     assert.equal(await page.locator('#handoff-submit').innerText(), 'Finaliser mon formulaire');
     assert.equal(await page.locator('#handoff-callback-btn').isVisible(), false);
     assert.equal(await page.locator('#callback-picker').isVisible(), false);

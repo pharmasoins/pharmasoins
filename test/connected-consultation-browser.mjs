@@ -53,7 +53,7 @@ async function intake(page, firstName, lastName, reason, callback, language = 'f
   assert.doesNotMatch(await popup.locator('#confidentialite').innerText(), /données de test/);
   await popup.close();
   assert.match(await page.locator('#review-summary').innerText(), new RegExp(reason));
-  assert.match(await page.locator('#storage-label').innerText(), /chiffrée|encrypted/i);
+  assert.match(await page.locator('#storage-label').innerText(), /encryptée|encrypted/i);
   if (callback) {
     await page.locator('#handoff-callback-btn').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#handoff-submit').innerText(), language === 'fr' ? 'Je suis sur place' : 'I am at the pharmacy');

@@ -887,7 +887,23 @@ button.theme-toggle:hover:not(:disabled) {
   border-radius: 10px; background: var(--surface-sunken);
 }
 .consent-panel h4 { margin: 0 0 0.45rem; font-size: 0.96rem; color: var(--text); }
-.consent-points { margin: 0 0 0.65rem; padding-left: 1.2rem; display: grid; gap: 0.3rem; font-size: 0.88rem; color: var(--text); }
+.consent-summary-line { margin: 0 0 0.45rem; font-size: 0.88rem; line-height: 1.45; color: var(--text); }
+.consent-details {
+  margin: 0 0 0.55rem; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface); padding: 0.2rem 0.65rem;
+}
+.consent-details > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+  min-height: 44px; font-size: 0.88rem; font-weight: 600; color: var(--accent-contrast); gap: 0.5rem;
+}
+.consent-details > summary::-webkit-details-marker { display: none; }
+.consent-details > summary::after { content: '▾'; font-size: 0.85rem; transition: transform 0.15s ease; }
+.consent-details[open] > summary::after { transform: rotate(180deg); }
+.consent-scroll {
+  max-height: 11.5rem; overflow-y: auto; border-top: 1px solid var(--border);
+  padding: 0.45rem 0.35rem 0.3rem 0; margin-top: 0.15rem;
+}
+.consent-points { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; font-size: 0.86rem; color: var(--text); }
 .consent-points a { color: var(--accent-contrast); }
 .consent-check { display: flex; align-items: flex-start; gap: 0.55rem; font-weight: 600; color: var(--text); cursor: pointer; }
 .consent-check input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; flex: 0 0 auto; accent-color: var(--accent); }

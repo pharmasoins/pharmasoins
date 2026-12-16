@@ -991,3 +991,23 @@ test('horaire stats bar replaces item count and Traiter note button omits ERP', 
   assert.doesNotMatch(tableauJs, /élément\(s\)/);
   assert.doesNotMatch(tableauJs, /Note ERP copiée/);
 });
+
+test('horaire supports multi-day range selection via datepicker popover and month sidebar', () => {
+  const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
+  const tableauHtml = readSite('tableau.html');
+  const dateInputJs = readSite('date-input.js');
+  const tableauJs = readSite('tableau.js');
+
+  assert.match(tableauHtml, /<input[^>]*data-custom-picker="1"[^>]*id="staff-date"/);
+  assert.match(tableauHtml, /id="schedule-range-pill"/);
+  assert.match(tableauHtml, /id="schedule-range-clear"/);
+  assert.match(tableauHtml, /id="schedule-range-popover"/);
+  assert.match(tableauHtml, /id="month-range-toggle"/);
+  assert.match(dateInputJs, /pharmasoins:datepicker-open/);
+  assert.match(tableauJs, /pharmasoins:datepicker-open/);
+  assert.match(tableauJs, /function applyScheduleRange\(/);
+  assert.match(tableauJs, /schedule-range-popover/);
+  assert.match(tableauJs, /month-range-toggle/);
+  assert.equal(/\.innerHTML\b/.test(tableauJs), false, 'tableau.js must never use .innerHTML');
+  assert.equal(/\.innerHTML\b/.test(dateInputJs), false, 'date-input.js must never use .innerHTML');
+});

@@ -145,7 +145,7 @@ try {
   const patient = await patientCtx.newPage();
   await patient.goto(waitingRoomUrl);
   await patient.locator('#kiosk-status-badge').waitFor({ state: 'visible' });
-  assert.match(await patient.locator('#kiosk-status-badge').innerText(), /Envoi chiffré direct/i);
+  assert.match(await patient.locator('#kiosk-status-badge').innerText(), /Envoi encrypté direct/i);
 
   await fillAndSubmitPatientForm(patient, {
     firstName: 'Nadia',

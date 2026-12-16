@@ -146,12 +146,18 @@
             </div>
             <section id="patient-privacy-consent-panel" class="consent-panel" aria-labelledby="patient-privacy-consent-title">
               <h4 id="patient-privacy-consent-title"></h4>
-              <ul class="consent-points">
-                <li id="patient-privacy-consent-purpose"></li>
-                <li id="patient-privacy-consent-storage"></li>
-                <li id="patient-privacy-consent-remote"></li>
-                <li id="patient-privacy-consent-rights"></li>
-              </ul>
+              <p id="patient-privacy-consent-summary" class="consent-summary-line"></p>
+              <details id="patient-privacy-consent-details" class="consent-details">
+                <summary id="patient-privacy-consent-toggle"></summary>
+                <div class="consent-scroll">
+                  <ul class="consent-points">
+                    <li id="patient-privacy-consent-purpose"></li>
+                    <li id="patient-privacy-consent-storage"></li>
+                    <li id="patient-privacy-consent-remote"></li>
+                    <li id="patient-privacy-consent-rights"></li>
+                  </ul>
+                </div>
+              </details>
               <label class="consent-check" for="patient-privacy-consent">
                 <input type="checkbox" id="patient-privacy-consent" name="patientPrivacyConsent" required aria-required="true">
                 <span id="patient-privacy-consent-label"></span>

@@ -32,7 +32,7 @@ const VERIFY_PREFIX = 'aipharmagent.intake.verify.';
 // wording arrives inside the encrypted definition.
 const STATIC = {
   fr: {
-    keyMismatch: 'La clé publiée ne correspond pas à son empreinte réelle. N’envoyez rien et appelez la pharmacie à son numéro habituel.', keyCodeLabel: 'Empreinte affichée par cette page', keyCompareSummary: 'Afficher l’empreinte pour la comparer', keyVerifyNote: 'Votre demande sera chiffrée avec la clé que cette plateforme publie pour la pharmacie. La plateforme centrale pourrait techniquement la remplacer : ne poursuivez pas si vous préférez appeler la pharmacie.', keyLoading: 'Chargement de la clé…', keyRequired: 'La clé de la pharmacie n’est pas chargée. Réessayez.', keyChangedVerified: 'La clé de cette pharmacie a changé depuis votre dernier passage. Si vous n’êtes pas à l’origine de ce changement, appelez la pharmacie avant d’envoyer des renseignements.',    formExpiry: 'Formulaire valide jusqu’à', languageLocked: 'La langue ne peut pas être changée pendant que ce formulaire est ouvert.',
+    keyMismatch: 'La clé publiée ne correspond pas à son empreinte réelle. N’envoyez rien et appelez la pharmacie à son numéro habituel.', keyCodeLabel: 'Empreinte affichée par cette page', keyCompareSummary: 'Afficher l’empreinte pour la comparer', keyVerifyNote: 'Votre demande sera encryptée avec la clé que cette plateforme publie pour la pharmacie. La plateforme centrale pourrait techniquement la remplacer : ne poursuivez pas si vous préférez appeler la pharmacie.', keyLoading: 'Chargement de la clé…', keyRequired: 'La clé de la pharmacie n’est pas chargée. Réessayez.', keyChangedVerified: 'La clé de cette pharmacie a changé depuis votre dernier passage. Si vous n’êtes pas à l’origine de ce changement, appelez la pharmacie avant d’envoyer des renseignements.',    formExpiry: 'Formulaire valide jusqu’à', languageLocked: 'La langue ne peut pas être changée pendant que ce formulaire est ouvert.',
     language: 'Langue', title: 'Formulaire',
     intro: 'Aucun compte n’est requis. Pour un service de pharmacie, appelez votre pharmacie à son numéro habituel.',    nonUrgentNotice: 'Urgence : 911. Situation non urgente : Info-Santé 811, option 1.',
     phoneLabel: 'Nom, ville ou numéro de téléphone (facultatif)', lookup: 'Chercher une pharmacie', lookingUp: 'Chargement…',
@@ -272,7 +272,7 @@ const EXTRA = {
     priorContinue: 'Continuer', stageBack: '← Retour', stageNext: 'Continuer →',
     reviewTitle: 'Relire mes réponses', reviewEmpty: 'Aucune réponse pour le moment.',
     callPharmacy: 'Appeler la pharmacie', notifyOpen: 'M’avertir (page ouverte)',
-    priorDraftNotice: 'Vos réponses sont chiffrées et enregistrées temporairement à la pharmacie choisie pendant que vous remplissez le formulaire; rien n’est envoyé avant « Envoyer à la pharmacie ».',
+    priorDraftNotice: 'Vos réponses sont encryptées et enregistrées temporairement à la pharmacie choisie pendant que vous remplissez le formulaire; rien n’est envoyé avant « Envoyer à la pharmacie ».',
     showMore: 'Afficher plus',
     notAccepting: 'Cette pharmacie ne prend pas de nouvelles demandes en ce moment. Appelez-la directement.',
   },
@@ -780,7 +780,7 @@ const COUNT_UX = {
 for (const [locale, copy] of Object.entries(COUNT_UX)) Object.assign(STATIC[locale], copy);
 
 const REVIEW_MISC_UX = {
-  fr: { photoAttached: 'Photo jointe', photoIncluded: 'Jointe (transmise chiffrée au pharmacien)' },
+  fr: { photoAttached: 'Photo jointe', photoIncluded: 'Jointe (transmise encryptée au pharmacien)' },
   en: { photoAttached: 'Attached photo', photoIncluded: 'Included (encrypted for pharmacist only)' },
   vi: { photoAttached: 'Ảnh đính kèm', photoIncluded: 'Đã gửi (mã hóa cho dược sĩ)' },
   es: { photoAttached: 'Foto adjunta', photoIncluded: 'Incluida (cifrada para el farmacéutico)' },
@@ -4415,9 +4415,9 @@ async function startKioskMode(kioskConfig) {
   if ($('kiosk-pharmacy-name')) $('kiosk-pharmacy-name').textContent = kioskConfig.pharmacyName;
   if ($('kiosk-status-badge')) {
     $('kiosk-status-badge').textContent = kioskConfig.patientPoster
-      ? (kioskConfig.offlineOnly ? 'Code QR hors ligne' : 'Envoi chiffré direct')
+      ? (kioskConfig.offlineOnly ? 'Code QR hors ligne' : 'Envoi encrypté direct')
       : kioskConfig.mode === 'lan'
-        ? 'Envoi chiffré direct (LAN)'
+        ? 'Envoi encrypté direct (LAN)'
         : kioskConfig.mode === 'folder'
           ? 'Dossier partagé à connecter'
           : 'Mode kiosque QR';

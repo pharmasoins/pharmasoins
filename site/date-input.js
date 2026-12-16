@@ -174,6 +174,10 @@ export function enhanceDateInput(input) {
     btn.append(makeCalendarIcon());
 
     btn.addEventListener('click', () => {
+      if (input.dataset.customPicker === '1') {
+        input.dispatchEvent(new CustomEvent('pharmasoins:datepicker-open', { bubbles: true }));
+        return;
+      }
       nativePicker.value = validIso(input.value) ? input.value : '';
       if (typeof nativePicker.showPicker === 'function') {
         try {

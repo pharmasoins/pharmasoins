@@ -21,24 +21,30 @@ const PATIENT_CONSENT_VERSION = DEFINITION.privacyGovernance?.consentVersion || 
 const PRIVACY_OFFICER_EMAIL = DEFINITION.privacyGovernance?.officerEmail || 'confidentialite@pharmasoins.ca';
 const PRIVACY_CONSENT_COPY = {
   fr: {
-    title: 'Consentement à la confidentialité et aux soins à distance',
-    purpose: 'Finalité : ces renseignements servent à l’évaluation clinique du pharmacien et au suivi en vertu de la Loi sur la pharmacie (PL 67).',
-    storage: 'Stockage local et IA : votre dossier est conservé localement à la pharmacie; la soumission par code QR est chiffrée de bout en bout sur le relais (max 24 h); un outil d’aide à la rédaction hébergé à Montréal peut structurer les notes après réduction des identifiants directs, toujours sous révision du pharmacien.',
-    remote: 'Soins à distance et urgence (RGAM) : vous consentez à un suivi à distance, sachant qu’une évaluation en personne à la pharmacie ou une consultation urgente (Info-Santé 811 ou 911) demeure disponible au besoin.',
-    rightsPrefix: 'Droits : vous pouvez demander l’accès, la rectification ou le retrait de votre consentement auprès du RPRP de la pharmacie (ou ',
+    title: 'Confidentialité et suivi à distance',
+    summaryLine: 'Vos réponses servent uniquement à votre évaluation en pharmacie et sont envoyées de façon encryptée. Urgence : 911 ou Info-Santé 811.',
+    toggleOpen: 'Afficher les détails du consentement',
+    toggleClose: 'Masquer les détails',
+    purpose: 'Pourquoi : ces informations aident votre pharmacien à évaluer votre situation et à assurer votre suivi.',
+    storage: 'Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est encrypté et supprimé du serveur après au plus 24 h. Un outil informatique au Québec peut aider à organiser la note sans vos renseignements personnels directs, toujours vérifiée par le pharmacien.',
+    remote: 'Suivi à distance et urgence : vous acceptez un suivi à distance, tout en pouvant consulter en personne à la pharmacie. En cas d’urgence, appelez le 911 ou Info-Santé 811.',
+    rightsPrefix: 'Vos droits : vous pouvez demander l’accès, la correction ou le retrait de votre consentement auprès du responsable de la confidentialité de votre pharmacie (ou ',
     rightsSuffix: ' pour le site).',
-    label: 'J’ai lu et j’accepte le consentement à la confidentialité et aux soins à distance.',
-    error: 'Veuillez lire et accepter le consentement à la confidentialité et aux soins à distance avant d’envoyer.',
+    label: 'J’ai lu et j’accepte les conditions de confidentialité et de suivi.',
+    error: 'Veuillez lire et accepter les conditions de confidentialité et de suivi avant d’envoyer.',
   },
   en: {
-    title: 'Privacy & Remote-Care Consent',
-    purpose: 'Purpose: this information is collected for the pharmacist’s clinical assessment and follow-up under the Pharmacy Act (Bill 67).',
-    storage: 'Local storage & AI: your record is kept locally at the pharmacy; QR submission is end-to-end encrypted on the relay (max 24 h); a drafting-assistance tool hosted in Montreal may structure the notes after direct identifiers are reduced, always under pharmacist review.',
-    remote: 'Remote care & urgent fallback (RGAM): you consent to remote follow-up, knowing that an in-person assessment at the pharmacy or urgent care (Info-Santé 811 or 911) remains available if needed.',
-    rightsPrefix: 'Rights: you may request access, correction, or withdrawal of your consent from the pharmacy’s Privacy Officer (or ',
-    rightsSuffix: ' for the site).',
-    label: 'I have read and accept the privacy and remote-care consent.',
-    error: 'Please read and accept the privacy and remote-care consent before sending.',
+    title: 'Privacy & Remote Follow-up',
+    summaryLine: 'Your answers are used only for your pharmacy care and sent in encrypted form. Emergency: 911 or Info-Santé 811.',
+    toggleOpen: 'Show consent details',
+    toggleClose: 'Hide details',
+    purpose: 'Why: this information helps your pharmacist assess your situation and provide follow-up care.',
+    storage: 'Data protection: your file stays at your pharmacy. QR submission is encrypted and deleted from the server after at most 24 hours. A tool in Quebec may help organize the note without your direct personal details, always reviewed by the pharmacist.',
+    remote: 'Remote care & urgent help: you agree to remote follow-up, knowing an in-person pharmacy visit remains available. In an emergency, call 911 or Info-Santé 811.',
+    rightsPrefix: 'Your rights: you can ask to view, correct, or withdraw your consent through your pharmacy’s privacy contact (or ',
+    rightsSuffix: ' for the website).',
+    label: 'I have read and accept the privacy and follow-up terms.',
+    error: 'Please read and accept the privacy and follow-up terms before sending.',
   },
 };
 const privacyConsentCopy = () => PRIVACY_CONSENT_COPY[state.lang === 'en' ? 'en' : 'fr'];
@@ -46,6 +52,9 @@ const privacyConsentCopy = () => PRIVACY_CONSENT_COPY[state.lang === 'en' ? 'en'
 function renderPrivacyConsent() {
   const copy = privacyConsentCopy();
   text('patient-privacy-consent-title', copy.title);
+  text('patient-privacy-consent-summary', copy.summaryLine);
+  const detailsOpen = Boolean(byId('patient-privacy-consent-details')?.open);
+  text('patient-privacy-consent-toggle', detailsOpen ? copy.toggleClose : copy.toggleOpen);
   text('patient-privacy-consent-purpose', copy.purpose);
   text('patient-privacy-consent-storage', copy.storage);
   text('patient-privacy-consent-remote', copy.remote);
@@ -1638,6 +1647,7 @@ async function boot() {
   byId('reload-server').addEventListener('click', () => { void reloadServer(); });
   byId('submit').addEventListener('click', () => { void submit(); });
   byId('patient-privacy-consent')?.addEventListener('change', syncSubmitConsentGate);
+  byId('patient-privacy-consent-details')?.addEventListener('toggle', renderPrivacyConsent);
   byId('pharmacy').addEventListener('change', () => { state.pharmacyId = byId('pharmacy').value; });
   byId('assistant-form').addEventListener('submit', sendTurn);
   byId('notify-enable').addEventListener('click', () => { void enableNotifications(); });

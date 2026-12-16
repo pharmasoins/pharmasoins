@@ -965,6 +965,11 @@ const dayKey = (date) => {
   return `${parts.year}-${parts.month}-${parts.day}`;
 };
 let selectedDay = dayKey(new Date());
+let selectedEndDay = '';
+let rangePickerCursor = new Date();
+let rangePickAnchor = '';
+let rangeHoverDay = '';
+let sidebarRangeMode = false;
 
 const torontoOffsetFmt = new Intl.DateTimeFormat('en-US', { timeZone: TORONTO, timeZoneName: 'longOffset' });
 function torontoOffsetMsAt(ms) {
@@ -1919,12 +1924,43 @@ function listCases() {
   if ($('patients-panel') && !$('patients-panel').hidden) renderPatientsPanel();
 }
 
-function renderMonth() {
-  const grid = $('month-grid');
-  if (!grid) return;
-  const year = monthCursor.getFullYear();
-  const month = monthCursor.getMonth();
-  text('month-title', new Intl.DateTimeFormat(dashLocaleTag(), { month: 'long', year: 'numeric' }).format(monthCursor));
+function activeScheduleRange() {
+  const start = validIsoDate(selectedDay) ? selectedDay : dayKey(new Date());
+  const hasEnd = validIsoDate(selectedEndDay) && selectedEndDay > start;
+  return { start, end: hasEnd ? selectedEndDay : start, isRange: hasEnd };
+}
+
+function isDayInScheduleRange(isoDay) {
+  if (!isoDay) return false;
+  const { start, end } = activeScheduleRange();
+  return isoDay >= start && isoDay <= end;
+}
+
+function scheduleRangeDayCount() {
+  const { start, end } = activeScheduleRange();
+  if (end === start) return 1;
+  const msA = Date.parse(`${start}T12:00:00Z`);
+  const msB = Date.parse(`${end}T12:00:00Z`);
+  return Math.max(1, Math.round((msB - msA) / 86_400_000) + 1);
+}
+
+function formatRangeHeading(startIso, endIso, en) {
+  const loc = en ? 'en-CA' : 'fr-CA';
+  const dStart = new Date(`${startIso}T12:00:00`);
+  const dEnd = new Date(`${endIso}T12:00:00`);
+  const days = scheduleRangeDayCount();
+  try {
+    const shortFmt = new Intl.DateTimeFormat(loc, { timeZone: TORONTO, month: 'short', day: 'numeric' });
+    const endFmt = new Intl.DateTimeFormat(loc, { timeZone: TORONTO, month: 'short', day: 'numeric', year: 'numeric' });
+    return en
+      ? `${shortFmt.format(dStart)} → ${endFmt.format(dEnd)} (${days} days)`
+      : `${shortFmt.format(dStart)} → ${endFmt.format(dEnd)} (${days} jours)`;
+  } catch {
+    return `${startIso} → ${endIso} (${days} ${en ? 'days' : 'jours'})`;
+  }
+}
+
+function collectScheduleCounts() {
   const counts = new Map();
   for (const item of allCases) {
     const date = appointmentDate(item);
@@ -1938,6 +1974,284 @@ function renderMonth() {
     if (!key) continue;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
+  return counts;
+}
+
+function syncRangeToolbarUi() {
+  const en = isDashEn();
+  const range = activeScheduleRange();
+  const pill = $('schedule-range-pill');
+  const clearBtn = $('schedule-range-clear');
+  if (pill) {
+    pill.hidden = !range.isRange;
+    if (range.isRange) {
+      const days = scheduleRangeDayCount();
+      pill.textContent = `→ ${range.end} (${days} ${en ? 'd' : 'j'})`;
+      pill.title = en ? 'Edit selected date range' : 'Modifier la plage de dates sélectionnée';
+    }
+  }
+  if (clearBtn) {
+    clearBtn.hidden = !range.isRange;
+    clearBtn.setAttribute('aria-label', en ? 'Return to single date' : 'Revenir à un seul jour');
+    clearBtn.title = en ? 'Return to single date' : 'Revenir à un seul jour';
+  }
+  const prevBtn = $('date-prev');
+  const nextBtn = $('date-next');
+  if (prevBtn) prevBtn.setAttribute('aria-label', range.isRange ? (en ? 'Previous range' : 'Plage précédente') : (en ? 'Previous day' : 'Jour précédent'));
+  if (nextBtn) nextBtn.setAttribute('aria-label', range.isRange ? (en ? 'Next range' : 'Plage suivante') : (en ? 'Next day' : 'Jour suivant'));
+
+  const toggleBtn = $('month-range-toggle');
+  if (toggleBtn) {
+    toggleBtn.textContent = en ? 'Range' : 'Plage';
+    toggleBtn.setAttribute('aria-pressed', String(sidebarRangeMode));
+    toggleBtn.classList.toggle('is-active', sidebarRangeMode);
+    toggleBtn.title = en ? 'Select a date range in the calendar' : 'Sélectionner une plage de dates dans le calendrier';
+  }
+  const pop = $('schedule-range-popover');
+  if (pop) {
+    pop.setAttribute('aria-label', en ? 'Choose a date or date range' : 'Choisir une date ou une plage de dates');
+  }
+}
+
+function closeScheduleRangePopover() {
+  const pop = $('schedule-range-popover');
+  rangePickAnchor = '';
+  rangeHoverDay = '';
+  if (pop) pop.hidden = true;
+}
+
+function updateRangePopoverPreviewClasses() {
+  const pop = $('schedule-range-popover');
+  if (!pop || pop.hidden) return;
+  const activeHover = rangePickAnchor && validIsoDate(rangeHoverDay);
+  const [pStart, pEnd] = activeHover
+    ? (rangeHoverDay >= rangePickAnchor ? [rangePickAnchor, rangeHoverDay] : [rangeHoverDay, rangePickAnchor])
+    : ['', ''];
+  for (const btn of pop.querySelectorAll('.range-day-btn[data-day]')) {
+    const key = btn.dataset.day;
+    btn.classList.toggle('is-range-preview', Boolean(activeHover && key >= pStart && key <= pEnd));
+  }
+}
+
+function renderScheduleRangePopover() {
+  const pop = $('schedule-range-popover');
+  if (!pop || pop.hidden) return;
+  const en = isDashEn();
+  const todayKey = dayKey(new Date());
+  const range = activeScheduleRange();
+  const counts = collectScheduleCounts();
+  const year = rangePickerCursor.getFullYear();
+  const month = rangePickerCursor.getMonth();
+
+  const presets = document.createElement('div');
+  presets.className = 'range-presets';
+  const makePreset = (label, onPick) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'secondary compact-btn range-preset-btn';
+    b.textContent = label;
+    b.addEventListener('click', onPick);
+    return b;
+  };
+  const monthFirst = `${year}-${pad(month + 1)}-01`;
+  const monthLast = `${year}-${pad(month + 1)}-${pad(new Date(year, month + 1, 0).getDate())}`;
+  presets.append(
+    makePreset(en ? 'Today' : 'Aujourd’hui', () => applyScheduleRange(todayKey, '')),
+    makePreset(en ? 'Next 7 days' : '7 prochains j.', () => applyScheduleRange(todayKey, addIsoDays(todayKey, 6))),
+    makePreset(en ? 'Next 14 days' : '14 prochains j.', () => applyScheduleRange(todayKey, addIsoDays(todayKey, 13))),
+    makePreset(en ? 'Next 30 days' : '30 prochains j.', () => applyScheduleRange(todayKey, addIsoDays(todayKey, 29))),
+    makePreset(en ? 'This month' : 'Ce mois', () => applyScheduleRange(monthFirst, monthLast)),
+  );
+
+  const head = document.createElement('div');
+  head.className = 'range-head';
+  const prevM = document.createElement('button');
+  prevM.type = 'button';
+  prevM.className = 'icon-button';
+  prevM.textContent = '‹';
+  prevM.setAttribute('aria-label', en ? 'Previous month' : 'Mois précédent');
+  prevM.addEventListener('click', () => {
+    rangePickerCursor = new Date(year, month - 1, 1);
+    renderScheduleRangePopover();
+  });
+  const title = document.createElement('strong');
+  title.className = 'range-head-title';
+  title.textContent = new Intl.DateTimeFormat(dashLocaleTag(), { month: 'long', year: 'numeric' }).format(rangePickerCursor);
+  const nextM = document.createElement('button');
+  nextM.type = 'button';
+  nextM.className = 'icon-button';
+  nextM.textContent = '›';
+  nextM.setAttribute('aria-label', en ? 'Next month' : 'Mois suivant');
+  nextM.addEventListener('click', () => {
+    rangePickerCursor = new Date(year, month + 1, 1);
+    renderScheduleRangePopover();
+  });
+  head.append(prevM, title, nextM);
+
+  const weekdays = document.createElement('div');
+  weekdays.className = 'range-weekdays';
+  weekdays.setAttribute('aria-hidden', 'true');
+  for (const wd of (en ? ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] : ['LU', 'MA', 'ME', 'JE', 'VE', 'SA', 'DI'])) {
+    const s = document.createElement('span');
+    s.textContent = wd;
+    weekdays.append(s);
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'range-grid';
+  grid.setAttribute('role', 'grid');
+  const leading = (new Date(year, month, 1).getDay() + 6) % 7;
+  const total = new Date(year, month + 1, 0).getDate();
+  for (let i = 0; i < leading; i += 1) {
+    const blank = document.createElement('span');
+    blank.className = 'range-day-blank';
+    grid.append(blank);
+  }
+  for (let day = 1; day <= total; day += 1) {
+    const date = new Date(year, month, day);
+    const key = dayKey(date);
+    const count = counts.get(key) ?? 0;
+    const isStart = key === range.start;
+    const isEnd = range.isRange && key === range.end;
+    const inRange = key >= range.start && key <= range.end;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.day = key;
+    btn.className = 'range-day-btn'
+      + (key === todayKey ? ' is-today' : '')
+      + (isStart ? ' is-range-start' : '')
+      + (isEnd ? ' is-range-end' : '')
+      + (inRange && !isStart && !isEnd ? ' is-in-range' : '');
+    btn.setAttribute('aria-pressed', String(inRange));
+    btn.setAttribute('aria-label', `${dateLabel(date)}, ${count} ${en ? 'items' : 'éléments'}`);
+
+    const num = document.createElement('span');
+    num.className = 'range-day-num';
+    num.textContent = String(day);
+    btn.append(num);
+    if (count > 0) {
+      const dot = document.createElement('span');
+      dot.className = 'range-day-count';
+      dot.textContent = String(count);
+      btn.append(dot);
+    }
+
+    btn.addEventListener('mouseenter', () => {
+      if (!rangePickAnchor) return;
+      rangeHoverDay = key;
+      updateRangePopoverPreviewClasses();
+    });
+    btn.addEventListener('focus', () => {
+      if (!rangePickAnchor) return;
+      rangeHoverDay = key;
+      updateRangePopoverPreviewClasses();
+    });
+    btn.addEventListener('click', (event) => {
+      if (event.shiftKey && selectedDay && key !== selectedDay && !rangePickAnchor) {
+        const [s, e] = key > selectedDay ? [selectedDay, key] : [key, selectedDay];
+        rangePickAnchor = '';
+        rangeHoverDay = '';
+        applyScheduleRange(s, e, { keepPopoverOpen: false });
+        return;
+      }
+      if (!rangePickAnchor) {
+        rangePickAnchor = key;
+        rangeHoverDay = key;
+        applyScheduleRange(key, '', { keepPopoverOpen: true });
+        return;
+      }
+      if (key === rangePickAnchor) {
+        rangePickAnchor = '';
+        rangeHoverDay = '';
+        applyScheduleRange(key, '', { keepPopoverOpen: false });
+        return;
+      }
+      const [s, e] = key > rangePickAnchor ? [rangePickAnchor, key] : [key, rangePickAnchor];
+      rangePickAnchor = '';
+      rangeHoverDay = '';
+      applyScheduleRange(s, e, { keepPopoverOpen: false });
+    });
+    grid.append(btn);
+  }
+
+  const hint = document.createElement('p');
+  hint.className = 'range-hint small muted';
+  if (rangePickAnchor) {
+    hint.textContent = en
+      ? `Start: ${rangePickAnchor} — click an end date or Close.`
+      : `Début : ${rangePickAnchor} — cliquez une date de fin ou Fermer.`;
+  } else {
+    hint.textContent = en
+      ? 'Click a date, then click a second date to view a range.'
+      : 'Cliquez une date, puis une 2e date pour voir une plage.';
+  }
+
+  const footer = document.createElement('div');
+  footer.className = 'range-footer';
+  if (range.isRange) {
+    const singleBtn = document.createElement('button');
+    singleBtn.type = 'button';
+    singleBtn.className = 'secondary compact-btn';
+    singleBtn.textContent = en ? 'Single day' : 'Un seul jour';
+    singleBtn.addEventListener('click', () => applyScheduleRange(selectedDay, ''));
+    footer.append(singleBtn);
+  }
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'primary compact-btn';
+  closeBtn.textContent = en ? 'Close' : 'Fermer';
+  closeBtn.addEventListener('click', () => closeScheduleRangePopover());
+  footer.append(closeBtn);
+
+  pop.replaceChildren(presets, head, weekdays, grid, hint, footer);
+  updateRangePopoverPreviewClasses();
+}
+
+function openScheduleRangePopover() {
+  const pop = $('schedule-range-popover');
+  if (!pop) return;
+  const [y, m] = (validIsoDate(selectedDay) ? selectedDay : dayKey(new Date())).split('-').map(Number);
+  if (y && m) rangePickerCursor = new Date(y, m - 1, 1);
+  rangePickAnchor = '';
+  rangeHoverDay = '';
+  pop.hidden = false;
+  renderScheduleRangePopover();
+}
+
+function applyScheduleRange(rawStart, rawEnd = '', { keepPopoverOpen = false } = {}) {
+  let start = validIsoDate(rawStart) ? rawStart : dayKey(new Date());
+  let end = validIsoDate(rawEnd) ? rawEnd : '';
+  if (end && end < start) [start, end] = [end, start];
+  selectedDay = start;
+  selectedEndDay = (end && end > start) ? end : '';
+  if ($('filter-all-dates')) $('filter-all-dates').checked = false;
+  clearOverdueFilterOnDateNav();
+  const [y, m] = selectedDay.split('-').map(Number);
+  if (y && m) {
+    monthCursor = new Date(y, m - 1, 1);
+    rangePickerCursor = new Date(y, m - 1, 1);
+  }
+  if ($('staff-date')) $('staff-date').value = selectedDay;
+  if ($('quick-date')) $('quick-date').value = selectedDay;
+  populateSlotSelect('quick-time', selectedDay, 0);
+  syncRangeToolbarUi();
+  renderMonth();
+  renderSchedule();
+  if (keepPopoverOpen) renderScheduleRangePopover();
+  else closeScheduleRangePopover();
+}
+
+function renderMonth() {
+  const grid = $('month-grid');
+  if (!grid) return;
+  const en = isDashEn();
+  const range = activeScheduleRange();
+  syncRangeToolbarUi();
+  const year = monthCursor.getFullYear();
+  const month = monthCursor.getMonth();
+  text('month-title', new Intl.DateTimeFormat(dashLocaleTag(), { month: 'long', year: 'numeric' }).format(monthCursor));
+  const counts = collectScheduleCounts();
   grid.replaceChildren();
   const leading = (new Date(year, month, 1).getDay() + 6) % 7;
   const total = new Date(year, month + 1, 0).getDate();
@@ -1950,12 +2264,19 @@ function renderMonth() {
     const date = new Date(year, month, day);
     const key = dayKey(date);
     const count = counts.get(key) ?? 0;
+    const isStart = key === range.start;
+    const isEnd = range.isRange && key === range.end;
+    const inRange = key >= range.start && key <= range.end;
     const cell = document.createElement('button');
     cell.type = 'button';
-    cell.className = 'month-day' + (key === selectedDay ? ' selected' : '');
-    cell.setAttribute('aria-pressed', String(key === selectedDay));
+    cell.className = 'month-day'
+      + (isStart || isEnd ? ' selected' : '')
+      + (isStart ? ' is-range-start' : '')
+      + (isEnd ? ' is-range-end' : '')
+      + (inRange && !isStart && !isEnd ? ' is-in-range' : '');
+    cell.setAttribute('aria-pressed', String(inRange));
     cell.dataset.day = key;
-    cell.setAttribute('aria-label', `${dateLabel(date)}, ${count} rendez-vous`);
+    cell.setAttribute('aria-label', `${dateLabel(date)}, ${count} ${en ? 'appointments' : 'rendez-vous'}`);
     const number = document.createElement('span');
     number.className = 'day-number';
     number.textContent = String(day);
@@ -1966,14 +2287,34 @@ function renderMonth() {
       badge.textContent = String(count);
       cell.append(badge);
     }
-    cell.addEventListener('click', () => {
-      selectedDay = key;
-      clearOverdueFilterOnDateNav();
-      if ($('staff-date')) $('staff-date').value = key;
-      if ($('quick-date')) $('quick-date').value = key;
-      populateSlotSelect('quick-time', key, 0);
-      renderMonth();
-      renderSchedule();
+    cell.addEventListener('click', (event) => {
+      if (event.shiftKey && selectedDay && key !== selectedDay) {
+        rangePickAnchor = '';
+        applyScheduleRange(selectedDay, key);
+        return;
+      }
+      if (sidebarRangeMode) {
+        if (!rangePickAnchor) {
+          applyScheduleRange(key, '');
+          rangePickAnchor = key;
+          text('month-message', en
+            ? `Start: ${key} — click an end date.`
+            : `Début : ${key} — cliquez une date de fin.`);
+          return;
+        }
+        if (key === rangePickAnchor) {
+          rangePickAnchor = '';
+          applyScheduleRange(key, '');
+          return;
+        }
+        const [s, e] = key > rangePickAnchor ? [rangePickAnchor, key] : [key, rangePickAnchor];
+        rangePickAnchor = '';
+        sidebarRangeMode = false;
+        applyScheduleRange(s, e);
+        return;
+      }
+      rangePickAnchor = '';
+      applyScheduleRange(key, '');
     });
     grid.append(cell);
   }
@@ -1983,7 +2324,9 @@ function renderMonth() {
     blank.className = 'month-blank';
     grid.append(blank);
   }
-  text('month-message', '');
+  if (!(sidebarRangeMode && rangePickAnchor)) {
+    text('month-message', '');
+  }
 }
 
 function followUpDayKey(fu) {
@@ -2016,13 +2359,20 @@ function renderSchedule() {
   if (!list) return;
   const todayKey = dayKey(new Date());
   const en = isDashEn();
+  const range = activeScheduleRange();
   const date = new Date(`${selectedDay}T12:00:00`);
-  text('schedule-date-title', dateLabel(date));
   const search = ($('queue-search')?.value ?? '').trim().toLowerCase();
   const statusFilter = $('filter-status')?.value ?? 'all';
   const approachFilter = $('filter-approach')?.value ?? 'all';
   const urgencyFilter = $('filter-urgency')?.value ?? 'all';
   const allDates = Boolean($('filter-all-dates')?.checked);
+  const showMultiDay = allDates || range.isRange;
+  text('schedule-date-title', allDates
+    ? (en ? 'All dates' : 'Toutes les dates')
+    : range.isRange
+      ? formatRangeHeading(range.start, range.end, en)
+      : dateLabel(date));
+  syncRangeToolbarUi();
   const sortMode = $('filter-sort')?.value === 'urgency' ? 'urgency' : 'time';
 
   const matchSearch = (parts) => !search || parts.filter(Boolean).join(' ').toLowerCase().includes(search);
@@ -2030,7 +2380,7 @@ function renderSchedule() {
   const caseItems = (urgencyFilter === 'followup' || urgencyFilter === 'missing-ramq') ? [] : allCases.filter((item) => {
     if (urgencyFilter === 'overdue') {
       if (!isCaseOverdue(item, todayKey)) return false;
-    } else if (!allDates && caseDayKey(item) !== selectedDay) {
+    } else if (!allDates && !isDayInScheduleRange(caseDayKey(item))) {
       return false;
     }
     if (statusFilter === 'pending') {
@@ -2052,7 +2402,7 @@ function renderSchedule() {
     : allFollowUps.filter((fu) => {
       if (fu.status === 'cancelled') return false;
       const fuDay = followUpDayKey(fu);
-      if (!allDates && urgencyFilter !== 'overdue' && urgencyFilter !== 'missing-ramq' && fuDay !== selectedDay) return false;
+      if (!allDates && urgencyFilter !== 'overdue' && urgencyFilter !== 'missing-ramq' && !isDayInScheduleRange(fuDay)) return false;
       if ((statusFilter === 'pending' || statusFilter === 'received') && fu.status !== 'pending') return false;
       if (statusFilter === 'done' && fu.status !== 'completed') return false;
       if (urgencyFilter === 'overdue' && !isFollowUpOverdue(fu, todayKey)) return false;
@@ -2083,10 +2433,10 @@ function renderSchedule() {
 
   const overdueCount = allFollowUps.filter((fu) => isFollowUpOverdue(fu, todayKey)).length
     + allCases.filter((item) => isCaseOverdue(item, todayKey)).length;
-  const pendingCount = allFollowUps.filter((fu) => fu.status === 'pending' && (allDates || followUpDayKey(fu) === selectedDay)).length
-    + allCases.filter((item) => !closed.has(item.status) && (allDates || caseDayKey(item) === selectedDay)).length;
-  const completedCount = allFollowUps.filter((fu) => fu.status === 'completed' && (allDates || followUpDayKey(fu) === selectedDay)).length
-    + allCases.filter((item) => item.status === 'done' && (allDates || caseDayKey(item) === selectedDay)).length;
+  const pendingCount = allFollowUps.filter((fu) => fu.status === 'pending' && (allDates || isDayInScheduleRange(followUpDayKey(fu)))).length
+    + allCases.filter((item) => !closed.has(item.status) && (allDates || isDayInScheduleRange(caseDayKey(item)))).length;
+  const completedCount = allFollowUps.filter((fu) => fu.status === 'completed' && (allDates || isDayInScheduleRange(followUpDayKey(fu)))).length
+    + allCases.filter((item) => item.status === 'done' && (allDates || isDayInScheduleRange(caseDayKey(item)))).length;
 
   const summaryHost = $('day-summary');
   if (summaryHost) {
@@ -2184,7 +2534,7 @@ function renderSchedule() {
       const time = document.createElement('span');
       time.className = 'slot-time';
       if (Number.isFinite(fu.appointmentAt)) {
-        time.textContent = (allDates || urgencyFilter === 'overdue' || urgencyFilter === 'missing-ramq')
+        time.textContent = (showMultiDay || urgencyFilter === 'overdue' || urgencyFilter === 'missing-ramq')
           ? `${fu.dueOn ?? ''} · ${timeLabel(new Date(fu.appointmentAt))}`
           : timeLabel(new Date(fu.appointmentAt));
       } else {
@@ -2282,7 +2632,7 @@ function renderSchedule() {
     time.className = 'slot-time';
     const appt = appointmentDate(item);
     const shortTime = appt ? timeLabel(appt) : timeLabel(caseDate(item));
-    time.textContent = (allDates || urgencyFilter === 'overdue') ? `${caseDayKey(item)} · ${shortTime}` : shortTime;
+    time.textContent = (showMultiDay || urgencyFilter === 'overdue') ? `${caseDayKey(item)} · ${shortTime}` : shortTime;
     const body = document.createElement('div');
     const name = document.createElement('strong');
     name.textContent = item.patientName || statusLabel(item);
@@ -2318,6 +2668,8 @@ function renderSchedule() {
         emptyMsg = en ? 'No overdue follow-ups or consultations.' : 'Aucun suivi ni consultation en retard.';
       } else if (allDates) {
         emptyMsg = en ? 'No matching items.' : 'Aucun élément correspondant.';
+      } else if (range.isRange) {
+        emptyMsg = en ? 'No appointments or follow-ups in this date range.' : 'Aucun rendez-vous ni suivi sur cette plage de dates.';
       } else {
         emptyMsg = en ? 'No appointments on this date.' : 'Aucun rendez-vous à cette date.';
       }
@@ -5619,6 +5971,7 @@ function handleDashboardLangChange(event) {
   if (activeVault) updateVaultSyncUi(lastVaultSyncStatus);
   renderMonth();
   renderSchedule();
+  if (!$('schedule-range-popover')?.hidden) renderScheduleRangePopover();
   populateSlotSelect('quick-time', $('quick-date')?.value || selectedDay, selectedSlotStartsAt);
   renderOpeningHours();
   listCases();
@@ -10041,50 +10394,50 @@ function bindDashboardOnce() {
   });
 
   $('date-prev')?.addEventListener('click', () => {
-    const d = new Date(`${selectedDay}T12:00:00Z`);
-    d.setUTCDate(d.getUTCDate() - 1);
-    selectedDay = dayKey(d);
-    clearOverdueFilterOnDateNav();
-    monthCursor = new Date(d.getUTCFullYear(), d.getUTCMonth(), 1);
-    if ($('staff-date')) $('staff-date').value = selectedDay;
-    if ($('quick-date')) $('quick-date').value = selectedDay;
-    populateSlotSelect('quick-time', selectedDay, 0);
-    renderMonth();
-    renderSchedule();
+    const { start, end, isRange } = activeScheduleRange();
+    const step = isRange ? scheduleRangeDayCount() : 1;
+    applyScheduleRange(addIsoDays(start, -step), isRange ? addIsoDays(end, -step) : '');
   });
   $('date-next')?.addEventListener('click', () => {
-    const d = new Date(`${selectedDay}T12:00:00Z`);
-    d.setUTCDate(d.getUTCDate() + 1);
-    selectedDay = dayKey(d);
-    clearOverdueFilterOnDateNav();
-    monthCursor = new Date(d.getUTCFullYear(), d.getUTCMonth(), 1);
-    if ($('staff-date')) $('staff-date').value = selectedDay;
-    if ($('quick-date')) $('quick-date').value = selectedDay;
-    populateSlotSelect('quick-time', selectedDay, 0);
-    renderMonth();
-    renderSchedule();
+    const { start, end, isRange } = activeScheduleRange();
+    const step = isRange ? scheduleRangeDayCount() : 1;
+    applyScheduleRange(addIsoDays(start, step), isRange ? addIsoDays(end, step) : '');
   });
   $('date-today')?.addEventListener('click', () => {
-    selectedDay = dayKey(new Date());
-    clearOverdueFilterOnDateNav();
-    monthCursor = new Date();
-    if ($('staff-date')) $('staff-date').value = selectedDay;
-    if ($('quick-date')) $('quick-date').value = selectedDay;
-    populateSlotSelect('quick-time', selectedDay, 0);
-    renderMonth();
-    renderSchedule();
+    applyScheduleRange(dayKey(new Date()), '');
   });
   $('staff-date')?.addEventListener('change', () => {
     const val = $('staff-date').value;
     if (!validIsoDate(val)) return;
-    selectedDay = val;
-    clearOverdueFilterOnDateNav();
-    const [y, m] = selectedDay.split('-').map(Number);
-    if (y && m) monthCursor = new Date(y, m - 1, 1);
-    if ($('quick-date')) $('quick-date').value = selectedDay;
-    populateSlotSelect('quick-time', selectedDay, 0);
-    renderMonth();
-    renderSchedule();
+    applyScheduleRange(val, '');
+  });
+  $('staff-date')?.addEventListener('pharmasoins:datepicker-open', () => {
+    if ($('schedule-range-popover')?.hidden) openScheduleRangePopover();
+    else closeScheduleRangePopover();
+  });
+  $('schedule-range-pill')?.addEventListener('click', () => {
+    if ($('schedule-range-popover')?.hidden) openScheduleRangePopover();
+    else closeScheduleRangePopover();
+  });
+  $('schedule-range-clear')?.addEventListener('click', () => {
+    applyScheduleRange(selectedDay, '');
+  });
+  $('month-range-toggle')?.addEventListener('click', () => {
+    sidebarRangeMode = !sidebarRangeMode;
+    rangePickAnchor = '';
+    syncRangeToolbarUi();
+    if (!sidebarRangeMode) text('month-message', '');
+  });
+  document.addEventListener?.('mousedown', (event) => {
+    const pop = $('schedule-range-popover');
+    if (!pop || pop.hidden) return;
+    if (pop.contains(event.target) || event.target.closest?.('.date-nav')) return;
+    closeScheduleRangePopover();
+  });
+  document.addEventListener?.('keydown', (event) => {
+    if (event.key === 'Escape' && !$('schedule-range-popover')?.hidden) {
+      closeScheduleRangePopover();
+    }
   });
   $('month-prev')?.addEventListener('click', () => {
     monthCursor = new Date(monthCursor.getFullYear(), monthCursor.getMonth() - 1, 1);
