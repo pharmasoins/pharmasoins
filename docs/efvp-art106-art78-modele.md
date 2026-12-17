@@ -2,7 +2,7 @@
 
 > **Document de travail — ne constitue pas un avis juridique.**  
 > Ce modèle permet au RPRP d’une pharmacie (et à son conseiller juridique) de documenter l’EFVP requise pour tout projet d’acquisition, de développement ou de refonte d’un système d’information (art. 106 LRSSS / art. 3.3 Loi 25) ainsi que l’analyse préalable à toute communication de renseignements **hors Québec** (art. 78 LRSSS / art. 17 Loi 25), notamment si des profils `ca.*` débordent vers `ca-west-1` (Calgary, Alberta).  
-> Pharmasoins ne détient pas de certification Santé Québec (`r. 1` / `r. 2`, *C.T. 212626*, `realPatientReady: false`).
+> Pharmasoins ne détient pas de certification Santé Québec (PST/TGV — art. 92–93 LRSSS / *C.T. 212626*, `realPatientReady: false`).
 
 ---
 

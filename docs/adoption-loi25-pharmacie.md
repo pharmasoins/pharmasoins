@@ -70,7 +70,7 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
       automatique **Google Cloud Vertex AI Montréal** (`northamerica-northeast1`, CDPA) peut conserver une
       invite signalée jusqu’à 30 jours dans la région de Montréal durant un basculement de secours uniquement.
       Une pharmacie exigeant zéro sortie infonuagique peut choisir le serveur auto-hébergé ou **désactiver l’IA
-      externe** dans **Paramètres → IA clinique** (le triage déterministe reste verrouillé localement).
+      externe** dans **Paramètres → IA clinique** (l’IA demeure strictement documentaire — aucun triage automatisé ni plan de traitement).
 
 ## 4. Validation des documents et des contrats — *Documents & agreements*
 

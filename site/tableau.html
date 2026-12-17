@@ -2074,7 +2074,7 @@
                         </select>
                       </label>
                       <label class="field"><span>Destinataire *</span><input id="vault-comm-recipient" type="text" maxlength="160" placeholder="Ex. Clinique médicale / Patient"></label>
-                      <label class="field"><span>Base légale / consentement</span><input id="vault-comm-basis" type="text" maxlength="120" value="Art. 265 LRSSS / soins pharmaceutiques"></label>
+                      <label class="field"><span>Base légale / consentement</span><input id="vault-comm-basis" type="text" maxlength="120" value="Soins pharmaceutiques / consentement patient (art. 62–77 LRSSS)"></label>
                       <label class="field"><span>Finalité / objet</span><input id="vault-comm-purpose" type="text" maxlength="240" placeholder="Ex. Vérification ordonnance ou suivi clinique"></label>
                     </div>
                     <div class="actions">
@@ -2944,11 +2944,12 @@
     </div>
     <p id="vault-staff-dialog-status" class="status small" role="status" aria-live="polite"></p>
     <div class="confirm-dialog-actions">
+      <button type="button" id="vault-staff-dialog-lock" class="secondary compact-btn" hidden>Verrouiller le dossier</button>
       <button type="button" id="vault-staff-dialog-close" class="secondary compact-btn">Fermer</button>
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261216-samd1"></script>
+  <script type="module" src="/tableau.js?v=20261216-samd2"></script>
   <script type="module" src="/site-lang.js?v=20261216-samd1"></script>
 </body>
 </html>

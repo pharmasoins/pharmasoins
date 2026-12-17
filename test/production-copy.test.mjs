@@ -26,7 +26,7 @@ test('public copy never exposes development-environment wording', async () => {
   assert.match(lang, /closed: 'Online pharmacy sign-in is not open yet\.'/);
 
   const documents = await read('documents.html');
-  assert.match(documents, /Aucun fournisseur de messages textes n’est actif actuellement\./);
+  assert.match(documents, /envoi facultatif d’un lien direct vers le formulaire par message texte \(SMS\)[\s\S]*zéro renseignement clinique/);
   assert.match(documents, /Aucune donnée patient réelle n’est conservée sur les serveurs de pharmasoins\.ca/);
 
   const llms = await read('llms.txt');

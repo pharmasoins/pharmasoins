@@ -40,7 +40,7 @@ Lorsque l'assistance IA est utilisée, l'inférence gérée demeure **au Canada*
   - appels **sans état** via l'API Bedrock Converse, rétention zéro au niveau du compte (**Zero Data Retention, `mode = none`**) vérifiée, journalisation des invocations désactivée, entente **AWS HIPAA BAA** acceptée et aucun cache ni entraînement ;
   - identifiants IAM (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) détenus exclusivement comme **secrets Worker/Pages** et jamais exposés au navigateur ni dans `dist/`.
 - **Repli automatique canadien : Google Cloud Vertex AI à Montréal (`northamerica-northeast1`)**, modèle `gemini-3.8-flash` (appels sans état `generateContent`, sans outils, sans *grounding*, sans cache, BigQuery logging désactivé, CDPA acceptée). Conservé uniquement en repli en cas d'indisponibilité/limitation Bedrock, car les conditions standard Google Cloud en ligne peuvent conserver les invites signalées par les filtres de sécurité jusqu'à 30 jours.
-- Variables de routage non secrètes documentées dans `.env.example` et `cloudflare/wrangler*.toml` : `AI_DEFAULT_PROVIDER=bedrock-canada`, `AI_FALLBACK_PROVIDER=vertex-montreal`, `BEDROCK_REGION=ca-central-1`, `BEDROCK_STRICT_MONTREAL`, `BEDROCK_MODEL_ID`.
+- Variables de routage non secrètes documentées dans `.env.example` et `cloudflare/wrangler*.toml` : `AI_DEFAULT_PROVIDER=bedrock-canada`, `BEDROCK_STRICT_MONTREAL=true`, `BEDROCK_REGION=ca-central-1`, `BEDROCK_MODEL_ID=amazon.nova-lite-v1:0`, `AI_FALLBACK_PROVIDER=none` (dans le déploiement par défaut de `pharmasoins.ca`, l'inférence gérée est épinglée strictement à Montréal sans basculement Vertex).
 
 Une pharmacie qui utilise le routage hors Québec (`ca-west-1` Calgary via profils `ca.*`) ou configure son propre point de terminaison hors Québec doit réaliser son EFVP (art. 17 Loi 25 / art. 78 LRSSS), documenter le transfert et mettre en place un contrat conforme (voir [`docs/efvp-art106-art78-modele.md`](docs/efvp-art106-art78-modele.md)). Une pharmacie qui active `BEDROCK_STRICT_MONTREAL=true`, sélectionne l'hébergement local ou désactive l'IA externe évite tout débordement hors Québec.
 
@@ -110,8 +110,8 @@ journaux, ses sauvegardes et la configuration de son modèle.
   (`northamerica-northeast1`), en mode sans état.
 - **Service d'envoi de courriel transactionnel** : utilisé uniquement pour un lien de reprise
   opaque (`#case=`/`#r=`), sans donnée clinique ni code d'accès.
-- **Google Places API** : recherche d'adresses et de pharmacies, clé strictement côté serveur.
-- Aucun fournisseur de messages textes (SMS) n'est actif actuellement.
+- **Google Places API** : restreint à la recherche d'adresses publiques de pharmacies lors de l'inscription pharmacie (désactivé pour les adresses personnelles des patients sur `/formulaire`), clé strictement côté serveur.
+- **Fournisseur de messages textes (SMS)** : utilisé uniquement lorsque la pharmacie déclenche l'envoi facultatif d'un lien direct vers le formulaire (affiche QR générique de la pharmacie) ; seuls le numéro de téléphone du destinataire, le nom de la pharmacie et l'URL publique générique du formulaire sont transmis (zéro donnée clinique, aucun motif ni code d'accès personnel).
 
 L'inventaire détaillé, les questions de contrat/DPA et les cases à cocher avant activation avec de
 vrais patients figurent dans [`docs/vendor-efvp-checklist.md`](docs/vendor-efvp-checklist.md).

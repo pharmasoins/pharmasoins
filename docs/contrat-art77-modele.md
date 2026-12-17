@@ -2,7 +2,7 @@
 
 > **Document de travail — ne constitue pas un avis juridique.**  
 > Ce modèle aide le responsable de la protection des renseignements personnels (RPRP) d’une pharmacie et son conseiller juridique à rédiger le mandat écrit exigé avant qu’un fournisseur ou sous-traitant traite des renseignements de santé et de services sociaux (RSSS, art. 77 *Loi sur les renseignements de santé et de services sociaux*, RLRQ, c. R-22.1) ou des renseignements personnels (art. 18.3, *Loi sur la protection des renseignements personnels dans le secteur privé*, RLRQ, c. P-39.1).  
-> Pharmasoins n’est **pas** certifié par Santé Québec (`r. 1` / `r. 2`, *C.T. 212626*, `realPatientReady: false`).
+> Pharmasoins n’est **pas** certifié par Santé Québec (PST/TGV — art. 92–93 LRSSS / *C.T. 212626*, `realPatientReady: false`).
 
 ---
 

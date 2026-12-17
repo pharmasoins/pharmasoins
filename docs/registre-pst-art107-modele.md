@@ -1,7 +1,9 @@
 # Modèle de registre de gouvernance PST et des communications externes — art. 107 & 265 LRSSS
 
-> **Document de travail — ne constitue pas un avis juridique.**  
-> Ce registre aide une pharmacie à tenir à jour l’inventaire de ses produits ou services technologiques (PST), la liste nominative de son personnel autorisé, la revue périodique de son journal d’audit intégral et le suivi des communications externes (art. 107 et 265 de la LRSSS, RLRQ, c. R-22.1 ; *Règlement sur la certification des produits ou services technologiques*, `r. 1` / `r. 2`, *C.T. 212626*).  
+> **Document de travail — ne constitue pas un avis juridique.**
+>
+> Ce registre aide une pharmacie à tenir à jour l’inventaire de ses produits ou services technologiques (PST), la liste nominative de son personnel autorisé, la revue périodique de son journal d’audit intégral et le suivi des communications externes (art. 107 et 265 de la LRSSS, RLRQ, c. R-22.1 ; `R-22.1, r. 1` [règlement d’application] et `R-22.1, r. 2` [règlement sur la gouvernance] ; exigences PST/TGV — art. 92–93 LRSSS et *C.T. 212626*).
+>
 > Rappel : Pharmasoins est un compagnon local-first non certifié Santé Québec (`realPatientReady: false`) ; le dossier officiel demeure dans le LGP/SIP-C certifié de la pharmacie.
 
 ---
@@ -12,7 +14,7 @@
 | --- | --- | --- | --- | --- | --- |
 | LGP / SIP-C principal (ex. Ubik, RxPro, AssystRx, Kroll) | À compléter | Dossier pharmacologique officiel & facturation RAMQ | ☐ Certifié Santé Québec (N° : `______`) | Serveur / poste certifié | Pharmacien propriétaire |
 | Pharmasoins (compagnon local-first) | Commit / build `2026-12-16` | Pré-collecte QR locale, notes structurées, suivis locaux | **Non certifié PST/TGV (`realPatientReady: false`)** | Dossier partagé chiffré AES-256-GCM de la pharmacie | RPRP : `________` |
-| IA gérée / locale (le cas échéant) | ☐ Désactivée ☐ Strict Montréal (`ca-central-1`) ☐ Canada CRIS (`ca.*`) ☐ Locale (Ollama/vLLM) | Rédaction documentaire dépersonnalisée (sans diagnostic) | Sans certification PST ; outil de soutien documentaire | Montréal / Canada / Local | RPRP : `________` |
+| IA gérée / locale (le cas échéant) | ☐ Désactivée ☐ Strict Montréal (`ca-central-1`) ☐ Canada CRIS (`ca.*`) ☐ Locale (Ollama/vLLM) | Rédaction documentaire techniquement minimisée (sans triage automatisé, sans plan de traitement ni diagnostic) | Sans certification PST ; outil de soutien documentaire | Montréal / Canada / Local | RPRP : `________` |
 
 ---
 
@@ -43,7 +45,7 @@ Les accès en lecture (`audit.access` / `case.view`), sélections d’utilisateu
 
 Le tableau de bord journalise automatiquement les inférences IA externes (`ai-clinical` / `ai-self-hosted`) et les exportations de sauvegardes (`.psbackup.enc`), et permet de consigner manuellement toute communication externe (télécopie, remise patient, communication au prescripteur). Exportable en CSV/JSON sans formule Excel dangereuse.
 
-| Date / Heure | Réf. dossier (`caseCode`) | Canal | Destinataire | Base légale / Consentement (art. 265) | Dépersonnalisé ? | Utilisateur responsable | Notes |
+| Date / Heure | Réf. dossier (`caseCode`) | Canal | Destinataire | Base légale / justification de la communication (ex. art. 77 / 78 LRSSS, consentement, soins) | Minimisation technique (non anonymisé) ? | Utilisateur responsable | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | ☐ Oui ☐ Non | | |
 | | | | | | ☐ Oui ☐ Non | | |

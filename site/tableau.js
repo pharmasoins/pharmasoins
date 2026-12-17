@@ -428,35 +428,99 @@ async function runSelfHostedAiJson(task, payload, { signal, maxTokens = 3072 } =
   };
 }
 
-function normalizeSelfHostedReply(result) {
+function extractClientReportedRedFlags(caseObj) {
+  const rawQa = Array.isArray(caseObj?.form?.answers?.dynamicQa)
+    ? caseObj.form.answers.dynamicQa
+    : (Array.isArray(caseObj?.dynamicQa) ? caseObj.dynamicQa : []);
+  const out = [];
+  const seen = new Set();
+  for (const qa of rawQa) {
+    if (!qa || typeof qa !== 'object') continue;
+    const redFlagIfRaw = qa.redFlagIf !== undefined && qa.redFlagIf !== null
+      ? String(qa.redFlagIf).trim().toLowerCase()
+      : '';
+    const isRedFlag = Boolean(
+      qa.isRedFlag
+      || qa.redFlag === true
+      || qa.group === 'red_flags'
+      || qa.redFlagIf === true
+      || (redFlagIfRaw && redFlagIfRaw !== 'false' && redFlagIfRaw !== '0'),
+    );
+    if (!isRedFlag) continue;
+    const rawAns = qa.answer;
+    const ansText = typeof rawAns === 'boolean' ? (rawAns ? 'Oui' : 'Non') : String(rawAns ?? '').trim();
+    if (!ansText) continue;
+    const ansFold = ansText.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const isYes = ['oui', 'yes', 'true', '1', 'present', 'presente'].includes(ansFold)
+      || ansFold.startsWith('oui ')
+      || ansFold.startsWith('yes ');
+    const matchesCustomTrigger = Boolean(
+      redFlagIfRaw
+      && !['yes', 'oui', 'true', '1'].includes(redFlagIfRaw)
+      && ansFold === redFlagIfRaw,
+    );
+    if (!isYes && !matchesCustomTrigger) continue;
+    const qText = String(qa.question ?? qa.label ?? '').trim();
+    const entry = (qText ? `${qText} (${ansText})` : ansText).slice(0, 180).trim();
+    const key = entry.toLowerCase();
+    if (!entry || seen.has(key)) continue;
+    seen.add(key);
+    out.push(entry);
+  }
+  return out;
+}
+
+function normalizeSelfHostedReply(result, caseObj = null) {
   const data = result?.data && typeof result.data === 'object' ? result.data : {};
+  const {
+    triage: _dropTriage,
+    triageLabel: _dropTriageLabel,
+    triageColor: _dropTriageColor,
+    urgency: _dropUrgency,
+    urgencyLevel: _dropUrgencyLevel,
+    recommendedPlan: _dropRecommendedPlan,
+    treatmentPlan: _dropTreatmentPlan,
+    planRapide: _dropPlanRapide,
+    decisionRapide: rawDecisionCandidate,
+    scores: _dropScores,
+    ...safeData
+  } = data;
   const model = result?.model ?? '';
-  const textValue = typeof data.text === 'string' && data.text.trim()
-    ? data.text
-    : typeof data.finalizedNote === 'string' && data.finalizedNote.trim()
-      ? data.finalizedNote
-      : typeof data.soapDraft === 'string'
-        ? data.soapDraft
+  const textValue = typeof safeData.text === 'string' && safeData.text.trim()
+    ? safeData.text
+    : typeof safeData.finalizedNote === 'string' && safeData.finalizedNote.trim()
+      ? safeData.finalizedNote
+      : typeof safeData.soapDraft === 'string'
+        ? safeData.soapDraft
         : '';
-  const rawDecision = data.decisionRapide && typeof data.decisionRapide === 'object' && !Array.isArray(data.decisionRapide)
-    ? data.decisionRapide
+  const rawDecision = rawDecisionCandidate && typeof rawDecisionCandidate === 'object' && !Array.isArray(rawDecisionCandidate)
+    ? rawDecisionCandidate
     : null;
-  const decisionRapide = rawDecision
+  const deterministicRedFlags = extractClientReportedRedFlags(caseObj);
+  const decisionRapide = (rawDecision || deterministicRedFlags.length > 0)
     ? {
         documentationOnly: true,
         triage: null,
         triageLabel: '',
-        reportedRedFlags: Array.isArray(rawDecision.reportedRedFlags) ? rawDecision.reportedRedFlags : [],
-        headline: rawDecision.headline ?? '',
-        rationale: rawDecision.rationale ?? '',
-        attentionPoints: Array.isArray(rawDecision.attentionPoints) ? rawDecision.attentionPoints : [],
-        ...(Array.isArray(rawDecision.scores) ? { scores: rawDecision.scores } : {}),
+        reportedRedFlags: deterministicRedFlags,
+        headline: typeof rawDecision?.headline === 'string' && rawDecision.headline.trim()
+          ? rawDecision.headline
+          : (deterministicRedFlags.length ? 'Signaux d’alarme déclarés par le patient — vérification requise' : ''),
+        rationale: typeof rawDecision?.rationale === 'string' && rawDecision.rationale.trim()
+          ? rawDecision.rationale
+          : (deterministicRedFlags.length
+            ? `${deterministicRedFlags.length} signal(aux) d’alarme déclaré(s) par le patient. Aucun triage automatisé ; urgence : 911 · Info-Santé : 811.`
+            : ''),
+        attentionPoints: Array.isArray(rawDecision?.attentionPoints)
+          ? rawDecision.attentionPoints.filter((pt) => typeof pt === 'string' && pt.trim())
+          : [],
       }
     : undefined;
   return {
-    ...data,
+    ...safeData,
     ...(decisionRapide ? { decisionRapide } : {}),
     documentationOnly: true,
+    triage: null,
     planRapide: [],
     patientSummaryRequiresPharmacistReview: true,
     ok: true,
@@ -4182,7 +4246,7 @@ async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { sig
       metrics: metricsFor(caseObj),
       ...safeExtra,
     }, { signal, maxTokens: mode === 'followup' ? 1536 : 3072 });
-    if (result.ok) return normalizeSelfHostedReply(result);
+    if (result.ok) return normalizeSelfHostedReply(result, caseObj);
     lastAiFailureMessage = result.message || '';
     return { ok: false, error: result.error || 'self-hosted-unavailable', message: result.message || '' };
   }
@@ -5457,7 +5521,7 @@ async function requestQuickAiFollowUpPlan(noteText) {
   if (selfHosted) {
     const result = await runSelfHostedAiJson('followup', { mode: 'followup', naturalRequest: noteText }, { maxTokens: 1536 });
     if (result.ok) {
-      const items = normalizeFollowUpAiItems(normalizeSelfHostedReply(result));
+      const items = normalizeFollowUpAiItems(normalizeSelfHostedReply(result, selectedCase));
       return items.length ? items : localFollowUpPlanFromText(noteText);
     }
     lastAiFailureMessage = result.message || '';
@@ -6324,6 +6388,10 @@ async function closeCaseDetail() {
 }
 
 async function openCase(id) {
+  if (isStaffSelectionMandatory()) {
+    openStaffSelectorDialog();
+    return;
+  }
   const openSeq = ++caseOpenSeq;
   const switchingCase = selected !== id;
   stopCaseTimer();
@@ -6662,7 +6730,11 @@ function renderAiAnalysis(analysis, caseId = selected) {
   text('ai-decision-rationale', decision.rationale || '');
 
   const redFlagsList = $('ai-redflags-list');
-  const redFlags = Array.isArray(decision.reportedRedFlags) ? decision.reportedRedFlags.filter(Boolean) : [];
+  const decisionFlags = Array.isArray(decision.reportedRedFlags) ? decision.reportedRedFlags.filter(Boolean) : [];
+  const deterministicFlags = selectedCase && selectedCase.id === targetCaseId
+    ? extractClientReportedRedFlags(selectedCase)
+    : [];
+  const redFlags = decisionFlags.length ? decisionFlags : deterministicFlags;
   if (redFlagsList) {
     redFlagsList.replaceChildren(...redFlags.map((rf) => el('li', '', rf)));
   }
@@ -6770,7 +6842,6 @@ function buildPreviousAnalysisPayload(analysis, caseObj = selectedCase, clarific
   const rawAttention = decision ? decision.attentionPoints : analysis.attentionPoints;
   const snapshot = clarificationSnapshot || analysis.clarificationSnapshot || '';
   const out = {
-    triage: '',
     headline: scrub(decision?.headline ?? analysis.headline ?? ''),
     rationale: scrub(decision?.rationale ?? analysis.rationale ?? ''),
     attentionPoints: (Array.isArray(rawAttention) ? rawAttention : []).slice(0, 3).map(scrub).filter(Boolean),
@@ -6910,7 +6981,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   try {
     if (selfHosted) {
       const result = await runSelfHostedAiJson('analyze', { ...basePayload, ...requestExtras }, { signal, maxTokens: 4096 });
-      if (result.ok) reply = normalizeSelfHostedReply(result);
+      if (result.ok) reply = normalizeSelfHostedReply(result, targetCase);
       else lastAiFailureMessage = result.message || '';
     } else if (!activeVault) {
       reply = await handoffFetch('pharmacy-ai-analyze', {
@@ -6983,15 +7054,21 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   if (activeVault && !activeVault.locked && reply.source && reply.source !== 'protocol-local' && typeof activeVault.recordCommunication === 'function') {
     const recipientLabel = selfHosted
       ? `Serveur IA auto-hébergé (${selfHosted.baseUrl || 'local'})`
-      : (reply.aiMeta?.providerLabel || 'IA clinique Canada (dépersonnalisée)');
+      : (reply.aiMeta?.providerLabel || 'IA clinique Canada (texte techniquement minimisé)');
+    const legalBasis = selfHosted
+      ? 'Traitement interne pharmacie (serveur local auto-hébergé)'
+      : (reply.aiMeta?.strictMontreal === false
+        ? 'Mandat de service (art. 77 & 78 LRSSS / art. 17 & 18.3 Loi 25)'
+        : 'Mandat de service (art. 77 LRSSS / art. 18.3 Loi 25)');
     void activeVault.recordCommunication({
       caseId,
       caseCode: selectedCase?.caseCode ?? null,
       channel: selfHosted ? 'ai-self-hosted' : 'ai-clinical',
       recipient: recipientLabel,
-      legalBasis: 'Consentement patient / art. 265 LRSSS',
-      purpose: 'Analyse clinique assistée (données dépersonnalisées)',
-      depersonalized: true,
+      legalBasis,
+      purpose: 'Rédaction documentaire assistée (minimisation technique — non anonymisé)',
+      technicallyMinimized: true,
+      payloadMinimization: 'technical-minimization-not-anonymized',
     }).then(() => renderVaultStaffAndAuditUi()).catch(() => {});
   }
 }
@@ -7595,6 +7672,10 @@ const STAFF_ROLE_LABELS = Object.freeze({
 
 let pendingStaffDialogId = '';
 
+function isStaffSelectionMandatory() {
+  return Boolean(activeVault && !activeVault.locked && activeVault.requiresStaffSelection?.());
+}
+
 function syncActiveStaffTopbar() {
   const btn = $('vault-active-staff-btn');
   if (!btn) return;
@@ -7667,6 +7748,10 @@ function openStaffSelectorDialog(preselectId = '') {
     }
   }
   updateStaffDialogPinVisibility(members);
+  const mandatory = isStaffSelectionMandatory();
+  dlg.dataset.mandatory = mandatory ? 'true' : 'false';
+  if ($('vault-staff-dialog-close')) $('vault-staff-dialog-close').hidden = mandatory;
+  if ($('vault-staff-dialog-lock')) $('vault-staff-dialog-lock').hidden = !mandatory;
   if ($('vault-staff-select-confirm')) $('vault-staff-select-confirm').disabled = members.length === 0;
   try {
     if (typeof dlg.showModal === 'function') {
@@ -7736,6 +7821,7 @@ function renderVaultStaffAndAuditUi() {
             await activeVault.deactivateStaffMember(member.id);
             renderVaultStaffAndAuditUi();
             text('vault-staff-status', `${member.name} retiré de la liste active.`);
+            if (isStaffSelectionMandatory()) openStaffSelectorDialog();
           } catch {
             text('vault-staff-status', 'Impossible de retirer ce membre.');
           }
@@ -7757,8 +7843,12 @@ function renderVaultStaffAndAuditUi() {
       const items = recent.map((entry) => {
         const li = el('li', 'comm-register-row');
         const when = entry.ts ? compactWhen(new Date(entry.ts).toISOString()) : '—';
-        const depLabel = entry.depersonalized ? 'dépersonnalisé' : 'nominatif / complet';
-        const summary = `${when} · [${entry.channel}] → ${entry.recipient}${entry.legalBasis ? ` · ${entry.legalBasis}` : ''}${entry.actorName ? ` · Par : ${entry.actorName}` : ''} (${depLabel})`;
+        const minLabel = entry.payloadMinimization === 'technical-minimization-not-anonymized'
+          ? 'minimisation technique — non anonymisé'
+          : entry.payloadMinimization === 'encrypted-local-backup'
+            ? 'sauvegarde locale chiffrée'
+            : 'nominatif / complet';
+        const summary = `${when} · [${entry.channel}] → ${entry.recipient}${entry.legalBasis ? ` · ${entry.legalBasis}` : ''}${entry.actorName ? ` · Par : ${entry.actorName}` : ''} (${minLabel})`;
         li.append(el('span', 'small', summary));
         return li;
       });
@@ -12166,7 +12256,8 @@ function bindDashboardOnce() {
           recipient: 'Export local pharmacien (.psbackup.enc)',
           legalBasis: 'Sauvegarde chiffrée locale',
           purpose: fileName,
-          depersonalized: false,
+          technicallyMinimized: false,
+          payloadMinimization: 'encrypted-local-backup',
         }).then(() => renderVaultStaffAndAuditUi()).catch(() => {});
       }
       saveBackupPrefs({ lastManualExportAt: Date.now() });
@@ -12207,7 +12298,8 @@ function bindDashboardOnce() {
           recipient: 'Export local pharmacien (.psbackup.enc)',
           legalBasis: 'Sauvegarde chiffrée locale',
           purpose: exportFileName,
-          depersonalized: false,
+          technicallyMinimized: false,
+          payloadMinimization: 'encrypted-local-backup',
         }).then(() => renderVaultStaffAndAuditUi()).catch(() => {});
       }
       if ($('vault-export-passphrase')) $('vault-export-passphrase').value = '';
@@ -12300,7 +12392,27 @@ function bindDashboardOnce() {
   onClick('vault-staff-switch-btn', () => {
     openStaffSelectorDialog();
   });
+  $('vault-staff-dialog')?.addEventListener('cancel', (ev) => {
+    if (!isStaffSelectionMandatory()) return;
+    ev.preventDefault();
+    text('vault-staff-dialog-status', 'Identification obligatoire — sélectionnez votre nom ou verrouillez le dossier.');
+  });
+  $('vault-staff-dialog')?.addEventListener('close', () => {
+    if (!isStaffSelectionMandatory()) return;
+    queueMicrotask(() => {
+      if (isStaffSelectionMandatory() && !$('vault-staff-dialog')?.open) {
+        openStaffSelectorDialog(pendingStaffDialogId);
+      }
+    });
+  });
+  onClick('vault-staff-dialog-lock', () => {
+    if (activeVault && !activeVault.locked) activeVault.lock('staff-cancelled');
+  });
   onClick('vault-staff-dialog-close', () => {
+    if (isStaffSelectionMandatory()) {
+      text('vault-staff-dialog-status', 'Identification obligatoire — sélectionnez votre nom ou verrouillez le dossier.');
+      return;
+    }
     const dlg = $('vault-staff-dialog');
     if (dlg) {
       try { dlg.close?.(); } catch { dlg.removeAttribute('open'); }
@@ -12345,6 +12457,7 @@ function bindDashboardOnce() {
       if ($('vault-staff-pin')) $('vault-staff-pin').value = '';
       renderVaultStaffAndAuditUi();
       text('vault-staff-status', `${member.name} ajouté(e) au dossier.`);
+      if (isStaffSelectionMandatory()) openStaffSelectorDialog(member.id);
     } catch (err) {
       text('vault-staff-status', err?.message === 'staff-pin-too-short'
         ? 'Le NIP local doit contenir au moins 4 caractères.'
@@ -12390,7 +12503,8 @@ function bindDashboardOnce() {
         recipient,
         legalBasis,
         purpose,
-        depersonalized: false,
+        technicallyMinimized: false,
+        payloadMinimization: 'nominative-full',
       });
       if ($('vault-comm-recipient')) $('vault-comm-recipient').value = '';
       if ($('vault-comm-purpose')) $('vault-comm-purpose').value = '';

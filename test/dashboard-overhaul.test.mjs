@@ -650,6 +650,63 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   assert.doesNotMatch(tableauJs, /Sans PII/);
   assert.doesNotMatch(vaultJs, /Sans PII/);
   assert.doesNotMatch(tableauJs, /section-documentation|section-closure|section-intervention/);
+
+  // Non-dismissible staff identification modal + self-hosted SaMD lock runtime checks.
+  const staffDialog = byId('vault-staff-dialog');
+  inside(staffDialog, byId('vault-staff-dialog-lock'), '#vault-staff-dialog-lock inside #vault-staff-dialog');
+  inside(staffDialog, byId('vault-staff-dialog-close'), '#vault-staff-dialog-close inside #vault-staff-dialog');
+  inside(staffDialog, byId('vault-staff-select-confirm'), '#vault-staff-select-confirm inside #vault-staff-dialog');
+  assert.match(tableauJs, /\bisStaffSelectionMandatory\b/);
+  assert.match(tableauJs, /vault-staff-dialog[\s\S]*addEventListener\('cancel'/);
+  assert.match(tableauJs, /vault-staff-dialog[\s\S]*addEventListener\('close'/);
+
+  const shStart = tableauJs.indexOf('function extractClientReportedRedFlags');
+  const shEnd = tableauJs.indexOf('function takeAiFailureMessage');
+  assert.ok(shStart > 0 && shEnd > shStart, 'extractClientReportedRedFlags and normalizeSelfHostedReply present in tableau.js');
+  const shHelpers = new Function(
+    'AI_MODE_SELF_HOSTED',
+    'selfHostedAiMeta',
+    `${tableauJs.slice(shStart, shEnd)}\nreturn { extractClientReportedRedFlags, normalizeSelfHostedReply };`,
+  )('self-hosted', (m) => ({ provider: 'self-hosted', model: m }));
+
+  const guarded = shHelpers.normalizeSelfHostedReply({
+    model: 'qwen-local',
+    data: {
+      triage: 'rouge',
+      triageLabel: 'Urgent 911',
+      urgency: 'rouge',
+      planRapide: [{ title: 'Prescrire amoxicilline 500 mg' }],
+      recommendedPlan: ['Prescrire antibio'],
+      soapDraft: 'S: Mal de gorge.\nA: Note documentaire à valider.',
+      decisionRapide: {
+        triage: 'jaune',
+        reportedRedFlags: ['Faux signal LLM non déclaré'],
+        scores: [{ name: 'Centor inventé', score: 9, max: 4 }],
+        headline: 'Synthèse documentaire',
+        rationale: 'Résumé factuel',
+        attentionPoints: ['Allergie pénicilline à vérifier'],
+      },
+    },
+  }, {
+    id: 'case_rf_1',
+    form: {
+      answers: {
+        dynamicQa: [
+          { id: 'throat_breath', group: 'red_flags', redFlagIf: 'yes', question: 'Difficulté à respirer ?', answer: 'Oui' },
+          { id: 'throat_fever', group: 'clinical', question: 'Fièvre ?', answer: 'Oui' },
+        ],
+      },
+    },
+  });
+  assert.equal(guarded.documentationOnly, true);
+  assert.equal(guarded.triage, null);
+  assert.equal('triageLabel' in guarded, false);
+  assert.equal('recommendedPlan' in guarded, false);
+  assert.deepEqual(guarded.planRapide, []);
+  assert.equal(guarded.decisionRapide.documentationOnly, true);
+  assert.equal(guarded.decisionRapide.triage, null);
+  assert.equal('scores' in guarded.decisionRapide, false);
+  assert.deepEqual(guarded.decisionRapide.reportedRedFlags, ['Difficulté à respirer ? (Oui)']);
 });
 
 test('Wave 2B: vault session TTL, recovery key guard, and direct-mode secret stripping', () => {

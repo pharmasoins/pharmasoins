@@ -2475,6 +2475,41 @@ try {
   assert.equal(await reopenPage.locator('#vault-passwordless-reminder').isVisible(), false, 'passwordless reminder stays hidden across reload');
   await reopenPage.locator('#theme-toggle').click();
   assert.equal(await reopenPage.evaluate(() => document.documentElement.dataset.theme), 'dark', 'theme toggle keeps working after seamless transition');
+
+  // 16. Mandatory staff selection modal is non-dismissible when a PIN staff roster exists.
+  await reopenPage.locator('button[data-panel="settings"]').click();
+  await reopenPage.locator('button[data-settings-tab="storage"]').click();
+  await reopenPage.locator('#vault-staff-roster-details > summary').click();
+  await reopenPage.locator('#vault-staff-name').waitFor({ state: 'visible' });
+  await reopenPage.locator('#vault-staff-name').fill('Dre Claire Gagnon');
+  await reopenPage.locator('#vault-staff-role').selectOption('pharmacist');
+  await reopenPage.locator('#vault-staff-license').fill('219876');
+  await reopenPage.locator('#vault-staff-pin').fill('4829');
+  await reopenPage.locator('#vault-staff-add-btn').click();
+  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'visible' });
+  assert.equal(await reopenPage.locator('#vault-staff-dialog-close').isVisible(), false, 'Fermer is hidden while mandatory staff auth is active');
+  assert.equal(await reopenPage.locator('#vault-staff-dialog-lock').isVisible(), true, 'Verrouiller is visible while mandatory staff auth is active');
+  await reopenPage.keyboard.press('Escape');
+  await reopenPage.waitForFunction(() => (
+    document.getElementById('vault-staff-dialog')?.open === true
+    && /Identification obligatoire/.test(document.getElementById('vault-staff-dialog-status')?.textContent ?? '')
+  ));
+  // Wrong PIN stays blocked.
+  await reopenPage.locator('#vault-staff-pin-input').fill('9999');
+  await reopenPage.locator('#vault-staff-select-confirm').click();
+  await reopenPage.waitForFunction(() => /NIP invalide/.test(document.getElementById('vault-staff-dialog-status')?.textContent ?? ''));
+  assert.equal(await reopenPage.evaluate(() => document.getElementById('vault-staff-dialog')?.open), true);
+  // Verrouiller locks cleanly to #vault-gate, then unlocking re-prompts non-dismissibly.
+  await reopenPage.locator('#vault-staff-dialog-lock').click();
+  await reopenPage.locator('#vault-gate').waitFor({ state: 'visible' });
+  assert.equal(await reopenPage.evaluate(() => document.getElementById('vault-staff-dialog')?.open), false);
+  await reopenPage.locator('#vault-unlock-submit').waitFor({ state: 'visible' });
+  await reopenPage.locator('#vault-unlock-submit').click();
+  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'visible' });
+  await reopenPage.locator('#vault-staff-pin-input').fill('4829');
+  await reopenPage.locator('#vault-staff-select-confirm').click();
+  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'detached' });
+  await reopenPage.waitForFunction(() => /Dre Claire Gagnon/.test(document.getElementById('vault-active-staff-btn')?.textContent ?? ''));
   await reopenCtx.close();
 
   await remoteCtx.close();

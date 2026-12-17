@@ -159,7 +159,7 @@ test('the privacy notice names Pharmasoins and its privacy contact without attri
   assert.match(documents, /Dossier local partagé de la pharmacie et sauvegardes/);
   assert.doesNotMatch(documents, /Resend|coffre/i);
   assert.match(documents, /Compte et accès local de la pharmacie/);
-  assert.match(documents, /Aucun fournisseur de messages textes n’est actif actuellement/);
+  assert.match(documents, /envoi facultatif d’un lien direct vers le formulaire par message texte \(SMS\)[\s\S]*zéro renseignement clinique/);
   assert.match(documents, /hébergement privé avec relais optionnel/);
   assert.match(documents, /ps_consultation_draft_v1/);
   assert.doesNotMatch(documents, /certification (?:Loi 25|LRSSS)/);

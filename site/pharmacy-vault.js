@@ -1141,11 +1141,24 @@ function normalizeAuditEntry(raw) {
   };
 }
 
+const VALID_COMM_MINIMIZATION_LEVELS = new Set([
+  'technical-minimization-not-anonymized',
+  'encrypted-local-backup',
+  'nominative-full',
+]);
+
 function normalizeCommunicationEntry(raw) {
   if (!isObj(raw)) return null;
   const channel = cleanStr(raw.channel, 60);
   const recipient = cleanStr(raw.recipient, 160);
   if (!channel || !recipient) return null;
+  const technicallyMinimized = typeof raw.technicallyMinimized === 'boolean'
+    ? raw.technicallyMinimized
+    : (typeof raw.depersonalized === 'boolean' ? raw.depersonalized : false);
+  const rawMinimization = cleanStr(raw.payloadMinimization, 64);
+  const payloadMinimization = VALID_COMM_MINIMIZATION_LEVELS.has(rawMinimization)
+    ? rawMinimization
+    : (technicallyMinimized ? 'technical-minimization-not-anonymized' : 'nominative-full');
   return {
     id: cleanStr(raw.id, 48) || randomHex(8),
     ts: Number(raw.ts) || Date.now(),
@@ -1155,7 +1168,8 @@ function normalizeCommunicationEntry(raw) {
     recipient,
     legalBasis: cleanStr(raw.legalBasis, 120),
     purpose: cleanStr(raw.purpose, 240),
-    depersonalized: typeof raw.depersonalized === 'boolean' ? raw.depersonalized : true,
+    technicallyMinimized,
+    payloadMinimization,
     actorId: raw.actorId ? cleanStr(raw.actorId, 48) : null,
     actorName: raw.actorName ? cleanStr(raw.actorName, 120) : null,
     actorRole: raw.actorRole ? cleanStr(raw.actorRole, 32) : null,
@@ -1172,6 +1186,27 @@ function escapeCsvCell(value) {
   }
   return `"${s.replace(/"/g, '""')}"`;
 }
+
+const STAFF_GATED_DISPATCH_ACTIONS = new Set([
+  'pharmacy-case',
+  'pharmacy-case-create',
+  'pharmacy-claim',
+  'pharmacy-case-meta',
+  'pharmacy-case-note',
+  'pharmacy-case-status',
+  'pharmacy-state',
+  'pharmacy-case-delete',
+  'pharmacy-appointment',
+  'pharmacy-case-clinical',
+  'pharmacy-case-patient-link',
+  'pharmacy-followup-create',
+  'pharmacy-followup-create-by-case',
+  'pharmacy-followup-update',
+  'pharmacy-followups-import-legacy',
+  'pharmacy-tools-save',
+  'pharmacy-reference-add',
+  'pharmacy-reference-remove',
+]);
 
 export class PharmacyVault {
   constructor({
@@ -3079,11 +3114,16 @@ export class PharmacyVault {
     recipient,
     legalBasis = '',
     purpose = '',
-    depersonalized = true,
+    technicallyMinimized = undefined,
+    payloadMinimization = '',
+    depersonalized = undefined,
     notes = '',
   } = {}) {
     if (this.locked) throw new Error('vault-locked');
     const actor = this.currentActorMeta();
+    const resolvedMinimized = typeof technicallyMinimized === 'boolean'
+      ? technicallyMinimized
+      : (typeof depersonalized === 'boolean' ? depersonalized : false);
     const entry = normalizeCommunicationEntry({
       id: randomHex(8),
       ts: Date.now(),
@@ -3093,7 +3133,8 @@ export class PharmacyVault {
       recipient,
       legalBasis,
       purpose,
-      depersonalized,
+      technicallyMinimized: resolvedMinimized,
+      payloadMinimization,
       actorId: actor?.id ?? null,
       actorName: actor?.name ?? null,
       actorRole: actor?.role ?? null,
@@ -3160,7 +3201,7 @@ export class PharmacyVault {
       'recipient',
       'legal_basis',
       'purpose',
-      'depersonalized',
+      'payload_minimization',
       'actor_id',
       'actor_name',
       'actor_role',
@@ -3183,7 +3224,7 @@ export class PharmacyVault {
         entry.recipient,
         entry.legalBasis,
         entry.purpose,
-        entry.depersonalized ? 'true' : 'false',
+        entry.payloadMinimization,
         entry.actorId ?? '',
         entry.actorName ?? '',
         entry.actorRole ?? '',
@@ -3201,6 +3242,13 @@ export class PharmacyVault {
    */
   async dispatch(action, payload) {
     if (this.locked) return { ok: false, code: 'vault-locked' };
+    if (
+      this.requiresStaffSelection()
+      && (STAFF_GATED_DISPATCH_ACTIONS.has(action)
+        || (typeof action === 'string' && action.startsWith('pharmacy-vaccination-')))
+    ) {
+      return { ok: false, code: 'staff-selection-required' };
+    }
     this.touchActivity();
     const now = Date.now();
     const body = payload ?? {};
