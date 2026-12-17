@@ -955,7 +955,8 @@ test('20261208 pre-public: Autres outils suite, Places autofill hints, and edita
 
   assert.equal(extraToolsJs.includes('innerHTML'), false, 'extra-tools-view.js must never use innerHTML');
   assert.doesNotMatch(extraToolsJs, /reclamacie|\bcoffre\b|encrypted vault/i);
-  for (const subTab of ['transfer', 'calculator', 'dispill', 'timesheet']) {
+  assert.doesNotMatch(extraToolsJs, /tools-tab-calculator/);
+  for (const subTab of ['transfer', 'dispill', 'timesheet']) {
     assert.match(extraToolsJs, new RegExp(`tools-tab-${subTab}`), `missing ${subTab} sub-tab`);
   }
 });

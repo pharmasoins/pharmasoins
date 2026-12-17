@@ -160,9 +160,11 @@ communiqué promptement.
 ## 7. Avertissement clinique
 
 Pharmasoins organise les renseignements fournis par le patient et facilite l'accès aux sources
-officielles. Il ne pose aucun diagnostic, ne constitue pas un avis médical ni un triage d'urgence,
-et ne transmet aucune réclamation à la RAMQ. Le pharmacien demeure seul responsable de l'évaluation
-clinique au comptoir. En cas d'urgence : **911**. Situations non urgentes : **Info-Santé 811**.
+officielles uniquement à titre d'aide documentaire. Il n'effectue aucun triage d'urgence automatisé,
+ne produit aucun plan de traitement ni calculateur posologique, ne pose aucun diagnostic, ne constitue
+pas un avis médical et ne transmet aucune réclamation à la RAMQ. Le pharmacien demeure seul
+responsable de l'évaluation clinique au comptoir. En cas d'urgence : **911**. Situations non
+urgentes : **Info-Santé 811**.
 
 ---
 
@@ -180,8 +182,9 @@ s. 17 and LRSSS s. 78** unless strict Montréal or browser-only self-hosted infe
 Automatic Canadian fallback uses **Google Cloud Vertex AI** pinned to Montréal
 (`northamerica-northeast1`, Canada, stateless `generateContent` with no tools, grounding, caching,
 storage or training; kept as fallback only because online GCP terms may retain safety-flagged prompts
-for up to 30 days). Legacy unvetted providers and browser voice dictation (`SpeechRecognition`)
-have been removed. Client-side scrubbing before `/api/ai/questions` and two technical minimization
+for up to 30 days). Legacy unvetted providers, browser voice dictation (`SpeechRecognition`), automated clinical triage,
+AI treatment plans (`planRapide`), and dosing calculators have been removed so AI features stay
+strictly limited to documentation support (always keeping **911** / **Info-Santé 811** notices). Client-side scrubbing before `/api/ai/questions` and two technical minimization
 layers (local identifier separation with 5-year age bands plus an outbound regex/literal/contextual
 firewall) reduce direct identifiers before inference, which is **technical minimization rather than
 legal anonymization under Law 25 or LRSSS**; clinicians must still review free text before sending.

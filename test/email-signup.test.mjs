@@ -155,7 +155,9 @@ test('email-only signup confirms single-use link, signs in, masks placeholder ph
   const analysis = await analyzeRes.json();
   assert.equal(analysis.ok, true);
   assert.ok(analysis.decisionRapide.headline);
-  assert.ok(analysis.planRapide.length >= 2);
+  assert.equal(analysis.documentationOnly, true);
+  assert.equal(analysis.decisionRapide.triage, null);
+  assert.deepEqual(analysis.planRapide, []);
   assert.ok(analysis.references.every((r) => r.url.startsWith('https://')));
 
   const clinRes = await send('pharmacy-case-clinical', {

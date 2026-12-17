@@ -59,7 +59,7 @@
 | --- | --- | --- | --- |
 | Nom d’un proche ou identifiant saisi en texte libre envoyé à l’IA | Moyen / Élevé | Filtrage client + pare-feu contextuel + revue obligatoire du pharmacien + possibilité de désactiver l’IA | Moyen (revue humaine requise ; minimisation ≠ anonymisation) |
 | Accès au poste sans traçabilité individuelle | Élevé sans registre / Faible avec 4A | Registre local du personnel avec NIP PBKDF2 + journal d’audit non tronqué (lectures & écritures) | Dépend de la discipline de verrouillage au comptoir |
-| Erreur clinique liée à un résumé IA | Élevé sans garde-fou / Faible avec 5A | Triage verrouillé par règles locales déterministes (`triageSource: 'deterministic-rules'`), sources requises (`basis`), mention « Ébauche à réviser par le pharmacien » | Responsabilité clinique du pharmacien (ne remplace pas le jugement) |
+| Usage ou interprétation inadéquate d’une ébauche documentaire IA | Élevé sans garde-fou / Faible après durcissement | Mode strictement documentaire (`documentationOnly: true`, aucun triage automatisé, aucun `planRapide` ni calculateur posologique), affichage textuel des signaux déclarés avec rappel 911/811, mention « Ébauche à réviser par le pharmacien » | Responsabilité clinique du pharmacien (ne remplace pas le jugement) |
 | Débordement `ca.*` hors Québec (Calgary) sans autorisation | Moyen / Élevé | Option `BEDROCK_STRICT_MONTREAL=true`, documentation transparente, présent modèle EFVP | Résolu si strict Montréal ou auto-hébergé activé |
 
 ---

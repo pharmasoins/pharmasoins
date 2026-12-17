@@ -362,7 +362,7 @@ function buildFallbackTechGuidance(scrubbed, topic, extra) {
     ? `Collecte ciblée recommandée avant validation pharmacien (${[...uniqueVitals, ...uniqueLabs].slice(0, 3).join(' ; ')}).`
     : 'Aucun signe vital ni bilan de laboratoire indispensable d’emblée : valider allergies, poids au besoin et DSQ avant transfert au pharmacien.';
   const rationale = needsCollection
-    ? 'Ces paramètres orientent rapidement le triage, l’ajustement sécuritaire selon la fonction rénale et l’évaluation du pharmacien.'
+    ? 'Ces paramètres facilitent la collecte initiale et l’évaluation du pharmacien.'
     : 'Motif courant ou préventif ne requérant pas de mesure technique systématique sans drapeau rouge.';
 
   return { needsCollection, summary, suggestedVitals: uniqueVitals, suggestedLabs: uniqueLabs, rationale };
@@ -379,7 +379,7 @@ export async function generateTechGuidance(input = {}, { env = null, reasoningMo
   const fallback = buildFallbackTechGuidance(scrubbed, topic, extra);
 
   const systemPrompt = (scrubbed.locale === 'en'
-    ? 'You assist a Quebec pharmacy technician (ATP/tech) doing initial triage. From strictly de-identified clinical context, output STRICT JSON: { needsCollection: boolean, summary: string (max 160 chars), suggestedVitals: string[] (max 4), suggestedLabs: string[] (max 4), rationale: string (max 220 chars) }. Never request or emit patient identifiers.'
+    ? 'You assist a Quebec pharmacy technician (ATP/tech) preparing initial intake. From strictly de-identified clinical context, output STRICT JSON: { needsCollection: boolean, summary: string (max 160 chars), suggestedVitals: string[] (max 4), suggestedLabs: string[] (max 4), rationale: string (max 220 chars) }. Never request or emit patient identifiers.'
     : 'Tu aides un technicien / ATP en pharmacie au Québec. À partir de faits cliniques dépersonnalisés, réponds en JSON STRICT uniquement : { "needsCollection": boolean, "summary": string (max 160 car.), "suggestedVitals": string[] (max 4), "suggestedLabs": string[] (max 4), "rationale": string (max 220 car.) }. Indique clairement si des signes vitaux ou laboratoires du DSQ sont pertinents avant l’évaluation pharmacien.')
     + buildPatientLanguageContextRule(scrubbed);
 

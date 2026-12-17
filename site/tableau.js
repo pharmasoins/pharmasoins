@@ -353,7 +353,7 @@ const AI_SELF_HOSTED_JSON_RULES =
 
 function buildSelfHostedSystemInstruction(task) {
   if (task === 'analyze') {
-    return `Tu es un assistant documentaire et liste de vérification clinique exécuté sur le serveur auto-hébergé de la pharmacie (le triage reste verrouillé par les règles locales déterministes; ne pose aucun diagnostic). ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"decisionRapide":{"triage":"pharmacy-treatable|further-assessment|medical-referral|emergency-911","headline":"...","rationale":"...","attentionPoints":["..."]},"planRapide":[{"id":"...","category":"...","label":"...","detail":"...","basis":"citation courte INESSS/OPQ/PIQ/RAMQ"}],"soapDraft":"note SOAP complète","patientSummary":"ébauche de conseils en langage clair à réviser par le pharmacien","claimability":{"status":"...","rule":"...","rationale":"...","conditionsToVerify":["..."]},"explainer":"explication au patient","relevantCalculators":["..."],"actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}. Aucune facturation RAMQ n’est décidée automatiquement : indique seulement ce qui reste à vérifier.`;
+    return `Tu es un assistant documentaire clinique exécuté sur le serveur auto-hébergé de la pharmacie (aucun triage automatisé, aucun diagnostic, aucun plan de traitement automatisé). ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"decisionRapide":{"headline":"titre documentaire neutre","rationale":"synthèse factuelle concise","attentionPoints":["..."]},"soapDraft":"note SOAP complète","patientSummary":"ébauche en langage clair à réviser par le pharmacien","claimability":{"status":"...","rule":"...","rationale":"...","conditionsToVerify":["..."]},"explainer":"explication","relevantCalculators":["..."],"actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}. Aucune facturation RAMQ n’est décidée automatiquement : indique seulement ce qui reste à vérifier.`;
   }
   if (task === 'translate') {
     return `Tu es un traducteur clinique. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"translatedMotif":"...","subjectiveSummary":"...","translatedDynamicQa":[{"id":"...","question":"...","answer":"..."}],"translatedTexts":{"allergies":"...","intolerances":"...","onset":"...","location":"...","quality":"...","associated":"...","tried":"...","other":"...","product":"...","medsChangedDetails":"...","otcNaturalDetails":"...","smokingAmount":"...","vapingDetails":"...","alcoholDetails":"...","cannabisDetails":"...","otherPharmacyDetails":"..."}}. Conserve les valeurs numériques et les unités, et ne traduis pas les noms de médicaments.`;
@@ -438,8 +438,27 @@ function normalizeSelfHostedReply(result) {
       : typeof data.soapDraft === 'string'
         ? data.soapDraft
         : '';
+  const rawDecision = data.decisionRapide && typeof data.decisionRapide === 'object' && !Array.isArray(data.decisionRapide)
+    ? data.decisionRapide
+    : null;
+  const decisionRapide = rawDecision
+    ? {
+        documentationOnly: true,
+        triage: null,
+        triageLabel: '',
+        reportedRedFlags: Array.isArray(rawDecision.reportedRedFlags) ? rawDecision.reportedRedFlags : [],
+        headline: rawDecision.headline ?? '',
+        rationale: rawDecision.rationale ?? '',
+        attentionPoints: Array.isArray(rawDecision.attentionPoints) ? rawDecision.attentionPoints : [],
+        ...(Array.isArray(rawDecision.scores) ? { scores: rawDecision.scores } : {}),
+      }
+    : undefined;
   return {
     ...data,
+    ...(decisionRapide ? { decisionRapide } : {}),
+    documentationOnly: true,
+    planRapide: [],
+    patientSummaryRequiresPharmacistReview: true,
     ok: true,
     source: AI_MODE_SELF_HOSTED,
     model,
@@ -913,7 +932,7 @@ async function ensureExtraToolsMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261215-safety1');
+  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261216-samd1');
   const mod = await extraToolsModulePromise;
   if (!extraToolsController && mod?.mountExtraToolsView) {
     extraToolsController = mod.mountExtraToolsView(host, {
@@ -1183,7 +1202,7 @@ function setSettingsTab(name, { focus = false } = {}) {
     const isActive = btn === target;
     btn.setAttribute('aria-selected', String(isActive));
     btn.tabIndex = isActive ? 0 : -1;
-    btn.classList.toggle('is-active', isActive);
+    btn.classList?.toggle?.('is-active', isActive);
   }
   for (const pane of document.querySelectorAll?.('#settings-panel [role="tabpanel"]') ?? []) {
     pane.hidden = pane.dataset.settingsPane !== activeSettingsTab;
@@ -2003,7 +2022,7 @@ function syncRangeToolbarUi() {
   if (toggleBtn) {
     toggleBtn.textContent = en ? 'Range' : 'Plage';
     toggleBtn.setAttribute('aria-pressed', String(sidebarRangeMode));
-    toggleBtn.classList.toggle('is-active', sidebarRangeMode);
+    toggleBtn.classList?.toggle?.('is-active', sidebarRangeMode);
     toggleBtn.title = en ? 'Select a date range in the calendar' : 'Sélectionner une plage de dates dans le calendrier';
   }
   const pop = $('schedule-range-popover');
@@ -2028,7 +2047,7 @@ function updateRangePopoverPreviewClasses() {
     : ['', ''];
   for (const btn of pop.querySelectorAll('.range-day-btn[data-day]')) {
     const key = btn.dataset.day;
-    btn.classList.toggle('is-range-preview', Boolean(activeHover && key >= pStart && key <= pEnd));
+    btn.classList?.toggle?.('is-range-preview', Boolean(activeHover && key >= pStart && key <= pEnd));
   }
 }
 
@@ -6104,29 +6123,23 @@ function resetCaseAiAndTransientUi({ clearCaptures = true } = {}) {
   text('case-translation-banner-text', '');
 
   if ($('ai-decision-card')) $('ai-decision-card').hidden = true;
-  if ($('ai-triage-pill')) {
-    $('ai-triage-pill').textContent = '';
-    delete $('ai-triage-pill').dataset.triage;
-  }
   if ($('ai-source-badge')) {
     $('ai-source-badge').textContent = '';
     $('ai-source-badge').hidden = true;
   }
   if ($('ai-engine-meta')) $('ai-engine-meta').hidden = true;
   text('ai-engine-meta-text', '');
-  text('ai-triage-basis', '');
-  if ($('ai-triage-basis')) $('ai-triage-basis').hidden = true;
   text('ai-decision-headline', '');
   text('ai-decision-rationale', '');
   text('ai-panel-status', '');
+  if ($('ai-redflags-box')) $('ai-redflags-box').hidden = true;
+  $('ai-redflags-list')?.replaceChildren?.();
   if ($('ai-attention-box')) $('ai-attention-box').hidden = true;
   $('ai-attention-list')?.replaceChildren?.();
   if ($('ai-scores-box')) {
     $('ai-scores-box').replaceChildren?.();
     $('ai-scores-box').hidden = true;
   }
-  if ($('ai-plan-box')) $('ai-plan-box').hidden = true;
-  $('ai-plan-list')?.replaceChildren?.();
 
   if ($('ai-claimability-box')) $('ai-claimability-box').hidden = true;
   if ($('ai-claimability-status-pill')) {
@@ -6497,13 +6510,6 @@ async function openCase(id) {
   }
 }
 
-const TRIAGE_FALLBACK_LABELS = {
-  'pharmacy-treatable': 'Prise en charge possible en pharmacie',
-  'further-assessment': 'Évaluation complémentaire requise',
-  'medical-referral': 'Référence médicale recommandée',
-  'emergency-911': 'Urgence — 911 / urgence médicale',
-};
-
 function buildZeroPiiCasePayloadForAi(caseObj, clarification = '', translation = null) {
   const form = caseObj?.form ?? {};
   const answers = form.answers ?? {};
@@ -6623,11 +6629,6 @@ function renderAiAnalysis(analysis, caseId = selected) {
   currentAiCaseId = targetCaseId;
 
   const decision = analysis?.decisionRapide ?? {};
-  const triage = TRIAGE_FALLBACK_LABELS[decision.triage] ? decision.triage : 'further-assessment';
-  if ($('ai-triage-pill')) {
-    $('ai-triage-pill').dataset.triage = triage;
-    $('ai-triage-pill').textContent = decision.triageLabel || TRIAGE_FALLBACK_LABELS[triage];
-  }
   const aiMeta = analysis?.aiMeta;
   const isLocalFallback = analysis?.source === 'protocol-local' || !aiMeta;
   if ($('ai-source-badge')) {
@@ -6659,20 +6660,19 @@ function renderAiAnalysis(analysis, caseId = selected) {
   }
   text('ai-decision-headline', decision.headline || '');
   text('ai-decision-rationale', decision.rationale || '');
-  const basisEl = $('ai-triage-basis');
-  if (basisEl) {
-    const basisText = String(decision.triageBasis ?? '').trim();
-    if (basisText) {
-      basisEl.textContent = `Règles locales déterministes : ${basisText}`;
-      basisEl.hidden = false;
-    } else {
-      basisEl.textContent = '';
-      basisEl.hidden = true;
-    }
-  }
 
+  const redFlagsList = $('ai-redflags-list');
+  const redFlags = Array.isArray(decision.reportedRedFlags) ? decision.reportedRedFlags.filter(Boolean) : [];
+  if (redFlagsList) {
+    redFlagsList.replaceChildren(...redFlags.map((rf) => el('li', '', rf)));
+  }
+  if ($('ai-redflags-box')) $('ai-redflags-box').hidden = redFlags.length === 0;
+
+  const redFlagSet = new Set(redFlags.map((x) => String(x).trim().toLowerCase()));
   const attentionList = $('ai-attention-list');
-  const attentionPts = Array.isArray(decision.attentionPoints) ? decision.attentionPoints.filter(Boolean) : [];
+  const attentionPts = Array.isArray(decision.attentionPoints)
+    ? decision.attentionPoints.filter((pt) => pt && !redFlagSet.has(String(pt).trim().toLowerCase()))
+    : [];
   if (attentionList) {
     attentionList.replaceChildren(...attentionPts.map((pt) => el('li', '', pt)));
   }
@@ -6695,20 +6695,6 @@ function renderAiAnalysis(analysis, caseId = selected) {
     }
     scoresBox.hidden = scoresBox.children.length === 0;
   }
-  const planBox = $('ai-plan-box');
-  const planList = $('ai-plan-list');
-  const planItems = Array.isArray(analysis?.planRapide) ? analysis.planRapide.filter((item) => item?.label) : [];
-  if (planBox && planList) {
-    planList.replaceChildren();
-    for (const item of planItems) {
-      const li = el('li', 'ai-plan-item');
-      li.append(el('span', 'ai-plan-label', item.label));
-      if (item.detail) li.append(el('span', 'small muted ai-plan-detail', ` — ${item.detail}`));
-      if (item.basis) li.append(el('span', 'ai-plan-basis', `Source : ${item.basis}`));
-      planList.append(li);
-    }
-    planBox.hidden = planItems.length === 0;
-  }
   if ($('ai-decision-card')) $('ai-decision-card').hidden = false;
 
   const exp = analysis?.explainer ?? {};
@@ -6725,7 +6711,7 @@ function renderAiAnalysis(analysis, caseId = selected) {
     $('ai-missing-list').replaceChildren(...missing.map((m) => el('li', '', m)));
   }
   if ($('ai-missing-wrap')) $('ai-missing-wrap').hidden = missing.length === 0;
-  text('ai-disclaimer', exp.disclaimer || 'Aide à la décision clinique — la validation finale relève du pharmacien.');
+  text('ai-disclaimer', exp.disclaimer || 'Aide documentaire uniquement (sans triage ni plan de traitement automatisé) — la validation finale relève du pharmacien.');
   if ($('ai-explainer-details')) {
     $('ai-explainer-details').hidden = false;
     $('ai-explainer-details').open = false;
@@ -6782,21 +6768,18 @@ function buildPreviousAnalysisPayload(analysis, caseObj = selectedCase, clarific
   const decision = analysis.decisionRapide && typeof analysis.decisionRapide === 'object' ? analysis.decisionRapide : null;
   const claim = analysis.claimability && typeof analysis.claimability === 'object' ? analysis.claimability : null;
   const rawAttention = decision ? decision.attentionPoints : analysis.attentionPoints;
-  const rawPlans = Array.isArray(analysis.planRapide)
-    ? analysis.planRapide.map((item) => item?.label || item?.title || '')
-    : (Array.isArray(analysis.planLabels) ? analysis.planLabels : []);
   const snapshot = clarificationSnapshot || analysis.clarificationSnapshot || '';
   const out = {
-    triage: String(decision?.triage ?? analysis.triage ?? '').trim(),
+    triage: '',
     headline: scrub(decision?.headline ?? analysis.headline ?? ''),
     rationale: scrub(decision?.rationale ?? analysis.rationale ?? ''),
     attentionPoints: (Array.isArray(rawAttention) ? rawAttention : []).slice(0, 3).map(scrub).filter(Boolean),
     claimabilityRule: scrub(claim?.rule ?? analysis.claimabilityRule ?? ''),
     claimabilityStatus: String(claim?.status ?? analysis.claimabilityStatus ?? '').trim(),
-    planLabels: rawPlans.slice(0, 5).map(scrub).filter(Boolean),
+    planLabels: [],
     clarificationSnapshot: scrub(snapshot),
   };
-  if (!out.triage && !out.headline && !out.rationale && !out.claimabilityRule && !out.planLabels.length) return null;
+  if (!out.headline && !out.rationale && !out.claimabilityRule) return null;
   return out;
 }
 
@@ -7964,9 +7947,9 @@ async function renderVaultBackupUi() {
 async function loadBackupTextForPreview(fileText, pass = '', okMessage = '', triggerRow = null) {
   if (!activeVault) return false;
   for (const rowNode of document.querySelectorAll?.('#vault-storage-section .vault-backup-item.is-selected') ?? []) {
-    rowNode.classList.remove('is-selected');
+    rowNode.classList?.remove?.('is-selected');
   }
-  if (triggerRow) triggerRow.classList.add('is-selected');
+  if (triggerRow) triggerRow.classList?.add?.('is-selected');
   if ($('vault-restore-details')) $('vault-restore-details').open = true;
   const sumEl = $('vault-restore-summary');
   if (sumEl) {
@@ -9795,7 +9778,7 @@ function clearSensitiveDashboardDom() {
   for (const id of [
     'case-answers', 'case-list', 'schedule-list', 'history-list',
     'assisted-ai-list', 'vitals-list', 'labs-list', 'case-notes-list', 'case-followups-list',
-    'ai-references-list', 'ai-attention-list', 'ai-plan-list', 'ai-claimability-conditions',
+    'ai-references-list', 'ai-redflags-list', 'ai-attention-list', 'ai-claimability-conditions',
     'ai-facts-list', 'ai-reasoning-list', 'ai-missing-list', 'calc-scores-grid',
     'followup-ai-items', 'patient-history-list',
     'patients-list', 'patient-dossier-cases', 'quick-ai-items', 'case-print-sheet',
@@ -10441,8 +10424,8 @@ async function initVaultGate() {
         $('vault-reconnect-form').hidden = false;
         if ($('vault-pick-dir')) {
           $('vault-pick-dir').textContent = 'Choisir un autre dossier local partagé';
-          $('vault-pick-dir').classList.add('secondary');
-          $('vault-pick-dir').classList.remove('primary');
+          $('vault-pick-dir').classList?.add?.('secondary');
+          $('vault-pick-dir').classList?.remove?.('primary');
         }
         $('vault-reconnect-form').onsubmit = async (event) => {
           event.preventDefault();
@@ -13565,12 +13548,12 @@ function bindTableauDonateModal() {
       const amt = Number(btn.dataset.amount);
       btn.textContent = c.presetLabel(amt);
       const active = valid === amt;
-      btn.classList.toggle('is-active', active);
+      btn.classList?.toggle?.('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
     for (const btn of freqButtons) {
       const active = btn.dataset.frequency === frequency;
-      btn.classList.toggle('is-active', active);
+      btn.classList?.toggle?.('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
     if (monthlyNote) monthlyNote.hidden = frequency !== 'monthly';

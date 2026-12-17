@@ -132,7 +132,6 @@ export function localAiMeta(effortRes = null, fallbackMeta = null) {
 const CATEGORIES = new Set(['consultation', 'voyage', 'cou', 'vaccination', 'nouveau-dossier']);
 const QUESTION_GROUPS = new Set(['red_flags', 'clinical', 'context', 'tried']);
 const QUESTION_TYPES = new Set(['yesno', 'single', 'multi', 'text', 'scale']);
-const TRIAGE_LEVELS = new Set(['pharmacy-treatable', 'further-assessment', 'medical-referral', 'emergency-911']);
 
 function strictFiniteNum(val, { positive = false, min = -Infinity, max = Infinity } = {}) {
   if (val === null || val === undefined || typeof val === 'boolean') return null;
@@ -1537,24 +1536,7 @@ function verifyCatalogReferences(rawRefs, fallbackCandidates, motif, dkgCitation
   return verified;
 }
 
-const TRIAGE_LABELS = {
-  fr: {
-    'pharmacy-treatable': 'Traitable en pharmacie',
-    'further-assessment': 'Évaluation complémentaire requise',
-    'medical-referral': 'Référence médicale recommandée',
-    'emergency-911': 'Urgence / 911',
-  },
-  en: {
-    'pharmacy-treatable': 'Manageable in pharmacy',
-    'further-assessment': 'Further assessment needed',
-    'medical-referral': 'Medical referral advised',
-    'emergency-911': 'Emergency / 911',
-  },
-};
-
 const GENERIC_NEW_FILE_MOTIF_RE = /^(?:nouveau(?:e)?\s+dossier(?:\s+(?:patient|pharmaceutique))?|ouverture\s+(?:de|d'un|d’un)\s+dossier(?:\s+pharmaceutique)?|transfert\s+(?:de|d'un|d’un)\s+(?:dossier|pharmacie)|new\s+(?:patient\s+)?file(?:\s+opening)?|file\s+transfer|pharmacy\s+transfer|transfer\s+of\s+(?:file|records?)|ho\s+so\s+benh\s+nhan\s+moi|expediente\s+de\s+paciente\s+nuevo|nuevo\s+expediente|νεος\s+φακελος\s+ασθενους|nuova\s+scheda\s+paziente|新患者档案|新患者檔案)$/;
-
-const TECH_LOGISTICS_RE = /(?:livraison|delivery|ramassage|pickup|transfert|transfer|pilulier|blister|dosette)/i;
 
 function isBlankOrNegativeAnswer(value) {
   const text = fold(cleanStr(value, 400)).replace(/[.!;,]+$/g, '').trim();
@@ -1596,11 +1578,6 @@ export function isRoutineNewFileWithoutClinicalMotif(scrubbed, signals = {}) {
   if (!isBlankOrNegativeAnswer(scrubbed.otcNatural)) return false;
   if (!isBlankOrNegativeAnswer(scrubbed.pharmacistClarification)) return false;
   return true;
-}
-
-function isTechLogisticsPlanItem(item) {
-  if (!isObj(item)) return false;
-  return TECH_LOGISTICS_RE.test(fold([item.category, item.label, item.detail].map((v) => String(v ?? '')).join(' ')));
 }
 
 const AI_CALCULATOR_IDS = ['bmi', 'clcr', 'egfr', 'frs'];
@@ -1732,8 +1709,8 @@ function buildCompactTechGuidance(scrubbed, topic, routineNewFile = false) {
         : 'Aucun signe vital ni bilan de laboratoire indispensable d’emblée : valider allergies, poids au besoin et DSQ avant transfert au pharmacien.');
   const rationale = needsCollection
     ? (isEn
-        ? 'These parameters support triage, renal dosing safety and pharmacist assessment.'
-        : 'Ces paramètres orientent rapidement le triage, l’ajustement sécuritaire selon la fonction rénale et l’évaluation du pharmacien.')
+        ? 'These parameters support initial data collection, safety verification and pharmacist documentation.'
+        : 'Ces paramètres facilitent la collecte initiale, les vérifications de sécurité et la documentation du pharmacien.')
     : (isEn
         ? 'Routine or preventive presentation not requiring systematic technical measurements without red flags.'
         : 'Motif courant ou préventif ne requérant pas de mesure technique systématique sans drapeau rouge.');
@@ -1749,155 +1726,40 @@ function buildCompactTechGuidance(scrubbed, topic, routineNewFile = false) {
   };
 }
 
-function defaultPlanBasis(item, topic = '', aqppCandidates = [], locale = 'fr') {
-  const isEn = locale === 'en';
-  const cat = fold(item?.category || '');
-  const label = fold(item?.label || '');
-  if (/triage|alarme|urgent|911|red flag/.test(`${cat} ${label}`)) {
-    return isEn
-      ? 'Local deterministic red-flag triage rule (911 / Urgent care)'
-      : 'Règle locale déterministe — drapeau rouge (911 / urgence)';
-  }
-  if (/verif|dsq|allerg|profil/.test(`${cat} ${label}`)) {
-    return isEn
-      ? 'OPQ Standards — Medication profile (DSQ) & allergy verification'
-      : 'Normes OPQ — Vérification du profil DSQ et allergies';
-  }
-  if (/radt|strep|pharyng/.test(`${cat} ${label}`) || topic === 'pharyngitis') {
-    return isEn
-      ? 'INESSS Quebec Protocol — Acute pharyngitis / RADT assessment'
-      : 'Protocole INESSS — Pharyngite aiguë (test rapide RADT)';
-  }
-  if (topic === 'cou') {
-    return isEn
-      ? 'Quebec ECP protocol (Bill 31 / Bill 67) & SOGC criteria'
-      : 'Protocole COU du Québec (PL 31 / PL 67 / SOGC)';
-  }
-  if (topic === 'vaccination') {
-    return isEn
-      ? 'Quebec Immunization Protocol (PIQ) & RAMQ Rule 42'
-      : 'Protocole d’immunisation du Québec (PIQ) et Règle 42 RAMQ';
-  }
-  if (topic === 'voyage') {
-    return isEn
-      ? 'PHAC / CATMAT & PIQ pre-travel health guidelines'
-      : 'Lignes directrices santé-voyage (CCMTMV / PIQ)';
-  }
-  if (/conseil|suivi|retour|811/.test(`${cat} ${label}`)) {
-    return isEn
-      ? 'OPQ Counseling Standard — Safety netting (Info-Santé 811 / 911)'
-      : 'Normes OPQ — Conseils, signes d’alarme et filet de sécurité (811 / 911)';
-  }
-  const ref = aqppCandidates?.[0]?.sourceRef || '';
-  if (ref) {
-    return isEn
-      ? `Quebec clinical scope (${ref} — pharmacist verification required)`
-      : `Cadre clinique du Québec (${ref} — validation pharmacien requise)`;
-  }
-  return isEn
-    ? 'Quebec clinical guidelines (INESSS / OPQ — pharmacist verification required)'
-    : 'Repères cliniques du Québec (INESSS / OPQ — validation pharmacien requise)';
-}
-
 function deterministicAnalysis(scrubbed, topic, signals, candidateRefs, aqppCandidates = [], dkgCitations = [], extra = {}) {
   const isEn = scrubbed.locale === 'en';
   const hasRedFlag = signals.redFlagsPresent.length > 0;
   const routineNewFile = isRoutineNewFileWithoutClinicalMotif(scrubbed, signals);
   const relevantCalculators = inferAiRelevantCalculators(scrubbed, topic, routineNewFile);
-  let triage = hasRedFlag ? 'medical-referral' : 'further-assessment';
-  let triageBasis = '';
-  let headline = isEn ? 'Pharmacist clinical verification recommended' : 'Validation clinique en pharmacie requise';
+  const reportedRedFlags = signals.redFlagsPresent.map((x) => cleanStr(x, 180)).filter(Boolean);
+  const redFlagSet = new Set(signals.redFlagsPresent);
+  const attentionPoints = signals.attentionPoints
+    .filter((x) => !redFlagSet.has(x))
+    .map((x) => cleanStr(x, 120))
+    .filter(Boolean)
+    .slice(0, 3);
+
+  let headline = '';
   let rationale = '';
-
-  if (hasRedFlag) {
-    const severeEmergency = /respirer|detresse|poitrine|thoracique|avaler.*salive|baver|confusion|anaphylax|breathing|chest pain|drooling|swallowing|syncope/i
-      .test(fold(signals.redFlagsPresent.join(' ')));
-    triage = severeEmergency ? 'emergency-911' : 'medical-referral';
-    triageBasis = severeEmergency
-      ? (isEn
-        ? 'Local deterministic red-flag rule — emergency keyword or airway/chest/syncope red flag triggered immediate 911 orientation'
-        : 'Règle locale déterministe — drapeau rouge d’urgence (voies respiratoires, thorax, syncope ou anaphylaxie)')
-      : (isEn
-        ? 'Local deterministic red-flag rule — warning signs reported by patient require prompt medical assessment'
-        : 'Règle locale déterministe — signaux d’alarme déclarés exigeant une évaluation médicale rapide');
-    headline = severeEmergency
-      ? (isEn ? 'Emergency red flag — refer to urgent care / 911 immediately' : 'Drapeau rouge — orientation immédiate (911 / urgence)')
-      : (isEn ? 'Warning signs reported — prompt medical assessment' : 'Signaux d’alarme présents — orientation médicale');
-    rationale = isEn
-      ? `Patient reported ${signals.redFlagsPresent.length} red-flag sign(s). Confirm severity immediately before management.`
-      : `${signals.redFlagsPresent.length} signal(aux) d’alarme signalé(s). Confirmer la sévérité avant toute prise en charge.`;
-  } else if (topic === 'pharyngitis') {
-    const scoreVal = Number(signals.scores[0]?.value ?? 0);
-    if (scoreVal <= 2) {
-      triage = 'pharmacy-treatable';
-      triageBasis = isEn
-        ? `Local deterministic Centor/McIsaac rule — score ${scoreVal} (<= 2) with no emergency red flags`
-        : `Règle locale déterministe de Centor/McIsaac — score ${scoreVal} (<= 2) sans signal d’alarme`;
-      headline = isEn ? 'Likely viral pharyngitis (low Centor score)' : 'Pharyngite aiguë probablement virale';
-      rationale = isEn
-        ? 'Low Centor/McIsaac score and no red flags; symptomatic relief and safety netting after profile verification.'
-        : 'Score de Centor faible sans signal d’alarme : mesures de confort et validation allergies/DSQ.';
-    } else {
-      triage = 'further-assessment';
-      triageBasis = isEn
-        ? `Local deterministic Centor/McIsaac rule — score ${scoreVal} (>= 3) supports on-site RADT assessment (INESSS)`
-        : `Règle locale déterministe de Centor/McIsaac — score ${scoreVal} (>= 3) appuyant un test rapide (INESSS)`;
-      headline = isEn ? 'Possible strep pharyngitis — rapid strep test indicated' : 'Pharyngite à évaluer — test streptococcique (RADT) indiqué';
-      rationale = isEn
-        ? 'Centor/McIsaac score supports an on-site rapid strep test under Quebec protocol before prescribing.'
-        : 'Critères de Centor/McIsaac en faveur d’un test rapide antigénique (RADT) selon le protocole québécois.';
-    }
-  } else if (topic === 'cou') {
-    triage = 'pharmacy-treatable';
-    triageBasis = isEn
-      ? 'Local deterministic ECP rule (Bill 31 / Bill 67) — timing, weight/BMI & interaction screening required'
-      : 'Règle locale déterministe COU (PL 31 / PL 67) — délai, poids/IMC et interactions à valider';
-    headline = isEn ? 'Emergency oral contraception (ECP) — rapid assessment' : 'Contraception orale d’urgence (COU) — évaluation rapide';
-    rationale = isEn
-      ? 'Confirm exact delay (≤ 72 h vs 72–120 h vs > 120 h), weight/BMI, CYP3A4 or recent progestin interactions, and regular contraception follow-up.'
-      : 'Vérifier le délai exact (≤ 72 h vs 72–120 h vs > 120 h), poids/IMC, interactions (CYP3A4 / progestatif récent) et suivi contraceptif.';
-  } else if (topic === 'voyage') {
-    triage = 'pharmacy-treatable';
-    triageBasis = isEn
-      ? 'Local deterministic travel-health rule — pre-departure vaccine & prophylaxis eligibility verification'
-      : 'Règle locale déterministe santé-voyage — vérification vaccins et prophylaxie pré-départ';
-    headline = isEn ? 'Travel health pre-departure consultation' : 'Santé voyage — évaluation pré-départ';
-    rationale = isEn
-      ? 'Review destination risks, vaccine intervals and chemoprophylaxis eligibility against profile.'
-      : 'Valider risques selon destination, carnet vaccinal et prophylaxie admissible au dossier.';
-  } else if (topic === 'vaccination') {
-    triage = 'pharmacy-treatable';
-    triageBasis = isEn
-      ? 'Local deterministic immunization rule (PIQ / RAMQ Rule 42) — registry & precaution screening'
-      : 'Règle locale déterministe vaccination (PIQ / Règle 42 RAMQ) — registre et précautions';
-    headline = isEn ? 'Vaccination eligibility & PIQ screening' : 'Admissibilité vaccinale et dépistage (PIQ)';
-    rationale = isEn
-      ? 'Verify Quebec immunization registry, dose intervals and clinical precautions (anticoagulants, allergies).'
-      : 'Vérifier registre vaccinal (PIQ), intervalles entre doses et précautions cliniques.';
-  } else {
-    triage = 'further-assessment';
-    triageBasis = isEn
-      ? 'Local deterministic default rule — structured DSQ, allergy & Quebec Bill 31 / Bill 67 verification needed'
-      : 'Règle locale déterministe par défaut — validation DSQ, allergies et encadrement PL 31 / PL 67 requise';
-    headline = isEn
-      ? `Targeted assessment: ${scrubbed.motif || topic}`
-      : `Évaluation ciblée : ${scrubbed.motif || topic}`;
-    rationale = isEn
-      ? 'No immediate red flags. Complete DSQ profile review, verify allergies and confirm PL 31 / PL 67 scope.'
-      : 'Aucun signal d’alarme immédiat. Valider DSQ, allergies et encadrement clinique (PL 31 / PL 67).';
-  }
-
   if (routineNewFile) {
-    triage = 'pharmacy-treatable';
-    triageBasis = isEn
-      ? 'Local deterministic intake rule — routine new file or renewal without acute red flags'
-      : 'Règle locale déterministe d’accueil — ouverture de dossier de routine sans signal d’alarme aigu';
-    headline = isEn
-      ? 'New patient file — global counter review'
-      : 'Nouveau dossier — validation globale au comptoir';
+    headline = isEn ? 'New patient file — administrative documentation summary' : 'Nouveau dossier — résumé documentaire';
     rationale = isEn
-      ? 'No acute clinical concern was submitted. The pharmacist can validate the global profile without clinical intervention.'
-      : 'Aucun motif clinique aigu soumis. Le pharmacien peut valider le profil global sans intervention clinique requise.';
+      ? 'No acute clinical concern submitted. Pharmacist reviews global profile, allergies and DSQ.'
+      : 'Aucun motif clinique aigu soumis. Vérification du profil global, allergies et DSQ par le pharmacien.';
+  } else if (hasRedFlag) {
+    headline = isEn
+      ? 'Patient-reported warning signs — pharmacist verification'
+      : 'Signaux d’alarme déclarés par le patient — vérification requise';
+    rationale = isEn
+      ? `${signals.redFlagsPresent.length} warning sign(s) reported by patient. No automated triage; in an emergency call 911 or Info-Santé 811.`
+      : `${signals.redFlagsPresent.length} signal(aux) d’alarme déclaré(s) par le patient. Aucun triage automatisé ; urgence : 911 · Info-Santé : 811.`;
+  } else {
+    headline = isEn
+      ? `Documentation summary: ${scrubbed.motif || topic}`
+      : `Synthèse documentaire : ${scrubbed.motif || topic}`;
+    rationale = isEn
+      ? 'Structured summary of intake answers for pharmacist review (DSQ, allergies and Quebec clinical framework).'
+      : 'Synthèse structurée des réponses pour révision par le pharmacien (DSQ, allergies et cadre clinique du Québec).';
   }
 
   const factsUsed = [
@@ -1912,78 +1774,18 @@ function deterministicAnalysis(scrubbed, topic, signals, candidateRefs, aqppCand
   ].filter(Boolean);
 
   const reasoningSteps = [
-    `1. Triage sécurité : ${hasRedFlag ? 'Signal d’alarme détecté — orientation prioritaire.' : 'Aucun signal d’alarme majeur rapporté par le patient.'}`,
+    `1. Signaux d’alarme déclarés : ${hasRedFlag ? `${signals.redFlagsPresent.length} élément(s) rapporté(s) par le patient (urgence : 911 · Info-Santé : 811).` : 'Aucun signal d’alarme majeur rapporté par le patient au formulaire.'}`,
     signals.scores.length
-      ? `2. Score clinique : ${signals.scores.map((s) => `${s.label} = ${s.value} (${s.interpretation})`).join(' ; ')}.`
-      : `2. Contexte thérapeutique : profil clinique examiné pour ${scrubbed.category}.`,
-    '3. Conduite clinique : croiser avec les allergies, le dossier médicament (DSQ) et les lignes directrices québécoises (INESSS / OPQ / PIQ).',
+      ? `2. Score descriptif : ${signals.scores.map((s) => `${s.label} = ${s.value}`).join(' ; ')}.`
+      : `2. Contexte documenté : réponses structurées pour ${scrubbed.category}.`,
+    '3. Vérification pharmacien : valider allergies, profil DSQ et références officielles (INESSS / OPQ / PIQ).',
   ];
 
   const missingInfo = [];
   if (!scrubbed.allergies) missingInfo.push('Statut allergique confirmé au dossier pharmacie');
   if (!scrubbed.medsChanged && !scrubbed.otherPharmacy) missingInfo.push('Liste complète des médicaments actifs (DSQ)');
-  if (!scrubbed.ageBand) missingInfo.push('Tranche d’âge (5 ans) pour préciser la posologie');
+  if (!scrubbed.ageBand) missingInfo.push('Tranche d’âge (5 ans) à valider au dossier');
   if (!scrubbed.dynamicQa.length) missingInfo.push('Questions cliniques ciblées complémentaires');
-
-  const planRapide = routineNewFile
-    ? []
-    : (hasRedFlag
-      ? [
-          {
-            id: 'plan_1',
-            category: 'Triage',
-            label: 'Évaluer immédiatement les signaux d’alarme et orienter (911/urgence si confirmé)',
-            detail: cleanStr(signals.redFlagsPresent[0] || '', 95),
-            basis: isEn ? 'Local red-flag triage rule (911 / Urgent care)' : 'Règle locale de triage — drapeau rouge (911 / urgence)',
-            selected: true,
-          },
-          {
-            id: 'plan_2',
-            category: 'Vérification',
-            label: 'Confirmer allergies et médication active au DSQ avant tout conseil',
-            detail: '',
-            basis: isEn ? 'OPQ Standards — Medication profile (DSQ) & allergy verification' : 'Normes OPQ — Vérification du profil DSQ et allergies',
-            selected: true,
-          },
-          {
-            id: 'plan_3',
-            category: 'Documentation',
-            label: 'Consigner l’orientation et les consignes de retour remises',
-            detail: '',
-            basis: isEn ? 'OPQ Recordkeeping Standard — Referral & return precautions' : 'Normes OPQ — Tenue de dossier et consignes de retour',
-            selected: true,
-          },
-        ]
-      : [
-          {
-            id: 'plan_1',
-            category: 'Évaluation',
-            label: 'Valider profil DSQ complet, allergies et intolérances',
-            detail: '',
-            basis: isEn ? 'OPQ Standards — Medication profile (DSQ) & allergy verification' : 'Normes OPQ — Vérification du profil DSQ et allergies',
-            selected: true,
-          },
-          {
-            id: 'plan_2',
-            category: 'Décision',
-            label: topic === 'pharyngitis' && Number(signals.scores[0]?.value ?? 0) >= 3 ? 'Réaliser le test rapide streptococcique (RADT) selon protocole INESSS' : (topic === 'cou' ? 'Choisir l’option COU (lévonorgestrel, ulipristal ou stérilet) selon délai, poids/IMC et interactions' : 'Confirmer options non pharm. et pharm. (MVL ou PL 31 / PL 67)'),
-            detail: '',
-            basis: topic === 'pharyngitis' && Number(signals.scores[0]?.value ?? 0) >= 3
-              ? (isEn ? 'INESSS Quebec Protocol — Acute pharyngitis (RADT)' : 'Protocole INESSS — Pharyngite aiguë (RADT)')
-              : (topic === 'cou'
-                ? (isEn ? 'Quebec ECP protocol (Bill 31 / Bill 67 / SOGC)' : 'Protocole COU du Québec (PL 31 / PL 67 / SOGC)')
-                : (isEn ? 'Bill 31 / Bill 67 clinical scope — pharmacist verification' : 'Cadre PL 31 / PL 67 — évaluation pharmacien')),
-            selected: true,
-          },
-          {
-            id: 'plan_3',
-            category: 'Conseils',
-            label: 'Remettre consignes, signaux d’alarme (48-72 h) et suivi requis',
-            detail: '',
-            basis: isEn ? 'OPQ Counseling Standard — Safety netting (811 / 911)' : 'Normes OPQ — Conseils patient et filet de sécurité (811 / 911)',
-            selected: true,
-          },
-        ]).filter((item) => !isTechLogisticsPlanItem(item));
 
   const patientSummaryLines = [
     scrubbed.motif ? `Motif : ${scrubbed.motif}` : null,
@@ -2007,14 +1809,15 @@ function deterministicAnalysis(scrubbed, topic, signals, candidateRefs, aqppCand
   };
 
   return {
+    documentationOnly: true,
     decisionRapide: {
-      triage,
-      triageLabel: (TRIAGE_LABELS[scrubbed.locale] ?? TRIAGE_LABELS.fr)[triage],
-      triageSource: 'deterministic-rules',
-      triageBasis: cleanStr(triageBasis, 220),
+      documentationOnly: true,
+      triage: null,
+      triageLabel: '',
+      reportedRedFlags,
       headline: cleanStr(headline, 85),
       rationale: cleanStr(rationale, 160),
-      attentionPoints: signals.attentionPoints.map((x) => cleanStr(x, 120)).slice(0, 3),
+      attentionPoints,
       scores: signals.scores,
     },
     claimability: routineNewFile ? null : {
@@ -2033,19 +1836,14 @@ function deterministicAnalysis(scrubbed, topic, signals, candidateRefs, aqppCand
     },
     patientSummary: patientSummaryLines.join('\n'),
     patientSummaryRequiresPharmacistReview: true,
-    planRapide: planRapide.slice(0, 4).map((p) => ({
-      ...p,
-      label: cleanStr(p.label, 110),
-      detail: cleanStr(p.detail, 100),
-      basis: cleanStr(p.basis || defaultPlanBasis(p, topic, aqppCandidates, scrubbed.locale), 140),
-    })),
+    planRapide: [],
     explainer: {
       factsUsed,
       reasoningSteps,
       missingInfo,
       disclaimer: isEn
-        ? 'Clinical decision support for Quebec pharmacists only. Never replaces professional judgment.'
-        : 'Outil d’aide à la décision — le pharmacien vérifie l’applicabilité clinique au dossier complet.',
+        ? 'Documentation aid only (no automated triage or treatment plan). Pharmacist clinical judgment is required.'
+        : 'Outil d’aide documentaire uniquement (sans triage ni plan de traitement automatisé) — l’évaluation clinique relève entièrement du pharmacien.',
     },
     references: routineNewFile ? [] : verifyCatalogReferences([], candidateRefs, scrubbed.motif, dkgCitations),
     relevantCalculators,
@@ -2135,7 +1933,7 @@ function mergeClinicalExtraction(offline, aiReply) {
 }
 
 /**
- * Generate Décision rapide, Plan rapide, Bill 67 / RAMQ claimability RAG, verified official references
+ * Generate structured documentation summary, Bill 67 / RAMQ claimability RAG, verified official references
  * and transparent explainer for a pharmacist dossier. Scrubs ALL PII locally before any AI call.
  */
 export async function analyzeConsultation(
@@ -2224,8 +2022,8 @@ export async function analyzeConsultation(
 
   const isEnLocale = scrubbed.locale === 'en';
   let systemPrompt = isEnLocale
-    ? 'You serve solely as a documentation and checklist assistant to a Quebec community pharmacist (local deterministic rules lock triage; never diagnose, prescribe autonomously, or override local red flags). From de-identified clinical facts, optional images, closed `catalogCandidates` and `aqppCandidates`, output STRICT JSON ONLY: patientSummary (a pharmacist-reviewed counseling draft in plain language without Latin/ERP abbreviations: counseling points, what to review/take, when to follow up or call 811/911), decisionRapide ({ triage: "pharmacy-treatable"|"further-assessment"|"medical-referral"|"emergency-911", headline (<=85 chars), rationale (1-2 crisp sentences, <=160 chars), attentionPoints (max 3 short strings) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule, title, rationale (<=200 chars), conditionsToVerify (max 3 strings), combinableHint (optional short string) }), planRapide (3-4 short checklist items { id, category, label (<=105 chars), detail (<=95 chars), basis (REQUIRED <=120 chars Quebec protocol/OPQ/INESSS/RAMQ source citation) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (array selecting ONLY warranted clinical calculators from ["bmi","clcr","egfr","frs"] — return [] for simple acute minor ailments like sore throat, cold, mild allergy, mild rash or routine new file with no chronic/renal/CV indication), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] choosing ONLY ids from catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (editable clinical note in `requestedTemplate` — for `soap`, MUST use newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :"; for `soapier`, MUST use all 7 newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :", "I — Intervention :", "E — Évaluation :", "R — Révision / Suivi :", NEVER a single paragraph and NEVER any PII; when `subjectiveSummary` is provided, base "S — Subjectif :" concisely on it; integrate `notes` (Tech notes), vitals, labs and biometrics into "O — Objectif :" and your reasoning; give specific, clinically reasoned Assessment with differential/red-flag exclusion/DSQ checks/PL 67 scope and concrete Plan with pharmacologic/OTC/non-pharmacologic options, counseling, red flags and follow-up window), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). For claimability, give ONLY brief motif-specific criteria without unrelated drug examples or lists of irrelevant exceptions. Use `dkgKnowledgeContext` and `aqppCandidates` silently behind the scenes and NEVER emit "Pharmasoins MCP" or "DKG clinique" in any user-facing output (`soapDraft`, `patientSummary`, `decisionRapide`, `claimability`, `explainer`, `followUpSuggestion`). Mandatory clinical language: write ALL fields (decisionRapide, planRapide, soapDraft, patientSummary, explainer, followUpSuggestion) in clinical English. If any patient-submitted text is in another language (e.g. Spanish, French, Vietnamese, etc.), ALWAYS translate it accurately into English inside Subjective and all SOAP sections — never copy foreign-language sentences verbatim.'
-    : 'Tu agis uniquement comme assistant documentaire et liste de vérification pour un pharmacien communautaire au Québec (INESSS / OPQ / PL 67 / RAMQ — le niveau de triage reste verrouillé par les règles déterministes locales ; ne pose jamais de diagnostic ni ne contourne un drapeau rouge). Tu reçois UNIQUEMENT des faits dépersonnalisés, des images optionnelles, `catalogCandidates` (Boîte à outils) et `aqppCandidates` (règles PL 67 / RAMQ). Sois TRÈS CONCIS dans Décision rapide. Réponds UNIQUEMENT en JSON valide : patientSummary (ébauche de conseils patient à réviser par le pharmacien, en langage simple sans abréviations latines/ERP : conduite/traitement à valider, quand reconsulter ou appeler le 811/911), decisionRapide ({ triage: "pharmacy-treatable"|"further-assessment"|"medical-referral"|"emergency-911", headline (max 85 car.), rationale (1-2 phrases courtes max 160 car.), attentionPoints (max 3 points brefs) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule (ex. "Règle 30"), title, rationale (max 200 car.), conditionsToVerify (max 3 conditions brèves), combinableHint (facultatif, court) }), planRapide (3 à 4 pistes de vérification { id, category, label (max 105 car.), detail (max 95 car.), basis (OBLIGATOIRE max 120 car. : citation courte du protocole INESSS/OPQ/PIQ/RAMQ ou règle locale) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (liste contenant UNIQUEMENT les calculateurs cliniquement pertinents parmi ["bmi","clcr","egfr","frs"] — retourne [] pour une condition mineure aiguë simple comme mal de gorge, rhume, allergie bénigne ou nouveau dossier de routine sans contexte rénal/cardio/poids), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] en choisissant UNIQUEMENT des `id` de catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (note clinique structurée selon `requestedTemplate` — pour `soap`, sépare OBLIGATOIREMENT les sections avec les en-têtes exacts « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : » ; pour `soapier`, sépare OBLIGATOIREMENT les 7 sections avec « S — Subjectif : », « O — Objectif : », « A — Analyse : », « P — Plan d’intervention : », « I — Intervention : », « E — Évaluation : » et « R — Révision / Suivi : », jamais un paragraphe unique et ZÉRO PII ; lorsque `subjectiveSummary` est fourni, appuie « S — Subjectif : » de façon concise sur celui-ci ; intègre `notes` (notes tech/ATP), signes vitaux, labos et biométrie dans « O — Objectif : » et ton raisonnement ; dans « A — Analyse », fournis un raisonnement clinique ciblé : diagnostic différentiel, exclusion des drapeaux rouges, vérifications DSQ/médicaments et cadre PL 67/RAMQ ; dans « P — Plan d’intervention », donne des options concrètes pharmaco/MVL/non pharm., posologie/conseils, drapeaux rouges et délai de suivi), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). Pour claimability, donne UNIQUEMENT les critères brefs propres au motif sans exemples sans rapport ni liste d’autres exceptions. Appuie-toi silencieusement sur `dkgKnowledgeContext` et `aqppCandidates` en arrière-plan sans JAMAIS écrire « Pharmasoins MCP » ni « DKG clinique » dans les champs visibles (`soapDraft`, `patientSummary`, `decisionRapide`, `claimability`, `explainer`, `followUpSuggestion`). Langue clinique obligatoire : rédige TOUS les champs (decisionRapide, planRapide, soapDraft, patientSummary, explainer, followUpSuggestion) en français clinique du Québec. Si le patient a saisi des textes dans une autre langue (ex. espagnol, anglais, vietnamien, arabe, chinois, etc.), traduis-les TOUJOURS fidèlement en français dans « S — Subjectif » et partout dans la note SOAP — ne recopie jamais de texte brut en langue étrangère.';
+    ? 'You serve strictly as a documentation assistant to a Quebec community pharmacist (no automated clinical triage, no automated treatment plan, never diagnose, never prescribe autonomously). From de-identified clinical facts, optional images, closed `catalogCandidates` and `aqppCandidates`, output STRICT JSON ONLY: patientSummary (a plain-language documentation draft to review and edit by the pharmacist before sharing: what was discussed, points to verify, when to follow up or call 811/911), decisionRapide ({ headline (<=85 chars, concise neutral summary), rationale (1-2 crisp sentences, <=160 chars), attentionPoints (max 3 short verification points) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule, title, rationale (<=200 chars), conditionsToVerify (max 3 strings), combinableHint (optional short string) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (array selecting ONLY warranted reference indicators from ["bmi","clcr","egfr","frs"] — return [] for simple acute minor ailments like sore throat, cold, mild allergy, mild rash or routine new file with no chronic/renal/CV indication), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] choosing ONLY ids from catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (editable clinical note draft in `requestedTemplate` — for `soap`, MUST use newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :"; for `soapier`, MUST use all 7 newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :", "I — Intervention :", "E — Évaluation :", "R — Révision / Suivi :", NEVER a single paragraph and NEVER any PII; when `subjectiveSummary` is provided, base "S — Subjectif :" concisely on it; integrate `notes` (Tech notes), vitals, labs and biometrics into "O — Objectif :" and your documentation; note DSQ/allergy/PL 67 points to verify without claiming automated clinical validation), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). For claimability, give ONLY brief motif-specific criteria without unrelated drug examples or lists of irrelevant exceptions. Use `dkgKnowledgeContext` and `aqppCandidates` silently behind the scenes and NEVER emit "Pharmasoins MCP" or "DKG clinique" in any user-facing output (`soapDraft`, `patientSummary`, `decisionRapide`, `claimability`, `explainer`, `followUpSuggestion`). Mandatory clinical language: write ALL fields (decisionRapide, soapDraft, patientSummary, explainer, followUpSuggestion) in clinical English. If any patient-submitted text is in another language (e.g. Spanish, French, Vietnamese, etc.), ALWAYS translate it accurately into English inside Subjective and all SOAP sections — never copy foreign-language sentences verbatim.'
+    : 'Tu agis strictement comme assistant documentaire pour un pharmacien communautaire au Québec (INESSS / OPQ / PL 67 / RAMQ — aucun triage automatisé, aucun plan de traitement automatisé, aucun diagnostic). Tu reçois UNIQUEMENT des faits dépersonnalisés, des images optionnelles, `catalogCandidates` (Boîte à outils) et `aqppCandidates` (règles PL 67 / RAMQ). Sois TRÈS CONCIS dans le résumé documentaire. Réponds UNIQUEMENT en JSON valide : patientSummary (ébauche en langage clair à réviser par le pharmacien avant remise : éléments notés, rappels 811/911), decisionRapide ({ headline (max 85 car., titre documentaire neutre), rationale (1-2 phrases courtes max 160 car.), attentionPoints (max 3 points de vérification brefs) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule (ex. "Règle 30"), title, rationale (max 200 car.), conditionsToVerify (max 3 conditions brèves), combinableHint (facultatif, court) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (liste contenant UNIQUEMENT les indicateurs pertinents parmi ["bmi","clcr","egfr","frs"] — retourne [] pour une condition mineure aiguë simple comme mal de gorge, rhume, allergie bénigne ou nouveau dossier de routine sans contexte rénal/cardio/poids), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] en choisissant UNIQUEMENT des `id` de catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (ébauche de note clinique structurée selon `requestedTemplate` — pour `soap`, sépare OBLIGATOIREMENT les sections avec les en-têtes exacts « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : » ; pour `soapier`, sépare OBLIGATOIREMENT les 7 sections avec « S — Subjectif : », « O — Objectif : », « A — Analyse : », « P — Plan d’intervention : », « I — Intervention : », « E — Évaluation : » et « R — Révision / Suivi : », jamais un paragraphe unique et ZÉRO PII ; lorsque `subjectiveSummary` est fourni, appuie « S — Subjectif : » de façon concise sur celui-ci ; intègre `notes` (notes tech/ATP), signes vitaux, labos et biométrie dans « O — Objectif : » ; structure les éléments DSQ, allergies, exclusions et cadre PL 67/RAMQ à vérifier par le pharmacien), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). Pour claimability, donne UNIQUEMENT les critères brefs propres au motif sans exemples sans rapport ni liste d’autres exceptions. Appuie-toi silencieusement sur `dkgKnowledgeContext` et `aqppCandidates` en arrière-plan sans JAMAIS écrire « Pharmasoins MCP » ni « DKG clinique » dans les champs visibles (`soapDraft`, `patientSummary`, `decisionRapide`, `claimability`, `explainer`, `followUpSuggestion`). Langue clinique obligatoire : rédige TOUS les champs (decisionRapide, soapDraft, patientSummary, explainer, followUpSuggestion) en français clinique du Québec. Si le patient a saisi des textes dans une autre langue (ex. espagnol, anglais, vietnamien, arabe, chinois, etc.), traduis-les TOUJOURS fidèlement en français dans « S — Subjectif » et partout dans la note SOAP — ne recopie jamais de texte brut en langue étrangère.';
   systemPrompt += buildPatientLanguageContextRule(scrubbed);
 
   if (previousAnalysis || existingSoapNote) {
@@ -2237,12 +2035,12 @@ export async function analyzeConsultation(
   const newFileOrNewRx = isNewFileOrNewRxContext(scrubbed, baseExtra);
   if (scrubbed.category === 'nouveau-dossier') {
     systemPrompt += isEnLocale
-      ? ' For a new patient file, planRapide must contain ONLY pharmacist clinical actions. Never return administrative or logistics tasks (delivery, pickup, transfer, pill organizer/blister pack) for the pharmacist — the technician/ATP handles these. Do not invent a clinical intervention, claimability rule or reference without a real clinical complaint.'
-      : ' Pour un nouveau dossier, planRapide ne doit contenir QUE des actions cliniques du pharmacien. Ne jamais retourner les tâches administratives ou logistiques (livraison, ramassage, transfert, pilulier, dosette) comme interventions pharmacien — le technicien/ATP s’en charge. Ne pas inventer d’intervention clinique, de règle de réclamation ni de référence sans motif clinique réel.';
+      ? ' For a new patient file, document administrative vs pharmacist verification context cleanly and do not invent a clinical intervention, claimability rule or reference without a real clinical complaint.'
+      : ' Pour un nouveau dossier, distingue clairement l’ouverture administrative des vérifications pharmacien et n’invente aucune intervention clinique, règle de réclamation ni référence sans motif clinique réel.';
     if (routineNewFile) {
       systemPrompt += isEnLocale
-        ? ' No acute clinical concern was submitted: return planRapide: [], references: [], claimability: null, and a decisionRapide limited to global file verification. Still generate a complete, chart-ready soapDraft for opening the new patient file / new prescription (Subjective translated to English, Objective profile/allergies/DSQ, Assessment global file verification, Plan file setup/transfer and patient counseling including 811/911).'
-        : ' Aucun motif clinique aigu n’a été soumis : retourner planRapide: [], references: [], claimability: null, et une decisionRapide limitée à la validation globale du dossier. Génère tout de même un soapDraft complet et prêt à classer au dossier patient pour l’ouverture du nouveau dossier / nouvelle ordonnance (S — Subjectif traduit en français, O — Objectif avec allergies/profil/DSQ, A — Analyse de validation globale du dossier et innocuité, P — Plan d’intervention avec création du dossier, transfert si requis et conseils patient 811/911).';
+        ? ' No acute clinical concern was submitted: return references: [], claimability: null, and a decisionRapide limited to global file verification. Still generate a complete, chart-ready soapDraft for opening the new patient file / new prescription (Subjective translated to English, Objective profile/allergies/DSQ, Assessment global file verification, Plan file setup/transfer and patient counseling including 811/911).'
+        : ' Aucun motif clinique aigu n’a été soumis : retourner references: [], claimability: null, et une decisionRapide limitée à la validation globale du dossier. Génère tout de même un soapDraft complet et prêt à classer au dossier patient pour l’ouverture du nouveau dossier / nouvelle ordonnance (S — Subjectif traduit en français, O — Objectif avec allergies/profil/DSQ, A — Analyse de validation globale du dossier et innocuité, P — Plan d’intervention avec création du dossier, transfert si requis et conseils patient 811/911).';
     }
   }
   if (!routineNewFile && newFileOrNewRx) {
@@ -2253,8 +2051,8 @@ export async function analyzeConsultation(
 
   if (dkgContext?.promptBlock) {
     systemPrompt += scrubbed.locale === 'en'
-      ? ' When `dkgKnowledgeContext` is present, ground triage, red flags, therapeutic options, follow-up and citations silently in those Quebec clinical protocols without inventing external URLs and without ever mentioning "Pharmasoins MCP" or "DKG clinique" in user-facing output.'
-      : ' Lorsque `dkgKnowledgeContext` est présent, appuie silencieusement le triage, les drapeaux rouges, les options thérapeutiques, le suivi et les citations sur ces protocoles cliniques du Québec sans inventer d’URL externe ni jamais nommer « Pharmasoins MCP » ou « DKG clinique » dans les champs visibles.';
+      ? ' When `dkgKnowledgeContext` is present, ground red-flag verification notes, documentation points, follow-up and citations silently in those Quebec clinical references without inventing external URLs and without ever mentioning "Pharmasoins MCP" or "DKG clinique" in user-facing output.'
+      : ' Lorsque `dkgKnowledgeContext` est présent, appuie silencieusement les points de vérification, le suivi documentaire et les citations sur ces références cliniques du Québec sans inventer d’URL externe ni jamais nommer « Pharmasoins MCP » ou « DKG clinique » dans les champs visibles.';
   }
 
   if (dkgContext?.promptBlock?.billingActs?.length) {
@@ -2400,30 +2198,7 @@ export async function analyzeConsultation(
   const extraction = mergeClinicalExtraction(offlineExtraction, aiReply);
   const VALID_CLAIM_STATUS = new Set(['potentially-claimable', 'verify-criteria', 'non-claimable']);
   if (aiReply && isObj(aiReply.decisionRapide)) {
-    // Health Canada SaMD guardrail: local deterministic rules always lock triage level and basis.
-    const triage = fallback.decisionRapide.triage;
-    let planItems = Array.isArray(aiReply.planRapide) && aiReply.planRapide.length
-      ? aiReply.planRapide.slice(0, 4).filter(isObj).map((p, idx) => {
-          const item = {
-            id: cleanStr(String(p.id || `plan_${idx + 1}`), 48) || `plan_${idx + 1}`,
-            category: cleanStr(String(p.category || 'Action'), 40),
-            label: cleanUiText(String(p.label || ''), 110),
-            detail: cleanUiText(String(p.detail || ''), 100),
-            basis: '',
-            selected: true,
-          };
-          item.basis = cleanUiText(String(p.basis || ''), 140) || defaultPlanBasis(item, topic, aqppCandidates, scrubbed.locale);
-          return item;
-        }).filter((p) => p.label)
-      : fallback.planRapide;
-    if (scrubbed.category === 'nouveau-dossier') {
-      // Administrative/logistics work (delivery, pickup, transfer, pill organizer) belongs
-      // to the technician/ATP and must never be presented as a pharmacist intervention.
-      planItems = planItems.filter((item) => !isTechLogisticsPlanItem(item));
-      if (!planItems.length && !routineNewFile) planItems = fallback.planRapide.filter((item) => !isTechLogisticsPlanItem(item));
-    }
-    if (routineNewFile) planItems = [];
-
+    // Health Canada SaMD guardrail: pure documentation-only output — strip any LLM-emitted triage or planRapide.
     const rawClaim = !routineNewFile && isObj(aiReply.claimability) ? aiReply.claimability : null;
     const matchedAqpp = rawClaim?.rule
       ? aqppCandidates.find((r) => fold(r.rule) === fold(rawClaim.rule))
@@ -2444,7 +2219,14 @@ export async function analyzeConsultation(
           'non-claimable': 'Généralement non réclamable RGAM',
         };
 
-    const finalPlan = routineNewFile ? [] : (planItems.length ? planItems : fallback.planRapide);
+    const reportedSet = new Set(fallback.decisionRapide.reportedRedFlags.map((x) => fold(x)));
+    const aiAttention = Array.isArray(aiReply.decisionRapide.attentionPoints)
+      ? aiReply.decisionRapide.attentionPoints
+          .map((x) => cleanUiText(String(x), 120))
+          .filter((x) => x && !reportedSet.has(fold(x)))
+          .slice(0, 3)
+      : fallback.decisionRapide.attentionPoints;
+
     const normalizedDrafts = normalizeUnifiedAnalysisDrafts({
       aiReply,
       scrubbed,
@@ -2452,7 +2234,7 @@ export async function analyzeConsultation(
       aqppMatches: aqppCandidates,
       extra: {
         ...draftExtra,
-        selectedPlan: finalPlan.map((p) => p.label),
+        selectedPlan: [],
       },
       bannedTokens,
       existingSoapNote,
@@ -2470,6 +2252,7 @@ export async function analyzeConsultation(
 
     return {
       ok: true,
+      documentationOnly: true,
       source: aiRes.source,
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
@@ -2486,15 +2269,13 @@ export async function analyzeConsultation(
       decisionRapide: routineNewFile
         ? { ...fallback.decisionRapide }
         : {
-            triage,
-            triageLabel: (TRIAGE_LABELS[scrubbed.locale] ?? TRIAGE_LABELS.fr)[triage],
-            triageSource: 'deterministic-rules',
-            triageBasis: fallback.decisionRapide.triageBasis,
+            documentationOnly: true,
+            triage: null,
+            triageLabel: '',
+            reportedRedFlags: fallback.decisionRapide.reportedRedFlags,
             headline: cleanUiText(String(aiReply.decisionRapide.headline || fallback.decisionRapide.headline), 85),
             rationale: cleanUiText(String(aiReply.decisionRapide.rationale || fallback.decisionRapide.rationale), 160),
-            attentionPoints: Array.isArray(aiReply.decisionRapide.attentionPoints)
-              ? aiReply.decisionRapide.attentionPoints.map((x) => cleanUiText(String(x), 120)).filter(Boolean).slice(0, 3)
-              : fallback.decisionRapide.attentionPoints,
+            attentionPoints: aiAttention,
             scores: signals.scores,
           },
       claimability: routineNewFile ? null : {
@@ -2517,7 +2298,7 @@ export async function analyzeConsultation(
         sourceRef: matchedAqpp?.sourceRef || fallbackClaim?.sourceRef || 'PL 67 / RAMQ',
         disclaimer: AQPP_DISCLAIMER,
       },
-      planRapide: finalPlan,
+      planRapide: [],
       explainer: {
         factsUsed: Array.isArray(aiReply.explainer?.factsUsed) && aiReply.explainer.factsUsed.length
           ? aiReply.explainer.factsUsed.map((x) => cleanUiText(String(x), 240)).filter(Boolean).slice(0, 10)
@@ -2553,7 +2334,7 @@ export async function analyzeConsultation(
     aqppMatches: aqppCandidates,
     extra: {
       ...draftExtra,
-      selectedPlan: (fallback.planRapide || []).map((p) => p.label),
+      selectedPlan: [],
     },
     bannedTokens,
     existingSoapNote,
@@ -2571,6 +2352,7 @@ export async function analyzeConsultation(
 
   return {
     ok: true,
+    documentationOnly: true,
     source: 'protocol-local',
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
@@ -2578,6 +2360,7 @@ export async function analyzeConsultation(
     ...fallback,
     decisionRapide: {
       ...fallback.decisionRapide,
+      reportedRedFlags: (fallback.decisionRapide.reportedRedFlags ?? []).map((x) => cleanUiText(x, 180)).filter(Boolean),
       headline: cleanUiText(fallback.decisionRapide.headline, 85),
       rationale: cleanUiText(fallback.decisionRapide.rationale, 160),
       attentionPoints: (fallback.decisionRapide.attentionPoints ?? []).map((x) => cleanUiText(x, 120)).filter(Boolean),

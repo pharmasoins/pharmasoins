@@ -440,7 +440,10 @@ test('analyzeConsultation computes Centor/McIsaac score, escalates red flags, an
   });
   assert.equal(analysis.ok, true);
   assert.equal(analysis.source, 'protocol-local');
-  assert.equal(analysis.decisionRapide.triage, 'further-assessment');
+  assert.equal(analysis.documentationOnly, true);
+  assert.equal(analysis.decisionRapide.triage, null);
+  assert.equal(analysis.decisionRapide.triageLabel, '');
+  assert.deepEqual(analysis.planRapide, []);
   assert.ok(analysis.decisionRapide.scores.length >= 1);
   assert.equal(analysis.decisionRapide.scores[0].score, 4);
   assert.ok(analysis.explainer.factsUsed.some((line) => line.includes('Test rapide strep disponible')));
@@ -462,10 +465,15 @@ test('analyzeConsultation computes Centor/McIsaac score, escalates red flags, an
       },
     },
   });
-  assert.equal(emergency.decisionRapide.triage, 'emergency-911');
+  assert.equal(emergency.documentationOnly, true);
+  assert.equal(emergency.decisionRapide.triage, null);
+  assert.equal(emergency.decisionRapide.triageLabel, '');
+  assert.deepEqual(emergency.planRapide, []);
+  assert.ok(emergency.decisionRapide.reportedRedFlags.length >= 1);
+  assert.match(emergency.decisionRapide.reportedRedFlags[0], /respirer|avaler/i);
 });
 
-test('analyzeConsultation emits compact Décision rapide and AQPP claimability RAG across rules', async () => {
+test('analyzeConsultation emits compact documentation summary and AQPP claimability RAG across rules', async () => {
   const strep = await analyzeConsultation({
     form: {
       locale: 'fr',
@@ -473,10 +481,11 @@ test('analyzeConsultation emits compact Décision rapide and AQPP claimability R
       answers: { category: 'consultation', reason: 'Mal de gorge intense et fièvre depuis 24h' },
     },
   });
+  assert.equal(strep.documentationOnly, true);
   assert.ok(strep.decisionRapide.headline.length <= 95);
   assert.ok(strep.decisionRapide.rationale.length <= 240);
   assert.ok(strep.decisionRapide.attentionPoints.length <= 3);
-  assert.ok(strep.planRapide.length >= 3 && strep.planRapide.length <= 4);
+  assert.deepEqual(strep.planRapide, []);
   assert.equal(strep.claimability.rule, 'Règle 30');
   assert.equal(strep.claimability.status, 'potentially-claimable');
   assert.match(strep.claimability.disclaimer, /pharmacien/i);
@@ -531,10 +540,11 @@ test('routine nouveau-dossier submissions return no plan, references or claimabi
     const label = reason || '<empty>';
     const out = await analyzeConsultation({ form: { locale: 'fr', answers: { category: 'nouveau-dossier', reason } } });
     assert.equal(out.ok, true, label);
+    assert.equal(out.documentationOnly, true, label);
     assert.deepEqual(out.planRapide, [], `${label}: no pharmacist plan`);
     assert.deepEqual(out.references, [], `${label}: no references`);
     assert.equal(out.claimability, null, `${label}: no claimability`);
-    assert.equal(out.decisionRapide.triage, 'pharmacy-treatable', `${label}: global review triage`);
+    assert.equal(out.decisionRapide.triage, null, `${label}: documentation-only without triage`);
     assert.equal(out.template, 'soap', `${label}: default template soap`);
     assert.ok(typeof out.soapDraft === 'string' && out.soapDraft.length > 40, `${label}: routine new file emits chart-ready soapDraft`);
     for (const heading of ['S — Subjectif :', 'O — Objectif :', 'A — Analyse :', 'P — Plan d’intervention :']) {
@@ -760,7 +770,10 @@ test('analyzeConsultation degrades to protocol-local on Vertex 429/503 without a
 
     assert.equal(out.ok, true, `upstream ${upstreamStatus} still returns a local analysis`);
     assert.equal(out.source, 'protocol-local');
-    assert.ok(out.decisionRapide?.triage, 'local decision tree always produced');
+    assert.equal(out.documentationOnly, true);
+    assert.equal(out.decisionRapide?.triage, null, 'documentation-only mode omits triage classification');
+    assert.ok(out.decisionRapide?.headline, 'local documentation summary always produced');
+    assert.deepEqual(out.planRapide, []);
     assert.equal(fetchImpl.calls.length, 1, `upstream ${upstreamStatus}: exactly one model call`);
   }
 });
@@ -1915,15 +1928,15 @@ test('ensureSevenDimensions appends the 7 OPQ dimensions without duplicates', ()
   assert.ok(AI_DISCLAIMERS.fr.length > 0);
 });
 
-test('5A SaMD hardening: deterministic triage stays locked against conflicting LLM output, exposes triageBasis + plan basis, and flags pharmacist review', async () => {
+test('5A SaMD hardening: strict documentation-only output strips LLM triage and planRapide while surfacing verbatim reportedRedFlags', async () => {
   resetAll();
   const fetchConflictDowngrade = vertexFetch(async () => vertexJson({
     patientSummary: 'Conseils simplifiés de pharyngite.',
     decisionRapide: {
       triage: 'pharmacy-treatable',
-      headline: 'Suggestion modèle',
-      rationale: 'Le modèle tente de rétrograder un drapeau rouge.',
-      attentionPoints: ['Point 1'],
+      headline: 'Synthèse documentaire',
+      rationale: 'Le modèle tente d’émettre un triage.',
+      attentionPoints: ['Allergie pénicilline'],
     },
     planRapide: [
       { id: 'p1', category: 'Décision', label: 'Surveiller à domicile', detail: 'Sans urgence' },
@@ -1947,21 +1960,23 @@ test('5A SaMD hardening: deterministic triage stays locked against conflicting L
     },
   }, { env: vertexEnv(), fetchImpl: fetchConflictDowngrade });
 
-  assert.equal(emergencyRes.decisionRapide.triage, 'emergency-911', 'LLM cannot downgrade red-flag deterministic triage');
-  assert.equal(emergencyRes.decisionRapide.triageSource, 'deterministic-rules');
-  assert.ok(typeof emergencyRes.decisionRapide.triageBasis === 'string' && emergencyRes.decisionRapide.triageBasis.length > 10);
+  assert.equal(emergencyRes.documentationOnly, true);
+  assert.equal(emergencyRes.decisionRapide.documentationOnly, true);
+  assert.equal(emergencyRes.decisionRapide.triage, null, 'LLM triage must always be stripped');
+  assert.equal(emergencyRes.decisionRapide.triageLabel, '');
+  assert.equal('triageBasis' in emergencyRes.decisionRapide, false);
+  assert.equal('triageSource' in emergencyRes.decisionRapide, false);
+  assert.deepEqual(emergencyRes.planRapide, [], 'planRapide must always be stripped to empty array');
+  assert.equal(emergencyRes.decisionRapide.reportedRedFlags.length, 1);
+  assert.match(emergencyRes.decisionRapide.reportedRedFlags[0], /Difficulté à respirer ou à avaler votre salive/i);
   assert.equal(emergencyRes.patientSummaryRequiresPharmacistReview, true);
-  assert.ok(emergencyRes.planRapide.length >= 1);
-  for (const item of emergencyRes.planRapide) {
-    assert.ok(typeof item.basis === 'string' && item.basis.length > 3, `planRapide item missing basis: ${JSON.stringify(item)}`);
-  }
 
   resetAll();
   const fetchConflictEscalate = vertexFetch(async () => vertexJson({
     patientSummary: 'Gargarismes d’eau salée.',
     decisionRapide: {
       triage: 'emergency-911',
-      headline: 'Mal de gorge viral',
+      headline: 'Synthèse gorge légère',
       rationale: 'Aucun signal d’alarme.',
       attentionPoints: [],
     },
@@ -1978,13 +1993,12 @@ test('5A SaMD hardening: deterministic triage stays locked against conflicting L
     },
   }, { env: vertexEnv(), fetchImpl: fetchConflictEscalate });
 
-  assert.equal(mildRes.decisionRapide.triage, 'pharmacy-treatable', 'LLM cannot override low-Centor deterministic triage');
-  assert.equal(mildRes.decisionRapide.triageSource, 'deterministic-rules');
-  assert.match(mildRes.decisionRapide.triageBasis, /Centor/i);
+  assert.equal(mildRes.documentationOnly, true);
+  assert.equal(mildRes.decisionRapide.triage, null, 'LLM escalation triage must be stripped');
+  assert.equal(mildRes.decisionRapide.triageLabel, '');
+  assert.deepEqual(mildRes.decisionRapide.reportedRedFlags, []);
+  assert.deepEqual(mildRes.planRapide, []);
   assert.equal(mildRes.patientSummaryRequiresPharmacistReview, true);
-  for (const item of mildRes.planRapide) {
-    assert.ok(typeof item.basis === 'string' && item.basis.length > 3);
-  }
 
   resetAll();
   const localOnly = await analyzeConsultation({
@@ -1995,10 +2009,9 @@ test('5A SaMD hardening: deterministic triage stays locked against conflicting L
     },
   });
   assert.equal(localOnly.source, 'protocol-local');
-  assert.equal(localOnly.decisionRapide.triageSource, 'deterministic-rules');
-  assert.ok(localOnly.decisionRapide.triageBasis.length > 10);
+  assert.equal(localOnly.documentationOnly, true);
+  assert.equal(localOnly.decisionRapide.triage, null);
+  assert.equal(localOnly.decisionRapide.triageLabel, '');
+  assert.deepEqual(localOnly.planRapide, []);
   assert.equal(localOnly.patientSummaryRequiresPharmacistReview, true);
-  for (const item of localOnly.planRapide) {
-    assert.ok(typeof item.basis === 'string' && item.basis.length > 3);
-  }
 });

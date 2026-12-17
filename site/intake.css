@@ -3646,18 +3646,6 @@ body.consultation-dashboard main {
   align-items: center;
   gap: 0.4rem;
 }
-.ai-triage-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-.ai-triage-pill[data-triage="pharmacy-treatable"] { background: #e3f5ec; color: #0f5132; }
-.ai-triage-pill[data-triage="further-assessment"] { background: var(--accent-soft); color: var(--accent-hover); }
-.ai-triage-pill[data-triage="medical-referral"] { background: var(--warn-bg); color: #6e4500; border: 1px solid var(--warn-border); }
-.ai-triage-pill[data-triage="emergency-911"] { background: var(--danger); color: #ffffff; }
 .ai-decision-headline { margin: 0; font-weight: 700; color: var(--ink); }
 .ai-attention-box {
   background: var(--warn-bg);
@@ -3666,6 +3654,33 @@ body.consultation-dashboard main {
   padding: 0.55rem 0.75rem;
 }
 .ai-attention-box h5 { margin: 0 0 0.25rem; font-size: 0.85rem; color: var(--ink); }
+.ai-attention-box.ai-redflags-box {
+  background: var(--ps-danger-bg);
+  border-color: #d97770;
+  border-left-color: var(--ps-danger);
+  color: var(--ps-ink);
+}
+.ai-attention-box.ai-redflags-box h6 {
+  color: #991b1b;
+}
+:root[data-theme="dark"] .ai-attention-box.ai-redflags-box {
+  background: var(--ps-danger-bg);
+  border-color: #9e454b;
+  border-left-color: var(--ps-danger);
+}
+:root[data-theme="dark"] .ai-attention-box.ai-redflags-box h6 {
+  color: #ffb4ab;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .ai-attention-box.ai-redflags-box {
+    background: var(--ps-danger-bg);
+    border-color: #9e454b;
+    border-left-color: var(--ps-danger);
+  }
+  :root[data-theme="system"] .ai-attention-box.ai-redflags-box h6 {
+    color: #ffb4ab;
+  }
+}
 .ai-attention-box ul { margin: 0; padding-left: 1.1rem; font-size: 0.84rem; color: var(--ink); }
 .ai-scores-box { display: flex; flex-direction: column; gap: 0.35rem; }
 .ai-score-chip {
@@ -3780,16 +3795,6 @@ body.consultation-dashboard main {
   border: 0;
   border-top: 1px solid var(--line);
   margin: 0.9rem 0 0.6rem;
-}
-:root[data-theme="dark"] .ai-triage-pill[data-triage="pharmacy-treatable"] { background: #143628; color: #9de8c5; }
-:root[data-theme="dark"] .ai-triage-pill[data-triage="further-assessment"] { background: #1d2c42; color: #8fbcf2; }
-:root[data-theme="dark"] .ai-triage-pill[data-triage="medical-referral"] { background: #332b16; color: #f6d58e; border-color: #6b5a2b; }
-:root[data-theme="dark"] .ai-triage-pill[data-triage="emergency-911"] { background: #ffd1c7; color: #2c0b06; }
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] .ai-triage-pill[data-triage="pharmacy-treatable"] { background: #143628; color: #9de8c5; }
-  :root[data-theme="system"] .ai-triage-pill[data-triage="further-assessment"] { background: #1d2c42; color: #8fbcf2; }
-  :root[data-theme="system"] .ai-triage-pill[data-triage="medical-referral"] { background: #332b16; color: #f6d58e; border-color: #6b5a2b; }
-  :root[data-theme="system"] .ai-triage-pill[data-triage="emergency-911"] { background: #ffd1c7; color: #2c0b06; }
 }
 
 /* Clear visual highlight for missing / invalid required fields across all forms */
@@ -4854,6 +4859,33 @@ button.danger-subtle:focus-visible,
   align-items: center;
   gap: 0.35rem;
   color: var(--ps-warn);
+}
+.ai-attention-box.ai-redflags-box {
+  background: var(--ps-danger-bg);
+  border-color: #d97770;
+  border-left-color: var(--ps-danger);
+  color: var(--ps-ink);
+}
+.ai-attention-box.ai-redflags-box h6 {
+  color: #991b1b;
+}
+:root[data-theme="dark"] .ai-attention-box.ai-redflags-box {
+  background: var(--ps-danger-bg);
+  border-color: #9e454b;
+  border-left-color: var(--ps-danger);
+}
+:root[data-theme="dark"] .ai-attention-box.ai-redflags-box h6 {
+  color: #ffb4ab;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .ai-attention-box.ai-redflags-box {
+    background: var(--ps-danger-bg);
+    border-color: #9e454b;
+    border-left-color: var(--ps-danger);
+  }
+  :root[data-theme="system"] .ai-attention-box.ai-redflags-box h6 {
+    color: #ffb4ab;
+  }
 }
 .ai-attention-box ul {
   margin: 0;
@@ -11296,48 +11328,6 @@ body.consultation-dashboard .date-nav {
 .staff-select-option:focus-visible {
   outline: 2px solid var(--ps-blue-600);
   outline-offset: 2px;
-}
-.ai-triage-basis {
-  margin: 0;
-  line-height: 1.4;
-}
-.ai-plan-box {
-  margin-top: 0.2rem;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--ps-line);
-  border-radius: 10px;
-  background: var(--ps-canvas);
-}
-.ai-plan-box h6 {
-  margin: 0 0 0.35rem;
-  font-size: 0.84rem;
-  color: var(--ps-ink);
-}
-#ai-plan-list {
-  margin: 0;
-  padding-left: 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-.ai-plan-item {
-  font-size: 0.86rem;
-  color: var(--ps-ink);
-  line-height: 1.4;
-}
-.ai-plan-label {
-  font-weight: 600;
-}
-.ai-plan-basis {
-  display: inline-block;
-  margin-left: 0.35rem;
-  padding: 0.08rem 0.45rem;
-  border-radius: 999px;
-  border: 1px solid var(--ps-line);
-  background: var(--ps-surface);
-  color: var(--ps-muted);
-  font-size: 0.76rem;
-  font-weight: 600;
 }
 .patient-summary-heading {
   display: inline-flex;

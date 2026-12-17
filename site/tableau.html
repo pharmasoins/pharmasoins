@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261216-audit1">
+  <link rel="stylesheet" href="/intake.css?v=20261216-samd1">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -666,21 +666,20 @@
 
                     <div id="ai-decision-card" class="ai-decision-card" hidden>
                       <div class="ai-triage-row">
-                        <span id="ai-triage-pill" class="ai-triage-pill" data-triage="pharmacy-treatable"></span>
+                        <span id="ai-doc-badge" class="section-role-badge">Aide documentaire (sans triage automatisé)</span>
                         <span id="ai-source-badge" class="section-role-badge" hidden></span>
                       </div>
-                      <p id="ai-triage-basis" class="ai-triage-basis small muted" hidden></p>
                       <p id="ai-decision-headline" class="ai-decision-headline"></p>
                       <p id="ai-decision-rationale" class="small muted"></p>
+                      <div id="ai-redflags-box" class="ai-attention-box ai-redflags-box" hidden>
+                        <h6>Signaux d’alarme déclarés par le patient (urgence : 911 · Info-Santé : 811)</h6>
+                        <ul id="ai-redflags-list"></ul>
+                      </div>
                       <div id="ai-attention-box" class="ai-attention-box" hidden>
                         <h6>Points d’attention</h6>
                         <ul id="ai-attention-list"></ul>
                       </div>
                       <div id="ai-scores-box" class="ai-scores-box" hidden></div>
-                      <div id="ai-plan-box" class="ai-plan-box" hidden>
-                        <h6>Pistes d’action (avec source)</h6>
-                        <ul id="ai-plan-list"></ul>
-                      </div>
                     </div>
                   </section>
 
@@ -2949,7 +2948,7 @@
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261216-audit1"></script>
-  <script type="module" src="/site-lang.js?v=20261216-audit1"></script>
+  <script type="module" src="/tableau.js?v=20261216-samd1"></script>
+  <script type="module" src="/site-lang.js?v=20261216-samd1"></script>
 </body>
 </html>

@@ -1849,62 +1849,8 @@ try {
     return { pages, widthPt, heightPt };
   };
 
-  await ws1.locator('#tools-tab-calculator').click();
-  await ws1.locator('#tools-calc-type').selectOption('pedi');
-  await ws1.locator('#tools-calc-poidsKg').fill('20');
-  await ws1.locator('#tools-calc-presets button', { hasText: 'Acétaminophène 15 mg/kg' }).click();
-  assert.match(await ws1.locator('#tools-calc-result').innerText(), /1200 mg[\s\S]*9\.4 mL \(300 mg\)/);
-
-  await ws1.locator('#tools-calc-type').selectOption('pyrantel');
-  await ws1.locator('#tools-calc-poidsKg').fill('100');
-  await ws1.locator('#tools-calc-submit').click();
-  assert.match(await ws1.locator('#tools-calc-result').innerText(), /8 comprimé\(s\)[\s\S]*1000 mg/);
-
-  await ws1.locator('#tools-calc-type').selectOption('warfarin');
-  await ws1.locator('#tools-calc-inr').fill('4.8');
-  await ws1.locator('#tools-calc-weekly').fill('35');
-  await ws1.locator('#tools-calc-submit').click();
-  assert.equal(await ws1.locator('#tools-calc-copy-preview').isVisible(), true);
-  assert.match(await ws1.locator('#tools-calc-copy-preview').innerText(), /INR = 4,8/);
-
-  await ws1.locator('#tools-calc-type').selectOption('renal');
-  await ws1.locator('#tools-calc-age').fill('72');
-  await ws1.locator('#tools-calc-sex').selectOption('female');
-  await ws1.locator('#tools-calc-poidsKg').fill('85');
-  await ws1.locator('#tools-calc-tailleCm').fill('160');
-  await ws1.locator('#tools-calc-creat').fill('110');
-  await ws1.locator('#tools-calc-submit').click();
-  const renalOut = await ws1.locator('#tools-calc-result').innerText();
-  assert.match(renalOut, /DFGe \(CKD-EPI 2021\)[\s\S]*ClCr Cockcroft-Gault \(poids réel\)[\s\S]*Poids idéal Devine[\s\S]*Poids ajusté[\s\S]*ClCr \(poids ajusté\)/);
-  assert.equal(await ws1.locator('#tools-calc-copy-preview').isVisible(), true);
-
-  await ws1.locator('#tools-calc-type').selectOption('corticoid');
-  await ws1.locator('#tools-calc-source').selectOption('prednisone');
-  await ws1.locator('#tools-calc-doseMg').fill('40');
-  await ws1.locator('#tools-calc-target').selectOption('dexamethasone');
-  await ws1.locator('#tools-calc-submit').click();
-  assert.match(await ws1.locator('#tools-calc-result').innerText(), /6 mg \(Dexaméthasone/);
-
-  await ws1.locator('#tools-calc-type').selectOption('opioid');
-  await ws1.locator('#tools-calc-source').selectOption('hydromorphone_po');
-  await ws1.locator('#tools-calc-dailyDose').fill('12');
-  await ws1.locator('#tools-calc-submit').click();
-  const opioidOut = await ws1.locator('#tools-calc-result').innerText();
-  assert.match(opioidOut, /60 mg ÉMO\/jr[\s\S]*Dose ≥ 50 mg ÉMO\/jr/);
-
-  await ws1.locator('#tools-calc-type').selectOption('anthro');
-  await ws1.locator('#tools-calc-poidsKg').fill('80');
-  await ws1.locator('#tools-calc-heightCm').fill('170');
-  await ws1.locator('#tools-calc-submit').click();
-  const anthroOut = await ws1.locator('#tools-calc-result').innerText();
-  assert.match(anthroOut, /27,7 kg\/m²[\s\S]*1,94 m²[\s\S]*lévonorgestrel/);
-
-  await ws1.locator('#tools-calc-type').selectOption('labs');
-  await ws1.locator('#tools-calc-caMmol').fill('2.05');
-  await ws1.locator('#tools-calc-albGL').fill('30');
-  await ws1.locator('#tools-calc-hba1cPct').fill('7.5');
-  await ws1.locator('#tools-calc-submit').click();
-  assert.match(await ws1.locator('#tools-calc-result').innerText(), /2,25 mmol\/L[\s\S]*9,3 mmol\/L/);
+  assert.equal(await ws1.locator('#tools-tab-calculator').count(), 0);
+  assert.equal(await ws1.locator('#tools-pane-calculator').count(), 0);
 
   await ws1.locator('#tools-tab-dispill').click();
   await ws1.locator('#tools-dispill-generate').click();
