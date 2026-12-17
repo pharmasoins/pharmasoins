@@ -459,7 +459,7 @@ async function serve({ replace = false } = {}) {
     aiEnv.AWS_ACCESS_KEY_ID.trim() && aiEnv.AWS_SECRET_ACCESS_KEY.trim(),
   );
   if (bedrockConfigured) {
-    console.log(`AI: live AWS Bedrock Canada (${aiEnv.BEDROCK_MODEL_ID || 'amazon.nova-lite-v1:0'}, ca-central-1)`);
+    console.log(`AI: live AWS Bedrock Canada (${aiEnv.BEDROCK_MODEL_ID || 'ca.amazon.nova-lite-v1:0'}, ca-central-1)`);
   } else {
     console.log('AI: local deterministic protocols (set AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY for AWS Bedrock Canada)');
   }

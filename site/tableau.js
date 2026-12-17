@@ -120,9 +120,9 @@ const AI_RETIRED_STORAGE_PREFIXES = ['ps_ai_', 'ps_or_'];
 const AI_MODE_MANAGED = 'bedrock-canada';
 const AI_MODE_SELF_HOSTED = 'self-hosted-openai';
 const AI_MODE_DISABLED = 'disabled';
-const AI_MANAGED_MODEL_LABEL = 'Amazon Nova Lite (Bedrock · Montréal ca-central-1)';
-const AI_MANAGED_PROVIDER_LABEL = 'AWS Bedrock — Montréal uniquement (ca-central-1)';
-const AI_MANAGED_PROVIDER_LABEL_EN = 'AWS Bedrock — Montreal only (ca-central-1)';
+const AI_MANAGED_MODEL_LABEL = 'Amazon Nova Lite (Bedrock · Canada)';
+const AI_MANAGED_PROVIDER_LABEL = 'AWS Bedrock — Canada (Montréal / Calgary)';
+const AI_MANAGED_PROVIDER_LABEL_EN = 'AWS Bedrock — Canada (Montreal / Calgary)';
 const AI_SELF_HOSTED_LABEL = 'Serveur local auto-hébergé';
 const AI_SELF_HOSTED_LABEL_EN = 'Self-hosted local server';
 const AI_CANADA_UNAVAILABLE_MESSAGE = 'IA clinique canadienne temporairement indisponible (AWS Bedrock Canada — aucun basculement hors Canada). Réessayez dans un instant.';
@@ -300,7 +300,7 @@ function syncAiPrivacyPills({ selfHosted = false, disabled = false } = {}) {
   const pillDepersonalized = $('ai-pill-depersonalized');
   const pillImages = $('ai-pill-images');
   if (pillRegion) {
-    const strictMontreal = lastPublicAiStatus ? lastPublicAiStatus.strictMontreal === true : true;
+    const strictMontreal = Boolean(lastPublicAiStatus?.strictMontreal === true);
     pillRegion.textContent = disabled
       ? (en ? 'Local PC only' : 'Poste local seulement')
       : selfHosted
@@ -715,7 +715,7 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
       primaryBadgeEl.className = `ai-route-badge ${primaryActive ? 'is-active' : 'is-standby'}`;
     }
     if (primaryDetailsEl) {
-      const strict = statusData ? statusData.strictMontreal === true : true;
+      const strict = Boolean(statusData?.strictMontreal === true);
       primaryDetailsEl.textContent = strict
         ? (en
             ? 'AWS Bedrock · ca-central-1 (Montreal only) · Verified Zero Data Retention (mode=none), logging off, HIPAA BAA, zero training.'

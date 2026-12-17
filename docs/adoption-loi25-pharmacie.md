@@ -49,7 +49,7 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 
 | Service | Utilisation prévue | Statut |
 | --- | --- | --- |
-| **IA — AWS Bedrock Canada (fournisseur géré unique)** (`ca-central-1` Montréal uniquement par défaut, ou `ca-west-1` Calgary via profils `ca.*`) | Rédaction documentaire assistée (SOAP), questions d’accueil, traduction | ☐ Activé ☐ Désactivé (mode local) |
+| **IA — AWS Bedrock Canada (fournisseur géré unique)** (`ca.amazon.nova-lite-v1:0` entre `ca-central-1` Montréal et `ca-west-1` Calgary par défaut, ou mode opt-in `BEDROCK_STRICT_MONTREAL=true`) | Rédaction documentaire assistée (SOAP), questions d’accueil, traduction | ☐ Activé ☐ Désactivé (mode local) |
 | **IA — auto-hébergée** (Ollama / vLLM / llama.cpp sur l’infrastructure de la pharmacie) | Aucune sortie infonuagique | ☐ Activé ☐ Désactivé |
 | **IA — désactivée** (mode local seulement dans **Paramètres → IA clinique**) | Protocoles cliniques locaux hors ligne seulement, zéro sortie réseau | ☐ Activé ☐ Désactivé |
 | **Relais QR chiffré de bout en bout** (Cloudflare) | Collecte d’accueil; blobs chiffrés AES-256-GCM supprimés en **24 h maximum** | ☐ Compris ☐ Non utilisé |
@@ -63,9 +63,8 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 - [ ] Si l’IA infonuagique est utilisée, la pharmacie accepte la divulgation suivante : la dictée vocale par
       navigateur est désactivée, le filtrage côté client précède `/api/ai/questions` (minimisation technique,
       non une anonymisation juridique au sens de la Loi 25 / LRSSS), et le moteur principal **AWS Bedrock
-      Canada** fonctionne soit en mode **strict Montréal** (`BEDROCK_STRICT_MONTREAL=true` sur `ca-central-1`),
-      soit via profils **`ca.*`** (`ca-central-1` Montréal / `ca-west-1` Calgary) avec **Zero Data Retention**
-      vérifié (`mode=none`), journalisation désactivée et **BAA HIPAA** ; aucun repli infonuagique tiers n’est actif (Google Cloud Vertex AI a été retiré). Le recours éventuel à `ca-west-1` Calgary
+      Canada** fonctionne via profils géographiques **`ca.*`** (`ca.amazon.nova-lite-v1:0` entre `ca-central-1` Montréal et `ca-west-1` Calgary par défaut sur `pharmasoins.ca`, ou en mode opt-in `BEDROCK_STRICT_MONTREAL=true` sur modèle régional direct lorsque supporté) avec **Zero Data Retention**
+      vérifié (`mode=none`), journalisation désactivée et **BAA HIPAA** ; aucun repli infonuagique tiers n’est actif (Google Cloud Vertex AI a été retiré). Le routage vers `ca-west-1` Calgary
       constitue une communication **hors Québec** exigeant une EFVP (art. 17 Loi 25 / art. 78 LRSSS).
       Une pharmacie exigeant zéro sortie infonuagique peut choisir le serveur auto-hébergé ou **désactiver l’IA
       externe** dans **Paramètres → IA clinique** (l’IA demeure strictement documentaire — aucun triage automatisé ni plan de traitement).
@@ -88,7 +87,7 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 - [ ] **Formation du personnel** complétée : verrouillage du poste, mots de passe, absence de données
       cliniques par courriel/SMS, vérification de l’aperçu avant l’envoi à l’IA.
 - [ ] **Sauvegarde et restauration** testées; la durée de conservation des dossiers est approuvée.
-- [ ] **Vérification AWS Bedrock** archivée privément : région `ca-central-1` (Montréal uniquement), journalisation des invocations désactivée, réglages ZDR (`mode=none`) et AWS HIPAA BAA confirmés. Ces documents ne sont pas publiés sur GitHub pour des raisons de confidentialité ; ils sont disponibles aux pharmacies partenaires sur
+- [ ] **Vérification AWS Bedrock** archivée privément : région `ca-central-1` / `ca-west-1` (ZDR `mode=none`, journalisation des invocations désactivée dans les deux régions) et AWS HIPAA BAA confirmés. Ces documents ne sont pas publiés sur GitHub pour des raisons de confidentialité ; ils sont disponibles aux pharmacies partenaires sur
       demande à **confidentialite@pharmasoins.ca**.
 
 ## 5. Signatures — *Sign-off*

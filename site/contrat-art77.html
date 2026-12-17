@@ -66,7 +66,7 @@
 
     <section aria-labelledby="art77-residency">
       <h2 id="art77-residency">4. Résidence des données et communication hors Québec (art. 78 LRSSS / art. 17 Loi 25)</h2>
-      <p>La voie d’IA infonuagique gérée pointe vers <strong>AWS Bedrock Montréal (<code>ca-central-1</code>)</strong>. Lorsque le mode strict Montréal (<code>BEDROCK_STRICT_MONTREAL=true</code>) est actif sur le déploiement, les requêtes d’inférence ne quittent pas <code>ca-central-1</code> (Montréal, Québec).</p>
+      <p>La voie d’IA infonuagique gérée est ancrée sur <strong>AWS Bedrock Canada (<code>ca-central-1</code>)</strong> via le profil géographique canadien <code>ca.amazon.nova-lite-v1:0</code> (routage exclusif au Canada entre <code>ca-central-1</code> Montréal et <code>ca-west-1</code> Calgary ; un mode opt-in <code>BEDROCK_STRICT_MONTREAL=true</code> demeure disponible pour les modèles prenant en charge l’inférence régionale directe dans <code>ca-central-1</code>).</p>
       <p>Si l’opérateur ou la pharmacie utilise des profils d’inférence canadiens <code>ca.*</code> pouvant basculer vers <code>ca-west-1</code> (Calgary, Alberta) ou des sous-traitants américains (Cloudflare, Telnyx pour SMS opérationnels, service courriel transactionnel de reçu), la pharmacie conserve la responsabilité de documenter sa propre évaluation des facteurs relatifs à la vie privée (EFVP) hors Québec conformément à l’article 78 de la LRSSS et à l’article 17 de la Loi 25.</p>
     </section>
 

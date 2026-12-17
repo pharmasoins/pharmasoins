@@ -47,9 +47,9 @@ DEMO_NOTICE = ""
 #   wrangler secret put AWS_SECRET_ACCESS_KEY
 AI_DEFAULT_PROVIDER = "bedrock-canada"
 BEDROCK_REGION = "ca-central-1"
-BEDROCK_STRICT_MONTREAL = "true"
-# Strict Montréal-only (ca-central-1) direct model ID; zero Calgary ca.* failover and zero third-party cloud fallback.
-BEDROCK_MODEL_ID = "amazon.nova-lite-v1:0"
+BEDROCK_STRICT_MONTREAL = "false"
+# Canadian geographic inference profile (ca-central-1 Montréal / ca-west-1 Calgary); AWS ca-central-1 requires ca.* for on-demand Nova Lite.
+BEDROCK_MODEL_ID = "ca.amazon.nova-lite-v1:0"
 
 # Secret to set outside this file:
 #   wrangler secret put OPERATOR_TOKEN
@@ -101,6 +101,6 @@ ACTIVATION_POLICY = "synthetic-only"
 DEMO_NOTICE = "Environnement de démonstration synthétique — aucune donnée de patient réelle."
 AI_DEFAULT_PROVIDER = "bedrock-canada"
 BEDROCK_REGION = "ca-central-1"
-BEDROCK_STRICT_MONTREAL = "true"
-# Strict Montréal-only (ca-central-1) direct model ID; zero Calgary ca.* failover and zero third-party cloud fallback.
-BEDROCK_MODEL_ID = "amazon.nova-lite-v1:0"
+BEDROCK_STRICT_MONTREAL = "false"
+# Canadian geographic inference profile (ca-central-1 Montréal / ca-west-1 Calgary); AWS ca-central-1 requires ca.* for on-demand Nova Lite.
+BEDROCK_MODEL_ID = "ca.amazon.nova-lite-v1:0"
