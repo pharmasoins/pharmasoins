@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261216-art77">
+  <link rel="stylesheet" href="/intake.css?v=20261217-hardening1">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -150,7 +150,7 @@
             <strong>Avant d’utiliser avec de vrais patients (Loi 25 / LRSSS) :</strong> consultez le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">mandat écrit fournisseur (art. 77)</a>, la fiche <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer">À remplir avant d’utiliser Pharmasoins</a>, l’<a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer">inventaire EFVP fournisseurs</a> et le <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer">guide des incidents</a>.
           </div>
           <div class="vault-create-art77-opt">
-            <label class="inline-check small"><input type="checkbox" id="vault-create-art77-accept"> <span id="vault-create-art77-label">Accepter maintenant le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">mandat écrit art. 77 LRSSS / art. 18.3 Loi 25 (v. 2026-12-16-v1)</a> pour les services hébergés facultatifs de pharmasoins.ca (IA Bedrock Montréal, lien SMS QR, relais ≤ 24 h). Inutile si vous auto-hébergez.</span></label>
+            <label class="inline-check small"><input type="checkbox" id="vault-create-art77-accept"> <span id="vault-create-art77-label">Accepter maintenant le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">mandat écrit art. 77 LRSSS / art. 18.3 Loi 25 (v. 2026-12-16-v1)</a> pour les services hébergés facultatifs de pharmasoins.ca (IA AWS Bedrock Canada, lien SMS QR, relais ≤ 24 h). Facultatif — vous pourrez aussi le signer, l’imprimer ou l’enregistrer plus tard dans Paramètres (inutile si vous auto-hébergez).</span></label>
             <div id="vault-create-art77-rprp-wrap" class="field" hidden>
               <label for="vault-create-rprp-name">Nom et titre du RPRP / pharmacien signataire *</label>
               <input id="vault-create-rprp-name" type="text" maxlength="160" placeholder="ex. Dre Marie Tremblay, pharmacienne propriétaire (RPRP)">
@@ -166,6 +166,13 @@
           <div class="actions">
             <button type="button" id="vault-recovery-copy" class="secondary">Copier la clé</button>
             <button type="button" id="vault-recovery-print" class="secondary">Imprimer la fiche de secours</button>
+          </div>
+          <div id="vault-recovery-art77-box" class="vault-recovery-art77-box" hidden>
+            <p class="small"><strong>Mandat écrit art. 77 enregistré :</strong> conservez dès maintenant une copie signée pour votre dossier d’entreprise (ou imprimez/exportez-le en tout temps dans Paramètres).</p>
+            <div class="actions">
+              <button type="button" id="vault-recovery-art77-print" class="secondary">Imprimer le mandat art. 77 (PDF)</button>
+              <button type="button" id="vault-recovery-art77-export" class="secondary">Sauvegarder la preuve (JSON)</button>
+            </div>
           </div>
           <p><label class="inline-check"><input type="checkbox" id="vault-recovery-ack"> J’ai noté ou imprimé cette clé de secours.</label></p>
           <div class="actions"><button type="button" id="vault-recovery-continue" class="primary" disabled>Ouvrir le tableau</button></div>
@@ -1449,6 +1456,12 @@
             </div>
             <button type="button" id="patient-dossier-close" class="secondary compact-btn">Fermer</button>
           </div>
+          <div id="patient-dossier-rights-actions" class="patient-dossier-rights-bar">
+            <button type="button" id="patient-dossier-export-json" class="secondary compact-btn">Exporter dossier (JSON — Loi 25)</button>
+            <button type="button" id="patient-dossier-print-access" class="secondary compact-btn">Imprimer accès patient (PDF)</button>
+            <button type="button" id="patient-dossier-new-rights-req" class="secondary compact-btn">Enregistrer demande (30 j)</button>
+          </div>
+          <p id="patient-dossier-rights-status" class="status small" role="status" aria-live="polite"></p>
           <h4>Consultations et suivis</h4>
           <ul id="patient-dossier-cases" class="list"></ul>
         </section>
@@ -2071,7 +2084,7 @@
                     </div>
                     <fieldset class="field art77-scope-row">
                       <legend>Services hébergés couverts sur pharmasoins.ca</legend>
-                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-ai" checked> <span>IA gérée AWS Bedrock Canada (<code>ca-central-1</code> ZDR <code>mode=none</code>)</span></label>
+                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-ai" checked> <span>IA gérée AWS Bedrock Canada (<code>ca-central-1</code> / <code>ca-west-1</code> ZDR <code>mode=none</code>)</span></label>
                       <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-sms" checked> <span>Lien SMS QR générique non clinique</span></label>
                       <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-relay" checked> <span>Relais éphémère zéro-connaissance ≤ 24 h / miroir chiffré facultatif</span></label>
                     </fieldset>
@@ -2083,6 +2096,17 @@
                       <button type="button" id="vault-art77-revoke-btn" class="ghost compact-btn" hidden>Révoquer le mandat</button>
                     </div>
                     <p id="vault-art77-message" class="status small" role="status" aria-live="polite"></p>
+                    <div id="vault-adoption-checklist-box" class="vault-checklist-box">
+                      <div class="vault-checklist-head">
+                        <strong class="small">Liste d’adoption de la pharmacie (Loi 25 / LRSSS)</strong>
+                        <span id="vault-adoption-checklist-progress" class="section-role-badge">0 / 4 étapes</span>
+                      </div>
+                      <p class="hint small">Suivi interne conservé dans cet espace chiffré pour préparer la mise en production réelle (distinct du mandat technique ci-dessus).</p>
+                      <label class="inline-check small"><input type="checkbox" id="vault-check-efvp"> <span>EFVP locale complétée et approuvée par le RPRP (art. 106 / 78 LRSSS) — <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/efvp-art106-art78-modele.md" target="_blank" rel="noopener noreferrer">modèle EFVP</a></span></label>
+                      <label class="inline-check small"><input type="checkbox" id="vault-check-pst"> <span>Registre PST et gouvernance interne préparé (art. 107 LRSSS) — <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/registre-pst-art107-modele.md" target="_blank" rel="noopener noreferrer">modèle PST</a></span></label>
+                      <label class="inline-check small"><input type="checkbox" id="vault-check-staff"> <span>Accès nominatifs configurés ci-dessus et équipe formée (R-22.1, r. 2)</span></label>
+                      <label class="inline-check small"><input type="checkbox" id="vault-check-backup"> <span>Sauvegarde chiffrée (<code>.psbackup.enc</code>) et clé de secours testées</span></label>
+                    </div>
                   </div>
                 </details>
 
@@ -2119,6 +2143,77 @@
                     </div>
                     <p id="vault-comm-status" class="status small" role="status" aria-live="polite"></p>
                     <ul id="vault-comm-list" class="comm-register-list"></ul>
+                  </div>
+                </details>
+
+                <details id="vault-rights-requests-details" class="settings-accordion">
+                  <summary class="settings-accordion-summary">
+                    <span class="settings-accordion-title">Demandes d’accès, portabilité et rectification (30 jours)</span>
+                    <span class="settings-accordion-hint">Registre structuré des demandes patient (Loi 25 / LRSSS — échéance +30 j)</span>
+                  </summary>
+                  <div class="settings-accordion-body">
+                    <p id="vault-rights-summary" class="small muted">0 demande ouverte · délai légal maximal de 30 jours calendriers.</p>
+                    <div class="actions audit-export-actions">
+                      <button type="button" id="vault-rights-export-csv" class="secondary compact-btn">Exporter demandes (CSV)</button>
+                      <button type="button" id="vault-rights-export-json" class="secondary compact-btn">Exporter demandes (JSON)</button>
+                    </div>
+                    <div class="two-columns">
+                      <label class="field"><span>Patient / demandeur *</span><input id="vault-rights-patient" type="text" maxlength="160" placeholder="Ex. Camille Tremblay"></label>
+                      <label class="field"><span>Type de demande</span>
+                        <select id="vault-rights-type">
+                          <option value="access">Droit d’accès au dossier</option>
+                          <option value="portability">Portabilité (JSON structuré)</option>
+                          <option value="rectification">Rectification / correction</option>
+                          <option value="deletion">Destruction / désindexation</option>
+                        </select>
+                      </label>
+                      <label class="field"><span>Date de réception</span><input id="vault-rights-date" type="date"></label>
+                      <label class="field"><span>Notes / motif</span><input id="vault-rights-notes" type="text" maxlength="1000" placeholder="Préciser pièces demandées ou contexte"></label>
+                    </div>
+                    <p><label class="inline-check small"><input type="checkbox" id="vault-rights-id-verified"> <span>Identité du patient ou autorité du représentant vérifiée</span></label></p>
+                    <div class="actions">
+                      <button type="button" id="vault-rights-add-btn" class="primary compact-btn">Enregistrer la demande (échéance +30 j)</button>
+                    </div>
+                    <p id="vault-rights-status" class="status small" role="status" aria-live="polite"></p>
+                    <ul id="vault-rights-list" class="rights-requests-list"></ul>
+                  </div>
+                </details>
+
+                <details id="vault-retention-details" class="settings-accordion">
+                  <summary class="settings-accordion-summary">
+                    <span class="settings-accordion-title">Conservation, gel légal et purge sécurisée (OPQ ≥ 2 ans)</span>
+                    <span class="settings-accordion-hint">Politique d’inactivité, protection contre la suppression et certificat de destruction</span>
+                  </summary>
+                  <div class="settings-accordion-body">
+                    <p class="hint small">Selon les exigences de l’OPQ, le dossier pharmacologique doit être conservé au moins <strong>2 ans d’inactivité (730 jours)</strong>. La purge cible uniquement les dossiers clos sans suivi en attente et sans gel légal actif.</p>
+                    <div class="two-columns">
+                      <label class="field"><span>Délai avant purge des dossiers clos</span>
+                        <select id="vault-retention-days">
+                          <option value="30">30 jours (test / courte durée)</option>
+                          <option value="365">1 an (365 jours)</option>
+                          <option value="730" selected>2 ans — minimum OPQ (730 jours)</option>
+                          <option value="1825">5 ans (1825 jours)</option>
+                          <option value="3650">10 ans (3650 jours)</option>
+                        </select>
+                      </label>
+                      <div class="field field-aligned">
+                        <button type="button" id="vault-retention-save-btn" class="secondary">Enregistrer le délai</button>
+                      </div>
+                    </div>
+                    <div class="actions">
+                      <button type="button" id="vault-retention-preview-btn" class="secondary">Prévisualiser les dossiers admissibles (essai à blanc)</button>
+                      <button type="button" id="vault-retention-cert-export" class="secondary" hidden>Exporter certificat de destruction (JSON)</button>
+                    </div>
+                    <p id="vault-retention-preview-summary" class="note small retention-preview-box" hidden></p>
+                    <div id="vault-retention-confirm-wrap" class="retention-confirm-box" hidden>
+                      <label class="field"><span>Motif consigné au certificat de destruction</span><input id="vault-retention-reason" type="text" maxlength="240" value="Destruction périodique selon politique de rétention (OPQ)"></label>
+                      <p><label class="inline-check small"><input type="checkbox" id="vault-retention-confirm-ack"> <span>Je confirme la destruction définitive de ces dossiers clos et je m’engage à créer une nouvelle sauvegarde <code>.psbackup.enc</code> pour remplacer mes anciennes archives.</span></label></p>
+                      <div class="actions">
+                        <button type="button" id="vault-retention-execute-btn" class="danger compact-btn" disabled>Purger définitivement les dossiers admissibles</button>
+                      </div>
+                    </div>
+                    <p id="vault-retention-status" class="status small" role="status" aria-live="polite"></p>
+                    <ul id="vault-retention-history-list" class="comm-register-list"></ul>
                   </div>
                 </details>
 
@@ -2986,7 +3081,7 @@
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261216-ca1"></script>
-  <script type="module" src="/site-lang.js?v=20261216-ca1"></script>
+  <script type="module" src="/tableau.js?v=20261217-hardening1"></script>
+  <script type="module" src="/site-lang.js?v=20261217-hardening1"></script>
 </body>
 </html>

@@ -37,6 +37,8 @@ const IN_PAGE = ({ textMin, uiMin, uiSelectors }) => {
     return result;
   };
   const visible = (element) => {
+    const closedDetails = element.closest('details:not([open])');
+    if (closedDetails && !closedDetails.querySelector(':scope > summary')?.contains(element)) return false;
     const style = getComputedStyle(element);
     if (style.visibility === 'hidden' || style.display === 'none') return false;
     if (Number(style.opacity) < 0.95) return false;

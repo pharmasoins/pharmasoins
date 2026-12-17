@@ -910,6 +910,8 @@ let pharmImages = [];
 let qrStudioTemplate = 'poster-full';
 let customPosterLabel = '';
 let patientDossierKey = '';
+let currentPatientDossierEntry = null;
+let lastRetentionPreview = null;
 let directLinkChannel = 'sms';
 let directLinkCapabilities = null;
 let directLinkBusy = false;
@@ -982,7 +984,7 @@ async function ensureExtraToolsMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261216-samd1');
+  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261217-hardening1');
   const mod = await extraToolsModulePromise;
   if (!extraToolsController && mod?.mountExtraToolsView) {
     extraToolsController = mod.mountExtraToolsView(host, {
@@ -4994,16 +4996,30 @@ function patientEntries() {
   }).sort((a, b) => updatedMs(b.latest) - updatedMs(a.latest));
 }
 
+function criteriaForPatientEntry(entry) {
+  if (!entry) return {};
+  return {
+    caseIds: Array.isArray(entry.cases) ? entry.cases.map((c) => c.id).filter(Boolean) : [],
+    patientLinkId: entry.patientLinkId || '',
+    ramq: entry.ramq || '',
+    phone: entry.phone || '',
+    name: entry.name || '',
+  };
+}
+
 function renderPatientDossierDrawer(entry) {
   const drawer = $('patient-dossier-drawer');
   if (!drawer) return;
   if (!entry) {
+    currentPatientDossierEntry = null;
     drawer.hidden = true;
     text('patient-dossier-title', 'Dossier patient');
     text('patient-dossier-meta', '');
+    text('patient-dossier-rights-status', '');
     $('patient-dossier-cases')?.replaceChildren?.();
     return;
   }
+  currentPatientDossierEntry = entry;
   text('patient-dossier-title', entry.name || 'Patient');
   text('patient-dossier-meta', [entry.phone, entry.ramq, entry.patientLinkId].filter(Boolean).join(' · '));
   let list = $('patient-dossier-cases');
@@ -5013,13 +5029,40 @@ function renderPatientDossierDrawer(entry) {
     drawer.append(list);
   }
   list.replaceChildren();
+  const en = dashLang() === 'en';
   for (const item of entry.cases) {
     const li = document.createElement('li');
+    const held = Boolean(activeVault?.isCaseOnLegalHold?.(item.id));
     li.append(el('span', 'small', `${compactWhen(item.updatedAt ?? item.createdAt)} · ${item.caseCode ?? 'Dossier'} · ${caseStatusText(item.status)}`));
-    const open = el('button', 'secondary compact-btn', 'Ouvrir');
+    const rowActions = el('div', 'patient-dossier-row-actions');
+    const holdBtn = el(
+      'button',
+      `secondary compact-btn legal-hold-btn${held ? ' is-held' : ''}`,
+      held ? (en ? 'Legal hold active' : 'Gel légal actif') : (en ? 'Legal hold' : 'Gel légal'),
+    );
+    holdBtn.type = 'button';
+    holdBtn.setAttribute('aria-pressed', held ? 'true' : 'false');
+    holdBtn.addEventListener('click', async () => {
+      if (!activeVault || activeVault.locked) return;
+      try {
+        const res = await activeVault.setCaseLegalHold(item.id, !held, 'Conservation demandée depuis le dossier patient');
+        text(
+          'patient-dossier-rights-status',
+          res.held
+            ? (en ? `Legal hold enabled for ${item.caseCode || item.id}.` : `Gel légal activé sur ${item.caseCode || item.id} (protégé contre la purge).`)
+            : (en ? `Legal hold removed from ${item.caseCode || item.id}.` : `Gel légal retiré de ${item.caseCode || item.id}.`),
+        );
+        renderPatientDossierDrawer(entry);
+        renderVaultStaffAndAuditUi();
+      } catch {
+        text('patient-dossier-rights-status', en ? 'Unable to update legal hold.' : 'Impossible de modifier le gel légal.');
+      }
+    });
+    const open = el('button', 'secondary compact-btn', en ? 'Open' : 'Ouvrir');
     open.type = 'button';
     open.addEventListener('click', () => { panel('cases'); void openCase(item.id); });
-    li.append(open);
+    rowActions.append(holdBtn, open);
+    li.append(rowActions);
     list.append(li);
   }
   drawer.hidden = false;
@@ -5671,6 +5714,9 @@ async function deleteSelectedConsultation() {
   }
   showModal($('delete-case-confirm-dialog'), false);
   if (!reply?.ok) {
+    if (reply?.code === 'case-legal-hold') {
+      return result(en ? 'This consultation is under a legal hold. Remove the hold before deleting.' : 'Ce dossier est sous gel légal (conservation obligatoire). Retirez le gel avant de le supprimer.', true);
+    }
     return result(en ? 'Unable to delete this consultation.' : 'Impossible de supprimer cette consultation.', true);
   }
   caseTranslationCache.delete(caseTranslationKey(id, 'fr'));
@@ -7902,6 +7948,115 @@ function renderVaultStaffAndAuditUi() {
       commHost.replaceChildren(...items);
     }
   }
+
+  const checklist = activeVault.getComplianceChecklist?.();
+  if (checklist) {
+    if ($('vault-check-efvp')) $('vault-check-efvp').checked = Boolean(checklist.efvpCompleted);
+    if ($('vault-check-pst')) $('vault-check-pst').checked = Boolean(checklist.pstRegisterReady);
+    if ($('vault-check-staff')) $('vault-check-staff').checked = Boolean(checklist.staffTrained);
+    if ($('vault-check-backup')) $('vault-check-backup').checked = Boolean(checklist.backupTested);
+    text('vault-adoption-checklist-progress', `${checklist.completedCount} / ${checklist.totalCount} étapes`);
+  }
+
+  const rightsRequests = activeVault.listRightsRequests?.() ?? [];
+  const openRightsCount = rightsRequests.filter((req) => req.status === 'open').length;
+  text('vault-rights-summary', `${openRightsCount} demande(s) ouverte(s) · ${rightsRequests.length} au total · délai légal 30 jours.`);
+  if ($('vault-rights-date') && !$('vault-rights-date').value) {
+    $('vault-rights-date').value = dayKey(new Date());
+  }
+  const rightsHost = $('vault-rights-list');
+  if (rightsHost) {
+    if (!rightsRequests.length) {
+      rightsHost.replaceChildren(el('li', 'small muted', 'Aucune demande d’accès, de portabilité ou de rectification enregistrée.'));
+    } else {
+      const typeLabels = {
+        access: 'Accès',
+        portability: 'Portabilité',
+        rectification: 'Rectification',
+        deletion: 'Destruction',
+      };
+      const statusLabels = {
+        open: 'Ouverte',
+        fulfilled: 'Traitée',
+        refused: 'Refusée',
+      };
+      const todayIso = dayKey(new Date());
+      const rows = rightsRequests.map((req) => {
+        const overdue = req.status === 'open' && req.dueAt < todayIso;
+        const row = el('li', `rights-request-row${overdue ? ' is-overdue' : ''}`);
+        const meta = el('div', 'rights-request-meta');
+        const heading = `${req.patientLabel} · ${typeLabels[req.type] || req.type} (${statusLabels[req.status] || req.status})`;
+        const dueNote = req.status === 'open'
+          ? `Reçue le ${req.requestedAt} · Échéance +30 j : ${req.dueAt}${overdue ? ' (EN RETARD)' : ''}`
+          : `Reçue le ${req.requestedAt} · Clôturée le ${String(req.resolvedAt || '').slice(0, 10)}`;
+        const extras = [dueNote, req.identityVerified ? 'Identité vérifiée' : 'Identité à vérifier', req.notes].filter(Boolean).join(' · ');
+        meta.append(el('strong', 'small', heading), el('span', 'small muted', extras));
+
+        const actions = el('div', 'rights-request-actions');
+        if (req.status === 'open') {
+          const fulfillBtn = el('button', 'secondary compact-btn', 'Marquer traitée');
+          fulfillBtn.type = 'button';
+          fulfillBtn.addEventListener('click', async () => {
+            try {
+              await activeVault.updateRightsRequestStatus(req.id, {
+                status: 'fulfilled',
+                resolutionNote: 'Réponse transmise au patient',
+                identityVerified: true,
+              });
+              renderVaultStaffAndAuditUi();
+              text('vault-rights-status', `Demande ${req.id} marquée traitée.`);
+            } catch {
+              text('vault-rights-status', 'Impossible de mettre à jour cette demande.');
+            }
+          });
+          const refuseBtn = el('button', 'ghost compact-btn', 'Refuser');
+          refuseBtn.type = 'button';
+          refuseBtn.addEventListener('click', async () => {
+            try {
+              await activeVault.updateRightsRequestStatus(req.id, {
+                status: 'refused',
+                resolutionNote: 'Refus documenté conformément à la loi',
+              });
+              renderVaultStaffAndAuditUi();
+              text('vault-rights-status', `Demande ${req.id} marquée refusée.`);
+            } catch {
+              text('vault-rights-status', 'Impossible de mettre à jour cette demande.');
+            }
+          });
+          actions.append(fulfillBtn, refuseBtn);
+        }
+        row.append(meta, actions);
+        return row;
+      });
+      rightsHost.replaceChildren(...rows);
+    }
+  }
+
+  const retention = activeVault.getRetentionPolicy?.();
+  if (retention) {
+    const retentionSelect = $('vault-retention-days');
+    const editingRetention = Boolean(retentionSelect && document.activeElement === retentionSelect);
+    if (retentionSelect && !editingRetention) {
+      retentionSelect.value = String(retention.closedCaseRetentionDays || 730);
+    }
+    if ($('vault-retention-cert-export')) {
+      $('vault-retention-cert-export').hidden = !retention.purgeHistory?.length;
+    }
+    const historyHost = $('vault-retention-history-list');
+    if (historyHost) {
+      if (!retention.purgeHistory?.length) {
+        historyHost.replaceChildren(el('li', 'small muted', 'Aucune purge exécutée dans ce dossier.'));
+      } else {
+        const items = retention.purgeHistory.slice(-10).reverse().map((cert) => {
+          const li = el('li', 'comm-register-row');
+          const summary = `${compactWhen(cert.executedAt)} · Certificat ${cert.id} · ${cert.purgedCaseCount} dossier(s) clos purgé(s) (≥ ${cert.retentionDays} j) · ${cert.reason}`;
+          li.append(el('span', 'small', summary));
+          return li;
+        });
+        historyHost.replaceChildren(...items);
+      }
+    }
+  }
 }
 
 function formatBackupSummaryText(summary) {
@@ -9550,7 +9705,7 @@ async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
       import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261216-art77'),
+      import('/pharmacy-vault.js?v=20261217-hardening1'),
       import('/relay/v1/qr.js'),
       import('/relay/v1/vault-crypto.js?v=20261214-vacc1'),
     ]);
@@ -9660,7 +9815,7 @@ function printArt77MandateReceipt(vault) {
     ? `Statut : RÉVOQUÉ le ${record.revokedAt || '—'} (acceptation initiale : ${record.acceptedAt || '—'})`
     : `Statut : ACCEPTÉ électroniquement (LCCJTI) le ${record.acceptedAt || '—'}`;
   const scopeLabels = [
-    record.scopes?.hostedAi ? 'IA AWS Bedrock Canada (ca-central-1, ZDR mode=none, BAA HIPAA)' : '',
+    record.scopes?.hostedAi ? 'IA AWS Bedrock Canada (ca-central-1 / ca-west-1, ZDR mode=none, BAA HIPAA)' : '',
     record.scopes?.smsLink ? 'Lien SMS QR générique non clinique' : '',
     record.scopes?.zeroKnowledgeRelay ? 'Relais zéro-connaissance <= 24 h / miroir chiffré facultatif' : '',
   ].filter(Boolean);
@@ -9682,6 +9837,59 @@ function printArt77MandateReceipt(vault) {
     clausesList.append(el('li', '', line.replace(/^\d+\.\s*/, '')));
   }
   sheet.append(brand, title, metaBox, clausesHeading, clausesList);
+  host.dataset.qrPrintFormat = 'letter';
+  if (document.body?.dataset) document.body.dataset.qrPrintFormat = 'letter';
+  host.replaceChildren(sheet);
+  host.hidden = false;
+  document.body?.classList?.add('print-patient-qr');
+  const cleanup = () => {
+    globalThis.removeEventListener?.('afterprint', cleanup);
+    document.body?.classList?.remove('print-patient-qr');
+    host.hidden = true;
+    host.replaceChildren();
+  };
+  globalThis.addEventListener?.('afterprint', cleanup);
+  globalThis.setTimeout?.(cleanup, 60_000);
+  globalThis.print?.();
+}
+
+function printPatientAccessSheet(bundle) {
+  if (!bundle) return;
+  const host = $('patient-qr-print-sheet');
+  if (!host) {
+    globalThis.print?.();
+    return;
+  }
+  const sheet = el('article', 'patient-qr-sheet-card art77-receipt-sheet');
+  const brand = el('p', 'patient-qr-sheet-brand', 'Pharmasoins — Copie d’accès au dossier patient (art. 27 Loi 25 / art. 17 LRSSS)');
+  const title = el('h1', 'patient-qr-sheet-title', bundle.patient?.name || 'Dossier patient');
+  const metaBox = el('div', 'art77-receipt-meta');
+  metaBox.append(
+    el('p', '', `Pharmacie : ${bundle.pharmacy?.name || '—'}${bundle.pharmacy?.address ? ` · ${bundle.pharmacy.address}` : ''}${bundle.pharmacy?.phone ? ` · Tél. ${bundle.pharmacy.phone}` : ''}`),
+    el('p', '', `Patient : ${bundle.patient?.name || '—'}${bundle.patient?.phone ? ` · Tél. ${bundle.patient.phone}` : ''}${bundle.patient?.ramq ? ` · RAMQ ${bundle.patient.ramq}` : ''}${bundle.patient?.patientLinkId ? ` · Réf. ${bundle.patient.patientLinkId}` : ''}`),
+    el('p', '', `Date d’exportation : ${compactWhen(bundle.exportedAt)} · ${bundle.counts?.cases ?? 0} consultation(s) · ${bundle.counts?.followUps ?? 0} suivi(s) · ${(bundle.counts?.vaccinationAppointments ?? 0) + (bundle.counts?.vaccinationInterests ?? 0)} entrée(s) vaccination`),
+    el('p', '', bundle.legalNotice || ''),
+  );
+  const casesTitle = el('h2', '', 'Consultations et interventions consignées');
+  const casesList = el('ol', 'art77-receipt-clauses');
+  for (const item of bundle.cases ?? []) {
+    const reason = item.form?.answers?.reason || '';
+    const noteCount = Array.isArray(item.notes) ? item.notes.length : 0;
+    const summary = item.clinical?.intervention?.patientSummary ? ` — Résumé remis : ${String(item.clinical.intervention.patientSummary).slice(0, 260)}` : '';
+    casesList.append(el('li', '', `${compactWhen(item.updatedAt || item.createdAt)} · ${item.caseCode || item.id} (${caseStatusText(item.status)})${reason ? ` · Motif : ${reason}` : ''} · ${noteCount} note(s)${summary}`));
+  }
+  if (!bundle.cases?.length) {
+    casesList.append(el('li', '', 'Aucune consultation enregistrée dans ce dossier.'));
+  }
+  sheet.append(brand, title, metaBox, casesTitle, casesList);
+  if (bundle.followUps?.length) {
+    const fuTitle = el('h2', '', 'Suivis cliniques');
+    const fuList = el('ol', 'art77-receipt-clauses');
+    for (const fu of bundle.followUps) {
+      fuList.append(el('li', '', `${fu.dueOn || '—'} · ${fu.actType || 'Suivi'} · ${fu.status || ''}${fu.note ? ` · ${fu.note}` : ''}`));
+    }
+    sheet.append(fuTitle, fuList);
+  }
   host.dataset.qrPrintFormat = 'letter';
   if (document.body?.dataset) document.body.dataset.qrPrintFormat = 'letter';
   host.replaceChildren(sheet);
@@ -9974,16 +10182,30 @@ function clearSensitiveDashboardDom() {
     'followup-ai-items', 'patient-history-list',
     'patients-list', 'patient-dossier-cases', 'quick-ai-items', 'case-print-sheet',
     'vault-staff-list', 'vault-comm-list', 'vault-staff-select-list',
+    'vault-rights-list', 'vault-retention-history-list',
   ]) {
     $(id)?.replaceChildren?.();
   }
+  currentPatientDossierEntry = null;
+  lastRetentionPreview = null;
   text('patient-dossier-title', 'Dossier patient');
   text('patient-dossier-meta', '');
+  text('patient-dossier-rights-status', '');
   text('vault-settings-message', '');
   text('vault-art77-message', '');
+  text('vault-rights-status', '');
+  text('vault-retention-status', '');
+  if ($('vault-retention-preview-summary')) {
+    $('vault-retention-preview-summary').hidden = true;
+    $('vault-retention-preview-summary').textContent = '';
+  }
+  if ($('vault-retention-confirm-wrap')) $('vault-retention-confirm-wrap').hidden = true;
+  if ($('vault-retention-confirm-ack')) $('vault-retention-confirm-ack').checked = false;
+  if ($('vault-retention-execute-btn')) $('vault-retention-execute-btn').disabled = true;
   if ($('ai-art77-status-box')) $('ai-art77-status-box').hidden = true;
+  if ($('vault-recovery-art77-box')) $('vault-recovery-art77-box').hidden = true;
   if ($('vault-art77-ack')) $('vault-art77-ack').checked = false;
-  for (const id of ['vault-art77-rprp-name', 'vault-art77-rprp-email', 'vault-art77-neq']) {
+  for (const id of ['vault-art77-rprp-name', 'vault-art77-rprp-email', 'vault-art77-neq', 'vault-rights-patient', 'vault-rights-notes']) {
     if ($(id)) $(id).value = '';
   }
   if ($('vault-settings-recovery-box')) $('vault-settings-recovery-box').hidden = true;
@@ -10350,12 +10572,22 @@ async function initVaultGate() {
     $('vault-recovery-print')?.addEventListener('click', () => {
       printRecoveryKeySheet(activeVault?.meta?.pharmacy?.name ?? '', $('vault-recovery-key')?.textContent ?? '');
     });
+    $('vault-recovery-art77-print')?.addEventListener('click', () => {
+      if (activeVault) printArt77MandateReceipt(activeVault);
+    });
+    $('vault-recovery-art77-export')?.addEventListener('click', () => {
+      if (!activeVault) return;
+      const file = `pharmasoins-mandat-art77-${dayKey(new Date())}.json`;
+      downloadBackupFile(activeVault.exportArt77MandateJson(), file, 'application/json;charset=utf-8');
+      text('vault-gate-message', `Preuve JSON du mandat enregistrée (${file}).`);
+    });
     $('vault-recovery-ack')?.addEventListener('change', () => {
       if ($('vault-recovery-continue')) $('vault-recovery-continue').disabled = !$('vault-recovery-ack')?.checked;
     });
     $('vault-recovery-continue')?.addEventListener('click', async () => {
       if (!activeVault) return;
       if ($('vault-recovery-key')) $('vault-recovery-key').textContent = '';
+      if ($('vault-recovery-art77-box')) $('vault-recovery-art77-box').hidden = true;
       if ($('vault-recovery-panel')) $('vault-recovery-panel').hidden = true;
       activeVault.startSyncLoop(3000);
       await launchDashboard(activeVault.meta.pharmacy);
@@ -10488,6 +10720,9 @@ async function initVaultGate() {
         if ($('vault-recovery-key')) $('vault-recovery-key').textContent = recoveryKey;
         if ($('vault-recovery-ack')) $('vault-recovery-ack').checked = false;
         if ($('vault-recovery-continue')) $('vault-recovery-continue').disabled = true;
+        if ($('vault-recovery-art77-box')) {
+          $('vault-recovery-art77-box').hidden = !activeVault.getArt77Mandate?.()?.acceptedCurrent;
+        }
         if ($('vault-recovery-panel')) $('vault-recovery-panel').hidden = false;
       } catch {
         text('vault-gate-message', 'Impossible de créer l’espace pharmacie.');
@@ -12708,6 +12943,141 @@ function bindDashboardOnce() {
       text('vault-art77-message', 'Impossible de révoquer ce mandat.');
     }
   });
+  for (const [elId, field] of [
+    ['vault-check-efvp', 'efvpCompleted'],
+    ['vault-check-pst', 'pstRegisterReady'],
+    ['vault-check-staff', 'staffTrained'],
+    ['vault-check-backup', 'backupTested'],
+  ]) {
+    $(elId)?.addEventListener('change', async () => {
+      if (!activeVault) return;
+      try {
+        await activeVault.updateComplianceChecklist({ [field]: Boolean($(elId)?.checked) });
+        renderVaultStaffAndAuditUi();
+      } catch {
+        text('vault-art77-message', 'Impossible de sauvegarder la liste d’adoption.');
+      }
+    });
+  }
+  onClick('vault-rights-export-csv', () => {
+    if (!activeVault) return;
+    const file = `pharmasoins-demandes-droits-${dayKey(new Date())}.csv`;
+    downloadBackupFile(activeVault.exportRightsRequestsCsv(), file, 'text/csv;charset=utf-8');
+    text('vault-rights-status', `Registre des demandes exporté (${file}).`);
+  });
+  onClick('vault-rights-export-json', () => {
+    if (!activeVault) return;
+    const file = `pharmasoins-demandes-droits-${dayKey(new Date())}.json`;
+    downloadBackupFile(activeVault.exportRightsRequestsJson(), file, 'application/json;charset=utf-8');
+    text('vault-rights-status', `Registre des demandes exporté (${file}).`);
+  });
+  onClick('vault-rights-add-btn', async () => {
+    if (!activeVault) return;
+    const patientLabel = $('vault-rights-patient')?.value?.trim() ?? '';
+    const type = $('vault-rights-type')?.value ?? 'access';
+    const requestedAt = $('vault-rights-date')?.value?.trim() || dayKey(new Date());
+    const identityVerified = Boolean($('vault-rights-id-verified')?.checked);
+    const notes = $('vault-rights-notes')?.value?.trim() ?? '';
+    const patientKey = $('vault-rights-patient')?.dataset?.patientKey ?? '';
+    if (!patientLabel) return text('vault-rights-status', 'Indiquez le nom du patient ou du demandeur.');
+    try {
+      const created = await activeVault.recordRightsRequest({
+        patientLabel,
+        patientKey,
+        type,
+        requestedAt,
+        identityVerified,
+        notes,
+      });
+      if ($('vault-rights-patient')) {
+        $('vault-rights-patient').value = '';
+        delete $('vault-rights-patient').dataset.patientKey;
+      }
+      if ($('vault-rights-notes')) $('vault-rights-notes').value = '';
+      if ($('vault-rights-id-verified')) $('vault-rights-id-verified').checked = false;
+      renderVaultStaffAndAuditUi();
+      text('vault-rights-status', `Demande ${created.id} enregistrée (échéance 30 jours : ${created.dueAt}).`);
+    } catch {
+      text('vault-rights-status', 'Impossible d’enregistrer cette demande (vérifiez la date et les champs).');
+    }
+  });
+  onClick('vault-retention-save-btn', async () => {
+    if (!activeVault) return;
+    const days = Number($('vault-retention-days')?.value ?? 730);
+    try {
+      await activeVault.setRetentionPolicy({ closedCaseRetentionDays: days });
+      lastRetentionPreview = null;
+      if ($('vault-retention-preview-summary')) $('vault-retention-preview-summary').hidden = true;
+      if ($('vault-retention-confirm-wrap')) $('vault-retention-confirm-wrap').hidden = true;
+      text('vault-retention-status', `Politique enregistrée : purge des dossiers clos inactifs depuis ${days} jours.`);
+    } catch {
+      text('vault-retention-status', 'Délai de rétention invalide (30 à 3650 jours).');
+    }
+  });
+  onClick('vault-retention-preview-btn', () => {
+    if (!activeVault) return;
+    const days = Number($('vault-retention-days')?.value ?? 730);
+    try {
+      const preview = activeVault.previewRetentionPurge({ retentionDays: days });
+      lastRetentionPreview = preview;
+      const codes = preview.eligibleCases.map((c) => c.caseCode || c.id).slice(0, 12).join(', ');
+      const extraCodes = preview.eligibleCount > 12 ? ` (+${preview.eligibleCount - 12})` : '';
+      const summary = preview.eligibleCount > 0
+        ? `Essai à blanc (${preview.retentionDays} j) : ${preview.eligibleCount} dossier(s) clos admissible(s) [${codes}${extraCodes}] · ${preview.skippedLegalHold} ignoré(s) (gel légal) · ${preview.skippedPendingFollowUp} ignoré(s) (suivi en attente).`
+        : `Essai à blanc (${preview.retentionDays} j) : 0 dossier clos admissible à la purge (${preview.skippedLegalHold} sous gel légal · ${preview.skippedPendingFollowUp} avec suivi en attente).`;
+      if ($('vault-retention-preview-summary')) {
+        $('vault-retention-preview-summary').textContent = summary;
+        $('vault-retention-preview-summary').hidden = false;
+      }
+      if ($('vault-retention-confirm-ack')) $('vault-retention-confirm-ack').checked = false;
+      if ($('vault-retention-execute-btn')) $('vault-retention-execute-btn').disabled = true;
+      if ($('vault-retention-confirm-wrap')) {
+        $('vault-retention-confirm-wrap').hidden = preview.eligibleCount === 0;
+      }
+      text('vault-retention-status', '');
+    } catch {
+      text('vault-retention-status', 'Impossible de calculer la prévisualisation.');
+    }
+  });
+  $('vault-retention-confirm-ack')?.addEventListener('change', () => {
+    if ($('vault-retention-execute-btn')) {
+      $('vault-retention-execute-btn').disabled = !$('vault-retention-confirm-ack')?.checked;
+    }
+  });
+  onClick('vault-retention-execute-btn', async () => {
+    if (!activeVault || !$('vault-retention-confirm-ack')?.checked) return;
+    const days = lastRetentionPreview?.retentionDays ?? Number($('vault-retention-days')?.value ?? 730);
+    const reason = $('vault-retention-reason')?.value?.trim() ?? '';
+    try {
+      const res = await activeVault.executeRetentionPurge({
+        retentionDays: days,
+        confirm: true,
+        reason,
+      });
+      lastRetentionPreview = null;
+      if ($('vault-retention-confirm-wrap')) $('vault-retention-confirm-wrap').hidden = true;
+      if ($('vault-retention-confirm-ack')) $('vault-retention-confirm-ack').checked = false;
+      if ($('vault-retention-execute-btn')) $('vault-retention-execute-btn').disabled = true;
+      if ($('vault-retention-preview-summary')) $('vault-retention-preview-summary').hidden = true;
+      await refreshAll();
+      renderPatientsPanel();
+      renderVaultStaffAndAuditUi();
+      text(
+        'vault-retention-status',
+        res.purgedCount > 0
+          ? `Purge effectuée (${res.purgedCount} dossier(s), certificat ${res.certificate?.id ?? ''}). Pensez à remplacer vos anciennes sauvegardes .psbackup.enc.`
+          : 'Aucun dossier admissible à purger.',
+      );
+    } catch {
+      text('vault-retention-status', 'Impossible d’exécuter la purge.');
+    }
+  });
+  onClick('vault-retention-cert-export', () => {
+    if (!activeVault) return;
+    const file = `pharmasoins-certificat-destruction-${dayKey(new Date())}.json`;
+    downloadBackupFile(activeVault.exportDestructionCertificateJson(), file, 'application/json;charset=utf-8');
+    text('vault-retention-status', `Certificat de destruction exporté (${file}).`);
+  });
   onClick('vault-settings-recovery-copy', () => {
     void copyText($('vault-settings-recovery-key')?.textContent ?? '', 'vault-settings-message', 'Clé de secours copiée.');
   });
@@ -13199,6 +13569,64 @@ function bindDashboardOnce() {
   $('patient-dossier-close')?.addEventListener('click', () => {
     patientDossierKey = '';
     renderPatientDossierDrawer(null);
+  });
+  onClick('patient-dossier-export-json', async () => {
+    if (!activeVault || !currentPatientDossierEntry) return;
+    const en = dashLang() === 'en';
+    try {
+      const { json, bundle } = await activeVault.exportPatientPortabilityJson(
+        criteriaForPatientEntry(currentPatientDossierEntry),
+        { recipient: `${currentPatientDossierEntry.name || 'Patient'} (portabilité Loi 25 / LRSSS)` },
+      );
+      const file = `pharmasoins-dossier-patient-${dayKey(new Date())}.json`;
+      downloadBackupFile(json, file, 'application/json;charset=utf-8');
+      renderVaultStaffAndAuditUi();
+      text(
+        'patient-dossier-rights-status',
+        en
+          ? `Exported ${bundle.counts.cases} consultation(s) to ${file} and logged in audit + s. 265 register.`
+          : `Dossier exporté (${file} · ${bundle.counts.cases} consultation(s)) et consigné au journal d’audit et au registre art. 265.`,
+      );
+    } catch {
+      text('patient-dossier-rights-status', en ? 'Unable to export patient record.' : 'Impossible d’exporter ce dossier patient.');
+    }
+  });
+  onClick('patient-dossier-print-access', async () => {
+    if (!activeVault || !currentPatientDossierEntry) return;
+    const en = dashLang() === 'en';
+    try {
+      const { bundle } = await activeVault.recordPatientAccessPrint(
+        criteriaForPatientEntry(currentPatientDossierEntry),
+        { recipient: `${currentPatientDossierEntry.name || 'Patient'} (copie imprimée d’accès)` },
+      );
+      renderVaultStaffAndAuditUi();
+      printPatientAccessSheet(bundle);
+      text(
+        'patient-dossier-rights-status',
+        en
+          ? `Printable patient copy prepared (${bundle.counts.cases} consultation(s)) and logged.`
+          : `Copie d’accès préparée pour impression (${bundle.counts.cases} consultation(s)) et consignée aux registres.`,
+      );
+    } catch {
+      text('patient-dossier-rights-status', en ? 'Unable to print patient copy.' : 'Impossible de préparer la copie d’accès.');
+    }
+  });
+  onClick('patient-dossier-new-rights-req', () => {
+    if (!currentPatientDossierEntry) return;
+    setSettingsTab('storage');
+    const details = $('vault-rights-requests-details');
+    if (details) {
+      details.open = true;
+      details.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    }
+    if ($('vault-rights-patient')) {
+      $('vault-rights-patient').value = currentPatientDossierEntry.name || '';
+      $('vault-rights-patient').dataset.patientKey = currentPatientDossierEntry.key || '';
+      $('vault-rights-patient').focus?.();
+    }
+    if ($('vault-rights-date') && !$('vault-rights-date').value) {
+      $('vault-rights-date').value = dayKey(new Date());
+    }
   });
   $('lab-search')?.addEventListener('input', renderLabPanelBody);
   $('lab-date')?.addEventListener('change', () => {

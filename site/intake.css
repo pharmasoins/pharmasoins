@@ -9869,13 +9869,24 @@ button.a11y-text-toggle[aria-pressed="true"] {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.5rem;
-  flex: 1 1 260px;
+  gap: 0.45rem;
+  flex: 1 1 320px;
   min-width: 0;
 }
-.tools-transfer-signer-group > .field:first-child {
-  flex: 1 1 190px;
+.tools-transfer-pharmacist-picker {
+  flex: 0 1 175px;
+  min-width: 140px;
+}
+.tools-transfer-pharmacist-name {
+  flex: 1 1 165px;
   min-width: 0;
+}
+.tools-transfer-pharmacist-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 0 0 auto;
 }
 .tools-transfer-footer-actions {
   margin: 0;
@@ -10275,6 +10286,11 @@ button.a11y-text-toggle[aria-pressed="true"] {
   .tools-transfer-compact input:not([type="checkbox"]):not([type="radio"]),
   .tools-transfer-compact select {
     min-height: 40px;
+  }
+  .tools-transfer-pharmacist-picker,
+  .tools-transfer-pharmacist-name {
+    flex: 1 1 100%;
+    min-width: 0;
   }
   .tools-transfer-footer-actions {
     width: 100%;
@@ -11393,6 +11409,80 @@ body.consultation-dashboard .date-nav {
 }
 .patient-summary-heading {
   display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.vault-recovery-art77-box,
+.vault-checklist-box,
+.retention-preview-box,
+.retention-confirm-box {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-surface);
+  color: var(--ps-body);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.vault-checklist-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+.patient-dossier-rights-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.15rem 0 0.25rem;
+}
+.patient-dossier-row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.legal-hold-btn.is-held {
+  border-color: var(--ps-teal-600);
+  background: var(--ps-teal-050);
+  color: var(--ps-ink);
+  font-weight: 600;
+}
+.rights-requests-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+.rights-request-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-surface);
+  color: var(--ps-body);
+}
+.rights-request-row.is-overdue {
+  border-color: var(--danger);
+}
+.rights-request-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.rights-request-actions {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;

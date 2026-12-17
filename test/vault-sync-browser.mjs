@@ -1142,11 +1142,23 @@ try {
   await ws1.locator('#case-detail-identity').click();
   assert.equal(await ws1.evaluate(() => document.getElementById('case-detail')?.classList.contains('is-minimized')), false);
 
-  // Patients top tab renders the indexed directory panel.
+  // Patients top tab renders the indexed directory panel + Law 25 rights / legal-hold controls.
   await ws1.locator('button[data-panel="patients"]').click();
   await ws1.locator('#patients-panel').waitFor({ state: 'visible' });
   assert.match(await ws1.locator('#patients-count').innerText(), /patient/);
   assert.ok((await ws1.locator('#patients-list li').count()) >= 1);
+  await ws1.locator('#patients-list .patient-card-btn').first().click();
+  await ws1.locator('#patient-dossier-drawer').waitFor({ state: 'visible' });
+  await ws1.locator('#patient-dossier-export-json').waitFor({ state: 'visible' });
+  await ws1.locator('#patient-dossier-print-access').waitFor({ state: 'visible' });
+  await ws1.locator('#patient-dossier-new-rights-req').waitFor({ state: 'visible' });
+  const holdBtn = ws1.locator('#patient-dossier-cases .legal-hold-btn').first();
+  await holdBtn.waitFor({ state: 'visible' });
+  await holdBtn.click();
+  await ws1.waitForFunction(() => document.querySelector('#patient-dossier-cases .legal-hold-btn')?.getAttribute('aria-pressed') === 'true');
+  await holdBtn.click();
+  await ws1.waitForFunction(() => document.querySelector('#patient-dossier-cases .legal-hold-btn')?.getAttribute('aria-pressed') === 'false');
+  await ws1.locator('#patient-dossier-close').click();
   await ws1.locator('button[data-panel="cases"]').click();
 
   // Mobile (390px) open dossier layout check + zero overflow.
@@ -1430,7 +1442,32 @@ try {
   await ws1.waitForFunction(() => /Dre Jeanne Bélanger/.test(document.getElementById('ai-art77-status-text')?.textContent ?? ''));
   await ws1.locator('#ai-art77-print-shortcut').waitFor({ state: 'visible' });
 
-  // Rendered contrast & focus ring check on tabbed Settings in light and dark mode.
+  // Checklist d'adoption, registre des demandes 30 j et prévisualisation de rétention dans Dossier & sauvegardes.
+  await ws1.locator('button[data-settings-tab="storage"]').click();
+  await ws1.locator('#vault-check-efvp').check();
+  await ws1.waitForFunction(() => /1 \/ 4/.test(document.getElementById('vault-adoption-checklist-progress')?.textContent ?? ''));
+  await ws1.locator('#vault-rights-requests-details > summary').click();
+  await ws1.locator('#vault-rights-requests-details[open]').waitFor({ state: 'visible' });
+  await ws1.locator('#vault-rights-patient').fill('Camille Exemple');
+  await ws1.locator('#vault-rights-add-btn').click();
+  await ws1.waitForFunction(() => /échéance 30 jours/i.test(document.getElementById('vault-rights-status')?.textContent ?? ''));
+  await ws1.locator('#vault-rights-list .rights-request-actions button').first().click();
+  await ws1.waitForFunction(() => /marquée traitée/i.test(document.getElementById('vault-rights-status')?.textContent ?? ''));
+  await ws1.locator('#vault-retention-details > summary').click();
+  await ws1.locator('#vault-retention-details[open]').waitFor({ state: 'visible' });
+  await ws1.locator('#vault-retention-preview-btn').click();
+  await ws1.locator('#vault-retention-preview-summary').waitFor({ state: 'visible' });
+  assert.match(await ws1.locator('#vault-retention-preview-summary').innerText(), /Essai à blanc/);
+
+  // Rendered contrast & focus ring check on tabbed Settings in light and dark mode (both Storage accordions and AI tab).
+  const lightStorageContrast = await auditRenderedContrast(ws1);
+  assert.deepEqual(lightStorageContrast.failures, [], `light storage contrast: ${JSON.stringify(lightStorageContrast.failures)}`);
+  await ws1.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  const darkStorageContrast = await auditRenderedContrast(ws1);
+  assert.deepEqual(darkStorageContrast.failures, [], `dark storage contrast: ${JSON.stringify(darkStorageContrast.failures)}`);
+  await ws1.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+
+  await ws1.locator('button[data-settings-tab="ai"]').click();
   const lightSettingsContrast = await auditRenderedContrast(ws1);
   assert.deepEqual(lightSettingsContrast.failures, [], `light settings contrast: ${JSON.stringify(lightSettingsContrast.failures)}`);
   const tabFocusRing = await focusRingContrast(ws1, '#settings-tab-ai');
@@ -1855,7 +1892,34 @@ try {
   await ws1.locator('button[data-panel="tools"]').click();
   await ws1.locator('#tools-panel').waitFor({ state: 'visible' });
   await ws1.locator('#tools-transfer-pharm-name').fill('Pharmacie Transfert Local');
+  await ws1.locator('#tools-transfer-pharmacist').fill('Dre Sophie Gagnon');
   await ws1.locator('#tools-transfer-license').fill('99887');
+  await ws1.locator('#tools-transfer-pharmacist-save').click();
+  await ws1.waitForFunction(() => /Dre Sophie Gagnon/.test(document.getElementById('tools-transfer-pharmacist-select')?.selectedOptions?.[0]?.textContent ?? ''));
+  await ws1.locator('#tools-transfer-pharmacist-remove').waitFor({ state: 'visible' });
+
+  await ws1.locator('#tools-transfer-pharmacist').fill('Dr Marc Lavoie');
+  await ws1.locator('#tools-transfer-license').fill('209999');
+  await ws1.locator('#tools-transfer-pharmacist-save').click();
+  await ws1.waitForFunction(() => /Dr Marc Lavoie/.test(document.getElementById('tools-transfer-pharmacist-select')?.selectedOptions?.[0]?.textContent ?? ''));
+
+  await ws1.locator('#tools-transfer-pharmacist').fill('Pharmacien Temporaire');
+  await ws1.locator('#tools-transfer-license').fill('111111');
+  await ws1.locator('#tools-transfer-pharmacist-save').click();
+  await ws1.waitForFunction(() => /Pharmacien Temporaire/.test(document.getElementById('tools-transfer-pharmacist-select')?.selectedOptions?.[0]?.textContent ?? ''));
+  await ws1.locator('#tools-transfer-pharmacist-remove').click();
+  await ws1.waitForFunction(() => !/Pharmacien Temporaire/.test(document.getElementById('tools-transfer-pharmacist-select')?.textContent ?? ''));
+
+  // Select Dre Sophie Gagnon quickly from the saved dropdown and verify inputs + persistence.
+  const sophieVal = await ws1.evaluate(() => {
+    const sel = document.getElementById('tools-transfer-pharmacist-select');
+    const opt = [...(sel?.options ?? [])].find((o) => /Dre Sophie Gagnon/.test(o.textContent ?? ''));
+    return opt?.value ?? '';
+  });
+  assert.ok(sophieVal, 'Dre Sophie Gagnon must exist in saved pharmacist select');
+  await ws1.locator('#tools-transfer-pharmacist-select').selectOption(sophieVal);
+  assert.equal(await ws1.locator('#tools-transfer-pharmacist').inputValue(), 'Dre Sophie Gagnon');
+  assert.equal(await ws1.locator('#tools-transfer-license').inputValue(), '99887');
   await ws1.locator('#tools-transfer-save-requester').click();
   await ws1.waitForFunction(() => /enregistr/i.test(document.getElementById('tools-transfer-status')?.textContent ?? ''));
 
@@ -2123,6 +2187,10 @@ try {
   await ws2.locator('#tools-panel').waitFor({ state: 'visible' });
   await ws2.waitForFunction(() => document.getElementById('tools-transfer-pharm-name')?.value === 'Pharmacie Transfert Local');
   assert.equal(await ws2.locator('#tools-transfer-license').inputValue(), '99887');
+  assert.equal(await ws2.locator('#tools-transfer-pharmacist').inputValue(), 'Dre Sophie Gagnon');
+  const ws2SavedOptions = await ws2.locator('#tools-transfer-pharmacist-select').innerText();
+  assert.match(ws2SavedOptions, /Dre Sophie Gagnon \(99887\)/);
+  assert.match(ws2SavedOptions, /Dr Marc Lavoie \(209999\)/);
   const toolsOverflow = await ws2.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(toolsOverflow <= 0, `Autres outils overflows at 390px by ${toolsOverflow}px`);
   await ws2.locator('#tools-tab-timesheet').click();

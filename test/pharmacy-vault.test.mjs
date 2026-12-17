@@ -18,7 +18,10 @@ import {
   ART77_MANDATE_CANONICAL_TEXT,
   ART77_MANDATE_SHA256,
   ART77_MANDATE_VERSION,
+  DEFAULT_CLOSED_CASE_RETENTION_DAYS,
+  DESTRUCTION_CERTIFICATE_SCHEMA,
   LEGACY_SUIVIS_SOURCE,
+  PATIENT_PORTABILITY_SCHEMA,
   PharmacyVault,
   parseLegacyReclamacieSuivis,
 } from '../site/pharmacy-vault.js';
@@ -1684,6 +1687,11 @@ test('PharmacyVault persists transferRequester, timesheet, and posterLabel acros
       fax: '418-555-0102',
       pharmacistName: 'Marc Tremblay',
       licenseNumber: '123456',
+      pharmacists: [
+        { id: 'ph-1', name: 'Marc Tremblay', licenseNumber: '123456' },
+        { id: 'ph-2', name: 'Dre Sophie Gagnon', licenseNumber: '204567' },
+        { name: 'marc tremblay', licenseNumber: '123456' },
+      ],
     },
     timesheet: {
       pharmacyName: 'Horaire Pharmacie Outils',
@@ -1692,12 +1700,21 @@ test('PharmacyVault persists transferRequester, timesheet, and posterLabel acros
     posterLabel: 'Pharmacie Personnalisée',
   });
   assert.equal(saved.ok, true);
+  assert.equal(saved.tools.transferRequester.pharmacists.length, 2, 'deduplicates saved pharmacists case-insensitively');
+
+  // Partial update of pharmacy phone must preserve saved pharmacists array.
+  const partialSave = await vaultA.dispatch('pharmacy-tools-save', {
+    transferRequester: { phone: '418-555-0199' },
+  });
+  assert.equal(partialSave.tools.transferRequester.pharmacists.length, 2);
 
   await vaultB.syncNow();
   const gotB = await vaultB.dispatch('pharmacy-tools-get');
   assert.equal(gotB.ok, true);
   assert.equal(gotB.tools.transferRequester.pharmacyName, 'Pharmacie Outils Requérante');
   assert.equal(gotB.tools.transferRequester.licenseNumber, '123456');
+  assert.equal(gotB.tools.transferRequester.pharmacists.length, 2);
+  assert.equal(gotB.tools.transferRequester.pharmacists[0].name, 'Dre Sophie Gagnon');
   assert.deepEqual(gotB.tools.timesheet.employees, ['Alice', 'Bob']);
   assert.equal(gotB.tools.posterLabel, 'Pharmacie Personnalisée');
 
@@ -1718,6 +1735,7 @@ test('PharmacyVault persists transferRequester, timesheet, and posterLabel acros
   await restoredVault.restoreBackup(backupText, pass, { mode: 'replace' });
   const gotRestored = await restoredVault.dispatch('pharmacy-tools-get');
   assert.equal(gotRestored.tools.transferRequester.pharmacyName, 'Pharmacie Outils Requérante');
+  assert.equal(gotRestored.tools.transferRequester.pharmacists.length, 2);
   assert.equal(gotRestored.tools.posterLabel, 'Pharmacie Personnalisée');
   assert.deepEqual(gotRestored.tools.timesheet.employees, ['Alice', 'Bob']);
   restoredVault.lock('done');
@@ -4165,4 +4183,232 @@ test('Art. 77 clickwrap supplier mandate validates inputs, logs audit trail, per
   assert.equal(onboardVault.getArt77Mandate().record.rprpName, 'Marc Proprio RPRP');
   assert.equal(onboardVault.auditLog.some((e) => e.type === 'mandate.art77'), true);
   onboardVault.lock('done');
+});
+
+test('Compliance checklist and patient portability/access + 30-day rights tracker isolate single patient and persist', async () => {
+  const store = createSharedMemoryStore();
+  const adapter = new MemoryVaultAdapter(store, 'RightsTest');
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') }, vaccDomain };
+  const pass = 'passphrase-rights-2026';
+
+  const { vault } = await PharmacyVault.create({
+    adapter,
+    pharmacy: { name: 'Pharmacie Droits Patient', phone: '5145550199', address: '500 Rue Principale, Montréal, QC H2X 1Y4' },
+    passphrase: pass,
+    iterations: 310_000,
+    modules,
+    idleTimeoutMs: 0,
+  });
+
+  // 1. Adoption checklist starts at 0/4 and persists updates.
+  assert.equal(vault.getComplianceChecklist().completedCount, 0);
+  const updatedChk = await vault.updateComplianceChecklist({ efvpCompleted: true, backupTested: true });
+  assert.equal(updatedChk.completedCount, 2);
+  assert.equal(updatedChk.efvpCompleted, true);
+  assert.equal(updatedChk.backupTested, true);
+
+  // 2. Create two separate synthetic patients + cases + follow-ups + vaccination records + comm log.
+  const staff = await vault.upsertStaffMember({ name: 'Claire Pharmacienne', role: 'pharmacist', licenseNumber: '204455' });
+  await vault.selectStaffMember(staff.id);
+
+  const cA = await vault.dispatch('pharmacy-case-create', {
+    firstName: 'Alice',
+    lastName: 'Exemple',
+    phone: '5145550101',
+    reason: 'Renouvellement anticoagulant',
+    ramq: 'EXEA85051201',
+  });
+  const cB = await vault.dispatch('pharmacy-case-create', {
+    firstName: 'Bruno',
+    lastName: 'Autre',
+    phone: '5145550202',
+    reason: 'Toux',
+    ramq: 'AUTB79020201',
+  });
+  assert.equal(cA.ok, true);
+  assert.equal(cB.ok, true);
+  await vault.dispatch('pharmacy-followup-create-by-case', {
+    id: cA.id,
+    firstDueOn: '2026-12-28',
+    actType: 'suivi-clinique',
+    note: 'Suivi Alice uniquement',
+  });
+  await vault.dispatch('pharmacy-followup-create-by-case', {
+    id: cB.id,
+    firstDueOn: '2026-12-29',
+    actType: 'suivi-clinique',
+    note: 'Suivi Bruno à exclure',
+  });
+  await vault.dispatch('pharmacy-vaccination-appointment-save', {
+    id: 'vacc-alice-1',
+    baseRevision: 0,
+    appointment: {
+      id: 'vacc-alice-1',
+      date: '2026-12-24',
+      time: '10:00',
+      name: 'Alice Exemple',
+      phone: '5145550101',
+      ramq: 'EXEA85051201',
+      birthDate: '1985-05-12',
+      vaccines: { grippe: true },
+      status: 'planifie',
+    },
+  });
+  await vault.recordCommunication({
+    caseId: cA.id,
+    caseCode: cA.caseCode,
+    channel: 'prescriber-consult',
+    recipient: 'Clinique Saint-Laurent',
+    legalBasis: 'Soins pharmaceutiques (art. 62 LRSSS)',
+    purpose: 'Ajustement dose Alice',
+    payloadMinimization: 'nominative-full',
+  });
+
+  // 3. Export Patient A portability JSON -> strictly contains Patient A only and logs audit + art. 265.
+  const { json: portJson, bundle } = await vault.exportPatientPortabilityJson({
+    caseIds: [cA.id],
+    ramq: 'EXEA85051201',
+    phone: '5145550101',
+    name: 'Alice Exemple',
+  });
+  const parsed = JSON.parse(portJson);
+  assert.equal(parsed.schema, PATIENT_PORTABILITY_SCHEMA);
+  assert.equal(parsed.counts.cases, 1);
+  assert.equal(parsed.counts.followUps, 1);
+  assert.equal(parsed.counts.vaccinationAppointments, 1);
+  assert.equal(parsed.counts.communications, 1);
+  assert.equal(parsed.cases[0].id, cA.id);
+  assert.doesNotMatch(portJson, /Bruno Autre|AUTB79020201|Suivi Bruno/);
+  assert.ok(bundle.counts.cases === 1);
+
+  const portAudit = vault.auditLog.find((e) => e.action === 'patient.portability-export');
+  assert.ok(portAudit, 'portability export must append an audit.access entry');
+  assert.doesNotMatch(String(portAudit.detail || ''), /Alice|EXEA/);
+  assert.equal(vault.communicationsLog.some((e) => e.channel === 'patient-portability'), true);
+
+  await vault.recordPatientAccessPrint({ caseIds: [cA.id], name: 'Alice Exemple', phone: '5145550101' });
+  assert.equal(vault.auditLog.some((e) => e.action === 'patient.access-print'), true);
+  assert.equal(vault.communicationsLog.some((e) => e.channel === 'patient-access-print'), true);
+
+  // 4. 30-day rights request tracker + CSV formula injection defense + reload persistence.
+  const req = await vault.recordRightsRequest({
+    patientLabel: '=HYPERLINK("https://bad.example","Alice")',
+    type: 'portability',
+    requestedAt: '2026-12-01',
+    identityVerified: true,
+    notes: '+CMD test',
+  });
+  assert.equal(req.dueAt, '2026-12-31', 'must auto-compute 30 calendar day statutory due date');
+  const csv = vault.exportRightsRequestsCsv();
+  assert.match(csv, /"'=HYPERLINK/);
+  assert.match(csv, /"'\+CMD test/);
+
+  const fulfilled = await vault.updateRightsRequestStatus(req.id, {
+    status: 'fulfilled',
+    resolutionNote: 'Copie JSON remise en personne',
+  });
+  assert.equal(fulfilled.status, 'fulfilled');
+  assert.ok(fulfilled.resolvedAt);
+
+  vault.lock('done');
+  const reopened = await PharmacyVault.unlock({ adapter, secret: pass, modules, idleTimeoutMs: 0 });
+  assert.equal(reopened.getComplianceChecklist().completedCount, 2);
+  assert.equal(reopened.listRightsRequests().length, 1);
+  assert.equal(reopened.listRightsRequests()[0].status, 'fulfilled');
+  reopened.lock('done');
+});
+
+test('Retention policy defaults to 730 days, blocks legal holds & pending follow-ups, purges safely with destruction cert, and never resurrects on merge backup', async () => {
+  const store = createSharedMemoryStore();
+  const adapter = new MemoryVaultAdapter(store, 'RetentionTest');
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+  const pass = 'passphrase-retention-2026';
+
+  const { vault } = await PharmacyVault.create({
+    adapter,
+    pharmacy: { name: 'Pharmacie Rétention OPQ', phone: '5145550188', address: '600 Rue Principale, Montréal, QC H2X 1Y4' },
+    passphrase: pass,
+    iterations: 310_000,
+    modules,
+    idleTimeoutMs: 0,
+  });
+
+  assert.equal(vault.getRetentionPolicy().closedCaseRetentionDays, DEFAULT_CLOSED_CASE_RETENTION_DAYS);
+  assert.equal(DEFAULT_CLOSED_CASE_RETENTION_DAYS, 730);
+  await assert.rejects(vault.setRetentionPolicy({ closedCaseRetentionDays: 10 }), /retention-days-invalid/);
+  await assert.rejects(vault.setRetentionPolicy({ closedCaseRetentionDays: 9999 }), /retention-days-invalid/);
+  await vault.setRetentionPolicy({ closedCaseRetentionDays: 30 });
+
+  const baseNow = Date.parse('2026-12-17T12:00:00Z');
+  const oldTs = baseNow - 45 * 86_400_000;
+  const recentTs = baseNow - 5 * 86_400_000;
+
+  const caseA = await vault.dispatch('pharmacy-case-create', { firstName: 'CasAncien', lastName: 'Purgable', phone: '5145550111', reason: 'Fermé ancien' });
+  const caseB = await vault.dispatch('pharmacy-case-create', { firstName: 'CasGel', lastName: 'Legal', phone: '5145550112', reason: 'Sous gel' });
+  const caseC = await vault.dispatch('pharmacy-case-create', { firstName: 'CasSuivi', lastName: 'Actif', phone: '5145550113', reason: 'Suivi pending' });
+  const caseD = await vault.dispatch('pharmacy-case-create', { firstName: 'CasOuvert', lastName: 'Ancien', phone: '5145550114', reason: 'Ouvert ancien' });
+  const caseE = await vault.dispatch('pharmacy-case-create', { firstName: 'CasRecent', lastName: 'Clos', phone: '5145550115', reason: 'Récent' });
+  for (const created of [caseA, caseB, caseC, caseD, caseE]) assert.equal(created.ok, true);
+
+  for (const id of [caseA.id, caseB.id, caseC.id, caseE.id]) {
+    await vault.dispatch('pharmacy-case-status', { id, status: 'done' });
+  }
+  const fuA = await vault.dispatch('pharmacy-followup-create-by-case', { id: caseA.id, firstDueOn: '2026-10-01', note: 'Suivi complété' });
+  await vault.dispatch('pharmacy-followup-update', { id: fuA.followUps[0].id, status: 'completed', outcome: 'stable' });
+  await vault.dispatch('pharmacy-followup-create-by-case', { id: caseC.id, firstDueOn: '2026-12-20', note: 'Suivi en attente' });
+  await vault.setCaseLegalHold(caseB.id, true, 'Dossier contesté / conservation');
+
+  // Simulate passage of time (> 45 days) for A, B, C, D while keeping E recent.
+  for (const id of [caseA.id, caseB.id, caseC.id, caseD.id]) {
+    vault.cases.get(id).updatedAt = oldTs;
+  }
+  vault.cases.get(caseE.id).updatedAt = recentTs;
+
+  // Legal hold must also block manual delete via dispatch.
+  const delHoldRes = await vault.dispatch('pharmacy-case-delete', { id: caseB.id });
+  assert.deepEqual(delHoldRes, { ok: false, code: 'case-legal-hold' });
+
+  // Dry-run preview identifies ONLY caseA.
+  const preview = vault.previewRetentionPurge({ retentionDays: 30, now: baseNow });
+  assert.equal(preview.eligibleCount, 1);
+  assert.equal(preview.eligibleCases[0].id, caseA.id);
+  assert.equal(preview.skippedLegalHold, 1);
+  assert.equal(preview.skippedPendingFollowUp, 1);
+
+  // Confirm flag is mandatory.
+  await assert.rejects(vault.executeRetentionPurge({ retentionDays: 30, confirm: false, now: baseNow }), /retention-purge-confirm-required/);
+
+  // Export an encrypted backup BEFORE purging so we can verify merge restore never resurrects caseA.
+  const prePurgeBackup = await vault.exportBackup(pass, 310_000);
+
+  const purgeRes = await vault.executeRetentionPurge({
+    retentionDays: 30,
+    confirm: true,
+    reason: 'Destruction périodique OPQ test',
+    now: baseNow,
+  });
+  assert.equal(purgeRes.purgedCount, 1);
+  assert.equal(purgeRes.purgedFollowUpCount, 1);
+  assert.equal(vault.cases.has(caseA.id), false);
+  assert.equal(vault.followUps.has(fuA.followUps[0].id), false);
+  assert.equal(vault.cases.has(caseB.id), true);
+  assert.equal(vault.cases.has(caseC.id), true);
+  assert.equal(vault.cases.has(caseD.id), true);
+  assert.equal(vault.cases.has(caseE.id), true);
+
+  const purgeAudit = vault.auditLog.find((e) => e.type === 'retention.purge');
+  assert.ok(purgeAudit);
+  assert.doesNotMatch(String(purgeAudit.detail || ''), /CasAncien/);
+
+  const certExport = JSON.parse(vault.exportDestructionCertificateJson());
+  assert.equal(certExport.schema, DESTRUCTION_CERTIFICATE_SCHEMA);
+  assert.equal(certExport.certificate.purgedCaseCount, 1);
+
+  // Merging an older pre-purge backup MUST NOT resurrect caseA or its follow-up.
+  await vault.restoreBackup(prePurgeBackup, pass, { mode: 'merge' });
+  assert.equal(vault.cases.has(caseA.id), false, 'purged case must never resurrect on merge backup');
+  assert.equal(vault.followUps.has(fuA.followUps[0].id), false, 'purged followUp must never resurrect on merge backup');
+  assert.equal(vault.cases.has(caseB.id), true);
+  assert.equal(vault.isCaseOnLegalHold(caseB.id), true);
+  vault.lock('done');
 });

@@ -108,11 +108,12 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   let loadedFromStore = false;
   let storeTools = {
     transferRequester: {
-      pharmacyName: '', address: '', phone: '', fax: '', pharmacistName: '', licenseNumber: '',
+      pharmacyName: '', address: '', phone: '', fax: '', pharmacistName: '', licenseNumber: '', pharmacists: [],
     },
     timesheet: { pharmacyName: '', employees: [], activePresetId: '', presets: [] },
     posterLabel: '',
   };
+  let savedPharmacists = [];
   let lastSavedRequesterJson = '';
 
   const root = node('div', 'dashboard-card tools-workspace');
@@ -217,8 +218,24 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const trPharmAddr = labeledInput('tools-transfer-pharm-address', 'Adresse', { autocomplete: 'street-address', maxLength: 300 });
   const trPharmPhone = labeledInput('tools-transfer-pharm-phone', 'Téléphone', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40 });
   const trPharmFax = labeledInput('tools-transfer-pharm-fax', 'Télécopieur', { type: 'tel', inputMode: 'tel', placeholder: '___-___-____', maxLength: 40 });
-  const trPharmacist = labeledInput('tools-transfer-pharmacist', 'Pharmacien en service', { placeholder: 'Nom du pharmacien', maxLength: 120 });
+  const trPharmacistSelect = labeledInput('tools-transfer-pharmacist-select', 'Pharmacien enregistré', {
+    tag: 'select',
+    fieldClass: 'tools-transfer-pharmacist-picker',
+    options: [['', '— Choisir —']],
+  });
+  const trPharmacist = labeledInput('tools-transfer-pharmacist', 'Pharmacien en service', {
+    placeholder: 'Nom du pharmacien',
+    maxLength: 120,
+    fieldClass: 'tools-transfer-pharmacist-name',
+  });
   const trLicense = labeledInput('tools-transfer-license', '# Licence', { placeholder: '_____', maxLength: 40, fieldClass: 'tools-tiny-inline-field' });
+  const trPharmSaveBtn = node('button', 'secondary compact-btn', '+ Enregistrer');
+  trPharmSaveBtn.type = 'button';
+  trPharmSaveBtn.id = 'tools-transfer-pharmacist-save';
+  const trPharmRemoveBtn = node('button', 'ghost compact-btn', 'Retirer');
+  trPharmRemoveBtn.type = 'button';
+  trPharmRemoveBtn.id = 'tools-transfer-pharmacist-remove';
+  trPharmRemoveBtn.hidden = true;
 
   const requesterBox = node('div', 'tools-requester-box tools-transfer-requester-compact');
   const requesterHead = node('div', 'tools-requester-head');
@@ -252,6 +269,56 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     reqToggleBtn.textContent = nextHidden ? 'Modifier coordonnées' : 'Masquer coordonnées';
   });
 
+  function normalizeSavedPharmacistList(raw) {
+    if (!Array.isArray(raw)) return [];
+    const byName = new Map();
+    for (const item of raw) {
+      if (!item || typeof item !== 'object') continue;
+      const name = String(item.name ?? item.pharmacistName ?? '').trim().replace(/\s+/g, ' ').slice(0, 120);
+      if (!name) continue;
+      const key = name.toLowerCase();
+      const prev = byName.get(key);
+      const id = String(item.id ?? prev?.id ?? '').trim().slice(0, 48) || `ph-${byName.size + 1}-${Date.now().toString(36)}`;
+      byName.delete(key);
+      byName.set(key, {
+        id,
+        name,
+        licenseNumber: String(item.licenseNumber ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
+      });
+      if (byName.size >= 40) break;
+    }
+    return [...byName.values()];
+  }
+
+  function renderSavedPharmacistOptions(selectedId = '') {
+    const sel = trPharmacistSelect.input;
+    const opts = [];
+    const placeholderOpt = document.createElement('option');
+    placeholderOpt.value = '';
+    placeholderOpt.textContent = savedPharmacists.length ? '— Choisir —' : '— Aucun enregistré —';
+    opts.push(placeholderOpt);
+    for (const ph of savedPharmacists) {
+      const opt = document.createElement('option');
+      opt.value = ph.id;
+      opt.textContent = ph.licenseNumber ? `${ph.name} (${ph.licenseNumber})` : ph.name;
+      opts.push(opt);
+    }
+    sel.replaceChildren(...opts);
+    const hasSelected = Boolean(selectedId && savedPharmacists.some((ph) => ph.id === selectedId));
+    sel.value = hasSelected ? selectedId : '';
+    trPharmRemoveBtn.hidden = !hasSelected;
+  }
+
+  function syncPharmacistSelectFromInputs() {
+    const typedName = trPharmacist.input.value.trim().toLowerCase();
+    const typedLic = trLicense.input.value.trim();
+    const match = typedName
+      ? savedPharmacists.find((ph) => ph.name.toLowerCase() === typedName && (!typedLic || !ph.licenseNumber || ph.licenseNumber === typedLic))
+      : null;
+    trPharmacistSelect.input.value = match ? match.id : '';
+    trPharmRemoveBtn.hidden = !match;
+  }
+
   function readRequesterFromInputs() {
     return {
       pharmacyName: trPharmName.input.value.trim(),
@@ -260,6 +327,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       fax: trPharmFax.input.value.trim(),
       pharmacistName: trPharmacist.input.value.trim(),
       licenseNumber: trLicense.input.value.trim(),
+      pharmacists: savedPharmacists.map((ph) => ({ ...ph })),
     };
   }
 
@@ -270,36 +338,92 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     trPharmFax.input.value = reqObj.fax || '';
     trPharmacist.input.value = reqObj.pharmacistName || '';
     trLicense.input.value = reqObj.licenseNumber || '';
+    savedPharmacists = normalizeSavedPharmacistList(reqObj.pharmacists);
+    const matched = trPharmacist.input.value.trim()
+      ? savedPharmacists.find((ph) => ph.name.toLowerCase() === trPharmacist.input.value.trim().toLowerCase())
+      : null;
+    renderSavedPharmacistOptions(matched?.id || '');
     updateRequesterSummary();
   }
 
-  async function persistRequester({ announce = false } = {}) {
+  async function persistRequester({ announce = false, statusMessage = '' } = {}) {
     trPharmPhone.input.value = formatPhoneDash(trPharmPhone.input.value);
     trPharmFax.input.value = formatPhoneDash(trPharmFax.input.value);
     updateRequesterSummary();
-    if (typeof api !== 'function') return;
+    if (typeof api !== 'function') return false;
     const next = readRequesterFromInputs();
     const serialized = JSON.stringify(next);
-    if (!announce && serialized === lastSavedRequesterJson) return;
+    if (!announce && serialized === lastSavedRequesterJson) return true;
     try {
       const reply = await api('pharmacy-tools-save', { transferRequester: next });
       if (reply?.ok) {
-        storeTools.transferRequester = { ...next };
-        lastSavedRequesterJson = serialized;
-        transferStatus.textContent = announce ? 'Coordonnées enregistrées dans le dossier de la pharmacie.' : 'Enregistré dans le dossier local.';
-        if (announce) onStatus('Coordonnées de transfert enregistrées.');
+        savedPharmacists = normalizeSavedPharmacistList(reply.tools?.transferRequester?.pharmacists ?? next.pharmacists);
+        storeTools.transferRequester = { ...next, pharmacists: savedPharmacists.map((ph) => ({ ...ph })) };
+        lastSavedRequesterJson = JSON.stringify(storeTools.transferRequester);
+        syncPharmacistSelectFromInputs();
+        transferStatus.textContent = statusMessage || (announce ? 'Coordonnées enregistrées dans le dossier de la pharmacie.' : 'Enregistré dans le dossier local.');
+        if (announce) onStatus(statusMessage || 'Coordonnées de transfert enregistrées.');
+        return true;
       }
     } catch {
       if (announce) transferStatus.textContent = 'Impossible d’enregistrer les coordonnées.';
     }
+    return false;
   }
 
-  for (const field of [trPharmName.input, trPharmAddr.input, trPharmPhone.input, trPharmFax.input, trPharmacist.input, trLicense.input]) {
+  for (const field of [trPharmName.input, trPharmAddr.input, trPharmPhone.input, trPharmFax.input]) {
     field.addEventListener('input', updateRequesterSummary);
     field.addEventListener('blur', () => { void persistRequester({ announce: false }); });
   }
+  for (const field of [trPharmacist.input, trLicense.input]) {
+    field.addEventListener('input', () => {
+      updateRequesterSummary();
+      syncPharmacistSelectFromInputs();
+    });
+    field.addEventListener('blur', () => { void persistRequester({ announce: false }); });
+  }
+  trPharmacistSelect.input.addEventListener('change', () => {
+    const selectedId = trPharmacistSelect.input.value;
+    const chosen = savedPharmacists.find((ph) => ph.id === selectedId) ?? null;
+    if (chosen) {
+      trPharmacist.input.value = chosen.name;
+      trLicense.input.value = chosen.licenseNumber || '';
+      trPharmRemoveBtn.hidden = false;
+      updateRequesterSummary();
+      void persistRequester({ announce: false, statusMessage: `Pharmacien en service : ${chosen.name}.` });
+    } else {
+      trPharmRemoveBtn.hidden = true;
+    }
+  });
+  trPharmSaveBtn.addEventListener('click', () => {
+    const name = trPharmacist.input.value.trim().replace(/\s+/g, ' ');
+    const licenseNumber = trLicense.input.value.trim();
+    if (!name) {
+      transferStatus.textContent = 'Indiquez le nom du pharmacien à enregistrer.';
+      trPharmacist.input.focus();
+      return;
+    }
+    const existingIdx = savedPharmacists.findIndex((ph) => ph.name.toLowerCase() === name.toLowerCase());
+    const id = existingIdx >= 0
+      ? savedPharmacists[existingIdx].id
+      : `ph-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const entry = { id, name, licenseNumber };
+    if (existingIdx >= 0) savedPharmacists[existingIdx] = entry;
+    else savedPharmacists = [...savedPharmacists.slice(-39), entry];
+    renderSavedPharmacistOptions(id);
+    void persistRequester({ announce: true, statusMessage: `Pharmacien enregistré : ${name}.` });
+  });
+  trPharmRemoveBtn.addEventListener('click', () => {
+    const selectedId = trPharmacistSelect.input.value;
+    const chosen = savedPharmacists.find((ph) => ph.id === selectedId);
+    if (!chosen) return;
+    savedPharmacists = savedPharmacists.filter((ph) => ph.id !== selectedId);
+    renderSavedPharmacistOptions('');
+    void persistRequester({ announce: true, statusMessage: `Pharmacien retiré de la liste : ${chosen.name}.` });
+  });
   saveReqBtn.addEventListener('click', () => { void persistRequester({ announce: true }); });
   updateRequesterSummary();
+  renderSavedPharmacistOptions('');
 
   const trDate = labeledInput('tools-transfer-date', 'Date', { type: 'date', value: todayLocalYmd() });
   const trPatient = labeledInput('tools-transfer-patient', 'Patient', { placeholder: 'Nom, prénom', maxLength: 140 });
@@ -542,7 +666,9 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
 
   const trFooter = node('div', 'tools-transfer-footer');
   const signerGroup = node('div', 'tools-transfer-signer-group');
-  signerGroup.append(trPharmacist.wrap, trLicense.wrap);
+  const pharmActions = node('div', 'tools-transfer-pharmacist-actions');
+  pharmActions.append(trPharmSaveBtn, trPharmRemoveBtn);
+  signerGroup.append(trPharmacistSelect.wrap, trPharmacist.wrap, trLicense.wrap, pharmActions);
   const trActions = node('div', 'actions tools-transfer-footer-actions');
   const trResetBtn = node('button', 'secondary', 'Réinitialiser');
   trResetBtn.type = 'button';
@@ -1467,6 +1593,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
           fax: tools.transferRequester?.fax || pharm.fax || '',
           pharmacistName: tools.transferRequester?.pharmacistName || vaccSet.pharmacistName || '',
           licenseNumber: tools.transferRequester?.licenseNumber || vaccSet.licenseNumber || '',
+          pharmacists: normalizeSavedPharmacistList(tools.transferRequester?.pharmacists),
         },
         timesheet: {
           pharmacyName: activePreset?.pharmacyName || rawTs.pharmacyName || pharm.name || '',
@@ -1477,7 +1604,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
         posterLabel: String(tools.posterLabel ?? ''),
       };
       applyRequesterToInputs(storeTools.transferRequester);
-      lastSavedRequesterJson = JSON.stringify(storeTools.transferRequester);
+      lastSavedRequesterJson = JSON.stringify(readRequesterFromInputs());
 
       disarmDeletePreset();
       tsEditingMode = 'edit';
@@ -1510,7 +1637,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       loadedFromStore = false;
       storeTools = {
         transferRequester: {
-          pharmacyName: '', address: '', phone: '', fax: '', pharmacistName: '', licenseNumber: '',
+          pharmacyName: '', address: '', phone: '', fax: '', pharmacistName: '', licenseNumber: '', pharmacists: [],
         },
         timesheet: { pharmacyName: '', employees: [], activePresetId: '', presets: [] },
         posterLabel: '',

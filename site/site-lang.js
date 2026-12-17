@@ -926,6 +926,11 @@ function applyTableauPage(lang) {
     ['#case-fu-manual-details summary', 'Manual scheduling (date / interval)'],
     ['#patients-panel .patients-head-title p', 'Indexed directory of patient records and consultations.'],
     ['#patient-dossier-drawer h4', 'Consultations & follow-ups'],
+    ['#patient-dossier-export-json', 'Export dossier (JSON — Law 25)'],
+    ['#patient-dossier-print-access', 'Print patient access copy (PDF)'],
+    ['#patient-dossier-new-rights-req', 'Log request (30 days)'],
+    ['#vault-recovery-art77-print', 'Print s. 77 mandate (PDF)'],
+    ['#vault-recovery-art77-export', 'Save proof (JSON)'],
     ['#history-panel h2', 'History'],
     ['#history-panel .dashboard-topbar p', 'All consultations and follow-ups for this pharmacy.'],
     ['#settings-panel .settings-header h2', 'Settings'],
@@ -953,6 +958,18 @@ function applyTableauPage(lang) {
     ['#vault-art77-print-btn', 'Print certificate (PDF)'],
     ['#vault-art77-export-json', 'Export proof (JSON)'],
     ['#vault-art77-revoke-btn', 'Revoke mandate'],
+    ['#vault-adoption-checklist-box .vault-checklist-head strong', 'Pharmacy adoption checklist (Law 25 / LRSSS)'],
+    ['#vault-rights-requests-details .settings-accordion-title', 'Access, portability & rectification requests (30 days)'],
+    ['#vault-rights-requests-details .settings-accordion-hint', 'Structured register of patient rights requests (Law 25 / LRSSS — +30 d due date)'],
+    ['#vault-rights-export-csv', 'Export requests (CSV)'],
+    ['#vault-rights-export-json', 'Export requests (JSON)'],
+    ['#vault-rights-add-btn', 'Log request (+30 d due date)'],
+    ['#vault-retention-details .settings-accordion-title', 'Retention, legal hold & secure purge (OPQ >= 2 yrs)'],
+    ['#vault-retention-details .settings-accordion-hint', 'Inactivity retention policy, deletion holds, and destruction certificate'],
+    ['#vault-retention-save-btn', 'Save retention period'],
+    ['#vault-retention-preview-btn', 'Preview eligible closed records (dry run)'],
+    ['#vault-retention-cert-export', 'Export destruction certificate (JSON)'],
+    ['#vault-retention-execute-btn', 'Permanently purge eligible closed records'],
     ['#vault-autobackup-details .settings-accordion-title', 'Automatic backups & checkpoints'],
     ['#vault-autobackup-details .settings-accordion-hint', 'Backup folder, frequency, retention, and reminder'],
     ['#vault-export-passphrase-details .settings-accordion-title', 'Export with separate passphrase'],
@@ -1116,7 +1133,7 @@ function applyTableauPage(lang) {
     return [
       document.createTextNode('Accept now the '),
       ext,
-      document.createTextNode(' for optional pharmasoins.ca hosted services (Bedrock Montreal AI, SMS QR link, <= 24 h relay). Not needed if self-hosted.'),
+      document.createTextNode(' for optional pharmasoins.ca hosted services (AWS Bedrock Canada AI, SMS QR link, <= 24 h relay). Optional — you can also sign, print, or save it later in Settings (not needed if self-hosted).'),
     ];
   }, lang);
   setText(qs('label[for="vault-create-rprp-name"]'), 'Signing RPRP / pharmacist name and title *', lang);
@@ -1256,6 +1273,8 @@ function applyTableauPage(lang) {
       ['tools-tab-dispill', 'Blister-pack calendar (Dispill)'],
       ['tools-tab-timesheet', 'Schedule'],
       ['tools-transfer-save-requester', 'Save local details'],
+      ['tools-transfer-pharmacist-save', '+ Save'],
+      ['tools-transfer-pharmacist-remove', 'Remove'],
       ['tools-transfer-reset', 'Reset'],
       ['tools-transfer-print', 'Print'],
       ['tools-timesheet-preset-new', '+ New preset'],
@@ -1272,6 +1291,8 @@ function applyTableauPage(lang) {
     ]) {
       setText(byId(id), val, lang);
     }
+    setText(qs('label[for="tools-transfer-pharmacist-select"]'), 'Saved pharmacist', lang);
+    setText(qs('label[for="tools-transfer-pharmacist"]'), 'Duty pharmacist', lang);
   }
 }
 

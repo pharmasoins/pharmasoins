@@ -1,8 +1,8 @@
 # Patient callback launch checklist — privacy and legal foundation
 
-Updated 2026-12-16. Architecture status: **local-first client vault is implemented on `/formulaire` and `/tableau`, and managed AI routes (`/api/ai/*`) are active with strict client/server scrubbing (`realPatientReady: false` remains fail-closed on central `/relay/v1/*` handoff, and Santé Québec PST/TGV certification has NOT been obtained).** Use synthetic data only until a pharmacy RPRP and counsel complete all governance, contractual, and certification gates (LRSSS art. 77, 78, 92–93, 106, 107, 265 ; `R-22.1, r. 1` & `r. 2` ; *C.T. 212626*). This document is not legal advice, a privacy certification or evidence of compliance.
+Updated 2026-12-17. Architecture status: **local-first client vault is implemented on `/formulaire` and `/tableau`, and managed AI routes (`/api/ai/*`) are active with strict client/server scrubbing (`realPatientReady: false` remains fail-closed on central `/relay/v1/*` handoff, and Santé Québec PST/TGV certification has NOT been obtained).** Use synthetic data only until a pharmacy RPRP and counsel complete all governance, contractual, and certification gates (LRSSS art. 77, 78, 92–93, 106, 107, 265 ; `R-22.1, r. 1` & `r. 2` ; *C.T. 212626*). This document is not legal advice, a privacy certification or evidence of compliance.
 
-Related: [patient-callback-flow.md](patient-callback-flow.md), [patient-service-boundary.md](patient-service-boundary.md), [public-claims-audit.md](public-claims-audit.md), [contrat-art77-modele.md](contrat-art77-modele.md), [efvp-art106-art78-modele.md](efvp-art106-art78-modele.md), [registre-pst-art107-modele.md](registre-pst-art107-modele.md), [../clinical/workflow.mjs](../clinical/workflow.mjs).
+Related: [patient-callback-flow.md](patient-callback-flow.md), [patient-service-boundary.md](patient-service-boundary.md), [public-claims-audit.md](public-claims-audit.md), [contrat-art77-modele.md](contrat-art77-modele.md), [efvp-art106-art78-modele.md](efvp-art106-art78-modele.md), [registre-pst-art107-modele.md](registre-pst-art107-modele.md), [security-review-pack.md](security-review-pack.md), [../clinical/workflow.mjs](../clinical/workflow.mjs).
 
 ## 1. Legal applicability and control matrix
 
@@ -111,7 +111,8 @@ Hosting location is not a compliance badge. Encryption at rest plus TLS is not e
 - Provide computerized information collected from the person in a structured, commonly used technological format on request (portability), and transmit it to an authorized third party on request.
 - Correct inaccurate, incomplete or ambiguous information, and information collected/kept unlawfully; notify recipients where required.
 - Document the request, identity check, decision, redactions and response. Access can be restricted where it would cause serious harm to health, subject to law.
-- Current clinical export is **encrypted backup only** and there is no patient-facing access/correction workflow. This is a launch gap, not an implemented right.
+- **Implemented in local-first client vault (`site/pharmacy-vault.js`, `site/tableau.html`):** single-patient structured JSON portability export (`pharmasoins.patient-portability.v1`), printable PDF access summary (`recordPatientAccessPrint`), automatic audit-log + art. 265 register recording on each export/print, and an encrypted 30-day patient rights request register (`recordRightsRequest`, `updateRightsRequestStatus`, CSV/JSON export).
+- **Still open before real-patient production:** written pharmacy SOP for identity/authority verification, pharmacist harm-restriction review, and legal RPRP validation.
 
 ## 9. Retention, deletion and exceptions
 
@@ -121,7 +122,7 @@ Hosting location is not a compliance badge. Encryption at rest plus TLS is not e
 - Legal hold / litigation / investigation / mandatory retention suspends deletion; document the hold.
 - Delete from live systems **and** backups within a defined period; verify restore paths do not resurrect deleted records.
 - Anonymization is not a casual de-identification step: it requires recognized best practices and the government regulation criteria. De-identified data that can still identify someone remains personal information.
-- No retention/deletion code or schedule is implemented in `clinical/workflow.mjs`.
+- **Implemented in local-first client vault (`site/pharmacy-vault.js`, `site/tableau.html`):** configurable closed-case inactivity policy (default `730` days / 2 years OPQ minimum), per-case legal holds (`setCaseLegalHold`, blocking both manual deletion and scheduled purge), dry-run preview (`previewRetentionPurge`), confirmed purge (`executeRetentionPurge`) emitting tombstone-safe `case.delete` events (verified non-resurrected on `restoreBackup(..., { mode: 'merge' })`), zero-PHI `retention.purge` audit entries, JSON destruction certificates, and explicit operator prompt to rotate superseded `.psbackup.enc` archives. (`clinical/workflow.mjs` remains an offline synthetic core without retention scheduling.)
 
 ## 10. Incident response
 
@@ -182,6 +183,9 @@ The published notice must match the architecture and must not overclaim. Minimum
 - [x] Owner source intake rejects patient-data confirmation failure and unofficial hosts; source intake stays private.
 - [x] MCP reader is read-only, SWM-only, with hardcoded `aipharmagent` scope and no draft fallback.
 - [x] Offline synthetic AES-256-GCM state/backups with explicit key, pharmacy binding and non-destructive wrong-key/corrupt-backup refusal.
+- [x] Local-first single-patient portability JSON (`pharmasoins.patient-portability.v1`), printable access summary, and 30-day rights request register in `site/pharmacy-vault.js` (technical workflow only — legal SOP remains open).
+- [x] Local-first closed-case retention policy (OPQ 730-day default), legal holds, dry-run preview, tombstone-safe purge, and destruction certificates in `site/pharmacy-vault.js` (operator must rotate old `.psbackup.enc` files).
+- [x] Automated CI self-audit suite ([`test/security-privacy-audit.test.mjs`](../test/security-privacy-audit.test.mjs)) and reviewer pack ([`docs/security-review-pack.md`](security-review-pack.md)) — supports, does not replace, independent review.
 - [x] Public notice states the service is closed and distinguishes automatic curation from human verification.
 - [x] Public notice does not claim Loi 25/LRSSS/HIPAA/GDPR compliance, Quebec hosting, E2EE or processor no-training.
 
@@ -190,10 +194,10 @@ The published notice must match the architecture and must not overclaim. Minimum
 - [ ] Legal controller confirmed; named privacy officer and published contact.
 - [ ] Written LRSSS/P-39.1 applicability opinion and professional-secrecy review.
 - [ ] EFVP approved for the clinical system, vendors and any outside-Québec transfer.
-- [ ] Written processor agreements with no-training, retention/deletion, subprocessor and location terms verified.
+- [ ] Written processor agreements with no-training, retention/deletion, subprocessor and location terms verified (beyond the optional clickwrap art. 77 mandate for `pharmasoins.ca` hosted tools).
 - [ ] Consent/purpose/minimization design reviewed by the responsible pharmacist and privacy officer.
-- [ ] Access/correction/portability workflow, identity verification and 30-day response procedure.
-- [ ] Retention/deletion schedule, legal holds and backup deletion verified.
+- [ ] Written identity-verification & harm-restriction SOP for patient access/correction/portability requests approved by RPRP.
+- [ ] Backup rotation schedule & legal-hold governance SOP approved (alongside implemented vault purge tools).
 - [ ] Incident register, notification templates, on-call ownership and tabletop completed.
 - [ ] Responsible pharmacist identified; service offering, fees/RAMQ eligibility and emergency routing validated.
 - [ ] Clinical hosting, authentication, role isolation, session expiry, audit and key custody verified.

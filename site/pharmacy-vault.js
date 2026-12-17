@@ -91,6 +91,14 @@ export const ART77_MANDATE_CANONICAL_TEXT = [
   '7. Avertissements : Pharmasoins n’est pas certifié PST/TGV par Santé Québec (realPatientReady: false). L’IA fournit une aide purement documentaire ; le pharmacien conserve l’entière responsabilité clinique (Urgence : 911 | Info-Santé : 811).',
 ].join('\n');
 export const ART77_MANDATE_SHA256 = '34cb5b57847cb23b93836c395c597b34813a56fee259183d0c05aa7254c51b2f';
+export const PATIENT_PORTABILITY_SCHEMA = 'pharmasoins.patient-portability.v1';
+export const DESTRUCTION_CERTIFICATE_SCHEMA = 'pharmasoins.destruction-certificate.v1';
+export const DEFAULT_CLOSED_CASE_RETENTION_DAYS = 730;
+const MIN_RETENTION_DAYS = 30;
+const MAX_RETENTION_DAYS = 3650;
+const CLOSED_CASE_STATUSES = new Set(['done', 'cancelled', 'unreachable', 'refused']);
+const RIGHTS_REQUEST_TYPES = new Set(['access', 'portability', 'rectification', 'deletion']);
+const RIGHTS_REQUEST_STATUSES = new Set(['open', 'fulfilled', 'refused']);
 export const LEGACY_SUIVIS_SOURCE = 'reclamacie-suivis';
 const LEGACY_SUIVIS_MAX_BYTES = 5 * 1024 * 1024;
 const LEGACY_SUIVIS_MAX_ENTRIES = 5000;
@@ -550,6 +558,7 @@ function createDefaultToolsState() {
       fax: '',
       pharmacistName: '',
       licenseNumber: '',
+      pharmacists: [],
     },
     timesheet: {
       pharmacyName: '',
@@ -725,6 +734,27 @@ function mergeTimesheetState(currentTs, incomingTs) {
   });
 }
 
+function normalizeTransferPharmacists(raw) {
+  if (!Array.isArray(raw)) return [];
+  const byName = new Map();
+  for (const item of raw) {
+    if (!isObj(item)) continue;
+    const name = cleanStr(item.name ?? item.pharmacistName, 120);
+    if (!name) continue;
+    const key = name.toLowerCase();
+    const prev = byName.get(key);
+    const id = cleanStr(item.id, 48) || prev?.id || randomHex(6);
+    byName.delete(key);
+    byName.set(key, {
+      id,
+      name,
+      licenseNumber: cleanStr(item.licenseNumber, 40),
+    });
+    if (byName.size >= 40) break;
+  }
+  return [...byName.values()];
+}
+
 function normalizeToolsState(raw) {
   const def = createDefaultToolsState();
   if (!isObj(raw)) return def;
@@ -737,6 +767,7 @@ function normalizeToolsState(raw) {
       fax: cleanStr(tr.fax, 40),
       pharmacistName: cleanStr(tr.pharmacistName, 120),
       licenseNumber: cleanStr(tr.licenseNumber, 40),
+      pharmacists: normalizeTransferPharmacists(tr.pharmacists),
     },
     timesheet: normalizeTimesheetState(raw.timesheet),
     references: normalizeToolReferences(raw.references),
@@ -1228,6 +1259,141 @@ function normalizeArt77Mandate(raw) {
   };
 }
 
+function normalizeComplianceChecklist(raw) {
+  const src = isObj(raw) ? raw : {};
+  return {
+    efvpCompleted: Boolean(src.efvpCompleted),
+    pstRegisterReady: Boolean(src.pstRegisterReady),
+    staffTrained: Boolean(src.staffTrained),
+    backupTested: Boolean(src.backupTested),
+    notes: cleanStr(src.notes, 400),
+    updatedAt: cleanStr(src.updatedAt, 40) || null,
+  };
+}
+
+function clampRetentionDays(value) {
+  const num = Number(value);
+  if (!Number.isInteger(num) || num < MIN_RETENTION_DAYS || num > MAX_RETENTION_DAYS) {
+    return DEFAULT_CLOSED_CASE_RETENTION_DAYS;
+  }
+  return num;
+}
+
+function normalizeDestructionCertificate(raw) {
+  if (!isObj(raw)) return null;
+  const id = cleanStr(raw.id, 64);
+  if (!id) return null;
+  return {
+    id,
+    schema: DESTRUCTION_CERTIFICATE_SCHEMA,
+    ts: Number(raw.ts) || Date.now(),
+    executedAt: cleanStr(raw.executedAt, 40) || new Date(Number(raw.ts) || Date.now()).toISOString(),
+    retentionDays: clampRetentionDays(raw.retentionDays),
+    cutoffIso: cleanStr(raw.cutoffIso, 40) || '',
+    purgedCaseCount: Math.max(0, Number(raw.purgedCaseCount) || 0),
+    purgedFollowUpCount: Math.max(0, Number(raw.purgedFollowUpCount) || 0),
+    caseCodes: Array.isArray(raw.caseCodes) ? raw.caseCodes.map((c) => cleanStr(c, 32)).filter(Boolean) : [],
+    pharmacyName: cleanStr(raw.pharmacyName, 160),
+    reason: cleanStr(raw.reason, 240),
+    actorId: raw.actorId ? cleanStr(raw.actorId, 48) : null,
+    actorName: raw.actorName ? cleanStr(raw.actorName, 120) : null,
+    actorRole: raw.actorRole ? cleanStr(raw.actorRole, 32) : null,
+    actorLicense: raw.actorLicense ? cleanStr(raw.actorLicense, 40) : null,
+    deviceId: cleanStr(raw.deviceId, 48),
+    backupRotationWarning: cleanStr(raw.backupRotationWarning, 300),
+  };
+}
+
+function normalizeRetentionSettings(raw) {
+  const src = isObj(raw) ? raw : {};
+  const holdSet = new Set(
+    (Array.isArray(src.legalHoldCaseIds) ? src.legalHoldCaseIds : [])
+      .map((id) => cleanStr(id, 80))
+      .filter(Boolean),
+  );
+  const legalHoldReasons = {};
+  if (isObj(src.legalHoldReasons)) {
+    for (const cid of holdSet) {
+      const entry = src.legalHoldReasons[cid];
+      if (!isObj(entry)) continue;
+      legalHoldReasons[cid] = {
+        reason: cleanStr(entry.reason, 240) || 'Gel légal / conservation',
+        setAt: cleanStr(entry.setAt, 40) || null,
+        actorName: cleanStr(entry.actorName, 120),
+      };
+    }
+  }
+  const purgeHistory = [];
+  const seenPurges = new Set();
+  for (const rawCert of Array.isArray(src.purgeHistory) ? src.purgeHistory : []) {
+    const cert = normalizeDestructionCertificate(rawCert);
+    if (!cert || seenPurges.has(cert.id)) continue;
+    seenPurges.add(cert.id);
+    purgeHistory.push(cert);
+  }
+  purgeHistory.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  const lastCert = purgeHistory[purgeHistory.length - 1] ?? null;
+  return {
+    closedCaseRetentionDays: clampRetentionDays(src.closedCaseRetentionDays),
+    legalHoldCaseIds: [...holdSet],
+    legalHoldReasons,
+    lastPurgeAt: cleanStr(src.lastPurgeAt, 40) || lastCert?.executedAt || null,
+    lastPurgeCount: Math.max(0, Number(src.lastPurgeCount ?? lastCert?.purgedCaseCount ?? 0) || 0),
+    purgeHistory,
+  };
+}
+
+function normalizeRightsRequest(raw) {
+  if (!isObj(raw)) return null;
+  const patientLabel = cleanStr(raw.patientLabel, 160);
+  if (!patientLabel) return null;
+  const type = RIGHTS_REQUEST_TYPES.has(raw.type) ? raw.type : 'access';
+  const status = RIGHTS_REQUEST_STATUSES.has(raw.status) ? raw.status : 'open';
+  const createdAt = Number(raw.createdAt) || Date.now();
+  const fallbackDate = new Date(createdAt).toISOString().slice(0, 10);
+  const requestedAt = isValidCalendarDate(raw.requestedAt) ? String(raw.requestedAt).trim() : fallbackDate;
+  const dueAt = isValidCalendarDate(raw.dueAt) ? String(raw.dueAt).trim() : addDaysIso(requestedAt, 30);
+  return {
+    id: cleanStr(raw.id, 64) || randomHex(8),
+    patientLabel,
+    patientKey: cleanStr(raw.patientKey, 120),
+    type,
+    status,
+    requestedAt,
+    dueAt,
+    identityVerified: Boolean(raw.identityVerified),
+    notes: cleanStr(raw.notes, 1000),
+    resolutionNote: status === 'open' ? '' : cleanStr(raw.resolutionNote, 1000),
+    resolvedAt: status === 'open' ? null : (cleanStr(raw.resolvedAt, 40) || new Date(Number(raw.updatedAt) || createdAt).toISOString()),
+    createdAt,
+    updatedAt: Number(raw.updatedAt) || createdAt,
+    actorId: raw.actorId ? cleanStr(raw.actorId, 48) : null,
+    actorName: raw.actorName ? cleanStr(raw.actorName, 120) : null,
+    actorRole: raw.actorRole ? cleanStr(raw.actorRole, 32) : null,
+    actorLicense: raw.actorLicense ? cleanStr(raw.actorLicense, 40) : null,
+    deviceId: cleanStr(raw.deviceId, 48),
+  };
+}
+
+function normRamqValue(value) {
+  return String(value ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+}
+
+function normPhoneDigits(value) {
+  const digits = String(value ?? '').replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('1')) return digits.slice(1);
+  return digits;
+}
+
+function normPersonName(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
 function escapeCsvCell(value) {
   let s = String(value ?? '');
   if (/^[=+\-@\t\r\n]/.test(s) || /^[\t\r\n ]+[=+\-@]/.test(s)) {
@@ -1323,7 +1489,13 @@ export class PharmacyVault {
       email: cleanStr(meta.pharmacy?.email, 254),
       applicantName: cleanStr(meta.pharmacy?.applicantName, 160),
     };
-    this.settings = { acceptedTermsHash: TERMS_HASH, callbacks: false, art77Mandate: null };
+    this.settings = {
+      acceptedTermsHash: TERMS_HASH,
+      callbacks: false,
+      art77Mandate: null,
+      complianceChecklist: normalizeComplianceChecklist(null),
+      retention: normalizeRetentionSettings(null),
+    };
     this.vaccination = createDefaultVaccinationState();
     this.tools = createDefaultToolsState();
     this.kiosk = clone(meta.kiosk ?? { enabled: false, mode: 'qr', pairingTokenHash: null, lanUrl: '', updatedAt: null });
@@ -1333,6 +1505,7 @@ export class PharmacyVault {
     this.staffRoster = [];
     this.activeActor = null;
     this.communicationsLog = [];
+    this.rightsRequests = [];
     this.auditLog = [];
     this._pendingWrites = new Set();
     this.revision = 0;
@@ -1604,7 +1777,15 @@ export class PharmacyVault {
     this.staffRoster = [];
     this.activeActor = null;
     this.communicationsLog = [];
+    this.rightsRequests = [];
     this.auditLog = [];
+    this.settings = {
+      acceptedTermsHash: TERMS_HASH,
+      callbacks: false,
+      art77Mandate: null,
+      complianceChecklist: normalizeComplianceChecklist(null),
+      retention: normalizeRetentionSettings(null),
+    };
     this.tools = createDefaultToolsState();
     this.setStatus('locked');
     this.onLock?.(reason);
@@ -1630,6 +1811,7 @@ export class PharmacyVault {
       followUps: [...this.followUps.values()].map(clone),
       staffRoster: clone(this.staffRoster),
       communicationsLog: clone(this.communicationsLog),
+      rightsRequests: clone(this.rightsRequests),
       auditLog: clone(this.auditLog),
     };
   }
@@ -1649,6 +1831,16 @@ export class PharmacyVault {
         callbacks: false,
         ...clone(snap.settings),
         art77Mandate: normalizeArt77Mandate(snap.settings.art77Mandate),
+        complianceChecklist: normalizeComplianceChecklist(snap.settings.complianceChecklist),
+        retention: normalizeRetentionSettings(snap.settings.retention),
+      };
+    } else {
+      this.settings = {
+        acceptedTermsHash: TERMS_HASH,
+        callbacks: false,
+        art77Mandate: null,
+        complianceChecklist: normalizeComplianceChecklist(null),
+        retention: normalizeRetentionSettings(null),
       };
     }
     if (isObj(snap.kiosk)) this.kiosk = clone(snap.kiosk);
@@ -1664,6 +1856,9 @@ export class PharmacyVault {
       : [];
     this.communicationsLog = Array.isArray(snap.communicationsLog)
       ? snap.communicationsLog.map(normalizeCommunicationEntry).filter(Boolean)
+      : [];
+    this.rightsRequests = Array.isArray(snap.rightsRequests)
+      ? snap.rightsRequests.map(normalizeRightsRequest).filter(Boolean)
       : [];
     this.auditLog = Array.isArray(snap.auditLog) ? snap.auditLog.map(normalizeAuditEntry) : [];
     if (this.activeActor) {
@@ -1802,6 +1997,10 @@ export class PharmacyVault {
         this._statusPublishLastSig?.delete?.(p.id);
         this._statusPublishAt?.delete?.(p.id);
         this.cases.delete(p.id);
+        if (this.settings?.retention?.legalHoldCaseIds?.includes(p.id)) {
+          this.settings.retention.legalHoldCaseIds = this.settings.retention.legalHoldCaseIds.filter((cid) => cid !== p.id);
+          if (this.settings.retention.legalHoldReasons) delete this.settings.retention.legalHoldReasons[p.id];
+        }
         const explicitIds = new Set(Array.isArray(p.followUpIds) ? p.followUpIds : []);
         for (const [fid, f] of [...this.followUps.entries()]) {
           if (f?.caseId === p.id || explicitIds.has(fid)) {
@@ -1853,6 +2052,65 @@ export class PharmacyVault {
       }
       case 'mandate.art77': {
         this.settings.art77Mandate = normalizeArt77Mandate(p.mandate);
+        break;
+      }
+      case 'compliance.checklist': {
+        this.settings.complianceChecklist = normalizeComplianceChecklist(p.checklist);
+        break;
+      }
+      case 'rights.upsert': {
+        const req = normalizeRightsRequest(p.request);
+        if (!req) break;
+        const idx = this.rightsRequests.findIndex((item) => item.id === req.id);
+        if (idx >= 0) {
+          if ((req.updatedAt || 0) >= (this.rightsRequests[idx].updatedAt || 0)) {
+            this.rightsRequests[idx] = req;
+          }
+        } else {
+          this.rightsRequests.push(req);
+        }
+        this.rightsRequests.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        break;
+      }
+      case 'retention.policy': {
+        const cur = normalizeRetentionSettings(this.settings?.retention);
+        const days = Number(p.closedCaseRetentionDays);
+        if (Number.isInteger(days) && days >= MIN_RETENTION_DAYS && days <= MAX_RETENTION_DAYS) {
+          cur.closedCaseRetentionDays = days;
+        }
+        this.settings.retention = cur;
+        break;
+      }
+      case 'retention.hold': {
+        const cur = normalizeRetentionSettings(this.settings?.retention);
+        const cid = cleanStr(p.caseId, 80);
+        if (!cid) break;
+        const holds = new Set(cur.legalHoldCaseIds);
+        if (p.held === true) {
+          holds.add(cid);
+          cur.legalHoldReasons[cid] = {
+            reason: cleanStr(p.reason, 240) || 'Gel légal / conservation',
+            setAt: cleanStr(p.setAt, 40) || new Date(event.ts || Date.now()).toISOString(),
+            actorName: cleanStr(event.actor?.name, 120),
+          };
+        } else {
+          holds.delete(cid);
+          delete cur.legalHoldReasons[cid];
+        }
+        cur.legalHoldCaseIds = [...holds];
+        this.settings.retention = cur;
+        break;
+      }
+      case 'retention.purge': {
+        const cur = normalizeRetentionSettings(this.settings?.retention);
+        const cert = normalizeDestructionCertificate(p.certificate);
+        if (cert && !cur.purgeHistory.some((h) => h.id === cert.id)) {
+          cur.purgeHistory.push(cert);
+          cur.purgeHistory.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          cur.lastPurgeAt = cert.executedAt;
+          cur.lastPurgeCount = cert.purgedCaseCount;
+        }
+        this.settings.retention = cur;
         break;
       }
       case 'kiosk.set': {
@@ -2780,12 +3038,24 @@ export class PharmacyVault {
     const snapshotId = randomHex(8);
     const restoredAt = Date.now();
     if (safeMode === 'merge') {
+      // Preserve deletion tombstones across backups so purged or manually deleted records
+      // are never resurrected when merging an older encrypted archive.
+      for (const did of Array.isArray(state.deletedCaseIds) ? state.deletedCaseIds : []) {
+        if (typeof did === 'string' && did) this.deletedCaseIds.add(did);
+      }
+      for (const did of this.deletedCaseIds) {
+        this.cases.delete(did);
+      }
+      for (const [fid, f] of [...this.followUps.entries()]) {
+        if (f?.caseId && this.deletedCaseIds.has(f.caseId)) this.followUps.delete(fid);
+      }
       for (const c of state.cases ?? []) {
-        if (!c?.id) continue;
+        if (!c?.id || this.deletedCaseIds.has(c.id)) continue;
         this.cases.set(c.id, mergeCaseRecord(this.cases.get(c.id), c));
       }
       for (const f of state.followUps ?? []) {
         if (!f?.id) continue;
+        if (f.caseId && this.deletedCaseIds.has(f.caseId)) continue;
         const prev = this.followUps.get(f.id);
         if (!prev || (f.updatedAt ?? 0) > (prev.updatedAt ?? 0)) {
           this.followUps.set(f.id, clone(f));
@@ -2810,6 +3080,48 @@ export class PharmacyVault {
         if (c && !mergedComms.has(c.id)) mergedComms.set(c.id, c);
       }
       this.communicationsLog = [...mergedComms.values()].sort((a, b) => a.ts - b.ts);
+      const mergedRights = new Map(this.rightsRequests.map((r) => [r.id, r]));
+      for (const rawReq of Array.isArray(state.rightsRequests) ? state.rightsRequests : []) {
+        const req = normalizeRightsRequest(rawReq);
+        if (!req) continue;
+        const prev = mergedRights.get(req.id);
+        if (!prev || req.updatedAt >= prev.updatedAt) mergedRights.set(req.id, req);
+      }
+      this.rightsRequests = [...mergedRights.values()].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (isObj(state.settings)) {
+        const localRet = normalizeRetentionSettings(this.settings?.retention);
+        const inRet = normalizeRetentionSettings(state.settings.retention);
+        const holdSet = new Set([...localRet.legalHoldCaseIds, ...inRet.legalHoldCaseIds]);
+        for (const did of this.deletedCaseIds) holdSet.delete(did);
+        const mergedReasons = { ...inRet.legalHoldReasons, ...localRet.legalHoldReasons };
+        for (const cid of Object.keys(mergedReasons)) {
+          if (!holdSet.has(cid)) delete mergedReasons[cid];
+        }
+        const mergedPurges = new Map(localRet.purgeHistory.map((h) => [h.id, h]));
+        for (const h of inRet.purgeHistory) {
+          if (!mergedPurges.has(h.id)) mergedPurges.set(h.id, h);
+        }
+        const sortedPurges = [...mergedPurges.values()].sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        const latestPurge = sortedPurges[sortedPurges.length - 1] ?? null;
+        this.settings.retention = normalizeRetentionSettings({
+          closedCaseRetentionDays: localRet.closedCaseRetentionDays || inRet.closedCaseRetentionDays,
+          legalHoldCaseIds: [...holdSet],
+          legalHoldReasons: mergedReasons,
+          lastPurgeAt: latestPurge?.executedAt || localRet.lastPurgeAt || inRet.lastPurgeAt || null,
+          lastPurgeCount: latestPurge?.purgedCaseCount ?? localRet.lastPurgeCount ?? 0,
+          purgeHistory: sortedPurges,
+        });
+        const localChk = normalizeComplianceChecklist(this.settings?.complianceChecklist);
+        const inChk = normalizeComplianceChecklist(state.settings.complianceChecklist);
+        this.settings.complianceChecklist = normalizeComplianceChecklist({
+          efvpCompleted: localChk.efvpCompleted || inChk.efvpCompleted,
+          pstRegisterReady: localChk.pstRegisterReady || inChk.pstRegisterReady,
+          staffTrained: localChk.staffTrained || inChk.staffTrained,
+          backupTested: localChk.backupTested || inChk.backupTested,
+          notes: localChk.notes || inChk.notes,
+          updatedAt: [localChk.updatedAt, inChk.updatedAt].filter(Boolean).sort().pop() || null,
+        });
+      }
       const auditSeen = new Set();
       const mergedAudit = [];
       for (const rawAudit of [...this.auditLog, ...(Array.isArray(state.auditLog) ? state.auditLog : [])]) {
@@ -2822,14 +3134,32 @@ export class PharmacyVault {
       mergedAudit.sort((a, b) => a.ts - b.ts);
       this.auditLog = mergedAudit;
     } else {
-      this.cases = new Map((state.cases ?? []).map((c) => [c.id, clone(c)]));
-      this.followUps = new Map((state.followUps ?? []).map((f) => [f.id, clone(f)]));
+      this.deletedCaseIds = new Set(Array.isArray(state.deletedCaseIds) ? state.deletedCaseIds : []);
+      this.cases = new Map(
+        (state.cases ?? [])
+          .filter((c) => c?.id && !this.deletedCaseIds.has(c.id))
+          .map((c) => [c.id, clone(c)]),
+      );
+      this.followUps = new Map(
+        (state.followUps ?? [])
+          .filter((f) => f?.id && (!f.caseId || !this.deletedCaseIds.has(f.caseId)))
+          .map((f) => [f.id, clone(f)]),
+      );
       if (isObj(state.profile)) {
         this.profile = { ...this.profile, ...clone(state.profile) };
         this.meta.pharmacy = { ...this.meta.pharmacy, ...this.profile };
       }
       if (isObj(state.openingHours)) this.openingHours = clone(state.openingHours);
-      if (isObj(state.settings)) this.settings = clone(state.settings);
+      if (isObj(state.settings)) {
+        this.settings = {
+          acceptedTermsHash: TERMS_HASH,
+          callbacks: false,
+          ...clone(state.settings),
+          art77Mandate: normalizeArt77Mandate(state.settings.art77Mandate),
+          complianceChecklist: normalizeComplianceChecklist(state.settings.complianceChecklist),
+          retention: normalizeRetentionSettings(state.settings.retention),
+        };
+      }
       if (isObj(state.kiosk)) this.kiosk = clone(state.kiosk);
       this.vaccination = isObj(state.vaccination)
         ? normalizeVaccSnapshot(state.vaccination)
@@ -2841,6 +3171,9 @@ export class PharmacyVault {
         : [];
       this.communicationsLog = Array.isArray(state.communicationsLog)
         ? state.communicationsLog.map(normalizeCommunicationEntry).filter(Boolean)
+        : [];
+      this.rightsRequests = Array.isArray(state.rightsRequests)
+        ? state.rightsRequests.map(normalizeRightsRequest).filter(Boolean)
         : [];
       this.auditLog = Array.isArray(state.auditLog)
         ? state.auditLog.map(normalizeAuditEntry)
@@ -3408,107 +3741,502 @@ export class PharmacyVault {
     return rows.join('\n');
   }
 
-  getArt77Mandate() {
-    const record = this.settings?.art77Mandate ? clone(this.settings.art77Mandate) : null;
-    const acceptedCurrent = Boolean(
-      record
-      && record.status === 'accepted'
-      && record.version === ART77_MANDATE_VERSION
-      && record.sha256 === ART77_MANDATE_SHA256,
-    );
+  getComplianceChecklist() {
+    const cur = normalizeComplianceChecklist(this.settings?.complianceChecklist);
+    const items = [cur.efvpCompleted, cur.pstRegisterReady, cur.staffTrained, cur.backupTested];
     return {
-      currentVersion: ART77_MANDATE_VERSION,
-      currentSha256: ART77_MANDATE_SHA256,
-      record,
-      acceptedCurrent,
+      ...cur,
+      completedCount: items.filter(Boolean).length,
+      totalCount: items.length,
     };
   }
 
-  async acceptArt77Mandate({
-    pharmacyName = '',
-    rprpName,
-    rprpTitle = '',
-    rprpEmail = '',
-    neq = '',
-    scopes,
+  async updateComplianceChecklist(patch = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const prev = normalizeComplianceChecklist(this.settings?.complianceChecklist);
+    const checklist = normalizeComplianceChecklist({
+      ...prev,
+      ...(Object.hasOwn(patch, 'efvpCompleted') ? { efvpCompleted: Boolean(patch.efvpCompleted) } : {}),
+      ...(Object.hasOwn(patch, 'pstRegisterReady') ? { pstRegisterReady: Boolean(patch.pstRegisterReady) } : {}),
+      ...(Object.hasOwn(patch, 'staffTrained') ? { staffTrained: Boolean(patch.staffTrained) } : {}),
+      ...(Object.hasOwn(patch, 'backupTested') ? { backupTested: Boolean(patch.backupTested) } : {}),
+      ...(Object.hasOwn(patch, 'notes') ? { notes: patch.notes } : {}),
+      updatedAt: new Date().toISOString(),
+    });
+    await this.appendEvent('compliance.checklist', 'adoption', { checklist });
+    return this.getComplianceChecklist();
+  }
+
+  listRightsRequests() {
+    return this.rightsRequests
+      .map(normalizeRightsRequest)
+      .filter(Boolean)
+      .sort((a, b) => {
+        if (a.status === 'open' && b.status !== 'open') return -1;
+        if (a.status !== 'open' && b.status === 'open') return 1;
+        if (a.status === 'open') return String(a.dueAt).localeCompare(String(b.dueAt)) || (a.createdAt - b.createdAt);
+        return (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt);
+      })
+      .map(clone);
+  }
+
+  async recordRightsRequest({
+    patientLabel,
+    patientKey = '',
+    type = 'access',
+    requestedAt = '',
+    identityVerified = false,
+    notes = '',
   } = {}) {
     if (this.locked) throw new Error('vault-locked');
-    const cleanRprp = cleanStr(rprpName, 160);
-    if (!cleanRprp) throw new Error('mandate-rprp-required');
-    const cleanEmail = cleanStr(rprpEmail, 254);
-    if (cleanEmail && !EMAIL_BASIC.test(cleanEmail)) throw new Error('mandate-email-invalid');
-    const rawNeq = cleanStr(neq, 20).replace(/\s+/g, '');
-    if (rawNeq && !/^\d{10}$/.test(rawNeq)) throw new Error('mandate-neq-invalid');
-    const cleanScopes = isObj(scopes)
-      ? {
-          hostedAi: Boolean(scopes.hostedAi),
-          smsLink: Boolean(scopes.smsLink),
-          zeroKnowledgeRelay: Boolean(scopes.zeroKnowledgeRelay),
-        }
-      : { hostedAi: true, smsLink: false, zeroKnowledgeRelay: false };
-    if (!cleanScopes.hostedAi && !cleanScopes.smsLink && !cleanScopes.zeroKnowledgeRelay) {
-      throw new Error('mandate-scope-required');
-    }
+    const cleanLabel = cleanStr(patientLabel, 160);
+    if (!cleanLabel) throw new Error('rights-patient-required');
+    if (!RIGHTS_REQUEST_TYPES.has(type)) throw new Error('rights-type-invalid');
+    const reqDate = cleanStr(requestedAt, 16) || new Date().toISOString().slice(0, 10);
+    if (!isValidCalendarDate(reqDate)) throw new Error('rights-date-invalid');
+    const now = Date.now();
     const actor = this.currentActorMeta();
-    const mandate = normalizeArt77Mandate({
-      version: ART77_MANDATE_VERSION,
-      sha256: ART77_MANDATE_SHA256,
-      status: 'accepted',
-      pharmacyName: cleanStr(pharmacyName, 160) || this.profile?.name || this.meta?.pharmacy?.name || '',
-      rprpName: cleanRprp,
-      rprpTitle: cleanStr(rprpTitle, 120) || 'Pharmacien propriétaire / RPRP',
-      rprpEmail: cleanEmail,
-      neq: rawNeq,
-      scopes: cleanScopes,
-      acceptedAt: new Date().toISOString(),
-      revokedAt: null,
-      revokeReason: '',
+    const request = normalizeRightsRequest({
+      id: `REQ-${randomHex(6).toUpperCase()}`,
+      patientLabel: cleanLabel,
+      patientKey: cleanStr(patientKey, 120),
+      type,
+      status: 'open',
+      requestedAt: reqDate,
+      dueAt: addDaysIso(reqDate, 30),
+      identityVerified: Boolean(identityVerified),
+      notes: cleanStr(notes, 1000),
+      createdAt: now,
+      updatedAt: now,
       actorId: actor?.id ?? null,
       actorName: actor?.name ?? null,
       actorRole: actor?.role ?? null,
       actorLicense: actor?.licenseNumber ?? null,
       deviceId: this.deviceId,
     });
-    await this.appendEvent('mandate.art77', mandate.version, { mandate });
-    return this.getArt77Mandate();
+    await this.appendEvent('rights.upsert', request.id, {
+      request,
+      detail: `type=${request.type};due=${request.dueAt}`,
+    });
+    return clone(request);
   }
 
-  async revokeArt77Mandate({ reason = '' } = {}) {
+  async updateRightsRequestStatus(id, { status, resolutionNote = '', identityVerified } = {}) {
     if (this.locked) throw new Error('vault-locked');
-    const prev = this.settings?.art77Mandate;
-    if (!prev) throw new Error('mandate-not-found');
+    const existing = this.rightsRequests.find((item) => item.id === id);
+    if (!existing) throw new Error('rights-not-found');
+    if (!RIGHTS_REQUEST_STATUSES.has(status)) throw new Error('rights-status-invalid');
+    const now = Date.now();
     const actor = this.currentActorMeta();
-    const mandate = normalizeArt77Mandate({
-      ...prev,
-      status: 'revoked',
-      revokedAt: new Date().toISOString(),
-      revokeReason: cleanStr(reason, 240) || 'Retrait manuel par la pharmacie',
-      actorId: actor?.id ?? prev.actorId ?? null,
-      actorName: actor?.name ?? prev.actorName ?? null,
-      actorRole: actor?.role ?? prev.actorRole ?? null,
-      actorLicense: actor?.licenseNumber ?? prev.actorLicense ?? null,
+    const request = normalizeRightsRequest({
+      ...existing,
+      status,
+      identityVerified: typeof identityVerified === 'boolean' ? identityVerified : existing.identityVerified,
+      resolutionNote: status === 'open' ? '' : cleanStr(resolutionNote, 1000),
+      resolvedAt: status === 'open' ? null : new Date(now).toISOString(),
+      updatedAt: now,
+      actorId: actor?.id ?? existing.actorId ?? null,
+      actorName: actor?.name ?? existing.actorName ?? null,
+      actorRole: actor?.role ?? existing.actorRole ?? null,
+      actorLicense: actor?.licenseNumber ?? existing.actorLicense ?? null,
       deviceId: this.deviceId,
     });
-    await this.appendEvent('mandate.art77', mandate.version, { mandate });
-    return this.getArt77Mandate();
+    await this.appendEvent('rights.upsert', request.id, {
+      request,
+      detail: `status=${request.status}`,
+    });
+    return clone(request);
   }
 
-  exportArt77MandateJson() {
-    const state = this.getArt77Mandate();
-    return JSON.stringify({
-      document: 'Mandat écrit et contrat de fournisseur — art. 77 LRSSS / art. 18.3 Loi 25',
-      contractUrl: 'https://pharmasoins.ca/contrat-art77',
-      currentVersion: state.currentVersion,
-      currentSha256: state.currentSha256,
-      acceptedCurrent: state.acceptedCurrent,
+  exportRightsRequestsJson() {
+    return JSON.stringify(this.listRightsRequests(), null, 2);
+  }
+
+  exportRightsRequestsCsv() {
+    const headers = [
+      'id',
+      'requested_at',
+      'due_at',
+      'type',
+      'status',
+      'patient_label',
+      'identity_verified',
+      'resolved_at',
+      'resolution_note',
+      'notes',
+      'actor_name',
+      'actor_role',
+      'device_id',
+    ];
+    const rows = [headers.map(escapeCsvCell).join(',')];
+    for (const req of this.listRightsRequests()) {
+      rows.push([
+        req.id,
+        req.requestedAt,
+        req.dueAt,
+        req.type,
+        req.status,
+        req.patientLabel,
+        req.identityVerified ? 'yes' : 'no',
+        req.resolvedAt ?? '',
+        req.resolutionNote,
+        req.notes,
+        req.actorName ?? '',
+        req.actorRole ?? '',
+        req.deviceId ?? '',
+      ].map(escapeCsvCell).join(','));
+    }
+    return rows.join('\n');
+  }
+
+  _matchPatientRecords(criteria = {}) {
+    const explicitIds = new Set(
+      (Array.isArray(criteria.caseIds) ? criteria.caseIds : [])
+        .map((id) => cleanStr(id, 80))
+        .filter(Boolean),
+    );
+    const wantedLinkId = cleanStr(criteria.patientLinkId, 64);
+    const wantedRamq = normRamqValue(criteria.ramq);
+    const wantedPhone = normPhoneDigits(criteria.phone);
+    const wantedName = normPersonName(criteria.name);
+    if (!explicitIds.size && !wantedLinkId && wantedRamq.length < 8 && wantedPhone.length < 7 && !wantedName) {
+      throw new Error('patient-criteria-required');
+    }
+
+    const identityMatch = ({ linkId = '', ramq = '', phone = '', fullName = '' }) => {
+      if (wantedLinkId && linkId && linkId === wantedLinkId) return true;
+      const itemRamq = normRamqValue(ramq);
+      if (wantedRamq.length >= 8 && itemRamq && itemRamq === wantedRamq) return true;
+      const itemPhone = normPhoneDigits(phone);
+      const itemName = normPersonName(fullName);
+      if (wantedPhone.length >= 7 && itemPhone && itemPhone === wantedPhone) {
+        return !wantedName || !itemName || itemName === wantedName;
+      }
+      return Boolean(wantedName && !wantedPhone && wantedRamq.length < 8 && itemName && itemName === wantedName);
+    };
+
+    const cases = [];
+    const matchedCaseIds = new Set();
+    for (const c of this.cases.values()) {
+      const idLayer = c.form?.identity ?? {};
+      const fullName = [idLayer.firstName, idLayer.lastName].filter(Boolean).join(' ') || c.patientName || '';
+      const matched = explicitIds.has(c.id) || identityMatch({
+        linkId: c.patientLinkId || '',
+        ramq: idLayer.ramq || '',
+        phone: idLayer.phone || c.phone || '',
+        fullName,
+      });
+      if (matched) {
+        cases.push(clone(c));
+        matchedCaseIds.add(c.id);
+      }
+    }
+    cases.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+
+    const followUps = [];
+    for (const f of this.followUps.values()) {
+      const fullName = [f.patientFirstName, f.patientLastName].filter(Boolean).join(' ');
+      const matched = (f.caseId && matchedCaseIds.has(f.caseId)) || identityMatch({
+        ramq: f.patientRamq || '',
+        phone: f.patientPhone || '',
+        fullName,
+      });
+      if (matched) followUps.push(clone(f));
+    }
+    followUps.sort((a, b) => String(a.dueOn ?? '').localeCompare(String(b.dueOn ?? '')));
+
+    const vaccFilter = (record) => identityMatch({
+      ramq: record?.ramq || '',
+      phone: record?.phone || '',
+      fullName: record?.name || '',
+    });
+    const vaccinationAppointments = Object.values(this.vaccination?.appointments ?? {})
+      .filter((item) => item && vaccFilter(item))
+      .map(clone);
+    const vaccinationInterests = Object.values(this.vaccination?.interests ?? {})
+      .filter((item) => item && vaccFilter(item))
+      .map(clone);
+    const communications = this.communicationsLog
+      .map(normalizeCommunicationEntry)
+      .filter((entry) => entry && entry.caseId && matchedCaseIds.has(entry.caseId))
+      .map(clone);
+
+    return { cases, followUps, vaccinationAppointments, vaccinationInterests, communications };
+  }
+
+  buildPatientAccessBundle(criteria = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const matched = this._matchPatientRecords(criteria);
+    const primary = matched.cases[0] ?? null;
+    const primaryId = primary?.form?.identity ?? {};
+    const firstVacc = matched.vaccinationAppointments[0] ?? matched.vaccinationInterests[0] ?? null;
+    const firstFu = matched.followUps[0] ?? null;
+    const resolvedName = cleanStr(criteria.name, 160)
+      || cleanStr([primaryId.firstName, primaryId.lastName].filter(Boolean).join(' '), 160)
+      || cleanStr(firstVacc?.name, 160)
+      || cleanStr([firstFu?.patientFirstName, firstFu?.patientLastName].filter(Boolean).join(' '), 160);
+    const resolvedPhone = cleanStr(criteria.phone, 40)
+      || cleanStr(primaryId.phone || primary?.phone, 40)
+      || cleanStr(firstVacc?.phone || firstFu?.patientPhone, 40);
+    const resolvedRamq = normRamqValue(criteria.ramq || primaryId.ramq || firstVacc?.ramq || firstFu?.patientRamq);
+    const resolvedLinkId = cleanStr(criteria.patientLinkId || primary?.patientLinkId, 64);
+
+    return {
+      schema: PATIENT_PORTABILITY_SCHEMA,
+      exportedAt: new Date().toISOString(),
+      legalNotice: 'Copie structurée préparée en réponse au droit d’accès / portabilité du patient (art. 27 Loi 25 / art. 17 LRSSS). Usage clinique et remise au patient autorisé.',
       pharmacy: {
-        id: this.meta?.vaultId ?? null,
         name: this.profile?.name || this.meta?.pharmacy?.name || '',
         address: this.profile?.address || '',
         phone: this.profile?.phone || '',
+        fax: this.profile?.fax || '',
         email: this.profile?.email || '',
       },
-      record: state.record,
+      patient: {
+        name: resolvedName,
+        phone: resolvedPhone,
+        ramq: resolvedRamq,
+        patientLinkId: resolvedLinkId || null,
+      },
+      counts: {
+        cases: matched.cases.length,
+        followUps: matched.followUps.length,
+        vaccinationAppointments: matched.vaccinationAppointments.length,
+        vaccinationInterests: matched.vaccinationInterests.length,
+        communications: matched.communications.length,
+      },
+      cases: matched.cases.map((c) => ({
+        id: c.id,
+        caseCode: c.caseCode ?? null,
+        status: c.status,
+        approach: c.approach,
+        urgency: c.urgency,
+        createdAt: c.createdAt ? new Date(c.createdAt).toISOString() : null,
+        updatedAt: c.updatedAt ? new Date(c.updatedAt).toISOString() : null,
+        appointmentAt: c.appointmentAt ? new Date(c.appointmentAt).toISOString() : null,
+        legalHold: this.isCaseOnLegalHold(c.id),
+        form: clone(c.form ?? {}),
+        notes: clone(c.notes ?? []),
+        clinical: clone(c.clinical ?? {}),
+        workflowSteps: clone(c.workflowSteps ?? {}),
+      })),
+      followUps: matched.followUps,
+      vaccination: {
+        appointments: matched.vaccinationAppointments,
+        interests: matched.vaccinationInterests,
+      },
+      communications: matched.communications,
+    };
+  }
+
+  async exportPatientPortabilityJson(criteria = {}, {
+    recipient = 'Patient (demande d’accès / portabilité)',
+    logAccess = true,
+  } = {}) {
+    const bundle = this.buildPatientAccessBundle(criteria);
+    if (logAccess) {
+      const primaryCase = bundle.cases[0] ?? null;
+      await this.recordAccess(
+        'patient.portability-export',
+        primaryCase?.id ?? (bundle.patient.patientLinkId || 'patient-dossier'),
+        `cases=${bundle.counts.cases};followUps=${bundle.counts.followUps}`,
+      );
+      await this.recordCommunication({
+        caseId: primaryCase?.id ?? null,
+        caseCode: primaryCase?.caseCode ?? null,
+        channel: 'patient-portability',
+        recipient: cleanStr(recipient, 160) || 'Patient (demande d’accès / portabilité)',
+        legalBasis: 'Droit d’accès / portabilité patient (art. 27 Loi 25 / art. 17 LRSSS)',
+        purpose: `Exportation structurée JSON (${PATIENT_PORTABILITY_SCHEMA})`,
+        technicallyMinimized: false,
+        payloadMinimization: 'nominative-full',
+      });
+    }
+    return {
+      json: JSON.stringify(bundle, null, 2),
+      bundle,
+    };
+  }
+
+  async recordPatientAccessPrint(criteria = {}, {
+    recipient = 'Patient (copie imprimée d’accès)',
+  } = {}) {
+    const bundle = this.buildPatientAccessBundle(criteria);
+    const primaryCase = bundle.cases[0] ?? null;
+    await this.recordAccess(
+      'patient.access-print',
+      primaryCase?.id ?? (bundle.patient.patientLinkId || 'patient-dossier'),
+      `cases=${bundle.counts.cases};followUps=${bundle.counts.followUps}`,
+    );
+    await this.recordCommunication({
+      caseId: primaryCase?.id ?? null,
+      caseCode: primaryCase?.caseCode ?? null,
+      channel: 'patient-access-print',
+      recipient: cleanStr(recipient, 160) || 'Patient (copie imprimée d’accès)',
+      legalBasis: 'Droit d’accès patient (art. 27 Loi 25 / art. 17 LRSSS)',
+      purpose: 'Remise d’une copie imprimée / PDF du dossier patient',
+      technicallyMinimized: false,
+      payloadMinimization: 'nominative-full',
+    });
+    return { bundle };
+  }
+
+  getRetentionPolicy() {
+    return normalizeRetentionSettings(this.settings?.retention);
+  }
+
+  async setRetentionPolicy({ closedCaseRetentionDays } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const days = Number(closedCaseRetentionDays);
+    if (!Number.isInteger(days) || days < MIN_RETENTION_DAYS || days > MAX_RETENTION_DAYS) {
+      throw new Error('retention-days-invalid');
+    }
+    await this.appendEvent('retention.policy', 'policy', {
+      closedCaseRetentionDays: days,
+      detail: `days=${days}`,
+    });
+    return this.getRetentionPolicy();
+  }
+
+  isCaseOnLegalHold(caseId) {
+    const cid = cleanStr(caseId, 80);
+    if (!cid) return false;
+    return Boolean(this.settings?.retention?.legalHoldCaseIds?.includes(cid));
+  }
+
+  async setCaseLegalHold(caseId, held = true, reason = '') {
+    if (this.locked) throw new Error('vault-locked');
+    const cid = cleanStr(caseId, 80);
+    if (!cid) throw new Error('case-required');
+    if (held && !this.cases.has(cid)) throw new Error('request-unavailable');
+    const setAt = new Date().toISOString();
+    const cleanReason = cleanStr(reason, 240);
+    await this.appendEvent('retention.hold', cid, {
+      caseId: cid,
+      held: Boolean(held),
+      reason: cleanReason,
+      setAt,
+      detail: `held=${Boolean(held)}`,
+    });
+    return {
+      caseId: cid,
+      held: Boolean(held),
+      reason: cleanReason,
+      setAt,
+    };
+  }
+
+  previewRetentionPurge({ retentionDays, now = Date.now() } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const policy = this.getRetentionPolicy();
+    const effectiveDays = retentionDays !== undefined ? Number(retentionDays) : policy.closedCaseRetentionDays;
+    if (!Number.isInteger(effectiveDays) || effectiveDays < MIN_RETENTION_DAYS || effectiveDays > MAX_RETENTION_DAYS) {
+      throw new Error('retention-days-invalid');
+    }
+    const cutoffMs = now - effectiveDays * 86_400_000;
+    const holdSet = new Set(policy.legalHoldCaseIds);
+    const eligibleCases = [];
+    let skippedLegalHold = 0;
+    let skippedPendingFollowUp = 0;
+
+    for (const c of this.cases.values()) {
+      if (!CLOSED_CASE_STATUSES.has(c.status)) continue;
+      const activityMs = Number(c.updatedAt ?? c.createdAt ?? 0);
+      if (activityMs > cutoffMs) continue;
+      if (holdSet.has(c.id)) {
+        skippedLegalHold += 1;
+        continue;
+      }
+      const linked = this.caseFollowUps(c.id);
+      if (linked.some((f) => f.status === 'pending')) {
+        skippedPendingFollowUp += 1;
+        continue;
+      }
+      eligibleCases.push({
+        id: c.id,
+        caseCode: c.caseCode ?? null,
+        status: c.status,
+        updatedAt: activityMs,
+        linkedFollowUpCount: linked.length,
+      });
+    }
+    eligibleCases.sort((a, b) => a.updatedAt - b.updatedAt);
+
+    return {
+      retentionDays: effectiveDays,
+      cutoffIso: new Date(cutoffMs).toISOString(),
+      eligibleCount: eligibleCases.length,
+      eligibleCases,
+      skippedLegalHold,
+      skippedPendingFollowUp,
+    };
+  }
+
+  async executeRetentionPurge({ retentionDays, confirm = false, reason = '', now = Date.now() } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    if (confirm !== true) throw new Error('retention-purge-confirm-required');
+    const preview = this.previewRetentionPurge({ retentionDays, now });
+    if (preview.eligibleCount === 0) {
+      return { purgedCount: 0, purgedFollowUpCount: 0, certificate: null };
+    }
+    let purgedFollowUpCount = 0;
+    const caseCodes = [];
+    for (const item of preview.eligibleCases) {
+      const followUpIds = this.caseFollowUps(item.id).map((f) => f.id);
+      purgedFollowUpCount += followUpIds.length;
+      if (item.caseCode) caseCodes.push(item.caseCode);
+      await this.appendEvent('case.delete', item.id, {
+        id: item.id,
+        followUpIds,
+        detail: 'retention-purge',
+      });
+    }
+    const actor = this.currentActorMeta();
+    const certificate = normalizeDestructionCertificate({
+      id: `PURGE-${randomHex(6).toUpperCase()}`,
+      schema: DESTRUCTION_CERTIFICATE_SCHEMA,
+      ts: now,
+      executedAt: new Date(now).toISOString(),
+      retentionDays: preview.retentionDays,
+      cutoffIso: preview.cutoffIso,
+      purgedCaseCount: preview.eligibleCount,
+      purgedFollowUpCount,
+      caseCodes,
+      pharmacyName: this.profile?.name || this.meta?.pharmacy?.name || '',
+      reason: cleanStr(reason, 240) || 'Destruction périodique selon politique de rétention (OPQ)',
+      actorId: actor?.id ?? null,
+      actorName: actor?.name ?? null,
+      actorRole: actor?.role ?? null,
+      actorLicense: actor?.licenseNumber ?? null,
+      deviceId: this.deviceId,
+      backupRotationWarning: 'Créez maintenant une nouvelle sauvegarde .psbackup.enc et détruisez ou remplacez les anciennes copies contenant les dossiers purgés.',
+    });
+    await this.appendEvent('retention.purge', certificate.id, {
+      certificate,
+      detail: `purgedCases=${preview.eligibleCount};retentionDays=${preview.retentionDays}`,
+    });
+    return {
+      purgedCount: preview.eligibleCount,
+      purgedFollowUpCount,
+      certificate: clone(certificate),
+    };
+  }
+
+  exportDestructionCertificateJson(purgeId = '') {
+    const policy = this.getRetentionPolicy();
+    const wantedId = cleanStr(purgeId, 64);
+    const selectedCert = wantedId
+      ? policy.purgeHistory.find((h) => h.id === wantedId) ?? null
+      : (policy.purgeHistory[policy.purgeHistory.length - 1] ?? null);
+    return JSON.stringify({
+      schema: DESTRUCTION_CERTIFICATE_SCHEMA,
+      pharmacy: {
+        id: this.meta?.vaultId ?? null,
+        name: this.profile?.name || this.meta?.pharmacy?.name || '',
+      },
+      closedCaseRetentionDays: policy.closedCaseRetentionDays,
+      certificate: selectedCert,
+      purgeHistory: policy.purgeHistory,
       exportedAt: new Date().toISOString(),
     }, null, 2);
   }
@@ -3948,6 +4676,7 @@ export class PharmacyVault {
       const id = typeof body.id === 'string' ? body.id.trim() : '';
       const c = id ? this.cases.get(id) : null;
       if (!c) return { ok: false, code: 'request-unavailable' };
+      if (this.isCaseOnLegalHold(id)) return { ok: false, code: 'case-legal-hold' };
       const followUpIds = [...this.followUps.values()]
         .filter((f) => f.caseId === id)
         .map((f) => f.id);
