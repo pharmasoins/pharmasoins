@@ -21,10 +21,11 @@ CONSULTATION_PHARMACY_MODE = "off"
 #   wrangler secret put GCP_CLIENT_EMAIL
 #   wrangler secret put GCP_PRIVATE_KEY
 AI_DEFAULT_PROVIDER = "bedrock-canada"
-AI_FALLBACK_PROVIDER = "vertex-montreal"
+AI_FALLBACK_PROVIDER = "none"
 BEDROCK_REGION = "ca-central-1"
-# Temporary active model; switch to "ca.anthropic.claude-haiku-5-5" once AWS Support Case 179711184800695 approves
-BEDROCK_MODEL_ID = "ca.amazon.nova-lite-v1:0"
+BEDROCK_STRICT_MONTREAL = "true"
+# Strict Montréal-only (ca-central-1) direct model ID; no Calgary ca.* failover and no Vertex 30-day fallback.
+BEDROCK_MODEL_ID = "amazon.nova-lite-v1:0"
 VERTEX_REGION = "northamerica-northeast1"
 VERTEX_PROJECT_ID = "pharmasoins-mtl"
 VERTEX_MODEL_ID = "gemini-3.8-flash"

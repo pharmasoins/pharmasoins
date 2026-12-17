@@ -928,12 +928,10 @@ test('20261208 a11y refresh: patient workspace vocabulary, signup/pro trust bann
   assert.match(professionnelHtml, /id="pro-trust-banner"/);
   assert.match(professionnelHtml, /Pourquoi créer votre espace pharmacie/);
 
-  // Kiosk boot reads the places capability status before starting the standalone intake.
-  const kioskStart = intakeJs.indexOf('async function startKioskMode(');
-  assert.ok(kioskStart >= 0, 'startKioskMode exists');
-  const kioskEnd = intakeJs.indexOf('\nasync function startOfflinePinQr(', kioskStart);
-  assert.ok(kioskEnd > kioskStart, 'startKioskMode body bounded');
-  assert.match(intakeJs.slice(kioskStart, kioskEnd), /getPlacesStatus\(/);
+  // Patient intake uses native browser autocomplete rather than external Google Places lookups.
+  assert.doesNotMatch(intakeJs, /places-autocomplete\.js/);
+  assert.doesNotMatch(intakeJs, /\battachPlacesAutocomplete\(/);
+  assert.doesNotMatch(intakeJs, /\bgetPlacesStatus\(/);
 });
 
 test('20261208 pre-public: Autres outils suite, Places autofill hints, and editable poster pharmacy name', () => {

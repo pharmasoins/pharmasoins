@@ -101,10 +101,16 @@ export {
  */
 export function getPublicAiStatus(env = null) {
   const status = getBasePublicAiStatus(env);
+  const regionPart = status.strictMontreal
+    ? 'Traitement au Québec seulement : AWS Bedrock Montréal (ca-central-1 uniquement, sans routage hors Québec, ZDR mode=none, BAA HIPAA)'
+    : 'Traitement au Canada seulement : AWS Bedrock Canada (ca-central-1 Montréal / ca-west-1 Calgary, ZDR mode=none, BAA HIPAA)';
+  const fallbackPart = status.fallbackEnabled
+    ? ' en principal avec repli automatique Google Cloud Vertex AI Montréal (northamerica-northeast1).'
+    : ', sans repli infonuagique externe (protocoles locaux hors ligne disponibles).';
   return {
     ...status,
     managedVisionEnabled: env?.ALLOW_MANAGED_VISION === 'true',
-    privacySummaryFr: 'Traitement au Canada seulement : AWS Bedrock Canada (ca-central-1 Montréal / ca-west-1 Calgary, ZDR mode=none, BAA HIPAA) en principal avec repli automatique Google Cloud Vertex AI Montréal (northamerica-northeast1). Chaque appel est sans état et n’entraîne aucun entraînement sur vos données. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.',
+    privacySummaryFr: `${regionPart}${fallbackPart} Chaque appel est sans état et n’entraîne aucun entraînement sur vos données. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.`,
   };
 }
 

@@ -911,6 +911,7 @@ export async function invokeClinicalAi({
           model,
           region: BEDROCK_REGION,
           primaryProvider,
+          strictMontreal: bedrockCfg.strictMontreal,
           fallbackUsed: false,
           fallbackReason: null,
           reasoningEffort: effort,

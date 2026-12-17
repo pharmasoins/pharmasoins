@@ -18,7 +18,6 @@ import { handoffCopy } from '/consultation-handoff-copy.js';
 import { bindHandoff, closedHandoff, drawHandoff, handoffFetch } from '/consultation-handoff.js';
 import { clearDraft, readContact, readDraft, saveDraft, saveLocalHandoff } from '/consultation-local.js';
 import { followupCopy, followupDate, statusLabel } from '/consultation-followup-copy.js';
-import { getPlacesStatus, attachPlacesAutocomplete } from '/places-autocomplete.js';
 
 const $ = (id) => document.getElementById(id);
 const PUBLIC_OPERATIONS = new Set(['intake.verifyKey', 'intake.create', 'intake.load', 'intake.save', 'intake.submit', 'intake.slots', 'tracking.status']);
@@ -1095,8 +1094,6 @@ const state = {
   directoryHasMore: false,
   priorFile: null,
   noRamq: false,
-  placesEnabled: false,
-  placesStub: false,
   visitedReview: false,
   intent: null,
   stage: 0,
@@ -3387,74 +3384,6 @@ function attachIntakeIdentityControls() {
   initializing = false;
 }
 
-let detachAddressAutocomplete = null;
-
-function attachAddressAutocomplete() {
-  detachAddressAutocomplete?.();
-  detachAddressAutocomplete = null;
-  const address = $('private-address');
-  const postal = $('private-postalCode');
-  if (!address) return;
-  // A local preview with PLACES_STUB keeps the field free-text: attaching the stub search would
-  // replace whatever the patient typed with the fixture address on the first suggestion click.
-  if (!state.placesEnabled || state.placesStub) {
-    if (state.placesStub) {
-      const hint = address.closest?.('.field')?.querySelector?.('.hint');
-      if (hint) {
-        hint.textContent = staticText('addressStubHint');
-      }
-    }
-    return;
-  }
-  const wrap = document.createElement('div');
-  wrap.className = 'address-autocomplete';
-  address.before(wrap);
-  wrap.append(address);
-  const list = document.createElement('ul');
-  list.id = 'private-address-suggestions';
-  list.className = 'address-suggestions';
-  list.setAttribute('role', 'listbox');
-  list.hidden = true;
-  wrap.append(list);
-
-  detachAddressAutocomplete = attachPlacesAutocomplete({
-    input: address,
-    listEl: list,
-    mode: 'address',
-    langFn: () => state.locale,
-    handoffFetch: () => (state.offlineQr || state.kiosk || state.localFirst ? null : handoffFetch),
-    debounceMs: 220,
-    onPendingSelect: (item) => {
-      const optimistic = String(item?.text ?? '').trim();
-      if (optimistic) {
-        state.privateAnswers.address = optimistic;
-        address.removeAttribute('aria-invalid');
-        state.controls['private-address']?.error?.setAttribute('hidden', '');
-      }
-      postal?.setAttribute?.('aria-busy', 'true');
-    },
-    onPendingDone: () => {
-      postal?.removeAttribute?.('aria-busy');
-    },
-    onSelect: ({ address: addr }) => {
-      if (!addr) return;
-      const fullAddr = [addr.street, addr.city].filter(Boolean).join(', ');
-      address.value = fullAddr;
-      state.privateAnswers.address = fullAddr;
-      address.removeAttribute('aria-invalid');
-      state.controls['private-address']?.error?.setAttribute('hidden', '');
-      if (postal && addr.postalCode) {
-        postal.value = addr.postalCode;
-        state.privateAnswers.postalCode = addr.postalCode;
-        postal.removeAttribute('aria-invalid');
-        state.controls['private-postalCode']?.error?.setAttribute('hidden', '');
-      }
-      state.dirty = true;
-      scheduleSave();
-    },
-  });
-}
-
 function pairFields(ids, className) {
   const nodes = ids.map((id) => $(`private-${id}`)?.closest('.field')).filter(Boolean);
   if (nodes.length !== ids.length) return;
@@ -3640,7 +3569,6 @@ function decorateIdentityFields() {
   attachPhoneFormat();
   attachPostalFormat();
   attachBiometricUnitHelpers();
-  attachAddressAutocomplete();
   attachIntakeIdentityControls();
 }
 
@@ -4258,12 +4186,7 @@ async function startKioskMode(kioskConfig) {
   }
   $('kiosk-next-patient')?.addEventListener('click', resetKioskForNextPatient);
   $('kiosk-qr-done')?.addEventListener('click', resetKioskForNextPatient);
-  const [defs, placesStatus] = await Promise.all([
-    loadStaticDefinitions(),
-    getPlacesStatus().catch(() => ({ enabled: false, stub: false })),
-  ]);
-  state.placesEnabled = Boolean(placesStatus?.enabled);
-  state.placesStub = Boolean(placesStatus?.stub);
+  const defs = await loadStaticDefinitions();
   const def = defs[state.locale] ?? defs.fr;
   startStandalone(def, {
     offlineMode: `kiosk-${kioskConfig.mode}`,
@@ -4406,12 +4329,7 @@ async function startKioskMode(kioskConfig) {
 async function startOfflinePinQr() {
   state.offlineQr = true;
   if ($('lang')) $('lang').disabled = false;
-  const [defs, placesStatus] = await Promise.all([
-    loadStaticDefinitions(),
-    getPlacesStatus().catch(() => ({ enabled: false, stub: false })),
-  ]);
-  state.placesEnabled = Boolean(placesStatus?.enabled);
-  state.placesStub = Boolean(placesStatus?.stub);
+  const defs = await loadStaticDefinitions();
   const def = defs[state.locale] ?? defs.fr;
   startStandalone(def, {
     offlineMode: 'pin-qr',
@@ -7073,13 +6991,6 @@ async function init() {
     const locale = state.locale;
     const result = await handoffFetch('config?lang=' + encodeURIComponent(locale), undefined, { timeoutMs: 3000 });
     if (result.ok) {
-      state.placesEnabled = Boolean(result.places?.enabled);
-      state.placesStub = Boolean(result.places?.stub);
-      if (!state.placesEnabled && !state.placesStub) {
-        const placesStatus = await getPlacesStatus().catch(() => null);
-        if (placesStatus?.enabled) state.placesEnabled = true;
-        if (placesStatus?.stub) state.placesStub = true;
-      }
       startStandalone(result.definition);
     } else {
       await startOfflinePinQr();

@@ -18,7 +18,7 @@ export const ALLOWED_BEDROCK_CANADA_MODELS = new Set([
 
 // Single-region Montréal-only (ca-central-1) direct model IDs for strict Quebec-only inference
 // when BEDROCK_STRICT_MONTREAL=true (blocks ca.* Calgary cross-region routing).
-export const BEDROCK_MONTREAL_DEFAULT_MODEL = 'anthropic.claude-haiku-5-5';
+export const BEDROCK_MONTREAL_DEFAULT_MODEL = 'amazon.nova-lite-v1:0';
 export const ALLOWED_BEDROCK_MONTREAL_MODELS = new Set([
   'amazon.nova-lite-v1:0',
   'anthropic.claude-haiku-5-5',

@@ -30,7 +30,7 @@ import {
   invokeClinicalAi,
   testAiConnection,
 } from '../clinical/shared/ai-provider.mjs';
-import { analyzeConsultation } from '../clinical/shared/ai-clinical.mjs';
+import { analyzeConsultation, getPublicAiStatus as getClinicalPublicAiStatus } from '../clinical/shared/ai-clinical.mjs';
 import { clearVertexTokenCacheForTests } from '../clinical/shared/vertex-auth.mjs';
 
 const TEST_AWS_KEY_ID = 'AKIAIOSFODNN7EXAMPLE';
@@ -504,6 +504,8 @@ test('7. PII firewall scrubs patient identifiers before Bedrock and Vertex recei
 });
 
 test('10. BEDROCK_STRICT_MONTREAL enforces single-region ca-central-1 models and blocks ca.* Calgary routing', async () => {
+  assert.equal(BEDROCK_MONTREAL_DEFAULT_MODEL, 'amazon.nova-lite-v1:0');
+  assert.ok(ALLOWED_BEDROCK_MONTREAL_MODELS.has('amazon.nova-lite-v1:0'));
   assert.ok(ALLOWED_BEDROCK_MONTREAL_MODELS.has('anthropic.claude-haiku-5-5'));
   assert.ok(ALLOWED_BEDROCK_MONTREAL_MODELS.has('anthropic.claude-sonnet-5-5'));
   assert.equal(isBedrockStrictMontreal({ BEDROCK_STRICT_MONTREAL: 'true' }), true);
@@ -534,6 +536,17 @@ test('10. BEDROCK_STRICT_MONTREAL enforces single-region ca-central-1 models and
   assert.equal(rejected.error, 'BEDROCK_MODEL_INVALID');
   assert.equal(calls, 0, 'strict Montreal mode must fail closed before network when ca.* profile is given');
 
+  const okDefault = await invokeBedrockCanada({
+    env: { AWS_ACCESS_KEY_ID: TEST_AWS_KEY_ID, AWS_SECRET_ACCESS_KEY: TEST_AWS_SECRET, BEDROCK_STRICT_MONTREAL: 'true' },
+    messages: [{ role: 'user', content: '{"ping":true}' }],
+    fetchImpl: async (url) => {
+      assert.equal(String(url), `${BEDROCK_HOST}/model/amazon.nova-lite-v1%3A0/converse`);
+      return bedrockJson('{"ok":true}');
+    },
+  });
+  assert.equal(okDefault.ok, true);
+  assert.equal(okDefault.model, 'amazon.nova-lite-v1:0');
+
   const ok = await invokeBedrockCanada({
     env: bedrockEnv({ BEDROCK_STRICT_MONTREAL: 'true', BEDROCK_MODEL_ID: 'anthropic.claude-sonnet-5-5' }),
     messages: [{ role: 'user', content: '{"ping":true}' }],
@@ -545,15 +558,38 @@ test('10. BEDROCK_STRICT_MONTREAL enforces single-region ca-central-1 models and
   assert.equal(ok.ok, true);
   assert.equal(ok.model, 'anthropic.claude-sonnet-5-5');
 
+  const clinicalPrimary = await invokeClinicalAi({
+    env: bedrockEnv({ BEDROCK_STRICT_MONTREAL: 'true', BEDROCK_MODEL_ID: 'amazon.nova-lite-v1:0', AI_FALLBACK_PROVIDER: 'none' }),
+    messages: [{ role: 'user', content: '{"ping":true}' }],
+    fetchImpl: async () => bedrockJson('{"ok":true}'),
+  });
+  assert.equal(clinicalPrimary.source, 'bedrock-canada');
+  assert.equal(clinicalPrimary.aiMeta.strictMontreal, true);
+  assert.match(clinicalPrimary.aiMeta.providerLabel, /Montréal uniquement/);
+
   const statusDefault = getPublicAiStatus(bedrockEnv());
   assert.equal(statusDefault.strictMontreal, false);
   assert.equal(statusDefault.residency, 'canada-montreal-calgary');
 
-  const statusStrict = getPublicAiStatus(bedrockEnv({
+  const strictEnv = {
+    AWS_ACCESS_KEY_ID: TEST_AWS_KEY_ID,
+    AWS_SECRET_ACCESS_KEY: TEST_AWS_SECRET,
+    BEDROCK_REGION: 'ca-central-1',
     BEDROCK_STRICT_MONTREAL: 'true',
-    BEDROCK_MODEL_ID: BEDROCK_MONTREAL_DEFAULT_MODEL,
-  }));
+    AI_FALLBACK_PROVIDER: 'none',
+  };
+  const statusStrict = getPublicAiStatus(strictEnv);
   assert.equal(statusStrict.strictMontreal, true);
+  assert.equal(statusStrict.defaultModel, 'amazon.nova-lite-v1:0');
   assert.equal(statusStrict.residency, 'quebec-montreal');
+  assert.equal(statusStrict.fallbackEnabled, false);
+  assert.equal(statusStrict.fallbackProvider, 'none');
   assert.match(statusStrict.privacySummaryFr, /Montréal, QC uniquement/);
+
+  const clinicalStatus = getClinicalPublicAiStatus(strictEnv);
+  assert.equal(clinicalStatus.strictMontreal, true);
+  assert.equal(clinicalStatus.residency, 'quebec-montreal');
+  assert.equal(clinicalStatus.fallbackEnabled, false);
+  assert.match(clinicalStatus.privacySummaryFr, /Traitement au Québec seulement[\s\S]*ca-central-1 uniquement/);
+  assert.doesNotMatch(clinicalStatus.privacySummaryFr, /Calgary|Vertex/i);
 });
