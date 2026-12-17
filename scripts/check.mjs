@@ -205,8 +205,6 @@ const FILES = [
   'clinical/shared/privacy-governance.mjs',
   'clinical/shared/self-hosted-openai-provider.mjs',
   'clinical/shared/bedrock-canada-provider.mjs',
-  'clinical/shared/vertex-auth.mjs',
-  'clinical/shared/vertex-montreal-provider.mjs',
   'functions/api/ai/questions.js',
   'functions/api/ai/analyze.js',
   'clinical/shared/pl67-decision-trees.mjs',

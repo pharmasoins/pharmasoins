@@ -521,16 +521,11 @@ export async function startVaultServer(rawOptions = {}) {
 
     const aiEnv = {
       AI_DEFAULT_PROVIDER: process.env.AI_DEFAULT_PROVIDER || '',
-      AI_FALLBACK_PROVIDER: process.env.AI_FALLBACK_PROVIDER || '',
       BEDROCK_REGION: process.env.BEDROCK_REGION || '',
+      BEDROCK_STRICT_MONTREAL: process.env.BEDROCK_STRICT_MONTREAL || '',
       BEDROCK_MODEL_ID: process.env.BEDROCK_MODEL_ID || '',
       AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID || '',
       AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY || '',
-      VERTEX_REGION: process.env.VERTEX_REGION || '',
-      VERTEX_PROJECT_ID: process.env.VERTEX_PROJECT_ID || '',
-      VERTEX_MODEL_ID: process.env.VERTEX_MODEL_ID || '',
-      GCP_CLIENT_EMAIL: process.env.GCP_CLIENT_EMAIL || '',
-      GCP_PRIVATE_KEY: process.env.GCP_PRIVATE_KEY || '',
       ALLOW_MANAGED_VISION: process.env.ALLOW_MANAGED_VISION || '',
       MCP_ORIGIN: process.env.MCP_ORIGIN || '',
       PHARMASOINS_MCP_ORIGIN: process.env.PHARMASOINS_MCP_ORIGIN || '',
@@ -546,7 +541,7 @@ export async function startVaultServer(rawOptions = {}) {
       String(req.headers['x-ps-ai-key'] || '').trim() || String(req.headers['x-ps-ai-provider'] || '').trim(),
     );
     const aiUnavailableOutcome = (result) => {
-      const outage = result?.aiUnavailable || result?.vertexUnavailable;
+      const outage = result?.aiUnavailable;
       return outage
         ? {
             status: outage.status === 429 ? 429 : 503,
@@ -615,7 +610,7 @@ export async function startVaultServer(rawOptions = {}) {
         return sendJson(res, 400, {
           ok: false,
           code: 'byok-removed',
-          message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (AWS Bedrock / Vertex AI Montréal) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+          message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (AWS Bedrock Canada) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
         });
       }
       if (pathname === '/api/ai/test') {

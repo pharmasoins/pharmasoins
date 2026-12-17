@@ -9,11 +9,9 @@ import {
   BEDROCK_REGION,
   BEDROCK_HOST,
   BEDROCK_DEFAULT_MODEL,
+  BEDROCK_MONTREAL_DEFAULT_MODEL,
   ALLOWED_BEDROCK_CANADA_MODELS,
-  VERTEX_REGION,
-  VERTEX_HOST,
-  VERTEX_DEFAULT_MODEL,
-  ALLOWED_VERTEX_MONTREAL_MODELS,
+  ALLOWED_BEDROCK_MONTREAL_MODELS,
   AI_PROVIDERS,
   modelDisplayLabel,
   computeClinicalReasoningEffort,
@@ -76,11 +74,9 @@ export {
   BEDROCK_REGION,
   BEDROCK_HOST,
   BEDROCK_DEFAULT_MODEL,
+  BEDROCK_MONTREAL_DEFAULT_MODEL,
   ALLOWED_BEDROCK_CANADA_MODELS,
-  VERTEX_REGION,
-  VERTEX_HOST,
-  VERTEX_DEFAULT_MODEL,
-  ALLOWED_VERTEX_MONTREAL_MODELS,
+  ALLOWED_BEDROCK_MONTREAL_MODELS,
   AI_PROVIDERS,
   modelDisplayLabel,
   computeClinicalReasoningEffort,
@@ -104,13 +100,10 @@ export function getPublicAiStatus(env = null) {
   const regionPart = status.strictMontreal
     ? 'Traitement au Québec seulement : AWS Bedrock Montréal (ca-central-1 uniquement, sans routage hors Québec, ZDR mode=none, BAA HIPAA)'
     : 'Traitement au Canada seulement : AWS Bedrock Canada (ca-central-1 Montréal / ca-west-1 Calgary, ZDR mode=none, BAA HIPAA)';
-  const fallbackPart = status.fallbackEnabled
-    ? ' en principal avec repli automatique Google Cloud Vertex AI Montréal (northamerica-northeast1).'
-    : ', sans repli infonuagique externe (protocoles locaux hors ligne disponibles).';
   return {
     ...status,
     managedVisionEnabled: env?.ALLOW_MANAGED_VISION === 'true',
-    privacySummaryFr: `${regionPart}${fallbackPart} Chaque appel est sans état et n’entraîne aucun entraînement sur vos données. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.`,
+    privacySummaryFr: `${regionPart}, sans repli infonuagique externe (protocoles locaux hors ligne disponibles). Chaque appel est sans état et n’entraîne aucun entraînement sur vos données. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.`,
   };
 }
 
@@ -131,7 +124,6 @@ export function localAiMeta(effortRes = null, fallbackMeta = null) {
     privacySummaryFr: 'Traitement 100 % local sans appel réseau externe.',
     ...(fallbackMeta?.lastFailureCode ? { lastFailureCode: fallbackMeta.lastFailureCode } : {}),
     ...(fallbackMeta?.aiUnavailable ? { aiUnavailable: true } : {}),
-    ...(fallbackMeta?.vertexUnavailable ? { vertexUnavailable: true } : {}),
   };
 }
 
@@ -1152,7 +1144,7 @@ export function questionsMatchLocale(questions, locale) {
 
 /**
  * Generate tailored intake follow-up questions for a patient's category and motif.
- * Uses Vertex AI Montréal (Gemini 3.8 Flash) when the server is configured, falling back
+ * Uses AWS Bedrock Canada (ca-central-1) when the server is configured, falling back
  * deterministically to structured Quebec pharmacy protocols.
  */
 export async function generateAdaptiveQuestions(
@@ -1257,7 +1249,6 @@ export async function generateAdaptiveQuestions(
     disclaimer,
     privacyNotice: AI_PRIVACY_NOTICE,
     ...(aiRes?.aiUnavailable ? { aiUnavailable: aiRes.aiUnavailable } : {}),
-    ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
   };
 }
 
@@ -2329,7 +2320,6 @@ export async function analyzeConsultation(
       ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
       ...(dkgCachePayload ? { dkgCache: dkgCachePayload } : {}),
       ...(aiRes?.aiUnavailable ? { aiUnavailable: aiRes.aiUnavailable } : {}),
-      ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
     };
   }
 
@@ -2397,6 +2387,5 @@ export async function analyzeConsultation(
     ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
     ...(dkgCachePayload ? { dkgCache: dkgCachePayload } : {}),
     ...(aiRes?.aiUnavailable ? { aiUnavailable: aiRes.aiUnavailable } : {}),
-    ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
   };
 }

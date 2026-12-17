@@ -30,19 +30,19 @@ facteurs relatifs à la vie privée (EFVP), ni un avis juridique.
 
 ## 2. Assistance par intelligence artificielle
 
-### 2.1 Fournisseur principal AWS Bedrock Canada et repli Google Cloud Vertex AI Montréal
+### 2.1 Fournisseur géré unique : AWS Bedrock Canada (Montréal uniquement par défaut)
 
-Lorsque l'assistance IA est utilisée, l'inférence gérée demeure **au Canada** :
+Lorsque l'assistance IA est utilisée, l'inférence gérée demeure **au Canada** exclusivement sur **AWS Bedrock Canada** (sans aucun repli infonuagique tiers) :
 
-- **Fournisseur principal : AWS Bedrock Canada**, épinglé à la région de **Montréal (`ca-central-1`)**, avec deux modes configurables :
-  - **Mode strict Montréal (`BEDROCK_STRICT_MONTREAL=true`)** : appels directs sur modèle régional unique à Montréal uniquement (`ca-central-1`, ex. `anthropic.claude-haiku-5-5` / `anthropic.claude-sonnet-5-5` / `amazon.nova-lite-v1:0`), **sans routage vers Calgary**.
-  - **Profils d'inférence géographique Canada (`ca.*`)** : routage exclusivement canadien entre **`ca-central-1` (Montréal, Québec)** et **`ca-west-1` (Calgary, Alberta)** selon la charge (`ca.amazon.nova-lite-v1:0` par défaut, `ca.anthropic.claude-haiku-5-5`, `ca.anthropic.claude-sonnet-5-5`). Comme Calgary est située **hors Québec**, le recours aux profils `ca.*` constitue une communication hors Québec exigeant une évaluation des facteurs relatifs à la vie privée (EFVP) et un encadrement contractuel conformes à **l'article 17 de la Loi 25** et à **l'article 78 de la LRSSS** avant utilisation avec de vrais patients ;
+- **Fournisseur géré : AWS Bedrock Canada**, épinglé à la région de **Montréal (`ca-central-1`)**, avec deux modes configurables :
+  - **Mode strict Montréal (`BEDROCK_STRICT_MONTREAL=true`, actif par défaut sur `pharmasoins.ca`)** : appels directs sur modèle régional unique à Montréal uniquement (`ca-central-1`, ex. `amazon.nova-lite-v1:0` par défaut, ou `anthropic.claude-haiku-5-5` / `anthropic.claude-sonnet-5-5`), **sans routage vers Calgary ni repli externe**.
+  - **Profils d'inférence géographique Canada (`ca.*`, sur déploiement auto-hébergé configuré avec `BEDROCK_STRICT_MONTREAL=false`)** : routage exclusivement canadien entre **`ca-central-1` (Montréal, Québec)** et **`ca-west-1` (Calgary, Alberta)** selon la charge (`ca.amazon.nova-lite-v1:0`, `ca.anthropic.claude-haiku-5-5`, `ca.anthropic.claude-sonnet-5-5`). Comme Calgary est située **hors Québec**, le recours aux profils `ca.*` constitue une communication hors Québec exigeant une évaluation des facteurs relatifs à la vie privée (EFVP) et un encadrement contractuel conformes à **l'article 17 de la Loi 25** et à **l'article 78 de la LRSSS** avant utilisation avec de vrais patients ;
   - appels **sans état** via l'API Bedrock Converse, rétention zéro au niveau du compte (**Zero Data Retention, `mode = none`**) vérifiée, journalisation des invocations désactivée, entente **AWS HIPAA BAA** acceptée et aucun cache ni entraînement ;
   - identifiants IAM (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) détenus exclusivement comme **secrets Worker/Pages** et jamais exposés au navigateur ni dans `dist/`.
-- **Repli automatique canadien : Google Cloud Vertex AI à Montréal (`northamerica-northeast1`)**, modèle `gemini-3.8-flash` (appels sans état `generateContent`, sans outils, sans *grounding*, sans cache, BigQuery logging désactivé, CDPA acceptée). Conservé uniquement en repli en cas d'indisponibilité/limitation Bedrock, car les conditions standard Google Cloud en ligne peuvent conserver les invites signalées par les filtres de sécurité jusqu'à 30 jours.
-- Variables de routage non secrètes documentées dans `.env.example` et `cloudflare/wrangler*.toml` : `AI_DEFAULT_PROVIDER=bedrock-canada`, `BEDROCK_STRICT_MONTREAL=true`, `BEDROCK_REGION=ca-central-1`, `BEDROCK_MODEL_ID=amazon.nova-lite-v1:0`, `AI_FALLBACK_PROVIDER=none` (dans le déploiement par défaut de `pharmasoins.ca`, l'inférence gérée est épinglée strictement à Montréal sans basculement Vertex).
+- **Aucun repli infonuagique tiers :** en cas d'indisponibilité AWS Bedrock, le système se replie uniquement sur les **protocoles cliniques locaux hors ligne** (ou sur le serveur local auto-hébergé choisi par la pharmacie). Google Cloud Vertex AI a été entièrement retiré afin d'éliminer toute rétention résiduelle pouvant atteindre 30 jours sans approbation ZDR entreprise.
+- Variables de routage non secrètes documentées dans `.env.example` et `cloudflare/wrangler*.toml` : `AI_DEFAULT_PROVIDER=bedrock-canada`, `BEDROCK_STRICT_MONTREAL=true`, `BEDROCK_REGION=ca-central-1`, `BEDROCK_MODEL_ID=amazon.nova-lite-v1:0`.
 
-Une pharmacie qui utilise le routage hors Québec (`ca-west-1` Calgary via profils `ca.*`) ou configure son propre point de terminaison hors Québec doit réaliser son EFVP (art. 17 Loi 25 / art. 78 LRSSS), documenter le transfert et mettre en place un contrat conforme (voir [`docs/efvp-art106-art78-modele.md`](docs/efvp-art106-art78-modele.md)). Une pharmacie qui active `BEDROCK_STRICT_MONTREAL=true`, sélectionne l'hébergement local ou désactive l'IA externe évite tout débordement hors Québec.
+Une pharmacie qui utilise le routage hors Québec (`ca-west-1` Calgary via profils `ca.*`) ou configure son propre point de terminaison hors Québec doit réaliser son EFVP (art. 17 Loi 25 / art. 78 LRSSS), documenter le transfert et mettre en place un contrat conforme (voir [`docs/efvp-art106-art78-modele.md`](docs/efvp-art106-art78-modele.md)). Une pharmacie qui conserve `BEDROCK_STRICT_MONTREAL=true` (défaut sur `pharmasoins.ca`), sélectionne l'hébergement local ou désactive l'IA externe évite tout débordement hors Québec.
 
 ### 2.2 Retrait des fournisseurs antérieurs non évalués
 
@@ -54,6 +54,7 @@ et de la configuration :
 - Groq (et son indicateur `GROQ_ZDR_ENABLED`) ;
 - Z.ai ;
 - OpenRouter ;
+- Google Cloud Vertex AI (retiré — les conditions standards Google Cloud sans ZDR entreprise autorisaient jusqu'à 30 jours de conservation des requêtes signalées) ;
 - Gemini, OpenAI et Anthropic grand public, y compris le mode « Bring Your Own Key » (BYOK).
 
 Aucune clé API infonuagique n'est fournie par la pharmacie ni stockée dans le navigateur. Les
@@ -104,10 +105,7 @@ journaux, ses sauvegardes et la configuration de son modèle.
 
 - **Cloudflare** : distribution du site statique (TLS), Workers/Pages, D1 et Durable Objects pour
   la file éphémère et le miroir chiffré optionnel. Les paquets sont chiffrés par le client.
-- **AWS Bedrock Canada** : fournisseur principal d'inférence clinique épinglé à `ca-central-1`
-  (Montréal / profils `ca.*` `ca-west-1` Calgary), sans état, ZDR `mode = none`, BAA HIPAA.
-- **Google Cloud Vertex AI** : repli automatique canadien épinglé à Montréal
-  (`northamerica-northeast1`), en mode sans état.
+- **AWS Bedrock Canada** : fournisseur unique d'inférence clinique gérée, épinglé par défaut en mode strict Montréal (`ca-central-1`, `amazon.nova-lite-v1:0`), sans état, ZDR `mode = none`, BAA HIPAA, sans repli infonuagique tiers.
 - **Service d'envoi de courriel transactionnel** : utilisé uniquement pour un lien de reprise
   opaque (`#case=`/`#r=`), sans donnée clinique ni code d'accès.
 - **Google Places API** : restreint à la recherche d'adresses publiques de pharmacies lors de l'inscription pharmacie (désactivé pour les adresses personnelles des patients sur `/formulaire`), clé strictement côté serveur.
@@ -176,13 +174,11 @@ database. When AI assistance is enabled, inference remains **inside Canada**: **
 Canada** can run either in **strict Montreal-only mode** (`BEDROCK_STRICT_MONTREAL=true` in
 `ca-central-1` with direct model IDs) or using geographic **`ca.*` profiles** routing between
 `ca-central-1` Montréal and `ca-west-1` Calgary (Alberta), with account-level Zero Data Retention
-`mode = none`, invocation logging OFF and HIPAA BAA; **because `ca-west-1` Calgary is outside
-Québec, `ca.*` failover requires an outside-Québec PIA/EFVP and written agreement under Law 25
-s. 17 and LRSSS s. 78** unless strict Montréal or browser-only self-hosted inference is enabled.
-Automatic Canadian fallback uses **Google Cloud Vertex AI** pinned to Montréal
-(`northamerica-northeast1`, Canada, stateless `generateContent` with no tools, grounding, caching,
-storage or training; kept as fallback only because online GCP terms may retain safety-flagged prompts
-for up to 30 days). Legacy unvetted providers, browser voice dictation (`SpeechRecognition`), automated clinical triage,
+`mode = none`, invocation logging OFF, HIPAA BAA, and zero secondary cloud fallback (Google Cloud
+Vertex AI was removed so no 30-day safety-flag retention applies; on Bedrock outage the app falls
+back strictly to deterministic offline local Quebec protocols). **Because optional `ca.*` profiles
+can route to `ca-west-1` Calgary outside Québec, `ca.*` spillover requires an outside-Québec PIA/EFVP
+and written agreement under Law 25 s. 17 and LRSSS s. 78** unless strict Montréal (`BEDROCK_STRICT_MONTREAL=true`) or browser-only self-hosted inference is used. Legacy unvetted providers, browser voice dictation (`SpeechRecognition`), automated clinical triage,
 AI treatment plans (`planRapide`), and dosing calculators have been removed so AI features stay
 strictly limited to documentation support (always keeping **911** / **Info-Santé 811** notices). Client-side scrubbing before `/api/ai/questions` and two technical minimization
 layers (local identifier separation with 5-year age bands plus an outbound regex/literal/contextual

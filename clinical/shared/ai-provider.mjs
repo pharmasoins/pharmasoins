@@ -1,6 +1,7 @@
-// Clinical AI adapter for Pharmasoins — AWS Bedrock Canada (ca-central-1 / ca-west-1) primary
-// with Google Cloud Vertex AI Montréal (northamerica-northeast1) automatic Canadian fallback.
-// Server-side, stateless, zero-PHI metadata, zero-training, and zero out-of-Canada fallback.
+// Clinical AI adapter for Pharmasoins — AWS Bedrock Canada (ca-central-1 Montréal uniquement
+// par défaut, ou ca.* Canada CRIS) uniquement.
+// Server-side, stateless, zero-PHI metadata, Zero Data Retention (mode=none), zero-training,
+// and zero out-of-Canada fallback.
 // Runs identically in Node.js, Cloudflare Workers, and Cloudflare Pages Functions
 // (Web Crypto + fetch only, no npm dependencies).
 
@@ -12,17 +13,10 @@ import {
   BEDROCK_NOVA_LITE_MAX_TOKENS,
   ALLOWED_BEDROCK_CANADA_MODELS,
   ALLOWED_BEDROCK_MONTREAL_MODELS,
+  ALLOWED_THINKING_LEVELS,
   isBedrockStrictMontreal,
   invokeBedrockCanada,
 } from './bedrock-canada-provider.mjs';
-import {
-  VERTEX_REGION,
-  VERTEX_HOST,
-  VERTEX_DEFAULT_MODEL,
-  ALLOWED_VERTEX_MONTREAL_MODELS,
-  ALLOWED_THINKING_LEVELS,
-  invokeVertexMontreal,
-} from './vertex-montreal-provider.mjs';
 
 export {
   BEDROCK_REGION,
@@ -32,24 +26,17 @@ export {
   BEDROCK_NOVA_LITE_MAX_TOKENS,
   ALLOWED_BEDROCK_CANADA_MODELS,
   ALLOWED_BEDROCK_MONTREAL_MODELS,
-  isBedrockStrictMontreal,
-  VERTEX_REGION,
-  VERTEX_HOST,
-  VERTEX_DEFAULT_MODEL,
-  ALLOWED_VERTEX_MONTREAL_MODELS,
   ALLOWED_THINKING_LEVELS,
+  isBedrockStrictMontreal,
 };
 
 export const AI_DEFAULT_PROVIDER = 'bedrock-canada';
-export const AI_FALLBACK_PROVIDER = 'vertex-montreal';
+export const AI_FALLBACK_PROVIDER = 'none';
 
 const BEDROCK_PROVIDER_LABEL = 'AWS Bedrock — Canada (Montréal / Calgary)';
 const BEDROCK_PRIVACY_SUMMARY_FR = 'Canada (ca-central-1 Montréal / ca-west-1 Calgary) · ZDR (mode=none) · BAA HIPAA · Aucun entraînement';
 const BEDROCK_MONTREAL_PROVIDER_LABEL = 'AWS Bedrock — Montréal uniquement (ca-central-1)';
 const BEDROCK_MONTREAL_PRIVACY_SUMMARY_FR = 'Montréal, QC uniquement (ca-central-1, sans routage Calgary) · ZDR (mode=none) · BAA HIPAA · Aucun entraînement';
-
-const VERTEX_PROVIDER_LABEL = 'Google Cloud Vertex AI — Montréal';
-const VERTEX_PRIVACY_SUMMARY_FR = 'Montréal, QC (Canada) · Sans état · Aucun entraînement';
 
 const BEDROCK_MODEL_LABELS = Object.freeze({
   'ca.amazon.nova-lite-v1:0': 'Amazon Nova Lite (Bedrock · Canada)',
@@ -60,11 +47,6 @@ const BEDROCK_MODEL_LABELS = Object.freeze({
   'anthropic.claude-haiku-5-5-v1:0': 'Claude Haiku 5.5 (Bedrock · Montréal ca-central-1)',
   'anthropic.claude-sonnet-5-5': 'Claude Sonnet 5.5 (Bedrock · Montréal ca-central-1)',
   'anthropic.claude-sonnet-5-5-v1:0': 'Claude Sonnet 5.5 (Bedrock · Montréal ca-central-1)',
-});
-
-const VERTEX_MODEL_LABELS = Object.freeze({
-  'gemini-3.8-flash': 'Gemini 3.8 Flash (Vertex · Montréal)',
-  'gemini-3.5-flash': 'Gemini 3.5 Flash (Vertex · Montréal)',
 });
 
 export const AI_PROVIDERS = Object.freeze({
@@ -84,25 +66,6 @@ export const AI_PROVIDERS = Object.freeze({
       [...ALLOWED_BEDROCK_CANADA_MODELS].map((id) => Object.freeze({
         id,
         label: BEDROCK_MODEL_LABELS[id] || id,
-      })),
-    ),
-  }),
-  'vertex-montreal': Object.freeze({
-    id: 'vertex-montreal',
-    label: VERTEX_PROVIDER_LABEL,
-    defaultModel: VERTEX_DEFAULT_MODEL,
-    region: VERTEX_REGION,
-    host: VERTEX_HOST,
-    serverSide: true,
-    stateless: true,
-    noTraining: true,
-    zdrGuaranteed: true,
-    supportsVision: true,
-    privacySummaryFr: VERTEX_PRIVACY_SUMMARY_FR,
-    curatedModels: Object.freeze(
-      [...ALLOWED_VERTEX_MONTREAL_MODELS].map((id) => Object.freeze({
-        id,
-        label: VERTEX_MODEL_LABELS[id] || id,
       })),
     ),
   }),
@@ -132,12 +95,11 @@ const COMPLEX_TASKS = new Set(['analyze', 'evaluation', 'intervention']);
 const LOCAL_SOURCE = 'protocol-local';
 const LOCAL_MODEL = 'protocol-qc-v1';
 const AI_CANADA_UNAVAILABLE = 'AI_CANADA_UNAVAILABLE';
-const VERTEX_UNAVAILABLE = 'VERTEX_MONTREAL_UNAVAILABLE';
 const BEDROCK_UNAVAILABLE = 'BEDROCK_CANADA_UNAVAILABLE';
 
 /** Kept for API compatibility: no legacy third-party provider pool exists. */
 export function resetPoolState() {
-  // Canadian cloud routing uses deterministic primary + fallback without mutable pools.
+  // AWS Bedrock Canada routing operates deterministically without mutable pools or cloud fallback.
 }
 
 function isObj(v) {
@@ -157,7 +119,6 @@ export function modelDisplayLabel(providerId, modelId) {
   const hit = provider?.curatedModels?.find((m) => m.id === cleanId);
   if (hit) return hit.label;
   if (BEDROCK_MODEL_LABELS[cleanId]) return BEDROCK_MODEL_LABELS[cleanId];
-  if (VERTEX_MODEL_LABELS[cleanId]) return VERTEX_MODEL_LABELS[cleanId];
   if (cleanId) return cleanId;
   return provider?.label || 'Protocole local';
 }
@@ -452,80 +413,52 @@ function readBedrockEnv(env) {
   };
 }
 
-function readVertexEnv(env) {
-  const projectId = typeof env?.VERTEX_PROJECT_ID === 'string' ? env.VERTEX_PROJECT_ID.trim() : '';
-  const clientEmail = typeof env?.GCP_CLIENT_EMAIL === 'string' ? env.GCP_CLIENT_EMAIL.trim() : '';
-  const privateKey = typeof env?.GCP_PRIVATE_KEY === 'string' ? env.GCP_PRIVATE_KEY.trim() : '';
-  const requestedRegion = typeof env?.VERTEX_REGION === 'string' ? env.VERTEX_REGION.trim() : '';
-  const configuredModel = typeof env?.VERTEX_MODEL_ID === 'string' ? env.VERTEX_MODEL_ID.trim() : '';
-  const model = configuredModel || VERTEX_DEFAULT_MODEL;
-  const regionMismatch = Boolean(requestedRegion) && requestedRegion !== VERTEX_REGION;
+function resolveRoutingEnv() {
   return {
-    projectId,
-    clientEmail,
-    privateKey,
-    requestedRegion,
-    model,
-    modelAllowed: ALLOWED_VERTEX_MONTREAL_MODELS.has(model),
-    regionMismatch,
-    configured: Boolean(projectId && clientEmail && privateKey) && !regionMismatch,
+    primaryProvider: AI_DEFAULT_PROVIDER,
+    fallbackProvider: AI_FALLBACK_PROVIDER,
   };
 }
 
-function resolveRoutingEnv(env) {
-  const rawPrimary = typeof env?.AI_DEFAULT_PROVIDER === 'string' ? env.AI_DEFAULT_PROVIDER.trim() : '';
-  const primaryProvider = rawPrimary === 'vertex-montreal' ? 'vertex-montreal' : AI_DEFAULT_PROVIDER;
-  const rawFallback = typeof env?.AI_FALLBACK_PROVIDER === 'string' ? env.AI_FALLBACK_PROVIDER.trim().toLowerCase() : '';
-  let fallbackProvider;
-  if (rawFallback === 'none') fallbackProvider = 'none';
-  else if (rawFallback === 'vertex-montreal') fallbackProvider = 'vertex-montreal';
-  else if (rawFallback === 'bedrock-canada') fallbackProvider = 'bedrock-canada';
-  else fallbackProvider = primaryProvider === 'bedrock-canada' ? AI_FALLBACK_PROVIDER : 'none';
-  return { primaryProvider, fallbackProvider };
-}
-
 function buildProviderAiMeta({
-  provider,
+  provider = 'bedrock-canada',
   model,
-  region,
-  primaryProvider,
+  region = BEDROCK_REGION,
+  primaryProvider = AI_DEFAULT_PROVIDER,
   strictMontreal = false,
-  fallbackUsed = false,
-  fallbackReason = null,
   reasoningEffort,
   reasoningReasons,
   thinkingLevel,
 }) {
-  const isBedrock = provider === 'bedrock-canada';
   const bedrockLabel = strictMontreal ? BEDROCK_MONTREAL_PROVIDER_LABEL : BEDROCK_PROVIDER_LABEL;
   const bedrockPrivacy = strictMontreal ? BEDROCK_MONTREAL_PRIVACY_SUMMARY_FR : BEDROCK_PRIVACY_SUMMARY_FR;
   return {
     provider,
-    providerLabel: isBedrock ? bedrockLabel : VERTEX_PROVIDER_LABEL,
+    providerLabel: bedrockLabel,
     model,
     modelDisplay: modelDisplayLabel(provider, model),
     region,
     providerUsed: provider,
     modelUsed: model,
     regionUsed: region,
-    ...(isBedrock ? { strictMontreal: Boolean(strictMontreal) } : {}),
+    strictMontreal: Boolean(strictMontreal),
     ...(primaryProvider ? { primaryProvider } : {}),
-    fallbackUsed,
-    fallbackReason: fallbackReason ?? null,
+    fallbackUsed: false,
+    fallbackReason: null,
     stateless: true,
     noTraining: true,
     zdrGuaranteed: true,
     reasoningEffort,
     reasoningReasons: Array.isArray(reasoningReasons) ? reasoningReasons.slice(0, 6) : [],
-    privacySummaryFr: isBedrock ? bedrockPrivacy : VERTEX_PRIVACY_SUMMARY_FR,
+    privacySummaryFr: bedrockPrivacy,
     ...(thinkingLevel ? { thinkingLevel } : {}),
   };
 }
 
 function lastFailureCodeFor(status, error) {
-  if (error === 'BEDROCK_REGION_MISMATCH' || error === 'VERTEX_REGION_MISMATCH') return 'region-mismatch';
-  if (error === 'BEDROCK_MODEL_INVALID' || error === 'VERTEX_MODEL_INVALID') return 'model-invalid';
-  if (error === 'BEDROCK_THINKING_LEVEL_INVALID' || error === 'VERTEX_THINKING_LEVEL_INVALID') return 'thinking-level-invalid';
+  if (error === 'BEDROCK_REGION_MISMATCH') return 'region-mismatch';
+  if (error === 'BEDROCK_MODEL_INVALID') return 'model-invalid';
+  if (error === 'BEDROCK_THINKING_LEVEL_INVALID') return 'thinking-level-invalid';
   if (error === 'BEDROCK_VALIDATION_ERROR') return 'validation-error';
   if (status === 429) return 'rate-limit';
   if (status === 401 || status === 403 || error === 'BEDROCK_ACCESS_DENIED') return 'auth';
@@ -534,7 +467,7 @@ function lastFailureCodeFor(status, error) {
   return 'provider-error';
 }
 
-function isBedrockFallbackEligible(result) {
+function isBedrockRetryableFailure(result) {
   if (!result) return true;
   if (
     result.error === 'BEDROCK_REGION_MISMATCH'
@@ -554,50 +487,6 @@ function isBedrockFallbackEligible(result) {
     || !result.configured;
 }
 
-function isVertexFallbackEligible(result) {
-  if (!result) return true;
-  if (
-    result.error === 'VERTEX_REGION_MISMATCH'
-    || result.error === 'VERTEX_MODEL_INVALID'
-    || result.error === 'VERTEX_THINKING_LEVEL_INVALID'
-    || Number(result.status) === 400
-  ) {
-    return false;
-  }
-  const status = Number(result.status);
-  return status === 403
-    || status === 429
-    || status >= 500
-    || status === 0
-    || !result.configured;
-}
-
-function fallbackReasonFromBedrockResult(result, configured) {
-  if (!configured) return 'missing-aws-credentials';
-  if (!result) return 'bedrock-unavailable';
-  const status = Number(result.status) || 0;
-  if (status === 403 || result.error === 'BEDROCK_ACCESS_DENIED') return 'bedrock-403';
-  if (status === 429) return 'bedrock-429';
-  if (status === 504) return 'bedrock-timeout';
-  if (result.error === 'BEDROCK_BAD_RESPONSE') return 'bedrock-bad-response';
-  if (status === 502) return 'bedrock-network-error';
-  if (status >= 500) return `bedrock-${status}`;
-  return 'bedrock-unavailable';
-}
-
-function fallbackReasonFromVertexResult(result, configured) {
-  if (!configured) return 'missing-gcp-credentials';
-  if (!result) return 'vertex-unavailable';
-  const status = Number(result.status) || 0;
-  if (status === 403) return 'vertex-403';
-  if (status === 429) return 'vertex-429';
-  if (status === 504) return 'vertex-timeout';
-  if (result.error === 'VERTEX_MONTREAL_BAD_RESPONSE') return 'vertex-bad-response';
-  if (status === 502) return 'vertex-network-error';
-  if (status >= 500) return `vertex-${status}`;
-  return 'vertex-unavailable';
-}
-
 function nonRetryableFailureOutcome({ provider, region, status, error }) {
   return {
     data: null,
@@ -608,7 +497,6 @@ function nonRetryableFailureOutcome({ provider, region, status, error }) {
       region,
       lastFailureCode: lastFailureCodeFor(status, error),
       aiUnavailable: false,
-      ...(provider === 'vertex-montreal' ? { vertexUnavailable: false } : {}),
     },
   };
 }
@@ -618,9 +506,6 @@ function outageFailureOutcome({
   region,
   status,
   error,
-  fallbackAttempted,
-  fallbackReason,
-  vertexFailed = false,
 }) {
   const normalizedStatus = Number(status) === 429 ? 429 : 503;
   return {
@@ -633,36 +518,24 @@ function outageFailureOutcome({
       region,
       retryable: true,
       status: normalizedStatus,
-      fallbackAttempted: Boolean(fallbackAttempted),
-      fallbackReason: fallbackReason ?? null,
+      fallbackAttempted: false,
+      fallbackReason: null,
     },
-    ...(vertexFailed
-      ? {
-          vertexUnavailable: {
-            error: VERTEX_UNAVAILABLE,
-            region: VERTEX_REGION,
-            retryable: true,
-            status: normalizedStatus,
-          },
-        }
-      : {}),
     aiMeta: {
       provider,
       region,
       lastFailureCode: lastFailureCodeFor(Number(status) || 503, error),
       aiUnavailable: true,
-      ...(vertexFailed ? { vertexUnavailable: true } : {}),
-      fallbackAttempted: Boolean(fallbackAttempted),
-      fallbackReason: fallbackReason ?? null,
+      fallbackAttempted: false,
+      fallbackReason: null,
     },
   };
 }
 
 /**
  * Invoke the server-side Canadian clinical AI gateway:
- * AWS Bedrock Canada (ca-central-1) primary, with automatic fallback to
- * Google Cloud Vertex AI Montréal (northamerica-northeast1) on outage/403/429/timeout.
- * Never throws and never returns an out-of-Canada fallback:
+ * AWS Bedrock Canada (ca-central-1) only, with Zero Data Retention (mode=none) and HIPAA BAA.
+ * Never throws and never returns an out-of-Canada or third-party cloud fallback:
  * when unconfigured or failing, `data` is null and callers use local protocols.
  */
 export async function invokeClinicalAi({
@@ -716,503 +589,93 @@ export async function invokeClinicalAi({
   else maxOutputTokens = Math.max(requestedMaxTokens, 512);
 
   const temperature = resolvedThinkingLevel === 'LOW' ? 0.1 : 0.2;
-  const { primaryProvider, fallbackProvider } = resolveRoutingEnv(env);
+  const { primaryProvider } = resolveRoutingEnv(env);
   const bedrockCfg = readBedrockEnv(env);
-  const vertexCfg = readVertexEnv(env);
 
-  const runBedrock = async () => {
-    try {
-      return await invokeBedrockCanada({
-        env,
-        modelId: null,
-        messages,
-        temperature,
-        maxOutputTokens,
-        thinkingLevel: resolvedThinkingLevel,
-        timeoutMs: budget,
-        fetchImpl,
-      });
-    } catch {
-      return { configured: true, ok: false, status: 503, error: BEDROCK_UNAVAILABLE, retryable: true };
-    }
-  };
-
-  const runVertex = async () => {
-    try {
-      return await invokeVertexMontreal({
-        env,
-        modelId: null,
-        messages,
-        temperature,
-        maxOutputTokens,
-        responseMimeType: 'application/json',
-        thinkingLevel: resolvedThinkingLevel,
-        timeoutMs: budget,
-        fetchImpl,
-      });
-    } catch {
-      return { configured: true, ok: false, status: 503, error: VERTEX_UNAVAILABLE, retryable: true };
-    }
-  };
-
-  if (primaryProvider === 'vertex-montreal') {
-    if (vertexCfg.regionMismatch) {
-      return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
-    }
-
-    let vertexResult = null;
-    let fallbackReason = null;
-
-    if (vertexCfg.configured) {
-      vertexResult = await runVertex();
-      if (vertexResult?.ok) {
-        const data = parseJsonObject(vertexResult.text);
-        if (!data) {
-          return nonRetryableFailureOutcome({
-            provider: 'vertex-montreal',
-            region: VERTEX_REGION,
-            status: 200,
-            error: 'invalid-json',
-          });
-        }
-        const model = String(vertexResult.model || VERTEX_DEFAULT_MODEL);
-        return {
-          data,
-          source: 'vertex-montreal',
-          model,
-          region: VERTEX_REGION,
-          tokenUsage: vertexResult.tokenUsage ?? null,
-          aiMeta: buildProviderAiMeta({
-            provider: 'vertex-montreal',
-            model,
-            region: VERTEX_REGION,
-            primaryProvider,
-            fallbackUsed: false,
-            fallbackReason: null,
-            reasoningEffort: effort,
-            reasoningReasons,
-            thinkingLevel: resolvedThinkingLevel,
-          }),
-        };
-      }
-      if (vertexResult?.error === 'VERTEX_REGION_MISMATCH') {
-        return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
-      }
-      if (!isVertexFallbackEligible(vertexResult)) {
-        return nonRetryableFailureOutcome({
-          provider: 'vertex-montreal',
-          region: VERTEX_REGION,
-          status: Number(vertexResult?.status) || 400,
-          error: typeof vertexResult?.error === 'string' ? vertexResult.error : VERTEX_UNAVAILABLE,
-        });
-      }
-      fallbackReason = fallbackReasonFromVertexResult(vertexResult, true);
-    } else {
-      fallbackReason = 'missing-gcp-credentials';
-    }
-
-    if (fallbackProvider === 'bedrock-canada' && bedrockCfg.configured) {
-      const bedrockResult = await runBedrock();
-      if (bedrockResult?.ok) {
-        const data = parseJsonObject(bedrockResult.text);
-        if (!data) {
-          return nonRetryableFailureOutcome({
-            provider: 'bedrock-canada',
-            region: BEDROCK_REGION,
-            status: 200,
-            error: 'invalid-json',
-          });
-        }
-        const model = String(bedrockResult.model || BEDROCK_DEFAULT_MODEL);
-        return {
-          data,
-          source: 'bedrock-canada',
-          model,
-          region: BEDROCK_REGION,
-          tokenUsage: bedrockResult.tokenUsage ?? null,
-          aiMeta: buildProviderAiMeta({
-            provider: 'bedrock-canada',
-            model,
-            region: BEDROCK_REGION,
-            primaryProvider,
-            strictMontreal: bedrockCfg.strictMontreal,
-            fallbackUsed: true,
-            fallbackReason,
-            reasoningEffort: effort,
-            reasoningReasons,
-            thinkingLevel: resolvedThinkingLevel,
-          }),
-        };
-      }
-      if (!isBedrockFallbackEligible(bedrockResult)) {
-        return nonRetryableFailureOutcome({
-          provider: 'bedrock-canada',
-          region: BEDROCK_REGION,
-          status: Number(bedrockResult?.status) || 400,
-          error: typeof bedrockResult?.error === 'string' ? bedrockResult.error : BEDROCK_UNAVAILABLE,
-        });
-      }
-      return outageFailureOutcome({
-        provider: 'bedrock-canada',
-        region: BEDROCK_REGION,
-        status: Number(bedrockResult?.status) || 503,
-        error: typeof bedrockResult?.error === 'string' ? bedrockResult.error : BEDROCK_UNAVAILABLE,
-        fallbackAttempted: vertexCfg.configured,
-        fallbackReason,
-        vertexFailed: vertexCfg.configured,
-      });
-    }
-
-    if (vertexCfg.configured && vertexResult && !vertexResult.ok) {
-      return outageFailureOutcome({
-        provider: 'vertex-montreal',
-        region: VERTEX_REGION,
-        status: Number(vertexResult.status) || 503,
-        error: typeof vertexResult.error === 'string' ? vertexResult.error : VERTEX_UNAVAILABLE,
-        fallbackAttempted: false,
-        fallbackReason,
-        vertexFailed: true,
-      });
-    }
-
+  if (bedrockCfg.regionMismatch || !bedrockCfg.configured) {
+    // Fail closed immediately on any region override or missing credentials with zero network calls.
     return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
   }
 
-  // Primary: AWS Bedrock Canada (ca-central-1)
-  if (bedrockCfg.regionMismatch) {
-    // Fail closed immediately on any region override with zero fallback and zero network calls.
-    return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
+  let bedrockResult;
+  try {
+    bedrockResult = await invokeBedrockCanada({
+      env,
+      modelId: null,
+      messages,
+      temperature,
+      maxOutputTokens,
+      thinkingLevel: resolvedThinkingLevel,
+      timeoutMs: budget,
+      fetchImpl,
+    });
+  } catch {
+    bedrockResult = { configured: true, ok: false, status: 503, error: BEDROCK_UNAVAILABLE, retryable: true };
   }
 
-  let bedrockResult = null;
-  let fallbackReason = null;
-
-  if (bedrockCfg.configured) {
-    bedrockResult = await runBedrock();
-    if (bedrockResult?.ok) {
-      const data = parseJsonObject(bedrockResult.text);
-      if (!data) {
-        return nonRetryableFailureOutcome({
-          provider: 'bedrock-canada',
-          region: BEDROCK_REGION,
-          status: 200,
-          error: 'invalid-json',
-        });
-      }
-      const model = String(bedrockResult.model || BEDROCK_DEFAULT_MODEL);
-      return {
-        data,
-        source: 'bedrock-canada',
-        model,
-        region: BEDROCK_REGION,
-        tokenUsage: bedrockResult.tokenUsage ?? null,
-        aiMeta: buildProviderAiMeta({
-          provider: 'bedrock-canada',
-          model,
-          region: BEDROCK_REGION,
-          primaryProvider,
-          strictMontreal: bedrockCfg.strictMontreal,
-          fallbackUsed: false,
-          fallbackReason: null,
-          reasoningEffort: effort,
-          reasoningReasons,
-          thinkingLevel: resolvedThinkingLevel,
-        }),
-      };
-    }
-
-    if (bedrockResult?.error === 'BEDROCK_REGION_MISMATCH') {
-      return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
-    }
-
-    if (!isBedrockFallbackEligible(bedrockResult)) {
+  if (bedrockResult?.ok) {
+    const data = parseJsonObject(bedrockResult.text);
+    if (!data) {
       return nonRetryableFailureOutcome({
         provider: 'bedrock-canada',
         region: BEDROCK_REGION,
-        status: Number(bedrockResult?.status) || 400,
-        error: typeof bedrockResult?.error === 'string' ? bedrockResult.error : BEDROCK_UNAVAILABLE,
+        status: 200,
+        error: 'invalid-json',
       });
     }
-
-    fallbackReason = fallbackReasonFromBedrockResult(bedrockResult, true);
-  } else {
-    fallbackReason = 'missing-aws-credentials';
-  }
-
-  // Automatic fallback: Google Cloud Vertex AI Montréal (northamerica-northeast1)
-  if (fallbackProvider === 'vertex-montreal' && vertexCfg.configured) {
-    const vertexResult = await runVertex();
-    if (vertexResult?.ok) {
-      const data = parseJsonObject(vertexResult.text);
-      if (!data) {
-        return nonRetryableFailureOutcome({
-          provider: 'vertex-montreal',
-          region: VERTEX_REGION,
-          status: 200,
-          error: 'invalid-json',
-        });
-      }
-      const model = String(vertexResult.model || VERTEX_DEFAULT_MODEL);
-      return {
-        data,
-        source: 'vertex-montreal',
-        model,
-        region: VERTEX_REGION,
-        tokenUsage: vertexResult.tokenUsage ?? null,
-        aiMeta: buildProviderAiMeta({
-          provider: 'vertex-montreal',
-          model,
-          region: VERTEX_REGION,
-          primaryProvider,
-          fallbackUsed: true,
-          fallbackReason,
-          reasoningEffort: effort,
-          reasoningReasons,
-          thinkingLevel: resolvedThinkingLevel,
-        }),
-      };
-    }
-
-    if (!vertexResult?.configured || vertexResult?.error === 'VERTEX_REGION_MISMATCH') {
-      if (bedrockCfg.configured && bedrockResult && !bedrockResult.ok) {
-        return outageFailureOutcome({
-          provider: 'bedrock-canada',
-          region: BEDROCK_REGION,
-          status: Number(bedrockResult.status) || 503,
-          error: typeof bedrockResult.error === 'string' ? bedrockResult.error : BEDROCK_UNAVAILABLE,
-          fallbackAttempted: false,
-          fallbackReason,
-          vertexFailed: false,
-        });
-      }
-      return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
-    }
-
-    if (!isVertexFallbackEligible(vertexResult)) {
-      return nonRetryableFailureOutcome({
-        provider: 'vertex-montreal',
-        region: VERTEX_REGION,
-        status: Number(vertexResult.status) || 400,
-        error: typeof vertexResult.error === 'string' ? vertexResult.error : VERTEX_UNAVAILABLE,
-      });
-    }
-
-    return outageFailureOutcome({
-      provider: 'vertex-montreal',
-      region: VERTEX_REGION,
-      status: Number(vertexResult.status) || 503,
-      error: typeof vertexResult.error === 'string' ? vertexResult.error : VERTEX_UNAVAILABLE,
-      fallbackAttempted: bedrockCfg.configured,
-      fallbackReason,
-      vertexFailed: true,
-    });
-  }
-
-  if (bedrockCfg.configured && bedrockResult && !bedrockResult.ok) {
-    return outageFailureOutcome({
-      provider: 'bedrock-canada',
-      region: BEDROCK_REGION,
-      status: Number(bedrockResult.status) || 503,
-      error: typeof bedrockResult.error === 'string' ? bedrockResult.error : BEDROCK_UNAVAILABLE,
-      fallbackAttempted: false,
-      fallbackReason,
-      vertexFailed: false,
-    });
-  }
-
-  return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
-}
-
-/**
- * Connectivity probe for the dashboard Settings -> IA panel.
- * Probes AWS Bedrock Canada first and falls back to Vertex AI Montréal when eligible;
- * never leaks credentials or clinical data.
- */
-export async function testAiConnection({
-  env = null,
-  fetchImpl = fetch,
-  timeoutMs = 12_000,
-} = {}) {
-  const { primaryProvider, fallbackProvider } = resolveRoutingEnv(env);
-  const bedrockCfg = readBedrockEnv(env);
-  const vertexCfg = readVertexEnv(env);
-
-  const probeBedrock = async (fallbackUsed = false, fallbackReason = null) => {
-    if (bedrockCfg.regionMismatch) {
-      return {
-        ok: false,
-        code: 'region-mismatch',
-        provider: 'bedrock-canada',
-        region: BEDROCK_REGION,
-        message: `BEDROCK_REGION doit être ${BEDROCK_REGION} (aucun repli hors Canada n’est permis).`,
-      };
-    }
-    const started = Date.now();
-    let result = null;
-    try {
-      result = await invokeBedrockCanada({
-        env,
-        messages: [
-          { role: 'system', content: 'Return strict JSON only: {"ok":true}' },
-          { role: 'user', content: '{"ping":true}' },
-        ],
-        temperature: 0.1,
-        maxOutputTokens: 512,
-        thinkingLevel: 'LOW',
-        timeoutMs,
-        fetchImpl,
-      });
-    } catch {
-      return {
-        ok: false,
-        code: 'network-error',
-        provider: 'bedrock-canada',
-        region: BEDROCK_REGION,
-        message: 'Connexion à AWS Bedrock Canada impossible.',
-      };
-    }
-    const latencyMs = Math.max(1, Date.now() - started);
-    if (!result?.ok) {
-      const status = Number(result?.status) || 0;
-      const error = typeof result?.error === 'string' ? result.error : BEDROCK_UNAVAILABLE;
-      return {
-        ok: false,
-        code: lastFailureCodeFor(status, error),
-        provider: 'bedrock-canada',
-        model: result?.meta?.model || bedrockCfg.model || BEDROCK_DEFAULT_MODEL,
-        region: BEDROCK_REGION,
-        status,
-        fallbackEligible: isBedrockFallbackEligible(result),
-        rawResult: result,
-        message: status === 401 || status === 403
-          ? 'Identifiants AWS Bedrock refusés.'
-          : status === 400
-            ? 'Paramètre ou modèle AWS Bedrock invalide.'
-            : `AWS Bedrock Canada indisponible (${status || 'réseau'}).`,
-      };
-    }
-    const model = String(result.model || BEDROCK_DEFAULT_MODEL);
+    const model = String(bedrockResult.model || bedrockCfg.model);
     return {
-      ok: true,
-      latencyMs,
-      provider: 'bedrock-canada',
+      data,
+      source: 'bedrock-canada',
+      model,
       region: BEDROCK_REGION,
+      tokenUsage: bedrockResult.tokenUsage ?? null,
       aiMeta: buildProviderAiMeta({
         provider: 'bedrock-canada',
         model,
         region: BEDROCK_REGION,
         primaryProvider,
         strictMontreal: bedrockCfg.strictMontreal,
-        fallbackUsed,
-        fallbackReason,
-        reasoningEffort: 'low',
-        reasoningReasons: [],
+        reasoningEffort: effort,
+        reasoningReasons,
+        thinkingLevel: resolvedThinkingLevel,
       }),
-    };
-  };
-
-  const probeVertex = async (fallbackUsed = false, fallbackReason = null) => {
-    if (vertexCfg.regionMismatch) {
-      return {
-        ok: false,
-        code: 'region-mismatch',
-        provider: 'vertex-montreal',
-        region: VERTEX_REGION,
-        message: `VERTEX_REGION doit être ${VERTEX_REGION} (aucun repli hors région n’est permis).`,
-      };
-    }
-    const started = Date.now();
-    let result = null;
-    try {
-      result = await invokeVertexMontreal({
-        env,
-        messages: [
-          { role: 'system', content: 'Return strict JSON only: {"ok":true}' },
-          { role: 'user', content: '{"ping":true}' },
-        ],
-        temperature: 0.1,
-        maxOutputTokens: 512,
-        responseMimeType: 'application/json',
-        thinkingLevel: 'LOW',
-        timeoutMs,
-        fetchImpl,
-      });
-    } catch {
-      return {
-        ok: false,
-        code: 'network-error',
-        provider: 'vertex-montreal',
-        region: VERTEX_REGION,
-        message: 'Connexion à Vertex AI Montréal impossible.',
-      };
-    }
-    const latencyMs = Math.max(1, Date.now() - started);
-    if (!result?.ok) {
-      const status = Number(result?.status) || 0;
-      const error = typeof result?.error === 'string' ? result.error : VERTEX_UNAVAILABLE;
-      return {
-        ok: false,
-        code: lastFailureCodeFor(status, error),
-        provider: 'vertex-montreal',
-        model: result?.meta?.model || result?.model || VERTEX_DEFAULT_MODEL,
-        region: VERTEX_REGION,
-        status,
-        fallbackEligible: isVertexFallbackEligible(result),
-        rawResult: result,
-        message: status === 401 || status === 403
-          ? 'Identifiants de service refusés par Google Cloud.'
-          : `Vertex AI Montréal indisponible (${status || 'réseau'}).`,
-      };
-    }
-    const model = String(result.model || VERTEX_DEFAULT_MODEL);
-    return {
-      ok: true,
-      latencyMs,
-      provider: 'vertex-montreal',
-      region: VERTEX_REGION,
-      aiMeta: buildProviderAiMeta({
-        provider: 'vertex-montreal',
-        model,
-        region: VERTEX_REGION,
-        primaryProvider,
-        fallbackUsed,
-        fallbackReason,
-        reasoningEffort: 'low',
-        reasoningReasons: [],
-      }),
-    };
-  };
-
-  const stripInternal = (res) => {
-    if (!res || typeof res !== 'object') return res;
-    const { fallbackEligible: _fe, rawResult: _rr, ...pub } = res;
-    return pub;
-  };
-
-  if (primaryProvider === 'vertex-montreal') {
-    if (vertexCfg.regionMismatch) return stripInternal(await probeVertex(false, null));
-    if (vertexCfg.configured) {
-      const first = await probeVertex(false, null);
-      if (first.ok || !first.fallbackEligible) return stripInternal(first);
-      if (fallbackProvider === 'bedrock-canada' && bedrockCfg.configured) {
-        const fb = await probeBedrock(true, fallbackReasonFromVertexResult(first.rawResult, true));
-        return stripInternal(fb);
-      }
-      return stripInternal(first);
-    }
-    if (fallbackProvider === 'bedrock-canada' && bedrockCfg.configured) {
-      return stripInternal(await probeBedrock(true, 'missing-gcp-credentials'));
-    }
-    return {
-      ok: false,
-      code: 'not-configured',
-      provider: 'vertex-montreal',
-      region: VERTEX_REGION,
-      message: 'Vertex AI Montréal n’est pas configuré côté serveur (VERTEX_PROJECT_ID / GCP_CLIENT_EMAIL / GCP_PRIVATE_KEY).',
     };
   }
 
-  // Primary: bedrock-canada
+  if (bedrockResult?.error === 'BEDROCK_REGION_MISMATCH') {
+    return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
+  }
+
+  if (!isBedrockRetryableFailure(bedrockResult)) {
+    return nonRetryableFailureOutcome({
+      provider: 'bedrock-canada',
+      region: BEDROCK_REGION,
+      status: Number(bedrockResult?.status) || 400,
+      error: typeof bedrockResult?.error === 'string' ? bedrockResult.error : BEDROCK_UNAVAILABLE,
+    });
+  }
+
+  return outageFailureOutcome({
+    provider: 'bedrock-canada',
+    region: BEDROCK_REGION,
+    status: Number(bedrockResult?.status) || 503,
+    error: typeof bedrockResult?.error === 'string' ? bedrockResult.error : BEDROCK_UNAVAILABLE,
+  });
+}
+
+/**
+ * Connectivity probe for the dashboard Settings -> IA panel.
+ * Probes AWS Bedrock Canada only; never leaks credentials or clinical data.
+ */
+export async function testAiConnection({
+  env = null,
+  fetchImpl = fetch,
+  timeoutMs = 12_000,
+} = {}) {
+  const { primaryProvider } = resolveRoutingEnv(env);
+  const bedrockCfg = readBedrockEnv(env);
+
   if (bedrockCfg.regionMismatch) {
     return {
       ok: false,
@@ -1223,40 +686,75 @@ export async function testAiConnection({
     };
   }
 
-  if (bedrockCfg.configured) {
-    const first = await probeBedrock(false, null);
-    if (first.ok || !first.fallbackEligible) return stripInternal(first);
-    if (fallbackProvider === 'vertex-montreal') {
-      if (vertexCfg.regionMismatch) return stripInternal(await probeVertex(false, null));
-      if (vertexCfg.configured) {
-        const fb = await probeVertex(true, fallbackReasonFromBedrockResult(first.rawResult, true));
-        return stripInternal(fb);
-      }
-    }
-    return stripInternal(first);
+  if (!bedrockCfg.configured) {
+    return {
+      ok: false,
+      code: 'not-configured',
+      provider: 'bedrock-canada',
+      region: BEDROCK_REGION,
+      message: 'AWS Bedrock Canada n’est pas configuré côté serveur (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY).',
+    };
   }
 
-  if (fallbackProvider === 'vertex-montreal') {
-    if (vertexCfg.regionMismatch) {
-      return {
-        ok: false,
-        code: 'region-mismatch',
-        provider: 'vertex-montreal',
-        region: VERTEX_REGION,
-        message: `VERTEX_REGION doit être ${VERTEX_REGION} (aucun repli hors région n’est permis).`,
-      };
-    }
-    if (vertexCfg.configured) {
-      return stripInternal(await probeVertex(true, 'missing-aws-credentials'));
-    }
+  const started = Date.now();
+  let result = null;
+  try {
+    result = await invokeBedrockCanada({
+      env,
+      messages: [
+        { role: 'system', content: 'Return strict JSON only: {"ok":true}' },
+        { role: 'user', content: '{"ping":true}' },
+      ],
+      temperature: 0.1,
+      maxOutputTokens: 512,
+      thinkingLevel: 'LOW',
+      timeoutMs,
+      fetchImpl,
+    });
+  } catch {
+    return {
+      ok: false,
+      code: 'network-error',
+      provider: 'bedrock-canada',
+      region: BEDROCK_REGION,
+      message: 'Connexion à AWS Bedrock Canada impossible.',
+    };
   }
 
+  const latencyMs = Math.max(1, Date.now() - started);
+  if (!result?.ok) {
+    const status = Number(result?.status) || 0;
+    const error = typeof result?.error === 'string' ? result.error : BEDROCK_UNAVAILABLE;
+    return {
+      ok: false,
+      code: lastFailureCodeFor(status, error),
+      provider: 'bedrock-canada',
+      model: result?.meta?.model || bedrockCfg.model,
+      region: BEDROCK_REGION,
+      status,
+      message: status === 401 || status === 403
+        ? 'Identifiants AWS Bedrock refusés.'
+        : status === 400
+          ? 'Paramètre ou modèle AWS Bedrock invalide.'
+          : `AWS Bedrock Canada indisponible (${status || 'réseau'}).`,
+    };
+  }
+
+  const model = String(result.model || bedrockCfg.model);
   return {
-    ok: false,
-    code: 'not-configured',
-    provider: AI_DEFAULT_PROVIDER,
+    ok: true,
+    latencyMs,
+    provider: 'bedrock-canada',
     region: BEDROCK_REGION,
-    message: 'AWS Bedrock Canada et Vertex AI Montréal ne sont pas configurés côté serveur.',
+    aiMeta: buildProviderAiMeta({
+      provider: 'bedrock-canada',
+      model,
+      region: BEDROCK_REGION,
+      primaryProvider,
+      strictMontreal: bedrockCfg.strictMontreal,
+      reasoningEffort: 'low',
+      reasoningReasons: [],
+    }),
   };
 }
 
@@ -1266,45 +764,14 @@ export async function testAiConnection({
 export function getPublicAiStatus(env = null) {
   const { primaryProvider, fallbackProvider } = resolveRoutingEnv(env);
   const bedrockCfg = readBedrockEnv(env);
-  const vertexCfg = readVertexEnv(env);
   const bedrockLabel = bedrockCfg.strictMontreal ? BEDROCK_MONTREAL_PROVIDER_LABEL : BEDROCK_PROVIDER_LABEL;
   const bedrockPrivacy = bedrockCfg.strictMontreal ? BEDROCK_MONTREAL_PRIVACY_SUMMARY_FR : BEDROCK_PRIVACY_SUMMARY_FR;
-
-  const primaryIsVertex = primaryProvider === 'vertex-montreal';
-  const primaryProviderLabel = primaryIsVertex ? VERTEX_PROVIDER_LABEL : bedrockLabel;
-  const primaryModel = primaryIsVertex ? vertexCfg.model : bedrockCfg.model;
-  const primaryRegion = primaryIsVertex ? VERTEX_REGION : BEDROCK_REGION;
-  const primaryHost = primaryIsVertex ? VERTEX_HOST : BEDROCK_HOST;
-  const primaryConfigured = primaryIsVertex ? vertexCfg.configured : bedrockCfg.configured;
-  const primaryModelAllowed = primaryIsVertex ? vertexCfg.modelAllowed : bedrockCfg.modelAllowed;
-  const primaryAllowedModels = primaryIsVertex
-    ? [...ALLOWED_VERTEX_MONTREAL_MODELS]
-    : [...(bedrockCfg.strictMontreal ? ALLOWED_BEDROCK_MONTREAL_MODELS : ALLOWED_BEDROCK_CANADA_MODELS)];
-
-  const fallbackEnabled = fallbackProvider !== 'none';
-  const fallbackIsBedrock = fallbackProvider === 'bedrock-canada';
-  const fallbackProviderLabel = !fallbackEnabled
-    ? null
-    : (fallbackIsBedrock ? bedrockLabel : VERTEX_PROVIDER_LABEL);
-  const fallbackModel = !fallbackEnabled
-    ? null
-    : (fallbackIsBedrock ? bedrockCfg.model : vertexCfg.model);
-  const fallbackRegion = !fallbackEnabled
-    ? null
-    : (fallbackIsBedrock ? BEDROCK_REGION : VERTEX_REGION);
-  const fallbackConfigured = !fallbackEnabled
-    ? false
-    : (fallbackIsBedrock ? bedrockCfg.configured : vertexCfg.configured);
-
-  const useFallbackAsActive = !primaryConfigured && fallbackConfigured;
-  const activeProvider = useFallbackAsActive ? fallbackProvider : primaryProvider;
-  const activeProviderLabel = useFallbackAsActive ? fallbackProviderLabel : primaryProviderLabel;
-  const activeModel = useFallbackAsActive ? fallbackModel : primaryModel;
-  const activeModelDisplay = modelDisplayLabel(activeProvider, activeModel);
-  const activeRegion = useFallbackAsActive ? fallbackRegion : primaryRegion;
-  const activeIsMontrealOnly = activeProvider === 'vertex-montreal'
-    || (activeProvider === 'bedrock-canada' && bedrockCfg.strictMontreal);
-  const residency = activeIsMontrealOnly ? 'quebec-montreal' : 'canada-montreal-calgary';
+  const primaryModel = bedrockCfg.model;
+  const primaryModelDisplay = modelDisplayLabel(primaryProvider, primaryModel);
+  const primaryAllowedModels = [
+    ...(bedrockCfg.strictMontreal ? ALLOWED_BEDROCK_MONTREAL_MODELS : ALLOWED_BEDROCK_CANADA_MODELS),
+  ];
+  const residency = bedrockCfg.strictMontreal ? 'quebec-montreal' : 'canada-montreal-calgary';
 
   const dkgRagConfigured = Boolean(
     String(env?.PHARMASOINS_MCP_ORIGIN || env?.MCP_ORIGIN || env?.DKG_API_URL || '').trim(),
@@ -1313,40 +780,40 @@ export function getPublicAiStatus(env = null) {
   return {
     ok: true,
     defaultProvider: primaryProvider,
-    defaultProviderLabel: primaryProviderLabel,
+    defaultProviderLabel: bedrockLabel,
     defaultModel: primaryModel,
-    defaultModelDisplay: modelDisplayLabel(primaryProvider, primaryModel),
-    defaultConfigured: primaryConfigured || fallbackConfigured,
-    region: primaryRegion,
-    host: primaryHost,
+    defaultModelDisplay: primaryModelDisplay,
+    defaultConfigured: bedrockCfg.configured,
+    region: BEDROCK_REGION,
+    host: BEDROCK_HOST,
     regionPinned: true,
     strictMontreal: bedrockCfg.strictMontreal,
     residency,
-    modelAllowed: primaryModelAllowed,
+    modelAllowed: bedrockCfg.modelAllowed,
     allowedModels: primaryAllowedModels,
     primaryProvider,
-    primaryProviderLabel,
+    primaryProviderLabel: bedrockLabel,
     primaryModel,
-    primaryModelDisplay: modelDisplayLabel(primaryProvider, primaryModel),
-    primaryRegion,
-    primaryConfigured,
-    fallbackProvider: fallbackEnabled ? fallbackProvider : 'none',
-    fallbackProviderLabel,
-    fallbackModel,
-    fallbackModelDisplay: fallbackModel ? modelDisplayLabel(fallbackProvider, fallbackModel) : null,
-    fallbackRegion,
-    fallbackConfigured,
-    fallbackEnabled,
-    activeProvider,
-    activeProviderLabel,
-    activeModel,
-    activeModelDisplay,
-    activeRegion,
+    primaryModelDisplay,
+    primaryRegion: BEDROCK_REGION,
+    primaryConfigured: bedrockCfg.configured,
+    fallbackProvider,
+    fallbackProviderLabel: null,
+    fallbackModel: null,
+    fallbackModelDisplay: null,
+    fallbackRegion: null,
+    fallbackConfigured: false,
+    fallbackEnabled: false,
+    activeProvider: primaryProvider,
+    activeProviderLabel: bedrockLabel,
+    activeModel: primaryModel,
+    activeModelDisplay: primaryModelDisplay,
+    activeRegion: BEDROCK_REGION,
     dkgRagConfigured,
     stateless: true,
     noTraining: true,
     zdrGuaranteed: true,
-    privacySummaryFr: primaryIsVertex ? VERTEX_PRIVACY_SUMMARY_FR : bedrockPrivacy,
+    privacySummaryFr: bedrockPrivacy,
     providers: Object.values(AI_PROVIDERS).map((p) => ({
       id: p.id,
       label: p.label,

@@ -14,18 +14,12 @@ crons = ["0 */6 * * *"]
 [vars]
 CONSULTATION_MODE = "off"
 CONSULTATION_PHARMACY_MODE = "off"
-# AI clinical gateway — non-secret AWS Bedrock Canada primary + Vertex AI Montréal fallback.
+# AI clinical gateway — non-secret AWS Bedrock Canada configuration only (no external cloud fallback).
 # Never store credentials in this file; use Worker secrets instead:
 #   wrangler secret put AWS_ACCESS_KEY_ID
 #   wrangler secret put AWS_SECRET_ACCESS_KEY
-#   wrangler secret put GCP_CLIENT_EMAIL
-#   wrangler secret put GCP_PRIVATE_KEY
 AI_DEFAULT_PROVIDER = "bedrock-canada"
-AI_FALLBACK_PROVIDER = "none"
 BEDROCK_REGION = "ca-central-1"
 BEDROCK_STRICT_MONTREAL = "true"
-# Strict Montréal-only (ca-central-1) direct model ID; no Calgary ca.* failover and no Vertex 30-day fallback.
+# Strict Montréal-only (ca-central-1) direct model ID; zero Calgary ca.* failover and zero third-party cloud fallback.
 BEDROCK_MODEL_ID = "amazon.nova-lite-v1:0"
-VERTEX_REGION = "northamerica-northeast1"
-VERTEX_PROJECT_ID = "pharmasoins-mtl"
-VERTEX_MODEL_ID = "gemini-3.8-flash"

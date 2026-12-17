@@ -1,5 +1,5 @@
-// Cloudflare Pages Function: probe the server-side Canadian AI connection (AWS Bedrock Canada /
-// Vertex AI Montréal fallback), or report zero-secret managed readiness to non-loopback callers.
+// Cloudflare Pages Function: probe the server-side AWS Bedrock Canada (ca-central-1) connection,
+// or report zero-secret managed readiness to non-loopback callers.
 import { testAiConnection, getPublicAiStatus } from '../../../clinical/shared/ai-clinical.mjs';
 import { BYOK_REMOVED, hasLegacyByokInput } from '../../../cloudflare/worker/ai-route-guard.mjs';
 import {
@@ -59,8 +59,8 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
           }
         : null,
       message: status.defaultConfigured
-        ? 'Le service d’IA clinique canadien (AWS Bedrock Canada / repli Vertex AI Montréal) est configuré côté serveur.'
-        : 'Aucun fournisseur d’IA clinique canadien (AWS Bedrock Canada / Vertex AI Montréal) n’est configuré côté serveur.',
+        ? 'Le service d’IA clinique canadien (AWS Bedrock Canada — ca-central-1) est configuré côté serveur.'
+        : 'AWS Bedrock Canada (ca-central-1) n’est pas configuré côté serveur.',
     });
   }
   const result = await testAiConnection({ env, fetchImpl });

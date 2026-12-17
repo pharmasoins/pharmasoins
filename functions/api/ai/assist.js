@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: generate zero-PII clinical workflow assistance for Tech/ATP
 // and Pharmacist stages (tech guidance, evaluation draft, intervention patient summary,
-// ERP-ready documentation note, and follow-up suggestions). Inference uses AWS Bedrock Canada with Vertex AI Montréal fallback.
+// ERP-ready documentation note, and follow-up suggestions). Inference uses AWS Bedrock Canada (ca-central-1).
 import { assistConsultation } from '../../../clinical/shared/ai-clinical.mjs';
 import {
   aiUnavailableResponse,

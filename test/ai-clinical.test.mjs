@@ -1,12 +1,11 @@
-// Clinical AI engine tests — Vertex AI Montréal era.
+// Clinical AI engine tests — AWS Bedrock Canada only (strict Montréal by default).
 //
-// The AI engine is server-side, stateless and region-pinned to northamerica-northeast1.
-// There is no BYOK header path, no provider pool and no cross-region/cross-provider
-// fallback: every remote call goes through invokeVertexMontreal and every failure
-// degrades to the local protocol engine.
+// The AI engine is server-side, stateless and region-pinned to ca-central-1 (Montréal).
+// There is no BYOK header path, no provider pool and no third-party cloud fallback:
+// every remote call goes through invokeBedrockCanada and every failure degrades to the
+// local protocol engine.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { generateKeyPairSync } from 'node:crypto';
 import { test } from 'node:test';
 
 import {
@@ -49,13 +48,7 @@ import {
   resetPoolState,
   testAiConnection,
 } from '../clinical/shared/ai-provider.mjs';
-import {
-  ALLOWED_VERTEX_MONTREAL_MODELS,
-  VERTEX_DEFAULT_MODEL,
-  VERTEX_HOST,
-  VERTEX_REGION,
-} from '../clinical/shared/vertex-montreal-provider.mjs';
-import { clearVertexTokenCacheForTests } from '../clinical/shared/vertex-auth.mjs';
+import { BEDROCK_MONTREAL_DEFAULT_MODEL } from '../clinical/shared/bedrock-canada-provider.mjs';
 import { clearDkgRagCache, DEFAULT_PHARMASOINS_DKG_GRAPH_ID } from '../clinical/shared/dkg-rag.mjs';
 import { onRequest as analyzeOnRequest } from '../functions/api/ai/analyze.js';
 import { onRequest as assistOnRequest } from '../functions/api/ai/assist.js';
@@ -76,14 +69,8 @@ const catalogRaw = await fs.readFile(new URL('../protocols/references-catalog.js
 const catalogUrls = new Set(JSON.parse(catalogRaw).references.map((r) => r.url));
 
 // ---------------------------------------------------------------------------
-// Vertex fixtures: ephemeral RSA service-account key + Montréal-shaped fetch.
+// AWS Bedrock Canada fixtures: SigV4 test keys + ca-central-1 fetch adapter.
 // ---------------------------------------------------------------------------
-
-const { privateKey: TEST_VERTEX_KEY } = generateKeyPairSync('rsa', {
-  modulusLength: 2048,
-  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-  publicKeyEncoding: { type: 'spki', format: 'pem' },
-});
 
 const TEST_AWS_KEY_ID = 'AKIAIOSFODNN7EXAMPLE';
 const TEST_AWS_SECRET = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY';
@@ -96,6 +83,22 @@ function bedrockEnv(overrides = {}) {
     BEDROCK_MODEL_ID: BEDROCK_DEFAULT_MODEL,
     ...overrides,
   };
+}
+
+function novaMontrealEnv(overrides = {}) {
+  return bedrockEnv({
+    BEDROCK_STRICT_MONTREAL: 'true',
+    BEDROCK_MODEL_ID: BEDROCK_MONTREAL_DEFAULT_MODEL,
+    ...overrides,
+  });
+}
+
+function claudeMontrealEnv(overrides = {}) {
+  return bedrockEnv({
+    BEDROCK_STRICT_MONTREAL: 'true',
+    BEDROCK_MODEL_ID: 'anthropic.claude-haiku-5-5',
+    ...overrides,
+  });
 }
 
 function bedrockJson(content) {
@@ -111,37 +114,13 @@ function bedrockJson(content) {
   }), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 
-function vertexEnv(overrides = {}) {
-  return {
-    VERTEX_PROJECT_ID: 'pharmasoins-test',
-    GCP_CLIENT_EMAIL: 'vertex-test@pharmasoins-test.iam.gserviceaccount.com',
-    GCP_PRIVATE_KEY: TEST_VERTEX_KEY,
-    VERTEX_MODEL_ID: VERTEX_DEFAULT_MODEL,
-    ...overrides,
-  };
-}
-
-/** Vertex generateContent JSON envelope carrying a text answer. */
-function vertexJson(content, { finishReason = 'STOP', usage = {} } = {}) {
-  return new Response(JSON.stringify({
-    candidates: [{
-      content: { role: 'model', parts: [{ text: typeof content === 'string' ? content : JSON.stringify(content) }] },
-      finishReason,
-    }],
-    usageMetadata: { promptTokenCount: 240, candidatesTokenCount: 120, ...usage },
-  }), { status: 200, headers: { 'content-type': 'application/json' } });
-}
-
 /**
- * Fetch adapter: answers the OAuth token endpoint, forwards every model call to `handler`
- * and records the exact Vertex payload that would leave Québec.
+ * Fetch adapter: forwards every Bedrock Converse call to `handler`
+ * and records the exact JSON payload leaving the pharmacy relay.
  */
-function vertexFetch(handler) {
+function bedrockFetch(handler) {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
-    if (String(url) === 'https://oauth2.googleapis.com/token') {
-      return Response.json({ access_token: 'ya29.ai-clinical-test', expires_in: 3600 });
-    }
     const body = init?.body ? JSON.parse(init.body) : null;
     calls.push({ url: String(url), headers: init?.headers ?? {}, body });
     return handler(String(url), init, body);
@@ -150,14 +129,13 @@ function vertexFetch(handler) {
   return fetchImpl;
 }
 
-/** Joins every text part of a Vertex contents payload (system + user turns). */
-function vertexWireText(payload) {
+/** Joins every text part of a Bedrock Converse payload (system + user turns). */
+function bedrockWireText(payload) {
   return JSON.stringify(payload ?? {});
 }
 
 function resetAll() {
   resetPoolState();
-  clearVertexTokenCacheForTests();
 }
 
 // ---------------------------------------------------------------------------
@@ -293,23 +271,17 @@ test('generateAdaptiveQuestions returns tailored local protocols for consultatio
   assert.ok(vaccine.questions.length >= 4);
 });
 
-test('generateAdaptiveQuestions bounds a stalled Vertex call and falls back to protocol-local', async () => {
-  // The OAuth token exchange resolves immediately; only the model call stalls.
-  const slowFetch = (url, init) => {
-    if (String(url) === 'https://oauth2.googleapis.com/token') {
-      return Promise.resolve(Response.json({ access_token: 'ya29.stall-test', expires_in: 3600 }));
-    }
-    return new Promise((_resolve, reject) => {
-      const onAbort = () => reject(init?.signal?.reason || new DOMException('Aborted', 'TimeoutError'));
-      if (init?.signal?.aborted) return onAbort();
-      init?.signal?.addEventListener('abort', onAbort, { once: true });
-    });
-  };
+test('generateAdaptiveQuestions bounds a stalled Bedrock call and falls back to protocol-local', async () => {
+  const slowFetch = (_url, init) => new Promise((_resolve, reject) => {
+    const onAbort = () => reject(init?.signal?.reason || new DOMException('Aborted', 'TimeoutError'));
+    if (init?.signal?.aborted) return onAbort();
+    init?.signal?.addEventListener('abort', onAbort, { once: true });
+  });
   resetAll();
   const startedAt = Date.now();
   const result = await generateAdaptiveQuestions(
     { locale: 'fr', category: 'consultation', motif: 'Mal de gorge et fièvre depuis 2 jours' },
-    { env: vertexEnv(), fetchImpl: slowFetch, timeoutMs: 120 },
+    { env: novaMontrealEnv(), fetchImpl: slowFetch, timeoutMs: 120 },
   );
   const elapsed = Date.now() - startedAt;
   assert.ok(elapsed < 1000, `expected bounded abort fallback < 1000ms, got ${elapsed}ms`);
@@ -554,7 +526,7 @@ test('routine nouveau-dossier submissions return no plan, references or claimabi
 });
 
 // ---------------------------------------------------------------------------
-// analyzeConsultation — Vertex Montréal path
+// analyzeConsultation — AWS Bedrock Montréal path
 // ---------------------------------------------------------------------------
 
 test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on low effort and escalates on risk deltas', async () => {
@@ -564,9 +536,6 @@ test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on
   const capturedLlm = [];
 
   const mockFetch = async (url, init) => {
-    if (String(url) === 'https://oauth2.googleapis.com/token') {
-      return Response.json({ access_token: 'ya29.ai-clinical-test', expires_in: 3600 });
-    }
     const body = init?.body ? JSON.parse(init.body) : null;
     if (String(url).endsWith('/api/clinical-search')) {
       capturedMcp.push(body);
@@ -588,7 +557,7 @@ test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on
       });
     }
     capturedLlm.push(body);
-    return vertexJson({
+    return bedrockJson({
       patientSummary: 'Note patient mise à jour avec vos précisions.',
       decisionRapide: {
         triage: 'pharmacist-manageable',
@@ -620,11 +589,11 @@ test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on
     },
     clinical: { evaluation: { meds: 'Acétaminophène' } },
   };
-  const env = vertexEnv({ PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test' });
+  const env = claudeMontrealEnv({ PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test' });
 
   const userPayloadOf = (payload) => {
-    const userTurn = (payload?.contents ?? []).find((turn) => turn.role === 'user');
-    const text = (userTurn?.parts ?? []).map((part) => part.text ?? '').join('');
+    const userTurn = (payload?.messages ?? []).find((turn) => turn.role === 'user');
+    const text = (userTurn?.content ?? []).map((part) => part.text ?? '').join('');
     return JSON.parse(text);
   };
 
@@ -659,7 +628,7 @@ test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on
   assert.ok(typeof nonRiskUpdate.soapDraft === 'string' && nonRiskUpdate.soapDraft.includes('Note manuelle conservée'));
   assert.ok(nonRiskUpdate.followUpSuggestion?.recommended);
 
-  const wireIncremental = vertexWireText(capturedLlm[1]);
+  const wireIncremental = bedrockWireText(capturedLlm[1]);
   for (const secret of ['SecretInc', 'TestPatient', 'SECI88010100']) {
     assert.equal(wireIncremental.includes(secret), false, `incremental payload leaked ${secret}`);
   }
@@ -684,9 +653,9 @@ test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on
   assert.equal(riskDeltaUpdate.aiMeta.reasoningEffort, 'high', 'high-risk clinical delta must escalate reasoning to high');
 });
 
-test('analyzeConsultation sends a zero-PII Vertex payload, pins the region and drops hallucinated URLs', async () => {
+test('analyzeConsultation sends a zero-PII Bedrock Montréal payload, pins the region and drops hallucinated URLs', async () => {
   resetAll();
-  const fetchImpl = vertexFetch(async () => vertexJson({
+  const fetchImpl = bedrockFetch(async () => bedrockJson({
     patientSummary: 'Pharyngite à évaluer',
     decisionRapide: {
       triage: 'further-assessment',
@@ -724,21 +693,17 @@ test('analyzeConsultation sends a zero-PII Vertex payload, pins the region and d
         photoAttachment: { dataUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ==' },
       },
     },
-  }, { env: vertexEnv(), fetchImpl });
+  }, { env: claudeMontrealEnv(), fetchImpl });
 
-  assert.equal(result.source, 'vertex-montreal');
-  assert.equal(result.aiMeta?.region, 'northamerica-northeast1');
+  assert.equal(result.source, 'bedrock-canada');
+  assert.equal(result.aiMeta?.region, BEDROCK_REGION);
   assert.equal(fetchImpl.calls.length, 1);
-  assert.ok(fetchImpl.calls[0].url.startsWith(`${VERTEX_HOST}/v1/projects/pharmasoins-test/locations/northamerica-northeast1/`));
-  assert.ok(fetchImpl.calls[0].url.includes('/models/gemini-3.8-flash:generateContent'));
+  assert.equal(fetchImpl.calls[0].url, `${BEDROCK_HOST}/model/anthropic.claude-haiku-5-5/converse`);
 
-  // analyzeConsultation is the deep clinical task: thinkingLevel HIGH, never the deprecated thinkingBudget.
-  const analyzeThinking = fetchImpl.calls[0].body.generationConfig.thinkingConfig;
-  assert.deepEqual(analyzeThinking, { thinkingLevel: 'HIGH', includeThoughts: false });
-  assert.equal(analyzeThinking.thinkingBudget, undefined);
-  assert.equal('thinkingBudget' in analyzeThinking, false);
+  // analyzeConsultation is the deep clinical task: effort high on Claude Converse output_config.
+  assert.deepEqual(fetchImpl.calls[0].body.additionalModelRequestFields, { output_config: { effort: 'high' } });
 
-  const wireText = vertexWireText(fetchImpl.calls[0].body);
+  const wireText = bedrockWireText(fetchImpl.calls[0].body);
   assert.doesNotMatch(wireText, /JeanSecret/);
   assert.doesNotMatch(wireText, /PatientPrive/);
   assert.doesNotMatch(wireText, /PATJ88041200/);
@@ -746,8 +711,8 @@ test('analyzeConsultation sends a zero-PII Vertex payload, pins the region and d
   assert.doesNotMatch(wireText, /jeansecret@example\.com/);
   assert.doesNotMatch(wireText, /data:image\/jpeg/);
   // ZDR payload: no tools, grounding, caching or storage fields.
-  for (const forbidden of ['"tools"', '"googleSearch"', '"googleSearchRetrieval"', '"googleMaps"', '"cachedContent"', '"store"']) {
-    assert.equal(wireText.includes(forbidden), false, `Vertex payload must not carry ${forbidden}`);
+  for (const forbidden of ['"tools"', '"toolConfig"', '"guardrailConfig"', '"googleSearch"', '"cachedContent"', '"store"']) {
+    assert.equal(wireText.includes(forbidden), false, `Bedrock payload must not carry ${forbidden}`);
   }
 
   assert.ok(result.references.every((r) => catalogUrls.has(r.url)));
@@ -755,18 +720,18 @@ test('analyzeConsultation sends a zero-PII Vertex payload, pins the region and d
   assert.ok(result.decisionRapide.headline.length <= 95);
   assert.ok(result.decisionRapide.rationale.length <= 240);
   assert.ok(result.claimability && typeof result.claimability.rule === 'string');
-  assert.equal(result.aiMeta?.provider, 'vertex-montreal');
-  assert.equal(result.aiMeta?.region, VERTEX_REGION);
-  assert.equal(JSON.stringify(result).includes('ya29.ai-clinical-test'), false);
+  assert.equal(result.aiMeta?.provider, 'bedrock-canada');
+  assert.equal(result.aiMeta?.region, BEDROCK_REGION);
+  assert.equal(JSON.stringify(result).includes(TEST_AWS_SECRET), false);
 });
 
-test('analyzeConsultation degrades to protocol-local on Vertex 429/503 without any fallback provider', async () => {
+test('analyzeConsultation degrades to protocol-local on Bedrock 429/503 without any fallback provider', async () => {
   for (const upstreamStatus of [429, 500, 503]) {
     resetAll();
-    const fetchImpl = vertexFetch(async () => new Response('{"error":{}}', { status: upstreamStatus }));
+    const fetchImpl = bedrockFetch(async () => new Response('{"error":{}}', { status: upstreamStatus }));
     const out = await analyzeConsultation({
       form: { locale: 'fr', answers: { category: 'consultation', reason: 'Mal de gorge intense' } },
-    }, { env: vertexEnv(), fetchImpl });
+    }, { env: novaMontrealEnv(), fetchImpl });
 
     assert.equal(out.ok, true, `upstream ${upstreamStatus} still returns a local analysis`);
     assert.equal(out.source, 'protocol-local');
@@ -779,7 +744,7 @@ test('analyzeConsultation degrades to protocol-local on Vertex 429/503 without a
 });
 
 // ---------------------------------------------------------------------------
-// assistConsultation (5 deterministic modes + Vertex intervention)
+// assistConsultation (5 deterministic modes + Bedrock Montréal intervention)
 // ---------------------------------------------------------------------------
 
 test('assistConsultation supports all 5 zero-PII clinical modes deterministically', async () => {
@@ -846,7 +811,7 @@ test('intervention assist returns a simplified plain-language patient summary', 
   assert.match(offline.patientSummary, /811|911/);
 });
 
-test('assistConsultation intervention runs through Vertex Montréal and keeps PII local', async () => {
+test('assistConsultation intervention runs through Bedrock Montréal and keeps PII local', async () => {
   resetAll();
   const secretForm = {
     locale: 'fr',
@@ -866,7 +831,7 @@ test('assistConsultation intervention runs through Vertex Montréal and keeps PI
     },
   };
 
-  const fetchImpl = vertexFetch(async () => vertexJson({
+  const fetchImpl = bedrockFetch(async () => bedrockJson({
     actType: 'minor-ailment',
     internalNotes: 'Prescription triméthoprime-sulfaméthoxazole évitée vu allergie sulfamides.',
     patientSummary: 'Hydratation et traitement sécuritaire remis. Consulter si fièvre ou douleur lombaire.',
@@ -876,14 +841,14 @@ test('assistConsultation intervention runs through Vertex Montréal and keeps PI
     mode: 'intervention',
     form: secretForm,
     interventionNotes: 'Option sans sulfa choisie pour SecretPatient',
-  }, { env: vertexEnv(), fetchImpl });
+  }, { env: novaMontrealEnv(), fetchImpl });
 
   assert.equal(liveInt.ok, true);
-  assert.equal(liveInt.source, 'vertex-montreal');
+  assert.equal(liveInt.source, 'bedrock-canada');
   assert.equal(liveInt.actType, 'minor-ailment');
   assert.match(liveInt.patientSummary, /Hydratation/);
 
-  const wire = vertexWireText(fetchImpl.calls[0].body);
+  const wire = bedrockWireText(fetchImpl.calls[0].body);
   assert.doesNotMatch(wire, /SecretPatient/);
   assert.doesNotMatch(wire, /NomConfidentiel/);
   assert.doesNotMatch(wire, /SECP90010100/);
@@ -893,9 +858,9 @@ test('assistConsultation intervention runs through Vertex Montréal and keeps PI
   assert.doesNotMatch(wire, /999 Rue Privée/);
 });
 
-test('generateEvaluationDraft, generateInterventionDraft and generateDocumentationDraft use Vertex HIGH thinking and emit merged follow-up suggestions', async () => {
+test('generateEvaluationDraft, generateInterventionDraft and generateDocumentationDraft use Bedrock HIGH reasoning effort and emit merged follow-up suggestions', async () => {
   resetAll();
-  const fetchImpl = vertexFetch(async () => vertexJson({
+  const fetchImpl = bedrockFetch(async () => bedrockJson({
     template: 'soap',
     actType: 'minor-ailment',
     text: 'S — Subjectif : Voyage\nO — Objectif : RAS\nA — Analyse : Prévention\nP — Plan d’intervention : Conseils',
@@ -914,44 +879,39 @@ test('generateEvaluationDraft, generateInterventionDraft and generateDocumentati
   }));
 
   const draftInput = { locale: 'fr', category: 'voyage', form: { answers: { reason: 'Santé voyage' } } };
-  const evalDraft = await generateEvaluationDraft(draftInput, { env: vertexEnv(), fetchImpl });
-  assert.equal(evalDraft.source, 'vertex-montreal');
+  const evalDraft = await generateEvaluationDraft(draftInput, { env: claudeMontrealEnv(), fetchImpl });
+  assert.equal(evalDraft.source, 'bedrock-canada');
   assert.equal(evalDraft.followUpSuggestion?.recommended, true);
   assert.equal(evalDraft.followUpSuggestion?.firstDueInDays, 10);
 
-  const interDraft = await generateInterventionDraft(draftInput, { env: vertexEnv(), fetchImpl });
+  const interDraft = await generateInterventionDraft(draftInput, { env: claudeMontrealEnv(), fetchImpl });
   assert.equal(interDraft.followUpSuggestion?.note, 'Vérifier tolérance pré-départ.');
 
-  const docDraft = await generateDocumentationDraft(draftInput, { env: vertexEnv(), fetchImpl });
-  assert.equal(docDraft.source, 'vertex-montreal');
+  const docDraft = await generateDocumentationDraft(draftInput, { env: claudeMontrealEnv(), fetchImpl });
+  assert.equal(docDraft.source, 'bedrock-canada');
 
   assert.equal(fetchImpl.calls.length, 3, 'one Montréal call per draft');
-  // Evaluation, intervention and documentation are deep clinical tasks: HIGH thinking, no thinkingBudget.
+  // Evaluation, intervention and documentation are deep clinical tasks: HIGH reasoning effort.
   for (const [index, call] of fetchImpl.calls.entries()) {
-    const thinking = call.body.generationConfig.thinkingConfig;
-    assert.deepEqual(thinking, { thinkingLevel: 'HIGH', includeThoughts: false }, `draft ${index}`);
-    assert.equal(thinking.thinkingBudget, undefined, `draft ${index}`);
+    assert.deepEqual(call.body.additionalModelRequestFields, { output_config: { effort: 'high' } }, `draft ${index}`);
   }
 });
 
-test('generateAdaptiveQuestions routes the fast intake call on thinkingLevel LOW', async () => {
+test('generateAdaptiveQuestions routes the fast intake call on reasoning effort LOW', async () => {
   resetAll();
-  const fetchImpl = vertexFetch(async () => vertexJson({ topicLabel: 'Mal de gorge', questions: [] }));
+  const fetchImpl = bedrockFetch(async () => bedrockJson({ topicLabel: 'Mal de gorge', questions: [] }));
   await generateAdaptiveQuestions(
     { locale: 'fr', category: 'consultation', motif: 'Mal de gorge et fièvre depuis 2 jours' },
-    { env: vertexEnv(), fetchImpl },
+    { env: claudeMontrealEnv(), fetchImpl },
   );
 
   assert.equal(fetchImpl.calls.length, 1);
-  const thinking = fetchImpl.calls[0].body.generationConfig.thinkingConfig;
-  assert.deepEqual(thinking, { thinkingLevel: 'LOW', includeThoughts: false });
-  assert.equal(thinking.thinkingBudget, undefined);
-  assert.equal('thinkingBudget' in thinking, false);
+  assert.deepEqual(fetchImpl.calls[0].body.additionalModelRequestFields, { output_config: { effort: 'low' } });
 });
 
-test('generateTechGuidance runs on the fast low-effort Vertex budget without thinking', async () => {
+test('generateTechGuidance runs on the fast low-effort Bedrock budget', async () => {
   resetAll();
-  const fetchImpl = vertexFetch(async () => vertexJson({
+  const fetchImpl = bedrockFetch(async () => bedrockJson({
     needsCollection: false,
     summary: 'Validation dossier',
     suggestedVitals: [],
@@ -961,15 +921,13 @@ test('generateTechGuidance runs on the fast low-effort Vertex budget without thi
 
   const guidance = await generateTechGuidance(
     { locale: 'fr', category: 'voyage', form: { answers: { reason: 'Santé voyage Vietnam' } } },
-    { env: vertexEnv(), fetchImpl },
+    { env: claudeMontrealEnv(), fetchImpl },
   );
   assert.equal(guidance.ok, true);
-  assert.equal(guidance.source, 'vertex-montreal');
+  assert.equal(guidance.source, 'bedrock-canada');
   const sent = fetchImpl.calls[0].body;
-  assert.equal(sent.generationConfig.temperature, 0.1);
-  assert.deepEqual(sent.generationConfig.thinkingConfig, { thinkingLevel: 'LOW', includeThoughts: false });
-  assert.equal(sent.generationConfig.thinkingConfig.thinkingBudget, undefined);
-  assert.equal('thinkingBudget' in sent.generationConfig.thinkingConfig, false);
+  assert.equal(sent.inferenceConfig.temperature, 0.1);
+  assert.deepEqual(sent.additionalModelRequestFields, { output_config: { effort: 'low' } });
 });
 
 // ---------------------------------------------------------------------------
@@ -1037,9 +995,9 @@ test('translateClinicalSummary uses exact local protocol translations for vi/es/
   }
 });
 
-test('translateClinicalSummary calls Vertex Montréal with strict JSON for genuine free text', async () => {
+test('translateClinicalSummary calls Bedrock Montréal with strict JSON for genuine free text', async () => {
   resetAll();
-  const fetchImpl = vertexFetch(async () => vertexJson({
+  const fetchImpl = bedrockFetch(async () => bedrockJson({
     motif: 'Sore throat for two days',
     dynamicQa: [],
     clinicalTexts: { onset: 'for two days' },
@@ -1051,27 +1009,24 @@ test('translateClinicalSummary calls Vertex Montréal with strict JSON for genui
     motif: 'Mal de gorge depuis deux jours',
     dynamicQa: [],
     clinicalTexts: { onset: 'depuis deux jours' },
-  }, { env: vertexEnv(), fetchImpl });
+  }, { env: claudeMontrealEnv(), fetchImpl });
 
-  assert.equal(out.source, 'vertex-montreal');
+  assert.equal(out.source, 'bedrock-canada');
   assert.equal(out.translated, true);
-  assert.equal(out.model, 'gemini-3.8-flash');
+  assert.equal(out.model, 'anthropic.claude-haiku-5-5');
   assert.equal(out.motif, 'Sore throat for two days');
   assert.equal(out.clinicalTexts.onset, 'for two days');
   assert.equal(fetchImpl.calls.length, 1);
-  assert.equal(fetchImpl.calls[0].body.generationConfig.responseMimeType, 'application/json');
-  const translateThinking = fetchImpl.calls[0].body.generationConfig.thinkingConfig;
-  assert.deepEqual(translateThinking, { thinkingLevel: 'LOW', includeThoughts: false });
-  assert.equal(translateThinking.thinkingBudget, undefined);
+  assert.deepEqual(fetchImpl.calls[0].body.additionalModelRequestFields, { output_config: { effort: 'low' } });
   const payloadSent = fetchImpl.calls[0].body;
-  const userText = payloadSent.contents
-    .flatMap((turn) => turn.parts ?? [])
+  const userText = (payloadSent.messages ?? [])
+    .flatMap((turn) => turn.content ?? [])
     .map((part) => part.text ?? '')
     .join('\n');
   assert.match(userText, /Mal de gorge depuis deux jours/);
 });
 
-test('translateClinicalSummary falls back locally when Vertex is offline, rate-limited or unconfigured', async () => {
+test('translateClinicalSummary falls back locally when Bedrock is offline, rate-limited or unconfigured', async () => {
   const fallbackInput = {
     sourceLocale: 'fr',
     targetLocale: 'en',
@@ -1081,7 +1036,7 @@ test('translateClinicalSummary falls back locally when Vertex is offline, rate-l
 
   resetAll();
   const offline = await translateClinicalSummary(fallbackInput, {
-    env: vertexEnv(),
+    env: novaMontrealEnv(),
     fetchImpl: async () => { throw new TypeError('network down'); },
   });
   assert.equal(offline.ok, true);
@@ -1092,8 +1047,8 @@ test('translateClinicalSummary falls back locally when Vertex is offline, rate-l
   for (const status of [401, 429, 503]) {
     resetAll();
     const limited = await translateClinicalSummary(fallbackInput, {
-      env: vertexEnv(),
-      fetchImpl: vertexFetch(async () => new Response('err', { status })),
+      env: novaMontrealEnv(),
+      fetchImpl: bedrockFetch(async () => new Response('err', { status })),
     });
     assert.equal(limited.ok, true, `status ${status}`);
     assert.equal(limited.translated, false, `status ${status}`);
@@ -1107,7 +1062,7 @@ test('translateClinicalSummary falls back locally when Vertex is offline, rate-l
 
 test('translateClinicalSummary scrubs every outbound and returned identifier', async () => {
   resetAll();
-  const fetchImpl = vertexFetch(async () => vertexJson({
+  const fetchImpl = bedrockFetch(async () => bedrockJson({
     motif: 'Sore throat',
     dynamicQa: [],
     clinicalTexts: { allergies: 'Pénicilline' },
@@ -1124,9 +1079,9 @@ test('translateClinicalSummary scrubs every outbound and returned identifier', a
     motif: 'Jean Tremblay 514-555-0199 a mal à la gorge',
     dynamicQa: [],
     clinicalTexts: { onset: 'Depuis 2 jours, RAMQ TREM85541201' },
-  }, { env: vertexEnv(), fetchImpl });
+  }, { env: novaMontrealEnv(), fetchImpl });
 
-  const wire = vertexWireText(fetchImpl.calls[0].body);
+  const wire = bedrockWireText(fetchImpl.calls[0].body);
   for (const secret of ['TREM85541201', '514-555-0199', 'Tremblay']) {
     assert.equal(wire.includes(secret), false, `translation request leaked ${secret}`);
   }
@@ -1190,7 +1145,7 @@ test('ingestClinicalData extracts DSQ labs, vitals and biometrics deterministica
   assert.deepEqual(viaAssist.extractedLabs, first.extractedLabs);
 });
 
-test('ingestClinicalData keeps managed vision off and never forwards image bytes to Vertex', async () => {
+test('ingestClinicalData keeps managed vision off and never forwards image bytes to Bedrock', async () => {
   const validPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lw8hLQAAAABJRU5ErkJggg==';
   const validJpeg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ==';
   const oversized = `data:image/png;base64,${'A'.repeat(950_001)}`;
@@ -1203,25 +1158,25 @@ test('ingestClinicalData keeps managed vision off and never forwards image bytes
   assert.equal(sanitizeImages(Array(10).fill(validPng)).length, 4, 'images are capped at four');
 
   resetAll();
-  const fetchImpl = vertexFetch(async () => vertexJson({ extractedLabs: [], extractedVitals: [], extractedBiometrics: {} }));
+  const fetchImpl = bedrockFetch(async () => bedrockJson({ extractedLabs: [], extractedVitals: [], extractedBiometrics: {} }));
   const result = await ingestClinicalData({
     text: DSQ_TEXT,
     locale: 'fr',
     images: [validPng, 'not-a-data-url', oversized, validJpeg],
     imagesDeidentifiedConfirmed: true,
-  }, { env: vertexEnv(), fetchImpl });
+  }, { env: novaMontrealEnv(), fetchImpl });
 
   assert.equal(result.ok, true);
   assert.equal(fetchImpl.calls.length, 1);
-  const wire = vertexWireText(fetchImpl.calls[0].body);
-  assert.doesNotMatch(wire, /data:image\//, 'managed Vertex vision stays disabled: no image bytes leave the server');
-  const inlineImages = (fetchImpl.calls[0].body.contents ?? [])
-    .flatMap((turn) => turn.parts ?? [])
-    .filter((part) => part.inlineData);
-  assert.equal(inlineImages.length, 0, 'no inlineData is attached while managed vision is disabled');
+  const wire = bedrockWireText(fetchImpl.calls[0].body);
+  assert.doesNotMatch(wire, /data:image\//, 'managed Bedrock vision stays disabled: no image bytes leave the server');
+  const inlineImages = (fetchImpl.calls[0].body.messages ?? [])
+    .flatMap((turn) => turn.content ?? [])
+    .filter((part) => part.image || part.inlineData);
+  assert.equal(inlineImages.length, 0, 'no inline images are attached while managed vision is disabled');
 });
 
-test('vision safety: image analysis is disabled on the managed Vertex path and requires the crop attestation', async () => {
+test('vision safety: image analysis is disabled on the managed Bedrock path and requires the crop attestation', async () => {
   const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lw8hLQAAAABJRU5ErkJggg==';
   const apiRequest = (headers = {}) => new Request('https://pharmasoins.ca/api/ai/analyze', {
     method: 'POST',
@@ -1230,13 +1185,13 @@ test('vision safety: image analysis is disabled on the managed Vertex path and r
   });
 
   resetAll();
-  const managedVision = await analyzeOnRequest({ request: apiRequest(), env: vertexEnv() });
+  const managedVision = await analyzeOnRequest({ request: apiRequest(), env: novaMontrealEnv() });
   assert.equal(managedVision.status, 403);
   assert.equal((await managedVision.json()).code, 'vision-disabled');
 
   const legacyByok = await analyzeOnRequest({
     request: apiRequest({ 'x-ps-ai-provider': 'openai', 'x-ps-ai-key': 'sk-test-byok-key-12345' }),
-    env: vertexEnv(),
+    env: novaMontrealEnv(),
   });
   assert.equal(legacyByok.status, 400);
   assert.equal((await legacyByok.json()).code, 'byok-removed');
@@ -1247,7 +1202,7 @@ test('vision safety: image analysis is disabled on the managed Vertex path and r
       headers: { origin: 'https://pharmasoins.ca', 'content-type': 'application/json' },
       body: JSON.stringify({ mode: 'ingest-data', text: 'TA 128/82', images: [png] }),
     }),
-    env: vertexEnv(),
+    env: novaMontrealEnv(),
   });
   assert.equal(assistVision.status, 403);
   assert.equal((await assistVision.json()).code, 'vision-disabled');
@@ -1335,10 +1290,10 @@ test('parseNaturalFollowUpText splits multi-cadence requests and honours explici
     naturalRequest: 'Aucun suivi requis pour ce dossier.',
     form: { locale: 'fr', answers: { reason: 'Pharyngite' } },
   }, {
-    env: vertexEnv(),
-    fetchImpl: vertexFetch(async () => {
+    env: novaMontrealEnv(),
+    fetchImpl: bedrockFetch(async () => {
       remoteCalls += 1;
-      return vertexJson({ recommended: false, items: [] });
+      return bedrockJson({ recommended: false, items: [] });
     }),
   });
   assert.equal(remoteCalls, 0);
@@ -1554,56 +1509,61 @@ test('fetchClinicalKnowledgeContext falls back to DKG SWM (/api/query) and fails
 });
 
 // ---------------------------------------------------------------------------
-// Provider contract: AWS Bedrock Canada primary + Vertex AI Montréal fallback
+// Provider contract: AWS Bedrock Canada only (no third-party cloud fallback)
 // ---------------------------------------------------------------------------
 
-test('AI provider inventory is Canadian-only, zero-secret and free of BYOK/pool providers', () => {
+test('AI provider inventory is Canadian-only, zero-secret and free of Vertex/BYOK/pool providers', () => {
   assert.equal(AI_DEFAULT_PROVIDER, 'bedrock-canada');
-  assert.equal(AI_FALLBACK_PROVIDER, 'vertex-montreal');
-  assert.deepEqual(Object.keys(AI_PROVIDERS), ['bedrock-canada', 'vertex-montreal', 'self-hosted-openai']);
+  assert.equal(AI_FALLBACK_PROVIDER, 'none');
+  assert.deepEqual(Object.keys(AI_PROVIDERS), ['bedrock-canada', 'self-hosted-openai']);
   assert.equal(AI_PROVIDERS['bedrock-canada'].region, BEDROCK_REGION);
   assert.equal(AI_PROVIDERS['bedrock-canada'].serverSide, true);
   assert.equal(AI_PROVIDERS['bedrock-canada'].zdrGuaranteed, true);
-  assert.equal(AI_PROVIDERS['vertex-montreal'].region, VERTEX_REGION);
-  assert.equal(AI_PROVIDERS['vertex-montreal'].serverSide, true);
-  assert.equal(AI_PROVIDERS['vertex-montreal'].zdrGuaranteed, true);
+  assert.equal(modelDisplayLabel('bedrock-canada', 'amazon.nova-lite-v1:0'), 'Amazon Nova Lite (Bedrock · Montréal ca-central-1)');
   assert.equal(modelDisplayLabel('bedrock-canada', 'ca.amazon.nova-lite-v1:0'), 'Amazon Nova Lite (Bedrock · Canada)');
   assert.equal(modelDisplayLabel('bedrock-canada', 'ca.anthropic.claude-haiku-5-5'), 'Claude Haiku 5.5 (Bedrock · Canada)');
-  assert.equal(modelDisplayLabel('vertex-montreal', 'gemini-3.8-flash'), 'Gemini 3.8 Flash (Vertex · Montréal)');
-  assert.equal(modelDisplayLabel('vertex-montreal', 'gemini-3.5-flash'), 'Gemini 3.5 Flash (Vertex · Montréal)');
 
-  const env = { ...bedrockEnv({ BEDROCK_MODEL_ID: 'ca.anthropic.claude-haiku-5-5' }), ...vertexEnv({ VERTEX_MODEL_ID: 'gemini-3.5-flash' }) };
+  const env = novaMontrealEnv();
   const status = getPublicAiStatus(env);
   assert.equal(status.ok, true);
   assert.equal(status.defaultProvider, 'bedrock-canada');
-  assert.equal(status.defaultProviderLabel, 'AWS Bedrock — Canada (Montréal / Calgary)');
-  assert.equal(status.defaultModel, 'ca.anthropic.claude-haiku-5-5');
+  assert.equal(status.defaultProviderLabel, 'AWS Bedrock — Montréal uniquement (ca-central-1)');
+  assert.equal(status.defaultModel, 'amazon.nova-lite-v1:0');
+  assert.equal(status.strictMontreal, true);
+  assert.equal(status.residency, 'quebec-montreal');
   assert.equal(status.defaultConfigured, true);
   assert.equal(status.primaryConfigured, true);
-  assert.equal(status.fallbackProvider, 'vertex-montreal');
-  assert.equal(status.fallbackConfigured, true);
+  assert.equal(status.fallbackProvider, 'none');
+  assert.equal(status.fallbackEnabled, false);
+  assert.equal(status.fallbackConfigured, false);
   assert.equal(status.region, BEDROCK_REGION);
   assert.equal(status.regionPinned, true);
   assert.equal(status.modelAllowed, true);
-  assert.deepEqual(status.allowedModels, [...ALLOWED_BEDROCK_CANADA_MODELS]);
   assert.equal(status.stateless, true);
   assert.equal(status.noTraining, true);
   assert.equal(status.zdrGuaranteed, true);
+  assert.equal(status.providers.some((p) => p.id === 'vertex-montreal'), false);
 
-  const vertexOnlyStatus = getPublicAiStatus(vertexEnv({ VERTEX_MODEL_ID: 'gemini-3.5-flash' }));
-  assert.equal(vertexOnlyStatus.defaultConfigured, true);
-  assert.equal(vertexOnlyStatus.primaryConfigured, false);
-  assert.equal(vertexOnlyStatus.fallbackConfigured, true);
-  assert.equal(vertexOnlyStatus.activeProvider, 'vertex-montreal');
-  assert.equal(vertexOnlyStatus.activeModel, 'gemini-3.5-flash');
-  assert.equal(vertexOnlyStatus.activeRegion, VERTEX_REGION);
+  const staleVertexOnlyStatus = getPublicAiStatus({
+    AI_DEFAULT_PROVIDER: 'vertex-montreal',
+    AI_FALLBACK_PROVIDER: 'vertex-montreal',
+    VERTEX_PROJECT_ID: 'legacy-unused',
+    GCP_CLIENT_EMAIL: 'legacy@example.invalid',
+    GCP_PRIVATE_KEY: 'stale-vertex-secret-must-not-leak',
+    VERTEX_MODEL_ID: 'gemini-3.8-flash',
+  });
+  assert.equal(staleVertexOnlyStatus.defaultConfigured, false);
+  assert.equal(staleVertexOnlyStatus.primaryConfigured, false);
+  assert.equal(staleVertexOnlyStatus.fallbackEnabled, false);
+  assert.equal(staleVertexOnlyStatus.fallbackConfigured, false);
+  assert.equal(staleVertexOnlyStatus.activeProvider, 'bedrock-canada');
+  assert.equal(staleVertexOnlyStatus.activeRegion, BEDROCK_REGION);
 
-  const serialized = JSON.stringify(status);
-  assert.doesNotMatch(serialized, /sk-|PRIVATE KEY|ya29\.|AKIA/);
-  assert.equal(serialized.includes(TEST_VERTEX_KEY.slice(30, 90)), false, 'private key must never be serialized');
+  const serialized = JSON.stringify({ status, staleVertexOnlyStatus });
+  assert.doesNotMatch(serialized, /sk-|PRIVATE KEY|ya29\.|AKIA|stale-vertex-secret/);
   assert.equal(serialized.includes(TEST_AWS_SECRET), false, 'AWS secret must never be serialized');
   assert.equal('fallbackPoolCount' in status, false);
-  assert.equal(status.providers.some((p) => /openrouter|groq|zai|opencode/i.test(p.id)), false);
+  assert.equal(status.providers.some((p) => /vertex|openrouter|groq|zai|opencode/i.test(p.id)), false);
 
   const unconfigured = getPublicAiStatus({});
   assert.equal(unconfigured.defaultConfigured, false);
@@ -1611,7 +1571,7 @@ test('AI provider inventory is Canadian-only, zero-secret and free of BYOK/pool 
   assert.equal(unconfigured.allowedModels.includes('gpt-4o'), false);
 });
 
-test('invokeClinicalAi returns a Canadian answer and zero-secret metadata on Bedrock primary and Vertex fallback', async () => {
+test('invokeClinicalAi returns a Canadian answer and zero-secret metadata on Bedrock Canada (strict Montréal & ca.* profiles)', async () => {
   resetAll();
   const bedrockCalls = [];
   const resBedrock = await invokeClinicalAi({
@@ -1634,9 +1594,9 @@ test('invokeClinicalAi returns a Canadian answer and zero-secret metadata on Bed
   assert.deepEqual(bedrockCalls[0].body.additionalModelRequestFields, { output_config: { effort: 'high' } });
 
   resetAll();
-  const fetchImpl = vertexFetch(async () => vertexJson('{"ok":true}'));
+  const fetchImpl = bedrockFetch(async () => bedrockJson('{"ok":true}'));
   const res = await invokeClinicalAi({
-    env: vertexEnv(),
+    env: novaMontrealEnv(),
     messages: [{ role: 'system', content: 'Retourne du JSON strict.' }, { role: 'user', content: '{"ping":true}' }],
     reasoningEffort: 'high',
     reasoningReasons: ['Âge ≥ 75 ans'],
@@ -1644,32 +1604,27 @@ test('invokeClinicalAi returns a Canadian answer and zero-secret metadata on Bed
   });
 
   assert.equal(res.data.ok, true);
-  assert.equal(res.source, 'vertex-montreal');
-  assert.equal(res.model, 'gemini-3.8-flash');
-  assert.equal(res.region, VERTEX_REGION);
-  assert.equal(res.aiMeta.provider, 'vertex-montreal');
-  assert.equal(res.aiMeta.fallbackUsed, true);
-  assert.equal(res.aiMeta.modelDisplay, 'Gemini 3.8 Flash (Vertex · Montréal)');
+  assert.equal(res.source, 'bedrock-canada');
+  assert.equal(res.model, 'amazon.nova-lite-v1:0');
+  assert.equal(res.region, BEDROCK_REGION);
+  assert.equal(res.aiMeta.provider, 'bedrock-canada');
+  assert.equal(res.aiMeta.strictMontreal, true);
+  assert.equal(res.aiMeta.fallbackUsed, false);
+  assert.equal(res.aiMeta.modelDisplay, 'Amazon Nova Lite (Bedrock · Montréal ca-central-1)');
   assert.equal(res.aiMeta.zdrGuaranteed, true);
   assert.equal(res.aiMeta.reasoningEffort, 'high');
   assert.deepEqual(res.aiMeta.reasoningReasons, ['Âge ≥ 75 ans']);
   assert.equal(fetchImpl.calls.length, 1);
-  const payload = fetchImpl.calls[0].body;
-  const defaultThinking = payload.generationConfig.thinkingConfig;
-  assert.equal(defaultThinking.includeThoughts, false, 'chain of thought must never be returned');
-  assert.equal(defaultThinking.thinkingBudget, undefined, 'thinkingBudget must not accompany thinkingLevel');
-  assert.equal('thinkingBudget' in defaultThinking, false);
-  assert.equal(defaultThinking.thinkingLevel, 'HIGH', 'high effort maps to thinkingLevel HIGH');
-  assert.equal(JSON.stringify(res).includes('ya29.ai-clinical-test'), false);
-  assert.equal(JSON.stringify(res).includes('PRIVATE KEY'), false);
+  assert.equal(fetchImpl.calls[0].url, `${BEDROCK_HOST}/model/amazon.nova-lite-v1%3A0/converse`);
+  assert.equal(JSON.stringify(res).includes(TEST_AWS_SECRET), false);
 });
 
-test('invokeClinicalAi degrades to protocol-local on 429/503 with AI_CANADA_UNAVAILABLE', async () => {
+test('invokeClinicalAi degrades to protocol-local on 429/503 with AI_CANADA_UNAVAILABLE and zero cloud fallback', async () => {
   for (const upstreamStatus of [429, 500, 503]) {
     resetAll();
-    const fetchImpl = vertexFetch(async () => new Response('{"error":{}}', { status: upstreamStatus }));
+    const fetchImpl = bedrockFetch(async () => new Response('{"error":{}}', { status: upstreamStatus }));
     const res = await invokeClinicalAi({
-      env: vertexEnv(),
+      env: novaMontrealEnv(),
       messages: [{ role: 'user', content: '{}' }],
       fetchImpl,
     });
@@ -1677,12 +1632,12 @@ test('invokeClinicalAi degrades to protocol-local on 429/503 with AI_CANADA_UNAV
     assert.equal(res.source, 'protocol-local', `status ${upstreamStatus}`);
     assert.equal(res.model, 'protocol-qc-v1');
     assert.equal(res.aiUnavailable?.error, 'AI_CANADA_UNAVAILABLE');
-    assert.equal(res.vertexUnavailable?.error, 'VERTEX_MONTREAL_UNAVAILABLE');
-    assert.equal(res.vertexUnavailable?.region, VERTEX_REGION);
-    assert.equal(res.vertexUnavailable?.retryable, true);
-    assert.equal(fetchImpl.calls.length, 1, `status ${upstreamStatus}: single Vertex fallback call`);
+    assert.equal(res.aiUnavailable?.region, BEDROCK_REGION);
+    assert.equal(res.aiUnavailable?.retryable, true);
+    assert.equal('vertexUnavailable' in res, false);
+    assert.equal(fetchImpl.calls.length, 1, `status ${upstreamStatus}: single Bedrock call without cloud fallback`);
     for (const url of fetchImpl.calls.map((call) => call.url)) {
-      assert.ok(url.includes('northamerica-northeast1-aiplatform.googleapis.com'), url);
+      assert.ok(url.startsWith(BEDROCK_HOST), url);
     }
   }
 });
@@ -1692,11 +1647,11 @@ test('invokeClinicalAi fails closed on an out-of-region pin, a bad model or miss
   let calls = 0;
   const fetchImpl = async () => {
     calls += 1;
-    return vertexJson('{"ok":true}');
+    return bedrockJson('{"ok":true}');
   };
 
   const bedrockMismatch = await invokeClinicalAi({
-    env: { ...bedrockEnv({ BEDROCK_REGION: 'us-east-1' }), ...vertexEnv() },
+    env: bedrockEnv({ BEDROCK_REGION: 'us-east-1' }),
     messages: [{ role: 'user', content: '{}' }],
     fetchImpl,
   });
@@ -1711,22 +1666,13 @@ test('invokeClinicalAi fails closed on an out-of-region pin, a bad model or miss
   assert.equal(badBedrockModel.data, null);
   assert.equal(badBedrockModel.aiMeta?.lastFailureCode, 'model-invalid');
 
-  const mismatch = await invokeClinicalAi({
-    env: vertexEnv({ VERTEX_REGION: 'us-central1' }),
+  const strictProfileRejected = await invokeClinicalAi({
+    env: bedrockEnv({ BEDROCK_STRICT_MONTREAL: 'true', BEDROCK_MODEL_ID: 'ca.amazon.nova-lite-v1:0' }),
     messages: [{ role: 'user', content: '{}' }],
     fetchImpl,
   });
-  assert.equal(mismatch.data, null);
-  assert.equal(mismatch.source, 'protocol-local', 'out-of-region pin fails closed to the local engine');
-  assert.equal(mismatch.aiMeta, null);
-
-  const badModel = await invokeClinicalAi({
-    env: vertexEnv({ VERTEX_MODEL_ID: 'gpt-4o' }),
-    messages: [{ role: 'user', content: '{}' }],
-    fetchImpl,
-  });
-  assert.equal(badModel.data, null);
-  assert.equal(badModel.aiMeta?.lastFailureCode, 'model-invalid');
+  assert.equal(strictProfileRejected.data, null);
+  assert.equal(strictProfileRejected.aiMeta?.lastFailureCode, 'model-invalid');
 
   const unconfigured = await invokeClinicalAi({ env: {}, messages: [{ role: 'user', content: '{}' }], fetchImpl });
   assert.equal(unconfigured.data, null);
@@ -1746,10 +1692,6 @@ test('testAiConnection reports not-configured, region mismatch, success and upst
   assert.equal(bedrockMismatch.ok, false);
   assert.equal(bedrockMismatch.code, 'region-mismatch');
 
-  const mismatch = await testAiConnection({ env: vertexEnv({ VERTEX_REGION: 'global' }) });
-  assert.equal(mismatch.ok, false);
-  assert.equal(mismatch.code, 'region-mismatch');
-
   const okBedrock = await testAiConnection({
     env: bedrockEnv(),
     fetchImpl: async (url) => {
@@ -1761,30 +1703,28 @@ test('testAiConnection reports not-configured, region mismatch, success and upst
   assert.equal(okBedrock.region, BEDROCK_REGION);
   assert.equal(okBedrock.aiMeta.provider, 'bedrock-canada');
 
-  const fetchImpl = vertexFetch(async () => vertexJson('{"ok":true}'));
-  const ok = await testAiConnection({ env: vertexEnv(), fetchImpl });
+  const fetchImpl = bedrockFetch(async () => bedrockJson('{"ok":true}'));
+  const ok = await testAiConnection({ env: claudeMontrealEnv(), fetchImpl });
   assert.equal(ok.ok, true);
-  assert.equal(ok.region, VERTEX_REGION);
-  assert.equal(ok.aiMeta.model, 'gemini-3.8-flash');
-  assert.equal(ok.aiMeta.fallbackUsed, true);
+  assert.equal(ok.region, BEDROCK_REGION);
+  assert.equal(ok.aiMeta.model, 'anthropic.claude-haiku-5-5');
+  assert.equal(ok.aiMeta.strictMontreal, true);
+  assert.equal(ok.aiMeta.fallbackUsed, false);
   assert.ok(ok.latencyMs >= 1);
   const sent = fetchImpl.calls[0].body;
-  const probeThinking = sent.generationConfig.thinkingConfig;
-  assert.deepEqual(probeThinking, { thinkingLevel: 'LOW', includeThoughts: false }, 'connectivity probe runs on the fast LOW budget');
-  assert.equal(probeThinking.thinkingBudget, undefined);
-  assert.equal('thinkingBudget' in probeThinking, false);
-  assert.ok(sent.generationConfig.maxOutputTokens >= 512);
-  assert.equal(JSON.stringify(ok).includes('ya29.ai-clinical-test'), false);
+  assert.deepEqual(sent.additionalModelRequestFields, { output_config: { effort: 'low' } }, 'connectivity probe runs on the fast low budget');
+  assert.ok(sent.inferenceConfig.maxTokens >= 512);
+  assert.equal(JSON.stringify(ok).includes(TEST_AWS_SECRET), false);
 
   resetAll();
   const failing = await testAiConnection({
-    env: vertexEnv(),
-    fetchImpl: vertexFetch(async () => new Response('err', { status: 503 })),
+    env: novaMontrealEnv(),
+    fetchImpl: bedrockFetch(async () => new Response('err', { status: 503 })),
   });
   assert.equal(failing.ok, false);
   assert.equal(failing.code, 'provider-error');
-  assert.equal(failing.region, VERTEX_REGION);
-  assert.equal(JSON.stringify(failing).includes(TEST_VERTEX_KEY.slice(0, 40)), false);
+  assert.equal(failing.region, BEDROCK_REGION);
+  assert.equal(JSON.stringify(failing).includes(TEST_AWS_SECRET), false);
 });
 
 // ---------------------------------------------------------------------------
@@ -1816,14 +1756,14 @@ test('/api/ai/* refuses legacy BYOK credentials with 400 byok-removed', async ()
   for (const [path, handler, body] of cases) {
     const viaHeader = await handler({
       request: apiPost(path, body, { 'x-ps-ai-provider': 'openrouter', 'x-ps-ai-key': 'sk-or-browser-owned' }),
-      env: vertexEnv(),
+      env: novaMontrealEnv(),
     });
     assert.equal(viaHeader.status, 400, `${path} header`);
     assert.equal((await viaHeader.json()).code, 'byok-removed', `${path} header`);
 
     const viaKeyOnly = await handler({
       request: apiPost(path, body, { 'x-ps-ai-key': 'sk-or-browser-owned' }),
-      env: vertexEnv(),
+      env: novaMontrealEnv(),
     });
     assert.equal(viaKeyOnly.status, 400, `${path} key header`);
     assert.equal((await viaKeyOnly.json()).code, 'byok-removed', `${path} key header`);
@@ -1832,13 +1772,13 @@ test('/api/ai/* refuses legacy BYOK credentials with 400 byok-removed', async ()
   // The probe endpoint also rejects BYOK credentials smuggled in the JSON body.
   const testBody = await testOnRequest({
     request: apiPost('/api/ai/test', { apiKey: 'sk-or-browser-owned', provider: 'openai' }),
-    env: vertexEnv(),
+    env: novaMontrealEnv(),
   });
   assert.equal(testBody.status, 400);
   assert.equal((await testBody.json()).code, 'byok-removed');
 });
 
-test('/api/ai/analyze|assist|translate map upstream 429/503 to AI_CANADA_UNAVAILABLE after fallback', async () => {
+test('/api/ai/analyze|assist|translate map upstream 429/503 to AI_CANADA_UNAVAILABLE without cloud fallback', async () => {
   const { resetPagesRateLimits } = await import('../cloudflare/worker/pages-guard.mjs');
   const cases = [
     ['/api/ai/analyze', analyzeOnRequest, { locale: 'fr', form: { answers: { motif: 'Mal de gorge', category: 'consultation' } } }],
@@ -1852,20 +1792,17 @@ test('/api/ai/analyze|assist|translate map upstream 429/503 to AI_CANADA_UNAVAIL
       resetAll();
       let modelCalls = 0;
       const originalFetch = globalThis.fetch;
-      globalThis.fetch = async (url) => {
-        if (String(url) === 'https://oauth2.googleapis.com/token') {
-          return Response.json({ access_token: 'ya29.ai-clinical-test', expires_in: 3600 });
-        }
+      globalThis.fetch = async () => {
         modelCalls += 1;
         return new Response('{"error":{}}', { status: upstreamStatus });
       };
       try {
-        const res = await handler({ request: apiPost(path, body), env: vertexEnv() });
+        const res = await handler({ request: apiPost(path, body), env: novaMontrealEnv() });
         assert.equal(res.status, expectedStatus, `${path} upstream ${upstreamStatus}`);
         const payload = await res.json();
         assert.equal(payload.error, 'AI_CANADA_UNAVAILABLE', `${path} upstream ${upstreamStatus}`);
-        assert.equal(payload.region, VERTEX_REGION);
-        assert.equal(modelCalls, 1, `${path}: exactly one Vertex fallback call`);
+        assert.equal(payload.region, BEDROCK_REGION);
+        assert.equal(modelCalls, 1, `${path}: exactly one Bedrock call`);
       } finally {
         globalThis.fetch = originalFetch;
         resetPagesRateLimits();
@@ -1881,16 +1818,20 @@ test('/api/ai/test returns managed-ready without probing upstream for non-loopba
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => {
     calls += 1;
-    return vertexJson('{"ok":true}');
+    return bedrockJson('{"ok":true}');
   };
   try {
-    const res = await testOnRequest({ request: apiPost('/api/ai/test', {}), env: vertexEnv() });
+    const res = await testOnRequest({ request: apiPost('/api/ai/test', {}), env: novaMontrealEnv() });
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.ok, true);
     assert.equal(body.statusOnly, true);
     assert.equal(body.code, 'managed-ready');
-    assert.equal(body.aiMeta.provider, 'vertex-montreal');
+    assert.equal(body.aiMeta.provider, 'bedrock-canada');
+    assert.equal(body.aiMeta.model, 'amazon.nova-lite-v1:0');
+    assert.equal(body.fallbackProvider, 'none');
+    assert.equal(body.fallbackConfigured, false);
+    assert.equal(body.aiMeta.providerLabel, 'AWS Bedrock — Montréal uniquement (ca-central-1)');
 
     const resBedrock = await testOnRequest({ request: apiPost('/api/ai/test', {}), env: bedrockEnv() });
     assert.equal(resBedrock.status, 200);
@@ -1930,7 +1871,7 @@ test('ensureSevenDimensions appends the 7 OPQ dimensions without duplicates', ()
 
 test('5A SaMD hardening: strict documentation-only output strips LLM triage and planRapide while surfacing verbatim reportedRedFlags', async () => {
   resetAll();
-  const fetchConflictDowngrade = vertexFetch(async () => vertexJson({
+  const fetchConflictDowngrade = bedrockFetch(async () => bedrockJson({
     patientSummary: 'Conseils simplifiés de pharyngite.',
     decisionRapide: {
       triage: 'pharmacy-treatable',
@@ -1958,7 +1899,7 @@ test('5A SaMD hardening: strict documentation-only output strips LLM triage and 
         ],
       },
     },
-  }, { env: vertexEnv(), fetchImpl: fetchConflictDowngrade });
+  }, { env: novaMontrealEnv(), fetchImpl: fetchConflictDowngrade });
 
   assert.equal(emergencyRes.documentationOnly, true);
   assert.equal(emergencyRes.decisionRapide.documentationOnly, true);
@@ -1972,7 +1913,7 @@ test('5A SaMD hardening: strict documentation-only output strips LLM triage and 
   assert.equal(emergencyRes.patientSummaryRequiresPharmacistReview, true);
 
   resetAll();
-  const fetchConflictEscalate = vertexFetch(async () => vertexJson({
+  const fetchConflictEscalate = bedrockFetch(async () => bedrockJson({
     patientSummary: 'Gargarismes d’eau salée.',
     decisionRapide: {
       triage: 'emergency-911',
@@ -1991,7 +1932,7 @@ test('5A SaMD hardening: strict documentation-only output strips LLM triage and 
       identity: { dateOfBirth: '1995-03-10', sex: 'male' },
       answers: { category: 'consultation', reason: 'Mal de gorge léger sans fièvre' },
     },
-  }, { env: vertexEnv(), fetchImpl: fetchConflictEscalate });
+  }, { env: novaMontrealEnv(), fetchImpl: fetchConflictEscalate });
 
   assert.equal(mildRes.documentationOnly, true);
   assert.equal(mildRes.decisionRapide.triage, null, 'LLM escalation triage must be stripped');

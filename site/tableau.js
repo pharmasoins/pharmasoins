@@ -117,15 +117,15 @@ const CATEGORY_DEFS = {
 const AI_REASONING_STORAGE_KEY = 'pharmasoins:ai-reasoning-v1';
 const AI_REASONING_VALUES = ['auto', 'low', 'high'];
 const AI_RETIRED_STORAGE_PREFIXES = ['ps_ai_', 'ps_or_'];
-const AI_MODE_VERTEX = 'vertex-montreal';
+const AI_MODE_MANAGED = 'bedrock-canada';
 const AI_MODE_SELF_HOSTED = 'self-hosted-openai';
 const AI_MODE_DISABLED = 'disabled';
-const AI_MANAGED_MODEL_LABEL = 'Amazon Nova Lite (Bedrock · Canada)';
-const AI_MANAGED_PROVIDER_LABEL = 'AWS Bedrock — Canada (Montréal / Calgary)';
-const AI_MANAGED_PROVIDER_LABEL_EN = 'AWS Bedrock — Canada (Montreal / Calgary)';
+const AI_MANAGED_MODEL_LABEL = 'Amazon Nova Lite (Bedrock · Montréal ca-central-1)';
+const AI_MANAGED_PROVIDER_LABEL = 'AWS Bedrock — Montréal uniquement (ca-central-1)';
+const AI_MANAGED_PROVIDER_LABEL_EN = 'AWS Bedrock — Montreal only (ca-central-1)';
 const AI_SELF_HOSTED_LABEL = 'Serveur local auto-hébergé';
 const AI_SELF_HOSTED_LABEL_EN = 'Self-hosted local server';
-const AI_CANADA_UNAVAILABLE_MESSAGE = 'IA clinique canadienne temporairement indisponible (AWS Bedrock Canada / repli Vertex AI Montréal — aucun basculement hors Canada). Réessayez dans un instant.';
+const AI_CANADA_UNAVAILABLE_MESSAGE = 'IA clinique canadienne temporairement indisponible (AWS Bedrock Canada — aucun basculement hors Canada). Réessayez dans un instant.';
 const AI_ENDPOINT_BADGE_LABELS = {
   local: 'Localhost',
   lan: 'Réseau local',
@@ -179,12 +179,12 @@ function safeStorage(name) {
 
 function readAiProviderConfig() {
   if (typeof readSelfHostedConfig !== 'function') {
-    return { mode: AI_MODE_VERTEX, baseUrl: '', model: '', publicHostDpaConfirmed: false, apiKey: '' };
+    return { mode: AI_MODE_MANAGED, baseUrl: '', model: '', publicHostDpaConfirmed: false, apiKey: '' };
   }
   try {
     return readSelfHostedConfig(safeStorage('localStorage'), safeStorage('sessionStorage'));
   } catch {
-    return { mode: AI_MODE_VERTEX, baseUrl: '', model: '', publicHostDpaConfirmed: false, apiKey: '' };
+    return { mode: AI_MODE_MANAGED, baseUrl: '', model: '', publicHostDpaConfirmed: false, apiKey: '' };
   }
 }
 
@@ -236,9 +236,9 @@ function getActiveSelfHostedConfig() {
 function getSelectedAiMode() {
   const selfBtn = $('ai-mode-self-hosted');
   const disabledBtn = $('ai-mode-disabled');
-  if ($('ai-mode-vertex') || selfBtn || disabledBtn) {
+  if ($('ai-mode-bedrock') || selfBtn || disabledBtn) {
     if (disabledBtn?.getAttribute('aria-checked') === 'true') return AI_MODE_DISABLED;
-    return selfBtn?.getAttribute('aria-checked') === 'true' ? AI_MODE_SELF_HOSTED : AI_MODE_VERTEX;
+    return selfBtn?.getAttribute('aria-checked') === 'true' ? AI_MODE_SELF_HOSTED : AI_MODE_MANAGED;
   }
   return readAiProviderConfig().mode;
 }
@@ -247,7 +247,7 @@ function setAiModeSelection(mode) {
   const isDisabled = mode === AI_MODE_DISABLED;
   const isSelfHosted = !isDisabled && mode === AI_MODE_SELF_HOSTED;
   const isManaged = !isDisabled && !isSelfHosted;
-  $('ai-mode-vertex')?.setAttribute('aria-checked', String(isManaged));
+  $('ai-mode-bedrock')?.setAttribute('aria-checked', String(isManaged));
   $('ai-mode-self-hosted')?.setAttribute('aria-checked', String(isSelfHosted));
   $('ai-mode-disabled')?.setAttribute('aria-checked', String(isDisabled));
   if ($('ai-self-hosted-fields')) $('ai-self-hosted-fields').hidden = !isSelfHosted;
@@ -300,11 +300,14 @@ function syncAiPrivacyPills({ selfHosted = false, disabled = false } = {}) {
   const pillDepersonalized = $('ai-pill-depersonalized');
   const pillImages = $('ai-pill-images');
   if (pillRegion) {
+    const strictMontreal = lastPublicAiStatus ? lastPublicAiStatus.strictMontreal === true : true;
     pillRegion.textContent = disabled
       ? (en ? 'Local PC only' : 'Poste local seulement')
       : selfHosted
         ? (en ? 'Pharmacy-chosen host' : 'Hôte choisi par la pharmacie')
-        : (en ? 'Canada (Montreal / Calgary)' : 'Canada (Montréal / Calgary)');
+        : strictMontreal
+          ? (en ? 'Montreal, QC only (ca-central-1)' : 'Montréal, QC uniquement (ca-central-1)')
+          : (en ? 'Canada (Montreal / Calgary)' : 'Canada (Montréal / Calgary)');
     pillRegion.className = 'ai-privacy-pill is-safe';
   }
   if (pillStateless) {
@@ -537,10 +540,10 @@ function takeAiFailureMessage(fallback) {
   return message || fallback;
 }
 
-function vertexFailureMessage(status, payload) {
+function aiCanadaFailureMessage(status, payload) {
   const code = String(payload?.error ?? payload?.code ?? '');
-  const canadaDown = /(?:vertex|bedrock|ai_canada)/i.test(code) && /unavailable|indisponible/i.test(code);
-  if (status === 429 || status === 503 || canadaDown || payload?.error === 'AI_CANADA_UNAVAILABLE' || payload?.error === 'VERTEX_MONTREAL_UNAVAILABLE') {
+  const canadaDown = /(?:bedrock|ai_canada)/i.test(code) && /unavailable|indisponible/i.test(code);
+  if (status === 429 || status === 503 || canadaDown || payload?.error === 'AI_CANADA_UNAVAILABLE') {
     return AI_CANADA_UNAVAILABLE_MESSAGE;
   }
   return '';
@@ -604,7 +607,7 @@ function saveAiProviderSettings() {
   }
   if (selectedMode !== AI_MODE_SELF_HOSTED) {
     saveSelfHostedConfig({
-      mode: AI_MODE_VERTEX,
+      mode: AI_MODE_MANAGED,
       baseUrl: '',
       model: '',
       apiKey: '',
@@ -612,8 +615,8 @@ function saveAiProviderSettings() {
     }, safeStorage('localStorage'), safeStorage('sessionStorage'));
     syncAiSettingsUi();
     text('ai-settings-message', en
-      ? 'Managed Canadian AI (AWS Bedrock · Vertex AI Montreal fallback) and preferences saved.'
-      : 'IA gérée au Canada (AWS Bedrock · repli Vertex AI Montréal) et préférences enregistrées.');
+      ? 'Managed AI (AWS Bedrock Canada) and preferences saved.'
+      : 'IA gérée au Canada (AWS Bedrock Canada) et préférences enregistrées.');
     return;
   }
   const baseUrl = normalizeEndpointUrl($('ai-self-hosted-url')?.value ?? '');
@@ -655,7 +658,7 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
   const isDisabled = cfg.mode === AI_MODE_DISABLED;
   const isSelfHosted = cfg.mode === AI_MODE_SELF_HOSTED;
   const isManaged = !isDisabled && !isSelfHosted;
-  $('ai-mode-vertex')?.setAttribute('aria-checked', String(isManaged));
+  $('ai-mode-bedrock')?.setAttribute('aria-checked', String(isManaged));
   $('ai-mode-self-hosted')?.setAttribute('aria-checked', String(isSelfHosted));
   $('ai-mode-disabled')?.setAttribute('aria-checked', String(isDisabled));
   if ($('ai-self-hosted-fields')) $('ai-self-hosted-fields').hidden = !isSelfHosted;
@@ -671,8 +674,7 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
   const routingGridEl = $('ai-routing-grid');
   const primaryModelEl = $('ai-primary-model');
   const primaryBadgeEl = $('ai-primary-status-badge');
-  const fallbackModelEl = $('ai-fallback-model');
-  const fallbackBadgeEl = $('ai-fallback-status-badge');
+  const primaryDetailsEl = $('ai-primary-details');
   const privacyEl = $('ai-privacy-stance');
   const poolEl = $('ai-pool-status');
   if (routingGridEl) routingGridEl.hidden = !isManaged;
@@ -698,10 +700,7 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
   } else {
     const modelLabel = statusData?.activeModelDisplay || statusData?.defaultModelDisplay || AI_MANAGED_MODEL_LABEL;
     const baseProviderLabel = statusData?.activeProviderLabel || statusData?.defaultProviderLabel || (en ? AI_MANAGED_PROVIDER_LABEL_EN : AI_MANAGED_PROVIDER_LABEL);
-    const fallbackNote = statusData?.fallbackEnabled !== false && statusData?.activeProvider !== 'vertex-montreal'
-      ? (en ? ' (Vertex AI Montreal fallback)' : ' (repli Vertex AI Montréal)')
-      : '';
-    renderAiEngineSummary(summaryEl, modelLabel, ` · ${baseProviderLabel}${fallbackNote}`);
+    renderAiEngineSummary(summaryEl, modelLabel, ` · ${baseProviderLabel}`);
 
     if (primaryModelEl) {
       const primaryDisplay = statusData?.primaryModelDisplay || AI_MANAGED_MODEL_LABEL;
@@ -715,26 +714,15 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
         : (en ? 'Active' : 'Actif');
       primaryBadgeEl.className = `ai-route-badge ${primaryActive ? 'is-active' : 'is-standby'}`;
     }
-
-    if (fallbackModelEl) {
-      const fallbackDisplay = statusData?.fallbackModelDisplay || 'Gemini 3.8 Flash (Vertex · Montréal)';
-      renderAiEngineSummary(fallbackModelEl, fallbackDisplay, '');
-    }
-    if (fallbackBadgeEl) {
-      let badgeText = en ? 'Ready (fallback)' : 'Prêt (repli)';
-      let badgeClass = 'is-standby';
-      if (statusData?.fallbackEnabled === false) {
-        badgeText = en ? 'Disabled' : 'Désactivé';
-      } else if (statusData && typeof statusData === 'object') {
-        if (statusData.fallbackConfigured && !statusData.primaryConfigured) {
-          badgeText = en ? 'Active (fallback)' : 'Actif (repli)';
-          badgeClass = 'is-active';
-        } else if (!statusData.fallbackConfigured) {
-          badgeText = en ? 'Not configured' : 'Non configuré';
-        }
-      }
-      fallbackBadgeEl.textContent = badgeText;
-      fallbackBadgeEl.className = `ai-route-badge ${badgeClass}`;
+    if (primaryDetailsEl) {
+      const strict = statusData ? statusData.strictMontreal === true : true;
+      primaryDetailsEl.textContent = strict
+        ? (en
+            ? 'AWS Bedrock · ca-central-1 (Montreal only) · Verified Zero Data Retention (mode=none), logging off, HIPAA BAA, zero training.'
+            : 'AWS Bedrock · ca-central-1 (Montréal uniquement) · Rétention zéro (mode=none) vérifiée, journalisation désactivée, BAA HIPAA, aucun entraînement.')
+        : (en
+            ? 'AWS Bedrock · ca-central-1 (Montreal) / ca-west-1 (Calgary) · Verified Zero Data Retention (mode=none), logging off, HIPAA BAA, zero training.'
+            : 'AWS Bedrock · ca-central-1 (Montréal) / ca-west-1 (Calgary) · Rétention zéro (mode=none) vérifiée, journalisation désactivée, BAA HIPAA, aucun entraînement.');
     }
 
     if (privacyEl) {
@@ -748,9 +736,7 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
   if (poolEl) {
     poolEl.textContent = isDisabled
       ? (en ? 'Zero external AI egress · Local clinical protocols available offline.' : 'Aucune sortie IA externe · Protocoles cliniques locaux disponibles hors ligne.')
-      : statusData?.fallbackEnabled === false
-        ? (en ? 'Cloud fallback disabled · No failover outside Canada · Local clinical protocols available offline.' : 'Repli cloud désactivé · Aucun basculement hors Canada · Protocoles cliniques locaux disponibles hors ligne.')
-        : (en ? 'No failover outside Canada · Local clinical protocols available offline.' : 'Aucun basculement hors Canada · Protocoles cliniques locaux disponibles hors ligne.');
+      : (en ? 'No third-party cloud fallback · Local clinical protocols available offline.' : 'Aucun repli infonuagique tiers · Protocoles cliniques locaux disponibles hors ligne.');
   }
   updateSelfHostedEndpointUi();
 }
@@ -4282,7 +4268,7 @@ async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { sig
     });
     if (resp.ok) return await resp.json();
     const payload = await readAiErrorPayload(resp);
-    const outage = vertexFailureMessage(resp.status, payload);
+    const outage = aiCanadaFailureMessage(resp.status, payload);
     if (outage) lastAiFailureMessage = outage;
   } catch (err) {
     if (err?.name === 'AbortError') return null;
@@ -5937,7 +5923,7 @@ async function fetchCaseTranslation(payload, signal = activeCaseAbortController?
       if (reply?.ok) response = await reply.json();
       else {
         const errorPayload = await readAiErrorPayload(reply);
-        const outage = vertexFailureMessage(reply?.status, errorPayload);
+        const outage = aiCanadaFailureMessage(reply?.status, errorPayload);
         if (outage) lastAiFailureMessage = outage;
       }
     }
@@ -6951,7 +6937,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   const selfHosted = getActiveSelfHostedConfig();
   if (images.length > 0) {
     if (selfHosted) {
-      text('ai-panel-status', 'L’analyse de captures n’est pas offerte au serveur local auto-hébergé. Retirez les captures ou repassez à l’IA gérée au Canada (AWS Bedrock · repli Vertex AI Montréal).');
+      text('ai-panel-status', 'L’analyse de captures n’est pas offerte au serveur local auto-hébergé. Retirez les captures ou repassez à l’IA gérée au Canada (AWS Bedrock Canada).');
       return;
     }
     if (!canAnalyzeCaptureImages()) {
@@ -7013,7 +6999,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
       if (resp.ok) reply = await resp.json();
       else {
         const errorPayload = await readAiErrorPayload(resp);
-        const outage = vertexFailureMessage(resp.status, errorPayload);
+        const outage = aiCanadaFailureMessage(resp.status, errorPayload);
         if (outage) lastAiFailureMessage = outage;
       }
     }
@@ -11076,7 +11062,7 @@ function bindDashboardOnce() {
           if (resp.ok) res = await resp.json();
           else {
             const errorPayload = await readAiErrorPayload(resp);
-            const outage = vertexFailureMessage(resp.status, errorPayload);
+            const outage = aiCanadaFailureMessage(resp.status, errorPayload);
             if (outage) lastAiFailureMessage = outage;
           }
         }
@@ -13407,7 +13393,7 @@ function bindDashboardOnce() {
     setSettingsTab(visibleTabs[nextIdx].dataset.settingsTab, { focus: true });
   });
 
-  $('ai-mode-vertex')?.addEventListener('click', () => setAiModeSelection(AI_MODE_VERTEX));
+  $('ai-mode-bedrock')?.addEventListener('click', () => setAiModeSelection(AI_MODE_MANAGED));
   $('ai-mode-self-hosted')?.addEventListener('click', () => setAiModeSelection(AI_MODE_SELF_HOSTED));
   $('ai-mode-disabled')?.addEventListener('click', () => setAiModeSelection(AI_MODE_DISABLED));
   $('ai-self-hosted-url')?.addEventListener('input', () => updateSelfHostedEndpointUi());
@@ -13436,7 +13422,7 @@ function bindDashboardOnce() {
     if ($('ai-self-hosted-test-result')) $('ai-self-hosted-test-result').textContent = '';
     if ($('ai-self-hosted-status')) $('ai-self-hosted-status').textContent = '';
     syncAiSettingsUi();
-    text('ai-settings-message', 'Configuration réinitialisée à l’IA gérée au Canada (AWS Bedrock · repli Vertex AI Montréal).');
+    text('ai-settings-message', 'Configuration réinitialisée à l’IA gérée au Canada (AWS Bedrock Canada).');
   });
   $('ai-test-btn')?.addEventListener('click', async () => {
     const en = isDashEn();
@@ -13462,8 +13448,8 @@ function bindDashboardOnce() {
         const label = res.aiMeta?.modelDisplay || AI_MANAGED_MODEL_LABEL;
         return text('ai-settings-message', `Connexion réussie (${label}${res.latencyMs ? ` · ${res.latencyMs} ms` : ''}).`);
       }
-      const outage = vertexFailureMessage(resp.status, res);
-      return text('ai-settings-message', outage || `Test échoué (${res?.code || 'ai-unavailable'}). Vérifiez la configuration IA gérée au Canada (AWS Bedrock / Vertex AI Montréal).`);
+      const outage = aiCanadaFailureMessage(resp.status, res);
+      return text('ai-settings-message', outage || `Test échoué (${res?.code || 'ai-unavailable'}). Vérifiez la configuration IA gérée au Canada (AWS Bedrock Canada).`);
     } catch {
       return text('ai-settings-message', 'Service IA inaccessible depuis ce poste.');
     }

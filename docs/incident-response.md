@@ -16,7 +16,7 @@ Official references:
 ### 1. Contain immediately — *endiguer sans délai*
 
 - Revoke or rotate every credential that may be exposed: Cloudflare `OPERATOR_TOKEN`, connector
-  enrollment, GCP service-account key (`GCP_CLIENT_EMAIL` / `GCP_PRIVATE_KEY`), Telnyx, Resend, Stripe.
+  enrollment, AWS Bedrock IAM credentials (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`), Telnyx, Resend, Stripe.
   Use `relay/cloudflare-cli.mjs revoke-connector` for a connector, then rotate the Worker secret.
 - Isolate the affected workstation or local vault folder: disconnect it from the network, lock the OS
   account, close the app, and stop any sync client (OneDrive, Dropbox, Google Drive) before copying
@@ -95,7 +95,7 @@ clinical notes or credentials to this address).
 - Which individuals, pharmacies or authorities must be informed, and by whom.
 - Whether to suspend real/synthetic intake, withdraw a pharmacy from the directory, or deactivate a
   pharmacy.
-- Whether a processor (Cloudflare, Google Cloud, Telnyx, Resend, GitHub) must be engaged.
+- Whether a processor (Cloudflare, AWS (Bedrock), Telnyx, Resend, GitHub) must be engaged.
 
 ## Recovery
 

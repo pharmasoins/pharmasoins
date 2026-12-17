@@ -1,10 +1,9 @@
 // Zero-PII Clinical Workflow AI Assistance for Tech/ATP & Pharmacist Stages.
 // Every exported entry point scrubs identifying data via scrubClinicalPayloadForAi()
-// and scrubTextForAi() before any outbound Vertex AI Montréal call or local fallback synthesis.
+// and scrubTextForAi() before any outbound AWS Bedrock Canada call or local fallback synthesis.
 
 import {
   AI_PRIVACY_NOTICE,
-  VERTEX_DEFAULT_MODEL,
   scrubTextForAi,
   scrubClinicalPayloadForAi,
   extractBannedTokens,
@@ -78,10 +77,9 @@ function safeAgeBand(metricsSrc, scrubbed) {
  * Propagates a Canadian AI gateway outage to the caller so the API layer can answer 503/429
  * instead of silently serving a local protocol answer as if the model had run.
  */
-function vertexUnavailableField(aiRes) {
+function aiUnavailableField(aiRes) {
   return {
     ...(aiRes?.aiUnavailable ? { aiUnavailable: aiRes.aiUnavailable } : {}),
-    ...(aiRes?.vertexUnavailable ? { vertexUnavailable: aiRes.vertexUnavailable } : {}),
   };
 }
 
@@ -420,7 +418,7 @@ export async function generateTechGuidance(input = {}, { env = null, reasoningMo
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
-      ...vertexUnavailableField(aiRes),
+      ...aiUnavailableField(aiRes),
       needsCollection,
       summary: scrubTextForAi(aiReply.summary, 180, bannedTokens) || fallback.summary,
       suggestedVitals,
@@ -435,7 +433,7 @@ export async function generateTechGuidance(input = {}, { env = null, reasoningMo
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
-    ...vertexUnavailableField(aiRes),
+    ...aiUnavailableField(aiRes),
     ...scrubAllStrings(fallback, bannedTokens),
   };
 }
@@ -813,7 +811,7 @@ export async function generateEvaluationDraft(input = {}, { env = null, reasonin
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
-      ...vertexUnavailableField(aiRes),
+      ...aiUnavailableField(aiRes),
       template: resolvedTemplate,
       actType,
       actLabel: ACT_LABELS[actType],
@@ -833,7 +831,7 @@ export async function generateEvaluationDraft(input = {}, { env = null, reasonin
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
-    ...vertexUnavailableField(aiRes),
+    ...aiUnavailableField(aiRes),
     template: extra.template,
     actType: inferredAct,
     actLabel: ACT_LABELS[inferredAct],
@@ -980,7 +978,7 @@ export async function generateInterventionDraft(input = {}, { env = null, reason
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
-      ...vertexUnavailableField(aiRes),
+      ...aiUnavailableField(aiRes),
       actType,
       actLabel: ACT_LABELS[actType],
       finalizedNote: stripInternalRagMentions(finalizedNote || finalizedFallback, scrubbed.locale),
@@ -1000,7 +998,7 @@ export async function generateInterventionDraft(input = {}, { env = null, reason
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
-    ...vertexUnavailableField(aiRes),
+    ...aiUnavailableField(aiRes),
     actType: inferredAct,
     actLabel: ACT_LABELS[inferredAct],
     finalizedNote: stripInternalRagMentions(finalizedFallback, scrubbed.locale),
@@ -1097,7 +1095,7 @@ export async function generateDocumentationDraft(input = {}, { env = null, reaso
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
-      ...vertexUnavailableField(aiRes),
+      ...aiUnavailableField(aiRes),
       ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
       finalNote: stripInternalRagMentions(cleanMultiline(scrubTextForAi(aiReply.finalNote, 6000, bannedTokens), 6000), scrubbed.locale) || fallbackNote,
     };
@@ -1109,7 +1107,7 @@ export async function generateDocumentationDraft(input = {}, { env = null, reaso
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(null, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
-    ...vertexUnavailableField(aiRes),
+    ...aiUnavailableField(aiRes),
     ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
     finalNote: stripInternalRagMentions(cleanMultiline(scrubTextForAi(fallbackNote, 6000, bannedTokens), 6000), scrubbed.locale),
   };
@@ -1547,7 +1545,7 @@ export async function generateFollowUpSuggestion(input = {}, { env = null, reaso
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
       privacyNotice: AI_PRIVACY_NOTICE,
-      ...vertexUnavailableField(aiRes),
+      ...aiUnavailableField(aiRes),
       ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
       recommended,
       actType,
@@ -1567,7 +1565,7 @@ export async function generateFollowUpSuggestion(input = {}, { env = null, reaso
       model: 'protocol-qc-v1',
       aiMeta: localAiMeta(null, aiRes?.aiMeta),
       privacyNotice: AI_PRIVACY_NOTICE,
-      ...vertexUnavailableField(aiRes),
+      ...aiUnavailableField(aiRes),
       ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
       ...scrubAllStrings(parsedNatural, bannedTokens),
     };
@@ -1580,7 +1578,7 @@ export async function generateFollowUpSuggestion(input = {}, { env = null, reaso
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(null, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
-    ...vertexUnavailableField(aiRes),
+    ...aiUnavailableField(aiRes),
     ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
     ...local,
     items: fallbackFollowUpItem(local),
@@ -1911,7 +1909,7 @@ export async function translateClinicalSummary(input = {}, { env = null, reasoni
       source: usedAi ? (aiRes?.source ?? 'protocol-local') : 'protocol-local',
       model: usedAi ? (aiRes?.model ?? null) : null,
       aiMeta: usedAi ? (aiRes?.aiMeta ?? localAiMeta(null)) : localAiMeta(null, aiRes?.aiMeta),
-      ...vertexUnavailableField(aiRes),
+      ...aiUnavailableField(aiRes),
       subjectiveSummary,
     };
   }
@@ -2035,7 +2033,7 @@ export async function translateClinicalSummary(input = {}, { env = null, reasoni
       ],
     });
     const aiReply = aiRes?.data ?? null;
-    if (!aiReply) return { ...fallback, aiMeta: localAiMeta(null, aiRes?.aiMeta), ...vertexUnavailableField(aiRes) };
+    if (!aiReply) return { ...fallback, aiMeta: localAiMeta(null, aiRes?.aiMeta), ...aiUnavailableField(aiRes) };
 
     let changed = localTextsChanged;
     const finalTexts = { ...localTexts };
@@ -2094,7 +2092,7 @@ export async function translateClinicalSummary(input = {}, { env = null, reasoni
       return {
         ...fallback,
         aiMeta: localAiMeta(null, aiRes?.aiMeta),
-        ...vertexUnavailableField(aiRes),
+        ...aiUnavailableField(aiRes),
         ...(aiSubjective ? { subjectiveSummary: aiSubjective } : {}),
       };
     }
@@ -2113,7 +2111,7 @@ export async function translateClinicalSummary(input = {}, { env = null, reasoni
       source: aiRes.source,
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
-      ...vertexUnavailableField(aiRes),
+      ...aiUnavailableField(aiRes),
       motif: cleanFinalMotif,
       dynamicQa: finalQa,
       clinicalTexts: finalTexts,
@@ -2300,7 +2298,7 @@ export async function ingestClinicalData(input = {}, { env = null, reasoningMode
     model: aiReply ? aiRes.model : 'protocol-qc-v1',
     aiMeta: aiReply ? aiRes.aiMeta : localAiMeta(null, aiRes?.aiMeta),
     privacyNotice: AI_PRIVACY_NOTICE,
-    ...vertexUnavailableField(aiRes),
+    ...aiUnavailableField(aiRes),
     ...visionBlockedFields,
     summaryNote,
     ...extraction,

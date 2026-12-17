@@ -63,7 +63,7 @@ const reasoningModeFrom = (request) => {
   return REASONING_MODES.has(raw) ? raw : 'auto';
 };
 const aiUnavailableResponse = (result) => {
-  const outage = result?.aiUnavailable || result?.vertexUnavailable;
+  const outage = result?.aiUnavailable;
   return outage
     ? json(outage.status === 429 ? 429 : 503, {
         ok: false,

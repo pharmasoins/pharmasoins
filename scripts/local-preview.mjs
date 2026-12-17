@@ -101,7 +101,7 @@ const secret = () => randomBytes(32).toString('hex');
 
 // Optional local secrets (Google Places, Resend) can live in .env or .dev.vars; both stay untracked.
 // Reading is best effort, never overrides an explicit process env, never prints a value.
-// AI inference is server-side Vertex AI Montréal only; no provider credential is ever printed.
+// AI inference is server-side AWS Bedrock Canada (ca-central-1) only; no provider credential is ever printed.
 function loadLocalEnv(rootDir) {
   for (const name of ['.env', '.dev.vars']) {
     let text;
@@ -395,17 +395,12 @@ async function serve({ replace = false } = {}) {
   };
   const aiEnv = {
     AI_DEFAULT_PROVIDER: process.env.AI_DEFAULT_PROVIDER || '',
-    AI_FALLBACK_PROVIDER: process.env.AI_FALLBACK_PROVIDER || '',
     BEDROCK_REGION: process.env.BEDROCK_REGION || '',
+    BEDROCK_STRICT_MONTREAL: process.env.BEDROCK_STRICT_MONTREAL || '',
     BEDROCK_MODEL_ID: process.env.BEDROCK_MODEL_ID || '',
     AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID || '',
     AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY || '',
-    VERTEX_REGION: process.env.VERTEX_REGION || '',
-    VERTEX_PROJECT_ID: process.env.VERTEX_PROJECT_ID || '',
-    VERTEX_MODEL_ID: process.env.VERTEX_MODEL_ID || '',
     AI_ROUTING_MODE: process.env.AI_ROUTING_MODE || '',
-    GCP_CLIENT_EMAIL: process.env.GCP_CLIENT_EMAIL || '',
-    GCP_PRIVATE_KEY: process.env.GCP_PRIVATE_KEY || '',
     ALLOW_MANAGED_VISION: process.env.ALLOW_MANAGED_VISION || '',
     MCP_ORIGIN: process.env.MCP_ORIGIN || '',
     PHARMASOINS_MCP_ORIGIN: process.env.PHARMASOINS_MCP_ORIGIN || '',
@@ -441,16 +436,11 @@ async function serve({ replace = false } = {}) {
     LOCAL_PREVIEW_DEMO_PHONES: process.env.LOCAL_PREVIEW_DEMO_PHONES || '',
     CONSULTATION_EXPIRES_AT: new Date(Date.now() + 2 * 24 * 3600_000).toISOString().replace(/\.\d{3}Z$/, 'Z'),
     AI_DEFAULT_PROVIDER: aiEnv.AI_DEFAULT_PROVIDER,
-    AI_FALLBACK_PROVIDER: aiEnv.AI_FALLBACK_PROVIDER,
     BEDROCK_REGION: aiEnv.BEDROCK_REGION,
+    BEDROCK_STRICT_MONTREAL: aiEnv.BEDROCK_STRICT_MONTREAL,
     BEDROCK_MODEL_ID: aiEnv.BEDROCK_MODEL_ID,
     AWS_ACCESS_KEY_ID: aiEnv.AWS_ACCESS_KEY_ID,
     AWS_SECRET_ACCESS_KEY: aiEnv.AWS_SECRET_ACCESS_KEY,
-    VERTEX_REGION: aiEnv.VERTEX_REGION,
-    VERTEX_PROJECT_ID: aiEnv.VERTEX_PROJECT_ID,
-    VERTEX_MODEL_ID: aiEnv.VERTEX_MODEL_ID,
-    GCP_CLIENT_EMAIL: aiEnv.GCP_CLIENT_EMAIL,
-    GCP_PRIVATE_KEY: aiEnv.GCP_PRIVATE_KEY,
     ALLOW_MANAGED_VISION: aiEnv.ALLOW_MANAGED_VISION,
     AI_ROUTING_MODE: aiEnv.AI_ROUTING_MODE,
   });
@@ -468,17 +458,10 @@ async function serve({ replace = false } = {}) {
   const bedrockConfigured = Boolean(
     aiEnv.AWS_ACCESS_KEY_ID.trim() && aiEnv.AWS_SECRET_ACCESS_KEY.trim(),
   );
-  const vertexConfigured = Boolean(
-    aiEnv.VERTEX_PROJECT_ID.trim() && aiEnv.GCP_CLIENT_EMAIL.trim() && aiEnv.GCP_PRIVATE_KEY.trim(),
-  );
-  if (bedrockConfigured && vertexConfigured) {
-    console.log(`AI: live AWS Bedrock Canada (${aiEnv.BEDROCK_MODEL_ID || 'ca.amazon.nova-lite-v1:0'}, ca-central-1) + Vertex AI Montréal fallback (${aiEnv.VERTEX_MODEL_ID || 'gemini-3.8-flash'})`);
-  } else if (bedrockConfigured) {
-    console.log(`AI: live AWS Bedrock Canada (${aiEnv.BEDROCK_MODEL_ID || 'ca.amazon.nova-lite-v1:0'}, ca-central-1)`);
-  } else if (vertexConfigured) {
-    console.log(`AI: live Vertex AI Montréal fallback (${aiEnv.VERTEX_MODEL_ID || 'gemini-3.8-flash'}, northamerica-northeast1)`);
+  if (bedrockConfigured) {
+    console.log(`AI: live AWS Bedrock Canada (${aiEnv.BEDROCK_MODEL_ID || 'amazon.nova-lite-v1:0'}, ca-central-1)`);
   } else {
-    console.log('AI: local deterministic protocols (set AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY for Bedrock Canada, or Vertex AI Montréal vars)');
+    console.log('AI: local deterministic protocols (set AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY for AWS Bedrock Canada)');
   }
   console.log(
     donateEnv.STRIPE_SECRET_KEY.trim().length >= 10

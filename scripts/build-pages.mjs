@@ -71,8 +71,8 @@ export function buildPages({ root = ROOT, outDir = path.join(ROOT, 'dist') } = {
     fs.cpSync(path.join(siteDir, entry), path.join(outDir, entry), { recursive: true });
   }
 
-  // bedrock-canada-provider.mjs, vertex-auth.mjs and vertex-montreal-provider.mjs are server-only:
-  // AWS/GCP credentials and regional endpoints must never be published in dist/, so they are omitted below.
+  // bedrock-canada-provider.mjs is server-only:
+  // AWS credentials and regional endpoints must never be published in dist/, so it is omitted below.
   const copies = [
     ['clinical/shared/envelope.mjs', 'relay/v1/envelope.js'],
     ['clinical/shared/ics.mjs', 'relay/v1/ics.js'],

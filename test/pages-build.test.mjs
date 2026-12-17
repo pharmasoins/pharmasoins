@@ -3,23 +3,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { generateKeyPairSync } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { buildPages, CSP, TABLEAU_CSP } from '../scripts/build-pages.mjs';
 
-// Ephemeral in-memory service-account key: never a real credential, never written to disk.
-const { privateKey: VERTEX_TEST_PRIVATE_KEY } = generateKeyPairSync('rsa', {
-  modulusLength: 2048,
-  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-  publicKeyEncoding: { type: 'spki', format: 'pem' },
-});
-
-function vertexEnv(overrides = {}) {
+function bedrockEnv(overrides = {}) {
   return {
-    VERTEX_PROJECT_ID: 'pharmasoins-test',
-    GCP_CLIENT_EMAIL: 'vertex-test@pharmasoins-test.iam.gserviceaccount.com',
-    GCP_PRIVATE_KEY: VERTEX_TEST_PRIVATE_KEY,
-    VERTEX_MODEL_ID: 'gemini-3.8-flash',
+    AWS_ACCESS_KEY_ID: 'AKIAIOSFODNN7EXAMPLE',
+    AWS_SECRET_ACCESS_KEY: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+    BEDROCK_REGION: 'ca-central-1',
+    BEDROCK_MODEL_ID: 'amazon.nova-lite-v1:0',
+    BEDROCK_STRICT_MONTREAL: 'true',
     ...overrides,
   };
 }
@@ -724,7 +717,7 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
           },
           body: '{}',
         }),
-        env: vertexEnv(),
+        env: bedrockEnv(),
       });
       assert.equal(byokHeadersRes.status, 400, endpoint);
       assert.equal((await byokHeadersRes.json()).code, 'byok-removed', endpoint);
@@ -742,12 +735,12 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
         },
         body: JSON.stringify({ apiKey: 'sk-browser-owned-key', provider: 'openai' }),
       }),
-      env: vertexEnv(),
+      env: bedrockEnv(),
     });
     assert.equal(byokBodyRes.status, 400);
     assert.equal((await byokBodyRes.json()).code, 'byok-removed');
 
-    // Image captures are served by the operator's own endpoint: managed Vertex vision stays off.
+    // Image captures are served by the operator's own endpoint: managed Bedrock vision stays off.
     const visionRes = await onAiAnalyze({
       request: new Request('https://pharmasoins.ca/api/ai/analyze', {
         method: 'POST',
@@ -763,16 +756,16 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
           form: { answers: { motif: 'Capture DSQ' } },
         }),
       }),
-      env: vertexEnv(),
+      env: bedrockEnv(),
     });
     assert.equal(visionRes.status, 403);
     assert.equal((await visionRes.json()).code, 'vision-disabled');
 
-    // Non-loopback /api/ai/test without BYOK reports managed readiness without calling Vertex.
-    let vertexCalls = 0;
+    // Non-loopback /api/ai/test without BYOK reports managed readiness without calling AWS Bedrock.
+    let bedrockProbeCalls = 0;
     const restoreFetch = patchGlobalFetch(async () => {
-      vertexCalls += 1;
-      return Response.json({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] });
+      bedrockProbeCalls += 1;
+      return Response.json({ output: { message: { role: 'assistant', content: [{ text: '{"ok":true}' }] } } });
     });
     try {
       const statusOnlyTest = await onAiTest({
@@ -786,14 +779,14 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
           },
           body: '{}',
         }),
-        env: vertexEnv(),
+        env: bedrockEnv(),
       });
       assert.equal(statusOnlyTest.status, 200);
       const statusJson = await statusOnlyTest.json();
       assert.equal(statusJson.ok, true);
       assert.equal(statusJson.statusOnly, true);
       assert.equal(statusJson.code, 'managed-ready');
-      assert.equal(vertexCalls, 0, '/api/ai/test must not probe Vertex for a status-only readiness check');
+      assert.equal(bedrockProbeCalls, 0, '/api/ai/test must not probe Bedrock for a status-only readiness check');
     } finally {
       restoreFetch();
     }
@@ -849,7 +842,6 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
 
 test('/api/ai/analyze|assist|translate surface Canadian AI 429/503 outages as AI_CANADA_UNAVAILABLE', async () => {
   const { resetPagesRateLimits } = await import('../cloudflare/worker/pages-guard.mjs');
-  const { clearVertexTokenCacheForTests } = await import('../clinical/shared/vertex-auth.mjs');
   const { onRequest: onAiAnalyze } = await import('../functions/api/ai/analyze.js');
   const { onRequest: onAiAssist } = await import('../functions/api/ai/assist.js');
   const { onRequest: onAiTranslate } = await import('../functions/api/ai/translate.js');
@@ -863,14 +855,11 @@ test('/api/ai/analyze|assist|translate surface Canadian AI 429/503 outages as AI
   for (const [endpoint, handler, body] of cases) {
     for (const [upstreamStatus, expectedStatus] of [[429, 429], [500, 503], [503, 503]]) {
       resetPagesRateLimits();
-      clearVertexTokenCacheForTests();
       let modelCalls = 0;
       const restoreFetch = patchGlobalFetch(async (url) => {
-        if (String(url) === 'https://oauth2.googleapis.com/token') {
-          return Response.json({ access_token: 'ya29.pages-build-test', expires_in: 3600 });
-        }
+        assert.ok(String(url).startsWith('https://bedrock-runtime.ca-central-1.amazonaws.com'));
         modelCalls += 1;
-        return new Response(JSON.stringify({ error: { code: upstreamStatus } }), { status: upstreamStatus });
+        return new Response(JSON.stringify({ __type: 'ServiceUnavailableException' }), { status: upstreamStatus });
       });
       try {
         const res = await handler({
@@ -884,64 +873,18 @@ test('/api/ai/analyze|assist|translate surface Canadian AI 429/503 outages as AI
             },
             body: JSON.stringify(body),
           }),
-          env: vertexEnv(),
+          env: bedrockEnv(),
         });
         assert.equal(res.status, expectedStatus, `${endpoint} upstream ${upstreamStatus}`);
         const payload = await res.json();
         assert.equal(payload.error, 'AI_CANADA_UNAVAILABLE', `${endpoint} upstream ${upstreamStatus}`);
-        assert.equal(payload.region, 'northamerica-northeast1');
-        assert.equal(modelCalls, 1, `${endpoint}: one Vertex fallback call`);
+        assert.equal(payload.region, 'ca-central-1');
+        assert.equal(modelCalls, 1, `${endpoint}: single Bedrock attempt with zero fallback`);
       } finally {
         restoreFetch();
-        clearVertexTokenCacheForTests();
         resetPagesRateLimits();
       }
     }
-  }
-
-  // Primary Bedrock + fallback Vertex both failing 503 -> single Bedrock attempt + single Vertex fallback -> AI_CANADA_UNAVAILABLE.
-  resetPagesRateLimits();
-  clearVertexTokenCacheForTests();
-  let bedrockAttempts = 0;
-  let vertexAttempts = 0;
-  const restoreBoth = patchGlobalFetch(async (url) => {
-    const u = String(url);
-    if (u.startsWith('https://bedrock-runtime.ca-central-1.amazonaws.com')) {
-      bedrockAttempts += 1;
-      return new Response('{"__type":"ServiceUnavailableException"}', { status: 503 });
-    }
-    if (u === 'https://oauth2.googleapis.com/token') {
-      return Response.json({ access_token: 'ya29.pages-build-both', expires_in: 3600 });
-    }
-    vertexAttempts += 1;
-    return new Response('{"error":{"code":503}}', { status: 503 });
-  });
-  try {
-    const bothRes = await onAiAnalyze({
-      request: new Request('https://pharmasoins.ca/api/ai/analyze', {
-        method: 'POST',
-        headers: {
-          origin: 'https://pharmasoins.ca',
-          'sec-fetch-site': 'same-origin',
-          'cf-connecting-ip': '198.51.100.51',
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({ locale: 'fr', form: { answers: { motif: 'Mal de gorge', category: 'consultation' } } }),
-      }),
-      env: {
-        AWS_ACCESS_KEY_ID: 'AKIAIOSFODNN7EXAMPLE',
-        AWS_SECRET_ACCESS_KEY: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
-        ...vertexEnv(),
-      },
-    });
-    assert.equal(bothRes.status, 503);
-    assert.equal((await bothRes.json()).error, 'AI_CANADA_UNAVAILABLE');
-    assert.equal(bedrockAttempts, 1);
-    assert.equal(vertexAttempts, 1);
-  } finally {
-    restoreBoth();
-    clearVertexTokenCacheForTests();
-    resetPagesRateLimits();
   }
 });
 
@@ -968,23 +911,26 @@ test('Wave 3A: Pages API endpoints cover POST validation, 400/403/405/413, and s
   try {
     // /api/ai/status: GET 200, POST 405.
     assert.equal((await onAiStatus({ request: new Request('https://pharmasoins.ca/api/ai/status', { method: 'POST' }), env: {} })).status, 405);
-    const statusOk = await onAiStatus({ request: new Request('https://pharmasoins.ca/api/ai/status'), env: vertexEnv({ GCP_PRIVATE_KEY: 'sk-secret-must-not-leak' }) });
+    const statusOk = await onAiStatus({ request: new Request('https://pharmasoins.ca/api/ai/status'), env: bedrockEnv({ AWS_SECRET_ACCESS_KEY: 'sk-secret-must-not-leak' }) });
     assert.equal(statusOk.status, 200);
     const statusBody = await statusOk.json();
     assert.equal(statusBody.defaultConfigured, true);
     assert.equal(statusBody.defaultProvider, 'bedrock-canada');
-    assert.equal(statusBody.fallbackProvider, 'vertex-montreal');
-    assert.equal(statusBody.fallbackConfigured, true);
-    assert.equal(statusBody.activeProvider, 'vertex-montreal');
+    assert.equal(statusBody.fallbackProvider, 'none');
+    assert.equal(statusBody.fallbackEnabled, false);
+    assert.equal(statusBody.fallbackConfigured, false);
+    assert.equal(statusBody.activeProvider, 'bedrock-canada');
     assert.equal(statusBody.region, 'ca-central-1');
-    assert.equal(statusBody.fallbackRegion, 'northamerica-northeast1');
+    assert.equal(statusBody.strictMontreal, true);
+    assert.equal(statusBody.fallbackRegion, null);
     assert.deepEqual(statusBody.allowedModels, [
-      'ca.amazon.nova-lite-v1:0',
-      'ca.anthropic.claude-haiku-5-5',
-      'ca.anthropic.claude-sonnet-5-5',
+      'amazon.nova-lite-v1:0',
+      'anthropic.claude-haiku-5-5',
+      'anthropic.claude-haiku-5-5-v1:0',
+      'anthropic.claude-sonnet-5-5',
+      'anthropic.claude-sonnet-5-5-v1:0',
     ]);
     assert.equal(JSON.stringify(statusBody).includes('sk-secret-must-not-leak'), false);
-    assert.equal(JSON.stringify(statusBody).includes(VERTEX_TEST_PRIVATE_KEY.slice(0, 40)), false);
 
     // /api/ai/test: 405 GET, 400 legacy BYOK body (byok-removed), 413 >4KB.
     assert.equal((await onAiTest({ request: new Request('https://pharmasoins.ca/api/ai/test'), env: {} })).status, 405);

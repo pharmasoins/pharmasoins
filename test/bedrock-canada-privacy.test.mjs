@@ -1,9 +1,8 @@
-// Privacy, SigV4, Nova/Claude payload, and primary->fallback invariants for
-// AWS Bedrock Canada (ca-central-1) + Vertex AI Montréal fallback.
+// Privacy, SigV4, Nova/Claude payload, strict Montréal pinning, and no-cloud-fallback invariants
+// for AWS Bedrock Canada (ca-central-1 only by default, zero Google Cloud Vertex AI).
 
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { generateKeyPairSync } from 'node:crypto';
 import { test } from 'node:test';
 
 import {
@@ -25,22 +24,14 @@ import {
 import {
   AI_DEFAULT_PROVIDER,
   AI_FALLBACK_PROVIDER,
-  VERTEX_REGION,
   getPublicAiStatus,
   invokeClinicalAi,
   testAiConnection,
 } from '../clinical/shared/ai-provider.mjs';
 import { analyzeConsultation, getPublicAiStatus as getClinicalPublicAiStatus } from '../clinical/shared/ai-clinical.mjs';
-import { clearVertexTokenCacheForTests } from '../clinical/shared/vertex-auth.mjs';
 
 const TEST_AWS_KEY_ID = 'AKIAIOSFODNN7EXAMPLE';
 const TEST_AWS_SECRET = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY';
-
-const { privateKey: TEST_VERTEX_KEY } = generateKeyPairSync('rsa', {
-  modulusLength: 2048,
-  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-  publicKeyEncoding: { type: 'spki', format: 'pem' },
-});
 
 function bedrockEnv(overrides = {}) {
   return {
@@ -52,11 +43,13 @@ function bedrockEnv(overrides = {}) {
   };
 }
 
-function vertexEnv(overrides = {}) {
+function staleVertexLikeEnv(overrides = {}) {
   return {
-    VERTEX_PROJECT_ID: 'pharmasoins-test',
-    GCP_CLIENT_EMAIL: 'vertex-test@pharmasoins-test.iam.gserviceaccount.com',
-    GCP_PRIVATE_KEY: TEST_VERTEX_KEY,
+    AI_DEFAULT_PROVIDER: 'vertex-montreal',
+    AI_FALLBACK_PROVIDER: 'vertex-montreal',
+    VERTEX_PROJECT_ID: 'legacy-unused-project',
+    GCP_CLIENT_EMAIL: 'legacy@example.invalid',
+    GCP_PRIVATE_KEY: 'unused-stale-secret-must-never-leak',
     VERTEX_MODEL_ID: 'gemini-3.8-flash',
     ...overrides,
   };
@@ -72,16 +65,6 @@ function bedrockJson(text, usage = { inputTokens: 150, outputTokens: 80 }) {
     },
     usage,
     stopReason: 'end_turn',
-  }), { status: 200, headers: { 'content-type': 'application/json' } });
-}
-
-function vertexJson(text) {
-  return new Response(JSON.stringify({
-    candidates: [{
-      content: { role: 'model', parts: [{ text: typeof text === 'string' ? text : JSON.stringify(text) }] },
-      finishReason: 'STOP',
-    }],
-    usageMetadata: { promptTokenCount: 200, candidatesTokenCount: 90 },
   }), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 
@@ -296,15 +279,14 @@ test('5. extractBedrockText ignores reasoningContent blocks and error meta never
   assert.equal(JSON.stringify(meta).includes('Jean Tremblay'), false);
 });
 
-test('6. invokeClinicalAi uses Bedrock Canada as primary and Vertex AI Montréal as automatic fallback', async () => {
+test('6. invokeClinicalAi uses AWS Bedrock Canada exclusively with zero cloud fallback', async () => {
   assert.equal(AI_DEFAULT_PROVIDER, 'bedrock-canada');
-  assert.equal(AI_FALLBACK_PROVIDER, 'vertex-montreal');
+  assert.equal(AI_FALLBACK_PROVIDER, 'none');
 
-  // 6a. Primary succeeds -> zero Vertex calls, Nova Lite maxTokens clamped on HIGH task.
-  clearVertexTokenCacheForTests();
+  // 6a. Primary succeeds even if stale Vertex env vars are supplied -> zero Google calls, Nova Lite clamped.
   const callsPrimary = [];
   const resPrimary = await invokeClinicalAi({
-    env: { ...bedrockEnv(), ...vertexEnv() },
+    env: { ...bedrockEnv(), ...staleVertexLikeEnv() },
     task: 'analyze',
     reasoningEffort: 'high',
     messages: [{ role: 'system', content: 'JSON strict.' }, { role: 'user', content: '{"case":1}' }],
@@ -326,113 +308,84 @@ test('6. invokeClinicalAi uses Bedrock Canada as primary and Vertex AI Montréal
   assert.equal(callsPrimary[0].body.inferenceConfig.maxTokens, BEDROCK_NOVA_LITE_MAX_TOKENS);
   assert.equal(callsPrimary[0].body.additionalModelRequestFields, undefined);
 
-  // 6b. Fallback on 403, 429, 500, 502, 503, 504, timeout, network error, and missing AWS creds.
+  // 6b. On 403/429/500/502/503/504/timeout/network, degrade directly to protocol-local with AI_CANADA_UNAVAILABLE and zero Google calls.
   for (const scenario of [
-    { name: '403', mode: 'http', status: 403, expectedReason: 'bedrock-403' },
-    { name: '429', mode: 'http', status: 429, expectedReason: 'bedrock-429' },
-    { name: '500', mode: 'http', status: 500, expectedReason: 'bedrock-500' },
-    { name: '502', mode: 'http', status: 502, expectedReason: 'bedrock-network-error' },
-    { name: '503', mode: 'http', status: 503, expectedReason: 'bedrock-503' },
-    { name: '504', mode: 'http', status: 504, expectedReason: 'bedrock-timeout' },
-    { name: 'timeout', mode: 'timeout', expectedReason: 'bedrock-timeout' },
-    { name: 'network', mode: 'network', expectedReason: 'bedrock-network-error' },
-    { name: 'missing-aws-creds', mode: 'missing-creds', expectedReason: 'missing-aws-credentials' },
+    { name: '403', mode: 'http', status: 403, expectedStatus: 503, expectedCode: 'auth' },
+    { name: '429', mode: 'http', status: 429, expectedStatus: 429, expectedCode: 'rate-limit' },
+    { name: '500', mode: 'http', status: 500, expectedStatus: 503, expectedCode: 'provider-error' },
+    { name: '502', mode: 'http', status: 502, expectedStatus: 503, expectedCode: 'provider-error' },
+    { name: '503', mode: 'http', status: 503, expectedStatus: 503, expectedCode: 'provider-error' },
+    { name: '504', mode: 'http', status: 504, expectedStatus: 503, expectedCode: 'timeout' },
+    { name: 'timeout', mode: 'timeout', expectedStatus: 503, expectedCode: 'timeout' },
+    { name: 'network', mode: 'network', expectedStatus: 503, expectedCode: 'provider-error' },
   ]) {
-    clearVertexTokenCacheForTests();
     const seenUrls = [];
-    const env = scenario.mode === 'missing-creds'
-      ? vertexEnv()
-      : { ...bedrockEnv(), ...vertexEnv() };
     const res = await invokeClinicalAi({
-      env,
+      env: { ...bedrockEnv(), ...staleVertexLikeEnv() },
       task: 'analyze',
       messages: [{ role: 'user', content: '{"case":2}' }],
       fetchImpl: async (url) => {
         const u = String(url);
         seenUrls.push(u);
-        if (u.startsWith(BEDROCK_HOST)) {
-          if (scenario.mode === 'timeout') throw new DOMException('Timeout', 'TimeoutError');
-          if (scenario.mode === 'network') throw new TypeError('socket hang up');
-          return new Response('{"__type":"ServiceUnavailableException"}', { status: scenario.status });
-        }
-        if (u === 'https://oauth2.googleapis.com/token') {
-          return Response.json({ access_token: 'ya29.fallback-test', expires_in: 3600 });
-        }
-        return vertexJson('{"fallbackOk":true}');
+        if (scenario.mode === 'timeout') throw new DOMException('Timeout', 'TimeoutError');
+        if (scenario.mode === 'network') throw new TypeError('socket hang up');
+        return new Response('{"__type":"ServiceUnavailableException"}', { status: scenario.status });
       },
     });
-    assert.equal(res.data?.fallbackOk, true, scenario.name);
-    assert.equal(res.source, 'vertex-montreal', scenario.name);
-    assert.equal(res.region, VERTEX_REGION, scenario.name);
-    assert.equal(res.aiMeta?.providerUsed, 'vertex-montreal', scenario.name);
-    assert.equal(res.aiMeta?.regionUsed, VERTEX_REGION, scenario.name);
-    assert.equal(res.aiMeta?.fallbackUsed, true, scenario.name);
-    assert.equal(res.aiMeta?.fallbackReason, scenario.expectedReason, scenario.name);
-    if (scenario.mode === 'missing-creds') {
-      assert.equal(seenUrls.some((u) => u.startsWith(BEDROCK_HOST)), false, scenario.name);
-    }
+    assert.equal(res.data, null, scenario.name);
+    assert.equal(res.source, 'protocol-local', scenario.name);
+    assert.equal(res.aiUnavailable?.error, 'AI_CANADA_UNAVAILABLE', scenario.name);
+    assert.equal(res.aiUnavailable?.status, scenario.expectedStatus, scenario.name);
+    assert.equal(res.aiUnavailable?.fallbackAttempted, false, scenario.name);
+    assert.equal(res.vertexUnavailable, undefined, scenario.name);
+    assert.equal(res.aiMeta?.lastFailureCode, scenario.expectedCode, scenario.name);
+    assert.equal(seenUrls.some((u) => /googleapis\.com|vertex/i.test(u)), false, scenario.name);
   }
 
-  // 6c. No fallback on HTTP 400 validation, bad model, or region mismatch.
+  // 6c. Missing AWS creds make zero network calls even if stale GCP creds exist.
+  let googleCalledOnMissingAws = false;
+  const resNoAws = await invokeClinicalAi({
+    env: staleVertexLikeEnv(),
+    messages: [{ role: 'user', content: '{}' }],
+    fetchImpl: async () => {
+      googleCalledOnMissingAws = true;
+      return bedrockJson('{"shouldNotRun":true}');
+    },
+  });
+  assert.equal(resNoAws.data, null);
+  assert.equal(resNoAws.source, 'protocol-local');
+  assert.equal(googleCalledOnMissingAws, false);
+
+  // 6d. Non-retryable HTTP 400 validation, bad model, or region mismatch make no fallback calls.
   for (const noFallbackEnv of [
     bedrockEnv({ BEDROCK_REGION: 'us-east-1' }),
     bedrockEnv({ BEDROCK_MODEL_ID: 'us.anthropic.claude-haiku-5-5' }),
   ]) {
-    clearVertexTokenCacheForTests();
-    let vertexCalled = false;
+    let called = false;
     const res = await invokeClinicalAi({
-      env: { ...vertexEnv(), ...noFallbackEnv },
+      env: { ...staleVertexLikeEnv(), ...noFallbackEnv },
       messages: [{ role: 'user', content: '{}' }],
       fetchImpl: async () => {
-        vertexCalled = true;
-        return vertexJson('{"shouldNotRun":true}');
+        called = true;
+        return bedrockJson('{"shouldNotRun":true}');
       },
     });
     assert.equal(res.data, null);
     assert.equal(res.source, 'protocol-local');
-    assert.equal(vertexCalled, false);
+    assert.equal(called, false);
   }
 
-  let vertexCalledOn400 = false;
   const res400 = await invokeClinicalAi({
-    env: { ...bedrockEnv(), ...vertexEnv() },
+    env: bedrockEnv(),
     messages: [{ role: 'user', content: '{}' }],
-    fetchImpl: async (url) => {
-      if (String(url).startsWith(BEDROCK_HOST)) {
-        return new Response('{"__type":"ValidationException","message":"bad input"}', { status: 400 });
-      }
-      vertexCalledOn400 = true;
-      return vertexJson('{"shouldNotRun":true}');
-    },
+    fetchImpl: async () => new Response('{"__type":"ValidationException","message":"bad input"}', { status: 400 }),
   });
   assert.equal(res400.data, null);
   assert.equal(res400.aiMeta?.lastFailureCode, 'validation-error');
   assert.equal(res400.aiMeta?.aiUnavailable, false);
-  assert.equal(vertexCalledOn400, false);
-
-  // 6d. AI_FALLBACK_PROVIDER=none disables Vertex fallback and surfaces AI_CANADA_UNAVAILABLE.
-  let vertexCalledDisabled = false;
-  const resDisabled = await invokeClinicalAi({
-    env: { ...bedrockEnv(), ...vertexEnv(), AI_FALLBACK_PROVIDER: 'none' },
-    messages: [{ role: 'user', content: '{}' }],
-    fetchImpl: async (url) => {
-      if (String(url).startsWith(BEDROCK_HOST)) {
-        return new Response('{"__type":"ThrottlingException"}', { status: 429 });
-      }
-      vertexCalledDisabled = true;
-      return vertexJson('{"shouldNotRun":true}');
-    },
-  });
-  assert.equal(resDisabled.data, null);
-  assert.equal(resDisabled.aiUnavailable?.error, 'AI_CANADA_UNAVAILABLE');
-  assert.equal(resDisabled.aiUnavailable?.status, 429);
-  assert.equal(resDisabled.aiUnavailable?.fallbackAttempted, false);
-  assert.equal(resDisabled.vertexUnavailable, undefined);
-  assert.equal(vertexCalledDisabled, false);
 });
 
-test('7. PII firewall scrubs patient identifiers before Bedrock and Vertex receive prompts', async () => {
-  clearVertexTokenCacheForTests();
+test('7. PII firewall scrubs patient identifiers before Bedrock receives prompts and status omits Vertex', async () => {
   const capturedBodies = [];
   const res = await analyzeConsultation(
     {
@@ -454,19 +407,12 @@ test('7. PII firewall scrubs patient identifiers before Bedrock and Vertex recei
       },
     },
     {
-      env: { ...bedrockEnv(), ...vertexEnv() },
+      env: { ...bedrockEnv(), ...staleVertexLikeEnv() },
       fetchImpl: async (url, init) => {
         const u = String(url);
         if (init?.body) capturedBodies.push({ url: u, raw: String(init.body) });
-        if (u.startsWith(BEDROCK_HOST)) {
-          return new Response('{"__type":"ServiceUnavailableException"}', { status: 503 });
-        }
-        if (u === 'https://oauth2.googleapis.com/token') {
-          return Response.json({ access_token: 'ya29.pii-test', expires_in: 3600 });
-        }
-        return vertexJson(JSON.stringify({
-          decisionRapide: { triage: 'pharmacy-treatable', headline: 'Évaluation requise', rationale: 'Symptômes bénins.', attentionPoints: [] },
-          planRapide: [{ label: 'Test rapide' }],
+        return bedrockJson(JSON.stringify({
+          decisionRapide: { headline: 'Évaluation documentaire', rationale: 'Symptômes bénins.', attentionPoints: [] },
           soapDraft: 'S: Mal de gorge.\nO: Afébrile.\nA: Pharyngite.\nP: Évaluation.',
           patientSummary: 'Consultez votre pharmacien.',
           claimability: { status: 'review-required', rule: '41', title: 'Consultation', rationale: 'À vérifier.', conditionsToVerify: [] },
@@ -477,30 +423,39 @@ test('7. PII firewall scrubs patient identifiers before Bedrock and Vertex recei
     },
   );
 
-  assert.equal(res.source, 'vertex-montreal');
-  assert.equal(res.aiMeta?.fallbackUsed, true);
-  assert.ok(capturedBodies.length >= 2);
+  assert.equal(res.source, 'bedrock-canada');
+  assert.equal(res.aiMeta?.fallbackUsed, false);
+  assert.equal(capturedBodies.length, 1);
+  assert.ok(capturedBodies[0].url.startsWith(BEDROCK_HOST));
   for (const wire of capturedBodies) {
     assert.doesNotMatch(wire.raw, /Tremblay|TREJ|514-555-0144|jf\.tremblay|Sainte-Catherine|1980-01-15/i);
   }
 
-  const statusBoth = getPublicAiStatus({ ...bedrockEnv(), ...vertexEnv() });
-  assert.equal(statusBoth.primaryProvider, 'bedrock-canada');
-  assert.equal(statusBoth.primaryConfigured, true);
-  assert.equal(statusBoth.fallbackProvider, 'vertex-montreal');
-  assert.equal(statusBoth.fallbackConfigured, true);
-  assert.equal(JSON.stringify(statusBoth).includes(TEST_AWS_SECRET), false);
-  assert.equal(JSON.stringify(statusBoth).includes(TEST_VERTEX_KEY.slice(25, 65)), false);
+  const status = getPublicAiStatus({ ...bedrockEnv(), ...staleVertexLikeEnv() });
+  assert.equal(status.primaryProvider, 'bedrock-canada');
+  assert.equal(status.primaryConfigured, true);
+  assert.equal(status.fallbackProvider, 'none');
+  assert.equal(status.fallbackEnabled, false);
+  assert.equal(status.fallbackConfigured, false);
+  assert.equal(status.providers.some((p) => p.id === 'vertex-montreal'), false);
+  assert.equal(JSON.stringify(status).includes(TEST_AWS_SECRET), false);
+  assert.equal(JSON.stringify(status).includes('unused-stale-secret-must-never-leak'), false);
 
-  const testBoth = await testAiConnection({
-    env: { ...bedrockEnv(), ...vertexEnv() },
-    fetchImpl: async (url) => (String(url).startsWith(BEDROCK_HOST)
-      ? bedrockJson('{"ok":true}')
-      : vertexJson('{"ok":true}')),
+  const testOk = await testAiConnection({
+    env: { ...bedrockEnv(), ...staleVertexLikeEnv() },
+    fetchImpl: async (url) => {
+      assert.ok(String(url).startsWith(BEDROCK_HOST));
+      return bedrockJson('{"ok":true}');
+    },
   });
-  assert.equal(testBoth.ok, true);
-  assert.equal(testBoth.provider, 'bedrock-canada');
-  assert.equal(testBoth.aiMeta.fallbackUsed, false);
+  assert.equal(testOk.ok, true);
+  assert.equal(testOk.provider, 'bedrock-canada');
+  assert.equal(testOk.aiMeta.fallbackUsed, false);
+
+  const testMissing = await testAiConnection({ env: staleVertexLikeEnv() });
+  assert.equal(testMissing.ok, false);
+  assert.equal(testMissing.code, 'not-configured');
+  assert.equal(testMissing.provider, 'bedrock-canada');
 });
 
 test('10. BEDROCK_STRICT_MONTREAL enforces single-region ca-central-1 models and blocks ca.* Calgary routing', async () => {

@@ -801,8 +801,11 @@ test('Wave 2B: zero innerHTML in site JS, reset recovery link, dead DOM pruning,
   assert.match(connexionJs, /reset-vault-tableau-link/);
   assert.match(siteLangJs, /resetTableauLink/);
 
-  // Law 25 AI settings: the dashboard now uses the two sanctioned providers (Vertex Montréal and an
-  // operator-owned OpenAI-compatible server) through the shared /relay/v1 modules instead of BYOK.
+  // Law 25 AI settings: the dashboard now uses the two sanctioned providers (AWS Bedrock Canada and
+  // an operator-owned OpenAI-compatible server) through the shared /relay/v1 modules instead of BYOK.
+  assert.match(tableauHtml, /id="ai-mode-bedrock"/);
+  assert.equal(tableauHtml.includes('id="ai-mode-vertex"'), false, 'tableau.html must not contain #ai-mode-vertex');
+  assert.equal(tableauHtml.includes('id="ai-fallback-card"'), false, 'tableau.html must not contain #ai-fallback-card');
   assert.match(tableauJs, /\/relay\/v1\/self-hosted-openai-provider\.js/);
   assert.match(tableauJs, /\/relay\/v1\/privacy-pipeline\.js/);
   assert.match(tableauJs, /function clearSensitiveDashboardDom\(\)/);

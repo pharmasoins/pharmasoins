@@ -743,7 +743,7 @@ export async function handleConsultation(request, env, url, path, now = Date.now
     if (!globalLimit.allowed) return rateLimited(globalLimit.retryAfterSec);
     const { turnstileToken: _ignoredTurnstile, ...questionInput } = record(body) ? body : {};
     const questions = await generateAdaptiveQuestions(questionInput, { env, reasoningMode: reasoningModeFrom(request) });
-    const qOutage = questions?.aiUnavailable || questions?.vertexUnavailable;
+    const qOutage = questions?.aiUnavailable;
     if (qOutage) {
       return json(qOutage.status === 429 ? 429 : 503, {
         ok: false,
@@ -765,7 +765,7 @@ export async function handleConsultation(request, env, url, path, now = Date.now
     const globalLimit = await takeDurableRateLimit(env, 'worker-ai-global', 'global', { limit: globalCap, windowMs: 3_600_000, now });
     if (!globalLimit.allowed) return rateLimited(globalLimit.retryAfterSec);
     const translated = await translateClinicalSummary(payload, { env, reasoningMode: reasoningModeFrom(request) });
-    const trOutage = translated?.aiUnavailable || translated?.vertexUnavailable;
+    const trOutage = translated?.aiUnavailable;
     if (trOutage) {
       return json(trOutage.status === 429 ? 429 : 503, {
         ok: false,

@@ -880,9 +880,9 @@ try {
       body: JSON.stringify({
         ok: true,
         translated: true,
-        source: 'vertex-montreal',
-        model: 'gemini-3.8-flash',
-        region: 'northamerica-northeast1',
+        source: 'bedrock-canada',
+        model: 'amazon.nova-lite-v1:0',
+        region: 'ca-central-1',
         sourceLocale: 'es',
         targetLocale: 'fr',
         motif: 'Mal de gorge très intense depuis 3 jours',
