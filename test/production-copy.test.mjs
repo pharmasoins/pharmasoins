@@ -41,7 +41,7 @@ test('every public email address sits inside a Cloudflare email_off block', asyn
     const unprotected = html.replace(/<!--email_off-->[\s\S]*?<!--\/email_off-->/g, '');
     assert.doesNotMatch(unprotected, /@pharmasoins\.ca/, `${name} leaves an email address unprotected`);
   }
-  for (const name of ['index.html', 'documents.html', 'don.html', 'conditions.html']) {
+  for (const name of ['index.html', 'documents.html', 'don.html', 'conditions.html', 'contrat-art77.html']) {
     assert.match(await read(name), /<!--email_off-->[\s\S]*@pharmasoins\.ca[\s\S]*?<!--\/email_off-->/, name);
   }
 });

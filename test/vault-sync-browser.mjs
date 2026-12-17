@@ -1411,6 +1411,25 @@ try {
   await ws1.locator('#ai-reset-btn').click();
   await ws1.waitForFunction(() => /Bedrock/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
 
+  // Clickwrap art. 77 mandate: navigate from AI status card -> Storage panel, accept, verify persistence & revoke/re-accept.
+  await ws1.locator('#ai-art77-status-box').waitFor({ state: 'visible' });
+  await ws1.locator('#ai-art77-manage-btn').click();
+  await ws1.locator('#vault-art77-mandate-details[open]').waitFor({ state: 'visible' });
+  await ws1.locator('#vault-art77-rprp-name').fill('Dre Jeanne Bélanger');
+  await ws1.locator('#vault-art77-rprp-email').fill('rprp@pharmacie.example');
+  await ws1.locator('#vault-art77-neq').fill('1234567890');
+  await ws1.locator('#vault-art77-accept-btn').click();
+  await ws1.waitForFunction(() => /Cochez/i.test(document.getElementById('vault-art77-message')?.textContent ?? ''));
+  await ws1.locator('#vault-art77-ack').check();
+  await ws1.locator('#vault-art77-accept-btn').click();
+  await ws1.waitForFunction(() => /accepté/i.test(document.getElementById('vault-art77-message')?.textContent ?? ''));
+  await ws1.locator('#vault-art77-print-btn').waitFor({ state: 'visible' });
+  await ws1.locator('#vault-art77-export-json').waitFor({ state: 'visible' });
+  await ws1.locator('#vault-art77-revoke-btn').waitFor({ state: 'visible' });
+  await ws1.locator('button[data-settings-tab="ai"]').click();
+  await ws1.waitForFunction(() => /Dre Jeanne Bélanger/.test(document.getElementById('ai-art77-status-text')?.textContent ?? ''));
+  await ws1.locator('#ai-art77-print-shortcut').waitFor({ state: 'visible' });
+
   // Rendered contrast & focus ring check on tabbed Settings in light and dark mode.
   const lightSettingsContrast = await auditRenderedContrast(ws1);
   assert.deepEqual(lightSettingsContrast.failures, [], `light settings contrast: ${JSON.stringify(lightSettingsContrast.failures)}`);

@@ -8744,6 +8744,68 @@ button.settings-tab:focus-visible {
   background: var(--ps-blue-050);
   color: var(--ps-body);
 }
+.ai-art77-status-box[hidden],
+.vault-create-art77-opt [hidden] {
+  display: none;
+}
+.ai-art77-status-box {
+  margin: 0.5rem 0 0.85rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.ai-art77-status-box.is-accepted {
+  border-color: color-mix(in srgb, var(--ps-teal-600) 45%, var(--ps-line));
+  background: var(--ps-teal-050);
+}
+.vault-create-art77-opt {
+  margin: 0.65rem 0 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.art77-fingerprint {
+  overflow-wrap: anywhere;
+  color: var(--ps-body);
+}
+.art77-scope-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+}
+.art77-receipt-sheet {
+  text-align: left;
+  color: #111827;
+}
+.art77-receipt-sheet h1,
+.art77-receipt-sheet h2 {
+  color: #111827;
+  margin-bottom: 0.45rem;
+}
+.art77-receipt-meta {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  margin: 0.65rem 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.art77-receipt-clauses {
+  padding-left: 1.15rem;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
 .vault-primary-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

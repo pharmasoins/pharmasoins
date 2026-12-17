@@ -78,6 +78,19 @@ const ASSISTED_ANSWER_TEXT = {
 const EMAIL_BASIC = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TERMS_VERSION = '2026-12-04-v1';
 const TERMS_HASH = 'vault-terms-2026-12-04-v1';
+export const ART77_MANDATE_VERSION = '2026-12-16-v1';
+export const ART77_MANDATE_CANONICAL_TEXT = [
+  'PHARMASOINS — MANDAT ÉCRIT ET CONTRAT DE FOURNISSEUR (ART. 77 LRSSS / ART. 18.3 LOI 25)',
+  'Version : 2026-12-16-v1 | Portée : services hébergés facultatifs sur pharmasoins.ca (IA AWS Bedrock ca-central-1 ZDR mode=none, lien SMS QR non clinique, relais zéro-connaissance <= 24 h).',
+  '1. Exclusion auto-hébergement : aucun contrat bilatéral avec l’opérateur de pharmasoins.ca ne s’applique si la pharmacie auto-héberge le logiciel libre GNU GPLv3 ou opère 100 % hors ligne.',
+  '2. Finalités limitées et interdiction d’usage propre (art. 77 LRSSS) : traitement exclusif sur instruction de la pharmacie ; interdiction de réutilisation, conservation commerciale ou entraînement d’IA.',
+  '3. Sécurité et minimisation : TLS 1.2+ et chiffrement AES-256-GCM côté client ; inférence sans état AWS Bedrock (ZDR mode=none, journalisation désactivée, BAA HIPAA) après séparation locale des identifiants et pare-feu de sortie (la minimisation technique ne vaut pas anonymisation juridique).',
+  '4. Lieu d’hébergement et transfert hors Québec (art. 78 LRSSS / art. 17 Loi 25) : Montréal (ca-central-1) en mode strict ; tout profil ca.* avec bascule Calgary (ca-west-1) ou fournisseur hors Québec exige une EFVP documentée par la pharmacie.',
+  '5. Incidents et registres : avis sans délai (cible <= 24 h) en cas d’incident de confidentialité affectant l’infrastructure hébergée et soutien au registre art. 265 ; la pharmacie demeure responsable de ses propres EFVP (art. 106/78) et registres (art. 107/265).',
+  '6. Fin et destruction : résiliation en tout temps en cessant l’usage des services hébergés ; aucune base centrale de dossiers patients n’est conservée sur pharmasoins.ca.',
+  '7. Avertissements : Pharmasoins n’est pas certifié PST/TGV par Santé Québec (realPatientReady: false). L’IA fournit une aide purement documentaire ; le pharmacien conserve l’entière responsabilité clinique (Urgence : 911 | Info-Santé : 811).',
+].join('\n');
+export const ART77_MANDATE_SHA256 = '34cb5b57847cb23b93836c395c597b34813a56fee259183d0c05aa7254c51b2f';
 export const LEGACY_SUIVIS_SOURCE = 'reclamacie-suivis';
 const LEGACY_SUIVIS_MAX_BYTES = 5 * 1024 * 1024;
 const LEGACY_SUIVIS_MAX_ENTRIES = 5000;
@@ -1179,6 +1192,42 @@ function normalizeCommunicationEntry(raw) {
   };
 }
 
+function normalizeArt77Mandate(raw) {
+  if (!isObj(raw)) return null;
+  const status = raw.status === 'accepted' || raw.status === 'revoked' ? raw.status : '';
+  const rprpName = cleanStr(raw.rprpName, 160);
+  if (!status || !rprpName) return null;
+  const rawEmail = cleanStr(raw.rprpEmail, 254);
+  const rawNeq = cleanStr(raw.neq, 20).replace(/\s+/g, '');
+  const hasScopes = isObj(raw.scopes);
+  const scopes = hasScopes
+    ? {
+        hostedAi: Boolean(raw.scopes.hostedAi),
+        smsLink: Boolean(raw.scopes.smsLink),
+        zeroKnowledgeRelay: Boolean(raw.scopes.zeroKnowledgeRelay),
+      }
+    : { hostedAi: true, smsLink: false, zeroKnowledgeRelay: false };
+  return {
+    version: cleanStr(raw.version, 40) || ART77_MANDATE_VERSION,
+    sha256: cleanStr(raw.sha256, 80) || ART77_MANDATE_SHA256,
+    status,
+    pharmacyName: cleanStr(raw.pharmacyName, 160),
+    rprpName,
+    rprpTitle: cleanStr(raw.rprpTitle, 120),
+    rprpEmail: rawEmail && EMAIL_BASIC.test(rawEmail) ? rawEmail : '',
+    neq: /^\d{10}$/.test(rawNeq) ? rawNeq : cleanStr(raw.neq, 20),
+    scopes,
+    acceptedAt: cleanStr(raw.acceptedAt, 40) || null,
+    revokedAt: status === 'revoked' ? (cleanStr(raw.revokedAt, 40) || null) : null,
+    revokeReason: status === 'revoked' ? cleanStr(raw.revokeReason, 240) : '',
+    actorId: raw.actorId ? cleanStr(raw.actorId, 48) : null,
+    actorName: raw.actorName ? cleanStr(raw.actorName, 120) : null,
+    actorRole: raw.actorRole ? cleanStr(raw.actorRole, 32) : null,
+    actorLicense: raw.actorLicense ? cleanStr(raw.actorLicense, 40) : null,
+    deviceId: cleanStr(raw.deviceId, 48),
+  };
+}
+
 function escapeCsvCell(value) {
   let s = String(value ?? '');
   if (/^[=+\-@\t\r\n]/.test(s) || /^[\t\r\n ]+[=+\-@]/.test(s)) {
@@ -1274,7 +1323,7 @@ export class PharmacyVault {
       email: cleanStr(meta.pharmacy?.email, 254),
       applicantName: cleanStr(meta.pharmacy?.applicantName, 160),
     };
-    this.settings = { acceptedTermsHash: TERMS_HASH, callbacks: false };
+    this.settings = { acceptedTermsHash: TERMS_HASH, callbacks: false, art77Mandate: null };
     this.vaccination = createDefaultVaccinationState();
     this.tools = createDefaultToolsState();
     this.kiosk = clone(meta.kiosk ?? { enabled: false, mode: 'qr', pairingTokenHash: null, lanUrl: '', updatedAt: null });
@@ -1341,6 +1390,7 @@ export class PharmacyVault {
     compactThreshold,
     idleTimeoutMs,
     publicInboxClient = null,
+    art77Mandate = null,
     onStatus,
     onChange,
     onInboxReceived,
@@ -1358,6 +1408,12 @@ export class PharmacyVault {
       modules: resolved, deviceId, compactThreshold, idleTimeoutMs, publicInboxClient,
       onStatus, onChange, onInboxReceived, onLock, onMutation,
     });
+    if (isObj(art77Mandate) && cleanStr(art77Mandate.rprpName, 160)) {
+      await vault.acceptArt77Mandate({
+        ...art77Mandate,
+        pharmacyName: cleanStr(art77Mandate.pharmacyName, 160) || cleanStr(pharmacy?.name, 160),
+      });
+    }
     vault.setStatus('synced');
     return { vault, recoveryKey };
   }
@@ -1587,7 +1643,14 @@ export class PharmacyVault {
       this.meta.pharmacy = { ...this.meta.pharmacy, ...this.profile };
     }
     if (isObj(snap.openingHours)) this.openingHours = clone(snap.openingHours);
-    if (isObj(snap.settings)) this.settings = clone(snap.settings);
+    if (isObj(snap.settings)) {
+      this.settings = {
+        acceptedTermsHash: TERMS_HASH,
+        callbacks: false,
+        ...clone(snap.settings),
+        art77Mandate: normalizeArt77Mandate(snap.settings.art77Mandate),
+      };
+    }
     if (isObj(snap.kiosk)) this.kiosk = clone(snap.kiosk);
     this.vaccination = isObj(snap.vaccination)
       ? normalizeVaccSnapshot(snap.vaccination)
@@ -1786,6 +1849,10 @@ export class PharmacyVault {
       case 'settings.set': {
         if (typeof p.callbacks === 'boolean') this.settings.callbacks = p.callbacks;
         if (typeof p.acceptedTermsHash === 'string') this.settings.acceptedTermsHash = p.acceptedTermsHash;
+        break;
+      }
+      case 'mandate.art77': {
+        this.settings.art77Mandate = normalizeArt77Mandate(p.mandate);
         break;
       }
       case 'kiosk.set': {
@@ -3186,6 +3253,111 @@ export class PharmacyVault {
     return rows.join('\n');
   }
 
+  getArt77Mandate() {
+    const record = this.settings?.art77Mandate ? clone(this.settings.art77Mandate) : null;
+    const acceptedCurrent = Boolean(
+      record
+      && record.status === 'accepted'
+      && record.version === ART77_MANDATE_VERSION
+      && record.sha256 === ART77_MANDATE_SHA256,
+    );
+    return {
+      currentVersion: ART77_MANDATE_VERSION,
+      currentSha256: ART77_MANDATE_SHA256,
+      record,
+      acceptedCurrent,
+    };
+  }
+
+  async acceptArt77Mandate({
+    pharmacyName = '',
+    rprpName,
+    rprpTitle = '',
+    rprpEmail = '',
+    neq = '',
+    scopes,
+  } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const cleanRprp = cleanStr(rprpName, 160);
+    if (!cleanRprp) throw new Error('mandate-rprp-required');
+    const cleanEmail = cleanStr(rprpEmail, 254);
+    if (cleanEmail && !EMAIL_BASIC.test(cleanEmail)) throw new Error('mandate-email-invalid');
+    const rawNeq = cleanStr(neq, 20).replace(/\s+/g, '');
+    if (rawNeq && !/^\d{10}$/.test(rawNeq)) throw new Error('mandate-neq-invalid');
+    const cleanScopes = isObj(scopes)
+      ? {
+          hostedAi: Boolean(scopes.hostedAi),
+          smsLink: Boolean(scopes.smsLink),
+          zeroKnowledgeRelay: Boolean(scopes.zeroKnowledgeRelay),
+        }
+      : { hostedAi: true, smsLink: false, zeroKnowledgeRelay: false };
+    if (!cleanScopes.hostedAi && !cleanScopes.smsLink && !cleanScopes.zeroKnowledgeRelay) {
+      throw new Error('mandate-scope-required');
+    }
+    const actor = this.currentActorMeta();
+    const mandate = normalizeArt77Mandate({
+      version: ART77_MANDATE_VERSION,
+      sha256: ART77_MANDATE_SHA256,
+      status: 'accepted',
+      pharmacyName: cleanStr(pharmacyName, 160) || this.profile?.name || this.meta?.pharmacy?.name || '',
+      rprpName: cleanRprp,
+      rprpTitle: cleanStr(rprpTitle, 120) || 'Pharmacien propriétaire / RPRP',
+      rprpEmail: cleanEmail,
+      neq: rawNeq,
+      scopes: cleanScopes,
+      acceptedAt: new Date().toISOString(),
+      revokedAt: null,
+      revokeReason: '',
+      actorId: actor?.id ?? null,
+      actorName: actor?.name ?? null,
+      actorRole: actor?.role ?? null,
+      actorLicense: actor?.licenseNumber ?? null,
+      deviceId: this.deviceId,
+    });
+    await this.appendEvent('mandate.art77', mandate.version, { mandate });
+    return this.getArt77Mandate();
+  }
+
+  async revokeArt77Mandate({ reason = '' } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const prev = this.settings?.art77Mandate;
+    if (!prev) throw new Error('mandate-not-found');
+    const actor = this.currentActorMeta();
+    const mandate = normalizeArt77Mandate({
+      ...prev,
+      status: 'revoked',
+      revokedAt: new Date().toISOString(),
+      revokeReason: cleanStr(reason, 240) || 'Retrait manuel par la pharmacie',
+      actorId: actor?.id ?? prev.actorId ?? null,
+      actorName: actor?.name ?? prev.actorName ?? null,
+      actorRole: actor?.role ?? prev.actorRole ?? null,
+      actorLicense: actor?.licenseNumber ?? prev.actorLicense ?? null,
+      deviceId: this.deviceId,
+    });
+    await this.appendEvent('mandate.art77', mandate.version, { mandate });
+    return this.getArt77Mandate();
+  }
+
+  exportArt77MandateJson() {
+    const state = this.getArt77Mandate();
+    return JSON.stringify({
+      document: 'Mandat écrit et contrat de fournisseur — art. 77 LRSSS / art. 18.3 Loi 25',
+      contractUrl: 'https://pharmasoins.ca/contrat-art77',
+      currentVersion: state.currentVersion,
+      currentSha256: state.currentSha256,
+      acceptedCurrent: state.acceptedCurrent,
+      pharmacy: {
+        id: this.meta?.vaultId ?? null,
+        name: this.profile?.name || this.meta?.pharmacy?.name || '',
+        address: this.profile?.address || '',
+        phone: this.profile?.phone || '',
+        email: this.profile?.email || '',
+      },
+      record: state.record,
+      exportedAt: new Date().toISOString(),
+    }, null, 2);
+  }
+
   exportCommunicationsRegisterJson() {
     return JSON.stringify(this.communicationsLog.map(normalizeCommunicationEntry).filter(Boolean), null, 2);
   }
@@ -3234,6 +3406,111 @@ export class PharmacyVault {
       ].map(escapeCsvCell).join(','));
     }
     return rows.join('\n');
+  }
+
+  getArt77Mandate() {
+    const record = this.settings?.art77Mandate ? clone(this.settings.art77Mandate) : null;
+    const acceptedCurrent = Boolean(
+      record
+      && record.status === 'accepted'
+      && record.version === ART77_MANDATE_VERSION
+      && record.sha256 === ART77_MANDATE_SHA256,
+    );
+    return {
+      currentVersion: ART77_MANDATE_VERSION,
+      currentSha256: ART77_MANDATE_SHA256,
+      record,
+      acceptedCurrent,
+    };
+  }
+
+  async acceptArt77Mandate({
+    pharmacyName = '',
+    rprpName,
+    rprpTitle = '',
+    rprpEmail = '',
+    neq = '',
+    scopes,
+  } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const cleanRprp = cleanStr(rprpName, 160);
+    if (!cleanRprp) throw new Error('mandate-rprp-required');
+    const cleanEmail = cleanStr(rprpEmail, 254);
+    if (cleanEmail && !EMAIL_BASIC.test(cleanEmail)) throw new Error('mandate-email-invalid');
+    const rawNeq = cleanStr(neq, 20).replace(/\s+/g, '');
+    if (rawNeq && !/^\d{10}$/.test(rawNeq)) throw new Error('mandate-neq-invalid');
+    const cleanScopes = isObj(scopes)
+      ? {
+          hostedAi: Boolean(scopes.hostedAi),
+          smsLink: Boolean(scopes.smsLink),
+          zeroKnowledgeRelay: Boolean(scopes.zeroKnowledgeRelay),
+        }
+      : { hostedAi: true, smsLink: false, zeroKnowledgeRelay: false };
+    if (!cleanScopes.hostedAi && !cleanScopes.smsLink && !cleanScopes.zeroKnowledgeRelay) {
+      throw new Error('mandate-scope-required');
+    }
+    const actor = this.currentActorMeta();
+    const mandate = normalizeArt77Mandate({
+      version: ART77_MANDATE_VERSION,
+      sha256: ART77_MANDATE_SHA256,
+      status: 'accepted',
+      pharmacyName: cleanStr(pharmacyName, 160) || this.profile?.name || this.meta?.pharmacy?.name || '',
+      rprpName: cleanRprp,
+      rprpTitle: cleanStr(rprpTitle, 120) || 'Pharmacien propriétaire / RPRP',
+      rprpEmail: cleanEmail,
+      neq: rawNeq,
+      scopes: cleanScopes,
+      acceptedAt: new Date().toISOString(),
+      revokedAt: null,
+      revokeReason: '',
+      actorId: actor?.id ?? null,
+      actorName: actor?.name ?? null,
+      actorRole: actor?.role ?? null,
+      actorLicense: actor?.licenseNumber ?? null,
+      deviceId: this.deviceId,
+    });
+    await this.appendEvent('mandate.art77', mandate.version, { mandate });
+    return this.getArt77Mandate();
+  }
+
+  async revokeArt77Mandate({ reason = '' } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const prev = this.settings?.art77Mandate;
+    if (!prev) throw new Error('mandate-not-found');
+    const actor = this.currentActorMeta();
+    const mandate = normalizeArt77Mandate({
+      ...prev,
+      status: 'revoked',
+      revokedAt: new Date().toISOString(),
+      revokeReason: cleanStr(reason, 240) || 'Retrait manuel par la pharmacie',
+      actorId: actor?.id ?? prev.actorId ?? null,
+      actorName: actor?.name ?? prev.actorName ?? null,
+      actorRole: actor?.role ?? prev.actorRole ?? null,
+      actorLicense: actor?.licenseNumber ?? prev.actorLicense ?? null,
+      deviceId: this.deviceId,
+    });
+    await this.appendEvent('mandate.art77', mandate.version, { mandate });
+    return this.getArt77Mandate();
+  }
+
+  exportArt77MandateJson() {
+    const state = this.getArt77Mandate();
+    return JSON.stringify({
+      document: 'Mandat écrit et contrat de fournisseur — art. 77 LRSSS / art. 18.3 Loi 25',
+      contractUrl: 'https://pharmasoins.ca/contrat-art77',
+      currentVersion: state.currentVersion,
+      currentSha256: state.currentSha256,
+      acceptedCurrent: state.acceptedCurrent,
+      pharmacy: {
+        id: this.meta?.vaultId ?? null,
+        name: this.profile?.name || this.meta?.pharmacy?.name || '',
+        address: this.profile?.address || '',
+        phone: this.profile?.phone || '',
+        email: this.profile?.email || '',
+      },
+      record: state.record,
+      exportedAt: new Date().toISOString(),
+    }, null, 2);
   }
 
   /**

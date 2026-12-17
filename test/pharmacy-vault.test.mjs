@@ -14,7 +14,14 @@ import { standaloneDefinition } from '../clinical/consultation/handoff-definitio
 import { createSharedMemoryStore, MemoryVaultAdapter, LanVaultAdapter, PublicInboxClient, RemoteCloudAdapter, HybridMirrorAdapter } from '../site/vault-adapters.js';
 import { createMemoryRemoteVaultStore, handleRemoteVaultRequest, resetRemoteVaultMaintenanceClocks } from '../cloudflare/worker/remote-vault-core.mjs';
 import { resetPagesRateLimits } from '../cloudflare/worker/pages-guard.mjs';
-import { PharmacyVault, LEGACY_SUIVIS_SOURCE, parseLegacyReclamacieSuivis } from '../site/pharmacy-vault.js';
+import {
+  ART77_MANDATE_CANONICAL_TEXT,
+  ART77_MANDATE_SHA256,
+  ART77_MANDATE_VERSION,
+  LEGACY_SUIVIS_SOURCE,
+  PharmacyVault,
+  parseLegacyReclamacieSuivis,
+} from '../site/pharmacy-vault.js';
 import { buildPages, CSP, TABLEAU_CSP } from '../scripts/build-pages.mjs';
 import { startVaultServer } from '../scripts/pharmacy-vault-server.mjs';
 
@@ -4075,4 +4082,87 @@ test('4A: PharmacyVault preserves uncapped >1200 auditLog entries across snapsho
   assert.equal(vaultB.communicationsLog.length, 2);
   assert.equal(vaultB.staffRoster.length, 1);
   vaultB.lock('done');
+});
+
+test('Art. 77 clickwrap supplier mandate validates inputs, logs audit trail, persists across unlock/backup, and supports revocation', async () => {
+  const actualHash = crypto.createHash('sha256').update(ART77_MANDATE_CANONICAL_TEXT, 'utf8').digest('hex');
+  assert.equal(ART77_MANDATE_SHA256, actualHash);
+  assert.equal(ART77_MANDATE_VERSION, '2026-12-16-v1');
+
+  const store = createSharedMemoryStore();
+  const adapter = new MemoryVaultAdapter(store, 'Art77Test');
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+  const pass = 'passphrase-art77-2026';
+
+  const { vault } = await PharmacyVault.create({
+    adapter,
+    pharmacy: { name: 'Pharmacie Mandat Test', phone: '5145550111', address: '400 Rue Principale, Montréal, QC H2X 1Y4' },
+    passphrase: pass,
+    iterations: 310_000,
+    modules,
+    idleTimeoutMs: 0,
+  });
+
+  const initial = vault.getArt77Mandate();
+  assert.equal(initial.acceptedCurrent, false);
+  assert.equal(initial.record, null);
+
+  await assert.rejects(vault.acceptArt77Mandate({ rprpName: '' }), /mandate-rprp-required/);
+  await assert.rejects(vault.acceptArt77Mandate({ rprpName: 'Jean RPRP', rprpEmail: 'bad-email' }), /mandate-email-invalid/);
+  await assert.rejects(vault.acceptArt77Mandate({ rprpName: 'Jean RPRP', neq: '1234' }), /mandate-neq-invalid/);
+  await assert.rejects(
+    vault.acceptArt77Mandate({ rprpName: 'Jean RPRP', scopes: { hostedAi: false, smsLink: false, zeroKnowledgeRelay: false } }),
+    /mandate-scope-required/,
+  );
+
+  const staffMember = await vault.upsertStaffMember({ name: 'Dre Marie RPRP', role: 'pharmacist', licenseNumber: '198765' });
+  await vault.selectStaffMember(staffMember.id);
+  const accepted = await vault.acceptArt77Mandate({
+    rprpName: 'Dre Marie RPRP',
+    rprpTitle: 'Pharmacienne propriétaire',
+    rprpEmail: 'rprp@pharmacie.example',
+    neq: '1234 567 890',
+    scopes: { hostedAi: true, smsLink: true, zeroKnowledgeRelay: false },
+  });
+  assert.equal(accepted.acceptedCurrent, true);
+  assert.equal(accepted.record.version, ART77_MANDATE_VERSION);
+  assert.equal(accepted.record.sha256, ART77_MANDATE_SHA256);
+  assert.equal(accepted.record.neq, '1234567890');
+  assert.equal(accepted.record.actorName, 'Dre Marie RPRP');
+  assert.equal(vault.auditLog.some((e) => e.type === 'mandate.art77' && e.actorName === 'Dre Marie RPRP'), true);
+
+  const proof = JSON.parse(vault.exportArt77MandateJson());
+  assert.equal(proof.acceptedCurrent, true);
+  assert.equal(proof.contractUrl, 'https://pharmasoins.ca/contrat-art77');
+  assert.equal(proof.record.neq, '1234567890');
+
+  vault.lock('done');
+  const reopened = await PharmacyVault.unlock({ adapter, secret: pass, modules, idleTimeoutMs: 0 });
+  assert.equal(reopened.getArt77Mandate().acceptedCurrent, true);
+  assert.equal(reopened.getArt77Mandate().record.rprpName, 'Dre Marie RPRP');
+
+  const revoked = await reopened.revokeArt77Mandate({ reason: 'Passage auto-hébergé' });
+  assert.equal(revoked.acceptedCurrent, false);
+  assert.equal(revoked.record.status, 'revoked');
+  assert.equal(revoked.record.revokeReason, 'Passage auto-hébergé');
+  assert.ok(revoked.record.acceptedAt);
+  reopened.lock('done');
+
+  const storeOnboard = createSharedMemoryStore();
+  const { vault: onboardVault } = await PharmacyVault.create({
+    adapter: new MemoryVaultAdapter(storeOnboard, 'Art77Onboard'),
+    pharmacy: { name: 'Pharmacie Accueil', phone: '5145550112', address: '410 Rue Principale, Montréal, QC H2X 1Y4' },
+    passphrase: pass,
+    iterations: 310_000,
+    modules,
+    idleTimeoutMs: 0,
+    art77Mandate: {
+      rprpName: 'Marc Proprio RPRP',
+      scopes: { hostedAi: true, smsLink: false, zeroKnowledgeRelay: true },
+    },
+  });
+  assert.equal(onboardVault.getArt77Mandate().acceptedCurrent, true);
+  assert.equal(onboardVault.getArt77Mandate().record.rprpName, 'Marc Proprio RPRP');
+  assert.equal(onboardVault.auditLog.some((e) => e.type === 'mandate.art77'), true);
+  onboardVault.lock('done');
 });

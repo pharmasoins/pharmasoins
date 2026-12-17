@@ -36,7 +36,7 @@ test('the static build produces every public page and generated module', () => {
   for (const file of [
     'index.html', 'formulaire.html', 'intake.js', 'intake.css', 'date-input.js', 'connexion.html', 'staff-discovery.js',
     'inscription.html', 'register.js', 'invitation.html', 'invite-central.js', 'documents.html', 'llms.txt', 'manifest.webmanifest', 'pro-lightbox.js',
-    'demo-origin.html', 'demo-origin.css', 'remise.html', 'remise.js', 'consultation-handoff.js', 'don.html', 'don.js', 'commentaires.html', 'commentaires.js', 'site-lang.js', '_redirects',
+    'demo-origin.html', 'demo-origin.css', 'remise.html', 'remise.js', 'consultation-handoff.js', 'don.html', 'don.js', 'commentaires.html', 'commentaires.js', 'site-lang.js', 'contrat-art77.html', '_redirects',
     'robots.txt', 'sitemap.xml', '404.html', '_headers',
   ]) assert.ok(exists(file), file);
   const redirects = read('_redirects');
@@ -195,6 +195,7 @@ test('public pages canonicalize to clean URLs and carry complete metadata', () =
     'documents.html': 'https://pharmasoins.ca/documents',
     'faq.html': 'https://pharmasoins.ca/faq',
     'conditions.html': 'https://pharmasoins.ca/conditions',
+    'contrat-art77.html': 'https://pharmasoins.ca/contrat-art77',
     'don.html': 'https://pharmasoins.ca/don',
     'commentaires.html': 'https://pharmasoins.ca/commentaires',
     'formulaire.html': 'https://pharmasoins.ca/formulaire',
@@ -208,7 +209,7 @@ test('public pages canonicalize to clean URLs and carry complete metadata', () =
     const ogUrl = html.match(/<meta property="og:url" content="([^"]+)">/)?.[1];
     if (ogUrl) assert.equal(ogUrl, expected, `${file} og:url`);
   }
-  for (const file of ['conditions.html', 'commentaires.html', 'formulaire.html', 'connexion.html', 'inscription.html']) {
+  for (const file of ['conditions.html', 'contrat-art77.html', 'commentaires.html', 'formulaire.html', 'connexion.html', 'inscription.html']) {
     const description = read(file).match(/<meta name="description" content="([^"]+)">/)?.[1];
     assert.ok(description, `${file} description`);
     assert.ok(description.length >= 120 && description.length <= 160, `${file} description length ${description.length}`);
@@ -364,12 +365,12 @@ test('the CI workflow is least-privilege and runs the documented checks without 
 test('the public pages are copied byte-for-byte into the static build', () => {
   for (const file of [
     'formulaire.html', 'intake.js', 'patient.html', 'inscription.html', 'register.js',
-    'documents.html', 'faq.html', 'invitation.html', 'index.html', 'don.html', 'conditions.html',
+    'documents.html', 'faq.html', 'invitation.html', 'index.html', 'don.html', 'conditions.html', 'contrat-art77.html',
   ]) {
     assert.equal(read(file), fs.readFileSync(new URL(`../site/${file}`, import.meta.url), 'utf8'), file);
   }
   // Cloudflare must receive the email_off markers untouched so it leaves the addresses alone.
-  for (const file of ['index.html', 'documents.html', 'don.html', 'conditions.html']) {
+  for (const file of ['index.html', 'documents.html', 'don.html', 'conditions.html', 'contrat-art77.html']) {
     assert.match(read(file), /<!--email_off-->[\s\S]*@pharmasoins\.ca[\s\S]*?<!--\/email_off-->/, file);
   }
 });

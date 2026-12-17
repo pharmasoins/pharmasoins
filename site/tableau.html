@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261216-bedrock1">
+  <link rel="stylesheet" href="/intake.css?v=20261216-art77">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -147,7 +147,14 @@
             <div class="field"><label for="vault-create-confirm">Confirmer le mot de passe *</label><input id="vault-create-confirm" type="password" autocomplete="new-password" minlength="12"></div>
           </div>
           <div id="vault-create-law25-notice" class="note small">
-            <strong>Avant d’utiliser avec de vrais patients (Loi 25 / LRSSS) :</strong> consultez la fiche <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer">À remplir avant d’utiliser Pharmasoins</a>, l’<a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer">inventaire EFVP fournisseurs</a> et le <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer">guide des incidents</a>.
+            <strong>Avant d’utiliser avec de vrais patients (Loi 25 / LRSSS) :</strong> consultez le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">mandat écrit fournisseur (art. 77)</a>, la fiche <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer">À remplir avant d’utiliser Pharmasoins</a>, l’<a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer">inventaire EFVP fournisseurs</a> et le <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer">guide des incidents</a>.
+          </div>
+          <div class="vault-create-art77-opt">
+            <label class="inline-check small"><input type="checkbox" id="vault-create-art77-accept"> <span id="vault-create-art77-label">Accepter maintenant le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">mandat écrit art. 77 LRSSS / art. 18.3 Loi 25 (v. 2026-12-16-v1)</a> pour les services hébergés facultatifs de pharmasoins.ca (IA Bedrock Montréal, lien SMS QR, relais ≤ 24 h). Inutile si vous auto-hébergez.</span></label>
+            <div id="vault-create-art77-rprp-wrap" class="field" hidden>
+              <label for="vault-create-rprp-name">Nom et titre du RPRP / pharmacien signataire *</label>
+              <input id="vault-create-rprp-name" type="text" maxlength="160" placeholder="ex. Dre Marie Tremblay, pharmacienne propriétaire (RPRP)">
+            </div>
           </div>
           <div class="actions"><button type="submit" id="vault-create-submit" class="primary">Créer et ouvrir le tableau de bord</button></div>
         </form>
@@ -1740,6 +1747,13 @@
               </div>
 
               <p id="ai-efvp-note" class="hint small ai-efvp-note">Loi 25 / LRSSS : Pharmasoins ne se déclare pas certifié Loi 25 ni LRSSS ; chaque pharmacie demeure responsable de sa propre EFVP et des ententes avec ses fournisseurs. Note: Pharmasoins does not claim Law 25 or LRSSS certification; pharmacies remain responsible for their own privacy impact assessment (EFVP) and vendor agreements.</p>
+              <div id="ai-art77-status-box" class="ai-art77-status-box" hidden>
+                <p id="ai-art77-status-text" class="small">Mandat écrit de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25) : non encore accepté dans cet espace.</p>
+                <div class="actions">
+                  <button type="button" id="ai-art77-manage-btn" class="secondary compact-btn">Accepter ou gérer le mandat art. 77</button>
+                  <button type="button" id="ai-art77-print-shortcut" class="secondary compact-btn" hidden>Imprimer l’attestation signée</button>
+                </div>
+              </div>
 
               <div class="actions settings-card-actions">
                 <button type="button" id="ai-test-btn" class="secondary">Tester le moteur</button>
@@ -2038,6 +2052,37 @@
                       <button type="button" id="vault-staff-switch-btn" class="secondary compact-btn">Changer d’utilisateur actif</button>
                     </div>
                     <p id="vault-staff-status" class="status small" role="status" aria-live="polite"></p>
+                  </div>
+                </details>
+
+                <details id="vault-art77-mandate-details" class="settings-accordion">
+                  <summary class="settings-accordion-summary">
+                    <span class="settings-accordion-title">Mandat écrit de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25)</span>
+                    <span class="settings-accordion-hint">Acceptation électronique 1 clic et attestation imprimable pour les services hébergés</span>
+                  </summary>
+                  <div class="settings-accordion-body">
+                    <p id="vault-art77-status-summary" class="small muted">Statut : Non accepté dans ce dossier. Facultatif si vous auto-hébergez le logiciel ou travaillez 100 % hors ligne.</p>
+                    <p class="small art77-fingerprint">Contrat canonique : <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Mandat art. 77 — v. <code>2026-12-16-v1</code></a> · Empreinte SHA-256 : <code>34cb5b57847cb23b93836c395c597b34813a56fee259183d0c05aa7254c51b2f</code></p>
+                    <div class="two-columns">
+                      <label class="field"><span>Nom du RPRP / pharmacien signataire *</span><input id="vault-art77-rprp-name" type="text" maxlength="160" placeholder="ex. Dre Marie Tremblay"></label>
+                      <label class="field"><span>Titre / fonction</span><input id="vault-art77-rprp-title" type="text" maxlength="120" value="Pharmacien propriétaire / RPRP"></label>
+                      <label class="field"><span>Courriel du RPRP (optionnel)</span><input id="vault-art77-rprp-email" type="email" maxlength="254" placeholder="rprp@pharmacie.example"></label>
+                      <label class="field"><span>NEQ de la pharmacie (10 chiffres, optionnel)</span><input id="vault-art77-neq" type="text" inputmode="numeric" maxlength="14" placeholder="ex. 1234567890"></label>
+                    </div>
+                    <fieldset class="field art77-scope-row">
+                      <legend>Services hébergés couverts sur pharmasoins.ca</legend>
+                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-ai" checked> <span>IA gérée AWS Bedrock Canada (<code>ca-central-1</code> ZDR <code>mode=none</code>)</span></label>
+                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-sms" checked> <span>Lien SMS QR générique non clinique</span></label>
+                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-relay" checked> <span>Relais éphémère zéro-connaissance ≤ 24 h / miroir chiffré facultatif</span></label>
+                    </fieldset>
+                    <p><label class="inline-check small"><input type="checkbox" id="vault-art77-ack"> <span>Au nom de la pharmacie, je confirme être autorisé(e) à accepter le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">mandat écrit (v. 2026-12-16-v1)</a> pour les services hébergés cochés ci-dessus et comprendre qu’il ne remplace pas l’EFVP (art. 106/78) ni les registres (art. 107/265) de la pharmacie.</span></label></p>
+                    <div class="actions">
+                      <button type="button" id="vault-art77-accept-btn" class="primary compact-btn">Accepter et signer électroniquement</button>
+                      <button type="button" id="vault-art77-print-btn" class="secondary compact-btn" hidden>Imprimer l’attestation (PDF)</button>
+                      <button type="button" id="vault-art77-export-json" class="secondary compact-btn" hidden>Exporter preuve (JSON)</button>
+                      <button type="button" id="vault-art77-revoke-btn" class="ghost compact-btn" hidden>Révoquer le mandat</button>
+                    </div>
+                    <p id="vault-art77-message" class="status small" role="status" aria-live="polite"></p>
                   </div>
                 </details>
 
@@ -2941,7 +2986,7 @@
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261216-bedrock1"></script>
-  <script type="module" src="/site-lang.js?v=20261216-bedrock1"></script>
+  <script type="module" src="/tableau.js?v=20261216-art77"></script>
+  <script type="module" src="/site-lang.js?v=20261216-art77"></script>
 </body>
 </html>

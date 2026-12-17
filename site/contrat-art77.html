@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
+  <meta name="theme-color" content="#f6f9fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Mandat écrit de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25) pour les services hébergés facultatifs de Pharmasoins.ca : clauses, empreinte et attestation.">
+  <link rel="canonical" href="https://pharmasoins.ca/contrat-art77">
+  <title>Mandat écrit de fournisseur (art. 77 LRSSS / Loi 25) — Pharmasoins</title>
+  <link rel="stylesheet" href="/intake.css?v=20261216-art77">
+  <script src="/theme.js?v=20261216-art77"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="top">
+    <a class="brand" href="/">Pharmasoins</a>
+    <nav class="lang" aria-label="Navigation">
+      <a href="/documents.html">Documents</a>
+      <a href="/tableau">Tableau de bord</a>
+      <a href="/conditions.html">Conditions</a><button type="button" id="site-lang-toggle" class="site-lang-toggle" aria-label="Switch to English" title="Switch to English" aria-pressed="false"><span data-lang-opt="fr" class="is-active">FR</span><span class="site-lang-sep" aria-hidden="true">/</span><span data-lang-opt="en">EN</span></button><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Passer au mode sombre" title="Passer au mode sombre" aria-pressed="false" data-label-dark="Passer au mode sombre" data-label-light="Passer au mode clair"><svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+    </nav>
+  </header>
+  <main id="main" class="wrap">
+    <h1 id="art77-title" tabindex="-1">Mandat écrit et contrat de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25)</h1>
+    <p class="note">
+      <strong>Version canonique : <code id="art77-version">2026-12-16-v1</code></strong> ·
+      <strong>Statut : Active (acceptation électronique horodatée dans <a href="/tableau">Paramètres</a>)</strong><br>
+      <strong>Empreinte SHA-256 :</strong> <code id="art77-sha256">34cb5b57847cb23b93836c395c597b34813a56fee259183d0c05aa7254c51b2f</code><br>
+      <strong>Opérateur (Fournisseur de l’instance hébergée) :</strong> Mainteneur du projet libre Pharmasoins · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off-->
+    </p>
+
+    <div class="actions">
+      <a class="button primary" href="/tableau">Accepter et imprimer mon attestation signée</a>
+      <a class="button secondary" href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/contrat-art77-modele.md" target="_blank" rel="noopener noreferrer">Voir le modèle Markdown (GitHub)</a>
+    </div>
+
+    <section aria-labelledby="art77-scope">
+      <h2 id="art77-scope">1. Portée exacte et exclusion de l’auto-hébergement</h2>
+      <p>Le présent contrat électronique constitue un mandat constaté par écrit au sens de l’article 77 de la <em>Loi sur les renseignements de santé et de services sociaux</em> (LRSSS, RLRQ, c. R-22.1), de l’article 18.3 de la <em>Loi sur la protection des renseignements personnels dans le secteur privé</em> (Loi 25) et de la <em>Loi concernant le cadre juridique des technologies de l’information</em> (LCCJTI).</p>
+      <p>Il lie la pharmacie utilisatrice (« l’Organisme / Pharmacie titulaire ») et l’opérateur de l’instance hébergée <code>pharmasoins.ca</code> (« le Fournisseur ») <strong>uniquement lorsque la pharmacie choisit d’utiliser les services hébergés facultatifs</strong> offerts par <code>pharmasoins.ca</code> :</p>
+      <ul>
+        <li><strong>Inférence IA gérée au Canada</strong> (routes <code>/api/ai/*</code> acheminées exclusivement vers AWS Bedrock dans la région choisie, Montréal <code>ca-central-1</code> en mode strict ou profils canadiens <code>ca.*</code>).</li>
+        <li><strong>Envoi SMS facultatif de lien générique</strong> (<code>/api/telnyx/*</code> — transmet uniquement le numéro du destinataire, le nom de la pharmacie et l’URL publique générique de l’affiche, sans donnée clinique).</li>
+        <li><strong>Relais éphémère zéro-connaissance (≤ 24 h) et miroir chiffré facultatif</strong> (conteneurs chiffrés côté client en AES-256-GCM sans aucune clé de déchiffrement côté serveur).</li>
+      </ul>
+      <p><strong>Exclusion expresse :</strong> lorsqu’une pharmacie déploie le code source ouvert (GNU GPLv3) sur sa propre infrastructure ou utilise Pharmasoins en mode 100 % hors ligne (dossier local partagé, codes QR <code>PSQ1:</code> / <code>PSV1:</code>, serveur IA local auto-hébergé), aucun service hébergé de <code>pharmasoins.ca</code> n’est appelé et aucun mandat bilatéral avec l’opérateur de <code>pharmasoins.ca</code> n’est requis.</p>
+    </section>
+
+    <section aria-labelledby="art77-purpose">
+      <h2 id="art77-purpose">2. Finalités limitées et interdiction d’usage propre (art. 77, par. 1 LRSSS)</h2>
+      <p>Le Fournisseur traite les renseignements transmis par les services hébergés <strong>uniquement</strong> pour exécuter la fonction technique demandée par la pharmacie et selon ses instructions écrites.</p>
+      <p><strong>Interdiction absolue d’utilisation secondaire :</strong> il est interdit au Fournisseur d’utiliser, de copier, de conserver à ses propres fins, de vendre, de profiler ou d’utiliser pour l’entraînement ou l’amélioration de modèles d’intelligence artificielle toute donnée transmise par la pharmacie.</p>
+    </section>
+
+    <section aria-labelledby="art77-security">
+      <h2 id="art77-security">3. Sécurité, chiffrement et minimisation technique</h2>
+      <ul>
+        <li>Chiffrement en transit (TLS 1.2+) et chiffrement côté client (AES-256-GCM) pour les dossiers et enveloppes QR dont les clés demeurent exclusivement sous contrôle de la pharmacie ou du patient.</li>
+        <li>Pour l’inférence IA gérée : exécution <strong>sans état</strong> sur AWS Bedrock avec rétention zéro vérifiée (<code>ZDR mode=none</code>), journalisation des invocations désactivée, entente <strong>AWS HIPAA BAA</strong> et aucun entraînement.</li>
+        <li>Avant tout appel IA externe, deux couches de minimisation technique retirent les identifiants directs (nom, NAM/RAMQ, date de naissance convertie en bande de 5 ans, téléphone, courriel, adresse). La pharmacie reconnaît que cette minimisation technique ne vaut pas anonymisation juridique et doit vérifier les champs de texte libre.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="art77-residency">
+      <h2 id="art77-residency">4. Résidence des données et communication hors Québec (art. 78 LRSSS / art. 17 Loi 25)</h2>
+      <p>La voie d’IA infonuagique gérée pointe vers <strong>AWS Bedrock Montréal (<code>ca-central-1</code>)</strong>. Lorsque le mode strict Montréal (<code>BEDROCK_STRICT_MONTREAL=true</code>) est actif sur le déploiement, les requêtes d’inférence ne quittent pas <code>ca-central-1</code> (Montréal, Québec).</p>
+      <p>Si l’opérateur ou la pharmacie utilise des profils d’inférence canadiens <code>ca.*</code> pouvant basculer vers <code>ca-west-1</code> (Calgary, Alberta) ou des sous-traitants américains (Cloudflare, Telnyx pour SMS opérationnels, service courriel transactionnel de reçu), la pharmacie conserve la responsabilité de documenter sa propre évaluation des facteurs relatifs à la vie privée (EFVP) hors Québec conformément à l’article 78 de la LRSSS et à l’article 17 de la Loi 25.</p>
+    </section>
+
+    <section aria-labelledby="art77-incidents">
+      <h2 id="art77-incidents">5. Avis d’incident de confidentialité et registres (art. 265 et suiv. LRSSS)</h2>
+      <p>Le Fournisseur avise la pharmacie sans délai (cible opérationnelle : ≤ 24 heures) par le canal de confidentialité déclaré s’il a des motifs de croire qu’un incident de confidentialité touche l’infrastructure hébergée, et fournit les faits techniques nécessaires à l’évaluation du préjudice sérieux et aux notifications (CAI / ministère / personnes touchées).</p>
+      <p>La pharmacie demeure seule responsable de la tenue et de la signature de sa propre <strong>EFVP (art. 106 et 78 LRSSS)</strong>, de son <strong>registre de gouvernance PST (art. 107 LRSSS)</strong> et de son <strong>registre des communications externes (art. 265 LRSSS)</strong> — des gabarits exportables sont intégrés directement dans le tableau de bord.</p>
+    </section>
+
+    <section aria-labelledby="art77-termination">
+      <h2 id="art77-termination">6. Durée, vérification, fin et destruction</h2>
+      <p>La pharmacie peut révoquer le présent mandat à tout moment depuis <strong>Paramètres → Dossier &amp; sauvegardes</strong> et cesser d’appeler les services hébergés. Comme <code>pharmasoins.ca</code> ne conserve aucune base centrale de dossiers patients, aucun dossier clinique en clair n’a à être restitué ni conservé côté plateforme.</p>
+    </section>
+
+    <section aria-labelledby="art77-warnings">
+      <h2 id="art77-warnings">7. Avertissements réglementaires et cliniques (PST/TGV et urgences)</h2>
+      <p><strong>Pharmasoins n’est pas certifié PST/TGV par Santé Québec</strong> (<code>realPatientReady: false</code>). L’assistance par intelligence artificielle produit uniquement une synthèse documentaire pour le pharmacien : aucun diagnostic, aucun triage clinique automatisé, aucun plan de traitement ni calcul posologique n’est émis, et le pharmacien conserve l’entière responsabilité clinique.</p>
+      <p><strong>En cas d’urgence médicale : appelez le 911. Pour toute situation non urgente, Info-Santé 811 demeure disponible en tout temps.</strong></p>
+    </section>
+
+    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/documents.html">Documents</a><a href="/faq.html">FAQ</a><a href="/documents.html#confidentialite">Confidentialité</a><a href="/conditions.html">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
+  </main>
+  <script type="module" src="/site-lang.js?v=20261216-art77"></script>
+</body>
+</html>

@@ -7750,9 +7750,70 @@ function openStaffSelectorDialog(preselectId = '') {
   }
 }
 
+function renderArt77MandateUi() {
+  const statusBox = $('ai-art77-status-box');
+  if (!activeVault || activeVault.locked || typeof activeVault.getArt77Mandate !== 'function') {
+    if (statusBox) statusBox.hidden = true;
+    return;
+  }
+  const state = activeVault.getArt77Mandate();
+  const record = state.record;
+  if (statusBox) {
+    statusBox.hidden = false;
+    statusBox.classList?.toggle?.('is-accepted', state.acceptedCurrent);
+  }
+  if ($('ai-art77-status-text')) {
+    if (state.acceptedCurrent && record) {
+      const dateStr = String(record.acceptedAt || '').slice(0, 10);
+      text('ai-art77-status-text', `Mandat écrit art. 77 (v. ${record.version}) accepté par ${record.rprpName} le ${dateStr}.`);
+    } else if (record?.status === 'revoked') {
+      const revDate = String(record.revokedAt || '').slice(0, 10);
+      text('ai-art77-status-text', `Mandat écrit art. 77 révoqué le ${revDate} (services hébergés pharmasoins.ca non couverts).`);
+    } else {
+      text('ai-art77-status-text', 'Mandat écrit de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25) : non encore accepté (requis uniquement pour les services hébergés de pharmasoins.ca).');
+    }
+  }
+  if ($('ai-art77-print-shortcut')) $('ai-art77-print-shortcut').hidden = !state.acceptedCurrent;
+
+  if ($('vault-art77-status-summary')) {
+    if (state.acceptedCurrent && record) {
+      const dateStr = String(record.acceptedAt || '').slice(0, 10);
+      const neqPart = record.neq ? ` · NEQ ${record.neq}` : '';
+      text('vault-art77-status-summary', `Accepté (v. ${record.version}) le ${dateStr} par ${record.rprpName}${record.rprpTitle ? ` (${record.rprpTitle})` : ''}${neqPart}.`);
+    } else if (record?.status === 'revoked') {
+      const revDate = String(record.revokedAt || '').slice(0, 10);
+      const accDate = String(record.acceptedAt || '').slice(0, 10);
+      text('vault-art77-status-summary', `Révoqué le ${revDate} (${record.revokeReason || 'révocation manuelle'}). Acceptation initiale du ${accDate} conservée au journal d’audit.`);
+    } else {
+      text('vault-art77-status-summary', 'Statut : Non accepté dans ce dossier. Facultatif si vous auto-hébergez le logiciel ou travaillez 100 % hors ligne.');
+    }
+  }
+
+  const details = $('vault-art77-mandate-details');
+  const editingInside = Boolean(details && document.activeElement && details.contains(document.activeElement));
+  if (record && !editingInside) {
+    if ($('vault-art77-rprp-name')) $('vault-art77-rprp-name').value = record.rprpName || '';
+    if ($('vault-art77-rprp-title')) $('vault-art77-rprp-title').value = record.rprpTitle || 'Pharmacien propriétaire / RPRP';
+    if ($('vault-art77-rprp-email')) $('vault-art77-rprp-email').value = record.rprpEmail || '';
+    if ($('vault-art77-neq')) $('vault-art77-neq').value = record.neq || '';
+    if ($('vault-art77-scope-ai')) $('vault-art77-scope-ai').checked = Boolean(record.scopes?.hostedAi);
+    if ($('vault-art77-scope-sms')) $('vault-art77-scope-sms').checked = Boolean(record.scopes?.smsLink);
+    if ($('vault-art77-scope-relay')) $('vault-art77-scope-relay').checked = Boolean(record.scopes?.zeroKnowledgeRelay);
+  }
+  if ($('vault-art77-print-btn')) $('vault-art77-print-btn').hidden = !record;
+  if ($('vault-art77-export-json')) $('vault-art77-export-json').hidden = !record;
+  if ($('vault-art77-revoke-btn')) $('vault-art77-revoke-btn').hidden = record?.status !== 'accepted';
+  if ($('vault-art77-accept-btn')) {
+    $('vault-art77-accept-btn').textContent = state.acceptedCurrent
+      ? 'Mettre à jour / renouveler l’acceptation'
+      : 'Accepter et signer électroniquement';
+  }
+}
+
 function renderVaultStaffAndAuditUi() {
   if (!activeVault || activeVault.locked) return;
   syncActiveStaffTopbar();
+  renderArt77MandateUi();
   const auditCount = Array.isArray(activeVault.auditLog) ? activeVault.auditLog.length : 0;
   const comms = Array.isArray(activeVault.communicationsLog) ? activeVault.communicationsLog : [];
   text('vault-audit-summary', `${auditCount} événement(s) tracé(s) dans le journal d’audit local.`);
@@ -9489,7 +9550,7 @@ async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
       import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261216-audit1'),
+      import('/pharmacy-vault.js?v=20261216-art77'),
       import('/relay/v1/qr.js'),
       import('/relay/v1/vault-crypto.js?v=20261214-vacc1'),
     ]);
@@ -9567,6 +9628,60 @@ function printRecoveryKeySheet(pharmacyName, recoveryKey) {
   const lead = el('p', 'patient-qr-sheet-desc', 'Conservez cette clé en lieu sûr. Elle permet de déchiffrer votre dossier et vos sauvegardes en dernier recours si le mot de passe d’équipe est oublié.');
   const code = el('p', 'patient-qr-sheet-pin recovery-code', recoveryKey);
   sheet.append(brand, title, lead, code);
+  host.dataset.qrPrintFormat = 'letter';
+  if (document.body?.dataset) document.body.dataset.qrPrintFormat = 'letter';
+  host.replaceChildren(sheet);
+  host.hidden = false;
+  document.body?.classList?.add('print-patient-qr');
+  const cleanup = () => {
+    globalThis.removeEventListener?.('afterprint', cleanup);
+    document.body?.classList?.remove('print-patient-qr');
+    host.hidden = true;
+    host.replaceChildren();
+  };
+  globalThis.addEventListener?.('afterprint', cleanup);
+  globalThis.setTimeout?.(cleanup, 60_000);
+  globalThis.print?.();
+}
+
+function printArt77MandateReceipt(vault) {
+  const state = vault?.getArt77Mandate?.();
+  const record = state?.record;
+  if (!record) return;
+  const host = $('patient-qr-print-sheet');
+  if (!host) {
+    globalThis.print?.();
+    return;
+  }
+  const sheet = el('article', 'patient-qr-sheet-card art77-receipt-sheet');
+  const brand = el('p', 'patient-qr-sheet-brand', 'Pharmasoins — Attestation de mandat écrit (art. 77 LRSSS / art. 18.3 Loi 25)');
+  const title = el('h1', 'patient-qr-sheet-title', record.pharmacyName || vault?.meta?.pharmacy?.name || 'Pharmacie');
+  const statusLine = record.status === 'revoked'
+    ? `Statut : RÉVOQUÉ le ${record.revokedAt || '—'} (acceptation initiale : ${record.acceptedAt || '—'})`
+    : `Statut : ACCEPTÉ électroniquement (LCCJTI) le ${record.acceptedAt || '—'}`;
+  const scopeLabels = [
+    record.scopes?.hostedAi ? 'IA AWS Bedrock Canada (ca-central-1, ZDR mode=none, BAA HIPAA)' : '',
+    record.scopes?.smsLink ? 'Lien SMS QR générique non clinique' : '',
+    record.scopes?.zeroKnowledgeRelay ? 'Relais zéro-connaissance <= 24 h / miroir chiffré facultatif' : '',
+  ].filter(Boolean);
+  const metaBox = el('div', 'art77-receipt-meta');
+  metaBox.append(
+    el('p', '', statusLine),
+    el('p', '', `Version canonique : ${record.version} · URL : https://pharmasoins.ca/contrat-art77`),
+    el('p', 'art77-fingerprint', `Empreinte SHA-256 : ${record.sha256}`),
+    el('p', '', `Signataire (RPRP / pharmacien) : ${record.rprpName}${record.rprpTitle ? ` — ${record.rprpTitle}` : ''}${record.rprpEmail ? ` (${record.rprpEmail})` : ''}`),
+    el('p', '', `NEQ : ${record.neq || 'Non précisé'} · Adresse : ${vault?.profile?.address || vault?.meta?.pharmacy?.address || '—'}`),
+    el('p', '', 'Fournisseur (services hébergés pharmasoins.ca) : Mainteneur du projet libre Pharmasoins · confidentialite@pharmasoins.ca'),
+    el('p', '', `Services hébergés couverts : ${scopeLabels.length ? scopeLabels.join(' ; ') : 'Aucun'}`),
+    el('p', '', `Traçabilité poste / intervenant : ${record.actorName ? `${record.actorName} (${record.actorRole || ''}${record.actorLicense ? ` · OPQ ${record.actorLicense}` : ''})` : 'Création initiale'} · appareil ${record.deviceId || vault?.deviceId || '—'}`),
+  );
+  const clausesHeading = el('h2', '', 'Clauses résumées applicables (v. ' + record.version + ')');
+  const clausesList = el('ol', 'art77-receipt-clauses');
+  const canonicalLines = String(vaultModules?.ART77_MANDATE_CANONICAL_TEXT || '').split('\n').slice(2);
+  for (const line of canonicalLines) {
+    clausesList.append(el('li', '', line.replace(/^\d+\.\s*/, '')));
+  }
+  sheet.append(brand, title, metaBox, clausesHeading, clausesList);
   host.dataset.qrPrintFormat = 'letter';
   if (document.body?.dataset) document.body.dataset.qrPrintFormat = 'letter';
   host.replaceChildren(sheet);
@@ -9865,6 +9980,12 @@ function clearSensitiveDashboardDom() {
   text('patient-dossier-title', 'Dossier patient');
   text('patient-dossier-meta', '');
   text('vault-settings-message', '');
+  text('vault-art77-message', '');
+  if ($('ai-art77-status-box')) $('ai-art77-status-box').hidden = true;
+  if ($('vault-art77-ack')) $('vault-art77-ack').checked = false;
+  for (const id of ['vault-art77-rprp-name', 'vault-art77-rprp-email', 'vault-art77-neq']) {
+    if ($(id)) $(id).value = '';
+  }
   if ($('vault-settings-recovery-box')) $('vault-settings-recovery-box').hidden = true;
   if ($('vault-settings-recovery-key')) $('vault-settings-recovery-key').textContent = '';
   if ($('vault-cloud-folder-warning')) $('vault-cloud-folder-warning').hidden = true;
@@ -10278,6 +10399,13 @@ async function initVaultGate() {
     for (const id of ['vault-create-mode-password', 'vault-create-mode-direct', 'vault-direct-open-ack']) {
       $(id)?.addEventListener('change', syncCreatePasswordFields);
     }
+    const syncCreateArt77Fields = () => {
+      const checked = Boolean($('vault-create-art77-accept')?.checked);
+      if ($('vault-create-art77-rprp-wrap')) $('vault-create-art77-rprp-wrap').hidden = !checked;
+      if ($('vault-create-rprp-name')) $('vault-create-rprp-name').required = checked;
+    };
+    syncCreateArt77Fields();
+    $('vault-create-art77-accept')?.addEventListener('change', syncCreateArt77Fields);
     globalThis.addEventListener?.('pharmasoins:langchange', syncCreatePasswordFields);
 
     $('vault-create-form')?.addEventListener('submit', async (event) => {
@@ -10290,7 +10418,17 @@ async function initVaultGate() {
       const usePw = accessMode === 'passphrase';
       const passphrase = usePw ? ($('vault-create-passphrase')?.value ?? '') : '';
       const confirm = usePw ? ($('vault-create-confirm')?.value ?? '') : '';
+      const acceptArt77 = Boolean($('vault-create-art77-accept')?.checked);
+      const art77RprpName = acceptArt77 ? ($('vault-create-rprp-name')?.value.trim() ?? '') : '';
       if (!name) return text('vault-gate-message', 'Le nom de la pharmacie est requis.');
+      if (acceptArt77 && !art77RprpName) {
+        return text(
+          'vault-gate-message',
+          dashLang() === 'en'
+            ? 'Enter the signing RPRP / pharmacist name to accept the supplier mandate.'
+            : 'Indiquez le nom du RPRP / pharmacien signataire pour accepter le mandat écrit.',
+        );
+      }
       if (!usePw && !$('vault-direct-open-ack')?.checked) {
         return text(
           'vault-gate-message',
@@ -10312,6 +10450,13 @@ async function initVaultGate() {
           acknowledgeDirectOpenRisk: !usePw,
           idleTimeoutMs: 0,
           publicInboxClient: createPublicInboxClient(mods),
+          art77Mandate: acceptArt77
+            ? {
+                pharmacyName: name,
+                rprpName: art77RprpName,
+                scopes: { hostedAi: true, smsLink: true, zeroKnowledgeRelay: true },
+              }
+            : null,
           onStatus: updateVaultSyncUi,
           onChange: handleVaultChange,
           onInboxReceived: handleVaultInboxReceived,
@@ -10330,6 +10475,9 @@ async function initVaultGate() {
         });
         if ($('vault-create-passphrase')) $('vault-create-passphrase').value = '';
         if ($('vault-create-confirm')) $('vault-create-confirm').value = '';
+        if ($('vault-create-art77-accept')) $('vault-create-art77-accept').checked = false;
+        if ($('vault-create-rprp-name')) $('vault-create-rprp-name').value = '';
+        syncCreateArt77Fields();
         if ($('vault-create-form')) $('vault-create-form').hidden = true;
         text('vault-gate-message', '');
         if (!usePw) {
@@ -12498,6 +12646,66 @@ function bindDashboardOnce() {
       text('vault-comm-status', 'Communication consignée au registre (art. 265 LRSSS).');
     } catch {
       text('vault-comm-status', 'Impossible d’enregistrer cette communication.');
+    }
+  });
+  onClick('ai-art77-manage-btn', () => {
+    setSettingsTab('storage');
+    const details = $('vault-art77-mandate-details');
+    if (details) {
+      details.open = true;
+      details.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    }
+  });
+  onClick('ai-art77-print-shortcut', () => {
+    if (activeVault) printArt77MandateReceipt(activeVault);
+  });
+  onClick('vault-art77-accept-btn', async () => {
+    if (!activeVault) return;
+    const rprpName = $('vault-art77-rprp-name')?.value?.trim() ?? '';
+    const rprpTitle = $('vault-art77-rprp-title')?.value?.trim() ?? '';
+    const rprpEmail = $('vault-art77-rprp-email')?.value?.trim() ?? '';
+    const neq = $('vault-art77-neq')?.value?.trim() ?? '';
+    const scopes = {
+      hostedAi: Boolean($('vault-art77-scope-ai')?.checked),
+      smsLink: Boolean($('vault-art77-scope-sms')?.checked),
+      zeroKnowledgeRelay: Boolean($('vault-art77-scope-relay')?.checked),
+    };
+    if (!$('vault-art77-ack')?.checked) {
+      return text('vault-art77-message', 'Cochez la confirmation d’autorité et de lecture du mandat avant de signer.');
+    }
+    try {
+      const updated = await activeVault.acceptArt77Mandate({ rprpName, rprpTitle, rprpEmail, neq, scopes });
+      if ($('vault-art77-ack')) $('vault-art77-ack').checked = false;
+      renderVaultStaffAndAuditUi();
+      text('vault-art77-message', `Mandat art. 77 (v. ${updated.currentVersion}) accepté et consigné au journal d’audit.`);
+    } catch (err) {
+      const msgMap = {
+        'mandate-rprp-required': 'Indiquez le nom du RPRP / pharmacien signataire.',
+        'mandate-email-invalid': 'Le courriel du RPRP saisi est invalide.',
+        'mandate-neq-invalid': 'Le NEQ doit contenir exactement 10 chiffres.',
+        'mandate-scope-required': 'Sélectionnez au moins un service hébergé couvert.',
+      };
+      text('vault-art77-message', msgMap[err?.message] || 'Impossible d’enregistrer l’acceptation du mandat.');
+    }
+  });
+  onClick('vault-art77-print-btn', () => {
+    if (activeVault) printArt77MandateReceipt(activeVault);
+  });
+  onClick('vault-art77-export-json', () => {
+    if (!activeVault) return;
+    const file = `pharmasoins-mandat-art77-${dayKey(new Date())}.json`;
+    downloadBackupFile(activeVault.exportArt77MandateJson(), file, 'application/json;charset=utf-8');
+    text('vault-art77-message', `Preuve JSON exportée (${file}).`);
+  });
+  onClick('vault-art77-revoke-btn', async () => {
+    if (!activeVault) return;
+    try {
+      await activeVault.revokeArt77Mandate({ reason: 'Révocation depuis Paramètres' });
+      if ($('vault-art77-ack')) $('vault-art77-ack').checked = false;
+      renderVaultStaffAndAuditUi();
+      text('vault-art77-message', 'Mandat révoqué — les archives antérieures demeurent au journal d’audit.');
+    } catch {
+      text('vault-art77-message', 'Impossible de révoquer ce mandat.');
     }
   });
   onClick('vault-settings-recovery-copy', () => {

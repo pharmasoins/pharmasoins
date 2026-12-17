@@ -941,9 +941,18 @@ function applyTableauPage(lang) {
     ['#settings-ai-section .settings-card-eyebrow', 'Engine & privacy'],
     ['#ai-primary-card .ai-route-eyebrow', 'Managed engine'],
     ['#ai-primary-details', 'AWS Bedrock · ca-central-1 (Montreal only) · Verified Zero Data Retention (mode=none), logging off, HIPAA BAA, zero training.'],
+    ['#ai-efvp-note', 'Law 25 / LRSSS: Pharmasoins does not claim Law 25 or LRSSS certification; pharmacies remain responsible for their own privacy impact assessment (EFVP) and vendor agreements. Note: Self-hosted pharmacies remain solely responsible for their local environment.'],
+    ['#ai-art77-manage-btn', 'Accept or manage s. 77 mandate'],
+    ['#ai-art77-print-shortcut', 'Print signed certificate'],
     ['#vault-storage-section .settings-card-eyebrow', 'Local storage'],
     ['.vault-subcard-sync h4', 'Sync & shared folder'],
     ['.vault-quick-export-card h4', 'Quick backup'],
+    ['#vault-art77-mandate-details .settings-accordion-title', 'Written supplier mandate (s. 77 LRSSS / s. 18.3 Law 25)'],
+    ['#vault-art77-mandate-details .settings-accordion-hint', 'One-click electronic acceptance and printable certificate for hosted services'],
+    ['#vault-art77-accept-btn', 'Accept and sign electronically'],
+    ['#vault-art77-print-btn', 'Print certificate (PDF)'],
+    ['#vault-art77-export-json', 'Export proof (JSON)'],
+    ['#vault-art77-revoke-btn', 'Revoke mandate'],
     ['#vault-autobackup-details .settings-accordion-title', 'Automatic backups & checkpoints'],
     ['#vault-autobackup-details .settings-accordion-hint', 'Backup folder, frequency, retention, and reminder'],
     ['#vault-export-passphrase-details .settings-accordion-title', 'Export with separate passphrase'],
@@ -1088,7 +1097,9 @@ function applyTableauPage(lang) {
     const ext = (href, label) => Object.assign(makeLink(href, label), { target: '_blank', rel: 'noopener noreferrer' });
     return [
       lead,
-      document.createTextNode(' review '),
+      document.createTextNode(' review the '),
+      ext('/contrat-art77.html', 'written supplier mandate (s. 77)'),
+      document.createTextNode(', '),
       ext('https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md', 'Before using Pharmasoins'),
       document.createTextNode(', the '),
       ext('https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md', 'vendor EFVP inventory'),
@@ -1097,6 +1108,18 @@ function applyTableauPage(lang) {
       document.createTextNode('.'),
     ];
   }, lang);
+  setRichNodes(byId('vault-create-art77-label'), () => {
+    const ext = Object.assign(makeLink('/contrat-art77.html', 'written s. 77 LRSSS / s. 18.3 Law 25 mandate (v. 2026-12-16-v1)'), {
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    });
+    return [
+      document.createTextNode('Accept now the '),
+      ext,
+      document.createTextNode(' for optional pharmasoins.ca hosted services (Bedrock Montreal AI, SMS QR link, <= 24 h relay). Not needed if self-hosted.'),
+    ];
+  }, lang);
+  setText(qs('label[for="vault-create-rprp-name"]'), 'Signing RPRP / pharmacist name and title *', lang);
 
   setSelectOptions(byId('filter-status'), c.filterStatus, lang);
   setSelectOptions(byId('filter-approach'), c.filterApproach, lang);
