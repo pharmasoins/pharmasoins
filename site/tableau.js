@@ -2848,6 +2848,7 @@ function renderCaseWorkflow(reply) {
     followUpBadge.textContent = auto.follow_up ? (noFu ? '✓ Aucun suivi' : '✓ Planifié') : '';
     followUpBadge.hidden = !auto.follow_up;
   }
+  syncCaseCompleteButton(reply);
 }
 
 function renderCaseNotes(notes = []) {
@@ -5212,7 +5213,7 @@ async function addCaseFollowUp() {
   if ($('case-fu-note')) $('case-fu-note').value = '';
   await loadFollowUps();
   const id = selected;
-  await openCase(id);
+  await openCase(id, { preserveScroll: true });
   text('case-fu-message', 'Suivi planifié.');
   askCompleteConsultation();
 }
@@ -6133,6 +6134,23 @@ function syncCaseRefuseButton() {
   button.hidden = !selected || !selectedCase || selectedCase.status === 'refused';
 }
 
+function syncCaseCompleteButton(reply = selectedCase) {
+  const bar = $('case-complete-bar');
+  const button = $('case-complete-btn');
+  if (!bar || !button) return;
+  const en = isDashEn();
+  button.textContent = en ? 'Complete consultation' : 'Terminer la consultation';
+  const ready = Boolean(
+    selected
+    && reply
+    && !TERMINAL_CASE_STATUSES.has(reply.status)
+    && ((reply.followUps ?? []).some((f) => f.status !== 'cancelled')
+      || reply.clinical?.noFollowUpRequired === true
+      || reply.workflowSteps?.follow_up === true),
+  );
+  bar.hidden = !ready;
+}
+
 function setCaseDetailMinimized(minimized) {
   const detail = $('case-detail');
   const identity = $('case-detail-identity');
@@ -6419,13 +6437,16 @@ async function closeCaseDetail() {
   listCases();
 }
 
-async function openCase(id) {
+async function openCase(id, { preserveScroll = false } = {}) {
   if (isStaffSelectionMandatory()) {
     openStaffSelectorDialog();
     return;
   }
   const openSeq = ++caseOpenSeq;
   const switchingCase = selected !== id;
+  const keepView = Boolean(preserveScroll && !switchingCase);
+  const prevWinY = keepView ? (globalThis.scrollY ?? 0) : 0;
+  const prevDetailTop = keepView ? ($('case-detail')?.scrollTop ?? 0) : 0;
   stopCaseTimer();
   abortActiveCaseRequests();
   if (selected && selected !== id) {
@@ -6438,20 +6459,24 @@ async function openCase(id) {
     selectedCase = null;
     selectedCaseDefinition = null;
   }
-  resetCaseAiAndTransientUi({ clearCaptures: switchingCase });
+  if (!keepView) resetCaseAiAndTransientUi({ clearCaptures: switchingCase });
   activeCaseAbortController = typeof globalThis.AbortController === 'function'
     ? new globalThis.AbortController()
     : null;
-  techCompDraft = {};
-  techExpandedDetail.clear();
+  if (!keepView) {
+    techCompDraft = {};
+    techExpandedDetail.clear();
+  }
   labsDirty = false;
   techCompDirty = false;
   bioDirty = false;
   if (labSaveTimer) { globalThis.clearTimeout?.(labSaveTimer); labSaveTimer = null; }
   if (techCompTimer) { globalThis.clearTimeout?.(techCompTimer); techCompTimer = null; }
   if (bioSaveTimer) { globalThis.clearTimeout?.(bioSaveTimer); bioSaveTimer = null; }
-  if ($('case-detail')) $('case-detail').hidden = true;
-  $('case-answers')?.replaceChildren();
+  if (!keepView) {
+    if ($('case-detail')) $('case-detail').hidden = true;
+    $('case-answers')?.replaceChildren();
+  }
   const reply = await api('pharmacy-case', { id });
   if (selected !== id || openSeq !== caseOpenSeq) return;
   if (!reply.ok) {
@@ -6460,6 +6485,7 @@ async function openCase(id) {
     selectedCaseDefinition = null;
     resetCaseAiAndTransientUi({ clearCaptures: true });
     syncCaseRefuseButton();
+    syncCaseCompleteButton(null);
     stopCaseTimer();
     if ($('new-dossier-validate-btn')) $('new-dossier-validate-btn').hidden = true;
     if ($('case-detail')) $('case-detail').hidden = true;
@@ -6480,7 +6506,7 @@ async function openCase(id) {
     $('new-dossier-validate-btn').hidden = caseCategory(reply) !== 'nouveau-dossier';
   }
   startCaseTimer(reply);
-  pendingAiFollowUpItems = [];
+  if (!keepView) pendingAiFollowUpItems = [];
   let definition = details.definition;
   let lang = dashLang();
   if (lang !== configLang) {
@@ -6521,8 +6547,8 @@ async function openCase(id) {
   syncTechBiometricsDetails(reply);
   renderTechComplements(reply);
   renderTechValidationAlerts(reply);
-  syncTechComplementsDetails(reply, { syncOpen: true });
-  setCollecteTab('general');
+  syncTechComplementsDetails(reply, { syncOpen: !keepView });
+  if (!keepView) setCollecteTab('general');
   text('tech-complements-status', '');
   if ($('tech-initials')) $('tech-initials').value = clinical.techInitials ?? '';
   setVitalKind('blood-pressure');
@@ -6530,7 +6556,7 @@ async function openCase(id) {
   if ($('vital-date') && !$('vital-date').value) $('vital-date').value = today;
   if ($('lab-date')) $('lab-date').value = today;
   if ($('lab-search')) $('lab-search').value = '';
-  activeLabPanel = null;
+  if (!keepView) activeLabPanel = null;
   if ($('case-fu-missing-alert')) $('case-fu-missing-alert').hidden = true;
   markTableauFieldInvalid($('case-fu-date'), false);
   setLabSaveStatus('', '');
@@ -6562,30 +6588,40 @@ async function openCase(id) {
 
   // 3. Suivis + historique patient
   renderFollowUps(reply.followUps ?? []);
-  text('case-fu-message', '');
-  followupAiEditDirty = false;
-  if ($('followup-ai-box')) $('followup-ai-box').hidden = false;
-  if ($('followup-ai-edit-wrap')) $('followup-ai-edit-wrap').hidden = true;
-  if ($('followup-ai-edit-input')) $('followup-ai-edit-input').value = '';
-  if ($('followup-ai-edit-btn')) $('followup-ai-edit-btn').setAttribute('aria-expanded', 'false');
-  if ($('followup-ai-apply-btn')) $('followup-ai-apply-btn').hidden = false;
-  text('followup-ai-rationale', 'La recommandation de suivi s’affichera après l’analyse clinique (ou cliquez sur ✎ pour saisir un suivi).');
+  if (!keepView) {
+    text('case-fu-message', '');
+    followupAiEditDirty = false;
+    if ($('followup-ai-box')) $('followup-ai-box').hidden = false;
+    if ($('followup-ai-edit-wrap')) $('followup-ai-edit-wrap').hidden = true;
+    if ($('followup-ai-edit-input')) $('followup-ai-edit-input').value = '';
+    if ($('followup-ai-edit-btn')) $('followup-ai-edit-btn').setAttribute('aria-expanded', 'false');
+    if ($('followup-ai-apply-btn')) $('followup-ai-apply-btn').hidden = false;
+    text('followup-ai-rationale', 'La recommandation de suivi s’affichera après l’analyse clinique (ou cliquez sur ✎ pour saisir un suivi).');
+  }
   renderPatientHistory(reply);
   renderMetricsPreview(reply);
 
   if ($('pharmacist-clarification')) $('pharmacist-clarification').value = clinical.pharmacistClarification ?? '';
   text('pharmacist-dictate-status', '');
 
-  for (const sid of ['section-patient-form', 'section-tech-intake', 'section-pharmacist-eval', 'section-followups']) {
-    setStageCollapsed(sid, false);
+  if (!keepView) {
+    for (const sid of ['section-patient-form', 'section-tech-intake', 'section-pharmacist-eval', 'section-followups']) {
+      setStageCollapsed(sid, false);
+    }
+  } else {
+    setStageCollapsed('section-followups', false);
   }
   if ($('case-detail')) {
     $('case-detail').hidden = false;
-    if (typeof $('case-detail').scrollTop === 'number') $('case-detail').scrollTop = 0;
+    if (typeof $('case-detail').scrollTop === 'number') {
+      $('case-detail').scrollTop = keepView ? prevDetailTop : 0;
+    }
   }
   $('cases-panel')?.classList?.add('has-open-case');
   listCases();
-  if (typeof globalThis.scrollTo === 'function') globalThis.scrollTo({ top: 0, behavior: 'auto' });
+  if (typeof globalThis.scrollTo === 'function') {
+    globalThis.scrollTo({ top: keepView ? prevWinY : 0, behavior: 'auto' });
+  }
 
   const isTerminal = TERMINAL_CASE_STATUSES.has(reply.status);
   const sourceLang = caseSourceLocale(reply);
@@ -6607,6 +6643,10 @@ async function openCase(id) {
     text('ai-panel-status', 'En attente de validation Tech / ATP — la suggestion clinique se générera automatiquement à la confirmation (ou cliquez sur « Régénérer »).');
   } else {
     text('ai-panel-status', 'Dossier terminé — cliquez sur « Actualiser IA » si besoin.');
+  }
+  if (keepView) {
+    if ($('case-detail') && typeof $('case-detail').scrollTop === 'number') $('case-detail').scrollTop = prevDetailTop;
+    if (typeof globalThis.scrollTo === 'function') globalThis.scrollTo({ top: prevWinY, behavior: 'auto' });
   }
 }
 
@@ -10171,7 +10211,7 @@ function clearSensitiveDashboardDom() {
   text('case-detail-title', '');
   caseOpenSeq += 1;
   resetCaseAiAndTransientUi({ clearCaptures: false });
-  for (const id of ['ai-decision-card', 'ai-references-card', 'ai-claimability-box', 'assisted-ai-wrap', 'patient-dossier-drawer']) {
+  for (const id of ['ai-decision-card', 'ai-references-card', 'ai-claimability-box', 'assisted-ai-wrap', 'patient-dossier-drawer', 'case-complete-bar']) {
     if ($(id)) $(id).hidden = true;
   }
   for (const id of [
@@ -13491,6 +13531,9 @@ function bindDashboardOnce() {
       askCompleteConsultation();
     }
   });
+  onClick('case-complete-btn', () => {
+    void completeSelectedConsultation();
+  });
   $('complete-confirm-ok')?.addEventListener('click', () => void completeSelectedConsultation());
   $('complete-confirm-keep')?.addEventListener('click', () => showModal($('complete-confirm-dialog'), false));
   onClick('copy-local-btn', () => {
@@ -13748,7 +13791,7 @@ function bindDashboardOnce() {
         text('eval-message', takeAiFailureMessage('Impossible de générer l’ébauche IA.'));
       }
     } finally {
-      if (openSeq === caseOpenSeq && btn) btn.disabled = false;
+      if (btn && (!selected || selected === caseId)) btn.disabled = false;
     }
   });
   $('intervention-ai-draft-btn')?.addEventListener('click', async () => {
@@ -13795,7 +13838,7 @@ function bindDashboardOnce() {
         text('intervention-message', takeAiFailureMessage('Impossible de générer le résumé patient.'));
       }
     } finally {
-      if (openSeq === caseOpenSeq && btn) btn.disabled = false;
+      if (btn && (!selected || selected === caseId)) btn.disabled = false;
     }
   });
   $('followup-ai-edit-btn')?.addEventListener('click', () => {
@@ -13852,7 +13895,7 @@ function bindDashboardOnce() {
           followupAiEditDirty = false;
           await refreshAll();
           if (selected !== caseId || openSeq !== caseOpenSeq) return;
-          await openCase(caseId);
+          await openCase(caseId, { preserveScroll: true });
           if (selected !== caseId) return;
           renderFollowUpAiItems(items);
           if ($('followup-ai-box')) $('followup-ai-box').hidden = false;
@@ -13883,7 +13926,7 @@ function bindDashboardOnce() {
       followupAiEditDirty = false;
       await refreshAll();
       if (selected !== caseId || openSeq !== caseOpenSeq) return;
-      await openCase(caseId);
+      await openCase(caseId, { preserveScroll: true });
       if (selected !== caseId) return;
       renderFollowUpAiItems(items);
       if ($('followup-ai-box')) $('followup-ai-box').hidden = false;
@@ -13892,7 +13935,7 @@ function bindDashboardOnce() {
       text('case-fu-message', 'Suivi(s) enregistré(s) dans l’horaire.');
       result('Suivi(s) enregistré(s) dans l’horaire.', true);
     } finally {
-      if (openSeq === caseOpenSeq && btn) btn.disabled = false;
+      if (btn && (!selected || selected === caseId)) btn.disabled = false;
     }
   });
   $('case-fu-date')?.addEventListener('input', () => {

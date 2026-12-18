@@ -581,6 +581,8 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   inside(followUpAiBox, byId('followup-ai-edit-input'), '#followup-ai-edit-input inside #followup-ai-box');
   inside(followUpAiBox, byId('followup-ai-apply-btn'), '#followup-ai-apply-btn inside #followup-ai-box');
   inside(followUpAiBox, byId('no-followup-btn'), '#no-followup-btn inside #followup-ai-box');
+  inside(followUpSection, byId('case-complete-bar'), '#case-complete-bar inside #section-followups');
+  inside(byId('case-complete-bar'), byId('case-complete-btn'), '#case-complete-btn inside #case-complete-bar');
   assert.match(tableauHtml.slice(byId('followup-ai-apply-btn').innerStart, byId('followup-ai-apply-btn').innerEnd), /Planifier suivi \(IA\)/);
   inside(followUpSection, byId('case-fu-manual-details'), '#case-fu-manual-details inside #section-followups');
   assert.doesNotMatch(tableauHtml, /<details id="case-fu-manual-details"[^>]*\bopen\b/, '#case-fu-manual-details starts collapsed');
@@ -605,7 +607,7 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
     'case-detail-identity', 'case-urgent-toggle', 'case-elapsed-timer', 'new-dossier-validate-btn',
     'ai-default-template-select', 'ai-preview-btn', 'ai-preview-dialog', 'ai-brief-preview',
     'export-case-pdf-btn', 'case-print-sheet',
-    'followup-ai-box', 'followup-ai-edit-btn', 'followup-ai-edit-input', 'followup-ai-apply-btn', 'no-followup-btn',
+    'followup-ai-box', 'followup-ai-edit-btn', 'followup-ai-edit-input', 'followup-ai-apply-btn', 'no-followup-btn', 'case-complete-bar', 'case-complete-btn',
     'quick-ai-note', 'quick-ai-fill-btn', 'quick-ai-items',
     'stat-cases-open', 'stat-cases-done', 'stat-cases-urgent', 'stat-followups-count',
     'stat-avg-duration', 'stat-categories-breakdown', 'tech-collecte-tabs', 'patient-summary-sync-badge',

@@ -807,6 +807,7 @@ function applyTableauPage(lang) {
     ['section-followups-title', 'Follow-up'],
     ['followup-ai-apply-btn', 'Schedule follow-up (AI)'],
     ['no-followup-btn', 'No follow-up'],
+    ['case-complete-btn', 'Complete consultation'],
     ['case-fu-add', 'Schedule linked follow-up'],
     ['progress-title', 'Progress'],
     ['rail-toolbox-btn', 'Toolbox & references'],

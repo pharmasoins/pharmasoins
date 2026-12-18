@@ -11487,3 +11487,13 @@ body.consultation-dashboard .date-nav {
   align-items: center;
   gap: 0.4rem;
 }
+.case-complete-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.55rem 0 0.65rem;
+}
+.case-complete-bar[hidden] {
+  display: none;
+}

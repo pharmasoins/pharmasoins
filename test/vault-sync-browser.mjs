@@ -1087,6 +1087,7 @@ try {
   // Section 4 (Suivi): consolidated #followup-ai-box with collapsed ✎ edit box, 1-click Planifier suivi (IA),
   // Aucun suivi, and collapsed manual details.
   await ws1.locator('#followup-ai-box').waitFor({ state: 'visible' });
+  assert.equal(await ws1.locator('#case-complete-btn').isVisible(), false, 'complete button stays hidden before follow-up');
   assert.equal(await ws1.locator('#followup-ai-edit-wrap').isVisible(), false);
   assert.equal(await ws1.locator('#followup-ai-apply-btn').isVisible(), true);
   assert.equal(await ws1.locator('#case-fu-manual-details').evaluate((el) => el.open), false);
@@ -1094,9 +1095,15 @@ try {
   await ws1.locator('#followup-ai-edit-btn').click();
   await ws1.locator('#followup-ai-edit-wrap').waitFor({ state: 'visible' });
   await ws1.locator('#followup-ai-edit-input').fill('Contrôle fièvre dans 7 jours');
+  await ws1.locator('#followup-ai-apply-btn').scrollIntoViewIfNeeded();
+  const scrollBeforeAiFu = await ws1.evaluate(() => window.scrollY);
   await ws1.locator('#followup-ai-apply-btn').click();
   await ws1.waitForFunction(() => /Suivi\(s\) enregistré\(s\)/.test(document.getElementById('case-fu-message')?.textContent ?? ''));
   assert.equal(await ws1.locator('#followup-ai-edit-wrap').isVisible(), false);
+  const scrollAfterAiFu = await ws1.evaluate(() => window.scrollY);
+  assert.ok(scrollAfterAiFu > 100 && Math.abs(scrollAfterAiFu - scrollBeforeAiFu) <= 260,
+    `follow-up scheduling must preserve scroll position (before=${scrollBeforeAiFu}, after=${scrollAfterAiFu})`);
+  await ws1.locator('#case-complete-btn').waitFor({ state: 'visible' });
 
   // Manual follow-up inputs live in a collapsed details block; open it before using the date.
   if (!(await ws1.locator('#case-fu-manual-details').evaluate((el) => el.open))) {
@@ -1104,10 +1111,16 @@ try {
   }
   assert.equal(await ws1.locator('#case-fu-manual-details').evaluate((el) => el.open), true);
   await ws1.locator('#case-fu-date').fill('2026-12-20');
+  await ws1.locator('#case-fu-add').scrollIntoViewIfNeeded();
+  const scrollBeforeManualFu = await ws1.evaluate(() => window.scrollY);
   await ws1.locator('#case-fu-add').click();
   await ws1.locator('#complete-confirm-dialog[open]').waitFor();
   await ws1.locator('#complete-confirm-keep').click();
   await ws1.locator('#complete-confirm-dialog[open]').waitFor({ state: 'detached' });
+  const scrollAfterManualFu = await ws1.evaluate(() => window.scrollY);
+  assert.ok(scrollAfterManualFu > 100 && Math.abs(scrollAfterManualFu - scrollBeforeManualFu) <= 260,
+    `manual follow-up scheduling must preserve scroll position (before=${scrollBeforeManualFu}, after=${scrollAfterManualFu})`);
+  await ws1.locator('#case-complete-btn').waitFor({ state: 'visible' });
   await ws1.locator('#no-followup-btn').click();
   await ws1.locator('#complete-confirm-dialog[open]').waitFor();
   await ws1.locator('#complete-confirm-keep').click();
@@ -1202,12 +1215,15 @@ try {
   await ws1.locator('#case-detail').waitFor({ state: 'visible' });
   await ws2.waitForFunction(() => /Temporaire Effacée/.test(document.getElementById('case-list')?.textContent ?? ''));
 
-  // Completing a consultation stops the elapsed timer (data-stopped="true") and freezes its display.
-  await ws1.locator('#no-followup-btn').click();
-  await ws1.locator('#complete-confirm-dialog[open]').waitFor();
-  await ws1.locator('#complete-confirm-ok').click();
-  await ws1.locator('#complete-confirm-dialog[open]').waitFor({ state: 'detached' });
+  // Planning a follow-up reveals "Terminer la consultation", clicking it completes directly & stops the elapsed timer.
+  await ws1.locator('#followup-ai-edit-btn').click();
+  await ws1.locator('#followup-ai-edit-input').fill('Suivi symptômes dans 7 jours');
+  await ws1.locator('#followup-ai-apply-btn').click();
+  await ws1.waitForFunction(() => /Suivi\(s\) enregistré\(s\)/.test(document.getElementById('case-fu-message')?.textContent ?? ''));
+  await ws1.locator('#case-complete-btn').waitFor({ state: 'visible' });
+  await ws1.locator('#case-complete-btn').click();
   await ws1.waitForFunction(() => document.getElementById('case-elapsed-timer')?.dataset?.stopped === 'true');
+  assert.equal(await ws1.locator('#case-complete-btn').isVisible(), false, 'complete button hides once consultation is done');
   const stoppedTimer = await ws1.locator('#case-elapsed-timer').innerText();
   await ws1.waitForTimeout(1100);
   assert.equal(await ws1.locator('#case-elapsed-timer').innerText(), stoppedTimer, 'completed case timer stays frozen');

@@ -667,10 +667,18 @@ try {
   await staffPage.locator('#case-fu-manual-details summary').click();
   assert.equal(await staffPage.locator('#case-fu-manual-details').evaluate((el) => el.open), false);
 
-  // 1-click Planifier suivi (IA) schedules directly when recommendation is loaded.
+  // 1-click Planifier suivi (IA) schedules directly without jumping back to top, and reveals Terminer la consultation.
+  assert.equal(await staffPage.locator('#case-complete-btn').isVisible(), false, 'complete button stays hidden before follow-up');
+  await staffPage.locator('#followup-ai-apply-btn').scrollIntoViewIfNeeded();
+  const scrollBeforeFollowUp = await staffPage.evaluate(() => window.scrollY);
+  assert.ok(scrollBeforeFollowUp > 100, `expected scrolled viewport near follow-up section, got ${scrollBeforeFollowUp}`);
   await staffPage.locator('#followup-ai-apply-btn').click();
   await staffPage.waitForFunction(() => /Suivi\(s\) enregistré\(s\)/.test(document.getElementById('case-fu-message')?.textContent ?? ''));
   await staffPage.waitForFunction(() => (document.getElementById('case-followups-list')?.children?.length ?? 0) >= 1);
+  const scrollAfterFollowUp = await staffPage.evaluate(() => window.scrollY);
+  assert.ok(scrollAfterFollowUp > 100 && Math.abs(scrollAfterFollowUp - scrollBeforeFollowUp) <= 260,
+    `planning follow-up must preserve scroll position (before=${scrollBeforeFollowUp}, after=${scrollAfterFollowUp})`);
+  await staffPage.locator('#case-complete-btn').waitFor({ state: 'visible' });
 
   // Editing via ✎ (#followup-ai-edit-btn) -> typing in #followup-ai-edit-input -> #followup-ai-apply-btn schedules custom items cleanly.
   await staffPage.locator('#followup-ai-edit-btn').click();
