@@ -881,10 +881,18 @@ async function openQrScan(qrValue, qrKind) {
     return;
   }
   try {
-    const { detectVaultState } = await import('/vault-adapters.js?v=20261214-sync1');
+    const { detectVaultState, RemoteCloudAdapter, peekActiveVaultSession } = await import('/vault-adapters.js?v=20261214-sync1');
     if (nav !== navigation) return;
-    const vaultState = await detectVaultState({ includeMeta: false });
+    const activeSess = peekActiveVaultSession?.() ?? null;
+    const [vaultState, remoteStatus] = await Promise.all([
+      detectVaultState({ includeMeta: false }),
+      RemoteCloudAdapter?.status?.().catch(() => null),
+    ]);
     if (nav !== navigation) return;
+    if ((remoteStatus?.configured && remoteStatus?.authenticated) || activeSess?.mode === 'remote') {
+      forwardTo('/tableau');
+      return;
+    }
     if (qrKind === 'pin-qr' && !vaultState.lan?.available && !vaultState.hasMeta && $('apercu-panel')) {
       showPinQrApercu(qrValue, nav, { allowVault: true });
       return;

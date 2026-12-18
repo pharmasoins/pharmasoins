@@ -1072,3 +1072,24 @@ test('horaire supports multi-day range selection via datepicker popover and mont
   assert.equal(/\.innerHTML\b/.test(tableauJs), false, 'tableau.js must never use .innerHTML');
   assert.equal(/\.innerHTML\b/.test(dateInputJs), false, 'date-input.js must never use .innerHTML');
 });
+
+test('remote login gate hides local folder prompts and keeps remote-only copy wired', () => {
+  const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
+  const tableauHtml = readSite('tableau.html');
+  const tableauJs = readSite('tableau.js');
+  const intakeCss = readSite('intake.css');
+
+  for (const id of [
+    'vault-opening-card',
+    'vault-mode-grid',
+    'vault-remote-locked-actions',
+    'vault-remote-reconnect-link',
+    'vault-remote-gate-signout',
+  ]) {
+    assert.match(tableauHtml, new RegExp(`id="${id}"`), `tableau.html missing #${id}`);
+    assert.match(tableauJs, new RegExp(`['"]${id}['"]`), `tableau.js missing #${id}`);
+  }
+  assert.match(intakeCss, /\.vault-gate\s+\.vault-mode-grid\[hidden\]/);
+  assert.doesNotMatch(tableauHtml, /\bcoffre\b|encrypted vault/i);
+  assert.doesNotMatch(tableauJs, /\bcoffre\b|encrypted vault/i);
+});

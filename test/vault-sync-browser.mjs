@@ -1833,6 +1833,53 @@ try {
   await remotePage.locator('#remote-mfa-code').fill(mfaCodeMatch[1]);
   await remotePage.locator('#remote-mfa-submit').click();
   await remotePage.locator('#dashboard').waitFor({ state: 'visible' });
+  assert.equal(await remotePage.locator('#vault-gate').isVisible(), false, 'remote MFA login skips #vault-gate straight into #dashboard');
+
+  // Reload keeps remote session open straight into #dashboard without #vault-gate.
+  await remotePage.reload({ waitUntil: 'domcontentloaded' });
+  await remotePage.locator('#dashboard').waitFor({ state: 'visible' });
+  assert.equal(await remotePage.locator('#vault-gate').isVisible(), false, 'remote reload skips #vault-gate straight into #dashboard');
+
+  // /professionnel.html adapts copy and click action when remotely signed in (FR + EN).
+  await remotePage.goto(`${srv.origin}/professionnel.html`);
+  await remotePage.waitForFunction(() => document.getElementById('open-workspace-link')?.textContent?.trim() === 'Ouvrir ma pharmacie');
+  assert.equal(await remotePage.locator('#pro-remote-signin-link').isVisible(), false, 'remote sign-in button hidden when already signed in remotely');
+  await remotePage.locator('#site-lang-toggle').click();
+  await remotePage.waitForFunction(() => document.getElementById('open-workspace-link')?.textContent?.trim() === 'Open my pharmacy');
+  await remotePage.locator('#site-lang-toggle').click();
+  await remotePage.waitForFunction(() => document.getElementById('open-workspace-link')?.textContent?.trim() === 'Ouvrir ma pharmacie');
+  await remotePage.locator('#open-workspace-link').click();
+  await remotePage.waitForURL((url) => url.pathname === '/tableau');
+  await remotePage.locator('#dashboard').waitFor({ state: 'visible' });
+  assert.equal(await remotePage.locator('#vault-gate').isVisible(), false, 'clicking Ouvrir ma pharmacie enters #dashboard directly');
+
+  // Clearing sessionStorage while keeping the HttpOnly remote cookie shows the clean remote-only unlock gate (never folder cards/buttons).
+  await remotePage.evaluate(() => sessionStorage.clear());
+  await remotePage.goto(`${srv.origin}/tableau`, { waitUntil: 'domcontentloaded' });
+  await remotePage.locator('#vault-gate').waitFor({ state: 'visible' });
+  assert.equal(await remotePage.locator('#vault-gate').getAttribute('data-gate-mode'), 'remote');
+  const remoteGateTitleFr = (await remotePage.locator('#vault-gate-title').innerText()).trim();
+  assert.match(remoteGateTitleFr, /Ouvrir votre pharmacie/);
+  assert.doesNotMatch(remoteGateTitleFr, /dossier/i);
+  assert.equal(await remotePage.locator('#vault-mode-grid').isVisible(), false, 'local folder mode grid must stay hidden on remote unlock gate');
+  assert.equal(await remotePage.locator('#vault-pick-dir').isVisible(), false, 'local folder picker must stay hidden on remote unlock gate');
+  assert.equal(await remotePage.locator('#vault-test-mode-details').isVisible(), false, 'test mode disclosure must stay hidden on remote unlock gate');
+  assert.equal((await remotePage.locator('#vault-unlock-submit').innerText()).trim(), 'Ouvrir la pharmacie');
+  assert.equal(await remotePage.locator('#vault-remote-gate-signout').isVisible(), true);
+  await remotePage.locator('#site-lang-toggle').click();
+  await remotePage.waitForFunction(() => document.getElementById('vault-gate-title')?.textContent?.trim() === 'Open your pharmacy');
+  assert.equal((await remotePage.locator('#vault-unlock-submit').innerText()).trim(), 'Open pharmacy');
+  assert.equal(await remotePage.locator('#vault-pick-dir').isVisible(), false);
+  await remotePage.locator('#site-lang-toggle').click();
+  await remotePage.waitForFunction(() => document.getElementById('vault-gate-title')?.textContent?.trim() === 'Ouvrir votre pharmacie');
+  await remotePage.locator('#vault-unlock-secret').fill(PASS);
+  await remotePage.locator('#vault-unlock-submit').click();
+  await remotePage.locator('#dashboard').waitFor({ state: 'visible' });
+
+  // Visiting /connexion while already remotely authenticated redirects straight to /tableau.
+  await remotePage.goto(`${srv.origin}/connexion`, { waitUntil: 'domcontentloaded' });
+  await remotePage.waitForURL((url) => url.pathname === '/tableau');
+  await remotePage.locator('#dashboard').waitFor({ state: 'visible' });
 
   // Remote browser enforces 15-minute idle lock default (never 0) and sees live session counter.
   await remotePage.locator('button[data-panel="settings"]').click();
@@ -1882,7 +1929,11 @@ try {
   await remotePage.locator('#remote-mfa-code').fill(mfaCode2[1]);
   await remotePage.locator('#remote-mfa-submit').click();
   await remotePage.locator('#dashboard').waitFor({ state: 'visible' });
-  await remotePage.locator('#signout').click();
+  // Sign out directly from the remote unlock gate after clearing sessionStorage.
+  await remotePage.evaluate(() => sessionStorage.clear());
+  await remotePage.goto(`${srv.origin}/tableau`, { waitUntil: 'domcontentloaded' });
+  await remotePage.locator('#vault-remote-gate-signout').waitFor({ state: 'visible' });
+  await remotePage.locator('#vault-remote-gate-signout').click();
   await remotePage.locator('#connexion-form').waitFor({ state: 'visible' });
 
   await ws1.locator('button[data-panel="cases"]').click();

@@ -881,6 +881,8 @@ let backupReminderDismissed = false;
 let pendingGateRestore = null;
 let remoteEnrollState = null;
 let remoteVaultConfigured = null;
+let vaultGateMode = 'local';
+let vaultGateLockReason = '';
 let scanStream = null;
 let scanActive = false;
 let syncRefreshQueue = Promise.resolve();
@@ -10101,12 +10103,88 @@ function syncVaultPasswordModeUi() {
   }
 }
 
+function syncVaultGateModeCopy() {
+  const en = dashLang() === 'en';
+  const gate = $('vault-gate');
+  if (gate?.dataset) gate.dataset.gateMode = vaultGateMode;
+  text('vault-opening-text', en ? 'Opening your pharmacy…' : 'Ouverture de votre pharmacie…');
+
+  const eyebrow = document.querySelector('#vault-gate-header .eyebrow');
+  const lead = document.querySelector('#vault-gate-header .vault-gate-lead');
+  const unlockHeading = document.querySelector('#vault-unlock-form h3');
+
+  if (vaultGateMode === 'remote') {
+    if (eyebrow) eyebrow.textContent = en ? 'Remote access · Active session' : 'Accès à distance · Session active';
+    text('vault-gate-title', en ? 'Open your pharmacy' : 'Ouvrir votre pharmacie');
+    if (lead) {
+      lead.textContent = en
+        ? 'Your remote session is active. Enter your team password to open your pharmacy.'
+        : 'Votre connexion à distance est active. Entrez le mot de passe d’équipe pour ouvrir votre pharmacie.';
+    }
+    if (unlockHeading) unlockHeading.textContent = en ? 'Open pharmacy' : 'Ouvrir la pharmacie';
+    text('vault-unlock-hint', en
+      ? 'Enter your pharmacy’s team password.'
+      : 'Entrez le mot de passe d’équipe de votre pharmacie.');
+    text('vault-unlock-submit', en ? 'Open pharmacy' : 'Ouvrir la pharmacie');
+    text('vault-remote-gate-signout', en ? 'Sign out' : 'Se déconnecter');
+  } else if (vaultGateMode === 'remote-locked') {
+    if (eyebrow) eyebrow.textContent = en ? 'Remote access' : 'Accès à distance';
+    text('vault-gate-title', en ? 'Remote session locked' : 'Session à distance verrouillée');
+    if (lead) {
+      lead.textContent = vaultGateLockReason === 'idle-timeout'
+        ? (en
+          ? 'Your remote session locked automatically after a period of inactivity.'
+          : 'Votre session à distance a été verrouillée automatiquement après une période d’inactivité.')
+        : (en
+          ? 'Your remote session has been locked. Sign in again to open your pharmacy.'
+          : 'Votre session à distance a été verrouillée. Reconnectez-vous pour ouvrir votre pharmacie.');
+    }
+    text('vault-remote-reconnect-link', en ? 'Sign in remotely' : 'Se reconnecter à distance');
+  } else {
+    if (eyebrow) eyebrow.textContent = en ? 'Pharmacy space · No web account' : 'Espace pharmacie · Sans compte web';
+    text('vault-gate-title', en ? 'Open your pharmacy folder' : 'Ouvrir le dossier de votre pharmacie');
+    if (lead) {
+      lead.textContent = en
+        ? 'Select the shared folder on your pharmacy server to access consultations and follow-ups.'
+        : 'Sélectionnez le dossier partagé sur le serveur de votre pharmacie pour accéder à vos consultations et suivis.';
+    }
+    if (unlockHeading) unlockHeading.textContent = en ? 'Open dashboard' : 'Ouvrir le tableau de bord';
+    text('vault-unlock-hint', en
+      ? 'Enter the team password configured in Settings for this folder.'
+      : 'Entrez le mot de passe d’équipe configuré dans Paramètres pour ce dossier.');
+    text('vault-unlock-submit', en ? 'Open dashboard' : 'Ouvrir le tableau de bord');
+  }
+}
+
+function setVaultGateMode(mode = 'local', { lockReason = '' } = {}) {
+  vaultGateMode = mode === 'remote' || mode === 'remote-locked' ? mode : 'local';
+  vaultGateLockReason = vaultGateMode === 'remote-locked' ? String(lockReason || '') : '';
+  const isLocal = vaultGateMode === 'local';
+  const isRemoteUnlock = vaultGateMode === 'remote';
+  const isRemoteLocked = vaultGateMode === 'remote-locked';
+
+  if ($('vault-mode-grid')) $('vault-mode-grid').hidden = !isLocal;
+  if ($('vault-test-mode-details')) $('vault-test-mode-details').hidden = !isLocal;
+  if ($('vault-remote-locked-actions')) $('vault-remote-locked-actions').hidden = !isRemoteLocked;
+  if ($('vault-remote-gate-signout')) $('vault-remote-gate-signout').hidden = !isRemoteUnlock;
+  if (!isLocal) {
+    if ($('vault-gate-restore-panel')) $('vault-gate-restore-panel').hidden = true;
+    if ($('vault-backend-badge')) $('vault-backend-badge').hidden = true;
+  }
+  if (isRemoteLocked && $('vault-auth-panel')) {
+    $('vault-auth-panel').hidden = true;
+  }
+  syncVaultGateModeCopy();
+}
+
 async function prepareAdapter(adapter, { autoOpenDirect = true } = {}) {
   selectedAdapter = adapter;
+  const isRemoteAdapter = adapter?.kind === 'remote';
+  setVaultGateMode(isRemoteAdapter ? 'remote' : 'local');
   text('vault-gate-message', '');
   if ($('vault-backend-badge')) {
-    $('vault-backend-badge').textContent = adapter.label;
-    $('vault-backend-badge').hidden = false;
+    $('vault-backend-badge').textContent = isRemoteAdapter ? '' : adapter.label;
+    $('vault-backend-badge').hidden = isRemoteAdapter;
   }
   if ($('vault-gate-restore-panel')) $('vault-gate-restore-panel').hidden = true;
   if ($('vault-auth-panel')) $('vault-auth-panel').hidden = false;
@@ -10305,9 +10383,19 @@ async function handleVaultLock(reason = 'manual') {
     try { staffDlg.close?.(); } catch { staffDlg.removeAttribute('open'); }
   }
   if ($('vault-lock')) $('vault-lock').hidden = true;
+  if ($('vault-opening-card')) $('vault-opening-card').hidden = true;
   if ($('vault-gate')) $('vault-gate').hidden = false;
   if ($('vault-test-mode-banner')) $('vault-test-mode-banner').hidden = true;
-  if (prevAdapter && prevAdapter.kind !== 'remote') {
+  if (prevAdapter?.kind === 'remote') {
+    setVaultGateMode('remote-locked', { lockReason: reason });
+    if ($('vault-remote-reconnect-link')) {
+      $('vault-remote-reconnect-link').href = '/connexion' + claimHashSuffix(pending);
+    }
+    text('vault-gate-message', '');
+    return;
+  }
+  setVaultGateMode('local');
+  if (prevAdapter) {
     try { await prepareAdapter(prevAdapter, { autoOpenDirect: false }); } catch { /* stay on gate */ }
   }
   if ($('vault-gate-remote-link') && remoteVaultConfigured !== null) {
@@ -10316,19 +10404,15 @@ async function handleVaultLock(reason = 'manual') {
   if ($('vault-gate-remote-setup-hint') && remoteVaultConfigured !== null) {
     $('vault-gate-remote-setup-hint').hidden = !remoteVaultConfigured;
   }
-  text('vault-gate-message', prevAdapter?.kind === 'remote'
-    ? (reason === 'idle-timeout'
-      ? 'Session à distance verrouillée après inactivité — reconnectez-vous sur /connexion.'
-      : 'Session à distance verrouillée — reconnectez-vous sur /connexion.')
-    : (reason === 'idle-timeout'
-      ? 'Session verrouillée automatiquement après inactivité.'
-      : 'Espace pharmacie verrouillé.'));
+  text('vault-gate-message', reason === 'idle-timeout'
+    ? 'Session verrouillée automatiquement après inactivité.'
+    : 'Espace pharmacie verrouillé.');
 }
 
 async function initVaultGate() {
   if ($('closed')) $('closed').hidden = true;
   if ($('signin-link')) $('signin-link').hidden = true;
-  if ($('vault-gate')) $('vault-gate').hidden = false;
+  if ($('vault-gate')) $('vault-gate').hidden = true;
 
   const url = new URL(location.href);
   const pickedFromEntry = url.searchParams.get('picked') === '1';
@@ -10679,6 +10763,17 @@ async function initVaultGate() {
     syncCreateArt77Fields();
     $('vault-create-art77-accept')?.addEventListener('change', syncCreateArt77Fields);
     globalThis.addEventListener?.('pharmasoins:langchange', syncCreatePasswordFields);
+    globalThis.addEventListener?.('pharmasoins:langchange', syncVaultGateModeCopy);
+    $('vault-remote-gate-signout')?.addEventListener('click', async () => {
+      const btn = $('vault-remote-gate-signout');
+      if (btn) btn.disabled = true;
+      try {
+        await remoteJsonFetch('/logout', {}).catch(() => null);
+      } finally {
+        mods.clearActiveVaultSession?.();
+        location.assign('/connexion' + claimHashSuffix(pending));
+      }
+    });
 
     $('vault-create-form')?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -10773,18 +10868,31 @@ async function initVaultGate() {
     $('vault-unlock-form')?.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!selectedAdapter) return;
+      const isRemoteAdapter = selectedAdapter.kind === 'remote';
       const isDirect = $('vault-unlock-form')?.dataset?.direct === '1';
       const secret = isDirect ? '' : ($('vault-unlock-secret')?.value ?? '');
       if (!isDirect && !secret) return text('vault-gate-message', 'Entrez le mot de passe de la pharmacie.');
       if ($('vault-unlock-submit')) $('vault-unlock-submit').disabled = true;
-      text('vault-gate-message', 'Ouverture du tableau de bord…');
+      text('vault-gate-message', isRemoteAdapter ? 'Ouverture de votre pharmacie…' : 'Ouverture du tableau de bord…');
       try {
         const reconnected = await selectedAdapter.reconnect();
-        if (!reconnected) throw new Error('adapter-unavailable');
+        if (!reconnected) {
+          if (isRemoteAdapter) {
+            setVaultGateMode('remote-locked');
+            if ($('vault-remote-reconnect-link')) {
+              $('vault-remote-reconnect-link').href = '/connexion' + claimHashSuffix(pending);
+            }
+            text('vault-gate-message', dashLang() === 'en'
+              ? 'Your remote session has expired. Sign in again.'
+              : 'Votre session à distance a expiré. Reconnectez-vous.');
+            return;
+          }
+          throw new Error('adapter-unavailable');
+        }
         const vault = await PharmacyVault.unlock({
           adapter: selectedAdapter,
           secret,
-          idleTimeoutMs: 0,
+          idleTimeoutMs: isRemoteAdapter ? idleTimeoutForMeta(null, { isRemote: true }) : 0,
           publicInboxClient: createPublicInboxClient(mods),
           onStatus: updateVaultSyncUi,
           onChange: handleVaultChange,
@@ -10799,7 +10907,7 @@ async function initVaultGate() {
           secret,
           direct: vault.meta?.accessMode === 'direct',
           pharmacyName: vault.meta?.pharmacy?.name ?? '',
-          idleTimeoutMs: idleTimeoutForMeta(vault.meta),
+          idleTimeoutMs: idleTimeoutForMeta(vault.meta, { isRemote: isRemoteAdapter }),
         });
         if ($('vault-unlock-secret')) $('vault-unlock-secret').value = '';
         text('vault-gate-message', '');
@@ -10865,28 +10973,52 @@ async function initVaultGate() {
     }
   };
 
+  let handoff = null;
+  let activeSess = null;
+  try { handoff = mods.takeVaultHandoffSession?.() ?? null; } catch { /* session handoff optional */ }
+  try { activeSess = mods.peekActiveVaultSession?.() ?? null; } catch { /* active session optional */ }
+  if (handoff || activeSess) {
+    syncVaultGateModeCopy();
+    if ($('vault-opening-card')) $('vault-opening-card').hidden = false;
+  }
   try {
-    const handoff = mods.takeVaultHandoffSession?.();
     if (handoff && await tryAutoUnlockSession(handoff)) return;
   } catch { /* session handoff optional */ }
-
   try {
-    const activeSess = mods.peekActiveVaultSession?.();
     if (activeSess && await tryAutoUnlockSession(activeSess)) return;
   } catch { /* active session optional */ }
 
+  let remoteStatus = null;
   try {
-    const st = await RemoteCloudAdapter?.status?.().catch(() => null);
-    remoteVaultConfigured = Boolean(st?.configured);
-    if ($('vault-gate-remote-link')) {
-      $('vault-gate-remote-link').hidden = !remoteVaultConfigured;
-      if (pending) $('vault-gate-remote-link').href = '/connexion' + claimHashSuffix(pending);
-    }
-    if ($('vault-gate-remote-setup-hint')) {
-      $('vault-gate-remote-setup-hint').hidden = !remoteVaultConfigured;
-    }
-    renderBrowserFileAccessGuide();
+    remoteStatus = await RemoteCloudAdapter?.status?.().catch(() => null);
+    remoteVaultConfigured = Boolean(remoteStatus?.configured);
   } catch { /* remote check optional */ }
+
+  if ($('vault-opening-card')) $('vault-opening-card').hidden = true;
+  if (remoteStatus?.configured && remoteStatus?.authenticated) {
+    setVaultGateMode('remote');
+    if ($('vault-gate')) $('vault-gate').hidden = false;
+    try {
+      await prepareAdapter(new RemoteCloudAdapter(), { autoOpenDirect: false });
+    } catch {
+      setVaultGateMode('remote-locked');
+      if ($('vault-remote-reconnect-link')) {
+        $('vault-remote-reconnect-link').href = '/connexion' + claimHashSuffix(pending);
+      }
+    }
+    return;
+  }
+
+  setVaultGateMode('local');
+  if ($('vault-gate')) $('vault-gate').hidden = false;
+  if ($('vault-gate-remote-link')) {
+    $('vault-gate-remote-link').hidden = !remoteVaultConfigured;
+    if (pending) $('vault-gate-remote-link').href = '/connexion' + claimHashSuffix(pending);
+  }
+  if ($('vault-gate-remote-setup-hint')) {
+    $('vault-gate-remote-setup-hint').hidden = !remoteVaultConfigured;
+  }
+  renderBrowserFileAccessGuide();
 
   let preparedInitial = false;
   try {
@@ -14172,6 +14304,7 @@ async function launchDashboard(pharmacy) {
   bindDashboardOnce();
   if ($('closed')) $('closed').hidden = true;
   if ($('signin-link')) $('signin-link').hidden = true;
+  if ($('vault-opening-card')) $('vault-opening-card').hidden = true;
   if ($('vault-gate')) $('vault-gate').hidden = true;
 
   const isVault = Boolean(activeVault);

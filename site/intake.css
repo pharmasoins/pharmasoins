@@ -8094,6 +8094,33 @@ body.consultation-dashboard .vault-gate {
   color: var(--ps-ink);
   font-size: 0.82rem;
 }
+.vault-opening-card {
+  max-width: 36rem;
+  margin: 1.5rem auto;
+  padding: 1.25rem 1.4rem;
+  border-radius: 16px;
+  text-align: center;
+}
+.vault-opening-card[hidden],
+.vault-mode-grid[hidden],
+.vault-gate .vault-mode-grid[hidden],
+.vault-remote-locked-actions[hidden],
+#vault-remote-gate-signout[hidden] {
+  display: none;
+}
+.vault-opening-text {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ps-ink);
+}
+.vault-remote-locked-actions {
+  margin: 0.25rem 0 0.5rem;
+}
+.vault-gate[data-gate-mode="remote"] .vault-auth-panel {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
 .vault-gate .vault-mode-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

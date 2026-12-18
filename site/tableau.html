@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261218-fu1">
+  <link rel="stylesheet" href="/intake.css?v=20261218-rem1">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -37,6 +37,10 @@
     <p id="closed" hidden>Connectez-vous pour accéder au tableau.</p>
     <p id="signin-link" hidden><a href="/connexion">Se connecter</a></p>
 
+    <section id="vault-opening-card" class="dashboard-card vault-opening-card" role="status" aria-live="polite" hidden>
+      <p id="vault-opening-text" class="vault-opening-text">Ouverture de votre pharmacie…</p>
+    </section>
+
     <section id="vault-gate" class="dashboard-card vault-gate" aria-labelledby="vault-gate-title" hidden>
       <header id="vault-gate-header" class="vault-gate-header">
         <p class="eyebrow">Espace pharmacie · Sans compte web</p>
@@ -44,7 +48,11 @@
         <p class="vault-gate-lead">Sélectionnez le dossier partagé sur le serveur de votre pharmacie pour accéder à vos consultations et suivis.</p>
       </header>
 
-      <div class="vault-mode-grid">
+      <div id="vault-remote-locked-actions" class="actions vault-remote-locked-actions" hidden>
+        <a id="vault-remote-reconnect-link" class="button primary" href="/connexion">Se reconnecter à distance</a>
+      </div>
+
+      <div id="vault-mode-grid" class="vault-mode-grid">
         <div class="vault-mode-card vault-mode-card-primary">
           <div class="vault-mode-card-head">
             <span class="vault-mode-badge">Recommandé</span>
@@ -190,7 +198,7 @@
               <p class="hint small">En dernier recours, saisissez votre clé de secours (<code>PS-…</code>) dans le champ ci-dessus pour déverrouiller le dossier ou modifier le mot de passe dans Paramètres.</p>
             </details>
           </div>
-          <div class="actions"><button type="submit" id="vault-unlock-submit" class="primary">Ouvrir le tableau de bord</button></div>
+          <div class="actions"><button type="submit" id="vault-unlock-submit" class="primary">Ouvrir le tableau de bord</button><button type="button" id="vault-remote-gate-signout" class="secondary" hidden>Se déconnecter</button></div>
         </form>
       </div>
       <details id="vault-test-mode-details" class="vault-test-mode">
@@ -3084,7 +3092,7 @@
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261218-fu1"></script>
-  <script type="module" src="/site-lang.js?v=20261218-fu1"></script>
+  <script type="module" src="/tableau.js?v=20261218-rem1"></script>
+  <script type="module" src="/site-lang.js?v=20261218-rem1"></script>
 </body>
 </html>

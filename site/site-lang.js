@@ -576,15 +576,28 @@ function applyPatientPage(lang) {
 
 function applyProfessionnelPage(lang) {
   const c = SITE_PAGE_EN.professionnel;
+  const isRemoteSession = document.body?.dataset?.remoteSession === '1';
   setDocTitle(c.pageTitle, lang);
   setText(document.querySelector('.home-intro .eyebrow'), c.eyebrow, lang);
   setText(document.getElementById('title'), c.title, lang);
   setText(document.querySelector('.home-lede'), c.lede, lang);
-  setText(document.getElementById('open-workspace-link'), c.openWorkspace, lang);
-  setText(document.getElementById('pro-cta-open-link'), c.openWorkspace, lang);
+  const openLabel = isRemoteSession
+    ? (lang === 'en' ? 'Open my pharmacy' : 'Ouvrir ma pharmacie')
+    : c.openWorkspace;
+  const accessLabel = isRemoteSession
+    ? (lang === 'en' ? 'Remote connection active — open your pharmacy directly.' : 'Connexion à distance active — ouvrez directement votre pharmacie.')
+    : c.accessNote;
+  if (isRemoteSession) {
+    if (document.getElementById('open-workspace-link')) document.getElementById('open-workspace-link').textContent = openLabel;
+    if (document.getElementById('pro-cta-open-link')) document.getElementById('pro-cta-open-link').textContent = openLabel;
+    if (document.getElementById('pharmacy-access-summary')) document.getElementById('pharmacy-access-summary').textContent = accessLabel;
+  } else {
+    setText(document.getElementById('open-workspace-link'), c.openWorkspace, lang);
+    setText(document.getElementById('pro-cta-open-link'), c.openWorkspace, lang);
+    setText(document.getElementById('pharmacy-access-summary'), c.accessNote, lang);
+  }
   setText(document.getElementById('pro-remote-signin-link'), c.remoteSignIn, lang);
   setText(document.getElementById('pro-cta-remote-link'), c.remoteSignIn, lang);
-  setText(document.getElementById('pharmacy-access-summary'), c.accessNote, lang);
   const cards = document.querySelectorAll('#espace .flow-step');
   if (cards[0]) {
     setText(cards[0].querySelector('h2'), c.step1Title, lang);
@@ -722,6 +735,8 @@ function applyTableauPage(lang) {
   const c = SITE_PAGE_EN.tableau;
   const byId = (id) => document.getElementById(id);
   const qs = (sel) => document.querySelector(sel);
+  const gateMode = byId('vault-gate')?.dataset?.gateMode || 'local';
+  const isLocalGate = gateMode === 'local';
 
   setDocTitle(c.pageTitle, lang);
   setText(qs('main h1'), c.title, lang);
@@ -752,7 +767,7 @@ function applyTableauPage(lang) {
     ['vault-recovery-copy', 'Copy key'],
     ['vault-recovery-print', 'Print recovery sheet'],
     ['vault-recovery-continue', 'Open dashboard'],
-    ['vault-unlock-submit', 'Open dashboard'],
+    ...(isLocalGate ? [['vault-unlock-submit', 'Open dashboard']] : []),
     ['vault-try-test-mode', 'Open in test mode (this browser only)'],
     ['vault-test-mode-switch', 'Connect my pharmacy folder'],
     ['vault-reminder-export', 'Back up now'],
@@ -899,9 +914,11 @@ function applyTableauPage(lang) {
   }
 
   for (const [sel, val] of [
-    ['#vault-gate-header .eyebrow', 'Pharmacy space · No web account'],
-    ['#vault-gate-title', 'Open your pharmacy folder'],
-    ['#vault-gate-header .vault-gate-lead', 'Select the shared folder on your pharmacy server to access consultations and follow-ups.'],
+    ...(isLocalGate ? [
+      ['#vault-gate-header .eyebrow', 'Pharmacy space · No web account'],
+      ['#vault-gate-title', 'Open your pharmacy folder'],
+      ['#vault-gate-header .vault-gate-lead', 'Select the shared folder on your pharmacy server to access consultations and follow-ups.'],
+    ] : []),
     ['.vault-mode-card-primary .vault-mode-badge', 'Recommended'],
     ['.vault-mode-card-primary .vault-mode-card-head strong', 'Pharmacy workstations'],
     ['.vault-mode-card-primary .vault-mode-desc', 'Share and sync records in real time across workstations with no installation.'],
@@ -910,8 +927,10 @@ function applyTableauPage(lang) {
     ['.vault-mode-card-secondary .vault-mode-desc', 'Sign in remotely if your pharmacy enabled it, or restore a backup.'],
     ['#vault-create-form h3', 'Create pharmacy space'],
     ['#vault-create-form .hint', 'Type your pharmacy name or address to pre-fill name, phone, and address (all fields stay editable).'],
-    ['#vault-unlock-form h3', 'Open dashboard'],
-    ['#vault-unlock-hint', 'Enter the team password configured in Settings for this folder.'],
+    ...(isLocalGate ? [
+      ['#vault-unlock-form h3', 'Open dashboard'],
+      ['#vault-unlock-hint', 'Enter the team password configured in Settings for this folder.'],
+    ] : []),
     ['#vault-test-mode-details summary', 'Test mode only (no data saved on the pharmacy server)'],
     ['#vault-gate-restore-panel h3', 'Restore records from a backup (.psbackup.enc)'],
     ['#vault-recovery-panel h3', 'Recovery key (store securely)'],

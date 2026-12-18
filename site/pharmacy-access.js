@@ -135,33 +135,51 @@ async function initPharmacyLauncher() {
   ]);
 
   const remoteConfigured = remoteStatus?.configured === true;
+  const activeSess = typeof mods?.peekActiveVaultSession === 'function' ? mods.peekActiveVaultSession() : null;
+  const remoteAuthenticated = remoteConfigured && remoteStatus?.authenticated === true;
+  const isRemoteSignedIn = remoteAuthenticated || activeSess?.mode === 'remote';
   const browserInfo = detectedBrowserInfo || fallbackBrowserInfo();
   const lan = lanResult || { available: false };
   const savedName = savedMeta?.pharmacyName || savedHandle?.name || pickLang('dossier pharmacie', 'pharmacy folder');
 
-  if (remoteConfigured) {
-    for (const link of remoteLinks) link.hidden = false;
-  }
-
-  const remoteSummary = pickLang(
-    'Un accès à distance chiffré est aussi disponible si votre pharmacie l’a activé.',
-    'Encrypted remote access is also available when your pharmacy has enabled it.',
-  );
-  if (summary) {
-    if (lan.available) {
-      summary.textContent = pickLang(
-        'Serveur local de la pharmacie détecté — ouvrez directement votre tableau de bord sans compte.',
-        'Pharmacy local server detected — open your dashboard directly without an account.',
-      );
-      if (remoteConfigured) summary.textContent = `${summary.textContent} ${remoteSummary}`;
-    } else if (remoteConfigured) {
-      summary.textContent = `${summary.textContent.trim()} ${remoteSummary}`.trim();
-    }
-  }
-
-  if (savedHandle) {
+  if (isRemoteSignedIn) {
+    if (document.body?.dataset) document.body.dataset.remoteSession = '1';
     for (const link of openLinks) {
-      link.textContent = pickLang(`Rouvrir : ${savedName}`, `Reopen: ${savedName}`);
+      link.textContent = pickLang('Ouvrir ma pharmacie', 'Open my pharmacy');
+    }
+    for (const link of remoteLinks) link.hidden = true;
+    if (browserNote) browserNote.hidden = true;
+    if (summary) {
+      summary.textContent = pickLang(
+        'Connexion à distance active — ouvrez directement votre pharmacie.',
+        'Remote connection active — open your pharmacy directly.',
+      );
+    }
+  } else {
+    if (remoteConfigured) {
+      for (const link of remoteLinks) link.hidden = false;
+    }
+
+    const remoteSummary = pickLang(
+      'Un accès à distance chiffré est aussi disponible si votre pharmacie l’a activé.',
+      'Encrypted remote access is also available when your pharmacy has enabled it.',
+    );
+    if (summary) {
+      if (lan.available) {
+        summary.textContent = pickLang(
+          'Serveur local de la pharmacie détecté — ouvrez directement votre tableau de bord sans compte.',
+          'Pharmacy local server detected — open your dashboard directly without an account.',
+        );
+        if (remoteConfigured) summary.textContent = `${summary.textContent} ${remoteSummary}`;
+      } else if (remoteConfigured) {
+        summary.textContent = `${summary.textContent.trim()} ${remoteSummary}`.trim();
+      }
+    }
+
+    if (savedHandle) {
+      for (const link of openLinks) {
+        link.textContent = pickLang(`Rouvrir : ${savedName}`, `Reopen: ${savedName}`);
+      }
     }
   }
 
@@ -290,6 +308,10 @@ async function initPharmacyLauncher() {
     link.setAttribute('aria-busy', 'true');
     const target = link.getAttribute('href') || '/tableau';
     try {
+      if (isRemoteSignedIn) {
+        location.assign(target);
+        return;
+      }
       if (savedHandle) {
         const state = await canReopenSavedHandle();
         if (state === 'granted') {
@@ -336,7 +358,7 @@ async function initPharmacyLauncher() {
     });
   }
 
-  if (browserNote && browserNoteText && !browserInfo.supported && !lan.available) {
+  if (browserNote && browserNoteText && !isRemoteSignedIn && !browserInfo.supported && !lan.available) {
     const brave = browserInfo.isBrave === true;
     browserNoteText.textContent = brave
       ? pickLang(

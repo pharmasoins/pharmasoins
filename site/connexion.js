@@ -71,7 +71,7 @@ async function submitVaultSignin(error) {
   try {
     const [{ detectVaultState, SharedDirectoryAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef }, { PharmacyVault }] = await Promise.all([
       import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261214-sync1'),
+      import('/pharmacy-vault.js?v=20261217-hardening1'),
     ]);
     const state = await detectVaultState();
     let targetAdapter = state.adapter;
@@ -135,18 +135,19 @@ async function submitVaultSignin(error) {
 async function finishRemoteUnlock({
   secret,
   RemoteCloudAdapter,
-  PharmacyVault,
+  unlockVaultMeta,
   readIdlePrefs,
   setVaultHandoffSession,
   setActiveVaultSession,
   stashPendingClaimRef,
 }) {
   const adapter = new RemoteCloudAdapter();
-  const vault = await PharmacyVault.unlock({ adapter, secret });
-  const savedIdle = Number(readIdlePrefs(vault.meta?.vaultId).idleTimeoutMs ?? 0);
+  const meta = await adapter.readMeta();
+  if (!meta) throw new Error('vault-not-initialized');
+  await unlockVaultMeta(meta, secret);
+  const savedIdle = Number(readIdlePrefs(meta.vaultId).idleTimeoutMs ?? 0);
   const idleTimeoutMs = savedIdle > 0 ? Math.min(savedIdle, REMOTE_MAX_IDLE_MS) : REMOTE_DEFAULT_IDLE_MS;
-  const pharmacyName = vault.meta?.pharmacy?.name ?? '';
-  vault.lock('handoff');
+  const pharmacyName = meta.pharmacy?.name ?? '';
   const sessionInfo = { mode: 'remote', secret, direct: false, pharmacyName, idleTimeoutMs };
   setVaultHandoffSession(sessionInfo);
   setActiveVaultSession(sessionInfo);
@@ -187,12 +188,11 @@ async function submitRemoteSignin(error) {
   $('login-submit').disabled = true;
   const isEn = Boolean(document.documentElement?.lang?.startsWith('en'));
   try {
-    const [{ normalizeRemoteEmail, deriveRemoteAuthKey }, {
+    const [{ normalizeRemoteEmail, deriveRemoteAuthKey, unlockVaultMeta }, {
       RemoteCloudAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef, readIdlePrefs,
-    }, { PharmacyVault }] = await Promise.all([
+    }] = await Promise.all([
       import('/relay/v1/vault-crypto.js'),
       import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261214-sync1'),
     ]);
     let email = '';
     try {
@@ -264,7 +264,7 @@ async function submitRemoteSignin(error) {
     await finishRemoteUnlock({
       secret,
       RemoteCloudAdapter,
-      PharmacyVault,
+      unlockVaultMeta,
       readIdlePrefs,
       setVaultHandoffSession,
       setActiveVaultSession,
@@ -375,14 +375,14 @@ $('remote-mfa-form')?.addEventListener?.('submit', async (event) => {
     const secret = pendingRemoteMfa.secret;
     pendingRemoteMfa = null;
     if ($('remote-mfa-code')) $('remote-mfa-code').value = '';
-    const [{ RemoteCloudAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef, readIdlePrefs }, { PharmacyVault }] = await Promise.all([
+    const [{ unlockVaultMeta }, { RemoteCloudAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef, readIdlePrefs }] = await Promise.all([
+      import('/relay/v1/vault-crypto.js'),
       import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261214-sync1'),
     ]);
     await finishRemoteUnlock({
       secret,
       RemoteCloudAdapter,
-      PharmacyVault,
+      unlockVaultMeta,
       readIdlePrefs,
       setVaultHandoffSession,
       setActiveVaultSession,
@@ -593,6 +593,11 @@ async function init() {
       detectVaultState(),
     ]);
     if (remoteStatus?.configured) {
+      if (remoteStatus.authenticated === true) {
+        if (pendingRef) stashPendingClaimRef(pendingRef);
+        location.replace('/tableau' + pendingSuffix);
+        return;
+      }
       if (state.hasMeta && state.meta?.accessMode === 'direct') {
         if (pendingRef) stashPendingClaimRef(pendingRef);
         location.replace('/tableau' + pendingSuffix);
