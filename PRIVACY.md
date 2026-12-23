@@ -30,19 +30,16 @@ facteurs relatifs à la vie privée (EFVP), ni un avis juridique.
 
 ## 2. Assistance par intelligence artificielle
 
-### 2.1 Fournisseur géré unique : AWS Bedrock Canada (Montréal et Calgary au Canada)
+### 2.1 Fournisseur souverain unique : Proxy Montréal (`ca-montreal-1`) → CQL Canada direct (Colombie-Britannique)
 
-Lorsque l'assistance IA est utilisée, l'inférence gérée demeure **au Canada** exclusivement sur **AWS Bedrock Canada** (sans aucun repli infonuagique tiers) :
+Lorsque l'assistance IA est utilisée, le trafic clinique contourne Cloudflare Workers et AWS Bedrock pour passer directement par un proxy canadien :
 
-- **Fournisseur géré : AWS Bedrock Canada**, ancré dans `ca-central-1` (**Montréal, Québec**), avec deux modes configurables :
-  - **Profils d'inférence géographique Canada (`ca.*`, actifs par défaut sur `pharmasoins.ca` avec `BEDROCK_STRICT_MONTREAL=false` et `ca.amazon.nova-lite-v1:0`)** : AWS Bedrock `ca-central-1` exige les profils géographiques `ca.*` pour les appels à la demande des modèles Nova Lite et Claude, ce qui achemine les requêtes exclusivement au Canada entre **`ca-central-1` (Montréal, Québec)** et **`ca-west-1` (Calgary, Alberta)** selon la charge (`ca.amazon.nova-lite-v1:0`, `ca.anthropic.claude-haiku-5-5`, `ca.anthropic.claude-sonnet-5-5`). Comme Calgary est située **hors Québec**, le recours aux profils `ca.*` constitue une communication hors Québec exigeant une évaluation des facteurs relatifs à la vie privée (EFVP) et un encadrement contractuel conformes à **l'article 17 de la Loi 25** et à **l'article 78 de la LRSSS** avant utilisation avec de vrais patients ;
-  - **Mode strict Montréal optionnel (`BEDROCK_STRICT_MONTREAL=true` sur déploiement auto-hébergé)** : bloque tout profil `ca.*` et n'accepte qu'un identifiant de modèle régional unique à Montréal (`ca-central-1`), **sans routage vers Calgary ni repli externe**, lorsque le modèle choisi prend en charge l'inférence directe à la demande dans `ca-central-1` ;
-  - appels **sans état** via l'API Bedrock Converse, rétention zéro au niveau du compte (**Zero Data Retention, `mode = none`**) vérifiée, journalisation des invocations désactivée, entente **AWS HIPAA BAA** acceptée et aucun cache ni entraînement ;
-  - identifiants IAM (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) détenus exclusivement comme **secrets Worker/Pages** et jamais exposés au navigateur ni dans `dist/`.
-- **Aucun repli infonuagique tiers :** en cas d'indisponibilité AWS Bedrock, le système se replie uniquement sur les **protocoles cliniques locaux hors ligne** (ou sur le serveur local auto-hébergé choisi par la pharmacie). Google Cloud Vertex AI a été entièrement retiré afin d'éliminer toute rétention résiduelle pouvant atteindre 30 jours sans approbation ZDR entreprise.
-- Variables de routage non secrètes documentées dans `.env.example` et `cloudflare/wrangler*.toml` : `AI_DEFAULT_PROVIDER=bedrock-canada`, `BEDROCK_STRICT_MONTREAL=false`, `BEDROCK_REGION=ca-central-1`, `BEDROCK_MODEL_ID=ca.amazon.nova-lite-v1:0`.
+- **Proxy API québécois :** Oracle VPS à **Montréal, Québec (`ca-montreal-1`)**, `api.pharmasoins.ca` en mode **DNS-Only (Grey Cloud, sans proxy Cloudflare)**, Caddy TLS 1.3 + serveur Node.js sur `127.0.0.1:8787`, **zéro persistance des requêtes/réponses/IP brutes sur disque** (journaux de métadonnées seulement : horodatage, route, tâche, modèle, statut HTTP, latence, jetons et coût estimé).
+- **Inférence souveraine canadienne : CQL Canada (`https://direct.api.cql.ca/v1`, Colombie-Britannique)** — point de terminaison direct **non-Cloudflare** (les appels vers `api.cql.ca` sont bloqués par garde-fou au démarrage), modèle principal **`DeepSeek-V4.1-Flash-1214`** (option budget **`Digby-Dart-1`**), ZDR, aucun entraînement et **aucun outil web externe** (`web_search`, `web_fetch`, `web_research` bloqués).
+- **Aucun repli infonuagique tiers :** en cas d'indisponibilité CQL ou de dépassement du plafond budgétaire (`503 ai-budget-exceeded`), le système se replie uniquement sur les **protocoles cliniques locaux hors ligne** (ou sur un fournisseur canadien ZDR de secours explicitement configuré).
+- **Variables de configuration serveur** (jamais exposées au navigateur ni dans `dist/`) : `AI_PROVIDER=cql`, `CQL_BASE_URL=https://direct.api.cql.ca/v1`, `CQL_API_KEY`, `CQL_COMPLEX_MODEL=DeepSeek-V4.1-Flash-1214`, `CQL_LIGHT_MODEL=DeepSeek-V4.1-Flash-1214`, `CQL_COMPLEX_REASONING_EFFORT=low`, `CQL_LIGHT_REASONING_EFFORT=off`.
 
-Une pharmacie qui utilise les profils `ca.*` (routage potentiel vers `ca-west-1` Calgary) ou configure son propre point de terminaison hors Québec doit réaliser son EFVP (art. 17 Loi 25 / art. 78 LRSSS), documenter le transfert et mettre en place un contrat conforme (voir [`docs/efvp-art106-art78-modele.md`](docs/efvp-art106-art78-modele.md)). Une pharmacie qui sélectionne l'hébergement local (`Ollama`/`vLLM`/`llama.cpp`), active un modèle direct avec `BEDROCK_STRICT_MONTREAL=true` lorsque disponible sur `ca-central-1`, ou désactive l'IA externe évite tout débordement hors Québec.
+Comme l'inférence CQL s'exécute en **Colombie-Britannique (hors Québec)**, toute utilisation avec de vrais patients requiert une EFVP (art. 17 Loi 25 / art. 78 LRSSS) et l'entente contractuelle DPA obtenue auprès de `privacy@cql.ca` (voir [`docs/vendor-efvp-checklist.md`](docs/vendor-efvp-checklist.md) et [`docs/oracle-vps-cql-runbook.md`](docs/oracle-vps-cql-runbook.md)). Une pharmacie qui choisit l'hébergement local (`Ollama`/`vLLM`/`llama.cpp`) ou désactive l'IA externe évite tout débordement hors Québec.
 
 ### 2.2 Retrait des fournisseurs antérieurs non évalués
 
@@ -105,7 +102,7 @@ journaux, ses sauvegardes et la configuration de son modèle.
 
 - **Cloudflare** : distribution du site statique (TLS), Workers/Pages, D1 et Durable Objects pour
   la file éphémère et le miroir chiffré optionnel. Les paquets sont chiffrés par le client.
-- **AWS Bedrock Canada** : fournisseur unique d'inférence clinique gérée au Canada (`ca.amazon.nova-lite-v1:0` via profil géographique `ca-central-1` Montréal / `ca-west-1` Calgary, ou mode opt-in `BEDROCK_STRICT_MONTREAL=true`), sans état, ZDR `mode = none`, BAA HIPAA, sans repli infonuagique tiers.
+- **Proxy Montréal (`ca-montreal-1`) + CQL Canada (`direct.api.cql.ca`)** : inférence clinique souveraine directe non-Cloudflare (`DeepSeek-V4.1-Flash-1214`, Colombie-Britannique, ZDR, zéro journalisation des contenus sur le proxy, aucun outil web externe, sans repli infonuagique tiers).
 - **Service d'envoi de courriel transactionnel** : utilisé uniquement pour un lien de reprise
   opaque (`#case=`/`#r=`), sans donnée clinique ni code d'accès.
 - **Google Places API** : restreint à la recherche d'adresses publiques de pharmacies lors de l'inscription pharmacie (désactivé pour les adresses personnelles des patients sur `/formulaire`), clé strictement côté serveur.
@@ -170,13 +167,14 @@ urgentes : **Info-Santé 811**.
 
 Pharmasoins is a free, open-source (GPL-3.0-or-later) local-first platform built in Quebec.
 Pharmacy records stay in each pharmacy's own encrypted local folder; there is no central patient
-database. When AI assistance is enabled, inference remains **inside Canada**: **AWS Bedrock
-Canada** runs by default using Canadian geographic **`ca.*` profiles** (`ca.amazon.nova-lite-v1:0`, routing inside Canada between `ca-central-1` Montréal and `ca-west-1` Calgary — required by AWS Bedrock for on-demand Nova Lite in `ca-central-1`) or in opt-in **strict Montreal-only mode** (`BEDROCK_STRICT_MONTREAL=true` when direct `ca-central-1` on-demand models are used), with account-level Zero Data Retention
-`mode = none`, invocation logging OFF, HIPAA BAA, and zero secondary cloud fallback (Google Cloud
-Vertex AI was removed so no 30-day safety-flag retention applies; on Bedrock outage the app falls
-back strictly to deterministic offline local Quebec protocols). **Because `ca.*` profiles
-can route to `ca-west-1` Calgary outside Québec, they require an outside-Québec PIA/EFVP
-and written agreement under Law 25 s. 17 and LRSSS s. 78** unless browser-only self-hosted inference, offline mode, or a direct single-region model with `BEDROCK_STRICT_MONTREAL=true` is used. Legacy unvetted providers, browser voice dictation (`SpeechRecognition`), automated clinical triage,
+database. When AI assistance is enabled, inference bypasses Cloudflare Workers and AWS Bedrock,
+routing directly from the pharmacy browser to a **Montréal, QC proxy (`ca-montreal-1`,
+`api.pharmasoins.ca`, DNS-Only)** and onward to **CQL Canada's direct non-Cloudflare ZDR endpoint
+(`https://direct.api.cql.ca/v1`, British Columbia, `DeepSeek-V4.1-Flash-1214`)** with zero prompt/output
+logging on disk, no external web tools, zero training, and deterministic offline local protocol
+fallback. **Because CQL inference executes in British Columbia outside Québec, a documented Law 25
+s. 17 / LRSSS s. 78 PIA/EFVP and vendor DPA (`privacy@cql.ca`) apply** unless browser-only self-hosted
+inference or offline mode is used. Legacy unvetted providers, browser voice dictation (`SpeechRecognition`), automated clinical triage,
 AI treatment plans (`planRapide`), and dosing calculators have been removed so AI features stay
 strictly limited to documentation support (always keeping **911** / **Info-Santé 811** notices). Client-side scrubbing before `/api/ai/questions` and two technical minimization
 layers (local identifier separation with 5-year age bands plus an outbound regex/literal/contextual

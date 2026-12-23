@@ -9,9 +9,9 @@
 export const SELF_HOSTED_STORAGE_KEY = 'pharmasoins:ai-provider-v2';
 export const SELF_HOSTED_KEY_SESSION_KEY = 'pharmasoins:ai-self-hosted-key-v1';
 
-export const PROVIDER_MODES = Object.freeze(['bedrock-canada', 'self-hosted-openai', 'disabled']);
+export const PROVIDER_MODES = Object.freeze(['cql', 'self-hosted-openai', 'disabled']);
 
-const DEFAULT_MODE = 'bedrock-canada';
+const DEFAULT_MODE = 'cql';
 const BLOCKED_HOSTS = Object.freeze(['opencode.ai', 'api.deepseek.com', 'deepseek.com']);
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
 const OLLAMA_CORS_HINT =

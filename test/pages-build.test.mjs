@@ -6,13 +6,12 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildPages, CSP, TABLEAU_CSP } from '../scripts/build-pages.mjs';
 
-function bedrockEnv(overrides = {}) {
+function cqlEnv(overrides = {}) {
   return {
-    AWS_ACCESS_KEY_ID: 'AKIAIOSFODNN7EXAMPLE',
-    AWS_SECRET_ACCESS_KEY: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
-    BEDROCK_REGION: 'ca-central-1',
-    BEDROCK_MODEL_ID: 'amazon.nova-lite-v1:0',
-    BEDROCK_STRICT_MONTREAL: 'true',
+    CQL_API_KEY: 'cql-test-key-pages-build',
+    CQL_BASE_URL: 'https://direct.api.cql.ca/v1',
+    CQL_COMPLEX_MODEL: 'DeepSeek-V4.1-Flash-1214',
+    CQL_LIGHT_MODEL: 'DeepSeek-V4.1-Flash-1214',
     ...overrides,
   };
 }
@@ -101,10 +100,11 @@ test('_headers carries the strict policy and never caches a page', () => {
   assert.match(relayModBlock, /Cache-Control: no-cache/, '/relay/v1/* must revalidate via ETag');
   assert.doesNotMatch(CSP, /unsafe-inline|unsafe-eval/);
 
-  // Law 25: only /tableau may reach a self-hosted OpenAI-compatible endpoint directly.
+  // Law 25: public pages only allow https://api.pharmasoins.ca (Oracle VPS Montréal DNS-Only proxy);
+  // only /tableau may also reach an operator's self-hosted OpenAI-compatible endpoint directly.
   assert.match(TABLEAU_CSP, /connect-src 'self' http: https:/);
-  assert.equal(TABLEAU_CSP, CSP.replace("connect-src 'self'", "connect-src 'self' http: https:"));
-  assert.match(CSP, /connect-src 'self';/);
+  assert.equal(TABLEAU_CSP, CSP.replace("connect-src 'self' https://api.pharmasoins.ca", "connect-src 'self' http: https:"));
+  assert.match(CSP, /connect-src 'self' https:\/\/api\.pharmasoins\.ca;/);
   assert.doesNotMatch(CSP, /connect-src 'self' http:/);
   for (const page of ['/tableau', '/tableau.html']) {
     const block = headers.slice(headers.indexOf(`\n${page}\n`)).split('\n\n')[0];
@@ -124,17 +124,18 @@ test('_headers carries the strict policy and never caches a page', () => {
 
 test('the build publishes the browser privacy modules and never ships Vertex server modules or keys', () => {
   // Browser-safe shared modules the pharmacist workspace imports directly.
-  for (const file of ['relay/v1/privacy-pipeline.js', 'relay/v1/self-hosted-openai-provider.js']) {
+  for (const file of ['relay/v1/privacy-pipeline.js', 'relay/v1/self-hosted-openai-provider.js', 'relay/v1/ai-endpoint.js']) {
     assert.ok(exists(file), `${file} must be published`);
     assert.doesNotMatch(read(file), /^import /m, `${file} must stay dependency-free`);
   }
   const routes = JSON.parse(read('_routes.json'));
-  for (const file of ['/relay/v1/privacy-pipeline.js', '/relay/v1/self-hosted-openai-provider.js']) {
+  for (const file of ['/relay/v1/privacy-pipeline.js', '/relay/v1/self-hosted-openai-provider.js', '/relay/v1/ai-endpoint.js']) {
     assert.ok(routes.exclude.includes(file), `${file} must be excluded from the API proxy`);
   }
 
-  // Server-only Bedrock and Vertex modules and credentials must never reach the CDN.
+  // Server-only CQL, Bedrock and Vertex modules and credentials must never reach the CDN.
   const files = fs.readdirSync(built, { recursive: true });
+  assert.equal(files.some((file) => /cql-provider/i.test(file)), false, 'no cql-provider* in dist/');
   assert.equal(files.some((file) => /bedrock-canada/i.test(file)), false, 'no bedrock-canada* in dist/');
   assert.equal(files.some((file) => /vertex-auth/i.test(file)), false, 'no vertex-auth* in dist/');
   assert.equal(files.some((file) => /vertex-montreal/i.test(file)), false, 'no vertex-montreal* in dist/');
@@ -143,6 +144,7 @@ test('the build publishes the browser privacy modules and never ships Vertex ser
     if (!fs.statSync(full).isFile()) continue;
     if (!/\.(?:js|html|txt|json|xml|css|webmanifest)$/i.test(file)) continue;
     const source = fs.readFileSync(full, 'utf8');
+    assert.equal(source.includes('CQL_API_KEY'), false, `dist/${file} must not reference CQL_API_KEY`);
     assert.equal(source.includes('AWS_ACCESS_KEY_ID'), false, `dist/${file} must not reference AWS_ACCESS_KEY_ID`);
     assert.equal(source.includes('AWS_SECRET_ACCESS_KEY'), false, `dist/${file} must not reference AWS_SECRET_ACCESS_KEY`);
     assert.equal(source.includes('bedrock-runtime.'), false, `dist/${file} must not embed the Bedrock host`);
@@ -221,7 +223,7 @@ test('public pages canonicalize to clean URLs and carry complete metadata', () =
 
 test('_routes.json keeps the CDN modules out of the API proxy function', () => {
   const routes = JSON.parse(read('_routes.json'));
-  assert.deepEqual(routes.include, ['/relay/v1/*', '/mcp', '/.well-known/*', '/oauth/*', '/status', '/api/donate/*', '/api/email-receipt', '/api/direct-link', '/api/feedback', '/api/ai/*', '/api/places/*', '/api/telnyx/*', '/api/remote-vault/*', '/api/usage/*', '/p/*']);
+  assert.deepEqual(routes.include, ['/relay/v1/*', '/mcp', '/.well-known/*', '/oauth/*', '/status', '/api/donate/*', '/api/email-receipt', '/api/direct-link', '/api/feedback', '/api/places/*', '/api/telnyx/*', '/api/remote-vault/*', '/api/usage/*', '/p/*']);
   assert.match(CSP, /manifest-src 'self'/);
   for (const file of ['/relay/v1/envelope.js', '/relay/v1/ramq.js', '/relay/v1/clinical-metrics.js']) {
     assert.ok(routes.exclude.includes(file), file);
@@ -718,7 +720,7 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
           },
           body: '{}',
         }),
-        env: bedrockEnv(),
+        env: cqlEnv(),
       });
       assert.equal(byokHeadersRes.status, 400, endpoint);
       assert.equal((await byokHeadersRes.json()).code, 'byok-removed', endpoint);
@@ -736,12 +738,12 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
         },
         body: JSON.stringify({ apiKey: 'sk-browser-owned-key', provider: 'openai' }),
       }),
-      env: bedrockEnv(),
+      env: cqlEnv(),
     });
     assert.equal(byokBodyRes.status, 400);
     assert.equal((await byokBodyRes.json()).code, 'byok-removed');
 
-    // Image captures are served by the operator's own endpoint: managed Bedrock vision stays off.
+    // Image captures are served by the operator's own endpoint: managed CQL vision stays off.
     const visionRes = await onAiAnalyze({
       request: new Request('https://pharmasoins.ca/api/ai/analyze', {
         method: 'POST',
@@ -757,16 +759,16 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
           form: { answers: { motif: 'Capture DSQ' } },
         }),
       }),
-      env: bedrockEnv(),
+      env: cqlEnv(),
     });
     assert.equal(visionRes.status, 403);
     assert.equal((await visionRes.json()).code, 'vision-disabled');
 
-    // Non-loopback /api/ai/test without BYOK reports managed readiness without calling AWS Bedrock.
-    let bedrockProbeCalls = 0;
+    // Non-loopback /api/ai/test without BYOK reports managed readiness without calling CQL.
+    let cqlProbeCalls = 0;
     const restoreFetch = patchGlobalFetch(async () => {
-      bedrockProbeCalls += 1;
-      return Response.json({ output: { message: { role: 'assistant', content: [{ text: '{"ok":true}' }] } } });
+      cqlProbeCalls += 1;
+      return Response.json({ model: 'DeepSeek-V4.1-Flash-1214', choices: [{ message: { role: 'assistant', content: '{"ok":true}' } }] });
     });
     try {
       const statusOnlyTest = await onAiTest({
@@ -780,14 +782,14 @@ test('/api/ai/* and /api/places/* enforce strict same-origin POSTs, rate limits,
           },
           body: '{}',
         }),
-        env: bedrockEnv(),
+        env: cqlEnv(),
       });
       assert.equal(statusOnlyTest.status, 200);
       const statusJson = await statusOnlyTest.json();
       assert.equal(statusJson.ok, true);
       assert.equal(statusJson.statusOnly, true);
       assert.equal(statusJson.code, 'managed-ready');
-      assert.equal(bedrockProbeCalls, 0, '/api/ai/test must not probe Bedrock for a status-only readiness check');
+      assert.equal(cqlProbeCalls, 0, '/api/ai/test must not probe CQL for a status-only readiness check');
     } finally {
       restoreFetch();
     }
@@ -858,9 +860,9 @@ test('/api/ai/analyze|assist|translate surface Canadian AI 429/503 outages as AI
       resetPagesRateLimits();
       let modelCalls = 0;
       const restoreFetch = patchGlobalFetch(async (url) => {
-        assert.ok(String(url).startsWith('https://bedrock-runtime.ca-central-1.amazonaws.com'));
+        assert.equal(String(url), 'https://direct.api.cql.ca/v1/chat/completions');
         modelCalls += 1;
-        return new Response(JSON.stringify({ __type: 'ServiceUnavailableException' }), { status: upstreamStatus });
+        return new Response(JSON.stringify({ error: { message: 'unavailable' } }), { status: upstreamStatus });
       });
       try {
         const res = await handler({
@@ -874,13 +876,13 @@ test('/api/ai/analyze|assist|translate surface Canadian AI 429/503 outages as AI
             },
             body: JSON.stringify(body),
           }),
-          env: bedrockEnv(),
+          env: cqlEnv(),
         });
         assert.equal(res.status, expectedStatus, `${endpoint} upstream ${upstreamStatus}`);
         const payload = await res.json();
         assert.equal(payload.error, 'AI_CANADA_UNAVAILABLE', `${endpoint} upstream ${upstreamStatus}`);
-        assert.equal(payload.region, 'ca-central-1');
-        assert.equal(modelCalls, 1, `${endpoint}: single Bedrock attempt with zero fallback`);
+        assert.equal(payload.region, 'ca-bc-direct');
+        assert.equal(modelCalls, 1, `${endpoint}: single CQL attempt with zero fallback`);
       } finally {
         restoreFetch();
         resetPagesRateLimits();
@@ -912,26 +914,24 @@ test('Wave 3A: Pages API endpoints cover POST validation, 400/403/405/413, and s
   try {
     // /api/ai/status: GET 200, POST 405.
     assert.equal((await onAiStatus({ request: new Request('https://pharmasoins.ca/api/ai/status', { method: 'POST' }), env: {} })).status, 405);
-    const statusOk = await onAiStatus({ request: new Request('https://pharmasoins.ca/api/ai/status'), env: bedrockEnv({ AWS_SECRET_ACCESS_KEY: 'sk-secret-must-not-leak' }) });
+    const statusOk = await onAiStatus({ request: new Request('https://pharmasoins.ca/api/ai/status'), env: cqlEnv({ CQL_API_KEY: 'cql-secret-must-not-leak' }) });
     assert.equal(statusOk.status, 200);
     const statusBody = await statusOk.json();
     assert.equal(statusBody.defaultConfigured, true);
-    assert.equal(statusBody.defaultProvider, 'bedrock-canada');
+    assert.equal(statusBody.defaultProvider, 'cql');
     assert.equal(statusBody.fallbackProvider, 'none');
     assert.equal(statusBody.fallbackEnabled, false);
     assert.equal(statusBody.fallbackConfigured, false);
-    assert.equal(statusBody.activeProvider, 'bedrock-canada');
-    assert.equal(statusBody.region, 'ca-central-1');
-    assert.equal(statusBody.strictMontreal, true);
+    assert.equal(statusBody.activeProvider, 'cql');
+    assert.equal(statusBody.region, 'ca-bc-direct');
+    assert.equal(statusBody.proxyRegion, 'ca-montreal-1');
+    assert.equal(statusBody.host, 'direct.api.cql.ca');
     assert.equal(statusBody.fallbackRegion, null);
     assert.deepEqual(statusBody.allowedModels, [
-      'amazon.nova-lite-v1:0',
-      'anthropic.claude-haiku-5-5',
-      'anthropic.claude-haiku-5-5-v1:0',
-      'anthropic.claude-sonnet-5-5',
-      'anthropic.claude-sonnet-5-5-v1:0',
+      'DeepSeek-V4.1-Flash-1214',
+      'Digby-Dart-1',
     ]);
-    assert.equal(JSON.stringify(statusBody).includes('sk-secret-must-not-leak'), false);
+    assert.equal(JSON.stringify(statusBody).includes('cql-secret-must-not-leak'), false);
 
     // /api/ai/test: 405 GET, 400 legacy BYOK body (byok-removed), 413 >4KB.
     assert.equal((await onAiTest({ request: new Request('https://pharmasoins.ca/api/ai/test'), env: {} })).status, 405);

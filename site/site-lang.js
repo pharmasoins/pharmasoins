@@ -373,7 +373,7 @@ export const SITE_PAGE_EN = Object.freeze({
     a14: 'No. Actual coverage for a service, vaccine, or prescription always depends on the pharmacist’s complete clinical review at the counter and verification with RAMQ or your private insurer.',
     hPrivacy: 'Privacy, security, and cookies',
     q15: 'How is my information protected under Quebec’s Law 25?',
-    a15: 'Pharmasoins applies privacy by design and technical data minimization with a local-first architecture: pharmacy records remain encrypted locally in the pharmacy’s own shared folder or LAN server (or an optional zero-knowledge encrypted mirror), under keys the pharmacy holds, with a nominative local staff roster, uncapped audit log, and external communications register (LRSSS s. 265), with zero central patient database on our servers. Browser voice dictation is completely disabled. For waiting-room QR intake, only an ephemeral 24-hour zero-knowledge ciphertext drop box (ECDH P-256 + AES-256-GCM, deleted upon pharmacy receipt) enables automatic counter delivery, with offline PSV1:/PSQ1: fallback. Before any AI call (including adaptive form questions), client-side scrubbing and two technical minimization layers reduce direct identifiers before inference; however, technical minimization is not legal anonymization under Law 25 or the LRSSS, and pharmacists must still verify free-text fields before sending. Managed inference runs solely on AWS Bedrock Canada via geographic ca.* profiles (ca.amazon.nova-lite-v1:0, routing inside Canada between ca-central-1 Montréal and ca-west-1 Calgary), with verified Zero Data Retention mode=none, invocation logging OFF, HIPAA BAA, zero training, and zero secondary cloud fallback. Because AWS Bedrock ca-central-1 requires ca.* profiles for on-demand Nova Lite and can route to ca-west-1 Calgary outside Québec, a documented Law 25 s. 17 / LRSSS s. 78 EFVP and written agreement apply before real-patient use unless the pharmacy uses a browser-only self-hosted local server (Ollama, vLLM, llama.cpp), offline mode, or opt-in BEDROCK_STRICT_MONTREAL=true on a single-region-enabled model; AI remains strictly a documentation aid — with no automated triage, no AI treatment plans, and no dosing calculators (emergency: 911 · Info-Santé: 811). Review our privacy policy for full details.',
+    a15: 'Pharmasoins applies privacy by design and technical data minimization with a local-first architecture: pharmacy records remain encrypted locally in the pharmacy’s own shared folder or LAN server (or an optional zero-knowledge encrypted mirror) under their own keys, with an untruncated named access log and external disclosure register (LRSSS s. 265), no central patient database, and no plaintext copy on our servers. Browser voice dictation is completely disabled. For waiting-room QR intake, only an ephemeral zero-knowledge relay queue (ECDH P-256 + AES-256-GCM, deleted upon pharmacy receipt, max 24 h) enables automatic counter delivery, with offline PSV1:/PSQ1: fallback. Before any AI call (including adaptive form questions), client-side scrubbing and two technical minimization layers reduce direct identifiers before inference; however, technical minimization is not legal anonymization under Law 25 or the LRSSS, and pharmacists must still verify free-text fields before sending. Sovereign Canadian inference routes directly from a Montreal, QC proxy (ca-montreal-1, api.pharmasoins.ca DNS-Only, zero Cloudflare proxy) to CQL’s direct non-Cloudflare endpoint in British Columbia (direct.api.cql.ca/v1, DeepSeek-V4.1-Flash-1214, ZDR, zero content logging, no external web tools, zero training, and offline local protocol fallback only). Because inference runs in British Columbia outside Québec, a documented Law 25 s. 17 / LRSSS s. 78 EFVP and vendor DPA apply before real-patient use unless the pharmacy uses a browser-only self-hosted local server (Ollama, vLLM, llama.cpp) or offline mode; AI remains strictly a documentation aid — with no automated triage, no AI treatment plans, and no dosing calculators (emergency: 911 · Info-Santé: 811). Review our privacy policy for full details.',
     btnPrivacyPolicy: 'Read the privacy policy',
     q16: 'Do you use tracking or advertising cookies?',
     a16: 'No. Pharmasoins uses no advertising cookies or commercial third-party trackers, so no ad-tracking banner is shown. Only first-party anonymous aggregate technical counters without patient data or personal identifiers may run, unless your pharmacy enables strict offline mode or opts out in Settings. Your browser only stores what is strictly needed locally on your device: language, theme, technical counter preference, a temporary RAMQ-free form draft, and for pharmacies, their shared local encrypted folder (plus strictly necessary session cookies when using optional remote access or a private relay). You can clear site data anytime in your browser.',
@@ -843,7 +843,7 @@ function applyTableauPage(lang) {
     ['incoming-alerts-title', 'New request alerts'],
     ['alert-test-btn', 'Test alert'],
     ['settings-ai-title', 'Clinical artificial intelligence'],
-    ['ai-mode-bedrock', 'Managed Canadian AI — AWS Bedrock (Montreal / Calgary)'],
+    ['ai-mode-cql', 'Sovereign Canadian AI — CQL direct via Montreal proxy (ZDR)'],
     ['ai-mode-self-hosted', 'Self-hosted local endpoint (Ollama / vLLM / llama.cpp)'],
     ['ai-mode-disabled', 'External AI disabled (local clinical protocols only)'],
     ['ai-self-hosted-test-btn', 'Test local server'],
@@ -965,7 +965,7 @@ function applyTableauPage(lang) {
     ['#incoming-alerts-section .settings-card-eyebrow', 'Workstation notifications'],
     ['#settings-ai-section .settings-card-eyebrow', 'Engine & privacy'],
     ['#ai-primary-card .ai-route-eyebrow', 'Managed engine'],
-    ['#ai-primary-details', 'AWS Bedrock · ca-central-1 (Montreal) / ca-west-1 (Calgary) · Verified Zero Data Retention (mode=none), logging off, HIPAA BAA, zero training.'],
+    ['#ai-primary-details', 'Montreal proxy (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (British Columbia) · ZDR, zero payload logging, no external web tools, zero training.'],
     ['#ai-efvp-note', 'Law 25 / LRSSS: Pharmasoins does not claim Law 25 or LRSSS certification; pharmacies remain responsible for their own privacy impact assessment (EFVP) and vendor agreements. Note: Self-hosted pharmacies remain solely responsible for their local environment.'],
     ['#ai-art77-manage-btn', 'Accept or manage s. 77 mandate'],
     ['#ai-art77-print-shortcut', 'Print signed certificate'],
@@ -1146,14 +1146,14 @@ function applyTableauPage(lang) {
     ];
   }, lang);
   setRichNodes(byId('vault-create-art77-label'), () => {
-    const ext = Object.assign(makeLink('/contrat-art77.html', 'written s. 77 LRSSS / s. 18.3 Law 25 mandate (v. 2026-12-16-v1)'), {
+    const ext = Object.assign(makeLink('/contrat-art77.html', 'written s. 77 LRSSS / s. 18.3 Law 25 mandate (v. 2026-12-23-v1)'), {
       target: '_blank',
       rel: 'noopener noreferrer',
     });
     return [
       document.createTextNode('Accept now the '),
       ext,
-      document.createTextNode(' for optional pharmasoins.ca hosted services (AWS Bedrock Canada AI, SMS QR link, <= 24 h relay). Optional — you can also sign, print, or save it later in Settings (not needed if self-hosted).'),
+      document.createTextNode(' for optional pharmasoins.ca hosted services (CQL Canada AI via Montreal proxy, SMS QR link, <= 24 h relay). Optional — you can also sign, print, or save it later in Settings (not needed if self-hosted).'),
     ];
   }, lang);
   setText(qs('label[for="vault-create-rprp-name"]'), 'Signing RPRP / pharmacist name and title *', lang);

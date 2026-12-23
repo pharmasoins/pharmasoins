@@ -1308,16 +1308,16 @@ try {
   await ws1.locator('#settings-ai-section').waitFor({ state: 'visible' });
   assert.equal(await ws1.locator('#vault-storage-section').isVisible(), false);
 
-  // 9b. Law 25 two-mode AI settings: AWS Bedrock Canada (Montréal strict / no third-party fallback) by default,
+  // 9b. Law 25 two-mode AI settings: CQL Canada direct (via Montréal Oracle VPS proxy) by default,
   // or an operator-owned OpenAI-compatible server called directly from the browser (never through /api/ai/*).
   const engineSummary = await ws1.locator('#ai-active-engine-summary').innerText();
-  assert.match(engineSummary, /Bedrock/i);
-  assert.match(engineSummary, /Canada|Montr[eé]al/i);
-  assert.doesNotMatch(engineSummary, /Vertex/i);
-  assert.doesNotMatch(engineSummary, /DS4\.1F|DeepSeek|OpenCode/i);
-  assert.equal(await ws1.locator('#ai-mode-bedrock').getAttribute('aria-checked'), 'true');
+  assert.match(engineSummary, /CQL/i);
+  assert.match(engineSummary, /Canada|Montr[eé]al|Colombie-Britannique/i);
+  assert.doesNotMatch(engineSummary, /Vertex|Bedrock/i);
+  assert.doesNotMatch(engineSummary, /OpenCode/i);
+  assert.equal(await ws1.locator('#ai-mode-cql').getAttribute('aria-checked'), 'true');
   assert.equal(await ws1.locator('#ai-routing-grid').isVisible(), true);
-  assert.match(await ws1.locator('#ai-primary-card').innerText(), /Bedrock|Nova Lite/i);
+  assert.match(await ws1.locator('#ai-primary-card').innerText(), /CQL|DeepSeek/i);
   assert.equal(await ws1.locator('#ai-fallback-card').count(), 0, 'Google Vertex fallback card removed');
   assert.equal(await ws1.locator('#ai-self-hosted-fields').isVisible(), false);
 
@@ -1344,7 +1344,7 @@ try {
   await ws1.locator('#ai-self-hosted-fields').waitFor({ state: 'visible' });
   assert.equal(await ws1.locator('#ai-routing-grid').isVisible(), false);
   assert.equal(await ws1.locator('#ai-mode-self-hosted').getAttribute('aria-checked'), 'true');
-  assert.equal(await ws1.locator('#ai-mode-bedrock').getAttribute('aria-checked'), 'false');
+  assert.equal(await ws1.locator('#ai-mode-cql').getAttribute('aria-checked'), 'false');
 
   // A plain-HTTP public host is refused (only loopback/LAN may use http) and must never activate.
   await selfHostedUrl.fill('http://ai.example.com/v1');
@@ -1412,11 +1412,11 @@ try {
   }
 
   // Switching back to managed Canadian AI and resetting restores the managed default cleanly.
-  await ws1.locator('#ai-mode-bedrock').click();
+  await ws1.locator('#ai-mode-cql').click();
   await ws1.locator('#ai-reset-btn').click();
-  await ws1.waitForFunction(() => /Bedrock/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? '') && /Canada|Montr[eé]al/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
+  await ws1.waitForFunction(() => /CQL/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? '') && /Canada|Montr[eé]al|Colombie-Britannique/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
   assert.equal(await ws1.locator('#ai-routing-grid').isVisible(), true);
-  assert.doesNotMatch(await ws1.locator('#ai-active-engine-summary').innerText(), /DS4\.1F|DeepSeek|OpenCode/i);
+  assert.doesNotMatch(await ws1.locator('#ai-active-engine-summary').innerText(), /Vertex|Bedrock|OpenCode/i);
   const settingsOverflowDesktop = await ws1.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(settingsOverflowDesktop <= 0, `/tableau settings overflows at 1440px by ${settingsOverflowDesktop}px`);
 
@@ -1435,9 +1435,9 @@ try {
   await ws1.locator('#ai-test-btn').click();
   await ws1.waitForFunction(() => /d[eé]sactiv[eé]e|disabled/i.test(document.getElementById('ai-settings-message')?.textContent ?? ''));
   assert.equal(ws1AiRequests.length, requestsBeforeDisabled, 'disabled AI test must not call /api/ai/*');
-  await ws1.locator('#ai-mode-bedrock').click();
+  await ws1.locator('#ai-mode-cql').click();
   await ws1.locator('#ai-reset-btn').click();
-  await ws1.waitForFunction(() => /Bedrock/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
+  await ws1.waitForFunction(() => /CQL/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
 
   // Clickwrap art. 77 mandate: navigate from AI status card -> Storage panel, accept, verify persistence & revoke/re-accept.
   await ws1.locator('#ai-art77-status-box').waitFor({ state: 'visible' });

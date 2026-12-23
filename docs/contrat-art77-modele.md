@@ -37,7 +37,7 @@
 
 ## 4. Lieu d’hébergement et communication hors Québec (art. 78 LRSSS / art. 17 Loi 25)
 
-- **Région contractuelle autorisée :** `______________________` (ex. `ca-central-1` Montréal, Québec uniquement avec `BEDROCK_STRICT_MONTREAL=true`, ou `ca-west-1` Calgary, Alberta pour profils `ca.*`).
+- **Région contractuelle autorisée :** `______________________` (ex. proxy Montréal `ca-montreal-1` DNS-Only → CQL `direct.api.cql.ca` en Colombie-Britannique, ZDR, sans outil web externe).
 - Aucun transfert ou basculement hors de la juridiction convenue sans autorisation écrite préalable de la pharmacie et EFVP actualisée (art. 17 Loi 25 / art. 78 LRSSS).
 - **Sous-traitants ultérieurs :** liste exhaustive annexée ; préavis écrit d’au moins **30 jours** avant ajout ou remplacement de tout sous-traitant ayant accès aux données, avec droit de résiliation sans pénalité.
 

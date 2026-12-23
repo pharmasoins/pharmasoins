@@ -6,12 +6,13 @@
 import {
   AI_DEFAULT_PROVIDER,
   AI_FALLBACK_PROVIDER,
-  BEDROCK_REGION,
-  BEDROCK_HOST,
-  BEDROCK_DEFAULT_MODEL,
-  BEDROCK_MONTREAL_DEFAULT_MODEL,
-  ALLOWED_BEDROCK_CANADA_MODELS,
-  ALLOWED_BEDROCK_MONTREAL_MODELS,
+  CQL_DEFAULT_BASE_URL,
+  CQL_REQUIRED_HOST,
+  CQL_REGION,
+  CQL_PROXY_REGION,
+  CQL_DEFAULT_COMPLEX_MODEL,
+  CQL_DEFAULT_LIGHT_MODEL,
+  ALLOWED_CQL_MODELS,
   AI_PROVIDERS,
   modelDisplayLabel,
   computeClinicalReasoningEffort,
@@ -71,12 +72,13 @@ import {
 export {
   AI_DEFAULT_PROVIDER,
   AI_FALLBACK_PROVIDER,
-  BEDROCK_REGION,
-  BEDROCK_HOST,
-  BEDROCK_DEFAULT_MODEL,
-  BEDROCK_MONTREAL_DEFAULT_MODEL,
-  ALLOWED_BEDROCK_CANADA_MODELS,
-  ALLOWED_BEDROCK_MONTREAL_MODELS,
+  CQL_DEFAULT_BASE_URL,
+  CQL_REQUIRED_HOST,
+  CQL_REGION,
+  CQL_PROXY_REGION,
+  CQL_DEFAULT_COMPLEX_MODEL,
+  CQL_DEFAULT_LIGHT_MODEL,
+  ALLOWED_CQL_MODELS,
   AI_PROVIDERS,
   modelDisplayLabel,
   computeClinicalReasoningEffort,
@@ -97,13 +99,11 @@ export {
  */
 export function getPublicAiStatus(env = null) {
   const status = getBasePublicAiStatus(env);
-  const regionPart = status.strictMontreal
-    ? 'Traitement au Québec seulement : AWS Bedrock Montréal (ca-central-1 uniquement, sans routage hors Québec, ZDR mode=none, BAA HIPAA)'
-    : 'Traitement au Canada seulement : AWS Bedrock Canada (ca-central-1 Montréal / ca-west-1 Calgary, ZDR mode=none, BAA HIPAA)';
+  const regionPart = 'Proxy québécois direct à Montréal (ca-montreal-1, DNS-Only sans proxy Cloudflare) vers CQL direct non-Cloudflare (direct.api.cql.ca, Colombie-Britannique, ZDR, sans entraînement ni journalisation des contenus)';
   return {
     ...status,
     managedVisionEnabled: env?.ALLOW_MANAGED_VISION === 'true',
-    privacySummaryFr: `${regionPart}, sans repli infonuagique externe (protocoles locaux hors ligne disponibles). Chaque appel est sans état et n’entraîne aucun entraînement sur vos données. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.`,
+    privacySummaryFr: `${regionPart}, sans outil web externe ni repli infonuagique tiers (protocoles locaux hors ligne disponibles). Chaque appel est sans état et n’entraîne aucun entraînement sur vos données. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.`,
   };
 }
 
@@ -1144,7 +1144,7 @@ export function questionsMatchLocale(questions, locale) {
 
 /**
  * Generate tailored intake follow-up questions for a patient's category and motif.
- * Uses AWS Bedrock Canada (ca-central-1) when the server is configured, falling back
+ * Uses CQL Canada direct (https://direct.api.cql.ca/v1) when the server is configured, falling back
  * deterministically to structured Quebec pharmacy protocols.
  */
 export async function generateAdaptiveQuestions(
@@ -1177,17 +1177,18 @@ export async function generateAdaptiveQuestions(
   const couRule = topic === 'cou'
     ? ' For emergency contraception, you may ONLY ask whether a positive pregnancy test was already done; never ask general pregnancy screening.'
     : '';
-  const sevenDimRule = (category === 'consultation' && topic !== 'cou' && topic !== 'hypertension')
-    ? ` For clinical symptom consultations, ALWAYS include the 7 assessment dimensions using these exact IDs so the pharmacist gets a complete OPQ workup, personalizing each question's phrasing/placeholder to the patient's reason: ${SEVEN_DIMENSION_IDS.join(', ')} (gen_onset chronology, gen_location location, gen_quality quality/character, gen_intensity quantity with type "scale", gen_circumstances onset circumstances, gen_factors aggravating/relieving factors, gen_associated associated symptoms/red flags), plus 1 to 3 targeted red-flag or tried questions.`
-    : '';
-  const diacriticRule = ` Patients often type short keywords without accents or diacritics (e.g. ASCII Vietnamese "Bi ho" = "bị ho" = cough, "dau hong" = "đau họng" = sore throat). Infer the intended clinical symptom in ${languageName} first, then ask symptom-specific questions written in natural ${languageName} with proper diacritics.`;
-  const systemPrompt = `You are a Quebec clinical pharmacist preparing targeted intake questions. Even if the patient's motif is short keywords or written in another language, write EVERY topicLabel, question label, placeholder, and option label ONLY in ${languageName} (locale: ${locale}). NEVER answer in French or English unless ${languageName} is that language.${diacriticRule} Output STRICT compact JSON only with keys: topicLabel (short string) and questions (5 to 12 short focused questions). Each question item: id, group ("red_flags"|"clinical"|"context"|"tried"), label (patient-friendly), type ("yesno"|"single"|"multi"|"text"|"scale"), redFlagIf ("yes" if group === "red_flags"), options (for single/multi: [{value, label}]). Red flags first, then clinical criteria, context, tried. ${fixedFormRule}${couRule}${sevenDimRule}`;
+  // Static byte-identical system prompt for CQL KV prefix caching (all per-case context rides in user JSON).
+  const systemPrompt = `You are a Quebec clinical pharmacist preparing targeted intake questions. Read locale, languageName, category, topic, includeSevenDimensions, and fixedFormContext from the user JSON payload. Even if the patient's motif is short keywords or written in another language, write EVERY topicLabel, question label, placeholder, and option label ONLY in the target languageName specified in the user JSON (never answer in French or English unless languageName is that language). Patients often type short keywords without accents or diacritics (e.g. ASCII Vietnamese "Bi ho" = "bị ho" = cough, "dau hong" = "đau họng" = sore throat). Infer the intended clinical symptom in that language first, then ask symptom-specific questions written in natural phrasing with proper diacritics. Output STRICT compact JSON only with keys: topicLabel (short string) and questions (5 to 12 short focused questions). Each question item: id, group ("red_flags"|"clinical"|"context"|"tried"), label (patient-friendly), type ("yesno"|"single"|"multi"|"text"|"scale"), redFlagIf ("yes" if group === "red_flags"), options (for single/multi: [{value, label}]). Red flags first, then clinical criteria, context, tried. When fixedFormRules are supplied in the user JSON, never repeat those already-collected items. When topic is "cou" (emergency oral contraception), focus strictly on unprotected intercourse timing, last menstrual period, vomiting, BMI/weight, interacting enzyme inducers, and pregnancy/breastfeeding safety. When includeSevenDimensions is true in the user JSON, ALWAYS include the 7 assessment dimensions using these exact IDs so the pharmacist gets a complete OPQ workup, personalizing each question's phrasing/placeholder to the patient's reason: ${SEVEN_DIMENSION_IDS.join(', ')} (gen_onset chronology, gen_location location, gen_quality quality/character, gen_intensity quantity with type "scale", gen_circumstances onset circumstances, gen_factors aggravating/relieving factors, gen_associated associated symptoms/red flags), plus 1 to 3 targeted red-flag or tried questions.`;
 
   const userPrompt = JSON.stringify({
     category,
+    topic,
     motif: motif || fallback.topicLabel,
     locale,
     languageName,
+    fixedFormRules: fixedFormRule || null,
+    includeSevenDimensions: category === 'consultation' && topic !== 'cou' && topic !== 'hypertension',
+    isCou: topic === 'cou',
   });
 
   const effortRes = computeClinicalReasoningEffort({
@@ -2018,90 +2019,16 @@ export async function analyzeConsultation(
   }));
 
   const isEnLocale = scrubbed.locale === 'en';
-  let systemPrompt = isEnLocale
-    ? 'You serve strictly as a documentation assistant to a Quebec community pharmacist (no automated clinical triage, no automated treatment plan, never diagnose, never prescribe autonomously). From de-identified clinical facts, optional images, closed `catalogCandidates` and `aqppCandidates`, output STRICT JSON ONLY: patientSummary (a plain-language documentation draft to review and edit by the pharmacist before sharing: what was discussed, points to verify, when to follow up or call 811/911), decisionRapide ({ headline (<=85 chars, concise neutral summary), rationale (1-2 crisp sentences, <=160 chars), attentionPoints (max 3 short verification points) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule, title, rationale (<=200 chars), conditionsToVerify (max 3 strings), combinableHint (optional short string) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (array selecting ONLY warranted reference indicators from ["bmi","clcr","egfr","frs"] — return [] for simple acute minor ailments like sore throat, cold, mild allergy, mild rash or routine new file with no chronic/renal/CV indication), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] choosing ONLY ids from catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (editable clinical note draft in `requestedTemplate` — for `soap`, MUST use newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :"; for `soapier`, MUST use all 7 newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :", "I — Intervention :", "E — Évaluation :", "R — Révision / Suivi :", NEVER a single paragraph and NEVER any PII; when `subjectiveSummary` is provided, base "S — Subjectif :" concisely on it; integrate `notes` (Tech notes), vitals, labs and biometrics into "O — Objectif :" and your documentation; note DSQ/allergy/PL 67 points to verify without claiming automated clinical validation), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). For claimability, give ONLY brief motif-specific criteria without unrelated drug examples or lists of irrelevant exceptions. Use `dkgKnowledgeContext` and `aqppCandidates` silently behind the scenes and NEVER emit "Pharmasoins MCP" or "DKG clinique" in any user-facing output (`soapDraft`, `patientSummary`, `decisionRapide`, `claimability`, `explainer`, `followUpSuggestion`). Mandatory clinical language: write ALL fields (decisionRapide, soapDraft, patientSummary, explainer, followUpSuggestion) in clinical English. If any patient-submitted text is in another language (e.g. Spanish, French, Vietnamese, etc.), ALWAYS translate it accurately into English inside Subjective and all SOAP sections — never copy foreign-language sentences verbatim.'
-    : 'Tu agis strictement comme assistant documentaire pour un pharmacien communautaire au Québec (INESSS / OPQ / PL 67 / RAMQ — aucun triage automatisé, aucun plan de traitement automatisé, aucun diagnostic). Tu reçois UNIQUEMENT des faits dépersonnalisés, des images optionnelles, `catalogCandidates` (Boîte à outils) et `aqppCandidates` (règles PL 67 / RAMQ). Sois TRÈS CONCIS dans le résumé documentaire. Réponds UNIQUEMENT en JSON valide : patientSummary (ébauche en langage clair à réviser par le pharmacien avant remise : éléments notés, rappels 811/911), decisionRapide ({ headline (max 85 car., titre documentaire neutre), rationale (1-2 phrases courtes max 160 car.), attentionPoints (max 3 points de vérification brefs) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule (ex. "Règle 30"), title, rationale (max 200 car.), conditionsToVerify (max 3 conditions brèves), combinableHint (facultatif, court) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (liste contenant UNIQUEMENT les indicateurs pertinents parmi ["bmi","clcr","egfr","frs"] — retourne [] pour une condition mineure aiguë simple comme mal de gorge, rhume, allergie bénigne ou nouveau dossier de routine sans contexte rénal/cardio/poids), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] en choisissant UNIQUEMENT des `id` de catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (ébauche de note clinique structurée selon `requestedTemplate` — pour `soap`, sépare OBLIGATOIREMENT les sections avec les en-têtes exacts « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : » ; pour `soapier`, sépare OBLIGATOIREMENT les 7 sections avec « S — Subjectif : », « O — Objectif : », « A — Analyse : », « P — Plan d’intervention : », « I — Intervention : », « E — Évaluation : » et « R — Révision / Suivi : », jamais un paragraphe unique et ZÉRO PII ; lorsque `subjectiveSummary` est fourni, appuie « S — Subjectif : » de façon concise sur celui-ci ; intègre `notes` (notes tech/ATP), signes vitaux, labos et biométrie dans « O — Objectif : » ; structure les éléments DSQ, allergies, exclusions et cadre PL 67/RAMQ à vérifier par le pharmacien), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). Pour claimability, donne UNIQUEMENT les critères brefs propres au motif sans exemples sans rapport ni liste d’autres exceptions. Appuie-toi silencieusement sur `dkgKnowledgeContext` et `aqppCandidates` en arrière-plan sans JAMAIS écrire « Pharmasoins MCP » ni « DKG clinique » dans les champs visibles (`soapDraft`, `patientSummary`, `decisionRapide`, `claimability`, `explainer`, `followUpSuggestion`). Langue clinique obligatoire : rédige TOUS les champs (decisionRapide, soapDraft, patientSummary, explainer, followUpSuggestion) en français clinique du Québec. Si le patient a saisi des textes dans une autre langue (ex. espagnol, anglais, vietnamien, arabe, chinois, etc.), traduis-les TOUJOURS fidèlement en français dans « S — Subjectif » et partout dans la note SOAP — ne recopie jamais de texte brut en langue étrangère.';
-  systemPrompt += buildPatientLanguageContextRule(scrubbed);
-
-  if (previousAnalysis || existingSoapNote) {
-    systemPrompt += isEnLocale
-      ? ' Incremental update (Option A): `previousAnalysis` and/or `existingSoapNote` are provided. Do NOT start from scratch: preserve still-valid elements from `previousAnalysis` and keep pharmacist-authored observations/edits in `existingSoapNote`, updating ONLY the sections affected by the new `pharmacistClarification`, newly added vitals/labs/medications, or clinical changes.'
-      : ' Mise à jour incrémentielle (Option A) : `previousAnalysis` et/ou `existingSoapNote` sont fournis. Ne repars PAS de zéro : conserve les éléments toujours valides de `previousAnalysis` ainsi que les observations ou modifications déjà rédigées par le pharmacien dans `existingSoapNote`, en actualisant UNIQUEMENT les sections touchées par la nouvelle précision (`pharmacistClarification`) ou les nouveaux signes vitaux/labos/médicaments.';
-  }
-
   const newFileOrNewRx = isNewFileOrNewRxContext(scrubbed, baseExtra);
-  if (scrubbed.category === 'nouveau-dossier') {
-    systemPrompt += isEnLocale
-      ? ' For a new patient file, document administrative vs pharmacist verification context cleanly and do not invent a clinical intervention, claimability rule or reference without a real clinical complaint.'
-      : ' Pour un nouveau dossier, distingue clairement l’ouverture administrative des vérifications pharmacien et n’invente aucune intervention clinique, règle de réclamation ni référence sans motif clinique réel.';
-    if (routineNewFile) {
-      systemPrompt += isEnLocale
-        ? ' No acute clinical concern was submitted: return references: [], claimability: null, and a decisionRapide limited to global file verification. Still generate a complete, chart-ready soapDraft for opening the new patient file / new prescription (Subjective translated to English, Objective profile/allergies/DSQ, Assessment global file verification, Plan file setup/transfer and patient counseling including 811/911).'
-        : ' Aucun motif clinique aigu n’a été soumis : retourner references: [], claimability: null, et une decisionRapide limitée à la validation globale du dossier. Génère tout de même un soapDraft complet et prêt à classer au dossier patient pour l’ouverture du nouveau dossier / nouvelle ordonnance (S — Subjectif traduit en français, O — Objectif avec allergies/profil/DSQ, A — Analyse de validation globale du dossier et innocuité, P — Plan d’intervention avec création du dossier, transfert si requis et conseils patient 811/911).';
-    }
-  }
-  if (!routineNewFile && newFileOrNewRx) {
-    systemPrompt += isEnLocale
-      ? ' New patient file and/or new prescription context: document file opening/update and new prescription safety verification clearly inside soapDraft (S/O/A/P), ready to file in the patient chart.'
-      : ' Contexte d’ouverture de nouveau dossier et/ou nouvelle ordonnance : structure `soapDraft` (S/O/A/P) de façon complète et prête à classer au dossier patient pour l’ouverture/mise à jour du dossier et la vérification sécuritaire de la nouvelle ordonnance.';
-  }
-
-  if (dkgContext?.promptBlock) {
-    systemPrompt += scrubbed.locale === 'en'
-      ? ' When `dkgKnowledgeContext` is present, ground red-flag verification notes, documentation points, follow-up and citations silently in those Quebec clinical references without inventing external URLs and without ever mentioning "Pharmasoins MCP" or "DKG clinique" in user-facing output.'
-      : ' Lorsque `dkgKnowledgeContext` est présent, appuie silencieusement les points de vérification, le suivi documentaire et les citations sur ces références cliniques du Québec sans inventer d’URL externe ni jamais nommer « Pharmasoins MCP » ou « DKG clinique » dans les champs visibles.';
-  }
-
-  if (dkgContext?.promptBlock?.billingActs?.length) {
-    systemPrompt += scrubbed.locale === 'en'
-      ? ' When `dkgKnowledgeContext.billingActs` is present, ground `claimability` in those fee-schedule acts (amount, LAM or RGAM instrument, billing and non-billing conditions) and state that the pharmacist must confirm the current RAMQ Manuel des pharmaciens; never assert automatic billing eligibility or submission.'
-      : ' Lorsque `dkgKnowledgeContext.billingActs` est présent, appuie la `claimability` sur ces actes (montant, instrument LAM ou RGAM, conditions facturables et non facturables) et précise que le pharmacien doit confirmer au Manuel des pharmaciens de la RAMQ; ne jamais affirmer une admissibilité ou une soumission automatique.';
-  }
-
-  if (dkgContext?.promptBlock?.professionalActivities?.length) {
-    systemPrompt += scrubbed.locale === 'en'
-      ? ' When `dkgKnowledgeContext.professionalActivities` is present, use it as the scope framework: name the legal basis and required conditions before proposing the act, and never present an activity as authorized in this case unless its conditions are met.'
-      : ' Lorsque `dkgKnowledgeContext.professionalActivities` est présent, utilise-le comme cadre de pratique : nomme la base légale et les conditions requises avant de proposer l’acte, et ne présente jamais une activité comme autorisée dans ce cas sans que ses conditions soient remplies.';
-  }
-
-  if (dkgContext?.promptBlock?.practiceQuestions?.length) {
-    systemPrompt += scrubbed.locale === 'en'
-      ? ' When `dkgKnowledgeContext.practiceQuestions` is present, apply the Order\'s practice guidance: follow the stated conditions and referral triggers, and never let a FAQ answer override the pharmacist\'s own clinical evaluation.'
-      : ' Lorsque `dkgKnowledgeContext.practiceQuestions` est présent, applique les balises de pratique de l’Ordre : respecte les conditions et les critères d’orientation indiqués, sans jamais laisser une réponse de FAQ remplacer l’évaluation clinique du pharmacien.';
-  }
-
-  if (dkgContext?.promptBlock?.clinicalEvidence?.length) {
-    systemPrompt += scrubbed.locale === 'en'
-      ? ' When `dkgKnowledgeContext.clinicalEvidence` is present, incorporate its structured clinical takeaways, deprescribing/stewardship criteria, vaccination or pediatric thresholds, and cite verified sources without claiming automated clinical validation.'
-      : ' Lorsque `dkgKnowledgeContext.clinicalEvidence` est présent, intègre ses points clés cliniques, critères de déprescription/usage optimal, balises vaccinales ou pédiatriques et cite les sources vérifiées sans prétendre à une validation clinique automatisée.';
-  }
-
-  if (dkgContext?.promptBlock?.drugReferences?.length) {
-    systemPrompt += scrubbed.locale === 'en'
-      ? ' When `dkgKnowledgeContext.drugReferences` is present, verify boxed warnings, renal/hepatic dosing adjustments, drug interactions, and pregnancy/lactation cautions against official Canadian monographs before recommending therapy.'
-      : ' Lorsque `dkgKnowledgeContext.drugReferences` est présent, vérifie les mises en garde encadrées, ajustements rénaux/hépatiques, interactions clés et précautions en grossesse/allaitement avec les monographies canadiennes officielles.';
-  }
-
-  if (dkgContext?.promptBlock?.travelDestinations?.length) {
-    systemPrompt += scrubbed.locale === 'en'
-      ? ' When `dkgKnowledgeContext.travelDestinations` is present, account for country-specific malaria resistance/prophylaxis, Yellow Fever entry vs risk rules, altitude risks, and current GAC/PHAC/PIQ travel health notices.'
-      : ' Lorsque `dkgKnowledgeContext.travelDestinations` est présent, tiens compte des risques pays (résistance/prophylaxie du paludisme, exigence vs recommandation de fièvre jaune, altitude) et vérifie les avis santé-voyage à jour (Gouvernement du Canada / PIQ).';
-  }
-
-  if (dkgContext?.promptBlock?.practiceNotes?.length) {
-    systemPrompt += scrubbed.locale === 'en'
-      ? ' When `dkgKnowledgeContext.practiceNotes` is present, treat them strictly as secondary, unverified anecdotal pharmacist field notes (useful for anticipating RAMQ billing nuances, order-of-operations pitfalls, or documentation tips). Never present them as official RAMQ adjudication or let them override official OPQ/INESSS/RAMQ rules, always surface when peer consensus is mixed/debated, and never mention "Pharmasoins MCP" or "DKG clinique".'
-      : ' Lorsque `dkgKnowledgeContext.practiceNotes` est présent, traite ces éléments strictement comme des retours terrain anecdotiques et non vérifiés entre pharmaciens (utiles pour anticiper des nuances de facturation RAMQ, l’ordre des actes ou des conseils de documentation). Ne les présente jamais comme une adjudication officielle de la RAMQ, ne les laisse jamais prévaloir sur les règles officielles OPQ/INESSS/RAMQ, signale lorsque le consensus est partagé ou débattu, et ne mentionne jamais « Pharmasoins MCP » ni « DKG clinique ».';
-  }
-
-  if (pl67DecisionTrees.length) {
-    systemPrompt += scrubbed.locale === 'en'
-      ? ' Follow `pl67DecisionTrees` step by step for `claimability`: separate PL 67 prescribing scope from billing eligibility, apply Article 6.2.4.1 exclusions, check Schedule II/III/unscheduled appropriateness vs Schedule I + named exception lists, route vaccination to Règle 42, respect concomitant R32+R38/R10 and R38 cessation gates, and note insured service at $0 when billing criteria are not met.'
-      : ' Suis `pl67DecisionTrees` étape par étape pour `claimability` : distingue champ de pratique PL 67 et admissibilité à la facturation, applique les exclusions de l’article 6.2.4.1, vérifie traitement annexe II/III/hors annexe vs annexe I + listes d’exceptions nommées, oriente toute vaccination vers Règle 42, applique les règles concomitantes R32+R38/R10 et les portes R38 cessation, et précise service assuré tarifé à 0 $ si non admissible.';
-  }
+  // Static byte-identical system prompt per locale for CQL KV prefix caching (all per-case context and RAG chunks sit at the end of the user message).
+  const systemPrompt = isEnLocale
+    ? 'You serve strictly as a documentation assistant to a Quebec community pharmacist (no automated clinical triage, no automated treatment plan, never diagnose, never prescribe autonomously). From de-identified clinical facts, optional images, closed `catalogCandidates` and `aqppCandidates`, output STRICT JSON ONLY: patientSummary (a plain-language documentation draft to review and edit by the pharmacist before sharing: what was discussed, points to verify, when to follow up or call 811/911), decisionRapide ({ headline (<=85 chars, concise neutral summary), rationale (1-2 crisp sentences, <=160 chars), attentionPoints (max 3 short verification points) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule, title, rationale (<=200 chars), conditionsToVerify (max 3 strings), combinableHint (optional short string) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (array selecting ONLY warranted reference indicators from ["bmi","clcr","egfr","frs"] — return [] for simple acute minor ailments like sore throat, cold, mild allergy, mild rash or routine new file with no chronic/renal/CV indication), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] choosing ONLY ids from catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (editable clinical note draft in `requestedTemplate` — for `soap`, MUST use newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :"; for `soapier`, MUST use all 7 newline-separated headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :", "I — Intervention :", "E — Évaluation :", "R — Révision / Suivi :", NEVER a single paragraph and NEVER any PII; when `subjectiveSummary` is provided, base "S — Subjectif :" concisely on it; integrate `notes` (Tech notes), vitals, labs and biometrics into "O — Objectif :" and your documentation; note DSQ/allergy/PL 67 points to verify without claiming automated clinical validation), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). For claimability, give ONLY brief motif-specific criteria without unrelated drug examples or lists of irrelevant exceptions. Use `dkgKnowledgeContext` and `aqppCandidates` silently behind the scenes and NEVER emit "Pharmasoins MCP" or "DKG clinique" in any user-facing output. Mandatory clinical language: write ALL fields in clinical English. When `patientSourceLanguage` is provided in the user JSON and differs from English, interpret unaccented/abbreviated wording (e.g. ASCII Vietnamese "Bi ho" = cough) accurately and ALWAYS translate faithfully into English — never copy foreign-language text verbatim. When `previousAnalysis` or `existingSoapNote` is present, do NOT start from scratch: preserve valid elements and update ONLY affected sections. When `clinicalFacts.category` is "nouveau-dossier" or `newFileOrNewRx` is true, distinguish administrative opening vs pharmacist safety verification; if `routineNewFile` is true, return references: [], claimability: null, and still generate a complete chart-ready soapDraft including 811/911. When `dkgKnowledgeContext` is present, ground red-flag notes, billingActs (confirm current RAMQ Manuel des pharmaciens; never assert automatic eligibility), professionalActivities (legal basis & conditions), practiceQuestions, clinicalEvidence, drugReferences (boxed warnings, renal/hepatic dosing brackets, interactions, pregnancy/lactation), travelDestinations, and anecdotal practiceNotes silently without inventing URLs. When `pl67DecisionTrees` is present, follow steps for `claimability` (PL 67 scope vs billing, Art. 6.2.4.1 exclusions, Schedule II/III/unscheduled vs I + exception lists, Règle 42 vaccines, concomitant R32+R38/R10, R38 cessation gates, $0 insured service if non-claimable).'
+    : 'Tu agis strictement comme assistant documentaire pour un pharmacien communautaire au Québec (INESSS / OPQ / PL 67 / RAMQ — aucun triage automatisé, aucun plan de traitement automatisé, aucun diagnostic). Tu reçois UNIQUEMENT des faits dépersonnalisés, des images optionnelles, `catalogCandidates` (Boîte à outils) et `aqppCandidates` (règles PL 67 / RAMQ). Sois TRÈS CONCIS. Réponds UNIQUEMENT en JSON valide : patientSummary (ébauche en langage clair à réviser par le pharmacien avant remise : éléments notés, rappels 811/911), decisionRapide ({ headline (max 85 car., titre neutre), rationale (1-2 phrases max 160 car.), attentionPoints (max 3 points brefs) }), claimability ({ status: "potentially-claimable"|"verify-criteria"|"non-claimable", rule (ex. "Règle 30"), title, rationale (max 200 car.), conditionsToVerify (max 3 conditions brèves), combinableHint (facultatif, court) }), explainer ({ factsUsed, reasoningSteps, missingInfo }), relevantCalculators (liste contenant UNIQUEMENT les indicateurs pertinents parmi ["bmi","clcr","egfr","frs"] — retourne [] pour une condition mineure aiguë simple ou nouveau dossier de routine sans contexte rénal/cardio/poids), extractedVitals ([{ kind: "blood-pressure"|"glycemia"|"heart-rate"|"temperature", sbp, dbp, pulse, glucose, measuredOn, note }]), extractedLabs ([{ key, name, value, unit, date }]), extractedBiometrics ({ weightKg, heightCm }), references ([{ id, whyRelevant }] en choisissant UNIQUEMENT des `id` de catalogCandidates), actType ("consultation"|"adaptation"|"prolongation"|"minor-ailment"|"otc-recommendation"|"referral"|"vaccination"|"other"), soapDraft (ébauche structurée selon `requestedTemplate` — pour `soap`, sépare OBLIGATOIREMENT les sections avec « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : » ; pour `soapier`, ajoute « I — Intervention : », « E — Évaluation : » et « R — Révision / Suivi : », jamais un paragraphe unique et ZÉRO PII ; intègre `subjectiveSummary`, `notes`, signes vitaux, labos et biométrie), followUpSuggestion ({ recommended: boolean, actType: "suivi-clinique"|"vaccination"|"labo"|"autre", firstDueInDays: 1..180, intervalDays: 1..180, plannedCount: 1..6, note: string, rationale: string, items: [{ label, note, actType, firstDueInDays, intervalDays, plannedCount }] }). Pour claimability, donne UNIQUEMENT les critères brefs propres au motif sans exemples sans rapport. Appuie-toi silencieusement sur `dkgKnowledgeContext` et `aqppCandidates` sans JAMAIS écrire « Pharmasoins MCP » ni « DKG clinique » dans les champs visibles. Langue clinique obligatoire : rédige TOUS les champs en français clinique du Québec. Lorsque `patientSourceLanguage` est présent et diffère du français, interprète fidèlement toute saisie sans accents/abrégée (ex. vietnamien ASCII « Bi ho » = toux) et traduis TOUJOURS en français — ne recopie jamais de texte brut en langue étrangère. Lorsque `previousAnalysis` ou `existingSoapNote` est fourni, ne repars PAS de zéro : conserve les éléments valides et mets à jour UNIQUEMENT les sections touchées. Lorsque `clinicalFacts.category` vaut "nouveau-dossier" ou `newFileOrNewRx` vaut true, distingue ouverture administrative et vérifications pharmacien ; si `routineNewFile` vaut true, retourne references: [], claimability: null, avec un soapDraft complet incluant 811/911. Lorsque `dkgKnowledgeContext` est présent, appuie silencieusement drapeaux rouges, `billingActs` (confirmer au Manuel des pharmaciens RAMQ, aucune admissibilité automatique), `professionalActivities` (base légale/conditions), `practiceQuestions`, `clinicalEvidence`, `drugReferences` (mises en garde, paliers rénaux/hépatiques, interactions, grossesse/allaitement), `travelDestinations` et `practiceNotes` anecdotiques sans inventer d’URL. Lorsque `pl67DecisionTrees` est présent, suis ses étapes pour `claimability` (champ PL 67 vs facturation, exclusions art. 6.2.4.1, annexe II/III/hors annexe vs I + exceptions, Règle 42 vaccins, R32+R38/R10 concomitants, portes R38 cessation, service assuré à 0 $ si non admissible).';
 
   const userPayload = JSON.stringify({
     requestedTemplate: baseExtra.template,
+    newFileOrNewRx,
+    ...(scrubbed.patientLocale ? { patientSourceLanguage: `${scrubbed.patientLanguage || scrubbed.patientLocale} (${scrubbed.patientLocale})` } : {}),
     clinicalFacts: scrubbed,
     computedSignals: signals,
     routineNewFile,

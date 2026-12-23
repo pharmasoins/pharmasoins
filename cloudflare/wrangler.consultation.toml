@@ -14,12 +14,6 @@ crons = ["0 */6 * * *"]
 [vars]
 CONSULTATION_MODE = "off"
 CONSULTATION_PHARMACY_MODE = "off"
-# AI clinical gateway — non-secret AWS Bedrock Canada configuration only (no external cloud fallback).
-# Never store credentials in this file; use Worker secrets instead:
-#   wrangler secret put AWS_ACCESS_KEY_ID
-#   wrangler secret put AWS_SECRET_ACCESS_KEY
-AI_DEFAULT_PROVIDER = "bedrock-canada"
-BEDROCK_REGION = "ca-central-1"
-BEDROCK_STRICT_MONTREAL = "false"
-# Canadian geographic inference profile (ca-central-1 Montréal / ca-west-1 Calgary); AWS ca-central-1 requires ca.* for on-demand Nova Lite.
-BEDROCK_MODEL_ID = "ca.amazon.nova-lite-v1:0"
+# DEPRECATED FOR AI INFERENCE: Clinical AI proxy (/api/ai/*) moved OFF Cloudflare Workers +
+# AWS Bedrock to Oracle VPS ca-montreal-1 (deploy/oracle-vps/, https://api.pharmasoins.ca ->
+# https://direct.api.cql.ca/v1). Do NOT add AWS Bedrock or CQL credentials to this Worker.

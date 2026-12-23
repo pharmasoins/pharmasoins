@@ -1,6 +1,6 @@
 // Shared request guards, BYOK rejection, reasoning header parsing, vision crop enforcement,
-// global managed hourly caps, and AWS Bedrock Canada (ca-central-1) unavailable responses
-// for /api/ai/* functions.
+// global managed hourly caps, and CQL Canada (direct.api.cql.ca) unavailable responses
+// for /api/ai/* local preview handlers (production traffic routes directly to Oracle VPS api.pharmasoins.ca).
 import { apiJson, takeDurableRateLimit } from './pages-guard.mjs';
 
 export const VISION_BYTE_THRESHOLD = 512 * 1024;
@@ -8,7 +8,7 @@ export const VISION_BYTE_THRESHOLD = 512 * 1024;
 export const BYOK_REMOVED = Object.freeze({
   ok: false,
   code: 'byok-removed',
-  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (AWS Bedrock Canada) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (CQL Canada via le proxy Montréal) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
 });
 
 export const REASONING_MODES = new Set(['auto', 'low', 'high']);
@@ -97,10 +97,10 @@ export async function enforceGlobalAiLimit(env) {
 export function aiUnavailableResponse(result) {
   const outage = result?.aiUnavailable;
   if (!outage) return null;
-  return apiJson(outage.status === 429 ? 429 : 503, {
+  return apiJson(outage.status === 429 ? 429 : (outage.status === 502 ? 502 : 503), {
     ok: false,
     error: 'AI_CANADA_UNAVAILABLE',
-    region: outage.region || 'ca-central-1',
+    region: outage.region || 'ca-bc-direct',
     retryable: outage.retryable !== false,
   });
 }

@@ -130,8 +130,9 @@ test('Law 25 governance docs carry the RPRP contact, Montreal region, register a
   for (const doc of [efvp, adoption, incident]) {
     assert.match(doc, /confidentialite@pharmasoins\.ca/);
   }
-  assert.match(efvp, /ca-central-1/);
-  assert.match(efvp, /https:\/\/aws\.amazon\.com\/service-terms\//);
+  assert.match(efvp, /ca-montreal-1/);
+  assert.match(efvp, /direct\.api\.cql\.ca/);
+  assert.match(efvp, /privacy@cql\.ca/);
   assert.match(efvp, /https:\/\/www\.cloudflare\.com\/cloudflare-customer-dpa\//);
   assert.match(efvp, /https:\/\/telnyx\.com\/legal\/data-processing-addendum/);
   assert.match(efvp, /https:\/\/resend\.com\/security\/gdpr/);

@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: probe the server-side AWS Bedrock Canada (ca-central-1) connection,
+// Local preview / fallback route: probe the server-side CQL Canada (direct.api.cql.ca) connection,
 // or report zero-secret managed readiness to non-loopback callers.
 import { testAiConnection, getPublicAiStatus } from '../../../clinical/shared/ai-clinical.mjs';
 import { BYOK_REMOVED, hasLegacyByokInput } from '../../../cloudflare/worker/ai-route-guard.mjs';
@@ -59,8 +59,8 @@ export const onRequest = async ({ request, env, fetchImpl = fetch }) => {
           }
         : null,
       message: status.defaultConfigured
-        ? 'Le service d’IA clinique canadien (AWS Bedrock Canada — ca-central-1) est configuré côté serveur.'
-        : 'AWS Bedrock Canada (ca-central-1) n’est pas configuré côté serveur.',
+        ? 'Le service d’IA clinique canadien (CQL Canada direct.api.cql.ca via proxy Montréal ca-montreal-1) est configuré côté serveur.'
+        : 'CQL Canada (direct.api.cql.ca) n’est pas configuré côté serveur.',
     });
   }
   const result = await testAiConnection({ env, fetchImpl });

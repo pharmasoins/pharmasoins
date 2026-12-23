@@ -9,6 +9,7 @@ import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters
 import { ageToFiveYearBand, scrubOutboundText, stripIdentifiersForInference } from '/relay/v1/privacy-pipeline.js';
 import { callSelfHostedOpenAi, classifyEndpointUrl, clearSelfHostedApiKey, clearSelfHostedConfig, normalizeBaseUrl, readSelfHostedConfig, saveSelfHostedConfig, testSelfHostedConnection } from '/relay/v1/self-hosted-openai-provider.js';
 import { isUsageTelemetryEnabled, isUsageTelemetryOptOut, queueUsageEvent, setUsageTelemetryOptOut } from '/usage-beacon.js?v=20261215-u1';
+import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout } from '/relay/v1/ai-endpoint.js';
 
 const $ = (id) => document.getElementById(id);
 function parsePendingClaim() {
@@ -117,15 +118,15 @@ const CATEGORY_DEFS = {
 const AI_REASONING_STORAGE_KEY = 'pharmasoins:ai-reasoning-v1';
 const AI_REASONING_VALUES = ['auto', 'low', 'high'];
 const AI_RETIRED_STORAGE_PREFIXES = ['ps_ai_', 'ps_or_'];
-const AI_MODE_MANAGED = 'bedrock-canada';
+const AI_MODE_MANAGED = 'cql';
 const AI_MODE_SELF_HOSTED = 'self-hosted-openai';
 const AI_MODE_DISABLED = 'disabled';
-const AI_MANAGED_MODEL_LABEL = 'Amazon Nova Lite (Bedrock · Canada)';
-const AI_MANAGED_PROVIDER_LABEL = 'AWS Bedrock — Canada (Montréal / Calgary)';
-const AI_MANAGED_PROVIDER_LABEL_EN = 'AWS Bedrock — Canada (Montreal / Calgary)';
+const AI_MANAGED_MODEL_LABEL = 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)';
+const AI_MANAGED_PROVIDER_LABEL = 'Proxy Montréal (ca-montreal-1) → CQL Colombie-Britannique';
+const AI_MANAGED_PROVIDER_LABEL_EN = 'Montreal proxy (ca-montreal-1) → CQL British Columbia';
 const AI_SELF_HOSTED_LABEL = 'Serveur local auto-hébergé';
 const AI_SELF_HOSTED_LABEL_EN = 'Self-hosted local server';
-const AI_CANADA_UNAVAILABLE_MESSAGE = 'IA clinique canadienne temporairement indisponible (AWS Bedrock Canada — aucun basculement hors Canada). Réessayez dans un instant.';
+const AI_CANADA_UNAVAILABLE_MESSAGE = 'IA clinique canadienne temporairement indisponible (CQL Canada direct — aucun basculement hors Canada). Réessayez dans un instant.';
 const AI_ENDPOINT_BADGE_LABELS = {
   local: 'Localhost',
   lan: 'Réseau local',
@@ -236,7 +237,7 @@ function getActiveSelfHostedConfig() {
 function getSelectedAiMode() {
   const selfBtn = $('ai-mode-self-hosted');
   const disabledBtn = $('ai-mode-disabled');
-  if ($('ai-mode-bedrock') || selfBtn || disabledBtn) {
+  if ($('ai-mode-cql') || selfBtn || disabledBtn) {
     if (disabledBtn?.getAttribute('aria-checked') === 'true') return AI_MODE_DISABLED;
     return selfBtn?.getAttribute('aria-checked') === 'true' ? AI_MODE_SELF_HOSTED : AI_MODE_MANAGED;
   }
@@ -247,7 +248,7 @@ function setAiModeSelection(mode) {
   const isDisabled = mode === AI_MODE_DISABLED;
   const isSelfHosted = !isDisabled && mode === AI_MODE_SELF_HOSTED;
   const isManaged = !isDisabled && !isSelfHosted;
-  $('ai-mode-bedrock')?.setAttribute('aria-checked', String(isManaged));
+  $('ai-mode-cql')?.setAttribute('aria-checked', String(isManaged));
   $('ai-mode-self-hosted')?.setAttribute('aria-checked', String(isSelfHosted));
   $('ai-mode-disabled')?.setAttribute('aria-checked', String(isDisabled));
   if ($('ai-self-hosted-fields')) $('ai-self-hosted-fields').hidden = !isSelfHosted;
@@ -300,14 +301,11 @@ function syncAiPrivacyPills({ selfHosted = false, disabled = false } = {}) {
   const pillDepersonalized = $('ai-pill-depersonalized');
   const pillImages = $('ai-pill-images');
   if (pillRegion) {
-    const strictMontreal = Boolean(lastPublicAiStatus?.strictMontreal === true);
     pillRegion.textContent = disabled
       ? (en ? 'Local PC only' : 'Poste local seulement')
       : selfHosted
         ? (en ? 'Pharmacy-chosen host' : 'Hôte choisi par la pharmacie')
-        : strictMontreal
-          ? (en ? 'Montreal, QC only (ca-central-1)' : 'Montréal, QC uniquement (ca-central-1)')
-          : (en ? 'Canada (Montreal / Calgary)' : 'Canada (Montréal / Calgary)');
+        : (en ? 'QC proxy → CQL BC direct' : 'Proxy QC → CQL BC direct');
     pillRegion.className = 'ai-privacy-pill is-safe';
   }
   if (pillStateless) {
@@ -315,7 +313,7 @@ function syncAiPrivacyPills({ selfHosted = false, disabled = false } = {}) {
       ? (en ? 'Zero network AI' : 'Zéro sortie IA')
       : selfHosted
         ? (en ? 'Stateless · No training' : 'Sans état · Aucun entraînement')
-        : 'ZDR (mode=none) · BAA HIPAA';
+        : (en ? 'ZDR · Non-Cloudflare' : 'ZDR · Non-Cloudflare');
     pillStateless.className = 'ai-privacy-pill is-safe';
   }
   if (pillDepersonalized) {
@@ -542,7 +540,7 @@ function takeAiFailureMessage(fallback) {
 
 function aiCanadaFailureMessage(status, payload) {
   const code = String(payload?.error ?? payload?.code ?? '');
-  const canadaDown = /(?:bedrock|ai_canada)/i.test(code) && /unavailable|indisponible/i.test(code);
+  const canadaDown = /(?:cql|bedrock|ai_canada|budget)/i.test(code) && /unavailable|indisponible|exceeded/i.test(code);
   if (status === 429 || status === 503 || canadaDown || payload?.error === 'AI_CANADA_UNAVAILABLE') {
     return AI_CANADA_UNAVAILABLE_MESSAGE;
   }
@@ -615,8 +613,8 @@ function saveAiProviderSettings() {
     }, safeStorage('localStorage'), safeStorage('sessionStorage'));
     syncAiSettingsUi();
     text('ai-settings-message', en
-      ? 'Managed AI (AWS Bedrock Canada) and preferences saved.'
-      : 'IA gérée au Canada (AWS Bedrock Canada) et préférences enregistrées.');
+      ? 'Sovereign Canadian AI (CQL direct via Montreal proxy) and preferences saved.'
+      : 'IA souveraine au Canada (CQL direct via proxy Montréal) et préférences enregistrées.');
     return;
   }
   const baseUrl = normalizeEndpointUrl($('ai-self-hosted-url')?.value ?? '');
@@ -658,7 +656,7 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
   const isDisabled = cfg.mode === AI_MODE_DISABLED;
   const isSelfHosted = cfg.mode === AI_MODE_SELF_HOSTED;
   const isManaged = !isDisabled && !isSelfHosted;
-  $('ai-mode-bedrock')?.setAttribute('aria-checked', String(isManaged));
+  $('ai-mode-cql')?.setAttribute('aria-checked', String(isManaged));
   $('ai-mode-self-hosted')?.setAttribute('aria-checked', String(isSelfHosted));
   $('ai-mode-disabled')?.setAttribute('aria-checked', String(isDisabled));
   if ($('ai-self-hosted-fields')) $('ai-self-hosted-fields').hidden = !isSelfHosted;
@@ -715,14 +713,9 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
       primaryBadgeEl.className = `ai-route-badge ${primaryActive ? 'is-active' : 'is-standby'}`;
     }
     if (primaryDetailsEl) {
-      const strict = Boolean(statusData?.strictMontreal === true);
-      primaryDetailsEl.textContent = strict
-        ? (en
-            ? 'AWS Bedrock · ca-central-1 (Montreal only) · Verified Zero Data Retention (mode=none), logging off, HIPAA BAA, zero training.'
-            : 'AWS Bedrock · ca-central-1 (Montréal uniquement) · Rétention zéro (mode=none) vérifiée, journalisation désactivée, BAA HIPAA, aucun entraînement.')
-        : (en
-            ? 'AWS Bedrock · ca-central-1 (Montreal) / ca-west-1 (Calgary) · Verified Zero Data Retention (mode=none), logging off, HIPAA BAA, zero training.'
-            : 'AWS Bedrock · ca-central-1 (Montréal) / ca-west-1 (Calgary) · Rétention zéro (mode=none) vérifiée, journalisation désactivée, BAA HIPAA, aucun entraînement.');
+      primaryDetailsEl.textContent = en
+        ? 'Montreal proxy (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (British Columbia) · ZDR, zero payload logging, no external web tools, zero training.'
+        : 'Proxy Montréal (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (Colombie-Britannique) · ZDR, aucune journalisation des contenus, aucun outil web externe, aucun entraînement.';
     }
 
     if (privacyEl) {
@@ -746,7 +739,7 @@ async function loadAiSettingsStatus() {
   syncAiSettingsUi(lastPublicAiStatus);
   if (typeof fetch !== 'function') return;
   try {
-    const resp = await fetch('/api/ai/status', { method: 'GET', cache: 'no-store' });
+    const resp = await fetchAiWithTimeout('/api/ai/status', { method: 'GET', cache: 'no-store' }, { timeoutMs: 15_000 });
     if (resp.ok) {
       lastPublicAiStatus = await resp.json();
       syncAiSettingsUi(lastPublicAiStatus);
@@ -4264,13 +4257,13 @@ async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { sig
   }
   if (typeof fetch !== 'function') return null;
   try {
-    const resp = await fetch('/api/ai/assist', {
+    const resp = await fetchAiWithTimeout('/api/ai/assist', {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...reasoningHeaders, ...croppedHeaders },
       cache: 'no-store',
       ...(signal ? { signal } : {}),
       body: JSON.stringify({ ...(base ?? {}), mode, metrics: metricsFor(caseObj), ...safeExtra }),
-    });
+    }, { timeoutMs: AI_CLIENT_TIMEOUT_MS });
     if (resp.ok) return await resp.json();
     const payload = await readAiErrorPayload(resp);
     const outage = aiCanadaFailureMessage(resp.status, payload);
@@ -5561,12 +5554,12 @@ async function requestQuickAiFollowUpPlan(noteText) {
   let reply = null;
   if (!selfHosted && typeof fetch === 'function') {
     try {
-      const resp = await fetch('/api/ai/assist', {
+      const resp = await fetchAiWithTimeout('/api/ai/assist', {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...getAiReasoningHeaders() },
         cache: 'no-store',
         body: JSON.stringify({ mode: 'followup', naturalRequest: noteText }),
-      });
+      }, { timeoutMs: AI_CLIENT_TIMEOUT_MS });
       if (resp.ok) reply = await resp.json();
     } catch { /* offline fallback below */ }
   }
@@ -5962,13 +5955,13 @@ async function fetchCaseTranslation(payload, signal = activeCaseAbortController?
   const reasoningHeaders = getAiReasoningHeaders();
   try {
     if (typeof fetch === 'function') {
-      const reply = await fetch('/api/ai/translate', {
+      const reply = await fetchAiWithTimeout('/api/ai/translate', {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...reasoningHeaders },
         cache: 'no-store',
         ...(signal ? { signal } : {}),
         body: JSON.stringify(payload),
-      });
+      }, { timeoutMs: AI_CLIENT_TIMEOUT_MS });
       if (reply?.ok) response = await reply.json();
       else {
         const errorPayload = await readAiErrorPayload(reply);
@@ -7025,7 +7018,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   const selfHosted = getActiveSelfHostedConfig();
   if (images.length > 0) {
     if (selfHosted) {
-      text('ai-panel-status', 'L’analyse de captures n’est pas offerte au serveur local auto-hébergé. Retirez les captures ou repassez à l’IA gérée au Canada (AWS Bedrock Canada).');
+      text('ai-panel-status', 'L’analyse de captures n’est pas offerte au serveur local auto-hébergé. Retirez les captures ou désactivez l’IA externe.');
       return;
     }
     if (!canAnalyzeCaptureImages()) {
@@ -7074,7 +7067,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
       }, { headers: { ...reasoningHeaders, ...croppedHeaders }, ...(signal ? { signal } : {}) });
     }
     if (!selfHosted && (!reply || !reply.ok) && typeof fetch === 'function' && !signal?.aborted) {
-      const resp = await fetch('/api/ai/analyze', {
+      const resp = await fetchAiWithTimeout('/api/ai/analyze', {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...reasoningHeaders, ...croppedHeaders },
         cache: 'no-store',
@@ -7083,7 +7076,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
           ...basePayload,
           ...requestExtras,
         }),
-      });
+      }, { timeoutMs: AI_CLIENT_TIMEOUT_MS });
       if (resp.ok) reply = await resp.json();
       else {
         const errorPayload = await readAiErrorPayload(resp);
@@ -9857,7 +9850,7 @@ function printArt77MandateReceipt(vault) {
     ? `Statut : RÉVOQUÉ le ${record.revokedAt || '—'} (acceptation initiale : ${record.acceptedAt || '—'})`
     : `Statut : ACCEPTÉ électroniquement (LCCJTI) le ${record.acceptedAt || '—'}`;
   const scopeLabels = [
-    record.scopes?.hostedAi ? 'IA AWS Bedrock Canada (ca-central-1 / ca-west-1, ZDR mode=none, BAA HIPAA)' : '',
+    record.scopes?.hostedAi ? 'IA souveraine CQL Canada (proxy Montréal ca-montreal-1 → direct.api.cql.ca, Colombie-Britannique, ZDR)' : '',
     record.scopes?.smsLink ? 'Lien SMS QR générique non clinique' : '',
     record.scopes?.zeroKnowledgeRelay ? 'Relais zéro-connaissance <= 24 h / miroir chiffré facultatif' : '',
   ].filter(Boolean);
@@ -14204,7 +14197,7 @@ function bindDashboardOnce() {
     setSettingsTab(visibleTabs[nextIdx].dataset.settingsTab, { focus: true });
   });
 
-  $('ai-mode-bedrock')?.addEventListener('click', () => setAiModeSelection(AI_MODE_MANAGED));
+  $('ai-mode-cql')?.addEventListener('click', () => setAiModeSelection(AI_MODE_MANAGED));
   $('ai-mode-self-hosted')?.addEventListener('click', () => setAiModeSelection(AI_MODE_SELF_HOSTED));
   $('ai-mode-disabled')?.addEventListener('click', () => setAiModeSelection(AI_MODE_DISABLED));
   $('ai-self-hosted-url')?.addEventListener('input', () => updateSelfHostedEndpointUi());
@@ -14233,7 +14226,7 @@ function bindDashboardOnce() {
     if ($('ai-self-hosted-test-result')) $('ai-self-hosted-test-result').textContent = '';
     if ($('ai-self-hosted-status')) $('ai-self-hosted-status').textContent = '';
     syncAiSettingsUi();
-    text('ai-settings-message', 'Configuration réinitialisée à l’IA gérée au Canada (AWS Bedrock Canada).');
+    text('ai-settings-message', 'Configuration réinitialisée à l’IA souveraine au Canada (CQL direct via proxy Montréal).');
   });
   $('ai-test-btn')?.addEventListener('click', async () => {
     const en = isDashEn();
@@ -14248,19 +14241,19 @@ function bindDashboardOnce() {
       return text('ai-settings-message', 'Test du serveur local exécuté depuis ce navigateur.');
     }
     try {
-      const resp = await fetch('/api/ai/test', {
+      const resp = await fetchAiWithTimeout('/api/ai/test', {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...getAiReasoningHeaders() },
         cache: 'no-store',
         body: '{}',
-      });
+      }, { timeoutMs: 15_000 });
       const res = await resp.json().catch(() => null);
       if (resp.ok && res?.ok) {
         const label = res.aiMeta?.modelDisplay || AI_MANAGED_MODEL_LABEL;
         return text('ai-settings-message', `Connexion réussie (${label}${res.latencyMs ? ` · ${res.latencyMs} ms` : ''}).`);
       }
       const outage = aiCanadaFailureMessage(resp.status, res);
-      return text('ai-settings-message', outage || `Test échoué (${res?.code || 'ai-unavailable'}). Vérifiez la configuration IA gérée au Canada (AWS Bedrock Canada).`);
+      return text('ai-settings-message', outage || `Test échoué (${res?.code || 'ai-unavailable'}). Vérifiez la configuration CQL Canada (direct.api.cql.ca).`);
     } catch {
       return text('ai-settings-message', 'Service IA inaccessible depuis ce poste.');
     }

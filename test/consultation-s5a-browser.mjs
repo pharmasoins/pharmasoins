@@ -36,12 +36,14 @@ async function context(viewport = { width: 1440, height: 900 }) {
   await session.route('**/*', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.origin !== origin) throw new Error('third-party request');
+    const isAiProxy = url.origin === 'https://api.pharmasoins.ca' && url.pathname.startsWith('/api/ai/');
+    if (url.origin !== origin && !isAiProxy) throw new Error(`third-party request: ${url.origin}${url.pathname}`);
     if (url.pathname === '/api/ai/assist' || url.pathname === '/api/ai/analyze') {
       const rawBody = request.postData() || '';
       const fn = url.pathname === '/api/ai/assist' ? onAiAssist : onAiAnalyze;
+      const localUrl = isAiProxy ? `${origin}${url.pathname}${url.search}` : request.url();
       const result = await fn({
-        request: new Request(url, { method: request.method(), headers: await request.allHeaders(), body: rawBody || undefined }),
+        request: new Request(localUrl, { method: request.method(), headers: await request.allHeaders(), body: rawBody || undefined }),
         env: {},
       });
       return route.fulfill({ status: result.status, headers: Object.fromEntries(result.headers), body: await result.text() });
@@ -880,9 +882,9 @@ try {
       body: JSON.stringify({
         ok: true,
         translated: true,
-        source: 'bedrock-canada',
-        model: 'amazon.nova-lite-v1:0',
-        region: 'ca-central-1',
+        source: 'cql',
+        model: 'DeepSeek-V4.1-Flash-1214',
+        region: 'ca-bc-direct',
         sourceLocale: 'es',
         targetLocale: 'fr',
         motif: 'Mal de gorge très intense depuis 3 jours',

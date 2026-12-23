@@ -26,9 +26,9 @@
   <main id="main" class="wrap">
     <h1 id="art77-title" tabindex="-1">Mandat écrit et contrat de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25)</h1>
     <p class="note">
-      <strong>Version canonique : <code id="art77-version">2026-12-16-v1</code></strong> ·
+      <strong>Version canonique : <code id="art77-version">2026-12-23-v1</code></strong> ·
       <strong>Statut : Active (acceptation électronique horodatée dans <a href="/tableau">Paramètres</a>)</strong><br>
-      <strong>Empreinte SHA-256 :</strong> <code id="art77-sha256">34cb5b57847cb23b93836c395c597b34813a56fee259183d0c05aa7254c51b2f</code><br>
+      <strong>Empreinte SHA-256 :</strong> <code id="art77-sha256">ccbc1905914add45c948e6b6d52fed1b9b13703c968837848b0fd9b42a05fbde</code><br>
       <strong>Opérateur (Fournisseur de l’instance hébergée) :</strong> Mainteneur du projet libre Pharmasoins · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off-->
     </p>
 
@@ -42,7 +42,7 @@
       <p>Le présent contrat électronique constitue un mandat constaté par écrit au sens de l’article 77 de la <em>Loi sur les renseignements de santé et de services sociaux</em> (LRSSS, RLRQ, c. R-22.1), de l’article 18.3 de la <em>Loi sur la protection des renseignements personnels dans le secteur privé</em> (Loi 25) et de la <em>Loi concernant le cadre juridique des technologies de l’information</em> (LCCJTI).</p>
       <p>Il lie la pharmacie utilisatrice (« l’Organisme / Pharmacie titulaire ») et l’opérateur de l’instance hébergée <code>pharmasoins.ca</code> (« le Fournisseur ») <strong>uniquement lorsque la pharmacie choisit d’utiliser les services hébergés facultatifs</strong> offerts par <code>pharmasoins.ca</code> :</p>
       <ul>
-        <li><strong>Inférence IA gérée au Canada</strong> (routes <code>/api/ai/*</code> acheminées exclusivement vers AWS Bedrock dans la région choisie, Montréal <code>ca-central-1</code> en mode strict ou profils canadiens <code>ca.*</code>).</li>
+        <li><strong>Inférence IA souveraine au Canada</strong> (routes <code>/api/ai/*</code> acheminées via le proxy direct à Montréal <code>ca-montreal-1</code> — <code>api.pharmasoins.ca</code> DNS-Only sans proxy Cloudflare — vers <code>direct.api.cql.ca/v1</code> en Colombie-Britannique, <code>DeepSeek-V4.1-Flash-1214</code>, zéro rétention de contenu).</li>
         <li><strong>Envoi SMS facultatif de lien générique</strong> (<code>/api/telnyx/*</code> — transmet uniquement le numéro du destinataire, le nom de la pharmacie et l’URL publique générique de l’affiche, sans donnée clinique).</li>
         <li><strong>Relais éphémère zéro-connaissance (≤ 24 h) et miroir chiffré facultatif</strong> (conteneurs chiffrés côté client en AES-256-GCM sans aucune clé de déchiffrement côté serveur).</li>
       </ul>
@@ -59,15 +59,15 @@
       <h2 id="art77-security">3. Sécurité, chiffrement et minimisation technique</h2>
       <ul>
         <li>Chiffrement en transit (TLS 1.2+) et chiffrement côté client (AES-256-GCM) pour les dossiers et enveloppes QR dont les clés demeurent exclusivement sous contrôle de la pharmacie ou du patient.</li>
-        <li>Pour l’inférence IA gérée : exécution <strong>sans état</strong> sur AWS Bedrock avec rétention zéro vérifiée (<code>ZDR mode=none</code>), journalisation des invocations désactivée, entente <strong>AWS HIPAA BAA</strong> et aucun entraînement.</li>
+        <li>Pour l’inférence IA souveraine : exécution <strong>sans état</strong> via un proxy québécois (<code>ca-montreal-1</code>, aucune journalisation des requêtes ou réponses) vers l’endpoint direct non-Cloudflare de CQL en Colombie-Britannique (<code>direct.api.cql.ca/v1</code>, ZDR, aucun outil web externe, aucun entraînement).</li>
         <li>Avant tout appel IA externe, deux couches de minimisation technique retirent les identifiants directs (nom, NAM/RAMQ, date de naissance convertie en bande de 5 ans, téléphone, courriel, adresse). La pharmacie reconnaît que cette minimisation technique ne vaut pas anonymisation juridique et doit vérifier les champs de texte libre.</li>
       </ul>
     </section>
 
     <section aria-labelledby="art77-residency">
       <h2 id="art77-residency">4. Résidence des données et communication hors Québec (art. 78 LRSSS / art. 17 Loi 25)</h2>
-      <p>La voie d’IA infonuagique gérée est ancrée sur <strong>AWS Bedrock Canada (<code>ca-central-1</code>)</strong> via le profil géographique canadien <code>ca.amazon.nova-lite-v1:0</code> (routage exclusif au Canada entre <code>ca-central-1</code> Montréal et <code>ca-west-1</code> Calgary ; un mode opt-in <code>BEDROCK_STRICT_MONTREAL=true</code> demeure disponible pour les modèles prenant en charge l’inférence régionale directe dans <code>ca-central-1</code>).</p>
-      <p>Si l’opérateur ou la pharmacie utilise des profils d’inférence canadiens <code>ca.*</code> pouvant basculer vers <code>ca-west-1</code> (Calgary, Alberta) ou des sous-traitants américains (Cloudflare, Telnyx pour SMS opérationnels, service courriel transactionnel de reçu), la pharmacie conserve la responsabilité de documenter sa propre évaluation des facteurs relatifs à la vie privée (EFVP) hors Québec conformément à l’article 78 de la LRSSS et à l’article 17 de la Loi 25.</p>
+      <p>La voie d’IA souveraine passe directement du navigateur au proxy québécois hébergé à <strong>Montréal, QC (<code>ca-montreal-1</code>, <code>api.pharmasoins.ca</code> en mode DNS-Only sans proxy Cloudflare)</strong>, puis vers <strong>CQL Canada direct (<code>direct.api.cql.ca/v1</code>, Colombie-Britannique, <code>DeepSeek-V4.1-Flash-1214</code>)</strong> sans outil web externe ni repli infonuagique tiers.</p>
+      <p>Comme l’inférence s’effectue en Colombie-Britannique (hors Québec) et que certains services optionnels (hébergement statique, SMS opérationnels Telnyx, courriel transactionnel de reçu) relèvent de sous-traitants externes, la pharmacie conserve la responsabilité de documenter sa propre évaluation des facteurs relatifs à la vie privée (EFVP) hors Québec conformément à l’article 78 de la LRSSS et à l’article 17 de la Loi 25, et d’obtenir la confirmation contractuelle DPA auprès de CQL.</p>
     </section>
 
     <section aria-labelledby="art77-incidents">

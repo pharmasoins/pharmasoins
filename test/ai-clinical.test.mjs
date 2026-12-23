@@ -1,9 +1,9 @@
-// Clinical AI engine tests — AWS Bedrock Canada only (strict Montréal by default).
+// Clinical AI engine tests — CQL Canada direct (non-Cloudflare ZDR endpoint) via Montréal proxy.
 //
-// The AI engine is server-side, stateless and region-pinned to ca-central-1 (Montréal).
-// There is no BYOK header path, no provider pool and no third-party cloud fallback:
-// every remote call goes through invokeBedrockCanada and every failure degrades to the
-// local protocol engine.
+// The AI engine is server-side, stateless and pinned to https://direct.api.cql.ca/v1 (ca-bc-direct)
+// behind the Montréal Oracle VPS proxy (ca-montreal-1). There is no BYOK header path, no provider
+// pool and no third-party cloud fallback: every remote call goes through invokeCqlChatCompletion and
+// every failure degrades to the local protocol engine.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { test } from 'node:test';
@@ -37,10 +37,12 @@ import {
   AI_DEFAULT_PROVIDER,
   AI_FALLBACK_PROVIDER,
   AI_PROVIDERS,
-  BEDROCK_DEFAULT_MODEL,
-  BEDROCK_HOST,
-  BEDROCK_REGION,
-  ALLOWED_BEDROCK_CANADA_MODELS,
+  ALLOWED_CQL_MODELS,
+  CQL_DEFAULT_BASE_URL,
+  CQL_DEFAULT_COMPLEX_MODEL,
+  CQL_DEFAULT_LIGHT_MODEL,
+  CQL_REGION,
+  CQL_REQUIRED_HOST,
   computeClinicalReasoningEffort,
   getPublicAiStatus,
   invokeClinicalAi,
@@ -48,7 +50,6 @@ import {
   resetPoolState,
   testAiConnection,
 } from '../clinical/shared/ai-provider.mjs';
-import { BEDROCK_MONTREAL_DEFAULT_MODEL } from '../clinical/shared/bedrock-canada-provider.mjs';
 import { clearDkgRagCache, DEFAULT_PHARMASOINS_DKG_GRAPH_ID } from '../clinical/shared/dkg-rag.mjs';
 import { onRequest as analyzeOnRequest } from '../functions/api/ai/analyze.js';
 import { onRequest as assistOnRequest } from '../functions/api/ai/assist.js';
@@ -69,56 +70,46 @@ const catalogRaw = await fs.readFile(new URL('../protocols/references-catalog.js
 const catalogUrls = new Set(JSON.parse(catalogRaw).references.map((r) => r.url));
 
 // ---------------------------------------------------------------------------
-// AWS Bedrock Canada fixtures: SigV4 test keys + ca-central-1 fetch adapter.
+// CQL Canada fixtures: test API key + direct.api.cql.ca fetch adapter.
 // ---------------------------------------------------------------------------
 
-const TEST_AWS_KEY_ID = 'AKIAIOSFODNN7EXAMPLE';
-const TEST_AWS_SECRET = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY';
+const TEST_CQL_KEY = 'cql-test-key-secret-do-not-leak';
 
-function bedrockEnv(overrides = {}) {
+function cqlEnv(overrides = {}) {
   return {
-    AWS_ACCESS_KEY_ID: TEST_AWS_KEY_ID,
-    AWS_SECRET_ACCESS_KEY: TEST_AWS_SECRET,
-    BEDROCK_REGION,
-    BEDROCK_MODEL_ID: BEDROCK_DEFAULT_MODEL,
+    CQL_API_KEY: TEST_CQL_KEY,
+    CQL_BASE_URL: CQL_DEFAULT_BASE_URL,
+    CQL_COMPLEX_MODEL: CQL_DEFAULT_COMPLEX_MODEL,
+    CQL_LIGHT_MODEL: CQL_DEFAULT_LIGHT_MODEL,
     ...overrides,
   };
 }
 
-function novaMontrealEnv(overrides = {}) {
-  return bedrockEnv({
-    BEDROCK_STRICT_MONTREAL: 'true',
-    BEDROCK_MODEL_ID: BEDROCK_MONTREAL_DEFAULT_MODEL,
-    ...overrides,
-  });
-}
-
-function claudeMontrealEnv(overrides = {}) {
-  return bedrockEnv({
-    BEDROCK_STRICT_MONTREAL: 'true',
-    BEDROCK_MODEL_ID: 'anthropic.claude-haiku-5-5',
-    ...overrides,
-  });
-}
-
-function bedrockJson(content) {
+function cqlJson(content, { model = CQL_DEFAULT_COMPLEX_MODEL, finishReason = 'stop', promptTokens = 120, cachedTokens = 0, completionTokens = 60 } = {}) {
   return new Response(JSON.stringify({
-    output: {
+    model,
+    choices: [{
+      index: 0,
       message: {
         role: 'assistant',
-        content: [{ text: typeof content === 'string' ? content : JSON.stringify(content) }],
+        content: typeof content === 'string' ? content : JSON.stringify(content),
       },
+      finish_reason: finishReason,
+    }],
+    usage: {
+      prompt_tokens: promptTokens,
+      completion_tokens: completionTokens,
+      total_tokens: promptTokens + completionTokens,
+      prompt_tokens_details: { cached_tokens: cachedTokens },
     },
-    usage: { inputTokens: 120, outputTokens: 60 },
-    stopReason: 'end_turn',
   }), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 
 /**
- * Fetch adapter: forwards every Bedrock Converse call to `handler`
- * and records the exact JSON payload leaving the pharmacy relay.
+ * Fetch adapter: forwards every CQL /chat/completions call to `handler`
+ * and records the exact JSON payload leaving the proxy.
  */
-function bedrockFetch(handler) {
+function cqlFetch(handler) {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     const body = init?.body ? JSON.parse(init.body) : null;
@@ -129,8 +120,8 @@ function bedrockFetch(handler) {
   return fetchImpl;
 }
 
-/** Joins every text part of a Bedrock Converse payload (system + user turns). */
-function bedrockWireText(payload) {
+/** Joins every text part of an OpenAI-compatible payload (system + user turns). */
+function cqlWireText(payload) {
   return JSON.stringify(payload ?? {});
 }
 
@@ -271,7 +262,7 @@ test('generateAdaptiveQuestions returns tailored local protocols for consultatio
   assert.ok(vaccine.questions.length >= 4);
 });
 
-test('generateAdaptiveQuestions bounds a stalled Bedrock call and falls back to protocol-local', async () => {
+test('generateAdaptiveQuestions bounds a stalled CQL call and falls back to protocol-local', async () => {
   const slowFetch = (_url, init) => new Promise((_resolve, reject) => {
     const onAbort = () => reject(init?.signal?.reason || new DOMException('Aborted', 'TimeoutError'));
     if (init?.signal?.aborted) return onAbort();
@@ -281,7 +272,7 @@ test('generateAdaptiveQuestions bounds a stalled Bedrock call and falls back to 
   const startedAt = Date.now();
   const result = await generateAdaptiveQuestions(
     { locale: 'fr', category: 'consultation', motif: 'Mal de gorge et fièvre depuis 2 jours' },
-    { env: novaMontrealEnv(), fetchImpl: slowFetch, timeoutMs: 120 },
+    { env: cqlEnv(), fetchImpl: slowFetch, timeoutMs: 120 },
   );
   const elapsed = Date.now() - startedAt;
   assert.ok(elapsed < 1000, `expected bounded abort fallback < 1000ms, got ${elapsed}ms`);
@@ -526,7 +517,7 @@ test('routine nouveau-dossier submissions return no plan, references or claimabi
 });
 
 // ---------------------------------------------------------------------------
-// analyzeConsultation — AWS Bedrock Montréal path
+// analyzeConsultation — CQL Canada direct path
 // ---------------------------------------------------------------------------
 
 test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on low effort and escalates on risk deltas', async () => {
@@ -557,7 +548,7 @@ test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on
       });
     }
     capturedLlm.push(body);
-    return bedrockJson({
+    return cqlJson({
       patientSummary: 'Note patient mise à jour avec vos précisions.',
       decisionRapide: {
         triage: 'pharmacist-manageable',
@@ -589,12 +580,11 @@ test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on
     },
     clinical: { evaluation: { meds: 'Acétaminophène' } },
   };
-  const env = claudeMontrealEnv({ PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test' });
+  const env = cqlEnv({ PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test' });
 
   const userPayloadOf = (payload) => {
     const userTurn = (payload?.messages ?? []).find((turn) => turn.role === 'user');
-    const text = (userTurn?.content ?? []).map((part) => part.text ?? '').join('');
-    return JSON.parse(text);
+    return JSON.parse(typeof userTurn?.content === 'string' ? userTurn.content : '');
   };
 
   const initial = await analyzeConsultation(baseCase, { env, fetchImpl: mockFetch });
@@ -628,7 +618,7 @@ test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on
   assert.ok(typeof nonRiskUpdate.soapDraft === 'string' && nonRiskUpdate.soapDraft.includes('Note manuelle conservée'));
   assert.ok(nonRiskUpdate.followUpSuggestion?.recommended);
 
-  const wireIncremental = bedrockWireText(capturedLlm[1]);
+  const wireIncremental = cqlWireText(capturedLlm[1]);
   for (const secret of ['SecretInc', 'TestPatient', 'SECI88010100']) {
     assert.equal(wireIncremental.includes(secret), false, `incremental payload leaked ${secret}`);
   }
@@ -653,9 +643,9 @@ test('analyzeConsultation Option A reuses cachedDkgContext + previousAnalysis on
   assert.equal(riskDeltaUpdate.aiMeta.reasoningEffort, 'high', 'high-risk clinical delta must escalate reasoning to high');
 });
 
-test('analyzeConsultation sends a zero-PII Bedrock Montréal payload, pins the region and drops hallucinated URLs', async () => {
+test('analyzeConsultation sends a zero-PII CQL Canada payload, pins direct.api.cql.ca and drops hallucinated URLs', async () => {
   resetAll();
-  const fetchImpl = bedrockFetch(async () => bedrockJson({
+  const fetchImpl = cqlFetch(async () => cqlJson({
     patientSummary: 'Pharyngite à évaluer',
     decisionRapide: {
       triage: 'further-assessment',
@@ -693,17 +683,18 @@ test('analyzeConsultation sends a zero-PII Bedrock Montréal payload, pins the r
         photoAttachment: { dataUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ==' },
       },
     },
-  }, { env: claudeMontrealEnv(), fetchImpl });
+  }, { env: cqlEnv(), fetchImpl });
 
-  assert.equal(result.source, 'bedrock-canada');
-  assert.equal(result.aiMeta?.region, BEDROCK_REGION);
+  assert.equal(result.source, 'cql');
+  assert.equal(result.aiMeta?.region, CQL_REGION);
   assert.equal(fetchImpl.calls.length, 1);
-  assert.equal(fetchImpl.calls[0].url, `${BEDROCK_HOST}/model/anthropic.claude-haiku-5-5/converse`);
+  assert.equal(fetchImpl.calls[0].url, `${CQL_DEFAULT_BASE_URL}/chat/completions`);
+  assert.equal(fetchImpl.calls[0].headers['User-Agent'], 'Pharmasoins-Proxy/1.0');
 
-  // analyzeConsultation is the deep clinical task: effort high on Claude Converse output_config.
-  assert.deepEqual(fetchImpl.calls[0].body.additionalModelRequestFields, { output_config: { effort: 'high' } });
+  // Routine adult sore throat without red flags/fever runs at low effort by default on CQL.
+  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'low');
 
-  const wireText = bedrockWireText(fetchImpl.calls[0].body);
+  const wireText = cqlWireText(fetchImpl.calls[0].body);
   assert.doesNotMatch(wireText, /JeanSecret/);
   assert.doesNotMatch(wireText, /PatientPrive/);
   assert.doesNotMatch(wireText, /PATJ88041200/);
@@ -712,7 +703,7 @@ test('analyzeConsultation sends a zero-PII Bedrock Montréal payload, pins the r
   assert.doesNotMatch(wireText, /data:image\/jpeg/);
   // ZDR payload: no tools, grounding, caching or storage fields.
   for (const forbidden of ['"tools"', '"toolConfig"', '"guardrailConfig"', '"googleSearch"', '"cachedContent"', '"store"']) {
-    assert.equal(wireText.includes(forbidden), false, `Bedrock payload must not carry ${forbidden}`);
+    assert.equal(wireText.includes(forbidden), false, `CQL payload must not carry ${forbidden}`);
   }
 
   assert.ok(result.references.every((r) => catalogUrls.has(r.url)));
@@ -720,18 +711,18 @@ test('analyzeConsultation sends a zero-PII Bedrock Montréal payload, pins the r
   assert.ok(result.decisionRapide.headline.length <= 95);
   assert.ok(result.decisionRapide.rationale.length <= 240);
   assert.ok(result.claimability && typeof result.claimability.rule === 'string');
-  assert.equal(result.aiMeta?.provider, 'bedrock-canada');
-  assert.equal(result.aiMeta?.region, BEDROCK_REGION);
-  assert.equal(JSON.stringify(result).includes(TEST_AWS_SECRET), false);
+  assert.equal(result.aiMeta?.provider, 'cql');
+  assert.equal(result.aiMeta?.region, CQL_REGION);
+  assert.equal(JSON.stringify(result).includes(TEST_CQL_KEY), false);
 });
 
-test('analyzeConsultation degrades to protocol-local on Bedrock 429/503 without any fallback provider', async () => {
+test('analyzeConsultation degrades to protocol-local on CQL 429/503 without any fallback provider', async () => {
   for (const upstreamStatus of [429, 500, 503]) {
     resetAll();
-    const fetchImpl = bedrockFetch(async () => new Response('{"error":{}}', { status: upstreamStatus }));
+    const fetchImpl = cqlFetch(async () => new Response('{"error":{}}', { status: upstreamStatus }));
     const out = await analyzeConsultation({
       form: { locale: 'fr', answers: { category: 'consultation', reason: 'Mal de gorge intense' } },
-    }, { env: novaMontrealEnv(), fetchImpl });
+    }, { env: cqlEnv(), fetchImpl });
 
     assert.equal(out.ok, true, `upstream ${upstreamStatus} still returns a local analysis`);
     assert.equal(out.source, 'protocol-local');
@@ -744,7 +735,7 @@ test('analyzeConsultation degrades to protocol-local on Bedrock 429/503 without 
 });
 
 // ---------------------------------------------------------------------------
-// assistConsultation (5 deterministic modes + Bedrock Montréal intervention)
+// assistConsultation (5 deterministic modes + CQL Canada intervention)
 // ---------------------------------------------------------------------------
 
 test('assistConsultation supports all 5 zero-PII clinical modes deterministically', async () => {
@@ -811,7 +802,7 @@ test('intervention assist returns a simplified plain-language patient summary', 
   assert.match(offline.patientSummary, /811|911/);
 });
 
-test('assistConsultation intervention runs through Bedrock Montréal and keeps PII local', async () => {
+test('assistConsultation intervention runs through CQL Canada and keeps PII local', async () => {
   resetAll();
   const secretForm = {
     locale: 'fr',
@@ -831,7 +822,7 @@ test('assistConsultation intervention runs through Bedrock Montréal and keeps P
     },
   };
 
-  const fetchImpl = bedrockFetch(async () => bedrockJson({
+  const fetchImpl = cqlFetch(async () => cqlJson({
     actType: 'minor-ailment',
     internalNotes: 'Prescription triméthoprime-sulfaméthoxazole évitée vu allergie sulfamides.',
     patientSummary: 'Hydratation et traitement sécuritaire remis. Consulter si fièvre ou douleur lombaire.',
@@ -841,14 +832,14 @@ test('assistConsultation intervention runs through Bedrock Montréal and keeps P
     mode: 'intervention',
     form: secretForm,
     interventionNotes: 'Option sans sulfa choisie pour SecretPatient',
-  }, { env: novaMontrealEnv(), fetchImpl });
+  }, { env: cqlEnv(), fetchImpl });
 
   assert.equal(liveInt.ok, true);
-  assert.equal(liveInt.source, 'bedrock-canada');
+  assert.equal(liveInt.source, 'cql');
   assert.equal(liveInt.actType, 'minor-ailment');
   assert.match(liveInt.patientSummary, /Hydratation/);
 
-  const wire = bedrockWireText(fetchImpl.calls[0].body);
+  const wire = cqlWireText(fetchImpl.calls[0].body);
   assert.doesNotMatch(wire, /SecretPatient/);
   assert.doesNotMatch(wire, /NomConfidentiel/);
   assert.doesNotMatch(wire, /SECP90010100/);
@@ -858,9 +849,9 @@ test('assistConsultation intervention runs through Bedrock Montréal and keeps P
   assert.doesNotMatch(wire, /999 Rue Privée/);
 });
 
-test('generateEvaluationDraft, generateInterventionDraft and generateDocumentationDraft use Bedrock HIGH reasoning effort and emit merged follow-up suggestions', async () => {
+test('generateEvaluationDraft, generateInterventionDraft and generateDocumentationDraft route CQL reasoning effort cleanly and emit merged follow-up suggestions', async () => {
   resetAll();
-  const fetchImpl = bedrockFetch(async () => bedrockJson({
+  const fetchImpl = cqlFetch(async () => cqlJson({
     template: 'soap',
     actType: 'minor-ailment',
     text: 'S — Subjectif : Voyage\nO — Objectif : RAS\nA — Analyse : Prévention\nP — Plan d’intervention : Conseils',
@@ -879,39 +870,39 @@ test('generateEvaluationDraft, generateInterventionDraft and generateDocumentati
   }));
 
   const draftInput = { locale: 'fr', category: 'voyage', form: { answers: { reason: 'Santé voyage' } } };
-  const evalDraft = await generateEvaluationDraft(draftInput, { env: claudeMontrealEnv(), fetchImpl });
-  assert.equal(evalDraft.source, 'bedrock-canada');
+  const evalDraft = await generateEvaluationDraft(draftInput, { env: cqlEnv(), fetchImpl });
+  assert.equal(evalDraft.source, 'cql');
   assert.equal(evalDraft.followUpSuggestion?.recommended, true);
   assert.equal(evalDraft.followUpSuggestion?.firstDueInDays, 10);
 
-  const interDraft = await generateInterventionDraft(draftInput, { env: claudeMontrealEnv(), fetchImpl });
+  const interDraft = await generateInterventionDraft(draftInput, { env: cqlEnv(), fetchImpl });
   assert.equal(interDraft.followUpSuggestion?.note, 'Vérifier tolérance pré-départ.');
 
-  const docDraft = await generateDocumentationDraft(draftInput, { env: claudeMontrealEnv(), fetchImpl });
-  assert.equal(docDraft.source, 'bedrock-canada');
+  const docDraft = await generateDocumentationDraft(draftInput, { env: cqlEnv(), fetchImpl });
+  assert.equal(docDraft.source, 'cql');
 
-  assert.equal(fetchImpl.calls.length, 3, 'one Montréal call per draft');
-  // Evaluation, intervention and documentation are deep clinical tasks: HIGH reasoning effort.
-  for (const [index, call] of fetchImpl.calls.entries()) {
-    assert.deepEqual(call.body.additionalModelRequestFields, { output_config: { effort: 'high' } }, `draft ${index}`);
-  }
+  assert.equal(fetchImpl.calls.length, 3, 'one CQL call per draft');
+  // Routine complex tasks default to low reasoning effort; documentation (light task) runs with reasoning_effort off.
+  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'low');
+  assert.equal(fetchImpl.calls[1].body.reasoning_effort, 'low');
+  assert.equal(fetchImpl.calls[2].body.reasoning_effort, 'off');
 });
 
-test('generateAdaptiveQuestions routes the fast intake call on reasoning effort LOW', async () => {
+test('generateAdaptiveQuestions routes the fast intake call on CQL reasoning_effort OFF', async () => {
   resetAll();
-  const fetchImpl = bedrockFetch(async () => bedrockJson({ topicLabel: 'Mal de gorge', questions: [] }));
+  const fetchImpl = cqlFetch(async () => cqlJson({ topicLabel: 'Mal de gorge', questions: [] }));
   await generateAdaptiveQuestions(
     { locale: 'fr', category: 'consultation', motif: 'Mal de gorge et fièvre depuis 2 jours' },
-    { env: claudeMontrealEnv(), fetchImpl },
+    { env: cqlEnv(), fetchImpl },
   );
 
   assert.equal(fetchImpl.calls.length, 1);
-  assert.deepEqual(fetchImpl.calls[0].body.additionalModelRequestFields, { output_config: { effort: 'low' } });
+  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'off');
 });
 
-test('generateTechGuidance runs on the fast low-effort Bedrock budget', async () => {
+test('generateTechGuidance runs on the fast low/off CQL budget', async () => {
   resetAll();
-  const fetchImpl = bedrockFetch(async () => bedrockJson({
+  const fetchImpl = cqlFetch(async () => cqlJson({
     needsCollection: false,
     summary: 'Validation dossier',
     suggestedVitals: [],
@@ -921,13 +912,13 @@ test('generateTechGuidance runs on the fast low-effort Bedrock budget', async ()
 
   const guidance = await generateTechGuidance(
     { locale: 'fr', category: 'voyage', form: { answers: { reason: 'Santé voyage Vietnam' } } },
-    { env: claudeMontrealEnv(), fetchImpl },
+    { env: cqlEnv(), fetchImpl },
   );
   assert.equal(guidance.ok, true);
-  assert.equal(guidance.source, 'bedrock-canada');
+  assert.equal(guidance.source, 'cql');
   const sent = fetchImpl.calls[0].body;
-  assert.equal(sent.inferenceConfig.temperature, 0.1);
-  assert.deepEqual(sent.additionalModelRequestFields, { output_config: { effort: 'low' } });
+  assert.equal(sent.temperature, 0.1);
+  assert.equal(sent.reasoning_effort, 'off');
 });
 
 // ---------------------------------------------------------------------------
@@ -995,9 +986,9 @@ test('translateClinicalSummary uses exact local protocol translations for vi/es/
   }
 });
 
-test('translateClinicalSummary calls Bedrock Montréal with strict JSON for genuine free text', async () => {
+test('translateClinicalSummary calls CQL Canada with strict JSON for genuine free text', async () => {
   resetAll();
-  const fetchImpl = bedrockFetch(async () => bedrockJson({
+  const fetchImpl = cqlFetch(async () => cqlJson({
     motif: 'Sore throat for two days',
     dynamicQa: [],
     clinicalTexts: { onset: 'for two days' },
@@ -1009,24 +1000,24 @@ test('translateClinicalSummary calls Bedrock Montréal with strict JSON for genu
     motif: 'Mal de gorge depuis deux jours',
     dynamicQa: [],
     clinicalTexts: { onset: 'depuis deux jours' },
-  }, { env: claudeMontrealEnv(), fetchImpl });
+  }, { env: cqlEnv(), fetchImpl });
 
-  assert.equal(out.source, 'bedrock-canada');
+  assert.equal(out.source, 'cql');
   assert.equal(out.translated, true);
-  assert.equal(out.model, 'anthropic.claude-haiku-5-5');
+  assert.equal(out.model, CQL_DEFAULT_COMPLEX_MODEL);
   assert.equal(out.motif, 'Sore throat for two days');
   assert.equal(out.clinicalTexts.onset, 'for two days');
   assert.equal(fetchImpl.calls.length, 1);
-  assert.deepEqual(fetchImpl.calls[0].body.additionalModelRequestFields, { output_config: { effort: 'low' } });
+  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'off');
   const payloadSent = fetchImpl.calls[0].body;
   const userText = (payloadSent.messages ?? [])
-    .flatMap((turn) => turn.content ?? [])
-    .map((part) => part.text ?? '')
+    .filter((turn) => turn.role === 'user')
+    .map((turn) => (typeof turn.content === 'string' ? turn.content : ''))
     .join('\n');
   assert.match(userText, /Mal de gorge depuis deux jours/);
 });
 
-test('translateClinicalSummary falls back locally when Bedrock is offline, rate-limited or unconfigured', async () => {
+test('translateClinicalSummary falls back locally when CQL is offline, rate-limited or unconfigured', async () => {
   const fallbackInput = {
     sourceLocale: 'fr',
     targetLocale: 'en',
@@ -1036,7 +1027,7 @@ test('translateClinicalSummary falls back locally when Bedrock is offline, rate-
 
   resetAll();
   const offline = await translateClinicalSummary(fallbackInput, {
-    env: novaMontrealEnv(),
+    env: cqlEnv(),
     fetchImpl: async () => { throw new TypeError('network down'); },
   });
   assert.equal(offline.ok, true);
@@ -1047,8 +1038,8 @@ test('translateClinicalSummary falls back locally when Bedrock is offline, rate-
   for (const status of [401, 429, 503]) {
     resetAll();
     const limited = await translateClinicalSummary(fallbackInput, {
-      env: novaMontrealEnv(),
-      fetchImpl: bedrockFetch(async () => new Response('err', { status })),
+      env: cqlEnv(),
+      fetchImpl: cqlFetch(async () => new Response('err', { status })),
     });
     assert.equal(limited.ok, true, `status ${status}`);
     assert.equal(limited.translated, false, `status ${status}`);
@@ -1062,7 +1053,7 @@ test('translateClinicalSummary falls back locally when Bedrock is offline, rate-
 
 test('translateClinicalSummary scrubs every outbound and returned identifier', async () => {
   resetAll();
-  const fetchImpl = bedrockFetch(async () => bedrockJson({
+  const fetchImpl = cqlFetch(async () => cqlJson({
     motif: 'Sore throat',
     dynamicQa: [],
     clinicalTexts: { allergies: 'Pénicilline' },
@@ -1079,9 +1070,9 @@ test('translateClinicalSummary scrubs every outbound and returned identifier', a
     motif: 'Jean Tremblay 514-555-0199 a mal à la gorge',
     dynamicQa: [],
     clinicalTexts: { onset: 'Depuis 2 jours, RAMQ TREM85541201' },
-  }, { env: novaMontrealEnv(), fetchImpl });
+  }, { env: cqlEnv(), fetchImpl });
 
-  const wire = bedrockWireText(fetchImpl.calls[0].body);
+  const wire = cqlWireText(fetchImpl.calls[0].body);
   for (const secret of ['TREM85541201', '514-555-0199', 'Tremblay']) {
     assert.equal(wire.includes(secret), false, `translation request leaked ${secret}`);
   }
@@ -1145,7 +1136,7 @@ test('ingestClinicalData extracts DSQ labs, vitals and biometrics deterministica
   assert.deepEqual(viaAssist.extractedLabs, first.extractedLabs);
 });
 
-test('ingestClinicalData keeps managed vision off and never forwards image bytes to Bedrock', async () => {
+test('ingestClinicalData keeps managed vision off and never forwards image bytes to CQL', async () => {
   const validPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lw8hLQAAAABJRU5ErkJggg==';
   const validJpeg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ==';
   const oversized = `data:image/png;base64,${'A'.repeat(950_001)}`;
@@ -1158,25 +1149,26 @@ test('ingestClinicalData keeps managed vision off and never forwards image bytes
   assert.equal(sanitizeImages(Array(10).fill(validPng)).length, 4, 'images are capped at four');
 
   resetAll();
-  const fetchImpl = bedrockFetch(async () => bedrockJson({ extractedLabs: [], extractedVitals: [], extractedBiometrics: {} }));
+  const fetchImpl = cqlFetch(async () => cqlJson({ extractedLabs: [], extractedVitals: [], extractedBiometrics: {} }));
   const result = await ingestClinicalData({
     text: DSQ_TEXT,
     locale: 'fr',
     images: [validPng, 'not-a-data-url', oversized, validJpeg],
     imagesDeidentifiedConfirmed: true,
-  }, { env: novaMontrealEnv(), fetchImpl });
+  }, { env: cqlEnv(), fetchImpl });
 
   assert.equal(result.ok, true);
   assert.equal(fetchImpl.calls.length, 1);
-  const wire = bedrockWireText(fetchImpl.calls[0].body);
-  assert.doesNotMatch(wire, /data:image\//, 'managed Bedrock vision stays disabled: no image bytes leave the server');
+  const wire = cqlWireText(fetchImpl.calls[0].body);
+  assert.doesNotMatch(wire, /data:image\//, 'managed CQL vision stays disabled: no image bytes leave the server');
   const inlineImages = (fetchImpl.calls[0].body.messages ?? [])
-    .flatMap((turn) => turn.content ?? [])
-    .filter((part) => part.image || part.inlineData);
+    .filter((turn) => Array.isArray(turn.content))
+    .flatMap((turn) => turn.content)
+    .filter((part) => part.image || part.image_url || part.inlineData);
   assert.equal(inlineImages.length, 0, 'no inline images are attached while managed vision is disabled');
 });
 
-test('vision safety: image analysis is disabled on the managed Bedrock path and requires the crop attestation', async () => {
+test('vision safety: image analysis is disabled on the managed CQL path and requires the crop attestation', async () => {
   const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lw8hLQAAAABJRU5ErkJggg==';
   const apiRequest = (headers = {}) => new Request('https://pharmasoins.ca/api/ai/analyze', {
     method: 'POST',
@@ -1185,13 +1177,13 @@ test('vision safety: image analysis is disabled on the managed Bedrock path and 
   });
 
   resetAll();
-  const managedVision = await analyzeOnRequest({ request: apiRequest(), env: novaMontrealEnv() });
+  const managedVision = await analyzeOnRequest({ request: apiRequest(), env: cqlEnv() });
   assert.equal(managedVision.status, 403);
   assert.equal((await managedVision.json()).code, 'vision-disabled');
 
   const legacyByok = await analyzeOnRequest({
     request: apiRequest({ 'x-ps-ai-provider': 'openai', 'x-ps-ai-key': 'sk-test-byok-key-12345' }),
-    env: novaMontrealEnv(),
+    env: cqlEnv(),
   });
   assert.equal(legacyByok.status, 400);
   assert.equal((await legacyByok.json()).code, 'byok-removed');
@@ -1202,7 +1194,7 @@ test('vision safety: image analysis is disabled on the managed Bedrock path and 
       headers: { origin: 'https://pharmasoins.ca', 'content-type': 'application/json' },
       body: JSON.stringify({ mode: 'ingest-data', text: 'TA 128/82', images: [png] }),
     }),
-    env: novaMontrealEnv(),
+    env: cqlEnv(),
   });
   assert.equal(assistVision.status, 403);
   assert.equal((await assistVision.json()).code, 'vision-disabled');
@@ -1290,10 +1282,10 @@ test('parseNaturalFollowUpText splits multi-cadence requests and honours explici
     naturalRequest: 'Aucun suivi requis pour ce dossier.',
     form: { locale: 'fr', answers: { reason: 'Pharyngite' } },
   }, {
-    env: novaMontrealEnv(),
-    fetchImpl: bedrockFetch(async () => {
+    env: cqlEnv(),
+    fetchImpl: cqlFetch(async () => {
       remoteCalls += 1;
-      return bedrockJson({ recommended: false, items: [] });
+      return cqlJson({ recommended: false, items: [] });
     }),
   });
   assert.equal(remoteCalls, 0);
@@ -1509,94 +1501,69 @@ test('fetchClinicalKnowledgeContext falls back to DKG SWM (/api/query) and fails
 });
 
 // ---------------------------------------------------------------------------
-// Provider contract: AWS Bedrock Canada only (no third-party cloud fallback)
+// Provider contract: CQL Canada direct only (no third-party cloud fallback)
 // ---------------------------------------------------------------------------
 
-test('AI provider inventory is Canadian-only, zero-secret and free of Vertex/BYOK/pool providers', () => {
-  assert.equal(AI_DEFAULT_PROVIDER, 'bedrock-canada');
+test('AI provider inventory is Canadian-only, zero-secret and free of Bedrock/Vertex/BYOK/pool providers', () => {
+  assert.equal(AI_DEFAULT_PROVIDER, 'cql');
   assert.equal(AI_FALLBACK_PROVIDER, 'none');
-  assert.deepEqual(Object.keys(AI_PROVIDERS), ['bedrock-canada', 'self-hosted-openai']);
-  assert.equal(AI_PROVIDERS['bedrock-canada'].region, BEDROCK_REGION);
-  assert.equal(AI_PROVIDERS['bedrock-canada'].serverSide, true);
-  assert.equal(AI_PROVIDERS['bedrock-canada'].zdrGuaranteed, true);
-  assert.equal(modelDisplayLabel('bedrock-canada', 'amazon.nova-lite-v1:0'), 'Amazon Nova Lite (Bedrock · Montréal ca-central-1)');
-  assert.equal(modelDisplayLabel('bedrock-canada', 'ca.amazon.nova-lite-v1:0'), 'Amazon Nova Lite (Bedrock · Canada)');
-  assert.equal(modelDisplayLabel('bedrock-canada', 'ca.anthropic.claude-haiku-5-5'), 'Claude Haiku 5.5 (Bedrock · Canada)');
+  assert.deepEqual(Object.keys(AI_PROVIDERS), ['cql', 'self-hosted-openai']);
+  assert.equal(AI_PROVIDERS.cql.region, CQL_REGION);
+  assert.equal(AI_PROVIDERS.cql.serverSide, true);
+  assert.equal(AI_PROVIDERS.cql.zdrGuaranteed, true);
+  assert.equal(modelDisplayLabel('cql', 'DeepSeek-V4.1-Flash-1214'), 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)');
+  assert.equal(modelDisplayLabel('cql', 'Digby-Dart-1'), 'Digby-Dart-1 (CQL Canada · ZDR)');
 
-  const env = novaMontrealEnv();
+  const env = cqlEnv();
   const status = getPublicAiStatus(env);
   assert.equal(status.ok, true);
-  assert.equal(status.defaultProvider, 'bedrock-canada');
-  assert.equal(status.defaultProviderLabel, 'AWS Bedrock — Montréal uniquement (ca-central-1)');
-  assert.equal(status.defaultModel, 'amazon.nova-lite-v1:0');
-  assert.equal(status.strictMontreal, true);
-  assert.equal(status.residency, 'quebec-montreal');
+  assert.equal(status.defaultProvider, 'cql');
+  assert.equal(status.defaultProviderLabel, 'CQL Canada direct (Colombie-Britannique) via proxy Montréal (ca-montreal-1)');
+  assert.equal(status.defaultModel, 'DeepSeek-V4.1-Flash-1214');
+  assert.equal(status.residency, 'canada-qc-proxy-bc-zdr');
   assert.equal(status.defaultConfigured, true);
   assert.equal(status.primaryConfigured, true);
   assert.equal(status.fallbackProvider, 'none');
   assert.equal(status.fallbackEnabled, false);
   assert.equal(status.fallbackConfigured, false);
-  assert.equal(status.region, BEDROCK_REGION);
+  assert.equal(status.region, CQL_REGION);
+  assert.equal(status.host, CQL_REQUIRED_HOST);
   assert.equal(status.regionPinned, true);
-  assert.equal(status.modelAllowed, true);
   assert.equal(status.stateless, true);
   assert.equal(status.noTraining, true);
   assert.equal(status.zdrGuaranteed, true);
-  assert.equal(status.providers.some((p) => p.id === 'vertex-montreal'), false);
+  assert.deepEqual(status.allowedModels, [...ALLOWED_CQL_MODELS]);
+  assert.equal(status.providers.some((p) => p.id === 'vertex-montreal' || p.id === 'bedrock-canada'), false);
 
-  const staleVertexOnlyStatus = getPublicAiStatus({
-    AI_DEFAULT_PROVIDER: 'vertex-montreal',
-    AI_FALLBACK_PROVIDER: 'vertex-montreal',
-    VERTEX_PROJECT_ID: 'legacy-unused',
-    GCP_CLIENT_EMAIL: 'legacy@example.invalid',
+  const staleLegacyStatus = getPublicAiStatus({
+    AI_DEFAULT_PROVIDER: 'bedrock-canada',
+    AWS_SECRET_ACCESS_KEY: 'stale-aws-secret-must-not-leak',
     GCP_PRIVATE_KEY: 'stale-vertex-secret-must-not-leak',
-    VERTEX_MODEL_ID: 'gemini-3.8-flash',
   });
-  assert.equal(staleVertexOnlyStatus.defaultConfigured, false);
-  assert.equal(staleVertexOnlyStatus.primaryConfigured, false);
-  assert.equal(staleVertexOnlyStatus.fallbackEnabled, false);
-  assert.equal(staleVertexOnlyStatus.fallbackConfigured, false);
-  assert.equal(staleVertexOnlyStatus.activeProvider, 'bedrock-canada');
-  assert.equal(staleVertexOnlyStatus.activeRegion, BEDROCK_REGION);
+  assert.equal(staleLegacyStatus.defaultConfigured, false);
+  assert.equal(staleLegacyStatus.primaryConfigured, false);
+  assert.equal(staleLegacyStatus.fallbackEnabled, false);
+  assert.equal(staleLegacyStatus.fallbackConfigured, false);
+  assert.equal(staleLegacyStatus.activeProvider, 'cql');
+  assert.equal(staleLegacyStatus.activeRegion, CQL_REGION);
 
-  const serialized = JSON.stringify({ status, staleVertexOnlyStatus });
-  assert.doesNotMatch(serialized, /sk-|PRIVATE KEY|ya29\.|AKIA|stale-vertex-secret/);
-  assert.equal(serialized.includes(TEST_AWS_SECRET), false, 'AWS secret must never be serialized');
+  const serialized = JSON.stringify({ status, staleLegacyStatus });
+  assert.doesNotMatch(serialized, /PRIVATE KEY|ya29\.|AKIA|stale-vertex-secret|stale-aws-secret/);
+  assert.equal(serialized.includes(TEST_CQL_KEY), false, 'CQL secret must never be serialized');
   assert.equal('fallbackPoolCount' in status, false);
-  assert.equal(status.providers.some((p) => /vertex|openrouter|groq|zai|opencode/i.test(p.id)), false);
+  assert.equal(status.providers.some((p) => /bedrock|vertex|openrouter|groq|zai|opencode/i.test(p.id)), false);
 
   const unconfigured = getPublicAiStatus({});
   assert.equal(unconfigured.defaultConfigured, false);
-  assert.equal(unconfigured.region, BEDROCK_REGION);
+  assert.equal(unconfigured.region, CQL_REGION);
   assert.equal(unconfigured.allowedModels.includes('gpt-4o'), false);
 });
 
-test('invokeClinicalAi returns a Canadian answer and zero-secret metadata on Bedrock Canada (strict Montréal & ca.* profiles)', async () => {
+test('invokeClinicalAi returns a Canadian answer and zero-secret metadata on CQL Canada', async () => {
   resetAll();
-  const bedrockCalls = [];
-  const resBedrock = await invokeClinicalAi({
-    env: bedrockEnv({ BEDROCK_MODEL_ID: 'ca.anthropic.claude-haiku-5-5' }),
-    messages: [{ role: 'system', content: 'Retourne du JSON strict.' }, { role: 'user', content: '{"ping":true}' }],
-    reasoningEffort: 'high',
-    reasoningReasons: ['Âge ≥ 75 ans'],
-    fetchImpl: async (url, init) => {
-      bedrockCalls.push({ url: String(url), body: JSON.parse(init.body) });
-      return bedrockJson('{"ok":true}');
-    },
-  });
-  assert.equal(resBedrock.data.ok, true);
-  assert.equal(resBedrock.source, 'bedrock-canada');
-  assert.equal(resBedrock.model, 'ca.anthropic.claude-haiku-5-5');
-  assert.equal(resBedrock.region, BEDROCK_REGION);
-  assert.equal(resBedrock.aiMeta.provider, 'bedrock-canada');
-  assert.equal(resBedrock.aiMeta.fallbackUsed, false);
-  assert.equal(bedrockCalls.length, 1);
-  assert.deepEqual(bedrockCalls[0].body.additionalModelRequestFields, { output_config: { effort: 'high' } });
-
-  resetAll();
-  const fetchImpl = bedrockFetch(async () => bedrockJson('{"ok":true}'));
+  const fetchImpl = cqlFetch(async () => cqlJson('{"ok":true}'));
   const res = await invokeClinicalAi({
-    env: novaMontrealEnv(),
+    env: cqlEnv(),
     messages: [{ role: 'system', content: 'Retourne du JSON strict.' }, { role: 'user', content: '{"ping":true}' }],
     reasoningEffort: 'high',
     reasoningReasons: ['Âge ≥ 75 ans'],
@@ -1604,27 +1571,29 @@ test('invokeClinicalAi returns a Canadian answer and zero-secret metadata on Bed
   });
 
   assert.equal(res.data.ok, true);
-  assert.equal(res.source, 'bedrock-canada');
-  assert.equal(res.model, 'amazon.nova-lite-v1:0');
-  assert.equal(res.region, BEDROCK_REGION);
-  assert.equal(res.aiMeta.provider, 'bedrock-canada');
-  assert.equal(res.aiMeta.strictMontreal, true);
+  assert.equal(res.source, 'cql');
+  assert.equal(res.model, CQL_DEFAULT_COMPLEX_MODEL);
+  assert.equal(res.region, CQL_REGION);
+  assert.equal(res.aiMeta.provider, 'cql');
+  assert.equal(res.aiMeta.upstream, CQL_REQUIRED_HOST);
   assert.equal(res.aiMeta.fallbackUsed, false);
-  assert.equal(res.aiMeta.modelDisplay, 'Amazon Nova Lite (Bedrock · Montréal ca-central-1)');
+  assert.equal(res.aiMeta.modelDisplay, 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)');
   assert.equal(res.aiMeta.zdrGuaranteed, true);
   assert.equal(res.aiMeta.reasoningEffort, 'high');
+  assert.equal(res.aiMeta.cqlReasoningEffort, 'high');
   assert.deepEqual(res.aiMeta.reasoningReasons, ['Âge ≥ 75 ans']);
   assert.equal(fetchImpl.calls.length, 1);
-  assert.equal(fetchImpl.calls[0].url, `${BEDROCK_HOST}/model/amazon.nova-lite-v1%3A0/converse`);
-  assert.equal(JSON.stringify(res).includes(TEST_AWS_SECRET), false);
+  assert.equal(fetchImpl.calls[0].url, `${CQL_DEFAULT_BASE_URL}/chat/completions`);
+  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'high');
+  assert.equal(JSON.stringify(res).includes(TEST_CQL_KEY), false);
 });
 
 test('invokeClinicalAi degrades to protocol-local on 429/503 with AI_CANADA_UNAVAILABLE and zero cloud fallback', async () => {
   for (const upstreamStatus of [429, 500, 503]) {
     resetAll();
-    const fetchImpl = bedrockFetch(async () => new Response('{"error":{}}', { status: upstreamStatus }));
+    const fetchImpl = cqlFetch(async () => new Response('{"error":{}}', { status: upstreamStatus }));
     const res = await invokeClinicalAi({
-      env: novaMontrealEnv(),
+      env: cqlEnv(),
       messages: [{ role: 'user', content: '{}' }],
       fetchImpl,
     });
@@ -1632,47 +1601,40 @@ test('invokeClinicalAi degrades to protocol-local on 429/503 with AI_CANADA_UNAV
     assert.equal(res.source, 'protocol-local', `status ${upstreamStatus}`);
     assert.equal(res.model, 'protocol-qc-v1');
     assert.equal(res.aiUnavailable?.error, 'AI_CANADA_UNAVAILABLE');
-    assert.equal(res.aiUnavailable?.region, BEDROCK_REGION);
+    assert.equal(res.aiUnavailable?.region, CQL_REGION);
     assert.equal(res.aiUnavailable?.retryable, true);
     assert.equal('vertexUnavailable' in res, false);
-    assert.equal(fetchImpl.calls.length, 1, `status ${upstreamStatus}: single Bedrock call without cloud fallback`);
+    assert.equal(fetchImpl.calls.length, 1, `status ${upstreamStatus}: single CQL call without cloud fallback`);
     for (const url of fetchImpl.calls.map((call) => call.url)) {
-      assert.ok(url.startsWith(BEDROCK_HOST), url);
+      assert.ok(url.startsWith(CQL_DEFAULT_BASE_URL), url);
     }
   }
 });
 
-test('invokeClinicalAi fails closed on an out-of-region pin, a bad model or missing credentials', async () => {
+test('invokeClinicalAi fails closed on non-direct CQL host, bad reasoning effort or missing credentials', async () => {
   resetAll();
   let calls = 0;
   const fetchImpl = async () => {
     calls += 1;
-    return bedrockJson('{"ok":true}');
+    return cqlJson('{"ok":true}');
   };
 
-  const bedrockMismatch = await invokeClinicalAi({
-    env: bedrockEnv({ BEDROCK_REGION: 'us-east-1' }),
+  const cloudflareProxied = await invokeClinicalAi({
+    env: cqlEnv({ CQL_BASE_URL: 'https://api.cql.ca/v1' }),
     messages: [{ role: 'user', content: '{}' }],
     fetchImpl,
   });
-  assert.equal(bedrockMismatch.data, null);
-  assert.equal(bedrockMismatch.source, 'protocol-local');
+  assert.equal(cloudflareProxied.data, null);
+  assert.equal(cloudflareProxied.source, 'protocol-local');
+  assert.equal(cloudflareProxied.aiMeta?.lastFailureCode, 'config-invalid');
 
-  const badBedrockModel = await invokeClinicalAi({
-    env: bedrockEnv({ BEDROCK_MODEL_ID: 'gpt-4o' }),
+  const badEffort = await invokeClinicalAi({
+    env: cqlEnv({ CQL_COMPLEX_REASONING_EFFORT: 'ultra-mega' }),
     messages: [{ role: 'user', content: '{}' }],
     fetchImpl,
   });
-  assert.equal(badBedrockModel.data, null);
-  assert.equal(badBedrockModel.aiMeta?.lastFailureCode, 'model-invalid');
-
-  const strictProfileRejected = await invokeClinicalAi({
-    env: bedrockEnv({ BEDROCK_STRICT_MONTREAL: 'true', BEDROCK_MODEL_ID: 'ca.amazon.nova-lite-v1:0' }),
-    messages: [{ role: 'user', content: '{}' }],
-    fetchImpl,
-  });
-  assert.equal(strictProfileRejected.data, null);
-  assert.equal(strictProfileRejected.aiMeta?.lastFailureCode, 'model-invalid');
+  assert.equal(badEffort.data, null);
+  assert.equal(badEffort.aiMeta?.lastFailureCode, 'config-invalid');
 
   const unconfigured = await invokeClinicalAi({ env: {}, messages: [{ role: 'user', content: '{}' }], fetchImpl });
   assert.equal(unconfigured.data, null);
@@ -1681,50 +1643,39 @@ test('invokeClinicalAi fails closed on an out-of-region pin, a bad model or miss
   assert.equal(calls, 0, 'no upstream call for invalid configurations');
 });
 
-test('testAiConnection reports not-configured, region mismatch, success and upstream failure without leaking secrets', async () => {
+test('testAiConnection reports not-configured, invalid host, success and upstream failure without leaking secrets', async () => {
   resetAll();
   const notConfigured = await testAiConnection({ env: {} });
   assert.equal(notConfigured.ok, false);
   assert.equal(notConfigured.code, 'not-configured');
-  assert.equal(notConfigured.region, BEDROCK_REGION);
+  assert.equal(notConfigured.region, CQL_REGION);
 
-  const bedrockMismatch = await testAiConnection({ env: bedrockEnv({ BEDROCK_REGION: 'us-east-1' }) });
-  assert.equal(bedrockMismatch.ok, false);
-  assert.equal(bedrockMismatch.code, 'region-mismatch');
+  const nonDirect = await testAiConnection({ env: cqlEnv({ CQL_BASE_URL: 'https://api.cql.ca/v1' }) });
+  assert.equal(nonDirect.ok, false);
+  assert.equal(nonDirect.code, 'config-invalid');
 
-  const okBedrock = await testAiConnection({
-    env: bedrockEnv(),
-    fetchImpl: async (url) => {
-      assert.ok(String(url).startsWith(BEDROCK_HOST));
-      return bedrockJson('{"ok":true}');
-    },
-  });
-  assert.equal(okBedrock.ok, true);
-  assert.equal(okBedrock.region, BEDROCK_REGION);
-  assert.equal(okBedrock.aiMeta.provider, 'bedrock-canada');
-
-  const fetchImpl = bedrockFetch(async () => bedrockJson('{"ok":true}'));
-  const ok = await testAiConnection({ env: claudeMontrealEnv(), fetchImpl });
+  const fetchImpl = cqlFetch(async () => cqlJson('{"ok":true}'));
+  const ok = await testAiConnection({ env: cqlEnv(), fetchImpl });
   assert.equal(ok.ok, true);
-  assert.equal(ok.region, BEDROCK_REGION);
-  assert.equal(ok.aiMeta.model, 'anthropic.claude-haiku-5-5');
-  assert.equal(ok.aiMeta.strictMontreal, true);
+  assert.equal(ok.region, CQL_REGION);
+  assert.equal(ok.aiMeta.provider, 'cql');
+  assert.equal(ok.aiMeta.model, CQL_DEFAULT_LIGHT_MODEL);
   assert.equal(ok.aiMeta.fallbackUsed, false);
   assert.ok(ok.latencyMs >= 1);
   const sent = fetchImpl.calls[0].body;
-  assert.deepEqual(sent.additionalModelRequestFields, { output_config: { effort: 'low' } }, 'connectivity probe runs on the fast low budget');
-  assert.ok(sent.inferenceConfig.maxTokens >= 512);
-  assert.equal(JSON.stringify(ok).includes(TEST_AWS_SECRET), false);
+  assert.equal(sent.reasoning_effort, 'off', 'connectivity probe runs with reasoning_effort off');
+  assert.equal(sent.max_tokens, 128);
+  assert.equal(JSON.stringify(ok).includes(TEST_CQL_KEY), false);
 
   resetAll();
   const failing = await testAiConnection({
-    env: novaMontrealEnv(),
-    fetchImpl: bedrockFetch(async () => new Response('err', { status: 503 })),
+    env: cqlEnv(),
+    fetchImpl: cqlFetch(async () => new Response('err', { status: 503 })),
   });
   assert.equal(failing.ok, false);
   assert.equal(failing.code, 'provider-error');
-  assert.equal(failing.region, BEDROCK_REGION);
-  assert.equal(JSON.stringify(failing).includes(TEST_AWS_SECRET), false);
+  assert.equal(failing.region, CQL_REGION);
+  assert.equal(JSON.stringify(failing).includes(TEST_CQL_KEY), false);
 });
 
 // ---------------------------------------------------------------------------
@@ -1756,14 +1707,14 @@ test('/api/ai/* refuses legacy BYOK credentials with 400 byok-removed', async ()
   for (const [path, handler, body] of cases) {
     const viaHeader = await handler({
       request: apiPost(path, body, { 'x-ps-ai-provider': 'openrouter', 'x-ps-ai-key': 'sk-or-browser-owned' }),
-      env: novaMontrealEnv(),
+      env: cqlEnv(),
     });
     assert.equal(viaHeader.status, 400, `${path} header`);
     assert.equal((await viaHeader.json()).code, 'byok-removed', `${path} header`);
 
     const viaKeyOnly = await handler({
       request: apiPost(path, body, { 'x-ps-ai-key': 'sk-or-browser-owned' }),
-      env: novaMontrealEnv(),
+      env: cqlEnv(),
     });
     assert.equal(viaKeyOnly.status, 400, `${path} key header`);
     assert.equal((await viaKeyOnly.json()).code, 'byok-removed', `${path} key header`);
@@ -1772,7 +1723,7 @@ test('/api/ai/* refuses legacy BYOK credentials with 400 byok-removed', async ()
   // The probe endpoint also rejects BYOK credentials smuggled in the JSON body.
   const testBody = await testOnRequest({
     request: apiPost('/api/ai/test', { apiKey: 'sk-or-browser-owned', provider: 'openai' }),
-    env: novaMontrealEnv(),
+    env: cqlEnv(),
   });
   assert.equal(testBody.status, 400);
   assert.equal((await testBody.json()).code, 'byok-removed');
@@ -1797,12 +1748,12 @@ test('/api/ai/analyze|assist|translate map upstream 429/503 to AI_CANADA_UNAVAIL
         return new Response('{"error":{}}', { status: upstreamStatus });
       };
       try {
-        const res = await handler({ request: apiPost(path, body), env: novaMontrealEnv() });
+        const res = await handler({ request: apiPost(path, body), env: cqlEnv() });
         assert.equal(res.status, expectedStatus, `${path} upstream ${upstreamStatus}`);
         const payload = await res.json();
         assert.equal(payload.error, 'AI_CANADA_UNAVAILABLE', `${path} upstream ${upstreamStatus}`);
-        assert.equal(payload.region, BEDROCK_REGION);
-        assert.equal(modelCalls, 1, `${path}: exactly one Bedrock call`);
+        assert.equal(payload.region, CQL_REGION);
+        assert.equal(modelCalls, 1, `${path}: exactly one CQL call`);
       } finally {
         globalThis.fetch = originalFetch;
         resetPagesRateLimits();
@@ -1818,27 +1769,20 @@ test('/api/ai/test returns managed-ready without probing upstream for non-loopba
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => {
     calls += 1;
-    return bedrockJson('{"ok":true}');
+    return cqlJson('{"ok":true}');
   };
   try {
-    const res = await testOnRequest({ request: apiPost('/api/ai/test', {}), env: novaMontrealEnv() });
+    const res = await testOnRequest({ request: apiPost('/api/ai/test', {}), env: cqlEnv() });
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.ok, true);
     assert.equal(body.statusOnly, true);
     assert.equal(body.code, 'managed-ready');
-    assert.equal(body.aiMeta.provider, 'bedrock-canada');
-    assert.equal(body.aiMeta.model, 'amazon.nova-lite-v1:0');
+    assert.equal(body.aiMeta.provider, 'cql');
+    assert.equal(body.aiMeta.model, CQL_DEFAULT_COMPLEX_MODEL);
     assert.equal(body.fallbackProvider, 'none');
     assert.equal(body.fallbackConfigured, false);
-    assert.equal(body.aiMeta.providerLabel, 'AWS Bedrock — Montréal uniquement (ca-central-1)');
-
-    const resBedrock = await testOnRequest({ request: apiPost('/api/ai/test', {}), env: bedrockEnv() });
-    assert.equal(resBedrock.status, 200);
-    const bodyBedrock = await resBedrock.json();
-    assert.equal(bodyBedrock.ok, true);
-    assert.equal(bodyBedrock.aiMeta.provider, 'bedrock-canada');
-    assert.equal(bodyBedrock.aiMeta.model, 'ca.amazon.nova-lite-v1:0');
+    assert.equal(body.aiMeta.providerLabel, 'CQL Canada direct (Colombie-Britannique) via proxy Montréal (ca-montreal-1)');
     assert.equal(calls, 0, 'readiness must not spend an upstream call');
   } finally {
     globalThis.fetch = originalFetch;
@@ -1871,7 +1815,7 @@ test('ensureSevenDimensions appends the 7 OPQ dimensions without duplicates', ()
 
 test('5A SaMD hardening: strict documentation-only output strips LLM triage and planRapide while surfacing verbatim reportedRedFlags', async () => {
   resetAll();
-  const fetchConflictDowngrade = bedrockFetch(async () => bedrockJson({
+  const fetchConflictDowngrade = cqlFetch(async () => cqlJson({
     patientSummary: 'Conseils simplifiés de pharyngite.',
     decisionRapide: {
       triage: 'pharmacy-treatable',
@@ -1899,7 +1843,7 @@ test('5A SaMD hardening: strict documentation-only output strips LLM triage and 
         ],
       },
     },
-  }, { env: novaMontrealEnv(), fetchImpl: fetchConflictDowngrade });
+  }, { env: cqlEnv(), fetchImpl: fetchConflictDowngrade });
 
   assert.equal(emergencyRes.documentationOnly, true);
   assert.equal(emergencyRes.decisionRapide.documentationOnly, true);
@@ -1913,7 +1857,7 @@ test('5A SaMD hardening: strict documentation-only output strips LLM triage and 
   assert.equal(emergencyRes.patientSummaryRequiresPharmacistReview, true);
 
   resetAll();
-  const fetchConflictEscalate = bedrockFetch(async () => bedrockJson({
+  const fetchConflictEscalate = cqlFetch(async () => cqlJson({
     patientSummary: 'Gargarismes d’eau salée.',
     decisionRapide: {
       triage: 'emergency-911',
@@ -1932,7 +1876,7 @@ test('5A SaMD hardening: strict documentation-only output strips LLM triage and 
       identity: { dateOfBirth: '1995-03-10', sex: 'male' },
       answers: { category: 'consultation', reason: 'Mal de gorge léger sans fièvre' },
     },
-  }, { env: novaMontrealEnv(), fetchImpl: fetchConflictEscalate });
+  }, { env: cqlEnv(), fetchImpl: fetchConflictEscalate });
 
   assert.equal(mildRes.documentationOnly, true);
   assert.equal(mildRes.decisionRapide.triage, null, 'LLM escalation triage must be stripped');

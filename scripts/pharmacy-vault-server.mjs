@@ -520,12 +520,14 @@ export async function startVaultServer(rawOptions = {}) {
     const pathname = reqUrl.pathname;
 
     const aiEnv = {
-      AI_DEFAULT_PROVIDER: process.env.AI_DEFAULT_PROVIDER || '',
-      BEDROCK_REGION: process.env.BEDROCK_REGION || '',
-      BEDROCK_STRICT_MONTREAL: process.env.BEDROCK_STRICT_MONTREAL || '',
-      BEDROCK_MODEL_ID: process.env.BEDROCK_MODEL_ID || '',
-      AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID || '',
-      AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY || '',
+      AI_PROVIDER: process.env.AI_PROVIDER || 'cql',
+      CQL_BASE_URL: process.env.CQL_BASE_URL || '',
+      CQL_API_KEY: process.env.CQL_API_KEY || '',
+      CQL_COMPLEX_MODEL: process.env.CQL_COMPLEX_MODEL || '',
+      CQL_LIGHT_MODEL: process.env.CQL_LIGHT_MODEL || '',
+      CQL_COMPLEX_REASONING_EFFORT: process.env.CQL_COMPLEX_REASONING_EFFORT || '',
+      CQL_LIGHT_REASONING_EFFORT: process.env.CQL_LIGHT_REASONING_EFFORT || '',
+      ALLOW_NON_DIRECT_CQL: process.env.ALLOW_NON_DIRECT_CQL || '',
       ALLOW_MANAGED_VISION: process.env.ALLOW_MANAGED_VISION || '',
       MCP_ORIGIN: process.env.MCP_ORIGIN || '',
       PHARMASOINS_MCP_ORIGIN: process.env.PHARMASOINS_MCP_ORIGIN || '',
@@ -610,7 +612,7 @@ export async function startVaultServer(rawOptions = {}) {
         return sendJson(res, 400, {
           ok: false,
           code: 'byok-removed',
-          message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (AWS Bedrock Canada) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+          message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez CQL Canada (via le proxy Montréal) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
         });
       }
       if (pathname === '/api/ai/test') {

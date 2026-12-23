@@ -311,12 +311,16 @@ test('10. testSelfHostedConnection reports an Ollama CORS hint on network failur
   assert.equal(blockedProbe.classification, 'blocked');
 });
 
-test('11. saveSelfHostedConfig defaults to bedrock-canada, migrates legacy vertex-montreal, and isolates API key', () => {
-  assert.deepEqual(PROVIDER_MODES, ['bedrock-canada', 'self-hosted-openai', 'disabled']);
-  const legacyLocal = makeStore({
+test('11. saveSelfHostedConfig defaults to cql, migrates legacy vertex-montreal/bedrock-canada, and isolates API key', () => {
+  assert.deepEqual(PROVIDER_MODES, ['cql', 'self-hosted-openai', 'disabled']);
+  const legacyVertex = makeStore({
     [SELF_HOSTED_STORAGE_KEY]: JSON.stringify({ mode: 'vertex-montreal', baseUrl: '', model: '' }),
   });
-  assert.equal(readSelfHostedConfig(legacyLocal, makeStore()).mode, 'bedrock-canada');
+  assert.equal(readSelfHostedConfig(legacyVertex, makeStore()).mode, 'cql');
+  const legacyBedrock = makeStore({
+    [SELF_HOSTED_STORAGE_KEY]: JSON.stringify({ mode: 'bedrock-canada', baseUrl: '', model: '' }),
+  });
+  assert.equal(readSelfHostedConfig(legacyBedrock, makeStore()).mode, 'cql');
 
   const localStore = makeStore();
   const sessionStore = makeStore();

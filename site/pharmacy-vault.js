@@ -78,19 +78,19 @@ const ASSISTED_ANSWER_TEXT = {
 const EMAIL_BASIC = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TERMS_VERSION = '2026-12-04-v1';
 const TERMS_HASH = 'vault-terms-2026-12-04-v1';
-export const ART77_MANDATE_VERSION = '2026-12-16-v1';
+export const ART77_MANDATE_VERSION = '2026-12-23-v1';
 export const ART77_MANDATE_CANONICAL_TEXT = [
   'PHARMASOINS — MANDAT ÉCRIT ET CONTRAT DE FOURNISSEUR (ART. 77 LRSSS / ART. 18.3 LOI 25)',
-  'Version : 2026-12-16-v1 | Portée : services hébergés facultatifs sur pharmasoins.ca (IA AWS Bedrock ca-central-1 ZDR mode=none, lien SMS QR non clinique, relais zéro-connaissance <= 24 h).',
+  'Version : 2026-12-23-v1 | Portée : services hébergés facultatifs sur pharmasoins.ca (IA CQL Canada via proxy Montréal ca-montreal-1 vers direct.api.cql.ca en Colombie-Britannique, ZDR, lien SMS QR non clinique, relais zéro-connaissance <= 24 h).',
   '1. Exclusion auto-hébergement : aucun contrat bilatéral avec l’opérateur de pharmasoins.ca ne s’applique si la pharmacie auto-héberge le logiciel libre GNU GPLv3 ou opère 100 % hors ligne.',
   '2. Finalités limitées et interdiction d’usage propre (art. 77 LRSSS) : traitement exclusif sur instruction de la pharmacie ; interdiction de réutilisation, conservation commerciale ou entraînement d’IA.',
-  '3. Sécurité et minimisation : TLS 1.2+ et chiffrement AES-256-GCM côté client ; inférence sans état AWS Bedrock (ZDR mode=none, journalisation désactivée, BAA HIPAA) après séparation locale des identifiants et pare-feu de sortie (la minimisation technique ne vaut pas anonymisation juridique).',
-  '4. Lieu d’hébergement et transfert hors Québec (art. 78 LRSSS / art. 17 Loi 25) : Montréal (ca-central-1) en mode strict ; tout profil ca.* avec bascule Calgary (ca-west-1) ou fournisseur hors Québec exige une EFVP documentée par la pharmacie.',
+  '3. Sécurité et minimisation : TLS 1.2+ et chiffrement AES-256-GCM côté client ; inférence sans état via proxy québécois (ca-montreal-1, aucune journalisation des contenus) vers CQL direct non-Cloudflare (direct.api.cql.ca/v1, ZDR, aucun outil web externe) après séparation locale des identifiants et pare-feu de sortie (la minimisation technique ne vaut pas anonymisation juridique).',
+  '4. Lieu d’hébergement et transfert hors Québec (art. 78 LRSSS / art. 17 Loi 25) : proxy direct à Montréal, QC (ca-montreal-1, api.pharmasoins.ca DNS-Only sans proxy Cloudflare) vers inférence CQL en Colombie-Britannique (hors Québec) ; la pharmacie documente son EFVP hors Québec et confirme le DPA auprès de CQL.',
   '5. Incidents et registres : avis sans délai (cible <= 24 h) en cas d’incident de confidentialité affectant l’infrastructure hébergée et soutien au registre art. 265 ; la pharmacie demeure responsable de ses propres EFVP (art. 106/78) et registres (art. 107/265).',
   '6. Fin et destruction : résiliation en tout temps en cessant l’usage des services hébergés ; aucune base centrale de dossiers patients n’est conservée sur pharmasoins.ca.',
   '7. Avertissements : Pharmasoins n’est pas certifié PST/TGV par Santé Québec (realPatientReady: false). L’IA fournit une aide purement documentaire ; le pharmacien conserve l’entière responsabilité clinique (Urgence : 911 | Info-Santé : 811).',
 ].join('\n');
-export const ART77_MANDATE_SHA256 = '34cb5b57847cb23b93836c395c597b34813a56fee259183d0c05aa7254c51b2f';
+export const ART77_MANDATE_SHA256 = 'ccbc1905914add45c948e6b6d52fed1b9b13703c968837848b0fd9b42a05fbde';
 export const PATIENT_PORTABILITY_SCHEMA = 'pharmasoins.patient-portability.v1';
 export const DESTRUCTION_CERTIFICATE_SCHEMA = 'pharmasoins.destruction-certificate.v1';
 export const DEFAULT_CLOSED_CASE_RETENTION_DAYS = 730;

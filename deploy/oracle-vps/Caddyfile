@@ -1,0 +1,34 @@
+# Pharmasoins sovereign clinical AI proxy — Oracle VPS (ca-montreal-1).
+# Requires api.pharmasoins.ca DNS A record set to DNS-Only (Grey Cloud, NO Cloudflare proxy).
+# Privacy invariant: zero request/response body, header, IP, or query logging.
+
+api.pharmasoins.ca {
+  tls {
+    protocols tls1.3
+  }
+
+  request_body {
+    max_size 256KB
+  }
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "no-referrer"
+    -Server
+  }
+
+  # Explicitly discard access logs on all clinical AI routes (zero payload/IP persistence).
+  log {
+    output discard
+  }
+
+  reverse_proxy 127.0.0.1:8787 {
+    flush_interval -1
+    transport http {
+      read_timeout 120s
+      write_timeout 120s
+    }
+  }
+}

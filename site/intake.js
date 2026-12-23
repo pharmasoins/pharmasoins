@@ -18,6 +18,7 @@ import { handoffCopy } from '/consultation-handoff-copy.js';
 import { bindHandoff, closedHandoff, drawHandoff, handoffFetch } from '/consultation-handoff.js';
 import { clearDraft, readContact, readDraft, saveDraft, saveLocalHandoff } from '/consultation-local.js';
 import { followupCopy, followupDate, statusLabel } from '/consultation-followup-copy.js';
+import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout } from '/relay/v1/ai-endpoint.js';
 
 const $ = (id) => document.getElementById(id);
 const PUBLIC_OPERATIONS = new Set(['intake.verifyKey', 'intake.create', 'intake.load', 'intake.save', 'intake.submit', 'intake.slots', 'tracking.status']);
@@ -3084,7 +3085,7 @@ function renderAiQuestionsSkeleton() {
   host.replaceChildren(wrap);
 }
 
-async function fetchAiQuestionsPayload(payload, { timeoutMs = 14_000 } = {}) {
+async function fetchAiQuestionsPayload(payload, { timeoutMs = 30_000 } = {}) {
   if (!state.offlineQr && !state.localFirst && !state.kiosk) {
     const relayReply = await handoffFetch('ai-questions', payload, { timeoutMs });
     if (relayReply?.ok && Array.isArray(relayReply.questions)) return relayReply;
@@ -3094,25 +3095,20 @@ async function fetchAiQuestionsPayload(payload, { timeoutMs = 14_000 } = {}) {
     }
     if (relayReply?.timedOut) return null;
   }
-  const controller = typeof AbortController === 'function' ? new AbortController() : null;
-  const timer = controller ? globalThis.setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
-    const resp = await fetch('/api/ai/questions', {
+    const resp = await fetchAiWithTimeout('/api/ai/questions', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       cache: 'no-store',
-      ...(controller ? { signal: controller.signal } : {}),
       body: JSON.stringify(payload),
-    });
+    }, { timeoutMs: Math.min(AI_CLIENT_TIMEOUT_MS, Math.max(timeoutMs, 30_000)) });
     const parsed = await resp.json();
     if (parsed?.ok && Array.isArray(parsed.questions)) return parsed;
     if (Array.isArray(parsed?.fallback)) return { ok: true, questions: parsed.fallback };
     if (Array.isArray(parsed?.fallback?.questions)) {
       return { ok: true, questions: parsed.fallback.questions, topicLabel: parsed.fallback.topicLabel };
     }
-  } catch { /* fallback handled below */ } finally {
-    if (timer !== null) globalThis.clearTimeout(timer);
-  }
+  } catch { /* fallback handled below */ }
   return null;
 }
 

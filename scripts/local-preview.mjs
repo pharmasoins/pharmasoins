@@ -101,7 +101,7 @@ const secret = () => randomBytes(32).toString('hex');
 
 // Optional local secrets (Google Places, Resend) can live in .env or .dev.vars; both stay untracked.
 // Reading is best effort, never overrides an explicit process env, never prints a value.
-// AI inference is server-side AWS Bedrock Canada (ca-central-1) only; no provider credential is ever printed.
+// AI inference is server-side CQL Canada direct (direct.api.cql.ca) only; no provider credential is ever printed.
 function loadLocalEnv(rootDir) {
   for (const name of ['.env', '.dev.vars']) {
     let text;
@@ -394,13 +394,14 @@ async function serve({ replace = false } = {}) {
     PLACES_STUB: placesStub ? '1' : '',
   };
   const aiEnv = {
-    AI_DEFAULT_PROVIDER: process.env.AI_DEFAULT_PROVIDER || '',
-    BEDROCK_REGION: process.env.BEDROCK_REGION || '',
-    BEDROCK_STRICT_MONTREAL: process.env.BEDROCK_STRICT_MONTREAL || '',
-    BEDROCK_MODEL_ID: process.env.BEDROCK_MODEL_ID || '',
-    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID || '',
-    AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY || '',
-    AI_ROUTING_MODE: process.env.AI_ROUTING_MODE || '',
+    AI_PROVIDER: process.env.AI_PROVIDER || 'cql',
+    CQL_BASE_URL: process.env.CQL_BASE_URL || '',
+    CQL_API_KEY: process.env.CQL_API_KEY || '',
+    CQL_COMPLEX_MODEL: process.env.CQL_COMPLEX_MODEL || '',
+    CQL_LIGHT_MODEL: process.env.CQL_LIGHT_MODEL || '',
+    CQL_COMPLEX_REASONING_EFFORT: process.env.CQL_COMPLEX_REASONING_EFFORT || '',
+    CQL_LIGHT_REASONING_EFFORT: process.env.CQL_LIGHT_REASONING_EFFORT || '',
+    ALLOW_NON_DIRECT_CQL: process.env.ALLOW_NON_DIRECT_CQL || '',
     ALLOW_MANAGED_VISION: process.env.ALLOW_MANAGED_VISION || '',
     MCP_ORIGIN: process.env.MCP_ORIGIN || '',
     PHARMASOINS_MCP_ORIGIN: process.env.PHARMASOINS_MCP_ORIGIN || '',
@@ -435,14 +436,15 @@ async function serve({ replace = false } = {}) {
     CONSULTATION_FIXTURE_RECOVERY_MINUTES: process.env.LOCAL_PREVIEW_RECOVERY_MINUTES || '15',
     LOCAL_PREVIEW_DEMO_PHONES: process.env.LOCAL_PREVIEW_DEMO_PHONES || '',
     CONSULTATION_EXPIRES_AT: new Date(Date.now() + 2 * 24 * 3600_000).toISOString().replace(/\.\d{3}Z$/, 'Z'),
-    AI_DEFAULT_PROVIDER: aiEnv.AI_DEFAULT_PROVIDER,
-    BEDROCK_REGION: aiEnv.BEDROCK_REGION,
-    BEDROCK_STRICT_MONTREAL: aiEnv.BEDROCK_STRICT_MONTREAL,
-    BEDROCK_MODEL_ID: aiEnv.BEDROCK_MODEL_ID,
-    AWS_ACCESS_KEY_ID: aiEnv.AWS_ACCESS_KEY_ID,
-    AWS_SECRET_ACCESS_KEY: aiEnv.AWS_SECRET_ACCESS_KEY,
+    AI_PROVIDER: aiEnv.AI_PROVIDER,
+    CQL_BASE_URL: aiEnv.CQL_BASE_URL,
+    CQL_API_KEY: aiEnv.CQL_API_KEY,
+    CQL_COMPLEX_MODEL: aiEnv.CQL_COMPLEX_MODEL,
+    CQL_LIGHT_MODEL: aiEnv.CQL_LIGHT_MODEL,
+    CQL_COMPLEX_REASONING_EFFORT: aiEnv.CQL_COMPLEX_REASONING_EFFORT,
+    CQL_LIGHT_REASONING_EFFORT: aiEnv.CQL_LIGHT_REASONING_EFFORT,
+    ALLOW_NON_DIRECT_CQL: aiEnv.ALLOW_NON_DIRECT_CQL,
     ALLOW_MANAGED_VISION: aiEnv.ALLOW_MANAGED_VISION,
-    AI_ROUTING_MODE: aiEnv.AI_ROUTING_MODE,
   });
   console.log(placesStub ? 'Places: local stub (set GOOGLE_PLACES_API_KEY to test live lookup)' : 'Places: live (Google Places key loaded)');
   console.log(resendKey.trim().length >= 10 ? 'Email: live (Resend key loaded)' : 'Email: simulated (set RESEND_API_KEY and optional RESEND_FROM for live mail)');
@@ -455,13 +457,10 @@ async function serve({ replace = false } = {}) {
   console.log(decodeTelnyxPublicKey(telnyxPublicKey)
     ? 'Fax webhook: ready (Telnyx public key loaded)'
     : 'Fax webhook: disabled (set TELNYX_PUBLIC_KEY to verify Telnyx fax webhooks)');
-  const bedrockConfigured = Boolean(
-    aiEnv.AWS_ACCESS_KEY_ID.trim() && aiEnv.AWS_SECRET_ACCESS_KEY.trim(),
-  );
-  if (bedrockConfigured) {
-    console.log(`AI: live AWS Bedrock Canada (${aiEnv.BEDROCK_MODEL_ID || 'ca.amazon.nova-lite-v1:0'}, ca-central-1)`);
+  if (aiEnv.CQL_API_KEY.trim()) {
+    console.log(`AI: live CQL Canada (${aiEnv.CQL_COMPLEX_MODEL || 'DeepSeek-V4.1-Flash-1214'}, direct.api.cql.ca)`);
   } else {
-    console.log('AI: local deterministic protocols (set AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY for AWS Bedrock Canada)');
+    console.log('AI: local deterministic protocols (set CQL_API_KEY for direct CQL Canada ZDR)');
   }
   console.log(
     donateEnv.STRIPE_SECRET_KEY.trim().length >= 10

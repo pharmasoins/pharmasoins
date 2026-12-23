@@ -2,6 +2,7 @@ import { handoffCopy } from '/consultation-handoff-copy.js';
 import { drawHandoff, handoffFetch } from '/consultation-handoff.js';
 import { renderAddenda, renderAnswers } from '/consultation-display.js';
 import { followupCopy, followupDate, followupUrl, preferredFollowupLocale, statusLabel } from '/consultation-followup-copy.js';
+import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout, resolveAiApiUrl } from '/relay/v1/ai-endpoint.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -538,12 +539,19 @@ async function requestApercuTranslation(payload) {
   let bestFallback = null;
   for (const endpoint of ['/relay/v1/handoff/ai-translate', '/api/ai/translate']) {
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        cache: 'no-store',
-        headers: { 'content-type': 'application/json' },
-        body,
-      });
+      const response = endpoint.startsWith('/api/ai/')
+        ? await fetchAiWithTimeout(endpoint, {
+            method: 'POST',
+            cache: 'no-store',
+            headers: { 'content-type': 'application/json' },
+            body,
+          }, { timeoutMs: AI_CLIENT_TIMEOUT_MS })
+        : await fetch(endpoint, {
+            method: 'POST',
+            cache: 'no-store',
+            headers: { 'content-type': 'application/json' },
+            body,
+          });
       if (!response.ok) continue;
       const data = await response.json().catch(() => null);
       if (data?.ok && data.translated) {

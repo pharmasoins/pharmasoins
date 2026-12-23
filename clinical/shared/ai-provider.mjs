@@ -1,71 +1,88 @@
-// Clinical AI adapter for Pharmasoins — AWS Bedrock Canada (ca-central-1 Montréal uniquement
-// par défaut, ou ca.* Canada CRIS) uniquement.
-// Server-side, stateless, zero-PHI metadata, Zero Data Retention (mode=none), zero-training,
-// and zero out-of-Canada fallback.
-// Runs identically in Node.js, Cloudflare Workers, and Cloudflare Pages Functions
-// (Web Crypto + fetch only, no npm dependencies).
+// Clinical AI adapter for Pharmasoins — CQL sovereign Canadian ZDR endpoint
+// (https://direct.api.cql.ca/v1, non-Cloudflare) via Oracle VPS proxy in Montréal, QC (ca-montreal-1).
+// Zero AWS Bedrock / Cloudflare Workers dependency, zero disk payload retention,
+// zero external web tools, and deterministic local protocol fallback.
 
 import {
-  BEDROCK_REGION,
-  BEDROCK_HOST,
-  BEDROCK_DEFAULT_MODEL,
-  BEDROCK_MONTREAL_DEFAULT_MODEL,
-  BEDROCK_NOVA_LITE_MAX_TOKENS,
-  ALLOWED_BEDROCK_CANADA_MODELS,
-  ALLOWED_BEDROCK_MONTREAL_MODELS,
-  ALLOWED_THINKING_LEVELS,
-  isBedrockStrictMontreal,
-  invokeBedrockCanada,
-} from './bedrock-canada-provider.mjs';
+  CQL_DEFAULT_BASE_URL,
+  CQL_REQUIRED_HOST,
+  CQL_REGION,
+  CQL_PROXY_REGION,
+  CQL_DEFAULT_COMPLEX_MODEL,
+  CQL_DEFAULT_LIGHT_MODEL,
+  CQL_DEFAULT_COMPLEX_EFFORT,
+  CQL_DEFAULT_LIGHT_EFFORT,
+  CQL_DEFAULT_TIMEOUT_MS,
+  CQL_DEFAULT_MAX_TOKENS_COMPLEX,
+  CQL_DEFAULT_MAX_TOKENS_LIGHT,
+  ALLOWED_CQL_MODELS,
+  ALLOWED_CQL_REASONING_EFFORTS,
+  FORBIDDEN_TOOL_NAMES,
+  MODEL_PRICING_CAD_PER_1M,
+  readCqlEnv,
+  validateCqlStartupConfig,
+  assertValidCqlConfig,
+  assertNoForbiddenTools,
+  computeEstimatedCostCad,
+  stripThinkingAndFences,
+  extractCqlResponse,
+  invokeCqlChatCompletion,
+} from './cql-provider.mjs';
 
 export {
-  BEDROCK_REGION,
-  BEDROCK_HOST,
-  BEDROCK_DEFAULT_MODEL,
-  BEDROCK_MONTREAL_DEFAULT_MODEL,
-  BEDROCK_NOVA_LITE_MAX_TOKENS,
-  ALLOWED_BEDROCK_CANADA_MODELS,
-  ALLOWED_BEDROCK_MONTREAL_MODELS,
-  ALLOWED_THINKING_LEVELS,
-  isBedrockStrictMontreal,
+  CQL_DEFAULT_BASE_URL,
+  CQL_REQUIRED_HOST,
+  CQL_REGION,
+  CQL_PROXY_REGION,
+  CQL_DEFAULT_COMPLEX_MODEL,
+  CQL_DEFAULT_LIGHT_MODEL,
+  CQL_DEFAULT_COMPLEX_EFFORT,
+  CQL_DEFAULT_LIGHT_EFFORT,
+  CQL_DEFAULT_TIMEOUT_MS,
+  CQL_DEFAULT_MAX_TOKENS_COMPLEX,
+  CQL_DEFAULT_MAX_TOKENS_LIGHT,
+  ALLOWED_CQL_MODELS,
+  ALLOWED_CQL_REASONING_EFFORTS,
+  FORBIDDEN_TOOL_NAMES,
+  MODEL_PRICING_CAD_PER_1M,
+  readCqlEnv,
+  validateCqlStartupConfig,
+  assertValidCqlConfig,
+  assertNoForbiddenTools,
+  computeEstimatedCostCad,
+  stripThinkingAndFences,
+  extractCqlResponse,
 };
 
-export const AI_DEFAULT_PROVIDER = 'bedrock-canada';
+export const AI_DEFAULT_PROVIDER = 'cql';
 export const AI_FALLBACK_PROVIDER = 'none';
 
-const BEDROCK_PROVIDER_LABEL = 'AWS Bedrock — Canada (Montréal / Calgary)';
-const BEDROCK_PRIVACY_SUMMARY_FR = 'Canada (ca-central-1 Montréal / ca-west-1 Calgary) · ZDR (mode=none) · BAA HIPAA · Aucun entraînement';
-const BEDROCK_MONTREAL_PROVIDER_LABEL = 'AWS Bedrock — Montréal uniquement (ca-central-1)';
-const BEDROCK_MONTREAL_PRIVACY_SUMMARY_FR = 'Montréal, QC uniquement (ca-central-1, sans routage Calgary) · ZDR (mode=none) · BAA HIPAA · Aucun entraînement';
+const CQL_PROVIDER_LABEL = 'CQL Canada direct (Colombie-Britannique) via proxy Montréal (ca-montreal-1)';
+const CQL_PRIVACY_SUMMARY_FR = 'Proxy Québec (Montréal, ca-montreal-1, DNS-Only) → CQL direct non-Cloudflare (direct.api.cql.ca, Colombie-Britannique) · ZDR · Aucun entraînement · Aucune journalisation des contenus';
 
-const BEDROCK_MODEL_LABELS = Object.freeze({
-  'ca.amazon.nova-lite-v1:0': 'Amazon Nova Lite (Bedrock · Canada)',
-  'ca.anthropic.claude-haiku-5-5': 'Claude Haiku 5.5 (Bedrock · Canada)',
-  'ca.anthropic.claude-sonnet-5-5': 'Claude Sonnet 5.5 (Bedrock · Canada)',
-  'amazon.nova-lite-v1:0': 'Amazon Nova Lite (Bedrock · Montréal ca-central-1)',
-  'anthropic.claude-haiku-5-5': 'Claude Haiku 5.5 (Bedrock · Montréal ca-central-1)',
-  'anthropic.claude-haiku-5-5-v1:0': 'Claude Haiku 5.5 (Bedrock · Montréal ca-central-1)',
-  'anthropic.claude-sonnet-5-5': 'Claude Sonnet 5.5 (Bedrock · Montréal ca-central-1)',
-  'anthropic.claude-sonnet-5-5-v1:0': 'Claude Sonnet 5.5 (Bedrock · Montréal ca-central-1)',
+const MODEL_LABELS = Object.freeze({
+  'DeepSeek-V4.1-Flash-1214': 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)',
+  'Digby-Dart-1': 'Digby-Dart-1 (CQL Canada · ZDR)',
 });
 
 export const AI_PROVIDERS = Object.freeze({
-  'bedrock-canada': Object.freeze({
-    id: 'bedrock-canada',
-    label: BEDROCK_PROVIDER_LABEL,
-    defaultModel: BEDROCK_DEFAULT_MODEL,
-    region: BEDROCK_REGION,
-    host: BEDROCK_HOST,
+  cql: Object.freeze({
+    id: 'cql',
+    label: CQL_PROVIDER_LABEL,
+    defaultModel: CQL_DEFAULT_COMPLEX_MODEL,
+    region: CQL_REGION,
+    proxyRegion: CQL_PROXY_REGION,
+    host: CQL_REQUIRED_HOST,
     serverSide: true,
     stateless: true,
     noTraining: true,
     zdrGuaranteed: true,
-    supportsVision: true,
-    privacySummaryFr: BEDROCK_PRIVACY_SUMMARY_FR,
+    supportsVision: false,
+    privacySummaryFr: CQL_PRIVACY_SUMMARY_FR,
     curatedModels: Object.freeze(
-      [...ALLOWED_BEDROCK_CANADA_MODELS].map((id) => Object.freeze({
+      ALLOWED_CQL_MODELS.map((id) => Object.freeze({
         id,
-        label: BEDROCK_MODEL_LABELS[id] || id,
+        label: MODEL_LABELS[id] || id,
       })),
     ),
   }),
@@ -73,8 +90,6 @@ export const AI_PROVIDERS = Object.freeze({
     id: 'self-hosted-openai',
     label: 'Serveur auto-hébergé (compatible OpenAI)',
     defaultModel: 'gpt-oss-20b',
-    // Self-hosted inference runs strictly browser-direct: the browser calls the pharmacy's own
-    // endpoint, so the deployment server never holds or forwards those credentials.
     serverSide: false,
     stateless: true,
     noTraining: true,
@@ -89,17 +104,17 @@ export const AI_PROVIDERS = Object.freeze({
 });
 
 const USER_REASONING_MODES = new Set(['auto', 'low', 'high']);
-const FAST_TASKS = new Set(['questions', 'translate', 'tech-guidance', 'ingest-data', 'followup', 'documentation']);
-const COMPLEX_TASKS = new Set(['analyze', 'evaluation', 'intervention']);
+export const LIGHT_TASKS = new Set(['questions', 'translate', 'tech-guidance', 'ingest-data', 'followup', 'documentation', 'summary', 'summaries']);
+export const COMPLEX_TASKS = new Set(['analyze', 'evaluation', 'intervention']);
 
 const LOCAL_SOURCE = 'protocol-local';
 const LOCAL_MODEL = 'protocol-qc-v1';
 const AI_CANADA_UNAVAILABLE = 'AI_CANADA_UNAVAILABLE';
-const BEDROCK_UNAVAILABLE = 'BEDROCK_CANADA_UNAVAILABLE';
+const CQL_EFFORT_SET = new Set(ALLOWED_CQL_REASONING_EFFORTS);
 
-/** Kept for API compatibility: no legacy third-party provider pool exists. */
+/** Kept for API compatibility: no mutable third-party provider pool exists. */
 export function resetPoolState() {
-  // AWS Bedrock Canada routing operates deterministically without mutable pools or cloud fallback.
+  // Stateless deterministic CQL routing.
 }
 
 function isObj(v) {
@@ -118,7 +133,7 @@ export function modelDisplayLabel(providerId, modelId) {
   const provider = AI_PROVIDERS[providerId];
   const hit = provider?.curatedModels?.find((m) => m.id === cleanId);
   if (hit) return hit.label;
-  if (BEDROCK_MODEL_LABELS[cleanId]) return BEDROCK_MODEL_LABELS[cleanId];
+  if (MODEL_LABELS[cleanId]) return MODEL_LABELS[cleanId];
   if (cleanId) return cleanId;
   return provider?.label || 'Protocole local';
 }
@@ -139,10 +154,6 @@ function numericLabValue(val) {
   return Number.isFinite(n) ? n : null;
 }
 
-/**
- * Parse a coarse age band such as "0-4 ans", "5-9 ans", "75-79 ans", "80-84 ans", "85+ ans".
- * Returns { lo, hi } bounds (hi = Infinity for open-ended bands) or null.
- */
 function parseAgeBand(raw) {
   const text = String(raw ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
   if (!text) return null;
@@ -166,9 +177,8 @@ function parseAgeBand(raw) {
 }
 
 /**
- * Adaptive reasoning effort: defaults to `'low'` for fast intake forms, single lookups,
- * tech triage, translation, and routine cases; escalates to `'high'` only when clinical
- * complexity or pharmacist preference warrants deeper reasoning.
+ * Adaptive reasoning effort: defaults to `'low'` for routine cases and `'off'` for light tasks;
+ * escalates to `'high'` only when clinical complexity or pharmacist preference warrants deeper reasoning.
  */
 export function computeClinicalReasoningEffort({
   task = 'analyze',
@@ -185,10 +195,7 @@ export function computeClinicalReasoningEffort({
     ? String(userPreference).trim().toLowerCase()
     : 'auto';
 
-  if (FAST_TASKS.has(safeTask)) {
-    return { effort: 'low', reasons: [] };
-  }
-  if (!COMPLEX_TASKS.has(safeTask)) {
+  if (LIGHT_TASKS.has(safeTask) || !COMPLEX_TASKS.has(safeTask)) {
     return { effort: 'low', reasons: [] };
   }
   if (pref === 'low') {
@@ -256,7 +263,6 @@ export function computeClinicalReasoningEffort({
     return { effort: 'low', reasons: ['Mise à jour ciblée avec contexte existant'] };
   }
 
-  // 1. Vulnerable populations (numeric ageYears and 5-year age bands)
   const rawAge = extra?.metrics?.ageYears ?? scrubbed?.ageYears;
   const age = rawAge !== null && rawAge !== undefined && rawAge !== '' && Number.isFinite(Number(rawAge))
     ? Number(rawAge)
@@ -272,7 +278,6 @@ export function computeClinicalReasoningEffort({
   if (fold(scrubbed?.pregnant) === 'yes' || fold(scrubbed?.pregnant) === 'oui') pushReason('Grossesse');
   if (fold(scrubbed?.breastfeeding) === 'yes' || fold(scrubbed?.breastfeeding) === 'oui') pushReason('Allaitement');
 
-  // 2. Organ impairment (metrics, labs, or documented clinical conditions)
   const metrics = isObj(extra?.metrics) ? extra.metrics : {};
   const egfrVal = metrics.egfr ?? metrics.egfrCkdEpi?.value ?? metrics.dfge?.value ?? null;
   const crclVal = metrics.crcl ?? metrics.clcr?.value ?? metrics.clcrAdjusted?.value ?? null;
@@ -313,7 +318,6 @@ export function computeClinicalReasoningEffort({
     pushReason('Atteinte d’organe documentée (rénale, hépatique ou cardiaque)');
   }
 
-  // 3. Polypharmacy & high-risk therapies
   const medItems = [...new Set([
     ...splitMedItems(extra?.medsText),
     ...splitMedItems(scrubbed?.extractedMeds),
@@ -328,7 +332,6 @@ export function computeClinicalReasoningEffort({
     pushReason('Médicament à marge thérapeutique étroite / haut risque');
   }
 
-  // 4. Red flags, severe infection/allergy conflict, or genuinely overlapping clinical guidelines
   if ((signals?.redFlagsPresent?.length ?? 0) > 0) {
     pushReason('Signaux d’alarme présents');
   }
@@ -363,15 +366,13 @@ export function computeClinicalReasoningEffort({
   };
 }
 
-function stripJsonFences(text) {
-  const raw = String(text ?? '').trim();
-  const match = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(raw);
-  return match ? match[1].trim() : raw;
-}
-
-function parseJsonObject(text) {
+/**
+ * Strip <think>...</think> reasoning tags and Markdown code fences, then parse a strict JSON object.
+ */
+export function parseJsonObject(text) {
   if (typeof text !== 'string' || !text.trim()) return null;
-  const cleaned = stripJsonFences(text);
+  const cleaned = stripThinkingAndFences(text);
+  if (!cleaned) return null;
   try {
     const parsed = JSON.parse(cleaned);
     return isObj(parsed) ? parsed : null;
@@ -390,104 +391,58 @@ function parseJsonObject(text) {
   }
 }
 
-function readBedrockEnv(env) {
-  const accessKeyId = typeof env?.AWS_ACCESS_KEY_ID === 'string' ? env.AWS_ACCESS_KEY_ID.trim() : '';
-  const secretAccessKey = typeof env?.AWS_SECRET_ACCESS_KEY === 'string' ? env.AWS_SECRET_ACCESS_KEY.trim() : '';
-  const requestedRegion = typeof env?.BEDROCK_REGION === 'string' ? env.BEDROCK_REGION.trim() : '';
-  const configuredModel = typeof env?.BEDROCK_MODEL_ID === 'string' ? env.BEDROCK_MODEL_ID.trim() : '';
-  const strictMontreal = isBedrockStrictMontreal(env);
-  const model = configuredModel || (strictMontreal ? BEDROCK_MONTREAL_DEFAULT_MODEL : BEDROCK_DEFAULT_MODEL);
-  const regionMismatch = Boolean(requestedRegion) && requestedRegion !== BEDROCK_REGION;
-  const modelAllowed = strictMontreal
-    ? ALLOWED_BEDROCK_MONTREAL_MODELS.has(model)
-    : ALLOWED_BEDROCK_CANADA_MODELS.has(model);
-  return {
-    accessKeyId,
-    secretAccessKey,
-    requestedRegion,
-    strictMontreal,
-    model,
-    modelAllowed,
-    regionMismatch,
-    configured: Boolean(accessKeyId && secretAccessKey) && !regionMismatch,
-  };
-}
-
-function resolveRoutingEnv() {
-  return {
-    primaryProvider: AI_DEFAULT_PROVIDER,
-    fallbackProvider: AI_FALLBACK_PROVIDER,
-  };
-}
-
 function buildProviderAiMeta({
-  provider = 'bedrock-canada',
+  provider = 'cql',
   model,
-  region = BEDROCK_REGION,
+  region = CQL_REGION,
+  proxyRegion = CQL_PROXY_REGION,
   primaryProvider = AI_DEFAULT_PROVIDER,
-  strictMontreal = false,
+  fallbackUsed = false,
+  fallbackReason = null,
   reasoningEffort,
+  cqlReasoningEffort,
   reasoningReasons,
-  thinkingLevel,
+  latencyMs = null,
+  task = null,
 }) {
-  const bedrockLabel = strictMontreal ? BEDROCK_MONTREAL_PROVIDER_LABEL : BEDROCK_PROVIDER_LABEL;
-  const bedrockPrivacy = strictMontreal ? BEDROCK_MONTREAL_PRIVACY_SUMMARY_FR : BEDROCK_PRIVACY_SUMMARY_FR;
   return {
     provider,
-    providerLabel: bedrockLabel,
+    providerLabel: fallbackUsed ? 'Fournisseur de secours canadien (ZDR)' : CQL_PROVIDER_LABEL,
     model,
     modelDisplay: modelDisplayLabel(provider, model),
     region,
+    proxyRegion,
+    upstream: fallbackUsed ? 'fallback' : CQL_REQUIRED_HOST,
     providerUsed: provider,
     modelUsed: model,
     regionUsed: region,
-    strictMontreal: Boolean(strictMontreal),
     ...(primaryProvider ? { primaryProvider } : {}),
-    fallbackUsed: false,
-    fallbackReason: null,
+    fallbackUsed: Boolean(fallbackUsed),
+    fallbackReason: fallbackReason || null,
     stateless: true,
     noTraining: true,
     zdrGuaranteed: true,
     reasoningEffort,
+    ...(cqlReasoningEffort ? { cqlReasoningEffort } : {}),
     reasoningReasons: Array.isArray(reasoningReasons) ? reasoningReasons.slice(0, 6) : [],
-    privacySummaryFr: bedrockPrivacy,
-    ...(thinkingLevel ? { thinkingLevel } : {}),
+    privacySummaryFr: CQL_PRIVACY_SUMMARY_FR,
+    ...(latencyMs !== null ? { latencyMs } : {}),
+    ...(task ? { task } : {}),
   };
 }
 
 function lastFailureCodeFor(status, error) {
-  if (error === 'BEDROCK_REGION_MISMATCH') return 'region-mismatch';
-  if (error === 'BEDROCK_MODEL_INVALID') return 'model-invalid';
-  if (error === 'BEDROCK_THINKING_LEVEL_INVALID') return 'thinking-level-invalid';
-  if (error === 'BEDROCK_VALIDATION_ERROR') return 'validation-error';
-  if (status === 429) return 'rate-limit';
-  if (status === 401 || status === 403 || error === 'BEDROCK_ACCESS_DENIED') return 'auth';
-  if (status === 504) return 'timeout';
-  if (status >= 500) return 'provider-error';
+  if (error === 'CQL_CONFIG_INVALID') return 'config-invalid';
+  if (error === 'CQL_FORBIDDEN_TOOL') return 'forbidden-tool';
+  if (error === 'invalid-json') return 'invalid-json';
+  if (status === 429 || error === 'CQL_RATE_LIMITED') return 'rate-limit';
+  if (status === 401 || status === 403 || error === 'CQL_AUTH_ERROR') return 'auth';
+  if (status === 504 || error === 'CQL_TIMEOUT') return 'timeout';
+  if (status >= 500 || error === 'CQL_UPSTREAM_ERROR') return 'provider-error';
   return 'provider-error';
 }
 
-function isBedrockRetryableFailure(result) {
-  if (!result) return true;
-  if (
-    result.error === 'BEDROCK_REGION_MISMATCH'
-    || result.error === 'BEDROCK_MODEL_INVALID'
-    || result.error === 'BEDROCK_THINKING_LEVEL_INVALID'
-    || result.error === 'BEDROCK_VALIDATION_ERROR'
-    || result.error === 'BEDROCK_REQUEST_REJECTED'
-    || Number(result.status) === 400
-  ) {
-    return false;
-  }
-  const status = Number(result.status);
-  return status === 403
-    || status === 429
-    || status >= 500
-    || status === 0
-    || !result.configured;
-}
-
-function nonRetryableFailureOutcome({ provider, region, status, error }) {
+function nonRetryableFailureOutcome({ provider, region, status, error, fallbackAttempted = false, fallbackReason = null }) {
   return {
     data: null,
     source: LOCAL_SOURCE,
@@ -497,6 +452,8 @@ function nonRetryableFailureOutcome({ provider, region, status, error }) {
       region,
       lastFailureCode: lastFailureCodeFor(status, error),
       aiUnavailable: false,
+      fallbackAttempted,
+      fallbackReason,
     },
   };
 }
@@ -506,8 +463,10 @@ function outageFailureOutcome({
   region,
   status,
   error,
+  fallbackAttempted = false,
+  fallbackReason = null,
 }) {
-  const normalizedStatus = Number(status) === 429 ? 429 : 503;
+  const normalizedStatus = Number(status) === 429 ? 429 : (Number(status) === 502 ? 502 : 503);
   return {
     data: null,
     source: LOCAL_SOURCE,
@@ -518,35 +477,73 @@ function outageFailureOutcome({
       region,
       retryable: true,
       status: normalizedStatus,
-      fallbackAttempted: false,
-      fallbackReason: null,
+      fallbackAttempted,
+      fallbackReason,
     },
     aiMeta: {
       provider,
       region,
-      lastFailureCode: lastFailureCodeFor(Number(status) || 503, error),
+      lastFailureCode: lastFailureCodeFor(normalizedStatus, error),
       aiUnavailable: true,
-      fallbackAttempted: false,
-      fallbackReason: null,
+      fallbackAttempted,
+      fallbackReason,
     },
   };
 }
 
+function resolveTaskRouting(safeTask, cfg, { effort, maxTokens, cqlReasoningEffort }) {
+  const isComplex = COMPLEX_TASKS.has(safeTask) || !LIGHT_TASKS.has(safeTask);
+  const model = isComplex ? cfg.complexModel : cfg.lightModel;
+  const requested = Number.isFinite(Number(maxTokens)) && Number(maxTokens) > 0 ? Math.round(Number(maxTokens)) : 0;
+  const resolvedMaxTokens = isComplex
+    ? Math.max(requested || 0, cfg.maxTokensComplex)
+    : Math.min(2048, Math.max(cfg.maxTokensLight, requested || cfg.maxTokensLight));
+
+  let resolvedEffort;
+  if (cqlReasoningEffort && CQL_EFFORT_SET.has(String(cqlReasoningEffort).trim().toLowerCase())) {
+    resolvedEffort = String(cqlReasoningEffort).trim().toLowerCase();
+  } else if (isComplex) {
+    resolvedEffort = effort === 'high' ? 'high' : cfg.complexEffort;
+  } else {
+    resolvedEffort = cfg.lightEffort;
+  }
+
+  return {
+    isComplex,
+    model,
+    maxTokens: resolvedMaxTokens,
+    reasoningEffort: resolvedEffort,
+    temperature: isComplex ? 0.15 : 0.1,
+  };
+}
+
+function appendStrictJsonRetryInstruction(messages) {
+  const copy = Array.isArray(messages) ? messages.map((m) => ({ ...m })) : [];
+  copy.push({
+    role: 'user',
+    content: 'Your previous response was truncated or not valid JSON. Return ONLY a complete, valid strict JSON object matching the required schema with no markdown fences and no extra commentary.',
+  });
+  return copy;
+}
+
 /**
- * Invoke the server-side Canadian clinical AI gateway:
- * AWS Bedrock Canada (ca-central-1) only, with Zero Data Retention (mode=none) and HIPAA BAA.
- * Never throws and never returns an out-of-Canada or third-party cloud fallback:
- * when unconfigured or failing, `data` is null and callers use local protocols.
+ * Invoke the sovereign Canadian CQL clinical AI endpoint (direct.api.cql.ca/v1).
+ * Never logs clinical content, never invokes web tools, retries malformed/truncated JSON once,
+ * optionally fails over to configured Canadian ZDR fallback on network/timeout/429/5xx,
+ * and falls back cleanly to local protocols when unconfigured or unavailable.
  */
 export async function invokeClinicalAi({
   env = null,
   task = 'analyze',
   messages = [],
   reasoningEffort = 'low',
+  cqlReasoningEffort = null,
   reasoningReasons = [],
   thinkingLevel = null,
   disableThinking = false,
-  maxTokens = 4000,
+  maxTokens = null,
+  jsonMode = true,
+  tools = null,
   timeoutMs = null,
   fetchImpl = fetch,
 } = {}) {
@@ -554,271 +551,349 @@ export async function invokeClinicalAi({
     return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
   }
 
-  const effort = reasoningEffort === 'high' ? 'high' : 'low';
-  const safeTask = String(task ?? 'analyze').trim().toLowerCase();
-  const explicitThinkingLevel = thinkingLevel !== null
-    && thinkingLevel !== undefined
-    && String(thinkingLevel).trim() !== '';
-
-  let resolvedThinkingLevel;
-  if (explicitThinkingLevel) {
-    // Preserve the caller value verbatim (uppercased): invalid levels fail closed downstream.
-    resolvedThinkingLevel = String(thinkingLevel).trim().toUpperCase();
-  } else if (disableThinking === true || FAST_TASKS.has(safeTask)) {
-    resolvedThinkingLevel = 'LOW';
-  } else if (
-    safeTask === 'analyze'
-    || safeTask === 'evaluation'
-    || safeTask === 'intervention'
-    || safeTask === 'documentation'
-    || effort === 'high'
-  ) {
-    resolvedThinkingLevel = 'HIGH';
-  } else {
-    resolvedThinkingLevel = 'MEDIUM';
+  try {
+    assertNoForbiddenTools(tools);
+  } catch (err) {
+    return nonRetryableFailureOutcome({
+      provider: 'cql',
+      region: CQL_REGION,
+      status: 400,
+      error: err?.code || 'CQL_FORBIDDEN_TOOL',
+    });
   }
 
-  const budget = Math.max(
-    50,
-    Number(timeoutMs) || (resolvedThinkingLevel === 'HIGH' ? 55_000 : 35_000),
-  );
-  const requestedMaxTokens = Number.isFinite(Number(maxTokens)) && Number(maxTokens) > 0 ? Number(maxTokens) : 4000;
-  let maxOutputTokens;
-  if (resolvedThinkingLevel === 'HIGH') maxOutputTokens = Math.max(requestedMaxTokens, 8192);
-  else if (resolvedThinkingLevel === 'MEDIUM') maxOutputTokens = Math.max(requestedMaxTokens, 4096);
-  else maxOutputTokens = Math.max(requestedMaxTokens, 512);
+  const check = validateCqlStartupConfig(env, { requireApiKey: false });
+  const cfg = check.config;
 
-  const temperature = resolvedThinkingLevel === 'LOW' ? 0.1 : 0.2;
-  const { primaryProvider } = resolveRoutingEnv(env);
-  const bedrockCfg = readBedrockEnv(env);
-
-  if (bedrockCfg.regionMismatch || !bedrockCfg.configured) {
-    // Fail closed immediately on any region override or missing credentials with zero network calls.
+  if (!check.ok) {
+    return nonRetryableFailureOutcome({
+      provider: 'cql',
+      region: CQL_REGION,
+      status: 400,
+      error: 'CQL_CONFIG_INVALID',
+    });
+  }
+  if (!cfg.configured) {
+    // Fail closed with zero network calls when CQL_API_KEY is absent.
     return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
   }
 
-  let bedrockResult;
-  try {
-    bedrockResult = await invokeBedrockCanada({
-      env,
-      modelId: null,
-      messages,
-      temperature,
-      maxOutputTokens,
-      thinkingLevel: resolvedThinkingLevel,
-      timeoutMs: budget,
-      fetchImpl,
-    });
-  } catch {
-    bedrockResult = { configured: true, ok: false, status: 503, error: BEDROCK_UNAVAILABLE, retryable: true };
+  const safeTask = String(task ?? 'analyze').trim().toLowerCase();
+  const effort = reasoningEffort === 'high' ? 'high' : 'low';
+  // Map legacy thinkingLevel hints cleanly when caller did not pass explicit cqlReasoningEffort.
+  let mappedEffort = cqlReasoningEffort;
+  if (!mappedEffort && disableThinking === true) {
+    mappedEffort = 'off';
+  } else if (!mappedEffort && typeof thinkingLevel === 'string' && thinkingLevel.trim()) {
+    const upper = thinkingLevel.trim().toUpperCase();
+    if (upper === 'OFF' || upper === 'NONE') mappedEffort = 'off';
+    else if (upper === 'LOW') mappedEffort = LIGHT_TASKS.has(safeTask) ? cfg.lightEffort : 'low';
+    else if (upper === 'HIGH' && effort === 'high') mappedEffort = 'high';
   }
 
-  if (bedrockResult?.ok) {
-    const data = parseJsonObject(bedrockResult.text);
+  const routing = resolveTaskRouting(safeTask, cfg, { effort, maxTokens, cqlReasoningEffort: mappedEffort });
+  const budgetMs = Math.max(50, Number(timeoutMs) || cfg.requestTimeoutMs);
+
+  const callAttempt = async ({ msgs, maxTok, useFallback = false }) => {
+    try {
+      return await invokeCqlChatCompletion({
+        env,
+        messages: msgs,
+        model: useFallback ? cfg.fallback?.model : routing.model,
+        reasoningEffort: useFallback ? null : routing.reasoningEffort,
+        temperature: routing.temperature,
+        maxTokens: maxTok,
+        jsonMode,
+        tools,
+        timeoutMs: budgetMs,
+        fetchImpl,
+        useFallback,
+      });
+    } catch {
+      return {
+        configured: true,
+        ok: false,
+        status: 503,
+        provider: useFallback ? 'fallback' : 'cql',
+        error: 'CQL_NETWORK_ERROR',
+        retryable: true,
+      };
+    }
+  };
+
+  let res = await callAttempt({ msgs: messages, maxTok: routing.maxTokens, useFallback: false });
+  let fallbackUsed = false;
+  let fallbackReason = null;
+
+  if (!res?.ok && cfg.fallback && res?.retryable && (res.status === 0 || res.status === 429 || res.status >= 500)) {
+    fallbackReason = lastFailureCodeFor(res.status, res.error);
+    res = await callAttempt({ msgs: messages, maxTok: routing.maxTokens, useFallback: true });
+    if (res?.ok) fallbackUsed = true;
+  }
+
+  if (res?.ok) {
+    let data = jsonMode ? parseJsonObject(res.text) : { text: stripThinkingAndFences(res.text) };
+    let tokenUsage = res.tokenUsage ?? null;
+    let totalLatencyMs = res.latencyMs ?? null;
+
+    if (jsonMode && (!data || res.finishReason === 'length')) {
+      const retryMaxTokens = Math.min(8192, Math.max(routing.maxTokens + 512, routing.maxTokens * 2));
+      const retryRes = await callAttempt({
+        msgs: appendStrictJsonRetryInstruction(messages),
+        maxTok: retryMaxTokens,
+        useFallback: fallbackUsed,
+      });
+      if (retryRes?.ok) {
+        totalLatencyMs = (totalLatencyMs || 0) + (retryRes.latencyMs || 0);
+        if (tokenUsage && retryRes.tokenUsage) {
+          tokenUsage = {
+            promptTokens: tokenUsage.promptTokens + retryRes.tokenUsage.promptTokens,
+            cachedTokens: tokenUsage.cachedTokens + retryRes.tokenUsage.cachedTokens,
+            uncachedTokens: tokenUsage.uncachedTokens + retryRes.tokenUsage.uncachedTokens,
+            completionTokens: tokenUsage.completionTokens + retryRes.tokenUsage.completionTokens,
+            totalTokens: tokenUsage.totalTokens + retryRes.tokenUsage.totalTokens,
+            estimatedCostCad: Number((tokenUsage.estimatedCostCad + retryRes.tokenUsage.estimatedCostCad).toFixed(8)),
+          };
+        } else {
+          tokenUsage = retryRes.tokenUsage ?? tokenUsage;
+        }
+        const parsedRetry = parseJsonObject(retryRes.text);
+        if (parsedRetry) {
+          data = parsedRetry;
+          res = retryRes;
+        }
+      }
+    }
+
     if (!data) {
-      return nonRetryableFailureOutcome({
-        provider: 'bedrock-canada',
-        region: BEDROCK_REGION,
-        status: 200,
+      return outageFailureOutcome({
+        provider: fallbackUsed ? 'fallback' : 'cql',
+        region: fallbackUsed ? 'ca-fallback-zdr' : CQL_REGION,
+        status: 502,
         error: 'invalid-json',
+        fallbackAttempted: Boolean(fallbackReason),
+        fallbackReason,
       });
     }
-    const model = String(bedrockResult.model || bedrockCfg.model);
+
+    const activeProvider = fallbackUsed ? 'fallback' : 'cql';
+    const activeModel = String(res.model || (fallbackUsed ? cfg.fallback?.model : routing.model));
+    const activeRegion = fallbackUsed ? 'ca-fallback-zdr' : CQL_REGION;
+
+    if (typeof env?.__recordUsage === 'function' && tokenUsage) {
+      try {
+        env.__recordUsage({
+          provider: activeProvider,
+          model: activeModel,
+          task: safeTask,
+          latencyMs: totalLatencyMs,
+          ...tokenUsage,
+        });
+      } catch { /* never break clinical response */ }
+    }
+
     return {
       data,
-      source: 'bedrock-canada',
-      model,
-      region: BEDROCK_REGION,
-      tokenUsage: bedrockResult.tokenUsage ?? null,
+      source: activeProvider,
+      model: activeModel,
+      region: activeRegion,
+      tokenUsage,
+      latencyMs: totalLatencyMs,
       aiMeta: buildProviderAiMeta({
-        provider: 'bedrock-canada',
-        model,
-        region: BEDROCK_REGION,
-        primaryProvider,
-        strictMontreal: bedrockCfg.strictMontreal,
+        provider: activeProvider,
+        model: activeModel,
+        region: activeRegion,
+        proxyRegion: CQL_PROXY_REGION,
+        primaryProvider: AI_DEFAULT_PROVIDER,
+        fallbackUsed,
+        fallbackReason,
         reasoningEffort: effort,
+        cqlReasoningEffort: fallbackUsed ? null : routing.reasoningEffort,
         reasoningReasons,
-        thinkingLevel: resolvedThinkingLevel,
+        latencyMs: totalLatencyMs,
+        task: safeTask,
       }),
     };
   }
 
-  if (bedrockResult?.error === 'BEDROCK_REGION_MISMATCH') {
-    return { data: null, source: LOCAL_SOURCE, model: LOCAL_MODEL, aiMeta: null };
-  }
-
-  if (!isBedrockRetryableFailure(bedrockResult)) {
+  if (!res?.retryable && res?.status >= 400 && res?.status < 500 && res?.status !== 429) {
     return nonRetryableFailureOutcome({
-      provider: 'bedrock-canada',
-      region: BEDROCK_REGION,
-      status: Number(bedrockResult?.status) || 400,
-      error: typeof bedrockResult?.error === 'string' ? bedrockResult.error : BEDROCK_UNAVAILABLE,
+      provider: 'cql',
+      region: CQL_REGION,
+      status: Number(res?.status) || 400,
+      error: typeof res?.error === 'string' ? res.error : 'CQL_REQUEST_REJECTED',
+      fallbackAttempted: Boolean(fallbackReason),
+      fallbackReason,
     });
   }
 
   return outageFailureOutcome({
-    provider: 'bedrock-canada',
-    region: BEDROCK_REGION,
-    status: Number(bedrockResult?.status) || 503,
-    error: typeof bedrockResult?.error === 'string' ? bedrockResult.error : BEDROCK_UNAVAILABLE,
+    provider: 'cql',
+    region: CQL_REGION,
+    status: Number(res?.status) || 503,
+    error: typeof res?.error === 'string' ? res.error : 'CQL_UPSTREAM_ERROR',
+    fallbackAttempted: Boolean(fallbackReason),
+    fallbackReason,
   });
 }
 
 /**
- * Connectivity probe for the dashboard Settings -> IA panel.
- * Probes AWS Bedrock Canada only; never leaks credentials or clinical data.
+ * Connectivity probe for Settings -> IA panel (zero secrets, zero clinical text).
  */
 export async function testAiConnection({
   env = null,
   fetchImpl = fetch,
-  timeoutMs = 12_000,
+  timeoutMs = 15_000,
 } = {}) {
-  const { primaryProvider } = resolveRoutingEnv(env);
-  const bedrockCfg = readBedrockEnv(env);
+  const check = validateCqlStartupConfig(env, { requireApiKey: false });
+  const cfg = check.config;
 
-  if (bedrockCfg.regionMismatch) {
+  if (!check.ok) {
     return {
       ok: false,
-      code: 'region-mismatch',
-      provider: 'bedrock-canada',
-      region: BEDROCK_REGION,
-      message: `BEDROCK_REGION doit être ${BEDROCK_REGION} (aucun repli hors Canada n’est permis).`,
+      code: 'config-invalid',
+      provider: 'cql',
+      region: CQL_REGION,
+      message: `Configuration CQL invalide : ${check.errors.join(' ; ')}`,
     };
   }
-
-  if (!bedrockCfg.configured) {
+  if (!cfg.configured) {
     return {
       ok: false,
       code: 'not-configured',
-      provider: 'bedrock-canada',
-      region: BEDROCK_REGION,
-      message: 'AWS Bedrock Canada n’est pas configuré côté serveur (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY).',
+      provider: 'cql',
+      region: CQL_REGION,
+      message: 'CQL Canada n’est pas configuré côté serveur (CQL_API_KEY).',
     };
   }
 
   const started = Date.now();
-  let result = null;
-  try {
-    result = await invokeBedrockCanada({
-      env,
-      messages: [
-        { role: 'system', content: 'Return strict JSON only: {"ok":true}' },
-        { role: 'user', content: '{"ping":true}' },
-      ],
-      temperature: 0.1,
-      maxOutputTokens: 512,
-      thinkingLevel: 'LOW',
-      timeoutMs,
-      fetchImpl,
-    });
-  } catch {
-    return {
-      ok: false,
-      code: 'network-error',
-      provider: 'bedrock-canada',
-      region: BEDROCK_REGION,
-      message: 'Connexion à AWS Bedrock Canada impossible.',
-    };
-  }
+  const res = await invokeCqlChatCompletion({
+    env,
+    model: cfg.lightModel,
+    reasoningEffort: 'off',
+    messages: [
+      { role: 'system', content: 'Return strict JSON only: {"ok":true}' },
+      { role: 'user', content: '{"ping":true}' },
+    ],
+    temperature: 0.1,
+    maxTokens: 128,
+    jsonMode: true,
+    timeoutMs,
+    fetchImpl,
+  });
 
   const latencyMs = Math.max(1, Date.now() - started);
-  if (!result?.ok) {
-    const status = Number(result?.status) || 0;
-    const error = typeof result?.error === 'string' ? result.error : BEDROCK_UNAVAILABLE;
+  if (!res?.ok) {
+    const status = Number(res?.status) || 0;
     return {
       ok: false,
-      code: lastFailureCodeFor(status, error),
-      provider: 'bedrock-canada',
-      model: result?.meta?.model || bedrockCfg.model,
-      region: BEDROCK_REGION,
+      code: lastFailureCodeFor(status, res?.error),
+      provider: 'cql',
+      model: res?.model || cfg.lightModel,
+      region: CQL_REGION,
       status,
       message: status === 401 || status === 403
-        ? 'Identifiants AWS Bedrock refusés.'
+        ? 'Clé API CQL refusée.'
         : status === 400
-          ? 'Paramètre ou modèle AWS Bedrock invalide.'
-          : `AWS Bedrock Canada indisponible (${status || 'réseau'}).`,
+          ? 'Paramètre ou modèle CQL invalide.'
+          : `CQL Canada indisponible (${status || 'réseau'}).`,
     };
   }
 
-  const model = String(result.model || bedrockCfg.model);
+  const model = String(res.model || cfg.lightModel);
+  if (typeof env?.__recordUsage === 'function' && res.tokenUsage) {
+    try {
+      env.__recordUsage({
+        provider: 'cql',
+        model,
+        task: 'probe',
+        latencyMs,
+        ...res.tokenUsage,
+      });
+    } catch { /* ignore */ }
+  }
   return {
     ok: true,
     latencyMs,
-    provider: 'bedrock-canada',
-    region: BEDROCK_REGION,
+    provider: 'cql',
+    region: CQL_REGION,
+    proxyRegion: CQL_PROXY_REGION,
+    tokenUsage: res.tokenUsage ?? null,
     aiMeta: buildProviderAiMeta({
-      provider: 'bedrock-canada',
+      provider: 'cql',
       model,
-      region: BEDROCK_REGION,
-      primaryProvider,
-      strictMontreal: bedrockCfg.strictMontreal,
+      region: CQL_REGION,
+      proxyRegion: CQL_PROXY_REGION,
+      primaryProvider: AI_DEFAULT_PROVIDER,
       reasoningEffort: 'low',
+      cqlReasoningEffort: 'off',
       reasoningReasons: [],
+      latencyMs,
     }),
   };
 }
 
 /**
- * Zero-secret status inventory for the dashboard Settings -> IA panel.
+ * Zero-secret status inventory for GET /api/ai/status and Settings -> IA.
  */
 export function getPublicAiStatus(env = null) {
-  const { primaryProvider, fallbackProvider } = resolveRoutingEnv(env);
-  const bedrockCfg = readBedrockEnv(env);
-  const bedrockLabel = bedrockCfg.strictMontreal ? BEDROCK_MONTREAL_PROVIDER_LABEL : BEDROCK_PROVIDER_LABEL;
-  const bedrockPrivacy = bedrockCfg.strictMontreal ? BEDROCK_MONTREAL_PRIVACY_SUMMARY_FR : BEDROCK_PRIVACY_SUMMARY_FR;
-  const primaryModel = bedrockCfg.model;
-  const primaryModelDisplay = modelDisplayLabel(primaryProvider, primaryModel);
-  const primaryAllowedModels = [
-    ...(bedrockCfg.strictMontreal ? ALLOWED_BEDROCK_MONTREAL_MODELS : ALLOWED_BEDROCK_CANADA_MODELS),
-  ];
-  const residency = bedrockCfg.strictMontreal ? 'quebec-montreal' : 'canada-montreal-calgary';
-
+  const check = validateCqlStartupConfig(env, { requireApiKey: false });
+  const cfg = check.config;
+  const primaryModel = cfg.complexModel;
+  const primaryModelDisplay = modelDisplayLabel('cql', primaryModel);
   const dkgRagConfigured = Boolean(
     String(env?.PHARMASOINS_MCP_ORIGIN || env?.MCP_ORIGIN || env?.DKG_API_URL || '').trim(),
   );
 
   return {
     ok: true,
-    defaultProvider: primaryProvider,
-    defaultProviderLabel: bedrockLabel,
+    defaultProvider: AI_DEFAULT_PROVIDER,
+    defaultProviderLabel: CQL_PROVIDER_LABEL,
     defaultModel: primaryModel,
     defaultModelDisplay: primaryModelDisplay,
-    defaultConfigured: bedrockCfg.configured,
-    region: BEDROCK_REGION,
-    host: BEDROCK_HOST,
+    defaultConfigured: check.ok && cfg.configured,
+    configValid: check.ok,
+    region: CQL_REGION,
+    proxyRegion: CQL_PROXY_REGION,
+    host: check.host || CQL_REQUIRED_HOST,
+    upstream: check.host || CQL_REQUIRED_HOST,
     regionPinned: true,
-    strictMontreal: bedrockCfg.strictMontreal,
-    residency,
-    modelAllowed: bedrockCfg.modelAllowed,
-    allowedModels: primaryAllowedModels,
-    primaryProvider,
-    primaryProviderLabel: bedrockLabel,
+    residency: 'canada-qc-proxy-bc-zdr',
+    complexModel: cfg.complexModel,
+    lightModel: cfg.lightModel,
+    complexReasoningEffort: cfg.complexEffort,
+    lightReasoningEffort: cfg.lightEffort,
+    allowedModels: [...ALLOWED_CQL_MODELS],
+    primaryProvider: AI_DEFAULT_PROVIDER,
+    primaryProviderLabel: CQL_PROVIDER_LABEL,
     primaryModel,
     primaryModelDisplay,
-    primaryRegion: BEDROCK_REGION,
-    primaryConfigured: bedrockCfg.configured,
-    fallbackProvider,
-    fallbackProviderLabel: null,
-    fallbackModel: null,
-    fallbackModelDisplay: null,
-    fallbackRegion: null,
-    fallbackConfigured: false,
-    fallbackEnabled: false,
-    activeProvider: primaryProvider,
-    activeProviderLabel: bedrockLabel,
+    primaryRegion: CQL_REGION,
+    primaryConfigured: check.ok && cfg.configured,
+    fallbackProvider: cfg.fallback ? 'fallback' : AI_FALLBACK_PROVIDER,
+    fallbackProviderLabel: cfg.fallback ? 'Fournisseur de secours canadien (ZDR)' : null,
+    fallbackModel: cfg.fallback ? cfg.fallback.model : null,
+    fallbackModelDisplay: cfg.fallback ? cfg.fallback.model : null,
+    fallbackRegion: cfg.fallback ? 'ca-fallback-zdr' : null,
+    fallbackConfigured: Boolean(cfg.fallback),
+    fallbackEnabled: Boolean(cfg.fallback),
+    activeProvider: AI_DEFAULT_PROVIDER,
+    activeProviderLabel: CQL_PROVIDER_LABEL,
     activeModel: primaryModel,
     activeModelDisplay: primaryModelDisplay,
-    activeRegion: BEDROCK_REGION,
+    activeRegion: CQL_REGION,
     dkgRagConfigured,
     stateless: true,
     noTraining: true,
     zdrGuaranteed: true,
-    privacySummaryFr: bedrockPrivacy,
+    privacySummaryFr: CQL_PRIVACY_SUMMARY_FR,
     providers: Object.values(AI_PROVIDERS).map((p) => ({
       id: p.id,
       label: p.label,
       defaultModel: p.defaultModel,
       region: p.region ?? null,
+      proxyRegion: p.proxyRegion ?? null,
       serverSide: p.serverSide,
       stateless: p.stateless,
       noTraining: p.noTraining,
