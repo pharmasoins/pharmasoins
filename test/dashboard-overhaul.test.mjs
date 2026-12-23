@@ -653,14 +653,26 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   assert.doesNotMatch(vaultJs, /Sans PII/);
   assert.doesNotMatch(tableauJs, /section-documentation|section-closure|section-intervention/);
 
-  // Non-dismissible staff identification modal + self-hosted SaMD lock runtime checks.
+  // Non-dismissible staff identification modal + inline user creation + self-hosted SaMD lock runtime checks.
   const staffDialog = byId('vault-staff-dialog');
   inside(staffDialog, byId('vault-staff-dialog-lock'), '#vault-staff-dialog-lock inside #vault-staff-dialog');
   inside(staffDialog, byId('vault-staff-dialog-close'), '#vault-staff-dialog-close inside #vault-staff-dialog');
   inside(staffDialog, byId('vault-staff-select-confirm'), '#vault-staff-select-confirm inside #vault-staff-dialog');
+  inside(staffDialog, byId('vault-staff-create-toggle'), '#vault-staff-create-toggle inside #vault-staff-dialog');
+  inside(staffDialog, byId('vault-staff-create-view'), '#vault-staff-create-view inside #vault-staff-dialog');
+  assert.ok(tableauHtml.slice(staffDialog.innerStart, staffDialog.innerEnd).includes('id="vault-staff-dialog-name"'), '#vault-staff-dialog-name inside #vault-staff-dialog');
+  inside(staffDialog, byId('vault-staff-create-confirm'), '#vault-staff-create-confirm inside #vault-staff-dialog');
   assert.match(tableauJs, /\bisStaffSelectionMandatory\b/);
   assert.match(tableauJs, /vault-staff-dialog[\s\S]*addEventListener\('cancel'/);
   assert.match(tableauJs, /vault-staff-dialog[\s\S]*addEventListener\('close'/);
+
+  // Zero bare fetch('/api/ai/...) calls anywhere in site/*.js (must use fetchAiWithTimeout).
+  const siteDir = new URL('../site/', import.meta.url);
+  for (const entry of fs.readdirSync(siteDir)) {
+    if (!entry.endsWith('.js')) continue;
+    const src = fs.readFileSync(new URL(entry, siteDir), 'utf8');
+    assert.doesNotMatch(src, /\bfetch\s*\(\s*['"]\/api\/ai\//, `${entry} must route /api/ai/* through fetchAiWithTimeout`);
+  }
 
   const shStart = tableauJs.indexOf('function extractClientReportedRedFlags');
   const shEnd = tableauJs.indexOf('function takeAiFailureMessage');

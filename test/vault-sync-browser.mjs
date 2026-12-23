@@ -2664,6 +2664,29 @@ try {
   await reopenPage.locator('#vault-staff-select-confirm').click();
   await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'detached' });
   await reopenPage.waitForFunction(() => /Dre Claire Gagnon/.test(document.getElementById('vault-active-staff-btn')?.textContent ?? ''));
+  // Lock & unlock again: a colleague without Dre Claire Gagnon's NIP can create & activate a new profile inline.
+  await reopenPage.locator('#vault-lock').click();
+  await reopenPage.locator('#vault-gate').waitFor({ state: 'visible' });
+  await reopenPage.locator('#vault-unlock-submit').click();
+  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'visible' });
+  await reopenPage.locator('#vault-staff-create-toggle').click();
+  await reopenPage.locator('#vault-staff-create-view').waitFor({ state: 'visible' });
+  await reopenPage.locator('#vault-staff-dialog-name').fill('Jean-Luc Tremblay');
+  await reopenPage.locator('#vault-staff-dialog-role').selectOption('pharmacist');
+  await reopenPage.locator('#vault-staff-dialog-new-pin').fill('7391');
+  await reopenPage.locator('#vault-staff-dialog-new-pin-confirm').fill('7391');
+  await reopenPage.locator('#vault-staff-create-confirm').click();
+  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'detached' });
+  await reopenPage.waitForFunction(() => /Jean-Luc Tremblay/.test(document.getElementById('vault-active-staff-btn')?.textContent ?? ''));
+  // Switching back to Dre Claire Gagnon still enforces her original NIP.
+  await reopenPage.locator('#vault-active-staff-btn').click();
+  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'visible' });
+  await reopenPage.locator('.staff-select-option', { hasText: 'Dre Claire Gagnon' }).click();
+  await reopenPage.locator('#vault-staff-pin-input').fill('9999');
+  await reopenPage.locator('#vault-staff-select-confirm').click();
+  await reopenPage.waitForFunction(() => /NIP invalide/.test(document.getElementById('vault-staff-dialog-status')?.textContent ?? ''));
+  await reopenPage.locator('#vault-staff-dialog-close').click();
+  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'detached' });
   await reopenCtx.close();
 
   await remoteCtx.close();

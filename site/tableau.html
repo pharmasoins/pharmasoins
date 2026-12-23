@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261218-rem1">
+  <link rel="stylesheet" href="/intake.css?v=20261223-hotfix1">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -3079,20 +3079,46 @@
 
   <dialog id="vault-staff-dialog" class="staff-modal vault-staff-dialog" aria-labelledby="vault-staff-dialog-title">
     <h3 id="vault-staff-dialog-title">Identification de l’utilisateur actif</h3>
-    <p class="small muted">Sélectionnez votre nom avant de consulter ou modifier un dossier patient.</p>
-    <div id="vault-staff-select-list" class="vault-staff-select-list" role="radiogroup" aria-label="Membres de l’équipe"></div>
-    <div id="vault-staff-pin-wrap" class="field" hidden>
-      <label for="vault-staff-pin-input">NIP personnel</label>
-      <input id="vault-staff-pin-input" type="password" inputmode="numeric" maxlength="32" autocomplete="current-password" placeholder="Entrez votre NIP">
+    <p id="vault-staff-dialog-subtitle" class="small muted">Sélectionnez votre nom ou créez un nouveau profil avant de consulter ou modifier un dossier patient.</p>
+    <div id="vault-staff-select-view">
+      <div id="vault-staff-select-list" class="vault-staff-select-list" role="radiogroup" aria-label="Membres de l’équipe"></div>
+      <div id="vault-staff-pin-wrap" class="field" hidden>
+        <label for="vault-staff-pin-input">NIP personnel</label>
+        <input id="vault-staff-pin-input" type="password" inputmode="numeric" maxlength="32" autocomplete="current-password" placeholder="Entrez votre NIP">
+      </div>
+    </div>
+    <div id="vault-staff-create-bar" class="vault-staff-create-bar">
+      <button type="button" id="vault-staff-create-toggle" class="secondary compact-btn">+ Créer un nouvel utilisateur</button>
+    </div>
+    <div id="vault-staff-create-view" class="vault-staff-create-view" hidden>
+      <div class="two-columns vault-staff-create-grid">
+        <label class="field"><span>Nom complet *</span><input id="vault-staff-dialog-name" type="text" maxlength="120" placeholder="Ex. Marie-Claude Tremblay"></label>
+        <label class="field"><span>Rôle</span>
+          <select id="vault-staff-dialog-role">
+            <option value="pharmacist">Pharmacien(ne)</option>
+            <option value="atp">ATP / Technicien(ne)</option>
+            <option value="intern">Interne / Stagiaire</option>
+            <option value="resident">Résident(e)</option>
+            <option value="student">Étudiant(e)</option>
+            <option value="admin">Administration</option>
+          </select>
+        </label>
+        <label class="field"><span>Initiales</span><input id="vault-staff-dialog-initials" type="text" maxlength="12" placeholder="MCT"></label>
+        <label class="field"><span>N° permis OPQ (facultatif)</span><input id="vault-staff-dialog-license" type="text" maxlength="40" placeholder="Ex. 214567"></label>
+        <label class="field"><span>NIP personnel (4+ chiffres, facultatif)</span><input id="vault-staff-dialog-new-pin" type="password" inputmode="numeric" maxlength="32" autocomplete="new-password" placeholder="Laisser vide si aucun NIP"></label>
+        <label class="field"><span>Confirmer le NIP</span><input id="vault-staff-dialog-new-pin-confirm" type="password" inputmode="numeric" maxlength="32" autocomplete="new-password" placeholder="Retapez le NIP si défini"></label>
+      </div>
     </div>
     <p id="vault-staff-dialog-status" class="status small" role="status" aria-live="polite"></p>
     <div class="confirm-dialog-actions">
       <button type="button" id="vault-staff-dialog-lock" class="secondary compact-btn" hidden>Verrouiller le dossier</button>
       <button type="button" id="vault-staff-dialog-close" class="secondary compact-btn">Fermer</button>
+      <button type="button" id="vault-staff-create-back" class="secondary compact-btn" hidden>Retour à la liste</button>
+      <button type="button" id="vault-staff-create-confirm" class="primary compact-btn" hidden>Créer et activer</button>
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261218-rem1"></script>
-  <script type="module" src="/site-lang.js?v=20261218-rem1"></script>
+  <script type="module" src="/tableau.js?v=20261223-hotfix1"></script>
+  <script type="module" src="/site-lang.js?v=20261223-hotfix1"></script>
 </body>
 </html>

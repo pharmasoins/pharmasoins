@@ -7738,6 +7738,40 @@ const STAFF_ROLE_LABELS = Object.freeze({
 });
 
 let pendingStaffDialogId = '';
+let pendingStaffDialogMode = 'select';
+
+function clearStaffDialogCreateInputs() {
+  for (const id of [
+    'vault-staff-dialog-name',
+    'vault-staff-dialog-initials',
+    'vault-staff-dialog-license',
+    'vault-staff-dialog-new-pin',
+    'vault-staff-dialog-new-pin-confirm',
+  ]) {
+    if ($(id)) $(id).value = '';
+  }
+  if ($('vault-staff-dialog-role')) $('vault-staff-dialog-role').value = 'pharmacist';
+}
+
+function setStaffDialogMode(mode, members = []) {
+  pendingStaffDialogMode = mode === 'create' ? 'create' : 'select';
+  text('vault-staff-dialog-status', '');
+  const isCreate = pendingStaffDialogMode === 'create';
+  if ($('vault-staff-select-view')) $('vault-staff-select-view').hidden = isCreate;
+  if ($('vault-staff-create-bar')) $('vault-staff-create-bar').hidden = isCreate;
+  if ($('vault-staff-select-confirm')) $('vault-staff-select-confirm').hidden = isCreate;
+  if ($('vault-staff-create-view')) $('vault-staff-create-view').hidden = !isCreate;
+  if ($('vault-staff-create-confirm')) $('vault-staff-create-confirm').hidden = !isCreate;
+  if ($('vault-staff-create-back')) $('vault-staff-create-back').hidden = !isCreate || members.length === 0;
+  if (isCreate) {
+    clearStaffDialogCreateInputs();
+    $('vault-staff-dialog-name')?.focus?.();
+  } else {
+    updateStaffDialogPinVisibility(members);
+    const selectedMember = members.find((m) => m.id === pendingStaffDialogId) ?? null;
+    if (selectedMember?.hasPin) $('vault-staff-pin-input')?.focus?.();
+  }
+}
 
 function isStaffSelectionMandatory() {
   return Boolean(activeVault && !activeVault.locked && activeVault.requiresStaffSelection?.());
@@ -7769,7 +7803,7 @@ function updateStaffDialogPinVisibility(members) {
   if (input && !needsPin) input.value = '';
 }
 
-function openStaffSelectorDialog(preselectId = '') {
+function openStaffSelectorDialog(preselectId = '', { mode = '' } = {}) {
   const dlg = $('vault-staff-dialog');
   if (!dlg || !activeVault || activeVault.locked) return;
   const members = activeVault.listStaffMembers?.() ?? [];
@@ -7783,7 +7817,7 @@ function openStaffSelectorDialog(preselectId = '') {
 
   if (listHost) {
     if (!members.length) {
-      const emptyNote = el('p', 'small muted', 'Aucun membre configuré dans Paramètres → Dossier & sauvegardes.');
+      const emptyNote = el('p', 'small muted', 'Aucun membre configuré pour l’instant. Créez votre profil ci-dessous.');
       listHost.replaceChildren(emptyNote);
     } else {
       const buttons = members.map((member) => {
@@ -7814,7 +7848,8 @@ function openStaffSelectorDialog(preselectId = '') {
       listHost.replaceChildren(...buttons);
     }
   }
-  updateStaffDialogPinVisibility(members);
+  const resolvedMode = mode === 'create' || members.length === 0 ? 'create' : 'select';
+  setStaffDialogMode(resolvedMode, members);
   const mandatory = isStaffSelectionMandatory();
   dlg.dataset.mandatory = mandatory ? 'true' : 'false';
   if ($('vault-staff-dialog-close')) $('vault-staff-dialog-close').hidden = mandatory;
@@ -10316,9 +10351,14 @@ function clearSensitiveDashboardDom() {
   if ($('ai-art77-status-box')) $('ai-art77-status-box').hidden = true;
   if ($('vault-recovery-art77-box')) $('vault-recovery-art77-box').hidden = true;
   if ($('vault-art77-ack')) $('vault-art77-ack').checked = false;
-  for (const id of ['vault-art77-rprp-name', 'vault-art77-rprp-email', 'vault-art77-neq', 'vault-rights-patient', 'vault-rights-notes']) {
+  for (const id of [
+    'vault-art77-rprp-name', 'vault-art77-rprp-email', 'vault-art77-neq', 'vault-rights-patient', 'vault-rights-notes',
+    'vault-staff-pin-input', 'vault-staff-dialog-name', 'vault-staff-dialog-initials', 'vault-staff-dialog-license',
+    'vault-staff-dialog-new-pin', 'vault-staff-dialog-new-pin-confirm',
+  ]) {
     if ($(id)) $(id).value = '';
   }
+  if ($('vault-staff-dialog-role')) $('vault-staff-dialog-role').value = 'pharmacist';
   if ($('vault-settings-recovery-box')) $('vault-settings-recovery-box').hidden = true;
   if ($('vault-settings-recovery-key')) $('vault-settings-recovery-key').textContent = '';
   if ($('vault-cloud-folder-warning')) $('vault-cloud-folder-warning').hidden = true;
@@ -11601,12 +11641,12 @@ function bindDashboardOnce() {
         }
       } else {
         if (typeof fetch === 'function') {
-          const resp = await fetch('/api/ai/questions', {
+          const resp = await fetchAiWithTimeout('/api/ai/questions', {
             method: 'POST',
             headers: { 'content-type': 'application/json', ...reasoningHeaders },
             cache: 'no-store',
             body: JSON.stringify({ locale: 'fr', category, motif: scrubbedMotif }),
-          });
+          }, { timeoutMs: AI_CLIENT_TIMEOUT_MS });
           if (resp.ok) res = await resp.json();
           else {
             const errorPayload = await readAiErrorPayload(resp);
@@ -11625,7 +11665,7 @@ function bindDashboardOnce() {
       text('assisted-ai-status', res.topicLabel ? `Volet clinique : ${res.topicLabel}` : '');
       renderAssistedAiQuestions();
     } else {
-      text('assisted-ai-status', takeAiFailureMessage(''));
+      text('assisted-ai-status', takeAiFailureMessage('Impossible de générer les questions IA pour le moment. Réessayez ou poursuivez la saisie manuellement.'));
     }
   };
 
@@ -12935,7 +12975,7 @@ function bindDashboardOnce() {
     if (!isStaffSelectionMandatory()) return;
     queueMicrotask(() => {
       if (isStaffSelectionMandatory() && !$('vault-staff-dialog')?.open) {
-        openStaffSelectorDialog(pendingStaffDialogId);
+        openStaffSelectorDialog(pendingStaffDialogId, { mode: pendingStaffDialogMode });
       }
     });
   });
@@ -12952,9 +12992,77 @@ function bindDashboardOnce() {
       try { dlg.close?.(); } catch { dlg.removeAttribute('open'); }
     }
   });
+  onClick('vault-staff-create-toggle', () => {
+    setStaffDialogMode('create', activeVault?.listStaffMembers?.() ?? []);
+  });
+  onClick('vault-staff-create-back', () => {
+    setStaffDialogMode('select', activeVault?.listStaffMembers?.() ?? []);
+  });
+  onClick('vault-staff-create-confirm', async () => {
+    if (!activeVault) return;
+    const name = $('vault-staff-dialog-name')?.value?.trim() ?? '';
+    const role = $('vault-staff-dialog-role')?.value ?? 'pharmacist';
+    const initials = $('vault-staff-dialog-initials')?.value?.trim() ?? '';
+    const licenseNumber = $('vault-staff-dialog-license')?.value?.trim() ?? '';
+    const pin = String($('vault-staff-dialog-new-pin')?.value ?? '').trim();
+    const pinConfirm = String($('vault-staff-dialog-new-pin-confirm')?.value ?? '').trim();
+    if (!name) {
+      text('vault-staff-dialog-status', 'Indiquez votre nom complet.');
+      $('vault-staff-dialog-name')?.focus?.();
+      return;
+    }
+    if (pin && pin.length < 4) {
+      text('vault-staff-dialog-status', 'Le NIP personnel doit contenir au moins 4 caractères.');
+      $('vault-staff-dialog-new-pin')?.focus?.();
+      return;
+    }
+    if (pin !== pinConfirm) {
+      text('vault-staff-dialog-status', 'Les deux NIP ne correspondent pas.');
+      $('vault-staff-dialog-new-pin-confirm')?.focus?.();
+      return;
+    }
+    const wasMandatory = isStaffSelectionMandatory();
+    try {
+      const member = await activeVault.upsertStaffMember({
+        name,
+        role,
+        initials,
+        licenseNumber,
+        pin: pin || null,
+      });
+      const selectedActor = await activeVault.selectStaffMember(member.id, { pin });
+      clearStaffDialogCreateInputs();
+      const dlg = $('vault-staff-dialog');
+      if (dlg) {
+        try { dlg.close?.(); } catch { dlg.removeAttribute('open'); }
+      }
+      renderVaultStaffAndAuditUi();
+      text('vault-staff-status', `Utilisateur créé et activé : ${selectedActor?.name ?? member.name}.`);
+      if (wasMandatory) void refreshAll();
+    } catch (err) {
+      text('vault-staff-dialog-status', err?.message === 'staff-pin-too-short'
+        ? 'Le NIP personnel doit contenir au moins 4 caractères.'
+        : 'Impossible de créer cet utilisateur.');
+    }
+  });
+  $('vault-staff-pin-input')?.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      $('vault-staff-select-confirm')?.click?.();
+    }
+  });
+  for (const id of ['vault-staff-dialog-name', 'vault-staff-dialog-initials', 'vault-staff-dialog-license', 'vault-staff-dialog-new-pin', 'vault-staff-dialog-new-pin-confirm']) {
+    $(id)?.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        $('vault-staff-create-confirm')?.click?.();
+      }
+    });
+  }
   onClick('vault-staff-select-confirm', async () => {
     if (!activeVault || !pendingStaffDialogId) return;
     const pin = $('vault-staff-pin-input')?.value ?? '';
+    const wasMandatory = isStaffSelectionMandatory();
     try {
       const selectedActor = await activeVault.selectStaffMember(pendingStaffDialogId, { pin });
       const dlg = $('vault-staff-dialog');
@@ -12963,6 +13071,7 @@ function bindDashboardOnce() {
       }
       renderVaultStaffAndAuditUi();
       text('vault-staff-status', `Utilisateur actif : ${selectedActor?.name ?? ''}.`);
+      if (wasMandatory) void refreshAll();
     } catch (err) {
       text('vault-staff-dialog-status', err?.message === 'staff-pin-invalid'
         ? 'NIP invalide — vérifiez vos chiffres.'

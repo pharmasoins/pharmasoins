@@ -3933,6 +3933,23 @@ test('4A: PharmacyVault staff roster (PBKDF2 PIN), read access attribution, art.
   );
   assert.equal(vault.requiresStaffSelection(), true);
 
+  // A second colleague who does not know the first user's NIP can create and activate
+  // their own nominative profile without bypassing the first user's NIP protection.
+  const colleague = await vault.upsertStaffMember({
+    name: 'Jean-Luc Gagnon',
+    role: 'pharmacist',
+    initials: 'JLG',
+    licenseNumber: '220001',
+    pin: '7391',
+  });
+  const colleagueActor = await vault.selectStaffMember(colleague.id, { pin: '7391' });
+  assert.equal(colleagueActor.name, 'Jean-Luc Gagnon');
+  assert.equal(vault.requiresStaffSelection(), false);
+  await assert.rejects(
+    vault.selectStaffMember(ph.id, { pin: '9999' }),
+    /staff-pin-invalid/,
+  );
+
   const selectedActor = await vault.selectStaffMember(ph.id, { pin: '4829' });
   assert.equal(selectedActor.name, 'Marie-Claude Tremblay');
   assert.equal(vault.requiresStaffSelection(), false);
@@ -3986,12 +4003,14 @@ test('4A: PharmacyVault staff roster (PBKDF2 PIN), read access attribution, art.
   assert.equal(vault.activeActor, null);
 
   const unlocked = await PharmacyVault.unlock({ adapter, secret: pass, modules, idleTimeoutMs: 0 });
-  assert.equal(unlocked.listStaffMembers().length, 1);
+  assert.equal(unlocked.listStaffMembers().length, 2);
   assert.equal(unlocked.requiresStaffSelection(), true);
   assert.equal(unlocked.communicationsLog.length, 1);
   const reSelected = await unlocked.selectStaffMember(ph.id, { pin: '4829' });
   assert.equal(reSelected.id, ph.id);
 
+  await unlocked.deactivateStaffMember(colleague.id);
+  assert.equal(unlocked.listStaffMembers().length, 1);
   await unlocked.deactivateStaffMember(ph.id);
   assert.equal(unlocked.activeActor, null);
   assert.equal(unlocked.listStaffMembers().length, 0);
