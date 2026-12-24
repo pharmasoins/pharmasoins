@@ -42,12 +42,12 @@ test('all main pages expose the shared FR/EN toggle while patient form keeps 8-l
   for (const name of MAIN_PAGES) {
     const html = await fs.readFile(new URL(`../site/${name}`, import.meta.url), 'utf8');
     assert.match(html, /id="site-lang-toggle"/, `${name} missing #site-lang-toggle`);
-    if (name !== 'documents.html' && name !== 'don.html') {
+    if (name !== 'don.html') {
       assert.match(html, /src="\/site-lang\.js\?v=[^"]+"/, `${name} missing site-lang.js`);
     }
   }
   const documents = await fs.readFile(new URL('../site/documents.html', import.meta.url), 'utf8');
-  assert.equal((documents.match(/<script\b/g) || []).length, 1, 'documents.html keeps exactly one script tag');
+  assert.equal((documents.match(/<script\b/g) || []).length, 2, 'documents.html keeps only theme.js and site-lang.js');
 
   const formHtml = await fs.readFile(new URL('../site/formulaire.html', import.meta.url), 'utf8');
   assert.match(formHtml, /<select id="lang"/);

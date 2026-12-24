@@ -221,6 +221,9 @@ export function normalizeByokConfig(raw = {}) {
     pharmacySenderEmail,
     emailSignature,
     persistSecretsLocally: src.persistSecretsLocally === true,
+    productionModeEnabled: src.productionModeEnabled === true,
+    productionModeActivatedAt: str(src.productionModeActivatedAt).slice(0, 40),
+    productionLawAck: src.productionLawAck === true,
   };
 }
 
@@ -461,6 +464,9 @@ export function saveBrowserByokConfig(cfg, localStore, sessionStore) {
     pharmacySenderEmail: normalized.pharmacySenderEmail,
     emailSignature: normalized.emailSignature,
     persistSecretsLocally: normalized.persistSecretsLocally,
+    productionModeEnabled: normalized.productionModeEnabled,
+    productionModeActivatedAt: normalized.productionModeActivatedAt,
+    productionLawAck: normalized.productionLawAck,
   };
   safeSet(localStore, BYOK_STORAGE_KEY, JSON.stringify(nonSecret));
   if (normalized.cqlApiKey || normalized.telnyxApiKey || normalized.localApiKey || normalized.smsApiKey || normalized.smsWebhookToken) {
@@ -501,6 +507,9 @@ export function clearBrowserByokKeys(localStore, sessionStore) {
     pharmacySenderEmail: existing.pharmacySenderEmail || '',
     emailSignature: existing.emailSignature || '',
     persistSecretsLocally: false,
+    productionModeEnabled: false,
+    productionModeActivatedAt: '',
+    productionLawAck: existing.productionLawAck === true,
   };
   safeSet(localStore, BYOK_STORAGE_KEY, JSON.stringify(cleared));
   return { ok: true, config: normalizeByokConfig(cleared) };
@@ -1542,4 +1551,107 @@ export function buildZeroPhiEmailDraft({
     outlookWebHref,
     gmailHref,
   };
+}
+
+/**
+ * Build a pre-filled email request for a Quebec pharmacy contacting Canada Quant Labs (CQL)
+ * directly to execute a Law 25 / LRSSS art. 77 DPA + EFVP pack and enable CA-BC hardware pinning.
+ * Contains pharmacy contact fields only — never accepts or embeds patient identifiers.
+ */
+export function buildCqlDpaRequestDraft({
+  pharmacyName = '',
+  pharmacistName = '',
+  pharmacyAddress = '',
+  pharmacyPhone = '',
+  pharmacyEmail = '',
+  locale = 'fr',
+} = {}) {
+  const cleanLine = (v, max = 160) => str(v).replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').slice(0, max);
+  const to = 'privacy@cql.ca';
+  const cc = 'paul@cql.ca';
+  const isEn = str(locale).toLowerCase().startsWith('en');
+  const cleanPharmacy = cleanLine(pharmacyName, 120);
+  const cleanPharmacist = cleanLine(pharmacistName, 120);
+  const cleanAddress = cleanLine(pharmacyAddress, 220);
+  const cleanPhone = cleanLine(pharmacyPhone, 40);
+  const rawEmail = cleanLine(pharmacyEmail, 254);
+  const cleanEmail = EMAIL_BASIC_RE.test(rawEmail) ? rawEmail : '';
+
+  const fallbackPharmacy = isEn ? 'Quebec Pharmacy' : 'Pharmacie du Québec';
+  const subject = isEn
+    ? `Quebec Law 25 / LRSSS DPA + EFVP Pack & BC Hardware Pinning Request — ${cleanPharmacy || fallbackPharmacy}`
+    : `Demande d'entente Loi 25 / LRSSS (DPA + dossier EFVP) et ancrage Colombie-Britannique — ${cleanPharmacy || fallbackPharmacy}`;
+
+  const infoLines = isEn
+    ? [
+        `- Pharmacy name: ${cleanPharmacy || '[To complete]'}`,
+        `- Pharmacist / Privacy Lead: ${cleanPharmacist || '[To complete]'}`,
+        `- Address: ${cleanAddress || '[To complete]'}`,
+        `- Phone: ${cleanPhone || '[To complete]'}`,
+        `- CQL account email: ${cleanEmail || '[To complete]'}`,
+      ]
+    : [
+        `- Nom de la pharmacie : ${cleanPharmacy || '[À compléter]'}`,
+        `- Pharmacien / responsable de la confidentialité : ${cleanPharmacist || '[À compléter]'}`,
+        `- Adresse : ${cleanAddress || '[À compléter]'}`,
+        `- Téléphone : ${cleanPhone || '[À compléter]'}`,
+        `- Courriel du compte CQL : ${cleanEmail || '[À compléter]'}`,
+      ];
+
+  const bodyLines = isEn
+    ? [
+        'Hello Canada Quant Labs Privacy Team,',
+        '',
+        'We are setting up our Quebec pharmacy to use direct browser-to-CQL inference (https://direct.api.cql.ca/v1) with open-source Pharmasoins software running strictly on our own workstations (with zero intermediary transit through Pharmasoins servers).',
+        '',
+        'Pharmacy details:',
+        ...infoLines,
+        '',
+        'Before using real patient files, could you please provide:',
+        '1. Your executable Quebec Law 25 (art. 18.3) / LRSSS (art. 77) DPA and EFVP documentation pack ready for direct signature between our pharmacy and Canada Quant Labs Inc.;',
+        '2. Confirmation of CQL-owned British Columbia hardware pinning (CA-BC, fail-closed HTTP 503 with zero third-party spillover) on our direct.api.cql.ca account for Digby-Dart-1 and DeepSeek-V4.1-Flash-1214;',
+        '3. Written confirmation of zero data retention (no prompt, completion, or reasoning logging and no training) and per-account volatile cache isolation.',
+        '',
+        'Thank you for your help.',
+        '',
+        'Best regards,',
+        cleanPharmacist || cleanPharmacy || fallbackPharmacy,
+        ...(cleanPharmacy && cleanPharmacist ? [cleanPharmacy] : []),
+        ...(cleanEmail ? [cleanEmail] : []),
+      ]
+    : [
+        'Bonjour l’équipe de confidentialité de Canada Quant Labs,',
+        '',
+        'Notre pharmacie au Québec souhaite utiliser l’inférence directe vers CQL (https://direct.api.cql.ca/v1) avec le logiciel libre Pharmasoins exécuté directement sur nos postes (sans intermédiaire ni transit par les serveurs de Pharmasoins).',
+        '',
+        'Coordonnées de la pharmacie :',
+        ...infoLines,
+        '',
+        'Avant d’utiliser cet outil avec de vrais dossiers patients, pourriez-vous nous transmettre :',
+        '1. Votre entente DPA et votre dossier EFVP conformes à la Loi 25 (art. 18.3) et à la LRSSS (art. 77), prêts à être signés directement entre notre pharmacie et Canada Quant Labs Inc. ;',
+        '2. La confirmation de l’ancrage matériel exclusif en Colombie-Britannique (CA-BC, refus sécuritaire HTTP 503 sans débordement externe) sur notre compte direct.api.cql.ca pour les modèles Digby-Dart-1 et DeepSeek-V4.1-Flash-1214 ;',
+        '3. La confirmation écrite de l’absence totale de conservation des échanges (aucune journalisation des requêtes, réponses ni raisonnement, aucun entraînement) et de l’isolation de la mémoire temporaire par compte.',
+        '',
+        'Merci pour votre collaboration.',
+        '',
+        'Cordialement,',
+        cleanPharmacist || cleanPharmacy || fallbackPharmacy,
+        ...(cleanPharmacy && cleanPharmacist ? [cleanPharmacy] : []),
+        ...(cleanEmail ? [cleanEmail] : []),
+      ];
+
+  const body = bodyLines.join('\n');
+  const fullText = `${isEn ? 'To' : 'À'} : ${to}\nCc : ${cc}\n${isEn ? 'Subject' : 'Objet'} : ${subject}\n\n${body}`;
+  const mailtoHref = () => (
+    `mailto:${encodeURIComponent(to)}?cc=${encodeURIComponent(cc)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  );
+  const outlookWebHref = () => {
+    const params = new URLSearchParams({ to, cc, subject, body });
+    return `https://outlook.office.com/mail/deeplink/compose?${params.toString()}`;
+  };
+  const gmailHref = () => {
+    const params = new URLSearchParams({ view: 'cm', fs: '1', to, cc, su: subject, body });
+    return `https://mail.google.com/mail/?${params.toString()}`;
+  };
+  return { to, cc, subject, body, fullText, mailtoHref, outlookWebHref, gmailHref };
 }

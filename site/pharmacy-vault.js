@@ -1291,6 +1291,9 @@ function normalizeVaultByokConfig(raw) {
     pharmacySenderEmail,
     emailSignature: cleanStr(src.emailSignature, 140),
     persistSecretsLocally: src.persistSecretsLocally === true,
+    productionModeEnabled: src.productionModeEnabled === true,
+    productionModeActivatedAt: cleanStr(src.productionModeActivatedAt, 40),
+    productionLawAck: src.productionLawAck === true,
     updatedAt: cleanStr(src.updatedAt, 40) || null,
   };
 }
@@ -3688,7 +3691,7 @@ export class PharmacyVault {
     next.updatedAt = new Date().toISOString();
     await this.appendEvent('byok.set', 'clinic-byok', {
       byok: next,
-      detail: `cql=${next.cqlEnabled ? 'on' : 'off'};local=${next.localEnabled ? 'on' : 'off'};sms=${next.smsProvider};emailPref=${next.emailClientPref}`,
+      detail: `cql=${next.cqlEnabled ? 'on' : 'off'};local=${next.localEnabled ? 'on' : 'off'};sms=${next.smsProvider};emailPref=${next.emailClientPref};prod=${next.productionModeEnabled ? 'on' : 'off'}`,
     });
     return this.getByokConfig();
   }
@@ -3721,6 +3724,9 @@ export class PharmacyVault {
       pharmacySenderEmail: prev.pharmacySenderEmail || '',
       emailSignature: prev.emailSignature || '',
       persistSecretsLocally: false,
+      productionModeEnabled: false,
+      productionModeActivatedAt: '',
+      productionLawAck: prev.productionLawAck === true,
       updatedAt: new Date().toISOString(),
     });
     await this.appendEvent('byok.set', 'clinic-byok', {

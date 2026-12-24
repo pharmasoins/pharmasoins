@@ -28,6 +28,7 @@ import {
   TELNYX_API_MESSAGES_URL,
   VOIPMS_REST_URL,
   buildCompactPmsShare,
+  buildCqlDpaRequestDraft,
   buildZeroPhiEmailDraft,
   buildZeroPhiSmsText,
   callCqlByok,
@@ -1042,4 +1043,100 @@ test('end-to-end audit invariants: unified site-lang versions, no duplicate modu
   const statsJs = fs.readFileSync(new URL('statistiques.js', siteDir), 'utf8');
   assert.match(statsJs, /lastErrorKey/, 'statistiques.js must store error keys so lang toggles re-translate errors');
   assert.doesNotMatch(statsJs, /state\.lastError\s*=\s*copyFor\(\)/, 'statistiques.js must not freeze translated error text');
+});
+
+test('buildCqlDpaRequestDraft pre-fills pharmacy details, sanitizes headers, and generates FR/EN launchers', () => {
+  const fr = buildCqlDpaRequestDraft({
+    pharmacyName: 'Pharmacie Jean-Talon\r\nBcc: bad@example.invalid',
+    pharmacistName: 'Dre Marie Tremblay',
+    pharmacyAddress: '123 rue Jean-Talon Est, Montréal QC H2R 1W8',
+    pharmacyPhone: '514-555-0100',
+    pharmacyEmail: 'rx@pharmacie.example.ca',
+    locale: 'fr',
+  });
+  assert.equal(fr.to, 'privacy@cql.ca');
+  assert.equal(fr.cc, 'paul@cql.ca');
+  assert.doesNotMatch(fr.subject, /[\r\n]/);
+  assert.match(fr.subject, /Loi 25|LRSSS/);
+  assert.match(fr.body, /Pharmacie Jean-Talon/);
+  assert.match(fr.body, /Dre Marie Tremblay/);
+  assert.match(fr.body, /514-555-0100/);
+  assert.match(fr.body, /rx@pharmacie\.example\.ca/);
+  assert.match(fr.body, /CA-BC/);
+  assert.match(fr.mailtoHref(), /^mailto:privacy%40cql\.ca\?cc=paul%40cql\.ca&subject=/);
+  assert.match(fr.outlookWebHref(), /^https:\/\/outlook\.office\.com\/mail\/deeplink\/compose\?/);
+  assert.match(fr.gmailHref(), /^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1/);
+
+  const en = buildCqlDpaRequestDraft({
+    pharmacyName: 'Demo Pharmacy',
+    pharmacistName: 'Dr. Alex Roy',
+    pharmacyEmail: 'invalid-email',
+    locale: 'en',
+  });
+  assert.match(en.subject, /Quebec Law 25 \/ LRSSS/);
+  assert.match(en.body, /Demo Pharmacy/);
+  assert.match(en.body, /CQL account email: \[To complete\]/);
+});
+
+test('production mode state persists cleanly across browser, .pharmasoins bundle, and PharmacyVault without breaking 4-step checklist', async () => {
+  const local = memoryStorage();
+  const session = memoryStorage();
+  const savedAt = '2026-12-24T19:00:00.000Z';
+  saveBrowserByokConfig({
+    cqlEnabled: true,
+    cqlApiKey: 'cql-prod-key',
+    productionModeEnabled: true,
+    productionModeActivatedAt: savedAt,
+    productionLawAck: true,
+  }, local, session);
+  const loaded = readBrowserByokConfig(local, session);
+  assert.equal(loaded.productionModeEnabled, true);
+  assert.equal(loaded.productionModeActivatedAt, savedAt);
+  assert.equal(loaded.productionLawAck, true);
+
+  const bundle = await exportEncryptedByokBundle(loaded, 'ClinicPass2026!');
+  const restored = await importEncryptedByokBundle(JSON.stringify(bundle), 'ClinicPass2026!');
+  assert.equal(restored.productionModeEnabled, true);
+  assert.equal(restored.productionModeActivatedAt, savedAt);
+  assert.equal(restored.productionLawAck, true);
+
+  clearBrowserByokKeys(local, session);
+  const cleared = readBrowserByokConfig(local, session);
+  assert.equal(cleared.productionModeEnabled, false);
+  assert.equal(cleared.productionModeActivatedAt, '');
+  assert.equal(cleared.productionLawAck, true);
+
+  const store = createSharedMemoryStore();
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+  const adapter = new MemoryVaultAdapter(store, 'ProdStateVault');
+  const { vault } = await PharmacyVault.create({
+    adapter, pharmacy: { name: 'Pharmacie Production' }, passphrase: 'StrongPassword2026!', iterations: 310_000, modules, idleTimeoutMs: 0,
+  });
+  await vault.setByokConfig({
+    productionModeEnabled: true,
+    productionModeActivatedAt: savedAt,
+    productionLawAck: true,
+  });
+  assert.equal(vault.getByokConfig().productionModeEnabled, true);
+  assert.equal(vault.getComplianceChecklist().totalCount, 4);
+  await vault.clearByokKeys();
+  assert.equal(vault.getByokConfig().productionModeEnabled, false);
+  assert.equal(vault.getByokConfig().productionLawAck, true);
+  vault.lock('done');
+});
+
+test('tableau.html exposes Mode démo badge, explainer overview cards, and guided real-patient setup card', () => {
+  const tableauHtml = fs.readFileSync(new URL('../site/tableau.html', import.meta.url), 'utf8');
+  assert.match(tableauHtml, /<button type="button" id="workspace-mode-badge"[^>]*>Mode démo<\/button>/);
+  for (const id of [
+    'settings-overview-ai', 'settings-overview-ai-desc',
+    'settings-overview-sms', 'settings-overview-sms-desc',
+    'settings-overview-email', 'settings-overview-email-desc',
+    'production-setup-card', 'production-activate-btn',
+    'prod-law-ack-check', 'prod-cql-draft-email-btn',
+    'prod-cql-copy-req-btn', 'production-dpa-details',
+    'prod-opt-offline-check', 'prod-print-pack-btn',
+  ]) {
+    assert.ok(tableauHtml.includes(`id="${id}"`), `tableau.html missing #${id}`);
+  }
 });
