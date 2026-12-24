@@ -24,7 +24,6 @@ export const ALLOWED_CQL_REASONING_EFFORTS = Object.freeze(['off', 'low', 'high'
 export const ALLOWED_CQL_MODELS = Object.freeze([
   'Digby-Dart-1',
   'DeepSeek-V4.1-Flash-1214',
-  'Muse-Glimmer-1.5-30B',
 ]);
 
 export const FORBIDDEN_TOOL_NAMES = Object.freeze(['web_search', 'web_fetch', 'web_research']);
@@ -33,8 +32,11 @@ const FORBIDDEN_TOOLS_SET = new Set(FORBIDDEN_TOOL_NAMES);
 export const MODEL_PRICING_CAD_PER_1M = Object.freeze({
   'Digby-Dart-1': Object.freeze({ uncachedIn: 0.14, cachedIn: 0.007, out: 0.70 }),
   'DeepSeek-V4.1-Flash-1214': Object.freeze({ uncachedIn: 0.40, cachedIn: 0.008, out: 1.60 }),
-  'Muse-Glimmer-1.5-30B': Object.freeze({ uncachedIn: 0.20, cachedIn: 0.010, out: 0.80 }),
 });
+
+export const CQL_EXPECTED_SERVING_REGION = 'CA-BC';
+export const CQL_EXPECTED_CAPACITY_CLASS = 'cql-hardware';
+const CACHE_KEY_HEX_RE = /^[a-f0-9]{16,64}$/i;
 
 const EFFORT_SET = new Set(ALLOWED_CQL_REASONING_EFFORTS);
 
@@ -285,6 +287,7 @@ export async function invokeCqlChatCompletion({
   maxTokens = CQL_DEFAULT_MAX_TOKENS_COMPLEX,
   jsonMode = true,
   tools = null,
+  promptCacheKey = null,
   timeoutMs = null,
   fetchImpl = fetch,
 } = {}) {
@@ -330,12 +333,14 @@ export async function invokeCqlChatCompletion({
   const resolvedTimeoutMs = posInt(timeoutMs, cfg.requestTimeoutMs, 50, 300_000);
   const resolvedMaxTokens = posInt(maxTokens, CQL_DEFAULT_MAX_TOKENS_COMPLEX, 64, 16_384);
 
+  const cleanCacheKey = str(promptCacheKey);
   const payload = {
     model: targetModel,
     messages: Array.isArray(messages) ? messages : [],
     temperature: Number.isFinite(Number(temperature)) ? Number(temperature) : 0.1,
     max_tokens: resolvedMaxTokens,
     reasoning_effort: resolvedEffort,
+    ...(CACHE_KEY_HEX_RE.test(cleanCacheKey) ? { prompt_cache_key: cleanCacheKey.toLowerCase() } : {}),
     ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
   };
 
@@ -384,6 +389,26 @@ export async function invokeCqlChatCompletion({
       };
     }
 
+    const servingRegion = str(res?.headers?.get?.('x-cql-serving-region'));
+    const capacityClass = str(res?.headers?.get?.('x-cql-capacity-class'));
+    const requireProvenance = str(env?.CQL_REQUIRE_PROVENANCE_HEADERS).toLowerCase() === 'true';
+    const anyHeaderPresent = Boolean(servingRegion || capacityClass);
+    const provenanceVerified = servingRegion === CQL_EXPECTED_SERVING_REGION
+      && capacityClass === CQL_EXPECTED_CAPACITY_CLASS;
+    if ((anyHeaderPresent || requireProvenance) && !provenanceVerified) {
+      return {
+        configured: true,
+        ok: false,
+        status: 502,
+        latencyMs,
+        provider: 'cql',
+        model: targetModel,
+        error: 'CQL_PROVENANCE_MISMATCH',
+        retryable: false,
+        provenance: { servingRegion, capacityClass, verified: false },
+      };
+    }
+
     let envelope = null;
     try {
       envelope = await res.json();
@@ -411,6 +436,7 @@ export async function invokeCqlChatCompletion({
       latencyMs,
       provider: 'cql',
       reasoningEffort: resolvedEffort,
+      provenance: { servingRegion, capacityClass, verified: provenanceVerified },
       ...extracted,
     };
   } catch (err) {
@@ -421,7 +447,7 @@ export async function invokeCqlChatCompletion({
       ok: false,
       status: isTimeout ? 504 : 0,
       latencyMs,
-      provider: useFallback ? 'fallback' : 'cql',
+      provider: 'cql',
       model: targetModel,
       error: isTimeout ? 'CQL_TIMEOUT' : 'CQL_NETWORK_ERROR',
       retryable: true,

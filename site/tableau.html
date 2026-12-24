@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261224-cal1">
+  <link rel="stylesheet" href="/intake.css?v=20261224-byok1">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -155,10 +155,10 @@
             <div class="field"><label for="vault-create-confirm">Confirmer le mot de passe *</label><input id="vault-create-confirm" type="password" autocomplete="new-password" minlength="12"></div>
           </div>
           <div id="vault-create-law25-notice" class="note small">
-            <strong>Avant d’utiliser avec de vrais patients (Loi 25 / LRSSS) :</strong> consultez le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">mandat écrit fournisseur (art. 77)</a>, la fiche <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer">À remplir avant d’utiliser Pharmasoins</a>, l’<a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer">inventaire EFVP fournisseurs</a> et le <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer">guide des incidents</a>.
+            <strong>Avant d’utiliser avec de vrais patients (Loi 25 / LRSSS) :</strong> consultez le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP sans intermédiaire (BYOK &amp; auto-hébergement)</a>, la fiche <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer">À remplir avant d’utiliser Pharmasoins</a>, l’<a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer">inventaire EFVP fournisseurs</a> et le <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer">guide des incidents</a>.
           </div>
           <div class="vault-create-art77-opt">
-            <label class="inline-check small"><input type="checkbox" id="vault-create-art77-accept"> <span id="vault-create-art77-label">Accepter maintenant le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">mandat écrit art. 77 LRSSS / art. 18.3 Loi 25 (v. 2026-12-23-v1)</a> pour les services hébergés facultatifs de pharmasoins.ca (IA CQL Canada via proxy Montréal, lien SMS QR, relais ≤ 24 h). Facultatif — vous pourrez aussi le signer, l’imprimer ou l’enregistrer plus tard dans Paramètres (inutile si vous auto-hébergez).</span></label>
+            <label class="inline-check small"><input type="checkbox" id="vault-create-art77-accept"> <span id="vault-create-art77-label">Consigner maintenant la prise de connaissance du <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP sans intermédiaire (v. 2026-12-24-v2)</a> — aucun mandat art. 77 signé avec pharmasoins.ca ; vos contrats DPA se signent directement avec vos fournisseurs (CQL / Telnyx). Facultatif — vous pourrez aussi le consigner ou l’imprimer plus tard dans Paramètres.</span></label>
             <div id="vault-create-art77-rprp-wrap" class="field" hidden>
               <label for="vault-create-rprp-name">Nom et titre du RPRP / pharmacien signataire *</label>
               <input id="vault-create-rprp-name" type="text" maxlength="160" placeholder="ex. Dre Marie Tremblay, pharmacienne propriétaire (RPRP)">
@@ -176,9 +176,9 @@
             <button type="button" id="vault-recovery-print" class="secondary">Imprimer la fiche de secours</button>
           </div>
           <div id="vault-recovery-art77-box" class="vault-recovery-art77-box" hidden>
-            <p class="small"><strong>Mandat écrit art. 77 enregistré :</strong> conservez dès maintenant une copie signée pour votre dossier d’entreprise (ou imprimez/exportez-le en tout temps dans Paramètres).</p>
+            <p class="small"><strong>Attestation RPRP enregistrée :</strong> conservez dès maintenant une copie pour votre dossier d’entreprise (ou imprimez/exportez-la en tout temps dans Paramètres).</p>
             <div class="actions">
-              <button type="button" id="vault-recovery-art77-print" class="secondary">Imprimer le mandat art. 77 (PDF)</button>
+              <button type="button" id="vault-recovery-art77-print" class="secondary">Imprimer l’attestation RPRP (PDF)</button>
               <button type="button" id="vault-recovery-art77-export" class="secondary">Sauvegarder la preuve (JSON)</button>
             </div>
           </div>
@@ -221,6 +221,7 @@
           <button type="button" class="tab" data-panel="settings" aria-pressed="false">Paramètres</button>
         </nav>
         <div class="topbar-utilities">
+          <span id="workspace-mode-badge" class="workspace-mode-badge is-public" role="status" aria-live="polite">Mode Public · Sans données nominatives</span>
           <button id="toolbox-open" type="button" class="secondary compact-btn">Boîte à outils</button>
           <button id="vault-active-staff-btn" type="button" class="secondary compact-btn" hidden>Utilisateur</button>
           <button id="vault-lock" type="button" class="secondary compact-btn" hidden>Verrouiller</button>
@@ -785,6 +786,12 @@
                       <p class="status" id="eval-message" role="status" aria-live="polite"></p>
 
                       <div class="field pharmacist-clarification-box">
+                        <div id="public-mode-pii-banner" class="public-mode-pii-banner" role="note">
+                          <span id="public-mode-pii-banner-text">Mode référence publique dénominalisée : n’inscrivez aucun nom, NAM, date de naissance ou numéro de téléphone. Pour les dossiers patients réels, configurez vos propres clés (BYOK) dans Paramètres.</span>
+                        </div>
+                        <div id="cql-503-banner" class="cql-503-banner" role="status" aria-live="polite" hidden>
+                          <span id="cql-503-banner-text">Capacité souveraine CQL temporairement indisponible — bascule en mode local. Vos notes restent intactes.</span>
+                        </div>
                         <div class="eval-label-row">
                           <label for="pharmacist-clarification">Précisions cliniques (DSQ, examens)</label>
                           <div class="actions">
@@ -792,6 +799,14 @@
                           </div>
                         </div>
                         <textarea id="pharmacist-clarification" rows="2" maxlength="2000" placeholder="Conditions, médication DSQ, observations cliniques…"></textarea>
+                        <div id="public-pii-guard-box" class="public-pii-guard-box" role="alert" hidden>
+                          <p id="public-pii-guard-text" class="small"></p>
+                          <div class="actions">
+                            <button type="button" id="public-pii-redact-btn" class="primary compact-btn">Rédacter automatiquement et relancer</button>
+                            <button type="button" id="public-pii-override-btn" class="secondary compact-btn">Confirmer faux positif et envoyer</button>
+                            <button type="button" id="public-pii-cancel-btn" class="ghost compact-btn">Annuler</button>
+                          </div>
+                        </div>
                         <span id="pharmacist-dictate-status" class="small muted" role="status" aria-live="polite"></span>
                         <div id="pharm-capture-dropzone" class="capture-dropzone capture-dropzone-slim" tabindex="0">
                           <div class="capture-dropzone-row">
@@ -855,6 +870,17 @@
                       <button type="button" id="new-dossier-validate-btn" class="primary compact-btn" hidden>Valider sans intervention</button>
                       <button type="button" id="intervention-save-btn" class="primary">Enregistrer</button>
                     </div>
+
+                    <details id="local-print-header-details" class="local-print-header-details">
+                      <summary>En-tête patient local pour impression / PDF (mémoire vive seulement — jamais envoyé à l’IA)</summary>
+                      <div class="two-columns local-print-header-grid">
+                        <label class="field"><span>Nom du patient (local)</span><input id="ephemeral-header-name" type="text" autocomplete="off" maxlength="120" placeholder="Ajouté à l’impression seulement"></label>
+                        <label class="field"><span>Date de naissance (local)</span><input id="ephemeral-header-dob" type="text" autocomplete="off" maxlength="20" placeholder="AAAA-MM-JJ"></label>
+                        <label class="field"><span>NAM / RAMQ (local)</span><input id="ephemeral-header-ramq" type="text" autocomplete="off" maxlength="20" placeholder="ABCD 1234 5678"></label>
+                        <label class="field"><span>Cachet / succursale (local)</span><input id="ephemeral-header-stamp" type="text" autocomplete="off" maxlength="120" placeholder="Pharmacie / N° OPQ"></label>
+                      </div>
+                      <p class="hint small">Ces champs demeurent en mémoire vive dans cet onglet seulement et sont effacés à la fermeture ou à la nouvelle consultation. Ils ne sont jamais transmis à l’IA ni au réseau.</p>
+                    </details>
 
                     <div class="actions doc-actions intervention-utility-actions">
                       <button type="button" id="copy-local-btn" class="secondary">Copier la note</button>
@@ -1835,14 +1861,94 @@
                 </div>
               </div>
 
-              <p id="ai-efvp-note" class="hint small ai-efvp-note"><span id="ai-efvp-note-text">Conformité Loi 25 / LRSSS : Pharmasoins n’est pas certifié Loi 25, LRSSS ou PST/TGV. L’inférence gérée CQL Canada s’exécute en Colombie-Britannique (hors Québec) avec ZDR et zéro journalisation sur le proxy Montréal ; chaque pharmacie demeure responsable de son EFVP (art. 17 Loi 25 / art. 78 LRSSS) et de la DPA CQL avant tout usage avec de vrais patients.</span> <a id="ai-efvp-privacy-link" href="/documents.html#confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a> · <a id="ai-efvp-art77-link" href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Mandat art. 77</a></p>
+              <p id="ai-efvp-note" class="hint small ai-efvp-note"><span id="ai-efvp-note-text">Conformité Loi 25 / LRSSS : Pharmasoins est un logiciel libre fourni « tel quel » (AS-IS) et n’est pas certifié Loi 25, LRSSS ou PST/TGV. Le mode public n’accepte aucune donnée nominative ; pour les dossiers patients réels, configurez vos propres clés (BYOK) ci-dessous afin de contracter directement avec Canada Quant Labs Inc. (C.-B., ZDR) ou Telnyx LLC.</span> <a id="ai-efvp-privacy-link" href="/documents.html#confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a> · <a id="ai-efvp-art77-link" href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP (BYOK)</a></p>
               <div id="ai-art77-status-box" class="ai-art77-status-box" hidden>
-                <p id="ai-art77-status-text" class="small">Mandat écrit de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25) : non encore accepté dans cet espace.</p>
+                <p id="ai-art77-status-text" class="small">Attestation RPRP (modèle sans intermédiaire BYOK / auto-hébergé) : non encore consignée dans cet espace.</p>
                 <div class="actions">
-                  <button type="button" id="ai-art77-manage-btn" class="secondary compact-btn">Accepter ou gérer le mandat art. 77</button>
+                  <button type="button" id="ai-art77-manage-btn" class="secondary compact-btn">Consigner ou gérer l’attestation RPRP</button>
                   <button type="button" id="ai-art77-print-shortcut" class="secondary compact-btn" hidden>Imprimer l’attestation signée</button>
                 </div>
               </div>
+
+              <section id="settings-byok-section" class="settings-byok-section" aria-labelledby="settings-byok-title">
+                <div class="settings-byok-head">
+                  <h4 id="settings-byok-title">Connexions Pharmacie (BYOK &amp; Conformité Loi 25 / LRSSS)</h4>
+                  <p id="settings-byok-subtitle" class="hint small">En mode Pharmacie (BYOK), vos clés restent chiffrées localement dans votre dossier/navigateur et les requêtes partent directement vers vos fournisseurs — jamais par api.pharmasoins.ca.</p>
+                </div>
+
+                <details id="byok-cql-card" class="settings-accordion byok-card">
+                  <summary class="settings-accordion-summary">
+                    <span class="settings-accordion-title">IA Souveraine Canada Quant Labs (CQL BYOK)</span>
+                    <span id="byok-cql-summary-badge" class="ai-route-badge is-standby">Mode Public</span>
+                  </summary>
+                  <div class="settings-accordion-body">
+                    <p class="byok-legal-callout small"><strong>Statut légal :</strong> Contrat direct Pharmacie ↔ Canada Quant Labs Inc. (100 % canadienne, C.-B., zéro CLOUD Act sur l’inférence, ZDR 0 jour). Pharmasoins ne voit ni ne transite vos requêtes.</p>
+                    <p class="small byok-links"><strong>Liens utiles :</strong> <a href="https://app.cql.ca" target="_blank" rel="noopener noreferrer">Portail CQL</a> · <a href="https://cql.ca/privacy.html" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a> · <!--email_off--><a href="mailto:privacy@cql.ca">privacy@cql.ca</a><!--/email_off--> / <!--email_off--><a href="mailto:paul@cql.ca">paul@cql.ca</a><!--/email_off--> (pack EFVP/DPA Loi 25 &amp; épinglage C.-B.)</p>
+                    <ol class="small byok-steps">
+                      <li>Créez le compte de votre pharmacie sur <code>app.cql.ca</code> et ajoutez un crédit prépayé en CAD.</li>
+                      <li>Écrivez à <code>privacy@cql.ca</code> pour signer directement l’Addenda Loi 25 / LRSSS art. 77 de CQL et demander l’épinglage matériel C.-B. (<code>sovereign_models</code>, fail-closed 503) sur votre compte.</li>
+                      <li>Générez une clé API dans <code>app.cql.ca</code> et collez-la ci-dessous (stockée localement uniquement).</li>
+                      <li>Cliquez sur <strong>Tester la connexion</strong> et vérifiez les en-têtes <code>CA-BC</code> et <code>cql-hardware</code>.</li>
+                    </ol>
+                    <label class="inline-check small"><input type="checkbox" id="byok-cql-enabled"> <span>Activer le mode Pharmacie direct (BYOK) vers <code>direct.api.cql.ca/v1</code></span></label>
+                    <div class="two-columns">
+                      <label class="field"><span>Clé API CQL (masquée — jamais envoyée à pharmasoins.ca)</span><input id="byok-cql-key" type="password" autocomplete="off" spellcheck="false" placeholder="cql-..."></label>
+                      <label class="field"><span>Point de terminaison CQL</span><input id="byok-cql-endpoint" type="url" autocomplete="off" spellcheck="false" value="https://direct.api.cql.ca/v1" readonly></label>
+                    </div>
+                    <label class="inline-check small"><input type="checkbox" id="byok-cql-custom-endpoint-toggle"> <span>Point de terminaison personnalisé / Auto-hébergé (déverrouiller l’URL)</span></label>
+                    <div class="two-columns">
+                      <label class="field"><span>Sel d’isolation de cache clinique (128 bits aléatoires, opaque)</span><input id="byok-cql-salt" type="text" autocomplete="off" spellcheck="false" readonly placeholder="Généré automatiquement"></label>
+                      <div class="field byok-inline-btn-wrap">
+                        <span class="small muted">Isole le cache KV entre pharmacies sans donnée nominative.</span>
+                        <button type="button" id="byok-cql-salt-regen" class="secondary compact-btn">Régénérer le sel</button>
+                      </div>
+                    </div>
+                    <div class="actions">
+                      <button type="button" id="byok-cql-save-btn" class="primary compact-btn">Enregistrer CQL BYOK</button>
+                      <button type="button" id="byok-cql-test-btn" class="secondary compact-btn">Tester la connexion</button>
+                    </div>
+                    <p id="byok-cql-status" class="status small" role="status" aria-live="polite"></p>
+                  </div>
+                </details>
+
+                <details id="byok-telnyx-card" class="settings-accordion byok-card">
+                  <summary class="settings-accordion-summary">
+                    <span class="settings-accordion-title">Messagerie SMS (Telnyx BYOK — Optionnel)</span>
+                    <span id="byok-telnyx-summary-badge" class="ai-route-badge is-standby">Désactivé</span>
+                  </summary>
+                  <div class="settings-accordion-body">
+                    <p class="byok-legal-callout small"><strong>Statut légal :</strong> Contrat direct Pharmacie ↔ Telnyx LLC. Le DPA de Telnyx est incorporé automatiquement aux conditions d’utilisation. <strong>Note Loi 25 (CLOUD Act) :</strong> Telnyx étant américaine, n’envoyez jamais de diagnostic, médicament ou NAM par SMS — uniquement des liens ou rappels génériques.</p>
+                    <p class="small byok-links"><strong>Conformité &amp; DPA :</strong> <a href="https://telnyx.com/legal/data-processing-addendum" target="_blank" rel="noopener noreferrer">DPA Telnyx</a> · <a href="https://telnyx.com/data-privacy" target="_blank" rel="noopener noreferrer">Confidentialité &amp; localisation Canada</a> · <a href="https://telnyx.com/legal/technical-organizational-security-practices" target="_blank" rel="noopener noreferrer">Mesures de sécurité</a></p>
+                    <ol class="small byok-steps">
+                      <li>Créez le compte de votre pharmacie dans <code>portal.telnyx.com</code> (Mission Control).</li>
+                      <li><strong>Important (avant tout envoi) :</strong> Dans <em>Data Locality</em>, sélectionnez <strong>Canada</strong> pour le stockage au repos des journaux (CDR/MDR) — ce choix est unique lors de la configuration initiale.</li>
+                      <li>Achetez un numéro canadien (<code>+1</code>), associez-le à un <em>Messaging Profile</em> et archivez le DPA Telnyx dans le classeur EFVP de votre RPRP.</li>
+                      <li>Créez une clé API v2 (<code>KEY…</code>) et saisissez la clé + le numéro d’expédition (<code>+1…</code>) ci-dessous (plus un relais local optionnel si vous auto-hébergez).</li>
+                      <li>Envoyez un SMS test vers le téléphone de la pharmacie (aucune donnée patient).</li>
+                    </ol>
+                    <label class="inline-check small"><input type="checkbox" id="byok-telnyx-enabled"> <span>Activer l’envoi direct SMS via notre compte Telnyx (zéro transit pharmasoins.ca)</span></label>
+                    <div class="two-columns">
+                      <label class="field"><span>Clé API Telnyx v2 (KEY…)</span><input id="byok-telnyx-key" type="password" autocomplete="off" spellcheck="false" placeholder="KEY..."></label>
+                      <label class="field"><span>Numéro d’expédition canadien (E.164)</span><input id="byok-telnyx-from" type="tel" autocomplete="off" spellcheck="false" placeholder="+15145550199"></label>
+                      <label class="field"><span>Messaging Profile ID (optionnel)</span><input id="byok-telnyx-profile-id" type="text" autocomplete="off" spellcheck="false" placeholder="Optionnel"></label>
+                      <label class="field"><span>URL de relais personnel (optionnel — jamais pharmasoins.ca)</span><input id="byok-telnyx-relay-url" type="url" autocomplete="off" spellcheck="false" placeholder="Optionnel (ex. https://relais.mapharmacie.ca)"></label>
+                    </div>
+                    <div class="byok-test-sms-row">
+                      <label class="field"><span>Téléphone test de la pharmacie (zéro donnée patient)</span><input id="byok-telnyx-test-dest" type="tel" autocomplete="off" placeholder="+15145550100"></label>
+                      <button type="button" id="byok-telnyx-test-btn" class="secondary compact-btn">Envoyer un SMS test</button>
+                    </div>
+                    <div class="actions">
+                      <button type="button" id="byok-telnyx-save-btn" class="primary compact-btn">Enregistrer Telnyx BYOK</button>
+                    </div>
+                    <p id="byok-telnyx-status" class="status small" role="status" aria-live="polite"></p>
+                  </div>
+                </details>
+
+                <div class="actions byok-clear-row">
+                  <button type="button" id="byok-clear-keys-btn" class="secondary compact-btn">Effacer les clés locales</button>
+                  <p id="byok-global-message" class="small muted" role="status" aria-live="polite"></p>
+                </div>
+              </section>
 
               <div class="actions settings-card-actions">
                 <button type="button" id="ai-test-btn" class="secondary">Tester le moteur</button>
@@ -2146,12 +2252,12 @@
 
                 <details id="vault-art77-mandate-details" class="settings-accordion">
                   <summary class="settings-accordion-summary">
-                    <span class="settings-accordion-title">Mandat écrit de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25)</span>
-                    <span class="settings-accordion-hint">Acceptation électronique 1 clic et attestation imprimable pour les services hébergés</span>
+                    <span class="settings-accordion-title">Guide RPRP et attestation de gouvernance (BYOK &amp; auto-hébergement)</span>
+                    <span class="settings-accordion-hint">Consignation interne et attestation imprimable — aucun mandat art. 77 signé avec pharmasoins.ca</span>
                   </summary>
                   <div class="settings-accordion-body">
-                    <p id="vault-art77-status-summary" class="small muted">Statut : Non accepté dans ce dossier. Facultatif si vous auto-hébergez le logiciel ou travaillez 100 % hors ligne.</p>
-                    <p class="small art77-fingerprint">Contrat canonique : <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Mandat art. 77 — v. <code>2026-12-23-v1</code></a> · Empreinte SHA-256 : <code>ccbc1905914add45c948e6b6d52fed1b9b13703c968837848b0fd9b42a05fbde</code></p>
+                    <p id="vault-art77-status-summary" class="small muted">Statut : Non consigné dans ce dossier. Pharmasoins n’agit pas comme intermédiaire art. 77 ; les ententes DPA se signent directement avec vos fournisseurs (CQL / Telnyx).</p>
+                    <p class="small art77-fingerprint">Document de gouvernance : <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP — v. <code>2026-12-24-v2</code></a> · Empreinte SHA-256 : <code>5f9e5926c6b59b58b11f71ca5d4356daacbf9d338384221c4d5c56af80411d6d</code></p>
                     <div class="two-columns">
                       <label class="field"><span>Nom du RPRP / pharmacien signataire *</span><input id="vault-art77-rprp-name" type="text" maxlength="160" placeholder="ex. Dre Marie Tremblay"></label>
                       <label class="field"><span>Titre / fonction</span><input id="vault-art77-rprp-title" type="text" maxlength="120" value="Pharmacien propriétaire / RPRP"></label>
@@ -2159,17 +2265,17 @@
                       <label class="field"><span>NEQ de la pharmacie (10 chiffres, optionnel)</span><input id="vault-art77-neq" type="text" inputmode="numeric" maxlength="14" placeholder="ex. 1234567890"></label>
                     </div>
                     <fieldset class="field art77-scope-row">
-                      <legend>Services hébergés couverts sur pharmasoins.ca</legend>
-                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-ai" checked> <span>IA souveraine CQL Canada (proxy Montréal <code>ca-montreal-1</code> → <code>direct.api.cql.ca</code>, Colombie-Britannique, ZDR)</span></label>
-                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-sms" checked> <span>Lien SMS QR générique non clinique</span></label>
+                      <legend>Architecture de conformité consignée par la pharmacie</legend>
+                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-ai" checked> <span>IA souveraine CQL BYOK directe (<code>direct.api.cql.ca</code>, Colombie-Britannique, ZDR) ou serveur auto-hébergé</span></label>
+                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-sms" checked> <span>SMS Telnyx BYOK strictement sans PHI (ou copie / code QR local)</span></label>
                       <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-relay" checked> <span>Relais éphémère zéro-connaissance ≤ 24 h / miroir chiffré facultatif</span></label>
                     </fieldset>
-                    <p><label class="inline-check small"><input type="checkbox" id="vault-art77-ack"> <span>Au nom de la pharmacie, je confirme être autorisé(e) à accepter le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">mandat écrit (v. 2026-12-23-v1)</a> pour les services hébergés cochés ci-dessus et comprendre qu’il ne remplace pas l’EFVP (art. 106/78) ni les registres (art. 107/265) de la pharmacie.</span></label></p>
+                    <p><label class="inline-check small"><input type="checkbox" id="vault-art77-ack"> <span>Au nom de la pharmacie, je confirme avoir pris connaissance du <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP sans intermédiaire (v. 2026-12-24-v2)</a> et comprendre que la pharmacie contracte directement avec ses fournisseurs (CQL / Telnyx) et assume son EFVP (art. 106/78) et ses registres (art. 107/265).</span></label></p>
                     <div class="actions">
-                      <button type="button" id="vault-art77-accept-btn" class="primary compact-btn">Accepter et signer électroniquement</button>
+                      <button type="button" id="vault-art77-accept-btn" class="primary compact-btn">Consigner l’attestation interne</button>
                       <button type="button" id="vault-art77-print-btn" class="secondary compact-btn" hidden>Imprimer l’attestation (PDF)</button>
                       <button type="button" id="vault-art77-export-json" class="secondary compact-btn" hidden>Exporter preuve (JSON)</button>
-                      <button type="button" id="vault-art77-revoke-btn" class="ghost compact-btn" hidden>Révoquer le mandat</button>
+                      <button type="button" id="vault-art77-revoke-btn" class="ghost compact-btn" hidden>Révoquer l’attestation</button>
                     </div>
                     <p id="vault-art77-message" class="status small" role="status" aria-live="polite"></p>
                     <div id="vault-adoption-checklist-box" class="vault-checklist-box">
@@ -2586,6 +2692,13 @@
         <button type="button" id="direct-link-send-btn" class="primary">Envoyer par SMS</button>
       </div>
       <p id="direct-link-hint" class="small muted">Aucun renseignement clinique n’est inclus.</p>
+      <div id="direct-link-sms-fallback" class="direct-link-sms-fallback" hidden>
+        <p class="small muted">SMS hébergé désactivé sur l’instance publique : configurez votre propre clé <strong>Telnyx BYOK</strong> dans <strong>Paramètres</strong>, ou copiez / ouvrez le message localement (zéro transit serveur).</p>
+        <div class="actions">
+          <button type="button" id="direct-link-copy-sms-btn" class="secondary compact-btn">Copier le texte SMS</button>
+          <a id="direct-link-sms-uri" class="button secondary compact-btn" href="#">Ouvrir dans l’app SMS</a>
+        </div>
+      </div>
       <p id="direct-link-status" class="status small" role="status" aria-live="polite"></p>
     </section>
     <p class="small muted qr-direct-link-row">Lien direct : <a id="patient-qr-link" class="handoff-link" target="_blank" rel="noopener noreferrer"></a></p>
@@ -3184,7 +3297,7 @@
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261224-cal1"></script>
-  <script type="module" src="/site-lang.js?v=20261224-cal1"></script>
+  <script type="module" src="/tableau.js?v=20261224-byok1"></script>
+  <script type="module" src="/site-lang.js?v=20261224-byok1"></script>
 </body>
 </html>

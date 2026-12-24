@@ -80,8 +80,13 @@ async function hasLiveAuthGate(env, request) {
   return hasValidInboxSession(env, request);
 }
 
+function isSelfHostedMode(env) {
+  return String(env?.SELF_HOSTED_MODE ?? '').trim().toLowerCase() === 'true';
+}
+
 // Non-secret diagnostics so the dashboard can say why a channel is disabled instead of guessing.
 function smsConfigReason(env) {
+  if (!isSelfHostedMode(env)) return 'self-hosted-only';
   const keyOk = typeof env?.TELNYX_API_KEY === 'string' && env.TELNYX_API_KEY.trim().length >= 10;
   if (!keyOk) return 'missing-api-key';
   const fromOk = typeof env?.TELNYX_FROM === 'string' && env.TELNYX_FROM.trim().length > 0;
@@ -214,7 +219,7 @@ export const onRequest = async (context) => {
     const simulatedFallback = env?.CONSULTATION_PHARMACY_MODE === 'isolated-fixtures';
     const liveAllowed = loopback || await hasLiveAuthGate(env, request);
     const emailReady = Boolean(emailConfigured(env) && emailFrom(env));
-    const smsReady = Boolean(smsConfigured(env));
+    const smsReady = isSelfHostedMode(env) && Boolean(smsConfigured(env));
     const emailMode = emailReady
       ? (liveAllowed ? 'live' : 'auth-required')
       : (simulatedFallback ? 'simulated' : 'unavailable');
@@ -302,8 +307,12 @@ export const onRequest = async (context) => {
     return apiJson(400, { ok: false, code: 'url-invalid' });
   }
 
+  if (channel === 'sms' && !isSelfHostedMode(env) && env?.CONSULTATION_PHARMACY_MODE !== 'isolated-fixtures') {
+    return apiJson(503, { ok: false, code: 'sms-unavailable', reason: 'self-hosted-only' });
+  }
+
   const channelLiveConfigured = channel === 'sms'
-    ? Boolean(smsConfigured(env))
+    ? (isSelfHostedMode(env) && Boolean(smsConfigured(env)))
     : Boolean(emailConfigured(env) && emailFrom(env));
   if (!channelLiveConfigured && env?.CONSULTATION_PHARMACY_MODE !== 'isolated-fixtures') {
     return apiJson(503, { ok: false, code: channel === 'sms' ? 'sms-unavailable' : 'email-unavailable' });

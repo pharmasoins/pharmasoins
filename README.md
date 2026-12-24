@@ -8,6 +8,16 @@ Licence : **GNU GPLv3** (`GPL-3.0-or-later`) — Copyright © 2026 Pharmasoins /
 
 ---
 
+## Architecture sans intermédiaire (3 paliers de déploiement)
+
+Pharmasoins est un logiciel libre (**GNU GPLv3**) fourni « tel quel » (*AS-IS*, sans garantie) : le mainteneur de `pharmasoins.ca` n’héberge ni ne fait transiter de dossiers patients de pharmacies partenaires. Détails complets : [`SELF-HOSTING.md`](SELF-HOSTING.md).
+
+1. **Mode 1 — Référence publique (`pharmasoins.ca`, par défaut)** : requêtes cliniques dénominalisées uniquement (pare-feu client PII bloquant NAM, téléphone, courriel, code postal, nom, date complète). SMS hébergés partagés désactivés (`SELF_HOSTED_MODE=false`).
+2. **Mode 2 — Interface hébergée + BYOK direct (recommandé en pharmacie)** : le navigateur communique directement avec les comptes propres à la pharmacie (`https://direct.api.cql.ca/v1` pour l’IA souveraine CQL C.-B. et `https://api.telnyx.com/v2/messages` ou relais personnel pour les SMS génériques sans PHI), sous contrats directs à deux parties (`Pharmacie ↔ CQL`, `Pharmacie ↔ Telnyx`).
+3. **Mode 3 — Auto-hébergement complet (LAN / Docker / VPS)** : serveur local `scripts/pharmacy-vault-server.mjs`, relais SMS `SELF_HOSTED_MODE=true` (ou [`docs/telnyx-byok-relay/`](docs/telnyx-byok-relay/README.md)) et IA locale (Ollama/vLLM/llama.cpp) ou souveraine.
+
+---
+
 ## Principes de confidentialité (Loi 25 · « local-first »)
 
 1. **Aucun compte web central, aucun stockage patient en clair chez Pharmasoins :**

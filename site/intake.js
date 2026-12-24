@@ -19,6 +19,7 @@ import { bindHandoff, closedHandoff, drawHandoff, handoffFetch } from '/consulta
 import { clearDraft, readContact, readDraft, saveDraft, saveLocalHandoff } from '/consultation-local.js';
 import { followupCopy, followupDate, statusLabel } from '/consultation-followup-copy.js';
 import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout } from '/relay/v1/ai-endpoint.js';
+import { redactPublicModePii } from '/relay/v1/pii-guard.js';
 
 const $ = (id) => document.getElementById(id);
 const PUBLIC_OPERATIONS = new Set(['intake.verifyKey', 'intake.create', 'intake.load', 'intake.save', 'intake.submit', 'intake.slots', 'tracking.status']);
@@ -3174,10 +3175,11 @@ async function loadAdaptiveQuestionsForStage1({ force = false } = {}) {
   if ($('ai-questions-status')) $('ai-questions-status').textContent = staticText('aiLoading');
   renderAiQuestionsSkeleton();
 
-  const scrubbedMotif = stripIdentifiersForInference({
+  const rawScrubbedMotif = stripIdentifiersForInference({
     identity: state.privateAnswers,
     motif,
   })?.sanitizedPayload?.motif ?? scrubOutboundText(motif).scrubbedText;
+  const scrubbedMotif = redactPublicModePii(rawScrubbedMotif);
   const res = await fetchAiQuestionsPayload({ locale, category, motif: scrubbedMotif }, { timeoutMs: 14_000 });
   if (seq !== state.aiQuestionsSeq) return;
   state.aiQuestionsLoading = false;

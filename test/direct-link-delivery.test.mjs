@@ -383,7 +383,7 @@ test('functions/api/direct-link GET and POST enforce security, URL allowlist, an
   assert.deepEqual(unavailJson, {
     ok: true,
     email: { ready: false, mode: 'unavailable', reason: 'missing-configuration' },
-    sms: { ready: false, mode: 'unavailable', reason: 'missing-api-key' },
+    sms: { ready: false, mode: 'unavailable', reason: 'self-hosted-only' },
   });
   assert.doesNotMatch(JSON.stringify(unavailJson), /telnyx|resend/i);
 
@@ -402,6 +402,7 @@ test('functions/api/direct-link GET and POST enforce security, URL allowlist, an
   const getLiveUnauth = await onDirectLink({
     request: new Request('https://pharmasoins.ca/api/direct-link', { method: 'GET' }),
     env: {
+      SELF_HOSTED_MODE: 'true',
       RESEND_API_KEY: 're_test_key_12345',
       TELNYX_API_KEY: 'KEY018F_FAKE_TELNYX_KEY_123456',
       TELNYX_FROM: '+15145550100',
@@ -416,6 +417,7 @@ test('functions/api/direct-link GET and POST enforce security, URL allowlist, an
   assert.doesNotMatch(JSON.stringify(liveUnauthJson), /telnyx|resend/i);
 
   const liveEnvWithGate = {
+    SELF_HOSTED_MODE: 'true',
     RESEND_API_KEY: 're_test_key_12345',
     TELNYX_API_KEY: 'KEY018F_FAKE_TELNYX_KEY_123456',
     TELNYX_FROM: '+15145550100',
@@ -798,6 +800,7 @@ test('pharmacy-vault-server mounts /api/direct-link GET and POST over HTTP', asy
 
 test('onDirectLink returns 502 with sanitized error code when live Resend or Telnyx upstream fails', async () => {
   const env = {
+    SELF_HOSTED_MODE: 'true',
     RESEND_API_KEY: 're_test_key_12345',
     TELNYX_API_KEY: 'KEY018F_FAKE_TELNYX_KEY_123456',
     TELNYX_FROM: '+15145550100',
@@ -1056,6 +1059,7 @@ test('sendDirectLinkSms auto-resolves and caches profile sender when TELNYX_FROM
     };
 
     const env = {
+      SELF_HOSTED_MODE: 'true',
       TELNYX_API_KEY: 'KEY018F_CACHE_TEST_123456',
       TELNYX_MESSAGING_PROFILE_ID: 'prof-pool-off',
     };

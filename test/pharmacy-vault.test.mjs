@@ -4124,7 +4124,7 @@ test('4A: PharmacyVault preserves uncapped >1200 auditLog entries across snapsho
 test('Art. 77 clickwrap supplier mandate validates inputs, logs audit trail, persists across unlock/backup, and supports revocation', async () => {
   const actualHash = crypto.createHash('sha256').update(ART77_MANDATE_CANONICAL_TEXT, 'utf8').digest('hex');
   assert.equal(ART77_MANDATE_SHA256, actualHash);
-  assert.equal(ART77_MANDATE_VERSION, '2026-12-23-v1');
+  assert.equal(ART77_MANDATE_VERSION, '2026-12-24-v2');
 
   const store = createSharedMemoryStore();
   const adapter = new MemoryVaultAdapter(store, 'Art77Test');

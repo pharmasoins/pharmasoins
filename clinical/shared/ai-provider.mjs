@@ -64,7 +64,6 @@ const CQL_PRIVACY_SUMMARY_FR = 'Proxy Québec (Montréal, ca-montreal-1, DNS-Onl
 const MODEL_LABELS = Object.freeze({
   'Digby-Dart-1': 'Digby-Dart-1 (CQL Canada · ZDR)',
   'DeepSeek-V4.1-Flash-1214': 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)',
-  'Muse-Glimmer-1.5-30B': 'Muse-Glimmer-1.5-30B (CQL Canada · ZDR)',
 });
 
 export const AI_PROVIDERS = Object.freeze({

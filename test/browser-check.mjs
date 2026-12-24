@@ -14,6 +14,8 @@ const SHARED = {
   '/relay/v1/privacy-pipeline.js': '../clinical/shared/privacy-pipeline.mjs',
   '/relay/v1/clinical-metrics.js': '../clinical/shared/clinical-metrics.mjs',
   '/relay/v1/ai-endpoint.js': '../clinical/shared/ai-endpoint.mjs',
+  '/relay/v1/pii-guard.js': '../clinical/shared/pii-guard.mjs',
+  '/relay/v1/byok-client.js': '../clinical/shared/byok-client.mjs',
 };
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',

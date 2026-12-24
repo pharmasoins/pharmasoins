@@ -12376,3 +12376,195 @@ button.cal-day-add-slot:hover {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* ---- Two-Mode Zero-Intermediary Architecture (Public Mode Guard + Direct BYOK) ---- */
+.workspace-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 28px;
+  padding: 0.16rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--ps-border-ui);
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.workspace-mode-badge.is-public {
+  background: var(--ps-warn-bg);
+  color: var(--ps-warn);
+  border-color: var(--ps-warn);
+}
+.workspace-mode-badge.is-byok {
+  background: var(--ps-teal-050);
+  color: var(--ps-teal-ink);
+  border-color: var(--ps-teal-600);
+}
+.workspace-mode-badge.is-self-hosted {
+  background: var(--ps-blue-050);
+  color: var(--ps-blue-700);
+  border-color: var(--ps-blue-600);
+}
+.workspace-mode-badge.is-offline {
+  background: var(--ps-canvas);
+  color: var(--ps-muted);
+  border-color: var(--ps-border-ui);
+}
+.public-mode-pii-banner {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 9px;
+  border: 1px solid var(--ps-warn);
+  background: var(--ps-warn-bg);
+  color: var(--ps-warn);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.public-mode-pii-banner[hidden] {
+  display: none;
+}
+.cql-503-banner {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 9px;
+  border: 1px solid var(--ps-blue-600);
+  background: var(--ps-blue-050);
+  color: var(--ps-blue-700);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.cql-503-banner[hidden] {
+  display: none;
+}
+.public-pii-guard-box {
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--ps-danger);
+  background: var(--ps-danger-bg);
+  color: var(--ps-danger);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.public-pii-guard-box[hidden] {
+  display: none;
+}
+.public-pii-guard-box p {
+  margin: 0;
+  color: var(--ps-ink);
+}
+.local-print-header-details {
+  margin: 0.55rem 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--ps-border-ui);
+  border-radius: 10px;
+  background: var(--ps-canvas);
+}
+.local-print-header-details > summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ps-ink);
+}
+.local-print-header-grid {
+  margin-top: 0.6rem;
+  gap: 0.55rem;
+}
+.settings-byok-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.9rem 0;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--ps-border-ui);
+  border-radius: 12px;
+  background: var(--ps-canvas);
+}
+.settings-byok-head h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ps-ink);
+}
+.settings-byok-head p {
+  margin: 0.25rem 0 0;
+}
+.byok-card .settings-accordion-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.byok-legal-callout {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border-left: 3px solid var(--ps-teal-600);
+  background: var(--ps-teal-050);
+  color: var(--ps-ink);
+}
+.byok-links {
+  margin: 0;
+  color: var(--ps-body);
+}
+.byok-links a {
+  color: var(--ps-blue-700);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.byok-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--ps-body);
+}
+.byok-inline-btn-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+.byok-test-sms-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+.byok-test-sms-row .field {
+  flex: 1 1 14rem;
+}
+.byok-clear-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.15rem;
+}
+.byok-clear-row p {
+  margin: 0;
+}
+.direct-link-sms-fallback {
+  margin: 0.45rem 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 9px;
+  border: 1px solid var(--ps-border-ui);
+  background: var(--ps-canvas);
+}
+.direct-link-sms-fallback[hidden] {
+  display: none;
+}
+.direct-link-sms-fallback p {
+  margin: 0 0 0.45rem;
+}
+:root[data-theme="dark"] .byok-links a {
+  color: #93c5fd;
+}
+:root[data-theme="dark"] .workspace-mode-badge.is-self-hosted,
+:root[data-theme="dark"] .cql-503-banner {
+  color: #bfdbfe;
+}

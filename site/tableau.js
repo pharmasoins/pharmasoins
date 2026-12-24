@@ -10,6 +10,23 @@ import { ageToFiveYearBand, scrubOutboundText, stripIdentifiersForInference } fr
 import { callSelfHostedOpenAi, classifyEndpointUrl, clearSelfHostedApiKey, clearSelfHostedConfig, normalizeBaseUrl, readSelfHostedConfig, saveSelfHostedConfig, testSelfHostedConnection } from '/relay/v1/self-hosted-openai-provider.js';
 import { isUsageTelemetryEnabled, isUsageTelemetryOptOut, queueUsageEvent, setUsageTelemetryOptOut } from '/usage-beacon.js?v=20261215-u1';
 import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout } from '/relay/v1/ai-endpoint.js';
+import { formatPublicModePiiSummary, redactPublicModePii, scanPublicModePii } from '/relay/v1/pii-guard.js';
+import {
+  BYOK_SECRETS_SESSION_KEY,
+  CQL_BYOK_DEFAULT_ENDPOINT,
+  CQL_BYOK_PINNED_MODELS,
+  buildZeroPhiSmsText,
+  callCqlByok,
+  classifyByokEndpoint,
+  clearBrowserByokKeys,
+  generateClinicCacheSalt,
+  normalizeByokConfig,
+  readBrowserByokConfig,
+  saveBrowserByokConfig,
+  sendTelnyxByokSms,
+  testCqlByokConnection,
+  validateTelnyxRelayUrl,
+} from '/relay/v1/byok-client.js';
 
 const $ = (id) => document.getElementById(id);
 function parsePendingClaim() {
@@ -197,6 +214,233 @@ function normalizeEndpointUrl(rawUrl) {
 
 function classifyEndpointTier(baseUrl) {
   return typeof classifyEndpointUrl === 'function' ? classifyEndpointUrl(baseUrl) : 'blocked';
+}
+
+// Ephemeral in-memory print/export patient header (never persisted, never sent to AI or network).
+const ephemeralPrintHeader = { name: '', dob: '', ramq: '', stamp: '' };
+let pendingPiiGuardAction = null;
+let publicPiiOverrideOnce = false;
+
+function resetEphemeralPrintHeader() {
+  ephemeralPrintHeader.name = '';
+  ephemeralPrintHeader.dob = '';
+  ephemeralPrintHeader.ramq = '';
+  ephemeralPrintHeader.stamp = '';
+  for (const id of ['ephemeral-header-name', 'ephemeral-header-dob', 'ephemeral-header-ramq', 'ephemeral-header-stamp']) {
+    if ($(id)) $(id).value = '';
+  }
+}
+
+function getByokState() {
+  if (activeVault && !activeVault.locked && typeof activeVault.getByokConfig === 'function') {
+    const v = activeVault.getByokConfig();
+    if (v?.cqlApiKey || v?.telnyxApiKey || v?.cqlEnabled || v?.telnyxEnabled || v?.cqlClinicCacheSalt) {
+      return normalizeByokConfig(v);
+    }
+  }
+  return readBrowserByokConfig(safeStorage('localStorage'), safeStorage('sessionStorage'));
+}
+
+function getActiveCqlByokConfig() {
+  const mode = readAiProviderConfig().mode;
+  if (mode === AI_MODE_DISABLED || mode === AI_MODE_SELF_HOSTED) return null;
+  const byok = getByokState();
+  if (!byok.cqlEnabled || !byok.cqlApiKey) return null;
+  return byok;
+}
+
+function getActiveTelnyxByokConfig() {
+  const byok = getByokState();
+  if (!byok.telnyxEnabled || !byok.telnyxApiKey || !byok.telnyxFromNumber) return null;
+  return byok;
+}
+
+function syncWorkspaceModeBadge() {
+  const en = isDashEn();
+  const mode = readAiProviderConfig().mode;
+  const cqlByok = getActiveCqlByokConfig();
+  const badge = $('workspace-mode-badge');
+  const publicBanner = $('public-mode-pii-banner');
+  let state = 'public';
+  let label = en ? 'Public Mode · De-identified only' : 'Mode Public · Sans données nominatives';
+  if (mode === AI_MODE_DISABLED) {
+    state = 'offline';
+    label = en ? 'Offline Mode · Local protocols' : 'Mode Hors ligne · Protocoles locaux';
+  } else if (mode === AI_MODE_SELF_HOSTED) {
+    state = 'self-hosted';
+    label = en ? 'Self-hosted Mode · Local server' : 'Mode Auto-hébergé · Serveur local';
+  } else if (cqlByok) {
+    state = 'byok';
+    label = en ? 'Pharmacy Mode (BYOK) · Direct CQL CA-BC' : 'Mode Pharmacie (BYOK) · Direct CQL CA-BC';
+  }
+  if (badge) {
+    badge.textContent = label;
+    badge.className = `workspace-mode-badge is-${state}`;
+    badge.dataset.workspaceMode = state;
+  }
+  if (publicBanner) {
+    publicBanner.hidden = state !== 'public';
+  }
+}
+
+function hideCql503Banner() {
+  if ($('cql-503-banner')) $('cql-503-banner').hidden = true;
+}
+
+function showCql503Banner(message = '') {
+  const banner = $('cql-503-banner');
+  if (!banner) return;
+  if ($('cql-503-banner-text')) {
+    $('cql-503-banner-text').textContent = message
+      || 'Capacité souveraine CQL temporairement indisponible — bascule en mode local. Vos notes restent intactes.';
+  }
+  banner.hidden = false;
+}
+
+function hidePublicPiiGuardBox() {
+  pendingPiiGuardAction = null;
+  if ($('public-pii-guard-box')) $('public-pii-guard-box').hidden = true;
+  if ($('public-pii-guard-text')) $('public-pii-guard-text').textContent = '';
+}
+
+function checkPublicModePiiGuard(payload, { onRetry = null, onRedact = null, quiet = false } = {}) {
+  if (getActiveCqlByokConfig() || getActiveSelfHostedConfig() || isAiDisabled()) {
+    return { allowed: true, blocked: false };
+  }
+  if (publicPiiOverrideOnce) {
+    publicPiiOverrideOnce = false;
+    hidePublicPiiGuardBox();
+    return { allowed: true, blocked: false, overridden: true };
+  }
+  const scan = scanPublicModePii(payload);
+  if (!scan.blocked) {
+    hidePublicPiiGuardBox();
+    return { allowed: true, blocked: false };
+  }
+  const msg = formatPublicModePiiSummary(scan, dashLang());
+  if (!quiet) {
+    pendingPiiGuardAction = { onRetry, onRedact };
+    if ($('public-pii-guard-text')) $('public-pii-guard-text').textContent = msg;
+    if ($('public-pii-guard-box')) $('public-pii-guard-box').hidden = false;
+  }
+  lastAiFailureMessage = msg;
+  return { allowed: false, blocked: true, scan, message: msg };
+}
+
+function cqlByokAiMeta(model, provenance = null) {
+  return {
+    provider: 'cql-byok',
+    providerLabel: 'CQL Canada direct (BYOK · navigateur → direct.api.cql.ca)',
+    model,
+    modelDisplay: `${model} (CQL BYOK · ${provenance?.region || 'CA-BC'})`,
+    region: provenance?.region || 'CA-BC',
+    capacityClass: provenance?.capacityClass || 'cql-hardware',
+    stateless: true,
+    noTraining: true,
+    zdrGuaranteed: true,
+    browserDirect: true,
+    cacheIsolated: true,
+  };
+}
+
+async function runCqlByokJson(task, payload, { signal, maxTokens = 4096 } = {}) {
+  const byok = getActiveCqlByokConfig();
+  if (!byok) {
+    return { ok: false, error: 'CQL_BYOK_NOT_ACTIVE', message: 'Mode CQL BYOK inactif.' };
+  }
+  const reasoningPref = getAiReasoning();
+  const useDeep = reasoningPref === 'high';
+  const model = useDeep ? CQL_BYOK_PINNED_MODELS[1] : CQL_BYOK_PINNED_MODELS[0];
+  const reasoningEffort = useDeep ? 'low' : (reasoningPref === 'low' ? 'off' : 'low');
+  const result = await callCqlByok({
+    config: byok,
+    systemInstruction: buildSelfHostedSystemInstruction(task),
+    promptText: JSON.stringify(payload ?? {}),
+    model,
+    reasoningEffort,
+    temperature: 0.1,
+    maxTokens,
+    jsonMode: true,
+    ...(signal ? { signal } : {}),
+  });
+  if (result.sovereignUnavailable) {
+    showCql503Banner(result.message);
+  } else if (result.ok) {
+    hideCql503Banner();
+  }
+  if (!result.ok) {
+    return {
+      ok: false,
+      status: result.status ?? 0,
+      error: result.error || 'cql-byok-unavailable',
+      sovereignUnavailable: result.sovereignUnavailable === true,
+      message: result.message || 'Appel direct CQL BYOK indisponible.',
+    };
+  }
+  const data = result.data && typeof result.data === 'object' && !Array.isArray(result.data) ? result.data : {};
+  return {
+    ok: true,
+    source: 'cql-byok',
+    model: result.model || model,
+    aiMeta: cqlByokAiMeta(result.model || model, result.provenance),
+    data,
+    text: typeof data.text === 'string' ? data.text : '',
+  };
+}
+
+function syncByokSettingsUi() {
+  const en = isDashEn();
+  const byok = getByokState();
+  if ($('byok-cql-enabled')) $('byok-cql-enabled').checked = byok.cqlEnabled;
+  if ($('byok-cql-key') && document.activeElement !== $('byok-cql-key')) $('byok-cql-key').value = byok.cqlApiKey;
+  if ($('byok-cql-custom-endpoint-toggle')) $('byok-cql-custom-endpoint-toggle').checked = byok.cqlCustomEndpointEnabled;
+  const epInput = $('byok-cql-endpoint');
+  if (epInput) {
+    epInput.readOnly = !byok.cqlCustomEndpointEnabled;
+    if (document.activeElement !== epInput) {
+      epInput.value = byok.cqlCustomEndpointEnabled ? byok.cqlEndpoint : CQL_BYOK_DEFAULT_ENDPOINT;
+    }
+  }
+  if ($('byok-cql-salt')) {
+    if (!byok.cqlClinicCacheSalt) byok.cqlClinicCacheSalt = generateClinicCacheSalt();
+    $('byok-cql-salt').value = byok.cqlClinicCacheSalt;
+  }
+  const cqlBadge = $('byok-cql-summary-badge');
+  if (cqlBadge) {
+    const active = Boolean(byok.cqlEnabled && byok.cqlApiKey);
+    cqlBadge.textContent = active
+      ? (en ? 'Active · BYOK' : 'Actif · BYOK')
+      : (en ? 'Public Mode' : 'Mode Public');
+    cqlBadge.className = `ai-route-badge ${active ? 'is-active' : 'is-standby'}`;
+  }
+
+  if ($('byok-telnyx-enabled')) $('byok-telnyx-enabled').checked = byok.telnyxEnabled;
+  if ($('byok-telnyx-key') && document.activeElement !== $('byok-telnyx-key')) $('byok-telnyx-key').value = byok.telnyxApiKey;
+  if ($('byok-telnyx-from') && document.activeElement !== $('byok-telnyx-from')) $('byok-telnyx-from').value = byok.telnyxFromNumber;
+  if ($('byok-telnyx-profile-id') && document.activeElement !== $('byok-telnyx-profile-id')) $('byok-telnyx-profile-id').value = byok.telnyxMessagingProfileId;
+  if ($('byok-telnyx-relay-url') && document.activeElement !== $('byok-telnyx-relay-url')) $('byok-telnyx-relay-url').value = byok.telnyxRelayUrl;
+  const telBadge = $('byok-telnyx-summary-badge');
+  if (telBadge) {
+    const active = Boolean(byok.telnyxEnabled && byok.telnyxApiKey && byok.telnyxFromNumber);
+    telBadge.textContent = active
+      ? (en ? 'Active · BYOK' : 'Actif · BYOK')
+      : (en ? 'Disabled' : 'Désactivé');
+    telBadge.className = `ai-route-badge ${active ? 'is-active' : 'is-standby'}`;
+  }
+  syncWorkspaceModeBadge();
+}
+
+async function persistByokPatch(patch) {
+  const current = getByokState();
+  const merged = normalizeByokConfig({ ...current, ...patch });
+  if (!merged.cqlClinicCacheSalt) merged.cqlClinicCacheSalt = generateClinicCacheSalt();
+  if (activeVault && !activeVault.locked && typeof activeVault.setByokConfig === 'function') {
+    await activeVault.setByokConfig(merged);
+  }
+  saveBrowserByokConfig(merged, safeStorage('localStorage'), safeStorage('sessionStorage'));
+  syncByokSettingsUi();
+  updateDirectLinkUi();
+  return merged;
 }
 
 function getAiReasoning() {
@@ -422,7 +666,7 @@ async function runSelfHostedAiJson(task, payload, { signal, maxTokens = 3072 } =
   const model = result.model || config.model;
   return {
     ok: true,
-    source: AI_MODE_SELF_HOSTED,
+    source: result?.source || AI_MODE_SELF_HOSTED,
     model,
     aiMeta: selfHostedAiMeta(model),
     data,
@@ -526,7 +770,7 @@ function normalizeSelfHostedReply(result, caseObj = null) {
     planRapide: [],
     patientSummaryRequiresPharmacistReview: true,
     ok: true,
-    source: AI_MODE_SELF_HOSTED,
+    source: result?.source || AI_MODE_SELF_HOSTED,
     model,
     text: textValue,
     aiMeta: result?.aiMeta ?? selfHostedAiMeta(model),
@@ -738,6 +982,7 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
         : 'Une minimisation en 2 couches s’exécute avant chaque envoi : les identifiants locaux restent sur l’appareil, l’âge est converti en bande de 5 ans et un pare-feu de sortie filtre les requêtes — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.';
     }
   }
+  syncByokSettingsUi();
   syncAiPrivacyPills({ selfHosted: isSelfHosted, disabled: isDisabled });
   syncCapturePrivacyUi();
   if (poolEl) {
@@ -4897,6 +5142,22 @@ async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { sig
     lastAiFailureMessage = result.message || '';
     return { ok: false, error: result.error || 'self-hosted-unavailable', message: result.message || '' };
   }
+  const cqlByok = getActiveCqlByokConfig();
+  if (cqlByok) {
+    const result = await runCqlByokJson(mode === 'followup' ? 'followup' : 'assist', {
+      mode,
+      case: base ?? {},
+      metrics: metricsFor(caseObj),
+      ...safeExtra,
+    }, { signal, maxTokens: mode === 'followup' ? 1536 : 3072 });
+    if (result.ok) return normalizeSelfHostedReply(result, caseObj);
+    lastAiFailureMessage = result.message || '';
+    return { ok: false, error: result.error || 'cql-byok-unavailable', message: result.message || '' };
+  }
+  const piiCheck = checkPublicModePiiGuard({ clar, base, safeExtra });
+  if (!piiCheck.allowed) {
+    return { ok: false, error: 'pii-blocked', message: piiCheck.message };
+  }
   if (!activeVault && selected) {
     const reply = await handoffFetch('pharmacy-ai-assist', {
       id: selected,
@@ -6214,14 +6475,25 @@ async function requestQuickAiFollowUpPlan(noteText) {
     }
     lastAiFailureMessage = result.message || '';
   }
+  const cqlByok = !selfHosted ? getActiveCqlByokConfig() : null;
+  if (cqlByok) {
+    const result = await runCqlByokJson('followup', { mode: 'followup', naturalRequest: noteText }, { maxTokens: 1536 });
+    if (result.ok) {
+      const items = normalizeFollowUpAiItems(normalizeSelfHostedReply(result, selectedCase));
+      return items.length ? items : localFollowUpPlanFromText(noteText);
+    }
+    lastAiFailureMessage = result.message || '';
+    return localFollowUpPlanFromText(noteText);
+  }
   let reply = null;
-  if (!selfHosted && typeof fetch === 'function') {
+  if (!selfHosted && !cqlByok && typeof fetch === 'function') {
+    const piiSafeNote = redactPublicModePii(noteText);
     try {
       const resp = await fetchAiWithTimeout('/api/ai/assist', {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...getAiReasoningHeaders() },
         cache: 'no-store',
-        body: JSON.stringify({ mode: 'followup', naturalRequest: noteText }),
+        body: JSON.stringify({ mode: 'followup', naturalRequest: piiSafeNote }),
       }, { timeoutMs: AI_CLIENT_TIMEOUT_MS });
       if (resp.ok) reply = await resp.json();
     } catch { /* offline fallback below */ }
@@ -6614,6 +6886,25 @@ async function fetchCaseTranslation(payload, signal = activeCaseAbortController?
       clinicalTexts: data.translatedTexts,
     }, payload);
   }
+  const cqlByok = getActiveCqlByokConfig();
+  if (cqlByok) {
+    const result = await runCqlByokJson('translate', payload ?? {}, { signal, maxTokens: 2048 });
+    if (!result.ok) {
+      lastAiFailureMessage = result.message || '';
+      return null;
+    }
+    const data = result.data && typeof result.data === 'object' ? result.data : {};
+    return normalizeCaseTranslation({
+      sourceLocale: payload?.sourceLocale,
+      targetLocale: payload?.targetLocale,
+      motif: typeof data.translatedMotif === 'string' ? data.translatedMotif : '',
+      subjectiveSummary: typeof data.subjectiveSummary === 'string' ? data.subjectiveSummary : '',
+      dynamicQa: data.translatedDynamicQa,
+      clinicalTexts: data.translatedTexts,
+    }, payload);
+  }
+  const piiCheck = checkPublicModePiiGuard(payload, { quiet: true });
+  if (!piiCheck.allowed) return null;
   let response = null;
   const reasoningHeaders = getAiReasoningHeaders();
   try {
@@ -7166,7 +7457,11 @@ async function openCase(id, { preserveScroll = false } = {}) {
     selectedCase = null;
     selectedCaseDefinition = null;
   }
-  if (!keepView) resetCaseAiAndTransientUi({ clearCaptures: switchingCase });
+  if (!keepView) {
+    resetEphemeralPrintHeader();
+    hidePublicPiiGuardBox();
+    resetCaseAiAndTransientUi({ clearCaptures: switchingCase });
+  }
   activeCaseAbortController = typeof globalThis.AbortController === 'function'
     ? new globalThis.AbortController()
     : null;
@@ -7756,9 +8051,32 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
     ...(images.length ? { images, imagesDeidentifiedConfirmed: true } : {}),
   };
   const basePayload = buildZeroPiiCasePayloadForAi(targetCase, clarification, tr);
+  const cqlByok = !selfHosted ? getActiveCqlByokConfig() : null;
+  if (!selfHosted && !cqlByok) {
+    const piiCheck = checkPublicModePiiGuard({ clarification, basePayload }, {
+      onRetry: () => { void requestAiAnalysisForSelected({ caseId, openSeq, translated: tr, force: true, isReanalyze }); },
+      onRedact: () => {
+        const clarEl = $('pharmacist-clarification');
+        if (clarEl && clarEl.value) clarEl.value = redactPublicModePii(clarEl.value);
+      },
+    });
+    if (!piiCheck.allowed) {
+      if (seq === currentAiRequestSeq) {
+        stopAiPanelLoading();
+        if ($('ai-analyze-btn')) $('ai-analyze-btn').disabled = false;
+        if ($('pharmacist-reanalyze-btn')) $('pharmacist-reanalyze-btn').disabled = false;
+      }
+      text('ai-panel-status', piiCheck.message);
+      return;
+    }
+  }
   try {
     if (selfHosted) {
       const result = await runSelfHostedAiJson('analyze', { ...basePayload, ...requestExtras }, { signal, maxTokens: 4096 });
+      if (result.ok) reply = normalizeSelfHostedReply(result, targetCase);
+      else lastAiFailureMessage = result.message || '';
+    } else if (cqlByok) {
+      const result = await runCqlByokJson('analyze', { ...basePayload, ...requestExtras }, { signal, maxTokens: 4096 });
       if (result.ok) reply = normalizeSelfHostedReply(result, targetCase);
       else lastAiFailureMessage = result.message || '';
     } else if (!activeVault) {
@@ -7777,7 +8095,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
         ...requestExtras,
       }, { headers: { ...reasoningHeaders, ...croppedHeaders }, ...(signal ? { signal } : {}) });
     }
-    if (!selfHosted && (!reply || !reply.ok) && typeof fetch === 'function' && !signal?.aborted) {
+    if (!selfHosted && !cqlByok && (!reply || !reply.ok) && typeof fetch === 'function' && !signal?.aborted) {
       const resp = await fetchAiWithTimeout('/api/ai/analyze', {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...reasoningHeaders, ...croppedHeaders },
@@ -8593,12 +8911,12 @@ function renderArt77MandateUi() {
   if ($('ai-art77-status-text')) {
     if (state.acceptedCurrent && record) {
       const dateStr = String(record.acceptedAt || '').slice(0, 10);
-      text('ai-art77-status-text', `Mandat écrit art. 77 (v. ${record.version}) accepté par ${record.rprpName} le ${dateStr}.`);
+      text('ai-art77-status-text', `Attestation RPRP (v. ${record.version}) consignée par ${record.rprpName} le ${dateStr}.`);
     } else if (record?.status === 'revoked') {
       const revDate = String(record.revokedAt || '').slice(0, 10);
-      text('ai-art77-status-text', `Mandat écrit art. 77 révoqué le ${revDate} (services hébergés pharmasoins.ca non couverts).`);
+      text('ai-art77-status-text', `Attestation RPRP retirée le ${revDate} (modèle sans intermédiaire BYOK / auto-hébergé).`);
     } else {
-      text('ai-art77-status-text', 'Mandat écrit de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25) : non encore accepté (requis uniquement pour les services hébergés de pharmasoins.ca).');
+      text('ai-art77-status-text', 'Attestation RPRP (modèle sans intermédiaire BYOK / auto-hébergé) : non encore consignée dans cet espace.');
     }
   }
   if ($('ai-art77-print-shortcut')) $('ai-art77-print-shortcut').hidden = !state.acceptedCurrent;
@@ -8613,7 +8931,7 @@ function renderArt77MandateUi() {
       const accDate = String(record.acceptedAt || '').slice(0, 10);
       text('vault-art77-status-summary', `Révoqué le ${revDate} (${record.revokeReason || 'révocation manuelle'}). Acceptation initiale du ${accDate} conservée au journal d’audit.`);
     } else {
-      text('vault-art77-status-summary', 'Statut : Non accepté dans ce dossier. Facultatif si vous auto-hébergez le logiciel ou travaillez 100 % hors ligne.');
+      text('vault-art77-status-summary', 'Statut : Non consigné dans ce dossier. Pharmasoins n’agit pas comme intermédiaire art. 77 ; les ententes DPA se signent directement avec vos fournisseurs (CQL / Telnyx).');
     }
   }
 
@@ -9575,14 +9893,16 @@ function renderCasePrintSheet(caseObj = selectedCase) {
 
   // 2. Patient Identification Bar
   const idBar = el('section', 'case-print-id-bar');
-  const patientName = [identity.firstName, identity.lastName].filter(Boolean).join(' ').trim()
+  const patientName = ephemeralPrintHeader.name
+    || [identity.firstName, identity.lastName].filter(Boolean).join(' ').trim()
     || String(identity.fullName ?? caseObj.patientName ?? '').trim() || 'Patient';
-  const dob = String(identity.dateOfBirth ?? '').trim();
+  const dob = ephemeralPrintHeader.dob || String(identity.dateOfBirth ?? '').trim();
   const age = ageOf(dob);
   const sexMap = { female: 'Féminin', f: 'Féminin', male: 'Masculin', m: 'Masculin', other: 'Autre' };
   const sexLabel = sexMap[String(identity.sex ?? '').toLowerCase()] || '';
   const phone = identity.phone ? formatDashPhone(identity.phone) : '';
-  const ramq = identity.ramq ? (typeof formatLiveRamq === 'function' ? formatLiveRamq(identity.ramq) : identity.ramq) : '';
+  const ramqRaw = ephemeralPrintHeader.ramq || identity.ramq || '';
+  const ramq = ramqRaw ? (typeof formatLiveRamq === 'function' ? formatLiveRamq(ramqRaw) : ramqRaw) : '';
   const allergies = comps.allergies || trTexts.allergies || identity.allergies || 'Non précisé';
   const intolerances = comps.intolerances || trTexts.intolerances || identity.intolerances || '';
 
@@ -9597,6 +9917,7 @@ function renderCasePrintSheet(caseObj = selectedCase) {
   addIdCell('Sexe', sexLabel);
   addIdCell('Téléphone', phone);
   addIdCell('RAMQ', ramq);
+  if (ephemeralPrintHeader.stamp) addIdCell('Cachet pharmacie', ephemeralPrintHeader.stamp);
   addIdCell('Allergies', allergies, 'is-alert');
   if (intolerances) addIdCell('Intolérances', intolerances);
   page.append(idBar);
@@ -9750,6 +10071,7 @@ function updateDirectLinkUi() {
   const isSms = directLinkChannel === 'sms';
   const smsBtn = $('direct-link-tab-sms');
   const emailBtn = $('direct-link-tab-email');
+  const telnyxByok = getActiveTelnyxByokConfig();
   if (smsBtn) {
     smsBtn.setAttribute('aria-checked', String(isSms));
     smsBtn.classList?.toggle('is-selected', isSms);
@@ -9767,10 +10089,27 @@ function updateDirectLinkUi() {
   }
   const cap = directLinkCapabilities;
   const channelCap = cap?.ok ? (isSms ? cap.sms : cap.email) : null;
+  const serverSmsDisabled = isSms && !telnyxByok && cap?.ok && channelCap && !channelCap.ready;
+  const smsFallbackBox = $('direct-link-sms-fallback');
+  if (smsFallbackBox) {
+    smsFallbackBox.hidden = !serverSmsDisabled;
+    if (serverSmsDisabled && $('direct-link-sms-uri')) {
+      const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
+      const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
+      const smsMsg = buildZeroPhiSmsText({ url: patientQrUrl(), pharmacyName, locale });
+      const rawDest = String($('direct-link-dest')?.value ?? '').replace(/[^\d+]/g, '');
+      $('direct-link-sms-uri').href = `sms:${rawDest}?&body=${encodeURIComponent(smsMsg)}`;
+    }
+  }
   const sendBtn = $('direct-link-send-btn');
   if (sendBtn) {
     sendBtn.textContent = isSms ? 'Envoyer par SMS' : 'Envoyer par courriel';
-    sendBtn.disabled = directLinkBusy || Boolean(cap?.ok && channelCap && !channelCap.ready);
+    sendBtn.hidden = Boolean(serverSmsDisabled);
+    sendBtn.disabled = directLinkBusy || (!telnyxByok && Boolean(cap?.ok && channelCap && !channelCap.ready));
+  }
+  if (isSms && telnyxByok) {
+    text('direct-link-channel-status', 'Prêt · Telnyx BYOK direct');
+    return;
   }
   if (!cap?.ok) {
     text('direct-link-channel-status', '');
@@ -9782,15 +10121,17 @@ function updateDirectLinkUi() {
     text('direct-link-channel-status', 'Mode simulation local');
   } else {
     const label = isSms ? 'SMS' : 'Courriel';
-    const reasonText = channelCap?.reason === 'missing-api-key'
-      ? `${label} : clé API non configurée`
-      : channelCap?.reason === 'missing-sender'
-        ? `${label} : expéditeur non configuré`
-        : channelCap?.reason === 'missing-configuration'
-          ? `${label} : configuration serveur incomplète`
-          : channelCap?.reason === 'auth-required'
-            ? `${label} configuré — jeton d’envoi serveur requis (DIRECT_LINK_AUTH_TOKEN ou Turnstile)`
-            : `${label} non disponible pour le moment`;
+    const reasonText = channelCap?.reason === 'self-hosted-only'
+      ? 'SMS hébergé désactivé — Telnyx BYOK ou copier/QR'
+      : channelCap?.reason === 'missing-api-key'
+        ? `${label} : clé API non configurée`
+        : channelCap?.reason === 'missing-sender'
+          ? `${label} : expéditeur non configuré`
+          : channelCap?.reason === 'missing-configuration'
+            ? `${label} : configuration serveur incomplète`
+            : channelCap?.reason === 'auth-required'
+              ? `${label} configuré — jeton d’envoi serveur requis (DIRECT_LINK_AUTH_TOKEN ou Turnstile)`
+              : `${label} non disponible pour le moment`;
     text('direct-link-channel-status', reasonText);
   }
 }
@@ -9866,6 +10207,28 @@ async function sendDirectLink() {
   text('direct-link-status', isSms ? 'Envoi du SMS en cours…' : 'Envoi du courriel en cours…');
   try {
     const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
+    const telnyxByok = isSms ? getActiveTelnyxByokConfig() : null;
+    if (isSms && telnyxByok) {
+      const baseUrl = patientQrUrl();
+      const u = new URL(baseUrl, location.origin);
+      if (locale === 'en') u.searchParams.set('lang', 'en');
+      const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
+      const smsRes = await sendTelnyxByokSms({
+        config: telnyxByok,
+        to: raw,
+        url: u.toString(),
+        pharmacyName,
+        locale,
+        piiScanner: scanPublicModePii,
+      });
+      if (smsRes.ok) {
+        if ($('direct-link-dest')) $('direct-link-dest').value = '';
+        text('direct-link-status', 'Lien envoyé directement par Telnyx BYOK (zéro transit pharmasoins.ca).');
+      } else {
+        text('direct-link-status', smsRes.message || 'Échec de l’envoi SMS Telnyx BYOK.');
+      }
+      return;
+    }
     let reply = null;
     if (activeVault) {
       const baseUrl = patientQrUrl();
@@ -10591,14 +10954,14 @@ function printArt77MandateReceipt(vault) {
     return;
   }
   const sheet = el('article', 'patient-qr-sheet-card art77-receipt-sheet');
-  const brand = el('p', 'patient-qr-sheet-brand', 'Pharmasoins — Attestation de mandat écrit (art. 77 LRSSS / art. 18.3 Loi 25)');
+  const brand = el('p', 'patient-qr-sheet-brand', 'Pharmasoins — Attestation interne RPRP (Modèle sans intermédiaire BYOK)');
   const title = el('h1', 'patient-qr-sheet-title', record.pharmacyName || vault?.meta?.pharmacy?.name || 'Pharmacie');
   const statusLine = record.status === 'revoked'
-    ? `Statut : RÉVOQUÉ le ${record.revokedAt || '—'} (acceptation initiale : ${record.acceptedAt || '—'})`
-    : `Statut : ACCEPTÉ électroniquement (LCCJTI) le ${record.acceptedAt || '—'}`;
+    ? `Statut : RÉVOQUÉ le ${record.revokedAt || '—'} (consignation initiale : ${record.acceptedAt || '—'})`
+    : `Statut : CONSIGNÉ électroniquement le ${record.acceptedAt || '—'} (aucun mandat art. 77 signé avec pharmasoins.ca)`;
   const scopeLabels = [
-    record.scopes?.hostedAi ? 'IA souveraine CQL Canada (proxy Montréal ca-montreal-1 → direct.api.cql.ca, Colombie-Britannique, ZDR)' : '',
-    record.scopes?.smsLink ? 'Lien SMS QR générique non clinique' : '',
+    record.scopes?.hostedAi ? 'IA souveraine CQL BYOK directe (direct.api.cql.ca, Colombie-Britannique, ZDR) ou serveur auto-hébergé' : '',
+    record.scopes?.smsLink ? 'SMS Telnyx BYOK strictement sans PHI (ou copie / code QR local)' : '',
     record.scopes?.zeroKnowledgeRelay ? 'Relais zéro-connaissance <= 24 h / miroir chiffré facultatif' : '',
   ].filter(Boolean);
   const metaBox = el('div', 'art77-receipt-meta');
@@ -10998,6 +11361,12 @@ function adapterModeFor(adapter) {
 function clearSensitiveDashboardDom() {
   if (typeof clearSelfHostedApiKey === 'function') clearSelfHostedApiKey(safeStorage('sessionStorage'));
   if ($('ai-self-hosted-key')) $('ai-self-hosted-key').value = '';
+  try { safeStorage('sessionStorage')?.removeItem?.(BYOK_SECRETS_SESSION_KEY); } catch { /* storage blocked */ }
+  if ($('byok-cql-key')) $('byok-cql-key').value = '';
+  if ($('byok-telnyx-key')) $('byok-telnyx-key').value = '';
+  resetEphemeralPrintHeader();
+  hidePublicPiiGuardBox();
+  hideCql503Banner();
   clearCasePrint();
   for (const id of [
     'claim-dialog', 'settings-qr-dialog', 'patient-link-dialog', 'ai-preview-dialog',
@@ -11537,8 +11906,8 @@ async function initVaultGate() {
         return text(
           'vault-gate-message',
           dashLang() === 'en'
-            ? 'Enter the signing RPRP / pharmacist name to accept the supplier mandate.'
-            : 'Indiquez le nom du RPRP / pharmacien signataire pour accepter le mandat écrit.',
+            ? 'Enter the signing RPRP / pharmacist name to record the RPRP attestation.'
+            : 'Indiquez le nom du RPRP / pharmacien signataire pour consigner l’attestation RPRP.',
         );
       }
       if (!usePw && !$('vault-direct-open-ack')?.checked) {
@@ -12153,6 +12522,12 @@ function bindDashboardOnce() {
   $('patient-qr-copy')?.addEventListener('click', () => {
     void copyText($('patient-qr-link')?.href ?? patientQrUrl(), 'patient-qr-message', 'Lien patient copié.');
   });
+  $('direct-link-copy-sms-btn')?.addEventListener('click', () => {
+    const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
+    const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
+    const smsMsg = buildZeroPhiSmsText({ url: patientQrUrl(), pharmacyName, locale });
+    void copyText(smsMsg, 'direct-link-status', 'Texte SMS générique copié (zéro donnée clinique).');
+  });
   $('patient-qr-print')?.addEventListener('click', () => {
     printPatientQrSheet();
   });
@@ -12375,6 +12750,7 @@ function bindDashboardOnce() {
     text('assisted-ai-status', 'Préparation des questions ciblées sans données personnelles…');
     let res = null;
     const selfHosted = getActiveSelfHostedConfig();
+    const cqlByok = !selfHosted ? getActiveCqlByokConfig() : null;
     const reasoningHeaders = getAiReasoningHeaders();
     try {
       if (selfHosted) {
@@ -12385,13 +12761,22 @@ function bindDashboardOnce() {
         } else {
           lastAiFailureMessage = result.message || '';
         }
+      } else if (cqlByok) {
+        const result = await runCqlByokJson('questions', { locale: 'fr', category, motif: scrubbedMotif }, { maxTokens: 1536 });
+        if (result.ok) {
+          const data = result.data && typeof result.data === 'object' ? result.data : {};
+          res = { ok: true, questions: Array.isArray(data.questions) ? data.questions : [] };
+        } else {
+          lastAiFailureMessage = result.message || '';
+        }
       } else {
+        const safePublicMotif = redactPublicModePii(scrubbedMotif);
         if (typeof fetch === 'function') {
           const resp = await fetchAiWithTimeout('/api/ai/questions', {
             method: 'POST',
             headers: { 'content-type': 'application/json', ...reasoningHeaders },
             cache: 'no-store',
-            body: JSON.stringify({ locale: 'fr', category, motif: scrubbedMotif }),
+            body: JSON.stringify({ locale: 'fr', category, motif: safePublicMotif }),
           }, { timeoutMs: AI_CLIENT_TIMEOUT_MS });
           if (resp.ok) res = await resp.json();
           else {
@@ -12401,7 +12786,7 @@ function bindDashboardOnce() {
           }
         }
         if ((!res || !res.ok) && typeof handoffFetch === 'function') {
-          res = await handoffFetch('ai-questions', { locale: 'fr', category, motif: scrubbedMotif }, { headers: reasoningHeaders });
+          res = await handoffFetch('ai-questions', { locale: 'fr', category, motif: safePublicMotif }, { headers: reasoningHeaders });
         }
       }
     } catch { res = null; }
@@ -13936,7 +14321,7 @@ function bindDashboardOnce() {
       const updated = await activeVault.acceptArt77Mandate({ rprpName, rprpTitle, rprpEmail, neq, scopes });
       if ($('vault-art77-ack')) $('vault-art77-ack').checked = false;
       renderVaultStaffAndAuditUi();
-      text('vault-art77-message', `Mandat art. 77 (v. ${updated.currentVersion}) accepté et consigné au journal d’audit.`);
+      text('vault-art77-message', `Attestation RPRP (v. ${updated.currentVersion}) consignée au journal d’audit.`);
     } catch (err) {
       const msgMap = {
         'mandate-rprp-required': 'Indiquez le nom du RPRP / pharmacien signataire.',
@@ -13962,7 +14347,7 @@ function bindDashboardOnce() {
       await activeVault.revokeArt77Mandate({ reason: 'Révocation depuis Paramètres' });
       if ($('vault-art77-ack')) $('vault-art77-ack').checked = false;
       renderVaultStaffAndAuditUi();
-      text('vault-art77-message', 'Mandat révoqué — les archives antérieures demeurent au journal d’audit.');
+      text('vault-art77-message', 'Attestation révoquée — les archives antérieures demeurent au journal d’audit.');
     } catch {
       text('vault-art77-message', 'Impossible de révoquer ce mandat.');
     }
@@ -14540,7 +14925,7 @@ function bindDashboardOnce() {
         ...(livePatientSummary ? { patientSummary: livePatientSummary } : {}),
       },
     };
-    const copied = typeof buildPharmacistNoteCopy === 'function' && selectedCase
+    const copiedBase = typeof buildPharmacistNoteCopy === 'function' && selectedCase
       ? buildPharmacistNoteCopy({
           caseCode: selectedCase.caseCode,
           form: selectedCase.form ?? {},
@@ -14550,6 +14935,13 @@ function bindDashboardOnce() {
           followUps: selectedCase.followUps ?? [],
         })
       : (selectedCase?.localCopy ?? '');
+    const headerLines = [
+      ephemeralPrintHeader.name ? `Patient (local) : ${ephemeralPrintHeader.name}` : '',
+      ephemeralPrintHeader.dob ? `DDN (local) : ${ephemeralPrintHeader.dob}` : '',
+      ephemeralPrintHeader.ramq ? `NAM/RAMQ (local) : ${ephemeralPrintHeader.ramq}` : '',
+      ephemeralPrintHeader.stamp ? `Cachet pharmacie : ${ephemeralPrintHeader.stamp}` : '',
+    ].filter(Boolean);
+    const copied = headerLines.length ? `${headerLines.join('\n')}\n\n${copiedBase}` : copiedBase;
     return copyText(copied, 'intervention-message', 'Note clinique copiée.');
   });
   onClick('copy-patient-summary-btn', () => {
@@ -15108,6 +15500,11 @@ function bindDashboardOnce() {
       await testSelfHostedFromSettings();
       return text('ai-settings-message', 'Test du serveur local exécuté depuis ce navigateur.');
     }
+    if (getActiveCqlByokConfig()) {
+      const res = await testCqlByokConnection(getActiveCqlByokConfig());
+      text('byok-cql-status', res.messageFr);
+      return text('ai-settings-message', res.messageFr);
+    }
     try {
       const resp = await fetchAiWithTimeout('/api/ai/test', {
         method: 'POST',
@@ -15127,10 +15524,161 @@ function bindDashboardOnce() {
     }
   });
 
+  // Local ephemeral print header fields (memory only — never sent to AI or persisted).
+  for (const [id, key] of [
+    ['ephemeral-header-name', 'name'],
+    ['ephemeral-header-dob', 'dob'],
+    ['ephemeral-header-ramq', 'ramq'],
+    ['ephemeral-header-stamp', 'stamp'],
+  ]) {
+    $(id)?.addEventListener('input', (event) => {
+      ephemeralPrintHeader[key] = String(event.target?.value ?? '').trim();
+    });
+  }
+  globalThis.addEventListener?.('pagehide', () => resetEphemeralPrintHeader());
+
+  // Public Mode PII Guard controls.
+  $('public-pii-redact-btn')?.addEventListener('click', () => {
+    const action = pendingPiiGuardAction;
+    if (typeof action?.onRedact === 'function') action.onRedact();
+    hidePublicPiiGuardBox();
+    if (typeof action?.onRetry === 'function') action.onRetry();
+  });
+  $('public-pii-override-btn')?.addEventListener('click', () => {
+    const action = pendingPiiGuardAction;
+    publicPiiOverrideOnce = true;
+    hidePublicPiiGuardBox();
+    if (typeof action?.onRetry === 'function') action.onRetry();
+  });
+  $('public-pii-cancel-btn')?.addEventListener('click', () => hidePublicPiiGuardBox());
+
+  // BYOK settings bindings (CQL direct + Telnyx optional + clear local keys).
+  $('byok-cql-custom-endpoint-toggle')?.addEventListener('change', (event) => {
+    const custom = Boolean(event.target?.checked);
+    const ep = $('byok-cql-endpoint');
+    if (ep) {
+      ep.readOnly = !custom;
+      if (!custom) ep.value = CQL_BYOK_DEFAULT_ENDPOINT;
+    }
+  });
+  $('byok-cql-salt-regen')?.addEventListener('click', async () => {
+    const salt = generateClinicCacheSalt();
+    if ($('byok-cql-salt')) $('byok-cql-salt').value = salt;
+    await persistByokPatch({ cqlClinicCacheSalt: salt });
+    text('byok-cql-status', 'Nouveau sel d’isolation de cache (128 bits) généré et enregistré.');
+  });
+  $('byok-cql-save-btn')?.addEventListener('click', async () => {
+    const custom = Boolean($('byok-cql-custom-endpoint-toggle')?.checked);
+    const endpoint = custom
+      ? String($('byok-cql-endpoint')?.value ?? '').trim()
+      : CQL_BYOK_DEFAULT_ENDPOINT;
+    const enabled = Boolean($('byok-cql-enabled')?.checked);
+    const key = String($('byok-cql-key')?.value ?? '').trim();
+    const tier = classifyByokEndpoint(endpoint, { allowCustom: custom });
+    if (tier === 'blocked' || tier === 'custom-locked') {
+      return text('byok-cql-status', 'Point de terminaison refusé : utilisez https://direct.api.cql.ca/v1 ou activez explicitement « Point de terminaison personnalisé / Auto-hébergé » (HTTPS requis hors LAN/localhost ; pharmasoins.ca interdit).');
+    }
+    if (enabled && !key) {
+      return text('byok-cql-status', 'Saisissez votre clé API CQL avant d’activer le mode BYOK.');
+    }
+    await persistByokPatch({
+      cqlEnabled: enabled,
+      cqlApiKey: key,
+      cqlCustomEndpointEnabled: custom,
+      cqlEndpoint: endpoint,
+      cqlClinicCacheSalt: String($('byok-cql-salt')?.value ?? '').trim() || generateClinicCacheSalt(),
+    });
+    text('byok-cql-status', enabled
+      ? 'CQL BYOK enregistré localement — trafic direct vers direct.api.cql.ca/v1 (zéro transit pharmasoins.ca).'
+      : 'Configuration CQL BYOK enregistrée (Mode Public actif).');
+  });
+  $('byok-cql-test-btn')?.addEventListener('click', async () => {
+    const custom = Boolean($('byok-cql-custom-endpoint-toggle')?.checked);
+    const cfg = normalizeByokConfig({
+      cqlEnabled: true,
+      cqlApiKey: String($('byok-cql-key')?.value ?? '').trim(),
+      cqlCustomEndpointEnabled: custom,
+      cqlEndpoint: custom ? String($('byok-cql-endpoint')?.value ?? '').trim() : CQL_BYOK_DEFAULT_ENDPOINT,
+      cqlClinicCacheSalt: String($('byok-cql-salt')?.value ?? '').trim() || generateClinicCacheSalt(),
+    });
+    text('byok-cql-status', 'Test direct vers direct.api.cql.ca/v1 en cours…');
+    const res = await testCqlByokConnection(cfg);
+    if (res.sovereignUnavailable) showCql503Banner(res.messageFr);
+    else if (res.ok) hideCql503Banner();
+    text('byok-cql-status', res.messageFr);
+  });
+  $('byok-telnyx-save-btn')?.addEventListener('click', async () => {
+    const relayUrl = String($('byok-telnyx-relay-url')?.value ?? '').trim();
+    const relayCheck = validateTelnyxRelayUrl(relayUrl);
+    if (!relayCheck.ok) {
+      return text('byok-telnyx-status', 'URL de relais invalide (HTTPS requis; api.pharmasoins.ca est interdit).');
+    }
+    const enabled = Boolean($('byok-telnyx-enabled')?.checked);
+    const key = String($('byok-telnyx-key')?.value ?? '').trim();
+    const from = String($('byok-telnyx-from')?.value ?? '').trim();
+    if (enabled && (!key || !from)) {
+      return text('byok-telnyx-status', 'Clé API Telnyx v2 et numéro d’expédition canadien (+1...) requis.');
+    }
+    await persistByokPatch({
+      telnyxEnabled: enabled,
+      telnyxApiKey: key,
+      telnyxFromNumber: from,
+      telnyxMessagingProfileId: String($('byok-telnyx-profile-id')?.value ?? '').trim(),
+      telnyxRelayUrl: relayCheck.url,
+    });
+    text('byok-telnyx-status', enabled
+      ? 'Telnyx BYOK enregistré localement — envoi direct zéro-PHI actif.'
+      : 'Configuration Telnyx BYOK enregistrée (désactivé).');
+  });
+  $('byok-telnyx-test-btn')?.addEventListener('click', async () => {
+    const dest = String($('byok-telnyx-test-dest')?.value ?? '').trim();
+    const cfg = normalizeByokConfig({
+      telnyxEnabled: true,
+      telnyxApiKey: String($('byok-telnyx-key')?.value ?? '').trim(),
+      telnyxFromNumber: String($('byok-telnyx-from')?.value ?? '').trim(),
+      telnyxMessagingProfileId: String($('byok-telnyx-profile-id')?.value ?? '').trim(),
+      telnyxRelayUrl: String($('byok-telnyx-relay-url')?.value ?? '').trim(),
+    });
+    text('byok-telnyx-status', 'Envoi du SMS test générique (zéro donnée patient)…');
+    const res = await sendTelnyxByokSms({
+      config: cfg,
+      to: dest,
+      url: 'https://pharmasoins.ca/formulaire',
+      pharmacyName: currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '',
+      locale: dashLang(),
+      piiScanner: scanPublicModePii,
+    });
+    text('byok-telnyx-status', res.ok
+      ? `SMS test envoyé (${res.endpoint === 'custom-relay' ? 'relais personnel' : 'Telnyx direct'}).`
+      : res.message);
+  });
+  $('byok-clear-keys-btn')?.addEventListener('click', async () => {
+    if (activeVault && !activeVault.locked && typeof activeVault.clearByokKeys === 'function') {
+      await activeVault.clearByokKeys();
+    }
+    clearBrowserByokKeys(safeStorage('localStorage'), safeStorage('sessionStorage'));
+    for (const id of ['byok-cql-key', 'byok-telnyx-key', 'byok-telnyx-from', 'byok-telnyx-profile-id', 'byok-telnyx-relay-url']) {
+      if ($(id)) $(id).value = '';
+    }
+    if ($('byok-cql-enabled')) $('byok-cql-enabled').checked = false;
+    if ($('byok-telnyx-enabled')) $('byok-telnyx-enabled').checked = false;
+    if ($('byok-cql-custom-endpoint-toggle')) $('byok-cql-custom-endpoint-toggle').checked = false;
+    if ($('byok-cql-endpoint')) {
+      $('byok-cql-endpoint').value = CQL_BYOK_DEFAULT_ENDPOINT;
+      $('byok-cql-endpoint').readOnly = true;
+    }
+    syncByokSettingsUi();
+    updateDirectLinkUi();
+    text('byok-global-message', 'Toutes les clés BYOK locales ont été effacées. Retour au Mode Public.');
+  });
+
   onClick('signout', async () => {
     stopIncomingPoll();
     if (typeof clearSelfHostedApiKey === 'function') clearSelfHostedApiKey(safeStorage('sessionStorage'));
     if ($('ai-self-hosted-key')) $('ai-self-hosted-key').value = '';
+    try { safeStorage('sessionStorage')?.removeItem?.(BYOK_SECRETS_SESSION_KEY); } catch { /* storage blocked */ }
+    if ($('byok-cql-key')) $('byok-cql-key').value = '';
+    if ($('byok-telnyx-key')) $('byok-telnyx-key').value = '';
     customPosterLabel = '';
     syncCustomPosterInputs();
     vaccController?.reset?.();

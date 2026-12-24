@@ -1450,7 +1450,7 @@ try {
   await ws1.waitForFunction(() => /Cochez/i.test(document.getElementById('vault-art77-message')?.textContent ?? ''));
   await ws1.locator('#vault-art77-ack').check();
   await ws1.locator('#vault-art77-accept-btn').click();
-  await ws1.waitForFunction(() => /accepté/i.test(document.getElementById('vault-art77-message')?.textContent ?? ''));
+  await ws1.waitForFunction(() => /consigné|accepté/i.test(document.getElementById('vault-art77-message')?.textContent ?? ''));
   await ws1.locator('#vault-art77-print-btn').waitFor({ state: 'visible' });
   await ws1.locator('#vault-art77-export-json').waitFor({ state: 'visible' });
   await ws1.locator('#vault-art77-revoke-btn').waitFor({ state: 'visible' });

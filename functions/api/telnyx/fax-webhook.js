@@ -73,7 +73,8 @@ export function decodeTelnyxPublicKey(rawKey) {
 
 /** Return true when TELNYX_PUBLIC_KEY decodes to a valid Ed25519 key. */
 export function telnyxWebhookConfigured(env) {
-  return Boolean(decodeTelnyxPublicKey(env?.TELNYX_PUBLIC_KEY));
+  return String(env?.SELF_HOSTED_MODE ?? '').trim().toLowerCase() === 'true'
+    && Boolean(decodeTelnyxPublicKey(env?.TELNYX_PUBLIC_KEY));
 }
 
 /** Verify Telnyx webhook `telnyx-timestamp` + `telnyx-signature-ed25519` over exact raw body bytes. */

@@ -31,7 +31,8 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
   assert.equal(decodeTelnyxPublicKey(rawPubB64)?.format, 'raw');
   assert.equal(decodeTelnyxPublicKey(spkiPem)?.format, 'spki');
   assert.equal(decodeTelnyxPublicKey('not-valid'), null);
-  assert.equal(telnyxWebhookConfigured({ TELNYX_PUBLIC_KEY: rawPubB64 }), true);
+  assert.equal(telnyxWebhookConfigured({ SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64 }), true);
+  assert.equal(telnyxWebhookConfigured({ TELNYX_PUBLIC_KEY: rawPubB64 }), false);
   assert.equal(telnyxWebhookConfigured({}), false);
 
   const nowSec = 1_765_000_000;
@@ -69,7 +70,7 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
       },
       body: rawJson,
     }),
-    env: { TELNYX_PUBLIC_KEY: rawPubB64, TELNYX_FAX_APP_ID: '1943999888777666555' },
+    env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64, TELNYX_FAX_APP_ID: '1943999888777666555' },
     nowSec,
   });
   assert.equal(okRawRes.status, 200);
@@ -95,7 +96,7 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
       },
       body: rawJson,
     }),
-    env: { TELNYX_PUBLIC_KEY: rawPubB64, TELNYX_FAX_APP_ID: '1943999888777666555' },
+    env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64, TELNYX_FAX_APP_ID: '1943999888777666555' },
     nowSec: nowSec + 5,
   });
   assert.equal(dupRes.status, 200);
@@ -113,7 +114,7 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
       },
       body: rawJson,
     }),
-    env: { TELNYX_PUBLIC_KEY: spkiPem },
+    env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: spkiPem },
     nowSec: nowSec + 60,
   });
   assert.equal(okPemRes.status, 200);
@@ -127,7 +128,7 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
       headers: { 'telnyx-timestamp': String(nowSec), 'telnyx-signature-ed25519': unknownSig },
       body: unknownPayload,
     }),
-    env: { TELNYX_PUBLIC_KEY: rawPubB64 },
+    env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64 },
     nowSec,
   });
   assert.equal(unknownRes.status, 200);
@@ -142,7 +143,7 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
       headers: { 'telnyx-timestamp': String(nowSec), 'telnyx-signature-ed25519': missingConnSig },
       body: missingConnPayload,
     }),
-    env: { TELNYX_PUBLIC_KEY: rawPubB64, TELNYX_FAX_APP_ID: '1943999888777666555' },
+    env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64, TELNYX_FAX_APP_ID: '1943999888777666555' },
     nowSec,
   });
   assert.equal(missingConnRes.status, 403);
@@ -155,7 +156,7 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
       headers: { 'telnyx-timestamp': String(nowSec), 'telnyx-signature-ed25519': sig },
       body: rawJson,
     }),
-    env: { TELNYX_PUBLIC_KEY: rawPubB64, TELNYX_FAX_APP_ID: 'different-app-id' },
+    env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64, TELNYX_FAX_APP_ID: 'different-app-id' },
     nowSec,
   });
   assert.equal(mismatchRes.status, 403);
@@ -168,7 +169,7 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
       headers: { 'telnyx-timestamp': String(nowSec), 'telnyx-signature-ed25519': sig },
       body: rawJson + ' ',
     }),
-    env: { TELNYX_PUBLIC_KEY: rawPubB64 },
+    env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64 },
     nowSec,
   });
   assert.equal(tamperedRes.status, 401);
@@ -193,7 +194,7 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
         headers: { 'telnyx-timestamp': String(drifted), 'telnyx-signature-ed25519': driftedSig },
         body: rawJson,
       }),
-      env: { TELNYX_PUBLIC_KEY: rawPubB64 },
+      env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64 },
       nowSec,
     });
     assert.equal(staleRes.status, 401);
@@ -203,7 +204,7 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
   // GET -> 405
   const getRes = await onFaxWebhook({
     request: new Request('https://pharmasoins.ca/api/telnyx/fax-webhook', { method: 'GET' }),
-    env: { TELNYX_PUBLIC_KEY: rawPubB64 },
+    env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64 },
     nowSec,
   });
   assert.equal(getRes.status, 405);
@@ -225,7 +226,7 @@ test('fax-webhook verifies raw 32-byte and SPKI/PEM Ed25519 keys, enforces zero-
       headers: { 'telnyx-timestamp': String(nowSec), 'telnyx-signature-ed25519': sig },
       body: 'x'.repeat(MAX_BODY_BYTES + 1),
     }),
-    env: { TELNYX_PUBLIC_KEY: rawPubB64 },
+    env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64 },
     nowSec,
   });
   assert.equal(oversizedRes.status, 413);

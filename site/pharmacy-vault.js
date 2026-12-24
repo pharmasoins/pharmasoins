@@ -78,19 +78,19 @@ const ASSISTED_ANSWER_TEXT = {
 const EMAIL_BASIC = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TERMS_VERSION = '2026-12-04-v1';
 const TERMS_HASH = 'vault-terms-2026-12-04-v1';
-export const ART77_MANDATE_VERSION = '2026-12-23-v1';
+export const ART77_MANDATE_VERSION = '2026-12-24-v2';
 export const ART77_MANDATE_CANONICAL_TEXT = [
-  'PHARMASOINS — MANDAT ÉCRIT ET CONTRAT DE FOURNISSEUR (ART. 77 LRSSS / ART. 18.3 LOI 25)',
-  'Version : 2026-12-23-v1 | Portée : services hébergés facultatifs sur pharmasoins.ca (IA CQL Canada via proxy Montréal ca-montreal-1 vers direct.api.cql.ca en Colombie-Britannique, ZDR, lien SMS QR non clinique, relais zéro-connaissance <= 24 h).',
-  '1. Exclusion auto-hébergement : aucun contrat bilatéral avec l’opérateur de pharmasoins.ca ne s’applique si la pharmacie auto-héberge le logiciel libre GNU GPLv3 ou opère 100 % hors ligne.',
-  '2. Finalités limitées et interdiction d’usage propre (art. 77 LRSSS) : traitement exclusif sur instruction de la pharmacie ; interdiction de réutilisation, conservation commerciale ou entraînement d’IA.',
-  '3. Sécurité et minimisation : TLS 1.2+ et chiffrement AES-256-GCM côté client ; inférence sans état via proxy québécois (ca-montreal-1, aucune journalisation des contenus) vers CQL direct non-Cloudflare (direct.api.cql.ca/v1, ZDR, aucun outil web externe) après séparation locale des identifiants et pare-feu de sortie (la minimisation technique ne vaut pas anonymisation juridique).',
-  '4. Lieu d’hébergement et transfert hors Québec (art. 78 LRSSS / art. 17 Loi 25) : proxy direct à Montréal, QC (ca-montreal-1, api.pharmasoins.ca DNS-Only sans proxy Cloudflare) vers inférence CQL en Colombie-Britannique (hors Québec) ; la pharmacie documente son EFVP hors Québec et confirme le DPA auprès de CQL.',
-  '5. Incidents et registres : avis sans délai (cible <= 24 h) en cas d’incident de confidentialité affectant l’infrastructure hébergée et soutien au registre art. 265 ; la pharmacie demeure responsable de ses propres EFVP (art. 106/78) et registres (art. 107/265).',
-  '6. Fin et destruction : résiliation en tout temps en cessant l’usage des services hébergés ; aucune base centrale de dossiers patients n’est conservée sur pharmasoins.ca.',
+  'PHARMASOINS — GUIDE RPRP ET ATTESTATION DE GOUVERNANCE SANS INTERMÉDIAIRE (BYOK & AUTO-HÉBERGEMENT)',
+  'Version : 2026-12-24-v2 | Portée : logiciel libre GNU GPLv3 fourni « tel quel » (AS-IS, SANS GARANTIE) sur pharmasoins.ca — aucun mandat art. 77 LRSSS signé avec le mainteneur.',
+  '1. Absence d’intermédiaire : le mainteneur de pharmasoins.ca n’héberge, ne conserve et ne fait transiter aucun renseignement de santé personnel (RSSS / RPS) de pharmacies partenaires, et ne signe pas de mandat de fournisseur au sens de l’art. 77 LRSSS ou de l’art. 18.3 Loi 25.',
+  '2. Mode Référence publique (pharmasoins.ca) : strictement réservé aux requêtes cliniques dénominalisées et aux essais synthétiques (pare-feu client bloquant les identifiants directs). Les SMS hébergés partagés (Telnyx) sont désactivés par défaut sur l’instance publique.',
+  '3. Mode Pharmacie directe (BYOK) : pour les dossiers réels, la pharmacie contracte directement avec ses propres fournisseurs — ex. Canada Quant Labs Inc. (direct.api.cql.ca/v1, Colombie-Britannique, ZDR) pour l’IA souveraine et Telnyx LLC (optionnel, zéro PHI par SMS) — et saisit ses clés localement dans le navigateur.',
+  '4. Auto-hébergement complet : une pharmacie qui déploie le code source ouvert (GNU GPLv3) sur sa propre infrastructure contrôle ses clés, son relais SMS local et son serveur IA local ou souverain sans dépendre de pharmasoins.ca.',
+  '5. Responsabilité EFVP et registres : en mode BYOK ou auto-hébergé, la pharmacie conclut directement les ententes DPA (art. 77 / 18.3) avec ses fournisseurs, documente ses propres EFVP (art. 106 et 78 LRSSS / art. 17 Loi 25) et tient son registre des incidents et communications externes (art. 265 LRSSS).',
+  '6. Stockage local chiffré : les dossiers, suivis et clés BYOK enregistrées dans PharmacyVault demeurent chiffrés côté client (AES-256-GCM, PBKDF2 600 000 itérations) et ne sont jamais transmis aux serveurs de pharmasoins.ca.',
   '7. Avertissements : Pharmasoins n’est pas certifié PST/TGV par Santé Québec (realPatientReady: false). L’IA fournit une aide purement documentaire ; le pharmacien conserve l’entière responsabilité clinique (Urgence : 911 | Info-Santé : 811).',
 ].join('\n');
-export const ART77_MANDATE_SHA256 = 'ccbc1905914add45c948e6b6d52fed1b9b13703c968837848b0fd9b42a05fbde';
+export const ART77_MANDATE_SHA256 = '5f9e5926c6b59b58b11f71ca5d4356daacbf9d338384221c4d5c56af80411d6d';
 export const PATIENT_PORTABILITY_SCHEMA = 'pharmasoins.patient-portability.v1';
 export const DESTRUCTION_CERTIFICATE_SCHEMA = 'pharmasoins.destruction-certificate.v1';
 export const DEFAULT_CLOSED_CASE_RETENTION_DAYS = 730;
@@ -1223,6 +1223,31 @@ function normalizeCommunicationEntry(raw) {
   };
 }
 
+const DEFAULT_BYOK_CQL_ENDPOINT = 'https://direct.api.cql.ca/v1';
+
+function normalizeVaultByokConfig(raw) {
+  const src = isObj(raw) ? raw : {};
+  const cqlCustomEndpointEnabled = src.cqlCustomEndpointEnabled === true;
+  const rawEndpoint = cleanStr(src.cqlEndpoint, 240).replace(/\/chat\/completions\/?$/i, '').replace(/\/+$/, '');
+  const cqlEndpoint = cqlCustomEndpointEnabled && rawEndpoint ? rawEndpoint : DEFAULT_BYOK_CQL_ENDPOINT;
+  const rawSalt = cleanStr(src.cqlClinicCacheSalt, 64).toLowerCase();
+  const cqlClinicCacheSalt = /^[a-f0-9]{32,64}$/.test(rawSalt) ? rawSalt : '';
+  return {
+    cqlEnabled: src.cqlEnabled === true,
+    cqlApiKey: cleanStr(src.cqlApiKey, 400),
+    cqlCustomEndpointEnabled,
+    cqlEndpoint,
+    cqlClinicCacheSalt,
+    telnyxEnabled: src.telnyxEnabled === true,
+    telnyxApiKey: cleanStr(src.telnyxApiKey, 400),
+    telnyxFromNumber: cleanStr(src.telnyxFromNumber, 32),
+    telnyxMessagingProfileId: cleanStr(src.telnyxMessagingProfileId, 128),
+    telnyxRelayUrl: cleanStr(src.telnyxRelayUrl, 240).replace(/\/+$/, ''),
+    persistSecretsLocally: src.persistSecretsLocally === true,
+    updatedAt: cleanStr(src.updatedAt, 40) || null,
+  };
+}
+
 function normalizeArt77Mandate(raw) {
   if (!isObj(raw)) return null;
   const status = raw.status === 'accepted' || raw.status === 'revoked' ? raw.status : '';
@@ -1493,6 +1518,7 @@ export class PharmacyVault {
       acceptedTermsHash: TERMS_HASH,
       callbacks: false,
       art77Mandate: null,
+      byok: normalizeVaultByokConfig(null),
       complianceChecklist: normalizeComplianceChecklist(null),
       retention: normalizeRetentionSettings(null),
     };
@@ -1783,6 +1809,7 @@ export class PharmacyVault {
       acceptedTermsHash: TERMS_HASH,
       callbacks: false,
       art77Mandate: null,
+      byok: normalizeVaultByokConfig(null),
       complianceChecklist: normalizeComplianceChecklist(null),
       retention: normalizeRetentionSettings(null),
     };
@@ -1831,6 +1858,7 @@ export class PharmacyVault {
         callbacks: false,
         ...clone(snap.settings),
         art77Mandate: normalizeArt77Mandate(snap.settings.art77Mandate),
+        byok: normalizeVaultByokConfig(snap.settings.byok),
         complianceChecklist: normalizeComplianceChecklist(snap.settings.complianceChecklist),
         retention: normalizeRetentionSettings(snap.settings.retention),
       };
@@ -1839,6 +1867,7 @@ export class PharmacyVault {
         acceptedTermsHash: TERMS_HASH,
         callbacks: false,
         art77Mandate: null,
+        byok: normalizeVaultByokConfig(null),
         complianceChecklist: normalizeComplianceChecklist(null),
         retention: normalizeRetentionSettings(null),
       };
@@ -2052,6 +2081,10 @@ export class PharmacyVault {
       }
       case 'mandate.art77': {
         this.settings.art77Mandate = normalizeArt77Mandate(p.mandate);
+        break;
+      }
+      case 'byok.set': {
+        this.settings.byok = normalizeVaultByokConfig(p.byok);
         break;
       }
       case 'compliance.checklist': {
@@ -3156,6 +3189,7 @@ export class PharmacyVault {
           callbacks: false,
           ...clone(state.settings),
           art77Mandate: normalizeArt77Mandate(state.settings.art77Mandate),
+          byok: normalizeVaultByokConfig(state.settings.byok),
           complianceChecklist: normalizeComplianceChecklist(state.settings.complianceChecklist),
           retention: normalizeRetentionSettings(state.settings.retention),
         };
@@ -3586,6 +3620,54 @@ export class PharmacyVault {
     return rows.join('\n');
   }
 
+  getByokConfig() {
+    if (this.locked) return normalizeVaultByokConfig(null);
+    return normalizeVaultByokConfig(this.settings?.byok);
+  }
+
+  async setByokConfig(patch = {}, { regenerateSalt = false } = {}) {
+    if (this.locked) throw new Error('vault-locked');
+    const prev = this.getByokConfig();
+    const merged = {
+      ...prev,
+      ...(isObj(patch) ? patch : {}),
+    };
+    const next = normalizeVaultByokConfig(merged);
+    if (regenerateSalt || !next.cqlClinicCacheSalt) {
+      next.cqlClinicCacheSalt = randomHex(16);
+    }
+    next.updatedAt = new Date().toISOString();
+    await this.appendEvent('byok.set', 'clinic-byok', {
+      byok: next,
+      detail: `cql=${next.cqlEnabled ? 'on' : 'off'};telnyx=${next.telnyxEnabled ? 'on' : 'off'}`,
+    });
+    return this.getByokConfig();
+  }
+
+  async clearByokKeys() {
+    if (this.locked) throw new Error('vault-locked');
+    const prev = this.getByokConfig();
+    const cleared = normalizeVaultByokConfig({
+      cqlEnabled: false,
+      cqlApiKey: '',
+      cqlCustomEndpointEnabled: false,
+      cqlEndpoint: DEFAULT_BYOK_CQL_ENDPOINT,
+      cqlClinicCacheSalt: prev.cqlClinicCacheSalt || randomHex(16),
+      telnyxEnabled: false,
+      telnyxApiKey: '',
+      telnyxFromNumber: '',
+      telnyxMessagingProfileId: '',
+      telnyxRelayUrl: '',
+      persistSecretsLocally: false,
+      updatedAt: new Date().toISOString(),
+    });
+    await this.appendEvent('byok.set', 'clinic-byok', {
+      byok: cleared,
+      detail: 'keys-cleared',
+    });
+    return this.getByokConfig();
+  }
+
   getArt77Mandate() {
     const record = this.settings?.art77Mandate ? clone(this.settings.art77Mandate) : null;
     const acceptedCurrent = Boolean(
@@ -3674,7 +3756,7 @@ export class PharmacyVault {
   exportArt77MandateJson() {
     const state = this.getArt77Mandate();
     return JSON.stringify({
-      document: 'Mandat écrit et contrat de fournisseur — art. 77 LRSSS / art. 18.3 Loi 25',
+      document: 'Guide RPRP et attestation de gouvernance sans intermédiaire (BYOK & auto-hébergement)',
       contractUrl: 'https://pharmasoins.ca/contrat-art77',
       currentVersion: state.currentVersion,
       currentSha256: state.currentSha256,
