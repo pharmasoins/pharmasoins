@@ -1,0 +1,2781 @@
+{
+  "schemaVersion": "pharmasoins-pediatric-dosing-v1",
+  "id": "quebec-pediatric-dosing-and-bud",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Posologies pédiatriques de référence, concentrations canadiennes et DLU des suspensions reconstituées",
+    "en": "Quebec Pediatric Weight-Based Dosing Reference, Canadian Concentrations & Reconstituted BUD"
+  },
+  "description": {
+    "fr": "Répertoire de référence bilingue de 28 médicaments pédiatriques courants en pharmacie communautaire au Québec : repères mg/kg, plafonds adultes, pièges de concentrations canadiennes (ex. acétaminophène 80 mg/mL vs 160 mg/5 mL, Clavulin 4:1/7:1 vs 14:1 américain, Pediapred 5 mg/5 mL, vitamine D3 400 UI/goutte vs 400 UI/mL), DLU et températures d’entreposage des suspensions reconstituées, ainsi que les exclusions strictes.",
+    "en": "Bilingual reference catalog of 28 common Quebec community pharmacy pediatric medications: mg/kg weight-based dosing references, adult caps, Canadian concentration traps (acetaminophen 80 mg/mL vs 160 mg/5 mL, Clavulin 4:1/7:1 vs U.S. 14:1, Pediapred 5 mg/5 mL, Vitamin D3 400 IU/drop vs 400 IU/mL), reconstituted suspension BUD/storage rules, and hard pediatric exclusions."
+  },
+  "disclaimer": {
+    "fr": "Soutien documentaire uniquement — contenu conservé automatiquement et non validé par un clinicien humain. Cet outil n’est PAS un calculateur posologique automatisé et ne prétend à aucune validation clinique automatisée, conformité Loi 25/LRSSS, garantie de chiffrement ou adjudication RAMQ. Un pharmacien titulaire du Québec doit vérifier le poids réel, la concentration canadienne du flacon, la seringue orale graduée (mL), les contre-indications et la dose maximale adulte avant toute action. Fièvre ≥ 38,0 °C chez < 3 mois, détresse respiratoire, déshydratation sévère ou convulsion : appeler le 911 / urgence immédiate. Surdosage / erreur de concentration : Centre antipoison du Québec (CAPQ) 1-800-463-5060. Triage non urgent : Info-Santé 811.",
+    "en": "Documentation support only — automatically curated; not human verified. This catalog is NOT an automated patient dosing calculator and makes no claim of automated clinical validation, Law 25/LRSSS compliance or certification, encryption guarantees, or RAMQ billing adjudication. A licensed Quebec pharmacist must verify actual body weight, Canadian bottle concentration, calibrated oral syringe (mL), exclusions, and adult max cap before acting. Fever ≥ 38.0 °C in < 3 months, respiratory distress, severe dehydration, or seizures: call 911 / immediate ED. Overdose / concentration error: Quebec Poison Control (CAPQ) 1-800-463-5060. Non-urgent triage: Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-22",
+  "verificationStatus": "community-proposed",
+  "licence": {
+    "name": "Mixed Primary Open Government / Public Domain / Cite-Only Attribution (per-citation tags)",
+    "spdxOrTag": "Mixed-Primary-Attribution",
+    "url": null
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Synthèse originale bilingue extraite de faits cliniques structurés provenant de Santé Canada DPD (OGL-Canada-2.0), openFDA (US-Gov-Public-Domain, identifiants set_id/effective_time conservés et écarts canadiens signalés), INESSS GUO et SCP (cite-only, zéro citation textuelle verbatim tirée de sources cite-only). Toutes les courtes citations de provenance (<= 240 caractères) proviennent exclusivement de sources publiques ouvertes et sont vérifiées mot pour mot contre le corpus externe hors dépôt Git.",
+    "lastReviewedAt": "2026-12-22",
+    "sourceAuthority": "Health Canada DPD (OGL-Canada-2.0), U.S. FDA openFDA (US-Gov-Public-Domain), INESSS GUO & Canadian Paediatric Society (cite-only)",
+    "sourceUrls": [
+      "https://health-products.canada.ca/dpd-bdpp/",
+      "https://open.fda.gov/",
+      "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+      "https://cps.ca/en/documents"
+    ]
+  },
+  "hardExclusions": [
+    {
+      "id": "codeine-tramadol-under-18",
+      "drugOrProduct": {
+        "fr": "Codéine et tramadol",
+        "en": "Codeine and tramadol"
+      },
+      "minAgeOrExclusion": {
+        "fr": "CONTRE-INDIQUÉ < 18 ans (toute indication toux/douleur)",
+        "en": "CONTRAINDICATED < 18 years (all cough/pain indications)"
+      },
+      "clinicalRisk": {
+        "fr": "Métaboliseur ultra-rapide CYP2D6 : dépression respiratoire et décès pédiatrique.",
+        "en": "CYP2D6 ultra-rapid metabolizer risk: fatal pediatric respiratory depression."
+      },
+      "saferGuidance": {
+        "fr": "Acétaminophène, ibuprofène (≥ 6 mois) et mesures non pharmacologiques. Apnée/léthargie : 911.",
+        "en": "Acetaminophen, ibuprofen (≥ 6 mo), and non-pharmacologic measures. Apnea/limpness: 911."
+      }
+    },
+    {
+      "id": "asa-viral-under-18-reye",
+      "drugOrProduct": {
+        "fr": "Acide acétylsalicylique (AAS / Aspirine) et salicylates",
+        "en": "Acetylsalicylic acid (ASA / Aspirin) and salicylates"
+      },
+      "minAgeOrExclusion": {
+        "fr": "CONTRE-INDIQUÉ < 18 ans lors de maladie virale / fièvre",
+        "en": "CONTRAINDICATED < 18 years with viral illness / fever"
+      },
+      "clinicalRisk": {
+        "fr": "Syndrome de Reye (encéphalopathie et atteinte hépatique aiguë fatales).",
+        "en": "Reye syndrome (acute fatal encephalopathy and liver failure)."
+      },
+      "saferGuidance": {
+        "fr": "Acétaminophène ou ibuprofène (≥ 6 mois) selon le poids. Non urgent : Info-Santé 811.",
+        "en": "Weight-based acetaminophen or ibuprofen (≥ 6 mo). Non-urgent: Info-Santé 811."
+      }
+    },
+    {
+      "id": "otc-cough-cold-under-6",
+      "drugOrProduct": {
+        "fr": "Produits MVL toux et rhume (antitussifs, décongestionnants, antihistaminiques sédatifs)",
+        "en": "OTC cough and cold products (antitussives, decongestants, sedating antihistamines)"
+      },
+      "minAgeOrExclusion": {
+        "fr": "CONTRE-INDIQUÉ < 6 ans (Santé Canada)",
+        "en": "CONTRAINDICATED < 6 years (Health Canada)"
+      },
+      "clinicalRisk": {
+        "fr": "Absence d’efficacité et risque de surdosage/sédation/arythmie grave.",
+        "en": "Lack of efficacy and serious overdose/sedation/arrhythmia risk."
+      },
+      "saferGuidance": {
+        "fr": "Hygiène nasale saline, humidification, hydratation, miel si ≥ 12 mois uniquement.",
+        "en": "Saline nasal hygiene, humidity, hydration, honey only if ≥ 12 months."
+      }
+    },
+    {
+      "id": "topical-benzocaine-under-2",
+      "drugOrProduct": {
+        "fr": "Gels de dentition à la benzocaïne topique",
+        "en": "Topical benzocaine teething gels"
+      },
+      "minAgeOrExclusion": {
+        "fr": "NON RECOMMANDÉ / AVERTISSEMENT < 2 ans (Santé Canada)",
+        "en": "NOT RECOMMENDED / WARNING < 2 years (Health Canada)"
+      },
+      "clinicalRisk": {
+        "fr": "Méthémoglobinémie potentiellement fatale (cyanose, hypoxie).",
+        "en": "Potentially fatal methemoglobinemia (cyanosis, hypoxia)."
+      },
+      "saferGuidance": {
+        "fr": "Anneau de dentition réfrigéré (non gelé) et massage gingival doux. Cyanose : 911.",
+        "en": "Chilled (not frozen) teething ring and gentle gum massage. Cyanosis: 911."
+      }
+    },
+    {
+      "id": "honey-under-12-months",
+      "drugOrProduct": {
+        "fr": "Miel (toux ou apaisement)",
+        "en": "Honey (cough or soothing)"
+      },
+      "minAgeOrExclusion": {
+        "fr": "CONTRE-INDIQUÉ < 12 mois",
+        "en": "CONTRAINDICATED < 12 months"
+      },
+      "clinicalRisk": {
+        "fr": "Botulisme infantile (spores de Clostridium botulinum).",
+        "en": "Infant botulism (Clostridium botulinum spores)."
+      },
+      "saferGuidance": {
+        "fr": "Réserver le miel aux enfants ≥ 12 mois; chez < 12 mois : hydratation et solution saline.",
+        "en": "Reserve honey for children ≥ 12 months; under 12 mo: hydration and saline drops."
+      }
+    },
+    {
+      "id": "infant-fever-under-3-months-ed",
+      "drugOrProduct": {
+        "fr": "Fièvre chez le nourrisson < 3 mois (≥ 38,0 °C rectal)",
+        "en": "Fever in infants < 3 months (≥ 38.0 °C rectal)"
+      },
+      "minAgeOrExclusion": {
+        "fr": "ÉVALUATION MÉDICALE URGENTE / 911 — ne pas traiter à domicile sans avis",
+        "en": "URGENT ED / 911 ASSESSMENT — do not treat at home first"
+      },
+      "clinicalRisk": {
+        "fr": "Risque d’infection bactérienne invasive / sepsis néonatal.",
+        "en": "Risk of invasive bacterial infection / neonatal sepsis."
+      },
+      "saferGuidance": {
+        "fr": "Consulter immédiatement l’urgence ou appeler le 911; ne pas masquer la fièvre avant l’examen.",
+        "en": "Seek immediate ED evaluation or call 911; do not mask fever prior to assessment."
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "acetaminophen",
+      "category": "analgesics-antipyretics",
+      "drugName": {
+        "fr": "Acétaminophène",
+        "en": "Acetaminophen"
+      },
+      "indication": {
+        "fr": "Fièvre et douleur légère à modérée chez l’enfant",
+        "en": "Fever and mild-to-moderate pain in children"
+      },
+      "aliases": [
+        "acetaminophen",
+        "acetaminophene",
+        "tylenol",
+        "tempra",
+        "gouttes nourrisson",
+        "infant drops",
+        "160 mg/5 mL",
+        "80 mg/mL",
+        "tylenol nourrisson"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "10 à 15 mg/kg/dose toutes les 4 à 6 h au besoin (mesurer selon le poids réel en kg).",
+        "en": "10 to 15 mg/kg/dose every 4 to 6 hours as needed (dose by actual body weight in kg)."
+      },
+      "maxSingleDose": {
+        "fr": "15 mg/kg/dose (plafond adulte : 1 000 mg/dose; MVL usuel : 650 mg/dose)",
+        "en": "15 mg/kg/dose (adult cap: 1,000 mg/dose; typical OTC cap: 650 mg/dose)"
+      },
+      "maxDailyCap": {
+        "fr": "75 mg/kg/jour (max 5 doses/24 h MVL = 3 200 mg/j; plafond absolu adulte : 4 000 mg/j toutes sources confondues)",
+        "en": "75 mg/kg/day (OTC max 5 doses/24 h = 3,200 mg/day; absolute adult cap: 4,000 mg/day from all sources)"
+      },
+      "canadianConcentrations": [
+        "80 mg/mL (infant drops)",
+        "160 mg/5 mL (32 mg/mL children liquid)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Prêt à l’emploi : conserver à température ambiante (15–30 °C), hors de la portée des enfants.",
+          "en": "Ready-to-use: store at room temperature (15–30 °C), out of reach of children."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "PIÈGE ISMP CANADA (2,5×) : Le Canada commercialise ENCORE deux concentrations liquides — gouttes nourrisson 80 mg/mL ET liquide enfants 160 mg/5 mL (32 mg/mL). Confondre les deux cause un surdosage de 2,5×!",
+        "en": "ISMP CANADA TRAP (2.5×): Canada STILL markets BOTH liquid strengths — infant drops 80 mg/mL AND children’s liquid 160 mg/5 mL (32 mg/mL). Confusing them causes a 2.5× overdose!"
+      },
+      "counselingNotes": {
+        "fr": "Mesurer en mL uniquement avec une seringue orale graduée (jamais de cuillère à thé/soupe). Vérifier les doublons dans les produits rhume/grippe. Fièvre ≥ 38,0 °C chez un nourrisson < 3 mois = évaluation d’urgence/911 immédiate (ne pas masquer la fièvre avant). Surdosage : Centre antipoison du Québec (CAPQ) 1-800-463-5060 ou 911. Non urgent : Info-Santé 811.",
+        "en": "Measure in mL only using a calibrated oral syringe (never household teaspoons/tablespoons). Check for duplicate acetaminophen in cold/flu products. Fever ≥ 38.0 °C in an infant < 3 months = urgent ED/911 assessment (do not mask fever first). Overdose: Quebec Poison Control (CAPQ) 1-800-463-5060 or 911. Non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": {
+        "fr": "Les États-Unis ont retiré les gouttes 80 mg/mL en faveur du 160 mg/5 mL unique; le Canada conserve les DEUX concentrations en pharmacie.",
+        "en": "The U.S. discontinued 80 mg/mL infant drops in favor of a single 160 mg/5 mL liquid; Canada retains BOTH strengths on retail shelves."
+      },
+      "fdaSetId": "32ea1230-f9ae-46b0-910e-05cd187cee34",
+      "fdaEffectiveTime": "20250109",
+      "quebecContextNote": {
+        "fr": "Conseil MVL / protocole douleur légère (pl67-douleur-legere-a-moderee) : aucun code de facturation RAMQ attaché aux produits MVL pédiatriques.",
+        "en": "OTC / mild-pain protocol counseling (pl67-douleur-legere-a-moderee): no RAMQ billing act linked to pediatric OTC products."
+      },
+      "sourceQuote": "Overdose warning: Taking more than the recommended dose (overdose) may cause liver damage.",
+      "relatedProtocolIds": [
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedLabIntervalCodes": [
+        "alt",
+        "ast"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-acetaminophen",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Acetaminophen",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=acetaminophen",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-acetaminophen",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Acetaminophen",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:32ea1230-f9ae-46b0-910e-05cd187cee34&limit=1",
+          "publishedDate": "2025-01-09",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cps-acetaminophen",
+          "authority": "Canadian Paediatric Society (CPS, cite-only)",
+          "title": "Canadian Paediatric Society — Position Statements & Practice Points (cite-only)",
+          "url": "https://cps.ca/en/documents",
+          "publishedDate": "2024-01-01",
+          "sourceId": "cps-pediatrics",
+          "licenceTag": "Clinical-Society-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "ibuprofen",
+      "category": "analgesics-antipyretics",
+      "drugName": {
+        "fr": "Ibuprofène",
+        "en": "Ibuprofen"
+      },
+      "indication": {
+        "fr": "Fièvre et douleur inflammatoire chez l’enfant ≥ 6 mois",
+        "en": "Fever and inflammatory pain in children ≥ 6 months"
+      },
+      "aliases": [
+        "ibuprofen",
+        "ibuprofene",
+        "advil",
+        "motrin",
+        "40 mg/mL",
+        "100 mg/5 mL"
+      ],
+      "minAgeMonths": 6,
+      "weightBasedDose": {
+        "fr": "5 à 10 mg/kg/dose toutes les 6 à 8 h au besoin (≥ 6 mois; donner avec nourriture/lait si sensible).",
+        "en": "5 to 10 mg/kg/dose every 6 to 8 hours as needed (≥ 6 months; give with food/milk if GI upset)."
+      },
+      "maxSingleDose": {
+        "fr": "10 mg/kg/dose (plafond MVL : 400 mg/dose; Rx : 600–800 mg/dose adulte)",
+        "en": "10 mg/kg/dose (OTC cap: 400 mg/dose; Rx adult cap: 600–800 mg/dose)"
+      },
+      "maxDailyCap": {
+        "fr": "40 mg/kg/jour (max 4 doses/24 h; plafond MVL adulte : 1 200 mg/j; Rx : 2 400 mg/j)",
+        "en": "40 mg/kg/day (max 4 doses/24 h; OTC adult cap: 1,200 mg/day; Rx: 2,400 mg/day)"
+      },
+      "canadianConcentrations": [
+        "40 mg/mL (infant drops)",
+        "100 mg/5 mL (20 mg/mL children suspension)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Prêt à l’emploi : conserver à température ambiante (15–30 °C). Bien agiter avant chaque dose.",
+          "en": "Ready-to-use: store at room temperature (15–30 °C). Shake well before each dose."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "PIÈGE DE CONCENTRATION (2×) : Le Canada vend les gouttes nourrisson 40 mg/mL ET la suspension enfants 100 mg/5 mL (20 mg/mL). Ne jamais échanger les volumes sans recalculer!",
+        "en": "CONCENTRATION TRAP (2×): Canada markets infant drops 40 mg/mL AND children’s suspension 100 mg/5 mL (20 mg/mL). Never interchange volumes without recalculating!"
+      },
+      "counselingNotes": {
+        "fr": "EXCLURE < 6 mois; éviter si déshydratation, vomissements persistants, insuffisance rénale ou varicelle active. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Bien agiter. Signes graves (oligurie, léthargie, vomissements sanglants) : urgence/911; erreur de dose : CAPQ 1-800-463-5060; non urgent : Info-Santé 811.",
+        "en": "EXCLUDE < 6 months; avoid in dehydration, persistent vomiting, renal impairment, or active varicella. Measure in mL with calibrated oral syringe (never household spoons). Shake well. Severe signs (no urine, lethargy, bloody vomit): ED/911; dosing error: CAPQ 1-800-463-5060; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": {
+        "fr": "Même précaution d’étiquetage : vérifier la concentration canadienne imprimée sur le flacon avant tout conseil de volume.",
+        "en": "Verify the exact Canadian concentration printed on the bottle before advising any volume."
+      },
+      "fdaSetId": "00653b7c-7099-487e-9a01-e89781c21323",
+      "fdaEffectiveTime": "20260429",
+      "quebecContextNote": {
+        "fr": "Produit MVL pédiatrique — aucun code de facturation RAMQ attaché.",
+        "en": "Pediatric OTC product — no RAMQ billing act attached."
+      },
+      "sourceQuote": "Allergy alert: Ibuprofen may cause a severe allergic reaction, especially in people allergic to aspirin.",
+      "relatedProtocolIds": [
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedLabIntervalCodes": [
+        "creatinine",
+        "dfge"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-ibuprofen",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Ibuprofen",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=ibuprofen",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-ibuprofen",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Ibuprofen",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:00653b7c-7099-487e-9a01-e89781c21323&limit=1",
+          "publishedDate": "2026-04-29",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cps-ibuprofen",
+          "authority": "Canadian Paediatric Society (CPS, cite-only)",
+          "title": "Canadian Paediatric Society — Position Statements & Practice Points (cite-only)",
+          "url": "https://cps.ca/en/documents",
+          "publishedDate": "2024-01-01",
+          "sourceId": "cps-pediatrics",
+          "licenceTag": "Clinical-Society-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "amoxicillin",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Amoxicilline",
+        "en": "Amoxicillin"
+      },
+      "indication": {
+        "fr": "Pharyngite à SGA, otite moyenne aiguë (OMA), sinusite et pneumonie acquise en communauté",
+        "en": "GAS pharyngitis, acute otitis media (AOM), sinusitis, and community-acquired pneumonia"
+      },
+      "aliases": [
+        "amoxicillin",
+        "amoxicilline",
+        "amoxil"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "SGA : 50 mg/kg/jour 1×/j ou div BID × 10 j. OMA/sinusite/PAC haute dose : 80–90 mg/kg/jour div BID–TID.",
+        "en": "GAS: 50 mg/kg/day OD or div BID × 10 d. High-dose AOM/sinusitis/CAP: 80–90 mg/kg/day div BID–TID."
+      },
+      "maxSingleDose": {
+        "fr": "1 000 mg/dose (SGA 1×/j : max 1 000 mg/j)",
+        "en": "1,000 mg/dose (GAS OD: max 1,000 mg/day)"
+      },
+      "maxDailyCap": {
+        "fr": "1 000 mg/jour (SGA) ou 3 000 mg/jour (haute dose OMA/PAC selon INESSS)",
+        "en": "1,000 mg/day (GAS) or 3,000 mg/day (high-dose AOM/CAP per INESSS)"
+      },
+      "canadianConcentrations": [
+        "125 mg/5 mL",
+        "250 mg/5 mL"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 14,
+        "storageMode": "room-temp-or-refrigerate",
+        "storageInstructions": {
+          "fr": "Suspension reconstituée (Canada) : 7 jours à température ambiante (15–30 °C) OU 14 jours au réfrigérateur (2–8 °C). Ne pas congeler; jeter le reste après 14 jours.",
+          "en": "Reconstituted suspension (Canada): 7 days at room temperature (15–30 °C) OR 14 days refrigerated (2–8 °C). Do not freeze; discard remainder after 14 days."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Distinguer clairement 125 mg/5 mL vs 250 mg/5 mL et NE PAS confondre avec l’amoxicilline-clavulanate (Clavulin), dont la DLU et la limite en clavulanate diffèrent.",
+        "en": "Clearly distinguish 125 mg/5 mL vs 250 mg/5 mL and DO NOT confuse with amoxicillin-clavulanate (Clavulin), which has different BUD and clavulanate caps."
+      },
+      "counselingNotes": {
+        "fr": "Contre-indiqué si anaphylaxie ou réaction cutanée grave (SCAR) à la pénicilline. Bien agiter et mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Terminer la durée prescrite. Éruption urticarienne/gonflement/détresse respiratoire : 911; diarrhée légère ou doute : Info-Santé 811.",
+        "en": "Contraindicated in penicillin anaphylaxis or SCAR. Shake well and measure in mL with calibrated oral syringe (never household spoons). Complete prescribed duration. Hives/swelling/breathing trouble: 911; mild diarrhea or questions: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "00b86913-50c8-443f-8467-f4f499d358af",
+      "fdaEffectiveTime": "20260723",
+      "quebecContextNote": {
+        "fr": "Associé aux protocoles PL 67 pharyngite à streptocoque (pl67-pharyngite-streptocoque) et sinusite bactérienne aiguë (pl67-sinusite-bacterienne-aigue).",
+        "en": "Linked to Bill 67 GAS pharyngitis (pl67-pharyngite-streptocoque) and acute bacterial sinusitis (pl67-sinusite-bacterienne-aigue)."
+      },
+      "sourceQuote": "Store reconstituted suspension under refrigeration.",
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-amoxicillin",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Amoxicillin",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=amoxicillin",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-amoxicillin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Amoxicillin",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:00b86913-50c8-443f-8467-f4f499d358af&limit=1",
+          "publishedDate": "2026-07-23",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-amoxicillin",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "amoxicillin-clavulanate",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Amoxicilline-clavulanate (Clavulin)",
+        "en": "Amoxicillin-clavulanate (Clavulin)"
+      },
+      "indication": {
+        "fr": "Morsures cutanées, sinusite/OMA résistante ou infections réfractaires",
+        "en": "Animal/human bites, refractory sinusitis/AOM, or beta-lactamase-producing infections"
+      },
+      "aliases": [
+        "amoxicillin-clavulanate",
+        "amoxicilline-clavulanate",
+        "clavulin",
+        "amox-clav",
+        "125F",
+        "250F",
+        "200",
+        "400"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "Standard : 25–45 mg/kg/j amox div BID (7:1) ou TID (4:1). Haute dose : 80–90 mg/kg/j amox, clavulanate ≤ 10 mg/kg/j (+ amoxicilline seule au besoin).",
+        "en": "Standard: 25–45 mg/kg/day amox div BID (7:1) or TID (4:1). High-dose: 80–90 mg/kg/day amox, clavulanate ≤ 10 mg/kg/day (+ plain amoxicillin if needed)."
+      },
+      "maxSingleDose": {
+        "fr": "875 mg d’amoxicilline / 125 mg de clavulanate par dose",
+        "en": "875 mg amoxicillin / 125 mg clavulanate per dose"
+      },
+      "maxDailyCap": {
+        "fr": "Clavulanate ≤ 10 mg/kg/jour; plafond adulte : 1 750 mg amox / 250 mg clavulanate (875/125 mg BID)",
+        "en": "Clavulanate ≤ 10 mg/kg/day; adult cap: 1,750 mg amox / 250 mg clavulanate (875/125 mg BID)"
+      },
+      "canadianConcentrations": [
+        "4:1 — 125F (125/31.25 mg/5 mL)",
+        "4:1 — 250F (250/62.5 mg/5 mL)",
+        "7:1 — 200 (200/28.5 mg/5 mL)",
+        "7:1 — 400 (400/57 mg/5 mL)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 7,
+        "storageMode": "refrigerate-only",
+        "storageInstructions": {
+          "fr": "RÉFRIGÉRER OBLIGATOIREMENT (2–8 °C) : ratio canadien 7:1 (200/400) DLU = 7 JOURS; ratio canadien 4:1 (125F/250F) DLU = 10 JOURS. Ne pas congeler.",
+          "en": "MUST REFRIGERATE (2–8 °C): Canadian 7:1 (200/400) BUD = 7 DAYS; Canadian 4:1 (125F/250F) BUD = 10 DAYS. Do not freeze."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "CRITIQUE CANADA VS É.-U. : La suspension américaine 14:1 (600/42,9 mg/5 mL) N’EST PAS commercialisée de façon standard au Canada! Ne jamais substituer 4:1 à la place de 7:1 à haute dose (diarrhée sévère / excès de clavulanate > 10 mg/kg/j).",
+        "en": "CRITICAL CANADA VS US: U.S. 14:1 suspension (600/42.9 mg/5 mL) is NOT standardly marketed in Canada! Never substitute 4:1 for high-dose 7:1 (severe diarrhea / clavulanate > 10 mg/kg/day)."
+      },
+      "counselingNotes": {
+        "fr": "Administrer au début d’un repas pour limiter les malaises GI. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Bien agiter. Anaphylaxie/détresse respiratoire/œdème : 911; diarrhée persistante ou doute sur le ratio : Info-Santé 811.",
+        "en": "Give at the start of a meal to reduce GI upset. Measure in mL with calibrated oral syringe (never household spoons). Shake well. Anaphylaxis/breathing trouble/swelling: 911; persistent diarrhea or ratio questions: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": {
+        "fr": "Le Canada utilise 4:1 (DLU 10 j) et 7:1 (DLU 7 j) au réfrigérateur; la haute dose INESSS associe Clavulin 7:1 + amoxicilline seule au lieu de l’ES 14:1 américain (DLU 10 j FDA).",
+        "en": "Canada markets 4:1 (10 d BUD) and 7:1 (7 d BUD) refrigerated; INESSS high-dose uses 7:1 plus plain amoxicillin instead of U.S. ES 14:1 (10 d FDA BUD)."
+      },
+      "fdaSetId": "00b86913-50c8-443f-8467-f4f499d358af",
+      "fdaEffectiveTime": "20260723",
+      "quebecContextNote": {
+        "fr": "Morsures cutanées (pl67-morsures-cutanees) et sinusite bactérienne aiguë réfractaire (pl67-sinusite-bacterienne-aigue).",
+        "en": "Animal/human bites (pl67-morsures-cutanees) and refractory acute bacterial sinusitis (pl67-sinusite-bacterienne-aigue)."
+      },
+      "sourceQuote": "Hepatic dysfunction and cholestatic jaundice: Discontinue if signs/symptoms of hepatitis occur. Monitor liver function tests in patients with hepatic impairment.",
+      "relatedProtocolIds": [
+        "pl67-morsures-cutanees",
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-amoxicillin-clavulanate",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Amoxicillin-clavulanate (Clavulin)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=clavulanic%20acid",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-amoxicillin-clavulanate",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Amoxicillin-clavulanate (Clavulin)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:00b86913-50c8-443f-8467-f4f499d358af&limit=1",
+          "publishedDate": "2026-07-23",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-amoxicillin-clavulanate",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "cephalexin",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Céfalexine (Keflex)",
+        "en": "Cephalexin (Keflex)"
+      },
+      "indication": {
+        "fr": "Impétigo, infections cutanées (SSTI) et cystite pédiatrique non compliquée",
+        "en": "Impetigo, skin/soft tissue infections (SSTI), and uncomplicated pediatric UTI"
+      },
+      "aliases": [
+        "cephalexin",
+        "cefalexine",
+        "keflex"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "25 à 50 mg/kg/jour divisés TID–QID (option BID pour impétigo/SSTI léger ou SGA).",
+        "en": "25 to 50 mg/kg/day divided TID–QID (BID option for mild SSTI/impetigo or GAS)."
+      },
+      "maxSingleDose": {
+        "fr": "500 mg/dose",
+        "en": "500 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "2 000 mg/jour (adulte standard; 4 000 mg/j infections sévères)",
+        "en": "2,000 mg/day (standard adult cap; 4,000 mg/day severe infections)"
+      },
+      "canadianConcentrations": [
+        "125 mg/5 mL",
+        "250 mg/5 mL"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 14,
+        "storageMode": "refrigerate-only",
+        "storageInstructions": {
+          "fr": "RÉFRIGÉRER (2–8 °C) après reconstitution. DLU = 14 JOURS. Bien agiter avant chaque dose.",
+          "en": "REFRIGERATE (2–8 °C) after reconstitution. BUD = 14 DAYS. Shake well before each dose."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Vérifier 125 mg/5 mL vs 250 mg/5 mL. Ne pas confondre avec céfadroxil, céfprozil ou céfixime.",
+        "en": "Verify 125 mg/5 mL vs 250 mg/5 mL. Do not confuse with cefadroxil, cefprozil, or cefixime."
+      },
+      "counselingNotes": {
+        "fr": "Évaluer la réactivité croisée des chaînes latérales si allergie IgE/SCAR sévère aux bêta-lactamines. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Réaction allergique sévère/détresse : 911; selles molles bénignes ou questions : Info-Santé 811.",
+        "en": "Assess side-chain cross-reactivity in severe IgE/SCAR beta-lactam allergy. Measure in mL with calibrated oral syringe (never household spoons). Severe allergy/distress: 911; mild loose stools or questions: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "06c2fb2e-0539-4f16-bac4-e15a575ca802",
+      "fdaEffectiveTime": "20260403",
+      "quebecContextNote": {
+        "fr": "Associé au protocole PL 67 impétigo (pl67-impetigo).",
+        "en": "Linked to Bill 67 impetigo protocol (pl67-impetigo)."
+      },
+      "sourceQuote": "The recommended total daily dose of oral cephalexin for pediatric patients is 25 to 50 mg/kg given in equally divided doses for 7 to 14 days.",
+      "relatedProtocolIds": [
+        "pl67-impetigo"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-cephalexin",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Cephalexin (Keflex)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=cephalexin",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-cephalexin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Cephalexin (Keflex)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:06c2fb2e-0539-4f16-bac4-e15a575ca802&limit=1",
+          "publishedDate": "2026-04-03",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-cephalexin",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "cefadroxil",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Céfadroxil",
+        "en": "Cefadroxil"
+      },
+      "indication": {
+        "fr": "Pharyngite à SGA (allergie non anaphylactique à la pénicilline) et impétigo/SSTI",
+        "en": "GAS pharyngitis (non-anaphylactic penicillin allergy) and impetigo/SSTI"
+      },
+      "aliases": [
+        "cefadroxil",
+        "duricef"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "30 mg/kg/jour 1×/j ou divisé BID (selon indication SGA ou SSTI).",
+        "en": "30 mg/kg/day once daily or divided BID (depending on GAS or SSTI indication)."
+      },
+      "maxSingleDose": {
+        "fr": "1 000 mg/dose",
+        "en": "1,000 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "1 000 mg/jour (SGA); 2 000 mg/jour (SSTI)",
+        "en": "1,000 mg/day (GAS); 2,000 mg/day (SSTI)"
+      },
+      "canadianConcentrations": [
+        "250 mg/5 mL",
+        "500 mg/5 mL"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 14,
+        "storageMode": "refrigerate-only",
+        "storageInstructions": {
+          "fr": "RÉFRIGÉRER (2–8 °C) après reconstitution. DLU = 14 JOURS. Bien agiter avant utilisation.",
+          "en": "REFRIGERATE (2–8 °C) after reconstitution. BUD = 14 DAYS. Shake well before use."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Concentrations canadiennes élevées (250 ou 500 mg/5 mL — vérifier attentivement le flacon et les ruptures périodiques de liquide au Canada!).",
+        "en": "High Canadian liquid strengths (250 or 500 mg/5 mL — carefully verify bottle strength and check periodic Canadian liquid supply constraints!)."
+      },
+      "counselingNotes": {
+        "fr": "Éviter en cas d’anaphylaxie/SCAR sévère aux bêta-lactamines à chaîne latérale similaire. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Urgence allergique/détresse : 911; questions : Info-Santé 811.",
+        "en": "Avoid in severe IgE/SCAR beta-lactam allergy with shared side chain. Measure in mL with calibrated oral syringe (never household spoons). Allergic emergency/distress: 911; questions: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "02566385-46f3-255a-e063-6294a90a1d1c",
+      "fdaEffectiveTime": "20240626",
+      "quebecContextNote": {
+        "fr": "Alternative SGA (pl67-pharyngite-streptocoque) et impétigo (pl67-impetigo).",
+        "en": "Alternative for GAS (pl67-pharyngite-streptocoque) and impetigo (pl67-impetigo)."
+      },
+      "sourceQuote": "Children For urinary tract infections, the recommended daily dosage for children is 30 mg/kg/day in divided doses every 12 hours.",
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-impetigo"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-cefadroxil",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Cefadroxil",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=cefadroxil",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-cefadroxil",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Cefadroxil",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:02566385-46f3-255a-e063-6294a90a1d1c&limit=1",
+          "publishedDate": "2024-06-26",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-cefadroxil",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "cefprozil",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Céfprozil",
+        "en": "Cefprozil"
+      },
+      "indication": {
+        "fr": "OMA, sinusite bactérienne et pharyngite (≥ 6 mois)",
+        "en": "AOM, bacterial sinusitis, and pharyngitis (≥ 6 months)"
+      },
+      "aliases": [
+        "cefprozil",
+        "cefzil"
+      ],
+      "minAgeMonths": 6,
+      "weightBasedDose": {
+        "fr": "15 à 30 mg/kg/jour divisés BID (30 mg/kg/j pour OMA/sinusite).",
+        "en": "15 to 30 mg/kg/day divided BID (30 mg/kg/day for AOM/sinusitis)."
+      },
+      "maxSingleDose": {
+        "fr": "500 mg/dose",
+        "en": "500 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "1 000 mg/jour",
+        "en": "1,000 mg/day"
+      },
+      "canadianConcentrations": [
+        "125 mg/5 mL",
+        "250 mg/5 mL"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 14,
+        "storageMode": "refrigerate-only",
+        "storageInstructions": {
+          "fr": "RÉFRIGÉRER (2–8 °C) après reconstitution. DLU = 14 JOURS.",
+          "en": "REFRIGERATE (2–8 °C) after reconstitution. BUD = 14 DAYS."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Distinguer 125 mg/5 mL vs 250 mg/5 mL; ne pas confondre avec céfalexine ou céfuroxime (DLU 10 j).",
+        "en": "Distinguish 125 mg/5 mL vs 250 mg/5 mL; do not confuse with cephalexin or cefuroxime (10 d BUD)."
+      },
+      "counselingNotes": {
+        "fr": "Monographie ≥ 6 mois. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Bien agiter. Allergie sévère/détresse : 911; non urgent : Info-Santé 811.",
+        "en": "Monograph ≥ 6 months. Measure in mL with calibrated oral syringe (never household spoons). Shake well. Severe allergy/distress: 911; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "14527f4a-ce99-449d-a5a5-9edd7fb28dee",
+      "fdaEffectiveTime": "20251010",
+      "quebecContextNote": {
+        "fr": "Option de 2e ligne pour OMA/sinusite (pl67-sinusite-bacterienne-aigue).",
+        "en": "Second-line option for AOM/sinusitis (pl67-sinusite-bacterienne-aigue)."
+      },
+      "sourceQuote": "Otitis Media: Caused by Streptococcus pneumoniae, Haemophilus influenzae (including ß-lactamase-producing strains), and Moraxella (Branhamella) catarrhalis (including ß-lactamase-producing strains).",
+      "relatedProtocolIds": [
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-cefprozil",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Cefprozil",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=cefprozil",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-cefprozil",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Cefprozil",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:14527f4a-ce99-449d-a5a5-9edd7fb28dee&limit=1",
+          "publishedDate": "2025-10-10",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-cefprozil",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "cefixime",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Céfixime (Suprax)",
+        "en": "Cefixime (Suprax)"
+      },
+      "indication": {
+        "fr": "Infection urinaire fébrile / pyélonéphrite pédiatrique (≥ 6 mois; pas pour SSTI Gram+)",
+        "en": "Pediatric febrile UTI / pyelonephritis (≥ 6 months; not for Gram-positive SSTI)"
+      },
+      "aliases": [
+        "cefixime",
+        "suprax"
+      ],
+      "minAgeMonths": 6,
+      "weightBasedDose": {
+        "fr": "8 mg/kg/jour 1×/j (ou div BID; certains protocoles de pyélonéphrite : 16 mg/kg au jour 1).",
+        "en": "8 mg/kg/day once daily (or div BID; some pyelonephritis guidelines use 16 mg/kg Day 1)."
+      },
+      "maxSingleDose": {
+        "fr": "400 mg/dose",
+        "en": "400 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "400 mg/jour",
+        "en": "400 mg/day"
+      },
+      "canadianConcentrations": [
+        "100 mg/5 mL"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 14,
+        "storageMode": "room-temp-or-refrigerate",
+        "storageInstructions": {
+          "fr": "Température ambiante (15–30 °C) OU réfrigéré (2–8 °C). DLU = 14 JOURS. Bien agiter.",
+          "en": "Room temperature (15–30 °C) OR refrigerated (2–8 °C). BUD = 14 DAYS. Shake well."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Non indiqué pour les infections cutanées à S. aureus / streptocoque (couverture Gram+ faible).",
+        "en": "Not indicated for S. aureus / Gram-positive skin infections (poor Gram-positive coverage)."
+      },
+      "counselingNotes": {
+        "fr": "Monographie ≥ 6 mois. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Fièvre persistante/vomissements/déshydratation : urgence/911; non urgent : Info-Santé 811.",
+        "en": "Monograph ≥ 6 months. Measure in mL with calibrated oral syringe (never household spoons). Persistent fever/vomiting/dehydration: ED/911; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "068e6edd-a5fe-40d8-8dcf-ac82b78dced4",
+      "fdaEffectiveTime": "20261202",
+      "quebecContextNote": {
+        "fr": "Référence pédiatrique SCP/INESSS; cross-réf. protocole ITSS adulte (pl31-gonorrhee-chlamydia).",
+        "en": "CPS/INESSS pediatric UTI reference; cross-ref adult STI protocol (pl31-gonorrhee-chlamydia)."
+      },
+      "sourceQuote": "Discard unused portion after 14 days.",
+      "relatedProtocolIds": [
+        "pl31-gonorrhee-chlamydia"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-cefixime",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Cefixime (Suprax)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=cefixime",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-cefixime",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Cefixime (Suprax)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:068e6edd-a5fe-40d8-8dcf-ac82b78dced4&limit=1",
+          "publishedDate": "2026-12-02",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-cefixime",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "cefuroxime-axetil",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Céfuroxime axétil (Ceftin)",
+        "en": "Cefuroxime axetil (Ceftin)"
+      },
+      "indication": {
+        "fr": "OMA, sinusite bactérienne et pharyngite (≥ 3 mois)",
+        "en": "AOM, bacterial sinusitis, and pharyngitis (≥ 3 months)"
+      },
+      "aliases": [
+        "cefuroxime",
+        "cefuroxime-axetil",
+        "ceftin"
+      ],
+      "minAgeMonths": 3,
+      "weightBasedDose": {
+        "fr": "20 à 30 mg/kg/jour divisés BID, administrer AVEC nourriture pour améliorer l’absorption.",
+        "en": "20 to 30 mg/kg/day divided BID; administer WITH food to improve absorption."
+      },
+      "maxSingleDose": {
+        "fr": "500 mg/dose",
+        "en": "500 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "1 000 mg/jour",
+        "en": "1,000 mg/day"
+      },
+      "canadianConcentrations": [
+        "125 mg/5 mL"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 10,
+        "storageMode": "refrigerate-only",
+        "storageInstructions": {
+          "fr": "RÉFRIGÉRER (2–8 °C) après reconstitution. DLU = 10 JOURS (plus court que céfalexine/céfprozil!).",
+          "en": "REFRIGERATE (2–8 °C) after reconstitution. BUD = 10 DAYS (shorter than cephalexin/cefprozil!)."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Attention : DLU 10 jours (et non 14 jours) et les comprimés NE sont PAS bioéquivalents mg pour mg à la suspension!",
+        "en": "Caution: BUD is 10 days (not 14 days), and tablets are NOT bioequivalent mg-for-mg to oral suspension!"
+      },
+      "counselingNotes": {
+        "fr": "Goût amer : donner avec de la nourriture/collation et rincer avec un liquide apprécié. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Allergie sévère/détresse : 911; non urgent : Info-Santé 811.",
+        "en": "Bitter taste: give with food/snack and follow with a favorite drink. Measure in mL with calibrated oral syringe (never household spoons). Severe allergy/distress: 911; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "119c4d09-2324-498f-9318-1f8db49ad4b6",
+      "fdaEffectiveTime": "20251008",
+      "quebecContextNote": {
+        "fr": "Option de 2e ligne pour OMA/sinusite (pl67-sinusite-bacterienne-aigue).",
+        "en": "Second-line option for AOM/sinusitis (pl67-sinusite-bacterienne-aigue)."
+      },
+      "sourceQuote": "Tablets and oral suspension are not bioequivalent and are therefore not substitutable on a milligram-per-milligram basis.",
+      "relatedProtocolIds": [
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-cefuroxime-axetil",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Cefuroxime axetil (Ceftin)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=cefuroxime",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-cefuroxime-axetil",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Cefuroxime axetil (Ceftin)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:119c4d09-2324-498f-9318-1f8db49ad4b6&limit=1",
+          "publishedDate": "2025-10-08",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-cefuroxime-axetil",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "penicillin-v-potassium",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Pénicilline V potassique",
+        "en": "Penicillin V potassium"
+      },
+      "indication": {
+        "fr": "Pharyngite à streptocoque du groupe A (SGA) — 10 jours",
+        "en": "Group A streptococcal (GAS) pharyngitis — 10 days"
+      },
+      "aliases": [
+        "penicillin-v",
+        "penicillin v",
+        "penicilline v",
+        "penicilline",
+        "pen-vk",
+        "150 mg/5 mL",
+        "300 mg/5 mL"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "25 à 50 mg/kg/jour divisés BID–TID × 10 j (repères SGA : ≤ 27 kg : 250 mg BID–TID; > 27 kg : 500 mg BID–TID).",
+        "en": "25 to 50 mg/kg/day divided BID–TID × 10 d (GAS guide: ≤ 27 kg: 250 mg BID–TID; > 27 kg: 500 mg BID–TID)."
+      },
+      "maxSingleDose": {
+        "fr": "500 mg/dose (750 mg selon certains schémas BID)",
+        "en": "500 mg/dose (750 mg in select BID regimens)"
+      },
+      "maxDailyCap": {
+        "fr": "1 500 à 2 000 mg/jour",
+        "en": "1,500 to 2,000 mg/day"
+      },
+      "canadianConcentrations": [
+        "150 mg/5 mL",
+        "300 mg/5 mL"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 14,
+        "storageMode": "refrigerate-only",
+        "storageInstructions": {
+          "fr": "RÉFRIGÉRER (2–8 °C) après reconstitution. DLU = 14 JOURS.",
+          "en": "REFRIGERATE (2–8 °C) after reconstitution. BUD = 14 DAYS."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Les concentrations canadiennes sont 150 mg/5 mL et 300 mg/5 mL (distinctes des étiquettes américaines 125/250 mg/5 mL!).",
+        "en": "Canadian strengths are 150 mg/5 mL and 300 mg/5 mL (distinct from U.S. 125/250 mg/5 mL labels!)."
+      },
+      "counselingNotes": {
+        "fr": "Contre-indiqué si allergie à la pénicilline. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Compléter les 10 jours. Anaphylaxie/détresse respiratoire : 911; questions : Info-Santé 811.",
+        "en": "Contraindicated in penicillin allergy. Measure in mL with calibrated oral syringe (never household spoons). Complete all 10 days. Anaphylaxis/breathing distress: 911; questions: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": {
+        "fr": "Canada : 150 mg/5 mL et 300 mg/5 mL; É.-U. (openFDA) : 125 mg/5 mL et 250 mg/5 mL.",
+        "en": "Canada markets 150 mg/5 mL and 300 mg/5 mL; U.S. (openFDA) markets 125 mg/5 mL and 250 mg/5 mL."
+      },
+      "fdaSetId": "3111ca84-6f8e-45ea-91a1-9cb99c63607e",
+      "fdaEffectiveTime": "20230131",
+      "quebecContextNote": {
+        "fr": "Protocole PL 67 pharyngite à streptocoque (pl67-pharyngite-streptocoque).",
+        "en": "Bill 67 GAS pharyngitis protocol (pl67-pharyngite-streptocoque)."
+      },
+      "sourceQuote": "After reconstitution, solution must be stored in a refrigerator.",
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-penicillin-v-potassium",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Penicillin V potassium",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=penicillin%20v",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-penicillin-v-potassium",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Penicillin V potassium",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:3111ca84-6f8e-45ea-91a1-9cb99c63607e&limit=1",
+          "publishedDate": "2023-01-31",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-penicillin-v-potassium",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "azithromycin",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Azithromycine (Zithromax)",
+        "en": "Azithromycin (Zithromax)"
+      },
+      "indication": {
+        "fr": "SGA (allergie sévère à la pénicilline), OMA et pneumonie atypique (≥ 6 mois)",
+        "en": "GAS (severe penicillin allergy), AOM, and atypical CAP (≥ 6 months)"
+      },
+      "aliases": [
+        "azithromycin",
+        "azithromycine",
+        "zithromax"
+      ],
+      "minAgeMonths": 6,
+      "weightBasedDose": {
+        "fr": "SGA (allergie sévère) : 12 mg/kg 1×/j × 5 j. OMA/PAC : 10 mg/kg jour 1, puis 5 mg/kg 1×/j jours 2 à 5.",
+        "en": "GAS (severe allergy): 12 mg/kg once daily × 5 d. AOM/CAP: 10 mg/kg Day 1, then 5 mg/kg once daily Days 2–5."
+      },
+      "maxSingleDose": {
+        "fr": "500 mg/dose (jour 1 ou SGA); 250 mg/dose (jours 2–5 OMA/PAC)",
+        "en": "500 mg/dose (Day 1 or GAS); 250 mg/dose (Days 2–5 AOM/CAP)"
+      },
+      "maxDailyCap": {
+        "fr": "500 mg/jour (SGA ou jour 1); 250 mg/jour (jours 2–5 OMA/PAC)",
+        "en": "500 mg/day (GAS or Day 1); 250 mg/day (Days 2–5 AOM/CAP)"
+      },
+      "canadianConcentrations": [
+        "100 mg/5 mL",
+        "200 mg/5 mL"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 10,
+        "storageMode": "room-temp-or-refrigerate",
+        "storageInstructions": {
+          "fr": "Température ambiante OU réfrigéré (5–30 °C). DLU = 10 JOURS (et NON 14 jours!).",
+          "en": "Room temperature OR refrigerated (5–30 °C). BUD = 10 DAYS (NOT 14 days!)."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Vérifier 100 mg/5 mL vs 200 mg/5 mL. DLU 10 jours uniquement (risque d’erreur avec clarithromycine 14 j).",
+        "en": "Verify 100 mg/5 mL vs 200 mg/5 mL. BUD is 10 days only (do not confuse with clarithromycin 14 d)."
+      },
+      "counselingNotes": {
+        "fr": "Risque de sténose hypertrophique du pylore chez les nourrissons < 6 semaines; prudence QTc. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Vomissements en jet chez nourrisson, syncope ou détresse : 911; non urgent : Info-Santé 811.",
+        "en": "Infantile hypertrophic pyloric stenosis risk in neonates < 6 weeks; QTc caution. Measure in mL with calibrated oral syringe (never household spoons). Projectile vomiting in infant, syncope, or distress: 911; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "003307c5-3f73-4a5d-a704-bfdea3c656e8",
+      "fdaEffectiveTime": "20260316",
+      "quebecContextNote": {
+        "fr": "Alternative SGA allergie sévère (pl67-pharyngite-streptocoque).",
+        "en": "Alternative for severe-allergy GAS (pl67-pharyngite-streptocoque)."
+      },
+      "sourceQuote": "Use of azithromycin for the treatment of acute bacterial sinusitis and community-acquired pneumonia in pediatric patients (6 months of age or greater) is supported by adequate and well-controlled trials in adults.",
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-azithromycin",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Azithromycin (Zithromax)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=azithromycin",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-azithromycin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Azithromycin (Zithromax)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:003307c5-3f73-4a5d-a704-bfdea3c656e8&limit=1",
+          "publishedDate": "2026-03-16",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-azithromycin",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "clarithromycin",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Clarithromycine (Biaxin)",
+        "en": "Clarithromycin (Biaxin)"
+      },
+      "indication": {
+        "fr": "SGA, OMA et PAC pédiatriques (≥ 6 mois)",
+        "en": "Pediatric GAS, AOM, and CAP (≥ 6 months)"
+      },
+      "aliases": [
+        "clarithromycin",
+        "clarithromycine",
+        "biaxin"
+      ],
+      "minAgeMonths": 6,
+      "weightBasedDose": {
+        "fr": "15 mg/kg/jour divisés BID (7,5 mg/kg/dose q12h).",
+        "en": "15 mg/kg/day divided BID (7.5 mg/kg/dose q12h)."
+      },
+      "maxSingleDose": {
+        "fr": "500 mg/dose",
+        "en": "500 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "1 000 mg/jour",
+        "en": "1,000 mg/day"
+      },
+      "canadianConcentrations": [
+        "125 mg/5 mL",
+        "250 mg/5 mL"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 14,
+        "storageMode": "room-temp-do-not-refrigerate",
+        "storageInstructions": {
+          "fr": "NE PAS RÉFRIGÉRER! Conserver à température ambiante (15–25 °C) uniquement — le froid épaissit/gélifie la suspension. DLU = 14 JOURS.",
+          "en": "DO NOT REFRIGERATE! Store at room temperature (15–25 °C) only — cold gels/thickens the suspension. BUD = 14 DAYS."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "PIÈGE DE TEMPÉRATURE : NE JAMAIS réfrigérer! Vérifier 125 vs 250 mg/5 mL et les interactions majeures CYP3A4 / QT.",
+        "en": "TEMPERATURE TRAP: NEVER refrigerate! Verify 125 vs 250 mg/5 mL and major CYP3A4 / QT interactions."
+      },
+      "counselingNotes": {
+        "fr": "Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Bien agiter. Signes d’arythmie/syncope/allergie grave : 911; goût métallique ou GI léger : Info-Santé 811.",
+        "en": "Measure in mL with calibrated oral syringe (never household spoons). Shake well. Arrhythmia/syncope/severe allergy: 911; metallic taste or mild GI upset: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "0be243c6-de02-45dd-8210-cab1bbc8dfa7",
+      "fdaEffectiveTime": "20261109",
+      "quebecContextNote": {
+        "fr": "Ne jamais confondre avec la clindamycine (75 mg/5 mL, également à température ambiante).",
+        "en": "Never confuse with clindamycin (75 mg/5 mL, also room temperature only)."
+      },
+      "sourceQuote": "The recommended daily dosage is 15 mg/kg/day divided every 12 hours for 10 days (up to the adult dose).",
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-clarithromycin",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Clarithromycin (Biaxin)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=clarithromycin",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-clarithromycin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Clarithromycin (Biaxin)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:0be243c6-de02-45dd-8210-cab1bbc8dfa7&limit=1",
+          "publishedDate": "2026-11-09",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-clarithromycin",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "clindamycin",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Clindamycine (palmitate)",
+        "en": "Clindamycin (palmitate)"
+      },
+      "indication": {
+        "fr": "SGA (allergie sévère) et infections cutanées SARM pédiatriques",
+        "en": "GAS (severe allergy) and pediatric MRSA skin/soft tissue infections"
+      },
+      "aliases": [
+        "clindamycin",
+        "clindamycine",
+        "dalacin"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "SGA : 20 mg/kg/jour div TID. SSTI/SARM : 20 à 30 mg/kg/jour div TID.",
+        "en": "GAS: 20 mg/kg/day div TID. SSTI/MRSA: 20 to 30 mg/kg/day div TID."
+      },
+      "maxSingleDose": {
+        "fr": "300 mg/dose (SGA) à 600 mg/dose (SARM)",
+        "en": "300 mg/dose (GAS) to 600 mg/dose (MRSA)"
+      },
+      "maxDailyCap": {
+        "fr": "900 mg/jour (SGA); 1 800 mg/jour (SARM)",
+        "en": "900 mg/day (GAS); 1,800 mg/day (MRSA)"
+      },
+      "canadianConcentrations": [
+        "75 mg/5 mL (palmitate)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 14,
+        "storageMode": "room-temp-do-not-refrigerate",
+        "storageInstructions": {
+          "fr": "NE PAS RÉFRIGÉRER! Conserver à température ambiante (≤ 25 °C) uniquement — la réfrigération gélifie la solution. DLU = 14 JOURS.",
+          "en": "DO NOT REFRIGERATE! Store at room temperature (≤ 25 °C) only — refrigeration gels/thickens the solution. BUD = 14 DAYS."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "PIÈGE DE TEMPÉRATURE : NE JAMAIS réfrigérer! Ne pas confondre avec la clarithromycine.",
+        "en": "TEMPERATURE TRAP: NEVER refrigerate! Do not confuse with clarithromycin."
+      },
+      "counselingNotes": {
+        "fr": "Risque de colite à C. difficile; conseiller des astuces d’observance (goût très amer). Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Diarrhée sanglante/douleur abdominale sévère/allergie : 911; selles molles bénignes : Info-Santé 811.",
+        "en": "C. difficile risk; provide bitter-taste adherence counseling. Measure in mL with calibrated oral syringe (never household spoons). Bloody diarrhea/severe abdominal pain/allergy: 911; mild loose stools: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "0800afad-e4cd-4f70-aaa1-a14547be4729",
+      "fdaEffectiveTime": "20250424",
+      "quebecContextNote": {
+        "fr": "Alternative allergie sévère (pl67-pharyngite-streptocoque, pl67-impetigo).",
+        "en": "Severe-allergy alternative (pl67-pharyngite-streptocoque, pl67-impetigo)."
+      },
+      "sourceQuote": "Concomitant administration of food does not adversely affect the absorption of clindamycin palmitate HCl contained in clindamycin palmitate hydrochloride for oral solution (Pediatric) flavored granules.",
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-impetigo"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-clindamycin",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Clindamycin (palmitate)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=clindamycin",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-clindamycin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Clindamycin (palmitate)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:0800afad-e4cd-4f70-aaa1-a14547be4729&limit=1",
+          "publishedDate": "2025-04-24",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-clindamycin",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "tmp-smx",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Triméthoprime-sulfaméthoxazole (TMP-SMX)",
+        "en": "Trimethoprim-sulfamethoxazole (TMP-SMX)"
+      },
+      "indication": {
+        "fr": "Infection urinaire pédiatrique et infections cutanées SARM (≥ 2 mois)",
+        "en": "Pediatric UTI and MRSA skin infections (≥ 2 months)"
+      },
+      "aliases": [
+        "tmp-smx",
+        "trimethoprim-sulfamethoxazole",
+        "trimethoprime-sulfamethoxazole",
+        "septra",
+        "bactrim"
+      ],
+      "minAgeMonths": 2,
+      "weightBasedDose": {
+        "fr": "8 à 12 mg TMP/kg/jour divisés BID (calculer sur la composante TMP!).",
+        "en": "8 to 12 mg TMP/kg/day divided BID (calculate based on the TMP component!)."
+      },
+      "maxSingleDose": {
+        "fr": "160 mg TMP / 800 mg SMX (1 comprimé DS)",
+        "en": "160 mg TMP / 800 mg SMX (1 DS tablet)"
+      },
+      "maxDailyCap": {
+        "fr": "320 mg TMP/jour (1 comprimé DS BID)",
+        "en": "320 mg TMP/day (1 DS tablet BID)"
+      },
+      "canadianConcentrations": [
+        "40 mg TMP / 200 mg SMX per 5 mL (ready-to-use)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Suspension prête à l’emploi : température ambiante (15–30 °C), à l’abri de la lumière.",
+          "en": "Ready-to-use suspension: room temperature (15–30 °C), protect from light."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Toujours calculer la dose sur la composante triméthoprime (TMP 40 mg/5 mL = 8 mg TMP/mL), jamais sur le total TMP+SMX!",
+        "en": "Always calculate on the trimethoprim (TMP 40 mg/5 mL = 8 mg TMP/mL) component, never total TMP+SMX!"
+      },
+      "counselingNotes": {
+        "fr": "EXCLURE < 2 mois (ictère nucléaire / kernictère). Précautions déficit G6PD, hyperkaliémie et réactions cutanées graves (SJS/NET). Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Éruption avec fièvre/cloques ou détresse : 911; hydratation/suivi : Info-Santé 811.",
+        "en": "EXCLUDE < 2 months (kernicterus). G6PD, hyperkalemia, and SCAR (SJS/TEN) cautions. Measure in mL with calibrated oral syringe (never household spoons). Fever/blistering rash or distress: 911; hydration/follow-up: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "079c828c-148f-45b9-966e-d8906043b2a2",
+      "fdaEffectiveTime": "20241217",
+      "quebecContextNote": {
+        "fr": "Cross-réf. protocole infection urinaire femme adulte (pl41-infection-urinaire-femme).",
+        "en": "Cross-ref adult female UTI protocol (pl41-infection-urinaire-femme)."
+      },
+      "sourceQuote": "Pediatric Use Sulfamethoxazole and trimethoprim is contraindicated for infants younger than 2 months of age (see INDICATIONS and CONTRAINDICATIONS sections).",
+      "relatedProtocolIds": [
+        "pl41-infection-urinaire-femme"
+      ],
+      "relatedLabIntervalCodes": [
+        "k",
+        "creatinine"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-tmp-smx",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Trimethoprim-sulfamethoxazole (TMP-SMX)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=trimethoprim",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-tmp-smx",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Trimethoprim-sulfamethoxazole (TMP-SMX)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:079c828c-148f-45b9-966e-d8906043b2a2&limit=1",
+          "publishedDate": "2024-12-17",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "nitrofurantoin",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Nitrofurantoïne",
+        "en": "Nitrofurantoin"
+      },
+      "indication": {
+        "fr": "Cystite basse uniquement (NON pour pyélonéphrite / UTI fébrile; ≥ 1 mois)",
+        "en": "Lower cystitis only (NOT pyelonephritis / febrile UTI; ≥ 1 month)"
+      },
+      "aliases": [
+        "nitrofurantoin",
+        "nitrofurantoine",
+        "macrodantin",
+        "macrobid"
+      ],
+      "minAgeMonths": 1,
+      "weightBasedDose": {
+        "fr": "5 à 7 mg/kg/jour divisés QID avec repas/lait (≥ 1 mois).",
+        "en": "5 to 7 mg/kg/day divided QID with meals/milk (≥ 1 month)."
+      },
+      "maxSingleDose": {
+        "fr": "100 mg/dose",
+        "en": "100 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "400 mg/jour (suspension QID); 200 mg/j adulte Macrobid BID",
+        "en": "400 mg/day (QID suspension); 200 mg/day adult Macrobid BID"
+      },
+      "canadianConcentrations": [
+        "25 mg/5 mL (5 mg/mL ready-to-use suspension)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Suspension prête à l’emploi : température ambiante (15–30 °C), bien agiter avant usage.",
+          "en": "Ready-to-use suspension: room temperature (15–30 °C), shake well before use."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Éviter en cas de pyélonéphrite/fièvre élevée (taux tissulaires insuffisants) ou d’insuffisance rénale (ClCr < 30 mL/min).",
+        "en": "Avoid in pyelonephritis/high fever (inadequate tissue levels) or renal impairment (CrCl < 30 mL/min)."
+      },
+      "counselingNotes": {
+        "fr": "EXCLURE < 1 mois (anémie hémolytique). Administrer avec nourriture; urine brun-jaune bénigne. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Fièvre/douleur lombaire/dyspnée : urgence/911; questions : Info-Santé 811.",
+        "en": "EXCLUDE < 1 month (hemolytic anemia). Give with food; harmless yellow-brown urine. Measure in mL with calibrated oral syringe (never household spoons). Fever/flank pain/dyspnea: ED/911; questions: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "04af8b73-7e15-7da8-e063-6294a90af284",
+      "fdaEffectiveTime": "20240329",
+      "quebecContextNote": {
+        "fr": "Cross-réf. protocole cystite adulte (pl41-infection-urinaire-femme).",
+        "en": "Cross-ref adult cystitis protocol (pl41-infection-urinaire-femme)."
+      },
+      "sourceQuote": "The safety and effectiveness of nitrofurantoin in pediatric patients aged 1 month of age and older for the treatment of urinary tract infections have been established.",
+      "relatedProtocolIds": [
+        "pl41-infection-urinaire-femme"
+      ],
+      "relatedLabIntervalCodes": [
+        "creatinine",
+        "dfge"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-nitrofurantoin",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Nitrofurantoin",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=nitrofurantoin",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-nitrofurantoin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Nitrofurantoin",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:04af8b73-7e15-7da8-e063-6294a90af284&limit=1",
+          "publishedDate": "2024-03-29",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "doxycycline",
+      "category": "antibiotics-reconstituted",
+      "drugName": {
+        "fr": "Doxycycline",
+        "en": "Doxycycline"
+      },
+      "indication": {
+        "fr": "Prophylaxie post-piqûre de tique / maladie de Lyme et PAC atypique courte durée",
+        "en": "Lyme tick-bite prophylaxis and short-course Lyme / atypical CAP"
+      },
+      "aliases": [
+        "doxycycline",
+        "vibramycin"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "Prophylaxie Lyme (dose unique) : 4,4 mg/kg (max 200 mg). Traitement court (≤ 14–21 j) : 4,4 mg/kg/jour div BID.",
+        "en": "Lyme prophylaxis (single dose): 4.4 mg/kg (max 200 mg). Short course (≤ 14–21 d): 4.4 mg/kg/day div BID."
+      },
+      "maxSingleDose": {
+        "fr": "200 mg (dose unique Lyme) ou 100 mg/dose (BID)",
+        "en": "200 mg (single-dose Lyme) or 100 mg/dose (BID)"
+      },
+      "maxDailyCap": {
+        "fr": "200 mg/jour",
+        "en": "200 mg/day"
+      },
+      "canadianConcentrations": [
+        "Solid oral tablets/capsules (100 mg; no commercial Canadian liquid)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Formes orales solides : température ambiante (15–30 °C), à l’abri de l’humidité.",
+          "en": "Solid oral dosage forms: room temperature (15–30 °C), protect from moisture."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Aucune suspension commerciale au Canada : si comprimé écrasé/dispersé, vérifier auprès du pharmacien l’espacement des cations polyvalents et la prévention de l’œsophagite.",
+        "en": "No commercial Canadian liquid suspension: if crushing/dispersing a tablet, verify cation spacing and esophagitis precautions with a pharmacist."
+      },
+      "counselingNotes": {
+        "fr": "Donner en position assise/debout avec grand verre d’eau (rester droit ≥ 30 min; risque d’ulcère œsophagien). Photoprotection. Espacer calcium/fer/magnésium. Réaction grave/difficulté à avaler : 911; questions : Info-Santé 811.",
+        "en": "Give upright with a full glass of water (stay upright ≥ 30 min; esophageal ulcer risk). Sun protection. Space from calcium/iron/magnesium. Severe reaction/trouble swallowing: 911; questions: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": {
+        "fr": "La monographie canadienne porte encore une mise en garde < 8 ans, alors que la SCP, l’INESSS et l’AAP appuient les cures courtes (≤ 14–21 j) quel que soit l’âge lorsqu’indiquées (risque dentaire minimal).",
+        "en": "Canadian monograph still retains an < 8-year warning, whereas CPS, INESSS, and AAP support short courses (≤ 14–21 days) at any age when clinically indicated (minimal tooth-staining risk)."
+      },
+      "fdaSetId": "00b2aa98-dea2-90c3-e063-6294a90a35d6",
+      "fdaEffectiveTime": "20260501",
+      "quebecContextNote": {
+        "fr": "Protocole PL 31 prophylaxie maladie de Lyme (pl31-maladie-lyme-prophylaxie).",
+        "en": "Bill 31 Lyme prophylaxis protocol (pl31-maladie-lyme-prophylaxie)."
+      },
+      "sourceQuote": "WARNINGS The use of drugs of the tetracycline class during tooth development (last half of pregnancy, infancy and childhood to the age of 8 years) may cause permanent discoloration of the teeth (yellow-gray-brown).",
+      "relatedProtocolIds": [
+        "pl31-maladie-lyme-prophylaxie"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-doxycycline",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Doxycycline",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=doxycycline",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-doxycycline",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Doxycycline",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:00b2aa98-dea2-90c3-e063-6294a90a35d6&limit=1",
+          "publishedDate": "2026-05-01",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "inesss-doxycycline",
+          "authority": "INESSS (cite-only)",
+          "title": "INESSS — Guides d’usage optimal (antibiothérapie pédiatrique, cite-only)",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications.html",
+          "publishedDate": "2024-06-01",
+          "sourceId": "inesss-guo-pmn",
+          "licenceTag": "INESSS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "oseltamivir",
+      "category": "antivirals-antifungals",
+      "drugName": {
+        "fr": "Oséltamivir (Tamiflu)",
+        "en": "Oseltamivir (Tamiflu)"
+      },
+      "indication": {
+        "fr": "Traitement précoce de l’influenza (< 48 h) chez l’enfant à risque",
+        "en": "Early influenza treatment (< 48 h) in high-risk children"
+      },
+      "aliases": [
+        "oseltamivir",
+        "tamiflu"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "< 1 an : 3 mg/kg BID × 5 j. ≥ 1 an : ≤ 15 kg : 30 mg BID; > 15–23 kg : 45 mg BID; > 23–40 kg : 60 mg BID; > 40 kg : 75 mg BID × 5 j.",
+        "en": "< 1 y: 3 mg/kg BID × 5 d. ≥ 1 y: ≤ 15 kg: 30 mg BID; > 15–23 kg: 45 mg BID; > 23–40 kg: 60 mg BID; > 40 kg: 75 mg BID × 5 d."
+      },
+      "maxSingleDose": {
+        "fr": "75 mg/dose",
+        "en": "75 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "150 mg/jour (adulte / > 40 kg)",
+        "en": "150 mg/day (adult / > 40 kg)"
+      },
+      "canadianConcentrations": [
+        "6 mg/mL (reconstituted oral suspension)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": true,
+        "budDays": 17,
+        "storageMode": "room-temp-or-refrigerate",
+        "storageInstructions": {
+          "fr": "Suspension reconstituée : 17 JOURS au réfrigérateur (2–8 °C) OU 10 JOURS à température ambiante (15–30 °C).",
+          "en": "Reconstituted suspension: 17 DAYS refrigerated (2–8 °C) OR 10 DAYS at room temperature (15–30 °C)."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Vérifier la concentration 6 mg/mL (et ajuster la posologie si insuffisance rénale sévère ClCr < 60 mL/min).",
+        "en": "Verify 6 mg/mL strength (and adjust dose if renal impairment CrCl < 60 mL/min)."
+      },
+      "counselingNotes": {
+        "fr": "Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Surveiller les symptômes neuropsychiatriques rares (confusion, agitation) et la détresse respiratoire grippale : 911; non urgent : Info-Santé 811.",
+        "en": "Measure in mL with calibrated oral syringe (never household spoons). Monitor rare neuropsychiatric events (confusion, agitation) and influenza respiratory distress: 911; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "005b2784-e410-a50c-e063-6394a90a881c",
+      "fdaEffectiveTime": "20240515",
+      "quebecContextNote": {
+        "fr": "Protocole PL 31 influenza traitement (pl31-influenza-traitement-risque).",
+        "en": "Bill 31 influenza treatment protocol (pl31-influenza-traitement-risque)."
+      },
+      "sourceQuote": "Use the constituted oral suspension within 17 days of preparation when stored under refrigeration, 2º to 8ºC (36º to 46ºF), or within 10 days if stored at controlled room temperature, 20º to 25ºC (68º to 77ºF).",
+      "relatedProtocolIds": [
+        "pl31-influenza-traitement-risque"
+      ],
+      "relatedLabIntervalCodes": [
+        "creatinine",
+        "dfge"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-oseltamivir",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Oseltamivir (Tamiflu)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=oseltamivir",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-oseltamivir",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Oseltamivir (Tamiflu)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:005b2784-e410-a50c-e063-6394a90a881c&limit=1",
+          "publishedDate": "2024-05-15",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "nystatin-oral",
+      "category": "antivirals-antifungals",
+      "drugName": {
+        "fr": "Nystatine suspension orale",
+        "en": "Nystatin oral suspension"
+      },
+      "indication": {
+        "fr": "Candidose orale (muguet pédiatrique)",
+        "en": "Oral candidiasis (pediatric thrush)"
+      },
+      "aliases": [
+        "nystatin",
+        "nystatine",
+        "nyaderm",
+        "muguet"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "Nourrissons : 2 mL (200 000 UI) QID (1 mL dans chaque joue après tétée). Enfants : 4–6 mL (400 000–600 000 UI) QID × 7–14 j.",
+        "en": "Infants: 2 mL (200,000 IU) QID (1 mL in each cheek after feed). Children: 4–6 mL (400,000–600,000 IU) QID × 7–14 d."
+      },
+      "maxSingleDose": {
+        "fr": "6 mL (600 000 UI/dose)",
+        "en": "6 mL (600,000 IU/dose)"
+      },
+      "maxDailyCap": {
+        "fr": "2 400 000 UI/jour (6 mL QID)",
+        "en": "2,400,000 IU/day (6 mL QID)"
+      },
+      "canadianConcentrations": [
+        "100,000 IU/mL (ready-to-use suspension)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Prêt à l’emploi : température ambiante (15–30 °C), bien agiter avant usage.",
+          "en": "Ready-to-use: room temperature (15–30 °C), shake well before use."
+        }
+      },
+      "concentrationSafetyWarning": null,
+      "counselingNotes": {
+        "fr": "Poursuivre 48 h après disparition clinique. Vérifier l’hygiène des tétines/biberons et le traitement simultané des mamelons maternels si allaitement. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Difficulté à boire/déshydratation : urgence/911; non urgent : Info-Santé 811.",
+        "en": "Continue 48 h after clinical resolution. Check pacifier/bottle sterilization and simultaneous maternal nipple treatment if breastfeeding. Measure in mL with calibrated oral syringe (never household spoons). Poor feeding/dehydration: ED/911; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "0b4dfd5e-641e-40e9-e063-6294a90a3fda",
+      "fdaEffectiveTime": "20250103",
+      "quebecContextNote": {
+        "fr": "Protocole PL 41 muguet pédiatrique (pl41-muguet-pediatrique).",
+        "en": "Bill 41 pediatric thrush protocol (pl41-muguet-pediatrique)."
+      },
+      "sourceQuote": "Infants: 2 mL (200,000 units) four times daily (1 mL in each side of mouth).",
+      "relatedProtocolIds": [
+        "pl41-muguet-pediatrique"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-nystatin-oral",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Nystatin oral suspension",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=nystatin",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-nystatin-oral",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Nystatin oral suspension",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:0b4dfd5e-641e-40e9-e063-6294a90a3fda&limit=1",
+          "publishedDate": "2025-01-03",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "salbutamol-hfa-mdi",
+      "category": "respiratory-croup",
+      "drugName": {
+        "fr": "Salbutamol (aérosol-doseur HFA)",
+        "en": "Salbutamol (HFA MDI)"
+      },
+      "indication": {
+        "fr": "Bronchospasme / exacerbation aiguë d’asthme pédiatrique",
+        "en": "Bronchospasm / acute pediatric asthma exacerbation"
+      },
+      "aliases": [
+        "salbutamol",
+        "ventolin",
+        "albuterol",
+        "airomir"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "Soulagement PRN : 2 bouffées via chambre d’espacement (valved holding chamber). Exacerbation aiguë selon plan d’action : 4–8 bouffées q20 min × 3.",
+        "en": "PRN relief: 2 puffs via valved holding chamber (spacer). Acute exacerbation per action plan: 4–8 puffs q20 min × 3."
+      },
+      "maxSingleDose": {
+        "fr": "8–10 bouffées (800–1 000 mcg) en séquence aiguë supervisée",
+        "en": "8–10 puffs (800–1,000 mcg) in supervised acute sequence"
+      },
+      "maxDailyCap": {
+        "fr": "Selon plan d’action médical (besoin répété < q4h = consultation urgente)",
+        "en": "Per written medical action plan (repeat need < q4h = urgent medical care)"
+      },
+      "canadianConcentrations": [
+        "100 mcg/actuation HFA MDI"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "device-inhaler-room-temp",
+        "storageInstructions": {
+          "fr": "Température ambiante (15–30 °C), vérifier le compteur de doses et la date de péremption.",
+          "en": "Room temperature (15–30 °C); track actuation counter and expiry date."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Toujours utiliser avec chambre d’espacement + masque (< 4–5 ans) ou embout buccal (≥ 5 ans); ne jamais compter sur un aérosol-doseur sans espaceur!",
+        "en": "Always use with a valved holding chamber + face mask (< 4–5 y) or mouthpiece (≥ 5 y); never rely on an unspaced MDI!"
+      },
+      "counselingNotes": {
+        "fr": "DRAPEAUX ROUGES 911 : absence d’amélioration après 3 cycles, tirage/geignement, phrases coupées, cyanose ou besoin fréquent < 4 h = appeler le 911 immédiatement! Suivi non urgent : Info-Santé 811. (Dénomination canadienne : salbutamol.)",
+        "en": "911 RED FLAGS: no improvement after 3 cycles, retractions/grunting, trouble speaking full sentences, cyanosis, or repeat need < 4 h = call 911 immediately! Non-urgent follow-up: Info-Santé 811. (Canadian INN: salbutamol.)"
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "04c8a345-0a0d-5a01-e063-6294a90a40d2",
+      "fdaEffectiveTime": "20241231",
+      "quebecContextNote": {
+        "fr": "Protocole PL 31 salbutamol urgence (pl31-salbutamol-urgence) et asthme chronique (chronic-asthme).",
+        "en": "Bill 31 urgent salbutamol (pl31-salbutamol-urgence) and chronic asthma (chronic-asthme)."
+      },
+      "sourceQuote": "2 DOSAGE AND ADMINISTRATION For oral inhalation only.",
+      "relatedProtocolIds": [
+        "pl31-salbutamol-urgence",
+        "chronic-asthme"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-salbutamol-hfa-mdi",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Salbutamol (HFA MDI)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=salbutamol",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-salbutamol-hfa-mdi",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Salbutamol (HFA MDI)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:04c8a345-0a0d-5a01-e063-6294a90a40d2&limit=1",
+          "publishedDate": "2024-12-31",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cps-salbutamol-hfa-mdi",
+          "authority": "Canadian Paediatric Society (CPS, cite-only)",
+          "title": "Canadian Paediatric Society — Position Statements & Practice Points (cite-only)",
+          "url": "https://cps.ca/en/documents",
+          "publishedDate": "2024-01-01",
+          "sourceId": "cps-pediatrics",
+          "licenceTag": "Clinical-Society-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "prednisolone-oral",
+      "category": "respiratory-croup",
+      "drugName": {
+        "fr": "Prednisolone orale (Pediapred)",
+        "en": "Prednisolone oral (Pediapred)"
+      },
+      "indication": {
+        "fr": "Exacerbation aiguë d’asthme pédiatrique (cure courte 3–5 j)",
+        "en": "Acute pediatric asthma exacerbation (short 3–5 d course)"
+      },
+      "aliases": [
+        "prednisolone",
+        "pediapred",
+        "prednisone"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "1 à 2 mg/kg/jour 1×/j × 3–5 jours (avec nourriture).",
+        "en": "1 to 2 mg/kg/day once daily × 3–5 days (with food)."
+      },
+      "maxSingleDose": {
+        "fr": "40 à 60 mg/dose",
+        "en": "40 to 60 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "40 à 60 mg/jour",
+        "en": "40 to 60 mg/day"
+      },
+      "canadianConcentrations": [
+        "5 mg/5 mL (1 mg/mL — Pediapred Canada)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "room-temp-do-not-refrigerate",
+        "storageInstructions": {
+          "fr": "Prêt à l’emploi : température ambiante (15–30 °C). NE PAS RÉFRIGÉRER.",
+          "en": "Ready-to-use: room temperature (15–30 °C). DO NOT REFRIGERATE."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "PIÈGE CANADA VS É.-U. (3×) : Au Canada, Pediapred est dosé à 5 mg/5 mL (1 mg/mL), alors que le standard américain est souvent 15 mg/5 mL (3 mg/mL)! Vérifier le flacon pour éviter une erreur de 3×.",
+        "en": "CANADA VS US TRAP (3×): In Canada, Pediapred is 5 mg/5 mL (1 mg/mL), whereas U.S. products are commonly 15 mg/5 mL (3 mg/mL)! Verify the bottle to prevent a 3× error."
+      },
+      "counselingNotes": {
+        "fr": "Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Prudence si exposition récente à la varicelle ou la rougeole. Détresse respiratoire persistante : 911; non urgent : Info-Santé 811.",
+        "en": "Measure in mL with calibrated oral syringe (never household spoons). Caution with recent varicella/measles exposure. Persistent respiratory distress: 911; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": {
+        "fr": "Canada : Pediapred 5 mg/5 mL (1 mg/mL, température ambiante — NE PAS réfrigérer). É.-U. (openFDA) : 15 mg/5 mL (3 mg/mL) fréquent.",
+        "en": "Canada: Pediapred 5 mg/5 mL (1 mg/mL, room temp — DO NOT refrigerate). U.S. (openFDA): 15 mg/5 mL (3 mg/mL) common."
+      },
+      "fdaSetId": "14b7f41b-4df1-42cb-bd1b-c74b28de2670",
+      "fdaEffectiveTime": "20210101",
+      "quebecContextNote": {
+        "fr": "Gestion aiguë de l’asthme pédiatrique (chronic-asthme).",
+        "en": "Acute pediatric asthma management (chronic-asthme)."
+      },
+      "sourceQuote": "In pediatric patients, the initial dose of Prednisolone Sodium Phosphate Oral Solution (15 mg Prednisolone per 5 mL) may vary depending on the specific disease entity being treated.",
+      "relatedProtocolIds": [
+        "chronic-asthme"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-prednisolone-oral",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Prednisolone oral (Pediapred)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=prednisolone",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-prednisolone-oral",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Prednisolone oral (Pediapred)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:14b7f41b-4df1-42cb-bd1b-c74b28de2670&limit=1",
+          "publishedDate": "2021-01-01",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "dexamethasone-oral",
+      "category": "respiratory-croup",
+      "drugName": {
+        "fr": "Dexaméthasone orale",
+        "en": "Dexamethasone oral"
+      },
+      "indication": {
+        "fr": "Croup viral (laryngite aiguë) et alternative aiguë d’asthme pédiatrique",
+        "en": "Viral croup and acute pediatric asthma alternative"
+      },
+      "aliases": [
+        "dexamethasone",
+        "decadron",
+        "croup"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "Croup : 0,6 mg/kg en dose unique. Asthme aigu (alt.) : 0,3–0,6 mg/kg/j × 1–2 j.",
+        "en": "Croup: 0.6 mg/kg as a single dose. Acute asthma (alt.): 0.3–0.6 mg/kg/day × 1–2 d."
+      },
+      "maxSingleDose": {
+        "fr": "10 à 16 mg/dose (selon protocole pédiatrique local)",
+        "en": "10 to 16 mg/dose (per local pediatric protocol)"
+      },
+      "maxDailyCap": {
+        "fr": "12 à 16 mg/jour",
+        "en": "12 to 16 mg/day"
+      },
+      "canadianConcentrations": [
+        "Compounded 0.5 mg/mL or 1 mg/mL (verify bottle every time!)",
+        "Tablets 0.5 mg / 0.75 mg / 4 mg (crushed)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Selon la préparation magistrale (DLU généralement 30–90 j selon véhicule et normes USP <795>); vérifier l’étiquette de la pharmacie.",
+          "en": "Per pharmacy compounding vehicle BUD (typically 30–90 days per USP <795>); verify pharmacy label."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "LIQUIDE MAGISTRAL : Toujours revérifier si le flacon est à 0,5 mg/mL ou 1 mg/mL (ou autre concentration) à chaque remise!",
+        "en": "COMPOUNDED LIQUID: Always verify whether the bottle is 0.5 mg/mL or 1 mg/mL (or another concentration) at every dispense!"
+      },
+      "counselingNotes": {
+        "fr": "Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Stridor au repos, cyanose, hypersalivation ou détresse : 911 immédiat! Non urgent : Info-Santé 811.",
+        "en": "Measure in mL with calibrated oral syringe (never household spoons). Stridor at rest, cyanosis, drooling, or distress: call 911 immediately! Non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "01cfaa3e-5e30-18fa-e063-6394a90a084e",
+      "fdaEffectiveTime": "20251029",
+      "quebecContextNote": {
+        "fr": "Référence pédiatrique SCP/CHU pour le croup viral.",
+        "en": "CPS/hospital pediatric viral croup reference."
+      },
+      "sourceQuote": "The lowest possible dose of corticosteroids should be used to control the condition under treatment. When reduction in dosage is possible, the reduction should be gradual.",
+      "relatedProtocolIds": [
+        "chronic-asthme"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-dexamethasone-oral",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Dexamethasone oral",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=dexamethasone",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-dexamethasone-oral",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Dexamethasone oral",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:01cfaa3e-5e30-18fa-e063-6394a90a084e&limit=1",
+          "publishedDate": "2025-10-29",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cps-dexamethasone-oral",
+          "authority": "Canadian Paediatric Society (CPS, cite-only)",
+          "title": "Canadian Paediatric Society — Position Statements & Practice Points (cite-only)",
+          "url": "https://cps.ca/en/documents",
+          "publishedDate": "2024-01-01",
+          "sourceId": "cps-pediatrics",
+          "licenceTag": "Clinical-Society-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "cetirizine",
+      "category": "allergy-gi-nutrition",
+      "drugName": {
+        "fr": "Cétirizine (Reactine)",
+        "en": "Cetirizine (Reactine)"
+      },
+      "indication": {
+        "fr": "Rhinite allergique et urticaire pédiatriques (≥ 2 ans MVL)",
+        "en": "Pediatric allergic rhinitis and urticaria (≥ 2 years OTC)"
+      },
+      "aliases": [
+        "cetirizine",
+        "reactine",
+        "zyrtec"
+      ],
+      "minAgeMonths": 24,
+      "weightBasedDose": {
+        "fr": "2–5 ans : 2,5 mg 1×/j (max 5 mg/j); 6–11 ans : 5–10 mg 1×/j; ≥ 12 ans : 10 mg 1×/j.",
+        "en": "2–5 y: 2.5 mg once daily (max 5 mg/day); 6–11 y: 5–10 mg once daily; ≥ 12 y: 10 mg once daily."
+      },
+      "maxSingleDose": {
+        "fr": "10 mg/dose (adulte / ≥ 12 ans)",
+        "en": "10 mg/dose (adult / ≥ 12 y)"
+      },
+      "maxDailyCap": {
+        "fr": "5 mg/j (2–5 ans); 10 mg/j (≥ 6 ans)",
+        "en": "5 mg/day (2–5 y); 10 mg/day (≥ 6 y)"
+      },
+      "canadianConcentrations": [
+        "5 mg/5 mL (1 mg/mL ready-to-use syrup)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Prêt à l’emploi : température ambiante (15–30 °C).",
+          "en": "Ready-to-use: room temperature (15–30 °C)."
+        }
+      },
+      "concentrationSafetyWarning": null,
+      "counselingNotes": {
+        "fr": "EXCLURE < 2 ans en MVL (prescripteur/spécialiste uniquement). Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Anaphylaxie (enflure, sifflement, malaise) = épinéphrine + 911! Non urgent : Info-Santé 811.",
+        "en": "EXCLUDE < 2 years OTC (prescriber/specialist only). Measure in mL with calibrated oral syringe (never household spoons). Anaphylaxis (swelling, wheezing, collapse) = epinephrine + 911! Non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "013ce40e-37c9-4b84-b530-ed895f60ce0e",
+      "fdaEffectiveTime": "20250407",
+      "quebecContextNote": {
+        "fr": "Protocole PL 41 rhinite allergique (pl41-rhinite-allergique).",
+        "en": "Bill 41 allergic rhinitis protocol (pl41-rhinite-allergique)."
+      },
+      "sourceQuote": "Keep out of reach of children.",
+      "relatedProtocolIds": [
+        "pl41-rhinite-allergique"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-cetirizine",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Cetirizine (Reactine)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=cetirizine",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-cetirizine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Cetirizine (Reactine)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:013ce40e-37c9-4b84-b530-ed895f60ce0e&limit=1",
+          "publishedDate": "2025-04-07",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "desloratadine",
+      "category": "allergy-gi-nutrition",
+      "drugName": {
+        "fr": "Desloratadine (Aerius)",
+        "en": "Desloratadine (Aerius)"
+      },
+      "indication": {
+        "fr": "Rhinite allergique et urticaire chronique (≥ 2 ans MVL)",
+        "en": "Allergic rhinitis and chronic urticaria (≥ 2 years OTC)"
+      },
+      "aliases": [
+        "desloratadine",
+        "aerius",
+        "clarinex"
+      ],
+      "minAgeMonths": 24,
+      "weightBasedDose": {
+        "fr": "2–5 ans : 1,25 mg (2,5 mL) 1×/j; 6–11 ans : 2,5 mg (5 mL) 1×/j; ≥ 12 ans : 5 mg 1×/j.",
+        "en": "2–5 y: 1.25 mg (2.5 mL) once daily; 6–11 y: 2.5 mg (5 mL) once daily; ≥ 12 y: 5 mg once daily."
+      },
+      "maxSingleDose": {
+        "fr": "5 mg/dose",
+        "en": "5 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "1,25 mg/j (2–5 ans); 2,5 mg/j (6–11 ans); 5 mg/j (≥ 12 ans)",
+        "en": "1.25 mg/day (2–5 y); 2.5 mg/day (6–11 y); 5 mg/day (≥ 12 y)"
+      },
+      "canadianConcentrations": [
+        "0.5 mg/mL (2.5 mg/5 mL ready-to-use syrup)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Prêt à l’emploi : température ambiante (15–30 °C).",
+          "en": "Ready-to-use: room temperature (15–30 °C)."
+        }
+      },
+      "concentrationSafetyWarning": null,
+      "counselingNotes": {
+        "fr": "EXCLURE < 2 ans en MVL. Antihistaminique non sédatif de 2e génération privilégié. Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Anaphylaxie = épinéphrine + 911; non urgent : Info-Santé 811.",
+        "en": "EXCLUDE < 2 years OTC. Preferred non-sedating 2nd-generation antihistamine. Measure in mL with calibrated oral syringe (never household spoons). Anaphylaxis = epinephrine + 911; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "41d5e0d4-6188-847b-e063-6294a90a2e2f",
+      "fdaEffectiveTime": "20251023",
+      "quebecContextNote": {
+        "fr": "Protocole PL 41 rhinite allergique (pl41-rhinite-allergique).",
+        "en": "Bill 41 allergic rhinitis protocol (pl41-rhinite-allergique)."
+      },
+      "sourceQuote": "The age-appropriate dose of desloratadine oral solution should be administered with a commercially available measuring dropper or syringe that is calibrated to deliver 2 mL and 2.5 mL (½ teaspoon).",
+      "relatedProtocolIds": [
+        "pl41-rhinite-allergique"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-desloratadine",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Desloratadine (Aerius)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=desloratadine",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-desloratadine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Desloratadine (Aerius)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:41d5e0d4-6188-847b-e063-6294a90a2e2f&limit=1",
+          "publishedDate": "2025-10-23",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "diphenhydramine",
+      "category": "allergy-gi-nutrition",
+      "drugName": {
+        "fr": "Diphénhydramine (Benadryl — NON 1re ligne)",
+        "en": "Diphenhydramine (Benadryl — NOT first-line)"
+      },
+      "indication": {
+        "fr": "Urticaire aiguë ≥ 2 ans seulement si nécessaire (SCP/CSACI préfèrent 2e génération)",
+        "en": "Acute hives ≥ 2 years only if needed (CPS/CSACI prefer 2nd-gen antihistamines)"
+      },
+      "aliases": [
+        "diphenhydramine",
+        "benadryl",
+        "6.25 mg/5 mL",
+        "12.5 mg/5 mL"
+      ],
+      "minAgeMonths": 24,
+      "weightBasedDose": {
+        "fr": "NON 1re ligne : 1 à 1,25 mg/kg/dose q6h si nécessaire (≥ 2 ans uniquement). NE JAMAIS utiliser pour le sommeil/sédation!",
+        "en": "NOT first-line: 1 to 1.25 mg/kg/dose q6h if needed (≥ 2 years only). NEVER use for pediatric sleep/sedation!"
+      },
+      "maxSingleDose": {
+        "fr": "50 mg/dose",
+        "en": "50 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "5 mg/kg/jour (plafond adulte : 300 mg/jour)",
+        "en": "5 mg/kg/day (adult cap: 300 mg/day)"
+      },
+      "canadianConcentrations": [
+        "6.25 mg/5 mL (ready-to-use)",
+        "12.5 mg/5 mL (ready-to-use)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Prêt à l’emploi : température ambiante (15–30 °C), hors de la portée des enfants.",
+          "en": "Ready-to-use: room temperature (15–30 °C), out of reach of children."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "PIÈGE DE CONCENTRATION (2×) : Le Canada vend 6,25 mg/5 mL ET 12,5 mg/5 mL. EXCLURE < 2 ans et NE JAMAIS donner pour faire dormir un enfant (agitation paradoxale, toxicité anticholinergique/cardiaque)!",
+        "en": "CONCENTRATION TRAP (2×): Canada sells 6.25 mg/5 mL AND 12.5 mg/5 mL. EXCLUDE < 2 years and NEVER give for pediatric sleep/sedation (paradoxical excitation, anticholinergic/cardiac toxicity)!"
+      },
+      "counselingNotes": {
+        "fr": "Privilégier cétirizine/desloratadine. Anaphylaxie = épinéphrine IM + 911 immédiat (la diphénhydramine NE remplace JAMAIS l’épinéphrine!). Mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Surdosage : CAPQ 1-800-463-5060 / 911; non urgent : Info-Santé 811.",
+        "en": "Prefer cetirizine/desloratadine. Anaphylaxis = IM epinephrine + immediate 911 (diphenhydramine NEVER replaces epinephrine!). Measure in mL with calibrated oral syringe (never household spoons). Overdose: CAPQ 1-800-463-5060 / 911; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "0035e6a4-b3ef-4e0b-aa7f-7453dd065f4d",
+      "fdaEffectiveTime": "20250122",
+      "quebecContextNote": {
+        "fr": "Produit MVL — aucun code de facturation RAMQ attaché.",
+        "en": "OTC product — no RAMQ billing act attached."
+      },
+      "sourceQuote": "Warnings Do not use ■ with any other product containing diphenhydramine, even one used on skin ■ to make a child sleepy",
+      "relatedProtocolIds": [
+        "pl41-rhinite-allergique"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-diphenhydramine",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Diphenhydramine (Benadryl — NOT first-line)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=diphenhydramine",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-diphenhydramine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Diphenhydramine (Benadryl — NOT first-line)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:0035e6a4-b3ef-4e0b-aa7f-7453dd065f4d&limit=1",
+          "publishedDate": "2025-01-22",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "ondansetron",
+      "category": "allergy-gi-nutrition",
+      "drugName": {
+        "fr": "Ondansétron (Zofran)",
+        "en": "Ondansetron (Zofran)"
+      },
+      "indication": {
+        "fr": "Vomissements aigus de gastroentérite pédiatrique (≥ 6 mois / ≥ 8 kg) pour faciliter la réhydratation orale",
+        "en": "Acute gastroenteritis vomiting (≥ 6 mo / ≥ 8 kg) to facilitate oral rehydration therapy"
+      },
+      "aliases": [
+        "ondansetron",
+        "zofran"
+      ],
+      "minAgeMonths": 6,
+      "weightBasedDose": {
+        "fr": "Dose unique (SCP) : 8–15 kg : 2 mg; > 15–30 kg : 4 mg; > 30 kg : 8 mg (ou 0,15 mg/kg). Ne remplace jamais la SRO.",
+        "en": "Single dose (CPS): 8–15 kg: 2 mg; > 15–30 kg: 4 mg; > 30 kg: 8 mg (or 0.15 mg/kg). Never replaces ORS."
+      },
+      "maxSingleDose": {
+        "fr": "8 mg/dose",
+        "en": "8 mg/dose"
+      },
+      "maxDailyCap": {
+        "fr": "8 mg (dose unique habituelle gastroentérite)",
+        "en": "8 mg (typical single gastroenteritis dose)"
+      },
+      "canadianConcentrations": [
+        "4 mg / 8 mg ODT",
+        "4 mg/5 mL oral solution"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Température ambiante (15–30 °C), à l’abri de l’humidité pour les comprimés ODT.",
+          "en": "Room temperature (15–30 °C), protect ODT tablets from moisture."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Exclure < 6 mois ou < 8 kg; prudence si QT long congénital ou autres médicaments allongeant le QT.",
+        "en": "Exclude < 6 months or < 8 kg; caution in congenital long QT or concurrent QT-prolonging drugs."
+      },
+      "counselingNotes": {
+        "fr": "Commencer la SRO 15–30 min après la dose. Si solution liquide : mesurer en mL avec seringue orale graduée (jamais cuillère domestique). Vomissements bilieux/sanglants, léthargie, aucune urine > 6–8 h ou syncope : 911/urgence! Non urgent : Info-Santé 811.",
+        "en": "Start ORS 15–30 min after dose. For liquid: measure in mL with calibrated oral syringe (never household spoons). Bilious/bloody vomit, lethargy, no urine > 6–8 h, or syncope: 911/ED! Non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "00327696-c496-4c83-a63e-9e29fd6246d4",
+      "fdaEffectiveTime": "20240424",
+      "quebecContextNote": {
+        "fr": "Cross-réf. protocole nausées/vomissements (pl31-nausees-vomissements).",
+        "en": "Cross-ref nausea/vomiting protocol (pl31-nausees-vomissements)."
+      },
+      "sourceQuote": "5.2 QT Prolongation Electrocardiogram (ECG) changes including QT interval prolongation have been seen in patients receiving ondansetron.",
+      "relatedProtocolIds": [
+        "pl31-nausees-vomissements"
+      ],
+      "relatedLabIntervalCodes": [
+        "k",
+        "mg"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-ondansetron",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Ondansetron (Zofran)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=ondansetron",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-ondansetron",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Ondansetron (Zofran)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:00327696-c496-4c83-a63e-9e29fd6246d4&limit=1",
+          "publishedDate": "2024-04-24",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cps-ondansetron",
+          "authority": "Canadian Paediatric Society (CPS, cite-only)",
+          "title": "Canadian Paediatric Society — Position Statements & Practice Points (cite-only)",
+          "url": "https://cps.ca/en/documents",
+          "publishedDate": "2024-01-01",
+          "sourceId": "cps-pediatrics",
+          "licenceTag": "Clinical-Society-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "peg3350",
+      "category": "allergy-gi-nutrition",
+      "drugName": {
+        "fr": "Polyéthylène glycol 3350 (PEG 3350 / Lax-A-Day)",
+        "en": "Polyethylene glycol 3350 (PEG 3350 / RestoraLAX)"
+      },
+      "indication": {
+        "fr": "Constipation fonctionnelle pédiatrique (entretien et désimpaction)",
+        "en": "Pediatric functional constipation (maintenance and disimpaction)"
+      },
+      "aliases": [
+        "peg3350",
+        "peg 3350",
+        "polyethylene glycol",
+        "lax-a-day",
+        "restoralax",
+        "miralax"
+      ],
+      "minAgeMonths": 6,
+      "weightBasedDose": {
+        "fr": "Entretien : 0,4 à 0,8 g/kg/jour (max 17 g/j). Désimpaction (supervisée) : 1 à 1,5 g/kg/jour × 3–6 jours.",
+        "en": "Maintenance: 0.4 to 0.8 g/kg/day (max 17 g/day). Disimpaction (prescriber-guided): 1 to 1.5 g/kg/day × 3–6 days."
+      },
+      "maxSingleDose": {
+        "fr": "17 g/dose (entretien standard; 1 bouchon doseur adulte)",
+        "en": "17 g/dose (standard maintenance; 1 adult capful)"
+      },
+      "maxDailyCap": {
+        "fr": "17 g/jour (entretien); ajuster selon selle molle quotidienne sans fuite",
+        "en": "17 g/day (maintenance); titrate to soft daily stool without leakage"
+      },
+      "canadianConcentrations": [
+        "Powder 17 g capful (mix exact gram dose in 120–240 mL liquid)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Poudre sèche à température ambiante (15–30 °C); mélanger fraîchement dans 120–240 mL de liquide avant chaque dose.",
+          "en": "Dry powder at room temperature (15–30 °C); mix fresh in 120–240 mL liquid before each dose."
+        }
+      },
+      "concentrationSafetyWarning": null,
+      "counselingNotes": {
+        "fr": "Utiliser une balance ou cuillère graduée en grammes (et non un bouchon plein chez le petit enfant). Exclure occlusion intestinale. Douleur abdominale sévère, vomissements bilieux ou sang : 911/urgence; non urgent : Info-Santé 811.",
+        "en": "Measure exact gram dose (do not give a full adult capful to small children). Exclude bowel obstruction. Severe abdominal pain, bilious vomit, or blood: 911/ED; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "006a9eca-400f-47f5-bee5-facf7034043e",
+      "fdaEffectiveTime": "20260902",
+      "quebecContextNote": {
+        "fr": "Produit MVL — aucun code de facturation RAMQ attaché.",
+        "en": "OTC product — no RAMQ billing act attached."
+      },
+      "sourceQuote": "These may be signs of a serious condition. • you get diarrhea • you need to use a laxative for longer than 1 week If pregnant or breast-feeding, ask a health professional before use.",
+      "relatedProtocolIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-peg3350",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Polyethylene glycol 3350 (PEG 3350 / RestoraLAX)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=polyethylene%20glycol",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-peg3350",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Polyethylene glycol 3350 (PEG 3350 / RestoraLAX)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:006a9eca-400f-47f5-bee5-facf7034043e&limit=1",
+          "publishedDate": "2026-09-02",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "oral-rehydration-solution",
+      "category": "allergy-gi-nutrition",
+      "drugName": {
+        "fr": "Solution de réhydratation orale (SRO / Pedialyte)",
+        "en": "Oral Rehydration Solution (ORS / Pedialyte)"
+      },
+      "indication": {
+        "fr": "Déshydratation légère à modérée (gastroentérite pédiatrique)",
+        "en": "Mild-to-moderate dehydration (pediatric gastroenteritis)"
+      },
+      "aliases": [
+        "oral-rehydration-solution",
+        "oral rehydration",
+        "sro",
+        "pedialyte",
+        "gastrolyte",
+        "rehydratation"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "Réhydratation initiale : 50 à 100 mL/kg sur 3–4 h (petites gorgées : 5 mL q1–2 min). Pertes continues : 10 mL/kg par selle liquide, 2 mL/kg par vomissement.",
+        "en": "Initial rehydration: 50 to 100 mL/kg over 3–4 h (small aliquots: 5 mL q1–2 min). Ongoing losses: 10 mL/kg per watery stool, 2 mL/kg per vomiting episode."
+      },
+      "maxSingleDose": {
+        "fr": "Petites gorgées fréquentes de 5 à 15 mL (tolérance gastrique)",
+        "en": "Frequent small sips/aliquots of 5 to 15 mL (gastric tolerance)"
+      },
+      "maxDailyCap": {
+        "fr": "Selon pertes et tolérance (évaluation médicale si refus ou déshydratation sévère)",
+        "en": "Based on ongoing losses and tolerance (medical review if refused or severe dehydration)"
+      },
+      "canadianConcentrations": [
+        "Standardized ORS (e.g., Pedialyte: 45 mmol/L Na+, 20 g/L dextrose)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": 2,
+        "storageMode": "ready-to-use-refrigerate-after-opening",
+        "storageInstructions": {
+          "fr": "Après ouverture : RÉFRIGÉRER (2–8 °C) et jeter après 48 HEURES (DLU = 2 jours).",
+          "en": "Once opened: REFRIGERATE (2–8 °C) and discard after 48 HOURS (BUD = 2 days)."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "Éviter les jus de fruits purs, boissons gazeuses ou boissons sportives (trop sucrés / sodium insuffisant).",
+        "en": "Avoid full-strength fruit juice, soda, or sports drinks (excess sugar / inadequate sodium)."
+      },
+      "counselingNotes": {
+        "fr": "Mesurer les petits volumes en mL avec seringue orale graduée (jamais cuillère domestique). DRAPEAUX ROUGES 911/urgence : aucune couche mouillée > 6–8 h, pleurs sans larmes, léthargie, yeux/fontanelle enfoncés, selles sanglantes ou vomissements bilieux. Questions : Info-Santé 811.",
+        "en": "Measure small volumes in mL with calibrated oral syringe (never household spoons). 911/ED RED FLAGS: no wet diaper > 6–8 h, crying without tears, lethargy, sunken eyes/fontanelle, bloody stool, or bilious vomiting. Questions: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "10230c8a-e5e5-44f1-b41d-80930899d6b9",
+      "fdaEffectiveTime": "20260331",
+      "quebecContextNote": {
+        "fr": "Produit MVL/alimentation de réhydratation — aucun code de facturation RAMQ attaché.",
+        "en": "OTC rehydration product — no RAMQ billing act attached."
+      },
+      "sourceQuote": "To prevent dehydration, the main treatment is oral rehydration therapy (drinking a mixture of clean water, salts and sugars).",
+      "relatedProtocolIds": [],
+      "relatedLabIntervalCodes": [
+        "na",
+        "k"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "phac-rotavirus-ors",
+          "authority": "Public Health Agency of Canada / Health Canada",
+          "title": "Rotavirus: Treatment — Oral Rehydration Therapy (OGL-Canada-2.0)",
+          "url": "https://www.canada.ca/en/public-health/services/diseases/rotavirus/treatment.html",
+          "publishedDate": "2018-12-20",
+          "sourceId": "health-canada-safety-reviews",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "cps-oral-rehydration-solution",
+          "authority": "Canadian Paediatric Society (CPS, cite-only)",
+          "title": "Canadian Paediatric Society — Position Statements & Practice Points (cite-only)",
+          "url": "https://cps.ca/en/documents",
+          "publishedDate": "2024-01-01",
+          "sourceId": "cps-pediatrics",
+          "licenceTag": "Clinical-Society-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "vitamin-d3-infant",
+      "category": "allergy-gi-nutrition",
+      "drugName": {
+        "fr": "Vitamine D3 nourrisson (cholécalciférol)",
+        "en": "Infant Vitamin D3 (cholecalciferol)"
+      },
+      "indication": {
+        "fr": "Supplémentation des nourrissons allaités ou partiellement allaités (naissance à 12–24 mois)",
+        "en": "Supplementation for breastfed or partially breastfed infants (birth to 12–24 mo)"
+      },
+      "aliases": [
+        "vitamin-d3",
+        "vitamin d",
+        "vitamine d",
+        "vitamine d3",
+        "cholecalciferol",
+        "d-drops",
+        "ddrops"
+      ],
+      "minAgeMonths": 0,
+      "weightBasedDose": {
+        "fr": "400 UI/jour (10 mcg/jour) dès la naissance pour les nourrissons allaités ou partiellement allaités.",
+        "en": "400 IU/day (10 mcg/day) from birth for breastfed or partially breastfed infants."
+      },
+      "maxSingleDose": {
+        "fr": "400 UI/dose (10 mcg) — nourrisson sain",
+        "en": "400 IU/dose (10 mcg) — healthy infant"
+      },
+      "maxDailyCap": {
+        "fr": "Limite supérieure tolérable : 1 000 UI/j (0–6 mois), 1 500 UI/j (7–12 mois)",
+        "en": "Tolerable upper intake level: 1,000 IU/day (0–6 mo), 1,500 IU/day (7–12 mo)"
+      },
+      "canadianConcentrations": [
+        "400 IU/drop (concentrated single drop)",
+        "400 IU/mL (dilute calibrated dropper)"
+      ],
+      "reconstitutionBud": {
+        "isReconstituted": false,
+        "budDays": null,
+        "storageMode": "ready-to-use-room-temp",
+        "storageInstructions": {
+          "fr": "Prêt à l’emploi : température ambiante (15–30 °C), flacon bien fermé.",
+          "en": "Ready-to-use: room temperature (15–30 °C), keep bottle tightly closed."
+        }
+      },
+      "concentrationSafetyWarning": {
+        "fr": "PIÈGE MAJEUR DE SURDOSAGE : Distinguer 400 UI/GOUTTE vs 400 UI/mL! Donner 1 mL complet d’un flacon à 400 UI/goutte administre > 10 000 UI de vitamine D (toxicité/hypercalcémie)!",
+        "en": "MAJOR OVERDOSE TRAP: Distinguish 400 IU/DROP vs 400 IU/mL! Giving 1 full mL from a 400 IU/drop bottle delivers > 10,000 IU of vitamin D (toxicity/hypercalcemia)!"
+      },
+      "counselingNotes": {
+        "fr": "Pour les liquides 400 UI/mL, mesurer 1 mL avec la seringue/compte-gouttes gradué (jamais cuillère domestique). Pour 400 UI/goutte, administrer UNE seule goutte. Erreur de dose/ingestion accidentelle : CAPQ 1-800-463-5060 ou 911; non urgent : Info-Santé 811.",
+        "en": "For 400 IU/mL liquids, measure 1 mL with calibrated syringe/dropper (never household spoons). For 400 IU/drop, administer ONE single drop. Dosing error/accidental ingestion: CAPQ 1-800-463-5060 or 911; non-urgent: Info-Santé 811."
+      },
+      "healthCanadaDivergenceNote": null,
+      "fdaSetId": "5de5e68e-7c8d-4ce2-b347-ab48e311b722",
+      "fdaEffectiveTime": "20221219",
+      "quebecContextNote": {
+        "fr": "Supplémentation périnatale (pl41-supplementation-vitaminique-perinatalite); produit MVL/PSN sans code RAMQ.",
+        "en": "Perinatal supplementation (pl41-supplementation-vitaminique-perinatalite); OTC/NHP with no RAMQ billing code."
+      },
+      "sourceQuote": "Babies who are breastfed should get a vitamin D supplement of 10 micrograms (µg) or 400 international units (IU) each day.",
+      "relatedProtocolIds": [
+        "pl41-supplementation-vitaminique-perinatalite"
+      ],
+      "relatedLabIntervalCodes": [
+        "vitd",
+        "ca"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-vitamin-d3-infant",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "Drug Product Database — Active ingredient: Infant Vitamin D3 (cholecalciferol)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=cholecalciferol",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "fda-vitamin-d3-infant",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "U.S. Prescribing Information (secondary label check) — Infant Vitamin D3 (cholecalciferol)",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:5de5e68e-7c8d-4ce2-b347-ab48e311b722&limit=1",
+          "publishedDate": "2022-12-19",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "hc-infant-nutrition-vitd",
+          "authority": "Health Canada / Santé Canada",
+          "title": "Infant Nutrition — Vitamin D supplementation (400 IU / 10 mcg daily)",
+          "url": "https://www.canada.ca/en/health-canada/services/infant-care/infant-nutrition.html",
+          "publishedDate": "2026-12-22",
+          "sourceId": "health-canada-safety-reviews",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "cps-vitamin-d3-infant",
+          "authority": "Canadian Paediatric Society (CPS, cite-only)",
+          "title": "Canadian Paediatric Society — Position Statements & Practice Points (cite-only)",
+          "url": "https://cps.ca/en/documents",
+          "publishedDate": "2024-01-01",
+          "sourceId": "cps-pediatrics",
+          "licenceTag": "Clinical-Society-Cite-Only"
+        }
+      ]
+    }
+  ]
+}

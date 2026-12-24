@@ -1,0 +1,1462 @@
+{
+  "schemaVersion": "pharmasoins-drug-interactions-v1",
+  "id": "mental-health-migraine-interactions",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Interactions psychotropes et migraine à haut risque (18 paires) — Pharmasoins",
+    "en": "High-Risk Psychiatric & Migraine Drug Interactions (18 Pairs) — Pharmasoins"
+  },
+  "description": {
+    "fr": "18 paires complémentaires à haut risque (0 doublon avec les 85 paires de high-risk-retail-interactions) : clozapine/tabac/fluvoxamine/BZRA, carbamazépine/lamotrigine/COC, valproate/carbapénèmes, triptans/IMAO/propranolol/CYP3A4i, gépants, bupropion/convulsions, méthadone/QTc, lithium/iSGLT2, stimulants/IMAO et topiramate/COC.",
+    "en": "18 complementary high-risk pairs (0 overlap with the 85 pairs in high-risk-retail-interactions): clozapine/smoking/fluvoxamine/BZRA, carbamazepine/lamotrigine/COC, valproate/carbapenems, triptans/MAOi/propranolol/CYP3A4i, gepants, bupropion/seizures, methadone/QTc, lithium/SGLT2i, stimulants/MAOi, and topiramate/COC."
+  },
+  "disclaimer": {
+    "fr": "Soutien documentaire uniquement — automatiquement conservé; non vérifié par un clinicien humain (automatically curated; not human verified). Un pharmacien licencié doit vérifier les monographies canadiennes officielles avant toute décision. Urgence vitale (convulsions, SJS/NET, torsades, vasospasme, dépression respiratoire) : 911 ; crise 24/7 : 988, 1-866-APPELLE ou Info-Social 811 (option 2) ; avis non urgent : Info-Santé 811.",
+    "en": "Documentation support only — automatically curated; not human verified. A licensed pharmacist must verify official Canadian product monographs before acting. Life-threatening emergency (seizures, SJS/TEN, Torsades, vasospasm, respiratory depression): 911; 24/7 crisis support: 988, 1-866-APPELLE, or Info-Social 811 (option 2); non-urgent advice: Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "licence": {
+    "name": "U.S. Government Public Domain openFDA Drug Labeling",
+    "spdxOrTag": "US-Gov-Public-Domain",
+    "url": null
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Clean-room original bilingual interaction catalog built strictly from single-agent openFDA structured labels (US-Gov-Public-Domain) stored outside Git. Every <= 240 char sourceQuote is verified verbatim against raw single-agent SPL files. Zero commercial/cite-only quotes, zero overlap with high-risk-retail-interactions.json.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "U.S. FDA openFDA Drug Labeling (US-Gov-Public-Domain)",
+    "sourceUrls": [
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22CLOZAPINE%22&limit=20",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22FLUVOXAMINE%22&limit=20",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22TIZANIDINE%20HYDROCHLORIDE%22&limit=20",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22LAMOTRIGINE%22&limit=20",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22CARBAMAZEPINE%22&limit=20",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22DIVALPROEX%20SODIUM%22&limit=20",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22SUMATRIPTAN%22&limit=20",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22RIZATRIPTAN%22&limit=10",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22ELETRIPTAN%22&limit=10",
+      "https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22UBRELVY%22&limit=5",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22BUPROPION%20HYDROCHLORIDE%22&limit=20",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22METHADONE%22&limit=20",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22LITHIUM%20CARBONATE%22&limit=20",
+      "https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22ADDERALL+XR%22&limit=5",
+      "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22TOPIRAMATE%22&limit=20"
+    ]
+  },
+  "interactions": [
+    {
+      "id": "clozapine-olanzapine-smoking-cessation",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Clozapine / Olanzapine",
+        "en": "Clozapine / Olanzapine"
+      },
+      "objectClass": {
+        "fr": "Antipsychotique atypique (substrat CYP1A2)",
+        "en": "Atypical antipsychotic (CYP1A2 substrate)"
+      },
+      "precipitantDrug": {
+        "fr": "Arrêt du tabac (hydrocarbures polycycliques)",
+        "en": "Smoking cessation (polycyclic hydrocarbons)"
+      },
+      "precipitantClass": {
+        "fr": "Levée d’induction CYP1A2",
+        "en": "CYP1A2 de-induction"
+      },
+      "objectAliases": [
+        "clozapine",
+        "clozaril",
+        "olanzapine",
+        "zyprexa"
+      ],
+      "precipitantAliases": [
+        "smoking cessation",
+        "arret tabagique",
+        "cessation tabagique",
+        "tobacco",
+        "tabac",
+        "nicotine",
+        "varenicline"
+      ],
+      "mechanism": {
+        "fr": "Les hydrocarbures de la fumée (non la nicotine !) induisent CYP1A2 ; cesser de fumer fait chuter cette induction en 1–2 semaines.",
+        "en": "Tobacco smoke hydrocarbons (NOT nicotine!) induce CYP1A2; stopping smoking reverses induction in 1–2 weeks."
+      },
+      "clinicalEffect": {
+        "fr": "Hausse plasmatique de +50–100 % : sédation sévère, hypotension, convulsions, iléus ou toxicité (clozapine).",
+        "en": "Plasma surge of +50–100%: severe sedation, hypotension, seizures, ileus, or toxicity (clozapine)."
+      },
+      "managementGuidance": {
+        "fr": "Coordonner une réduction de dose (~30–50 %) et un clozapine_tdm dès la date d’arrêt (la TRN NE prévient PAS la hausse !).",
+        "en": "Coordinate prescriber dose reduction (~30–50%) and clozapine_tdm at quit date (NRT does NOT prevent the surge!)."
+      },
+      "monitoringParameters": {
+        "fr": "clozapine_tdm (creux 12 h), sédation, FC, PA, transit intestinal.",
+        "en": "clozapine_tdm (12-h trough), sedation, HR, BP, bowel function."
+      },
+      "quebecContextNote": {
+        "fr": "Systématiquement vérifier pl41-cessation-tabagique ; signes graves -> 911, avis -> Info-Santé 811.",
+        "en": "Always screen during pl41-cessation-tabagique; severe symptoms -> 911, non-urgent -> Info-Santé 811."
+      },
+      "sourceQuote": "Tobacco smoke is a moderate inducer of CYP1A2.",
+      "relatedProtocolIds": [
+        "pl41-cessation-tabagique"
+      ],
+      "relatedLabIntervalCodes": [
+        "clozapine_tdm",
+        "anc"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-clozapine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — clozapine (set_id d36c298b-7292-46e0-898f-43d3e11c3cf4)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22CLOZAPINE%22&limit=20",
+          "publishedDate": "2026-11-23",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "fluvoxamine-clozapine-olanzapine",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Clozapine / Olanzapine",
+        "en": "Clozapine / Olanzapine"
+      },
+      "objectClass": {
+        "fr": "Antipsychotique atypique (substrat CYP1A2)",
+        "en": "Atypical antipsychotic (CYP1A2 substrate)"
+      },
+      "precipitantDrug": {
+        "fr": "Fluvoxamine",
+        "en": "Fluvoxamine"
+      },
+      "precipitantClass": {
+        "fr": "ISRS (inhibiteur puissant CYP1A2)",
+        "en": "SSRI (potent CYP1A2 inhibitor)"
+      },
+      "objectAliases": [
+        "clozapine",
+        "clozaril",
+        "olanzapine",
+        "zyprexa"
+      ],
+      "precipitantAliases": [
+        "fluvoxamine",
+        "luvox"
+      ],
+      "mechanism": {
+        "fr": "Inhibition puissante de CYP1A2 bloquant le métabolisme de la clozapine et de l’olanzapine.",
+        "en": "Potent CYP1A2 inhibition blocks clozapine and olanzapine metabolism."
+      },
+      "clinicalEffect": {
+        "fr": "Multiplication 5–10x de la clozapine : convulsions, collapsus cardiorespiratoire, myocardite/sédation profonde.",
+        "en": "5–10x clozapine spike: seizures, cardiorespiratory collapse, myocarditis/profound sedation."
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDIQUÉ : choisir un autre ISRS (ex. sertraline ou escitalopram). Si requis sous psychiatre, réduction massive + TDM.",
+        "en": "CONTRAINDICATED: pick an alternative SSRI (e.g., sertraline or escitalopram). Specialist-only exception requires major cut + TDM."
+      },
+      "monitoringParameters": {
+        "fr": "clozapine_tdm, ECG QTc, état neurologique, convulsions -> 911.",
+        "en": "clozapine_tdm, ECG QTc, mental status, seizures -> 911."
+      },
+      "quebecContextNote": {
+        "fr": "Urgence toxique -> 911 ; crise psychiatrique -> 988 / 1-866-APPELLE / Info-Social 811.",
+        "en": "Toxic emergency -> 911; psychiatric crisis -> 988 / 1-866-APPELLE / Info-Social 811."
+      },
+      "sourceQuote": "Reduce the clozapine dose to one-third of the original dose when clozapine is coadministered with strong CYP1A2 inhibitors (e.g., fluvoxamine, ciprofloxacin, or enoxacin).",
+      "relatedProtocolIds": [
+        "chronic-depression-majeure",
+        "chronic-anxiete-generalisee"
+      ],
+      "relatedLabIntervalCodes": [
+        "clozapine_tdm"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-clozapine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — clozapine (set_id d36c298b-7292-46e0-898f-43d3e11c3cf4)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22CLOZAPINE%22&limit=20",
+          "publishedDate": "2026-11-23",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "fluvoxamine-duloxetine-tizanidine",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Tizanidine / Duloxétine",
+        "en": "Tizanidine / Duloxetine"
+      },
+      "objectClass": {
+        "fr": "Substrat CYP1A2 critique",
+        "en": "Critical CYP1A2 substrate"
+      },
+      "precipitantDrug": {
+        "fr": "Fluvoxamine",
+        "en": "Fluvoxamine"
+      },
+      "precipitantClass": {
+        "fr": "ISRS (inhibiteur puissant CYP1A2)",
+        "en": "SSRI (potent CYP1A2 inhibitor)"
+      },
+      "objectAliases": [
+        "tizanidine",
+        "zanaflex",
+        "duloxetine",
+        "cymbalta"
+      ],
+      "precipitantAliases": [
+        "fluvoxamine",
+        "luvox"
+      ],
+      "mechanism": {
+        "fr": "Inhibition puissante CYP1A2 empêchant l’élimination de tizanidine (10–33x) et duloxétine (5x).",
+        "en": "Potent CYP1A2 inhibition blocks clearance of tizanidine (10–33x) and duloxetine (5x)."
+      },
+      "clinicalEffect": {
+        "fr": "Hypotension sévère, bradycardie, perte de conscience (tizanidine) ; toxicité sérotoninergique/hépatique (duloxétine).",
+        "en": "Severe hypotension, bradycardia, loss of consciousness (tizanidine); serotonergic/hepatic toxicity (duloxetine)."
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDIQUÉ avec tizanidine et duloxétine : substituer la fluvoxamine (ex. sertraline) ou changer le relaxant musculaire.",
+        "en": "CONTRAINDICATED with tizanidine and duloxetine: replace fluvoxamine (e.g., sertraline) or choose another relaxant."
+      },
+      "monitoringParameters": {
+        "fr": "PA, FC, vigilance ; hypotension sévère -> 911.",
+        "en": "BP, HR, alertness; severe hypotension -> 911."
+      },
+      "quebecContextNote": {
+        "fr": "Urgence -> 911 ; conseil -> Info-Santé 811.",
+        "en": "Emergency -> 911; non-urgent advice -> Info-Santé 811."
+      },
+      "sourceQuote": "7 DRUG INTERACTIONS Moderate or weak CYP1A2 inhibitors: avoid concomitant use; may cause hypotension, bradycardia, or excessive drowsiness",
+      "relatedProtocolIds": [
+        "chronic-depression-majeure",
+        "chronic-anxiete-generalisee"
+      ],
+      "relatedLabIntervalCodes": [
+        "alt",
+        "ast"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-tizanidine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — tizanidine (set_id 24d1e408-3184-4270-a35e-2151cf81c8e4)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22TIZANIDINE%20HYDROCHLORIDE%22&limit=20",
+          "publishedDate": "2026-11-30",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "carbamazepine-lamotrigine",
+      "cluster": "narrow-therapeutic-index",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Lamotrigine",
+        "en": "Lamotrigine"
+      },
+      "objectClass": {
+        "fr": "Thymorégulateur / antiépileptique",
+        "en": "Mood stabilizer / anticonvulsant"
+      },
+      "precipitantDrug": {
+        "fr": "Carbamazépine (ou phénytoïne)",
+        "en": "Carbamazepine (or phenytoin)"
+      },
+      "precipitantClass": {
+        "fr": "Inducteur puissant UGT1A4/CYP3A4",
+        "en": "Potent UGT1A4/CYP3A4 inducer"
+      },
+      "objectAliases": [
+        "lamotrigine",
+        "lamictal"
+      ],
+      "precipitantAliases": [
+        "carbamazepine",
+        "tegretol",
+        "phenytoin",
+        "dilantin"
+      ],
+      "mechanism": {
+        "fr": "Induction d’UGT1A4 accélérant de ~50 % la clairance de la lamotrigine.",
+        "en": "UGT1A4 induction accelerates lamotrigine clearance by ~50%."
+      },
+      "clinicalEffect": {
+        "fr": "Sous-dosage (rechute bipolaire/convulsions) ; TOXICITÉ/SJS si carbamazépine arrêtée sans réajuster la lamotrigine.",
+        "en": "Subtherapeutic loss (relapse/seizures); TOXICITY/SJS if carbamazepine stopped without cutting lamotrigine."
+      },
+      "managementGuidance": {
+        "fr": "Appliquer le schéma accéléré (50 mg OD x 2 sem -> 100 mg BID...). Suivre lamotrigine_tdm et phenytoine_tdm si co-prescrit.",
+        "en": "Use double-speed titration (50 mg OD x 2 wk -> 100 mg BID...). Track lamotrigine_tdm and phenytoine_tdm if co-prescribed."
+      },
+      "monitoringParameters": {
+        "fr": "lamotrigine_tdm, carbamazepine_tdm, phenytoine_tdm, éruption SJS -> 911.",
+        "en": "lamotrigine_tdm, carbamazepine_tdm, phenytoine_tdm, SJS rash -> 911."
+      },
+      "quebecContextNote": {
+        "fr": "Toute éruption fébrile/muqueuse -> STOP & 911 ; avis non urgent -> Info-Santé 811.",
+        "en": "Any febrile/mucosal rash -> STOP & 911; non-urgent -> Info-Santé 811."
+      },
+      "sourceQuote": "Drugs that induce or inhibit glucuronidation may, therefore, affect the apparent clearance of lamotrigine.",
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedLabIntervalCodes": [
+        "lamotrigine_tdm",
+        "carbamazepine_tdm",
+        "phenytoine_tdm"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-lamotrigine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — lamotrigine (set_id 243a427f-8526-415f-b8d0-6b7f6d39d758)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22LAMOTRIGINE%22&limit=20",
+          "publishedDate": "2026-11-19",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "carbamazepine-oral-contraceptives",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Contraceptifs hormonaux (COC / urgence)",
+        "en": "Hormonal contraceptives (COC / emergency)"
+      },
+      "objectClass": {
+        "fr": "Contraception œstroprogestative",
+        "en": "Estrogen-progestin contraception"
+      },
+      "precipitantDrug": {
+        "fr": "Carbamazépine (ou oxcarbazépine)",
+        "en": "Carbamazepine (or oxcarbazepine)"
+      },
+      "precipitantClass": {
+        "fr": "Inducteur puissant CYP3A4",
+        "en": "Potent CYP3A4 inducer"
+      },
+      "objectAliases": [
+        "contraceptive",
+        "ethinyl estradiol",
+        "levonorgestrel",
+        "ulipristal",
+        "alesse",
+        "marvelon"
+      ],
+      "precipitantAliases": [
+        "carbamazepine",
+        "tegretol",
+        "oxcarbazepine",
+        "trileptal"
+      ],
+      "mechanism": {
+        "fr": "Induction CYP3A4 réduisant fortement les concentrations d’œstrogènes, de progestatifs et de contraception orale d’urgence.",
+        "en": "CYP3A4 induction markedly lowers estrogen, progestin, and oral emergency contraceptive levels."
+      },
+      "clinicalEffect": {
+        "fr": "Échec contraceptif et grossesse non désirée (exposition tératogène grave !).",
+        "en": "Contraceptive failure and unintended pregnancy (serious teratogen exposure!)."
+      },
+      "managementGuidance": {
+        "fr": "Recommander un DIU au cuivre (ou contraception non hormonale fiable) + acide folique selon pl41-supplementation-vitaminique-perinatalite.",
+        "en": "Recommend copper IUD (or reliable non-hormonal backup) + folic acid per pl41-supplementation-vitaminique-perinatalite."
+      },
+      "monitoringParameters": {
+        "fr": "beta_hcg si retard menstruel, saignements intermenstruels.",
+        "en": "beta_hcg if missed period, breakthrough bleeding."
+      },
+      "quebecContextNote": {
+        "fr": "Lien direct pl41-contraception-hormonale et pl41-contraception-orale-urgence.",
+        "en": "Direct link to pl41-contraception-hormonale and pl41-contraception-orale-urgence."
+      },
+      "sourceQuote": "Breakthrough bleeding and unintended pregnancies have been reported with carbamazepine.",
+      "relatedProtocolIds": [
+        "pl41-contraception-hormonale",
+        "pl41-contraception-orale-urgence"
+      ],
+      "relatedLabIntervalCodes": [
+        "beta_hcg"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-carbamazepine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — carbamazepine (set_id 0ccee1ed-3d7c-452b-9519-c1ddb92893df)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22CARBAMAZEPINE%22&limit=20",
+          "publishedDate": "2026-12-16",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "lamotrigine-estrogen-contraceptives",
+      "cluster": "narrow-therapeutic-index",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Lamotrigine",
+        "en": "Lamotrigine"
+      },
+      "objectClass": {
+        "fr": "Thymorégulateur / antiépileptique",
+        "en": "Mood stabilizer / anticonvulsant"
+      },
+      "precipitantDrug": {
+        "fr": "Contraceptifs œstrogéniques (COC)",
+        "en": "Estrogen-containing contraceptives (COC)"
+      },
+      "precipitantClass": {
+        "fr": "Inducteur glucuronidation UGT1A4",
+        "en": "UGT1A4 glucuronidation inducer"
+      },
+      "objectAliases": [
+        "lamotrigine",
+        "lamictal"
+      ],
+      "precipitantAliases": [
+        "ethinyl estradiol",
+        "coc",
+        "contraceptif oral",
+        "alesse",
+        "yaz",
+        "lolo"
+      ],
+      "mechanism": {
+        "fr": "L’éthinylestradiol induit UGT1A4 et réduit les taux de lamotrigine d’environ 50 %.",
+        "en": "Ethinyl estradiol induces UGT1A4 and cuts lamotrigine levels by ~50%."
+      },
+      "clinicalEffect": {
+        "fr": "Rechute dépressive/convulsive durant les comprimés actifs ; TOXICITÉ (ataxie/diplopie) durant la semaine placebo !",
+        "en": "Depressive/seizure breakthrough during active pills; TOXICITY (ataxia/diplopia) during placebo week!"
+      },
+      "managementGuidance": {
+        "fr": "Préférer progestatif seul/DIU ou ajuster la dose + régime continu sans semaine placebo sous suivi lamotrigine_tdm.",
+        "en": "Prefer progestin-only/IUD or adjust dose + continuous regimen without placebo week guided by lamotrigine_tdm."
+      },
+      "monitoringParameters": {
+        "fr": "lamotrigine_tdm, diplopie/ataxie, beta_hcg.",
+        "en": "lamotrigine_tdm, diplopia/ataxia, beta_hcg."
+      },
+      "quebecContextNote": {
+        "fr": "Lien pl41-contraception-hormonale ; signe neurologique sévère -> 911 / Info-Santé 811.",
+        "en": "Links pl41-contraception-hormonale; severe neuro signs -> 911 / Info-Santé 811."
+      },
+      "sourceQuote": "Concomitant Drug Effect on Concentration of Lamotrigine or Concomitant Drug Clinical Comment Estrogen-containing oral contraceptive preparations containing 30 mcg ethinylestradiol and 150 mcg levonorgestrel ↓ lamotrigine ↓",
+      "relatedProtocolIds": [
+        "pl41-contraception-hormonale"
+      ],
+      "relatedLabIntervalCodes": [
+        "lamotrigine_tdm",
+        "beta_hcg"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-lamotrigine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — lamotrigine (set_id 243a427f-8526-415f-b8d0-6b7f6d39d758)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22LAMOTRIGINE%22&limit=20",
+          "publishedDate": "2026-11-19",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "valproate-carbapenems",
+      "cluster": "narrow-therapeutic-index",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Acide valproïque / Divalproex",
+        "en": "Valproic acid / Divalproex"
+      },
+      "objectClass": {
+        "fr": "Thymorégulateur / antiépileptique",
+        "en": "Mood stabilizer / anticonvulsant"
+      },
+      "precipitantDrug": {
+        "fr": "Carbapénèmes (méropénème, ertapénème, imipénème)",
+        "en": "Carbapenems (meropenem, ertapenem, imipenem)"
+      },
+      "precipitantClass": {
+        "fr": "Antibiotique bêta-lactamine (inhibition réhydrolyse)",
+        "en": "Beta-lactam antibiotic (rehydrolysis block)"
+      },
+      "objectAliases": [
+        "valproate",
+        "valproic acid",
+        "divalproex",
+        "epival"
+      ],
+      "precipitantAliases": [
+        "meropenem",
+        "ertapenem",
+        "imipenem",
+        "carbapenem",
+        "invanz"
+      ],
+      "mechanism": {
+        "fr": "Inhibition de l’enzyme acylpeptide-hydrolase bloquant la régénération hépatique du valproate.",
+        "en": "Acylpeptide-hydrolase inhibition blocks hepatic regeneration of free valproate."
+      },
+      "clinicalEffect": {
+        "fr": "CHUTE brutale de 60–90 % des taux en 24–48 h : état de mal épileptique ou rechute maniaque sévère (911) !",
+        "en": "Rapid 60–90% level drop within 24–48 h: status epilepticus or severe mania relapse (911)!"
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDIQUÉ / ÉVITER : choisir un autre antibiotique si possible ; augmenter la dose de valproate ne compense PAS la chute.",
+        "en": "CONTRAINDICATED / AVOID: select an alternative antibiotic; raising valproate dose does NOT reliably overcome the drop."
+      },
+      "monitoringParameters": {
+        "fr": "acide_valproique_tdm, convulsions/manie -> 911.",
+        "en": "acide_valproique_tdm, seizures/mania -> 911."
+      },
+      "quebecContextNote": {
+        "fr": "Convulsion/agitation aiguë -> 911 ; alerter immédiatement le prescripteur.",
+        "en": "Seizure/acute mania -> 911; alert prescriber immediately."
+      },
+      "sourceQuote": "Serum valproic acid concentrations should be monitored frequently after initiating carbapenem therapy.",
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedLabIntervalCodes": [
+        "acide_valproique_tdm",
+        "ammoniaque"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-valproic-acid",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — valproic-acid (set_id 1004e77e-b572-4d39-8ddd-5325612dad7b)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22DIVALPROEX%20SODIUM%22&limit=20",
+          "publishedDate": "2026-12-10",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "triptans-ergotamines-other-triptans",
+      "cluster": "serotonergic-and-qt",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Triptan (sumatriptan, rizatriptan, zolmitriptan, etc.)",
+        "en": "Triptan (sumatriptan, rizatriptan, zolmitriptan, etc.)"
+      },
+      "objectClass": {
+        "fr": "Agoniste 5-HT1B/1D",
+        "en": "5-HT1B/1D agonist"
+      },
+      "precipitantDrug": {
+        "fr": "Autre triptan ou dérivé de l’ergot (< 24 h)",
+        "en": "Another triptan or ergot derivative (< 24 h)"
+      },
+      "precipitantClass": {
+        "fr": "Vasoconstricteur 5-HT",
+        "en": "5-HT vasoconstrictor"
+      },
+      "objectAliases": [
+        "sumatriptan",
+        "rizatriptan",
+        "zolmitriptan",
+        "eletriptan",
+        "almotriptan",
+        "naratriptan",
+        "frovatriptan"
+      ],
+      "precipitantAliases": [
+        "ergotamine",
+        "dihydroergotamine",
+        "dhe",
+        "triptan",
+        "cafergot"
+      ],
+      "mechanism": {
+        "fr": "Vasoconstriction additive des artères coronaires et cérébrales via récepteurs 5-HT1B.",
+        "en": "Additive coronary and cerebral artery vasoconstriction via 5-HT1B receptors."
+      },
+      "clinicalEffect": {
+        "fr": "Vasospasme coronarien, infarctus du myocarde ou AVC ischémique (911).",
+        "en": "Coronary vasospasm, myocardial infarction, or ischemic stroke (911)."
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDIQUÉ dans les 24 heures ! Attendre >= 24 h entre deux triptans différents ou entre un triptan et un ergot.",
+        "en": "CONTRAINDICATED within 24 hours! Wait >= 24 h between different triptans or between a triptan and an ergot."
+      },
+      "monitoringParameters": {
+        "fr": "Douleur thoracique, déficit neurologique focal -> 911.",
+        "en": "Chest pain, focal neurologic deficit -> 911."
+      },
+      "quebecContextNote": {
+        "fr": "Lien chronic-migraine ; si CI vasculaire, basculer vers ubrogépant/rimégépant (aigu).",
+        "en": "Links chronic-migraine; if vascular CI, switch to ubrogepant/rimegepant (acute)."
+      },
+      "sourceQuote": "7 DRUG INTERACTIONS 7.1 Ergot-Containing Drugs Ergot-containing drugs have been reported to cause prolonged vasospastic reactions.",
+      "relatedProtocolIds": [
+        "chronic-migraine"
+      ],
+      "relatedLabIntervalCodes": [
+        "hs_troponin"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-sumatriptan",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — sumatriptan (set_id 1bf70380-8272-4c0d-8841-d39ef2772351)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22SUMATRIPTAN%22&limit=20",
+          "publishedDate": "2026-11-10",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "triptans-maoi",
+      "cluster": "serotonergic-and-qt",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Sumatriptan / Rizatriptan / Zolmitriptan",
+        "en": "Sumatriptan / Rizatriptan / Zolmitriptan"
+      },
+      "objectClass": {
+        "fr": "Triptan métabolisé par MAO-A",
+        "en": "MAO-A-metabolized triptan"
+      },
+      "precipitantDrug": {
+        "fr": "IMAO (phénelzine, tranylcypromine, moclobémide)",
+        "en": "MAOi (phenelzine, tranylcypromine, moclobemide)"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur de la monoamine oxydase",
+        "en": "Monoamine oxidase inhibitor"
+      },
+      "objectAliases": [
+        "sumatriptan",
+        "rizatriptan",
+        "zolmitriptan",
+        "imitrex",
+        "maxalt",
+        "zomig"
+      ],
+      "precipitantAliases": [
+        "maoi",
+        "imao",
+        "phenelzine",
+        "tranylcypromine",
+        "moclobemide",
+        "manerix"
+      ],
+      "mechanism": {
+        "fr": "Inhibition de la MAO-A bloquant la dégradation de ces 3 triptans (hausse exposition + risque sérotoninergique).",
+        "en": "MAO-A inhibition blocks clearance of these 3 triptans (exposure spike + serotonergic risk)."
+      },
+      "clinicalEffect": {
+        "fr": "Vasospasme, hypertension ou syndrome sérotoninergique sévère (911).",
+        "en": "Vasospasm, hypertension, or severe serotonin syndrome (911)."
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDIQUÉ (< 14 j IMAO irréversible ; 24 h moclobémide). Préférer élétriptan, naratriptan ou frovatriptan (non MAO-A) ou gépant.",
+        "en": "CONTRAINDICATED (< 14 d irreversible MAOi; 24 h moclobemide). Prefer eletriptan, naratriptan, or frovatriptan (non-MAO-A) or gepant."
+      },
+      "monitoringParameters": {
+        "fr": "Fièvre, clonus, agitation, douleur thoracique -> 911.",
+        "en": "Fever, clonus, agitation, chest pain -> 911."
+      },
+      "quebecContextNote": {
+        "fr": "Attention particulière au moclobémide (Manerix), vendu au Canada mais absent de la FDA.",
+        "en": "Special Canadian note: moclobemide (Manerix) is marketed in Canada though non-FDA."
+      },
+      "sourceQuote": "Rizatriptan benzoate tablets is contraindicated in patients taking MAO-A inhibitors and non-selective MAO inhibitors.",
+      "relatedProtocolIds": [
+        "chronic-migraine",
+        "chronic-depression-majeure"
+      ],
+      "relatedLabIntervalCodes": [
+        "hs_troponin"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-rizatriptan",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — rizatriptan (set_id 07e66554-bc85-4853-9f40-1249617630a9)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22RIZATRIPTAN%22&limit=10",
+          "publishedDate": "2026-11-30",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "rizatriptan-propranolol",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Rizatriptan",
+        "en": "Rizatriptan"
+      },
+      "objectClass": {
+        "fr": "Triptan (agoniste 5-HT1B/1D)",
+        "en": "Triptan (5-HT1B/1D agonist)"
+      },
+      "precipitantDrug": {
+        "fr": "Propranolol",
+        "en": "Propranolol"
+      },
+      "precipitantClass": {
+        "fr": "Bêta-bloquant non sélectif (compétition MAO-A)",
+        "en": "Non-selective beta-blocker (MAO-A competition)"
+      },
+      "objectAliases": [
+        "rizatriptan",
+        "maxalt"
+      ],
+      "precipitantAliases": [
+        "propranolol",
+        "inderal"
+      ],
+      "mechanism": {
+        "fr": "Le propranolol inhibe la clairance MAO-A du rizatriptan (absence d’effet avec métoprolol/nadolol).",
+        "en": "Propranolol inhibits MAO-A clearance of rizatriptan (does NOT occur with metoprolol/nadolol)."
+      },
+      "clinicalEffect": {
+        "fr": "Doublement (~+70–100 %) de l’ASC du rizatriptan : risque vasoconstricteur/effets indésirables accrus.",
+        "en": "Doubling (~+70–100%) of rizatriptan AUC: excess vasoconstrictor/adverse effects."
+      },
+      "managementGuidance": {
+        "fr": "Plafonner le rizatriptan à 5 mg par prise et MAX 15 mg par 24 h (ou remplacer par autre triptan/métoprolol).",
+        "en": "Cap rizatriptan at 5 mg single dose and MAX 15 mg per 24 h (or switch triptan/use metoprolol)."
+      },
+      "monitoringParameters": {
+        "fr": "Douleur thoracique, palpitations, PA.",
+        "en": "Chest pain, palpitations, BP."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier systématiquement la posologie maximale sur l’ordonnance québécoise (Maxalt + propranolol prophylaxie).",
+        "en": "Always verify max dose on Quebec prescriptions (Maxalt + propranolol prophylaxis)."
+      },
+      "sourceQuote": "7 DRUG INTERACTIONS 7.1 Propranolol The dose of rizatriptan benzoate tablets should be adjusted in propranolol-treated patients, as propranolol has been shown to increase the plasma AUC of rizatriptan by 70% [see Dosage and",
+      "relatedProtocolIds": [
+        "chronic-migraine"
+      ],
+      "relatedLabIntervalCodes": [
+        "hs_troponin"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-rizatriptan",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — rizatriptan (set_id 07e66554-bc85-4853-9f40-1249617630a9)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22RIZATRIPTAN%22&limit=10",
+          "publishedDate": "2026-11-30",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "eletriptan-strong-cyp3a4-inhibitors",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Élétriptan",
+        "en": "Eletriptan"
+      },
+      "objectClass": {
+        "fr": "Triptan (substrat majeur CYP3A4)",
+        "en": "Triptan (major CYP3A4 substrate)"
+      },
+      "precipitantDrug": {
+        "fr": "Inhibiteurs puissants CYP3A4 (clarithromycine, Paxlovid, itraconazole)",
+        "en": "Strong CYP3A4 inhibitors (clarithromycin, Paxlovid, itraconazole)"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur puissant CYP3A4",
+        "en": "Strong CYP3A4 inhibitor"
+      },
+      "objectAliases": [
+        "eletriptan",
+        "relpax"
+      ],
+      "precipitantAliases": [
+        "clarithromycin",
+        "clarithromycine",
+        "paxlovid",
+        "ritonavir",
+        "itraconazole",
+        "ketoconazole"
+      ],
+      "mechanism": {
+        "fr": "Blocage quasi complet du métabolisme CYP3A4 de l’élétriptan (exposition multipliée par 3–6x).",
+        "en": "Near-complete blockade of eletriptan CYP3A4 clearance (3–6x exposure)."
+      },
+      "clinicalEffect": {
+        "fr": "Vasospasme coronarien grave, infarctus ou AVC ischémique (911).",
+        "en": "Severe coronary vasospasm, MI, or ischemic stroke (911)."
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDIQUÉ pendant >= 72 heures après la prise d’un inhibiteur puissant CYP3A4 ! Basculer vers sumatriptan/rizatriptan/gépant selon contexte.",
+        "en": "CONTRAINDICATED for >= 72 hours after a strong CYP3A4 inhibitor! Switch to sumatriptan/rizatriptan/other option as suitable."
+      },
+      "monitoringParameters": {
+        "fr": "Douleur thoracique, dyspnée -> 911.",
+        "en": "Chest pain, dyspnea -> 911."
+      },
+      "quebecContextNote": {
+        "fr": "Piège fréquent lors de prescription de Paxlovid ou clarithromycine au comptoir québécois.",
+        "en": "Frequent trap during Paxlovid or clarithromycin dispensing at Quebec counters."
+      },
+      "sourceQuote": "Eletriptan Hydrobromide Tablets should not be used within at least 72 hours of treatment with potent CYP3A4 inhibitors [see Contraindications (4) and Clinical Pharmacology (12.3) ] .",
+      "relatedProtocolIds": [
+        "chronic-migraine"
+      ],
+      "relatedLabIntervalCodes": [
+        "hs_troponin"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-eletriptan",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — eletriptan (set_id 49686c51-bbd9-45f0-92b1-8ffa81612e35)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22ELETRIPTAN%22&limit=10",
+          "publishedDate": "2026-05-19",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "gepants-strong-cyp3a4-inhibitors-inducers",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Gépants (ubrogépant, rimégépant, atogépant)",
+        "en": "Gepants (ubrogepant, rimegepant, atogepant)"
+      },
+      "objectClass": {
+        "fr": "Antagoniste oral CGRP",
+        "en": "Oral CGRP antagonist"
+      },
+      "precipitantDrug": {
+        "fr": "Inhibiteurs/inducteurs puissants CYP3A4",
+        "en": "Strong CYP3A4 inhibitors/inducers"
+      },
+      "precipitantClass": {
+        "fr": "Modulateur puissant CYP3A4",
+        "en": "Strong CYP3A4 modulator"
+      },
+      "objectAliases": [
+        "ubrogepant",
+        "ubrelvy",
+        "rimegepant",
+        "nurtec",
+        "atogepant",
+        "qulipta"
+      ],
+      "precipitantAliases": [
+        "clarithromycin",
+        "clarithromycine",
+        "paxlovid",
+        "itraconazole",
+        "rifampin",
+        "carbamazepine"
+      ],
+      "mechanism": {
+        "fr": "Les gépants dépendent massivement de CYP3A4 et P-gp pour leur élimination hépatique.",
+        "en": "Gepants rely heavily on CYP3A4 and P-gp for hepatic clearance."
+      },
+      "clinicalEffect": {
+        "fr": "Exposition excessive toxique avec inhibiteurs puissants ; abolition d’efficacité avec inducteurs puissants.",
+        "en": "Excess toxic exposure with strong inhibitors; loss of efficacy with strong inducers."
+      },
+      "managementGuidance": {
+        "fr": "Ubrogépant : CI avec CYP3A4i puissants ! Rimégépant (aigu seulement au Canada) : ÉVITER CYP3A4i/inducteurs. Atogépant : plafond 10 mg OD avec CYP3A4i (éviter en migraine chronique).",
+        "en": "Ubrogepant: CI w/ strong CYP3A4i! Rimegepant (acute-only in Canada): AVOID CYP3A4i/inducers. Atogepant: cap 10 mg OD w/ strong CYP3A4i (avoid in chronic migraine)."
+      },
+      "monitoringParameters": {
+        "fr": "Tolérance, nausées, fonction hépatique/rénale (dfge).",
+        "en": "Tolerability, nausea, hepatic/renal function (dfge)."
+      },
+      "quebecContextNote": {
+        "fr": "Rappel Santé Canada : Nurtec ODT est aigu SEULEMENT au Canada.",
+        "en": "Health Canada reminder: Nurtec ODT is acute-only in Canada."
+      },
+      "sourceQuote": "7 DRUG INTERACTIONS Strong CYP3A4 Inducers: Should be avoided as concomitant use will result in reduction of ubrogepant exposure. ( 2.2 , 7.2 ) For additional dose modifications for moderate or weak CYP3A4 inhibitors and",
+      "relatedProtocolIds": [
+        "chronic-migraine"
+      ],
+      "relatedLabIntervalCodes": [
+        "dfge",
+        "alt"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-ubrogepant",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — ubrogepant (set_id 36106b14-d410-4faf-a361-2871de8198c3)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22UBRELVY%22&limit=5",
+          "publishedDate": "2026-09-29",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "bupropion-seizure-threshold-lowering-drugs",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Bupropion",
+        "en": "Bupropion"
+      },
+      "objectClass": {
+        "fr": "Antidépresseur / cessation tabagique (NDRI)",
+        "en": "Antidepressant / smoking cessation (NDRI)"
+      },
+      "precipitantDrug": {
+        "fr": "Tramadol, clozapine, ATC ou trouble alimentaire",
+        "en": "Tramadol, clozapine, TCAs, or eating disorder"
+      },
+      "precipitantClass": {
+        "fr": "Facteur abaissant le seuil convulsif",
+        "en": "Seizure-threshold lowering factor"
+      },
+      "objectAliases": [
+        "bupropion",
+        "wellbutrin",
+        "zyban"
+      ],
+      "precipitantAliases": [
+        "tramadol",
+        "clozapine",
+        "clomipramine",
+        "amitriptyline",
+        "anorexia",
+        "bulimia",
+        "anorexie",
+        "boulimie"
+      ],
+      "mechanism": {
+        "fr": "Réduction additive du seuil convulsif (effet dose-dépendant > 300–450 mg/j) et inhibition CYP2D6.",
+        "en": "Additive lowering of seizure threshold (dose-dependent > 300–450 mg/d) plus CYP2D6 inhibition."
+      },
+      "clinicalEffect": {
+        "fr": "Crises convulsives généralisées potentiellement fatales (911).",
+        "en": "Potentially life-threatening generalized seizures (911)."
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDIQUÉ en anorexie/boulimie active ou passée, sevrage alcool/BZRA ! Plafonner dose et éviter tramadol/clozapine.",
+        "en": "CONTRAINDICATED in current or past anorexia/bulimia, alcohol/BZRA withdrawal! Cap dose and avoid tramadol/clozapine."
+      },
+      "monitoringParameters": {
+        "fr": "Signes prodromiques neurologiques, électrolytes (k, na), convulsions -> 911.",
+        "en": "Neurologic prodromes, electrolytes (k, na), seizures -> 911."
+      },
+      "quebecContextNote": {
+        "fr": "Dépister troubles alimentaires lors de toute amorce Zyban (pl41-cessation-tabagique) ou Wellbutrin.",
+        "en": "Screen eating disorders on every Zyban (pl41-cessation-tabagique) or Wellbutrin start."
+      },
+      "sourceQuote": "Monitor digoxin levels. ( 7.2 ) Drugs that lower seizure threshold: Dose bupropion hydrochloride extended-release tablets (SR) with caution. ( 5.3 , 7.3 ) Dopaminergic drugs (levodopa and amantadine): CNS toxicity can occur",
+      "relatedProtocolIds": [
+        "chronic-depression-majeure",
+        "pl41-cessation-tabagique"
+      ],
+      "relatedLabIntervalCodes": [
+        "k",
+        "na"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-bupropion",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — bupropion (set_id 092da413-ec60-4577-ac57-51e3e42d55c9)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22BUPROPION%20HYDROCHLORIDE%22&limit=20",
+          "publishedDate": "2026-10-08",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "methadone-qt-cyp3a4-inhibitors-inducers",
+      "cluster": "serotonergic-and-qt",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Méthadone",
+        "en": "Methadone"
+      },
+      "objectClass": {
+        "fr": "Agoniste complet mu-opioïde (TDO)",
+        "en": "Full mu-opioid agonist (OAT)"
+      },
+      "precipitantDrug": {
+        "fr": "Inhibiteurs/inducteurs CYP3A4 et drogues QTc",
+        "en": "CYP3A4 inhibitors/inducers & QTc drugs"
+      },
+      "precipitantClass": {
+        "fr": "Modulateur CYP3A4/2B6 ou QT",
+        "en": "CYP3A4/2B6 or QT modulator"
+      },
+      "objectAliases": [
+        "methadone",
+        "methadose",
+        "metadol"
+      ],
+      "precipitantAliases": [
+        "clarithromycin",
+        "paxlovid",
+        "amiodarone",
+        "citalopram",
+        "rifampin",
+        "carbamazepine",
+        "qt"
+      ],
+      "mechanism": {
+        "fr": "Blocage CYP3A4/2B6/2C19 et allongement additif du QTc ; les inducteurs précipitent le sevrage opioïde.",
+        "en": "CYP3A4/2B6/2C19 blockade plus additive QTc prolongation; inducers precipitate opioid withdrawal."
+      },
+      "clinicalEffect": {
+        "fr": "Torsades de pointes, arrêt respiratoire mortel (inhibiteurs) ou rechute/sevrage aigu (inducteurs) -> 911 !",
+        "en": "Torsades de pointes, fatal respiratory arrest (inhibitors), or acute withdrawal/relapse (inducers) -> 911!"
+      },
+      "managementGuidance": {
+        "fr": "Surveiller ECG QTc (surtout >= 100 mg/j), éviter clarithromycine/Paxlovid si possible, et rappeler : >= 3 j manqués -> JAMAIS pleine dose !",
+        "en": "Monitor ECG QTc (esp. >= 100 mg/d), avoid clarithromycin/Paxlovid if possible, and enforce >= 3 missed days -> NEVER full dose!"
+      },
+      "monitoringParameters": {
+        "fr": "ECG QTc, k, mg, sédation, fréquence respiratoire, naloxone >= 14 ans.",
+        "en": "ECG QTc, k, mg, sedation, respiratory rate, take-home naloxone >= 14 y."
+      },
+      "quebecContextNote": {
+        "fr": "Remettre trousse gratuite enseignement-naloxone (911 obligatoire, 30–90 min renarcotisation).",
+        "en": "Offer free enseignement-naloxone kit (call 911, 30–90 min renarcotization)."
+      },
+      "sourceQuote": "7 DRUG INTERACTIONS Inhibitors of CYP3A4, CYP2B6, CYP2C19, CYP2C9, or CYP2D6 Clinical Impact: Methadone undergoes hepatic N-demethylation by several cytochrome P450 (CYP) isoforms, including CYP3A4, CYP2B6, CYP2C19, CYP2C9",
+      "relatedProtocolIds": [
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedLabIntervalCodes": [
+        "k",
+        "mg"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-methadone",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — methadone (set_id 540edd43-165d-4257-b989-3bccc8f54afb)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22METHADONE%22&limit=20",
+          "publishedDate": "2026-09-09",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "lithium-sglt2i-topiramate-metronidazole",
+      "cluster": "narrow-therapeutic-index",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "probable",
+      "objectDrug": {
+        "fr": "Lithium",
+        "en": "Lithium"
+      },
+      "objectClass": {
+        "fr": "Thymorégulateur à marge étroite",
+        "en": "Narrow-therapeutic-index mood stabilizer"
+      },
+      "precipitantDrug": {
+        "fr": "iSGLT2 (empagliflozine/dapagliflozine), topiramate ou métronidazole",
+        "en": "SGLT2i (empagliflozin/dapagliflozin), topiramate, or metronidazole"
+      },
+      "precipitantClass": {
+        "fr": "Modulateur de clairance rénale du lithium",
+        "en": "Renal lithium clearance modulator"
+      },
+      "objectAliases": [
+        "lithium",
+        "carbolith",
+        "lithmax"
+      ],
+      "precipitantAliases": [
+        "empagliflozin",
+        "jardiance",
+        "dapagliflozin",
+        "farxiga",
+        "topiramate",
+        "topamax",
+        "metronidazole",
+        "flagyl"
+      ],
+      "mechanism": {
+        "fr": "Les iSGLT2 augmentent l’excrétion rénale du lithium (~-25–35 % !) ; le topiramate/métronidazole peuvent au contraire diminuer la clairance rénale.",
+        "en": "SGLT2i increase renal lithium clearance (~-25–35%!); topiramate/metronidazole may reduce renal clearance."
+      },
+      "clinicalEffect": {
+        "fr": "Rechute maniaque/dépressive sous iSGLT2 ; toxicité lithémique (> 1,5 mmol/L -> 911) sous topiramate/métronidazole.",
+        "en": "Manic/depressive relapse on SGLT2i; lithium toxicity (> 1.5 mmol/L -> 911) on topiramate/metronidazole."
+      },
+      "managementGuidance": {
+        "fr": "Contrôler un lithium_tdm (creux 12 h) 1–2 semaines après ajout ou retrait de l’un de ces agents ; maintenir hydratation/sodium stables.",
+        "en": "Check 12-h trough lithium_tdm 1–2 weeks after adding or stopping any of these agents; maintain steady fluid/sodium intake."
+      },
+      "monitoringParameters": {
+        "fr": "lithium_tdm, creatinine, dfge, na, tsh.",
+        "en": "lithium_tdm, creatinine, dfge, na, tsh."
+      },
+      "quebecContextNote": {
+        "fr": "Complète les paires existantes lithium-nsaids/thiazides/acei-arb sans doublon ; > 1,5 mmol/L -> 911.",
+        "en": "Complements existing lithium-nsaids/thiazides/acei-arb pairs with zero duplication; > 1.5 mmol/L -> 911."
+      },
+      "sourceQuote": "WARNING Lithium toxicity is closely related to serum lithium levels, and can occur at doses close to therapeutic levels.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-insuffisance-cardiaque",
+        "chronic-migraine"
+      ],
+      "relatedLabIntervalCodes": [
+        "lithium_tdm",
+        "creatinine",
+        "dfge",
+        "na"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-lithium",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — lithium (set_id 1b65d27e-5086-4a87-8387-c49f3d060978)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22LITHIUM%20CARBONATE%22&limit=20",
+          "publishedDate": "2026-11-26",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "stimulants-maoi",
+      "cluster": "serotonergic-and-qt",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Stimulants TDAH (méthylphénidate, amphétamines)",
+        "en": "ADHD stimulants (methylphenidate, amphetamines)"
+      },
+      "objectClass": {
+        "fr": "Sympathomimétique CDSA Annexe I",
+        "en": "CDSA Schedule I sympathomimetic"
+      },
+      "precipitantDrug": {
+        "fr": "IMAO (phénelzine, tranylcypromine, moclobémide, linézolide)",
+        "en": "MAOi (phenelzine, tranylcypromine, moclobemide, linezolid)"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur MAO",
+        "en": "MAO inhibitor"
+      },
+      "objectAliases": [
+        "methylphenidate",
+        "biphentin",
+        "concerta",
+        "foquest",
+        "lisdexamfetamine",
+        "vyvanse",
+        "adderall xr",
+        "dextroamphetamine"
+      ],
+      "precipitantAliases": [
+        "maoi",
+        "imao",
+        "phenelzine",
+        "tranylcypromine",
+        "moclobemide",
+        "linezolid"
+      ],
+      "mechanism": {
+        "fr": "Libération massive de noradrénaline/dopamine avec blocage de sa dégradation par MAO.",
+        "en": "Massive norepinephrine/dopamine surge with blocked MAO breakdown."
+      },
+      "clinicalEffect": {
+        "fr": "Crise hypertensive sévère, AVC hémorragique, hyperthermie ou décès (911) !",
+        "en": "Severe hypertensive crisis, hemorrhagic stroke, hyperthermia, or death (911)!"
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDIQUÉ durant IMAO et dans les 14 jours suivant un IMAO irréversible (aucune initiation de novo pharmacien).",
+        "en": "CONTRAINDICATED during MAOi and within 14 days of stopping an irreversible MAOi (no de-novo pharmacist initiation)."
+      },
+      "monitoringParameters": {
+        "fr": "PA, FC, céphalée sévère -> 911.",
+        "en": "BP, HR, severe headache -> 911."
+      },
+      "quebecContextNote": {
+        "fr": "Lien chronic-tdah ; en cas d’hypertension sévère/douleur thoracique -> 911.",
+        "en": "Links chronic-tdah; severe HTN/chest pain -> 911."
+      },
+      "sourceQuote": "Intervention Do not administer ADDERALL XR concomitantly or within 14 days after discontinuing MAOI [see Contraindications ( 4 )] .",
+      "relatedProtocolIds": [
+        "chronic-tdah"
+      ],
+      "relatedLabIntervalCodes": [
+        "hs_troponin"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-mixed-amphetamine-salts",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — mixed-amphetamine-salts (set_id aff45863-ffe1-4d4f-8acf-c7081512a6c0)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22ADDERALL+XR%22&limit=5",
+          "publishedDate": "2026-04-30",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "topiramate-hormonal-contraceptives",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Contraceptifs hormonaux (éthinylestradiol)",
+        "en": "Hormonal contraceptives (ethinyl estradiol)"
+      },
+      "objectClass": {
+        "fr": "Contraception œstroprogestative",
+        "en": "Estrogen-progestin contraception"
+      },
+      "precipitantDrug": {
+        "fr": "Topiramate (>= 200 mg/j)",
+        "en": "Topiramate (>= 200 mg/d)"
+      },
+      "precipitantClass": {
+        "fr": "Inducteur dose-dépendant CYP3A4",
+        "en": "Dose-dependent CYP3A4 inducer"
+      },
+      "objectAliases": [
+        "contraceptive",
+        "ethinyl estradiol",
+        "coc",
+        "yaz",
+        "alesse",
+        "marvelon"
+      ],
+      "precipitantAliases": [
+        "topiramate",
+        "topamax"
+      ],
+      "mechanism": {
+        "fr": "À >= 200 mg/j, le topiramate accélère le métabolisme de l’éthinylestradiol (moins marqué < 200 mg/j mais prudence).",
+        "en": "At >= 200 mg/d, topiramate speeds ethinyl estradiol clearance (less below 200 mg/d but advise backup)."
+      },
+      "clinicalEffect": {
+        "fr": "Échec contraceptif avec exposition fœtale à un tératogène reconnu (fentes orales !).",
+        "en": "Contraceptive failure exposing fetus to a known teratogen (oral clefts!)."
+      },
+      "managementGuidance": {
+        "fr": "Proposer DIU au cuivre / contraception non œstrogénique fiable et vérifier beta_hcg avant toute hausse de dose.",
+        "en": "Recommend copper IUD / reliable non-estrogen method and verify beta_hcg before dose escalations."
+      },
+      "monitoringParameters": {
+        "fr": "beta_hcg, saignements intermenstruels.",
+        "en": "beta_hcg, breakthrough bleeding."
+      },
+      "quebecContextNote": {
+        "fr": "Lien chronic-migraine et pl41-contraception-hormonale ; informer sans délai.",
+        "en": "Links chronic-migraine and pl41-contraception-hormonale; counsel promptly."
+      },
+      "sourceQuote": "7 DRUG INTERACTIONS Contraceptives: decreased contraceptive efficacy and increased breakthrough bleeding, especially at doses greater than 200 mg/day ( 7.4 ) Monitor lithium levels if lithium is used with high-dose topiramate",
+      "relatedProtocolIds": [
+        "chronic-migraine",
+        "pl41-contraception-hormonale"
+      ],
+      "relatedLabIntervalCodes": [
+        "beta_hcg"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-topiramate",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — topiramate (set_id 1f327383-beb3-4d15-add6-5f1c749f2b3f)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22TOPIRAMATE%22&limit=20",
+          "publishedDate": "2026-11-11",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "clozapine-benzodiazepines-initiation",
+      "cluster": "narrow-therapeutic-index",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Clozapine (initiation / re-titration)",
+        "en": "Clozapine (initiation / re-titration)"
+      },
+      "objectClass": {
+        "fr": "Antipsychotique atypique haute alerte",
+        "en": "High-alert atypical antipsychotic"
+      },
+      "precipitantDrug": {
+        "fr": "Benzodiazépines (lorazépam, clonazépam, diazépam)",
+        "en": "Benzodiazepines (lorazepam, clonazepam, diazepam)"
+      },
+      "precipitantClass": {
+        "fr": "Dépresseur SNC / BZRA",
+        "en": "CNS depressant / BZRA"
+      },
+      "objectAliases": [
+        "clozapine",
+        "clozaril"
+      ],
+      "precipitantAliases": [
+        "lorazepam",
+        "ativan",
+        "clonazepam",
+        "rivotril",
+        "diazepam",
+        "valium",
+        "benzodiazepine"
+      ],
+      "mechanism": {
+        "fr": "Synergie pharmacodynamique rare mais catastrophique sur le tonus autonome et la commande respiratoire lors de l’amorce.",
+        "en": "Rare but catastrophic pharmacodynamic synergy on autonomic tone and respiratory drive during initiation."
+      },
+      "clinicalEffect": {
+        "fr": "Hypotension orthostatique sévère, syncope, collapsus cardiorespiratoire ou arrêt respiratoire (911) !",
+        "en": "Severe orthostatic hypotension, syncope, cardiorespiratory collapse, or respiratory arrest (911)!"
+      },
+      "managementGuidance": {
+        "fr": "Éviter de débuter simultanément BZRA et clozapine ; si nécessaire, surveillance médicale étroite et titration ultra-lente (re-titrer à partir de 12,5 mg dès >= 48 h manqué !).",
+        "en": "Avoid starting BZRA and clozapine together; if unavoidable, close medical monitoring and slow titration (re-titrate from 12.5 mg if >= 48 h missed!)."
+      },
+      "monitoringParameters": {
+        "fr": "PA couchée/debout, FC, SpO2/respiration, anc, clozapine_tdm.",
+        "en": "Supine/standing BP, HR, SpO2/breathing, anc, clozapine_tdm."
+      },
+      "quebecContextNote": {
+        "fr": "Syncope/détresse respiratoire -> 911 immédiat ; re-titration obligatoire >= 48 h manqué.",
+        "en": "Syncope/respiratory distress -> immediate 911; mandatory re-titration if >= 48 h missed."
+      },
+      "sourceQuote": "WARNING: SEVERE NEUTROPENIA; ORTHOSTATIC HYPOTENSION, BRADYCARDIA, AND SYNCOPE; SEIZURE; MYOCARDITIS, PERICARDITIS, AND CARDIOMYOPATHY",
+      "relatedProtocolIds": [
+        "chronic-anxiete-generalisee"
+      ],
+      "relatedLabIntervalCodes": [
+        "anc",
+        "clozapine_tdm"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "openfda-clozapine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "FDA Structured Drug Label — clozapine (set_id d36c298b-7292-46e0-898f-43d3e11c3cf4)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name%3A%22CLOZAPINE%22&limit=20",
+          "publishedDate": "2026-11-23",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    }
+  ]
+}

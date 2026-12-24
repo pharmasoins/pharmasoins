@@ -1,0 +1,1040 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "mental-health-migraine-landmark-trials",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Preuves cliniques — 18 essais phares santé mentale, psychiatrie et céphalées",
+    "en": "Clinical Evidence — 18 Landmark Mental Health, Psychiatry & Headache Trials"
+  },
+  "description": {
+    "fr": "Synthèses bilingues originales de 18 études/ensembles primaires non redondants (TDM, bipolaire, schizophrénie/clozapine, insomnie/TCC-I/DORA, TDAH, TDO/TUA, anti-CGRP, PREEMPT, gépants, CAM et algie vasculaire O2). Métadonnées PubMed vérifiées via Europe PMC (resultType=lite) et extraits US-Gov-Public-Domain.",
+    "en": "Original bilingual summaries of 18 non-duplicative landmark trials (MDD, bipolar, schizophrenia/clozapine, insomnia/CBT-I/DORA, ADHD, OUD/AUD, anti-CGRP, PREEMPT, gepants, MOH, and cluster O2). Verified PubMed metadata via Europe PMC (resultType=lite) and US-Gov-Public-Domain excerpts."
+  },
+  "disclaimer": {
+    "fr": "Outil documentaire généré automatiquement et non vérifié par un clinicien humain (automatically curated; not human verified). Un pharmacien licencié doit vérifier les sources primaires officielles avant toute décision. Urgence vitale ou crise suicidaire : 911 ; crise 24/7 : 988, 1-866-APPELLE ou Info-Social 811 (option 2) ; avis non urgent : Info-Santé 811.",
+    "en": "Automatically curated documentation aid; not human verified. A licensed pharmacist must verify official primary sources before acting. Life-threatening emergency or suicidal crisis: 911; 24/7 crisis support: 988, 1-866-APPELLE, or Info-Social 811 (option 2); non-urgent advice: Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Clean-room original bilingual summaries citing verified PubMed PMID/DOI metadata via Europe PMC resultType=lite (zero publisher abstracts copied) paired with short verbatim <= 240 char sourceQuote excerpts exclusively from US-Gov-Public-Domain openFDA single-agent labels and NINDS headache page.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "PubMed / Europe PMC Metadata; U.S. FDA openFDA; NIH/NINDS (US-Gov-Public-Domain)",
+    "sourceUrls": [
+      "https://api.fda.gov/drug/label.json",
+      "https://www.ninds.nih.gov/health-information/disorders/headache",
+      "https://pubmed.ncbi.nlm.nih.gov/17074942/",
+      "https://pubmed.ncbi.nlm.nih.gov/32453406/"
+    ]
+  },
+  "items": [
+    {
+      "id": "mdd-stard-sequenced-treatment",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "STAR*D — Stratégies séquentielles en TDM (PMID 17074942)",
+        "en": "STAR*D — Sequenced MDD treatment outcomes (PMID 17074942)"
+      },
+      "summary": {
+        "fr": "Essai pragmatique sur les rémissions cumulatives après 1 à 4 paliers séquentiels de changement ou d’ajout thérapeutique en dépression majeure.",
+        "en": "Pragmatic multi-step trial quantifying cumulative remission rates across sequential antidepressant switch and augmentation steps in MDD."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Réévaluer PHQ-9 à 2–4 sem (tolérance/signaux précoces) et 6–8 sem (réponse complète) avant de changer de palier.",
+          "en": "Reassess PHQ-9 at 2–4 wk (early tolerability) and 6–8 wk (full response) before switching steps."
+        },
+        {
+          "fr": "Prévoir un sevrage progressif et vérifier le risque suicidaire < 25 ans à chaque modification.",
+          "en": "Plan gradual cross-taper and check < 25 y suicidality risk at every step change."
+        }
+      ],
+      "conditions": [
+        "depression-majeure",
+        "mdd",
+        "km"
+      ],
+      "medications": [
+        "citalopram",
+        "bupropion",
+        "sertraline",
+        "venlafaxine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2006-11-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "WARNING: SUICIDAL THOUGHTS AND BEHAVIORS Antidepressants increased the risk of suicidal thoughts and behaviors in pediatric and young adult patients in short-term studies.",
+      "citations": [
+        {
+          "id": "pmid-17074942",
+          "authority": "Am J Psychiatry",
+          "title": "Acute and longer-term outcomes in depressed outpatients requiring one or several treatment steps: a STAR*D report (Rush et al., 2006)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/17074942/",
+          "publishedDate": "2006-11-01",
+          "pmid": "17074942",
+          "doi": "10.1176/ajp.2006.163.11.1905"
+        }
+      ]
+    },
+    {
+      "id": "mdd-cipriani-2018-network-meta",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Cipriani 2018 — Méta-analyse réseau de 21 antidépresseurs (PMID 29477251)",
+        "en": "Cipriani 2018 — Network meta-analysis of 21 antidepressants (PMID 29477251)"
+      },
+      "summary": {
+        "fr": "Complète mdd-first-line-antidepressant en fournissant la hiérarchie comparative d’efficacité et d’acceptabilité de 21 molécules chez l’adulte en phase aiguë.",
+        "en": "Complements mdd-first-line-antidepressant by synthesizing comparative efficacy and acceptability across 21 antidepressants in acute adult MDD."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Individualiser le choix 1re ligne selon tolérance, interactions (CYP2D6/1A2) et plafonds QT Santé Canada (citalopram 20 mg, escitalopram 10 mg).",
+          "en": "Tailor first-line choice to tolerability, CYP2D6/1A2 DDIs, and Health Canada QT caps (citalopram 20 mg, escitalopram 10 mg)."
+        },
+        {
+          "fr": "Éviter la paroxétine en 1re ligne de routine (sevrage/anticholinergique/tératogène).",
+          "en": "Avoid paroxetine as routine first-line (withdrawal/anticholinergic/teratogen risk)."
+        }
+      ],
+      "conditions": [
+        "depression-majeure",
+        "mdd",
+        "km"
+      ],
+      "medications": [
+        "escitalopram",
+        "sertraline",
+        "vortioxetine",
+        "mirtazapine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2018-02-21",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "WARNING: SUICIDAL THOUGHTS AND BEHAVIORS Antidepressants increased the risk of suicidal thoughts and behavior in pediatric and young adult patients in short-term studies.",
+      "citations": [
+        {
+          "id": "pmid-29477251",
+          "authority": "Lancet",
+          "title": "Comparative efficacy and acceptability of 21 antidepressant drugs for the acute treatment of adults with major depressive disorder (Cipriani et al., 2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29477251/",
+          "publishedDate": "2018-02-21",
+          "pmid": "29477251",
+          "doi": "10.1016/s0140-6736(17)32802-7"
+        }
+      ]
+    },
+    {
+      "id": "mdd-antler-maintenance-discontinuation",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "ANTLER — Maintien vs arrêt d’antidépresseur (PMID 34587384)",
+        "en": "ANTLER — Antidepressant maintenance vs discontinuation (PMID 34587384)"
+      },
+      "summary": {
+        "fr": "En soins primaires, l’arrêt de l’antidépresseur d’entretien a entraîné davantage de rechutes à 52 semaines (56 % vs 39 %) que la poursuite.",
+        "en": "In primary care, stopping maintenance antidepressants caused higher 52-week relapse (56% vs 39%) than continuing treatment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Utiliser une réduction hyperbolique lente pour distinguer sevrage précoce (1–4 j) et rechute vraie (>= 2–4 sem).",
+          "en": "Use slow hyperbolic tapering to separate early discontinuation (1–4 d) from true relapse (>= 2–4 wk)."
+        },
+        {
+          "fr": "Maintenir >= 6–9 mois (1er épisode) ou >= 2 ans (récidivant >= 2–3 épisodes) selon contexte clinique.",
+          "en": "Maintain >= 6–9 mo (1st episode) or >= 2 y (recurrent >= 2–3 episodes) per clinical context."
+        }
+      ],
+      "conditions": [
+        "depression-majeure",
+        "deprescription",
+        "km"
+      ],
+      "medications": [
+        "citalopram",
+        "sertraline",
+        "fluoxetine",
+        "mirtazapine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2021-09-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Concomitant use of monoamine oxidase inhibitors (MAOIs) or use within 14 days of discontinuing a MAOI. ( 4 , 5.3 , 7 ) Concomitant use of pimozide or thioridazine. ( 4 , 5.3 , 7 ) Known hypersensitivity to paroxetine or to",
+      "citations": [
+        {
+          "id": "pmid-34587384",
+          "authority": "N Engl J Med",
+          "title": "Maintenance or Discontinuation of Antidepressants in Primary Care (Lewis et al., 2021)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/34587384/",
+          "publishedDate": "2021-09-01",
+          "pmid": "34587384",
+          "doi": "10.1056/nejmoa2106356"
+        }
+      ]
+    },
+    {
+      "id": "bipolar-balance-lithium-valproate",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "BALANCE — Lithium vs valproate en bipolaire I (PMID 20092882)",
+        "en": "BALANCE — Lithium vs valproate in Bipolar I (PMID 20092882)"
+      },
+      "summary": {
+        "fr": "Le lithium (seul ou combiné au valproate) a surpassé la monothérapie par valproate pour prévenir les rechutes en trouble bipolaire de type I.",
+        "en": "Lithium (alone or combined with valproate) outperformed valproate monotherapy in preventing Bipolar I relapse."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Surveiller lithium_tdm (creux 12 h : 0,6–0,8 mmol/L entretien ; > 1,5 = 911), dfge, TSH, Ca2+.",
+          "en": "Monitor lithium_tdm (12-h trough: 0.6–0.8 mmol/L maint.; > 1.5 = 911), dfge, TSH, Ca2+."
+        },
+        {
+          "fr": "Appliquer le Programme de prévention de la grossesse Santé Canada sur le valproate (+ 3 mois paternel).",
+          "en": "Enforce Health Canada valproate PPP (+ 3-mo paternal precaution)."
+        }
+      ],
+      "conditions": [
+        "trouble-bipolaire",
+        "manie",
+        "lithium"
+      ],
+      "medications": [
+        "lithium",
+        "valproic-acid"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2010-01-19",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "WARNING Lithium toxicity is closely related to serum lithium levels, and can occur at doses close to therapeutic levels.",
+      "citations": [
+        {
+          "id": "pmid-20092882",
+          "authority": "Lancet",
+          "title": "Lithium plus valproate combination therapy versus monotherapy for relapse prevention in bipolar I disorder (BALANCE, 2010)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/20092882/",
+          "publishedDate": "2010-01-19",
+          "pmid": "20092882",
+          "doi": "10.1016/s0140-6736(09)61828-6"
+        }
+      ]
+    },
+    {
+      "id": "bipolar-step-bd-antidepressant-adjunct",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "STEP-BD — Antidépresseur d’appoint en dépression bipolaire (PMID 17392295)",
+        "en": "STEP-BD — Adjunctive antidepressant in bipolar depression (PMID 17392295)"
+      },
+      "summary": {
+        "fr": "Ajouter un antidépresseur à un thymorégulateur n’a apporté aucun bénéfice durable supérieur au placebo en dépression bipolaire.",
+        "en": "Adding an antidepressant to a mood stabilizer provided no greater durable recovery than placebo in bipolar depression."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "CONTRE-INDICATION de monothérapie antidépressive en bipolaire I (virage maniaque/cycles rapides) !",
+          "en": "Antidepressant monotherapy is CONTRAINDICATED in Bipolar I (mania switch/rapid cycling)!"
+        },
+        {
+          "fr": "Dépister systématiquement la bipolarité avant d’amorcer ou d’ajuster sous Rule 32 KM.",
+          "en": "Always screen bipolar history before starting or adjusting under Rule 32 KM."
+        }
+      ],
+      "conditions": [
+        "trouble-bipolaire",
+        "depression-bipolaire"
+      ],
+      "medications": [
+        "lithium",
+        "lamotrigine",
+        "quetiapine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2007-03-28",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "The following symptoms, anxiety, agitation, panic attacks, insomnia, irritability, hostility, aggressiveness, impulsivity, akathisia (psychomotor restlessness), hypomania, and mania, have been reported in adult and pediatric",
+      "citations": [
+        {
+          "id": "pmid-17392295",
+          "authority": "N Engl J Med",
+          "title": "Effectiveness of adjunctive antidepressant treatment for bipolar depression (Sachs et al., 2007)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/17392295/",
+          "publishedDate": "2007-03-28",
+          "pmid": "17392295",
+          "doi": "10.1056/nejmoa064135"
+        }
+      ]
+    },
+    {
+      "id": "bipolar-prevail-lurasidone-depression",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "PREVAIL 1 & 2 — Lurasidone en dépression bipolaire I (PMID 24170180 / 24170221)",
+        "en": "PREVAIL 1 & 2 — Lurasidone in Bipolar I depression (PMID 24170180 / 24170221)"
+      },
+      "summary": {
+        "fr": "La lurasidone en monothérapie (PREVAIL 1) ou ajoutée au lithium/valproate (PREVAIL 2) réduit significativement les symptômes dépressifs bipolaires I avec profil métabolique favorable.",
+        "en": "Lurasidone monotherapy (PREVAIL 1) or adjunct to lithium/valproate (PREVAIL 2) significantly improved Bipolar I depression with low metabolic burden."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "EXIGENCE ABSOLUE : prendre la lurasidone avec >= 350 kcal d’aliments !",
+          "en": "MANDATORY COUNSEL: take lurasidone with >= 350 kcal of food!"
+        },
+        {
+          "fr": "CI absolue avec inhibiteurs ET inducteurs puissants CYP3A4 (Paxlovid, clarithromycine, carbamazépine).",
+          "en": "Absolute CI with strong CYP3A4 inhibitors AND inducers (Paxlovid, clarithromycin, carbamazepine)."
+        }
+      ],
+      "conditions": [
+        "trouble-bipolaire",
+        "depression-bipolaire"
+      ],
+      "medications": [
+        "lurasidone",
+        "lithium",
+        "valproic-acid"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2014-02-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Bipolar Depression Adults Monotherapy Data from the adult short-term, flexible-dose, placebo-controlled monotherapy bipolar depression study are presented in Table 4 .",
+      "citations": [
+        {
+          "id": "pmid-24170180",
+          "authority": "Am J Psychiatry",
+          "title": "Lurasidone monotherapy in the treatment of bipolar I depression (Loebel et al., 2014; adjunct PREVAIL 2 PMID 24170221)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24170180/",
+          "publishedDate": "2014-02-01",
+          "pmid": "24170180",
+          "doi": "10.1176/appi.ajp.2013.13070984"
+        }
+      ]
+    },
+    {
+      "id": "schizophrenia-catie-antipsychotic-effectiveness",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "CATIE — Efficacité réelle des antipsychotiques (PMID 16172203)",
+        "en": "CATIE — Real-world antipsychotic effectiveness (PMID 16172203)"
+      },
+      "summary": {
+        "fr": "Taux élevé d’arrêt toutes causes confondues entre SGA et FGA en schizophrénie chronique, avec prise pondérale et risque métabolique majeurs sous olanzapine.",
+        "en": "High all-cause discontinuation across SGAs and FGA in chronic schizophrenia, with pronounced weight/metabolic burden on olanzapine."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Appliquer le suivi métabolique SGA obligatoire : base, 3 mois et annuel (poids, PA, glycémie, HbA1c, lipides).",
+          "en": "Perform mandatory SGA metabolic panel: baseline, 3 mo, and annually (weight, BP, glucose, HbA1c, lipids)."
+        },
+        {
+          "fr": "Réserver l’olanzapine et anticiper le pic CYP1A2 à l’arrêt tabagique.",
+          "en": "Reserve olanzapine and anticipate the CYP1A2 surge upon smoking cessation."
+        }
+      ],
+      "conditions": [
+        "schizophrenie",
+        "psychose"
+      ],
+      "medications": [
+        "olanzapine",
+        "quetiapine",
+        "risperidone"
+      ],
+      "relatedProtocolIds": [
+        "pl41-cessation-tabagique"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2005-09-19",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Patients taking olanzapine should be monitored for symptoms of hyperglycemia and undergo fasting blood glucose testing at the beginning of, and periodically during, treatment. ( 5.5 ) Dyslipidemia: Undesirable alterations in",
+      "citations": [
+        {
+          "id": "pmid-16172203",
+          "authority": "N Engl J Med",
+          "title": "Effectiveness of antipsychotic drugs in patients with chronic schizophrenia (Lieberman et al., 2005)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/16172203/",
+          "publishedDate": "2005-09-19",
+          "pmid": "16172203",
+          "doi": "10.1056/nejmoa051688"
+        }
+      ]
+    },
+    {
+      "id": "schizophrenia-kane-intersept-clozapine",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Kane 1988 & InterSePT — Clozapine réfractaire et anti-suicide (PMID 3046553 / 12511175)",
+        "en": "Kane 1988 & InterSePT — Clozapine efficacy & anti-suicide (PMID 3046553 / 12511175)"
+      },
+      "summary": {
+        "fr": "Supériorité démontrée de la clozapine en schizophrénie résistante (Kane) et réduction du risque suicidaire (InterSePT) exigeant une vigilance hématologique stricte.",
+        "en": "Established superiority of clozapine in treatment-resistant schizophrenia (Kane) and suicide-risk reduction (InterSePT), demanding strict registry monitoring."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Gate ANC Québec : Vert >= 2,0 / Jaune 1,5–1,99 / Rouge < 1,5 x 10^9/L -> STOP immédiat + 911 si fièvre/sepsis !",
+          "en": "Quebec ANC Gate: Green >= 2.0 / Yellow 1.5–1.99 / Red < 1.5 x 10^9/L -> immediate STOP + 911 if fever/sepsis!"
+        },
+        {
+          "fr": "Myocardite (sem 1–8), iléus/constipation à chaque renouvellement, >= 48 h manqué -> re-titration 12,5 mg !",
+          "en": "Myocarditis (wk 1–8), bowel check every refill, >= 48 h missed -> full 12.5 mg re-titration!"
+        }
+      ],
+      "conditions": [
+        "schizophrenie",
+        "clozapine"
+      ],
+      "medications": [
+        "clozapine"
+      ],
+      "relatedProtocolIds": [
+        "pl41-cessation-tabagique"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "laboratoire-prescription-analyse"
+      ],
+      "publishedDate": "2003-01-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "WARNING: SEVERE NEUTROPENIA; ORTHOSTATIC HYPOTENSION, BRADYCARDIA, AND SYNCOPE; SEIZURE; MYOCARDITIS, PERICARDITIS, AND CARDIOMYOPATHY",
+      "citations": [
+        {
+          "id": "pmid-12511175",
+          "authority": "Arch Gen Psychiatry",
+          "title": "Clozapine treatment for suicidality in schizophrenia: InterSePT (Meltzer et al., 2003; Kane et al., 1988 PMID 3046553)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/12511175/",
+          "publishedDate": "2003-01-01",
+          "pmid": "12511175",
+          "doi": "10.1001/archpsyc.60.1.82"
+        }
+      ]
+    },
+    {
+      "id": "schizophrenia-tiihonen-lai-relapse",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Tiihonen 2017 — LAI et clozapine contre la rechute (PMID 28593216)",
+        "en": "Tiihonen 2017 — LAIs & clozapine vs relapse (PMID 28593216)"
+      },
+      "summary": {
+        "fr": "Étude de cohorte nationale montrant les plus faibles taux de réhospitalisation sous antipsychotiques injectables à longue durée d’action (LAI) et clozapine.",
+        "en": "Nationwide cohort showing lowest rehospitalization/relapse rates with long-acting injectable (LAI) antipsychotics and clozapine."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier les chevauchements oraux : Maintena 14 j, Consta 21 j, Sustenna AUCUN après charge deltoïde.",
+          "en": "Verify oral overlaps: Maintena 14 d, Consta 21 d, Sustenna NONE after deltoid load."
+        },
+        {
+          "fr": "Contrôler systématiquement la fenêtre de dose manquée avant toute injection en retard.",
+          "en": "Always verify exact missed-dose window before administering any overdue LAI injection."
+        }
+      ],
+      "conditions": [
+        "schizophrenie",
+        "lai"
+      ],
+      "medications": [
+        "paliperidone",
+        "aripiprazole",
+        "risperidone",
+        "clozapine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "administration-traitement-hors-stylo",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2017-07-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "The effects of paliperidone on the QT interval were evaluated in a double-blind, active-controlled (moxifloxacin 400 mg single dose), multicenter QT study in adults with schizophrenia and schizoaffective disorder, and in",
+      "citations": [
+        {
+          "id": "pmid-28593216",
+          "authority": "JAMA Psychiatry",
+          "title": "Real-World Effectiveness of Antipsychotic Treatments in a Nationwide Cohort of 29,823 Patients With Schizophrenia (Tiihonen et al., 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28593216/",
+          "publishedDate": "2017-07-01",
+          "pmid": "28593216",
+          "doi": "10.1001/jamapsychiatry.2017.1322"
+        }
+      ]
+    },
+    {
+      "id": "insomnia-cbti-first-line-meta",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Trauer 2015 — TCC-I en 1re ligne d’insomnie chronique (PMID 26054060)",
+        "en": "Trauer 2015 — CBT-I first-line for chronic insomnia (PMID 26054060)"
+      },
+      "summary": {
+        "fr": "Méta-analyse confirmant que la TCC-I améliore durablement l’endormissement et le maintien sans risque de chute, dépendance ni conduite altérée.",
+        "en": "Meta-analysis confirming CBT-I delivers durable sleep onset/maintenance gains without fall, dependence, or impaired-driving harms."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Écarter systématiquement AOS et SJSR (ferritine < 75 µg/L) avant tout hypnotique.",
+          "en": "Screen OSA and RLS (ferritin < 75 µg/L) before starting any hypnotic."
+        },
+        {
+          "fr": "JAMAIS utiliser la quétiapine pour l’insomnie primaire non compliquée (Choisir avec soin).",
+          "en": "NEVER use quetiapine for uncomplicated primary insomnia (Choosing Wisely)."
+        }
+      ],
+      "conditions": [
+        "insomnie",
+        "tcc-i",
+        "deprescription"
+      ],
+      "medications": [
+        "zopiclone",
+        "zolpidem",
+        "quetiapine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anxiete-generalisee"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-suivi"
+      ],
+      "publishedDate": "2015-08-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "WARNING: COMPLEX SLEEP BEHAVIORS Complex sleep behaviors including sleep-walking, sleep-driving, and engaging in other activities while not fully awake may occur following use of zolpidem tartrate tablets.",
+      "citations": [
+        {
+          "id": "pmid-26054060",
+          "authority": "Ann Intern Med",
+          "title": "Cognitive Behavioral Therapy for Chronic Insomnia: A Systematic Review and Meta-analysis (Trauer et al., 2015)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/26054060/",
+          "publishedDate": "2015-08-01",
+          "pmid": "26054060",
+          "doi": "10.7326/m14-2841"
+        }
+      ]
+    },
+    {
+      "id": "insomnia-sunrise-lemborexant-dora",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "SUNRISE 1 — Lemborexant vs zolpidem LP / placebo (PMID 31880796)",
+        "en": "SUNRISE 1 — Lemborexant vs zolpidem ER / placebo (PMID 31880796)"
+      },
+      "summary": {
+        "fr": "Le lemborexant a amélioré l’endormissement et le maintien du sommeil chez l’adulte et l’aîné comparativement au placebo et au zolpidem LP.",
+        "en": "Lemborexant improved sleep onset and maintenance in adults and older adults vs placebo and zolpidem ER."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "CI absolue narcolepsie ; fenêtre >= 7 h sommeil ; Child-Pugh B max 5 mg ; zéro garantie RAMQ.",
+          "en": "Absolute CI narcolepsy; >= 7 h sleep window; Child-Pugh B cap 5 mg; no RAMQ guarantee."
+        },
+        {
+          "fr": "Moindre dépendance physique/rebond que BZRA/Z-drugs (conserver TCC-I 1re ligne).",
+          "en": "Lower physical dependence/rebound than BZRAs/Z-drugs (keep CBT-I first-line)."
+        }
+      ],
+      "conditions": [
+        "insomnie",
+        "dora"
+      ],
+      "medications": [
+        "lemborexant",
+        "zolpidem"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anxiete-generalisee"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2019-12-02",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "4 CONTRAINDICATIONS DAYVIGO is contraindicated in patients with narcolepsy.",
+      "citations": [
+        {
+          "id": "pmid-31880796",
+          "authority": "JAMA Netw Open",
+          "title": "Comparison of Lemborexant With Placebo and Zolpidem Tartrate Extended Release for the Treatment of Older Adults With Insomnia Disorder (SUNRISE 1, 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31880796/",
+          "publishedDate": "2019-12-02",
+          "pmid": "31880796",
+          "doi": "10.1001/jamanetworkopen.2019.18254"
+        }
+      ]
+    },
+    {
+      "id": "adhd-mta-multimodal-treatment",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "MTA — Essai multimodal TDAH pédiatrique (PMID 10591283)",
+        "en": "MTA — Pediatric ADHD multimodal treatment trial (PMID 10591283)"
+      },
+      "summary": {
+        "fr": "Un suivi médicamenteux stimulant rigoureusement titré (seul ou combiné à la thérapie comportementale) surpasse les soins usuels en TDAH pédiatrique.",
+        "en": "Carefully titrated stimulant medication management (alone or combined with behavioral therapy) outperformed routine community care in pediatric ADHD."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier antécédents cardiaques familiaux, PA/FC, courbes taille/poids (q3–6 mois) et tics.",
+          "en": "Check family cardiac history, BP/HR, height/weight percentiles (q3–6 mo), and tics."
+        },
+        {
+          "fr": "Rappel légal CDSA Annexe I : aucune amorce de novo par pharmacien (prolongation/ajustement encadré seulement).",
+          "en": "CDSA Schedule I legal boundary: no de-novo pharmacist stimulant initiation."
+        }
+      ],
+      "conditions": [
+        "tdah",
+        "adhd"
+      ],
+      "medications": [
+        "methylphenidate",
+        "lisdexamfetamine",
+        "mixed-amphetamine-salts"
+      ],
+      "relatedProtocolIds": [
+        "chronic-tdah"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "1999-12-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Serious reactions, including elevated blood pressure and tachyarrhythmia, have been reported in patients with pheochromocytoma or a history of pheochromocytoma who received a CNS stimulant.",
+      "citations": [
+        {
+          "id": "pmid-10591283",
+          "authority": "Arch Gen Psychiatry",
+          "title": "A 14-month randomized clinical trial of treatment strategies for attention-deficit/hyperactivity disorder (MTA Cooperative Group, 1999)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/10591283/",
+          "publishedDate": "1999-12-01",
+          "pmid": "10591283",
+          "doi": "10.1001/archpsyc.56.12.1073"
+        }
+      ]
+    },
+    {
+      "id": "oud-buprenorphine-methadone-cochrane-xbot",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Mattick Cochrane 2014 & X:BOT — Rétention TDO (PMID 24500948 / 29150198)",
+        "en": "Mattick Cochrane 2014 & X:BOT — OAT retention (PMID 24500948 / 29150198)"
+      },
+      "summary": {
+        "fr": "La buprénorphine-naloxone et la méthadone maintiennent la rétention en TDO mieux que l’abstinence non assistée ; l’induction reste la barrière critique.",
+        "en": "Buprenorphine-naloxone and methadone outperform unassisted detoxification for OAT retention; induction remains the critical barrier."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Buprénorphine-naloxone : SL seulement, COWS >= 12 ou micro-induction Bernese. Méthadone : >= 3 j manqués -> JAMAIS pleine dose !",
+          "en": "Buprenorphine-naloxone: SL only, COWS >= 12 or Bernese microdosing. Methadone: >= 3 missed days -> NEVER full dose!"
+        },
+        {
+          "fr": "Intégrer systématiquement la trousse gratuite enseignement-naloxone (>= 14 ans ; 911 ; 30–90 min renarcotisation).",
+          "en": "Always integrate free enseignement-naloxone kit (>= 14 y; call 911; 30–90 min renarcotization)."
+        }
+      ],
+      "conditions": [
+        "trouble-usage-opioides",
+        "oud",
+        "naloxone"
+      ],
+      "medications": [
+        "buprenorphine-naloxone",
+        "methadone",
+        "naloxone"
+      ],
+      "relatedProtocolIds": [
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedBillingActIds": [
+        "enseignement-naloxone",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2017-11-14",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "4 CONTRAINDICATIONS SUBOXONE sublingual film is contraindicated in patients with a history of hypersensitivity to buprenorphine or naloxone as serious adverse reactions, including anaphylactic shock, have been reported [see",
+      "citations": [
+        {
+          "id": "pmid-29150198",
+          "authority": "Lancet",
+          "title": "Comparative effectiveness of extended-release naltrexone versus buprenorphine-naloxone (X:BOT, Lee et al., 2018; Mattick Cochrane 2014 PMID 24500948)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29150198/",
+          "publishedDate": "2017-11-14",
+          "pmid": "29150198",
+          "doi": "10.1016/s0140-6736(17)32812-x"
+        }
+      ]
+    },
+    {
+      "id": "aud-combine-naltrexone-acamprosate",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "COMBINE 2006 & Jonas 2014 — Naltrexone/acamprosate en TUA (PMID 16670409 / 24825644)",
+        "en": "COMBINE 2006 & Jonas 2014 — Naltrexone/acamprosate in AUD (PMID 16670409 / 24825644)"
+      },
+      "summary": {
+        "fr": "La naltrexone (50 mg OD) et l’acamprosate (666 mg TID) réduisent significativement le retour à une consommation excessive d’alcool en ambulatoire.",
+        "en": "Naltrexone (50 mg OD) and acamprosate (666 mg TID) significantly reduce return to heavy drinking in outpatient AUD."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Naltrexone : CI opioïdes actuels (7–10 j sans opioïdes !) et hépatite aiguë. Acamprosate : sûr cirrhose, CI CrCl < 30 mL/min.",
+          "en": "Naltrexone: CI current opioids (7–10 d opioid-free!) & acute hepatitis. Acamprosate: cirrhosis-safe, CI CrCl < 30 mL/min."
+        },
+        {
+          "fr": "Sevrage alcoolique aigu (hallucinations/convulsions/DTs) -> 911 IMMÉDIAT !",
+          "en": "Acute alcohol withdrawal (hallucinations/seizures/DTs) -> IMMEDIATE 911!"
+        }
+      ],
+      "conditions": [
+        "trouble-usage-alcool",
+        "aud"
+      ],
+      "medications": [
+        "naltrexone",
+        "acamprosate"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2014-05-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "4.2 Severe Renal Impairment Acamprosate calcium is contraindicated in patients with severe renal impairment (creatinine clearance of ≤ 30 mL/min) [see Dosage and Administration (2.1) , Warnings and Precautions (5.1) , Use in",
+      "citations": [
+        {
+          "id": "pmid-24825644",
+          "authority": "JAMA",
+          "title": "Pharmacotherapy for adults with alcohol use disorders in outpatient settings (Jonas et al., 2014; COMBINE PMID 16670409)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24825644/",
+          "publishedDate": "2014-05-01",
+          "pmid": "24825644",
+          "doi": "10.1001/jama.2014.3628"
+        }
+      ]
+    },
+    {
+      "id": "migraine-strive-halo-evolve-cgrp",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "STRIVE — Anticorps anti-CGRP en prophylaxie migraine (PMID 29171821)",
+        "en": "STRIVE — Anti-CGRP mAbs for migraine prevention (PMID 29171821)"
+      },
+      "summary": {
+        "fr": "L’érénumab (et de même frémanézumab/galcanézumab dans HALO/EVOLVE) réduit significativement les jours de migraine mensuels (MMD) avec excellente tolérance.",
+        "en": "Erenumab (and similarly fremanezumab/galcanezumab in HALO/EVOLVE) significantly reduced monthly migraine days with high tolerability."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Documenter MMD de base, >= 2 échecs antérieurs (pointeur exception RAMQ sans garantie), réponse >= 50 % à 3–6 mois.",
+          "en": "Track baseline MMD, >= 2 prior failures (RAMQ exception pointer, no guarantee), >= 50% response at 3–6 mo."
+        },
+        {
+          "fr": "Chaîne froide 2–8 °C ; érénumab : vérifier constipation/HTA/latex ; arrêt 5 mois avant conception.",
+          "en": "Cold chain 2–8 °C; erenumab: screen constipation/HTN/latex; 5-mo washout before conception."
+        }
+      ],
+      "conditions": [
+        "migraine",
+        "anti-cgrp"
+      ],
+      "medications": [
+        "erenumab",
+        "fremanezumab",
+        "galcanezumab"
+      ],
+      "relatedProtocolIds": [
+        "chronic-migraine"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "administration-traitement-stylo"
+      ],
+      "publishedDate": "2017-11-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Hypersensitivity reactions can occur within hours to more than one week after administration. ( 5.1 ) Constipation with Serious Complications: Serious complications of constipation may occur. ( 5.2 ) Hypertension: New-onset",
+      "citations": [
+        {
+          "id": "pmid-29171821",
+          "authority": "N Engl J Med",
+          "title": "A Controlled Trial of Erenumab for Episodic Migraine (STRIVE, Goadsby et al., 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29171821/",
+          "publishedDate": "2017-11-01",
+          "pmid": "29171821",
+          "doi": "10.1056/nejmoa1705848"
+        }
+      ]
+    },
+    {
+      "id": "migraine-preempt-onabotulinumtoxina",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "PREEMPT 1 — OnabotulinumtoxineA en migraine chronique (PMID 20647170)",
+        "en": "PREEMPT 1 — OnabotulinumtoxinA in chronic migraine (PMID 20647170)"
+      },
+      "summary": {
+        "fr": "Référence de prophylaxie de la migraine chronique (>= 15 j de céphalée et >= 8 j de migraine/mois) par injections trimestrielles spécialisées.",
+        "en": "Benchmark preventive therapy for chronic migraine (>= 15 headache days and >= 8 migraine days/mo) via quarterly specialist injections."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Complète guideline-migraine sans doublon : réserver à la migraine chronique et évaluer après 2–3 cycles.",
+          "en": "Complements guideline-migraine without duplication: reserve for chronic migraine and assess after 2–3 cycles."
+        },
+        {
+          "fr": "Rechercher signes d’alerte toxine (dysphagie/dyspnée -> 911).",
+          "en": "Screen distant toxin-spread signs (dysphagia/dyspnea -> 911)."
+        }
+      ],
+      "conditions": [
+        "migraine-chronique"
+      ],
+      "medications": [
+        "onabotulinumtoxina"
+      ],
+      "relatedProtocolIds": [
+        "chronic-migraine"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2010-07-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "WARNING: DISTANT SPREAD OF TOXIN EFFECT Postmarketing reports indicate that the effects of BOTOX and all botulinum toxin products may spread from the area of injection to produce symptoms consistent with botulinum toxin effects.",
+      "citations": [
+        {
+          "id": "pmid-20647170",
+          "authority": "Cephalalgia",
+          "title": "OnabotulinumtoxinA for treatment of chronic migraine: results from the double-blind, randomized, placebo-controlled phase of PREEMPT 1 (Aurora et al., 2010)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/20647170/",
+          "publishedDate": "2010-07-01",
+          "pmid": "20647170"
+        }
+      ]
+    },
+    {
+      "id": "migraine-advance-achieve-gepants",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "ADVANCE & ACHIEVE — Gépants oraux en migraine (PMID 34407343 / 31800988)",
+        "en": "ADVANCE & ACHIEVE — Oral gepants in migraine (PMID 34407343 / 31800988)"
+      },
+      "summary": {
+        "fr": "L’atogépant prévient les crises (ADVANCE) tandis que l’ubrogépant soulage la crise aiguë (ACHIEVE) sans vasoconstriction coronarienne.",
+        "en": "Atogepant prevents attacks (ADVANCE) while ubrogepant treats acute attacks (ACHIEVE) without coronary vasoconstriction."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Option clé en CI cardiovasculaire aux triptans. Santé Canada : rimégépant (Nurtec) AIGU SEULEMENT au Canada !",
+          "en": "Key option when triptans are CV-CI. Health Canada: rimegepant (Nurtec) ACUTE ONLY in Canada!"
+        },
+        {
+          "fr": "Gérer strictement CYP3A4 : ubrogépant CI inhibiteurs puissants ; atogépant plafond 10 mg (CYP3A4i ou CrCl < 30).",
+          "en": "Enforce CYP3A4 rules: ubrogepant CI strong inhibitors; atogepant cap 10 mg (strong CYP3A4i or CrCl < 30)."
+        }
+      ],
+      "conditions": [
+        "migraine",
+        "gepants"
+      ],
+      "medications": [
+        "atogepant",
+        "ubrogepant",
+        "rimegepant"
+      ],
+      "relatedProtocolIds": [
+        "chronic-migraine"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2021-08-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "2 DOSAGE AND ADMINISTRATION QULIPTA is taken orally with or without food. ( 2.1 ) For episodic migraine, the recommended dosage is 10 mg, 30 mg, or 60 mg taken once daily. ( 2.1 ) For chronic migraine, the recommended dosage",
+      "citations": [
+        {
+          "id": "pmid-34407343",
+          "authority": "N Engl J Med",
+          "title": "Atogepant for the Preventive Treatment of Migraine (ADVANCE, Ailani et al., 2021; ACHIEVE PMID 31800988)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/34407343/",
+          "publishedDate": "2021-08-01",
+          "pmid": "34407343",
+          "doi": "10.1056/nejmoa2035908"
+        }
+      ]
+    },
+    {
+      "id": "headache-moh-withdrawal-cluster-o2",
+      "sourceId": "nih-ninds",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Carlsen 2020 (CAM) & Cohen 2009 (O2 algie vasculaire) (PMID 32453406 / 19996400)",
+        "en": "Carlsen 2020 (MOH) & Cohen 2009 (Cluster O2) (PMID 32453406 / 19996400)"
+      },
+      "summary": {
+        "fr": "Le retrait structuré combiné d’emblée à une prophylaxie réduit la CAM (Carlsen) ; l’oxygène 100 % haut débit (12 L/min) soulage l’algie vasculaire aiguë (Cohen).",
+        "en": "Structured withdrawal paired immediately with preventive therapy optimizes MOH recovery (Carlsen); high-flow 100% O2 (12 L/min) aborts acute cluster attacks (Cohen)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Seuils CAM (>= 3 mois) : >= 10 j/mois (triptans, opioïdes, ergots, combinés) vs >= 15 j/mois (analgésiques simples).",
+          "en": "MOH thresholds (>= 3 mo): >= 10 d/mo (triptans, opioids, ergots, combos) vs >= 15 d/mo (simple analgesics)."
+        },
+        {
+          "fr": "Algie vasculaire : O2 100 % 12–15 L/min x 15 min + sumatriptan SC 6 mg ; vérapamil -> ECG PR avant chaque hausse ; céphalée suicidaire -> 988/911 !",
+          "en": "Cluster: 100% O2 12–15 L/min x 15 min + SC sumatriptan 6 mg; verapamil -> PR ECG before each increase; suicide risk -> 988/911!"
+        }
+      ],
+      "conditions": [
+        "cephalee-abus-medicamenteux",
+        "cam",
+        "algie-vasculaire"
+      ],
+      "medications": [
+        "sumatriptan",
+        "zolmitriptan",
+        "verapamil",
+        "galcanezumab"
+      ],
+      "relatedProtocolIds": [
+        "chronic-migraine"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2020-09-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Regular overuse of headache medications can actually worsen headache attacks or cause new headache symptoms.",
+      "citations": [
+        {
+          "id": "pmid-32453406",
+          "authority": "JAMA Neurol",
+          "title": "Comparison of 3 Treatment Strategies for Medication Overuse Headache (Carlsen et al., 2020; Cluster O2 Cohen 2009 PMID 19996400)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32453406/",
+          "publishedDate": "2020-09-01",
+          "pmid": "32453406",
+          "doi": "10.1001/jamaneurol.2020.1179"
+        }
+      ]
+    }
+  ]
+}

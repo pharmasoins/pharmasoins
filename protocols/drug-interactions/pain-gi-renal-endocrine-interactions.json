@@ -1,0 +1,1116 @@
+{
+  "schemaVersion": "pharmasoins-drug-interactions-v1",
+  "id": "pain-gi-renal-endocrine-interactions",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Interactions douleur, MSK, goutte, GI, MRC et endocrino (14 paires) — Pharmasoins",
+    "en": "Pain, MSK, Gout, GI, CKD & Endocrine Drug Interactions (14 Pairs) — Pharmasoins"
+  },
+  "description": {
+    "fr": "14 paires complémentaires à haut risque (0 doublon avec les 103 paires existantes -> 117 total) : tizanidine/ciprofloxacine, opioïdes/CYP3A4i, tramadol/bupropion, baclofène/IRC, fébuxostat/allopurinol/azathioprine, IPP/fer/B12/Mg, sucralfate, sévélamer, liants K+, méthimazole/warfarine, insuline/SU + bêta-bloquants/fluoroquinolones et chélation du fer oral.",
+    "en": "14 complementary high-risk pairs (0 overlap with 103 existing -> 117 total): tizanidine/ciprofloxacin, opioids/CYP3A4i, tramadol/bupropion, baclofen/CKD, febuxostat/allopurinol/azathioprine, PPIs/iron/B12/Mg, sucralfate, sevelamer, K+ binders, methimazole/warfarin, insulin/SU + beta-blockers/fluoroquinolones, and oral iron chelation."
+  },
+  "disclaimer": {
+    "fr": "Soutien documentaire uniquement — automatically curated; not human verified. Un pharmacien licencié doit vérifier les monographies canadiennes officielles avant toute décision. Urgence vitale (dépression respiratoire, convulsions, pancytopénie fébrile, coma, DKA) : 911 ; crise 24/7 : 988, 1-866-APPELLE ou Info-Social 811 (option 2) ; avis non urgent : Info-Santé 811.",
+    "en": "Documentation support only — automatically curated; not human verified. A licensed pharmacist must verify official Canadian product monographs before acting. Life-threatening emergency (respiratory depression, seizures, febrile pancytopenia, coma, DKA): 911; 24/7 crisis: 988, 1-866-APPELLE, or Info-Social 811 (option 2); non-urgent advice: Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "licence": {
+    "name": "U.S. Government Public Domain openFDA Drug Labeling",
+    "spdxOrTag": "US-Gov-Public-Domain",
+    "url": null
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Clean-room original bilingual interaction catalog built strictly from single-agent openFDA structured labels (US-Gov-Public-Domain) stored outside Git. Every <= 240 char sourceQuote is verified verbatim against raw single-agent SPL files. Zero commercial/cite-only quotes, zero overlap with existing 103 pairs.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "U.S. FDA openFDA Drug Labeling (US-Gov-Public-Domain)",
+    "sourceUrls": [
+      "https://api.fda.gov/drug/label.json"
+    ]
+  },
+  "interactions": [
+    {
+      "id": "tizanidine-ciprofloxacin-cyp1a2",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Tizanidine",
+        "en": "Tizanidine"
+      },
+      "objectClass": {
+        "fr": "Relaxant musculaire (substrat CYP1A2)",
+        "en": "Muscle relaxant (CYP1A2 substrate)"
+      },
+      "precipitantDrug": {
+        "fr": "Ciprofloxacine / Fluvoxamine",
+        "en": "Ciprofloxacin / Fluvoxamine"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur puissant CYP1A2",
+        "en": "Potent CYP1A2 inhibitor"
+      },
+      "objectAliases": [
+        "tizanidine",
+        "zanaflex"
+      ],
+      "precipitantAliases": [
+        "ciprofloxacin",
+        "cipro",
+        "fluvoxamine",
+        "luvox"
+      ],
+      "mechanism": {
+        "fr": "Inhibition puissante de CYP1A2 multipliant l’ASC de la tizanidine par 10 à 33 fois.",
+        "en": "Potent CYP1A2 inhibition boosting tizanidine AUC 10- to 33-fold."
+      },
+      "clinicalEffect": {
+        "fr": "Hypotension sévère, bradycardie, sédation profonde, coma (urgence 911).",
+        "en": "Severe hypotension, bradycardia, profound sedation, coma (911 emergency)."
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDICATION ABSOLUE. Remplacer ciprofloxacine (ex. nitrofurantoïne/céfixime selon infection) ou arrêter tizanidine ; 911 si syncope/léthargie.",
+        "en": "ABSOLUTE CONTRAINDICATION. Switch ciprofloxacin (e.g., nitrofurantoin/cefixime per site) or hold tizanidine; 911 if syncope/lethargy."
+      },
+      "monitoringParameters": {
+        "fr": "PA, FC, état de conscience.",
+        "en": "BP, HR, level of consciousness."
+      },
+      "quebecContextNote": {
+        "fr": "Alternative antibiotique fréquente au Québec pour cystite non compliquée (PL 41) : nitrofurantoïne.",
+        "en": "Common Quebec uncomplicated UTI alternative (PL 41): nitrofurantoin."
+      },
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "CONTRAINDICATIONS Zanaflex is contraindicated in patients taking potent inhibitors of CYP1A2, such as fluvoxamine or ciprofloxacin [see Drug Interactions ( 7.1 , 7.2 )] .",
+      "citations": [
+        {
+          "id": "openfda-tizanidine-ciprofloxacin-cyp1a2",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Zanaflex (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22ZANAFLEX%22&limit=10",
+          "publishedDate": "2025-05-05",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "fentanyl-oxycodone-strong-cyp3a4-inhibitors",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Fentanyl / Oxycodone",
+        "en": "Fentanyl / Oxycodone"
+      },
+      "objectClass": {
+        "fr": "Opioïdes substrats CYP3A4",
+        "en": "CYP3A4 substrate opioids"
+      },
+      "precipitantDrug": {
+        "fr": "Inhibiteurs puissants CYP3A4 (clarithromycine, Paxlovid, itraconazole)",
+        "en": "Strong CYP3A4 inhibitors (clarithromycin, Paxlovid, itraconazole)"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur puissant CYP3A4",
+        "en": "Strong CYP3A4 inhibitor"
+      },
+      "objectAliases": [
+        "fentanyl",
+        "duragesic",
+        "oxycodone",
+        "oxyneo"
+      ],
+      "precipitantAliases": [
+        "clarithromycin",
+        "biaxin",
+        "paxlovid",
+        "ritonavir",
+        "itraconazole",
+        "ketoconazole"
+      ],
+      "mechanism": {
+        "fr": "Blocage CYP3A4 réduisant la clairance de l’opioïde et augmentant fortement son exposition.",
+        "en": "CYP3A4 blockade slashes opioid clearance and sharply increases systemic exposure."
+      },
+      "clinicalEffect": {
+        "fr": "Sédation majeure et dépression respiratoire potentiellement mortelle (911 + naloxone).",
+        "en": "Severe sedation and potentially fatal respiratory depression (911 + naloxone)."
+      },
+      "managementGuidance": {
+        "fr": "Choisir un antibiotique non inhibiteur (ex. azithromycine ou amoxicilline) si possible ; sinon réduire dose opioïde, suivi étroit et fournir trousse naloxone (enseignement-naloxone).",
+        "en": "Choose non-inhibitor antibiotic (e.g., azithromycin or amoxicillin) when possible; else cut opioid dose, monitor closely, and dispense naloxone."
+      },
+      "monitoringParameters": {
+        "fr": "Fréquence respiratoire, somnolence, SpO2.",
+        "en": "Respiratory rate, somnolence, SpO2."
+      },
+      "quebecContextNote": {
+        "fr": "Programme québécois gratuit de naloxone à emporter (>= 14 ans).",
+        "en": "Free Quebec Take-Home Naloxone program (>= 14 y)."
+      },
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Regularly evaluate patients receiving OXYCONTIN and any CYP3A4 inhibitor or inducer [see Warnings and Precautions (5.6) , Drug Interactions (7) , Clinical Pharmacology (12.3) ] .",
+      "citations": [
+        {
+          "id": "openfda-fentanyl-oxycodone-strong-cyp3a4-inhibitors",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – OxyContin (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22OXYCONTIN%22&limit=10",
+          "publishedDate": "2025-09-24",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "tramadol-bupropion-seizure-serotonin",
+      "cluster": "serotonergic-and-qt",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Tramadol",
+        "en": "Tramadol"
+      },
+      "objectClass": {
+        "fr": "Opioïde atypique (mu + IRSN, substrat CYP2D6)",
+        "en": "Atypical opioid (mu + SNRI, CYP2D6 substrate)"
+      },
+      "precipitantDrug": {
+        "fr": "Bupropion",
+        "en": "Bupropion"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur CYP2D6 / abaisseur seuil convulsif",
+        "en": "CYP2D6 inhibitor / seizure threshold lowerer"
+      },
+      "objectAliases": [
+        "tramadol",
+        "tridural",
+        "zytram"
+      ],
+      "precipitantAliases": [
+        "bupropion",
+        "wellbutrin",
+        "zyban"
+      ],
+      "mechanism": {
+        "fr": "Abaissement additif du seuil convulsif + inhibition CYP2D6 réduisant la conversion vers le métabolite actif M1.",
+        "en": "Additive seizure-threshold lowering + CYP2D6 blockade reducing active M1 conversion."
+      },
+      "clinicalEffect": {
+        "fr": "Convulsions (911), syndrome sérotoninergique ou perte d’analgésie.",
+        "en": "Seizures (911), serotonin syndrome, or loss of analgesia."
+      },
+      "managementGuidance": {
+        "fr": "Éviter l’association ; envisager analgésie non opioïde (acétaminophène, diclofénac topique) ou alternative sans risque convulsif.",
+        "en": "Avoid combination; consider non-opioid analgesia (acetaminophen, topical diclofenac) or non-seizurogenic option."
+      },
+      "monitoringParameters": {
+        "fr": "Convulsions, myoclonies, agitation, douleur.",
+        "en": "Seizures, myoclonus, agitation, pain control."
+      },
+      "quebecContextNote": {
+        "fr": "Rappel Canada : le tramadol est une substance contrôlée Annexe I (LRCDAS).",
+        "en": "Canada reminder: tramadol is a CDSA Schedule I controlled substance."
+      },
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Intervention: If concomitant use of a CYP2D6 inhibitor is necessary, evaluate patients at frequent intervals for adverse reactions including opioid withdrawal, seizures, and serotonin syndrome.",
+      "citations": [
+        {
+          "id": "openfda-tramadol-bupropion-seizure-serotonin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – TRAMADOL HYDROCHLORIDE (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22TRAMADOL%20HYDROCHLORIDE%22&limit=15",
+          "publishedDate": "2025-11-20",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "baclofen-renal-impairment-cns-depressants",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Baclofène",
+        "en": "Baclofen"
+      },
+      "objectClass": {
+        "fr": "Agoniste GABA-B à élimination rénale",
+        "en": "Renally cleared GABA-B agonist"
+      },
+      "precipitantDrug": {
+        "fr": "IRC (DFGe < 60) + dépresseurs SNC (opioïdes/BZRA/alcool)",
+        "en": "CKD (eGFR < 60) + CNS depressants (opioids/BZRAs/alcohol)"
+      },
+      "precipitantClass": {
+        "fr": "Cumul rénal et sédation SNC",
+        "en": "Renal accumulation & CNS depression"
+      },
+      "objectAliases": [
+        "baclofen",
+        "lioresal"
+      ],
+      "precipitantAliases": [
+        "opioid",
+        "morphine",
+        "hydromorphone",
+        "oxycodone",
+        "lorazepam",
+        "clonazepam",
+        "alcohol",
+        "gabapentin",
+        "pregabalin"
+      ],
+      "mechanism": {
+        "fr": "Accumulation tubulaire/rénale du baclofène (~70–85 % excrété inchangé) potentialisée par les dépresseurs SNC.",
+        "en": "Renal accumulation of baclofen (~70–85% unchanged) compounded by CNS depressants."
+      },
+      "clinicalEffect": {
+        "fr": "Encéphalopathie, myoclonies, coma, dépression respiratoire (911) ; sevrage brutal = convulsions (911).",
+        "en": "Encephalopathy, myoclonus, coma, respiratory depression (911); abrupt stop = seizures (911)."
+      },
+      "managementGuidance": {
+        "fr": "Vérifier DFGe avant délivrance : réduire fortement ou éviter si DFGe < 30–60 et éviter dépresseurs concomitants. Ne JAMAIS cesser brutalement.",
+        "en": "Check eGFR before dispensing: drastically reduce or avoid if eGFR < 30–60 and avoid concomitant CNS depressants. NEVER stop abruptly."
+      },
+      "monitoringParameters": {
+        "fr": "creatinine, dfge, sédation, tonus, respiration.",
+        "en": "creatinine, eGFR, sedation, tone, breathing."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier l’ajustement rénal dans la fiche Wave 2B (quebec-renal-hepatic-sadmans).",
+        "en": "Cross-check renal dosing in Wave 2B (quebec-renal-hepatic-sadmans)."
+      },
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedLabIntervalCodes": [
+        "creatinine",
+        "dfge"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Because of the possibility of potentially life-threatening CNS depression, cardiovascular collapse, and/or respiratory failure, physicians must be adequately trained and educated in chronic intrathecal infusion therapy.",
+      "citations": [
+        {
+          "id": "openfda-baclofen-renal-impairment-cns-depressants",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Lioresal (baclofen) (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22LIORESAL%22&limit=10",
+          "publishedDate": "2022-12-09",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "febuxostat-azathioprine-6mp",
+      "cluster": "narrow-therapeutic-index",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Azathioprine / 6-MP",
+        "en": "Azathioprine / 6-MP"
+      },
+      "objectClass": {
+        "fr": "Thiopurine (catabolisée par xanthine oxydase)",
+        "en": "Thiopurine (xanthine oxidase substrate)"
+      },
+      "precipitantDrug": {
+        "fr": "Fébuxostat",
+        "en": "Febuxostat"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur xanthine oxydase",
+        "en": "Xanthine oxidase inhibitor"
+      },
+      "objectAliases": [
+        "azathioprine",
+        "imuran",
+        "mercaptopurine",
+        "6-mp"
+      ],
+      "precipitantAliases": [
+        "febuxostat",
+        "uloric"
+      ],
+      "mechanism": {
+        "fr": "Blocage de la xanthine oxydase entraînant une accumulation massive de métabolites thiopuriques cytotoxiques.",
+        "en": "Xanthine oxidase blockade causes massive buildup of cytotoxic thiopurine metabolites."
+      },
+      "clinicalEffect": {
+        "fr": "Pancytopénie sévère, neutropénie fébrile et sepsis mortel (911).",
+        "en": "Severe pancytopenia, febrile neutropenia, and fatal sepsis (911)."
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDICATION ABSOLUE ! Ne pas délivrer simultanément — contacter d’urgence le prescripteur pour alternative goutte/MICI.",
+        "en": "ABSOLUTE CONTRAINDICATION! Do not co-dispense — urgently contact prescriber for alternative gout/IBD therapy."
+      },
+      "monitoringParameters": {
+        "fr": "gb, anc, hb, plt, alt, ast.",
+        "en": "gb, anc, hb, plt, alt, ast."
+      },
+      "quebecContextNote": {
+        "fr": "Aussi CI absolue en cas d’usage conjoint de tout inhibiteur XO non ajusté.",
+        "en": "Absolute CI with unadjusted xanthine oxidase inhibition."
+      },
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedLabIntervalCodes": [
+        "gb",
+        "anc",
+        "plt"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "CONTRAINDICATIONS ULORIC is contraindicated in patients being treated with azathioprine or mercaptopurine [see Drug Interactions (7) ] .",
+      "citations": [
+        {
+          "id": "openfda-febuxostat-azathioprine-6mp",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – ULORIC (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22ULORIC%22&limit=10",
+          "publishedDate": "2026-12-15",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "azathioprine-tpmt-allopurinol-febuxostat",
+      "cluster": "narrow-therapeutic-index",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Azathioprine",
+        "en": "Azathioprine"
+      },
+      "objectClass": {
+        "fr": "Immunosuppresseur thiopurine (TPMT)",
+        "en": "Thiopurine immunosuppressant (TPMT)"
+      },
+      "precipitantDrug": {
+        "fr": "Allopurinol",
+        "en": "Allopurinol"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur xanthine oxydase",
+        "en": "Xanthine oxidase inhibitor"
+      },
+      "objectAliases": [
+        "azathioprine",
+        "imuran"
+      ],
+      "precipitantAliases": [
+        "allopurinol",
+        "zyloprim"
+      ],
+      "mechanism": {
+        "fr": "Inhibition XO bloquant l’inactivation de la 6-MP ; toxicité extrême si déficit TPMT/NUDT15.",
+        "en": "XO inhibition blocks 6-MP inactivation; extreme toxicity if TPMT/NUDT15 deficient."
+      },
+      "clinicalEffect": {
+        "fr": "Myélosuppression profonde, pancytopénie, sepsis (911).",
+        "en": "Profound myelosuppression, pancytopenia, sepsis (911)."
+      },
+      "managementGuidance": {
+        "fr": "ÉVITER ; si co-prescription spécialisée incontournable en gastroentérologie : réduire azathioprine à 25–33 % (baisse de 75 %) + FSC hebdomadaire + test TPMT.",
+        "en": "AVOID; if unavoidable under specialist GI care: cut azathioprine to 25–33% (75% reduction) + weekly CBC + TPMT check."
+      },
+      "monitoringParameters": {
+        "fr": "TPMT, gb, anc, hb, plt, alt/ast hebdomadaires initiaux.",
+        "en": "TPMT, weekly initial gb, anc, hb, plt, alt/ast."
+      },
+      "quebecContextNote": {
+        "fr": "Fièvre/mal de gorge/ecchymoses -> STOP & 911/urgence.",
+        "en": "Fever/sore throat/bruising -> STOP & 911/ED."
+      },
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedLabIntervalCodes": [
+        "gb",
+        "anc",
+        "plt"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Drug Interactions: Use with xanthine oxidase (XO) inhibitors: One of the pathways for inactivation of azathioprine is inhibited by XO inhibitors (allopurinol or febuxostat).",
+      "citations": [
+        {
+          "id": "openfda-azathioprine-tpmt-allopurinol-febuxostat",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – IMURAN (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22IMURAN%22&limit=10",
+          "publishedDate": "2026-03-19",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "ppis-high-dose-iron-b12-hypomagnesemia",
+      "cluster": "absorption-chelation",
+      "interactionType": "drug-drug",
+      "severity": "moderate",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Fer oral / Vitamine B12 / Magnésium",
+        "en": "Oral iron / Vitamin B12 / Magnesium"
+      },
+      "objectClass": {
+        "fr": "Micronutriments dépendants de l’acidité",
+        "en": "Acid-dependent micronutrients"
+      },
+      "precipitantDrug": {
+        "fr": "IPP au long cours (oméprazole/pantoprazole/etc.)",
+        "en": "Long-term PPIs (omeprazole/pantoprazole/etc.)"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur de la pompe à protons",
+        "en": "Proton pump inhibitor"
+      },
+      "objectAliases": [
+        "ferrous fumarate",
+        "iron",
+        "cyanocobalamin",
+        "b12",
+        "magnesium"
+      ],
+      "precipitantAliases": [
+        "omeprazole",
+        "esomeprazole",
+        "pantoprazole",
+        "rabeprazole",
+        "lansoprazole",
+        "dexlansoprazole"
+      ],
+      "mechanism": {
+        "fr": "Hypochlorhydrie chronique diminuant la solubilité du fer et le clivage de B12 alimentaire ; baisse absorption intestinale du Mg²+.",
+        "en": "Chronic hypochlorhydria reduces iron solubility and dietary B12 release; impairs intestinal Mg2+ uptake."
+      },
+      "clinicalEffect": {
+        "fr": "Anémie réfractaire, déficit B12, hypomagnésémie (crampes, tétanie, arythmies -> 911).",
+        "en": "Refractory anemia, B12 deficit, hypomagnesemia (cramps, tetany, arrhythmias -> 911)."
+      },
+      "managementGuidance": {
+        "fr": "Appliquer dépistage Règle 38 (SAUF Barrett/LA C-D/ulcère hémorragique) ; vérifier ferritine, b12 et mg (surtout avec diurétiques/digoxine).",
+        "en": "Run Rule 38 deprescribing screen (EXCEPT Barrett/LA C-D/bleeding ulcer); check ferritin, b12, and mg (especially w/ diuretics/digoxin)."
+      },
+      "monitoringParameters": {
+        "fr": "mg, b12, ferritine, hb.",
+        "en": "mg, b12, ferritin, hb."
+      },
+      "quebecContextNote": {
+        "fr": "B12 orale haute dose (1 000 µg OD) demeure bien absorbée sous IPP.",
+        "en": "High-dose oral B12 (1,000 mcg OD) remains well absorbed on PPIs."
+      },
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedLabIntervalCodes": [
+        "mg",
+        "b12",
+        "ferritine"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Drugs Dependent on Gastric pH for Absorption (e.g., iron salts, erlotinib, dasatinib, nilotinib, mycophenolate mofetil, ketoconazole/itraconazole) Clinical Impact: Omeprazole can reduce the absorption of other drugs due to",
+      "citations": [
+        {
+          "id": "openfda-ppis-high-dose-iron-b12-hypomagnesemia",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Prilosec (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22PRILOSEC%22&limit=10",
+          "publishedDate": "2024-03-19",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "sucralfate-polyvalent-binding-spacing",
+      "cluster": "absorption-chelation",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Fluoroquinolones / Lévothyroxine / Digoxine / Phénytoïne / Warfarine",
+        "en": "Fluoroquinolones / Levothyroxine / Digoxin / Phenytoin / Warfarin"
+      },
+      "objectClass": {
+        "fr": "Médicaments oraux à marge étroite ou biodisponibilité critique",
+        "en": "NTI or critical oral drugs"
+      },
+      "precipitantDrug": {
+        "fr": "Sucralfate",
+        "en": "Sucralfate"
+      },
+      "precipitantClass": {
+        "fr": "Complexe aluminium-saccharose",
+        "en": "Aluminum-sucrose complex"
+      },
+      "objectAliases": [
+        "ciprofloxacin",
+        "levothyroxine",
+        "digoxin",
+        "phenytoin",
+        "warfarin"
+      ],
+      "precipitantAliases": [
+        "sucralfate",
+        "sulcrate",
+        "carafate"
+      ],
+      "mechanism": {
+        "fr": "Adsorption/chélation directe dans le lumen gastrique avec les sels d’aluminium du sucralfate.",
+        "en": "Direct GI luminal adsorption/chelation with aluminum salts in sucralfate."
+      },
+      "clinicalEffect": {
+        "fr": "Échec thérapeutique (infection, hypothyroïdie, convulsions, baisse RIN).",
+        "en": "Therapeutic failure (infection, hypothyroidism, seizures, INR drop)."
+      },
+      "managementGuidance": {
+        "fr": "ESPACER >= 2 heures entre le sucralfate et TOUT autre médicament oral ; envisager alternative (famotidine/IPP) si schéma complexe.",
+        "en": "SPACE >= 2 h between sucralfate and ALL other oral meds; consider alternative (famotidine/PPI) for complex regimens."
+      },
+      "monitoringParameters": {
+        "fr": "tsh, inr, phenytoine_tdm, digoxine_tdm.",
+        "en": "tsh, inr, phenytoine_tdm, digoxine_tdm."
+      },
+      "quebecContextNote": {
+        "fr": "Prudence accumulation d’aluminium si CrCl < 30 mL/min.",
+        "en": "Caution aluminum accumulation if CrCl < 30 mL/min."
+      },
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedLabIntervalCodes": [
+        "tsh",
+        "inr"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "In all cases studied to date (cimetidine, ciprofloxacin, digoxin, norfloxacin, ofloxacin, and ranitidine), dosing the concomitant medication 2 hours before sucralfate eliminated the interaction.",
+      "citations": [
+        {
+          "id": "openfda-sucralfate-polyvalent-binding-spacing",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Carafate (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22CARAFATE%22&limit=10",
+          "publishedDate": "2023-06-08",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "sevelamer-ciprofloxacin-levothyroxine-spacing",
+      "cluster": "absorption-chelation",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Ciprofloxacine / Lévothyroxine / Mycophénolate",
+        "en": "Ciprofloxacin / Levothyroxine / Mycophenolate"
+      },
+      "objectClass": {
+        "fr": "Antibiotiques / hormones / immunosuppresseurs",
+        "en": "Antibiotics / hormones / immunosuppressants"
+      },
+      "precipitantDrug": {
+        "fr": "Sévélamer",
+        "en": "Sevelamer"
+      },
+      "precipitantClass": {
+        "fr": "Liant du phosphate polymérique",
+        "en": "Polymeric phosphate binder"
+      },
+      "objectAliases": [
+        "ciprofloxacin",
+        "levothyroxine",
+        "mycophenolate",
+        "synthroid"
+      ],
+      "precipitantAliases": [
+        "sevelamer",
+        "renvela"
+      ],
+      "mechanism": {
+        "fr": "Liaison anionique gastro-intestinale diminuant de ~50 % la biodisponibilité de la ciprofloxacine/mycophénolate.",
+        "en": "GI anionic binding cutting ciprofloxacin/mycophenolate bioavailability by ~50%."
+      },
+      "clinicalEffect": {
+        "fr": "Échec antibiotique, élévation TSH ou risque de rejet greffe.",
+        "en": "Antibiotic failure, TSH elevation, or transplant rejection risk."
+      },
+      "managementGuidance": {
+        "fr": "Prendre sévélamer AVEC les repas et espacer >= 2–4 h de ciprofloxacine, lévothyroxine et mycophénolate.",
+        "en": "Take sevelamer WITH meals and space >= 2–4 h from ciprofloxacin, levothyroxine, and mycophenolate."
+      },
+      "monitoringParameters": {
+        "fr": "tsh, phosphate, suivi infection.",
+        "en": "tsh, phosphate, infection response."
+      },
+      "quebecContextNote": {
+        "fr": "Consolider les heures de prise sur un horaire écrit remis au patient MRC.",
+        "en": "Provide a written dosing schedule for CKD patients."
+      },
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedLabIntervalCodes": [
+        "tsh",
+        "phosphate"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "For oral medication where a reduction in the bioavailability of that medication would have a clinically significant effect on its safety or efficacy (e.g., cyclosporine, tacrolimus, levothyroxine)",
+      "citations": [
+        {
+          "id": "openfda-sevelamer-ciprofloxacin-levothyroxine-spacing",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Renvela (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22RENVELA%22&limit=10",
+          "publishedDate": "2025-11-25",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "sps-patiromer-szc-oral-drug-spacing",
+      "cluster": "absorption-chelation",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Médicaments oraux concomitants (ciprofloxacine, lévothyroxine, metformine)",
+        "en": "Concomitant oral drugs (ciprofloxacin, levothyroxine, metformin)"
+      },
+      "objectClass": {
+        "fr": "Traitements oraux sensibles au pH ou chélatables",
+        "en": "pH-sensitive or bindable oral meds"
+      },
+      "precipitantDrug": {
+        "fr": "Patiromer / SZC (Lokelma) / SPS (Kayexalate)",
+        "en": "Patiromer / SZC (Lokelma) / SPS (Kayexalate)"
+      },
+      "precipitantClass": {
+        "fr": "Liants du potassium",
+        "en": "Potassium binders"
+      },
+      "objectAliases": [
+        "ciprofloxacin",
+        "levothyroxine",
+        "metformin",
+        "furosemide",
+        "dabigatran"
+      ],
+      "precipitantAliases": [
+        "patiromer",
+        "veltassa",
+        "lokelma",
+        "sodium zirconium cyclosilicate",
+        "sps",
+        "kayexalate",
+        "solystat"
+      ],
+      "mechanism": {
+        "fr": "Liaison digestive directe (patiromer/SPS) ou hausse transitoire du pH gastrique (Lokelma).",
+        "en": "Direct GI binding (patiromer/SPS) or transient gastric pH increase (Lokelma)."
+      },
+      "clinicalEffect": {
+        "fr": "Perte d’efficacité systémique ; risque nécrose colique mortelle avec SPS + sorbitol (911 !).",
+        "en": "Loss of systemic efficacy; fatal colonic necrosis risk with SPS + sorbitol (911!)."
+      },
+      "managementGuidance": {
+        "fr": "RÈGLE D’ESPACEMENT : patiromer >= 3 h de TOUS les médicaments oraux ; Lokelma >= 2 h des médicaments pH-dépendants ; SPS >= 3 h et éviter le sorbitol !",
+        "en": "SPACING RULE: patiromer >= 3 h from ALL oral meds; Lokelma >= 2 h from pH-dependent meds; SPS >= 3 h and avoid sorbitol!"
+      },
+      "monitoringParameters": {
+        "fr": "k, mg (patiromer), na (Lokelma), signes abdominaux.",
+        "en": "k, mg (patiromer), na (Lokelma), GI warning signs."
+      },
+      "quebecContextNote": {
+        "fr": "K+ >= 6,0 mmol/L ou signes ECG = 911 / urgence (ne jamais compter sur un liant oral seul !).",
+        "en": "K+ >= 6.0 mmol/L or ECG changes = 911 / ED (never rely on oral binder alone!)."
+      },
+      "relatedProtocolIds": [
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedLabIntervalCodes": [
+        "k",
+        "mg"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Administer other oral medications at least 3 hours before or 3 hours after Veltassa [see Dosage and Administration (2.1) and Clinical Pharmacology (12.3) ] .",
+      "citations": [
+        {
+          "id": "openfda-sps-patiromer-szc-oral-drug-spacing",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – VELTASSA (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22VELTASSA%22&limit=10",
+          "publishedDate": "2025-01-31",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "methimazole-ptu-warfarin-thyroid-shift",
+      "cluster": "anticoagulants-antiplatelets",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Warfarine",
+        "en": "Warfarin"
+      },
+      "objectClass": {
+        "fr": "Anticoagulant antivitamine K",
+        "en": "Vitamin K antagonist"
+      },
+      "precipitantDrug": {
+        "fr": "Méthimazole / Propylthiouracile (PTU)",
+        "en": "Methimazole / Propylthiouracil (PTU)"
+      },
+      "precipitantClass": {
+        "fr": "Antithyroïdien de synthèse",
+        "en": "Thionamide antithyroid"
+      },
+      "objectAliases": [
+        "warfarin",
+        "coumadin"
+      ],
+      "precipitantAliases": [
+        "methimazole",
+        "tapazole",
+        "propylthiouracil",
+        "ptu"
+      ],
+      "mechanism": {
+        "fr": "Le passage de l’hyperthyroïdie à l’euthyroïdie ralentit le catabolisme des facteurs de coagulation vitamine K-dépendants.",
+        "en": "Shifting from hyperthyroidism to euthyroidism slows catabolism of vitamin K-dependent clotting factors."
+      },
+      "clinicalEffect": {
+        "fr": "Fluctuation majeure du RIN (baisse sous traitement antithyroïdien / risque thromboembolique ou hémorragique si non ajusté).",
+        "en": "Major INR shift (drops during antithyroid restoration / thromboembolic or bleed risk if unadjusted)."
+      },
+      "managementGuidance": {
+        "fr": "Contrôler le RIN de façon rapprochée (q1–2 sem) lors de l’initiation ou l’ajustement du méthimazole/PTU ; ajuster la warfarine selon protocole.",
+        "en": "Check INR closely (q1–2 wk) on methimazole/PTU start or titration; adjust warfarin per protocol."
+      },
+      "monitoringParameters": {
+        "fr": "inr, tsh, t4l, saignements.",
+        "en": "inr, tsh, t4l, bleeding signs."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier les suivis dans le cadre de la prise en charge anticoagulothérapie.",
+        "en": "Track via anticoagulation management follow-up."
+      },
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie",
+        "chronic-hypothyroidie"
+      ],
+      "relatedLabIntervalCodes": [
+        "inr",
+        "tsh",
+        "t4l"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Drug Interactions Anticoagulants (oral) Due to potential inhibition of vitamin K activity by methimazole, the activity of oral anticoagulants (e.g., warfarin) may be increased;",
+      "citations": [
+        {
+          "id": "openfda-methimazole-ptu-warfarin-thyroid-shift",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – methimazole (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22METHIMAZOLE%22&limit=15",
+          "publishedDate": "2025-09-10",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "insulin-sulfonylurea-beta-blockers-hypoglycemia-masking",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "moderate",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Insulines / Gliclazide (sulfonylurées)",
+        "en": "Insulins / Gliclazide (sulfonylureas)"
+      },
+      "objectClass": {
+        "fr": "Hypoglycémiants à risque élevé",
+        "en": "High-hypoglycemia-risk agents"
+      },
+      "precipitantDrug": {
+        "fr": "Bêta-bloquants (surtout non sélectifs : propranolol)",
+        "en": "Beta-blockers (especially non-selective: propranolol)"
+      },
+      "precipitantClass": {
+        "fr": "Antagoniste bêta-adrénergique",
+        "en": "Beta-adrenergic blocker"
+      },
+      "objectAliases": [
+        "insulin",
+        "insulin lispro",
+        "insulin aspart",
+        "insulin degludec",
+        "insulin nph",
+        "gliclazide",
+        "diamicron"
+      ],
+      "precipitantAliases": [
+        "propranolol",
+        "metoprolol",
+        "bisoprolol",
+        "carvedilol",
+        "atenolol",
+        "nadolol"
+      ],
+      "mechanism": {
+        "fr": "Blocage bêta masquant tremblements/tachycardie d’alarme ; propranolol ralentit la glycogénolyse hépatique.",
+        "en": "Beta blockade masks warning tremor/tachycardia; propranolol blunts hepatic glycogenolysis."
+      },
+      "clinicalEffect": {
+        "fr": "Hypoglycémie méconnue/prolongée -> confusion/coma (Baqsimi + 911). La sudation demeure préservée !",
+        "en": "Unrecognized/prolonged hypoglycemia -> confusion/coma (Baqsimi + 911). Sweating remains preserved!"
+      },
+      "managementGuidance": {
+        "fr": "Privilégier un bêta-1 sélectif (bisoprolol/métoprolol) et former le patient à reconnaître la sueur/faim + vérifier glycémie capillaires et Baqsimi.",
+        "en": "Prefer beta-1 selective agent (bisoprolol/metoprolol); counsel sweating/hunger cues + SMBG and Baqsimi rescue."
+      },
+      "monitoringParameters": {
+        "fr": "glycemie, hba1c, FC.",
+        "en": "glycemie, hba1c, HR."
+      },
+      "quebecContextNote": {
+        "fr": "Règle du 15 (15 g glucides rapides -> recontrôle 15 min) ; inconscient -> Baqsimi + 911.",
+        "en": "Rule of 15 (15 g fast carbs -> recheck 15 min); unconscious -> Baqsimi + 911."
+      },
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "glycemie",
+        "hba1c"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Propranolol therapy, particularly when given to infants and children, diabetic or not, has been associated with hypoglycemia especially during fasting as in preparation for surgery.",
+      "citations": [
+        {
+          "id": "openfda-insulin-sulfonylurea-beta-blockers-hypoglycemia-masking",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Propranolol Hydrochloride (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22PROPRANOLOL%20HYDROCHLORIDE%22&limit=15",
+          "publishedDate": "2025-09-19",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "insulin-sulfonylurea-fluoroquinolones-dysglycemia",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Insulines / Gliclazide (sulfonylurées)",
+        "en": "Insulins / Gliclazide (sulfonylureas)"
+      },
+      "objectClass": {
+        "fr": "Antidiabétiques sécrétagogues ou insuline",
+        "en": "Insulin or secretagogues"
+      },
+      "precipitantDrug": {
+        "fr": "Fluoroquinolones (ciprofloxacine, lévofloxacine, moxifloxacine)",
+        "en": "Fluoroquinolones (ciprofloxacin, levofloxacin, moxifloxacin)"
+      },
+      "precipitantClass": {
+        "fr": "Antibiotique fluoroquinolone",
+        "en": "Fluoroquinolone antibiotic"
+      },
+      "objectAliases": [
+        "insulin",
+        "gliclazide",
+        "diamicron",
+        "glyburide"
+      ],
+      "precipitantAliases": [
+        "ciprofloxacin",
+        "levofloxacin",
+        "moxifloxacin"
+      ],
+      "mechanism": {
+        "fr": "Blocage canaux K-ATP pancréatiques provoquant une sécrétion inappropriée d’insuline ou dysrégulation glycémique.",
+        "en": "Pancreatic K-ATP channel blockade causing erratic insulin release or dysglycemia."
+      },
+      "clinicalEffect": {
+        "fr": "Hypoglycémie sévère (coma/convulsions -> Baqsimi + 911) ou hyperglycémie marquée, surtout chez l’aîné !",
+        "en": "Severe hypoglycemia (coma/seizure -> Baqsimi + 911) or marked hyperglycemia, especially elderly!"
+      },
+      "managementGuidance": {
+        "fr": "Préférer un antibiotique non fluoroquinolone lorsque possible ; sinon intensifier surveillance glycémique et alerter sur les signes de hypoglycémie/DKA.",
+        "en": "Prefer non-fluoroquinolone antibiotic when appropriate; otherwise intensify glucose monitoring and warn hypo/DKA signs."
+      },
+      "monitoringParameters": {
+        "fr": "glycemie fréquente, cetones_sang (DT1 si nausées/vomissements).",
+        "en": "frequent glycemie, cetones_sang (T1D if nausea/vomiting)."
+      },
+      "quebecContextNote": {
+        "fr": "Alerte Santé Canada de classe sur les fluoroquinolones.",
+        "en": "Health Canada class warning on fluoroquinolones."
+      },
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "glycemie",
+        "cetones_sang"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "If a hypoglycemic reaction occurs in a patient being treated with CIPRO, discontinue CIPRO and initiate appropriate therapy immediately [see Adverse Reactions ( 6.1 ), Drug Interactions ( 7 )].",
+      "citations": [
+        {
+          "id": "openfda-insulin-sulfonylurea-fluoroquinolones-dysglycemia",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Cipro (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22CIPRO%22&limit=10",
+          "publishedDate": "2026-03-02",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "oral-iron-tetracyclines-fluoroquinolones-levothyroxine",
+      "cluster": "absorption-chelation",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Tétracycline / Doxycycline / Fluoroquinolones / Lévothyroxine / Lévodopa",
+        "en": "Tetracycline / Doxycycline / Fluoroquinolones / Levothyroxine / Levodopa"
+      },
+      "objectClass": {
+        "fr": "Substrats chélatés par le fer",
+        "en": "Iron-chelated oral drugs"
+      },
+      "precipitantDrug": {
+        "fr": "Fumarate ferreux / Fer oral",
+        "en": "Ferrous fumarate / Oral iron"
+      },
+      "precipitantClass": {
+        "fr": "Cation divalent Fe²+",
+        "en": "Divalent Fe2+ cation"
+      },
+      "objectAliases": [
+        "tetracycline",
+        "doxycycline",
+        "ciprofloxacin",
+        "levofloxacin",
+        "levothyroxine",
+        "levodopa"
+      ],
+      "precipitantAliases": [
+        "ferrous fumarate",
+        "palafer",
+        "ferrous sulfate",
+        "iron",
+        "feramax"
+      ],
+      "mechanism": {
+        "fr": "Formation de complexes insolubles fer-médicament dans le tube digestif réduisant l’absorption de 50–80 %.",
+        "en": "Formation of insoluble GI iron-drug chelates slashing absorption 50–80%."
+      },
+      "clinicalEffect": {
+        "fr": "Échec antibiotique, hypothyroïdie persistante (TSH élevée) ou fluctuations motrices (Parkinson).",
+        "en": "Antibiotic failure, persistent hypothyroidism (high TSH), or Parkinson off-episodes."
+      },
+      "managementGuidance": {
+        "fr": "ESPACER >= 2 à 4 heures (idéalement 4 h pour lévothyroxine !). La prise de fer q48h facilite l’horaire et réduit les effets GI.",
+        "en": "SPACE >= 2 to 4 h (4 h ideal for levothyroxine!). Alternate-day q48h iron simplifies scheduling & cuts GI upset."
+      },
+      "monitoringParameters": {
+        "fr": "tsh, ferritine, reticulocytes, réponse antibiotique.",
+        "en": "tsh, ferritin, reticulocytes, antibiotic response."
+      },
+      "quebecContextNote": {
+        "fr": "Conserver le fer hors de portée des enfants (intoxication mortelle -> 911 / CAPQ).",
+        "en": "Lock iron away from children (fatal poisoning -> 911 / poison control)."
+      },
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedLabIntervalCodes": [
+        "tsh",
+        "ferritine",
+        "reticulocytes"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Since oral iron products interfere with absorption of certain antibiotics, these products should not be taken within two hours of each other.",
+      "citations": [
+        {
+          "id": "openfda-oral-iron-tetracyclines-fluoroquinolones-levothyroxine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – ferrous-fumarate (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=active_ingredient:%22FERROUS+FUMARATE%22+AND+warnings:*iron*&limit=20",
+          "publishedDate": "2013-03-20",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    }
+  ]
+}

@@ -572,6 +572,329 @@ function createDefaultToolsState() {
   };
 }
 
+export const DEFAULT_CHAT_TAB_ID = 'lab-general';
+const MAX_CHAT_TABS = 50;
+const MAX_CHAT_MESSAGES = 2000;
+const MAX_CHAT_LINKS_PER_MSG = 5;
+const MAX_LOCAL_CHAT_SENDERS = 12;
+const CHAT_LINK_KINDS = new Set(['consultation', 'followup', 'vaccination']);
+const CHAT_ROLES = new Set(['pharmacist', 'atp', 'intern', 'resident', 'student', 'admin']);
+const memoryChatStorage = new Map();
+
+function normalizeChatLink(raw) {
+  if (!isObj(raw)) return null;
+  const kind = cleanStr(raw.kind, 24).toLowerCase();
+  if (!CHAT_LINK_KINDS.has(kind)) return null;
+  const recordId = cleanStr(raw.recordId, 80);
+  if (!recordId) return null;
+  return {
+    kind,
+    subKind: cleanStr(raw.subKind, 32),
+    recordId,
+    caseId: cleanStr(raw.caseId, 80),
+    label: cleanStr(raw.label, 140),
+    meta: cleanStr(raw.meta, 180),
+    pinnedAt: Number(raw.pinnedAt) || 0,
+    pinnedBy: cleanStr(raw.pinnedBy, 120),
+  };
+}
+
+function normalizeChatTab(raw) {
+  if (!isObj(raw)) return null;
+  const id = cleanStr(raw.id, 48);
+  if (!id) return null;
+  const title = cleanStr(raw.title, 80) || (id === DEFAULT_CHAT_TAB_ID ? 'Laboratoire' : 'Discussion');
+  return {
+    id,
+    title,
+    archived: Boolean(raw.archived),
+    pinnedLink: normalizeChatLink(raw.pinnedLink),
+    createdAt: Number(raw.createdAt) || 0,
+    updatedAt: Number(raw.updatedAt) || 0,
+    createdBy: cleanStr(raw.createdBy, 120),
+  };
+}
+
+function normalizeChatMessage(raw) {
+  if (!isObj(raw)) return null;
+  const id = cleanStr(raw.id, 64);
+  const tabId = cleanStr(raw.tabId, 48);
+  const senderName = cleanStr(raw.senderName, 120);
+  if (!id || !tabId || !senderName) return null;
+  const senderRoleRaw = cleanStr(raw.senderRole, 24).toLowerCase();
+  const senderRole = CHAT_ROLES.has(senderRoleRaw) ? senderRoleRaw : '';
+  const text = cleanMultiline(raw.text, 2000);
+  const links = [];
+  const seenLinks = new Set();
+  if (Array.isArray(raw.links)) {
+    for (const item of raw.links) {
+      const normalized = normalizeChatLink(item);
+      if (!normalized) continue;
+      const key = `${normalized.kind}:${normalized.subKind}:${normalized.recordId}`;
+      if (seenLinks.has(key)) continue;
+      seenLinks.add(key);
+      links.push(normalized);
+      if (links.length >= MAX_CHAT_LINKS_PER_MSG) break;
+    }
+  }
+  if (!text && links.length === 0) return null;
+  return {
+    id,
+    tabId,
+    senderName,
+    senderRole,
+    senderStaffId: cleanStr(raw.senderStaffId, 48),
+    senderSessionId: cleanStr(raw.senderSessionId, 64),
+    senderDeviceId: cleanStr(raw.senderDeviceId, 48),
+    text,
+    links,
+    createdAt: Number(raw.createdAt) || 0,
+  };
+}
+
+function createDefaultChatState() {
+  return {
+    tabs: [
+      {
+        id: DEFAULT_CHAT_TAB_ID,
+        title: 'Laboratoire',
+        archived: false,
+        pinnedLink: null,
+        createdAt: 0,
+        updatedAt: 0,
+        createdBy: '',
+      },
+    ],
+    messages: [],
+    updatedAt: 0,
+  };
+}
+
+function sortChatMessages(messages) {
+  messages.sort((a, b) => (a.createdAt - b.createdAt) || String(a.id).localeCompare(String(b.id)));
+  return messages.length > MAX_CHAT_MESSAGES ? messages.slice(messages.length - MAX_CHAT_MESSAGES) : messages;
+}
+
+function normalizeChatState(raw) {
+  if (!isObj(raw)) return createDefaultChatState();
+  const tabMap = new Map();
+  for (const item of Array.isArray(raw.tabs) ? raw.tabs : []) {
+    const tab = normalizeChatTab(item);
+    if (!tab) continue;
+    const prev = tabMap.get(tab.id);
+    if (!prev || tab.updatedAt >= prev.updatedAt) {
+      const createdAt = prev?.createdAt && tab.createdAt
+        ? Math.min(prev.createdAt, tab.createdAt)
+        : (prev?.createdAt || tab.createdAt || 0);
+      tabMap.set(tab.id, { ...tab, createdAt });
+    }
+  }
+  if (tabMap.size === 0) {
+    const def = createDefaultChatState().tabs[0];
+    tabMap.set(def.id, def);
+  }
+  const msgMap = new Map();
+  for (const item of Array.isArray(raw.messages) ? raw.messages : []) {
+    const msg = normalizeChatMessage(item);
+    if (!msg || msgMap.has(msg.id)) continue;
+    msgMap.set(msg.id, msg);
+  }
+  const tabs = [...tabMap.values()].slice(0, MAX_CHAT_TABS);
+  const messages = sortChatMessages([...msgMap.values()]);
+  return {
+    tabs,
+    messages,
+    updatedAt: Number(raw.updatedAt) || 0,
+  };
+}
+
+function mergeChatState(target, incoming) {
+  const base = normalizeChatState(target);
+  const inc = normalizeChatState(incoming);
+  const tabMap = new Map(base.tabs.map((t) => [t.id, t]));
+  for (const tab of inc.tabs) {
+    const prev = tabMap.get(tab.id);
+    if (!prev) {
+      tabMap.set(tab.id, tab);
+    } else if (tab.updatedAt >= prev.updatedAt) {
+      const createdAt = prev.createdAt && tab.createdAt
+        ? Math.min(prev.createdAt, tab.createdAt)
+        : (prev.createdAt || tab.createdAt || 0);
+      tabMap.set(tab.id, { ...tab, createdAt });
+    }
+  }
+  const msgMap = new Map(base.messages.map((m) => [m.id, m]));
+  for (const msg of inc.messages) {
+    if (!msgMap.has(msg.id)) msgMap.set(msg.id, msg);
+  }
+  const mergedTabs = [...tabMap.values()].slice(0, MAX_CHAT_TABS);
+  const mergedMessages = sortChatMessages([...msgMap.values()]);
+  return {
+    tabs: mergedTabs,
+    messages: mergedMessages,
+    updatedAt: Math.max(base.updatedAt, inc.updatedAt),
+  };
+}
+
+export function computeChatUnreadSummary(chat, { sessionId = '', readCursors = {} } = {}) {
+  const state = normalizeChatState(chat);
+  const tabById = new Map(state.tabs.map((t) => [t.id, t]));
+  const byTab = {};
+  const latestByTab = {};
+  let total = 0;
+  for (const m of state.messages) {
+    latestByTab[m.tabId] = Math.max(latestByTab[m.tabId] || 0, m.createdAt || 0);
+    if (m.senderSessionId && sessionId && m.senderSessionId === sessionId) continue;
+    const cursor = Number(readCursors?.[m.tabId]) || 0;
+    if ((m.createdAt || 0) > cursor) {
+      byTab[m.tabId] = (byTab[m.tabId] || 0) + 1;
+      const tab = tabById.get(m.tabId);
+      if (!tab?.archived) total += 1;
+    }
+  }
+  return { total, byTab, latestByTab };
+}
+
+export function getChatStoragePrefix(vaultId = '', adapterKind = 'local') {
+  const vid = cleanStr(vaultId, 64).replace(/[^A-Za-z0-9_.-]/g, '_') || 'default';
+  const kind = cleanStr(adapterKind, 24).replace(/[^A-Za-z0-9_.-]/g, '_') || 'local';
+  return `pharmasoins.chat.v1.${vid}.${kind}`;
+}
+
+function readChatStorageKey(key, storage) {
+  try {
+    if (storage && typeof storage.getItem === 'function') {
+      const val = storage.getItem(key);
+      if (val !== null && val !== undefined) return val;
+    }
+  } catch { /* fallback to memory */ }
+  return memoryChatStorage.get(key) ?? null;
+}
+
+function writeChatStorageKey(key, value, storage) {
+  try {
+    if (storage && typeof storage.setItem === 'function') {
+      storage.setItem(key, value);
+      memoryChatStorage.delete(key);
+      return;
+    }
+  } catch { /* fallback to memory */ }
+  memoryChatStorage.set(key, value);
+}
+
+export function getOrCreateLocalChatSessionId(scopePrefix, storage = globalThis.localStorage) {
+  const key = `${scopePrefix}.sessionId`;
+  const existing = cleanStr(readChatStorageKey(key, storage), 64);
+  if (existing) return existing;
+  const created = `poste-${randomHex(8)}`;
+  writeChatStorageKey(key, created, storage);
+  return created;
+}
+
+export function loadLocalChatReadCursors(scopePrefix, storage = globalThis.localStorage) {
+  const key = `${scopePrefix}.readCursors`;
+  const raw = readChatStorageKey(key, storage);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (!isObj(parsed)) return {};
+    const out = {};
+    for (const [tabId, ts] of Object.entries(parsed)) {
+      const cleanId = cleanStr(tabId, 48);
+      const num = Number(ts);
+      if (cleanId && Number.isFinite(num) && num >= 0) out[cleanId] = num;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function saveLocalChatReadCursors(scopePrefix, cursors, storage = globalThis.localStorage) {
+  const key = `${scopePrefix}.readCursors`;
+  const clean = {};
+  if (isObj(cursors)) {
+    for (const [tabId, ts] of Object.entries(cursors)) {
+      const cleanId = cleanStr(tabId, 48);
+      const num = Number(ts);
+      if (cleanId && Number.isFinite(num) && num >= 0) clean[cleanId] = num;
+    }
+  }
+  writeChatStorageKey(key, JSON.stringify(clean), storage);
+  return clean;
+}
+
+export function loadLocalChatSenders(scopePrefix, storage = globalThis.localStorage) {
+  const key = `${scopePrefix}.senders`;
+  const raw = readChatStorageKey(key, storage);
+  const empty = { activeId: '', activeSource: '', activeName: '', activeRole: '', localSenders: [] };
+  if (!raw) return empty;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!isObj(parsed)) return empty;
+    const seen = new Set();
+    const localSenders = [];
+    for (const item of Array.isArray(parsed.localSenders) ? parsed.localSenders : []) {
+      if (!isObj(item)) continue;
+      const name = cleanStr(item.name, 120);
+      if (!name) continue;
+      const id = cleanStr(item.id, 64) || `local-${randomHex(4)}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const roleRaw = cleanStr(item.role, 24).toLowerCase();
+      localSenders.push({
+        id,
+        name,
+        role: CHAT_ROLES.has(roleRaw) ? roleRaw : '',
+        lastUsedAt: Number(item.lastUsedAt) || 0,
+      });
+      if (localSenders.length >= MAX_LOCAL_CHAT_SENDERS) break;
+    }
+    const activeRoleRaw = cleanStr(parsed.activeRole, 24).toLowerCase();
+    return {
+      activeId: cleanStr(parsed.activeId, 64),
+      activeSource: parsed.activeSource === 'staff' || parsed.activeSource === 'local' ? parsed.activeSource : '',
+      activeName: cleanStr(parsed.activeName, 120),
+      activeRole: CHAT_ROLES.has(activeRoleRaw) ? activeRoleRaw : '',
+      localSenders,
+    };
+  } catch {
+    return empty;
+  }
+}
+
+export function saveLocalChatSenders(scopePrefix, data, storage = globalThis.localStorage) {
+  const key = `${scopePrefix}.senders`;
+  const seen = new Set();
+  const localSenders = [];
+  for (const item of Array.isArray(data?.localSenders) ? data.localSenders : []) {
+    if (!isObj(item)) continue;
+    const name = cleanStr(item.name, 120);
+    if (!name) continue;
+    const id = cleanStr(item.id, 64) || `local-${randomHex(4)}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const roleRaw = cleanStr(item.role, 24).toLowerCase();
+    localSenders.push({
+      id,
+      name,
+      role: CHAT_ROLES.has(roleRaw) ? roleRaw : '',
+      lastUsedAt: Number(item.lastUsedAt) || 0,
+    });
+    if (localSenders.length >= MAX_LOCAL_CHAT_SENDERS) break;
+  }
+  const activeRoleRaw = cleanStr(data?.activeRole, 24).toLowerCase();
+  const clean = {
+    activeId: cleanStr(data?.activeId, 64),
+    activeSource: data?.activeSource === 'staff' || data?.activeSource === 'local' ? data.activeSource : '',
+    activeName: cleanStr(data?.activeName, 120),
+    activeRole: CHAT_ROLES.has(activeRoleRaw) ? activeRoleRaw : '',
+    localSenders,
+  };
+  writeChatStorageKey(key, JSON.stringify(clean), storage);
+  return clean;
+}
+
 const REFERENCE_MIME_TYPES = new Set([
   'application/pdf',
   'image/png',
@@ -1575,6 +1898,8 @@ export class PharmacyVault {
     };
     this.vaccination = createDefaultVaccinationState();
     this.tools = createDefaultToolsState();
+    this.chat = createDefaultChatState();
+    this._lastChatMsgTs = 0;
     this.kiosk = clone(meta.kiosk ?? { enabled: false, mode: 'qr', pairingTokenHash: null, lanUrl: '', updatedAt: null });
     this.seenEventIds = new Set();
     this.ingestedSubmissions = new Set();
@@ -1865,6 +2190,8 @@ export class PharmacyVault {
       retention: normalizeRetentionSettings(null),
     };
     this.tools = createDefaultToolsState();
+    this.chat = createDefaultChatState();
+    this._lastChatMsgTs = 0;
     this.setStatus('locked');
     this.onLock?.(reason);
   }
@@ -1885,6 +2212,7 @@ export class PharmacyVault {
       kiosk: clone(this.kiosk),
       vaccination: clone(this.vaccination),
       tools: clone(this.tools),
+      chat: clone(this.chat),
       cases: [...this.cases.values()].map(clone),
       followUps: [...this.followUps.values()].map(clone),
       staffRoster: clone(this.staffRoster),
@@ -1928,6 +2256,8 @@ export class PharmacyVault {
       ? normalizeVaccSnapshot(snap.vaccination)
       : createDefaultVaccinationState();
     this.tools = normalizeToolsState(snap.tools);
+    this.chat = normalizeChatState(snap.chat);
+    this._lastChatMsgTs = this.chat.messages.reduce((max, m) => Math.max(max, Number(m.createdAt) || 0), 0);
     this.seenEventIds = new Set(Array.isArray(snap.seenEventIds) ? snap.seenEventIds : []);
     this.ingestedSubmissions = new Set(Array.isArray(snap.ingestedSubmissions) ? snap.ingestedSubmissions : []);
     this.deletedCaseIds = new Set(Array.isArray(snap.deletedCaseIds) ? snap.deletedCaseIds : []);
@@ -2281,6 +2611,56 @@ export class PharmacyVault {
         const entry = normalizeCommunicationEntry(p.entry);
         if (entry && !this.communicationsLog.some((item) => item.id === entry.id)) {
           this.communicationsLog.push(entry);
+        }
+        break;
+      }
+      case 'chat.tab.upsert': {
+        const incoming = normalizeChatTab(p.tab);
+        if (!incoming) break;
+        const idx = this.chat.tabs.findIndex((t) => t.id === incoming.id);
+        if (idx >= 0) {
+          const prev = this.chat.tabs[idx];
+          if (incoming.updatedAt >= prev.updatedAt) {
+            const createdAt = prev.createdAt && incoming.createdAt
+              ? Math.min(prev.createdAt, incoming.createdAt)
+              : (prev.createdAt || incoming.createdAt || 0);
+            this.chat.tabs[idx] = {
+              ...prev,
+              ...incoming,
+              pinnedLink: p.clearPinnedLink ? null : (Object.hasOwn(p.tab ?? {}, 'pinnedLink') ? incoming.pinnedLink : prev.pinnedLink),
+              createdAt,
+            };
+          }
+        } else if (this.chat.tabs.length < MAX_CHAT_TABS) {
+          this.chat.tabs.push(incoming);
+        }
+        this.chat.updatedAt = Math.max(this.chat.updatedAt || 0, incoming.updatedAt || Number(event.ts) || 0);
+        break;
+      }
+      case 'chat.message.add': {
+        const msg = normalizeChatMessage(p.message);
+        if (!msg) break;
+        if (!this.chat.messages.some((m) => m.id === msg.id)) {
+          let tab = this.chat.tabs.find((t) => t.id === msg.tabId);
+          if (!tab && this.chat.tabs.length < MAX_CHAT_TABS) {
+            tab = {
+              id: msg.tabId,
+              title: msg.tabId === DEFAULT_CHAT_TAB_ID ? 'Laboratoire' : msg.tabId,
+              archived: false,
+              pinnedLink: null,
+              createdAt: msg.createdAt || Number(event.ts) || 0,
+              updatedAt: msg.createdAt || Number(event.ts) || 0,
+              createdBy: msg.senderName,
+            };
+            this.chat.tabs.push(tab);
+          }
+          this.chat.messages.push(msg);
+          this.chat.messages = sortChatMessages(this.chat.messages);
+          if (tab && (msg.createdAt || 0) > (tab.updatedAt || 0)) {
+            tab.updatedAt = msg.createdAt || 0;
+          }
+          this._lastChatMsgTs = Math.max(this._lastChatMsgTs || 0, msg.createdAt || 0);
+          this.chat.updatedAt = Math.max(this.chat.updatedAt || 0, msg.createdAt || Number(event.ts) || 0);
         }
         break;
       }
@@ -3150,6 +3530,10 @@ export class PharmacyVault {
       }
       if (isObj(state.vaccination)) mergeVaccSnapshot(this.vaccination, state.vaccination);
       if (isObj(state.tools)) mergeToolsState(this.tools, state.tools);
+      if (isObj(state.chat)) {
+        this.chat = mergeChatState(this.chat, state.chat);
+        this._lastChatMsgTs = this.chat.messages.reduce((max, m) => Math.max(max, Number(m.createdAt) || 0), 0);
+      }
       const mergedStaff = new Map(this.staffRoster.map((m) => [m.id, m]));
       for (const rawStaff of Array.isArray(state.staffRoster) ? state.staffRoster : []) {
         const m = normalizeStaffMember(rawStaff);
@@ -3250,6 +3634,8 @@ export class PharmacyVault {
         ? normalizeVaccSnapshot(state.vaccination)
         : createDefaultVaccinationState();
       this.tools = normalizeToolsState(state.tools);
+      this.chat = normalizeChatState(state.chat);
+      this._lastChatMsgTs = this.chat.messages.reduce((max, m) => Math.max(max, Number(m.createdAt) || 0), 0);
       this.ingestedSubmissions = new Set(Array.isArray(state.ingestedSubmissions) ? state.ingestedSubmissions : []);
       this.staffRoster = Array.isArray(state.staffRoster)
         ? state.staffRoster.map(normalizeStaffMember).filter(Boolean)
@@ -5415,6 +5801,178 @@ export class PharmacyVault {
         tools: { removeReferenceIds: [id], updatedAt: new Date().toISOString() },
       });
       return { ok: true };
+    }
+
+    if (action === 'pharmacy-chat-get') {
+      return {
+        ok: true,
+        chat: clone(this.chat),
+        staffRoster: this.listStaffMembers(),
+        activeActor: this.currentActorMeta(),
+        deviceId: this.deviceId,
+        vaultId: this.meta?.vaultId ?? '',
+        adapterKind: this.adapter?.kind ?? 'local',
+      };
+    }
+
+    if (action === 'pharmacy-chat-tab-save') {
+      const requestedId = cleanStr(body.id, 48);
+      const existing = requestedId ? (this.chat.tabs.find((t) => t.id === requestedId) ?? null) : null;
+      if (!existing && this.chat.tabs.length >= MAX_CHAT_TABS) {
+        return { ok: false, code: 'chat-tab-quota' };
+      }
+      const nextTitle = Object.hasOwn(body, 'title')
+        ? cleanStr(body.title, 80)
+        : (existing?.title ?? '');
+      if (!nextTitle) return { ok: false, code: 'chat-tab-title-required' };
+      const tabId = existing?.id || requestedId || `tab-${randomHex(6)}`;
+      const prevUpdated = Number(existing?.updatedAt) || 0;
+      const nowTs = Math.max(Date.now(), prevUpdated + 1);
+      const clearPin = Boolean(body.clearPinnedLink);
+      let nextPinned = existing?.pinnedLink ?? null;
+      if (clearPin) {
+        nextPinned = null;
+      } else if (Object.hasOwn(body, 'pinnedLink')) {
+        const normPin = normalizeChatLink(body.pinnedLink);
+        if (body.pinnedLink && !normPin) return { ok: false, code: 'chat-link-invalid' };
+        nextPinned = normPin ? { ...normPin, pinnedAt: nowTs, pinnedBy: cleanStr(body.pinnedBy, 120) || normPin.pinnedBy } : null;
+      }
+      const tab = normalizeChatTab({
+        id: tabId,
+        title: nextTitle,
+        archived: Object.hasOwn(body, 'archived') ? Boolean(body.archived) : Boolean(existing?.archived),
+        pinnedLink: nextPinned,
+        createdAt: existing?.createdAt || nowTs,
+        updatedAt: nowTs,
+        createdBy: existing?.createdBy || cleanStr(body.createdBy, 120),
+      });
+      await this.appendEvent('chat.tab.upsert', tab.id, { tab, ...(clearPin ? { clearPinnedLink: true } : {}) });
+      const saved = this.chat.tabs.find((t) => t.id === tab.id) ?? tab;
+      return { ok: true, tab: clone(saved), chat: clone(this.chat) };
+    }
+
+    if (action === 'pharmacy-chat-message-add') {
+      const tabId = cleanStr(body.tabId, 48) || DEFAULT_CHAT_TAB_ID;
+      const tab = this.chat.tabs.find((t) => t.id === tabId);
+      if (!tab) return { ok: false, code: 'chat-tab-not-found' };
+      if (tab.archived) return { ok: false, code: 'chat-tab-archived' };
+      const senderName = cleanStr(body.senderName, 120);
+      if (!senderName) return { ok: false, code: 'chat-sender-required' };
+      const msgTs = Math.max(Date.now(), (this._lastChatMsgTs ?? 0) + 1);
+      const message = normalizeChatMessage({
+        id: `msg-${randomHex(8)}`,
+        tabId,
+        senderName,
+        senderRole: body.senderRole,
+        senderStaffId: body.senderStaffId,
+        senderSessionId: body.senderSessionId,
+        senderDeviceId: this.deviceId,
+        text: body.text,
+        links: body.links,
+        createdAt: msgTs,
+      });
+      if (!message) return { ok: false, code: 'chat-message-empty' };
+      await this.appendEvent('chat.message.add', message.id, { message });
+      return { ok: true, message: clone(message), chat: clone(this.chat) };
+    }
+
+    if (action === 'pharmacy-chat-link-options') {
+      const consultations = [...this.cases.values()]
+        .filter((c) => c && !this.deletedCaseIds.has(c.id))
+        .sort((a, b) => (b.updatedAt ?? b.createdAt ?? 0) - (a.updatedAt ?? a.createdAt ?? 0))
+        .slice(0, 150)
+        .map((c) => {
+          const idLayer = c.form?.identity ?? {};
+          const patientName = cleanStr(idLayer.fullName || `${idLayer.firstName ?? ''} ${idLayer.lastName ?? ''}`, 80)
+            || cleanStr(c.caseCode, 40)
+            || 'Consultation';
+          const cat = categoryOf(c).label;
+          const reason = cleanStr(c.form?.answers?.reason ?? '', 70);
+          const dateLabel = c.createdAt ? new Date(c.createdAt).toISOString().slice(0, 10) : '';
+          return {
+            kind: 'consultation',
+            subKind: '',
+            recordId: c.id,
+            caseId: c.id,
+            label: patientName,
+            meta: [cat, reason, dateLabel, c.status].filter(Boolean).join(' · '),
+            status: c.status || '',
+            urgency: c.urgency || 'non-urgent',
+            updatedAt: Number(c.updatedAt ?? c.createdAt) || 0,
+          };
+        });
+
+      const followups = [...this.followUps.values()]
+        .filter((fu) => fu && (!fu.caseId || !this.deletedCaseIds.has(fu.caseId)))
+        .sort((a, b) => {
+          const aPend = a.status === 'pending' ? 0 : 1;
+          const bPend = b.status === 'pending' ? 0 : 1;
+          if (aPend !== bPend) return aPend - bPend;
+          return String(a.dueOn || '9999-12-31').localeCompare(String(b.dueOn || '9999-12-31'));
+        })
+        .slice(0, 150)
+        .map((fu) => {
+          const name = cleanStr(`${fu.patientFirstName ?? ''} ${fu.patientLastName ?? ''}`, 80)
+            || (fu.rxNumber ? `Rx ${cleanStr(fu.rxNumber, 40)}` : '')
+            || (fu.rxRef ? `Réf. ${cleanStr(fu.rxRef, 40)}` : '')
+            || 'Suivi clinique';
+          return {
+            kind: 'followup',
+            subKind: '',
+            recordId: fu.id,
+            caseId: fu.caseId || '',
+            label: name,
+            meta: [fu.actType, fu.dueOn, fu.status, fu.urgency].filter(Boolean).join(' · '),
+            status: fu.status || '',
+            dueOn: fu.dueOn || '',
+          };
+        });
+
+      const vaccAppts = Object.values(this.vaccination?.appointments ?? {})
+        .filter((rec) => rec && !rec.deleted)
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.time || '').localeCompare(String(a.time || '')))
+        .slice(0, 100)
+        .map((rec) => {
+          const activeVacc = Object.entries(rec.vaccines ?? {})
+            .filter(([, on]) => Boolean(on))
+            .map(([k]) => (k === 'other' ? (cleanStr(rec.otherVaccine, 40) || 'Autre') : k));
+          return {
+            kind: 'vaccination',
+            subKind: 'appointment',
+            recordId: rec.id,
+            caseId: '',
+            label: cleanStr(rec.name, 80) || 'Vaccination',
+            meta: [[rec.date, rec.time].filter(Boolean).join(' '), activeVacc.join(', '), rec.status].filter(Boolean).join(' · '),
+            status: rec.status || '',
+          };
+        });
+
+      const vaccInterests = Object.values(this.vaccination?.interests ?? {})
+        .filter((rec) => rec && !rec.deleted)
+        .slice(0, 50)
+        .map((rec) => {
+          const activeVacc = Object.entries(rec.vaccines ?? {})
+            .filter(([, on]) => Boolean(on))
+            .map(([k]) => (k === 'other' ? (cleanStr(rec.otherVaccine, 40) || 'Autre') : k));
+          return {
+            kind: 'vaccination',
+            subKind: 'interest',
+            recordId: rec.id,
+            caseId: '',
+            label: cleanStr(rec.name, 80) || 'Intérêt vaccination',
+            meta: ['Liste d’intérêt', activeVacc.join(', '), rec.status].filter(Boolean).join(' · '),
+            status: rec.status || '',
+          };
+        });
+
+      return {
+        ok: true,
+        items: {
+          consultations,
+          followups,
+          vaccinations: [...vaccAppts, ...vaccInterests],
+        },
+      };
     }
 
     if (typeof action === 'string' && action.startsWith('pharmacy-vaccination-')) {

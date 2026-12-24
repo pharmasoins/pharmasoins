@@ -3974,6 +3974,11 @@
         "fr": "Sacubitril / valsartan (ARNI)",
         "en": "Sacubitril / valsartan (ARNI)"
       },
+      "aliases": [
+        "Entresto",
+        "sacubitril/valsartan",
+        "sacubitril-valsartan"
+      ],
       "therapeuticClass": {
         "fr": "Inhibiteur de la néprilysine et antagoniste des récepteurs de l’angiotensine II (ARNI)",
         "en": "Angiotensin receptor-neprilysin inhibitor (ARNI)"

@@ -192,6 +192,14 @@ export function validateDrugReferenceCatalog(doc) {
         seenIds.add(entry.id);
       }
       validateLocalized(entry.inn, `${p}.inn`, errors, { minLen: 2, maxLen: 160 });
+      if (entry.aliases !== undefined) {
+        validateStringArray(entry.aliases, `${p}.aliases`, errors, {
+          minItems: 0,
+          maxItems: 20,
+          minLen: 2,
+          maxLen: 80,
+        });
+      }
       validateLocalized(entry.therapeuticClass, `${p}.therapeuticClass`, errors, { minLen: 2, maxLen: 200 });
       validateStringArray(entry.bill67Scope, `${p}.bill67Scope`, errors, {
         minItems: 1,

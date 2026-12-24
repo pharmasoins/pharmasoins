@@ -2,7 +2,7 @@
   "schemaVersion": "pharmasoins-source-registry-v1",
   "jurisdiction": "QC",
   "effectiveDate": "2026-12-14",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-23",
   "maintainerNotice": {
     "fr": "Registre des sources cliniques et gouvernementales autorisées pour l'enrichissement hors ligne du graphe Pharmasoins. Aucun contournement de robots.txt, pare-feu applicatif ou portail authentifié n'est permis.",
     "en": "Registry of authorized clinical and government sources for offline Pharmasoins context graph enrichment. Bypassing robots.txt, WAF challenges, or authenticated portals is strictly prohibited."
@@ -24,12 +24,24 @@
       "rightsStatus": "open",
       "accessMethod": "api",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
+      "robotsCheckedAt": "2026-12-23",
       "robotsPolicy": "no-robots-404",
       "updateCadenceHours": 168,
       "entities": [
         "ps:DrugProduct",
-        "ps:DrugReference"
+        "ps:DrugReference",
+        "ps:InteractionPair",
+        "ps:LactationPregnancyCatalog",
+        "ps:LactationPregnancyProfile",
+        "ps:PediatricDosingCatalog",
+        "ps:PediatricDosingRule",
+        "ps:RenalHepaticDosingCatalog",
+        "ps:RenalHepaticDosingRule",
+        "ps:SickDayRule",
+        "ps:DosageFormSafetyCatalog",
+        "ps:OpenedProductStabilityCatalog",
+        "ps:InhalerDeviceCatalog",
+        "ps:TopicalSteroidPotencyCatalog"
       ],
       "priority": 1,
       "notes": "robots.txt returns HTTP 404 (no disallow rules); REST JSON API (/api/drug/*) verified HTTP 200."
@@ -50,11 +62,19 @@
       "rightsStatus": "open",
       "accessMethod": "open-data-json",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
+      "robotsCheckedAt": "2026-12-22",
       "robotsPolicy": "allowed",
       "updateCadenceHours": 24,
       "entities": [
-        "ps:SafetyAlert"
+        "ps:SafetyAlert",
+        "ps:InteractionPair",
+        "ps:LactationPregnancyCatalog",
+        "ps:LactationPregnancyProfile",
+        "ps:PediatricDosingCatalog",
+        "ps:PediatricDosingRule",
+        "ps:RenalHepaticDosingCatalog",
+        "ps:RenalHepaticDosingRule",
+        "ps:SickDayRule"
       ],
       "priority": 1,
       "notes": "Uses official open data export /sites/default/files/opendata-donneesouvertes/SCRSAMDonneesOuvertes.json under Drupal robots.txt rules."
@@ -100,11 +120,23 @@
       "rightsStatus": "open",
       "accessMethod": "api",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
-      "robotsPolicy": "allowed",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "no-robots-404",
       "updateCadenceHours": 720,
       "entities": [
-        "ps:DrugReference"
+        "ps:DrugReference",
+        "ps:InteractionPair",
+        "ps:LactationPregnancyCatalog",
+        "ps:LactationPregnancyProfile",
+        "ps:PediatricDosingCatalog",
+        "ps:PediatricDosingRule",
+        "ps:RenalHepaticDosingCatalog",
+        "ps:RenalHepaticDosingRule",
+        "ps:SickDayRule",
+        "ps:DosageFormSafetyCatalog",
+        "ps:OpenedProductStabilityCatalog",
+        "ps:InhalerDeviceCatalog",
+        "ps:TopicalSteroidPotencyCatalog"
       ],
       "priority": 1,
       "notes": "Fallback US labeling provenance for black-box, pregnancy/lactation, and hepatic/renal fields when Health Canada DPD lacks structured label fields."
@@ -129,7 +161,8 @@
       "robotsPolicy": "disallowed",
       "updateCadenceHours": 720,
       "entities": [
-        "ps:DrugReference"
+        "ps:DrugReference",
+        "ps:InteractionPair"
       ],
       "priority": 1,
       "notes": "Live robotsPermits() verified /robots.txt returns HTML (refused fail-closed by scripts/robots.mjs); kept disabled for automated fetch until plain-text robots.txt is served. Use openfda-drug-label on api.fda.gov where robotsPermits=true."
@@ -228,16 +261,22 @@
       "rightsStatus": "cite-only",
       "accessMethod": "pdf",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
+      "robotsCheckedAt": "2026-12-23",
       "robotsPolicy": "allowed",
       "updateCadenceHours": 720,
       "entities": [
         "ps:Guideline",
         "ps:ClinicalCondition",
-        "ps:EvidenceItem"
+        "ps:EvidenceItem",
+        "ps:InteractionPair",
+        "ps:PediatricDosingCatalog",
+        "ps:PediatricDosingRule",
+        "ps:RenalHepaticDosingCatalog",
+        "ps:RenalHepaticDosingRule",
+        "ps:SickDayRule"
       ],
       "priority": 2,
-      "notes": "Distill recommendations cleanly in original clinical summary language plus <=240-char verbatim sourceQuote and URL."
+      "notes": "Live Stage 0 check (2026-12-21): www.inesss.qc.ca disallows /*tx_solr%5Bfilter%5D; direct publication/PDF paths permitted. Distill raw structured clinical facts cleanly with cite-only attribution and zero verbatim quotes in Wave 2A packs."
     },
     {
       "id": "opq-practice-guides",
@@ -255,14 +294,15 @@
       "rightsStatus": "cite-only",
       "accessMethod": "pdf",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
+      "robotsCheckedAt": "2026-12-23",
       "robotsPolicy": "allowed",
       "updateCadenceHours": 720,
       "entities": [
         "ps:Guideline",
         "ps:ProfessionalActivity"
       ],
-      "priority": 2
+      "priority": 2,
+      "notes": "Canonical www.opq.org ONLY (apex opq.org returns HTML JS challenge and fails closed)."
     },
     {
       "id": "ramq-liste-medicaments",
@@ -360,13 +400,19 @@
       "rightsStatus": "open",
       "accessMethod": "api",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
+      "robotsCheckedAt": "2026-12-23",
       "robotsPolicy": "allowed",
       "updateCadenceHours": 720,
       "entities": [
-        "ps:EvidenceItem"
+        "ps:EvidenceItem",
+        "ps:InteractionPair",
+        "ps:LactationPregnancyCatalog",
+        "ps:LactationPregnancyProfile",
+        "ps:PediatricDosingCatalog",
+        "ps:PediatricDosingRule"
       ],
-      "priority": 3
+      "priority": 3,
+      "notes": "Live robotsPermits() on eutils.ncbi.nlm.nih.gov returns BLOCK (User-agent: * / Disallow: /). Automated enrichment uses europe-pmc (www.ebi.ac.uk) or permitted pubmed.ncbi.nlm.nih.gov/<pmid>/ paths (Crawl-delay: 1)."
     },
     {
       "id": "europe-pmc",
@@ -385,13 +431,22 @@
       "rightsStatus": "open",
       "accessMethod": "api",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
+      "robotsCheckedAt": "2026-12-23",
       "robotsPolicy": "allowed",
       "updateCadenceHours": 720,
       "entities": [
-        "ps:EvidenceItem"
+        "ps:EvidenceItem",
+        "ps:InteractionPair",
+        "ps:LactationPregnancyCatalog",
+        "ps:LactationPregnancyProfile",
+        "ps:PediatricDosingCatalog",
+        "ps:PediatricDosingRule",
+        "ps:RenalHepaticDosingCatalog",
+        "ps:RenalHepaticDosingRule",
+        "ps:SickDayRule"
       ],
-      "priority": 3
+      "priority": 3,
+      "notes": "Live Stage 0 check (2026-12-21): www.ebi.ac.uk/europepmc/webservices/rest/... is ALLOW with Crawl-Delay: 10 (avoid /cgi-bin/webservices, /search, /downloads). Use API strictly for open public-domain monographs (e.g., NIH LactMed) and raw metadata; never copy publisher prose."
     },
     {
       "id": "nih-lactmed",
@@ -399,7 +454,8 @@
       "authority": "U.S. National Library of Medicine (NIH)",
       "homepage": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
       "allowedHosts": [
-        "www.ncbi.nlm.nih.gov"
+        "www.ncbi.nlm.nih.gov",
+        "pubmed.ncbi.nlm.nih.gov"
       ],
       "licence": {
         "name": "U.S. Government Public Domain",
@@ -407,16 +463,19 @@
         "url": "https://www.ncbi.nlm.nih.gov/home/about/policies/"
       },
       "rightsStatus": "open",
-      "accessMethod": "api",
+      "accessMethod": "html",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
+      "robotsCheckedAt": "2026-12-21",
       "robotsPolicy": "allowed",
       "updateCadenceHours": 2160,
       "entities": [
         "ps:DrugReference",
-        "ps:EvidenceItem"
+        "ps:EvidenceItem",
+        "ps:LactationPregnancyCatalog",
+        "ps:LactationPregnancyProfile"
       ],
-      "priority": 3
+      "priority": 3,
+      "notes": "Live Stage 0 check (2026-12-21): www.ncbi.nlm.nih.gov has Crawl-delay: 5 and disallows /books/?term=, /search/?term=, /pmc/articles/, /entrez. /books/NBK* serves browser reCAPTCHA; automated enrichment fetches NIH LactMed records exclusively through europe-pmc (www.ebi.ac.uk, resultType=core, Crawl-Delay: 10), preserving exact NBK bookid, revision date, and canonical pubmed.ncbi.nlm.nih.gov/<pmid>/ URLs. Never bypass reCAPTCHA."
     },
     {
       "id": "quebec-public-lab-intervals",
@@ -461,7 +520,7 @@
       "rightsStatus": "attribution",
       "accessMethod": "html",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
+      "robotsCheckedAt": "2026-12-23",
       "robotsPolicy": "allowed",
       "updateCadenceHours": 720,
       "entities": [
@@ -485,23 +544,53 @@
       "rightsStatus": "cite-only",
       "accessMethod": "pdf",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
+      "robotsCheckedAt": "2026-12-23",
       "robotsPolicy": "allowed",
       "updateCadenceHours": 2160,
       "entities": [
         "ps:Guideline",
         "ps:PracticeNote"
       ],
-      "priority": 4
+      "priority": 4,
+      "notes": "Live check (2026-12-22): apex https://deprescribing.org/ ONLY (www.deprescribing.org returns false). Disallow: /wp-json/, /?rest_route=. Cite-only raw factual guidance; zero verbatim quotes."
     },
     {
-      "id": "cps-pediatrics-and-pharmactuel",
-      "name": "Canadian Paediatric Society, Pharmactuel & Choosing Wisely Canada",
-      "authority": "CPS / A.P.E.S. Pharmactuel / Choosing Wisely Canada",
+      "id": "cps-pediatrics",
+      "name": "Canadian Paediatric Society (CPS) — Position Statements & Practice Points",
+      "authority": "Canadian Paediatric Society (CPS)",
+      "homepage": "https://cps.ca/",
+      "allowedHosts": [
+        "cps.ca"
+      ],
+      "licence": {
+        "name": "Society Clinical Guidance — Cite-Only Provenance",
+        "spdxOrTag": "Clinical-Society-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-22",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:PracticeNote",
+        "ps:EvidenceItem",
+        "ps:PediatricDosingCatalog",
+        "ps:PediatricDosingRule",
+        "ps:RenalHepaticDosingCatalog",
+        "ps:RenalHepaticDosingRule",
+        "ps:SickDayRule"
+      ],
+      "priority": 4,
+      "notes": "Live Stage 0 check (2026-12-21): apex https://cps.ca/ returns robotsPermits=true (Disallow: /eecp/), whereas www.cps.ca returns false and is never fetched. Distinct from forbidden CPhA cps.pharmacists.ca. Raw factual clinical thresholds only; zero verbatim cite-only quotes in Wave 2A packs."
+    },
+    {
+      "id": "choosing-wisely-canada",
+      "name": "Choosing Wisely Canada — Clinical Stewardship Recommendations",
+      "authority": "Choosing Wisely Canada",
       "homepage": "https://choosingwiselycanada.org/",
       "allowedHosts": [
-        "cps.ca",
-        "pharmactuel.com",
         "choosingwiselycanada.org"
       ],
       "licence": {
@@ -512,14 +601,1619 @@
       "rightsStatus": "cite-only",
       "accessMethod": "html",
       "status": "active",
-      "robotsCheckedAt": "2026-12-14",
+      "robotsCheckedAt": "2026-12-23",
       "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:PracticeNote",
+        "ps:EvidenceItem",
+        "ps:RenalHepaticDosingCatalog",
+        "ps:RenalHepaticDosingRule",
+        "ps:SickDayRule"
+      ],
+      "priority": 4,
+      "notes": "Live Stage 0 check (2026-12-21): apex https://choosingwiselycanada.org/ returns robotsPermits=true with Crawl-delay: 10; www.choosingwiselycanada.org returns false and is never fetched. Cite-only raw factual guidance only."
+    },
+    {
+      "id": "pharmactuel-journal",
+      "name": "Pharmactuel — Revue de l'A.P.E.S. (Disabled for Automated Fetch)",
+      "authority": "A.P.E.S. — Pharmactuel",
+      "homepage": "https://pharmactuel.com/",
+      "allowedHosts": [
+        "pharmactuel.com"
+      ],
+      "licence": {
+        "name": "Journal Guidance — Cite-Only Provenance (Disabled Automated Fetch)",
+        "spdxOrTag": "Clinical-Society-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-21",
+      "robotsPolicy": "disallowed",
       "updateCadenceHours": 2160,
       "entities": [
         "ps:PracticeNote",
         "ps:EvidenceItem"
       ],
-      "priority": 4
+      "priority": 4,
+      "notes": "Live Stage 0 check (2026-12-21): scripts/robots.mjs fails closed (robotsPermits()=false, ERR_HTTP2_STREAM_ERROR) on both https://pharmactuel.com/ and https://www.pharmactuel.com/. Demoted out of active cps-pediatrics; never scraped or bypassed."
+    },
+    {
+      "id": "optilab-chum-requisitions",
+      "name": "OPTiLAB Montréal-CHUM — Formulaires officiels de demande d'analyses de laboratoire",
+      "authority": "CHUM / OPTiLAB Montréal-CHUM",
+      "homepage": "https://www.chumontreal.qc.ca/repertoire/laboratoires",
+      "allowedHosts": [
+        "www.chumontreal.qc.ca"
+      ],
+      "licence": {
+        "name": "CHUM OPTiLAB Official Requisition Reference — Attribution",
+        "spdxOrTag": "QC-Public-Hospital-Attribution",
+        "url": null
+      },
+      "rightsStatus": "attribution",
+      "accessMethod": "manual-drop",
+      "status": "manual-drop",
+      "robotsCheckedAt": "2026-12-16",
+      "robotsPolicy": "manual-only",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:LabRequisitionCatalog",
+        "ps:LabRequisitionForm",
+        "ps:LabRequisitionTest",
+        "ps:LabFollowUpPanel"
+      ],
+      "priority": 1,
+      "notes": "Operator-supplied official CHUM-106620 (V13 Printo 26735) and CHUM-251350 (V7 Printo 27413) PDFs ingested strictly offline with bilingual pharmacist follow-up metadata."
+    },
+    {
+      "id": "health-canada-lnhpd-and-phytosterols",
+      "name": "Santé Canada — Phytostérols (évaluations alimentaires) et BDPSNH/LNHPD (Cardiosmile NPN 80118222)",
+      "authority": "Health Canada (Food Directorate & LNHPD)",
+      "homepage": "https://www.canada.ca/en/health-canada/services/food-nutrition/food-labelling/health-claims/assessments/plant-sterols-phytosterols-foods-nutrition-health-claims-food-labelling.html",
+      "allowedHosts": [
+        "www.canada.ca",
+        "health-products.canada.ca"
+      ],
+      "licence": {
+        "name": "Open Government Licence - Canada",
+        "spdxOrTag": "OGL-Canada-2.0",
+        "url": "https://open.canada.ca/en/open-government-licence-canada"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "api",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:ClinicalEvidenceItem",
+        "ps:DosageFormSafetyCatalog",
+        "ps:TopicalSteroidPotencyCatalog"
+      ],
+      "priority": 2,
+      "notes": "Health Canada Food Directorate cholesterol health claim and novel-food safety assessments alongside LNHPD API product licence NPN 80118222."
+    },
+    {
+      "id": "cardiosmile-scientific-references",
+      "name": "Cardiosmile (Mantra Pharma Inc.) — Bibliographie (piste de découverte uniquement)",
+      "authority": "Mantra Pharma Inc. (Discovery-Lead Bibliography Only)",
+      "homepage": "https://www.cardiosmile.ca/fr/references-scientifiques/",
+      "allowedHosts": [
+        "www.cardiosmile.ca"
+      ],
+      "licence": {
+        "name": "Manufacturer Bibliography — Discovery-Lead Only (Not Active Evidence Authority)",
+        "spdxOrTag": "Manufacturer-Bibliography-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "manual-drop",
+      "status": "manual-drop",
+      "robotsCheckedAt": "2026-12-18",
+      "robotsPolicy": "manual-only",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:ClinicalEvidenceItem"
+      ],
+      "priority": 4,
+      "notes": "Discovery-lead bibliography ONLY — demoted from active primary clinical evidence authority. Never cite in ClinicalEvidenceItem.citations[] or provenance.sourceUrls; trace all clinical claims directly to PubMed/Europe PMC, Crossref, Health Canada Food Directorate, or LNHPD NPN 80118222."
+    },
+    {
+      "id": "diabetes-canada-cpg",
+      "name": "Diabetes Canada — Clinical Practice Guidelines & Healthcare Provider Tools",
+      "authority": "Diabetes Canada",
+      "homepage": "https://www.diabetes.ca/for-professionals/full-guidelines",
+      "allowedHosts": [
+        "guidelines.diabetes.ca",
+        "www.diabetes.ca"
+      ],
+      "licence": {
+        "name": "Diabetes Canada Clinical Practice Guidelines — Cite-Only Provenance",
+        "spdxOrTag": "Diabetes-Canada-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "pdf",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry",
+        "ps:RenalHepaticDosingCatalog",
+        "ps:RenalHepaticDosingRule",
+        "ps:SickDayRule"
+      ],
+      "priority": 2,
+      "notes": "Official October 2025 Prescription for Cardiorenal Protection PDF tool and Diabetes Canada CPG chapter records ingested clean-room with verbatim primary citations. Note: https://guidelines.diabetes.ca/ HTTP 301-redirects to canonical https://www.diabetes.ca/for-professionals/full-guidelines."
+    },
+    {
+      "id": "fda-drug-interactions-tables",
+      "name": "FDA Drug Development and Drug Interactions Tables (CYP & Transporters)",
+      "authority": "U.S. Food and Drug Administration (FDA)",
+      "homepage": "https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers",
+      "allowedHosts": [
+        "www.fda.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain (17 U.S.C. § 105)",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.usa.gov/government-copyright"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-22",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:InteractionPair",
+        "ps:DrugReference"
+      ],
+      "priority": 1,
+      "notes": "FDA tables of CYP enzymes and transporter substrates, inhibitors, and inducers. Verified robotsPermits() ALLOW on 2026-12-22. Live robots.txt specifies Crawl-Delay: 30 under User-agent: * and disallows /search/, /core/, /profiles/, /node/, /file/, /taxonomy/, /admin/, /user/*; prefer api.fda.gov."
+    },
+    {
+      "id": "health-canada-safety-reviews",
+      "name": "Health Canada Summary Safety Reviews & MedEffect Advisories",
+      "authority": "Health Canada — MedEffect / Drug and Health Product Portal",
+      "homepage": "https://www.canada.ca/en/health-canada/services/drugs-health-products/medeffect-canada/safety-reviews.html",
+      "allowedHosts": [
+        "www.canada.ca",
+        "dhpp.hpfb-dgpsa.ca"
+      ],
+      "licence": {
+        "name": "Open Government Licence - Canada",
+        "spdxOrTag": "OGL-Canada-2.0",
+        "url": "https://open.canada.ca/en/open-government-licence-canada"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:InteractionPair",
+        "ps:SafetyAlert",
+        "ps:LactationPregnancyCatalog",
+        "ps:LactationPregnancyProfile",
+        "ps:PediatricDosingCatalog",
+        "ps:PediatricDosingRule",
+        "ps:RenalHepaticDosingCatalog",
+        "ps:RenalHepaticDosingRule",
+        "ps:SickDayRule"
+      ],
+      "priority": 1,
+      "notes": "Official Health Canada Summary Safety Reviews and MedEffect advisories (e.g., domperidone QT/dose limit and Sept 2023 psychiatric withdrawal, Paxlovid renal, citalopram/escitalopram QT, cannabis/CBD interactions). Verified robotsPermits() ALLOW on 2026-12-22 (dhpp.hpfb-dgpsa.ca crawl-delay: 10, /search/ disallowed). Note 2026-12-23: dhpp.hpfb-dgpsa.ca timed out transiently; fail closed and fall back to www.canada.ca / health-products.canada.ca / api.fda.gov when unreachable."
+    },
+    {
+      "id": "kdigo-guidelines",
+      "name": "KDIGO — Kidney Disease: Improving Global Outcomes Clinical Practice Guidelines",
+      "authority": "Kidney Disease: Improving Global Outcomes (KDIGO)",
+      "homepage": "https://kdigo.org/guidelines/",
+      "allowedHosts": [
+        "kdigo.org"
+      ],
+      "licence": {
+        "name": "KDIGO Clinical Practice Guidelines — Cite-Only Provenance",
+        "spdxOrTag": "KDIGO-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:RenalHepaticDosingCatalog",
+        "ps:RenalHepaticDosingRule",
+        "ps:SickDayRule"
+      ],
+      "priority": 2,
+      "notes": "Apex https://kdigo.org/ ONLY (robots.txt HTTP 200, Disallow: /wp-admin/; www.kdigo.org returns HTTP 404 and is excluded). Raw structured clinical thresholds only — zero verbatim quotes."
+    },
+    {
+      "id": "nih-nhlbi",
+      "name": "NIH National Heart, Lung, and Blood Institute (NHLBI)",
+      "authority": "U.S. National Heart, Lung, and Blood Institute (NIH)",
+      "homepage": "https://www.nhlbi.nih.gov/health",
+      "allowedHosts": [
+        "www.nhlbi.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.nhlbi.nih.gov/about/policies"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-22",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:EvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.nhlbi.nih.gov ONLY (apex nhlbi.nih.gov 301-fails closed). Disallows /search/ and /research/clinical-trials?*. Public-domain clinical overviews eligible for verbatim sourceQuote <= 240 chars."
+    },
+    {
+      "id": "nih-ninds",
+      "name": "NIH National Institute of Neurological Disorders and Stroke (NINDS)",
+      "authority": "U.S. National Institute of Neurological Disorders and Stroke (NIH)",
+      "homepage": "https://www.ninds.nih.gov/health-information",
+      "allowedHosts": [
+        "www.ninds.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.ninds.nih.gov/about-ninds/policies-notices"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:EvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.ninds.nih.gov ONLY (apex ninds.nih.gov 301-fails closed). Always use scripts/official-http.mjs USER_AGENT (ELB returns HTTP 403 to bare UAs; zero WAF bypass). Disallows /search/. Eligible for verbatim sourceQuote <= 240 chars."
+    },
+    {
+      "id": "cdc-heart-stroke",
+      "name": "CDC Heart Disease, Stroke, High Blood Pressure & Cholesterol",
+      "authority": "U.S. Centers for Disease Control and Prevention",
+      "homepage": "https://www.cdc.gov/heart-disease/",
+      "allowedHosts": [
+        "www.cdc.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.cdc.gov/other/agencymaterials.html"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-22",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:EvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Scoped strictly to /heart-disease/, /stroke/, /high-blood-pressure/, and /cholesterol/ paths ONLY; /travel/ remains disallowed and isolated under cdc-travelers-health. Eligible for verbatim sourceQuote <= 240 chars."
+    },
+    {
+      "id": "hypertension-canada",
+      "name": "Hypertension Canada — Clinical Practice Guidelines",
+      "authority": "Hypertension Canada",
+      "homepage": "https://hypertension.ca/guidelines/",
+      "allowedHosts": [
+        "hypertension.ca",
+        "www.hypertension.ca"
+      ],
+      "licence": {
+        "name": "Hypertension Canada Clinical Practice Guidelines — Cite-Only Provenance",
+        "spdxOrTag": "Hypertension-Canada-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-22",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:EvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Exclude guidelines.hypertension.ca (HTTP 302 redirect). Raw structured clinical facts only; zero verbatim quotes."
+    },
+    {
+      "id": "sqha-hypertension-quebec",
+      "name": "Société québécoise d'hypertension artérielle (SQHA)",
+      "authority": "Société québécoise d'hypertension artérielle (SQHA)",
+      "homepage": "https://www.hypertension.qc.ca/",
+      "allowedHosts": [
+        "www.hypertension.qc.ca"
+      ],
+      "licence": {
+        "name": "SQHA Clinical Reference — Cite-Only Provenance",
+        "spdxOrTag": "SQHA-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-22",
+      "robotsPolicy": "no-robots-404",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:EvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.hypertension.qc.ca ONLY (apex hypertension.qc.ca 301-fails closed; robots.txt returns HTTP 404). Raw structured Quebec clinical facts only; zero verbatim quotes."
+    },
+    {
+      "id": "thrombosis-canada",
+      "name": "Thrombosis Canada — Clinical Guides & Practice Tools",
+      "authority": "Thrombosis Canada",
+      "homepage": "https://thrombosiscanada.ca/hcp/practice/clinical_guides",
+      "allowedHosts": [
+        "thrombosiscanada.ca",
+        "www.thrombosiscanada.ca"
+      ],
+      "licence": {
+        "name": "Thrombosis Canada Clinical Guides — Cite-Only Provenance",
+        "spdxOrTag": "Thrombosis-Canada-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-22",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:DrugReference",
+        "ps:ClinicalEvidenceItem",
+        "ps:EvidenceItem",
+        "ps:InteractionPair",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Respect Disallow: /wp-uploads/, /wp-content/, /tc-wp-decommissioned-content/. Raw structured clinical facts only; zero verbatim quotes."
+    },
+    {
+      "id": "heart-and-stroke-csbpr",
+      "name": "Heart & Stroke Foundation of Canada / Canadian Stroke Best Practice Recommendations (CSBPR)",
+      "authority": "Heart & Stroke Foundation of Canada",
+      "homepage": "https://www.strokebestpractices.ca/",
+      "allowedHosts": [
+        "www.heartandstroke.ca",
+        "www.strokebestpractices.ca"
+      ],
+      "licence": {
+        "name": "Heart & Stroke / CSBPR Clinical Guidance — Cite-Only Provenance",
+        "spdxOrTag": "Heart-Stroke-CSBPR-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-22",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:EvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.heartandstroke.ca and www.strokebestpractices.ca ONLY (both apex hosts 301-fail closed). Never fetch /-/media/*/gatedcontent/ or /sitecore*. Raw structured clinical facts only; zero verbatim quotes."
+    },
+    {
+      "id": "ccs-cardiovascular",
+      "name": "Canadian Cardiovascular Society (CCS) — Disabled for Automated Fetch",
+      "authority": "Canadian Cardiovascular Society (CCS)",
+      "homepage": "https://ccs.ca/",
+      "allowedHosts": [
+        "ccs.ca",
+        "www.ccs.ca"
+      ],
+      "licence": {
+        "name": "Canadian Cardiovascular Society — Cite-Only Provenance (Disabled Automated Fetch)",
+        "spdxOrTag": "CCS-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-22",
+      "robotsPolicy": "disallowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:EvidenceItem"
+      ],
+      "priority": 2,
+      "notes": "Live scripts/robots.mjs fails closed (UNABLE_TO_VERIFY_LEAF_SIGNATURE) on both ccs.ca and www.ccs.ca. Never scrape or bypass TLS; cite CCS guidelines strictly via primary Canadian Journal of Cardiology PubMed (pubmed.ncbi.nlm.nih.gov/<pmid>/) or Europe PMC metadata only."
+    },
+    {
+      "id": "nih-nimh",
+      "name": "NIH National Institute of Mental Health (NIMH)",
+      "authority": "U.S. National Institute of Mental Health (NIH)",
+      "homepage": "https://www.nimh.nih.gov/health",
+      "allowedHosts": [
+        "www.nimh.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.nimh.nih.gov/site-info/policies"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:EvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.nimh.nih.gov ONLY (apex nimh.nih.gov 301-fails closed). Eligible for verbatim sourceQuote <= 240 chars. Disallows /search/, /search?, /core/, /profiles/, /admin/, /user/*."
+    },
+    {
+      "id": "nih-nida",
+      "name": "NIH National Institute on Drug Abuse (NIDA)",
+      "authority": "U.S. National Institute on Drug Abuse (NIH)",
+      "homepage": "https://nida.nih.gov/",
+      "allowedHosts": [
+        "nida.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://nida.nih.gov/about-nida/web-policies"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:DrugReference",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical apex nida.nih.gov ONLY (www.nida.nih.gov 301-fails closed). Eligible for verbatim sourceQuote <= 240 chars. Disallows /search/, /hidden/, /core/, /admin/."
+    },
+    {
+      "id": "nih-niaaa",
+      "name": "NIH National Institute on Alcohol Abuse and Alcoholism (NIAAA)",
+      "authority": "U.S. National Institute on Alcohol Abuse and Alcoholism (NIH)",
+      "homepage": "https://www.niaaa.nih.gov/",
+      "allowedHosts": [
+        "www.niaaa.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.niaaa.nih.gov/website-policies"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.niaaa.nih.gov ONLY (apex niaaa.nih.gov 301-fails closed). Honor Content-Signal: search=yes,ai-train=no,use=reference (non-training reference indexing & attribution only). Eligible for verbatim sourceQuote <= 240 chars."
+    },
+    {
+      "id": "cdc-mental-health-overdose",
+      "name": "U.S. CDC Mental Health & Overdose Prevention",
+      "authority": "U.S. Centers for Disease Control and Prevention (CDC)",
+      "homepage": "https://www.cdc.gov/mental-health/",
+      "allowedHosts": [
+        "www.cdc.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.cdc.gov/other/agencymaterials.html"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Scoped strictly to www.cdc.gov/mental-health/ and /overdose-prevention/ ONLY. Never fetch /travel/ (confirmed Disallow: /travel/ and isolated under cdc-travelers-health). Eligible for verbatim sourceQuote <= 240 chars."
+    },
+    {
+      "id": "canmat-guidelines",
+      "name": "Canadian Network for Mood and Anxiety Treatments (CANMAT)",
+      "authority": "Canadian Network for Mood and Anxiety Treatments (CANMAT)",
+      "homepage": "https://www.canmat.org/",
+      "allowedHosts": [
+        "www.canmat.org"
+      ],
+      "licence": {
+        "name": "CANMAT — Cite-Only Provenance",
+        "spdxOrTag": "CANMAT-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:DrugReference",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 1,
+      "notes": "Canonical www.canmat.org ONLY (apex canmat.org 301-fails closed). Raw structured clinical facts only; ZERO verbatim quotes."
+    },
+    {
+      "id": "caddra-adhd",
+      "name": "Canadian ADHD Resource Alliance (CADDRA)",
+      "authority": "Canadian ADHD Resource Alliance (CADDRA)",
+      "homepage": "https://www.caddra.ca/",
+      "allowedHosts": [
+        "www.caddra.ca",
+        "caddra.ca"
+      ],
+      "licence": {
+        "name": "CADDRA — Cite-Only Provenance",
+        "spdxOrTag": "CADDRA-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:DrugReference",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 1,
+      "notes": "Prefer canonical www.caddra.ca. Never fetch the 3 disallowed SNAP-IV instruction PDFs. Raw structured clinical facts only; ZERO verbatim quotes."
+    },
+    {
+      "id": "chs-headache",
+      "name": "Canadian Headache Society (CHS)",
+      "authority": "Canadian Headache Society (CHS)",
+      "homepage": "https://www.headachesociety.ca/",
+      "allowedHosts": [
+        "www.headachesociety.ca"
+      ],
+      "licence": {
+        "name": "Canadian Headache Society — Cite-Only Provenance",
+        "spdxOrTag": "CHS-Headache-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:DrugReference",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 1,
+      "notes": "Canonical www.headachesociety.ca ONLY (apex 301-fails closed). Never fetch *?lightbox=. Raw structured clinical facts only; ZERO verbatim quotes."
+    },
+    {
+      "id": "crism-icras",
+      "name": "Canadian Research Initiative in Substance Matters (CRISM / ICRAS)",
+      "authority": "Canadian Research Initiative in Substance Matters (CRISM)",
+      "homepage": "https://crism.ca/",
+      "allowedHosts": [
+        "crism.ca"
+      ],
+      "licence": {
+        "name": "CRISM — Cite-Only Provenance",
+        "spdxOrTag": "CRISM-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:DrugReference",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 1,
+      "notes": "Canonical apex crism.ca ONLY (www.crism.ca 301-fails closed). Raw structured clinical facts only; ZERO verbatim quotes."
+    },
+    {
+      "id": "camh-clinical",
+      "name": "Centre for Addiction and Mental Health (CAMH)",
+      "authority": "Centre for Addiction and Mental Health (CAMH)",
+      "homepage": "https://www.camh.ca/",
+      "allowedHosts": [
+        "www.camh.ca",
+        "camh.ca"
+      ],
+      "licence": {
+        "name": "CAMH — Cite-Only Provenance",
+        "spdxOrTag": "CAMH-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "no-robots-404",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Prefer canonical www.camh.ca. /robots.txt returns HTTP 404 (no-robots-404). Raw structured clinical facts only; ZERO verbatim quotes."
+    },
+    {
+      "id": "justice-canada-federal-laws",
+      "name": "Justice Canada — Federal Controlled-Substance Statutes (Manual Drop)",
+      "authority": "Department of Justice Canada",
+      "homepage": "https://laws-lois.justice.gc.ca/",
+      "allowedHosts": [
+        "laws-lois.justice.gc.ca"
+      ],
+      "licence": {
+        "name": "Reproduction of Federal Law Order (SI/97-5)",
+        "spdxOrTag": "Canada-Federal-Law-Order",
+        "url": null
+      },
+      "rightsStatus": "attribution",
+      "accessMethod": "manual-drop",
+      "status": "manual-drop",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "waf-challenge",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:DrugReference",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "HIGH WAF BLOCKER (2026-12-23): Cloudflare HTTP 403 (cf-mitigated: challenge) on enactment HTML/XML pages. Zero automated fetches, zero WAF bypass. Cite canonical CDSA/NCR/BOTSR URLs statically and use live-cleared www.canada.ca Health Canada CDSA pages."
+    },
+    {
+      "id": "samhsa-gov",
+      "name": "U.S. SAMHSA — Disabled for Automated Fetch (AWS WAF)",
+      "authority": "U.S. Substance Abuse and Mental Health Services Administration",
+      "homepage": "https://www.samhsa.gov/",
+      "allowedHosts": [
+        "www.samhsa.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": null
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "waf-challenge",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 3,
+      "notes": "HIGH WAF BLOCKER (2026-12-23): AWS ELB HTTP 202 (x-amzn-waf-action: challenge) on content pages. Zero automated fetches, zero WAF bypass; use www.nimh.nih.gov, nida.nih.gov, www.niaaa.nih.gov, www.ninds.nih.gov, www.cdc.gov, and www.canada.ca instead."
+    },
+    {
+      "id": "cpa-psychiatry",
+      "name": "Canadian Psychiatric Association (CPA) — Disabled for Automated Fetch",
+      "authority": "Canadian Psychiatric Association (CPA)",
+      "homepage": "https://cpa-apc.org/",
+      "allowedHosts": [
+        "cpa-apc.org",
+        "www.cpa-apc.org"
+      ],
+      "licence": {
+        "name": "Canadian Psychiatric Association — Cite-Only Provenance (Disabled Automated Fetch)",
+        "spdxOrTag": "CPA-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "disallowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem"
+      ],
+      "priority": 2,
+      "notes": "HIGH TLS BLOCKER (2026-12-23): UNABLE_TO_VERIFY_LEAF_SIGNATURE on both cpa-apc.org and www.cpa-apc.org. Never scrape or bypass TLS; cite CPA position statements strictly via primary Canadian Journal of Psychiatry PubMed (pubmed.ncbi.nlm.nih.gov/<pmid>/) or Europe PMC metadata only."
+    },
+    {
+      "id": "nih-niddk",
+      "name": "NIH National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK)",
+      "authority": "U.S. National Institute of Diabetes and Digestive and Kidney Diseases (NIH)",
+      "homepage": "https://www.niddk.nih.gov/health-information",
+      "allowedHosts": [
+        "www.niddk.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.niddk.nih.gov/about-niddk/policies"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.niddk.nih.gov ONLY (apex niddk.nih.gov 301-fails closed). Mandatory Crawl-delay: 10 (>= 10 s). Disallows /system and /_internal. Eligible for verbatim sourceQuote <= 240 chars."
+    },
+    {
+      "id": "nih-nei",
+      "name": "NIH National Eye Institute (NEI)",
+      "authority": "U.S. National Eye Institute (NIH)",
+      "homepage": "https://www.nei.nih.gov/learn-about-eye-health",
+      "allowedHosts": [
+        "www.nei.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.nei.nih.gov/about/policies"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.nei.nih.gov ONLY (apex nei.nih.gov 301-fails closed). Eligible for verbatim sourceQuote <= 240 chars."
+    },
+    {
+      "id": "nih-nia",
+      "name": "NIH National Institute on Aging (NIA)",
+      "authority": "U.S. National Institute on Aging (NIH)",
+      "homepage": "https://www.nia.nih.gov/health",
+      "allowedHosts": [
+        "www.nia.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.nia.nih.gov/about/policies"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.nia.nih.gov ONLY (apex nia.nih.gov 301-fails closed). Polite pacing >= 2 s. Eligible for verbatim sourceQuote <= 240 chars."
+    },
+    {
+      "id": "nih-nidcd",
+      "name": "NIH National Institute on Deafness and Other Communication Disorders (NIDCD)",
+      "authority": "U.S. National Institute on Deafness and Other Communication Disorders (NIH)",
+      "homepage": "https://www.nidcd.nih.gov/health",
+      "allowedHosts": [
+        "www.nidcd.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.nidcd.nih.gov/about/policies"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.nidcd.nih.gov ONLY (apex nidcd.nih.gov fails DNS). Eligible for verbatim sourceQuote <= 240 chars."
+    },
+    {
+      "id": "nlm-medlineplus-topics",
+      "name": "NLM MedlinePlus Health Topics (Top-Level NLM Summaries Only)",
+      "authority": "U.S. National Library of Medicine (NIH)",
+      "homepage": "https://medlineplus.gov/healthtopics.html",
+      "allowedHosts": [
+        "medlineplus.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain (NLM Health Topics Only)",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://medlineplus.gov/about/using/usingcontent/"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "STRICT SUBPATH RULE: NLM-authored top-level Health Topics /<topic>.html ONLY (>= 2 s pacing). STRICTLY FORBIDDEN: /ency/ (A.D.A.M.), /druginfo/meds/ (ASHP), /druginfo/natural/ (NatMed), /URLchecker/, /usp/, /cgi/, /logs/, /feeds/, /xml/."
+    },
+    {
+      "id": "cdc-chronic-diseases",
+      "name": "CDC Chronic Diseases, Arthritis, Kidney, Diabetes, Vision & Parasitic Subpaths",
+      "authority": "U.S. Centers for Disease Control and Prevention",
+      "homepage": "https://www.cdc.gov/chronic-disease/",
+      "allowedHosts": [
+        "www.cdc.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": "https://www.cdc.gov/other/agencymaterials.html"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Scoped strictly to /chronic-disease/, /arthritis/, /epilepsy/, /kidney-disease/, /diabetes/, /vision-health/, /scabies/, /ringworm/, and /pinworm/about/index.html ONLY. /travel/ remains blocked; never fetch bare /pinworm/. Eligible for verbatim sourceQuote <= 240 chars."
+    },
+    {
+      "id": "osteoporosis-canada",
+      "name": "Osteoporosis Canada — Clinical Practice Guidelines",
+      "authority": "Osteoporosis Canada",
+      "homepage": "https://osteoporosis.ca/",
+      "allowedHosts": [
+        "osteoporosis.ca"
+      ],
+      "licence": {
+        "name": "Osteoporosis Canada — Cite-Only Provenance",
+        "spdxOrTag": "Osteoporosis-Canada-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:DrugReference",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical apex osteoporosis.ca ONLY (www.osteoporosis.ca 301-fails closed). Crawl-delay: 3 (>= 3 s). Avoid /search/, /?s=. Zero verbatim quotes."
+    },
+    {
+      "id": "cag-gastroenterology",
+      "name": "Canadian Association of Gastroenterology (CAG)",
+      "authority": "Canadian Association of Gastroenterology (CAG)",
+      "homepage": "https://www.cag-acg.org/",
+      "allowedHosts": [
+        "www.cag-acg.org"
+      ],
+      "licence": {
+        "name": "CAG — Cite-Only Provenance",
+        "spdxOrTag": "CAG-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.cag-acg.org ONLY (apex 301-fails closed). Crawl-delay: 10 (>= 10 s). Avoid /cgi-bin/. Zero verbatim quotes."
+    },
+    {
+      "id": "cua-urology",
+      "name": "Canadian Urological Association (CUA)",
+      "authority": "Canadian Urological Association (CUA)",
+      "homepage": "https://www.cua.org/",
+      "allowedHosts": [
+        "www.cua.org",
+        "cua.org"
+      ],
+      "licence": {
+        "name": "CUA — Cite-Only Provenance",
+        "spdxOrTag": "CUA-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Prefer canonical www.cua.org. Raw structured clinical facts only; zero verbatim quotes."
+    },
+    {
+      "id": "cda-dermatology",
+      "name": "Canadian Dermatology Association (CDA)",
+      "authority": "Canadian Dermatology Association (CDA)",
+      "homepage": "https://dermatology.ca/",
+      "allowedHosts": [
+        "dermatology.ca"
+      ],
+      "licence": {
+        "name": "CDA — Cite-Only Provenance",
+        "spdxOrTag": "CDA-Dermatology-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical apex dermatology.ca ONLY (www.dermatology.ca 301-fails closed). Zero verbatim quotes."
+    },
+    {
+      "id": "csaci-allergy",
+      "name": "Canadian Society of Allergy and Clinical Immunology (CSACI)",
+      "authority": "Canadian Society of Allergy and Clinical Immunology (CSACI)",
+      "homepage": "https://www.csaci.ca/",
+      "allowedHosts": [
+        "www.csaci.ca"
+      ],
+      "licence": {
+        "name": "CSACI — Cite-Only Provenance",
+        "spdxOrTag": "CSACI-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.csaci.ca ONLY. Raw structured clinical facts only; zero verbatim quotes."
+    },
+    {
+      "id": "cos-ophthalmology",
+      "name": "Canadian Ophthalmological Society (COS / SCO)",
+      "authority": "Canadian Ophthalmological Society (COS)",
+      "homepage": "https://www.cos-sco.ca/",
+      "allowedHosts": [
+        "www.cos-sco.ca"
+      ],
+      "licence": {
+        "name": "COS — Cite-Only Provenance",
+        "spdxOrTag": "COS-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.cos-sco.ca ONLY (apex 301-fails closed). Zero verbatim quotes."
+    },
+    {
+      "id": "sogc-gynaecology",
+      "name": "Society of Obstetricians and Gynaecologists of Canada (SOGC)",
+      "authority": "Society of Obstetricians and Gynaecologists of Canada (SOGC)",
+      "homepage": "https://sogc.org/",
+      "allowedHosts": [
+        "sogc.org",
+        "www.sogc.org"
+      ],
+      "licence": {
+        "name": "SOGC — Cite-Only Provenance",
+        "spdxOrTag": "SOGC-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Prefer apex sogc.org. Never follow or scrape paywalled JOGC or commercial publisher hosts. Zero verbatim quotes."
+    },
+    {
+      "id": "clae-epilepsy",
+      "name": "Canadian League Against Epilepsy (CLAE)",
+      "authority": "Canadian League Against Epilepsy (CLAE)",
+      "homepage": "https://claegroup.org/",
+      "allowedHosts": [
+        "claegroup.org"
+      ],
+      "licence": {
+        "name": "CLAE — Cite-Only Provenance",
+        "spdxOrTag": "CLAE-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Official apex claegroup.org ONLY (NEVER parked clae.org or TLS-mismatched www.claegroup.org or HTTP 403 www.ilae.org). Avoid /Content/Members/. Zero verbatim quotes."
+    },
+    {
+      "id": "parkinson-canada",
+      "name": "Parkinson Canada",
+      "authority": "Parkinson Canada",
+      "homepage": "https://www.parkinson.ca/",
+      "allowedHosts": [
+        "www.parkinson.ca"
+      ],
+      "licence": {
+        "name": "Parkinson Canada — Cite-Only Provenance",
+        "spdxOrTag": "Parkinson-Canada-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical www.parkinson.ca ONLY (apex 301-fails closed). Zero verbatim quotes."
+    },
+    {
+      "id": "alzheimer-canada",
+      "name": "Alzheimer Society of Canada",
+      "authority": "Alzheimer Society of Canada",
+      "homepage": "https://alzheimer.ca/",
+      "allowedHosts": [
+        "alzheimer.ca"
+      ],
+      "licence": {
+        "name": "Alzheimer Society of Canada — Cite-Only Provenance",
+        "spdxOrTag": "Alzheimer-Canada-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "no-robots-404",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Canonical apex alzheimer.ca (/robots.txt returns HTTP 404). Raw structured clinical facts only; zero verbatim quotes."
+    },
+    {
+      "id": "mcmaster-national-pain-centre",
+      "name": "McMaster University — Michael G. DeGroote National Pain Centre",
+      "authority": "McMaster University National Pain Centre",
+      "homepage": "https://npc.healthsci.mcmaster.ca/",
+      "allowedHosts": [
+        "npc.healthsci.mcmaster.ca"
+      ],
+      "licence": {
+        "name": "McMaster National Pain Centre — Cite-Only Provenance",
+        "spdxOrTag": "McMaster-NPC-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "no-robots-404",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ClinicalEvidenceItem",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 2,
+      "notes": "Migrated canonical host npc.healthsci.mcmaster.ca ONLY (exclude legacy nationalpaincentre.mcmaster.ca HTTP 302 redirect; /robots.txt HTTP 404). Zero verbatim quotes."
+    },
+    {
+      "id": "nih-ods",
+      "name": "NIH Office of Dietary Supplements (ODS) — Disabled (Cloudflare WAF)",
+      "authority": "U.S. National Institutes of Health — ODS",
+      "homepage": "https://ods.od.nih.gov/",
+      "allowedHosts": [
+        "ods.od.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": null
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "waf-challenge",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 3,
+      "notes": "HIGH WAF BLOCKER (2026-12-23): Cloudflare HTTP 403 (cf-mitigated: challenge) on /robots.txt. Zero automated fetches, zero WAF bypass. Use Health Canada LNHPD, openFDA, www.niddk.nih.gov, and medlineplus.gov Health Topics."
+    },
+    {
+      "id": "nih-niaid",
+      "name": "NIH National Institute of Allergy and Infectious Diseases (NIAID) — Disabled (TLS)",
+      "authority": "U.S. National Institute of Allergy and Infectious Diseases (NIH)",
+      "homepage": "https://www.niaid.nih.gov/",
+      "allowedHosts": [
+        "www.niaid.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": null
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "disallowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 3,
+      "notes": "HIGH TLS BLOCKER (2026-12-23): UNABLE_TO_VERIFY_LEAF_SIGNATURE on www.niaid.nih.gov (apex ENOTFOUND). Zero automated fetches, zero TLS bypass."
+    },
+    {
+      "id": "nih-niams",
+      "name": "NIH National Institute of Arthritis and Musculoskeletal and Skin Diseases (NIAMS) — Disabled",
+      "authority": "U.S. National Institute of Arthritis and Musculoskeletal and Skin Diseases (NIH)",
+      "homepage": "https://www.niams.nih.gov/",
+      "allowedHosts": [
+        "www.niams.nih.gov"
+      ],
+      "licence": {
+        "name": "U.S. Government Public Domain",
+        "spdxOrTag": "US-Gov-Public-Domain",
+        "url": null
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "disallowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 3,
+      "notes": "HIGH REDIRECT BLOCKER (2026-12-23): HTTP 301 to www.nih.gov/niams fails closed on robotsPermits(). Zero automated fetches; use www.cdc.gov/arthritis/, openFDA, Health Canada DPD, medlineplus.gov Health Topics, and osteoporosis.ca."
+    },
+    {
+      "id": "food-allergy-canada",
+      "name": "Food Allergy Canada — Disabled (Cloudflare WAF)",
+      "authority": "Food Allergy Canada",
+      "homepage": "https://foodallergycanada.ca/",
+      "allowedHosts": [
+        "foodallergycanada.ca",
+        "www.foodallergycanada.ca"
+      ],
+      "licence": {
+        "name": "Food Allergy Canada — Cite-Only Provenance (Disabled Automated Fetch)",
+        "spdxOrTag": "Food-Allergy-Canada-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "waf-challenge",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalCondition",
+        "ps:ReferenceCatalogEntry"
+      ],
+      "priority": 3,
+      "notes": "HIGH WAF BLOCKER (2026-12-23): Cloudflare HTTP 403 (cf-mitigated: challenge) on both apex and www. Zero automated fetches, zero WAF bypass; use www.csaci.ca, openFDA, Health Canada DPD, and medlineplus.gov/anaphylaxis.html."
+    },
+    {
+      "id": "health-canada-controlled-substances",
+      "name": "Health Canada — Controlled Substances, CSR (SOR/2025-242), s. 56(1) Exemptions & OCS",
+      "authority": "Health Canada / Santé Canada",
+      "homepage": "https://www.canada.ca/en/health-canada/services/health-concerns/controlled-substances-precursor-chemicals/controlled-substances.html",
+      "allowedHosts": [
+        "www.canada.ca"
+      ],
+      "licence": {
+        "name": "Open Government Licence - Canada",
+        "spdxOrTag": "OGL-Canada-2.0",
+        "url": "https://open.canada.ca/en/open-government-licence-canada"
+      },
+      "rightsStatus": "open",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 720,
+      "entities": [
+        "ps:Guideline",
+        "ps:ClinicalProtocol",
+        "ps:DosageFormSafetyCatalog",
+        "ps:OpenedProductStabilityCatalog"
+      ],
+      "priority": 1,
+      "notes": "Canonical www.canada.ca ONLY (apex canada.ca 302-fails closed). Covers Controlled Substances Regulations (CSR, SOR/2025-242 in force 2026-10-01), s. 56(1) exemptions, and OCS loss-and-theft reporting. Eligible for verified sourceQuote <= 240 chars."
+    },
+    {
+      "id": "ismp-canada",
+      "name": "Institute for Safe Medication Practices Canada (ISMP Canada)",
+      "authority": "ISMP Canada",
+      "homepage": "https://ismpcanada.ca/",
+      "allowedHosts": [
+        "ismpcanada.ca"
+      ],
+      "licence": {
+        "name": "ISMP Canada — Cite-Only Provenance",
+        "spdxOrTag": "ISMP-Canada-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:DosageFormSafetyCatalog",
+        "ps:OpenedProductStabilityCatalog"
+      ],
+      "priority": 2,
+      "notes": "Canonical apex ismpcanada.ca ONLY (exclude TLS-broken ismp-canada.org and 301 www.ismpcanada.ca). Crawl-delay: 10 (>= 10.5 s). Cite-only / lead-only; zero verbatim quotes, zero copied lists or tables."
+    },
+    {
+      "id": "cts-respiratory",
+      "name": "Canadian Thoracic Society (CTS)",
+      "authority": "Canadian Thoracic Society / Société canadienne de thoracologie",
+      "homepage": "https://cts-sct.ca/",
+      "allowedHosts": [
+        "cts-sct.ca"
+      ],
+      "licence": {
+        "name": "Canadian Thoracic Society — Cite-Only Provenance",
+        "spdxOrTag": "CTS-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:InhalerDeviceCatalog",
+        "ps:InhalerDevicePlatform"
+      ],
+      "priority": 2,
+      "notes": "Canonical apex cts-sct.ca. Cite-only provenance; zero verbatim quotes, zero copied CTS inhaler or guideline tables."
+    },
+    {
+      "id": "asthma-canada",
+      "name": "Asthma Canada",
+      "authority": "Asthma Canada",
+      "homepage": "https://asthma.ca/",
+      "allowedHosts": [
+        "asthma.ca"
+      ],
+      "licence": {
+        "name": "Asthma Canada — Cite-Only Provenance",
+        "spdxOrTag": "Asthma-Canada-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:InhalerDeviceCatalog",
+        "ps:InhalerDevicePlatform"
+      ],
+      "priority": 3,
+      "notes": "Canonical apex asthma.ca ONLY (www.asthma.ca 301-fails closed). Cite-only provenance; zero verbatim quotes, zero copied device charts."
+    },
+    {
+      "id": "lung-canada",
+      "name": "Canadian Lung Association",
+      "authority": "Canadian Lung Association / Association pulmonaire du Canada",
+      "homepage": "https://www.lung.ca/",
+      "allowedHosts": [
+        "www.lung.ca"
+      ],
+      "licence": {
+        "name": "Canadian Lung Association — Cite-Only Provenance",
+        "spdxOrTag": "Lung-Canada-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:InhalerDeviceCatalog",
+        "ps:InhalerDevicePlatform"
+      ],
+      "priority": 3,
+      "notes": "Canonical www.lung.ca ONLY (apex lung.ca 301-fails closed). Cite-only provenance; zero verbatim quotes, zero copied device charts."
+    },
+    {
+      "id": "gina-asthma",
+      "name": "Global Initiative for Asthma (GINA)",
+      "authority": "Global Initiative for Asthma (GINA)",
+      "homepage": "https://ginasthma.org/",
+      "allowedHosts": [
+        "ginasthma.org"
+      ],
+      "licence": {
+        "name": "Global Initiative for Asthma (GINA) — Cite-Only Provenance",
+        "spdxOrTag": "GINA-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:InhalerDeviceCatalog",
+        "ps:InhalerDevicePlatform"
+      ],
+      "priority": 2,
+      "notes": "Canonical apex ginasthma.org ONLY (www.ginasthma.org 301-fails closed). Crawl-delay: 10 (>= 10.5 s). Cite-only; zero verbatim quotes, zero copied GINA tables."
+    },
+    {
+      "id": "gold-copd",
+      "name": "Global Initiative for Chronic Obstructive Lung Disease (GOLD)",
+      "authority": "Global Initiative for Chronic Obstructive Lung Disease (GOLD)",
+      "homepage": "https://goldcopd.org/",
+      "allowedHosts": [
+        "goldcopd.org"
+      ],
+      "licence": {
+        "name": "Global Initiative for Chronic Obstructive Lung Disease (GOLD) — Cite-Only Provenance",
+        "spdxOrTag": "GOLD-Cite-Only",
+        "url": null
+      },
+      "rightsStatus": "cite-only",
+      "accessMethod": "html",
+      "status": "active",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "allowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:Guideline",
+        "ps:InhalerDeviceCatalog",
+        "ps:InhalerDevicePlatform"
+      ],
+      "priority": 2,
+      "notes": "Canonical apex goldcopd.org ONLY (www.goldcopd.org 301-fails closed). Cite-only; zero verbatim quotes, zero copied GOLD ABE or pharmacotherapy tables."
+    },
+    {
+      "id": "ismp-us",
+      "name": "ISMP / ECRI (US) — Excluded Proprietary Source (Disabled)",
+      "authority": "ISMP / ECRI",
+      "homepage": "https://www.ismp.org/",
+      "allowedHosts": [
+        "www.ismp.org"
+      ],
+      "licence": {
+        "name": "ISMP/ECRI Proprietary — Excluded (Zero Automated Fetch)",
+        "spdxOrTag": "ISMP-Proprietary-Excluded",
+        "url": null
+      },
+      "rightsStatus": "permission-required",
+      "accessMethod": "html",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-23",
+      "robotsPolicy": "disallowed",
+      "updateCadenceHours": 2160,
+      "entities": [
+        "ps:DosageFormSafetyCatalog"
+      ],
+      "priority": 4,
+      "notes": "HIGH BLOCKER (2026-12-23): www.ismp.org redirects to commercial storefront home.ecri.org and holds proprietary copyright over its Do Not Crush list. Zero automated fetches, zero verbatim quotes, zero copied lists or tables."
     }
   ]
 }

@@ -1,0 +1,455 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "ophtalmologie-orl",
+  "title": {
+    "fr": "Ligne directrice clinique — Ophtalmologie et ORL (glaucome, œil sec, otite externe et limites OPQ OMA)",
+    "en": "Clinical Practice Guideline — Eye & Ear Care (Glaucoma, Dry Eye, Otitis Externa & OPQ AOM Scope)"
+  },
+  "conditionName": {
+    "fr": "Glaucome chronique, sécheresse oculaire, otite externe et limites diagnostiques OPQ de l’OMA",
+    "en": "Chronic glaucoma, dry eye disease, otitis externa, and OPQ otoscopic scope boundaries for AOM"
+  },
+  "clinicalDomains": [
+    "ophtalmologie",
+    "orl",
+    "soins-ambulatoires"
+  ],
+  "relatedProtocolIds": [
+    "pl41-conjonctivite-allergique",
+    "pl67-conjonctivite-bacterienne"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Zéro doublon avec conjonctivites/OMA pédiatrique : glaucome (latanoprost <= 6 sem TA, timolol ophtalmique CI asthme/MPOC/bradycardie + occlusion punctale 1–2 min, brimonidine CI ABSOLUE < 2 ans apnée 911, espacement >= 5 min, lentilles souples 15 min), œil sec (sans conservateur > 4x/j, cyclosporine, lifitégrast), otite externe (Ciprodex/ofloxacine sûrs si tympan perforé vs aminosides ototoxiques, otite externe maligne 911). LIMITES OPQ STRICTES : le pharmacien québécois NE diagnostique PAS l’OMA de novo sans otoscopie et NE diagnostique PAS le glaucome / ne mesure PAS la PIO !",
+    "en": "Zero overlap with conjunctivitis/peds AOM: glaucoma (latanoprost <= 6 wk RT, timolol-ophthalmic asthma/COPD/bradycardia CI + 1–2 min punctal occlusion, brimonidine ABSOLUTE CI < 2 y apnea 911, >= 5 min drop spacing, 15 min soft contact lenses), dry eye (PF > 4x/d, cyclosporine, lifitegrast), otitis externa (Ciprodex/ofloxacin safe w/ perforated TM vs ototoxic aminoglycosides, malignant otitis externa 911). STRICT OPQ SCOPE: Quebec pharmacists do NOT diagnose AOM de novo without otoscopy and do NOT diagnose glaucoma / measure IOP!"
+  },
+  "keywords": [
+    "glaucome",
+    "latanoprost",
+    "xalatan",
+    "timolol",
+    "brimonidine",
+    "dorzolamide",
+    "xiidra",
+    "lifitegrast",
+    "cyclosporine",
+    "otite",
+    "ciprodex",
+    "ofloxacin",
+    "otoscopie",
+    "iop",
+    "pio",
+    "opq"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / Info-Santé 811 — Urgence 911 : perte subite de vision, douleur oculaire sévère + halos + nausées/vomissements (glaucome aigu à angle fermé !), projection chimique (irriguer >= 15–30 min !), traumatisme pénétrant, cellulite orbitaire, mastoïdite, otite externe maligne ou ingestion pédiatrique de brimonidine (< 2 ans apnée).",
+      "en": "911 / Info-Santé 811 — Call 911 immediately: sudden vision loss, acute severe eye pain + halos + nausea/vomiting (acute angle-closure glaucoma!), chemical eye splash (irrigate >= 15–30 min!), penetrating trauma, orbital cellulitis, mastoiditis, malignant otitis externa, or pediatric brimonidine ingestion (< 2 y apnea)."
+    },
+    "infoSanteGuidance": {
+      "fr": "Sans signe d’alarme, orienter vers Info-Santé 811, optométriste/ophtalmologiste ou médecin/IPS pour examen otoscopique.",
+      "en": "Without red flags, direct to Info-Santé 811, optometrist/ophthalmologist, or physician/NP for otoscopic exam."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room bilingual synthesis citing COS (cite-only www.cos-sco.ca), NEI glaucoma & NIDCD ear-infection pages (US-Gov-Public-Domain), CDC vision-health (US-Gov-Public-Domain), Health Canada DPD (OGL-Canada-2.0), openFDA ophthalmic/otic SPLs (US-Gov-Public-Domain), and PMIDs (OHTS 12049574, LiGHT 30862377). Enforces strict OPQ otoscopic/glaucoma scope limits; zero cite-only quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "cos-ophtho",
+      "authority": "Canadian Ophthalmological Society (COS)",
+      "title": "COS Glaucoma & Dry Eye Guidance (cite-only)",
+      "url": "https://www.cos-sco.ca/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "nei-glaucoma",
+      "authority": "NIH / NEI",
+      "title": "Glaucoma Overview (US-Gov-Public-Domain)",
+      "url": "https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/glaucoma",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "nidcd-ear",
+      "authority": "NIH / NIDCD",
+      "title": "Ear Infections (US-Gov-Public-Domain)",
+      "url": "https://www.nidcd.nih.gov/health/ear-infections-children",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "dpd-ciprodex",
+      "authority": "Santé Canada DPD",
+      "title": "DPD – CIPRODEX (DIN 02252716; OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=CIPRODEX&lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "pmid-ohts",
+      "authority": "Arch Ophthalmol",
+      "title": "OHTS Ocular Hypertension Treatment Study (PMID 12049574)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/12049574/",
+      "publishedDate": "2002-06-01"
+    },
+    {
+      "id": "pmid-light",
+      "authority": "Lancet",
+      "title": "LiGHT SLT vs Eye Drops (PMID 30862377)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30862377/",
+      "publishedDate": "2019-03-09"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "opq-scope-eye-ear",
+      "category": "referral-criteria",
+      "title": {
+        "fr": "LIMITES LÉGALES OPQ — Otoscopie (OMA) et diagnostic du glaucome / PIO",
+        "en": "STRICT OPQ SCOPE — Otoscopy (AOM) & Glaucoma / IOP Diagnosis"
+      },
+      "criteria": {
+        "fr": "Le pharmacien québécois NE pose PAS de diagnostic d’OMA de novo sans visualisation otoscopique du tympan, et NE diagnostique PAS le glaucome / NE mesure PAS la pression intraoculaire (PIO / IOP) / NE fait PAS d’examen à la lampe à fente. Conserver l’attente vigilante INESSS/SCP (48–72 h) pour OMA unilatérale légère >= 6 mois ; référer d’urgence si < 6 mois, douleur sévère / fièvre >= 39 °C, otorrhée/perforation ou mastoïdite.",
+        "en": "Quebec pharmacists do NOT establish a de novo AOM diagnosis without otoscopic visualization of the tympanic membrane, and do NOT diagnose glaucoma / measure intraocular pressure (IOP) / perform slit-lamp exams. Preserve INESSS/CPS watchful waiting (48–72 h) for mild unilateral AOM >= 6 mo; refer urgently if < 6 mo, severe pain / fever >= 39 °C, otorrhea/perforation, or mastoiditis."
+      },
+      "clinicalNotes": {
+        "fr": "Note Canada : nétarsudil (Rhopressa) non commercialisé au Canada ; ofloxacine otique générique annulée (OCUFLOX 0,3 % ophtalmique DIN 02143291 commercialisé ; Ciprodex DIN 02252716 = otique actif).",
+        "en": "Canada note: netarsudil (Rhopressa) not marketed in Canada; generic ofloxacin otic cancelled in DPD (OCUFLOX 0.3% ophthalmic DIN 02143291 active; Ciprodex DIN 02252716 = active Canadian otic drop)."
+      },
+      "citationRef": "cos-ophtho"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "eye-ear-targets",
+      "population": {
+        "fr": "Glaucome, œil sec ou otite externe",
+        "en": "Glaucoma, dry eye, or otitis externa"
+      },
+      "parameter": {
+        "fr": "Adhésion, espacement gouttes et occlusion punctale",
+        "en": "Adherence, drop spacing & punctal occlusion"
+      },
+      "targetRange": {
+        "fr": "Gouttes espacées >= 5 min ; lentilles souples retirées 15 min ; occlusion punctale 1–2 min (timolol) ; latanoprost ouvert <= 6 sem TA",
+        "en": "Space drops >= 5 min; remove soft contacts 15 min; punctal occlusion 1–2 min (timolol); opened latanoprost <= 6 wk RT"
+      },
+      "rationale": {
+        "fr": "Optimise la baisse de PIO (OHTS/LiGHT), évite bronchospasme/bradycardie systémiques et prévient la toxicité cornéenne au BAK.",
+        "en": "Optimizes IOP lowering (OHTS/LiGHT), prevents systemic bronchospasm/bradycardia, and avoids BAK corneal toxicity."
+      },
+      "citationRef": "pmid-ohts"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "eye-pga",
+      "drugClass": {
+        "fr": "Analogues des prostaglandines (glaucome 1re ligne)",
+        "en": "Prostaglandin analogs (1st-line glaucoma)"
+      },
+      "medicationInn": "latanoprost",
+      "brandExamplesCanada": [
+        "travoprost",
+        "bimatoprost"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "1 goutte le SOIR (QHS) ; avertir foncement irréversible de l’iris, croissance cils, atrophie périorbitaire. Latanoprost (Xalatan) : non ouvert 2–8 °C, ouvert température ambiante <= 6 semaines ! Espacer >= 5 min d’autres gouttes et retirer lentilles souples 15 min avant conservateur BAK.",
+        "en": "1 drop EVERY EVENING (QHS); counsel irreversible iris darkening, eyelash growth, periorbital fat atrophy. Latanoprost (Xalatan): unopened 2–8 °C, opened room temp <= 6 weeks! Space >= 5 min from other eye drops and remove soft contact lenses 15 min before BAK-preserved drops."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "1 goutte le SOIR (QHS) ; avertir foncement irréversible de l’iris, croissance cils, atrophie périorbitaire. Latanoprost (Xalatan) : non ouvert 2–8 °C, ouvert température ambiante <= 6 semaines ! Espacer >= 5 min d’autres gouttes et retirer lentilles souples 15 min avant conservateur BAK.",
+        "en": "1 drop EVERY EVENING (QHS); counsel irreversible iris darkening, eyelash growth, periorbital fat atrophy. Latanoprost (Xalatan): unopened 2–8 °C, opened room temp <= 6 weeks! Space >= 5 min from other eye drops and remove soft contact lenses 15 min before BAK-preserved drops."
+      },
+      "citationRef": "pmid-ohts"
+    },
+    {
+      "id": "eye-timolol-brim",
+      "drugClass": {
+        "fr": "Bêta-bloquant ophtalmique, brimonidine et IAC",
+        "en": "Ophthalmic beta-blocker, brimonidine & CAIs"
+      },
+      "medicationInn": "timolol-ophthalmic",
+      "brandExamplesCanada": [
+        "brimonidine",
+        "dorzolamide",
+        "brinzolamide"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "TIMOLOL OPHTALMIQUE : absorption systémique -> CI asthme/MPOC, bradycardie/bloc AV, masque hypoglycémie ! OCCLUSION PUNCTALE obligatoire 1–2 min yeux fermés ! BRIMONIDINE : CI ABSOLUE < 2 ans (apnée/coma fatal -> 911 !). Dorzolamide/brinzolamide : allergie sulfamides, goût amer ; agiter brinzolamide.",
+        "en": "TIMOLOL OPHTHALMIC: systemic absorption -> CI asthma/COPD, bradycardia/AV block, masks hypoglycemia! MANDATORY punctal occlusion 1–2 min eyes closed! BRIMONIDINE: ABSOLUTE CI < 2 y (fatal apnea/coma -> 911!). Dorzolamide/brinzolamide: sulfonamide screen, bitter taste; shake brinzolamide."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "TIMOLOL OPHTALMIQUE : absorption systémique -> CI asthme/MPOC, bradycardie/bloc AV, masque hypoglycémie ! OCCLUSION PUNCTALE obligatoire 1–2 min yeux fermés ! BRIMONIDINE : CI ABSOLUE < 2 ans (apnée/coma fatal -> 911 !). Dorzolamide/brinzolamide : allergie sulfamides, goût amer ; agiter brinzolamide.",
+        "en": "TIMOLOL OPHTHALMIC: systemic absorption -> CI asthma/COPD, bradycardia/AV block, masks hypoglycemia! MANDATORY punctal occlusion 1–2 min eyes closed! BRIMONIDINE: ABSOLUTE CI < 2 y (fatal apnea/coma -> 911!). Dorzolamide/brinzolamide: sulfonamide screen, bitter taste; shake brinzolamide."
+      },
+      "citationRef": "nei-glaucoma"
+    },
+    {
+      "id": "eye-dry",
+      "drugClass": {
+        "fr": "Sécheresse oculaire (DEWS II)",
+        "en": "Dry eye disease (DEWS II)"
+      },
+      "medicationInn": "cyclosporine-ophthalmic",
+      "brandExamplesCanada": [
+        "lifitegrast"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Larmes sans conservateur (PF) si > 4x/jour (le BAK lèse la cornée ; MVL sans code RAMQ). Immunomodulateurs Rx : cyclosporine ophtalmique (Restasis 0,05 % / Cequa 0,09 % — délai 3–6 mois, brûlure transitoire) et lifitégrast (Xiidra 5 % BID — dysgueusie). Perfluorohexyloctane (Miebo) pour DGM évaporatif.",
+        "en": "Preservative-free (PF) lubricants if > 4x/day (BAK damages cornea; OTC zero RAMQ billing). Rx immunomodulators: cyclosporine-ophthalmic (Restasis 0.05% / Cequa 0.09% — 3–6 mo onset, transient burning) and lifitegrast (Xiidra 5% BID — dysgeusia). Perfluorohexyloctane (Miebo) for evaporative MGD."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Larmes sans conservateur (PF) si > 4x/jour (le BAK lèse la cornée ; MVL sans code RAMQ). Immunomodulateurs Rx : cyclosporine ophtalmique (Restasis 0,05 % / Cequa 0,09 % — délai 3–6 mois, brûlure transitoire) et lifitégrast (Xiidra 5 % BID — dysgueusie). Perfluorohexyloctane (Miebo) pour DGM évaporatif.",
+        "en": "Preservative-free (PF) lubricants if > 4x/day (BAK damages cornea; OTC zero RAMQ billing). Rx immunomodulators: cyclosporine-ophthalmic (Restasis 0.05% / Cequa 0.09% — 3–6 mo onset, transient burning) and lifitegrast (Xiidra 5% BID — dysgeusia). Perfluorohexyloctane (Miebo) for evaporative MGD."
+      },
+      "citationRef": "cos-ophtho"
+    },
+    {
+      "id": "ear-oe",
+      "drugClass": {
+        "fr": "Otite externe (fluoroquinolone topique)",
+        "en": "Otitis externa (topical fluoroquinolone)"
+      },
+      "medicationInn": "ciprofloxacin-dexamethasone-otic",
+      "brandExamplesCanada": [
+        "ofloxacin-otic"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Ciprodex (DIN 02252716) / ofloxacine otique (É.-U.) sûrs même en cas de tympan perforé ou tubes ! ÉVITER les gouttes aminosides (néomycine/gentamicine/framycétine) si perforation impossible à exclure (ototoxicité !). Tiédir le flacon 1–2 min (vertiges), tirer pavillon haut/arrière (adulte) ou bas/arrière (enfant), rester couché 3–5 min. Otite externe maligne (diabétique/aîné/immunodéprimé, douleur nocturne sévère) -> 911 !",
+        "en": "Ciprodex (DIN 02252716) / ofloxacin otic (US) safe even with perforated TM or tubes! AVOID aminoglycoside drops (neomycin/gentamicin/framycetin) if TM perforation cannot be ruled out (ototoxicity!). Warm bottle 1–2 min (prevents vertigo), pull pinna up/back (adult) or down/back (child), lie on side 3–5 min. Malignant otitis externa (diabetic/elderly/immunocompromised, severe deep night pain) -> 911!"
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Ciprodex (DIN 02252716) / ofloxacine otique (É.-U.) sûrs même en cas de tympan perforé ou tubes ! ÉVITER les gouttes aminosides (néomycine/gentamicine/framycétine) si perforation impossible à exclure (ototoxicité !). Tiédir le flacon 1–2 min (vertiges), tirer pavillon haut/arrière (adulte) ou bas/arrière (enfant), rester couché 3–5 min. Otite externe maligne (diabétique/aîné/immunodéprimé, douleur nocturne sévère) -> 911 !",
+        "en": "Ciprodex (DIN 02252716) / ofloxacin otic (US) safe even with perforated TM or tubes! AVOID aminoglycoside drops (neomycin/gentamicin/framycetin) if TM perforation cannot be ruled out (ototoxicity!). Warm bottle 1–2 min (prevents vertigo), pull pinna up/back (adult) or down/back (child), lie on side 3–5 min. Malignant otitis externa (diabetic/elderly/immunocompromised, severe deep night pain) -> 911!"
+      },
+      "citationRef": "dpd-ciprodex"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "eye-timolol-bb",
+      "category": "pharmacodynamic-effect-on-other-drugs",
+      "direction": {
+        "fr": "Timolol ophtalmique + bêta-bloquants/BCC systémiques",
+        "en": "Ophthalmic timolol + systemic beta-blockers/CCBs"
+      },
+      "interactingAgents": [
+        "timolol-ophthalmic",
+        "metoprolol",
+        "propranolol"
+      ],
+      "mechanism": {
+        "fr": "Effet chronotrope/dromotrope négatif additif via absorption nasolacrymale.",
+        "en": "Additive negative chronotropic/dromotropic effect via nasolacrimal absorption."
+      },
+      "clinicalManagement": {
+        "fr": "Enseigner l’occlusion punctale 1–2 min ; surveiller FC/syncope ; éviter dans asthme/MPOC.",
+        "en": "Teach 1–2 min punctal occlusion; monitor HR/syncope; avoid in asthma/COPD."
+      },
+      "citationRef": "nei-glaucoma"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "eye-drop-technique",
+      "profile": {
+        "fr": "Séquence d’administration multi-collyres",
+        "en": "Multi-drop administration sequence"
+      },
+      "initialDose": {
+        "fr": "Solutions aqueuses d’abord -> suspensions (agiter) -> gels/onguents en DERNIER.",
+        "en": "Aqueous solutions first -> suspensions (shake) -> gels/ointments LAST."
+      },
+      "stepAdjustment": {
+        "fr": "Espacer chaque produit d’au moins 5 minutes.",
+        "en": "Space each product by at least 5 minutes."
+      },
+      "monitoringInterval": {
+        "fr": "Vérifier technique et adhésion à chaque renouvellement.",
+        "en": "Verify technique and adherence at each refill."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Œil rouge douloureux / photophobie / porteur de lentilles -> référence urgente / 911.",
+        "en": "Painful red eye / photophobia / contact-lens pain -> urgent referral / 911."
+      },
+      "citationRef": "pmid-light"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "eye-monitoring",
+      "phase": {
+        "fr": "Suivi tolérance oculaire et otite externe",
+        "en": "Ocular tolerance & otitis externa monitoring"
+      },
+      "parameters": {
+        "fr": "Adhésion collyres, FC/respiration (timolol), intégrité surface cornéenne, résolution otalgie 48–72 h.",
+        "en": "Drop adherence, HR/breathing (timolol), corneal surface, otalgia resolution at 48–72 h."
+      },
+      "interval": {
+        "fr": "48–72 h (otite externe) ; q3–6 mois (glaucome / œil sec).",
+        "en": "48–72 h (otitis externa); q3–6 mo (glaucoma / dry eye)."
+      },
+      "actionThresholds": {
+        "fr": "Perte vision / douleur + halos / mastoïdite / otite externe maligne -> 911.",
+        "en": "Vision loss / eye pain + halos / mastoiditis / malignant otitis externa -> 911."
+      },
+      "citationRef": "nidcd-ear"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "eye-peds-brimonidine",
+      "population": {
+        "fr": "Nourrissons / enfants < 2 ans et diabétiques",
+        "en": "Infants / children < 2 y & diabetics"
+      },
+      "recommendations": {
+        "fr": "Brimonidine STRICTEMENT CI < 2 ans (apnée/coma -> 911). OMA : otoscopie obligatoire avant diagnostic/traitement (< 6 mois toujours référer).",
+        "en": "Brimonidine STRICTLY CI < 2 y (apnea/coma -> 911). AOM: otoscopy mandatory before diagnosis/treatment (< 6 mo always refer)."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Aucun diagnostic d’OMA de novo ni mesure de PIO en pharmacie communautaire.",
+        "en": "No de novo AOM diagnosis or IOP measurement in community pharmacy."
+      },
+      "citationRef": "nidcd-ear"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "eye-ear-counseling",
+      "topic": {
+        "fr": "Sécurité lentilles cornéennes et oreille du baigneur",
+        "en": "Contact lens safety & swimmer ear care"
+      },
+      "guidance": {
+        "fr": "Retirer lentilles souples 15 min avant conservateur BAK ; ne jamais utiliser de cotons-tiges dans le conduit auditif ; garder l’oreille au sec durant le traitement d’otite externe.",
+        "en": "Remove soft contact lenses 15 min before BAK-preserved drops; never insert cotton swabs in ear canal; keep ear dry during otitis externa treatment."
+      },
+      "citationRef": "cos-ophtho"
+    }
+  ]
+}

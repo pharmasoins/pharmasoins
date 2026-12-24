@@ -1,0 +1,395 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "osteoporose",
+  "title": {
+    "fr": "Ligne directrice clinique — Ostéoporose et prévention des fractures",
+    "en": "Clinical Practice Guideline — Osteoporosis & Fracture Prevention"
+  },
+  "conditionName": {
+    "fr": "Ostéoporose et fragilité osseuse de l’adulte (Ostéoporose Canada 2023)",
+    "en": "Adult osteoporosis and fragility fracture prevention (Osteoporosis Canada 2023)"
+  },
+  "clinicalDomains": [
+    "endocrinologie",
+    "geriatrie",
+    "maladies-chroniques"
+  ],
+  "relatedProtocolIds": [
+    "chronic-hypothyroidie"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Synthèse bilingue originale (Ostéoporose Canada 2023) : FRAX/CAROC, calcium alimentaire 1 200 mg/j + vitamine D3 800–2 000 UI/j (MVL), bisphosphonates (à jeun, 180–240 mL eau, >= 30 min debout ; Atelvia DR après déjeuner ; pause FLEX/HORIZON 5 ans oral / 3 ans IV), ALERTE CRITIQUE dénosumab rebond fracturaire (relais obligatoire + ca_ionise avant chaque dose q6 mois !), romosozumab CI IM/AVC < 1 an (ARCH), tériparatide 24 mois et raloxifène CI TEV/AVC.",
+    "en": "Original bilingual synthesis (Osteoporosis Canada 2023): FRAX/CAROC, dietary Ca 1,200 mg/d + Vit D3 800–2,000 IU/d (OTC), bisphosphonates (fasting, 180–240 mL water, >= 30 min upright; Atelvia DR after breakfast; FLEX/HORIZON 5-yr oral / 3-yr IV review), CRITICAL denosumab rebound fracture bridging (+ pre-dose ca_ionise q6 mo!), romosozumab < 1-yr MI/stroke CI (ARCH), teriparatide 24 mo, and raloxifene VTE/stroke CI."
+  },
+  "keywords": [
+    "osteoporose",
+    "osteoporosis",
+    "denosumab",
+    "prolia",
+    "alendronate",
+    "risedronate",
+    "actonel",
+    "zoledronique",
+    "aclasta",
+    "romosozumab",
+    "evenity",
+    "teriparatide",
+    "osnuvo",
+    "raloxifene",
+    "ca_ionise",
+    "fracture"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / Info-Santé 811 — Urgence 911 : tétanie, spasmes, paresthésies ou convulsions d’hypocalcémie sévère sous dénosumab (ca_ionise < 1,00 mmol/L), douleur thoracique/AVC sous romosozumab, TVP/EP/AVC sous raloxifène, fracture hanche/vertébrale aiguë ou hématémèse œsophagienne.",
+      "en": "911 / Info-Santé 811 — Call 911 immediately: severe hypocalcemia tetany/seizure/arrhythmia on denosumab (ca_ionise < 1.00 mmol/L), MI/stroke on romosozumab, DVT/PE/stroke on raloxifene, acute hip/vertebral fracture trauma, or esophageal bleed."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811. Documentation uniquement (Pharmasoins).",
+      "en": "When acute red flags are absent, direct to Info-Santé 811. Documentation only (Pharmasoins)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis citing Osteoporosis Canada 2023 (cite-only osteoporosis.ca), Health Canada DPD (OGL-Canada-2.0), openFDA single-agent labels (US-Gov-Public-Domain), and primary trial PMIDs (FREEDOM 19671655/28546097, ARCH 28892457, HORIZON 17476007, FLEX 17190893). Zero cite-only verbatim quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "osteo-canada-2023",
+      "authority": "Osteoporosis Canada",
+      "title": "Clinical Practice Guideline for Management of Osteoporosis and Fracture Prevention in Canada (2023)",
+      "url": "https://osteoporosis.ca/",
+      "publishedDate": "2023-10-10"
+    },
+    {
+      "id": "hc-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database — Bisphosphonates, Denosumab, Romosozumab & Teriparatide (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "pmid-freedom",
+      "authority": "NEJM / FREEDOM",
+      "title": "Denosumab for Prevention of Fractures & 10-Yr Extension (PMID 19671655 / 28546097)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19671655/",
+      "publishedDate": "2009-08-11"
+    },
+    {
+      "id": "pmid-arch",
+      "authority": "NEJM / ARCH",
+      "title": "Romosozumab or Alendronate for Fracture Prevention (PMID 28892457)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28892457/",
+      "publishedDate": "2017-09-11"
+    },
+    {
+      "id": "pmid-flex",
+      "authority": "JAMA / FLEX",
+      "title": "Effects of Continuing or Stopping Alendronate After 5 Years (PMID 17190893)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17190893/",
+      "publishedDate": "2006-12-01"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "osteo-frax-caroc",
+      "category": "risk-stratification",
+      "title": {
+        "fr": "Stratification du risque fracturaire sur 10 ans (FRAX / CAROC)",
+        "en": "10-Year Fracture Risk Stratification (FRAX / CAROC)"
+      },
+      "criteria": {
+        "fr": "Faible (< 10 %), modéré (10–19 %), élevé (>= 20 %, fracture hanche/vertébrale antérieure ou >= 2 fractures de fragilité), très élevé (fracture récente sévère + T-score <= -2,5 -> anabolisant en 1re intention !).",
+        "en": "Low (< 10%), moderate (10–19%), high (>= 20%, prior hip/vertebral or >= 2 fragility fractures), very high (recent severe fracture + T-score <= -2.5 -> consider anabolic first!)."
+      },
+      "clinicalNotes": {
+        "fr": "Exclure causes secondaires : ca/ca_ionise, creatinine/dfge, vitd, pth, tsh, alp, albumine.",
+        "en": "Rule out secondary causes: ca/ca_ionise, creatinine/eGFR, vitd, pth, tsh, alp, albumine."
+      },
+      "citationRef": "osteo-canada-2023"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "osteo-ca-vitd",
+      "population": {
+        "fr": "Adulte ostéoporotique",
+        "en": "Adult with osteoporosis"
+      },
+      "parameter": {
+        "fr": "Apports calcium et cholécalciférol",
+        "en": "Calcium & cholecalciferol intake"
+      },
+      "targetRange": {
+        "fr": "Calcium alimentaire 1 200 mg/j (supplément max 500 mg/prise) + Vit D3 800–2 000 UI/j (MVL)",
+        "en": "Dietary Ca 1,200 mg/d (supplement max 500 mg/dose) + Vit D3 800–2,000 IU/d (OTC)"
+      },
+      "rationale": {
+        "fr": "Corriger carence vit D/hypocalcémie AVANT toute initiation d’antiresorptif ou d’anabolisant.",
+        "en": "Correct Vit D deficit/hypocalcemia BEFORE initiating antiresorptive or anabolic therapy."
+      },
+      "citationRef": "osteo-canada-2023"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "osteo-bisphosphonates",
+      "drugClass": {
+        "fr": "Bisphosphonates oraux et IV (1re ligne)",
+        "en": "Oral & IV bisphosphonates (1st-line)"
+      },
+      "medicationInn": "alendronate",
+      "brandExamplesCanada": [
+        "risedronate",
+        "zoledronic-acid"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "À jeun avec 180–240 mL d’eau pure, rester debout/assis >= 30 min (exception risédronate DR Atelvia : juste APRÈS le déjeuner !). Éviter si CrCl < 30–35 mL/min (acide zolédronique CI < 35). Réévaluer pause thérapeutique après 5 ans oral (FLEX) ou 3 ans IV (HORIZON).",
+        "en": "Fasting with 180–240 mL plain water, upright >= 30 min (Atelvia DR exception: immediately AFTER breakfast!). Avoid if CrCl < 30–35 mL/min (zoledronic acid CI < 35). Review drug holiday after 5 yr oral (FLEX) or 3 yr IV (HORIZON)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "À jeun avec 180–240 mL d’eau pure, rester debout/assis >= 30 min (exception risédronate DR Atelvia : juste APRÈS le déjeuner !). Éviter si CrCl < 30–35 mL/min (acide zolédronique CI < 35). Réévaluer pause thérapeutique après 5 ans oral (FLEX) ou 3 ans IV (HORIZON).",
+        "en": "Fasting with 180–240 mL plain water, upright >= 30 min (Atelvia DR exception: immediately AFTER breakfast!). Avoid if CrCl < 30–35 mL/min (zoledronic acid CI < 35). Review drug holiday after 5 yr oral (FLEX) or 3 yr IV (HORIZON)."
+      },
+      "citationRef": "pmid-flex"
+    },
+    {
+      "id": "osteo-denosumab",
+      "drugClass": {
+        "fr": "Anti-RANKL (dénosumab 60 mg SC q6 mois — ALERTE REBOND !)",
+        "en": "Anti-RANKL (denosumab 60 mg SC q6 mo — REBOUND ALERT!)"
+      },
+      "medicationInn": "denosumab",
+      "brandExamplesCanada": [],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "NE JAMAIS retarder > 4–6 semaines ni cesser sans relais bisphosphonate (fractures vertébrales multiples de rebond !). Vérifier ca/ca_ionise + vitd + dfge AVANT chaque injection q6 mois (hypocalcémie mortelle en MRC avancée -> 911 !).",
+        "en": "NEVER delay > 4–6 wk or stop without bisphosphonate bridging (multiple rebound vertebral fractures!). Check ca/ca_ionise + vitd + eGFR BEFORE every 6-mo dose (fatal hypocalcemia in advanced CKD -> 911!)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "NE JAMAIS retarder > 4–6 semaines ni cesser sans relais bisphosphonate (fractures vertébrales multiples de rebond !). Vérifier ca/ca_ionise + vitd + dfge AVANT chaque injection q6 mois (hypocalcémie mortelle en MRC avancée -> 911 !).",
+        "en": "NEVER delay > 4–6 wk or stop without bisphosphonate bridging (multiple rebound vertebral fractures!). Check ca/ca_ionise + vitd + eGFR BEFORE every 6-mo dose (fatal hypocalcemia in advanced CKD -> 911!)."
+      },
+      "citationRef": "pmid-freedom"
+    },
+    {
+      "id": "osteo-anabolics-serm",
+      "drugClass": {
+        "fr": "Anabolisants osseux et SERM",
+        "en": "Bone anabolics & SERM"
+      },
+      "medicationInn": "romosozumab",
+      "brandExamplesCanada": [
+        "teriparatide",
+        "raloxifene"
+      ],
+      "therapyRole": "special-use",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Romosozumab (Evenity, 12 doses mensuelles) : CI ABSOLUE si IM/AVC < 1 an (ARCH) -> relais antiresorptif obligatoire ! Tériparatide (Osnuvo, 2–8 °C) : max 24 mois -> relais ! Raloxifène : vertébral seul, CI TEV/AVC.",
+        "en": "Romosozumab (Evenity, 12 monthly doses): ABSOLUTE CI within 1 yr of MI/stroke (ARCH) -> mandatory antiresorptive bridge! Teriparatide (Osnuvo, 2–8 °C): max 24 mo -> bridge! Raloxifene: vertebral only, VTE/stroke CI."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Romosozumab (Evenity, 12 doses mensuelles) : CI ABSOLUE si IM/AVC < 1 an (ARCH) -> relais antiresorptif obligatoire ! Tériparatide (Osnuvo, 2–8 °C) : max 24 mois -> relais ! Raloxifène : vertébral seul, CI TEV/AVC.",
+        "en": "Romosozumab (Evenity, 12 monthly doses): ABSOLUTE CI within 1 yr of MI/stroke (ARCH) -> mandatory antiresorptive bridge! Teriparatide (Osnuvo, 2–8 °C): max 24 mo -> bridge! Raloxifene: vertebral only, VTE/stroke CI."
+      },
+      "citationRef": "pmid-arch"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "osteo-chelation-spacing",
+      "category": "absorption",
+      "direction": {
+        "fr": "Chélation orale des bisphosphonates",
+        "en": "Oral bisphosphonate chelation"
+      },
+      "interactingAgents": [
+        "alendronate",
+        "risedronate",
+        "ferrous-fumarate"
+      ],
+      "mechanism": {
+        "fr": "Cations divalents (calcium, fer, magnésium) et café/jus réduisent drastiquement l’absorption.",
+        "en": "Divalent cations (calcium, iron, magnesium) and coffee/juice slash absorption."
+      },
+      "clinicalManagement": {
+        "fr": "Espacer >= 30 min (eau pure seulement) ; préférer citrate de calcium si IPP concomitant.",
+        "en": "Space >= 30 min (plain water only); prefer calcium citrate on PPIs."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "osteo-denosumab-bridge",
+      "profile": {
+        "fr": "Arrêt ou transition du dénosumab",
+        "en": "Denosumab discontinuation / transition"
+      },
+      "initialDose": {
+        "fr": "Planifier bisphosphonate (alendronate oral ou acide zolédronique IV) à 6 mois de la dernière dose",
+        "en": "Schedule bisphosphonate (oral alendronate or IV zoledronic acid) at 6 mo post-last dose"
+      },
+      "stepAdjustment": {
+        "fr": "Ne jamais utiliser une « pause thérapeutique » avec le dénosumab !",
+        "en": "Never apply a drug holiday to denosumab!"
+      },
+      "monitoringInterval": {
+        "fr": "Alertes calendrier renouvellement 4 semaines avant échéance q6 mois.",
+        "en": "Refill reminder 4 wk prior to every 6-mo due date."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Dose en retard > 4–6 sem ou symptôme d’hypocalcémie -> contact prescripteur immédiat / 911.",
+        "en": "Overdue > 4–6 wk or hypocalcemia symptoms -> urgent prescriber / 911."
+      },
+      "citationRef": "pmid-freedom"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-osteoporose-denosumab",
+      "phase": {
+        "fr": "Panneau isolé 1 — Ostéoporose & sécurité dénosumab",
+        "en": "Isolated Panel 1 — Osteoporosis & Denosumab Safety"
+      },
+      "parameters": {
+        "fr": "Base : ca/ca_ionise, vitd, creatinine/dfge, pth, tsh, alp, albumine. Pré-dénosumab q6 mois : ca/ca_ionise + dfge + vitd + date exacte d’injection. Dépistage dentaire (ONM) et douleur cuisse/aine (FFA).",
+        "en": "Baseline: ca/ca_ionise, vitd, creatinine/eGFR, pth, tsh, alp, albumine. Pre-denosumab q6 mo: ca/ca_ionise + eGFR + vitd + exact injection date. Dental check (ONJ) & thigh/groin pain (AFF)."
+      },
+      "interval": {
+        "fr": "Avant CHAQUE dose q6 mois de dénosumab ; densité osseuse/réévaluation à 3–5 ans.",
+        "en": "BEFORE EVERY 6-mo denosumab dose; BMD/reassessment at 3–5 yr."
+      },
+      "actionThresholds": {
+        "fr": "ca_ionise < 1,00 mmol/L ou tétanie/convulsions -> 911 ; retard dénosumab > 4–6 sem -> urgence prescripteur.",
+        "en": "ca_ionise < 1.00 mmol/L or tetany/seizure -> 911; overdue > 4–6 wk -> urgent prescriber."
+      },
+      "citationRef": "osteo-canada-2023"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "osteo-ckd-advanced",
+      "population": {
+        "fr": "MRC stades 4–5 (DFGe < 30 mL/min/1,73 m²)",
+        "en": "CKD Stages 4–5 (eGFR < 30 mL/min/1.73 m²)"
+      },
+      "recommendations": {
+        "fr": "Éviter bisphosphonates oraux (< 30) et IV zolédronique (< 35). Si dénosumab utilisé sous spécialiste : corriger strictement vit D et vérifier ca_ionise avant chaque dose.",
+        "en": "Avoid oral (< 30) and IV zoledronic (< 35) bisphosphonates. If specialist uses denosumab: strictly replete Vit D and check ca_ionise pre-dose."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Avertir signes hypocalcémie (paresthésies péribuccales, crampes -> 911).",
+        "en": "Counsel hypocalcemia signs (perioral tingling, cramps -> 911)."
+      },
+      "citationRef": "pmid-freedom"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "osteo-fall-prevention",
+      "topic": {
+        "fr": "Prévention des chutes, exercice et piège abaloparatide",
+        "en": "Fall prevention, exercise & abaloparatide exclusion"
+      },
+      "guidance": {
+        "fr": "Exercices en charge/équilibre, sevrage tabagique/alcool. Note Canada : l’abaloparatide n’est pas commercialisé au Canada (utiliser Osnuvo/Evenity). Éviter mégadoses Vit D >= 100 000 UI.",
+        "en": "Weight-bearing/balance exercise, smoking/alcohol reduction. Canada note: abaloparatide is not marketed in Canada (use Osnuvo/Evenity). Avoid >= 100,000 IU Vit D megadoses."
+      },
+      "citationRef": "osteo-canada-2023"
+    }
+  ]
+}

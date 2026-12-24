@@ -1,0 +1,372 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "schizophrenie-psychose",
+  "title": {
+    "fr": "Ligne directrice clinique — Schizophrénie, antipsychotiques, IAP et clozapine",
+    "en": "Clinical Practice Guideline — Schizophrenia, Antipsychotics, LAIs, and Clozapine"
+  },
+  "conditionName": {
+    "fr": "Schizophrénie et troubles psychotiques de l’adulte",
+    "en": "Adult schizophrenia and psychotic disorders"
+  },
+  "clinicalDomains": [
+    "sante-mentale",
+    "maladies-chroniques",
+    "geriatrie"
+  ],
+  "relatedProtocolIds": [
+    "pl41-cessation-tabagique"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Synthèse bilingue originale (Lignes directrices canadiennes schizophrénie) : dépistage métabolique SGA (base/3 mois/annuel), SNM (911), chevauchement oral IAP (Maintena 14 j, Consta 21 j, Sustenna 0 j), pic CYP1A2 à l’arrêt du tabac (clozapine/olanzapine +50–100 %+) et protocole clozapine (ANC Vert >= 2,0 / Jaune 1,5–1,99 / Rouge < 1,5, myocardite, iléus, arrêt >= 48 h -> reprise à 12,5 mg !).",
+    "en": "Original bilingual synthesis (Canadian Schizophrenia Guidelines): SGA metabolic screening (base/3 mo/annual), NMS (911), LAI oral overlap (Maintena 14 d, Consta 21 d, Sustenna 0 d), smoking-cessation CYP1A2 surge (clozapine/olanzapine +50–100%+), and clozapine protocol (ANC Green >= 2.0 / Yellow 1.5–1.99 / Red < 1.5, myocarditis, ileus, >= 48 h missed -> 12.5 mg re-titration!)."
+  },
+  "keywords": [
+    "schizophrenie",
+    "schizophrenia",
+    "psychose",
+    "clozapine",
+    "anc",
+    "myocardite",
+    "ileus",
+    "olanzapine",
+    "risperidone",
+    "paliperidone",
+    "sustenna",
+    "aripiprazole",
+    "maintena",
+    "lurasidone",
+    "brexpiprazole",
+    "cariprazine",
+    "quetiapine",
+    "snm",
+    "nms",
+    "cyp1a2",
+    "tabac"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : SNM (rigidité tuyau de plomb, fièvre > 38–40 °C, CK très élevé), myocardite clozapine (fièvre/FC > 120/dyspnée/douleur thoracique), iléus/constipation sévère, fièvre/sepsie sous ANC < 1,5, dystonie laryngée ou danger suicidaire/psychotique.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: NMS (lead-pipe rigidity, fever > 38–40 °C, sky-high CK), clozapine myocarditis (fever/HR > 120/dyspnea/chest pain), severe ileus/obstipation, fever/sepsis with ANC < 1.5, laryngeal dystonia, or imminent self-harm/psychotic danger."
+    },
+    "infoSanteGuidance": {
+      "fr": "Sans urgence vitale, orienter vers Info-Santé 811 ou Info-Social 811 (option 2).",
+      "en": "Without life-threatening emergency, direct to Info-Santé 811 or Info-Social 811 (option 2)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from Canadian Schizophrenia Guidelines metadata (PubMed/Europe PMC; zero cpa-apc.org TLS bypass), Health Canada DPD/safety rules, and US-Gov-Public-Domain NIH/NIMH schizophrenia overview. Zero cite-only verbatim quotes, zero links to held optilab-chum-requisitions.json.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "nimh-sz",
+      "authority": "NIH / NIMH",
+      "title": "Schizophrenia — Symptoms & Treatments (US-Gov-Public-Domain)",
+      "url": "https://www.nimh.nih.gov/health/topics/schizophrenia",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "phac-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database — Antipsychotics & Clozapine (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "cwc-sz",
+      "authority": "Choosing Wisely Canada",
+      "title": "Choosing Wisely Canada — Antipsychotic Stewardship",
+      "url": "https://choosingwiselycanada.org/",
+      "publishedDate": "2026-12-23"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "clozapine-anc-gates",
+      "category": "high-alert-registry",
+      "title": {
+        "fr": "Portes ANC obligatoires du registre québécois Clozapine",
+        "en": "Mandatory Quebec Clozapine Registry ANC Gates"
+      },
+      "criteria": {
+        "fr": "NE JAMAIS délivrer sans labo valide : Vert ANC >= 2,0 x 10^9/L (servir) ; Jaune 1,5–1,99 x 10^9/L (FSC 2x/sem) ; Rouge < 1,5 x 10^9/L (ARRÊT IMMÉDIAT + FSC quotidienne + hématologie ; exception neutropénie ethnique bénigne uniquement sous hématologue). Fréquence : hebdo x 26 sem -> q2sem x 26 sem -> q4sem indéfini.",
+        "en": "NEVER dispense without valid lab: Green ANC >= 2.0 x 10^9/L (dispense); Yellow 1.5–1.99 x 10^9/L (2x/wk CBC); Red < 1.5 x 10^9/L (IMMEDIATE STOP + daily CBC + hematology; BEN exception only under specialist hematologist clearance). Cadence: weekly x 26 wk -> q2wk x 26 wk -> q4wk indefinitely."
+      },
+      "clinicalNotes": {
+        "fr": "ARRÊT >= 48 heures (2 jours) sans clozapine -> RE-TITRATION COMPLÈTE OBLIGATOIRE dès 12,5 mg (collapsus/convulsions fatals si reprise à pleine dose !).",
+        "en": "Missed >= 48 hours (2 days) of clozapine -> MANDATORY full re-titration from 12.5 mg (fatal orthostatic collapse/seizure if full dose resumed!)."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "sz-clozapine",
+      "drugClass": {
+        "fr": "Antipsychotique atypique (schizophrénie réfractaire)",
+        "en": "Atypical antipsychotic (treatment-resistant)"
+      },
+      "medicationInn": "clozapine",
+      "brandExamplesCanada": [
+        "Clozaril"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "12,5 mg OD–BID, titration lente sous registre ANC.",
+        "en": "12.5 mg OD–BID, slow titration under ANC registry."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Selon réponse et clozapine_tdm (1 070–1 840 nmol/L ; toxicité > 3 060 nmol/L).",
+        "en": "Per response and clozapine_tdm (1,070–1,840 nmol/L; toxicity > 3,060 nmol/L)."
+      },
+      "titrationGuidance": {
+        "fr": "Sevrage tabagique (pl41-cessation-tabagique) : les hydrocarbures de la fumée (PAS la nicotine !) induisent CYP1A2 -> arrêter de fumer fait grimper clozapine/olanzapine de +50–100 %+ en 1–2 sem (réduire ~30–50 % !).",
+        "en": "Smoking cessation (pl41-cessation-tabagique): tobacco smoke PAHs (NOT nicotine!) induce CYP1A2 -> quitting spikes clozapine/olanzapine +50–100%+ within 1–2 wk (cut ~30–50%!)."
+      },
+      "renalAdjustment": {
+        "fr": "Prudence si MRC sévère.",
+        "en": "Caution in severe CKD."
+      },
+      "hepaticAdjustment": {
+        "fr": "Réduire/surveiller en maladie hépatique.",
+        "en": "Reduce/monitor in hepatic disease."
+      },
+      "contraindications": {
+        "fr": "ANC < 1,5 x 10^9/L, fluvoxamine/ciprofloxacine (CYP1A2i), iléus paralytique, myocardite active.",
+        "en": "ANC < 1.5 x 10^9/L, fluvoxamine/ciprofloxacin (CYP1A2i), paralytic ileus, active myocarditis."
+      },
+      "adverseEffects": {
+        "fr": "Agranulocytose, myocardite (sem 1–8), constipation sévère/iléus (laxatif prophylactique systématique !), convulsions, sédation, hypersialorrhée, métabolique.",
+        "en": "Agranulocytosis, myocarditis (wks 1–8), severe constipation/ileus (proactive laxative protocol!), seizures, sedation, hypersalivation, metabolic."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Délivrance liée obligatoirement au registre ANC canadien.",
+        "en": "Dispensing legally tied to Canadian ANC registry."
+      },
+      "clinicalPearls": {
+        "fr": "Vérifier le transit intestinal à CHAQUE renouvellement ; douleur abdominale/vomissements/arrêt selles -> 911 !",
+        "en": "Check bowel status at EVERY refill; abdominal pain/vomiting/obstipation -> 911!"
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "sz-lai-sgas",
+      "drugClass": {
+        "fr": "Antipsychotiques de 2e génération & injectables longue action (IAP)",
+        "en": "SGAs & long-acting injectables (LAIs)"
+      },
+      "medicationInn": "aripiprazole / risperidone / paliperidone / olanzapine / lurasidone / brexpiprazole / cariprazine",
+      "brandExamplesCanada": [
+        "Abilify Maintena",
+        "Risperdal Consta",
+        "Invega Sustenna",
+        "Zyprexa",
+        "Latuda",
+        "Rexulti",
+        "Vraylar"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Chevauchement oral IAP : aripiprazole Maintena = 14 jours ; rispéridone Consta = 21 jours ; palipéridone Sustenna = AUCUN chevauchement oral (charge deltoïde J1 150 mg + J8 100 mg).",
+        "en": "LAI oral overlap: aripiprazole Maintena = 14 days; risperidone Consta = 21 days; paliperidone Sustenna = NO oral overlap (deltoid load Day 1 150 mg + Day 8 100 mg)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Vérifier la fenêtre exacte de retard dans la monographie avant toute injection en retard (jamais injecter à l’aveugle !).",
+        "en": "Verify exact monograph missed-dose grace window before administering any overdue LAI (never inject blindly!)."
+      },
+      "titrationGuidance": {
+        "fr": "Alerte Santé Canada démence gériatrique (mortalité accrue). Aripiprazole : avertir contrôle des impulsions (jeu/achats).",
+        "en": "Health Canada boxed mortality warning in elderly dementia psychosis. Aripiprazole: warn impulse-control disorders."
+      },
+      "renalAdjustment": {
+        "fr": "Palipéridone ajuster dès CrCl < 80 / éviter < 50 mL/min.",
+        "en": "Paliperidone adjust < 80 / avoid < 50 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Lurasidone/olanzapine prudence si sévère.",
+        "en": "Lurasidone/olanzapine caution if severe."
+      },
+      "contraindications": {
+        "fr": "Olanzapine réservée vu risque métabolique maximal. Lurasidone CI inhibiteurs/inducteurs puissants CYP3A4.",
+        "en": "Reserve olanzapine (highest metabolic risk). Lurasidone CI strong CYP3A4 inhibitors/inducers."
+      },
+      "adverseEffects": {
+        "fr": "Dystonie aiguë, akathisie (propranolol), parkinsonisme, dyskinésie tardive (AIMS q6–12 mo), hyperprolactinémie (rispéridone/palipéridone).",
+        "en": "Acute dystonia, akathisia (propranolol), parkinsonism, tardive dyskinesia (AIMS q6–12 mo), hyperprolactinemia (risperidone/paliperidone)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Lumatepérone, pimavansérine, ilopéridone et xanoméline-trospium NON commercialisés au Canada.",
+        "en": "Lumateperone, pimavanserin, iloperidone, and xanomeline-trospium are NOT marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Lurasidone >= 350 kcal ; quétiapine JAMAIS pour insomnie primaire non compliquée (Choisir avec soin).",
+        "en": "Lurasidone >= 350 kcal; NEVER quetiapine for uncomplicated primary insomnia (Choosing Wisely)."
+      },
+      "citationRef": "cwc-sz"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-clozapine-safety",
+      "phase": {
+        "fr": "Panneau Clozapine — Registre, myocardite et transit (isolé de CHUM)",
+        "en": "Clozapine Panel — Registry, Myocarditis & Bowel Safety (isolated from CHUM)"
+      },
+      "parameters": {
+        "fr": "anc, gb (Vert/Jaune/Rouge), crp, hs_troponin (sem 1–4 myocardite), FC/PA/temp, ECG, clozapine_tdm, transit intestinal à chaque service.",
+        "en": "anc, gb (Green/Yellow/Red), crp, hs_troponin (wks 1–4 myocarditis), HR/BP/temp, ECG, clozapine_tdm, bowel check every dispense."
+      },
+      "interval": {
+        "fr": "Hebdo x 26 sem -> q2sem x 26 sem -> q4sem à vie.",
+        "en": "Weekly x 26 wk -> q2wk x 26 wk -> q4wk indefinitely."
+      },
+      "actionThresholds": {
+        "fr": "ANC < 1,5, fièvre/FC > 120 ou iléus -> 911 / urgence.",
+        "en": "ANC < 1.5, fever/HR > 120, or ileus -> 911 / ED."
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "panel-sga-metabolic-sz",
+      "phase": {
+        "fr": "Panneau métabolique SGA & prolactine",
+        "en": "SGA Metabolic & Prolactin Panel"
+      },
+      "parameters": {
+        "fr": "Poids/IMC/tour taille (mensuel x 3 mo), PA, glycemie à jeun, hba1c, chol_total, ldl, hdl, tg, non_hdl, alt, ast, prolactine (si symptomatique), ECG QTc, AIMS.",
+        "en": "Weight/BMI/waist (monthly x 3 mo), BP, fasting glycemie, hba1c, chol_total, ldl, hdl, tg, non_hdl, alt, ast, prolactine (if symptomatic), ECG QTc, AIMS."
+      },
+      "interval": {
+        "fr": "Base, 3 mois, puis annuel (AIMS q6–12 mo).",
+        "en": "Baseline, 3 mo, then annually (AIMS q6–12 mo)."
+      },
+      "actionThresholds": {
+        "fr": "Prolactine > 100 µg/L ou SNM -> investigation/911.",
+        "en": "Prolactin > 100 µg/L or NMS -> workup/911."
+      },
+      "citationRef": "nimh-sz"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "sz-crisis",
+      "topic": {
+        "fr": "Observance, tabagisme et crise",
+        "en": "Adherence, smoking & crisis lines"
+      },
+      "guidance": {
+        "fr": "Tout changement de tabagisme impose un avis prescripteur pour clozapine/olanzapine. Crise 24/7 : 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811.",
+        "en": "Any smoking change mandates prescriber review for clozapine/olanzapine. 24/7 crisis: 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811."
+      },
+      "citationRef": "phac-988"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "scz-anc-gate",
+      "population": {
+        "fr": "Patients sous clozapine (Registre Québec)",
+        "en": "Patients on clozapine (Quebec Registry)"
+      },
+      "parameter": {
+        "fr": "Neutrophiles absolus (ANC / anc)",
+        "en": "Absolute neutrophil count (ANC / anc)"
+      },
+      "targetRange": {
+        "fr": "Vert >= 2,0 x 10^9/L (Jaune 1,5–1,99 ; Rouge < 1,5 -> STOP)",
+        "en": "Green >= 2.0 x 10^9/L (Yellow 1.5–1.99; Red < 1.5 -> STOP)"
+      },
+      "rationale": {
+        "fr": "Prévention de l’agranulocytose fatale ; clozapine_tdm cible ~1 070–1 840 nmol/L (toxique > 3 060 nmol/L).",
+        "en": "Prevents fatal agranulocytosis; clozapine_tdm target ~1,070–1,840 nmol/L (toxic > 3,060 nmol/L)."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "scz-smoking-fluvox",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "HAUSSE majeure (+50–100 % tabac ; 5–10x fluvoxamine)",
+        "en": "Major INCREASE (+50–100% smoking quit; 5–10x fluvoxamine)"
+      },
+      "interactingAgents": [
+        "clozapine",
+        "olanzapine",
+        "fluvoxamine",
+        "ciprofloxacin",
+        "tobacco"
+      ],
+      "mechanism": {
+        "fr": "Levée d’induction CYP1A2 (fumée de tabac, non nicotine !) ou inhibition puissante CYP1A2.",
+        "en": "CYP1A2 de-induction (tobacco smoke, NOT nicotine!) or potent CYP1A2 inhibition."
+      },
+      "clinicalManagement": {
+        "fr": "Coordonner réduction ~30–50 % + clozapine_tdm dès arrêt tabac ; fluvoxamine CI avec clozapine.",
+        "en": "Coordinate ~30–50% cut + clozapine_tdm at quit date; fluvoxamine CI with clozapine."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "scz-clozapine-missed",
+      "profile": {
+        "fr": "Clozapine — dose manquée >= 48 heures ou LAI en retard",
+        "en": "Clozapine — >= 48 h missed dose or overdue LAI"
+      },
+      "initialDose": {
+        "fr": "Re-titration complète à 12,5 mg OD/BID si >= 48 h sans clozapine.",
+        "en": "Full re-titration from 12.5 mg OD/BID if >= 48 h without clozapine."
+      },
+      "stepAdjustment": {
+        "fr": "Chevauchement oral LAI : Maintena 14 j, Consta 21 j, Sustenna AUCUN après charge deltoïde.",
+        "en": "LAI oral overlap: Maintena 14 d, Consta 21 d, Sustenna NONE after deltoid load."
+      },
+      "monitoringInterval": {
+        "fr": "ANC q1sem x 26 -> q2sem x 26 -> q4sem ; myocardite sem 1–8 ; transit intestinal à chaque renouvellement.",
+        "en": "ANC q1wk x 26 -> q2wk x 26 -> q4wk; myocarditis wk 1–8; bowel check every refill."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "ANC < 1,5, fièvre/tachycardie/douleur thoracique (myocardite), iléus ou SNM -> STOP & 911.",
+        "en": "ANC < 1.5, fever/tachycardia/chest pain (myocarditis), ileus, or NMS -> STOP & 911."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "scz-elderly-dementia",
+      "population": {
+        "fr": "Aînés atteints de démence",
+        "en": "Older adults with dementia"
+      },
+      "recommendations": {
+        "fr": "Éviter les antipsychotiques hors danger/psychose sévère ; suivi métabolique 0/3/12 mois et AIMS q6–12 mois chez tout patient traité.",
+        "en": "Avoid antipsychotics absent danger/severe psychosis; metabolic panel 0/3/12 mo and AIMS q6–12 mo for all treated patients."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Boîte noire mortalité et AVC chez l’aîné dément. Crise : 911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2).",
+        "en": "Boxed mortality and stroke warning in elderly dementia. Crisis: 911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2)."
+      },
+      "citationRef": "phac-988"
+    }
+  ]
+}

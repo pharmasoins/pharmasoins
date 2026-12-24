@@ -1,0 +1,391 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "depression-majeure",
+  "title": {
+    "fr": "Ligne directrice clinique — Trouble dépressif majeur (TDM)",
+    "en": "Clinical Practice Guideline — Major Depressive Disorder (MDD)"
+  },
+  "conditionName": {
+    "fr": "Trouble dépressif majeur unipolaire de l’adulte",
+    "en": "Adult unipolar major depressive disorder"
+  },
+  "clinicalDomains": [
+    "sante-mentale",
+    "maladies-chroniques",
+    "geriatrie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-depression-majeure",
+    "chronic-anxiete-generalisee"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Synthèse bilingue originale (CANMAT 2023) pour la pharmacie communautaire québécoise : dépistage PHQ-9 (rémission < 5), 1re ligne ISRS/IRSN/bupropion/mirtazapine/vortioxétine/vilazodone (repas), matrice de sevrage critique (fluoxétine -> IMAO 5 sem !), décroissance hyperbolique, alerte Santé Canada < 25 ans, SIADH Na+ < 135, plafonds QT (citalopram 20 / escitalopram 10 mg) et pointeur Règle 32 (KM).",
+    "en": "Original bilingual synthesis (CANMAT 2023) for Quebec community pharmacy: PHQ-9 tracking (remission < 5), first-line SSRI/SNRI/bupropion/mirtazapine/vortioxetine/vilazodone (with food), critical MAOI washout matrix (fluoxetine 5 wk!), hyperbolic taper, Health Canada < 25 y warning, SIADH Na+ < 135, QT caps (citalopram 20 / escitalopram 10 mg), and Rule 32 (KM) pointer."
+  },
+  "keywords": [
+    "depression",
+    "tdm",
+    "mdd",
+    "phq-9",
+    "canmat",
+    "isrs",
+    "ssri",
+    "irsn",
+    "snri",
+    "fluoxetine",
+    "escitalopram",
+    "citalopram",
+    "sertraline",
+    "venlafaxine",
+    "desvenlafaxine",
+    "bupropion",
+    "mirtazapine",
+    "vortioxetine",
+    "vilazodone",
+    "paroxetine",
+    "moclobemide",
+    "imao",
+    "maoi",
+    "siadh",
+    "km"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : risque suicidaire imminent/automutilation, surdosage, syndrome sérotoninergique (clonus/hyperthermie), manie/psychose sévère ou hyponatrémie symptomatique.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: imminent suicide risk/self-harm, overdose, serotonin syndrome (clonus/hyperthermia), severe mania/psychosis, or symptomatic hyponatremia."
+    },
+    "infoSanteGuidance": {
+      "fr": "Sans urgence vitale, orienter vers Info-Santé 811 (clinique) ou Info-Social 811 (option 2, soutien psychosocial).",
+      "en": "Without immediate danger, direct to Info-Santé 811 (clinical) or Info-Social 811 (option 2, psychosocial)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from CANMAT 2023 MDD framework (cite-only www.canmat.org), Health Canada DPD/safety metadata, OPQ Bill 67 guide, and US-Gov-Public-Domain NIH/NIMH depression & PHAC 988 pages. Zero cite-only verbatim quotes, zero publisher abstracts, zero RAMQ adjudication claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "canmat-org",
+      "authority": "CANMAT",
+      "title": "CANMAT Clinical Guidelines for the Management of Adults with Major Depressive Disorder",
+      "url": "https://www.canmat.org/",
+      "publishedDate": "2024-01-01"
+    },
+    {
+      "id": "nimh-dep",
+      "authority": "NIH / NIMH",
+      "title": "Depression — Symptoms, Treatments & Warning Signs (US-Gov-Public-Domain)",
+      "url": "https://www.nimh.nih.gov/health/topics/depression",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "phac-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline & Prevention (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database — Authorized Antidepressants (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "mdd-phq9-assessment",
+      "category": "assessment",
+      "title": {
+        "fr": "Évaluation et réponse PHQ-9 (CANMAT 2023)",
+        "en": "PHQ-9 Assessment and Response (CANMAT 2023)"
+      },
+      "criteria": {
+        "fr": "PHQ-9 (0–27) : rémission < 5 ; réponse >= 50 % de réduction. Toujours dépister un trouble bipolaire avant tout antidépresseur. Réévaluer tolérance/activation à 2–4 sem et réponse complète à 6–8 sem.",
+        "en": "PHQ-9 (0–27): remission < 5; response >= 50% reduction. Always screen for bipolar disorder before any antidepressant. Reassess tolerability/activation at 2–4 wk and full response at 6–8 wk."
+      },
+      "clinicalNotes": {
+        "fr": "Entretien >= 6–9 mois après un 1er épisode en rémission ; >= 2 ans (ou indéfini) si >= 2–3 épisodes, sévère ou antécédents suicidaires.",
+        "en": "Maintenance >= 6–9 mo after 1st episode remission; >= 2 y (or indefinite) if >= 2–3 episodes, severe, or suicidal history."
+      },
+      "citationRef": "canmat-org"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "mdd-remission-target",
+      "population": {
+        "fr": "Adultes TDM unipolaire",
+        "en": "Adults with unipolar MDD"
+      },
+      "parameter": {
+        "fr": "PHQ-9, Na+ et QTc",
+        "en": "PHQ-9, Na+, and QTc"
+      },
+      "targetRange": {
+        "fr": "PHQ-9 < 5 (rémission) ; Na+ >= 135 mmol/L ; citalopram max 20 mg/j (> 60 ans/hépatique/CYP2C19i), escitalopram max 10 mg/j (>= 65 ans/hépatique).",
+        "en": "PHQ-9 < 5 (remission); Na+ >= 135 mmol/L; citalopram max 20 mg/d (> 60 y/hepatic/CYP2C19i), escitalopram max 10 mg/d (>= 65 y/hepatic)."
+      },
+      "rationale": {
+        "fr": "Règle 32 (KM) : pointeur de référence uniquement ; vérifier le Manuel RAMQ — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Rule 32 (KM): reference pointer only; verify active RAMQ Manual — Pharmasoins does not adjudicate payability."
+      },
+      "citationRef": "canmat-org"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "mdd-first-line-ssri",
+      "drugClass": {
+        "fr": "ISRS 1re ligne (éviter paroxétine en routine)",
+        "en": "First-line SSRIs (avoid routine paroxetine)"
+      },
+      "medicationInn": "escitalopram / sertraline / citalopram / fluoxetine",
+      "brandExamplesCanada": [
+        "Cipralex",
+        "Zoloft",
+        "Celexa",
+        "Prozac"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Escitalopram 10 mg, sertraline 50 mg, citalopram 20 mg, fluoxétine 20 mg PO DIE.",
+        "en": "Escitalopram 10 mg, sertraline 50 mg, citalopram 20 mg, fluoxetine 20 mg PO daily."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Escitalopram max 20 mg (10 mg >= 65 ans) ; citalopram max 40 mg (20 mg > 60 ans) ; sertraline 200 mg ; fluoxétine 60–80 mg.",
+        "en": "Escitalopram max 20 mg (10 mg >= 65 y); citalopram max 40 mg (20 mg > 60 y); sertraline 200 mg; fluoxetine 60–80 mg."
+      },
+      "titrationGuidance": {
+        "fr": "Alerte Santé Canada < 25 ans (suivi 1–2 sem). Sertraline 1re ligne en allaitement ; ne jamais cesser brusquement un ISRS stable en grossesse sans prescripteur.",
+        "en": "Health Canada < 25 y warning (1–2 wk check). Sertraline first-line in lactation; never abruptly stop stable SSRI in pregnancy without prescriber."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement majeur en MRC légère–modérée.",
+        "en": "No major change in mild–moderate CKD."
+      },
+      "hepaticAdjustment": {
+        "fr": "Réduire de moitié citalopram (20 mg) et escitalopram (10 mg).",
+        "en": "Halve max citalopram (20 mg) and escitalopram (10 mg)."
+      },
+      "contraindications": {
+        "fr": "IMAO (sevrages stricts !), pimozide, QT long congénital (citalopram/escitalopram).",
+        "en": "MAOIs (strict washouts!), pimozide, congenital long QT (citalopram/escitalopram)."
+      },
+      "adverseEffects": {
+        "fr": "Nausées, dysfonction sexuelle, SIADH (Na+ < 135), saignement GI (+ AINS/ACO), syndrome de retrait.",
+        "en": "Nausea, sexual dysfunction, SIADH (Na+ < 135), GI bleed (+ NSAID/OAC), discontinuation syndrome."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Paroxétine évitée en 1re ligne (anticholinergique, retrait sévère, tératogénicité).",
+        "en": "Avoid paroxetine as routine first-line (anticholinergic, severe withdrawal, teratogenicity)."
+      },
+      "clinicalPearls": {
+        "fr": "Fluoxétine (norfluoxétine t½ 4–16 j) : sevrage OBLIGATOIRE >= 5 sem avant tout IMAO !",
+        "en": "Fluoxetine (norfluoxetine t½ 4–16 d): MANDATORY >= 5-wk washout before any MAOI!"
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "mdd-first-line-snri-atypical",
+      "drugClass": {
+        "fr": "IRSN & atypiques 1re ligne",
+        "en": "First-line SNRIs & atypical antidepressants"
+      },
+      "medicationInn": "venlafaxine / desvenlafaxine / duloxetine / bupropion / mirtazapine / vortioxetine / vilazodone",
+      "brandExamplesCanada": [
+        "Effexor XR",
+        "Pristiq",
+        "Cymbalta",
+        "Wellbutrin XL",
+        "Remeron",
+        "Trintellix",
+        "Viibryd"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Venlafaxine XR 75 mg, desvenlafaxine 50 mg, duloxétine 30–60 mg, bupropion XL 150 mg, mirtazapine 15 mg HS, vortioxétine 10 mg, vilazodone 10 mg (AVEC REPAS !).",
+        "en": "Venlafaxine XR 75 mg, desvenlafaxine 50 mg, duloxetine 30–60 mg, bupropion XL 150 mg, mirtazapine 15 mg HS, vortioxetine 10 mg, vilazodone 10 mg (WITH FOOD!)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Bupropion XL max 300 mg (450 mg exceptionnel) ; vortioxétine max 10 mg avec CYP2D6i puissant.",
+        "en": "Bupropion XL max 300 mg (450 mg exception); vortioxetine max 10 mg with strong CYP2D6i."
+      },
+      "titrationGuidance": {
+        "fr": "Desvenlafaxine 50 mg ER NE SE COUPE PAS. Options à faible risque sexuel : bupropion, mirtazapine, vortioxétine, vilazodone.",
+        "en": "Desvenlafaxine 50 mg ER CANNOT be split. Lower sexual-dysfunction options: bupropion, mirtazapine, vortioxetine, vilazodone."
+      },
+      "renalAdjustment": {
+        "fr": "Duloxétine éviter si CrCl < 30 mL/min ; desvenlafaxine q48h si < 30 mL/min.",
+        "en": "Duloxetine avoid if CrCl < 30 mL/min; desvenlafaxine q48h if < 30 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Duloxétine éviter en maladie hépatique chronique/alcool.",
+        "en": "Duloxetine avoid in chronic liver disease/alcohol use."
+      },
+      "contraindications": {
+        "fr": "Bupropion : CI ABSOLUE anorexie/boulimie actuelle ou passée, épilepsie, sevrage alcool/BZRA. IMAO.",
+        "en": "Bupropion: ABSOLUTE CI current/past anorexia or bulimia, seizures, alcohol/BZRA withdrawal. MAOIs."
+      },
+      "adverseEffects": {
+        "fr": "HTA (venlafaxine), retrait sévère (venlafaxine/desvenlafaxine), prise de poids/sédation (mirtazapine 7,5–15 mg).",
+        "en": "HTN (venlafaxine), severe withdrawal (venlafaxine/desvenlafaxine), weight gain/sedation (mirtazapine 7.5–15 mg)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Dextrométhorphane-bupropion (Auvelity) NON commercialisé au Canada.",
+        "en": "Dextromethorphan-bupropion (Auvelity) is NOT marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Vilazodone DOIT être pris avec de la nourriture (biodisponibilité divisée par 2 à jeun).",
+        "en": "Vilazodone MUST be taken with food (bioavailability halved fasting)."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "mdd-maoi-washout-matrix",
+      "profile": {
+        "fr": "Matrice critique de transition et sevrage IMAO / décroissance hyperbolique",
+        "en": "Critical MAOI Washout & Hyperbolic Tapering Matrix"
+      },
+      "initialDose": {
+        "fr": "Switch ISRS/IRSN -> ISRS/IRSN : chassé-croisé progressif 1–4 sem (direct si même classe à dose équivalente).",
+        "en": "SSRI/SNRI -> SSRI/SNRI switch: cross-taper 1–4 wk (direct if equivalent same-class dose)."
+      },
+      "stepAdjustment": {
+        "fr": "Sevrages OBLIGATOIRES : fluoxétine -> tout IMAO (phénelzine, tranylcypromine, moclobémide, linézolide) >= 5 semaines ! Autre ISRS/IRSN -> IMAO irréversible >= 14 jours (5–7 j avant moclobémide) ; IMAO irréversible -> sérotoninergique >= 14 jours (24 h après moclobémide).",
+        "en": "MANDATORY washouts: fluoxetine -> any MAOI (phenelzine, tranylcypromine, moclobemide, linezolid) >= 5 weeks! Other SSRI/SNRI -> irreversible MAOI >= 14 days (5–7 d before moclobemide); irreversible MAOI -> serotonergic >= 14 days (24 h after moclobemide)."
+      },
+      "monitoringInterval": {
+        "fr": "Distinguer retrait (1–4 j, symptômes grippaux/décharges électriques, soulagement rapide à la reprise) vs rechute (>= 2–4 sem).",
+        "en": "Distinguish withdrawal (1–4 d, flu-like/brain zaps, rapid relief on restart) vs relapse (>= 2–4 wk)."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Décroissance hyperbolique individualisée sur semaines–mois (surtout paroxétine, venlafaxine, desvenlafaxine).",
+        "en": "Individualized hyperbolic taper over weeks–months (especially paroxetine, venlafaxine, desvenlafaxine)."
+      },
+      "citationRef": "canmat-org"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "mdd-serial-monitoring",
+      "phase": {
+        "fr": "Suivi initial et entretien TDM",
+        "en": "Initial & maintenance MDD monitoring"
+      },
+      "parameters": {
+        "fr": "PHQ-9, suicidalité/activation (< 25 ans), PA (venlafaxine), Na+ (si >= 65 ans/diurétique), saignement GI, poids.",
+        "en": "PHQ-9, suicidality/activation (< 25 y), BP (venlafaxine), Na+ (if >= 65 y/diuretic), GI bleed, weight."
+      },
+      "interval": {
+        "fr": "1–2 sem (< 25 ans / début), 2–4 sem (précoce), 6–8 sem (réponse complète), puis q3–6 mois.",
+        "en": "1–2 wk (< 25 y / start), 2–4 wk (early), 6–8 wk (full response), then q3–6 mo."
+      },
+      "actionThresholds": {
+        "fr": "Crise suicidaire -> 911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2). Na+ < 130 mmol/L ou syndrome sérotoninergique -> 911.",
+        "en": "Suicidal crisis -> 911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2). Na+ < 130 mmol/L or serotonin syndrome -> 911."
+      },
+      "citationRef": "canmat-org"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "mdd-psychotherapy-crisis",
+      "topic": {
+        "fr": "Psychothérapie, crise et alliance thérapeutique",
+        "en": "Psychotherapy, crisis lines & adherence"
+      },
+      "guidance": {
+        "fr": "TCC/TIP recommandée en 1re ligne (légère–modérée) ou combinée. Ne jamais cesser brutalement. Lignes d’aide 24/7 : 911 (danger immédiat), 988, 1-866-APPELLE, Info-Social 811 (option 2) et Info-Santé 811.",
+        "en": "CBT/IPT recommended first-line (mild–moderate) or combined. Never stop abruptly. 24/7 help lines: 911 (immediate danger), 988, 1-866-APPELLE, Info-Social 811 (option 2), and Info-Santé 811."
+      },
+      "citationRef": "phac-988"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "mdd-maoi-washout-int",
+      "category": "serotonergic-cns",
+      "direction": {
+        "fr": "HAUSSE critique (syndrome sérotoninergique fatal)",
+        "en": "Critical INCREASE (fatal serotonin syndrome)"
+      },
+      "interactingAgents": [
+        "fluoxetine",
+        "phenelzine",
+        "tranylcypromine",
+        "moclobemide",
+        "linezolid"
+      ],
+      "mechanism": {
+        "fr": "Inhibition de la MAO avec persistance prolongée de la norfluoxétine (t1/2 4–16 j).",
+        "en": "MAO blockade with prolonged norfluoxetine persistence (t1/2 4–16 d)."
+      },
+      "clinicalManagement": {
+        "fr": "Attendre >= 5 semaines après fluoxétine avant tout IMAO/moclobémide/linézolide ; 14 j autres ISRS/IRSN (24 h post-moclobémide). Urgence : 911.",
+        "en": "Wait >= 5 weeks after fluoxetine before any MAOi/moclobemide/linezolid; 14 d other SSRI/SNRI (24 h post-moclobemide). Emergency: 911."
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "mdd-cyp2d6-tamoxifen",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "BAISSE d’efficacité du tamoxifène / HAUSSE QT",
+        "en": "DECREASED tamoxifen efficacy / INCREASED QT"
+      },
+      "interactingAgents": [
+        "paroxetine",
+        "fluoxetine",
+        "bupropion",
+        "tamoxifen",
+        "citalopram"
+      ],
+      "mechanism": {
+        "fr": "Inhibition puissante CYP2D6 bloquant l’activation du tamoxifène ; CYP2C19i augmente le citalopram.",
+        "en": "Potent CYP2D6 inhibition blocks tamoxifen activation; CYP2C19i raises citalopram."
+      },
+      "clinicalManagement": {
+        "fr": "Privilégier venlafaxine/escitalopram avec tamoxifène ; plafonner citalopram à 20 mg/j (> 60 ans/hépatique/CYP2C19i).",
+        "en": "Prefer venlafaxine/escitalopram with tamoxifen; cap citalopram at 20 mg/d (> 60 y/hepatic/CYP2C19i)."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "mdd-youth-peripartum-elderly",
+      "population": {
+        "fr": "Jeunes < 25 ans, grossesse/allaitement et aînés >= 65 ans",
+        "en": "Youth < 25 y, pregnancy/lactation, and older adults >= 65 y"
+      },
+      "recommendations": {
+        "fr": "Suivi rapproché 1–2 sem si < 25 ans (alerte suicidalité Santé Canada). En allaitement, sertraline souvent privilégiée. Chez l’aîné, vérifier Na+ (SIADH) et QT (citalopram 20 mg, escitalopram 10 mg).",
+        "en": "Close 1–2 wk check if < 25 y (Health Canada suicidality warning). In lactation, sertraline often preferred. In elderly, track Na+ (SIADH) and QT (citalopram 20 mg, escitalopram 10 mg)."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Ne jamais cesser brusquement un ISRS stable en grossesse sans prescripteur. Crise suicidaire : 911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2).",
+        "en": "Never abruptly stop a stable SSRI in pregnancy without prescriber. Suicidal crisis: 911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2)."
+      },
+      "citationRef": "phac-988"
+    }
+  ]
+}

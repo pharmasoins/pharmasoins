@@ -335,14 +335,14 @@ test('compileDecisionTreeToTriples and compileBillingReferenceListsToTriples emi
 test('summarizeSignoffStatus returns exact wave counts and generateSignoffPacket renders waves 2, 3A, and 3B without AQPP', () => {
   const status = summarizeSignoffStatus();
   assert.equal(status.ok, true);
-  assert.equal(status.total, 55);
+  assert.equal(status.total, 59);
   assert.equal(status.verified, 0);
-  assert.equal(status.pending, 55);
+  assert.equal(status.pending, 59);
   assert.equal(status.waves.wave1.total, 10);
   assert.equal(status.waves.wave1.verified, 0);
   assert.equal(status.waves.wave1.pending, 10);
   assert.equal(status.waves.wave1.packet, 'docs/signoff-wave1-pl67.md');
-  assert.equal(status.waves.wave2.total, 9);
+  assert.equal(status.waves.wave2.total, 13);
   assert.equal(status.waves.wave2.packet, 'docs/signoff-wave2-chronic.md');
   assert.equal(status.waves['wave3-pl31'].total, 9);
   assert.equal(status.waves['wave3-pl31'].packet, 'docs/signoff-wave3-pl31.md');
@@ -350,7 +350,7 @@ test('summarizeSignoffStatus returns exact wave counts and generateSignoffPacket
   assert.equal(status.waves['wave3-pl41'].packet, 'docs/signoff-wave3-pl41.md');
 
   const waveChecks = [
-    { wave: 'wave2', ids: ['chronic-anticoagulotherapie', 'chronic-tdah'], expectedHeading: 'Review Index (9 Conditions)' },
+    { wave: 'wave2', ids: ['chronic-anticoagulotherapie', 'chronic-anxiete-generalisee', 'chronic-depression-majeure', 'chronic-douleur-chronique', 'chronic-insuffisance-cardiaque', 'chronic-tdah'], expectedHeading: 'Review Index (13 Conditions)' },
     { wave: 'wave3-pl31', ids: ['pl31-gonorrhee-chlamydia', 'pl31-zona'], expectedHeading: 'Wave 3A' },
     { wave: 'wave3-pl41', ids: ['pl41-infection-urinaire-femme', 'pl41-vaginite-levure'], expectedHeading: 'Wave 3B' },
   ];

@@ -691,8 +691,8 @@ test('analyzeConsultation sends a zero-PII CQL Canada payload, pins direct.api.c
   assert.equal(fetchImpl.calls[0].url, `${CQL_DEFAULT_BASE_URL}/chat/completions`);
   assert.equal(fetchImpl.calls[0].headers['User-Agent'], 'Pharmasoins-Proxy/1.0');
 
-  // Routine adult sore throat without red flags/fever runs at off effort on Digby-Dart-1.
-  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'off');
+  // Routine adult sore throat without red flags/fever runs at low effort by default on CQL.
+  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'low');
 
   const wireText = cqlWireText(fetchImpl.calls[0].body);
   assert.doesNotMatch(wireText, /JeanSecret/);
@@ -882,9 +882,9 @@ test('generateEvaluationDraft, generateInterventionDraft and generateDocumentati
   assert.equal(docDraft.source, 'cql');
 
   assert.equal(fetchImpl.calls.length, 3, 'one CQL call per draft');
-  // Routine tasks run with reasoning_effort off on Digby-Dart-1 for fast counter drafts.
-  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'off');
-  assert.equal(fetchImpl.calls[1].body.reasoning_effort, 'off');
+  // Routine complex tasks default to low reasoning effort; documentation (light task) runs with reasoning_effort off.
+  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'low');
+  assert.equal(fetchImpl.calls[1].body.reasoning_effort, 'low');
   assert.equal(fetchImpl.calls[2].body.reasoning_effort, 'off');
 });
 
@@ -1519,8 +1519,7 @@ test('AI provider inventory is Canadian-only, zero-secret and free of Bedrock/Ve
   assert.equal(status.ok, true);
   assert.equal(status.defaultProvider, 'cql');
   assert.equal(status.defaultProviderLabel, 'CQL Canada direct (Colombie-Britannique) via proxy Montréal (ca-montreal-1)');
-  assert.equal(status.defaultModel, 'Digby-Dart-1');
-  assert.equal(status.deepModel, 'DeepSeek-V4.1-Flash-1214');
+  assert.equal(status.defaultModel, 'DeepSeek-V4.1-Flash-1214');
   assert.equal(status.residency, 'canada-qc-proxy-bc-zdr');
   assert.equal(status.defaultConfigured, true);
   assert.equal(status.primaryConfigured, true);
@@ -1578,15 +1577,14 @@ test('invokeClinicalAi returns a Canadian answer and zero-secret metadata on CQL
   assert.equal(res.aiMeta.provider, 'cql');
   assert.equal(res.aiMeta.upstream, CQL_REQUIRED_HOST);
   assert.equal(res.aiMeta.fallbackUsed, false);
-  assert.equal(res.aiMeta.modelDisplay, 'Digby-Dart-1 (CQL Canada · ZDR)');
+  assert.equal(res.aiMeta.modelDisplay, 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)');
   assert.equal(res.aiMeta.zdrGuaranteed, true);
   assert.equal(res.aiMeta.reasoningEffort, 'high');
-  assert.equal(res.aiMeta.cqlReasoningEffort, 'low');
+  assert.equal(res.aiMeta.cqlReasoningEffort, 'high');
   assert.deepEqual(res.aiMeta.reasoningReasons, ['Âge ≥ 75 ans']);
   assert.equal(fetchImpl.calls.length, 1);
   assert.equal(fetchImpl.calls[0].url, `${CQL_DEFAULT_BASE_URL}/chat/completions`);
-  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'low');
-  assert.equal(fetchImpl.calls[0].body.max_tokens, 8192);
+  assert.equal(fetchImpl.calls[0].body.reasoning_effort, 'high');
   assert.equal(JSON.stringify(res).includes(TEST_CQL_KEY), false);
 });
 

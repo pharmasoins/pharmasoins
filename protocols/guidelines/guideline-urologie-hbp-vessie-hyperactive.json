@@ -1,0 +1,459 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "urologie-hbp-vessie-hyperactive",
+  "title": {
+    "fr": "Ligne directrice clinique — Urologie ambulatoire : HBP et vessie hyperactive (OAB)",
+    "en": "Clinical Practice Guideline — Outpatient Urology: BPH & Overactive Bladder (OAB)"
+  },
+  "conditionName": {
+    "fr": "Hyperplasie bénigne de la prostate (HBP) et vessie hyperactive (OAB)",
+    "en": "Benign prostatic hyperplasia (BPH) and overactive bladder (OAB)"
+  },
+  "clinicalDomains": [
+    "urologie",
+    "geriatrie",
+    "maladies-chroniques"
+  ],
+  "relatedProtocolIds": [
+    "chronic-hypertension-arterielle",
+    "pl41-infection-urinaire-femme"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Repères HBP et vessie hyperactive (CUA / Beers) : alpha-1 bloqueurs (tamsulosine — alerte IFIS chirurgie cataracte !), 5-ARI (finastéride/dutastéride : règle critique aps_psa x 2 après 6 mois, CI manipulation grossesse, don de sang 1 mois / 6 mois dutastéride), mirabégron privilégié chez l’aîné (zéro ACB, PA/CYP2D6), oxybutynine à éviter (Beers démence/délirium Coupland 2019, antagonisme IChE). Vibégron non commercialisé au Canada.",
+    "en": "BPH and OAB guidance (CUA / Beers): alpha-1 blockers (tamsulosin — cataract IFIS flag!), 5-ARIs (finasteride/dutasteride: critical aps_psa x 2 rule after 6 mo, pregnancy handling CI, blood deferral 1 mo / 6 mo dutasteride), mirabegron preferred in older adults (zero ACB, BP/CYP2D6), avoid oxybutynin (Beers dementia/delirium Coupland 2019, ChEI antagonism). Vibegron not marketed in Canada."
+  },
+  "keywords": [
+    "hbp",
+    "bph",
+    "tamsulosin",
+    "ifis",
+    "finasteride",
+    "dutasteride",
+    "aps_psa",
+    "psa",
+    "oab",
+    "vessie",
+    "mirabegron",
+    "myrbetriq",
+    "oxybutynin",
+    "solifenacin",
+    "trospium",
+    "acb",
+    "beers"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / Info-Santé 811 — Urgence 911 : rétention urinaire aiguë (douleur sus-pubienne sévère, incapacité d’uriner), hématurie macroscopique avec caillots, urosepsis (fièvre + douleur lombaire), glaucome aigu à angle fermé sous antimuscarinique ou syncope orthostatique sévère.",
+      "en": "911 / Info-Santé 811 — Call 911 immediately: acute urinary retention (severe suprapubic pain, inability to void), gross hematuria with clots, urosepsis (fever + flank pain), acute angle-closure glaucoma on antimuscarinic, or severe orthostatic syncope/trauma."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811 ou réévaluation urologique/médicale.",
+      "en": "Without critical red flags, direct to Info-Santé 811 or medical/urology review."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room bilingual synthesis citing CUA BPH/OAB (cite-only www.cua.org), Health Canada DPD (OGL-Canada-2.0), openFDA single-agent labels (US-Gov-Public-Domain), and primary trial PMIDs (MTOPS 14681504, CombAT 19825505, SCORPIO 23182126, Coupland 31233095). Zero copied AGS/STOPP tables; zero cite-only quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "cua-bph",
+      "authority": "Canadian Urological Association (CUA)",
+      "title": "CUA Male LUTS/BPH & OAB Guidance (cite-only)",
+      "url": "https://www.cua.org/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "dpd-tamsulosin",
+      "authority": "Santé Canada DPD",
+      "title": "DPD – Tamsulosin & 5-ARI Records (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=TAMSULOSIN&lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "pmid-mtops",
+      "authority": "N Engl J Med",
+      "title": "MTOPS Combination BPH Therapy (PMID 14681504)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/14681504/",
+      "publishedDate": "2003-12-18"
+    },
+    {
+      "id": "pmid-combat",
+      "authority": "Eur Urol",
+      "title": "CombAT Dutasteride + Tamsulosin (PMID 19825505)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19825505/",
+      "publishedDate": "2010-01-01"
+    },
+    {
+      "id": "pmid-scorpio",
+      "authority": "Eur Urol",
+      "title": "SCORPIO Mirabegron OAB RCT (PMID 23182126)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23182126/",
+      "publishedDate": "2013-02-01"
+    },
+    {
+      "id": "pmid-coupland",
+      "authority": "JAMA Intern Med",
+      "title": "Anticholinergic Burden & Dementia (PMID 31233095)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31233095/",
+      "publishedDate": "2019-06-24"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "uro-bph-oab-triage",
+      "category": "classification",
+      "title": {
+        "fr": "Repères HBP vs vessie hyperactive et drapeaux rouges",
+        "en": "BPH vs OAB Cues & Red Flags"
+      },
+      "criteria": {
+        "fr": "HBP : symptômes obstructifs/irritatifs (score IPSS) et volume prostatique >= 30–40 mL ou aps_psa >= 1,5 µg/L pour bithérapie 5-ARI (MTOPS/CombAT). OAB : urgenturie avec ou sans incontinence après exclusion d’infection urinaire, hématurie, rétention urinaire ou HBP obstructive.",
+        "en": "BPH: voiding/storage LUTS (IPSS score); prostate >= 30–40 mL or aps_psa >= 1.5 µg/L favors 5-ARI combination (MTOPS/CombAT). OAB: urgency with/without incontinence after ruling out UTI, hematuria, urinary retention, or obstructing BPH."
+      },
+      "clinicalNotes": {
+        "fr": "Note Canada : vibégron (Gemtesa) n’est PAS commercialisé au Canada — orienter vers mirabégron (Myrbetriq).",
+        "en": "Canada note: vibegron (Gemtesa) is NOT marketed in Canada — steer to mirabegron (Myrbetriq)."
+      },
+      "citationRef": "cua-bph"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "uro-targets",
+      "population": {
+        "fr": "Adulte HBP ou OAB",
+        "en": "Adult BPH or OAB"
+      },
+      "parameter": {
+        "fr": "Symptômes, aps_psa x 2 et fardeau ACB",
+        "en": "Symptoms, aps_psa x 2 & ACB burden"
+      },
+      "targetRange": {
+        "fr": "Soulagement alpha-1 en 1–2 sem ; 5-ARI 3–6 mois (aps_psa x 2 dès 6 mois) ; zéro anticholinergique Beers chez l’aîné vulnérable",
+        "en": "Alpha-1 relief 1–2 wk; 5-ARI 3–6 mo (aps_psa x 2 at >= 6 mo); zero Beers anticholinergics in frail older adults"
+      },
+      "rationale": {
+        "fr": "Réduit rétention urinaire aiguë/chirurgie (HBP), chutes/délirium/démence (OAB) et retards diagnostiques de cancer prostatique.",
+        "en": "Reduces AUR/surgery (BPH), falls/delirium/dementia (OAB), and delayed prostate cancer detection."
+      },
+      "citationRef": "pmid-combat"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "uro-alpha1",
+      "drugClass": {
+        "fr": "Alpha-1 bloqueurs (HBP)",
+        "en": "Alpha-1 blockers (BPH)"
+      },
+      "medicationInn": "tamsulosin",
+      "brandExamplesCanada": [
+        "alfuzosin",
+        "silodosin",
+        "tadalafil"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Prendre 30 min après un repas ; effet en 1–2 sem (ne réduit pas le volume prostatique). ALERTE OPHTALMOLOGIE : syndrome de l’iris flasque peropératoire (IFIS — surtout tamsulosine !) : avertir le chirurgien AVANT toute chirurgie de cataracte ! Surveiller hypotension orthostatique/chutes (co-usage IPDE5 sildénafil/tadalafil — CI absolue nitrates !). Silodosine : CI si CrCl < 30 mL/min ou inhibiteur puissant CYP3A4.",
+        "en": "Take 30 min after meal; relief in 1–2 wk (does not shrink prostate). OPHTHALMOLOGY ALERT: Intraoperative Floppy Iris Syndrome (IFIS — especially tamsulosin!): warn eye surgeon BEFORE any cataract surgery! Monitor orthostatic hypotension/falls (PDE5i sildenafil/tadalafil — absolute nitrate CI!). Silodosin: CI if CrCl < 30 mL/min or strong CYP3A4 inhibitor."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Prendre 30 min après un repas ; effet en 1–2 sem (ne réduit pas le volume prostatique). ALERTE OPHTALMOLOGIE : syndrome de l’iris flasque peropératoire (IFIS — surtout tamsulosine !) : avertir le chirurgien AVANT toute chirurgie de cataracte ! Surveiller hypotension orthostatique/chutes (co-usage IPDE5 sildénafil/tadalafil — CI absolue nitrates !). Silodosine : CI si CrCl < 30 mL/min ou inhibiteur puissant CYP3A4.",
+        "en": "Take 30 min after meal; relief in 1–2 wk (does not shrink prostate). OPHTHALMOLOGY ALERT: Intraoperative Floppy Iris Syndrome (IFIS — especially tamsulosin!): warn eye surgeon BEFORE any cataract surgery! Monitor orthostatic hypotension/falls (PDE5i sildenafil/tadalafil — absolute nitrate CI!). Silodosin: CI if CrCl < 30 mL/min or strong CYP3A4 inhibitor."
+      },
+      "citationRef": "dpd-tamsulosin"
+    },
+    {
+      "id": "uro-5ari",
+      "drugClass": {
+        "fr": "Inhibiteurs de la 5-alpha-réductase (5-ARI)",
+        "en": "5-alpha-reductase inhibitors (5-ARIs)"
+      },
+      "medicationInn": "finasteride",
+      "brandExamplesCanada": [
+        "dutasteride"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Début d’action lent (3–6 mois) ; bithérapie avec alpha-1 si prostate >= 30–40 mL / aps_psa >= 1,5 µg/L (MTOPS/CombAT). RÈGLE LABO CRITIQUE : finastéride/dutastéride divisent l’aps_psa par 2 après 6 mois -> MULTIPLIER l’APS mesuré par 2 (x 2) ! Toute hausse confirmée -> urologie urgente. TÉRATOGÈNE : femme enceinte NE DOIT PAS manipuler comprimé écrasé/brisé (finastéride) ni capsule percée (dutastéride). Don de sang différé : 1 mois (finastéride), 6 mois (dutastéride).",
+        "en": "Slow onset (3–6 mo); combine with alpha-1 if prostate >= 30–40 mL / aps_psa >= 1.5 µg/L (MTOPS/CombAT). CRITICAL LAB RULE: finasteride/dutasteride halve aps_psa after 6 mo -> MULTIPLY measured PSA by 2 (x 2)! Any confirmed rise -> urgent urology. TERATOGENIC: pregnant women MUST NOT handle crushed/broken finasteride tablets or leaking dutasteride capsules. Blood deferral: 1 mo (finasteride), 6 mo (dutasteride)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Début d’action lent (3–6 mois) ; bithérapie avec alpha-1 si prostate >= 30–40 mL / aps_psa >= 1,5 µg/L (MTOPS/CombAT). RÈGLE LABO CRITIQUE : finastéride/dutastéride divisent l’aps_psa par 2 après 6 mois -> MULTIPLIER l’APS mesuré par 2 (x 2) ! Toute hausse confirmée -> urologie urgente. TÉRATOGÈNE : femme enceinte NE DOIT PAS manipuler comprimé écrasé/brisé (finastéride) ni capsule percée (dutastéride). Don de sang différé : 1 mois (finastéride), 6 mois (dutastéride).",
+        "en": "Slow onset (3–6 mo); combine with alpha-1 if prostate >= 30–40 mL / aps_psa >= 1.5 µg/L (MTOPS/CombAT). CRITICAL LAB RULE: finasteride/dutasteride halve aps_psa after 6 mo -> MULTIPLY measured PSA by 2 (x 2)! Any confirmed rise -> urgent urology. TERATOGENIC: pregnant women MUST NOT handle crushed/broken finasteride tablets or leaking dutasteride capsules. Blood deferral: 1 mo (finasteride), 6 mo (dutasteride)."
+      },
+      "citationRef": "pmid-mtops"
+    },
+    {
+      "id": "uro-oab-b3",
+      "drugClass": {
+        "fr": "Agoniste bêta-3 (OAB privilégié aîné)",
+        "en": "Beta-3 agonist (preferred OAB in elderly)"
+      },
+      "medicationInn": "mirabegron",
+      "brandExamplesCanada": [],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Mirabégron (Myrbetriq, 25–50 mg OD) : PRÉFÉRÉ chez l’aîné (ZÉRO risque anticholinergique/ACB ! — SCORPIO). Surveiller PA (CI si HTA non contrôlée >= 180/110 mmHg) et inhibition CYP2D6 (métoprolol, désipramine, digoxine ~+27 %). Note : vibégron non commercialisé au Canada.",
+        "en": "Mirabegron (Myrbetriq, 25–50 mg OD): PREFERRED in older adults (ZERO anticholinergic/ACB risk! — SCORPIO). Monitor BP (CI severe uncontrolled HTN >= 180/110 mmHg) and CYP2D6 inhibition (metoprolol, desipramine, digoxin ~+27%). Note: vibegron not marketed in Canada."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Mirabégron (Myrbetriq, 25–50 mg OD) : PRÉFÉRÉ chez l’aîné (ZÉRO risque anticholinergique/ACB ! — SCORPIO). Surveiller PA (CI si HTA non contrôlée >= 180/110 mmHg) et inhibition CYP2D6 (métoprolol, désipramine, digoxine ~+27 %). Note : vibégron non commercialisé au Canada.",
+        "en": "Mirabegron (Myrbetriq, 25–50 mg OD): PREFERRED in older adults (ZERO anticholinergic/ACB risk! — SCORPIO). Monitor BP (CI severe uncontrolled HTN >= 180/110 mmHg) and CYP2D6 inhibition (metoprolol, desipramine, digoxin ~+27%). Note: vibegron not marketed in Canada."
+      },
+      "citationRef": "pmid-scorpio"
+    },
+    {
+      "id": "uro-oab-antimusc",
+      "drugClass": {
+        "fr": "Antimuscariniques (prudence Beers / ACB)",
+        "en": "Antimuscarinics (Beers / ACB caution)"
+      },
+      "medicationInn": "oxybutynin",
+      "brandExamplesCanada": [
+        "trospium",
+        "solifenacin",
+        "fesoterodine",
+        "tolterodine"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "ÉVITER l’oxybutynine (surtout IR) chez l’aîné : fardeau ACB = 3 maximal, délirium, chutes et risque accru de démence (Coupland 2019) ! Si antimuscarinique requis, préférer trospium (amine quaternaire, passage BHE minimal) ou solifénacine/fésotérodine. CI : glaucome à angle fermé, rétention urinaire/gastrique. Antagonisme direct avec donépézil/rivastigmine/galantamine !",
+        "en": "AVOID oxybutynin (especially IR) in older adults: highest ACB = 3 burden, delirium, falls, and dementia risk (Coupland 2019)! If antimuscarinic required, prefer trospium (quaternary amine, minimal BBB crossing) or solifenacin/fesoterodine. CI: narrow-angle glaucoma, urinary/gastric retention. Direct antagonism with donepezil/rivastigmine/galantamine!"
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "ÉVITER l’oxybutynine (surtout IR) chez l’aîné : fardeau ACB = 3 maximal, délirium, chutes et risque accru de démence (Coupland 2019) ! Si antimuscarinique requis, préférer trospium (amine quaternaire, passage BHE minimal) ou solifénacine/fésotérodine. CI : glaucome à angle fermé, rétention urinaire/gastrique. Antagonisme direct avec donépézil/rivastigmine/galantamine !",
+        "en": "AVOID oxybutynin (especially IR) in older adults: highest ACB = 3 burden, delirium, falls, and dementia risk (Coupland 2019)! If antimuscarinic required, prefer trospium (quaternary amine, minimal BBB crossing) or solifenacin/fesoterodine. CI: narrow-angle glaucoma, urinary/gastric retention. Direct antagonism with donepezil/rivastigmine/galantamine!"
+      },
+      "citationRef": "pmid-coupland"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "uro-alpha-pde5-cyp3a4",
+      "category": "pharmacodynamic-effect-on-other-drugs",
+      "direction": {
+        "fr": "Alpha-1 + IPDE5 / CYP3A4i et OAB + IChE",
+        "en": "Alpha-1 + PDE5i / CYP3A4i & OAB + ChEI"
+      },
+      "interactingAgents": [
+        "tamsulosin",
+        "silodosin",
+        "sildenafil",
+        "tadalafil",
+        "oxybutynin",
+        "donepezil"
+      ],
+      "mechanism": {
+        "fr": "Vasodilatation additive / inhibition CYP3A4 et antagonisme muscarinique central.",
+        "en": "Additive vasodilation / CYP3A4 inhibition and central muscarinic antagonism."
+      },
+      "clinicalManagement": {
+        "fr": "Stabiliser alpha-1 avant IPDE5 ; éviter silodosine + CYP3A4i puissant ; remplacer oxybutynine par mirabégron sous donépézil/rivastigmine/galantamine.",
+        "en": "Stabilize alpha-1 before PDE5i; avoid silodosin + strong CYP3A4i; swap oxybutynin to mirabegron on donepezil/rivastigmine/galantamine."
+      },
+      "citationRef": "cua-bph"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "uro-oab-stepwise",
+      "profile": {
+        "fr": "Escalier thérapeutique OAB chez l’aîné",
+        "en": "Stepwise OAB therapy in older adults"
+      },
+      "initialDose": {
+        "fr": "Mesures comportementales (rééducation périnéale, limiter caféine/alcool/liquides le soir)",
+        "en": "Behavioral therapy (bladder training, pelvic floor, limit evening fluids/caffeine/alcohol)"
+      },
+      "stepAdjustment": {
+        "fr": "Mirabégron 25 mg OD (-> 50 mg si toléré, PA contrôlée) avant tout antimuscarinique.",
+        "en": "Mirabegron 25 mg OD (-> 50 mg if tolerated, BP controlled) before any antimuscarinic."
+      },
+      "monitoringInterval": {
+        "fr": "PA assise/orthostatique et tolérance à 4–8 sem.",
+        "en": "Seated/orthostatic BP and tolerability at 4–8 wk."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Rétention aiguë / hématurie / fièvre -> 911 ou urologie urgente.",
+        "en": "Acute retention / hematuria / fever -> 911 or urgent urology."
+      },
+      "citationRef": "pmid-scorpio"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-bph-oab",
+      "phase": {
+        "fr": "Panneau isolé 5 — HBP (aps_psa x 2) & OAB (PA / ACB)",
+        "en": "Isolated Panel 5 — BPH (aps_psa x 2) & OAB (BP / ACB)"
+      },
+      "parameters": {
+        "fr": "aps_psa (règle x 2 dès 6 mois sous finastéride/dutastéride !), score IPSS, PA orthostatique (tamsulosine/alfuzosine), drapeau cataracte IFIS, PA assise (mirabégron), score ACB/cognition (antimuscariniques).",
+        "en": "aps_psa (x 2 rule after 6 mo of finasteride/dutasteride!), IPSS score, orthostatic BP (tamsulosin/alfuzosin), cataract IFIS flag, seated BP (mirabegron), ACB/cognition review (antimuscarinics)."
+      },
+      "interval": {
+        "fr": "Départ, 4–8 sem (PA/tolérance), puis q6–12 mois (aps_psa).",
+        "en": "Baseline, 4–8 wk (BP/tolerability), then q6–12 mo (aps_psa)."
+      },
+      "actionThresholds": {
+        "fr": "aps_psa >= 20 µg/L ou hausse confirmée sous 5-ARI -> urologie urgente ; rétention aiguë/sepsis -> 911.",
+        "en": "aps_psa >= 20 µg/L or confirmed rise on 5-ARI -> urgent urology; acute retention/sepsis -> 911."
+      },
+      "citationRef": "cua-bph"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "uro-pregnancy-elderly",
+      "population": {
+        "fr": "Exposition grossesse (5-ARI) et aînés fragiles",
+        "en": "Pregnancy handling (5-ARIs) & frail older adults"
+      },
+      "recommendations": {
+        "fr": "Interdire toute manipulation de comprimé écrasé/capsule fissurée par une femme enceinte ; don de sang différé 6 mois (dutastéride) / 1 mois (finastéride). Privilégier mirabégron chez l’aîné.",
+        "en": "Forbid handling crushed tablets/leaking capsules by pregnant women; blood deferral 6 mo (dutasteride) / 1 mo (finasteride). Prefer mirabegron in older adults."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Éviter oxybutynine IR/ER chez les patients présentant troubles cognitifs ou risque de chutes.",
+        "en": "Avoid oxybutynin IR/ER in cognitive impairment or high fall risk."
+      },
+      "citationRef": "pmid-coupland"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "uro-counseling",
+      "topic": {
+        "fr": "Habitudes mictionnelles et avertissement chirurgie cataracte",
+        "en": "Voiding habits & cataract surgery warning"
+      },
+      "guidance": {
+        "fr": "Réduire caféine/alcool/liquides 2–3 h avant le coucher ; rééduquer la vessie ; signaler la prise antérieure ou actuelle de tamsulosine/alpha-1 avant toute chirurgie de cataracte (IFIS).",
+        "en": "Reduce caffeine/alcohol/fluids 2–3 h pre-bedtime; bladder training; always disclose past or current tamsulosin/alpha-1 use before cataract surgery (IFIS)."
+      },
+      "citationRef": "cua-bph"
+    }
+  ]
+}

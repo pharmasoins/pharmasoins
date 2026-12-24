@@ -1,0 +1,1561 @@
+{
+  "schemaVersion": "pharmasoins-counter-matrix-v1",
+  "id": "counter-topical-steroid-potency-ftu",
+  "matrixKind": "topical-steroid-ftu",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Matrice au comptoir — Puissance des corticostéroïdes topiques (Classes I–VII) et unités du bout du doigt (FTU)",
+    "en": "Counter Matrix — Canadian Topical Corticosteroid Potency Ladder (Classes I-VII) & FTU Guide"
+  },
+  "description": {
+    "fr": "Échelle canadienne originale Classes I–VII avec déplacements de puissance par véhicule (mométasone onguent II vs crème IV; bétaméthasone valérate onguent III vs crème V; HydroVal IV/V distinct d’hydrocortisone MVL VII NPN 80006671/80076698; Cutivate/Locoid exclus), plafonds clobétasol <= 50 g/semaine et calcipotriol <= 100 g/semaine, et charte FTU (Long & Finlay 1991, PMID 1806320).",
+    "en": "Original Canadian Classes I-VII potency ladder with vehicle potency shifts (mometasone ointment II vs cream IV; betamethasone valerate ointment III vs cream V; HydroVal IV/V distinct from Class VII OTC hydrocortisone NPN 80006671/80076698; Cutivate/Locoid excluded), clobetasol <= 50 g/week and calcipotriol <= 100 g/week caps, and FTU chart (Long & Finlay 1991, PMID 1806320)."
+  },
+  "disclaimer": {
+    "fr": "Soutien documentaire uniquement — automatically curated; not human verified (non validé par un clinicien humain). Aucun tableau CPS/RxTx/AAD copié; charte FTU tracée à Long & Finlay 1991 (PMID 1806320). Zéro code RAMQ sur les produits MVL. Urgence (cellulite faciale rapide, érythrodermie, crise surrénalienne) : 911; ingestion : CAPQ; non urgent : Info-Santé 811.",
+    "en": "Documentation support only — automatically curated; not human verified. Zero copied CPS/RxTx/AAD tables; FTU chart traced to Long & Finlay 1991 (PMID 1806320). Zero RAMQ billing codes on OTC items. Emergency (rapid facial cellulitis, erythroderma, adrenal crisis): 911; ingestion: CAPQ; non-urgent: Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "licence": {
+    "name": "Mixed Primary Open Government / Public Domain / Bibliographic Metadata Attribution",
+    "spdxOrTag": "Mixed-Primary-Attribution",
+    "url": null
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Reconstructed clean-room from live Health Canada DPD (Human+Marketed+activeingredient, OGL-Canada-2.0), LNHPD NPNs 80006671/80076698, openFDA SPLs (US-Gov-Public-Domain), and Europe PMC resultType=lite metadata (Long & Finlay 1991, PMID 1806320; zero abstracts). Zero copied CPS/AAD/textbook tables.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "Health Canada DPD & LNHPD (OGL-Canada-2.0), U.S. FDA openFDA SPL (US-Gov-Public-Domain), Europe PMC (PMID 1806320)",
+    "sourceUrls": [
+      "https://health-products.canada.ca/dpd-bdpp/",
+      "https://open.fda.gov/",
+      "https://europepmc.org/article/MED/1806320"
+    ]
+  },
+  "steroids": [
+    {
+      "id": "clobetasol-005-class-i",
+      "potencyClass": "I",
+      "potencyLabel": {
+        "fr": "Classe I — Ultra-puissant",
+        "en": "Class I — Ultra-high"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Propionate de clobétasol 0,05 % (onguent, crème, lotion)",
+        "en": "Clobetasol propionate 0.05% (ointment, cream, lotion)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Dermovate (02213273 / 02213265 / 02213281)",
+        "en": "Dermovate (02213273 / 02213265 / 02213281)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Max <= 50 g/semaine, 2–4 semaines consécutives (suppression axe HHS, vergetures). JAMAIS sur visage, paupières, aine, aisselles, siège ou enfant < 12 ans!",
+        "en": "Max <= 50 g/week, 2–4 consecutive weeks (HPA suppression, striae). NEVER on face, eyelids, groin, axillae, diaper area, or children < 12 y!"
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "02213273",
+        "02213265",
+        "02213281"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "clobetasol",
+        "dermovate",
+        "class i"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "032f1f4e-1f1c-409a-8fac-6449ee543caa",
+      "fdaEffectiveTime": "20260807",
+      "sourceQuote": "Treatment beyond 2 consecutive weeks is not recommended, and the total dosage should not exceed 50 g/week because of the potential for the drug to suppress the hypothalamic-pituitary- adrenal (HPA) axis.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-clobetasol-005-class-i",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02213273 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02213273&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-clobetasol-005-class-i",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 032f1f4e-1f1c-409a-8fac-6449ee543caa",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:032f1f4e-1f1c-409a-8fac-6449ee543caa&limit=1",
+          "publishedDate": "2026-08-07",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "halobetasol-005-class-i",
+      "potencyClass": "I",
+      "potencyLabel": {
+        "fr": "Classe I — Ultra-puissant",
+        "en": "Class I — Ultra-high"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Propionate d’halobétasol 0,05 % (crème, onguent)",
+        "en": "Halobetasol propionate 0.05% (cream, ointment)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Ultravate (01962701 / 01962728)",
+        "en": "Ultravate (01962701 / 01962728)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Max <= 50 g/semaine, <= 2 semaines consécutives. Exclure visage, plis et enfant < 12 ans.",
+        "en": "Max <= 50 g/week, <= 2 consecutive weeks. Avoid face, folds, and children < 12 y."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "01962701",
+        "01962728"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "halobetasol",
+        "ultravate"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "74e899db-1c1f-48b2-9913-5d32a14906ae",
+      "fdaEffectiveTime": "20250406",
+      "sourceQuote": "Apply a thin layer of ULTRAVATE lotion to the affected skin twice daily for up to two weeks.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-halobetasol-005-class-i",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 01962701 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=01962701&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-halobetasol-005-class-i",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 74e899db-1c1f-48b2-9913-5d32a14906ae",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:74e899db-1c1f-48b2-9913-5d32a14906ae&limit=1",
+          "publishedDate": "2025-04-06",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "betamethasone-dip-aug-class-i",
+      "potencyClass": "I",
+      "potencyLabel": {
+        "fr": "Classe I — Ultra-puissant",
+        "en": "Class I — Ultra-high"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Dipropionate de bétaméthasone augmenté 0,05 %",
+        "en": "Betamethasone dipropionate augmented 0.05%"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Diprolene (00629367)",
+        "en": "Diprolene (00629367)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Plaques épaisses seulement; max 2 semaines sans occlusion ni visage/plis/pédiatrie.",
+        "en": "Thick plaques only; max 2 weeks without occlusion; avoid face/folds/pediatrics."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "00629367"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "diprolene",
+        "augmented betamethasone"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "0b9543ad-2ca7-430d-aef9-81c376dc2e6c",
+      "fdaEffectiveTime": "20251119",
+      "sourceQuote": "Apply a thin film of DIPROLENE Ointment to the affected skin areas once or twice daily.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-betamethasone-dip-aug-class-i",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00629367 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00629367&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-betamethasone-dip-aug-class-i",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 0b9543ad-2ca7-430d-aef9-81c376dc2e6c",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:0b9543ad-2ca7-430d-aef9-81c376dc2e6c&limit=1",
+          "publishedDate": "2025-11-19",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "betamethasone-dip-005-class-ii",
+      "potencyClass": "II",
+      "potencyLabel": {
+        "fr": "Classe II — Puissant",
+        "en": "Class II — High"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Dipropionate de bétaméthasone 0,05 % (crème, onguent)",
+        "en": "Betamethasone dipropionate 0.05% (cream, ointment)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Diprosone (00323071 / 00344923)",
+        "en": "Diprosone (00323071 / 00344923)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Éviter visage, paupières, plis et jeunes enfants; plaques épaisses/paumes/plantes.",
+        "en": "Avoid face, eyelids, folds, and young children; thick plaques/palms/soles."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "00323071",
+        "00344923"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "diprosone",
+        "betamethasone dipropionate"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "000ae256-a337-4903-845b-003777a4efa8",
+      "fdaEffectiveTime": "20250926",
+      "sourceQuote": "Apply a thin film of betamethasone dipropionate cream (augmented) to the affected skin areas once or twice daily.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-betamethasone-dip-005-class-ii",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00323071 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00323071&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-betamethasone-dip-005-class-ii",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 000ae256-a337-4903-845b-003777a4efa8",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:000ae256-a337-4903-845b-003777a4efa8&limit=1",
+          "publishedDate": "2025-09-26",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "fluocinonide-005-class-ii",
+      "potencyClass": "II",
+      "potencyLabel": {
+        "fr": "Classe II — Puissant",
+        "en": "Class II — High"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Fluocinonide 0,05 % (crème, gel, onguent)",
+        "en": "Fluocinonide 0.05% (cream, gel, ointment)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Lyderm (00716863 / 02236996), Tiamol (00598933)",
+        "en": "Lyderm (00716863 / 02236996), Tiamol (00598933)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Ne pas appliquer sur visage/aine; surveiller atrophie et télangiectasies.",
+        "en": "Do not apply to face/groin; monitor atrophy and telangiectasias."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "00716863",
+        "02236996",
+        "00598933"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "fluocinonide",
+        "lyderm",
+        "tiamol"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "0a1dab63-17d0-4ae7-890b-7746be65e29b",
+      "fdaEffectiveTime": "20240110",
+      "sourceQuote": "DOSAGE AND ADMINISTRATION Fluocinonide Ointment is generally applied to the affected area as a thin film from two to four times daily depending on the severity of the condition.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-fluocinonide-005-class-ii",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00716863 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00716863&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-fluocinonide-005-class-ii",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 0a1dab63-17d0-4ae7-890b-7746be65e29b",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:0a1dab63-17d0-4ae7-890b-7746be65e29b&limit=1",
+          "publishedDate": "2024-01-10",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "desoximetasone-025-class-ii",
+      "potencyClass": "II",
+      "potencyLabel": {
+        "fr": "Classe II — Puissant",
+        "en": "Class II — High"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Désoximétasone 0,25 % (crème, onguent)",
+        "en": "Desoximetasone 0.25% (cream, ointment)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Topicort 0,25 % (02221896)",
+        "en": "Topicort 0.25% (02221896)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Courtes cures sur plaques épaisses; éviter visage et plis.",
+        "en": "Short courses on thick plaques; avoid face and folds."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "02221896"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "desoximetasone",
+        "topicort 0.25"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "96dfac6f-540f-4b7d-bcee-7e62088ebc93",
+      "fdaEffectiveTime": "20260312",
+      "sourceQuote": "DOSAGE AND ADMINISTRATION Apply a thin film of Topicort ® (desoximetasone ointment USP) 0.05% to the affected skin areas twice daily.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-desoximetasone-025-class-ii",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02221896 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02221896&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-desoximetasone-025-class-ii",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 96dfac6f-540f-4b7d-bcee-7e62088ebc93",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:96dfac6f-540f-4b7d-bcee-7e62088ebc93&limit=1",
+          "publishedDate": "2026-03-12",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "amcinonide-01-class-ii",
+      "potencyClass": "II",
+      "potencyLabel": {
+        "fr": "Classe II — Puissant",
+        "en": "Class II — High"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Amcinonide 0,1 % (crème, onguent)",
+        "en": "Amcinonide 0.1% (cream, ointment)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Taro-Amcinonide (02246714)",
+        "en": "Taro-Amcinonide (02246714)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Éviter visage, paupières, aine et pédiatrie.",
+        "en": "Avoid face, eyelids, groin, and pediatrics."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "02246714"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "amcinonide",
+        "taro-amcinonide"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "83da75e7-e182-4a6c-ac0f-50d99971ebde",
+      "fdaEffectiveTime": "20261005",
+      "sourceQuote": "DOSAGE AND ADMINISTRATION: Topical corticosteroids are generally applied to the affected area as a thin film from two to three times daily depending on the severity of the condition.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-amcinonide-01-class-ii",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02246714 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02246714&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-amcinonide-01-class-ii",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 83da75e7-e182-4a6c-ac0f-50d99971ebde",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:83da75e7-e182-4a6c-ac0f-50d99971ebde&limit=1",
+          "publishedDate": "2026-10-05",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "mometasone-01-oint-class-ii",
+      "potencyClass": "II",
+      "potencyLabel": {
+        "fr": "Classe II — Puissant (véhicule onguent)",
+        "en": "Class II — High (ointment shift)"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Furoate de mométasone 0,1 % (ONGUENT = Classe II)",
+        "en": "Mometasone furoate 0.1% (OINTMENT = Class II)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Elocom onguent 0,1 % (00851736)",
+        "en": "Elocom 0.1% ointment (00851736)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "DÉPLACEMENT PAR VÉHICULE : onguent = Classe II vs crème/lotion = Classe IV! 1x/j souvent équivalent; éviter visage/plis.",
+        "en": "VEHICLE POTENCY SHIFT: ointment = Class II vs cream/lotion = Class IV! 1x/day often equivalent; avoid face/folds."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "00851736"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "mometasone ointment",
+        "elocom ointment"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "16e134c7-39fb-4d16-9c24-a6df438967bf",
+      "fdaEffectiveTime": "20260123",
+      "sourceQuote": "Apply a thin film of mometasone furoate cream, USP, 0.1% to the affected skin areas once daily.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-mometasone-01-oint-class-ii",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00851736 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00851736&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-mometasone-01-oint-class-ii",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 16e134c7-39fb-4d16-9c24-a6df438967bf",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:16e134c7-39fb-4d16-9c24-a6df438967bf&limit=1",
+          "publishedDate": "2026-01-23",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "halobetasol-001-class-ii",
+      "potencyClass": "II",
+      "potencyLabel": {
+        "fr": "Classe II — Puissant (lotion 0,01 %)",
+        "en": "Class II — High (0.01% lotion)"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Propionate d’halobétasol 0,01 % (lotion)",
+        "en": "Halobetasol propionate 0.01% (lotion)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Bryhali 0,01 % (02506262)",
+        "en": "Bryhali 0.01% (02506262)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Concentration réduite mais puissance élevée; éviter visage, aine et aisselles.",
+        "en": "Lower strength yet high potency; avoid face, groin, and axillae."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "02506262"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "bryhali",
+        "halobetasol 0.01"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "74e899db-1c1f-48b2-9913-5d32a14906ae",
+      "fdaEffectiveTime": "20250406",
+      "sourceQuote": "Apply a thin layer of ULTRAVATE lotion to the affected skin twice daily for up to two weeks.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-halobetasol-001-class-ii",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02506262 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02506262&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-halobetasol-001-class-ii",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 74e899db-1c1f-48b2-9913-5d32a14906ae",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:74e899db-1c1f-48b2-9913-5d32a14906ae&limit=1",
+          "publishedDate": "2025-04-06",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "betamethasone-val-01-oint-class-iii",
+      "potencyClass": "III",
+      "potencyLabel": {
+        "fr": "Classe III — Modéré-élevé (onguent)",
+        "en": "Class III — Upper-mid (ointment shift)"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Valérate de bétaméthasone 0,1 % (ONGUENT = Classe III)",
+        "en": "Betamethasone valerate 0.1% (OINTMENT = Class III)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Betaderm onguent 0,1 % (00535427)",
+        "en": "Betaderm 0.1% ointment (00535427)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "DÉPLACEMENT PAR VÉHICULE : onguent = Classe III vs crème/lotion = Classe V! Éviter visage/plis.",
+        "en": "VEHICLE POTENCY SHIFT: ointment = Class III vs cream/lotion = Class V! Avoid face/folds."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "00716650"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "betamethasone valerate ointment",
+        "betaderm ointment"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "02db1402-701c-483c-bfd6-8b7a543ae8ef",
+      "fdaEffectiveTime": "20241111",
+      "sourceQuote": "DOSAGE AND ADMINISTRATION Apply a thin film of Betamethasone Valerate Cream USP, 0.1% to the affected skin areas one to three times a day.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-betamethasone-val-01-oint-class-iii-00716650",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00716650 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00716650&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-betamethasone-val-01-oint-class-iii",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 02db1402-701c-483c-bfd6-8b7a543ae8ef",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:02db1402-701c-483c-bfd6-8b7a543ae8ef&limit=1",
+          "publishedDate": "2024-11-11",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "desoximetasone-005-class-iii",
+      "potencyClass": "III",
+      "potencyLabel": {
+        "fr": "Classe III — Modéré-élevé",
+        "en": "Class III — Upper-mid"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Désoximétasone 0,05 % (crème, gel)",
+        "en": "Desoximetasone 0.05% (cream, gel)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Topicort 0,05 % (02221918 / 02221926)",
+        "en": "Topicort 0.05% (02221918 / 02221926)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Cures courtes tronc/membres; éviter visage et plis.",
+        "en": "Short courses trunk/limbs; avoid face and folds."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "02221918",
+        "02221926"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "topicort 0.05"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "96dfac6f-540f-4b7d-bcee-7e62088ebc93",
+      "fdaEffectiveTime": "20260312",
+      "sourceQuote": "DOSAGE AND ADMINISTRATION Apply a thin film of Topicort ® (desoximetasone ointment USP) 0.05% to the affected skin areas twice daily.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-desoximetasone-005-class-iii",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02221918 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02221918&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-desoximetasone-005-class-iii",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 96dfac6f-540f-4b7d-bcee-7e62088ebc93",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:96dfac6f-540f-4b7d-bcee-7e62088ebc93&limit=1",
+          "publishedDate": "2026-03-12",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "calcipotriol-betamethasone-class-iii",
+      "potencyClass": "III",
+      "potencyLabel": {
+        "fr": "Classe III — Modéré-élevé (association)",
+        "en": "Class III — Upper-mid (combo)"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Calcipotriol 50 mcg/g + bétaméthasone 0,5 mg/g",
+        "en": "Calcipotriol 50 mcg/g + betamethasone 0.5 mg/g"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Dovobet onguent/gel (02244126 / 02319012), Enstilar mousse (02457393)",
+        "en": "Dovobet oint/gel (02244126 / 02319012), Enstilar foam (02457393)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "PLAFOND <= 100 g/semaine (risque hypercalcémie lié au calcipotriol!). Enstilar : gaz inflammable; DLU 6 mois; éviter visage/aine.",
+        "en": "CAP <= 100 g/week (calcipotriol hypercalcemia risk!). Enstilar: flammable propellant; 6 mo BUD; avoid face/groin."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "02244126",
+        "02319012",
+        "02457393"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "dovobet",
+        "enstilar",
+        "calcipotriol"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "d1193df2-d53f-4342-bd9d-d9cba7c89709",
+      "fdaEffectiveTime": "20211018",
+      "sourceQuote": "Shake can prior to using Enstilar Foam.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-calcipotriol-betamethasone-class-iii",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02244126 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02244126&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-calcipotriol-betamethasone-class-iii",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id d1193df2-d53f-4342-bd9d-d9cba7c89709",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:d1193df2-d53f-4342-bd9d-d9cba7c89709&limit=1",
+          "publishedDate": "2021-10-18",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "mometasone-01-cream-class-iv",
+      "potencyClass": "IV",
+      "potencyLabel": {
+        "fr": "Classe IV — Modéré (crème/lotion)",
+        "en": "Class IV — Mid (cream/lotion shift)"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Furoate de mométasone 0,1 % (CRÈME / LOTION = Classe IV)",
+        "en": "Mometasone furoate 0.1% (CREAM / LOTION = Class IV)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Elocom crème/lotion 0,1 % (00851744 / 00871095)",
+        "en": "Elocom 0.1% cream/lotion (00851744 / 00871095)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Standard tronc/membres (dermatite atopique/contact) 1–2 semaines; moins puissant que l’onguent (Classe II).",
+        "en": "Trunk/limb workhorse (atopic/contact dermatitis) 1–2 weeks; milder than ointment (Class II)."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "00851744",
+        "00871095"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "mometasone cream",
+        "elocom cream",
+        "elocom lotion"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "16e134c7-39fb-4d16-9c24-a6df438967bf",
+      "fdaEffectiveTime": "20260123",
+      "sourceQuote": "Apply a thin film of mometasone furoate cream, USP, 0.1% to the affected skin areas once daily.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-mometasone-01-cream-class-iv",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00851744 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00851744&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-mometasone-01-cream-class-iv",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 16e134c7-39fb-4d16-9c24-a6df438967bf",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:16e134c7-39fb-4d16-9c24-a6df438967bf&limit=1",
+          "publishedDate": "2026-01-23",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "triamcinolone-01-class-iv",
+      "potencyClass": "IV",
+      "potencyLabel": {
+        "fr": "Classe IV — Modéré",
+        "en": "Class IV — Mid"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Acétonide de triamcinolone 0,1 %",
+        "en": "Triamcinolone acetonide 0.1%"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Triaderm 0,1 % (00716960)",
+        "en": "Triaderm 0.1% (00716960)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Cures courtes tronc/membres; éviter usage prolongé visage/plis.",
+        "en": "Short courses trunk/limbs; avoid prolonged face/fold use."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "00716960"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "triamcinolone",
+        "triaderm"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "037efc03-22ab-45eb-9b0e-b125e4b5eb99",
+      "fdaEffectiveTime": "20260120",
+      "sourceQuote": "DOSAGE & ADMINISTRATION Apply a thin film of Triamcinolone Acetonide Ointment 0.025% to the affected area two to four times daily.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-triamcinolone-01-class-iv",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00716960 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00716960&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-triamcinolone-01-class-iv",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 037efc03-22ab-45eb-9b0e-b125e4b5eb99",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:037efc03-22ab-45eb-9b0e-b125e4b5eb99&limit=1",
+          "publishedDate": "2026-01-20",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "hydrocortisone-valerate-02-class-iv-v",
+      "potencyClass": "IV",
+      "potencyLabel": {
+        "fr": "Classe IV (onguent) / V (crème)",
+        "en": "Class IV (ointment) / V (cream)"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Valérate d’hydrocortisone 0,2 % (onguent IV / crème V)",
+        "en": "Hydrocortisone valerate 0.2% (ointment IV / cream V)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "HydroVal 0,2 % (onguent 02242985 / crème 02242984 — PAS Classe VII!)",
+        "en": "HydroVal 0.2% (ointment 02242985 / cream 02242984 — NOT Class VII!)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "ATTENTION : ester valérate Rx (Classe IV/V), DISTINCT de l’hydrocortisone 0,5–1 % MVL (Classe VII)!",
+        "en": "CAUTION: Rx valerate ester (Class IV/V), DISTINCT from OTC hydrocortisone 0.5–1% (Class VII)!"
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "02242985",
+        "02242984"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "hydroval",
+        "hydrocortisone valerate"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "17e93b8c-aede-4cab-9a8c-0c29abdb05f2",
+      "fdaEffectiveTime": "20251113",
+      "sourceQuote": "DOSAGE AND ADMINISTRATION Hydrocortisone valerate cream should be applied to the affected area as a thin film two or three times daily depending on the severity of the condition.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-hydrocortisone-valerate-02-class-iv-v",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02242985 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02242985&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-hydrocortisone-valerate-02-class-iv-v",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 17e93b8c-aede-4cab-9a8c-0c29abdb05f2",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:17e93b8c-aede-4cab-9a8c-0c29abdb05f2&limit=1",
+          "publishedDate": "2025-11-13",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "betamethasone-val-005-01-cream-class-v",
+      "potencyClass": "V",
+      "potencyLabel": {
+        "fr": "Classe V — Faible-modéré (crème/lotion)",
+        "en": "Class V — Lower-mid (cream/lotion shift)"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Valérate de bétaméthasone 0,05–0,1 % (CRÈME = Classe V)",
+        "en": "Betamethasone valerate 0.05–0.1% (CREAM = Class V)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Betaderm 0,05 % (00716642) / 0,1 % crème (00535435)",
+        "en": "Betaderm 0.05% (00716642) / 0.1% cream (00535435)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Grands secteurs tronc/pédiatrie (cures courtes). Note : Cutivate et Locoid sont NON commercialisés au Canada!",
+        "en": "Large trunk areas/pediatric flares (short courses). Note: Cutivate and Locoid are NOT actively marketed in Canada!"
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "00535435",
+        "00716618"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "betaderm cream",
+        "betamethasone valerate cream"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "02db1402-701c-483c-bfd6-8b7a543ae8ef",
+      "fdaEffectiveTime": "20241111",
+      "sourceQuote": "DOSAGE AND ADMINISTRATION Apply a thin film of Betamethasone Valerate Cream USP, 0.1% to the affected skin areas one to three times a day.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-betamethasone-val-005-01-cream-class-v-00716618",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00716618 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00716618&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "dpd-betamethasone-val-005-01-cream-class-v-00535435",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00535435 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00535435&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-betamethasone-val-005-01-cream-class-v",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 02db1402-701c-483c-bfd6-8b7a543ae8ef",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:02db1402-701c-483c-bfd6-8b7a543ae8ef&limit=1",
+          "publishedDate": "2024-11-11",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "clobetasone-butyrate-class-v",
+      "potencyClass": "V",
+      "potencyLabel": {
+        "fr": "Classe V — Faible-modéré (MVL Canada)",
+        "en": "Class V — Lower-mid (Canadian OTC)"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Butyrate de clobétasone 0,05 % (MVL Canada)",
+        "en": "Clobetasone butyrate 0.05% (Canadian OTC)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Spectro EczemaCare 0,05 % (02214415 — MVL; remplace Eumovate annulé; 0 acte RAMQ)",
+        "en": "Spectro EczemaCare 0.05% (02214415 — OTC; replaces discontinued Eumovate; 0 RAMQ acts)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Eczéma léger-modéré adulte/enfant (évite visage/plis prolongés; NE PAS confondre avec clobétasol Classe I!).",
+        "en": "Mild-moderate eczema (avoid prolonged face/folds; DO NOT confuse with Class I clobetasol!)."
+      },
+      "isOtc": true,
+      "dpdDins": [
+        "02214415"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "clobetasone",
+        "spectro eczemacare"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": null,
+      "fdaEffectiveTime": null,
+      "sourceQuote": null,
+      "nullQuoteReason": "Canadian-only OTC corticosteroid (clobetasone butyrate 0.05%, Spectro EczemaCare) with no U.S. FDA approval or openFDA SPL; anchored to live DPD DIN 02214415.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-clobetasone-butyrate-class-v",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02214415 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02214415&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        }
+      ]
+    },
+    {
+      "id": "prednicarbate-01-class-v",
+      "potencyClass": "V",
+      "potencyLabel": {
+        "fr": "Classe V — Faible-modéré",
+        "en": "Class V — Lower-mid"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Prednicarbate 0,1 % (crème émolliente)",
+        "en": "Prednicarbate 0.1% (emollient cream)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Dermatop 0,1 % (02230642)",
+        "en": "Dermatop 0.1% (02230642)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Bon profil pour zones sensibles/pédiatrie sous surveillance.",
+        "en": "Favorable profile for sensitive areas/pediatrics under supervision."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "02230642"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "prednicarbate",
+        "dermatop"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "11c5d43d-7daf-4450-9341-2fdc4caa5f6e",
+      "fdaEffectiveTime": "20140623",
+      "sourceQuote": "DOSAGE AND ADMINISTRATION Apply a thin film of DERMATOP Ointment 0.1% to the affected skin areas twice daily.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-prednicarbate-01-class-v",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02230642 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02230642&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-prednicarbate-01-class-v",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 11c5d43d-7daf-4450-9341-2fdc4caa5f6e",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:11c5d43d-7daf-4450-9341-2fdc4caa5f6e&limit=1",
+          "publishedDate": "2014-06-23",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "desonide-005-class-vi",
+      "potencyClass": "VI",
+      "potencyLabel": {
+        "fr": "Classe VI — Doux (Rx)",
+        "en": "Class VI — Mild (Rx)"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Désonide 0,05 % (crème, onguent)",
+        "en": "Desonide 0.05% (cream, ointment)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "PDP-Desonide (02229315 / 02229323 — Desocort annulé; exclure budésonide!)",
+        "en": "PDP-Desonide (02229315 / 02229323 — Desocort cancelled; exclude budesonide!)"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Rx doux privilégié pour visage, cou, plis et eczéma pédiatrique (surveiller rosacée/dermatite périorale; options épargne corticoïdes : Elidel/Protopic).",
+        "en": "Preferred mild Rx steroid for face, neck, folds, and pediatric eczema (watch steroid rosacea/perioral dermatitis; steroid-sparing: Elidel/Protopic)."
+      },
+      "isOtc": false,
+      "dpdDins": [
+        "02229315",
+        "02229323"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "desonide",
+        "pdp-desonide"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "0665dd04-1d0b-45bf-90e4-c6e0bd90956d",
+      "fdaEffectiveTime": "20230719",
+      "sourceQuote": "DOSAGE AND ADMINISTRATION Desonide cream, 0.05% should be applied to the affected area as a thin film two to four times daily depending on the severity of the condition.",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-desonide-005-class-vi",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02229315 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02229315&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-desonide-005-class-vi",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 0665dd04-1d0b-45bf-90e4-c6e0bd90956d",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:0665dd04-1d0b-45bf-90e4-c6e0bd90956d&limit=1",
+          "publishedDate": "2023-07-19",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "hydrocortisone-05-1-class-vii",
+      "potencyClass": "VII",
+      "potencyLabel": {
+        "fr": "Classe VII — Très doux (MVL NPN)",
+        "en": "Class VII — Least potent (OTC NPN)"
+      },
+      "moleculeAndVehicle": {
+        "fr": "Hydrocortisone 0,5–1 % topique (MVL)",
+        "en": "Hydrocortisone 0.5–1% topical (OTC)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "LNHPD actifs NPN 80006671 (0,5 %) / NPN 80076698 (1 %); anciens DIN Cortoderm/Emo-Cort/Cortate annulés au DPD; 0 acte RAMQ!",
+        "en": "Active LNHPD NPN 80006671 (0.5%) / NPN 80076698 (1%); legacy Cortoderm/Emo-Cort/Cortate DINs cancelled in DPD; 0 RAMQ acts!"
+      },
+      "anatomicalAndDurationCap": {
+        "fr": "Première ligne visage, paupières (courte durée : risque glaucome/cataracte si prolongé!), aine, siège (pl41-erytheme-fessier) et nourrissons.",
+        "en": "First-line for face, eyelids (short-term only: prolonged risk glaucoma/cataracts!), groin, diaper area (pl41-erytheme-fessier), and infants."
+      },
+      "isOtc": true,
+      "dpdDins": [],
+      "lnhpdNpns": [
+        "80006671",
+        "80076698"
+      ],
+      "aliases": [
+        "hydrocortisone 0.5",
+        "hydrocortisone 1%",
+        "npn 80006671",
+        "npn 80076698"
+      ],
+      "emergencyGuidance": {
+        "fr": "Cellulite faciale rapide, érythrodermie, sepsis ou suspicion de crise surrénalienne/toxicité systémique pédiatrique : 911 immédiat; ingestion accidentelle : CAPQ. Infection suintante/fièvre non urgente : Info-Santé 811.",
+        "en": "Rapidly spreading facial cellulitis, erythroderma, sepsis, or suspected adrenal crisis/pediatric systemic toxicity: immediate 911; accidental ingestion: CAPQ. Non-urgent spreading rash/pus: Info-Santé 811."
+      },
+      "fdaSetId": "00040bfe-001a-484e-bec0-e21e8b27f369",
+      "fdaEffectiveTime": "2026-10-08",
+      "sourceQuote": "adults and children 2 years of age and older: apply to affected area not more than 3 to 4 times daily",
+      "relatedProtocolIds": [
+        "pl41-dermatite-atopique",
+        "pl41-dermatite-contact",
+        "pl41-erytheme-fessier"
+      ],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "lnhpd-hydrocortisone-05-1-class-vii",
+          "authority": "Health Canada / Santé Canada (LNHPD)",
+          "title": "LNHPD live product licence verified — NPN 80006671 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/natural-licences/productlicence/?lang=en&type=json&id=80006671",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-lnhpd-and-phytosterols",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-hydrocortisone-05-1-class-vii",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 00040bfe-001a-484e-bec0-e21e8b27f369",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:00040bfe-001a-484e-bec0-e21e8b27f369&limit=1",
+          "publishedDate": "2026-10-08",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    }
+  ],
+  "ftuRules": [
+    {
+      "id": "face-and-neck",
+      "bodyArea": {
+        "fr": "Visage et cou",
+        "en": "Face & Neck"
+      },
+      "adultFtu": 2.5,
+      "pediatric3to6moFtu": 1,
+      "pediatric1to2yFtu": 1.5,
+      "pediatric3to5yFtu": 1.5,
+      "pediatric6to10yFtu": 2,
+      "note": {
+        "fr": "1 FTU ≈ 0,5 g ≈ 2 paumes adultes plates; préférer Classes VI–VII sur visage/cou.",
+        "en": "1 FTU ≈ 0.5 g ≈ 2 flat adult handprints; prefer Classes VI–VII on face/neck."
+      },
+      "primaryPmid": "1806320",
+      "citations": [
+        {
+          "id": "pmid-1806320-long-finlay-1991",
+          "authority": "Europe PMC (Bibliographic Metadata — resultType=lite)",
+          "title": "Long CC, Finlay AY. The finger-tip unit--a new practical measure. Clin Exp Dermatol. 1991;16(6):444-447. PMID 1806320",
+          "url": "https://europepmc.org/article/MED/1806320",
+          "publishedDate": "1991-11-01",
+          "sourceId": "europe-pmc",
+          "licenceTag": "Europe-PMC-API"
+        }
+      ]
+    },
+    {
+      "id": "one-arm-and-hand",
+      "bodyArea": {
+        "fr": "Un bras et une main",
+        "en": "One Arm & Hand"
+      },
+      "adultFtu": 4,
+      "pediatric3to6moFtu": 1,
+      "pediatric1to2yFtu": 1.5,
+      "pediatric3to5yFtu": 2,
+      "pediatric6to10yFtu": 2.5,
+      "note": {
+        "fr": "Adulte : 3 FTU bras + 1 FTU main. Séparer l’émollient épais de 15–30 min.",
+        "en": "Adult: 3 FTU arm + 1 FTU hand. Separate thick emollient by 15–30 min."
+      },
+      "primaryPmid": "1806320",
+      "citations": [
+        {
+          "id": "pmid-1806320-long-finlay-1991",
+          "authority": "Europe PMC (Bibliographic Metadata — resultType=lite)",
+          "title": "Long CC, Finlay AY. The finger-tip unit--a new practical measure. Clin Exp Dermatol. 1991;16(6):444-447. PMID 1806320",
+          "url": "https://europepmc.org/article/MED/1806320",
+          "publishedDate": "1991-11-01",
+          "sourceId": "europe-pmc",
+          "licenceTag": "Europe-PMC-API"
+        }
+      ]
+    },
+    {
+      "id": "one-leg-and-foot",
+      "bodyArea": {
+        "fr": "Une jambe et un pied",
+        "en": "One Leg & Foot"
+      },
+      "adultFtu": 8,
+      "pediatric3to6moFtu": 1.5,
+      "pediatric1to2yFtu": 2,
+      "pediatric3to5yFtu": 3,
+      "pediatric6to10yFtu": 4.5,
+      "note": {
+        "fr": "Adulte : 6 FTU jambe + 2 FTU pied.",
+        "en": "Adult: 6 FTU leg + 2 FTU foot."
+      },
+      "primaryPmid": "1806320",
+      "citations": [
+        {
+          "id": "pmid-1806320-long-finlay-1991",
+          "authority": "Europe PMC (Bibliographic Metadata — resultType=lite)",
+          "title": "Long CC, Finlay AY. The finger-tip unit--a new practical measure. Clin Exp Dermatol. 1991;16(6):444-447. PMID 1806320",
+          "url": "https://europepmc.org/article/MED/1806320",
+          "publishedDate": "1991-11-01",
+          "sourceId": "europe-pmc",
+          "licenceTag": "Europe-PMC-API"
+        }
+      ]
+    },
+    {
+      "id": "anterior-trunk",
+      "bodyArea": {
+        "fr": "Tronc antérieur (thorax + abdomen)",
+        "en": "Anterior Trunk (Chest & Abdomen)"
+      },
+      "adultFtu": 7,
+      "pediatric3to6moFtu": 1,
+      "pediatric1to2yFtu": 2,
+      "pediatric3to5yFtu": 3,
+      "pediatric6to10yFtu": 3.5,
+      "note": {
+        "fr": "Appliquer en couche mince; 1x/j souvent équivalent pour Classes I–IV.",
+        "en": "Apply thin film; 1x/day often equivalent for Classes I–IV."
+      },
+      "primaryPmid": "1806320",
+      "citations": [
+        {
+          "id": "pmid-1806320-long-finlay-1991",
+          "authority": "Europe PMC (Bibliographic Metadata — resultType=lite)",
+          "title": "Long CC, Finlay AY. The finger-tip unit--a new practical measure. Clin Exp Dermatol. 1991;16(6):444-447. PMID 1806320",
+          "url": "https://europepmc.org/article/MED/1806320",
+          "publishedDate": "1991-11-01",
+          "sourceId": "europe-pmc",
+          "licenceTag": "Europe-PMC-API"
+        }
+      ]
+    },
+    {
+      "id": "posterior-trunk-buttocks",
+      "bodyArea": {
+        "fr": "Tronc postérieur et fesses",
+        "en": "Posterior Trunk & Buttocks"
+      },
+      "adultFtu": 7,
+      "pediatric3to6moFtu": 1.5,
+      "pediatric1to2yFtu": 3,
+      "pediatric3to5yFtu": 3.5,
+      "pediatric6to10yFtu": 5,
+      "note": {
+        "fr": "Surveiller les plis et le siège (Classes VI–VII uniquement chez le jeune enfant).",
+        "en": "Watch folds and diaper area (Classes VI–VII only in young children)."
+      },
+      "primaryPmid": "1806320",
+      "citations": [
+        {
+          "id": "pmid-1806320-long-finlay-1991",
+          "authority": "Europe PMC (Bibliographic Metadata — resultType=lite)",
+          "title": "Long CC, Finlay AY. The finger-tip unit--a new practical measure. Clin Exp Dermatol. 1991;16(6):444-447. PMID 1806320",
+          "url": "https://europepmc.org/article/MED/1806320",
+          "publishedDate": "1991-11-01",
+          "sourceId": "europe-pmc",
+          "licenceTag": "Europe-PMC-API"
+        }
+      ]
+    }
+  ]
+}

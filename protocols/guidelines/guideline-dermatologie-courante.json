@@ -1,0 +1,455 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "dermatologie-courante",
+  "title": {
+    "fr": "Ligne directrice clinique — Dermatologie courante (psoriasis, rosacée, urticaire, teigne, gale, oxyures)",
+    "en": "Clinical Practice Guideline — Everyday Dermatology (Psoriasis, Rosacea, CSU, Tinea, Scabies & Pinworms)"
+  },
+  "conditionName": {
+    "fr": "Psoriasis en plaques, rosacée, urticaire chronique, teigne/dermatite séborrhéique, gale et oxyurose",
+    "en": "Plaque psoriasis, rosacea, chronic urticaria, tinea/seborrheic dermatitis, scabies, and pinworms"
+  },
+  "clinicalDomains": [
+    "dermatologie",
+    "maladies-infectieuses"
+  ],
+  "relatedProtocolIds": [
+    "pl41-dermatite-atopique",
+    "pl41-dermatite-contact",
+    "pl41-candidose-cutanee",
+    "pl41-pediculose",
+    "pl67-onychomycose"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Zéro doublon avec pl41-*/pl67-* : psoriasis (clobétasol <= 2–4 sem, max 50 g/sem, JAMAIS visage/aine ; calcipotriol max 100 g/sem), rosacée (métronidazole topique, ivermectine 1 % Rosiver, acide azélaïque ; zéro corticoïde puissant facial), CSU (bilastine À JEUN 1 h avant / 2 h après ; rupatadine CYP3A4), teigne/séborrhéique (T. indotineae, teigne du cuir chevelu systémique), gale (perméthrine 5 % + ivermectine orale Stromectol) et oxyures (pyrantel Combantrin / mébendazole Vermox rappel J14 ; albendazole vétérinaire seulement).",
+    "en": "Zero overlap with pl41-*/pl67-*: psoriasis (clobetasol <= 2–4 wk, max 50 g/wk, NEVER face/groin; calcipotriol max 100 g/wk), rosacea (topical metronidazole, ivermectin 1% Rosiver, azelaic acid; no potent facial steroids), CSU (bilastine FASTING 1 h before / 2 h after; rupatadine CYP3A4), tinea/seborrheic derm (T. indotineae, systemic Rx for tinea capitis), scabies (permethrin 5% + oral ivermectin Stromectol), and pinworms (pyrantel Combantrin / mebendazole Vermox Day 14 repeat; albendazole vet-only in Canada)."
+  },
+  "keywords": [
+    "psoriasis",
+    "clobetasol",
+    "calcipotriol",
+    "rosacee",
+    "rosiver",
+    "ivermectin",
+    "stromectol",
+    "bilastine",
+    "blexten",
+    "rupatadine",
+    "rupall",
+    "tinea",
+    "indotineae",
+    "gale",
+    "scabies",
+    "oxyures",
+    "pinworm",
+    "combantrin",
+    "vermox",
+    "ketoconazole"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / Info-Santé 811 — Urgence 911 : urticaire/angio-œdème avec dyspnée/hypotension (anaphylaxie -> épinéphrine + 911 !), érythrodermie ou psoriasis pustuleux généralisé fébrile, SJS/TEN/DRESS, cellulite orbitaire ou infection nécrosante.",
+      "en": "911 / Info-Santé 811 — Call 911 immediately: hives/angioedema with dyspnea/hypotension (anaphylaxis -> epinephrine + 911!), erythroderma or febrile generalized pustular psoriasis, SJS/TEN/DRESS, orbital cellulitis, or necrotizing skin infection."
+    },
+    "infoSanteGuidance": {
+      "fr": "Sans signe d’alarme, orienter vers Info-Santé 811 ; les affections mineures couvertes par pl41/pl67 conservent leurs protocoles dédiés.",
+      "en": "Without red flags, direct to Info-Santé 811; minor ailments covered by pl41/pl67 remain in their dedicated protocols."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room bilingual synthesis citing CDA (cite-only dermatology.ca), CDC (/ringworm/, /pinworm/about/index.html, /scabies/ US-Gov-Public-Domain), Health Canada DPD (OGL-Canada-2.0), and openFDA single-agent labels (US-Gov-Public-Domain). Zero overlap with existing pl41-*/pl67-* protocols; zero cite-only quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "cda-derm",
+      "authority": "Canadian Dermatology Association (CDA)",
+      "title": "CDA Clinical Skin Conditions Guidance (cite-only)",
+      "url": "https://dermatology.ca/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "cdc-ringworm",
+      "authority": "U.S. CDC",
+      "title": "Ringworm / Tinea (US-Gov-Public-Domain)",
+      "url": "https://www.cdc.gov/ringworm/index.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "cdc-pinworm",
+      "authority": "U.S. CDC",
+      "title": "Pinworm / Enterobiasis (US-Gov-Public-Domain)",
+      "url": "https://www.cdc.gov/pinworm/about/index.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "dpd-stromectol",
+      "authority": "Santé Canada DPD",
+      "title": "DPD – STROMECTOL / ROSIVER / BLEXTEN / RUPALL (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=STROMECTOL&lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "derm-zero-dup-scope",
+      "category": "classification",
+      "title": {
+        "fr": "6 entités dermatologiques ciblées (sans doublon pl41/pl67)",
+        "en": "6 Targeted Derm Entities (Zero pl41/pl67 Overlap)"
+      },
+      "criteria": {
+        "fr": "Psoriasis en plaques (dépister rhumatisme psoriasique PEST / raideur matinale > 30 min + risque CV), rosacée papulopustuleuse/érythémateuse (référer rosacée oculaire !), urticaire chronique spontanée (CSU — distinguer d’anaphylaxie !), teigne/séborrhéique (émergence T. indotineae résistante à terbinafine ; teigne du cuir chevelu = Rx systémique), gale (prurit nocturne + contacts) et oxyures (prurit anal nocturne).",
+        "en": "Plaque psoriasis (screen PsA PEST / morning stiffness > 30 min + CV risk), papulopustular/erythematous rosacea (refer ocular rosacea!), CSU (differentiate from anaphylaxis!), tinea/seborrheic derm (emerging terbinafine-resistant T. indotineae; tinea capitis = systemic Rx), scabies (nocturnal itch + contacts), and pinworms (nocturnal perianal itch)."
+      },
+      "clinicalNotes": {
+        "fr": "Note Canada : albendazole est réservé à l’usage vétérinaire dans la DPD ; spinosad topique non commercialisé au Canada.",
+        "en": "Canada note: albendazole is veterinary-only in Health Canada DPD; topical spinosad is not marketed in Canada."
+      },
+      "citationRef": "cda-derm"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "derm-targets",
+      "population": {
+        "fr": "Patient dermatologie ambulatoire",
+        "en": "Outpatient dermatology patient"
+      },
+      "parameter": {
+        "fr": "Plafonds topiques, répétition J14 et jeûne antihistaminique",
+        "en": "Topical caps, Day 14 repeat & antihistamine fasting"
+      },
+      "targetRange": {
+        "fr": "Clobétasol <= 2–4 sem / <= 50 g/sem ; calcipotriol <= 100 g/sem ; gale J1 + J7–14 ; oxyures J1 + J14 ; bilastine à jeun",
+        "en": "Clobetasol <= 2–4 wk / <= 50 g/wk; calcipotriol <= 100 g/wk; scabies D1 + D7–14; pinworm D1 + D14; bilastine fasting"
+      },
+      "rationale": {
+        "fr": "Prévient atrophie cutanée/suppression HHS, hypercalcémie, réinfestation parasitaire et échec d’absorption.",
+        "en": "Prevents skin atrophy/HPA suppression, hypercalcemia, parasitic reinfestation, and absorption failure."
+      },
+      "citationRef": "cda-derm"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "derm-psoriasis",
+      "drugClass": {
+        "fr": "Psoriasis en plaques (stéroïdes / analogue Vit D)",
+        "en": "Plaque psoriasis (steroids / Vit D analog)"
+      },
+      "medicationInn": "clobetasol",
+      "brandExamplesCanada": [
+        "mometasone",
+        "calcipotriol"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Utiliser l’unité phalangette (FTU). Clobétasol ultra-puissant (plaques épaisses/paumes/plantes <= 2–4 sem, max 50 g/sem ; JAMAIS visage, aine ou aisselles !). Mométasone puissance moyenne. Calcipotriol (max 100 g/sem, risque hypercalcémie, inactivé par acide salicylique !). Options canadiennes non stéroïdiennes : roflumilast topique (Zoryve) / tapinarof (Nduvra).",
+        "en": "Use Fingertip Unit (FTU) dosing. Ultra-potent clobetasol (thick plaques/palms/soles <= 2–4 wk, max 50 g/wk; NEVER face, groin, or axillae!). Mid-potent mometasone. Calcipotriol (max 100 g/wk, hypercalcemia risk, inactivated by salicylic acid!). Non-steroidal Canadian options: topical roflumilast (Zoryve) / tapinarof (Nduvra)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Utiliser l’unité phalangette (FTU). Clobétasol ultra-puissant (plaques épaisses/paumes/plantes <= 2–4 sem, max 50 g/sem ; JAMAIS visage, aine ou aisselles !). Mométasone puissance moyenne. Calcipotriol (max 100 g/sem, risque hypercalcémie, inactivé par acide salicylique !). Options canadiennes non stéroïdiennes : roflumilast topique (Zoryve) / tapinarof (Nduvra).",
+        "en": "Use Fingertip Unit (FTU) dosing. Ultra-potent clobetasol (thick plaques/palms/soles <= 2–4 wk, max 50 g/wk; NEVER face, groin, or axillae!). Mid-potent mometasone. Calcipotriol (max 100 g/wk, hypercalcemia risk, inactivated by salicylic acid!). Non-steroidal Canadian options: topical roflumilast (Zoryve) / tapinarof (Nduvra)."
+      },
+      "citationRef": "cda-derm"
+    },
+    {
+      "id": "derm-rosacea",
+      "drugClass": {
+        "fr": "Rosacée (topiques non stéroïdiens)",
+        "en": "Rosacea (non-steroidal topicals)"
+      },
+      "medicationInn": "metronidazole-topical",
+      "brandExamplesCanada": [
+        "ivermectin",
+        "azelaic-acid",
+        "brimonidine"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Éviter déclencheurs + FPS >= 30 quotidien. 1re ligne papulopustuleuse : métronidazole topique (0,75–1 %), ivermectine 1 % topique (Rosiver, DIN 02440342) ou acide azélaïque. Érythème persistant : brimonidine gel (Onreltea — avertir rebond érythémateux !). NE JAMAIS appliquer de dermocorticoïde puissant au visage (rosacée stéroïdienne !).",
+        "en": "Trigger avoidance + daily SPF >= 30. First-line papulopustular: topical metronidazole (0.75–1%), topical ivermectin 1% (Rosiver, DIN 02440342), or azelaic acid. Persistent erythema: brimonidine gel (Onreltea — warn rebound erythema!). NEVER apply potent topical steroids to facial rosacea (steroid-induced rosacea!)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Éviter déclencheurs + FPS >= 30 quotidien. 1re ligne papulopustuleuse : métronidazole topique (0,75–1 %), ivermectine 1 % topique (Rosiver, DIN 02440342) ou acide azélaïque. Érythème persistant : brimonidine gel (Onreltea — avertir rebond érythémateux !). NE JAMAIS appliquer de dermocorticoïde puissant au visage (rosacée stéroïdienne !).",
+        "en": "Trigger avoidance + daily SPF >= 30. First-line papulopustular: topical metronidazole (0.75–1%), topical ivermectin 1% (Rosiver, DIN 02440342), or azelaic acid. Persistent erythema: brimonidine gel (Onreltea — warn rebound erythema!). NEVER apply potent topical steroids to facial rosacea (steroid-induced rosacea!)."
+      },
+      "citationRef": "dpd-stromectol"
+    },
+    {
+      "id": "derm-csu",
+      "drugClass": {
+        "fr": "Urticaire chronique spontanée (anti-H1 2e gén.)",
+        "en": "Chronic spontaneous urticaria (2nd-gen H1)"
+      },
+      "medicationInn": "bilastine",
+      "brandExamplesCanada": [
+        "rupatadine",
+        "cetirizine",
+        "desloratadine",
+        "loratadine",
+        "fexofenadine"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Bilastine (Blexten, canadien) : PRENDRE À JEUN (1 h avant ou 2 h après repas/jus de fruits !). Rupatadine (Rupall, canadien) : substrat CYP3A4 (éviter pamplemousse !). Fexofénadine : éviter jus pomme/orange/pamplemousse (OATP). Éviter 1re gén. (diphenhydramine/hydroxyzine) chez l’aîné. Escalade spécialiste jusqu’à 4x/j si réfractaire. Si atteinte respiratoire/PA -> 911 + épinéphrine !",
+        "en": "Bilastine (Blexten, Canadian): TAKE FASTING (1 h before or 2 h after food/fruit juice!). Rupatadine (Rupall, Canadian): CYP3A4 substrate (avoid grapefruit!). Fexofenadine: avoid apple/orange/grapefruit juice (OATP). Avoid 1st-gen (diphenhydramine/hydroxyzine) in elderly. Specialist up-dosing up to 4x/d if refractory. Airway/BP involvement -> 911 + epinephrine!"
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Bilastine (Blexten, canadien) : PRENDRE À JEUN (1 h avant ou 2 h après repas/jus de fruits !). Rupatadine (Rupall, canadien) : substrat CYP3A4 (éviter pamplemousse !). Fexofénadine : éviter jus pomme/orange/pamplemousse (OATP). Éviter 1re gén. (diphenhydramine/hydroxyzine) chez l’aîné. Escalade spécialiste jusqu’à 4x/j si réfractaire. Si atteinte respiratoire/PA -> 911 + épinéphrine !",
+        "en": "Bilastine (Blexten, Canadian): TAKE FASTING (1 h before or 2 h after food/fruit juice!). Rupatadine (Rupall, Canadian): CYP3A4 substrate (avoid grapefruit!). Fexofenadine: avoid apple/orange/grapefruit juice (OATP). Avoid 1st-gen (diphenhydramine/hydroxyzine) in elderly. Specialist up-dosing up to 4x/d if refractory. Airway/BP involvement -> 911 + epinephrine!"
+      },
+      "citationRef": "cda-derm"
+    },
+    {
+      "id": "derm-tinea-scabies-pinworm",
+      "drugClass": {
+        "fr": "Teigne, gale et oxyurose",
+        "en": "Tinea, scabies & pinworms"
+      },
+      "medicationInn": "ivermectin",
+      "brandExamplesCanada": [
+        "permethrin",
+        "ketoconazole",
+        "terbinafine",
+        "pyrantel-pamoate",
+        "mebendazole"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Teigne/séborrhéique : terbinafine topique (1–2 sem) ou shampoing kétoconazole 2 % (Nizoral, laisser agir 3–5 min ; sans code RAMQ MVL) ; éviter combos antifongique-stéroïde ; teigne du cuir chevelu = Rx systémique. Gale : perméthrine 5 % (8–14 h, rappel J7–14) OU ivermectine orale (Stromectol, DIN 02480557, 200 µg/kg J1 et J8–14 avec repas ; éviter < 15 kg / grossesse) + traiter contacts + laver >= 60 °C / sceller >= 72 h (prurit post-gale 2–4 sem !). Oxyures : pyrantel (Combantrin, 11 mg/kg max 1 g, MVL) OU mébendazole (Vermox 100 mg, >= 2 ans), RAPPEL OBLIGATOIRE À J14 !",
+        "en": "Tinea/seborrheic derm: topical terbinafine (1–2 wk) or ketoconazole 2% shampoo (Nizoral, leave 3–5 min; OTC zero RAMQ billing); avoid steroid-antifungal combos; tinea capitis = systemic Rx. Scabies: permethrin 5% (8–14 h, repeat Day 7–14) OR oral ivermectin (Stromectol, DIN 02480557, 200 µg/kg Day 1 & Day 8–14 w/ food; avoid < 15 kg / pregnancy) + treat household + hot wash >= 60 °C / seal >= 72 h (post-scabetic itch 2–4 wk!). Pinworms: pyrantel (Combantrin, 11 mg/kg max 1 g, OTC) OR mebendazole (Vermox 100 mg, >= 2 y), MANDATORY Day 14 repeat!"
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Teigne/séborrhéique : terbinafine topique (1–2 sem) ou shampoing kétoconazole 2 % (Nizoral, laisser agir 3–5 min ; sans code RAMQ MVL) ; éviter combos antifongique-stéroïde ; teigne du cuir chevelu = Rx systémique. Gale : perméthrine 5 % (8–14 h, rappel J7–14) OU ivermectine orale (Stromectol, DIN 02480557, 200 µg/kg J1 et J8–14 avec repas ; éviter < 15 kg / grossesse) + traiter contacts + laver >= 60 °C / sceller >= 72 h (prurit post-gale 2–4 sem !). Oxyures : pyrantel (Combantrin, 11 mg/kg max 1 g, MVL) OU mébendazole (Vermox 100 mg, >= 2 ans), RAPPEL OBLIGATOIRE À J14 !",
+        "en": "Tinea/seborrheic derm: topical terbinafine (1–2 wk) or ketoconazole 2% shampoo (Nizoral, leave 3–5 min; OTC zero RAMQ billing); avoid steroid-antifungal combos; tinea capitis = systemic Rx. Scabies: permethrin 5% (8–14 h, repeat Day 7–14) OR oral ivermectin (Stromectol, DIN 02480557, 200 µg/kg Day 1 & Day 8–14 w/ food; avoid < 15 kg / pregnancy) + treat household + hot wash >= 60 °C / seal >= 72 h (post-scabetic itch 2–4 wk!). Pinworms: pyrantel (Combantrin, 11 mg/kg max 1 g, OTC) OR mebendazole (Vermox 100 mg, >= 2 y), MANDATORY Day 14 repeat!"
+      },
+      "citationRef": "cdc-pinworm"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "derm-rupatadine-bilastine",
+      "category": "absorption",
+      "direction": {
+        "fr": "Aliments/jus (bilastine, fexofénadine) et CYP3A4 (rupatadine)",
+        "en": "Food/juice (bilastine, fexofenadine) & CYP3A4 (rupatadine)"
+      },
+      "interactingAgents": [
+        "bilastine",
+        "fexofenadine",
+        "rupatadine"
+      ],
+      "mechanism": {
+        "fr": "Inhibition OATP/absorption et inhibition CYP3A4.",
+        "en": "OATP/absorption blockade and CYP3A4 inhibition."
+      },
+      "clinicalManagement": {
+        "fr": "Bilastine à jeun (1 h avant / 2 h après) ; éviter jus avec fexofénadine ; éviter pamplemousse et inhibiteurs CYP3A4 puissants avec rupatadine.",
+        "en": "Bilastine fasting (1 h before / 2 h after); avoid juice with fexofenadine; avoid grapefruit/strong CYP3A4i with rupatadine."
+      },
+      "citationRef": "cda-derm"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "derm-parasite-repeat",
+      "profile": {
+        "fr": "Protocole anti-réinfestation gale et oxyurose",
+        "en": "Scabies & pinworm reinfestation prevention"
+      },
+      "initialDose": {
+        "fr": "Traiter simultanément le cas index et tous les contacts domiciliaires/proches.",
+        "en": "Treat index case and all household/close contacts simultaneously."
+      },
+      "stepAdjustment": {
+        "fr": "Répéter obligatoirement la 2e dose (gale : J7–14 ; oxyures : J14).",
+        "en": "Mandatory repeat 2nd dose (scabies: Day 7–14; pinworms: Day 14)."
+      },
+      "monitoringInterval": {
+        "fr": "Prurit post-gale attendu 2–4 sem (ne pas confondre avec échec).",
+        "en": "Post-scabetic itch persists 2–4 wk (not treatment failure)."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Échec sous terbinafine -> suspecter T. indotineae / dermatologie.",
+        "en": "Terbinafine failure -> consider T. indotineae / dermatology."
+      },
+      "citationRef": "cdc-ringworm"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "derm-monitoring",
+      "phase": {
+        "fr": "Suivi tolérance topique et parasitose",
+        "en": "Topical safety & parasite follow-up"
+      },
+      "parameters": {
+        "fr": "Surface traitée (FTU), signes d’atrophie/télangiectasie, PEST (psoriasis), récidive teigne.",
+        "en": "Body surface treated (FTU), atrophy/telangiectasia, PEST (psoriasis), tinea relapse."
+      },
+      "interval": {
+        "fr": "2–4 sem selon affection.",
+        "en": "2–4 wk per condition."
+      },
+      "actionThresholds": {
+        "fr": "Signes systémiques / anaphylaxie / SJS-TEN -> 911.",
+        "en": "Systemic signs / anaphylaxis / SJS-TEN -> 911."
+      },
+      "citationRef": "cda-derm"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "derm-peds-pregnancy",
+      "population": {
+        "fr": "Enfants et grossesse",
+        "en": "Children & pregnancy"
+      },
+      "recommendations": {
+        "fr": "Ivermectine orale (Stromectol) : éviter < 15 kg et grossesse (privilégier perméthrine 5 %). Mébendazole (Vermox) : >= 2 ans. Clobétasol proscrit visage/plis/couche.",
+        "en": "Oral ivermectin (Stromectol): avoid < 15 kg and pregnancy (prefer permethrin 5%). Mebendazole (Vermox): >= 2 y. Avoid clobetasol on face/folds/diaper area."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Teigne du cuir chevelu : jamais topique seul.",
+        "en": "Tinea capitis: never topical monotherapy."
+      },
+      "citationRef": "cdc-pinworm"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "derm-hygiene",
+      "topic": {
+        "fr": "Décontamination linge et hygiène matinale",
+        "en": "Textile decontamination & morning hygiene"
+      },
+      "guidance": {
+        "fr": "Gale : lavage >= 60 °C ou sac scellé >= 72 h. Oxyures : douche matinale, ongles courts, lavage mains fréquent et draps propres à J1 et J14.",
+        "en": "Scabies: hot wash >= 60 °C or seal bag >= 72 h. Pinworms: morning shower, trimmed nails, handwashing, clean bedding Day 1 & Day 14."
+      },
+      "citationRef": "cdc-pinworm"
+    }
+  ]
+}

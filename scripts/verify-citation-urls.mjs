@@ -34,9 +34,15 @@ export function collectCitationUrls({ root = ROOT, includeCatalog = true } = {})
   const guideDir = path.join(root, 'protocols', 'guidelines');
   const evidenceDir = path.join(root, 'protocols', 'clinical-evidence');
   const drugRefDir = path.join(root, 'protocols', 'drug-references');
+  const drugIntDir = path.join(root, 'protocols', 'drug-interactions');
+  const lactPregDir = path.join(root, 'protocols', 'lactation-pregnancy');
+  const pedDoseDir = path.join(root, 'protocols', 'pediatric-dosing');
+  const renalHepDir = path.join(root, 'protocols', 'renal-hepatic-dosing');
+  const counterMatricesDir = path.join(root, 'protocols', 'counter-matrices');
   const travelDestDir = path.join(root, 'protocols', 'travel-destinations');
   const piqVacDir = path.join(root, 'protocols', 'piq-vaccines');
   const labIntervalsDir = path.join(root, 'protocols', 'lab-intervals');
+  const labRequisitionsDir = path.join(root, 'protocols', 'lab-requisitions');
   const safetyAlertsDir = path.join(root, 'protocols', 'safety-alerts');
 
   if (fs.existsSync(condDir)) {
@@ -144,6 +150,102 @@ export function collectCitationUrls({ root = ROOT, includeCatalog = true } = {})
         for (const cit of entry.citations ?? []) {
           const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
           addCitationSource(byUrl, cit?.url, `labinterval:${catId}/${intId}#${citId}`);
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(drugIntDir)) {
+    const files = fs.readdirSync(drugIntDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(drugIntDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-drug-interactions-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      for (const pair of catalog.interactions ?? []) {
+        const pairId = typeof pair?.id === 'string' && pair.id.trim() ? pair.id.trim() : 'pair';
+        for (const cit of pair.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `drugint:${catId}/${pairId}#${citId}`);
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(lactPregDir)) {
+    const files = fs.readdirSync(lactPregDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(lactPregDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-lactation-pregnancy-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      for (const profile of catalog.profiles ?? []) {
+        const pId = typeof profile?.id === 'string' && profile.id.trim() ? profile.id.trim() : 'profile';
+        for (const cit of profile.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `lactpreg:${catId}/${pId}#${citId}`);
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(pedDoseDir)) {
+    const files = fs.readdirSync(pedDoseDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(pedDoseDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-pediatric-dosing-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      for (const rule of catalog.rules ?? []) {
+        const rId = typeof rule?.id === 'string' && rule.id.trim() ? rule.id.trim() : 'rule';
+        for (const cit of rule.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `peddose:${catId}/${rId}#${citId}`);
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(renalHepDir)) {
+    const files = fs.readdirSync(renalHepDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(renalHepDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-renal-hepatic-dosing-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      for (const item of [...(catalog.rules ?? []), ...(catalog.sickDayRules ?? [])]) {
+        const itemId = typeof item?.id === 'string' && item.id.trim() ? item.id.trim() : 'item';
+        for (const cit of item.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `renalhep:${catId}/${itemId}#${citId}`);
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(counterMatricesDir)) {
+    const files = fs.readdirSync(counterMatricesDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(counterMatricesDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-counter-matrix-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      for (const item of [...(catalog.rules ?? []), ...(catalog.platforms ?? []), ...(catalog.steroids ?? []), ...(catalog.ftuRules ?? [])]) {
+        const itemId = typeof item?.id === 'string' && item.id.trim() ? item.id.trim() : 'item';
+        for (const cit of item.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `countermatrix:${catId}/${itemId}#${citId}`);
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(labRequisitionsDir)) {
+    const files = fs.readdirSync(labRequisitionsDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      const catalog = JSON.parse(fs.readFileSync(path.join(labRequisitionsDir, file), 'utf8'));
+      if (catalog?.schemaVersion !== 'pharmasoins-lab-requisitions-v1') continue;
+      const catId = typeof catalog.id === 'string' && catalog.id.trim() ? catalog.id.trim() : file;
+      for (const item of [...(catalog.forms ?? []), ...(catalog.tests ?? []), ...(catalog.followUpPanels ?? [])]) {
+        const itemId = typeof item?.id === 'string' && item.id.trim() ? item.id.trim() : 'item';
+        for (const cit of item.citations ?? []) {
+          const citId = typeof cit?.id === 'string' && cit.id.trim() ? cit.id.trim() : 'citation';
+          addCitationSource(byUrl, cit?.url, `labreq:${catId}/${itemId}#${citId}`);
         }
       }
     }

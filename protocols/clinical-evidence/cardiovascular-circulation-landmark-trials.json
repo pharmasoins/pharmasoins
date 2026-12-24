@@ -1,0 +1,966 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "cardiovascular-circulation-landmark-trials",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Preuves cliniques — 15 essais phares cardiovasculaires et circulation",
+    "en": "Clinical Evidence — 15 Landmark Cardiovascular & Circulation Trials"
+  },
+  "description": {
+    "fr": "Synthèses bilingues originales de 15 grands ensembles d’essais randomisés non redondants couvrant l’IC, la FA, le SCA, la MVAS, l’AVC, la TEV, les lipides non statines et la péricardite aiguë. Citations primaires vérifiées via Europe PMC (métadonnées seulement) et extraits US-Gov-Public-Domain.",
+    "en": "Original bilingual summaries of 15 non-duplicative landmark CV trial bundles spanning HF, AF, ACS, PAD, stroke, VTE, non-statin lipids, and pericarditis. Primary citations verified via Europe PMC metadata-only records and US-Gov-Public-Domain excerpts."
+  },
+  "disclaimer": {
+    "fr": "Outil documentaire généré automatiquement et non vérifié par un clinicien humain. Un pharmacien licencié doit vérifier les sources officielles avant toute décision. Urgence vitale (douleur thoracique, AVC, dyspnée aiguë, hémorragie) : appeler le 911 ; avis non urgent : Info-Santé 811.",
+    "en": "Automatically curated documentation aid; not human verified. A licensed pharmacist must verify official primary sources before acting. Life-threatening emergencies (chest pain, stroke, acute dyspnea, hemorrhage): call 911; non-urgent advice: Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-22",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Clean-room original bilingual trial summaries referencing verified PubMed PMID/DOI metadata via Europe PMC resultType=lite (zero publisher abstracts copied) paired with short verbatim <= 240 char sourceQuote excerpts exclusively from US-Gov-Public-Domain openFDA labels and NIH/NHLBI overview pages.",
+    "lastReviewedAt": "2026-12-22",
+    "sourceAuthority": "PubMed / Europe PMC Metadata; U.S. FDA openFDA; NIH/NHLBI (US-Gov-Public-Domain)",
+    "sourceUrls": [
+      "https://api.fda.gov/drug/label.json",
+      "https://www.nhlbi.nih.gov/health/heart-failure",
+      "https://www.nhlbi.nih.gov/health/venous-thromboembolism",
+      "https://pubmed.ncbi.nlm.nih.gov/25176015/"
+    ]
+  },
+  "items": [
+    {
+      "id": "hf-paradigm-hf-arni",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "PARADIGM-HF — Sacubitril-valsartan vs énalapril en ICFEr (PMID 25176015)",
+        "en": "PARADIGM-HF — Sacubitril-valsartan vs enalapril in HFrEF (PMID 25176015)"
+      },
+      "summary": {
+        "fr": "L’association sacubitril-valsartan a réduit de 20 % le critère composite mortalité cardiovasculaire ou hospitalisation pour IC comparativement à l’énalapril chez des patients ICFEr stables.",
+        "en": "Sacubitril-valsartan reduced the composite of cardiovascular death or HF hospitalization by 20% compared with enalapril in symptomatic chronic HFrEF."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Respecter un sevrage OBLIGATOIRE de 36 h après tout IECA avant d’amorcer l’ARNI (œdème de Quincke fatal).",
+          "en": "Enforce a MANDATORY 36-h washout after any ACEi before starting ARNI (fatal angioedema)."
+        },
+        {
+          "fr": "Aucun sevrage requis depuis un ARA ; suivre NT-proBNP plutôt que BNP.",
+          "en": "No washout needed from an ARB; track NT-proBNP rather than BNP."
+        }
+      ],
+      "conditions": [
+        "insuffisance-cardiaque",
+        "hfref",
+        "kn"
+      ],
+      "medications": [
+        "sacubitril-valsartan",
+        "enalapril"
+      ],
+      "relatedProtocolIds": [
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2014-09-11",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "When pregnancy is detected, discontinue ENTRESTO as soon as possible. ( 5.1 ) Drugs that act directly on the renin-angiotensin system can cause injury and death to the developing fetus. ( 5.1 )",
+      "citations": [
+        {
+          "id": "paradigm-hf",
+          "authority": "NEJM",
+          "title": "Angiotensin-neprilysin inhibition versus enalapril in heart failure (McMurray et al., 2014)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25176015/",
+          "publishedDate": "2014-09-11",
+          "pmid": "25176015",
+          "doi": "10.1056/nejmoa1409077"
+        }
+      ]
+    },
+    {
+      "id": "hf-strong-hf-rapid-titration",
+      "sourceId": "nih-nhlbi",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "STRONG-HF — Titration rapide post-congé des piliers IC (PMID 36356631)",
+        "en": "STRONG-HF — Rapid post-discharge GDMT up-titration (PMID 36356631)"
+      },
+      "summary": {
+        "fr": "Une intensification rapide et rapprochée des thérapies GDMT dans les 2 à 6 semaines suivant une hospitalisation pour IC aiguë réduit les réhospitalisations et la mortalité à 180 jours.",
+        "en": "High-intensity rapid GDMT up-titration within 2 to 6 weeks after acute HF discharge reduces 180-day HF readmission and all-cause death."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Effectuer des contrôles K+, SCr/DFGe, PA, FC et poids sec à 1–2 semaines après chaque palier.",
+          "en": "Check K+, SCr/eGFR, BP, HR, and dry weight 1–2 weeks after each titration step."
+        },
+        {
+          "fr": "Ne pas interrompre les piliers pour une hausse SCr <= 30 % et K+ <= 5,5 mmol/L si cliniquement stable.",
+          "en": "Avoid stopping pillars for stable SCr rise <= 30% with K+ <= 5.5 mmol/L."
+        }
+      ],
+      "conditions": [
+        "insuffisance-cardiaque",
+        "gdmt",
+        "kn"
+      ],
+      "medications": [
+        "bisoprolol",
+        "carvedilol",
+        "spironolactone",
+        "sacubitril-valsartan"
+      ],
+      "relatedProtocolIds": [
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2022-11-07",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Heart failure can develop suddenly (the acute kind) or over time as your heart gets weaker (the chronic kind).",
+      "citations": [
+        {
+          "id": "strong-hf",
+          "authority": "The Lancet",
+          "title": "Safety, tolerability and efficacy of up-titration of guideline-directed medical therapies for acute heart failure (2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36356631/",
+          "publishedDate": "2022-11-07",
+          "pmid": "36356631",
+          "doi": "10.1016/s0140-6736(22)02076-1"
+        }
+      ]
+    },
+    {
+      "id": "hf-ironman-affirm-ahf-iv-iron",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "IRONMAN / AFFIRM-AHF — Fer IV vs échec du fer oral en ICFEr (PMID 36347265)",
+        "en": "IRONMAN / AFFIRM-AHF — IV iron vs oral iron failure in HFrEF (PMID 36347265)"
+      },
+      "summary": {
+        "fr": "La supplémentation martiale IV (dérisomaltose/carboxymaltose ferrique) diminue les hospitalisations pour IC en présence d’une carence martiale, alors que le fer oral n’améliore pas la capacité fonctionnelle (IRONOUT-HF).",
+        "en": "IV iron repletion (ferric derisomaltose/carboxymaltose) cuts HF hospitalizations in iron-deficient HF, whereas oral iron failed to improve exercise capacity (IRONOUT-HF)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Critère CCS/CHFS : ferritine < 100 µg/L OU 100–299 µg/L avec TSAT < 20 % même sans anémie.",
+          "en": "CCS/CHFS cutoff: ferritin < 100 µg/L OR 100–299 µg/L with TSAT < 20% even without anemia."
+        }
+      ],
+      "conditions": [
+        "insuffisance-cardiaque",
+        "carence-martiale"
+      ],
+      "medications": [
+        "ferric-derisomaltose",
+        "ferric-carboxymaltose"
+      ],
+      "relatedProtocolIds": [
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2022-11-05",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Patients may present with shock, clinically significant hypotension, loss of consciousness, and/or collapse.",
+      "citations": [
+        {
+          "id": "ironman",
+          "authority": "The Lancet",
+          "title": "Intravenous ferric derisomaltose in patients with heart failure and iron deficiency (IRONMAN, 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36347265/",
+          "publishedDate": "2022-11-05",
+          "pmid": "36347265",
+          "doi": "10.1016/s0140-6736(22)02083-9"
+        },
+        {
+          "id": "affirm-ahf",
+          "authority": "The Lancet",
+          "title": "Ferric carboxymaltose for iron deficiency at discharge after acute heart failure (AFFIRM-AHF, 2020)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33197395/",
+          "publishedDate": "2020-11-13",
+          "pmid": "33197395",
+          "doi": "10.1016/s0140-6736(20)32339-4"
+        },
+        {
+          "id": "ironout-hf",
+          "authority": "JAMA",
+          "title": "Effect of Oral Iron Repletion on Exercise Capacity in Patients With Heart Failure (IRONOUT-HF, 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28510680/",
+          "publishedDate": "2017-05-16",
+          "pmid": "28510680",
+          "doi": "10.1001/jama.2017.5427"
+        }
+      ]
+    },
+    {
+      "id": "hf-deliver-emperor-preserved",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "DELIVER / EMPEROR-Preserved — iSGLT2 en ICFEfm/ICFEp (PMID 36027570)",
+        "en": "DELIVER / EMPEROR-Preserved — SGLT2i in HFmrEF/HFpEF (PMID 36027570)"
+      },
+      "summary": {
+        "fr": "La dapagliflozine et l’empagliflozine réduisent la mortalité CV et les aggravations d’insuffisance cardiaque au-delà de FEVG > 40 %, confirmant le bénéfice sur tout le spectre de la fraction d’éjection.",
+        "en": "Dapagliflozin and empagliflozin reduce CV death and worsening HF events across LVEF > 40%, establishing benefit across the full ejection-fraction spectrum."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Amorcer dès DFGe >= 20 mL/min/1,73 m² ; exclure la canagliflozine de l’indication IC canadienne.",
+          "en": "Initiate from eGFR >= 20 mL/min/1.73 m²; exclude canagliflozin for dedicated Canadian HF claim."
+        }
+      ],
+      "conditions": [
+        "insuffisance-cardiaque",
+        "hfpef",
+        "hfmref"
+      ],
+      "medications": [
+        "dapagliflozin",
+        "empagliflozin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2022-09-22",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "CONTRAINDICATIONS FARXIGA is contraindicated in patients with a history of a serious hypersensitivity reaction to dapagliflozin or any of the excipients in FARXIGA.",
+      "citations": [
+        {
+          "id": "deliver",
+          "authority": "NEJM",
+          "title": "Dapagliflozin in Heart Failure with Mildly Reduced or Preserved Ejection Fraction (2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36027570/",
+          "publishedDate": "2022-09-22",
+          "pmid": "36027570",
+          "doi": "10.1056/nejmoa2206286"
+        },
+        {
+          "id": "emperor-pres",
+          "authority": "NEJM",
+          "title": "Empagliflozin in Heart Failure with a Preserved Ejection Fraction (2021)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/34449189/",
+          "publishedDate": "2021-10-14",
+          "pmid": "34449189",
+          "doi": "10.1056/nejmoa2107038"
+        }
+      ]
+    },
+    {
+      "id": "af-east-afnet4-early-rhythm",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "EAST-AFNET 4 / RACE II — Contrôle précoce du rythme vs fréquence souple (PMID 32865375)",
+        "en": "EAST-AFNET 4 / RACE II — Early rhythm control vs lenient rate (PMID 32865375)"
+      },
+      "summary": {
+        "fr": "Le contrôle précoce du rythme (< 1 an post-diagnostic avec comorbidités CV) améliore le pronostic cardiovasculaire dans EAST-AFNET 4 ; la fréquence souple < 110 bpm est sûre si asymptomatique à FEVG préservée (RACE II).",
+        "en": "Early rhythm control (< 1 y post-diagnosis with CV risk factors) improves CV outcomes in EAST-AFNET 4; lenient HR < 110 bpm is acceptable when asymptomatic with preserved LVEF (RACE II)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Maintenir l’anticoagulation selon CHADS-65 même après retour en rythme sinusal.",
+          "en": "Continue CHADS-65 anticoagulation even after restoration of sinus rhythm."
+        }
+      ],
+      "conditions": [
+        "fibrillation-auriculaire"
+      ],
+      "medications": [
+        "amiodarone",
+        "flecainide",
+        "dronedarone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-initiale",
+        "prise-en-charge-anticoagulotherapie-mensuelle",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2020-10-01",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Pacerone can cause pulmonary toxicity (hypersensitivity pneumonitis or interstitial/alveolar pneumonitis) that has resulted in clinically manifest disease at rates as high as 17% in some series of patients.",
+      "citations": [
+        {
+          "id": "east-afnet4",
+          "authority": "NEJM",
+          "title": "Early Rhythm-Control Therapy in Patients with Atrial Fibrillation (2020)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32865375/",
+          "publishedDate": "2020-10-01",
+          "pmid": "32865375",
+          "doi": "10.1056/nejmoa2019422"
+        },
+        {
+          "id": "race2",
+          "authority": "NEJM",
+          "title": "Lenient versus strict rate control in patients with atrial fibrillation (2010)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/20231232/",
+          "publishedDate": "2010-04-15",
+          "pmid": "20231232",
+          "doi": "10.1056/nejmoa1001337"
+        }
+      ]
+    },
+    {
+      "id": "af-augustus-oac-pci-antithrombotic",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "AUGUSTUS — Apixaban + P2Y12 sans AAS prolongé post-SCA/ICP (PMID 30883055)",
+        "en": "AUGUSTUS — Apixaban + P2Y12 without chronic ASA post-ACS/PCI (PMID 30883055)"
+      },
+      "summary": {
+        "fr": "Chez les patients FA ayant subi un SCA ou une ICP, l’apixaban associé à un inhibiteur P2Y12 (clopidogrel) sans AAS chronique réduit nettement les saignements majeurs par rapport aux AVK ou à la trithérapie prolongée.",
+        "en": "In AF patients undergoing ACS/PCI, apixaban plus a P2Y12 inhibitor (clopidogrel) without chronic ASA significantly lowered major bleeding versus VKA or prolonged triple therapy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Limiter la trithérapie (AOD + clopidogrel + AAS 81 mg) à <= 1 mois max ; jamais ticagrélor/prasugrel en trithérapie.",
+          "en": "Cap triple therapy (DOAC + clopidogrel + ASA 81 mg) at <= 1 mo max; never ticagrelor/prasugrel in triple."
+        }
+      ],
+      "conditions": [
+        "fibrillation-auriculaire",
+        "sca",
+        "icp"
+      ],
+      "medications": [
+        "apixaban",
+        "clopidogrel"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-initiale",
+        "prise-en-charge-anticoagulotherapie-mensuelle",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2019-04-18",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Premature discontinuation of any oral anticoagulant, including ELIQUIS, increases the risk of thrombotic events.",
+      "citations": [
+        {
+          "id": "augustus",
+          "authority": "NEJM",
+          "title": "Antithrombotic Therapy after Acute Coronary Syndrome or PCI in Atrial Fibrillation (2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30883055/",
+          "publishedDate": "2019-04-18",
+          "pmid": "30883055",
+          "doi": "10.1056/nejmoa1817083"
+        }
+      ]
+    },
+    {
+      "id": "acs-plato-ticagrelor-asa-cap",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "PLATO / TRITON-TIMI 38 — P2Y12 puissants en SCA et plafond AAS (PMID 19717846)",
+        "en": "PLATO / TRITON-TIMI 38 — Potent P2Y12 in ACS and ASA cap (PMID 19717846)"
+      },
+      "summary": {
+        "fr": "Le ticagrélor (PLATO) et le prasugrel (TRITON-TIMI 38) surpassent le clopidogrel pour réduire les événements ischémiques post-SCA, mais exigent une stricte vérification du plafond d’AAS et des antécédents d’AVC.",
+        "en": "Ticagrelor (PLATO) and prasugrel (TRITON-TIMI 38) reduce post-ACS ischemic events versus clopidogrel, requiring strict ASA dose-cap and stroke-history screening."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ticagrélor : plafond AAS <= 100 mg/j (81 mg Canada). Prasugrel : CI absolue AVC/ICT (10 mg seulement au Canada).",
+          "en": "Ticagrelor: ASA cap <= 100 mg/d (81 mg Canada). Prasugrel: absolute CI stroke/TIA (10 mg only in Canada)."
+        }
+      ],
+      "conditions": [
+        "sca",
+        "maladie-coronarienne"
+      ],
+      "medications": [
+        "ticagrelor",
+        "prasugrel",
+        "clopidogrel"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2009-09-10",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Stopping ticagrelor tablets increases the risk of subsequent cardiovascular events ( 5.2 ).",
+      "citations": [
+        {
+          "id": "plato",
+          "authority": "NEJM",
+          "title": "Ticagrelor versus clopidogrel in patients with acute coronary syndromes (2009)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19717846/",
+          "publishedDate": "2009-09-10",
+          "pmid": "19717846",
+          "doi": "10.1056/nejmoa0904327"
+        },
+        {
+          "id": "triton",
+          "authority": "NEJM",
+          "title": "Prasugrel versus clopidogrel in patients with acute coronary syndromes (2007)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/17982182/",
+          "publishedDate": "2007-11-15",
+          "pmid": "17982182",
+          "doi": "10.1056/nejmoa0706482"
+        }
+      ]
+    },
+    {
+      "id": "cad-colcot-lodoco2-colchicine",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "COLCOT / LoDoCo2 — Colchicine 0,5 mg OD en prévention CV (PMID 31733140)",
+        "en": "COLCOT / LoDoCo2 — Low-dose colchicine 0.5 mg OD in CAD (PMID 31733140)"
+      },
+      "summary": {
+        "fr": "La colchicine à faible dose (0,5 mg/j) réduit les événements cardiovasculaires ischémiques récurrents après infarctus (COLCOT, Institut de Cardiologie de Montréal) et en coronaropathie chronique (LoDoCo2).",
+        "en": "Low-dose colchicine (0.5 mg/d) lowers recurrent ischemic CV events post-MI (COLCOT, Montreal Heart Institute) and in chronic coronary disease (LoDoCo2)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier teneur canadienne 0,5 mg (Myinfla) vs comprimé goutte 0,6 mg, DFGe (< 30–50) et CYP3A4/P-gp.",
+          "en": "Verify Canadian 0.5 mg (Myinfla) vs 0.6 mg gout tablet, eGFR (< 30–50), and CYP3A4/P-gp DDIs."
+        }
+      ],
+      "conditions": [
+        "maladie-coronarienne",
+        "post-im"
+      ],
+      "medications": [
+        "colchicine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2019-12-26",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Gastrointestinal symptoms often are the first sign of colchicine toxicity, so new symptoms should prompt an evaluation for toxicity.",
+      "citations": [
+        {
+          "id": "colcot",
+          "authority": "NEJM",
+          "title": "Efficacy and Safety of Low-Dose Colchicine after Myocardial Infarction (2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31733140/",
+          "publishedDate": "2019-12-26",
+          "pmid": "31733140",
+          "doi": "10.1056/nejmoa1912388"
+        },
+        {
+          "id": "lodoco2",
+          "authority": "NEJM",
+          "title": "Colchicine in Patients with Chronic Coronary Disease (2020)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32865380/",
+          "publishedDate": "2020-11-05",
+          "pmid": "32865380",
+          "doi": "10.1056/nejmoa2021372"
+        }
+      ]
+    },
+    {
+      "id": "pad-compass-voyager-rivaroxaban",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "COMPASS / VOYAGER PAD — Rivaroxaban 2,5 mg BID + AAS 81 mg (PMID 28844192)",
+        "en": "COMPASS / VOYAGER PAD — Rivaroxaban 2.5 mg BID + ASA 81 mg (PMID 28844192)"
+      },
+      "summary": {
+        "fr": "La double voie antithrombotique rivaroxaban 2,5 mg BID + AAS 81 mg réduit les événements CV et membres majeurs (MACE/MALE) en MVAS/MC stable à haut risque et post-revascularisation périphérique.",
+        "en": "Dual-pathway rivaroxaban 2.5 mg BID + ASA 81 mg reduces major adverse CV and limb events (MACE/MALE) in high-risk chronic PAD/CAD and post-revascularization PAD."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "2,5 mg BID N’EST PAS une dose FA ni TEV ; évaluer soigneusement le risque hémorragique.",
+          "en": "2.5 mg BID is NOT an AF or VTE dose; screen bleeding risk carefully."
+        }
+      ],
+      "conditions": [
+        "mvas",
+        "pad",
+        "maladie-coronarienne"
+      ],
+      "medications": [
+        "rivaroxaban",
+        "acetylsalicylic-acid"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-initiale",
+        "prise-en-charge-anticoagulotherapie-mensuelle",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2017-10-05",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Premature discontinuation of any oral anticoagulant, including XARELTO, increases the risk of thrombotic events.",
+      "citations": [
+        {
+          "id": "compass",
+          "authority": "NEJM",
+          "title": "Rivaroxaban with or without Aspirin in Stable Cardiovascular Disease (2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28844192/",
+          "publishedDate": "2017-10-05",
+          "pmid": "28844192",
+          "doi": "10.1056/nejmoa1709118"
+        },
+        {
+          "id": "voyager",
+          "authority": "NEJM",
+          "title": "Rivaroxaban in Peripheral Artery Disease after Revascularization (2020)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32222135/",
+          "publishedDate": "2020-05-28",
+          "pmid": "32222135",
+          "doi": "10.1056/nejmoa2000052"
+        }
+      ]
+    },
+    {
+      "id": "stroke-chance-point-short-dapt",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "CHANCE / POINT — DAPT brève de 21 jours post-AVC mineur/ICT (PMID 23803136)",
+        "en": "CHANCE / POINT — 21-day short DAPT post-minor stroke/TIA (PMID 23803136)"
+      },
+      "summary": {
+        "fr": "La bithérapie AAS + clopidogrel amorcée précocement pendant 21 jours réduit les récidives précoces d’AVC ischémique mineur ou d’ICT à haut risque, mais augmente les hémorragies majeures au-delà.",
+        "en": "Early short-term ASA + clopidogrel for 21 days reduces early recurrent stroke after minor ischemic stroke or high-risk TIA, whereas longer DAPT increases hemorrhage."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Documenter impérativement la date de désescalade vers monothérapie au jour 21 (ou jour 30 THALES).",
+          "en": "Flag the mandatory step-down date to single antiplatelet at day 21 (or day 30 THALES)."
+        }
+      ],
+      "conditions": [
+        "avc",
+        "ict",
+        "stroke"
+      ],
+      "medications": [
+        "clopidogrel",
+        "acetylsalicylic-acid"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2013-07-04",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Plavix at recommended doses forms less of the active metabolite and so has a reduced effect on platelet activity in patients who are homozygous for nonfunctional alleles of the CYP2C19 gene, (termed \"CYP2C19 poor metabolizers\").",
+      "citations": [
+        {
+          "id": "chance",
+          "authority": "NEJM",
+          "title": "Clopidogrel with aspirin in acute minor stroke or transient ischemic attack (2013)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23803136/",
+          "publishedDate": "2013-07-04",
+          "pmid": "23803136",
+          "doi": "10.1056/nejmoa1215340"
+        },
+        {
+          "id": "point",
+          "authority": "NEJM",
+          "title": "Clopidogrel and Aspirin in Acute Ischemic Stroke and High-Risk TIA (2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29766750/",
+          "publishedDate": "2018-07-19",
+          "pmid": "29766750",
+          "doi": "10.1056/nejmoa1800410"
+        }
+      ]
+    },
+    {
+      "id": "vte-amplify-einstein-doac-leadin",
+      "sourceId": "nih-nhlbi",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "AMPLIFY / EINSTEIN — Schéma oral initial AOD en TEV aiguë (PMID 23808982)",
+        "en": "AMPLIFY / EINSTEIN — Oral single-drug DOAC lead-in in acute VTE (PMID 23808982)"
+      },
+      "summary": {
+        "fr": "L’apixaban (10 mg BID x 7 j) et le rivaroxaban (15 mg BID x 21 j avec aliments) sont non inférieurs au relais HBPM/warfarine en TEV aiguë avec moins d’hémorragies majeures.",
+        "en": "Apixaban (10 mg BID x 7 d) and rivaroxaban (15 mg BID x 21 d with food) are non-inferior to LMWH/warfarin in acute VTE with fewer major bleeds."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier la transition exacte dose d’attaque -> entretien (J7 apixaban, J21 rivaroxaban) et la prise alimentaire.",
+          "en": "Verify exact loading-to-maintenance switch (day 7 apixaban, day 21 rivaroxaban) and food requirement."
+        }
+      ],
+      "conditions": [
+        "tev",
+        "tvp",
+        "ep"
+      ],
+      "medications": [
+        "apixaban",
+        "rivaroxaban"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-initiale",
+        "prise-en-charge-anticoagulotherapie-mensuelle",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2013-08-29",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Venous thromboembolism (VTE) is a condition that occurs when a blood clot forms in a vein. VTE includes deep vein thrombosis (DVT) and pulmonary embolism (PE) .",
+      "citations": [
+        {
+          "id": "amplify",
+          "authority": "NEJM",
+          "title": "Oral apixaban for the treatment of acute venous thromboembolism (2013)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23808982/",
+          "publishedDate": "2013-08-29",
+          "pmid": "23808982",
+          "doi": "10.1056/nejmoa1302507"
+        },
+        {
+          "id": "einstein",
+          "authority": "NEJM",
+          "title": "Oral rivaroxaban for symptomatic venous thromboembolism (2010)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/21128814/",
+          "publishedDate": "2010-12-23",
+          "pmid": "21128814",
+          "doi": "10.1056/nejmoa1007903"
+        }
+      ]
+    },
+    {
+      "id": "vte-caravaggio-select-d-cat",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "CARAVAGGIO / HOKUSAI-VTE Cancer — AOD vs HBPM en cancer (PMID 32223112)",
+        "en": "CARAVAGGIO / HOKUSAI-VTE Cancer — DOACs vs LMWH in CAT (PMID 32223112)"
+      },
+      "summary": {
+        "fr": "Les AOD anti-Xa sont efficaces dans la thrombose associée au cancer, mais les saignements muqueux GI/GU restent plus élevés avec édoxaban/rivaroxaban dans les tumeurs GI/GU non réséquées.",
+        "en": "Anti-Xa DOACs are effective for cancer-associated VTE, though GI/GU mucosal bleeding rises in unresected luminal GI/GU cancers (favor LMWH)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Préférer HBPM (daltéparine, tinzaparine, énoxaparine) si tumeur GI/GU non réséquée, PLT < 50 ou DDI anticancéreuse.",
+          "en": "Prefer LMWH in unresected GI/GU malignancy, PLT < 50, or strong anticancer DDIs."
+        }
+      ],
+      "conditions": [
+        "tev",
+        "cancer-associated-thrombosis"
+      ],
+      "medications": [
+        "apixaban",
+        "edoxaban",
+        "dalteparin",
+        "tinzaparin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-initiale",
+        "prise-en-charge-anticoagulotherapie-mensuelle",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2020-04-23",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Epidural or spinal hematomas may occur in patients who are anticoagulated with low molecular weight heparins (LMWH) or heparinoids and are receiving neuraxial anesthesia or undergoing spinal puncture.",
+      "citations": [
+        {
+          "id": "caravaggio",
+          "authority": "NEJM",
+          "title": "Apixaban for the Treatment of Venous Thromboembolism Associated with Cancer (2020)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32223112/",
+          "publishedDate": "2020-04-23",
+          "pmid": "32223112",
+          "doi": "10.1056/nejmoa1915103"
+        },
+        {
+          "id": "hokusai-cat",
+          "authority": "NEJM",
+          "title": "Edoxaban for the Treatment of Cancer-Associated Venous Thromboembolism (2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29231094/",
+          "publishedDate": "2018-02-15",
+          "pmid": "29231094",
+          "doi": "10.1056/nejmoa1711948"
+        }
+      ]
+    },
+    {
+      "id": "vte-calisto-surprise-svt",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "CALISTO / SURPRISE — Anticoagulation 45 jours en TVS (PMID 20860504)",
+        "en": "CALISTO / SURPRISE — 45-day anticoagulation for SVT (PMID 20860504)"
+      },
+      "summary": {
+        "fr": "Pour une thrombose veineuse superficielle >= 5 cm située à > 3 cm de la jonction saphéno-fémorale, 45 jours de fondaparinux 2,5 mg SC OD (ou rivaroxaban 10 mg OD) préviennent la progression vers TVP/EP.",
+        "en": "For symptomatic SVT >= 5 cm located > 3 cm from the saphenofemoral junction, 45 days of fondaparinux 2.5 mg SC OD (or rivaroxaban 10 mg OD) prevents progression to DVT/PE."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Toute TVS à <= 3 cm de la jonction saphéno-fémorale se traite comme une TVP complète ; vérifier CrCl >= 30 pour fondaparinux.",
+          "en": "SVT <= 3 cm from SFJ is treated as full DVT; verify CrCl >= 30 for fondaparinux."
+        }
+      ],
+      "conditions": [
+        "svt",
+        "thrombophlebite-superficielle"
+      ],
+      "medications": [
+        "fondaparinux",
+        "rivaroxaban"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-initiale",
+        "prise-en-charge-anticoagulotherapie-mensuelle",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2010-09-23",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Fondaparinux sodium injection is contraindicated in the following conditions: Severe renal impairment (creatinine clearance [CrCl] <30 mL/min).",
+      "citations": [
+        {
+          "id": "calisto",
+          "authority": "NEJM",
+          "title": "Fondaparinux for the treatment of superficial-vein thrombosis in the legs (2010)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/20860504/",
+          "publishedDate": "2010-09-23",
+          "pmid": "20860504",
+          "doi": "10.1056/nejmoa0912072"
+        }
+      ]
+    },
+    {
+      "id": "lipids-reduce-it-fourier-odyssey",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "REDUCE-IT / FOURIER / ODYSSEY OUTCOMES — Hypolipémiants non statines (PMID 30415628)",
+        "en": "REDUCE-IT / FOURIER / ODYSSEY OUTCOMES — Non-statin lipid therapies (PMID 30415628)"
+      },
+      "summary": {
+        "fr": "Au-delà des statines, les anti-PCSK9 (évolocumab/alirocumab) abaissent fortement le C-LDL et les événements ASCVD ; l’icosapent éthyl 4 g/j (EPA purifié) réduit le risque résiduel si TG 1,5–5,6 mmol/L.",
+        "en": "Beyond statins, PCSK9 mAbs (evolocumab/alirocumab) cut LDL-C and ASCVD events; purified icosapent ethyl 4 g/d lowers residual risk when TG 1.5–5.6 mmol/L."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "NE JAMAIS substituer l’icosapent éthyl par une huile de poisson MVL ; surveiller FA et saignement.",
+          "en": "NEVER substitute OTC fish oil for purified icosapent ethyl; monitor AF and bleeding."
+        }
+      ],
+      "conditions": [
+        "dyslipidemie",
+        "ascvd"
+      ],
+      "medications": [
+        "evolocumab",
+        "alirocumab",
+        "icosapent-ethyl"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2019-01-03",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "CONTRAINDICATIONS REPATHA is contraindicated in patients with a history of a serious hypersensitivity reaction to evolocumab or any of the excipients in REPATHA.",
+      "citations": [
+        {
+          "id": "reduce-it",
+          "authority": "NEJM",
+          "title": "Cardiovascular Risk Reduction with Icosapent Ethyl for Hypertriglyceridemia (2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30415628/",
+          "publishedDate": "2019-01-03",
+          "pmid": "30415628",
+          "doi": "10.1056/nejmoa1812792"
+        },
+        {
+          "id": "fourier",
+          "authority": "NEJM",
+          "title": "Evolocumab and Clinical Outcomes in Patients with Cardiovascular Disease (2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28304224/",
+          "publishedDate": "2017-05-04",
+          "pmid": "28304224",
+          "doi": "10.1056/nejmoa1615664"
+        },
+        {
+          "id": "odyssey",
+          "authority": "NEJM",
+          "title": "Alirocumab and Cardiovascular Outcomes after Acute Coronary Syndrome (2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30403574/",
+          "publishedDate": "2018-11-29",
+          "pmid": "30403574",
+          "doi": "10.1056/nejmoa1801174"
+        }
+      ]
+    },
+    {
+      "id": "pericarditis-icap-cope-colchicine",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "ICAP / COPE — Colchicine 3 mois en péricardite aiguë (PMID 23992557)",
+        "en": "ICAP / COPE — 3-month colchicine in acute pericarditis (PMID 23992557)"
+      },
+      "summary": {
+        "fr": "L’ajout de colchicine ajustée au poids pendant 3 mois à un AINS ou à l’AAS réduit de moitié les récidives de péricardite aiguë et accélère la résolution symptomatique.",
+        "en": "Adding 3 months of weight-adjusted colchicine to conventional NSAID or ASA therapy roughly halves acute pericarditis recurrence."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Restreindre l’exercice intense jusqu’à résolution clinique ET normalisation de la CRP (>= 3 mois athlètes).",
+          "en": "Restrict strenuous exercise until symptoms resolve AND CRP normalizes (>= 3 mo athletes)."
+        }
+      ],
+      "conditions": [
+        "pericardite"
+      ],
+      "medications": [
+        "colchicine",
+        "ibuprofen",
+        "acetylsalicylic-acid"
+      ],
+      "relatedProtocolIds": [
+        "pl41-prophylaxie-cytoprotectrice-ains"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2013-10-17",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "WARNINGS AND PRECAUTIONS • Fatal overdoses have been reported with colchicine in adults and children.",
+      "citations": [
+        {
+          "id": "icap",
+          "authority": "NEJM",
+          "title": "A randomized trial of colchicine for acute pericarditis (2013)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23992557/",
+          "publishedDate": "2013-10-17",
+          "pmid": "23992557",
+          "doi": "10.1056/nejmoa1208536"
+        },
+        {
+          "id": "cope",
+          "authority": "Circulation",
+          "title": "Colchicine in addition to conventional therapy for acute pericarditis (2005)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/16186437/",
+          "publishedDate": "2005-09-27",
+          "pmid": "16186437",
+          "doi": "10.1161/circulationaha.105.542738"
+        }
+      ]
+    }
+  ]
+}

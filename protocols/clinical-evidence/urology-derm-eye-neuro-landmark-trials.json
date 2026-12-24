@@ -1,0 +1,590 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "urology-derm-eye-neuro-landmark-trials",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Preuves cliniques — 10 essais phares urologie, glaucome, épilepsie, Parkinson, démence et déprescription",
+    "en": "Clinical Evidence — 10 Landmark Urology, Glaucoma, Epilepsy, Parkinson’s, Dementia & Deprescribing Trials"
+  },
+  "description": {
+    "fr": "Synthèses bilingues originales de 10 essais primaires (11 PMID vérifiés via Europe PMC resultType=lite, 0 doublon avec les 279 existants) : MTOPS, CombAT, SCORPIO, OHTS, LiGHT, SANAD II (focal + généralisée), PD MED, DOMINO-AD, Coupland 2019 et D-PRESCRIBE (Québec).",
+    "en": "Original bilingual summaries of 10 primary landmark trials (11 PMIDs verified via Europe PMC resultType=lite, 0 overlap with 279 existing): MTOPS, CombAT, SCORPIO, OHTS, LiGHT, SANAD II (focal + generalized), PD MED, DOMINO-AD, Coupland 2019, and D-PRESCRIBE (Quebec)."
+  },
+  "disclaimer": {
+    "fr": "Outil documentaire généré automatiquement et non vérifié par un clinicien humain (automatically curated; not human verified). Un pharmacien licencié doit vérifier les sources primaires officielles avant toute décision. Urgence vitale : 911 ; crise 24/7 : 988, 1-866-APPELLE ou Info-Social 811 (option 2) ; avis non urgent : Info-Santé 811.",
+    "en": "Automatically curated documentation aid; not human verified. A licensed pharmacist must verify official primary sources before acting. Life-threatening emergency: 911; 24/7 crisis: 988, 1-866-APPELLE, or Info-Social 811 (option 2); non-urgent advice: Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Clean-room original bilingual summaries citing 11 Europe PMC resultType=lite verified primary PMIDs/DOIs (zero publisher abstracts copied) paired with short verbatim <=240 char sourceQuote excerpts exclusively from US-Gov-Public-Domain openFDA labels.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "PubMed / Europe PMC Metadata; U.S. FDA openFDA (US-Gov-Public-Domain)",
+    "sourceUrls": [
+      "https://api.fda.gov/drug/label.json",
+      "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+    ]
+  },
+  "items": [
+    {
+      "id": "bph-mtops-combination-progression",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "MTOPS — Bithérapie HBP alpha-1 + 5-ARI (PMID 14681504)",
+        "en": "MTOPS — BPH alpha-1 + 5-ARI combination (PMID 14681504)"
+      },
+      "summary": {
+        "fr": "L’association doxazosine + finastéride a réduit significativement la progression clinique de l’HBP, la rétention urinaire aiguë et la chirurgie comparativement à chaque monothérapie.",
+        "en": "Combination doxazosin + finasteride significantly cut clinical BPH progression, acute urinary retention, and surgery versus either monotherapy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Réserver les 5-ARI aux prostates hypertrophiées (>= 30–40 mL / aps_psa >= 1,5 µg/L).",
+          "en": "Reserve 5-ARIs for enlarged prostates (>= 30–40 mL / aps_psa >= 1.5 µg/L)."
+        },
+        {
+          "fr": "Appliquer obligatoirement la règle aps_psa x 2 après 6 mois de finastéride/dutastéride.",
+          "en": "Mandatory aps_psa x 2 rule after 6 months of finasteride/dutasteride."
+        }
+      ],
+      "conditions": [
+        "hbp",
+        "bph"
+      ],
+      "medications": [
+        "finasteride",
+        "doxazosin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2003-12-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "PROSCAR reduces serum prostate specific antigen (PSA) levels by approximately 50%.",
+      "citations": [
+        {
+          "id": "pmid-14681504",
+          "authority": "N Engl J Med",
+          "title": "The long-term effect of doxazosin, finasteride, and combination therapy on the clinical progression of benign prostatic hyperplasia. (N Engl J Med, 2003)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/14681504/",
+          "publishedDate": "2003-12-01",
+          "pmid": "14681504",
+          "doi": "10.1056/nejmoa030656"
+        }
+      ]
+    },
+    {
+      "id": "bph-combat-dutasteride-tamsulosin",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "CombAT — Dutastéride + tamsulosine dans l’HBP (PMID 19825505)",
+        "en": "CombAT — Dutasteride + tamsulosin in BPH (PMID 19825505)"
+      },
+      "summary": {
+        "fr": "Sur 4 ans, dutastéride + tamsulosine a réduit la rétention urinaire aiguë et la chirurgie HBP vs tamsulosine seule chez les patients avec prostate >= 30 mL et aps_psa >= 1,5 µg/L.",
+        "en": "Over 4 years, dutasteride + tamsulosin reduced acute urinary retention and BPH surgery vs tamsulosin alone in men with prostate >= 30 mL and aps_psa >= 1.5 µg/L."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Rappeler la règle aps_psa x 2, la CI grossesse (capsule percée) et le report don de sang de 6 mois.",
+          "en": "Counsel aps_psa x 2 rule, leaking-capsule pregnancy CI, and 6-mo blood deferral."
+        },
+        {
+          "fr": "Signaler la tamsulosine au chirurgien avant toute cataracte (IFIS).",
+          "en": "Disclose tamsulosin before any cataract surgery (IFIS)."
+        }
+      ],
+      "conditions": [
+        "hbp",
+        "bph"
+      ],
+      "medications": [
+        "dutasteride",
+        "tamsulosin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2009-09-19",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Coadministration of dutasteride and tamsulosin resulted in similar changes to serum PSA as dutasteride monotherapy.",
+      "citations": [
+        {
+          "id": "pmid-19825505",
+          "authority": "Eur Urol",
+          "title": "The effects of combination therapy with dutasteride and tamsulosin on clinical outcomes in men with symptomatic benign prostatic hyperplasia: 4-year results from the CombAT study. (Eur Urol, 2010)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19825505/",
+          "publishedDate": "2009-09-19",
+          "pmid": "19825505",
+          "doi": "10.1016/j.eururo.2009.09.035"
+        }
+      ]
+    },
+    {
+      "id": "oab-scorpio-mirabegron-tolterodine",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "SCORPIO — Mirabégron vs toltérodine dans l’OAB (PMID 23182126)",
+        "en": "SCORPIO — Mirabegron vs tolterodine in OAB (PMID 23182126)"
+      },
+      "summary": {
+        "fr": "Le mirabégron (50/100 mg) a réduit les épisodes d’incontinence et de mictions avec nettement moins de sécheresse buccale et zéro fardeau anticholinergique comparé à la toltérodine.",
+        "en": "Mirabegron (50/100 mg) reduced incontinence episodes and micturitions with markedly less dry mouth and zero anticholinergic burden vs tolterodine."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Privilégier le mirabégron chez l’aîné (vs oxybutynine/toltérodine).",
+          "en": "Prefer mirabegron in older adults (vs oxybutynin/tolterodine)."
+        },
+        {
+          "fr": "Surveiller la PA (CI si >= 180/110 mmHg) et les substrats CYP2D6.",
+          "en": "Monitor BP (CI if >= 180/110 mmHg) and CYP2D6 substrates."
+        }
+      ],
+      "conditions": [
+        "vessie-hyperactive",
+        "oab"
+      ],
+      "medications": [
+        "mirabegron",
+        "tolterodine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2012-11-06",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "( 1.2 ) 1.1 Adult Overactive Bladder (OAB) MYRBETRIQ Monotherapy MYRBETRIQ ® is indicated for the treatment of OAB in adult patients with symptoms of urge urinary incontinence, urgency, and urinary frequency.",
+      "citations": [
+        {
+          "id": "pmid-23182126",
+          "authority": "Eur Urol",
+          "title": "Efficacy and tolerability of mirabegron, a β(3)-adrenoceptor agonist, in patients with overactive bladder: results from a randomised European-Australian phase 3 trial. (Eur Urol, 2013)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23182126/",
+          "publishedDate": "2012-11-06",
+          "pmid": "23182126",
+          "doi": "10.1016/j.eururo.2012.10.016"
+        }
+      ]
+    },
+    {
+      "id": "glaucoma-ohts-iop-reduction",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "OHTS — Baisse de PIO dans l’hypertension oculaire (PMID 12049574)",
+        "en": "OHTS — IOP lowering in ocular hypertension (PMID 12049574)"
+      },
+      "summary": {
+        "fr": "Le traitement topique hypotenseur a réduit de plus de 50 % la progression à 5 ans de l’hypertension oculaire vers le glaucome primaire à angle ouvert.",
+        "en": "Topical IOP-lowering medication cut 5-year progression from ocular hypertension to primary open-angle glaucoma by > 50%."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Renforcer l’adhésion QHS aux analogues PG et l’espacement >= 5 min entre collyres.",
+          "en": "Reinforce QHS PGA adherence and >= 5 min drop spacing."
+        },
+        {
+          "fr": "Rappeler la limite OPQ : aucun diagnostic de glaucome ni mesure de PIO en pharmacie.",
+          "en": "Preserve OPQ limit: no glaucoma diagnosis or IOP measurement in pharmacy."
+        }
+      ],
+      "conditions": [
+        "glaucome"
+      ],
+      "medications": [
+        "latanoprost",
+        "timolol-ophthalmic"
+      ],
+      "relatedProtocolIds": [
+        "pl41-conjonctivite-allergique"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2002-06-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "1 INDICATIONS AND USAGE XALATAN is indicated for the reduction of elevated intraocular pressure (IOP) in patients with open-angle glaucoma or ocular hypertension.",
+      "citations": [
+        {
+          "id": "pmid-12049574",
+          "authority": "Arch Ophthalmol",
+          "title": "The Ocular Hypertension Treatment Study: a randomized trial determines that topical ocular hypotensive medication delays or prevents the onset of primary open-angle glaucoma. (Arch Ophthalmol, 2002)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/12049574/",
+          "publishedDate": "2002-06-01",
+          "pmid": "12049574",
+          "doi": "10.1001/archopht.120.6.701"
+        }
+      ]
+    },
+    {
+      "id": "glaucoma-light-slt-vs-drops",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "LiGHT — Laser SLT vs collyres dans le glaucome (PMID 30862377)",
+        "en": "LiGHT — SLT laser vs eye drops in glaucoma (PMID 30862377)"
+      },
+      "summary": {
+        "fr": "L’étude LiGHT met en contexte le laser SLT en 1re ligne face aux collyres prostaglandines et souligne les obstacles d’adhésion et de tolérance aux conservateurs.",
+        "en": "LiGHT contextualizes first-line SLT laser vs prostaglandin eye drops, highlighting adherence and preservative-tolerability barriers."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Dépister la non-adhésion, les effets locaux/BAK et orienter vers l’ophtalmologiste au besoin.",
+          "en": "Screen non-adherence and BAK/local tolerability issues; refer to ophthalmology."
+        },
+        {
+          "fr": "Retirer les lentilles souples 15 min avant les gouttes avec conservateur.",
+          "en": "Remove soft contact lenses 15 min before preserved drops."
+        }
+      ],
+      "conditions": [
+        "glaucome"
+      ],
+      "medications": [
+        "travoprost",
+        "latanoprost"
+      ],
+      "relatedProtocolIds": [
+        "pl41-conjonctivite-allergique"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2019-03-09",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "1 INDICATIONS AND USAGE TRAVATAN Z ® (travoprost ophthalmic solution) 0.004% is indicated for the reduction of elevated intraocular pressure (IOP) in patients with open-angle glaucoma or ocular hypertension.",
+      "citations": [
+        {
+          "id": "pmid-30862377",
+          "authority": "Lancet",
+          "title": "Selective laser trabeculoplasty versus eye drops for first-line treatment of ocular hypertension and glaucoma (LiGHT): a multicentre randomised controlled trial. (Lancet, 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30862377/",
+          "publishedDate": "2019-03-09",
+          "pmid": "30862377",
+          "doi": "10.1016/s0140-6736(18)32213-x"
+        }
+      ]
+    },
+    {
+      "id": "epilepsy-sanad2-focal-generalized",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "SANAD II — Épilepsie focale et généralisée (PMID 33838757 / 33838758)",
+        "en": "SANAD II — Focal & generalized epilepsy (PMID 33838757 / 33838758)"
+      },
+      "summary": {
+        "fr": "Dans l’épilepsie focale, lamotrigine surpasse lévétiracétam/zonisamide ; dans la généralisée, valproate surpasse lévétiracétam mais reste à éviter chez les femmes en âge de procréer.",
+        "en": "In focal epilepsy, lamotrigine outperforms levetiracetam/zonisamide; in generalized epilepsy, valproate outperforms levetiracetam but must be avoided in childbearing potential."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Zonisamide non commercialisé au Canada ; ne jamais arrêter un ASM brutalement (911 !).",
+          "en": "Zonisamide not marketed in Canada; never stop any ASM abruptly (911!)."
+        },
+        {
+          "fr": "Suivre acide folique/PPP valproate et dépister irritabilité/idées suicidaires (988).",
+          "en": "Track folic acid/valproate PPP and screen irritability/suicidality (988)."
+        }
+      ],
+      "conditions": [
+        "epilepsie"
+      ],
+      "medications": [
+        "lamotrigine",
+        "levetiracetam",
+        "valproic-acid"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2021-04-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Immediate-Release KEPPRA Tablets In controlled trials of adult patients with epilepsy experiencing partial-onset seizures, 15% of KEPPRA-treated patients reported somnolence, compared to 8% of placebo-treated patients.",
+      "citations": [
+        {
+          "id": "pmid-33838757",
+          "authority": "Lancet",
+          "title": "The SANAD II study of the effectiveness and cost-effectiveness of levetiracetam, zonisamide, or lamotrigine for newly diagnosed focal epilepsy: an open-label, non-inferiority, multicentre, phase 4, randomised controlled trial. (Lancet, 2021)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33838757/",
+          "publishedDate": "2021-04-01",
+          "pmid": "33838757",
+          "doi": "10.1016/s0140-6736(21)00247-6"
+        },
+        {
+          "id": "pmid-33838758",
+          "authority": "Lancet",
+          "title": "The SANAD II study of the effectiveness and cost-effectiveness of valproate versus levetiracetam for newly diagnosed generalised and unclassifiable epilepsy: an open-label, non-inferiority, multicentre, phase 4, randomised controlled trial. (Lancet, 2021)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33838758/",
+          "publishedDate": "2021-04-01",
+          "pmid": "33838758",
+          "doi": "10.1016/s0140-6736(21)00246-4"
+        }
+      ]
+    },
+    {
+      "id": "parkinson-pd-med-levodopa-initial",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "PD MED — Lévodopa initiale vs agonistes dans le Parkinson (PMID 24928805)",
+        "en": "PD MED — Initial levodopa vs agonists in Parkinson’s (PMID 24928805)"
+      },
+      "summary": {
+        "fr": "L’initiation précoce par lévodopa offre une meilleure mobilité/qualité de vie et nettement moins d’arrêts ou de troubles impulsifs que les agonistes dopaminergiques.",
+        "en": "Early levodopa initiation yields better mobility/QoL and far fewer discontinuations or impulse-control harms than dopamine agonists."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Maintenir lévodopa (Sinemet / Prolopa canadien) STRICTEMENT à l’heure ; espacer fer >= 2 h.",
+          "en": "Keep levodopa (Sinemet / Canadian Prolopa) STRICTLY on time; space iron >= 2 h."
+        },
+        {
+          "fr": "Contre-indiquer métoclopramide, FGAs et rispéridone chez le patient parkinsonien.",
+          "en": "Contraindicate metoclopramide, FGAs, and risperidone in Parkinson’s disease."
+        }
+      ],
+      "conditions": [
+        "parkinson"
+      ],
+      "medications": [
+        "levodopa-carbidopa",
+        "levodopa-benserazide",
+        "pramipexole"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2014-06-11",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "In addition, the beneficial effects of levodopa in Parkinson's disease have been reported to be reversed by phenytoin and papaverine.",
+      "citations": [
+        {
+          "id": "pmid-24928805",
+          "authority": "Lancet",
+          "title": "Long-term effectiveness of dopamine agonists and monoamine oxidase B inhibitors compared with levodopa as initial treatment for Parkinson's disease (PD MED): a large, open-label, pragmatic randomised trial. (Lancet, 2014)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24928805/",
+          "publishedDate": "2014-06-11",
+          "pmid": "24928805",
+          "doi": "10.1016/s0140-6736(14)60683-8"
+        }
+      ]
+    },
+    {
+      "id": "dementia-domino-ad-donepezil-memantine",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "DOMINO-AD — Maintien du donépézil et mémantine (PMID 22397651)",
+        "en": "DOMINO-AD — Continuing donepezil & memantine (PMID 22397651)"
+      },
+      "summary": {
+        "fr": "Dans la maladie d’Alzheimer modérée à sévère, poursuivre le donépézil préserve légèrement la cognition et la fonction par rapport à son arrêt, guidant la déprescription nuancée.",
+        "en": "In moderate-to-severe Alzheimer’s disease, continuing donepezil preserves modest cognitive and functional benefits vs stopping, informing nuanced deprescribing."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Surveiller bradycardie/syncope (FC/ECG) et perte de poids sous IChE.",
+          "en": "Monitor bradycardia/syncope (HR/ECG) and weight loss on ChEIs."
+        },
+        {
+          "fr": "Retirer l’ancien timbre rivastigmine avant d’en coller un neuf (911).",
+          "en": "Remove old rivastigmine patch before applying a new one (911)."
+        }
+      ],
+      "conditions": [
+        "demence",
+        "alzheimer"
+      ],
+      "medications": [
+        "donepezil",
+        "memantine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2012-03-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "The maximum recommended dosage of ARICEPT in patients with mild to moderate Alzheimer’s disease is 10 mg per day.",
+      "citations": [
+        {
+          "id": "pmid-22397651",
+          "authority": "N Engl J Med",
+          "title": "Donepezil and memantine for moderate-to-severe Alzheimer's disease. (N Engl J Med, 2012)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/22397651/",
+          "publishedDate": "2012-03-01",
+          "pmid": "22397651",
+          "doi": "10.1056/nejmoa1106668"
+        }
+      ]
+    },
+    {
+      "id": "geriatrics-coupland-anticholinergic-dementia",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Coupland 2019 — Anticholinergiques et risque de démence (PMID 31233095)",
+        "en": "Coupland 2019 — Anticholinergics & dementia risk (PMID 31233095)"
+      },
+      "summary": {
+        "fr": "L’exposition cumulative aux anticholinergiques puissants (oxybutynine, TCA, anti-H1 1re gén.) est associée de façon dose-dépendante à ~50 % de risque accru de démence.",
+        "en": "Cumulative strong anticholinergic exposure (oxybutynin, TCAs, 1st-gen H1) is dose-dependently linked to ~50% higher odds of dementia."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Remplacer oxybutynine par mirabégron (zéro ACB) et diphenhydramine par cetirizine/loratadine.",
+          "en": "Switch oxybutynin to mirabegron (zero ACB) and diphenhydramine to cetirizine/loratadine."
+        },
+        {
+          "fr": "Citer comme donnée observationnelle primaire (aucune table AGS copiée).",
+          "en": "Cite strictly as primary observational evidence (zero copied AGS tables)."
+        }
+      ],
+      "conditions": [
+        "geriatrie",
+        "acb",
+        "demence"
+      ],
+      "medications": [
+        "oxybutynin",
+        "tolterodine",
+        "solifenacin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2019-08-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "A variety of CNS anticholinergic effects have been reported, including headache, dizziness, somnolence, confusion and hallucinations [see Adverse Events (6.2) ] .",
+      "citations": [
+        {
+          "id": "pmid-31233095",
+          "authority": "JAMA Intern Med",
+          "title": "Anticholinergic Drug Exposure and the Risk of Dementia: A Nested Case-Control Study. (JAMA Intern Med, 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31233095/",
+          "publishedDate": "2019-08-01",
+          "pmid": "31233095",
+          "doi": "10.1001/jamainternmed.2019.0677"
+        }
+      ]
+    },
+    {
+      "id": "geriatrics-d-prescribe-quebec-pharmacist",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "D-PRESCRIBE — Déprescription par le pharmacien québécois (PMID 30422193)",
+        "en": "D-PRESCRIBE — Quebec pharmacist deprescribing RCT (PMID 30422193)"
+      },
+      "summary": {
+        "fr": "Essai randomisé québécois : brochures éducatives remises par le pharmacien + opinion pharmaceutique au prescripteur ont atteint 43 % d’arrêt des médicaments Beers vs 12 %.",
+        "en": "Quebec community-pharmacy RCT: pharmacist patient brochures + prescriber pharmaceutical opinions achieved 43% vs 12% discontinuation of Beers high-risk drugs."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Aligner le flux de travail sur la Règle 38 RAMQ (pointeur seulement — aucune garantie de payabilité).",
+          "en": "Align workflow with RAMQ Rule 38 (pointer only — zero payability guarantee)."
+        },
+        {
+          "fr": "Prioriser BZRAs, anti-H1 1re gén., glyburide -> gliclazide, AINS chroniques, IPP et oxybutynine.",
+          "en": "Target BZRAs, 1st-gen H1, glyburide -> gliclazide, chronic NSAIDs, PPIs, and oxybutynin."
+        }
+      ],
+      "conditions": [
+        "geriatrie",
+        "deprescription"
+      ],
+      "medications": [
+        "oxybutynin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2018-11-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Products containing oxybutynin are associated with anticholinergic central nervous system (CNS) effects.",
+      "citations": [
+        {
+          "id": "pmid-30422193",
+          "authority": "JAMA",
+          "title": "Effect of a Pharmacist-Led Educational Intervention on Inappropriate Medication Prescriptions in Older Adults: The D-PRESCRIBE Randomized Clinical Trial. (JAMA, 2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30422193/",
+          "publishedDate": "2018-11-01",
+          "pmid": "30422193",
+          "doi": "10.1001/jama.2018.16131"
+        }
+      ]
+    }
+  ]
+}

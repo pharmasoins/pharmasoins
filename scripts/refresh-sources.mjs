@@ -17,6 +17,11 @@ export const PACK_FOLDER_TTL_HOURS = Object.freeze({
   'safety-alerts': 24,
   'travel-destinations': 168,
   'drug-references': 720,
+  'drug-interactions': 720,
+  'lactation-pregnancy': 720,
+  'pediatric-dosing': 720,
+  'renal-hepatic-dosing': 720,
+  'counter-matrices': 720,
   'piq-vaccines': 720,
   billing: 720,
   activities: 720,
@@ -25,6 +30,7 @@ export const PACK_FOLDER_TTL_HOURS = Object.freeze({
   guidelines: 2160,
   'practice-notes': 2160,
   'lab-intervals': 2160,
+  'lab-requisitions': 2160,
 });
 
 const PACK_FOLDERS = Object.keys(PACK_FOLDER_TTL_HOURS);

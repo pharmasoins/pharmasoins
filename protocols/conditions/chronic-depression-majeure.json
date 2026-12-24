@@ -1,0 +1,625 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-depression-majeure",
+  "title": {
+    "fr": "Dépression majeure (TDM) — Ajustement et suivi thérapeutique",
+    "en": "Major Depressive Disorder (MDD) — Pharmacotherapy Adjustment & Monitoring"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": [
+    "sante-mentale",
+    "maladies-chroniques"
+  ],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Démarche bilingue pour l’adulte avec TDM unipolaire confirmé : dépister risque suicidaire (911 / 988 / 1-866-APPELLE / Info-Social 811 option 2), manie/psychose et syndrome sérotoninergique ; suivre PHQ-9 (2–4 et 6–8 sem), plafonds QT (citalopram 20 mg, escitalopram 10 mg), sevrage fluoxétine 5 sem avant IMAO et décroissance hyperbolique. Pointeur Règle 32 (KM) sans adjudication RAMQ.",
+    "en": "Bilingual pathway for adults with confirmed unipolar MDD: screen suicide risk (911 / 988 / 1-866-APPELLE / Info-Social 811 option 2), mania/psychosis, and serotonin syndrome; track PHQ-9 (2–4 and 6–8 wk), QT caps (citalopram 20 mg, escitalopram 10 mg), 5-wk fluoxetine-to-MAOI washout, and hyperbolic taper. Rule 32 (KM) pointer only; no RAMQ adjudication."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : risque suicidaire imminent/automutilation, surdosage, syndrome sérotoninergique, manie/psychose sévère ou confusion (hyponatrémie).",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: imminent self-harm/suicide risk, overdose, serotonin syndrome, severe mania/psychosis, or confusion (hyponatremia)."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de menace immédiate, orienter vers Info-Santé 811 (triage clinique) ou Info-Social 811 (option 2, soutien psychosocial).",
+      "en": "When immediate danger is absent, direct patients to Info-Santé 811 (clinical triage) or Info-Social 811 (option 2, psychosocial support)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol referencing CANMAT 2023 MDD guidelines (via www.canmat.org cite-only), Health Canada DPD/safety warnings, OPQ Bill 67 framework, and US-Gov-Public-Domain NIH/NIMH depression overview. Zero cite-only verbatim quotes, zero RAMQ adjudication claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de l’article 17 de la Loi sur la pharmacie, du PL 67 (décrets 1340-2026 et 1341-2026, 2026-12-09) et des normes OPQ, le pharmacien peut ajuster un antidépresseur déjà prescrit chez un adulte stable diagnostiqué et prescrire les bilans pertinents (ex. Na+).",
+      "en": "Under Québec Pharmacy Act s. 17, Bill 67 (Decrees 1340-2026 & 1341-2026, 2026-12-09), and OPQ standards, pharmacists may adjust previously prescribed MDD therapy in stable diagnosed adults and order relevant labs (e.g., Na+)."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-unipolar-mdd",
+        "label": {
+          "fr": "Diagnostic confirmé de TDM unipolaire (dépistage bipolaire négatif), PHQ-9 de base documenté et revue DSQ.",
+          "en": "Confirmed unipolar MDD diagnosis (negative bipolar screen), baseline PHQ-9 documented, and DSQ review."
+        },
+        "citationRef": "canmat-mdd"
+      },
+      {
+        "id": "negative-acute-psych-risk",
+        "label": {
+          "fr": "Absence d’idéation suicidaire active avec plan/intention, de psychose ou de manie et faible risque de détérioration.",
+          "en": "No active suicidal ideation with plan/intent, psychosis, or mania, and low short-term deterioration risk."
+        },
+        "citationRef": "nimh-depression"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "mdd-suicide-bipolar-psychosis",
+        "label": {
+          "fr": "Crise suicidaire active (911/988/1-866-APPELLE), trouble bipolaire suspecté/confirmé (monothérapie AD CI), psychose ou catatonie.",
+          "en": "Active suicidal crisis (911/988/1-866-APPELLE), suspected/confirmed bipolar disorder (AD monotherapy CI), psychosis, or catatonia."
+        },
+        "citationRef": "canmat-mdd"
+      },
+      {
+        "id": "mdd-refractory-peripartum-peds",
+        "label": {
+          "fr": "TDM réfractaire, grossesse/péripartum instable nécessitant co-gestion spécialisée, ou âge < 18 ans.",
+          "en": "Refractory MDD, unstable pregnancy/peripartum requiring specialist co-management, or age < 18 years."
+        },
+        "citationRef": "opq-pl67"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner score PHQ-9, dépistage suicidaire/bipolaire, effets indésirables, posologie/sevrage et échéance de suivi (1–2 sem si < 25 ans ; 2–4 sem).",
+        "en": "Document PHQ-9 score, suicide/bipolar screen, adverse effects, dose/washout plan, and follow-up interval (1–2 wk if < 25 y; 2–4 wk)."
+      },
+      {
+        "fr": "Transmettre un avis écrit au prescripteur pour tout ajustement posologique ou analyse prescrite.",
+        "en": "Send written notice to the prescriber for every dose adjustment or ordered lab test."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pointeur documentaire Règle 32 : champ chronique KM (Dépression). Vérifier l’admissibilité active directement dans le Manuel des pharmaciens RAMQ — Pharmasoins n’adjudique pas la payabilité.",
+      "en": "Rule 32 reference pointer only: chronic field KM (Depression). Verify active eligibility directly in the official RAMQ Pharmacists Manual — Pharmasoins does not adjudicate payability."
+    }
+  },
+  "citations": [
+    {
+      "id": "canmat-mdd",
+      "authority": "CANMAT",
+      "title": "CANMAT Clinical Guidelines for Major Depressive Disorder (2023/2024)",
+      "url": "https://www.canmat.org/",
+      "publishedDate": "2024-01-01"
+    },
+    {
+      "id": "nimh-depression",
+      "authority": "NIH / NIMH",
+      "title": "Depression — Symptoms, Treatments and Warning Signs (US-Gov-Public-Domain)",
+      "url": "https://www.nimh.nih.gov/health/topics/depression",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline & Suicide Prevention (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "imminent_self_harm",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "fr": "Idéation suicidaire avec plan/intention, geste d’automutilation récent ou surdosage ?",
+        "en": "Suicidal ideation with plan/intent, recent self-harm, or overdose?"
+      }
+    },
+    {
+      "id": "serotonin_or_mania_crisis",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "fr": "Agitation sévère/hallucinations, clonus/hyperthermie (syndrome sérotoninergique) ou confusion aiguë ?",
+        "en": "Severe agitation/hallucinations, clonus/hyperthermia (serotonin syndrome), or acute confusion?"
+      }
+    },
+    {
+      "id": "bipolar_screen_positive",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "fr": "Antécédent ou symptôme actuel de manie/hypomanie (sommeil réduit, grandiosité, fuite des idées) ?",
+        "en": "Prior or current mania/hypomania (decreased need for sleep, grandiosity, racing thoughts)?"
+      }
+    },
+    {
+      "id": "under_18_or_peripartum_crisis",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "fr": "Âge < 18 ans ou grossesse/péripartum instable ?",
+        "en": "Age < 18 years or unstable pregnancy/peripartum?"
+      }
+    },
+    {
+      "id": "under_25_years",
+      "type": "boolean",
+      "required": false,
+      "label": {
+        "fr": "Âge 18 à 24 ans (alerte Santé Canada activation/suicidalité < 25 ans) ?",
+        "en": "Age 18 to 24 years (Health Canada < 25 y activation/suicidality warning)?"
+      }
+    },
+    {
+      "id": "phq9_score",
+      "type": "number",
+      "required": false,
+      "label": {
+        "fr": "Score PHQ-9 actuel (0–27)",
+        "en": "Current PHQ-9 score (0–27)"
+      },
+      "min": 0,
+      "max": 27
+    },
+    {
+      "id": "weeks_on_current_dose",
+      "type": "number",
+      "required": false,
+      "label": {
+        "fr": "Semaines à la dose actuelle",
+        "en": "Weeks on current dose"
+      },
+      "min": 0,
+      "max": 104
+    },
+    {
+      "id": "maoi_washout_risk",
+      "type": "boolean",
+      "required": false,
+      "label": {
+        "fr": "Transition envisagée vers/depuis IMAO (fluoxétine 5 sem, autres 14 j, moclobémide 24 h) ?",
+        "en": "Planned switch to/from MAOI (fluoxetine 5 wk, others 14 d, moclobemide 24 h)?"
+      }
+    },
+    {
+      "id": "elderly_or_low_sodium_risk",
+      "type": "boolean",
+      "required": false,
+      "label": {
+        "fr": "Âge >= 65 ans, prise de diurétique ou risque d’hyponatrémie (SIADH) ?",
+        "en": "Age >= 65 years, diuretic use, or hyponatremia (SIADH) risk?"
+      }
+    },
+    {
+      "id": "confirmed_unipolar_diagnosis",
+      "type": "boolean",
+      "required": false,
+      "label": {
+        "fr": "Diagnostic de TDM unipolaire confirmé et ordonnance active ?",
+        "en": "Confirmed unipolar MDD diagnosis with active prescription?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "mdd-suicide-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Risque suicidaire imminent / automutilation / surdosage -> 911 immédiatement (et 988 / 1-866-APPELLE / Info-Social 811 option 2).",
+        "en": "Imminent suicide risk / self-harm / overdose -> 911 immediately (plus 988 / 1-866-APPELLE / Info-Social 811 option 2)."
+      },
+      "when": {
+        "questionId": "imminent_self_harm",
+        "equals": true
+      },
+      "citationRef": "hc-988"
+    },
+    {
+      "code": "mdd-serotonin-mania-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Syndrome sérotoninergique, manie/psychose sévère ou confusion aiguë (SIADH) -> 911 / urgence.",
+        "en": "Serotonin syndrome, severe mania/psychosis, or acute confusion (SIADH) -> 911 / ED."
+      },
+      "when": {
+        "questionId": "serotonin_or_mania_crisis",
+        "equals": true
+      },
+      "citationRef": "nimh-depression"
+    },
+    {
+      "code": "mdd-bipolar-screen-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Dépistage bipolaire positif : monothérapie antidépressive contre-indiquée — référence médicale.",
+        "en": "Positive bipolar screen: antidepressant monotherapy contraindicated — physician referral."
+      },
+      "when": {
+        "questionId": "bipolar_screen_positive",
+        "equals": true
+      },
+      "citationRef": "canmat-mdd"
+    },
+    {
+      "code": "mdd-peds-peripartum-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Âge < 18 ans ou grossesse/péripartum instable — co-gestion spécialisée requise.",
+        "en": "Age < 18 years or unstable pregnancy/peripartum — specialist co-management required."
+      },
+      "when": {
+        "questionId": "under_18_or_peripartum_crisis",
+        "equals": true
+      },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "mdd-maoi-washout-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Sevrage IMAO critique (fluoxétine 5 sem ! autres 14 j) — coordonner avec prescripteur.",
+        "en": "Critical MAOI washout (fluoxetine 5 wk! others 14 d) — coordinate with prescriber."
+      },
+      "when": {
+        "questionId": "maoi_washout_risk",
+        "equals": true
+      },
+      "citationRef": "canmat-mdd"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "mdd-phq9-severity-band",
+      "name": {
+        "fr": "Gravité PHQ-9 (suivi TDM)",
+        "en": "PHQ-9 Severity Band (MDD tracking)"
+      },
+      "description": {
+        "fr": "Aide documentaire à la stratification de la gravité du TDM selon le score PHQ-9 (non validée cliniquement automatiquement).",
+        "en": "Documentation support for stratifying MDD severity by PHQ-9 score (not automatically clinically validated)."
+      },
+      "citationRef": "canmat-mdd",
+      "items": [
+        {
+          "id": "phq-item-5",
+          "questionId": "phq9_score",
+          "label": {
+            "fr": "PHQ-9 >= 5 (+1)",
+            "en": "PHQ-9 >= 5 (+1)"
+          },
+          "points": 1,
+          "when": {
+            "questionId": "phq9_score",
+            "gte": 5
+          }
+        },
+        {
+          "id": "phq-item-10",
+          "questionId": "phq9_score",
+          "label": {
+            "fr": "PHQ-9 >= 10 (+1)",
+            "en": "PHQ-9 >= 10 (+1)"
+          },
+          "points": 1,
+          "when": {
+            "questionId": "phq9_score",
+            "gte": 10
+          }
+        },
+        {
+          "id": "phq-item-15",
+          "questionId": "phq9_score",
+          "label": {
+            "fr": "PHQ-9 >= 15 (+1)",
+            "en": "PHQ-9 >= 15 (+1)"
+          },
+          "points": 1,
+          "when": {
+            "questionId": "phq9_score",
+            "gte": 15
+          }
+        },
+        {
+          "id": "phq-item-20",
+          "questionId": "phq9_score",
+          "label": {
+            "fr": "PHQ-9 >= 20 (+1)",
+            "en": "PHQ-9 >= 20 (+1)"
+          },
+          "points": 1,
+          "when": {
+            "questionId": "phq9_score",
+            "gte": 20
+          }
+        }
+      ],
+      "bands": [
+        {
+          "id": "phq-remission",
+          "minScore": 0,
+          "maxScore": 0,
+          "label": {
+            "fr": "Rémission (< 5)",
+            "en": "Remission (< 5)"
+          },
+          "recommendation": {
+            "fr": "Poursuivre entretien (>= 6–9 mois 1er épisode ; >= 2 ans récurrent).",
+            "en": "Maintain therapy (>= 6–9 mo 1st episode; >= 2 y recurrent)."
+          }
+        },
+        {
+          "id": "phq-mild",
+          "minScore": 1,
+          "maxScore": 1,
+          "label": {
+            "fr": "Légère (5–9)",
+            "en": "Mild (5–9)"
+          },
+          "recommendation": {
+            "fr": "Optimiser mesures psychosociales et réévaluer dans 2–4 sem.",
+            "en": "Optimize psychosocial care and reassess in 2–4 wk."
+          }
+        },
+        {
+          "id": "phq-moderate",
+          "minScore": 2,
+          "maxScore": 2,
+          "label": {
+            "fr": "Modérée (10–14)",
+            "en": "Moderate (10–14)"
+          },
+          "recommendation": {
+            "fr": "Réévaluer réponse à 2–4/6–8 sem et ajuster dose si indiqué.",
+            "en": "Review 2–4/6–8 wk response and adjust dose if indicated."
+          }
+        },
+        {
+          "id": "phq-severe",
+          "minScore": 3,
+          "maxScore": 4,
+          "label": {
+            "fr": "Modérément sévère à sévère (>= 15)",
+            "en": "Moderately severe to severe (>= 15)"
+          },
+          "recommendation": {
+            "fr": "Dépister suicidalité (911/988) et coordonner rapidement le médecin.",
+            "en": "Screen suicidality (911/988) and coordinate prompt MD review."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "mdd-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": {
+        "fr": "Transfert immédiat 911 / urgence (+ 988 / 1-866-APPELLE)",
+        "en": "Immediate 911 / ED transfer (+ 988 / 1-866-APPELLE)"
+      },
+      "rationale": {
+        "fr": "Risque suicidaire imminent, syndrome sérotoninergique, manie/psychose sévère ou hyponatrémie aiguë.",
+        "en": "Imminent suicide risk, serotonin syndrome, severe mania/psychosis, or acute hyponatremia."
+      },
+      "when": {
+        "any": [
+          {
+            "redFlagSeverity": "urgent-911"
+          }
+        ]
+      },
+      "citationRef": "hc-988"
+    },
+    {
+      "id": "mdd-refer-same-day",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": {
+        "fr": "Référence médicale le jour même / rapide",
+        "en": "Same-day / prompt physician referral"
+      },
+      "rationale": {
+        "fr": "Dépistage bipolaire positif, âge < 18 ans, grossesse instable ou sevrage IMAO critique.",
+        "en": "Positive bipolar screen, age < 18, unstable pregnancy, or critical MAOI washout."
+      },
+      "when": {
+        "any": [
+          {
+            "redFlagSeverity": "refer-md-same-day"
+          }
+        ]
+      },
+      "citationRef": "canmat-mdd"
+    },
+    {
+      "id": "mdd-check-na",
+      "priority": 40,
+      "outcome": "test-then-treat",
+      "label": {
+        "fr": "Vérifier Na+ (SIADH) avant escalade chez l’aîné / sous diurétique",
+        "en": "Check Na+ (SIADH) before escalating in elderly / diuretic users"
+      },
+      "rationale": {
+        "fr": "Risque d’hyponatrémie (< 135 mmol/L) dans les 1–4 premières semaines sous ISRS/IRSN.",
+        "en": "Hyponatremia risk (< 135 mmol/L) within 1–4 wk of SSRI/SNRI start or increase."
+      },
+      "when": {
+        "all": [
+          {
+            "questionId": "elderly_or_low_sodium_risk",
+            "equals": true
+          },
+          {
+            "questionId": "confirmed_unipolar_diagnosis",
+            "equals": true
+          }
+        ]
+      },
+      "citationRef": "canmat-mdd"
+    },
+    {
+      "id": "mdd-adjust-dose",
+      "priority": 55,
+      "outcome": "adjust-therapy",
+      "label": {
+        "fr": "Ajuster la thérapie TDM existante selon la tolérance et le PHQ-9",
+        "en": "Adjust existing MDD therapy per tolerability and PHQ-9"
+      },
+      "rationale": {
+        "fr": "TDM unipolaire stable confirmé, >= 4 semaines à la dose actuelle, PHQ-9 >= 10 : titrer ou planifier réévaluation à 6–8 sem.",
+        "en": "Confirmed stable unipolar MDD, >= 4 wk on current dose, PHQ-9 >= 10: titrate or schedule 6–8 wk reassessment."
+      },
+      "when": {
+        "all": [
+          {
+            "questionId": "confirmed_unipolar_diagnosis",
+            "equals": true
+          },
+          {
+            "questionId": "weeks_on_current_dose",
+            "gte": 4
+          },
+          {
+            "questionId": "phq9_score",
+            "gte": 10
+          }
+        ]
+      },
+      "citationRef": "canmat-mdd"
+    },
+    {
+      "id": "mdd-fallback",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": {
+        "fr": "Soutien, psychoéducation et suivi structuré PHQ-9",
+        "en": "Supportive counseling and structured PHQ-9 follow-up"
+      },
+      "rationale": {
+        "fr": "Évaluation incomplète ou réponse précoce (< 4 sem) ; ne jamais cesser brutalement un ISRS/IRSN.",
+        "en": "Incomplete review or early trial (< 4 wk); never abruptly stop an SSRI/SNRI."
+      },
+      "when": {
+        "fallback": true
+      },
+      "citationRef": "nimh-depression"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "mdd-ssri-first-line",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Escitalopram or Sertraline",
+      "route": "PO",
+      "regimen": {
+        "fr": "Escitalopram 10–20 mg OD (max 10 mg si >= 65 ans/hépatique) ou sertraline 50–200 mg OD (1re ligne allaitement).",
+        "en": "Escitalopram 10–20 mg OD (max 10 mg if >= 65 y/hepatic) or sertraline 50–200 mg OD (first-line lactation)."
+      },
+      "duration": {
+        "fr": ">= 6–9 mois (1er épisode) ; >= 2 ans si récurrent",
+        "en": ">= 6–9 mo (1st episode); >= 2 y if recurrent"
+      },
+      "cautions": {
+        "fr": "Alerte < 25 ans suicidalité (suivi 1–2 sem). Décroissance hyperbolique progressive à l’arrêt.",
+        "en": "< 25 y suicidality warning (1–2 wk check). Hyperbolic taper when discontinuing."
+      },
+      "citationRef": "canmat-mdd"
+    },
+    {
+      "id": "mdd-snri-atypical",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Venlafaxine XR, Bupropion XL, or Mirtazapine",
+      "route": "PO",
+      "regimen": {
+        "fr": "Venlafaxine XR 75–225 mg OD (PA !) ; bupropion XL 150–300 mg OD (CI anorexie/boulimie !) ; mirtazapine 15–45 mg HS.",
+        "en": "Venlafaxine XR 75–225 mg OD (BP!); bupropion XL 150–300 mg OD (CI anorexia/bulimia!); mirtazapine 15–45 mg HS."
+      },
+      "duration": {
+        "fr": "Essai adéquat 6–8 semaines puis entretien",
+        "en": "6–8 wk adequate trial then maintenance"
+      },
+      "cautions": {
+        "fr": "Citalopram max 20 mg/j si > 60 ans ; fluoxétine : sevrage 5 sem avant tout IMAO !",
+        "en": "Citalopram max 20 mg/d if > 60 y; fluoxetine: 5-wk washout before any MAOI!"
+      },
+      "citationRef": "canmat-mdd"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "mdd-crisis-card",
+      "label": {
+        "fr": "Remettre systématiquement les numéros de crise : 911 (danger immédiat), 988, 1-866-APPELLE et Info-Social 811 (option 2).",
+        "en": "Always provide crisis numbers: 911 (immediate danger), 988, 1-866-APPELLE, and Info-Social 811 (option 2)."
+      },
+      "citationRef": "hc-988"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "mdd-early-check",
+      "timeframe": {
+        "fr": "1–2 semaines (< 25 ans / début ou hausse) puis 2–4 et 6–8 semaines",
+        "en": "1–2 wk (< 25 y / start or increase), then 2–4 and 6–8 wk"
+      },
+      "criteria": {
+        "fr": "PHQ-9, tolérance, activation/suicidalité, observance, Na+ si >= 65 ans/diurétique.",
+        "en": "PHQ-9, tolerability, activation/suicidality, adherence, Na+ if >= 65 y/diuretic."
+      },
+      "actionIfNotImproved": {
+        "fr": "Réponse < 50 % à 6–8 sem -> coordonner optimisation/switch/psychothérapie avec le médecin.",
+        "en": "Response < 50% at 6–8 wk -> coordinate optimization/switch/psychotherapy with MD."
+      },
+      "citationRef": "canmat-mdd"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "chk-mdd-screen",
+      "label": {
+        "fr": "Écarter suicidalité aiguë (911/988), trouble bipolaire, psychose et < 18 ans.",
+        "en": "Exclude acute suicidality (911/988), bipolar disorder, psychosis, and age < 18."
+      },
+      "citationRef": "canmat-mdd"
+    },
+    {
+      "id": "chk-mdd-washout",
+      "label": {
+        "fr": "Vérifier tout sevrage IMAO (fluoxétine 5 sem) et plafond QT (citalopram 20 / escitalopram 10).",
+        "en": "Verify any MAOI washout (fluoxetine 5 wk) and QT cap (citalopram 20 / escitalopram 10)."
+      },
+      "citationRef": "canmat-mdd"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "tpl-mdd-chart",
+      "label": {
+        "fr": "Documenter PHQ-9, dépistage suicidaire/bipolaire et avis Règle 32 (KM) au dossier local.",
+        "en": "Record PHQ-9, suicide/bipolar screen, and Rule 32 (KM) notice in local chart."
+      }
+    }
+  ]
+}

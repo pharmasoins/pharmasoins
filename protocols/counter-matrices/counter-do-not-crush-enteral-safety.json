@@ -1,0 +1,3670 @@
+{
+  "schemaVersion": "pharmasoins-counter-matrix-v1",
+  "id": "counter-do-not-crush-enteral-safety",
+  "matrixKind": "do-not-crush",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Matrice au comptoir — « Ne pas écraser / couper / ouvrir » et sécurité entérale (50 solides oraux)",
+    "en": "Counter Matrix — “Do Not Crush / Split / Open” & Enteral-Tube Safety (50 Oral Solids)"
+  },
+  "description": {
+    "fr": "Répertoire original bilingue de 50 formes orales solides à haut risque au comptoir au Québec (Groupes A à F : pic de biodisponibilité, TDAH Concerta vs Biphentin/Foquest, neuro/psy, GI/KCl LP NPN 80013005, NIOSH/tératogènes, CV/SL) reconstruit uniquement à partir de Santé Canada DPD/LNHPD et openFDA SPL — zéro tableau ISMP copié.",
+    "en": "Original bilingual matrix of 50 high-consequence Quebec retail oral solids (Groups A-F: bioavailability spikes, ADHD Concerta vs Biphentin/Foquest, neuro/psych, GI/KCl ER NPN 80013005, NIOSH/teratogens, CV/SL) reconstructed solely from Health Canada DPD/LNHPD and openFDA SPLs — zero copied ISMP tables."
+  },
+  "disclaimer": {
+    "fr": "Soutien documentaire uniquement — automatically curated; not human verified (non validé par un clinicien humain). Zéro tableau propriétaire ISMP copié; vérifier chaque monographie canadienne officielle et statut DIN/NPN. Urgence (surdose, saignement, convulsion, SCA) : 911; ingestion accidentelle : Centre antipoison du Québec (CAPQ); triage non urgent : Info-Santé 811. Aucune adjudication RAMQ ni validation clinique automatisée.",
+    "en": "Documentation support only — automatically curated; not human verified. Zero copied proprietary ISMP tables; verify each official Canadian monograph and DIN/NPN status. Emergency (overdose, bleed, seizure, ACS): 911; accidental ingestion: Quebec Poison Control (CAPQ); non-urgent triage: Info-Santé 811. Zero RAMQ adjudication or automated clinical validation."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "licence": {
+    "name": "Mixed Primary Open Government / Public Domain Attribution (OGL-Canada-2.0, US-Gov-Public-Domain)",
+    "spdxOrTag": "Mixed-Primary-Attribution",
+    "url": null
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Reconstructed clean-room from live Health Canada DPD (Human+Marketed+activeingredient, OGL-Canada-2.0), LNHPD NPN 80013005 (JAMP-K 8), and openFDA SPLs (US-Gov-Public-Domain, verbatim sourceQuote <= 240 chars). Zero fetches or copied rows from ismp.org / home.ecri.org.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "Health Canada DPD & LNHPD (OGL-Canada-2.0), U.S. FDA openFDA SPL (US-Gov-Public-Domain)",
+    "sourceUrls": [
+      "https://health-products.canada.ca/dpd-bdpp/",
+      "https://open.fda.gov/"
+    ]
+  },
+  "rules": [
+    {
+      "id": "dabigatran",
+      "group": "bioavailability-spike",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "Capsule-Bioavailability-Spike",
+      "drugName": {
+        "fr": "Dabigatran",
+        "en": "Dabigatran"
+      },
+      "canadianFormulation": {
+        "fr": "Pradaxa caps 110/150 mg (DIN 02312441 / 02358808)",
+        "en": "Pradaxa caps 110/150 mg (DIN 02312441 / 02358808)"
+      },
+      "dpdDins": [
+        "02312441",
+        "02358808"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "dabigatran",
+        "pradaxa"
+      ],
+      "clinicalHazard": {
+        "fr": "Ouvrir la capsule augmente la biodisponibilité orale de +75 % -> risque d’hémorragie majeure ou fatale (911).",
+        "en": "Opening the capsule raises oral bioavailability by +75% -> major or fatal hemorrhage risk (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Contre-indiqué par sonde entérale (ne jamais ouvrir).",
+        "en": "Contraindicated via enteral tube (never open)."
+      },
+      "canadianAlternative": {
+        "fr": "Discuter un relais vers apixaban (écrasable dans eau/D5E/compote) ou rivaroxaban 15–20 mg selon ClCr.",
+        "en": "Discuss switching to apixaban (crushable in water/D5W/applesauce) or rivaroxaban 15–20 mg per CrCl."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "ba74e3cd-b06f-4145-b284-5fd6b84ff3c9",
+      "fdaEffectiveTime": "2025-06-25",
+      "sourceQuote": "Breaking, chewing, or emptying the contents of the capsule can result in increased exposure",
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedGuidelineIds": [
+        "anticoagulotherapie"
+      ],
+      "relatedLabIntervalCodes": [
+        "dfge",
+        "creatinine"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-dabigatran",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02312441 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02312441&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-dabigatran",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id ba74e3cd-b06f-4145-b284-5fd6b84ff3c9",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:ba74e3cd-b06f-4145-b284-5fd6b84ff3c9&limit=1",
+          "publishedDate": "2025-06-25",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "nifedipine-xl",
+      "group": "bioavailability-spike",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "OROS",
+      "drugName": {
+        "fr": "Nifédipine XL",
+        "en": "Nifedipine XL"
+      },
+      "canadianFormulation": {
+        "fr": "Adalat XL OROS (DIN 02155907)",
+        "en": "Adalat XL OROS (DIN 02155907)"
+      },
+      "dpdDins": [
+        "02155907"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "nifedipine",
+        "adalat xl",
+        "oros"
+      ],
+      "clinicalHazard": {
+        "fr": "Broyer détruit la pompe osmotique OROS -> bolus brutal, hypotension sévère, tachycardie réflexe, IM/AVC (911). Avertir que la coque fantôme vide dans les selles est normale.",
+        "en": "Crushing destroys the OROS osmotic pump -> abrupt bolus, severe hypotension, reflex tachycardia, MI/stroke (911). Counsel harmless empty ghost tablet in stool."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas administrer par sonde entérale.",
+        "en": "Do not administer via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Envisager amlodipine (écrasable / suspension magistrale) ou BCC à libération immédiate.",
+        "en": "Consider amlodipine (crushable / compounded suspension) or IR CCB."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "8ebcb33c-f43b-4b36-9f94-9774b2a59e06",
+      "fdaEffectiveTime": "20260921",
+      "sourceQuote": "PROCARDIA XL Extended Release Tablets should be swallowed whole and should not be bitten or divided.",
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedGuidelineIds": [
+        "hypertension-arterielle"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-nifedipine-xl",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02155907 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02155907&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-nifedipine-xl",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 8ebcb33c-f43b-4b36-9f94-9774b2a59e06",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:8ebcb33c-f43b-4b36-9f94-9774b2a59e06&limit=1",
+          "publishedDate": "2026-09-21",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "morphine-er",
+      "group": "bioavailability-spike",
+      "actionFlag": "OPEN_AND_SPRINKLE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "ER-SR-SROM",
+      "drugName": {
+        "fr": "Morphine LP (MS Contin / Kadian)",
+        "en": "Morphine ER (MS Contin / Kadian)"
+      },
+      "canadianFormulation": {
+        "fr": "MS Contin 30 mg (DIN 02014297) — JAMAIS ouvrir/broyer; Kadian 20 mg (DIN 02184435) — granules intacts",
+        "en": "MS Contin 30 mg (DIN 02014297) — NEVER crush; Kadian 20 mg (DIN 02184435) — intact pellets only"
+      },
+      "dpdDins": [
+        "02014297",
+        "02184435"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "morphine",
+        "ms contin",
+        "kadian",
+        "m-eslon"
+      ],
+      "clinicalHazard": {
+        "fr": "Écraser ou mâcher libère 12–24 h d’opioïde -> dépression respiratoire fatale (911 + naloxone).",
+        "en": "Crushing or chewing dumps 12–24 h opioid load -> fatal respiratory depression (911 + naloxone)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "MS Contin : interdit. Kadian : granules intacts saupoudrés sur compote froide ou gastrostomie >= 16 Fr sans broyer.",
+        "en": "MS Contin: prohibited. Kadian: intact pellets on cool applesauce or >= 16 Fr G-tube without crushing."
+      },
+      "canadianAlternative": {
+        "fr": "Solution orale morphine LI (Statex) ou Kadian granules intacts.",
+        "en": "Morphine IR oral liquid (Statex) or intact Kadian pellets."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "2da87bfa-11fd-43e3-8fef-d16ebeb15680",
+      "fdaEffectiveTime": "20260301",
+      "sourceQuote": "Crushing, chewing, or dissolving the pellets in morphine sulfate extended-release capsules will result in uncontrolled delivery of morphine and can lead to overdose or death [see Warnings and Precautions (5.1)].",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedGuidelineIds": [
+        "substances-designees-validite-ordonnances"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-morphine-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02014297 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02014297&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-morphine-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 2da87bfa-11fd-43e3-8fef-d16ebeb15680",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:2da87bfa-11fd-43e3-8fef-d16ebeb15680&limit=1",
+          "publishedDate": "2026-03-01",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "hydromorphone-cr",
+      "group": "bioavailability-spike",
+      "actionFlag": "OPEN_AND_SPRINKLE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "ER-Bead-Capsule",
+      "drugName": {
+        "fr": "Hydromorphone CR (Hydromorph Contin)",
+        "en": "Hydromorphone CR (Hydromorph Contin)"
+      },
+      "canadianFormulation": {
+        "fr": "Hydromorph Contin 3/6 mg caps (DIN 02125323 / 02125331)",
+        "en": "Hydromorph Contin 3/6 mg caps (DIN 02125323 / 02125331)"
+      },
+      "dpdDins": [
+        "02125323",
+        "02125331"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "hydromorphone",
+        "hydromorph contin"
+      ],
+      "clinicalHazard": {
+        "fr": "NE JAMAIS écraser ni mâcher les billes -> surdose opioïde fatale (911 + naloxone).",
+        "en": "NEVER crush or chew beads -> fatal opioid overdose (911 + naloxone)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ouvrir la capsule et saupoudrer les billes intactes sur compote/pouding froid; avaler sans mâcher.",
+        "en": "Open capsule and sprinkle intact beads onto cool applesauce/pudding; swallow without chewing."
+      },
+      "canadianAlternative": {
+        "fr": "Solution orale d’hydromorphone LI 1 mg/mL (Dilaudid liquide).",
+        "en": "Hydromorphone IR oral liquid 1 mg/mL (Dilaudid liquid)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "90bda45c-9dbe-4ed5-91d0-df8446ad7026",
+      "fdaEffectiveTime": "2024-01-17",
+      "sourceQuote": "Instruct patients to swallow hydromorphone hydrochloride extended-release tablets whole to avoid exposure to a potentially fatal dose of hydromorphone.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedGuidelineIds": [
+        "substances-designees-validite-ordonnances"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-hydromorphone-cr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02125323 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02125323&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-hydromorphone-cr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 90bda45c-9dbe-4ed5-91d0-df8446ad7026",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:90bda45c-9dbe-4ed5-91d0-df8446ad7026&limit=1",
+          "publishedDate": "2024-01-17",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "oxycodone-cr",
+      "group": "bioavailability-spike",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "Tamper-Resistant-ER",
+      "drugName": {
+        "fr": "Oxycodone CR (OxyNEO)",
+        "en": "Oxycodone CR (OxyNEO)"
+      },
+      "canadianFormulation": {
+        "fr": "OxyNEO 10/15 mg (DIN 02372525 / 02372533)",
+        "en": "OxyNEO 10/15 mg (DIN 02372525 / 02372533)"
+      },
+      "dpdDins": [
+        "02372525",
+        "02372533"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "oxycodone",
+        "oxyneo"
+      ],
+      "clinicalHazard": {
+        "fr": "Le polymère anti-altération gélifie au contact de l’eau (obstruction/étouffement) et broyer risque une surdose fatale (911).",
+        "en": "Tamper-resistant polymer gels when wetted (choking/tube occlusion) and crushing risks fatal overdose (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Contre-indiqué par sonde entérale.",
+        "en": "Contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Comprimé ou solution orale d’oxycodone LI ou autre opioïde liquide.",
+        "en": "Oxycodone IR tablet/liquid or alternative oral opioid solution."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "bfdfe235-d717-4855-a3c8-a13d26dadede",
+      "fdaEffectiveTime": "20260624",
+      "sourceQuote": "Instruct patients to swallow OXYCONTIN tablets whole, one tablet at a time, with enough water to ensure complete swallowing immediately after placing in the mouth.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedGuidelineIds": [
+        "substances-designees-validite-ordonnances"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-oxycodone-cr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02372525 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02372525&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-oxycodone-cr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id bfdfe235-d717-4855-a3c8-a13d26dadede",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:bfdfe235-d717-4855-a3c8-a13d26dadede&limit=1",
+          "publishedDate": "2026-06-24",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "tramadol-er",
+      "group": "bioavailability-spike",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "ER-Matrix",
+      "drugName": {
+        "fr": "Tramadol LP (Tridural)",
+        "en": "Tramadol ER (Tridural)"
+      },
+      "canadianFormulation": {
+        "fr": "Tridural 100/200 mg (DIN 02296381 / 02296403 — Ann. I LRCDAS depuis 2022-03-31)",
+        "en": "Tridural 100/200 mg (DIN 02296381 / 02296403 — CDSA Sch. I since 2022-03-31)"
+      },
+      "dpdDins": [
+        "02296381",
+        "02296403"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "tramadol",
+        "tridural",
+        "ralivia",
+        "zytram"
+      ],
+      "clinicalHazard": {
+        "fr": "Libération massive -> convulsions, syndrome sérotoninergique et dépression respiratoire (911).",
+        "en": "Rapid dose dump -> seizures, serotonin syndrome, and respiratory depression (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas broyer ni passer par sonde entérale.",
+        "en": "Do not crush or administer via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Tramadol LI ou autre analgésique (vérifier CYP2D6 et statut stupéfiant).",
+        "en": "Tramadol IR or alternative analgesic (check CYP2D6 and narcotic status)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "004de5a4-80f8-4040-a6ea-be5e99352a36",
+      "fdaEffectiveTime": "20251120",
+      "sourceQuote": "Instruct patients to swallow tramadol hydrochloride extended-release tablets whole [see Patient Counseling Information (17)], and to take it with liquid.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedGuidelineIds": [
+        "substances-designees-validite-ordonnances"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-tramadol-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02296381 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02296381&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-tramadol-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 004de5a4-80f8-4040-a6ea-be5e99352a36",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:004de5a4-80f8-4040-a6ea-be5e99352a36&limit=1",
+          "publishedDate": "2025-11-20",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "tapentadol-er",
+      "group": "bioavailability-spike",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "ER-Matrix",
+      "drugName": {
+        "fr": "Tapentadol LP (Nucynta)",
+        "en": "Tapentadol ER (Nucynta)"
+      },
+      "canadianFormulation": {
+        "fr": "Nucynta LI 50 mg (DIN 02378272); toute forme LP NE JAMAIS écraser",
+        "en": "Nucynta IR 50 mg (DIN 02378272); NEVER crush any ER tablet"
+      },
+      "dpdDins": [
+        "02415577",
+        "02415585"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "tapentadol",
+        "nucynta er",
+        "nucynta"
+      ],
+      "clinicalHazard": {
+        "fr": "Détruire la matrice LP provoque une surdose opioïde potentiellement fatale (911 + naloxone).",
+        "en": "Destroying the ER matrix causes potentially fatal opioid overdose (911 + naloxone)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Forme LP contre-indiquée par sonde entérale.",
+        "en": "ER form contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Nucynta LI (sur avis) ou autre opioïde en solution orale.",
+        "en": "Nucynta IR (per prescriber) or alternative oral opioid solution."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "c3d04d70-0155-4147-9ce4-a3b1fad4b373",
+      "fdaEffectiveTime": "20251230",
+      "sourceQuote": "Instruct patients to swallow NUCYNTA ER tablets whole, one tablet at a time, with enough water to ensure complete swallowing immediately after placing in the mouth.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedGuidelineIds": [
+        "substances-designees-validite-ordonnances"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-tapentadol-er-02415585",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02415585 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02415585&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "dpd-tapentadol-er-02415577",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02415577 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02415577&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-tapentadol-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id c3d04d70-0155-4147-9ce4-a3b1fad4b373",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:c3d04d70-0155-4147-9ce4-a3b1fad4b373&limit=1",
+          "publishedDate": "2025-12-30",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "bupropion-xl",
+      "group": "bioavailability-spike",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "ER-XL-Matrix",
+      "drugName": {
+        "fr": "Bupropion SR / XL (Wellbutrin XL)",
+        "en": "Bupropion SR / XL (Wellbutrin XL)"
+      },
+      "canadianFormulation": {
+        "fr": "Wellbutrin XL 150/300 mg (DIN 02275090 / 02275104)",
+        "en": "Wellbutrin XL 150/300 mg (DIN 02275090 / 02275104)"
+      },
+      "dpdDins": [
+        "02275090",
+        "02275104"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "bupropion",
+        "wellbutrin xl",
+        "zyban"
+      ],
+      "clinicalHazard": {
+        "fr": "Pic brutal de Cmax -> convulsions généralisées dose-dépendantes (911).",
+        "en": "Rapid Cmax spike -> dose-dependent generalized seizures (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Aucune forme écrasable/liquide au Canada; contre-indiqué par sonde.",
+        "en": "No crushable/liquid form in Canada; contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Discuter relais sertraline/escitalopram/citalopram écrasables ou varénicline (tabagisme).",
+        "en": "Discuss switching to crushable sertraline/escitalopram/citalopram or varenicline (smoking cessation)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "a435da9d-f6e8-4ddc-897d-8cd2bf777b21",
+      "fdaEffectiveTime": "20260210",
+      "sourceQuote": "Wellbutrin XL should be swallowed whole and not crushed, divided, or chewed.",
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedGuidelineIds": [
+        "depression-majeure"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-bupropion-xl",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02275090 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02275090&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-bupropion-xl",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id a435da9d-f6e8-4ddc-897d-8cd2bf777b21",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:a435da9d-f6e8-4ddc-897d-8cd2bf777b21&limit=1",
+          "publishedDate": "2026-02-10",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "verapamil-sr",
+      "group": "bioavailability-spike",
+      "actionFlag": "SPLIT_ON_SCORE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "SR-Scored-Matrix",
+      "drugName": {
+        "fr": "Vérapamil SR (Isoptin SR)",
+        "en": "Verapamil SR (Isoptin SR)"
+      },
+      "canadianFormulation": {
+        "fr": "Isoptin SR 120 mg (DIN 01907123)",
+        "en": "Isoptin SR 120 mg (DIN 01907123)"
+      },
+      "dpdDins": [
+        "01907123"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "verapamil",
+        "isoptin sr"
+      ],
+      "clinicalHazard": {
+        "fr": "Comprimé sécable : couper sur la ligne de sécabilité UNIQUEMENT; broyer -> bradycardie, bloc AV, hypotension grave (911).",
+        "en": "Scored tablet: split on score line ONLY; crushing -> bradycardia, AV block, profound hypotension (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas écraser pour sonde entérale.",
+        "en": "Do not crush for enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Vérapamil LI (écrasable / suspension magistrale) ou diltiazem LI.",
+        "en": "Verapamil IR (crushable / compounded suspension) or diltiazem IR."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "18f6d349-8c5c-4443-ac65-16bf6619ecdc",
+      "fdaEffectiveTime": "20261203",
+      "sourceQuote": "OF THE Verapamil Hydrochloride Extended-release Capsules (PM) CAPSULE SHOULD NOT BE CRUSHED OR CHEWED.",
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedGuidelineIds": [
+        "hypertension-arterielle"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-verapamil-sr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 01907123 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=01907123&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-verapamil-sr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 18f6d349-8c5c-4443-ac65-16bf6619ecdc",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:18f6d349-8c5c-4443-ac65-16bf6619ecdc&limit=1",
+          "publishedDate": "2026-12-03",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "diltiazem-er",
+      "group": "bioavailability-spike",
+      "actionFlag": "OPEN_AND_SPRINKLE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "ER-Capsule-vs-Tab",
+      "drugName": {
+        "fr": "Diltiazem CD / XC / Tiazac",
+        "en": "Diltiazem CD / XC / Tiazac"
+      },
+      "canadianFormulation": {
+        "fr": "Tiazac capsules 120/180 mg (DIN 02231150 / 02231151) vs comprimés XC",
+        "en": "Tiazac capsules 120/180 mg (DIN 02231150 / 02231151) vs XC tablets"
+      },
+      "dpdDins": [
+        "02231150",
+        "02231151"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "diltiazem",
+        "tiazac",
+        "cardizem cd"
+      ],
+      "clinicalHazard": {
+        "fr": "Distinction capsule vs comprimé : capsules Tiazac ouvrables (billes intactes, jamais mâchées); comprimés XC/CD JAMAIS écrasés -> bradycardie/hypotension (911).",
+        "en": "Capsule vs tablet split: Tiazac capsules may be sprinkled intact (never chewed); XC/CD tablets NEVER crushed -> bradycardia/hypotension (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Billes Tiazac intactes possibles si diamètre adapté; jamais écraser les comprimés.",
+        "en": "Intact Tiazac beads if tube calibre permits; never crush tablets."
+      },
+      "canadianAlternative": {
+        "fr": "Diltiazem LI écrasable q6–8 h ou amlodipine pour HTA.",
+        "en": "Diltiazem IR crushable q6–8 h or amlodipine for HTN."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "c567fe7e-887e-4291-a0d1-2dd3f25cbf25",
+      "fdaEffectiveTime": "20260807",
+      "sourceQuote": "Sprinkling the Capsule Contents on Food: Tiazac (diltiazem hydrochloride) Extended-Release Capsules may also be administered by carefully opening the capsule and sprinkling the capsule contents on a spoonful of applesauce.",
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedGuidelineIds": [
+        "hypertension-arterielle"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-diltiazem-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02231150 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02231150&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-diltiazem-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id c567fe7e-887e-4291-a0d1-2dd3f25cbf25",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:c567fe7e-887e-4291-a0d1-2dd3f25cbf25&limit=1",
+          "publishedDate": "2026-08-07",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "theophylline-sr",
+      "group": "bioavailability-spike",
+      "actionFlag": "SPLIT_ON_SCORE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "SR-NTI",
+      "drugName": {
+        "fr": "Théophylline LP (AA-Theo LA)",
+        "en": "Theophylline ER (AA-Theo LA)"
+      },
+      "canadianFormulation": {
+        "fr": "AA-Theo LA 100 mg (DIN 00692689) / génériques LP (DIN 02360128)",
+        "en": "AA-Theo LA 100 mg (DIN 00692689) / ER generics (DIN 02360128)"
+      },
+      "dpdDins": [
+        "00692689",
+        "02360128"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "theophylline",
+        "theo-dur",
+        "aa-theo la"
+      ],
+      "clinicalHazard": {
+        "fr": "Indice thérapeutique étroit : broyer -> pic toxique, arythmies et convulsions (911).",
+        "en": "Narrow therapeutic index: crushing -> toxic spike, arrhythmias, and seizures (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Comprimé LP sécable uniquement si autorisé; ne jamais écraser.",
+        "en": "Scored ER tablet may split only on score line; never crush."
+      },
+      "canadianAlternative": {
+        "fr": "Élixir théophylline ou inhalateurs modernes (asthme/MPOC).",
+        "en": "Theophylline elixir or modern inhaler therapy (asthma/COPD)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "04f1d1da-ce61-45b3-acf4-903cc81d16da",
+      "fdaEffectiveTime": "20251204",
+      "sourceQuote": "Theophylline (Anhydrous) Extended-Release Tablets are not to be chewed or crushed because it may lead to a rapid release of theophylline with the potential for toxicity.",
+      "relatedProtocolIds": [
+        "chronic-mpoc"
+      ],
+      "relatedGuidelineIds": [
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [
+        "theophylline_tdm"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-theophylline-sr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00692689 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00692689&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-theophylline-sr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 04f1d1da-ce61-45b3-acf4-903cc81d16da",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:04f1d1da-ce61-45b3-acf4-903cc81d16da&limit=1",
+          "publishedDate": "2025-12-04",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "lithium-er",
+      "group": "bioavailability-spike",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "ER-NTI",
+      "drugName": {
+        "fr": "Lithium LP (Lithmax)",
+        "en": "Lithium ER (Lithmax)"
+      },
+      "canadianFormulation": {
+        "fr": "Lithmax 300 mg (DIN 02266695); Carbolith LI 150 mg (DIN 00461733)",
+        "en": "Lithmax 300 mg (DIN 02266695); Carbolith IR 150 mg (DIN 00461733)"
+      },
+      "dpdDins": [
+        "02266695",
+        "00461733"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "lithium",
+        "lithmax",
+        "carbolith"
+      ],
+      "clinicalHazard": {
+        "fr": "Broyer la matrice LP provoque un pic sérique -> neurotoxicité, ataxie, arythmie (911).",
+        "en": "Crushing ER matrix spikes serum lithium -> neurotoxicity, ataxia, arrhythmia (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Forme LP contre-indiquée par sonde; surveiller lithiémie si conversion.",
+        "en": "ER form contraindicated via tube; monitor lithium level on switch."
+      },
+      "canadianAlternative": {
+        "fr": "Capsules lithium LI (Carbolith) ouvrables avec suivi prescripteur/TDM.",
+        "en": "Lithium IR capsules (Carbolith) with prescriber/TDM oversight."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "039f188c-413a-6e64-e063-6294a90a2972",
+      "fdaEffectiveTime": "20261016",
+      "sourceQuote": "Lithium carbonate extended-release tablets must be swallowed whole and never chewed or crushed.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "trouble-bipolaire"
+      ],
+      "relatedLabIntervalCodes": [
+        "lithium_tdm"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-lithium-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02266695 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02266695&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-lithium-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 039f188c-413a-6e64-e063-6294a90a2972",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:039f188c-413a-6e64-e063-6294a90a2972&limit=1",
+          "publishedDate": "2026-10-16",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "carbamazepine-cr",
+      "group": "bioavailability-spike",
+      "actionFlag": "SPLIT_ON_SCORE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "CR-Scored-NTI",
+      "drugName": {
+        "fr": "Carbamazépine CR (Tegretol CR)",
+        "en": "Carbamazepine CR (Tegretol CR)"
+      },
+      "canadianFormulation": {
+        "fr": "Tegretol CR 200/400 mg (DIN 00773611 / 00755583)",
+        "en": "Tegretol CR 200/400 mg (DIN 00773611 / 00755583)"
+      },
+      "dpdDins": [
+        "00755583",
+        "00773611"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "carbamazepine",
+        "tegretol cr"
+      ],
+      "clinicalHazard": {
+        "fr": "Comprimé sécable : couper en deux sur la rainure UNIQUEMENT; broyer -> ataxie, diplopie, hyponatrémie toxique (911).",
+        "en": "Scored tablet: halve on score line ONLY; crushing -> ataxia, diplopia, toxic hyponatremia (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Passer en suspension diluée 1:1 avec de l’eau (évite la liaison au PVC) et rincer.",
+        "en": "Use oral suspension diluted 1:1 with water (prevents PVC binding) and flush."
+      },
+      "canadianAlternative": {
+        "fr": "Suspension orale Tegretol 100 mg/5 mL (suivi carbamazépinémie).",
+        "en": "Tegretol oral suspension 100 mg/5 mL (monitor serum level)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "8d409411-aa9f-4f3a-a52c-fbcb0c3ec053",
+      "fdaEffectiveTime": "20260820",
+      "sourceQuote": "Tegretol -XR tablets must be swallowed whole and never crushed or chewed.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "neurologie-geriatrie-deprescription"
+      ],
+      "relatedLabIntervalCodes": [
+        "carbamazepine_tdm"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-carbamazepine-cr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00755583 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00755583&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-carbamazepine-cr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 8d409411-aa9f-4f3a-a52c-fbcb0c3ec053",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:8d409411-aa9f-4f3a-a52c-fbcb0c3ec053&limit=1",
+          "publishedDate": "2026-08-20",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "methylphenidate-oros",
+      "group": "adhd-stimulants",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "OROS",
+      "drugName": {
+        "fr": "Méthylphénidate OROS (Concerta)",
+        "en": "Methylphenidate OROS (Concerta)"
+      },
+      "canadianFormulation": {
+        "fr": "Concerta 18/27/36 mg (DIN 02247732 / 02247733 / 02247734)",
+        "en": "Concerta 18/27/36 mg (DIN 02247732 / 02247733 / 02247734)"
+      },
+      "dpdDins": [
+        "02247732",
+        "02247733",
+        "02247734"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "concerta",
+        "methylphenidate oros"
+      ],
+      "clinicalHazard": {
+        "fr": "Coque osmotique OROS 12 h : NE JAMAIS couper, écraser ou mâcher -> tachyarythmie, HTA, agitation sévère. Avertir de la coque fantôme dans les selles.",
+        "en": "12 h OROS osmotic shell: NEVER cut, crush, or chew -> tachyarrhythmia, HTN, severe agitation. Counsel harmless ghost shell in stool."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Contre-indiqué par sonde entérale.",
+        "en": "Contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Relais vers Biphentin, Foquest ou méthylphénidate LI.",
+        "en": "Switch to Biphentin, Foquest, or methylphenidate IR."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "1a88218c-5b18-4220-8f56-526de1a276cd",
+      "fdaEffectiveTime": "20260420",
+      "sourceQuote": "Swallow whole with liquids; do not chew, divide, or crush.",
+      "relatedProtocolIds": [
+        "chronic-tdah"
+      ],
+      "relatedGuidelineIds": [
+        "tdah"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-methylphenidate-oros",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02247732 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02247732&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-methylphenidate-oros",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 1a88218c-5b18-4220-8f56-526de1a276cd",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:1a88218c-5b18-4220-8f56-526de1a276cd&limit=1",
+          "publishedDate": "2026-04-20",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "methylphenidate-er-sprinkle",
+      "group": "adhd-stimulants",
+      "actionFlag": "OPEN_AND_SPRINKLE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "ER-Sprinkle-Capsule",
+      "drugName": {
+        "fr": "Méthylphénidate LP capsules (Biphentin / Foquest)",
+        "en": "Methylphenidate ER capsules (Biphentin / Foquest)"
+      },
+      "canadianFormulation": {
+        "fr": "Biphentin 10 mg (DIN 02277131) / Foquest 25 mg (DIN 02470292 — avantage canadien)",
+        "en": "Biphentin 10 mg (DIN 02277131) / Foquest 25 mg (DIN 02470292 — Canadian advantage)"
+      },
+      "dpdDins": [
+        "02277131",
+        "02470292"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "biphentin",
+        "foquest",
+        "methylphenidate er"
+      ],
+      "clinicalHazard": {
+        "fr": "Ouvrir et saupoudrer les billes INTACTES sur compote/yogourt/crème glacée; NE JAMAIS broyer/mâcher les billes (pic stimulant).",
+        "en": "Open and sprinkle INTACT beads on applesauce/yogurt/ice cream; NEVER crush/chew beads (stimulant spike)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas passer les billes entières dans une sonde fine; préférer LI écrasé.",
+        "en": "Do not flush beads through fine tubes; prefer crushed IR."
+      },
+      "canadianAlternative": {
+        "fr": "Déjà saupoudrable; méthylphénidate LI si sonde entérale.",
+        "en": "Already sprinkle-friendly; methylphenidate IR if enteral tube."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": null,
+      "fdaEffectiveTime": null,
+      "sourceQuote": null,
+      "nullQuoteReason": "Canadian-only multi-layer bead formulations (Biphentin/Foquest) lacking exact U.S. openFDA SPL; anchored to live DPD DINs.",
+      "relatedProtocolIds": [
+        "chronic-tdah"
+      ],
+      "relatedGuidelineIds": [
+        "tdah"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-methylphenidate-er-sprinkle",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02277131 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02277131&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        }
+      ]
+    },
+    {
+      "id": "lisdexamfetamine",
+      "group": "adhd-stimulants",
+      "actionFlag": "OPEN_AND_SPRINKLE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "Prodrug-Capsule-Chewable",
+      "drugName": {
+        "fr": "Lisdexamfétamine (Vyvanse)",
+        "en": "Lisdexamfetamine (Vyvanse)"
+      },
+      "canadianFormulation": {
+        "fr": "Vyvanse 30/50 mg (DIN 02322951 / 02322978; comprimés croquables disponibles)",
+        "en": "Vyvanse 30/50 mg (DIN 02322951 / 02322978; chewable tablets available)"
+      },
+      "dpdDins": [
+        "02322951",
+        "02322978"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "vyvanse",
+        "lisdexamfetamine"
+      ],
+      "clinicalHazard": {
+        "fr": "Ouvrir la capsule et dissoudre la poudre complète dans eau, jus d’orange ou yogourt (consommer immédiatement; ne jamais fractionner de façon imprévisible).",
+        "en": "Open capsule and dissolve entire powder in water, orange juice, or yogurt (consume immediately; do not split unpredictably)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Dispersion aqueuse compatible avec sonde entérale (rincer avant/après).",
+        "en": "Water dispersion compatible with enteral tube (flush before/after)."
+      },
+      "canadianAlternative": {
+        "fr": "Vyvanse comprimé croquable ou capsule dispersée dans l’eau.",
+        "en": "Vyvanse chewable tablet or water-dispersed capsule."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "704e4378-ca83-445c-8b45-3cfa51c1ecad",
+      "fdaEffectiveTime": "20260430",
+      "sourceQuote": "VYVANSE may be administered in one of the following ways: Information for VYVANSE capsules: Swallow VYVANSE capsules whole, or Open capsules, empty and mix the entire contents with yogurt, water, or orange juice.",
+      "relatedProtocolIds": [
+        "chronic-tdah"
+      ],
+      "relatedGuidelineIds": [
+        "tdah"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-lisdexamfetamine",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02322951 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02322951&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-lisdexamfetamine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 704e4378-ca83-445c-8b45-3cfa51c1ecad",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:704e4378-ca83-445c-8b45-3cfa51c1ecad&limit=1",
+          "publishedDate": "2026-04-30",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "mixed-amphetamine-salts-xr",
+      "group": "adhd-stimulants",
+      "actionFlag": "OPEN_AND_SPRINKLE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "ER-Bead-Capsule",
+      "drugName": {
+        "fr": "Sels mixtes d’amphétamines XR (Adderall XR)",
+        "en": "Mixed amphetamine salts XR (Adderall XR)"
+      },
+      "canadianFormulation": {
+        "fr": "Adderall XR 5/10 mg (DIN 02248808 / 02248809)",
+        "en": "Adderall XR 5/10 mg (DIN 02248808 / 02248809)"
+      },
+      "dpdDins": [
+        "02248808",
+        "02248809"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "adderall xr",
+        "mixed amphetamine salts"
+      ],
+      "clinicalHazard": {
+        "fr": "Saupoudrer les billes intactes sur compote; avaler immédiatement sans mâcher ni broyer (pic sympathomimétique).",
+        "en": "Sprinkle intact beads onto applesauce; swallow immediately without chewing or crushing (sympathomimetic spike)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Éviter dans les sondes fines (billes non écrasables).",
+        "en": "Avoid in fine enteral tubes (non-crushable beads)."
+      },
+      "canadianAlternative": {
+        "fr": "Vyvanse dispersé dans l’eau ou dextroamphétamine LI.",
+        "en": "Vyvanse water dispersion or dextroamphetamine IR."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "aff45863-ffe1-4d4f-8acf-c7081512a6c0",
+      "fdaEffectiveTime": "20260430",
+      "sourceQuote": "ADDERALL XR extended-release capsules may be taken whole, or the capsule may be opened and the entire contents sprinkled on applesauce.",
+      "relatedProtocolIds": [
+        "chronic-tdah"
+      ],
+      "relatedGuidelineIds": [
+        "tdah"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-mixed-amphetamine-salts-xr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02248808 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02248808&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-mixed-amphetamine-salts-xr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id aff45863-ffe1-4d4f-8acf-c7081512a6c0",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:aff45863-ffe1-4d4f-8acf-c7081512a6c0&limit=1",
+          "publishedDate": "2026-04-30",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "guanfacine-xr",
+      "group": "adhd-stimulants",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "ER-Matrix",
+      "drugName": {
+        "fr": "Guanfacine XR (Intuniv XR)",
+        "en": "Guanfacine XR (Intuniv XR)"
+      },
+      "canadianFormulation": {
+        "fr": "Intuniv XR 1/2 mg (DIN 02409100 / 02409119)",
+        "en": "Intuniv XR 1/2 mg (DIN 02409100 / 02409119)"
+      },
+      "dpdDins": [
+        "02409100",
+        "02409119"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "guanfacine",
+        "intuniv xr"
+      ],
+      "clinicalHazard": {
+        "fr": "Broyer détruit la libération 24 h -> hypotension profonde, bradycardie et syncope; ne jamais cesser brusquement (HTA rebond).",
+        "en": "Crushing destroys 24 h matrix -> profound hypotension, bradycardia, syncope; never stop abruptly (rebound HTN)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Contre-indiqué par sonde entérale.",
+        "en": "Contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Clonidine LI écrasable (conversion par prescripteur).",
+        "en": "Clonidine IR crushable (prescriber conversion required)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "b972af81-3a37-40be-9fe1-3ddf59852528",
+      "fdaEffectiveTime": "20261125",
+      "sourceQuote": "Do not crush, chew or break tablets before swallowing ( 2.1 ).",
+      "relatedProtocolIds": [
+        "chronic-tdah"
+      ],
+      "relatedGuidelineIds": [
+        "tdah"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-guanfacine-xr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02409100 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02409100&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-guanfacine-xr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id b972af81-3a37-40be-9fe1-3ddf59852528",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:b972af81-3a37-40be-9fe1-3ddf59852528&limit=1",
+          "publishedDate": "2026-11-25",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "levodopa-carbidopa-cr",
+      "group": "neuro-psych-parkinsons-epilepsy",
+      "actionFlag": "SPLIT_ON_SCORE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "CR-Scored-Matrix",
+      "drugName": {
+        "fr": "Lévodopa-carbidopa CR (AA-Levocarb CR)",
+        "en": "Levodopa-carbidopa CR (AA-Levocarb CR)"
+      },
+      "canadianFormulation": {
+        "fr": "AA-Levocarb CR 200/50 mg (DIN 02245211); alt. canadienne Prolopa (DIN 00386464)",
+        "en": "AA-Levocarb CR 200/50 mg (DIN 02245211); Canadian alt Prolopa (DIN 00386464)"
+      },
+      "dpdDins": [
+        "02245211",
+        "00386464"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "levodopa",
+        "levocarb cr",
+        "prolopa",
+        "sinemet"
+      ],
+      "clinicalHazard": {
+        "fr": "Comprimé sécable : couper en deux seulement; écraser/mâcher -> dyskinésies de pic et blocages « off » imprévisibles (respect horaire strict!).",
+        "en": "Scored tablet: halve only; crushing/chewing -> peak-dose dyskinesia and erratic off periods (strict on-time schedule!)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas broyer CR; utiliser LI broyé ou Prolopa selon prescripteur.",
+        "en": "Do not crush CR; use crushed IR or Prolopa per prescriber."
+      },
+      "canadianAlternative": {
+        "fr": "Lévodopa-carbidopa LI écrasable ou Prolopa (lévodopa-bensérazide canadien).",
+        "en": "Levodopa-carbidopa IR crushable or Prolopa (Canadian levodopa-benserazide)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "095a08b6-b0b8-4f88-b759-67e8b87287a0",
+      "fdaEffectiveTime": "20260529",
+      "sourceQuote": "Administration Information Swallow CREXONT whole with or without food.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "neurologie-geriatrie-deprescription"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-levodopa-carbidopa-cr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02245211 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02245211&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-levodopa-carbidopa-cr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 095a08b6-b0b8-4f88-b759-67e8b87287a0",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:095a08b6-b0b8-4f88-b759-67e8b87287a0&limit=1",
+          "publishedDate": "2026-05-29",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "divalproex-ec",
+      "group": "neuro-psych-parkinsons-epilepsy",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "EC-ER",
+      "drugName": {
+        "fr": "Divalproex / Acide valproïque CE (Epival)",
+        "en": "Divalproex / Valproic acid EC (Epival)"
+      },
+      "canadianFormulation": {
+        "fr": "Epival 125/250 mg CE (DIN 00596418 / 00596426)",
+        "en": "Epival 125/250 mg EC (DIN 00596418 / 00596426)"
+      },
+      "dpdDins": [
+        "00596418",
+        "00596426"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "divalproex",
+        "epival",
+        "valproic acid"
+      ],
+      "clinicalHazard": {
+        "fr": "Broyer l’enrobage gastro-résistant -> irritation GI sévère, pics imprévisibles et crises convulsives de percée.",
+        "en": "Crushing enteric coating -> severe GI irritation, erratic peaks, and breakthrough seizures."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Passer au sirop d’acide valproïque 250 mg/5 mL et rincer la sonde.",
+        "en": "Switch to valproic acid syrup 250 mg/5 mL and flush tube."
+      },
+      "canadianAlternative": {
+        "fr": "Sirop Depakene 250 mg/5 mL (suivi valproatémie).",
+        "en": "Depakene syrup 250 mg/5 mL (monitor valproate level)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "08a65cf4-7749-4ceb-6895-8f4805e2b01f",
+      "fdaEffectiveTime": "20260331",
+      "sourceQuote": "Depakote tablets should be swallowed whole and should not be crushed or chewed.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "neurologie-geriatrie-deprescription"
+      ],
+      "relatedLabIntervalCodes": [
+        "acide_valproique_tdm"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-divalproex-ec",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00596418 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00596418&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-divalproex-ec",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 08a65cf4-7749-4ceb-6895-8f4805e2b01f",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:08a65cf4-7749-4ceb-6895-8f4805e2b01f&limit=1",
+          "publishedDate": "2026-03-31",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "phenytoin-er",
+      "group": "neuro-psych-parkinsons-epilepsy",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "ER-NTI-Kapseal",
+      "drugName": {
+        "fr": "Phénytoïne LP (Dilantin)",
+        "en": "Phenytoin ER (Dilantin)"
+      },
+      "canadianFormulation": {
+        "fr": "Dilantin 30/100 mg caps (DIN 00022772 / 00022780)",
+        "en": "Dilantin 30/100 mg caps (DIN 00022772 / 00022780)"
+      },
+      "dpdDins": [
+        "00022772",
+        "00022780"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "phenytoin",
+        "dilantin"
+      ],
+      "clinicalHazard": {
+        "fr": "Cinétique d’ordre zéro / marge étroite : ouvrir/broyer -> toxicité aiguë ou perte de contrôle convulsif.",
+        "en": "Zero-order narrow therapeutic index: opening/crushing -> acute toxicity or loss of seizure control."
+      },
+      "enteralTubeGuidance": {
+        "fr": "L’alimentation entérale lie la phénytoïne : suspendre les gavage 1–2 h avant et après; bien agiter la suspension.",
+        "en": "Tube feeds bind phenytoin: hold feeds 1–2 h before and after; shake suspension well."
+      },
+      "canadianAlternative": {
+        "fr": "Suspension orale Dilantin-125 (125 mg/5 mL; conversion 100 mg sel -> ~92 mg acide + TDM).",
+        "en": "Dilantin-125 suspension (125 mg/5 mL; 100 mg salt -> ~92 mg acid + TDM)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "86dd27d1-9cee-48ae-b55d-e2d2f7dbc593",
+      "fdaEffectiveTime": "2023-08-21",
+      "sourceQuote": "Withdrawal Precipitated Seizure: May precipitate status epilepticus. Dose reductions or discontinuation should be done gradually.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "neurologie-geriatrie-deprescription"
+      ],
+      "relatedLabIntervalCodes": [
+        "phenytoine_tdm"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-phenytoin-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00022772 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00022772&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-phenytoin-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 86dd27d1-9cee-48ae-b55d-e2d2f7dbc593",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:86dd27d1-9cee-48ae-b55d-e2d2f7dbc593&limit=1",
+          "publishedDate": "2023-08-21",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "levetiracetam-oxcarbazepine-xr",
+      "group": "neuro-psych-parkinsons-epilepsy",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "XR-vs-IR",
+      "drugName": {
+        "fr": "Lévétiracétam XR / Oxcarbazépine",
+        "en": "Levetiracetam XR / Oxcarbazepine"
+      },
+      "canadianFormulation": {
+        "fr": "Keppra LI 250 mg (DIN 02247027) écrasable; Trileptal 300 mg (DIN 02242068); formes XR : JAMAIS écraser",
+        "en": "Keppra IR 250 mg (DIN 02247027) crushable; Trileptal 300 mg (DIN 02242068); XR forms: NEVER crush"
+      },
+      "dpdDins": [
+        "02247027",
+        "02242068"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "levetiracetam",
+        "keppra",
+        "oxcarbazepine",
+        "trileptal"
+      ],
+      "clinicalHazard": {
+        "fr": "Broyer une forme XR détruit le profil 24 h (crises de percée ou sédation). Vérifier LI vs XR!",
+        "en": "Crushing XR destroys 24 h profile (seizure breakthrough or sedation). Verify IR vs XR!"
+      },
+      "enteralTubeGuidance": {
+        "fr": "Utiliser LI écrasé ou solution orale (lévétiracétam 100 mg/mL; oxcarbazépine 60 mg/mL).",
+        "en": "Use crushed IR or oral solution (levetiracetam 100 mg/mL; oxcarbazepine 60 mg/mL)."
+      },
+      "canadianAlternative": {
+        "fr": "Solutions orales LI (lévétiracétam 100 mg/mL; Trileptal 60 mg/mL).",
+        "en": "IR oral solutions (levetiracetam 100 mg/mL; Trileptal 60 mg/mL)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "2919e43b-69a8-434c-a2d2-1f3ecd7554c0",
+      "fdaEffectiveTime": "20261118",
+      "sourceQuote": "The tablets should not be chewed, broken, or crushed.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "neurologie-geriatrie-deprescription"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-levetiracetam-oxcarbazepine-xr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02247027 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02247027&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-levetiracetam-oxcarbazepine-xr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 2919e43b-69a8-434c-a2d2-1f3ecd7554c0",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:2919e43b-69a8-434c-a2d2-1f3ecd7554c0&limit=1",
+          "publishedDate": "2026-11-18",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "venlafaxine-xr",
+      "group": "neuro-psych-parkinsons-epilepsy",
+      "actionFlag": "OPEN_AND_SPRINKLE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "ER-Spheroid-Capsule",
+      "drugName": {
+        "fr": "Venlafaxine XR (Effexor XR)",
+        "en": "Venlafaxine XR (Effexor XR)"
+      },
+      "canadianFormulation": {
+        "fr": "Effexor XR 37,5/75 mg (DIN 02237279 / 02237280)",
+        "en": "Effexor XR 37.5/75 mg (DIN 02237279 / 02237280)"
+      },
+      "dpdDins": [
+        "02237279",
+        "02237280"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "venlafaxine",
+        "effexor xr"
+      ],
+      "clinicalHazard": {
+        "fr": "Ouvrir la capsule et saupoudrer les sphéroïdes intacts sur compote, avaler sans mâcher avec eau; NE JAMAIS écraser.",
+        "en": "Open capsule and sprinkle intact spheroids onto applesauce, swallow unchewed with water; NEVER crush."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Éviter dans les sondes très fines (billes non broyables).",
+        "en": "Avoid in very fine enteral tubes (non-crushable beads)."
+      },
+      "canadianAlternative": {
+        "fr": "Sphéroïdes intacts sur compote ou ISRS écrasable.",
+        "en": "Intact spheroids on applesauce or crushable SSRI."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "c848a5d8-ba94-4c84-80e3-0bf35fb8e32e",
+      "fdaEffectiveTime": "20230815",
+      "sourceQuote": "Capsules should be taken whole; do not divide, crush, chew, or dissolve ( 2.1 ).",
+      "relatedProtocolIds": [
+        "chronic-anxiete-generalisee"
+      ],
+      "relatedGuidelineIds": [
+        "troubles-anxieux-toc-tspt"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-venlafaxine-xr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02237279 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02237279&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-venlafaxine-xr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id c848a5d8-ba94-4c84-80e3-0bf35fb8e32e",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:c848a5d8-ba94-4c84-80e3-0bf35fb8e32e&limit=1",
+          "publishedDate": "2023-08-15",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "desvenlafaxine-er",
+      "group": "neuro-psych-parkinsons-epilepsy",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "ER-Matrix",
+      "drugName": {
+        "fr": "Desvenlafaxine LP (Pristiq)",
+        "en": "Desvenlafaxine ER (Pristiq)"
+      },
+      "canadianFormulation": {
+        "fr": "Pristiq 50/100 mg (DIN 02321092 / 02321106)",
+        "en": "Pristiq 50/100 mg (DIN 02321092 / 02321106)"
+      },
+      "dpdDins": [
+        "02321092",
+        "02321106"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "desvenlafaxine",
+        "pristiq"
+      ],
+      "clinicalHazard": {
+        "fr": "Matrice LP inerte : NE JAMAIS couper, écraser ni mâcher (coque fantôme possible dans les selles).",
+        "en": "Inert ER matrix: NEVER split, crush, or chew (ghost tablet may appear in stool)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Contre-indiqué par sonde entérale.",
+        "en": "Contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Venlafaxine XR saupoudrée ou sertraline/citalopram/escitalopram écrasables.",
+        "en": "Venlafaxine XR sprinkle or crushable sertraline/citalopram/escitalopram."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "0f43610c-f290-46ea-d186-4f998ed99fce",
+      "fdaEffectiveTime": "20260428",
+      "sourceQuote": "• Take tablets whole; do not divide, crush, chew, or dissolve ( 2.1 ).",
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedGuidelineIds": [
+        "depression-majeure"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-desvenlafaxine-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02321092 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02321092&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-desvenlafaxine-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 0f43610c-f290-46ea-d186-4f998ed99fce",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:0f43610c-f290-46ea-d186-4f998ed99fce&limit=1",
+          "publishedDate": "2026-04-28",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "duloxetine-ec",
+      "group": "neuro-psych-parkinsons-epilepsy",
+      "actionFlag": "OPEN_AND_SPRINKLE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "EC-Pellet-Capsule",
+      "drugName": {
+        "fr": "Duloxétine CE (PMS-Duloxetine)",
+        "en": "Duloxetine EC (PMS-Duloxetine)"
+      },
+      "canadianFormulation": {
+        "fr": "PMS-Duloxetine 30/60 mg (DIN 02429446 / 02429454)",
+        "en": "PMS-Duloxetine 30/60 mg (DIN 02429446 / 02429454)"
+      },
+      "dpdDins": [
+        "02429446",
+        "02429454"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "duloxetine",
+        "cymbalta"
+      ],
+      "clinicalHazard": {
+        "fr": "Granules acidolabiles : NE JAMAIS broyer/mâcher (détruit par l’acide gastrique). Selon la monographie de référence, granules intacts possibles dans jus de pomme/compote (PAS pouding au chocolat!), bien que certains génériques déconseillent l’ouverture.",
+        "en": "Acid-labile pellets: NEVER crush/chew (destroyed by stomach acid). Reference SPL allows intact pellets in apple juice/applesauce (NOT chocolate pudding!), though some generic SPLs advise against opening."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Si autorisé cliniquement : sonde nasogastrique >= 12 Fr rincée au jus de pomme uniquement.",
+        "en": "If clinically authorized: >= 12 Fr NG tube flushed with apple juice only."
+      },
+      "canadianAlternative": {
+        "fr": "Granules intacts dans jus de pomme ou changement d’antidépresseur.",
+        "en": "Intact pellets in apple juice or switch antidepressant."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "00628e5e-4c5b-2573-e063-6294a90a0e3b",
+      "fdaEffectiveTime": "20260820",
+      "sourceQuote": "Do not chew or crush, and do not open the delayed-release capsule and sprinkle its contents on food or mix with liquids because these actions might affect the enteric coating.",
+      "relatedProtocolIds": [
+        "chronic-anxiete-generalisee"
+      ],
+      "relatedGuidelineIds": [
+        "depression-majeure"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-duloxetine-ec",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02429446 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02429446&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-duloxetine-ec",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 00628e5e-4c5b-2573-e063-6294a90a0e3b",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:00628e5e-4c5b-2573-e063-6294a90a0e3b&limit=1",
+          "publishedDate": "2026-08-20",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "quetiapine-xr-paliperidone-er",
+      "group": "neuro-psych-parkinsons-epilepsy",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "OROS-and-ER-Matrix",
+      "drugName": {
+        "fr": "Quétiapine XR / Palipéridone LP (Invega)",
+        "en": "Quetiapine XR / Paliperidone ER (Invega)"
+      },
+      "canadianFormulation": {
+        "fr": "Seroquel XR 200 mg (DIN 02300192); Invega 3 mg OROS (DIN 02300273)",
+        "en": "Seroquel XR 200 mg (DIN 02300192); Invega 3 mg OROS (DIN 02300273)"
+      },
+      "dpdDins": [
+        "02300192",
+        "02300273"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "quetiapine xr",
+        "seroquel xr",
+        "paliperidone",
+        "invega"
+      ],
+      "clinicalHazard": {
+        "fr": "Invega = OROS (coque fantôme, jamais couper/broyer); écraser Seroquel XR -> orthostase brutale, sédation, chute (911).",
+        "en": "Invega = OROS (ghost shell, never cut/crush); crushing Seroquel XR -> rapid orthostasis, sedation, fall (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Formes XR/OROS contre-indiquées par sonde entérale.",
+        "en": "XR/OROS forms contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Quétiapine LI (écrasable) ou rispéridone solution/ODT pour palipéridone.",
+        "en": "Quetiapine IR (crushable) or risperidone liquid/ODT for paliperidone."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "473a3ac4-67f4-4782-baa9-7f9bdd8761f4",
+      "fdaEffectiveTime": "2025-01-22",
+      "sourceQuote": "Swallow tablets whole and do not split, chew or crush",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "schizophrenie-psychose"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-quetiapine-xr-paliperidone-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02300192 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02300192&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-quetiapine-xr-paliperidone-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 473a3ac4-67f4-4782-baa9-7f9bdd8761f4",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:473a3ac4-67f4-4782-baa9-7f9bdd8761f4&limit=1",
+          "publishedDate": "2025-01-22",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "pramipexole-ropinirole-galantamine-er",
+      "group": "neuro-psych-parkinsons-epilepsy",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "ER-Matrix",
+      "drugName": {
+        "fr": "Pramipexole / Ropinirole / Galantamine LP",
+        "en": "Pramipexole / Ropinirole / Galantamine ER"
+      },
+      "canadianFormulation": {
+        "fr": "Galantamine ER 8 mg (DIN 02316943); Apo-Pramipexole LI (DIN 02292378)",
+        "en": "Galantamine ER 8 mg (DIN 02316943); Apo-Pramipexole IR (DIN 02292378)"
+      },
+      "dpdDins": [
+        "02316943",
+        "02292378"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "pramipexole er",
+        "ropinirole er",
+        "galantamine er"
+      ],
+      "clinicalHazard": {
+        "fr": "Broyer LP -> nausées sévères, hypotension orthostatique et endormissements soudains.",
+        "en": "Crushing ER -> severe nausea, orthostatic hypotension, and sudden sleep attacks."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Formes LP contre-indiquées par sonde.",
+        "en": "ER forms contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Pramipexole/ropinirole LI écrasables ou timbre rivastigmine (retirer l’ancien!).",
+        "en": "IR pramipexole/ropinirole (crushable) or rivastigmine patch (remove old patch!)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "00699692-532a-68fd-8a51-3770a81b2208",
+      "fdaEffectiveTime": "20210831",
+      "sourceQuote": "Pramipexole dihydrochloride extended-release tablets must be swallowed whole and must not be chewed, crushed, or divided.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "neurologie-geriatrie-deprescription"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-pramipexole-ropinirole-galantamine-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02316943 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02316943&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-pramipexole-ropinirole-galantamine-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 00699692-532a-68fd-8a51-3770a81b2208",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:00699692-532a-68fd-8a51-3770a81b2208&limit=1",
+          "publishedDate": "2021-08-31",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "omeprazole-mups",
+      "group": "gi-ec-mucosal-irritants",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "EC-MUPS",
+      "drugName": {
+        "fr": "Oméprazole (Losec MUPS)",
+        "en": "Omeprazole (Losec MUPS)"
+      },
+      "canadianFormulation": {
+        "fr": "Losec MUPS 20 mg (DIN 02242462)",
+        "en": "Losec MUPS 20 mg (DIN 02242462)"
+      },
+      "dpdDins": [
+        "02242462"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "omeprazole",
+        "losec mups"
+      ],
+      "clinicalHazard": {
+        "fr": "Acidolabile : broyer détruit l’enrobage gastro-résistant -> inactivation gastrique complète. MUPS dispersible < 30 min sans écraser les micro-granules.",
+        "en": "Acid-labile: crushing destroys enteric coating -> complete gastric inactivation. MUPS may disperse < 30 min without crushing micro-pellets."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Disperser dans eau non gazeuse/jus acide sans écraser les granules.",
+        "en": "Disperse in non-carbonated water/acidic juice without crushing pellets."
+      },
+      "canadianAlternative": {
+        "fr": "Lansoprazole FasTab ODT, ésoméprazole MUPS ou oméprazole 2 mg/mL magistral.",
+        "en": "Lansoprazole FasTab ODT, esomeprazole MUPS, or compounded omeprazole 2 mg/mL."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "35a79458-79f6-44d6-b74c-b4f4aaf0dde0",
+      "fdaEffectiveTime": "20261005",
+      "sourceQuote": "Do not chew, crush, or suck tablets.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedGuidelineIds": [
+        "troubles-gastro-intestinaux"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-omeprazole-mups",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02242462 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02242462&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-omeprazole-mups",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 35a79458-79f6-44d6-b74c-b4f4aaf0dde0",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:35a79458-79f6-44d6-b74c-b4f4aaf0dde0&limit=1",
+          "publishedDate": "2026-10-05",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "pantoprazole-ec",
+      "group": "gi-ec-mucosal-irritants",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "EC-Tablet",
+      "drugName": {
+        "fr": "Pantoprazole CE (Pantoloc)",
+        "en": "Pantoprazole EC (Pantoloc)"
+      },
+      "canadianFormulation": {
+        "fr": "Pantoloc 20/40 mg (DIN 02241804 / 02229453)",
+        "en": "Pantoloc 20/40 mg (DIN 02241804 / 02229453)"
+      },
+      "dpdDins": [
+        "02229453",
+        "02241804"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "pantoprazole",
+        "pantoloc",
+        "tecta"
+      ],
+      "clinicalHazard": {
+        "fr": "Comprimé rigide gastro-résistant : NE JAMAIS couper, broyer ni mâcher (dégradation acide + blocage sonde).",
+        "en": "Rigid enteric-coated tablet: NEVER split, crush, or chew (acid degradation + tube clogging)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Contre-indiqué par sonde entérale (non dispersible).",
+        "en": "Contraindicated via enteral tube (non-dispersible)."
+      },
+      "canadianAlternative": {
+        "fr": "Lansoprazole ODT/saupoudré, ésoméprazole dispersible ou famotidine liquide.",
+        "en": "Lansoprazole ODT/sprinkle, esomeprazole dispersible, or famotidine liquid."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "08098cb2-c048-4640-f387-6beec4a38936",
+      "fdaEffectiveTime": "20260518",
+      "sourceQuote": "DO NOT USE OTHER FOODS OR CRUSH OR CHEW THE GRANULES.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedGuidelineIds": [
+        "troubles-gastro-intestinaux"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-pantoprazole-ec",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02229453 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02229453&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-pantoprazole-ec",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 08098cb2-c048-4640-f387-6beec4a38936",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:08098cb2-c048-4640-f387-6beec4a38936&limit=1",
+          "publishedDate": "2026-05-18",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "rabeprazole-ec",
+      "group": "gi-ec-mucosal-irritants",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "EC-Tablet",
+      "drugName": {
+        "fr": "Rabéprazole CE (Pariet)",
+        "en": "Rabeprazole EC (Pariet)"
+      },
+      "canadianFormulation": {
+        "fr": "Pariet 10/20 mg CE (DIN 02243796 / 02243797)",
+        "en": "Pariet 10/20 mg EC (DIN 02243796 / 02243797)"
+      },
+      "dpdDins": [
+        "02243796",
+        "02243797"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "rabeprazole",
+        "pariet"
+      ],
+      "clinicalHazard": {
+        "fr": "Comprimé gastro-résistant : NE JAMAIS écraser, couper ou mâcher.",
+        "en": "Enteric-coated tablet: NEVER crush, split, or chew."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Contre-indiqué par sonde entérale.",
+        "en": "Contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Lansoprazole ODT/saupoudré ou ésoméprazole MUPS dispersible.",
+        "en": "Lansoprazole ODT/sprinkle or esomeprazole dispersible MUPS."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "1eb38279-0237-4967-be7a-c53a826c1138",
+      "fdaEffectiveTime": "20260127",
+      "sourceQuote": "Do not chew, crush, or split tablets.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedGuidelineIds": [
+        "troubles-gastro-intestinaux"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-rabeprazole-ec",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02243796 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02243796&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-rabeprazole-ec",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 1eb38279-0237-4967-be7a-c53a826c1138",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:1eb38279-0237-4967-be7a-c53a826c1138&limit=1",
+          "publishedDate": "2026-01-27",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "lansoprazole-dexlansoprazole-dr",
+      "group": "gi-ec-mucosal-irritants",
+      "actionFlag": "OPEN_AND_SPRINKLE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "EC-Granule-Capsule",
+      "drugName": {
+        "fr": "Lansoprazole / Dexlansoprazole LR (Prevacid / Dexilant)",
+        "en": "Lansoprazole / Dexlansoprazole DR (Prevacid / Dexilant)"
+      },
+      "canadianFormulation": {
+        "fr": "Prevacid 30 mg (DIN 02165511); Dexilant 30 mg (DIN 02354950)",
+        "en": "Prevacid 30 mg (DIN 02165511); Dexilant 30 mg (DIN 02354950)"
+      },
+      "dpdDins": [
+        "02165511",
+        "02354950"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "lansoprazole",
+        "prevacid",
+        "dexlansoprazole",
+        "dexilant"
+      ],
+      "clinicalHazard": {
+        "fr": "Saupoudrer les granules INTACTS sur compote, yogourt ou jus de pomme; NE JAMAIS écraser ni mâcher.",
+        "en": "Sprinkle INTACT granules onto applesauce, yogurt, or apple juice; NEVER crush or chew."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Sonde nasogastrique >= 16 Fr : rincer dans jus de pomme uniquement (granules intacts).",
+        "en": "NG tube >= 16 Fr: flush in apple juice only (intact granules)."
+      },
+      "canadianAlternative": {
+        "fr": "Prevacid FasTab ODT (dissolution linguale ou seringue orale avec eau).",
+        "en": "Prevacid FasTab ODT (dissolves on tongue or in oral syringe with water)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "205c9c1e-b422-4e86-a4b0-714b608adc19",
+      "fdaEffectiveTime": "20250624",
+      "sourceQuote": "Do not crush or chew capsules.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedGuidelineIds": [
+        "troubles-gastro-intestinaux"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-lansoprazole-dexlansoprazole-dr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02165511 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02165511&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-lansoprazole-dexlansoprazole-dr",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 205c9c1e-b422-4e86-a4b0-714b608adc19",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:205c9c1e-b422-4e86-a4b0-714b608adc19&limit=1",
+          "publishedDate": "2025-06-24",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "mesalamine-dr-er",
+      "group": "gi-ec-mucosal-irritants",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "pH-Colon-Targeted",
+      "drugName": {
+        "fr": "Mésalamine LR/LP (Mezavant / Pentasa)",
+        "en": "Mesalamine DR/ER (Mezavant / Pentasa)"
+      },
+      "canadianFormulation": {
+        "fr": "Mezavant 1,2 g MMX (DIN 02297558) — JAMAIS broyer; Pentasa 500 mg (DIN 02099683) — granules",
+        "en": "Mezavant 1.2 g MMX (DIN 02297558) — NEVER crush; Pentasa 500 mg (DIN 02099683) — granules"
+      },
+      "dpdDins": [
+        "02297558",
+        "02099683"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "mesalamine",
+        "mezavant",
+        "pentasa",
+        "salofalk"
+      ],
+      "clinicalHazard": {
+        "fr": "Libération colique pH-dépendante : broyer Mezavant -> absorption proximale prématurée, perte d’efficacité et néphrotoxicité.",
+        "en": "pH-dependent colonic release: crushing Mezavant -> premature proximal absorption, lost efficacy, and nephrotoxicity."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas broyer Mezavant/Salofalk; sachets Pentasa = granules intacts sans mâcher.",
+        "en": "Do not crush Mezavant/Salofalk; Pentasa sachets = intact granules unchewed."
+      },
+      "canadianAlternative": {
+        "fr": "Sachets Pentasa ou suppositoire/lavement rectal (maladie distale).",
+        "en": "Pentasa sachets or rectal suppository/enema (distal disease)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "3098a080-be86-4265-9818-7fc4beab77b7",
+      "fdaEffectiveTime": "20261026",
+      "sourceQuote": "Swallow LIALDA tablets whole; do not split or crush.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "troubles-gastro-intestinaux"
+      ],
+      "relatedLabIntervalCodes": [
+        "creatinine"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-mesalamine-dr-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02297558 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02297558&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-mesalamine-dr-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 3098a080-be86-4265-9818-7fc4beab77b7",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:3098a080-be86-4265-9818-7fc4beab77b7&limit=1",
+          "publishedDate": "2026-10-26",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "potassium-chloride-er",
+      "group": "gi-ec-mucosal-irritants",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "Mucosal-Irritant-ER",
+      "drugName": {
+        "fr": "Chlorure de potassium LP (JAMP-K 8)",
+        "en": "Potassium chloride ER (JAMP-K 8)"
+      },
+      "canadianFormulation": {
+        "fr": "JAMP-K 8 LP (NPN 80013005 — LNHPD actif; anciens DIN Slow-K/K-Dur/Micro-K annulés au DPD!)",
+        "en": "JAMP-K 8 ER (NPN 80013005 — active LNHPD; legacy Slow-K/K-Dur/Micro-K DINs cancelled in DPD!)"
+      },
+      "dpdDins": [],
+      "lnhpdNpns": [
+        "80013005"
+      ],
+      "aliases": [
+        "potassium chloride",
+        "jamp-k",
+        "kcl er",
+        "npn 80013005"
+      ],
+      "clinicalHazard": {
+        "fr": "Forte concentration de KCl : écraser/mâcher -> ulcération ou perforation oesophago-gastrique sévère et hyperkaliémie aiguë (911). Prendre debout avec un grand verre d’eau.",
+        "en": "High-concentration KCl: crushing/chewing -> severe esophageal/GI ulceration, perforation, and acute hyperkalemia (911). Take upright with full glass of water."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Forme LP contre-indiquée par sonde entérale.",
+        "en": "ER tablet contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Élixir liquide de chlorure de potassium dilué ou comprimé effervescent dissous.",
+        "en": "Diluted liquid potassium chloride elixir or completely dissolved effervescent tablet."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "1ff53330-065c-4213-9c0c-ac498621d09d",
+      "fdaEffectiveTime": "20250714",
+      "sourceQuote": "Swallow tablets whole without crushing, chewing or sucking.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [
+        "k"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "lnhpd-potassium-chloride-er",
+          "authority": "Health Canada / Santé Canada (LNHPD)",
+          "title": "LNHPD live product licence verified — NPN 80013005 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/natural-licences/productlicence/?lang=en&type=json&id=80013005",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-lnhpd-and-phytosterols",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-potassium-chloride-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 1ff53330-065c-4213-9c0c-ac498621d09d",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:1ff53330-065c-4213-9c0c-ac498621d09d&limit=1",
+          "publishedDate": "2025-07-14",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "alendronate-risedronate",
+      "group": "gi-ec-mucosal-irritants",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "Mucosal-Irritant",
+      "drugName": {
+        "fr": "Alendronate / Risédronate (Fosamax / Actonel)",
+        "en": "Alendronate / Risedronate (Fosamax / Actonel)"
+      },
+      "canadianFormulation": {
+        "fr": "Fosamax 70 mg (DIN 02245329); Actonel 35 mg (DIN 02246896)",
+        "en": "Fosamax 70 mg (DIN 02245329); Actonel 35 mg (DIN 02246896)"
+      },
+      "dpdDins": [
+        "02245329",
+        "02246896"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "alendronate",
+        "fosamax",
+        "risedronate",
+        "actonel"
+      ],
+      "clinicalHazard": {
+        "fr": "Écraser/mâcher/sucer -> oesophagite érosive grave et ulcération oropharyngée. Rester debout/assis >= 30 min avec eau pure.",
+        "en": "Crushing/chewing/sucking -> severe erosive esophagitis and oropharyngeal ulceration. Stay upright >= 30 min with plain water."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Contre-indiqué en dysphagie et par sonde entérale.",
+        "en": "Contraindicated in dysphagia and enteral tubes."
+      },
+      "canadianAlternative": {
+        "fr": "Acide zolédronique IV annuel ou dénosumab SC q6 mois (ne pas arrêter brusquement!).",
+        "en": "Annual IV zoledronic acid or q6mo SC denosumab (never stop abruptly!)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "10307e7e-9a84-4aa1-8c5c-4b209cffe4d1",
+      "fdaEffectiveTime": "20260203",
+      "sourceQuote": "Not lie down for at least 30 minutes after taking FOSAMAX PLUS D and until after food.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "osteoporose"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-alendronate-risedronate",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02245329 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02245329&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-alendronate-risedronate",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 10307e7e-9a84-4aa1-8c5c-4b209cffe4d1",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:10307e7e-9a84-4aa1-8c5c-4b209cffe4d1&limit=1",
+          "publishedDate": "2026-02-03",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "bisacodyl-ec",
+      "group": "gi-ec-mucosal-irritants",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "EC-Tablet",
+      "drugName": {
+        "fr": "Bisacodyl CE (comprimés)",
+        "en": "Bisacodyl EC (tablets)"
+      },
+      "canadianFormulation": {
+        "fr": "Bisacodyl 5 mg CE (DIN 02243838 / 02246039)",
+        "en": "Bisacodyl 5 mg EC (DIN 02243838 / 02246039)"
+      },
+      "dpdDins": [
+        "02243838",
+        "02246039"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "bisacodyl",
+        "dulcolax"
+      ],
+      "clinicalHazard": {
+        "fr": "L’enrobage prévient crampes/vomissements gastriques; espacer de >= 1 h du lait, antiacides et IPP.",
+        "en": "Enteric coating prevents gastric cramping/vomiting; separate >= 1 h from milk, antacids, and PPIs."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas broyer pour sonde entérale.",
+        "en": "Do not crush for enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "PEG 3350, lactulose liquide, sennosides liquides ou suppositoire bisacodyl.",
+        "en": "PEG 3350 powder, lactulose liquid, sennosides liquid, or bisacodyl suppository."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "017bc27d-a951-48a4-8f65-90fcbe6dbea0",
+      "fdaEffectiveTime": "2025-05-16",
+      "sourceQuote": "When using this product • do not chew or crush tablet(s)",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "troubles-gastro-intestinaux"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-bisacodyl-ec",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02243838 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02243838&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-bisacodyl-ec",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 017bc27d-a951-48a4-8f65-90fcbe6dbea0",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:017bc27d-a951-48a4-8f65-90fcbe6dbea0&limit=1",
+          "publishedDate": "2025-05-16",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "acetylsalicylic-acid-ec",
+      "group": "gi-ec-mucosal-irritants",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "EC-Acute-ACS-Exception",
+      "drugName": {
+        "fr": "Acide acétylsalicylique CE (Aspirin 81 mg)",
+        "en": "Acetylsalicylic acid EC (Aspirin 81 mg)"
+      },
+      "canadianFormulation": {
+        "fr": "Aspirin 81 mg CE (DIN 02237726); Quick Chews 81 mg (DIN 02289970)",
+        "en": "Aspirin 81 mg EC (DIN 02237726); Quick Chews 81 mg (DIN 02289970)"
+      },
+      "dpdDins": [
+        "02237726"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "aspirin",
+        "asa",
+        "aas",
+        "ecg 81",
+        "acs"
+      ],
+      "clinicalHazard": {
+        "fr": "Routine : ne pas broyer l’enrobage CE. EXCEPTION CRITIQUE SCA/IM AIGU (911) : MÂCHER immédiatement 160–325 mg non-CE (ou CE si seul disponible)!",
+        "en": "Routine: do not crush EC coating. CRITICAL ACUTE MI/ACS EXCEPTION (911): CHEW 160–325 mg non-EC (or chew EC if no non-EC on hand) immediately!"
+      },
+      "enteralTubeGuidance": {
+        "fr": "Passer aux comprimés croquables dispersés pour la maintenance.",
+        "en": "Use dispersed chewable tablets for maintenance via tube."
+      },
+      "canadianAlternative": {
+        "fr": "Aspirin 81 mg croquable (DIN 02289970).",
+        "en": "Aspirin 81 mg chewable (DIN 02289970)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "e9342478-93d6-45de-948f-f4162ee675b2",
+      "fdaEffectiveTime": "2024-10-07",
+      "sourceQuote": "Swallow whole. Do not chew or crush tablets.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "maladie-coronarienne-sca"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-acetylsalicylic-acid-ec",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02237726 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02237726&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-acetylsalicylic-acid-ec",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id e9342478-93d6-45de-948f-f4162ee675b2",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:e9342478-93d6-45de-948f-f4162ee675b2&limit=1",
+          "publishedDate": "2024-10-07",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "finasteride-dutasteride",
+      "group": "hazardous-teratogen-niosh",
+      "actionFlag": "HAZARDOUS_NO_CRUSH_GLOVES",
+      "dosageFormType": "Hazardous-NIOSH-Teratogen",
+      "drugName": {
+        "fr": "Finastéride / Dutastéride (Proscar / Avodart)",
+        "en": "Finasteride / Dutasteride (Proscar / Avodart)"
+      },
+      "canadianFormulation": {
+        "fr": "Proscar 5 mg (DIN 02010909); Avodart 0,5 mg (DIN 02247813)",
+        "en": "Proscar 5 mg (DIN 02010909); Avodart 0.5 mg (DIN 02247813)"
+      },
+      "dpdDins": [
+        "02010909",
+        "02247813"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "finasteride",
+        "proscar",
+        "dutasteride",
+        "avodart"
+      ],
+      "clinicalHazard": {
+        "fr": "Tératogène fœtus mâle (5-ARI) : femmes enceintes ou pouvant le devenir NE DOIVENT PAS manipuler de comprimés écrasés/brisés ni de capsules qui fuient (absorption cutanée).",
+        "en": "Male-fetus teratogen (5-ARI): pregnant women or those who may become pregnant MUST NOT handle crushed/broken tablets or leaking capsules (skin absorption)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas broyer à domicile; gants nitrile si comprimé endommagé.",
+        "en": "Do not crush at home; wear nitrile gloves if handling damaged tablets."
+      },
+      "canadianAlternative": {
+        "fr": "Garder intact; avis urologue si dysphagie (tamsulosine/alfuzosine aussi LP).",
+        "en": "Keep intact; specialist consult if dysphagic (tamsulosin/alfuzosin also ER)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "6f988153-fc74-4ca4-b29a-111f750c4a4b",
+      "fdaEffectiveTime": "20260318",
+      "sourceQuote": "Females should not handle crushed or broken PROSCAR tablets when they are pregnant or may potentially be pregnant due to potential risk to a male fetus ( 5.3 , 8.1 , 16 ).",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "urologie-hbp-vessie-hyperactive"
+      ],
+      "relatedLabIntervalCodes": [
+        "aps_psa"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-finasteride-dutasteride",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02010909 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02010909&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-finasteride-dutasteride",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 6f988153-fc74-4ca4-b29a-111f750c4a4b",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:6f988153-fc74-4ca4-b29a-111f750c4a4b&limit=1",
+          "publishedDate": "2026-03-18",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "methotrexate-oral",
+      "group": "hazardous-teratogen-niosh",
+      "actionFlag": "HAZARDOUS_NO_CRUSH_GLOVES",
+      "dosageFormType": "Hazardous-NIOSH-Group1",
+      "drugName": {
+        "fr": "Méthotrexate oral (hebdomadaire)",
+        "en": "Methotrexate oral (weekly)"
+      },
+      "canadianFormulation": {
+        "fr": "PMS-Methotrexate 2,5 mg (DIN 02170698) / 10 mg (DIN 02182750)",
+        "en": "PMS-Methotrexate 2.5 mg (DIN 02170698) / 10 mg (DIN 02182750)"
+      },
+      "dpdDins": [
+        "02170698",
+        "02182750"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "methotrexate",
+        "metoject",
+        "niosh"
+      ],
+      "clinicalHazard": {
+        "fr": "Cytotoxique/tératogène (NIOSH Gr. 1) : aérosol dangereux si broyé. Vérifier la prise HEBDOMADAIRE UNIQUEMENT (911 si prise quotidienne!).",
+        "en": "Cytotoxic/teratogen (NIOSH Gr. 1): hazardous aerosol dust if crushed. Verify ONCE-WEEKLY dosing (911 if taken daily!)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas broyer à domicile; suspension magistrale sous hotte de confinement seulement.",
+        "en": "Do not crush at home; pharmacy-compounded suspension in containment hood only."
+      },
+      "canadianAlternative": {
+        "fr": "Seringue préremplie SC (Metoject — évite le broyage oral).",
+        "en": "Prefilled SC injection (Metoject — avoids oral crushing)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "04a95db9-a124-4b97-bd71-1c37a6b3b0c8",
+      "fdaEffectiveTime": "2026-05-18",
+      "sourceQuote": "Methotrexate tablets when inadvertently administered once daily have resulted in death",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [
+        "alt",
+        "ast",
+        "creatinine"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-methotrexate-oral",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02170698 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02170698&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-methotrexate-oral",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 04a95db9-a124-4b97-bd71-1c37a6b3b0c8",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:04a95db9-a124-4b97-bd71-1c37a6b3b0c8&limit=1",
+          "publishedDate": "2026-05-18",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "isotretinoin",
+      "group": "hazardous-teratogen-niosh",
+      "actionFlag": "HAZARDOUS_NO_CRUSH_GLOVES",
+      "dosageFormType": "Hazardous-Teratogen-Softgel",
+      "drugName": {
+        "fr": "Isotrétinoïne (Epuris)",
+        "en": "Isotretinoin (Epuris)"
+      },
+      "canadianFormulation": {
+        "fr": "Epuris 10/20 mg capsules molles (DIN 02396971 / 02396998)",
+        "en": "Epuris 10/20 mg soft-gels (DIN 02396971 / 02396998)"
+      },
+      "dpdDins": [
+        "02396971",
+        "02396998"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "isotretinoin",
+        "epuris",
+        "accutane"
+      ],
+      "clinicalHazard": {
+        "fr": "Tératogène humain majeur + irritation oesophagienne/dégradation à la lumière si ouverte ou mâchée.",
+        "en": "Severe human teratogen + esophageal irritation/light degradation if opened or chewed."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne jamais ouvrir ni passer par sonde.",
+        "en": "Never open or administer via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Avaler intact; réévaluer topiques avec dermatologue si dysphagie.",
+        "en": "Swallow whole; dermatologist reassessment for topicals if dysphagic."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "189c014a-1d66-4ba9-ae47-9ed6138ca82b",
+      "fdaEffectiveTime": "20260911",
+      "sourceQuote": "Evaluations Prior to Prescribing and Use of Isotretinoin Capsules: In patients who can get pregnant, only prescribe Isotretinoin Capsules after verification and documentation that they are not pregnant.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "dermatologie-courante"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-isotretinoin",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02396971 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02396971&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-isotretinoin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 189c014a-1d66-4ba9-ae47-9ed6138ca82b",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:189c014a-1d66-4ba9-ae47-9ed6138ca82b&limit=1",
+          "publishedDate": "2026-09-11",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "azathioprine-colchicine",
+      "group": "hazardous-teratogen-niosh",
+      "actionFlag": "HAZARDOUS_NO_CRUSH_GLOVES",
+      "dosageFormType": "Hazardous-NIOSH-and-NTI",
+      "drugName": {
+        "fr": "Azathioprine (Imuran) / Colchicine",
+        "en": "Azathioprine (Imuran) / Colchicine"
+      },
+      "canadianFormulation": {
+        "fr": "Imuran 50 mg (DIN 00004596); Colchicine 0,6 mg (DIN 00572349)",
+        "en": "Imuran 50 mg (DIN 00004596); Colchicine 0.6 mg (DIN 00572349)"
+      },
+      "dpdDins": [
+        "00004596",
+        "00572349"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "azathioprine",
+        "imuran",
+        "colchicine"
+      ],
+      "clinicalHazard": {
+        "fr": "Azathioprine = cytotoxique/tératogène (aérosol NIOSH); colchicine = antimitotique à marge étroite (surdose fatale 911).",
+        "en": "Azathioprine = cytotoxic/teratogen (NIOSH aerosol); colchicine = narrow-therapeutic-index antimitotic (fatal overdose 911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas broyer à domicile; gants nitrile + préparation magistrale sous hotte.",
+        "en": "Do not crush at home; nitrile gloves + compounded suspension in containment hood."
+      },
+      "canadianAlternative": {
+        "fr": "Suspension magistrale vérifiée ou alternative prescripteur.",
+        "en": "Verified compounded suspension or prescriber alternative."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "4d62b6e4-a9d4-4818-e063-6394a90aa208",
+      "fdaEffectiveTime": "20260319",
+      "sourceQuote": "IMURAN can cause fetal harm when administered to a pregnant woman.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "goutte"
+      ],
+      "relatedLabIntervalCodes": [
+        "creatinine"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-azathioprine-colchicine",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00004596 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00004596&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-azathioprine-colchicine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 4d62b6e4-a9d4-4818-e063-6394a90aa208",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:4d62b6e4-a9d4-4818-e063-6394a90aa208&limit=1",
+          "publishedDate": "2026-03-19",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "teratogenic-asm-handling",
+      "group": "hazardous-teratogen-niosh",
+      "actionFlag": "HAZARDOUS_NO_CRUSH_GLOVES",
+      "dosageFormType": "Teratogen-Caregiver-Caution",
+      "drugName": {
+        "fr": "Topiramate / Anticonvulsivants tératogènes",
+        "en": "Topiramate / Teratogenic ASMs"
+      },
+      "canadianFormulation": {
+        "fr": "Topamax Sprinkle 15/25 mg (DIN 02239907 / 02239908)",
+        "en": "Topamax Sprinkle 15/25 mg (DIN 02239907 / 02239908)"
+      },
+      "dpdDins": [
+        "02239908",
+        "02239907"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "topiramate",
+        "topamax",
+        "misoprostol"
+      ],
+      "clinicalHazard": {
+        "fr": "Soignants enceints : porter des gants nitrile lors de manipulation de poudre/comprimés broyés (topiramate, valproate, carbamazépine, misoprostol).",
+        "en": "Pregnant caregivers: wear nitrile gloves when handling crushed tablets/liquids (topiramate, valproate, carbamazepine, misoprostol)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Topamax Sprinkle : billes intactes sur compote (ne pas broyer le cœur amer).",
+        "en": "Topamax Sprinkle: intact beads on applesauce (do not crush bitter core)."
+      },
+      "canadianAlternative": {
+        "fr": "Topamax Sprinkle capsules ou sirop d’acide valproïque.",
+        "en": "Topamax Sprinkle capsules or valproic acid syrup."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "21628112-0c47-11df-95b3-498d55d89593",
+      "fdaEffectiveTime": "20260312",
+      "sourceQuote": "TOPAMAX Sprinkle Capsules TOPAMAX Sprinkle Capsules may be swallowed whole or may be administered by carefully opening the capsule and sprinkling the entire contents on a small amount (teaspoon) of soft food.",
+      "relatedProtocolIds": [
+        "chronic-migraine"
+      ],
+      "relatedGuidelineIds": [
+        "neurologie-geriatrie-deprescription"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-teratogenic-asm-handling",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02239908 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02239908&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-teratogenic-asm-handling",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 21628112-0c47-11df-95b3-498d55d89593",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:21628112-0c47-11df-95b3-498d55d89593&limit=1",
+          "publishedDate": "2026-03-12",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "raloxifene-hormonal-niosh",
+      "group": "hazardous-teratogen-niosh",
+      "actionFlag": "HAZARDOUS_NO_CRUSH_GLOVES",
+      "dosageFormType": "Hazardous-Hormonal-NIOSH",
+      "drugName": {
+        "fr": "Raloxifène / Hormonothérapie orale",
+        "en": "Raloxifene / Oral hormonal therapy"
+      },
+      "canadianFormulation": {
+        "fr": "Apo-Raloxifene 60 mg (DIN 02279215)",
+        "en": "Apo-Raloxifene 60 mg (DIN 02279215)"
+      },
+      "dpdDins": [
+        "02279215"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "raloxifene",
+        "evista",
+        "tamoxifen",
+        "letrozole"
+      ],
+      "clinicalHazard": {
+        "fr": "Risque hormonal/tératogène NIOSH : éviter le broyage à domicile (poussière tératogène et goût très amer).",
+        "en": "Hormonal/teratogenic NIOSH hazard: avoid home crushing (teratogenic dust and severe bitterness)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Gants nitrile et protocole clos hospitalier/magistral uniquement.",
+        "en": "Nitrile gloves and closed-system hospital/compounding protocol only."
+      },
+      "canadianAlternative": {
+        "fr": "Discuter alternative parentérale (ex. ostéoporose : zoledronique IV / dénosumab SC).",
+        "en": "Discuss parenteral alternative (e.g., osteoporosis: IV zoledronic acid / SC denosumab)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "fcaaa6dc-74e8-4fb8-800c-5574bf0f8de9",
+      "fdaEffectiveTime": "2026-02-11",
+      "sourceQuote": "Women with active or past history of venous thromboembolism should not take EVISTA",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "osteoporose"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-raloxifene-hormonal-niosh",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02279215 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02279215&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-raloxifene-hormonal-niosh",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id fcaaa6dc-74e8-4fb8-800c-5574bf0f8de9",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:fcaaa6dc-74e8-4fb8-800c-5574bf0f8de9&limit=1",
+          "publishedDate": "2026-02-11",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "metformin-er",
+      "group": "cv-uro-endocrine-sl-other",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "ER-Hydrophilic-Matrix",
+      "drugName": {
+        "fr": "Metformine LP (Glumetza)",
+        "en": "Metformin ER (Glumetza)"
+      },
+      "canadianFormulation": {
+        "fr": "Glumetza 500/1000 mg (DIN 02268493 / 02300451)",
+        "en": "Glumetza 500/1000 mg (DIN 02268493 / 02300451)"
+      },
+      "dpdDins": [
+        "02268493",
+        "02300451"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "metformin er",
+        "glumetza"
+      ],
+      "clinicalHazard": {
+        "fr": "Matrice polymère LP : broyer -> libération rapide, diarrhées/nausées sévères et perte du profil 24 h (coque fantôme normale).",
+        "en": "Hydrophilic ER matrix: crushing -> rapid release, severe GI distress, lost 24 h profile (ghost tablet normal)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas broyer LP pour sonde.",
+        "en": "Do not crush ER for tube."
+      },
+      "canadianAlternative": {
+        "fr": "Metformine LI écrasable avec nourriture ou solution orale magistrale.",
+        "en": "Metformin IR crushable with food or compounded oral solution."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "fb832474-88d9-4e29-95cd-fbc446944cc4",
+      "fdaEffectiveTime": "20260902",
+      "sourceQuote": "• Swallow GLUMETZA whole and never crush, cut or chew.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "dfge",
+        "hba1c"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-metformin-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02268493 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02268493&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-metformin-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id fb832474-88d9-4e29-95cd-fbc446944cc4",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:fb832474-88d9-4e29-95cd-fbc446944cc4&limit=1",
+          "publishedDate": "2026-09-02",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "gliclazide-mr",
+      "group": "cv-uro-endocrine-sl-other",
+      "actionFlag": "SPLIT_ON_SCORE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "MR-Scored-Sulfonylurea",
+      "drugName": {
+        "fr": "Gliclazide MR (Diamicron MR)",
+        "en": "Gliclazide MR (Diamicron MR)"
+      },
+      "canadianFormulation": {
+        "fr": "Diamicron MR 30 mg non sécable (DIN 02242987) / 60 mg sécable (DIN 02356422)",
+        "en": "Diamicron MR 30 mg unscored (DIN 02242987) / 60 mg scored (DIN 02356422)"
+      },
+      "dpdDins": [
+        "02242987",
+        "02356422"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "gliclazide",
+        "diamicron mr"
+      ],
+      "clinicalHazard": {
+        "fr": "60 mg MR sécable (couper en deux SEULEMENT); 30 mg non sécable; NE JAMAIS écraser/mâcher -> hypoglycémie sévère/prolongée (911)!",
+        "en": "60 mg MR is scored (halve ONLY); 30 mg unscored; NEVER crush/chew -> severe prolonged hypoglycemia (911)!"
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas administrer la forme MR écrasée par sonde.",
+        "en": "Do not administer crushed MR via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Gliclazide LI 80 mg écrasable BID ou relais DPP-4i / SGLT2i.",
+        "en": "Gliclazide IR 80 mg crushable BID or switch class (DPP-4i / SGLT2i)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": null,
+      "fdaEffectiveTime": null,
+      "sourceQuote": null,
+      "nullQuoteReason": "Canadian-only sulfonylurea (gliclazide MR / Diamicron MR) with no U.S. FDA approval or openFDA SPL; anchored to live DPD DINs.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-gliclazide-mr",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02242987 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02242987&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        }
+      ]
+    },
+    {
+      "id": "tamsulosin-alfuzosin-er",
+      "group": "cv-uro-endocrine-sl-other",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "CR-ER-AlphaBlocker",
+      "drugName": {
+        "fr": "Tamsulosine CR / Alfuzosine LP (Xatral)",
+        "en": "Tamsulosin CR / Alfuzosin ER (Xatral)"
+      },
+      "canadianFormulation": {
+        "fr": "Tamsulosine 0,4 mg (DIN 02319217); Xatral 10 mg (DIN 02245565); alt. silodosine (DIN 02475421)",
+        "en": "Tamsulosin 0.4 mg (DIN 02319217); Xatral 10 mg (DIN 02245565); alt. silodosin (DIN 02475421)"
+      },
+      "dpdDins": [
+        "02319217",
+        "02245565"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "tamsulosin",
+        "flomax",
+        "alfuzosin",
+        "xatral",
+        "silodosin"
+      ],
+      "clinicalHazard": {
+        "fr": "Écraser détruit la libération prolongée -> blocage alpha-1 brutal, hypotension orthostatique et syncope (911).",
+        "en": "Crushing destroys slow release -> acute alpha-1 blockade, orthostatic hypotension, syncope (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Contre-indiqué par sonde pour CR/ER.",
+        "en": "CR/ER contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Silodosine capsules (ouvrir sur compote, avaler immédiatement; ClCr >= 30 mL/min!).",
+        "en": "Silodosin capsules (sprinkle powder on applesauce, swallow immediately; CrCl >= 30 mL/min!)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "00097e78-9c04-4e62-8260-ddb50e9a6a93",
+      "fdaEffectiveTime": "20260101",
+      "sourceQuote": "Tamsulosin hydrochloride capsules should not be crushed, chewed or opened.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "urologie-hbp-vessie-hyperactive"
+      ],
+      "relatedLabIntervalCodes": [
+        "creatinine"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-tamsulosin-alfuzosin-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02319217 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02319217&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-tamsulosin-alfuzosin-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 00097e78-9c04-4e62-8260-ddb50e9a6a93",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:00097e78-9c04-4e62-8260-ddb50e9a6a93&limit=1",
+          "publishedDate": "2026-01-01",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "oxybutynin-tolterodine-mirabegron-er",
+      "group": "cv-uro-endocrine-sl-other",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "ER-OAB-Matrix",
+      "drugName": {
+        "fr": "Oxybutynine LP / Toltérodine LA / Mirabégron LP",
+        "en": "Oxybutynin ER / Tolterodine LA / Mirabegron ER"
+      },
+      "canadianFormulation": {
+        "fr": "Myrbetriq 25 mg (DIN 02402874); Detrol LA 2 mg (DIN 02244612)",
+        "en": "Myrbetriq 25 mg (DIN 02402874); Detrol LA 2 mg (DIN 02244612)"
+      },
+      "dpdDins": [
+        "02402874",
+        "02244612"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "oxybutynin er",
+        "tolterodine la",
+        "detrol la",
+        "mirabegron",
+        "myrbetriq"
+      ],
+      "clinicalHazard": {
+        "fr": "Écraser -> délirium anticholinergique/rétention (oxybutynine/toltérodine) ou poussée hypertensive (mirabégron).",
+        "en": "Crushing -> anticholinergic delirium/urinary retention (oxybutynin/tolterodine) or hypertensive spike (mirabegron)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Formes LP/LA contre-indiquées par sonde entérale.",
+        "en": "ER/LA forms contraindicated via enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Oxybutynine LI (prudence Beers!) ou gel/timbre transdermique.",
+        "en": "Oxybutynin IR (Beers caution!) or transdermal gel/patch."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "02ff3be7-fc5c-4b91-8c67-ecdf6e19c42a",
+      "fdaEffectiveTime": "20230531",
+      "sourceQuote": "Oxybutynin chloride extended-release tablets must be swallowed whole with the aid of liquids, and must not be chewed, divided, or crushed.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "urologie-hbp-vessie-hyperactive"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-oxybutynin-tolterodine-mirabegron-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02402874 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02402874&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-oxybutynin-tolterodine-mirabegron-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 02ff3be7-fc5c-4b91-8c67-ecdf6e19c42a",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:02ff3be7-fc5c-4b91-8c67-ecdf6e19c42a&limit=1",
+          "publishedDate": "2023-05-31",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "metoprolol-sr-propranolol-la",
+      "group": "cv-uro-endocrine-sl-other",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "SR-LA-BetaBlocker",
+      "drugName": {
+        "fr": "Métoprolol SR / Propranolol LA",
+        "en": "Metoprolol SR / Propranolol LA"
+      },
+      "canadianFormulation": {
+        "fr": "AA-Metoprolol SR 100 mg (DIN 02285169); Propranolol LI (DIN 02563096)",
+        "en": "AA-Metoprolol SR 100 mg (DIN 02285169); Propranolol IR (DIN 02563096)"
+      },
+      "dpdDins": [
+        "02285169",
+        "02491893"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "metoprolol sr",
+        "lopresor sr",
+        "propranolol la"
+      ],
+      "clinicalHazard": {
+        "fr": "Écraser SR/LA -> bêtablocage brutal, bradycardie, hypotension et bronchospasme.",
+        "en": "Crushing SR/LA -> abrupt beta-blockade, bradycardia, hypotension, bronchospasm."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas broyer SR/LA pour sonde entérale.",
+        "en": "Do not crush SR/LA for enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Métoprolol tartrate LI (écrasable BID) ou bisoprolol LI (écrasable QD).",
+        "en": "Metoprolol tartrate IR (crushable BID) or bisoprolol IR (crushable QD)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "496ddfaa-7c9c-4888-b747-a210249b367a",
+      "fdaEffectiveTime": "20260303",
+      "sourceQuote": "Administration TOPROL-XL tablets are scored and can be divided; however, do not crush or chew the whole or half tablet.",
+      "relatedProtocolIds": [
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedGuidelineIds": [
+        "insuffisance-cardiaque"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-metoprolol-sr-propranolol-la-02491893",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02491893 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02491893&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "dpd-metoprolol-sr-propranolol-la",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02285169 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02285169&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-metoprolol-sr-propranolol-la",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 496ddfaa-7c9c-4888-b747-a210249b367a",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:496ddfaa-7c9c-4888-b747-a210249b367a&limit=1",
+          "publishedDate": "2026-03-03",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "isosorbide-mononitrate-er",
+      "group": "cv-uro-endocrine-sl-other",
+      "actionFlag": "SPLIT_ON_SCORE_ONLY_NEVER_CRUSH",
+      "dosageFormType": "ER-Scored-Nitrate",
+      "drugName": {
+        "fr": "Mononitrate d’isosorbide LP (Imdur)",
+        "en": "Isosorbide mononitrate ER (Imdur)"
+      },
+      "canadianFormulation": {
+        "fr": "Mononitrate d’isosorbide LP (DIN 02311321)",
+        "en": "Isosorbide mononitrate ER (DIN 02311321)"
+      },
+      "dpdDins": [
+        "02311321"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "isosorbide mononitrate",
+        "imdur"
+      ],
+      "clinicalHazard": {
+        "fr": "Comprimé 60 mg sécable : couper sur la rainure SEULEMENT; écraser/mâcher -> céphalée nitrique sévère et hypotension profonde (911).",
+        "en": "Scored 60 mg tablet: halve on score line ONLY; crushing/chewing -> severe nitrate headache and profound hypotension (911)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne pas écraser pour sonde entérale.",
+        "en": "Do not crush for enteral tube."
+      },
+      "canadianAlternative": {
+        "fr": "Timbre nitroglycérine (prévoir intervalle libre de 10–12 h!).",
+        "en": "Nitroglycerin transdermal patch (maintain 10–12 h nitrate-free interval!)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "0a1e317a-7b05-4d30-9bbc-1d4ccd56ba3c",
+      "fdaEffectiveTime": "20260511",
+      "sourceQuote": "Isosorbide mononitrate extended-release tablets should not be chewed or crushed and should be swallowed together with a half-glassful of fluid.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "maladie-coronarienne-sca"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-isosorbide-mononitrate-er",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02311321 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02311321&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-isosorbide-mononitrate-er",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 0a1e317a-7b05-4d30-9bbc-1d4ccd56ba3c",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:0a1e317a-7b05-4d30-9bbc-1d4ccd56ba3c&limit=1",
+          "publishedDate": "2026-05-11",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "nitroglycerin-suboxone-sl",
+      "group": "cv-uro-endocrine-sl-other",
+      "actionFlag": "SL_DISSOLVE_DO_NOT_SWALLOW",
+      "dosageFormType": "SL-FirstPass-Loss",
+      "drugName": {
+        "fr": "Nitroglycérine SL / Buprénorphine-naloxone SL",
+        "en": "Nitroglycerin SL / Buprenorphine-naloxone SL"
+      },
+      "canadianFormulation": {
+        "fr": "Nitrostat 0,3 mg (DIN 00037613); Suboxone 2/0,5 mg (DIN 02295695); Nitrolingual (DIN 02231441)",
+        "en": "Nitrostat 0.3 mg (DIN 00037613); Suboxone 2/0.5 mg (DIN 02295695); Nitrolingual (DIN 02231441)"
+      },
+      "dpdDins": [
+        "00037613",
+        "02295695",
+        "02231441"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "nitroglycerin sl",
+        "nitrostat",
+        "suboxone",
+        "nitrolingual"
+      ],
+      "clinicalHazard": {
+        "fr": "Avaler subit un effet de premier passage massif -> perte de soulagement angineux (911 si douleur persiste 5 min!) ou échec TAO.",
+        "en": "Swallowing causes massive first-pass inactivation -> loss of angina relief (911 if chest pain persists 5 min!) or OAT failure."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Ne jamais administrer par sonde gastrique; dissolution sublinguale stricte.",
+        "en": "Never give via gastric tube; strict sublingual dissolution."
+      },
+      "canadianAlternative": {
+        "fr": "Vaporisateur Nitrolingual SL (DIN 02231441) si xérostomie.",
+        "en": "Nitrolingual SL pump spray (DIN 02231441) if dry mouth."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "5265648f-3062-48a2-a4e3-fea1207807a8",
+      "fdaEffectiveTime": "20261105",
+      "sourceQuote": "Administer one tablet under the tongue or in the buccal pouch at the first sign of an acute anginal attack.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [
+        "maladie-coronarienne-sca",
+        "substances-designees-validite-ordonnances"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-nitroglycerin-suboxone-sl",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00037613 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00037613&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-nitroglycerin-suboxone-sl",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 5265648f-3062-48a2-a4e3-fea1207807a8",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:5265648f-3062-48a2-a4e3-fea1207807a8&limit=1",
+          "publishedDate": "2026-11-05",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "doxycycline-nitrofurantoin-ibuprofen",
+      "group": "cv-uro-endocrine-sl-other",
+      "actionFlag": "NEVER_CRUSH_OR_OPEN",
+      "dosageFormType": "Mucosal-Irritant-DR",
+      "drugName": {
+        "fr": "Doxycycline LR / Nitrofurantoïne / Ibuprofène LP",
+        "en": "Doxycycline DR / Nitrofurantoin / Ibuprofen ER"
+      },
+      "canadianFormulation": {
+        "fr": "Teva-Doxycycline 100 mg (DIN 00725250); Nitrofurantoïne 100 mg (DIN 00312738); Apo-Ibuprofen 400 mg (DIN 00506052)",
+        "en": "Teva-Doxycycline 100 mg (DIN 00725250); Nitrofurantoin 100 mg (DIN 00312738); Apo-Ibuprofen 400 mg (DIN 00506052)"
+      },
+      "dpdDins": [
+        "00725250",
+        "00312738",
+        "00506052"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "doxycycline",
+        "macrobid",
+        "nitrofurantoin",
+        "ibuprofen"
+      ],
+      "clinicalHazard": {
+        "fr": "Ouvrir la doxycycline risque un ulcère oesophagien grave (rester debout + grand verre d’eau); éviter d’ouvrir MacroBID (irritant/amer).",
+        "en": "Opening doxycycline risks severe esophageal ulceration (upright + full glass water); avoid opening MacroBID (irritating/bitter)."
+      },
+      "enteralTubeGuidance": {
+        "fr": "Doxycycline LI dispersée avec beaucoup d’eau (sans lait ni cations!); fosfomycine sachet si cystite.",
+        "en": "Dispersed doxycycline IR with ample water (no milk/cations!); fosfomycin sachet if cystitis."
+      },
+      "canadianAlternative": {
+        "fr": "Fosfomycine sachet (Monurol) ou suspension nitrofurantoïne.",
+        "en": "Fosfomycin sachet (Monurol) or nitrofurantoin oral suspension."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "f9277bb8-982d-444d-9325-35d5c53a2d35",
+      "fdaEffectiveTime": "20260216",
+      "sourceQuote": "Administer DORYX MPC with an adequate amount of fluid to wash down the drug and reduce the risk of esophageal irritation and ulceration [ see Adverse Reactions (6) ].",
+      "relatedProtocolIds": [
+        "pl41-infection-urinaire-femme"
+      ],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-doxycycline-nitrofurantoin-ibuprofen",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00725250 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00725250&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-doxycycline-nitrofurantoin-ibuprofen",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id f9277bb8-982d-444d-9325-35d5c53a2d35",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:f9277bb8-982d-444d-9325-35d5c53a2d35&limit=1",
+          "publishedDate": "2026-02-16",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    }
+  ]
+}

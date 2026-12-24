@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createAuthStore } from '../mcp-auth-store.mjs';
-import { buildNumberedIndex, formatCsv, parseCsv, resolveMenuSelection, resolveMultiMenuSelection, runCli } from '../scripts/mcp-keys.mjs';
+import { buildNumberedIndex, formatCsv, parseCsv, resolveMenuSelection, resolveMultiMenuSelection, resolveRemoteDir, runCli } from '../scripts/mcp-keys.mjs';
 import { createSubmissionsStore } from '../mcp-submissions.mjs';
 
 function makeTempDir() {
@@ -345,4 +345,23 @@ test('numbered menu helpers index grants and invites continuously and resolve si
   assert.deepEqual(resolveMultiMenuSelection('#1,inv_3333cccc,1', indexed.entries), ['grt_1111aaaa', 'inv_3333cccc']);
   assert.throws(() => resolveMultiMenuSelection('4-2', indexed.entries), /Invalid range/);
   assert.throws(() => resolveMultiMenuSelection('1-9', indexed.entries), /Invalid range/);
+});
+
+test('resolveRemoteDir defaults to oracle path, preserves miniclaw legacy path, and respects overrides', () => {
+  assert.equal(resolveRemoteDir('oracle', {}, {}), '/root/pharmasoins-cg');
+  assert.equal(resolveRemoteDir('miniclaw', {}, {}), '/root/aipharmagent-cg');
+  assert.equal(resolveRemoteDir('MINICLAW', {}, {}), '/root/aipharmagent-cg');
+  assert.equal(resolveRemoteDir(null, {}, {}), '/root/pharmasoins-cg');
+  assert.equal(
+    resolveRemoteDir('miniclaw', { 'remote-dir': '/srv/custom-mcp' }, { PHARMASOINS_MCP_REMOTE_DIR: '/env/mcp' }),
+    '/srv/custom-mcp',
+  );
+  assert.equal(
+    resolveRemoteDir('oracle', {}, { PHARMASOINS_MCP_REMOTE_DIR: '/env/custom-mcp' }),
+    '/env/custom-mcp',
+  );
+  assert.equal(
+    resolveRemoteDir('miniclaw', {}, { PHARMASOINS_MCP_REMOTE_DIR: '/env/custom-mcp' }),
+    '/env/custom-mcp',
+  );
 });

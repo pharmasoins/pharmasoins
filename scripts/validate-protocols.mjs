@@ -8,10 +8,16 @@ import { validateBillingSchedule } from '../clinical/shared/billing.mjs';
 import { validateProfessionalActivities } from '../clinical/shared/activities.mjs';
 import { validateClinicalEvidencePack } from '../clinical/shared/clinical-evidence.mjs';
 import { validateDrugReferenceCatalog } from '../clinical/shared/drug-references.mjs';
+import { validateDrugInteractionCatalog } from '../clinical/shared/drug-interactions.mjs';
+import { validateLactationPregnancyCatalog } from '../clinical/shared/lactation-pregnancy.mjs';
+import { validatePediatricDosingCatalog } from '../clinical/shared/pediatric-dosing.mjs';
+import { validateRenalHepaticDosingCatalog } from '../clinical/shared/renal-hepatic-dosing.mjs';
+import { validateCounterMatrixCatalog } from '../clinical/shared/counter-matrices.mjs';
 import { validateTravelDestinationCatalog } from '../clinical/shared/travel-destinations.mjs';
 import { validatePiqVaccineCatalog } from '../clinical/shared/piq-vaccines.mjs';
 import { validatePracticeNotesPack } from '../clinical/shared/practice-notes.mjs';
 import { validateLabIntervalCatalog } from '../clinical/shared/lab-intervals.mjs';
+import { validateLabRequisitionCatalog } from '../clinical/shared/lab-requisitions.mjs';
 import { validateSafetyAlertCatalog } from '../clinical/shared/safety-alerts.mjs';
 import { validateSourceRegistry } from '../clinical/shared/source-registry.mjs';
 
@@ -27,14 +33,20 @@ export function validateAllProtocols({ root = ROOT } = {}) {
   const activitiesDir = path.join(root, 'protocols', 'activities');
   const evidenceDir = path.join(root, 'protocols', 'clinical-evidence');
   const drugRefDir = path.join(root, 'protocols', 'drug-references');
+  const drugInteractionsDir = path.join(root, 'protocols', 'drug-interactions');
+  const lactationPregnancyDir = path.join(root, 'protocols', 'lactation-pregnancy');
+  const pediatricDosingDir = path.join(root, 'protocols', 'pediatric-dosing');
+  const renalHepaticDosingDir = path.join(root, 'protocols', 'renal-hepatic-dosing');
+  const counterMatricesDir = path.join(root, 'protocols', 'counter-matrices');
   const travelDestDir = path.join(root, 'protocols', 'travel-destinations');
   const piqVacDir = path.join(root, 'protocols', 'piq-vaccines');
   const practiceNotesDir = path.join(root, 'protocols', 'practice-notes');
   const labIntervalsDir = path.join(root, 'protocols', 'lab-intervals');
+  const labRequisitionsDir = path.join(root, 'protocols', 'lab-requisitions');
   const safetyAlertsDir = path.join(root, 'protocols', 'safety-alerts');
   const sourceRegistryPath = path.join(root, 'protocols', 'sources', 'registry.json');
   const ramqPath = path.join(root, 'protocols', 'ramq-codes.json');
-  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, travelDestinationDocs: 0, piqVaccineDocs: 0, practiceNotePacks: 0, labIntervalDocs: 0, safetyAlertDocs: 0, sourceRegistryEntries: 0, ramqCodes: 0, errors: [] };
+  const report = { ok: true, conditionFiles: 0, guidelineFiles: 0, billingSchedules: 0, activityDocs: 0, evidencePacks: 0, drugReferenceDocs: 0, drugInteractionDocs: 0, lactationPregnancyDocs: 0, pediatricDosingDocs: 0, renalHepaticDosingDocs: 0, counterMatrixDocs: 0, travelDestinationDocs: 0, piqVaccineDocs: 0, practiceNotePacks: 0, labIntervalDocs: 0, labRequisitionDocs: 0, safetyAlertDocs: 0, sourceRegistryEntries: 0, ramqCodes: 0, errors: [] };
 
   if (fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir).filter((f) => f.endsWith('.json')).sort();
@@ -150,6 +162,101 @@ export function validateAllProtocols({ root = ROOT } = {}) {
     }
   }
 
+  if (fs.existsSync(drugInteractionsDir)) {
+    const files = fs.readdirSync(drugInteractionsDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.drugInteractionDocs += 1;
+      const full = path.join(drugInteractionsDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validateDrugInteractionCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/drug-interactions/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/drug-interactions/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(lactationPregnancyDir)) {
+    const files = fs.readdirSync(lactationPregnancyDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.lactationPregnancyDocs += 1;
+      const full = path.join(lactationPregnancyDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validateLactationPregnancyCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/lactation-pregnancy/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/lactation-pregnancy/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(pediatricDosingDir)) {
+    const files = fs.readdirSync(pediatricDosingDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.pediatricDosingDocs += 1;
+      const full = path.join(pediatricDosingDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validatePediatricDosingCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/pediatric-dosing/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/pediatric-dosing/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(renalHepaticDosingDir)) {
+    const files = fs.readdirSync(renalHepaticDosingDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.renalHepaticDosingDocs += 1;
+      const full = path.join(renalHepaticDosingDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validateRenalHepaticDosingCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/renal-hepatic-dosing/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/renal-hepatic-dosing/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(counterMatricesDir)) {
+    const files = fs.readdirSync(counterMatricesDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.counterMatrixDocs += 1;
+      const full = path.join(counterMatricesDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validateCounterMatrixCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/counter-matrices/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/counter-matrices/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
   if (fs.existsSync(travelDestDir)) {
     const files = fs.readdirSync(travelDestDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
     for (const file of files) {
@@ -222,6 +329,25 @@ export function validateAllProtocols({ root = ROOT } = {}) {
       } catch (err) {
         report.ok = false;
         report.errors.push({ file: `protocols/lab-intervals/${file}`, errors: [err.message] });
+      }
+    }
+  }
+
+  if (fs.existsSync(labRequisitionsDir)) {
+    const files = fs.readdirSync(labRequisitionsDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort();
+    for (const file of files) {
+      report.labRequisitionDocs += 1;
+      const full = path.join(labRequisitionsDir, file);
+      try {
+        const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+        const res = validateLabRequisitionCatalog(parsed);
+        if (!res.ok) {
+          report.ok = false;
+          report.errors.push({ file: `protocols/lab-requisitions/${file}`, errors: res.errors });
+        }
+      } catch (err) {
+        report.ok = false;
+        report.errors.push({ file: `protocols/lab-requisitions/${file}`, errors: [err.message] });
       }
     }
   }

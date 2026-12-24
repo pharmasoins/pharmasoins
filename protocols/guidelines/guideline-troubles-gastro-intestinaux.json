@@ -1,0 +1,466 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "troubles-gastro-intestinaux",
+  "title": {
+    "fr": "Ligne directrice clinique — Troubles gastro-intestinaux (RGO/IPP Règle 38, H. pylori, SCI, constipation et MICI)",
+    "en": "Clinical Practice Guideline — Gastrointestinal Disorders (GERD/PPI Rule 38, H. pylori, IBS, Constipation & IBD)"
+  },
+  "conditionName": {
+    "fr": "RGO chronique, H. pylori, SCI, constipation chronique et entretien MICI",
+    "en": "Chronic GERD, H. pylori eradication, IBS, chronic constipation, and IBD maintenance"
+  },
+  "clinicalDomains": [
+    "gastroenterologie",
+    "maladies-chroniques"
+  ],
+  "relatedProtocolIds": [
+    "pl41-dyspepsie-reflux",
+    "pl41-prophylaxie-cytoprotectrice-ains"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Compagnon bilingue sans doublon avec pl41-dyspepsie-reflux : déprescription IPP Règle 38 (pointer only ; EXCLUSIONS : Barrett, LA C/D, ulcère hémorragique, AINS haut risque ; COMPASS-PPI ; oméprazole/ésoméprazole vs clopidogrel ; vonoprazan NON commercialisé Canada), H. pylori PBMT 14 j (Consensus Toronto), constipation sans docusate (Choisir avec soin ; PEG 3350, prucalopride, linaclotide CI < 6 ans), pinavérium/trimébutine (Canada), calprotectine fécale et MICI (mésalamine Mezavant/Pentasa/Salofalk vs Asacol discontinué ; azathioprine TPMT + CI allopurinol/fébuxostat).",
+    "en": "Zero-duplication companion to pl41-dyspepsie-reflux: Rule 38 PPI deprescribing (pointer only; EXCLUDE Barrett, LA C/D, bleeding ulcer, high-risk NSAID; COMPASS-PPI; avoid omeprazole/esomeprazole w/ clopidogrel; vonoprazan NOT marketed in Canada), 14-d PBMT H. pylori (Toronto Consensus), constipation without docusate (Choosing Wisely; PEG 3350, prucalopride, linaclotide CI < 6 y), Canadian pinaverium/trimebutine, fecal calprotectin, and IBD (Mezavant/Pentasa/Salofalk, Asacol discontinued; azathioprine TPMT + allopurinol/febuxostat CI)."
+  },
+  "keywords": [
+    "rgo",
+    "gerd",
+    "ipp",
+    "ppi",
+    "regle 38",
+    "deprescription",
+    "h pylori",
+    "pbmt",
+    "constipation",
+    "sci",
+    "ibs",
+    "docusate",
+    "peg 3350",
+    "prucalopride",
+    "linaclotide",
+    "pinaverium",
+    "trimebutine",
+    "mesalamine",
+    "azathioprine",
+    "calprotectine"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / Info-Santé 811 — Urgence 911 : hématémèse, méléna, rectorragie abondante/choc, douleur abdominale aiguë sévère/ventre de bois (perforation/pancréatite/occlusion), mégacôlon toxique ou neutropénie fébrile sous azathioprine.",
+      "en": "911 / Info-Santé 811 — Call 911 immediately: hematemesis, melena, brisk rectal bleed/shock, severe acute abdominal pain/rigid abdomen (perforation/pancreatitis/obstruction), toxic megacolon, or febrile neutropenia on azathioprine."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe d’alarme, orienter vers Info-Santé 811. Documentation uniquement (Pharmasoins).",
+      "en": "Without alarm signs, direct to Info-Santé 811. Documentation only (Pharmasoins)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis citing CAG (cite-only www.cag-acg.org), Deprescribing.org (cite-only), Choosing Wisely Canada (cite-only), NIDDK public-domain overviews (www.niddk.nih.gov), openFDA single-agent labels (US-Gov-Public-Domain), and primary PMIDs (COMPASS-PPI 31152740, Toronto Consensus 27102658). Zero cite-only verbatim quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "cag-gi",
+      "authority": "Canadian Association of Gastroenterology (CAG)",
+      "title": "CAG Clinical Practice Guidelines — GI & IBD",
+      "url": "https://www.cag-acg.org/",
+      "publishedDate": "2024-01-01"
+    },
+    {
+      "id": "niddk-gerd",
+      "authority": "NIH / NIDDK",
+      "title": "Acid Reflux (GER & GERD) in Adults (US-Gov-Public-Domain)",
+      "url": "https://www.niddk.nih.gov/health-information/digestive-diseases/acid-reflux-ger-gerd-adults",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "niddk-constipation",
+      "authority": "NIH / NIDDK",
+      "title": "Constipation — Definition, Evaluation & Treatment (US-Gov-Public-Domain)",
+      "url": "https://www.niddk.nih.gov/health-information/digestive-diseases/constipation",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "depresc-ppi",
+      "authority": "Deprescribing.org",
+      "title": "Deprescribing Proton Pump Inhibitors Algorithm",
+      "url": "https://deprescribing.org/",
+      "publishedDate": "2024-01-01"
+    },
+    {
+      "id": "pmid-compass-ppi",
+      "authority": "Gastroenterology / COMPASS-PPI",
+      "title": "Safety of Proton Pump Inhibitors Based on Large Randomized Trial (PMID 31152740)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31152740/",
+      "publishedDate": "2019-05-29"
+    },
+    {
+      "id": "pmid-toronto-hp",
+      "authority": "Gastroenterology / Toronto Consensus",
+      "title": "Toronto Consensus for the Treatment of H. pylori Infection (PMID 27102658)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27102658/",
+      "publishedDate": "2016-04-19"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "gi-alarm-calpro",
+      "category": "alarm-features",
+      "title": {
+        "fr": "Signes d’alarme GI et calprotectine fécale",
+        "en": "GI alarm features & fecal calprotectin"
+      },
+      "criteria": {
+        "fr": "Saignement rectal/méléna, perte de poids involontaire, anémie ferriprive, nouveau symptôme >= 50 ans, diarrhée nocturne, ATCD familiaux CCR/MICI -> référence GI (911 si hémorragie aiguë). calprotectine_fecale < 50 µg/g oriente vers SCI vs > 200 µg/g vers MICI (attention faux positifs AINS !).",
+        "en": "Rectal bleeding/melena, unintentional weight loss, iron-deficiency anemia, age >= 50 y new onset, nocturnal diarrhea, family history CRC/IBD -> GI referral (911 if acute bleed). calprotectine_fecale < 50 µg/g favors IBS vs > 200 µg/g favors IBD (NSAID false positives!)."
+      },
+      "clinicalNotes": {
+        "fr": "Ne jamais recommander de test sérologique pour suivi/éradication H. pylori.",
+        "en": "Never use serology for H. pylori test-of-cure."
+      },
+      "citationRef": "cag-gi"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "gi-ppi-rule38",
+      "population": {
+        "fr": "Usager d’IPP sans indication chronique",
+        "en": "PPI user without chronic indication"
+      },
+      "parameter": {
+        "fr": "Révision déprescription Règle 38 (pointer documentaire uniquement)",
+        "en": "Rule 38 deprescribing review (pointer only)"
+      },
+      "targetRange": {
+        "fr": "Réévaluer à 4–8 semaines (descente palier / à la demande / anti-H2 / arrêt)",
+        "en": "Reassess at 4–8 wk (step down / on-demand / H2RA / stop)"
+      },
+      "rationale": {
+        "fr": "Vérifier admissibilité officielle dans le Manuel RAMQ — Pharmasoins n’adjudique pas la payabilité. Prévenir rebond acide (~2 sem).",
+        "en": "Verify active rules in RAMQ Manual — Pharmasoins does not adjudicate payability. Counsel ~2-wk rebound acid."
+      },
+      "citationRef": "depresc-ppi"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "gi-ppi-exclusions",
+      "drugClass": {
+        "fr": "IPP et exclusions strictes de déprescription Règle 38",
+        "en": "PPIs & strict Rule 38 deprescribing exclusions"
+      },
+      "medicationInn": "pantoprazole",
+      "brandExamplesCanada": [
+        "omeprazole",
+        "esomeprazole",
+        "rabeprazole",
+        "lansoprazole"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "30–60 min pré-repas (dexlansoprazole indépendant). NE JAMAIS déprescrire : œsophage de Barrett, œsophagite LA C/D, ATCD ulcère hémorragique ou gastroprotection AINS/antiplaquettaire haut risque ! Éviter oméprazole/ésoméprazole avec clopidogrel (préférer pantoprazole/rabéprazole). COMPASS-PPI rassure (démence/MRC/fracture), mais suivre C. difficile, mg et b12. Note : vonoprazan NON commercialisé Canada.",
+        "en": "30–60 min pre-meal (dexlansoprazole meal-independent). DO NOT deprescribe: Barrett esophagus, LA Grade C/D, prior bleeding ulcer, or high-risk NSAID/antiplatelet prophylaxis! Avoid omeprazole/esomeprazole w/ clopidogrel (use pantoprazole/rabeprazole). COMPASS-PPI reassures dementia/CKD/fractures; track C. difficile, mg, b12. Note: vonoprazan NOT marketed in Canada."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "30–60 min pré-repas (dexlansoprazole indépendant). NE JAMAIS déprescrire : œsophage de Barrett, œsophagite LA C/D, ATCD ulcère hémorragique ou gastroprotection AINS/antiplaquettaire haut risque ! Éviter oméprazole/ésoméprazole avec clopidogrel (préférer pantoprazole/rabéprazole). COMPASS-PPI rassure (démence/MRC/fracture), mais suivre C. difficile, mg et b12. Note : vonoprazan NON commercialisé Canada.",
+        "en": "30–60 min pre-meal (dexlansoprazole meal-independent). DO NOT deprescribe: Barrett esophagus, LA Grade C/D, prior bleeding ulcer, or high-risk NSAID/antiplatelet prophylaxis! Avoid omeprazole/esomeprazole w/ clopidogrel (use pantoprazole/rabeprazole). COMPASS-PPI reassures dementia/CKD/fractures; track C. difficile, mg, b12. Note: vonoprazan NOT marketed in Canada."
+      },
+      "citationRef": "pmid-compass-ppi"
+    },
+    {
+      "id": "gi-hpylori-pbmt",
+      "drugClass": {
+        "fr": "Éradication H. pylori (14 jours OBLIGATOIRE)",
+        "en": "H. pylori eradication (14 days MANDATORY)"
+      },
+      "medicationInn": "tetracycline",
+      "brandExamplesCanada": [
+        "metronidazole",
+        "bismuth-subsalicylate",
+        "pantoprazole",
+        "clarithromycin"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "1re ligne canadienne : quadrithérapie au bismuth PBMT x 14 j (IPP BID + bismuth QID + métronidazole + tétracycline). Avertir selles/langue noires, effet antabuse alcool, espacer fer/produits laitiers. Test guérison >= 4 sem post-antibiotiques ET >= 2 sem sans IPP (respiratoire/selles, JAMAIS sérologie).",
+        "en": "1st-line Canadian regimen: 14-d bismuth quadruple PBMT (PPI BID + bismuth QID + metronidazole + tetracycline). Counsel black stools/tongue, alcohol disulfiram reaction, dairy/iron spacing. Test-of-cure >= 4 wk post-Abx AND >= 2 wk off PPI (UBT/stool antigen, NEVER serology)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "1re ligne canadienne : quadrithérapie au bismuth PBMT x 14 j (IPP BID + bismuth QID + métronidazole + tétracycline). Avertir selles/langue noires, effet antabuse alcool, espacer fer/produits laitiers. Test guérison >= 4 sem post-antibiotiques ET >= 2 sem sans IPP (respiratoire/selles, JAMAIS sérologie).",
+        "en": "1st-line Canadian regimen: 14-d bismuth quadruple PBMT (PPI BID + bismuth QID + metronidazole + tetracycline). Counsel black stools/tongue, alcohol disulfiram reaction, dairy/iron spacing. Test-of-cure >= 4 wk post-Abx AND >= 2 wk off PPI (UBT/stool antigen, NEVER serology)."
+      },
+      "citationRef": "pmid-toronto-hp"
+    },
+    {
+      "id": "gi-constipation-ibs",
+      "drugClass": {
+        "fr": "Constipation chronique et SCI",
+        "en": "Chronic constipation & IBS"
+      },
+      "medicationInn": "polyethylene-glycol-3350",
+      "brandExamplesCanada": [
+        "lactulose",
+        "sennosides",
+        "bisacodyl",
+        "prucalopride"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Fibres solubles -> PEG 3350 -> lactulose -> sennosides/bisacodyl (pas < 1 h lait/IPP/antiacide !) -> prucalopride (1 mg si DFGe < 30, surveiller humeur/SI) ou linaclotide (30 min pré-déjeuner, CI < 6 ans !). Choisir avec soin : NE PAS recommander docusate ! Options canadiennes SCI : pinavérium (avaler entier avec repas) et trimébutine.",
+        "en": "Soluble fiber -> PEG 3350 -> lactulose -> sennosides/bisacodyl (avoid < 1 h milk/PPI/antacid!) -> prucalopride (1 mg if eGFR < 30, monitor mood/SI) or linaclotide (30 min pre-breakfast, CI < 6 y!). Choosing Wisely: DO NOT recommend docusate! Canadian IBS options: pinaverium (swallow whole w/ meal) & trimebutine."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Fibres solubles -> PEG 3350 -> lactulose -> sennosides/bisacodyl (pas < 1 h lait/IPP/antiacide !) -> prucalopride (1 mg si DFGe < 30, surveiller humeur/SI) ou linaclotide (30 min pré-déjeuner, CI < 6 ans !). Choisir avec soin : NE PAS recommander docusate ! Options canadiennes SCI : pinavérium (avaler entier avec repas) et trimébutine.",
+        "en": "Soluble fiber -> PEG 3350 -> lactulose -> sennosides/bisacodyl (avoid < 1 h milk/PPI/antacid!) -> prucalopride (1 mg if eGFR < 30, monitor mood/SI) or linaclotide (30 min pre-breakfast, CI < 6 y!). Choosing Wisely: DO NOT recommend docusate! Canadian IBS options: pinaverium (swallow whole w/ meal) & trimebutine."
+      },
+      "citationRef": "niddk-constipation"
+    },
+    {
+      "id": "gi-ibd-maintenance",
+      "drugClass": {
+        "fr": "Entretien ambulatoire MICI (CU / Crohn)",
+        "en": "IBD outpatient maintenance (UC / Crohn)"
+      },
+      "medicationInn": "mesalamine",
+      "brandExamplesCanada": [
+        "azathioprine"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Mésalamine : Mezavant/Pentasa/Salofalk (NOTE : Asacol discontinué au Canada ! Ne pas écraser MMX/entérosoluble ; vérifier creatinine/dfge annuel). Azathioprine : dépister TPMT avant début, FSC/ALT réguliers, CI absolue allopurinol/fébuxostat.",
+        "en": "Mesalamine: Mezavant/Pentasa/Salofalk (NOTE: Asacol discontinued in Canada! Never crush MMX/enteric; annual creatinine/eGFR). Azathioprine: pre-screen TPMT, serial CBC/ALT, absolute CI allopurinol/febuxostat."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Mésalamine : Mezavant/Pentasa/Salofalk (NOTE : Asacol discontinué au Canada ! Ne pas écraser MMX/entérosoluble ; vérifier creatinine/dfge annuel). Azathioprine : dépister TPMT avant début, FSC/ALT réguliers, CI absolue allopurinol/fébuxostat.",
+        "en": "Mesalamine: Mezavant/Pentasa/Salofalk (NOTE: Asacol discontinued in Canada! Never crush MMX/enteric; annual creatinine/eGFR). Azathioprine: pre-screen TPMT, serial CBC/ALT, absolute CI allopurinol/febuxostat."
+      },
+      "citationRef": "cag-gi"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "gi-aza-xo-ppi-clop",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "Azathioprine + allopurinol/fébuxostat (CI) & oméprazole + clopidogrel (CYP2C19)",
+        "en": "Azathioprine + allopurinol/febuxostat (CI) & omeprazole + clopidogrel (CYP2C19)"
+      },
+      "interactingAgents": [
+        "azathioprine",
+        "allopurinol",
+        "febuxostat",
+        "omeprazole",
+        "clopidogrel"
+      ],
+      "mechanism": {
+        "fr": "Blocage XO (pancytopénie mortelle) et inhibition CYP2C19 (perte activation clopidogrel).",
+        "en": "XO blockade (fatal pancytopenia) and CYP2C19 blockade (reduced clopidogrel activation)."
+      },
+      "clinicalManagement": {
+        "fr": "Ne jamais associer azathioprine + inhibiteur XO non réduit ; préférer pantoprazole/rabéprazole avec clopidogrel.",
+        "en": "Never co-dispense unadjusted azathioprine + XO inhibitor; use pantoprazole/rabeprazole w/ clopidogrel."
+      },
+      "citationRef": "cag-gi"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "gi-ppi-stepdown",
+      "profile": {
+        "fr": "Protocole de déprescription IPP Règle 38",
+        "en": "Rule 38 PPI deprescribing step-down"
+      },
+      "initialDose": {
+        "fr": "Réduire de 50 % x 2–4 sem ou passage à la demande",
+        "en": "Halve dose x 2–4 wk or step to on-demand"
+      },
+      "stepAdjustment": {
+        "fr": "Cesser ou substituer famotidine PRN si symptômes maîtrisés ; conseiller rebond acide ~2 sem.",
+        "en": "Stop or switch to PRN famotidine if controlled; counsel ~2-wk rebound acid."
+      },
+      "monitoringInterval": {
+        "fr": "Réévaluer à 4 sem et 12 sem.",
+        "en": "Reassess at 4 wk and 12 wk."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Dysphagie, amaigrissement, anémie ou hémorragie -> référence GI / 911.",
+        "en": "Dysphagia, weight loss, anemia, or bleeding -> GI referral / 911."
+      },
+      "citationRef": "depresc-ppi"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-ibd-gi-safety",
+      "phase": {
+        "fr": "Panneau isolé 4A — MICI (mésalamine / azathioprine) & IPP",
+        "en": "Isolated Panel 4A — IBD (mesalamine / azathioprine) & PPI"
+      },
+      "parameters": {
+        "fr": "Azathioprine : TPMT avant début + gb/anc/hb/plt et alt/ast sériés. Mésalamine : creatinine/dfge + analyse urine annuels. MICI : calprotectine_fecale. IPP long cours : mg, b12, ferritine.",
+        "en": "Azathioprine: pre-start TPMT + serial gb/anc/hb/plt and alt/ast. Mesalamine: annual creatinine/eGFR + urinalysis. IBD: calprotectine_fecale. Chronic PPI: mg, b12, ferritin."
+      },
+      "interval": {
+        "fr": "Azathioprine : q2–4 sem init puis q3 mois ; mésalamine : annuel.",
+        "en": "Azathioprine: q2–4 wk init then q3 mo; mesalamine: annual."
+      },
+      "actionThresholds": {
+        "fr": "Fièvre/sepsis sous azathioprine ou hémorragie GI -> STOP & 911 ; calprotectine_fecale > 200 µg/g -> gastroentérologie.",
+        "en": "Fever/sepsis on azathioprine or GI bleed -> STOP & 911; calprotectine_fecale > 200 µg/g -> GI referral."
+      },
+      "citationRef": "cag-gi"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "gi-peds-preg",
+      "population": {
+        "fr": "Pédiatrie et grossesse",
+        "en": "Pediatrics & pregnancy"
+      },
+      "recommendations": {
+        "fr": "Linaclotide CI < 6 ans ; tétracycline CI < 8 ans et grossesse. En grossesse constipation : fibres/PEG 3350 en 1re ligne. Poursuivre mésalamine en CU.",
+        "en": "Linaclotide CI < 6 y; tetracycline CI < 8 y & pregnancy. Pregnancy constipation: fiber/PEG 3350 1st-line. Continue mesalamine in UC."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Exclure lubiprostone (discontinué Canada).",
+        "en": "Exclude lubiprostone (discontinued Canada)."
+      },
+      "citationRef": "niddk-constipation"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "gi-gerd-measures",
+      "topic": {
+        "fr": "Mesures hygiéno-diététiques RGO et transit",
+        "en": "GERD & bowel lifestyle measures"
+      },
+      "guidance": {
+        "fr": "Élever tête du lit, repas >= 3 h avant coucher, limiter tabac/alcool/café ; hydratation, fibres et activité physique pour constipation.",
+        "en": "Elevate bed head, avoid meals >= 3 h pre-bedtime, reduce tobacco/alcohol/coffee; hydration, fiber, and exercise for constipation."
+      },
+      "citationRef": "niddk-gerd"
+    }
+  ]
+}

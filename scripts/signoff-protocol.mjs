@@ -210,7 +210,7 @@ function loadWaveProtocols(root, wave) {
     waveLabel = 'Wave 3 — Legacy `PL 41` / `PL 31` Reconciled to 2026 `PL 67`';
   } else if (wave === 'all') {
     filtered = v2;
-    waveLabel = 'All 55 Clean-Room Clinical Protocols (Waves 1–3)';
+    waveLabel = `All ${v2.length} Clean-Room Clinical Protocols (Waves 1–3)`;
   } else {
     throw new Error(`Unknown sign-off packet wave "${String(wave)}" (expected wave1, wave2, wave3, wave3-pl31, wave3-pl41, or all)`);
   }

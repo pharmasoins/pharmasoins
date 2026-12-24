@@ -220,6 +220,7 @@
           <button type="button" class="tab" data-panel="history" aria-pressed="false">Historique</button>
           <button type="button" class="tab" data-panel="tools" aria-pressed="false">Autres outils</button>
           <button type="button" class="tab" data-panel="settings" aria-pressed="false">Paramètres</button>
+          <button type="button" class="tab" data-panel="chat" aria-pressed="false">Clavardage <span id="chat-badge" class="tab-badge" hidden>0</span></button>
         </nav>
         <div class="topbar-utilities">
           <button type="button" id="workspace-mode-badge" class="workspace-mode-badge is-public" aria-live="polite" title="Ouvrir le guide d’activation pour vrais patients dans Paramètres">Mode démo</button>
@@ -1572,6 +1573,8 @@
       </section>
 
       <section id="tools-panel" hidden></section>
+
+      <section id="chat-panel" class="dashboard-card chat-workspace" aria-labelledby="chat-panel-title" hidden></section>
 
       <section id="settings-panel" class="dashboard-card settings-workspace" hidden>
         <div class="settings-chrome">

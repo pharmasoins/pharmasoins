@@ -253,6 +253,7 @@ export const SITE_PAGE_EN = Object.freeze({
       history: 'History',
       tools: 'More tools',
       settings: 'Settings',
+      chat: 'Chat',
     },
     settingsTabs: {
       pharmacy: 'Pharmacy',

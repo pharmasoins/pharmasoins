@@ -1,0 +1,352 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "tdah",
+  "title": {
+    "fr": "Ligne directrice clinique — TDAH (compagnon CADDRA)",
+    "en": "Clinical Practice Guideline — ADHD (CADDRA Companion)"
+  },
+  "conditionName": {
+    "fr": "Trouble déficitaire de l’attention avec ou sans hyperactivité (>= 6 ans et adulte)",
+    "en": "Attention-deficit/hyperactivity disorder (age >= 6 y and adult)"
+  },
+  "clinicalDomains": [
+    "sante-mentale",
+    "neurodeveloppement",
+    "pediatrie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-tdah"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Guide clinique compagnon CADDRA (sans duplication de chronic-tdah.json) : frontière légale fédérale LRCDAS Annexe I (AUCUNE amorce de novo par le pharmacien !), profils PK canadiens (Biphentin 40/60, Foquest 20/80 16 h, Concerta 22/78, Adderall XR SEULEMENT au Canada !), non-stimulants (atomoxétine, guanfacine XR sevrage), suivi cardiaque/TA/FC/croissance/tics.",
+    "en": "CADDRA companion clinical guide (zero duplication of chronic-tdah.json): federal CDSA Schedule I legal boundary (NO de novo pharmacist initiation!), Canadian PK profiles (Biphentin 40/60, Foquest 20/80 16 h, Concerta 22/78, Adderall XR ONLY in Canada!), non-stimulants (atomoxetine, guanfacine XR taper), and cardiac/BP/HR/growth/tic monitoring."
+  },
+  "keywords": [
+    "tdah",
+    "adhd",
+    "caddra",
+    "biphentin",
+    "foquest",
+    "concerta",
+    "vyvanse",
+    "adderall xr",
+    "dextroamphetamine",
+    "dexedrine",
+    "atomoxetine",
+    "strattera",
+    "guanfacine",
+    "intuniv xr",
+    "cdsa",
+    "lrcdas"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : douleur thoracique/syncope à l’effort, psychose ou manie aiguë sous stimulant, crise hypertensive avec IMAO, ou risque suicidaire imminent (alerte < 25 ans atomoxétine).",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: exertional chest pain/syncope, acute stimulant psychosis/mania, hypertensive crisis with MAOI, or imminent suicide risk (atomoxetine < 25 y warning)."
+    },
+    "infoSanteGuidance": {
+      "fr": "Sans drapeau rouge vital, orienter vers Info-Santé 811 ou Info-Social 811 (option 2).",
+      "en": "Without life-threatening red flags, direct to Info-Santé 811 or Info-Social 811 (option 2)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual companion synthesized from CADDRA Canadian ADHD framework (cite-only www.caddra.ca; zero SNAP-IV PDF fetches), Health Canada DPD/CDSA pages (OGL-Canada-2.0), and US-Gov-Public-Domain NIH/NIMH ADHD overview. Zero cite-only verbatim quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "caddra",
+      "authority": "CADDRA",
+      "title": "Canadian ADHD Practice Guidelines (4.1e ed.)",
+      "url": "https://www.caddra.ca/",
+      "publishedDate": "2020-01-01"
+    },
+    {
+      "id": "nimh-adhd",
+      "authority": "NIH / NIMH",
+      "title": "Attention-Deficit/Hyperactivity Disorder (US-Gov-Public-Domain)",
+      "url": "https://www.nimh.nih.gov/health/topics/attention-deficit-hyperactivity-disorder-adhd",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-cdsa",
+      "authority": "Health Canada",
+      "title": "Controlled Substances & Precursor Chemicals (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/health-canada/services/health-concerns/controlled-substances-precursor-chemicals.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "phac-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database — ADHD Medications (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "adhd-cdsa-boundary",
+      "category": "regulatory-boundary",
+      "title": {
+        "fr": "Frontière légale LRCDAS Annexe I et séquençage des comorbidités",
+        "en": "CDSA Schedule I Boundary & Comorbidity Sequencing"
+      },
+      "criteria": {
+        "fr": "Les stimulants (méthylphénidate, lisdexamfétamine, sels mixtes d’amphétamine, dextroamphétamine) sont des substances désignées Annexe I : le pharmacien NE peut JAMAIS amorcer de novo sans ordonnance du prescripteur ! Traiter d’abord bipolarité/psychose sévère ou TUS aigu.",
+        "en": "Stimulants (methylphenidate, lisdexamfetamine, mixed amphetamine salts, dextroamphetamine) are federal CDSA Schedule I: pharmacists may NEVER initiate de novo without a practitioner prescription! Stabilize severe bipolar/psychosis or acute SUD first."
+      },
+      "citationRef": "hc-cdsa"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "adhd-canadian-stimulants",
+      "drugClass": {
+        "fr": "Stimulants longue action — Profils PK canadiens",
+        "en": "Long-acting stimulants — Canadian PK profiles"
+      },
+      "medicationInn": "methylphenidate / lisdexamfetamine / mixed-amphetamine-salts / dextroamphetamine",
+      "brandExamplesCanada": [
+        "Biphentin",
+        "Foquest",
+        "Concerta",
+        "Vyvanse",
+        "Adderall XR",
+        "Dexedrine"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "MPH : Biphentin (40/60, ~10–12 h, Canada), Foquest (20/80, ~16 h, Canada), Concerta (22/78 OROS, ~10–12 h — noter bioéquivalence génériques non-OROS !). Amphétamines : Vyvanse (~12–14 h ; aussi hyperphagie boulimique 50–70 mg !), Adderall XR (SEULEMENT XR au Canada, PAS d’IR américain !), Dexedrine.",
+        "en": "MPH: Biphentin (40/60, ~10–12 h, Canada), Foquest (20/80, ~16 h, Canada), Concerta (22/78 OROS, ~10–12 h — flag non-OROS generic variance!). Amphetamines: Vyvanse (~12–14 h; also BED 50–70 mg!), Adderall XR (XR ONLY in Canada, NO US IR!), Dexedrine."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Selon réponse fonctionnelle, effets indésirables et suivi chronique (chronic-tdah).",
+        "en": "Per functional response, tolerability, and chronic-tdah monitoring."
+      },
+      "titrationGuidance": {
+        "fr": "Référence complète aux opérations PL 67 dans chronic-tdah.json.",
+        "en": "Full Bill 67 operational workflow lives in chronic-tdah.json."
+      },
+      "renalAdjustment": {
+        "fr": "Lisdexamfétamine max 50 mg si DFGe 15–29 mL/min/1,73 m² ; 30 mg si dialyse.",
+        "en": "Lisdexamfetamine max 50 mg if eGFR 15–29 mL/min/1.73 m²; 30 mg dialysis."
+      },
+      "hepaticAdjustment": {
+        "fr": "Prudence en maladie hépatique sévère.",
+        "en": "Caution in severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "IMAO (sevrage 14 j !), cardiopathie structurelle/arythmie sévère, HTA sévère, glaucome angle fermé, psychose active.",
+        "en": "MAOIs (14-d washout!), structural heart disease/serious arrhythmia, severe HTN, narrow-angle glaucoma, active psychosis."
+      },
+      "adverseEffects": {
+        "fr": "Insomnie, baisse d’appétit/poids, rebond, tics, irritabilité, hausse PA/FC, détournement.",
+        "en": "Insomnia, decreased appetite/weight, rebound, tics, irritability, BP/HR rise, diversion."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Dexméthylphénidate (Focalin) et viloxazine (Qelbree) NON commercialisés au Canada.",
+        "en": "Dexmethylphenidate (Focalin) and viloxazine (Qelbree) NOT marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Mort subite cardiaque < 40 ans en famille ou syncope à l’effort -> cardiologie AVANT de débuter.",
+        "en": "Family SCD < 40 y or exertional syncope -> cardiology BEFORE starting."
+      },
+      "citationRef": "caddra"
+    },
+    {
+      "id": "adhd-non-stimulants",
+      "drugClass": {
+        "fr": "Non-stimulants (atomoxétine, guanfacine XR, clonidine)",
+        "en": "Non-stimulants (atomoxetine, guanfacine XR, clonidine)"
+      },
+      "medicationInn": "atomoxetine / guanfacine / clonidine",
+      "brandExamplesCanada": [
+        "Strattera",
+        "Intuniv XR",
+        "Catapres"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "Atomoxétine : délai 4–8 sem (CYP2D6 ; alerte suicidalité < 25 ans & hépatotoxicité rare). Guanfacine XR (Intuniv XR) : NE PAS écraser, éviter repas riche en gras.",
+        "en": "Atomoxetine: 4–8 wk onset (CYP2D6; < 25 y suicidality & rare hepatotoxicity). Guanfacine XR (Intuniv XR): DO NOT crush, avoid high-fat meals."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Selon poids pédiatrique/tolérance.",
+        "en": "Per pediatric weight/tolerability."
+      },
+      "titrationGuidance": {
+        "fr": "Guanfacine XR / clonidine : NE JAMAIS cesser brusquement (rebond hypertensif/tachycardie !) — diminuer <= 1 mg aux 3–7 jours.",
+        "en": "Guanfacine XR / clonidine: NEVER abruptly stop (rebound HTN/tachycardia!) — taper <= 1 mg q3–7 d."
+      },
+      "renalAdjustment": {
+        "fr": "Ajuster guanfacine si MRC sévère.",
+        "en": "Adjust guanfacine in severe CKD."
+      },
+      "hepaticAdjustment": {
+        "fr": "Réduire atomoxétine 50–75 % si Child-Pugh B/C.",
+        "en": "Reduce atomoxetine 50–75% in Child-Pugh B/C."
+      },
+      "contraindications": {
+        "fr": "Atomoxétine + IMAO (14 j) ; phéochromocytome ; glaucome angle fermé.",
+        "en": "Atomoxetine + MAOI (14 d); pheochromocytoma; narrow-angle glaucoma."
+      },
+      "adverseEffects": {
+        "fr": "Somnolence, hypotension/bradycardie (guanfacine), nausées/ictère rare (atomoxétine).",
+        "en": "Somnolence, hypotension/bradycardia (guanfacine), nausea/rare jaundice (atomoxetine)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisés au Canada.",
+        "en": "Marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Privilégier non-stimulant si TUS actif, tics sévères ou intolérance aux stimulants.",
+        "en": "Prefer non-stimulant in active SUD, severe tics, or stimulant intolerance."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "adhd-serial-safety",
+      "phase": {
+        "fr": "Suivi cardiaque, croissance et psychiatrique",
+        "en": "Cardiac, growth & psychiatric monitoring"
+      },
+      "parameters": {
+        "fr": "PA, FC, taille/poids pédiatriques (percentiles), appétit, sommeil, tics, manie/psychose, mésusage.",
+        "en": "BP, HR, pediatric height/weight (percentiles), appetite, sleep, tics, mania/psychosis, misuse."
+      },
+      "interval": {
+        "fr": "À chaque titration puis q3–6 mois.",
+        "en": "Every titration step then q3–6 mo."
+      },
+      "actionThresholds": {
+        "fr": "Douleur thoracique/syncope/psychose -> 911.",
+        "en": "Chest pain/syncope/psychosis -> 911."
+      },
+      "citationRef": "caddra"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "adhd-counseling",
+      "topic": {
+        "fr": "Mesures comportementales et crise",
+        "en": "Behavioral care & crisis lines"
+      },
+      "guidance": {
+        "fr": "Interventions comportementales 1re ligne si < 6 ans. Soutien 24/7 : 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811.",
+        "en": "Behavioral therapy first-line if < 6 y. 24/7 support: 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811."
+      },
+      "citationRef": "phac-988"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "adhd-monitoring-target",
+      "population": {
+        "fr": "Enfant >= 6 ans, adolescent et adulte TDAH",
+        "en": "Child >= 6 y, adolescent, and adult ADHD"
+      },
+      "parameter": {
+        "fr": "Fonctionnement quotidien, PA/FC et courbes de croissance",
+        "en": "Daily functioning, BP/HR, and growth percentiles"
+      },
+      "targetRange": {
+        "fr": "Amélioration fonctionnelle sans HTA/tachycardie ni infléchissement staturo-pondéral",
+        "en": "Functional gain without HTN/tachycardia or growth faltering"
+      },
+      "rationale": {
+        "fr": "Optimise le ratio bénéfice/risque CV et pédiatrique (CADDRA).",
+        "en": "Balances symptom benefit against CV and pediatric growth risks (CADDRA)."
+      },
+      "citationRef": "caddra"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "adhd-stim-maoi",
+      "category": "hemodynamic-bp-hr",
+      "direction": {
+        "fr": "HAUSSE critique (crise hypertensive -> 911)",
+        "en": "Critical INCREASE (hypertensive crisis -> 911)"
+      },
+      "interactingAgents": [
+        "methylphenidate",
+        "lisdexamfetamine",
+        "mixed-amphetamine-salts",
+        "dextroamphetamine",
+        "phenelzine",
+        "linezolid"
+      ],
+      "mechanism": {
+        "fr": "Libération catécholaminergique excessive avec blocage MAO.",
+        "en": "Excess catecholamine release with blocked MAO breakdown."
+      },
+      "clinicalManagement": {
+        "fr": "CONTRE-INDIQUÉ < 14 j après IMAO irréversible ; attention aux inhibiteurs CYP2D6 avec atomoxétine.",
+        "en": "CONTRAINDICATED < 14 d after irreversible MAOi; monitor CYP2D6 inhibitors with atomoxetine."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "adhd-titration-rule",
+      "profile": {
+        "fr": "Ajustement/prolongation encadrée (AUCUNE amorce de novo pharmacien)",
+        "en": "Guided adjustment/renewal (NO de-novo pharmacist start)"
+      },
+      "initialDose": {
+        "fr": "Rappel légal CDSA Annexe I : ordonnance prescripteur obligatoire pour toute amorce.",
+        "en": "CDSA Schedule I legal boundary: prescriber prescription mandatory for initiation."
+      },
+      "stepAdjustment": {
+        "fr": "Comparer PK canadiennes : Biphentin (40/60), Foquest (20/80), Concerta (22/78), Adderall XR (XR seulement).",
+        "en": "Compare Canadian PK: Biphentin (40/60), Foquest (20/80), Concerta (22/78), Adderall XR (XR only)."
+      },
+      "monitoringInterval": {
+        "fr": "PA/FC à chaque palier et q3–6 mois ; taille/poids pédiatrique q3–6 mois ; tics/appétit/sommeil.",
+        "en": "BP/HR at each step and q3–6 mo; pediatric height/weight q3–6 mo; tics/appetite/sleep."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Douleur thoracique/syncope à l’effort, psychose/manie -> 911 ; arrêt guanfacine XR progressif (<= 1 mg q3–7 j).",
+        "en": "Exertional chest pain/syncope, psychosis/mania -> 911; taper guanfacine XR (<= 1 mg q3–7 d)."
+      },
+      "citationRef": "caddra"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "adhd-comorbid-cdsa",
+      "population": {
+        "fr": "Comorbidités bipolaires/TUS et population pédiatrique",
+        "en": "Bipolar/SUD comorbidities and pediatric patients"
+      },
+      "recommendations": {
+        "fr": "Stabiliser d’abord bipolarité sévère/psychose/TUS aigu avant tout stimulant ; privilégier formulations LP à moindre potentiel de détournement.",
+        "en": "Stabilize severe bipolar/psychosis/acute SUD first; prefer XR formulations with lower diversion risk."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Ne jamais initier de novo un stimulant CDSA I. Crise : 911 / 988 / 1-866-APPELLE / Info-Social 811.",
+        "en": "Never initiate a CDSA I stimulant de novo. Crisis: 911 / 988 / 1-866-APPELLE / Info-Social 811."
+      },
+      "citationRef": "hc-cdsa"
+    }
+  ]
+}

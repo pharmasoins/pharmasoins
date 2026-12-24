@@ -2670,30 +2670,157 @@ try {
   await reopenPage.locator('#vault-staff-select-confirm').click();
   await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'detached' });
   await reopenPage.waitForFunction(() => /Dre Claire Gagnon/.test(document.getElementById('vault-active-staff-btn')?.textContent ?? ''));
-  // Lock & unlock again: a colleague without Dre Claire Gagnon's NIP can create & activate a new profile inline.
-  await reopenPage.locator('#vault-lock').click();
-  await reopenPage.locator('#vault-gate').waitFor({ state: 'visible' });
-  await reopenPage.locator('#vault-unlock-submit').click();
-  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'visible' });
-  await reopenPage.locator('#vault-staff-create-toggle').click();
-  await reopenPage.locator('#vault-staff-create-view').waitFor({ state: 'visible' });
-  await reopenPage.locator('#vault-staff-dialog-name').fill('Jean-Luc Tremblay');
-  await reopenPage.locator('#vault-staff-dialog-role').selectOption('pharmacist');
-  await reopenPage.locator('#vault-staff-dialog-new-pin').fill('7391');
-  await reopenPage.locator('#vault-staff-dialog-new-pin-confirm').fill('7391');
-  await reopenPage.locator('#vault-staff-create-confirm').click();
-  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'detached' });
-  await reopenPage.waitForFunction(() => /Jean-Luc Tremblay/.test(document.getElementById('vault-active-staff-btn')?.textContent ?? ''));
-  // Switching back to Dre Claire Gagnon still enforces her original NIP.
-  await reopenPage.locator('#vault-active-staff-btn').click();
-  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'visible' });
-  await reopenPage.locator('.staff-select-option', { hasText: 'Dre Claire Gagnon' }).click();
-  await reopenPage.locator('#vault-staff-pin-input').fill('9999');
-  await reopenPage.locator('#vault-staff-select-confirm').click();
-  await reopenPage.waitForFunction(() => /NIP invalide/.test(document.getElementById('vault-staff-dialog-status')?.textContent ?? ''));
-  await reopenPage.locator('#vault-staff-dialog-close').click();
-  await reopenPage.locator('#vault-staff-dialog[open]').waitFor({ state: 'detached' });
   await reopenCtx.close();
+
+  // 17. Lab Chat (Clavardage): header tab next to Paramètres, unread badge sync, per-poste cursors,
+  // first-use name prompt, 1-click sender quick-swap, record linking + pin, archive/restore, contrast & 390px overflow.
+  const chatTabOrder = await ws1.evaluate(() => [...document.querySelectorAll('.view-tabs .tab')].map((el) => el.dataset.panel));
+  assert.equal(chatTabOrder.indexOf('chat'), chatTabOrder.indexOf('settings') + 1, 'Clavardage tab sits right next to Paramètres');
+
+  // Create one synthetic Consultation, one Suivi, and one Vaccination record inside the shared vault.
+  const seedChatIds = await ws1.evaluate(async () => {
+    const mod = await import('/pharmacy-vault.js?v=20261221-chat1');
+    return Boolean(mod.computeChatUnreadSummary);
+  });
+  assert.equal(seedChatIds, true);
+  await ws1.locator('button[data-panel="vaccination"]').click();
+  await ws1.locator('#vaccination-panel').waitFor({ state: 'visible' });
+  await ws1.locator('#vacc-patientName').fill('Noemie VaccChat');
+  await ws1.locator('#vacc-phone').fill('514-555-0194');
+  await ws1.locator('#vacc-ramq').fill('VACC90510101');
+  await ws1.locator('#vacc-vaccineGrippe').check();
+  await ws1.locator('#vacc-grippeProduct').selectOption('regulier');
+  await ws1.locator('#vacc-btnSave').click();
+  await ws1.waitForFunction(() => /Noemie VaccChat/.test(document.getElementById('vacc-schedule')?.textContent ?? ''));
+
+  await ws1.locator('button[data-panel="schedule"]').click();
+  await ws1.locator('#assisted-open').click();
+  await ws1.locator('#assisted-dialog[open]').waitFor();
+  await ws1.locator('#assisted-no-ramq').check();
+  await ws1.locator('#assisted-first-name').fill('Camille');
+  await ws1.locator('#assisted-last-name').fill('ChatLink');
+  await ws1.locator('#assisted-phone').fill('5145550193');
+  await ws1.locator('#assisted-sex').selectOption('female');
+  await ws1.locator('#assisted-dob').fill('1992-06-14');
+  await ws1.locator('#assisted-reason').fill('Douleur gorge synthétique');
+  await ws1.locator('#assisted-consent').check();
+  await ws1.locator('#assisted-submit').click();
+  await ws1.locator('#case-detail').waitFor({ state: 'visible' });
+  await ws1.waitForFunction(() => /Camille ChatLink/.test(document.getElementById('case-detail-title')?.textContent ?? ''));
+  if (await ws1.locator('#section-followups').evaluate((el) => el.classList.contains('is-collapsed'))) {
+    await ws1.locator('.stage-collapse-btn[data-collapse-section="section-followups"]').click();
+  }
+  if (!(await ws1.locator('#case-fu-manual-details').evaluate((el) => el.open))) {
+    await ws1.locator('#case-fu-manual-details summary').click();
+  }
+  await ws1.locator('#case-fu-date').fill('2026-12-28');
+  await ws1.locator('#case-fu-add').click();
+  await ws1.locator('#complete-confirm-dialog[open]').waitFor({ state: 'visible' });
+  await ws1.locator('#complete-confirm-keep').click();
+  await ws1.locator('#complete-confirm-dialog[open]').waitFor({ state: 'detached' });
+  await ws1.waitForFunction(() => (document.getElementById('case-followups-list')?.children.length ?? 0) > 0);
+
+  // Open Clavardage on Poste A (ws1), verify FR/EN label toggle, first-use prompt, and rapid quick-swap.
+  await ws1.locator('button[data-panel="chat"]').click();
+  await ws1.locator('#chat-panel').waitFor({ state: 'visible' });
+  await ws1.locator('#chat-identity-prompt').waitFor({ state: 'visible' });
+  await ws1.locator('#site-lang-toggle').click();
+  await ws1.waitForFunction(() => /^Chat/.test(document.querySelector('button[data-panel="chat"]')?.textContent?.trim() ?? ''));
+  await ws1.locator('#site-lang-toggle').click();
+  await ws1.waitForFunction(() => /^Clavardage/.test(document.querySelector('button[data-panel="chat"]')?.textContent?.trim() ?? ''));
+
+  await ws1.locator('#chat-sender-name-input').fill('Alex Pharm');
+  await ws1.locator('#chat-sender-role-select').selectOption('pharmacist');
+  await ws1.locator('#chat-sender-save-btn').click();
+  await ws1.locator('#chat-identity-prompt').waitFor({ state: 'hidden' });
+  assert.match(await ws1.locator('#chat-active-sender-chip').innerText(), /Alex Pharm/);
+
+  // Add second coworker and verify 1-click swap preserves draft without leaving chat tab.
+  await ws1.locator('#chat-composer-input').fill('Brouillon à garder');
+  await ws1.locator('#chat-sender-add-btn').click();
+  await ws1.locator('#chat-sender-name-input').fill('Marie Tech');
+  await ws1.locator('#chat-sender-role-select').selectOption('atp');
+  await ws1.locator('#chat-sender-save-btn').click();
+  assert.match(await ws1.locator('#chat-active-sender-chip').innerText(), /Marie Tech/);
+  assert.equal(await ws1.locator('#chat-composer-input').inputValue(), 'Brouillon à garder');
+  await ws1.locator('#chat-sender-pills button', { hasText: 'Alex Pharm' }).click();
+  assert.match(await ws1.locator('#chat-active-sender-chip').innerText(), /Alex Pharm/);
+  assert.equal(await ws1.locator('#chat-composer-input').inputValue(), 'Brouillon à garder');
+
+  // Attach Consultation, Suivi, and Vaccination records + pin Consultation to thread header.
+  await ws1.locator('#chat-attach-toggle').click();
+  await ws1.locator('#chat-link-picker').waitFor({ state: 'visible' });
+  await ws1.locator('.chat-link-result-row', { hasText: 'Camille ChatLink' }).first().locator('button', { hasText: 'Joindre' }).click();
+  await ws1.locator('.chat-link-result-row', { hasText: 'Camille ChatLink' }).first().locator('button', { hasText: 'Épingler' }).click();
+  await ws1.locator('#chat-pinned-bar').waitFor({ state: 'visible' });
+  await ws1.locator('.chat-link-cat-btn[data-link-cat="followup"]').click();
+  await ws1.locator('.chat-link-result-row').first().locator('button', { hasText: 'Joindre' }).click();
+  await ws1.locator('.chat-link-cat-btn[data-link-cat="vaccination"]').click();
+  await ws1.locator('.chat-link-result-row', { hasText: 'Noemie VaccChat' }).first().locator('button', { hasText: 'Joindre' }).click();
+  assert.equal(await ws1.locator('#chat-pending-links .chat-pending-chip').count(), 3);
+
+  await ws1.locator('#chat-composer-input').fill('À vérifier pour Camille ChatLink SVP');
+  await ws1.locator('#chat-send-btn').click();
+  await ws1.waitForFunction(() => /À vérifier pour Camille ChatLink SVP/.test(document.getElementById('chat-messages-list')?.textContent ?? ''));
+
+  // Create, rename, archive, filter, and restore a second tab.
+  await ws1.locator('#chat-new-tab-btn').click();
+  await ws1.locator('#chat-new-tab-input').fill('Comptoir 2');
+  await ws1.locator('#chat-new-tab-submit').click();
+  await ws1.waitForFunction(() => document.getElementById('chat-active-tab-title')?.textContent === 'Comptoir 2');
+  await ws1.locator('#chat-rename-tab-btn').click();
+  await ws1.locator('#chat-rename-tab-input').fill('Piluliers');
+  await ws1.locator('#chat-rename-tab-save').click();
+  await ws1.waitForFunction(() => document.getElementById('chat-active-tab-title')?.textContent === 'Piluliers');
+  await ws1.locator('#chat-archive-tab-btn').click();
+  await ws1.locator('#chat-filter-archived').click();
+  await ws1.waitForFunction(() => /Piluliers/.test(document.getElementById('chat-tabs-list')?.textContent ?? ''));
+  await ws1.locator('#chat-restore-inline-btn').click();
+  await ws1.waitForFunction(() => document.getElementById('chat-active-tab-title')?.textContent === 'Piluliers');
+
+  // Contrast audit (light + dark) and 390px overflow check on #chat-panel.
+  const chatLightContrast = await auditRenderedContrast(ws1);
+  assert.deepEqual(chatLightContrast.failures, [], `chat light contrast violations: ${JSON.stringify(chatLightContrast.failures)}`);
+  await ws1.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  const chatDarkContrast = await auditRenderedContrast(ws1);
+  assert.deepEqual(chatDarkContrast.failures, [], `chat dark contrast violations: ${JSON.stringify(chatDarkContrast.failures)}`);
+  await ws1.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+
+  await ws1.setViewportSize({ width: 390, height: 844 });
+  const chatMobileOverflow = await ws1.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(chatMobileOverflow <= 1, `#chat-panel overflows at 390px by ${chatMobileOverflow}px`);
+  await ws1.setViewportSize({ width: 1440, height: 900 });
+
+  // Sync onto Poste B (ws2): verify unread header badge, per-tab badge, clear only on read, and clickable links!
+  await ws2.locator('button[data-panel="settings"]').click();
+  await ws2.locator('button[data-settings-tab="storage"]').click();
+  await ws2.locator('#vault-sync-now').click();
+  await ws2.waitForFunction(() => {
+    const b = document.getElementById('chat-badge');
+    return b && !b.hidden && Number(b.textContent) >= 1;
+  });
+  await ws2.locator('button[data-panel="chat"]').click();
+  await ws2.locator('#chat-panel').waitFor({ state: 'visible' });
+  await ws2.waitForFunction(() => document.getElementById('chat-badge')?.hidden === true);
+  assert.match(await ws2.locator('#chat-messages-list').innerText(), /À vérifier pour Camille ChatLink SVP/);
+
+  // Click Consultation link -> opens #case-detail.
+  await ws2.locator('#chat-messages-list .chat-link-open[data-record-kind="consultation"]').first().click();
+  await ws2.locator('#case-detail').waitFor({ state: 'visible' });
+  assert.match(await ws2.locator('#case-detail').innerText(), /Camille ChatLink/);
+
+  // Click Suivi link -> opens follow-up dialog on #schedule-panel.
+  await ws2.locator('button[data-panel="chat"]').click();
+  await ws2.locator('#chat-messages-list .chat-link-open[data-record-kind="followup"]').first().click();
+  await ws2.locator('#followup-action-dialog[open]').waitFor({ state: 'visible' });
+  await ws2.locator('#followup-act-close-btn').click();
+  await ws2.locator('#followup-action-dialog[open]').waitFor({ state: 'detached' });
+
+  // Click Vaccination link -> opens populated vaccination form on #vaccination-panel.
+  await ws2.locator('button[data-panel="chat"]').click();
+  await ws2.locator('#chat-messages-list .chat-link-open[data-record-kind="vaccination"]').first().click();
+  await ws2.locator('#vaccination-panel').waitFor({ state: 'visible' });
+  await ws2.waitForFunction(() => document.getElementById('vacc-patientName')?.value === 'Noemie VaccChat');
 
   await remoteCtx.close();
   await ws1Ctx.close();

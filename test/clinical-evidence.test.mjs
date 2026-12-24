@@ -479,3 +479,120 @@ test('travel synonym expansion prevents cross-domain pollution across yellow fev
   assert.ok(tdAzith.expandedTerms.includes('loperamide'));
   assert.ok(tdAzith.expandedTerms.includes('rifaximine'));
 });
+
+test('phytosterols-cardiosmile-dyslipidemia pack validates cleanly and phytosterol synonyms do not pollute statin queries', () => {
+  const packPath = path.join(ROOT, 'protocols', 'clinical-evidence', 'phytosterols-cardiosmile-dyslipidemia.json');
+  const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
+  assert.deepEqual(validateClinicalEvidencePack(pack), { ok: true, errors: [] });
+  assert.equal(pack.items.length, 6);
+  for (const item of pack.items) {
+    assert.ok((item.relatedProtocolIds || []).includes('chronic-dyslipidemie'), `Expected chronic-dyslipidemie link on ${item.id}`);
+  }
+
+  const counselingItem = pack.items.find((item) => item.id === 'cardiosmile-npn-80118222-clinical-counseling-and-interactions');
+  assert.ok(counselingItem);
+  assert.match(counselingItem.summary.en, /NPN 80118222/);
+  assert.match(counselingItem.summary.en, /75% beta-sitosterol/);
+  assert.match(counselingItem.summary.en, /7\.5% campesterol/);
+  assert.match(counselingItem.summary.en, /0\.6% stigmasterol/);
+  assert.match(counselingItem.summary.en, /sitosterolemia/i);
+  assert.match(counselingItem.summary.en, /adults >= 18 years only/i);
+  assert.equal((counselingItem.relatedBillingActIds || []).includes('ajustement-therapie'), false);
+  assert.equal(JSON.stringify(pack).includes('cardiosmile.ca'), false);
+  assert.equal(JSON.stringify(pack).includes('cardiosmile-ref'), false);
+
+  const ccsItem = pack.items.find((item) => item.id === 'phytosterols-ccs-2021-dyslipidemia-guidelines');
+  assert.match(ccsItem.summary.en, /NOT a standalone phytosterol supplement/i);
+
+  const palmeiroItem = pack.items.find((item) => item.id === 'cardiosmile-palmeiro-silva-2020-metabolic-syndrome-rct');
+  assert.match(palmeiroItem.summary.en, /LDL-P/i);
+  assert.match(palmeiroItem.summary.en, /not uniform/i);
+
+  const shaghaghiItem = pack.items.find((item) => item.id === 'cardiosmile-shaghaghi-2014-crossover-rct');
+  assert.ok(shaghaghiItem);
+  assert.match(shaghaghiItem.summary.en, /NOT statistically significant compared with placebo/i);
+
+  const triples = compileClinicalEvidenceToTriples(pack);
+  assert.ok(triples.length > 0);
+  const audit = auditClinicalEvidencePack(pack, {
+    fileLabel: 'phytosterols-cardiosmile-dyslipidemia.json',
+    protocolIds: new Set(['chronic-dyslipidemie']),
+    billingActIds: new Set(['prise-en-charge-chronique-initiale', 'prise-en-charge-chronique-suivi', 'ajustement-therapie', 'opinion-pharmaceutique']),
+  });
+  assert.equal(audit.ok, true);
+  assert.equal(audit.overlapMatches, 0);
+
+  const phy = expandClinicalTerms('Cardiosmile phytostérols');
+  assert.ok(phy.expandedTerms.includes('cardiosmile'));
+  assert.ok(phy.expandedTerms.includes('phytosterols'));
+  assert.ok(phy.expandedTerms.includes('dyslipidemie'));
+  assert.ok(phy.expandedTerms.includes('cholesterol'));
+  assert.ok(phy.expandedTerms.includes('ldl'));
+
+  const statin = expandClinicalTerms('atorvastatine myalgie');
+  assert.equal(statin.expandedTerms.includes('cardiosmile'), false);
+});
+
+test('diabetes-canada-cardiorenal-protection pack validates cleanly and cardiorenal synonyms expand without polluting generic queries', () => {
+  const packPath = path.join(ROOT, 'protocols', 'clinical-evidence', 'diabetes-canada-cardiorenal-protection.json');
+  const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
+  assert.deepEqual(validateClinicalEvidencePack(pack), { ok: true, errors: [] });
+  assert.equal(pack.items.length, 5);
+  for (const item of pack.items) {
+    assert.ok((item.relatedProtocolIds || []).includes('chronic-diabete-type-2'), `Expected chronic-diabete-type-2 link on ${item.id}`);
+  }
+
+  const statinItem = pack.items.find((item) => item.id === 'dc-2025-cardiorenal-statin-indications-and-targets');
+  assert.ok(statinItem);
+  assert.match(statinItem.summary.en, /MASLD/);
+  assert.match(statinItem.summary.en, /microvascular complications at any age/i);
+  assert.match(statinItem.summary.en, />= 2\.0 mmol\/L/);
+
+  const aceiItem = pack.items.find((item) => item.id === 'dc-2025-cardiorenal-acei-arb-vascular-doses-and-bp');
+  assert.ok(aceiItem);
+  assert.match(aceiItem.summary.en, /Coversyl®\) 8 mg once daily/i);
+  assert.doesNotMatch(aceiItem.summary.en, /16 mg/);
+  assert.doesNotMatch(aceiItem.summary.fr, /16 mg/);
+  assert.match(aceiItem.summary.en, /HOPE cardiovascular-protection target/i);
+
+  const glp1Item = pack.items.find((item) => item.id === 'dc-2025-cardiorenal-glp1-ra-ascvd-and-antiplatelet');
+  assert.ok(glp1Item);
+  assert.match(glp1Item.summary.en, /not authorized for type 1 diabetes|not approved/i);
+
+  const sglt2Item = pack.items.find((item) => item.id === 'dc-2025-cardiorenal-sglt2i-hf-and-sick-day-rules');
+  assert.ok(sglt2Item);
+  assert.match(sglt2Item.summary.en, /not approved by Health Canada for type 1 diabetes/i);
+  assert.match(sglt2Item.summary.en, /canagliflozin does NOT have a dedicated Canadian HF indication/i);
+  assert.match(sglt2Item.summary.fr, /canagliflozine n’a PAS d’indication IC au Canada/i);
+  assert.match(sglt2Item.summary.en, /eGFR >= 20 mL\/min\/1\.73 m²/);
+  assert.match(sglt2Item.summary.en, /sick-day/i);
+
+  const finItem = pack.items.find((item) => item.id === 'dc-2025-cardiorenal-finerenone-nsmra-diabetic-ckd');
+  assert.ok(finItem);
+  assert.match(finItem.summary.en, /10 mg/);
+  assert.match(finItem.summary.en, /20 mg/);
+  assert.match(finItem.summary.en, /eGFR/);
+  assert.match(finItem.summary.en, /K\+ > 5\.5 mmol\/L/);
+  assert.match(finItem.summary.en, /4-week up-titration/i);
+  assert.equal(pack.provenance.sourceUrls.includes('https://guidelines.diabetes.ca/'), false);
+  assert.equal(pack.provenance.sourceUrls.includes('https://www.diabetes.ca/for-professionals/full-guidelines'), true);
+
+  const triples = compileClinicalEvidenceToTriples(pack);
+  assert.ok(triples.length > 0);
+  const audit = auditClinicalEvidencePack(pack, {
+    fileLabel: 'diabetes-canada-cardiorenal-protection.json',
+    protocolIds: new Set(['chronic-diabete-type-2', 'chronic-dyslipidemie', 'chronic-hypertension-arterielle']),
+    billingActIds: new Set(['prise-en-charge-chronique-initiale', 'prise-en-charge-chronique-suivi', 'ajustement-therapie', 'opinion-pharmaceutique']),
+  });
+  assert.equal(audit.ok, true);
+  assert.equal(audit.overlapMatches, 0);
+
+  const cr = expandClinicalTerms('finerenone protection cardiorénale');
+  assert.ok(cr.expandedTerms.includes('finerenone'));
+  assert.ok(cr.expandedTerms.includes('diabete'));
+  assert.ok(cr.expandedTerms.includes('sglt2'));
+  assert.ok(cr.expandedTerms.includes('semaglutide'));
+
+  const met = expandClinicalTerms('metformine glycémie');
+  assert.equal(met.expandedTerms.includes('finerenone'), false);
+});

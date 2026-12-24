@@ -1,0 +1,599 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-insuffisance-cardiaque",
+  "title": {
+    "fr": "Insuffisance cardiaque — Ajustement et suivi thérapeutique",
+    "en": "Heart Failure — Pharmacotherapy Adjustment & Monitoring"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": ["cardiologie", "nephrologie", "maladies-chroniques"],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-22",
+  "summary": {
+    "fr": "Démarche structurée pour les adultes avec insuffisance cardiaque confirmée : écarter urgence aiguë/choc (911), NYHA IV, K+ >= 5,5 mmol/L, hausse SCr > 30 %, grossesse/allaitement et < 18 ans ; optimiser les 4 piliers ICFEr (sevrage 36 h IECA->ARNI), surveiller le poids (>= 2 kg/48 h), K+/DFGe et le bémol SADMANS. Pointeur Règle 32 (KN) sans adjudication RAMQ.",
+    "en": "Structured pathway for adults with confirmed heart failure: rule out acute decompensation/shock (911), NYHA IV, K+ >= 5.5 mmol/L, SCr rise > 30%, pregnancy/lactation, and age < 18; optimize 4-pillar HFrEF GDMT (36-h ACEi->ARNI washout), track weight (>= 2 kg/48 h), K+/eGFR, and SADMANS HF caveat. Rule 32 (KN) pointer only; no RAMQ adjudication."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Composer immédiatement le 911 en cas de dyspnée aiguë ou au repos, expectorations rosées mousseuses, orthopnée sévère, douleur thoracique, syncope, cyanose, confusion, TAS < 90 mmHg avec extrémités froides ou K+ >= 6,0 mmol/L.",
+      "en": "Call 911 immediately for acute or rest dyspnea, pink frothy sputum, severe orthopnea, chest pain, syncope, cyanosis, confusion, SBP < 90 mmHg with cold extremities, or K+ >= 6.0 mmol/L."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe d’instabilité aiguë, orienter vers Info-Santé 811 pour un triage infirmier hors des heures d’ouverture.",
+      "en": "When acute instability is absent, direct patients to Info-Santé 811 for after-hours nurse triage."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol from CCS/CHFS 2021 HF Update (PMID 33827756), STRONG-HF (PMID 36356631), PARADIGM-HF (PMID 25176015), OPQ Bill 67 guide, and NIH/NHLBI public-domain overview. No RAMQ payability claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-22"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de l’article 17 de la Loi sur la pharmacie, du PL 67 (décrets 1340-2026 et 1341-2026, en vigueur le 2026-12-09) et des normes OPQ, le pharmacien peut ajuster la pharmacothérapie IC chez un adulte stable documenté et prescrire les bilans de surveillance requis.",
+      "en": "Under Québec Pharmacy Act s. 17, Bill 67 (Decrees 1340-2026 & 1341-2026, effective 2026-12-09), and OPQ standards, pharmacists may adjust HF pharmacotherapy in stable diagnosed adults and order required monitoring labs."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-hf-lvef",
+        "label": {
+          "fr": "Diagnostic d’IC confirmé par médecin/IPS avec phénotype de FEVG documenté (ICFEr <= 40 %, ICFEfm 41–49 %, ICFEp >= 50 %) et revue DSQ.",
+          "en": "Physician/NP confirmed HF diagnosis with documented LVEF phenotype (HFrEF <= 40%, HFmrEF 41–49%, HFpEF >= 50%) and DSQ review."
+        },
+        "citationRef": "ccs-chfs-2021"
+      },
+      {
+        "id": "baseline-hf-vitals-labs",
+        "label": {
+          "fr": "Valeurs récentes de K+, créatinine/DFGe, PA, FC et poids sec disponibles ; stabilité euvolémique et faible risque de détérioration à court terme.",
+          "en": "Recent K+, SCr/eGFR, BP, HR, and dry weight reviewed; euvolemic stability with low short-term deterioration risk."
+        },
+        "citationRef": "strong-hf-2022"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "nyha-iv-or-hemodynamic-instability",
+        "label": {
+          "fr": "Classe NYHA IV, décompensation aiguë, TAS < 90 mmHg ou hypotension symptomatique, FC < 50 bpm ou bloc AV 2e/3e degré sans stimulateur.",
+          "en": "NYHA Class IV, acute decompensation, SBP < 90 mmHg or symptomatic hypotension, HR < 50 bpm, or 2nd/3rd-degree AV block without pacemaker."
+        },
+        "citationRef": "ccs-chfs-2021"
+      },
+      {
+        "id": "hyperkalemia-aki-ckd-excl",
+        "label": {
+          "fr": "K+ >= 5,5 mmol/L, IRA (hausse SCr > 30 %) ou DFGe < 20–30 mL/min/1,73 m² sans co-gestion spécialisée.",
+          "en": "K+ >= 5.5 mmol/L, AKI (SCr rise > 30%), or eGFR < 20–30 mL/min/1.73 m² without specialist co-management."
+        },
+        "citationRef": "ccs-chfs-2021"
+      },
+      {
+        "id": "pregnancy-lactation-peds-excl",
+        "label": {
+          "fr": "Grossesse, allaitement ou âge < 18 ans — prise en charge médicale ou obstétricale/pédiatrique spécialisée obligatoire.",
+          "en": "Pregnancy, lactation, or age < 18 years — specialized medical, obstetric, or pediatric management required."
+        },
+        "citationRef": "opq-pl67"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner FEVG, classe NYHA, poids sec, PA, FC, K+, DFGe, NT-proBNP si disponible, modification effectuée et plan de suivi à 1–2 semaines.",
+        "en": "Document LVEF, NYHA class, dry weight, BP, HR, K+, eGFR, NT-proBNP if available, adjustment made, and 1–2 week follow-up plan."
+      },
+      {
+        "fr": "Notifier obligatoirement le médecin traitant ou la clinique d’insuffisance cardiaque de chaque ajustement et analyse prescrite.",
+        "en": "Transmit a mandatory notice detailing every pharmacotherapy adjustment and ordered lab test to the physician or HF clinic."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pointeur documentaire Règle 32 : champ chronique KN (Insuffisance cardiaque). Vérifier l’admissibilité active directement dans le Manuel des pharmaciens RAMQ — Pharmasoins n’adjudique pas la payabilité.",
+      "en": "Rule 32 reference pointer only: chronic field KN (Heart failure). Verify active eligibility directly in the official RAMQ Pharmacists Manual — Pharmasoins does not adjudicate payability."
+    }
+  },
+  "citations": [
+    {
+      "id": "ccs-chfs-2021",
+      "authority": "CCS / CHFS",
+      "title": "CCS/CHFS Heart Failure Guidelines Update 2021 (Can J Cardiol; PMID 33827756)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33827756/",
+      "publishedDate": "2021-04-01"
+    },
+    {
+      "id": "strong-hf-2022",
+      "authority": "The Lancet / STRONG-HF",
+      "title": "STRONG-HF Rapid GDMT Up-Titration Trial (Lancet 2022; PMID 36356631)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36356631/",
+      "publishedDate": "2022-11-07"
+    },
+    {
+      "id": "paradigm-hf-2014",
+      "authority": "NEJM / PARADIGM-HF",
+      "title": "Angiotensin-neprilysin inhibition versus enalapril in HF (NEJM 2014; PMID 25176015)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25176015/",
+      "publishedDate": "2014-09-11"
+    },
+    {
+      "id": "nhlbi-hf",
+      "authority": "NIH / NHLBI",
+      "title": "Heart Failure Overview (US-Gov-Public-Domain)",
+      "url": "https://www.nhlbi.nih.gov/health/heart-failure",
+      "publishedDate": "2026-12-22"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "age_years",
+      "type": "number",
+      "unit": "years",
+      "label": { "fr": "Âge du patient (années)", "en": "Patient age (years)" }
+    },
+    {
+      "id": "acute_decompensation_or_shock",
+      "type": "boolean",
+      "label": {
+        "fr": "Dyspnée aiguë au repos, expectorations rosées, douleur thoracique, syncope, cyanose ou confusion ?",
+        "en": "Acute/rest dyspnea, pink frothy sputum, chest pain, syncope, cyanosis, or confusion?"
+      }
+    },
+    {
+      "id": "pregnant_or_lactating",
+      "type": "boolean",
+      "label": {
+        "fr": "Grossesse ou allaitement en cours ?",
+        "en": "Currently pregnant or breastfeeding?"
+      }
+    },
+    {
+      "id": "lvef_phenotype",
+      "type": "single-select",
+      "label": {
+        "fr": "Phénotype de FEVG documenté",
+        "en": "Documented LVEF phenotype"
+      },
+      "options": [
+        { "value": "hfref-le40", "label": { "fr": "ICFEr (FEVG <= 40 %)", "en": "HFrEF (LVEF <= 40%)" } },
+        { "value": "hfmref-41-49", "label": { "fr": "ICFEfm (FEVG 41–49 %)", "en": "HFmrEF (LVEF 41–49%)" } },
+        { "value": "hfpef-ge50", "label": { "fr": "ICFEp (FEVG >= 50 %)", "en": "HFpEF (LVEF >= 50%)" } },
+        { "value": "unknown", "label": { "fr": "Inconnu / non documenté", "en": "Unknown / undocumented" } }
+      ]
+    },
+    {
+      "id": "sbp_mmhg",
+      "type": "number",
+      "unit": "mmHg",
+      "label": { "fr": "Tension artérielle systolique (mmHg)", "en": "Systolic blood pressure (mmHg)" }
+    },
+    {
+      "id": "hr_bpm",
+      "type": "number",
+      "unit": "bpm",
+      "label": { "fr": "Fréquence cardiaque au repos (bpm)", "en": "Resting heart rate (bpm)" }
+    },
+    {
+      "id": "potassium_mmol_l",
+      "type": "number",
+      "unit": "mmol/L",
+      "label": { "fr": "Kaliémie récente K+ (mmol/L)", "en": "Recent serum potassium K+ (mmol/L)" }
+    },
+    {
+      "id": "egfr_ml_min",
+      "type": "number",
+      "unit": "mL/min",
+      "label": { "fr": "DFGe récent (mL/min/1,73 m²)", "en": "Recent eGFR (mL/min/1.73 m²)" }
+    },
+    {
+      "id": "weight_gain_2kg_48h",
+      "type": "boolean",
+      "label": {
+        "fr": "Gain pondéral >= 2 kg en 48 h (ou >= 2,5 kg en 1 semaine) ?",
+        "en": "Weight gain >= 2 kg in 48 h (or >= 2.5 kg in 1 week)?"
+      }
+    },
+    {
+      "id": "missing_gdmt_pillar",
+      "type": "boolean",
+      "label": {
+        "fr": "Patient stable avec pilier GDMT manquant ou sous-optimal ?",
+        "en": "Stable patient with missing or sub-target GDMT pillar?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "hf-acute-decompensation-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Décompensation aiguë / œdème pulmonaire / choc cardiogénique — appeler immédiatement le 911.",
+        "en": "Acute HF decompensation / pulmonary edema / shock — call 911 immediately."
+      },
+      "when": { "questionId": "acute_decompensation_or_shock", "equals": true },
+      "citationRef": "nhlbi-hf"
+    },
+    {
+      "code": "hf-critical-hyperkalemia-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Hyperkaliémie critique K+ >= 6,0 mmol/L — risque arythmique vital, diriger immédiatement au 911 / urgence.",
+        "en": "Critical hyperkalemia K+ >= 6.0 mmol/L — life-threatening arrhythmia risk, immediate 911 / ED transfer."
+      },
+      "when": { "questionId": "potassium_mmol_l", "gte": 6 },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "code": "hf-hyperkalemia-hold",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Hyperkaliémie K+ >= 5,5 mmol/L — suspendre/réduire ARNI/IECA/ARA/ARM et aviser le médecin le jour même.",
+        "en": "Hyperkalemia K+ >= 5.5 mmol/L — hold/reduce ARNI/ACEi/ARB/MRA and notify physician same day."
+      },
+      "when": { "questionId": "potassium_mmol_l", "gte": 5.5 },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "code": "hf-hypotension-sbp",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "TAS < 90 mmHg — ne pas intensifier ; évaluation médicale le jour même (911 si confusion/choc).",
+        "en": "SBP < 90 mmHg — do not intensify; same-day medical evaluation (911 if confusion/shock)."
+      },
+      "when": { "questionId": "sbp_mmhg", "lte": 89 },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "code": "hf-bradycardia",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "FC < 50 bpm — ne pas majorer bêta-bloquant ni ivabradine ; référer le jour même.",
+        "en": "HR < 50 bpm — do not increase beta-blocker or ivabradine; same-day referral."
+      },
+      "when": { "questionId": "hr_bpm", "lte": 49 },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "code": "hf-weight-alert",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Gain pondéral >= 2 kg en 48 h (ou >= 2,5 kg/sem) — congestion précoce, réévaluation médicale/clinique IC rapide.",
+        "en": "Weight gain >= 2 kg in 48 h (or >= 2.5 kg/wk) — early congestion, prompt HF clinic/medical review."
+      },
+      "when": { "questionId": "weight_gain_2kg_48h", "equals": true },
+      "citationRef": "nhlbi-hf"
+    },
+    {
+      "code": "hf-pediatric-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Âge < 18 ans — exclu des protocoles autonomes adultes.",
+        "en": "Age < 18 years — excluded from adult autonomous protocols."
+      },
+      "when": { "questionId": "age_years", "lte": 17 },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "hf-pregnancy-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Grossesse ou allaitement — exclure ARNI/IECA/ARA/ARM/iSGLT2 et coordonner obstétrique/cardiologie.",
+        "en": "Pregnancy or lactation — avoid ARNI/ACEi/ARB/MRA/SGLT2i and coordinate obstetrics/cardiology."
+      },
+      "when": { "questionId": "pregnant_or_lactating", "equals": true },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "hf-gdmt-readiness-score",
+      "name": {
+        "fr": "Indice de complexité de titration IC",
+        "en": "HF Titration Safety & Complexity Index"
+      },
+      "description": {
+        "fr": "Repère documentaire (non décisionnel automatisé) résumant le poids clinique, la kaliémie et le DFGe pour planifier la surveillance.",
+        "en": "Documentation-only cue (not an automated dosing engine) summarizing weight gain, potassium, and eGFR for lab scheduling."
+      },
+      "citationRef": "ccs-chfs-2021",
+      "items": [
+        {
+          "id": "hf-score-weight",
+          "questionId": "weight_gain_2kg_48h",
+          "label": { "fr": "Gain >= 2 kg/48 h (+2)", "en": "Weight gain >= 2 kg/48 h (+2)" },
+          "points": 2,
+          "when": { "questionId": "weight_gain_2kg_48h", "equals": true }
+        },
+        {
+          "id": "hf-score-k-high",
+          "questionId": "potassium_mmol_l",
+          "label": { "fr": "K+ >= 5,0 mmol/L (+1)", "en": "K+ >= 5.0 mmol/L (+1)" },
+          "points": 1,
+          "when": { "questionId": "potassium_mmol_l", "gte": 5 }
+        },
+        {
+          "id": "hf-score-egfr-low",
+          "questionId": "egfr_ml_min",
+          "label": { "fr": "DFGe <= 30 mL/min/1,73 m² (+1)", "en": "eGFR <= 30 mL/min/1.73 m² (+1)" },
+          "points": 1,
+          "when": { "questionId": "egfr_ml_min", "lte": 30 }
+        }
+      ],
+      "bands": [
+        {
+          "id": "hf-low-complexity",
+          "minScore": 0,
+          "maxScore": 0,
+          "label": { "fr": "Profil stable standard (0)", "en": "Standard stable profile (0)" },
+          "recommendation": {
+            "fr": "Titration progressive aux 2–4 semaines avec bilan K+/SCr à 1–2 semaines.",
+            "en": "Gradual titration every 2–4 weeks with K+/SCr check in 1–2 weeks."
+          }
+        },
+        {
+          "id": "hf-moderate-complexity",
+          "minScore": 1,
+          "maxScore": 2,
+          "label": { "fr": "Prudence rénale/électrolytique (1–2)", "en": "Renal/electrolyte caution (1–2)" },
+          "recommendation": {
+            "fr": "Individualiser les paliers, recontrôler K+/SCr précocement et coordonner la clinique IC.",
+            "en": "Individualize steps, recheck K+/SCr early, and coordinate with the HF clinic."
+          }
+        },
+        {
+          "id": "hf-high-complexity",
+          "minScore": 3,
+          "maxScore": 4,
+          "label": { "fr": "Alerte élevée / congestion (3–4)", "en": "High alert / congestion (3–4)" },
+          "recommendation": {
+            "fr": "Suspendre toute escalade GDMT et référer rapidement (911 si instable).",
+            "en": "Pause GDMT escalation and refer promptly (911 if unstable)."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "hf-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": { "fr": "Transfert immédiat au 911 / urgence", "en": "Immediate 911 / ED transfer" },
+      "rationale": {
+        "fr": "Décompensation aiguë, détresse respiratoire, choc ou hyperkaliémie critique K+ >= 6,0 mmol/L.",
+        "en": "Acute decompensation, respiratory distress, shock, or critical hyperkalemia K+ >= 6.0 mmol/L."
+      },
+      "when": { "any": [{ "redFlagSeverity": "urgent-911" }] },
+      "citationRef": "nhlbi-hf"
+    },
+    {
+      "id": "hf-refer-same-day",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Référence médicale / clinique IC le jour même", "en": "Same-day physician / HF clinic referral" },
+      "rationale": {
+        "fr": "K+ >= 5,5 mmol/L, TAS < 90, FC < 50, gain pondéral >= 2 kg/48 h, grossesse/allaitement ou âge < 18 ans.",
+        "en": "K+ >= 5.5 mmol/L, SBP < 90, HR < 50, weight gain >= 2 kg/48 h, pregnancy/lactation, or age < 18."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-same-day" }] },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-missing-lvef",
+      "priority": 30,
+      "outcome": "test-then-treat",
+      "label": { "fr": "Documenter la FEVG avant d’ajuster les piliers", "en": "Document LVEF phenotype before adjusting pillars" },
+      "rationale": {
+        "fr": "Le choix entre quadrithérapie ICFEr et iSGLT2 seul (ICFEp) exige la FEVG échocardiographique.",
+        "en": "Selecting 4-pillar HFrEF therapy versus HFpEF SGLT2i requires documented echocardiographic LVEF."
+      },
+      "when": { "all": [{ "questionId": "lvef_phenotype", "equals": "unknown" }] },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-adjust-gdmt-hfref",
+      "priority": 50,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Optimiser les 4 piliers GDMT (ICFEr stable)", "en": "Optimize 4-pillar GDMT (stable HFrEF)" },
+      "rationale": {
+        "fr": "ICFEr euvolémique avec DFGe >= 20, K+ < 5,5, TAS >= 90 et FC >= 50 : titrer/ajouter ARNI (36 h post-IECA), BB, ARM ou iSGLT2.",
+        "en": "Euvolemic HFrEF with eGFR >= 20, K+ < 5.5, SBP >= 90, and HR >= 50: titrate/add ARNI (36 h post-ACEi), BB, MRA, or SGLT2i."
+      },
+      "when": {
+        "all": [
+          { "questionId": "lvef_phenotype", "equals": "hfref-le40" },
+          { "questionId": "missing_gdmt_pillar", "equals": true },
+          { "questionId": "egfr_ml_min", "gte": 20 }
+        ]
+      },
+      "citationRef": "strong-hf-2022"
+    },
+    {
+      "id": "hf-adjust-sglt2-hfpef",
+      "priority": 60,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Optimiser l’iSGLT2 (ICFEfm / ICFEp stable)", "en": "Optimize SGLT2i (stable HFmrEF / HFpEF)" },
+      "rationale": {
+        "fr": "Dapagliflozine ou empagliflozine 10 mg OD dès DFGe >= 20 (exclure canagliflozine pour l’indication IC).",
+        "en": "Dapagliflozin or empagliflozin 10 mg OD from eGFR >= 20 (exclude canagliflozin for HF indication)."
+      },
+      "when": {
+        "all": [
+          { "questionId": "missing_gdmt_pillar", "equals": true },
+          { "questionId": "egfr_ml_min", "gte": 20 }
+        ],
+        "any": [
+          { "questionId": "lvef_phenotype", "equals": "hfmref-41-49" },
+          { "questionId": "lvef_phenotype", "equals": "hfpef-ge50" }
+        ]
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-fallback-observe",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": { "fr": "Maintenir et compléter la revue clinique avant tout ajustement", "en": "Supportive monitoring and complete clinical review before adjusting" },
+      "rationale": {
+        "fr": "Données insuffisantes ou thérapie déjà optimisée ; vérifier poids quotidien, observance, médicaments aggravants (AINS) et échéances de labos.",
+        "en": "Insufficient data or therapy already optimized; review daily weights, adherence, worsening OTCs (NSAIDs), and scheduled labs."
+      },
+      "when": { "fallback": true },
+      "citationRef": "ccs-chfs-2021"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "hf-arni-pillar",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Sacubitril-valsartan",
+      "route": "PO",
+      "regimen": {
+        "fr": "24/26 mg ou 49/51 mg BID -> cible 97/103 mg BID ; sevrage obligatoire de 36 h après IECA (aucun depuis ARA).",
+        "en": "24/26 mg or 49/51 mg BID -> target 97/103 mg BID; mandatory 36-h washout post-ACEi (none from ARB)."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "Utiliser NT-proBNP (non BNP). Surveiller K+, créatinine (hausse <= 30 % tolérée) et angio-œdème (911).",
+        "en": "Track NT-proBNP (not BNP). Monitor K+, SCr (<= 30% rise tolerated), and angioedema (911)."
+      },
+      "citationRef": "paradigm-hf-2014"
+    },
+    {
+      "id": "hf-bb-pillar",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Bisoprolol (or Carvedilol)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Bisoprolol 1,25 -> 10 mg OD ou carvédilol 3,125 -> 25 mg BID (50 mg BID si > 85 kg) ; métoprolol succinate non commercialisé au Canada.",
+        "en": "Bisoprolol 1.25 -> 10 mg OD or carvedilol 3.125 -> 25 mg BID (50 mg BID if > 85 kg); metoprolol succinate not marketed in Canada."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "Amorcer uniquement si euvolémique. Ne jamais cesser brusquement sans prescripteur.",
+        "en": "Start only when euvolemic. Never abruptly stop without prescriber."
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-mra-pillar",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Spironolactone (or Eplerenone)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Spironolactone 12,5–25 -> 50 mg OD ou éplérénone 25 -> 50 mg OD (si K+ <= 5,0 mmol/L et DFGe >= 30).",
+        "en": "Spironolactone 12.5–25 -> 50 mg OD or eplerenone 25 -> 50 mg OD (if K+ <= 5.0 mmol/L and eGFR >= 30)."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "Contrôler K+/SCr à 1–2 semaines ; éplérénone CI avec inhibiteurs puissants CYP3A4.",
+        "en": "Check K+/SCr in 1–2 weeks; eplerenone CI with strong CYP3A4 inhibitors."
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-sglt2-pillar",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Dapagliflozin (or Empagliflozin)",
+      "route": "PO",
+      "regimen": {
+        "fr": "10 mg PO DIE dès DFGe >= 20 mL/min/1,73 m² (poursuivre jusqu’à dialyse) ; exclure canagliflozine pour l’IC.",
+        "en": "10 mg PO daily from eGFR >= 20 mL/min/1.73 m² (continue to dialysis); exclude canagliflozin for HF."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "Suspendre >= 3 jours préopératoire et lors de maladie aiguë (SADMANS) ; surveiller acidocétose euglycémique.",
+        "en": "Hold >= 3 days pre-op and during acute illness (SADMANS); watch for euglycemic DKA."
+      },
+      "citationRef": "ccs-chfs-2021"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "hf-weight-diary",
+      "label": {
+        "fr": "Pesée quotidienne matinale à jeun après miction : alerter dès >= 2 kg/48 h ou >= 2,5 kg/sem ; limiter sodium et éviter AINS.",
+        "en": "Daily morning post-void weight: alert for >= 2 kg/48 h or >= 2.5 kg/wk; moderate sodium and avoid NSAIDs."
+      },
+      "citationRef": "nhlbi-hf"
+    },
+    {
+      "id": "hf-sadmans-weight-rule",
+      "label": {
+        "fr": "Bémol SADMANS : en vomissements/diarrhée, suspendre iSGLT2/SRAA/metformine mais individualiser le diurétique de l’anse selon le poids sec.",
+        "en": "SADMANS caveat: during vomiting/diarrhea, hold SGLT2i/RAASi/metformin but individualize loop diuretics by dry weight."
+      },
+      "citationRef": "ccs-chfs-2021"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "hf-panel-gdmt-1-2wk",
+      "timeframe": { "fr": "1 à 2 semaines après tout ajout ou hausse (3–5 jours après métolazone)", "en": "1 to 2 weeks after any start/increase (3–5 days after metolazone)" },
+      "criteria": {
+        "fr": "Panneau HF GDMT : K+, créatinine/DFGe, Na+ (si diurétique), PA, FC et poids sec ; ferritine/TSAT si carence suspectée.",
+        "en": "HF GDMT Panel: K+, SCr/eGFR, Na+ (if diuretic), BP, HR, and dry weight; ferritin/TSAT if iron deficiency suspected."
+      },
+      "actionIfNotImproved": {
+        "fr": "Suspendre/réduire si K+ >= 5,5 (911 si >= 6,0), hausse SCr > 30 %, TAS < 90, FC < 50 ou gain >= 2 kg/48 h.",
+        "en": "Hold/reduce if K+ >= 5.5 (911 if >= 6.0), SCr rise > 30%, SBP < 90, HR < 50, or weight gain >= 2 kg/48 h."
+      },
+      "citationRef": "strong-hf-2022"
+    },
+    {
+      "id": "hf-stable-3-6mo",
+      "timeframe": { "fr": "Aux 3 à 6 mois une fois stable", "en": "Every 3 to 6 months once stable" },
+      "criteria": {
+        "fr": "Revue d’observance, NT-proBNP au besoin, dépistage des MVL aggravants et vaccins PIQ.",
+        "en": "Adherence review, NT-proBNP as indicated, screen worsening OTCs, and PIQ immunizations."
+      },
+      "actionIfNotImproved": {
+        "fr": "Réévaluer la classe NYHA et orienter la clinique IC.",
+        "en": "Reassess NYHA class and coordinate with the HF clinic."
+      },
+      "citationRef": "ccs-chfs-2021"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "check-hf-emergency",
+      "label": { "fr": "Écarter décompensation aiguë (911), NYHA IV, K+ >= 5,5, grossesse/allaitement et < 18 ans.", "en": "Exclude acute decompensation (911), NYHA IV, K+ >= 5.5, pregnancy/lactation, and age < 18." },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "check-arni-washout",
+      "label": { "fr": "Vérifier le sevrage exact de 36 h entre dernier IECA et ARNI.", "en": "Confirm full 36-h washout between last ACEi and ARNI." },
+      "citationRef": "paradigm-hf-2014"
+    },
+    {
+      "id": "check-hf-labs",
+      "label": { "fr": "Prescrire K+/SCr/DFGe à 1–2 semaines et remettre le plan pondéral (>= 2 kg/48 h).", "en": "Schedule 1–2 week K+/SCr/eGFR labs and provide >= 2 kg/48 h weight action plan." },
+      "citationRef": "strong-hf-2022"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "record-hf-chart",
+      "label": { "fr": "Consigner FEVG, poids sec, PA, FC, K+/DFGe et suivi au dossier local chiffré.", "en": "Record LVEF, dry weight, BP, HR, K+/eGFR, and follow-up in local encrypted chart." }
+    },
+    {
+      "id": "send-hf-clinic-notice",
+      "label": { "fr": "Transmettre l’avis d’ajustement (pointeur Règle 32 KN) au médecin ou à la clinique IC.", "en": "Send adjustment notice (Rule 32 KN pointer) to physician or HF clinic." }
+    }
+  ]
+}

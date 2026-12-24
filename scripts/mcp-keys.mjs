@@ -13,7 +13,17 @@ import { createAuthStore, VALID_ROLES } from '../mcp-auth-store.mjs';
 import { createSubmissionsStore } from '../mcp-submissions.mjs';
 
 const DEFAULT_MCP_BASE = 'https://pharmasoins.ca';
-const DEFAULT_REMOTE_DIR = process.env.PHARMASOINS_MCP_REMOTE_DIR || '/root/aipharmagent-cg';
+const DEFAULT_ORACLE_REMOTE_DIR = '/root/pharmasoins-cg';
+const LEGACY_MINICLAW_REMOTE_DIR = '/root/aipharmagent-cg';
+
+export function resolveRemoteDir(sshHost, flags = {}, env = process.env) {
+  if (flags['remote-dir']) return String(flags['remote-dir']);
+  if (env.PHARMASOINS_MCP_REMOTE_DIR) return String(env.PHARMASOINS_MCP_REMOTE_DIR);
+  if (String(sshHost || '').trim().toLowerCase() === 'miniclaw') {
+    return LEGACY_MINICLAW_REMOTE_DIR;
+  }
+  return DEFAULT_ORACLE_REMOTE_DIR;
+}
 
 // ---- ANSI Styling & Formatting ----
 
@@ -345,7 +355,8 @@ ${c.cyan('Usage:')}
 ${c.cyan('Global Options:')}
   --store <path>         Override auth store path (default: data/mcp-auth.json)
   --submissions <path>   Override submissions queue path (default: data/mcp-submissions.json)
-  --ssh <host>           Execute remotely on VPS via SSH (e.g. --ssh miniclaw)
+  --ssh <host>           Execute remotely on VPS via SSH (e.g. --ssh oracle)
+  --remote-dir <path>    Override remote project dir (default: /root/pharmasoins-cg; /root/aipharmagent-cg for miniclaw)
   --url <origin>         Public base URL for snippets (default: https://pharmasoins.ca)
   --json                 Output machine-readable JSON
   --no-color             Disable ANSI color output
@@ -396,7 +407,7 @@ ${c.cyan('Utilities:')}
 
 function forwardOverSsh(argv, flags) {
   const host = flags.ssh || process.env.PHARMASOINS_MCP_SSH;
-  const remoteDir = flags['remote-dir'] || DEFAULT_REMOTE_DIR;
+  const remoteDir = resolveRemoteDir(host, flags);
   let forwarded = [];
   let stdinPayload = null;
 
@@ -541,7 +552,7 @@ export async function runCli(argv, {
         store,
         subStore,
         sshHost,
-        remoteDir: flags['remote-dir'] || DEFAULT_REMOTE_DIR,
+        remoteDir: resolveRemoteDir(sshHost, flags),
         baseUrl,
         c,
         stdout,

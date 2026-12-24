@@ -1,0 +1,773 @@
+{
+  "schemaVersion": "pharmasoins-drug-interactions-v1",
+  "id": "urology-derm-eye-neuro-interactions",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Interactions urologie, anaphylaxie, ophtalmologie et neuro/gériatrie (10 paires) — Pharmasoins",
+    "en": "Urology, Anaphylaxis, Eye & Neuro/Geriatrics Drug Interactions (10 Pairs) — Pharmasoins"
+  },
+  "description": {
+    "fr": "10 paires complémentaires à haut risque Wave 2E-B (0 doublon avec les 117 existantes -> 127 total) : alpha-1/IPDE5, silodosine/CYP3A4i, mirabégron/CYP2D6/digoxine, antimuscariniques OAB/IChE, épinéphrine/bêta-bloquants, timolol ophtalmique/bêta-bloquants, lévodopa/fer-protéines, lévodopa/métoclopramide-D2, rasagiline/tramadol-DM-IMAO et IChE/bradycardisants.",
+    "en": "10 complementary Wave 2E-B high-risk pairs (0 overlap with 117 existing -> 127 total): alpha-1/PDE5i, silodosin/CYP3A4i, mirabegron/CYP2D6/digoxin, OAB antimuscarinics/ChEIs, epinephrine/beta-blockers, ophthalmic timolol/beta-blockers, levodopa/iron-protein, levodopa/metoclopramide-D2, rasagiline/tramadol-DM-MAOis, and ChEIs/rate-lowering agents."
+  },
+  "disclaimer": {
+    "fr": "Soutien documentaire uniquement — automatically curated; not human verified. Un pharmacien licencié doit vérifier les monographies canadiennes officielles avant toute décision. Urgence vitale (anaphylaxie, bronchospasme, bradycardie sévère, crise hypertensive, syncope) : 911 ; crise 24/7 : 988, 1-866-APPELLE ou Info-Social 811 (option 2) ; avis non urgent : Info-Santé 811.",
+    "en": "Documentation support only — automatically curated; not human verified. A licensed pharmacist must verify official Canadian product monographs before acting. Life-threatening emergency (anaphylaxis, bronchospasm, severe bradycardia, hypertensive crisis, syncope): 911; 24/7 crisis: 988, 1-866-APPELLE, or Info-Social 811 (option 2); non-urgent advice: Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "licence": {
+    "name": "U.S. Government Public Domain openFDA Drug Labeling",
+    "spdxOrTag": "US-Gov-Public-Domain",
+    "url": null
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Clean-room bilingual interaction catalog from single-agent openFDA labels (US-Gov-Public-Domain; levodopa-carbidopa exact 2-ingredient SPL) stored outside Git. Every <=240 char sourceQuote is verified verbatim against raw SPL files. Zero commercial/cite-only quotes; zero overlap with existing 117 pairs.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "U.S. FDA openFDA Drug Labeling (US-Gov-Public-Domain)",
+    "sourceUrls": [
+      "https://api.fda.gov/drug/label.json"
+    ]
+  },
+  "interactions": [
+    {
+      "id": "alpha-blockers-pde5i-orthostatic-hypotension",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Tamsulosine / Alfuzosine",
+        "en": "Tamsulosin / Alfuzosin"
+      },
+      "objectClass": {
+        "fr": "Alpha-1 bloqueur",
+        "en": "Alpha-1 blocker"
+      },
+      "precipitantDrug": {
+        "fr": "Sildénafil / Tadalafil",
+        "en": "Sildenafil / Tadalafil"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur PDE5",
+        "en": "PDE5 inhibitor"
+      },
+      "objectAliases": [
+        "tamsulosin",
+        "alfuzosin",
+        "flomax"
+      ],
+      "precipitantAliases": [
+        "sildenafil",
+        "tadalafil",
+        "viagra",
+        "cialis"
+      ],
+      "mechanism": {
+        "fr": "Vasodilatation alpha-1 et PDE5 additive.",
+        "en": "Additive alpha-1 and PDE5 vasodilation."
+      },
+      "clinicalEffect": {
+        "fr": "Hypotension orthostatique symptomatique, étourdissements et syncope/chutes.",
+        "en": "Symptomatic orthostatic hypotension, dizziness, and syncope/falls."
+      },
+      "managementGuidance": {
+        "fr": "Stabiliser l’alpha-1 avant d’introduire un IPDE5 à faible dose ; espacer les prises ; 911 si syncope/traumatisme.",
+        "en": "Stabilize alpha-1 before starting low-dose PDE5i; space doses; 911 for syncope/trauma."
+      },
+      "monitoringParameters": {
+        "fr": "PA orthostatique, étourdissements.",
+        "en": "Orthostatic BP, dizziness."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier monographies canadiennes actives et le statut DPD/RAMQ ; urgence vitale : 911 ; triage non urgent : Info-Santé 811.",
+        "en": "Verify active Canadian monographs and DPD/RAMQ status; life-threatening emergency: 911; non-urgent triage: Info-Santé 811."
+      },
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "( 5.2 , 7.1 , 12.3 ) • Concomitant use of PDE5 inhibitors with tamsulosin can potentially cause symptomatic hypotension ( 5.2 , 7.3 , 12.3 ).",
+      "citations": [
+        {
+          "id": "openfda-alpha-blockers-pde5i-orthostatic-hypotension",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – tamsulosin hydrochloride (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22TAMSULOSIN%20HYDROCHLORIDE%22&limit=15",
+          "publishedDate": "2026-01-01",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "tamsulosin-silodosin-strong-cyp3a4-inhibitors",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Silodosine / Tamsulosine",
+        "en": "Silodosin / Tamsulosin"
+      },
+      "objectClass": {
+        "fr": "Alpha-1 bloqueur (substrat CYP3A4)",
+        "en": "Alpha-1 blocker (CYP3A4 substrate)"
+      },
+      "precipitantDrug": {
+        "fr": "Clarithromycine / Paxlovid / Kétoconazole oral",
+        "en": "Clarithromycin / Paxlovid / Oral ketoconazole"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur puissant CYP3A4",
+        "en": "Strong CYP3A4 inhibitor"
+      },
+      "objectAliases": [
+        "silodosin",
+        "rapaflo",
+        "tamsulosin"
+      ],
+      "precipitantAliases": [
+        "clarithromycin",
+        "paxlovid",
+        "ketoconazole",
+        "itraconazole"
+      ],
+      "mechanism": {
+        "fr": "Inhibition puissante CYP3A4/P-gp augmentant fortement l’exposition systémique.",
+        "en": "Strong CYP3A4/P-gp inhibition sharply boosting systemic exposure."
+      },
+      "clinicalEffect": {
+        "fr": "Hypotension sévère, syncope et chutes (silodosine CI !).",
+        "en": "Severe hypotension, syncope, and falls (silodosin CI!)."
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDICATION silodosine + CYP3A4i puissants ; éviter ou réduire/suspendre temporairement tamsulosine selon contexte.",
+        "en": "CONTRAINDICATED silodosin + strong CYP3A4i; avoid or hold/adjust tamsulosin per clinical context."
+      },
+      "monitoringParameters": {
+        "fr": "PA orthostatique, chutes.",
+        "en": "Orthostatic BP, falls."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier monographies canadiennes actives et le statut DPD/RAMQ ; urgence vitale : 911 ; triage non urgent : Info-Santé 811.",
+        "en": "Verify active Canadian monographs and DPD/RAMQ status; life-threatening emergency: 911; non-urgent triage: Info-Santé 811."
+      },
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Concomitant use of ketoconazole or other strong CYP3A4 inhibitors (e.g., itraconazole, clarithromycin, ritonavir) is therefore contraindicated [see DRUG INTERACTIONS ( 7.1 )].",
+      "citations": [
+        {
+          "id": "openfda-tamsulosin-silodosin-strong-cyp3a4-inhibitors",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Silodosin (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22SILODOSIN%22&limit=15",
+          "publishedDate": "2025-10-07",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "mirabegron-cyp2d6-substrates-digoxin",
+      "cluster": "cyp-retail-pairs",
+      "interactionType": "drug-drug",
+      "severity": "moderate",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Mirabégron",
+        "en": "Mirabegron"
+      },
+      "objectClass": {
+        "fr": "Agoniste bêta-3 (inhibiteur CYP2D6)",
+        "en": "Beta-3 agonist (CYP2D6 inhibitor)"
+      },
+      "precipitantDrug": {
+        "fr": "Métoprolol / Désipramine / Digoxine",
+        "en": "Metoprolol / Desipramine / Digoxin"
+      },
+      "precipitantClass": {
+        "fr": "Substrats CYP2D6 / digoxine",
+        "en": "CYP2D6 substrates / digoxin"
+      },
+      "objectAliases": [
+        "mirabegron",
+        "myrbetriq"
+      ],
+      "precipitantAliases": [
+        "metoprolol",
+        "desipramine",
+        "flecainide",
+        "digoxin"
+      ],
+      "mechanism": {
+        "fr": "Inhibition modérée de CYP2D6 et hausse de la biodisponibilité de la digoxine (~+27 %).",
+        "en": "Moderate CYP2D6 inhibition and increased digoxin exposure (~+27%)."
+      },
+      "clinicalEffect": {
+        "fr": "Bradycardie, toxicité digoxine ou toxicité anticholinergique/arythmique (désipramine/flécaïnide).",
+        "en": "Bradycardia, digoxin toxicity, or desipramine/flecainide toxicity."
+      },
+      "managementGuidance": {
+        "fr": "Débuter digoxine à dose plus faible et suivre digoxine_tdm ; surveiller FC/PA avec métoprolol.",
+        "en": "Start digoxin lower and monitor digoxin_tdm; monitor HR/BP with metoprolol."
+      },
+      "monitoringParameters": {
+        "fr": "digoxine_tdm, FC, PA.",
+        "en": "digoxin_tdm, HR, BP."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier monographies canadiennes actives et le statut DPD/RAMQ ; urgence vitale : 911 ; triage non urgent : Info-Santé 811.",
+        "en": "Verify active Canadian monographs and DPD/RAMQ status; life-threatening emergency: 911; non-urgent triage: Info-Santé 811."
+      },
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedLabIntervalCodes": [
+        "digoxine_tdm"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "( 7.2 , 12.3 ) 7.1 Drugs Metabolized by CYP2D6 Since mirabegron is a moderate CYP2D6 inhibitor, the systemic exposure of drugs metabolized by CYP2D6 enzyme is increased when coadministered with mirabegron.",
+      "citations": [
+        {
+          "id": "openfda-mirabegron-cyp2d6-substrates-digoxin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Myrbetriq (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22MYRBETRIQ%22&limit=10",
+          "publishedDate": "2024-08-01",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "anticholinergic-oab-cholinesterase-inhibitors",
+      "cluster": "narrow-therapeutic-index",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Oxybutynine / Toltérodine / Solifénacine",
+        "en": "Oxybutynin / Tolterodine / Solifenacin"
+      },
+      "objectClass": {
+        "fr": "Antimuscarinique OAB (ACB élevé)",
+        "en": "OAB antimuscarinic (high ACB)"
+      },
+      "precipitantDrug": {
+        "fr": "Donépézil / Rivastigmine / Galantamine",
+        "en": "Donepezil / Rivastigmine / Galantamine"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur de la cholinestérase (IChE)",
+        "en": "Cholinesterase inhibitor (ChEI)"
+      },
+      "objectAliases": [
+        "oxybutynin",
+        "tolterodine",
+        "solifenacin",
+        "ditropan"
+      ],
+      "precipitantAliases": [
+        "donepezil",
+        "rivastigmine",
+        "galantamine",
+        "aricept"
+      ],
+      "mechanism": {
+        "fr": "Antagonisme pharmacodynamique muscarinique central direct.",
+        "en": "Direct central muscarinic pharmacodynamic antagonism."
+      },
+      "clinicalEffect": {
+        "fr": "Perte d’efficacité cognitive, délirium, confusion et déclin accéléré (Coupland 2019).",
+        "en": "Loss of cognitive efficacy, delirium, confusion, and accelerated decline (Coupland 2019)."
+      },
+      "managementGuidance": {
+        "fr": "Éviter l’oxybutynine (et limiter solifénacine/toltérodine) ; substituer par mirabégron (zéro ACB) avec réévaluation PA.",
+        "en": "Avoid oxybutynin (and minimize solifenacin/tolterodine); switch to mirabegron (zero ACB) with BP monitoring."
+      },
+      "monitoringParameters": {
+        "fr": "Cognition, confusion, PA.",
+        "en": "Cognition, confusion, BP."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier monographies canadiennes actives et le statut DPD/RAMQ ; urgence vitale : 911 ; triage non urgent : Info-Santé 811.",
+        "en": "Verify active Canadian monographs and DPD/RAMQ status; life-threatening emergency: 911; non-urgent triage: Info-Santé 811."
+      },
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Because of their mechanism of action, cholinesterase inhibitors have the potential to interfere with the activity of anticholinergic medications.",
+      "citations": [
+        {
+          "id": "openfda-anticholinergic-oab-cholinesterase-inhibitors",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Aricept (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22ARICEPT%22&limit=10",
+          "publishedDate": "2021-12-30",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "epinephrine-nonselective-beta-blockers",
+      "cluster": "serotonergic-and-qt",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Épinéphrine (EpiPen / Neffy)",
+        "en": "Epinephrine (EpiPen / Neffy)"
+      },
+      "objectClass": {
+        "fr": "Adrénergique d’urgence",
+        "en": "Emergency adrenergic"
+      },
+      "precipitantDrug": {
+        "fr": "Bêta-bloquants non sélectifs (propranolol, nadolol, timolol)",
+        "en": "Non-selective beta-blockers (propranolol, nadolol, timolol)"
+      },
+      "precipitantClass": {
+        "fr": "Bêta-bloquant non sélectif",
+        "en": "Non-selective beta-blocker"
+      },
+      "objectAliases": [
+        "epinephrine",
+        "epipen",
+        "neffy"
+      ],
+      "precipitantAliases": [
+        "propranolol",
+        "nadolol",
+        "timolol",
+        "beta-blocker"
+      ],
+      "mechanism": {
+        "fr": "Blocage bêta-adrénergique atténuant la bronchodilatation et l’inotropisme avec effet alpha non opposé.",
+        "en": "Beta-blockade blunting bronchodilation and inotropy with unopposed alpha-vasoconstriction."
+      },
+      "clinicalEffect": {
+        "fr": "Anaphylaxie réfractaire, bradycardie paradoxale et poussée hypertensive sévère (911 !).",
+        "en": "Refractory anaphylaxis, paradoxical bradycardia, and severe hypertension (911!)."
+      },
+      "managementGuidance": {
+        "fr": "NE JAMAIS retarder l’épinéphrine -> administrer + 911 immédiat ; prévenir les secours (glucagon IV possible à l’urgence).",
+        "en": "NEVER delay epinephrine -> administer + immediate 911; alert EMS (ED IV glucagon may be required)."
+      },
+      "monitoringParameters": {
+        "fr": "Voies aériennes, PA, FC.",
+        "en": "Airway, BP, HR."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier monographies canadiennes actives et le statut DPD/RAMQ ; urgence vitale : 911 ; triage non urgent : Info-Santé 811.",
+        "en": "Verify active Canadian monographs and DPD/RAMQ status; life-threatening emergency: 911; non-urgent triage: Info-Santé 811."
+      },
+      "relatedProtocolIds": [
+        "pl41-rhinite-allergique"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Beta-Adrenergic Blockers The cardiostimulating and bronchodilating effects of epinephrine are antagonized by beta- adrenergic blocking drugs, such as propranolol.",
+      "citations": [
+        {
+          "id": "openfda-epinephrine-nonselective-beta-blockers",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – EPIPEN (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22EPIPEN%22&limit=10",
+          "publishedDate": "2023-08-29",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "timolol-ophthalmic-systemic-beta-blocker-asthma",
+      "cluster": "narrow-therapeutic-index",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Timolol ophtalmique",
+        "en": "Timolol ophthalmic"
+      },
+      "objectClass": {
+        "fr": "Bêta-bloquant ophtalmique",
+        "en": "Ophthalmic beta-blocker"
+      },
+      "precipitantDrug": {
+        "fr": "Bêta-bloquants oraux / vérapamil / diltiazem",
+        "en": "Oral beta-blockers / verapamil / diltiazem"
+      },
+      "precipitantClass": {
+        "fr": "Inhibiteur nodal / bêta-bloquant",
+        "en": "Nodal blocker / beta-blocker"
+      },
+      "objectAliases": [
+        "timolol-ophthalmic",
+        "timoptic",
+        "timolol"
+      ],
+      "precipitantAliases": [
+        "metoprolol",
+        "propranolol",
+        "verapamil",
+        "diltiazem",
+        "bisoprolol"
+      ],
+      "mechanism": {
+        "fr": "Effet chronotrope/dromotrope négatif additif via absorption nasolacrymale systémique.",
+        "en": "Additive negative chronotropic/dromotropic effect via systemic nasolacrimal absorption."
+      },
+      "clinicalEffect": {
+        "fr": "Bradycardie sévère, bloc AV, syncope et bronchospasme grave en asthme/MPOC (911 !).",
+        "en": "Severe bradycardia, AV block, syncope, and severe asthma/COPD bronchospasm (911!)."
+      },
+      "managementGuidance": {
+        "fr": "Éviter dans asthme/MPOC ; occlusion punctale obligatoire 1–2 min yeux fermés ; réviser alternative PGA/CAI.",
+        "en": "Avoid in asthma/COPD; mandatory 1–2 min punctal occlusion eyes closed; evaluate PGA/CAI alternative."
+      },
+      "monitoringParameters": {
+        "fr": "FC, PA, respiration.",
+        "en": "HR, BP, breathing."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier monographies canadiennes actives et le statut DPD/RAMQ ; urgence vitale : 911 ; triage non urgent : Info-Santé 811.",
+        "en": "Verify active Canadian monographs and DPD/RAMQ status; life-threatening emergency: 911; non-urgent triage: Info-Santé 811."
+      },
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Digitalis and calcium antagonists : The concomitant use of beta-adrenergic blocking agents with digitalis and calcium antagonists may have additive effects in prolonging atrioventricular conduction time.",
+      "citations": [
+        {
+          "id": "openfda-timolol-ophthalmic-systemic-beta-blocker-asthma",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Timoptic in Ocudose (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22TIMOPTIC%22&limit=10",
+          "publishedDate": "2026-08-06",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "levodopa-iron-high-protein-meals",
+      "cluster": "absorption-chelation",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Lévodopa (Sinemet / Prolopa)",
+        "en": "Levodopa (Sinemet / Prolopa)"
+      },
+      "objectClass": {
+        "fr": "Précurseur dopaminergique",
+        "en": "Dopamine precursor"
+      },
+      "precipitantDrug": {
+        "fr": "Fer oral / repas riches en protéines",
+        "en": "Oral iron / high-protein meals"
+      },
+      "precipitantClass": {
+        "fr": "Chélateur / acides aminés neutres",
+        "en": "Chelator / large neutral amino acids"
+      },
+      "objectAliases": [
+        "levodopa-carbidopa",
+        "levodopa-benserazide",
+        "sinemet",
+        "prolopa"
+      ],
+      "precipitantAliases": [
+        "ferrous-fumarate",
+        "iron",
+        "protein",
+        "ferrous-sulfate"
+      ],
+      "mechanism": {
+        "fr": "Chélation digestive avec le fer (-30 à -50 %) et compétition transporteur LNAA intestinal/BHE.",
+        "en": "GI chelation with oral iron (-30 to -50%) and gut/BBB LNAA transporter competition."
+      },
+      "clinicalEffect": {
+        "fr": "Épisodes off sévères, freezing, rigidité et chutes.",
+        "en": "Severe off-episodes, freezing, rigidity, and falls."
+      },
+      "managementGuidance": {
+        "fr": "Espacer du fer oral >= 2 h ; prendre lévodopa 30–60 min avant repas protéiné si fluctuations motrices.",
+        "en": "Space oral iron >= 2 h; take levodopa 30–60 min before high-protein meals if motor fluctuations."
+      },
+      "monitoringParameters": {
+        "fr": "Journal on/off, mobilité.",
+        "en": "On/off diary, mobility."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier monographies canadiennes actives et le statut DPD/RAMQ ; urgence vitale : 911 ; triage non urgent : Info-Santé 811.",
+        "en": "Verify active Canadian monographs and DPD/RAMQ status; life-threatening emergency: 911; non-urgent triage: Info-Santé 811."
+      },
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Iron salts can form chelates with levodopa and carbidopa and consequently reduce the bioavailability of carbidopa and levodopa.",
+      "citations": [
+        {
+          "id": "openfda-levodopa-iron-high-protein-meals",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – SINEMET (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22SINEMET%22&limit=10",
+          "publishedDate": "2026-08-01",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "levodopa-antipsychotics-metoclopramide-domperidone",
+      "cluster": "narrow-therapeutic-index",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Lévodopa (Parkinson)",
+        "en": "Levodopa (Parkinson’s)"
+      },
+      "objectClass": {
+        "fr": "Précurseur dopaminergique",
+        "en": "Dopamine precursor"
+      },
+      "precipitantDrug": {
+        "fr": "Métoclopramide / Halopéridol / Rispéridone",
+        "en": "Metoclopramide / Haloperidol / Risperidone"
+      },
+      "precipitantClass": {
+        "fr": "Antagoniste D2 central",
+        "en": "Central D2 antagonist"
+      },
+      "objectAliases": [
+        "levodopa-carbidopa",
+        "levodopa-benserazide",
+        "sinemet",
+        "prolopa"
+      ],
+      "precipitantAliases": [
+        "metoclopramide",
+        "haloperidol",
+        "risperidone",
+        "chlorpromazine"
+      ],
+      "mechanism": {
+        "fr": "Antagonisme direct des récepteurs D2 striataux annulant l’action de la lévodopa.",
+        "en": "Direct striatal D2 receptor antagonism opposing levodopa action."
+      },
+      "clinicalEffect": {
+        "fr": "Aggravation sévère du parkinsonisme, rigidité, dysphagie et chutes.",
+        "en": "Severe worsening of parkinsonism, rigidity, dysphagia, and falls."
+      },
+      "managementGuidance": {
+        "fr": "ÉVITER métoclopramide/FGAs/rispéridone ! Pour nausées : dompéridone (avec contrôle QT). Pour psychose : avis spécialiste (quétiapine).",
+        "en": "AVOID metoclopramide/FGAs/risperidone! Nausea: domperidone (with QT check). Psychosis: specialist review (quetiapine)."
+      },
+      "monitoringParameters": {
+        "fr": "Rigidité, chutes, QTc (dompéridone).",
+        "en": "Rigidity, falls, QTc (domperidone)."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier monographies canadiennes actives et le statut DPD/RAMQ ; urgence vitale : 911 ; triage non urgent : Info-Santé 811.",
+        "en": "Verify active Canadian monographs and DPD/RAMQ status; life-threatening emergency: 911; non-urgent triage: Info-Santé 811."
+      },
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "Dopamine D 2 receptor antagonists (e.g., phenothiazines, butyrophenones, risperidone) and isoniazid may reduce the therapeutic effects of levodopa.",
+      "citations": [
+        {
+          "id": "openfda-levodopa-antipsychotics-metoclopramide-domperidone",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – SINEMET (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22SINEMET%22&limit=10",
+          "publishedDate": "2026-08-01",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "rasagiline-meperidine-tramadol-dextromethorphan-maoi",
+      "cluster": "serotonergic-and-qt",
+      "interactionType": "drug-drug",
+      "severity": "contraindicated",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Rasagiline (Azilect)",
+        "en": "Rasagiline (Azilect)"
+      },
+      "objectClass": {
+        "fr": "IMAO-B sélectif",
+        "en": "Selective MAO-B inhibitor"
+      },
+      "precipitantDrug": {
+        "fr": "Mépéridine / Tramadol / Dextrométhorphane (DM) / IMAO",
+        "en": "Meperidine / Tramadol / Dextromethorphan (DM) / MAOi"
+      },
+      "precipitantClass": {
+        "fr": "Opioïdes / antitussif sérotoninergiques",
+        "en": "Serotonergic opioids / antitussive"
+      },
+      "objectAliases": [
+        "rasagiline",
+        "azilect"
+      ],
+      "precipitantAliases": [
+        "meperidine",
+        "tramadol",
+        "methadone",
+        "dextromethorphan"
+      ],
+      "mechanism": {
+        "fr": "Accumulation sérotoninergique et catécholaminergique centrale.",
+        "en": "Central serotonin and catecholamine excess."
+      },
+      "clinicalEffect": {
+        "fr": "Syndrome sérotoninergique, hyperpyrexie, convulsions et crise hypertensive (urgence 911 !).",
+        "en": "Serotonin syndrome, hyperpyrexia, seizures, and hypertensive crisis (911 emergency!)."
+      },
+      "managementGuidance": {
+        "fr": "CONTRE-INDICATION ABSOLUE (attendre >= 14 j après arrêt rasagiline !). Vérifier sirops toux MVL contenant DM !",
+        "en": "ABSOLUTE CONTRAINDICATION (wait >= 14 d after stopping rasagiline!). Screen OTC cough syrups for DM!"
+      },
+      "monitoringParameters": {
+        "fr": "Température, PA, état mental, clonus.",
+        "en": "Temperature, BP, mental status, clonus."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier monographies canadiennes actives et le statut DPD/RAMQ ; urgence vitale : 911 ; triage non urgent : Info-Santé 811.",
+        "en": "Verify active Canadian monographs and DPD/RAMQ status; life-threatening emergency: 911; non-urgent triage: Info-Santé 811."
+      },
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "AZILECT is contraindicated for use with meperidine, tramadol, methadone, propoxyphene, and MAO inhibitors (MAOIs), including other selective MAO-B inhibitors, because of risk of serotonin syndrome [see Warnings and Precautions ( 5.2 )] .",
+      "citations": [
+        {
+          "id": "openfda-rasagiline-meperidine-tramadol-dextromethorphan-maoi",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Azilect (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22AZILECT%22&limit=10",
+          "publishedDate": "2020-06-30",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "donepezil-rivastigmine-galantamine-bradycardia-beta-blockers",
+      "cluster": "serotonergic-and-qt",
+      "interactionType": "drug-drug",
+      "severity": "major",
+      "evidenceLevel": "established",
+      "objectDrug": {
+        "fr": "Donépézil / Rivastigmine / Galantamine",
+        "en": "Donepezil / Rivastigmine / Galantamine"
+      },
+      "objectClass": {
+        "fr": "Inhibiteurs de la cholinestérase (IChE)",
+        "en": "Cholinesterase inhibitors (ChEIs)"
+      },
+      "precipitantDrug": {
+        "fr": "Bêta-bloquants / Vérapamil / Diltiazem / Digoxine",
+        "en": "Beta-blockers / Verapamil / Diltiazem / Digoxin"
+      },
+      "precipitantClass": {
+        "fr": "Agents bradycardisants / nodaux",
+        "en": "Rate-lowering / nodal agents"
+      },
+      "objectAliases": [
+        "donepezil",
+        "rivastigmine",
+        "galantamine",
+        "aricept",
+        "exelon"
+      ],
+      "precipitantAliases": [
+        "metoprolol",
+        "bisoprolol",
+        "verapamil",
+        "diltiazem",
+        "digoxin"
+      ],
+      "mechanism": {
+        "fr": "Effet vagotonique additif sur le nœud sinusal et auriculoventriculaire.",
+        "en": "Additive vagotonic effect on SA and AV nodes."
+      },
+      "clinicalEffect": {
+        "fr": "Bradycardie sévère, bloc AV, syncope et fractures/chutes graves (911 !).",
+        "en": "Severe bradycardia, AV block, syncope, and serious falls/fractures (911!)."
+      },
+      "managementGuidance": {
+        "fr": "Vérifier FC/ECG de départ et lors des hausses de dose ; réviser nécessité des agents bradycardisants.",
+        "en": "Check baseline and titration HR/ECG; review necessity of concomitant rate-lowering agents."
+      },
+      "monitoringParameters": {
+        "fr": "FC, ECG, syncope/chutes.",
+        "en": "HR, ECG, syncope/falls."
+      },
+      "quebecContextNote": {
+        "fr": "Vérifier monographies canadiennes actives et le statut DPD/RAMQ ; urgence vitale : 911 ; triage non urgent : Info-Santé 811.",
+        "en": "Verify active Canadian monographs and DPD/RAMQ status; life-threatening emergency: 911; non-urgent triage: Info-Santé 811."
+      },
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedLabIntervalCodes": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "sourceQuote": "This effect may manifest as bradycardia or heart block in patients both with and without known underlying cardiac conduction abnormalities.",
+      "citations": [
+        {
+          "id": "openfda-donepezil-rivastigmine-galantamine-bradycardia-beta-blockers",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Aricept (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22ARICEPT%22&limit=10",
+          "publishedDate": "2021-12-30",
+          "sourceJurisdiction": "US",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    }
+  ]
+}

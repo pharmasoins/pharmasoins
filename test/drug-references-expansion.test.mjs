@@ -39,7 +39,7 @@ test('all drug reference catalogs achieve 100% real clinical protocol coverage w
   const catalogFiles = fs.readdirSync(DR_DIR)
     .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
     .sort();
-  assert.equal(catalogFiles.length, 3);
+  assert.equal(catalogFiles.length, 7);
 
   const seenIds = new Set();
   const coveredProtocols = new Set();
@@ -57,9 +57,9 @@ test('all drug reference catalogs achieve 100% real clinical protocol coverage w
     }
   }
 
-  assert.equal(entryIds.size, 124);
+  assert.equal(entryIds.size, 355);
 
-  // Assert all 55 non-template clinical protocols in protocols/conditions/*.json are covered
+  // Assert all 56 non-template clinical protocols in protocols/conditions/*.json are covered
   const condDir = path.join(ROOT, 'protocols', 'conditions');
   const realProtocols = [];
   const uncoveredProtocols = [];
@@ -69,7 +69,7 @@ test('all drug reference catalogs achieve 100% real clinical protocol coverage w
     realProtocols.push(proto.id);
     if (!coveredProtocols.has(proto.id)) uncoveredProtocols.push(proto.id);
   }
-  assert.ok(realProtocols.length >= 55);
+  assert.ok(realProtocols.length >= 59);
   assert.deepEqual(uncoveredProtocols, [], `uncovered clinical protocols: ${uncoveredProtocols.join(', ')}`);
 
   // Assert all 7 Sprint A2 TDM drugs and all 4 Canadian DOACs are present

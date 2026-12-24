@@ -1,0 +1,355 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "troubles-usage-substances",
+  "title": {
+    "fr": "Ligne directrice clinique — Troubles d’usage de substances et troubles alimentaires",
+    "en": "Clinical Practice Guideline — Substance Use Disorders & Eating-Disorder Red Flags"
+  },
+  "conditionName": {
+    "fr": "TUO, TUA, TUC, naloxone gratuite Québec et alertes troubles alimentaires",
+    "en": "OUD, AUD, CUD, Quebec Take-Home Naloxone, and eating-disorder red flags"
+  },
+  "clinicalDomains": [
+    "sante-mentale",
+    "dependances",
+    "toxicologie"
+  ],
+  "relatedProtocolIds": [
+    "pl41-cessation-tabagique"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Synthèse bilingue originale (CRISM/TUA/Québec naloxone) : buprénorphine-naloxone (SL, COWS >= 12 / microdose Bernese), méthadone (QTc, >= 3 j manqués -> RÉDUIRE dose !), naloxone gratuite >= 14 ans (enseignement-naloxone, 911, renarcotisation 30–90 min), TUA (sevrage DT -> 911, naltrexone 7–10 j sans opioïdes, acamprosate sûr cirrhose / CrCl < 30 CI, thiamine), SHC cannabis et bupropion CI ABSOLUE anorexie/boulimie !",
+    "en": "Original bilingual synthesis (CRISM/AUD/Quebec naloxone): buprenorphine-naloxone (SL, COWS >= 12 / Bernese microdosing), methadone (QTc, >= 3 missed d -> DOSE CUT!), free naloxone >= 14 y (enseignement-naloxone, 911, 30–90 min renarcotization), AUD (DTs -> 911, naltrexone 7–10 d opioid-free, acamprosate cirrhosis-safe / CrCl < 30 CI, thiamine), CHS, and bupropion ABSOLUTE CI in anorexia/bulimia!"
+  },
+  "keywords": [
+    "tuo",
+    "oud",
+    "tua",
+    "aud",
+    "suboxone",
+    "buprenorphine-naloxone",
+    "methadone",
+    "naloxone",
+    "narcan",
+    "naltrexone",
+    "acamprosate",
+    "thiamine",
+    "cows",
+    "bernese",
+    "shc",
+    "chs",
+    "bupropion",
+    "anorexie",
+    "boulimie",
+    "bed",
+    "lisdexamfetamine"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : surdose d’opioïdes (dépression respiratoire -> naloxone + 911, renarcotisation 30–90 min !), sevrage alcoolique sévère/convulsions/DT (48–96 h), SHC avec déshydratation, anorexie/boulimie instable (FC < 40–50, K+ < 3,0 mmol/L, syncope), ou crise suicidaire.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: opioid overdose (respiratory arrest -> naloxone + 911, 30–90 min renarcotization!), severe alcohol withdrawal/seizures/DTs (48–96 h), CHS with dehydration, unstable anorexia/bulimia (HR < 40–50, K+ < 3.0 mmol/L, syncope), or suicidal crisis."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de menace immédiate, orienter vers Info-Santé 811 ou Info-Social 811 (option 2).",
+      "en": "Without immediate danger, direct to Info-Santé 811 or Info-Social 811 (option 2)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from CRISM OUD/AUD clinical guidance (cite-only crism.ca), Health Canada DPD/CDSA pages (OGL-Canada-2.0), and US-Gov-Public-Domain NIDA/NIAAA/CDC overdose-prevention overviews (NIAAA Content-Signal ai-train=no honored as non-training reference only; zero samhsa.gov or laws-lois WAF bypass). Zero cite-only verbatim quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "crism",
+      "authority": "CRISM / ICRAS",
+      "title": "CRISM National Guidelines for OUD & AUD Clinical Management",
+      "url": "https://crism.ca/",
+      "publishedDate": "2018-03-05"
+    },
+    {
+      "id": "nida-opioids",
+      "authority": "NIH / NIDA",
+      "title": "Opioids — Overdose & Medications for OUD (US-Gov-Public-Domain)",
+      "url": "https://nida.nih.gov/research-topics/opioids",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "niaaa-aud",
+      "authority": "NIH / NIAAA",
+      "title": "Core Resource on Alcohol — AUD Pharmacotherapy (US-Gov-Public-Domain; ai-train=no)",
+      "url": "https://www.niaaa.nih.gov/health-professionals-communities/core-resource-on-alcohol",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "cdc-od",
+      "authority": "U.S. CDC",
+      "title": "Overdose Prevention & Naloxone (US-Gov-Public-Domain)",
+      "url": "https://www.cdc.gov/overdose-prevention/index.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "phac-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-23"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "sud-naloxone-qc",
+      "category": "harm-reduction",
+      "title": {
+        "fr": "Programme québécois gratuit de naloxone (>= 14 ans)",
+        "en": "Quebec Free Take-Home Naloxone Program (age >= 14 y)"
+      },
+      "criteria": {
+        "fr": "Gratuite et anonyme en pharmacie communautaire pour toute personne >= 14 ans utilisant des opioïdes ou susceptible d’être témoin d’une surdose (acte enseignement-naloxone). Vaporisateur intranasal 4 mg ou IM 0,4 mg/mL : TOUJOURS appeler le 911 et surveiller renarcotisation 30–90 min (répéter q2–3 min si apnée).",
+        "en": "Free and anonymous at Quebec pharmacies for anyone >= 14 y using opioids or likely to witness an overdose (act enseignement-naloxone). Intranasal 4 mg or IM 0.4 mg/mL: ALWAYS call 911 and monitor 30–90 min renarcotization (repeat q2–3 min if apnea recurs)."
+      },
+      "citationRef": "cdc-od"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "sud-oud-oat",
+      "drugClass": {
+        "fr": "Traitement par agonistes opioïdes (TAO)",
+        "en": "Opioid agonist therapy (OAT)"
+      },
+      "medicationInn": "buprenorphine-naloxone / methadone",
+      "brandExamplesCanada": [
+        "Suboxone",
+        "Methadose",
+        "Metadol-D"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Buprénorphine-naloxone : dissoudre SL (NE PAS avaler !) ; sevrage modéré COWS >= 12 ou microdose Bernese (fentanyl de rue !). Méthadone : initiation progressive supervisée.",
+        "en": "Buprenorphine-naloxone: dissolve SL (DO NOT swallow!); require moderate withdrawal COWS >= 12 or Bernese microdosing (street fentanyl!). Methadone: supervised slow start."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "ALERTE MÉTHADONE : >= 3 jours consécutifs manqués = perte de tolérance -> NE JAMAIS servir la pleine dose habituelle (réduction prescripteur obligatoire !).",
+        "en": "METHADONE RED FLAG: >= 3 consecutive missed days = tolerance loss -> NEVER dispense full usual dose (mandatory prescriber reduction!)."
+      },
+      "titrationGuidance": {
+        "fr": "ECG QTc de base et si méthadone >= 100 mg/j. Dépister BZRA/alcool/CYP3A4i.",
+        "en": "Baseline QTc ECG and at methadone >= 100 mg/d. Screen BZRA/alcohol/CYP3A4i."
+      },
+      "renalAdjustment": {
+        "fr": "Buprénorphine préférée en MRC.",
+        "en": "Buprenorphine preferred in CKD."
+      },
+      "hepaticAdjustment": {
+        "fr": "Surveiller en cirrhose (naloxone systémique accrue).",
+        "en": "Monitor in cirrhosis (higher systemic naloxone)."
+      },
+      "contraindications": {
+        "fr": "Intoxication aiguë, sevrage précipité (buprénorphine trop tôt).",
+        "en": "Acute intoxication, precipitated withdrawal (buprenorphine given too early)."
+      },
+      "adverseEffects": {
+        "fr": "Constipation, QTc/TdP (méthadone), dépression respiratoire si BZRA/alcool.",
+        "en": "Constipation, QTc/TdP (methadone), respiratory arrest with BZRA/alcohol."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Soumis aux règles fédérales LRCDAS (référence statique).",
+        "en": "Subject to federal CDSA rules (static statutory reference)."
+      },
+      "clinicalPearls": {
+        "fr": "Toujours remettre la naloxone + enseignement avec tout TAO.",
+        "en": "Always pair Take-Home Naloxone education with OAT."
+      },
+      "citationRef": "crism"
+    },
+    {
+      "id": "sud-aud-ed",
+      "drugClass": {
+        "fr": "TUA (naltrexone/acamprosate) & alertes troubles alimentaires",
+        "en": "AUD (naltrexone/acamprosate) & eating-disorder red flags"
+      },
+      "medicationInn": "naltrexone / acamprosate / bupropion / lisdexamfetamine / fluoxetine",
+      "brandExamplesCanada": [
+        "ReVia",
+        "Campral",
+        "Wellbutrin XL",
+        "Vyvanse",
+        "Prozac"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "TUA : naltrexone 50 mg OD (CI opioïdes actuels — sevrage 7–10 j !) OU acamprosate 666 mg TID (sûr en cirrhose sévère ! ; CrCl 30–50 -> 333 mg TID, CrCl < 30 CI). Thiamine systématique (encéphalopathie de Wernicke).",
+        "en": "AUD: naltrexone 50 mg OD (CI current opioids — 7–10 d opioid-free!) OR acamprosate 666 mg TID (safe in severe cirrhosis!; CrCl 30–50 -> 333 mg TID, CrCl < 30 CI). Routine thiamine (Wernicke prophylaxis)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Hyperphagie boulimique (BED) adulte : lisdexamfétamine 50–70 mg OD (PAS médicament amaigrissant). Boulimie : fluoxétine 60 mg OD.",
+        "en": "Adult BED: lisdexamfetamine 50–70 mg OD (NOT a weight-loss drug). Bulimia: fluoxetine 60 mg OD."
+      },
+      "titrationGuidance": {
+        "fr": "Ne JAMAIS conseiller l’arrêt brusque non supervisé d’alcool chez un grand buveur quotidien (DT/convulsions 48–96 h -> 911 !).",
+        "en": "NEVER advise abrupt unsupervised alcohol cessation in heavy daily drinkers (DTs/seizures 48–96 h -> 911!)."
+      },
+      "renalAdjustment": {
+        "fr": "Acamprosate CI si CrCl < 30 mL/min.",
+        "en": "Acamprosate CI if CrCl < 30 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Naltrexone éviter hépatite aiguë/insuffisance hépatique ; acamprosate sûr en cirrhose.",
+        "en": "Naltrexone avoid acute hepatitis/liver failure; acamprosate safe in cirrhosis."
+      },
+      "contraindications": {
+        "fr": "BUPROPION : CI ABSOLUE anorexie mentale ou boulimie actuelle OU passée (convulsions !). Naltrexone : opioïdes 7–10 j.",
+        "en": "BUPROPION: ABSOLUTE CI current OR past anorexia nervosa or bulimia (seizures!). Naltrexone: opioids 7–10 d."
+      },
+      "adverseEffects": {
+        "fr": "Syndrome d’hyperémèse cannabinoïde (SHC : vomissements cycliques soulagés par douches chaudes -> 911 si déshydratation). Anorexie : FC < 40–50 / K+ < 3,0 -> 911.",
+        "en": "Cannabinoid Hyperemesis Syndrome (CHS: cyclic vomiting eased by hot showers -> 911 if dehydrated). Anorexia: HR < 40–50 / K+ < 3.0 -> 911."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisés au Canada.",
+        "en": "Marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Lier CBD/THC aux DDI CYP (warfarine, clobazam, dépresseurs SNC) et pl41-cessation-tabagique.",
+        "en": "Cross-link CBD/THC CYP DDIs (warfarin, clobazam, CNS depressants) and pl41-cessation-tabagique."
+      },
+      "citationRef": "niaaa-aud"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "sud-monitoring",
+      "phase": {
+        "fr": "Suivi sécurité TAO/TUA",
+        "en": "OAT/AUD safety monitoring"
+      },
+      "parameters": {
+        "fr": "Jours consécutifs manqués (méthadone >= 3 j !), QTc, transaminases (naltrexone), CrCl (acamprosate), K+/FC (troubles alimentaires), accès naloxone.",
+        "en": "Consecutive missed days (methadone >= 3 d!), QTc, LFTs (naltrexone), CrCl (acamprosate), K+/HR (eating disorders), naloxone kit."
+      },
+      "interval": {
+        "fr": "À chaque délivrance / mensuel selon stabilité.",
+        "en": "Every dispense / monthly per stability."
+      },
+      "actionThresholds": {
+        "fr": "Surdose/DT/FC < 40–50/K+ < 3,0 -> 911.",
+        "en": "Overdose/DTs/HR < 40–50/K+ < 3.0 -> 911."
+      },
+      "citationRef": "nida-opioids"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "sud-crisis",
+      "topic": {
+        "fr": "Réduction des méfaits et crise",
+        "en": "Harm reduction & crisis lines"
+      },
+      "guidance": {
+        "fr": "Approche sans stigmatisation. Crise/overdose : 911 (+ naloxone), 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811.",
+        "en": "Non-stigmatizing care. Crisis/overdose: 911 (+ naloxone), 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811."
+      },
+      "citationRef": "phac-988"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "sud-oat-aud-target",
+      "population": {
+        "fr": "Adulte en TDO ou TUA",
+        "en": "Adult in OAT or AUD care"
+      },
+      "parameter": {
+        "fr": "Rétention sécuritaire en traitement et accès naloxone >= 14 ans",
+        "en": "Safe treatment retention and take-home naloxone >= 14 y"
+      },
+      "targetRange": {
+        "fr": "Induction sans sevrage précipité (COWS >= 12 ou Bernese) ; >= 3 j méthadone -> réduction",
+        "en": "Induction without precipitated withdrawal (COWS >= 12 or Bernese); >= 3 d methadone -> dose cut"
+      },
+      "rationale": {
+        "fr": "Prévient les surdoses fatales et réduit le retour à la consommation à risque.",
+        "en": "Prevents fatal overdose and reduces return to hazardous use."
+      },
+      "citationRef": "crism"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "sud-opioid-bzra-qt",
+      "category": "serotonergic-cns",
+      "direction": {
+        "fr": "HAUSSE critique (arrêt respiratoire / QTc Torsades)",
+        "en": "Critical INCREASE (respiratory arrest / QTc TdP)"
+      },
+      "interactingAgents": [
+        "methadone",
+        "buprenorphine-naloxone",
+        "lorazepam",
+        "clarithromycin",
+        "alcohol"
+      ],
+      "mechanism": {
+        "fr": "Synergie dépressive respiratoire + inhibition CYP3A4/2B6 et allongement QTc (méthadone).",
+        "en": "Respiratory depression synergy + CYP3A4/2B6 inhibition and QTc prolongation (methadone)."
+      },
+      "clinicalManagement": {
+        "fr": "Éviter BZRA/alcool ; ECG QTc si méthadone >= 100 mg/j ; fournir naloxone gratuite (911 obligatoire, 30–90 min renarcotisation).",
+        "en": "Avoid BZRA/alcohol; ECG QTc if methadone >= 100 mg/d; provide free naloxone (call 911, 30–90 min renarcotization)."
+      },
+      "citationRef": "nida-opioids"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "sud-methadone-missed-days",
+      "profile": {
+        "fr": "TDO — Méthadone manquée ou induction buprénorphine-naloxone",
+        "en": "OAT — Missed methadone days or buprenorphine-naloxone induction"
+      },
+      "initialDose": {
+        "fr": "Buprénorphine-naloxone SL (ne pas avaler) : COWS >= 12 ou micro-induction Bernese sous prescripteur.",
+        "en": "SL buprenorphine-naloxone (do not swallow): COWS >= 12 or prescriber-led Bernese microdosing."
+      },
+      "stepAdjustment": {
+        "fr": "Méthadone : >= 3 jours consécutifs manqués -> NE JAMAIS délivrer pleine dose (réduction prescripteur obligatoire) !",
+        "en": "Methadone: >= 3 consecutive missed days -> NEVER dispense full dose (mandatory prescriber reduction)!"
+      },
+      "monitoringInterval": {
+        "fr": "À chaque visite/dispensation : observance, sédation, ECG QTc, renouvellement naloxone.",
+        "en": "Every visit/dispense: adherence, sedation, ECG QTc, naloxone refresh."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Surdose opioïde, sevrage alcool/DTs (48–96 h) ou vomissements CHS -> 911 immédiatement.",
+        "en": "Opioid overdose, alcohol withdrawal/DTs (48–96 h), or intractable CHS -> 911 immediately."
+      },
+      "citationRef": "crism"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "sud-cirrhosis-eating-disorders",
+      "population": {
+        "fr": "Cirrhose hépatique (TUA) et troubles alimentaires",
+        "en": "Hepatic cirrhosis (AUD) and eating disorders"
+      },
+      "recommendations": {
+        "fr": "TUA : acamprosate 666 mg TID sûr en cirrhose (CI CrCl < 30) ; naltrexone CI opioïdes actuels (7–10 j) et hépatite aiguë. Boulimie/hyperphagie : fluoxétine 60 mg / lisdexamfétamine 50–70 mg (CADRE HC).",
+        "en": "AUD: acamprosate 666 mg TID safe in cirrhosis (CI CrCl < 30); naltrexone CI current opioids (7–10 d) and acute hepatitis. Bulimia/BED: fluoxetine 60 mg / lisdexamfetamine 50–70 mg."
+      },
+      "cautionsAndExclusions": {
+        "fr": "BUPROPION ABSOLUMENT CONTRE-INDIQUÉ en anorexie/boulimie active ou passée ! Urgence : FC < 40–50 ou K+ < 3,0 mmol/L -> 911.",
+        "en": "BUPROPION ABSOLUTELY CONTRAINDICATED in current or past anorexia/bulimia! Emergency: HR < 40–50 or K+ < 3.0 mmol/L -> 911."
+      },
+      "citationRef": "phac-988"
+    }
+  ]
+}

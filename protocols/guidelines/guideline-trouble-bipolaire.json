@@ -1,0 +1,457 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "trouble-bipolaire",
+  "title": {
+    "fr": "Ligne directrice clinique — Trouble bipolaire (manie, dépression et entretien)",
+    "en": "Clinical Practice Guideline — Bipolar Disorder (Mania, Depression, and Maintenance)"
+  },
+  "conditionName": {
+    "fr": "Trouble bipolaire de types I et II de l’adulte",
+    "en": "Adult Bipolar I and II disorders"
+  },
+  "clinicalDomains": [
+    "sante-mentale",
+    "maladies-chroniques",
+    "nephrologie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-depression-majeure"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Synthèse bilingue originale (CANMAT/ISBD) : 3 phases distinctes (manie aiguë, dépression bipolaire, entretien), CI absolue de monothérapie AD en bipolaire I, lurasidone >= 350 kcal, lithium creux 12 h (> 1,5 mmol/L = 911) + SADMANS/iSGLT2, lamotrigine SJS/TEN (valproate /2, carbamazépine x2, COC -50 %, > 5 j -> 25 mg !), valproate PPP + 3 mois paternel + ammoniaque et HLA-B*1502.",
+    "en": "Original bilingual synthesis (CANMAT/ISBD): 3 distinct phases (acute mania, bipolar depression, maintenance), absolute CI of AD monotherapy in Bipolar I, lurasidone >= 350 kcal, lithium 12-h trough (> 1.5 mmol/L = 911) + SADMANS/SGLT2i, lamotrigine SJS/TEN (valproate halve, carbamazepine double, COC -50%, > 5 d -> 25 mg!), valproate PPP + 3-mo paternal + ammonia, and HLA-B*1502."
+  },
+  "keywords": [
+    "bipolaire",
+    "bipolar",
+    "manie",
+    "lithium",
+    "lamotrigine",
+    "sjs",
+    "valproate",
+    "divalproex",
+    "ammoniaque",
+    "carbamazepine",
+    "hla-b1502",
+    "oxcarbazepine",
+    "lurasidone",
+    "quetiapine",
+    "cariprazine",
+    "asenapine",
+    "canmat"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : éruption + fièvre/muqueuses (SJS/TEN lamotrigine/carbamazépine), lithium > 1,5 mmol/L (ataxie/tremblements grossiers/confusion), encéphalopathie hyperammoniémique sous valproate, crise suicidaire ou manie sévère dangereuse.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: rash + fever/mucosal sores (SJS/TEN lamotrigine/carbamazepine), lithium > 1.5 mmol/L (ataxia/coarse tremor/confusion), valproate hyperammonemic encephalopathy, suicidal crisis, or dangerous severe mania."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811 ou Info-Social 811 (option 2).",
+      "en": "Without critical warning signs, direct to Info-Santé 811 or Info-Social 811 (option 2)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from CANMAT/ISBD Bipolar Disorder guidelines (cite-only www.canmat.org), Health Canada DPD/PPP safety rules, and US-Gov-Public-Domain NIH/NIMH bipolar overview. Zero cite-only verbatim quotes, zero links to held optilab-chum-requisitions.json.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "canmat-bd",
+      "authority": "CANMAT / ISBD",
+      "title": "CANMAT and ISBD Guidelines for the Management of Bipolar Disorder",
+      "url": "https://www.canmat.org/",
+      "publishedDate": "2018-03-14"
+    },
+    {
+      "id": "nimh-bd",
+      "authority": "NIH / NIMH",
+      "title": "Bipolar Disorder — Overview & Treatments (US-Gov-Public-Domain)",
+      "url": "https://www.nimh.nih.gov/health/topics/bipolar-disorder",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "phac-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database — Mood Stabilizers & SGAs (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "bipolar-three-phases",
+      "category": "classification",
+      "title": {
+        "fr": "Trois phases distinctes (NE JAMAIS confondre)",
+        "en": "Three Distinct Phases (NEVER Conflate)"
+      },
+      "criteria": {
+        "fr": "1) Manie aiguë : lithium, divalproex ou SGA (quétiapine, rispéridone, aripiprazole, palipéridone, asénapine, cariprazine, olanzapine) — CESSER les antidépresseurs ! 2) Dépression bipolaire : quétiapine, lurasidone (>= 350 kcal !), lithium, lamotrigine, cariprazine. 3) Entretien : lithium (anti-suicide), lamotrigine (pôle dépressif), quétiapine, divalproex, aripiprazole.",
+        "en": "1) Acute mania: lithium, divalproex, or SGA (quetiapine, risperidone, aripiprazole, paliperidone, asenapine, cariprazine, olanzapine) — STOP antidepressants! 2) Bipolar depression: quetiapine, lurasidone (>= 350 kcal!), lithium, lamotrigine, cariprazine. 3) Maintenance: lithium (anti-suicide), lamotrigine (depressive polarity), quetiapine, divalproex, aripiprazole."
+      },
+      "clinicalNotes": {
+        "fr": "ALERTE CRITIQUE : monothérapie antidépressive CONTRE-INDIQUÉE en bipolaire I (risque de virage maniaque/cycles rapides) !",
+        "en": "CRITICAL RED FLAG: antidepressant monotherapy CONTRAINDICATED in Bipolar I (mania switch/rapid cycling)!"
+      },
+      "citationRef": "canmat-bd"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "bd-lithium",
+      "drugClass": {
+        "fr": "Thymorégulateur de référence",
+        "en": "Gold-standard mood stabilizer"
+      },
+      "medicationInn": "lithium",
+      "brandExamplesCanada": [
+        "Carbolith",
+        "Lithmax"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "300 mg BID–TID puis selon lithémie (creux 12 h à 5–7 j).",
+        "en": "300 mg BID–TID then guided by 12-h trough in 5–7 d."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Cible SI Québec : 0,6–0,8 mmol/L (entretien) ; 0,8–1,2 mmol/L (manie aiguë) ; > 1,5 mmol/L = TOXICITÉ -> 911 !",
+        "en": "Quebec SI target: 0.6–0.8 mmol/L (maintenance); 0.8–1.2 mmol/L (acute mania); > 1.5 mmol/L = TOXICITY -> 911!"
+      },
+      "titrationGuidance": {
+        "fr": "Hydratation et sodium stables ; ne JAMAIS cesser brutalement (rebond maniaque).",
+        "en": "Steady hydration & sodium; NEVER abruptly stop (rebound mania)."
+      },
+      "renalAdjustment": {
+        "fr": "Réduire selon DFGe ; éviter en IRA/MRC sévère.",
+        "en": "Reduce per eGFR; avoid in AKI/severe CKD."
+      },
+      "hepaticAdjustment": {
+        "fr": "Aucun métabolisme hépatique.",
+        "en": "No hepatic metabolism."
+      },
+      "contraindications": {
+        "fr": "Déshydratation/déplétion sodée sévère, insuffisance rénale sévère.",
+        "en": "Severe dehydration/sodium depletion, severe renal failure."
+      },
+      "adverseEffects": {
+        "fr": "Tremblements, polyurie, hypothyroïdie, hyperparathyroïdie (Ca2+), néphropathie.",
+        "en": "Tremor, polyuria, hypothyroidism, hyperparathyroidism (Ca2+), nephropathy."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada.",
+        "en": "Marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "AINS, thiazides, IECA/ARA HAUSSENT le lithium ; iSGLT2 (empagliflozine/dapagliflozine) ABAISSENT le lithium ~25–35 % !",
+        "en": "NSAIDs, thiazides, ACEi/ARBs RAISE lithium; SGLT2i (empagliflozin/dapagliflozin) LOWER lithium ~25–35%!"
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "bd-lamotrigine",
+      "drugClass": {
+        "fr": "Thymorégulateur (prévention dépressive)",
+        "en": "Mood stabilizer (depressive prophylaxis)"
+      },
+      "medicationInn": "lamotrigine",
+      "brandExamplesCanada": [
+        "Lamictal"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Standard : 25 mg OD x 2 sem -> 50 mg x 2 sem -> 100 mg x 1 sem -> 200 mg.",
+        "en": "Standard: 25 mg OD x 2 wk -> 50 mg x 2 wk -> 100 mg x 1 wk -> 200 mg."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "200 mg/j standard (100 mg si valproate ; 300–400 mg si carbamazépine/phénytoïne).",
+        "en": "200 mg/d standard (100 mg w/ valproate; 300–400 mg w/ carbamazepine/phenytoin)."
+      },
+      "titrationGuidance": {
+        "fr": "DDI : DIVISER par 2 la vitesse avec valproate (25 mg q48h x 2 sem) ; DOUBLER avec carbamazépine/phénytoïne ; COC œstrogénique coupe les taux de ~50 % (pic placebo !). > 5 jours manqués consécutifs -> REDÉMARRER à 25 mg !",
+        "en": "DDIs: HALVE speed w/ valproate (25 mg q48h x 2 wk); DOUBLE w/ carbamazepine/phenytoin; estrogen COCs halve levels ~50% (placebo surge!). > 5 consecutive missed days -> RESTART from 25 mg!"
+      },
+      "renalAdjustment": {
+        "fr": "Prudence si MRC sévère.",
+        "en": "Caution in severe CKD."
+      },
+      "hepaticAdjustment": {
+        "fr": "Réduire 25–50 % en Child-Pugh B/C.",
+        "en": "Reduce 25–50% in Child-Pugh B/C."
+      },
+      "contraindications": {
+        "fr": "Éruption cutanée grave antérieure (SJS/TEN).",
+        "en": "Prior severe rash (SJS/TEN)."
+      },
+      "adverseEffects": {
+        "fr": "SJS/TEN (toute éruption fébrile/muqueuse/bulleuse -> STOP & 911 !).",
+        "en": "SJS/TEN (any febrile/mucosal/blistering rash -> STOP & 911!)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada.",
+        "en": "Marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Suivre lamotrigine_tdm en grossesse (clairance +200 %).",
+        "en": "Track lamotrigine_tdm in pregnancy (clearance +200%)."
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "bd-valproate",
+      "drugClass": {
+        "fr": "Thymorégulateur (Programme prévention grossesse)",
+        "en": "Mood stabilizer (Pregnancy Prevention Program)"
+      },
+      "medicationInn": "valproic-acid / divalproex",
+      "brandExamplesCanada": [
+        "Epival"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "250–500 mg BID puis cible selon acide_valproique_tdm.",
+        "en": "250–500 mg BID then guided by acide_valproique_tdm."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Selon réponse/tolérance et TDM.",
+        "en": "Per response/tolerability and TDM."
+      },
+      "titrationGuidance": {
+        "fr": "Programme Santé Canada PPP : CI grossesse bipolaire/migraine (anomalies tube neural/QI), beta_hcg négatif + contraception efficace + précaution paternelle 3 mois !",
+        "en": "Health Canada PPP: CI in pregnancy for bipolar/migraine (NTDs/IQ), negative beta_hcg + effective contraception + 3-mo paternal precaution!"
+      },
+      "renalAdjustment": {
+        "fr": "Fraction libre accrue.",
+        "en": "Increased free fraction."
+      },
+      "hepaticAdjustment": {
+        "fr": "CI maladie hépatique sévère/trouble cycle urée.",
+        "en": "CI severe hepatic disease/urea-cycle disorder."
+      },
+      "contraindications": {
+        "fr": "Grossesse (bipolaire/migraine), carbapénèmes (chute 60–90 % en 24–48 h !).",
+        "en": "Pregnancy (bipolar/migraine), carbapenems (60–90% drop in 24–48 h!)."
+      },
+      "adverseEffects": {
+        "fr": "Thrombocytopénie, hépatotoxicité, encéphalopathie hyperammoniémique (même avec ALT/AST NORMALES -> ammoniaque sur glace / 911 !).",
+        "en": "Thrombocytopenia, hepatotoxicity, hyperammonemic encephalopathy (even with NORMAL ALT/AST -> iced ammonia / 911!)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada.",
+        "en": "Marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Ne jamais arrêter brutalement sans prescripteur.",
+        "en": "Never abruptly stop without prescriber."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-lithium-renal-thyroid",
+      "phase": {
+        "fr": "Panneau Lithium — Rénal, thyroïde, calcium et TDM (isolé de CHUM)",
+        "en": "Lithium Panel — Renal, Thyroid, Calcium & TDM (isolated from CHUM)"
+      },
+      "parameters": {
+        "fr": "lithium_tdm (creux 12 h), creatinine, dfge, na, tsh, ca, beta_hcg, ECG (>= 40–50 ans).",
+        "en": "lithium_tdm (12-h trough), creatinine, dfge, na, tsh, ca, beta_hcg, ECG (>= 40–50 y)."
+      },
+      "interval": {
+        "fr": "5–7 j après changement de dose ; puis q3–6 mois.",
+        "en": "5–7 d after dose change; then q3–6 mo."
+      },
+      "actionThresholds": {
+        "fr": "lithium_tdm > 1,5 mmol/L -> 911 / urgence.",
+        "en": "lithium_tdm > 1.5 mmol/L -> 911 / ED."
+      },
+      "citationRef": "canmat-bd"
+    },
+    {
+      "id": "panel-cbz-valproate-pgx",
+      "phase": {
+        "fr": "Panneau Carbamazépine / Valproate / Oxcarbazépine et pharmacogénomique",
+        "en": "Carbamazepine / Valproate / Oxcarbazepine & PGx Panel"
+      },
+      "parameters": {
+        "fr": "HLA-B*1502 AVANT carbamazépine/oxcarbazépine (ascendance est-/sud-asiatique), na, gb, hb, plt, alt, ast, bilirubine, ammoniaque, carbamazepine_tdm, phenytoine_tdm (si co-prescrit), acide_valproique_tdm, beta_hcg.",
+        "en": "HLA-B*1502 BEFORE carbamazepine/oxcarbazepine (East/South Asian ancestry), na, gb, hb, plt, alt, ast, bilirubine, ammoniaque, carbamazepine_tdm, phenytoine_tdm (if co-prescribed), acide_valproique_tdm, beta_hcg."
+      },
+      "interval": {
+        "fr": "Base, puis q3–6 mois ou si symptômes (somnolence -> ammoniaque).",
+        "en": "Baseline, then q3–6 mo or if symptomatic (lethargy -> ammonia)."
+      },
+      "actionThresholds": {
+        "fr": "Éruption fébrile ou ammoniaque > 80 µmol/L -> 911.",
+        "en": "Febrile rash or ammonia > 80 µmol/L -> 911."
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "panel-sga-metabolic-bd",
+      "phase": {
+        "fr": "Panneau métabolique SGA (quétiapine/lurasidone/cariprazine)",
+        "en": "SGA Metabolic Panel (quetiapine/lurasidone/cariprazine)"
+      },
+      "parameters": {
+        "fr": "Poids/IMC/tour taille, PA, glycemie à jeun, hba1c, lipides, alt/ast, prolactine (si symptomatique), ECG QTc.",
+        "en": "Weight/BMI/waist, BP, fasting glycemie, hba1c, lipids, alt/ast, prolactine (if symptomatic), ECG QTc."
+      },
+      "interval": {
+        "fr": "Base, 3 mois, puis annuel.",
+        "en": "Baseline, 3 mo, then annually."
+      },
+      "actionThresholds": {
+        "fr": "Hausse pondérale >= 5–7 % ou hyperglycémie -> réévaluation SGA.",
+        "en": "Weight gain >= 5–7% or hyperglycemia -> review SGA."
+      },
+      "citationRef": "canmat-bd"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "bd-counseling",
+      "topic": {
+        "fr": "Régularité sommeil, alimentation lurasidone et crise",
+        "en": "Sleep regularity, lurasidone meal & crisis lines"
+      },
+      "guidance": {
+        "fr": "Lurasidone DOIT être prise avec >= 350 kcal. Protéger le rythme circadien. Ne jamais stopper brutalement. Crise 24/7 : 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811.",
+        "en": "Lurasidone MUST be taken with >= 350 kcal food. Protect sleep regularity. Never stop abruptly. 24/7 crisis: 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811."
+      },
+      "citationRef": "phac-988"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "bd-lithium-target",
+      "population": {
+        "fr": "Adulte sous lithium",
+        "en": "Adult on lithium"
+      },
+      "parameter": {
+        "fr": "Lithémie creux 12 h (lithium_tdm)",
+        "en": "12-h trough lithium level (lithium_tdm)"
+      },
+      "targetRange": {
+        "fr": "0,6–0,8 mmol/L (entretien) ; 0,8–1,2 mmol/L (manie aiguë)",
+        "en": "0.6–0.8 mmol/L (maintenance); 0.8–1.2 mmol/L (acute mania)"
+      },
+      "rationale": {
+        "fr": "> 1,5 mmol/L = toxicité aiguë -> 911 / urgence ; prévention du rebond maniaque et du risque suicidaire.",
+        "en": "> 1.5 mmol/L = acute toxicity -> 911 / ED; prevents mania relapse and suicide risk."
+      },
+      "citationRef": "canmat-bd"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "bd-lithium-ddis",
+      "category": "renal-electrolyte",
+      "direction": {
+        "fr": "HAUSSE (AINS/thiazides/IECA/ARA) ou BAISSE (iSGLT2 -25–35 %)",
+        "en": "INCREASE (NSAIDs/thiazides/ACEi/ARB) or DECREASE (SGLT2i -25–35%)"
+      },
+      "interactingAgents": [
+        "lithium",
+        "ibuprofen",
+        "hydrochlorothiazide",
+        "ramipril",
+        "empagliflozin",
+        "dapagliflozin"
+      ],
+      "mechanism": {
+        "fr": "Modification de la réabsorption rénale tubulaire proximale du lithium.",
+        "en": "Altered proximal tubular renal lithium reabsorption."
+      },
+      "clinicalManagement": {
+        "fr": "Contrôler lithium_tdm 1–2 sem après changement ; hydratation/sodium stables (SADMANS).",
+        "en": "Check lithium_tdm 1–2 wk after change; keep steady hydration/sodium (SADMANS)."
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "bd-lamotrigine-valproate-coc",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "HAUSSE (+2x valproate) / BAISSE (-50 % carbamazépine, COC)",
+        "en": "INCREASE (+2x valproate) / DECREASE (-50% carbamazepine, COC)"
+      },
+      "interactingAgents": [
+        "lamotrigine",
+        "valproic-acid",
+        "carbamazepine",
+        "ethinyl-estradiol",
+        "meropenem"
+      ],
+      "mechanism": {
+        "fr": "Inhibition/induction d’UGT1A4 ; carbapénèmes abaissent valproate de 60–90 % en 24–48 h.",
+        "en": "UGT1A4 inhibition/induction; carbapenems drop valproate 60–90% in 24–48 h."
+      },
+      "clinicalManagement": {
+        "fr": "Valproate : titration lamotrigine /2 ; carbamazépine : x2 ; > 5 j manqués -> reprendre à 25 mg ! Éruption fébrile -> STOP & 911.",
+        "en": "Valproate: halve lamotrigine titration; carbamazepine: double; > 5 missed days -> restart at 25 mg! Febrile rash -> STOP & 911."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "bd-lamotrigine-titration",
+      "profile": {
+        "fr": "Lamotrigine (monothérapie sans valproate ni inducteur)",
+        "en": "Lamotrigine (monotherapy without valproate/inducer)"
+      },
+      "initialDose": {
+        "fr": "25 mg OD x 2 semaines",
+        "en": "25 mg OD x 2 weeks"
+      },
+      "stepAdjustment": {
+        "fr": "50 mg OD x 2 sem -> 100 mg x 1 sem -> 200 mg OD (diviser par 2 si valproate ; doubler si carbamazépine).",
+        "en": "50 mg OD x 2 wk -> 100 mg x 1 wk -> 200 mg OD (halve if valproate; double if carbamazepine)."
+      },
+      "monitoringInterval": {
+        "fr": "Surveiller éruption/fièvre/muqueuses chaque semaine pendant 8 semaines ; > 5 j manqués -> reprendre à 25 mg.",
+        "en": "Screen rash/fever/mucosal sores weekly x 8 wk; > 5 missed days -> restart at 25 mg."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Toute éruption fébrile ou bulleuse -> STOP & 911 ; crise suicidaire/manie sévère -> 911 / 988.",
+        "en": "Any febrile or blistering rash -> STOP & 911; suicidal/severe manic crisis -> 911 / 988."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "bd-pregnancy-ppp",
+      "population": {
+        "fr": "Personnes en âge de procréer (valproate PPP / HLA-B*1502)",
+        "en": "Individuals of childbearing potential (valproate PPP / HLA-B*1502)"
+      },
+      "recommendations": {
+        "fr": "Valproate CI en grossesse bipolaire/migraine (beta_hcg négatif + contraception + précaution paternelle 3 mois). Lamotrigine préférée (suivre lamotrigine_tdm). HLA-B*1502 avant carbamazépine/oxcarbazépine (ascendance est-/sud-asiatique).",
+        "en": "Valproate CI in bipolar/migraine pregnancy (negative beta_hcg + contraception + 3-mo paternal precaution). Lamotrigine preferred (track lamotrigine_tdm). HLA-B*1502 before carbamazepine/oxcarbazepine (East/South Asian ancestry)."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Ne jamais cesser brusquement un thymorégulateur sans prescripteur. Lurasidone : >= 350 kcal.",
+        "en": "Never abruptly stop mood stabilizer without prescriber. Lurasidone: >= 350 kcal."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ]
+}

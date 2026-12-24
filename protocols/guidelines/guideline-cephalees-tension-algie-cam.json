@@ -1,0 +1,361 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "cephalees-tension-algie-cam",
+  "title": {
+    "fr": "Ligne directrice clinique — Céphalées de tension, algie vasculaire, CAM et relais migraine",
+    "en": "Clinical Practice Guideline — Tension Headache, Cluster, MOH & Retail Switching"
+  },
+  "conditionName": {
+    "fr": "Céphalée de tension, algie vasculaire de la face, CAM et relais triptans/gépants/anti-CGRP",
+    "en": "TTH, cluster headache, MOH, and triptan/gepant/anti-CGRP retail switching"
+  },
+  "clinicalDomains": [
+    "neurologie",
+    "douleur-chronique"
+  ],
+  "relatedProtocolIds": [
+    "chronic-migraine",
+    "pl67-douleur-legere-a-moderee"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Compagnon non redondant à guideline-migraine.json : céphalée de tension (éviter opioïdes/butalbital), algie vasculaire (O2 100 % 12–15 L/min x 15 min + sumatriptan SC 6 mg + vérapamil ECG/PR + galcanézumab 300 mg), CAM (>= 10 j triptans/opioïdes/combos vs >= 15 j analgésiques simples), relais triptan 24 h, rizatriptan 5 mg w/ propranolol, élétriptan 72 h CYP3A4i, rimegepant AIGU SEULEMENT et pointeur RAMQ anti-CGRP.",
+    "en": "Non-duplicative companion to guideline-migraine.json: TTH (avoid opioids/butalbital), cluster headache (100% O2 12–15 L/min x 15 min + SC sumatriptan 6 mg + verapamil ECG/PR + galcanezumab 300 mg), MOH (>= 10 d triptans/opioids/combos vs >= 15 d simple analgesics), 24-h triptan switching, rizatriptan 5 mg w/ propranolol, eletriptan 72 h CYP3A4i, rimegepant ACUTE ONLY, and anti-CGRP RAMQ pointer."
+  },
+  "keywords": [
+    "cephalee de tension",
+    "tth",
+    "algie vasculaire",
+    "cluster headache",
+    "cam",
+    "moh",
+    "triptan",
+    "rizatriptan",
+    "eletriptan",
+    "zolmitriptan",
+    "rimegepant",
+    "nurtec",
+    "ubrogepant",
+    "atogepant",
+    "erenumab",
+    "fremanezumab",
+    "galcanezumab",
+    "verapamil",
+    "oxygene"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : céphalée en coup de tonnerre (< 1 min, HSA), fièvre + raideur de nuque (méningite), déficit neurologique/VITE, âge > 50 ans avec claudication mâchoire/perte visuelle (artérite temporale), œdème papillaire, traumatisme ou douleur suicidaire en algie vasculaire.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: thunderclap headache (< 1 min, SAH), fever + neck stiffness (meningitis), focal neuro/FAST signs, age > 50 y with jaw claudication/vision loss (GCA), papilledema, head trauma, or suicidal distress in cluster headache."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de drapeau rouge vital, orienter vers Info-Santé 811 ou Info-Social 811 (option 2).",
+      "en": "Without life-threatening red flags, direct to Info-Santé 811 or Info-Social 811 (option 2)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room non-duplicative companion to guideline-migraine.json synthesized from CHS headache guidance (cite-only www.headachesociety.ca; zero *?lightbox=), Health Canada DPD monographs (OGL-Canada-2.0), and US-Gov-Public-Domain NIH/NINDS migraine/headache overviews (official-http.mjs UA). Zero cite-only verbatim quotes, zero RAMQ adjudication claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "chs",
+      "authority": "Canadian Headache Society",
+      "title": "Canadian Headache Society — Acute, Prevention & Cluster Resources",
+      "url": "https://www.headachesociety.ca/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "ninds-ha",
+      "authority": "NIH / NINDS",
+      "title": "Headache — Causes, Diagnosis & Treatment (US-Gov-Public-Domain)",
+      "url": "https://www.ninds.nih.gov/health-information/disorders/headache",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "ninds-mig",
+      "authority": "NIH / NINDS",
+      "title": "Migraine — Symptoms & Care (US-Gov-Public-Domain)",
+      "url": "https://www.ninds.nih.gov/health-information/disorders/migraine",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "phac-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database — Headache & CGRP Medications (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "moh-cluster-tth-criteria",
+      "category": "thresholds",
+      "title": {
+        "fr": "Seuils CAM (ICHD-3) et distinction céphalée de tension / algie vasculaire",
+        "en": "MOH Thresholds (ICHD-3) & TTH / Cluster Differentiation"
+      },
+      "criteria": {
+        "fr": "CAM (>= 3 mois) : >= 10 jours/mois pour triptans, opioïdes, ergots ou analgésiques combinés (caféine/codéine/butalbital) ; >= 15 jours/mois pour analgésiques simples (acétaminophène, AAS, AINS). Tension : douleur bilatérale en étau, légère–modérée (éviter opioïdes/butalbital !). Algie vasculaire : unilatérale orbitaire 15–180 min + signes autonomes + agitation motrice !",
+        "en": "MOH (>= 3 mo): >= 10 days/month for triptans, opioids, ergots, or combination analgesics (caffeine/codeine/butalbital); >= 15 days/month for simple analgesics (acetaminophen, ASA, NSAIDs). TTH: bilateral pressing mild–moderate (avoid opioids/butalbital!). Cluster: unilateral orbital 15–180 min + autonomic signs + restlessness!"
+      },
+      "clinicalNotes": {
+        "fr": "Sevrage CAM : arrêt brutal (triptans/AINS/acétaminophène) ou décroissance supervisée (opioïdes/butalbital) + prophylaxie immédiate ! Pic de rebond J2–J10.",
+        "en": "MOH withdrawal: abrupt (triptans/NSAIDs/acetaminophen) or supervised taper (opioids/butalbital) + immediate preventive start! Rebound peaks days 2–10."
+      },
+      "citationRef": "chs"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "ha-cluster",
+      "drugClass": {
+        "fr": "Algie vasculaire de la face (aigu + prophylaxie)",
+        "en": "Cluster headache (acute + preventive)"
+      },
+      "medicationInn": "sumatriptan / zolmitriptan / verapamil / galcanezumab",
+      "brandExamplesCanada": [
+        "Imitrex SC",
+        "Zomig Nasal",
+        "Isoptin",
+        "Emgality"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Aigu : O2 100 % haut débit (12–15 L/min x 15 min, masque sans réinhalation) + sumatriptan SC 6 mg (ou zolmitriptan nasal 5 mg). Pont : prednisone orale courte.",
+        "en": "Acute: high-flow 100% O2 (12–15 L/min x 15 min, non-rebreather) + SC sumatriptan 6 mg (or nasal zolmitriptan 5 mg). Bridge: short oral prednisone."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Prophylaxie : vérapamil 240–480+ mg/j (ECG/intervalle PR OBLIGATOIRE à la base et avant chaque hausse !) ; lithium ou galcanézumab 300 mg SC qmois (algie épisodique, Santé Canada).",
+        "en": "Prophylaxis: verapamil 240–480+ mg/d (MANDATORY baseline & pre-titration ECG/PR!); lithium or galcanezumab 300 mg SC qmo (episodic cluster, Health Canada)."
+      },
+      "titrationGuidance": {
+        "fr": "Évaluer le risque suicidaire en crise d’algie vasculaire (988 / 1-866-APPELLE).",
+        "en": "Screen suicide risk during cluster bouts (988 / 1-866-APPELLE)."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement majeur vérapamil/CGRP.",
+        "en": "No major verapamil/CGRP renal adjustment."
+      },
+      "hepaticAdjustment": {
+        "fr": "Réduire vérapamil en cirrhose.",
+        "en": "Reduce verapamil in cirrhosis."
+      },
+      "contraindications": {
+        "fr": "Triptans : CI vasculaire/AVC/IM/HTA non contrôlée ; bloc AV 2e/3e degré (vérapamil).",
+        "en": "Triptans: CI CAD/stroke/uncontrolled HTN; 2nd/3rd-degree AV block (verapamil)."
+      },
+      "adverseEffects": {
+        "fr": "Bloc AV/constipation (vérapamil), vasospasme (triptans).",
+        "en": "AV block/constipation (verapamil), vasospasm (triptans)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Lasmiditan et zavégépant NON commercialisés au Canada.",
+        "en": "Lasmiditan and zavegepant NOT marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Triptans oraux trop lents en algie vasculaire — privilégier SC/nasal + O2.",
+        "en": "Oral triptans are too slow for cluster — prefer SC/nasal + O2."
+      },
+      "citationRef": "chs"
+    },
+    {
+      "id": "ha-retail-switching",
+      "drugClass": {
+        "fr": "Relais triptans, gépants et anti-CGRP (Canada)",
+        "en": "Triptan, gepant & anti-CGRP retail switching (Canada)"
+      },
+      "medicationInn": "rizatriptan / eletriptan / rimegepant / ubrogepant / atogepant / erenumab / fremanezumab",
+      "brandExamplesCanada": [
+        "Maxalt",
+        "Relpax",
+        "Nurtec ODT",
+        "Ubrelvy",
+        "Qulipta",
+        "Aimovig",
+        "Ajovy"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Espacement OBLIGATOIRE de 24 h entre triptans différents. Rizatriptan MAX 5 mg (15 mg/24 h) avec propranolol ! Élétriptan CI 72 h avec inhibiteurs puissants CYP3A4.",
+        "en": "MANDATORY 24-h spacing between different triptans. Rizatriptan MAX 5 mg (15 mg/24 h) with propranolol! Eletriptan CI 72 h with strong CYP3A4 inhibitors."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Gépants si CI cardiovasculaire aux triptans : ubrogepant 50–100 mg, rimegepant 75 mg ODT (**AIGU SEULEMENT au Canada !**), atogepant 10–60 mg (cap 10 mg si CYP3A4i ou CrCl < 30).",
+        "en": "Gepants for triptan CV CI: ubrogepant 50–100 mg, rimegepant 75 mg ODT (**ACUTE ONLY in Canada!**), atogepant 10–60 mg (cap 10 mg if CYP3A4i or CrCl < 30)."
+      },
+      "titrationGuidance": {
+        "fr": "Anti-CGRP (érénoumab, frémanézumab, galcanézumab) : documenter jours migraineux/mois (MMD), >= 2 échecs prophylactiques (pointeur RAMQ médicament d’exception — zéro garantie d’approbation !), réponse >= 50 % à 3–6 mois.",
+        "en": "Anti-CGRP (erenumab, fremanezumab, galcanezumab): track baseline MMD, >= 2 prior preventive failures (RAMQ exception-drug pointer only — zero approval guarantee!), >= 50% response at 3–6 mo."
+      },
+      "renalAdjustment": {
+        "fr": "Atogepant 10 mg max si CrCl < 30 mL/min.",
+        "en": "Atogepant 10 mg max if CrCl < 30 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Éviter gépants en Child-Pugh C.",
+        "en": "Avoid gepants in Child-Pugh C."
+      },
+      "contraindications": {
+        "fr": "Éviter anti-CGRP en grossesse (sevrage 5 mois avant conception !). Érénoumab : capuchon latex, constipation sévère/HTA nouvelle.",
+        "en": "Avoid anti-CGRP in pregnancy (5-mo washout before conception!). Erenumab: latex needle shield, severe constipation/new HTN."
+      },
+      "adverseEffects": {
+        "fr": "Constipation/HTA (érénoumab), réactions site injection.",
+        "en": "Constipation/HTN (erenumab), injection-site reactions."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Chaîne du froid 2–8 °C (<= 7 j TA selon marque). Voir guideline-migraine.json pour ICHD-3/SNNOOP10.",
+        "en": "Cold chain 2–8 °C (<= 7 d RT per brand). See guideline-migraine.json for ICHD-3/SNNOOP10."
+      },
+      "clinicalPearls": {
+        "fr": "Céphalée de tension : prophylaxie amitriptyline 10–75 mg HS + posture/sommeil.",
+        "en": "TTH prophylaxis: amitriptyline 10–75 mg HS + posture/sleep care."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "ha-monitor",
+      "phase": {
+        "fr": "Suivi MMD, ECG et CAM",
+        "en": "MMD, ECG & MOH monitoring"
+      },
+      "parameters": {
+        "fr": "Jours de céphalées/analgésiques/mois (CAM >= 10 / >= 15), ECG/PR (vérapamil), PA/constipation (érénoumab).",
+        "en": "Headache/analgesic days/mo (MOH >= 10 / >= 15), ECG/PR (verapamil), BP/constipation (erenumab)."
+      },
+      "interval": {
+        "fr": "3–6 mois (réponse >= 50 % anti-CGRP).",
+        "en": "3–6 mo (>= 50% anti-CGRP response)."
+      },
+      "actionThresholds": {
+        "fr": "Coup de tonnerre/méningite/artérite temporale -> 911 ; détresse algie -> 988.",
+        "en": "Thunderclap/meningitis/GCA -> 911; cluster distress -> 988."
+      },
+      "citationRef": "ninds-ha"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "ha-crisis",
+      "topic": {
+        "fr": "Journal céphalées, prévention CAM et crise",
+        "en": "Headache diary, MOH prevention & crisis lines"
+      },
+      "guidance": {
+        "fr": "Journal quotidien, limitation des analgésiques. Crise 24/7 : 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811.",
+        "en": "Daily diary, limit acute analgesics. 24/7 crisis: 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811."
+      },
+      "citationRef": "phac-988"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "head-moh-mmd-target",
+      "population": {
+        "fr": "Adulte avec CAM / algie vasculaire / migraine réfractaire",
+        "en": "Adult with MOH / cluster / refractory migraine"
+      },
+      "parameter": {
+        "fr": "Jours d’aigus/mois et réponse prophylactique (MMD)",
+        "en": "Monthly acute med days and preventive response (MMD)"
+      },
+      "targetRange": {
+        "fr": "< 10 j/mois (triptans/opioïdes/ergots/combinés) ; < 15 j/mois (simples) ; réponse >= 50 % MMD à 3–6 mois",
+        "en": "< 10 d/mo (triptans/opioids/ergots/combos); < 15 d/mo (simple); >= 50% MMD drop at 3–6 mo"
+      },
+      "rationale": {
+        "fr": "Casse le cercle de céphalée par abus médicamenteux (Carlsen 2020) et documente la réponse anti-CGRP.",
+        "en": "Breaks medication-overuse cycle (Carlsen 2020) and documents anti-CGRP response."
+      },
+      "citationRef": "chs"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "head-triptan-gepant-ddis",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "HAUSSE vasospasme/exposition CYP3A4 ou MAO-A",
+        "en": "INCREASED vasospasm/exposure via CYP3A4 or MAO-A"
+      },
+      "interactingAgents": [
+        "rizatriptan",
+        "propranolol",
+        "eletriptan",
+        "ubrogepant",
+        "clarithromycin",
+        "paxlovid"
+      ],
+      "mechanism": {
+        "fr": "Propranolol bloque MAO-A (rizatriptan x2) ; CYP3A4i bloque élétriptan et gépants.",
+        "en": "Propranolol blocks MAO-A (rizatriptan x2); CYP3A4i blocks eletriptan and gepants."
+      },
+      "clinicalManagement": {
+        "fr": "Rizatriptan max 5 mg/15 mg 24 h w/ propranolol ; élétriptan CI 72 h CYP3A4i ; ubrogépant CI CYP3A4i ; >= 24 h entre 2 triptans.",
+        "en": "Rizatriptan cap 5 mg/15 mg 24 h w/ propranolol; eletriptan CI 72 h CYP3A4i; ubrogepant CI CYP3A4i; >= 24 h between triptans."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "head-cluster-verapamil-moh",
+      "profile": {
+        "fr": "Algie vasculaire (vérapamil) & retrait CAM",
+        "en": "Cluster headache (verapamil) & MOH withdrawal"
+      },
+      "initialDose": {
+        "fr": "Crise algie : O2 100 % 12–15 L/min x 15 min + sumatriptan SC 6 mg. CAM : arrêt brusque triptan/AINS ou sevrage encadré opioïde/butalbital.",
+        "en": "Cluster attack: 100% O2 12–15 L/min x 15 min + SC sumatriptan 6 mg. MOH: abrupt triptan/NSAID stop or tapered opioid/butalbital."
+      },
+      "stepAdjustment": {
+        "fr": "Vérapamil 240–480+ mg/j : ECG PR OBLIGATOIRE avant chaque hausse ! Galcanézumab 300 mg SC qmois (algie épisodique).",
+        "en": "Verapamil 240–480+ mg/d: MANDATORY PR ECG before each increase! Galcanezumab 300 mg SC qmo (episodic cluster)."
+      },
+      "monitoringInterval": {
+        "fr": "Pic de rebond CAM à J2–10 ; réponse anti-CGRP/gépant à 3–6 mois (pointeur exception RAMQ sans garantie).",
+        "en": "MOH rebound peaks D2–10; anti-CGRP/gepant check at 3–6 mo (RAMQ exception pointer, no guarantee)."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Coup de tonnerre (< 1 min), fièvre/raideur nuque, déficit FAST, > 50 ans claudication mâchoire (Horton) -> 911 ; risque suicidaire algie -> 988.",
+        "en": "Thunderclap (< 1 min), fever/stiff neck, FAST deficit, age > 50 jaw claudication (GCA) -> 911; cluster suicide risk -> 988."
+      },
+      "citationRef": "phac-988"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "head-pregnancy-cv-otc",
+      "population": {
+        "fr": "Grossesse, CI cardiovasculaire et automédication CTT",
+        "en": "Pregnancy, CV contraindications, and OTC TTH"
+      },
+      "recommendations": {
+        "fr": "Anti-CGRP mAbs : arrêt ~5 mois avant conception. Si CI CV aux triptans -> gépants (rimégépant Nurtec AIGU SEULEMENT au Canada !). Analgésiques simples MVL : zéro acte RAMQ.",
+        "en": "Anti-CGRP mAbs: ~5-mo washout before conception. If triptan CV-CI -> gepants (rimegepant Nurtec ACUTE ONLY in Canada!). OTC simple analgesics: zero RAMQ billing links."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Éviter opioïdes et butalbital/codéine en CTT/migraine. Crise : 911 / 988 / 1-866-APPELLE / Info-Social 811.",
+        "en": "Avoid opioids and butalbital/codeine in TTH/migraine. Crisis: 911 / 988 / 1-866-APPELLE / Info-Social 811."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ]
+}

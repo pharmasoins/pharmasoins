@@ -3085,5 +3085,35 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
     render();
   }
 
-  return { activate, deactivate, reset, refresh: () => loadBootstrap().catch(() => {}) };
+  function openRecord({ id = '', subKind = 'appointment' } = {}) {
+    const targetId = String(id || '').trim();
+    if (!targetId) return false;
+    if (subKind === 'interest') {
+      const interest = interests.find((item) => item.id === targetId && !item.deleted);
+      if (interest) {
+        openInterestDialog(interest);
+        return true;
+      }
+      return false;
+    }
+    const appointment = appointments.find((item) => item.id === targetId && !item.deleted);
+    if (appointment) {
+      if (appointment.date && $('#vacc-scheduleDate')) {
+        $('#vacc-scheduleDate').value = appointment.date;
+        calendarMonth = appointment.date.slice(0, 7);
+      }
+      render();
+      editAppointment(appointment.id);
+      $('#vacc-appointmentForm')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    const fallbackInterest = interests.find((item) => item.id === targetId && !item.deleted);
+    if (fallbackInterest) {
+      openInterestDialog(fallbackInterest);
+      return true;
+    }
+    return false;
+  }
+
+  return { activate, deactivate, reset, openRecord, refresh: () => loadBootstrap().catch(() => {}) };
 }

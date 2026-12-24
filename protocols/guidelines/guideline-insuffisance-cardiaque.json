@@ -1,0 +1,711 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "insuffisance-cardiaque",
+  "title": {
+    "fr": "Ligne directrice clinique — Insuffisance cardiaque (ICFEr, ICFEfm et ICFEp)",
+    "en": "Clinical Practice Guideline — Heart Failure (HFrEF, HFmrEF, and HFpEF)"
+  },
+  "conditionName": {
+    "fr": "Insuffisance cardiaque chronique selon le phénotype de FEVG",
+    "en": "Chronic heart failure by LVEF phenotype"
+  },
+  "clinicalDomains": [
+    "cardiologie",
+    "nephrologie",
+    "maladies-chroniques",
+    "geriatrie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-insuffisance-cardiaque",
+    "chronic-hypertension-arterielle",
+    "chronic-diabete-type-2",
+    "chronic-anticoagulotherapie"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-22",
+  "summary": {
+    "fr": "Synthèse bilingue originale pour la pharmacie communautaire québécoise : 4 piliers GDMT de l’ICFEr (FEVG <= 40 %), période de sevrage de 36 h IECA vers ARNI, suivi par NT-proBNP, diurétiques de l’anse et alerte pondérale (>= 2 kg/48 h), fer IV vs oral, médicaments aggravants, seuils K+/SCr, bémol SADMANS et pointeur Règle 32 (KN) sans adjudication RAMQ.",
+    "en": "Original bilingual synthesis for Quebec community pharmacy: 4-pillar HFrEF GDMT (LVEF <= 40%), 36-h ACEi-to-ARNI washout, NT-proBNP monitoring, loop diuretics and weight alerts (>= 2 kg/48 h), IV vs oral iron, HF-worsening drugs, K+/SCr tolerances, SADMANS HF caveat, and Rule 32 (KN) pointer without RAMQ adjudication."
+  },
+  "keywords": [
+    "insuffisance cardiaque",
+    "heart failure",
+    "hfref",
+    "icfer",
+    "hfmref",
+    "hfpef",
+    "icfep",
+    "gdmt",
+    "sacubitril-valsartan",
+    "arni",
+    "bisoprolol",
+    "carvedilol",
+    "spironolactone",
+    "eplerenone",
+    "dapagliflozin",
+    "empagliflozin",
+    "ivabradine",
+    "furosemide",
+    "bumetanide",
+    "metolazone",
+    "nt-probnp",
+    "ferritin",
+    "tsat",
+    "strong-hf",
+    "paradigm-hf",
+    "deliver",
+    "sadmans",
+    "regle 32",
+    "kn"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Appeler immédiatement le 911 en cas de dyspnée aiguë ou au repos, expectorations rosées mousseuses, orthopnée soudaine, douleur thoracique, syncope, cyanose, confusion ou TAS < 90 mmHg avec extrémités froides, ou si K+ >= 6,0 mmol/L.",
+      "en": "Call 911 immediately for severe or resting dyspnea, pink frothy sputum, sudden orthopnea, chest pain, syncope, cyanosis, confusion, SBP < 90 mmHg with cold extremities, or K+ >= 6.0 mmol/L."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique ou d’instabilité hémodynamique, orienter vers Info-Santé 811 pour un triage infirmier lorsque la clinique ou la pharmacie est fermée.",
+      "en": "When acute instability and red flags are absent, direct patients to Info-Santé 811 for after-hours nurse triage when the clinic or pharmacy is closed."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual reconstruction from primary peer-reviewed citations via PubMed/Europe PMC metadata (CCS/CHFS 2021 HF Update, PARADIGM-HF, STRONG-HF, DELIVER, EMPEROR-Preserved, IRONMAN, AFFIRM-AHF, COMET, FINEARTS-HF), open Health Canada DPD/safety metadata, and US-Gov-Public-Domain NIH/NHLBI overview. Zero ccs.ca scraping, zero cite-only verbatim quotes, zero RAMQ adjudication claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-22",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "ccs-chfs-2021",
+      "authority": "CCS / CHFS / Can J Cardiol",
+      "title": "CCS/CHFS Heart Failure Guidelines Update: Defining a New Pharmacologic Standard of Care for HFrEF (McDonald et al., Can J Cardiol 2021; PMID 33827756)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33827756/",
+      "publishedDate": "2021-04-01"
+    },
+    {
+      "id": "paradigm-hf-2014",
+      "authority": "NEJM / PARADIGM-HF",
+      "title": "Angiotensin-neprilysin inhibition versus enalapril in heart failure (McMurray et al., N Engl J Med 2014; PMID 25176015)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25176015/",
+      "publishedDate": "2014-09-11"
+    },
+    {
+      "id": "strong-hf-2022",
+      "authority": "The Lancet / STRONG-HF",
+      "title": "Safety, tolerability and efficacy of up-titration of guideline-directed medical therapies for acute heart failure (Mebazaa et al., Lancet 2022; PMID 36356631)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36356631/",
+      "publishedDate": "2022-11-07"
+    },
+    {
+      "id": "nhlbi-hf",
+      "authority": "NIH / NHLBI",
+      "title": "Heart Failure — Causes, Symptoms, Diagnosis and Treatment (US-Gov-Public-Domain)",
+      "url": "https://www.nhlbi.nih.gov/health/heart-failure",
+      "publishedDate": "2026-12-22"
+    },
+    {
+      "id": "hc-dpd-cv",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database (DPD) — Authorized Canadian Heart Failure Medications (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-22"
+    },
+    {
+      "id": "opq-pl67-guide",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Les activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "lvef-phenotypes",
+      "category": "classification",
+      "title": {
+        "fr": "Phénotypes selon la fraction d’éjection ventriculaire gauche (FEVG)",
+        "en": "Phenotypes by left ventricular ejection fraction (LVEF)"
+      },
+      "criteria": {
+        "fr": "ICFEr : FEVG <= 40 % ; ICFEfm : FEVG 41 à 49 % ; ICFEp : FEVG >= 50 %. Le phénotype documenté par échocardiographie guide le choix et le rythme d’ajustement des piliers.",
+        "en": "HFrEF: LVEF <= 40%; HFmrEF: LVEF 41 to 49%; HFpEF: LVEF >= 50%. Echocardiogram-documented phenotype directs pillar selection and titration."
+      },
+      "labThresholds": {
+        "fr": "NT-proBNP : seuil d’exclusion habituel < 125 ng/L en ambulatoire (< 300 ng/L en aigu). Toujours doser NT-proBNP et NON le BNP sous ARNI (sacubitril-valsartan).",
+        "en": "NT-proBNP: typical outpatient rule-out < 125 ng/L (< 300 ng/L acute). Always measure NT-proBNP rather than BNP during ARNI (sacubitril-valsartan) therapy."
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-iron-deficiency",
+      "category": "comorbidity",
+      "title": {
+        "fr": "Carence martiale en insuffisance cardiaque (CCS/CHFS)",
+        "en": "Iron deficiency in heart failure (CCS/CHFS)"
+      },
+      "criteria": {
+        "fr": "Diagnostiquée même sans anémie si ferritine < 100 µg/L OU ferritine 100 à 299 µg/L avec saturation de la transferrine (TSAT) < 20 %.",
+        "en": "Diagnosed even without anemia when ferritin < 100 µg/L OR ferritin 100 to 299 µg/L with transferrin saturation (TSAT) < 20%."
+      },
+      "clinicalNotes": {
+        "fr": "Le fer IV (dérisomaltose ferrique, carboxymaltose ferrique ou saccharose ferrique) réduit les hospitalisations ; le fer oral est inefficace en ICFEr (malabsorption par l’hepcidine).",
+        "en": "IV iron (ferric derisomaltose, ferric carboxymaltose, or iron sucrose) reduces HF hospitalizations; oral iron is ineffective in HFrEF (hepcidin-mediated malabsorption)."
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-worsening-drugs",
+      "category": "retail-screen",
+      "title": {
+        "fr": "Médicaments et MVL aggravant l’insuffisance cardiaque",
+        "en": "Drugs and OTC products that worsen heart failure"
+      },
+      "criteria": {
+        "fr": "Éviter : AINS/COX-2 oraux, BCC non-DHP (diltiazem, vérapamil) en ICFEr, TZD (pioglitazone, rosiglitazone), saxagliptine (et prudence alogliptine), décongestionnants oraux (pseudoéphédrine, phényléphrine), dronédarone, classe IC (flécaïnide, propafénone), MVL effervescents riches en sodium, itraconazole, cilostazol (É.-U.) et corticostéroïdes systémiques chroniques.",
+        "en": "Avoid: oral NSAIDs/COX-2i, non-DHP CCBs (diltiazem, verapamil) in HFrEF, TZDs (pioglitazone, rosiglitazone), saxagliptin (alogliptin caution), oral decongestants (pseudoephedrine, phenylephrine), dronedarone, Class IC (flecainide, propafenone), high-sodium effervescent OTCs, itraconazole, cilostazol (US), and chronic systemic steroids."
+      },
+      "citationRef": "ccs-chfs-2021"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "hfref-4-pillars",
+      "population": {
+        "fr": "Adulte ICFEr (FEVG <= 40 %)",
+        "en": "Adult HFrEF (LVEF <= 40%)"
+      },
+      "parameter": {
+        "fr": "Quadrithérapie GDMT (4 piliers)",
+        "en": "4-pillar GDMT foundation"
+      },
+      "targetRange": {
+        "fr": "Amorce simultanée ou séquentielle rapide des 4 classes : ARNI (ou IECA/ARA), bêta-bloquant prouvé, ARM et iSGLT2 ; titration toutes les 2 à 4 semaines si toléré.",
+        "en": "Early initiation of all 4 classes: ARNI (or ACEi/ARB), evidence-based beta-blocker, MRA, and SGLT2i; titrate every 2 to 4 weeks as tolerated."
+      },
+      "rationale": {
+        "fr": "Réduction additive majeure de la mortalité CV et des hospitalisations (CCS/CHFS 2021 ; STRONG-HF). Outil documentaire seulement — ne se substitue pas au prescripteur.",
+        "en": "Major additive mortality and HF hospitalization reduction (CCS/CHFS 2021; STRONG-HF). Documentation support only — does not replace prescriber judgment."
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-weight-alert",
+      "population": {
+        "fr": "Tout adulte IC sous suivi pondéral",
+        "en": "All adults with HF on daily weights"
+      },
+      "parameter": {
+        "fr": "Variation pondérale matinale",
+        "en": "Morning body weight change"
+      },
+      "targetRange": {
+        "fr": "Poids sec stable ; alerter pharmacien/clinique IC dès >= 2 kg en 48 h OU >= 2,5 kg en 1 semaine.",
+        "en": "Stable dry weight; alert pharmacist/HF clinic for >= 2 kg in 48 h OR >= 2.5 kg in 1 week."
+      },
+      "rationale": {
+        "fr": "Détection précoce de rétention hydrosodée avant décompensation nécessitant l’urgence.",
+        "en": "Early detection of congestion before acute decompensation requiring emergency care."
+      },
+      "citationRef": "nhlbi-hf"
+    },
+    {
+      "id": "hf-renal-k-tolerance",
+      "population": {
+        "fr": "Titration SRAA / ARNI / ARM / iSGLT2",
+        "en": "RAASi / ARNI / MRA / SGLT2i titration"
+      },
+      "parameter": {
+        "fr": "Créatinine sérique et K+ (unités SI Québec)",
+        "en": "Serum creatinine and K+ (Quebec SI)"
+      },
+      "targetRange": {
+        "fr": "Hausse hémodynamique tolérée de créatinine <= 30 % (baisse initiale DFGe 10–25 % attendue) si stable et K+ <= 5,5 mmol/L ; suspendre/réduire si K+ >= 5,5 mmol/L (911 si >= 6,0 mmol/L).",
+        "en": "Tolerated hemodynamic SCr rise <= 30% (expected initial 10–25% eGFR dip) if stable and K+ <= 5.5 mmol/L; hold/reduce if K+ >= 5.5 mmol/L (911 if >= 6.0 mmol/L)."
+      },
+      "rationale": {
+        "fr": "Évite l’arrêt réflexe de piliers essentiels face à une variation attendue tout en prévenant l’hyperkaliémie sévère.",
+        "en": "Prevents reflexive discontinuation of life-saving GDMT during expected dips while safeguarding against severe hyperkalemia."
+      },
+      "citationRef": "ccs-chfs-2021"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "sacubitril-valsartan",
+      "drugClass": {
+        "fr": "Pilier 1 — ARNI (inhibiteur néprilysine + ARA)",
+        "en": "Pillar 1 — ARNI (neprilysin inhibitor + ARB)"
+      },
+      "medicationInn": "sacubitril-valsartan",
+      "brandExamplesCanada": ["Entresto"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "24/26 mg BID (fragile, TAS basse, naïf) ou 49/51 mg BID",
+        "en": "24/26 mg BID (frail, lower BP, naive) or 49/51 mg BID"
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Cible 97/103 mg BID",
+        "en": "Target 97/103 mg BID"
+      },
+      "titrationGuidance": {
+        "fr": "Doubler toutes les 2 à 4 semaines si toléré. Sevrage OBLIGATOIRE de 36 h après tout IECA avant l’ARNI (œdème de Quincke fatal) ; AUCUN sevrage requis depuis un ARA.",
+        "en": "Double every 2 to 4 weeks as tolerated. MANDATORY 36-h washout after any ACEi before ARNI (fatal angioedema); NO washout required when switching from an ARB."
+      },
+      "renalAdjustment": {
+        "fr": "DFGe < 30 mL/min/1,73 m² : débuter à 24/26 mg BID.",
+        "en": "eGFR < 30 mL/min/1.73 m²: initiate at 24/26 mg BID."
+      },
+      "hepaticAdjustment": {
+        "fr": "Child-Pugh B : débuter 24/26 mg BID ; Child-Pugh C : déconseillé.",
+        "en": "Child-Pugh B: start 24/26 mg BID; Child-Pugh C: not recommended."
+      },
+      "contraindications": {
+        "fr": "IECA < 36 h, antécédent d’œdème de Quincke, grossesse, K+ >= 5,5 mmol/L.",
+        "en": "ACEi within 36 h, prior angioedema, pregnancy, K+ >= 5.5 mmol/L."
+      },
+      "adverseEffects": {
+        "fr": "Hypotension, hyperkaliémie, hausse créatinine <= 30 %, œdème de Quincke (911).",
+        "en": "Hypotension, hyperkalemia, SCr rise <= 30%, angioedema (911)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada ; vérifier le statut RAMQ directement dans la Liste officielle (Pharmasoins n’adjudique pas la payabilité).",
+        "en": "Marketed in Canada; verify RAMQ status directly in the official Liste (Pharmasoins does not adjudicate payability)."
+      },
+      "clinicalPearls": {
+        "fr": "Suivre le NT-proBNP (jamais le BNP). Relais IECA : attendre exactement 36 h après la dernière dose.",
+        "en": "Track NT-proBNP (never BNP). ACEi switch: wait a full 36 h after the last ACEi dose."
+      },
+      "citationRef": "paradigm-hf-2014"
+    },
+    {
+      "id": "hf-beta-blockers",
+      "drugClass": {
+        "fr": "Pilier 2 — Bêta-bloquant prouvé (patient euvolémique)",
+        "en": "Pillar 2 — Evidence-based beta-blocker (euvolemic only)"
+      },
+      "medicationInn": "bisoprolol / carvedilol",
+      "brandExamplesCanada": ["Monocor", "Coreg"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Bisoprolol 1,25 mg OD ou carvédilol 3,125 mg BID (avec aliments).",
+        "en": "Bisoprolol 1.25 mg OD or carvedilol 3.125 mg BID (with food)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Bisoprolol 10 mg OD ; carvédilol 25 mg BID (50 mg BID si > 85 kg).",
+        "en": "Bisoprolol 10 mg OD; carvedilol 25 mg BID (50 mg BID if > 85 kg)."
+      },
+      "titrationGuidance": {
+        "fr": "Amorcer uniquement si euvolémique/stable ; doubler q2–4 sem. Ne jamais cesser brusquement sans prescripteur.",
+        "en": "Initiate only when euvolemic/stable; double q2–4 wk. Never abruptly stop without prescriber."
+      },
+      "renalAdjustment": {
+        "fr": "Bisoprolol : ajuster si DFGe < 20 (max 10 mg/j) ; carvédilol : peu modifié.",
+        "en": "Bisoprolol: adjust if eGFR < 20 (max 10 mg/d); carvedilol: minimal change."
+      },
+      "hepaticAdjustment": {
+        "fr": "Carvédilol : CI Child-Pugh C ; bisoprolol : prudence cirrhose sévère.",
+        "en": "Carvedilol: CI Child-Pugh C; bisoprolol: caution severe cirrhosis."
+      },
+      "contraindications": {
+        "fr": "Décompensation aiguë, choc, FC < 50 bpm, bloc AV 2e/3e degré sans stimulateur.",
+        "en": "Acute decompensation, shock, HR < 50 bpm, 2nd/3rd-degree AV block without pacemaker."
+      },
+      "adverseEffects": {
+        "fr": "Bradycardie, hypotension, fatigue, bronchospasme (préférer bisoprolol si MPOC/asthme léger).",
+        "en": "Bradycardia, hypotension, fatigue, bronchospasm (prefer bisoprolol in COPD/mild asthma)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Piège Canada vs É.-U. : le métoprolol succinate LP (Toprol-XL) N’EST PAS commercialisé au Canada (seulement le tartrate) — privilégier bisoprolol ou carvédilol.",
+        "en": "Canada vs US trap: metoprolol succinate ER (Toprol-XL) is NOT marketed in Canada (tartrate only) — prefer bisoprolol or carvedilol."
+      },
+      "clinicalPearls": {
+        "fr": "COMET a montré la supériorité du carvédilol sur le tartrate de métoprolol en ICFEr.",
+        "en": "COMET showed carvedilol superiority over metoprolol tartrate in HFrEF."
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-mra",
+      "drugClass": {
+        "fr": "Pilier 3 — Antagoniste des récepteurs minéralocorticoïdes (ARM)",
+        "en": "Pillar 3 — Mineralocorticoid receptor antagonist (MRA)"
+      },
+      "medicationInn": "spironolactone / eplerenone",
+      "brandExamplesCanada": ["Aldactone", "Inspra"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Spironolactone 12,5–25 mg OD ou éplérénone 25 mg OD si K+ <= 5,0 mmol/L et DFGe >= 30.",
+        "en": "Spironolactone 12.5–25 mg OD or eplerenone 25 mg OD if K+ <= 5.0 mmol/L and eGFR >= 30."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Spironolactone ou éplérénone 50 mg OD.",
+        "en": "Spironolactone or eplerenone 50 mg OD."
+      },
+      "titrationGuidance": {
+        "fr": "Contrôler K+ et créatinine 1 à 2 semaines après amorce ou hausse.",
+        "en": "Recheck K+ and SCr 1 to 2 weeks after start or dose increase."
+      },
+      "renalAdjustment": {
+        "fr": "Éviter/CI si DFGe < 30 mL/min/1,73 m² sans co-gestion néphrologique.",
+        "en": "Avoid/CI if eGFR < 30 mL/min/1.73 m² without nephrology co-management."
+      },
+      "hepaticAdjustment": {
+        "fr": "Spironolactone : prudence en cirrhose décompensée.",
+        "en": "Spironolactone: caution in decompensated cirrhosis."
+      },
+      "contraindications": {
+        "fr": "K+ > 5,0–5,5 mmol/L, anurie ; éplérénone CI avec inhibiteurs puissants CYP3A4 (Paxlovid, clarithromycine).",
+        "en": "K+ > 5.0–5.5 mmol/L, anuria; eplerenone CI with strong CYP3A4i (Paxlovid, clarithromycin)."
+      },
+      "adverseEffects": {
+        "fr": "Hyperkaliémie, gynécomastie (moindre sous éplérénone).",
+        "en": "Hyperkalemia, gynecomastia (less with eplerenone)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Disponibles au Canada ; note : finérénone a des données émergentes en ICFEfm/ICFEp (FINEARTS-HF), distinctes de son étiquette canadienne MRC-DT2.",
+        "en": "Marketed in Canada; note: finerenone has emerging HFmrEF/HFpEF data (FINEARTS-HF), distinct from its Health Canada DKD label."
+      },
+      "clinicalPearls": {
+        "fr": "Substituer par éplérénone en cas de gynécomastie douloureuse sous spironolactone.",
+        "en": "Switch to eplerenone if painful gynecomastia develops on spironolactone."
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-sglt2i",
+      "drugClass": {
+        "fr": "Pilier 4 — Inhibiteur du SGLT2 (ICFEr, ICFEfm et ICFEp)",
+        "en": "Pillar 4 — SGLT2 inhibitor (HFrEF, HFmrEF, and HFpEF)"
+      },
+      "medicationInn": "dapagliflozin / empagliflozin",
+      "brandExamplesCanada": ["Forxiga", "Jardiance"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "10 mg OD (aucune titration nécessaire).",
+        "en": "10 mg OD (no titration required)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "10 mg OD.",
+        "en": "10 mg OD."
+      },
+      "titrationGuidance": {
+        "fr": "Indiqué avec ou sans diabète dans toute la FEVG (DELIVER / EMPEROR-Preserved). Suspendre >= 3 jours avant chirurgie majeure.",
+        "en": "Indicated with or without diabetes across all LVEF (DELIVER / EMPEROR-Preserved). Hold >= 3 days before major surgery."
+      },
+      "renalAdjustment": {
+        "fr": "Amorcer dès DFGe >= 20 mL/min/1,73 m² ; poursuivre sous 20 jusqu’à dialyse.",
+        "en": "Initiate at eGFR >= 20 mL/min/1.73 m²; continue below 20 until dialysis."
+      },
+      "hepaticAdjustment": {
+        "fr": "Dapagliflozine : amorcer 5 mg si Child-Pugh C ; empagliflozine : prudence sévère.",
+        "en": "Dapagliflozin: start 5 mg in Child-Pugh C; empagliflozin: severe caution."
+      },
+      "contraindications": {
+        "fr": "DT1, acidocétose active, grossesse/allaitement. EXCLURE canagliflozine d’une indication IC dédiée au Canada.",
+        "en": "T1D, active ketoacidosis, pregnancy/lactation. EXCLUDE canagliflozin from dedicated Canadian HF claims."
+      },
+      "adverseEffects": {
+        "fr": "Acidocétose euglycémique (doser cétones même si glycémie < 11–14 mmol/L), mycose génitale, déplétion volémique.",
+        "en": "Euglycemic DKA (check ketones even if BG < 11–14 mmol/L), genital mycotic infection, volume depletion."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Forxiga et Jardiance commercialisés ; vérifier la liste RAMQ officielle.",
+        "en": "Forxiga and Jardiance marketed; verify official RAMQ listing."
+      },
+      "clinicalPearls": {
+        "fr": "Baisse initiale attendue du DFGe de 10–25 % réversible — ne pas cesser sans réévaluation.",
+        "en": "Expect reversible 10–25% initial eGFR dip — do not stop reflexively."
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "ivabradine",
+      "drugClass": {
+        "fr": "Agent ciblé — Inhibiteur du courant If",
+        "en": "Targeted add-on — If current inhibitor"
+      },
+      "medicationInn": "ivabradine",
+      "brandExamplesCanada": ["Lancora"],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "5 mg BID avec aliments (2,5 mg BID si >= 75 ans).",
+        "en": "5 mg BID with food (2.5 mg BID if >= 75 y)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Max 7,5 mg BID (cible FC 50–60 bpm).",
+        "en": "Max 7.5 mg BID (target HR 50–60 bpm)."
+      },
+      "titrationGuidance": {
+        "fr": "Santé Canada exige FC >= 77 bpm en rythme sinusal malgré bêta-bloquant maximal toléré (divergence vs É.-U./CCS >= 70 bpm).",
+        "en": "Health Canada requires sinus rhythm HR >= 77 bpm on max tolerated beta-blocker (divergence vs US/CCS >= 70 bpm)."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement si CrCl >= 15 mL/min.",
+        "en": "No adjustment if CrCl >= 15 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "CI en insuffisance hépatique sévère (Child-Pugh C).",
+        "en": "CI in severe hepatic impairment (Child-Pugh C)."
+      },
+      "contraindications": {
+        "fr": "Fibrillation auriculaire, FC < 60 bpm, diltiazem/vérapamil, inhibiteurs puissants CYP3A4, grossesse.",
+        "en": "Atrial fibrillation, HR < 60 bpm, diltiazem/verapamil, strong CYP3A4i, pregnancy."
+      },
+      "adverseEffects": {
+        "fr": "Phosphènes (phénomènes lumineux), bradycardie, risque accru de FA.",
+        "en": "Phosphenes (luminous phenomena), bradycardia, increased AF risk."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé (Lancora). Noter aussi l’absence de BiDil au Canada (prescrire hydralazine + dinitrate d’isosorbide séparément).",
+        "en": "Marketed (Lancora). Also note BiDil is NOT marketed in Canada (prescribe hydralazine + ISDN separately)."
+      },
+      "clinicalPearls": {
+        "fr": "La digoxine en IC vise un creux étroit de 0,6 à 1,2 nmol/L (inférieur au plafond FA).",
+        "en": "Digoxin in HF targets a narrow trough of 0.6 to 1.2 nmol/L (lower than traditional AF ceiling)."
+      },
+      "citationRef": "hc-dpd-cv"
+    },
+    {
+      "id": "hf-loop-diuretics",
+      "drugClass": {
+        "fr": "Diurétiques de l’anse et blocage séquentiel (congestion)",
+        "en": "Loop diuretics and sequential blockade (congestion)"
+      },
+      "medicationInn": "furosemide / bumetanide / metolazone",
+      "brandExamplesCanada": ["Lasix", "Burinex", "Zaroxolyn"],
+      "therapyRole": "adjunct",
+      "startingDose": {
+        "fr": "Furosémide 20–40 mg OD–BID ; bumétanide 1 mg ≈ 40 mg furosémide PO.",
+        "en": "Furosemide 20–40 mg OD–BID; bumetanide 1 mg ≈ 40 mg oral furosemide."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Titrer au poids sec minimal ; métolazone 2,5–5 mg 30 min AVANT le diurétique de l’anse 1–3x/sem si réfractaire.",
+        "en": "Titrate to lowest euvolemic dose; metolazone 2.5–5 mg 30 min BEFORE loop diuretic 1–3x/wk if refractory."
+      },
+      "titrationGuidance": {
+        "fr": "Contrôler K+, Na+, créatinine 3 à 5 jours après ajout de métolazone.",
+        "en": "Check K+, Na+, SCr 3 to 5 days after adding metolazone."
+      },
+      "renalAdjustment": {
+        "fr": "Doses plus élevées requises en MRC sévère ; éviter l’hypotension excessive.",
+        "en": "Higher doses often required in severe CKD; avoid excessive hypotension."
+      },
+      "hepaticAdjustment": {
+        "fr": "Surveiller K+ et encéphalopathie hépatique en cirrhose.",
+        "en": "Monitor K+ and hepatic encephalopathy in cirrhosis."
+      },
+      "contraindications": {
+        "fr": "Anurie, hypokaliémie/hyponatrémie sévère non corrigée, déshydratation aiguë.",
+        "en": "Anuria, uncorrected severe hypokalemia/hyponatremia, acute dehydration."
+      },
+      "adverseEffects": {
+        "fr": "Hypokaliémie, hyponatrémie, goutte, ototoxicité à haute dose, hypotension orthostatique.",
+        "en": "Hypokalemia, hyponatremia, gout, high-dose ototoxicity, orthostasis."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Piège Canada vs É.-U. : le torsémide (Demadex) N’EST PAS commercialisé au Canada (PAS seulement) — utiliser furosémide ou bumétanide.",
+        "en": "Canada vs US trap: torsemide (Demadex) is NOT marketed in Canada (SAP only) — use furosemide or bumetanide."
+      },
+      "clinicalPearls": {
+        "fr": "Bémol SADMANS en IC : ne jamais suspendre aveuglément le diurétique de l’anse si le poids grimpe >= 2 kg/48 h ou la dyspnée augmente.",
+        "en": "SADMANS HF caveat: do not blindly withhold loop diuretics if weight jumps >= 2 kg/48 h or dyspnea worsens."
+      },
+      "citationRef": "hc-dpd-cv"
+    }
+  ],
+  "doseEquivalences": [
+    {
+      "id": "loop-conversion",
+      "summary": {
+        "fr": "Furosémide 40 mg PO ≈ furosémide 20 mg IV ≈ bumétanide 1 mg PO (torsémide non commercialisé au Canada).",
+        "en": "Furosemide 40 mg PO ≈ furosemide 20 mg IV ≈ bumetanide 1 mg PO (torsemide not marketed in Canada)."
+      },
+      "cautions": {
+        "fr": "L’œdème intestinal en IC décompensée réduit la biodisponibilité du furosémide oral ; bumétanide offre une absorption plus prévisible.",
+        "en": "Gut wall edema in acute HF lowers oral furosemide bioavailability; bumetanide provides more predictable absorption."
+      },
+      "citationRef": "hc-dpd-cv"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "arni-acei-angioedema",
+      "category": "hemodynamic-bp-hr",
+      "direction": {
+        "fr": "Œdème de Quincke potentiellement fatal (CI absolue)",
+        "en": "Life-threatening angioedema (absolute CI)"
+      },
+      "interactingAgents": ["sacubitril-valsartan", "ramipril", "perindopril", "enalapril", "lisinopril"],
+      "mechanism": {
+        "fr": "Accumulation synergique de bradykinine (inhibition néprilysine + ECA).",
+        "en": "Synergistic bradykinin accumulation (neprilysin + ACE inhibition)."
+      },
+      "clinicalManagement": {
+        "fr": "Sevrage obligatoire >= 36 h après la dernière dose d’IECA avant l’ARNI. Urgence 911 si gonflement lèvres/langue/gorge.",
+        "en": "Mandatory >= 36 h washout after last ACEi dose before ARNI. Call 911 for lip/tongue/throat swelling."
+      },
+      "citationRef": "paradigm-hf-2014"
+    },
+    {
+      "id": "hf-nsaid-decompensation",
+      "category": "renal-electrolyte",
+      "direction": {
+        "fr": "Rétention hydrosodée, décompensation IC et IRA (triple whammy)",
+        "en": "Sodium/water retention, HF decompensation, and AKI (triple whammy)"
+      },
+      "interactingAgents": ["ibuprofen", "naproxen", "celecoxib", "diclofenac", "RAASi", "furosemide"],
+      "mechanism": {
+        "fr": "Inhibition des prostaglandines rénales réduisant la natriurèse et le DFGe.",
+        "en": "Renal prostaglandin inhibition blunting natriuresis and eGFR."
+      },
+      "clinicalManagement": {
+        "fr": "Éviter les AINS oraux en IC ; préférer acétaminophène (<= 2 000 mg/j si cirrhose) ou mesures topiques/non pharmacologiques.",
+        "en": "Avoid oral NSAIDs in HF; favor acetaminophen (<= 2,000 mg/d in cirrhosis) or topical/non-pharmacologic options."
+      },
+      "citationRef": "ccs-chfs-2021"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "strong-hf-rapid-pathway",
+      "profile": {
+        "fr": "ICFEr stable post-hospitalisation ou ambulatoire",
+        "en": "Stable post-discharge or ambulatory HFrEF"
+      },
+      "initialDose": {
+        "fr": "Amorcer les 4 piliers à faible dose (ou optimiser les classes manquantes) selon PA, FC, K+ et DFGe.",
+        "en": "Start all 4 pillars at low dose (or add missing classes) guided by BP, HR, K+, and eGFR."
+      },
+      "stepAdjustment": {
+        "fr": "Augmenter toutes les 2 à 4 semaines (STRONG-HF) vers la dose cible maximale tolérée.",
+        "en": "Up-titrate every 2 to 4 weeks (STRONG-HF) toward maximally tolerated target dose."
+      },
+      "monitoringInterval": {
+        "fr": "K+, créatinine/DFGe, PA, FC et poids sec à 1–2 semaines après chaque palier.",
+        "en": "K+, SCr/eGFR, BP, HR, and dry weight 1–2 weeks after each step."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Référer en clinique IC / urgence (911 si instable) si NYHA IV, TAS < 90, FC < 50, K+ >= 5,5 mmol/L, hausse SCr > 30 % ou gain >= 2 kg/48 h.",
+        "en": "Refer to HF clinic / ED (911 if unstable) for NYHA IV, SBP < 90, HR < 50, K+ >= 5.5 mmol/L, SCr rise > 30%, or weight gain >= 2 kg/48 h."
+      },
+      "citationRef": "strong-hf-2022"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-hf-gdmt-baseline",
+      "phase": {
+        "fr": "Panneau HF GDMT — Bilan initial",
+        "en": "HF GDMT Panel — Baseline"
+      },
+      "parameters": {
+        "fr": "creatinine, dfge, k, na, nt_probnp, hb, ferritine, sat_transferrine, tsh, hba1c + PA (assise/debout), FC, poids sec.",
+        "en": "creatinine, dfge, k, na, nt_probnp, hb, ferritine, sat_transferrine, tsh, hba1c + BP (seated/standing), HR, dry weight."
+      },
+      "interval": {
+        "fr": "Avant l’amorce ou le relais de tout pilier GDMT.",
+        "en": "Prior to starting or switching any GDMT pillar."
+      },
+      "actionThresholds": {
+        "fr": "Ferritine < 100 ou 100–299 µg/L avec TSAT < 20 % -> discuter fer IV ; K+ <= 5,0 mmol/L requis avant ARM.",
+        "en": "Ferritin < 100 or 100–299 µg/L with TSAT < 20% -> consider IV iron; K+ <= 5.0 mmol/L required before MRA."
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "panel-hf-gdmt-titration",
+      "phase": {
+        "fr": "Panneau HF GDMT — Titration et entretien",
+        "en": "HF GDMT Panel — Titration and maintenance"
+      },
+      "parameters": {
+        "fr": "k, creatinine, dfge, PA, FC et poids sec ; ajouter na après métolazone.",
+        "en": "k, creatinine, dfge, BP, HR, and dry weight; add na after metolazone."
+      },
+      "interval": {
+        "fr": "1–2 semaines après tout ajout/hausse (3–5 jours après métolazone) ; puis aux 3–6 mois si stable.",
+        "en": "1–2 weeks after any start/increase (3–5 days after metolazone); then q3–6 months once stable."
+      },
+      "actionThresholds": {
+        "fr": "Alerter/suspendre si K+ >= 5,5 mmol/L (911 si >= 6,0), hausse SCr > 30 %, TAS < 90, FC < 50 ou gain >= 2 kg/48 h.",
+        "en": "Alert/hold if K+ >= 5.5 mmol/L (911 if >= 6.0), SCr rise > 30%, SBP < 90, HR < 50, or weight gain >= 2 kg/48 h."
+      },
+      "citationRef": "strong-hf-2022"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "sadmans-hf-caveat",
+      "population": {
+        "fr": "Maladie aiguë / déshydratation (SADMANS en IC)",
+        "en": "Acute sick-day illness (SADMANS in HF)"
+      },
+      "recommendations": {
+        "fr": "Suspendre temporairement iSGLT2, IECA/ARA/ARNI et metformine en vomissements/diarrhée ; individualiser le diurétique de l’anse selon le poids quotidien et la dyspnée.",
+        "en": "Temporarily hold SGLT2i, ACEi/ARB/ARNI, and metformin during vomiting/diarrhea; individualize loop diuretics using daily weight and dyspnea."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Ne JAMAIS suspendre aveuglément le furosémide si poids +>= 2 kg/48 h. Doser cétones sous iSGLT2 même si glycémie < 11–14 mmol/L.",
+        "en": "NEVER blindly withhold furosemide if weight jumps >= 2 kg/48 h. Check ketones on SGLT2i even if BG < 11–14 mmol/L."
+      },
+      "citationRef": "ccs-chfs-2021"
+    },
+    {
+      "id": "hf-ramq-rule32-scope",
+      "population": {
+        "fr": "Cadre Québec — PL 67 et Règle 32 (KN)",
+        "en": "Quebec scope — Bill 67 and Rule 32 (KN)"
+      },
+      "recommendations": {
+        "fr": "Pointeur documentaire : champ chronique KN (Insuffisance cardiaque). Consigner FEVG, K+, DFGe, PA, FC, poids sec et notifier le médecin/clinique IC.",
+        "en": "Reference pointer only: chronic field KN (Heart failure). Document LVEF, K+, eGFR, BP, HR, dry weight, and notify physician/HF clinic."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Vérifier les critères actifs directement dans le Manuel des pharmaciens RAMQ — Pharmasoins n’effectue aucune adjudication ni garantie de paiement.",
+        "en": "Verify active eligibility directly in the official RAMQ Pharmacists Manual — Pharmasoins does not adjudicate payability."
+      },
+      "citationRef": "opq-pl67-guide"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "daily-weight-action-plan",
+      "topic": {
+        "fr": "Pesée matinale et plan d’action congestion",
+        "en": "Daily morning weight and congestion action plan"
+      },
+      "guidance": {
+        "fr": "Se peser chaque matin après la miction, avant le déjeuner, même balance/vêtements. Contacter le pharmacien ou la clinique IC dès >= 2 kg/48 h ou >= 2,5 kg/1 sem ; 911 si dyspnée au repos ou douleur thoracique.",
+        "en": "Weigh every morning post-void, pre-breakfast, same scale/clothing. Call pharmacist/HF clinic for >= 2 kg/48 h or >= 2.5 kg/1 wk; call 911 for rest dyspnea or chest pain."
+      },
+      "citationRef": "nhlbi-hf"
+    },
+    {
+      "id": "sodium-fluids-vaccines",
+      "topic": {
+        "fr": "Sodium, liquides et vaccination",
+        "en": "Sodium, fluids, and immunizations"
+      },
+      "guidance": {
+        "fr": "Limiter le sodium (< 2 g/j selon avis), éviter les MVL effervescents et AINS, restreindre l’alcool, encourager la vaccination influenza/pneumocoque/VRS selon PIQ.",
+        "en": "Moderate sodium (< 2 g/d as advised), avoid effervescent OTCs and NSAIDs, limit alcohol, and encourage influenza/pneumococcal/RSV vaccines per PIQ."
+      },
+      "citationRef": "nhlbi-hf"
+    }
+  ],
+  "publicPatientResources": [
+    {
+      "id": "heart-and-stroke-hf",
+      "authority": "Heart & Stroke Foundation of Canada",
+      "title": {
+        "fr": "Cœur + AVC — Vivre avec l’insuffisance cardiaque",
+        "en": "Heart & Stroke — Heart failure overview and action plan"
+      },
+      "url": "https://www.heartandstroke.ca/"
+    }
+  ]
+}

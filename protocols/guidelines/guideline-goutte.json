@@ -1,0 +1,364 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "goutte",
+  "title": {
+    "fr": "Ligne directrice clinique — Goutte (crise aiguë et traitement hypouricémiant)",
+    "en": "Clinical Practice Guideline — Gout (Acute Flares & Urate-Lowering Therapy)"
+  },
+  "conditionName": {
+    "fr": "Goutte aiguë et hyperuricémie symptomatique de l’adulte",
+    "en": "Adult acute gout and symptomatic chronic gout"
+  },
+  "clinicalDomains": [
+    "rhumatologie",
+    "maladies-chroniques",
+    "nephrologie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-hypertension-arterielle",
+    "pl67-douleur-legere-a-moderee"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Synthèse bilingue originale (ACR 2020 / Santé Canada) : colchicine faible dose (1,2 mg + 0,6 mg à 1 h, max 1,8 mg — jamais horaire jusqu’à diarrhée !), AINS ou prednisone 30–40 mg x 5 j ; NE JAMAIS arrêter allopurinol/fébuxostat en crise aiguë ; cible urate < 360 µmol/L (< 300 si tophus), HLA-B*5801 (DRESS/SJS -> 911), fébuxostat 2e ligne (CARES/FAST) et CI absolue azathioprine/6-MP.",
+    "en": "Original bilingual synthesis (ACR 2020 / Health Canada): low-dose colchicine (1.2 mg + 0.6 mg 1 h later, max 1.8 mg — never hourly until diarrhea!), NSAIDs or prednisone 30–40 mg x 5 d; NEVER stop allopurinol/febuxostat during acute flare; urate < 360 µmol/L (< 300 tophi), HLA-B*5801 (DRESS/SJS -> 911), febuxostat 2nd-line (CARES/FAST), and absolute azathioprine/6-MP CI."
+  },
+  "keywords": [
+    "goutte",
+    "gout",
+    "colchicine",
+    "allopurinol",
+    "febuxostat",
+    "prednisone",
+    "urate",
+    "acide urique",
+    "hla-b5801",
+    "dress",
+    "sjs",
+    "cares",
+    "fast",
+    "tophus"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / Info-Santé 811 — Urgence 911 : suspicion d’arthrite septique (monoarthrite aiguë + fièvre/frissons), éruption fébrile ou atteinte muqueuse sous allopurinol (DRESS/SJS/NET -> STOP immédiat !), toxicité colchicine (diarrhée sanglante/choc/pancytopénie) ou sepsis sous azathioprine.",
+      "en": "911 / Info-Santé 811 — Call 911 immediately: suspected septic arthritis (acute monoarthritis + fever/rigors), febrile rash or mucosal sores on allopurinol (DRESS/SJS/TEN -> STOP!), colchicine toxicity (bloody diarrhea/shock/pancytopenia), or sepsis on azathioprine."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811. Documentation uniquement (Pharmasoins).",
+      "en": "When acute red flags are absent, direct to Info-Santé 811. Documentation only (Pharmasoins)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from Health Canada DPD / safety alerts (OGL-Canada-2.0), CDC arthritis public-domain overview, openFDA single-agent labels (US-Gov-Public-Domain), and primary trial PMIDs (CARES 29527974, FAST 33181081). Zero copied ACR tables or cite-only quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "cdc-arthritis",
+      "authority": "CDC",
+      "title": "Gout & Arthritis Overview (US-Gov-Public-Domain)",
+      "url": "https://www.cdc.gov/arthritis/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database — Colchicine, Allopurinol & Febuxostat (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "pmid-cares",
+      "authority": "NEJM / CARES",
+      "title": "Cardiovascular Safety of Febuxostat or Allopurinol in Gout (PMID 29527974)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29527974/",
+      "publishedDate": "2018-03-12"
+    },
+    {
+      "id": "pmid-fast",
+      "authority": "Lancet / FAST",
+      "title": "Long-term cardiovascular safety of febuxostat vs allopurinol (PMID 33181081)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33181081/",
+      "publishedDate": "2020-11-09"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "gout-flare-vs-septic",
+      "category": "differential",
+      "title": {
+        "fr": "Crise aiguë de goutte vs arthrite septique",
+        "en": "Acute gout flare vs septic arthritis"
+      },
+      "criteria": {
+        "fr": "Début brutal (<= 24 h), douleur/érythème maximal (1re MTP fréquente). Fièvre, frissons, plaie cutanée ou prothèse articulaire -> exclure arthrite septique (911/urgence !).",
+        "en": "Rapid onset (<= 24 h), maximal pain/erythema (classic 1st MTP). Fever, rigors, skin break, or prosthetic joint -> rule out septic arthritis (911/ED!)."
+      },
+      "clinicalNotes": {
+        "fr": "L’urate sérique peut être faussement normal pendant une crise aiguë ; recontrôler 2–4 sem après résolution.",
+        "en": "Serum urate can be falsely normal during an acute flare; recheck 2–4 wk post-resolution."
+      },
+      "citationRef": "cdc-arthritis"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "gout-urate-target",
+      "population": {
+        "fr": "Adulte sous traitement hypouricémiant (THU)",
+        "en": "Adult on urate-lowering therapy (ULT)"
+      },
+      "parameter": {
+        "fr": "Acide urique sérique (urate)",
+        "en": "Serum urate (urate)"
+      },
+      "targetRange": {
+        "fr": "< 360 µmol/L (< 300 µmol/L si tophus ou crises fréquentes)",
+        "en": "< 360 µmol/L (< 300 µmol/L if tophi or severe flares)"
+      },
+      "rationale": {
+        "fr": "Dissout les cristaux d’urate monosodique et prévient les récidives et dommages articulaires.",
+        "en": "Dissolves monosodium urate crystals and prevents recurrences and joint damage."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "gout-acute",
+      "drugClass": {
+        "fr": "Traitement crise aiguë (<= 24–36 h)",
+        "en": "Acute flare therapy (<= 24–36 h)"
+      },
+      "medicationInn": "colchicine",
+      "brandExamplesCanada": [
+        "naproxen",
+        "ibuprofen",
+        "celecoxib",
+        "prednisone"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Colchicine faible dose : 1,2 mg puis 0,6 mg 1 h plus tard (max 1,8 mg — JAMAIS horaire jusqu’à diarrhée !). AINS oral (éviter si DFGe < 30–45, ulcère, IC, AOD). Prednisone orale 30–40 mg OD x 5 j si AINS/colchicine contre-indiqués (avertir hyperglycémie diabétique !).",
+        "en": "Low-dose colchicine: 1.2 mg followed by 0.6 mg 1 h later (max 1.8 mg — NEVER hourly until diarrhea!). Oral NSAID (avoid eGFR < 30–45, ulcer, HF, OAC). Oral prednisone 30–40 mg OD x 5 d if NSAID/colchicine CI (warn diabetic hyperglycemia!)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Colchicine faible dose : 1,2 mg puis 0,6 mg 1 h plus tard (max 1,8 mg — JAMAIS horaire jusqu’à diarrhée !). AINS oral (éviter si DFGe < 30–45, ulcère, IC, AOD). Prednisone orale 30–40 mg OD x 5 j si AINS/colchicine contre-indiqués (avertir hyperglycémie diabétique !).",
+        "en": "Low-dose colchicine: 1.2 mg followed by 0.6 mg 1 h later (max 1.8 mg — NEVER hourly until diarrhea!). Oral NSAID (avoid eGFR < 30–45, ulcer, HF, OAC). Oral prednisone 30–40 mg OD x 5 d if NSAID/colchicine CI (warn diabetic hyperglycemia!)."
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "gout-ult",
+      "drugClass": {
+        "fr": "Traitement hypouricémiant (THU) et prophylaxie 3–6 mois",
+        "en": "Urate-lowering therapy (ULT) & 3–6 mo prophylaxis"
+      },
+      "medicationInn": "allopurinol",
+      "brandExamplesCanada": [
+        "febuxostat",
+        "colchicine"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "NE JAMAIS arrêter un allopurinol ou fébuxostat en cours pendant une crise aiguë ! Allopurinol 1re ligne (même si DFGe < 30 : débuter 50 mg OD si DFGe < 30–60, sinon 100 mg OD) ; dépistage HLA-B*5801 (ascendance asiatique du Sud-Est / africaine). Fébuxostat 2e ligne (alerte CV CARES vs FAST). Co-prescrire colchicine 0,6 mg OD x 3–6 mois lors de l’initiation.",
+        "en": "NEVER stop ongoing allopurinol or febuxostat during an acute flare! Allopurinol 1st-line (even if eGFR < 30: start 50 mg OD if eGFR < 30–60, else 100 mg OD); HLA-B*5801 screen (Southeast Asian/African ancestry). Febuxostat 2nd-line (CARES vs FAST CV warning). Prophylax with colchicine 0.6 mg OD x 3–6 mo on ULT start."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "NE JAMAIS arrêter un allopurinol ou fébuxostat en cours pendant une crise aiguë ! Allopurinol 1re ligne (même si DFGe < 30 : débuter 50 mg OD si DFGe < 30–60, sinon 100 mg OD) ; dépistage HLA-B*5801 (ascendance asiatique du Sud-Est / africaine). Fébuxostat 2e ligne (alerte CV CARES vs FAST). Co-prescrire colchicine 0,6 mg OD x 3–6 mois lors de l’initiation.",
+        "en": "NEVER stop ongoing allopurinol or febuxostat during an acute flare! Allopurinol 1st-line (even if eGFR < 30: start 50 mg OD if eGFR < 30–60, else 100 mg OD); HLA-B*5801 screen (Southeast Asian/African ancestry). Febuxostat 2nd-line (CARES vs FAST CV warning). Prophylax with colchicine 0.6 mg OD x 3–6 mo on ULT start."
+      },
+      "citationRef": "pmid-cares"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "gout-xo-azathioprine",
+      "category": "myopathy-hepatic",
+      "direction": {
+        "fr": "CI ABSOLUE : allopurinol/fébuxostat + azathioprine/6-MP",
+        "en": "ABSOLUTE CI: allopurinol/febuxostat + azathioprine/6-MP"
+      },
+      "interactingAgents": [
+        "febuxostat",
+        "allopurinol",
+        "azathioprine"
+      ],
+      "mechanism": {
+        "fr": "Inhibition xanthine oxydase -> accumulation cytotoxique mortelle de 6-MP.",
+        "en": "Xanthine oxidase blockade -> fatal cytotoxic 6-MP accumulation."
+      },
+      "clinicalManagement": {
+        "fr": "Ne jamais co-délivrer sans protocole spécialisé ; neutropénie fébrile -> 911.",
+        "en": "Never co-dispense without specialist protocol; febrile neutropenia -> 911."
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "gout-colchicine-cyp3a4",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "Colchicine + clarithromycine / Paxlovid / cyclosporine (toxicité mortelle)",
+        "en": "Colchicine + clarithromycin / Paxlovid / cyclosporine (fatal toxicity)"
+      },
+      "interactingAgents": [
+        "colchicine",
+        "clarithromycin",
+        "cyclosporine"
+      ],
+      "mechanism": {
+        "fr": "Inhibition CYP3A4 / P-gp -> neuromyopathie et pancytopénie sévère.",
+        "en": "CYP3A4 / P-gp inhibition -> neuromyopathy and severe pancytopenia."
+      },
+      "clinicalManagement": {
+        "fr": "Éviter en IRC/insuffisance hépatique ; préférer prednisone 30–40 mg OD x 5 j.",
+        "en": "Avoid in CKD/hepatic impairment; prefer prednisone 30–40 mg OD x 5 d."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "gout-allopurinol-titration",
+      "profile": {
+        "fr": "Initiation allopurinol (start low, go slow)",
+        "en": "Allopurinol initiation (start low, go slow)"
+      },
+      "initialDose": {
+        "fr": "100 mg OD (50 mg OD si DFGe < 30–60)",
+        "en": "100 mg OD (50 mg OD if eGFR < 30–60)"
+      },
+      "stepAdjustment": {
+        "fr": "Augmenter de 50–100 mg q2–4 sem jusqu’à urate < 360 µmol/L (< 300 si tophus).",
+        "en": "Titrate by 50–100 mg q2–4 wk to urate < 360 µmol/L (< 300 if tophi)."
+      },
+      "monitoringInterval": {
+        "fr": "Urate et dfge q2–4 sem durant titration, puis q6–12 mois.",
+        "en": "Urate and eGFR q2–4 wk during titration, then q6–12 mo."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Éruption/fièvre/muqueuses -> STOP & 911 (SCAR/DRESS) ; échec -> fébuxostat 2e ligne (FAST/CARES).",
+        "en": "Rash/fever/mucosal sores -> STOP & 911 (SCAR/DRESS); failure -> 2nd-line febuxostat (FAST/CARES)."
+      },
+      "citationRef": "pmid-fast"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-gout-ult-safety",
+      "phase": {
+        "fr": "Panneau isolé 4B — Goutte & THU (allopurinol/fébuxostat)",
+        "en": "Isolated Panel 4B — Gout & ULT (allopurinol/febuxostat)"
+      },
+      "parameters": {
+        "fr": "HLA-B*5801 (avant allopurinol chez populations à risque), urate, creatinine/dfge, alt/ast, bilan CV (fébuxostat), revue diurétiques/AAS.",
+        "en": "HLA-B*5801 (pre-allopurinol in at-risk ancestry), urate, creatinine/eGFR, alt/ast, CV risk (febuxostat), review diuretics/ASA."
+      },
+      "interval": {
+        "fr": "Urate q2–4 sem pendant titration, puis q6–12 mois.",
+        "en": "Urate q2–4 wk during titration, then q6–12 mo."
+      },
+      "actionThresholds": {
+        "fr": "Éruption fébrile -> STOP & 911 ; cible urate < 360 µmol/L (< 300 si tophus).",
+        "en": "Febrile rash -> STOP & 911; target urate < 360 µmol/L (< 300 if tophi)."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "gout-htn-comorbid",
+      "population": {
+        "fr": "Goutte + hypertension / MRC",
+        "en": "Gout + hypertension / CKD"
+      },
+      "recommendations": {
+        "fr": "Revoir thiazides/diurétiques de l’anse/AAS faible dose ; envisager losartan (uricosurique) ou amlodipine pour l’HTA concomitante.",
+        "en": "Review thiazides/loop diuretics/low-dose ASA; consider losartan (uricosuric) or amlodipine for comorbid HTN."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Ne jamais arrêter l’AAS de prévention secondaire CV sans médecin.",
+        "en": "Never stop secondary-prevention CV ASA without physician."
+      },
+      "citationRef": "pmid-fast"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "gout-lifestyle",
+      "topic": {
+        "fr": "Hydratation et alimentation",
+        "en": "Hydration & dietary counseling"
+      },
+      "guidance": {
+        "fr": "Hydratation adéquate, limiter bière/alcools forts, boissons sucrées (fructose) et abats/fruits de mer riches en purines. Poursuivre le THU quotidiennement même en crise.",
+        "en": "Adequate hydration; limit beer/liquor, sugary fructose drinks, and high-purine organ meats/shellfish. Keep taking daily ULT during flares."
+      },
+      "citationRef": "cdc-arthritis"
+    }
+  ]
+}

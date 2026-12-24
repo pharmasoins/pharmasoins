@@ -1,0 +1,552 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-douleur-chronique",
+  "title": {
+    "fr": "Douleur chronique — Suivi thérapeutique et gérance des opioïdes (KH)",
+    "en": "Chronic Pain — Pharmacotherapy Follow-Up & Opioid Stewardship (KH)"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": [
+    "douleur",
+    "maladies-chroniques",
+    "geriatrie"
+  ],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Démarche bilingue pour l’adulte avec douleur chronique non cancéreuse confirmée (>= 3 mois) : écarter queue de cheval, arthrite septique, surdosage opioïde (911 + naloxone) et crise suicidaire (911 / 988 / 1-866-APPELLE / Info-Social 811 option 2) ; évaluer PEG-3, diclofénac topique, SADMANS/AINS, seuils < 50 / >= 90 mg ÉMO/j et limite légale LRCDAS Annexe I / OPQ (aucune initiation opioïde de novo). Pointeur Règle 32 (KH) sans adjudication RAMQ.",
+    "en": "Bilingual pathway for adults with confirmed chronic non-cancer pain (>= 3 mo): rule out cauda equina, septic joint, opioid overdose (911 + naloxone), and suicidal crisis (911 / 988 / 1-866-APPELLE / Info-Social 811 option 2); track PEG-3, topical diclofenac, SADMANS/NSAIDs, < 50 / >= 90 mg MED/d caps, and CDSA Schedule I / OPQ boundary (no de novo opioid start). Rule 32 (KH) pointer only; no RAMQ adjudication."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : surdosage/dépression respiratoire opioïde (naloxone immédiate !), syndrome queue de cheval, arthrite septique fébrile, sevrage brutal baclofène ou crise suicidaire.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: opioid overdose/respiratory depression (give naloxone!), cauda equina syndrome, febrile septic joint, abrupt baclofen withdrawal, or suicidal crisis."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811 (triage clinique) ou Info-Social 811 (option 2, soutien psychosocial).",
+      "en": "When immediate danger is absent, direct patients to Info-Santé 811 (clinical triage) or Info-Social 811 (option 2, psychosocial support)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol referencing McMaster National Pain Centre (cite-only npc.healthsci.mcmaster.ca), Health Canada controlled-substance framework (www.canada.ca, OGL-Canada-2.0), OPQ Bill 67 guide (Decrees 1340-2026 & 1341-2026), and SPACE (PMID 29509867). Zero cite-only verbatim quotes, zero RAMQ adjudication claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de l’article 17 de la Loi sur la pharmacie, du PL 67 (décrets 1340-2026 et 1341-2026, 2026-12-09), de la LRCDAS/NCR fédérale et des normes OPQ, le pharmacien N’INITIE JAMAIS d’opioïde de novo (y compris tramadol Annexe I au Canada) ; il peut optimiser l’analgésie non opioïde, ajuster un traitement déjà prescrit selon les limites légales, prescrire les bilans pertinents et distribuer la naloxone (>= 14 ans).",
+      "en": "Under Québec Pharmacy Act s. 17, Bill 67 (Decrees 1340-2026 & 1341-2026, 2026-12-09), federal CDSA/NCR, and OPQ standards, pharmacists NEVER initiate opioids de novo (including CDSA Schedule I tramadol); they may optimize non-opioid therapy, adjust existing therapy within statutory limits, order relevant labs, and dispense naloxone (>= 14 y)."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-chronic-pain-dx",
+        "label": {
+          "fr": "Diagnostic médical confirmé de douleur chronique non cancéreuse (>= 3 mois), revue DSQ et score fonctionnel PEG-3 documentés.",
+          "en": "Confirmed physician diagnosis of chronic non-cancer pain (>= 3 mo), DSQ review, and baseline PEG-3 functional score documented."
+        },
+        "citationRef": "mcmaster-npc-opioid"
+      },
+      {
+        "id": "cdsa-opq-boundary",
+        "label": {
+          "fr": "Aucune initiation opioïde de novo ; renouvellement/ajustement contrôlé strictement conforme à la LRCDAS (max 2 ans) et aux normes OPQ.",
+          "en": "No de novo opioid initiation; controlled-substance renewals/adjustments strictly follow CDSA (2-yr max) and OPQ standards."
+        },
+        "citationRef": "hc-opioids-cdsa"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "kh-urgent-neuro-infection",
+        "label": {
+          "fr": "Syndrome queue de cheval, arthrite septique, surdosage opioïde/dépression respiratoire (911 + naloxone) ou crise suicidaire (911/988/1-866-APPELLE).",
+          "en": "Cauda equina syndrome, septic arthritis, opioid overdose/respiratory depression (911 + naloxone), or suicidal crisis (911/988/1-866-APPELLE)."
+        },
+        "citationRef": "hc-opioids-cdsa"
+      },
+      {
+        "id": "kh-peds-cancer-oud",
+        "label": {
+          "fr": "Âge < 18 ans, douleur aiguë sévère non diagnostiquée, crise cancéreuse/palliative ou TDO actif non pris en charge par une équipe TAO.",
+          "en": "Age < 18 y, undiagnosed acute severe pain, cancer/palliative crisis, or active uncontrolled OUD without an OAT team."
+        },
+        "citationRef": "opq-pl67"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner score PEG-3, dose quotidienne en ÉMO/j, revue DSQ, offre de naloxone, laxatif stimulant+osmotique si opioïde, et avis écrit au prescripteur.",
+        "en": "Document PEG-3 score, daily MED, DSQ review, naloxone offer, stimulant+osmotic laxative if on opioid, and written notice to prescriber."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pointeur documentaire Règle 32 : champ chronique KH (Douleur chronique). Vérifier l’admissibilité active directement dans le Manuel des pharmaciens RAMQ — Pharmasoins n’adjudique pas la payabilité.",
+      "en": "Rule 32 reference pointer only: chronic field KH (Chronic pain). Verify active eligibility directly in the official RAMQ Pharmacists Manual — Pharmasoins does not adjudicate payability."
+    }
+  },
+  "citations": [
+    {
+      "id": "mcmaster-npc-opioid",
+      "authority": "McMaster National Pain Centre",
+      "title": "Canadian Guideline for Opioids for Chronic Non-Cancer Pain",
+      "url": "https://npc.healthsci.mcmaster.ca/",
+      "publishedDate": "2017-05-08"
+    },
+    {
+      "id": "hc-opioids-cdsa",
+      "authority": "Health Canada",
+      "title": "Controlled Substances & Opioids Regulatory Overview (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/health-canada/services/opioids.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "pmid-space",
+      "authority": "JAMA / SPACE",
+      "title": "Opioid vs Nonopioid Medications in Chronic Back/OA Pain (PMID 29509867)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29509867/",
+      "publishedDate": "2018-03-01"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "overdose_or_cauda_equina",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "fr": "Signe de surdosage/dépression respiratoire, syndrome queue de cheval, arthrite septique fébrile ou sevrage baclofène ?",
+        "en": "Signs of opioid overdose/respiratory depression, cauda equina, febrile septic joint, or abrupt baclofen withdrawal?"
+      }
+    },
+    {
+      "id": "imminent_suicide_crisis",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "fr": "Idéation suicidaire active avec plan/intention ?",
+        "en": "Active suicidal ideation with plan/intent?"
+      }
+    },
+    {
+      "id": "under_18_or_cancer_oud",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "fr": "Âge < 18 ans, douleur aiguë non diagnostiquée, crise cancéreuse/palliative ou TDO non stabilisé ?",
+        "en": "Age < 18 y, undiagnosed acute severe pain, cancer/palliative crisis, or uncontrolled OUD?"
+      }
+    },
+    {
+      "id": "confirmed_chronic_pain",
+      "type": "boolean",
+      "required": false,
+      "label": {
+        "fr": "Douleur chronique non cancéreuse >= 3 mois confirmée avec ordonnance active ?",
+        "en": "Confirmed chronic non-cancer pain >= 3 months with active prescription?"
+      }
+    },
+    {
+      "id": "peg_pain_avg",
+      "type": "number",
+      "required": false,
+      "label": {
+        "fr": "PEG-1 : Intensité moyenne de la douleur cette semaine (0–10)",
+        "en": "PEG-1: Average pain intensity this week (0–10)"
+      },
+      "min": 0,
+      "max": 10
+    },
+    {
+      "id": "peg_enjoyment",
+      "type": "number",
+      "required": false,
+      "label": {
+        "fr": "PEG-2 : Interférence avec le plaisir de vivre (0–10)",
+        "en": "PEG-2: Interference with enjoyment of life (0–10)"
+      },
+      "min": 0,
+      "max": 10
+    },
+    {
+      "id": "peg_activity",
+      "type": "number",
+      "required": false,
+      "label": {
+        "fr": "PEG-3 : Interférence avec l’activité générale (0–10)",
+        "en": "PEG-3: Interference with general activity (0–10)"
+      },
+      "min": 0,
+      "max": 10
+    },
+    {
+      "id": "daily_med_mg",
+      "type": "number",
+      "required": false,
+      "label": {
+        "fr": "Dose opioïde actuelle en équivalents morphiniques (mg ÉMO/j, 0 si aucun)",
+        "en": "Current opioid dose in morphine equivalents (mg MED/d, 0 if none)"
+      },
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "id": "co_bzra_or_no_naloxone",
+      "type": "boolean",
+      "required": false,
+      "label": {
+        "fr": "Co-prescription BZRA/opioïde, fentanyl naïf ou absence de trousse naloxone ?",
+        "en": "Opioid + BZRA co-prescribing, opioid-naive fentanyl, or missing naloxone kit?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "kh-overdose-cauda-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Surdosage opioïde (+ naloxone), queue de cheval, arthrite septique ou sevrage baclofène -> 911 immédiatement.",
+        "en": "Opioid overdose (+ naloxone), cauda equina, septic joint, or baclofen withdrawal -> 911 immediately."
+      },
+      "when": {
+        "questionId": "overdose_or_cauda_equina",
+        "equals": true
+      },
+      "citationRef": "hc-opioids-cdsa"
+    },
+    {
+      "code": "kh-suicide-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Crise suicidaire active -> 911 immédiatement (plus 988 / 1-866-APPELLE / Info-Social 811 option 2).",
+        "en": "Active suicidal crisis -> 911 immediately (plus 988 / 1-866-APPELLE / Info-Social 811 option 2)."
+      },
+      "when": {
+        "questionId": "imminent_suicide_crisis",
+        "equals": true
+      },
+      "citationRef": "hc-opioids-cdsa"
+    },
+    {
+      "code": "kh-exclusion-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Population exclue (< 18 ans, douleur aiguë non diagnostiquée, crise palliative ou TDO non stabilisé) -> référence médicale.",
+        "en": "Excluded population (< 18 y, undiagnosed acute pain, palliative crisis, or uncontrolled OUD) -> physician referral."
+      },
+      "when": {
+        "questionId": "under_18_or_cancer_oud",
+        "equals": true
+      },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "peg3-burden",
+      "name": {
+        "fr": "Indice PEG-3 (somme douleur/fonction, 0–30)",
+        "en": "PEG-3 Pain/Function Burden Index (sum 0–30)"
+      },
+      "description": {
+        "fr": "Outil de suivi fonctionnel sur 3 items (douleur, plaisir de vivre, activité ; >= 12 = impact modéré à sévère).",
+        "en": "3-item functional tracking aid (pain, enjoyment, activity; >= 12 = moderate-to-severe interference)."
+      },
+      "items": [
+        {
+          "id": "peg-i1",
+          "questionId": "peg_pain_avg",
+          "when": {
+            "questionId": "peg_pain_avg",
+            "gte": 4
+          },
+          "points": 1,
+          "label": {
+            "fr": "Douleur >= 4/10",
+            "en": "Pain >= 4/10"
+          }
+        },
+        {
+          "id": "peg-i2",
+          "questionId": "peg_enjoyment",
+          "when": {
+            "questionId": "peg_enjoyment",
+            "gte": 4
+          },
+          "points": 1,
+          "label": {
+            "fr": "Interférence plaisir >= 4/10",
+            "en": "Enjoyment interference >= 4/10"
+          }
+        },
+        {
+          "id": "peg-i3",
+          "questionId": "peg_activity",
+          "when": {
+            "questionId": "peg_activity",
+            "gte": 4
+          },
+          "points": 1,
+          "label": {
+            "fr": "Interférence activité >= 4/10",
+            "en": "Activity interference >= 4/10"
+          }
+        }
+      ],
+      "bands": [
+        {
+          "id": "peg-low",
+          "minScore": 0,
+          "maxScore": 1,
+          "label": {
+            "fr": "Impact fonctionnel léger",
+            "en": "Mild functional interference"
+          },
+          "recommendation": {
+            "fr": "Poursuivre mesures non pharmacologiques et suivi structuré.",
+            "en": "Continue non-pharmacologic care and structured follow-up."
+          }
+        },
+        {
+          "id": "peg-high",
+          "minScore": 2,
+          "maxScore": 3,
+          "label": {
+            "fr": "Impact fonctionnel modéré à élevé",
+            "en": "Moderate-to-high functional interference"
+          },
+          "recommendation": {
+            "fr": "Optimiser analgésie multimodale non opioïde et revoir le plan avec le prescripteur.",
+            "en": "Optimize multimodal non-opioid therapy and review plan with prescriber."
+          }
+        }
+      ],
+      "citationRef": "mcmaster-npc-opioid"
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "kh-dt-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": {
+        "fr": "Urgence vitale (911 / naloxone / 988)",
+        "en": "Life-threatening emergency (911 / naloxone / 988)"
+      },
+      "rationale": {
+        "fr": "Dépression respiratoire, queue de cheval, arthrite septique, sevrage baclofène ou crise suicidaire -> 911 immédiatement.",
+        "en": "Respiratory depression, cauda equina, septic joint, baclofen withdrawal, or suicidal crisis -> 911 immediately."
+      },
+      "when": {
+        "any": [
+          {
+            "redFlagSeverity": "urgent-911"
+          }
+        ]
+      },
+      "citationRef": "hc-opioids-cdsa"
+    },
+    {
+      "id": "kh-dt-excl",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": {
+        "fr": "Exclusion clinique/légale — référence médicale",
+        "en": "Clinical/legal exclusion — physician referral"
+      },
+      "rationale": {
+        "fr": "Âge < 18 ans, douleur aiguë non diagnostiquée, crise cancéreuse ou TDO actif -> orientation médicale/TAO.",
+        "en": "Age < 18 y, undiagnosed acute pain, cancer crisis, or active OUD -> medical/OAT referral."
+      },
+      "when": {
+        "any": [
+          {
+            "redFlagSeverity": "refer-md-same-day"
+          }
+        ]
+      },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "id": "kh-dt-high-med",
+      "priority": 30,
+      "outcome": "refer-specialist",
+      "label": {
+        "fr": "Alerte >= 90 mg ÉMO/j ou co-BZRA — révision prescripteur / naloxone",
+        "en": ">= 90 mg MED/d or co-BZRA alert — prescriber review / naloxone"
+      },
+      "rationale": {
+        "fr": "Seuil critique >= 90 mg ÉMO/j ou co-prescription BZRA/fentanyl naïf : offrir naloxone gratuite (>= 14 ans) et aviser le prescripteur (AUCUNE coupure brutale !).",
+        "en": "Critical >= 90 mg MED/d or BZRA/naive-fentanyl hazard: dispense free naloxone (>= 14 y) and notify prescriber (NO abrupt stop!)."
+      },
+      "when": {
+        "any": [
+          {
+            "questionId": "daily_med_mg",
+            "gte": 90
+          },
+          {
+            "questionId": "co_bzra_or_no_naloxone",
+            "equals": true
+          }
+        ]
+      },
+      "citationRef": "mcmaster-npc-opioid"
+    },
+    {
+      "id": "kh-dt-adjust",
+      "priority": 40,
+      "outcome": "adjust-therapy",
+      "label": {
+        "fr": "Optimisation non opioïde / suivi PEG-3 documenté",
+        "en": "Non-opioid optimization / documented PEG-3 follow-up"
+      },
+      "rationale": {
+        "fr": "Douleur chronique confirmée, stable, sans drapeau rouge et < 90 mg ÉMO/j : optimiser options non opioïdes (diclofénac topique, acétaminophène, co-analgésique neuropathique) et prophylaxie laxative (sennosides/PEG 3350, pas docusate).",
+        "en": "Confirmed stable chronic pain without red flags and < 90 mg MED/d: optimize non-opioid options (topical diclofenac, acetaminophen, neuropathic co-analgesic) and laxative prophylaxis (sennosides/PEG 3350, not docusate)."
+      },
+      "when": {
+        "all": [
+          {
+            "questionId": "confirmed_chronic_pain",
+            "equals": true
+          },
+          {
+            "calculatorId": "peg3-burden",
+            "gte": 2
+          },
+          {
+            "questionId": "daily_med_mg",
+            "lte": 89
+          }
+        ]
+      },
+      "citationRef": "pmid-space"
+    },
+    {
+      "id": "kh-dt-fallback",
+      "priority": 99,
+      "outcome": "observation-supportive",
+      "label": {
+        "fr": "Soutien multimodal, information et triage Info-Santé 811",
+        "en": "Multimodal support, counseling & Info-Santé 811 triage"
+      },
+      "rationale": {
+        "fr": "Poursuivre les données manquantes (PEG-3, DSQ, ÉMO/j) ; éducation sur naloxone et disposition sécuritaire ; Info-Santé 811 si symptôme non urgent.",
+        "en": "Complete missing intake (PEG-3, DSQ, MED/d); counsel on naloxone and safe disposal; Info-Santé 811 for non-urgent concerns."
+      },
+      "when": {
+        "fallback": true
+      },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "kh-opt-topical-diclofenac",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "diclofenac",
+      "route": "topical",
+      "regimen": {
+        "fr": "Application locale sur articulation intacte selon monographie (plus faible exposition systémique que voie orale).",
+        "en": "Local application to intact joint per monograph (much lower systemic exposure than oral)."
+      },
+      "duration": {
+        "fr": "Réévaluation q4–12 sem",
+        "en": "Reassess q4–12 wk"
+      },
+      "cautions": {
+        "fr": "Éviter peau lésée ; vérifier SADMANS et CI 3e trimestre.",
+        "en": "Avoid broken skin; check SADMANS & 3rd-trimester CI."
+      },
+      "citationRef": "pmid-space"
+    },
+    {
+      "id": "kh-opt-laxative",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "polyethylene-glycol-3350",
+      "route": "PO",
+      "regimen": {
+        "fr": "17 g OD + sennosides si requis dès le jour 1 sous opioïde (NE PAS recommander docusate !).",
+        "en": "17 g OD + sennosides as needed from day 1 on opioid (DO NOT recommend docusate!)."
+      },
+      "duration": {
+        "fr": "Toute la durée de l’opioïde",
+        "en": "Entire duration of opioid"
+      },
+      "cautions": {
+        "fr": "Exclure occlusion intestinale (douleur sévère/vomissements -> 911).",
+        "en": "Exclude bowel obstruction (severe pain/vomiting -> 911)."
+      },
+      "citationRef": "mcmaster-npc-opioid"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "kh-fu-2to4wk",
+      "timeframe": {
+        "fr": "2 à 4 semaines post-ajustement",
+        "en": "2 to 4 weeks post-adjustment"
+      },
+      "criteria": {
+        "fr": "Réévaluer PEG-3, constipation, somnolence, ÉMO/j et validité de la trousse naloxone.",
+        "en": "Reassess PEG-3, bowel habit, sedation, daily MED, and naloxone expiry."
+      },
+      "actionIfNotImproved": {
+        "fr": "Aviser le prescripteur pour réévaluation multimodale ou clinique de douleur chronique ; urgence -> 911.",
+        "en": "Notify prescriber for multimodal review or pain clinic referral; emergency -> 911."
+      },
+      "citationRef": "mcmaster-npc-opioid"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "kh-crisis-multimodal",
+      "label": {
+        "fr": "Physiothérapie, exercice adapté, gestion poids et remise des lignes de crise : 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811.",
+        "en": "Physio, adapted exercise, weight support, and crisis lines: 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811."
+      },
+      "citationRef": "mcmaster-npc-opioid"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "chk-kh-cdsa",
+      "label": {
+        "fr": "Confirmer aucune initiation opioïde de novo (LRCDAS Annexe I, tramadol inclus) et vérifier DSQ + ÉMO/j (< 50 / >= 90 mg).",
+        "en": "Confirm no de novo opioid start (CDSA Schedule I incl. tramadol) and verify DSQ + daily MED (< 50 / >= 90 mg)."
+      },
+      "citationRef": "hc-opioids-cdsa"
+    },
+    {
+      "id": "chk-kh-naloxone",
+      "label": {
+        "fr": "Proposer trousse naloxone gratuite (>= 14 ans) et laxatif stimulant+osmotique (pas docusate) si opioïde.",
+        "en": "Offer free naloxone kit (>= 14 y) and stimulant+osmotic laxative (not docusate) if on opioid."
+      },
+      "citationRef": "hc-opioids-cdsa"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "tpl-kh-chart",
+      "label": {
+        "fr": "Documenter score PEG-3, ÉMO/j, revue DSQ, offre naloxone et pointeur Règle 32 (KH) au dossier local.",
+        "en": "Record PEG-3 score, daily MED, DSQ review, naloxone offer, and Rule 32 (KH) pointer in local chart."
+      }
+    }
+  ]
+}

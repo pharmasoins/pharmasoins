@@ -1,0 +1,493 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "maladie-vasculaire-avc-circulation",
+  "title": {
+    "fr": "Ligne directrice clinique — MVAS, AVC/ICT, insuffisance veineuse, orthostase, Raynaud et péricardite",
+    "en": "Clinical Practice Guideline — PAD, Stroke/TIA, CVI, Orthostasis, Raynaud, and Pericarditis"
+  },
+  "conditionName": {
+    "fr": "Maladies vasculaires périphériques, prévention secondaire d’AVC et troubles de la circulation",
+    "en": "Peripheral vascular disease, secondary stroke prevention, and circulation disorders"
+  },
+  "clinicalDomains": [
+    "cardiologie",
+    "neurologie",
+    "maladies-chroniques",
+    "geriatrie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-dyslipidemie",
+    "chronic-hypertension-arterielle",
+    "chronic-diabete-type-2",
+    "chronic-anticoagulotherapie",
+    "pl41-cessation-tabagique",
+    "pl41-prophylaxie-cytoprotectrice-ains"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-22",
+  "summary": {
+    "fr": "Six volets pratiques pour la pharmacie québécoise : MVAS (COMPASS 2,5 mg BID + AAS 81, 6 P -> 911), AVC/ICT (FAST -> 911, DAPT 21 j puis SAPT), IVC (barrière ABI obligatoire avant compression >= 20–30 mmHg), hypotension orthostatique (déprescription + midodrine >= 4 h avant coucher), Raynaud (BCC-DHP) et péricardite aiguë (colchicine 3 mois + repos jusqu’à CRP normale).",
+    "en": "Six practical Quebec pharmacy modules: PAD (COMPASS 2.5 mg BID + ASA 81, 6 Ps -> 911), Stroke/TIA (FAST -> 911, 21-d DAPT step-down), CVI (mandatory ABI gate before >= 20–30 mmHg compression), orthostasis (deprescribing + midodrine >= 4 h pre-bed), Raynaud (DHP-CCB), and acute pericarditis (3-mo colchicine + exercise hold until CRP normal)."
+  },
+  "keywords": [
+    "mvas",
+    "pad",
+    "compass",
+    "voyager pad",
+    "avc",
+    "stroke",
+    "fast",
+    "chance",
+    "point",
+    "thales",
+    "cvi",
+    "insuffisance veineuse",
+    "abi",
+    "compression",
+    "orthostase",
+    "midodrine",
+    "fludrocortisone",
+    "raynaud",
+    "pericardite",
+    "pericarditis",
+    "icap",
+    "cope"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Appeler IMMÉDIATEMENT le 911 pour : AVC/ICT (FAST : visage affaissé, bras faible, parole troublée, même transitoire), ischémie aiguë d’un membre (6 P : douleur, pâleur, absence de pouls, paresthésie, paralysie, froidure), syncope avec douleur thoracique/effort/traumatisme ou tamponnade péricardique (hypotension, dyspnée sévère, fièvre > 38 °C).",
+      "en": "Call 911 IMMEDIATELY for: Stroke/TIA (FAST: Face drooping, Arm weakness, Speech difficulty, even if resolved), Acute Limb Ischemia (6 Ps: Pain, Pallor, Pulselessness, Paresthesia, Paralysis, Poikilothermia), syncope with chest pain/exertion/head trauma, or pericardial tamponade (hypotension, severe dyspnea, fever > 38 °C)."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe d’alarme vasculaire, neurologique ou hémodynamique, orienter vers Info-Santé 811 hors des heures d’ouverture.",
+      "en": "When vascular, neurological, or hemodynamic red flags are absent, direct patients to Info-Santé 811 after hours."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from primary metadata (CCS 2022 PAD, CSBPR Stroke 2020/2023, COMPASS, VOYAGER PAD, CHANCE, POINT, THALES, ICAP, COPE), Heart & Stroke/CSBPR cite-only guides (zero verbatim quotes), Health Canada DPD/openFDA metadata, and US-Gov-Public-Domain NIH NHLBI/NINDS overviews.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-22",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "ccs-pad-2022",
+      "authority": "CCS / Can J Cardiol",
+      "title": "Canadian Cardiovascular Society 2022 Guidelines for Peripheral Arterial Disease (Abramson et al., Can J Cardiol 2022; PMID 35537813)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35537813/",
+      "publishedDate": "2022-05-01"
+    },
+    {
+      "id": "csbpr-stroke-2020",
+      "authority": "Heart & Stroke / CSBPR",
+      "title": "Canadian Stroke Best Practice Recommendations: Secondary Prevention of Stroke Update 2020 (PMID 34140063)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34140063/",
+      "publishedDate": "2021-06-21"
+    },
+    {
+      "id": "compass-2017",
+      "authority": "NEJM / COMPASS",
+      "title": "Rivaroxaban with or without Aspirin in Stable Cardiovascular Disease (Eikelboom et al., N Engl J Med 2017; PMID 28844192)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28844192/",
+      "publishedDate": "2017-10-05"
+    },
+    {
+      "id": "chance-2013",
+      "authority": "NEJM / CHANCE",
+      "title": "Clopidogrel with aspirin in acute minor stroke or transient ischemic attack (Wang et al., N Engl J Med 2013; PMID 23803136)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23803136/",
+      "publishedDate": "2013-07-04"
+    },
+    {
+      "id": "icap-2013",
+      "authority": "NEJM / ICAP",
+      "title": "A randomized trial of colchicine for acute pericarditis (Imazio et al., N Engl J Med 2013; PMID 23992557)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23992557/",
+      "publishedDate": "2013-10-17"
+    },
+    {
+      "id": "ninds-stroke",
+      "authority": "NIH / NINDS",
+      "title": "Stroke — Information, Signs and Secondary Prevention (US-Gov-Public-Domain)",
+      "url": "https://www.ninds.nih.gov/health-information/disorders/stroke",
+      "publishedDate": "2026-12-22"
+    },
+    {
+      "id": "nhlbi-pad-peri",
+      "authority": "NIH / NHLBI",
+      "title": "Peripheral Artery Disease Overview (US-Gov-Public-Domain)",
+      "url": "https://www.nhlbi.nih.gov/health/peripheral-artery-disease",
+      "publishedDate": "2026-12-22"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "pad-6ps-and-compass",
+      "category": "pad",
+      "title": {
+        "fr": "MVAS — Ischémie aiguë (6 P -> 911) et sélection antithrombotique",
+        "en": "PAD — Acute Limb Ischemia (6 Ps -> 911) & antithrombotic selection"
+      },
+      "criteria": {
+        "fr": "Les 6 P (Pain/douleur, Pallor/pâleur, Pulselessness/pouls absent, Paresthesia, Paralysis, Poikilothermia/froidure) = 911 immédiat. Piège canadien : le cilostazol N’EST PAS commercialisé au Canada (PAS uniquement ; CI en IC).",
+        "en": "The 6 Ps (Pain, Pallor, Pulselessness, Paresthesia, Paralysis, Poikilothermia/cold limb) = immediate 911. Canadian trap: cilostazol is NOT marketed in Canada (SAP only; CI in HF)."
+      },
+      "citationRef": "ccs-pad-2022"
+    },
+    {
+      "id": "stroke-fast-dapt",
+      "category": "stroke-tia",
+      "title": {
+        "fr": "AVC / ICT — Alerte FAST (911) et DAPT brève de 21 jours",
+        "en": "Stroke / TIA — FAST alert (911) & 21-day short DAPT"
+      },
+      "criteria": {
+        "fr": "AVC mineur (NIHSS <= 3) ou ICT à haut risque (ABCD2 >= 4) : AAS 81 mg + clopidogrel 75 mg x 21 jours SEULEMENT (CHANCE/POINT ; ou 30 j AAS + ticagrélor, THALES), puis désescalade OBLIGATOIRE vers SAPT ! Ne JAMAIS poursuivre la DAPT chronique post-AVC (risque hémorragique intracrânien).",
+        "en": "Minor stroke (NIHSS <= 3) or high-risk TIA (ABCD2 >= 4): ASA 81 mg + clopidogrel 75 mg x 21 days ONLY (CHANCE/POINT; or 30 d ASA + ticagrelor, THALES), then MANDATORY step-down to SAPT! NEVER continue chronic stroke DAPT (ICH hazard)."
+      },
+      "citationRef": "chance-2013"
+    },
+    {
+      "id": "cvi-abi-gate",
+      "category": "cvi",
+      "title": {
+        "fr": "Insuffisance veineuse chronique (IVC) — barrière ABI obligatoire",
+        "en": "Chronic venous insufficiency (CVI) — mandatory ABI gate"
+      },
+      "criteria": {
+        "fr": "Exclure la MVAS par pouls et indice tibio-brachial (ABI) AVANT toute compression >= 20–30 mmHg ! ABI < 0,5–0,6 = CONTRE-INDIQUÉ (nécrose ischémique) ; ABI 0,6–0,8 = compression réduite sous avis spécialisé uniquement. Classe 15–20 mmHg = MVL (aucun lien de facturation RAMQ).",
+        "en": "Exclude PAD by pulses and Ankle-Brachial Index (ABI) BEFORE >= 20–30 mmHg compression! ABI < 0.5–0.6 = CONTRAINDICATED (ischemic necrosis); ABI 0.6–0.8 = reduced compression only under specialist care. 15–20 mmHg = OTC (zero RAMQ billing link)."
+      },
+      "citationRef": "ccs-pad-2022"
+    },
+    {
+      "id": "orthostasis-criteria",
+      "category": "orthostasis",
+      "title": {
+        "fr": "Hypotension orthostatique (>= 20/10 mmHg en 3 min)",
+        "en": "Orthostatic hypotension (>= 20/10 mmHg within 3 min)"
+      },
+      "criteria": {
+        "fr": "Chute de TAS >= 20 mmHg OU TAD >= 10 mmHg dans les 3 minutes suivant le lever. Étape 1 : déprescrire les coupables (Règle 38 : alpha-bloquants, diurétiques, nitrates, ATC, antipsychotiques, PDE5i, surtraitement HTA).",
+        "en": "SBP drop >= 20 mmHg OR DBP drop >= 10 mmHg within 3 minutes of standing. Step 1: deprescribe culprits (Rule 38: alpha-blockers, diuretics, nitrates, TCAs, antipsychotics, PDE5i, over-treated HTN)."
+      },
+      "citationRef": "nhlbi-pad-peri"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "pad-stroke-targets",
+      "population": {
+        "fr": "MVAS et prévention secondaire AVC/ICT",
+        "en": "PAD and secondary stroke/TIA prevention"
+      },
+      "parameter": {
+        "fr": "C-LDL, PA et sevrage tabagique",
+        "en": "LDL-C, BP, and smoking cessation"
+      },
+      "targetRange": {
+        "fr": "C-LDL < 1,8 mmol/L (statine haute intensité), PA < 140/90 (< 130/80 stabilisé post-AVC) et arrêt tabagique (#1 pour sauver le membre en MVAS).",
+        "en": "LDL-C < 1.8 mmol/L (high-intensity statin), BP < 140/90 (< 130/80 stabilized post-stroke), and smoking cessation (#1 limb-saving measure in PAD)."
+      },
+      "rationale": {
+        "fr": "Prévient les événements CV majeurs et la perte de membre (CCS 2022 / CSBPR).",
+        "en": "Prevents major CV and limb events (CCS 2022 / CSBPR)."
+      },
+      "citationRef": "csbpr-stroke-2020"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "compass-rivaroxaban-pad",
+      "drugClass": {
+        "fr": "Antithrombotique vasculaire (MVAS haut risque)",
+        "en": "Vascular dual-pathway inhibition (high-risk PAD)"
+      },
+      "medicationInn": "rivaroxaban 2.5 mg + ASA 81 mg",
+      "brandExamplesCanada": ["Xarelto"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Rivaroxaban 2,5 mg PO BID + AAS 81 mg OD (ou SAPT seul : AAS 81 mg ou clopidogrel 75 mg).",
+        "en": "Rivaroxaban 2.5 mg PO BID + ASA 81 mg OD (or SAPT alone: ASA 81 mg or clopidogrel 75 mg)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "2,5 mg BID + AAS 81 mg OD (COMPASS / VOYAGER PAD).",
+        "en": "2.5 mg BID + ASA 81 mg OD (COMPASS / VOYAGER PAD)."
+      },
+      "titrationGuidance": {
+        "fr": "AVERTISSEMENT : 2,5 mg BID N’EST PAS une dose FA ni TEV ! Réservé à la MVAS/MC chronique sans haut risque hémorragique.",
+        "en": "WARNING: 2.5 mg BID is NOT an AF or VTE dose! Reserved for chronic PAD/CAD without high bleeding risk."
+      },
+      "renalAdjustment": {
+        "fr": "Éviter si CrCl < 15 mL/min (prudence 15–29).",
+        "en": "Avoid if CrCl < 15 mL/min (caution 15–29)."
+      },
+      "hepaticAdjustment": {
+        "fr": "CI si Child-Pugh B/C avec coagulopathie.",
+        "en": "CI in Child-Pugh B/C with coagulopathy."
+      },
+      "contraindications": {
+        "fr": "Haut risque hémorragique, antécédent d’AVC hémorragique ou lacunaire récent.",
+        "en": "High bleeding risk, prior hemorrhagic stroke or recent lacunar infarct."
+      },
+      "adverseEffects": {
+        "fr": "Hémorragie GI ou majeure.",
+        "en": "GI or major bleeding."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Comprimé 2,5 mg commercialisé au Canada (vérifier RAMQ directement).",
+        "en": "2.5 mg tablet marketed in Canada (verify RAMQ directly)."
+      },
+      "clinicalPearls": {
+        "fr": "Rappel AVC : le prasugrel est ABSOLUMENT contre-indiqué en antécédent d’AVC/ICT.",
+        "en": "Stroke reminder: prasugrel is ABSOLUTELY contraindicated in prior stroke/TIA."
+      },
+      "citationRef": "compass-2017"
+    },
+    {
+      "id": "midodrine-orthostasis",
+      "drugClass": {
+        "fr": "Agoniste alpha-1 (hypotension orthostatique)",
+        "en": "Alpha-1 agonist (orthostatic hypotension)"
+      },
+      "medicationInn": "midodrine",
+      "brandExamplesCanada": ["Amatine"],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "2,5 mg PO TID le jour (prises espacées ~4 h).",
+        "en": "2.5 mg PO TID daytime (~4 h apart)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "2,5 à 10 mg TID (en position debout/active uniquement).",
+        "en": "2.5 to 10 mg TID (upright daytime doses only)."
+      },
+      "titrationGuidance": {
+        "fr": "DERNIÈRE DOSE >= 4 heures avant le coucher (jamais après ~18:00) ; ne pas s’allonger pendant 3–4 h après chaque prise.",
+        "en": "LAST DOSE >= 4 hours before bedtime (never after ~18:00); do NOT lie flat for 3–4 h after dosing."
+      },
+      "renalAdjustment": {
+        "fr": "Débuter à 2,5 mg TID si insuffisance rénale (CI maladie rénale aiguë).",
+        "en": "Start 2.5 mg TID in CKD (CI acute renal disease)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Prudence si insuffisance hépatique.",
+        "en": "Caution in hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "Hypertension de décubitus sévère, coronaropathie sévère, maladie rénale aiguë, rétention urinaire.",
+        "en": "Severe supine HTN, severe CAD, acute renal disease, urinary retention."
+      },
+      "adverseEffects": {
+        "fr": "Hypertension de décubitus, piloérection/prurit cuir chevelu, rétention urinaire.",
+        "en": "Supine hypertension, piloerection/scalp pruritus, urinary retention."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (Amatine). Alternative : fludrocortisone 0,05–0,2 mg OD (surveiller K+, œdème ; éviter en IC).",
+        "en": "Marketed in Canada (Amatine). Alternative: fludrocortisone 0.05–0.2 mg OD (monitor K+, edema; avoid in HF)."
+      },
+      "clinicalPearls": {
+        "fr": "Vérifier en priorité l’hydratation (2–2,5 L/j sauf restriction IC), le lever progressif et le surélèvement tête de lit 10–15°.",
+        "en": "Prioritize fluids (2–2.5 L/d unless HF-restricted), slow rising, and 10–15° head-of-bed elevation first."
+      },
+      "citationRef": "nhlbi-pad-peri"
+    },
+    {
+      "id": "nifedipine-raynaud",
+      "drugClass": {
+        "fr": "BCC-DHP (phénomène de Raynaud)",
+        "en": "DHP-CCB (Raynaud phenomenon)"
+      },
+      "medicationInn": "nifedipine XL / amlodipine",
+      "brandExamplesCanada": ["Adalat XL", "Norvasc"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Nifédipine XL 20–30 mg OD ou amlodipine 2,5–5 mg OD (jamais de capsules IR !).",
+        "en": "Nifedipine XL 20–30 mg OD or amlodipine 2.5–5 mg OD (never IR capsules!)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Nifédipine XL 30–90 mg OD ; amlodipine 5–10 mg OD.",
+        "en": "Nifedipine XL 30–90 mg OD; amlodipine 5–10 mg OD."
+      },
+      "titrationGuidance": {
+        "fr": "Éviter les vasoconstricteurs (pseudoéphédrine, ergots) et bêta-bloquants non sélectifs (propranolol).",
+        "en": "Avoid vasoconstrictors (pseudoephedrine, ergots) and non-selective beta-blockers (propranolol)."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement.",
+        "en": "No adjustment."
+      },
+      "hepaticAdjustment": {
+        "fr": "Réduire amlodipine en cirrhose sévère.",
+        "en": "Reduce amlodipine in severe cirrhosis."
+      },
+      "contraindications": {
+        "fr": "Hypotension sévère, allergie ; ne jamais croquer nifédipine XL (comprimé fantôme normal).",
+        "en": "Severe hypotension; never crush nifedipine XL (ghost tablet in stool is normal)."
+      },
+      "adverseEffects": {
+        "fr": "Œdème malléolaire, céphalées, bouffées vasomotrices.",
+        "en": "Ankle edema, headache, flushing."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Disponibles au Canada.",
+        "en": "Marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Drapeaux rouges Raynaud secondaire : début > 30–40 ans, asymétrie, ulcères digitaux -> rhumatologie (doigt nécrotique -> urgence).",
+        "en": "Secondary Raynaud red flags: onset > 30–40 y, asymmetric digits, ulcers -> rheumatology (necrotic/black digit -> urgent ED)."
+      },
+      "citationRef": "nhlbi-pad-peri"
+    },
+    {
+      "id": "pericarditis-colchicine-nsaid",
+      "drugClass": {
+        "fr": "AINS/AAS + colchicine 3 mois (péricardite aiguë)",
+        "en": "NSAID/ASA + 3-month colchicine (acute pericarditis)"
+      },
+      "medicationInn": "colchicine + ibuprofen / ASA",
+      "brandExamplesCanada": ["Myinfla"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Ibuprofène 600 mg TID (1–2 sem puis sevrage) ou AAS haute dose (post-IM/Dressler) + pantoprazole.",
+        "en": "Ibuprofen 600 mg TID (1–2 wk then taper) or high-dose ASA (post-MI/Dressler) + pantoprazole."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Colchicine x 3 mois : 0,5 mg OD (0,6 mg OD Canada) si < 70 kg ; 0,5 mg BID (0,6 mg BID) si >= 70 kg.",
+        "en": "Colchicine x 3 mo: 0.5 mg OD (0.6 mg OD Canada) if < 70 kg; 0.5 mg BID (0.6 mg BID) if >= 70 kg."
+      },
+      "titrationGuidance": {
+        "fr": "Éviter corticoïdes en 1re intention (récidives accrues). Noter nuance canadienne 0,5 vs 0,6 mg.",
+        "en": "Avoid first-line corticosteroids (higher recurrence). Note Canadian 0.5 vs 0.6 mg tablet nuance."
+      },
+      "renalAdjustment": {
+        "fr": "Ajuster/éviter colchicine si CrCl < 30–50 mL/min.",
+        "en": "Adjust/avoid colchicine if CrCl < 30–50 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Prudence en insuffisance hépatique sévère.",
+        "en": "Caution in severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "Inhibiteurs puissants CYP3A4/P-gp (clarithromycine, Paxlovid).",
+        "en": "Strong CYP3A4/P-gp inhibitors (clarithromycin, Paxlovid)."
+      },
+      "adverseEffects": {
+        "fr": "Diarrhée (colchicine), ulcère GI/IRA (AINS).",
+        "en": "Diarrhea (colchicine), GI ulcer/AKI (NSAID)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier teneur exacte prescrite (0,5 mg vs 0,6 mg).",
+        "en": "Verify exact prescribed strength (0.5 mg vs 0.6 mg)."
+      },
+      "clinicalPearls": {
+        "fr": "Restriction d’exercice intense jusqu’à résolution clinique ET normalisation de la CRP (>= 3 mois athlètes). Fièvre > 38 °C / troponine élevée / tamponnade -> 911.",
+        "en": "Restrict strenuous exercise until symptoms resolve AND CRP normalizes (>= 3 mo athletes). Fever > 38 °C / elevated troponin / tamponade -> 911."
+      },
+      "citationRef": "icap-2013"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "stroke-chronic-dapt-ich",
+      "category": "bleeding-hemostasis",
+      "direction": {
+        "fr": "Risque majeur d’hémorragie intracrânienne si DAPT > 21 jours post-AVC",
+        "en": "Major intracranial hemorrhage risk if DAPT > 21 days post-stroke"
+      },
+      "interactingAgents": ["clopidogrel", "acetylsalicylic-acid"],
+      "mechanism": {
+        "fr": "Inhibition plaquettaire duale prolongée sans bénéfice ischémique net après 21 jours.",
+        "en": "Prolonged dual platelet blockade without net ischemic benefit past 21 days."
+      },
+      "clinicalManagement": {
+        "fr": "Planifier la date exacte de désescalade vers monothérapie au jour 21 (ou jour 30 THALES) ; ne jamais reconduire la DAPT sans confirmation neurologique.",
+        "en": "Flag exact step-down date to single antiplatelet at day 21 (or day 30 THALES); never renew stroke DAPT without neurology confirmation."
+      },
+      "citationRef": "chance-2013"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "cvi-compression-algo",
+      "profile": {
+        "fr": "Sélection compression graduée IVC avec barrière ABI",
+        "en": "CVI graduated compression selection with ABI gate"
+      },
+      "initialDose": {
+        "fr": "15–20 mmHg (MVL, œdème léger) ; 20–30 mmHg (IVC modérée) ; 30–40 mmHg (IVC sévère/ulcère guéri, Rx).",
+        "en": "15–20 mmHg (OTC mild swelling); 20–30 mmHg (moderate CVI); 30–40 mmHg (severe CVI/healed ulcer, Rx)."
+      },
+      "stepAdjustment": {
+        "fr": "ABI obligatoire avant >= 20–30 mmHg : < 0,5–0,6 CI ; 0,6–0,8 spécialiste seulement.",
+        "en": "Mandatory ABI before >= 20–30 mmHg: < 0.5–0.6 CI; 0.6–0.8 specialist only."
+      },
+      "monitoringInterval": {
+        "fr": "Vérifier tolérance cutanée, ajustement matinal et signes d’ischémie ou cellulite.",
+        "en": "Check skin tolerance, morning fit, and ischemia/cellulitis signs."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Référer en vasculaire/urgence si ulcère non cicatrisant, cellulite ou douleur ischémique (6 P -> 911).",
+        "en": "Refer vascular/ED for non-healing ulcer, cellulitis, or ischemic pain (6 Ps -> 911)."
+      },
+      "citationRef": "ccs-pad-2022"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "vascular-monitoring",
+      "phase": {
+        "fr": "Suivi vasculaire, AVC 21 j, péricardite (CRP) et orthostase",
+        "en": "Vascular follow-up, 21-d stroke check, pericarditis CRP, & orthostasis"
+      },
+      "parameters": {
+        "fr": "ldl, non_hdl, apob, crp (péricardite), hs_troponin (urgence uniquement), creatinine, dfge, k, hb, plt + PA debout/assise.",
+        "en": "ldl, non_hdl, apob, crp (pericarditis), hs_troponin (ED only), creatinine, dfge, k, hb, plt + seated/standing BP."
+      },
+      "interval": {
+        "fr": "Jour 21 (désescalade DAPT AVC) ; hebdomadaire/bimensuel CRP péricardite ; 4–12 sem lipides.",
+        "en": "Day 21 (stroke DAPT step-down); serial CRP in pericarditis; 4–12 wk lipids."
+      },
+      "actionThresholds": {
+        "fr": "Douleur thoracique/tamponnade, FAST ou 6 P -> 911 immédiatement.",
+        "en": "Chest pain/tamponade, FAST, or 6 Ps -> 911 immediately."
+      },
+      "citationRef": "ninds-stroke"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "raynaud-thermal",
+      "population": {
+        "fr": "Phénomène de Raynaud",
+        "en": "Raynaud phenomenon"
+      },
+      "recommendations": {
+        "fr": "Protection thermique globale/extrémités, arrêt tabagique, retrait des vasoconstricteurs et bêta-bloquants non sélectifs ; BCC-DHP en 1re intention.",
+        "en": "Core/extremity warmth, smoking cessation, remove vasoconstrictors and non-selective beta-blockers; DHP-CCB first-line."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Ulcère digital ou début asymétrique > 30–40 ans -> rhumatologie ; nécrose digitale -> urgence.",
+        "en": "Digital ulcer or asymmetric onset > 30–40 y -> rheumatology; necrotic digit -> ED."
+      },
+      "citationRef": "nhlbi-pad-peri"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "fast-6ps-walking",
+      "topic": {
+        "fr": "Signaux 911 (FAST, 6 P), marche supervisée MVAS et compression MVL",
+        "en": "911 alerts (FAST, 6 Ps), supervised PAD walking & OTC compression"
+      },
+      "guidance": {
+        "fr": "Enseigner FAST (AVC -> 911 même si résolu) et les 6 P (membre froid/pâle sans pouls -> 911). En MVAS : arrêt tabac, marche supervisée et inspection quotidienne des pieds. Aucun lien de facturation RAMQ sur la compression MVL 15–20 mmHg.",
+        "en": "Teach FAST (stroke -> 911 even if resolved) and 6 Ps (cold pale pulseless limb -> 911). PAD: quit smoking, supervised walking, daily foot checks. Zero RAMQ billing links on OTC 15–20 mmHg compression."
+      },
+      "citationRef": "ninds-stroke"
+    }
+  ]
+}

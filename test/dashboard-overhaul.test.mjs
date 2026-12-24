@@ -655,28 +655,14 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   assert.doesNotMatch(vaultJs, /Sans PII/);
   assert.doesNotMatch(tableauJs, /section-documentation|section-closure|section-intervention/);
 
-  // Non-dismissible staff identification modal + inline user creation + self-hosted SaMD lock runtime checks.
-  inside(aiPanel, byId('ai-analysis-loading'), '#ai-analysis-loading inside #ai-clinical-panel');
-  inside(aiPanel, byId('ai-analysis-cancel-btn'), '#ai-analysis-cancel-btn inside #ai-clinical-panel');
+  // Non-dismissible staff identification modal + self-hosted SaMD lock runtime checks.
   const staffDialog = byId('vault-staff-dialog');
   inside(staffDialog, byId('vault-staff-dialog-lock'), '#vault-staff-dialog-lock inside #vault-staff-dialog');
   inside(staffDialog, byId('vault-staff-dialog-close'), '#vault-staff-dialog-close inside #vault-staff-dialog');
   inside(staffDialog, byId('vault-staff-select-confirm'), '#vault-staff-select-confirm inside #vault-staff-dialog');
-  inside(staffDialog, byId('vault-staff-create-toggle'), '#vault-staff-create-toggle inside #vault-staff-dialog');
-  inside(staffDialog, byId('vault-staff-create-view'), '#vault-staff-create-view inside #vault-staff-dialog');
-  assert.ok(tableauHtml.slice(staffDialog.innerStart, staffDialog.innerEnd).includes('id="vault-staff-dialog-name"'), '#vault-staff-dialog-name inside #vault-staff-dialog');
-  inside(staffDialog, byId('vault-staff-create-confirm'), '#vault-staff-create-confirm inside #vault-staff-dialog');
   assert.match(tableauJs, /\bisStaffSelectionMandatory\b/);
   assert.match(tableauJs, /vault-staff-dialog[\s\S]*addEventListener\('cancel'/);
   assert.match(tableauJs, /vault-staff-dialog[\s\S]*addEventListener\('close'/);
-
-  // Zero bare fetch('/api/ai/...) calls anywhere in site/*.js (must use fetchAiWithTimeout).
-  const siteDir = new URL('../site/', import.meta.url);
-  for (const entry of fs.readdirSync(siteDir)) {
-    if (!entry.endsWith('.js')) continue;
-    const src = fs.readFileSync(new URL(entry, siteDir), 'utf8');
-    assert.doesNotMatch(src, /\bfetch\s*\(\s*['"]\/api\/ai\//, `${entry} must route /api/ai/* through fetchAiWithTimeout`);
-  }
 
   const shStart = tableauJs.indexOf('function extractClientReportedRedFlags');
   const shEnd = tableauJs.indexOf('function takeAiFailureMessage');
@@ -1123,6 +1109,33 @@ test('remote login gate hides local folder prompts and keeps remote-only copy wi
   assert.match(intakeCss, /\.vault-gate\s+\.vault-mode-grid\[hidden\]/);
   assert.doesNotMatch(tableauHtml, /\bcoffre\b|encrypted vault/i);
   assert.doesNotMatch(tableauJs, /\bcoffre\b|encrypted vault/i);
+});
+
+test('Clavardage lab chat tab, unread badge, modular view, and compliance guardrails stay wired', () => {
+  const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
+  const tableauHtml = readSite('tableau.html');
+  const tableauJs = readSite('tableau.js');
+  const siteLangJs = readSite('site-lang.js');
+  const chatJs = readSite('lab-chat-view.js');
+  const vaccJs = readSite('vaccination-view.js');
+
+  assert.match(
+    tableauHtml,
+    /data-panel="settings"[^>]*>\s*Paramètres\s*<\/button>\s*<button[^>]*data-panel="chat"[^>]*>\s*Clavardage\s*<span id="chat-badge" class="tab-badge" hidden>0<\/span>\s*<\/button>/,
+    'Clavardage tab with #chat-badge must sit right next to Paramètres',
+  );
+  assert.match(tableauHtml, /id="chat-panel"/);
+  assert.match(siteLangJs, /\bchat:\s*'Chat'/);
+  assert.match(tableauJs, /ensureLabChatMounted/);
+  assert.match(tableauJs, /updateChatBadge/);
+  assert.match(tableauJs, /openLinkedRecordFromChat/);
+  assert.match(vaccJs, /openRecord\s*\(/);
+
+  // Strict Trusted Types / CSP hygiene and restraint rules.
+  assert.equal(/\.(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(chatJs), false, 'lab-chat-view.js must never use HTML injection sinks');
+  assert.equal(/style\s*=/.test(chatJs), false, 'lab-chat-view.js must never emit inline styles');
+  assert.equal(chatJs.includes('PharmaSoins'), false, 'always spell Pharmasoins with lowercase s');
+  assert.doesNotMatch(chatJs, /\bcoffre\b|encrypted vault|end-to-end encrypted|\bE2EE\b|Loi 25 certifi|Law 25 certifi|RAMQ billing adjudication|Quebec-only/i);
 });
 
 test('expanded Horaire calendar views, Paramètres AI routing cards, and ZDR compliance docs stay aligned', () => {

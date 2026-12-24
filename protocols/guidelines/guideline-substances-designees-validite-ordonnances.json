@@ -1,0 +1,524 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "substances-designees-validite-ordonnances",
+  "title": {
+    "fr": "Compagnon opérationnel — Substances désignées (RSD / DORS/2025-242), validité d’ordonnances, TAO et fentanyl",
+    "en": "Operational Companion — Controlled Substances (CSR / SOR/2025-242), Rx Validity, OAT & Fentanyl Safety"
+  },
+  "conditionName": {
+    "fr": "Substances désignées, validité des ordonnances et sécurité au comptoir (Québec / Canada)",
+    "en": "Controlled substances, prescription validity, and dispensing-counter safety (Quebec / Canada)"
+  },
+  "clinicalDomains": [
+    "substances-designees",
+    "reglementation-quebec",
+    "securite-medicamenteuse",
+    "soins-ambulatoires"
+  ],
+  "relatedProtocolIds": [
+    "chronic-douleur-chronique",
+    "chronic-tdah",
+    "chronic-anxiete-generalisee"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Repères opérationnels UNIQUEMENT — ne constitue PAS un avis juridique ni une adjudication RAMQ (Règle 38 / enseignement-naloxone / PL 67). Depuis le 2026-10-01, le Règlement sur les substances désignées (RSD, DORS/2025-242) remplace le RS, les parties G et J du RAD, le RASC et le règlement sur les nouvelles catégories de praticiens (exemption temporaire COVID art. 56(1) expirée le 2026-09-30); autorité subordonnée à la loi québécoise et à l’OPQ. Exemption distincte art. 56(1) d’administration du 2026-04-01. Déclaration OCS perte/vol sous 10 jours civils (RSD art. 109).",
+    "en": "Operational pointers ONLY — NOT legal advice and NOT RAMQ adjudication (Rule 38 / enseignement-naloxone / Bill 67). Effective 2026-10-01, the unified Controlled Substances Regulations (CSR, SOR/2025-242) replaced NCR, FDR Parts G and J, BTSR, and New Classes of Practitioners Regulations (temporary COVID s. 56(1) exemption expired 2026-09-30); always subordinate to Quebec law and OPQ. Separate 2026-04-01 pharmacist administration s. 56(1) exemption. OCS loss/theft reporting within 10 calendar days (CSR s. 109)."
+  },
+  "keywords": [
+    "substances designees",
+    "controlled substances",
+    "rsd",
+    "csr",
+    "sor-2025-242",
+    "dors-2025-242",
+    "2026-10-01",
+    "validite ordonnance",
+    "methadone",
+    "kadian",
+    "suboxone",
+    "sublocade",
+    "fentanyl",
+    "tramadol",
+    "nabilone",
+    "gabapentin",
+    "pregabalin",
+    "naloxone",
+    "ocs",
+    "cs-frm-011",
+    "cs-gd-005",
+    "cs-gd-022",
+    "capq",
+    "988"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) / Info-Santé 811 / CAPQ — Surdose opioïde : naloxone + 911.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) / Info-Santé 811 / CAPQ — Opioid overdose: naloxone + 911."
+    },
+    "infoSanteGuidance": {
+      "fr": "Exposition pédiatrique à un timbre de fentanyl ou une dose emportée de méthadone, dépression respiratoire, injection accidentelle ou fièvre >= 39 °C sous fentanyl : 911 immédiat et Centre antipoison du Québec (CAPQ). Détresse psychologique ou crise suicidaire : 988, 1-866-APPELLE ou Info-Social 811 (option 2). Triage non urgent : Info-Santé 811. Ne constitue pas un avis juridique; contenu automatiquement curé non vérifié par un humain.",
+      "en": "Pediatric exposure to a fentanyl patch or take-home methadone carry dose, respiratory depression, accidental injection, or fever >= 39 °C on fentanyl: immediate 911 and Quebec Poison Control (CAPQ). Psychological distress or suicidal crisis: 988, 1-866-APPELLE, or Info-Social 811 (option 2). Non-urgent triage: Info-Santé 811. Not legal advice; automatically curated and not human verified."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room bilingual operational synthesis based on live Health Canada www.canada.ca controlled-substances pages (CSR / SOR/2025-242 effective 2026-10-01, CS-GD-005, CS-GD-022 reference, OCS timeframes s. 109 / s. 91.96(3), OGL-Canada-2.0), live DPD DINs (Kadian 02184435, Sublocade 02483084), static attribution links to LegisQuebec P-10 and OPQ (cite-only, zero verbatim quotes). Zero fetches to manual-drop justice.gc.ca, ramq.gouv.qc.ca, or inspq.qc.ca. Not legal advice; no RAMQ payability claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "hc-cs-hub",
+      "authority": "Health Canada / Santé Canada",
+      "title": "Controlled substances — Controlled Substances Regulations published 2025-12-17, replacing legacy regulations on 2026-10-01 (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/health-canada/services/health-concerns/controlled-substances-precursor-chemicals/controlled-substances.html",
+      "publishedDate": "2025-12-17"
+    },
+    {
+      "id": "hc-ocs-loss-theft",
+      "authority": "Health Canada / Santé Canada (OCS)",
+      "title": "Reporting loss or theft of controlled substances or precursors — Health Canada E-Services Portal & CS-FRM-011 (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/health-canada/services/health-concerns/controlled-substances-precursor-chemicals/controlled-substances/compliance-monitoring/loss-theft.html",
+      "publishedDate": "2026-10-15"
+    },
+    {
+      "id": "hc-ocs-timeframes",
+      "authority": "Health Canada / Santé Canada (OCS)",
+      "title": "Guidance on reporting loss or theft (CS-GD-005) — Timeframes: CSR section 109 & PCR subsection 91.96(3) 10 calendar days (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/health-canada/services/publications/healthy-living/loss-theft-controlled-substances-precursors/timeframes-reporting.html",
+      "publishedDate": "2026-10-15"
+    },
+    {
+      "id": "hc-ocs-cs-gd-005",
+      "authority": "Health Canada / Santé Canada (OCS)",
+      "title": "CS-GD-005 Overview — Reporting loss or theft of controlled substances and precursors under the CSR (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/health-canada/services/publications/healthy-living/loss-theft-controlled-substances-precursors.html",
+      "publishedDate": "2026-10-15"
+    },
+    {
+      "id": "legisquebec-p10",
+      "authority": "LégisQuébec",
+      "title": "Loi sur la pharmacie (RLRQ, c. P-10 — attribution only, zero verbatim quotes)",
+      "url": "https://www.legisquebec.gouv.qc.ca/en/document/cs/P-10",
+      "publishedDate": "2026-12-09"
+    },
+    {
+      "id": "opq-guides",
+      "authority": "Ordre des pharmaciens du Québec (OPQ)",
+      "title": "OPQ Standards & Practice Guides — Quebec 24-month Rx validity cap (cite-only, zero quotes)",
+      "url": "https://www.opq.org/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "dpd-kadian",
+      "authority": "Health Canada / Santé Canada (DPD)",
+      "title": "DPD live active-ingredient verified — Kadian 20 mg SROM (DIN 02184435; OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02184435&lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "dpd-sublocade",
+      "authority": "Health Canada / Santé Canada (DPD)",
+      "title": "DPD live active-ingredient verified — Sublocade 100 mg/300 mg SC depot (DIN 02483084 / 02483092; OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02483084&lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "csr-2026-transition",
+      "category": "regulatory-framework",
+      "title": {
+        "fr": "Entrée en vigueur du RSD unifié (DORS/2025-242) le 2026-10-01",
+        "en": "Unified CSR (SOR/2025-242) Entry Into Force on 2026-10-01"
+      },
+      "criteria": {
+        "fr": "Publié Gazette du Canada II le 2025-12-17, en vigueur le 2026-10-01 : le RSD unifié (DORS/2025-242) abroge/unifie RS, RAD parties G et J, RASC et règlement nouvelles catégories de praticiens. Exemption temporaire COVID art. 56(1) expirée le 2026-09-30. Pouvoirs fédéraux du pharmacien (verbales, transferts/renouvellements 2 ans, prolongations, adaptations) codifiés au RSD, subordonnés à la loi QC et à l’OPQ.",
+        "en": "Published Canada Gazette II on 2025-12-17, in force 2026-10-01: unified CSR (SOR/2025-242) repeals/consolidates NCR, FDR Parts G and J, BTSR, and New Classes of Practitioners Regulations. Temporary COVID s. 56(1) exemption expired 2026-09-30. Federal pharmacist authorities (verbal orders, 2-year transfers/renewals, extensions, adaptations) codified in CSR, subordinate to QC law and OPQ."
+      },
+      "clinicalNotes": {
+        "fr": "Exemption distincte art. 56(1) en vigueur depuis le 2026-04-01 visant l’administration de substances désignées par des pharmaciens hors hôpital (selon le champ d’exercice provincial). Référence officielle communautaire Santé Canada : CS-GD-022. Repères opérationnels uniquement — NE constitue PAS un avis juridique.",
+        "en": "Note separately the targeted s. 56(1) class exemption effective 2026-04-01 for administration of controlled substances by non-hospital pharmacists (subject to provincial scope). Official Health Canada community reference: CS-GD-022. Operational pointers only — NOT legal advice."
+      },
+      "citationRef": "hc-cs-hub"
+    },
+    {
+      "id": "legacy-to-csr-validity",
+      "category": "rx-validity-crosswalk",
+      "title": {
+        "fr": "Correspondance historique -> RSD et plafond québécois OPQ/CMQ (24 mois)",
+        "en": "Legacy-to-CSR Crosswalk & Quebec OPQ/CMQ 24-Month Max Rx Validity"
+      },
+      "criteria": {
+        "fr": "Stupéfiants ex-RS (Ann. I LRCDAS : morphine, hydromorphone, oxycodone, fentanyl, méthadone, buprénorphine-naloxone, codéine, tramadol [Ann. I depuis 2022-03-31], méthylphénidate) -> RSD 2 ans / QC 24 mois, aucune initiation. Drogues contrôlées ex-RAD G (lisdexamfétamine, amphétamines, phénobarbital, testostérone) -> RSD 2 ans / 24 mois. Substances ciblées ex-RASC (BZRA) -> ancien 1 an remplacé par RSD 2 ans (appliquer <= 24 mois QC ou date prescripteur). Rx QC régulière -> max 24 mois.",
+        "en": "Legacy NCR narcotics (CDSA Sch. I: morphine, hydromorphone, oxycodone, fentanyl, methadone, buprenorphine-naloxone, codeine, tramadol [Sch. I since 2022-03-31], methylphenidate) -> CSR 2 years / QC 24 months, no initiation. Legacy FDR Part G (lisdexamfetamine, amphetamines, phenobarbital, testosterone) -> CSR 2 years / 24 months. Legacy BTSR (BZRAs) -> prior 1-year cap superseded by CSR 2-year window (apply <= 24 months QC or prescriber expiry). Regular QC Rx -> max 24 months."
+      },
+      "clinicalNotes": {
+        "fr": "Nuances canadiennes : nabilone (Cesamet) = Ann. II LRCDAS / RSD. Gabapentin et prégabaline = NON désignées au fédéral au Canada, mais alerte élevée de détournement et dépression respiratoire combinée aux opioïdes.",
+        "en": "Canadian nuances: nabilone (Cesamet) = CDSA Sch. II / CSR. Gabapentin and pregabalin = non-CDSA federally in Canada, yet high-alert diversion and respiratory-depression co-prescribing drugs with opioids."
+      },
+      "citationRef": "opq-guides"
+    },
+    {
+      "id": "ocs-loss-theft-destruction",
+      "category": "compliance-reporting",
+      "title": {
+        "fr": "Déclaration OCS perte / vol / contrefaçon (10 jours civils) et destruction",
+        "en": "OCS Loss / Theft / Forgery Reporting (10 Calendar Days) & Destruction"
+      },
+      "criteria": {
+        "fr": "Déclarer toute perte inexpliquée, vol, cambriolage, chapardage ou ordonnance contrefaite exécutée au Bureau des substances contrôlées (OCS) de Santé Canada dans les 10 jours civils suivant la découverte (RSD art. 109; précurseurs Règlement sur les précurseurs art. 91.96(3)). Utiliser le Portail des services électroniques de Santé Canada (CS-GD-005) ou le formulaire PDF CS-FRM-011; aviser la police locale et l’OPQ selon le cas. Conserver les dossiers signés sur place.",
+        "en": "Report unexplained losses, thefts, robberies, pilferage, or executed prescription forgeries to Health Canada's Office of Controlled Substances (OCS) within 10 calendar days of discovery (CSR s. 109; Precursor Control Regulations s. 91.96(3)). Submit via the Health Canada E-Services Portal (CS-GD-005) or PDF form CS-FRM-011; file local police report and OPQ notification where required. Retain signed records on-site."
+      },
+      "clinicalNotes": {
+        "fr": "Destruction locale : altérer/dénaturer sur place les substances expirées, inutilisables ou rapportées par le patient pour les rendre irrécupérables avec témoin pharmacien/technicien documenté selon le RSD (DORS/2025-242). Aucune adresse courriel intégrée ici; utiliser l’URL officielle du portail OCS. NE constitue PAS un avis juridique.",
+        "en": "Local destruction: alter/denature expired, unserviceable, or patient-returned controlled substances on-site to render them non-retrievable with documented pharmacist/technician witness under CSR (SOR/2025-242). No raw email address embedded here; use the official OCS portal URL. NOT legal advice."
+      },
+      "citationRef": "hc-ocs-timeframes"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "oat-safety-gates",
+      "population": {
+        "fr": "Patient sous TAO (liaison guideline-troubles-usage-substances)",
+        "en": "OAT patient (cross-linked to guideline-troubles-usage-substances)"
+      },
+      "parameter": {
+        "fr": "Vérification des doses manquées et sécurité des doses emportées",
+        "en": "Missed-dose tolerance checks & take-home carry safety"
+      },
+      "targetRange": {
+        "fr": "Méthadone >= 3 j manqués -> retenir et contacter prescripteur; Kadian >= 2–3 j -> retenir; Suboxone >= 5–7 j -> retenir; 1 seule dose adulte emportée = létale chez l’enfant (911 + CAPQ)",
+        "en": "Methadone >= 3 missed d -> hold and contact prescriber; Kadian >= 2–3 d -> hold; Suboxone >= 5–7 d -> hold; 1 adult carry dose = fatal to opioid-naive child (911 + CAPQ)"
+      },
+      "rationale": {
+        "fr": "La perte rapide de tolérance aux opioïdes entraîne un risque majeur de surdose fatale dès la reprise de la pleine dose d’entretien.",
+        "en": "Rapid loss of opioid tolerance causes fatal overdose if full maintenance doses are resumed without prescriber re-titration."
+      },
+      "citationRef": "hc-cs-hub"
+    },
+    {
+      "id": "fentanyl-patch-tolerance",
+      "population": {
+        "fr": "Patient porteur d’un timbre transdermique de fentanyl",
+        "en": "Patient prescribed transdermal fentanyl patch"
+      },
+      "parameter": {
+        "fr": "Tolérance préalable obligatoire, chaleur et élimination sécuritaire",
+        "en": "Mandatory opioid tolerance, heat toxicity & safe disposal"
+      },
+      "targetRange": {
+        "fr": ">= 60 mg/j d’équivalent morphine orale x >= 7 j avant 25 mcg/h; retirer l’ancien timbre q72h; ne jamais couper; fièvre >= 39 °C / chaleur = 911; jusqu’à 50 % de fentanyl résiduel après 72 h",
+        "en": ">= 60 mg/day oral morphine equivalent x >= 7 d prior to 25 mcg/h; remove old patch q72h; never cut; fever >= 39 °C / heat = 911; up to 50% residual fentanyl after 72 h"
+      },
+      "rationale": {
+        "fr": "Évite l’hypoventilation mortelle chez le patient naïf, l’accélération thermique de l’absorption et les empoisonnements pédiatriques fatals.",
+        "en": "Prevents fatal hypoventilation in opioid-naive patients, heat-accelerated absorption overdose, and fatal pediatric exposures."
+      },
+      "citationRef": "hc-cs-hub"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "oat-methadone-counter",
+      "drugClass": {
+        "fr": "TAO — Agoniste opioïde complet (méthadone liquide 10 mg/mL)",
+        "en": "OAT — Full opioid agonist (methadone liquid 10 mg/mL)"
+      },
+      "medicationInn": "methadone",
+      "brandExamplesCanada": [
+        "Metadol-D",
+        "Methadose"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Gérée selon guideline-troubles-usage-substances (aucune initiation autonome par le pharmacien).",
+        "en": "Managed per guideline-troubles-usage-substances (no independent pharmacist initiation)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "ARRÊT COMPTOIR : >= 3 jours consécutifs manqués -> NE PAS servir la pleine dose; retenir et appeler le prescripteur pour réinduction. À 1–2 jours manqués, évaluer sédation/intoxication avant la prise observée.",
+        "en": "COUNTER STOP: >= 3 consecutive missed days -> DO NOT dispense full dose; hold and contact prescriber for re-induction. At 1–2 missed days, assess sedation/intoxication before witnessed ingestion."
+      },
+      "titrationGuidance": {
+        "fr": "Prise observée : vérifier la déglutition complète (faire parler ou boire de l’eau). Vomissement non observé : ne jamais remplacer. Vomissement observé < 15 min : contacter le prescripteur selon protocole.",
+        "en": "Witnessed ingestion: observe complete swallowing (have patient speak or drink water). Unwitnessed vomiting: never replace. Witnessed vomiting < 15 min post-dose: contact prescriber per protocol."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement systématique en IRC modérée; surveiller la sédation et le QTc.",
+        "en": "No routine adjustment in moderate CKD; monitor sedation and QTc."
+      },
+      "hepaticAdjustment": {
+        "fr": "Prudence et titration lente en insuffisance hépatique sévère.",
+        "en": "Use caution and slow titration in severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "Dépression respiratoire aiguë, intoxication sévère, allergie documentée.",
+        "en": "Acute respiratory depression, severe intoxication, documented hypersensitivity."
+      },
+      "adverseEffects": {
+        "fr": "Sédation, dépression respiratoire (911 + naloxone), allongement QTc, constipation.",
+        "en": "Sedation, respiratory depression (911 + naloxone), QTc prolongation, constipation."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (RSD, DORS/2025-242). Pointeur RAMQ / enseignement-naloxone uniquement — aucune adjudication de payabilité.",
+        "en": "Marketed in Canada (CSR, SOR/2025-242). RAMQ / enseignement-naloxone pointer only — zero payability adjudication."
+      },
+      "clinicalPearls": {
+        "fr": "Doses emportées dans des flacons résistants aux enfants, étiquetés individuellement, rangés sous clé (1 dose adulte = létale pour un enfant -> 911 + CAPQ). Offrir la naloxone gratuite (enseignement-naloxone).",
+        "en": "Take-home carries in child-resistant, individually labeled bottles, locked storage (1 adult dose = lethal to a child -> 911 + CAPQ). Offer free Take-Home Naloxone (enseignement-naloxone)."
+      },
+      "citationRef": "hc-cs-hub"
+    },
+    {
+      "id": "oat-kadian-srom",
+      "drugClass": {
+        "fr": "TAO — Morphine orale à libération lente 24 h (SROM)",
+        "en": "OAT — 24-hour slow-release oral morphine (SROM)"
+      },
+      "medicationInn": "morphine",
+      "brandExamplesCanada": [
+        "Kadian"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "Kadian DIN 02184435 / 02184443 / 02184451 selon ordonnance prescripteur uniquement.",
+        "en": "Kadian DIN 02184435 / 02184443 / 02184451 per prescriber order only."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "ARRÊT COMPTOIR : >= 2–3 jours consécutifs manqués -> retenir la pleine dose et contacter le prescripteur pour rétitration.",
+        "en": "COUNTER STOP: >= 2–3 consecutive missed days -> hold full dose and contact prescriber for re-titration."
+      },
+      "titrationGuidance": {
+        "fr": "Prise observée : ouvrir la capsule et saupoudrer les granules INTACTS sur compote de pommes ou yogourt froid, avaler immédiatement et rincer le verre/bouche. NE JAMAIS écraser, mâcher ou dissoudre (dose-dumping fatal -> 911).",
+        "en": "Witnessed dosing: open capsule and sprinkle INTACT pellets onto cool applesauce or yogurt, swallow immediately and rinse cup/mouth. NEVER crush, chew, or dissolve (fatal dose-dumping -> 911)."
+      },
+      "renalAdjustment": {
+        "fr": "ClCr < 30 mL/min : accumulation de métabolites neurotoxiques M3G/M6G -> réévaluer switch (hydromorphone, méthadone ou buprénorphine).",
+        "en": "CrCl < 30 mL/min: neurotoxic M3G/M6G metabolite accumulation -> discuss switch (hydromorphone, methadone, or buprenorphine)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Surveillance accrue en insuffisance hépatique modérée à sévère.",
+        "en": "Heightened monitoring in moderate-to-severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "Dépression respiratoire sévère, iléus paralytique, granules écrasés.",
+        "en": "Severe respiratory depression, paralytic ileus, crushed pellets."
+      },
+      "adverseEffects": {
+        "fr": "Dépression respiratoire (911 + naloxone), sédation, constipation, prurit.",
+        "en": "Respiratory depression (911 + naloxone), sedation, constipation, pruritus."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "DPD actif (DIN 02184435). Pointeur RAMQ / enseignement-naloxone uniquement.",
+        "en": "DPD active (DIN 02184435). RAMQ / enseignement-naloxone pointer only."
+      },
+      "clinicalPearls": {
+        "fr": "Rappeler l’offre systématique de naloxone (enseignement-naloxone) et le rangement sous clé hors de portée des enfants (CAPQ).",
+        "en": "Reinforce proactive naloxone co-dispensing (enseignement-naloxone) and locked storage away from children (CAPQ)."
+      },
+      "citationRef": "dpd-kadian"
+    },
+    {
+      "id": "oat-suboxone-sublocade",
+      "drugClass": {
+        "fr": "TAO — Agoniste partiel (buprénorphine-naloxone SL / dépôt SC Sublocade)",
+        "en": "OAT — Partial agonist (buprenorphine-naloxone SL / SC depot Sublocade)"
+      },
+      "medicationInn": "buprenorphine",
+      "brandExamplesCanada": [
+        "Suboxone",
+        "Sublocade"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Vérifier sevrage clinique (COWS) à l’initiation SL pour éviter le sevrage précipité.",
+        "en": "Verify clinical withdrawal (COWS) at SL initiation to prevent precipitated withdrawal."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Suboxone SL : >= 5–7 jours manqués -> retenir et contacter le prescripteur. Sublocade (DIN 02483084 / 02483092) : dépôt mensuel abdominal SC administré STRICTEMENT par un professionnel qualifié.",
+        "en": "Suboxone SL: >= 5–7 missed days -> hold and contact prescriber. Sublocade (DIN 02483084 / 02483092): monthly abdominal SC depot administered STRICTLY by a trained HCP."
+      },
+      "titrationGuidance": {
+        "fr": "Suboxone : dissoudre sous la langue; NE PAS mâcher, avaler ou parler. Sublocade : NE JAMAIS remettre au patient pour auto-injection et NE JAMAIS injecter IV (embolie pulmonaire fatale / nécrose -> 911).",
+        "en": "Suboxone: dissolve under tongue; DO NOT chew, swallow, or talk. Sublocade: NEVER dispense to patient for self-injection and NEVER inject IV (fatal pulmonary embolism / necrosis -> 911)."
+      },
+      "renalAdjustment": {
+        "fr": "Généralement utilisable en IRC sévère (métabolisme majoritairement hépatique).",
+        "en": "Generally usable in severe CKD (predominantly hepatic clearance)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Prudence et suivi des transaminases en insuffisance hépatique modérée à sévère.",
+        "en": "Caution and LFT monitoring in moderate-to-severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "Allergie sévère, administration IV ou ingestion orale de la forme SL.",
+        "en": "Severe hypersensitivity, IV injection, or swallowing intact SL dosage form."
+      },
+      "adverseEffects": {
+        "fr": "Sevrage précipité (si initiation trop précoce), nausées, céphalées, sédation si combiné aux BZRA.",
+        "en": "Precipitated withdrawal (if initiated too early), nausea, headache, sedation if combined with BZRAs."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "DPD actif (Sublocade DIN 02483084 / 02483092). Pointeur RAMQ / enseignement-naloxone uniquement.",
+        "en": "DPD active (Sublocade DIN 02483084 / 02483092). RAMQ / enseignement-naloxone pointer only."
+      },
+      "clinicalPearls": {
+        "fr": "Si le patient s’injecte Suboxone, la naloxone déclenche un sevrage aigu sévère. Toujours co-offrir la naloxone à emporter (enseignement-naloxone).",
+        "en": "Injecting Suboxone activates naloxone causing severe acute withdrawal. Always offer Take-Home Naloxone (enseignement-naloxone)."
+      },
+      "citationRef": "dpd-sublocade"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "oat-cns-depressants-gabapentinoids",
+      "category": "serotonergic-cns",
+      "direction": {
+        "fr": "Opioïdes / TAO + benzodiazépines, alcool ou gabapentinoïdes",
+        "en": "Opioids / OAT + benzodiazepines, alcohol, or gabapentinoids"
+      },
+      "interactingAgents": [
+        "methadone",
+        "fentanyl",
+        "morphine",
+        "lorazepam",
+        "gabapentin",
+        "pregabalin"
+      ],
+      "mechanism": {
+        "fr": "Dépression respiratoire centrale synergique (gabapentin/prégabaline = non-CDSA fédéral mais alerte élevée au comptoir).",
+        "en": "Synergistic central respiratory depression (gabapentin/pregabalin = non-CDSA federally yet high-alert counter flag)."
+      },
+      "clinicalManagement": {
+        "fr": "Co-offrir naloxone (enseignement-naloxone), limiter la durée et envisager une déprescription progressive (pointeur Règle 38 / deprescription-initiale). Détresse respiratoire : 911.",
+        "en": "Co-offer naloxone (enseignement-naloxone), limit duration, and evaluate gradual deprescribing (Rule 38 / deprescription-initiale pointer). Respiratory distress: 911."
+      },
+      "citationRef": "hc-cs-hub"
+    },
+    {
+      "id": "methadone-qt-cyp3a4-pointer",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "Méthadone + inhibiteurs/inducteurs CYP3A4/2B6 ou agents allongeant le QTc",
+        "en": "Methadone + CYP3A4/2B6 inhibitors/inducers or QTc-prolonging agents"
+      },
+      "interactingAgents": [
+        "methadone",
+        "clarithromycin",
+        "fluconazole",
+        "ciprofloxacin"
+      ],
+      "mechanism": {
+        "fr": "Inhibition métabolique (surdose/QTc) ou induction (sevrage); voir paire dédiée methadone-qt-cyp3a4-inhibitors-inducers.",
+        "en": "Metabolic inhibition (overdose/QTc) or induction (withdrawal); cross-link methadone-qt-cyp3a4-inhibitors-inducers."
+      },
+      "clinicalManagement": {
+        "fr": "Vérifier le profil complet, surveiller la sédation et l’ECG si risque QTc élevé; syncope/palpitations : 911.",
+        "en": "Review full profile, monitor sedation and ECG if high QTc risk; syncope/palpitations: 911."
+      },
+      "citationRef": "hc-cs-hub"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "rx-validity-and-extension-check",
+      "profile": {
+        "fr": "Vérification de validité, prolongation ou transfert d’une substance désignée",
+        "en": "Validity, extension, or transfer check for a controlled substance"
+      },
+      "initialDose": {
+        "fr": "Valider l’identité, la date de rédaction, l’absence de signe de falsification et le plafond QC (24 mois max; date plus courte du prescripteur prioritaire).",
+        "en": "Verify patient identity, date written, forgery screening, and QC cap (24 months max; shorter prescriber expiry governs)."
+      },
+      "stepAdjustment": {
+        "fr": "Appliquer la limite la plus stricte entre le RSD fédéral (DORS/2025-242, 2 ans) et la loi québécoise (P-10 / OPQ). Pointeurs actes : prolongation-30-jours-ou-moins, prolongation-plus-30-jours, ajustement-therapie, opinion-pharmaceutique.",
+        "en": "Apply the stricter of federal CSR (SOR/2025-242, 2 years) and Quebec law (P-10 / OPQ). Act pointers: prolongation-30-jours-ou-moins, prolongation-plus-30-jours, ajustement-therapie, opinion-pharmaceutique."
+      },
+      "monitoringInterval": {
+        "fr": "À chaque délivrance et lors de toute demande de transfert ou de prolongation.",
+        "en": "At every fill and upon any transfer or extension request."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "En cas de doute juridique ou déontologique : vérifier directement le RSD et les directives de l’OPQ. En cas de contrefaçon exécutée ou perte/vol : déclarer à l’OCS sous 10 jours civils (CS-FRM-011 / portail).",
+        "en": "For binding legal or deontological interpretation: consult CSR text and OPQ directly. Executed forgery or loss/theft: report to OCS within 10 calendar days (CS-FRM-011 / portal)."
+      },
+      "citationRef": "legisquebec-p10"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "ocs-inventory-audit",
+      "phase": {
+        "fr": "Surveillance continue d’inventaire et de détournement",
+        "en": "Ongoing inventory and diversion monitoring"
+      },
+      "parameters": {
+        "fr": "Écarts inexpliqués, vols, pertes de retours patients, ordonnances falsifiées, rejets/destructions",
+        "en": "Unexplained discrepancies, thefts, post-consumer return losses, forged Rx, witnessed destructions"
+      },
+      "interval": {
+        "fr": "Déclaration OCS <= 10 jours civils suivant la découverte (RSD art. 109)",
+        "en": "OCS report <= 10 calendar days from discovery (CSR s. 109)"
+      },
+      "actionThresholds": {
+        "fr": "Déclarer via le Portail des services électroniques Santé Canada (CS-GD-005 / CS-FRM-011); police/OPQ si applicable; conserver les preuves sur place.",
+        "en": "Report via Health Canada E-Services Portal (CS-GD-005 / CS-FRM-011); police/OPQ if applicable; retain records on-site."
+      },
+      "citationRef": "hc-ocs-loss-theft"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "fentanyl-pediatric-and-geriatric",
+      "population": {
+        "fr": "Enfants (exposition accidentelle) et aînés fragiles",
+        "en": "Children (accidental exposure) and frail older adults"
+      },
+      "recommendations": {
+        "fr": "Fentanyl : plier immédiatement les faces collantes ensemble dès le retrait et rapporter à la pharmacie (retour sécuritaire / vérification timbre pour timbre). Un timbre usagé de 72 h retient jusqu’à 50 % de fentanyl.",
+        "en": "Fentanyl: immediately fold sticky sides together on removal and return to the pharmacy (safe return / patch-for-patch where applicable). A used 72-hour patch retains up to 50% residual fentanyl."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Toute exposition pédiatrique (timbre fentanyl ou dose méthadone emportée) = URGENCE 911 + Centre antipoison du Québec (CAPQ). Aînés sous BZRA : évaluer déprescription (pointeur Règle 38 / deprescription-initiale).",
+        "en": "Any pediatric exposure (fentanyl patch or take-home methadone carry dose) = IMMEDIATE 911 + Quebec Poison Control (CAPQ). Older adults on BZRAs: assess deprescribing (Rule 38 / deprescription-initiale pointer)."
+      },
+      "citationRef": "hc-ocs-cs-gd-005"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "naloxone-and-non-legal-disclaimer",
+      "topic": {
+        "fr": "Trousse de naloxone gratuite et avis de non-conseil juridique / non-adjudication",
+        "en": "Free Take-Home Naloxone & Non-Legal-Advice / Non-Adjudication Notice"
+      },
+      "guidance": {
+        "fr": "Proposer activement la naloxone gratuite (pointeur enseignement-naloxone) à tout patient sous TAO, opioïde >= 50 MME/j ou co-prescription BZRA/gabapentinoïde. Ne pas utiliser de chaleur externe (coussin chauffant, sauna, spa, bain chaud prolongé) sur un timbre de fentanyl; retirer l’ancien timbre avant d’en coller un neuf et ne jamais le couper. AVIS : repères opérationnels uniquement — NE constitue PAS un avis juridique, ni une validation clinique automatisée, ni une adjudication RAMQ.",
+        "en": "Proactively offer free Take-Home Naloxone (enseignement-naloxone pointer) to all OAT patients, chronic opioids >= 50 MME/day, or BZRA/gabapentinoid co-prescriptions. Avoid external heat (heating pads, saunas, hot tubs, prolonged hot baths) on fentanyl patches; remove old patch before applying new and never cut. NOTICE: operational pointers only — NOT legal advice, NOT automated clinical validation, and NOT RAMQ billing adjudication."
+      },
+      "expectedTimelineOrEffect": {
+        "fr": "Réduction immédiate du risque de mortalité par surdose (naloxone + 911). Crise : 988 / 1-866-APPELLE / Info-Social 811 (option 2).",
+        "en": "Immediate reduction in overdose mortality risk (naloxone + 911). Crisis: 988 / 1-866-APPELLE / Info-Social 811 (option 2)."
+      },
+      "citationRef": "hc-cs-hub"
+    }
+  ],
+  "publicPatientResources": [
+    {
+      "id": "hc-loss-theft-portal",
+      "authority": "Health Canada / Santé Canada",
+      "title": {
+        "fr": "Déclaration de perte ou vol de substances désignées (OCS)",
+        "en": "Reporting loss or theft of controlled substances (OCS)"
+      },
+      "url": "https://www.canada.ca/en/health-canada/services/health-concerns/controlled-substances-precursor-chemicals/controlled-substances/compliance-monitoring/loss-theft.html"
+    }
+  ]
+}

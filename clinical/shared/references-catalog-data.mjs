@@ -1,7 +1,7 @@
 // Auto-generated static JS wrapper around protocols/references-catalog.json for Worker/Pages compatibility.
 export const REFERENCES_CATALOG = {
   "schemaVersion": "pharmasoins-references-v1",
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-18",
   "categories": [
     {
       "id": "algorithmes",
@@ -1132,7 +1132,7 @@ export const REFERENCES_CATALOG = {
       "title": "SOGC — Directives cliniques en obstétrique et gynécologie",
       "category": "lignes-directrices",
       "authority": "SOGC",
-      "url": "https://sogc.org/en/resource/clinical-practice-guidelines",
+      "url": "https://www.sogcguidelines.ca/",
       "isPdf": false,
       "accessType": "public",
       "tags": [
@@ -1763,6 +1763,22 @@ export const REFERENCES_CATALOG = {
       "id": "opq-ordre-des-pharmaciens-du-quebec"
     },
     {
+      "title": "SACSLEAF — Tableau résumé des activités professionnelles en pharmacie et facturation",
+      "category": "pratique-qc",
+      "authority": "SACSLEAF",
+      "url": "https://www.sacsleaf.ca/docs/Tableau%20r%C3%A9sum%C3%A9%20-%20activit%C3%A9s%20professionnelles%20en%20pharmacie%20et%20facturation%20(SACSLEAF).pdf",
+      "isPdf": true,
+      "accessType": "public",
+      "tags": [
+        "SACSLEAF",
+        "facturation",
+        "activités professionnelles",
+        "honoraires"
+      ],
+      "language": "fr",
+      "id": "sacsleaf-activites-professionnelles-facturation"
+    },
+    {
       "title": "AQPP — Portail MonPharmacien (espace pharmaciens)",
       "category": "pratique-qc",
       "authority": "AQPP",
@@ -1933,6 +1949,37 @@ export const REFERENCES_CATALOG = {
       ],
       "language": "fr",
       "id": "pharmd-ca-references-pharmacie-quebec"
+    },
+    {
+      "id": "diabetes-canada-prescription-cardiorenal-protection",
+      "title": "Diabetes Canada — Ordonnance de protection cardiorénale (Prescription for Cardiorenal Protection, 2025)",
+      "category": "outils-cliniques",
+      "authority": "Diabetes Canada",
+      "url": "https://www.diabetes.ca/getContentAsset/50b0d363-fe5a-4cc4-a9b1-0a0430bc4db4/0f6cf596-933c-4f74-b36a-77091c512445/prescription-for-cardiovascular-protection-with-diabetes.pdf?language=en",
+      "isPdf": true,
+      "accessType": "public",
+      "tags": [
+        "diabète",
+        "diabetes",
+        "protection cardiorénale",
+        "cardiorenal protection",
+        "cardiovasculaire",
+        "statine",
+        "IECA",
+        "ARA",
+        "SGLT2",
+        "GLP-1",
+        "finérénone",
+        "Kerendia",
+        "MASLD",
+        "insuffisance cardiaque",
+        "IRC",
+        "CKD",
+        "jours de maladie",
+        "ordonnance",
+        "Diabetes Canada"
+      ],
+      "language": "en"
     }
   ]
 };

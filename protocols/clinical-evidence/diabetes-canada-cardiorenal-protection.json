@@ -1,0 +1,447 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "diabetes-canada-cardiorenal-protection",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Preuves cliniques — Ordonnance de protection cardiorénale dans le diabète (Diabetes Canada, oct. 2025)",
+    "en": "Clinical Evidence — Prescription for Cardiorenal Protection in Diabetes (Diabetes Canada, Oct. 2025)"
+  },
+  "description": {
+    "fr": "Synthèse clinique bilingue de l’outil d’octobre 2025 de Diabetes Canada structurant les cinq déclencheurs décisionnels de protection cardiorénale chez l’adulte diabétique : indications des statines (incluant MASLD), IECA/ARA aux doses cardiovasculaires cibles, agonistes du GLP-1 avec antiplaquettaire en MCV établie, inhibiteurs du SGLT2 en insuffisance cardiaque ou IRC et finérénone (nsMRA) selon le DFGe et la kaliémie.",
+    "en": "Bilingual clean-room synthesis of Diabetes Canada’s October 2025 clinical tool covering the five cardiorenal decision triggers in adults with diabetes: statin criteria including MASLD, ACEi/ARB vascular target doses, GLP-1 receptor agonists plus antiplatelet therapy in ASCVD, SGLT2 inhibitors for heart failure or CKD, and eGFR-tiered finerenone (nsMRA) with serum potassium monitoring."
+  },
+  "disclaimer": {
+    "fr": "Soutien documentaire destiné aux pharmacien(ne)s du Québec; contenu généré automatiquement non encore validé par un clinicien et ne remplaçant ni l’ordonnance médicale, ni les monographies, ni l’évaluation rénale/ionique. Rappel de Santé Canada : les agonistes du GLP-1 et les inhibiteurs du SGLT2 ne sont PAS homologués pour le diabète de type 1. Urgence (douleur thoracique, déficit neurologique, acidocétose) : composer le 911; triage infirmier non urgent : Info-Santé 811.",
+    "en": "Documentation support for Québec pharmacists; automatically curated, not human verified, and never substitutes for prescriber assessment, product monographs, or renal/potassium lab monitoring. Health Canada note: GLP-1 receptor agonists and SGLT2 inhibitors are NOT approved for use in type 1 diabetes. For acute chest pain, stroke symptoms, or suspected diabetic ketoacidosis, call 911; for non-urgent nurse triage, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-18",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Reconstructed clean-room in original bilingual FR/EN prose from Diabetes Canada’s October 2025 Prescription for Cardiorenal Protection tool alongside primary Canadian Journal of Diabetes CPG chapters and NEJM trials (FIDELIO-DKD, FLOW), with zero 12-word prose overlap and verbatim quotes verified in stored primary extracts.",
+    "lastReviewedAt": "2026-12-22",
+    "sourceAuthority": "Diabetes Canada Clinical Practice Guidelines (October 2025 Tool) / Primary NEJM & CJD Evidence",
+    "sourceUrls": [
+      "https://www.diabetes.ca/getContentAsset/50b0d363-fe5a-4cc4-a9b1-0a0430bc4db4/0f6cf596-933c-4f74-b36a-77091c512445/prescription-for-cardiovascular-protection-with-diabetes.pdf?language=en",
+      "https://www.diabetes.ca/for-professionals/full-guidelines",
+      "https://pubmed.ncbi.nlm.nih.gov/29650091/",
+      "https://pubmed.ncbi.nlm.nih.gov/29650093/",
+      "https://pubmed.ncbi.nlm.nih.gov/29650096/",
+      "https://pubmed.ncbi.nlm.nih.gov/29650098/",
+      "https://pubmed.ncbi.nlm.nih.gov/32972640/",
+      "https://pubmed.ncbi.nlm.nih.gov/38785209/",
+      "https://pubmed.ncbi.nlm.nih.gov/33264825/"
+    ]
+  },
+  "items": [
+    {
+      "id": "dc-2025-cardiorenal-statin-indications-and-targets",
+      "sourceId": "diabetes-canada-cpg",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Protection cardiorénale dans le diabète (2025) — Déclencheurs de statine, MASLD et cibles lipidiques",
+        "en": "Diabetes Cardiorenal Protection (2025) — Statin Triggers, MASLD, and Lipid Intensification Thresholds"
+      },
+      "summary": {
+        "fr": "L’outil 2025 recommande une statine dès que l’adulte diabétique a plus de 40 ans, a plus de 30 ans avec un diabète évoluant depuis plus de 15 ans, présente une complication macrovasculaire (MCV établie) ou microvasculaire quel que soit l’âge, répond aux critères lipidiques de la SCC ou présente une stéatose hépatique associée au dysfonctionnement métabolique (MASLD). Schémas quotidiens listés : atorvastatine 10–80 mg, rosuvastatine 5–40 mg (amorce 10 mg), pravastatine 10–80 mg, fluvastatine 20–80 mg, lovastatine 20–80 mg et simvastatine 10–80 mg (prudence avec 80 mg pour la myopathie). Cibles lipidiques : C-LDL < 2,0 mmol/L (ou réduction >= 50 %), C-non-HDL < 2,6 mmol/L, ApoB < 0,8 g/L; intensifier par ézétimibe, anti-PCSK9 ou icosapent éthyl si C-LDL >= 2,0 mmol/L (ou >= 1,8 mmol/L en MCV établie; C-non-HDL >= 2,4, ApoB >= 0,7).",
+        "en": "Diabetes Canada’s 2025 pathway indicates a statin when an adult with diabetes is over age 40, over age 30 with diabetes duration exceeding 15 years, has macrovascular (ASCVD) or microvascular complications at any age, meets CCS lipid guideline criteria, or has metabolic-dysfunction associated steatotic liver disease (MASLD). Listed daily dose ladders span atorvastatin 10–80 mg, rosuvastatin 5–40 mg (10 mg typical start), pravastatin 10–80 mg, fluvastatin 20–80 mg, lovastatin 20–80 mg, and simvastatin 10–80 mg (80 mg avoided for initiation due to myopathy risk). Intensify with ezetimibe, PCSK9 inhibitors, or icosapent ethyl when LDL-C remains >= 2.0 mmol/L (target < 2.0 mmol/L or >= 50% drop; non-HDL-C < 2.6, ApoB < 0.8 g/L) or >= 1.8 mmol/L in established ASCVD (target < 1.8 / non-HDL-C < 2.4 / ApoB < 0.7)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Inclure la MASLD (stéatose hépatique métabolique compensée) et toute complication macrovasculaire ou microvasculaire (indépendamment de l’âge) parmi les déclencheurs de statine en diabète; une stéatose avec transaminases < 3x LSN ne contre-indique pas le traitement.",
+          "en": "Screen for MASLD and any macrovascular or microvascular complication (age-independent trigger) as explicit statin indications in adults with diabetes; compensated steatotic liver disease with ALT < 3x ULN is not a statin contraindication."
+        },
+        {
+          "fr": "Cible générale C-LDL < 2,0 mmol/L (ou >= 50 % de réduction) : intensifier si >= 2,0 mmol/L. En MCV athéroscléreuse établie, cible C-LDL < 1,8 mmol/L (C-non-HDL < 2,4, ApoB < 0,7 g/L) : intensifier si >= 1,8 mmol/L par ézétimibe ou anti-PCSK9 selon la SCC.",
+          "en": "General target is LDL-C < 2.0 mmol/L (or >= 50% reduction): intensify if >= 2.0 mmol/L. In established ASCVD, target LDL-C < 1.8 mmol/L (non-HDL-C < 2.4, ApoB < 0.7 g/L): intensify with ezetimibe or PCSK9i if >= 1.8 mmol/L per CCS rules."
+        },
+        {
+          "fr": "En pharmacie communautaire, éviter d’amorcer la simvastatine à 80 mg/jour en raison du risque accru de rhabdomyolyse; préférer atorvastatine ou rosuvastatine.",
+          "en": "Avoid initiating simvastatin 80 mg/day due to elevated myopathy risk; favor moderate- or high-intensity atorvastatin or rosuvastatin."
+        }
+      ],
+      "conditions": [
+        "type-2-diabetes",
+        "diabete-type-2",
+        "dyslipidemia",
+        "masld",
+        "cardiovascular-prevention"
+      ],
+      "medications": [
+        "atorvastatin",
+        "rosuvastatin",
+        "pravastatin",
+        "simvastatin",
+        "fluvastatin",
+        "lovastatin",
+        "ezetimibe",
+        "icosapent ethyl"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2025-10-01",
+      "retrievedAt": "2026-12-18",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "See CCS Lipid Guidelines for other warranted therapies, i.e., ezetimibe, PCSK9 inhibitor, icosapent ethyl.",
+      "citations": [
+        {
+          "id": "dc-cardiorenal-pdf-2025",
+          "authority": "Diabetes Canada",
+          "title": "Prescription for Cardiorenal Protection for Adults with Diabetes (Updated October 2025)",
+          "url": "https://www.diabetes.ca/getContentAsset/50b0d363-fe5a-4cc4-a9b1-0a0430bc4db4/0f6cf596-933c-4f74-b36a-77091c512445/prescription-for-cardiovascular-protection-with-diabetes.pdf?language=en",
+          "publishedDate": "2025-10-01"
+        },
+        {
+          "id": "dc-cv-2018",
+          "authority": "Diabetes Canada / Can J Diabetes",
+          "title": "Cardiovascular Protection in People With Diabetes (Stone JA et al., 2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29650091/",
+          "publishedDate": "2018-04-01",
+          "pmid": "29650091",
+          "doi": "10.1016/j.jcjd.2017.10.024"
+        },
+        {
+          "id": "dc-lipids-2018",
+          "authority": "Diabetes Canada / Can J Diabetes",
+          "title": "Dyslipidemia in People With Diabetes (Mancini GBJ et al., 2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29650093/",
+          "publishedDate": "2018-04-01",
+          "pmid": "29650093",
+          "doi": "10.1016/j.jcjd.2017.10.019"
+        }
+      ]
+    },
+    {
+      "id": "dc-2025-cardiorenal-acei-arb-vascular-doses-and-bp",
+      "sourceId": "diabetes-canada-cpg",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Protection cardiorénale dans le diabète (2025) — IECA/ARA à doses vasculaires et jours de maladie",
+        "en": "Diabetes Cardiorenal Protection (2025) — ACEi/ARB Vascular Target Doses and Sick-Day Education"
+      },
+      "summary": {
+        "fr": "Chez l’adulte diabétique de plus de 55 ans présentant au moins un facteur de risque cardiovasculaire (cholestérol total > 5,2 mmol/L, C-HDL < 0,9 mmol/L, albuminurie ou tabagisme) ou devant une rétinopathie, neuropathie ou hypertrophie ventriculaire gauche, associer un IECA ou un ARA à la statine. Doses cibles ayant démontré un bénéfice cardiovasculaire (selon monographies canadiennes) : périndopril (Coversyl®) 8 mg une fois par jour (amorce 4 mg, max homologué Santé Canada 8 mg/jour), ramipril 10 mg une fois par jour (cible de protection CV de l’essai HOPE; max antihypertenseur canadien 20 mg/jour; amorce 2,5 mg) et telmisartan 80 mg une fois par jour (amorce 40 mg, max 80 mg). Augmenter par paliers toutes les 2 à 3 semaines, ajouter au besoin un bloqueur calcique ou thiazide pour viser une TA < 130/80 mmHg et enseigner la conduite en jours de maladie.",
+        "en": "In adults with diabetes aged over 55 with at least one CV risk factor (total cholesterol > 5.2 mmol/L, HDL-C < 0.9 mmol/L, albuminuria, or smoking) OR target-organ damage (retinopathy, neuropathy, or LVH), initiate an ACE inhibitor or ARB alongside a statin. Target daily doses demonstrating vascular benefit (per Health Canada monographs) are perindopril (Coversyl®) 8 mg once daily (4 mg start, Health Canada max 8 mg/day), ramipril 10 mg once daily (HOPE cardiovascular-protection target; Canadian hypertension max 20 mg/day; 2.5 mg start), and telmisartan 80 mg once daily (40 mg start, 80 mg max). Uptitrate every 2–3 weeks, combine with CCBs or thiazides toward BP < 130/80 mmHg when needed, and counsel systematically on sick-day hold rules."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Titrer vers les doses prouvées sur les issues cardiovasculaires (périndopril Coversyl® 8 mg/j max Santé Canada, ramipril 10 mg/j cible HOPE vs 20 mg/j max HTA, ou telmisartan 80 mg/j), en surveillant créatinine et potassium 1–2 semaines après ajustement.",
+          "en": "Aim for vascular-outcome doses (perindopril Coversyl® 8 mg/day Health Canada max, ramipril 10 mg/day HOPE target vs 20 mg/day HTN max, or telmisartan 80 mg/day) while checking SCr and serum K+ 1–2 weeks after titration steps."
+        },
+        {
+          "fr": "Appliquer le protocole des jours de maladie (SADMANS) : suspendre temporairement l’IECA/ARA en cas de déshydratation aiguë, gastro-entérite sévère ou incapacité de s’hydrater.",
+          "en": "Teach SADMANS sick-day management: temporarily withhold ACEi/ARB therapy during severe vomiting, diarrhea, fever, or poor oral hydration to protect kidney function."
+        },
+        {
+          "fr": "Ne jamais associer simultanément un IECA et un ARA (risque d’hyperkaliémie et d’insuffisance rénale aiguë); exclure toute grossesse avant l’amorce.",
+          "en": "Never combine an ACE inhibitor with an ARB, and rule out pregnancy or planned conception prior to initiating RAAS blockade."
+        }
+      ],
+      "conditions": [
+        "type-2-diabetes",
+        "diabete-type-2",
+        "microvascular-disease",
+        "albuminuria",
+        "cardiovascular-prevention"
+      ],
+      "medications": [
+        "perindopril",
+        "ramipril",
+        "telmisartan",
+        "amlodipine",
+        "hydrochlorothiazide",
+        "indapamide"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2025-10-01",
+      "retrievedAt": "2026-12-18",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "Increase doses at 2 – 3 week intervals. Educate on sick day prevention and management.",
+      "citations": [
+        {
+          "id": "dc-cardiorenal-pdf-2025",
+          "authority": "Diabetes Canada",
+          "title": "Prescription for Cardiorenal Protection for Adults with Diabetes (Updated October 2025)",
+          "url": "https://www.diabetes.ca/getContentAsset/50b0d363-fe5a-4cc4-a9b1-0a0430bc4db4/0f6cf596-933c-4f74-b36a-77091c512445/prescription-for-cardiovascular-protection-with-diabetes.pdf?language=en",
+          "publishedDate": "2025-10-01"
+        },
+        {
+          "id": "dc-cv-2018",
+          "authority": "Diabetes Canada / Can J Diabetes",
+          "title": "Cardiovascular Protection in People With Diabetes (Stone JA et al., 2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29650091/",
+          "publishedDate": "2018-04-01",
+          "pmid": "29650091",
+          "doi": "10.1016/j.jcjd.2017.10.024"
+        }
+      ]
+    },
+    {
+      "id": "dc-2025-cardiorenal-glp1-ra-ascvd-and-antiplatelet",
+      "sourceId": "diabetes-canada-cpg",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Protection cardiorénale dans le diabète (2025) — Agonistes GLP-1, MCV établie et antiplaquettaire",
+        "en": "Diabetes Cardiorenal Protection (2025) — GLP-1 Receptor Agonists, High CV Risk/ASCVD, and Antiplatelet Therapy"
+      },
+      "summary": {
+        "fr": "Chez l’adulte diabétique à risque cardiovasculaire élevé ou atteint de MCV athéroscléreuse établie (coronaropathie, maladie artérielle périphérique ou maladie cérébrovasculaire/carotidienne), l’ordonnance associe IECA/ARA, agoniste des récepteurs du GLP-1, inhibiteur du SGLT2 et statine, plus AAS (ou clopidogrel en cas d’intolérance à l’AAS) en MCV établie. Mention réglementaire : les agonistes du GLP-1 ne sont pas approuvés par Santé Canada pour le diabète de type 1. Amorcer à faible dose et augmenter lentement pour la tolérance digestive jusqu’à la dose à bénéfice vasculaire/rénal prouvé : dulaglutide 1,5 mg s.c./sem., liraglutide 1,2–1,8 mg s.c./j ou sémaglutide 0,5 mg (CV) puis 1 mg/sem. (CV et rénal, essai FLOW); 2 mg/sem. selon les cibles pondérales ou glycémiques.",
+        "en": "For adults with diabetes facing high cardiovascular risk or established ASCVD (CAD, PAD, or cerebrovascular/carotid disease), combine an ACEi/ARB, GLP-1 receptor agonist, SGLT2 inhibitor, and statin, adding low-dose ASA (or clopidogrel if ASA-intolerant) when ASCVD is present. Health Canada caution: GLP-1 RAs are not authorized for type 1 diabetes. Start low and titrate slowly to minimize GI adverse events toward vascular/renal-proven doses: dulaglutide 1.5 mg SC weekly, liraglutide 1.2–1.8 mg SC daily, or semaglutide 0.5 mg weekly (CV) to 1 mg SC weekly (CV and FLOW renal benefit), escalating further (e.g., 2 mg/wk) for glycemic or weight goals."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "En MCV établie, vérifier l’ajout d’un antiplaquettaire (AAS, ou clopidogrel si allergie/intolérance à l’AAS) en plus des quatre piliers cardioprotecteurs.",
+          "en": "Verify antiplatelet therapy (ASA, or clopidogrel if ASA-intolerant) in established ASCVD alongside RAAS, GLP-1 RA, SGLT2i, and statin coverage."
+        },
+        {
+          "fr": "Prioriser l’atteinte de la dose prouvée sur les issues vasculaires/rénales (sémaglutide 1 mg/sem., dulaglutide 1,5 mg/sem., liraglutide 1,2–1,8 mg/j) avant toute escalade métabolique additionnelle.",
+          "en": "Uptitrate gradually for GI tolerance until reaching the proven cardiovascular/renal dose (semaglutide 1 mg/wk, dulaglutide 1.5 mg/wk, liraglutide 1.2–1.8 mg/d) before weight/A1c escalation."
+        },
+        {
+          "fr": "Rappeler l’exclusion réglementaire en diabète de type 1 et dépister les signes de pancréatite aiguë (douleur abdominale sévère irradiant au dos -> urgence 911).",
+          "en": "Confirm type 2 diagnosis (not Health Canada-approved for T1D) and counsel on severe persistent abdominal pain warning signs requiring urgent 911 assessment."
+        }
+      ],
+      "conditions": [
+        "type-2-diabetes",
+        "diabete-type-2",
+        "ascvd",
+        "coronary-artery-disease",
+        "peripheral-arterial-disease"
+      ],
+      "medications": [
+        "semaglutide",
+        "dulaglutide",
+        "liraglutide",
+        "aspirin",
+        "clopidogrel"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2025-10-01",
+      "retrievedAt": "2026-12-18",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "GLP-1 RECEPTOR AGONIST (not approved by Health Canada for use in type 1 diabetes)",
+      "citations": [
+        {
+          "id": "dc-cardiorenal-pdf-2025",
+          "authority": "Diabetes Canada",
+          "title": "Prescription for Cardiorenal Protection for Adults with Diabetes (Updated October 2025)",
+          "url": "https://www.diabetes.ca/getContentAsset/50b0d363-fe5a-4cc4-a9b1-0a0430bc4db4/0f6cf596-933c-4f74-b36a-77091c512445/prescription-for-cardiovascular-protection-with-diabetes.pdf?language=en",
+          "publishedDate": "2025-10-01"
+        },
+        {
+          "id": "dc-pharm-2020",
+          "authority": "Diabetes Canada / Can J Diabetes",
+          "title": "Pharmacologic Glycemic Management of Type 2 Diabetes in Adults: 2020 Update",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32972640/",
+          "publishedDate": "2020-10-01",
+          "pmid": "32972640"
+        },
+        {
+          "id": "flow-semaglutide-2024",
+          "authority": "New England Journal of Medicine / PubMed",
+          "title": "Effects of Semaglutide on Chronic Kidney Disease in Patients with Type 2 Diabetes (FLOW)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38785209/",
+          "publishedDate": "2024-07-11",
+          "pmid": "38785209",
+          "doi": "10.1056/NEJMoa2403347"
+        }
+      ]
+    },
+    {
+      "id": "dc-2025-cardiorenal-sglt2i-hf-and-sick-day-rules",
+      "sourceId": "diabetes-canada-cpg",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Protection cardiorénale dans le diabète (2025) — Inhibiteurs du SGLT2, insuffisance cardiaque et jours de maladie",
+        "en": "Diabetes Cardiorenal Protection (2025) — SGLT2 Inhibitors, Heart Failure Benefit, and Sick-Day Rules"
+      },
+      "summary": {
+        "fr": "En insuffisance cardiaque, haut risque CV ou MRC, associer un iSGLT2 à l’IECA/ARA et la statine (NON approuvés par Santé Canada en diabète de type 1). Séparer MACE et IC : la canagliflozine (100–300 mg/j) et l’empagliflozine (10 ou 25 mg/j) ont un bénéfice MACE/ASCVD; SEULES l’empagliflozine 10 mg/j et la dapagliflozine 10 mg/j (option 5 mg) ont une indication dédiée de Santé Canada en insuffisance cardiaque (la canagliflozine n’a PAS d’indication IC au Canada). Plancher rénal canadien d’amorce (MRC/IC) : DFGe >= 20 mL/min/1,73 m² pour empagliflozine/dapagliflozine (poursuite possible sous 20 jusqu’à dialyse si tolérée; effet glycémique réduit sous 45/30). Enseigner l’arrêt lors des jours de maladie.",
+        "en": "In heart failure (alongside guideline-directed HF drugs), high CV risk/ASCVD, or CKD, pair an SGLT2 inhibitor with an ACEi/ARB and statin. SGLT2 inhibitors are not approved by Health Canada for type 1 diabetes. Distinguish ASCVD/MACE outcomes from dedicated Canadian HF indications: canagliflozin (100 mg CV/renal, 300 mg CV) and empagliflozin (10 or 25 mg) demonstrate 3-point MACE benefit in ASCVD, whereas ONLY empagliflozin 10 mg and dapagliflozin 10 mg (5 mg option) hold dedicated Health Canada heart failure indications (canagliflozin does NOT have a dedicated Canadian HF indication). Canadian CKD/HF initiation floor: eGFR >= 20 mL/min/1.73 m² for empagliflozin/dapagliflozin (may continue below 20 until dialysis if tolerated; glycemic efficacy drops below eGFR 45/30). Educate patients thoroughly on sick-day hold rules."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas confondre MACE et indication IC : seule la paire empagliflozine 10 mg / dapagliflozine 10 mg possède une indication dédiée Santé Canada en insuffisance cardiaque (DFGe d’amorce >= 20 mL/min/1,73 m² pour protection MRC/IC); la canagliflozine est ciblée sur ASCVD/MACE et néphropathie diabétique.",
+          "en": "Separate MACE from HF indications: only empagliflozin 10 mg and dapagliflozin 10 mg have dedicated Health Canada HF indications (initiation floor eGFR >= 20 mL/min/1.73 m² for CKD/HF protection); canagliflozin targets ASCVD/MACE and diabetic CKD."
+        },
+        {
+          "fr": "Éduquer systématiquement sur les jours de maladie : interrompre l’iSGLT2 en cas de jeûne prolongé, fièvre, vomissements/diarrhée ou chirurgie (>= 72 h avant) afin de prévenir l’acidocétose euglycémique et l’IRA.",
+          "en": "Deliver mandatory sick-day counseling: temporarily pause SGLT2 inhibitors during acute illness, vomiting/diarrhea, prolonged fasting, or >= 72 h pre-op to prevent euglycemic DKA and AKI."
+        },
+        {
+          "fr": "Aviser d’appeler Info-Santé 811 si symptômes infectieux légers et le 911 devant dyspnée sévère, nausées incoercibles, faiblesse intense ou haleine acétonique même avec une glycémie presque normale.",
+          "en": "Instruct patients to seek 811 triage for intercurrent illness or 911 immediately for severe nausea, dyspnea, or weakness even if fingerstick glucose appears near-normal."
+        },
+        {
+          "fr": "Surveiller les mycoses génitales bénignes, la déplétion volémique sous diurétique de l’anse/thiazide concomitant et ajuster l’usage selon les seuils de DFGe autorisés.",
+          "en": "Screen for volume depletion if combined with loop/thiazide diuretics, counsel on genital mycotic hygiene, and confirm eGFR initiation cutoffs."
+        }
+      ],
+      "conditions": [
+        "type-2-diabetes",
+        "diabete-type-2",
+        "heart-failure",
+        "chronic-kidney-disease",
+        "cardiovascular-prevention"
+      ],
+      "medications": [
+        "canagliflozin",
+        "dapagliflozin",
+        "empagliflozin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2025-10-01",
+      "retrievedAt": "2026-12-18",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "SGLT2 INHIBITOR (not approved by Health Canada for use in type 1 diabetes)",
+      "citations": [
+        {
+          "id": "dc-cardiorenal-pdf-2025",
+          "authority": "Diabetes Canada",
+          "title": "Prescription for Cardiorenal Protection for Adults with Diabetes (Updated October 2025)",
+          "url": "https://www.diabetes.ca/getContentAsset/50b0d363-fe5a-4cc4-a9b1-0a0430bc4db4/0f6cf596-933c-4f74-b36a-77091c512445/prescription-for-cardiovascular-protection-with-diabetes.pdf?language=en",
+          "publishedDate": "2025-10-01"
+        },
+        {
+          "id": "dc-hf-2018",
+          "authority": "Diabetes Canada / Can J Diabetes",
+          "title": "Treatment of Diabetes in People With Heart Failure (2018 CPG)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29650096/",
+          "publishedDate": "2018-04-01",
+          "pmid": "29650096",
+          "doi": "10.1016/j.jcjd.2017.10.026"
+        },
+        {
+          "id": "dc-pharm-2020",
+          "authority": "Diabetes Canada / Can J Diabetes",
+          "title": "Pharmacologic Glycemic Management of Type 2 Diabetes in Adults: 2020 Update",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32972640/",
+          "publishedDate": "2020-10-01",
+          "pmid": "32972640"
+        }
+      ]
+    },
+    {
+      "id": "dc-2025-cardiorenal-finerenone-nsmra-diabetic-ckd",
+      "sourceId": "diabetes-canada-cpg",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Protection cardiorénale dans le diabète (2025) — Finérénone (nsMRA) en néphropathie avec albuminurie",
+        "en": "Diabetes Cardiorenal Protection (2025) — Finerenone (nsMRA) in Diabetic Kidney Disease with Albuminuria"
+      },
+      "summary": {
+        "fr": "En présence d’une maladie rénale chronique associée au diabète de type 2 avec albuminurie, l’outil d’octobre 2025 positionne l’antagoniste non stéroïdien des récepteurs minéralocorticoïdes finérénone (Kerendia®) en complément des autres piliers (IECA ou ARA, agoniste GLP-1, inhibiteur SGLT2 et statine). La dose initiale dépend du DFGe : amorcer à 10 mg une fois par jour si DFGe 25 à < 60 mL/min/1,73 m², ou 20 mg une fois par jour si DFGe >= 60 mL/min/1,73 m² (ne pas initier si K+ > 5,0 mmol/L ou DFGe < 25). Titration à 4 semaines : augmenter de 10 mg à 20 mg une fois par jour si K+ <= 4,8 mmol/L et baisse du DFGe <= 30 %. Suspension obligatoire si K+ > 5,5 mmol/L (reprendre à 10 mg/j lorsque K+ <= 5,0 mmol/L).",
+        "en": "When chronic kidney disease with albuminuria complicates type 2 diabetes, the October 2025 Diabetes Canada pathway positions the nonsteroidal mineralocorticoid receptor antagonist finerenone (Kerendia®) alongside ACEi/ARB, GLP-1 RA, SGLT2i, and statin pillars. Starting doses follow baseline eGFR: initiate 10 mg once daily when eGFR is >= 25 to < 60 mL/min/1.73 m², or 20 mg once daily when eGFR is >= 60 mL/min/1.73 m² (do not initiate if K+ > 5.0 mmol/L or eGFR < 25). 4-week up-titration rule: increase from 10 mg to 20 mg once daily if K+ <= 4.8 mmol/L and eGFR drop <= 30%. Hold finerenone if K+ > 5.5 mmol/L (restart at 10 mg once daily only when K+ <= 5.0 mmol/L)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Posologie stratifiée sur le DFGe (Kerendia®) : 10 mg/j si DFGe 25–59 mL/min/1,73 m²; 20 mg/j si DFGe >= 60 mL/min/1,73 m². Titrer 10 -> 20 mg/j après 4 semaines si K+ <= 4,8 mmol/L et chute du DFGe <= 30 %.",
+          "en": "eGFR-tiered starting dose for finerenone: 10 mg OD if eGFR 25 to < 60 mL/min/1.73 m²; 20 mg OD if eGFR >= 60 mL/min/1.73 m². Up-titrate 10 -> 20 mg OD at 4 weeks if K+ <= 4.8 mmol/L and eGFR drop <= 30%."
+        },
+        {
+          "fr": "Contrôler la kaliémie et le DFGe au départ, à 4 semaines et périodiquement : ne pas initier si K+ > 5,0 mmol/L ou DFGe < 25; SUSPENDRE si K+ > 5,5 mmol/L (reprise à 10 mg/j quand K+ <= 5,0 mmol/L).",
+          "en": "Monitor serum potassium and eGFR at baseline, ~4 weeks, and regularly thereafter: do not start if K+ > 5.0 mmol/L or eGFR < 25; HOLD if K+ > 5.5 mmol/L (restart at 10 mg OD once K+ <= 5.0 mmol/L)."
+        },
+        {
+          "fr": "Dépister les interactions métaboliques majeures (inhibiteurs puissants du CYP3A4 contre-indiqués, jus de pamplemousse à éviter) et les médicaments hyperkaliémiants concomitants.",
+          "en": "Screen for strong CYP3A4 inhibitors (contraindicated), grapefruit avoidance, and additive hyperkalemia risk with ACEi/ARB or potassium-sparing agents."
+        }
+      ],
+      "conditions": [
+        "type-2-diabetes",
+        "diabete-type-2",
+        "chronic-kidney-disease",
+        "diabetic-nephropathy",
+        "albuminuria"
+      ],
+      "medications": [
+        "finerenone",
+        "kerendia",
+        "empagliflozin",
+        "dapagliflozin",
+        "semaglutide"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2025-10-01",
+      "retrievedAt": "2026-12-18",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "See product monograph for initiation, continuation and dose adjustments based on serum potassium.",
+      "citations": [
+        {
+          "id": "dc-cardiorenal-pdf-2025",
+          "authority": "Diabetes Canada",
+          "title": "Prescription for Cardiorenal Protection for Adults with Diabetes (Updated October 2025)",
+          "url": "https://www.diabetes.ca/getContentAsset/50b0d363-fe5a-4cc4-a9b1-0a0430bc4db4/0f6cf596-933c-4f74-b36a-77091c512445/prescription-for-cardiovascular-protection-with-diabetes.pdf?language=en",
+          "publishedDate": "2025-10-01"
+        },
+        {
+          "id": "dc-ckd-2018",
+          "authority": "Diabetes Canada / Can J Diabetes",
+          "title": "Chronic Kidney Disease in Diabetes (McFarlane P et al., 2018 CPG)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29650098/",
+          "publishedDate": "2018-04-01",
+          "pmid": "29650098"
+        },
+        {
+          "id": "fidelio-dkd-2020",
+          "authority": "New England Journal of Medicine / PubMed",
+          "title": "Effect of Finerenone on Chronic Kidney Disease Outcomes in Type 2 Diabetes (FIDELIO-DKD)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33264825/",
+          "publishedDate": "2020-12-03",
+          "pmid": "33264825",
+          "doi": "10.1056/NEJMoa2025845"
+        }
+      ]
+    }
+  ]
+}

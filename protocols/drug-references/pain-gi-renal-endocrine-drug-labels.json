@@ -1,0 +1,4639 @@
+{
+  "schemaVersion": "pharmasoins-drug-reference-v1",
+  "id": "pain-gi-renal-endocrine-drug-labels",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Référentiel douleur, MSK, goutte, ostéoporose, GI, MRC, endocrino et DT1 (63 molécules) — Pharmasoins",
+    "en": "Pain, MSK, Gout, Osteoporosis, GI, CKD, Endocrine & T1D Drug Reference (63 Retail INNs) — Pharmasoins"
+  },
+  "description": {
+    "fr": "63 fiches bilingues obligatoires Wave 2E-A (0 doublon avec les 242 existantes) : 20 douleur/MSK/goutte/ostéoporose, 18 GI/hépatique et 25 MRC/endocrino/ménopause/anémie/DT1. 56 extraits openFDA (US-Gov-Public-Domain) et 7 exceptions canadiennes/LNHPD documentées (sourceQuote: null + DIN DPD).",
+    "en": "63 mandatory Wave 2E-A bilingual entries (0 overlap with 242 existing): 20 pain/MSK/gout/osteoporosis, 18 GI/hepatic, and 25 CKD/endocrine/menopause/anemia/T1D. 56 openFDA excerpts (US-Gov-Public-Domain) and 7 disclosed Canadian-only/OTC exceptions (sourceQuote: null + DPD DIN)."
+  },
+  "disclaimer": {
+    "fr": "Outil documentaire généré automatiquement et non vérifié par un clinicien humain (automatically curated; not human verified). Un pharmacien licencié doit vérifier la monographie canadienne officielle avant toute décision. Urgence vitale : 911 ; crise 24/7 : 988, 1-866-APPELLE ou Info-Social 811 (option 2) ; avis non urgent : Info-Santé 811.",
+    "en": "Automatically curated documentation tool; not human verified. A licensed pharmacist must verify the official Canadian product monograph before acting. Life-threatening emergency: 911; 24/7 crisis: 988, 1-866-APPELLE, or Info-Social 811 (option 2); non-urgent advice: Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Clean-room bilingual entries from Health Canada DPD API (OGL-Canada-2.0, Human + Marketed via /api/drug/status/) and single-agent openFDA drug labels (US-Gov-Public-Domain). Short <=240 char sourceQuote excerpts come strictly from openFDA; 6 Canadian-only + cholecalciferol carry disclosed sourceQuote: null. Historical Cancelled Post Market DPD DINs anchor OTC cholecalciferol and ferrous-fumarate while active Canadian OTC products use Health Canada LNHPD NPNs (relatedBillingActIds: [] on all 6 OTC items). Zero cite-only quotes or excluded traps.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "Health Canada DPD (OGL-Canada-2.0); U.S. FDA openFDA Drug Label (US-Gov-Public-Domain)",
+    "sourceUrls": [
+      "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "https://api.fda.gov/drug/label.json"
+    ]
+  },
+  "entries": [
+    {
+      "id": "celecoxib",
+      "inn": {
+        "fr": "Célécoxib",
+        "en": "Celecoxib"
+      },
+      "aliases": [
+        "Celebrex",
+        "celecoxib"
+      ],
+      "therapeuticClass": {
+        "fr": "AINS sélectif COX-2",
+        "en": "Selective COX-2 NSAID"
+      },
+      "bill67Scope": [
+        "Suivi maladie chronique – douleur chronique/arthrose"
+      ],
+      "dpdSampleDins": [
+        "02239941",
+        "02239942"
+      ],
+      "boxedWarnings": {
+        "fr": "Risque cardiovasculaire thrombotique (IM/AVC) et ulcère/saignement/perforation GI graves -> 911 si douleur thoracique ou méléna.",
+        "en": "Serious CV thrombotic (MI/stroke) and GI ulcer/bleed/perforation risk -> 911 for chest pain or melena."
+      },
+      "contraindications": [
+        {
+          "fr": "Allergie aux sulfamides/AINS/AAS, post-pontage coronarien (PAC) récent, ulcère GI actif, DFGe < 30 mL/min/1,73 m².",
+          "en": "Sulfonamide/NSAID/ASA allergy, recent CABG, active GI ulcer, eGFR < 30 mL/min/1.73 m²."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Éviter si DFGe < 30 ; règle SADMANS si maladie aiguë/déshydratation. Utiliser la plus faible dose/durée.",
+        "en": "Avoid if eGFR < 30; SADMANS hold during acute dehydration. Use lowest effective dose/duration."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Warfarine/AOD (saignement), IECA/ARA + diurétique (triple whammy rénal), lithium (hausse lithémie), méthotrexate.",
+          "en": "Warfarin/DOACs (bleeding), ACEi/ARB + diuretic (triple whammy), lithium (level spike), methotrexate."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Éviter dès 20 sem (oligoamnios) ; CI au 3e trimestre (fermeture prématurée du canal artériel).",
+        "en": "Avoid from 20 wk (oligohydramnios); CI 3rd trimester (premature ductus arteriosus closure)."
+      },
+      "sourceQuote": "Elderly patients and patients with a prior history of peptic ulcer disease and/or GI bleeding are at greater risk for serious GI events [see Warnings and Precautions (5.2) ] .",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique",
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-celecoxib",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – CELEBREX (DIN 02239941; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=CELEBREX&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-celecoxib",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – CELEBREX (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22CELEBREX%22&limit=10",
+          "publishedDate": "2024-11-22",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "meloxicam",
+      "inn": {
+        "fr": "Méloxicam",
+        "en": "Meloxicam"
+      },
+      "aliases": [
+        "Mobicox",
+        "meloxicam"
+      ],
+      "therapeuticClass": {
+        "fr": "AINS (préférentiel COX-2)",
+        "en": "NSAID (COX-2 preferential)"
+      },
+      "bill67Scope": [
+        "Suivi maladie chronique – arthrose/douleur"
+      ],
+      "dpdSampleDins": [
+        "02248267",
+        "02248268",
+        "02248973",
+        "02248974"
+      ],
+      "boxedWarnings": {
+        "fr": "Risque CV thrombotique et hémorragie/perforation GI -> 911 si douleur thoracique, dyspnée ou méléna.",
+        "en": "CV thrombotic and GI bleed/perforation risk -> 911 for chest pain, dyspnea, or melena."
+      },
+      "contraindications": [
+        {
+          "fr": "PAC récent, allergie AINS/AAS, ulcère GI actif, IC décompensée, IRC sévère.",
+          "en": "Recent CABG, NSAID/ASA allergy, active GI ulcer, decompensated HF, severe CKD."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Éviter si DFGe < 30 mL/min/1,73 m² (SADMANS). Plafond 7,5–15 mg/j ; prudence chez les aînés (Beers).",
+        "en": "Avoid if eGFR < 30 mL/min/1.73 m² (SADMANS). Max 7.5–15 mg/d; caution in older adults (Beers)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Anticoagulants, IECA/ARA/diurétiques (IRA), lithium, corticostéroïdes.",
+          "en": "Anticoagulants, ACEi/ARB/diuretics (AKI), lithium, corticosteroids."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Éviter dès 20 sem ; CI au 3e trimestre.",
+        "en": "Avoid from 20 wk; CI 3rd trimester."
+      },
+      "sourceQuote": "Nonsteroidal anti-inflammatory drugs (NSAIDs) cause an increased risk of serious cardiovascular thrombotic events, including myocardial infarction and stroke, which can be fatal.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique",
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-meloxicam",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – MELOXICAM (DIN 02248267 / 02248268; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=MELOXICAM&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-meloxicam",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Meloxicam (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22MELOXICAM%22&limit=15",
+          "publishedDate": "2024-08-08",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "diclofenac",
+      "inn": {
+        "fr": "Diclofénac",
+        "en": "Diclofenac"
+      },
+      "aliases": [
+        "Voltaren",
+        "Voltaren Emulgel",
+        "Pennsaid",
+        "diclofenac"
+      ],
+      "therapeuticClass": {
+        "fr": "AINS topique ou oral",
+        "en": "Topical or oral NSAID"
+      },
+      "bill67Scope": [
+        "Arthrose genou/main (topique 1re ligne)",
+        "Douleur chronique"
+      ],
+      "dpdSampleDins": [
+        "00632724",
+        "00881635",
+        "02338580",
+        "02393190"
+      ],
+      "boxedWarnings": {
+        "fr": "Forme orale : risque CV thrombotique le plus élevé parmi les AINS classiques + saignement GI -> privilégier topique en arthrose genou/main.",
+        "en": "Oral form: highest CV thrombotic risk among traditional NSAIDs + GI bleed -> prefer topical for knee/hand OA."
+      },
+      "contraindications": [
+        {
+          "fr": "Oral CI en MCV/IC établie, PAC récent, ulcère GI actif, IRC sévère.",
+          "en": "Oral CI in established CVD/HF, recent CABG, active GI ulcer, severe CKD."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Topique a une exposition systémique bien moindre mais éviter sur peau lésée ; oral suit SADMANS.",
+        "en": "Topical yields much lower systemic exposure (avoid broken skin); oral follows SADMANS."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Anticoagulants, IECA/ARA + diurétique, lithium, ISRS (saignement GI).",
+          "en": "Anticoagulants, ACEi/ARB + diuretic, lithium, SSRIs (GI bleed)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Éviter dès 20 sem ; CI 3e trimestre (y compris topique étendu).",
+        "en": "Avoid from 20 wk; CI 3rd trimester (including extensive topical)."
+      },
+      "sourceQuote": "Liver damage may occur if you apply • more or for a longer time than directed • when using other drugs containing diclofenac Stomach bleeding warning: This product contains an NSAID, which may cause severe stomach bleeding.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique",
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-diclofenac",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – VOLTAREN (DIN 00632724 / 00881635; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=VOLTAREN&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-diclofenac",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Voltaren Arthritis Pain (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22VOLTAREN%22&limit=10",
+          "publishedDate": "2025-02-11",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "tramadol",
+      "inn": {
+        "fr": "Tramadol",
+        "en": "Tramadol"
+      },
+      "aliases": [
+        "Tridural",
+        "Zytram XL",
+        "Ralivia",
+        "Ultram",
+        "tramadol"
+      ],
+      "therapeuticClass": {
+        "fr": "Analgésique opioïde atypique (mu + IRSN) — Annexe I LRCDAS au Canada",
+        "en": "Atypical opioid analgesic (mu + SNRI) — CDSA Schedule I in Canada"
+      },
+      "bill67Scope": [
+        "Douleur chronique (aucune initiation de novo par le pharmacien)"
+      ],
+      "dpdSampleDins": [
+        "02296381",
+        "02296403",
+        "02296411",
+        "02286424",
+        "02286432",
+        "02286440"
+      ],
+      "boxedWarnings": {
+        "fr": "Dépression respiratoire mortelle (911 + naloxone), risque convulsif et dépendance. Au Canada : substance contrôlée Annexe I (LRCDAS) !",
+        "en": "Fatal respiratory depression (911 + naloxone), seizure risk, and addiction. Canada: CDSA Schedule I controlled substance!"
+      },
+      "contraindications": [
+        {
+          "fr": "Âge < 18 ans (risque CYP2D6 ultra-rapide), post-amygdalectomie pédiatrique, IMAO < 14 j, épilepsie non contrôlée.",
+          "en": "Age < 18 y (ultra-rapid CYP2D6 risk), post-tonsillectomy pediatrics, MAOi < 14 d, uncontrolled epilepsy."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Ajuster l’intervalle si CrCl < 30 mL/min (max 200 mg/j IR) ; prudence cirrhose. Éviter initiation de novo.",
+        "en": "Extend interval if CrCl < 30 mL/min (max 200 mg/d IR); caution in cirrhosis. No de novo pharmacist start."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Bupropion/ISRS/IRSN/triptans (syndrome sérotoninergique et convulsions), benzodiazépines (dépression respiratoire), inhibiteurs CYP2D6/3A4.",
+          "en": "Bupropion/SSRIs/SNRIs/triptans (serotonin syndrome and seizures), benzodiazepines (respiratory depression), CYP2D6/3A4 inhibitors."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Syndrome de sevrage néonatal ; CI en allaitement (métabolite M1 actif).",
+        "en": "Neonatal withdrawal syndrome; avoid during breastfeeding (active M1 metabolite)."
+      },
+      "sourceQuote": "To reduce the risk of respiratory depression, proper dosing and titration of tramadol hydrochloride extended-release tablets are essential [see Warnings and Precautions (5.2)].",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "prolongation-30-jours-ou-moins",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-tramadol",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – TRIDURAL (DIN 02296381; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=TRIDURAL&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-tramadol",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – TRAMADOL HYDROCHLORIDE (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22TRAMADOL%20HYDROCHLORIDE%22&limit=15",
+          "publishedDate": "2025-11-20",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "hydromorphone",
+      "inn": {
+        "fr": "Hydromorphone",
+        "en": "Hydromorphone"
+      },
+      "aliases": [
+        "Dilaudid",
+        "Hydromorph Contin",
+        "hydromorphone"
+      ],
+      "therapeuticClass": {
+        "fr": "Opioïde agoniste mu puissant (~5x morphine orale) — Annexe I LRCDAS",
+        "en": "Potent mu-opioid agonist (~5x oral morphine) — CDSA Schedule I"
+      },
+      "bill67Scope": [
+        "Douleur chronique/soins palliatifs (aucune initiation de novo ; naloxone)"
+      ],
+      "dpdSampleDins": [
+        "00125083",
+        "00125105",
+        "00125121",
+        "00622133",
+        "00627100",
+        "00705438"
+      ],
+      "boxedWarnings": {
+        "fr": "Surdosage/dépression respiratoire mortels (911 + naloxone) et ALERTE LASA CRITIQUE morphine vs hydromorphone (5x plus puissant !).",
+        "en": "Fatal overdose/respiratory depression (911 + naloxone) & CRITICAL morphine vs hydromorphone LASA alert (5x potency!)."
+      },
+      "contraindications": [
+        {
+          "fr": "Dépression respiratoire aiguë, asthme sévère non surveillé, iléus paralytique, patient naïf aux fortes doses LP.",
+          "en": "Acute respiratory depression, unmonitored severe asthma, paralytic ileus, opioid-naive high-dose ER."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Mieux toléré que morphine en IRC mais réduire dose initiale 50–75 % si DFGe < 30 (accumulation H3G neurotoxique).",
+        "en": "Preferred over morphine in CKD, yet cut starting dose 50–75% if eGFR < 30 (neurotoxic H3G accumulation)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Benzodiazépines/gabapentinoïdes/alcool (sédation et arrêt respiratoire -> 911 + naloxone).",
+          "en": "Benzodiazepines/gabapentinoids/alcohol (sedation and fatal arrest -> 911 + naloxone)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Syndrome de sevrage néonatal aux opioïdes en usage prolongé ; prudence allaitement.",
+        "en": "Neonatal opioid withdrawal with prolonged use; caution in lactation."
+      },
+      "sourceQuote": "Life-Threatening Respiratory Depression Serious, life-threatening, or fatal respiratory depression may occur with use of DILAUDID INJECTION, especially during initiation or following a dosage increase.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "enseignement-naloxone",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-hydromorphone",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – DILAUDID (DIN 00125083; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=DILAUDID&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-hydromorphone",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Dilaudid (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22DILAUDID%22&limit=10",
+          "publishedDate": "2026-07-15",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "morphine",
+      "inn": {
+        "fr": "Morphine",
+        "en": "Morphine"
+      },
+      "aliases": [
+        "MS Contin",
+        "Kadian",
+        "Statex",
+        "morphine"
+      ],
+      "therapeuticClass": {
+        "fr": "Opioïde agoniste mu de référence — Annexe I LRCDAS",
+        "en": "Reference mu-opioid agonist — CDSA Schedule I"
+      },
+      "bill67Scope": [
+        "Douleur chronique/soins palliatifs (aucune initiation de novo ; naloxone)"
+      ],
+      "dpdSampleDins": [
+        "02014297",
+        "02014300",
+        "02014319",
+        "02014327",
+        "02015439",
+        "02145944"
+      ],
+      "boxedWarnings": {
+        "fr": "Dépression respiratoire mortelle (911 + naloxone), risque LASA majeur avec hydromorphone (~5x moins puissant que hydromorphone !).",
+        "en": "Fatal respiratory depression (911 + naloxone) & major LASA hazard with hydromorphone (~5x less potent than hydromorphone!)."
+      },
+      "contraindications": [
+        {
+          "fr": "Dépression respiratoire sévère, iléus paralytique, choc, intolérance sévère.",
+          "en": "Severe respiratory depression, paralytic ileus, shock, severe intolerance."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "ÉVITER si DFGe < 30 mL/min/1,73 m² : accumulation rénale M3G/M6G (myoclonies, délirium, sédation -> préférer hydromorphone à dose réduite).",
+        "en": "AVOID if eGFR < 30 mL/min/1.73 m²: M3G/M6G accumulation (myoclonus, delirium, sedation -> prefer low-dose hydromorphone)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Benzodiazépines, gabapentinoïdes, alcool (surdosage). Prescrire laxatif stimulant + osmotique dès le jour 1 (pas docusate !).",
+          "en": "Benzodiazepines, gabapentinoids, alcohol (overdose). Pair stimulant + osmotic laxative day 1 (not docusate!)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Sevrage néonatal en usage prolongé ; prudence allaitement.",
+        "en": "Neonatal withdrawal with prolonged use; caution in lactation."
+      },
+      "sourceQuote": "Life-Threatening Respiratory Depression Serious, life-threatening, or fatal respiratory depression may occur with use of MS CONTIN, especially during initiation or following a dosage increase.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "enseignement-naloxone",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-morphine",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – MS CONTIN (DIN 02014297; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=MS%20CONTIN&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-morphine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – MS Contin (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22MS%20CONTIN%22&limit=10",
+          "publishedDate": "2026-08-14",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "oxycodone",
+      "inn": {
+        "fr": "Oxycodone",
+        "en": "Oxycodone"
+      },
+      "aliases": [
+        "OxyNEO",
+        "OxyContin",
+        "oxycodone"
+      ],
+      "therapeuticClass": {
+        "fr": "Opioïde agoniste mu — Annexe I LRCDAS",
+        "en": "Mu-opioid agonist — CDSA Schedule I"
+      },
+      "bill67Scope": [
+        "Douleur chronique (aucune initiation de novo ; naloxone)"
+      ],
+      "dpdSampleDins": [
+        "02372525",
+        "02372533",
+        "02372541",
+        "02372568",
+        "02372576",
+        "02372584"
+      ],
+      "boxedWarnings": {
+        "fr": "Dépression respiratoire mortelle (911 + naloxone). OxyNEO : comprimé résistant à l’écrasement — avaler entier !",
+        "en": "Fatal respiratory depression (911 + naloxone). OxyNEO: tamper-resistant tablet — swallow whole!"
+      },
+      "contraindications": [
+        {
+          "fr": "Dépression respiratoire aiguë, asthme sévère non surveillé, iléus paralytique, patient naïf aux formes LP.",
+          "en": "Acute respiratory depression, severe unmonitored asthma, paralytic ileus, opioid-naive ER."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Réduire la dose initiale si CrCl < 60 mL/min ; prudence insuffisance hépatique.",
+        "en": "Reduce starting dose if CrCl < 60 mL/min; caution in hepatic impairment."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Inhibiteurs puissants CYP3A4 (clarithromycine, Paxlovid, itraconazole) -> hausse majeure et dépression respiratoire mortelle ! BZRA/alcool.",
+          "en": "Strong CYP3A4 inhibitors (clarithromycin, Paxlovid, itraconazole) -> major surge & fatal respiratory depression! BZRAs/alcohol."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Sevrage néonatal en usage prolongé ; prudence allaitement.",
+        "en": "Neonatal withdrawal with prolonged use; caution in lactation."
+      },
+      "sourceQuote": "Life-Threatening Respiratory Depression Serious, life-threatening, or fatal respiratory depression may occur with use of OXYCONTIN, especially during initiation or following a dosage increase .",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "enseignement-naloxone",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-oxycodone",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – OXYNEO (DIN 02372525; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=OXYNEO&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-oxycodone",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – OxyContin (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22OXYCONTIN%22&limit=10",
+          "publishedDate": "2026-06-24",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "fentanyl",
+      "inn": {
+        "fr": "Fentanyl transdermique / parentéral",
+        "en": "Fentanyl (transdermal / parenteral)"
+      },
+      "aliases": [
+        "Duragesic",
+        "Teva-Fentanyl",
+        "fentanyl"
+      ],
+      "therapeuticClass": {
+        "fr": "Opioïde synthétique ultra-puissant — Annexe I LRCDAS",
+        "en": "Ultra-potent synthetic opioid — CDSA Schedule I"
+      },
+      "bill67Scope": [
+        "Douleur chronique sévère tolérante aux opioïdes (naloxone)"
+      ],
+      "dpdSampleDins": [
+        "02282941",
+        "02282968",
+        "02282976",
+        "02282984",
+        "02311925",
+        "00888346"
+      ],
+      "boxedWarnings": {
+        "fr": "STRICTEMENT CONTRE-INDIQUÉ chez le patient naïf aux opioïdes (>= 60 mg ÉMO/j requis !). CHALEUR (fièvre > 39 °C, coussin chauffant, bain chaud) = surdosage mortel (911 + naloxone) !",
+        "en": "STRICTLY CONTRAINDICATED in opioid-naive patients (>= 60 mg MED/d required!). HEAT (fever > 39 °C, heating pads, hot tubs) = fatal overdose (911 + naloxone)!"
+      },
+      "contraindications": [
+        {
+          "fr": "Patient non tolérant aux opioïdes, douleur aiguë/postopératoire, fièvre non maîtrisée, dépression respiratoire.",
+          "en": "Opioid-intolerant patients, acute/post-op pain, uncontrolled fever, respiratory depression."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Éviter titration rapide en IRC/insuffisance hépatique. Plier côté adhésif et retourner à la pharmacie (fatalité pédiatrique !).",
+        "en": "Avoid rapid titration in CKD/hepatic disease. Fold sticky sides & return to pharmacy (pediatric fatality!)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Inhibiteurs puissants CYP3A4 (clarithromycine, Paxlovid, ritonavir, itraconazole) -> surdosage mortel ! BZRA/alcool.",
+          "en": "Strong CYP3A4 inhibitors (clarithromycin, Paxlovid, ritonavir, itraconazole) -> fatal overdose! BZRAs/alcohol."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Sevrage néonatal ; allaitement non recommandé.",
+        "en": "Neonatal withdrawal; breastfeeding not recommended."
+      },
+      "sourceQuote": "Life-Threatening Respiratory Depression Serious, life-threatening, or fatal respiratory depression may occur with use of Fentanyl Citrate Injection, especially during initiation or following a dosage increase.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "enseignement-naloxone",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-fentanyl",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – TEVA-FENTANYL (DIN 02282941; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=FENTANYL&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-fentanyl",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Fentanyl Citrate (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22FENTANYL%22&limit=15",
+          "publishedDate": "2025-09-24",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "buprenorphine-transdermal",
+      "inn": {
+        "fr": "Buprénorphine transdermique (Butrans)",
+        "en": "Buprenorphine transdermal (Butrans)"
+      },
+      "aliases": [
+        "Butrans",
+        "buprenorphine transdermal",
+        "buprenorphine patch"
+      ],
+      "therapeuticClass": {
+        "fr": "Agoniste partiel mu transdermique (q7 j) — Annexe I",
+        "en": "Transdermal partial mu-opioid agonist (q7 d) — Schedule I"
+      },
+      "bill67Scope": [
+        "Douleur chronique (timbre q7 j ; ne pas confondre avec Suboxone TDO)"
+      ],
+      "dpdSampleDins": [
+        "02341174",
+        "02341212",
+        "02341220",
+        "02450771"
+      ],
+      "boxedWarnings": {
+        "fr": "Dépression respiratoire mortelle (911 + naloxone), risque QTc > 20 mcg/h ; ne pas exposer à une source de chaleur.",
+        "en": "Fatal respiratory depression (911 + naloxone), QTc warning > 20 mcg/h; avoid external heat sources."
+      },
+      "contraindications": [
+        {
+          "fr": "Dépression respiratoire aiguë, asthme sévère, allergie au timbre.",
+          "en": "Acute respiratory depression, severe asthma, patch allergy."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Peu d’ajustement rénal ; prudence insuffisance hépatique sévère. Rotation des sites ; délai 3 sem avant réapplication au même endroit.",
+        "en": "Minimal renal adjustment; caution severe hepatic disease. Rotate sites; wait 3 wk before reusing same site."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Inhibiteurs CYP3A4, BZRA/alcool, antiarythmiques prolongeant QTc.",
+          "en": "CYP3A4 inhibitors, BZRAs/alcohol, QT-prolonging antiarrhythmics."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Évaluer balance risque-bénéfice ; surveillance syndrome sevrage néonatal.",
+        "en": "Assess risk-benefit; monitor neonatal withdrawal."
+      },
+      "sourceQuote": "Life-Threatening Respiratory Depression Serious, life-threatening, or fatal respiratory depression may occur with use of BUTRANS, especially during initiation or following a dosage increase .",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "enseignement-naloxone",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-buprenorphine-transdermal",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – BUTRANS 5 (DIN 02341174; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=BUTRANS&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-buprenorphine-transdermal",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Butrans (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22BUTRANS%22&limit=10",
+          "publishedDate": "2026-05-01",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "tapentadol",
+      "inn": {
+        "fr": "Tapentadol",
+        "en": "Tapentadol"
+      },
+      "aliases": [
+        "Nucynta",
+        "Nucynta CR",
+        "Nucynta IR",
+        "tapentadol"
+      ],
+      "therapeuticClass": {
+        "fr": "Opioïde double action (mu + IRSNA) — Annexe I LRCDAS",
+        "en": "Dual-action opioid (mu + NRI) — CDSA Schedule I"
+      },
+      "bill67Scope": [
+        "Douleur chronique / neuropathique (aucune initiation de novo)"
+      ],
+      "dpdSampleDins": [
+        "02378272",
+        "02378280",
+        "02378299",
+        "02415577"
+      ],
+      "boxedWarnings": {
+        "fr": "Dépression respiratoire mortelle (911 + naloxone), abus/dépendance et syndrome sérotoninergique.",
+        "en": "Fatal respiratory depression (911 + naloxone), misuse/addiction, and serotonin syndrome."
+      },
+      "contraindications": [
+        {
+          "fr": "IMAO < 14 jours, dépression respiratoire aiguë, iléus paralytique.",
+          "en": "MAOi < 14 d, acute respiratory depression, paralytic ileus."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Non recommandé si CrCl < 30 mL/min ou insuffisance hépatique sévère.",
+        "en": "Not recommended in CrCl < 30 mL/min or severe hepatic impairment."
+      },
+      "keyInteractions": [
+        {
+          "fr": "IMAO (CI 14 j), ISRS/IRSN/triptans (sérotonine), BZRA/alcool (respiratoire).",
+          "en": "MAOi (CI 14 d), SSRIs/SNRIs/triptans (serotonin), BZRAs/alcohol (respiratory)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Sevrage néonatal ; éviter en allaitement.",
+        "en": "Neonatal withdrawal; avoid during lactation."
+      },
+      "sourceQuote": "Life-Threatening Respiratory Depression Serious, life-threatening, or fatal respiratory depression may occur with use of NUCYNTA tablets, especially during initiation or following a dosage increase.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "enseignement-naloxone",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-tapentadol",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – NUCYNTA (DIN 02378272 / 02378280; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=NUCYNTA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-tapentadol",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Nucynta (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22NUCYNTA%22&limit=10",
+          "publishedDate": "2025-12-30",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "cyclobenzaprine",
+      "inn": {
+        "fr": "Cyclobenzaprine",
+        "en": "Cyclobenzaprine"
+      },
+      "aliases": [
+        "Flexeril",
+        "cyclobenzaprine"
+      ],
+      "therapeuticClass": {
+        "fr": "Relaxant musculaire (structure tricyclique)",
+        "en": "Skeletal muscle relaxant (tricyclic structure)"
+      },
+      "bill67Scope": [
+        "Spasme aigu court terme (<= 2–3 sem) ; éviter aînés (Beers)"
+      ],
+      "dpdSampleDins": [
+        "02080052",
+        "02171848",
+        "02174618",
+        "02177145",
+        "02212048",
+        "02220644"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "IMAO < 14 j, phase aiguë post-IM, IC, bloc/arythmie, hyperthyroïdie.",
+          "en": "MAOi < 14 d, acute post-MI, HF, block/arrhythmia, hyperthyroidism."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Éviter chez les aînés (ACB = 3, chutes/délirium — Beers !) ; si inévitable, débuter à 5 mg max. Réduire en insuffisance hépatique légère ; éviter si modérée/sévère.",
+        "en": "Avoid in older adults (ACB = 3, falls/delirium — Beers!); if unavoidable, start at 5 mg max. Reduce in mild hepatic disease; avoid moderate/severe."
+      },
+      "keyInteractions": [
+        {
+          "fr": "IMAO (CI), ISRS/IRSN/tramadol (syndrome sérotoninergique), dépresseurs SNC/alcool.",
+          "en": "MAOi (CI), SSRIs/SNRIs/tramadol (serotonin syndrome), CNS depressants/alcohol."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Prudence grossesse/allaitement ; données limitées.",
+        "en": "Caution in pregnancy/lactation; limited data."
+      },
+      "sourceQuote": "Hyperpyretic crisis seizures, and deaths have occurred in patients receiving cyclobenzaprine (or structurally similar tricyclic antidepressants) concomitantly with MAO inhibitor drugs.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-cyclobenzaprine",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – TEVA-CYCLOBENZAPRINE (DIN 02080052; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=CYCLOBENZAPRINE&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-cyclobenzaprine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Cyclobenzaprine Hydrochloride (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22CYCLOBENZAPRINE%20HYDROCHLORIDE%22&limit=15",
+          "publishedDate": "2026-04-01",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "baclofen",
+      "inn": {
+        "fr": "Baclofène",
+        "en": "Baclofen"
+      },
+      "aliases": [
+        "Lioresal",
+        "baclofen"
+      ],
+      "therapeuticClass": {
+        "fr": "Relaxant musculaire (agoniste GABA-B)",
+        "en": "Muscle relaxant (GABA-B agonist)"
+      },
+      "bill67Scope": [
+        "Spasticité / douleur neuropathique spécialisée"
+      ],
+      "dpdSampleDins": [
+        "02063735",
+        "02063743",
+        "02084449",
+        "02084457",
+        "02088398",
+        "02088401"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypersensibilité. NE JAMAIS interrompre brutalement -> convulsions, hallucinations, rhabdomyolyse, hyperthermie (911) !",
+          "en": "Hypersensitivity. NEVER stop abruptly -> withdrawal seizures, hallucinations, rhabdomyolysis, hyperthermia (911)!"
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Élimination rénale majeure (~70–85 %) : risque élevé d’encéphalopathie/coma si DFGe < 30–60 mL/min/1,73 m² -> réduire fortement ou éviter !",
+        "en": "Major renal clearance (~70–85%): severe encephalopathy/coma risk if eGFR < 30–60 mL/min/1.73 m² -> drastically reduce or avoid!"
+      },
+      "keyInteractions": [
+        {
+          "fr": "Opioïdes, BZRA, gabapentinoïdes, alcool (dépression SNC/respiratoire).",
+          "en": "Opioids, BZRAs, gabapentinoids, alcohol (CNS/respiratory depression)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Prudence grossesse (sevrage néonatal si usage prolongé) ; allaitement faible passage.",
+        "en": "Caution pregnancy (neonatal withdrawal); low breast-milk transfer."
+      },
+      "sourceQuote": "Special attention should be given to patients at apparent risk (e.g. spinal cord injuries at T-6 or above, communication difficulties, history of withdrawal symptoms from oral or intrathecal baclofen).",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-baclofen",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – PMS-BACLOFEN (DIN 02063735; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=BACLOFEN&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-baclofen",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Lioresal (baclofen) (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22LIORESAL%22&limit=10",
+          "publishedDate": "2022-12-09",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "tizanidine",
+      "inn": {
+        "fr": "Tizanidine",
+        "en": "Tizanidine"
+      },
+      "aliases": [
+        "Zanaflex",
+        "tizanidine"
+      ],
+      "therapeuticClass": {
+        "fr": "Relaxant musculaire (agoniste alpha-2 central)",
+        "en": "Muscle relaxant (central alpha-2 agonist)"
+      },
+      "bill67Scope": [
+        "Spasticité (CI absolue ciprofloxacine / fluvoxamine)"
+      ],
+      "dpdSampleDins": [
+        "02239170",
+        "02259885",
+        "02259893",
+        "02272059",
+        "02536765"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "CONTRE-INDICATION ABSOLUE avec ciprofloxacine ou fluvoxamine (ASC x10–33 -> hypotension/bradycardie/coma -> 911 !).",
+          "en": "ABSOLUTE CONTRAINDICATION with ciprofloxacin or fluvoxamine (10–33x AUC -> severe hypotension/bradycardia/coma -> 911!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Réduire si CrCl < 25 mL/min ; prudence insuffisance hépatique (suivre ALT/AST). Effet repas non interchangeable !",
+        "en": "Reduce if CrCl < 25 mL/min; caution hepatic disease (monitor ALT/AST). Do not switch fed vs fasted!"
+      },
+      "keyInteractions": [
+        {
+          "fr": "Ciprofloxacine et fluvoxamine (CI absolue), autres inhibiteurs CYP1A2, antihypertenseurs, dépresseurs SNC.",
+          "en": "Ciprofloxacin and fluvoxamine (absolute CI), other CYP1A2 inhibitors, antihypertensives, CNS depressants."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données limitées ; prudence grossesse/allaitement.",
+        "en": "Limited data; caution pregnancy/lactation."
+      },
+      "sourceQuote": "CONTRAINDICATIONS Zanaflex is contraindicated in patients taking potent inhibitors of CYP1A2, such as fluvoxamine or ciprofloxacin [see Drug Interactions ( 7.1 , 7.2 )] .",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-tizanidine",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – PAL-TIZANIDINE (DIN 02239170; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=TIZANIDINE&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-tizanidine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Zanaflex (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22ZANAFLEX%22&limit=10",
+          "publishedDate": "2025-05-05",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "prednisone",
+      "inn": {
+        "fr": "Prednisone",
+        "en": "Prednisone"
+      },
+      "aliases": [
+        "Winpred",
+        "Deltasone",
+        "prednisone"
+      ],
+      "therapeuticClass": {
+        "fr": "Corticostéroïde systémique",
+        "en": "Systemic corticosteroid"
+      },
+      "bill67Scope": [
+        "Crise aiguë de goutte (30–40 mg OD x 5 j) / poussées inflammatoires"
+      ],
+      "dpdSampleDins": [
+        "00021695",
+        "00156876",
+        "00232378",
+        "00312770",
+        "00508586",
+        "00550957"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Infection fongique systémique non traitée ; prudence diabète, ulcère GI, ostéoporose, trouble bipolaire.",
+          "en": "Untreated systemic fungal infection; caution diabetes, GI ulcer, osteoporosis, bipolar disorder."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Pas d’ajustement rénal. Décroissance progressive requise si > 2–3 sem (insuffisance surrénalienne). Prendre le matin avec repas.",
+        "en": "No renal cut. Taper if > 2–3 wk (adrenal suppression). Take in morning with food."
+      },
+      "keyInteractions": [
+        {
+          "fr": "AINS (ulcère GI), warfarine (RIN), hypoglycémiants (hyperglycémie !), vaccins vivants, inhibiteurs CYP3A4.",
+          "en": "NSAIDs (GI bleed), warfarin (INR), diabetes drugs (hyperglycemia!), live vaccines, CYP3A4 inhibitors."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Compatible si indiqué maternel (faible passage placentaire via prednisone) ; allaitement compatible.",
+        "en": "Compatible when maternally indicated; compatible with lactation."
+      },
+      "sourceQuote": "CONTRAINDICATIONS Prednisone tablets are contraindicated in systemic fungal infections and known hypersensitivity to components.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique",
+        "chronic-asthme",
+        "chronic-mpoc"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-prednisone",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – TEVA-PREDNISONE (DIN 00021695; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=PREDNISONE&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-prednisone",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Prednisone (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22PREDNISONE%22&limit=15",
+          "publishedDate": "2026-09-08",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "febuxostat",
+      "inn": {
+        "fr": "Fébuxostat",
+        "en": "Febuxostat"
+      },
+      "aliases": [
+        "Uloric",
+        "febuxostat"
+      ],
+      "therapeuticClass": {
+        "fr": "Inhibiteur non purinique de la xanthine oxydase (goutte 2e ligne)",
+        "en": "Non-purine xanthine oxidase inhibitor (2nd-line gout ULT)"
+      },
+      "bill67Scope": [
+        "Goutte — 2e ligne si intolérance/échec allopurinol"
+      ],
+      "dpdSampleDins": [
+        "02466198",
+        "02473607",
+        "02490870",
+        "02533243"
+      ],
+      "boxedWarnings": {
+        "fr": "Avertissement Santé Canada (CARES) : mortalité CV/toutes causes accrue vs allopurinol -> réserver à la 2e ligne !",
+        "en": "Health Canada CV Death Warning (CARES): higher CV/all-cause mortality vs allopurinol -> reserve for 2nd line!"
+      },
+      "contraindications": [
+        {
+          "fr": "CONTRE-INDICATION ABSOLUE avec azathioprine ou 6-MP (myélosuppression mortelle !).",
+          "en": "ABSOLUTE CONTRAINDICATION with azathioprine or 6-MP (fatal myelosuppression!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Aucun ajustement si CrCl >= 30 mL/min ; prudence < 30. NE JAMAIS arrêter pendant une crise aiguë de goutte !",
+        "en": "No adjustment if CrCl >= 30 mL/min; caution < 30. NEVER stop during an acute gout flare!"
+      },
+      "keyInteractions": [
+        {
+          "fr": "Azathioprine / mercaptopurine (CI absolue), théophylline.",
+          "en": "Azathioprine / mercaptopurine (absolute CI), theophylline."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données limitées ; éviter si alternative disponible.",
+        "en": "Limited data; avoid if alternative available."
+      },
+      "sourceQuote": "Gout patients with established cardiovascular (CV) disease treated with ULORIC had a higher rate of CV death compared to those treated with allopurinol in a CV outcomes study.",
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-febuxostat",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – FEBUXOSTAT (DIN 02466198 / 02473607; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=FEBUXOSTAT&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-febuxostat",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – ULORIC (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22ULORIC%22&limit=10",
+          "publishedDate": "2026-12-15",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "risedronate",
+      "inn": {
+        "fr": "Risédronate",
+        "en": "Risedronate"
+      },
+      "aliases": [
+        "Actonel",
+        "Actonel DR",
+        "Atelvia",
+        "risedronate"
+      ],
+      "therapeuticClass": {
+        "fr": "Bisphosphonate oral",
+        "en": "Oral bisphosphonate"
+      },
+      "bill67Scope": [
+        "Ostéoporose (prévention fracturaire)"
+      ],
+      "dpdSampleDins": [
+        "02239146",
+        "02242518",
+        "02246896",
+        "02279657",
+        "02285541",
+        "02297787"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Anomalies œsophagiennes, incapacité de rester assis/debout >= 30 min, hypocalcémie non corrigée, CrCl < 30 mL/min.",
+          "en": "Esophageal abnormalities, inability to stay upright >= 30 min, uncorrected hypocalcemia, CrCl < 30 mL/min."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Éviter si CrCl < 30 mL/min. À jeun + 180–240 mL eau + >= 30 min debout (exception Atelvia DR : juste APRÈS le déjeuner !).",
+        "en": "Avoid if CrCl < 30 mL/min. Fasting + 180–240 mL plain water + >= 30 min upright (Atelvia DR exception: right AFTER breakfast!)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Calcium, fer, magnésium, antiacides, café/jus (chélation -> espacer >= 30 min). Surveiller ONM et fracture fémorale atypique.",
+          "en": "Calcium, iron, magnesium, antacids, coffee/juice (chelation -> space >= 30 min). Screen ONJ & atypical femoral fracture."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Éviter en grossesse/allaitement (longue demi-vie osseuse).",
+        "en": "Avoid in pregnancy/lactation (long bone half-life)."
+      },
+      "sourceQuote": "Any patient with a history of bisphosphonate exposure who presents with thigh or groin pain should be suspected of having an atypical fracture and should be evaluated to rule out an incomplete femur fracture.",
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-risedronate",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – ACTONEL (DIN 02239146; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=ACTONEL&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-risedronate",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Actonel (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22ACTONEL%22&limit=10",
+          "publishedDate": "2026-02-04",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "zoledronic-acid",
+      "inn": {
+        "fr": "Acide zolédronique",
+        "en": "Zoledronic acid"
+      },
+      "aliases": [
+        "Aclasta",
+        "Zometa",
+        "Reclast",
+        "zoledronic acid"
+      ],
+      "therapeuticClass": {
+        "fr": "Bisphosphonate intraveineux annuel",
+        "en": "Annual IV bisphosphonate"
+      },
+      "bill67Scope": [
+        "Ostéoporose / relais post-dénosumab (révision à 3 ans)"
+      ],
+      "dpdSampleDins": [
+        "02269198"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "CrCl < 35 mL/min ou IRA (risque d’insuffisance rénale aiguë !), hypocalcémie non corrigée, grossesse.",
+          "en": "CrCl < 35 mL/min or AKI (acute renal failure risk!), uncorrected hypocalcemia, pregnancy."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "CONTRE-INDIQUÉ si CrCl < 35 mL/min ; vérifier créatinine, calcium et vitamine D avant chaque perfusion. Syndrome grippal fréquent (acétaminophène).",
+        "en": "CONTRAINDICATED if CrCl < 35 mL/min; check SCr, Ca, and Vit D before each infusion. Common acute-phase flu reaction."
+      },
+      "keyInteractions": [
+        {
+          "fr": "AINS/aminoglycosides/diurétiques de l’anse (néphrotoxicité/hypocalcémie). ONM et fracture fémorale atypique.",
+          "en": "NSAIDs/aminoglycosides/loop diuretics (nephrotoxicity/hypocalcemia). ONJ and atypical femoral fracture."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "CONTRE-INDIQUÉ en grossesse.",
+        "en": "CONTRAINDICATED in pregnancy."
+      },
+      "sourceQuote": "Patients must be adequately supplemented with calcium and vitamin D ( 5.2 ) • Renal Impairment: A single dose should not exceed 5 mg and the duration of infusion should be no less than 15 minutes.",
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-zoledronic-acid",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – ACLASTA (DIN 02269198; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=ACLASTA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-zoledronic-acid",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Reclast (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22RECLAST%22&limit=10",
+          "publishedDate": "2026-02-03",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "romosozumab",
+      "inn": {
+        "fr": "Romosozumab",
+        "en": "Romosozumab"
+      },
+      "aliases": [
+        "Evenity",
+        "romosozumab"
+      ],
+      "therapeuticClass": {
+        "fr": "Anticorps anti-sclérostine (anabolisant osseux 12 mois)",
+        "en": "Anti-sclerostin antibody (12-mo bone anabolic)"
+      },
+      "bill67Scope": [
+        "Ostéoporose très haut risque (pointeur méd. exception RAMQ sans garantie)"
+      ],
+      "dpdSampleDins": [
+        "02489597"
+      ],
+      "boxedWarnings": {
+        "fr": "ALERTE CV ENCADRÉE (ARCH) : hausse d’IM, AVC et décès CV -> CONTRE-INDIQUÉ si IM/AVC < 1 an ! Transition antiresorptive OBLIGATOIRE après 12 mois.",
+        "en": "BOXED CV WARNING (ARCH): increased MI, stroke, CV death -> CONTRAINDICATED within 1 yr of MI/stroke! Transition to antiresorptive MANDATORY after 12 mo."
+      },
+      "contraindications": [
+        {
+          "fr": "IM ou AVC au cours de l’année précédente (< 1 an), hypocalcémie non corrigée.",
+          "en": "MI or stroke within preceding 1 year, uncorrected hypocalcemia."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Aucun ajustement rénal direct mais risque d’hypocalcémie sévère en IRC avancée -> vérifier ca/ca_ionise et vitd !",
+        "en": "No direct renal cut, yet severe hypocalcemia risk in advanced CKD -> verify ca/ca_ionise and vitd!"
+      },
+      "keyInteractions": [
+        {
+          "fr": "Transition immédiate post-12 doses vers alendronate/acide zolédronique/dénosumab (perte osseuse rapide sinon).",
+          "en": "Immediate transition after 12 doses to alendronate/zoledronic acid/denosumab."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Non indiqué chez la femme en âge de procréer.",
+        "en": "Not indicated in individuals of childbearing potential."
+      },
+      "sourceQuote": "If a patient experiences a myocardial infarction or stroke during therapy, EVENITY should be discontinued.",
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-romosozumab",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – EVENITY (DIN 02489597; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=EVENITY&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-romosozumab",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Evenity (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22EVENITY%22&limit=10",
+          "publishedDate": "2026-07-16",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "teriparatide",
+      "inn": {
+        "fr": "Tériparatide",
+        "en": "Teriparatide"
+      },
+      "aliases": [
+        "Osnuvo",
+        "Forteo",
+        "teriparatide"
+      ],
+      "therapeuticClass": {
+        "fr": "Analogue PTH (anabolisant osseux, max 24 mois)",
+        "en": "PTH analog (bone anabolic, max 24 mo)"
+      },
+      "bill67Scope": [
+        "Ostéoporose très haut risque (pointeur méd. exception RAMQ sans garantie)"
+      ],
+      "dpdSampleDins": [
+        "02495589"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypercalcémie, maladie de Paget, antécédent radiothérapie osseuse, tumeur osseuse.",
+          "en": "Hypercalcemia, Paget disease, prior skeletal radiation, bone malignancy."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Max 24 mois à vie, chaîne froide 2–8 °C (NE PAS congeler !). Transition obligatoire vers antiresorptif après arrêt.",
+        "en": "Max 24 mo lifetime, cold chain 2–8 °C (DO NOT freeze!). Mandatory transition to antiresorptive post-stop."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Digoxine (hypercalcémie transitoire -> risque toxicité digoxine).",
+          "en": "Digoxin (transient hypercalcemia -> digoxin toxicity risk)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Éviter en grossesse/allaitement.",
+        "en": "Avoid in pregnancy/lactation."
+      },
+      "sourceQuote": "Osteosarcoma has been reported in patients treated with FORTEO in the post marketing setting; however, an increased risk of osteosarcoma has not been observed in observational studies in humans.",
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [
+        "administration-traitement-stylo",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-teriparatide",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – OSNUVO (DIN 02495589; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=OSNUVO&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-teriparatide",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Forteo (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22FORTEO%22&limit=10",
+          "publishedDate": "2026-08-03",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "raloxifene",
+      "inn": {
+        "fr": "Raloxifène",
+        "en": "Raloxifene"
+      },
+      "aliases": [
+        "Evista",
+        "raloxifene"
+      ],
+      "therapeuticClass": {
+        "fr": "SERM (modulateur sélectif des récepteurs œstrogéniques)",
+        "en": "SERM (selective estrogen receptor modulator)"
+      },
+      "bill67Scope": [
+        "Ostéoporose vertébrale post-ménopause"
+      ],
+      "dpdSampleDins": [
+        "02279215",
+        "02358840",
+        "02540681"
+      ],
+      "boxedWarnings": {
+        "fr": "Risque accru de TEV (TVP/EP) et d’AVC fatal chez les patientes à haut risque CV -> 911 si dyspnée/œdème jambe/FAST.",
+        "en": "Increased VTE (DVT/PE) and fatal stroke risk in high-CV-risk patients -> 911 for dyspnea/leg swelling/FAST."
+      },
+      "contraindications": [
+        {
+          "fr": "Antécédent ou TEV active, immobilisation prolongée (cesser >= 72 h avant chirurgie !), grossesse.",
+          "en": "History/active VTE, prolonged immobilization (stop >= 72 h pre-surgery!), pregnancy."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Protection vertébrale uniquement (pas de preuve hanche) ; aggrave les bouffées de chaleur.",
+        "en": "Vertebral protection only (no hip proof); worsens hot flashes."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Cholestyramine (chélation), warfarine (suivre RIN), œstrogènes systémiques (éviter).",
+          "en": "Cholestyramine (binding), warfarin (track INR), systemic estrogens (avoid)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "CONTRE-INDIQUÉ en grossesse/allaitement.",
+        "en": "CONTRAINDICATED in pregnancy/lactation."
+      },
+      "sourceQuote": "Increased risk of death due to stroke occurred in a trial in postmenopausal women with documented coronary heart disease or at increased risk for major coronary events.",
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-raloxifene",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – RALOXIFENE (DIN 02279215 / 02358840; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=RALOXIFENE&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-raloxifene",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Evista (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22EVISTA%22&limit=10",
+          "publishedDate": "2026-02-11",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "omeprazole",
+      "inn": {
+        "fr": "Oméprazole",
+        "en": "Omeprazole"
+      },
+      "aliases": [
+        "Losec",
+        "Prilosec",
+        "omeprazole"
+      ],
+      "therapeuticClass": {
+        "fr": "Inhibiteur de la pompe à protons (IPP)",
+        "en": "Proton pump inhibitor (PPI)"
+      },
+      "bill67Scope": [
+        "RGO / Déprescription Règle 38 (pointer only)"
+      ],
+      "dpdSampleDins": [
+        "00846503",
+        "02016788",
+        "02119579",
+        "02190915",
+        "02230737",
+        "02242461"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Allergie IPP ; association avec rilpivirine CI. ÉVITER avec clopidogrel (inhibition CYP2C19 !).",
+          "en": "PPI allergy; rilpivirine CI. AVOID with clopidogrel (CYP2C19 inhibition!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Prendre 30–60 min avant le 1er repas. Dépister Règle 38 à 4–8 sem (SAUF Barrett, œsophagite LA C/D, hémorragie ulcéreuse, AINS haut risque !).",
+        "en": "Take 30–60 min pre-first meal. Screen Rule 38 at 4–8 wk (EXCEPT Barrett, LA C/D, GI bleed ulcer, high-risk NSAID!)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Clopidogrel (préférer pantoprazole/rabéprazole !), méthotrexate haute dose, fer/B12/hypomagnésémie.",
+          "en": "Clopidogrel (prefer pantoprazole/rabeprazole!), high-dose methotrexate, iron/B12/hypomagnesemia."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données rassurantes grossesse/allaitement si indiqué.",
+        "en": "Reassuring pregnancy/lactation data when indicated."
+      },
+      "sourceQuote": "Hypomagnesemia and Mineral Metabolism Hypomagnesemia, symptomatic and asymptomatic, has been reported rarely in patients treated with PPIs for at least three months, in most cases after a year of therapy.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux",
+        "pl41-prophylaxie-cytoprotectrice-ains"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "deprescription-initiale",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-omeprazole",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – LOSEC (DIN 00846503; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=LOSEC&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-omeprazole",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Prilosec (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22PRILOSEC%22&limit=10",
+          "publishedDate": "2024-03-19",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "esomeprazole",
+      "inn": {
+        "fr": "Ésoméprazole",
+        "en": "Esomeprazole"
+      },
+      "aliases": [
+        "Nexium",
+        "esomeprazole"
+      ],
+      "therapeuticClass": {
+        "fr": "Inhibiteur de la pompe à protons (énantiomère S)",
+        "en": "Proton pump inhibitor (S-enantiomer)"
+      },
+      "bill67Scope": [
+        "RGO / Déprescription Règle 38 (pointer only)"
+      ],
+      "dpdSampleDins": [
+        "02244521",
+        "02244522",
+        "02300524",
+        "02444712"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Rilpivirine CI ; ÉVITER avec clopidogrel (inhibition CYP2C19 -> préférer pantoprazole/rabéprazole !).",
+          "en": "Rilpivirine CI; AVOID with clopidogrel (CYP2C19 inhibition -> prefer pantoprazole/rabeprazole!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "30–60 min avant repas. Aucune supériorité de routine vs oméprazole/pantoprazole (TI-160).",
+        "en": "30–60 min pre-meal. No routine superiority over omeprazole/pantoprazole."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Clopidogrel, méthotrexate haute dose, hypomagnésémie (diurétiques), déficit B12/fer.",
+          "en": "Clopidogrel, high-dose methotrexate, hypomagnesemia (diuretics), B12/iron deficit."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données rassurantes grossesse/allaitement si cliniquement requis.",
+        "en": "Reassuring pregnancy/lactation data when clinically needed."
+      },
+      "sourceQuote": "Hypomagnesemia and Mineral Metabolism Hypomagnesemia, symptomatic and asymptomatic, has been reported rarely in patients treated with PPIs for at least three months, in most cases after a year of therapy.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux",
+        "pl41-prophylaxie-cytoprotectrice-ains"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "deprescription-initiale",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-esomeprazole",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – NEXIUM - 20MG (DIN 02244521; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=NEXIUM&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-esomeprazole",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – NEXIUM (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22NEXIUM%22&limit=10",
+          "publishedDate": "2025-12-19",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "rabeprazole",
+      "inn": {
+        "fr": "Rabéprazole",
+        "en": "Rabeprazole"
+      },
+      "aliases": [
+        "Pariet",
+        "Aciphex",
+        "rabeprazole"
+      ],
+      "therapeuticClass": {
+        "fr": "Inhibiteur de la pompe à protons (faible CYP2C19)",
+        "en": "Proton pump inhibitor (minimal CYP2C19)"
+      },
+      "bill67Scope": [
+        "RGO / Option compatible clopidogrel / Déprescription Règle 38"
+      ],
+      "dpdSampleDins": [
+        "02243796",
+        "02243797"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Rilpivirine CI ; hypersensibilité IPP.",
+          "en": "Rilpivirine CI; PPI hypersensitivity."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Avaler entier ; 30–60 min pré-repas. Option privilégiée avec clopidogrel (avec pantoprazole).",
+        "en": "Swallow whole; 30–60 min pre-meal. Preferred option alongside clopidogrel (with pantoprazole)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Moindre interaction CYP2C19 que oméprazole/ésoméprazole ; surveiller Mg, B12, fer et méthotrexate.",
+          "en": "Less CYP2C19 interaction than omeprazole/esomeprazole; monitor Mg, B12, iron, methotrexate."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données limitées mais rassurantes de classe.",
+        "en": "Limited but reassuring class data."
+      },
+      "sourceQuote": "Hypersensitivity reactions may include anaphylaxis, anaphylactic shock, angioedema, bronchospasm, acute tubulointerstitial nephritis, and urticaria [see Warnings and Precautions (5.3) , Adverse Reactions (6) ] .",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux",
+        "pl41-prophylaxie-cytoprotectrice-ains"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "deprescription-initiale",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-rabeprazole",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – PARIET, ENTERIC-COATED TABLET 10MG (DIN 02243796; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=PARIET&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-rabeprazole",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Aciphex (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22ACIPHEX%22&limit=10",
+          "publishedDate": "2026-01-27",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "lansoprazole",
+      "inn": {
+        "fr": "Lansoprazole",
+        "en": "Lansoprazole"
+      },
+      "aliases": [
+        "Prevacid",
+        "lansoprazole"
+      ],
+      "therapeuticClass": {
+        "fr": "Inhibiteur de la pompe à protons (IPP)",
+        "en": "Proton pump inhibitor (PPI)"
+      },
+      "bill67Scope": [
+        "RGO / Déprescription Règle 38 (pointer only)"
+      ],
+      "dpdSampleDins": [
+        "02165503",
+        "02165511",
+        "02249464",
+        "02249472"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Rilpivirine CI ; allergie IPP.",
+          "en": "Rilpivirine CI; PPI allergy."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Prendre 30–60 min avant repas. Évaluer récurrence acide de rebond (~2 sem) lors de la déprescription Règle 38.",
+        "en": "Take 30–60 min pre-meal. Counsel ~2-wk rebound acid hypersecretion during Rule 38 deprescribing."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Méthotrexate haute dose, théophylline, hypomagnésémie, déficit B12/fer.",
+          "en": "High-dose methotrexate, theophylline, hypomagnesemia, B12/iron deficit."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données rassurantes de classe.",
+        "en": "Reassuring class data."
+      },
+      "sourceQuote": "Hypomagnesemia and Mineral Metabolism Hypomagnesemia, symptomatic and asymptomatic, has been reported rarely in patients treated with PPIs for at least three months, in most cases after a year of therapy.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux",
+        "pl41-prophylaxie-cytoprotectrice-ains"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "deprescription-initiale",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-lansoprazole",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – PREVACID (DIN 02165503; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=PREVACID&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-lansoprazole",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Prevacid (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22PREVACID%22&limit=10",
+          "publishedDate": "2025-07-08",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "dexlansoprazole",
+      "inn": {
+        "fr": "Dexlansoprazole",
+        "en": "Dexlansoprazole"
+      },
+      "aliases": [
+        "Dexilant",
+        "dexlansoprazole"
+      ],
+      "therapeuticClass": {
+        "fr": "Inhibiteur de la pompe à protons (libération double)",
+        "en": "Dual delayed-release PPI"
+      },
+      "bill67Scope": [
+        "RGO (indépendant des repas) / Déprescription Règle 38"
+      ],
+      "dpdSampleDins": [
+        "02354950",
+        "02354969"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Rilpivirine CI ; allergie IPP.",
+          "en": "Rilpivirine CI; PPI allergy."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Seul IPP pouvant être pris avec ou sans nourriture. Dépister Règle 38 si usage non justifié à long terme.",
+        "en": "Only PPI taken with or without food. Screen Rule 38 when long-term indication absent."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Méthotrexate haute dose, hypomagnésémie, B12/fer, warfarine (suivre RIN).",
+          "en": "High-dose methotrexate, hypomagnesemia, B12/iron, warfarin (track INR)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données limitées ; préférer oméprazole/pantoprazole si initié en grossesse.",
+        "en": "Limited data; prefer omeprazole/pantoprazole if initiating in pregnancy."
+      },
+      "sourceQuote": "Hypomagnesemia and Mineral Metabolism Hypomagnesemia, symptomatic and asymptomatic, has been reported rarely in patients treated with PPIs for at least three months, in most cases after a year of therapy.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "deprescription-initiale",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-dexlansoprazole",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – DEXILANT (DIN 02354950; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=DEXILANT&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-dexlansoprazole",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Dexilant (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22DEXILANT%22&limit=10",
+          "publishedDate": "2026-11-06",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "sucralfate",
+      "inn": {
+        "fr": "Sucralfate",
+        "en": "Sucralfate"
+      },
+      "aliases": [
+        "Sulcrate",
+        "Carafate",
+        "sucralfate"
+      ],
+      "therapeuticClass": {
+        "fr": "Cytoprotecteur muqueux contenant de l’aluminium",
+        "en": "Mucosal cytoprotectant (aluminum salt)"
+      },
+      "bill67Scope": [
+        "Ulcère / Gastrite (espacer >= 2 h de tout autre médicament oral)"
+      ],
+      "dpdSampleDins": [
+        "00836370",
+        "02100622",
+        "02103567"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Prudence majeure en IRC sévère (CrCl < 30 mL/min -> accumulation d’aluminium toxique !).",
+          "en": "Major caution in severe CKD (CrCl < 30 mL/min -> toxic aluminum accumulation!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Prendre à jeun (1 h pré-repas) ; ESPACER >= 2 h de tout médicament oral (lévothyroxine, fluoroquinolones, digoxine, phénytoïne, warfarine).",
+        "en": "Take on empty stomach (1 h pre-meal); SPACE >= 2 h from ALL oral drugs (levothyroxine, fluoroquinolones, digoxin, phenytoin, warfarin)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Chélation/liaison digestive massive avec fluoroquinolones, lévothyroxine, warfarine, digoxine, phénytoïne.",
+          "en": "Major GI binding with fluoroquinolones, levothyroxine, warfarin, digoxin, phenytoin."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Absorption systémique minimale ; compatible grossesse/allaitement.",
+        "en": "Minimal systemic absorption; compatible pregnancy/lactation."
+      },
+      "sourceQuote": "In all cases studied to date (cimetidine, ciprofloxacin, digoxin, norfloxacin, ofloxacin, and ranitidine), dosing the concomitant medication 2 hours before sucralfate eliminated the interaction.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-sucralfate",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – SULCRATE SUS 100MG/ML (DIN 00836370; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=SULCRATE&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-sucralfate",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Carafate (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22CARAFATE%22&limit=10",
+          "publishedDate": "2023-06-08",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "clarithromycin",
+      "inn": {
+        "fr": "Clarithromycine",
+        "en": "Clarithromycin"
+      },
+      "aliases": [
+        "Biaxin",
+        "Biaxin BID",
+        "clarithromycin"
+      ],
+      "therapeuticClass": {
+        "fr": "Antibiotique macrolide (inhibiteur puissant CYP3A4 / P-gp)",
+        "en": "Macrolide antibiotic (strong CYP3A4 / P-gp inhibitor)"
+      },
+      "bill67Scope": [
+        "Éradication H. pylori (seulement si résistance locale < 15 %) / infections respiratoires"
+      ],
+      "dpdSampleDins": [
+        "01984853",
+        "02126710",
+        "02146908",
+        "02244641",
+        "02244756"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "CONTRE-INDICATION avec colchicine en IRC/insuffisance hépatique (mortel !), simvastatine/lovastatine, pimozide, ergot, QTc long.",
+          "en": "CONTRAINDICATED with colchicine in CKD/hepatic impairment (fatal!), simvastatin/lovastatin, pimozide, ergot, long QTc."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Réduire la dose de 50 % si CrCl < 30 mL/min. En H. pylori au Canada, préférer PBMT 14 jours (Toronto Consensus) !",
+        "en": "Cut dose 50% if CrCl < 30 mL/min. In Canada for H. pylori, prefer 14-d PBMT (Toronto Consensus)!"
+      },
+      "keyInteractions": [
+        {
+          "fr": "Inhibiteur CYP3A4/P-gp puissant : AOD, tacrolimus, statines, dompéridone (QT -> 911), fentanyl/oxycodone, BCC.",
+          "en": "Strong CYP3A4/P-gp inhibitor: DOACs, tacrolimus, statins, domperidone (QT -> 911), fentanyl/oxycodone, CCBs."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Éviter au 1er trimestre si alternative disponible (azithromycine/amoxicilline).",
+        "en": "Avoid in 1st trimester if alternative available (azithromycin/amoxicillin)."
+      },
+      "sourceQuote": "Colchicine Concomitant administration of clarithromycin tablets and colchicine is contraindicated in patients with renal or hepatic impairment.",
+      "relatedProtocolIds": [
+        "chronic-mpoc"
+      ],
+      "relatedBillingActIds": [
+        "prolongation-30-jours-ou-moins",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-clarithromycin",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – BIAXIN BID (DIN 01984853; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=BIAXIN&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-clarithromycin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Clarithromycin (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22CLARITHROMYCIN%22&limit=15",
+          "publishedDate": "2026-11-09",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "tetracycline",
+      "inn": {
+        "fr": "Tétracycline",
+        "en": "Tetracycline"
+      },
+      "aliases": [
+        "tetracycline"
+      ],
+      "therapeuticClass": {
+        "fr": "Antibiotique tétracycline (quadrithérapie PBMT H. pylori 14 j)",
+        "en": "Tetracycline antibiotic (14-d PBMT H. pylori quadruple)"
+      },
+      "bill67Scope": [
+        "H. pylori 1re ligne canadienne (PBMT x 14 j)"
+      ],
+      "dpdSampleDins": [
+        "00156744",
+        "00448729",
+        "00580929",
+        "00792594"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Grossesse, allaitement et âge < 8 ans (coloration dentaire/retard osseux).",
+          "en": "Pregnancy, breastfeeding, and age < 8 y (tooth discoloration/bone growth)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Éviter ou ajuster en IRC ; photosensibilité importante et risque d’œsophagite (prendre debout avec grand verre d’eau).",
+        "en": "Avoid/adjust in CKD; significant photosensitivity & esophagitis risk (stay upright w/ full glass of water)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Produits laitiers, fer, calcium, magnésium, antiacides, bismuth (espacer >= 2–3 h sauf protocole PBMT coordonné).",
+          "en": "Dairy, iron, calcium, magnesium, antacids (space >= 2–3 h)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "CONTRE-INDIQUÉ en grossesse et < 8 ans.",
+        "en": "CONTRAINDICATED in pregnancy and < 8 y."
+      },
+      "sourceQuote": "While this is not a problem in those with normal renal function, in patients with significantly impaired renal function, higher serum levels of tetracycline may lead to azotemia, hyperphosphatemia and acidosis.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "prolongation-30-jours-ou-moins",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-tetracycline",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – TETRACYCLINE CAP 250MG (DIN 00156744; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=TETRACYCLINE&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-tetracycline",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Tetracycline Hydrochloride (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22TETRACYCLINE%20HYDROCHLORIDE%22&limit=15",
+          "publishedDate": "2026-05-22",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "polyethylene-glycol-3350",
+      "inn": {
+        "fr": "Polyéthylène glycol 3350 (PEG 3350)",
+        "en": "Polyethylene glycol 3350 (PEG 3350)"
+      },
+      "aliases": [
+        "RestoraLAX",
+        "Lax-A-Day",
+        "MiraLAX",
+        "PEG 3350"
+      ],
+      "therapeuticClass": {
+        "fr": "Laxatif osmotique de 1re ligne (MVL)",
+        "en": "1st-line osmotic laxative (OTC)"
+      },
+      "bill67Scope": [
+        "Constipation chronique / constipation opioïde (OTC)"
+      ],
+      "dpdSampleDins": [
+        "02318164"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Occlusion intestinale suspectée, perforation, douleur abdominale sévère aiguë -> 911.",
+          "en": "Suspected bowel obstruction, perforation, severe acute abdominal pain -> 911."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Absorption négligeable ; sûr en IRC et chez les aînés (17 g/j dans 240 mL liquide). Préférer à docusate (inutile selon Choisir avec soin) !",
+        "en": "Negligible absorption; safe in CKD/elderly (17 g/d in 240 mL liquid). Prefer over docusate (Choosing Wisely: ineffective)!"
+      },
+      "keyInteractions": [
+        {
+          "fr": "Peu d’interactions systémiques ; hydratation adéquate recommandée.",
+          "en": "Minimal systemic interactions; maintain adequate hydration."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Premier choix en grossesse et allaitement.",
+        "en": "First choice in pregnancy and lactation."
+      },
+      "sourceQuote": "These may be signs of a serious condition. you get diarrhea you need to use a laxative for longer than 1 week If pregnant or breast-feeding, ask a health professional before use.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-polyethylene-glycol-3350",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – RESTORALAX (DIN 02318164; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=RESTORALAX&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-polyethylene-glycol-3350",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – MiraLAX Orange Flavor (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22MIRALAX%22&limit=10",
+          "publishedDate": "2026-12-14",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "lactulose",
+      "inn": {
+        "fr": "Lactulose",
+        "en": "Lactulose"
+      },
+      "aliases": [
+        "lactulose",
+        "Enulose"
+      ],
+      "therapeuticClass": {
+        "fr": "Laxatif osmotique disaccharidique / encéphalopathie hépatique",
+        "en": "Disaccharide osmotic laxative / hepatic encephalopathy"
+      },
+      "bill67Scope": [
+        "Constipation / Encéphalopathie hépatique (cible 2–3 selles molles/j)"
+      ],
+      "dpdSampleDins": [
+        "00854409",
+        "02295881",
+        "02331551",
+        "02412268"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Galactosémie.",
+          "en": "Galactosemia."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Aucun ajustement rénal. Ballonnement/flatulences fréquents ; en encéphalopathie hépatique, viser 2–3 selles molles/jour (éviter déshydratation/hypernatrémie).",
+        "en": "No renal cut. Frequent bloating; in hepatic encephalopathy titrate to 2–3 soft stools/d (avoid dehydration/hypernatremia)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Antiacides non absorbables (peuvent modifier pH colique), autres laxatifs (diarrhée/électrolytes).",
+          "en": "Non-absorbable antacids, excess laxatives (diarrhea/electrolytes)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Compatible grossesse et allaitement.",
+        "en": "Compatible pregnancy and lactation."
+      },
+      "sourceQuote": "CONTRAINDICATIONS Since lactulose solution contains galactose (less than 1.6 g/15 mL), it is contraindicated in patients who require a low galactose diet.",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-lactulose",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – LACTULOSE (DIN 00854409 / 02295881; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=LACTULOSE&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-lactulose",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Enulose (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22LACTULOSE%22&limit=15",
+          "publishedDate": "2022-06-01",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "sennosides",
+      "inn": {
+        "fr": "Sennosides (Séné)",
+        "en": "Sennosides (Senna)"
+      },
+      "aliases": [
+        "Senokot",
+        "sennosides",
+        "senna"
+      ],
+      "therapeuticClass": {
+        "fr": "Laxatif stimulant (MVL)",
+        "en": "Stimulant laxative (OTC)"
+      },
+      "bill67Scope": [
+        "Constipation / prophylaxie opioïde (OTC)"
+      ],
+      "dpdSampleDins": [
+        "00026042",
+        "00026107",
+        "00026123"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Occlusion intestinale, saignement rectal inexpliqué, douleur abdominale aiguë -> 911.",
+          "en": "Bowel obstruction, unexplained rectal bleeding, acute abdominal pain -> 911."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Combiner à PEG 3350 dès le jour 1 sous opioïde chronique (ne pas recommander docusate !). Peut colorer l’urine en brun/rouge.",
+        "en": "Pair with PEG 3350 from day 1 on chronic opioids (do NOT recommend docusate!). May tint urine brown/red."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Hypokaliémie possible si abus chronique (prudence digoxine, diurétiques, QT).",
+          "en": "Hypokalemia risk with chronic overuse (caution digoxin, diuretics, QT)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Compatible à court terme en grossesse/allaitement si osmotiques insuffisants.",
+        "en": "Compatible short-term in pregnancy/lactation if osmotics insufficient."
+      },
+      "sourceQuote": "Uses relieves occasional constipation (irregularity) generally produces a bowel movement in 6–12 hours",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-sennosides",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – SENOKOT GRANULES (DIN 00026042; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=SENOKOT&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-sennosides",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – SENOKOT (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22SENOKOT%22&limit=10",
+          "publishedDate": "2026-09-09",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "bisacodyl",
+      "inn": {
+        "fr": "Bisacodyl",
+        "en": "Bisacodyl"
+      },
+      "aliases": [
+        "Dulcolax",
+        "bisacodyl"
+      ],
+      "therapeuticClass": {
+        "fr": "Laxatif stimulant entérosoluble / suppositoire (MVL)",
+        "en": "Enteric-coated / suppository stimulant laxative (OTC)"
+      },
+      "bill67Scope": [
+        "Constipation chronique / secours opioïde (OTC)"
+      ],
+      "dpdSampleDins": [
+        "00003867",
+        "00003875",
+        "00254142",
+        "00286265",
+        "02397854"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Occlusion, douleur abdominale sévère, nausées/vomissements aigus.",
+          "en": "Obstruction, severe abdominal pain, acute nausea/vomiting."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "NE PAS prendre les comprimés entérosolubles dans la même heure (< 1 h) que lait, antiacides ou IPP (dissolution prématurée -> crampes gastriques !).",
+        "en": "DO NOT take enteric-coated tablets within 1 h of milk, antacids, or PPIs (premature coating breakdown -> gastric cramping!)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Lait/antiacides/IPP (< 1 h -> espacer !). Abus -> hypokaliémie.",
+          "en": "Milk/antacids/PPIs (< 1 h -> space!). Overuse -> hypokalemia."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Usage occasionnel acceptable si PEG 3350 insuffisant.",
+        "en": "Occasional use acceptable if PEG 3350 insufficient."
+      },
+      "sourceQuote": "Warnings For rectal use only Ask a doctor before use if you have stomach pain, nausea or vomiting noticed a sudden change in bowel habits that lasts more than 2 weeks When using this product it may cause stomach discomfort",
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-bisacodyl",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – DULCOLAX (DIN 00003867; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=DULCOLAX&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-bisacodyl",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Dulcolax Laxative (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22DULCOLAX%22&limit=10",
+          "publishedDate": "2024-02-01",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "prucalopride",
+      "inn": {
+        "fr": "Prucalopride",
+        "en": "Prucalopride"
+      },
+      "aliases": [
+        "Resotran",
+        "Motegrity",
+        "prucalopride"
+      ],
+      "therapeuticClass": {
+        "fr": "Agoniste sélectif des récepteurs 5-HT4 (prokinétique)",
+        "en": "Selective 5-HT4 receptor agonist (prokinetic)"
+      },
+      "bill67Scope": [
+        "Constipation chronique idiopathique réfractaire (pointeur méd. exception RAMQ)"
+      ],
+      "dpdSampleDins": [
+        "02377012",
+        "02377020"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Perforation/occlusion intestinale, MICI sévère/mégacôlon toxique.",
+          "en": "Bowel perforation/obstruction, severe IBD/toxic megacolon."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Réduire à 1 mg OD si DFGe < 30 mL/min/1,73 m² ! Surveiller dépression/idéation suicidaire (911/988/1-866-APPELLE).",
+        "en": "Reduce to 1 mg OD if eGFR < 30 mL/min/1.73 m²! Monitor depression/suicidal ideation (911/988/1-866-APPELLE)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Peu d’interactions CYP ; diarrhée initiale/céphalées transitoires fréquentes.",
+          "en": "Minimal CYP interactions; transient initial diarrhea/headache common."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données limitées ; éviter si alternative disponible.",
+        "en": "Limited data; avoid if alternative available."
+      },
+      "sourceQuote": "Monitor all patients treated with MOTEGRITY for new onset or worsening of depression or the emergence of suicidal thoughts and behaviors.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-prucalopride",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – RESOTRAN (DIN 02377012; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=RESOTRAN&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-prucalopride",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – MOTEGRITY (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22MOTEGRITY%22&limit=10",
+          "publishedDate": "2025-07-17",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "linaclotide",
+      "inn": {
+        "fr": "Linaclotide",
+        "en": "Linaclotide"
+      },
+      "aliases": [
+        "Constella",
+        "Linzess",
+        "linaclotide"
+      ],
+      "therapeuticClass": {
+        "fr": "Agoniste de la guanylate cyclase-C (GC-C)",
+        "en": "Guanylate cyclase-C (GC-C) agonist"
+      },
+      "bill67Scope": [
+        "SCI-C / Constipation chronique (pointeur méd. exception RAMQ)"
+      ],
+      "dpdSampleDins": [
+        "02417162",
+        "02417170",
+        "02469510"
+      ],
+      "boxedWarnings": {
+        "fr": "CONTRE-INDIQUÉ < 6 ans (déshydratation mortelle pédiatrique) ; éviter 6–17 ans.",
+        "en": "CONTRAINDICATED < 6 y (fatal pediatric dehydration); avoid 6–17 y."
+      },
+      "contraindications": [
+        {
+          "fr": "Âge < 6 ans, occlusion mécanique GI suspectée.",
+          "en": "Age < 6 y, suspected mechanical GI obstruction."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Absorption systémique minimale. Prendre 30 min AVANT le déjeuner ; garder dans flacon d’origine avec dessiccant.",
+        "en": "Minimal systemic absorption. Take 30 min BEFORE breakfast; keep in original bottle w/ desiccant."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Diarrhée sévère -> risque de déshydratation/hypotension (911 si syncope/déshydratation).",
+          "en": "Severe diarrhea -> dehydration/hypotension risk (911 if syncope/dehydration)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Absorption systémique négligeable mais prudence faute de données humaines.",
+        "en": "Negligible systemic absorption; caution due to limited human data."
+      },
+      "sourceQuote": "WARNING: RISK OF SERIOUS DEHYDRATION IN PEDIATRIC PATIENTS LESS THAN 2 YEARS OF AGE See full prescribing information for complete boxed warning.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-linaclotide",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – CONSTELLA (DIN 02417162; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=CONSTELLA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-linaclotide",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Linzess (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22LINZESS%22&limit=10",
+          "publishedDate": "2026-10-09",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "pinaverium",
+      "inn": {
+        "fr": "Bromure de pinavérium",
+        "en": "Pinaverium bromide"
+      },
+      "aliases": [
+        "Dicetel",
+        "pinaverium"
+      ],
+      "therapeuticClass": {
+        "fr": "Antispasmodique antagoniste calcique GI (molécule canadienne sans SPL FDA)",
+        "en": "GI calcium-channel antispasmodic (Canadian-only; no FDA SPL)"
+      },
+      "bill67Scope": [
+        "Syndrome de l’intestin irritable (crampes abdominales)"
+      ],
+      "dpdSampleDins": [
+        "01950592",
+        "02230684"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypersensibilité au pinavérium. NON approuvé par la FDA américaine — ancré sur DPD Santé Canada (DIN 01950592).",
+          "en": "Pinaverium hypersensitivity. NOT FDA-approved — anchored to Health Canada DPD (DIN 01950592)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "AVALER ENTIER avec repas et grand verre d’eau (NE PAS croquer/sucer ni prendre couché -> ulcération œsophagienne sévère !).",
+        "en": "SWALLOW WHOLE with meal and full glass of water (DO NOT chew/suck or lie down -> severe esophageal ulceration!)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Peu d’interactions systémiques ; faible absorption orale.",
+          "en": "Minimal systemic interactions; low oral absorption."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données limitées ; éviter si alternative non pharmacologique/sûre possible.",
+        "en": "Limited data; avoid when safer option available."
+      },
+      "sourceQuote": null,
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-pinaverium",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – DICETEL (DIN 01950592; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=DICETEL&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "trimebutine",
+      "inn": {
+        "fr": "Maléate de trimébutine",
+        "en": "Trimebutine maleate"
+      },
+      "aliases": [
+        "Apo-Trimebutine",
+        "Mint-Trimebutine",
+        "Modulon",
+        "trimebutine"
+      ],
+      "therapeuticClass": {
+        "fr": "Modulateur de la motilité GI (molécule canadienne sans SPL FDA)",
+        "en": "GI motility modulator (Canadian-only; no FDA SPL)"
+      },
+      "bill67Scope": [
+        "Syndrome de l’intestin irritable (100–200 mg TID pré-repas)"
+      ],
+      "dpdSampleDins": [
+        "02245663",
+        "02245664"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypersensibilité. NON approuvé par la FDA américaine — ancré sur DPD Santé Canada (DIN 02245663).",
+          "en": "Hypersensitivity. NOT FDA-approved — anchored to Health Canada DPD (DIN 02245663)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Pas d’ajustement rénal standard documenté ; prudence insuffisance hépatique sévère. Prendre avant les repas.",
+        "en": "No standard renal cut documented; caution severe hepatic disease. Take before meals."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Peut prolonger l’effet de curarisants ; surveiller somnolence/sécheresse buccale.",
+          "en": "May prolong neuromuscular blockers; monitor drowsiness/dry mouth."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Éviter au 1er trimestre ; données limitées en allaitement.",
+        "en": "Avoid 1st trimester; limited lactation data."
+      },
+      "sourceQuote": null,
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-trimebutine",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – APO-TRIMEBUTINE (DIN 02245663; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=APO-TRIMEBUTINE&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "mesalamine",
+      "inn": {
+        "fr": "Mésalamine (5-ASA)",
+        "en": "Mesalamine (5-ASA)"
+      },
+      "aliases": [
+        "Mezavant",
+        "Pentasa",
+        "Salofalk",
+        "Lialda",
+        "mesalamine"
+      ],
+      "therapeuticClass": {
+        "fr": "Anti-inflammatoire intestinal aminosalicylé",
+        "en": "Aminosalicylate anti-inflammatory (IBD)"
+      },
+      "bill67Scope": [
+        "Colite ulcéreuse (entretien ; note : Asacol discontinué au Canada !)"
+      ],
+      "dpdSampleDins": [
+        "02297558"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Allergie aux salicylates/5-ASA, insuffisance rénale sévère. NOTE CANADA : Asacol discontinué -> Mezavant/Pentasa/Salofalk non interchangeables mg-pour-mg !",
+          "en": "Salicylate/5-ASA allergy, severe renal impairment. CANADA NOTE: Asacol discontinued -> Mezavant/Pentasa/Salofalk not interchangeable mg-for-mg!"
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "NE PAS écraser/couper les comprimés MMX/entérosolubles ! Bilan rénal (creatinine/dfge + analyse d’urine) annuel (néphrite interstitielle rare).",
+        "en": "DO NOT crush/cut MMX/enteric tablets! Annual renal screen (creatinine/eGFR + urinalysis; rare interstitial nephritis)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "AINS/néphrotoxiques (risque rénal), azathioprine/6-MP (myélosuppression légère).",
+          "en": "NSAIDs/nephrotoxins (renal risk), azathioprine/6-MP (mild myelosuppression)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Compatible grossesse et allaitement (poursuivre entretien CU ; ajouter acide folique selon formulation).",
+        "en": "Compatible pregnancy and lactation (maintain UC remission)."
+      },
+      "sourceQuote": "Known or suspected hypersensitivity to salicylates or aminosalicylates or to any of the ingredients of LIALDA. ( 4 )",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-mesalamine",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – MEZAVANT (DIN 02297558; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=MEZAVANT&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-mesalamine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Lialda (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22LIALDA%22&limit=10",
+          "publishedDate": "2026-10-26",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "azathioprine",
+      "inn": {
+        "fr": "Azathioprine",
+        "en": "Azathioprine"
+      },
+      "aliases": [
+        "Imuran",
+        "azathioprine"
+      ],
+      "therapeuticClass": {
+        "fr": "Immunosuppresseur thiopurine",
+        "en": "Thiopurine immunosuppressant"
+      },
+      "bill67Scope": [
+        "MICI (entretien) — dépistage TPMT & CI allopurinol/fébuxostat"
+      ],
+      "dpdSampleDins": [
+        "00004596",
+        "00337854",
+        "02244895"
+      ],
+      "boxedWarnings": {
+        "fr": "Risque accru de lymphome/cancer cutané et myélosuppression sévère (vérifier TPMT avant initiation + FSC/ALT périodiques ; fièvre/infection -> 911/urgence).",
+        "en": "Increased lymphoma/skin cancer and severe myelosuppression risk (check TPMT pre-start + serial CBC/ALT; fever/sepsis -> 911/ED)."
+      },
+      "contraindications": [
+        {
+          "fr": "ALLOPURINOL et FÉBUXOSTAT : pancytopénie mortelle (inhibition xanthine oxydase) ! Grossesse/surveillance spécialisée.",
+          "en": "ALLOPURINOL and FEBUXOSTAT: fatal pancytopenia (xanthine oxidase blockade)! Specialist pregnancy management."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Ajuster si DFGe < 50 mL/min ou déficit TPMT/NUDT15. Photosensibilité (FPS >= 30).",
+        "en": "Adjust if eGFR < 50 mL/min or TPMT/NUDT15 deficiency. Photosensitivity (SPF >= 30)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Allopurinol / fébuxostat (CI absolue -> fatal sans réduction 75 % spécialisée !), warfarine (baisse RIN), vaccins vivants.",
+          "en": "Allopurinol / febuxostat (absolute CI -> fatal without specialist 75% cut!), warfarin (lower INR), live vaccines."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Poursuite souvent justifiée en MICI active sous suivi spécialisé/OB.",
+        "en": "Often continued in active IBD under specialist/OB care."
+      },
+      "sourceQuote": "Reports of malignancy include post-transplant lymphoma and hepatosplenic T-cell lymphoma (HSTCL) in patients with inflammatory bowel disease.",
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-azathioprine",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – IMURAN (DIN 00004596; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=IMURAN&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-azathioprine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – IMURAN (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22IMURAN%22&limit=10",
+          "publishedDate": "2026-03-19",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "sodium-zirconium-cyclosilicate",
+      "inn": {
+        "fr": "Cyclosilicate de sodium et zirconium",
+        "en": "Sodium zirconium cyclosilicate (SZC)"
+      },
+      "aliases": [
+        "Lokelma",
+        "SZC",
+        "sodium zirconium cyclosilicate"
+      ],
+      "therapeuticClass": {
+        "fr": "Liant du potassium sélectif (hyperkaliémie chronique)",
+        "en": "Selective potassium binder (chronic hyperkalemia)"
+      },
+      "bill67Scope": [
+        "MRC / IC hyperkaliémie (NON destiné à l’urgence vitale K+ >= 6,0 -> 911 !)"
+      ],
+      "dpdSampleDins": [
+        "02490714",
+        "02490722"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Ne remplace PAS le traitement d’urgence d’une hyperkaliémie sévère/ECG (911 !). Prudence œdème/IC (400 mg Na+ / 5 g !).",
+          "en": "NOT for emergent life-threatening hyperkalemia/ECG changes (911!). Caution edema/HF (400 mg Na+ per 5 g!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Aucun ajustement rénal. ESPACER >= 2 h des médicaments pH-dépendants (itraconazole, dabigatran, furosémide, atorvastatine, etc.).",
+        "en": "No renal cut. SPACE >= 2 h from pH-dependent drugs (itraconazole, dabigatran, furosemide, atorvastatin, etc.)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Altère l’absorption de médicaments dépendants du pH gastrique -> espacer >= 2 h.",
+          "en": "Alters absorption of gastric pH-dependent oral drugs -> space >= 2 h."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Non absorbé ; données limitées mais exposition systémique nulle.",
+        "en": "Non-absorbed; limited data but no systemic exposure."
+      },
+      "sourceQuote": "In clinical trials of LOKELMA in patients who were not on dialysis, edema was observed and was generally mild to moderate in severity and was more commonly seen in patients treated with 15 g once daily.",
+      "relatedProtocolIds": [
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-sodium-zirconium-cyclosilicate",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – LOKELMA (DIN 02490714; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=LOKELMA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-sodium-zirconium-cyclosilicate",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – LOKELMA (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22LOKELMA%22&limit=10",
+          "publishedDate": "2023-05-31",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "patiromer",
+      "inn": {
+        "fr": "Patiromer",
+        "en": "Patiromer"
+      },
+      "aliases": [
+        "Veltassa",
+        "patiromer"
+      ],
+      "therapeuticClass": {
+        "fr": "Polymère échangeur de potassium (calcium)",
+        "en": "Calcium-exchange potassium binder polymer"
+      },
+      "bill67Scope": [
+        "MRC / IC hyperkaliémie chronique (espacer >= 3 h !)"
+      ],
+      "dpdSampleDins": [
+        "02481359",
+        "02481367",
+        "02481375"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "NON indiqué en urgence vitale hyperkaliémique (911 !). Éviter si constipation sévère/occlusion.",
+          "en": "NOT for emergency life-threatening hyperkalemia (911!). Avoid severe constipation/obstruction."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "ESPACER >= 3 h de TOUS les autres médicaments oraux ! Surveiller hypomagnésémie (mg) et hypokaliémie.",
+        "en": "SPACE >= 3 h from ALL other oral medications! Monitor hypomagnesemia (mg) and hypokalemia."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Liaison orale non spécifique (ciprofloxacine, lévothyroxine, metformine) -> règle universelle >= 3 h !",
+          "en": "Non-specific oral binding (ciprofloxacin, levothyroxine, metformin) -> universal >= 3 h rule!"
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Non absorbé ; prudence faute de données humaines.",
+        "en": "Non-absorbed; caution due to limited human data."
+      },
+      "sourceQuote": "In clinical studies, hypomagnesemia was reported as an adverse reaction in 5.3% of adult patients treated with Veltassa [see Adverse Reactions (6.1) ].",
+      "relatedProtocolIds": [
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-patiromer",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – VELTASSA (DIN 02481359; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=VELTASSA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-patiromer",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – VELTASSA (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22VELTASSA%22&limit=10",
+          "publishedDate": "2025-01-31",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "sevelamer",
+      "inn": {
+        "fr": "Sévélamer",
+        "en": "Sevelamer"
+      },
+      "aliases": [
+        "Renvela",
+        "Renagel",
+        "sevelamer"
+      ],
+      "therapeuticClass": {
+        "fr": "Liant du phosphate sans calcium (MRC-TMO)",
+        "en": "Calcium-free phosphate binder (CKD-MBD)"
+      },
+      "bill67Scope": [
+        "Hyperphosphatémie en MRC avancée / dialyse"
+      ],
+      "dpdSampleDins": [
+        "02354586",
+        "02485559",
+        "02485567"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Occlusion intestinale, hypophosphatémie.",
+          "en": "Bowel obstruction, hypophosphatemia."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Prendre AVEC les repas (avaler entier). Vérifier phosphate, ca, bicarbonate.",
+        "en": "Take WITH meals (swallow whole). Track phosphate, ca, bicarbonate."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Réduit fortement ciprofloxacine, lévothyroxine et mycophénolate -> espacer >= 2–4 h !",
+          "en": "Markedly cuts ciprofloxacin, levothyroxine, mycophenolate -> space >= 2–4 h!"
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Non absorbé ; surveiller vitamines liposolubles/folate.",
+        "en": "Non-absorbed; monitor fat-soluble vitamins/folate."
+      },
+      "sourceQuote": "Bowel obstruction. ( 4 ) Known hypersensitivity to sevelamer carbonate, sevelamer hydrochloride, or to any of the excipients. ( 4 )",
+      "relatedProtocolIds": [
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-sevelamer",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – RENVELA (DIN 02354586; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=RENVELA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-sevelamer",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Renvela (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22RENVELA%22&limit=10",
+          "publishedDate": "2025-11-25",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "calcitriol",
+      "inn": {
+        "fr": "Calcitriol",
+        "en": "Calcitriol"
+      },
+      "aliases": [
+        "Rocaltrol",
+        "calcitriol"
+      ],
+      "therapeuticClass": {
+        "fr": "Vitamine D active (1,25-dihydroxyvitamine D3)",
+        "en": "Active vitamin D (1,25-dihydroxyvitamin D3)"
+      },
+      "bill67Scope": [
+        "MRC-TMO / hyperparathyroïdie secondaire / hypocalcémie"
+      ],
+      "dpdSampleDins": [
+        "00481815",
+        "00481823",
+        "00824291"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypercalcémie ou toxicité à la vitamine D.",
+          "en": "Hypercalcemia or vitamin D toxicity."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Suivi rapproché ca/ca_ionise, phosphate et pth (risque calcifications vasculaires et hypercalcémie -> nausées/confusion/911).",
+        "en": "Close monitoring of ca/ca_ionise, phosphate, and pth (vascular calcification/hypercalcemia -> 911)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Thiazides (hypercalcémie), digoxine (arythmie), antiacides au magnésium (dialyse), cholestyramine.",
+          "en": "Thiazides (hypercalcemia), digoxin (arrhythmia), Mg antacids (dialysis), cholestyramine."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Doses physiologiques compatibles si indication stricte ; surveiller calcémie.",
+        "en": "Physiologic doses compatible when strictly indicated; monitor Ca."
+      },
+      "sourceQuote": "CONTRAINDICATIONS Calcitriol should not be given to patients with hypercalcemia or evidence of vitamin D toxicity.",
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-calcitriol",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – ROCALTROL (DIN 00481815; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=ROCALTROL&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-calcitriol",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Calcitriol (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22CALCITRIOL%22&limit=15",
+          "publishedDate": "2025-11-13",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "alfacalcidol",
+      "inn": {
+        "fr": "Alfacalcidol",
+        "en": "Alfacalcidol"
+      },
+      "aliases": [
+        "One-Alpha",
+        "alfacalcidol"
+      ],
+      "therapeuticClass": {
+        "fr": "Analogue actif vitamine D (molécule canadienne sans SPL FDA)",
+        "en": "Active vitamin D analog (Canadian-only; no FDA SPL)"
+      },
+      "bill67Scope": [
+        "MRC-TMO / hypoparathyroïdie (bypass 1-alpha-hydroxylase rénale)"
+      ],
+      "dpdSampleDins": [
+        "00474517",
+        "00474525",
+        "02240329",
+        "02242502"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypercalcémie, calcification métastatique. NON approuvé aux É.-U. — ancré DPD Santé Canada (DIN 00474517).",
+          "en": "Hypercalcemia, metastatic calcification. NOT FDA-approved — anchored Health Canada DPD (DIN 00474517)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Activation hépatique uniquement (utile en MRC !). Surveiller ca/ca_ionise, phosphate et pth.",
+        "en": "Hepatic activation only (bypasses renal 1-alpha-hydroxylase!). Track ca/ca_ionise, phosphate, and pth."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Digoxine, thiazides (hypercalcémie), antiacides au magnésium, inducteurs CYP.",
+          "en": "Digoxin, thiazides (hypercalcemia), Mg antacids, CYP inducers."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Surveillance calcémie maternelle/fœtale étroite si requis.",
+        "en": "Close maternal/fetal Ca monitoring if required."
+      },
+      "sourceQuote": null,
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-alfacalcidol",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – ONE-ALPHA (DIN 00474517 / 00474525 / 02240329 / 02242502; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=ONE-ALPHA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "methimazole",
+      "inn": {
+        "fr": "Méthimazole (Thiamazole)",
+        "en": "Methimazole"
+      },
+      "aliases": [
+        "Tapazole",
+        "thiamazole",
+        "methimazole"
+      ],
+      "therapeuticClass": {
+        "fr": "Antithyroïdien de synthèse (1re ligne hyperthyroïdie)",
+        "en": "Thionamide antithyroid (1st-line hyperthyroidism)"
+      },
+      "bill67Scope": [
+        "Maladie de Graves / goitre toxique (sauf T1 grossesse)"
+      ],
+      "dpdSampleDins": [
+        "02480107",
+        "02480115",
+        "02490625",
+        "02490633"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "T1 grossesse (embryopathie : aplasie du cuir chevelu/atrésie choanes -> préférer PTU T1 puis retour méthimazole T2/T3 !).",
+          "en": "1st-trimester pregnancy (aplasia cutis/choanal atresia -> prefer PTU in T1 then switch back to methimazole T2/T3!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "ALERTE 911 AGRANULOCYTOSE : fièvre, mal de gorge, ulcères buccaux -> ARRÊT IMMÉDIAT + FSC STAT (anc) + urgence/911 ! Suivre tsh/t4l/t3l q4–6 sem.",
+        "en": "911 AGRANULOCYTOSIS ALERT: fever, sore throat, mouth ulcers -> STOP IMMEDIATELY + STAT CBC (anc) + ED/911! Track tsh/t4l/t3l q4–6 wk."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Warfarine (restauration euthyroïdie -> hausse puis ajustement RIN !), bêta-bloquants, digoxine.",
+          "en": "Warfarin (restoring euthyroidism shifts INR!), beta-blockers, digoxin."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Éviter au T1 (PTU préféré), puis méthimazole au T2/T3 ; compatible allaitement (<= 20 mg/j).",
+        "en": "Avoid T1 (PTU preferred), switch back T2/T3; lactation compatible (<= 20 mg/d)."
+      },
+      "sourceQuote": "If methimazole is used during pregnancy or if the patient becomes pregnant while taking this drug, the patient should be warned of the potential hazard to the fetus.",
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-methimazole",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – METHIMAZOLE (DIN 02480107 / 02480115; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=METHIMAZOLE&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-methimazole",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – methimazole (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22METHIMAZOLE%22&limit=15",
+          "publishedDate": "2025-09-10",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "propylthiouracil",
+      "inn": {
+        "fr": "Propylthiouracile (PTU)",
+        "en": "Propylthiouracil (PTU)"
+      },
+      "aliases": [
+        "Propyl-Thyracil",
+        "PTU",
+        "propylthiouracil"
+      ],
+      "therapeuticClass": {
+        "fr": "Antithyroïdien (T1 grossesse / tempête thyroïdienne UNIQUEMENT)",
+        "en": "Thionamide (T1 pregnancy / thyroid storm ONLY)"
+      },
+      "bill67Scope": [
+        "Hyperthyroïdie — T1 grossesse ou intolérance méthimazole"
+      ],
+      "dpdSampleDins": [
+        "02523019"
+      ],
+      "boxedWarnings": {
+        "fr": "HÉPATOTOXICITÉ MORTELLE ENCADRÉE (insuffisance hépatique fulminante -> réserver T1 grossesse / tempête thyroïdienne !). Agranulocytose : fièvre/mal de gorge -> STOP & 911 !",
+        "en": "BOXED FATAL HEPATOTOXICITY (liver failure -> restrict to T1 pregnancy / thyroid storm!). Agranulocytosis: fever/sore throat -> STOP & 911!"
+      },
+      "contraindications": [
+        {
+          "fr": "Utilisation pédiatrique de routine ou 1re ligne hors T1 grossesse.",
+          "en": "Routine pediatric use or 1st-line outside T1 pregnancy."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Surveiller alt/ast/bilirubine, tsh/t4l/t3l, et anc en urgence si fièvre/pharyngite.",
+        "en": "Monitor alt/ast/bilirubine, tsh/t4l/t3l, and STAT anc for fever/sore throat."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Warfarine (variation RIN), bêta-bloquants, théophylline.",
+          "en": "Warfarin (INR shift), beta-blockers, theophylline."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Préféré AU T1 grossesse UNIQUEMENT, puis relais vers méthimazole au T2.",
+        "en": "Preferred in T1 pregnancy ONLY, then switch to methimazole in T2."
+      },
+      "sourceQuote": "Propylthiouracil may be the treatment of choice when an antithyroid drug is indicated during or just prior to the first trimester of pregnancy (see WARNINGS and PRECAUTIONS).",
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-propylthiouracil",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – PROPYLTHIOURACIL (DIN 02523019; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=PROPYLTHIOURACIL&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-propylthiouracil",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Propylthiouracil (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22PROPYLTHIOURACIL%22&limit=15",
+          "publishedDate": "2023-07-01",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "estradiol",
+      "inn": {
+        "fr": "Œstradiol (oral, timbre, gel, vaginal)",
+        "en": "Estradiol (oral, patch, gel, vaginal)"
+      },
+      "aliases": [
+        "Estradot",
+        "Estrogel",
+        "Divigel",
+        "Vagifem",
+        "Estrace",
+        "estradiol"
+      ],
+      "therapeuticClass": {
+        "fr": "Œstrogène bio-identique (THM / SGM)",
+        "en": "Bio-identical estrogen (MHT / GSM)"
+      },
+      "bill67Scope": [
+        "Ménopause (THM transdermique préférée pour risque TEV)"
+      ],
+      "dpdSampleDins": [
+        "02243999",
+        "02244000",
+        "02244001",
+        "02244002",
+        "02245676"
+      ],
+      "boxedWarnings": {
+        "fr": "UTÉRUS INTACT = PROGESTATIF OBLIGATOIRE (cancer de l’endomètre !). Risque TEV/AVC/cancer du sein avec œstrogènes systémiques.",
+        "en": "INTACT UTERUS = PROGESTOGEN MANDATORY (endometrial cancer!). VTE/stroke/breast cancer warnings for systemic estrogens."
+      },
+      "contraindications": [
+        {
+          "fr": "Cancer du sein/œstrogéno-dépendant, saignement vaginal inexpliqué, TEV/AVC/MCAS actif ou antécédent, hépatopathie active.",
+          "en": "Breast/estrogen-dependent cancer, unexplained vaginal bleeding, active/prior VTE/stroke/CAD, active liver disease."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Transdermique (Estradot/Estrogel) évite le 1er passage hépatique (risque TEV neutre !). Vaginal faible dose (Vagifem) : pas de progestatif requis.",
+        "en": "Transdermal (Estradot/Estrogel) bypasses hepatic first-pass (neutral VTE!). Low-dose vaginal (Vagifem): no progestogen needed."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Inducteurs/inhibiteurs CYP3A4, lévothyroxine (peut augmenter TBG sous oral -> contrôler TSH).",
+          "en": "CYP3A4 inducers/inhibitors, levothyroxine (oral may raise TBG -> check TSH)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "CONTRE-INDIQUÉ en grossesse.",
+        "en": "CONTRAINDICATED in pregnancy."
+      },
+      "sourceQuote": "Breast Cancer The WHI estrogen plus progestin substudy also demonstrated an increased risk of invasive breast cancer [see CLINICAL STUDIES and WARNINGS , Malignant Neoplasms , Breast Cancer ].",
+      "relatedProtocolIds": [
+        "pl41-contraception-hormonale"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-estradiol",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – ESTRADOT 37.5 (DIN 02243999; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=ESTRADOT&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-estradiol",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – ESTRACE (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22ESTRACE%22&limit=10",
+          "publishedDate": "2024-08-12",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "progesterone-micronized",
+      "inn": {
+        "fr": "Progestérone micronisée",
+        "en": "Micronized progesterone"
+      },
+      "aliases": [
+        "Prometrium",
+        "progesterone",
+        "micronized progesterone"
+      ],
+      "therapeuticClass": {
+        "fr": "Progestatif bio-identique (protection endométriale THM)",
+        "en": "Bio-identical progestogen (MHT endometrial protection)"
+      },
+      "bill67Scope": [
+        "Ménopause (obligatoire si utérus intact sous œstrogène systémique)"
+      ],
+      "dpdSampleDins": [
+        "02166704"
+      ],
+      "boxedWarnings": {
+        "fr": "ALLERGIE ARACHIDE : les capsules Prometrium contiennent de l’huile d’arachide ! Vérifier allergie avant délivrance.",
+        "en": "PEANUT ALLERGY: Prometrium capsules contain peanut oil! Screen allergy before dispensing."
+      },
+      "contraindications": [
+        {
+          "fr": "Allergie sévère à l’arachide, saignement vaginal inexpliqué, cancer du sein, thrombose active, hépatopathie sévère.",
+          "en": "Severe peanut allergy, unexplained vaginal bleeding, breast cancer, active thrombosis, severe liver disease."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Prendre au coucher (sédation/vertiges utiles pour sommeil). Profil sein/TEV favorable vs progestatifs synthétiques.",
+        "en": "Take at bedtime (sedation/dizziness aids sleep). Favorable breast/VTE profile vs synthetic progestins."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Inhibiteurs/inducteurs CYP3A4, dépresseurs SNC (sédation additive).",
+          "en": "CYP3A4 inhibitors/inducers, CNS depressants (additive sedation)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Utilisé en obstétrique spécialisée selon indication.",
+        "en": "Used in specialist obstetric care when indicated."
+      },
+      "sourceQuote": "Active deep vein thrombosis, pulmonary embolism or history of these conditions.",
+      "relatedProtocolIds": [
+        "pl41-contraception-hormonale"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-progesterone-micronized",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – PROMETRIUM (DIN 02166704; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=PROMETRIUM&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-progesterone-micronized",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Prometrium (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22PROMETRIUM%22&limit=10",
+          "publishedDate": "2026-07-23",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "conjugated-estrogens",
+      "inn": {
+        "fr": "Œstrogènes conjugués",
+        "en": "Conjugated estrogens"
+      },
+      "aliases": [
+        "Premarin",
+        "conjugated estrogens"
+      ],
+      "therapeuticClass": {
+        "fr": "Œstrogènes conjugués (oral / crème vaginale)",
+        "en": "Conjugated estrogens (oral / vaginal cream)"
+      },
+      "bill67Scope": [
+        "Ménopause / atrophie vaginale"
+      ],
+      "dpdSampleDins": [
+        "02043386",
+        "02043440",
+        "02414678",
+        "02414686"
+      ],
+      "boxedWarnings": {
+        "fr": "UTÉRUS INTACT = PROGESTATIF OBLIGATOIRE (voie orale). Risque TEV/AVC/démence > 65 ans (WHI) et cancer du sein.",
+        "en": "INTACT UTERUS = PROGESTOGEN MANDATORY (oral). VTE/stroke/dementia > 65 y (WHI) & breast cancer warnings."
+      },
+      "contraindications": [
+        {
+          "fr": "Cancer du sein/endomètre, TEV/AVC/IM, saignement inexpliqué, grossesse.",
+          "en": "Breast/endometrial cancer, VTE/stroke/MI, unexplained bleeding, pregnancy."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Plus faible dose/durée ; privilégier œstradiol transdermique si facteur de risque TEV/obésité/migraine avec aura.",
+        "en": "Lowest effective dose/duration; prefer transdermal estradiol if VTE/obesity/migraine-with-aura risk."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Inducteurs/inhibiteurs CYP3A4, lévothyroxine (hausse TBG).",
+          "en": "CYP3A4 inducers/inhibitors, levothyroxine (TBG rise)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "CONTRE-INDIQUÉ en grossesse.",
+        "en": "CONTRAINDICATED in pregnancy."
+      },
+      "sourceQuote": "Estrogens with or without progestins should be prescribed at the lowest effective doses and for the shortest duration consistent with treatment goals and risks for the individual woman.",
+      "relatedProtocolIds": [
+        "pl41-contraception-hormonale"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-conjugated-estrogens",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – PREMARIN (DIN 02043386 / 02043440; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=PREMARIN&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-conjugated-estrogens",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Premarin (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22PREMARIN%22&limit=10",
+          "publishedDate": "2026-06-04",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "tibolone",
+      "inn": {
+        "fr": "Tibolone",
+        "en": "Tibolone"
+      },
+      "aliases": [
+        "Tibella",
+        "tibolone"
+      ],
+      "therapeuticClass": {
+        "fr": "STEAR synthétique ménopause (molécule canadienne sans SPL FDA)",
+        "en": "Synthetic STEAR for VMS (Canadian-only; no FDA SPL)"
+      },
+      "bill67Scope": [
+        "Symptômes vasomoteurs >= 1 an post-ménopause"
+      ],
+      "dpdSampleDins": [
+        "02488361"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Cancer du sein/antécédent, TEV, AVC (risque accru > 60 ans !), saignement vaginal inexpliqué. NON approuvé FDA — ancré DPD Santé Canada (DIN 02488361).",
+          "en": "Breast cancer/history, VTE, stroke (higher risk > 60 y!), unexplained vaginal bleeding. NOT FDA-approved — anchored Health Canada DPD (DIN 02488361)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Débuter seulement >= 12 mois après les dernières règles ; ne pas combiner avec un autre THM.",
+        "en": "Start only >= 12 mo after final menses; do not combine with other MHT."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Warfarine (hausse RIN possible !), inducteurs CYP3A4.",
+          "en": "Warfarin (possible INR increase!), CYP3A4 inducers."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "CONTRE-INDIQUÉ en grossesse/allaitement.",
+        "en": "CONTRAINDICATED in pregnancy/lactation."
+      },
+      "sourceQuote": null,
+      "relatedProtocolIds": [
+        "pl41-contraception-hormonale"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-tibolone",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – TIBELLA (DIN 02488361; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=TIBELLA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "fezolinetant",
+      "inn": {
+        "fr": "Fézolinétant",
+        "en": "Fezolinetant"
+      },
+      "aliases": [
+        "Veozah",
+        "fezolinetant"
+      ],
+      "therapeuticClass": {
+        "fr": "Antagoniste non hormonal des récepteurs NK3",
+        "en": "Non-hormonal NK3 receptor antagonist"
+      },
+      "bill67Scope": [
+        "Symptômes vasomoteurs ménopause (pointeur méd. exception RAMQ)"
+      ],
+      "dpdSampleDins": [
+        "02553600"
+      ],
+      "boxedWarnings": {
+        "fr": "HÉPATOTOXICITÉ RARE MAIS GRAVE : alt/ast/bilirubine OBLIGATOIRES à la base puis à 3, 6 et 9 mois ! Stopper & consulter si ictère/prurit/urine foncée.",
+        "en": "RARE SERIOUS LIVER INJURY: MANDATORY baseline + 3, 6, and 9-mo alt/ast/bilirubine! Stop & evaluate for jaundice/dark urine/pruritus."
+      },
+      "contraindications": [
+        {
+          "fr": "Cirrhose, insuffisance rénale sévère (DFGe < 30), INHIBITEURS CYP1A2 (fluvoxamine, ciprofloxacine !).",
+          "en": "Cirrhosis, severe CKD (eGFR < 30), CYP1A2 INHIBITORS (fluvoxamine, ciprofloxacin!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "CI si DFGe < 30 mL/min/1,73 m² ou transaminases >= 2x LSN à la base.",
+        "en": "CI if eGFR < 30 mL/min/1.73 m² or baseline transaminases >= 2x ULN."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Fluvoxamine et ciprofloxacine (CI absolue — CYP1A2).",
+          "en": "Fluvoxamine and ciprofloxacin (absolute CI — CYP1A2)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Indiqué en ménopause ; non étudié en grossesse.",
+        "en": "Postmenopausal indication; not studied in pregnancy."
+      },
+      "sourceQuote": "Hepatotoxicity has occurred with the use of VEOZAH in the postmarketing setting ( 5.1 ). • Perform hepatic laboratory tests prior to initiation of treatment to evaluate for hepatic function and injury.",
+      "relatedProtocolIds": [
+        "pl41-contraception-hormonale"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-fezolinetant",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – VEOZAH (DIN 02553600; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=VEOZAH&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-fezolinetant",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – VEOZAH (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22VEOZAH%22&limit=10",
+          "publishedDate": "2026-02-26",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "ferrous-fumarate",
+      "inn": {
+        "fr": "Fumarate ferreux",
+        "en": "Ferrous fumarate"
+      },
+      "aliases": [
+        "Palafer",
+        "ferrous fumarate",
+        "iron"
+      ],
+      "therapeuticClass": {
+        "fr": "Supplément de fer oral (PSN LNHPD / DIN MVL)",
+        "en": "Oral iron supplement (LNHPD NHP / OTC DIN)"
+      },
+      "bill67Scope": [
+        "Anémie ferriprive (q48h, sécurité pédiatrique 911/CAPQ, OTC)"
+      ],
+      "dpdSampleDins": [
+        "00265756",
+        "00415030",
+        "02230276"
+      ],
+      "boxedWarnings": {
+        "fr": "EMPOISONNEMENT PÉDIATRIQUE MORTEL : garder le fer hors de portée des enfants (ingestion accidentelle -> 911 / CAPQ immédiatement !).",
+        "en": "FATAL PEDIATRIC POISONING: lock iron away from children (accidental ingestion -> 911 / poison control immediately!)."
+      },
+      "contraindications": [
+        {
+          "fr": "Hémochromatose, anémie non ferriprive, transfusions répétées.",
+          "en": "Hemochromatosis, non-iron-deficiency anemia, repeated transfusions."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Posologie q48h (40–100 mg fer élémentaire) améliore absorption et tolérance ! Contrôler reticulocytes (7–14 j), hb (4 sem), poursuivre 3–6 mois post-normalisation (ferritine > 50–100 µg/L).",
+        "en": "Alternate-day q48h dosing (40–100 mg elemental Fe) boosts absorption & halves GI intolerance! Check reticulocytes (7–14 d), hb (4 wk), continue 3–6 mo post-normalization (ferritin > 50–100 µg/L)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "ESPACER >= 2–4 h de lévothyroxine, fluoroquinolones, tétracycline/doxycycline, bisphosphonates, lévodopa, lait/thé/café !",
+          "en": "SPACE >= 2–4 h from levothyroxine, fluoroquinolones, tetracycline/doxycycline, bisphosphonates, levodopa, dairy/tea/coffee!"
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Premier choix en carence martiale de grossesse/allaitement.",
+        "en": "First-line in pregnancy/lactation iron deficiency."
+      },
+      "sourceQuote": "Since oral iron products interfere with absorption of certain antibiotics, these products should not be taken within two hours of each other.",
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-ferrous-fumarate",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – FERROUS FUMARATE (Historical DIN 00265756 / 00415030 / 02230276; Cancelled Post Market; active Canadian single-agent OTC ferrous fumarate regulated under Health Canada LNHPD NPNs; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=FERROUS%20FUMARATE&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-ferrous-fumarate",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Ferrous fumarate (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=active_ingredient:%22FERROUS+FUMARATE%22+AND+warnings:*iron*&limit=20",
+          "publishedDate": "2013-03-20",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "cyanocobalamin",
+      "inn": {
+        "fr": "Cyanocobalamine (Vitamine B12)",
+        "en": "Cyanocobalamin (Vitamin B12)"
+      },
+      "aliases": [
+        "Vitamin B12",
+        "vitamine B12",
+        "cyanocobalamin"
+      ],
+      "therapeuticClass": {
+        "fr": "Vitamine B12 (orale 1 000 µg LNHPD / IM DIN 01987003)",
+        "en": "Vitamin B12 (oral 1,000 mcg LNHPD / IM DIN 01987003)"
+      },
+      "bill67Scope": [
+        "Carence B12 / dépistage metformine & IPP (OTC oral)"
+      ],
+      "dpdSampleDins": [
+        "01987003",
+        "02463393",
+        "02465507"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Allergie au cobalt/cyanocobalamine ; ne jamais donner acide folique seul sans exclure déficit B12 (masque l’anémie !).",
+          "en": "Cobalt/cyanocobalamin allergy; never give folic acid alone without ruling out B12 deficit (masks anemia!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Oral 1 000 µg OD aussi efficace que IM dans la majorité des carences (SAUF symptômes neurologiques sévères -> IM initial !). Dépister sous metformine/IPP.",
+        "en": "Oral 1,000 mcg OD matches IM for most deficits (EXCEPT severe neurologic signs -> initial IM!). Screen on metformin/PPI."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Metformine et IPP/anti-H2 réduisent l’absorption digestive de la B12.",
+          "en": "Metformin and PPIs/H2RAs lower GI B12 absorption."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Compatible et essentielle en grossesse/allaitement.",
+        "en": "Compatible and essential in pregnancy/lactation."
+      },
+      "sourceQuote": "Hypokalemia and sudden death may occur in severe megaloblastic anemia which is treated intensely.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-cyanocobalamin",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – CYANOCOBALAMIN (DIN 01987003 / 02463393; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=CYANOCOBALAMIN&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-cyanocobalamin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Cyanocobalamin (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22CYANOCOBALAMIN%22&limit=15",
+          "publishedDate": "2025-06-12",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "cholecalciferol",
+      "inn": {
+        "fr": "Cholécalciférol (Vitamine D3)",
+        "en": "Cholecalciferol (Vitamin D3)"
+      },
+      "aliases": [
+        "Vitamin D3",
+        "vitamine D3",
+        "D-Drops",
+        "cholecalciferol"
+      ],
+      "therapeuticClass": {
+        "fr": "Vitamine D3 (PSN LNHPD / DIN MVL Santé Canada)",
+        "en": "Vitamin D3 (Canadian LNHPD NHP / OTC DIN)"
+      },
+      "bill67Scope": [
+        "Carence Vit D / prévention ostéoporose (800–2 000 UI/j ; OTC)"
+      ],
+      "dpdSampleDins": [
+        "00231266",
+        "00299383",
+        "00323179",
+        "00654299"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypercalcémie, hypervitaminose D. Aucun SPL monocomposant openFDA (0/96) — ancré DIN Santé Canada (00299383 / 00323179).",
+          "en": "Hypercalcemia, hypervitaminosis D. Zero single-agent openFDA SPLs (0/96) — anchored Health Canada DPD DINs (00299383 / 00323179)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Maintien 800–2 000 UI/j ; ÉVITER les mégadoses intermittentes >= 100 000 UI (risque chutes/fractures !).",
+        "en": "Maintenance 800–2,000 IU/d; AVOID >= 100,000 IU megadoses (falls/fracture risk!)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Thiazides (hypercalcémie), orlistat/cholestyramine (absorption).",
+          "en": "Thiazides (hypercalcemia), orlistat/cholestyramine (absorption)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Sûr aux doses recommandées en grossesse/allaitement.",
+        "en": "Safe at recommended doses in pregnancy/lactation."
+      },
+      "sourceQuote": null,
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-cholecalciferol",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – VITAMIN D (Historical DIN 00231266 / 00299383 / 00323179 / 00654299; Cancelled Post Market; active Canadian single-agent OTC Vitamin D3 regulated under Health Canada LNHPD NPNs; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=VITAMIN%20D&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "insulin-lispro",
+      "inn": {
+        "fr": "Insuline lispro",
+        "en": "Insulin lispro"
+      },
+      "aliases": [
+        "Humalog",
+        "Admelog",
+        "insulin lispro"
+      ],
+      "therapeuticClass": {
+        "fr": "Insuline prandiale à action rapide (U-100 / U-200)",
+        "en": "Rapid-acting prandial insulin (U-100 / U-200)"
+      },
+      "bill67Scope": [
+        "Diabète type 1 / type 2 (LASA insulines ! ; NE PAS transvaser U-200)"
+      ],
+      "dpdSampleDins": [
+        "02229704",
+        "02229705",
+        "02240294",
+        "02240295",
+        "02240297",
+        "02241283"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypoglycémie active. NE JAMAIS aspirer un stylo U-200 avec une seringue U-100 (surdosage 2x mortel !).",
+          "en": "Active hypoglycemia. NEVER draw U-200 pen insulin into a U-100 syringe (fatal 2x overdose!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "28 jours à température ambiante après ouverture. Injecter 0–15 min avant repas ; alterner les sites (lipohypertrophie). Règle du 15 / Baqsimi.",
+        "en": "28 days room temp once opened. Inject 0–15 min pre-meal; rotate sites (lipohypertrophy). Rule of 15 / Baqsimi."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Bêta-bloquants (masquent tremblements), fluoroquinolones (dysglycémie), corticoïdes.",
+          "en": "Beta-blockers (mask tremor), fluoroquinolones (dysglycemia), corticosteroids."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Compatible grossesse/diabète gestationnel et allaitement.",
+        "en": "Compatible pregnancy/GDM and lactation."
+      },
+      "sourceQuote": "Do not use during episodes of hypoglycemia. ( 4 ) Do not use in patients with hypersensitivity to insulin lispro or any of the excipients in HUMALOG. ( 4 )",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "administration-traitement-stylo",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-insulin-lispro",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – HUMALOG (DIN 02229704; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=HUMALOG&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-insulin-lispro",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Humalog KwikPen (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22HUMALOG%22&limit=10",
+          "publishedDate": "2024-01-24",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "insulin-aspart",
+      "inn": {
+        "fr": "Insuline asparte",
+        "en": "Insulin aspart"
+      },
+      "aliases": [
+        "NovoRapid",
+        "Fiasp",
+        "Trurapi",
+        "NovoLog",
+        "insulin aspart"
+      ],
+      "therapeuticClass": {
+        "fr": "Insuline prandiale à action rapide",
+        "en": "Rapid-acting prandial insulin"
+      },
+      "bill67Scope": [
+        "Diabète type 1 / type 2 (LASA insulines ! ; 28 j TA)"
+      ],
+      "dpdSampleDins": [
+        "02244353",
+        "02245397",
+        "02377209"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypoglycémie active. Ne jamais confondre avec lispro/degludec/icodec.",
+          "en": "Active hypoglycemia. Never confuse with lispro/degludec/icodec."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "28 jours à température ambiante après ouverture. Vérifier diminution besoins rénaux si DFGe < 45 (hypoglycémie).",
+        "en": "28 days room temp once opened. Lower insulin needs if eGFR < 45 (hypoglycemia)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Bêta-bloquants, fluoroquinolones, alcool, corticoïdes.",
+          "en": "Beta-blockers, fluoroquinolones, alcohol, corticosteroids."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Compatible grossesse/diabète gestationnel et allaitement.",
+        "en": "Compatible pregnancy/GDM and lactation."
+      },
+      "sourceQuote": "Hypoglycemia can impair concentration ability and reaction time; this may place an individual and others at risk in situations where these abilities are important (e.g., driving or operating other machinery).",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "administration-traitement-stylo",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-insulin-aspart",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – NOVORAPID (DIN 02244353; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=NOVORAPID&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-insulin-aspart",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – NOVOLOG (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22NOVOLOG%22&limit=10",
+          "publishedDate": "2026-11-24",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "insulin-degludec",
+      "inn": {
+        "fr": "Insuline dégludec",
+        "en": "Insulin degludec"
+      },
+      "aliases": [
+        "Tresiba",
+        "insulin degludec"
+      ],
+      "therapeuticClass": {
+        "fr": "Insuline basale ultra-longue (U-100 / U-200 ; 56 j TA !)",
+        "en": "Ultra-long-acting basal insulin (U-100 / U-200; 56 d RT!)"
+      },
+      "bill67Scope": [
+        "Diabète type 1 / type 2 (NE JAMAIS arrêter basale en DT1 !)"
+      ],
+      "dpdSampleDins": [
+        "02467860",
+        "02467879",
+        "02467887"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypoglycémie active. NE JAMAIS arrêter l’insuline basale en DT1 lors de maladie/jeûne/vomissements (acidocétose mortelle -> 911 !).",
+          "en": "Active hypoglycemia. NEVER stop basal insulin in T1D during illness/fasting/vomiting (fatal DKA -> 911!)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Stable 56 jours à température ambiante après ouverture (exception vs 28 j !). NE JAMAIS aspirer U-200 en seringue U-100.",
+        "en": "56 days room temp once opened (exception vs 28 d!). NEVER draw U-200 pen into U-100 syringe."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Bêta-bloquants, fluoroquinolones, iSGLT2 (acidocétose euglycémique en DT1).",
+          "en": "Beta-blockers, fluoroquinolones, SGLT2i (euglycemic DKA in T1D)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données limitées vs glargine/NPH ; évaluer avec endocrinologue.",
+        "en": "Limited data vs glargine/NPH; coordinate with endocrinology."
+      },
+      "sourceQuote": "CONTRAINDICATIONS TRESIBA is contraindicated: • During episodes of hypoglycemia [see Warnings and Precautions ( 5.3 )] .",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "administration-traitement-stylo",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-insulin-degludec",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – TRESIBA (DIN 02467860; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=TRESIBA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-insulin-degludec",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Tresiba (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22TRESIBA%22&limit=10",
+          "publishedDate": "2022-07-01",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "insulin-nph",
+      "inn": {
+        "fr": "Insuline humaine NPH",
+        "en": "Human NPH insulin"
+      },
+      "aliases": [
+        "Humulin N",
+        "Novolin ge NPH",
+        "insulin NPH"
+      ],
+      "therapeuticClass": {
+        "fr": "Insuline basale intermédiaire (suspension trouble)",
+        "en": "Intermediate-acting basal insulin (cloudy suspension)"
+      },
+      "bill67Scope": [
+        "Diabète type 1 / type 2 / grossesse (rouler doucement avant injection)"
+      ],
+      "dpdSampleDins": [
+        "00587737",
+        "01959239",
+        "02241310",
+        "02403447"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypoglycémie active. NE JAMAIS utiliser par voie IV.",
+          "en": "Active hypoglycemia. NEVER give IV."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Suspension trouble : rouler doucement 10 fois entre les paumes (ne pas secouer !). Ne jamais arrêter basale en DT1 (acidocétose -> 911).",
+        "en": "Cloudy suspension: gently roll 10 times between palms (do not shake!). Never stop basal in T1D (DKA -> 911)."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Bêta-bloquants, fluoroquinolones, corticoïdes (NPH utile le matin sous prednisone !).",
+          "en": "Beta-blockers, fluoroquinolones, corticosteroids (morning NPH matches prednisone!)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Standard de référence établi en grossesse et diabète gestationnel.",
+        "en": "Established benchmark in pregnancy and GDM."
+      },
+      "sourceQuote": "During episodes of hypoglycemia. ( 4 ) In patients with hypersensitivity to HUMULIN N or any of its excipients. ( 4 )",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "administration-traitement-stylo",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-insulin-nph",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – HUMULIN N (DIN 00587737; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=HUMULIN%20N&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-insulin-nph",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Humulin N (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22HUMULIN%20N%22&limit=10",
+          "publishedDate": "2026-06-17",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "insulin-icodec",
+      "inn": {
+        "fr": "Insuline icodec (hebdomadaire U-700)",
+        "en": "Insulin icodec (once-weekly U-700)"
+      },
+      "aliases": [
+        "Awiqli",
+        "insulin icodec"
+      ],
+      "therapeuticClass": {
+        "fr": "Insuline basale hebdomadaire U-700 (commercialisée au Canada, NON FDA)",
+        "en": "Once-weekly U-700 basal insulin (Canada-marketed, NOT FDA)"
+      },
+      "bill67Scope": [
+        "Diabète (principalement DT2 ; risque hypo accru en DT1 — ONWARDS 6 !)"
+      ],
+      "dpdSampleDins": [
+        "02546205",
+        "02546213",
+        "02546221"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypoglycémie active. NON approuvée par la FDA américaine — ancrée DPD Santé Canada (DIN 02546205 / 02546213).",
+          "en": "Active hypoglycemia. NOT FDA-approved — anchored Health Canada DPD (DIN 02546205 / 02546213)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Stylo U-700 hebdomadaire (même jour chaque semaine ; fenêtre dose manquée stricte) ! Risque d’hypoglycémie accru en DT1 (ONWARDS 6) -> vigilance maximale !",
+        "en": "Once-weekly U-700 FlexTouch (same day weekly; strict missed-dose rule)! Higher T1D hypo risk (ONWARDS 6)!"
+      },
+      "keyInteractions": [
+        {
+          "fr": "Bêta-bloquants, fluoroquinolones, alcool ; vérifier dose de charge 1re semaine (+50 % transition DT2).",
+          "en": "Beta-blockers, fluoroquinolones, alcohol; verify Week-1 loading rule (+50% T2D transition)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Non étudiée en grossesse ; privilégier NPH/glargine/lispro/asparte.",
+        "en": "Not studied in pregnancy; prefer NPH/glargine/lispro/aspart."
+      },
+      "sourceQuote": null,
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "administration-traitement-stylo",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-insulin-icodec",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – AWIQLI (DIN 02546205; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=AWIQLI&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "glucagon",
+      "inn": {
+        "fr": "Glucagon (intranasal Baqsimi / IM)",
+        "en": "Glucagon (intranasal Baqsimi / IM)"
+      },
+      "aliases": [
+        "Baqsimi",
+        "glucagon"
+      ],
+      "therapeuticClass": {
+        "fr": "Hormone hyperglycémiante d’urgence (hypoglycémie sévère)",
+        "en": "Emergency hyperglycemic rescue hormone (severe hypoglycemia)"
+      },
+      "bill67Scope": [
+        "Hypoglycémie sévère (inconscience/convulsions -> Baqsimi + 911 !)"
+      ],
+      "dpdSampleDins": [
+        "02492415"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Phéochromocytome, insulinome (contre-indications relatives hors urgence vitale).",
+          "en": "Pheochromocytoma, insulinoma."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Baqsimi 3 mg intranasal (DIN 02492415, >= 4 ans, 1 seule pulvérisation) : appeler 911 IMMÉDIATEMENT après administration, position latérale, glucides oraux dès réveil !",
+        "en": "Baqsimi 3 mg nasal (DIN 02492415, >= 4 y, single spray): CALL 911 IMMEDIATELY after dosing, recovery position, oral carbs once awake!"
+      },
+      "keyInteractions": [
+        {
+          "fr": "Warfarine (hausse RIN possible), indométhacine, bêta-bloquants (tachycardie/HTA transitoire).",
+          "en": "Warfarin (possible INR rise), indomethacin, beta-blockers (transient tachycardia/BP spike)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Sûr en urgence hypoglycémique maternelle.",
+        "en": "Safe in maternal hypoglycemic emergency."
+      },
+      "sourceQuote": "Allergic reactions have been reported with glucagon and include anaphylactic shock with breathing difficulties and hypotension [see Warnings and Precautions ( 5.3 )] Pheochromocytoma ( 4 ) Insulinoma ( 4 ) Known",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "administration-urgence",
+        "administration-demonstration-usage",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-glucagon",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – BAQSIMI (DIN 02492415; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=BAQSIMI&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-glucagon",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Baqsimi (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22BAQSIMI%22&limit=10",
+          "publishedDate": "2026-06-19",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "gliclazide",
+      "inn": {
+        "fr": "Gliclazide (MR)",
+        "en": "Gliclazide (MR)"
+      },
+      "aliases": [
+        "Diamicron",
+        "Diamicron MR",
+        "Teva-Gliclazide",
+        "gliclazide"
+      ],
+      "therapeuticClass": {
+        "fr": "Sulfonylurée de référence au Canada (molécule non FDA)",
+        "en": "Preferred Canadian sulfonylurea (non-FDA)"
+      },
+      "bill67Scope": [
+        "Diabète de type 2 (préféré au glyburide ; SADMANS !)"
+      ],
+      "dpdSampleDins": [
+        "02242987",
+        "02356422"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "DT1, acidocétose, allergie sévère sulfamides. NON approuvé aux É.-U. — ancré DPD Santé Canada (DIN 00765996 / 02242987).",
+          "en": "T1D, DKA, severe sulfonamide allergy. NOT FDA-approved — anchored Health Canada DPD (DIN 00765996 / 02242987)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Risque hypoglycémique nettement inférieur au glyburide chez aînés/IRC ! Pause SADMANS si maladie aiguë/déshydratation. Prendre au déjeuner.",
+        "en": "Far lower hypoglycemia risk than glyburide in elderly/CKD! Hold under SADMANS during acute illness. Take with breakfast."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Fluoroquinolones (dysglycémie sévère Santé Canada !), bêta-bloquants (masquage), fluconazole/warfarine.",
+          "en": "Fluoroquinolones (Health Canada severe dysglycemia!), beta-blockers (masking), fluconazole/warfarin."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Éviter en grossesse ; insuline préférée.",
+        "en": "Avoid in pregnancy; insulin preferred."
+      },
+      "sourceQuote": null,
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-gliclazide",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – DIAMICRON MR (DIN 02242987 / 02356422; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=DIAMICRON&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        }
+      ]
+    },
+    {
+      "id": "tirzepatide",
+      "inn": {
+        "fr": "Tirzépatide",
+        "en": "Tirzepatide"
+      },
+      "aliases": [
+        "Mounjaro",
+        "Zepbound",
+        "tirzepatide"
+      ],
+      "therapeuticClass": {
+        "fr": "Agoniste double GIP / GLP-1 hebdomadaire",
+        "en": "Once-weekly dual GIP / GLP-1 receptor agonist"
+      },
+      "bill67Scope": [
+        "Diabète de type 2 (pointeur méd. exception RAMQ ; alerte COC 4 sem !)"
+      ],
+      "dpdSampleDins": [
+        "02541041",
+        "02541068",
+        "02541076",
+        "02541084"
+      ],
+      "boxedWarnings": {
+        "fr": "Tumeurs des cellules C thyroïdiennes (CMT) : CI si ATCD personnel/familial de CMT ou NEM-2. ALERTE CONTRACEPTION : réduit l’absorption des COC pendant 4 sem après début ET chaque hausse de dose !",
+        "en": "Thyroid C-cell tumors (MTC): CI if personal/family MTC or MEN2. CONTRACEPTION ALERT: reduces oral contraceptive absorption for 4 wk after start AND every dose increase!"
+      },
+      "contraindications": [
+        {
+          "fr": "CMT/NEM-2, pancréatite aiguë (911 si douleur abdominale irradiant au dos).",
+          "en": "MTC/MEN2, acute pancreatitis (911 for severe abdominal pain radiating to back)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "Pas d’ajustement rénal direct ; déshydratation GI -> IRA (SADMANS). Passer à contraception non orale ou barrière 4 sem à chaque titration.",
+        "en": "No direct renal cut; GI dehydration -> AKI (SADMANS). Use non-oral or barrier backup 4 wk after start & each dose step."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Contraceptifs oraux (4 sem à chaque hausse !), insuline/sulfonylurées (hypoglycémie -> baisser dose), retarde vidange gastrique.",
+          "en": "Oral contraceptives (4 wk after each step!), insulin/SUs (hypoglycemia -> cut dose), delayed gastric emptying."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Arrêter avant grossesse prévue (non recommandé en grossesse).",
+        "en": "Stop before planned pregnancy (not recommended in pregnancy)."
+      },
+      "sourceQuote": "It is unknown whether MOUNJARO causes thyroid C-cell tumors, including medullary thyroid carcinoma (MTC), in humans as the human relevance of tirzepatide-induced rodent thyroid C-cell tumors has not been determined ( 5.1 , 13.1 ).",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "pl41-contraception-hormonale"
+      ],
+      "relatedBillingActIds": [
+        "administration-traitement-stylo",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-tirzepatide",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – MOUNJARO (DIN 02541041 / 02541068; Marketed; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=MOUNJARO&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-tirzepatide",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – MOUNJARO (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22MOUNJARO%22&limit=10",
+          "publishedDate": "2026-07-29",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "sitagliptin",
+      "inn": {
+        "fr": "Sitagliptine",
+        "en": "Sitagliptin"
+      },
+      "aliases": [
+        "Januvia",
+        "sitagliptin"
+      ],
+      "therapeuticClass": {
+        "fr": "Inhibiteur DPP-4",
+        "en": "DPP-4 inhibitor"
+      },
+      "bill67Scope": [
+        "Diabète de type 2 (ajustement rénal obligatoire !)"
+      ],
+      "dpdSampleDins": [
+        "02303922",
+        "02388839",
+        "02388847"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Antécédent de réaction d’hypersensibilité sévère (anaphylaxie/angioœdème).",
+          "en": "Prior serious hypersensitivity (anaphylaxis/angioedema)."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "AJUSTER : 100 mg si DFGe >= 45 ; 50 mg si DFGe 30–44 ; 25 mg si DFGe < 30 mL/min/1,73 m² ! Surveiller pancréatite aiguë et pemphigoïde bulleuse rare.",
+        "en": "ADJUST: 100 mg if eGFR >= 45; 50 mg if eGFR 30–44; 25 mg if eGFR < 30 mL/min/1.73 m²! Monitor pancreatitis & rare bullous pemphigoid."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Sulfonylurées/insuline (hypoglycémie additive) ; pas d’effet sur poids ni bénéfice cardiorénal prouvé.",
+          "en": "Sulfonylureas/insulin (additive hypo); weight-neutral, no proven cardiorenal benefit."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données humaines limitées ; insuline préférée en grossesse.",
+        "en": "Limited human data; insulin preferred in pregnancy."
+      },
+      "sourceQuote": "If pancreatitis is suspected, promptly discontinue JANUVIA. ( 5.1 ) Heart failure : Heart failure has been observed with two other members of the DPP-4 inhibitor class.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-sitagliptin",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – JANUVIA (DIN 02303922; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=JANUVIA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-sitagliptin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – JANUVIA (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22JANUVIA%22&limit=10",
+          "publishedDate": "2026-07-08",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    },
+    {
+      "id": "linagliptin",
+      "inn": {
+        "fr": "Linagliptine",
+        "en": "Linagliptin"
+      },
+      "aliases": [
+        "Trajenta",
+        "Tradjenta",
+        "linagliptin"
+      ],
+      "therapeuticClass": {
+        "fr": "Inhibiteur DPP-4 (élimination biliaire)",
+        "en": "DPP-4 inhibitor (biliary elimination)"
+      },
+      "bill67Scope": [
+        "Diabète de type 2 (AUCUN ajustement rénal !)"
+      ],
+      "dpdSampleDins": [
+        "02370921"
+      ],
+      "boxedWarnings": null,
+      "contraindications": [
+        {
+          "fr": "Hypersensibilité sévère.",
+          "en": "Severe hypersensitivity."
+        }
+      ],
+      "renalHepaticDosing": {
+        "fr": "AUCUN ajustement rénal requis (5 mg OD même si DFGe < 30 ou dialyse !). Surveiller pancréatite et pemphigoïde bulleuse.",
+        "en": "NO renal dose adjustment required (5 mg OD even if eGFR < 30 or dialysis!). Monitor pancreatitis & bullous pemphigoid."
+      },
+      "keyInteractions": [
+        {
+          "fr": "Inducteurs puissants P-gp/CYP3A4 (rifampicine) réduisent l’efficacité ; sulfonylurées/insuline (hypo).",
+          "en": "Strong P-gp/CYP3A4 inducers (rifampin) reduce efficacy; SUs/insulin (hypo)."
+        }
+      ],
+      "pregnancyLactation": {
+        "fr": "Données limitées ; insuline préférée en grossesse.",
+        "en": "Limited data; insulin preferred in pregnancy."
+      },
+      "sourceQuote": "Hypersensitivity to linagliptin or any of the excipients in TRADJENTA ( 4 , 5.3 )",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "retrievedAt": "2026-12-23",
+      "citations": [
+        {
+          "id": "dpd-linagliptin",
+          "authority": "Santé Canada – Base de données sur les produits pharmaceutiques (DPD)",
+          "title": "DPD – TRAJENTA (DIN 02370921; OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=TRAJENTA&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceJurisdiction": "CA"
+        },
+        {
+          "id": "openfda-linagliptin",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL – Tradjenta (US-Gov-Public-Domain)",
+          "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22TRADJENTA%22&limit=10",
+          "publishedDate": "2024-01-22",
+          "sourceJurisdiction": "US"
+        }
+      ]
+    }
+  ]
+}

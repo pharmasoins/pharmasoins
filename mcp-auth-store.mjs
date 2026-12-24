@@ -29,7 +29,7 @@ function sleepSync(ms) {
 }
 
 export function resolveAuthStorePath(explicitPath = null) {
-  const raw = explicitPath || process.env.AIPHARM_AUTH_STORE_PATH || DEFAULT_AUTH_STORE_PATH;
+  const raw = explicitPath || process.env.PHARMASOINS_AUTH_STORE_PATH || process.env.AIPHARM_AUTH_STORE_PATH || DEFAULT_AUTH_STORE_PATH;
   return path.resolve(String(raw));
 }
 
@@ -272,7 +272,8 @@ export function createAuthStore({ storePath = null, sealKey = null } = {}) {
     if (sealKey !== null && sealKey !== undefined && String(sealKey).trim()) {
       return deriveSealKeyBytes(String(sealKey).trim());
     }
-    const envKey = String(process.env.AIPHARM_AUTH_SEAL_KEY || '').trim();
+    const envKey = String(process.env.PHARMASOINS_AUTH_SEAL_KEY || '').trim()
+      || String(process.env.AIPHARM_AUTH_SEAL_KEY || '').trim();
     if (envKey) {
       return deriveSealKeyBytes(envKey);
     }

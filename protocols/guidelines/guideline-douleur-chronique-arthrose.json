@@ -1,0 +1,448 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "douleur-chronique-arthrose",
+  "title": {
+    "fr": "Ligne directrice clinique — Douleur chronique, arthrose et gérance des opioïdes",
+    "en": "Clinical Practice Guideline — Chronic Pain, Osteoarthritis & Opioid Stewardship"
+  },
+  "conditionName": {
+    "fr": "Douleur chronique non cancéreuse (>= 3 mois), arthrose et douleur neuropathique de l’adulte",
+    "en": "Adult chronic non-cancer pain (>= 3 months), osteoarthritis, and neuropathic pain"
+  },
+  "clinicalDomains": [
+    "douleur",
+    "maladies-chroniques",
+    "geriatrie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-douleur-chronique",
+    "pl67-douleur-legere-a-moderee",
+    "pl41-prophylaxie-cytoprotectrice-ains"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Synthèse bilingue originale (McMaster NPC / PEER / Choisir avec soin) : diclofénac topique 1re ligne arthrose genou/main, acétaminophène, AINS + gastroprotection/SADMANS (PRECISION célécoxib), intégration neuropathique, seuils < 50 / >= 90 mg ÉMO/j (SPACE), limite légale LRCDAS Annexe I / OPQ (aucune initiation opioïde de novo ; tramadol Annexe I), naloxone gratuite (>= 14 ans), fentanyl chaleur/naïf CI, baclofène IRC/sevrage 911 et tizanidine CI ciprofloxacine.",
+    "en": "Original bilingual synthesis (McMaster NPC / PEER / Choosing Wisely): topical diclofenac 1st-line knee/hand OA, acetaminophen, NSAIDs + gastroprotection/SADMANS (PRECISION celecoxib), neuropathic options, < 50 / >= 90 mg MED/d caps (SPACE), CDSA Schedule I / OPQ boundary (no de novo opioid start; tramadol Schedule I), free Quebec naloxone (>= 14 y), fentanyl heat/naive CI, baclofen CKD/withdrawal 911, and tizanidine CI ciprofloxacin."
+  },
+  "keywords": [
+    "douleur chronique",
+    "chronic pain",
+    "arthrose",
+    "osteoarthritis",
+    "opioide",
+    "opioid",
+    "med",
+    "emo",
+    "naloxone",
+    "fentanyl",
+    "hydromorphone",
+    "morphine",
+    "oxycodone",
+    "tramadol",
+    "baclofene",
+    "tizanidine",
+    "celecoxib",
+    "diclofenac",
+    "peg-3",
+    "kh"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : dépression respiratoire/surdosage opioïde (naloxone immédiate !), syndrome queue de cheval (anesthésie selle, incontinence, faiblesse jambes), arthrite septique (articulation chaude/fièvre), exposition chaleur sous fentanyl, sevrage brutal baclofène ou crise suicidaire.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: opioid overdose/respiratory depression (give naloxone!), cauda equina (saddle anesthesia, incontinence, leg weakness), septic joint (hot swollen joint + fever), fentanyl heat toxicity, abrupt baclofen withdrawal, or suicidal crisis."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811 ou Info-Social 811 (option 2). Référence documentaire uniquement (Pharmasoins).",
+      "en": "When acute danger is absent, direct to Info-Santé 811 or Info-Social 811 (option 2). Documentation support only (Pharmasoins)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis citing McMaster National Pain Centre (cite-only npc.healthsci.mcmaster.ca), Health Canada controlled-substance pages (www.canada.ca, OGL-Canada-2.0), Choosing Wisely Canada (cite-only), OPQ Bill 67 guide, openFDA single-agent labels (US-Gov-Public-Domain), and primary PMIDs (SPACE 29509867, PRECISION 27959716). Zero cite-only verbatim quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "mcmaster-npc-opioid",
+      "authority": "McMaster National Pain Centre",
+      "title": "Canadian Guideline for Opioids for Chronic Non-Cancer Pain",
+      "url": "https://npc.healthsci.mcmaster.ca/",
+      "publishedDate": "2017-05-08"
+    },
+    {
+      "id": "hc-opioids-cdsa",
+      "authority": "Health Canada",
+      "title": "Controlled Substances & Opioids Regulatory Overview (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/health-canada/services/opioids.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "cwc-pain",
+      "authority": "Choosing Wisely Canada",
+      "title": "Pharmacy Recommendations — Avoid OTC Codeine & Docusate",
+      "url": "https://choosingwiselycanada.org/",
+      "publishedDate": "2024-01-01"
+    },
+    {
+      "id": "cdc-arthritis",
+      "authority": "CDC",
+      "title": "Arthritis & Osteoarthritis Management Overview (US-Gov-Public-Domain)",
+      "url": "https://www.cdc.gov/arthritis/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "pmid-space",
+      "authority": "JAMA / SPACE",
+      "title": "Effect of Opioid vs Nonopioid Medications on Pain-Related Function (PMID 29509867)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29509867/",
+      "publishedDate": "2018-03-01"
+    },
+    {
+      "id": "pmid-precision",
+      "authority": "NEJM / PRECISION",
+      "title": "Cardiovascular Safety of Celecoxib, Naproxen, or Ibuprofen (PMID 27959716)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27959716/",
+      "publishedDate": "2016-11-13"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "cp-classification-peg3",
+      "category": "classification",
+      "title": {
+        "fr": "Évaluation fonctionnelle (PEG-3) et cadre légal LRCDAS / OPQ",
+        "en": "Functional Assessment (PEG-3) & CDSA / OPQ Legal Boundary"
+      },
+      "criteria": {
+        "fr": "Douleur persistant >= 3 mois : caractériser nociceptive (arthrose), neuropathique ou nociplastique et documenter le score PEG-3 (douleur, plaisir de vivre, activités 0–10). Au Québec : AUCUNE initiation opioïde de novo par le pharmacien (Annexe I LRCDAS, incluant tramadol au Canada) ; validité maximale 2 ans.",
+        "en": "Pain persisting >= 3 months: classify nociceptive (OA), neuropathic, or nociplastic and document PEG-3 (pain, enjoyment, general activity 0–10). Quebec rule: NO de novo opioid initiation by pharmacists (CDSA Schedule I, including tramadol in Canada); 2-year cap."
+      },
+      "clinicalNotes": {
+        "fr": "Exclure drapeaux rouges avant tout suivi : queue de cheval (911), arthrite septique (911), néoplasie non diagnostiquée ou crise suicidaire (911 / 988).",
+        "en": "Exclude red flags prior to follow-up: cauda equina (911), septic arthritis (911), undiagnosed malignancy, or suicidal crisis (911 / 988)."
+      },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "cp-med-thresholds",
+      "population": {
+        "fr": "Adulte sous opioïde chronique non cancéreux",
+        "en": "Adult on chronic non-cancer opioid therapy"
+      },
+      "parameter": {
+        "fr": "Équivalents morphiniques oraux quotidiens (ÉMO / MED) et PEG-3",
+        "en": "Daily oral morphine equivalents (MED) and PEG-3 function"
+      },
+      "targetRange": {
+        "fr": "Viser < 50 mg ÉMO/j ; éviter fortement >= 90 mg ÉMO/j ; amélioration fonctionnelle >= 30 %",
+        "en": "Target < 50 mg MED/d; strongly avoid >= 90 mg MED/d; >= 30% functional gain"
+      },
+      "rationale": {
+        "fr": "Au-delà de 50–90 mg ÉMO/j, le risque de surdosage mortel bondit sans gain fonctionnel démontré (SPACE, PMID 29509867).",
+        "en": "Above 50–90 mg MED/d, fatal overdose rises sharply without proven functional benefit (SPACE, PMID 29509867)."
+      },
+      "citationRef": "mcmaster-npc-opioid"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "cp-nonopioid-oa",
+      "drugClass": {
+        "fr": "1re ligne arthrose et douleur MSK (non opioïde)",
+        "en": "1st-line OA & MSK pain (non-opioid)"
+      },
+      "medicationInn": "diclofenac",
+      "brandExamplesCanada": [
+        "acetaminophen",
+        "celecoxib",
+        "naproxen",
+        "meloxicam"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Diclofénac topique en 1re ligne pour arthrose genou/main (moindre toxicité GI/CV/rénale). Acétaminophène <= 4 000 mg/j (<= 2 000–3 000 mg/j aînés/cirrhose/alcool). AINS oral à la plus faible dose/durée + gastroprotection (pl41-prophylaxie-cytoprotectrice-ains) et vérification SADMANS (PRECISION célécoxib). Éviter codéine MVL (Choisir avec soin).",
+        "en": "Topical diclofenac 1st-line for knee/hand OA (far lower GI/CV/renal risk). Acetaminophen <= 4,000 mg/d (<= 2,000–3,000 mg/d elderly/cirrhosis/alcohol). Oral NSAID lowest dose/duration + gastroprotection (pl41-prophylaxie-cytoprotectrice-ains) & SADMANS check (PRECISION celecoxib). Avoid OTC codeine (Choosing Wisely)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Diclofénac topique en 1re ligne pour arthrose genou/main (moindre toxicité GI/CV/rénale). Acétaminophène <= 4 000 mg/j (<= 2 000–3 000 mg/j aînés/cirrhose/alcool). AINS oral à la plus faible dose/durée + gastroprotection (pl41-prophylaxie-cytoprotectrice-ains) et vérification SADMANS (PRECISION célécoxib). Éviter codéine MVL (Choisir avec soin).",
+        "en": "Topical diclofenac 1st-line for knee/hand OA (far lower GI/CV/renal risk). Acetaminophen <= 4,000 mg/d (<= 2,000–3,000 mg/d elderly/cirrhosis/alcohol). Oral NSAID lowest dose/duration + gastroprotection (pl41-prophylaxie-cytoprotectrice-ains) & SADMANS check (PRECISION celecoxib). Avoid OTC codeine (Choosing Wisely)."
+      },
+      "citationRef": "pmid-precision"
+    },
+    {
+      "id": "cp-neuropathic",
+      "drugClass": {
+        "fr": "Douleur neuropathique (co-analgésie)",
+        "en": "Neuropathic pain (co-analgesics)"
+      },
+      "medicationInn": "gabapentin",
+      "brandExamplesCanada": [
+        "pregabalin",
+        "duloxetine",
+        "amitriptyline",
+        "nortriptyline"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Ajustement rénal obligatoire pour gabapentine/prégabaline (Wave 2B) ; alerte dépression respiratoire avec opioïdes. Duloxétine utile en arthrose/lombalgie chronique. Amitriptyline/nortriptyline : prudence Beers chez les aînés (ACB = 3).",
+        "en": "Mandatory renal dosing for gabapentin/pregabalin (Wave 2B); respiratory depression alert with opioids. Duloxetine helps OA/chronic back pain. Amitriptyline/nortriptyline: Beers elderly caution (ACB = 3)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Ajustement rénal obligatoire pour gabapentine/prégabaline (Wave 2B) ; alerte dépression respiratoire avec opioïdes. Duloxétine utile en arthrose/lombalgie chronique. Amitriptyline/nortriptyline : prudence Beers chez les aînés (ACB = 3).",
+        "en": "Mandatory renal dosing for gabapentin/pregabalin (Wave 2B); respiratory depression alert with opioids. Duloxetine helps OA/chronic back pain. Amitriptyline/nortriptyline: Beers elderly caution (ACB = 3)."
+      },
+      "citationRef": "mcmaster-npc-opioid"
+    },
+    {
+      "id": "cp-opioids-high-alert",
+      "drugClass": {
+        "fr": "Opioïdes et relaxants musculaires (haut risque)",
+        "en": "Opioids & muscle relaxants (high alert)"
+      },
+      "medicationInn": "morphine",
+      "brandExamplesCanada": [
+        "hydromorphone",
+        "oxycodone",
+        "fentanyl",
+        "buprenorphine-transdermal"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Morphine à éviter si DFGe < 30 (M3G/M6G ; LASA critique avec hydromorphone ~5x !). Fentanyl transdermique CI chez naïf (>= 60 mg ÉMO/j) et danger mortel chaleur (911). Tramadol (Annexe I LRCDAS) : < 18 ans/allaitement CI, convulsions/sérotonine. Laxatif stimulant + osmotique dès jour 1 (sennosides/PEG 3350, PAS docusate !). Baclofène : neurotoxicité si DFGe < 30–60 et sevrage 911. Cyclobenzaprine : court terme seulement (Beers).",
+        "en": "Avoid morphine if eGFR < 30 (M3G/M6G; critical LASA vs hydromorphone ~5x!). Transdermal fentanyl CI opioid-naive (>= 60 mg MED/d) & heat fatality (911). Tramadol (CDSA Schedule I): avoid < 18 y/lactation, seizure/serotonin. Start stimulant + osmotic laxative day 1 (sennosides/PEG 3350, NOT docusate!). Baclofen: eGFR < 30–60 neurotoxicity & withdrawal 911. Cyclobenzaprine: short-term only (Beers)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Morphine à éviter si DFGe < 30 (M3G/M6G ; LASA critique avec hydromorphone ~5x !). Fentanyl transdermique CI chez naïf (>= 60 mg ÉMO/j) et danger mortel chaleur (911). Tramadol (Annexe I LRCDAS) : < 18 ans/allaitement CI, convulsions/sérotonine. Laxatif stimulant + osmotique dès jour 1 (sennosides/PEG 3350, PAS docusate !). Baclofène : neurotoxicité si DFGe < 30–60 et sevrage 911. Cyclobenzaprine : court terme seulement (Beers).",
+        "en": "Avoid morphine if eGFR < 30 (M3G/M6G; critical LASA vs hydromorphone ~5x!). Transdermal fentanyl CI opioid-naive (>= 60 mg MED/d) & heat fatality (911). Tramadol (CDSA Schedule I): avoid < 18 y/lactation, seizure/serotonin. Start stimulant + osmotic laxative day 1 (sennosides/PEG 3350, NOT docusate!). Baclofen: eGFR < 30–60 neurotoxicity & withdrawal 911. Cyclobenzaprine: short-term only (Beers)."
+      },
+      "citationRef": "hc-opioids-cdsa"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "cp-opioid-bzra-cyp3a4",
+      "category": "serotonergic-cns",
+      "direction": {
+        "fr": "Dépression respiratoire mortelle (BZRA, alcool, gabapentinoïdes, CYP3A4i)",
+        "en": "Fatal respiratory depression (BZRAs, alcohol, gabapentinoids, CYP3A4i)"
+      },
+      "interactingAgents": [
+        "fentanyl",
+        "oxycodone",
+        "clarithromycin",
+        "lorazepam",
+        "gabapentin"
+      ],
+      "mechanism": {
+        "fr": "Synergie SNC et blocage CYP3A4 augmentant les concentrations plasmatiques d’opioïdes.",
+        "en": "Synergistic CNS depression and CYP3A4 blockade elevating opioid exposure."
+      },
+      "clinicalManagement": {
+        "fr": "Éviter la co-prescription BZRA + opioïde ; fournir trousse naloxone (enseignement-naloxone, >= 14 ans) ; orienter vers 911 si détresse respiratoire.",
+        "en": "Avoid opioid + BZRA co-prescribing; dispense Take-Home Naloxone (enseignement-naloxone, >= 14 y); 911 for respiratory distress."
+      },
+      "citationRef": "hc-opioids-cdsa"
+    },
+    {
+      "id": "cp-tizanidine-cipro",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "CI ABSOLUE : tizanidine + ciprofloxacine / fluvoxamine (ASC x10–33)",
+        "en": "ABSOLUTE CI: tizanidine + ciprofloxacin / fluvoxamine (10–33x AUC)"
+      },
+      "interactingAgents": [
+        "tizanidine",
+        "ciprofloxacin",
+        "fluvoxamine"
+      ],
+      "mechanism": {
+        "fr": "Inhibition puissante CYP1A2 provoquant hypotension sévère/bradycardie/coma.",
+        "en": "Potent CYP1A2 inhibition causing severe hypotension/bradycardia/coma."
+      },
+      "clinicalManagement": {
+        "fr": "Ne jamais co-délivrer ; substituer antibiotique (ex. nitrofurantoïne si cystite PL 41) ; 911 si syncope.",
+        "en": "Never co-dispense; switch antibiotic (e.g., nitrofurantoin for UTI PL 41); 911 if syncope."
+      },
+      "citationRef": "mcmaster-npc-opioid"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "cp-opioid-taper",
+      "profile": {
+        "fr": "Décroissance opioïde chronique (doses >= 90 mg ÉMO/j ou effets indésirables)",
+        "en": "Chronic opioid taper (>= 90 mg MED/d or adverse effects)"
+      },
+      "initialDose": {
+        "fr": "Réduire de 5–10 % toutes les 2 à 4 semaines avec accord du patient",
+        "en": "Reduce by 5–10% every 2 to 4 weeks with shared agreement"
+      },
+      "stepAdjustment": {
+        "fr": "Pause temporaire si sevrage ou détresse psychologique ; jamais d’arrêt brutal involontaire (risque surdosage illicite/suicidalité !).",
+        "en": "Pause temporarily for withdrawal or distress; never force abrupt stop (illicit overdose/suicide risk!)."
+      },
+      "monitoringInterval": {
+        "fr": "Suivi PEG-3, sommeil, humeur/risque suicidaire et constipation q2–4 sem.",
+        "en": "Track PEG-3, sleep, mood/suicidality, and bowel function q2–4 wk."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Suspicion TDO -> orienter équipe TAO/buprenorphine-naloxone ; détresse -> 911 / 988 / 1-866-APPELLE.",
+        "en": "Suspected OUD -> refer OAT/buprenorphine-naloxone team; crisis -> 911 / 988 / 1-866-APPELLE."
+      },
+      "citationRef": "mcmaster-npc-opioid"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "cp-safety-monitoring",
+      "phase": {
+        "fr": "Suivi opioïde, AINS et fonction rénale",
+        "en": "Opioid, NSAID & renal safety monitoring"
+      },
+      "parameters": {
+        "fr": "PEG-3, ÉMO/j, revue DSQ, PA, creatinine/dfge, risque chutes, constipation, idéation suicidaire, trousse naloxone non expirée.",
+        "en": "PEG-3, daily MED, DSQ review, BP, creatinine/eGFR, falls, bowel habit, suicidality, non-expired naloxone kit."
+      },
+      "interval": {
+        "fr": "2–4 sem post-ajustement, puis q3 mois si opioïde stable.",
+        "en": "2–4 wk post-adjustment, then q3 mo if stable opioid."
+      },
+      "actionThresholds": {
+        "fr": "Surdosage/sédation profonde -> 911 + naloxone ; hausse SCr > 30 % ou ulcère GI -> référence MD/911.",
+        "en": "Overdose/deep sedation -> 911 + naloxone; SCr > 30% rise or GI bleed -> MD/911."
+      },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "cp-elderly-ckd",
+      "population": {
+        "fr": "Aînés fragiles et IRC (DFGe < 60 mL/min/1,73 m²)",
+        "en": "Frail older adults & CKD (eGFR < 60 mL/min/1.73 m²)"
+      },
+      "recommendations": {
+        "fr": "Éviter morphine et baclofène si DFGe < 30 ; préférer diclofénac topique, acétaminophène ajusté, et faibles doses hydromorphone si opioïde requis. Éviter cyclobenzaprine et TCAs (Beers).",
+        "en": "Avoid morphine and baclofen if eGFR < 30; favor topical diclofenac, reduced-max acetaminophen, and low-dose hydromorphone if opioid required. Avoid cyclobenzaprine and TCAs (Beers)."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Dépister constipation, rétention urinaire, délirium et chutes. Ne jamais amorcer d’opioïde de novo.",
+        "en": "Screen constipation, retention, delirium, and falls. Never start opioids de novo."
+      },
+      "citationRef": "cwc-pain"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "cp-naloxone-multimodal",
+      "topic": {
+        "fr": "Approche multimodale, disposition sécuritaire et naloxone",
+        "en": "Multimodal care, safe disposal & naloxone"
+      },
+      "guidance": {
+        "fr": "Physiothérapie, exercice adapté, gestion du poids (arthrose) et TCC. Plier timbres fentanyl usagés côté adhésif et rapporter à la pharmacie. Offrir naloxone gratuite (>= 14 ans) ; urgence 911 / crise 988 / 1-866-APPELLE / Info-Social 811 (option 2).",
+        "en": "Physio, adapted exercise, weight support (OA), and CBT. Fold used fentanyl patches sticky-sides together & return to pharmacy. Offer free naloxone (>= 14 y); emergency 911 / crisis 988 / 1-866-APPELLE / Info-Social 811 (option 2)."
+      },
+      "citationRef": "hc-opioids-cdsa"
+    }
+  ]
+}

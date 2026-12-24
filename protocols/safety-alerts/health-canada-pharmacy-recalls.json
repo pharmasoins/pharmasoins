@@ -2,8 +2,8 @@
   "schemaVersion": "pharmasoins-safety-alerts-v1",
   "id": "health-canada-pharmacy-recalls",
   "jurisdiction": "CA",
-  "effectiveDate": "2026-12-14",
-  "retrievedAt": "2026-12-14",
+  "effectiveDate": "2026-12-22",
+  "retrievedAt": "2026-12-22",
   "verificationStatus": "community-proposed",
   "title": {
     "fr": "Rappels et avis de sécurité pharmacie — Santé Canada (Données ouvertes OGL-Canada v2.0)",
@@ -27,9 +27,51 @@
     "humanVerification": "unverified",
     "sourceId": "health-canada-recalls-opendata",
     "sourceUrl": "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/SCRSAMDonneesOuvertes.json",
-    "lastReviewedAt": "2026-12-14"
+    "lastReviewedAt": "2026-12-22"
   },
   "alerts": [
+    {
+      "id": "hc-83135",
+      "nid": "83135",
+      "publishedAt": "2026-12-18",
+      "status": "active",
+      "category": "drug",
+      "rawCategory": "Médicaments",
+      "recallClass": "Type I",
+      "title": "Les gouttes oculaires lubrifiantes TheraTears font l’objet d’un rappel en raison d’un risque d’infection",
+      "product": "Gouttes oculaires lubrifiantes TheraTears (15 et 30 mL), DIN 02248854",
+      "issue": "Contamination",
+      "actionSummary": "N’utilisez pas le produit visé par le rappel. Retournez-le à votre pharmacie locale pour qu’il soit éliminé de façon appropriée.Consultez un professionnel de la santé si vous avez utilisé ce produit et présentez des signes d’infection, comme une douleur oculaire, un écoulement, de la fièvre ou une douleur ou une sensation de pression au visage, ou si vous avez d’autres préoccupations concernant votre santé.Communiquez avec Medtech Products Inc. au [voir avis officiel Santé Canada] ou par courriel à [voir avis officiel Santé Canada] si vous avez des questions concernant ce rappel.Signalez à Santé Canada tout effet secondaire ou toute plainte concernant un produit de santé.",
+      "organization": "Substances contrôlées et du cannabis",
+      "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/gouttes-oculaires-lubrifiantes-theratears-font-objet-rappel-en-raison-risque-infection",
+      "matchedInns": [],
+      "dins": [
+        "02248854"
+      ],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 7
+    },
+    {
+      "id": "hc-83112",
+      "nid": "83112",
+      "publishedAt": "2026-12-16",
+      "status": "active",
+      "category": "natural-health-product",
+      "rawCategory": "Produits de santé naturels",
+      "recallClass": "Type III",
+      "title": "TruMe BCAA + Complexe d'Électrolytes Naturels: hors spécification (ingrédients)",
+      "product": "BCAA + Complexe d'Électrolytes Naturels",
+      "issue": "Qualité du produit",
+      "actionSummary": "Vérifiez si votre produit est touché.Consultez votre fournisseur de soins de santé avant de cesser d’utiliser le ou les produits touchés, ou pour toute préoccupation quant à votre santé.Communiquez avec l’entreprise effectuant le rappel si vous avez des questions sur le rappel.Signalez tout effet secondaire lié à un produit de santé à Santé Canada.Signalez toute autre plainte relative à l’innocuité d’un produit de santé à Santé Canada.",
+      "organization": "Médicaments et produits de santé",
+      "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/trume-bcaa-complexe-electrolytes-naturels-hors-specification-ingredients",
+      "matchedInns": [
+        "complexe"
+      ],
+      "dins": [],
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 7
+    },
     {
       "id": "hc-83041",
       "nid": "83041",
@@ -46,7 +88,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/soulagement-extra-fort-douleurs-musculaires-et-dorsales-avec-aas-hors-specification",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -65,7 +107,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/teva-5-asa-comprimes-400-mg-hors-specifications-dissolution",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -84,7 +126,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/jamp-senna-lot-affecte-pourrait-contenir-matieres-etrangeres-base-silice",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -103,7 +145,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/collagene-pur-source-marine-citron-lime-lots-affectes-pourraient-contenir-matieres",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -124,7 +166,7 @@
         "nicotine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -143,7 +185,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/poudre-cristalline-benzocaine-usp-poudre-cristalline-hydroquinone-usp-et-solution",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -164,7 +206,7 @@
         "semaglutide"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -183,7 +225,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/divers-produits-sante-naturels-clef-champs-inc-hors-specifications-contamination",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -202,7 +244,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/tavneos-avacopan-plan-canadien-transition-pour-patients-et-retrait-du-marche",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -221,7 +263,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/medicaments-non-autorises-y-compris-medicaments-ordonnance-et-peptides-injectables",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -242,7 +284,7 @@
         "dextrose"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -261,7 +303,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/peglyte-powder-lots-affectes-pourraient-contenir-matieres-etrangeres",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -282,7 +324,7 @@
         "candesartan"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -301,7 +343,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/secaris-gel-nasal-lot-affecte-pourrait-contenir-matieres-etrangeres",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -322,7 +364,7 @@
         "sous"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -343,7 +385,7 @@
         "diphenhydramine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -362,7 +404,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/sante-canada-met-en-garde-contre-peptides-injectables-contamines-et-medicaments-non",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -381,7 +423,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/solution-anticoagulante-citrate-sodium-usp-4-g100-ml-et-risque-fuites-presente",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -400,7 +442,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/cyclophosphamide-pour-injection-usp-presence-particules",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -419,7 +461,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/equate-ultra-strength-antacid-comprime-croquer-pourraient-contenir-matieres-etrangeres",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -440,7 +482,7 @@
         "misoprostol"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -459,7 +501,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/dantrium-intraveineux-dantrolene-sodique-pour-injection-presence-particules",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -478,7 +520,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pierrafeu-supplements-multivitamines-et-mineraux-rappel-chez-grossistes-erreur",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -497,7 +539,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/claritin-allergy-10-mg-comprime-rappel-vente-en-gros-erreur-distribution",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -516,7 +558,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/aleve-200-mg-caplets-rappel-vente-en-gros-erreur-distribution",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -537,7 +579,7 @@
         "carvedilol"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -558,7 +600,7 @@
         "carvedilol"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -577,7 +619,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pms-fampridine-10-mg-comprime-lot-affecte-pourrait-contenir-particules-matiere",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -598,7 +640,7 @@
         "carvedilol"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -619,7 +661,7 @@
         "diphenhydramine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -640,7 +682,7 @@
         "insulin"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -659,7 +701,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/certaines-unites-sarclisa-peuvent-avoir-ete-exposees-au-gel-durant-leur-transport",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -680,7 +722,7 @@
         "semaglutide"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -699,7 +741,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/imaavy-lots-touches-peuvent-contenir-particules-verre",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -718,7 +760,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/platinum-naturals-easymulti-stress-hommes-lots-touches-sont-etiquetes-avec-quantite",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -737,7 +779,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/gelules-organikar-site-etranger-absent-licence-exploitation",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -756,7 +798,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/tzield-teplizumab-et-risque-reactivation-virale",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -777,7 +819,7 @@
         "acetaminophen"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -796,7 +838,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/jamp-temozolomide-hors-specifications-dosage",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -817,7 +859,7 @@
         "semaglutide"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -838,7 +880,7 @@
         "semaglutide"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -859,7 +901,7 @@
         "sildenafil"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -878,7 +920,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/importation-du-produit-bonky-injection-calcitriol-1-mcgml-autorise-en-coree-du-sud-en",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -897,7 +939,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/cisatracurium-besylate-injection-usp-multidose-teneur-du-produit-degradation-0",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -916,7 +958,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/medicaments-non-homologues-saisis-chez-rabais-4saisons-inc-montreal-quebec-pourraient",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -935,7 +977,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/lactated-ringer-s-injection-usp-presence-particules",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -957,7 +999,7 @@
         "sertraline"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -976,7 +1018,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/produits-injectables-non-homologues-vendus-en-ligne-et-saisis-au-dyosa-beauty-wellness",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -997,7 +1039,7 @@
         "irbesartan"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1018,7 +1060,7 @@
         "semaglutide"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1037,7 +1079,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/teva-ectosone-01-cream-affected-lot-may-be-missing-lot-number-and-expiry-date",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1056,7 +1098,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/lot-produits-intensite-probiotique-marque-new-roots-herbal-fait-objet-rappel-en-raison",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1077,7 +1119,7 @@
         "methotrexate"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1096,7 +1138,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pharmasave-regular-strength-dairy-digestive-supplement-lactase-enzyme-numero-produit",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1117,7 +1159,7 @@
         "misoprostol"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1136,7 +1178,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/oxygen-100-bouteilles-gaz-contenant-oxygene-qualite-industrielle",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1155,7 +1197,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/harmonic-arts-teinture-basilic-sacre-hors-specifications-compte-microbien-aerobie-total",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1174,7 +1216,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/attitude-nettoyant-salle-bain-desinfectant-date-expiration-pourrait-etre-manquante-dans",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1195,7 +1237,7 @@
         "nicotine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1214,7 +1256,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/bd-chlorapreptm-clear-sterilite-du-produit",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1233,7 +1275,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/oribe-serene-shampooing-densifiant-pour-cuir-chevelu-contamines-bacterienne",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1254,7 +1296,7 @@
         "tiotropium"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1273,7 +1315,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/deux-lots-omnitrope-hormone-croissance-humaine-injectable-ont-fait-objet-rappel-en",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1292,7 +1334,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/tavneos-avacopan-et-examen-sante-canada-preoccupations-relatives-integrite-donnees",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1313,7 +1355,7 @@
         "chlorthalidone"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1332,7 +1374,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/fludeoxyglucose-18f-injection-flacon-fissure",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1351,7 +1393,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/chlorhydrate-remifentanil-pour-injection-hors-specifications-dosage-et-impuretes",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1370,7 +1412,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/spiriva-capsules-hors-specification-uniformite-dose-administree",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1389,7 +1431,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/importation-ifosfamide-pour-injection-autorise-en-chine-en-raison-penurie-actuelle-ifex",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1408,7 +1450,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/lancora-comprimes-comprimes-casses-ou-partiellement-contenus-dans-plaquette",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1429,7 +1471,7 @@
         "nicotine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1450,7 +1492,7 @@
         "fluconazole"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1471,7 +1513,7 @@
         "dextrose"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1490,7 +1532,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/rappel-produit-chloraprep-bd-canada-problemes-sterilite",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1509,7 +1551,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/hizentra-aspect-non-conforme-specifications-pour-lot-concerne",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1528,7 +1570,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/kirkland-signature-femme-50-multivitamine-pourraient-contenir-matiere-etrangere",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1549,7 +1591,7 @@
         "erythromycin"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1568,7 +1610,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/personnelle-supravite-formule-energisante-rupture-ampoules-peut-generer-fragments-verre",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1589,7 +1631,7 @@
         "melatonin"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1608,7 +1650,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/produits-non-homologues-peuvent-presenter-graves-risques-pour-sante-du-21-mars-2023-au",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1627,7 +1669,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/chargeurs-protoxyde-azote-vendu-pour-inhalation-sans-autorisation-mise-sur-marche-din",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1646,7 +1688,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/ghk-cu-bpc-157-poudre-ingredients-pharmaceutiques-actifs-non-autorises",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1665,7 +1707,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/faites-preuve-prudence-lorsque-vous-achetez-produits-sante-en-ligne",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1684,7 +1726,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pms-busulfan-6mgml-impurete-pourrait-etre-hors-specification",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1703,7 +1745,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/eau-purifie-sterile-presence-matiere-particulaire-dans-lot-affecte",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1722,7 +1764,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/alecensaro-alectinib-et-risque-hypertriglyceridemie-grave",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1741,7 +1783,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/suvexx-teneur-est-hors-specifications-dans-lot-concerne",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1760,7 +1802,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/max-slim-alpha-gpc-citicoline-lot-affecte-contient-ingredient-non-declare-cafeine",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1779,7 +1821,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/chargeurs-oxyde-nitreux-vendu-pour-inhalation-sans-autorisation-mise-sur-marche-din-6",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1798,7 +1840,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/chargeurs-oxyde-nitreux-vendu-pour-inhalation-sans-autorisation-mise-sur-marche-din-5",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1817,7 +1859,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/apo-fluoxetine-impuretes-sont-hors-specifications-et-hors-tendance",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1836,7 +1878,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/reflechissez-y-deux-fois-avant-injecter-peptides-achetes-en-ligne-produits-non",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1855,7 +1897,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/rappel-produits-aved-absence-autorisation-mise-en-marche",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1874,7 +1916,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/health-first-vitamin-e-capsule-ingredient-actif-non-declare",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1893,7 +1935,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/jamieson-laboratories-products-recall-scelles-securite-defectueux",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1914,7 +1956,7 @@
         "canagliflozin"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1933,7 +1975,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/luxa-capsule-produit-etranger-ete-trouvee-dans-lot-affecte",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1952,7 +1994,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/moxifloxacin-assay-out-trend",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1971,7 +2013,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/hizentra-aspect-est-non-conforme-specifications-du-lot-concerne",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -1990,7 +2032,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/produits-sante-non-homologues-et-contrefaits-saisis-chez-thumbs-4-shiatsu-mississauga",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2009,7 +2051,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/chargeurs-oxyde-nitreux-vendu-pour-inhalation-sans-autorisation-mise-sur-marche-din-4",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2028,7 +2070,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/disinfectant-spray-wipe-cleaner-lots-concernes-contiennent-solution-dont-concentration",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2047,7 +2089,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/chargeurs-oxyde-nitreux-vendu-pour-inhalation-sans-autorisation-mise-sur-marche-din-3",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2068,7 +2110,7 @@
         "venlafaxine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2087,7 +2129,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/ketorolac-poids-est-hors-specifications-dans-lot-concerne",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2106,7 +2148,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/informations-importantes-sur-securite-ixchiq-vaccin-vivant-attenue-contre-chikungunya",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2125,7 +2167,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/apo-brimonidine-timop-poids-est-hors-specifications-dans-lot-concerne",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2144,7 +2186,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/importation-du-produit-autorise-etats-unis-vasopressine-injectable-usp-20-unitesml-pour",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2163,7 +2205,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/importation-du-lentocilin-s-1200-1-200-000-ui-4-ml-autorise-au-portugal-en-raison",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2182,7 +2224,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/champignons-et-adaptogenes-affected-lot-contains-concentrations-certain-ingredients",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2201,7 +2243,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/teva-indomethacin-hors-specifications",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2220,7 +2262,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/cefazoline-pour-injection-fioles-contenant-volume-inferieur",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2241,7 +2283,7 @@
         "candesartan"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2260,7 +2302,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/seasonique-seasonale-lots-concernes-pourraient-ne-pas-contenir-quantite-correcte",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2282,7 +2324,7 @@
         "02296659",
         "02346176"
       ],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2303,7 +2345,7 @@
         "candesartan"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2322,7 +2364,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/cefazolin-injection-lots-concernes-sont-conditionnes-avec-code-barres-lineaire",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2343,7 +2385,7 @@
         "amlodipine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2366,7 +2408,7 @@
       "dins": [
         "02371715"
       ],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2387,7 +2429,7 @@
         "glucagon"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2406,7 +2448,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/bioptimizers-magnesium-breakthrough-capsules-residus-sur-capsules",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2425,7 +2467,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/octreotide-pour-suspension-injectable-bonnes-pratiques-fabrication-concernes",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2446,7 +2488,7 @@
       "dins": [
         "02503751"
       ],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2465,7 +2507,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/locametz-poudre-pour-solution-trousse-hors-specifications-impurete-inconnue",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2487,7 +2529,7 @@
         "tadalafil"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2508,7 +2550,7 @@
         "salicylic acid"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2527,7 +2569,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/produits-sante-non-homologues-vendus-en-ligne-et-saisis-chez-rize-fitness-peuvent",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2548,7 +2590,7 @@
         "erythromycin"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2567,7 +2609,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/teva-topilene-pommade-005-dosage-pourrait-etre-hors-specifications-dans-lot-concerne",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2586,7 +2628,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/viazen-immunitaire-teneur-selenium-est-hors-specification-dans-lot-affecte",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2605,7 +2647,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/apo-travoprost-timop-pq-ne-comporte-pas-justification-documentee-resultats-obtenus",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2624,7 +2666,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/renseignements-importants-en-matiere-innocuite-concernant-yescarta-axicabtagene",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2643,7 +2685,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/chargeurs-oxyde-nitreux-vendu-pour-inhalation-sans-autorisation-mise-sur-marche-din-2",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2662,7 +2704,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/elimination-mucosites-extra-fort-pourraient-avoir-ete-exposes-temperatures-en-dehors",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2684,7 +2726,7 @@
         "tadalafil"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2703,7 +2745,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pms-zolpidem-odt-comprimes-manquant-dans-certaines-plaquettes",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2724,7 +2766,7 @@
         "erythromycin"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2743,7 +2785,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/chargeurs-oxyde-nitreux-vendu-pour-inhalation-sans-autorisation-mise-sur-marche-din-1",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2762,7 +2804,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/maplelife-magnesium-bisglycinate-200mg-ingredient-non-declare-oxyde-magnesium",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2783,7 +2825,7 @@
         "ibuprofen"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2802,7 +2844,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pms-quetiapine-hors-specifications",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2821,7 +2863,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/sante-canada-met-en-garde-consommateurs-contre-inhalation-recreative-oxyde-nitreux",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2840,7 +2882,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/jamp-risperidone-025mg-hors-specifications-stabilite",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2859,7 +2901,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/oraverse-distribution-grossistes-qui-ne-detiennent-pas-licence-etablissement-pour-vente",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2878,7 +2920,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/produits-septodont-cartouches-en-verre-fissurees",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2897,7 +2939,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/life-brand-magnesium-bisglycinate-200mg-ingredient-non-declare-oxyde-magnesium",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2916,7 +2958,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/chargeurs-oxyde-nitreux-vendu-pour-inhalation-sans-autorisation-mise-sur-marche-din-0",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2935,7 +2977,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/folltropin-v-lots-affectes-pourrait-contenir-particules",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2956,7 +2998,7 @@
         "test"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2975,7 +3017,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/medicaments-non-homologues-saisis-chez-ezra-healing-kelowna-en-colombie-britannique",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -2994,7 +3036,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/produits-proactiv-proactiv-bpo-concentration-benzene-hors-limites-autorisees",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3013,7 +3055,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/chargeurs-oxyde-nitreux-vendu-pour-inhalation-sans-autorisation-mise-sur-marche-din",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3032,7 +3074,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/ozempic-solution-cartouches-en-verre-fissurees",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3053,7 +3095,7 @@
         "insulin"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3074,7 +3116,7 @@
         "sertraline"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3093,7 +3135,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/itovebi-inavolisib-et-risque-acidocetose-potentiellement-mortelle",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3114,7 +3156,7 @@
         "lisinopril"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3133,7 +3175,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/importation-fludarabine-phosphate-pour-injection-usp-autorisee-etats-unis-en-raison",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3152,7 +3194,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/ahcc-etiquette-incorrecte",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3173,7 +3215,7 @@
         "amlodipine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3192,7 +3234,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/no7-restore-renew-visage-et-cou-creme-jour-multi-actions-spf-30-aucune-autorisation",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3213,7 +3255,7 @@
         "acetaminophen"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3232,7 +3274,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/mag-trio-capsules-npn-incorrect-et-peut-contenir-niveaux-magnesium-en-dehors",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3251,7 +3293,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/jamp-senna-86-mg-comprime-hors-specifications-nombre-total-levures-et-moisissures",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3270,7 +3312,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/nazalactin-liquide-aucune-autorisation-mise-sur-marche-npn-incorrect-lacunes-dans",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3289,7 +3331,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/rappel-produits-sunforce-health-organics-lacunes-dans-bonnes-pratiques-fabrication",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3308,7 +3350,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/produit-antisolaire-mineral-kids-babyganics-spf-50-totally-tropical-formules-bille-et",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3327,7 +3369,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/produit-antisolaire-mineral-kids-babyganics-spf-50-totally-tropical-formules-bille-et-0",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3346,7 +3388,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/rappel-produits-skycare-compounding-laboratories-aucune-autorisation-mise-sur-marche",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3365,7 +3407,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pms-busulfan-6-mgml-hors-specification-impurete",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3386,7 +3428,7 @@
         "sumatriptan"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3405,7 +3447,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/renseignements-importants-en-matiere-innocuite-concernant-crysvita-burosumab-et-risque",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3424,7 +3466,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/super-probiotics-lot-concerne-contient-souches-probiotiques-non-declarees-du-zinc-et-du",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3443,7 +3485,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/ultra-albumin-gold-ajout-ingredient-medicinal-albumine-n-est-pas-conforme-son",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3462,7 +3504,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/draximage-sodium-iodide-i131-solution-usp-diagnostic-pourrait-contenir-monographie",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3481,7 +3523,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/super-germiphene-oro-clense-ne-comporte-pas-numero-lot-ni-date-expiration",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3500,7 +3542,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/risque-reaction-anaphylactique-associe-acetate-glatiramere-utilise-pour-traiter",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3519,7 +3561,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/renseignements-importants-en-matiere-innocuite-concernant-copaxone-acetate-glatiramere",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3540,7 +3582,7 @@
         "nicotine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3561,7 +3603,7 @@
         "nicotine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3580,7 +3622,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/wellness-london-drugs-gel-hydroalcoolique-lacunes-dans-bonnes-pratiques-fabrication",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3601,7 +3643,7 @@
         "bisoprolol"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3620,7 +3662,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/saisie-faux-cialis-et-viagra-contrefaits-dans-magasins-toronto-pickering-et-brantford",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3639,7 +3681,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/yf-vax-poudre-pour-solution-flacons-fissures",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3658,7 +3700,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/vagifemr-10-hors-specification",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3677,7 +3719,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/saisie-medicaments-base-peptides-injectables-non-homologues-vendus-canada-peptide-car",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3696,7 +3738,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/comprimes-fucidine-resultat-hors-norme",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3718,7 +3760,7 @@
         "epinephrine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3739,7 +3781,7 @@
         "lisdexamfetamine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3758,7 +3800,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/mylan-cinacalcet-lots-affectes-excedent-limite-provisoire-apport-acceptable-en-n",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3777,7 +3819,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/taro-doxorubicin-liposomal-lot-affecte-peut-contenir-particules",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3798,7 +3840,7 @@
         "sous"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3817,7 +3859,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/produits-non-homologues-pour-ameliorer-performance-sexuelle-peuvent-presenter-graves",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3836,7 +3878,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/supplements-entrainement-non-autorises-presentent-graves-risques-pour-sante",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3855,7 +3897,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/produit-sante-non-homologue-natrol-dhea-mood-stress-vendu-retail-revolt-presenterait",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3879,7 +3921,7 @@
         "prolongee"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3902,7 +3944,7 @@
       "dins": [
         "02476460"
       ],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3923,7 +3965,7 @@
         "methylphenidate"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3942,7 +3984,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/riva-fluoxetine-10-mg-capsule-peut-depasser-limite-apport-acceptable-provisoire-pour-n",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3963,7 +4005,7 @@
         "tadalafil"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -3982,7 +4024,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/virility-men-yi-li-xiao-capsule-contient-medicament-sur-ordonnance-non-declare-et-pose",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4001,7 +4043,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pro-fluoxetine-10-mg-capsule-peut-depasser-limite-apport-acceptable-provisoire-pour-n",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4020,7 +4062,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/dr-nutrition-360-magnesium-200-mg-capsule-ingredient-non-medicinal-incorrect-gelatine",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4039,7 +4081,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pms-fluoxetine-10-mg-capsule-peut-depasser-limite-apport-acceptable-provisoire-pour-n",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4058,7 +4100,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/achetez-vous-vos-produits-sante-sur-internet-informez-vous-sur-risques-0",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4077,7 +4119,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/gamunex-solution-peut-provoquer-reaction-type-allergiquehypersensibilite",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4096,7 +4138,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/teva-piroxicam-10-mg-capsule-hors-specifications-dissolution",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4117,7 +4159,7 @@
         "ondansetron"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4136,7 +4178,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/juhong-tanke-jiangao-liquide-ingredient-medicinal-manquant-glycyrrhiza-uralensis-sur",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4155,7 +4197,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/weiteling-comprime-ingredient-medical-manquant-bletilla-striata-et-date-peremption",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4176,7 +4218,7 @@
         "ondansetron"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4197,7 +4239,7 @@
         "test"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4216,7 +4258,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/soframycine-nasale-pulverisation-hors-specifications-ph-chlorure-benzalkonium",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4235,7 +4277,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/jamp-hydralazine-comprime-lot-affecte-peut-contenir-comprimes-jamp-hydralazine-10-mg",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4256,7 +4298,7 @@
         "ethinyl estradiol"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4279,7 +4321,7 @@
       "dins": [
         "02346176"
       ],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4298,7 +4340,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/injectable-chlorure-sodium-09-usp-fuite-sacs-solution",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4319,7 +4361,7 @@
         "salicylic acid"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4338,7 +4380,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/seasonale-comprime-emballe-avec-comprimes-placebo-supplementaires",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4362,7 +4404,7 @@
       "dins": [
         "02296659"
       ],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4381,7 +4423,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/sanis-moxifloxacine-solution-probleme-sterilite",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4400,7 +4442,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/jamp-risperidone-pourrait-contenir-particules-matiere-etrangere",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4422,7 +4464,7 @@
         "methocarbamol"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4444,7 +4486,7 @@
         "perindopril"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4466,7 +4508,7 @@
         "perindopril"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4488,7 +4530,7 @@
         "gliclazide"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4509,7 +4551,7 @@
         "sildenafil"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4528,7 +4570,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/alleviate-relief-stick-contiennent-ingredients-non-declares-et-mentions-risque",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4549,7 +4591,7 @@
         "sildenafil"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4568,7 +4610,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/desipramine-hors-specifications",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4589,7 +4631,7 @@
         "sitagliptin"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4610,7 +4652,7 @@
         "pregabalin"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4631,7 +4673,7 @@
         "pregabalin"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4655,7 +4697,7 @@
       "dins": [
         "02346176"
       ],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4674,7 +4716,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/sylvant-400mg-lot-touche-est-etiquete-avec-date-peremption-incorrecte-sur-flacon-et",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4693,7 +4735,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/seasonique-lot-touche-peut-ne-pas-contenir-bonne-quantite-comprimes",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4712,7 +4754,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/lidodan-endotracheal-vaporisateur-non-aerosol-vaporisateur-pourrait-presenter-fuite",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4731,7 +4773,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/adorable-wampole-probiomax-protection-antibio-enfants-compte-bacterien-total-pourrait",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4750,7 +4792,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/laboratoire-suisse-probiotique-support-antibio-enfants-compte-bacterien-total-est-hors",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4772,7 +4814,7 @@
         "lidocaine"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4791,7 +4833,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/riva-fluoxetine-lots-affectes-excedent-limite-provisoire-apport-acceptable-en-n-nitroso",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4810,7 +4852,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pro-fluoxetine-lots-affectes-excedent-limite-provisoire-apport-acceptable-en-n-nitroso",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4829,7 +4871,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/pms-fluoxetine-lots-affectes-excedent-limite-provisoire-apport-acceptable-en-n-nitroso",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4848,7 +4890,7 @@
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/salofalk-500mg-possible-taches-noires-sur-comprimes-lots-affectes-du-oxydation",
       "matchedInns": [],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4870,7 +4912,7 @@
         "montelukast"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4891,7 +4933,7 @@
         "salicylic acid"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4912,7 +4954,7 @@
         "valproic acid"
       ],
       "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     },
     {
@@ -4935,49 +4977,7 @@
       "dins": [
         "02532441"
       ],
-      "retrievedAt": "2026-12-14",
-      "ttlDays": 7
-    },
-    {
-      "id": "hc-77284",
-      "nid": "77284",
-      "publishedAt": "2025-04-16",
-      "status": "active",
-      "category": "drug",
-      "rawCategory": "Médicaments",
-      "recallClass": "Unknown",
-      "title": "Saisie de faux Cialis au South China Herbs Market Inc., à Toronto",
-      "product": "Cialis de contrefaçon, comprimés de tadalafil (20 mg)",
-      "issue": "Sécurité des produits - Produits non homologués",
-      "actionSummary": "Cessez immédiatement d'utiliser ce produit et éliminez-le de façon sécuritaire.Consultez un professionnel de la santé (médecin, infirmière ou pharmacien) si vous avez utilisé ce produit et que vous vous inquiétez pour votre santé.Achetez vos médicaments sur ordonnance uniquement dans des pharmacies autorisées. Si vous avez des questions sur la légitimité d'une pharmacie, communiquez avec l'organisme de réglementation de la pharmacie de votre province ou de votre territoire. Lisez des renseignements sur l'achat en toute sécurité de produits d'amélioration sexuelle, y compris les signes qui permettent de détecter les contrefaçons.Signalez tout effet secondaire ou toute plainte relativement à un produit de santé à Santé Canada.",
-      "organization": "Direction générale des communications et des affaires publiques",
-      "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/saisie-faux-cialis-au-south-china-herbs-market-inc-toronto",
-      "matchedInns": [
-        "tadalafil"
-      ],
-      "dins": [],
-      "retrievedAt": "2026-12-14",
-      "ttlDays": 7
-    },
-    {
-      "id": "hc-77279",
-      "nid": "77279",
-      "publishedAt": "2025-04-15",
-      "status": "active",
-      "category": "drug",
-      "rawCategory": "Médicaments",
-      "recallClass": "Type III",
-      "title": "Riva ACÉTAMINOPHÈNE 500mg : Le lot touché peut contenir des comprimés d'ACÉTAMINOPHÈNE de 325 mg",
-      "product": "Riva ACÉTAMINOPHÈNE 500mg",
-      "issue": "Qualité du produit",
-      "actionSummary": "Vérifiez si votre produit est touché. Consultez votre fournisseur de soins de santé avant de cesser d’utiliser le ou les produits touchés, ou pour toute préoccupation quant à votre santé. Communiquez avec l’entreprise effectuant le rappel si vous avez des questions sur le rappel. Signalez tout effet secondaire lié à un produit de santé à Santé Canada. Signalez toute autre plainte relative à l’innocuité d’un produit de santé à Santé Canada.",
-      "organization": "Médicaments et produits de santé",
-      "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/riva-acetaminophene-500mg-lot-touche-peut-contenir-comprimes-acetaminophene-325-mg",
-      "matchedInns": [
-        "acetaminophen"
-      ],
-      "dins": [],
-      "retrievedAt": "2026-12-14",
+      "retrievedAt": "2026-12-22",
       "ttlDays": 7
     }
   ]

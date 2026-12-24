@@ -1,0 +1,489 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "maladie-coronarienne-sca",
+  "title": {
+    "fr": "Ligne directrice clinique — Maladie coronarienne, post-SCA et angine stable",
+    "en": "Clinical Practice Guideline — Coronary Artery Disease, Post-ACS, and Stable Angina"
+  },
+  "conditionName": {
+    "fr": "Syndrome coronarien aigu (post-ICP/médical), coronaropathie stable et angine",
+    "en": "Acute coronary syndrome (post-PCI/medical), chronic CAD, and stable angina"
+  },
+  "clinicalDomains": [
+    "cardiologie",
+    "maladies-chroniques",
+    "geriatrie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-dyslipidemie",
+    "chronic-hypertension-arterielle",
+    "chronic-diabete-type-2",
+    "chronic-anticoagulotherapie",
+    "chronic-insuffisance-cardiaque",
+    "pl41-cessation-tabagique",
+    "pl41-prophylaxie-cytoprotectrice-ains"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-22",
+  "summary": {
+    "fr": "Synthèse bilingue originale pour la pharmacie communautaire : DAPT CCS/CAIC 2023 (12 mois SCA, 6 mois ICP élective, triple-à-double AUGUSTUS), plafond AAS <= 100 mg/j sous ticagrélor, pantoprazole vs oméprazole sous clopidogrel, nitroglycérine SL règle des 5 min (911) et CI PDE5i (24/48 h), échelle lipidique C-LDL < 1,8 mmol/L, colchicine 0,5 mg vs 0,6 mg et panneau Post-SCA.",
+    "en": "Original bilingual synthesis: CCS/CAIC 2023 DAPT (12 mo ACS, 6 mo elective PCI, AUGUSTUS triple-to-dual), ticagrelor ASA <= 100 mg/d cap, pantoprazole vs omeprazole with clopidogrel, SL nitroglycerin 5-min 911 rule and 24/48 h PDE5i CI, CCS 2021 LDL-C < 1.8 mmol/L ladder, colchicine 0.5 vs 0.6 mg trap, and Post-ACS Panel."
+  },
+  "keywords": [
+    "maladie coronarienne",
+    "sca",
+    "acs",
+    "angine",
+    "angina",
+    "dapt",
+    "ticagrelor",
+    "prasugrel",
+    "clopidogrel",
+    "augustus",
+    "plato",
+    "triton-timi 38",
+    "nitroglycerine",
+    "nitroglycerin",
+    "pantoprazole",
+    "colchicine",
+    "colcot",
+    "lodoco2",
+    "ldl-c",
+    "apob",
+    "icosapent ethyl",
+    "pcsk9"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Composer le 911 IMMÉDIATEMENT en cas de douleur/oppression thoracique nouvelle, aggravée ou au repos, irradiation mâchoire/bras/dos, sueurs froides, nausées, dyspnée, syncope, ou douleur non soulagée 5 minutes après la 1re dose de nitroglycérine SL (ne jamais conduire soi-même).",
+      "en": "Call 911 IMMEDIATELY for new/worsening/rest chest pressure, jaw/arm/back radiation, diaphoresis, nausea, dyspnea, syncope, or pain persisting 5 minutes after the 1st SL nitroglycerin dose (never self-drive)."
+    },
+    "infoSanteGuidance": {
+      "fr": "Pour un symptôme stable sans douleur thoracique active ni signe de SCA, orienter vers Info-Santé 811 hors des heures d’ouverture.",
+      "en": "For stable non-urgent questions without active chest pain or ACS warning signs, direct patients to Info-Santé 811 after hours."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from primary peer-reviewed metadata (CCS 2021 Dyslipidemia, PLATO, TRITON-TIMI 38, AUGUSTUS, COLCOT, LoDoCo2, REDUCE-IT, FOURIER, ODYSSEY OUTCOMES), Health Canada DPD/openFDA metadata, and US-Gov-Public-Domain NIH/NHLBI CHD & angina overviews. Zero ccs.ca scraping or cite-only verbatim quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-22",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "ccs-dyslip-2021",
+      "authority": "CCS / Can J Cardiol",
+      "title": "2021 CCS Guidelines for the Management of Dyslipidemia (Pearson et al., Can J Cardiol 2021; PMID 33781847)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33781847/",
+      "publishedDate": "2021-03-26"
+    },
+    {
+      "id": "augustus-2019",
+      "authority": "NEJM / AUGUSTUS",
+      "title": "Antithrombotic Therapy after Acute Coronary Syndrome or PCI in Atrial Fibrillation (Lopes et al., N Engl J Med 2019; PMID 30883055)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30883055/",
+      "publishedDate": "2019-04-18"
+    },
+    {
+      "id": "plato-2009",
+      "authority": "NEJM / PLATO",
+      "title": "Ticagrelor versus clopidogrel in patients with acute coronary syndromes (Wallentin et al., N Engl J Med 2009; PMID 19717846)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19717846/",
+      "publishedDate": "2009-09-10"
+    },
+    {
+      "id": "triton-2007",
+      "authority": "NEJM / TRITON-TIMI 38",
+      "title": "Prasugrel versus clopidogrel in patients with acute coronary syndromes (Wiviott et al., N Engl J Med 2007; PMID 17982182)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17982182/",
+      "publishedDate": "2007-11-15"
+    },
+    {
+      "id": "colcot-2019",
+      "authority": "NEJM / COLCOT",
+      "title": "Efficacy and Safety of Low-Dose Colchicine after Myocardial Infarction (Tardif et al., N Engl J Med 2019; PMID 31733140)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31733140/",
+      "publishedDate": "2019-12-26"
+    },
+    {
+      "id": "nhlbi-chd-angina",
+      "authority": "NIH / NHLBI",
+      "title": "Coronary Heart Disease and Angina — Symptoms & Emergency Care (US-Gov-Public-Domain)",
+      "url": "https://www.nhlbi.nih.gov/health/angina",
+      "publishedDate": "2026-12-22"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "dapt-duration-matrix",
+      "category": "antiplatelet-duration",
+      "title": {
+        "fr": "Matrice de durée DAPT (post-SCA, ICP élective et triple-à-double AUGUSTUS)",
+        "en": "DAPT duration matrix (post-ACS, elective PCI, and AUGUSTUS triple-to-dual)"
+      },
+      "criteria": {
+        "fr": "Post-SCA : AAS 81 mg + ticagrélor 90 mg BID ou prasugrel 10 mg OD (ICP seulement) x 12 mois (6 mois ou 1–3 mois -> monothérapie P2Y12 si haut risque hémorragique). ICP élective : AAS 81 mg + clopidogrel 75 mg x 6 mois (1–3 mois si HBR). Co-indication ACO (AUGUSTUS) : triple brève (1 j à <= 1 mois max) AOD + clopidogrel + AAS 81 mg, puis double AOD + clopidogrel jusqu’à 12 mois, puis ACO seul > 12 mois.",
+        "en": "Post-ACS: ASA 81 mg + ticagrelor 90 mg BID or prasugrel 10 mg OD (PCI only) x 12 mo (6 mo or 1–3 mo -> P2Y12 monotherapy if HBR). Elective PCI: ASA 81 mg + clopidogrel 75 mg x 6 mo (1–3 mo if HBR). OAC + PCI (AUGUSTUS): brief triple (1 d up to <= 1 mo max) DOAC + clopidogrel + ASA 81 mg, then dual DOAC + clopidogrel up to 12 mo, then OAC alone > 12 mo."
+      },
+      "clinicalNotes": {
+        "fr": "JAMAIS ticagrélor ni prasugrel en trithérapie ! Ne jamais cesser la DAPT précocement sans le cardiologue (thrombose d’endoprothèse fatale).",
+        "en": "NEVER use ticagrelor or prasugrel in triple therapy! Never stop DAPT early without the cardiologist (fatal stent thrombosis)."
+      },
+      "citationRef": "augustus-2019"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "ccs-2021-secondary-lipids",
+      "population": {
+        "fr": "Prévention secondaire ASCVD / post-SCA",
+        "en": "Secondary prevention ASCVD / post-ACS"
+      },
+      "parameter": {
+        "fr": "C-LDL, ApoB et non-HDL (unités SI Québec)",
+        "en": "LDL-C, ApoB, and non-HDL-C (Quebec SI)"
+      },
+      "targetRange": {
+        "fr": "C-LDL < 1,8 mmol/L (ou ApoB < 0,70 g/L ; non-HDL < 2,4 mmol/L).",
+        "en": "LDL-C < 1.8 mmol/L (or ApoB < 0.70 g/L; non-HDL-C < 2.4 mmol/L)."
+      },
+      "rationale": {
+        "fr": "Statine haute intensité -> recontrôle 4–12 sem -> ajouter ézétimibe 10 mg -> anti-PCSK9 (évolocumab/alirocumab ; inclisiran CVOT en cours). Si TG 1,5–5,6 mmol/L sous statine : icosapent éthyl 2 g BID (EPA purifié, PAS huile de poisson MVL).",
+        "en": "High-intensity statin -> recheck 4–12 wk -> add ezetimibe 10 mg -> PCSK9 mAb (evolocumab/alirocumab; inclisiran CVOTs ongoing). If fasting TG 1.5–5.6 mmol/L on statin: icosapent ethyl 2 g BID (purified EPA, NOT OTC fish oil)."
+      },
+      "citationRef": "ccs-dyslip-2021"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "ticagrelor-option",
+      "drugClass": {
+        "fr": "Inhibiteur P2Y12 réversible",
+        "en": "Reversible P2Y12 inhibitor"
+      },
+      "medicationInn": "ticagrelor",
+      "brandExamplesCanada": ["Brilinta"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Charge 180 mg hospitalière puis 90 mg BID.",
+        "en": "180 mg hospital load then 90 mg BID."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "90 mg BID x 12 mois (+ AAS 81 mg OD, plafond STRICT <= 100 mg/j).",
+        "en": "90 mg BID x 12 mo (+ ASA 81 mg OD, STRICT cap <= 100 mg/d)."
+      },
+      "titrationGuidance": {
+        "fr": "Ne jamais cesser précocement sans avis cardiologique. Dyspnée bénigne fréquente (écarter 911/IC d’abord).",
+        "en": "Never stop early without cardiology review. Benign adenosine dyspnea is common (rule out 911/HF first)."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement rénal.",
+        "en": "No renal dose adjustment."
+      },
+      "hepaticAdjustment": {
+        "fr": "CI insuffisance hépatique sévère.",
+        "en": "CI severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "Hémorragie active, antécédent d’hémorragie intracrânienne, inhibiteurs/inducteurs puissants CYP3A4 (Paxlovid, clarithromycine), AAS > 100 mg/j.",
+        "en": "Active bleeding, prior intracranial hemorrhage, strong CYP3A4 inhibitors/inducers (Paxlovid, clarithromycin), ASA > 100 mg/d."
+      },
+      "adverseEffects": {
+        "fr": "Saignement, dyspnée, bradyarythmie transitoire, hausse acide urique.",
+        "en": "Bleeding, dyspnea, transient bradyarrhythmia, uric acid rise."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (Brilinta). Suspendre 5 j avant chirurgie élective si autorisé.",
+        "en": "Marketed in Canada (Brilinta). Hold 5 d before elective surgery if approved."
+      },
+      "clinicalPearls": {
+        "fr": "Mise en garde encadrée : toute dose d’AAS > 100 mg/j réduit l’efficacité cardiovasculaire du ticagrélor (PLATO).",
+        "en": "Boxed warning: ASA > 100 mg/d reduces ticagrelor cardiovascular efficacy (PLATO)."
+      },
+      "citationRef": "plato-2009"
+    },
+    {
+      "id": "prasugrel-option",
+      "drugClass": {
+        "fr": "Inhibiteur P2Y12 thiénopyridine",
+        "en": "Thienopyridine P2Y12 inhibitor"
+      },
+      "medicationInn": "prasugrel",
+      "brandExamplesCanada": ["Effient"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Charge 60 mg à l’ICP puis 10 mg OD.",
+        "en": "60 mg PCI load then 10 mg OD."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "10 mg PO DIE (+ AAS 81 mg OD).",
+        "en": "10 mg PO daily (+ ASA 81 mg OD)."
+      },
+      "titrationGuidance": {
+        "fr": "Ne jamais cesser précocement post-ICP. Suspendre 7 j préopératoire si autorisé.",
+        "en": "Never stop early post-PCI. Hold 7 d pre-op if approved."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement formel ; surveiller saignement en MRC sévère.",
+        "en": "No formal adjustment; monitor bleeding in severe CKD."
+      },
+      "hepaticAdjustment": {
+        "fr": "Prudence si Child-Pugh C.",
+        "en": "Caution in Child-Pugh C."
+      },
+      "contraindications": {
+        "fr": "CI ABSOLUE : antécédent d’AVC ou d’ICT ! Éviter généralement si < 60 kg ou >= 75 ans.",
+        "en": "ABSOLUTE CI: prior stroke or TIA! Generally avoid if < 60 kg or >= 75 y."
+      },
+      "adverseEffects": {
+        "fr": "Hémorragie majeure (accrue vs clopidogrel).",
+        "en": "Major bleeding (higher than clopidogrel)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Piège Canada vs É.-U. : seul le comprimé 10 mg est commercialisé au Canada (PAS de 5 mg américain).",
+        "en": "Canada vs US trap: ONLY the 10 mg tablet is marketed in Canada (NO US 5 mg tablet)."
+      },
+      "clinicalPearls": {
+        "fr": "Préférer ticagrélor ou clopidogrel si < 60 kg ou >= 75 ans.",
+        "en": "Prefer ticagrelor or clopidogrel if weight < 60 kg or age >= 75 y."
+      },
+      "citationRef": "triton-2007"
+    },
+    {
+      "id": "nitroglycerin-sl",
+      "drugClass": {
+        "fr": "Nitrate d’action rapide (angine aiguë)",
+        "en": "Rapid-acting nitrate (acute angina)"
+      },
+      "medicationInn": "nitroglycerin",
+      "brandExamplesCanada": ["Nitrolingual", "Nitrostat"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "S’asseoir avant 1 vaporisation SL (0,4 mg) ou 1 comprimé SL (0,3–0,6 mg).",
+        "en": "Sit down before 1 SL spray (0.4 mg) or 1 SL tablet (0.3–0.6 mg)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Règle des 5 min : si la douleur persiste ou s’aggrave 5 min après la 1re dose -> APPELER 911 IMMÉDIATEMENT (répéter q5min max 3 doses/15 min en attendant les secours).",
+        "en": "5-minute rule: if chest pain persists or worsens 5 min after the 1st dose -> CALL 911 IMMEDIATELY (may repeat q5min up to 3 doses/15 min while awaiting EMS)."
+      },
+      "titrationGuidance": {
+        "fr": "Ne JAMAIS attendre d’avoir pris les 3 doses pour appeler le 911.",
+        "en": "NEVER delay calling 911 waiting to finish all 3 doses."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement.",
+        "en": "No adjustment."
+      },
+      "hepaticAdjustment": {
+        "fr": "Prudence si hypotension sévère.",
+        "en": "Caution in severe hypotension."
+      },
+      "contraindications": {
+        "fr": "CI ABSOLUE : inhibiteurs PDE5 (24 h sildénafil/vardénafil ; 48 h tadalafil) et riociguat (hypotension réfractaire fatale -> 911).",
+        "en": "ABSOLUTE CI: PDE5 inhibitors (24 h sildenafil/vardenafil; 48 h tadalafil) and riociguat (fatal refractory hypotension -> 911)."
+      },
+      "adverseEffects": {
+        "fr": "Céphalée pulsatile, hypotension orthostatique, bouffées vasomotrices.",
+        "en": "Throbbing headache, orthostasis, flushing."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vaporisateur (amorcer sans agiter, valide jusqu’à péremption) vs comprimés SL (flacon verre ambré fermé, jeter 3–6 mois après ouverture selon monographie ; jamais de pilulier ni coton).",
+        "en": "Spray (prime without shaking, valid to printed expiry) vs SL tablets (original amber glass vial tightly closed; discard 3–6 mo after opening per brand; no pillboxes/cotton)."
+      },
+      "clinicalPearls": {
+        "fr": "Conseiller systématiquement de garder la nitroglycérine accessible et de vérifier la date d’ouverture.",
+        "en": "Always counsel patients to carry SL nitro and track vial opening date."
+      },
+      "citationRef": "nhlbi-chd-angina"
+    },
+    {
+      "id": "colchicine-low-dose-cv",
+      "drugClass": {
+        "fr": "Anti-inflammatoire CV à faible dose",
+        "en": "Low-dose CV anti-inflammatory"
+      },
+      "medicationInn": "colchicine",
+      "brandExamplesCanada": ["Myinfla"],
+      "therapyRole": "adjunct",
+      "startingDose": {
+        "fr": "0,5 mg PO DIE (COLCOT / LoDoCo2).",
+        "en": "0.5 mg PO daily (COLCOT / LoDoCo2)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "0,5 mg PO DIE.",
+        "en": "0.5 mg PO daily."
+      },
+      "titrationGuidance": {
+        "fr": "Piège canadien de teneur : Santé Canada a approuvé Myinfla 0,5 mg en prévention CV, alors que les comprimés goutte québécois standards sont de 0,6 mg (ne pas substituer silencieusement !).",
+        "en": "Canadian strength trap: Health Canada approved Myinfla 0.5 mg for CV risk reduction, whereas standard Quebec gout tablets are 0.6 mg (do NOT silently interchange!)."
+      },
+      "renalAdjustment": {
+        "fr": "Éviter si DFGe/CrCl < 30–50 mL/min.",
+        "en": "Avoid if eGFR/CrCl < 30–50 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Éviter en insuffisance hépatique sévère.",
+        "en": "Avoid in severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "Inhibiteurs puissants CYP3A4 ou P-gp (clarithromycine, Paxlovid, cyclosporine) surtout en MRC/cirrhose (toxicité fatale).",
+        "en": "Strong CYP3A4/P-gp inhibitors (clarithromycin, Paxlovid, cyclosporine), especially in CKD/cirrhosis (fatal toxicity)."
+      },
+      "adverseEffects": {
+        "fr": "Diarrhée, troubles digestifs, myopathie/cytopénie si accumulation.",
+        "en": "Diarrhea, GI upset, myopathy/cytopenia if accumulated."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Myinfla 0,5 mg distinct des comprimés 0,6 mg.",
+        "en": "Myinfla 0.5 mg distinct from 0.6 mg gout tablets."
+      },
+      "clinicalPearls": {
+        "fr": "Vérifier la teneur exacte, le DFGe et les interactions CYP3A4/P-gp à chaque renouvellement.",
+        "en": "Verify exact tablet strength, eGFR, and CYP3A4/P-gp interactions at every refill."
+      },
+      "citationRef": "colcot-2019"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "clopidogrel-omeprazole-ppi",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "Diminution d’activation du clopidogrel (risque thrombotique)",
+        "en": "Reduced clopidogrel bioactivation (thrombotic risk)"
+      },
+      "interactingAgents": ["clopidogrel", "omeprazole", "esomeprazole"],
+      "mechanism": {
+        "fr": "Inhibition du CYP2C19 empêchant la conversion en métabolite actif.",
+        "en": "CYP2C19 inhibition blunting active metabolite formation."
+      },
+      "clinicalManagement": {
+        "fr": "ÉVITER oméprazole et ésoméprazole avec clopidogrel ; prescrire pantoprazole 40 mg OD (ou rabéprazole) en gastroprotection DAPT (>= 65 ans, ulcère, ACO, AINS, corticoïdes, H. pylori).",
+        "en": "AVOID omeprazole and esomeprazole with clopidogrel; use pantoprazole 40 mg OD (or rabeprazole) for DAPT gastroprotection (age >= 65, ulcer, OAC, NSAID, steroid, H. pylori)."
+      },
+      "citationRef": "augustus-2019"
+    },
+    {
+      "id": "nitro-pde5i-riociguat",
+      "category": "hemodynamic-bp-hr",
+      "direction": {
+        "fr": "Hypotension réfractaire potentiellement fatale (CI absolue)",
+        "en": "Potentially fatal refractory hypotension (absolute CI)"
+      },
+      "interactingAgents": ["nitroglycerin", "isosorbide-mononitrate", "isosorbide-dinitrate", "sildenafil", "vardenafil", "tadalafil", "riociguat"],
+      "mechanism": {
+        "fr": "Synergie GMPc provoquant une vasodilatation systémique sévère.",
+        "en": "Synergistic cGMP elevation causing severe systemic vasodilation."
+      },
+      "clinicalManagement": {
+        "fr": "Respecter 24 h (sildénafil/vardénafil) et 48 h (tadalafil) ; appeler le 911 si douleur thoracique récente après PDE5i.",
+        "en": "Enforce 24 h (sildenafil/vardenafil) and 48 h (tadalafil) separation; call 911 if chest pain occurs after PDE5i."
+      },
+      "citationRef": "nhlbi-chd-angina"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "ccs-lipid-ladder-post-acs",
+      "profile": {
+        "fr": "Échelle d’intensification lipidique post-SCA (CCS 2021)",
+        "en": "Post-ACS lipid intensification ladder (CCS 2021)"
+      },
+      "initialDose": {
+        "fr": "Atorvastatine 40–80 mg ou rosuvastatine 20–40 mg OD.",
+        "en": "Atorvastatin 40–80 mg or rosuvastatin 20–40 mg OD."
+      },
+      "stepAdjustment": {
+        "fr": "Si C-LDL >= 1,8 mmol/L : étape 2 ézétimibe 10 mg OD ; étape 3 anti-PCSK9 (évolocumab/alirocumab).",
+        "en": "If LDL-C >= 1.8 mmol/L: step 2 ezetimibe 10 mg OD; step 3 PCSK9 mAb (evolocumab/alirocumab)."
+      },
+      "monitoringInterval": {
+        "fr": "Bilan lipidique (ldl, non_hdl, apob, tg) 4 à 12 semaines après chaque palier.",
+        "en": "Lipids (ldl, non_hdl, apob, tg) 4 to 12 weeks after each step."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Référer en clinique lipidique si C-LDL >= 1,8 mmol/L malgré statine + ézétimibe ou intolérance avérée. Si TG 1,5–5,6 : discuter icosapent éthyl 2 g BID.",
+        "en": "Refer to lipid clinic if LDL-C >= 1.8 mmol/L despite statin + ezetimibe or confirmed intolerance. If TG 1.5–5.6: consider icosapent ethyl 2 g BID."
+      },
+      "citationRef": "ccs-dyslip-2021"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-post-acs-baseline",
+      "phase": {
+        "fr": "Panneau Post-SCA — Sortie / bilan initial",
+        "en": "Post-ACS Panel — Discharge / baseline"
+      },
+      "parameters": {
+        "fr": "ldl, non_hdl, apob, lpa (1 fois à vie), tg, hba1c, creatinine, dfge, k, alt, hb, plt + PA, FC.",
+        "en": "ldl, non_hdl, apob, lpa (once lifetime), tg, hba1c, creatinine, dfge, k, alt, hb, plt + BP, HR."
+      },
+      "interval": {
+        "fr": "À 7–14 jours post-congé : observance DAPT, IPP (pantoprazole), risque hémorragique GI et nitroglycérine SL.",
+        "en": "At 7–14 days post-discharge: DAPT adherence, PPI (pantoprazole), GI bleed check, and SL nitro."
+      },
+      "actionThresholds": {
+        "fr": "Tout signe de saignement majeur ou douleur thoracique -> 911. Ne jamais interrompre la DAPT sans accord cardiologique.",
+        "en": "Any major bleeding or chest pain -> 911. Never stop DAPT without cardiology approval."
+      },
+      "citationRef": "ccs-dyslip-2021"
+    },
+    {
+      "id": "panel-post-acs-serial",
+      "phase": {
+        "fr": "Panneau Post-SCA — Suivi sérié et désescalade",
+        "en": "Post-ACS Panel — Serial follow-up & de-escalation"
+      },
+      "parameters": {
+        "fr": "Lipides (ldl, non_hdl, apob, tg) à 4–12 sem ; k/creatinine 1–2 sem post-IECA/ARA/ARM ; revue DAPT à 3, 6 et 12 mois.",
+        "en": "Lipids (ldl, non_hdl, apob, tg) at 4–12 wk; k/creatinine 1–2 wk post-ACEi/ARB/MRA; DAPT review at 3, 6, and 12 mo."
+      },
+      "interval": {
+        "fr": "4 à 12 semaines après chaque palier lipidique ; 1 à 2 semaines après ajout/titration IECA/ARA/ARM ; revues DAPT à 3, 6 et 12 mois.",
+        "en": "4 to 12 weeks after each lipid step; 1 to 2 weeks after ACEi/ARB/MRA initiation/titration; DAPT reviews at 3, 6, and 12 mo."
+      },
+      "actionThresholds": {
+        "fr": "Viser C-LDL < 1,8 mmol/L / ApoB < 0,70 g/L ; planifier arrêt triple <= 1 mois et fin DAPT à 12 mois avec cardiologue.",
+        "en": "Target LDL-C < 1.8 mmol/L / ApoB < 0.70 g/L; coordinate triple stop <= 1 mo and 12-mo DAPT step-down with cardiology."
+      },
+      "citationRef": "augustus-2019"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "post-mi-foundational-care",
+      "population": {
+        "fr": "Post-infarctus : piliers additionnels et réadaptation",
+        "en": "Post-MI additional pillars and cardiac rehab"
+      },
+      "recommendations": {
+        "fr": "Bêta-bloquant (1–3 ans si FEVG préservée ; indéfini si FEVG <= 40 %), IECA/ARA, réadaptation cardiaque, cessation tabagique (pl41-cessation-tabagique) et vaccins PIQ (influenza/pneumocoque).",
+        "en": "Beta-blocker (1–3 y if preserved LVEF; indefinite if LVEF <= 40%), ACEi/ARB, cardiac rehab, smoking cessation (pl41-cessation-tabagique), and PIQ vaccines (influenza/pneumococcal)."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Éviter les AINS oraux (hausse du risque d’IM et de saignement sous DAPT).",
+        "en": "Avoid oral NSAIDs (higher MI and bleeding risk on DAPT)."
+      },
+      "citationRef": "ccs-dyslip-2021"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "sl-nitro-and-dapt-safety",
+      "topic": {
+        "fr": "Sécurité nitroglycérine SL et observance DAPT",
+        "en": "SL nitroglycerin safety and DAPT adherence"
+      },
+      "guidance": {
+        "fr": "S’asseoir, prendre 1 dose SL, attendre 5 min ; si douleur persistante/aggravée -> APPELER 911 IMMÉDIATEMENT (ne pas conduire soi-même). Conserver comprimés dans leur flacon ambré fermé. Ne jamais sauter ni stopper la DAPT sans cardiologue.",
+        "en": "Sit down, take 1 SL dose, wait 5 min; if pain persists/worsens -> CALL 911 IMMEDIATELY (do not self-drive). Keep tablets in original amber vial. Never miss or stop DAPT without cardiology approval."
+      },
+      "citationRef": "nhlbi-chd-angina"
+    }
+  ]
+}

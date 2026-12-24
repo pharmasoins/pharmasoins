@@ -2201,6 +2201,8 @@ let vaccModulePromise = null;
 let vaccController = null;
 let extraToolsModulePromise = null;
 let extraToolsController = null;
+let labChatModulePromise = null;
+let labChatController = null;
 function isActiveVaultTestMode() {
   return underlyingLocalAdapter(activeVault?.adapter)?.kind === 'browser';
 }
@@ -2486,8 +2488,108 @@ function result(msg, focus = false) {
 
 let lastPanelCloudSyncAt = 0;
 
+async function ensureLabChatMounted() {
+  if (labChatController) return labChatController;
+  const host = $('chat-panel');
+  if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
+    return null;
+  }
+  await loadVaultModules();
+  if (!labChatModulePromise) labChatModulePromise = import('/lab-chat-view.js?v=20261221-chat1');
+  const mod = await labChatModulePromise;
+  if (!labChatController && mod?.mountLabChatView) {
+    labChatController = mod.mountLabChatView(host, {
+      api,
+      getVaultScope: () => ({
+        vaultId: activeVault?.meta?.vaultId ?? '',
+        adapterKind: activeVault?.adapter?.kind ?? 'local',
+      }),
+      getChatHelpers: () => ({
+        computeChatUnreadSummary: vaultModules?.computeChatUnreadSummary,
+        getChatStoragePrefix: vaultModules?.getChatStoragePrefix,
+        getOrCreateLocalChatSessionId: vaultModules?.getOrCreateLocalChatSessionId,
+        loadLocalChatReadCursors: vaultModules?.loadLocalChatReadCursors,
+        saveLocalChatReadCursors: vaultModules?.saveLocalChatReadCursors,
+        loadLocalChatSenders: vaultModules?.loadLocalChatSenders,
+        saveLocalChatSenders: vaultModules?.saveLocalChatSenders,
+      }),
+      onOpenLinkedRecord: openLinkedRecordFromChat,
+      onUnreadChange: updateChatBadge,
+      onStatus: (msg) => result(msg),
+      isVisible: () => Boolean($('chat-panel') && !$('chat-panel').hidden),
+    });
+  }
+  return labChatController;
+}
+
+function updateChatBadge(summary = null) {
+  const badge = $('chat-badge');
+  if (!badge) return;
+  if (!activeVault || activeVault.locked) {
+    badge.hidden = true;
+    badge.textContent = '0';
+    return;
+  }
+  let resolved = summary;
+  if (!resolved && vaultModules?.computeChatUnreadSummary) {
+    const scope = vaultModules.getChatStoragePrefix?.(activeVault.meta?.vaultId ?? '', activeVault.adapter?.kind ?? 'local') || '';
+    const sessionId = scope ? vaultModules.getOrCreateLocalChatSessionId?.(scope) : '';
+    const readCursors = scope ? vaultModules.loadLocalChatReadCursors?.(scope) : {};
+    resolved = vaultModules.computeChatUnreadSummary(activeVault.chat, { sessionId, readCursors });
+  }
+  const count = Number(resolved?.total) || 0;
+  badge.hidden = count <= 0;
+  badge.textContent = count > 99 ? '99+' : String(count);
+}
+
+async function openLinkedRecordFromChat(link) {
+  if (!link?.kind || !link?.recordId) return;
+  const en = isDashEn();
+  if (link.kind === 'consultation') {
+    panel('cases');
+    if (!allCases.some((c) => c.id === link.recordId)) await loadCases();
+    const found = allCases.find((c) => c.id === link.recordId);
+    if (!found) {
+      result(en ? 'Linked consultation is no longer available.' : 'La consultation liée n’est plus disponible.');
+      return;
+    }
+    await openCase(link.recordId);
+    $('case-detail')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  if (link.kind === 'followup') {
+    if (!allFollowUps.some((f) => f.id === link.recordId)) await loadFollowUps();
+    const fu = allFollowUps.find((f) => f.id === link.recordId);
+    if (fu) {
+      if (fu.dueOn) selectedDay = fu.dueOn;
+      panel('schedule');
+      renderMonth();
+      renderSchedule();
+      if (fu.status === 'pending') openFollowUpActionDialog(fu);
+      else openFollowUpEditDialog(fu);
+      return;
+    }
+    if (link.caseId) {
+      panel('cases');
+      await openCase(link.caseId);
+      return;
+    }
+    result(en ? 'Linked follow-up is no longer available.' : 'Le suivi lié n’est plus disponible.');
+    return;
+  }
+  if (link.kind === 'vaccination') {
+    panel('vaccination');
+    const ctrl = await ensureVaccinationMounted();
+    await ctrl?.activate?.();
+    const opened = ctrl?.openRecord?.({ id: link.recordId, subKind: link.subKind || 'appointment' });
+    if (!opened) {
+      result(en ? 'Linked vaccination record is no longer available.' : 'Le dossier de vaccination lié n’est plus disponible.');
+    }
+  }
+}
+
 function panel(name, { sync = true } = {}) {
-  for (const id of ['schedule', 'cases', 'vaccination', 'history', 'tools', 'settings', 'patients']) {
+  for (const id of ['schedule', 'cases', 'vaccination', 'history', 'tools', 'settings', 'patients', 'chat']) {
     const node = $(`${id}-panel`);
     if (node) node.hidden = id !== name;
   }
@@ -2495,7 +2597,7 @@ function panel(name, { sync = true } = {}) {
     button.setAttribute('aria-pressed', String(button.dataset.panel === name));
   }
   if (name === 'cases') clearCasesBadge();
-  if (sync && (name === 'cases' || name === 'schedule') && activeVault && !activeVault.locked) {
+  if (sync && (name === 'cases' || name === 'schedule' || name === 'chat') && activeVault && !activeVault.locked) {
     const isCloudAdapter = activeVault.adapter?.kind === 'hybrid' || activeVault.adapter?.kind === 'remote';
     if (!activeVault._inboxSocketOpen || isCloudAdapter) {
       const now = Date.now();
@@ -2522,6 +2624,11 @@ function panel(name, { sync = true } = {}) {
   if (name === 'tools') {
     void ensureExtraToolsMounted().then((ctrl) => {
       if ($('tools-panel') && !$('tools-panel').hidden) ctrl?.activate?.();
+    });
+  }
+  if (name === 'chat') {
+    void ensureLabChatMounted().then((ctrl) => {
+      if ($('chat-panel') && !$('chat-panel').hidden) void ctrl?.activate?.();
     });
   }
   if (name === 'vaccination') {
@@ -9698,7 +9805,10 @@ async function refreshAll() {
   renderHistory();
   populateSlotSelect('quick-time', $('quick-date')?.value || selectedDay, selectedSlotStartsAt);
   renderSettingsStats();
-  if (activeVault) renderVaultStorageMeta();
+  if (activeVault) {
+    renderVaultStorageMeta();
+    updateChatBadge();
+  }
 }
 
 function isEditingInsideCaseDetail() {
@@ -10624,6 +10734,8 @@ function handleVaultChange(event) {
     if ($('vaccination-panel') && !$('vaccination-panel').hidden) {
       void vaccController?.refresh?.();
     }
+    updateChatBadge();
+    void labChatController?.refresh?.({ markReadIfVisible: true });
   });
 }
 
@@ -12715,6 +12827,11 @@ async function handleVaultLock(reason = 'manual') {
   syncCustomPosterInputs();
   vaccController?.reset?.();
   extraToolsController?.reset?.();
+  labChatController?.reset?.();
+  if ($('chat-badge')) {
+    $('chat-badge').hidden = true;
+    $('chat-badge').textContent = '0';
+  }
   stopBackupSubsystem();
   activeVault = null;
   currentKioskToken = null;
@@ -15561,6 +15678,7 @@ function bindDashboardOnce() {
         try { dlg.close?.(); } catch { dlg.removeAttribute('open'); }
       }
       renderVaultStaffAndAuditUi();
+      labChatController?.syncStaffActor?.(selectedActor);
       text('vault-staff-status', `Utilisateur créé et activé : ${selectedActor?.name ?? member.name}.`);
       if (wasMandatory) void refreshAll();
     } catch (err) {
@@ -15594,6 +15712,7 @@ function bindDashboardOnce() {
         try { dlg.close?.(); } catch { dlg.removeAttribute('open'); }
       }
       renderVaultStaffAndAuditUi();
+      labChatController?.syncStaffActor?.(selectedActor);
       text('vault-staff-status', `Utilisateur actif : ${selectedActor?.name ?? ''}.`);
       if (wasMandatory) void refreshAll();
     } catch (err) {
@@ -15623,6 +15742,7 @@ function bindDashboardOnce() {
       if ($('vault-staff-license')) $('vault-staff-license').value = '';
       if ($('vault-staff-pin')) $('vault-staff-pin').value = '';
       renderVaultStaffAndAuditUi();
+      void labChatController?.refresh?.({ markReadIfVisible: false });
       text('vault-staff-status', `${member.name} ajouté(e) au dossier.`);
       if (isStaffSelectionMandatory()) openStaffSelectorDialog(member.id);
     } catch (err) {
@@ -17631,6 +17751,11 @@ function bindDashboardOnce() {
     syncCustomPosterInputs();
     vaccController?.reset?.();
     extraToolsController?.reset?.();
+    labChatController?.reset?.();
+    if ($('chat-badge')) {
+      $('chat-badge').hidden = true;
+      $('chat-badge').textContent = '0';
+    }
     if (activeVault) {
       if (activeVault.adapter?.kind === 'remote') {
         activeVault.stopSyncLoop();
@@ -17709,6 +17834,7 @@ async function launchDashboard(pharmacy) {
     await renderKioskSettings();
     await initBackupSubsystem();
     renderVaultStaffAndAuditUi();
+    updateChatBadge();
     if (activeVault.requiresStaffSelection?.()) {
       openStaffSelectorDialog();
     }

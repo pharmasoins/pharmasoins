@@ -46,6 +46,12 @@ import {
   lookupTravelDestination,
   lookupPiqVaccine,
   lookupLabInterval,
+  lookupLabRequisition,
+  lookupDrugInteraction,
+  lookupLactationPregnancy,
+  lookupPediatricDosing,
+  lookupRenalHepaticDosing,
+  lookupCounterMatrix,
   lookupSafetyAlerts,
   lookupPracticeNotes,
   PRACTICE_NOTES_SUBGRAPH_NAME,
@@ -215,6 +221,11 @@ const READ_TOOLS = [
   "lookup_travel_destination",
   "lookup_piq_vaccine",
   "lookup_lab_interval",
+  "lookup_lab_requisition",
+  "lookup_drug_interaction",
+  "lookup_lactation_pregnancy",
+  "lookup_pediatric_dosing",
+  "lookup_renal_hepatic_dosing",
   "lookup_safety_alerts",
   "lookup_practice_notes",
   "list_decision_trees",
@@ -682,6 +693,102 @@ function mountTools(server, {
     },
   }, async (input) => readCatalog(() => lookupLabInterval(input)));
 
+  server.registerTool("lookup_lab_requisition", {
+    description: "Look up official Quebec OPTiLAB Montreal-CHUM laboratory requisitions (CHUM-106620 V13 outpatient chemistry/hematology/molecular/serology & CHUM-251350 V7 microbiology), test checkboxes, lab codes (e.g. CGU, CURI, CMYCO, HPYLO, VAGI, MALU, PROCR, HYPE2), collection tubes/media, reflex/fasting rules, pharmacist ordering scope, and structured pharmacist follow-up monitoring panels. Automatically curated; not human verified. Zero patient-identifying data.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      labCode: z.string().max(16).optional(),
+      formNumber: z.string().max(40).optional(),
+      department: z.enum(["biochimie-hematologie", "epreuves-fonctionnelles", "urine-miction", "urine-24h", "diagnostic-moleculaire", "serologie", "selles", "microbiologie"]).optional(),
+      specimenSite: z.string().max(60).optional(),
+      orderingScope: z.enum(["pharmacist-autonomous-monitoring", "pharmacist-targeted-protocol", "physician-ordered-community-reference", "specialist-hospital-only"]).optional(),
+      query: z.string().max(240).optional(),
+      medication: z.string().max(120).optional(),
+      protocolId: z.string().max(120).optional(),
+      includePanels: z.boolean().optional(),
+      limit: z.number().int().min(1).max(60).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupLabRequisition(input)));
+
+  server.registerTool("lookup_drug_interaction", {
+    description: "Look up high-risk Quebec retail drug-drug, drug-food, drug-NHP, and drug-cannabis interaction pairs (anticoagulants/DOACs, Paxlovid/nirmatrelvir-ritonavir with Health Canada renal & washout rules, RAASi triple whammy/hyperkalemia, NTI drugs, serotonergic/QT including domperidone/citalopram/escitalopram/hydroxyzine Canadian limits, CYP retail pairs, absorption/chelation, St. John's wort/grapefruit/vitamin K/CBD-THC). Supports symmetric (drugA, drugB) lookup. Automatically curated; not human verified. Emergency: 911 / Info-Santé 811. Zero patient-identifying data.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      drug: z.string().max(120).optional(),
+      drugA: z.string().max(120).optional(),
+      drugB: z.string().max(120).optional(),
+      cluster: z.enum(["anticoagulants-antiplatelets", "paxlovid-nirmatrelvir-ritonavir", "raasi-triple-whammy-hyperkalemia", "narrow-therapeutic-index", "serotonergic-and-qt", "cyp-retail-pairs", "absorption-chelation", "nhp-food-cannabis"]).optional(),
+      severity: z.enum(["contraindicated", "major", "moderate"]).optional(),
+      interactionType: z.enum(["drug-drug", "drug-food", "drug-nhp", "drug-cannabis"]).optional(),
+      query: z.string().max(240).optional(),
+      protocolId: z.string().max(120).optional(),
+      limit: z.number().int().min(1).max(60).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupDrugInteraction(input)));
+
+  server.registerTool("lookup_lactation_pregnancy", {
+    description: "Look up retail breastfeeding (NIH LactMed) and pregnancy/teratogenicity safety profiles with Canadian INNs, Health Canada vs US FDA reconciliations (NSAIDs > 28 wk vs 30 wk excluding ASA 81 mg, domperidone 2015 & 2023 SSRs, ulipristal 1 wk vs 24 h, statins, Paxlovid), RID, milk-supply effects, infant 911/811 monitoring, and safer Canadian alternatives. Note: teratogenOnly filters structural teratogens (teratogenicityFlag: true); to screen ALL pregnancy contraindications (including DOACs, statins, and live vaccines), filter by pregnancyRiskCategory: \"contraindicated-teratogen\". Automatically curated; not human verified. Zero PHI.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      drug: z.string().max(120).optional(),
+      category: z.enum(["analgesics-antiinflammatories", "antibiotics-antifungals", "antihistamines-respiratory", "psychotropics-antiepileptics", "cardiovascular-anticoagulants", "endocrine-gi", "antivirals", "topicals-retinoids", "contraceptives-reproductive", "galactagogues-other", "vaccines-immunizations"]).optional(),
+      lactationCompatibility: z.enum(["preferred", "compatible", "caution-monitor", "avoid-or-contraindicated"]).optional(),
+      lactationRiskTier: z.enum(["compatible-preferred", "compatible-monitor", "caution-alternative-preferred", "avoid-milk-supply", "contraindicated"]).optional(),
+      pregnancyRiskCategory: z.enum(["preferred-or-compatible", "caution-trimester-specific", "avoid-unless-essential", "contraindicated-teratogen"]).optional(),
+      teratogenOnly: z.boolean().optional().describe("Filters strictly structural teratogens (teratogenicityFlag: true). Use pregnancyRiskCategory=\"contraindicated-teratogen\" to include non-teratogenic pregnancy contraindications (e.g., DOACs, statins, live vaccines)."),
+      query: z.string().max(240).optional(),
+      protocolId: z.string().max(120).optional(),
+      limit: z.number().int().min(1).max(80).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupLactationPregnancy(input)));
+
+  server.registerTool("lookup_pediatric_dosing", {
+    description: "Look up Quebec retail pediatric weight-based dosing references, Canadian liquid concentration traps (acetaminophen 80 mg/mL vs 160 mg/5 mL, ibuprofen 40 mg/mL vs 100 mg/5 mL, Clavulin 4:1/7:1 vs US 14:1, Pediapred 5 mg/5 mL, Vitamin D3 400 IU/drop vs /mL), reconstituted antibiotic BUD & storage (DO NOT REFRIGERATE clarithromycin/clindamycin/Pediapred), and hard pediatric exclusions. Documentation only — NOT a calculator. 911 / Info-Santé 811 / CAPQ 1-800-463-5060. Automatically curated; not human verified.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      drug: z.string().max(120).optional(),
+      category: z.enum(["analgesics-antipyretics", "antibiotics-reconstituted", "antivirals-antifungals", "respiratory-croup", "allergy-gi-nutrition"]).optional(),
+      storageMode: z.enum(["refrigerate-only", "room-temp-do-not-refrigerate", "room-temp-or-refrigerate", "ready-to-use-room-temp", "ready-to-use-refrigerate-after-opening", "device-inhaler-room-temp"]).optional(),
+      reconstitutedOnly: z.boolean().optional(),
+      query: z.string().max(240).optional(),
+      protocolId: z.string().max(120).optional(),
+      limit: z.number().int().min(1).max(60).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupPediatricDosing(input)));
+
+  server.registerTool("lookup_renal_hepatic_dosing", {
+    description: "Look up structured Quebec retail renal (Cockcroft-Gault CrCl vs eGFR) & hepatic (Child-Pugh A/B/C) dosing thresholds (53 drugs incl. DOACs, Paxlovid, metformin, SGLT2i, finerenone, baclofen, sotalol, atenolol, sitagliptin, glyburide/gliclazide, acetaminophen 2,000 mg/d cirrhosis cap, domperidone Child-Pugh B/C CI) and all 7 SADMANS sick-day classes (hold/restart, basal insulin continuity, HF >= 2 kg/48 h weight caveat, SGLT2i euglycemic DKA ketones & >= 3 d pre-op hold). Documentation only — NOT an automated dosing calculator. 911 / Info-Santé 811. Automatically curated; not human verified.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      drug: z.string().max(120).optional(),
+      category: z.enum(["anticoagulants-doacs", "diabetes-cardiorenal", "anti-infectives-antivirals", "neuro-pain-opioids", "gout-rheumatology", "cardiovascular-statins", "gi-psychiatry", "analgesics-nsaids"]).optional(),
+      organDomain: z.enum(["renal", "hepatic", "both", "sadmans"]).optional(),
+      sadmansOnly: z.boolean().optional(),
+      sadmansLetter: z.enum(["S-sulfonylurea", "A-acei", "D-diuretic", "M-metformin", "A-arb", "N-nsaid", "S-sglt2i"]).optional(),
+      renalMetric: z.enum(["cockcroft-gault-crcl", "egfr", "both-crcl-egfr", "none-primary-hepatic"]).optional(),
+      query: z.string().max(240).optional(),
+      protocolId: z.string().max(120).optional(),
+      limit: z.number().int().min(1).max(80).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupRenalHepaticDosing(input)));
+
+  server.registerTool("lookup_counter_matrix", {
+    description: "Look up Wave 3A retail-counter practical reference matrices: Do-Not-Crush / enteral-tube safety (50 Quebec oral solids), non-pediatric opened-product BUD & stability (36 adult items), inhaler device technique (8 live Canadian platforms + Asmanex Twisthaler unmarketed flag), and Canadian topical corticosteroid potency ladder (Classes I-VII) with Long & Finlay 1991 FTU chart. Documentation only. 911 / Info-Santé 811 / CAPQ. Automatically curated; not human verified.",
+    inputSchema: {
+      id: z.string().max(200).optional(),
+      matrixKind: z.enum(["do-not-crush", "opened-product-bud", "inhaler-device", "topical-steroid-ftu"]).optional(),
+      category: z.string().max(80).optional(),
+      query: z.string().max(240).optional(),
+      limit: z.number().int().min(1).max(80).optional(),
+      language: z.enum(["fr", "en"]).optional(),
+    },
+  }, async (input) => readCatalog(() => lookupCounterMatrix(input)));
+
   server.registerTool("lookup_safety_alerts", {
     description: "Look up active Health Canada pharmacy recalls and safety alerts (OGL-Canada v2.0 from recalls-rappels.canada.ca) by alert id, NID, query, medication INN, 8-digit DIN, category, or recallClass (Type I/II/III). Automatically curated; not human verified. Verify lots/DINs against official Health Canada notices at use time. Zero patient data.",
     inputSchema: {
@@ -732,7 +839,7 @@ function mountTools(server, {
   }, async (input) => readCatalog(async () => (await getDecisionTree(input.id, input)) || { error: "Decision tree not found", id: input.id }));
 
   server.registerTool("semantic_clinical_search", {
-    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), clean-room clinical evidence (matchedClinicalEvidence), retail/travel drug references (matchedDrugReferences), country travel-health profiles (matchedTravelDestinations), Quebec PIQ vaccines & immunoglobulins (matchedPiqVaccines), Quebec SI lab reference intervals & TDM targets (matchedLabIntervals), active Health Canada pharmacy recalls & safety alerts (matchedSafetyAlerts), isolated `practice-notes` anecdotal field notes (matchedPracticeNotes), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated (and practice notes are unverified anecdotes); requires pharmacist verification at use time. Never accepts patient-identifying information.",
+    description: "Perform bilingual French/English clinical semantic search across Pharmasoins DKG protocols (symptoms, motifs, medications, PL-67 eligibility, red flags, therapeutic options), clinical practice guidelines (matchedGuidelines), clean-room clinical evidence (matchedClinicalEvidence), retail/travel drug references (matchedDrugReferences), country travel-health profiles (matchedTravelDestinations), Quebec PIQ vaccines & immunoglobulins (matchedPiqVaccines), Quebec SI lab reference intervals & TDM targets (matchedLabIntervals), OPTiLAB CHUM lab requisition forms & follow-up panels (matchedLabRequisitions), high-risk retail drug/food/NHP/cannabis interactions (matchedDrugInteractions), active Health Canada pharmacy recalls & safety alerts (matchedSafetyAlerts), isolated `practice-notes` anecdotal field notes (matchedPracticeNotes), Bill 67 / RAMQ billing decision trees (matchedDecisionTrees), and reference catalog. Material is automatically curated (and practice notes are unverified anecdotes); requires pharmacist verification at use time. Never accepts patient-identifying information.",
     inputSchema: {
       query: z.string().max(600).optional(),
       motifs: z.array(z.string().max(120)).max(20).optional(),
@@ -1022,6 +1129,90 @@ const LAB_INTERVALS_QUERY_SCHEMA = z.object({
   query: z.string().max(240).optional(),
   medication: z.string().max(120).optional(),
   limit: z.coerce.number().int().min(1).max(60).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const LAB_REQUISITIONS_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  labCode: z.string().max(16).optional(),
+  formNumber: z.string().max(40).optional(),
+  department: z.enum(["biochimie-hematologie", "epreuves-fonctionnelles", "urine-miction", "urine-24h", "diagnostic-moleculaire", "serologie", "selles", "microbiologie"]).optional(),
+  specimenSite: z.string().max(60).optional(),
+  orderingScope: z.enum(["pharmacist-autonomous-monitoring", "pharmacist-targeted-protocol", "physician-ordered-community-reference", "specialist-hospital-only"]).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  medication: z.string().max(120).optional(),
+  protocolId: z.string().max(120).optional(),
+  includePanels: z.enum(["true", "false"]).optional(),
+  limit: z.coerce.number().int().min(1).max(60).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const DRUG_INTERACTIONS_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  drug: z.string().max(120).optional(),
+  drugA: z.string().max(120).optional(),
+  drugB: z.string().max(120).optional(),
+  cluster: z.enum(["anticoagulants-antiplatelets", "paxlovid-nirmatrelvir-ritonavir", "raasi-triple-whammy-hyperkalemia", "narrow-therapeutic-index", "serotonergic-and-qt", "cyp-retail-pairs", "absorption-chelation", "nhp-food-cannabis"]).optional(),
+  severity: z.enum(["contraindicated", "major", "moderate"]).optional(),
+  interactionType: z.enum(["drug-drug", "drug-food", "drug-nhp", "drug-cannabis"]).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  protocolId: z.string().max(120).optional(),
+  limit: z.coerce.number().int().min(1).max(60).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const LACTATION_PREGNANCY_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  drug: z.string().max(120).optional(),
+  category: z.enum(["analgesics-antiinflammatories", "antibiotics-antifungals", "antihistamines-respiratory", "psychotropics-antiepileptics", "cardiovascular-anticoagulants", "endocrine-gi", "antivirals", "topicals-retinoids", "contraceptives-reproductive", "galactagogues-other", "vaccines-immunizations"]).optional(),
+  lactationCompatibility: z.enum(["preferred", "compatible", "caution-monitor", "avoid-or-contraindicated"]).optional(),
+  lactationRiskTier: z.enum(["compatible-preferred", "compatible-monitor", "caution-alternative-preferred", "avoid-milk-supply", "contraindicated"]).optional(),
+  pregnancyRiskCategory: z.enum(["preferred-or-compatible", "caution-trimester-specific", "avoid-unless-essential", "contraindicated-teratogen"]).optional(),
+  teratogenOnly: z.enum(["true", "false"]).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  protocolId: z.string().max(120).optional(),
+  limit: z.coerce.number().int().min(1).max(80).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const PEDIATRIC_DOSING_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  drug: z.string().max(120).optional(),
+  category: z.enum(["analgesics-antipyretics", "antibiotics-reconstituted", "antivirals-antifungals", "respiratory-croup", "allergy-gi-nutrition"]).optional(),
+  storageMode: z.enum(["refrigerate-only", "room-temp-do-not-refrigerate", "room-temp-or-refrigerate", "ready-to-use-room-temp", "ready-to-use-refrigerate-after-opening", "device-inhaler-room-temp"]).optional(),
+  reconstitutedOnly: z.enum(["true", "false"]).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  protocolId: z.string().max(120).optional(),
+  limit: z.coerce.number().int().min(1).max(60).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const RENAL_HEPATIC_DOSING_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  drug: z.string().max(120).optional(),
+  category: z.enum(["anticoagulants-doacs", "diabetes-cardiorenal", "anti-infectives-antivirals", "neuro-pain-opioids", "gout-rheumatology", "cardiovascular-statins", "gi-psychiatry", "analgesics-nsaids"]).optional(),
+  organDomain: z.enum(["renal", "hepatic", "both", "sadmans"]).optional(),
+  sadmansOnly: z.enum(["true", "false"]).optional(),
+  sadmansLetter: z.enum(["S-sulfonylurea", "A-acei", "D-diuretic", "M-metformin", "A-arb", "N-nsaid", "S-sglt2i"]).optional(),
+  renalMetric: z.enum(["cockcroft-gault-crcl", "egfr", "both-crcl-egfr", "none-primary-hepatic"]).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  protocolId: z.string().max(120).optional(),
+  limit: z.coerce.number().int().min(1).max(80).optional(),
+  language: z.enum(["fr", "en"]).optional(),
+});
+
+const COUNTER_MATRIX_QUERY_SCHEMA = z.object({
+  id: z.string().trim().min(2).max(200).optional(),
+  matrixKind: z.enum(["do-not-crush", "opened-product-bud", "inhaler-device", "topical-steroid-ftu"]).optional(),
+  category: z.string().max(80).optional(),
+  q: z.string().max(240).optional(),
+  query: z.string().max(240).optional(),
+  limit: z.coerce.number().int().min(1).max(80).optional(),
   language: z.enum(["fr", "en"]).optional(),
 });
 
@@ -1532,6 +1723,218 @@ function createApp(options = {}) {
             medication: input.medication ?? "",
             limit: input.limit,
             language,
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/lab-requisitions", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = LAB_REQUISITIONS_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run(authContext(req, auth), async () => {
+        const release = takeSlot();
+        try {
+          return await lookupLabRequisition({
+            id: input.id ?? "",
+            labCode: input.labCode ?? "",
+            formNumber: input.formNumber ?? "",
+            department: input.department ?? "",
+            specimenSite: input.specimenSite ?? "",
+            orderingScope: input.orderingScope ?? "",
+            query: input.q ?? input.query ?? "",
+            medication: input.medication ?? "",
+            protocolId: input.protocolId ?? "",
+            includePanels: input.includePanels === undefined ? true : input.includePanels === "true",
+            limit: input.limit,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/drug-interactions", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = DRUG_INTERACTIONS_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const language = input.language ?? "fr";
+      const result = await authStore.run(authContext(req, auth), async () => {
+        const release = takeSlot();
+        try {
+          return await lookupDrugInteraction({
+            id: input.id ?? "",
+            drug: input.drug ?? "",
+            drugA: input.drugA ?? "",
+            drugB: input.drugB ?? "",
+            cluster: input.cluster ?? "",
+            severity: input.severity ?? "",
+            interactionType: input.interactionType ?? "",
+            query: input.q ?? input.query ?? "",
+            protocolId: input.protocolId ?? "",
+            limit: input.limit,
+            language,
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/lactation-pregnancy", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = LACTATION_PREGNANCY_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const result = await authStore.run(authContext(req, auth), async () => {
+        const release = takeSlot();
+        try {
+          return await lookupLactationPregnancy({
+            id: input.id ?? "",
+            drug: input.drug ?? "",
+            category: input.category ?? "",
+            lactationCompatibility: input.lactationCompatibility ?? "",
+            lactationRiskTier: input.lactationRiskTier ?? "",
+            pregnancyRiskCategory: input.pregnancyRiskCategory ?? "",
+            teratogenOnly: input.teratogenOnly === "true",
+            query: input.q ?? input.query ?? "",
+            protocolId: input.protocolId ?? "",
+            limit: input.limit,
+            language: input.language ?? "fr",
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/pediatric-dosing", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = PEDIATRIC_DOSING_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const result = await authStore.run(authContext(req, auth), async () => {
+        const release = takeSlot();
+        try {
+          return await lookupPediatricDosing({
+            id: input.id ?? "",
+            drug: input.drug ?? "",
+            category: input.category ?? "",
+            storageMode: input.storageMode ?? "",
+            reconstitutedOnly: input.reconstitutedOnly === "true",
+            query: input.q ?? input.query ?? "",
+            protocolId: input.protocolId ?? "",
+            limit: input.limit,
+            language: input.language ?? "fr",
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/renal-hepatic-dosing", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = RENAL_HEPATIC_DOSING_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const result = await authStore.run(authContext(req, auth), async () => {
+        const release = takeSlot();
+        try {
+          return await lookupRenalHepaticDosing({
+            id: input.id ?? "",
+            drug: input.drug ?? "",
+            category: input.category ?? "",
+            organDomain: input.organDomain ?? "",
+            sadmansOnly: input.sadmansOnly === "true",
+            sadmansLetter: input.sadmansLetter ?? "",
+            renalMetric: input.renalMetric ?? "",
+            query: input.q ?? input.query ?? "",
+            protocolId: input.protocolId ?? "",
+            limit: input.limit,
+            language: input.language ?? "fr",
+          });
+        } finally {
+          release();
+        }
+      });
+      res.json(result);
+    } catch (err) {
+      sendApiError(res, err);
+    }
+  });
+  app.get("/api/counter-matrices", async (req, res) => {
+    const auth = authorizeRead(req, res, { readerTok, ownerTok, mcpAuthStore, publicReadOverride });
+    if (!auth) return;
+    res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    const parsed = COUNTER_MATRIX_QUERY_SCHEMA.safeParse(req.query ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid request parameters" });
+      return;
+    }
+    const input = parsed.data;
+    try {
+      const result = await authStore.run(authContext(req, auth), async () => {
+        const release = takeSlot();
+        try {
+          return await lookupCounterMatrix({
+            id: input.id ?? "",
+            matrixKind: input.matrixKind ?? "",
+            category: input.category ?? "",
+            query: input.q ?? input.query ?? "",
+            limit: input.limit,
+            language: input.language ?? "fr",
           });
         } finally {
           release();

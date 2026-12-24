@@ -1,0 +1,755 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "pain-gi-renal-endocrine-landmark-trials",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Preuves cliniques — 12 essais phares douleur, goutte, ostéoporose, GI, MRC, MHT et DT1",
+    "en": "Clinical Evidence — 12 Landmark Pain, Gout, Osteoporosis, GI, CKD, MHT & T1D Trials"
+  },
+  "description": {
+    "fr": "Synthèses bilingues originales de 12 ensembles d’essais primaires (16 PMID vérifiés via Europe PMC resultType=lite, 0 doublon avec les 267 existants) : SPACE, PRECISION, CARES, FAST, FREEDOM, ARCH, HORIZON-PFT/FLEX, COMPASS-PPI, Consensus de Toronto, EMPA-KIDNEY/FLOW, WHI 18 ans et DCCT/ONWARDS 6.",
+    "en": "Original bilingual summaries of 12 primary landmark trial sets (16 PMIDs verified via Europe PMC resultType=lite, 0 overlap with 267 existing): SPACE, PRECISION, CARES, FAST, FREEDOM, ARCH, HORIZON-PFT/FLEX, COMPASS-PPI, Toronto Consensus, EMPA-KIDNEY/FLOW, WHI 18-yr, and DCCT/ONWARDS 6."
+  },
+  "disclaimer": {
+    "fr": "Outil documentaire généré automatiquement et non vérifié par un clinicien humain (automatically curated; not human verified). Un pharmacien licencié doit vérifier les sources primaires officielles avant toute décision. Urgence vitale : 911 ; crise 24/7 : 988, 1-866-APPELLE ou Info-Social 811 (option 2) ; avis non urgent : Info-Santé 811.",
+    "en": "Automatically curated documentation aid; not human verified. A licensed pharmacist must verify official primary sources before acting. Life-threatening emergency: 911; 24/7 crisis: 988, 1-866-APPELLE, or Info-Social 811 (option 2); non-urgent advice: Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Clean-room original bilingual summaries citing 16 Europe PMC resultType=lite verified primary PMIDs/DOIs (zero publisher abstracts copied) paired with short verbatim <= 240 char sourceQuote excerpts exclusively from US-Gov-Public-Domain single-agent openFDA drug labels.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "PubMed / Europe PMC Metadata; U.S. FDA openFDA (US-Gov-Public-Domain)",
+    "sourceUrls": [
+      "https://api.fda.gov/drug/label.json",
+      "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+    ]
+  },
+  "items": [
+    {
+      "id": "pain-space-opioid-vs-nonopioid",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "SPACE — Opioïdes vs non-opioïdes douleur chronique (PMID 29509867)",
+        "en": "SPACE — Opioids vs non-opioids chronic pain (PMID 29509867)"
+      },
+      "summary": {
+        "fr": "Essai randomisé de 12 mois dans la lombalgie/arthrose chronique : les opioïdes n’ont pas amélioré la fonction vs non-opioïdes et ont doublé les effets indésirables.",
+        "en": "12-mo RCT in chronic back/OA pain: opioids did not improve pain function over non-opioids and doubled adverse events."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Éviter l’initiation systématique d’opioïdes en douleur chronique non cancéreuse (< 50 ÉMO/j prudence, éviter >= 90).",
+          "en": "Avoid routine opioid initiation for chronic non-cancer pain (< 50 MED/d caution, avoid >= 90)."
+        },
+        {
+          "fr": "Privilégier diclofénac topique, exercice, acétaminophène et analgésiques multimodaux.",
+          "en": "Prioritize topical diclofenac, exercise, acetaminophen, and multimodal non-opioids."
+        }
+      ],
+      "conditions": [
+        "douleur-chronique",
+        "arthrose",
+        "kh"
+      ],
+      "medications": [
+        "morphine",
+        "oxycodone",
+        "acetaminophen"
+      ],
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2018-03-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Life-Threatening Respiratory Depression Serious, life-threatening, or fatal respiratory depression may occur with use of MS CONTIN, especially during initiation or following a dosage increase.",
+      "citations": [
+        {
+          "id": "pmid-29509867",
+          "authority": "JAMA",
+          "title": "Effect of Opioid vs Nonopioid Medications on Pain-Related Function in Patients With Chronic Back Pain or Hip or Knee Osteoarthritis Pain: The SPACE Randomized Clinical Trial. (JAMA, 2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29509867/",
+          "publishedDate": "2018-03-01",
+          "pmid": "29509867",
+          "doi": "10.1001/jama.2018.0899"
+        }
+      ]
+    },
+    {
+      "id": "pain-precision-celecoxib-cv-safety",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "PRECISION — Sécurité CV du célécoxib vs naproxène/ibuprofène (PMID 27959716)",
+        "en": "PRECISION — Celecoxib CV safety vs naproxen/ibuprofen (PMID 27959716)"
+      },
+      "summary": {
+        "fr": "Célécoxib à dose modérée non inférieur sur le risque CV majeur comparé au naproxène et à l’ibuprofène, avec moins de toxicités GI et rénales.",
+        "en": "Moderate-dose celecoxib showed non-inferior CV safety vs naproxen and ibuprofen with fewer GI and renal events."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Individualiser le choix d’AINS selon le profil GI, rénal et CV ; vérifier SADMANS.",
+          "en": "Individualize NSAID choice by GI, renal, and CV profile; apply SADMANS."
+        },
+        {
+          "fr": "En arthrose genou/main, privilégier le diclofénac topique en 1re ligne.",
+          "en": "For knee/hand OA, favor topical diclofenac first-line."
+        }
+      ],
+      "conditions": [
+        "arthrose",
+        "douleur-chronique"
+      ],
+      "medications": [
+        "celecoxib",
+        "naproxen",
+        "ibuprofen"
+      ],
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2016-11-13",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Gastrointestinal Bleeding, Ulceration, and Perforation • NSAIDs cause an increased risk of serious gastrointestinal (GI) adverse events including bleeding, ulceration, and perforation of the stomach or intestines, which can be fatal.",
+      "citations": [
+        {
+          "id": "pmid-27959716",
+          "authority": "N Engl J Med",
+          "title": "Cardiovascular Safety of Celecoxib, Naproxen, or Ibuprofen for Arthritis. (N Engl J Med, 2016)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27959716/",
+          "publishedDate": "2016-11-13",
+          "pmid": "27959716",
+          "doi": "10.1056/nejmoa1611593"
+        }
+      ]
+    },
+    {
+      "id": "gout-cares-febuxostat-cv-warning",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "CARES — Sécurité CV du fébuxostat vs allopurinol (PMID 29527974)",
+        "en": "CARES — Febuxostat CV warning vs allopurinol (PMID 29527974)"
+      },
+      "summary": {
+        "fr": "Mortalité CV et toutes causes supérieure avec le fébuxostat par rapport à l’allopurinol chez les patients atteints de goutte et MCV établie.",
+        "en": "Higher CV and all-cause mortality with febuxostat vs allopurinol in gout patients with established CVD."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Allopurinol demeure la 1re ligne ; réserver fébuxostat en 2e ligne (alerte CV Santé Canada).",
+          "en": "Allopurinol remains 1st-line; reserve febuxostat for 2nd line (Health Canada CV warning)."
+        },
+        {
+          "fr": "NE JAMAIS interrompre un hypouricémiant en crise aiguë de goutte !",
+          "en": "NEVER stop ULT during an acute gout flare!"
+        }
+      ],
+      "conditions": [
+        "goutte",
+        "gout"
+      ],
+      "medications": [
+        "febuxostat",
+        "allopurinol"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2018-03-12",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Gout patients with established cardiovascular (CV) disease treated with ULORIC had a higher rate of CV death compared to those treated with allopurinol in a CV outcomes study.",
+      "citations": [
+        {
+          "id": "pmid-29527974",
+          "authority": "N Engl J Med",
+          "title": "Cardiovascular Safety of Febuxostat or Allopurinol in Patients with Gout. (N Engl J Med, 2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29527974/",
+          "publishedDate": "2018-03-12",
+          "pmid": "29527974",
+          "doi": "10.1056/nejmoa1710895"
+        }
+      ]
+    },
+    {
+      "id": "gout-fast-febuxostat-allopurinol",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "FAST — Sécurité CV comparative fébuxostat vs allopurinol (PMID 33181081)",
+        "en": "FAST — Febuxostat vs allopurinol CV safety (PMID 33181081)"
+      },
+      "summary": {
+        "fr": "Essai européen démontrant la non-infériorité CV du fébuxostat vs allopurinol, permettant une décision partagée si échec ou intolérance à l’allopurinol.",
+        "en": "European RCT demonstrating CV non-inferiority for febuxostat vs allopurinol, supporting shared decision-making after allopurinol failure."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Viser cible d’urate sérique < 360 µmol/L (< 300 µmol/L si tophus) avec prophylaxie 3–6 mois.",
+          "en": "Treat-to-target serum urate < 360 µmol/L (< 300 µmol/L if tophi) with 3–6 mo flare prophylaxis."
+        },
+        {
+          "fr": "Fébuxostat reste CI absolue avec azathioprine / 6-MP !",
+          "en": "Febuxostat remains strictly CI with azathioprine / 6-MP!"
+        }
+      ],
+      "conditions": [
+        "goutte",
+        "gout"
+      ],
+      "medications": [
+        "febuxostat",
+        "allopurinol"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2020-11-09",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Discontinue allopurinol tablets permanently at the first appearance of skin rash or other signs which may indicate a hypersensitivity reaction.",
+      "citations": [
+        {
+          "id": "pmid-33181081",
+          "authority": "Lancet",
+          "title": "Long-term cardiovascular safety of febuxostat compared with allopurinol in patients with gout (FAST): a multicentre, prospective, randomised, open-label, non-inferiority trial. (Lancet, 2020)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33181081/",
+          "publishedDate": "2020-11-09",
+          "pmid": "33181081",
+          "doi": "10.1016/s0140-6736(20)32234-0"
+        }
+      ]
+    },
+    {
+      "id": "osteo-freedom-denosumab-rebound",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "FREEDOM & Extension 10 ans — Dénosumab et rebond fracturaire (PMID 19671655 / 28546097)",
+        "en": "FREEDOM & 10-Yr Ext — Denosumab & rebound fractures (PMID 19671655 / 28546097)"
+      },
+      "summary": {
+        "fr": "Réduction marquée des fractures vertébrales et de la hanche sous dénosumab 60 mg SC q6 mois, mais l’arrêt sans relais expose à des fractures vertébrales de rebond.",
+        "en": "Marked vertebral and hip fracture reduction with denosumab 60 mg SC q6 mo, but stopping without bridging risks rebound vertebral fractures."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "NE JAMAIS retarder > 4–6 sem ni cesser dénosumab sans relais bisphosphonate !",
+          "en": "NEVER delay > 4–6 wk or stop denosumab without bisphosphonate bridging!"
+        },
+        {
+          "fr": "Vérifier ca/ca_ionise, dfge et vitd AVANT chaque injection q6 mois.",
+          "en": "Check ca/ca_ionise, eGFR, and vitd BEFORE every 6-mo injection."
+        }
+      ],
+      "conditions": [
+        "osteoporose",
+        "osteoporosis"
+      ],
+      "medications": [
+        "denosumab",
+        "alendronate",
+        "zoledronic-acid"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2009-08-11",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "The presence of chronic kidney disease-mineral bone disorder (CKD-MBD) markedly increases the risk of hypocalcemia in these patients [see Warnings and Precautions (5.1) ] .",
+      "citations": [
+        {
+          "id": "pmid-19671655",
+          "authority": "N Engl J Med",
+          "title": "Denosumab for prevention of fractures in postmenopausal women with osteoporosis. (N Engl J Med, 2009)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19671655/",
+          "publishedDate": "2009-08-11",
+          "pmid": "19671655",
+          "doi": "10.1056/nejmoa0809493"
+        },
+        {
+          "id": "pmid-28546097",
+          "authority": "Lancet Diabetes Endocrinol",
+          "title": "10 years of denosumab treatment in postmenopausal women with osteoporosis: results from the phase 3 randomised FREEDOM trial and open-label extension. (Lancet Diabetes Endocrinol, 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28546097/",
+          "publishedDate": "2017-05-22",
+          "pmid": "28546097",
+          "doi": "10.1016/s2213-8587(17)30138-9"
+        }
+      ]
+    },
+    {
+      "id": "osteo-arch-romosozumab-alendronate",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "ARCH — Romosozumab puis alendronate vs alendronate seul (PMID 28892457)",
+        "en": "ARCH — Romosozumab to alendronate vs alendronate alone (PMID 28892457)"
+      },
+      "summary": {
+        "fr": "Efficacité fracturaire supérieure du séquentiel romosozumab -> alendronate chez les femmes très haut risque, avec déséquilibre CV grave ayant motivé la CI < 1 an IM/AVC.",
+        "en": "Superior fracture prevention with romosozumab -> alendronate in very-high-risk women, with serious CV imbalance driving the < 1-yr MI/stroke CI."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "CI absolue dans l’année suivant un IM ou un AVC ; transition antiresorptive obligatoire après 12 mois.",
+          "en": "Absolute CI within 1 yr of MI or stroke; mandatory antiresorptive transition after 12 mo."
+        },
+        {
+          "fr": "Vérifier calcium et vitamine D avant et pendant le traitement.",
+          "en": "Verify calcium and vitamin D prior to and during treatment."
+        }
+      ],
+      "conditions": [
+        "osteoporose",
+        "osteoporosis"
+      ],
+      "medications": [
+        "romosozumab",
+        "alendronate"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2017-09-11",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "If a patient experiences a myocardial infarction or stroke during therapy, EVENITY should be discontinued.",
+      "citations": [
+        {
+          "id": "pmid-28892457",
+          "authority": "N Engl J Med",
+          "title": "Romosozumab or Alendronate for Fracture Prevention in Women with Osteoporosis. (N Engl J Med, 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28892457/",
+          "publishedDate": "2017-09-11",
+          "pmid": "28892457",
+          "doi": "10.1056/nejmoa1708322"
+        }
+      ]
+    },
+    {
+      "id": "osteo-horizon-flex-bisphosphonate",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "HORIZON-PFT & FLEX — Durée et pause thérapeutique des bisphosphonates (PMID 17476007 / 17190893)",
+        "en": "HORIZON-PFT & FLEX — Bisphosphonate duration & drug holiday (PMID 17476007 / 17190893)"
+      },
+      "summary": {
+        "fr": "Appui de la réévaluation structurée après 5 ans d’alendronate oral (FLEX) ou 3 ans d’acide zolédronique IV annuel (HORIZON-PFT).",
+        "en": "Supports structured reassessment after 5 yr of oral alendronate (FLEX) or 3 yr of annual IV zoledronic acid (HORIZON-PFT)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Envisager pause de 2–3 ans si risque modéré ; poursuivre jusqu’à 10 ans si haut risque fracturaire.",
+          "en": "Consider 2–3 yr holiday in moderate risk; continue up to 10 yr if high fracture risk."
+        },
+        {
+          "fr": "Vérifier CrCl >= 30–35 mL/min, ONM (hygiène dentaire) et douleur cuisse/aine (FFA).",
+          "en": "Confirm CrCl >= 30–35 mL/min, ONJ dental check, and thigh/groin pain screen (AFF)."
+        }
+      ],
+      "conditions": [
+        "osteoporose",
+        "osteoporosis"
+      ],
+      "medications": [
+        "zoledronic-acid",
+        "alendronate",
+        "risedronate"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2007-05-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Any patient with a history of bisphosphonate exposure who presents with thigh or groin pain should be suspected of having an atypical fracture and should be evaluated to rule out an incomplete femur fracture.",
+      "citations": [
+        {
+          "id": "pmid-17476007",
+          "authority": "N Engl J Med",
+          "title": "Once-yearly zoledronic acid for treatment of postmenopausal osteoporosis. (N Engl J Med, 2007)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/17476007/",
+          "publishedDate": "2007-05-01",
+          "pmid": "17476007",
+          "doi": "10.1056/nejmoa067312"
+        },
+        {
+          "id": "pmid-17190893",
+          "authority": "JAMA",
+          "title": "Effects of continuing or stopping alendronate after 5 years of treatment: the Fracture Intervention Trial Long-term Extension (FLEX): a randomized trial. (JAMA, 2006)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/17190893/",
+          "publishedDate": "2006-12-01",
+          "pmid": "17190893",
+          "doi": "10.1001/jama.296.24.2927"
+        }
+      ]
+    },
+    {
+      "id": "gi-compass-pantoprazole-safety",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "COMPASS-PPI — Tolérance à 3 ans du pantoprazole (PMID 31152740)",
+        "en": "COMPASS-PPI — 3-year pantoprazole safety RCT (PMID 31152740)"
+      },
+      "summary": {
+        "fr": "Grand essai randomisé montrant l’absence d’excès significatif de démence, MRC ou fractures sur 3 ans, mais confirmant le signal d’infections entériques.",
+        "en": "Large RCT showing no excess dementia, CKD, or fractures over 3 yr, while confirming enteric infection risk."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Rassurer de façon équilibrée lorsque l’IPP est indiqué (Barrett, LA C/D, ulcère hémorragique).",
+          "en": "Counsel proportionately when PPI is indicated (Barrett, LA C/D, bleeding ulcer)."
+        },
+        {
+          "fr": "Appliquer le dépistage Règle 38 chez les usagers sans indication chronique.",
+          "en": "Apply Rule 38 deprescribing screen when no chronic indication exists."
+        }
+      ],
+      "conditions": [
+        "rgo",
+        "gerd",
+        "deprescription"
+      ],
+      "medications": [
+        "pantoprazole",
+        "omeprazole"
+      ],
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux",
+        "pl41-prophylaxie-cytoprotectrice-ains"
+      ],
+      "relatedBillingActIds": [
+        "ajustement-therapie",
+        "deprescription-initiale",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2019-05-29",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Hypomagnesemia and Mineral Metabolism Hypomagnesemia, symptomatic and asymptomatic, has been reported rarely in patients treated with PPIs for at least three months, and in most cases after a year of therapy.",
+      "citations": [
+        {
+          "id": "pmid-31152740",
+          "authority": "Gastroenterology",
+          "title": "Safety of Proton Pump Inhibitors Based on a Large, Multi-Year, Randomized Trial of Patients Receiving Rivaroxaban or Aspirin. (Gastroenterology, 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31152740/",
+          "publishedDate": "2019-05-29",
+          "pmid": "31152740",
+          "doi": "10.1053/j.gastro.2019.05.056"
+        }
+      ]
+    },
+    {
+      "id": "gi-toronto-consensus-h-pylori",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Consensus de Toronto — Éradication H. pylori 14 jours (PMID 27102658)",
+        "en": "Toronto Consensus — 14-day H. pylori eradication (PMID 27102658)"
+      },
+      "summary": {
+        "fr": "Norme canadienne établissant 14 jours obligatoires (quadrithérapie au bismuth PBMT 1re ligne) face à la résistance croissante à la clarithromycine.",
+        "en": "Canadian standard establishing mandatory 14-day therapy (first-line bismuth quadruple PBMT) amid rising clarithromycin resistance."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Test de guérison >= 4 sem post-antibiotiques ET >= 2 sem sans IPP (jamais sérologie).",
+          "en": "Test-of-cure >= 4 wk post-antibiotics AND >= 2 wk off PPI (never serology)."
+        },
+        {
+          "fr": "Rappeler selles/langue noires (bismuth) et effet antabuse (métronidazole + alcool).",
+          "en": "Counsel black stools/tongue (bismuth) and disulfiram effect (metronidazole + alcohol)."
+        }
+      ],
+      "conditions": [
+        "h-pylori",
+        "ulcere"
+      ],
+      "medications": [
+        "tetracycline",
+        "metronidazole",
+        "clarithromycin"
+      ],
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "prolongation-30-jours-ou-moins",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2016-04-19",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Discontinue consumption of alcohol or products containing propylene glycol during and for at least three days after therapy with metronidazole (see PRECAUTIONS, Drug Interactions ).",
+      "citations": [
+        {
+          "id": "pmid-27102658",
+          "authority": "Gastroenterology",
+          "title": "The Toronto Consensus for the Treatment of Helicobacter pylori Infection in Adults. (Gastroenterology, 2016)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27102658/",
+          "publishedDate": "2016-04-19",
+          "pmid": "27102658",
+          "doi": "10.1053/j.gastro.2016.04.006"
+        }
+      ]
+    },
+    {
+      "id": "ckd-empa-kidney-flow-renal",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "EMPA-KIDNEY & FLOW — Protection rénale en MRC (PMID 36331190 / 38785209)",
+        "en": "EMPA-KIDNEY & FLOW — CKD renal protection (PMID 36331190 / 38785209)"
+      },
+      "summary": {
+        "fr": "L’empagliflozine ralentit la progression rénale jusqu’à DFGe >= 20 même sans diabète (EMPA-KIDNEY) et le sémaglutide réduit décès rénal/CV en DT2-MRC (FLOW).",
+        "en": "Empagliflozin slows CKD progression down to eGFR >= 20 even without diabetes (EMPA-KIDNEY) and semaglutide cuts kidney/CV death in T2D-CKD (FLOW)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Appliquer les règles SADMANS lors de gastro-entérite/déshydratation aiguë (cross-link Wave 2B).",
+          "en": "Apply SADMANS sick-day holds during acute illness/dehydration (cross-link Wave 2B)."
+        },
+        {
+          "fr": "Surveiller dfge, rac_urinaire et k (baisse initiale bénigne du DFGe sous iSGLT2).",
+          "en": "Monitor eGFR, uACR, and k (expected benign initial eGFR dip on SGLT2i)."
+        }
+      ],
+      "conditions": [
+        "maladie-renale-chronique",
+        "ckd",
+        "diabete-type-2"
+      ],
+      "medications": [
+        "empagliflozin",
+        "semaglutide"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2022-11-04",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Consider monitoring for ketoacidosis and temporarily discontinuing JARDIANCE in other clinical situations known to predispose to ketoacidosis (e.g., prolonged fasting due to acute illness or post-surgery).",
+      "citations": [
+        {
+          "id": "pmid-36331190",
+          "authority": "N Engl J Med",
+          "title": "Empagliflozin in Patients with Chronic Kidney Disease. (N Engl J Med, 2023)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36331190/",
+          "publishedDate": "2022-11-04",
+          "pmid": "36331190",
+          "doi": "10.1056/nejmoa2204233"
+        },
+        {
+          "id": "pmid-38785209",
+          "authority": "N Engl J Med",
+          "title": "Effects of Semaglutide on Chronic Kidney Disease in Patients with Type 2 Diabetes. (N Engl J Med, 2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38785209/",
+          "publishedDate": "2024-05-24",
+          "pmid": "38785209",
+          "doi": "10.1056/nejmoa2403347"
+        }
+      ]
+    },
+    {
+      "id": "mht-whi-18yr-timing-hypothesis",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "WHI suivi 18 ans — Hypothèse du moment d’initiation du THM (PMID 28898378)",
+        "en": "WHI 18-Yr Follow-Up — MHT timing hypothesis (PMID 28898378)"
+      },
+      "summary": {
+        "fr": "Mortalité toutes causes neutre à long terme ; profil bénéfice-risque le plus favorable lorsque le THM est amorcé < 60 ans ou < 10 ans post-ménopause.",
+        "en": "Neutral long-term all-cause mortality; most favorable benefit-risk when MHT begins < 60 y or < 10 y post-menopause."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Utérus intact = progestatif OBLIGATOIRE avec œstrogène systémique (prévention cancer endomètre).",
+          "en": "Intact uterus = progestogen MANDATORY with systemic estrogen (endometrial cancer prevention)."
+        },
+        {
+          "fr": "Privilégier œstradiol transdermique si facteur de risque TEV, obésité ou migraine avec aura.",
+          "en": "Favor transdermal estradiol with VTE risk, obesity, or migraine with aura."
+        }
+      ],
+      "conditions": [
+        "menopause",
+        "thm",
+        "mht"
+      ],
+      "medications": [
+        "estradiol",
+        "progesterone-micronized",
+        "conjugated-estrogens"
+      ],
+      "relatedProtocolIds": [
+        "pl41-contraception-hormonale"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2017-09-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Breast Cancer The WHI estrogen plus progestin substudy also demonstrated an increased risk of invasive breast cancer [see CLINICAL STUDIES and WARNINGS , Malignant Neoplasms , Breast Cancer ].",
+      "citations": [
+        {
+          "id": "pmid-28898378",
+          "authority": "JAMA",
+          "title": "Menopausal Hormone Therapy and Long-term All-Cause and Cause-Specific Mortality: The Women's Health Initiative Randomized Trials. (JAMA, 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28898378/",
+          "publishedDate": "2017-09-01",
+          "pmid": "28898378",
+          "doi": "10.1001/jama.2017.11217"
+        }
+      ]
+    },
+    {
+      "id": "t1d-dcct-onwards6-insulin",
+      "sourceId": "openfda-drug-label",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "DCCT & ONWARDS 6 — Insuline intensive et hebdomadaire en DT1 (PMID 8366922 / 37863084)",
+        "en": "DCCT & ONWARDS 6 — Intensive & weekly insulin in T1D (PMID 8366922 / 37863084)"
+      },
+      "summary": {
+        "fr": "Le contrôle intensif DT1 réduit nettement les complications microvasculaires (DCCT) ; l’insuline icodec hebdomadaire (Awiqli) augmente l’hypoglycémie en DT1 (ONWARDS 6).",
+        "en": "Intensive T1D insulin cuts microvascular complications (DCCT); once-weekly icodec (Awiqli) increases T1D hypoglycemia (ONWARDS 6)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "NE JAMAIS arrêter l’insuline basale en DT1 ; cétones sanguines >= 1,5–3,0 mmol/L -> 911 !",
+          "en": "NEVER stop basal insulin in T1D; blood ketones >= 1.5–3.0 mmol/L -> 911!"
+        },
+        {
+          "fr": "Équiper en glucagon intranasal Baqsimi 3 mg (DIN 02492415) pour hypoglycémie sévère (+ 911).",
+          "en": "Equip intranasal glucagon Baqsimi 3 mg (DIN 02492415) for severe hypoglycemia (+ 911)."
+        }
+      ],
+      "conditions": [
+        "diabete-type-1",
+        "t1d",
+        "acidocetose"
+      ],
+      "medications": [
+        "insulin-degludec",
+        "insulin-icodec",
+        "insulin-lispro",
+        "glucagon"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "administration-traitement-stylo",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "1993-09-01",
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 365,
+      "licence": "US-Gov-Public-Domain excerpt + bibliographic citation only",
+      "sourceQuote": "Insufficient hepatic stores of glycogen may be present in conditions such as states of starvation or in patients with adrenal insufficiency or chronic hypoglycemia.",
+      "citations": [
+        {
+          "id": "pmid-8366922",
+          "authority": "N Engl J Med",
+          "title": "The effect of intensive treatment of diabetes on the development and progression of long-term complications in insulin-dependent diabetes mellitus. (N Engl J Med, 1993)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/8366922/",
+          "publishedDate": "1993-09-01",
+          "pmid": "8366922",
+          "doi": "10.1056/nejm199309303291401"
+        },
+        {
+          "id": "pmid-37863084",
+          "authority": "Lancet",
+          "title": "Once-weekly insulin icodec versus once-daily insulin degludec as part of a basal-bolus regimen in individuals with type 1 diabetes (ONWARDS 6): a phase 3a, randomised, open-label, treat-to-target trial. (Lancet, 2023)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37863084/",
+          "publishedDate": "2023-10-17",
+          "pmid": "37863084",
+          "doi": "10.1016/s0140-6736(23)02179-7"
+        }
+      ]
+    }
+  ]
+}

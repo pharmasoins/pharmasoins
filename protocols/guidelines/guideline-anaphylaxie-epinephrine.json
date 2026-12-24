@@ -1,0 +1,329 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "anaphylaxie-epinephrine",
+  "title": {
+    "fr": "Ligne directrice clinique — Anaphylaxie ambulatoire et dispositifs d’épinéphrine (EpiPen / Neffy)",
+    "en": "Clinical Practice Guideline — Ambulatory Anaphylaxis & Epinephrine Devices (EpiPen / Neffy)"
+  },
+  "conditionName": {
+    "fr": "Anaphylaxie communautaire et éducation aux dispositifs d’épinéphrine",
+    "en": "Community anaphylaxis and epinephrine device readiness"
+  },
+  "clinicalDomains": [
+    "allergologie",
+    "urgence",
+    "soins-ambulatoires"
+  ],
+  "relatedProtocolIds": [
+    "pl41-rhinite-allergique",
+    "pl41-conjonctivite-allergique"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Compagnon ambulatoire : épinéphrine 1re ligne SANS DÉLAI (aucune CI absolue — NE JAMAIS retarder pour antihistaminiques/corticoïdes !). Dispositifs commercialisés au Canada (DPD actif) : EpiPen 0,3 mg (>= 30 kg, DIN 00509558), EpiPen Jr 0,15 mg (15–30 kg, DIN 00578657, cuisse antérolatérale 3 s) et Neffy 2 mg nasal (DIN 02567121, >= 30 kg, répéter 5 min). NE JAMAIS recommander Emerade (rappelé) ni Allerject (non commercialisé). 911 immédiat, décubitus dorsal jambes surélevées, répéter q5–15 min, porter 2 doses, 15–30 °C, risque biphasique et blocage bêta-bloquant.",
+    "en": "Ambulatory companion: zero-delay first-line epinephrine (NO absolute CI — NEVER delay for antihistamines/steroids!). Live marketed Canadian devices (DPD active): EpiPen 0.3 mg (>= 30 kg, DIN 00509558), EpiPen Jr 0.15 mg (15–30 kg, DIN 00578657, anterolateral thigh 3 s), and Neffy 2 mg nasal spray (DIN 02567121, >= 30 kg, repeat 5 min). NEVER recommend recalled Emerade or unmarketed Allerject. Immediate 911, supine legs elevated, repeat q5–15 min, carry 2 doses, 15–30 °C, biphasic risk & beta-blocker blunting."
+  },
+  "keywords": [
+    "anaphylaxie",
+    "anaphylaxis",
+    "epinephrine",
+    "epipen",
+    "neffy",
+    "911",
+    "biphasique",
+    "beta-bloquant",
+    "glucagon",
+    "allerject",
+    "emerade"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 IMMÉDIAT + ÉPINÉPHRINE (hors urgence : Info-Santé 811) ! Administrer sans délai (cuisse antérolatérale 3 s ou Neffy 2 mg nasal) + 911 ; couché jambes surélevées, répéter q5–15 min.",
+      "en": "IMMEDIATE 911 + EPINEPHRINE (non-urgent: Info-Santé 811)! Give without delay (anterolateral thigh 3 s or Neffy 2 mg nasal) + 911; lie supine legs elevated, repeat q5–15 min."
+    },
+    "infoSanteGuidance": {
+      "fr": "Après toute réaction anaphylactique, une surveillance médicale urgente (réaction biphasique 1–72 h) demeure obligatoire. Hors urgence : Info-Santé 811.",
+      "en": "After any anaphylactic reaction, emergency medical observation (biphasic risk 1–72 h) is mandatory. Non-emergency education: Info-Santé 811."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room bilingual synthesis citing CSACI (cite-only www.csaci.ca), Health Canada DPD live marketed devices (EpiPen 00509558 / EpiPen Jr 00578657 / Neffy 02567121, OGL-Canada-2.0), and openFDA EpiPen SPL (US-Gov-Public-Domain). Zero fetches to Cloudflare-blocked foodallergycanada.ca or TLS-blocked www.niaid.nih.gov; zero cite-only quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "csaci-anaphylaxis",
+      "authority": "Canadian Society of Allergy & Clinical Immunology (CSACI)",
+      "title": "CSACI Anaphylaxis Clinical Statements (cite-only)",
+      "url": "https://www.csaci.ca/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "dpd-epipen",
+      "authority": "Santé Canada DPD",
+      "title": "DPD – EpiPen / EpiPen Jr (DIN 00509558 / 00578657; OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=EPIPEN&lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "dpd-neffy",
+      "authority": "Santé Canada DPD",
+      "title": "DPD – Neffy 2 mg Nasal Spray (DIN 02567121; OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?brandname=NEFFY&lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "anaph-recognition",
+      "category": "classification",
+      "title": {
+        "fr": "Reconnaissance rapide et règle d’absence de contre-indication",
+        "en": "Rapid Recognition & Zero-CI Rule"
+      },
+      "criteria": {
+        "fr": "Atteinte rapide peau/muqueuses + compromis respiratoire OU hypotension/syncope OU symptômes GI persistants (ou hypotension isolée après allergène connu). AUCUNE contre-indication absolue à l’épinéphrine en anaphylaxie ! NE JAMAIS retarder l’épinéphrine pour donner cétirizine/diphenhydramine ou corticoïdes.",
+        "en": "Rapid skin/mucosal involvement + respiratory compromise OR hypotension/syncope OR persistent GI symptoms (or isolated hypotension after known allergen). NO absolute contraindication to epinephrine in anaphylaxis! NEVER delay epinephrine to give cetirizine/diphenhydramine or corticosteroids."
+      },
+      "clinicalNotes": {
+        "fr": "Statut marché Canada (DPD déc. 2026) : Emerade (rappelé) et Allerject (non commercialisé) NE DOIVENT JAMAIS être recommandés.",
+        "en": "Canadian market status (DPD Dec 2026): recalled Emerade and unmarketed Allerject MUST NEVER be recommended."
+      },
+      "citationRef": "csaci-anaphylaxis"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "anaph-targets",
+      "population": {
+        "fr": "Patient à risque d’anaphylaxie",
+        "en": "Patient at risk of anaphylaxis"
+      },
+      "parameter": {
+        "fr": "Port de 2 doses, température 15–30 °C et rappel 911",
+        "en": "Carry 2 doses, 15–30 °C storage & 911 action"
+      },
+      "targetRange": {
+        "fr": "2 dispositifs actifs non expirés en permanence ; 15–30 °C (jamais réfrigérer ni laisser dans l’auto l’hiver/été !) ; répétition q5–15 min",
+        "en": "2 active unexpired devices carried at all times; 15–30 °C (never refrigerate or leave in Quebec winter/summer car!); repeat q5–15 min"
+      },
+      "rationale": {
+        "fr": "Réduit la mortalité liée au délai d’injection, à l’inactivation thermique et aux réactions biphasiques.",
+        "en": "Reduces mortality from delayed dosing, temperature degradation, and biphasic reactions."
+      },
+      "citationRef": "dpd-epipen"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "anaph-epipen",
+      "drugClass": {
+        "fr": "Auto-injecteur IM (EpiPen / EpiPen Jr)",
+        "en": "IM Auto-Injector (EpiPen / EpiPen Jr)"
+      },
+      "medicationInn": "epinephrine",
+      "brandExamplesCanada": [
+        "EpiPen",
+        "EpiPen Jr"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "EpiPen 0,3 mg (>= 30 kg, DIN 00509558) et EpiPen Jr 0,15 mg (15–30 kg, DIN 00578657) : face antérolatérale de la cuisse (vastus lateralis), maintenir 3 secondes (possible à travers les vêtements). Répéter q5–15 min si absence d’amélioration + 911 immédiat.",
+        "en": "EpiPen 0.3 mg (>= 30 kg, DIN 00509558) and EpiPen Jr 0.15 mg (15–30 kg, DIN 00578657): mid-anterolateral thigh (vastus lateralis), hold 3 seconds (can inject through clothing). Repeat q5–15 min if no improvement + immediate 911."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "EpiPen 0,3 mg (>= 30 kg, DIN 00509558) et EpiPen Jr 0,15 mg (15–30 kg, DIN 00578657) : face antérolatérale de la cuisse (vastus lateralis), maintenir 3 secondes (possible à travers les vêtements). Répéter q5–15 min si absence d’amélioration + 911 immédiat.",
+        "en": "EpiPen 0.3 mg (>= 30 kg, DIN 00509558) and EpiPen Jr 0.15 mg (15–30 kg, DIN 00578657): mid-anterolateral thigh (vastus lateralis), hold 3 seconds (can inject through clothing). Repeat q5–15 min if no improvement + immediate 911."
+      },
+      "citationRef": "dpd-epipen"
+    },
+    {
+      "id": "anaph-neffy",
+      "drugClass": {
+        "fr": "Vaporisateur nasal d’épinéphrine (Neffy 2 mg)",
+        "en": "Intranasal Epinephrine Spray (Neffy 2 mg)"
+      },
+      "medicationInn": "epinephrine",
+      "brandExamplesCanada": [
+        "Neffy"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Neffy 2 mg (DIN 02567121, >= 30 kg, DPD actif) : 1 pulvérisation dans une narine ; répéter dans la MÊME narine après 5 min si symptômes persistants. Avertir que chirurgie nasale/polypes peuvent modifier l’absorption. Toujours appeler 911 et transporter 2 doses !",
+        "en": "Neffy 2 mg (DIN 02567121, >= 30 kg, DPD active): 1 spray into one nostril; repeat in the SAME nostril after 5 min if symptoms persist. Counsel nasal surgery/polyps may alter absorption. Always call 911 and carry 2 doses!"
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Neffy 2 mg (DIN 02567121, >= 30 kg, DPD actif) : 1 pulvérisation dans une narine ; répéter dans la MÊME narine après 5 min si symptômes persistants. Avertir que chirurgie nasale/polypes peuvent modifier l’absorption. Toujours appeler 911 et transporter 2 doses !",
+        "en": "Neffy 2 mg (DIN 02567121, >= 30 kg, DPD active): 1 spray into one nostril; repeat in the SAME nostril after 5 min if symptoms persist. Counsel nasal surgery/polyps may alter absorption. Always call 911 and carry 2 doses!"
+      },
+      "citationRef": "dpd-neffy"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "anaph-beta-blocker",
+      "category": "pharmacodynamic-effect-on-other-drugs",
+      "direction": {
+        "fr": "Épinéphrine + bêta-bloquants non sélectifs",
+        "en": "Epinephrine + non-selective beta-blockers"
+      },
+      "interactingAgents": [
+        "epinephrine",
+        "propranolol",
+        "timolol-ophthalmic"
+      ],
+      "mechanism": {
+        "fr": "Atténuation de la réponse bêta-adrénergique et vasoconstriction alpha non opposée.",
+        "en": "Blunted beta-adrenergic response with unopposed alpha-vasoconstriction."
+      },
+      "clinicalManagement": {
+        "fr": "Donner quand même épinéphrine SANS DÉLAI + 911 ; l’urgence pourra administrer glucagon IV si réfractaire.",
+        "en": "Still give epinephrine WITHOUT DELAY + 911; ED may administer IV glucagon if refractory."
+      },
+      "citationRef": "csaci-anaphylaxis"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "anaph-post-dose",
+      "profile": {
+        "fr": "Positionnement et surveillance post-dose",
+        "en": "Positioning & post-dose protocol"
+      },
+      "initialDose": {
+        "fr": "Dose 1 immédiate -> 911 -> décubitus dorsal, jambes surélevées.",
+        "en": "Immediate Dose 1 -> 911 -> supine, legs elevated."
+      },
+      "stepAdjustment": {
+        "fr": "Dose 2 à 5–15 min (5 min Neffy) si détresse persistante ou récidive.",
+        "en": "Dose 2 at 5–15 min (5 min Neffy) if persistent or recurrent distress."
+      },
+      "monitoringInterval": {
+        "fr": "Risque biphasique 1–72 h (surtout < 8–12 h) — observation médicale obligatoire.",
+        "en": "Biphasic risk 1–72 h (mostly < 8–12 h) — mandatory medical observation."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Ne JAMAIS faire lever brusquement le patient (risque de collapsus/décès subit) ; position assise si dyspnée sévère, décubitus latéral gauche si grossesse/vomissements.",
+        "en": "NEVER let patient stand up abruptly (empty-ventricle sudden collapse!); sit up if severe dyspnea, left lateral if pregnant/vomiting."
+      },
+      "citationRef": "csaci-anaphylaxis"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "anaph-readiness",
+      "phase": {
+        "fr": "Préparation patient / école / milieu de garde",
+        "en": "Patient / school / daycare readiness"
+      },
+      "parameters": {
+        "fr": "Dates de péremption, fenêtre limpide (EpiPen), température 15–30 °C, entraînement annuel au démonstrateur, présence de 2 doses.",
+        "en": "Expiry dates, clear viewing window (EpiPen), 15–30 °C storage, annual trainer demo, 2 doses present."
+      },
+      "interval": {
+        "fr": "À chaque renouvellement et avant la saison estivale/scolaire.",
+        "en": "At every refill and before summer/school year."
+      },
+      "actionThresholds": {
+        "fr": "Liquide trouble/coloré ou dispositif expiré/gelé -> remplacer immédiatement.",
+        "en": "Cloudy/discolored solution or expired/frozen device -> replace immediately."
+      },
+      "citationRef": "dpd-epipen"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "anaph-peds-elderly",
+      "population": {
+        "fr": "Enfants (15–30 kg) et patients âgés sous bêta-bloquant",
+        "en": "Children (15–30 kg) & elderly on beta-blockers"
+      },
+      "recommendations": {
+        "fr": "15–30 kg : EpiPen Jr 0,15 mg ; >= 30 kg : EpiPen 0,3 mg ou Neffy 2 mg. Prévoir renouvellement automatique avant expiration.",
+        "en": "15–30 kg: EpiPen Jr 0.15 mg; >= 30 kg: EpiPen 0.3 mg or Neffy 2 mg. Schedule proactive expiry renewal reminders."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Éviter tout usage de dispositifs non commercialisés ou rappelés (Emerade / Allerject).",
+        "en": "Never use recalled or unmarketed devices (Emerade / Allerject)."
+      },
+      "citationRef": "dpd-epipen"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "anaph-plan",
+      "topic": {
+        "fr": "Plan d’action écrit et démonstration",
+        "en": "Written action plan & trainer demo"
+      },
+      "guidance": {
+        "fr": "Remettre un plan d’action anaphylaxie à l’école/employeur ; pratiquer avec le démonstrateur sans aiguille ; ne jamais laisser l’épinéphrine dans le coffre à gants en hiver québécois ou en plein soleil.",
+        "en": "Provide written action plan to school/workplace; practice with needleless trainer; never store epinephrine in a freezing Quebec winter car or hot glovebox."
+      },
+      "citationRef": "csaci-anaphylaxis"
+    }
+  ]
+}

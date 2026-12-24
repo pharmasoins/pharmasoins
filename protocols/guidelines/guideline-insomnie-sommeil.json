@@ -1,0 +1,355 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "insomnie-sommeil",
+  "title": {
+    "fr": "Ligne directrice clinique — Insomnie et troubles du sommeil",
+    "en": "Clinical Practice Guideline — Insomnia and Sleep Disorders"
+  },
+  "conditionName": {
+    "fr": "Insomnie chronique/aiguë et intendance des hypnotiques chez l’adulte",
+    "en": "Adult acute/chronic insomnia and hypnotic stewardship"
+  },
+  "clinicalDomains": [
+    "sante-mentale",
+    "maladies-chroniques",
+    "geriatrie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-anxiete-generalisee",
+    "chronic-depression-majeure"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Synthèse bilingue originale : TCC-I en 1re ligne obligatoire, dépistage causes secondaires (AOS, SJSR ferritine < 75 µg/L), échelle hypnotique canadienne (zopiclone 3,75–7,5 mg / >= 12 h conduite, Sublinox SL zolpidem, DORA lemborexant/daridorexant CI narcolepsie, doxépine 3–6 mg, mélatonine MVL), et alerte Choisir avec soin : JAMAIS quétiapine pour insomnie primaire non compliquée.",
+    "en": "Original bilingual synthesis: mandatory CBT-I first-line, secondary-cause screen (OSA, RLS ferritin < 75 µg/L), Canadian hypnotic ladder (zopiclone 3.75–7.5 mg / >= 12 h driving, Sublinox SL zolpidem, DORAs lemborexant/daridorexant CI narcolepsy, doxepin 3–6 mg, OTC melatonin), and Choosing Wisely warning: NEVER quetiapine for uncomplicated primary insomnia."
+  },
+  "keywords": [
+    "insomnie",
+    "insomnia",
+    "tcc-i",
+    "cbt-i",
+    "zopiclone",
+    "imovane",
+    "zolpidem",
+    "sublinox",
+    "eszopiclone",
+    "lemborexant",
+    "dayvigo",
+    "daridorexant",
+    "quviviq",
+    "doxepin",
+    "silenor",
+    "trazodone",
+    "melatonin",
+    "quetiapine",
+    "ferritine",
+    "sjsr",
+    "rls"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : comportement complexe du sommeil mettant la vie en danger (conduite en somnambulisme), surdosage ou dépression respiratoire (hypnotique + opioïde/alcool), priapisme > 4 h sous trazodone, ou crise suicidaire.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: dangerous complex sleep behavior (sleep-driving), overdose or respiratory depression (hypnotic + opioid/alcohol), priapism > 4 h on trazodone, or suicidal crisis."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811 ou Info-Social 811 (option 2).",
+      "en": "Without critical warning signs, direct to Info-Santé 811 or Info-Social 811 (option 2)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from Choosing Wisely Canada / Deprescribing.org BZRA guidance (cite-only), Health Canada DPD & zopiclone safety update (OGL-Canada-2.0), and US-Gov-Public-Domain openFDA labels. Zero cite-only verbatim quotes, zero RAMQ payability claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "cwc-insomnia",
+      "authority": "Choosing Wisely Canada",
+      "title": "Choosing Wisely Canada — Avoid Antipsychotics & BZRAs for Primary Insomnia",
+      "url": "https://choosingwiselycanada.org/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "deprescribing-bzra",
+      "authority": "Deprescribing.org",
+      "title": "BZRA Deprescribing Guidelines",
+      "url": "https://deprescribing.org/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-zopiclone",
+      "authority": "Health Canada",
+      "title": "Imovane (zopiclone) & Generics — New Dosage Recommendations to Minimize Next-Day Impairment (OGL-Canada-2.0)",
+      "url": "https://recalls-rappels.canada.ca/en",
+      "publishedDate": "2014-11-18"
+    },
+    {
+      "id": "phac-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database — Canadian Hypnotics (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "insomnia-cbti-first-line",
+      "category": "first-line-assessment",
+      "title": {
+        "fr": "TCC-I 1re ligne & dépistage des causes secondaires",
+        "en": "CBT-I First-Line & Secondary-Cause Screen"
+      },
+      "criteria": {
+        "fr": "La TCC-I (contrôle du stimulus, restriction du sommeil, hygiène du sommeil) est la 1re ligne OBLIGATOIRE avant tout hypnotique. Dépister systématiquement : AOS (ronflements/apnées — hypnotiques aggravent l’hypoxie !), SJSR (vérifier ferritine < 75 µg/L !), TDM/TAG/bipolarité, nycturie/IC, RGO, douleur, alcool/caféine/stimulants/corticoïdes.",
+        "en": "CBT-I (stimulus control, sleep restriction, sleep hygiene) is MANDATORY first-line before hypnotics. Always screen secondary causes: OSA (snoring/apneas — hypnotics worsen hypoxemia!), RLS (check ferritin < 75 µg/L!), MDD/GAD/bipolar, nocturia/HF, GERD, pain, alcohol/caffeine/stimulants/steroids."
+      },
+      "citationRef": "cwc-insomnia"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "ins-z-drugs",
+      "drugClass": {
+        "fr": "Hypnotiques Z (court terme seulement)",
+        "en": "Z-drug hypnotics (short-term only)"
+      },
+      "medicationInn": "zopiclone / zolpidem / eszopiclone",
+      "brandExamplesCanada": [
+        "Imovane",
+        "Sublinox",
+        "Lunesta"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "Zopiclone (non-FDA) : 3,75 mg initial / aîné / hépatique / rénal / CYP3A4i (max 7,5 mg). Zolpidem Sublinox SL ODT : 5 mg femmes et aînés (éviter repas). Eszopiclone : 1 mg (max 2 mg aîné).",
+        "en": "Zopiclone (non-FDA): 3.75 mg start / elderly / hepatic / renal / CYP3A4i (max 7.5 mg). Zolpidem Sublinox SL ODT: 5 mg women & elderly (away from food). Eszopiclone: 1 mg (max 2 mg elderly)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Court terme <= 7–10 j à 4 semaines max.",
+        "en": "Short-term <= 7–10 d up to 4 weeks max."
+      },
+      "titrationGuidance": {
+        "fr": "Zopiclone : altération conduite >= 12 h ! Comportements complexes du sommeil -> ARRÊT immédiat.",
+        "en": "Zopiclone: next-day driving impairment >= 12 h! Complex sleep behaviors -> STOP immediately."
+      },
+      "renalAdjustment": {
+        "fr": "Zopiclone 3,75 mg max si MRC.",
+        "en": "Zopiclone cap 3.75 mg in CKD."
+      },
+      "hepaticAdjustment": {
+        "fr": "Zopiclone 3,75 mg max si insuffisance hépatique.",
+        "en": "Zopiclone cap 3.75 mg in hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "AOS sévère, myasthénie grave, comportements complexes antérieurs, insuffisance hépatique sévère.",
+        "en": "Severe OSA, myasthenia gravis, prior complex sleep behaviors, severe hepatic failure."
+      },
+      "adverseEffects": {
+        "fr": "Chutes, confusion aînés, dysgueusie métallique, somnambulisme/conduite endormie.",
+        "en": "Falls, elderly delirium, metallic taste, sleepwalking/sleep-driving."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Suvorexant (Belsomra) annulé au Canada ; rameltéon NON commercialisé au Canada.",
+        "en": "Suvorexant (Belsomra) cancelled post-market in Canada; ramelteon NOT marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Éviter absolument quétiapine et antihistaminiques 1re gén. (diphénhydramine/doxylamine) en insomnie primaire (Beers/Choisir avec soin).",
+        "en": "Strictly avoid quetiapine and 1st-gen antihistamines (diphenhydramine/doxylamine) for primary insomnia (Beers/Choosing Wisely)."
+      },
+      "citationRef": "hc-zopiclone"
+    },
+    {
+      "id": "ins-dora-lowdose",
+      "drugClass": {
+        "fr": "DORA (antagonistes de l’orexine) & doxépine faible dose",
+        "en": "DORAs & low-dose doxepin"
+      },
+      "medicationInn": "lemborexant / daridorexant / doxepin / melatonin",
+      "brandExamplesCanada": [
+        "Dayvigo",
+        "Quviviq",
+        "Silenor"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "Lemborexant 5–10 mg HS, daridorexant 25–50 mg HS (>= 7 h fenêtre sommeil) ; doxépine Silenor 3–6 mg HS (>= 3 h post-repas) ; mélatonine MVL 0,5–5 mg.",
+        "en": "Lemborexant 5–10 mg HS, daridorexant 25–50 mg HS (>= 7 h sleep window); doxepin Silenor 3–6 mg HS (>= 3 h post-meal); OTC melatonin 0.5–5 mg."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Respecter plafonds CYP3A4i et hépatiques.",
+        "en": "Respect CYP3A4i and hepatic caps."
+      },
+      "titrationGuidance": {
+        "fr": "Aucune garantie d’admissibilité RAMQ sur les DORA.",
+        "en": "No RAMQ payability guarantee for DORAs."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement majeur DORA.",
+        "en": "No major DORA renal adjustment."
+      },
+      "hepaticAdjustment": {
+        "fr": "Lemborexant max 5 mg (Child-Pugh B) ; éviter Child-Pugh C.",
+        "en": "Lemborexant max 5 mg (Child-Pugh B); avoid Child-Pugh C."
+      },
+      "contraindications": {
+        "fr": "DORA : CI ABSOLUE narcolepsie !",
+        "en": "DORAs: ABSOLUTE CI narcolepsy!"
+      },
+      "adverseEffects": {
+        "fr": "Somnolence, paralysie du sommeil/rêves vifs (DORA) ; trazodone (hors indication) : chutes et priapisme > 4 h -> 911.",
+        "en": "Somnolence, sleep paralysis/vivid dreams (DORAs); off-label trazodone: falls and priapism > 4 h -> 911."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Tous commercialisés au Canada (mélatonine MVL : aucun acte RAMQ).",
+        "en": "All marketed in Canada (OTC melatonin: zero RAMQ billing links)."
+      },
+      "clinicalPearls": {
+        "fr": "DORA : moindre dépendance physique/rebond que BZRA/Z-drugs.",
+        "en": "DORAs: lower physical dependence/rebound than BZRAs/Z-drugs."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "ins-review",
+      "phase": {
+        "fr": "Réévaluation et déprescription",
+        "en": "Reassessment & deprescribing"
+      },
+      "parameters": {
+        "fr": "Efficacité, conduite >= 12 h, chutes, comportements complexes, ferritine (SJSR).",
+        "en": "Efficacy, >= 12 h driving, falls, complex sleep behaviors, ferritin (RLS)."
+      },
+      "interval": {
+        "fr": "2–4 semaines puis tentative de réduction progressive.",
+        "en": "2–4 wk then gradual taper review."
+      },
+      "actionThresholds": {
+        "fr": "Somnambulisme/conduite endormie -> arrêt immédiat ; danger -> 911.",
+        "en": "Sleepwalking/sleep-driving -> immediate stop; danger -> 911."
+      },
+      "citationRef": "deprescribing-bzra"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "ins-cbti",
+      "topic": {
+        "fr": "TCC-I, hygiène et ressources de crise",
+        "en": "CBT-I, hygiene & crisis lines"
+      },
+      "guidance": {
+        "fr": "Prioriser la TCC-I. Heure de lever constante, éviter écrans/caféine/alcool tardif. Crise 24/7 : 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811.",
+        "en": "Prioritize CBT-I. Consistent wake time, avoid late screens/caffeine/alcohol. 24/7 crisis: 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811."
+      },
+      "citationRef": "phac-988"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "ins-stewardship-target",
+      "population": {
+        "fr": "Adulte avec insomnie chronique",
+        "en": "Adult with chronic insomnia"
+      },
+      "parameter": {
+        "fr": "Utilisation de TCC-I et durée hypnotique",
+        "en": "CBT-I adoption and hypnotic duration"
+      },
+      "targetRange": {
+        "fr": "TCC-I 1re ligne ; hypnotique <= 7–10 j à 4 sem max ; ferritine >= 75 µg/L si SJSR",
+        "en": "CBT-I first-line; hypnotic <= 7–10 d to 4 wk max; ferritin >= 75 µg/L if RLS"
+      },
+      "rationale": {
+        "fr": "Réduit les chutes, troubles cognitifs, conduite altérée >= 12 h et dépendance.",
+        "en": "Reduces falls, cognitive harm, >= 12 h driving impairment, and dependence."
+      },
+      "citationRef": "cwc-insomnia"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "ins-sedatives-cyp3a4",
+      "category": "serotonergic-cns",
+      "direction": {
+        "fr": "HAUSSE sédation/dépression respiratoire/exposition",
+        "en": "INCREASED sedation/respiratory depression/exposure"
+      },
+      "interactingAgents": [
+        "zopiclone",
+        "zolpidem",
+        "lemborexant",
+        "daridorexant",
+        "opioids",
+        "clarithromycin"
+      ],
+      "mechanism": {
+        "fr": "Synergie dépressive SNC (opioïdes/alcool) et inhibition CYP3A4 sur hypnotiques Z et DORA.",
+        "en": "Additive CNS depression (opioids/alcohol) and CYP3A4 inhibition on Z-drugs and DORAs."
+      },
+      "clinicalManagement": {
+        "fr": "Limiter zopiclone à 3,75 mg si CYP3A4i/aîné/MRC/hépatique ; éviter DORA avec CYP3A4i fort ; opioïde -> 911 + naloxone.",
+        "en": "Cap zopiclone at 3.75 mg with CYP3A4i/elderly/CKD/hepatic; avoid DORAs w/ strong CYP3A4i; opioid -> 911 + naloxone."
+      },
+      "citationRef": "hc-zopiclone"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "ins-step-ladder",
+      "profile": {
+        "fr": "Escalade après échec TCC-I vérifié",
+        "en": "Escalation after documented CBT-I"
+      },
+      "initialDose": {
+        "fr": "Zopiclone 3,75 mg / Sublinox 5 mg / lemborexant 5 mg / doxépine 3 mg selon profil.",
+        "en": "Zopiclone 3.75 mg / Sublinox 5 mg / lemborexant 5 mg / doxepin 3 mg per profile."
+      },
+      "stepAdjustment": {
+        "fr": "Réévaluer à 2–4 sem et planifier déprescription graduelle (deprescribing-bzra-algorithm).",
+        "en": "Reassess at 2–4 wk and plan gradual deprescribing (deprescribing-bzra-algorithm)."
+      },
+      "monitoringInterval": {
+        "fr": "Somnolence diurne, conduite >= 12 h, chutes, comportements complexes.",
+        "en": "Daytime somnolence, >= 12 h driving, falls, complex sleep behaviors."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Conduite en somnambulisme/surdosage -> STOP & 911 ; priapisme > 4 h sous trazodone -> 911.",
+        "en": "Sleep-driving/overdose -> STOP & 911; trazodone priapism > 4 h -> 911."
+      },
+      "citationRef": "deprescribing-bzra"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "ins-elderly-osa",
+      "population": {
+        "fr": "Aînés, AOS et grossesse",
+        "en": "Older adults, OSA, and pregnancy"
+      },
+      "recommendations": {
+        "fr": "JAMAIS utiliser la quétiapine ou diphénhydramine/doxylamine en insomnie primaire simple (Choisir avec soin / Beers).",
+        "en": "NEVER use quetiapine or diphenhydramine/doxylamine for uncomplicated primary insomnia (Choosing Wisely / Beers)."
+      },
+      "cautionsAndExclusions": {
+        "fr": "DORA : CI absolue en narcolepsie ; zéro garantie RAMQ. Crise : 911 / 988 / 1-866-APPELLE / Info-Social 811.",
+        "en": "DORAs: absolute CI in narcolepsy; no RAMQ guarantee. Crisis: 911 / 988 / 1-866-APPELLE / Info-Social 811."
+      },
+      "citationRef": "cwc-insomnia"
+    }
+  ]
+}

@@ -1,0 +1,485 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-anxiete-generalisee",
+  "title": {
+    "fr": "Trouble d’anxiété généralisée (TAG) — Ajustement et suivi",
+    "en": "Generalized Anxiety Disorder (GAD) — Adjustment & Monitoring"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": [
+    "sante-mentale",
+    "maladies-chroniques"
+  ],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Démarche bilingue pour l’adulte avec TAG confirmé : exclure urgence cardiaque/EP mimant la panique et crise suicidaire (911 / 988 / 1-866-APPELLE / Info-Social 811 option 2), appliquer la règle début-lent (demi-dose 1–2 sem), suivre GAD-7, limiter les BZRA (<= 2–4 sem) et soutenir la déprescription. Pointeur Règle 32 (KL) sans adjudication RAMQ.",
+    "en": "Bilingual pathway for adults with confirmed GAD: exclude cardiac/PE panic mimics and suicidal crisis (911 / 988 / 1-866-APPELLE / Info-Social 811 option 2), apply start-low-go-slow (half dose 1–2 wk), track GAD-7, cap BZRA bridges (<= 2–4 wk), and support deprescribing. Rule 32 (KL) pointer only; no RAMQ adjudication."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : douleur thoracique/dyspnée aiguë (écarter SCA/EP), risque suicidaire imminent, surdosage BZRA + opioïde ou convulsion de sevrage.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: acute chest pain/dyspnea (rule out ACS/PE), imminent suicide risk, BZRA + opioid overdose, or withdrawal seizure."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence d’urgence vitale, orienter vers Info-Santé 811 ou Info-Social 811 (option 2).",
+      "en": "When life-threatening emergency is absent, direct patients to Info-Santé 811 or Info-Social 811 (option 2)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol from Canadian anxiety/OCD/PTSD clinical guidelines (cite-only), Choosing Wisely Canada BZRA guidance, OPQ Bill 67 framework, and US-Gov-Public-Domain NIH/NIMH anxiety overview. Zero cite-only verbatim quotes, zero RAMQ payability claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de l’article 17 de la Loi sur la pharmacie, du PL 67 (décrets 1340-2026/1341-2026, 2026-12-09) et des normes OPQ, le pharmacien peut ajuster un traitement de fond déjà prescrit pour le TAG diagnostiqué et accompagner la déprescription des BZRA.",
+      "en": "Under Québec Pharmacy Act s. 17, Bill 67 (Decrees 1340-2026/1341-2026, 2026-12-09), and OPQ standards, pharmacists may adjust previously prescribed maintenance therapy for diagnosed GAD and support BZRA deprescribing."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-gad",
+        "label": {
+          "fr": "Diagnostic confirmé de TAG, score GAD-7 de base documenté et revue DSQ.",
+          "en": "Confirmed GAD diagnosis, baseline GAD-7 score documented, and DSQ review."
+        },
+        "citationRef": "nimh-anxiety"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "gad-emergency-excl",
+        "label": {
+          "fr": "Douleur thoracique/dyspnée aiguë (911), suicidalité active (911/988), sevrage sévère BZRA, bipolarité instable ou < 18 ans.",
+          "en": "Acute chest pain/dyspnea (911), active suicidality (911/988), severe BZRA withdrawal, unstable bipolar, or age < 18."
+        },
+        "citationRef": "hc-988"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner GAD-7, durée BZRA/opioïdes, règles début-lent, avis écrit au prescripteur et suivi à 2–4 sem.",
+        "en": "Document GAD-7, BZRA/opioid duration, start-low-go-slow plan, written prescriber notice, and 2–4 wk follow-up."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pointeur documentaire Règle 32 : champ chronique KL (Anxiété généralisée). Vérifier l’admissibilité active directement dans le Manuel des pharmaciens RAMQ — Pharmasoins n’adjudique pas la payabilité.",
+      "en": "Rule 32 reference pointer only: chronic field KL (Generalized anxiety). Verify active eligibility directly in the official RAMQ Pharmacists Manual — Pharmasoins does not adjudicate payability."
+    }
+  },
+  "citations": [
+    {
+      "id": "nimh-anxiety",
+      "authority": "NIH / NIMH",
+      "title": "Anxiety Disorders — Symptoms & Treatment (US-Gov-Public-Domain)",
+      "url": "https://www.nimh.nih.gov/health/topics/anxiety-disorders",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "cwc-bzra",
+      "authority": "Choosing Wisely Canada",
+      "title": "Choosing Wisely Canada — Benzodiazepines & Z-Drugs Stewardship",
+      "url": "https://choosingwiselycanada.org/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "acute_cardiac_or_suicide",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "fr": "Douleur thoracique/dyspnée aiguë, crise suicidaire imminente ou surdosage BZRA/opioïde ?",
+        "en": "Acute chest pain/dyspnea, imminent suicidal crisis, or BZRA/opioid overdose?"
+      }
+    },
+    {
+      "id": "bzra_withdrawal_or_under18",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "fr": "Sevrage BZRA actif, bipolarité/psychose instable ou âge < 18 ans ?",
+        "en": "Active BZRA withdrawal, unstable bipolar/psychosis, or age < 18?"
+      }
+    },
+    {
+      "id": "chronic_bzra_or_opioid",
+      "type": "boolean",
+      "required": false,
+      "label": {
+        "fr": "Utilisation chronique de BZRA (> 4 sem) ou co-prescription opioïde ?",
+        "en": "Chronic BZRA use (> 4 wk) or concurrent opioid prescription?"
+      }
+    },
+    {
+      "id": "gad7_score",
+      "type": "number",
+      "required": false,
+      "label": {
+        "fr": "Score GAD-7 actuel (0–21)",
+        "en": "Current GAD-7 score (0–21)"
+      },
+      "min": 0,
+      "max": 21
+    },
+    {
+      "id": "weeks_on_current_dose",
+      "type": "number",
+      "required": false,
+      "label": {
+        "fr": "Semaines à la dose actuelle",
+        "en": "Weeks on current dose"
+      },
+      "min": 0,
+      "max": 104
+    },
+    {
+      "id": "confirmed_gad_diagnosis",
+      "type": "boolean",
+      "required": false,
+      "label": {
+        "fr": "Diagnostic de TAG confirmé et traitement actif ?",
+        "en": "Confirmed GAD diagnosis with active prescription?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "gad-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Douleur thoracique/EP, crise suicidaire ou surdosage BZRA+opioïde -> 911 (+ 988 / 1-866-APPELLE / naloxone).",
+        "en": "Chest pain/PE, suicidal crisis, or BZRA+opioid overdose -> 911 (+ 988 / 1-866-APPELLE / naloxone)."
+      },
+      "when": {
+        "questionId": "acute_cardiac_or_suicide",
+        "equals": true
+      },
+      "citationRef": "hc-988"
+    },
+    {
+      "code": "gad-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Sevrage BZRA sévère, bipolarité instable ou < 18 ans — évaluation médicale requise.",
+        "en": "Severe BZRA withdrawal, unstable bipolar, or age < 18 — physician evaluation required."
+      },
+      "when": {
+        "questionId": "bzra_withdrawal_or_under18",
+        "equals": true
+      },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "gad7-severity-band",
+      "name": {
+        "fr": "Gravité GAD-7",
+        "en": "GAD-7 Severity Band"
+      },
+      "description": {
+        "fr": "Aide documentaire à la stratification de la gravité du TAG selon le score GAD-7 (non validée cliniquement automatiquement).",
+        "en": "Documentation support for stratifying GAD severity by GAD-7 score (not automatically clinically validated)."
+      },
+      "citationRef": "nimh-anxiety",
+      "items": [
+        {
+          "id": "gad-5",
+          "questionId": "gad7_score",
+          "label": {
+            "fr": "GAD-7 >= 5 (+1)",
+            "en": "GAD-7 >= 5 (+1)"
+          },
+          "points": 1,
+          "when": {
+            "questionId": "gad7_score",
+            "gte": 5
+          }
+        },
+        {
+          "id": "gad-10",
+          "questionId": "gad7_score",
+          "label": {
+            "fr": "GAD-7 >= 10 (+1)",
+            "en": "GAD-7 >= 10 (+1)"
+          },
+          "points": 1,
+          "when": {
+            "questionId": "gad7_score",
+            "gte": 10
+          }
+        },
+        {
+          "id": "gad-15",
+          "questionId": "gad7_score",
+          "label": {
+            "fr": "GAD-7 >= 15 (+1)",
+            "en": "GAD-7 >= 15 (+1)"
+          },
+          "points": 1,
+          "when": {
+            "questionId": "gad7_score",
+            "gte": 15
+          }
+        }
+      ],
+      "bands": [
+        {
+          "id": "gad-min",
+          "minScore": 0,
+          "maxScore": 0,
+          "label": {
+            "fr": "Minime (< 5)",
+            "en": "Minimal (< 5)"
+          },
+          "recommendation": {
+            "fr": "Maintenir thérapie et TCC.",
+            "en": "Maintain therapy and CBT."
+          }
+        },
+        {
+          "id": "gad-mild",
+          "minScore": 1,
+          "maxScore": 1,
+          "label": {
+            "fr": "Légère (5–9)",
+            "en": "Mild (5–9)"
+          },
+          "recommendation": {
+            "fr": "Soutien TCC et réévaluation 4 sem.",
+            "en": "CBT support and 4-wk review."
+          }
+        },
+        {
+          "id": "gad-mod",
+          "minScore": 2,
+          "maxScore": 2,
+          "label": {
+            "fr": "Modérée (10–14)",
+            "en": "Moderate (10–14)"
+          },
+          "recommendation": {
+            "fr": "Évaluer ajustement ISRS/IRSN (règle début-lent).",
+            "en": "Assess SSRI/SNRI titration (start-low-go-slow)."
+          }
+        },
+        {
+          "id": "gad-sev",
+          "minScore": 3,
+          "maxScore": 3,
+          "label": {
+            "fr": "Sévère (>= 15)",
+            "en": "Severe (>= 15)"
+          },
+          "recommendation": {
+            "fr": "Dépister suicidalité (988) et référer rapidement.",
+            "en": "Screen suicidality (988) and refer promptly."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "gad-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": {
+        "fr": "Transfert immédiat 911 (+ 988 / 1-866-APPELLE)",
+        "en": "Immediate 911 transfer (+ 988 / 1-866-APPELLE)"
+      },
+      "rationale": {
+        "fr": "Urgence cardiaque/respiratoire, crise suicidaire ou surdosage.",
+        "en": "Cardiac/respiratory emergency, suicidal crisis, or overdose."
+      },
+      "when": {
+        "any": [
+          {
+            "redFlagSeverity": "urgent-911"
+          }
+        ]
+      },
+      "citationRef": "hc-988"
+    },
+    {
+      "id": "gad-refer-md",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": {
+        "fr": "Référence médicale rapide",
+        "en": "Prompt physician referral"
+      },
+      "rationale": {
+        "fr": "Sevrage BZRA, bipolarité instable ou < 18 ans.",
+        "en": "BZRA withdrawal, unstable bipolar, or age < 18."
+      },
+      "when": {
+        "any": [
+          {
+            "redFlagSeverity": "refer-md-same-day"
+          }
+        ]
+      },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "id": "gad-bzra-deprescribe",
+      "priority": 40,
+      "outcome": "observation-supportive",
+      "label": {
+        "fr": "Revue de déprescription BZRA (Règle 38 / Choisir avec soin)",
+        "en": "BZRA deprescribing review (Rule 38 / Choosing Wisely)"
+      },
+      "rationale": {
+        "fr": "Limiter tout pont BZRA à <= 2–4 semaines ; éviter chez l’aîné et avec opioïdes.",
+        "en": "Cap BZRA bridges at <= 2–4 wk; avoid in elderly and with opioids."
+      },
+      "when": {
+        "all": [
+          {
+            "questionId": "chronic_bzra_or_opioid",
+            "equals": true
+          }
+        ]
+      },
+      "citationRef": "cwc-bzra"
+    },
+    {
+      "id": "gad-adjust",
+      "priority": 55,
+      "outcome": "adjust-therapy",
+      "label": {
+        "fr": "Ajuster ISRS/IRSN (règle début-lent)",
+        "en": "Adjust SSRI/SNRI (start-low-go-slow)"
+      },
+      "rationale": {
+        "fr": "TAG confirmé, >= 4 sem à la dose actuelle, GAD-7 >= 10 : titrer progressivement.",
+        "en": "Confirmed GAD, >= 4 wk on current dose, GAD-7 >= 10: titrate gradually."
+      },
+      "when": {
+        "all": [
+          {
+            "questionId": "confirmed_gad_diagnosis",
+            "equals": true
+          },
+          {
+            "questionId": "weeks_on_current_dose",
+            "gte": 4
+          },
+          {
+            "questionId": "gad7_score",
+            "gte": 10
+          }
+        ]
+      },
+      "citationRef": "nimh-anxiety"
+    },
+    {
+      "id": "gad-fallback",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": {
+        "fr": "Soutien TCC, hygiène de vie et suivi GAD-7",
+        "en": "CBT support, lifestyle review, and GAD-7 follow-up"
+      },
+      "rationale": {
+        "fr": "Données incomplètes ou essai précoce ; éviter toute interruption brusque.",
+        "en": "Incomplete review or early trial; avoid abrupt stop."
+      },
+      "when": {
+        "fallback": true
+      },
+      "citationRef": "nimh-anxiety"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "gad-first-line",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Escitalopram, Sertraline, or Venlafaxine XR",
+      "route": "PO",
+      "regimen": {
+        "fr": "Début-lent 1–2 sem (demi-dose : escitalopram 5 mg, sertraline 25 mg, venlafaxine XR 37,5 mg) puis cible TAG.",
+        "en": "Start-low-go-slow 1–2 wk (half dose: escitalopram 5 mg, sertraline 25 mg, venlafaxine XR 37.5 mg) then GAD target."
+      },
+      "duration": {
+        "fr": "Essai 6–8 sem (entretien >= 12 mois)",
+        "en": "6–8 wk trial (maintenance >= 12 mo)"
+      },
+      "cautions": {
+        "fr": "Buspirone : délai 2–4 sem (NON PRN, ne prévient pas sevrage BZRA).",
+        "en": "Buspirone: 2–4 wk onset (NOT PRN, does not prevent BZRA withdrawal)."
+      },
+      "citationRef": "nimh-anxiety"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "gad-crisis-cbt",
+      "label": {
+        "fr": "Psychothérapie TCC + ressources de crise : 911, 988, 1-866-APPELLE et Info-Social 811 (option 2).",
+        "en": "CBT psychotherapy + crisis lines: 911, 988, 1-866-APPELLE, and Info-Social 811 (option 2)."
+      },
+      "citationRef": "hc-988"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "gad-fu",
+      "timeframe": {
+        "fr": "1–2 semaines (< 25 ans) puis 2–4 et 6–8 semaines",
+        "en": "1–2 wk (< 25 y) then 2–4 and 6–8 wk"
+      },
+      "criteria": {
+        "fr": "GAD-7, agitation initiale, observance, déprescription BZRA.",
+        "en": "GAD-7, initial jitteriness, adherence, BZRA taper."
+      },
+      "actionIfNotImproved": {
+        "fr": "Référer au prescripteur pour optimisation ou TCC.",
+        "en": "Refer to prescriber for optimization or CBT."
+      },
+      "citationRef": "nimh-anxiety"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "chk-gad",
+      "label": {
+        "fr": "Écarter SCA/EP, suicidalité (911/988), abus BZRA et vérifier pointeur Règle 32 (KL).",
+        "en": "Rule out ACS/PE, suicidality (911/988), BZRA misuse, and note Rule 32 (KL) pointer."
+      },
+      "citationRef": "cwc-bzra"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "tpl-gad",
+      "label": {
+        "fr": "Consigner GAD-7, durée BZRA et avis médecin au dossier local chiffré.",
+        "en": "Record GAD-7, BZRA duration, and MD notice in local encrypted chart."
+      }
+    }
+  ]
+}

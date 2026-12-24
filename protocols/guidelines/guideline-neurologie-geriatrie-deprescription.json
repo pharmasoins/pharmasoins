@@ -1,0 +1,470 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "neurologie-geriatrie-deprescription",
+  "title": {
+    "fr": "Ligne directrice clinique — Neurologie et gériatrie : épilepsie, Parkinson, démence et déprescription (Beers/ACB)",
+    "en": "Clinical Practice Guideline — Neurology & Geriatrics: Epilepsy, Parkinson’s, Dementia & Deprescribing (Beers/ACB)"
+  },
+  "conditionName": {
+    "fr": "Épilepsie, maladie de Parkinson, démence et déprescription gériatrique (Règle 38 RAMQ)",
+    "en": "Epilepsy, Parkinson’s disease, dementia, and geriatric deprescribing (RAMQ Rule 38)"
+  },
+  "clinicalDomains": [
+    "neurologie",
+    "geriatrie",
+    "maladies-chroniques"
+  ],
+  "relatedProtocolIds": [
+    "chronic-depression-majeure",
+    "chronic-anxiete-generalisee",
+    "chronic-diabete-type-2"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Épilepsie (SANAD II : ne jamais arrêter brutalement -> état de mal 911 ; lévétiracétam CrCl < 80 / SI, lacosamide PR ECG, grossesse acide folique/valproate PPP), Parkinson (PD MED : lévodopa-carbidopa & Prolopa canadien À L’HEURE EXACTE, arrêt brutal -> hyperpyrexie 911, CI métoclopramide/antipsychotiques 1re gén./rispéridone, rasagiline CI tramadol/DM/IMAO, pramipexole/ropinirole jeu/somnolence), démence (DOMINO-AD : rivastigmine RETIRER L’ANCIEN TIMBRE -> 911, bradycardie IChE, antagonisme anticholinergique), Beers/STOPP/ACB (Coupland 2019, D-PRESCRIBE Québec, Règle 38 pointeur).",
+    "en": "Epilepsy (SANAD II: never stop abruptly -> status epilepticus 911; levetiracetam CrCl < 80 / SI, lacosamide ECG PR, pregnancy folic acid/valproate PPP), Parkinson’s (PD MED: STRICT ON-TIME levodopa-carbidopa & Canadian Prolopa, abrupt stop -> hyperpyrexia 911, CI metoclopramide/FGAs/risperidone, rasagiline CI tramadol/DM/MAOi, pramipexole/ropinirole impulse/sleep warnings), dementia (DOMINO-AD: rivastigmine REMOVE OLD PATCH -> 911, ChEI bradycardia, anticholinergic antagonism), Beers/STOPP/ACB (Coupland 2019, Quebec D-PRESCRIBE, Rule 38 pointer)."
+  },
+  "keywords": [
+    "epilepsie",
+    "levetiracetam",
+    "keppra",
+    "lacosamide",
+    "parkinson",
+    "levodopa",
+    "prolopa",
+    "stalevo",
+    "entacapone",
+    "rasagiline",
+    "pramipexole",
+    "ropinirole",
+    "demence",
+    "donepezil",
+    "aricept",
+    "rivastigmine",
+    "exelon",
+    "memantine",
+    "acb",
+    "beers",
+    "d-prescribe"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) / Info-Santé 811 — Urgence 911 : état de mal (> 5 min), hyperpyrexie-parkinsonisme (rigidité + fièvre), double timbre rivastigmine, bradycardie/syncope ou chute anticoagulée ; détresse suicidaire ASM/aidant : 988 / 1-866-APPELLE / Info-Social 811 (option 2).",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) / Info-Santé 811 — Call 911: status epilepticus (> 5 min), Parkinsonism-hyperpyrexia (rigidity + fever), rivastigmine double-patch, bradycardia/syncope, or anticoagulated fall; ASM/caregiver crisis: 988 / 1-866-APPELLE / Info-Social 811 (option 2)."
+    },
+    "infoSanteGuidance": {
+      "fr": "Hors urgence vitale : Info-Santé 811 (ou Info-Social 811 option 2 pour détresse psychologique).",
+      "en": "For non-emergency triage: Info-Santé 811 (or Info-Social 811 option 2 for psychological distress)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room bilingual synthesis citing CLAE (cite-only claegroup.org, never parked clae.org), Parkinson Canada (www.parkinson.ca), Alzheimer Society (alzheimer.ca), Deprescribing.org, NINDS/NIA/CDC epilepsy (US-Gov-Public-Domain), Health Canada DPD (OGL-Canada-2.0), and primary PMIDs (SANAD II 33838757/33838758, PD MED 24928805, DOMINO-AD 22397651, Coupland 31233095, D-PRESCRIBE 30422193). Zero copied AGS/STOPP tables; Rule 38 pointer-only.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "clae-epilepsy",
+      "authority": "Canadian League Against Epilepsy (CLAE)",
+      "title": "CLAE Clinical Epilepsy Resources (cite-only)",
+      "url": "https://claegroup.org/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "parkinson-ca",
+      "authority": "Parkinson Canada",
+      "title": "Parkinson Canada Medication Timing & Safety (cite-only)",
+      "url": "https://www.parkinson.ca/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "alzheimer-ca",
+      "authority": "Alzheimer Society of Canada",
+      "title": "Dementia Care Guidance (cite-only)",
+      "url": "https://alzheimer.ca/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "ninds-epilepsy",
+      "authority": "NIH / NINDS",
+      "title": "Epilepsy & Seizures (US-Gov-Public-Domain)",
+      "url": "https://www.ninds.nih.gov/health-information/disorders/epilepsy-and-seizures",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "nia-parkinsons",
+      "authority": "NIH / NIA",
+      "title": "Parkinson’s Disease Overview (US-Gov-Public-Domain)",
+      "url": "https://www.nia.nih.gov/health/parkinsons-disease/parkinsons-disease-causes-symptoms-and-treatments",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "pmid-sanad2-focal",
+      "authority": "Lancet",
+      "title": "SANAD II Focal Epilepsy (PMID 33838757)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33838757/",
+      "publishedDate": "2021-04-10"
+    },
+    {
+      "id": "pmid-sanad2-gen",
+      "authority": "Lancet",
+      "title": "SANAD II Generalized Epilepsy (PMID 33838758)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33838758/",
+      "publishedDate": "2021-04-10"
+    },
+    {
+      "id": "pmid-pdmed",
+      "authority": "Lancet",
+      "title": "PD MED Initial Parkinson’s Therapy (PMID 24928805)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24928805/",
+      "publishedDate": "2014-06-11"
+    },
+    {
+      "id": "pmid-domino",
+      "authority": "N Engl J Med",
+      "title": "DOMINO-AD Donepezil & Memantine (PMID 22397651)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22397651/",
+      "publishedDate": "2012-03-08"
+    },
+    {
+      "id": "pmid-dprescribe",
+      "authority": "JAMA",
+      "title": "Quebec D-PRESCRIBE Pharmacist RCT (PMID 30422193)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30422193/",
+      "publishedDate": "2018-11-13"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "neuro-geriatric-pillars",
+      "category": "classification",
+      "title": {
+        "fr": "Piliers épilepsie, Parkinson, démence et déprescription (Règle 38)",
+        "en": "Epilepsy, Parkinson’s, Dementia & Deprescribing Pillars (Rule 38)"
+      },
+      "criteria": {
+        "fr": "Épilepsie (SANAD II) : lamotrigine 1re ligne focale ; valproate supérieur généralisée SAUF femmes en âge de procréer (-> lévétiracétam / acide folique). Parkinson (PD MED) : lévodopa précoce supérieure aux agonistes dopaminergiques. Démence (DOMINO-AD / CCCDTD5) : maintien symptomatique modeste ; dépister douleur/infection/constipation avant tout antipsychotique SCPD ! Note spécialiste : anticorps IV anti-amyloïde (lécanémab/donanémab) hors officine orale.",
+        "en": "Epilepsy (SANAD II): lamotrigine 1st-line focal; valproate superior generalized EXCEPT women of childbearing potential (-> levetiracetam / folic acid). Parkinson’s (PD MED): early levodopa outperforms dopamine agonists. Dementia (DOMINO-AD / CCCDTD5): modest symptomatic stabilization; screen pain/UTI/constipation before BPSD antipsychotics! Specialist note: IV anti-amyloid mAbs (lecanemab/donanemab) are non-retail specialist infusions."
+      },
+      "clinicalNotes": {
+        "fr": "Exclusions Canada : zonisamide, opicapone et istradéfylline NE sont PAS commercialisés au Canada. Zéro table AGS/STOPP copiée.",
+        "en": "Canada exclusions: zonisamide, opicapone, and istradefylline are NOT marketed in Canada. Zero copied AGS/STOPP tables."
+      },
+      "citationRef": "clae-epilepsy"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "neuro-targets",
+      "population": {
+        "fr": "Patient épileptique, parkinsonien ou aîné polymédiqué",
+        "en": "Epilepsy, Parkinson’s, or polymedicated older adult"
+      },
+      "parameter": {
+        "fr": "Régularité horaire, sécurité anticholinergique et déprescription",
+        "en": "Strict timing, ACB safety & deprescribing"
+      },
+      "targetRange": {
+        "fr": "Lévodopa à l’heure exacte (délai < 30–60 min) ; zéro arrêt brutal ASM/lévodopa ; retrait ancien timbre rivastigmine ; ACB minimal (D-PRESCRIBE 43 % vs 12 %)",
+        "en": "Levodopa strictly on time (< 30–60 min delay); zero abrupt ASM/levodopa stop; remove old rivastigmine patch; minimize ACB (D-PRESCRIBE 43% vs 12%)"
+      },
+      "rationale": {
+        "fr": "Prévient état de mal, hyperpyrexie fatale, chutes, délirium et démence associée aux anticholinergiques.",
+        "en": "Prevents status epilepticus, fatal hyperpyrexia, falls, delirium, and anticholinergic-associated dementia."
+      },
+      "citationRef": "pmid-dprescribe"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "neuro-epilepsy",
+      "drugClass": {
+        "fr": "Anticonvulsivants modernes (ASM)",
+        "en": "Modern antiseizure medications (ASMs)"
+      },
+      "medicationInn": "levetiracetam",
+      "brandExamplesCanada": [
+        "lacosamide",
+        "brivaracetam",
+        "lamotrigine",
+        "valproic-acid"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "NE JAMAIS arrêter brutalement un ASM (état de mal épileptique -> 911 !). Maintenir le même fabricant (MIE). Lévétiracétam (Keppra) : ajuster si CrCl < 80 mL/min ; surveiller irritabilité/idées suicidaires (988/1-866-APPELLE ; brivaracétam souvent mieux toléré !). Lacosamide : vérifier PR à l’ECG (CI bloc AV 2e/3e degré !). Grossesse : valproate PPP strict + acide folique + suivi lamotrigine_tdm + échec COC sous inducteurs.",
+        "en": "NEVER abruptly stop an ASM (status epilepticus -> 911!). Keep consistent manufacturer (NTI ASMs). Levetiracetam (Keppra): adjust if CrCl < 80 mL/min; screen irritability/suicidality (988/1-866-APPELLE; brivaracetam often better tolerated!). Lacosamide: check ECG PR interval (CI 2nd/3rd-degree AV block!). Pregnancy: strict valproate PPP + folic acid + lamotrigine_tdm + COC failure on inducers."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "NE JAMAIS arrêter brutalement un ASM (état de mal épileptique -> 911 !). Maintenir le même fabricant (MIE). Lévétiracétam (Keppra) : ajuster si CrCl < 80 mL/min ; surveiller irritabilité/idées suicidaires (988/1-866-APPELLE ; brivaracétam souvent mieux toléré !). Lacosamide : vérifier PR à l’ECG (CI bloc AV 2e/3e degré !). Grossesse : valproate PPP strict + acide folique + suivi lamotrigine_tdm + échec COC sous inducteurs.",
+        "en": "NEVER abruptly stop an ASM (status epilepticus -> 911!). Keep consistent manufacturer (NTI ASMs). Levetiracetam (Keppra): adjust if CrCl < 80 mL/min; screen irritability/suicidality (988/1-866-APPELLE; brivaracetam often better tolerated!). Lacosamide: check ECG PR interval (CI 2nd/3rd-degree AV block!). Pregnancy: strict valproate PPP + folic acid + lamotrigine_tdm + COC failure on inducers."
+      },
+      "citationRef": "pmid-sanad2-focal"
+    },
+    {
+      "id": "neuro-parkinson",
+      "drugClass": {
+        "fr": "Maladie de Parkinson — Lévodopa & adjuvants",
+        "en": "Parkinson’s disease — Levodopa & adjuncts"
+      },
+      "medicationInn": "levodopa-carbidopa",
+      "brandExamplesCanada": [
+        "levodopa-benserazide",
+        "pramipexole",
+        "ropinirole",
+        "rasagiline",
+        "entacapone",
+        "amantadine"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "HORAIRE STRICT : lévodopa-carbidopa (Sinemet) et Prolopa (DIN 00386464) à l’heure exacte (arrêt brutal -> hyperpyrexie 911 !). Espacer fer (>= 2 h) et protéines (30–60 min). CI : métoclopramide/FGAs/rispéridone (-> dompéridone + QT). Pramipexole/ropinirole : alertes SC impulsions/somnolence + DAWS. Rasagiline : CI tramadol/mépéridine/DM/IMAO. Entacapone (Stalevo) : urine orange. Amantadine : CrCl < 50.",
+        "en": "STRICT ON-TIME: levodopa-carbidopa (Sinemet) & Prolopa (DIN 00386464) strictly on schedule (abrupt stop -> hyperpyrexia 911!). Space iron (>= 2 h) & protein (30–60 min). CI: metoclopramide/FGAs/risperidone (-> domperidone + QT). Pramipexole/ropinirole: HC impulse/sleep warnings + DAWS. Rasagiline: CI tramadol/meperidine/DM/MAOis. Entacapone (Stalevo): orange urine. Amantadine: CrCl < 50."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "HORAIRE STRICT : lévodopa-carbidopa (Sinemet) et Prolopa (DIN 00386464) à l’heure exacte (arrêt brutal -> hyperpyrexie 911 !). Espacer fer (>= 2 h) et protéines (30–60 min). CI : métoclopramide/FGAs/rispéridone (-> dompéridone + QT). Pramipexole/ropinirole : alertes SC impulsions/somnolence + DAWS. Rasagiline : CI tramadol/mépéridine/DM/IMAO. Entacapone (Stalevo) : urine orange. Amantadine : CrCl < 50.",
+        "en": "STRICT ON-TIME: levodopa-carbidopa (Sinemet) & Prolopa (DIN 00386464) strictly on schedule (abrupt stop -> hyperpyrexia 911!). Space iron (>= 2 h) & protein (30–60 min). CI: metoclopramide/FGAs/risperidone (-> domperidone + QT). Pramipexole/ropinirole: HC impulse/sleep warnings + DAWS. Rasagiline: CI tramadol/meperidine/DM/MAOis. Entacapone (Stalevo): orange urine. Amantadine: CrCl < 50."
+      },
+      "citationRef": "pmid-pdmed"
+    },
+    {
+      "id": "neuro-dementia",
+      "drugClass": {
+        "fr": "Démence — IChE et mémantine",
+        "en": "Dementia — ChEIs & memantine"
+      },
+      "medicationInn": "donepezil",
+      "brandExamplesCanada": [
+        "rivastigmine",
+        "galantamine",
+        "memantine"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "IChE (donépézil Aricept, rivastigmine Exelon, galantamine) et mémantine (5 -> 20 mg/j ; max 10 mg si CrCl < 30) : stabilisation symptomatique modeste (DOMINO-AD). TIMBRE RIVASTIGMINE : RETIRER L’ANCIEN TIMBRE AVANT D’EN APPLIQUER UN NOUVEAU (surdose fatale -> 911 !). Surveiller bradycardie/bloc AV/syncope (FC/ECG) et perte de poids ; antagonisme direct avec anticholinergiques (oxybutynine, diphenhydramine) !",
+        "en": "ChEIs (donepezil Aricept, rivastigmine Exelon, galantamine) and memantine (5 -> 20 mg/d; max 10 mg if CrCl < 30): modest symptomatic stabilization (DOMINO-AD). RIVASTIGMINE PATCH: REMOVE OLD PATCH BEFORE APPLYING NEW ONE (fatal double-patch overdose -> 911!). Monitor bradycardia/AV block/syncope (HR/ECG) & weight loss; direct antagonism with anticholinergics (oxybutynin, diphenhydramine)!"
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans et monographie).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans and monograph)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "IChE (donépézil Aricept, rivastigmine Exelon, galantamine) et mémantine (5 -> 20 mg/j ; max 10 mg si CrCl < 30) : stabilisation symptomatique modeste (DOMINO-AD). TIMBRE RIVASTIGMINE : RETIRER L’ANCIEN TIMBRE AVANT D’EN APPLIQUER UN NOUVEAU (surdose fatale -> 911 !). Surveiller bradycardie/bloc AV/syncope (FC/ECG) et perte de poids ; antagonisme direct avec anticholinergiques (oxybutynine, diphenhydramine) !",
+        "en": "ChEIs (donepezil Aricept, rivastigmine Exelon, galantamine) and memantine (5 -> 20 mg/d; max 10 mg if CrCl < 30): modest symptomatic stabilization (DOMINO-AD). RIVASTIGMINE PATCH: REMOVE OLD PATCH BEFORE APPLYING NEW ONE (fatal double-patch overdose -> 911!). Monitor bradycardia/AV block/syncope (HR/ECG) & weight loss; direct antagonism with anticholinergics (oxybutynin, diphenhydramine)!"
+      },
+      "citationRef": "pmid-domino"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "neuro-pd-chei-ddi",
+      "category": "pharmacodynamic-effect-on-other-drugs",
+      "direction": {
+        "fr": "Lévodopa/IChE/rasagiline — antagonismes et sérotonine",
+        "en": "Levodopa/ChEI/rasagiline — antagonism & serotonin"
+      },
+      "interactingAgents": [
+        "levodopa-carbidopa",
+        "metoclopramide",
+        "rasagiline",
+        "tramadol",
+        "donepezil",
+        "oxybutynin"
+      ],
+      "mechanism": {
+        "fr": "Blocage D2 striatal, syndrome sérotoninergique et antagonisme muscarinique.",
+        "en": "Striatal D2 blockade, serotonin syndrome, and muscarinic antagonism."
+      },
+      "clinicalManagement": {
+        "fr": "CI métoclopramide/FGAs/rispéridone (Parkinson), CI tramadol/DM/IMAO (rasagiline), éviter oxybutynine/diphenhydramine (IChE).",
+        "en": "CI metoclopramide/FGAs/risperidone (Parkinson’s), CI tramadol/DM/MAOi (rasagiline), avoid oxybutynin/diphenhydramine (ChEIs)."
+      },
+      "citationRef": "parkinson-ca"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "neuro-d-prescribe-rule38",
+      "profile": {
+        "fr": "Déprescription D-PRESCRIBE (Règle 38 RAMQ — pointeur seulement)",
+        "en": "D-PRESCRIBE Deprescribing (RAMQ Rule 38 — pointer only)"
+      },
+      "initialDose": {
+        "fr": "Identifier classes Beers / ACB = 3 (BZRA, anti-H1 1re gén., glyburide -> gliclazide, AINS chroniques, IPP, oxybutynine).",
+        "en": "Flag Beers / ACB = 3 classes (BZRAs, 1st-gen H1, glyburide -> gliclazide, chronic NSAIDs, PPIs, oxybutynin)."
+      },
+      "stepAdjustment": {
+        "fr": "Brochure éducative patient + opinion pharmaceutique structurée au prescripteur (Règle 38 pointeur — sans garantie de payabilité).",
+        "en": "Patient brochure + structured prescriber pharmaceutical opinion (Rule 38 pointer — zero payability guarantee)."
+      },
+      "monitoringInterval": {
+        "fr": "Sevrage progressif suivi à 4–12 sem et 6 mois.",
+        "en": "Gradual taper follow-up at 4–12 wk and 6 mo."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Rechute comportementale sévère / délirium / sevrage aigu -> réévaluation médicale ou 911.",
+        "en": "Severe relapse / delirium / acute withdrawal -> medical review or 911."
+      },
+      "citationRef": "pmid-dprescribe"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-epilepsy-asm",
+      "phase": {
+        "fr": "Panneau isolé 6 — Épilepsie (ASM et grossesse)",
+        "en": "Isolated Panel 6 — Epilepsy (ASM & Pregnancy)"
+      },
+      "parameters": {
+        "fr": "creatinine/dfge (lévétiracétam), ECG intervalle PR (lacosamide), dépistage irritabilité/idées suicidaires, lamotrigine_tdm (grossesse), beta_hcg/acide folique.",
+        "en": "creatinine/eGFR (levetiracetam), ECG PR interval (lacosamide), behavioral/suicidality screen, lamotrigine_tdm (pregnancy), beta_hcg/folic acid."
+      },
+      "interval": {
+        "fr": "Départ, titration, puis q6–12 mois (plus fréquent en grossesse).",
+        "en": "Baseline, titration, then q6–12 mo (more frequent in pregnancy)."
+      },
+      "actionThresholds": {
+        "fr": "Crise > 5 min -> 911 ; détresse suicidaire -> 988 / 1-866-APPELLE ; bloc AV 2e/3e degré -> stop/avis cardio urgent.",
+        "en": "Seizure > 5 min -> 911; suicidality -> 988 / 1-866-APPELLE; 2nd/3rd-degree AV block -> urgent cardiology review."
+      },
+      "citationRef": "pmid-sanad2-gen"
+    },
+    {
+      "id": "panel-pd-dementia-acb",
+      "phase": {
+        "fr": "Panneau isolé 7 — Parkinson, démence et déprescription ACB",
+        "en": "Isolated Panel 7 — Parkinson’s, Dementia & ACB Deprescribing"
+      },
+      "parameters": {
+        "fr": "Journal on/off lévodopa, impulsions/somnolence (pramipexole/ropinirole), FC/ECG (donépézil/rivastigmine/galantamine), poids/appétit, PA orthostatique, chutes et score ACB (Règle 38).",
+        "en": "Levodopa on/off diary, impulse/sleep-attack screen (pramipexole/ropinirole), HR/ECG (donepezil/rivastigmine/galantamine), weight/appetite, orthostatic BP, falls, and ACB score (Rule 38)."
+      },
+      "interval": {
+        "fr": "À chaque renouvellement (horaire lévodopa) et q3–6 mois (cognition/poids/chutes).",
+        "en": "Every refill (levodopa timing) and q3–6 mo (cognition/weight/falls)."
+      },
+      "actionThresholds": {
+        "fr": "Hyperpyrexie/rigidité, double timbre rivastigmine ou syncope/chute anticoagulée -> 911.",
+        "en": "Hyperpyrexia/rigidity, rivastigmine double patch, or syncope/anticoagulated fall -> 911."
+      },
+      "citationRef": "pmid-pdmed"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "neuro-pregnancy-childbearing",
+      "population": {
+        "fr": "Femmes en âge de procréer sous ASM et conduite automobile",
+        "en": "Childbearing potential on ASMs & driving"
+      },
+      "recommendations": {
+        "fr": "Éviter valproate (PPP strict + acide folique) ; vérifier contraception face aux inducteurs (carbamazépine/phénytoïne/topiramate >= 200 mg) ; suivre lamotrigine_tdm.",
+        "en": "Avoid valproate (strict PPP + folic acid); verify contraception on inducers (carbamazepine/phenytoin/topiramate >= 200 mg); monitor lamotrigine_tdm."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Interdire la conduite si endormissements subits (agonistes dopaminergiques) ou crises non maîtrisées selon SAAQ.",
+        "en": "Warn against driving with sudden sleep attacks (dopamine agonists) or uncontrolled seizures per provincial law."
+      },
+      "citationRef": "ninds-epilepsy"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "neuro-counseling",
+      "topic": {
+        "fr": "Pilulier minuté, retrait d’ancien timbre et soutien aux aidants",
+        "en": "Timed pillbox, old-patch removal & caregiver support"
+      },
+      "guidance": {
+        "fr": "Programmer des alarmes téléphoniques pour lévodopa ; inscrire la date/site du timbre rivastigmine et retirer l’ancien avant d’en poser un neuf ; offrir répit et ressources aux aidants (alzheimer.ca, parkinson.ca).",
+        "en": "Set phone alarms for exact levodopa times; date/rotate rivastigmine patches and remove the old one before applying a new patch; share caregiver supports (alzheimer.ca, parkinson.ca)."
+      },
+      "citationRef": "alzheimer-ca"
+    }
+  ]
+}

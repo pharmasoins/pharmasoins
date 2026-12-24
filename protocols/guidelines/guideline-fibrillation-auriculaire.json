@@ -1,0 +1,512 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "fibrillation-auriculaire",
+  "title": {
+    "fr": "Ligne directrice clinique — Fibrillation auriculaire et antiarythmiques courants",
+    "en": "Clinical Practice Guideline — Atrial Fibrillation and Common Antiarrhythmics"
+  },
+  "conditionName": {
+    "fr": "Fibrillation auriculaire (contrôle de fréquence, rythme et surveillance)",
+    "en": "Atrial fibrillation (rate/rhythm control and safety monitoring)"
+  },
+  "clinicalDomains": [
+    "cardiologie",
+    "maladies-chroniques",
+    "geriatrie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-anticoagulotherapie",
+    "chronic-insuffisance-cardiaque",
+    "chronic-hypertension-arterielle",
+    "chronic-hypothyroidie"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-22",
+  "summary": {
+    "fr": "Synthèse bilingue originale complémentaire à guideline-anticoagulotherapie : algorithme CCS CHADS-65 (sans AAS seul ; warfarine seule si valve mécanique/sténose mitrale), cibles de fréquence (aucun BCC non-DHP en ICFEr), contrôle précoce du rythme, panneau dédié amiodarone (TSH/ALT aux 6 mois) et contre-indications critiques classe IC, sotalol et dronédarone.",
+    "en": "Original bilingual synthesis complementing guideline-anticoagulotherapie: CCS CHADS-65 overview (no ASA alone; warfarin only for mechanical valve/mitral stenosis), rate targets (no non-DHP CCB in HFrEF), early rhythm control, dedicated amiodarone panel (q6mo TSH/ALT), and critical Class IC, sotalol, and dronedarone contraindications."
+  },
+  "keywords": [
+    "fibrillation auriculaire",
+    "atrial fibrillation",
+    "chads-65",
+    "chads65",
+    "amiodarone",
+    "flecainide",
+    "propafenone",
+    "sotalol",
+    "dronedarone",
+    "east-afnet 4",
+    "race ii",
+    "pallas",
+    "andromeda",
+    "rate control",
+    "rhythm control"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Composer immédiatement le 911 en cas d’instabilité hémodynamique (TAS < 90 mmHg), douleur thoracique, syncope/lipothymie, dyspnée aiguë, signes d’AVC (FAST/VITE) ou FC soutenue > 150 bpm avec étourdissements ou malaise.",
+      "en": "Call 911 immediately for hemodynamic instability (SBP < 90 mmHg), chest pain, syncope/near-syncope, acute dyspnea, stroke signs (FAST), or sustained HR > 150 bpm with dizziness or collapse."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de drapeau rouge aigu ou d’instabilité, orienter vers Info-Santé 811 pour un triage infirmier non urgent hors des heures d’ouverture.",
+      "en": "When acute red flags and instability are absent, direct patients to Info-Santé 811 for non-urgent after-hours nurse triage."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from peer-reviewed primary metadata (CCS/CHRS 2020 AF Guidelines, EAST-AFNET 4, RACE II, ANDROMEDA), Health Canada DPD/openFDA safety facts, and US-Gov-Public-Domain NIH/NHLBI overview. Linked cleanly to guideline-anticoagulotherapie without duplicating warfarin/DOAC dosing tables. Zero ccs.ca scraping or cite-only verbatim quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-22",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "ccs-chrs-af-2020",
+      "authority": "CCS / CHRS / Can J Cardiol",
+      "title": "The 2020 CCS/CHRS Comprehensive Guidelines for the Management of Atrial Fibrillation (Andrade et al., Can J Cardiol 2020; PMID 33191198)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33191198/",
+      "publishedDate": "2020-12-01"
+    },
+    {
+      "id": "east-afnet4-2020",
+      "authority": "NEJM / EAST-AFNET 4",
+      "title": "Early Rhythm-Control Therapy in Patients with Atrial Fibrillation (Kirchhof et al., N Engl J Med 2020; PMID 32865375)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32865375/",
+      "publishedDate": "2020-10-01"
+    },
+    {
+      "id": "race2-2010",
+      "authority": "NEJM / RACE II",
+      "title": "Lenient versus strict rate control in patients with atrial fibrillation (Van Gelder et al., N Engl J Med 2010; PMID 20231232)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20231232/",
+      "publishedDate": "2010-04-15"
+    },
+    {
+      "id": "andromeda-2008",
+      "authority": "NEJM / ANDROMEDA",
+      "title": "Increased mortality after dronedarone therapy for severe heart failure (Kober et al., N Engl J Med 2008; PMID 18565860)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18565860/",
+      "publishedDate": "2008-06-19"
+    },
+    {
+      "id": "nhlbi-af",
+      "authority": "NIH / NHLBI",
+      "title": "Atrial Fibrillation — Overview and Symptoms (US-Gov-Public-Domain)",
+      "url": "https://www.nhlbi.nih.gov/health/atrial-fibrillation",
+      "publishedDate": "2026-12-22"
+    },
+    {
+      "id": "hc-dpd-aa",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database (DPD) — Authorized Canadian Antiarrhythmic Products (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-22"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "chads-65-overview",
+      "category": "stroke-prevention",
+      "title": {
+        "fr": "Algorithme CCS CHADS-65 (renvoi vers guideline-anticoagulotherapie)",
+        "en": "CCS CHADS-65 algorithm (linked to guideline-anticoagulotherapie)"
+      },
+      "criteria": {
+        "fr": "Anticoagulation orale indiquée dès âge >= 65 ans OU >= 1 critère parmi IC, HTA, diabète ou AVC/ICT antérieur. L’AAS seul N’EST PAS recommandé en prévention d’AVC lié à la FA.",
+        "en": "Oral anticoagulation is indicated for age >= 65 y OR >= 1 of CHF, HTN, diabetes, or prior stroke/TIA. ASA alone is NOT recommended for AF stroke prevention."
+      },
+      "clinicalNotes": {
+        "fr": "Valve mécanique ou sténose mitrale modérée à sévère = warfarine SEULEMENT (jamais AOD). Consulter guideline-anticoagulotherapie et chronic-anticoagulotherapie pour les posologies RIN/AOD et règles rénales Cockcroft-Gault.",
+        "en": "Mechanical valve or moderate-severe mitral stenosis = warfarin ONLY (never DOACs). See guideline-anticoagulotherapie and chronic-anticoagulotherapie for full warfarin INR and Cockcroft-Gault DOAC tables."
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "id": "reversible-af-triggers",
+      "category": "triggers",
+      "title": {
+        "fr": "Facteurs déclenchants réversibles à dépister",
+        "en": "Reversible triggers to screen"
+      },
+      "criteria": {
+        "fr": "Dépister hyperthyroïdie (TSH), alcool excessif (« holiday heart »), apnée obstructive du sommeil, HTA non contrôlée, stimulants/décongestionnants oraux/boissons énergisantes et hypokaliémie/hypomagnésémie.",
+        "en": "Screen hyperthyroidism (TSH), alcohol excess ('holiday heart'), obstructive sleep apnea, uncontrolled HTN, stimulants/oral decongestants/energy drinks, and low K+/Mg2+."
+      },
+      "citationRef": "nhlbi-af"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "af-rate-control-targets",
+      "population": {
+        "fr": "Adulte FA en contrôle de fréquence",
+        "en": "Adult AF on rate control"
+      },
+      "parameter": {
+        "fr": "Fréquence cardiaque au repos",
+        "en": "Resting heart rate"
+      },
+      "targetRange": {
+        "fr": "Cible souple < 110 bpm si asymptomatique avec FEVG préservée (RACE II) ; cible stricte < 80–100 bpm si symptomatique ou ICFEr.",
+        "en": "Lenient < 110 bpm if asymptomatic with preserved LVEF (RACE II); stricter < 80–100 bpm if symptomatic or HFrEF."
+      },
+      "rationale": {
+        "fr": "Évite la tachycardiomyopathie et l’excès de bradycardie iatrogène ; en ICFEr, utiliser bêta-bloquant +/- digoxine UNIQUEMENT (jamais diltiazem/vérapamil).",
+        "en": "Prevents tachycardia-mediated cardiomyopathy while avoiding excess bradycardia; in HFrEF use beta-blocker +/- digoxin ONLY (never diltiazem/verapamil)."
+      },
+      "citationRef": "race2-2010"
+    },
+    {
+      "id": "af-early-rhythm",
+      "population": {
+        "fr": "FA récente (< 1 an) avec comorbidités CV",
+        "en": "Recent-onset AF (< 1 y) with CV comorbidities"
+      },
+      "parameter": {
+        "fr": "Contrôle précoce du rythme",
+        "en": "Early rhythm control"
+      },
+      "targetRange": {
+        "fr": "Orientation spécialisée pour antiarythmique ou ablation (bénéfice CV dans EAST-AFNET 4) après vérification sécurité structurelle, QTc, fonction rénale et interactions.",
+        "en": "Specialist-directed antiarrhythmic or ablation (CV benefit in EAST-AFNET 4) with pharmacist verification of structural safety, QTc, renal function, and DDIs."
+      },
+      "rationale": {
+        "fr": "Réduit les événements CV majeurs lorsque amorcé précocement avec anticoagulation maintenue selon CHADS-65.",
+        "en": "Reduces major CV outcomes when initiated early alongside ongoing CHADS-65 anticoagulation."
+      },
+      "citationRef": "east-afnet4-2020"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "amiodarone",
+      "drugClass": {
+        "fr": "Antiarythmique classe III",
+        "en": "Class III antiarrhythmic"
+      },
+      "medicationInn": "amiodarone",
+      "brandExamplesCanada": ["Cordarone"],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "Charge spécialisée puis réduction progressive.",
+        "en": "Specialist-guided loading followed by taper."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "100 à 200 mg PO DIE (plus faible dose efficace).",
+        "en": "100 to 200 mg PO daily (lowest effective dose)."
+      },
+      "titrationGuidance": {
+        "fr": "Demi-vie terminale de 40 à 60 jours : une toxicité thyroïdienne, hépatique ou pulmonaire peut apparaître des mois après l’arrêt.",
+        "en": "Terminal half-life 40 to 60 days: thyroid, hepatic, or pulmonary toxicity may emerge months after stopping."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement rénal requis.",
+        "en": "No renal dose adjustment required."
+      },
+      "hepaticAdjustment": {
+        "fr": "Réduire/cesser si ALT/AST > 2–3x LSN.",
+        "en": "Reduce/discontinue if ALT/AST > 2–3x ULN."
+      },
+      "contraindications": {
+        "fr": "Bradycardie sinusale sévère, bloc AV 2e/3e degré sans stimulateur, dysfonction thyroïdienne sévère non contrôlée, grossesse.",
+        "en": "Severe sinus bradycardia, 2nd/3rd-degree AV block without pacemaker, severe uncontrolled thyroid disease, pregnancy."
+      },
+      "adverseEffects": {
+        "fr": "Hypo- ou hyperthyroïdie destructrice, hépatotoxicité, fibrose pulmonaire (RX/EFR dès toux/dyspnée), photosensibilité/teinte gris-bleu (écran UVA/UVB), dépôts cornéens/neuropathie optique.",
+        "en": "Hypo- or destructive hyperthyroidism, hepatotoxicity, pulmonary fibrosis (CXR/PFT for cough/dyspnea), photosensitivity/blue-grey skin (UVA/UVB sunscreen), corneal microdeposits/optic neuropathy."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (comprimés 200 mg).",
+        "en": "Marketed in Canada (200 mg tablets)."
+      },
+      "clinicalPearls": {
+        "fr": "Réduire warfarine de 30–50 % (RIN q3–7 j), diviser digoxine par 2 et plafonner simvastatine à 20 mg (préférer atorvastatine/rosuvastatine).",
+        "en": "Reduce warfarin 30–50% (INR q3–7 d), halve digoxin, and cap simvastatin at 20 mg (prefer atorvastatin/rosuvastatin)."
+      },
+      "citationRef": "hc-dpd-aa"
+    },
+    {
+      "id": "flecainide-propafenone",
+      "drugClass": {
+        "fr": "Antiarythmiques classe IC",
+        "en": "Class IC antiarrhythmics"
+      },
+      "medicationInn": "flecainide / propafenone",
+      "brandExamplesCanada": ["Tambocor", "Rythmol"],
+      "therapyRole": "special-use",
+      "startingDose": {
+        "fr": "Flécaïnide 50–100 mg BID ; propafénone 150 mg TID (suivi cardiologique).",
+        "en": "Flecainide 50–100 mg BID; propafenone 150 mg TID (cardiology directed)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Flécaïnide max 300–400 mg/j ; propafénone max 300 mg TID.",
+        "en": "Flecainide max 300–400 mg/d; propafenone max 300 mg TID."
+      },
+      "titrationGuidance": {
+        "fr": "« Pill-in-the-pocket » uniquement après première dose supervisée. Ne jamais cesser brusquement sans prescripteur.",
+        "en": "'Pill-in-the-pocket' only after supervised first dose. Never abruptly stop without prescriber."
+      },
+      "renalAdjustment": {
+        "fr": "Flécaïnide : réduire si CrCl <= 35 mL/min.",
+        "en": "Flecainide: reduce if CrCl <= 35 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Propafénone : réduire en cirrhose (CYP2D6).",
+        "en": "Propafenone: reduce in cirrhosis (CYP2D6)."
+      },
+      "contraindications": {
+        "fr": "CI ABSOLUE : coronaropathie, antécédent d’IM, cardiopathie structurelle, ICFEr (mortalité CAST) ; propafénone CI aussi si Brugada/asthme sévère.",
+        "en": "ABSOLUTE CI: CAD, prior MI, structural heart disease, HFrEF (CAST mortality); propafenone also CI in Brugada/severe asthma."
+      },
+      "adverseEffects": {
+        "fr": "Conduction flutter 1:1 si aucun bloqueur nodal AV co-prescrit, proarythmie, étourdissements.",
+        "en": "1:1 atrial flutter conduction without co-prescribed AV-nodal blocker, proarrhythmia, dizziness."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Disponibles au Canada (flécaïnide, propafénone).",
+        "en": "Available in Canada (flecainide, propafenone)."
+      },
+      "clinicalPearls": {
+        "fr": "OBLIGATOIRE : co-prescrire un bloqueur nodal AV (bêta-bloquant ou BCC non-DHP). Propafénone augmente warfarine, digoxine et métoprolol.",
+        "en": "MANDATORY: co-prescribe an AV-nodal blocker (beta-blocker or non-DHP CCB). Propafenone raises warfarin, digoxin, and metoprolol."
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "id": "sotalol",
+      "drugClass": {
+        "fr": "Antiarythmique classe III + bêta-bloquant",
+        "en": "Class III + beta-blocker antiarrhythmic"
+      },
+      "medicationInn": "sotalol",
+      "brandExamplesCanada": ["Sotacor"],
+      "therapyRole": "special-use",
+      "startingDose": {
+        "fr": "80 mg PO BID (initiation supervisée ECG/QTc).",
+        "en": "80 mg PO BID (ECG/QTc-supervised initiation)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "80 à 160 mg BID selon CrCl et QTc.",
+        "en": "80 to 160 mg BID by CrCl and QTc."
+      },
+      "titrationGuidance": {
+        "fr": "Ne jamais cesser brusquement sans prescripteur (rebond adrénergique/ischémie).",
+        "en": "Never abruptly stop without prescriber (adrenergic rebound/ischemia)."
+      },
+      "renalAdjustment": {
+        "fr": "100 % rénal : CrCl 40–60 mL/min -> q24h ; CI ABSOLUE si CrCl < 40 mL/min.",
+        "en": "100% renal: CrCl 40–60 mL/min -> q24h; ABSOLUTE CI if CrCl < 40 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Aucun ajustement hépatique.",
+        "en": "No hepatic adjustment."
+      },
+      "contraindications": {
+        "fr": "CrCl < 40 mL/min, QTc > 450 ms, hypokaliémie/hypomagnésémie, asthme, IC décompensée.",
+        "en": "CrCl < 40 mL/min, QTc > 450 ms, low K+/Mg2+, asthma, decompensated HF."
+      },
+      "adverseEffects": {
+        "fr": "Torsades de pointes / syncope (911), bradycardie sévère, bronchospasme.",
+        "en": "Torsades de pointes / syncope (911), severe bradycardia, bronchospasm."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada.",
+        "en": "Marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "Maintenir K+ >= 4,0 mmol/L et Mg2+ normal pour limiter le risque de torsades.",
+        "en": "Maintain K+ >= 4.0 mmol/L and normal Mg2+ to minimize Torsades risk."
+      },
+      "citationRef": "hc-dpd-aa"
+    },
+    {
+      "id": "dronedarone",
+      "drugClass": {
+        "fr": "Antiarythmique classe III (sans iode)",
+        "en": "Class III antiarrhythmic (non-iodinated)"
+      },
+      "medicationInn": "dronedarone",
+      "brandExamplesCanada": ["Multaq"],
+      "therapyRole": "special-use",
+      "startingDose": {
+        "fr": "400 mg PO BID avec les repas.",
+        "en": "400 mg PO BID with meals."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "400 mg PO BID.",
+        "en": "400 mg PO BID."
+      },
+      "titrationGuidance": {
+        "fr": "ECG aux 3 mois pour confirmer le maintien en rythme sinusal (cesser immédiatement si FA permanente).",
+        "en": "ECG q3mo to confirm sinus rhythm (stop immediately if AF becomes permanent)."
+      },
+      "renalAdjustment": {
+        "fr": "Hausse bénigne attendue de créatinine (inhibition sécrétion tubulaire).",
+        "en": "Mild benign SCr rise expected (tubular secretion inhibition)."
+      },
+      "hepaticAdjustment": {
+        "fr": "ALT/AST initiales puis 1–6 mois ; CI insuffisance hépatique sévère.",
+        "en": "Baseline and periodic ALT/AST (1–6 mo); CI severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "CI ABSOLUE : FA permanente (PALLAS), NYHA IV ou IC récente décompensée (ANDROMEDA), QTc >= 500 ms, inhibiteurs puissants CYP3A4 et dabigatran.",
+        "en": "ABSOLUTE CI: permanent AF (PALLAS), NYHA IV or recent decompensated HF (ANDROMEDA), QTc >= 500 ms, strong CYP3A4i, and dabigatran."
+      },
+      "adverseEffects": {
+        "fr": "Allongement QTc, hépatotoxicité, décompensation IC, bradycardie.",
+        "en": "QTc prolongation, hepatotoxicity, HF decompensation, bradycardia."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (Multaq).",
+        "en": "Marketed in Canada (Multaq)."
+      },
+      "clinicalPearls": {
+        "fr": "Ne jamais associer au dabigatran (hausse majeure d’exposition P-gp).",
+        "en": "Never co-administer with dabigatran (marked P-gp exposure jump)."
+      },
+      "citationRef": "andromeda-2008"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "amiodarone-warfarin-digoxin-simva",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "Hausse majeure RIN/warfarine, digoxine et simvastatine",
+        "en": "Marked elevation of warfarin/INR, digoxin, and simvastatin"
+      },
+      "interactingAgents": ["amiodarone", "warfarin", "digoxin", "simvastatin"],
+      "mechanism": {
+        "fr": "Inhibition CYP2C9, CYP3A4 et P-gp persistant plusieurs semaines/mois.",
+        "en": "Long-lasting CYP2C9, CYP3A4, and P-gp inhibition."
+      },
+      "clinicalManagement": {
+        "fr": "Réduire warfarine de 30–50 % (RIN q3–7 j pendant 4–6 sem) ; diviser digoxine par 2 ; limiter simvastatine à 20 mg (préférer atorvastatine/rosuvastatine).",
+        "en": "Reduce warfarin 30–50% (INR q3–7 d for 4–6 wk); halve digoxin; cap simvastatin at 20 mg (prefer atorvastatin/rosuvastatin)."
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "id": "non-dhp-ccb-hfref",
+      "category": "hemodynamic-bp-hr",
+      "direction": {
+        "fr": "Aggravation de l’ICFEr (inotropisme négatif)",
+        "en": "HFrEF worsening (negative inotropy)"
+      },
+      "interactingAgents": ["diltiazem", "verapamil"],
+      "mechanism": {
+        "fr": "Inhibition calcique myocardique altérant la contractilité.",
+        "en": "Myocardial calcium channel blockade depressing contractility."
+      },
+      "clinicalManagement": {
+        "fr": "Ne jamais utiliser diltiazem ni vérapamil en ICFEr ; utiliser bêta-bloquant prouvé +/- digoxine.",
+        "en": "Never use diltiazem or verapamil in HFrEF; use evidence-based beta-blocker +/- digoxin."
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "af-rate-control-algo",
+      "profile": {
+        "fr": "Contrôle de fréquence FA selon la FEVG",
+        "en": "AF rate-control selection by LVEF"
+      },
+      "initialDose": {
+        "fr": "FEVG préservée : bêta-bloquant ou diltiazem/vérapamil ; ICFEr : bêta-bloquant seul +/- digoxine.",
+        "en": "Preserved LVEF: beta-blocker or diltiazem/verapamil; HFrEF: beta-blocker alone +/- digoxin."
+      },
+      "stepAdjustment": {
+        "fr": "Titrer vers FC < 110 bpm (asymptomatique préservé) ou < 80–100 bpm (symptomatique/ICFEr).",
+        "en": "Titrate to HR < 110 bpm (asymptomatic preserved) or < 80–100 bpm (symptomatic/HFrEF)."
+      },
+      "monitoringInterval": {
+        "fr": "FC, PA et symptômes à 1–4 semaines puis suivi chronique.",
+        "en": "HR, BP, and symptoms at 1–4 weeks then periodic review."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Éviter la monothérapie digoxine chez les patients actifs ambulatoires ; 911 si syncope/TAS < 90/FC > 150 symptomatique.",
+        "en": "Avoid digoxin monotherapy in active ambulatory patients; 911 for syncope/SBP < 90/symptomatic HR > 150."
+      },
+      "citationRef": "race2-2010"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-amiodarone-baseline",
+      "phase": {
+        "fr": "Panneau Amiodarone dédié — Bilan initial",
+        "en": "Dedicated Amiodarone Panel — Baseline"
+      },
+      "parameters": {
+        "fr": "tsh, t4l, alt, ast, k, mg, creatinine, dfge, inr (si warfarine), digoxine_tdm (si digoxine) + non-lab : EFR + RX pulmonaire + ECG 12 dérivations + examen ophtalmologique si symptômes.",
+        "en": "tsh, t4l, alt, ast, k, mg, creatinine, dfge, inr (if warfarin), digoxine_tdm (if digoxin) + non-lab: PFTs + CXR + 12-lead ECG + ophthalmic review if visual symptoms."
+      },
+      "interval": {
+        "fr": "Avant l’amorce du traitement.",
+        "en": "Prior to initiating amiodarone."
+      },
+      "actionThresholds": {
+        "fr": "Ajuster d’emblée warfarine (-30–50 %), digoxine (-50 %) et statine ; corriger K+/Mg2+ avant charge.",
+        "en": "Proactively adjust warfarin (-30–50%), digoxin (-50%), and statin; correct K+/Mg2+ before loading."
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "id": "panel-amiodarone-serial",
+      "phase": {
+        "fr": "Panneau Amiodarone dédié — Suivi sérié",
+        "en": "Dedicated Amiodarone Panel — Serial monitoring"
+      },
+      "parameters": {
+        "fr": "tsh, alt, ast (plus T4L si TSH anormale), inr (si warfarine) ; RX pulmonaire/EFR dès toux ou dyspnée ; ECG (QTc/bradycardie).",
+        "en": "tsh, alt, ast (plus T4L if TSH abnormal), inr (if warfarin); CXR/PFTs for any new cough or dyspnea; ECG (QTc/bradycardia)."
+      },
+      "interval": {
+        "fr": "TSH et ALT/AST tous les 6 mois (et 6–12 mois après arrêt) ; RIN q3–7 j pendant 4–6 semaines après amorce avec warfarine.",
+        "en": "TSH and ALT/AST every 6 months (and 6–12 months post-cessation); INR q3–7 d for 4–6 weeks after starting with warfarin."
+      },
+      "actionThresholds": {
+        "fr": "Hyper- ou hypothyroïdie, ALT/AST > 2–3x LSN, baisse visuelle aiguë (neuropathie optique) ou dyspnée nouvelle -> orientation urgente (911 si détresse).",
+        "en": "Hyper- or hypothyroidism, ALT/AST > 2–3x ULN, acute vision loss (optic neuropathy), or new dyspnea -> urgent referral (911 if distress)."
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "af-anticoagulation-link",
+      "population": {
+        "fr": "Anticoagulation orale (sans duplication)",
+        "en": "Oral anticoagulation (zero-duplication link)"
+      },
+      "recommendations": {
+        "fr": "Consulter guideline-anticoagulotherapie et chronic-anticoagulotherapie pour le choix warfarine vs AOD, l’ajustement Cockcroft-Gault (dabigatran 110 mg BID / CI < 30 au Canada) et le suivi RIN.",
+        "en": "Refer to guideline-anticoagulotherapie and chronic-anticoagulotherapie for warfarin vs DOAC selection, Cockcroft-Gault dosing (dabigatran 110 mg BID / CI < 30 in Canada), and INR management."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Ne jamais arrêter un anticoagulant ou antiarythmique sans avis du prescripteur.",
+        "en": "Never abruptly stop anticoagulation or antiarrhythmic therapy without prescriber guidance."
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "amiodarone-sun-and-triggers",
+      "topic": {
+        "fr": "Photoprotection amiodarone et hygiène de vie FA",
+        "en": "Amiodarone photoprotection and AF lifestyle"
+      },
+      "guidance": {
+        "fr": "Appliquer un écran solaire large spectre UVA/UVB sous amiodarone (y compris plusieurs mois post-arrêt). Réduire l’alcool, traiter l’apnée du sommeil et éviter décongestionnants oraux/stimulants.",
+        "en": "Use broad-spectrum UVA/UVB sunscreen on amiodarone (and months post-stop). Limit alcohol, treat OSA, and avoid oral decongestants/stimulants."
+      },
+      "citationRef": "nhlbi-af"
+    }
+  ]
+}

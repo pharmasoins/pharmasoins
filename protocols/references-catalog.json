@@ -1,6 +1,6 @@
 {
   "schemaVersion": "pharmasoins-references-v1",
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-18",
   "categories": [
     {
       "id": "algorithmes",
@@ -1948,6 +1948,37 @@
       ],
       "language": "fr",
       "id": "pharmd-ca-references-pharmacie-quebec"
+    },
+    {
+      "id": "diabetes-canada-prescription-cardiorenal-protection",
+      "title": "Diabetes Canada — Ordonnance de protection cardiorénale (Prescription for Cardiorenal Protection, 2025)",
+      "category": "outils-cliniques",
+      "authority": "Diabetes Canada",
+      "url": "https://www.diabetes.ca/getContentAsset/50b0d363-fe5a-4cc4-a9b1-0a0430bc4db4/0f6cf596-933c-4f74-b36a-77091c512445/prescription-for-cardiovascular-protection-with-diabetes.pdf?language=en",
+      "isPdf": true,
+      "accessType": "public",
+      "tags": [
+        "diabète",
+        "diabetes",
+        "protection cardiorénale",
+        "cardiorenal protection",
+        "cardiovasculaire",
+        "statine",
+        "IECA",
+        "ARA",
+        "SGLT2",
+        "GLP-1",
+        "finérénone",
+        "Kerendia",
+        "MASLD",
+        "insuffisance cardiaque",
+        "IRC",
+        "CKD",
+        "jours de maladie",
+        "ordonnance",
+        "Diabetes Canada"
+      ],
+      "language": "en"
     }
   ]
 }

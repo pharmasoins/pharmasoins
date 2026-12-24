@@ -1,0 +1,406 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "maladie-renale-chronique",
+  "title": {
+    "fr": "Ligne directrice clinique — Maladie rénale chronique (compagnon KDIGO 2024)",
+    "en": "Clinical Practice Guideline — Chronic Kidney Disease (KDIGO 2024 Companion)"
+  },
+  "conditionName": {
+    "fr": "Maladie rénale chronique (MRC), hyperkaliémie et troubles minéraux-osseux (MRC-TMO)",
+    "en": "Chronic kidney disease (CKD), hyperkalemia, and CKD-mineral bone disorder (CKD-MBD)"
+  },
+  "clinicalDomains": [
+    "nephrologie",
+    "maladies-chroniques",
+    "cardiologie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-hypertension-arterielle",
+    "chronic-diabete-type-2",
+    "chronic-insuffisance-cardiaque"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Compagnon KDIGO 2024 sans doublon avec les 53 règles d’ajustement rénal Wave 2B (quebec-renal-hepatic-sadmans) : classification CGA >= 3 mois, 4 piliers (IECA/ARA, iSGLT2 dès DFGe >= 20 sans diabète EMPA-KIDNEY, finérénone, sémaglutide FLOW + statine >= 50 ans), hyperkaliémie (K+ >= 6,0 -> 911 ; Lokelma >= 2 h / Na+, Veltassa >= 3 h TOUT oral / Mg), MRC-TMO (sévélamer, calcitriol, alfacalcidol canadien, pth, ca_ionise) et acidose/anémie.",
+    "en": "Zero-duplication KDIGO 2024 companion to Wave 2B renal rules (quebec-renal-hepatic-sadmans): CGA staging >= 3 mo, 4 pillars (ACEi/ARB, SGLT2i down to eGFR >= 20 non-diabetic EMPA-KIDNEY, finerenone, semaglutide FLOW + statin >= 50 y), hyperkalemia (K+ >= 6.0 -> 911; Lokelma >= 2 h / Na+, Veltassa >= 3 h ALL oral / Mg), CKD-MBD (sevelamer, calcitriol, Canadian alfacalcidol, pth, ca_ionise), and acidosis/anemia."
+  },
+  "keywords": [
+    "mrc",
+    "irc",
+    "ckd",
+    "kdigo",
+    "dfge",
+    "egfr",
+    "uacr",
+    "rac_urinaire",
+    "hyperkaliemie",
+    "lokelma",
+    "veltassa",
+    "patiromer",
+    "sevelamer",
+    "calcitriol",
+    "alfacalcidol",
+    "pth",
+    "ca_ionise",
+    "finerenone",
+    "sadmans"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / Info-Santé 811 — Urgence 911 : hyperkaliémie sévère (K+ >= 6,0–6,5 mmol/L, faiblesse musculaire, palpitations/ECG), œdème pulmonaire aigu/anurie, encéphalopathie ou péricardite urémique, acidose sévère ou douleur abdominale aiguë sous SPS (nécrose colique).",
+      "en": "911 / Info-Santé 811 — Call 911 immediately: severe hyperkalemia (K+ >= 6.0–6.5 mmol/L, muscle weakness, palpitations/ECG changes), acute pulmonary edema/anuria, uremic encephalopathy/pericarditis, severe acidosis, or acute abdominal pain on SPS (colonic necrosis)."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811. Pour l’ajustement par molécule, consulter la ressource Wave 2B (quebec-renal-hepatic-sadmans).",
+      "en": "Without critical warning signs, direct to Info-Santé 811. For per-drug eGFR dosing, cross-link Wave 2B (quebec-renal-hepatic-sadmans)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis citing KDIGO 2024 CKD (cite-only kdigo.org), NIDDK/CDC CKD public-domain overviews, Health Canada DPD (OGL-Canada-2.0), openFDA single-agent labels (US-Gov-Public-Domain), and primary trial PMIDs (EMPA-KIDNEY 36331190, FLOW 38785209). Cross-links Wave 2B quebec-renal-hepatic-sadmans with zero duplication and zero links to held Wave 1 packs.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "kdigo-2024-ckd",
+      "authority": "KDIGO",
+      "title": "KDIGO 2024 Clinical Practice Guideline for Chronic Kidney Disease",
+      "url": "https://kdigo.org/",
+      "publishedDate": "2024-04-01"
+    },
+    {
+      "id": "niddk-ckd",
+      "authority": "NIH / NIDDK",
+      "title": "Chronic Kidney Disease (CKD) Overview (US-Gov-Public-Domain)",
+      "url": "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "cdc-kidney",
+      "authority": "CDC",
+      "title": "Chronic Kidney Disease Initiative (US-Gov-Public-Domain)",
+      "url": "https://www.cdc.gov/kidney-disease/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "pmid-empa-kidney",
+      "authority": "NEJM / EMPA-KIDNEY",
+      "title": "Empagliflozin in Patients with Chronic Kidney Disease (PMID 36331190)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36331190/",
+      "publishedDate": "2022-11-04"
+    },
+    {
+      "id": "pmid-flow",
+      "authority": "NEJM / FLOW",
+      "title": "Effects of Semaglutide on Chronic Kidney Disease in T2D (PMID 38785209)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38785209/",
+      "publishedDate": "2024-05-24"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "ckd-cga-staging",
+      "category": "classification",
+      "title": {
+        "fr": "Stades CGA (>= 3 mois) et critères de référence néphrologie",
+        "en": "CGA Staging (>= 3 mo) & Nephrology Referral Triggers"
+      },
+      "criteria": {
+        "fr": "Confirmer chronicité >= 3 mois (DFGe G1–G5 + RAC urinaire A1–A3). Référer en néphrologie si DFGe < 30 mL/min/1,73 m², RAC >= 30–70 mg/mmol, déclin rapide > 5 mL/min/1,73 m²/an, hyperkaliémie/HTA réfractaire ou hématurie avec cylindres.",
+        "en": "Confirm >= 3 mo chronicity (eGFR G1–G5 + uACR A1–A3). Refer nephrology for eGFR < 30 mL/min/1.73 m², uACR >= 30–70 mg/mmol, decline > 5 mL/min/1.73 m²/yr, refractory hyperkalemia/HTN, or cast hematuria."
+      },
+      "clinicalNotes": {
+        "fr": "Pour les ajustements posologiques par médicament et les pauses SADMANS détaillées, consulter Wave 2B (quebec-renal-hepatic-sadmans).",
+        "en": "For per-drug renal dosing and detailed SADMANS rules, cross-link Wave 2B (quebec-renal-hepatic-sadmans)."
+      },
+      "citationRef": "kdigo-2024-ckd"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "ckd-4-pillars-target",
+      "population": {
+        "fr": "Adulte avec MRC albuminurique / à risque de progression",
+        "en": "Adult with albuminuric / progressive CKD"
+      },
+      "parameter": {
+        "fr": "Piliers de néphroprotection et K+ / SCr tolérés",
+        "en": "Nephroprotection pillars & tolerated K+ / SCr"
+      },
+      "targetRange": {
+        "fr": "Hausse bénigne SCr <= 30 % tolérée sous IECA/ARA ; K+ <= 4,8–5,0 (finérénone) ; pause si K+ > 5,5 mmol/L",
+        "en": "Benign SCr rise <= 30% tolerated on ACEi/ARB; K+ <= 4.8–5.0 (finerenone); hold if K+ > 5.5 mmol/L"
+      },
+      "rationale": {
+        "fr": "Ralentit le déclin rénal et prévient la mortalité cardiovasculaire.",
+        "en": "Slows kidney decline and reduces cardiovascular mortality."
+      },
+      "citationRef": "kdigo-2024-ckd"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "ckd-pillars",
+      "drugClass": {
+        "fr": "4 piliers KDIGO 2024 (protection rénale et CV)",
+        "en": "KDIGO 2024 4 Pillars (renal & CV protection)"
+      },
+      "medicationInn": "ramipril",
+      "brandExamplesCanada": [
+        "empagliflozin",
+        "dapagliflozin",
+        "finerenone",
+        "semaglutide"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "1) IECA/ARA à dose tolérée maximale (recontrôler SCr/K+ à 2–4 sem). 2) iSGLT2 dès DFGe >= 20 même SANS diabète (EMPA-KIDNEY ; poursuivre jusqu’à dialyse + SADMANS). 3) Finérénone (DT2 + RAC >= 3, DFGe >= 25, K+ <= 4,8–5,0 ; contrôler K+ 4 sem). 4) Sémaglutide (FLOW) + statine chez tout MRC >= 50 ans.",
+        "en": "1) Max tolerated ACEi/ARB (check SCr/K+ 2–4 wk). 2) SGLT2i down to eGFR >= 20 even WITHOUT diabetes (EMPA-KIDNEY; continue to dialysis + SADMANS). 3) Finerenone (T2D + uACR >= 3, eGFR >= 25, K+ <= 4.8–5.0; recheck K+ 4 wk). 4) Semaglutide (FLOW) + statin for CKD >= 50 y."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "1) IECA/ARA à dose tolérée maximale (recontrôler SCr/K+ à 2–4 sem). 2) iSGLT2 dès DFGe >= 20 même SANS diabète (EMPA-KIDNEY ; poursuivre jusqu’à dialyse + SADMANS). 3) Finérénone (DT2 + RAC >= 3, DFGe >= 25, K+ <= 4,8–5,0 ; contrôler K+ 4 sem). 4) Sémaglutide (FLOW) + statine chez tout MRC >= 50 ans.",
+        "en": "1) Max tolerated ACEi/ARB (check SCr/K+ 2–4 wk). 2) SGLT2i down to eGFR >= 20 even WITHOUT diabetes (EMPA-KIDNEY; continue to dialysis + SADMANS). 3) Finerenone (T2D + uACR >= 3, eGFR >= 25, K+ <= 4.8–5.0; recheck K+ 4 wk). 4) Semaglutide (FLOW) + statin for CKD >= 50 y."
+      },
+      "citationRef": "pmid-empa-kidney"
+    },
+    {
+      "id": "ckd-hyperkalemia-binders",
+      "drugClass": {
+        "fr": "Liants du potassium (hyperkaliémie chronique)",
+        "en": "Potassium binders (chronic hyperkalemia)"
+      },
+      "medicationInn": "sodium-zirconium-cyclosilicate",
+      "brandExamplesCanada": [
+        "patiromer"
+      ],
+      "therapyRole": "adjunct",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Jamais pour urgence K+ >= 6,0 mmol/L (911 !). Lokelma : espacer >= 2 h des médicaments pH-dépendants (400 mg Na+ / 5 g -> surveiller œdème/IC). Veltassa : espacer >= 3 h de TOUS les médicaments oraux (surveiller mg !). SPS (Kayexalate) : risque nécrose colique -> éviter sorbitol !",
+        "en": "Never for emergent K+ >= 6.0 mmol/L (911!). Lokelma: space >= 2 h from pH-dependent drugs (400 mg Na+/5 g -> watch edema/HF). Veltassa: space >= 3 h from ALL oral meds (monitor mg!). SPS: colonic necrosis risk -> avoid sorbitol!"
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Jamais pour urgence K+ >= 6,0 mmol/L (911 !). Lokelma : espacer >= 2 h des médicaments pH-dépendants (400 mg Na+ / 5 g -> surveiller œdème/IC). Veltassa : espacer >= 3 h de TOUS les médicaments oraux (surveiller mg !). SPS (Kayexalate) : risque nécrose colique -> éviter sorbitol !",
+        "en": "Never for emergent K+ >= 6.0 mmol/L (911!). Lokelma: space >= 2 h from pH-dependent drugs (400 mg Na+/5 g -> watch edema/HF). Veltassa: space >= 3 h from ALL oral meds (monitor mg!). SPS: colonic necrosis risk -> avoid sorbitol!"
+      },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "ckd-mbd",
+      "drugClass": {
+        "fr": "MRC-TMO (phosphore et vitamine D active)",
+        "en": "CKD-MBD (phosphate & active vitamin D)"
+      },
+      "medicationInn": "sevelamer",
+      "brandExamplesCanada": [
+        "calcitriol",
+        "alfacalcidol"
+      ],
+      "therapyRole": "special-use",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Sévélamer AVEC repas (espacer ciprofloxacine, lévothyroxine, mycophénolate >= 2–4 h). Calcitriol ou alfacalcidol canadien (One-Alpha) : suivre ca/ca_ionise, phosphate et pth. Acidose : bicarbonate < 18–22 mmol/L. Anémie : hb, ferritine, sat_transferrine.",
+        "en": "Sevelamer WITH meals (space ciprofloxacin, levothyroxine, mycophenolate >= 2–4 h). Calcitriol or Canadian alfacalcidol (One-Alpha): monitor ca/ca_ionise, phosphate, and pth. Acidosis: bicarbonate < 18–22 mmol/L. Anemia: hb, ferritin, sat_transferrine."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Sévélamer AVEC repas (espacer ciprofloxacine, lévothyroxine, mycophénolate >= 2–4 h). Calcitriol ou alfacalcidol canadien (One-Alpha) : suivre ca/ca_ionise, phosphate et pth. Acidose : bicarbonate < 18–22 mmol/L. Anémie : hb, ferritine, sat_transferrine.",
+        "en": "Sevelamer WITH meals (space ciprofloxacin, levothyroxine, mycophenolate >= 2–4 h). Calcitriol or Canadian alfacalcidol (One-Alpha): monitor ca/ca_ionise, phosphate, and pth. Acidosis: bicarbonate < 18–22 mmol/L. Anemia: hb, ferritin, sat_transferrine."
+      },
+      "citationRef": "niddk-ckd"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "ckd-binders-spacing",
+      "category": "absorption",
+      "direction": {
+        "fr": "Espacement sévélamer / Lokelma / Veltassa",
+        "en": "Sevelamer / Lokelma / Veltassa spacing"
+      },
+      "interactingAgents": [
+        "patiromer",
+        "sodium-zirconium-cyclosilicate",
+        "sevelamer",
+        "ciprofloxacin",
+        "levothyroxine"
+      ],
+      "mechanism": {
+        "fr": "Chélation/adsorption digestive ou variation du pH gastrique.",
+        "en": "GI binding/chelation or gastric pH change."
+      },
+      "clinicalManagement": {
+        "fr": "Veltassa >= 3 h de TOUT oral ; Lokelma >= 2 h pH-dépendants ; sévélamer >= 2–4 h cipro/lévothyroxine.",
+        "en": "Veltassa >= 3 h ALL oral; Lokelma >= 2 h pH-dependent; sevelamer >= 2–4 h cipro/levothyroxine."
+      },
+      "citationRef": "kdigo-2024-ckd"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "ckd-raasi-sglt2-flow",
+      "profile": {
+        "fr": "Introduction IECA/ARA + iSGLT2 en MRC",
+        "en": "ACEi/ARB + SGLT2i initiation in CKD"
+      },
+      "initialDose": {
+        "fr": "Optimiser IECA/ARA d’abord puis introduire iSGLT2 (DFGe >= 20)",
+        "en": "Optimize ACEi/ARB then start SGLT2i (eGFR >= 20)"
+      },
+      "stepAdjustment": {
+        "fr": "Attendre et tolérer baisse initiale bénigne DFGe sous iSGLT2 ; recontrôler à 2–4 sem.",
+        "en": "Expect benign initial eGFR dip on SGLT2i; recheck at 2–4 wk."
+      },
+      "monitoringInterval": {
+        "fr": "SCr/dfge, k et rac_urinaire à 2–4 sem puis q3–6 mois.",
+        "en": "SCr/eGFR, k, and uACR at 2–4 wk then q3–6 mo."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Hausse SCr > 30 %, K+ >= 5,5 ou DFGe < 30 -> néphrologie ; K+ >= 6,0 -> 911.",
+        "en": "SCr rise > 30%, K+ >= 5.5, or eGFR < 30 -> nephrology; K+ >= 6.0 -> 911."
+      },
+      "citationRef": "pmid-flow"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-ckd-hyperk-mbd",
+      "phase": {
+        "fr": "Panneau isolé 2 — Progression MRC, hyperkaliémie & MRC-TMO",
+        "en": "Isolated Panel 2 — CKD Progression, Hyperkalemia & CKD-MBD"
+      },
+      "parameters": {
+        "fr": "creatinine/dfge, rac_urinaire (uACR), k (2–4 sem post-SRAAi/finérénone), bicarbonate, ca/ca_ionise, phosphate, pth, hb/ferritine/sat_transferrine, mg (patiromer), na (Lokelma).",
+        "en": "creatinine/eGFR, rac_urinaire (uACR), k (2–4 wk post-RAASi/finerenone), bicarbonate, ca/ca_ionise, phosphate, pth, hb/ferritine/sat_transferrine, mg (patiromer), na (Lokelma)."
+      },
+      "interval": {
+        "fr": "q3–6 mois selon stade CGA (plus rapproché si K+ > 5,0 ou DFGe < 30).",
+        "en": "q3–6 mo per CGA stage (tighter if K+ > 5.0 or eGFR < 30)."
+      },
+      "actionThresholds": {
+        "fr": "K+ >= 6,0 mmol/L ou faiblesse/ECG -> 911 ; ca_ionise < 1,00 -> 911 ; bicarbonate < 18–22 -> néphrologie.",
+        "en": "K+ >= 6.0 mmol/L or weakness/ECG -> 911; ca_ionise < 1.00 -> 911; bicarbonate < 18–22 -> nephrology."
+      },
+      "citationRef": "kdigo-2024-ckd"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "ckd-sick-day-nsaid",
+      "population": {
+        "fr": "Maladie aiguë / déshydratation / AINS",
+        "en": "Acute illness / dehydration / NSAIDs"
+      },
+      "recommendations": {
+        "fr": "Appliquer SADMANS (pause temporaire en cas de vomissements/diarrhée/fièvre déshydratante ; cross-link Wave 2B) et éviter AINS systémiques si DFGe < 30–45.",
+        "en": "Apply SADMANS (temporary hold during dehydrating illness; cross-link Wave 2B) and avoid systemic NSAIDs if eGFR < 30–45."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Ne jamais maintenir un diurétique/iSGLT2 en hypovolémie aiguë sans évaluation clinique.",
+        "en": "Never continue diuretics/SGLT2i during acute hypovolemia without clinical review."
+      },
+      "citationRef": "cdc-kidney"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "ckd-lifestyle",
+      "topic": {
+        "fr": "Sodium, régime et protection néphronique",
+        "en": "Sodium, diet & kidney protection"
+      },
+      "guidance": {
+        "fr": "Sodium < 2 g/j, arrêt tabac, PA cible individualisée, éviter suppléments potassiques/herbes néphrotoxiques et AINS MVL.",
+        "en": "Sodium < 2 g/d, smoking cessation, individualized BP target, avoid K+ supplements/nephrotoxic herbals and OTC NSAIDs."
+      },
+      "citationRef": "cdc-kidney"
+    }
+  ]
+}

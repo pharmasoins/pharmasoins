@@ -1,0 +1,907 @@
+{
+  "schemaVersion": "pharmasoins-counter-matrix-v1",
+  "id": "counter-inhaler-device-technique",
+  "matrixKind": "inhaler-device",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Matrice au comptoir — Technique et équivalence des inhalateurs (8 plateformes canadiennes + Asmanex non commercialisé)",
+    "en": "Counter Matrix — Inhaler Device Technique & Equivalence (8 Live Canadian Platforms + Unmarketed Flag)"
+  },
+  "description": {
+    "fr": "Répertoire bilingue original des 8 plateformes d’inhalation commercialisées au Canada (pMDI+espaceur, Turbuhaler [Symbicort DPI], Diskus, Ellipta, Respimat [Inspiolto], Breezhaler, Genuair, HandiHaler) et du drapeau non commercialisé Asmanex Twisthaler (annulé au DPD). Zéro tableau CTS/GINA/GOLD copié.",
+    "en": "Original bilingual matrix of 8 live Canadian inhaler platforms (pMDI+spacer, Turbuhaler [Symbicort DPI], Diskus, Ellipta, Respimat [Inspiolto], Breezhaler, Genuair, HandiHaler) plus explicit Asmanex Twisthaler non-marketed Canadian flag (DPD Cancelled Post Market). Zero copied CTS/GINA/GOLD tables."
+  },
+  "disclaimer": {
+    "fr": "Soutien documentaire uniquement — automatically curated; not human verified (non validé par un clinicien humain). Les inhalateurs de contrôle ne remplacent JAMAIS le traitement de secours. Crise sévère / cyanose / incapacité à parler : 911 immédiat. Triage non urgent : Info-Santé 811. Pointeur d’acte : administration-demonstration-usage (aucune adjudication RAMQ).",
+    "en": "Documentation support only — automatically curated; not human verified. Controller inhalers NEVER replace rescue therapy. Severe dyspnea / cyanosis / inability to speak: immediate 911. Non-urgent triage: Info-Santé 811. Act pointer: administration-demonstration-usage (zero RAMQ adjudication)."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "licence": {
+    "name": "Mixed Primary Open Government / Public Domain / Cite-Only Attribution",
+    "spdxOrTag": "Mixed-Primary-Attribution",
+    "url": null
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Clean-room bilingual synthesis anchored to live Health Canada DPD DINs (OGL-Canada-2.0) and openFDA SPLs (US-Gov-Public-Domain), with cite-only CTS attribution. Zero copied GINA/GOLD/CTS/Asthma Canada/Lung Canada charts.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "Health Canada DPD (OGL-Canada-2.0), U.S. FDA openFDA SPL (US-Gov-Public-Domain), CTS (cite-only)",
+    "sourceUrls": [
+      "https://health-products.canada.ca/dpd-bdpp/",
+      "https://open.fda.gov/",
+      "https://cts-sct.ca/"
+    ]
+  },
+  "platforms": [
+    {
+      "id": "pmdi-spacer",
+      "deviceType": "pmdi-spacer",
+      "isMarketedInCanada": true,
+      "icsRinseRequired": true,
+      "neverSwallowCapsule": false,
+      "platformName": {
+        "fr": "Aérosol-doseur (pMDI) + chambre d’espacement",
+        "en": "pMDI + Valved Holding Chamber (Spacer)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Ventolin HFA (02241497), Flovent HFA (02244291), QVAR (02242029), Alvesco (02285606), Atrovent HFA (02247686), Zenhale (02361752), Breztri (02518058)",
+        "en": "Ventolin HFA (02241497), Flovent HFA (02244291), QVAR (02242029), Alvesco (02285606), Atrovent HFA (02247686), Zenhale (02361752), Breztri (02518058)"
+      },
+      "dpdDins": [
+        "02241497",
+        "02244291",
+        "02242029",
+        "02285606",
+        "02247686",
+        "02361752",
+        "02518058"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "pmdi",
+        "mdi",
+        "spacer",
+        "aerochamber",
+        "ventolin",
+        "flovent hfa",
+        "qvar",
+        "alvesco",
+        "atrovent hfa",
+        "zenhale",
+        "breztri"
+      ],
+      "primingAndShaking": {
+        "fr": "Agiter 5 s avant chaque bouffée (sauf solutions QVAR/Alvesco). Amorcer à neuf ou après >= 7–14 j inutilisé (Breztri : 4 initiaux, 2 si > 7 j).",
+        "en": "Shake 5 s before every puff (except solution pMDIs QVAR/Alvesco). Prime new or after >= 7–14 d unused (Breztri: 4 initial, 2 if > 7 d)."
+      },
+      "inspiratoryFlowAndTechnique": {
+        "fr": "Inspiration LENTE et PROFONDE (3–5 s) + apnée 10 s. Recommander systématiquement une chambre d’espacement (enfants, aînés, tous CSI).",
+        "en": "SLOW and DEEP inhalation (3–5 s) + 10 s breath-hold. Always recommend a spacer (children, elderly, all ICS pMDIs)."
+      },
+      "doseCounterAndCue": {
+        "fr": "Compteur intégré : jeter à 0 (le gaz propulseur continue sans médicament!).",
+        "en": "Built-in dose counter: discard at 0 (propellant sprays without drug!)."
+      },
+      "cleaningRinseAndKeyError": {
+        "fr": "Rincer la bouche et CRACHER après chaque CSI. Laver l’actionneur hebdomadairement à l’eau tiède + sécher la nuit. Ne jamais déclencher 2 bouffées d’un coup dans l’espaceur.",
+        "en": "Rinse mouth and SPIT after every ICS puff. Wash actuator weekly in warm water & air-dry overnight. Never spray 2 puffs into spacer at once."
+      },
+      "equivalenceLinkNote": {
+        "fr": "Liaison guideline-asthme (AIR CSI-formotérol préféré au BACA seul), guideline-mpoc, pl31-salbutamol-urgence et administration-demonstration-usage.",
+        "en": "Cross-link guideline-asthme (ICS-formoterol AIR preferred over SABA-alone), guideline-mpoc, pl31-salbutamol-urgence & administration-demonstration-usage."
+      },
+      "emergencyGuidance": {
+        "fr": "Les inhalateurs de contrôle (CSI/BALA/AMLA) NE remplacent JAMAIS le secours! Dyspnée sévère, incapacité à parler en phrases, cyanose ou absence de réponse au secours : 911 immédiat. Non urgent : Info-Santé 811.",
+        "en": "Controller inhalers (ICS/LABA/LAMA) NEVER replace rescue therapy! Severe dyspnea, inability to speak full sentences, cyanosis, or poor rescue response: immediate 911. Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "2ed73618-be3a-4331-9509-6401258f791f",
+      "fdaEffectiveTime": "2026-01-19",
+      "sourceQuote": "Prime VENTOLIN HFA before using for the first time, when the inhaler has not been used for more than 2 weeks, or when the inhaler has been dropped.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-pmdi-spacer",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02241497 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02241497&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-pmdi-spacer",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 2ed73618-be3a-4331-9509-6401258f791f",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:2ed73618-be3a-4331-9509-6401258f791f&limit=1",
+          "publishedDate": "2026-01-19",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cts-respiratory-cite",
+          "authority": "Canadian Thoracic Society (CTS)",
+          "title": "CTS Asthma & COPD Guidance (cite-only, zero copied tables)",
+          "url": "https://cts-sct.ca/",
+          "publishedDate": "2026-12-23",
+          "sourceId": "cts-respiratory",
+          "licenceTag": "CTS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "turbuhaler-dpi",
+      "deviceType": "dpi-multi-dose",
+      "isMarketedInCanada": true,
+      "icsRinseRequired": true,
+      "neverSwallowCapsule": false,
+      "platformName": {
+        "fr": "Turbuhaler (DPI multi-doses)",
+        "en": "Turbuhaler (multi-dose DPI)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Symbicort (02245385 / 02245386), Pulmicort (00851760), Bricanyl (00786616), Oxeze (02237224)",
+        "en": "Symbicort (02245385 / 02245386), Pulmicort (00851760), Bricanyl (00786616), Oxeze (02237224)"
+      },
+      "dpdDins": [
+        "02245385",
+        "02245386",
+        "00851760",
+        "00786616",
+        "02237224"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "turbuhaler",
+        "symbicort",
+        "pulmicort",
+        "bricanyl",
+        "oxeze",
+        "mart",
+        "air"
+      ],
+      "primingAndShaking": {
+        "fr": "Amorcer UNE fois à neuf (tenir vertical, tourner la base aller-retour jusqu’à 2 clics). NE PAS agiter (le bruit est le dessiccant!).",
+        "en": "Prime NEW inhaler ONCE (hold upright, twist grip back-and-forth until 2 clicks). DO NOT shake (rattle is desiccant!)."
+      },
+      "inspiratoryFlowAndTechnique": {
+        "fr": "Inspiration RAPIDE, FORTE et PROFONDE + apnée 5–10 s. Charger verticalement; expirer hors de l’embout.",
+        "en": "QUICK, FORCEFUL, and DEEP inhalation + 5–10 s breath-hold. Load upright; exhale away from mouthpiece."
+      },
+      "doseCounterAndCue": {
+        "fr": "Fenêtre numérique (fond rouge aux 20 dernières doses -> 0). Aucun goût/sensation de poudre : avertir pour éviter double dose!",
+        "en": "Numeric window (red at last 20 doses -> 0). Patient will NOT taste/feel powder: counsel to avoid double-dosing!"
+      },
+      "cleaningRinseAndKeyError": {
+        "fr": "Rincer et CRACHER après Symbicort/Pulmicort. Essuyer à sec seulement. ALERTE CANADA vs É.-U. : Symbicort est Turbuhaler DPI au Canada (PAS pMDI américain!).",
+        "en": "Rinse and SPIT after Symbicort/Pulmicort. Wipe dry only. CANADA vs U.S. ALERT: Symbicort is Turbuhaler DPI in Canada (NOT U.S. pMDI!)."
+      },
+      "equivalenceLinkNote": {
+        "fr": "Plateforme #1 MART/AIR au Canada (Symbicort 200/6 mcg) -> guideline-asthme, chronic-asthme, administration-demonstration-usage.",
+        "en": "#1 Canadian MART/AIR platform (Symbicort 200/6 mcg) -> guideline-asthme, chronic-asthme, administration-demonstration-usage."
+      },
+      "emergencyGuidance": {
+        "fr": "Les inhalateurs de contrôle (CSI/BALA/AMLA) NE remplacent JAMAIS le secours! Dyspnée sévère, incapacité à parler en phrases, cyanose ou absence de réponse au secours : 911 immédiat. Non urgent : Info-Santé 811.",
+        "en": "Controller inhalers (ICS/LABA/LAMA) NEVER replace rescue therapy! Severe dyspnea, inability to speak full sentences, cyanosis, or poor rescue response: immediate 911. Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "10ea5d87-6ed0-4fa5-a37b-2043c8560bc0",
+      "fdaEffectiveTime": "20231107",
+      "sourceQuote": "FLEXHALER should be administered twice daily by the orally inhaled route only.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-turbuhaler-dpi",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02245385 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02245385&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-turbuhaler-dpi",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 10ea5d87-6ed0-4fa5-a37b-2043c8560bc0",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:10ea5d87-6ed0-4fa5-a37b-2043c8560bc0&limit=1",
+          "publishedDate": "2023-11-07",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cts-respiratory-cite",
+          "authority": "Canadian Thoracic Society (CTS)",
+          "title": "CTS Asthma & COPD Guidance (cite-only, zero copied tables)",
+          "url": "https://cts-sct.ca/",
+          "publishedDate": "2026-12-23",
+          "sourceId": "cts-respiratory",
+          "licenceTag": "CTS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "diskus-dpi",
+      "deviceType": "dpi-multi-dose",
+      "isMarketedInCanada": true,
+      "icsRinseRequired": true,
+      "neverSwallowCapsule": false,
+      "platformName": {
+        "fr": "Diskus (DPI multi-doses)",
+        "en": "Diskus (multi-dose DPI)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Advair (02240835), Flovent (02237247), Serevent (02231129)",
+        "en": "Advair (02240835), Flovent (02237247), Serevent (02231129)"
+      },
+      "dpdDins": [
+        "02240835",
+        "02237247",
+        "02231129"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "diskus",
+        "advair",
+        "flovent diskus",
+        "serevent"
+      ],
+      "primingAndShaking": {
+        "fr": "Aucun amorçage ni agitation. Tenir HORIZONTALEMENT, glisser le pouce et pousser le levier jusqu’au clic (un seul clic!).",
+        "en": "No priming or shaking. Hold HORIZONTALLY, slide thumb grip open, push lever until click (only once!)."
+      },
+      "inspiratoryFlowAndTechnique": {
+        "fr": "Inspiration RAPIDE, FORTE et PROFONDE + apnée 10 s. Ne jamais expirer dans l’embout.",
+        "en": "QUICK, FORCEFUL, and DEEP inhalation + 10 s breath-hold. Never exhale into device."
+      },
+      "doseCounterAndCue": {
+        "fr": "Compteur unitaire exact (60 -> 0; 5 dernières doses en rouge).",
+        "en": "Exact single-digit counter (60 -> 0; last 5 doses red)."
+      },
+      "cleaningRinseAndKeyError": {
+        "fr": "Rincer et CRACHER après Advair/Flovent. Contient du lactose (vérifier allergie sévère protéines du lait!). Garder au sec; jeter 1–2 mois après ouverture.",
+        "en": "Rinse and SPIT after Advair/Flovent. Contains lactose (screen severe milk-protein allergy!). Keep dry; discard 1–2 mo after pouch opening."
+      },
+      "equivalenceLinkNote": {
+        "fr": "Entretien UNIQUEMENT : salmétérol à début lent — NE JAMAIS utiliser Advair en secours (911 si crise!).",
+        "en": "Maintenance ONLY: salmeterol is slow-onset — NEVER use Advair as rescue (911 if acute crisis!)."
+      },
+      "emergencyGuidance": {
+        "fr": "Les inhalateurs de contrôle (CSI/BALA/AMLA) NE remplacent JAMAIS le secours! Dyspnée sévère, incapacité à parler en phrases, cyanose ou absence de réponse au secours : 911 immédiat. Non urgent : Info-Santé 811.",
+        "en": "Controller inhalers (ICS/LABA/LAMA) NEVER replace rescue therapy! Severe dyspnea, inability to speak full sentences, cyanosis, or poor rescue response: immediate 911. Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "17dd0a86-8161-4aa9-9b90-a23d81b38164",
+      "fdaEffectiveTime": "20250808",
+      "sourceQuote": "should be administered as 1 inhalation twice daily by the orally inhaled route only.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-diskus-dpi",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02240835 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02240835&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-diskus-dpi",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 17dd0a86-8161-4aa9-9b90-a23d81b38164",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:17dd0a86-8161-4aa9-9b90-a23d81b38164&limit=1",
+          "publishedDate": "2025-08-08",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cts-respiratory-cite",
+          "authority": "Canadian Thoracic Society (CTS)",
+          "title": "CTS Asthma & COPD Guidance (cite-only, zero copied tables)",
+          "url": "https://cts-sct.ca/",
+          "publishedDate": "2026-12-23",
+          "sourceId": "cts-respiratory",
+          "licenceTag": "CTS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "ellipta-dpi",
+      "deviceType": "dpi-multi-dose",
+      "isMarketedInCanada": true,
+      "icsRinseRequired": true,
+      "neverSwallowCapsule": false,
+      "platformName": {
+        "fr": "Ellipta (DPI une fois par jour)",
+        "en": "Ellipta (once-daily DPI)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Breo (02408872), Trelegy (02474522 / 02515776), Anoro (02418401), Incruse (02423596), Arnuity (02446561)",
+        "en": "Breo (02408872), Trelegy (02474522 / 02515776), Anoro (02418401), Incruse (02423596), Arnuity (02446561)"
+      },
+      "dpdDins": [
+        "02408872",
+        "02474522",
+        "02515776",
+        "02418401",
+        "02423596",
+        "02446561"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "ellipta",
+        "breo",
+        "trelegy",
+        "anoro",
+        "incruse",
+        "arnuity"
+      ],
+      "primingAndShaking": {
+        "fr": "Aucun amorçage ni agitation. Glisser le capot jusqu’au clic — NE PAS ouvrir/refermer sans inhaler (dose perdue).",
+        "en": "No priming or shaking. Slide cover down until click — do NOT open/close without inhaling (wastes dose)."
+      },
+      "inspiratoryFlowAndTechnique": {
+        "fr": "Inspiration STABLE, LONGUE et PROFONDE + apnée 3–4 s (jusqu’à 10 s). NE PAS bloquer les évents d’air avec les doigts!",
+        "en": "STEADY, LONG, and DEEP inhalation + 3–4 s (up to 10 s) breath-hold. Do NOT block air vents with fingers!"
+      },
+      "doseCounterAndCue": {
+        "fr": "Grand compteur (30 -> 0; demi-rouge < 10 doses).",
+        "en": "Large counter (30 -> 0; half-red < 10 doses)."
+      },
+      "cleaningRinseAndKeyError": {
+        "fr": "Rincer et CRACHER après Breo/Trelegy/Arnuity. Jeter 6 semaines (42 j) après ouverture de la barquette aluminium! Contient du lactose.",
+        "en": "Rinse and SPIT after Breo/Trelegy/Arnuity. Discard 6 weeks (42 d) after opening foil tray! Contains lactose."
+      },
+      "equivalenceLinkNote": {
+        "fr": "LAMA (Incruse), LAMA-BALA (Anoro), CSI-BALA (Breo), Triple (Trelegy) -> guideline-mpoc / guideline-asthme.",
+        "en": "LAMA (Incruse), LAMA-LABA (Anoro), ICS-LABA (Breo), Triple (Trelegy) -> guideline-mpoc / guideline-asthme."
+      },
+      "emergencyGuidance": {
+        "fr": "Les inhalateurs de contrôle (CSI/BALA/AMLA) NE remplacent JAMAIS le secours! Dyspnée sévère, incapacité à parler en phrases, cyanose ou absence de réponse au secours : 911 immédiat. Non urgent : Info-Santé 811.",
+        "en": "Controller inhalers (ICS/LABA/LAMA) NEVER replace rescue therapy! Severe dyspnea, inability to speak full sentences, cyanosis, or poor rescue response: immediate 911. Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "96428df1-ea05-431a-98d3-1ec2c4b63878",
+      "fdaEffectiveTime": "2024-11-07",
+      "sourceQuote": "Advise the patient to rinse his/her mouth with water without swallowing following administration of BREO ELLIPTA to help reduce the risk of oropharyngeal candidiasis.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-ellipta-dpi",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02408872 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02408872&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-ellipta-dpi",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 96428df1-ea05-431a-98d3-1ec2c4b63878",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:96428df1-ea05-431a-98d3-1ec2c4b63878&limit=1",
+          "publishedDate": "2024-11-07",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cts-respiratory-cite",
+          "authority": "Canadian Thoracic Society (CTS)",
+          "title": "CTS Asthma & COPD Guidance (cite-only, zero copied tables)",
+          "url": "https://cts-sct.ca/",
+          "publishedDate": "2026-12-23",
+          "sourceId": "cts-respiratory",
+          "licenceTag": "CTS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "respimat-smi",
+      "deviceType": "smi-soft-mist",
+      "isMarketedInCanada": true,
+      "icsRinseRequired": false,
+      "neverSwallowCapsule": false,
+      "platformName": {
+        "fr": "Respimat (inhalateur à bruine légère — SMI)",
+        "en": "Respimat (Soft Mist Inhaler — SMI)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Spiriva Respimat (02435381), Inspiolto Respimat (02441888)",
+        "en": "Spiriva Respimat (02435381), Inspiolto Respimat (02441888)"
+      },
+      "dpdDins": [
+        "02435381",
+        "02441888"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "respimat",
+        "spiriva respimat",
+        "inspiolto",
+        "stiolto"
+      ],
+      "primingAndShaking": {
+        "fr": "Insérer la cartouche, tourner 180°, actionner vers le sol jusqu’à bruine + 3 jets (réamorcer 1 jet si > 3 j; 4 si > 21 j). Ne pas agiter.",
+        "en": "Insert cartridge, twist 180°, spray downward until mist + 3 more sprays (re-prime 1 if > 3 d; 4 if > 21 d). Do not shake."
+      },
+      "inspiratoryFlowAndTechnique": {
+        "fr": "Inspiration LENTE et PROFONDE (bruine lente -> moins de coordination requise) + apnée 10 s.",
+        "en": "SLOW and DEEP inhalation (soft mist -> less coordination needed) + 10 s breath-hold."
+      },
+      "doseCounterAndCue": {
+        "fr": "Indicateur coloré (60 bouffées = 30 doses/j; verrouille quand vide).",
+        "en": "Color pointer (60 puffs = 30 daily doses; locks when empty)."
+      },
+      "cleaningRinseAndKeyError": {
+        "fr": "Jeter 3 mois (90 j) après insertion de la cartouche! Essuyer l’embout hebdomadairement. ALERTE CANADA : Inspiolto Respimat (US Stiolto non commercialisé au Canada!).",
+        "en": "Discard 3 months (90 d) after cartridge insertion! Wipe mouthpiece weekly. CANADA ALERT: Inspiolto Respimat (U.S. Stiolto NOT marketed in Canada!)."
+      },
+      "equivalenceLinkNote": {
+        "fr": "guideline-mpoc (Spiriva/Inspiolto) et guideline-asthme (Spiriva en ajout).",
+        "en": "guideline-mpoc (Spiriva/Inspiolto) & guideline-asthme (Spiriva add-on)."
+      },
+      "emergencyGuidance": {
+        "fr": "Les inhalateurs de contrôle (CSI/BALA/AMLA) NE remplacent JAMAIS le secours! Dyspnée sévère, incapacité à parler en phrases, cyanose ou absence de réponse au secours : 911 immédiat. Non urgent : Info-Santé 811.",
+        "en": "Controller inhalers (ICS/LABA/LAMA) NEVER replace rescue therapy! Severe dyspnea, inability to speak full sentences, cyanosis, or poor rescue response: immediate 911. Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "7b656b14-fcaa-2741-f6f0-e0be48971c02",
+      "fdaEffectiveTime": "20260817",
+      "sourceQuote": "To receive the full dosage of medication, SPIRIVA RESPIMAT must be administered as two inhalations once-daily.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-respimat-smi",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02435381 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02435381&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-respimat-smi",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 7b656b14-fcaa-2741-f6f0-e0be48971c02",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:7b656b14-fcaa-2741-f6f0-e0be48971c02&limit=1",
+          "publishedDate": "2026-08-17",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cts-respiratory-cite",
+          "authority": "Canadian Thoracic Society (CTS)",
+          "title": "CTS Asthma & COPD Guidance (cite-only, zero copied tables)",
+          "url": "https://cts-sct.ca/",
+          "publishedDate": "2026-12-23",
+          "sourceId": "cts-respiratory",
+          "licenceTag": "CTS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "breezhaler-capsule-dpi",
+      "deviceType": "dpi-capsule",
+      "isMarketedInCanada": true,
+      "icsRinseRequired": true,
+      "neverSwallowCapsule": true,
+      "platformName": {
+        "fr": "Breezhaler (DPI capsule mono-dose)",
+        "en": "Breezhaler (single-dose capsule DPI)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Ultibro (02418282), Seebri (02394936), Atectura (02498685), Enerzair (02501244)",
+        "en": "Ultibro (02418282), Seebri (02394936), Atectura (02498685), Enerzair (02501244)"
+      },
+      "dpdDins": [
+        "02418282",
+        "02394936",
+        "02498685",
+        "02501244"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "breezhaler",
+        "ultibro",
+        "seebri",
+        "atectura",
+        "enerzair"
+      ],
+      "primingAndShaking": {
+        "fr": "Sortir 1 capsule du blister juste avant l’usage; placer dans la chambre; presser les boutons latéraux UNE fois et relâcher (ne pas fracasser la gélatine!).",
+        "en": "Pop 1 capsule from blister immediately before use; place in chamber; press side buttons ONCE and release (do not shatter gelatin!)."
+      },
+      "inspiratoryFlowAndTechnique": {
+        "fr": "Inspiration RAPIDE, STABLE et PROFONDE : écouter le bourdonnement/cliquetis de la capsule + apnée 5–10 s; vérifier que la capsule est vide.",
+        "en": "RAPID, STEADY, and DEEP inhalation: listen for capsule whirring/rattling + 5–10 s breath-hold; open to check capsule is empty."
+      },
+      "doseCounterAndCue": {
+        "fr": "Comptage visuel sur blister (nouveau dispositif fourni tous les 30 j).",
+        "en": "Visual blister count (new inhaler provided every 30 d)."
+      },
+      "cleaningRinseAndKeyError": {
+        "fr": "SÉCURITÉ CRITIQUE : NE JAMAIS AVALER LA CAPSULE! Rincer et CRACHER après Atectura/Enerzair. Ne jamais laver à l’eau.",
+        "en": "CRITICAL SAFETY: NEVER SWALLOW CAPSULE! Rinse and SPIT after Atectura/Enerzair. Never wash device with water."
+      },
+      "equivalenceLinkNote": {
+        "fr": "guideline-mpoc (Seebri, Ultibro canadien) et guideline-asthme (Atectura, Enerzair).",
+        "en": "guideline-mpoc (Seebri, Canadian Ultibro) & guideline-asthme (Atectura, Enerzair)."
+      },
+      "emergencyGuidance": {
+        "fr": "Les inhalateurs de contrôle (CSI/BALA/AMLA) NE remplacent JAMAIS le secours! Dyspnée sévère, incapacité à parler en phrases, cyanose ou absence de réponse au secours : 911 immédiat. Non urgent : Info-Santé 811.",
+        "en": "Controller inhalers (ICS/LABA/LAMA) NEVER replace rescue therapy! Severe dyspnea, inability to speak full sentences, cyanosis, or poor rescue response: immediate 911. Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": null,
+      "fdaEffectiveTime": null,
+      "sourceQuote": null,
+      "nullQuoteReason": "Canadian-only Breezhaler combinations (Ultibro/Atectura/Enerzair) lack matching U.S. openFDA SPL; anchored to live DPD DINs 02418282/02394936/02498685/02501244.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-breezhaler-capsule-dpi",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02418282 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02418282&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "cts-respiratory-cite",
+          "authority": "Canadian Thoracic Society (CTS)",
+          "title": "CTS Asthma & COPD Guidance (cite-only, zero copied tables)",
+          "url": "https://cts-sct.ca/",
+          "publishedDate": "2026-12-23",
+          "sourceId": "cts-respiratory",
+          "licenceTag": "CTS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "genuair-dpi",
+      "deviceType": "dpi-multi-dose",
+      "isMarketedInCanada": true,
+      "icsRinseRequired": false,
+      "neverSwallowCapsule": false,
+      "platformName": {
+        "fr": "Genuair (DPI multi-doses BID)",
+        "en": "Genuair (multi-dose BID DPI)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Tudorza (02409720), Duaklir (02439530)",
+        "en": "Tudorza (02409720), Duaklir (02439530)"
+      },
+      "dpdDins": [
+        "02409720",
+        "02439530"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "genuair",
+        "tudorza",
+        "duaklir"
+      ],
+      "primingAndShaking": {
+        "fr": "Aucun amorçage ni agitation. Tenir à l’horizontale; presser puis RELÂCHER le bouton coloré (fenêtre VERTE).",
+        "en": "No priming or shaking. Hold horizontally; press and RELEASE colored button (window turns GREEN)."
+      },
+      "inspiratoryFlowAndTechnique": {
+        "fr": "Inspiration FORTE et PROFONDE jusqu’au CLIC audible + fenêtre ROUGE (rétroaction visuelle/sonore!).",
+        "en": "STRONG and DEEP inhalation until audible CLICK + window turns RED (built-in audio/visual cue!)."
+      },
+      "doseCounterAndCue": {
+        "fr": "Compteur (60 -> 0; bande rouge striée près de 0; verrouille à vide).",
+        "en": "Counter (60 -> 0; red striped band near 0; locks when empty)."
+      },
+      "cleaningRinseAndKeyError": {
+        "fr": "Jeter 90 jours après ouverture de la pochette. Ne pas maintenir le bouton enfoncé en inhalant!",
+        "en": "Discard 90 days after opening pouch. Do not hold button down while inhaling!"
+      },
+      "equivalenceLinkNote": {
+        "fr": "guideline-mpoc (Tudorza AMLA BID; Duaklir AMLA-BALA BID).",
+        "en": "guideline-mpoc (Tudorza LAMA BID; Duaklir LAMA-LABA BID)."
+      },
+      "emergencyGuidance": {
+        "fr": "Les inhalateurs de contrôle (CSI/BALA/AMLA) NE remplacent JAMAIS le secours! Dyspnée sévère, incapacité à parler en phrases, cyanose ou absence de réponse au secours : 911 immédiat. Non urgent : Info-Santé 811.",
+        "en": "Controller inhalers (ICS/LABA/LAMA) NEVER replace rescue therapy! Severe dyspnea, inability to speak full sentences, cyanosis, or poor rescue response: immediate 911. Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "6f92cceb-a63f-4470-99b6-56179d98f10f",
+      "fdaEffectiveTime": "20220801",
+      "sourceQuote": "The recommended dose of TUDORZA PRESSAIR is one oral inhalation of 400 mcg, twice daily (morning and evening approximately 12 hours apart).",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-genuair-dpi",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02409720 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02409720&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-genuair-dpi",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 6f92cceb-a63f-4470-99b6-56179d98f10f",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:6f92cceb-a63f-4470-99b6-56179d98f10f&limit=1",
+          "publishedDate": "2022-08-01",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cts-respiratory-cite",
+          "authority": "Canadian Thoracic Society (CTS)",
+          "title": "CTS Asthma & COPD Guidance (cite-only, zero copied tables)",
+          "url": "https://cts-sct.ca/",
+          "publishedDate": "2026-12-23",
+          "sourceId": "cts-respiratory",
+          "licenceTag": "CTS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "handihaler-capsule-dpi",
+      "deviceType": "dpi-capsule",
+      "isMarketedInCanada": true,
+      "icsRinseRequired": false,
+      "neverSwallowCapsule": true,
+      "platformName": {
+        "fr": "HandiHaler (DPI capsule mono-dose)",
+        "en": "HandiHaler (single-dose capsule DPI)"
+      },
+      "canadianBrandsSummary": {
+        "fr": "Spiriva HandiHaler 18 mcg (02246793), Apo-Tiotropium (02550865)",
+        "en": "Spiriva HandiHaler 18 mcg (02246793), Apo-Tiotropium (02550865)"
+      },
+      "dpdDins": [
+        "02246793",
+        "02550865"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "handihaler",
+        "spiriva handihaler",
+        "apo-tiotropium"
+      ],
+      "primingAndShaking": {
+        "fr": "Peler l’aluminium (ne pas pousser à travers); placer la capsule; presser le bouton vert UNE fois et relâcher.",
+        "en": "Peel foil back (do not push capsule through foil); place capsule; press green button ONCE and release."
+      },
+      "inspiratoryFlowAndTechnique": {
+        "fr": "Inspiration LENTE-MODÉRÉE et PROFONDE (vibration) + apnée; INHALER UNE DEUXIÈME FOIS la même capsule pour vider complètement!",
+        "en": "SLOW-TO-MODERATE, DEEP inhalation (vibration) + breath-hold; INHALE A SECOND TIME from same capsule to empty!"
+      },
+      "doseCounterAndCue": {
+        "fr": "Comptage visuel sur blister.",
+        "en": "Visual blister count."
+      },
+      "cleaningRinseAndKeyError": {
+        "fr": "SÉCURITÉ CRITIQUE : NE JAMAIS AVALER LA CAPSULE! Laver à l’eau tiède 1x/mois + sécher 24 h. Éviter poudre dans les yeux (glaucome aigu à angle fermé -> 911!).",
+        "en": "CRITICAL SAFETY: NEVER SWALLOW CAPSULE! Rinse warm water 1x/month + air-dry 24 h. Avoid powder in eyes (acute angle-closure glaucoma -> 911!)."
+      },
+      "equivalenceLinkNote": {
+        "fr": "guideline-mpoc : comparer Spiriva HandiHaler 18 mcg x 1 cap vs Respimat 2,5 mcg x 2 jets.",
+        "en": "guideline-mpoc: compare Spiriva HandiHaler 18 mcg x 1 cap vs Respimat 2.5 mcg x 2 puffs."
+      },
+      "emergencyGuidance": {
+        "fr": "Les inhalateurs de contrôle (CSI/BALA/AMLA) NE remplacent JAMAIS le secours! Dyspnée sévère, incapacité à parler en phrases, cyanose ou absence de réponse au secours : 911 immédiat. Non urgent : Info-Santé 811.",
+        "en": "Controller inhalers (ICS/LABA/LAMA) NEVER replace rescue therapy! Severe dyspnea, inability to speak full sentences, cyanosis, or poor rescue response: immediate 911. Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "820839ef-e53d-47e8-a3b9-d911ff92e6a9",
+      "fdaEffectiveTime": "2025-11-10",
+      "sourceQuote": "Do not swallow SPIRIVA capsules, as the intended effects on the lungs will not be obtained.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage"
+      ],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-handihaler-capsule-dpi",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02246793 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02246793&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-handihaler-capsule-dpi",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 820839ef-e53d-47e8-a3b9-d911ff92e6a9",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:820839ef-e53d-47e8-a3b9-d911ff92e6a9&limit=1",
+          "publishedDate": "2025-11-10",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        },
+        {
+          "id": "cts-respiratory-cite",
+          "authority": "Canadian Thoracic Society (CTS)",
+          "title": "CTS Asthma & COPD Guidance (cite-only, zero copied tables)",
+          "url": "https://cts-sct.ca/",
+          "publishedDate": "2026-12-23",
+          "sourceId": "cts-respiratory",
+          "licenceTag": "CTS-Cite-Only"
+        }
+      ]
+    },
+    {
+      "id": "asmanex-twisthaler-unmarketed",
+      "deviceType": "non-marketed-flag",
+      "isMarketedInCanada": false,
+      "icsRinseRequired": true,
+      "neverSwallowCapsule": false,
+      "platformName": {
+        "fr": "Asmanex Twisthaler — NON COMMERCIALISÉ au Canada",
+        "en": "Asmanex Twisthaler — NOT MARKETED in Canada"
+      },
+      "canadianBrandsSummary": {
+        "fr": "0 DIN actif au DPD (DIN 02243595 / 02243596 / 02438690 = annulés post-commercialisation)",
+        "en": "0 live marketed DPD DINs (02243595 / 02243596 / 02438690 = Cancelled Post Market)"
+      },
+      "dpdDins": [],
+      "lnhpdNpns": [],
+      "aliases": [
+        "asmanex",
+        "twisthaler",
+        "mometasone dpi"
+      ],
+      "primingAndShaking": {
+        "fr": "Non applicable (non commercialisé au Canada).",
+        "en": "Not applicable (not marketed in Canada)."
+      },
+      "inspiratoryFlowAndTechnique": {
+        "fr": "Non applicable — rediriger vers plateformes actives canadiennes (Arnuity Ellipta, Pulmicort Turbuhaler, Alvesco, Flovent, QVAR, Atectura).",
+        "en": "Not applicable — redirect to active Canadian platforms (Arnuity Ellipta, Pulmicort Turbuhaler, Alvesco, Flovent, QVAR, Atectura)."
+      },
+      "doseCounterAndCue": {
+        "fr": "Éviter la confusion entre Twisthaler (É.-U.) et Turbuhaler (Canada).",
+        "en": "Avoid confusing U.S. Twisthaler with Canadian Turbuhaler."
+      },
+      "cleaningRinseAndKeyError": {
+        "fr": "Toujours vérifier le statut DPD avant d’exécuter une référence américaine.",
+        "en": "Always check live DPD status before acting on U.S.-trained references."
+      },
+      "equivalenceLinkNote": {
+        "fr": "Lien guideline-asthme (alternatives CSI commercialisées au Canada).",
+        "en": "Cross-link guideline-asthme (marketed Canadian ICS alternatives)."
+      },
+      "emergencyGuidance": {
+        "fr": "Les inhalateurs de contrôle (CSI/BALA/AMLA) NE remplacent JAMAIS le secours! Dyspnée sévère, incapacité à parler en phrases, cyanose ou absence de réponse au secours : 911 immédiat. Non urgent : Info-Santé 811.",
+        "en": "Controller inhalers (ICS/LABA/LAMA) NEVER replace rescue therapy! Severe dyspnea, inability to speak full sentences, cyanosis, or poor rescue response: immediate 911. Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": null,
+      "fdaEffectiveTime": null,
+      "sourceQuote": null,
+      "nullQuoteReason": "Non-marketed Canadian flag: all 3 DPD DINs (02243595, 02243596, 02438690) verified Cancelled Post Market as of 2026-12-23.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc",
+        "pl31-salbutamol-urgence"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "cts-respiratory-cite",
+          "authority": "Canadian Thoracic Society (CTS)",
+          "title": "CTS Asthma & COPD Guidance (cite-only, zero copied tables)",
+          "url": "https://cts-sct.ca/",
+          "publishedDate": "2026-12-23",
+          "sourceId": "cts-respiratory",
+          "licenceTag": "CTS-Cite-Only"
+        }
+      ]
+    }
+  ]
+}

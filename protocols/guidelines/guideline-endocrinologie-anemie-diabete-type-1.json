@@ -1,0 +1,477 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "endocrinologie-anemie-diabete-type-1",
+  "title": {
+    "fr": "Ligne directrice clinique — Hyperthyroïdie, ménopause (THM), anémies (fer/B12/Vit D) et diabète de type 1",
+    "en": "Clinical Practice Guideline — Hyperthyroidism, Menopause (MHT), Iron/B12/Vit D Anemia & Type 1 Diabetes"
+  },
+  "conditionName": {
+    "fr": "Hyperthyroïdie, symptômes vasomoteurs ménopause, carences fer/B12/Vit D et DT1 / insuline / DKA",
+    "en": "Hyperthyroidism, menopausal vasomotor symptoms, iron/B12/Vit D deficiency, and T1D / insulin / DKA"
+  },
+  "clinicalDomains": [
+    "endocrinologie",
+    "maladies-chroniques",
+    "hematologie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-hypothyroidie",
+    "chronic-diabete-type-2",
+    "pl41-contraception-hormonale"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Compagnon bilingue sans doublon (complète hypothyroïdie et DT2) : hyperthyroïdie (méthimazole 1re ligne, agranulocytose 911, PTU T1 grossesse seul / hépatotoxicité), ménopause/THM (WHI 18 ans ; utérus intact = progestatif OBLIGATOIRE ; transdermique TEV ; tibolone canadien ; fézolinétant ALT/AST 3/6/9 mois + CI CYP1A2i), anémies (fer q48h + intoxication pédiatrique 911/CAPQ, B12 oral 1 000 µg / metformine/IPP, Vit D3) et DT1 (NE JAMAIS arrêter insuline basale ; Levemir discontinué ; Awiqli U-700 ; Baqsimi + 911 ; cétones >= 1,5–3,0 -> 911).",
+    "en": "Zero-duplication companion to hypothyroidism and T2D: hyperthyroidism (methimazole 1st-line, agranulocytosis 911, PTU T1 pregnancy only / hepatotoxicity), menopause/MHT (WHI 18-yr; intact uterus MUST have progestogen; transdermal VTE; Canadian tibolone; fezolinetant 3/6/9-mo LFTs + CYP1A2i CI), anemia (iron q48h + pediatric poisoning 911, B12 oral 1,000 mcg / metformin/PPI, Vit D3), and T1D (NEVER stop basal insulin; Levemir discontinued; Awiqli U-700; Baqsimi + 911; ketones >= 1.5–3.0 -> 911)."
+  },
+  "keywords": [
+    "hyperthyroidie",
+    "graves",
+    "methimazole",
+    "ptu",
+    "trab",
+    "menopause",
+    "thm",
+    "mht",
+    "estradiol",
+    "prometrium",
+    "tibolone",
+    "fezolinetant",
+    "veozah",
+    "anemie ferriprive",
+    "fer",
+    "q48h",
+    "b12",
+    "vitamine d",
+    "diabete type 1",
+    "dka",
+    "baqsimi",
+    "awiqli",
+    "cetones_sang"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / Info-Santé 811 — Urgence 911 : acidocétose (cetones_sang >= 1,5–3,0 mmol/L, vomissements/Kussmaul), hypoglycémie sévère/coma (Baqsimi 3 mg + 911 !), agranulocytose sous méthimazole/PTU (fièvre + mal de gorge -> STOP + FSC STAT + 911), tempête thyroïdienne ou ingestion pédiatrique de fer (911 / CAPQ).",
+      "en": "911 / Info-Santé 811 — Call 911 immediately: DKA (cetones_sang >= 1.5–3.0 mmol/L, vomiting/Kussmaul), severe hypoglycemia/coma (Baqsimi 3 mg + 911!), antithyroid agranulocytosis (fever + sore throat -> STOP + STAT CBC + 911), thyroid storm, or pediatric iron ingestion (911 / poison control)."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811. Documentation uniquement (Pharmasoins).",
+      "en": "Without critical warning signs, direct to Info-Santé 811. Documentation only (Pharmasoins)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis citing SOGC (cite-only sogc.org), Diabetes Canada (cite-only www.diabetes.ca), NIDDK hyperthyroidism & CDC diabetes public-domain overviews, Health Canada DPD (OGL-Canada-2.0), openFDA single-agent labels (US-Gov-Public-Domain), and primary trial PMIDs (WHI 18-yr 28898378, DCCT 8366922, ONWARDS 6 37863084). Zero cite-only verbatim quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "niddk-hyperthyroid",
+      "authority": "NIH / NIDDK",
+      "title": "Hyperthyroidism (Overactive Thyroid) Overview (US-Gov-Public-Domain)",
+      "url": "https://www.niddk.nih.gov/health-information/endocrine-diseases/hyperthyroidism",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "sogc-menopause",
+      "authority": "Health Canada DPD / SOGC Context",
+      "title": "Health Canada Drug Product Database — Menopause & MHT Products (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-product-database.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "cdc-diabetes",
+      "authority": "CDC",
+      "title": "Type 1 Diabetes, Insulin & DKA Prevention (US-Gov-Public-Domain)",
+      "url": "https://www.cdc.gov/diabetes/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "diabetes-canada",
+      "authority": "Diabetes Canada",
+      "title": "Clinical Practice Guidelines — Type 1 Diabetes & Hypoglycemia",
+      "url": "https://www.diabetes.ca/",
+      "publishedDate": "2024-01-01"
+    },
+    {
+      "id": "pmid-whi-18",
+      "authority": "JAMA / WHI",
+      "title": "Menopausal Hormone Therapy and Long-Term All-Cause Mortality (PMID 28898378)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28898378/",
+      "publishedDate": "2017-09-01"
+    },
+    {
+      "id": "pmid-dcct",
+      "authority": "NEJM / DCCT",
+      "title": "Intensive Treatment of Diabetes on Long-Term Complications (PMID 8366922)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/8366922/",
+      "publishedDate": "1993-09-01"
+    },
+    {
+      "id": "pmid-onwards6",
+      "authority": "Lancet / ONWARDS 6",
+      "title": "Once-weekly insulin icodec vs once-daily degludec in T1D (PMID 37863084)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37863084/",
+      "publishedDate": "2023-10-17"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "endo-4-pillars",
+      "category": "classification",
+      "title": {
+        "fr": "Repères diagnostiques : Graves, ménopause, anémie et DKA",
+        "en": "Diagnostic Cues: Graves, Menopause, Anemia & DKA"
+      },
+      "criteria": {
+        "fr": "Hyperthyroïdie : TSH basse, T4L/T3L élevés, trab > 1,75 IU/L confirme Graves. Ménopause : THM optimal si < 60 ans ou < 10 ans post-ménopause (WHI 18 ans). Anémie : ferritine basse + reticulocytes à 7–14 j ; B12 sous metformine/IPP. DT1 : cetones_sang >= 1,5–3,0 mmol/L = urgence DKA (911 !).",
+        "en": "Hyperthyroidism: low TSH, high FT4/FT3, trab > 1.75 IU/L confirms Graves. Menopause: MHT favorable < 60 y or < 10 y post-menopause (WHI 18-yr). Anemia: low ferritin + reticulocytes 7–14 d; B12 on metformin/PPI. T1D: cetones_sang >= 1.5–3.0 mmol/L = DKA emergency (911!)."
+      },
+      "clinicalNotes": {
+        "fr": "Note Canada : Levemir (insuline détémir) est discontinué/annulé au Canada ; privilégier glargine, dégludec ou NPH.",
+        "en": "Canada note: Levemir (insulin detemir) is discontinued/cancelled in Canada; steer to glargine, degludec, or NPH."
+      },
+      "citationRef": "cdc-diabetes"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "endo-t1d-iron-targets",
+      "population": {
+        "fr": "Adulte DT1, carence martiale ou hyperthyroïdie",
+        "en": "Adult T1D, iron deficiency, or hyperthyroidism"
+      },
+      "parameter": {
+        "fr": "Règle du 15, ferritine et euthyroïdie",
+        "en": "Rule of 15, ferritin & euthyroidism"
+      },
+      "targetRange": {
+        "fr": "BG < 4,0 -> 15 g glucides / recontrôle 15 min ; ferritine > 50–100 µg/L (3–6 mois post-hb normal) ; TSH/T4L normalisés q4–6 sem",
+        "en": "BG < 4.0 -> 15 g carbs / recheck 15 min; ferritin > 50–100 µg/L (3–6 mo post-normal hb); TSH/FT4 q4–6 wk"
+      },
+      "rationale": {
+        "fr": "Prévient l’hypoglycémie sévère, la rechute anémique et la tempête thyroïdienne.",
+        "en": "Prevents severe hypoglycemia, recurrent anemia, and thyroid storm."
+      },
+      "citationRef": "diabetes-canada"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "endo-hyperthyroid",
+      "drugClass": {
+        "fr": "Hyperthyroïdie (antithyroïdiens)",
+        "en": "Hyperthyroidism (thionamides)"
+      },
+      "medicationInn": "methimazole",
+      "brandExamplesCanada": [
+        "propylthiouracil",
+        "propranolol"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Méthimazole 1re ligne (10–30 mg OD) ; PTU RÉSERVÉ au 1er trimestre de grossesse (puis relais méthimazole T2/T3 !) ou tempête thyroïdienne (hépatotoxicité encadrée). Fièvre/mal de gorge -> ARRÊT IMMÉDIAT + FSC STAT (anc) + 911 ! Propranolol contrôle les symptômes.",
+        "en": "Methimazole 1st-line (10–30 mg OD); PTU RESTRICTED to 1st-trimester pregnancy (then switch back methimazole T2/T3!) or thyroid storm (boxed hepatotoxicity). Fever/sore throat -> STOP + STAT CBC (anc) + 911! Propranolol relieves symptoms."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Méthimazole 1re ligne (10–30 mg OD) ; PTU RÉSERVÉ au 1er trimestre de grossesse (puis relais méthimazole T2/T3 !) ou tempête thyroïdienne (hépatotoxicité encadrée). Fièvre/mal de gorge -> ARRÊT IMMÉDIAT + FSC STAT (anc) + 911 ! Propranolol contrôle les symptômes.",
+        "en": "Methimazole 1st-line (10–30 mg OD); PTU RESTRICTED to 1st-trimester pregnancy (then switch back methimazole T2/T3!) or thyroid storm (boxed hepatotoxicity). Fever/sore throat -> STOP + STAT CBC (anc) + 911! Propranolol relieves symptoms."
+      },
+      "citationRef": "niddk-hyperthyroid"
+    },
+    {
+      "id": "endo-mht",
+      "drugClass": {
+        "fr": "Ménopause / THM et option non hormonale",
+        "en": "Menopause / MHT & non-hormonal option"
+      },
+      "medicationInn": "estradiol",
+      "brandExamplesCanada": [
+        "progesterone-micronized",
+        "conjugated-estrogens",
+        "tibolone",
+        "fezolinetant"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "UTÉRUS INTACT = PROGESTATIF OBLIGATOIRE (Prometrium — vérifier allergie arachide !) avec tout œstrogène systémique. Œstradiol transdermique (Estradot/Estrogel) neutre sur risque TEV. Vaginal faible dose (Vagifem) : pas de progestatif. Tibolone (Tibella, canadien) : CI sein/TEV/AVC > 60 ans. Fézolinétant (Veozah) : alt/ast/bilirubine base + 3/6/9 mois & CI fluvoxamine/ciprofloxacine !",
+        "en": "INTACT UTERUS = PROGESTOGEN MANDATORY (Prometrium — check peanut allergy!) with systemic estrogen. Transdermal estradiol (Estradot/Estrogel) VTE-neutral. Low-dose vaginal (Vagifem): no progestogen. Canadian tibolone (Tibella): CI breast/VTE/stroke > 60 y. Fezolinetant (Veozah): baseline + 3/6/9-mo LFTs & CI fluvoxamine/ciprofloxacin!"
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "UTÉRUS INTACT = PROGESTATIF OBLIGATOIRE (Prometrium — vérifier allergie arachide !) avec tout œstrogène systémique. Œstradiol transdermique (Estradot/Estrogel) neutre sur risque TEV. Vaginal faible dose (Vagifem) : pas de progestatif. Tibolone (Tibella, canadien) : CI sein/TEV/AVC > 60 ans. Fézolinétant (Veozah) : alt/ast/bilirubine base + 3/6/9 mois & CI fluvoxamine/ciprofloxacine !",
+        "en": "INTACT UTERUS = PROGESTOGEN MANDATORY (Prometrium — check peanut allergy!) with systemic estrogen. Transdermal estradiol (Estradot/Estrogel) VTE-neutral. Low-dose vaginal (Vagifem): no progestogen. Canadian tibolone (Tibella): CI breast/VTE/stroke > 60 y. Fezolinetant (Veozah): baseline + 3/6/9-mo LFTs & CI fluvoxamine/ciprofloxacin!"
+      },
+      "citationRef": "pmid-whi-18"
+    },
+    {
+      "id": "endo-anemia",
+      "drugClass": {
+        "fr": "Carences fer, B12 et vitamine D3 (MVL)",
+        "en": "Iron, B12 & Vitamin D3 deficiencies (OTC)"
+      },
+      "medicationInn": "ferrous-fumarate",
+      "brandExamplesCanada": [
+        "cyanocobalamin",
+        "cholecalciferol"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Fer oral (q48h, 40–100 mg élémentaire ; espacer >= 2–4 h ; garder sous clé -> intoxication pédiatrique mortelle 911/CAPQ !). B12 orale 1 000 µg OD (IM DIN 01987003 si neuro sévère ; dépister sous metformine/IPP ; jamais acide folique seul !). Vit D3 800–2 000 UI/j (éviter >= 100 000 UI).",
+        "en": "Oral iron (q48h, 40–100 mg elemental; space >= 2–4 h; lock away -> fatal pediatric poisoning 911 / CAPQ (Centre antipoison du Québec)!). Oral B12 1,000 mcg OD (IM DIN 01987003 if severe neuro; screen on metformin/PPI; never folic acid alone!). Vit D3 800–2,000 IU/d (avoid >= 100,000 IU)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Fer oral (q48h, 40–100 mg élémentaire ; espacer >= 2–4 h ; garder sous clé -> intoxication pédiatrique mortelle 911/CAPQ !). B12 orale 1 000 µg OD (IM DIN 01987003 si neuro sévère ; dépister sous metformine/IPP ; jamais acide folique seul !). Vit D3 800–2 000 UI/j (éviter >= 100 000 UI).",
+        "en": "Oral iron (q48h, 40–100 mg elemental; space >= 2–4 h; lock away -> fatal pediatric poisoning 911 / CAPQ (Centre antipoison du Québec)!). Oral B12 1,000 mcg OD (IM DIN 01987003 if severe neuro; screen on metformin/PPI; never folic acid alone!). Vit D3 800–2,000 IU/d (avoid >= 100,000 IU)."
+      },
+      "citationRef": "sogc-menopause"
+    },
+    {
+      "id": "endo-t1d-insulins",
+      "drugClass": {
+        "fr": "Diabète de type 1, insulines et urgence glucagon",
+        "en": "Type 1 diabetes, insulins & glucagon rescue"
+      },
+      "medicationInn": "insulin-lispro",
+      "brandExamplesCanada": [
+        "insulin-aspart",
+        "insulin-degludec",
+        "insulin-nph",
+        "insulin-icodec"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Selon monographie canadienne officielle et tolérance clinique (voir notes).",
+        "en": "Per official Canadian product monograph and clinical tolerance (see pearls)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "NE JAMAIS arrêter l’insuline basale en DT1 lors de maladie/jeûne/vomissements (DKA mortelle !). Stabilité 28 j TA (exceptions : Tresiba 56 j, Toujeo 42 j). NE JAMAIS aspirer U-200/U-300 dans seringue U-100 ! Awiqli (icodec U-700 canadien) : risque hypo accru en DT1 (ONWARDS 6). Baqsimi 3 mg intranasal (DIN 02492415, >= 4 ans) + 911 !",
+        "en": "NEVER stop basal insulin in T1D during illness/fasting/vomiting (fatal DKA!). 28-d RT stability (exceptions: Tresiba 56 d, Toujeo 42 d). NEVER draw U-200/U-300 into U-100 syringe! Canadian Awiqli (icodec U-700): higher T1D hypo (ONWARDS 6). Baqsimi 3 mg nasal (DIN 02492415, >= 4 y) + 911!"
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer réponse, tolérance, adhésion et interactions avant tout ajustement.",
+        "en": "Reassess response, tolerability, adherence, and interactions before titrating."
+      },
+      "renalAdjustment": {
+        "fr": "Vérifier DFGe/CrCl (référence Wave 2B quebec-renal-hepatic-sadmans).",
+        "en": "Verify eGFR/CrCl (cross-link Wave 2B quebec-renal-hepatic-sadmans)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Vérifier Child-Pugh et fonction hépatique selon la monographie canadienne.",
+        "en": "Verify Child-Pugh and hepatic function per Canadian product monograph."
+      },
+      "contraindications": {
+        "fr": "Voir encadré urgence 911 et fiches individuelles drug-references.",
+        "en": "See 911 banner and individual drug-references entries."
+      },
+      "adverseEffects": {
+        "fr": "Effets indésirables propres à la classe ; surveiller drapeaux rouges.",
+        "en": "Class-specific adverse effects; screen red flags."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vérifier statut DPD/RAMQ actif dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "NE JAMAIS arrêter l’insuline basale en DT1 lors de maladie/jeûne/vomissements (DKA mortelle !). Stabilité 28 j TA (exceptions : Tresiba 56 j, Toujeo 42 j). NE JAMAIS aspirer U-200/U-300 dans seringue U-100 ! Awiqli (icodec U-700 canadien) : risque hypo accru en DT1 (ONWARDS 6). Baqsimi 3 mg intranasal (DIN 02492415, >= 4 ans) + 911 !",
+        "en": "NEVER stop basal insulin in T1D during illness/fasting/vomiting (fatal DKA!). 28-d RT stability (exceptions: Tresiba 56 d, Toujeo 42 d). NEVER draw U-200/U-300 into U-100 syringe! Canadian Awiqli (icodec U-700): higher T1D hypo (ONWARDS 6). Baqsimi 3 mg nasal (DIN 02492415, >= 4 y) + 911!"
+      },
+      "citationRef": "pmid-onwards6"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "endo-thyroid-iron-ddis",
+      "category": "thyroid-axis",
+      "direction": {
+        "fr": "Méthimazole + warfarine & fer oral + lévothyroxine / fluoroquinolones",
+        "en": "Methimazole + warfarin & oral iron + levothyroxine / fluoroquinolones"
+      },
+      "interactingAgents": [
+        "methimazole",
+        "warfarin",
+        "ferrous-fumarate",
+        "levothyroxine",
+        "ciprofloxacin"
+      ],
+      "mechanism": {
+        "fr": "Altération catabolisme facteurs de coagulation et chélation intestinale du fer.",
+        "en": "Clotting-factor catabolism shift and GI iron chelation."
+      },
+      "clinicalManagement": {
+        "fr": "Suivre INR q1–2 sem sous antithyroïdien ; espacer fer >= 2–4 h (4 h lévothyroxine !).",
+        "en": "Track INR q1–2 wk on antithyroid; space iron >= 2–4 h (4 h levothyroxine!)."
+      },
+      "citationRef": "niddk-hyperthyroid"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "endo-dka-rule15",
+      "profile": {
+        "fr": "Triage hypoglycémie et cétones sanguines (DT1)",
+        "en": "Hypoglycemia & blood ketone triage (T1D)"
+      },
+      "initialDose": {
+        "fr": "BG < 4,0 -> 15 g glucides rapides ; inconscient -> Baqsimi 3 mg intranasal + 911",
+        "en": "BG < 4.0 -> 15 g fast carbs; unconscious -> Baqsimi 3 mg nasal + 911"
+      },
+      "stepAdjustment": {
+        "fr": "Recontrôler glycémie 15 min ; cetones_sang 0,6–1,5 -> hydratation/recontrôle.",
+        "en": "Recheck BG 15 min; cetones_sang 0.6–1.5 -> hydrate/recheck."
+      },
+      "monitoringInterval": {
+        "fr": "Cétones q2–4 h si vomissements ou glycémie > 14 mmol/L.",
+        "en": "Ketones q2–4 h if vomiting or BG > 14 mmol/L."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "cetones_sang >= 1,5–3,0 mmol/L ou DKA euglycémique sous iSGLT2 -> 911 / urgence immédiate !",
+        "en": "cetones_sang >= 1.5–3.0 mmol/L or SGLT2i euglycemic DKA -> 911 / immediate ED!"
+      },
+      "citationRef": "pmid-dcct"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "panel-hyperthyroid-mht",
+      "phase": {
+        "fr": "Panneau isolé 3 — Hyperthyroïdie & ménopause (THM / fézolinétant)",
+        "en": "Isolated Panel 3 — Hyperthyroidism & Menopause (MHT / fezolinetant)"
+      },
+      "parameters": {
+        "fr": "Hyperthyroïdie : tsh/t4l/t3l (q4–6 sem), trab, anc/gb STAT si fièvre/mal de gorge. Fézolinétant (Veozah) et PTU : alt/ast/bilirubine base puis 3, 6 et 9 mois. THM : PA, mammographie et saignements endométriaux annuels.",
+        "en": "Hyperthyroidism: tsh/t4l/t3l (q4–6 wk), trab, STAT anc/gb for fever/sore throat. Fezolinetant (Veozah) & PTU: baseline + 3, 6, 9-mo alt/ast/bilirubine. MHT: annual BP, mammogram, endometrial bleeding review."
+      },
+      "interval": {
+        "fr": "q4–6 sem titration antithyroïdien ; 0/3/6/9 mois fézolinétant ; annuel THM.",
+        "en": "q4–6 wk antithyroid titration; 0/3/6/9 mo fezolinetant; annual MHT."
+      },
+      "actionThresholds": {
+        "fr": "Fièvre/mal de gorge -> STOP méthimazole/PTU + 911 ; ictère/ALT >= 3x -> STOP fézolinétant/PTU.",
+        "en": "Fever/sore throat -> STOP methimazole/PTU + 911; jaundice/ALT >= 3x -> STOP fezolinetant/PTU."
+      },
+      "citationRef": "sogc-menopause"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "endo-pregnancy-t1-thyroid",
+      "population": {
+        "fr": "Grossesse (1er trimestre hyperthyroïdie & DT1)",
+        "en": "Pregnancy (1st-trimester hyperthyroidism & T1D)"
+      },
+      "recommendations": {
+        "fr": "PTU UNIQUEMENT au T1 grossesse puis relais méthimazole T2/T3. Suivre trab (risque thyrotoxicose fœtale). DT1 : insuline NPH/lispro/asparte/glargine ; éviter icodec en grossesse.",
+        "en": "PTU ONLY in T1 pregnancy then switch back to methimazole T2/T3. Track trab (fetal thyrotoxicosis risk). T1D: NPH/lispro/aspart/glargine; avoid icodec in pregnancy."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Tirzepatide réduit l’efficacité des COC pendant 4 sem après début ET chaque hausse de dose !",
+        "en": "Tirzepatide cuts oral contraceptive absorption for 4 wk after start AND every dose step!"
+      },
+      "citationRef": "niddk-hyperthyroid"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "endo-safety-storage",
+      "topic": {
+        "fr": "Rotation des sites, stockage fer et chaîne froide",
+        "en": "Injection rotation, locked iron & cold chain"
+      },
+      "guidance": {
+        "fr": "Alterner les sites d’injection d’insuline (lipohypertrophie), conserver stylos non ouverts 2–8 °C, garder le fer hors de portée des enfants (911/CAPQ) et enseigner Baqsimi aux proches.",
+        "en": "Rotate insulin sites (lipohypertrophy), keep unopened pens 2–8 °C, lock iron out of children’s reach (911), and teach household Baqsimi rescue."
+      },
+      "citationRef": "diabetes-canada"
+    }
+  ]
+}

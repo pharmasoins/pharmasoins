@@ -32,6 +32,13 @@ test('committed protocols/sources/registry.json validates cleanly with >= 20 sou
   assert.equal(res.ok, true, res.errors.join('\n'));
   assert.equal(doc.schemaVersion, SOURCE_REGISTRY_V1_SCHEMA_VERSION);
   assert.ok(doc.sources.length >= 20, `expected >= 20 sources, got ${doc.sources.length}`);
+
+  const cardiosmile = doc.sources.find((s) => s.id === 'cardiosmile-scientific-references');
+  assert.equal(cardiosmile.status, 'manual-drop');
+  assert.equal(cardiosmile.robotsPolicy, 'manual-only');
+  assert.equal(doc.sources.find((s) => s.id === 'health-canada-lnhpd-and-phytosterols').licence.spdxOrTag, 'OGL-Canada-2.0');
+  assert.equal(doc.sources.find((s) => s.id === 'optilab-chum-requisitions').homepage, 'https://www.chumontreal.qc.ca/repertoire/laboratoires');
+  assert.equal(doc.sources.find((s) => s.id === 'diabetes-canada-cpg').homepage, 'https://www.diabetes.ca/for-professionals/full-guidelines');
 });
 
 test('isForbiddenHost blocks forbidden domains, subdomains, localhost/IPs, and http://', () => {

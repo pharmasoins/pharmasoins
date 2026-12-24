@@ -12,10 +12,16 @@ import { validateBillingSchedule } from '../clinical/shared/billing.mjs';
 import { validateProfessionalActivities } from '../clinical/shared/activities.mjs';
 import { validateClinicalEvidencePack } from '../clinical/shared/clinical-evidence.mjs';
 import { validateDrugReferenceCatalog } from '../clinical/shared/drug-references.mjs';
+import { validateDrugInteractionCatalog } from '../clinical/shared/drug-interactions.mjs';
+import { validateLactationPregnancyCatalog } from '../clinical/shared/lactation-pregnancy.mjs';
+import { validatePediatricDosingCatalog } from '../clinical/shared/pediatric-dosing.mjs';
+import { validateRenalHepaticDosingCatalog } from '../clinical/shared/renal-hepatic-dosing.mjs';
+import { validateCounterMatrixCatalog } from '../clinical/shared/counter-matrices.mjs';
 import { validateTravelDestinationCatalog } from '../clinical/shared/travel-destinations.mjs';
 import { validatePiqVaccineCatalog } from '../clinical/shared/piq-vaccines.mjs';
 import { PRACTICE_NOTES_SUBGRAPH_NAME, validatePracticeNotesPack } from '../clinical/shared/practice-notes.mjs';
 import { validateLabIntervalCatalog } from '../clinical/shared/lab-intervals.mjs';
+import { validateLabRequisitionCatalog } from '../clinical/shared/lab-requisitions.mjs';
 import { validateSafetyAlertCatalog } from '../clinical/shared/safety-alerts.mjs';
 import {
   COVERAGE_REGIMES,
@@ -135,6 +141,9 @@ export function compileProtocolToTriples(protocol, { catalogMap = new Map() } = 
 
   const curationMode = protocol.provenance?.curationMode || 'automatically curated; not human verified';
   triples.push(triple(root, `${PS}curationLabel`, lit(curationMode)));
+  triples.push(triple(root, `${PS}retrievedAt`, lit(protocol.provenance?.lastReviewedAt || protocol.effectiveDate)));
+  triples.push(triple(root, `${PS}licenceTag`, lit('Clean-Room-Primary-Facts-Attribution')));
+  triples.push(triple(root, `${PS}licenceName`, lit('Pharmasoins Clean-Room Clinical Protocol — Primary Source Attribution')));
   if (protocol.provenance) {
     triples.push(triple(root, `${PS}humanVerification`, lit(protocol.provenance.humanVerification)));
     triples.push(triple(root, `${PS}cleanRoomBasis`, lit(protocol.provenance.cleanRoomBasis)));
@@ -363,6 +372,9 @@ export function compileGuidelineToTriples(guideline, { catalogMap = new Map() } 
   triples.push(triple(root, `${PS}humanVerification`, lit(guideline.provenance.humanVerification)));
   triples.push(triple(root, `${PS}cleanRoomBasis`, lit(guideline.provenance.cleanRoomBasis)));
   triples.push(triple(root, `${PS}lastReviewedAt`, lit(guideline.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}retrievedAt`, lit(guideline.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}licenceTag`, lit('Clean-Room-Primary-Facts-Attribution')));
+  triples.push(triple(root, `${PS}licenceName`, lit('Pharmasoins Clean-Room Clinical Guideline — Primary Source Attribution')));
   triples.push(triple(root, `${PS}reconstructedFromPrimarySources`, typedLit(guideline.provenance.reconstructedFromPrimarySources, XSD_BOOLEAN)));
 
   const citMap = new Map();
@@ -1271,8 +1283,15 @@ export function compileClinicalEvidenceToTriples(pack, { billingScheduleId = 'qu
   triples.push(triple(root, `${PS}humanVerification`, lit(pack.provenance.humanVerification)));
   triples.push(triple(root, `${PS}cleanRoomBasis`, lit(pack.provenance.cleanRoomBasis)));
   triples.push(triple(root, `${PS}lastReviewedAt`, lit(pack.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}retrievedAt`, lit(pack.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}licenceTag`, lit('US-Gov-Public-Domain+Bibliographic-Citation')));
+  triples.push(triple(root, `${PS}licenceName`, lit('Pharmasoins Clean-Room Clinical Evidence — Open Primary Quotes & Bibliographic Attribution')));
   triples.push(triple(root, `${PS}sourceAuthority`, lit(pack.provenance.sourceAuthority)));
   triples.push(triple(root, `${PS}evidenceSha256`, lit(digest)));
+  for (const srcUrl of pack.provenance.sourceUrls ?? []) {
+    triples.push(triple(root, `${PS}sourceDocument`, iri(srcUrl)));
+    triples.push(triple(root, PROV_PRIMARY, iri(srcUrl)));
+  }
 
   for (const item of pack.items ?? []) {
     const iIri = iri(`${base}#item/${encodeURIComponent(item.id)}`);
@@ -1354,8 +1373,15 @@ export function compileDrugReferencesToTriples(doc, { billingScheduleId = 'quebe
   triples.push(triple(root, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
   triples.push(triple(root, `${PS}cleanRoomBasis`, lit(doc.provenance.cleanRoomBasis)));
   triples.push(triple(root, `${PS}lastReviewedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}retrievedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}licenceTag`, lit('OGL-Canada-2.0+US-Gov-Public-Domain')));
+  triples.push(triple(root, `${PS}licenceName`, lit('Health Canada DPD (OGL-Canada-2.0) & U.S. FDA openFDA (US-Gov-Public-Domain)')));
   triples.push(triple(root, `${PS}sourceAuthority`, lit(doc.provenance.sourceAuthority)));
   triples.push(triple(root, `${PS}drugRefSha256`, lit(digest)));
+  for (const srcUrl of doc.provenance.sourceUrls ?? []) {
+    triples.push(triple(root, `${PS}sourceDocument`, iri(srcUrl)));
+    triples.push(triple(root, PROV_PRIMARY, iri(srcUrl)));
+  }
 
   for (const entry of doc.entries ?? []) {
     const dIri = iri(`${base}#drug/${encodeURIComponent(entry.id)}`);
@@ -1364,6 +1390,9 @@ export function compileDrugReferencesToTriples(doc, { billingScheduleId = 'quebe
     triples.push(triple(dIri, DCTERMS_ID, lit(entry.id)));
     addLocalized(triples, dIri, RDFS_LABEL, entry.inn);
     addLocalized(triples, dIri, `${PS}inn`, entry.inn);
+    for (const alias of entry.aliases ?? []) {
+      triples.push(triple(dIri, `${PS}alias`, lit(alias)));
+    }
     addLocalized(triples, dIri, `${PS}therapeuticClass`, entry.therapeuticClass);
     for (const scope of entry.bill67Scope ?? []) {
       triples.push(triple(dIri, `${PS}bill67Scope`, lit(scope)));
@@ -1759,6 +1788,9 @@ export function compileLabIntervalsToTriples(doc) {
   triples.push(triple(root, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
   triples.push(triple(root, `${PS}cleanRoomBasis`, lit(doc.provenance.cleanRoomBasis)));
   triples.push(triple(root, `${PS}lastReviewedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}retrievedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}licenceTag`, lit('QC-Public-Lab-Attribution')));
+  triples.push(triple(root, `${PS}licenceName`, lit('Public Hospital & Government Laboratory Reference Attribution')));
   triples.push(triple(root, `${PS}sourceAuthority`, lit(doc.provenance.sourceAuthority)));
   triples.push(triple(root, `${PS}labIntervalSha256`, lit(digest)));
 
@@ -1911,6 +1943,769 @@ export function compileSafetyAlertsToTriples(doc) {
   return triples;
 }
 
+/**
+ * Compile one validated OPTiLAB laboratory requisitions catalog into deterministic N-Triples lines.
+ */
+export function compileLabRequisitionsToTriples(doc) {
+  const check = validateLabRequisitionCatalog(doc);
+  if (!check.ok) {
+    throw new Error(`Lab requisition catalog "${doc?.id || 'unknown'}" failed validation: ${check.errors.join('; ')}`);
+  }
+
+  const base = `https://pharmasoins.ca/ka/lab-requisitions/${encodeURIComponent(doc.id)}`;
+  const root = iri(base);
+  const digest = sha256(JSON.stringify(doc));
+  const triples = [];
+
+  triples.push(triple(root, RDF_TYPE, iri(`${PS}LabRequisitionCatalog`)));
+  triples.push(triple(root, DCTERMS_ID, lit(doc.id)));
+  addLocalized(triples, root, RDFS_LABEL, doc.title);
+  addLocalized(triples, root, DCTERMS_TITLE, doc.title);
+  addLocalized(triples, root, DCTERMS_DESC, doc.description);
+  addLocalized(triples, root, `${PS}disclaimer`, doc.disclaimer);
+  triples.push(triple(root, `${PS}jurisdiction`, lit(doc.jurisdiction)));
+  triples.push(triple(root, DCTERMS_DATE, lit(doc.effectiveDate)));
+  triples.push(triple(root, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+  triples.push(triple(root, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+  triples.push(triple(root, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+  triples.push(triple(root, `${PS}cleanRoomBasis`, lit(doc.provenance.cleanRoomBasis)));
+  triples.push(triple(root, `${PS}lastReviewedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}sourceAuthority`, lit(doc.provenance.sourceAuthority)));
+  triples.push(triple(root, `${PS}sourceId`, lit(doc.provenance.sourceId)));
+  for (const srcUrl of doc.provenance.sourceUrls ?? []) {
+    triples.push(triple(root, `${PS}sourceDocument`, iri(srcUrl)));
+    triples.push(triple(root, PROV_PRIMARY, iri(srcUrl)));
+  }
+  for (const sd of doc.provenance.sourceDocuments ?? []) {
+    const sdIri = iri(`${base}#source-doc/${encodeURIComponent(sd.id)}`);
+    triples.push(triple(root, `${PS}hasSourceDocument`, sdIri));
+    triples.push(triple(sdIri, DCTERMS_ID, lit(sd.id)));
+    triples.push(triple(sdIri, `${PS}sourceDocumentTitle`, lit(sd.title)));
+    triples.push(triple(sdIri, `${PS}sourceDocument`, iri(sd.url)));
+    triples.push(triple(sdIri, `${PS}ingestionMode`, lit(sd.ingestionMode)));
+    triples.push(triple(sdIri, `${PS}sha256ReceiptStatus`, lit(sd.sha256ReceiptStatus)));
+    if (sd.pdfSha256) {
+      triples.push(triple(sdIri, `${PS}pdfSha256`, lit(sd.pdfSha256)));
+    }
+  }
+  triples.push(triple(root, `${PS}licenceName`, lit(doc.licence.name)));
+  triples.push(triple(root, `${PS}licenceTag`, lit(doc.licence.spdxOrTag)));
+  if (doc.licence.url) triples.push(triple(root, `${PS}licenceUrl`, iri(doc.licence.url)));
+  triples.push(triple(root, `${PS}labRequisitionSha256`, lit(digest)));
+
+  for (const form of doc.forms ?? []) {
+    const fIri = iri(`${base}#form/${encodeURIComponent(form.id)}`);
+    triples.push(triple(root, `${PS}hasRequisitionForm`, fIri));
+    triples.push(triple(fIri, RDF_TYPE, iri(`${PS}LabRequisitionForm`)));
+    triples.push(triple(fIri, DCTERMS_ID, lit(form.id)));
+    triples.push(triple(fIri, `${PS}formNumber`, lit(form.formNumber)));
+    triples.push(triple(fIri, `${PS}formVersion`, lit(form.formVersion)));
+    triples.push(triple(fIri, `${PS}formDate`, lit(form.formDate)));
+    triples.push(triple(fIri, `${PS}printoCode`, lit(form.printoCode)));
+    triples.push(triple(fIri, `${PS}institution`, lit(form.institution)));
+    triples.push(triple(fIri, `${PS}pageCount`, typedLit(form.pageCount, XSD_INTEGER)));
+    addLocalized(triples, fIri, RDFS_LABEL, form.serviceTitle);
+    addLocalized(triples, fIri, `${PS}serviceTitle`, form.serviceTitle);
+    addLocalized(triples, fIri, `${PS}scopeNote`, form.scopeNote);
+    for (const mf of form.mandatoryFields?.fr ?? []) {
+      triples.push(triple(fIri, `${PS}mandatoryField`, lit(mf, 'fr')));
+    }
+    for (const mf of form.mandatoryFields?.en ?? []) {
+      triples.push(triple(fIri, `${PS}mandatoryField`, lit(mf, 'en')));
+    }
+    if (form.crossFormNote) {
+      addLocalized(triples, fIri, `${PS}crossFormNote`, form.crossFormNote);
+    }
+    (form.citations ?? []).forEach((c, cIdx) => {
+      const cIri = iri(`${base}#form/${encodeURIComponent(form.id)}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
+      triples.push(triple(fIri, `${PS}hasCitation`, cIri));
+      triples.push(triple(cIri, RDF_TYPE, iri(`${PS}Citation`)));
+      triples.push(triple(cIri, `${PS}authority`, lit(c.authority)));
+      triples.push(triple(cIri, DCTERMS_TITLE, lit(c.title)));
+      triples.push(triple(cIri, `${PS}sourceDocument`, iri(c.url)));
+      triples.push(triple(cIri, PROV_PRIMARY, iri(c.url)));
+      triples.push(triple(cIri, `${PS}publishedDate`, lit(c.publishedDate)));
+    });
+  }
+
+  for (const testItem of doc.tests ?? []) {
+    const tIri = iri(`${base}#test/${encodeURIComponent(testItem.id)}`);
+    triples.push(triple(root, `${PS}hasRequisitionTest`, tIri));
+    triples.push(triple(tIri, RDF_TYPE, iri(`${PS}LabRequisitionTest`)));
+    triples.push(triple(tIri, DCTERMS_ID, lit(testItem.id)));
+    triples.push(triple(tIri, `${PS}formNumber`, lit(testItem.formNumber)));
+    triples.push(triple(tIri, `${PS}printoCode`, lit(testItem.printoCode)));
+    triples.push(triple(tIri, `${PS}department`, lit(testItem.department)));
+    addLocalized(triples, tIri, `${PS}sectionLabel`, testItem.sectionLabel);
+    triples.push(triple(tIri, `${PS}specimenSite`, lit(testItem.specimenSite)));
+    for (const opt of testItem.specimenOptions ?? []) {
+      triples.push(triple(tIri, `${PS}specimenOption`, lit(opt)));
+    }
+    addLocalized(triples, tIri, RDFS_LABEL, testItem.name);
+    addLocalized(triples, tIri, `${PS}testName`, testItem.name);
+    for (const alias of testItem.aliases ?? []) {
+      triples.push(triple(tIri, `${PS}alias`, lit(alias)));
+    }
+    for (const code of testItem.labCodes ?? []) {
+      triples.push(triple(tIri, `${PS}labCode`, lit(code)));
+    }
+    triples.push(triple(tIri, `${PS}codeStatus`, lit(testItem.codeStatus)));
+    if (testItem.tubeOrMedium) addLocalized(triples, tIri, `${PS}tubeOrMedium`, testItem.tubeOrMedium);
+    if (testItem.fastingOrTiming) addLocalized(triples, tIri, `${PS}fastingOrTiming`, testItem.fastingOrTiming);
+    if (testItem.reflexRule) addLocalized(triples, tIri, `${PS}reflexRule`, testItem.reflexRule);
+    if (testItem.mandatoryClinicalInfo) addLocalized(triples, tIri, `${PS}mandatoryClinicalInfo`, testItem.mandatoryClinicalInfo);
+    triples.push(triple(tIri, `${PS}pharmacistOrderingScope`, lit(testItem.pharmacistOrderingScope)));
+    addLocalized(triples, tIri, `${PS}pharmacistFollowUpRole`, testItem.pharmacistFollowUpRole);
+    for (const ind of testItem.followUpIndications ?? []) {
+      triples.push(triple(tIri, `${PS}followUpIndication`, lit(ind)));
+    }
+    for (const med of testItem.relatedMedications ?? []) {
+      triples.push(triple(tIri, `${PS}relatedMedication`, lit(med)));
+    }
+    for (const protoId of testItem.relatedProtocolIds ?? []) {
+      triples.push(triple(tIri, `${PS}relatedProtocolId`, lit(protoId)));
+      triples.push(triple(tIri, `${PS}relatesToProtocol`, iri(`https://pharmasoins.ca/ka/protocol/${encodeURIComponent(protoId)}`)));
+    }
+    for (const intCode of testItem.relatedLabIntervalCodes ?? []) {
+      triples.push(triple(tIri, `${PS}relatedLabIntervalCode`, lit(intCode)));
+    }
+    triples.push(triple(tIri, `${PS}retrievedAt`, lit(testItem.retrievedAt)));
+    triples.push(triple(tIri, `${PS}ttlDays`, typedLit(testItem.ttlDays, XSD_INTEGER)));
+
+    (testItem.citations ?? []).forEach((c, cIdx) => {
+      const cIri = iri(`${base}#test/${encodeURIComponent(testItem.id)}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
+      triples.push(triple(tIri, `${PS}hasCitation`, cIri));
+      triples.push(triple(cIri, RDF_TYPE, iri(`${PS}Citation`)));
+      triples.push(triple(cIri, `${PS}authority`, lit(c.authority)));
+      triples.push(triple(cIri, DCTERMS_TITLE, lit(c.title)));
+      triples.push(triple(cIri, `${PS}sourceDocument`, iri(c.url)));
+      triples.push(triple(cIri, PROV_PRIMARY, iri(c.url)));
+      triples.push(triple(cIri, `${PS}publishedDate`, lit(c.publishedDate)));
+    });
+  }
+
+  for (const panel of doc.followUpPanels ?? []) {
+    const pIri = iri(`${base}#panel/${encodeURIComponent(panel.id)}`);
+    triples.push(triple(root, `${PS}hasFollowUpPanel`, pIri));
+    triples.push(triple(pIri, RDF_TYPE, iri(`${PS}LabFollowUpPanel`)));
+    triples.push(triple(pIri, DCTERMS_ID, lit(panel.id)));
+    addLocalized(triples, pIri, RDFS_LABEL, panel.title);
+    addLocalized(triples, pIri, DCTERMS_TITLE, panel.title);
+    addLocalized(triples, pIri, `${PS}clinicalContext`, panel.clinicalContext);
+    for (const fn of panel.formNumbers ?? []) {
+      triples.push(triple(pIri, `${PS}formNumber`, lit(fn)));
+    }
+    for (const tid of panel.recommendedTestIds ?? []) {
+      triples.push(triple(pIri, `${PS}recommendedTestId`, lit(tid)));
+      triples.push(triple(pIri, `${PS}recommendsRequisitionTest`, iri(`${base}#test/${encodeURIComponent(tid)}`)));
+    }
+    addLocalized(triples, pIri, `${PS}recommendedTiming`, panel.recommendedTiming);
+    addLocalized(triples, pIri, `${PS}clinicalTriggers`, panel.clinicalTriggers);
+    for (const med of panel.relatedMedications ?? []) {
+      triples.push(triple(pIri, `${PS}relatedMedication`, lit(med)));
+    }
+    for (const protoId of panel.relatedProtocolIds ?? []) {
+      triples.push(triple(pIri, `${PS}relatedProtocolId`, lit(protoId)));
+      triples.push(triple(pIri, `${PS}relatesToProtocol`, iri(`https://pharmasoins.ca/ka/protocol/${encodeURIComponent(protoId)}`)));
+    }
+    for (const intCode of panel.relatedLabIntervalCodes ?? []) {
+      triples.push(triple(pIri, `${PS}relatedLabIntervalCode`, lit(intCode)));
+    }
+    (panel.citations ?? []).forEach((c, cIdx) => {
+      const cIri = iri(`${base}#panel/${encodeURIComponent(panel.id)}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
+      triples.push(triple(pIri, `${PS}hasCitation`, cIri));
+      triples.push(triple(cIri, RDF_TYPE, iri(`${PS}Citation`)));
+      triples.push(triple(cIri, `${PS}authority`, lit(c.authority)));
+      triples.push(triple(cIri, DCTERMS_TITLE, lit(c.title)));
+      triples.push(triple(cIri, `${PS}sourceDocument`, iri(c.url)));
+      triples.push(triple(cIri, PROV_PRIMARY, iri(c.url)));
+      triples.push(triple(cIri, `${PS}publishedDate`, lit(c.publishedDate)));
+    });
+  }
+
+  return triples;
+}
+
+/**
+ * Compile one validated high-risk retail drug interactions catalog into deterministic N-Triples lines.
+ */
+export function compileDrugInteractionsToTriples(doc) {
+  const check = validateDrugInteractionCatalog(doc);
+  if (!check.ok) {
+    throw new Error(`Drug interaction catalog "${doc?.id || 'unknown'}" failed validation: ${check.errors.join('; ')}`);
+  }
+
+  const base = `https://pharmasoins.ca/ka/drug-interactions/${encodeURIComponent(doc.id)}`;
+  const root = iri(base);
+  const digest = sha256(JSON.stringify(doc));
+  const triples = [];
+
+  triples.push(triple(root, RDF_TYPE, iri(`${PS}DrugInteractionCatalog`)));
+  triples.push(triple(root, DCTERMS_ID, lit(doc.id)));
+  addLocalized(triples, root, RDFS_LABEL, doc.title);
+  addLocalized(triples, root, DCTERMS_TITLE, doc.title);
+  addLocalized(triples, root, DCTERMS_DESC, doc.description);
+  addLocalized(triples, root, `${PS}disclaimer`, doc.disclaimer);
+  triples.push(triple(root, `${PS}jurisdiction`, lit(doc.jurisdiction)));
+  triples.push(triple(root, DCTERMS_DATE, lit(doc.effectiveDate)));
+  triples.push(triple(root, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+  triples.push(triple(root, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+  triples.push(triple(root, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+  triples.push(triple(root, `${PS}cleanRoomBasis`, lit(doc.provenance.cleanRoomBasis)));
+  triples.push(triple(root, `${PS}lastReviewedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}sourceAuthority`, lit(doc.provenance.sourceAuthority)));
+  triples.push(triple(root, `${PS}licenceName`, lit(doc.licence.name)));
+  triples.push(triple(root, `${PS}licenceTag`, lit(doc.licence.spdxOrTag)));
+  if (doc.licence.url) triples.push(triple(root, `${PS}licenceUrl`, iri(doc.licence.url)));
+  triples.push(triple(root, `${PS}drugInteractionSha256`, lit(digest)));
+
+  for (const pair of doc.interactions ?? []) {
+    const pIri = iri(`${base}#pair/${encodeURIComponent(pair.id)}`);
+    triples.push(triple(root, `${PS}hasInteractionPair`, pIri));
+    triples.push(triple(pIri, RDF_TYPE, iri(`${PS}InteractionPair`)));
+    triples.push(triple(pIri, DCTERMS_ID, lit(pair.id)));
+    triples.push(triple(pIri, `${PS}interactionCluster`, lit(pair.cluster)));
+    triples.push(triple(pIri, `${PS}interactionType`, lit(pair.interactionType)));
+    triples.push(triple(pIri, `${PS}severity`, lit(pair.severity)));
+    triples.push(triple(pIri, `${PS}evidenceLevel`, lit(pair.evidenceLevel)));
+    addLocalized(triples, pIri, RDFS_LABEL, {
+      fr: `${pair.objectDrug.fr} + ${pair.precipitantDrug.fr}`,
+      en: `${pair.objectDrug.en} + ${pair.precipitantDrug.en}`,
+    });
+    addLocalized(triples, pIri, `${PS}objectDrug`, pair.objectDrug);
+    addLocalized(triples, pIri, `${PS}objectClass`, pair.objectClass);
+    addLocalized(triples, pIri, `${PS}precipitantDrug`, pair.precipitantDrug);
+    addLocalized(triples, pIri, `${PS}precipitantClass`, pair.precipitantClass);
+    for (const alias of pair.objectAliases ?? []) {
+      triples.push(triple(pIri, `${PS}objectAlias`, lit(alias)));
+    }
+    for (const alias of pair.precipitantAliases ?? []) {
+      triples.push(triple(pIri, `${PS}precipitantAlias`, lit(alias)));
+    }
+    addLocalized(triples, pIri, `${PS}mechanism`, pair.mechanism);
+    addLocalized(triples, pIri, `${PS}clinicalEffect`, pair.clinicalEffect);
+    addLocalized(triples, pIri, `${PS}managementGuidance`, pair.managementGuidance);
+    if (pair.monitoringParameters) {
+      addLocalized(triples, pIri, `${PS}monitoringParameters`, pair.monitoringParameters);
+    }
+    if (pair.quebecContextNote) {
+      addLocalized(triples, pIri, `${PS}quebecContextNote`, pair.quebecContextNote);
+    }
+    if (pair.sourceQuote) {
+      triples.push(triple(pIri, `${PS}sourceQuote`, lit(pair.sourceQuote)));
+    }
+    for (const pid of pair.relatedProtocolIds ?? []) {
+      triples.push(triple(pIri, `${PS}relatedProtocolId`, lit(pid)));
+    }
+    for (const lc of pair.relatedLabIntervalCodes ?? []) {
+      triples.push(triple(pIri, `${PS}relatedLabIntervalCode`, lit(lc)));
+    }
+    triples.push(triple(pIri, `${PS}retrievedAt`, lit(pair.retrievedAt)));
+    triples.push(triple(pIri, `${PS}ttlDays`, typedLit(pair.ttlDays, XSD_INTEGER)));
+    triples.push(triple(pIri, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+    triples.push(triple(pIri, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+    triples.push(triple(pIri, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+
+    (pair.citations ?? []).forEach((c, cIdx) => {
+      const cIri = iri(`${base}#pair/${encodeURIComponent(pair.id)}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
+      triples.push(triple(pIri, `${PS}hasCitation`, cIri));
+      triples.push(triple(cIri, RDF_TYPE, iri(`${PS}Citation`)));
+      triples.push(triple(cIri, `${PS}authority`, lit(c.authority)));
+      triples.push(triple(cIri, DCTERMS_TITLE, lit(c.title)));
+      triples.push(triple(cIri, `${PS}sourceDocument`, iri(c.url)));
+      triples.push(triple(cIri, PROV_PRIMARY, iri(c.url)));
+      triples.push(triple(cIri, `${PS}publishedDate`, lit(c.publishedDate)));
+      triples.push(triple(cIri, `${PS}sourceJurisdiction`, lit(c.sourceJurisdiction)));
+      triples.push(triple(cIri, `${PS}sourceId`, lit(c.sourceId)));
+      triples.push(triple(cIri, `${PS}licenceTag`, lit(c.licenceTag)));
+    });
+  }
+
+  return triples;
+}
+
+/**
+ * Compile one validated lactation & pregnancy/teratogenicity safety catalog into deterministic N-Triples.
+ */
+export function compileLactationPregnancyToTriples(doc) {
+  const check = validateLactationPregnancyCatalog(doc);
+  if (!check.ok) {
+    throw new Error(`Lactation/pregnancy catalog "${doc?.id || 'unknown'}" failed validation: ${check.errors.join('; ')}`);
+  }
+  const base = `https://pharmasoins.ca/ka/lactation-pregnancy/${encodeURIComponent(doc.id)}`;
+  const root = iri(base);
+  const digest = sha256(JSON.stringify(doc));
+  const triples = [];
+
+  triples.push(triple(root, RDF_TYPE, iri(`${PS}LactationPregnancyCatalog`)));
+  triples.push(triple(root, DCTERMS_ID, lit(doc.id)));
+  addLocalized(triples, root, RDFS_LABEL, doc.title);
+  addLocalized(triples, root, DCTERMS_TITLE, doc.title);
+  addLocalized(triples, root, DCTERMS_DESC, doc.description);
+  addLocalized(triples, root, `${PS}disclaimer`, doc.disclaimer);
+  triples.push(triple(root, `${PS}jurisdiction`, lit(doc.jurisdiction)));
+  triples.push(triple(root, DCTERMS_DATE, lit(doc.effectiveDate)));
+  triples.push(triple(root, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+  triples.push(triple(root, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+  triples.push(triple(root, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+  triples.push(triple(root, `${PS}cleanRoomBasis`, lit(doc.provenance.cleanRoomBasis)));
+  triples.push(triple(root, `${PS}lastReviewedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}sourceAuthority`, lit(doc.provenance.sourceAuthority)));
+  triples.push(triple(root, `${PS}licenceName`, lit(doc.licence.name)));
+  triples.push(triple(root, `${PS}licenceTag`, lit(doc.licence.spdxOrTag)));
+  if (doc.licence.url) triples.push(triple(root, `${PS}licenceUrl`, iri(doc.licence.url)));
+  triples.push(triple(root, `${PS}lactationPregnancySha256`, lit(digest)));
+
+  for (const p of doc.profiles ?? []) {
+    const pIri = iri(`${base}#profile/${encodeURIComponent(p.id)}`);
+    triples.push(triple(root, `${PS}hasLactationPregnancyProfile`, pIri));
+    triples.push(triple(pIri, RDF_TYPE, iri(`${PS}LactationPregnancyProfile`)));
+    triples.push(triple(pIri, DCTERMS_ID, lit(p.id)));
+    triples.push(triple(pIri, `${PS}category`, lit(p.category)));
+    addLocalized(triples, pIri, RDFS_LABEL, p.drugName);
+    addLocalized(triples, pIri, `${PS}inn`, p.drugName);
+    addLocalized(triples, pIri, `${PS}drugClass`, p.drugClass);
+    for (const alias of p.aliases ?? []) {
+      triples.push(triple(pIri, `${PS}keyword`, lit(alias)));
+    }
+    triples.push(triple(pIri, `${PS}lactationCompatibility`, lit(p.lactationCompatibility)));
+    triples.push(triple(pIri, `${PS}lactationRiskTier`, lit(p.lactationRiskTier)));
+    if (p.relativeInfantDosePercent) triples.push(triple(pIri, `${PS}relativeInfantDosePercent`, lit(p.relativeInfantDosePercent)));
+    triples.push(triple(pIri, `${PS}milkSupplyCategory`, lit(p.milkSupplyCategory)));
+    triples.push(triple(pIri, `${PS}pregnancyRiskCategory`, lit(p.pregnancyRiskCategory)));
+    triples.push(triple(pIri, `${PS}teratogenicityFlag`, typedLit(Boolean(p.teratogenicityFlag), XSD_BOOLEAN)));
+    addLocalized(triples, pIri, `${PS}lactationSummary`, p.lactationSummary);
+    addLocalized(triples, pIri, `${PS}pregnancySummary`, p.pregnancySummary);
+    if (p.infantMonitoring) addLocalized(triples, pIri, `${PS}infantMonitoring`, p.infantMonitoring);
+    if (p.milkSupplyEffect) addLocalized(triples, pIri, `${PS}milkSupplyEffect`, p.milkSupplyEffect);
+    if (p.saferAlternative) addLocalized(triples, pIri, `${PS}saferAlternative`, p.saferAlternative);
+    if (p.healthCanadaDivergenceNote) addLocalized(triples, pIri, `${PS}healthCanadaDivergenceNote`, p.healthCanadaDivergenceNote);
+    if (p.quebecContextNote) addLocalized(triples, pIri, `${PS}quebecContextNote`, p.quebecContextNote);
+    if (p.lactmedNbkId) triples.push(triple(pIri, `${PS}lactmedNbkId`, lit(p.lactmedNbkId)));
+    if (p.lactmedNbkUrl) triples.push(triple(pIri, `${PS}lactmedNbkUrl`, iri(p.lactmedNbkUrl)));
+    if (p.lactmedRevisionDate) triples.push(triple(pIri, `${PS}lactmedRevisionDate`, lit(p.lactmedRevisionDate)));
+    if (p.fdaSetId) triples.push(triple(pIri, `${PS}fdaSetId`, lit(p.fdaSetId)));
+    if (p.fdaEffectiveTime) triples.push(triple(pIri, `${PS}fdaEffectiveTime`, lit(p.fdaEffectiveTime)));
+    if (p.sourceQuote) triples.push(triple(pIri, `${PS}sourceQuote`, lit(p.sourceQuote)));
+    for (const pid of p.relatedProtocolIds ?? []) triples.push(triple(pIri, `${PS}relatedProtocolId`, lit(pid)));
+    for (const lc of p.relatedLabIntervalCodes ?? []) triples.push(triple(pIri, `${PS}relatedLabIntervalCode`, lit(lc)));
+    for (const bid of p.relatedBillingActIds ?? []) triples.push(triple(pIri, `${PS}relatedBillingActId`, lit(bid)));
+    triples.push(triple(pIri, `${PS}retrievedAt`, lit(p.retrievedAt)));
+    triples.push(triple(pIri, `${PS}ttlDays`, typedLit(p.ttlDays, XSD_INTEGER)));
+    triples.push(triple(pIri, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+    triples.push(triple(pIri, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+    triples.push(triple(pIri, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+
+    (p.citations ?? []).forEach((c, cIdx) => {
+      const cIri = iri(`${base}#profile/${encodeURIComponent(p.id)}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
+      triples.push(triple(pIri, `${PS}hasCitation`, cIri));
+      triples.push(triple(cIri, RDF_TYPE, iri(`${PS}Citation`)));
+      triples.push(triple(cIri, `${PS}authority`, lit(c.authority)));
+      triples.push(triple(cIri, DCTERMS_TITLE, lit(c.title)));
+      triples.push(triple(cIri, `${PS}sourceDocument`, iri(c.url)));
+      triples.push(triple(cIri, PROV_PRIMARY, iri(c.url)));
+      triples.push(triple(cIri, `${PS}publishedDate`, lit(c.publishedDate)));
+      triples.push(triple(cIri, `${PS}sourceId`, lit(c.sourceId)));
+      triples.push(triple(cIri, `${PS}licenceTag`, lit(c.licenceTag)));
+    });
+  }
+  return triples;
+}
+
+/**
+ * Compile one validated pediatric weight-based dosing, Canadian concentration & reconstituted BUD catalog.
+ */
+export function compilePediatricDosingToTriples(doc) {
+  const check = validatePediatricDosingCatalog(doc);
+  if (!check.ok) {
+    throw new Error(`Pediatric dosing catalog "${doc?.id || 'unknown'}" failed validation: ${check.errors.join('; ')}`);
+  }
+  const base = `https://pharmasoins.ca/ka/pediatric-dosing/${encodeURIComponent(doc.id)}`;
+  const root = iri(base);
+  const digest = sha256(JSON.stringify(doc));
+  const triples = [];
+
+  triples.push(triple(root, RDF_TYPE, iri(`${PS}PediatricDosingCatalog`)));
+  triples.push(triple(root, DCTERMS_ID, lit(doc.id)));
+  addLocalized(triples, root, RDFS_LABEL, doc.title);
+  addLocalized(triples, root, DCTERMS_TITLE, doc.title);
+  addLocalized(triples, root, DCTERMS_DESC, doc.description);
+  addLocalized(triples, root, `${PS}disclaimer`, doc.disclaimer);
+  triples.push(triple(root, `${PS}jurisdiction`, lit(doc.jurisdiction)));
+  triples.push(triple(root, DCTERMS_DATE, lit(doc.effectiveDate)));
+  triples.push(triple(root, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+  triples.push(triple(root, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+  triples.push(triple(root, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+  triples.push(triple(root, `${PS}cleanRoomBasis`, lit(doc.provenance.cleanRoomBasis)));
+  triples.push(triple(root, `${PS}lastReviewedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}sourceAuthority`, lit(doc.provenance.sourceAuthority)));
+  triples.push(triple(root, `${PS}licenceName`, lit(doc.licence.name)));
+  triples.push(triple(root, `${PS}licenceTag`, lit(doc.licence.spdxOrTag)));
+  if (doc.licence.url) triples.push(triple(root, `${PS}licenceUrl`, iri(doc.licence.url)));
+  triples.push(triple(root, `${PS}pediatricDosingSha256`, lit(digest)));
+
+  for (const ex of doc.hardExclusions ?? []) {
+    const eIri = iri(`${base}#exclusion/${encodeURIComponent(ex.id)}`);
+    triples.push(triple(root, `${PS}hasPediatricHardExclusion`, eIri));
+    triples.push(triple(eIri, RDF_TYPE, iri(`${PS}PediatricHardExclusion`)));
+    triples.push(triple(eIri, DCTERMS_ID, lit(ex.id)));
+    addLocalized(triples, eIri, RDFS_LABEL, ex.drugOrProduct);
+    addLocalized(triples, eIri, `${PS}exclusionCondition`, ex.minAgeOrExclusion);
+    addLocalized(triples, eIri, `${PS}clinicalEffect`, ex.clinicalRisk);
+    addLocalized(triples, eIri, `${PS}saferAlternative`, ex.saferGuidance);
+    triples.push(triple(eIri, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+    triples.push(triple(eIri, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+  }
+
+  for (const r of doc.rules ?? []) {
+    const rIri = iri(`${base}#rule/${encodeURIComponent(r.id)}`);
+    triples.push(triple(root, `${PS}hasPediatricDosingRule`, rIri));
+    triples.push(triple(rIri, RDF_TYPE, iri(`${PS}PediatricDosingRule`)));
+    triples.push(triple(rIri, DCTERMS_ID, lit(r.id)));
+    triples.push(triple(rIri, `${PS}category`, lit(r.category)));
+    addLocalized(triples, rIri, RDFS_LABEL, r.drugName);
+    addLocalized(triples, rIri, `${PS}inn`, r.drugName);
+    addLocalized(triples, rIri, `${PS}indication`, r.indication);
+    for (const alias of r.aliases ?? []) {
+      triples.push(triple(rIri, `${PS}keyword`, lit(alias)));
+    }
+    triples.push(triple(rIri, `${PS}minAgeMonths`, typedLit(r.minAgeMonths, XSD_INTEGER)));
+    addLocalized(triples, rIri, `${PS}weightBasedDose`, r.weightBasedDose);
+    addLocalized(triples, rIri, `${PS}maxSingleDose`, r.maxSingleDose);
+    addLocalized(triples, rIri, `${PS}maxDailyCap`, r.maxDailyCap);
+    for (const conc of r.canadianConcentrations ?? []) {
+      triples.push(triple(rIri, `${PS}canadianConcentration`, lit(conc)));
+    }
+    if (r.reconstitutionBud.budDays !== null) {
+      triples.push(triple(rIri, `${PS}reconstitutionBudDays`, typedLit(r.reconstitutionBud.budDays, XSD_INTEGER)));
+    }
+    triples.push(triple(rIri, `${PS}reconstitutionStorage`, lit(r.reconstitutionBud.storageMode)));
+    addLocalized(triples, rIri, `${PS}storageInstructions`, r.reconstitutionBud.storageInstructions);
+    if (r.concentrationSafetyWarning) addLocalized(triples, rIri, `${PS}concentrationSafetyWarning`, r.concentrationSafetyWarning);
+    addLocalized(triples, rIri, `${PS}counselingNotes`, r.counselingNotes);
+    if (r.healthCanadaDivergenceNote) addLocalized(triples, rIri, `${PS}healthCanadaDivergenceNote`, r.healthCanadaDivergenceNote);
+    if (r.quebecContextNote) addLocalized(triples, rIri, `${PS}quebecContextNote`, r.quebecContextNote);
+    if (r.fdaSetId) triples.push(triple(rIri, `${PS}fdaSetId`, lit(r.fdaSetId)));
+    if (r.fdaEffectiveTime) triples.push(triple(rIri, `${PS}fdaEffectiveTime`, lit(r.fdaEffectiveTime)));
+    if (r.sourceQuote) triples.push(triple(rIri, `${PS}sourceQuote`, lit(r.sourceQuote)));
+    for (const pid of r.relatedProtocolIds ?? []) triples.push(triple(rIri, `${PS}relatedProtocolId`, lit(pid)));
+    for (const lc of r.relatedLabIntervalCodes ?? []) triples.push(triple(rIri, `${PS}relatedLabIntervalCode`, lit(lc)));
+    for (const bid of r.relatedBillingActIds ?? []) triples.push(triple(rIri, `${PS}relatedBillingActId`, lit(bid)));
+    triples.push(triple(rIri, `${PS}retrievedAt`, lit(r.retrievedAt)));
+    triples.push(triple(rIri, `${PS}ttlDays`, typedLit(r.ttlDays, XSD_INTEGER)));
+    triples.push(triple(rIri, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+    triples.push(triple(rIri, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+    triples.push(triple(rIri, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+
+    (r.citations ?? []).forEach((c, cIdx) => {
+      const cIri = iri(`${base}#rule/${encodeURIComponent(r.id)}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
+      triples.push(triple(rIri, `${PS}hasCitation`, cIri));
+      triples.push(triple(cIri, RDF_TYPE, iri(`${PS}Citation`)));
+      triples.push(triple(cIri, `${PS}authority`, lit(c.authority)));
+      triples.push(triple(cIri, DCTERMS_TITLE, lit(c.title)));
+      triples.push(triple(cIri, `${PS}sourceDocument`, iri(c.url)));
+      triples.push(triple(cIri, PROV_PRIMARY, iri(c.url)));
+      triples.push(triple(cIri, `${PS}publishedDate`, lit(c.publishedDate)));
+      triples.push(triple(cIri, `${PS}sourceId`, lit(c.sourceId)));
+      triples.push(triple(cIri, `${PS}licenceTag`, lit(c.licenceTag)));
+    });
+  }
+  return triples;
+}
+
+/**
+ * Compile one validated renal/hepatic dosing & SADMANS sick-day catalog into deterministic N-Triples.
+ */
+export function compileRenalHepaticDosingToTriples(doc) {
+  const check = validateRenalHepaticDosingCatalog(doc);
+  if (!check.ok) {
+    throw new Error(`Renal/hepatic dosing catalog "${doc?.id || 'unknown'}" failed validation: ${check.errors.join('; ')}`);
+  }
+  const base = `https://pharmasoins.ca/ka/renal-hepatic-dosing/${encodeURIComponent(doc.id)}`;
+  const root = iri(base);
+  const digest = sha256(JSON.stringify(doc));
+  const triples = [];
+
+  triples.push(triple(root, RDF_TYPE, iri(`${PS}RenalHepaticDosingCatalog`)));
+  triples.push(triple(root, DCTERMS_ID, lit(doc.id)));
+  addLocalized(triples, root, RDFS_LABEL, doc.title);
+  addLocalized(triples, root, DCTERMS_TITLE, doc.title);
+  addLocalized(triples, root, DCTERMS_DESC, doc.description);
+  addLocalized(triples, root, `${PS}disclaimer`, doc.disclaimer);
+  triples.push(triple(root, `${PS}jurisdiction`, lit(doc.jurisdiction)));
+  triples.push(triple(root, DCTERMS_DATE, lit(doc.effectiveDate)));
+  triples.push(triple(root, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+  triples.push(triple(root, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+  triples.push(triple(root, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+  triples.push(triple(root, `${PS}cleanRoomBasis`, lit(doc.provenance.cleanRoomBasis)));
+  triples.push(triple(root, `${PS}lastReviewedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}sourceAuthority`, lit(doc.provenance.sourceAuthority)));
+  triples.push(triple(root, `${PS}licenceName`, lit(doc.licence.name)));
+  triples.push(triple(root, `${PS}licenceTag`, lit(doc.licence.spdxOrTag)));
+  if (doc.licence.url) triples.push(triple(root, `${PS}licenceUrl`, iri(doc.licence.url)));
+  triples.push(triple(root, `${PS}renalHepaticSha256`, lit(digest)));
+
+  const emitCitations = (parentIri, parentPath, citations) => {
+    (citations ?? []).forEach((c, cIdx) => {
+      const cIri = iri(`${parentPath}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
+      triples.push(triple(parentIri, `${PS}hasCitation`, cIri));
+      triples.push(triple(cIri, RDF_TYPE, iri(`${PS}Citation`)));
+      triples.push(triple(cIri, `${PS}authority`, lit(c.authority)));
+      triples.push(triple(cIri, DCTERMS_TITLE, lit(c.title)));
+      triples.push(triple(cIri, `${PS}sourceDocument`, iri(c.url)));
+      triples.push(triple(cIri, PROV_PRIMARY, iri(c.url)));
+      triples.push(triple(cIri, `${PS}publishedDate`, lit(c.publishedDate)));
+      triples.push(triple(cIri, `${PS}sourceId`, lit(c.sourceId)));
+      triples.push(triple(cIri, `${PS}licenceTag`, lit(c.licenceTag)));
+    });
+  };
+
+  for (const r of doc.rules ?? []) {
+    const rPath = `${base}#rule/${encodeURIComponent(r.id)}`;
+    const rIri = iri(rPath);
+    triples.push(triple(root, `${PS}hasRenalHepaticDosingRule`, rIri));
+    triples.push(triple(rIri, RDF_TYPE, iri(`${PS}RenalHepaticDosingRule`)));
+    triples.push(triple(rIri, DCTERMS_ID, lit(r.id)));
+    triples.push(triple(rIri, `${PS}category`, lit(r.category)));
+    triples.push(triple(rIri, `${PS}organDomain`, lit(r.organDomain)));
+    triples.push(triple(rIri, `${PS}renalMetric`, lit(r.renalMetric)));
+    if (r.sadmansLetter) triples.push(triple(rIri, `${PS}sadmansLetter`, lit(r.sadmansLetter)));
+    addLocalized(triples, rIri, RDFS_LABEL, r.drugName);
+    addLocalized(triples, rIri, `${PS}inn`, r.drugName);
+    addLocalized(triples, rIri, `${PS}drugClass`, r.drugClass);
+    for (const alias of r.aliases ?? []) triples.push(triple(rIri, `${PS}keyword`, lit(alias)));
+    addLocalized(triples, rIri, `${PS}renalContraindicationCutoff`, r.renalContraindicationCutoff);
+    triples.push(triple(rIri, `${PS}renalDosingTiers`, lit(JSON.stringify(r.renalDosingTiers))));
+    addLocalized(triples, rIri, `${PS}hepaticChildPughGuidance`, r.hepaticChildPughGuidance);
+    addLocalized(triples, rIri, `${PS}dialysisNote`, r.dialysisNote);
+    if (r.saferAlternative) addLocalized(triples, rIri, `${PS}saferAlternative`, r.saferAlternative);
+    if (r.neverAbruptlyStopWarning) addLocalized(triples, rIri, `${PS}neverAbruptlyStopWarning`, r.neverAbruptlyStopWarning);
+    if (r.healthCanadaDivergenceNote) addLocalized(triples, rIri, `${PS}healthCanadaDivergenceNote`, r.healthCanadaDivergenceNote);
+    if (r.quebecContextNote) addLocalized(triples, rIri, `${PS}quebecContextNote`, r.quebecContextNote);
+    addLocalized(triples, rIri, `${PS}emergencyGuidance`, r.emergencyGuidance);
+    if (r.fdaSetId) triples.push(triple(rIri, `${PS}fdaSetId`, lit(r.fdaSetId)));
+    if (r.fdaEffectiveTime) triples.push(triple(rIri, `${PS}fdaEffectiveTime`, lit(r.fdaEffectiveTime)));
+    if (r.sourceQuote) triples.push(triple(rIri, `${PS}sourceQuote`, lit(r.sourceQuote)));
+    for (const pid of r.relatedProtocolIds ?? []) triples.push(triple(rIri, `${PS}relatedProtocolId`, lit(pid)));
+    for (const lc of r.relatedLabIntervalCodes ?? []) triples.push(triple(rIri, `${PS}relatedLabIntervalCode`, lit(lc)));
+    for (const bid of r.relatedBillingActIds ?? []) triples.push(triple(rIri, `${PS}relatedBillingActId`, lit(bid)));
+    triples.push(triple(rIri, `${PS}retrievedAt`, lit(r.retrievedAt)));
+    triples.push(triple(rIri, `${PS}ttlDays`, typedLit(r.ttlDays, XSD_INTEGER)));
+    triples.push(triple(rIri, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+    triples.push(triple(rIri, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+    triples.push(triple(rIri, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+    emitCitations(rIri, rPath, r.citations);
+  }
+
+  for (const sd of doc.sickDayRules ?? []) {
+    const sPath = `${base}#sick-day/${encodeURIComponent(sd.id)}`;
+    const sIri = iri(sPath);
+    triples.push(triple(root, `${PS}hasSickDayRule`, sIri));
+    triples.push(triple(sIri, RDF_TYPE, iri(`${PS}SickDayRule`)));
+    triples.push(triple(sIri, DCTERMS_ID, lit(sd.id)));
+    triples.push(triple(sIri, `${PS}sadmansLetter`, lit(sd.sadmansLetter)));
+    addLocalized(triples, sIri, RDFS_LABEL, sd.drugClassLabel);
+    for (const d of sd.exemplarDrugs ?? []) triples.push(triple(sIri, `${PS}inn`, lit(d)));
+    for (const a of sd.aliases ?? []) triples.push(triple(sIri, `${PS}keyword`, lit(a)));
+    addLocalized(triples, sIri, `${PS}sadmansHoldTriggers`, sd.holdTriggers);
+    addLocalized(triples, sIri, `${PS}sadmansRestartGuidance`, sd.restartGuidance);
+    addLocalized(triples, sIri, `${PS}counselingNotes`, sd.specialWarnings);
+    if (sd.euglycemicDkaWarning) addLocalized(triples, sIri, `${PS}euglycemicDkaWarning`, sd.euglycemicDkaWarning);
+    addLocalized(triples, sIri, `${PS}emergencyGuidance`, sd.emergencyGuidance);
+    if (sd.fdaSetId) triples.push(triple(sIri, `${PS}fdaSetId`, lit(sd.fdaSetId)));
+    if (sd.fdaEffectiveTime) triples.push(triple(sIri, `${PS}fdaEffectiveTime`, lit(sd.fdaEffectiveTime)));
+    if (sd.sourceQuote) triples.push(triple(sIri, `${PS}sourceQuote`, lit(sd.sourceQuote)));
+    for (const pid of sd.relatedProtocolIds ?? []) triples.push(triple(sIri, `${PS}relatedProtocolId`, lit(pid)));
+    for (const lc of sd.relatedLabIntervalCodes ?? []) triples.push(triple(sIri, `${PS}relatedLabIntervalCode`, lit(lc)));
+    for (const bid of sd.relatedBillingActIds ?? []) triples.push(triple(sIri, `${PS}relatedBillingActId`, lit(bid)));
+    triples.push(triple(sIri, `${PS}retrievedAt`, lit(sd.retrievedAt)));
+    triples.push(triple(sIri, `${PS}ttlDays`, typedLit(sd.ttlDays, XSD_INTEGER)));
+    triples.push(triple(sIri, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+    triples.push(triple(sIri, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+    triples.push(triple(sIri, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+    emitCitations(sIri, sPath, sd.citations);
+  }
+  return triples;
+}
+
+/**
+ * Compile one validated Wave 3A retail-counter practical reference matrix into deterministic N-Triples.
+ */
+export function compileCounterMatrixToTriples(doc) {
+  const check = validateCounterMatrixCatalog(doc);
+  if (!check.ok) {
+    throw new Error(`Counter matrix "${doc?.id || 'unknown'}" failed validation: ${check.errors.join('; ')}`);
+  }
+  const base = `https://pharmasoins.ca/ka/counter-matrices/${encodeURIComponent(doc.id)}`;
+  const root = iri(base);
+  const digest = sha256(JSON.stringify(doc));
+  const rootClassByKind = {
+    'do-not-crush': 'DosageFormSafetyCatalog',
+    'opened-product-bud': 'OpenedProductStabilityCatalog',
+    'inhaler-device': 'InhalerDeviceCatalog',
+    'topical-steroid-ftu': 'TopicalSteroidPotencyCatalog',
+  };
+  const triples = [];
+
+  triples.push(triple(root, RDF_TYPE, iri(`${PS}${rootClassByKind[doc.matrixKind]}`)));
+  triples.push(triple(root, DCTERMS_ID, lit(doc.id)));
+  triples.push(triple(root, `${PS}matrixKind`, lit(doc.matrixKind)));
+  addLocalized(triples, root, RDFS_LABEL, doc.title);
+  addLocalized(triples, root, DCTERMS_TITLE, doc.title);
+  addLocalized(triples, root, DCTERMS_DESC, doc.description);
+  addLocalized(triples, root, `${PS}disclaimer`, doc.disclaimer);
+  triples.push(triple(root, `${PS}jurisdiction`, lit(doc.jurisdiction)));
+  triples.push(triple(root, DCTERMS_DATE, lit(doc.effectiveDate)));
+  triples.push(triple(root, `${PS}retrievedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}publishedDate`, lit(doc.effectiveDate)));
+  triples.push(triple(root, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+  triples.push(triple(root, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+  triples.push(triple(root, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+  triples.push(triple(root, `${PS}cleanRoomBasis`, lit(doc.provenance.cleanRoomBasis)));
+  triples.push(triple(root, `${PS}lastReviewedAt`, lit(doc.provenance.lastReviewedAt)));
+  triples.push(triple(root, `${PS}sourceAuthority`, lit(doc.provenance.sourceAuthority)));
+  triples.push(triple(root, `${PS}licenceName`, lit(doc.licence.name)));
+  triples.push(triple(root, `${PS}licenceTag`, lit(doc.licence.spdxOrTag)));
+  if (doc.licence.url) triples.push(triple(root, `${PS}licenceUrl`, iri(doc.licence.url)));
+  for (const srcUrl of doc.provenance.sourceUrls ?? []) {
+    triples.push(triple(root, `${PS}sourceDocument`, iri(srcUrl)));
+    triples.push(triple(root, PROV_PRIMARY, iri(srcUrl)));
+  }
+  triples.push(triple(root, `${PS}counterMatrixSha256`, lit(digest)));
+  triples.push(triple(root, `${PS}emergencyNumber`, lit('911')));
+  triples.push(triple(root, `${PS}infoSanteNumber`, lit('811')));
+
+  const emitCitations = (parentIri, parentPath, citations) => {
+    (citations ?? []).forEach((c, cIdx) => {
+      const cIri = iri(`${parentPath}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
+      triples.push(triple(parentIri, `${PS}hasCitation`, cIri));
+      triples.push(triple(cIri, RDF_TYPE, iri(`${PS}Citation`)));
+      triples.push(triple(cIri, `${PS}authority`, lit(c.authority)));
+      triples.push(triple(cIri, DCTERMS_TITLE, lit(c.title)));
+      triples.push(triple(cIri, `${PS}sourceDocument`, iri(c.url)));
+      triples.push(triple(cIri, PROV_PRIMARY, iri(c.url)));
+      triples.push(triple(cIri, `${PS}publishedDate`, lit(c.publishedDate)));
+      triples.push(triple(cIri, `${PS}sourceId`, lit(c.sourceId)));
+      triples.push(triple(cIri, `${PS}licenceTag`, lit(c.licenceTag)));
+    });
+  };
+
+  const emitCommonRow = (itemIri, item, includeDinNpn = true) => {
+    triples.push(triple(itemIri, DCTERMS_ID, lit(item.id)));
+    for (const a of item.aliases ?? []) triples.push(triple(itemIri, `${PS}keyword`, lit(a)));
+    if (includeDinNpn) {
+      for (const din of item.dpdDins ?? []) triples.push(triple(itemIri, `${PS}dpdDin`, lit(din)));
+      for (const npn of item.lnhpdNpns ?? []) triples.push(triple(itemIri, `${PS}lnhpdNpn`, lit(npn)));
+    }
+    if (item.emergencyGuidance) addLocalized(triples, itemIri, `${PS}emergencyGuidance`, item.emergencyGuidance);
+    if (item.sourceQuote) triples.push(triple(itemIri, `${PS}sourceQuote`, lit(item.sourceQuote)));
+    if (item.nullQuoteReason) triples.push(triple(itemIri, `${PS}nullQuoteReason`, lit(item.nullQuoteReason)));
+    if (item.fdaSetId) triples.push(triple(itemIri, `${PS}fdaSetId`, lit(item.fdaSetId)));
+    if (item.fdaEffectiveTime) triples.push(triple(itemIri, `${PS}fdaEffectiveTime`, lit(item.fdaEffectiveTime)));
+    for (const pid of item.relatedProtocolIds ?? []) triples.push(triple(itemIri, `${PS}relatedProtocolId`, lit(pid)));
+    for (const gid of item.relatedGuidelineIds ?? []) triples.push(triple(itemIri, `${PS}relatedGuidelineId`, lit(gid)));
+    for (const lc of item.relatedLabIntervalCodes ?? []) triples.push(triple(itemIri, `${PS}relatedLabIntervalCode`, lit(lc)));
+    for (const bid of item.relatedBillingActIds ?? []) triples.push(triple(itemIri, `${PS}relatedBillingActId`, lit(bid)));
+    triples.push(triple(itemIri, `${PS}retrievedAt`, lit(item.retrievedAt)));
+    triples.push(triple(itemIri, `${PS}ttlDays`, typedLit(item.ttlDays, XSD_INTEGER)));
+    triples.push(triple(itemIri, `${PS}verificationStatus`, lit(doc.verificationStatus)));
+    triples.push(triple(itemIri, `${PS}curationLabel`, lit(doc.provenance.curationMode)));
+    triples.push(triple(itemIri, `${PS}humanVerification`, lit(doc.provenance.humanVerification)));
+  };
+
+  if (doc.matrixKind === 'do-not-crush') {
+    for (const r of doc.rules ?? []) {
+      const rPath = `${base}#rule/${encodeURIComponent(r.id)}`;
+      const rIri = iri(rPath);
+      triples.push(triple(root, `${PS}hasDosageFormSafetyRule`, rIri));
+      triples.push(triple(rIri, RDF_TYPE, iri(`${PS}DosageFormSafetyRule`)));
+      addLocalized(triples, rIri, RDFS_LABEL, r.drugName);
+      addLocalized(triples, rIri, `${PS}inn`, r.drugName);
+      addLocalized(triples, rIri, `${PS}canadianFormulation`, r.canadianFormulation);
+      triples.push(triple(rIri, `${PS}category`, lit(r.group)));
+      triples.push(triple(rIri, `${PS}dosageFormType`, lit(r.dosageFormType)));
+      triples.push(triple(rIri, `${PS}actionFlag`, lit(r.actionFlag)));
+      addLocalized(triples, rIri, `${PS}clinicalHazard`, r.clinicalHazard);
+      addLocalized(triples, rIri, `${PS}enteralTubeGuidance`, r.enteralTubeGuidance);
+      addLocalized(triples, rIri, `${PS}saferAlternative`, r.canadianAlternative);
+      emitCommonRow(rIri, r);
+      emitCitations(rIri, rPath, r.citations);
+    }
+  } else if (doc.matrixKind === 'opened-product-bud') {
+    for (const r of doc.rules ?? []) {
+      const rPath = `${base}#rule/${encodeURIComponent(r.id)}`;
+      const rIri = iri(rPath);
+      triples.push(triple(root, `${PS}hasOpenedProductStabilityRule`, rIri));
+      triples.push(triple(rIri, RDF_TYPE, iri(`${PS}OpenedProductStabilityRule`)));
+      addLocalized(triples, rIri, RDFS_LABEL, r.productName);
+      addLocalized(triples, rIri, `${PS}productName`, r.productName);
+      addLocalized(triples, rIri, `${PS}canadianFormulation`, r.canadianPresentation);
+      triples.push(triple(rIri, `${PS}category`, lit(r.category)));
+      addLocalized(triples, rIri, `${PS}unopenedStorage`, r.unopenedStorage);
+      addLocalized(triples, rIri, `${PS}openedInUseBud`, r.openedInUseBud);
+      addLocalized(triples, rIri, `${PS}inUseTempRange`, r.inUseTempRange);
+      triples.push(triple(rIri, `${PS}refrigerateAfterOpeningAllowed`, lit(r.refrigerateAfterOpeningAllowed)));
+      addLocalized(triples, rIri, `${PS}counselingNotes`, r.criticalCounterWarning);
+      emitCommonRow(rIri, r);
+      emitCitations(rIri, rPath, r.citations);
+    }
+  } else if (doc.matrixKind === 'inhaler-device') {
+    for (const p of doc.platforms ?? []) {
+      const pPath = `${base}#platform/${encodeURIComponent(p.id)}`;
+      const pIri = iri(pPath);
+      triples.push(triple(root, `${PS}hasInhalerDevicePlatform`, pIri));
+      triples.push(triple(pIri, RDF_TYPE, iri(`${PS}InhalerDevicePlatform`)));
+      addLocalized(triples, pIri, RDFS_LABEL, p.platformName);
+      addLocalized(triples, pIri, `${PS}platformName`, p.platformName);
+      triples.push(triple(pIri, `${PS}category`, lit(p.deviceType)));
+      triples.push(triple(pIri, `${PS}isMarketedInCanada`, typedLit(p.isMarketedInCanada, XSD_BOOLEAN)));
+      triples.push(triple(pIri, `${PS}icsRinseRequired`, typedLit(p.icsRinseRequired, XSD_BOOLEAN)));
+      triples.push(triple(pIri, `${PS}neverSwallowCapsule`, typedLit(p.neverSwallowCapsule, XSD_BOOLEAN)));
+      addLocalized(triples, pIri, `${PS}canadianFormulation`, p.canadianBrandsSummary);
+      addLocalized(triples, pIri, `${PS}primingAndShaking`, p.primingAndShaking);
+      addLocalized(triples, pIri, `${PS}inspiratoryFlowAndTechnique`, p.inspiratoryFlowAndTechnique);
+      addLocalized(triples, pIri, `${PS}doseCounterAndCue`, p.doseCounterAndCue);
+      addLocalized(triples, pIri, `${PS}counselingNotes`, p.cleaningRinseAndKeyError);
+      addLocalized(triples, pIri, `${PS}equivalenceLinkNote`, p.equivalenceLinkNote);
+      emitCommonRow(pIri, p);
+      emitCitations(pIri, pPath, p.citations);
+    }
+  } else if (doc.matrixKind === 'topical-steroid-ftu') {
+    for (const s of doc.steroids ?? []) {
+      const sPath = `${base}#steroid/${encodeURIComponent(s.id)}`;
+      const sIri = iri(sPath);
+      triples.push(triple(root, `${PS}hasTopicalSteroidRule`, sIri));
+      triples.push(triple(sIri, RDF_TYPE, iri(`${PS}TopicalSteroidRule`)));
+      addLocalized(triples, sIri, RDFS_LABEL, s.moleculeAndVehicle);
+      triples.push(triple(sIri, `${PS}potencyClass`, lit(s.potencyClass)));
+      addLocalized(triples, sIri, `${PS}potencyLabel`, s.potencyLabel);
+      addLocalized(triples, sIri, `${PS}canadianFormulation`, s.canadianBrandsSummary);
+      addLocalized(triples, sIri, `${PS}anatomicalAndDurationCap`, s.anatomicalAndDurationCap);
+      triples.push(triple(sIri, `${PS}isOtc`, typedLit(s.isOtc, XSD_BOOLEAN)));
+      emitCommonRow(sIri, s);
+      emitCitations(sIri, sPath, s.citations);
+    }
+    for (const f of doc.ftuRules ?? []) {
+      const fPath = `${base}#ftu/${encodeURIComponent(f.id)}`;
+      const fIri = iri(fPath);
+      triples.push(triple(root, `${PS}hasFtuBodyAreaRule`, fIri));
+      triples.push(triple(fIri, RDF_TYPE, iri(`${PS}FtuBodyAreaRule`)));
+      triples.push(triple(fIri, DCTERMS_ID, lit(f.id)));
+      addLocalized(triples, fIri, RDFS_LABEL, f.bodyArea);
+      triples.push(triple(fIri, `${PS}adultFtu`, typedLit(f.adultFtu, XSD_DECIMAL)));
+      triples.push(triple(fIri, `${PS}pediatric3to6moFtu`, typedLit(f.pediatric3to6moFtu, XSD_DECIMAL)));
+      triples.push(triple(fIri, `${PS}pediatric1to2yFtu`, typedLit(f.pediatric1to2yFtu, XSD_DECIMAL)));
+      triples.push(triple(fIri, `${PS}pediatric3to5yFtu`, typedLit(f.pediatric3to5yFtu, XSD_DECIMAL)));
+      triples.push(triple(fIri, `${PS}pediatric6to10yFtu`, typedLit(f.pediatric6to10yFtu, XSD_DECIMAL)));
+      addLocalized(triples, fIri, `${PS}note`, f.note);
+      triples.push(triple(fIri, `${PS}primaryPmid`, lit(String(f.primaryPmid))));
+      emitCitations(fIri, fPath, f.citations);
+    }
+  }
+
+  return triples;
+}
+
 export function compileAll({
   root = ROOT,
   outDir = DEFAULT_OUT_DIR,
@@ -1929,6 +2724,16 @@ export function compileAll({
   onlyEvidence = false,
   compileDrugRefs = false,
   onlyDrugRefs = false,
+  compileDrugInteractions = false,
+  onlyDrugInteractions = false,
+  compileLactationPregnancy = false,
+  onlyLactationPregnancy = false,
+  compilePediatricDosing = false,
+  onlyPediatricDosing = false,
+  compileRenalHepaticDosing = false,
+  onlyRenalHepaticDosing = false,
+  compileCounterMatrices = false,
+  onlyCounterMatrices = false,
   compileTravelDests = false,
   onlyTravelDests = false,
   compilePiqVaccines = false,
@@ -1937,6 +2742,8 @@ export function compileAll({
   onlyPracticeNotes = false,
   compileLabIntervals = false,
   onlyLabIntervals = false,
+  compileLabRequisitions = false,
+  onlyLabRequisitions = false,
   compileSafetyAlerts = false,
   onlySafetyAlerts = false,
 } = {}) {
@@ -1950,7 +2757,7 @@ export function compileAll({
   const onlySet = Array.isArray(onlyIds) && onlyIds.length > 0 ? new Set(onlyIds) : null;
   const assets = [];
 
-  const exclusiveOnly = Boolean(onlyDecisionTrees || onlyGuidelines || onlyBilling || onlyActivities || onlyEvidence || onlyDrugRefs || onlyTravelDests || onlyPiqVaccines || onlyPracticeNotes || onlyLabIntervals || onlySafetyAlerts);
+  const exclusiveOnly = Boolean(onlyDecisionTrees || onlyGuidelines || onlyBilling || onlyActivities || onlyEvidence || onlyDrugRefs || onlyDrugInteractions || onlyLactationPregnancy || onlyPediatricDosing || onlyRenalHepaticDosing || onlyCounterMatrices || onlyTravelDests || onlyPiqVaccines || onlyPracticeNotes || onlyLabIntervals || onlyLabRequisitions || onlySafetyAlerts);
 
   if (!exclusiveOnly && fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir)
@@ -2019,7 +2826,7 @@ export function compileAll({
     }
   }
 
-  if ((compileGuidelines || onlyGuidelines) && !onlyBilling && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlySafetyAlerts && fs.existsSync(guideDir)) {
+  if ((compileGuidelines || onlyGuidelines) && !onlyBilling && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts && fs.existsSync(guideDir)) {
     const files = fs.readdirSync(guideDir)
       .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
       .sort();
@@ -2043,7 +2850,7 @@ export function compileAll({
     }
   }
 
-  if ((compileBilling || onlyBilling) && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlySafetyAlerts) {
+  if ((compileBilling || onlyBilling) && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const billingDir = path.join(root, 'protocols', 'billing');
     if (fs.existsSync(billingDir)) {
       const files = fs.readdirSync(billingDir)
@@ -2069,7 +2876,7 @@ export function compileAll({
     }
   }
 
-  if ((compileActivities || onlyActivities) && !onlyBilling && !onlyGuidelines && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlySafetyAlerts) {
+  if ((compileActivities || onlyActivities) && !onlyBilling && !onlyGuidelines && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const activitiesDir = path.join(root, 'protocols', 'activities');
     if (fs.existsSync(activitiesDir)) {
       const files = fs.readdirSync(activitiesDir)
@@ -2095,7 +2902,7 @@ export function compileAll({
     }
   }
 
-  if ((compileEvidence || onlyEvidence) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlySafetyAlerts) {
+  if ((compileEvidence || onlyEvidence) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const evDir = path.join(root, 'protocols', 'clinical-evidence');
     if (fs.existsSync(evDir)) {
       const files = fs.readdirSync(evDir)
@@ -2121,7 +2928,7 @@ export function compileAll({
     }
   }
 
-  if ((compileDrugRefs || onlyDrugRefs) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlySafetyAlerts) {
+  if ((compileDrugRefs || onlyDrugRefs) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const drDir = path.join(root, 'protocols', 'drug-references');
     if (fs.existsSync(drDir)) {
       const files = fs.readdirSync(drDir)
@@ -2147,7 +2954,137 @@ export function compileAll({
     }
   }
 
-  if ((compileTravelDests || onlyTravelDests) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlySafetyAlerts) {
+  if ((compileDrugInteractions || onlyDrugInteractions) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+    const diDir = path.join(root, 'protocols', 'drug-interactions');
+    if (fs.existsSync(diDir)) {
+      const files = fs.readdirSync(diDir)
+        .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
+        .sort();
+      for (const file of files) {
+        const doc = JSON.parse(fs.readFileSync(path.join(diDir, file), 'utf8'));
+        if (onlySet && !onlySet.has(doc.id)) continue;
+        const triples = compileDrugInteractionsToTriples(doc);
+        const kaName = `drug-interactions-${doc.id}`;
+        const ntPath = path.join(outDir, `${kaName}.nt`);
+        const content = `${triples.join('\n')}\n`;
+        fs.writeFileSync(ntPath, content, 'utf8');
+        assets.push({
+          kaName,
+          protocolId: doc.id,
+          protocolSha256: sha256(JSON.stringify(doc)),
+          sha256: sha256(content),
+          tripleCount: triples.length,
+          ntPath,
+        });
+      }
+    }
+  }
+
+  if ((compileLactationPregnancy || onlyLactationPregnancy) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+    const lpDir = path.join(root, 'protocols', 'lactation-pregnancy');
+    if (fs.existsSync(lpDir)) {
+      const files = fs.readdirSync(lpDir)
+        .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
+        .sort();
+      for (const file of files) {
+        const doc = JSON.parse(fs.readFileSync(path.join(lpDir, file), 'utf8'));
+        if (onlySet && !onlySet.has(doc.id)) continue;
+        const triples = compileLactationPregnancyToTriples(doc);
+        const kaName = `lactation-pregnancy-${doc.id}`;
+        const ntPath = path.join(outDir, `${kaName}.nt`);
+        const content = `${triples.join('\n')}\n`;
+        fs.writeFileSync(ntPath, content, 'utf8');
+        assets.push({
+          kaName,
+          protocolId: doc.id,
+          protocolSha256: sha256(JSON.stringify(doc)),
+          sha256: sha256(content),
+          tripleCount: triples.length,
+          ntPath,
+        });
+      }
+    }
+  }
+
+  if ((compilePediatricDosing || onlyPediatricDosing) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+    const pdDir = path.join(root, 'protocols', 'pediatric-dosing');
+    if (fs.existsSync(pdDir)) {
+      const files = fs.readdirSync(pdDir)
+        .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
+        .sort();
+      for (const file of files) {
+        const doc = JSON.parse(fs.readFileSync(path.join(pdDir, file), 'utf8'));
+        if (onlySet && !onlySet.has(doc.id)) continue;
+        const triples = compilePediatricDosingToTriples(doc);
+        const kaName = `pediatric-dosing-${doc.id}`;
+        const ntPath = path.join(outDir, `${kaName}.nt`);
+        const content = `${triples.join('\n')}\n`;
+        fs.writeFileSync(ntPath, content, 'utf8');
+        assets.push({
+          kaName,
+          protocolId: doc.id,
+          protocolSha256: sha256(JSON.stringify(doc)),
+          sha256: sha256(content),
+          tripleCount: triples.length,
+          ntPath,
+        });
+      }
+    }
+  }
+
+  if ((compileRenalHepaticDosing || onlyRenalHepaticDosing) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+    const rhDir = path.join(root, 'protocols', 'renal-hepatic-dosing');
+    if (fs.existsSync(rhDir)) {
+      const files = fs.readdirSync(rhDir)
+        .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
+        .sort();
+      for (const file of files) {
+        const doc = JSON.parse(fs.readFileSync(path.join(rhDir, file), 'utf8'));
+        if (onlySet && !onlySet.has(doc.id)) continue;
+        const triples = compileRenalHepaticDosingToTriples(doc);
+        const kaName = `renal-hepatic-dosing-${doc.id}`;
+        const ntPath = path.join(outDir, `${kaName}.nt`);
+        const content = `${triples.join('\n')}\n`;
+        fs.writeFileSync(ntPath, content, 'utf8');
+        assets.push({
+          kaName,
+          protocolId: doc.id,
+          protocolSha256: sha256(JSON.stringify(doc)),
+          sha256: sha256(content),
+          tripleCount: triples.length,
+          ntPath,
+        });
+      }
+    }
+  }
+
+  if ((compileCounterMatrices || onlyCounterMatrices) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+    const cmDir = path.join(root, 'protocols', 'counter-matrices');
+    if (fs.existsSync(cmDir)) {
+      const files = fs.readdirSync(cmDir)
+        .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
+        .sort();
+      for (const file of files) {
+        const doc = JSON.parse(fs.readFileSync(path.join(cmDir, file), 'utf8'));
+        if (onlySet && !onlySet.has(doc.id)) continue;
+        const triples = compileCounterMatrixToTriples(doc);
+        const kaName = doc.id;
+        const ntPath = path.join(outDir, `${kaName}.nt`);
+        const content = `${triples.join('\n')}\n`;
+        fs.writeFileSync(ntPath, content, 'utf8');
+        assets.push({
+          kaName,
+          protocolId: doc.id,
+          protocolSha256: sha256(JSON.stringify(doc)),
+          sha256: sha256(content),
+          tripleCount: triples.length,
+          ntPath,
+        });
+      }
+    }
+  }
+
+  if ((compileTravelDests || onlyTravelDests) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const tdDir = path.join(root, 'protocols', 'travel-destinations');
     if (fs.existsSync(tdDir)) {
       const files = fs.readdirSync(tdDir)
@@ -2173,7 +3110,7 @@ export function compileAll({
     }
   }
 
-  if ((compilePiqVaccines || onlyPiqVaccines) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPracticeNotes && !onlyLabIntervals && !onlySafetyAlerts) {
+  if ((compilePiqVaccines || onlyPiqVaccines) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const pvDir = path.join(root, 'protocols', 'piq-vaccines');
     if (fs.existsSync(pvDir)) {
       const files = fs.readdirSync(pvDir)
@@ -2199,7 +3136,7 @@ export function compileAll({
     }
   }
 
-  if ((compilePracticeNotes || onlyPracticeNotes) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyLabIntervals && !onlySafetyAlerts) {
+  if ((compilePracticeNotes || onlyPracticeNotes) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const pnDir = path.join(root, 'protocols', 'practice-notes');
     if (fs.existsSync(pnDir)) {
       const files = fs.readdirSync(pnDir)
@@ -2226,7 +3163,7 @@ export function compileAll({
     }
   }
 
-  if ((compileLabIntervals || onlyLabIntervals) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlySafetyAlerts) {
+  if ((compileLabIntervals || onlyLabIntervals) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabRequisitions && !onlySafetyAlerts) {
     const liDir = path.join(root, 'protocols', 'lab-intervals');
     if (fs.existsSync(liDir)) {
       const files = fs.readdirSync(liDir)
@@ -2252,7 +3189,33 @@ export function compileAll({
     }
   }
 
-  if ((compileSafetyAlerts || onlySafetyAlerts) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals) {
+  if ((compileLabRequisitions || onlyLabRequisitions) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlySafetyAlerts) {
+    const lrDir = path.join(root, 'protocols', 'lab-requisitions');
+    if (fs.existsSync(lrDir)) {
+      const files = fs.readdirSync(lrDir)
+        .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
+        .sort();
+      for (const file of files) {
+        const doc = JSON.parse(fs.readFileSync(path.join(lrDir, file), 'utf8'));
+        if (onlySet && !onlySet.has(doc.id)) continue;
+        const triples = compileLabRequisitionsToTriples(doc);
+        const kaName = `lab-requisitions-${doc.id}`;
+        const ntPath = path.join(outDir, `${kaName}.nt`);
+        const content = `${triples.join('\n')}\n`;
+        fs.writeFileSync(ntPath, content, 'utf8');
+        assets.push({
+          kaName,
+          protocolId: doc.id,
+          protocolSha256: sha256(JSON.stringify(doc)),
+          sha256: sha256(content),
+          tripleCount: triples.length,
+          ntPath,
+        });
+      }
+    }
+  }
+
+  if ((compileSafetyAlerts || onlySafetyAlerts) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions) {
     const saDir = path.join(root, 'protocols', 'safety-alerts');
     if (fs.existsSync(saDir)) {
       const files = fs.readdirSync(saDir)
@@ -2357,7 +3320,7 @@ export function pushCompiledAssetsOverSsh(assets, { host, graphId, forceUpdate =
       runRemoteBash(host, `dkg context-graph create-sub-graph '${safeGraphId}' '${sg}' >/dev/null 2>&1 || true`);
     }
 
-    const hashQuerySparql = `SELECT ?id ?hash WHERE { VALUES ?hashPred { <${PS}protocolSha256> <${PS}decisionTreeSha256> <${PS}guidelineSha256> <${PS}billingSha256> <${PS}activitiesSha256> <${PS}evidenceSha256> <${PS}drugRefSha256> <${PS}travelDestSha256> <${PS}piqVaccineSha256> <${PS}practiceNotesSha256> <${PS}labIntervalSha256> <${PS}safetyAlertSha256> } ?s ?hashPred ?hash . OPTIONAL { ?s <http://purl.org/dc/terms/identifier> ?id } }`;
+    const hashQuerySparql = `SELECT ?id ?hash WHERE { VALUES ?hashPred { <${PS}protocolSha256> <${PS}decisionTreeSha256> <${PS}guidelineSha256> <${PS}billingSha256> <${PS}activitiesSha256> <${PS}evidenceSha256> <${PS}drugRefSha256> <${PS}drugInteractionSha256> <${PS}lactationPregnancySha256> <${PS}pediatricDosingSha256> <${PS}renalHepaticSha256> <${PS}counterMatrixSha256> <${PS}travelDestSha256> <${PS}piqVaccineSha256> <${PS}practiceNotesSha256> <${PS}labIntervalSha256> <${PS}labRequisitionSha256> <${PS}safetyAlertSha256> } ?s ?hashPred ?hash . OPTIONAL { ?s <http://purl.org/dc/terms/identifier> ?id } }`;
     const existingOutput = assets.some((a) => !a.subGraphName)
       ? runRemoteBash(
           host,
@@ -2479,6 +3442,16 @@ function parseCliArgs(argv) {
     onlyEvidence: false,
     compileDrugRefs: false,
     onlyDrugRefs: false,
+    compileDrugInteractions: false,
+    onlyDrugInteractions: false,
+    compileLactationPregnancy: false,
+    onlyLactationPregnancy: false,
+    compilePediatricDosing: false,
+    onlyPediatricDosing: false,
+    compileRenalHepaticDosing: false,
+    onlyRenalHepaticDosing: false,
+    compileCounterMatrices: false,
+    onlyCounterMatrices: false,
     compileTravelDests: false,
     onlyTravelDests: false,
     compilePiqVaccines: false,
@@ -2487,6 +3460,8 @@ function parseCliArgs(argv) {
     onlyPracticeNotes: false,
     compileLabIntervals: false,
     onlyLabIntervals: false,
+    compileLabRequisitions: false,
+    onlyLabRequisitions: false,
     compileSafetyAlerts: false,
     onlySafetyAlerts: false,
   };
@@ -2505,6 +3480,16 @@ function parseCliArgs(argv) {
     else if (arg === '--only-evidence') opts.onlyEvidence = true;
     else if (arg === '--compile-drug-refs') opts.compileDrugRefs = true;
     else if (arg === '--only-drug-refs') opts.onlyDrugRefs = true;
+    else if (arg === '--compile-drug-interactions') opts.compileDrugInteractions = true;
+    else if (arg === '--only-drug-interactions') opts.onlyDrugInteractions = true;
+    else if (arg === '--compile-lactation-pregnancy') opts.compileLactationPregnancy = true;
+    else if (arg === '--only-lactation-pregnancy') opts.onlyLactationPregnancy = true;
+    else if (arg === '--compile-pediatric-dosing') opts.compilePediatricDosing = true;
+    else if (arg === '--only-pediatric-dosing') opts.onlyPediatricDosing = true;
+    else if (arg === '--compile-renal-hepatic-dosing') opts.compileRenalHepaticDosing = true;
+    else if (arg === '--only-renal-hepatic-dosing') opts.onlyRenalHepaticDosing = true;
+    else if (arg === '--compile-counter-matrices') opts.compileCounterMatrices = true;
+    else if (arg === '--only-counter-matrices') opts.onlyCounterMatrices = true;
     else if (arg === '--compile-travel-dests') opts.compileTravelDests = true;
     else if (arg === '--only-travel-dests') opts.onlyTravelDests = true;
     else if (arg === '--compile-piq-vaccines') opts.compilePiqVaccines = true;
@@ -2513,6 +3498,8 @@ function parseCliArgs(argv) {
     else if (arg === '--only-practice-notes') opts.onlyPracticeNotes = true;
     else if (arg === '--compile-lab-intervals') opts.compileLabIntervals = true;
     else if (arg === '--only-lab-intervals') opts.onlyLabIntervals = true;
+    else if (arg === '--compile-lab-requisitions') opts.compileLabRequisitions = true;
+    else if (arg === '--only-lab-requisitions') opts.onlyLabRequisitions = true;
     else if (arg === '--compile-safety-alerts') opts.compileSafetyAlerts = true;
     else if (arg === '--only-safety-alerts') opts.onlySafetyAlerts = true;
     else if (arg === '--dpd-json' && argv[i + 1]) opts.dpdJsonPath = argv[++i];
@@ -2543,6 +3530,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     onlyEvidence: opts.onlyEvidence,
     compileDrugRefs: opts.compileDrugRefs,
     onlyDrugRefs: opts.onlyDrugRefs,
+    compileDrugInteractions: opts.compileDrugInteractions,
+    onlyDrugInteractions: opts.onlyDrugInteractions,
+    compileLactationPregnancy: opts.compileLactationPregnancy,
+    onlyLactationPregnancy: opts.onlyLactationPregnancy,
+    compilePediatricDosing: opts.compilePediatricDosing,
+    onlyPediatricDosing: opts.onlyPediatricDosing,
+    compileRenalHepaticDosing: opts.compileRenalHepaticDosing,
+    onlyRenalHepaticDosing: opts.onlyRenalHepaticDosing,
+    compileCounterMatrices: opts.compileCounterMatrices,
+    onlyCounterMatrices: opts.onlyCounterMatrices,
     compileTravelDests: opts.compileTravelDests,
     onlyTravelDests: opts.onlyTravelDests,
     compilePiqVaccines: opts.compilePiqVaccines,
@@ -2551,6 +3548,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     onlyPracticeNotes: opts.onlyPracticeNotes,
     compileLabIntervals: opts.compileLabIntervals,
     onlyLabIntervals: opts.onlyLabIntervals,
+    compileLabRequisitions: opts.compileLabRequisitions,
+    onlyLabRequisitions: opts.onlyLabRequisitions,
     compileSafetyAlerts: opts.compileSafetyAlerts,
     onlySafetyAlerts: opts.onlySafetyAlerts,
   });

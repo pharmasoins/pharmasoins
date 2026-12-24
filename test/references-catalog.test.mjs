@@ -192,3 +192,22 @@ test('20261208 Boîte à outils additions from reference portal are present and 
   assert.ok(searchReferences(CATALOG, { query: 'PharmD' }).some((r) => r.id === 'pharmd-ca-references-pharmacie-quebec'));
   assert.ok(searchReferences(CATALOG, { query: 'PIQ' }).some((r) => r.id === 'msss-protocole-d-immunisation-du-quebec-piq'));
 });
+
+test('Diabetes Canada 2025 Cardiorenal Protection PDF is present in Boîte à outils and synchronized in references-catalog-data.mjs', async () => {
+  const { REFERENCES_CATALOG } = await import('../clinical/shared/references-catalog-data.mjs');
+  assert.deepEqual(REFERENCES_CATALOG, CATALOG);
+
+  const entry = CATALOG.references.find((r) => r.id === 'diabetes-canada-prescription-cardiorenal-protection');
+  assert.ok(entry, 'missing diabetes-canada-prescription-cardiorenal-protection in references-catalog.json');
+  assert.equal(entry.category, 'outils-cliniques');
+  assert.equal(entry.authority, 'Diabetes Canada');
+  assert.equal(entry.isPdf, true);
+  assert.equal(entry.accessType, 'public');
+  assert.equal(
+    entry.url,
+    'https://www.diabetes.ca/getContentAsset/50b0d363-fe5a-4cc4-a9b1-0a0430bc4db4/0f6cf596-933c-4f74-b36a-77091c512445/prescription-for-cardiovascular-protection-with-diabetes.pdf?language=en',
+  );
+
+  assert.ok(searchReferences(CATALOG, { query: 'cardiorenal' }).some((r) => r.id === entry.id));
+  assert.ok(searchReferences(CATALOG, { query: 'finerenone' }).some((r) => r.id === entry.id));
+});

@@ -4812,6 +4812,12 @@
         "fr": "Méthylphénidate",
         "en": "Methylphenidate"
       },
+      "aliases": [
+        "Biphentin",
+        "Foquest",
+        "Concerta",
+        "Ritalin"
+      ],
       "therapeuticClass": {
         "fr": "Stimulant du système nerveux central",
         "en": "Central nervous system stimulant"

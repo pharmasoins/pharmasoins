@@ -24,6 +24,30 @@ import {
   summarizePiqVaccineCatalog,
   validatePiqVaccineCatalog,
 } from '../clinical/shared/piq-vaccines.mjs';
+import {
+  summarizeDrugInteractionCatalog,
+  validateDrugInteractionCatalog,
+} from '../clinical/shared/drug-interactions.mjs';
+import {
+  summarizeLactationPregnancyCatalog,
+  validateLactationPregnancyCatalog,
+} from '../clinical/shared/lactation-pregnancy.mjs';
+import {
+  summarizePediatricDosingCatalog,
+  validatePediatricDosingCatalog,
+} from '../clinical/shared/pediatric-dosing.mjs';
+import {
+  summarizeRenalHepaticDosingCatalog,
+  validateRenalHepaticDosingCatalog,
+} from '../clinical/shared/renal-hepatic-dosing.mjs';
+import {
+  summarizeCounterMatrixCatalog,
+  validateCounterMatrixCatalog,
+} from '../clinical/shared/counter-matrices.mjs';
+import { validateLabRequisitionCatalog } from '../clinical/shared/lab-requisitions.mjs';
+import { validateClinicalGuideline } from '../clinical/shared/guidelines.mjs';
+import { validateClinicalProtocol } from '../clinical/shared/protocols.mjs';
+import { validateLabIntervalCatalog } from '../clinical/shared/lab-intervals.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -95,9 +119,9 @@ function extractPlainCorpusText(raw, filename) {
   if (/\.json$/i.test(filename)) {
     try {
       const parsed = JSON.parse(raw);
-      return decodeBasicEntities(collectStrings(parsed).join(' ').replace(/<[^>]+>/g, ' '));
+      return decodeBasicEntities(collectStrings(parsed).join(' ').replace(/<\/?[a-zA-Z][^>]*>/g, ' '));
     } catch {
-      return decodeBasicEntities(raw.replace(/<[^>]+>/g, ' '));
+      return decodeBasicEntities(raw.replace(/<\/?[a-zA-Z][^>]*>/g, ' '));
     }
   }
   return raw;
@@ -440,6 +464,678 @@ export function auditPiqVaccineDoc(doc, {
   };
 }
 
+function loadSourceRegistryMap(root = ROOT) {
+  const regPath = path.join(root, 'protocols', 'sources', 'registry.json');
+  const map = new Map();
+  if (!fs.existsSync(regPath)) return map;
+  try {
+    const reg = JSON.parse(fs.readFileSync(regPath, 'utf8'));
+    for (const src of reg.sources ?? []) {
+      if (src?.id) map.set(src.id, src);
+    }
+  } catch { /* reported by validate-protocols */ }
+  return map;
+}
+
+export function auditDrugInteractionDoc(doc, {
+  fileLabel = 'drug-interactions',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+  protocolIds = new Set(),
+  labIntervalCodes = new Set(),
+  sourceRegistryMap = new Map(),
+  verifyQuotes = false,
+  requireQuotes = false,
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validateDrugInteractionCatalog(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, kind: 'drug-interactions', ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+
+  checkForbiddenHosts(doc.provenance?.sourceUrls ?? [], 'provenance.sourceUrls', errors);
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+  if (/\bPharmaSoins\b/.test(allText)) {
+    errors.push('brand: must spell "Pharmasoins" with a lowercase "s"');
+  }
+
+  for (const pair of doc.interactions ?? []) {
+    checkForbiddenHosts((pair.citations ?? []).map((c) => c.url), `interactions[${pair.id}].citations`, errors);
+    for (const protoId of pair.relatedProtocolIds ?? []) {
+      if (protocolIds.size > 0 && !protocolIds.has(protoId)) {
+        errors.push(`interactions[${pair.id}].relatedProtocolIds: unknown protocol "${protoId}"`);
+      }
+    }
+    for (const code of pair.relatedLabIntervalCodes ?? []) {
+      if (labIntervalCodes.size > 0 && !labIntervalCodes.has(code)) {
+        errors.push(`interactions[${pair.id}].relatedLabIntervalCodes: unknown labIntervalCode "${code}"`);
+      }
+    }
+    if (sourceRegistryMap.size > 0) {
+      for (const cit of pair.citations ?? []) {
+        const regSrc = sourceRegistryMap.get(cit.sourceId);
+        if (!regSrc) {
+          errors.push(`provenance: interactions[${pair.id}].citations[${cit.id}] unknown sourceId "${cit.sourceId}"`);
+          continue;
+        }
+        if (regSrc.status === 'disabled' || regSrc.rightsStatus === 'forbidden' || regSrc.rightsStatus === 'permission-required') {
+          errors.push(`provenance: interactions[${pair.id}].citations[${cit.id}] references disallowed sourceId "${cit.sourceId}" (status=${regSrc.status})`);
+        }
+        if (cit.licenceTag !== regSrc.licence?.spdxOrTag) {
+          errors.push(`licence: interactions[${pair.id}].citations[${cit.id}] licenceTag "${cit.licenceTag}" does not match registry "${regSrc.licence?.spdxOrTag}" for "${cit.sourceId}"`);
+        }
+        try {
+          const host = new URL(cit.url).hostname.toLowerCase().replace(/\.$/, '');
+          if (!Array.isArray(regSrc.allowedHosts) || !regSrc.allowedHosts.includes(host)) {
+            errors.push(`provenance: interactions[${pair.id}].citations[${cit.id}] host "${host}" not in allowedHosts for "${cit.sourceId}"`);
+          }
+        } catch {
+          errors.push(`provenance: interactions[${pair.id}].citations[${cit.id}] invalid URL "${cit.url}"`);
+        }
+      }
+    }
+  }
+
+  // Keep sourceQuote excluded from prose shingle checks so short verbatim provenance quotes do not false-positive.
+  const prosePayload = (doc.interactions ?? []).map((pair) => ({
+    mechanism: pair.mechanism,
+    clinicalEffect: pair.clinicalEffect,
+    managementGuidance: pair.managementGuidance,
+    monitoringParameters: pair.monitoringParameters,
+    quebecContextNote: pair.quebecContextNote,
+  }));
+  const overlap = checkOverlap(prosePayload, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+
+  const quoteStats = evaluateQuotes(doc.interactions ?? [], 'interactions', corpusShingles, { verifyQuotes, requireQuotes }, errors);
+
+  return {
+    file: fileLabel,
+    id: doc.id,
+    kind: 'drug-interactions',
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    overlapMatches: overlap.overlapMatches,
+    quoteStats,
+    summary: summarizeDrugInteractionCatalog(doc),
+  };
+}
+
+function checkRegistryCitations(citations, itemLabel, sourceRegistryMap, errors) {
+  if (!sourceRegistryMap || sourceRegistryMap.size === 0) return;
+  for (const cit of citations ?? []) {
+    const regSrc = sourceRegistryMap.get(cit.sourceId);
+    if (!regSrc) {
+      errors.push(`provenance: ${itemLabel}.citations[${cit.id}] unknown sourceId "${cit.sourceId}"`);
+      continue;
+    }
+    if (regSrc.status === 'disabled' || regSrc.rightsStatus === 'forbidden' || regSrc.rightsStatus === 'permission-required') {
+      errors.push(`provenance: ${itemLabel}.citations[${cit.id}] references disallowed sourceId "${cit.sourceId}" (status=${regSrc.status})`);
+    }
+    if (cit.licenceTag !== regSrc.licence?.spdxOrTag) {
+      errors.push(`licence: ${itemLabel}.citations[${cit.id}] licenceTag "${cit.licenceTag}" does not match registry "${regSrc.licence?.spdxOrTag}" for "${cit.sourceId}"`);
+    }
+    try {
+      const host = new URL(cit.url).hostname.toLowerCase().replace(/\.$/, '');
+      if (!Array.isArray(regSrc.allowedHosts) || !regSrc.allowedHosts.includes(host)) {
+        errors.push(`provenance: ${itemLabel}.citations[${cit.id}] host "${host}" not in allowedHosts for "${cit.sourceId}"`);
+      }
+    } catch {
+      errors.push(`provenance: ${itemLabel}.citations[${cit.id}] invalid URL "${cit.url}"`);
+    }
+  }
+}
+
+export function auditLactationPregnancyDoc(doc, {
+  fileLabel = 'lactation-pregnancy',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+  protocolIds = new Set(),
+  labIntervalCodes = new Set(),
+  billingActIds = new Set(),
+  sourceRegistryMap = new Map(),
+  verifyQuotes = false,
+  requireQuotes = false,
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validateLactationPregnancyCatalog(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, kind: 'lactation-pregnancy', ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+
+  checkForbiddenHosts(doc.provenance?.sourceUrls ?? [], 'provenance.sourceUrls', errors);
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+  if (/\bPharmaSoins\b/.test(allText)) {
+    errors.push('brand: must spell "Pharmasoins" with a lowercase "s"');
+  }
+
+  for (const p of doc.profiles ?? []) {
+    checkForbiddenHosts((p.citations ?? []).map((c) => c.url), `profiles[${p.id}].citations`, errors);
+    for (const protoId of p.relatedProtocolIds ?? []) {
+      if (protocolIds.size > 0 && !protocolIds.has(protoId)) {
+        errors.push(`profiles[${p.id}].relatedProtocolIds: unknown protocol "${protoId}"`);
+      }
+    }
+    for (const code of p.relatedLabIntervalCodes ?? []) {
+      if (labIntervalCodes.size > 0 && !labIntervalCodes.has(code)) {
+        errors.push(`profiles[${p.id}].relatedLabIntervalCodes: unknown labIntervalCode "${code}"`);
+      }
+    }
+    for (const actId of p.relatedBillingActIds ?? []) {
+      if (billingActIds.size > 0 && !billingActIds.has(actId)) {
+        errors.push(`profiles[${p.id}].relatedBillingActIds: unknown billing act "${actId}"`);
+      }
+    }
+    checkRegistryCitations(p.citations, `profiles[${p.id}]`, sourceRegistryMap, errors);
+    if (p.sourceQuote && sourceRegistryMap.size > 0) {
+      const hasOpenPrimary = (p.citations ?? []).some((c) => sourceRegistryMap.get(c.sourceId)?.rightsStatus === 'open');
+      if (!hasOpenPrimary) {
+        errors.push(`copyright: profiles[${p.id}] has sourceQuote without an open primary source citation (avoid cite-only quotes)`);
+      }
+    }
+  }
+
+  const prosePayload = (doc.profiles ?? []).map((p) => ({
+    lactationSummary: p.lactationSummary,
+    pregnancySummary: p.pregnancySummary,
+    infantMonitoring: p.infantMonitoring,
+    milkSupplyEffect: p.milkSupplyEffect,
+    saferAlternative: p.saferAlternative,
+    healthCanadaDivergenceNote: p.healthCanadaDivergenceNote,
+    quebecContextNote: p.quebecContextNote,
+  }));
+  const overlap = checkOverlap(prosePayload, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+
+  const quoteStats = evaluateQuotes(doc.profiles ?? [], 'profiles', corpusShingles, { verifyQuotes, requireQuotes }, errors);
+  return {
+    file: fileLabel,
+    id: doc.id,
+    kind: 'lactation-pregnancy',
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    overlapMatches: overlap.overlapMatches,
+    quoteStats,
+    summary: summarizeLactationPregnancyCatalog(doc),
+  };
+}
+
+export function auditPediatricDosingDoc(doc, {
+  fileLabel = 'pediatric-dosing',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+  protocolIds = new Set(),
+  labIntervalCodes = new Set(),
+  billingActIds = new Set(),
+  sourceRegistryMap = new Map(),
+  verifyQuotes = false,
+  requireQuotes = false,
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validatePediatricDosingCatalog(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, kind: 'pediatric-dosing', ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+
+  checkForbiddenHosts(doc.provenance?.sourceUrls ?? [], 'provenance.sourceUrls', errors);
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+  if (/\bPharmaSoins\b/.test(allText)) {
+    errors.push('brand: must spell "Pharmasoins" with a lowercase "s"');
+  }
+
+  for (const r of doc.rules ?? []) {
+    checkForbiddenHosts((r.citations ?? []).map((c) => c.url), `rules[${r.id}].citations`, errors);
+    for (const protoId of r.relatedProtocolIds ?? []) {
+      if (protocolIds.size > 0 && !protocolIds.has(protoId)) {
+        errors.push(`rules[${r.id}].relatedProtocolIds: unknown protocol "${protoId}"`);
+      }
+    }
+    for (const code of r.relatedLabIntervalCodes ?? []) {
+      if (labIntervalCodes.size > 0 && !labIntervalCodes.has(code)) {
+        errors.push(`rules[${r.id}].relatedLabIntervalCodes: unknown labIntervalCode "${code}"`);
+      }
+    }
+    for (const actId of r.relatedBillingActIds ?? []) {
+      if (billingActIds.size > 0 && !billingActIds.has(actId)) {
+        errors.push(`rules[${r.id}].relatedBillingActIds: unknown billing act "${actId}"`);
+      }
+    }
+    checkRegistryCitations(r.citations, `rules[${r.id}]`, sourceRegistryMap, errors);
+    if (r.sourceQuote && sourceRegistryMap.size > 0) {
+      const hasOpenPrimary = (r.citations ?? []).some((c) => sourceRegistryMap.get(c.sourceId)?.rightsStatus === 'open');
+      if (!hasOpenPrimary) {
+        errors.push(`copyright: rules[${r.id}] has sourceQuote without an open primary source citation (avoid cite-only quotes)`);
+      }
+    }
+  }
+
+  const prosePayload = (doc.rules ?? []).map((r) => ({
+    indication: r.indication,
+    weightBasedDose: r.weightBasedDose,
+    reconstitutionStorage: r.reconstitutionBud?.storageInstructions,
+    concentrationSafetyWarning: r.concentrationSafetyWarning,
+    counselingNotes: r.counselingNotes,
+    healthCanadaDivergenceNote: r.healthCanadaDivergenceNote,
+    quebecContextNote: r.quebecContextNote,
+  }));
+  const overlap = checkOverlap(prosePayload, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+
+  const quoteStats = evaluateQuotes(doc.rules ?? [], 'rules', corpusShingles, { verifyQuotes, requireQuotes }, errors);
+  return {
+    file: fileLabel,
+    id: doc.id,
+    kind: 'pediatric-dosing',
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    overlapMatches: overlap.overlapMatches,
+    quoteStats,
+    summary: summarizePediatricDosingCatalog(doc),
+  };
+}
+
+export function auditRenalHepaticDosingDoc(doc, {
+  fileLabel = 'renal-hepatic-dosing',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+  protocolIds = new Set(),
+  labIntervalCodes = new Set(),
+  billingActIds = new Set(),
+  sourceRegistryMap = new Map(),
+  verifyQuotes = false,
+  requireQuotes = false,
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validateRenalHepaticDosingCatalog(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, kind: 'renal-hepatic-dosing', ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+
+  checkForbiddenHosts(doc.provenance?.sourceUrls ?? [], 'provenance.sourceUrls', errors);
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+  if (/\bPharmaSoins\b/.test(allText)) {
+    errors.push('brand: must spell "Pharmasoins" with a lowercase "s"');
+  }
+
+  const checkItem = (item, label) => {
+    checkForbiddenHosts((item.citations ?? []).map((c) => c.url), `${label}.citations`, errors);
+    for (const protoId of item.relatedProtocolIds ?? []) {
+      if (protocolIds.size > 0 && !protocolIds.has(protoId)) {
+        errors.push(`${label}.relatedProtocolIds: unknown protocol "${protoId}"`);
+      }
+    }
+    for (const code of item.relatedLabIntervalCodes ?? []) {
+      if (labIntervalCodes.size > 0 && !labIntervalCodes.has(code)) {
+        errors.push(`${label}.relatedLabIntervalCodes: unknown labIntervalCode "${code}"`);
+      }
+    }
+    for (const actId of item.relatedBillingActIds ?? []) {
+      if (billingActIds.size > 0 && !billingActIds.has(actId)) {
+        errors.push(`${label}.relatedBillingActIds: unknown billing act "${actId}"`);
+      }
+    }
+    checkRegistryCitations(item.citations, label, sourceRegistryMap, errors);
+    if (item.sourceQuote && sourceRegistryMap.size > 0) {
+      const hasOpenPrimary = (item.citations ?? []).some((c) => sourceRegistryMap.get(c.sourceId)?.rightsStatus === 'open');
+      if (!hasOpenPrimary) {
+        errors.push(`copyright: ${label} has sourceQuote without an open primary source citation (avoid cite-only quotes)`);
+      }
+    }
+  };
+
+  for (const r of doc.rules ?? []) checkItem(r, `rules[${r.id}]`);
+  for (const sd of doc.sickDayRules ?? []) checkItem(sd, `sickDayRules[${sd.id}]`);
+
+  const prosePayload = [
+    ...(doc.rules ?? []).map((r) => ({
+      cutoff: r.renalContraindicationCutoff,
+      tiers: r.renalDosingTiers,
+      hepatic: r.hepaticChildPughGuidance,
+      dialysis: r.dialysisNote,
+      alt: r.saferAlternative,
+      neverStop: r.neverAbruptlyStopWarning,
+      hcDiv: r.healthCanadaDivergenceNote,
+      qcNote: r.quebecContextNote,
+      emg: r.emergencyGuidance,
+    })),
+    ...(doc.sickDayRules ?? []).map((sd) => ({
+      hold: sd.holdTriggers,
+      restart: sd.restartGuidance,
+      warnings: sd.specialWarnings,
+      euglycemic: sd.euglycemicDkaWarning,
+      emg: sd.emergencyGuidance,
+    })),
+  ];
+  const overlap = checkOverlap(prosePayload, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+
+  const allItems = [...(doc.rules ?? []), ...(doc.sickDayRules ?? [])];
+  const quoteStats = evaluateQuotes(allItems, 'items', corpusShingles, { verifyQuotes, requireQuotes }, errors);
+  return {
+    file: fileLabel,
+    id: doc.id,
+    kind: 'renal-hepatic-dosing',
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    overlapMatches: overlap.overlapMatches,
+    quoteStats,
+    summary: summarizeRenalHepaticDosingCatalog(doc),
+  };
+}
+
+export function auditCounterMatrixDoc(doc, {
+  fileLabel = 'counter-matrices',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+  protocolIds = new Set(),
+  guidelineIds = new Set(),
+  labIntervalCodes = new Set(),
+  billingActIds = new Set(),
+  sourceRegistryMap = new Map(),
+  verifyQuotes = false,
+  requireQuotes = false,
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validateCounterMatrixCatalog(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, kind: 'counter-matrices', ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+  checkForbiddenHosts(doc.provenance?.sourceUrls ?? [], 'provenance.sourceUrls', errors);
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+  if (/\bPharmaSoins\b/.test(allText)) {
+    errors.push('brand: must spell "Pharmasoins" with a lowercase "s"');
+  }
+  const primaryRows = doc.matrixKind === 'inhaler-device'
+    ? (doc.platforms ?? [])
+    : doc.matrixKind === 'topical-steroid-ftu'
+      ? (doc.steroids ?? [])
+      : (doc.rules ?? []);
+  const checkItem = (item, label) => {
+    checkForbiddenHosts((item.citations ?? []).map((c) => c.url), `${label}.citations`, errors);
+    for (const protoId of item.relatedProtocolIds ?? []) {
+      if (protocolIds.size > 0 && !protocolIds.has(protoId)) {
+        errors.push(`${label}.relatedProtocolIds: unknown protocol "${protoId}"`);
+      }
+    }
+    for (const gId of item.relatedGuidelineIds ?? []) {
+      if (guidelineIds.size > 0 && !guidelineIds.has(gId)) {
+        errors.push(`${label}.relatedGuidelineIds: unknown guideline "${gId}"`);
+      }
+    }
+    for (const code of item.relatedLabIntervalCodes ?? []) {
+      if (labIntervalCodes.size > 0 && !labIntervalCodes.has(code)) {
+        errors.push(`${label}.relatedLabIntervalCodes: unknown labIntervalCode "${code}"`);
+      }
+    }
+    for (const actId of item.relatedBillingActIds ?? []) {
+      if (billingActIds.size > 0 && !billingActIds.has(actId)) {
+        errors.push(`${label}.relatedBillingActIds: unknown billing act "${actId}"`);
+      }
+    }
+    checkRegistryCitations(item.citations, label, sourceRegistryMap, errors);
+    if (item.sourceQuote && sourceRegistryMap.size > 0) {
+      const hasOpenPrimary = (item.citations ?? []).some((c) => sourceRegistryMap.get(c.sourceId)?.rightsStatus === 'open');
+      if (!hasOpenPrimary) {
+        errors.push(`copyright: ${label} has sourceQuote without an open primary source citation (avoid cite-only quotes)`);
+      }
+    }
+  };
+  primaryRows.forEach((r) => checkItem(r, `rows[${r.id}]`));
+  if (doc.matrixKind === 'topical-steroid-ftu') {
+    (doc.ftuRules ?? []).forEach((f) => checkItem(f, `ftuRules[${f.id}]`));
+  }
+  const prosePayload = primaryRows.map((r) => ({
+    formulation: r.canadianFormulation || r.canadianPresentation || r.canadianBrandsSummary,
+    hazard: r.clinicalHazard,
+    enteral: r.enteralTubeGuidance,
+    alt: r.canadianAlternative,
+    unopened: r.unopenedStorage,
+    bud: r.openedInUseBud,
+    temp: r.inUseTempRange,
+    warn: r.criticalCounterWarning,
+    prime: r.primingAndShaking,
+    flow: r.inspiratoryFlowAndTechnique,
+    cue: r.doseCounterAndCue,
+    clean: r.cleaningRinseAndKeyError,
+    eq: r.equivalenceLinkNote,
+    cap: r.anatomicalAndDurationCap,
+    emg: r.emergencyGuidance,
+  }));
+  const overlap = checkOverlap(prosePayload, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+  const quoteStats = evaluateQuotes(primaryRows, 'rows', corpusShingles, { verifyQuotes, requireQuotes }, errors);
+  return {
+    file: fileLabel,
+    id: doc.id,
+    kind: 'counter-matrices',
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    overlapMatches: overlap.overlapMatches,
+    quoteStats,
+    summary: summarizeCounterMatrixCatalog(doc),
+  };
+}
+
+export function auditLabRequisitionDoc(doc, {
+  fileLabel = 'lab-requisitions',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+  protocolIds = new Set(),
+  labIntervalCodes = new Set(),
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validateLabRequisitionCatalog(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, kind: 'lab-requisitions', ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+
+  checkForbiddenHosts(doc.provenance?.sourceUrls ?? [], 'provenance.sourceUrls', errors);
+  for (const form of doc.forms ?? []) {
+    checkForbiddenHosts((form.citations ?? []).map((c) => c.url), `forms[${form.id}].citations`, errors);
+  }
+  for (const testItem of doc.tests ?? []) {
+    checkForbiddenHosts((testItem.citations ?? []).map((c) => c.url), `tests[${testItem.id}].citations`, errors);
+    for (const pid of testItem.relatedProtocolIds ?? []) {
+      if (protocolIds.size > 0 && !protocolIds.has(pid)) {
+        errors.push(`tests[${testItem.id}].relatedProtocolIds: unknown protocol "${pid}"`);
+      }
+    }
+    for (const lc of testItem.relatedLabIntervalCodes ?? []) {
+      if (labIntervalCodes.size > 0 && !labIntervalCodes.has(lc)) {
+        errors.push(`tests[${testItem.id}].relatedLabIntervalCodes: unknown labIntervalCode "${lc}"`);
+      }
+    }
+  }
+  for (const panel of doc.followUpPanels ?? []) {
+    checkForbiddenHosts((panel.citations ?? []).map((c) => c.url), `followUpPanels[${panel.id}].citations`, errors);
+    for (const pid of panel.relatedProtocolIds ?? []) {
+      if (protocolIds.size > 0 && !protocolIds.has(pid)) {
+        errors.push(`followUpPanels[${panel.id}].relatedProtocolIds: unknown protocol "${pid}"`);
+      }
+    }
+    for (const lc of panel.relatedLabIntervalCodes ?? []) {
+      if (labIntervalCodes.size > 0 && !labIntervalCodes.has(lc)) {
+        errors.push(`followUpPanels[${panel.id}].relatedLabIntervalCodes: unknown labIntervalCode "${lc}"`);
+      }
+    }
+  }
+
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+  if (/\bPharmaSoins\b/.test(allText)) {
+    errors.push('brand: must spell "Pharmasoins" with a lowercase "s"');
+  }
+
+  const prosePayload = {
+    description: doc.description,
+    forms: (doc.forms ?? []).map((f) => ({ scopeNote: f.scopeNote, crossFormNote: f.crossFormNote })),
+    tests: (doc.tests ?? []).map((t) => ({ pharmacistFollowUpRole: t.pharmacistFollowUpRole })),
+    followUpPanels: (doc.followUpPanels ?? []).map((p) => ({
+      clinicalContext: p.clinicalContext,
+      recommendedTiming: p.recommendedTiming,
+      clinicalTriggers: p.clinicalTriggers,
+    })),
+  };
+  const overlap = checkOverlap(prosePayload, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+
+  return {
+    file: fileLabel,
+    id: doc.id,
+    kind: 'lab-requisitions',
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    overlapMatches: overlap.overlapMatches,
+    summary: {
+      id: doc.id,
+      formsCount: (doc.forms ?? []).length,
+      testsCount: (doc.tests ?? []).length,
+      followUpPanelsCount: (doc.followUpPanels ?? []).length,
+    },
+  };
+}
+
+export function auditGuidelineDoc(doc, {
+  fileLabel = 'guideline',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+  protocolIds = new Set(),
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validateClinicalGuideline(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, kind: 'guideline', ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+  checkForbiddenHosts((doc.citations ?? []).map((c) => c.url), 'citations', errors);
+  checkForbiddenHosts((doc.publicPatientResources ?? []).map((r) => r.url), 'publicPatientResources', errors);
+  for (const pid of doc.relatedProtocolIds ?? []) {
+    if (protocolIds.size > 0 && !protocolIds.has(pid)) errors.push(`relatedProtocolIds: unknown protocol "${pid}"`);
+  }
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+  if (/\bPharmaSoins\b/.test(allText)) errors.push('brand: must spell "Pharmasoins" with a lowercase "s"');
+  const proseCopy = structuredClone(doc);
+  delete proseCopy.citations;
+  delete proseCopy.publicPatientResources;
+  delete proseCopy.provenance;
+  const overlap = checkOverlap(proseCopy, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+  return { file: fileLabel, id: doc.id, kind: 'guideline', ok: errors.length === 0, errors, warnings, overlapMatches: overlap.overlapMatches };
+}
+
+export function auditConditionProtocolDoc(doc, {
+  fileLabel = 'condition-protocol',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validateClinicalProtocol(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, kind: 'condition-protocol', ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+  checkForbiddenHosts((doc.citations ?? []).map((c) => c.url), 'citations', errors);
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+  if (/\bPharmaSoins\b/.test(allText)) errors.push('brand: must spell "Pharmasoins" with a lowercase "s"');
+  const proseCopy = structuredClone(doc);
+  delete proseCopy.citations;
+  delete proseCopy.provenance;
+  const overlap = checkOverlap(proseCopy, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+  return { file: fileLabel, id: doc.id, kind: 'condition-protocol', ok: errors.length === 0, errors, warnings, overlapMatches: overlap.overlapMatches };
+}
+
+export function auditLabIntervalDoc(doc, {
+  fileLabel = 'lab-intervals',
+  corpusShingles = [],
+  maxOverlapShingles = 0,
+  shingleSize = 12,
+  protocolIds = new Set(),
+} = {}) {
+  const errors = [];
+  const warnings = [];
+  const schemaRes = validateLabIntervalCatalog(doc);
+  if (!schemaRes.ok) {
+    return { file: fileLabel, id: doc?.id ?? null, kind: 'lab-intervals', ok: false, errors: schemaRes.errors.map((e) => `schema: ${e}`), warnings, overlapMatches: 0 };
+  }
+  for (const entry of doc.intervals ?? []) {
+    checkForbiddenHosts((entry.citations ?? []).map((c) => c.url), `intervals[${entry.id}].citations`, errors);
+    for (const pid of entry.relatedProtocolIds ?? []) {
+      if (protocolIds.size > 0 && !protocolIds.has(pid)) errors.push(`intervals[${entry.id}].relatedProtocolIds: unknown protocol "${pid}"`);
+    }
+  }
+  const allText = collectStrings(doc).join('\n');
+  for (const re of FORBIDDEN_BOILERPLATE_PATTERNS) {
+    if (re.test(allText)) errors.push(`clean-room: forbidden boilerplate match (${re})`);
+  }
+  if (/\bPharmaSoins\b/.test(allText)) errors.push('brand: must spell "Pharmasoins" with a lowercase "s"');
+  const prosePayload = (doc.intervals ?? []).map((i) => ({ clinicalSignificance: i.clinicalSignificance, samplingNotes: i.samplingNotes }));
+  const overlap = checkOverlap(prosePayload, corpusShingles, { shingleSize, maxOverlapShingles });
+  if (overlap.exceeded) {
+    errors.push(`clean-room: ${overlap.overlapMatches} matching ${shingleSize}-word shingles with corpus file "${overlap.matchedFile}" (limit ${maxOverlapShingles})`);
+  }
+  return { file: fileLabel, id: doc.id, kind: 'lab-intervals', ok: errors.length === 0, errors, warnings, overlapMatches: overlap.overlapMatches };
+}
+
 function matchesOnlyFilter(label, onlyFiles = []) {
   if (!onlyFiles.length) return true;
   const base = path.basename(label);
@@ -476,10 +1172,40 @@ export function auditAllClinicalEvidence({
     }
   }
 
+  const labIntervalCodes = new Set();
+  const liDir = path.join(root, 'protocols', 'lab-intervals');
+  if (fs.existsSync(liDir)) {
+    for (const file of fs.readdirSync(liDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))) {
+      try {
+        const liDoc = JSON.parse(fs.readFileSync(path.join(liDir, file), 'utf8'));
+        for (const entry of liDoc.intervals ?? []) {
+          if (entry?.analyteCode) labIntervalCodes.add(entry.analyteCode);
+        }
+      } catch { /* reported by validate-protocols */ }
+    }
+  }
+
+  const guidelineIds = new Set();
+  const guideDir = path.join(root, 'protocols', 'guidelines');
+  if (fs.existsSync(guideDir)) {
+    for (const file of fs.readdirSync(guideDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))) {
+      try {
+        guidelineIds.add(JSON.parse(fs.readFileSync(path.join(guideDir, file), 'utf8')).id);
+      } catch { /* reported by validate-protocols */ }
+    }
+  }
+
+  const sourceRegistryMap = loadSourceRegistryMap(root);
+
   const corpusDocs = loadCorpusDocs(corpusDirs, shingleSize);
   const results = [];
   const seenItemIds = new Map();
   const seenDrugIds = new Map();
+  const seenInteractionIds = new Map();
+  const seenLactPregIds = new Map();
+  const seenPedDoseIds = new Map();
+  const seenRenalHepIds = new Map();
+  const seenLabReqIds = new Map();
   const seenTravelIds = new Map();
   const seenTravelIso2 = new Map();
   const seenPiqVaccineIds = new Map();
@@ -631,6 +1357,258 @@ export function auditAllClinicalEvidence({
         }
       }
       results.push(res);
+    }
+  }
+
+  const diDir = path.join(root, 'protocols', 'drug-interactions');
+  if (fs.existsSync(diDir)) {
+    for (const file of fs.readdirSync(diDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
+      const label = `protocols/drug-interactions/${file}`;
+      if (!matchesOnlyFilter(label, onlyFiles)) continue;
+      let doc;
+      try {
+        doc = JSON.parse(fs.readFileSync(path.join(diDir, file), 'utf8'));
+      } catch (err) {
+        results.push({ file: label, kind: 'drug-interactions', ok: false, errors: [err.message], warnings: [], overlapMatches: 0 });
+        continue;
+      }
+      const res = auditDrugInteractionDoc(doc, {
+        fileLabel: label,
+        corpusShingles: corpusDocs,
+        maxOverlapShingles,
+        shingleSize,
+        protocolIds,
+        labIntervalCodes,
+        sourceRegistryMap,
+        verifyQuotes,
+        requireQuotes,
+      });
+      for (const pair of doc.interactions ?? []) {
+        if (pair?.id) {
+          if (seenInteractionIds.has(pair.id)) {
+            res.ok = false;
+            res.errors.push(`cross-catalog duplicate interaction id "${pair.id}" (already in ${seenInteractionIds.get(pair.id)})`);
+          } else {
+            seenInteractionIds.set(pair.id, label);
+          }
+        }
+      }
+      results.push(res);
+    }
+  }
+
+  const lrDir = path.join(root, 'protocols', 'lab-requisitions');
+  if (fs.existsSync(lrDir)) {
+    for (const file of fs.readdirSync(lrDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
+      const label = `protocols/lab-requisitions/${file}`;
+      if (!matchesOnlyFilter(label, onlyFiles)) continue;
+      let doc;
+      try {
+        doc = JSON.parse(fs.readFileSync(path.join(lrDir, file), 'utf8'));
+      } catch (err) {
+        results.push({ file: label, kind: 'lab-requisitions', ok: false, errors: [err.message], warnings: [], overlapMatches: 0 });
+        continue;
+      }
+      const res = auditLabRequisitionDoc(doc, {
+        fileLabel: label,
+        corpusShingles: corpusDocs,
+        maxOverlapShingles,
+        shingleSize,
+        protocolIds,
+        labIntervalCodes,
+      });
+      for (const item of [...(doc.tests ?? []), ...(doc.followUpPanels ?? [])]) {
+        if (item?.id) {
+          if (seenLabReqIds.has(item.id)) {
+            res.ok = false;
+            res.errors.push(`cross-catalog duplicate lab requisition id "${item.id}" (already in ${seenLabReqIds.get(item.id)})`);
+          } else {
+            seenLabReqIds.set(item.id, label);
+          }
+        }
+      }
+      results.push(res);
+    }
+  }
+
+  const lpDir = path.join(root, 'protocols', 'lactation-pregnancy');
+  if (fs.existsSync(lpDir)) {
+    for (const file of fs.readdirSync(lpDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
+      const label = `protocols/lactation-pregnancy/${file}`;
+      if (!matchesOnlyFilter(label, onlyFiles)) continue;
+      let doc;
+      try {
+        doc = JSON.parse(fs.readFileSync(path.join(lpDir, file), 'utf8'));
+      } catch (err) {
+        results.push({ file: label, kind: 'lactation-pregnancy', ok: false, errors: [err.message], warnings: [], overlapMatches: 0 });
+        continue;
+      }
+      const res = auditLactationPregnancyDoc(doc, {
+        fileLabel: label,
+        corpusShingles: corpusDocs,
+        maxOverlapShingles,
+        shingleSize,
+        protocolIds,
+        labIntervalCodes,
+        billingActIds,
+        sourceRegistryMap,
+        verifyQuotes,
+        requireQuotes,
+      });
+      for (const p of doc.profiles ?? []) {
+        if (p?.id) {
+          if (seenLactPregIds.has(p.id)) {
+            res.ok = false;
+            res.errors.push(`cross-catalog duplicate lactation-pregnancy id "${p.id}" (already in ${seenLactPregIds.get(p.id)})`);
+          } else {
+            seenLactPregIds.set(p.id, label);
+          }
+        }
+      }
+      results.push(res);
+    }
+  }
+
+  const pdDir = path.join(root, 'protocols', 'pediatric-dosing');
+  if (fs.existsSync(pdDir)) {
+    for (const file of fs.readdirSync(pdDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
+      const label = `protocols/pediatric-dosing/${file}`;
+      if (!matchesOnlyFilter(label, onlyFiles)) continue;
+      let doc;
+      try {
+        doc = JSON.parse(fs.readFileSync(path.join(pdDir, file), 'utf8'));
+      } catch (err) {
+        results.push({ file: label, kind: 'pediatric-dosing', ok: false, errors: [err.message], warnings: [], overlapMatches: 0 });
+        continue;
+      }
+      const res = auditPediatricDosingDoc(doc, {
+        fileLabel: label,
+        corpusShingles: corpusDocs,
+        maxOverlapShingles,
+        shingleSize,
+        protocolIds,
+        labIntervalCodes,
+        billingActIds,
+        sourceRegistryMap,
+        verifyQuotes,
+        requireQuotes,
+      });
+      for (const r of doc.rules ?? []) {
+        if (r?.id) {
+          if (seenPedDoseIds.has(r.id)) {
+            res.ok = false;
+            res.errors.push(`cross-catalog duplicate pediatric-dosing id "${r.id}" (already in ${seenPedDoseIds.get(r.id)})`);
+          } else {
+            seenPedDoseIds.set(r.id, label);
+          }
+        }
+      }
+      results.push(res);
+    }
+  }
+
+  const rhDir = path.join(root, 'protocols', 'renal-hepatic-dosing');
+  if (fs.existsSync(rhDir)) {
+    for (const file of fs.readdirSync(rhDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
+      const label = `protocols/renal-hepatic-dosing/${file}`;
+      if (!matchesOnlyFilter(label, onlyFiles)) continue;
+      let doc;
+      try {
+        doc = JSON.parse(fs.readFileSync(path.join(rhDir, file), 'utf8'));
+      } catch (err) {
+        results.push({ file: label, kind: 'renal-hepatic-dosing', ok: false, errors: [err.message], warnings: [], overlapMatches: 0 });
+        continue;
+      }
+      const res = auditRenalHepaticDosingDoc(doc, {
+        fileLabel: label,
+        corpusShingles: corpusDocs,
+        maxOverlapShingles,
+        shingleSize,
+        protocolIds,
+        labIntervalCodes,
+        billingActIds,
+        sourceRegistryMap,
+        verifyQuotes,
+        requireQuotes,
+      });
+      for (const item of [...(doc.rules ?? []), ...(doc.sickDayRules ?? [])]) {
+        if (item?.id) {
+          if (seenRenalHepIds.has(item.id)) {
+            res.ok = false;
+            res.errors.push(`cross-catalog duplicate renal-hepatic-dosing id "${item.id}" (already in ${seenRenalHepIds.get(item.id)})`);
+          } else {
+            seenRenalHepIds.set(item.id, label);
+          }
+        }
+      }
+      results.push(res);
+    }
+  }
+
+  const cmDir = path.join(root, 'protocols', 'counter-matrices');
+  const seenCounterMatrixIds = new Map();
+  if (fs.existsSync(cmDir)) {
+    for (const file of fs.readdirSync(cmDir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
+      const label = `protocols/counter-matrices/${file}`;
+      if (!matchesOnlyFilter(label, onlyFiles)) continue;
+      let doc;
+      try {
+        doc = JSON.parse(fs.readFileSync(path.join(cmDir, file), 'utf8'));
+      } catch (err) {
+        results.push({ file: label, kind: 'counter-matrices', ok: false, errors: [err.message], warnings: [], overlapMatches: 0 });
+        continue;
+      }
+      const res = auditCounterMatrixDoc(doc, {
+        fileLabel: label,
+        corpusShingles: corpusDocs,
+        maxOverlapShingles,
+        shingleSize,
+        protocolIds,
+        guidelineIds,
+        labIntervalCodes,
+        billingActIds,
+        sourceRegistryMap,
+        verifyQuotes,
+        requireQuotes,
+      });
+      if (doc?.id) {
+        if (seenCounterMatrixIds.has(doc.id)) {
+          res.ok = false;
+          res.errors.push(`cross-catalog duplicate counter-matrix id "${doc.id}"`);
+        } else {
+          seenCounterMatrixIds.set(doc.id, label);
+        }
+      }
+      results.push(res);
+    }
+  }
+
+  if (onlyFiles.length > 0) {
+    for (const [subDir, kind, auditorFn] of [
+      ['guidelines', 'guideline', auditGuidelineDoc],
+      ['conditions', 'condition-protocol', auditConditionProtocolDoc],
+      ['lab-intervals', 'lab-intervals', auditLabIntervalDoc],
+    ]) {
+      const dir = path.join(root, 'protocols', subDir);
+      if (!fs.existsSync(dir)) continue;
+      for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('.template.json')).sort()) {
+        const label = `protocols/${subDir}/${file}`;
+        if (!matchesOnlyFilter(label, onlyFiles)) continue;
+        let doc;
+        try {
+          doc = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+        } catch (err) {
+          results.push({ file: label, kind, ok: false, errors: [err.message], warnings: [], overlapMatches: 0 });
+          continue;
+        }
+        results.push(auditorFn(doc, {
+          fileLabel: label,
+          corpusShingles: corpusDocs,
+          maxOverlapShingles,
+          shingleSize,
+          protocolIds,
+        }));
+      }
     }
   }
 

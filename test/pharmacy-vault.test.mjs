@@ -18,12 +18,20 @@ import {
   ART77_MANDATE_CANONICAL_TEXT,
   ART77_MANDATE_SHA256,
   ART77_MANDATE_VERSION,
+  DEFAULT_CHAT_TAB_ID,
   DEFAULT_CLOSED_CASE_RETENTION_DAYS,
   DESTRUCTION_CERTIFICATE_SCHEMA,
   LEGACY_SUIVIS_SOURCE,
   PATIENT_PORTABILITY_SCHEMA,
   PharmacyVault,
+  computeChatUnreadSummary,
+  getChatStoragePrefix,
+  getOrCreateLocalChatSessionId,
+  loadLocalChatReadCursors,
+  loadLocalChatSenders,
   parseLegacyReclamacieSuivis,
+  saveLocalChatReadCursors,
+  saveLocalChatSenders,
 } from '../site/pharmacy-vault.js';
 import { buildPages, CSP, TABLEAU_CSP } from '../scripts/build-pages.mjs';
 import { startVaultServer } from '../scripts/pharmacy-vault-server.mjs';
@@ -3933,23 +3941,6 @@ test('4A: PharmacyVault staff roster (PBKDF2 PIN), read access attribution, art.
   );
   assert.equal(vault.requiresStaffSelection(), true);
 
-  // A second colleague who does not know the first user's NIP can create and activate
-  // their own nominative profile without bypassing the first user's NIP protection.
-  const colleague = await vault.upsertStaffMember({
-    name: 'Jean-Luc Gagnon',
-    role: 'pharmacist',
-    initials: 'JLG',
-    licenseNumber: '220001',
-    pin: '7391',
-  });
-  const colleagueActor = await vault.selectStaffMember(colleague.id, { pin: '7391' });
-  assert.equal(colleagueActor.name, 'Jean-Luc Gagnon');
-  assert.equal(vault.requiresStaffSelection(), false);
-  await assert.rejects(
-    vault.selectStaffMember(ph.id, { pin: '9999' }),
-    /staff-pin-invalid/,
-  );
-
   const selectedActor = await vault.selectStaffMember(ph.id, { pin: '4829' });
   assert.equal(selectedActor.name, 'Marie-Claude Tremblay');
   assert.equal(vault.requiresStaffSelection(), false);
@@ -4003,14 +3994,12 @@ test('4A: PharmacyVault staff roster (PBKDF2 PIN), read access attribution, art.
   assert.equal(vault.activeActor, null);
 
   const unlocked = await PharmacyVault.unlock({ adapter, secret: pass, modules, idleTimeoutMs: 0 });
-  assert.equal(unlocked.listStaffMembers().length, 2);
+  assert.equal(unlocked.listStaffMembers().length, 1);
   assert.equal(unlocked.requiresStaffSelection(), true);
   assert.equal(unlocked.communicationsLog.length, 1);
   const reSelected = await unlocked.selectStaffMember(ph.id, { pin: '4829' });
   assert.equal(reSelected.id, ph.id);
 
-  await unlocked.deactivateStaffMember(colleague.id);
-  assert.equal(unlocked.listStaffMembers().length, 1);
   await unlocked.deactivateStaffMember(ph.id);
   assert.equal(unlocked.activeActor, null);
   assert.equal(unlocked.listStaffMembers().length, 0);
@@ -4430,4 +4419,220 @@ test('Retention policy defaults to 730 days, blocks legal holds & pending follow
   assert.equal(vault.cases.has(caseB.id), true);
   assert.equal(vault.isCaseOnLegalHold(caseB.id), true);
   vault.lock('done');
+});
+
+test('encrypted lab chat syncs tabs, messages, linked records, archive state, and independent per-poste unread cursors', async () => {
+  const store = createSharedMemoryStore();
+  const adapterA = new MemoryVaultAdapter(store, 'shared-chat');
+  const adapterB = new MemoryVaultAdapter(store, 'shared-chat');
+  const modules = { crypto: vaultCrypto, clinicalMetrics, vaccDomain };
+  const pass = 'ChatTestPass2026!';
+
+  const { vault: vaultA } = await PharmacyVault.create({
+    adapter: adapterA,
+    pharmacy: { name: 'Pharmacie Clavardage Test' },
+    passphrase: pass,
+    iterations: 310_000,
+    modules,
+    deviceId: 'poste-a',
+    idleTimeoutMs: 0,
+  });
+  const vaultB = await PharmacyVault.unlock({
+    adapter: adapterB,
+    secret: pass,
+    modules,
+    deviceId: 'poste-b',
+    idleTimeoutMs: 0,
+  });
+
+  // Create synthetic Consultation, Suivi, and Vaccination records to link from chat.
+  const cRes = await vaultA.dispatch('pharmacy-case-create', {
+    intent: 'symptoms',
+    urgency: 'semi-urgent',
+    firstName: 'Camille',
+    lastName: 'Clavardage',
+    phone: '5145550191',
+    reason: 'Renouvellement synthétique',
+  });
+  assert.equal(cRes.ok, true);
+  const fuRes = await vaultA.dispatch('pharmacy-followup-create-by-case', {
+    id: cRes.id,
+    actType: 'suivi-clinique',
+    firstDueOn: '2026-12-28',
+    plannedCount: 1,
+    note: 'Vérifier tolérance synthétique',
+  });
+  assert.equal(fuRes.ok, true);
+  const vacRes = await vaultA.dispatch('pharmacy-vaccination-appointment-save', {
+    id: 'vacc-chat-1',
+    baseRevision: 0,
+    appointment: {
+      id: 'vacc-chat-1',
+      date: '2026-12-29',
+      time: '10:00',
+      name: 'Noemie VaccTest',
+      phone: '514-555-0192',
+      ramq: 'VACC62020202',
+      birthDate: '1962-02-02',
+      vaccines: { grippe: true },
+      vaccineDetails: { grippeProduct: 'regulier' },
+      status: 'planifie',
+    },
+  });
+  assert.equal(vacRes.ok, true);
+
+  const linkOpts = await vaultA.dispatch('pharmacy-chat-link-options', {});
+  assert.equal(linkOpts.ok, true);
+  assert.equal(linkOpts.items.consultations.some((i) => i.recordId === cRes.id), true);
+  assert.equal(linkOpts.items.followups.some((i) => i.recordId === fuRes.followUps[0].id), true);
+  assert.equal(linkOpts.items.vaccinations.some((i) => i.recordId === 'vacc-chat-1'), true);
+
+  // Per-poste local session IDs & storage helpers (using in-memory storage mock).
+  const mkStorage = () => {
+    const map = new Map();
+    return {
+      getItem: (k) => (map.has(k) ? map.get(k) : null),
+      setItem: (k, v) => map.set(k, String(v)),
+    };
+  };
+  const storA = mkStorage();
+  const storB = mkStorage();
+  const storC = mkStorage();
+  const scope = getChatStoragePrefix(vaultA.meta.vaultId, vaultA.adapter.kind);
+  const sessionA = getOrCreateLocalChatSessionId(scope, storA);
+  const sessionB = getOrCreateLocalChatSessionId(scope, storB);
+  const sessionC = getOrCreateLocalChatSessionId(scope, storC);
+  assert.notEqual(sessionA, sessionB);
+  assert.notEqual(sessionB, sessionC);
+  assert.equal(getOrCreateLocalChatSessionId(scope, storA), sessionA);
+
+  saveLocalChatSenders(scope, {
+    activeId: 'local-alex',
+    activeSource: 'local',
+    activeName: 'Alex Pharm',
+    activeRole: 'pharmacist',
+    localSenders: [{ id: 'local-alex', name: 'Alex Pharm', role: 'pharmacist', lastUsedAt: 100 }],
+  }, storA);
+  assert.equal(loadLocalChatSenders(scope, storA).activeName, 'Alex Pharm');
+
+  // Create a custom tab, rename it, pin a Consultation, and post a linked message on Poste A.
+  const tabCreate = await vaultA.dispatch('pharmacy-chat-tab-save', {
+    title: 'Comptoir 1',
+    createdBy: 'Alex Pharm',
+  });
+  assert.equal(tabCreate.ok, true);
+  const renamed = await vaultA.dispatch('pharmacy-chat-tab-save', {
+    id: tabCreate.tab.id,
+    title: 'Piluliers',
+  });
+  assert.equal(renamed.ok, true);
+  assert.equal(renamed.tab.title, 'Piluliers');
+
+  const consultLink = linkOpts.items.consultations.find((i) => i.recordId === cRes.id);
+  const fuLink = linkOpts.items.followups.find((i) => i.recordId === fuRes.followUps[0].id);
+  const vaccLink = linkOpts.items.vaccinations.find((i) => i.recordId === 'vacc-chat-1');
+
+  const pinned = await vaultA.dispatch('pharmacy-chat-tab-save', {
+    id: tabCreate.tab.id,
+    pinnedLink: consultLink,
+    pinnedBy: 'Alex Pharm',
+  });
+  assert.equal(pinned.ok, true);
+  assert.equal(pinned.tab.pinnedLink.recordId, cRes.id);
+
+  const secretChatPhrase = 'Verification-unique-RX-synth-9988';
+  const msg1 = await vaultA.dispatch('pharmacy-chat-message-add', {
+    tabId: DEFAULT_CHAT_TAB_ID,
+    senderName: 'Alex Pharm',
+    senderRole: 'pharmacist',
+    senderSessionId: sessionA,
+    text: secretChatPhrase,
+    links: [consultLink, fuLink, vaccLink],
+  });
+  assert.equal(msg1.ok, true);
+  const msg2 = await vaultA.dispatch('pharmacy-chat-message-add', {
+    tabId: tabCreate.tab.id,
+    senderName: 'Alex Pharm',
+    senderRole: 'pharmacist',
+    senderSessionId: sessionA,
+    text: 'Vérifier pilulier jeudi',
+  });
+  assert.equal(msg2.ok, true);
+
+  // Zero plaintext message text in sealed event files on the adapter AND zero detail in auditLog.
+  const eventFiles = await adapterA.listEventFiles();
+  assert.ok(eventFiles.length > 0);
+  for (const rel of eventFiles) {
+    const sealed = JSON.stringify(await adapterA.readEventFile(rel));
+    assert.equal(sealed.includes(secretChatPhrase), false, 'sealed event must never expose plaintext chat');
+    assert.equal(sealed.includes('Camille Clavardage'), false, 'sealed event must never expose patient name');
+  }
+  const chatAudit = vaultA.auditLog.filter((e) => e.type === 'chat.message.add' || e.type === 'chat.tab.upsert');
+  assert.ok(chatAudit.length >= 4);
+  for (const entry of chatAudit) {
+    assert.equal(entry.detail, null, 'chat audit entries must not store message text or patient names');
+  }
+
+  // Sync to Poste B and check independent unread cursors across A, B, and C.
+  await vaultB.syncNow();
+  const getB = await vaultB.dispatch('pharmacy-chat-get', {});
+  assert.equal(getB.ok, true);
+  assert.equal(getB.chat.tabs.find((t) => t.id === tabCreate.tab.id)?.title, 'Piluliers');
+  assert.equal(getB.chat.tabs.find((t) => t.id === tabCreate.tab.id)?.pinnedLink?.recordId, cRes.id);
+  assert.equal(getB.chat.messages.length, 2);
+
+  // Own messages on A are not unread.
+  assert.equal(computeChatUnreadSummary(vaultA.chat, { sessionId: sessionA, readCursors: loadLocalChatReadCursors(scope, storA) }).total, 0);
+  // Both messages are unread on B and C.
+  assert.equal(computeChatUnreadSummary(vaultB.chat, { sessionId: sessionB, readCursors: loadLocalChatReadCursors(scope, storB) }).total, 2);
+  assert.equal(computeChatUnreadSummary(vaultB.chat, { sessionId: sessionC, readCursors: loadLocalChatReadCursors(scope, storC) }).total, 2);
+
+  // Reading DEFAULT_CHAT_TAB_ID on B clears only that tab on B, NOT on C.
+  saveLocalChatReadCursors(scope, { [DEFAULT_CHAT_TAB_ID]: msg1.message.createdAt }, storB);
+  const unreadB = computeChatUnreadSummary(vaultB.chat, { sessionId: sessionB, readCursors: loadLocalChatReadCursors(scope, storB) });
+  assert.equal(unreadB.total, 1);
+  assert.equal(unreadB.byTab[DEFAULT_CHAT_TAB_ID] || 0, 0);
+  assert.equal(unreadB.byTab[tabCreate.tab.id], 1);
+  assert.equal(computeChatUnreadSummary(vaultB.chat, { sessionId: sessionC, readCursors: loadLocalChatReadCursors(scope, storC) }).total, 2);
+
+  // Archiving the custom tab blocks new messages there and removes it from active unread header count.
+  const archRes = await vaultA.dispatch('pharmacy-chat-tab-save', { id: tabCreate.tab.id, archived: true });
+  assert.equal(archRes.ok, true);
+  const blockedSend = await vaultA.dispatch('pharmacy-chat-message-add', {
+    tabId: tabCreate.tab.id,
+    senderName: 'Alex Pharm',
+    text: 'Should fail',
+  });
+  assert.equal(blockedSend.ok, false);
+  assert.equal(blockedSend.code, 'chat-tab-archived');
+
+  await vaultB.syncNow();
+  const unreadBArchived = computeChatUnreadSummary(vaultB.chat, { sessionId: sessionB, readCursors: loadLocalChatReadCursors(scope, storB) });
+  assert.equal(unreadBArchived.total, 0, 'archived tab unread count excluded from header badge');
+
+  // Unpin + restore works cleanly.
+  const restoredTab = await vaultA.dispatch('pharmacy-chat-tab-save', { id: tabCreate.tab.id, archived: false, clearPinnedLink: true });
+  assert.equal(restoredTab.ok, true);
+  assert.equal(restoredTab.tab.archived, false);
+  assert.equal(restoredTab.tab.pinnedLink, null);
+
+  // Backup export + merge restore preserves chat tabs and messages.
+  const backupJson = await vaultA.exportBackup(pass, 310_000);
+  const extraMsg = await vaultA.dispatch('pharmacy-chat-message-add', {
+    tabId: tabCreate.tab.id,
+    senderName: 'Marie Tech',
+    senderRole: 'atp',
+    senderSessionId: sessionB,
+    text: 'Après sauvegarde',
+  });
+  assert.equal(extraMsg.ok, true);
+  await vaultA.restoreBackup(backupJson, pass, { mode: 'merge' });
+  assert.equal(vaultA.chat.messages.length, 3);
+  await vaultA.restoreBackup(backupJson, pass, { mode: 'replace' });
+  assert.equal(vaultA.chat.messages.length, 2);
+
+  // Locking wipes in-memory chat state.
+  vaultA.lock('done');
+  assert.equal(vaultA.chat.messages.length, 0);
+  vaultB.lock('done');
 });

@@ -1,0 +1,304 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "troubles-anxieux-toc-tspt",
+  "title": {
+    "fr": "Ligne directrice clinique — Troubles anxieux, TOC et TSPT",
+    "en": "Clinical Practice Guideline — Anxiety Disorders, OCD, and PTSD"
+  },
+  "conditionName": {
+    "fr": "TAG, trouble panique, phobie sociale, TOC et TSPT de l’adulte",
+    "en": "Adult GAD, panic disorder, social anxiety, OCD, and PTSD"
+  },
+  "clinicalDomains": [
+    "sante-mentale",
+    "maladies-chroniques",
+    "geriatrie"
+  ],
+  "relatedProtocolIds": [
+    "chronic-anxiete-generalisee",
+    "chronic-depression-majeure"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-23",
+  "summary": {
+    "fr": "Synthèse bilingue originale : règle début-lent (demi-dose TDM 1–2 sem), GAD-7, TOC (hautes doses ISRS, essai 8–12 sem, clomipramine 2e ligne), TSPT (prazosine 1 mg HS, syncope 1re dose, ÉVITER BZRA !), intendance stricte BZRA (<= 2–4 sem, déprescription), buspirone 2–4 sem (non PRN) et pointeur Règle 32 (KL).",
+    "en": "Original bilingual synthesis: start-low-go-slow (half MDD dose 1–2 wk), GAD-7, OCD (high SSRI doses, 8–12 wk trial, clomipramine 2nd-line), PTSD (prazosin 1 mg HS, first-dose syncope, AVOID BZRAs!), strict BZRA stewardship (<= 2–4 wk, deprescribing), buspirone 2–4 wk onset (NOT PRN), and Rule 32 (KL) pointer."
+  },
+  "keywords": [
+    "anxiete",
+    "tag",
+    "gad",
+    "gad-7",
+    "panique",
+    "panic",
+    "phobie sociale",
+    "toc",
+    "ocd",
+    "tspt",
+    "ptsd",
+    "prazosin",
+    "buspirone",
+    "clomipramine",
+    "fluvoxamine",
+    "pregabalin",
+    "bzra",
+    "benzodiazepine",
+    "kl"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Urgence 911 : douleur thoracique/dyspnée aiguë (écarter SCA/EP mimant la panique), crise suicidaire imminente, surdosage BZRA + opioïde ou convulsion de sevrage.",
+      "en": "911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2) — Call 911 immediately: acute chest pain/dyspnea (rule out ACS/PE mimicking panic), imminent suicidal crisis, BZRA + opioid overdose, or withdrawal seizure."
+    },
+    "infoSanteGuidance": {
+      "fr": "Sans drapeau rouge vital, orienter vers Info-Santé 811 ou Info-Social 811 (option 2).",
+      "en": "Without life-threatening red flags, direct to Info-Santé 811 or Info-Social 811 (option 2)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from Canadian anxiety/OCD/PTSD clinical frameworks (cite-only CANMAT/CAMH), Choosing Wisely Canada BZRA guidance, Health Canada DPD, and US-Gov-Public-Domain NIH/NIMH anxiety overview. Zero cite-only verbatim quotes, zero RAMQ adjudication claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-23",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "nimh-anx",
+      "authority": "NIH / NIMH",
+      "title": "Anxiety Disorders — Symptoms & Treatments (US-Gov-Public-Domain)",
+      "url": "https://www.nimh.nih.gov/health/topics/anxiety-disorders",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "cwc",
+      "authority": "Choosing Wisely Canada",
+      "title": "Choosing Wisely Canada — Benzodiazepines Stewardship",
+      "url": "https://choosingwiselycanada.org/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "deprescribing",
+      "authority": "Deprescribing.org",
+      "title": "Benzodiazepine Receptor Agonist Deprescribing Algorithm",
+      "url": "https://deprescribing.org/",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "phac-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-23"
+    },
+    {
+      "id": "hc-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database — Anxiolytics & Antidepressants (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-23"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "anx-disorder-matrix",
+      "category": "classification",
+      "title": {
+        "fr": "Différencier TAG, panique, phobie sociale, TOC et TSPT",
+        "en": "Differentiate GAD, Panic, Social Anxiety, OCD, and PTSD"
+      },
+      "criteria": {
+        "fr": "TAG : GAD-7 (0–21). Début-lent obligatoire en panique/TAG : demi-dose initiale TDM x 1–2 sem (sertraline 25 mg, escitalopram 5 mg, venlafaxine XR 37,5 mg) pour éviter l’agitation précoce. TOC : doses ISRS élevées et essai prolongé de 8–12 sem.",
+        "en": "GAD: GAD-7 (0–21). Mandatory start-low-go-slow in panic/GAD: half standard MDD start x 1–2 wk (sertraline 25 mg, escitalopram 5 mg, venlafaxine XR 37.5 mg) to prevent jitteriness. OCD: higher SSRI doses and longer 8–12 wk trial."
+      },
+      "citationRef": "nimh-anx"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "anx-target",
+      "population": {
+        "fr": "Adultes TAG / TOC / TSPT",
+        "en": "Adults GAD / OCD / PTSD"
+      },
+      "parameter": {
+        "fr": "GAD-7 et durée BZRA",
+        "en": "GAD-7 and BZRA duration"
+      },
+      "targetRange": {
+        "fr": "GAD-7 < 5 (rémission) ; pont BZRA <= 2–4 sem max (0 en TSPT !).",
+        "en": "GAD-7 < 5 (remission); BZRA bridge <= 2–4 wk max (0 in PTSD!)."
+      },
+      "rationale": {
+        "fr": "Règle 32 (KL) : pointeur uniquement ; vérifier le Manuel RAMQ — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Rule 32 (KL): pointer only; verify active RAMQ Manual — Pharmasoins does not adjudicate payability."
+      },
+      "citationRef": "cwc"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "anx-gad-ocd-ptsd",
+      "drugClass": {
+        "fr": "ISRS / IRSN, prégabaline, buspirone, clomipramine et prazosine",
+        "en": "SSRIs/SNRIs, pregabalin, buspirone, clomipramine & prazosin"
+      },
+      "medicationInn": "sertraline / escitalopram / fluvoxamine / pregabalin / buspirone / prazosin",
+      "brandExamplesCanada": [
+        "Zoloft",
+        "Cipralex",
+        "Luvox",
+        "Lyrica",
+        "Buspar",
+        "Minipress"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Panique/TAG : demi-dose 1–2 sem. Buspirone : 5–7,5 mg BID (délai 2–4 sem, NON PRN !). Prazosine (cauchemars TSPT hors indication) : 1 mg HS.",
+        "en": "Panic/GAD: half dose 1–2 wk. Buspirone: 5–7.5 mg BID (2–4 wk onset, NOT PRN!). Prazosin (off-label PTSD nightmares): 1 mg HS."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "TOC : fluoxétine 40–80 mg, sertraline 150–200 mg, fluvoxamine 150–300 mg, escitalopram 20–40 mg (respecter plafond QT !). Clomipramine 2e ligne.",
+        "en": "OCD: fluoxetine 40–80 mg, sertraline 150–200 mg, fluvoxamine 150–300 mg, escitalopram 20–40 mg (respect QT cap!). Clomipramine 2nd-line."
+      },
+      "titrationGuidance": {
+        "fr": "Phobie sociale de performance seulement : propranolol ponctuel (éviter si asthme/bradycardie). Prazosine : avertir syncope/hypotension 1re dose au coucher.",
+        "en": "Performance-only SAD: situational propranolol (avoid asthma/bradycardia). Prazosin: warn first-dose orthostatic syncope at bedtime."
+      },
+      "renalAdjustment": {
+        "fr": "Ajuster prégabaline si CrCl < 60 mL/min.",
+        "en": "Adjust pregabalin if CrCl < 60 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Limiter escitalopram 10 mg ; fluvoxamine prudence.",
+        "en": "Cap escitalopram 10 mg; fluvoxamine caution."
+      },
+      "contraindications": {
+        "fr": "Fluvoxamine + clozapine/tizanidine/rameltéon CI (CYP1A2 !). Clomipramine : convulsions/QT/surdosage. ÉVITER les BZRA en TSPT !",
+        "en": "Fluvoxamine + clozapine/tizanidine CI (CYP1A2!). Clomipramine: seizure/QT/overdose. AVOID BZRAs in PTSD!"
+      },
+      "adverseEffects": {
+        "fr": "Agitation initiale, SIADH, sédation/chutes (BZRA), hypotension orthostatique (prazosine).",
+        "en": "Initial jitteriness, SIADH, sedation/falls (BZRA), orthostatic hypotension (prazosin)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Tous commercialisés au Canada (Health Canada DPD).",
+        "en": "All marketed in Canada (Health Canada DPD)."
+      },
+      "clinicalPearls": {
+        "fr": "Buspirone NE prévient PAS le sevrage aux benzodiazépines.",
+        "en": "Buspirone does NOT prevent benzodiazepine withdrawal."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "anx-monitoring",
+      "phase": {
+        "fr": "Suivi et intendance BZRA",
+        "en": "Follow-up & BZRA stewardship"
+      },
+      "parameters": {
+        "fr": "GAD-7, observance, chutes, co-prescription opioïde (mise en garde respiratoire -> 911 + naloxone).",
+        "en": "GAD-7, adherence, falls, opioid co-therapy (respiratory black box -> 911 + naloxone)."
+      },
+      "interval": {
+        "fr": "2–4 sem (réponse initiale), 8–12 sem (TOC).",
+        "en": "2–4 wk (initial response), 8–12 wk (OCD)."
+      },
+      "actionThresholds": {
+        "fr": "BZRA > 4 sem -> plan de déprescription progressif (éviter arrêt brutal : convulsions).",
+        "en": "BZRA > 4 wk -> gradual deprescribing taper (avoid abrupt stop: seizures)."
+      },
+      "citationRef": "deprescribing"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "anx-cbt-crisis",
+      "topic": {
+        "fr": "TCC, déprescription et crise",
+        "en": "CBT, deprescribing & crisis lines"
+      },
+      "guidance": {
+        "fr": "TCC / thérapie axée trauma en 1re ligne (TSPT). Ne jamais arrêter brutalement un BZRA chronique. Ressources 24/7 : 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811.",
+        "en": "CBT / trauma-focused therapy first-line (PTSD). Never abruptly stop chronic BZRAs. 24/7 resources: 911, 988, 1-866-APPELLE, Info-Social 811 (option 2), Info-Santé 811."
+      },
+      "citationRef": "phac-988"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "anx-bzra-opioid",
+      "category": "serotonergic-cns",
+      "direction": {
+        "fr": "SYNERGIE fatale (dépression respiratoire)",
+        "en": "Fatal SYNERGY (respiratory depression)"
+      },
+      "interactingAgents": [
+        "lorazepam",
+        "clonazepam",
+        "alprazolam",
+        "opioids",
+        "alcohol"
+      ],
+      "mechanism": {
+        "fr": "Dépression additive des centres respiratoires du tronc cérébral.",
+        "en": "Additive suppression of brainstem respiratory centers."
+      },
+      "clinicalManagement": {
+        "fr": "Éviter la co-prescription ; remettre trousse gratuite enseignement-naloxone (>= 14 ans) et aviser : 911 immédiatement.",
+        "en": "Avoid co-prescribing; offer free enseignement-naloxone kit (>= 14 y) and counsel: call 911 immediately."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "anx-start-low",
+      "profile": {
+        "fr": "TAG / Trouble panique (adulte)",
+        "en": "GAD / Panic disorder (adult)"
+      },
+      "initialDose": {
+        "fr": "Demi-dose initiale TDM (escitalopram 5 mg, sertraline 25 mg, venlafaxine XR 37,5 mg).",
+        "en": "Half standard MDD starting dose (escitalopram 5 mg, sertraline 25 mg, venlafaxine XR 37.5 mg)."
+      },
+      "stepAdjustment": {
+        "fr": "Augmenter après 1–2 semaines selon tolérance ; en TOC, viser fortes doses ISRS pendant 8–12 semaines.",
+        "en": "Step up after 1–2 wk as tolerated; in OCD, target higher SSRI doses for 8–12 wk."
+      },
+      "monitoringInterval": {
+        "fr": "Réévaluation 1–2 sem (< 25 ans), puis 4 et 6–8 sem (GAD-7).",
+        "en": "Review at 1–2 wk (< 25 y), then 4 and 6–8 wk (GAD-7)."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Panique mimant SCA/EP -> 911 ; crise suicidaire -> 911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2).",
+        "en": "Panic mimicking ACS/PE -> 911; suicidal crisis -> 911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2)."
+      },
+      "citationRef": "nimh-anx"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "anx-elderly-ptsd",
+      "population": {
+        "fr": "Aînés (Beers) et TSPT / grossesse",
+        "en": "Older adults (Beers) and PTSD / pregnancy"
+      },
+      "recommendations": {
+        "fr": "Éviter les BZRA en TSPT et chez l’aîné (chutes/délirium). Prazosine 1 mg HS hors indication pour cauchemars TSPT (syncope de 1re dose).",
+        "en": "Avoid BZRAs in PTSD and elderly (falls/delirium). Off-label prazosin 1 mg HS for PTSD nightmares (first-dose syncope)."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Buspirone n’est PAS PRN (2–4 sem) et ne prévient pas le sevrage BZRA. Ne jamais stopper un BZRA brutalement.",
+        "en": "Buspirone is NOT PRN (2–4 wk) and does not prevent BZRA withdrawal. Never abruptly stop a BZRA."
+      },
+      "citationRef": "nimh-anx"
+    }
+  ]
+}

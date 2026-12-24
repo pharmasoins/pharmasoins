@@ -1,0 +1,2763 @@
+{
+  "schemaVersion": "pharmasoins-counter-matrix-v1",
+  "id": "counter-opened-product-bud-stability",
+  "matrixKind": "opened-product-bud",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Matrice au comptoir — DLU après ouverture et stabilité (36 produits adultes, 0 chevauchement vague 2A pédiatrique)",
+    "en": "Counter Matrix — Non-Pediatric Opened-Product BUD & In-Use Stability (36 Adult Retail Items, 0 overlap w/ Wave 2A)"
+  },
+  "description": {
+    "fr": "Répertoire bilingue de 36 produits adultes courants au Québec : 11 insulines (Awiqli 84 j / 12 sem, Tresiba 56 j, Toujeo 42 j, Apidra <= 25 °C, Humulin N 14 j vs 28 j), 6 GLP-1/GIP (Wegovy FlexTouch 56 j vs É.-U. 28 j, Mounjaro KwikPen 30 j vs fiole 21 j), 5 ophtalmiques, 6 inhalateurs et 8 pièges oraux/urgence/contraceptif/topique. Zéro chevauchement avec Wave 2A suspensions pédiatriques.",
+    "en": "Bilingual matrix of 36 everyday adult Quebec retail items: 11 insulins (Awiqli 84 d / 12 wk, Tresiba 56 d, Toujeo 42 d, Apidra <= 25 °C, Humulin N 14 d vs 28 d), 6 GLP-1/GIP pens (Wegovy FlexTouch 56 d vs U.S. 28 d, Mounjaro KwikPen 30 d vs vial 21 d), 5 ophthalmics, 6 inhalers, and 8 oral/emergency/contraceptive/topical traps. Zero overlap with Wave 2A pediatric suspensions."
+  },
+  "disclaimer": {
+    "fr": "Soutien documentaire uniquement — automatically curated; not human verified (non validé par un clinicien humain). Vérifier la monographie canadienne officielle de chaque format/DIN (les durées peuvent différer entre le Canada et les États-Unis). Urgence (hypoglycémie/ACD, anaphylaxie, angine, AVC) : 911; ingestion accidentelle : Centre antipoison du Québec (CAPQ); triage non urgent : Info-Santé 811. Aucune adjudication RAMQ.",
+    "en": "Documentation support only — automatically curated; not human verified. Verify each official Canadian DIN monograph (BUDs can differ between Canada and the U.S.). Emergency (hypoglycemia/DKA, anaphylaxis, angina, stroke): 911; accidental ingestion: Quebec Poison Control (CAPQ); non-urgent triage: Info-Santé 811. Zero RAMQ adjudication."
+  },
+  "effectiveDate": "2026-12-23",
+  "verificationStatus": "community-proposed",
+  "licence": {
+    "name": "Mixed Primary Open Government / Public Domain Attribution (OGL-Canada-2.0, US-Gov-Public-Domain)",
+    "spdxOrTag": "Mixed-Primary-Attribution",
+    "url": null
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Reconstructed clean-room from live Health Canada DPD (Human+Marketed+activeingredient, OGL-Canada-2.0) and openFDA SPLs (US-Gov-Public-Domain). Strictly non-pediatric; zero overlap with Wave 2A quebec-pediatric-dosing-and-bud.json.",
+    "lastReviewedAt": "2026-12-23",
+    "sourceAuthority": "Health Canada DPD (OGL-Canada-2.0), U.S. FDA openFDA SPL (US-Gov-Public-Domain)",
+    "sourceUrls": [
+      "https://health-products.canada.ca/dpd-bdpp/",
+      "https://open.fda.gov/"
+    ]
+  },
+  "rules": [
+    {
+      "id": "lantus-glargine",
+      "category": "insulin",
+      "productName": {
+        "fr": "Lantus (insuline glargine U-100)",
+        "en": "Lantus (insulin glargine U-100)"
+      },
+      "canadianPresentation": {
+        "fr": "SoloStar / cartouche / fiole U-100 (DIN 02294338 / 02251930 / 02245689)",
+        "en": "SoloStar / cartridge / vial U-100 (DIN 02294338 / 02251930 / 02245689)"
+      },
+      "dpdDins": [
+        "02245689",
+        "02251930",
+        "02294338"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "lantus",
+        "glargine"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "28 jours",
+        "en": "28 days"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "Ne PAS réfrigérer le stylo SoloStar entamé; fiole réfrigérée ou TA.",
+        "en": "Do NOT refrigerate opened SoloStar pen; vial may be refrigerated or RT."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "d5e07a0c-7e14-4756-9152-9fea485d654a",
+      "fdaEffectiveTime": "2026-11-23",
+      "sourceQuote": "Do not use LANTUS after the expiration date stamped on the label or 28 days after you first use it.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-lantus-glargine",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02245689 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02245689&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-lantus-glargine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id d5e07a0c-7e14-4756-9152-9fea485d654a",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:d5e07a0c-7e14-4756-9152-9fea485d654a&limit=1",
+          "publishedDate": "2026-11-23",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "basaglar-glargine",
+      "category": "insulin",
+      "productName": {
+        "fr": "Basaglar (insuline glargine U-100)",
+        "en": "Basaglar (insulin glargine U-100)"
+      },
+      "canadianPresentation": {
+        "fr": "KwikPen / cartouche U-100 (DIN 02461528 / 02444844)",
+        "en": "KwikPen / cartridge U-100 (DIN 02461528 / 02444844)"
+      },
+      "dpdDins": [
+        "02444844",
+        "02461528"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "basaglar",
+        "glargine"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "28 jours",
+        "en": "28 days"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Ne PAS réfrigérer le KwikPen/cartouche après la première utilisation.",
+        "en": "Do NOT refrigerate KwikPen/cartridge after first use."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "0ad21db3-2b1c-4ed9-a687-bdd6a74d0aae",
+      "fdaEffectiveTime": "2026-06-16",
+      "sourceQuote": "In-use BASAGLAR prefilled pens must be used within 28 days or be discarded, even if they still contain BASAGLAR.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-basaglar-glargine",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02444844 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02444844&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-basaglar-glargine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 0ad21db3-2b1c-4ed9-a687-bdd6a74d0aae",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:0ad21db3-2b1c-4ed9-a687-bdd6a74d0aae&limit=1",
+          "publishedDate": "2026-06-16",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "toujeo-glargine-u300",
+      "category": "insulin",
+      "productName": {
+        "fr": "Toujeo (insuline glargine U-300)",
+        "en": "Toujeo (insulin glargine U-300)"
+      },
+      "canadianPresentation": {
+        "fr": "SoloStar / DoubleStar U-300 (DIN 02441829 / 02493373)",
+        "en": "SoloStar / DoubleStar U-300 (DIN 02441829 / 02493373)"
+      },
+      "dpdDins": [
+        "02441829",
+        "02493373"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "toujeo",
+        "glargine u-300"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "42 jours (6 semaines)",
+        "en": "42 days (6 weeks)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "NE JAMAIS prélever U-300 avec une seringue U-100 -> surdose 3x (911)! Ne pas réfrigérer après ouverture.",
+        "en": "NEVER withdraw U-300 with a U-100 syringe -> 3x overdose (911)! Do not refrigerate once opened."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "c9561d96-124d-48ca-982f-0aa1575bff36",
+      "fdaEffectiveTime": "2025-05-30",
+      "sourceQuote": "1.5 mL SoloStar single-patient-use prefilled pen Until expiration date 56 days 3 mL Max SoloStar single-patient-use prefilled pen Until expiration date 56 days",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-toujeo-glargine-u300",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02441829 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02441829&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-toujeo-glargine-u300",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id c9561d96-124d-48ca-982f-0aa1575bff36",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:c9561d96-124d-48ca-982f-0aa1575bff36&limit=1",
+          "publishedDate": "2025-05-30",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "tresiba-degludec",
+      "category": "insulin",
+      "productName": {
+        "fr": "Tresiba FlexTouch (insuline dégludec)",
+        "en": "Tresiba FlexTouch (insulin degludec)"
+      },
+      "canadianPresentation": {
+        "fr": "U-100 / U-200 FlexTouch (DIN 02467860 / 02467887)",
+        "en": "U-100 / U-200 FlexTouch (DIN 02467860 / 02467887)"
+      },
+      "dpdDins": [
+        "02467860",
+        "02467887"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "tresiba",
+        "degludec"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "56 jours (8 semaines)",
+        "en": "56 days (8 weeks)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C ou 2–8 °C",
+        "en": "<= 30 °C or 2–8 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "Plus longue DLU basale quotidienne; NE JAMAIS prélever U-200 à la seringue (911)!",
+        "en": "Longest daily basal insulin BUD; NEVER withdraw U-200 with a syringe (911)!"
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "456c5e87-3dfd-46fa-8ac0-c6128d4c97c6",
+      "fdaEffectiveTime": "2022-07-01",
+      "sourceQuote": "Store unused TRESIBA in a refrigerator (36ºF to 46ºF [2ºC to 8ºC]). Do not store in the freezer or directly adjacent to the refrigerator cooling element.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-tresiba-degludec",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02467860 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02467860&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-tresiba-degludec",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 456c5e87-3dfd-46fa-8ac0-c6128d4c97c6",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:456c5e87-3dfd-46fa-8ac0-c6128d4c97c6&limit=1",
+          "publishedDate": "2022-07-01",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "awiqli-icodec",
+      "category": "insulin",
+      "productName": {
+        "fr": "Awiqli FlexTouch (insuline icodec hebdomadaire)",
+        "en": "Awiqli FlexTouch (once-weekly insulin icodec)"
+      },
+      "canadianPresentation": {
+        "fr": "Stylo canadien hebdomadaire (DIN 02546205 / 02546213 / 02546221)",
+        "en": "Canadian once-weekly pen (DIN 02546205 / 02546213 / 02546221)"
+      },
+      "dpdDins": [
+        "02546205",
+        "02546213",
+        "02546221"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "awiqli",
+        "icodec",
+        "weekly insulin"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "84 jours (12 semaines)",
+        "en": "84 days (12 weeks)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C ou 2–8 °C",
+        "en": "<= 30 °C or 2–8 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "DOSE HEBDOMADAIRE SEULEMENT — NE JAMAIS injecter chaque jour -> hypoglycémie catastrophique (911)! Capuchon contre la lumière.",
+        "en": "ONCE-WEEKLY DOSE ONLY — NEVER inject daily -> catastrophic hypoglycemia (911)! Keep cap on for light."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": null,
+      "fdaEffectiveTime": null,
+      "sourceQuote": null,
+      "nullQuoteReason": "Canadian-marketed once-weekly insulin icodec (Awiqli) not U.S. FDA-approved as of retrieval; anchored to live DPD DINs 02546205/02546213/02546221.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-awiqli-icodec",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02546205 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02546205&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        }
+      ]
+    },
+    {
+      "id": "humalog-lispro",
+      "category": "insulin",
+      "productName": {
+        "fr": "Humalog (insuline lispro U-100 / U-200)",
+        "en": "Humalog (insulin lispro U-100 / U-200)"
+      },
+      "canadianPresentation": {
+        "fr": "Fiole / cartouche U-100 (DIN 02229704 / 02229705)",
+        "en": "Vial / cartridge U-100 (DIN 02229704 / 02229705)"
+      },
+      "dpdDins": [
+        "02229704",
+        "02229705"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "humalog",
+        "lispro"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "28 jours",
+        "en": "28 days"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Ne PAS réfrigérer KwikPen/cartouche après ouverture; jamais prélever U-200 à la seringue.",
+        "en": "Do NOT refrigerate KwikPen/cartridge once opened; never withdraw U-200 with a syringe."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "51d3dc11-52b9-4296-a2f4-58c770d4448d",
+      "fdaEffectiveTime": "2024-01-24",
+      "sourceQuote": "Diluted HUMALOG for subcutaneous injection may be stored for 28 days when refrigerated at 41°F (5°C) and for 14 days at room temperature up to 80°F (30°C).",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-humalog-lispro",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02229704 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02229704&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-humalog-lispro",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 51d3dc11-52b9-4296-a2f4-58c770d4448d",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:51d3dc11-52b9-4296-a2f4-58c770d4448d&limit=1",
+          "publishedDate": "2024-01-24",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "novorapid-aspart",
+      "category": "insulin",
+      "productName": {
+        "fr": "NovoRapid (insuline asparte)",
+        "en": "NovoRapid (insulin aspart)"
+      },
+      "canadianPresentation": {
+        "fr": "Fiole / Penfill / FlexTouch (DIN 02244353 / 02245397)",
+        "en": "Vial / Penfill / FlexTouch (DIN 02244353 / 02245397)"
+      },
+      "dpdDins": [
+        "02244353",
+        "02245397"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "novorapid",
+        "aspart"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "28 jours",
+        "en": "28 days"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Ne PAS réfrigérer FlexTouch/Penfill une fois entamé; hiver québécois : protéger du gel!",
+        "en": "Do NOT refrigerate opened FlexTouch/Penfill; protect from Quebec winter freezing!"
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "13891e5a-e57a-46e8-911c-2f680352b52b",
+      "fdaEffectiveTime": "2026-11-24",
+      "sourceQuote": "Follow the NOVOLOG-specific information for in-use time because NOVOLOG-specific information may differ from general pump manual instructions.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-novorapid-aspart",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02244353 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02244353&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-novorapid-aspart",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 13891e5a-e57a-46e8-911c-2f680352b52b",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:13891e5a-e57a-46e8-911c-2f680352b52b&limit=1",
+          "publishedDate": "2026-11-24",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "fiasp-aspart",
+      "category": "insulin",
+      "productName": {
+        "fr": "Fiasp (insuline asparte ultra-rapide)",
+        "en": "Fiasp (ultra-rapid insulin aspart)"
+      },
+      "canadianPresentation": {
+        "fr": "Cartouche / FlexTouch (DIN 02460408 / 02460416)",
+        "en": "Cartridge / FlexTouch (DIN 02460408 / 02460416)"
+      },
+      "dpdDins": [
+        "02460408",
+        "02460416"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "fiasp",
+        "ultra-rapid aspart"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "28 jours",
+        "en": "28 days"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C ou 2–8 °C",
+        "en": "<= 30 °C or 2–8 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "Injecter au début du repas ou jusqu’à 20 min après; jeter si gelée ou trouble.",
+        "en": "Inject at start of meal or up to 20 min after starting; discard if frozen or cloudy."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "834e7efc-393f-4c55-9125-628562a8a5cf",
+      "fdaEffectiveTime": "2023-06-21",
+      "sourceQuote": "Store unopened FIASP vials in the refrigerator at 36 ° F to 46 ° F (2 ° C to 8 ° C) or at room temperature below 86 ° F (30 ° C).",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-fiasp-aspart",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02460408 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02460408&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-fiasp-aspart",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 834e7efc-393f-4c55-9125-628562a8a5cf",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:834e7efc-393f-4c55-9125-628562a8a5cf&limit=1",
+          "publishedDate": "2023-06-21",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "apidra-glulisine",
+      "category": "insulin",
+      "productName": {
+        "fr": "Apidra (insuline glulisine)",
+        "en": "Apidra (insulin glulisine)"
+      },
+      "canadianPresentation": {
+        "fr": "Fiole / SoloStar (DIN 02279460 / 02294346)",
+        "en": "Vial / SoloStar (DIN 02279460 / 02294346)"
+      },
+      "dpdDins": [
+        "02279460",
+        "02294346"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "apidra",
+        "glulisine"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "28 jours",
+        "en": "28 days"
+      },
+      "inUseTempRange": {
+        "fr": "<= 25 °C",
+        "en": "<= 25 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "PLAFOND THERMIQUE PLUS BAS (<= 25 °C vs 30 °C pour autres analogues)! Ne pas réfrigérer SoloStar entamé.",
+        "en": "LOWER TEMP CAP (<= 25 °C vs 30 °C for other analogs)! Do not refrigerate opened SoloStar."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "e7af6a7a-8046-4fb4-9979-4ec4230b23aa",
+      "fdaEffectiveTime": "20251125",
+      "sourceQuote": "Do not expose APIDRA in the pump reservoir to temperatures greater than 98.6°F (37°C).",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-apidra-glulisine",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02279460 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02279460&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-apidra-glulisine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id e7af6a7a-8046-4fb4-9979-4ec4230b23aa",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:e7af6a7a-8046-4fb4-9979-4ec4230b23aa&limit=1",
+          "publishedDate": "2025-11-25",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "humulin-n-novolin-nph",
+      "category": "insulin",
+      "productName": {
+        "fr": "Humulin N / Novolin ge NPH",
+        "en": "Humulin N / Novolin ge NPH"
+      },
+      "canadianPresentation": {
+        "fr": "Fiole DIN 00587737 / KwikPen DIN 02403447 / Novolin ge NPH DIN 02024225",
+        "en": "Vial DIN 00587737 / KwikPen DIN 02403447 / Novolin ge NPH DIN 02024225"
+      },
+      "dpdDins": [
+        "00587737",
+        "02403447",
+        "02024225"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "humulin n",
+        "novolin ge nph",
+        "nph"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "14 jours (Humulin N KwikPen) vs 28 jours (fiole / Novolin ge NPH)",
+        "en": "14 days (Humulin N KwikPen) vs 28 days (vial / Novolin ge NPH)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "PIÈGE 14 j vs 28 j selon le format! Rouler 10–20x doucement (ne jamais secouer).",
+        "en": "CRITICAL 14 d vs 28 d pen-vs-vial trap! Roll gently 10–20x (never shake)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "f6edd793-440b-40c2-96b5-c16133b7a921",
+      "fdaEffectiveTime": "20260617",
+      "sourceQuote": "b When stored at room temperature, HUMULIN N KwikPen can only be used for a total of 14 days including both not in-use (unopened) and in-use (opened) storage time.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-humulin-n-novolin-nph",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00587737 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00587737&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-humulin-n-novolin-nph",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id f6edd793-440b-40c2-96b5-c16133b7a921",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:f6edd793-440b-40c2-96b5-c16133b7a921&limit=1",
+          "publishedDate": "2026-06-17",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "humulin-r-novolin-toronto",
+      "category": "insulin",
+      "productName": {
+        "fr": "Humulin R / Novolin ge Toronto",
+        "en": "Humulin R / Novolin ge Toronto"
+      },
+      "canadianPresentation": {
+        "fr": "Fiole DIN 01959220 / KwikPen DIN 02415089 / Toronto DIN 02024233",
+        "en": "Vial DIN 01959220 / KwikPen DIN 02415089 / Toronto DIN 02024233"
+      },
+      "dpdDins": [
+        "01959220",
+        "02415089",
+        "02024233"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "humulin r",
+        "novolin ge toronto"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "28 jours (Humulin R) / 42 jours (vérifier monographie Toronto)",
+        "en": "28 days (Humulin R) / 42 days (verify Toronto PM)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 25–30 °C",
+        "en": "<= 25–30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "Solution limpide et incolore; jeter immédiatement si trouble, colorée ou gelée.",
+        "en": "Clear colorless solution; discard immediately if cloudy, tinted, or frozen."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "81199e55-ade9-46de-a5a3-c0415acee403",
+      "fdaEffectiveTime": "20231031",
+      "sourceQuote": "Diluted HUMULIN R may be used for 28 days when stored at 41°F (5°C) or for 14 days when stored at 86°F (30°C).",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-humulin-r-novolin-toronto",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 01959220 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=01959220&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-humulin-r-novolin-toronto",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 81199e55-ade9-46de-a5a3-c0415acee403",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:81199e55-ade9-46de-a5a3-c0415acee403&limit=1",
+          "publishedDate": "2023-10-31",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "ozempic-semaglutide",
+      "category": "glp1-gip",
+      "productName": {
+        "fr": "Ozempic (sémaglutide multi-doses)",
+        "en": "Ozempic (semaglutide multi-dose pen)"
+      },
+      "canadianPresentation": {
+        "fr": "Stylo multi-doses (DIN 02471469 / 02540258)",
+        "en": "Multi-dose pen (DIN 02471469 / 02540258)"
+      },
+      "dpdDins": [
+        "02471469",
+        "02540258"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "ozempic",
+        "semaglutide"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "56 jours (8 semaines)",
+        "en": "56 days (8 weeks)"
+      },
+      "inUseTempRange": {
+        "fr": "15–30 °C ou 2–8 °C",
+        "en": "15–30 °C or 2–8 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "Laisser le capuchon et retirer l’aiguille après chaque injection; jeter si gelé.",
+        "en": "Keep cap on and remove needle after each injection; discard if frozen."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "42bdd912-2393-44c4-b7e0-47672ca28991",
+      "fdaEffectiveTime": "2026-07-30",
+      "sourceQuote": "The OZEMPIC pen you are using should be disposed of (thrown away) after 56 days, even if it still has OZEMPIC left in it.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-ozempic-semaglutide",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02471469 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02471469&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-ozempic-semaglutide",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 42bdd912-2393-44c4-b7e0-47672ca28991",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:42bdd912-2393-44c4-b7e0-47672ca28991&limit=1",
+          "publishedDate": "2026-07-30",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "wegovy-flextouch",
+      "category": "glp1-gip",
+      "productName": {
+        "fr": "Wegovy FlexTouch (Canada 4 doses)",
+        "en": "Wegovy FlexTouch (Canadian 4-dose pen)"
+      },
+      "canadianPresentation": {
+        "fr": "FlexTouch 4 doses (DIN 02528509 / 02528517 / 02528525)",
+        "en": "4-dose FlexTouch (DIN 02528509 / 02528517 / 02528525)"
+      },
+      "dpdDins": [
+        "02528509",
+        "02528517",
+        "02528525"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "wegovy",
+        "flextouch"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "56 jours (FlexTouch canadien 4 doses) vs 28 jours (mono-dose É.-U.)",
+        "en": "56 days (Canadian 4-dose FlexTouch) vs 28 days (U.S. single-dose)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C ou 2–8 °C",
+        "en": "<= 30 °C or 2–8 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "ÉCART CANADA vs É.-U. : le stylo canadien FlexTouch est de 4 doses (56 j), pas un stylo unique 28 j! Vérifier la boîte.",
+        "en": "CANADA vs U.S. TRAP: Canadian FlexTouch is a 4-dose pen (56 d), not a U.S. single-dose pen (28 d)! Verify carton."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "f5e548d0-cc79-4c34-a3f5-e20a5b8b6564",
+      "fdaEffectiveTime": "2024-04-23",
+      "sourceQuote": "If needed, before removing the pen cap, WEGOVY can be stored from 46°F to 86°F (8°C to 30°C) in the original carton for up to 28 days.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-wegovy-flextouch",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02528509 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02528509&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-wegovy-flextouch",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id f5e548d0-cc79-4c34-a3f5-e20a5b8b6564",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:f5e548d0-cc79-4c34-a3f5-e20a5b8b6564&limit=1",
+          "publishedDate": "2024-04-23",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "mounjaro-kwikpen-vial",
+      "category": "glp1-gip",
+      "productName": {
+        "fr": "Mounjaro KwikPen vs fiole (Canada)",
+        "en": "Mounjaro KwikPen vs vial (Canada)"
+      },
+      "canadianPresentation": {
+        "fr": "KwikPen 4 doses DIN 02551950 / 02551969; fiole DIN 02541041",
+        "en": "4-dose KwikPen DIN 02551950 / 02551969; vial DIN 02541041"
+      },
+      "dpdDins": [
+        "02551950",
+        "02551969",
+        "02541041"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "mounjaro",
+        "kwikpen",
+        "tirzepatide"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "30 jours (KwikPen ou 4e dose) vs 21 jours TA (fiole)",
+        "en": "30 days (KwikPen or 4th dose) vs 21 days RT (vial)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "ÉCART FORMAT : KwikPen = 30 j (jeter le surplus d’amorçage après la 4e dose); fiole = 21 j TA sans réfrigérer de nouveau.",
+        "en": "FORMAT TRAP: KwikPen = 30 d (discard leftover primer volume after 4th dose); vial = 21 d RT, do NOT re-refrigerate."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
+      "fdaEffectiveTime": "2026-12-08",
+      "sourceQuote": "If needed, each single-dose pen or single-dose vial can be stored unrefrigerated at temperatures not to exceed 30°C (86°F) for up to a total of 21 days.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-mounjaro-kwikpen-vial",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02551950 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02551950&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-mounjaro-kwikpen-vial",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:d2d7da5d-ad07-4228-955f-cf7e355c8cc0&limit=1",
+          "publishedDate": "2026-12-08",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "zepbound-kwikpen",
+      "category": "glp1-gip",
+      "productName": {
+        "fr": "Zepbound KwikPen / fiole",
+        "en": "Zepbound KwikPen / vial"
+      },
+      "canadianPresentation": {
+        "fr": "DIN 02557509 / 02557517 / 02557525",
+        "en": "DIN 02557509 / 02557517 / 02557525"
+      },
+      "dpdDins": [
+        "02557509",
+        "02557517",
+        "02557525"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "zepbound",
+        "tirzepatide"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "30 jours (KwikPen) / 21 jours (fiole <= 30 °C)",
+        "en": "30 days (KwikPen) / 21 days (vial <= 30 °C)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "Protéger de la lumière dans l’étui original; ne jamais congeler.",
+        "en": "Protect from light in original carton; never freeze."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "487cd7e7-434c-4925-99fa-aa80b1cc776b",
+      "fdaEffectiveTime": "2026-12-17",
+      "sourceQuote": "Throw away opened multi-dose vial or single-patient-use KwikPen after a total of 30 days at room temperature, 30 days after first use, or after taking 4 weekly doses, even if there is medicine left in it.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-zepbound-kwikpen",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02557509 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02557509&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-zepbound-kwikpen",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 487cd7e7-434c-4925-99fa-aa80b1cc776b",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:487cd7e7-434c-4925-99fa-aa80b1cc776b&limit=1",
+          "publishedDate": "2026-12-17",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "saxenda-victoza-liraglutide",
+      "category": "glp1-gip",
+      "productName": {
+        "fr": "Saxenda / Victoza (liraglutide)",
+        "en": "Saxenda / Victoza (liraglutide)"
+      },
+      "canadianPresentation": {
+        "fr": "Saxenda DIN 02437899 / Victoza DIN 02351064",
+        "en": "Saxenda DIN 02437899 / Victoza DIN 02351064"
+      },
+      "dpdDins": [
+        "02437899",
+        "02351064"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "saxenda",
+        "victoza",
+        "liraglutide"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "30 jours",
+        "en": "30 days"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C ou 2–8 °C",
+        "en": "<= 30 °C or 2–8 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "Retirer l’aiguille entre les doses quotidiennes; jeter 30 j après première utilisation.",
+        "en": "Remove needle between daily injections; discard 30 d after first use."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
+      "fdaEffectiveTime": "2025-10-14",
+      "sourceQuote": "After first use of the VICTOZA pen, the pen can be stored for 30 days at controlled room temperature 59°F to 86°F (15°C to 30°C) or in a refrigerator 36°F to 46°F (2°C to 8°C).",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-saxenda-victoza-liraglutide",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02437899 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02437899&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-saxenda-victoza-liraglutide",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:5a9ef4ea-c76a-4d34-a604-27c5b505f5a4&limit=1",
+          "publishedDate": "2025-10-14",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "trulicity-dulaglutide",
+      "category": "glp1-gip",
+      "productName": {
+        "fr": "Trulicity (dulaglutide mono-dose)",
+        "en": "Trulicity (dulaglutide single-dose)"
+      },
+      "canadianPresentation": {
+        "fr": "0,75 / 1,5 mg (DIN 02448599 / 02448602)",
+        "en": "0.75 / 1.5 mg (DIN 02448599 / 02448602)"
+      },
+      "dpdDins": [
+        "02448599",
+        "02448602"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "trulicity",
+        "dulaglutide"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (ne jamais congeler)",
+        "en": "2–8 °C (never freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "14 jours cumulatifs à température ambiante (avant injection unique)",
+        "en": "14 days cumulative RT (prior to single weekly injection)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "either",
+      "criticalCounterWarning": {
+        "fr": "Protéger de la lumière; dispositif à usage unique.",
+        "en": "Protect from light; single-use auto-injector."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "463050bd-2b1c-40f5-b3c3-0a04bb433309",
+      "fdaEffectiveTime": "2026-11-17",
+      "sourceQuote": "If needed, each single-dose pen can be kept at room temperature, not to exceed 86°F (30°C) for a total of 14 days.",
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedGuidelineIds": [
+        "diabete-type-2"
+      ],
+      "relatedLabIntervalCodes": [
+        "hba1c",
+        "glycemie"
+      ],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-trulicity-dulaglutide",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02448599 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02448599&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-trulicity-dulaglutide",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 463050bd-2b1c-40f5-b3c3-0a04bb433309",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:463050bd-2b1c-40f5-b3c3-0a04bb433309&limit=1",
+          "publishedDate": "2026-11-17",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "latanoprost-xalatan",
+      "category": "ophthalmic",
+      "productName": {
+        "fr": "Latanoprost (Xalatan)",
+        "en": "Latanoprost (Xalatan)"
+      },
+      "canadianPresentation": {
+        "fr": "Xalatan 0,005 % (DIN 02231493)",
+        "en": "Xalatan 0.005% (DIN 02231493)"
+      },
+      "dpdDins": [
+        "02231493"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "latanoprost",
+        "xalatan"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (non ouvert, à l’abri de la lumière)",
+        "en": "2–8 °C (unopened, protect from light)"
+      },
+      "openedInUseBud": {
+        "fr": "42 jours (6 semaines)",
+        "en": "42 days (6 weeks)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 25 °C",
+        "en": "<= 25 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Une fois ouvert, conserver <= 25 °C (écrire la date d’ouverture sur le flacon!).",
+        "en": "Once opened, store <= 25 °C (write open date on bottle!)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "a98595b3-9f47-48e0-b18d-550a2095f264",
+      "fdaEffectiveTime": "20230515",
+      "sourceQuote": "Store unopened bottle(s) under refrigeration at 2°C to 8°C (36°F to 46°F).",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-latanoprost-xalatan",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02231493 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02231493&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-latanoprost-xalatan",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id a98595b3-9f47-48e0-b18d-550a2095f264",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:a98595b3-9f47-48e0-b18d-550a2095f264&limit=1",
+          "publishedDate": "2023-05-15",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "travoprost-bimatoprost",
+      "category": "ophthalmic",
+      "productName": {
+        "fr": "Travoprost / Bimatoprost",
+        "en": "Travoprost / Bimatoprost"
+      },
+      "canadianPresentation": {
+        "fr": "Travatan Z DIN 02318008 / Lumigan RC DIN 02324997",
+        "en": "Travatan Z DIN 02318008 / Lumigan RC DIN 02324997"
+      },
+      "dpdDins": [
+        "02318008",
+        "02324997"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "travoprost",
+        "travatan z",
+        "bimatoprost",
+        "lumigan"
+      ],
+      "unopenedStorage": {
+        "fr": "2–25 °C",
+        "en": "2–25 °C"
+      },
+      "openedInUseBud": {
+        "fr": "28–30 jours (ou selon notice du flacon)",
+        "en": "28–30 days (or per bottle label)"
+      },
+      "inUseTempRange": {
+        "fr": "15–25 °C",
+        "en": "15–25 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Ne pas toucher l’œil avec l’embout; retirer lentilles souples 15 min; espacer gouttes >= 5 min.",
+        "en": "Do not touch tip to eye/lashes; remove soft contact lenses 15 min; space drops >= 5 min."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "4b5cffb0-74e0-44e4-8e18-f5d56e9db450",
+      "fdaEffectiveTime": "2025-01-31",
+      "sourceQuote": "Storage: Store at 2°C to 25°C (36°F to 77°F).",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-travoprost-bimatoprost",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02318008 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02318008&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-travoprost-bimatoprost",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 4b5cffb0-74e0-44e4-8e18-f5d56e9db450",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:4b5cffb0-74e0-44e4-8e18-f5d56e9db450&limit=1",
+          "publishedDate": "2025-01-31",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "preserved-multidose-eyedrops",
+      "category": "ophthalmic",
+      "productName": {
+        "fr": "Gouttes ophtalmiques multi-doses avec conservateur",
+        "en": "Preserved multi-dose eye drops"
+      },
+      "canadianPresentation": {
+        "fr": "Timoptic DIN 00451207 / Ocuflox DIN 02143291 / Pataday DIN 02362171",
+        "en": "Timoptic DIN 00451207 / Ocuflox DIN 02143291 / Pataday DIN 02362171"
+      },
+      "dpdDins": [
+        "00451207",
+        "02143291",
+        "02362171"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "timoptic",
+        "ocuflox",
+        "pataday",
+        "multi-dose"
+      ],
+      "unopenedStorage": {
+        "fr": "15–25 °C",
+        "en": "15–25 °C"
+      },
+      "openedInUseBud": {
+        "fr": "28–30 jours après ouverture",
+        "en": "28–30 days after opening"
+      },
+      "inUseTempRange": {
+        "fr": "15–25 °C",
+        "en": "15–25 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Écrire la date d’ouverture; jeter à 28–30 j (risque kératite bactérienne; douleur oculaire/perte visuelle : 911).",
+        "en": "Write open date; discard at 28–30 d (bacterial keratitis risk; sudden eye pain/vision loss: 911)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "16323b0e-78ae-40e5-be93-04f698dd672b",
+      "fdaEffectiveTime": "20260806",
+      "sourceQuote": "Since sterility cannot be guaranteed after the individual unit is opened, the remaining contents should be discarded immediately after administration.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-preserved-multidose-eyedrops",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00451207 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00451207&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-preserved-multidose-eyedrops",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 16323b0e-78ae-40e5-be93-04f698dd672b",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:16323b0e-78ae-40e5-be93-04f698dd672b&limit=1",
+          "publishedDate": "2026-08-06",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "pf-single-use-ophthalmic-vials",
+      "category": "ophthalmic",
+      "productName": {
+        "fr": "Fioles ophtalmiques sans conservateur à usage unique",
+        "en": "Preservative-free single-use ophthalmic vials"
+      },
+      "canadianPresentation": {
+        "fr": "Cequa DIN 02512629 / Restasis DIN 02355655 / Xiidra DIN 02471027",
+        "en": "Cequa DIN 02512629 / Restasis DIN 02355655 / Xiidra DIN 02471027"
+      },
+      "dpdDins": [
+        "02512629",
+        "02355655",
+        "02471027"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "cequa",
+        "restasis",
+        "xiidra",
+        "single-use"
+      ],
+      "unopenedStorage": {
+        "fr": "15–25 °C",
+        "en": "15–25 °C"
+      },
+      "openedInUseBud": {
+        "fr": "Usage unique immédiat (jeter le reste)",
+        "en": "Immediate single use (discard remainder)"
+      },
+      "inUseTempRange": {
+        "fr": "15–25 °C",
+        "en": "15–25 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Zéro conservateur -> prolifération bactérienne rapide si recapuchonnée/réutilisée!",
+        "en": "Zero preservative -> rapid bacterial growth if recapped/reused!"
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "48c3d8a3-4289-4b52-9189-58b48596095c",
+      "fdaEffectiveTime": "2026-06-15",
+      "sourceQuote": "Discard the vial immediately after using in both eyes.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-pf-single-use-ophthalmic-vials",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02512629 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02512629&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-pf-single-use-ophthalmic-vials",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 48c3d8a3-4289-4b52-9189-58b48596095c",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:48c3d8a3-4289-4b52-9189-58b48596095c&limit=1",
+          "publishedDate": "2026-06-15",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "pf-multidose-valve-ophthalmic",
+      "category": "ophthalmic",
+      "productName": {
+        "fr": "Flacons sans conservateur à valve (ABAK/COMOD/MultiDose)",
+        "en": "Preservative-free multi-dose valve bottles (ABAK/COMOD/MultiDose)"
+      },
+      "canadianPresentation": {
+        "fr": "Restasis MultiDose DIN 02476835 (et valves ABAK/COMOD)",
+        "en": "Restasis MultiDose DIN 02476835 (and ABAK/COMOD valves)"
+      },
+      "dpdDins": [
+        "02476835"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "restasis multidose",
+        "abak",
+        "comod",
+        "valve"
+      ],
+      "unopenedStorage": {
+        "fr": "15–25 °C",
+        "en": "15–25 °C"
+      },
+      "openedInUseBud": {
+        "fr": "3–6 mois selon la valve exacte (vérifier boîte)",
+        "en": "3–6 months per specific valve label (verify carton)"
+      },
+      "inUseTempRange": {
+        "fr": "15–25 °C",
+        "en": "15–25 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Durée très différente des flacons avec conservateur de 28 j : vérifier le délai inscrit sur la boîte.",
+        "en": "Differs greatly from 28 d preserved drops: verify exact valve discard window on box."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": null,
+      "fdaEffectiveTime": null,
+      "sourceQuote": null,
+      "nullQuoteReason": "Device-specific preservative-free multi-dose valve stability note (ABAK/COMOD/Restasis MultiDose) anchored to live DPD DIN 02476835.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-pf-multidose-valve-ophthalmic",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02476835 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02476835&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        }
+      ]
+    },
+    {
+      "id": "ellipta-inhaler-bud",
+      "category": "inhaler",
+      "productName": {
+        "fr": "Ellipta (Breo / Trelegy / Anoro / Incruse / Arnuity)",
+        "en": "Ellipta (Breo / Trelegy / Anoro / Incruse / Arnuity)"
+      },
+      "canadianPresentation": {
+        "fr": "Barquette scellée (DIN 02408872 / 02474522 / 02418401)",
+        "en": "Sealed foil tray (DIN 02408872 / 02474522 / 02418401)"
+      },
+      "dpdDins": [
+        "02408872",
+        "02474522",
+        "02418401"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "ellipta",
+        "breo",
+        "trelegy",
+        "anoro"
+      ],
+      "unopenedStorage": {
+        "fr": "15–30 °C (barquette scellée)",
+        "en": "15–30 °C (sealed foil tray)"
+      },
+      "openedInUseBud": {
+        "fr": "42 jours (6 semaines) après ouverture de la barquette",
+        "en": "42 days (6 weeks) after opening foil tray"
+      },
+      "inUseTempRange": {
+        "fr": "15–30 °C",
+        "en": "15–30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Écrire la date d’ouverture de l’aluminium! Le sachet dessiccant n’est PAS comestible (CAPQ).",
+        "en": "Write foil-open date on inhaler label! Desiccant packet is NOT edible (CAPQ)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "96428df1-ea05-431a-98d3-1ec2c4b63878",
+      "fdaEffectiveTime": "20241107",
+      "sourceQuote": "Discard BREO ELLIPTA 6 weeks after opening the foil tray or when the counter reads “0” (after all blisters have been used), whichever comes first.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-ellipta-inhaler-bud",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02408872 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02408872&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-ellipta-inhaler-bud",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 96428df1-ea05-431a-98d3-1ec2c4b63878",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:96428df1-ea05-431a-98d3-1ec2c4b63878&limit=1",
+          "publishedDate": "2024-11-07",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "respimat-inhaler-bud",
+      "category": "inhaler",
+      "productName": {
+        "fr": "Respimat (Spiriva / Inspiolto)",
+        "en": "Respimat (Spiriva / Inspiolto)"
+      },
+      "canadianPresentation": {
+        "fr": "DIN 02435381 / 02441888",
+        "en": "DIN 02435381 / 02441888"
+      },
+      "dpdDins": [
+        "02435381",
+        "02441888"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "respimat",
+        "spiriva",
+        "inspiolto"
+      ],
+      "unopenedStorage": {
+        "fr": "15–25 °C (ne pas congeler)",
+        "en": "15–25 °C (do not freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "90 jours (3 mois) après insertion de la cartouche",
+        "en": "90 days (3 months) after cartridge insertion"
+      },
+      "inUseTempRange": {
+        "fr": "15–25 °C",
+        "en": "15–25 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Écrire la date d’insertion; réamorcer (1 spray si > 3 j; 4 sprays si > 21 j inutilisé).",
+        "en": "Write insert date; re-prime (1 spray if > 3 d; 4 sprays if > 21 d unused)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "7b656b14-fcaa-2741-f6f0-e0be48971c02",
+      "fdaEffectiveTime": "20260817",
+      "sourceQuote": "After assembly, the SPIRIVA RESPIMAT inhaler should be discarded at the latest 3 months after first use or when the locking mechanism is engaged, whichever comes first.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-respimat-inhaler-bud",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02435381 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02435381&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-respimat-inhaler-bud",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 7b656b14-fcaa-2741-f6f0-e0be48971c02",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:7b656b14-fcaa-2741-f6f0-e0be48971c02&limit=1",
+          "publishedDate": "2026-08-17",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "diskus-inhaler-bud",
+      "category": "inhaler",
+      "productName": {
+        "fr": "Diskus (Advair / Flovent / Serevent)",
+        "en": "Diskus (Advair / Flovent / Serevent)"
+      },
+      "canadianPresentation": {
+        "fr": "DIN 02240835 / 02237247 / 02231129",
+        "en": "DIN 02240835 / 02237247 / 02231129"
+      },
+      "dpdDins": [
+        "02240835",
+        "02237247",
+        "02231129"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "diskus",
+        "advair",
+        "flovent",
+        "serevent"
+      ],
+      "unopenedStorage": {
+        "fr": "15–30 °C (pochette scellée)",
+        "en": "15–30 °C (sealed foil pouch)"
+      },
+      "openedInUseBud": {
+        "fr": "30–60 jours selon monographie du DIN",
+        "en": "30–60 days per exact DIN monograph"
+      },
+      "inUseTempRange": {
+        "fr": "15–30 °C",
+        "en": "15–30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Ne jamais laver l’embout à l’eau (l’humidité détruit la poudre sèche); rincer bouche après CSI.",
+        "en": "Never wash mouthpiece with water (moisture ruins dry powder); rinse mouth after ICS."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "4eeb5f6a-593f-4a9e-9692-adefa2caf8fc",
+      "fdaEffectiveTime": "2026-03-26",
+      "sourceQuote": "After inhalation, the patient should rinse his/her mouth with water without swallowing to help reduce the risk of oropharyngeal candidiasis.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-diskus-inhaler-bud",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02240835 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02240835&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-diskus-inhaler-bud",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 4eeb5f6a-593f-4a9e-9692-adefa2caf8fc",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:4eeb5f6a-593f-4a9e-9692-adefa2caf8fc&limit=1",
+          "publishedDate": "2026-03-26",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "genuair-inhaler-bud",
+      "category": "inhaler",
+      "productName": {
+        "fr": "Genuair (Tudorza / Duaklir)",
+        "en": "Genuair (Tudorza / Duaklir)"
+      },
+      "canadianPresentation": {
+        "fr": "DIN 02409720 / 02439530",
+        "en": "DIN 02409720 / 02439530"
+      },
+      "dpdDins": [
+        "02409720",
+        "02439530"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "genuair",
+        "tudorza",
+        "duaklir"
+      ],
+      "unopenedStorage": {
+        "fr": "15–30 °C (pochette scellée)",
+        "en": "15–30 °C (sealed foil pouch)"
+      },
+      "openedInUseBud": {
+        "fr": "90 jours (3 mois) après ouverture de la pochette",
+        "en": "90 days (3 months) after opening foil pouch"
+      },
+      "inUseTempRange": {
+        "fr": "15–30 °C",
+        "en": "15–30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Garder fermé et ne pas ouvrir la pochette avant d’être prêt à utiliser.",
+        "en": "Keep cap on; do not open foil pouch until ready to use."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "6f92cceb-a63f-4470-99b6-56179d98f10f",
+      "fdaEffectiveTime": "2022-08-01",
+      "sourceQuote": "The PRESSAIR inhaler should be stored inside the sealed bag and only be opened immediately before use.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-genuair-inhaler-bud",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02409720 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02409720&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-genuair-inhaler-bud",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 6f92cceb-a63f-4470-99b6-56179d98f10f",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:6f92cceb-a63f-4470-99b6-56179d98f10f&limit=1",
+          "publishedDate": "2022-08-01",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "breztri-aerosphere-bud",
+      "category": "inhaler",
+      "productName": {
+        "fr": "Breztri Aerosphere (triple pMDI)",
+        "en": "Breztri Aerosphere (triple pMDI)"
+      },
+      "canadianPresentation": {
+        "fr": "DIN 02518058 (120 bouffées)",
+        "en": "DIN 02518058 (120 puffs)"
+      },
+      "dpdDins": [
+        "02518058"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "breztri",
+        "aerosphere"
+      ],
+      "unopenedStorage": {
+        "fr": "15–30 °C (pochette scellée)",
+        "en": "15–30 °C (sealed foil pouch)"
+      },
+      "openedInUseBud": {
+        "fr": "90 jours (3 mois) après ouverture de la pochette",
+        "en": "90 days (3 months) after opening foil pouch"
+      },
+      "inUseTempRange": {
+        "fr": "15–30 °C",
+        "en": "15–30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Lavage hebdomadaire de l’actionneur à l’eau tiède + séchage toute la nuit obligatoire (évite blocage).",
+        "en": "Weekly warm-water actuator wash & overnight air-dry mandatory to prevent clogging."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "715433dc-cb2b-43ea-b6df-c5b4177adc6c",
+      "fdaEffectiveTime": "2026-04-27",
+      "sourceQuote": "BREZTRI AEROSPHERE should be discarded when the pointer is at zero in the red zone of the dose indicator.",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-breztri-aerosphere-bud",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02518058 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02518058&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-breztri-aerosphere-bud",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 715433dc-cb2b-43ea-b6df-c5b4177adc6c",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:715433dc-cb2b-43ea-b6df-c5b4177adc6c&limit=1",
+          "publishedDate": "2026-04-27",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "breezhaler-handihaler-bud",
+      "category": "inhaler",
+      "productName": {
+        "fr": "Breezhaler / HandiHaler (capsules)",
+        "en": "Breezhaler / HandiHaler (capsules)"
+      },
+      "canadianPresentation": {
+        "fr": "Ultibro DIN 02418282 / Spiriva HandiHaler DIN 02246793",
+        "en": "Ultibro DIN 02418282 / Spiriva HandiHaler DIN 02246793"
+      },
+      "dpdDins": [
+        "02418282",
+        "02246793"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "breezhaler",
+        "handihaler",
+        "ultibro",
+        "spiriva capsule"
+      ],
+      "unopenedStorage": {
+        "fr": "15–25 °C (blister scellé)",
+        "en": "15–25 °C (sealed blister)"
+      },
+      "openedInUseBud": {
+        "fr": "Laisser dans le blister jusqu’à l’inhalation immédiate",
+        "en": "Keep in foil blister until IMMEDIATELY before inhalation"
+      },
+      "inUseTempRange": {
+        "fr": "15–25 °C",
+        "en": "15–25 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "L’humidité détruit la poudre hors du blister (jamais en pilulier); NE JAMAIS AVALER LA CAPSULE!",
+        "en": "Moisture ruins powder outside blister (never pillbox); NEVER SWALLOW CAPSULE!"
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "820839ef-e53d-47e8-a3b9-d911ff92e6a9",
+      "fdaEffectiveTime": "20251110",
+      "sourceQuote": "Storage Store at 20°C to 25°C (68° to 77°F); excursions permitted to 15°C to 30°C (59°F to 86°F) [see USP Controlled Room Temperature].",
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc"
+      ],
+      "relatedGuidelineIds": [
+        "asthme",
+        "mpoc"
+      ],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-breezhaler-handihaler-bud",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02418282 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02418282&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-breezhaler-handihaler-bud",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 820839ef-e53d-47e8-a3b9-d911ff92e6a9",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:820839ef-e53d-47e8-a3b9-d911ff92e6a9&limit=1",
+          "publishedDate": "2025-11-10",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "nitrostat-amber-glass",
+      "category": "oral-emergency-other",
+      "productName": {
+        "fr": "Nitroglycerine SL comprimés (Nitrostat)",
+        "en": "Nitroglycerin SL tablets (Nitrostat)"
+      },
+      "canadianPresentation": {
+        "fr": "Flacon ambré original (DIN 00037613 / 00037621)",
+        "en": "Original amber glass (DIN 00037613 / 00037621)"
+      },
+      "dpdDins": [
+        "00037613",
+        "00037621"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "nitrostat",
+        "nitroglycerin sl"
+      ],
+      "unopenedStorage": {
+        "fr": "15–30 °C (flacon ambré)",
+        "en": "15–30 °C (amber glass)"
+      },
+      "openedInUseBud": {
+        "fr": "6 mois après ouverture (jeter le coton!)",
+        "en": "6 months after opening (remove cotton plug!)"
+      },
+      "inUseTempRange": {
+        "fr": "15–30 °C",
+        "en": "15–30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "NE JAMAIS transférer en pilulier plastique -> perte d’efficacité et échec angineux silencieux (911 si douleur persistante!).",
+        "en": "NEVER transfer to plastic pillbox -> potency loss and silent angina failure (911 if chest pain persists!)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "5265648f-3062-48a2-a4e3-fea1207807a8",
+      "fdaEffectiveTime": "2026-11-05",
+      "sourceQuote": "Nitroglycerin should be kept in the original glass container and must be tightly capped after each use to prevent loss of tablet potency.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-nitrostat-amber-glass",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00037613 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00037613&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-nitrostat-amber-glass",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 5265648f-3062-48a2-a4e3-fea1207807a8",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:5265648f-3062-48a2-a4e3-fea1207807a8&limit=1",
+          "publishedDate": "2026-11-05",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "pradaxa-moisture-bottle",
+      "category": "oral-emergency-other",
+      "productName": {
+        "fr": "Dabigatran (Pradaxa — flacon vs blister)",
+        "en": "Dabigatran (Pradaxa — bottle vs blister)"
+      },
+      "canadianPresentation": {
+        "fr": "DIN 02312441 / 02358808",
+        "en": "DIN 02312441 / 02358808"
+      },
+      "dpdDins": [
+        "02312441",
+        "02358808"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "pradaxa",
+        "dabigatran bottle"
+      ],
+      "unopenedStorage": {
+        "fr": "15–30 °C (flacon scellé)",
+        "en": "15–30 °C (sealed bottle)"
+      },
+      "openedInUseBud": {
+        "fr": "120 jours (4 mois) après ouverture du flacon original",
+        "en": "120 days (4 months) after opening original bottle"
+      },
+      "inUseTempRange": {
+        "fr": "15–30 °C",
+        "en": "15–30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "NE JAMAIS mettre en pilulier / dosette / blister de conformité -> humidité = dégradation = AVC / embolie (911)!",
+        "en": "NEVER place in dosettes / pillboxes / compliance blisters -> moisture degrades drug -> stroke / embolism (911)!"
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "ba74e3cd-b06f-4145-b284-5fd6b84ff3c9",
+      "fdaEffectiveTime": "20250625",
+      "sourceQuote": "Store in the original package to protect from moisture.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-pradaxa-moisture-bottle",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02312441 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02312441&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-pradaxa-moisture-bottle",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id ba74e3cd-b06f-4145-b284-5fd6b84ff3c9",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:ba74e3cd-b06f-4145-b284-5fd6b84ff3c9&limit=1",
+          "publishedDate": "2025-06-25",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "epipen-quebec-temp-trap",
+      "category": "oral-emergency-other",
+      "productName": {
+        "fr": "EpiPen / EpiPen Jr (piège auto Québec)",
+        "en": "EpiPen / EpiPen Jr (Quebec car trap)"
+      },
+      "canadianPresentation": {
+        "fr": "EpiPen DIN 00509558 / EpiPen Jr DIN 00578657",
+        "en": "EpiPen DIN 00509558 / EpiPen Jr DIN 00578657"
+      },
+      "dpdDins": [
+        "00509558",
+        "00578657"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "epipen",
+        "epipen jr",
+        "epinephrine"
+      ],
+      "unopenedStorage": {
+        "fr": "15–30 °C (JAMAIS réfrigérer ni congeler!)",
+        "en": "15–30 °C (NEVER refrigerate or freeze!)"
+      },
+      "openedInUseBud": {
+        "fr": "Jusqu’à péremption (12–18 mois si intact/limpide)",
+        "en": "Until expiry (12–18 months if clear/in-range)"
+      },
+      "inUseTempRange": {
+        "fr": "15–30 °C",
+        "en": "15–30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "PIÈGE AUTO QUÉBEC (-25 °C hiver / +50 °C été) : ne jamais laisser dans la boîte à gants -> échec fatal (911)! Vérifier fenêtre mensuellement.",
+        "en": "QUEBEC CAR TRAP (-25 °C winter / +50 °C summer): never leave in glovebox -> fatal failure (911)! Check window monthly."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "311af6d9-20c0-4b87-b236-4185bfa49988",
+      "fdaEffectiveTime": "20230829",
+      "sourceQuote": "Patients greater than or equal to 30 kg (66 lbs): EpiPen 0.3 mg ( 2 ) Inject intramuscularly or subcutaneously into the anterolateral aspect of the thigh, through clothing if necessary.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-epipen-quebec-temp-trap",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 00509558 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=00509558&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-epipen-quebec-temp-trap",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 311af6d9-20c0-4b87-b236-4185bfa49988",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:311af6d9-20c0-4b87-b236-4185bfa49988&limit=1",
+          "publishedDate": "2023-08-29",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "neffy-nasal-epinephrine",
+      "category": "oral-emergency-other",
+      "productName": {
+        "fr": "Neffy 2 mg (vaporisateur nasal d’épinéphrine)",
+        "en": "Neffy 2 mg (intranasal epinephrine spray)"
+      },
+      "canadianPresentation": {
+        "fr": "DIN 02567121 (actif DPD)",
+        "en": "DIN 02567121 (live DPD)"
+      },
+      "dpdDins": [
+        "02567121"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "neffy",
+        "nasal epinephrine"
+      ],
+      "unopenedStorage": {
+        "fr": "15–30 °C (ne pas congeler)",
+        "en": "15–30 °C (do not freeze)"
+      },
+      "openedInUseBud": {
+        "fr": "Dispositif unique : laisser dans son blister jusqu’à urgence",
+        "en": "Single-use: keep in blister until emergency"
+      },
+      "inUseTempRange": {
+        "fr": "15–30 °C",
+        "en": "15–30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Toujours porter 2 doses; répéter dans la MÊME narine après 5 min si nécessaire + 911 immédiat.",
+        "en": "Carry 2 doses at all times; repeat in the SAME nostril after 5 min if needed + immediate 911."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "2052f9db-7d76-443b-b702-b6b499f9a4b8",
+      "fdaEffectiveTime": "20260424",
+      "sourceQuote": "If a second dose of neffy is needed, administer a new neffy nasal spray into the same nostril (ipsilateral side) starting 5 minutes after the first dose.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-neffy-nasal-epinephrine",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02567121 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02567121&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-neffy-nasal-epinephrine",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 2052f9db-7d76-443b-b702-b6b499f9a4b8",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:2052f9db-7d76-443b-b702-b6b499f9a4b8&limit=1",
+          "publishedDate": "2026-04-24",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "baqsimi-nasal-glucagon",
+      "category": "oral-emergency-other",
+      "productName": {
+        "fr": "Baqsimi 3 mg (glucagon nasal)",
+        "en": "Baqsimi 3 mg (nasal glucagon)"
+      },
+      "canadianPresentation": {
+        "fr": "DIN 02492415",
+        "en": "DIN 02492415"
+      },
+      "dpdDins": [
+        "02492415"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "baqsimi",
+        "glucagon nasal"
+      ],
+      "unopenedStorage": {
+        "fr": "<= 30 °C (tube scellé sous film)",
+        "en": "<= 30 °C (shrink-wrapped tube)"
+      },
+      "openedInUseBud": {
+        "fr": "Garder le film scellé jusqu’à l’urgence (usage unique)",
+        "en": "Keep shrink-wrap sealed until emergency (single-use)"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "L’humidité détruit la poudre une fois le tube ouvert; urgence hypoglycémie sévère -> 911.",
+        "en": "Moisture ruins powder once tube opened; severe hypoglycemia rescue -> 911."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "32ba41fa-4158-40af-8cb2-03693c248994",
+      "fdaEffectiveTime": "20260619",
+      "sourceQuote": "Administer BAQSIMI according to the printed instructions on the shrink-wrapped tube label and the Instructions for Use.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-baqsimi-nasal-glucagon",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02492415 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02492415&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-baqsimi-nasal-glucagon",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 32ba41fa-4158-40af-8cb2-03693c248994",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:32ba41fa-4158-40af-8cb2-03693c248994&limit=1",
+          "publishedDate": "2026-06-19",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "nuvaring-haloette",
+      "category": "oral-emergency-other",
+      "productName": {
+        "fr": "NuvaRing / Haloette (anneau vaginal)",
+        "en": "NuvaRing / Haloette (vaginal ring)"
+      },
+      "canadianPresentation": {
+        "fr": "NuvaRing DIN 02253186 / Haloette DIN 02520028",
+        "en": "NuvaRing DIN 02253186 / Haloette DIN 02520028"
+      },
+      "dpdDins": [
+        "02253186",
+        "02520028"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "nuvaring",
+        "haloette",
+        "etonogestrel"
+      ],
+      "unopenedStorage": {
+        "fr": "2–8 °C (frigo pharmacie)",
+        "en": "2–8 °C (pharmacy fridge)"
+      },
+      "openedInUseBud": {
+        "fr": "120 jours (4 mois) à TA une fois remis au patient",
+        "en": "120 days (4 months) at RT once dispensed"
+      },
+      "inUseTempRange": {
+        "fr": "<= 30 °C",
+        "en": "<= 30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Écrire OBLIGATOIREMENT la date de péremption 4 mois (ou date boîte si plus tôt) à la remise!",
+        "en": "MUST write 4-month discard date (or expiry if earlier) on carton at dispensing!"
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "19ef66d1-913f-49a8-a0a5-59b4e20322f5",
+      "fdaEffectiveTime": "20250321",
+      "sourceQuote": "One NuvaRing is inserted in the vagina.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-nuvaring-haloette",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02253186 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02253186&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-nuvaring-haloette",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 19ef66d1-913f-49a8-a0a5-59b4e20322f5",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:19ef66d1-913f-49a8-a0a5-59b4e20322f5&limit=1",
+          "publishedDate": "2025-03-21",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "enstilar-foam",
+      "category": "oral-emergency-other",
+      "productName": {
+        "fr": "Enstilar mousse (calcipotriol + bétaméthasone)",
+        "en": "Enstilar foam (calcipotriol + betamethasone)"
+      },
+      "canadianPresentation": {
+        "fr": "DIN 02457393",
+        "en": "DIN 02457393"
+      },
+      "dpdDins": [
+        "02457393"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "enstilar",
+        "calcipotriol betamethasone"
+      ],
+      "unopenedStorage": {
+        "fr": "15–30 °C (gaz inflammable!)",
+        "en": "15–30 °C (flammable propellant!)"
+      },
+      "openedInUseBud": {
+        "fr": "6 mois après première pression",
+        "en": "6 months after first actuation"
+      },
+      "inUseTempRange": {
+        "fr": "15–30 °C",
+        "en": "15–30 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "Ne pas réfrigérer; tenir loin de flamme nue / tabac immédiatement après pulvérisation!",
+        "en": "Do not refrigerate; keep away from open flame/smoking right after spraying!"
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "d1193df2-d53f-4342-bd9d-d9cba7c89709",
+      "fdaEffectiveTime": "2021-10-18",
+      "sourceQuote": "Adrenal suppression was not observed in any subjects after 4 weeks of treatment.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-enstilar-foam",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02457393 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02457393&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-enstilar-foam",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id d1193df2-d53f-4342-bd9d-d9cba7c89709",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:d1193df2-d53f-4342-bd9d-d9cba7c89709&limit=1",
+          "publishedDate": "2021-10-18",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    },
+    {
+      "id": "moisture-heat-sensitive-blisters",
+      "category": "oral-emergency-other",
+      "productName": {
+        "fr": "Lévothyroxine / Timbres fentanyl & rivastigmine",
+        "en": "Levothyroxine / Fentanyl & rivastigmine patches"
+      },
+      "canadianPresentation": {
+        "fr": "Synthroid 50 mcg DIN 02172070 / Teva-Fentanyl DIN 02282941",
+        "en": "Synthroid 50 mcg DIN 02172070 / Teva-Fentanyl DIN 02282941"
+      },
+      "dpdDins": [
+        "02172070",
+        "02282941"
+      ],
+      "lnhpdNpns": [],
+      "aliases": [
+        "levothyroxine",
+        "synthroid",
+        "fentanyl patch",
+        "rivastigmine",
+        "humidity"
+      ],
+      "unopenedStorage": {
+        "fr": "15–25 °C (à l’abri humidité/chaleur)",
+        "en": "15–25 °C (away from humidity/heat)"
+      },
+      "openedInUseBud": {
+        "fr": "Conserver scellé jusqu’à la prise/application immédiate",
+        "en": "Keep sealed until immediate dose/application"
+      },
+      "inUseTempRange": {
+        "fr": "15–25 °C",
+        "en": "15–25 °C"
+      },
+      "refrigerateAfterOpeningAllowed": "false",
+      "criticalCounterWarning": {
+        "fr": "L’humidité de la salle de bain dégrade la lévothyroxine (TSH instable) et décolle les timbres (fentanyl : fièvre/chaleur = 911!).",
+        "en": "Bathroom humidity degrades levothyroxine (unstable TSH) and weakens patch adhesive (fentanyl heat/fever = 911!)."
+      },
+      "emergencyGuidance": {
+        "fr": "Urgence 911 si surdose, détresse respiratoire, saignement majeur, hypotension sévère ou convulsion; ingestion accidentelle : Centre antipoison du Québec (CAPQ). Non urgent : Info-Santé 811.",
+        "en": "Call 911 for overdose, respiratory distress, major bleeding, severe hypotension, or seizure; accidental ingestion: Quebec Poison Control (CAPQ). Non-urgent: Info-Santé 811."
+      },
+      "fdaSetId": "1e11ad30-1041-4520-10b0-8f9d30d30fcc",
+      "fdaEffectiveTime": "2024-02-20",
+      "sourceQuote": "SYNTHROID tablets should be protected from light and moisture.",
+      "relatedProtocolIds": [],
+      "relatedGuidelineIds": [],
+      "relatedLabIntervalCodes": [],
+      "relatedBillingActIds": [],
+      "retrievedAt": "2026-12-23",
+      "ttlDays": 30,
+      "citations": [
+        {
+          "id": "dpd-moisture-heat-sensitive-blisters",
+          "authority": "Health Canada / Santé Canada (DPD)",
+          "title": "DPD live Human+Marketed+active-ingredient verified — DIN 02172070 (OGL-Canada-2.0)",
+          "url": "https://health-products.canada.ca/api/drug/drugproduct/?din=02172070&lang=en&type=json",
+          "publishedDate": "2026-12-23",
+          "sourceId": "health-canada-dpd",
+          "licenceTag": "OGL-Canada-2.0"
+        },
+        {
+          "id": "openfda-moisture-heat-sensitive-blisters",
+          "authority": "U.S. FDA openFDA Drug Labeling",
+          "title": "openFDA SPL (US-Gov-Public-Domain) — set_id 1e11ad30-1041-4520-10b0-8f9d30d30fcc",
+          "url": "https://api.fda.gov/drug/label.json?search=set_id:1e11ad30-1041-4520-10b0-8f9d30d30fcc&limit=1",
+          "publishedDate": "2024-02-20",
+          "sourceId": "openfda-drug-label",
+          "licenceTag": "US-Gov-Public-Domain"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,477 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "phytosterols-cardiosmile-dyslipidemia",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Preuves cliniques — Phytostérols et Cardiosmile (NPN 80118222) en dyslipidémie",
+    "en": "Clinical Evidence — Phytosterols and Cardiosmile (NPN 80118222) in Dyslipidemia"
+  },
+  "description": {
+    "fr": "Synthèse bilingue structurée des données cliniques portant sur les phytostérols alimentaires et la formulation hydrosoluble de phytostérols libres Cardiosmile (NPN 80118222) en contexte québécois : recommandations SCC 2021/2022, ESC/EAS 2019 et AHA 2006, essais randomisés de Shaghaghi et coll. (2014) et Palmeiro-Silva et coll. (2020), évaluations de Santé Canada, limites méthodologiques et counseling pharmaceutique.",
+    "en": "Structured bilingual clinical synthesis evaluating dietary phytosterols and the water-dispersible free-phytosterol formulation Cardiosmile (NPN 80118222) in Québec pharmacy practice: CCS 2021/2022, ESC/EAS 2019, and AHA 2006 guidelines, Shaghaghi et al. (2014) and Palmeiro-Silva et al. (2020) randomized trials, Health Canada assessments, critical-appraisal limits, and pharmacist safety counseling."
+  },
+  "disclaimer": {
+    "fr": "Outil documentaire réservé aux pharmacien(ne)s du Québec et aux professionnels autorisés; contenu généré automatiquement non encore validé par un clinicien et ne remplaçant ni l'évaluation individuelle ni les lignes directrices officielles. Les phytostérols constituent un complément nutritionnel et ne doivent jamais remplacer une statine ou l'ézétimibe indiqués pour prévenir les événements cardiovasculaires. Urgence aiguë (douleur thoracique, déficit neurologique, pancréatite aiguë) : composer le 911; triage infirmier non urgent : Info-Santé 811.",
+    "en": "Documentation aid for Québec pharmacists and authorized clinicians; content is automatically curated, not human verified, and never replaces clinical judgment or official guidelines. Phytosterols are nutritional adjuncts and must never substitute for indicated statin or ezetimibe therapy to prevent cardiovascular events. Call 911 for acute chest pain, stroke symptoms, or suspected acute pancreatitis; call 811 (Info-Santé) for non-urgent nurse triage."
+  },
+  "effectiveDate": "2026-12-18",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Authored clean-room in original bilingual FR/EN prose strictly from primary peer-reviewed PubMed/Europe PMC/Crossref trial and guideline records, Health Canada Food Directorate cholesterol-claim and novel-food safety assessments, and live Health Canada LNHPD product licence data for NPN 80118222 (manufacturer bibliography excluded from citations and provenance sourceUrls), verifying zero 12-word prose overlap against both primary and manufacturer corpora.",
+    "lastReviewedAt": "2026-12-22",
+    "sourceAuthority": "Canadian Cardiovascular Society / ESC-EAS / AHA / Health Canada (Food Directorate & LNHPD) / Peer-Reviewed RCTs",
+    "sourceUrls": [
+      "https://pubmed.ncbi.nlm.nih.gov/33781847/",
+      "https://pubmed.ncbi.nlm.nih.gov/31504418/",
+      "https://pubmed.ncbi.nlm.nih.gov/16785338/",
+      "https://pubmed.ncbi.nlm.nih.gov/24780090/",
+      "https://pubmed.ncbi.nlm.nih.gov/24332506/",
+      "https://doi.org/10.1016/j.jff.2013.10.017",
+      "https://pubmed.ncbi.nlm.nih.gov/32785036/",
+      "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/aliments-genetiquement-modifies-autres-aliments-nouveaux/produits-approuves/avis-evaluation-certaines-categories-aliments-contenant-phytosterols-ajoutes.html",
+      "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/etiquetage-aliments/allegations-sante/examen/sterols-vegetaux-diminution-cholesterol-sanguin-allegations-relatives-nutrition-sante-etiquetage-aliments.html",
+      "https://www.canada.ca/en/health-canada/services/food-nutrition/food-labelling/health-claims/assessments/plant-sterols-phytosterols-foods-nutrition-health-claims-food-labelling.html",
+      "https://health-products.canada.ca/api/natural-licences/productlicence/?lang=en&type=json&id=80118222"
+    ]
+  },
+  "items": [
+    {
+      "id": "phytosterols-ccs-2021-dyslipidemia-guidelines",
+      "sourceId": "ccs-2021-dyslipidemia",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Phytostérols (>= 2 g/jour) dans les recommandations SCC 2021/2022 sur la dyslipidémie",
+        "en": "Phytosterols (>= 2 g/day) in the CCS 2021/2022 Dyslipidemia Guidelines"
+      },
+      "summary": {
+        "fr": "La Société cardiovasculaire du Canada (SCC 2021, matériel supplémentaire et précis 2022 sur le régime Portfolio) émet une recommandation forte appuyée par des données de haute qualité visant les modifications des habitudes de vie et un profil alimentaire cardioprotecteur (p. ex. alimentation méditerranéenne / Portfolio incluant >= 2 g/jour de stérols ou stanols végétaux discutés dans le texte narratif et le supplément 2022) — et NON un supplément isolé de phytostérols. Selon les analyses synthétisées par la SCC, environ 2 g/jour procurent typiquement une baisse supplémentaire de 8 % à 10 % du C-LDL, même sous statine. En pratique pharmaceutique québécoise, cette approche reste strictement adjuvante aux habitudes de vie et ne remplace pas une pharmacothérapie éprouvée.",
+        "en": "The Canadian Cardiovascular Society (CCS 2021 supplementary nutrition guidance and 2022 summary) issues a strong recommendation based on high-quality evidence supporting health-behaviour modifications and a heart-healthy dietary pattern (e.g., Mediterranean / Portfolio diet, with >= 2 g/day plant sterols or stanols noted in narrative/2022 supplement) — NOT a standalone phytosterol supplement product. Across reviewed trials, roughly 2 g daily delivers an added 8% to 10% LDL-C reduction, including in adults receiving concurrent statin therapy. In Québec community pharmacy practice, phytosterols serve strictly as lifestyle adjuncts and never replace proven cardiovascular outcome medications."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Viser un apport total d’environ 2 g/jour de phytostérols dans le cadre d’une alimentation cardioprotectrice riche en fibres visqueuses et pauvre en gras saturés.",
+          "en": "Target roughly 2 g/day of total phytosterols integrated with heart-healthy eating rich in viscous fiber and low in saturated fats."
+        },
+        {
+          "fr": "Les phytostérols peuvent s’ajouter à une statine (+8 à 10 % de baisse du C-LDL), mais aucun essai clinique n’a démontré qu’ils réduisent seuls les infarctus ou la mortalité CV.",
+          "en": "Phytosterols provide additive LDL-C lowering (+8–10%) with statins, yet lack randomized cardiovascular outcome trials proving MACE reduction alone."
+        },
+        {
+          "fr": "Ne jamais retarder ni cesser une statine, l’ézétimibe ou un inhibiteur de PCSK9 en prévention secondaire, en diabète ou devant C-LDL >= 5 mmol/L.",
+          "en": "Never delay or replace statin, ezetimibe, or PCSK9 inhibitor therapy in ASCVD, diabetes, CKD, or baseline LDL-C >= 5 mmol/L."
+        }
+      ],
+      "conditions": [
+        "dyslipidemia",
+        "dyslipidemie",
+        "hypercholesterolemia",
+        "hypercholesterolemie",
+        "cardiovascular-prevention"
+      ],
+      "medications": [
+        "phytosterols",
+        "plant-sterols",
+        "atorvastatin",
+        "rosuvastatin",
+        "ezetimibe"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-initiale",
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2021-08-01",
+      "retrievedAt": "2026-12-18",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher/government terms apply",
+      "sourceQuote": "Health behaviour modification, including regular exercise and a heart-healthy diet, remain the cornerstone of cardiovascular disease prevention.",
+      "citations": [
+        {
+          "id": "ccs-2021",
+          "authority": "Canadian Cardiovascular Society / Canadian Journal of Cardiology",
+          "title": "2021 Canadian Cardiovascular Society Guidelines for the Management of Dyslipidemia for the Prevention of Cardiovascular Disease in Adults",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33781847/",
+          "publishedDate": "2021-08-01",
+          "pmid": "33781847",
+          "doi": "10.1016/j.cjca.2021.03.016"
+        }
+      ]
+    },
+    {
+      "id": "phytosterols-esc-eas-aha-international-consensus",
+      "sourceId": "esc-eas-2019-dyslipidemia",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Consensus ESC/EAS 2019, AHA et relation dose-réponse des stérols/stanols végétaux",
+        "en": "ESC/EAS 2019, AHA Consensus, and Dose-Response of Plant Sterols and Stanols"
+      },
+      "summary": {
+        "fr": "Les lignes directrices conjointes ESC/EAS 2019 encadrent un apport quotidien de 2 g de phytostérols (~10 % de baisse du C-LDL) chez des profils ciblés : risque CV faible à intermédiaire non admissible à un médicament, risque élevé ou très élevé demeurant hors cible sous statine, intolérance aux statines et adultes ou enfants (> 6 ans) atteints d’hypercholestérolémie familiale sous suivi spécialisé (écart réglementaire au Canada : le PSN Cardiosmile NPN 80118222 est homologué strictement pour les adultes >= 18 ans seulement). La méta-analyse de Ras et coll. (124 études) et la déclaration AHA soulignent une réduction moyenne du C-LDL de 6 % à 12 % selon la dose, atteignant un plateau près de 3 g/jour, tout en tenant compte de la teneur calorique du véhicule alimentaire.",
+        "en": "The 2019 ESC/EAS dyslipidemia guidelines endorse roughly 2 g/day of plant sterols or stanols (~10% LDL-C lowering) across clinical groups: low-to-intermediate CV risk not qualifying for pharmacotherapy, high/very-high-risk patients short of LDL-C goals on statins, statin-intolerant individuals, and adults or children (> 6 years) with familial hypercholesterolemia under specialist oversight (Canadian regulatory distinction: Cardiosmile NPN 80118222 is authorized strictly for adults >= 18 years only). Together with AHA lifestyle guidance and Ras et al.’s 124-trial meta-analysis, LDL-C drops scale from 6% to 12% up to an efficacy plateau near 3 g/day while weighing carrier food calories."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Les profils cliniques ESC/EAS pertinents en officine incluent surtout les patients intolérants aux statines, ceux à risque modéré non médicamenteux et l’hypercholestérolémie familiale en appoint.",
+          "en": "Clinically relevant ESC/EAS subgroups include statin-intolerant adults, moderate-risk individuals managed with diet alone, and familial hypercholesterolemia as adjunct therapy."
+        },
+        {
+          "fr": "Au-delà d’environ 2,5 à 3 g/jour, l’effet hypocholestérolémiant plafonne (~12 %) : augmenter la dose n’apporte guère de gain supplémentaire sur le C-LDL.",
+          "en": "Above approximately 2.5–3 g/day, LDL-C lowering plateaus (~12% average reduction); exceeding 3 g daily adds negligible incremental benefit."
+        },
+        {
+          "fr": "Choisir des vecteurs à faible apport calorique et gras saturés (les préparations aqueuses sans lipides évitent les calories des margarines ou yaourts enrichis).",
+          "en": "Prefer low-calorie, low-saturated-fat delivery vehicles; lipid-free aqueous sachets avoid calories and saturated fat from enriched spreads."
+        }
+      ],
+      "conditions": [
+        "dyslipidemia",
+        "dyslipidemie",
+        "hypercholesterolemia",
+        "hypercholesterolemie",
+        "familial-hypercholesterolemia"
+      ],
+      "medications": [
+        "phytosterols",
+        "plant-sterols",
+        "stanols"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2020-01-01",
+      "retrievedAt": "2026-12-18",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher/government terms apply",
+      "sourceQuote": "In conclusion, the LDL-cholesterol-lowering effect of both plant sterols and stanols continues to increase up to intakes of approximately 3 g/d to an average effect of 12%.",
+      "citations": [
+        {
+          "id": "esc-eas-2019",
+          "authority": "European Society of Cardiology / European Heart Journal",
+          "title": "2019 ESC/EAS Guidelines for the management of dyslipidaemias: lipid modification to reduce cardiovascular risk",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31504418/",
+          "publishedDate": "2020-01-01",
+          "pmid": "31504418",
+          "doi": "10.1093/eurheartj/ehz455"
+        },
+        {
+          "id": "aha-2006",
+          "authority": "American Heart Association / Circulation",
+          "title": "Diet and lifestyle recommendations revision 2006: a scientific statement from the AHA Nutrition Committee",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/16785338/",
+          "publishedDate": "2006-07-04",
+          "pmid": "16785338",
+          "doi": "10.1161/CIRCULATIONAHA.106.176158"
+        },
+        {
+          "id": "ras-2014",
+          "authority": "British Journal of Nutrition / PubMed",
+          "title": "LDL-cholesterol-lowering effect of plant sterols and stanols across different dose ranges: a meta-analysis of randomised controlled studies",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24780090/",
+          "publishedDate": "2014-07-28",
+          "pmid": "24780090",
+          "doi": "10.1017/S0007114514000750"
+        }
+      ]
+    },
+    {
+      "id": "cardiosmile-shaghaghi-2014-crossover-rct",
+      "sourceId": "shaghaghi-2014-jff",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Essai croisé canadien Shaghaghi et coll. (2014) — Phytostérols hydrodispersibles vs esters",
+        "en": "Shaghaghi et al. (2014) Canadian Crossover Trial — Water-Dispersible Free Sterols vs. Esters"
+      },
+      "summary": {
+        "fr": "Dans un essai clinique randomisé croisé canadien mené pendant des phases de 28 jours chez 47 adultes légèrement à modérément hypercholestérolémiques, la formulation hydrodispersible de phytostérols libres à 2 g/jour (Cardiosmile) a réduit le C-LDL de 11,70 % et le C-non-HDL de 11,13 % comparativement au placebo (p < 0,001 pour les deux, comparable ou supérieur aux esters de stérols à -11,6 % et -8,72 %). Les triglycérides ont diminué de 13,90 % versus +0,6 % pour les esters (p < 0,05 vs esters, écart non significatif versus placebo); l’écart du C-HDL (+2,66 % vs -0,04 %) était non significatif, sans altération des caroténoïdes, vitamines liposolubles, transaminases hépatiques ou CRP.",
+        "en": "In a Canadian randomized crossover trial across 28-day phases in 47 adults with mild-to-moderate hypercholesterolemia, 2 g/day of water-dispersible free phytosterols lowered LDL-C by 11.70% and non-HDL-C by 11.13% versus control (both p < 0.001, matching or exceeding sterol esters at -11.6% and -8.72%). Serum triglycerides changed by -13.90% versus +0.6% for sterol esters (p < 0.05 compared with esters, yet NOT statistically significant compared with placebo); HDL-C (+2.66%) did not differ significantly, and fat-soluble vitamins, carotenoids, liver enzymes, and plasma CRP remained unchanged."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Nuance d’analyse critique : la baisse de 13,90 % des triglycérides n’est statistiquement significative que face aux esters de stérols (p < 0,05), et non par rapport au placebo.",
+          "en": "Critical appraisal caveat: the -13.90% triglyceride difference was statistically significant only against plant sterol esters (p < 0.05), NOT against placebo."
+        },
+        {
+          "fr": "Limites méthodologiques : petit échantillon (N = 47), suivi bref (28 jours par phase) et marqueurs lipidiques intermédiaires sans issue clinique cardiovasculaire.",
+          "en": "Study limitations: modest sample (N = 47), short 28-day treatment periods, and surrogate lipid endpoints rather than clinical cardiovascular events."
+        },
+        {
+          "fr": "Aucune déplétion des vitamines liposolubles ni perturbation hépatique ou inflammatoire (CRP) n’a été relevée à court terme (28 jours).",
+          "en": "Short-term (28-day) safety markers showed no reduction in fat-soluble vitamins/carotenoids and no elevation in hepatic enzymes or CRP."
+        }
+      ],
+      "conditions": [
+        "dyslipidemia",
+        "dyslipidemie",
+        "hypercholesterolemia",
+        "hypercholesterolemie",
+        "hypertriglyceridemia"
+      ],
+      "medications": [
+        "phytosterols",
+        "cardiosmile",
+        "beta-sitosterol",
+        "campesterol",
+        "stigmasterol"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2014-01-01",
+      "retrievedAt": "2026-12-18",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher/government terms apply",
+      "sourceQuote": "Water dispersible plant sterol formulation shows improved effect on lipid profile compared to plant sterol esters",
+      "citations": [
+        {
+          "id": "shaghaghi-2014",
+          "authority": "Journal of Functional Foods / Elsevier (Amir Shaghaghi, Harding, Jones)",
+          "title": "Water dispersible plant sterol formulation shows improved effect on lipid profile compared to plant sterol esters",
+          "url": "https://doi.org/10.1016/j.jff.2013.10.017",
+          "publishedDate": "2014-01-01",
+          "doi": "10.1016/j.jff.2013.10.017"
+        }
+      ]
+    },
+    {
+      "id": "cardiosmile-palmeiro-silva-2020-metabolic-syndrome-rct",
+      "sourceId": "palmeiro-silva-2020-nutrients",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Essai randomisé 24 semaines Palmeiro-Silva et coll. (2020) — Syndrome métabolique et innocuité",
+        "en": "Palmeiro-Silva et al. (2020) 24-Week Metabolic Syndrome RCT — Efficacy and Safety"
+      },
+      "summary": {
+        "fr": "Cet essai clinique randomisé, contrôlé par placebo et à double insu (NCT02969720) a suivi pendant 24 semaines 202 adultes atteints du syndrome métabolique recevant 2 g/jour de nanoparticules aqueuses de phytostérols libres (n = 102) ou un placebo (n = 100). À la semaine 24, la proportion présentant une hypertriglycéridémie (>= 150 mg/dL, soit >= 1,7 mmol/L) était inférieure de 15,65 % par rapport au placebo (p = 0,023), et la moitié du groupe traité a réduit son tour de taille jusqu’à 4 cm contre 0 cm sous placebo (p = 0,0001). Nuance importante sur les sous-fractions : le nombre de particules LDL (LDL-P) a augmenté dans les deux bras et la réduction absolue du C-LDL n’a pas été uniforme entre les paramètres lipidiques. Aucune diarrhée ni baisse de vitamine D n’est survenue, avec amélioration du transit déclarée par ~68–70 % des participants (p = 0,001).",
+        "en": "This randomized, double-blind, placebo-controlled trial (NCT02969720) evaluated 2 g/day of aqueous free-phytosterol nanoparticles (n = 102) versus placebo (n = 100) for 24 weeks in 202 adults with metabolic syndrome. At week 24, hypertriglyceridemia (>= 150 mg/dL or >= 1.7 mmol/L) prevalence was 15.65% lower than with placebo (p = 0.023), and half of supplemented participants trimmed waist circumference by up to 4 cm versus 0 cm in controls (p = 0.0001). Important lipid-subfraction nuance: LDL particle number (LDL-P) increased in both arms and absolute LDL-C reduction was not uniform across lipid outcomes. No diarrhea or vitamin D decline occurred, and roughly 68–70% reported improved bowel habits (p = 0.001)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Transparence sur les conflits d’intérêts : l’un des co-auteurs (RIA) a été employé par le développeur industriel (Nutrartis S.A.) de 2014 à 2018.",
+          "en": "Conflict-of-interest disclosure: one trial co-author (RIA) was previously employed by developer Nutrartis S.A. (2014–2018)."
+        },
+        {
+          "fr": "Interprétation prudente des lipides : hausse du nombre de particules LDL (LDL-P) dans les deux groupes et réduction absolue du C-LDL non uniforme; les critères évalués demeurent métaboliques et anthropométriques sans issue clinique cardiovasculaire.",
+          "en": "Cautious lipid interpretation: LDL particle number (LDL-P) rose in both arms and absolute LDL-C reduction was not uniform; evaluated endpoints remained metabolic syndrome criteria rather than clinical cardiovascular events."
+        },
+        {
+          "fr": "Aucune baisse de vitamine D ni augmentation de diarrhée n’ont été observées sur 6 mois; un effet favorable sur la constipation fonctionnelle a été rapporté.",
+          "en": "Over 24 weeks, vitamin D concentrations remained stable and diarrhea did not increase, with patient-reported relief of constipation."
+        }
+      ],
+      "conditions": [
+        "metabolic-syndrome",
+        "syndrome-metabolique",
+        "hypertriglyceridemia",
+        "hypertriglyceridemie",
+        "dyslipidemia",
+        "dyslipidemie"
+      ],
+      "medications": [
+        "phytosterols",
+        "cardiosmile",
+        "beta-sitosterol"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2020-08-10",
+      "retrievedAt": "2026-12-18",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher/government terms apply",
+      "sourceQuote": "Daily intake of free-PS nanoparticles improved some MS criteria; therefore, it might be a promising adjuvant therapy for individuals with MS (NCT02969720).",
+      "citations": [
+        {
+          "id": "palmeiro-2020",
+          "authority": "Nutrients / PubMed (Palmeiro-Silva et al.)",
+          "title": "Effects of Daily Consumption of an Aqueous Dispersion of Free-Phytosterols Nanoparticles on Individuals with Metabolic Syndrome: A Randomised, Double-Blind, Placebo-Controlled Clinical Trial",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32785036/",
+          "publishedDate": "2020-08-10",
+          "pmid": "32785036",
+          "doi": "10.3390/nu12082392"
+        }
+      ]
+    },
+    {
+      "id": "health-canada-phytosterols-safety-and-health-claim",
+      "sourceId": "health-canada-lnhpd-and-phytosterols",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Évaluation de Santé Canada sur les stérols végétaux : efficacité hypocholestérolémiante et seuils d’innocuité",
+        "en": "Health Canada Plant Sterols Assessment — Blood Cholesterol Efficacy and Safety Thresholds"
+      },
+      "summary": {
+        "fr": "Dans ses évaluations publiées par la Direction des aliments (21 mai 2010, s’appuyant sur 84 essais randomisés totalisant 141 bras comparatifs), Santé Canada conclut que les stérols et stanols végétaux (libres ou estérifiés) abaissent le C-LDL d’environ 8,8 % en moyenne autour de 2 g/jour en compétition avec l’absorption intestinale du cholestérol, sans nuire au C-HDL. L’examen d’innocuité sur les aliments enrichis n’a relevé aucun signal préoccupant jusqu’à 3 g/jour chez l’adulte et 1 g/jour chez l’enfant, incluant pour le statut nutritionnel en bêtacarotène de la population générale.",
+        "en": "In its May 21, 2010 Food Directorate evaluations reviewing 84 randomized controlled trials (141 trial arms), Health Canada concluded that plant sterols and stanols (free or esterified) reduce LDL-C by an average 8.8% around 2 g/day by competing with intestinal cholesterol absorption while sparing HDL-C. Safety assessments raised no concerns in the general population for daily phytosterol intakes up to 3 g in adults and 1 g in children, including with respect to beta-carotene nutritional status."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Repères d’innocuité établis par Santé Canada pour la population générale : ne pas dépasser 3 g/jour chez l’adulte (1 g/jour chez l’enfant), seuil où l’efficacité sur le C-LDL plafonne déjà.",
+          "en": "Health Canada general-population upper reference thresholds: <= 3 g/day in adults and <= 1 g/day in children, aligning with the maximal LDL-C plateau."
+        },
+        {
+          "fr": "Encourager une consommation abondante de légumes et fruits colorés riches en caroténoïdes lors d’un usage prolongé de phytostérols.",
+          "en": "Reinforce daily consumption of colorful vegetables and fruits rich in carotenoids during sustained phytosterol intake."
+        },
+        {
+          "fr": "Note de traçabilité : l’ancien lien FAQ de Santé Canada cité sur certaines brochures retourne désormais une erreur 404; utiliser les trois avis officiels en vigueur ci-joints.",
+          "en": "Traceability note: an older Health Canada Q&A link printed on some brochures now returns HTTP 404; rely on the live Health Canada assessment pages cited here."
+        }
+      ],
+      "conditions": [
+        "dyslipidemia",
+        "dyslipidemie",
+        "hypercholesterolemia",
+        "hypercholesterolemie"
+      ],
+      "medications": [
+        "phytosterols",
+        "plant-sterols",
+        "stanols"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2010-05-21",
+      "retrievedAt": "2026-12-18",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher/government terms apply",
+      "sourceQuote": "Globalement, une réduction de 8,8 % du cholestérol LDL a été observée avec un apport moyen quotidien de 2 g de stérols végétaux. Une relation dose-effet a été observée jusqu'à environ 3 g/jour",
+      "citations": [
+        {
+          "id": "hc-claim-fr",
+          "authority": "Santé Canada — Direction des aliments",
+          "title": "Stérols végétaux et diminution du cholestérol sanguin (Allégations santé, 2010)",
+          "url": "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/etiquetage-aliments/allegations-sante/examen/sterols-vegetaux-diminution-cholesterol-sanguin-allegations-relatives-nutrition-sante-etiquetage-aliments.html",
+          "publishedDate": "2010-05-21"
+        },
+        {
+          "id": "hc-safety-fr",
+          "authority": "Santé Canada — Direction des aliments",
+          "title": "Avis d'évaluation de l'innocuité de certaines catégories d'aliments contenant des phytostérols ajoutés",
+          "url": "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/aliments-genetiquement-modifies-autres-aliments-nouveaux/produits-approuves/avis-evaluation-certaines-categories-aliments-contenant-phytosterols-ajoutes.html",
+          "publishedDate": "2010-05-21"
+        },
+        {
+          "id": "hc-foods-en",
+          "authority": "Health Canada — Food Directorate",
+          "title": "Plant Sterols (Phytosterols) in Foods",
+          "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/food-labelling/health-claims/assessments/plant-sterols-phytosterols-foods-nutrition-health-claims-food-labelling.html",
+          "publishedDate": "2010-05-21"
+        }
+      ]
+    },
+    {
+      "id": "cardiosmile-npn-80118222-clinical-counseling-and-interactions",
+      "sourceId": "health-canada-lnhpd-and-phytosterols",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Cardiosmile (NPN 80118222) — Formulation BDPSNH, contre-indications, interactions et suivi",
+        "en": "Cardiosmile (NPN 80118222) — LNHPD Formulation, Contraindications, Interactions, and Follow-Up"
+      },
+      "summary": {
+        "fr": "PSN canadien NPN 80118222 (licence 2022-04-28, Mantra Pharma Inc.), dose orale liquide 10,5 mL/j réservée STRICTEMENT aux adultes >= 18 ans (vs mention ESC/EAS > 6 ans HF sous spécialiste), fournissant 2 g de phytostérols libres de tallöl (75 % bêta-sitostérol, 7,5 % campestérol, 0,6 % stigmastérol). Excipients BDPSNH : gommes de xanthane et caroubier, polysorbate 80, acide oléique, tampons sodiques (bicarbonate/hydroxyde), eau. Contre-indiqué en sitostérolémie (ABCG5/ABCG8); consulter un professionnel si grossesse ou allaitement. Espacer >= 2–4 h des résines biliaires, noter le chevauchement avec l’ézétimibe et réévaluer les lipides après >= 28 jours.",
+        "en": "Canadian NHP NPN 80118222 (2022-04-28, Mantra Pharma Inc.), 10.5 mL/day oral liquid strictly for adults >= 18 years only (vs ESC/EAS > 6 yr FH specialist mention), delivering 2 g free tall-oil plant sterols (75% beta-sitosterol, 7.5% campesterol, 0.6% stigmasterol). LNHPD excipients: xanthan/locust bean gums, polysorbate 80, oleic acid, sodium bicarbonate/hydroxide buffers, and water. Contraindicated in sitosterolemia (ABCG5/ABCG8); consult a healthcare practitioner if pregnant or breastfeeding. Separate >= 2–4 h from bile acid sequestrants, note ezetimibe overlap, promote carotenoids, and recheck lipids at >= 28 days."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Composition et population vérifiées BDPSNH (NPN 80118222) : adultes >= 18 ans seulement, 10,5 mL/j oral, 2 g de phytostérols libres de tallöl (75 % bêta-sitostérol, 7,5 % campestérol, 0,6 % stigmastérol); excipients : gomme de xanthane, gomme de caroubier, polysorbate 80, acide oléique, bicarbonate/hydroxyde de sodium, eau.",
+          "en": "Verified LNHPD composition & age limit (NPN 80118222): adults >= 18 years only, 10.5 mL daily oral liquid, 2 g free tall-oil plant sterols (75% beta-sitosterol, 7.5% campesterol, 0.6% stigmasterol); excipients: xanthan gum, locust bean gum, polysorbate 80, oleic acid, sodium bicarbonate/hydroxide, and water."
+        },
+        {
+          "fr": "Écart d’âge ESC/EAS vs Canada et contre-indications : bien qu’ESC/EAS 2019 mentionne l’usage chez l’enfant > 6 ans avec hypercholestérolémie familiale sous spécialiste, ce PSN canadien est réservé aux adultes >= 18 ans; contre-indiqué en sitostérolémie; consulter un professionnel si grossesse ou allaitement.",
+          "en": "Age discrepancy & contraindications: although ESC/EAS 2019 mentions children > 6 years with FH under specialist care, Cardiosmile NPN 80118222 is strictly adults >= 18 years only; contraindicated in sitosterolemia; consult a healthcare practitioner if pregnant or breastfeeding."
+        },
+        {
+          "fr": "Interactions (pharmacologie primaire) : effet additif aux statines (ne jamais substituer); efficacité incrémentielle atténuée avec l’ézétimibe (voie NPC1L1 commune); espacer de >= 2–4 h des résines biliaires (cholestyramine, colestipol, colésévélam).",
+          "en": "Interactions (primary pharmacology): additive LDL-C drop with statins (adjunct only); blunted incremental gain with ezetimibe (shared NPC1L1 pathway); separate by >= 2–4 h from bile acid sequestrants (cholestyramine, colestipol, colesevelam)."
+        },
+        {
+          "fr": "Suivi pharmaceutique : aucun acte RAMQ d’ajustement thérapeutique ne s’applique à ce PSN en vente libre; réévaluer le bilan lipidique à partir de 4 semaines (28 jours) et maintenir un apport en caroténoïdes (fruits/légumes colorés).",
+          "en": "Follow-up counseling: no RAMQ therapy-adjustment billing applies to this OTC NHP; reassess lipids at >= 4 weeks (28 days) and reinforce daily intake of carotenoid-rich vegetables and fruits."
+        }
+      ],
+      "conditions": [
+        "dyslipidemia",
+        "dyslipidemie",
+        "hypercholesterolemia",
+        "hypercholesterolemie",
+        "hypertriglyceridemia",
+        "sitosterolemia"
+      ],
+      "medications": [
+        "cardiosmile",
+        "phytosterols",
+        "beta-sitosterol",
+        "atorvastatin",
+        "rosuvastatin",
+        "ezetimibe",
+        "cholestyramine",
+        "colesevelam"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2022-04-28",
+      "retrievedAt": "2026-12-22",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher/government terms apply",
+      "sourceQuote": "Consult a healthcare practitioner/ healthcare provider/healthcare professional/doctor/physician prior to use if you are pregnant or breastfeeding.",
+      "citations": [
+        {
+          "id": "lnhpd-npn-80118222",
+          "authority": "Health Canada — Licensed Natural Health Products Database (LNHPD)",
+          "title": "Product Licence NPN 80118222 — CARDIOSMILE (Mantra Pharma Inc.)",
+          "url": "https://health-products.canada.ca/api/natural-licences/productlicence/?lang=en&type=json&id=80118222",
+          "publishedDate": "2022-04-28"
+        },
+        {
+          "id": "gylling-eas-2014",
+          "authority": "European Atherosclerosis Society Consensus Panel / Atherosclerosis",
+          "title": "Plant sterols and plant stanols in the management of dyslipidaemia and prevention of cardiovascular disease",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24332506/",
+          "publishedDate": "2014-02-01",
+          "pmid": "24332506",
+          "doi": "10.1016/j.atherosclerosis.2013.11.043"
+        },
+        {
+          "id": "hc-foods-en",
+          "authority": "Health Canada — Food Directorate",
+          "title": "Plant Sterols (Phytosterols) in Foods",
+          "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/food-labelling/health-claims/assessments/plant-sterols-phytosterols-foods-nutrition-health-claims-food-labelling.html",
+          "publishedDate": "2010-05-21"
+        }
+      ]
+    }
+  ]
+}

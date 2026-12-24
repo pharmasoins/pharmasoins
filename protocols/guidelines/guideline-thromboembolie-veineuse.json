@@ -1,0 +1,456 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "thromboembolie-veineuse",
+  "title": {
+    "fr": "Ligne directrice clinique — Thromboembolie veineuse (TVP, EP et TVS)",
+    "en": "Clinical Practice Guideline — Venous Thromboembolism (DVT, PE, and SVT)"
+  },
+  "conditionName": {
+    "fr": "Thrombose veineuse profonde, embolie pulmonaire et thrombophlébite superficielle",
+    "en": "Deep vein thrombosis, pulmonary embolism, and superficial vein thrombosis"
+  },
+  "clinicalDomains": [
+    "cardiologie",
+    "hematologie",
+    "maladies-chroniques",
+    "perinatalite"
+  ],
+  "relatedProtocolIds": [
+    "chronic-anticoagulotherapie"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-22",
+  "summary": {
+    "fr": "Synthèse bilingue originale (Thrombosis Canada) : triage 911 EP et référence Doppler TVP (ne jamais exclure une TEV au comptoir), schémas d’attaque AOD oraux vs relais HBPM 5 jours, durée provoquée 3 mois vs prolongée à dose réduite, thrombose associée au cancer (HBPM si GI/GU non réséqué), TVS 45 jours et grossesse (HBPM uniquement sans alcool benzylique).",
+    "en": "Original bilingual synthesis (Thrombosis Canada): 911 PE triage and same-day DVT Doppler referral (never rule out VTE at the counter), oral vs 5-day LMWH DOAC lead-ins, provoked 3-mo vs extended reduced-dose therapy, cancer-associated thrombosis (LMWH preferred in unresected GI/GU), 45-day SVT, and pregnancy LMWH-only."
+  },
+  "keywords": [
+    "thromboembolie veineuse",
+    "tev",
+    "vte",
+    "tvp",
+    "dvt",
+    "embolie pulmonaire",
+    "pulmonary embolism",
+    "svt",
+    "thrombophlebite superficielle",
+    "apixaban",
+    "rivaroxaban",
+    "dabigatran",
+    "edoxaban",
+    "fondaparinux",
+    "enoxaparin",
+    "dalteparin",
+    "tinzaparin",
+    "amplify",
+    "einstein",
+    "caravaggio",
+    "calisto",
+    "surprise",
+    "sox"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Appeler IMMÉDIATEMENT le 911 en cas d’embolie pulmonaire suspectée (dyspnée subite inexpliquée, douleur pleurétique, hémoptysie, syncope, tachycardie, hypoxie) ou de TVP massive (phlegmasia cerulea dolens : jambe cyanotique/pâle, douleur intense, atteinte neurovasculaire). Tout gonflement unilatéral aigu du mollet impose une urgence/écho-Doppler le jour même.",
+      "en": "Call 911 IMMEDIATELY for suspected PE (sudden unexplained dyspnea, pleuritic chest pain, hemoptysis, syncope, tachycardia, hypoxia) or massive DVT (phlegmasia cerulea dolens: cyanotic/pale leg, intense pain, neurovascular compromise). Acute unilateral calf swelling requires same-day ED/Doppler ultrasound."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe d’embolie pulmonaire, de saignement majeur ou d’œdème aigu unilatéral, orienter vers Info-Santé 811 pour un triage infirmier non urgent.",
+      "en": "When PE signs, major bleeding, and acute unilateral swelling are absent, direct patients to Info-Santé 811 for non-urgent nurse triage."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis from Thrombosis Canada cite-only clinical guides (raw facts only, zero verbatim quotes), peer-reviewed primary metadata (AMPLIFY, EINSTEIN-DVT, CARAVAGGIO, HOKUSAI-VTE Cancer, CALISTO, SOX), Health Canada DPD/openFDA metadata, and US-Gov-Public-Domain NIH/NHLBI VTE/DVT/PE overviews.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-22",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "thrombosis-canada-guides",
+      "authority": "Thrombosis Canada",
+      "title": "Thrombosis Canada — Clinical Practice Guides (DVT, PE, CAT, SVT, Pregnancy)",
+      "url": "https://thrombosiscanada.ca/hcp/practice/clinical_guides",
+      "publishedDate": "2025-01-15"
+    },
+    {
+      "id": "amplify-2013",
+      "authority": "NEJM / AMPLIFY",
+      "title": "Oral apixaban for the treatment of acute venous thromboembolism (Agnelli et al., N Engl J Med 2013; PMID 23808982)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23808982/",
+      "publishedDate": "2013-08-29"
+    },
+    {
+      "id": "einstein-dvt-2010",
+      "authority": "NEJM / EINSTEIN-DVT",
+      "title": "Oral rivaroxaban for symptomatic venous thromboembolism (EINSTEIN Investigators, N Engl J Med 2010; PMID 21128814)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21128814/",
+      "publishedDate": "2010-12-23"
+    },
+    {
+      "id": "caravaggio-2020",
+      "authority": "NEJM / CARAVAGGIO",
+      "title": "Apixaban for the Treatment of Venous Thromboembolism Associated with Cancer (Agnelli et al., N Engl J Med 2020; PMID 32223112)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32223112/",
+      "publishedDate": "2020-04-23"
+    },
+    {
+      "id": "calisto-2010",
+      "authority": "NEJM / CALISTO",
+      "title": "Fondaparinux for the treatment of superficial-vein thrombosis in the legs (Decousus et al., N Engl J Med 2010; PMID 20860504)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20860504/",
+      "publishedDate": "2010-09-23"
+    },
+    {
+      "id": "nhlbi-vte",
+      "authority": "NIH / NHLBI",
+      "title": "Venous Thromboembolism, DVT and Pulmonary Embolism (US-Gov-Public-Domain)",
+      "url": "https://www.nhlbi.nih.gov/health/venous-thromboembolism",
+      "publishedDate": "2026-12-22"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "vte-retail-triage",
+      "category": "triage",
+      "title": {
+        "fr": "Ne jamais exclure une TEV au comptoir de pharmacie",
+        "en": "Never rule out VTE at the pharmacy counter"
+      },
+      "criteria": {
+        "fr": "EP suspectée (dyspnée subite, douleur pleurétique, hémoptysie, syncope, tachycardie) -> 911 IMMÉDIATEMENT. TVP suspectée (œdème unilatéral mollet/cuisse, chaleur, érythème, immobilisation/chirurgie/cancer/œstrogènes, contexte Wells) -> urgence/écho-Doppler le jour même.",
+        "en": "Suspected PE (sudden dyspnea, pleuritic chest pain, hemoptysis, syncope, tachycardia) -> 911 IMMEDIATELY. Suspected DVT (unilateral calf/thigh swelling, warmth, erythema, immobilization/surgery/cancer/estrogen, Wells context) -> same-day ED/Doppler ultrasound."
+      },
+      "citationRef": "thrombosis-canada-guides"
+    },
+    {
+      "id": "svt-criteria",
+      "category": "svt",
+      "title": {
+        "fr": "Thrombose veineuse superficielle (TVS) — critère SFJ",
+        "en": "Superficial vein thrombosis (SVT) — SFJ proximity"
+      },
+      "criteria": {
+        "fr": "Échographie requise pour exclure une TVP concomitante et mesurer la distance de la jonction saphéno-fémorale (JSF). Si >= 5 cm de long et > 3 cm de la JSF : fondaparinux 2,5 mg SC OD x 45 jours (CALISTO) ou rivaroxaban 10 mg OD x 45 jours (SURPRISE). Si <= 3 cm de la JSF : traiter comme une TVP complète.",
+        "en": "Ultrasound required to exclude concomitant DVT and measure saphenofemoral junction (SFJ) proximity. If >= 5 cm long and > 3 cm from SFJ: fondaparinux 2.5 mg SC OD x 45 days (CALISTO) or rivaroxaban 10 mg OD x 45 days (SURPRISE). If <= 3 cm from SFJ: treat as full DVT."
+      },
+      "citationRef": "calisto-2010"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "vte-duration-targets",
+      "population": {
+        "fr": "Adulte TVP / EP confirmée",
+        "en": "Adult confirmed DVT / PE"
+      },
+      "parameter": {
+        "fr": "Durée et prévention secondaire prolongée",
+        "en": "Duration and extended reduced-dose prevention"
+      },
+      "targetRange": {
+        "fr": "Provoquée (facteur chirurgical/transitoire majeur) : 3 mois puis arrêt. Non provoquée ou facteur persistant : >= 3–6 mois puis réévaluation ; après >= 6 mois pleine dose, options réduites : apixaban 2,5 mg BID ou rivaroxaban 10 mg OD.",
+        "en": "Provoked (major transient surgical/non-surgical factor): 3 mo then stop. Unprovoked or persistent factor: >= 3–6 mo then reassess indefinite therapy; after >= 6 mo full dose, reduced options: apixaban 2.5 mg BID or rivaroxaban 10 mg OD."
+      },
+      "rationale": {
+        "fr": "Équilibre entre prévention des récidives et risque hémorragique (AMPLIFY-EXT / EINSTEIN CHOICE).",
+        "en": "Balances recurrence protection against bleeding hazard (AMPLIFY-EXT / EINSTEIN CHOICE)."
+      },
+      "citationRef": "thrombosis-canada-guides"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "apixaban-vte",
+      "drugClass": {
+        "fr": "AOD anti-Xa (sans relais HBPM initial)",
+        "en": "Anti-Xa DOAC (no parenteral lead-in)"
+      },
+      "medicationInn": "apixaban",
+      "brandExamplesCanada": ["Eliquis"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "10 mg PO BID x 7 jours (AUCUN relais HBPM).",
+        "en": "10 mg PO BID x 7 days (NO LMWH lead-in)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "5 mg PO BID (prolongé >= 6 mois : 2,5 mg BID).",
+        "en": "5 mg PO BID (extended >= 6 mo: 2.5 mg BID)."
+      },
+      "titrationGuidance": {
+        "fr": "Les critères de réduction 2-sur-3 de la FA NE S’APPLIQUENT PAS en TEV !",
+        "en": "NVAF 2-of-3 dose-reduction criteria do NOT apply to acute VTE!"
+      },
+      "renalAdjustment": {
+        "fr": "Prudence si CrCl 15–24 mL/min ; éviter si < 15 mL/min.",
+        "en": "Caution if CrCl 15–24 mL/min; avoid if < 15 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Éviter si Child-Pugh C.",
+        "en": "Avoid in Child-Pugh C."
+      },
+      "contraindications": {
+        "fr": "Saignement actif, grossesse/allaitement, double inhibiteur puissant CYP3A4/P-gp.",
+        "en": "Active bleeding, pregnancy/lactation, strong dual CYP3A4/P-gp inhibitor."
+      },
+      "adverseEffects": {
+        "fr": "Hémorragie (moindre risque GI que rivaroxaban).",
+        "en": "Bleeding (lower GI risk than rivaroxaban)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (Eliquis).",
+        "en": "Marketed in Canada (Eliquis)."
+      },
+      "clinicalPearls": {
+        "fr": "Option privilégiée chez les patients > 120 kg / IMC > 40 avec rivaroxaban.",
+        "en": "Preferred option alongside rivaroxaban in severe obesity (> 120 kg / BMI > 40)."
+      },
+      "citationRef": "amplify-2013"
+    },
+    {
+      "id": "rivaroxaban-vte",
+      "drugClass": {
+        "fr": "AOD anti-Xa (sans relais HBPM initial)",
+        "en": "Anti-Xa DOAC (no parenteral lead-in)"
+      },
+      "medicationInn": "rivaroxaban",
+      "brandExamplesCanada": ["Xarelto"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "15 mg PO BID x 21 jours AVEC ALIMENTS.",
+        "en": "15 mg PO BID x 21 days WITH FOOD."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "20 mg PO DIE AVEC ALIMENTS (prolongé >= 6 mois : 10 mg OD).",
+        "en": "20 mg PO daily WITH FOOD (extended >= 6 mo: 10 mg OD)."
+      },
+      "titrationGuidance": {
+        "fr": "La prise alimentaire est OBLIGATOIRE pour toute dose >= 15 mg (biodisponibilité).",
+        "en": "Food intake is MANDATORY for all doses >= 15 mg (bioavailability)."
+      },
+      "renalAdjustment": {
+        "fr": "Prudence CrCl 15–29 mL/min ; éviter si < 15 mL/min.",
+        "en": "Caution CrCl 15–29 mL/min; avoid if < 15 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "CI si Child-Pugh B ou C avec coagulopathie.",
+        "en": "CI in Child-Pugh B or C with coagulopathy."
+      },
+      "contraindications": {
+        "fr": "Saignement actif, grossesse/allaitement, inhibiteur puissant CYP3A4/P-gp.",
+        "en": "Active bleeding, pregnancy/lactation, strong CYP3A4/P-gp inhibitor."
+      },
+      "adverseEffects": {
+        "fr": "Hémorragie (surtout GI muqueuse).",
+        "en": "Bleeding (especially GI mucosal)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (Xarelto).",
+        "en": "Marketed in Canada (Xarelto)."
+      },
+      "clinicalPearls": {
+        "fr": "Aussi utilisé à 10 mg OD x 45 jours en TVS >= 5 cm (> 3 cm JSF).",
+        "en": "Also used at 10 mg OD x 45 days for SVT >= 5 cm (> 3 cm from SFJ)."
+      },
+      "citationRef": "einstein-dvt-2010"
+    },
+    {
+      "id": "dabigatran-edoxaban-vte",
+      "drugClass": {
+        "fr": "AOD nécessitant un relais parentéral HBPM 5–10 jours",
+        "en": "DOACs requiring 5–10 day parenteral LMWH lead-in"
+      },
+      "medicationInn": "dabigatran / edoxaban",
+      "brandExamplesCanada": ["Pradaxa", "Lixiana"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "5 à 10 jours d’HBPM parentérale OBLIGATOIRE AVANT de débuter.",
+        "en": "5 to 10 days of parenteral LMWH MANDATORY BEFORE starting."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Dabigatran 150 mg BID (110 mg BID si >= 80 ans/risque hémorragique) ; édoxaban 60 mg OD (30 mg OD si CrCl 15–50, <= 60 kg ou inhibiteur P-gp puissant).",
+        "en": "Dabigatran 150 mg BID (110 mg BID if >= 80 y/bleed risk); edoxaban 60 mg OD (30 mg OD if CrCl 15–50, <= 60 kg, or potent P-gp inhibitor)."
+      },
+      "titrationGuidance": {
+        "fr": "Ne jamais débuter dabigatran/édoxaban directement au jour 1 sans HBPM préalable.",
+        "en": "Never start dabigatran/edoxaban directly on day 1 without LMWH lead-in."
+      },
+      "renalAdjustment": {
+        "fr": "Piège canadien dabigatran : CI ABSOLUE CrCl < 30 mL/min (pas de 75 mg BID américain). Édoxaban : note CrCl > 95 spécifique à la FA.",
+        "en": "Canadian dabigatran trap: ABSOLUTE CI CrCl < 30 mL/min (no US 75 mg BID). Edoxaban: CrCl > 95 warning is NVAF-specific."
+      },
+      "hepaticAdjustment": {
+        "fr": "Éviter en insuffisance hépatique sévère.",
+        "en": "Avoid in severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "Grossesse/allaitement, saignement actif, dronédarone + dabigatran.",
+        "en": "Pregnancy/lactation, active bleeding, dronedarone + dabigatran."
+      },
+      "adverseEffects": {
+        "fr": "Dyspepsie (dabigatran — garder au flacon d’origine), saignement.",
+        "en": "Dyspepsia (dabigatran — keep in original bottle), bleeding."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Disponibles au Canada (Pradaxa, Lixiana). Préférer apixaban/rivaroxaban/warfarine si > 120 kg / IMC > 40.",
+        "en": "Marketed in Canada (Pradaxa, Lixiana). Prefer apixaban/rivaroxaban/warfarin if > 120 kg / BMI > 40."
+      },
+      "clinicalPearls": {
+        "fr": "Warfarine : chevauchement HBPM >= 5 jours ET jusqu’à RIN >= 2,0 pendant 24 h (cible 2,0–3,0).",
+        "en": "Warfarin: overlap LMWH >= 5 days AND until INR >= 2.0 for 24 h (target 2.0–3.0)."
+      },
+      "citationRef": "thrombosis-canada-guides"
+    },
+    {
+      "id": "lmwh-cat-pregnancy",
+      "drugClass": {
+        "fr": "Héparines de bas poids moléculaire (HBPM)",
+        "en": "Low-molecular-weight heparins (LMWH)"
+      },
+      "medicationInn": "enoxaparin / dalteparin / tinzaparin",
+      "brandExamplesCanada": ["Lovenox", "Inclunox", "Fragmin", "Innohep"],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Énoxaparine 1 mg/kg q12h ou 1,5 mg/kg q24h ; daltéparine 200 UI/kg q24h ; tinzaparine 175 UI/kg q24h.",
+        "en": "Enoxaparin 1 mg/kg q12h or 1.5 mg/kg q24h; dalteparin 200 IU/kg q24h; tinzaparin 175 IU/kg q24h."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "CAT daltéparine CLOT : 200 UI/kg x 1 mois -> 150 UI/kg x 5 mois (max 18 000 UI/j).",
+        "en": "CAT dalteparin CLOT: 200 IU/kg x 1 mo -> 150 IU/kg x 5 mo (max 18,000 IU/d)."
+      },
+      "titrationGuidance": {
+        "fr": "Surveiller plaquettes (TIH) et éviter toute injection avant anesthésie neuraxiale (911 si dorsalgie/faiblesse jambes).",
+        "en": "Monitor platelets (HIT) and respect neuraxial anesthesia hold windows (911 for back pain/leg weakness)."
+      },
+      "renalAdjustment": {
+        "fr": "Énoxaparine CrCl < 30 -> 1 mg/kg q24h ; daltéparine/tinzaparine selon anti-Xa (tinzaparine prudence 20–30).",
+        "en": "Enoxaparin CrCl < 30 -> 1 mg/kg q24h; dalteparin/tinzaparin anti-Xa monitoring (tinzaparin caution 20–30)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Prudence si coagulopathie ou thrombocytopénie.",
+        "en": "Caution with coagulopathy or thrombocytopenia."
+      },
+      "contraindications": {
+        "fr": "TIH active, saignement majeur, PLT < 50 x 10^9/L sans hématologie.",
+        "en": "Active HIT, major bleeding, PLT < 50 x 10^9/L without hematology."
+      },
+      "adverseEffects": {
+        "fr": "Saignement, hématome spinal/épidural (911), TIH, ostéoporose prolongée.",
+        "en": "Bleeding, spinal/epidural hematoma (911), HIT, prolonged-use bone loss."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Biosimilaires énoxaparine au Québec (Inclunox, Noromby, Redesca). Grossesse : seringues préremplies SANS agent de conservation (éviter fioles multidoses avec alcool benzylique !).",
+        "en": "Quebec enoxaparin biosimilars (Inclunox, Noromby, Redesca). Pregnancy: preservative-free prefilled syringes ONLY (avoid benzyl-alcohol multidose vials!)."
+      },
+      "clinicalPearls": {
+        "fr": "Thrombose associée au cancer (CAT) : préférer HBPM aux AOD dans les cancers GI/GU luminaux non réséqués !",
+        "en": "Cancer-associated thrombosis (CAT): prefer LMWH over DOACs in unresected luminal GI/GU cancers!"
+      },
+      "citationRef": "caravaggio-2020"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "vte-nsaid-bleed",
+      "category": "bleeding-hemostasis",
+      "direction": {
+        "fr": "Hausse marquée du risque d’hémorragie majeure/GI",
+        "en": "Marked increase in major/GI bleeding"
+      },
+      "interactingAgents": ["apixaban", "rivaroxaban", "dabigatran", "edoxaban", "warfarin", "LMWH", "ibuprofen", "naproxen"],
+      "mechanism": {
+        "fr": "Synergie antiplaquettaire/lésion muqueuse + anticoagulation.",
+        "en": "Antiplatelet/mucosal injury additive to anticoagulation."
+      },
+      "clinicalManagement": {
+        "fr": "Éviter les AINS oraux ; préférer acétaminophène. Signes d’hémorragie majeure/intracrânienne -> 911.",
+        "en": "Avoid oral NSAIDs; favor acetaminophen. Major/intracranial bleeding -> 911."
+      },
+      "citationRef": "thrombosis-canada-guides"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "cat-selection-algo",
+      "profile": {
+        "fr": "Thrombose associée au cancer (CAT)",
+        "en": "Cancer-associated thrombosis (CAT)"
+      },
+      "initialDose": {
+        "fr": "AOD anti-Xa (apixaban, édoxaban post-HBPM, rivaroxaban) ou HBPM (daltéparine, tinzaparine, énoxaparine).",
+        "en": "Anti-Xa DOAC (apixaban, edoxaban post-LMWH, rivaroxaban) or LMWH (dalteparin, tinzaparin, enoxaparin)."
+      },
+      "stepAdjustment": {
+        "fr": "Préférer HBPM si cancer GI/GU luminal non réséqué, PLT < 50 x 10^9/L ou interaction anticancéreuse CYP3A4/P-gp majeure.",
+        "en": "Prefer LMWH if unresected luminal GI/GU cancer, PLT < 50 x 10^9/L, or major CYP3A4/P-gp anticancer DDI."
+      },
+      "monitoringInterval": {
+        "fr": "Hb, PLT, créatinine/CrCl et bilan hépatique périodiques.",
+        "en": "Periodic Hb, PLT, SCr/CrCl, and hepatic panel."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Référer en hématologie/oncologie si saignement, récidive sous traitement ou thrombocytopénie.",
+        "en": "Refer to hematology/oncology for bleeding, recurrence on therapy, or thrombocytopenia."
+      },
+      "citationRef": "caravaggio-2020"
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "vte-followup",
+      "phase": {
+        "fr": "Suivi post-amorce et transition 3–6 mois",
+        "en": "Post-start check and 3–6 mo review"
+      },
+      "parameters": {
+        "fr": "creatinine, dfge, hb, plt, inr (si warfarine), d_dimer (diagnostique uniquement, jamais suivi AOD), poids, observance et prise alimentaire (rivaroxaban).",
+        "en": "creatinine, dfge, hb, plt, inr (if warfarin), d_dimer (diagnostic rule-out only, never DOAC titration), weight, adherence, and food intake (rivaroxaban)."
+      },
+      "interval": {
+        "fr": "1–2 sem post-amorce (transition dose d’attaque -> entretien !), puis 3 mois et 6 mois.",
+        "en": "1–2 wk post-start (verify loading -> maintenance switch!), then 3 mo and 6 mo."
+      },
+      "actionThresholds": {
+        "fr": "Vérifier l’arrêt des doses d’attaque (apixaban jour 7, rivaroxaban jour 21). Un TCA/aPTT normal n’exclut JAMAIS la présence d’un AOD anti-Xa.",
+        "en": "Confirm loading step-down (apixaban day 7, rivaroxaban day 21). Normal aPTT NEVER excludes therapeutic anti-Xa DOAC levels."
+      },
+      "citationRef": "thrombosis-canada-guides"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "pregnancy-vte-lmwh",
+      "population": {
+        "fr": "Grossesse — TEV",
+        "en": "Pregnancy — VTE"
+      },
+      "recommendations": {
+        "fr": "HBPM UNIQUEMENT (énoxaparine, daltéparine, tinzaparine en seringues préremplies sans agent de conservation).",
+        "en": "LMWH ONLY (enoxaparin, dalteparin, tinzaparin in preservative-free prefilled syringes)."
+      },
+      "cautionsAndExclusions": {
+        "fr": "ÉVITER tous les AOD et la warfarine (tératogénicité / passage placentaire). Éviter les fioles multidoses avec alcool benzylique.",
+        "en": "AVOID all DOACs and warfarin (teratogenic/placental transfer). Avoid benzyl-alcohol multidose vials."
+      },
+      "citationRef": "thrombosis-canada-guides"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "vte-compression-sox",
+      "topic": {
+        "fr": "Bas de compression graduée et syndrome post-thrombotique (SOX)",
+        "en": "Graduated compression stockings & PTS (SOX)"
+      },
+      "guidance": {
+        "fr": "Les bas élastiques systématiques NE SONT PAS recommandés uniquement pour prévenir le SPT (essai SOX), mais la compression 20–30 / 30–40 mmHg soulage l’œdème et la douleur une fois la MVAS/AOMI écartée (ABI).",
+        "en": "Routine elastic stockings are NOT recommended solely to prevent PTS (SOX trial), though 20–30 / 30–40 mmHg compression relieves acute/chronic swelling & pain once PAD is excluded (ABI)."
+      },
+      "citationRef": "thrombosis-canada-guides"
+    }
+  ]
+}
