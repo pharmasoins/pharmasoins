@@ -993,10 +993,14 @@ test('plain-language UI copy omits PMS and unnecessary technical jargon in Param
   const qrStart = tableauHtml.indexOf('id="patient-qr-dialog"');
   const qrEnd = tableauHtml.indexOf('</dialog>', qrStart);
   const qrSlice = visibleText(tableauHtml.slice(qrStart, qrEnd));
+  const wizStart = tableauHtml.indexOf('id="production-wizard-dialog"');
+  const wizEnd = tableauHtml.indexOf('</dialog>', wizStart);
+  const wizSlice = visibleText(tableauHtml.slice(wizStart, wizEnd));
 
   const bannedUiJargon = /\bPMS\b|\bBYOK\b|PBKDF2|AES-256|cache KV|sovereign_models|cql-hardware|fail-closed|E\.164|CDR\/MDR|Data Locality|CSP_EXTRA_CONNECT_SRC|ca-montreal-1|DNS-Only|mailto:/i;
   assert.doesNotMatch(settingsSlice, bannedUiJargon, 'Parametres visible copy must stay plain language');
   assert.doesNotMatch(qrSlice, bannedUiJargon, '#patient-qr-dialog visible copy must stay plain language');
+  assert.doesNotMatch(wizSlice, bannedUiJargon, '#production-wizard-dialog visible copy must stay plain language');
   const siteLangValuesOnly = siteLangJs
     .replace(/\['(?:byok-[a-z0-9-]+|settings-byok-[a-z0-9-]+|direct-link-copy-pms-btn)',/g, "['',")
     .replace(/#(?:byok|settings-byok)[a-z0-9-]*/gi, '')
@@ -1125,18 +1129,17 @@ test('production mode state persists cleanly across browser, .pharmasoins bundle
   vault.lock('done');
 });
 
-test('tableau.html exposes Mode démo badge, explainer overview cards, and guided real-patient setup card', () => {
+test('tableau.html exposes Mode démo badge, compact overview strip, 4-step illustrated wizard, (i) tips, and demo reminder', () => {
   const tableauHtml = fs.readFileSync(new URL('../site/tableau.html', import.meta.url), 'utf8');
   assert.match(tableauHtml, /<button type="button" id="workspace-mode-badge"[^>]*>Mode démo<\/button>/);
   for (const id of [
-    'settings-overview-ai', 'settings-overview-ai-desc',
-    'settings-overview-sms', 'settings-overview-sms-desc',
-    'settings-overview-email', 'settings-overview-email-desc',
-    'production-setup-card', 'production-activate-btn',
-    'prod-law-ack-check', 'prod-cql-draft-email-btn',
-    'prod-cql-copy-req-btn', 'production-dpa-details',
-    'prod-opt-offline-check', 'prod-print-pack-btn',
+    'settings-overview-ai', 'settings-overview-sms', 'settings-overview-email',
+    'production-setup-card', 'production-wizard-open-btn', 'production-wizard-dialog',
+    'production-activate-btn', 'prod-law-ack-check', 'prod-cql-draft-email-btn',
+    'prod-cql-copy-req-btn', 'production-dpa-details', 'prod-opt-offline-check',
+    'prod-print-pack-btn', 'demo-reminder-popup', 'info-tip-popover',
   ]) {
     assert.ok(tableauHtml.includes(`id="${id}"`), `tableau.html missing #${id}`);
   }
+  assert.ok(tableauHtml.includes('class="info-tip-btn"'), 'tableau.html missing .info-tip-btn triggers');
 });

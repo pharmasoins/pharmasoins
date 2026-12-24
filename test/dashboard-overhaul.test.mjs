@@ -1183,3 +1183,25 @@ test('expanded Horaire calendar views, Paramètres AI routing cards, and ZDR com
     assert.doesNotMatch(read(rel), banned, `${rel} must not contain retired cloud AI references`);
   }
 });
+
+test('remote switch-pharmacy controls, compact month pills, and scoped schedule counts stay wired', () => {
+  const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
+  const tableauHtml = readSite('tableau.html');
+  const connexionHtml = readSite('connexion.html');
+  const tableauJs = readSite('tableau.js');
+  const intakeCss = readSite('intake.css');
+
+  for (const id of [
+    'vault-remote-gate-switch',
+    'vault-remote-locked-switch',
+    'remote-switch-pharmacy',
+    'vault-remote-switch-pharmacy',
+  ]) {
+    assert.ok(tableauHtml.includes(`id="${id}"`), `tableau.html missing #${id}`);
+    assert.ok(tableauJs.includes(id), `tableau.js missing ${id}`);
+  }
+  assert.ok(connexionHtml.includes('id="connexion-forget-device-btn"'));
+  assert.match(intakeCss, /button\.cal-event-pill\s*\{[^}]*min-height:\s*22px/);
+  assert.match(tableauJs, /const pendingCount = allFollowUps\.filter\(\(fu\) => fu\.status === 'pending' && inActiveDateScope\(fuCountDay\(fu\)\)\)/);
+  assert.match(tableauJs, /const completedCount = allFollowUps\.filter\(\(fu\) => fu\.status === 'completed' && inActiveDateScope\(fuCountDay\(fu\)\)\)/);
+});

@@ -11,7 +11,7 @@
   <link rel="canonical" href="https://pharmasoins.ca/connexion">
   <title>Se connecter — Pharmasoins</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261218-rem1">
+  <link rel="stylesheet" href="/intake.css?v=20261224-ux9">
   <script src="/theme.js?v=20261207-audit"></script>
 </head>
 <body class="discovery">
@@ -30,6 +30,10 @@
     <p id="connexion-pending" class="banner" role="note" hidden>Une demande de consultation vous attend. Elle sera prête à ajouter à votre pharmacie dès la connexion.</p>
     <p id="connexion-closed" class="notice" role="note" hidden>La connexion pharmacie en ligne n’est pas encore ouverte.</p>
     <p id="connexion-local-tip" class="note"><strong>À la pharmacie :</strong> ouvrez directement votre dossier partagé depuis le <a href="/tableau">Tableau de bord</a>, sans connexion web. Cette page sert uniquement à l’accès à distance (activé dans <em>Paramètres → Dossier &amp; sauvegardes</em>).</p>
+    <div id="connexion-trusted-device-banner" class="note connexion-trusted-banner" hidden>
+      <p id="connexion-trusted-device-text" class="small">Cet appareil est mémorisé (30 jours) pour une pharmacie précédente. Vous pouvez l’oublier pour vous connecter à une autre pharmacie.</p>
+      <button type="button" id="connexion-forget-device-btn" class="secondary compact-btn">Oublier cet appareil et changer de pharmacie</button>
+    </div>
     <form id="connexion-form" novalidate hidden>
       <div class="field">
         <label for="login-phone">Numéro de téléphone ou courriel</label>
@@ -125,7 +129,7 @@
       <p id="reset-confirm-status" class="status" role="status" aria-live="polite"></p>
     </form>
   </main>
-  <script type="module" src="/connexion.js?v=20261218-rem1"></script>
-  <script type="module" src="/site-lang.js?v=20261224-ux8"></script>
+  <script type="module" src="/connexion.js?v=20261224-ux9"></script>
+  <script type="module" src="/site-lang.js?v=20261224-ux9"></script>
 </body>
 </html>

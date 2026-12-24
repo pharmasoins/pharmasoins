@@ -2207,6 +2207,35 @@ test('0004_remote_access_hardening D1 store revokes all remote sessions & truste
     body: JSON.stringify({ email, challengeId: loginInit2.challengeId, code: loginOtp2, trustDevice: true }),
   });
   assert.equal((await remoteBrowser(`${publicOrigin}/api/remote-vault/meta`)).status, 200);
+  const statusTrusted = await (await remoteBrowser(`${publicOrigin}/api/remote-vault/status`)).json();
+  assert.equal(statusTrusted.authenticated, true);
+  assert.equal(statusTrusted.trustedDevice, true);
+
+  // POST /logout with forgetDevice:true clears the 30-day trusted-device cookie and row.
+  const logoutForget = await remoteBrowser(`${publicOrigin}/api/remote-vault/logout`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ forgetDevice: true }),
+  });
+  assert.equal(logoutForget.status, 200);
+  const statusAfterForget = await (await remoteBrowser(`${publicOrigin}/api/remote-vault/status`)).json();
+  assert.equal(statusAfterForget.authenticated, false);
+  assert.equal(statusAfterForget.trustedDevice, false);
+  assert.equal((await store.countTrustedDevicesForVault(vaultId)), 0);
+
+  // Re-login requires 2FA again once forgotten.
+  const loginInit3 = await (await remoteBrowser(`${publicOrigin}/api/remote-vault/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, clientAuthKey: authKey2 }),
+  })).json();
+  assert.equal(loginInit3.mfaRequired, true);
+  const loginOtp3 = (String(sentMail.at(-1)?.text ?? '').match(/\b\d{6}\b/) ?? [])[0];
+  await remoteBrowser(`${publicOrigin}/api/remote-vault/login/verify`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, challengeId: loginInit3.challengeId, code: loginOtp3, trustDevice: true }),
+  });
 
   const rotRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/rotate-sync-token`, {
     method: 'POST',

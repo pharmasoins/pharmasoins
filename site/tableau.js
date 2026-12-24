@@ -487,6 +487,176 @@ function renderSmsProviderGuide(providerRaw) {
 }
 
 let lastProductionModeActive = null;
+let currentWizardStep = 1;
+let activeInfoTipBtn = null;
+let demoReminderTimer = null;
+
+const DEMO_REMINDER_DISMISSED_KEY = 'pharmasoins:demo-reminder-dismissed';
+const DEMO_REMINDER_SNOOZE_KEY = 'pharmasoins:demo-reminder-snooze-until';
+
+const INFO_TIPS = Object.freeze({
+  'overview-ai': {
+    fr: 'Aide à structurer vos notes et résumés. En mode démo, n’inscrivez aucun nom de patient. Pour de vrais patients : désactivez l’IA externe, utilisez une IA locale ou connectez votre compte CQL Canada.',
+    en: 'Helps structure notes and summaries. In demo mode, enter no patient names. For real patients: disable external AI, run local AI, or connect your own CQL Canada account.',
+  },
+  'overview-sms': {
+    fr: 'Permet d’envoyer le lien du formulaire patient par texto. Optionnel : le copier-coller fonctionne sans rien configurer, et aucun renseignement médical n’est envoyé par texto.',
+    en: 'Sends the patient form link by text message. Optional: copy and paste works with zero setup, and no medical info is ever sent by text.',
+  },
+  'overview-email': {
+    fr: 'Ouvre un brouillon prêt à envoyer dans votre propre messagerie (Outlook, Gmail ou messagerie locale). Optionnel : aucun courriel patient ne passe par nos serveurs.',
+    en: 'Opens a ready draft in your own inbox (Outlook, Gmail, or desktop email app). Optional: patient emails never pass through our servers.',
+  },
+  'why-local': {
+    fr: 'Pharmasoins reste gratuit et libre, mais ne peut pas héberger de base centrale de dossiers patients : la Loi 25, la LRSSS et la hausse des cyberattaques demandent que chaque pharmacie garde ses dossiers sous son propre contrôle.',
+    en: 'Pharmasoins stays free and open source, and cannot host a central patient database: Quebec Law 25, LRSSS, and rising cyber risks require each pharmacy to keep records under its own control.',
+  },
+  'qr-relay': {
+    fr: 'Vos dossiers enregistrés restent toujours dans votre dossier local. Seule l’affiche QR en salle d’attente utilise par défaut une boîte temporaire chiffrée (illisible par nous, supprimée à la réception ou après 24 h). Cochez le mode hors ligne strict à l’étape 3 pour zéro transit en ligne.',
+    en: 'Your saved files always stay in your local folder. Only the waiting-room QR poster uses an optional temporary encrypted drop box (unreadable by us, deleted on pickup or after 24 h). Turn on strict offline mode in step 3 for zero online transit.',
+  },
+  'cql-what': {
+    fr: 'Canada Quant Labs est une entreprise canadienne (Colombie-Britannique) qui offre un accès IA sans conservation des données. Votre pharmacie signe son entente directement avec eux — Pharmasoins ne voit jamais vos échanges.',
+    en: 'Canada Quant Labs is a Canadian company (British Columbia) offering zero-retention AI access. Your pharmacy signs its agreement directly with them — Pharmasoins never sees your prompts.',
+  },
+  'local-ai-what': {
+    fr: 'Exécute l’IA directement sur l’ordinateur de la pharmacie (Ollama ou LM Studio). Aucune donnée ne quitte le réseau local et aucune connexion Internet externe n’est requise.',
+    en: 'Runs AI directly on the pharmacy computer (Ollama or LM Studio). No data leaves your local network and no external internet connection is required.',
+  },
+  'strict-offline': {
+    fr: 'Désactive même la boîte de dépôt temporaire de l’affiche QR en salle d’attente : les patients vous montrent un code QR hors ligne à scanner au comptoir, pour zéro transit sur nos serveurs.',
+    en: 'Turns off even the temporary encrypted drop box for the waiting-room QR poster: patients show an offline QR code scanned at the counter, for zero transit through our servers.',
+  },
+  'law25-resp': {
+    fr: 'La pharmacie demeure responsable de son dossier partagé local, de ses sauvegardes, de ses accès d’équipe et des ententes directes signées avec ses fournisseurs externes (ex. CQL Canada ou service SMS choisi). Pharmasoins n’est pas certifié par Santé Québec.',
+    en: 'Your pharmacy remains responsible for its shared local folder, backups, team access, and direct agreements signed with external providers (e.g., CQL Canada or your chosen SMS service). Pharmasoins is not certified by Santé Québec.',
+  },
+});
+
+function hideInfoTip() {
+  const pop = $('info-tip-popover');
+  if (pop) pop.hidden = true;
+  if (activeInfoTipBtn) {
+    activeInfoTipBtn.setAttribute('aria-expanded', 'false');
+    activeInfoTipBtn = null;
+  }
+}
+
+function toggleInfoTip(btn) {
+  const pop = $('info-tip-popover');
+  if (!btn || !pop) return;
+  if (activeInfoTipBtn === btn && !pop.hidden) {
+    hideInfoTip();
+    return;
+  }
+  const key = btn.dataset.infoTip || '';
+  const entry = INFO_TIPS[key];
+  if (!entry) return;
+  hideInfoTip();
+  const en = isDashEn();
+  pop.textContent = en ? entry.en : entry.fr;
+
+  // Keep popover inside an open modal dialog so it renders in the top layer above ::backdrop.
+  const hostDialog = btn.closest?.('dialog[open]');
+  const desiredParent = hostDialog || document.body;
+  if (pop.parentElement !== desiredParent) desiredParent?.appendChild?.(pop);
+
+  pop.hidden = false;
+  btn.setAttribute('aria-expanded', 'true');
+  activeInfoTipBtn = btn;
+
+  const rect = btn.getBoundingClientRect();
+  const vw = globalThis.innerWidth || 1280;
+  const vh = globalThis.innerHeight || 800;
+  const popW = pop.offsetWidth || 300;
+  const popH = pop.offsetHeight || 96;
+  const left = Math.max(12, Math.min(vw - popW - 12, rect.left + (rect.width / 2) - (popW / 2)));
+  const topBelow = rect.bottom + 8;
+  const top = (topBelow + popH <= vh - 12) ? topBelow : Math.max(12, rect.top - popH - 8);
+  pop.style.left = `${Math.round(left)}px`;
+  pop.style.top = `${Math.round(top)}px`;
+}
+
+function hideDemoReminder() {
+  if (demoReminderTimer) {
+    globalThis.clearTimeout?.(demoReminderTimer);
+    demoReminderTimer = null;
+  }
+  if ($('demo-reminder-popup')) $('demo-reminder-popup').hidden = true;
+}
+
+function scheduleDemoReminderIfNeeded() {
+  const popup = $('demo-reminder-popup');
+  if (!popup) return;
+  if (!hasProductionPharmacyIdentity() || isProductionModeActive()) {
+    hideDemoReminder();
+    return;
+  }
+  const local = safeStorage('localStorage');
+  if (local?.getItem?.(DEMO_REMINDER_DISMISSED_KEY) === '1') {
+    hideDemoReminder();
+    return;
+  }
+  const snoozeUntil = Number(local?.getItem?.(DEMO_REMINDER_SNOOZE_KEY) || 0);
+  if (Number.isFinite(snoozeUntil) && Date.now() < snoozeUntil) {
+    hideDemoReminder();
+    return;
+  }
+  if (demoReminderTimer || !popup.hidden) return;
+  demoReminderTimer = globalThis.setTimeout?.(() => {
+    demoReminderTimer = null;
+    if (hasProductionPharmacyIdentity() && !isProductionModeActive()) {
+      popup.hidden = false;
+    }
+  }, 90_000) ?? null;
+}
+
+function setWizardStep(step) {
+  const clamped = Math.max(1, Math.min(4, Number(step) || 1));
+  currentWizardStep = clamped;
+  hideInfoTip();
+  for (const pane of document.querySelectorAll?.('#production-wizard-dialog .wizard-pane') ?? []) {
+    pane.hidden = Number(pane.dataset.wizardStep) !== clamped;
+  }
+  for (const tab of document.querySelectorAll?.('#production-wizard-dialog .wizard-step-tab') ?? []) {
+    const isCur = Number(tab.dataset.wizardGo) === clamped;
+    tab.classList?.toggle?.('is-current', isCur);
+    tab.setAttribute('aria-selected', String(isCur));
+  }
+  if ($('production-wizard-prev')) $('production-wizard-prev').disabled = clamped <= 1;
+  if ($('production-wizard-next')) $('production-wizard-next').hidden = clamped >= 4;
+  if ($('production-wizard-counter')) {
+    $('production-wizard-counter').textContent = isDashEn() ? `Step ${clamped} / 4` : `Étape ${clamped} / 4`;
+  }
+}
+
+function closeProductionWizard() {
+  hideInfoTip();
+  const dlg = $('production-wizard-dialog');
+  if (dlg?.open && typeof dlg.close === 'function') dlg.close();
+  else if (dlg) dlg.open = false;
+}
+
+async function disconnectRemoteAndSwitchPharmacy(btnEl = null) {
+  hideDemoReminder();
+  stopIncomingPoll();
+  if (btnEl) btnEl.disabled = true;
+  try {
+    if (typeof clearSelfHostedApiKey === 'function') clearSelfHostedApiKey(safeStorage('sessionStorage'));
+    try { safeStorage('sessionStorage')?.removeItem?.(BYOK_SECRETS_SESSION_KEY); } catch { /* storage blocked */ }
+    if (activeVault && activeVault.adapter?.kind === 'remote') {
+      activeVault.stopSyncLoop();
+      await activeVault._syncInFlight?.catch?.(() => null);
+      await activeVault.flushPendingWrites?.().catch?.(() => null);
+      activeVault.onLock = null;
+      activeVault.lock('signout');
+    }
+    await remoteJsonFetch('/logout', { forgetDevice: true }).catch(() => null);
+  } finally {
+    vaultModules?.clearActiveVaultSession?.();
+    location.assign('/connexion?switch=1' + claimHashSuffix(pending));
+  }
+}
 
 function hasProductionSafeAi() {
   return readAiProviderConfig().mode === AI_MODE_DISABLED
@@ -546,16 +716,22 @@ function openCqlRequestDraft(statusTargetId = 'production-setup-status') {
 }
 
 function openProductionSetupCard() {
-  panel('settings');
-  const card = $('production-setup-card');
-  if (card) {
-    card.open = true;
-    card.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-  }
+  hideDemoReminder();
   syncProductionSetupUi();
+  const vaultOk = hasProductionPharmacyIdentity();
+  const aiOk = hasProductionSafeAi();
+  const lawOk = getByokState().productionLawAck === true;
+  const startStep = !vaultOk ? 1 : (!aiOk ? 2 : (!lawOk ? 4 : 1));
+  setWizardStep(startStep);
+  const dlg = $('production-wizard-dialog');
+  if (dlg && !dlg.open) {
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.open = true;
+  }
 }
 
 function jumpToSettingsTarget(tabName, detailsId = '', focusId = '') {
+  closeProductionWizard();
   panel('settings');
   setSettingsTab(tabName);
   if (detailsId && $(detailsId)) {
@@ -566,9 +742,8 @@ function jumpToSettingsTarget(tabName, detailsId = '', focusId = '') {
   if (focusId) $(focusId)?.focus?.();
 }
 
-function syncProductionSetupUi({ autoCollapseOnInit = false } = {}) {
-  const card = $('production-setup-card');
-  if (!card) return;
+function syncProductionSetupUi() {
+  const bar = $('production-setup-card');
   const en = isDashEn();
   const mode = readAiProviderConfig().mode;
   const localByok = getActiveLocalByokConfig();
@@ -583,14 +758,23 @@ function syncProductionSetupUi({ autoCollapseOnInit = false } = {}) {
   const lawOk = byok.productionLawAck === true;
   const readyCount = [vaultOk, aiOk, lawOk].filter(Boolean).length;
   const prodActive = Boolean(byok.productionModeEnabled && vaultOk && aiOk);
-
-  if (autoCollapseOnInit || (lastProductionModeActive === false && prodActive)) {
-    card.open = !prodActive;
-  } else if (lastProductionModeActive === null && prodActive) {
-    card.open = false;
-  }
   lastProductionModeActive = prodActive;
-  card.classList?.toggle?.('is-active', prodActive);
+
+  bar?.classList?.toggle?.('is-active', prodActive);
+  if ($('production-setup-title')) {
+    $('production-setup-title').textContent = prodActive
+      ? (en ? 'Pharmacy mode is active for real patients' : 'Mode pharmacie actif pour vos patients')
+      : (en ? 'Switch to pharmacy mode (real patients) in 2 minutes' : 'Passez en mode pharmacie (patients réels) en 2 minutes');
+  }
+  if ($('production-wizard-open-btn')) {
+    $('production-wizard-open-btn').textContent = prodActive
+      ? (en ? 'Review setup' : 'Revoir l’assistant')
+      : (en ? 'Launch setup →' : 'Lancer l’assistant →');
+    $('production-wizard-open-btn').className = prodActive ? 'secondary compact-btn' : 'primary compact-btn';
+  }
+  if ($('prod-bar-print-btn')) {
+    $('prod-bar-print-btn').hidden = !prodActive;
+  }
 
   const badge = $('production-setup-badge');
   if (badge) {
@@ -598,12 +782,28 @@ function syncProductionSetupUi({ autoCollapseOnInit = false } = {}) {
       badge.textContent = en ? 'Pharmacy mode active' : 'Mode pharmacie actif';
       badge.className = 'production-setup-badge is-active';
     } else if (readyCount === 3) {
-      badge.textContent = en ? '3 / 3 ready to activate' : '3 / 3 prêts à activer';
+      badge.textContent = en ? '3 / 3 ready' : '3 / 3 prêts';
       badge.className = 'production-setup-badge is-ready';
     } else {
-      badge.textContent = en ? `${readyCount} / 3 required · Demo mode` : `${readyCount} / 3 requis · Mode démo`;
+      badge.textContent = en ? `${readyCount} / 3 · Demo mode` : `${readyCount} / 3 · Mode démo`;
       badge.className = 'production-setup-badge is-demo';
     }
+  }
+
+  // Stepper completion indicators.
+  const stepDoneMap = { 1: vaultOk, 2: aiOk, 3: true, 4: prodActive || lawOk };
+  for (const tab of document.querySelectorAll?.('#production-wizard-dialog .wizard-step-tab') ?? []) {
+    const sNum = Number(tab.dataset.wizardGo);
+    const done = Boolean(stepDoneMap[sNum]);
+    tab.classList?.toggle?.('is-complete', done && sNum !== 3);
+    const dot = tab.querySelector?.('.wizard-step-dot');
+    if (dot) dot.textContent = (done && sNum !== 3) ? '✓' : String(sNum);
+  }
+  $('wizard-ready-vault')?.classList?.toggle?.('is-done', vaultOk);
+  $('wizard-ready-ai')?.classList?.toggle?.('is-done', aiOk);
+  $('wizard-ready-law')?.classList?.toggle?.('is-done', lawOk);
+  if ($('production-wizard-counter')) {
+    $('production-wizard-counter').textContent = en ? `Step ${currentWizardStep} / 4` : `Étape ${currentWizardStep} / 4`;
   }
 
   // Step 1: Local folder & pharmacy identity.
@@ -620,16 +820,16 @@ function syncProductionSetupUi({ autoCollapseOnInit = false } = {}) {
   if (stepVaultDetail) {
     if (inTestMode) {
       stepVaultDetail.textContent = en
-        ? 'You are currently in browser test mode. Open or create your pharmacy shared folder before enabling real patients.'
-        : 'Vous êtes en mode test navigateur. Ouvrez ou créez le dossier partagé de votre pharmacie avant d’activer les vrais patients.';
+        ? 'You are in browser test mode. Open or create your pharmacy shared folder first.'
+        : 'Vous êtes en mode test navigateur. Ouvrez d’abord le dossier partagé de votre pharmacie.';
     } else if (vaultOk) {
       stepVaultDetail.textContent = en
-        ? `Ready for ${pharmacyName} — files remain locally in your shared folder.`
-        : `Prêt pour ${pharmacyName} — les dossiers restent localement dans votre dossier partagé.`;
+        ? `Ready for ${pharmacyName} — files stay locally in your shared folder.`
+        : `Prêt pour ${pharmacyName} — vos dossiers restent localement dans votre dossier partagé.`;
     } else {
       stepVaultDetail.textContent = en
         ? 'Save your pharmacy name in the Pharmacy tab to complete this step.'
-        : 'Enregistrez le nom de votre pharmacie dans l’onglet Pharmacie pour compléter cette étape.';
+        : 'Enregistrez le nom de votre pharmacie dans l’onglet Pharmacie.';
     }
   }
   if (stepVaultBtn) {
@@ -639,10 +839,8 @@ function syncProductionSetupUi({ autoCollapseOnInit = false } = {}) {
   }
 
   // Step 2: Real-patient AI posture.
-  const stepAi = $('prod-step-ai');
   const stepAiBadge = $('prod-step-ai-badge');
   const stepAiDetail = $('prod-step-ai-detail');
-  stepAi?.classList?.toggle?.('is-done', aiOk);
   if (stepAiBadge) {
     stepAiBadge.textContent = aiOk ? (en ? 'Ready' : 'Prêt') : (en ? 'Required' : 'Requis');
     stepAiBadge.className = `production-step-pill ${aiOk ? 'is-done' : 'is-pending'}`;
@@ -651,27 +849,27 @@ function syncProductionSetupUi({ autoCollapseOnInit = false } = {}) {
     if (mode === AI_MODE_DISABLED) {
       stepAiDetail.textContent = en
         ? 'External AI is disabled — local clinical protocols run offline only.'
-        : 'L’IA externe est désactivée — seuls les protocoles cliniques locaux hors ligne sont utilisés.';
+        : 'IA externe désactivée — protocoles cliniques locaux hors ligne seulement.';
     } else if (cqlByok) {
       stepAiDetail.textContent = en
-        ? 'Direct CQL Canada pharmacy account active (confirm your signed privacy agreement with CQL before real patients).'
-        : 'Compte pharmacie CQL Canada actif (assurez-vous d’avoir signé l’entente de confidentialité directe avec CQL avant les vrais patients).';
+        ? 'Direct CQL Canada pharmacy account active (remember to sign your direct agreement with CQL).'
+        : 'Compte pharmacie CQL Canada actif (pensez à signer votre entente directe avec CQL).';
     } else if (localByok) {
       stepAiDetail.textContent = en
         ? 'Local AI on this computer active — stays 100% offline.'
-        : 'IA locale sur cet ordinateur active — reste 100 % hors ligne.';
+        : 'IA locale sur cet ordinateur active — 100 % hors ligne.';
     } else if (selfHosted) {
       stepAiDetail.textContent = en
         ? 'Private local server active — no Pharmasoins relay.'
         : 'Serveur privé local actif — aucun relais par Pharmasoins.';
     } else {
       stepAiDetail.textContent = en
-        ? 'Demo mode accepts no patient names. Disable external AI, run local AI on this computer, or connect your own CQL Canada account.'
-        : 'Le mode démo n’accepte aucun nom de patient. Désactivez l’IA externe, utilisez une IA locale sur cet ordinateur ou connectez votre propre compte CQL Canada.';
+        ? 'Demo mode accepts no patient names. Pick one of the 3 options below.'
+        : 'Le mode démo n’accepte aucun nom de patient. Choisissez une des 3 options ci-dessous.';
     }
   }
 
-  // Step 3: Law 25 / LRSSS local governance acknowledgement.
+  // Step 4: Law 25 / LRSSS local governance acknowledgement.
   const stepLaw = $('prod-step-law');
   const stepLawBadge = $('prod-step-law-badge');
   const lawCheck = $('prod-law-ack-check');
@@ -682,19 +880,19 @@ function syncProductionSetupUi({ autoCollapseOnInit = false } = {}) {
     stepLawBadge.className = `production-step-pill ${lawOk ? 'is-done' : 'is-pending'}`;
   }
 
-  // Optional features summary.
+  // Step 3: Optional features summary.
   const emailPref = EMAIL_PREF_LABELS[byok.emailClientPref] || EMAIL_PREF_LABELS.mailto;
   if ($('prod-opt-email-status')) {
     $('prod-opt-email-status').textContent = en
-      ? `${emailPref.en} ready · patient emails never transit through Pharmasoins.`
-      : `${emailPref.fr} prête · aucun courriel patient ne transite par Pharmasoins.`;
+      ? `${emailPref.en} ready.`
+      : `${emailPref.fr} prête.`;
   }
   if ($('prod-opt-sms-status')) {
     const prov = activeSms ? (activeSms.smsProvider || 'telnyx') : 'none';
     const meta = SMS_PROVIDER_LABELS[prov] || SMS_PROVIDER_LABELS.none;
     $('prod-opt-sms-status').textContent = activeSms
-      ? (en ? `${meta.en} active (direct pharmacy account).` : `${meta.fr} actif (compte direct de la pharmacie).`)
-      : (en ? 'Copy & paste ready with no account · optional direct provider.' : 'Copier-coller prêt sans compte · fournisseur direct en option.');
+      ? (en ? `${meta.en} active.` : `${meta.fr} actif.`)
+      : (en ? 'Copy & paste ready with no account.' : 'Copier-coller prêt sans compte.');
   }
   const offlineCheck = $('prod-opt-offline-check');
   const offlineHint = $('prod-opt-offline-hint');
@@ -714,6 +912,7 @@ function syncProductionSetupUi({ autoCollapseOnInit = false } = {}) {
   if (deactivateBtn) {
     deactivateBtn.hidden = !prodActive;
   }
+  scheduleDemoReminderIfNeeded();
 }
 
 function printProductionComplianceSheet() {
@@ -3714,13 +3913,16 @@ function createCalendarEventButton(entry, { todayKey, en, detailed = false } = {
 
   const head = document.createElement('span');
   head.className = detailed ? 'cal-event-card-head' : 'cal-event-pill-line';
-  const timeSpan = document.createElement('span');
-  timeSpan.className = 'cal-event-time';
-  timeSpan.textContent = tText || (en ? 'Follow-up' : 'Suivi');
+  if (tText || detailed) {
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'cal-event-time';
+    timeSpan.textContent = tText || (en ? 'Follow-up' : 'Suivi');
+    head.append(timeSpan);
+  }
   const titleSpan = document.createElement('span');
   titleSpan.className = 'cal-event-name';
   titleSpan.textContent = nameText;
-  head.append(timeSpan, titleSpan);
+  head.append(titleSpan);
   if (initText && !detailed) {
     const initBadge = document.createElement('span');
     initBadge.className = 'cal-event-init';
@@ -3774,7 +3976,7 @@ function renderMonthCalendarView(host, combined, { year, month, todayKey, en }) 
   const grid = document.createElement('div');
   grid.className = 'cal-month-grid';
   grid.setAttribute('role', 'grid');
-  const MAX_VISIBLE = 4;
+  const MAX_VISIBLE = 5;
   for (const cell of cells) {
     const cellItems = byDay.get(cell.dayIso) ?? [];
     const box = document.createElement('div');
@@ -4146,12 +4348,13 @@ function renderSchedule() {
 
   lastSchedulePrintPayload = { title: headingText, entries: combined };
 
+  const fuCountDay = (fu) => followUpDayKey(fu) || (fu.completedAt ? dayKey(new Date(fu.completedAt)) : '');
   const overdueCount = allFollowUps.filter((fu) => isFollowUpOverdue(fu, todayKey)).length
     + allCases.filter((item) => isCaseOverdue(item, todayKey)).length;
-  const pendingCount = allFollowUps.filter((fu) => fu.status === 'pending' && (allDates || isDayInScheduleRange(followUpDayKey(fu)))).length
-    + allCases.filter((item) => !closed.has(item.status) && (allDates || isDayInScheduleRange(caseDayKey(item)))).length;
-  const completedCount = allFollowUps.filter((fu) => fu.status === 'completed' && (allDates || isDayInScheduleRange(followUpDayKey(fu)))).length
-    + allCases.filter((item) => item.status === 'done' && (allDates || isDayInScheduleRange(caseDayKey(item)))).length;
+  const pendingCount = allFollowUps.filter((fu) => fu.status === 'pending' && inActiveDateScope(fuCountDay(fu))).length
+    + allCases.filter((item) => !closed.has(item.status) && inActiveDateScope(caseDayKey(item))).length;
+  const completedCount = allFollowUps.filter((fu) => fu.status === 'completed' && inActiveDateScope(fuCountDay(fu))).length
+    + allCases.filter((item) => item.status === 'done' && inActiveDateScope(caseDayKey(item))).length;
 
   const summaryHost = $('day-summary');
   if (summaryHost) {
@@ -4193,6 +4396,7 @@ function renderSchedule() {
             if ($('filter-approach')) $('filter-approach').value = 'all';
             if ($('queue-search')) $('queue-search').value = '';
             if ($('filter-all-dates')) $('filter-all-dates').checked = false;
+            if (scheduleViewMode !== 'list') setScheduleViewMode('list', { persist: false });
           }
           renderSchedule();
           if ($('filter-urgency')?.value === 'overdue') {
@@ -4206,6 +4410,7 @@ function renderSchedule() {
         count: pendingCount,
         extraClass: 'is-pending',
         active: pendingActive,
+        title: en ? `Pending (${headingText})` : `En attente (${headingText})`,
         onSelect: () => {
           if (pendingActive) {
             if ($('filter-status')) $('filter-status').value = 'all';
@@ -4222,6 +4427,7 @@ function renderSchedule() {
         count: completedCount,
         extraClass: 'is-completed',
         active: completedActive,
+        title: en ? `Completed (${headingText})` : `Complété (${headingText})`,
         onSelect: () => {
           if (completedActive) {
             if ($('filter-status')) $('filter-status').value = 'all';
@@ -10055,6 +10261,7 @@ async function renderVaultBackupUi() {
   if ($('vault-backup-retention')) $('vault-backup-retention').value = String(prefs.maxFiles);
   if ($('vault-backup-remind-days')) $('vault-backup-remind-days').value = String(prefs.remindAfterDays);
   const isRemoteSession = activeVault.adapter?.kind === 'remote';
+  if ($('vault-remote-switch-pharmacy')) $('vault-remote-switch-pharmacy').hidden = !isRemoteSession;
   if ($('vault-idle-timeout')) {
     const idleMs = idleTimeoutForMeta(activeVault.meta, { isRemote: isRemoteSession });
     $('vault-idle-timeout').value = String(idleMs);
@@ -12056,6 +12263,7 @@ async function renderRemoteVaultUi({ forceSessions = false } = {}) {
   }
   const enabled = Boolean(activeVault.meta?.remoteSync?.enabled);
   const isRemoteSession = activeVault.adapter?.kind === 'remote';
+  if ($('vault-remote-switch-pharmacy')) $('vault-remote-switch-pharmacy').hidden = !isRemoteSession;
   const enrollPanel = $('vault-remote-enroll-panel');
   const activePanel = $('vault-remote-active-panel');
   const quickSummary = $('vault-remote-quick-summary');
@@ -12189,6 +12397,7 @@ function syncVaultGateModeCopy() {
       : 'Entrez le mot de passe d’équipe de votre pharmacie.');
     text('vault-unlock-submit', en ? 'Open pharmacy' : 'Ouvrir la pharmacie');
     text('vault-remote-gate-signout', en ? 'Sign out' : 'Se déconnecter');
+    text('vault-remote-gate-switch', en ? 'Switch pharmacy (forget this device)' : 'Changer de pharmacie (oublier cet appareil)');
   } else if (vaultGateMode === 'remote-locked') {
     if (eyebrow) eyebrow.textContent = en ? 'Remote access' : 'Accès à distance';
     text('vault-gate-title', en ? 'Remote session locked' : 'Session à distance verrouillée');
@@ -12202,6 +12411,7 @@ function syncVaultGateModeCopy() {
           : 'Votre session à distance a été verrouillée. Reconnectez-vous pour ouvrir votre pharmacie.');
     }
     text('vault-remote-reconnect-link', en ? 'Sign in remotely' : 'Se reconnecter à distance');
+    text('vault-remote-locked-switch', en ? 'Switch pharmacy (forget this device)' : 'Changer de pharmacie (oublier cet appareil)');
   } else {
     if (eyebrow) eyebrow.textContent = en ? 'Pharmacy space · No web account' : 'Espace pharmacie · Sans compte web';
     text('vault-gate-title', en ? 'Open your pharmacy folder' : 'Ouvrir le dossier de votre pharmacie');
@@ -12229,6 +12439,7 @@ function setVaultGateMode(mode = 'local', { lockReason = '' } = {}) {
   if ($('vault-test-mode-details')) $('vault-test-mode-details').hidden = !isLocal;
   if ($('vault-remote-locked-actions')) $('vault-remote-locked-actions').hidden = !isRemoteLocked;
   if ($('vault-remote-gate-signout')) $('vault-remote-gate-signout').hidden = !isRemoteUnlock;
+  if ($('vault-remote-gate-switch')) $('vault-remote-gate-switch').hidden = !isRemoteUnlock;
   if (!isLocal) {
     if ($('vault-gate-restore-panel')) $('vault-gate-restore-panel').hidden = true;
     if ($('vault-backend-badge')) $('vault-backend-badge').hidden = true;
@@ -12852,6 +13063,12 @@ async function initVaultGate() {
         mods.clearActiveVaultSession?.();
         location.assign('/connexion' + claimHashSuffix(pending));
       }
+    });
+    $('vault-remote-gate-switch')?.addEventListener('click', () => {
+      void disconnectRemoteAndSwitchPharmacy($('vault-remote-gate-switch'));
+    });
+    $('vault-remote-locked-switch')?.addEventListener('click', () => {
+      void disconnectRemoteAndSwitchPharmacy($('vault-remote-locked-switch'));
     });
 
     $('vault-create-form')?.addEventListener('submit', async (event) => {
@@ -16512,19 +16729,57 @@ function bindDashboardOnce() {
       productionModeActivatedAt: new Date().toISOString(),
       productionLawAck: true,
     });
-    if ($('production-setup-card')) $('production-setup-card').open = false;
+    hideDemoReminder();
+    closeProductionWizard();
     text('production-setup-status', en
       ? 'Pharmacy mode activated for real patients.'
       : 'Mode pharmacie activé pour les vrais patients.');
   });
   $('production-deactivate-btn')?.addEventListener('click', async () => {
     await persistByokPatch({ productionModeEnabled: false });
-    if ($('production-setup-card')) $('production-setup-card').open = true;
     text('production-setup-status', isDashEn()
       ? 'Returned to demo mode (de-identified queries only).'
       : 'Retour en mode démo (requêtes sans noms seulement).');
   });
   $('prod-print-pack-btn')?.addEventListener('click', () => printProductionComplianceSheet());
+  $('prod-bar-print-btn')?.addEventListener('click', () => printProductionComplianceSheet());
+  $('production-wizard-open-btn')?.addEventListener('click', () => openProductionSetupCard());
+  $('production-wizard-close')?.addEventListener('click', () => closeProductionWizard());
+  $('production-wizard-prev')?.addEventListener('click', () => setWizardStep(currentWizardStep - 1));
+  $('production-wizard-next')?.addEventListener('click', () => setWizardStep(currentWizardStep + 1));
+  for (const tab of document.querySelectorAll?.('#production-wizard-dialog .wizard-step-tab') ?? []) {
+    tab.addEventListener('click', () => setWizardStep(Number(tab.dataset.wizardGo)));
+  }
+  $('production-wizard-dialog')?.addEventListener('close', () => hideInfoTip());
+
+  // Gentle non-blocking demo reminder popup controls.
+  $('demo-reminder-open-btn')?.addEventListener('click', () => openProductionSetupCard());
+  $('demo-reminder-close-btn')?.addEventListener('click', () => hideDemoReminder());
+  $('demo-reminder-later-btn')?.addEventListener('click', () => {
+    try { safeStorage('localStorage')?.setItem?.(DEMO_REMINDER_SNOOZE_KEY, String(Date.now() + 24 * 60 * 60_000)); } catch { /* ignore */ }
+    hideDemoReminder();
+  });
+  $('demo-reminder-never-btn')?.addEventListener('click', () => {
+    try { safeStorage('localStorage')?.setItem?.(DEMO_REMINDER_DISMISSED_KEY, '1'); } catch { /* ignore */ }
+    hideDemoReminder();
+  });
+
+  // Reusable (i) info-tip popover handlers (click, outside click, Escape).
+  document.addEventListener?.('click', (event) => {
+    const tipBtn = event.target?.closest?.('.info-tip-btn[data-info-tip]');
+    if (tipBtn) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleInfoTip(tipBtn);
+      return;
+    }
+    if (!event.target?.closest?.('#info-tip-popover')) {
+      hideInfoTip();
+    }
+  });
+  document.addEventListener?.('keydown', (event) => {
+    if (event.key === 'Escape') hideInfoTip();
+  });
 
   $('ai-open-settings-btn')?.addEventListener('click', () => {
     panel('settings');
@@ -17049,7 +17304,15 @@ function bindDashboardOnce() {
     text('byok-global-message', 'Toutes les clés locales ont été effacées. Retour au mode public.');
   });
 
+  onClick('remote-switch-pharmacy', () => {
+    void disconnectRemoteAndSwitchPharmacy($('remote-switch-pharmacy'));
+  });
+  onClick('vault-remote-switch-pharmacy', () => {
+    void disconnectRemoteAndSwitchPharmacy($('vault-remote-switch-pharmacy'));
+  });
+
   onClick('signout', async () => {
+    hideDemoReminder();
     stopIncomingPoll();
     if (typeof clearSelfHostedApiKey === 'function') clearSelfHostedApiKey(safeStorage('sessionStorage'));
     if ($('ai-self-hosted-key')) $('ai-self-hosted-key').value = '';
@@ -17110,6 +17373,7 @@ async function launchDashboard(pharmacy) {
   if ($('vault-kiosk-section')) $('vault-kiosk-section').hidden = !isVault;
   syncIncomingAlertsUi();
   if ($('signout')) $('signout').hidden = isVault && !isRemoteVault;
+  if ($('remote-switch-pharmacy')) $('remote-switch-pharmacy').hidden = !isRemoteVault;
   setSettingsTab(activeSettingsTab);
 
   populatePharmacyProfile(pharmacy);

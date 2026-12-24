@@ -1363,12 +1363,19 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
   };
 
   if (sub === '/status' && method === 'GET') {
-    if (!store) return apiJson(200, { ok: true, configured: false, authenticated: false });
+    if (!store) return apiJson(200, { ok: true, configured: false, authenticated: false, trustedDevice: false });
     const sessionAuth = await resolveSessionAuth();
+    let hasTrustedDevice = false;
+    const rawDevToken = parseDeviceCookie(request, url);
+    if (rawDevToken) {
+      const trusted = await store.getTrustedDevice(await sha256Hex(rawDevToken));
+      hasTrustedDevice = Boolean(trusted && trusted.expiresAt > Date.now());
+    }
     return apiJson(200, {
       ok: true,
       configured: true,
       authenticated: Boolean(sessionAuth),
+      trustedDevice: hasTrustedDevice,
       socket: env?.PUBLIC_INBOX_SOCKET_ENABLED === 'true'
         && Boolean(String(env?.PUBLIC_INBOX_NOTIFY_TOKEN ?? '').trim()),
       ...(sessionAuth ? { vaultId: sessionAuth.account.vaultId, updatedAt: sessionAuth.account.updatedAt } : {}),

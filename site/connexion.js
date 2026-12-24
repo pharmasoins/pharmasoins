@@ -40,6 +40,7 @@ function parseResetTokenFromLocation() {
 const pendingRef = parsePendingClaimFromLocation();
 const resetToken = parseResetTokenFromLocation();
 const pendingSuffix = claimHashSuffix(pendingRef);
+const switchPharmacy = new URLSearchParams(location.search).get('switch') === '1';
 if (pendingRef) {
   try { sessionStorage.setItem('ps_pending_claim_ref', pendingRef); } catch { /* storage blocked */ }
 }
@@ -587,26 +588,52 @@ async function init() {
   }
   for (const link of document.querySelectorAll('a[href^="/inscription"]')) link.hidden = true;
   try {
-    const { detectVaultState, RemoteCloudAdapter, stashPendingClaimRef } = await import('/vault-adapters.js?v=20261214-sync1');
+    const { detectVaultState, RemoteCloudAdapter, stashPendingClaimRef, clearActiveVaultSession, takeVaultHandoffSession } = await import('/vault-adapters.js?v=20261214-sync1');
     const [remoteStatus, state] = await Promise.all([
       RemoteCloudAdapter.status(),
       detectVaultState(),
     ]);
     if (remoteStatus?.configured) {
-      if (remoteStatus.authenticated === true) {
-        if (pendingRef) stashPendingClaimRef(pendingRef);
-        location.replace('/tableau' + pendingSuffix);
-        return;
-      }
-      if (state.hasMeta && state.meta?.accessMode === 'direct') {
-        if (pendingRef) stashPendingClaimRef(pendingRef);
-        location.replace('/tableau' + pendingSuffix);
-        return;
+      const isEn = Boolean(document.documentElement?.lang?.startsWith('en'));
+      if (switchPharmacy) {
+        await fetch('/api/remote-vault/logout', {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ forgetDevice: true }),
+        }).catch(() => null);
+        try { clearActiveVaultSession?.(); } catch { /* optional */ }
+        try { takeVaultHandoffSession?.(); } catch { /* optional */ }
+        try {
+          const cleanUrl = new URL(location.href);
+          cleanUrl.searchParams.delete('switch');
+          history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        } catch { /* ignore */ }
+        if ($('connexion-trusted-device-banner')) $('connexion-trusted-device-banner').hidden = true;
+        if ($('login-status')) {
+          $('login-status').textContent = isEn
+            ? 'Remote session signed out and this browser was forgotten — sign in to another pharmacy.'
+            : 'Session distante déconnectée et appareil oublié — connectez-vous à une autre pharmacie.';
+        }
+      } else {
+        if (remoteStatus.authenticated === true) {
+          if (pendingRef) stashPendingClaimRef(pendingRef);
+          location.replace('/tableau' + pendingSuffix);
+          return;
+        }
+        if (state.hasMeta && state.meta?.accessMode === 'direct') {
+          if (pendingRef) stashPendingClaimRef(pendingRef);
+          location.replace('/tableau' + pendingSuffix);
+          return;
+        }
+        if (remoteStatus.trustedDevice === true && $('connexion-trusted-device-banner')) {
+          $('connexion-trusted-device-banner').hidden = false;
+        }
       }
       document.body.dataset.remoteAuth = '1';
       remoteMode = true;
       vaultMode = false;
-      const isEn = document.documentElement?.lang?.startsWith('en');
       if ($('title')) $('title').textContent = isEn ? 'Remote access — Pharmacy' : 'Accès à distance — Pharmacie';
       const phoneLabel = document.querySelector('label[for="login-phone"]');
       if (phoneLabel) phoneLabel.textContent = isEn ? 'Remote access email' : 'Courriel de connexion à distance';
@@ -658,4 +685,30 @@ async function init() {
     $('connexion-closed').hidden = false;
   }
 }
+$('connexion-forget-device-btn')?.addEventListener?.('click', async () => {
+  const btn = $('connexion-forget-device-btn');
+  const isEn = Boolean(document.documentElement?.lang?.startsWith('en'));
+  if (btn) btn.disabled = true;
+  try {
+    await fetch('/api/remote-vault/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ forgetDevice: true }),
+    }).catch(() => null);
+    if ($('connexion-trusted-device-banner')) $('connexion-trusted-device-banner').hidden = true;
+    if ($('login-phone')) $('login-phone').value = '';
+    if ($('login-password')) $('login-password').value = '';
+    if ($('login-status')) {
+      $('login-status').textContent = isEn
+        ? 'This browser has been forgotten — sign in to another pharmacy.'
+        : 'Cet appareil a été oublié — connectez-vous à une autre pharmacie.';
+    }
+    $('login-phone')?.focus?.();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+});
+
 void init();
