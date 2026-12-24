@@ -13,7 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildPages, CSP, TABLEAU_CSP } from './build-pages.mjs';
+import { buildPages, CSP, TABLEAU_CSP, TABLEAU_CONNECT_SRC } from './build-pages.mjs';
 import {
   generateAdaptiveQuestions,
   analyzeConsultation,
@@ -36,7 +36,21 @@ const TABLEAU_PATHS = new Set(['/tableau', '/tableau.html']);
 const RELAY_MODULE_SOURCES = Object.freeze({
   '/relay/v1/privacy-pipeline.js': path.join(ROOT, 'clinical/shared/privacy-pipeline.mjs'),
   '/relay/v1/self-hosted-openai-provider.js': path.join(ROOT, 'clinical/shared/self-hosted-openai-provider.mjs'),
+  '/relay/v1/pii-guard.js': path.join(ROOT, 'clinical/shared/pii-guard.mjs'),
+  '/relay/v1/byok-client.js': path.join(ROOT, 'clinical/shared/byok-client.mjs'),
 });
+
+function buildSelfHostedTableauCsp() {
+  if (String(process.env.SELF_HOSTED_MODE ?? '').trim().toLowerCase() !== 'true') {
+    return TABLEAU_CSP;
+  }
+  const extra = String(process.env.CSP_EXTRA_CONNECT_SRC ?? '')
+    .split(/[\s,]+/)
+    .map((entry) => entry.trim())
+    .filter((entry) => /^https?:\/\/[A-Za-z0-9.-]+(?::(?:\d{1,5}|\*))?$/.test(entry));
+  if (!extra.length) return TABLEAU_CSP;
+  return TABLEAU_CSP.replace(TABLEAU_CONNECT_SRC, `${TABLEAU_CONNECT_SRC} ${extra.join(' ')}`);
+}
 
 function loadLocalEnv(rootDir) {
   for (const name of ['.env', '.dev.vars']) {
@@ -505,7 +519,7 @@ export async function startVaultServer(rawOptions = {}) {
     const mime = served === moduleSource ? 'application/javascript; charset=utf-8' : (MIME_TYPES[ext] ?? 'application/octet-stream');
     const cache = ext === '.html' ? 'no-store' : 'no-cache';
     const extraHeaders = { 'content-type': mime, 'cache-control': cache };
-    setSecurityHeaders(res, extraHeaders, TABLEAU_PATHS.has(pathname) ? TABLEAU_CSP : CSP);
+    setSecurityHeaders(res, extraHeaders, TABLEAU_PATHS.has(pathname) ? buildSelfHostedTableauCsp() : CSP);
     res.writeHead(200);
     res.end(fs.readFileSync(served));
   };

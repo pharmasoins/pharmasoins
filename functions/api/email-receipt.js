@@ -2,6 +2,7 @@
 // Accepts only a validated destination email, a same-origin /remise link (#case= or #r=),
 // an opaque case code, and a UI locale. Never accepts or logs PINs or clinical/patient fields.
 import { emailConfigured, emailFrom, sendOpaqueLinkEmail } from '../../cloudflare/worker/consultation-email.mjs';
+import { isSelfHostedMode, smtpConfigured, sendSmtpEmail } from '../../clinical/shared/email-smtp.mjs';
 import {
   apiJson,
   checkSameOriginPost,
@@ -80,8 +81,12 @@ export const onRequest = async (context) => {
   if (!cleanEmail || cleanEmail.length > 254 || !EMAIL_BASIC.test(cleanEmail)) {
     return apiJson(400, { ok: false, code: 'email-invalid' });
   }
-  const liveEmailReady = Boolean(emailConfigured(env) && emailFrom(env));
-  if (!liveEmailReady && env?.CONSULTATION_PHARMACY_MODE !== 'isolated-fixtures') {
+  const simulated = env?.CONSULTATION_PHARMACY_MODE === 'isolated-fixtures';
+  if (!isSelfHostedMode(env) && !simulated) {
+    return apiJson(503, { ok: false, code: 'email-unavailable', reason: 'self-hosted-only' });
+  }
+  const liveEmailReady = isSelfHostedMode(env) && (smtpConfigured(env) || Boolean(emailConfigured(env) && emailFrom(env)));
+  if (!liveEmailReady && !simulated) {
     return apiJson(503, { ok: false, code: 'email-unavailable' });
   }
 
@@ -144,13 +149,24 @@ export const onRequest = async (context) => {
   const cleanCode = typeof body.caseCode === 'string' && /^[A-Za-z0-9_-]{2,24}$/.test(body.caseCode.trim())
     ? body.caseCode.trim()
     : 'QR';
-  const sent = await sendOpaqueLinkEmail(env, {
-    to: cleanEmail,
-    kind: 'receipt',
-    url: safeUrl,
-    caseCode: cleanCode,
-    locale: ALLOWED_LOCALES.has(body.locale) ? body.locale : 'fr',
-  }, fetchImpl);
+  const cleanLocale = ALLOWED_LOCALES.has(body.locale) ? body.locale : 'fr';
+  const sent = smtpConfigured(env)
+    ? await sendSmtpEmail(env, {
+        to: cleanEmail,
+        subject: cleanLocale === 'en'
+          ? `Your secure Pharmasoins link — ${cleanCode}`
+          : `Votre lien sécurisé Pharmasoins — ${cleanCode}`,
+        text: cleanLocale === 'en'
+          ? `Hello,\n\nYour consultation link (${cleanCode}) is ready:\n${safeUrl}\n\nDo not reply with medical information.\nEmergency: 911 · Info-Santé 811, option 1.`
+          : `Bonjour,\n\nVotre lien de consultation (${cleanCode}) est prêt :\n${safeUrl}\n\nNe répondez pas avec des informations médicales.\nUrgence : 911 · Info-Santé 811, option 1.`,
+      })
+    : await sendOpaqueLinkEmail(env, {
+        to: cleanEmail,
+        kind: 'receipt',
+        url: safeUrl,
+        caseCode: cleanCode,
+        locale: cleanLocale,
+      }, fetchImpl);
   if (!sent.ok) {
     await rollback();
     const status = sent.code === 'email-invalid' ? 400 : (sent.code === 'email-unavailable' ? 503 : 502);

@@ -16,24 +16,37 @@ import {
   redactPublicModePii,
   scanPublicModePii,
 } from '../clinical/shared/pii-guard.mjs';
+import { EventEmitter } from 'node:events';
 import {
+  BYOK_BUNDLE_SCHEMA,
   CQL_BYOK_DEFAULT_ENDPOINT,
   CQL_BYOK_PINNED_MODELS,
+  LOCAL_BYOK_DEFAULT_ENDPOINT,
   TELNYX_API_MESSAGES_URL,
+  buildZeroPhiEmailDraft,
   buildZeroPhiSmsText,
   callCqlByok,
+  callLocalByok,
+  classifyByokEndpoint,
   clearBrowserByokKeys,
   decryptByokSecrets,
   encryptByokSecrets,
+  exportEncryptedByokBundle,
+  fetchLocalByokModels,
   generateClinicCacheSalt,
+  importEncryptedByokBundle,
   normalizeByokConfig,
   readBrowserByokConfig,
   saveBrowserByokConfig,
   sendTelnyxByokSms,
   testCqlByokConnection,
+  testLocalByokConnection,
   validateTelnyxRelayUrl,
   validateZeroPhiSmsText,
 } from '../clinical/shared/byok-client.mjs';
+import { sendSms, smsConfigured, smsConfigReason } from '../clinical/shared/sms/index.mjs';
+import { sendSmtpEmail, smtpConfigured, smtpConfigReason } from '../clinical/shared/email-smtp.mjs';
+import { onRequest as onEmailReceipt } from '../functions/api/email-receipt.js';
 import {
   ALLOWED_CQL_MODELS,
   MODEL_PRICING_CAD_PER_1M,
@@ -102,7 +115,7 @@ test('byok-client encrypts secrets with AES-256-GCM + PBKDF2 600k, generates ran
   assert.equal(JSON.stringify(enc).includes('cql-secret-xyz'), false);
   assert.equal(JSON.stringify(enc).includes('KEY_TELNYX_XYZ'), false);
   const dec = await decryptByokSecrets(enc, 'ClinicPass2026!');
-  assert.deepEqual(dec, { cqlApiKey: 'cql-secret-xyz', telnyxApiKey: 'KEY_TELNYX_XYZ' });
+  assert.deepEqual(dec, { cqlApiKey: 'cql-secret-xyz', telnyxApiKey: 'KEY_TELNYX_XYZ', localApiKey: '' });
   await assert.rejects(() => decryptByokSecrets(enc, 'WrongPass!'));
 
   // Endpoint locked to direct.api.cql.ca unless custom explicitly enabled.
@@ -389,4 +402,333 @@ test('static invariant: tableau.js never attaches cqlApiKey or telnyxApiKey to a
   }
   assert.doesNotMatch(tableauJs, /\.innerHTML\b/);
   assert.doesNotMatch(tableauJs, /\.style\.cssText\b/);
+});
+
+test('classifyByokEndpoint isolates CQL direct, localhost/127.0.0.1 local preset, and blocked untrusted endpoints', () => {
+  assert.equal(classifyByokEndpoint('https://direct.api.cql.ca/v1'), 'cql-direct');
+  assert.equal(classifyByokEndpoint('http://localhost:11434/v1'), 'local');
+  assert.equal(classifyByokEndpoint('http://127.0.0.1:1234/v1', { allowCustom: false }), 'local');
+  assert.equal(classifyByokEndpoint('http://localhost:11434/v1', { allowLocal: false, allowCustom: false }), 'custom-locked');
+  assert.equal(classifyByokEndpoint('https://custom.example.ca/v1', { allowCustom: false }), 'custom-locked');
+  assert.equal(classifyByokEndpoint('https://custom.example.ca/v1', { allowCustom: true }), 'public');
+  assert.equal(classifyByokEndpoint('http://custom.example.ca/v1', { allowCustom: true }), 'blocked');
+  assert.equal(classifyByokEndpoint('https://api.pharmasoins.ca/v1', { allowCustom: true }), 'blocked');
+  assert.equal(classifyByokEndpoint('https://api.deepseek.com/v1', { allowCustom: true }), 'blocked');
+  assert.equal(classifyByokEndpoint('javascript:alert(1)', { allowCustom: true }), 'blocked');
+});
+
+test('local BYOK helpers call localhost without X-CQL-* provenance headers while CQL stays fail-closed', async () => {
+  const seen = [];
+  const fakeFetch = async (url, init) => {
+    seen.push({ url, method: init?.method || 'GET', body: init?.body ? JSON.parse(init.body) : null });
+    if (url.endsWith('/models')) {
+      return new Response(JSON.stringify({ data: [{ id: 'llama3.2' }, { id: 'qwen2.5' }] }), { status: 200 });
+    }
+    return new Response(JSON.stringify({
+      model: 'llama3.2',
+      choices: [{ message: { content: '{"ok":true,"text":"local ok"}' } }],
+    }), { status: 200 });
+  };
+  const cfg = normalizeByokConfig({
+    localEnabled: true,
+    localEndpoint: LOCAL_BYOK_DEFAULT_ENDPOINT,
+    localModel: 'llama3.2',
+  });
+  const modelsRes = await fetchLocalByokModels(cfg.localEndpoint, { fetchImpl: fakeFetch });
+  assert.equal(modelsRes.ok, true);
+  assert.deepEqual(modelsRes.models, ['llama3.2', 'qwen2.5']);
+
+  const callRes = await callLocalByok({
+    config: cfg,
+    systemInstruction: 'Return JSON',
+    promptText: 'Bonjour',
+    fetchImpl: fakeFetch,
+  });
+  assert.equal(callRes.ok, true);
+  assert.equal(callRes.provider, 'local-byok');
+  assert.equal(callRes.data?.text, 'local ok');
+  assert.equal(callRes.localOffline, true);
+  assert.equal(seen[1].body.prompt_cache_key, undefined);
+  assert.equal(seen[1].body.reasoning_effort, undefined);
+
+  const testRes = await testLocalByokConnection(cfg, { fetchImpl: fakeFetch });
+  assert.equal(testRes.ok, true);
+  assert.match(testRes.messageFr, /hors ligne/i);
+
+  // Reject non-loopback host on local preset.
+  const badLocal = await callLocalByok({
+    config: { localEnabled: true, localEndpoint: 'https://evil.example/v1', localModel: 'llama3.2' },
+    promptText: 'hi',
+    fetchImpl: async () => { throw new Error('must not call non-localhost'); },
+  });
+  assert.equal(badLocal.ok, false);
+  assert.equal(badLocal.error, 'LOCAL_ENDPOINT_REQUIRED');
+
+  // Server-side cql-provider must fail closed when CQL_REQUIRE_PROVENANCE_HEADERS=true and headers are missing or wrong.
+  const missingProv = await invokeCqlChatCompletion({
+    env: { CQL_API_KEY: 'cql-test', CQL_REQUIRE_PROVENANCE_HEADERS: 'true' },
+    messages: [{ role: 'user', content: 'ping' }],
+    fetchImpl: async () => new Response(JSON.stringify({ choices: [{ message: { content: 'pong' } }] }), { status: 200 }),
+  });
+  assert.equal(missingProv.ok, false);
+  assert.equal(missingProv.error, 'CQL_PROVENANCE_MISMATCH');
+});
+
+test('buildZeroPhiEmailDraft generates safe mailto: URI and strips CR/LF and clinical terms', () => {
+  const clean = buildZeroPhiEmailDraft({
+    url: 'https://pharmasoins.ca/formulaire?pharmacy=ph-demo',
+    pharmacyName: 'Pharmacie Démo',
+    locale: 'fr',
+  });
+  assert.equal(clean.zeroPhiVerified, true);
+  assert.match(clean.subject, /Pharmacie Démo/);
+  assert.match(clean.body, /911/);
+  assert.match(clean.body, /811/);
+
+  const draft = buildZeroPhiEmailDraft({
+    url: 'https://pharmasoins.ca/formulaire?pharmacy=ph-demo',
+    pharmacyName: 'Pharmacie Démo\r\nBcc: evil@example.invalid',
+    locale: 'fr',
+  });
+  assert.equal(draft.zeroPhiVerified, false);
+  assert.doesNotMatch(draft.subject, /[\r\n]|evil@example\.invalid/);
+  assert.match(draft.body, /911/);
+  assert.match(draft.body, /811/);
+  const href = draft.mailtoHref('patient@example.invalid\r\nX-Evil: 1');
+  assert.match(href, /^mailto:\?/);
+  assert.match(href, /subject=/);
+  assert.match(href, /body=/);
+  const okHref = draft.mailtoHref('patient@example.invalid');
+  assert.match(okHref, /^mailto:patient%40example\.invalid\?/);
+});
+
+test('encrypted .pharmasoins BYOK bundle round-trips via both byok-client and PharmacyVault and rejects wrong passphrase or tampering', async () => {
+  const sample = {
+    cqlEnabled: true,
+    cqlApiKey: 'cql-bundle-secret-42',
+    localEnabled: false,
+    localEndpoint: 'http://localhost:11434/v1',
+    localModel: 'llama3.2',
+    localApiKey: 'local-opt-secret',
+    telnyxEnabled: true,
+    telnyxApiKey: 'KEY_BUNDLE_SECRET_42',
+    telnyxFromNumber: '+15145550199',
+  };
+  const bundle = await exportEncryptedByokBundle(sample, 'ClinicPassphrase2026!');
+  const serialized = JSON.stringify(bundle);
+  assert.equal(bundle.schema, BYOK_BUNDLE_SCHEMA);
+  assert.equal(bundle.alg, 'AES-256-GCM');
+  assert.equal(bundle.kdf, 'PBKDF2-SHA-256');
+  assert.equal(serialized.includes('cql-bundle-secret-42'), false);
+  assert.equal(serialized.includes('KEY_BUNDLE_SECRET_42'), false);
+  assert.equal(serialized.includes('local-opt-secret'), false);
+
+  const restored = await importEncryptedByokBundle(serialized, 'ClinicPassphrase2026!');
+  assert.equal(restored.cqlApiKey, 'cql-bundle-secret-42');
+  assert.equal(restored.telnyxApiKey, 'KEY_BUNDLE_SECRET_42');
+  assert.equal(restored.localApiKey, 'local-opt-secret');
+  assert.equal(restored.localModel, 'llama3.2');
+
+  await assert.rejects(() => importEncryptedByokBundle(serialized, 'WrongPassphrase!'), /BYOK_DECRYPT_FAILED/);
+  const tampered = { ...bundle, ct: `${bundle.ct.slice(0, -4)}AAAA` };
+  await assert.rejects(() => importEncryptedByokBundle(tampered, 'ClinicPassphrase2026!'), /BYOK_DECRYPT_FAILED/);
+
+  // Interop with PharmacyVault.exportEncryptedByokConfig / importEncryptedByokConfig.
+  const store = createSharedMemoryStore();
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+  const adapter = new MemoryVaultAdapter(store, 'TransferVault');
+  const { vault } = await PharmacyVault.create({
+    adapter, pharmacy: { name: 'Pharmacie Transfert' }, passphrase: 'StrongPassword2026!', iterations: 310_000, modules, idleTimeoutMs: 0,
+  });
+  await vault.setByokConfig(sample);
+  const vaultBundle = await vault.exportEncryptedByokConfig('ClinicPassphrase2026!');
+  assert.equal(JSON.stringify(vaultBundle).includes('cql-bundle-secret-42'), false);
+  await vault.clearByokKeys();
+  assert.equal(vault.getByokConfig().cqlApiKey, '');
+  const reimported = await vault.importEncryptedByokConfig(JSON.stringify(vaultBundle), 'ClinicPassphrase2026!');
+  assert.equal(reimported.cqlApiKey, 'cql-bundle-secret-42');
+  assert.equal(reimported.telnyxApiKey, 'KEY_BUNDLE_SECRET_42');
+  assert.equal(JSON.stringify(vault.auditLog).includes('cql-bundle-secret-42'), false);
+  vault.lock('done');
+});
+
+test('pluggable SMS adapters (webhook, pingram, voipms, telnyx) enforce zero-PHI guard and SELF_HOSTED_MODE', async () => {
+  // Zero-PHI blocks BEFORE calling provider even when SELF_HOSTED_MODE=true.
+  let called = false;
+  const phiBlock = await sendSms({
+    SELF_HOSTED_MODE: 'true',
+    SMS_PROVIDER: 'webhook',
+    SMS_WEBHOOK_URL: 'https://sms.example.ca/hook',
+  }, {
+    to: '514-555-0199',
+    message: 'Patient: Jean Tremblay amoxicilline 500 mg',
+  }, async () => { called = true; return new Response('{}', { status: 200 }); });
+  assert.equal(phiBlock.ok, false);
+  assert.equal(phiBlock.code, 'sms-phi-blocked');
+  assert.equal(called, false);
+
+  // Disabled without SELF_HOSTED_MODE.
+  const disabled = await sendSms({
+    SMS_PROVIDER: 'pingram',
+    PINGRAM_API_KEY: 'pingram_sk_test123456',
+  }, { to: '514-555-0199', url: 'https://pharmasoins.ca/p/ph-demo' }, async () => {
+    throw new Error('must not dispatch when SELF_HOSTED_MODE is off');
+  });
+  assert.equal(disabled.ok, false);
+  assert.equal(disabled.reason, 'self-hosted-only');
+
+  const log = [];
+  const mockFetch = async (url, init) => {
+    log.push({ url: String(url), method: init?.method, headers: init?.headers, body: init?.body });
+    if (String(url).includes('voip.ms')) {
+      return new Response(JSON.stringify({ status: 'success', sms: '998877' }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ id: 'msg-1', data: { id: 'tx-1' } }), { status: 200 });
+  };
+
+  // 1. webhook
+  const wh = await sendSms({
+    SELF_HOSTED_MODE: 'true',
+    SMS_PROVIDER: 'webhook',
+    SMS_WEBHOOK_URL: 'https://sms.example.ca/send',
+    SMS_WEBHOOK_TOKEN: 'wh-tok',
+  }, { to: '514-555-0199', url: 'https://pharmasoins.ca/p/ph-demo' }, mockFetch);
+  assert.equal(wh.ok, true);
+  assert.equal(wh.provider, 'webhook');
+  assert.equal(log[0].headers.authorization, 'Bearer wh-tok');
+
+  // 2. pingram (Canada/Montreal default endpoint)
+  const pg = await sendSms({
+    SELF_HOSTED_MODE: 'true',
+    SMS_PROVIDER: 'pingram',
+    PINGRAM_API_KEY: 'pingram_sk_test123456',
+  }, { to: '514-555-0199', url: 'https://pharmasoins.ca/p/ph-demo' }, mockFetch);
+  assert.equal(pg.ok, true);
+  assert.equal(pg.provider, 'pingram');
+  assert.equal(log[1].url, 'https://api.ca.pingram.io/sms');
+  assert.equal(log[1].headers.authorization, 'Bearer pingram_sk_test123456');
+
+  // 3. voipms (POST form body — never query-string secrets)
+  const vm = await sendSms({
+    SELF_HOSTED_MODE: 'true',
+    SMS_PROVIDER: 'voipms',
+    VOIPMS_API_USER: 'rx@example.ca',
+    VOIPMS_API_PASSWORD: 'vp-password-secret',
+    VOIPMS_DID: '5145550100',
+  }, { to: '514-555-0199', url: 'https://pharmasoins.ca/p/ph-demo' }, mockFetch);
+  assert.equal(vm.ok, true);
+  assert.equal(vm.provider, 'voipms');
+  assert.equal(log[2].url, 'https://voip.ms/api/v1/rest.php');
+  assert.equal(log[2].method, 'POST');
+  assert.match(log[2].body, /method=sendSMS/);
+  assert.equal(log[2].url.includes('vp-password-secret'), false);
+
+  // 4. telnyx
+  const tx = await sendSms({
+    SELF_HOSTED_MODE: 'true',
+    SMS_PROVIDER: 'telnyx',
+    TELNYX_API_KEY: 'KEY_TEST_1234567890',
+    TELNYX_FROM: '+15145550100',
+  }, { to: '514-555-0199', url: 'https://pharmasoins.ca/p/ph-demo' }, mockFetch);
+  assert.equal(tx.ok, true);
+  assert.equal(tx.provider, 'telnyx');
+  assert.equal(log[3].url, 'https://api.telnyx.com/v2/messages');
+
+  assert.equal(smsConfigured({ SMS_PROVIDER: 'pingram', PINGRAM_API_KEY: 'pingram_sk_test123456' }), true);
+  assert.equal(smsConfigReason({ SMS_PROVIDER: 'pingram', PINGRAM_API_KEY: 'pingram_sk_test123456' }), 'self-hosted-only');
+});
+
+test('generic SMTP email adapter & hosted email endpoints enforce SELF_HOSTED_MODE, zero-PHI, and SMTP handshake', async () => {
+  const smtpEnv = {
+    SMTP_HOST: 'smtp.example.ca',
+    SMTP_PORT: '587',
+    SMTP_SECURE: 'false',
+    SMTP_USER: 'rx@example.ca',
+    SMTP_PASS: 'smtp-secret',
+    SMTP_FROM: 'Pharmacie <suivi@example.ca>',
+  };
+  assert.equal(smtpConfigured(smtpEnv), true);
+  assert.equal(smtpConfigReason(smtpEnv), 'self-hosted-only');
+
+  const blocked = await sendSmtpEmail(smtpEnv, {
+    to: 'patient@example.invalid',
+    subject: 'Lien de suivi',
+    text: 'Bonjour https://pharmasoins.ca/p/demo',
+  });
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.reason, 'self-hosted-only');
+
+  // Public /api/direct-link email and /api/email-receipt both fail closed without SELF_HOSTED_MODE=true.
+  const dlEmail = await onDirectLink({
+    request: new Request('https://pharmasoins.ca/api/direct-link', {
+      method: 'POST',
+      headers: { origin: 'https://pharmasoins.ca', 'content-type': 'application/json' },
+      body: JSON.stringify({ channel: 'email', destination: 'patient@example.invalid', url: 'https://pharmasoins.ca/formulaire?pharmacy=demo' }),
+    }),
+    env: { RESEND_API_KEY: 're_test_123456', ...smtpEnv },
+  });
+  assert.equal(dlEmail.status, 503);
+  assert.equal((await dlEmail.json()).reason, 'self-hosted-only');
+
+  const erRes = await onEmailReceipt({
+    request: new Request('https://pharmasoins.ca/api/email-receipt', {
+      method: 'POST',
+      headers: { origin: 'https://pharmasoins.ca', 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'patient@example.invalid', url: `https://pharmasoins.ca/remise#case=${'a'.repeat(64)}` }),
+    }),
+    env: { RESEND_API_KEY: 're_test_123456', ...smtpEnv },
+  });
+  assert.equal(erRes.status, 503);
+  assert.equal((await erRes.json()).reason, 'self-hosted-only');
+
+  // Header injection and clinical PHI rejected.
+  const crlfRes = await sendSmtpEmail({ ...smtpEnv, SELF_HOSTED_MODE: 'true' }, {
+    to: 'patient@example.invalid\r\nBcc: attacker@example.invalid',
+    subject: 'Lien',
+    text: 'https://pharmasoins.ca/p/demo',
+  });
+  assert.equal(crlfRes.ok, false);
+  assert.equal(crlfRes.code, 'email-invalid');
+
+  const phiRes = await sendSmtpEmail({ ...smtpEnv, SELF_HOSTED_MODE: 'true' }, {
+    to: 'patient@example.invalid',
+    subject: 'Suivi ordonnance amoxicilline 500 mg',
+    text: 'https://pharmasoins.ca/p/demo',
+  });
+  assert.equal(phiRes.ok, false);
+  assert.equal(phiRes.code, 'email-phi-blocked');
+
+  // Mock SMTP socket handshake (EHLO -> AUTH PLAIN -> MAIL FROM -> RCPT TO -> DATA -> QUIT).
+  const written = [];
+  const fakeSocket = new EventEmitter();
+  fakeSocket.write = (data, _enc, cb) => {
+    const strData = String(data);
+    written.push(strData);
+    cb?.();
+    const reply = (line) => setImmediate(() => fakeSocket.emit('data', Buffer.from(`${line}\r\n`)));
+    if (strData.startsWith('EHLO')) reply('250-smtp.example.ca\r\n250 AUTH PLAIN');
+    else if (strData.startsWith('AUTH PLAIN')) reply('235 Authentication successful');
+    else if (strData.startsWith('MAIL FROM:')) reply('250 OK');
+    else if (strData.startsWith('RCPT TO:')) reply('250 OK');
+    else if (strData.startsWith('DATA')) reply('354 End data with <CR><LF>.<CR><LF>');
+    else if (strData.endsWith('\r\n.\r\n')) reply('250 Queued');
+    else if (strData.startsWith('QUIT')) reply('221 Bye');
+  };
+  fakeSocket.end = () => {};
+  fakeSocket.destroy = () => {};
+  const okSmtp = await sendSmtpEmail({ ...smtpEnv, SELF_HOSTED_MODE: 'true' }, {
+    to: 'patient@example.invalid',
+    subject: 'Pharmacie Démo — Lien de suivi',
+    text: 'Bonjour,\nLien : https://pharmasoins.ca/p/demo\nUrgence : 911 · Info-Santé 811',
+  }, {
+    connectImpl: async () => {
+      setImmediate(() => fakeSocket.emit('data', Buffer.from('220 smtp.example.ca ESMTP\r\n')));
+      return fakeSocket;
+    },
+  });
+  assert.equal(okSmtp.ok, true);
+  assert.equal(okSmtp.provider, 'smtp');
+  assert.ok(written.some((w) => w.startsWith('AUTH PLAIN ')));
+  assert.ok(written.some((w) => w.startsWith('MAIL FROM:<suivi@example.ca>')));
+  assert.ok(written.some((w) => w.startsWith('RCPT TO:<patient@example.invalid>')));
 });

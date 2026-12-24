@@ -15,16 +15,23 @@ import {
   BYOK_SECRETS_SESSION_KEY,
   CQL_BYOK_DEFAULT_ENDPOINT,
   CQL_BYOK_PINNED_MODELS,
+  LOCAL_BYOK_DEFAULT_ENDPOINT,
+  buildZeroPhiEmailDraft,
   buildZeroPhiSmsText,
   callCqlByok,
+  callLocalByok,
   classifyByokEndpoint,
   clearBrowserByokKeys,
+  exportEncryptedByokBundle,
+  fetchLocalByokModels,
   generateClinicCacheSalt,
+  importEncryptedByokBundle,
   normalizeByokConfig,
   readBrowserByokConfig,
   saveBrowserByokConfig,
   sendTelnyxByokSms,
   testCqlByokConnection,
+  testLocalByokConnection,
   validateTelnyxRelayUrl,
 } from '/relay/v1/byok-client.js';
 
@@ -234,16 +241,26 @@ function resetEphemeralPrintHeader() {
 function getByokState() {
   if (activeVault && !activeVault.locked && typeof activeVault.getByokConfig === 'function') {
     const v = activeVault.getByokConfig();
-    if (v?.cqlApiKey || v?.telnyxApiKey || v?.cqlEnabled || v?.telnyxEnabled || v?.cqlClinicCacheSalt) {
+    if (v?.cqlApiKey || v?.telnyxApiKey || v?.localApiKey || v?.cqlEnabled || v?.localEnabled || v?.telnyxEnabled || v?.cqlClinicCacheSalt) {
       return normalizeByokConfig(v);
     }
   }
   return readBrowserByokConfig(safeStorage('localStorage'), safeStorage('sessionStorage'));
 }
 
+function getActiveLocalByokConfig() {
+  const mode = readAiProviderConfig().mode;
+  if (mode === AI_MODE_DISABLED || mode === AI_MODE_SELF_HOSTED) return null;
+  const byok = getByokState();
+  if (!byok.localEnabled || !byok.localEndpoint || !byok.localModel) return null;
+  if (classifyByokEndpoint(byok.localEndpoint, { allowCustom: false, allowLocal: true }) !== 'local') return null;
+  return byok;
+}
+
 function getActiveCqlByokConfig() {
   const mode = readAiProviderConfig().mode;
   if (mode === AI_MODE_DISABLED || mode === AI_MODE_SELF_HOSTED) return null;
+  if (getActiveLocalByokConfig()) return null;
   const byok = getByokState();
   if (!byok.cqlEnabled || !byok.cqlApiKey) return null;
   return byok;
@@ -258,6 +275,7 @@ function getActiveTelnyxByokConfig() {
 function syncWorkspaceModeBadge() {
   const en = isDashEn();
   const mode = readAiProviderConfig().mode;
+  const localByok = getActiveLocalByokConfig();
   const cqlByok = getActiveCqlByokConfig();
   const badge = $('workspace-mode-badge');
   const publicBanner = $('public-mode-pii-banner');
@@ -269,6 +287,9 @@ function syncWorkspaceModeBadge() {
   } else if (mode === AI_MODE_SELF_HOSTED) {
     state = 'self-hosted';
     label = en ? 'Self-hosted Mode · Local server' : 'Mode Auto-hébergé · Serveur local';
+  } else if (localByok) {
+    state = 'local-byok';
+    label = en ? 'Local Mode (BYOK) · Offline (localhost)' : 'Mode Local (BYOK) · Hors ligne (localhost)';
   } else if (cqlByok) {
     state = 'byok';
     label = en ? 'Pharmacy Mode (BYOK) · Direct CQL CA-BC' : 'Mode Pharmacie (BYOK) · Direct CQL CA-BC';
@@ -304,7 +325,7 @@ function hidePublicPiiGuardBox() {
 }
 
 function checkPublicModePiiGuard(payload, { onRetry = null, onRedact = null, quiet = false } = {}) {
-  if (getActiveCqlByokConfig() || getActiveSelfHostedConfig() || isAiDisabled()) {
+  if (getActiveLocalByokConfig() || getActiveCqlByokConfig() || getActiveSelfHostedConfig() || isAiDisabled()) {
     return { allowed: true, blocked: false };
   }
   if (publicPiiOverrideOnce) {
@@ -388,6 +409,54 @@ async function runCqlByokJson(task, payload, { signal, maxTokens = 4096 } = {}) 
   };
 }
 
+function localByokAiMeta(model) {
+  return {
+    provider: 'local-byok',
+    providerLabel: 'IA Locale (BYOK · localhost hors ligne)',
+    model,
+    modelDisplay: `${model} (Local BYOK · hors ligne)`,
+    region: 'localhost',
+    stateless: true,
+    noTraining: true,
+    zdrGuaranteed: true,
+    browserDirect: true,
+    localOffline: true,
+  };
+}
+
+async function runLocalByokJson(task, payload, { signal, maxTokens = 4096 } = {}) {
+  const byok = getActiveLocalByokConfig();
+  if (!byok) {
+    return { ok: false, error: 'LOCAL_BYOK_NOT_ACTIVE', message: 'Mode IA Locale (BYOK) inactif.' };
+  }
+  const result = await callLocalByok({
+    config: byok,
+    systemInstruction: buildSelfHostedSystemInstruction(task),
+    promptText: JSON.stringify(payload ?? {}),
+    temperature: 0.1,
+    maxTokens,
+    jsonMode: true,
+    ...(signal ? { signal } : {}),
+  });
+  if (!result.ok) {
+    return {
+      ok: false,
+      status: result.status ?? 0,
+      error: result.error || 'local-byok-unavailable',
+      message: result.message || 'Appel IA Locale (localhost) indisponible.',
+    };
+  }
+  const data = result.data && typeof result.data === 'object' && !Array.isArray(result.data) ? result.data : {};
+  return {
+    ok: true,
+    source: 'local-byok',
+    model: result.model || byok.localModel,
+    aiMeta: localByokAiMeta(result.model || byok.localModel),
+    data,
+    text: typeof data.text === 'string' ? data.text : '',
+  };
+}
+
 function syncByokSettingsUi() {
   const en = isDashEn();
   const byok = getByokState();
@@ -407,11 +476,30 @@ function syncByokSettingsUi() {
   }
   const cqlBadge = $('byok-cql-summary-badge');
   if (cqlBadge) {
-    const active = Boolean(byok.cqlEnabled && byok.cqlApiKey);
+    const active = Boolean(byok.cqlEnabled && byok.cqlApiKey && !byok.localEnabled);
     cqlBadge.textContent = active
       ? (en ? 'Active · BYOK' : 'Actif · BYOK')
       : (en ? 'Public Mode' : 'Mode Public');
     cqlBadge.className = `ai-route-badge ${active ? 'is-active' : 'is-standby'}`;
+  }
+
+  if ($('byok-local-enabled')) $('byok-local-enabled').checked = byok.localEnabled;
+  if ($('byok-local-endpoint') && document.activeElement !== $('byok-local-endpoint')) {
+    $('byok-local-endpoint').value = byok.localEndpoint || LOCAL_BYOK_DEFAULT_ENDPOINT;
+  }
+  if ($('byok-local-model') && document.activeElement !== $('byok-local-model')) {
+    $('byok-local-model').value = byok.localModel || '';
+  }
+  if ($('byok-local-key') && document.activeElement !== $('byok-local-key')) {
+    $('byok-local-key').value = byok.localApiKey || '';
+  }
+  const localBadge = $('byok-local-summary-badge');
+  if (localBadge) {
+    const active = Boolean(byok.localEnabled && byok.localEndpoint && byok.localModel);
+    localBadge.textContent = active
+      ? (en ? 'Active · Offline' : 'Actif · Hors ligne')
+      : (en ? 'Disabled' : 'Désactivé');
+    localBadge.className = `ai-route-badge ${active ? 'is-active' : 'is-standby'}`;
   }
 
   if ($('byok-telnyx-enabled')) $('byok-telnyx-enabled').checked = byok.telnyxEnabled;
@@ -5142,6 +5230,18 @@ async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { sig
     lastAiFailureMessage = result.message || '';
     return { ok: false, error: result.error || 'self-hosted-unavailable', message: result.message || '' };
   }
+  const localByok = getActiveLocalByokConfig();
+  if (localByok) {
+    const result = await runLocalByokJson(mode === 'followup' ? 'followup' : 'assist', {
+      mode,
+      case: base ?? {},
+      metrics: metricsFor(caseObj),
+      ...safeExtra,
+    }, { signal, maxTokens: mode === 'followup' ? 1536 : 3072 });
+    if (result.ok) return normalizeSelfHostedReply(result, caseObj);
+    lastAiFailureMessage = result.message || '';
+    return { ok: false, error: result.error || 'local-byok-unavailable', message: result.message || '' };
+  }
   const cqlByok = getActiveCqlByokConfig();
   if (cqlByok) {
     const result = await runCqlByokJson(mode === 'followup' ? 'followup' : 'assist', {
@@ -6475,6 +6575,16 @@ async function requestQuickAiFollowUpPlan(noteText) {
     }
     lastAiFailureMessage = result.message || '';
   }
+  const localByok = !selfHosted ? getActiveLocalByokConfig() : null;
+  if (localByok) {
+    const result = await runLocalByokJson('followup', { mode: 'followup', naturalRequest: noteText }, { maxTokens: 1536 });
+    if (result.ok) {
+      const items = normalizeFollowUpAiItems(normalizeSelfHostedReply(result, selectedCase));
+      return items.length ? items : localFollowUpPlanFromText(noteText);
+    }
+    lastAiFailureMessage = result.message || '';
+    return localFollowUpPlanFromText(noteText);
+  }
   const cqlByok = !selfHosted ? getActiveCqlByokConfig() : null;
   if (cqlByok) {
     const result = await runCqlByokJson('followup', { mode: 'followup', naturalRequest: noteText }, { maxTokens: 1536 });
@@ -6872,6 +6982,23 @@ async function fetchCaseTranslation(payload, signal = activeCaseAbortController?
   const selfHosted = getActiveSelfHostedConfig();
   if (selfHosted) {
     const result = await runSelfHostedAiJson('translate', payload ?? {}, { signal, maxTokens: 2048 });
+    if (!result.ok) {
+      lastAiFailureMessage = result.message || '';
+      return null;
+    }
+    const data = result.data && typeof result.data === 'object' ? result.data : {};
+    return normalizeCaseTranslation({
+      sourceLocale: payload?.sourceLocale,
+      targetLocale: payload?.targetLocale,
+      motif: typeof data.translatedMotif === 'string' ? data.translatedMotif : '',
+      subjectiveSummary: typeof data.subjectiveSummary === 'string' ? data.subjectiveSummary : '',
+      dynamicQa: data.translatedDynamicQa,
+      clinicalTexts: data.translatedTexts,
+    }, payload);
+  }
+  const localByok = getActiveLocalByokConfig();
+  if (localByok) {
+    const result = await runLocalByokJson('translate', payload ?? {}, { signal, maxTokens: 2048 });
     if (!result.ok) {
       lastAiFailureMessage = result.message || '';
       return null;
@@ -8051,8 +8178,9 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
     ...(images.length ? { images, imagesDeidentifiedConfirmed: true } : {}),
   };
   const basePayload = buildZeroPiiCasePayloadForAi(targetCase, clarification, tr);
-  const cqlByok = !selfHosted ? getActiveCqlByokConfig() : null;
-  if (!selfHosted && !cqlByok) {
+  const localByok = !selfHosted ? getActiveLocalByokConfig() : null;
+  const cqlByok = !selfHosted && !localByok ? getActiveCqlByokConfig() : null;
+  if (!selfHosted && !localByok && !cqlByok) {
     const piiCheck = checkPublicModePiiGuard({ clarification, basePayload }, {
       onRetry: () => { void requestAiAnalysisForSelected({ caseId, openSeq, translated: tr, force: true, isReanalyze }); },
       onRedact: () => {
@@ -8075,6 +8203,10 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
       const result = await runSelfHostedAiJson('analyze', { ...basePayload, ...requestExtras }, { signal, maxTokens: 4096 });
       if (result.ok) reply = normalizeSelfHostedReply(result, targetCase);
       else lastAiFailureMessage = result.message || '';
+    } else if (localByok) {
+      const result = await runLocalByokJson('analyze', { ...basePayload, ...requestExtras }, { signal, maxTokens: 4096 });
+      if (result.ok) reply = normalizeSelfHostedReply(result, targetCase);
+      else lastAiFailureMessage = result.message || '';
     } else if (cqlByok) {
       const result = await runCqlByokJson('analyze', { ...basePayload, ...requestExtras }, { signal, maxTokens: 4096 });
       if (result.ok) reply = normalizeSelfHostedReply(result, targetCase);
@@ -8095,7 +8227,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
         ...requestExtras,
       }, { headers: { ...reasoningHeaders, ...croppedHeaders }, ...(signal ? { signal } : {}) });
     }
-    if (!selfHosted && !cqlByok && (!reply || !reply.ok) && typeof fetch === 'function' && !signal?.aborted) {
+    if (!selfHosted && !localByok && !cqlByok && (!reply || !reply.ok) && typeof fetch === 'function' && !signal?.aborted) {
       const resp = await fetchAiWithTimeout('/api/ai/analyze', {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...reasoningHeaders, ...croppedHeaders },
@@ -10089,26 +10221,32 @@ function updateDirectLinkUi() {
   }
   const cap = directLinkCapabilities;
   const channelCap = cap?.ok ? (isSms ? cap.sms : cap.email) : null;
-  const serverSmsDisabled = isSms && !telnyxByok && cap?.ok && channelCap && !channelCap.ready;
+  const serverChannelDisabled = (!isSms || !telnyxByok) && cap?.ok && channelCap && !channelCap.ready && channelCap.reason === 'self-hosted-only';
+  const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
+  const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
+  const qrUrl = patientQrUrl();
+  const smsMsg = buildZeroPhiSmsText({ url: qrUrl, pharmacyName, locale });
+  const emailDraft = buildZeroPhiEmailDraft({ url: qrUrl, pharmacyName, locale });
+  if ($('direct-link-sms-uri')) {
+    const rawDest = isSms ? String($('direct-link-dest')?.value ?? '').replace(/[^\d+]/g, '') : '';
+    $('direct-link-sms-uri').href = `sms:${rawDest}?&body=${encodeURIComponent(smsMsg)}`;
+  }
+  if ($('direct-link-mailto-btn')) {
+    const rawEmail = !isSms ? String($('direct-link-dest')?.value ?? '').trim() : '';
+    $('direct-link-mailto-btn').href = emailDraft.mailtoHref(rawEmail);
+  }
   const smsFallbackBox = $('direct-link-sms-fallback');
   if (smsFallbackBox) {
-    smsFallbackBox.hidden = !serverSmsDisabled;
-    if (serverSmsDisabled && $('direct-link-sms-uri')) {
-      const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
-      const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
-      const smsMsg = buildZeroPhiSmsText({ url: patientQrUrl(), pharmacyName, locale });
-      const rawDest = String($('direct-link-dest')?.value ?? '').replace(/[^\d+]/g, '');
-      $('direct-link-sms-uri').href = `sms:${rawDest}?&body=${encodeURIComponent(smsMsg)}`;
-    }
+    smsFallbackBox.hidden = !serverChannelDisabled;
   }
   const sendBtn = $('direct-link-send-btn');
   if (sendBtn) {
     sendBtn.textContent = isSms ? 'Envoyer par SMS' : 'Envoyer par courriel';
-    sendBtn.hidden = Boolean(serverSmsDisabled);
-    sendBtn.disabled = directLinkBusy || (!telnyxByok && Boolean(cap?.ok && channelCap && !channelCap.ready));
+    sendBtn.hidden = Boolean(serverChannelDisabled);
+    sendBtn.disabled = directLinkBusy || (!(isSms && telnyxByok) && Boolean(cap?.ok && channelCap && !channelCap.ready));
   }
   if (isSms && telnyxByok) {
-    text('direct-link-channel-status', 'Prêt · Telnyx BYOK direct');
+    text('direct-link-channel-status', 'Prêt · SMS BYOK direct');
     return;
   }
   if (!cap?.ok) {
@@ -10122,7 +10260,7 @@ function updateDirectLinkUi() {
   } else {
     const label = isSms ? 'SMS' : 'Courriel';
     const reasonText = channelCap?.reason === 'self-hosted-only'
-      ? 'SMS hébergé désactivé — Telnyx BYOK ou copier/QR'
+      ? 'Envoi hébergé désactivé — utilisez Copier / mailto: / QR ou BYOK (Paramètres)'
       : channelCap?.reason === 'missing-api-key'
         ? `${label} : clé API non configurée`
         : channelCap?.reason === 'missing-sender'
@@ -11363,7 +11501,13 @@ function clearSensitiveDashboardDom() {
   if ($('ai-self-hosted-key')) $('ai-self-hosted-key').value = '';
   try { safeStorage('sessionStorage')?.removeItem?.(BYOK_SECRETS_SESSION_KEY); } catch { /* storage blocked */ }
   if ($('byok-cql-key')) $('byok-cql-key').value = '';
+  if ($('byok-local-key')) $('byok-local-key').value = '';
   if ($('byok-telnyx-key')) $('byok-telnyx-key').value = '';
+  for (const id of ['byok-export-passphrase', 'byok-export-passphrase-confirm', 'byok-import-passphrase']) {
+    if ($(id)) $(id).value = '';
+  }
+  if ($('byok-export-panel')) $('byok-export-panel').hidden = true;
+  if ($('byok-import-panel')) $('byok-import-panel').hidden = true;
   resetEphemeralPrintHeader();
   hidePublicPiiGuardBox();
   hideCql503Banner();
@@ -12467,10 +12611,13 @@ function bindDashboardOnce() {
     $('direct-link-dest')?.focus?.();
   });
   $('direct-link-dest')?.addEventListener('input', (event) => {
-    if (directLinkChannel !== 'sms') return;
-    const formatted = formatLivePhone(event.target.value);
-    if (event.target.value !== formatted) event.target.value = formatted;
+    if (directLinkChannel === 'sms') {
+      const formatted = formatLivePhone(event.target.value);
+      if (event.target.value !== formatted) event.target.value = formatted;
+    }
+    updateDirectLinkUi();
   });
+  $('direct-link-lang')?.addEventListener('change', () => updateDirectLinkUi());
   $('direct-link-dest')?.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;
     event.preventDefault?.();
@@ -12527,6 +12674,15 @@ function bindDashboardOnce() {
     const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
     const smsMsg = buildZeroPhiSmsText({ url: patientQrUrl(), pharmacyName, locale });
     void copyText(smsMsg, 'direct-link-status', 'Texte SMS générique copié (zéro donnée clinique).');
+  });
+  $('direct-link-copy-email-btn')?.addEventListener('click', () => {
+    const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
+    const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
+    const draft = buildZeroPhiEmailDraft({ url: patientQrUrl(), pharmacyName, locale });
+    void copyText(draft.fullText, 'direct-link-status', 'Courriel générique copié (zéro donnée clinique).');
+  });
+  $('direct-link-copy-url-btn')?.addEventListener('click', () => {
+    void copyText(patientQrUrl(), 'direct-link-status', 'Lien direct copié.');
   });
   $('patient-qr-print')?.addEventListener('click', () => {
     printPatientQrSheet();
@@ -12750,11 +12906,20 @@ function bindDashboardOnce() {
     text('assisted-ai-status', 'Préparation des questions ciblées sans données personnelles…');
     let res = null;
     const selfHosted = getActiveSelfHostedConfig();
-    const cqlByok = !selfHosted ? getActiveCqlByokConfig() : null;
+    const localByok = !selfHosted ? getActiveLocalByokConfig() : null;
+    const cqlByok = !selfHosted && !localByok ? getActiveCqlByokConfig() : null;
     const reasoningHeaders = getAiReasoningHeaders();
     try {
       if (selfHosted) {
         const result = await runSelfHostedAiJson('questions', { locale: 'fr', category, motif: scrubbedMotif }, { maxTokens: 1536 });
+        if (result.ok) {
+          const data = result.data && typeof result.data === 'object' ? result.data : {};
+          res = { ok: true, questions: Array.isArray(data.questions) ? data.questions : [] };
+        } else {
+          lastAiFailureMessage = result.message || '';
+        }
+      } else if (localByok) {
+        const result = await runLocalByokJson('questions', { locale: 'fr', category, motif: scrubbedMotif }, { maxTokens: 1536 });
         if (result.ok) {
           const data = result.data && typeof result.data === 'object' ? result.data : {};
           res = { ok: true, questions: Array.isArray(data.questions) ? data.questions : [] };
@@ -15500,8 +15665,14 @@ function bindDashboardOnce() {
       await testSelfHostedFromSettings();
       return text('ai-settings-message', 'Test du serveur local exécuté depuis ce navigateur.');
     }
+    if (getActiveLocalByokConfig()) {
+      const res = await testLocalByokConnection(getActiveLocalByokConfig());
+      text('byok-local-status', res.messageFr);
+      return text('ai-settings-message', res.messageFr);
+    }
     if (getActiveCqlByokConfig()) {
       const res = await testCqlByokConnection(getActiveCqlByokConfig());
+      if (res.sovereignUnavailable) showCql503Banner(res.messageFr);
       text('byok-cql-status', res.messageFr);
       return text('ai-settings-message', res.messageFr);
     }
@@ -15536,6 +15707,9 @@ function bindDashboardOnce() {
     });
   }
   globalThis.addEventListener?.('pagehide', () => resetEphemeralPrintHeader());
+
+  // Global #cql-503-banner dismiss control.
+  $('cql-503-banner-dismiss')?.addEventListener('click', () => hideCql503Banner());
 
   // Public Mode PII Guard controls.
   $('public-pii-redact-btn')?.addEventListener('click', () => {
@@ -15583,6 +15757,7 @@ function bindDashboardOnce() {
     }
     await persistByokPatch({
       cqlEnabled: enabled,
+      ...(enabled ? { localEnabled: false } : {}),
       cqlApiKey: key,
       cqlCustomEndpointEnabled: custom,
       cqlEndpoint: endpoint,
@@ -15606,6 +15781,63 @@ function bindDashboardOnce() {
     if (res.sovereignUnavailable) showCql503Banner(res.messageFr);
     else if (res.ok) hideCql503Banner();
     text('byok-cql-status', res.messageFr);
+  });
+  $('byok-local-fetch-models-btn')?.addEventListener('click', async () => {
+    const endpoint = String($('byok-local-endpoint')?.value ?? '').trim() || LOCAL_BYOK_DEFAULT_ENDPOINT;
+    const apiKey = String($('byok-local-key')?.value ?? '').trim();
+    text('byok-local-status', 'Détection des modèles locaux sur localhost…');
+    const res = await fetchLocalByokModels(endpoint, { apiKey });
+    if (!res.ok) return text('byok-local-status', res.message);
+    const list = $('byok-local-models-list');
+    if (list) {
+      list.replaceChildren(...res.models.map((id) => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        return opt;
+      }));
+    }
+    if (res.models.length && $('byok-local-model') && !$('byok-local-model').value.trim()) {
+      $('byok-local-model').value = res.models[0];
+    }
+    text('byok-local-status', res.models.length
+      ? `${res.models.length} modèle(s) détecté(s) : ${res.models.slice(0, 6).join(', ')}${res.models.length > 6 ? '…' : ''}.`
+      : 'Serveur local joignable, mais aucun modèle retourné sur /models.');
+  });
+  $('byok-local-save-btn')?.addEventListener('click', async () => {
+    const enabled = Boolean($('byok-local-enabled')?.checked);
+    const endpoint = String($('byok-local-endpoint')?.value ?? '').trim() || LOCAL_BYOK_DEFAULT_ENDPOINT;
+    const model = String($('byok-local-model')?.value ?? '').trim();
+    const apiKey = String($('byok-local-key')?.value ?? '').trim();
+    if (classifyByokEndpoint(endpoint, { allowCustom: false, allowLocal: true }) !== 'local') {
+      return text('byok-local-status', 'URL refusée : utilisez uniquement http://localhost:<port>/v1 ou http://127.0.0.1:<port>/v1.');
+    }
+    if (enabled && !model) {
+      return text('byok-local-status', 'Indiquez un nom de modèle local (ex. llama3.2) avant d’activer.');
+    }
+    await persistByokPatch({
+      localEnabled: enabled,
+      ...(enabled ? { cqlEnabled: false } : {}),
+      localEndpoint: endpoint,
+      localModel: model,
+      localApiKey: apiKey,
+    });
+    text('byok-local-status', enabled
+      ? `IA Locale (BYOK) activée — 100 % hors ligne sur ${endpoint} (${model}).`
+      : 'Configuration IA Locale enregistrée (désactivée).');
+  });
+  $('byok-local-test-btn')?.addEventListener('click', async () => {
+    const cfg = normalizeByokConfig({
+      localEnabled: true,
+      localEndpoint: String($('byok-local-endpoint')?.value ?? '').trim() || LOCAL_BYOK_DEFAULT_ENDPOINT,
+      localModel: String($('byok-local-model')?.value ?? '').trim(),
+      localApiKey: String($('byok-local-key')?.value ?? '').trim(),
+    });
+    text('byok-local-status', 'Test de connexion locale (Ollama / LM Studio)…');
+    const res = await testLocalByokConnection(cfg);
+    if (res.ok && res.model && $('byok-local-model') && !$('byok-local-model').value.trim()) {
+      $('byok-local-model').value = res.model;
+    }
+    text('byok-local-status', res.messageFr);
   });
   $('byok-telnyx-save-btn')?.addEventListener('click', async () => {
     const relayUrl = String($('byok-telnyx-relay-url')?.value ?? '').trim();
@@ -15652,15 +15884,89 @@ function bindDashboardOnce() {
       ? `SMS test envoyé (${res.endpoint === 'custom-relay' ? 'relais personnel' : 'Telnyx direct'}).`
       : res.message);
   });
+  let pendingByokImportText = '';
+  const clearByokTransferPanels = () => {
+    pendingByokImportText = '';
+    for (const id of ['byok-export-passphrase', 'byok-export-passphrase-confirm', 'byok-import-passphrase']) {
+      if ($(id)) $(id).value = '';
+    }
+    if ($('byok-export-panel')) $('byok-export-panel').hidden = true;
+    if ($('byok-import-panel')) $('byok-import-panel').hidden = true;
+    if ($('byok-import-file')) $('byok-import-file').value = '';
+  };
+  $('byok-export-btn')?.addEventListener('click', () => {
+    clearByokTransferPanels();
+    if ($('byok-export-panel')) $('byok-export-panel').hidden = false;
+    $('byok-export-passphrase')?.focus?.();
+  });
+  $('byok-export-cancel-btn')?.addEventListener('click', () => clearByokTransferPanels());
+  $('byok-export-confirm-btn')?.addEventListener('click', async () => {
+    const pass = $('byok-export-passphrase')?.value ?? '';
+    const confirm = $('byok-export-passphrase-confirm')?.value ?? '';
+    if (pass.trim().length < 8) {
+      return text('byok-global-message', 'Choisissez une phrase secrète d’au moins 8 caractères.');
+    }
+    if (pass !== confirm) {
+      return text('byok-global-message', 'Les deux phrases secrètes ne correspondent pas.');
+    }
+    try {
+      const bundle = activeVault && !activeVault.locked && typeof activeVault.exportEncryptedByokConfig === 'function'
+        ? await activeVault.exportEncryptedByokConfig(pass)
+        : await exportEncryptedByokBundle(getByokState(), pass);
+      const filename = `pharmasoins-byok-config-${dayKey(new Date())}.pharmasoins`;
+      downloadBackupFile(JSON.stringify(bundle, null, 2), filename, 'application/json;charset=utf-8');
+      clearByokTransferPanels();
+      text('byok-global-message', `Configuration BYOK exportée et chiffrée (${filename}).`);
+    } catch {
+      text('byok-global-message', 'Impossible de chiffrer la configuration BYOK.');
+    }
+  });
+  $('byok-import-btn')?.addEventListener('click', () => {
+    clearByokTransferPanels();
+    $('byok-import-file')?.click?.();
+  });
+  $('byok-import-file')?.addEventListener('change', async (event) => {
+    const file = event.target?.files?.[0];
+    if (!file) return;
+    pendingByokImportText = await file.text().catch(() => '');
+    if (!pendingByokImportText) return text('byok-global-message', 'Fichier .pharmasoins illisible ou vide.');
+    text('byok-import-filename', `Fichier sélectionné : ${file.name}`);
+    if ($('byok-import-panel')) $('byok-import-panel').hidden = false;
+    $('byok-import-passphrase')?.focus?.();
+  });
+  $('byok-import-cancel-btn')?.addEventListener('click', () => clearByokTransferPanels());
+  $('byok-import-confirm-btn')?.addEventListener('click', async () => {
+    const pass = $('byok-import-passphrase')?.value ?? '';
+    if (!pass.trim()) return text('byok-global-message', 'Entrez la phrase secrète de déchiffrement.');
+    if (!pendingByokImportText) return text('byok-global-message', 'Aucun fichier .pharmasoins sélectionné.');
+    try {
+      const imported = activeVault && !activeVault.locked && typeof activeVault.importEncryptedByokConfig === 'function'
+        ? await activeVault.importEncryptedByokConfig(pendingByokImportText, pass)
+        : await importEncryptedByokBundle(pendingByokImportText, pass);
+      saveBrowserByokConfig(imported, safeStorage('localStorage'), safeStorage('sessionStorage'));
+      clearByokTransferPanels();
+      syncByokSettingsUi();
+      updateDirectLinkUi();
+      text('byok-global-message', 'Configuration BYOK déchiffrée et importée dans votre dossier local.');
+    } catch (err) {
+      const msg = err?.message === 'BYOK_BUNDLE_INVALID'
+        ? 'Format de fichier .pharmasoins invalide.'
+        : 'Phrase secrète incorrecte ou fichier altéré.';
+      text('byok-global-message', msg);
+    }
+  });
   $('byok-clear-keys-btn')?.addEventListener('click', async () => {
+    clearByokTransferPanels();
     if (activeVault && !activeVault.locked && typeof activeVault.clearByokKeys === 'function') {
       await activeVault.clearByokKeys();
     }
     clearBrowserByokKeys(safeStorage('localStorage'), safeStorage('sessionStorage'));
-    for (const id of ['byok-cql-key', 'byok-telnyx-key', 'byok-telnyx-from', 'byok-telnyx-profile-id', 'byok-telnyx-relay-url']) {
+    for (const id of ['byok-cql-key', 'byok-local-key', 'byok-local-model', 'byok-telnyx-key', 'byok-telnyx-from', 'byok-telnyx-profile-id', 'byok-telnyx-relay-url']) {
       if ($(id)) $(id).value = '';
     }
+    if ($('byok-local-endpoint')) $('byok-local-endpoint').value = LOCAL_BYOK_DEFAULT_ENDPOINT;
     if ($('byok-cql-enabled')) $('byok-cql-enabled').checked = false;
+    if ($('byok-local-enabled')) $('byok-local-enabled').checked = false;
     if ($('byok-telnyx-enabled')) $('byok-telnyx-enabled').checked = false;
     if ($('byok-cql-custom-endpoint-toggle')) $('byok-cql-custom-endpoint-toggle').checked = false;
     if ($('byok-cql-endpoint')) {
@@ -15678,6 +15984,7 @@ function bindDashboardOnce() {
     if ($('ai-self-hosted-key')) $('ai-self-hosted-key').value = '';
     try { safeStorage('sessionStorage')?.removeItem?.(BYOK_SECRETS_SESSION_KEY); } catch { /* storage blocked */ }
     if ($('byok-cql-key')) $('byok-cql-key').value = '';
+    if ($('byok-local-key')) $('byok-local-key').value = '';
     if ($('byok-telnyx-key')) $('byok-telnyx-key').value = '';
     customPosterLabel = '';
     syncCustomPosterInputs();

@@ -101,11 +101,13 @@ test('_headers carries the strict policy and never caches a page', () => {
   assert.doesNotMatch(CSP, /unsafe-inline|unsafe-eval/);
 
   // Law 25: public pages only allow https://api.pharmasoins.ca (Oracle VPS Montréal DNS-Only proxy);
-  // only /tableau may also reach an operator's self-hosted OpenAI-compatible endpoint directly.
-  assert.match(TABLEAU_CSP, /connect-src 'self' http: https:/);
-  assert.equal(TABLEAU_CSP, CSP.replace("connect-src 'self' https://api.pharmasoins.ca", "connect-src 'self' http: https:"));
+  // only /tableau may also reach direct CQL, Telnyx BYOK, or localhost Ollama / LM Studio directly.
+  const expectedTableauConnect = "connect-src 'self' https://api.pharmasoins.ca https://direct.api.cql.ca https://api.telnyx.com http://localhost:* http://127.0.0.1:*";
+  assert.ok(TABLEAU_CSP.includes(expectedTableauConnect), 'TABLEAU_CSP must pin explicit BYOK connect-src allowlist');
+  assert.equal(TABLEAU_CSP, CSP.replace("connect-src 'self' https://api.pharmasoins.ca", expectedTableauConnect));
   assert.match(CSP, /connect-src 'self' https:\/\/api\.pharmasoins\.ca;/);
   assert.doesNotMatch(CSP, /connect-src 'self' http:/);
+  assert.doesNotMatch(TABLEAU_CSP, /connect-src 'self' http: https:/);
   for (const page of ['/tableau', '/tableau.html']) {
     const block = headers.slice(headers.indexOf(`\n${page}\n`)).split('\n\n')[0];
     const unsetIdx = block.indexOf('  ! Content-Security-Policy\n');
@@ -133,9 +135,11 @@ test('the build publishes the browser privacy modules and never ships Vertex ser
     assert.ok(routes.exclude.includes(file), `${file} must be excluded from the API proxy`);
   }
 
-  // Server-only CQL, Bedrock and Vertex modules and credentials must never reach the CDN.
+  // Server-only CQL, SMS adapters, SMTP, Bedrock and Vertex modules and credentials must never reach the CDN.
   const files = fs.readdirSync(built, { recursive: true });
   assert.equal(files.some((file) => /cql-provider/i.test(file)), false, 'no cql-provider* in dist/');
+  assert.equal(files.some((file) => /email-smtp/i.test(file)), false, 'no email-smtp* in dist/');
+  assert.equal(files.some((file) => /(?:^|[\\/])sms[\\/]/i.test(file)), false, 'no sms/ adapters in dist/');
   assert.equal(files.some((file) => /bedrock-canada/i.test(file)), false, 'no bedrock-canada* in dist/');
   assert.equal(files.some((file) => /vertex-auth/i.test(file)), false, 'no vertex-auth* in dist/');
   assert.equal(files.some((file) => /vertex-montreal/i.test(file)), false, 'no vertex-montreal* in dist/');

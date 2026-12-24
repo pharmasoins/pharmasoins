@@ -80,6 +80,7 @@ test('sendDirectLinkSms sends live Telnyx GSM-7 <= 160 char payload and enforces
   };
   const longAccentedName = 'Pharmacie St-Étienne — Côte-des-Neiges · Santé Québec Centrale Plus';
   const reply = await sendDirectLinkSms({
+    SELF_HOSTED_MODE: 'true',
     TELNYX_API_KEY: 'KEY018F_FAKE_TELNYX_KEY_123456',
     TELNYX_FROM: '514-555-0100',
     TELNYX_MESSAGING_PROFILE_ID: 'prof-qc-1',
@@ -132,9 +133,10 @@ test('sendDirectLinkSms sends live Telnyx GSM-7 <= 160 char payload and enforces
     to: '5145550199',
     url: 'https://pharmasoins.ca/p/ph-demo',
   }, fakeFetch);
-  assert.deepEqual(unavailable, { ok: false, code: 'sms-unavailable' });
+  assert.deepEqual(unavailable, { ok: false, code: 'sms-unavailable', reason: 'self-hosted-only' });
 
   const providerFail = await sendDirectLinkSms({
+    SELF_HOSTED_MODE: 'true',
     TELNYX_API_KEY: 'KEY018F_FAKE_TELNYX_KEY_123456',
     TELNYX_FROM: '+15145550100',
   }, {
@@ -309,6 +311,7 @@ test('composeDirectLinkSms preserves long waiting-room URLs intact in GSM-7 and 
 
   let postedBody = null;
   const liveReply = await sendDirectLinkSms({
+    SELF_HOSTED_MODE: 'true',
     TELNYX_API_KEY: 'KEY018F_FAKE_TELNYX_KEY_123456',
     TELNYX_FROM: '+15145550100',
   }, {
@@ -382,7 +385,7 @@ test('functions/api/direct-link GET and POST enforce security, URL allowlist, an
   const unavailJson = await getUnavail.json();
   assert.deepEqual(unavailJson, {
     ok: true,
-    email: { ready: false, mode: 'unavailable', reason: 'missing-configuration' },
+    email: { ready: false, mode: 'unavailable', reason: 'self-hosted-only' },
     sms: { ready: false, mode: 'unavailable', reason: 'self-hosted-only' },
   });
   assert.doesNotMatch(JSON.stringify(unavailJson), /telnyx|resend/i);
@@ -701,6 +704,7 @@ test('direct-link accepts the pharmacy public-inbox session as the live send gat
     },
   };
   const env = {
+    SELF_HOSTED_MODE: 'true',
     RESEND_API_KEY: 're_test_key_12345',
     RESEND_FROM: 'receipts@example.invalid',
     REMOTE_VAULT_DB: mockDb,
@@ -876,6 +880,7 @@ test('onDirectLink fails closed on a live public origin when no durable rate-lim
       }),
     }),
     env: {
+      SELF_HOSTED_MODE: 'true',
       RESEND_API_KEY: 're_test_key_12345',
       DIRECT_LINK_AUTH_TOKEN: 'dl-secret-token-2026',
     },
@@ -916,6 +921,7 @@ test('Security Wave 1 (C2/M2): concurrent bursts cannot bypass reserve-before-se
     return new Response(JSON.stringify({ id: 'slow-1' }), { status: 200 });
   };
   const liveEnv = {
+    SELF_HOSTED_MODE: 'true',
     RESEND_API_KEY: 're_test_key_12345',
     RESEND_FROM: 'Pharmasoins <noreply@pharmasoins.ca>',
     DIRECT_LINK_AUTH_TOKEN: 'dl-race-token',

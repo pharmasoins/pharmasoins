@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261224-byok1">
+  <link rel="stylesheet" href="/intake.css?v=20261224-byok2">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -227,6 +227,11 @@
           <button id="vault-lock" type="button" class="secondary compact-btn" hidden>Verrouiller</button>
           <button id="signout" type="button" class="secondary compact-btn">Se déconnecter</button>
         </div>
+      </div>
+
+      <div id="cql-503-banner" class="cql-503-banner cql-503-global-banner" role="status" aria-live="polite" hidden>
+        <span id="cql-503-banner-text">Capacité souveraine CQL temporairement indisponible — bascule en mode local. Vos notes restent intactes.</span>
+        <button type="button" id="cql-503-banner-dismiss" class="secondary compact-btn" aria-label="Fermer l’avis">×</button>
       </div>
 
       <div id="vault-passwordless-reminder" class="note vault-passwordless-reminder" hidden>
@@ -788,9 +793,6 @@
                       <div class="field pharmacist-clarification-box">
                         <div id="public-mode-pii-banner" class="public-mode-pii-banner" role="note">
                           <span id="public-mode-pii-banner-text">Mode référence publique dénominalisée : n’inscrivez aucun nom, NAM, date de naissance ou numéro de téléphone. Pour les dossiers patients réels, configurez vos propres clés (BYOK) dans Paramètres.</span>
-                        </div>
-                        <div id="cql-503-banner" class="cql-503-banner" role="status" aria-live="polite" hidden>
-                          <span id="cql-503-banner-text">Capacité souveraine CQL temporairement indisponible — bascule en mode local. Vos notes restent intactes.</span>
                         </div>
                         <div class="eval-label-row">
                           <label for="pharmacist-clarification">Précisions cliniques (DSQ, examens)</label>
@@ -1896,6 +1898,7 @@
                       <label class="field"><span>Point de terminaison CQL</span><input id="byok-cql-endpoint" type="url" autocomplete="off" spellcheck="false" value="https://direct.api.cql.ca/v1" readonly></label>
                     </div>
                     <label class="inline-check small"><input type="checkbox" id="byok-cql-custom-endpoint-toggle"> <span>Point de terminaison personnalisé / Auto-hébergé (déverrouiller l’URL)</span></label>
+                    <p class="hint small">CSP stricte active sur <code>pharmasoins.ca</code> : seuls <code>direct.api.cql.ca</code>, <code>api.telnyx.com</code> et <code>localhost</code>/<code>127.0.0.1</code> sont autorisés depuis ce site. Pour un autre domaine relais externe, l’auto-hébergement est requis (<code>SELF-HOSTING.md</code>).</p>
                     <div class="two-columns">
                       <label class="field"><span>Sel d’isolation de cache clinique (128 bits aléatoires, opaque)</span><input id="byok-cql-salt" type="text" autocomplete="off" spellcheck="false" readonly placeholder="Généré automatiquement"></label>
                       <div class="field byok-inline-btn-wrap">
@@ -1908,6 +1911,29 @@
                       <button type="button" id="byok-cql-test-btn" class="secondary compact-btn">Tester la connexion</button>
                     </div>
                     <p id="byok-cql-status" class="status small" role="status" aria-live="polite"></p>
+                  </div>
+                </details>
+
+                <details id="byok-local-card" class="settings-accordion byok-card">
+                  <summary class="settings-accordion-summary">
+                    <span class="settings-accordion-title">IA Locale (Ollama / LM Studio — 100 % hors ligne)</span>
+                    <span id="byok-local-summary-badge" class="ai-route-badge is-standby">Désactivé</span>
+                  </summary>
+                  <div class="settings-accordion-body">
+                    <p class="byok-legal-callout small"><strong>Statut légal :</strong> Inférence 100 % locale sur votre poste (<code>localhost</code> / <code>127.0.0.1</code>). Zéro transfert hors de la pharmacie et aucun en-tête <code>X-CQL-*</code> requis.</p>
+                    <p class="hint small">Ollama : démarrez avec <code>OLLAMA_ORIGINS=https://pharmasoins.ca</code> pour autoriser le navigateur. LM Studio : activez le serveur local OpenAI-compatible (CORS activé).</p>
+                    <label class="inline-check small"><input type="checkbox" id="byok-local-enabled"> <span>Activer le préréglage IA Locale (<code>localhost</code>) pour les appels IA</span></label>
+                    <div class="two-columns">
+                      <label class="field"><span>URL locale (OpenAI-compatible)</span><input id="byok-local-endpoint" type="url" autocomplete="off" spellcheck="false" value="http://localhost:11434/v1" placeholder="http://localhost:11434/v1"></label>
+                      <label class="field"><span>Nom du modèle local</span><input id="byok-local-model" type="text" list="byok-local-models-list" autocomplete="off" spellcheck="false" placeholder="ex. llama3.2, qwen2.5"><datalist id="byok-local-models-list"></datalist></label>
+                    </div>
+                    <label class="field"><span>Clé API locale (optionnelle — inutile pour Ollama)</span><input id="byok-local-key" type="password" autocomplete="off" spellcheck="false" placeholder="Optionnelle"></label>
+                    <div class="actions">
+                      <button type="button" id="byok-local-fetch-models-btn" class="secondary compact-btn">Détecter les modèles</button>
+                      <button type="button" id="byok-local-save-btn" class="primary compact-btn">Enregistrer IA locale</button>
+                      <button type="button" id="byok-local-test-btn" class="secondary compact-btn">Tester la connexion</button>
+                    </div>
+                    <p id="byok-local-status" class="status small" role="status" aria-live="polite"></p>
                   </div>
                 </details>
 
@@ -1933,6 +1959,7 @@
                       <label class="field"><span>Messaging Profile ID (optionnel)</span><input id="byok-telnyx-profile-id" type="text" autocomplete="off" spellcheck="false" placeholder="Optionnel"></label>
                       <label class="field"><span>URL de relais personnel (optionnel — jamais pharmasoins.ca)</span><input id="byok-telnyx-relay-url" type="url" autocomplete="off" spellcheck="false" placeholder="Optionnel (ex. https://relais.mapharmacie.ca)"></label>
                     </div>
+                    <p class="hint small">Un domaine relais externe personnalisé requiert l’auto-hébergement (<code>SELF-HOSTING.md</code>) et <code>CSP_EXTRA_CONNECT_SRC</code> lorsque la CSP stricte de <code>pharmasoins.ca</code> est active.</p>
                     <div class="byok-test-sms-row">
                       <label class="field"><span>Téléphone test de la pharmacie (zéro donnée patient)</span><input id="byok-telnyx-test-dest" type="tel" autocomplete="off" placeholder="+15145550100"></label>
                       <button type="button" id="byok-telnyx-test-btn" class="secondary compact-btn">Envoyer un SMS test</button>
@@ -1944,8 +1971,32 @@
                   </div>
                 </details>
 
-                <div class="actions byok-clear-row">
-                  <button type="button" id="byok-clear-keys-btn" class="secondary compact-btn">Effacer les clés locales</button>
+                <div id="byok-transfer-box" class="byok-transfer-box">
+                  <p class="small muted"><strong>Déploiement multi-postes chiffré :</strong> exportez ou importez <code>settings.byok</code> chiffré localement (<code>PBKDF2-SHA-256</code> + <code>AES-256-GCM</code>, fichier <code>.pharmasoins</code>) sans jamais écrire vos clés en clair.</p>
+                  <div class="actions byok-clear-row">
+                    <button type="button" id="byok-export-btn" class="secondary compact-btn">Exporter la config BYOK (.pharmasoins)</button>
+                    <button type="button" id="byok-import-btn" class="secondary compact-btn">Importer une config (.pharmasoins)</button>
+                    <input id="byok-import-file" type="file" accept=".pharmasoins,application/json" hidden>
+                    <button type="button" id="byok-clear-keys-btn" class="secondary compact-btn">Effacer les clés locales</button>
+                  </div>
+                  <div id="byok-export-panel" class="byok-transfer-panel" hidden>
+                    <div class="two-columns">
+                      <label class="field"><span>Phrase secrète de transfert (8+ car.)</span><input id="byok-export-passphrase" type="password" autocomplete="new-password" minlength="8" placeholder="Phrase secrète unique"></label>
+                      <label class="field"><span>Confirmer la phrase secrète</span><input id="byok-export-passphrase-confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Répétez la phrase secrète"></label>
+                    </div>
+                    <div class="actions">
+                      <button type="button" id="byok-export-confirm-btn" class="primary compact-btn">Télécharger .pharmasoins</button>
+                      <button type="button" id="byok-export-cancel-btn" class="ghost compact-btn">Annuler</button>
+                    </div>
+                  </div>
+                  <div id="byok-import-panel" class="byok-transfer-panel" hidden>
+                    <p id="byok-import-filename" class="small muted"></p>
+                    <label class="field"><span>Phrase secrète de déchiffrement</span><input id="byok-import-passphrase" type="password" autocomplete="off" placeholder="Phrase secrète du fichier .pharmasoins"></label>
+                    <div class="actions">
+                      <button type="button" id="byok-import-confirm-btn" class="primary compact-btn">Déchiffrer et importer</button>
+                      <button type="button" id="byok-import-cancel-btn" class="ghost compact-btn">Annuler</button>
+                    </div>
+                  </div>
                   <p id="byok-global-message" class="small muted" role="status" aria-live="polite"></p>
                 </div>
               </section>
@@ -2673,8 +2724,22 @@
       </div>
     </div>
     <section id="direct-link-send-box" class="direct-link-send-box" aria-labelledby="direct-link-send-title">
-      <div class="direct-link-head">
-        <h3 id="direct-link-send-title">Envoyer le lien direct au patient</h3>
+      <div id="direct-link-zero-setup-box" class="direct-link-zero-setup-box">
+        <div class="direct-link-head">
+          <h3 id="direct-link-zero-setup-title">Partage rapide sans configuration (zéro transit serveur)</h3>
+          <span class="small muted">Recommandé · Zéro donnée patient</span>
+        </div>
+        <div class="actions direct-link-zero-setup-actions">
+          <button type="button" id="direct-link-copy-sms-btn" class="primary compact-btn">Copier le SMS</button>
+          <a id="direct-link-sms-uri" class="button secondary compact-btn" href="#">Ouvrir app SMS</a>
+          <button type="button" id="direct-link-copy-email-btn" class="primary compact-btn">Copier le courriel</button>
+          <a id="direct-link-mailto-btn" class="button secondary compact-btn" href="#">Ouvrir courriel (mailto:)</a>
+          <button type="button" id="direct-link-copy-url-btn" class="secondary compact-btn">Copier le lien</button>
+        </div>
+        <p class="small muted">Aucun renseignement clinique, médicament, diagnostic ni NAM n’est inclus. Le courriel s’ouvre dans votre propre messagerie.</p>
+      </div>
+      <div class="direct-link-head direct-link-optional-head">
+        <h3 id="direct-link-send-title">Envoi automatisé optionnel (BYOK ou auto-hébergement)</h3>
         <span id="direct-link-channel-status" class="small muted"></span>
       </div>
       <div class="direct-link-controls">
@@ -2691,13 +2756,9 @@
         <input id="direct-link-dest" type="tel" inputmode="tel" autocomplete="off" maxlength="160" placeholder="514-555-0199" aria-label="Numéro de cellulaire ou courriel du patient">
         <button type="button" id="direct-link-send-btn" class="primary">Envoyer par SMS</button>
       </div>
-      <p id="direct-link-hint" class="small muted">Aucun renseignement clinique n’est inclus.</p>
+      <p id="direct-link-hint" class="small muted">La configuration BYOK (Paramètres) et les passerelles SMS/SMTP auto-hébergées sont strictement optionnelles.</p>
       <div id="direct-link-sms-fallback" class="direct-link-sms-fallback" hidden>
-        <p class="small muted">SMS hébergé désactivé sur l’instance publique : configurez votre propre clé <strong>Telnyx BYOK</strong> dans <strong>Paramètres</strong>, ou copiez / ouvrez le message localement (zéro transit serveur).</p>
-        <div class="actions">
-          <button type="button" id="direct-link-copy-sms-btn" class="secondary compact-btn">Copier le texte SMS</button>
-          <a id="direct-link-sms-uri" class="button secondary compact-btn" href="#">Ouvrir dans l’app SMS</a>
-        </div>
+        <p class="small muted">Envoi hébergé désactivé sur l’instance publique (aucun numéro ni courriel patient ne transite par <code>pharmasoins.ca</code>) : utilisez les boutons <strong>Copier / Ouvrir courriel / app SMS</strong> ci-dessus, le code QR, ou configurez votre passerelle <strong>BYOK</strong> dans <strong>Paramètres</strong>.</p>
       </div>
       <p id="direct-link-status" class="status small" role="status" aria-live="polite"></p>
     </section>
@@ -3297,7 +3358,7 @@
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261224-byok1"></script>
-  <script type="module" src="/site-lang.js?v=20261224-byok1"></script>
+  <script type="module" src="/tableau.js?v=20261224-byok2"></script>
+  <script type="module" src="/site-lang.js?v=20261224-byok2"></script>
 </body>
 </html>

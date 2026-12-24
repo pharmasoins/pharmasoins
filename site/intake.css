@@ -12568,3 +12568,66 @@ button.cal-day-add-slot:hover {
 :root[data-theme="dark"] .cql-503-banner {
   color: #bfdbfe;
 }
+.cql-503-global-banner {
+  margin: 0.65rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.cql-503-global-banner[hidden] {
+  display: none;
+}
+.workspace-mode-badge.is-local-byok {
+  border-color: var(--ps-border-ui);
+  background: color-mix(in srgb, var(--ps-blue-050) 75%, var(--ps-surface));
+  color: var(--ps-blue-700);
+}
+:root[data-theme="dark"] .workspace-mode-badge.is-local-byok {
+  color: #93c5fd;
+}
+.direct-link-zero-setup-box {
+  margin-bottom: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--ps-border-ui);
+  background: color-mix(in srgb, var(--ps-blue-050) 42%, var(--ps-surface));
+}
+.direct-link-zero-setup-actions {
+  margin: 0.45rem 0 0.35rem;
+  gap: 0.45rem;
+}
+.direct-link-zero-setup-box p {
+  margin: 0;
+}
+.direct-link-optional-head {
+  margin-top: 0.4rem;
+}
+.byok-transfer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--ps-border-ui);
+  background: var(--ps-canvas);
+}
+.byok-transfer-box > p {
+  margin: 0;
+}
+.byok-transfer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 9px;
+  border: 1px solid var(--ps-border-ui);
+  background: var(--ps-surface);
+}
+.byok-transfer-panel[hidden] {
+  display: none;
+}
+.byok-transfer-panel p {
+  margin: 0;
+}

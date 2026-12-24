@@ -1224,12 +1224,28 @@ function normalizeCommunicationEntry(raw) {
 }
 
 const DEFAULT_BYOK_CQL_ENDPOINT = 'https://direct.api.cql.ca/v1';
+const DEFAULT_BYOK_LOCAL_ENDPOINT = 'http://localhost:11434/v1';
+const BYOK_BUNDLE_SCHEMA = 'pharmasoins.byok-config.v1';
+
+function byokBytesToBase64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function byokBase64ToBytes(b64) {
+  const bin = atob(String(b64 || ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
 
 function normalizeVaultByokConfig(raw) {
   const src = isObj(raw) ? raw : {};
   const cqlCustomEndpointEnabled = src.cqlCustomEndpointEnabled === true;
   const rawEndpoint = cleanStr(src.cqlEndpoint, 240).replace(/\/chat\/completions\/?$/i, '').replace(/\/+$/, '');
   const cqlEndpoint = cqlCustomEndpointEnabled && rawEndpoint ? rawEndpoint : DEFAULT_BYOK_CQL_ENDPOINT;
+  const rawLocalEndpoint = cleanStr(src.localEndpoint, 240).replace(/\/chat\/completions\/?$/i, '').replace(/\/+$/, '');
   const rawSalt = cleanStr(src.cqlClinicCacheSalt, 64).toLowerCase();
   const cqlClinicCacheSalt = /^[a-f0-9]{32,64}$/.test(rawSalt) ? rawSalt : '';
   return {
@@ -1238,6 +1254,10 @@ function normalizeVaultByokConfig(raw) {
     cqlCustomEndpointEnabled,
     cqlEndpoint,
     cqlClinicCacheSalt,
+    localEnabled: src.localEnabled === true,
+    localEndpoint: rawLocalEndpoint || DEFAULT_BYOK_LOCAL_ENDPOINT,
+    localModel: cleanStr(src.localModel, 160),
+    localApiKey: cleanStr(src.localApiKey, 400),
     telnyxEnabled: src.telnyxEnabled === true,
     telnyxApiKey: cleanStr(src.telnyxApiKey, 400),
     telnyxFromNumber: cleanStr(src.telnyxFromNumber, 32),
@@ -3639,7 +3659,7 @@ export class PharmacyVault {
     next.updatedAt = new Date().toISOString();
     await this.appendEvent('byok.set', 'clinic-byok', {
       byok: next,
-      detail: `cql=${next.cqlEnabled ? 'on' : 'off'};telnyx=${next.telnyxEnabled ? 'on' : 'off'}`,
+      detail: `cql=${next.cqlEnabled ? 'on' : 'off'};local=${next.localEnabled ? 'on' : 'off'};telnyx=${next.telnyxEnabled ? 'on' : 'off'}`,
     });
     return this.getByokConfig();
   }
@@ -3653,6 +3673,10 @@ export class PharmacyVault {
       cqlCustomEndpointEnabled: false,
       cqlEndpoint: DEFAULT_BYOK_CQL_ENDPOINT,
       cqlClinicCacheSalt: prev.cqlClinicCacheSalt || randomHex(16),
+      localEnabled: false,
+      localEndpoint: DEFAULT_BYOK_LOCAL_ENDPOINT,
+      localModel: '',
+      localApiKey: '',
       telnyxEnabled: false,
       telnyxApiKey: '',
       telnyxFromNumber: '',
@@ -3666,6 +3690,88 @@ export class PharmacyVault {
       detail: 'keys-cleared',
     });
     return this.getByokConfig();
+  }
+
+  async exportEncryptedByokConfig(passphrase) {
+    if (this.locked) throw new Error('vault-locked');
+    const pass = typeof passphrase === 'string' ? passphrase.trim() : '';
+    if (pass.length < 8) throw new Error('BYOK_PASSPHRASE_TOO_SHORT');
+    const byok = this.getByokConfig();
+    const encoder = new TextEncoder();
+    const salt = new Uint8Array(16);
+    const iv = new Uint8Array(12);
+    globalThis.crypto.getRandomValues(salt);
+    globalThis.crypto.getRandomValues(iv);
+    const baseKey = await globalThis.crypto.subtle.importKey('raw', encoder.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await globalThis.crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 600_000, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt'],
+    );
+    const plaintext = encoder.encode(JSON.stringify({ byok }));
+    const cipher = new Uint8Array(await globalThis.crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: encoder.encode(BYOK_BUNDLE_SCHEMA) },
+      key,
+      plaintext,
+    ));
+    await this.appendEvent('byok.export', 'clinic-byok', { detail: 'encrypted-bundle-exported' });
+    return {
+      schema: BYOK_BUNDLE_SCHEMA,
+      exportedAt: new Date().toISOString(),
+      alg: 'AES-256-GCM',
+      kdf: 'PBKDF2-SHA-256',
+      iterations: 600_000,
+      salt: byokBytesToBase64(salt),
+      iv: byokBytesToBase64(iv),
+      ct: byokBytesToBase64(cipher),
+    };
+  }
+
+  async importEncryptedByokConfig(bundleOrJson, passphrase) {
+    if (this.locked) throw new Error('vault-locked');
+    const pass = typeof passphrase === 'string' ? passphrase.trim() : '';
+    if (!pass) throw new Error('BYOK_PASSPHRASE_REQUIRED');
+    let bundle = bundleOrJson;
+    if (typeof bundle === 'string') {
+      try { bundle = JSON.parse(bundle); } catch { throw new Error('BYOK_BUNDLE_INVALID'); }
+    }
+    const iterations = Number(bundle?.iterations);
+    if (!isObj(bundle)
+      || bundle.schema !== BYOK_BUNDLE_SCHEMA
+      || bundle.alg !== 'AES-256-GCM'
+      || bundle.kdf !== 'PBKDF2-SHA-256'
+      || !Number.isFinite(iterations) || iterations < 100_000 || iterations > 2_000_000
+      || typeof bundle.salt !== 'string' || typeof bundle.iv !== 'string' || typeof bundle.ct !== 'string') {
+      throw new Error('BYOK_BUNDLE_INVALID');
+    }
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    const baseKey = await globalThis.crypto.subtle.importKey('raw', encoder.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await globalThis.crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: byokBase64ToBytes(bundle.salt), iterations, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt'],
+    );
+    let plain;
+    try {
+      plain = await globalThis.crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: byokBase64ToBytes(bundle.iv), additionalData: encoder.encode(BYOK_BUNDLE_SCHEMA) },
+        key,
+        byokBase64ToBytes(bundle.ct),
+      );
+    } catch {
+      throw new Error('BYOK_DECRYPT_FAILED');
+    }
+    let parsed;
+    try { parsed = JSON.parse(decoder.decode(plain)); } catch { throw new Error('BYOK_DECRYPT_FAILED'); }
+    if (!isObj(parsed) || !isObj(parsed.byok)) throw new Error('BYOK_BUNDLE_INVALID');
+    const saved = await this.setByokConfig(parsed.byok);
+    await this.appendEvent('byok.import', 'clinic-byok', { detail: 'encrypted-bundle-imported' });
+    return saved;
   }
 
   getArt77Mandate() {

@@ -26,12 +26,18 @@ Pharmasoins is free, open-source software (**GNU GPLv3**, provided **AS-IS, NO W
    ```sh
    node scripts/pharmacy-vault-server.mjs --dir /path/to/pharmacy-vault --dist dist --host 127.0.0.1 --port 8788
    ```
-4. **Optional server-side Telnyx SMS / Fax (pharmacy-owned only):**
-   Set `SELF_HOSTED_MODE=true` alongside your own `TELNYX_API_KEY`, `TELNYX_FROM` (or `TELNYX_MESSAGING_PROFILE_ID`), and `TELNYX_PUBLIC_KEY` (for fax webhooks). Without `SELF_HOSTED_MODE=true`, both `/api/direct-link` (SMS) and `/api/telnyx/fax-webhook` fail closed with HTTP `503`.
+4. **Optional server-side SMS & SMTP email (pharmacy-owned only, `SELF_HOSTED_MODE=true`):**
+   Without `SELF_HOSTED_MODE=true`, `/api/direct-link` (both SMS and email), `/api/email-receipt`, and `/api/telnyx/fax-webhook` all fail closed with HTTP `503` (`reason: "self-hosted-only"`). On your own instance, set `SELF_HOSTED_MODE=true` and choose one SMS adapter (`SMS_PROVIDER`):
+   - **`pingram`** (Canada/Montréal region): `PINGRAM_API_KEY`, optional `PINGRAM_BASE_URL=https://api.ca.pingram.io`, optional `PINGRAM_FROM`.
+   - **`voipms`** (Canadian carrier, POST form body — never query string): `VOIPMS_API_USER`, `VOIPMS_API_PASSWORD`, `VOIPMS_DID` (10 digits; whitelist your server IP in VoIP.ms).
+   - **`webhook`** (custom pharmacy gateway): `SMS_WEBHOOK_URL` (HTTPS or localhost) + optional `SMS_WEBHOOK_TOKEN`.
+   - **`telnyx`** (legacy/optional): `TELNYX_API_KEY`, `TELNYX_FROM` (or `TELNYX_MESSAGING_PROFILE_ID`), and `TELNYX_PUBLIC_KEY` (fax webhook).
+   For self-hosted generic SMTP email (zero patient email transit through `pharmasoins.ca`): configure `SMTP_HOST`, `SMTP_PORT` (`465` TLS / `587` STARTTLS), `SMTP_SECURE` (`true`/`false`), `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`.
+   If your self-hosted instance calls a custom external relay domain from the browser, add it via `CSP_EXTRA_CONNECT_SRC=https://relais.mapharmacie.ca` (`SELF_HOSTED_MODE=true` only; public `pharmasoins.ca` enforces a strict `connect-src` allowlist).
    Alternatively, deploy the standalone ~60-line relay in [`docs/telnyx-byok-relay/worker.mjs`](docs/telnyx-byok-relay/worker.mjs) under your pharmacy's own Cloudflare account.
 5. **AI Backend (choose one):**
-   - **Self-hosted LLM:** Run Ollama / vLLM / llama.cpp on pharmacy hardware (for Ollama, set `OLLAMA_ORIGINS=https://your-origin`) and configure it in **Paramètres → Intelligence artificielle → Serveur local auto-hébergé**.
-   - **Direct sovereign Canadian CQL BYOK:** Open your own account at `https://app.cql.ca`, sign CQL's Law 25 / LRSSS art. 77 DPA directly via `privacy@cql.ca`, request `sovereign_models` BC pinning, and paste your key in **Paramètres → Connexions Pharmacie (BYOK)**.
+   - **Local LLM preset (100% offline):** Run Ollama / LM Studio on `http://localhost:11434/v1` (or `http://127.0.0.1:<port>/v1`), set `OLLAMA_ORIGINS=https://pharmasoins.ca` (or your self-hosted origin), and configure **Paramètres → Connexions Pharmacie (BYOK) → IA Locale (Ollama / LM Studio)**. `localhost`/`127.0.0.1` skips `X-CQL-*` provenance checks.
+   - **Direct sovereign Canadian CQL BYOK:** Open your own account at `https://app.cql.ca`, sign CQL's Law 25 / LRSSS art. 77 DPA directly via `privacy@cql.ca`, request `sovereign_models` BC pinning, and paste your key in **Paramètres → Connexions Pharmacie (BYOK)**. Use **Exporter / Importer (.pharmasoins)** (PBKDF2-SHA-256 + AES-256-GCM) to roll out settings across dispensary PCs safely.
 6. **Optional Sovereign Proxy:** See [`docs/oracle-vps-cql-runbook.md`](docs/oracle-vps-cql-runbook.md) to run your own `proxy/server.mjs` instance with `CQL_REQUIRE_PROVENANCE_HEADERS=true`.
 7. **Relay Fork Setup:** For advanced encrypted central-relay deployments, see [`docs/relay-self-hosting.md`](docs/relay-self-hosting.md).
 

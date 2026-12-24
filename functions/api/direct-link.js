@@ -3,7 +3,14 @@
 // pharmacyName, locale }, validates same-origin and strict /formulaire or /p/<id> intake URLs,
 // and enforces SHA-256 hashed in-memory rate limits without ever storing raw phone/email/IP.
 import { sendDirectLinkEmail, emailConfigured, emailFrom } from '../../cloudflare/worker/consultation-email.mjs';
-import { sendDirectLinkSms, smsConfigured, normalizeSmsDestination } from '../../cloudflare/worker/consultation-sms.mjs';
+import {
+  sendDirectLinkSms,
+  smsConfigured,
+  smsConfigReason,
+  normalizeSmsDestination,
+  isSelfHostedMode,
+} from '../../clinical/shared/sms/index.mjs';
+import { smtpConfigured, sendSmtpEmail } from '../../clinical/shared/email-smtp.mjs';
 import {
   API_SECURITY_HEADERS,
   apiJson,
@@ -80,22 +87,20 @@ async function hasLiveAuthGate(env, request) {
   return hasValidInboxSession(env, request);
 }
 
-function isSelfHostedMode(env) {
-  return String(env?.SELF_HOSTED_MODE ?? '').trim().toLowerCase() === 'true';
-}
-
-// Non-secret diagnostics so the dashboard can say why a channel is disabled instead of guessing.
-function smsConfigReason(env) {
-  if (!isSelfHostedMode(env)) return 'self-hosted-only';
-  const keyOk = typeof env?.TELNYX_API_KEY === 'string' && env.TELNYX_API_KEY.trim().length >= 10;
-  if (!keyOk) return 'missing-api-key';
-  const fromOk = typeof env?.TELNYX_FROM === 'string' && env.TELNYX_FROM.trim().length > 0;
-  const profileOk = typeof env?.TELNYX_MESSAGING_PROFILE_ID === 'string' && env.TELNYX_MESSAGING_PROFILE_ID.trim().length > 0;
-  return (fromOk || profileOk) ? null : 'missing-sender';
-}
-
 function emailConfigReason(env) {
+  if (!isSelfHostedMode(env)) return 'self-hosted-only';
+  if (smtpConfigured(env)) return null;
   return (Boolean(emailConfigured(env) && emailFrom(env))) ? null : 'missing-configuration';
+}
+
+function buildDirectLinkSmtpEmail({ url, pharmacyName, locale }) {
+  const isEn = locale === 'en';
+  const label = pharmacyName || 'Pharmasoins';
+  const subject = isEn ? `${label} — Follow-up link` : `${label} — Lien de suivi`;
+  const text = isEn
+    ? `Hello,\n\n${label} shared a secure follow-up link:\n${url}\n\nDo not reply with medical information.\nEmergency: 911 · Info-Santé 811, option 1.`
+    : `Bonjour,\n\n${label} vous a transmis un lien de suivi sécurisé :\n${url}\n\nNe répondez pas avec des informations médicales.\nUrgence : 911 · Info-Santé 811, option 1.`;
+  return { subject, text };
 }
 
 function pruneRateMap(map, windowMs, now) {
@@ -218,7 +223,7 @@ export const onRequest = async (context) => {
   if (request.method === 'GET') {
     const simulatedFallback = env?.CONSULTATION_PHARMACY_MODE === 'isolated-fixtures';
     const liveAllowed = loopback || await hasLiveAuthGate(env, request);
-    const emailReady = Boolean(emailConfigured(env) && emailFrom(env));
+    const emailReady = isSelfHostedMode(env) && (smtpConfigured(env) || Boolean(emailConfigured(env) && emailFrom(env)));
     const smsReady = isSelfHostedMode(env) && Boolean(smsConfigured(env));
     const emailMode = emailReady
       ? (liveAllowed ? 'live' : 'auth-required')
@@ -310,10 +315,13 @@ export const onRequest = async (context) => {
   if (channel === 'sms' && !isSelfHostedMode(env) && env?.CONSULTATION_PHARMACY_MODE !== 'isolated-fixtures') {
     return apiJson(503, { ok: false, code: 'sms-unavailable', reason: 'self-hosted-only' });
   }
+  if (channel === 'email' && !isSelfHostedMode(env) && env?.CONSULTATION_PHARMACY_MODE !== 'isolated-fixtures') {
+    return apiJson(503, { ok: false, code: 'email-unavailable', reason: 'self-hosted-only' });
+  }
 
   const channelLiveConfigured = channel === 'sms'
     ? (isSelfHostedMode(env) && Boolean(smsConfigured(env)))
-    : Boolean(emailConfigured(env) && emailFrom(env));
+    : (isSelfHostedMode(env) && (smtpConfigured(env) || Boolean(emailConfigured(env) && emailFrom(env))));
   if (!channelLiveConfigured && env?.CONSULTATION_PHARMACY_MODE !== 'isolated-fixtures') {
     return apiJson(503, { ok: false, code: channel === 'sms' ? 'sms-unavailable' : 'email-unavailable' });
   }
@@ -437,7 +445,9 @@ export const onRequest = async (context) => {
 
   const sendResult = channel === 'sms'
     ? await sendDirectLinkSms(env, { to: normalizedDest, url: safeUrl, pharmacyName, locale }, fetchImpl)
-    : await sendDirectLinkEmail(env, { to: normalizedDest, url: safeUrl, pharmacyName, locale }, fetchImpl);
+    : (smtpConfigured(env)
+        ? await sendSmtpEmail(env, { to: normalizedDest, ...buildDirectLinkSmtpEmail({ url: safeUrl, pharmacyName, locale }) })
+        : await sendDirectLinkEmail(env, { to: normalizedDest, url: safeUrl, pharmacyName, locale }, fetchImpl));
 
   if (!sendResult?.ok) {
     if (usedDurable) await rollbackDurable();

@@ -7,6 +7,8 @@
 
 export const CQL_BYOK_DEFAULT_ENDPOINT = 'https://direct.api.cql.ca/v1';
 export const CQL_BYOK_REQUIRED_HOST = 'direct.api.cql.ca';
+export const LOCAL_BYOK_DEFAULT_ENDPOINT = 'http://localhost:11434/v1';
+export const BYOK_BUNDLE_SCHEMA = 'pharmasoins.byok-config.v1';
 export const CQL_BYOK_PINNED_MODELS = Object.freeze([
   'Digby-Dart-1',
   'DeepSeek-V4.1-Flash-1214',
@@ -118,7 +120,7 @@ export function isCqlOfficialEndpoint(rawUrl) {
   }
 }
 
-export function classifyByokEndpoint(rawUrl, { allowCustom = false } = {}) {
+export function classifyByokEndpoint(rawUrl, { allowCustom = false, allowLocal = true } = {}) {
   const normalized = normalizeByokEndpoint(rawUrl);
   if (!normalized) return 'blocked';
   let u;
@@ -131,8 +133,8 @@ export function classifyByokEndpoint(rawUrl, { allowCustom = false } = {}) {
   const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
   if (BLOCKED_HOSTS.some((b) => host === b || host.endsWith(`.${b}`))) return 'blocked';
   if (host === CQL_BYOK_REQUIRED_HOST && u.protocol === 'https:') return 'cql-direct';
+  if (LOOPBACK_HOSTS.has(host)) return allowLocal || allowCustom ? 'local' : 'custom-locked';
   if (!allowCustom) return 'custom-locked';
-  if (LOOPBACK_HOSTS.has(host)) return 'local';
   if (host.endsWith('.local')) return 'lan';
   if (/^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(host)) return 'lan';
   return u.protocol === 'https:' ? 'public' : 'blocked';
@@ -160,6 +162,7 @@ export function normalizeByokConfig(raw = {}) {
 
   const telnyxRelayUrlRaw = str(src.telnyxRelayUrl).replace(/\/+$/, '');
   const telnyxFromRaw = str(src.telnyxFromNumber);
+  const localEndpointRaw = normalizeByokEndpoint(src.localEndpoint);
 
   return {
     cqlEnabled: src.cqlEnabled === true,
@@ -167,6 +170,10 @@ export function normalizeByokConfig(raw = {}) {
     cqlCustomEndpointEnabled,
     cqlEndpoint,
     cqlClinicCacheSalt,
+    localEnabled: src.localEnabled === true,
+    localEndpoint: localEndpointRaw || LOCAL_BYOK_DEFAULT_ENDPOINT,
+    localModel: str(src.localModel),
+    localApiKey: str(src.localApiKey),
     telnyxEnabled: src.telnyxEnabled === true,
     telnyxApiKey: str(src.telnyxApiKey),
     telnyxFromNumber: normalizeCanadianE164(telnyxFromRaw) || telnyxFromRaw,
@@ -204,6 +211,7 @@ export async function encryptByokSecrets(secrets, passphrase) {
   const plaintext = encoder.encode(JSON.stringify({
     cqlApiKey: str(secrets?.cqlApiKey),
     telnyxApiKey: str(secrets?.telnyxApiKey),
+    localApiKey: str(secrets?.localApiKey),
   }));
   const cipher = new Uint8Array(await globalThis.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext));
   return {
@@ -256,7 +264,102 @@ export async function decryptByokSecrets(bundle, passphrase) {
   return {
     cqlApiKey: str(parsed?.cqlApiKey),
     telnyxApiKey: str(parsed?.telnyxApiKey),
+    localApiKey: str(parsed?.localApiKey),
   };
+}
+
+/**
+ * Export full BYOK configuration as a passphrase-encrypted .pharmasoins bundle
+ * (PBKDF2-SHA-256 600k + AES-256-GCM with AAD). Never writes plaintext keys outside ciphertext.
+ */
+export async function exportEncryptedByokBundle(config, passphrase) {
+  const pass = str(passphrase);
+  if (pass.length < 8) throw new Error('BYOK_PASSPHRASE_TOO_SHORT');
+  const normalized = normalizeByokConfig(config);
+  const encoder = new TextEncoder();
+  const salt = new Uint8Array(16);
+  const iv = new Uint8Array(12);
+  globalThis.crypto.getRandomValues(salt);
+  globalThis.crypto.getRandomValues(iv);
+  const baseKey = await globalThis.crypto.subtle.importKey('raw', encoder.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await globalThis.crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 600_000, hash: 'SHA-256' },
+    baseKey,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt'],
+  );
+  const plaintext = encoder.encode(JSON.stringify({ byok: normalized }));
+  const cipher = new Uint8Array(await globalThis.crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData: encoder.encode(BYOK_BUNDLE_SCHEMA) },
+    key,
+    plaintext,
+  ));
+  return {
+    schema: BYOK_BUNDLE_SCHEMA,
+    exportedAt: new Date().toISOString(),
+    alg: 'AES-256-GCM',
+    kdf: 'PBKDF2-SHA-256',
+    iterations: 600_000,
+    salt: bytesToBase64(salt),
+    iv: bytesToBase64(iv),
+    ct: bytesToBase64(cipher),
+  };
+}
+
+/**
+ * Decrypt and validate a passphrase-encrypted .pharmasoins BYOK configuration bundle.
+ */
+export async function importEncryptedByokBundle(bundleOrJson, passphrase) {
+  const pass = str(passphrase);
+  if (!pass) throw new Error('BYOK_PASSPHRASE_REQUIRED');
+  let bundle = bundleOrJson;
+  if (typeof bundle === 'string') {
+    try {
+      bundle = JSON.parse(bundle);
+    } catch {
+      throw new Error('BYOK_BUNDLE_INVALID');
+    }
+  }
+  const iterations = Number(bundle?.iterations);
+  if (!bundle || typeof bundle !== 'object'
+    || bundle.schema !== BYOK_BUNDLE_SCHEMA
+    || bundle.alg !== 'AES-256-GCM'
+    || bundle.kdf !== 'PBKDF2-SHA-256'
+    || !Number.isFinite(iterations) || iterations < 100_000 || iterations > 2_000_000
+    || typeof bundle.salt !== 'string' || typeof bundle.iv !== 'string' || typeof bundle.ct !== 'string') {
+    throw new Error('BYOK_BUNDLE_INVALID');
+  }
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const baseKey = await globalThis.crypto.subtle.importKey('raw', encoder.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await globalThis.crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: base64ToBytes(bundle.salt), iterations, hash: 'SHA-256' },
+    baseKey,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt'],
+  );
+  let plain;
+  try {
+    plain = await globalThis.crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: base64ToBytes(bundle.iv), additionalData: encoder.encode(BYOK_BUNDLE_SCHEMA) },
+      key,
+      base64ToBytes(bundle.ct),
+    );
+  } catch {
+    throw new Error('BYOK_DECRYPT_FAILED');
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(decoder.decode(plain));
+  } catch {
+    throw new Error('BYOK_DECRYPT_FAILED');
+  }
+  if (!parsed || typeof parsed !== 'object' || !parsed.byok || typeof parsed.byok !== 'object') {
+    throw new Error('BYOK_BUNDLE_INVALID');
+  }
+  return normalizeByokConfig(parsed.byok);
 }
 
 export function readBrowserByokConfig(localStore, sessionStore) {
@@ -282,6 +385,7 @@ export function readBrowserByokConfig(localStore, sessionStore) {
     ...(meta && typeof meta === 'object' ? meta : {}),
     cqlApiKey: str(secrets?.cqlApiKey),
     telnyxApiKey: str(secrets?.telnyxApiKey),
+    localApiKey: str(secrets?.localApiKey),
   });
 }
 
@@ -295,6 +399,9 @@ export function saveBrowserByokConfig(cfg, localStore, sessionStore) {
     cqlCustomEndpointEnabled: normalized.cqlCustomEndpointEnabled,
     cqlEndpoint: normalized.cqlEndpoint,
     cqlClinicCacheSalt: normalized.cqlClinicCacheSalt,
+    localEnabled: normalized.localEnabled,
+    localEndpoint: normalized.localEndpoint,
+    localModel: normalized.localModel,
     telnyxEnabled: normalized.telnyxEnabled,
     telnyxFromNumber: normalized.telnyxFromNumber,
     telnyxMessagingProfileId: normalized.telnyxMessagingProfileId,
@@ -302,10 +409,11 @@ export function saveBrowserByokConfig(cfg, localStore, sessionStore) {
     persistSecretsLocally: normalized.persistSecretsLocally,
   };
   safeSet(localStore, BYOK_STORAGE_KEY, JSON.stringify(nonSecret));
-  if (normalized.cqlApiKey || normalized.telnyxApiKey) {
+  if (normalized.cqlApiKey || normalized.telnyxApiKey || normalized.localApiKey) {
     safeSet(sessionStore, BYOK_SECRETS_SESSION_KEY, JSON.stringify({
       cqlApiKey: normalized.cqlApiKey,
       telnyxApiKey: normalized.telnyxApiKey,
+      localApiKey: normalized.localApiKey,
     }));
   } else {
     safeRemove(sessionStore, BYOK_SECRETS_SESSION_KEY);
@@ -322,6 +430,9 @@ export function clearBrowserByokKeys(localStore, sessionStore) {
     cqlCustomEndpointEnabled: false,
     cqlEndpoint: CQL_BYOK_DEFAULT_ENDPOINT,
     cqlClinicCacheSalt: existing.cqlClinicCacheSalt || generateClinicCacheSalt(),
+    localEnabled: false,
+    localEndpoint: LOCAL_BYOK_DEFAULT_ENDPOINT,
+    localModel: '',
     telnyxEnabled: false,
     telnyxFromNumber: '',
     telnyxMessagingProfileId: '',
@@ -789,4 +900,304 @@ export async function sendTelnyxByokSms({
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+/**
+ * Fetch available models from a strictly local Ollama / LM Studio OpenAI-compatible server.
+ * Never allows non-loopback hosts and skips CQL provenance headers.
+ */
+export async function fetchLocalByokModels(rawEndpoint = LOCAL_BYOK_DEFAULT_ENDPOINT, {
+  apiKey = '',
+  fetchImpl = fetch,
+  timeoutMs = 8_000,
+} = {}) {
+  const endpoint = normalizeByokEndpoint(rawEndpoint) || LOCAL_BYOK_DEFAULT_ENDPOINT;
+  if (classifyByokEndpoint(endpoint, { allowCustom: false, allowLocal: true }) !== 'local') {
+    return {
+      ok: false,
+      models: [],
+      error: 'LOCAL_ENDPOINT_REQUIRED',
+      message: 'Le préréglage local accepte uniquement http://localhost:<port>/v1 ou http://127.0.0.1:<port>/v1.',
+    };
+  }
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), Math.max(1000, Number(timeoutMs) || 8_000)) : null;
+  const startedAt = Date.now();
+  const headers = { Accept: 'application/json' };
+  const cleanKey = str(apiKey);
+  if (cleanKey) headers.Authorization = `Bearer ${cleanKey}`;
+  try {
+    const res = await fetchImpl(`${endpoint}/models`, {
+      method: 'GET',
+      headers,
+      cache: 'no-store',
+      ...(ctrl ? { signal: ctrl.signal } : {}),
+    });
+    const latencyMs = Math.max(1, Date.now() - startedAt);
+    if (!res?.ok) {
+      return {
+        ok: false,
+        status: Number(res?.status) || 0,
+        latencyMs,
+        models: [],
+        error: `HTTP_${Number(res?.status) || 0}`,
+        message: `Le serveur local a répondu HTTP ${Number(res?.status) || 'inconnu'} sur /models.`,
+      };
+    }
+    const body = await res.json().catch(() => null);
+    const list = Array.isArray(body?.data)
+      ? body.data.map((m) => str(m?.id)).filter(Boolean)
+      : (Array.isArray(body?.models) ? body.models.map((m) => str(m?.name || m?.model || m?.id)).filter(Boolean) : []);
+    return {
+      ok: true,
+      status: 200,
+      latencyMs,
+      models: [...new Set(list)],
+    };
+  } catch (err) {
+    const latencyMs = Math.max(1, Date.now() - startedAt);
+    return {
+      ok: false,
+      status: 0,
+      latencyMs,
+      models: [],
+      error: err?.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR',
+      message: err?.name === 'AbortError'
+        ? 'Délai dépassé vers le serveur local.'
+        : 'Impossible de joindre Ollama / LM Studio sur localhost. Vérifiez que le service tourne et que OLLAMA_ORIGINS autorise pharmasoins.ca.',
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * Call a strictly local Ollama / LM Studio OpenAI-compatible server directly from the browser.
+ * Skips X-CQL-* provenance header checks because inference never leaves localhost.
+ */
+export async function callLocalByok({
+  config,
+  systemInstruction,
+  promptText,
+  messages,
+  temperature = 0.1,
+  maxTokens = 4096,
+  jsonMode = true,
+  signal,
+  fetchImpl = fetch,
+  timeoutMs = 120_000,
+} = {}) {
+  const normalized = normalizeByokConfig(config);
+  const endpoint = normalizeByokEndpoint(normalized.localEndpoint) || LOCAL_BYOK_DEFAULT_ENDPOINT;
+  if (classifyByokEndpoint(endpoint, { allowCustom: false, allowLocal: true }) !== 'local') {
+    return {
+      ok: false,
+      error: 'LOCAL_ENDPOINT_REQUIRED',
+      message: 'Le préréglage local accepte uniquement http://localhost:<port>/v1 ou http://127.0.0.1:<port>/v1.',
+    };
+  }
+  const targetModel = str(normalized.localModel);
+  if (!targetModel) {
+    return {
+      ok: false,
+      error: 'LOCAL_MODEL_REQUIRED',
+      message: 'Indiquez ou détectez un modèle local (ex. llama3.2, qwen2.5).',
+    };
+  }
+  const payloadMessages = Array.isArray(messages) && messages.length > 0
+    ? messages
+    : buildMessages(systemInstruction, promptText);
+  if (!payloadMessages.length) {
+    return { ok: false, error: 'EMPTY_PROMPT', message: 'Aucun contenu à envoyer au modèle.' };
+  }
+  const headers = { 'Content-Type': 'application/json' };
+  if (normalized.localApiKey) headers.Authorization = `Bearer ${normalized.localApiKey}`;
+  const body = {
+    model: targetModel,
+    messages: payloadMessages,
+    temperature: Number.isFinite(Number(temperature)) ? Number(temperature) : 0.1,
+    max_tokens: Math.max(4, Math.min(16_384, Number(maxTokens) || 4096)),
+    ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
+  };
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const onAbort = () => ctrl?.abort();
+  if (signal && typeof signal.addEventListener === 'function') {
+    if (signal.aborted) ctrl?.abort();
+    else signal.addEventListener('abort', onAbort, { once: true });
+  }
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), Math.max(1000, Number(timeoutMs) || 120_000)) : null;
+  const startedAt = Date.now();
+  try {
+    const response = await fetchImpl(`${endpoint}/chat/completions`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      ...(ctrl ? { signal: ctrl.signal } : {}),
+    });
+    const latencyMs = Math.max(1, Date.now() - startedAt);
+    const status = Number(response?.status) || 0;
+    if (!response?.ok) {
+      return {
+        ok: false,
+        status,
+        latencyMs,
+        error: `HTTP_${status}`,
+        message: `Le serveur local a répondu HTTP ${status || 'inconnu'}.`,
+      };
+    }
+    const envelope = await response.json().catch(() => null);
+    if (!envelope || typeof envelope !== 'object') {
+      return { ok: false, status: 502, latencyMs, error: 'LOCAL_BAD_ENVELOPE', message: 'Réponse JSON invalide reçue du serveur local.' };
+    }
+    const choice = envelope?.choices?.[0];
+    const text = typeof choice?.message?.content === 'string'
+      ? choice.message.content
+      : (typeof choice?.text === 'string' ? choice.text : '');
+    let parsed = null;
+    if (jsonMode && text) {
+      try { parsed = JSON.parse(stripThinkingAndFences(text)); } catch { parsed = null; }
+    }
+    return {
+      ok: true,
+      status: 200,
+      latencyMs,
+      provider: 'local-byok',
+      model: str(envelope?.model) || targetModel,
+      text,
+      data: jsonMode ? parsed : null,
+      usage: envelope?.usage ?? null,
+      localOffline: true,
+      browserDirect: true,
+    };
+  } catch (err) {
+    const latencyMs = Math.max(1, Date.now() - startedAt);
+    const aborted = err?.name === 'AbortError';
+    return {
+      ok: false,
+      status: 0,
+      latencyMs,
+      error: aborted ? 'ABORTED' : 'NETWORK_ERROR',
+      message: aborted
+        ? 'Requête locale annulée ou délai dépassé.'
+        : 'Échec réseau vers le serveur local (vérifiez localhost et OLLAMA_ORIGINS).',
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+    if (signal && typeof signal.removeEventListener === 'function') {
+      signal.removeEventListener('abort', onAbort);
+    }
+  }
+}
+
+/**
+ * Test connectivity against a local Ollama / LM Studio server (skips X-CQL-* provenance headers).
+ */
+export async function testLocalByokConnection(config, { fetchImpl = fetch, timeoutMs = 15_000 } = {}) {
+  const normalized = normalizeByokConfig(config);
+  const modelsRes = await fetchLocalByokModels(normalized.localEndpoint, {
+    apiKey: normalized.localApiKey,
+    fetchImpl,
+    timeoutMs: Math.min(8_000, timeoutMs),
+  });
+  if (!modelsRes.ok) {
+    return {
+      ok: false,
+      models: [],
+      model: normalized.localModel,
+      latencyMs: modelsRes.latencyMs || 0,
+      error: modelsRes.error,
+      messageFr: modelsRes.message,
+      messageEn: modelsRes.message,
+    };
+  }
+  const chosenModel = normalized.localModel || modelsRes.models[0] || '';
+  if (!chosenModel) {
+    return {
+      ok: true,
+      models: modelsRes.models,
+      model: '',
+      latencyMs: modelsRes.latencyMs,
+      messageFr: `Serveur local joignable (${modelsRes.latencyMs} ms), mais aucun modèle détecté. Indiquez un nom de modèle.`,
+      messageEn: `Local server reachable (${modelsRes.latencyMs} ms), but no model detected. Enter a model name.`,
+    };
+  }
+  const ping = await callLocalByok({
+    config: { ...normalized, localModel: chosenModel },
+    messages: [{ role: 'user', content: 'ping' }],
+    temperature: 0,
+    maxTokens: 4,
+    jsonMode: false,
+    fetchImpl,
+    timeoutMs,
+  });
+  if (!ping.ok) {
+    return {
+      ok: false,
+      models: modelsRes.models,
+      model: chosenModel,
+      latencyMs: ping.latencyMs,
+      error: ping.error,
+      messageFr: ping.message,
+      messageEn: ping.message,
+    };
+  }
+  return {
+    ok: true,
+    models: modelsRes.models,
+    model: ping.model || chosenModel,
+    latencyMs: ping.latencyMs,
+    messageFr: `Connecté en local · ${ping.model || chosenModel} · 100 % hors ligne (${ping.latencyMs} ms)`,
+    messageEn: `Connected locally · ${ping.model || chosenModel} · 100% offline (${ping.latencyMs} ms)`,
+  };
+}
+
+/**
+ * Build a strictly generic zero-PHI email draft and safe mailto: URI generator.
+ * Zero patient email or clinical content ever touches api.pharmasoins.ca or noreply@pharmasoins.ca.
+ */
+export function buildZeroPhiEmailDraft({ url, pharmacyName = '', locale = 'fr' } = {}) {
+  const cleanUrl = str(url);
+  const cleanPharmacy = str(pharmacyName).replace(/[\r\n\t]+/g, ' ').slice(0, 60);
+  const isEn = str(locale).toLowerCase().startsWith('en');
+  const subject = cleanPharmacy
+    ? (isEn ? `${cleanPharmacy} — Follow-up link` : `${cleanPharmacy} — Lien de suivi`)
+    : (isEn ? 'Pharmasoins — Follow-up link' : 'Pharmasoins — Lien de suivi');
+  const body = isEn
+    ? [
+        'Hello,',
+        '',
+        `${cleanPharmacy ? `${cleanPharmacy} shared` : 'Your pharmacist shared'} a secure follow-up link with you:`,
+        cleanUrl,
+        '',
+        'Please do not reply to this email with medical or personal information.',
+        'Emergency: 911 · Nurse advice: Info-Santé 811, option 1.',
+      ].join('\n')
+    : [
+        'Bonjour,',
+        '',
+        `${cleanPharmacy ? `${cleanPharmacy} vous a transmis` : 'Votre pharmacien vous a transmis'} un lien de suivi sécurisé :`,
+        cleanUrl,
+        '',
+        'Ne répondez pas à ce courriel avec des renseignements médicaux ou personnels.',
+        'Urgence : 911 · Avis infirmier : Info-Santé 811, option 1.',
+      ].join('\n');
+  const guard = validateZeroPhiSmsText(`${subject}\n${body}`);
+  const safeSubject = guard.ok ? subject : (isEn ? 'Pharmasoins — Follow-up link' : 'Pharmasoins — Lien de suivi');
+  const safeBody = guard.ok ? body : (isEn
+    ? `Hello,\n\nYour pharmacist shared a secure follow-up link:\n${cleanUrl}\n\nDo not reply with medical information.\nEmergency: 911 · Info-Santé 811, option 1.`
+    : `Bonjour,\n\nVotre pharmacien vous a transmis un lien de suivi sécurisé :\n${cleanUrl}\n\nNe répondez pas avec des informations médicales.\nUrgence : 911 · Info-Santé 811, option 1.`);
+  const fullText = `${safeSubject}\n\n${safeBody}`;
+  const mailtoHref = (to = '') => {
+    const cleanedTo = str(to).replace(/[\r\n]/g, '');
+    const safeTo = /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]{2,}$/.test(cleanedTo) ? cleanedTo : '';
+    return `mailto:${encodeURIComponent(safeTo)}?subject=${encodeURIComponent(safeSubject)}&body=${encodeURIComponent(safeBody)}`;
+  };
+  return {
+    subject: safeSubject,
+    body: safeBody,
+    fullText,
+    zeroPhiVerified: guard.ok,
+    mailtoHref,
+  };
 }

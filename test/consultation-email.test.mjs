@@ -327,6 +327,7 @@ test('Security Wave 1 (H1): /api/email-receipt requires Origin, Turnstile when c
         }),
       }),
       env: {
+        SELF_HOSTED_MODE: 'true',
         RESEND_API_KEY: 're_test_key_123456',
         RESEND_RECEIPT_FROM: 'Suivi <suivi@pharmasoins.ca>',
         TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
@@ -391,7 +392,7 @@ test('live /api/email-receipt fails closed without auth, succeeds with auth toke
   // No Turnstile secret and no receipt token on a public origin: fail closed before rate limiting.
   const noAuth = await emailReceiptOnRequest({
     request: liveRequest({ email: 'live-noauth@example.invalid' }, { 'cf-connecting-ip': '198.51.100.41' }),
-    env: { RESEND_API_KEY: 're_test_key_123456' },
+    env: { SELF_HOSTED_MODE: 'true', RESEND_API_KEY: 're_test_key_123456' },
     fetchImpl: liveFetch,
   });
   assert.equal(noAuth.status, 403);
@@ -400,6 +401,7 @@ test('live /api/email-receipt fails closed without auth, succeeds with auth toke
 
   const { db } = makeRateLimitDb();
   const tokenEnv = {
+    SELF_HOSTED_MODE: 'true',
     RESEND_API_KEY: 're_test_key_123456',
     RESEND_RECEIPT_FROM: 'Suivi <suivi@pharmasoins.ca>',
     EMAIL_RECEIPT_AUTH_TOKEN: 'receipt-secret-token-2026',
@@ -424,6 +426,7 @@ test('live /api/email-receipt fails closed without auth, succeeds with auth toke
   assert.equal(sent.length, 2, 'each authenticated receipt triggers exactly one Resend send');
 
   const turnstileEnv = {
+    SELF_HOSTED_MODE: 'true',
     RESEND_API_KEY: 're_test_key_123456',
     RESEND_RECEIPT_FROM: 'Suivi <suivi@pharmasoins.ca>',
     TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
@@ -443,6 +446,7 @@ test('live /api/email-receipt fails closed without auth, succeeds with auth toke
 
   // Authenticated live call without D1 or env.RL must refuse to burn non-durable memory buckets.
   const memoryEnv = {
+    SELF_HOSTED_MODE: 'true',
     RESEND_API_KEY: 're_test_key_123456',
     EMAIL_RECEIPT_AUTH_TOKEN: 'receipt-secret-token-2026',
   };

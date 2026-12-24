@@ -38,8 +38,14 @@ test('Security Audit 1: Strict CSP, Trusted Types, and response security headers
   assert.match(CSP, /require-trusted-types-for 'script'/);
   assert.doesNotMatch(CSP, /unsafe-inline|unsafe-eval|wasm-unsafe-eval/i);
 
-  // Only connect-src widens on /tableau (for optional local Ollama / LAN / HTTPS self-hosted AI).
-  assert.equal(TABLEAU_CSP.replace("connect-src 'self' http: https:", "connect-src 'self' https://api.pharmasoins.ca"), CSP);
+  // Only connect-src widens on /tableau (strictly to CQL direct, Telnyx BYOK, and localhost Ollama / LM Studio).
+  assert.equal(
+    TABLEAU_CSP.replace(
+      "connect-src 'self' https://api.pharmasoins.ca https://direct.api.cql.ca https://api.telnyx.com http://localhost:* http://127.0.0.1:*",
+      "connect-src 'self' https://api.pharmasoins.ca",
+    ),
+    CSP,
+  );
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-audit-dist-'));
   try {
@@ -50,9 +56,11 @@ test('Security Audit 1: Strict CSP, Trusted Types, and response security headers
     assert.match(headers, /Referrer-Policy:\s*no-referrer/);
     assert.match(headers, /Strict-Transport-Security:\s*max-age=31536000/);
     assert.match(headers, /\n\/tableau\n\s+Cache-Control: no-store\n\s+! Content-Security-Policy\n\s+Content-Security-Policy:/);
-    // Server-only CQL & legacy Bedrock modules must never be published in static dist/.
+    // Server-only CQL, SMS adapters, SMTP & legacy Bedrock modules must never be published in static dist/.
     assert.equal(fs.existsSync(path.join(tmpDir, 'relay/v1/cql-provider.js')), false);
     assert.equal(fs.existsSync(path.join(tmpDir, 'cql-provider.mjs')), false);
+    assert.equal(fs.existsSync(path.join(tmpDir, 'relay/v1/email-smtp.js')), false);
+    assert.equal(fs.existsSync(path.join(tmpDir, 'relay/v1/sms/index.js')), false);
     assert.equal(fs.existsSync(path.join(tmpDir, 'relay/v1/bedrock-canada-provider.js')), false);
     assert.equal(fs.existsSync(path.join(tmpDir, 'bedrock-canada-provider.mjs')), false);
   } finally {
