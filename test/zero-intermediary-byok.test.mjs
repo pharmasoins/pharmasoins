@@ -970,3 +970,38 @@ test('buildCompactPmsShare, own-email launchers, vault compact URL, and .pharmas
   assert.equal(vault.getByokConfig().emailClientPref, 'gmail');
   vault.lock('done');
 });
+
+test('plain-language UI copy omits PMS and unnecessary technical jargon in Parametres and sharing modal', () => {
+  const tableauHtml = fs.readFileSync(new URL('../site/tableau.html', import.meta.url), 'utf8');
+  const tableauJs = fs.readFileSync(new URL('../site/tableau.js', import.meta.url), 'utf8');
+  const siteLangJs = fs.readFileSync(new URL('../site/site-lang.js', import.meta.url), 'utf8');
+
+  const visibleText = (html) => html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ');
+
+  const htmlVisible = visibleText(tableauHtml);
+  assert.doesNotMatch(htmlVisible, /\bPMS\b/, 'visible tableau.html must not mention PMS');
+
+  const settingsStart = tableauHtml.indexOf('id="settings-panel"');
+  const settingsEnd = tableauHtml.indexOf('id="result" role="status"');
+  const settingsSlice = visibleText(tableauHtml.slice(settingsStart, settingsEnd));
+  const qrStart = tableauHtml.indexOf('id="patient-qr-dialog"');
+  const qrEnd = tableauHtml.indexOf('</dialog>', qrStart);
+  const qrSlice = visibleText(tableauHtml.slice(qrStart, qrEnd));
+
+  const bannedUiJargon = /\bPMS\b|\bBYOK\b|PBKDF2|AES-256|cache KV|sovereign_models|cql-hardware|fail-closed|E\.164|CDR\/MDR|Data Locality|CSP_EXTRA_CONNECT_SRC|ca-montreal-1|DNS-Only|mailto:/i;
+  assert.doesNotMatch(settingsSlice, bannedUiJargon, 'Parametres visible copy must stay plain language');
+  assert.doesNotMatch(qrSlice, bannedUiJargon, '#patient-qr-dialog visible copy must stay plain language');
+  const siteLangValuesOnly = siteLangJs
+    .replace(/\['(?:byok-[a-z0-9-]+|settings-byok-[a-z0-9-]+|direct-link-copy-pms-btn)',/g, "['',")
+    .replace(/\bmailto:[a-z0-9._%+-]+@[a-z0-9.-]+/gi, '');
+  assert.doesNotMatch(siteLangValuesOnly, /\bPMS\b|\bBYOK\b|mailto:/i, 'site-lang.js visible copy must stay plain language');
+  const tableauNoComments = tableauJs
+    .replace(/^\s*\/\/.*$/gm, '')
+    .replace(/direct-link-(?:copy-)?pms-(?:chars|btn)/g, '');
+  assert.doesNotMatch(tableauNoComments, /'[^'\r\n]*\bPMS\b[^'\r\n]*'|`[^`\r\n]*\bPMS\b[^`\r\n]*`/, 'user-facing strings in tableau.js must not mention PMS');
+});

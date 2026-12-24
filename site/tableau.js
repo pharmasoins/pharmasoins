@@ -150,24 +150,24 @@ const AI_RETIRED_STORAGE_PREFIXES = ['ps_ai_', 'ps_or_'];
 const AI_MODE_MANAGED = 'cql';
 const AI_MODE_SELF_HOSTED = 'self-hosted-openai';
 const AI_MODE_DISABLED = 'disabled';
-const AI_MANAGED_MODEL_LABEL = 'Digby-Dart-1 (CQL Canada · ZDR)';
-const AI_DEEP_MODEL_LABEL = 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)';
-const AI_MANAGED_PROVIDER_LABEL = 'Proxy Montréal (ca-montreal-1) → CQL Colombie-Britannique';
-const AI_MANAGED_PROVIDER_LABEL_EN = 'Montreal proxy (ca-montreal-1) → CQL British Columbia';
-const AI_SELF_HOSTED_LABEL = 'Serveur local auto-hébergé';
-const AI_SELF_HOSTED_LABEL_EN = 'Self-hosted local server';
-const AI_CANADA_UNAVAILABLE_MESSAGE = 'IA clinique canadienne temporairement indisponible (CQL Canada direct · ZDR). Les protocoles cliniques locaux demeurent utilisables hors ligne.';
+const AI_MANAGED_MODEL_LABEL = 'Digby-Dart-1 (CQL Canada)';
+const AI_DEEP_MODEL_LABEL = 'DeepSeek-V4.1-Flash-1214 (CQL Canada)';
+const AI_MANAGED_PROVIDER_LABEL = 'Montréal → CQL Colombie-Britannique · sans conservation';
+const AI_MANAGED_PROVIDER_LABEL_EN = 'Montreal → CQL British Columbia · nothing saved';
+const AI_SELF_HOSTED_LABEL = 'Serveur local privé';
+const AI_SELF_HOSTED_LABEL_EN = 'Private local server';
+const AI_CANADA_UNAVAILABLE_MESSAGE = 'IA clinique canadienne temporairement indisponible (CQL Canada). Les protocoles cliniques locaux demeurent utilisables hors ligne.';
 const AI_ENDPOINT_BADGE_LABELS = {
-  local: 'Localhost',
-  lan: 'Réseau local',
-  public: 'Hôte public HTTPS',
-  blocked: 'Endpoint refusé',
+  local: 'Sur cet ordinateur',
+  lan: 'Réseau interne',
+  public: 'Serveur externe',
+  blocked: 'Adresse refusée',
 };
 const AI_ENDPOINT_BADGE_LABELS_EN = {
-  local: 'Localhost',
-  lan: 'Local network',
-  public: 'Public HTTPS host',
-  blocked: 'Blocked endpoint',
+  local: 'This computer',
+  lan: 'Internal network',
+  public: 'External server',
+  blocked: 'Blocked address',
 };
 let lastPublicAiStatus = null;
 let lastVaultSyncStatus = null;
@@ -300,16 +300,16 @@ function getActiveTelnyxByokConfig() {
 }
 
 const SMS_PROVIDER_LABELS = Object.freeze({
-  none: { fr: 'Manuel · PMS', en: 'Manual · PMS' },
+  none: { fr: 'Copier-coller', en: 'Copy & paste' },
   pingram: { fr: 'Pingram CA', en: 'Pingram CA' },
   clicksend: { fr: 'ClickSend', en: 'ClickSend' },
   voipms: { fr: 'VoIP.ms CA', en: 'VoIP.ms CA' },
   telnyx: { fr: 'Telnyx', en: 'Telnyx' },
-  webhook: { fr: 'Webhook local', en: 'Local webhook' },
+  webhook: { fr: 'Service local', en: 'Local service' },
 });
 
 const EMAIL_PREF_LABELS = Object.freeze({
-  mailto: { fr: 'Messagerie du poste', en: 'Desktop email' },
+  mailto: { fr: 'Messagerie de l’ordinateur', en: 'Computer email app' },
   outlook: { fr: 'Outlook Web', en: 'Outlook Web' },
   gmail: { fr: 'Gmail', en: 'Gmail' },
   copy: { fr: 'Copier le courriel', en: 'Copy email' },
@@ -317,85 +317,85 @@ const EMAIL_PREF_LABELS = Object.freeze({
 
 const SMS_PROVIDER_GUIDES = Object.freeze({
   pingram: {
-    calloutFr: 'Recommandé (Montréal, Canada) : aucune ligne à acheter, 1 seule clé API. Contrat direct Pharmacie ↔ Pingram.',
-    calloutEn: 'Recommended (Montreal, Canada): no phone number purchase required, 1 API key. Direct Pharmacy ↔ Pingram contract.',
+    calloutFr: 'Recommandé (Montréal, Canada) : aucune ligne à acheter, une seule clé d’accès. Entente directe entre votre pharmacie et Pingram.',
+    calloutEn: 'Recommended (Montreal, Canada): no phone number required, just one access key. Direct agreement between your pharmacy and Pingram.',
     stepsFr: [
-      'Créez le compte de votre pharmacie sur pingram.io (région Canada / api.ca.pingram.io).',
-      'Copiez votre clé API (pingram_sk_…) et collez-la ci-dessous.',
+      'Créez le compte de votre pharmacie sur pingram.io (région Canada).',
+      'Copiez votre clé d’accès dans votre compte et collez-la ci-dessous.',
       'Envoyez un SMS test vers le téléphone de la pharmacie.',
     ],
     stepsEn: [
-      'Create your pharmacy account on pingram.io (Canada region / api.ca.pingram.io).',
-      'Copy your API key (pingram_sk_…) and paste it below.',
+      'Create your pharmacy account on pingram.io (Canada region).',
+      'Copy your access key from your account and paste it below.',
       'Send a test SMS to the pharmacy phone.',
     ],
     linkText: 'pingram.io',
     linkHref: 'https://www.pingram.io',
     username: false,
-    keyLabelFr: 'Clé API Pingram (masquée)',
-    keyPlaceholder: 'pingram_sk_...',
+    keyLabelFr: 'Clé d’accès Pingram (confidentielle)',
+    keyPlaceholder: 'Clé d’accès Pingram',
     from: true,
-    fromLabelFr: 'Expéditeur / numéro (optionnel)',
+    fromLabelFr: 'Expéditeur ou numéro (optionnel)',
     webhook: false,
   },
   clicksend: {
-    calloutFr: 'Simple prépayé : expéditeur canadien partagé inclus, aucun numéro mensuel requis. Contrat direct Pharmacie ↔ ClickSend.',
-    calloutEn: 'Simple pay-as-you-go: shared Canadian sender included, no monthly number required. Direct Pharmacy ↔ ClickSend contract.',
+    calloutFr: 'Simple et prépayé : aucun numéro mensuel à acheter. Entente directe entre votre pharmacie et ClickSend.',
+    calloutEn: 'Simple pay-as-you-go: no monthly number required. Direct agreement between your pharmacy and ClickSend.',
     stepsFr: [
-      'Créez un compte prépayé sur clicksend.com et copiez votre nom d’utilisateur.',
-      'Générez une clé API dans Developers → API Credentials.',
-      'Saisissez les deux identifiants ci-dessous et testez sur le téléphone de la pharmacie.',
+      'Créez un compte prépayé sur clicksend.com et notez votre identifiant.',
+      'Créez une clé d’accès dans les réglages de votre compte ClickSend.',
+      'Entrez les deux informations ci-dessous puis testez sur le téléphone de la pharmacie.',
     ],
     stepsEn: [
-      'Create a pay-as-you-go account on clicksend.com and copy your username.',
-      'Generate an API key under Developers → API Credentials.',
-      'Enter both credentials below and test on the pharmacy phone.',
+      'Create a pay-as-you-go account on clicksend.com and note your username.',
+      'Create an access key inside your ClickSend account settings.',
+      'Enter both details below and test on the pharmacy phone.',
     ],
     linkText: 'clicksend.com',
     linkHref: 'https://www.clicksend.com',
     username: true,
-    usernameLabelFr: 'Nom d’utilisateur ClickSend',
-    keyLabelFr: 'Clé API ClickSend (masquée)',
-    keyPlaceholder: 'Clé API ClickSend',
+    usernameLabelFr: 'Identifiant ClickSend',
+    keyLabelFr: 'Clé d’accès ClickSend (confidentielle)',
+    keyPlaceholder: 'Clé d’accès ClickSend',
     from: true,
-    fromLabelFr: 'Numéro / expéditeur (optionnel)',
+    fromLabelFr: 'Numéro ou expéditeur (optionnel)',
     webhook: false,
   },
   voipms: {
-    calloutFr: 'Fournisseur canadien VoIP.ms : utilisez votre numéro DID 10 chiffres existant. Autorisez l’adresse IP de la pharmacie dans VoIP.ms (Paramètres API → IP autorisées).',
-    calloutEn: 'Canadian VoIP.ms carrier: reuse your existing 10-digit DID. Allowlist your pharmacy IP in VoIP.ms (API Settings → Enabled IPs).',
+    calloutFr: 'Fournisseur canadien VoIP.ms : utilisez votre numéro canadien à 10 chiffres existant. Autorisez la connexion de votre pharmacie dans les réglages de votre compte VoIP.ms.',
+    calloutEn: 'Canadian VoIP.ms provider: reuse your existing 10-digit Canadian number. Allow your pharmacy connection inside your VoIP.ms account settings.',
     stepsFr: [
-      'Dans le portail voip.ms, activez l’API REST et ajoutez l’IP publique de la pharmacie.',
-      'Activez SMS sur votre numéro DID canadien (10 chiffres).',
-      'Entrez le courriel API, le mot de passe API et le DID ci-dessous, puis testez.',
+      'Dans votre compte voip.ms, activez l’accès externe et autorisez la connexion de la pharmacie.',
+      'Activez l’option SMS sur votre numéro canadien à 10 chiffres.',
+      'Entrez votre courriel VoIP.ms, votre mot de passe d’accès et votre numéro ci-dessous, puis testez.',
     ],
     stepsEn: [
-      'In the voip.ms portal, enable the REST API and allowlist your pharmacy public IP.',
-      'Enable SMS on your Canadian 10-digit DID.',
-      'Enter the API email, API password, and DID below, then test.',
+      'In your voip.ms account, enable external access and allow your pharmacy connection.',
+      'Turn on SMS for your 10-digit Canadian number.',
+      'Enter your VoIP.ms email, access password, and phone number below, then test.',
     ],
     linkText: 'voip.ms',
     linkHref: 'https://voip.ms',
     username: true,
-    usernameLabelFr: 'Courriel API VoIP.ms',
-    keyLabelFr: 'Mot de passe API VoIP.ms',
-    keyPlaceholder: 'Mot de passe API',
+    usernameLabelFr: 'Courriel de connexion VoIP.ms',
+    keyLabelFr: 'Mot de passe d’accès VoIP.ms',
+    keyPlaceholder: 'Mot de passe d’accès',
     from: true,
-    fromLabelFr: 'Numéro DID canadien (10 chiffres) *',
+    fromLabelFr: 'Numéro de téléphone canadien (10 chiffres) *',
     webhook: false,
   },
   webhook: {
-    calloutFr: 'Passerelle locale (localhost) ou serveur auto-hébergé de la pharmacie. Reçoit POST { to, message, url }.',
-    calloutEn: 'Local gateway (localhost) or pharmacy self-hosted server. Receives POST { to, message, url }.',
+    calloutFr: 'Connexion à un service interne installé sur cet ordinateur ou sur le serveur privé de votre pharmacie.',
+    calloutEn: 'Connect to an internal service running on this computer or your pharmacy private server.',
     stepsFr: [
-      'Démarrez votre relais local (ex. http://localhost:8080/sms) ou serveur HTTPS privé.',
-      'Collez l’URL et, au besoin, un jeton Bearer facultatif.',
+      'Démarrez votre service SMS interne sur cet ordinateur ou sur votre serveur privé.',
+      'Indiquez son adresse et, au besoin, un mot de passe optionnel.',
       'Envoyez un SMS test (aucune donnée patient).',
     ],
     stepsEn: [
-      'Start your local relay (e.g. http://localhost:8080/sms) or private HTTPS server.',
-      'Paste the URL and an optional Bearer token if required.',
-      'Send a test SMS (zero patient data).',
+      'Start your internal SMS service on this computer or private server.',
+      'Enter its address and an optional password if required.',
+      'Send a test SMS (no patient data).',
     ],
     linkText: '',
     linkHref: '',
@@ -484,7 +484,7 @@ function syncSettingsOverviewStrip() {
 
   const aiChip = $('settings-overview-ai');
   if (aiChip) {
-    let label = en ? 'AI: Public Mode' : 'IA : Mode Public';
+    let label = en ? 'AI: Public mode' : 'IA : Mode public';
     let configured = false;
     if (mode === AI_MODE_DISABLED) {
       label = en ? 'AI: Disabled (offline)' : 'IA : Désactivée (hors ligne)';
@@ -492,10 +492,10 @@ function syncSettingsOverviewStrip() {
       label = en ? 'AI: Local server' : 'IA : Serveur local';
       configured = true;
     } else if (localByok) {
-      label = en ? 'AI: Local (localhost)' : 'IA : Locale (localhost)';
+      label = en ? 'AI: This computer' : 'IA : Sur cet ordinateur';
       configured = true;
     } else if (cqlByok) {
-      label = en ? 'AI: CQL BYOK (CA-BC)' : 'IA : CQL BYOK (CA-BC)';
+      label = en ? 'AI: CQL Canada (pharmacy account)' : 'IA : CQL Canada (compte pharmacie)';
       configured = true;
     }
     aiChip.textContent = label;
@@ -529,19 +529,19 @@ function syncWorkspaceModeBadge() {
   const badge = $('workspace-mode-badge');
   const publicBanner = $('public-mode-pii-banner');
   let state = 'public';
-  let label = en ? 'Public Mode · De-identified only' : 'Mode Public · Sans données nominatives';
+  let label = en ? 'Public mode · De-identified only' : 'Mode public · Sans noms de patients';
   if (mode === AI_MODE_DISABLED) {
     state = 'offline';
-    label = en ? 'Offline Mode · Local protocols' : 'Mode Hors ligne · Protocoles locaux';
+    label = en ? 'Offline mode · Local protocols' : 'Mode hors ligne · Protocoles locaux';
   } else if (mode === AI_MODE_SELF_HOSTED) {
     state = 'self-hosted';
-    label = en ? 'Self-hosted Mode · Local server' : 'Mode Auto-hébergé · Serveur local';
+    label = en ? 'Private server · Local' : 'Mode serveur privé · Local';
   } else if (localByok) {
     state = 'local-byok';
-    label = en ? 'Local Mode (BYOK) · Offline (localhost)' : 'Mode Local (BYOK) · Hors ligne (localhost)';
+    label = en ? 'Local AI · Offline' : 'IA locale · Hors ligne';
   } else if (cqlByok) {
     state = 'byok';
-    label = en ? 'Pharmacy Mode (BYOK) · Direct CQL CA-BC' : 'Mode Pharmacie (BYOK) · Direct CQL CA-BC';
+    label = en ? 'Pharmacy mode · Direct CQL Canada' : 'Mode pharmacie · CQL Canada direct';
   }
   if (badge) {
     badge.textContent = label;
@@ -727,8 +727,8 @@ function syncByokSettingsUi({ syncEmailInputs = true, syncSmsInputs = true } = {
   if (cqlBadge) {
     const active = Boolean(byok.cqlEnabled && byok.cqlApiKey && !byok.localEnabled);
     cqlBadge.textContent = active
-      ? (en ? 'Active · BYOK' : 'Actif · BYOK')
-      : (en ? 'Public Mode' : 'Mode Public');
+      ? (en ? 'Active' : 'Actif')
+      : (en ? 'Public mode' : 'Mode public');
     cqlBadge.className = `ai-route-badge ${active ? 'is-active' : 'is-standby'}`;
   }
 
@@ -760,7 +760,7 @@ function syncByokSettingsUi({ syncEmailInputs = true, syncSmsInputs = true } = {
   if (telBadge) {
     const active = Boolean(byok.smsProvider === 'telnyx' && (byok.telnyxApiKey || byok.smsApiKey) && (byok.telnyxFromNumber || byok.smsFromNumber));
     telBadge.textContent = active
-      ? (en ? 'Active · BYOK' : 'Actif · BYOK')
+      ? (en ? 'Active' : 'Actif')
       : (en ? 'Disabled' : 'Désactivé');
     telBadge.className = `ai-route-badge ${active ? 'is-active' : 'is-standby'}`;
   }
@@ -808,7 +808,7 @@ function syncByokSettingsUi({ syncEmailInputs = true, syncSmsInputs = true } = {
     const meta = SMS_PROVIDER_LABELS[prov] || SMS_PROVIDER_LABELS.none;
     smsBadge.textContent = activeSms
       ? (en ? `Active · ${meta.en}` : `Actif · ${meta.fr}`)
-      : (en ? 'Manual · PMS' : 'Manuel · PMS');
+      : (en ? 'Copy & paste' : 'Copier-coller');
     smsBadge.className = `ai-route-badge ${activeSms ? 'is-active' : 'is-standby'}`;
   }
   const draftToRender = selectedSmsProviderDraft ?? byok.smsProvider ?? 'none';
@@ -1245,8 +1245,8 @@ function saveAiProviderSettings() {
     }, safeStorage('localStorage'), safeStorage('sessionStorage'));
     syncAiSettingsUi();
     text('ai-settings-message', en
-      ? 'Sovereign Canadian AI (CQL direct via Montreal proxy) and preferences saved.'
-      : 'IA souveraine au Canada (CQL direct via proxy Montréal) et préférences enregistrées.');
+      ? 'Canadian AI (CQL) and preferences saved.'
+      : 'IA hébergée au Canada (CQL) et préférences enregistrées.');
     return;
   }
   const baseUrl = normalizeEndpointUrl($('ai-self-hosted-url')?.value ?? '');
@@ -10626,7 +10626,7 @@ function updateDirectLinkUi() {
     sendBtn.disabled = directLinkBusy || (!(isSms && smsByok) && Boolean(cap?.ok && channelCap && !channelCap.ready));
   }
   if (isSms && smsByok) {
-    text('direct-link-channel-status', en ? 'Ready · Direct SMS BYOK' : 'Prêt · SMS BYOK direct');
+    text('direct-link-channel-status', en ? 'Ready · Direct SMS' : 'Prêt · Envoi SMS direct');
     return;
   }
   if (!cap?.ok) {
@@ -10640,15 +10640,15 @@ function updateDirectLinkUi() {
   } else {
     const label = isSms ? 'SMS' : 'Courriel';
     const reasonText = channelCap?.reason === 'self-hosted-only'
-      ? 'Envoi hébergé désactivé — utilisez Copier / mailto: / QR ou BYOK (Paramètres)'
+      ? 'Envoi par nos serveurs désactivé — utilisez Copier / Ouvrir mon courriel / QR ou reliez votre service SMS dans Paramètres'
       : channelCap?.reason === 'missing-api-key'
-        ? `${label} : clé API non configurée`
+        ? `${label} : clé d’accès non configurée`
         : channelCap?.reason === 'missing-sender'
           ? `${label} : expéditeur non configuré`
           : channelCap?.reason === 'missing-configuration'
-            ? `${label} : configuration serveur incomplète`
+            ? `${label} : configuration incomplète`
             : channelCap?.reason === 'auth-required'
-              ? `${label} configuré — jeton d’envoi serveur requis (DIRECT_LINK_AUTH_TOKEN ou Turnstile)`
+              ? `${label} : authentification serveur requise`
               : `${label} non disponible pour le moment`;
     text('direct-link-channel-status', reasonText);
   }
@@ -10739,9 +10739,9 @@ async function sendDirectLink() {
       });
       if (smsRes.ok) {
         if ($('direct-link-dest')) $('direct-link-dest').value = '';
-        text('direct-link-status', 'Lien envoyé directement par SMS BYOK (zéro transit pharmasoins.ca).');
+        text('direct-link-status', 'Lien envoyé directement par SMS (sans passer par pharmasoins.ca).');
       } else {
-        text('direct-link-status', smsRes.message || 'Échec de l’envoi SMS BYOK.');
+        text('direct-link-status', smsRes.message || 'Échec de l’envoi SMS direct.');
       }
       return;
     }
@@ -13051,7 +13051,7 @@ function bindDashboardOnce() {
     const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
     const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
     const pmsShare = buildCompactPmsShare({ url: patientShortShareUrl({ locale }), pharmacyName, locale });
-    void copyText(pmsShare.text, 'direct-link-status', `Texte PMS copié (${pmsShare.charCount} car.) — prêt à coller dans Ubik, PrioRx ou RxPro.`);
+    void copyText(pmsShare.text, 'direct-link-status', `Message court copié (${pmsShare.charCount} car.) — prêt à coller dans Ubik, PrioRx ou RxPro.`);
   });
   $('direct-link-copy-short-url-btn')?.addEventListener('click', () => {
     const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
@@ -13060,7 +13060,7 @@ function bindDashboardOnce() {
       ? `${origin}/p/${encodeURIComponent(currentPharmacy.id)}${locale === 'en' ? '?l=en' : ''}`
       : `${origin}/formulaire${locale === 'en' ? '?lang=en' : ''}`;
     const pmsShare = buildCompactPmsShare({ url: shortUrl, shortFallbackUrl: shortUrl, pharmacyName: currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '', locale });
-    void copyText(pmsShare.shortFallbackText, 'direct-link-status', `Lien court PMS copié (${pmsShare.shortFallbackCharCount} car. · 1 SMS).`);
+    void copyText(pmsShare.shortFallbackText, 'direct-link-status', `Lien ultra-court copié (${pmsShare.shortFallbackCharCount} car. · 1 SMS).`);
   });
   $('direct-link-copy-sms-btn')?.addEventListener('click', () => {
     const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
@@ -16151,7 +16151,7 @@ function bindDashboardOnce() {
     const salt = generateClinicCacheSalt();
     if ($('byok-cql-salt')) $('byok-cql-salt').value = salt;
     await persistByokPatch({ cqlClinicCacheSalt: salt });
-    text('byok-cql-status', 'Nouveau sel d’isolation de cache (128 bits) généré et enregistré.');
+    text('byok-cql-status', 'Nouveau code d’isolation privé généré et enregistré.');
   });
   $('byok-cql-save-btn')?.addEventListener('click', async () => {
     const custom = Boolean($('byok-cql-custom-endpoint-toggle')?.checked);
@@ -16162,10 +16162,10 @@ function bindDashboardOnce() {
     const key = String($('byok-cql-key')?.value ?? '').trim();
     const tier = classifyByokEndpoint(endpoint, { allowCustom: custom });
     if (tier === 'blocked' || tier === 'custom-locked') {
-      return text('byok-cql-status', 'Point de terminaison refusé : utilisez https://direct.api.cql.ca/v1 ou activez explicitement « Point de terminaison personnalisé / Auto-hébergé » (HTTPS requis hors LAN/localhost ; pharmasoins.ca interdit).');
+      return text('byok-cql-status', 'Adresse refusée : utilisez l’adresse CQL par défaut ou activez « Utiliser une autre adresse ».');
     }
     if (enabled && !key) {
-      return text('byok-cql-status', 'Saisissez votre clé API CQL avant d’activer le mode BYOK.');
+      return text('byok-cql-status', 'Entrez votre clé d’accès CQL avant d’activer votre compte.');
     }
     await persistByokPatch({
       cqlEnabled: enabled,
@@ -16176,8 +16176,8 @@ function bindDashboardOnce() {
       cqlClinicCacheSalt: String($('byok-cql-salt')?.value ?? '').trim() || generateClinicCacheSalt(),
     });
     text('byok-cql-status', enabled
-      ? 'CQL BYOK enregistré localement — trafic direct vers direct.api.cql.ca/v1 (zéro transit pharmasoins.ca).'
-      : 'Configuration CQL BYOK enregistrée (Mode Public actif).');
+      ? 'Compte CQL enregistré localement — les échanges vont directement à CQL Canada.'
+      : 'Réglages CQL enregistrés (mode public actif).');
   });
   $('byok-cql-test-btn')?.addEventListener('click', async () => {
     const custom = Boolean($('byok-cql-custom-endpoint-toggle')?.checked);
@@ -16188,7 +16188,7 @@ function bindDashboardOnce() {
       cqlEndpoint: custom ? String($('byok-cql-endpoint')?.value ?? '').trim() : CQL_BYOK_DEFAULT_ENDPOINT,
       cqlClinicCacheSalt: String($('byok-cql-salt')?.value ?? '').trim() || generateClinicCacheSalt(),
     });
-    text('byok-cql-status', 'Test direct vers direct.api.cql.ca/v1 en cours…');
+    text('byok-cql-status', 'Vérification de la connexion au serveur canadien CQL…');
     const res = await testCqlByokConnection(cfg);
     if (res.sovereignUnavailable) showCql503Banner(res.messageFr);
     else if (res.ok) hideCql503Banner();
@@ -16314,7 +16314,7 @@ function bindDashboardOnce() {
       renderSmsProviderGuide(next);
       if (next === 'none') {
         await persistByokPatch({ smsProvider: 'none', telnyxEnabled: false }, { syncEmailInputs: false, syncSmsInputs: false });
-        text('byok-sms-status', 'Mode manuel PMS actif — utilisez Copier pour PMS dans Partager / Code QR.');
+        text('byok-sms-status', 'Mode copier-coller actif — utilisez « Copier le message court » dans Partager / Code QR.');
       }
     });
   }
@@ -16327,18 +16327,18 @@ function bindDashboardOnce() {
     const smsWebhookToken = String($('byok-sms-webhook-token')?.value ?? '').trim();
 
     if (provider === 'pingram' && !smsApiKey) {
-      return text('byok-sms-status', 'Clé API Pingram requise.');
+      return text('byok-sms-status', 'Clé d’accès Pingram requise.');
     }
     if (provider === 'clicksend' && (!smsUsername || !smsApiKey)) {
-      return text('byok-sms-status', 'Nom d’utilisateur et clé API ClickSend requis.');
+      return text('byok-sms-status', 'Identifiant et clé d’accès ClickSend requis.');
     }
     if (provider === 'voipms' && (!smsUsername || !smsApiKey || !smsFromNumber)) {
-      return text('byok-sms-status', 'Courriel API, mot de passe API et DID canadien (10 chiffres) VoIP.ms requis.');
+      return text('byok-sms-status', 'Courriel VoIP.ms, mot de passe d’accès et numéro canadien à 10 chiffres requis.');
     }
     if (provider === 'webhook') {
       const check = validateSmsRelayUrl(smsWebhookUrl);
       if (!smsWebhookUrl || !check.ok) {
-        return text('byok-sms-status', 'URL de relais invalide (HTTPS ou localhost requis; pharmasoins.ca interdit).');
+        return text('byok-sms-status', 'Adresse du service local invalide.');
       }
     }
     await persistByokPatch({
@@ -16351,7 +16351,7 @@ function bindDashboardOnce() {
       smsWebhookToken,
     });
     const meta = SMS_PROVIDER_LABELS[provider] || SMS_PROVIDER_LABELS.none;
-    text('byok-sms-status', `${meta.fr} enregistré localement — envoi direct zéro-PHI actif.`);
+    text('byok-sms-status', `${meta.fr} enregistré localement — envoi direct actif.`);
   });
   $('byok-sms-test-btn')?.addEventListener('click', async () => {
     const provider = selectedSmsProviderDraft || getByokState().smsProvider || 'none';
@@ -16388,7 +16388,7 @@ function bindDashboardOnce() {
     const key = String($('byok-telnyx-key')?.value ?? '').trim();
     const from = String($('byok-telnyx-from')?.value ?? '').trim();
     if (enabled && (!key || !from)) {
-      return text('byok-telnyx-status', 'Clé API Telnyx v2 et numéro d’expédition canadien (+1...) requis.');
+      return text('byok-telnyx-status', 'Clé d’accès Telnyx et numéro canadien requis.');
     }
     await persistByokPatch({
       smsProvider: enabled ? 'telnyx' : 'none',
@@ -16403,8 +16403,8 @@ function bindDashboardOnce() {
     });
     selectedSmsProviderDraft = enabled ? 'telnyx' : 'none';
     text('byok-telnyx-status', enabled
-      ? 'Telnyx BYOK enregistré localement — envoi direct zéro-PHI actif.'
-      : 'Configuration Telnyx BYOK enregistrée (désactivé).');
+      ? 'Telnyx enregistré localement — envoi direct actif.'
+      : 'Réglages Telnyx enregistrés (désactivé).');
   });
   $('byok-telnyx-test-btn')?.addEventListener('click', async () => {
     const dest = String($('byok-telnyx-test-dest')?.value ?? '').trim();
@@ -16460,9 +16460,9 @@ function bindDashboardOnce() {
       const filename = `pharmasoins-byok-config-${dayKey(new Date())}.pharmasoins`;
       downloadBackupFile(JSON.stringify(bundle, null, 2), filename, 'application/json;charset=utf-8');
       clearByokTransferPanels();
-      text('byok-global-message', `Configuration BYOK exportée et chiffrée (${filename}).`);
+      text('byok-global-message', `Réglages exportés dans un fichier protégé (${filename}).`);
     } catch {
-      text('byok-global-message', 'Impossible de chiffrer la configuration BYOK.');
+      text('byok-global-message', 'Impossible d’exporter vos réglages.');
     }
   });
   $('byok-import-btn')?.addEventListener('click', () => {
@@ -16491,7 +16491,7 @@ function bindDashboardOnce() {
       clearByokTransferPanels();
       syncByokSettingsUi();
       updateDirectLinkUi();
-      text('byok-global-message', 'Configuration BYOK déchiffrée et importée dans votre dossier local.');
+      text('byok-global-message', 'Réglages importés dans votre dossier local.');
     } catch (err) {
       const msg = err?.message === 'BYOK_BUNDLE_INVALID'
         ? 'Format de fichier .pharmasoins invalide.'
@@ -16520,7 +16520,7 @@ function bindDashboardOnce() {
     }
     syncByokSettingsUi();
     updateDirectLinkUi();
-    text('byok-global-message', 'Toutes les clés BYOK locales ont été effacées. Retour au Mode Public.');
+    text('byok-global-message', 'Toutes les clés locales ont été effacées. Retour au mode public.');
   });
 
   onClick('signout', async () => {

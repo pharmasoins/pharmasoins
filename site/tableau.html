@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261224-byok3">
+  <link rel="stylesheet" href="/intake.css?v=20261224-ux4">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -221,7 +221,7 @@
           <button type="button" class="tab" data-panel="settings" aria-pressed="false">Paramètres</button>
         </nav>
         <div class="topbar-utilities">
-          <span id="workspace-mode-badge" class="workspace-mode-badge is-public" role="status" aria-live="polite">Mode Public · Sans données nominatives</span>
+          <span id="workspace-mode-badge" class="workspace-mode-badge is-public" role="status" aria-live="polite">Mode public · Sans noms de patients</span>
           <button id="toolbox-open" type="button" class="secondary compact-btn">Boîte à outils</button>
           <button id="vault-active-staff-btn" type="button" class="secondary compact-btn" hidden>Utilisateur</button>
           <button id="vault-lock" type="button" class="secondary compact-btn" hidden>Verrouiller</button>
@@ -792,7 +792,7 @@
 
                       <div class="field pharmacist-clarification-box">
                         <div id="public-mode-pii-banner" class="public-mode-pii-banner" role="note">
-                          <span id="public-mode-pii-banner-text">Mode référence publique dénominalisée : n’inscrivez aucun nom, NAM, date de naissance ou numéro de téléphone. Pour les dossiers patients réels, configurez vos propres clés (BYOK) dans Paramètres.</span>
+                          <span id="public-mode-pii-banner-text">Mode référence publique sans nom : n’inscrivez aucun nom, numéro RAMQ, date de naissance ni téléphone. Pour les vrais dossiers patients, connectez votre propre compte dans Paramètres.</span>
                         </div>
                         <div class="eval-label-row">
                           <label for="pharmacist-clarification">Précisions cliniques (DSQ, examens)</label>
@@ -1589,9 +1589,9 @@
             <button type="button" id="settings-tab-stats" class="settings-tab" role="tab" data-settings-tab="stats" aria-controls="settings-pane-stats" aria-selected="false" tabindex="-1">Statistiques</button>
           </div>
           <div id="settings-overview-strip" class="settings-overview-strip" aria-label="Résumé rapide de la configuration">
-            <button type="button" id="settings-overview-ai" class="settings-overview-chip" data-overview-tab="ai" data-overview-target="settings-ai-section">IA : Mode Public</button>
-            <button type="button" id="settings-overview-sms" class="settings-overview-chip" data-overview-tab="accueil" data-overview-target="byok-sms-card">SMS : Manuel (PMS)</button>
-            <button type="button" id="settings-overview-email" class="settings-overview-chip" data-overview-tab="accueil" data-overview-target="byok-email-card">Courriel : Messagerie du poste</button>
+            <button type="button" id="settings-overview-ai" class="settings-overview-chip" data-overview-tab="ai" data-overview-target="settings-ai-section">IA : Mode public</button>
+            <button type="button" id="settings-overview-sms" class="settings-overview-chip" data-overview-tab="accueil" data-overview-target="byok-sms-card">SMS : Copier-coller</button>
+            <button type="button" id="settings-overview-email" class="settings-overview-chip" data-overview-tab="accueil" data-overview-target="byok-email-card">Courriel : Messagerie de l’ordinateur</button>
           </div>
         </div>
 
@@ -1712,24 +1712,24 @@
             <section class="form-section settings-card" id="settings-sharing-card" aria-labelledby="settings-sharing-title">
               <div class="settings-card-head">
                 <span class="settings-card-eyebrow">Envoi aux patients</span>
-                <h3 id="settings-sharing-title">SMS &amp; Courriel de la pharmacie (zéro intermédiaire)</h3>
+                <h3 id="settings-sharing-title">Envoi par SMS et courriel de la pharmacie</h3>
               </div>
-              <p id="settings-sharing-sub" class="muted small">Partagez le lien patient via votre propre courriel, votre logiciel pharmacie (Ubik, PrioRx, Assyst Rx, RxPro) ou une passerelle SMS directe — zéro donnée patient ne transite par <code>pharmasoins.ca</code>.</p>
+              <p id="settings-sharing-sub" class="muted small">Partagez le lien du formulaire avec votre propre courriel, votre logiciel de pharmacie (Ubik, PrioRx, Assyst Rx, RxPro) ou un service SMS relié directement à votre compte — aucune donnée patient ne passe par <code>pharmasoins.ca</code>.</p>
 
               <div id="byok-email-card" class="byok-subpanel">
                 <div class="byok-subpanel-head">
-                  <h4 id="byok-email-title">Courriel de la pharmacie (zéro serveur)</h4>
-                  <span id="byok-email-summary-badge" class="ai-route-badge is-standby">Messagerie du poste</span>
+                  <h4 id="byok-email-title">Courriel de la pharmacie</h4>
+                  <span id="byok-email-summary-badge" class="ai-route-badge is-standby">Messagerie de l’ordinateur</span>
                 </div>
-                <p class="hint small">Les liens s’ouvrent directement dans votre propre messagerie (Outlook Web, Gmail ou client du poste) : Pharmasoins n’envoie ni ne conserve jamais le courriel de vos patients.</p>
+                <p class="hint small">Les liens s’ouvrent directement dans votre propre messagerie (Outlook sur le Web, Gmail ou messagerie de l’ordinateur) : Pharmasoins n’envoie ni ne conserve jamais le courriel de vos patients.</p>
                 <div class="two-columns">
                   <label class="field"><span>Courriel de la pharmacie</span><input id="byok-email-sender" type="email" maxlength="254" autocomplete="email" placeholder="pharmacie@exemple.ca"></label>
                   <label class="field"><span>Messagerie préférée pour ouvrir les liens</span>
                     <select id="byok-email-client">
-                      <option value="mailto">Messagerie du poste (mailto: — Outlook / Apple Mail)</option>
-                      <option value="outlook">Outlook Web (Microsoft 365)</option>
-                      <option value="gmail">Gmail (Google Workspace)</option>
-                      <option value="copy">Copier le courriel uniquement (toute messagerie web)</option>
+                      <option value="mailto">Messagerie de l’ordinateur (Outlook / Apple Mail)</option>
+                      <option value="outlook">Outlook sur le Web (Microsoft 365)</option>
+                      <option value="gmail">Gmail</option>
+                      <option value="copy">Copier le texte seulement (toute autre messagerie)</option>
                     </select>
                   </label>
                 </div>
@@ -1743,41 +1743,41 @@
 
               <div id="byok-sms-card" class="byok-subpanel">
                 <div class="byok-subpanel-head">
-                  <h4 id="byok-sms-title">SMS aux patients (PMS manuel ou BYOK multi-fournisseurs)</h4>
-                  <span id="byok-sms-summary-badge" class="ai-route-badge is-standby">Manuel · PMS</span>
+                  <h4 id="byok-sms-title">Envoi par SMS aux patients</h4>
+                  <span id="byok-sms-summary-badge" class="ai-route-badge is-standby">Copier-coller</span>
                 </div>
-                <p class="hint small">Choisissez la méthode la plus simple pour votre équipe. Aucun nom, NAM, diagnostic ni médicament ne peut être envoyé par SMS — garde-fou automatique actif.</p>
+                <p class="hint small">Choisissez la façon la plus simple pour votre équipe. Aucun nom de patient, numéro RAMQ, diagnostic ni médicament ne peut être envoyé par SMS.</p>
 
                 <div id="byok-sms-provider-grid" class="byok-provider-grid" role="radiogroup" aria-label="Méthode d’envoi SMS">
                   <button type="button" class="byok-provider-card is-selected" data-sms-provider="none" role="radio" aria-checked="true">
-                    <span class="byok-provider-card-head"><strong>Manuel (PMS)</strong><span class="byok-provider-pill is-easy">0 config</span></span>
-                    <span class="small muted">Copier en 1 clic pour Ubik, PrioRx, Assyst Rx, RxPro</span>
+                    <span class="byok-provider-card-head"><strong>Copier-coller</strong><span class="byok-provider-pill is-easy">Sans config.</span></span>
+                    <span class="small muted">Copier le lien en 1 clic pour Ubik, PrioRx, Assyst Rx, RxPro</span>
                   </button>
                   <button type="button" class="byok-provider-card" data-sms-provider="pingram" role="radio" aria-checked="false">
                     <span class="byok-provider-card-head"><strong>Pingram (Canada)</strong><span class="byok-provider-pill is-rec">Recommandé</span></span>
-                    <span class="small muted">Montréal · 1 clé API, aucun numéro à acheter</span>
+                    <span class="small muted">Hébergé à Montréal · 1 seule clé, aucun numéro à acheter</span>
                   </button>
                   <button type="button" class="byok-provider-card" data-sms-provider="clicksend" role="radio" aria-checked="false">
                     <span class="byok-provider-card-head"><strong>ClickSend</strong><span class="byok-provider-pill is-easy">Simple</span></span>
-                    <span class="small muted">Prépayé · expéditeur canadien partagé inclus</span>
+                    <span class="small muted">Prépayé · aucun numéro mensuel à configurer</span>
                   </button>
                   <button type="button" class="byok-provider-card" data-sms-provider="voipms" role="radio" aria-checked="false">
-                    <span class="byok-provider-card-head"><strong>VoIP.ms (Canada)</strong><span class="byok-provider-pill">VoIP QC</span></span>
-                    <span class="small muted">DID canadien 10 chiffres (IP autorisée requise)</span>
+                    <span class="byok-provider-card-head"><strong>VoIP.ms (Canada)</strong><span class="byok-provider-pill">Canadien</span></span>
+                    <span class="small muted">Utilise votre numéro VoIP.ms à 10 chiffres</span>
                   </button>
                   <button type="button" class="byok-provider-card" data-sms-provider="telnyx" role="radio" aria-checked="false">
                     <span class="byok-provider-card-head"><strong>Telnyx</strong><span class="byok-provider-pill">Avancé</span></span>
-                    <span class="small muted">Numéro dédié +1 et profil de messagerie</span>
+                    <span class="small muted">Avec votre propre numéro canadien dédié</span>
                   </button>
                   <button type="button" class="byok-provider-card" data-sms-provider="webhook" role="radio" aria-checked="false">
-                    <span class="byok-provider-card-head"><strong>Relais / Webhook</strong><span class="byok-provider-pill">Local</span></span>
-                    <span class="small muted">Passerelle locale (localhost) ou auto-hébergée</span>
+                    <span class="byok-provider-card-head"><strong>Service local</strong><span class="byok-provider-pill">Local</span></span>
+                    <span class="small muted">Connexion à votre propre serveur ou poste interne</span>
                   </button>
                 </div>
 
                 <div id="byok-sms-guide-box" class="byok-guide-box">
                   <div id="byok-sms-none-box">
-                    <p class="small"><strong>Aucune clé API requise :</strong> ouvrez la fenêtre <em>Affiches / Partager</em> et cliquez sur <strong>Copier pour PMS (Ubik / PrioRx / RxPro)</strong> pour coller directement un lien court générique dans la messagerie SMS de votre logiciel pharmacie.</p>
+                    <p class="small"><strong>Aucune configuration requise :</strong> ouvrez la fenêtre <em>Affiches / Partager</em> et cliquez sur <strong>Copier le message court</strong> pour le coller directement dans Ubik, PrioRx, Assyst Rx ou RxPro.</p>
                     <div class="actions">
                       <button type="button" id="byok-sms-open-qr-btn" class="secondary compact-btn">Ouvrir Partager / Code QR</button>
                     </div>
@@ -1786,55 +1786,55 @@
                   <div id="byok-sms-generic-form" hidden>
                     <div id="byok-sms-steps-host" class="byok-guided-steps-wrap"></div>
                     <div class="two-columns">
-                      <label id="byok-sms-username-wrap" class="field" hidden><span id="byok-sms-username-label">Nom d’utilisateur API</span><input id="byok-sms-username" type="text" autocomplete="off" spellcheck="false" placeholder="Identifiant"></label>
-                      <label id="byok-sms-key-wrap" class="field"><span id="byok-sms-key-label">Clé API</span><input id="byok-sms-key" type="password" autocomplete="off" spellcheck="false" placeholder="Clé API masquée"></label>
+                      <label id="byok-sms-username-wrap" class="field" hidden><span id="byok-sms-username-label">Identifiant du compte</span><input id="byok-sms-username" type="text" autocomplete="off" spellcheck="false" placeholder="Identifiant"></label>
+                      <label id="byok-sms-key-wrap" class="field"><span id="byok-sms-key-label">Clé d’accès</span><input id="byok-sms-key" type="password" autocomplete="off" spellcheck="false" placeholder="Clé d’accès confidentielle"></label>
                       <label id="byok-sms-from-wrap" class="field" hidden><span id="byok-sms-from-label">Numéro d’expédition (optionnel)</span><input id="byok-sms-from" type="tel" autocomplete="off" spellcheck="false" placeholder="+15145550199"></label>
-                      <label id="byok-sms-webhook-url-wrap" class="field" hidden><span>URL du relais / webhook</span><input id="byok-sms-webhook-url" type="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:8080/sms"></label>
-                      <label id="byok-sms-webhook-token-wrap" class="field" hidden><span>Jeton Bearer (optionnel)</span><input id="byok-sms-webhook-token" type="password" autocomplete="off" spellcheck="false" placeholder="Optionnel"></label>
+                      <label id="byok-sms-webhook-url-wrap" class="field" hidden><span>Adresse du service local</span><input id="byok-sms-webhook-url" type="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:8080/sms"></label>
+                      <label id="byok-sms-webhook-token-wrap" class="field" hidden><span>Mot de passe ou jeton (optionnel)</span><input id="byok-sms-webhook-token" type="password" autocomplete="off" spellcheck="false" placeholder="Optionnel"></label>
                     </div>
-                    <p id="byok-sms-csp-hint" class="hint small" hidden>CSP stricte sur <code>pharmasoins.ca</code> : utilisez <code>http://localhost:&lt;port&gt;</code> ou auto-hébergez avec <code>CSP_EXTRA_CONNECT_SRC</code> (<code>SELF-HOSTING.md</code>).</p>
+                    <p id="byok-sms-csp-hint" class="hint small" hidden>Pour votre sécurité, seuls les services locaux sur cet ordinateur sont autorisés depuis pharmasoins.ca. Un serveur externe personnalisé nécessite d’héberger vous-même le site.</p>
                     <div class="byok-test-sms-row">
-                      <label class="field"><span>Téléphone test de la pharmacie (zéro donnée patient)</span><input id="byok-sms-test-dest" type="tel" autocomplete="off" placeholder="+15145550100"></label>
+                      <label class="field"><span>Téléphone de test de la pharmacie (aucune donnée patient)</span><input id="byok-sms-test-dest" type="tel" autocomplete="off" placeholder="+15145550100"></label>
                       <button type="button" id="byok-sms-test-btn" class="secondary compact-btn">Envoyer un SMS test</button>
                     </div>
                     <div class="actions">
-                      <button type="button" id="byok-sms-save-btn" class="primary compact-btn">Enregistrer la passerelle SMS</button>
+                      <button type="button" id="byok-sms-save-btn" class="primary compact-btn">Enregistrer l’envoi SMS</button>
                     </div>
                     <p id="byok-sms-status" class="status small" role="status" aria-live="polite"></p>
                   </div>
 
                   <div id="byok-telnyx-card" class="byok-telnyx-panel" hidden>
                     <div class="byok-subpanel-head">
-                      <span class="small"><strong>Telnyx BYOK (numéro canadien dédié)</strong></span>
+                      <span class="small"><strong>Telnyx (numéro canadien dédié)</strong></span>
                       <span id="byok-telnyx-summary-badge" class="ai-route-badge is-standby">Désactivé</span>
                     </div>
-                    <p class="byok-legal-callout small"><strong>Note Loi 25 (CLOUD Act) :</strong> contrat direct Pharmacie ↔ Telnyx LLC. DPA automatique ; sélectionnez <strong>Canada</strong> dans <em>Data Locality</em> avant tout envoi.</p>
+                    <p class="byok-legal-callout small"><strong>Note de confidentialité :</strong> entente directe entre votre pharmacie et Telnyx. Choisissez le Canada pour l’emplacement des données avant le premier envoi et n’incluez jamais d’information médicale dans un SMS.</p>
                     <ol class="small byok-guided-steps">
-                      <li>Créez le compte sur <code>portal.telnyx.com</code> et choisissez <strong>Canada</strong> dans <em>Data Locality</em>.</li>
-                      <li>Achetez un numéro <code>+1</code> canadien et créez une clé API v2 (<code>KEY…</code>).</li>
+                      <li>Créez votre compte sur <code>portal.telnyx.com</code> et choisissez <strong>Canada</strong> comme emplacement des données.</li>
+                      <li>Achetez un numéro canadien et créez une clé d’accès dans votre compte.</li>
                       <li>Collez la clé et le numéro ci-dessous, puis envoyez un SMS test à la pharmacie.</li>
                     </ol>
-                    <label class="inline-check small"><input type="checkbox" id="byok-telnyx-enabled"> <span>Activer l’envoi direct SMS via notre compte Telnyx (zéro transit pharmasoins.ca)</span></label>
+                    <label class="inline-check small"><input type="checkbox" id="byok-telnyx-enabled"> <span>Activer l’envoi direct de SMS avec notre compte Telnyx</span></label>
                     <div class="two-columns">
-                      <label class="field"><span>Clé API Telnyx v2 (KEY…)</span><input id="byok-telnyx-key" type="password" autocomplete="off" spellcheck="false" placeholder="KEY..."></label>
-                      <label class="field"><span>Numéro d’expédition canadien (E.164)</span><input id="byok-telnyx-from" type="tel" autocomplete="off" spellcheck="false" placeholder="+15145550199"></label>
+                      <label class="field"><span>Clé d’accès Telnyx</span><input id="byok-telnyx-key" type="password" autocomplete="off" spellcheck="false" placeholder="KEY..."></label>
+                      <label class="field"><span>Numéro d’expédition canadien (ex. +1 514 555-0199)</span><input id="byok-telnyx-from" type="tel" autocomplete="off" spellcheck="false" placeholder="+15145550199"></label>
                     </div>
                     <details class="byok-advanced-details">
-                      <summary class="small">Options avancées &amp; liens DPA Telnyx</summary>
+                      <summary class="small">Options avancées et documents de confidentialité Telnyx</summary>
                       <div class="byok-advanced-body">
                         <div class="two-columns">
-                          <label class="field"><span>Messaging Profile ID (optionnel)</span><input id="byok-telnyx-profile-id" type="text" autocomplete="off" spellcheck="false" placeholder="Optionnel"></label>
-                          <label class="field"><span>URL de relais personnel (optionnel — jamais pharmasoins.ca)</span><input id="byok-telnyx-relay-url" type="url" autocomplete="off" spellcheck="false" placeholder="Optionnel (ex. https://relais.mapharmacie.ca)"></label>
+                          <label class="field"><span>Identifiant de profil de messagerie (optionnel)</span><input id="byok-telnyx-profile-id" type="text" autocomplete="off" spellcheck="false" placeholder="Optionnel"></label>
+                          <label class="field"><span>Adresse de relais personnel (optionnel)</span><input id="byok-telnyx-relay-url" type="url" autocomplete="off" spellcheck="false" placeholder="Optionnel (ex. https://relais.mapharmacie.ca)"></label>
                         </div>
-                        <p class="small byok-links"><a href="https://telnyx.com/legal/data-processing-addendum" target="_blank" rel="noopener noreferrer">DPA Telnyx</a> · <a href="https://telnyx.com/data-privacy" target="_blank" rel="noopener noreferrer">Confidentialité &amp; localisation Canada</a> · <a href="https://telnyx.com/legal/technical-organizational-security-practices" target="_blank" rel="noopener noreferrer">Mesures de sécurité</a></p>
+                        <p class="small byok-links"><a href="https://telnyx.com/legal/data-processing-addendum" target="_blank" rel="noopener noreferrer">Entente de confidentialité Telnyx</a> · <a href="https://telnyx.com/data-privacy" target="_blank" rel="noopener noreferrer">Confidentialité et hébergement Canada</a> · <a href="https://telnyx.com/legal/technical-organizational-security-practices" target="_blank" rel="noopener noreferrer">Mesures de sécurité</a></p>
                       </div>
                     </details>
                     <div class="byok-test-sms-row">
-                      <label class="field"><span>Téléphone test de la pharmacie (zéro donnée patient)</span><input id="byok-telnyx-test-dest" type="tel" autocomplete="off" placeholder="+15145550100"></label>
+                      <label class="field"><span>Téléphone de test de la pharmacie (aucune donnée patient)</span><input id="byok-telnyx-test-dest" type="tel" autocomplete="off" placeholder="+15145550100"></label>
                       <button type="button" id="byok-telnyx-test-btn" class="secondary compact-btn">Envoyer un SMS test</button>
                     </div>
                     <div class="actions">
-                      <button type="button" id="byok-telnyx-save-btn" class="primary compact-btn">Enregistrer Telnyx BYOK</button>
+                      <button type="button" id="byok-telnyx-save-btn" class="primary compact-btn">Enregistrer Telnyx</button>
                     </div>
                     <p id="byok-telnyx-status" class="status small" role="status" aria-live="polite"></p>
                   </div>
@@ -1854,19 +1854,19 @@
                 <div class="field">
                   <label for="kiosk-transport">Mode de liaison tablette</label>
                   <select id="kiosk-transport">
-                    <option value="lan">Réseau local (LAN) — envoi direct sans QR</option>
+                    <option value="lan">Réseau interne de la pharmacie — envoi direct sans QR</option>
                     <option value="folder">Dossier local partagé — envoi direct sans QR</option>
                     <option value="qr">Tablette autonome — code QR chiffré</option>
                   </select>
                 </div>
                 <div class="field" id="kiosk-lan-field">
-                  <label for="kiosk-lan-url">Adresse locale du serveur (LAN)</label>
+                  <label for="kiosk-lan-url">Adresse du poste sur le réseau interne</label>
                   <input id="kiosk-lan-url" type="url" placeholder="https://192.168.1.50:8796">
                 </div>
               </div>
               <div class="actions settings-card-actions">
                 <button type="button" id="kiosk-save" class="primary">Enregistrer et générer le jumelage</button>
-                <button type="button" id="kiosk-rotate-token" class="secondary">Régénérer le jeton kiosque</button>
+                <button type="button" id="kiosk-rotate-token" class="secondary">Renouveler le code de connexion</button>
               </div>
               <div id="kiosk-pairing-box" class="kiosk-pairing-card" hidden>
                 <canvas id="kiosk-pairing-qr" class="handoff-qr" role="img" aria-label="Code QR de jumelage tablette"></canvas>
@@ -1903,37 +1903,37 @@
                 <div class="ai-engine-header-row">
                   <div class="ai-engine-title-wrap">
                     <span class="ai-engine-badge-dot" aria-hidden="true"></span>
-                    <p id="ai-active-engine-summary"><strong>Digby-Dart-1 (CQL Canada · ZDR)</strong> · Proxy Montréal (ca-montreal-1) → CQL Colombie-Britannique</p>
+                    <p id="ai-active-engine-summary"><strong>Digby-Dart-1 (CQL Canada)</strong> · Montréal → Colombie-Britannique · sans conservation</p>
                   </div>
                   <ul id="ai-privacy-pills" class="ai-privacy-pills" aria-label="Garanties de confidentialité">
-                    <li id="ai-pill-region" class="ai-privacy-pill is-safe">Proxy QC → CQL BC direct</li>
-                    <li id="ai-pill-stateless" class="ai-privacy-pill is-safe">ZDR · Non-Cloudflare</li>
-                    <li id="ai-pill-depersonalized" class="ai-privacy-pill is-safe">Minimisation 2 couches</li>
-                    <li id="ai-pill-images" class="ai-privacy-pill is-neutral">Vision désactivée par défaut</li>
+                    <li id="ai-pill-region" class="ai-privacy-pill is-safe">Canada uniquement (QC → C.-B.)</li>
+                    <li id="ai-pill-stateless" class="ai-privacy-pill is-safe">Aucune conservation</li>
+                    <li id="ai-pill-depersonalized" class="ai-privacy-pill is-safe">Identifiants retirés avant envoi</li>
+                    <li id="ai-pill-images" class="ai-privacy-pill is-neutral">Photos désactivées par défaut</li>
                   </ul>
                 </div>
                 <div id="ai-routing-grid" class="ai-routing-grid">
                   <div id="ai-primary-card" class="ai-route-card is-primary">
                     <div class="ai-route-card-head">
-                      <span class="ai-route-eyebrow">Moteur principal (rapide &amp; adaptatif)</span>
+                      <span class="ai-route-eyebrow">Moteur principal (rapide et adaptatif)</span>
                       <span id="ai-primary-status-badge" class="ai-route-badge is-active">Actif</span>
                     </div>
-                    <p id="ai-primary-model" class="ai-route-model"><strong>Digby-Dart-1 (CQL Canada · ZDR)</strong></p>
-                    <p id="ai-primary-details" class="muted small">Questions, rédaction et analyse clinique courante ou complexe · Proxy Montréal (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (Colombie-Britannique).</p>
+                    <p id="ai-primary-model" class="ai-route-model"><strong>Digby-Dart-1 (CQL Canada)</strong></p>
+                    <p id="ai-primary-details" class="muted small">Questions, rédaction et analyse clinique au quotidien · Traitement au Canada (Montréal → Colombie-Britannique), sans conservation.</p>
                   </div>
                   <div id="ai-deep-card" class="ai-route-card is-deep">
                     <div class="ai-route-card-head">
                       <span class="ai-route-eyebrow">Mode Approfondi (sur demande)</span>
                       <span id="ai-deep-status-badge" class="ai-route-badge is-standby">Optionnel</span>
                     </div>
-                    <p id="ai-deep-model" class="ai-route-model"><strong>DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)</strong></p>
-                    <p id="ai-deep-details" class="muted small">Activé uniquement lorsque l’effort « Approfondi » est sélectionné · ZDR, zéro journalisation des contenus, aucun outil web externe.</p>
+                    <p id="ai-deep-model" class="ai-route-model"><strong>DeepSeek-V4.1-Flash-1214 (CQL Canada)</strong></p>
+                    <p id="ai-deep-details" class="muted small">Activé uniquement lorsque vous choisissez le mode « Approfondi » · Aucune sauvegarde des textes ni recherche Web.</p>
                   </div>
                 </div>
                 <details id="ai-engine-details" class="settings-sub-details">
-                  <summary class="small">Détails sur la minimisation et la confidentialité</summary>
-                  <p id="ai-privacy-stance" class="muted small">Une minimisation en 2 couches s’exécute avant chaque envoi : les identifiants locaux restent sur l’appareil, l’âge est converti en bande de 5 ans et un pare-feu de sortie filtre les requêtes — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.</p>
-                  <p id="ai-pool-status" class="muted small">Zéro rétention (ZDR) · Aucun entraînement · Protocoles cliniques locaux disponibles hors ligne.</p>
+                  <summary class="small">Comment vos données sont protégées</summary>
+                  <p id="ai-privacy-stance" class="muted small">Avant chaque envoi, les identifiants du patient restent sur votre poste, l’âge est arrondi par tranche de 5 ans et un filtre automatique nettoie le texte — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.</p>
+                  <p id="ai-pool-status" class="muted small">Aucune conservation des échanges · Aucun entraînement · Protocoles cliniques disponibles hors ligne.</p>
                 </details>
               </div>
 
@@ -1943,26 +1943,26 @@
               </div>
               <div class="ai-mode-switch" role="radiogroup" aria-label="Mode d’intelligence artificielle">
                 <button type="button" id="ai-mode-cql" class="chip ai-mode-card" role="radio" aria-checked="true">
-                  <span id="ai-mode-cql-title" class="ai-mode-card-title">IA souveraine Canada (ZDR)</span>
-                  <span id="ai-mode-cql-desc" class="ai-mode-card-desc">Public dénominalisé ou votre clé CQL BYOK</span>
+                  <span id="ai-mode-cql-title" class="ai-mode-card-title">IA hébergée au Canada</span>
+                  <span id="ai-mode-cql-desc" class="ai-mode-card-desc">Mode public gratuit (sans nom) ou compte CQL de la pharmacie</span>
                 </button>
                 <button type="button" id="ai-mode-self-hosted" class="chip ai-mode-card" role="radio" aria-checked="false">
-                  <span id="ai-mode-self-hosted-title" class="ai-mode-card-title">Serveur local auto-hébergé</span>
-                  <span id="ai-mode-self-hosted-desc" class="ai-mode-card-desc">Ollama / LM Studio / vLLM depuis ce navigateur</span>
+                  <span id="ai-mode-self-hosted-title" class="ai-mode-card-title">IA sur votre ordinateur / serveur</span>
+                  <span id="ai-mode-self-hosted-desc" class="ai-mode-card-desc">Ollama ou LM Studio, directement depuis ce navigateur</span>
                 </button>
                 <button type="button" id="ai-mode-disabled" class="chip ai-mode-card" role="radio" aria-checked="false">
-                  <span id="ai-mode-disabled-title" class="ai-mode-card-title">IA externe désactivée</span>
+                  <span id="ai-mode-disabled-title" class="ai-mode-card-title">Sans IA externe</span>
                   <span id="ai-mode-disabled-desc" class="ai-mode-card-desc">Protocoles cliniques locaux hors ligne seulement</span>
                 </button>
               </div>
 
               <div id="ai-self-hosted-fields" class="ai-self-hosted-fields" hidden>
-                <p id="ai-self-hosted-cors-hint" class="hint small">Exécution directe depuis ce navigateur : chaque requête part en <code>fetch</code> de votre navigateur vers votre serveur, sans passer par les serveurs Pharmasoins. Pour Ollama, autorisez cette origine avec <code>OLLAMA_ORIGINS=https://pharmasoins.ca</code> puis redémarrez Ollama.</p>
+                <p id="ai-self-hosted-cors-hint" class="hint small">Connexion directe depuis ce navigateur vers votre ordinateur ou serveur interne, sans passer par nos serveurs. Avec Ollama, autorisez <code>pharmasoins.ca</code> dans ses réglages (<code>OLLAMA_ORIGINS=https://pharmasoins.ca</code>) puis redémarrez-le.</p>
                 <div class="field ai-self-hosted-url-row">
-                  <label for="ai-self-hosted-url">URL de base (compatible OpenAI /v1)</label>
+                  <label for="ai-self-hosted-url">Adresse du serveur local</label>
                   <div class="ai-self-hosted-url-input">
                     <input id="ai-self-hosted-url" type="url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:11434/v1">
-                    <span id="ai-self-hosted-badge" class="ai-endpoint-badge" data-tier="local" role="status" aria-live="polite">Localhost</span>
+                    <span id="ai-self-hosted-badge" class="ai-endpoint-badge" data-tier="local" role="status" aria-live="polite">Sur cet ordinateur</span>
                   </div>
                 </div>
                 <div class="two-columns">
@@ -1971,12 +1971,12 @@
                     <input id="ai-self-hosted-model" type="text" autocomplete="off" spellcheck="false" placeholder="llama3.2">
                   </div>
                   <div class="field">
-                    <label for="ai-self-hosted-key">Clé API facultative (session seulement)</label>
+                    <label for="ai-self-hosted-key">Clé d’accès facultative (effacée au verrouillage)</label>
                     <input id="ai-self-hosted-key" type="password" autocomplete="off" spellcheck="false" placeholder="Optionnelle — effacée au verrouillage">
                   </div>
                 </div>
                 <div id="ai-self-hosted-dpa-wrap" class="field ai-dpa-wrap" hidden>
-                  <label class="inline-check"><input type="checkbox" id="ai-self-hosted-dpa-check"> Je confirme disposer d’une entente de traitement des données (DPA) et d’une EFVP (Loi 25) pour cet hôte public HTTPS.</label>
+                  <label class="inline-check"><input type="checkbox" id="ai-self-hosted-dpa-check"> Je confirme disposer d’une entente de confidentialité et d’une évaluation Loi 25 pour ce serveur externe.</label>
                 </div>
                 <div class="actions ai-self-hosted-actions">
                   <button type="button" id="ai-self-hosted-test-btn" class="secondary">Tester le serveur local</button>
@@ -1990,42 +1990,42 @@
                 <div class="settings-step-head">
                   <span class="settings-step-num" aria-hidden="true">2</span>
                   <div>
-                    <h4 id="settings-byok-title">Connexion directe Pharmacie (BYOK — optionnel)</h4>
-                    <p id="settings-byok-subtitle" class="hint small">Pour les dossiers réels : vos clés restent chiffrées localement dans votre dossier/navigateur et les requêtes partent directement vers votre fournisseur — jamais par <code>api.pharmasoins.ca</code>.</p>
+                    <h4 id="settings-byok-title">Connecter le compte de votre pharmacie (optionnel)</h4>
+                    <p id="settings-byok-subtitle" class="hint small">Pour travailler sur de vrais dossiers patients : vos clés restent protégées sur cet ordinateur et les échanges vont directement à votre fournisseur, sans passer par Pharmasoins.</p>
                   </div>
                 </div>
 
                 <details id="byok-cql-card" class="settings-accordion byok-card">
                   <summary class="settings-accordion-summary">
-                    <span class="settings-accordion-title">IA Souveraine Canada Quant Labs (CQL BYOK)</span>
-                    <span id="byok-cql-summary-badge" class="ai-route-badge is-standby">Mode Public</span>
+                    <span class="settings-accordion-title">Compte CQL Canada (Canada Quant Labs)</span>
+                    <span id="byok-cql-summary-badge" class="ai-route-badge is-standby">Mode public</span>
                   </summary>
                   <div class="settings-accordion-body">
-                    <p class="byok-legal-callout small"><strong>Contrat direct :</strong> Pharmacie ↔ Canada Quant Labs Inc. (100 % canadienne, C.-B., ZDR 0 jour). Pharmasoins ne voit ni ne transite vos requêtes.</p>
+                    <p class="byok-legal-callout small"><strong>Entente directe :</strong> entre votre pharmacie et Canada Quant Labs (entreprise canadienne en Colombie-Britannique, aucune conservation des données). Pharmasoins ne voit jamais vos échanges.</p>
                     <ol class="small byok-guided-steps">
-                      <li>Créez votre compte sur <a href="https://app.cql.ca" target="_blank" rel="noopener noreferrer">app.cql.ca</a> et demandez l’Addenda Loi 25 + épinglage C.-B. (<code>sovereign_models</code>) à <!--email_off--><a href="mailto:privacy@cql.ca">privacy@cql.ca</a><!--/email_off-->.</li>
-                      <li>Collez votre clé API ci-dessous (stockée localement uniquement) et cochez l’activation.</li>
-                      <li>Cliquez sur <strong>Tester la connexion</strong> pour vérifier <code>CA-BC</code> et <code>cql-hardware</code>.</li>
+                      <li>Créez votre compte sur <a href="https://app.cql.ca" target="_blank" rel="noopener noreferrer">app.cql.ca</a> et écrivez à <!--email_off--><a href="mailto:privacy@cql.ca">privacy@cql.ca</a><!--/email_off--> pour signer l’entente Loi 25 et activer l’hébergement exclusif en Colombie-Britannique.</li>
+                      <li>Collez votre clé d’accès ci-dessous (enregistrée sur cet ordinateur seulement) et cochez l’activation.</li>
+                      <li>Cliquez sur <strong>Tester la connexion</strong> pour vérifier que le serveur canadien répond.</li>
                     </ol>
-                    <label class="inline-check small"><input type="checkbox" id="byok-cql-enabled"> <span>Activer le mode Pharmacie direct (BYOK) vers <code>direct.api.cql.ca/v1</code></span></label>
-                    <label class="field"><span>Clé API CQL (masquée — jamais envoyée à pharmasoins.ca)</span><input id="byok-cql-key" type="password" autocomplete="off" spellcheck="false" placeholder="cql-..."></label>
+                    <label class="inline-check small"><input type="checkbox" id="byok-cql-enabled"> <span>Utiliser le compte CQL de la pharmacie pour les appels IA</span></label>
+                    <label class="field"><span>Clé d’accès CQL (confidentielle — jamais transmise à Pharmasoins)</span><input id="byok-cql-key" type="password" autocomplete="off" spellcheck="false" placeholder="cql-..."></label>
                     <div class="actions">
-                      <button type="button" id="byok-cql-save-btn" class="primary compact-btn">Enregistrer CQL BYOK</button>
+                      <button type="button" id="byok-cql-save-btn" class="primary compact-btn">Enregistrer le compte CQL</button>
                       <button type="button" id="byok-cql-test-btn" class="secondary compact-btn">Tester la connexion</button>
                     </div>
                     <p id="byok-cql-status" class="status small" role="status" aria-live="polite"></p>
                     <details class="byok-advanced-details">
-                      <summary class="small">Options avancées &amp; liens EFVP CQL</summary>
+                      <summary class="small">Options techniques avancées et liens CQL</summary>
                       <div class="byok-advanced-body">
                         <p class="small byok-links"><strong>Liens utiles :</strong> <a href="https://app.cql.ca" target="_blank" rel="noopener noreferrer">Portail CQL</a> · <a href="https://cql.ca/privacy.html" target="_blank" rel="noopener noreferrer">Confidentialité</a> · <!--email_off--><a href="mailto:privacy@cql.ca">privacy@cql.ca</a><!--/email_off--> / <!--email_off--><a href="mailto:paul@cql.ca">paul@cql.ca</a><!--/email_off--></p>
-                        <label class="field"><span>Point de terminaison CQL</span><input id="byok-cql-endpoint" type="url" autocomplete="off" spellcheck="false" value="https://direct.api.cql.ca/v1" readonly></label>
-                        <label class="inline-check small"><input type="checkbox" id="byok-cql-custom-endpoint-toggle"> <span>Point de terminaison personnalisé / Auto-hébergé (déverrouiller l’URL)</span></label>
-                        <p class="hint small">CSP stricte active sur <code>pharmasoins.ca</code> : seuls <code>direct.api.cql.ca</code>, les passerelles SMS vérifiées et <code>localhost</code>/<code>127.0.0.1</code> sont autorisés. Pour un autre domaine relais externe, l’auto-hébergement est requis (<code>SELF-HOSTING.md</code>).</p>
+                        <label class="field"><span>Adresse du serveur CQL</span><input id="byok-cql-endpoint" type="url" autocomplete="off" spellcheck="false" value="https://direct.api.cql.ca/v1" readonly></label>
+                        <label class="inline-check small"><input type="checkbox" id="byok-cql-custom-endpoint-toggle"> <span>Utiliser une autre adresse (auto-hébergement)</span></label>
+                        <p class="hint small">Pour votre sécurité, seuls les serveurs autorisés fonctionnent directement depuis pharmasoins.ca. Un autre serveur externe nécessite d’héberger vous-même le site.</p>
                         <div class="two-columns">
-                          <label class="field"><span>Sel d’isolation de cache clinique (128 bits aléatoires, opaque)</span><input id="byok-cql-salt" type="text" autocomplete="off" spellcheck="false" readonly placeholder="Généré automatiquement"></label>
+                          <label class="field"><span>Code d’isolation privé de la pharmacie</span><input id="byok-cql-salt" type="text" autocomplete="off" spellcheck="false" readonly placeholder="Généré automatiquement"></label>
                           <div class="field byok-inline-btn-wrap">
-                            <span class="small muted">Isole le cache KV entre pharmacies sans donnée nominative.</span>
-                            <button type="button" id="byok-cql-salt-regen" class="secondary compact-btn">Régénérer le sel</button>
+                            <span class="small muted">Sépare la mémoire temporaire de votre pharmacie de celle des autres, sans donnée personnelle.</span>
+                            <button type="button" id="byok-cql-salt-regen" class="secondary compact-btn">Générer un nouveau code</button>
                           </div>
                         </div>
                       </div>
@@ -2035,32 +2035,32 @@
 
                 <details id="byok-local-card" class="settings-accordion byok-card">
                   <summary class="settings-accordion-summary">
-                    <span class="settings-accordion-title">IA Locale — Préréglage rapide (Ollama / LM Studio)</span>
+                    <span class="settings-accordion-title">IA sur cet ordinateur — 100 % hors ligne (Ollama / LM Studio)</span>
                     <span id="byok-local-summary-badge" class="ai-route-badge is-standby">Désactivé</span>
                   </summary>
                   <div class="settings-accordion-body">
-                    <p class="byok-legal-callout small"><strong>100 % hors ligne :</strong> exécution locale sur <code>localhost</code> / <code>127.0.0.1</code>. Aucun transfert externe ni en-tête <code>X-CQL-*</code> requis.</p>
-                    <label class="inline-check small"><input type="checkbox" id="byok-local-enabled"> <span>Activer le préréglage IA Locale (<code>localhost</code>)</span></label>
+                    <p class="byok-legal-callout small"><strong>100 % hors ligne :</strong> tout s’exécute directement sur cet ordinateur, sans connexion Internet externe.</p>
+                    <label class="inline-check small"><input type="checkbox" id="byok-local-enabled"> <span>Utiliser l’IA installée sur cet ordinateur</span></label>
                     <div class="two-columns">
-                      <label class="field"><span>URL locale (OpenAI-compatible)</span><input id="byok-local-endpoint" type="url" autocomplete="off" spellcheck="false" value="http://localhost:11434/v1" placeholder="http://localhost:11434/v1"></label>
-                      <label class="field"><span>Nom du modèle local</span><input id="byok-local-model" type="text" list="byok-local-models-list" autocomplete="off" spellcheck="false" placeholder="ex. llama3.2, qwen2.5"><datalist id="byok-local-models-list"></datalist></label>
+                      <label class="field"><span>Adresse locale</span><input id="byok-local-endpoint" type="url" autocomplete="off" spellcheck="false" value="http://localhost:11434/v1" placeholder="http://localhost:11434/v1"></label>
+                      <label class="field"><span>Nom du modèle installé</span><input id="byok-local-model" type="text" list="byok-local-models-list" autocomplete="off" spellcheck="false" placeholder="ex. llama3.2, qwen2.5"><datalist id="byok-local-models-list"></datalist></label>
                     </div>
                     <div class="actions">
                       <button type="button" id="byok-local-fetch-models-btn" class="secondary compact-btn">Détecter les modèles</button>
-                      <button type="button" id="byok-local-save-btn" class="primary compact-btn">Enregistrer IA locale</button>
+                      <button type="button" id="byok-local-save-btn" class="primary compact-btn">Enregistrer l’IA locale</button>
                       <button type="button" id="byok-local-test-btn" class="secondary compact-btn">Tester la connexion</button>
                     </div>
                     <p id="byok-local-status" class="status small" role="status" aria-live="polite"></p>
                     <details class="byok-advanced-details">
-                      <summary class="small">Clé API locale &amp; aide CORS (Ollama / LM Studio)</summary>
+                      <summary class="small">Mot de passe local et aide d’installation (Ollama / LM Studio)</summary>
                       <div class="byok-advanced-body">
-                        <p class="hint small">Ollama : démarrez avec <code>OLLAMA_ORIGINS=https://pharmasoins.ca</code>. LM Studio : activez le serveur local OpenAI-compatible (CORS activé).</p>
-                        <label class="field"><span>Clé API locale (optionnelle — inutile pour Ollama)</span><input id="byok-local-key" type="password" autocomplete="off" spellcheck="false" placeholder="Optionnelle"></label>
+                        <p class="hint small">Avec Ollama, autorisez <code>pharmasoins.ca</code> dans ses réglages (<code>OLLAMA_ORIGINS=https://pharmasoins.ca</code>). Avec LM Studio, activez son serveur local.</p>
+                        <label class="field"><span>Clé d’accès locale (optionnelle — inutile pour Ollama)</span><input id="byok-local-key" type="password" autocomplete="off" spellcheck="false" placeholder="Optionnelle"></label>
                       </div>
                     </details>
                   </div>
                 </details>
-                <p class="hint small">Pour les SMS et le courriel de la pharmacie, rendez-vous dans l’onglet <strong>Accueil &amp; Partage</strong>.</p>
+                <p class="hint small">Pour les SMS et le courriel de la pharmacie, ouvrez l’onglet <strong>Accueil &amp; Partage</strong>.</p>
               </section>
 
               <div class="settings-step-head">
@@ -2075,7 +2075,7 @@
                     <option value="low">Rapide — Digby-Dart-1 (latence minimale)</option>
                     <option value="high">Approfondi — DeepSeek-V4.1-Flash-1214 (analyse clinique étendue)</option>
                   </select>
-                  <p id="ai-reasoning-hint" class="hint small">En mode Adaptatif, les tâches courantes s’exécutent rapidement sur Digby-Dart-1 et les dossiers complexes bénéficient d’un raisonnement accru sans quitter CQL Canada (ZDR).</p>
+                  <p id="ai-reasoning-hint" class="hint small">En mode Adaptatif, les questions simples reçoivent une réponse rapide et les cas plus complexes profitent d’une analyse approfondie au Canada, sans conservation.</p>
                 </div>
                 <div class="field">
                   <label for="ai-default-template-select">Style de note clinique par défaut</label>
@@ -2099,22 +2099,22 @@
 
               <details id="byok-transfer-details" class="settings-accordion byok-card byok-transfer-details">
                 <summary class="settings-accordion-summary">
-                  <span class="settings-accordion-title">Déploiement multi-postes chiffré (.pharmasoins) &amp; Effacement des clés</span>
+                  <span class="settings-accordion-title">Copier vos réglages sur un autre poste (.pharmasoins) ou effacer vos clés</span>
                   <span class="ai-route-badge is-standby">Avancé</span>
                 </summary>
                 <div class="settings-accordion-body">
                   <div id="byok-transfer-box" class="byok-transfer-box">
-                    <p class="small muted"><strong>Déploiement multi-postes chiffré :</strong> exportez ou importez l’ensemble de vos connexions BYOK (IA, SMS et préférences courriel) chiffré localement (<code>PBKDF2-SHA-256</code> + <code>AES-256-GCM</code>, fichier <code>.pharmasoins</code>) sans jamais écrire vos clés en clair.</p>
+                    <p class="small muted">Pour installer rapidement la même configuration sur plusieurs postes : exportez vos accès (IA, SMS et courriel) dans un fichier protégé par mot de passe (<code>.pharmasoins</code>).</p>
                     <div class="actions byok-clear-row">
-                      <button type="button" id="byok-export-btn" class="secondary compact-btn">Exporter la config BYOK (.pharmasoins)</button>
-                      <button type="button" id="byok-import-btn" class="secondary compact-btn">Importer une config (.pharmasoins)</button>
+                      <button type="button" id="byok-export-btn" class="secondary compact-btn">Exporter vos réglages (.pharmasoins)</button>
+                      <button type="button" id="byok-import-btn" class="secondary compact-btn">Importer des réglages (.pharmasoins)</button>
                       <input id="byok-import-file" type="file" accept=".pharmasoins,application/json" hidden>
-                      <button type="button" id="byok-clear-keys-btn" class="secondary compact-btn">Effacer les clés locales</button>
+                      <button type="button" id="byok-clear-keys-btn" class="secondary compact-btn">Effacer toutes les clés locales</button>
                     </div>
                     <div id="byok-export-panel" class="byok-transfer-panel" hidden>
                       <div class="two-columns">
-                        <label class="field"><span>Phrase secrète de transfert (8+ car.)</span><input id="byok-export-passphrase" type="password" autocomplete="new-password" minlength="8" placeholder="Phrase secrète unique"></label>
-                        <label class="field"><span>Confirmer la phrase secrète</span><input id="byok-export-passphrase-confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Répétez la phrase secrète"></label>
+                        <label class="field"><span>Mot de passe du fichier (8+ caractères)</span><input id="byok-export-passphrase" type="password" autocomplete="new-password" minlength="8" placeholder="Mot de passe unique"></label>
+                        <label class="field"><span>Confirmer le mot de passe</span><input id="byok-export-passphrase-confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Répétez le mot de passe"></label>
                       </div>
                       <div class="actions">
                         <button type="button" id="byok-export-confirm-btn" class="primary compact-btn">Télécharger .pharmasoins</button>
@@ -2123,9 +2123,9 @@
                     </div>
                     <div id="byok-import-panel" class="byok-transfer-panel" hidden>
                       <p id="byok-import-filename" class="small muted"></p>
-                      <label class="field"><span>Phrase secrète de déchiffrement</span><input id="byok-import-passphrase" type="password" autocomplete="off" placeholder="Phrase secrète du fichier .pharmasoins"></label>
+                      <label class="field"><span>Mot de passe du fichier</span><input id="byok-import-passphrase" type="password" autocomplete="off" placeholder="Mot de passe du fichier .pharmasoins"></label>
                       <div class="actions">
-                        <button type="button" id="byok-import-confirm-btn" class="primary compact-btn">Déchiffrer et importer</button>
+                        <button type="button" id="byok-import-confirm-btn" class="primary compact-btn">Déverrouiller et importer</button>
                         <button type="button" id="byok-import-cancel-btn" class="ghost compact-btn">Annuler</button>
                       </div>
                     </div>
@@ -2133,11 +2133,11 @@
                   </div>
                 </div>
               </details>
-              <p id="ai-efvp-note" class="hint small ai-efvp-note"><span id="ai-efvp-note-text">Conformité Loi 25 / LRSSS : Pharmasoins est un logiciel libre fourni « tel quel » (AS-IS) et n’est pas certifié Loi 25, LRSSS ou PST/TGV. Le mode public n’accepte aucune donnée nominative ; pour les dossiers patients réels, configurez vos propres clés (BYOK) afin de contracter directement avec Canada Quant Labs Inc. (C.-B., ZDR) ou votre passerelle SMS choisie.</span> <a id="ai-efvp-privacy-link" href="/documents.html#confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a> · <a id="ai-efvp-art77-link" href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP (BYOK)</a></p>
+              <p id="ai-efvp-note" class="hint small ai-efvp-note"><span id="ai-efvp-note-text">Note de conformité (Loi 25 / LRSSS) : Pharmasoins est un logiciel libre fourni sans garantie et n’est pas certifié par Santé Québec. Le mode public n’accepte aucune donnée nominative ; pour les dossiers patients réels, utilisez votre propre compte (CQL Canada ou service SMS choisi).</span> <a id="ai-efvp-privacy-link" href="/documents.html#confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a> · <a id="ai-efvp-art77-link" href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide de conformité</a></p>
               <div id="ai-art77-status-box" class="ai-art77-status-box" hidden>
-                <p id="ai-art77-status-text" class="small">Attestation RPRP (modèle sans intermédiaire BYOK / auto-hébergé) : non encore consignée dans cet espace.</p>
+                <p id="ai-art77-status-text" class="small">Attestation de conformité de la pharmacie : non encore consignée dans cet espace.</p>
                 <div class="actions">
-                  <button type="button" id="ai-art77-manage-btn" class="secondary compact-btn">Consigner ou gérer l’attestation RPRP</button>
+                  <button type="button" id="ai-art77-manage-btn" class="secondary compact-btn">Consigner ou gérer l’attestation</button>
                   <button type="button" id="ai-art77-print-shortcut" class="secondary compact-btn" hidden>Imprimer l’attestation signée</button>
                 </div>
               </div>
@@ -2159,7 +2159,7 @@
                   </div>
                   <div class="actions">
                     <button type="button" id="vault-sync-now" class="secondary">Synchroniser</button>
-                    <button type="button" id="vault-compact-now" class="secondary">Compacter l’instantané</button>
+                    <button type="button" id="vault-compact-now" class="secondary">Optimiser le dossier</button>
                     <button type="button" id="vault-migrate-folder" class="secondary">Relier un autre dossier partagé</button>
                   </div>
                 </div>
@@ -2437,7 +2437,7 @@
 
                 <details id="vault-art77-mandate-details" class="settings-accordion">
                   <summary class="settings-accordion-summary">
-                    <span class="settings-accordion-title">Guide RPRP et attestation de gouvernance (BYOK &amp; auto-hébergement)</span>
+                    <span class="settings-accordion-title">Guide de gouvernance (connexion directe et auto-hébergement)</span>
                     <span class="settings-accordion-hint">Consignation interne et attestation imprimable — aucun mandat art. 77 signé avec pharmasoins.ca</span>
                   </summary>
                   <div class="settings-accordion-body">
@@ -2451,8 +2451,8 @@
                     </div>
                     <fieldset class="field art77-scope-row">
                       <legend>Architecture de conformité consignée par la pharmacie</legend>
-                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-ai" checked> <span>IA souveraine CQL BYOK directe (<code>direct.api.cql.ca</code>, Colombie-Britannique, ZDR) ou serveur auto-hébergé</span></label>
-                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-sms" checked> <span>SMS Telnyx BYOK strictement sans PHI (ou copie / code QR local)</span></label>
+                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-ai" checked> <span>IA souveraine CQL directe (<code>direct.api.cql.ca</code>, Colombie-Britannique, sans conservation) ou serveur auto-hébergé</span></label>
+                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-sms" checked> <span>Envoi SMS direct sans renseignement médical ni personnel (ou copie / code QR local)</span></label>
                       <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-relay" checked> <span>Relais éphémère zéro-connaissance ≤ 24 h / miroir chiffré facultatif</span></label>
                     </fieldset>
                     <p><label class="inline-check small"><input type="checkbox" id="vault-art77-ack"> <span>Au nom de la pharmacie, je confirme avoir pris connaissance du <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP sans intermédiaire (v. 2026-12-24-v2)</a> et comprendre que la pharmacie contracte directement avec ses fournisseurs (CQL / Telnyx) et assume son EFVP (art. 106/78) et ses registres (art. 107/265).</span></label></p>
@@ -2607,12 +2607,12 @@
               </div>
               <details id="vault-import-suivis-details" class="settings-accordion" open>
                 <summary class="settings-accordion-summary">
-                  <span class="settings-accordion-title">Importer des suivis cliniques (Réclamacie JSON / CSV)</span>
+                  <span class="settings-accordion-title">Importer des suivis cliniques (Réclamacie)</span>
                   <span class="settings-accordion-hint">Import local chiffré — doublons ignorés automatiquement</span>
                 </summary>
                 <div class="settings-accordion-body">
                   <div class="vault-restore-box">
-                    <p class="muted small">Importez vos anciens exports Réclamacie <code>suivis-cliniques</code> (JSON v1 avec <code>rxRef</code>, JSON v2 avec priorité, ou CSV). Les données sont converties localement et chiffrées dans votre dossier. Les suivis en attente sans RAMQ restent identifiables par leur <code>Rx #</code> et peuvent être complétés manuellement.</p>
+                    <p class="muted small">Importez vos anciens fichiers de suivis exportés de Réclamacie (.json ou .csv). Les données sont converties et protégées localement sur votre poste. Les suivis sans carte RAMQ restent identifiables par leur numéro d’ordonnance.</p>
                     <div class="field">
                       <label for="suivis-import-file">Fichier exporté Réclamacie (.json ou .csv)</label>
                       <input id="suivis-import-file" type="file" accept=".json,.csv,application/json,text/csv">
@@ -2860,35 +2860,35 @@
     <section id="direct-link-send-box" class="direct-link-send-box" aria-labelledby="direct-link-send-title">
       <div id="direct-link-zero-setup-box" class="direct-link-zero-setup-box">
         <div class="direct-link-head">
-          <h3 id="direct-link-zero-setup-title">Partage rapide sans configuration (zéro transit serveur)</h3>
-          <span class="small muted">Recommandé · Zéro donnée patient</span>
+          <h3 id="direct-link-zero-setup-title">Partage rapide sans configuration</h3>
+          <span class="small muted">Recommandé · Aucune donnée patient</span>
         </div>
         <div class="direct-link-share-group">
-          <span class="direct-link-group-label small">SMS / PMS (Ubik, PrioRx, Assyst Rx, RxPro)</span>
+          <span class="direct-link-group-label small">Par message texte ou logiciel de la pharmacie (Ubik, PrioRx, Assyst Rx, RxPro)</span>
           <div class="actions direct-link-zero-setup-actions">
-            <button type="button" id="direct-link-copy-pms-btn" class="primary compact-btn">Copier pour PMS (Ubik / PrioRx / RxPro)</button>
+            <button type="button" id="direct-link-copy-pms-btn" class="primary compact-btn">Copier le message court (Ubik / PrioRx / RxPro)</button>
             <span id="direct-link-pms-chars" class="small muted pms-char-pill"></span>
             <button type="button" id="direct-link-copy-sms-btn" class="secondary compact-btn">Copier le SMS</button>
             <a id="direct-link-sms-uri" class="button secondary compact-btn" href="#">App SMS</a>
-            <button type="button" id="direct-link-copy-short-url-btn" class="secondary compact-btn" hidden>Lien court (QR au comptoir)</button>
+            <button type="button" id="direct-link-copy-short-url-btn" class="secondary compact-btn" hidden>Lien ultra-court (QR au comptoir)</button>
           </div>
         </div>
         <div class="direct-link-share-group">
-          <span class="direct-link-group-label small">Votre propre courriel pharmacie</span>
+          <span class="direct-link-group-label small">Avec votre propre courriel</span>
           <div class="actions direct-link-zero-setup-actions">
             <a id="direct-link-open-email-btn" class="button primary compact-btn" href="#">Ouvrir mon courriel</a>
             <button type="button" id="direct-link-copy-email-btn" class="secondary compact-btn">Copier le courriel</button>
-            <a id="direct-link-mailto-btn" class="button secondary compact-btn" href="#">mailto:</a>
+            <a id="direct-link-mailto-btn" class="button secondary compact-btn" href="#">App courriel</a>
             <a id="direct-link-outlook-btn" class="button secondary compact-btn" href="#" target="_blank" rel="noopener noreferrer">Outlook Web</a>
             <a id="direct-link-gmail-btn" class="button secondary compact-btn" href="#" target="_blank" rel="noopener noreferrer">Gmail</a>
             <button type="button" id="direct-link-copy-url-btn" class="secondary compact-btn">Copier le lien</button>
           </div>
         </div>
         <p id="direct-link-sender-note" class="small muted" hidden></p>
-        <p class="small muted">Aucun renseignement clinique, médicament, diagnostic ni NAM n’est inclus. Le courriel s’ouvre dans votre propre messagerie.</p>
+        <p class="small muted">Aucun renseignement clinique, médicament, diagnostic ni numéro RAMQ n’est inclus. Le courriel s’ouvre dans votre propre messagerie.</p>
       </div>
       <div class="direct-link-head direct-link-optional-head">
-        <h3 id="direct-link-send-title">Envoi automatisé optionnel (BYOK ou auto-hébergement)</h3>
+        <h3 id="direct-link-send-title">Envoi direct intégré (optionnel)</h3>
         <span id="direct-link-channel-status" class="small muted"></span>
       </div>
       <div class="direct-link-controls">
@@ -2905,9 +2905,9 @@
         <input id="direct-link-dest" type="tel" inputmode="tel" autocomplete="off" maxlength="160" placeholder="514-555-0199" aria-label="Numéro de cellulaire ou courriel du patient">
         <button type="button" id="direct-link-send-btn" class="primary">Envoyer par SMS</button>
       </div>
-      <p id="direct-link-hint" class="small muted">La configuration BYOK (Paramètres) et les passerelles SMS/SMTP auto-hébergées sont strictement optionnelles.</p>
+      <p id="direct-link-hint" class="small muted">Ces options sont facultatives : vous pouvez simplement copier le lien ou utiliser votre propre courriel ci-dessus.</p>
       <div id="direct-link-sms-fallback" class="direct-link-sms-fallback" hidden>
-        <p class="small muted">Envoi hébergé désactivé sur l’instance publique (aucun numéro ni courriel patient ne transite par <code>pharmasoins.ca</code>) : utilisez les boutons <strong>Copier / Ouvrir courriel / app SMS</strong> ci-dessus, le code QR, ou configurez votre passerelle <strong>BYOK</strong> dans <strong>Paramètres</strong>.</p>
+        <p class="small muted">L’envoi automatique par nos serveurs est désactivé pour protéger la confidentialité : utilisez les boutons <strong>Copier / Ouvrir mon courriel</strong> ci-dessus, le code QR, ou reliez votre propre service SMS dans <strong>Paramètres → Accueil &amp; Partage</strong>.</p>
       </div>
       <p id="direct-link-status" class="status small" role="status" aria-live="polite"></p>
     </section>
@@ -3507,7 +3507,7 @@
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261224-byok3"></script>
-  <script type="module" src="/site-lang.js?v=20261224-byok3"></script>
+  <script type="module" src="/tableau.js?v=20261224-ux4"></script>
+  <script type="module" src="/site-lang.js?v=20261224-ux4"></script>
 </body>
 </html>
