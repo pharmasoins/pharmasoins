@@ -218,7 +218,7 @@ test('5. invokeClinicalAi routes complex/light tasks, scrubs headers, retries tr
   assert.equal(retryCount, 2);
   assert.deepEqual(retried.data, { recovered: true });
 
-  // Optional Canadian ZDR failover triggers ONLY when all 3 FALLBACK_* vars are set.
+  // Third-party cloud failover is permanently removed: FALLBACK_* env vars are ignored.
   const fbUrls = [];
   const fbRes = await invokeClinicalAi({
     env: cqlEnv({
@@ -230,15 +230,16 @@ test('5. invokeClinicalAi routes complex/light tasks, scrubs headers, retries tr
     messages: [{ role: 'system', content: 'Static.' }, { role: 'user', content: '{}' }],
     fetchImpl: async (url) => {
       fbUrls.push(String(url));
-      if (fbUrls.length === 1) return new Response('sensitive error detail must not leak', { status: 503 });
-      return cqlJson('{"fromFallback":true}', { model: 'augure-ca-zdr' });
+      return new Response('sensitive error detail must not leak', { status: 503 });
     },
   });
-  assert.equal(fbUrls.length, 2);
-  assert.equal(fbUrls[1], 'https://fallback.example.ca/v1/chat/completions');
-  assert.equal(fbRes.source, 'fallback');
-  assert.equal(fbRes.aiMeta.fallbackUsed, true);
+  assert.equal(fbUrls.length, 1);
+  assert.equal(fbUrls[0], `${CQL_DEFAULT_BASE_URL}/chat/completions`);
+  assert.equal(fbRes.data, null);
+  assert.equal(fbRes.aiUnavailable?.error, 'AI_CANADA_UNAVAILABLE');
+  assert.equal(fbRes.aiUnavailable?.status, 503);
   assert.equal(JSON.stringify(fbRes).includes('sensitive error detail'), false);
+  assert.equal(JSON.stringify(fbRes).includes('fallback.example.ca'), false);
 
   // Without fallback configured, 429/503 returns AI_CANADA_UNAVAILABLE cleanly.
   const outage = await invokeClinicalAi({

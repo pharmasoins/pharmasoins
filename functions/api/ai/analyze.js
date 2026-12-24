@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: generate zero-PII Décision rapide, Plan rapide,
 // catalog-verified references and transparent AI explainer for the pharmacist dashboard.
-// Inference runs server-side strictly on AWS Bedrock Canada (ca-central-1 Montréal, ZDR mode=none).
+// Inference runs server-side on CQL Canada direct (direct.api.cql.ca/v1, ZDR) via Montréal proxy (ca-montreal-1).
 import { analyzeConsultation } from '../../../clinical/shared/ai-clinical.mjs';
 import {
   aiUnavailableResponse,

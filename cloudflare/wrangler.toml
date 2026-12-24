@@ -41,9 +41,9 @@ BODY_LIMIT_BYTES = "131072"
 INFLIGHT_PER_PHARMACY = "32"
 ACTIVATION_POLICY = "synthetic-only"
 DEMO_NOTICE = ""
-# DEPRECATED FOR AI INFERENCE: Clinical AI proxy (/api/ai/*) has migrated OFF Cloudflare Workers +
-# AWS Bedrock to Oracle VPS ca-montreal-1 (deploy/oracle-vps/, https://api.pharmasoins.ca ->
-# https://direct.api.cql.ca/v1). Do NOT add AWS Bedrock or CQL credentials to this Worker.
+# DEPRECATED FOR AI INFERENCE: Clinical AI proxy (/api/ai/*) runs exclusively on Oracle VPS
+# ca-montreal-1 (deploy/oracle-vps/, https://api.pharmasoins.ca -> https://direct.api.cql.ca/v1).
+# Do NOT add CQL or third-party AI credentials to this Worker.
 
 # Secret to set outside this file:
 #   wrangler secret put OPERATOR_TOKEN

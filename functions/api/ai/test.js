@@ -1,4 +1,4 @@
-// Local preview / fallback route: probe the server-side CQL Canada (direct.api.cql.ca) connection,
+// Local preview route: probe the server-side CQL Canada (direct.api.cql.ca) connection,
 // or report zero-secret managed readiness to non-loopback callers.
 import { testAiConnection, getPublicAiStatus } from '../../../clinical/shared/ai-clinical.mjs';
 import { BYOK_REMOVED, hasLegacyByokInput } from '../../../cloudflare/worker/ai-route-guard.mjs';

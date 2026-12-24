@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: generate adaptive zero-PII follow-up questions
-// for the Clinixio-style patient intake using AWS Bedrock Canada (ca-central-1) or local protocols.
+// for the patient intake using CQL Canada direct (direct.api.cql.ca/v1, ZDR) via Montréal proxy (ca-montreal-1) or local protocols.
 import { generateAdaptiveQuestions } from '../../../clinical/shared/ai-clinical.mjs';
 import {
   aiUnavailableResponse,

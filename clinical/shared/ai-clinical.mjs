@@ -103,7 +103,7 @@ export function getPublicAiStatus(env = null) {
   return {
     ...status,
     managedVisionEnabled: env?.ALLOW_MANAGED_VISION === 'true',
-    privacySummaryFr: `${regionPart}, sans outil web externe ni repli infonuagique tiers (protocoles locaux hors ligne disponibles). Chaque appel est sans état et n’entraîne aucun entraînement sur vos données. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.`,
+    privacySummaryFr: `${regionPart}, ZDR (zéro rétention), aucun outil web externe ni entraînement sur vos données (protocoles locaux utilisables hors ligne). Chaque appel est sans état. Double minimisation locale avant l’envoi : bande d’âge de 5 ans (jamais l’âge exact ni la date de naissance) et pare-feu PII qui retire noms, NAM/RAMQ, téléphone, courriel, adresse et dates. L’analyse de captures d’écran côté serveur est désactivée par défaut.`,
   };
 }
 

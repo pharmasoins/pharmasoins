@@ -122,11 +122,12 @@ const AI_MODE_MANAGED = 'cql';
 const AI_MODE_SELF_HOSTED = 'self-hosted-openai';
 const AI_MODE_DISABLED = 'disabled';
 const AI_MANAGED_MODEL_LABEL = 'Digby-Dart-1 (CQL Canada · ZDR)';
+const AI_DEEP_MODEL_LABEL = 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)';
 const AI_MANAGED_PROVIDER_LABEL = 'Proxy Montréal (ca-montreal-1) → CQL Colombie-Britannique';
 const AI_MANAGED_PROVIDER_LABEL_EN = 'Montreal proxy (ca-montreal-1) → CQL British Columbia';
 const AI_SELF_HOSTED_LABEL = 'Serveur local auto-hébergé';
 const AI_SELF_HOSTED_LABEL_EN = 'Self-hosted local server';
-const AI_CANADA_UNAVAILABLE_MESSAGE = 'IA clinique canadienne temporairement indisponible (CQL Canada direct — aucun basculement hors Canada). Réessayez dans un instant.';
+const AI_CANADA_UNAVAILABLE_MESSAGE = 'IA clinique canadienne temporairement indisponible (CQL Canada direct · ZDR). Les protocoles cliniques locaux demeurent utilisables hors ligne.';
 const AI_ENDPOINT_BADGE_LABELS = {
   local: 'Localhost',
   lan: 'Réseau local',
@@ -540,7 +541,7 @@ function takeAiFailureMessage(fallback) {
 
 function aiCanadaFailureMessage(status, payload) {
   const code = String(payload?.error ?? payload?.code ?? '');
-  const canadaDown = /(?:cql|bedrock|ai_canada|budget)/i.test(code) && /unavailable|indisponible|exceeded/i.test(code);
+  const canadaDown = /(?:cql|ai_canada|budget)/i.test(code) && /unavailable|indisponible|exceeded/i.test(code);
   if (status === 429 || status === 503 || canadaDown || payload?.error === 'AI_CANADA_UNAVAILABLE') {
     return AI_CANADA_UNAVAILABLE_MESSAGE;
   }
@@ -714,8 +715,21 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
     }
     if (primaryDetailsEl) {
       primaryDetailsEl.textContent = en
-        ? 'Montreal proxy (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (British Columbia) · ZDR, zero payload logging, no external web tools, zero training.'
-        : 'Proxy Montréal (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (Colombie-Britannique) · ZDR, aucune journalisation des contenus, aucun outil web externe, aucun entraînement.';
+        ? 'Questions, drafting, and routine or complex clinical analysis · Montreal proxy (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (British Columbia).'
+        : 'Questions, rédaction et analyse clinique courante ou complexe · Proxy Montréal (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (Colombie-Britannique).';
+    }
+    const deepModelEl = $('ai-deep-model');
+    if (deepModelEl) {
+      const deepDisplay = statusData?.deepModel
+        ? `${statusData.deepModel} (CQL Canada · ZDR)`
+        : AI_DEEP_MODEL_LABEL;
+      renderAiEngineSummary(deepModelEl, deepDisplay, '');
+    }
+    const deepDetailsEl = $('ai-deep-details');
+    if (deepDetailsEl) {
+      deepDetailsEl.textContent = en
+        ? 'Activated only when “Deep” reasoning effort is selected · ZDR, zero payload logging, no external web tools.'
+        : 'Activé uniquement lorsque l’effort « Approfondi » est sélectionné · ZDR, zéro journalisation des contenus, aucun outil web externe.';
     }
 
     if (privacyEl) {
@@ -729,7 +743,7 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
   if (poolEl) {
     poolEl.textContent = isDisabled
       ? (en ? 'Zero external AI egress · Local clinical protocols available offline.' : 'Aucune sortie IA externe · Protocoles cliniques locaux disponibles hors ligne.')
-      : (en ? 'No third-party cloud fallback · Local clinical protocols available offline.' : 'Aucun repli infonuagique tiers · Protocoles cliniques locaux disponibles hors ligne.');
+      : (en ? 'Zero data retention (ZDR) · No training · Local clinical protocols available offline.' : 'Zéro rétention (ZDR) · Aucun entraînement · Protocoles cliniques locaux disponibles hors ligne.');
   }
   updateSelfHostedEndpointUi();
 }
@@ -1029,6 +1043,18 @@ const dayKey = (date) => {
   }).formatToParts(date).map((p) => [p.type, p.value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
 };
+const SCHEDULE_VIEW_STORAGE_KEY = 'pharmasoins:schedule-view-v1';
+const SCHEDULE_VIEW_MODES = ['month', 'week', 'day', 'list'];
+function readPersistedScheduleView() {
+  try {
+    const raw = String(globalThis.localStorage?.getItem(SCHEDULE_VIEW_STORAGE_KEY) ?? '').trim();
+    return SCHEDULE_VIEW_MODES.includes(raw) ? raw : 'list';
+  } catch {
+    return 'list';
+  }
+}
+let scheduleViewMode = readPersistedScheduleView();
+let schedulePrintCleanupTimer = null;
 let selectedDay = dayKey(new Date());
 let selectedEndDay = '';
 let rangePickerCursor = new Date();
@@ -1208,6 +1234,7 @@ function panel(name, { sync = true } = {}) {
     }
   }
   if (name === 'schedule') {
+    syncScheduleViewUi();
     populateSlotSelect('quick-time', $('quick-date')?.value || selectedDay, selectedSlotStartsAt);
   }
   if (name === 'settings') {
@@ -2419,6 +2446,577 @@ function clearOverdueFilterOnDateNav() {
   }
 }
 
+function addIsoMonths(isoDay, delta) {
+  const base = validIsoDate(isoDay) ? isoDay : dayKey(new Date());
+  const [y, m, d] = base.split('-').map(Number);
+  const target = new Date(y, (m - 1) + delta, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  const clamped = Math.min(d || 1, lastDay);
+  return `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(clamped)}`;
+}
+
+function weekStartMonday(isoDay) {
+  const base = validIsoDate(isoDay) ? isoDay : dayKey(new Date());
+  const [y, m, d] = base.split('-').map(Number);
+  const dt = new Date(y, m - 1, d, 12, 0, 0);
+  const offset = (dt.getDay() + 6) % 7;
+  return addIsoDays(base, -offset);
+}
+
+function monthGridInfo(year, month) {
+  const leading = (new Date(year, month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const totalCells = Math.ceil((leading + daysInMonth) / 7) * 7;
+  const firstOfMonth = `${year}-${pad(month + 1)}-01`;
+  const cells = [];
+  for (let i = 0; i < totalCells; i += 1) {
+    const dayIso = addIsoDays(firstOfMonth, i - leading);
+    const inMonth = dayIso.startsWith(`${year}-${pad(month + 1)}-`);
+    cells.push({ dayIso, dayNum: Number(dayIso.slice(8, 10)), inMonth });
+  }
+  return { startIso: cells[0].dayIso, endIso: cells[cells.length - 1].dayIso, cells };
+}
+
+function formatMonthHeading(year, month, en) {
+  try {
+    const raw = new Intl.DateTimeFormat(en ? 'en-CA' : 'fr-CA', { month: 'long', year: 'numeric' }).format(new Date(year, month, 15));
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  } catch {
+    return `${year}-${pad(month + 1)}`;
+  }
+}
+
+function formatWeekHeading(startIso, endIso, en) {
+  try {
+    const loc = en ? 'en-CA' : 'fr-CA';
+    const dStart = new Date(`${startIso}T12:00:00`);
+    const dEnd = new Date(`${endIso}T12:00:00`);
+    const shortFmt = new Intl.DateTimeFormat(loc, { timeZone: TORONTO, month: 'short', day: 'numeric' });
+    const endFmt = new Intl.DateTimeFormat(loc, { timeZone: TORONTO, month: 'short', day: 'numeric', year: 'numeric' });
+    return `${shortFmt.format(dStart)} – ${endFmt.format(dEnd)}`;
+  } catch {
+    return `${startIso} – ${endIso}`;
+  }
+}
+
+function setQuickDrawerOpen(open) {
+  const panelEl = $('schedule-panel');
+  const toggleBtn = $('schedule-quick-toggle');
+  const closeBtn = $('quick-panel-close');
+  const shouldOpen = Boolean(open) && scheduleViewMode !== 'list';
+  panelEl?.classList?.toggle?.('is-quick-open', shouldOpen);
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(shouldOpen));
+  if (closeBtn) closeBtn.hidden = scheduleViewMode === 'list';
+}
+
+function syncScheduleViewUi() {
+  const panelEl = $('schedule-panel');
+  if (panelEl) panelEl.dataset.scheduleView = scheduleViewMode;
+  for (const mode of SCHEDULE_VIEW_MODES) {
+    $(`schedule-view-${mode}`)?.setAttribute('aria-pressed', String(scheduleViewMode === mode));
+  }
+  const isList = scheduleViewMode === 'list';
+  if ($('schedule-list')) $('schedule-list').hidden = !isList;
+  if ($('schedule-calendar-view')) $('schedule-calendar-view').hidden = isList;
+  if ($('schedule-quick-toggle')) {
+    $('schedule-quick-toggle').hidden = isList;
+    if (isList) $('schedule-quick-toggle').setAttribute('aria-expanded', 'false');
+  }
+  if ($('quick-panel-close')) $('quick-panel-close').hidden = isList;
+  if (isList) panelEl?.classList?.remove?.('is-quick-open');
+  const en = isDashEn();
+  const prevBtn = $('date-prev');
+  const nextBtn = $('date-next');
+  if (scheduleViewMode === 'month') {
+    if (prevBtn) prevBtn.setAttribute('aria-label', en ? 'Previous month' : 'Mois précédent');
+    if (nextBtn) nextBtn.setAttribute('aria-label', en ? 'Next month' : 'Mois suivant');
+  } else if (scheduleViewMode === 'week') {
+    if (prevBtn) prevBtn.setAttribute('aria-label', en ? 'Previous week' : 'Semaine précédente');
+    if (nextBtn) nextBtn.setAttribute('aria-label', en ? 'Next week' : 'Semaine suivante');
+  }
+}
+
+function setScheduleViewMode(mode, { persist = true } = {}) {
+  const next = SCHEDULE_VIEW_MODES.includes(mode) ? mode : 'list';
+  scheduleViewMode = next;
+  if (persist) {
+    try { globalThis.localStorage?.setItem(SCHEDULE_VIEW_STORAGE_KEY, next); } catch { /* storage blocked */ }
+  }
+  if (next === 'month' && validIsoDate(selectedDay)) {
+    const [y, m] = selectedDay.split('-').map(Number);
+    if (y && m) monthCursor = new Date(y, m - 1, 1);
+  }
+  setQuickDrawerOpen(false);
+  syncScheduleViewUi();
+  renderSchedule();
+}
+
+function openQuickScheduleFor(dayIso, hour = null) {
+  const safeDay = validIsoDate(dayIso) ? dayIso : selectedDay;
+  if ($('quick-date')) $('quick-date').value = safeDay;
+  populateSlotSelect('quick-time', safeDay, 0);
+  if (hour !== null && $('quick-time')) {
+    const hh = pad(hour);
+    const match = Array.from($('quick-time').options ?? []).find((opt) => String(opt.textContent ?? '').trim().startsWith(`${hh}:`));
+    if (match) $('quick-time').value = match.value;
+  }
+  if (scheduleViewMode !== 'list') {
+    setQuickDrawerOpen(true);
+  }
+  ($('quick-patient-name') ?? $('quick-ramq') ?? $('quick-rx'))?.focus?.();
+}
+
+function deriveInitialsFromName(name) {
+  return String(name ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 3).map((p) => p[0]).join('').toUpperCase();
+}
+
+function populateScheduleProfessionalFilter() {
+  const sel = $('filter-professional');
+  if (!sel) return;
+  const en = isDashEn();
+  const prevVal = sel.value || 'all';
+  const entries = new Map();
+  const members = activeVault?.listStaffMembers?.() ?? [];
+  for (const m of members) {
+    if (m?.active === false) continue;
+    const init = String(m.initials || deriveInitialsFromName(m.name)).trim().toUpperCase();
+    if (!init) continue;
+    const label = m.name ? `${m.name} (${init})` : init;
+    entries.set(init, label);
+  }
+  for (const fu of allFollowUps) {
+    const init = String(fu?.initials ?? '').trim().toUpperCase();
+    if (init && !entries.has(init)) entries.set(init, init);
+  }
+  for (const item of allCases) {
+    for (const rawInit of [item?.clinical?.techInitials, item?.clinical?.evalInitials]) {
+      const init = String(rawInit ?? '').trim().toUpperCase();
+      if (init && !entries.has(init)) entries.set(init, init);
+    }
+  }
+  const opts = [];
+  const allOpt = document.createElement('option');
+  allOpt.value = 'all';
+  allOpt.textContent = en ? 'All' : 'Tous';
+  opts.push(allOpt);
+  for (const [val, label] of [...entries.entries()].sort((a, b) => a[1].localeCompare(b[1], en ? 'en-CA' : 'fr-CA'))) {
+    const opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = label;
+    opts.push(opt);
+  }
+  sel.replaceChildren(...opts);
+  if (prevVal === 'all' || entries.has(prevVal)) sel.value = prevVal;
+  else sel.value = 'all';
+}
+
+function entryMatchesProfessional(entry, profFilter) {
+  if (!profFilter || profFilter === 'all') return true;
+  const target = profFilter.toUpperCase();
+  if (entry.kind === 'followup') {
+    return String(entry.item?.initials ?? '').trim().toUpperCase() === target;
+  }
+  const c = entry.item;
+  const techInit = String(c?.clinical?.techInitials ?? '').trim().toUpperCase();
+  const evalInit = String(c?.clinical?.evalInitials ?? '').trim().toUpperCase();
+  return techInit === target || evalInit === target;
+}
+
+function entryMatchesCategory(entry, catFilter) {
+  if (!catFilter || catFilter === 'all') return true;
+  if (entry.kind === 'followup') {
+    const act = String(entry.item?.actType ?? 'suivi-clinique').toLowerCase();
+    const cat = followUpCategory(entry.item);
+    return act === catFilter || cat === catFilter;
+  }
+  return caseCategory(entry.item) === catFilter;
+}
+
+function entryDisplayName(entry, en) {
+  if (entry.kind === 'followup') {
+    const fu = entry.item;
+    const fullName = `${fu.patientFirstName ?? ''} ${fu.patientLastName ?? ''}`.trim();
+    return fullName || fu.patientRamq || (fu.rxNumber ? `Rx ${fu.rxNumber}` : (fu.rxRef ? `${en ? 'Ref.' : 'Réf.'} ${fu.rxRef}` : (en ? 'Clinical follow-up' : 'Suivi clinique')));
+  }
+  return entry.item.patientName || statusLabel(entry.item);
+}
+
+function entryDayIso(entry) {
+  return entry.kind === 'followup' ? followUpDayKey(entry.item) : caseDayKey(entry.item);
+}
+
+function entryTimeText(entry) {
+  if (entry.kind === 'followup') {
+    return Number.isFinite(entry.item.appointmentAt) ? timeLabel(new Date(entry.item.appointmentAt)) : '';
+  }
+  const appt = appointmentDate(entry.item);
+  return appt ? timeLabel(appt) : timeLabel(caseDate(entry.item));
+}
+
+function entryInitials(entry) {
+  if (entry.kind === 'followup') return String(entry.item?.initials ?? '').trim().toUpperCase();
+  return String(entry.item?.clinical?.evalInitials || entry.item?.clinical?.techInitials || '').trim().toUpperCase();
+}
+
+function entryHourSlot(entry) {
+  const ts = entry.kind === 'followup'
+    ? (Number.isFinite(entry.item.appointmentAt) ? entry.item.appointmentAt : NaN)
+    : (appointmentDate(entry.item)?.getTime() ?? caseDate(entry.item).getTime());
+  if (!Number.isFinite(ts)) return null;
+  try {
+    const hh = new Intl.DateTimeFormat('en-CA', { timeZone: TORONTO, hour: '2-digit', hour12: false }).format(new Date(ts));
+    const num = Number(hh);
+    return Number.isFinite(num) ? (num === 24 ? 0 : num) : null;
+  } catch {
+    return new Date(ts).getHours();
+  }
+}
+
+function openScheduleEntry(entry) {
+  if (entry.kind === 'followup') {
+    openFollowUpActionDialog(entry.item);
+  } else {
+    panel('cases');
+    void openCase(entry.item.id);
+  }
+}
+
+function createCalendarEventButton(entry, { todayKey, en, detailed = false } = {}) {
+  const isFu = entry.kind === 'followup';
+  const lane = priorityLaneFor(entry.item, entry.kind);
+  const overdue = isFu ? isFollowUpOverdue(entry.item, todayKey) : isCaseOverdue(entry.item, todayKey);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = detailed ? 'cal-event-card' : 'cal-event-pill';
+  btn.dataset.priorityLane = lane;
+  if (overdue) btn.dataset.overdue = 'true';
+  const tText = entryTimeText(entry);
+  const nameText = entryDisplayName(entry, en);
+  const initText = entryInitials(entry);
+
+  const head = document.createElement('span');
+  head.className = detailed ? 'cal-event-card-head' : 'cal-event-pill-line';
+  const timeSpan = document.createElement('span');
+  timeSpan.className = 'cal-event-time';
+  timeSpan.textContent = tText || (en ? 'Follow-up' : 'Suivi');
+  const titleSpan = document.createElement('span');
+  titleSpan.className = 'cal-event-name';
+  titleSpan.textContent = nameText;
+  head.append(timeSpan, titleSpan);
+  if (initText && !detailed) {
+    const initBadge = document.createElement('span');
+    initBadge.className = 'cal-event-init';
+    initBadge.textContent = initText;
+    head.append(initBadge);
+  }
+  btn.append(head);
+
+  if (detailed) {
+    const metaParts = [
+      isFu ? actLabelText(entry.item.actType) : approachLabel(entry.item.approach),
+      isFu ? (entry.item.status === 'completed' ? (en ? 'Completed' : 'Complété') : (en ? 'Follow-up' : 'Suivi')) : statusLabel(entry.item),
+      initText || null,
+    ].filter(Boolean);
+    const meta = document.createElement('span');
+    meta.className = 'cal-event-card-meta';
+    meta.textContent = metaParts.join(' · ');
+    btn.append(meta);
+    const note = isFu ? entry.item.note : entry.item.reason;
+    if (note) {
+      const noteEl = document.createElement('span');
+      noteEl.className = 'cal-event-card-note';
+      noteEl.textContent = String(note).slice(0, 80);
+      btn.append(noteEl);
+    }
+  }
+  if (overdue) {
+    btn.title = `${en ? 'Overdue · ' : 'En retard · '}${tText ? `${tText} · ` : ''}${nameText}`;
+  } else {
+    btn.title = `${tText ? `${tText} · ` : ''}${nameText}`;
+  }
+  btn.addEventListener('click', () => openScheduleEntry(entry));
+  return btn;
+}
+
+function renderMonthCalendarView(host, combined, { year, month, todayKey, en }) {
+  const { cells } = monthGridInfo(year, month);
+  const byDay = new Map();
+  for (const entry of combined) {
+    const key = entryDayIso(entry);
+    if (!key) continue;
+    if (!byDay.has(key)) byDay.set(key, []);
+    byDay.get(key).push(entry);
+  }
+  const weekdays = document.createElement('div');
+  weekdays.className = 'cal-month-weekdays';
+  weekdays.setAttribute('aria-hidden', 'true');
+  for (const wd of (en ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'])) {
+    weekdays.append(el('span', '', wd));
+  }
+  const grid = document.createElement('div');
+  grid.className = 'cal-month-grid';
+  grid.setAttribute('role', 'grid');
+  const MAX_VISIBLE = 4;
+  for (const cell of cells) {
+    const cellItems = byDay.get(cell.dayIso) ?? [];
+    const box = document.createElement('div');
+    box.className = 'cal-month-cell'
+      + (cell.inMonth ? '' : ' is-outside-month')
+      + (cell.dayIso === todayKey ? ' is-today' : '')
+      + (cell.dayIso === selectedDay ? ' is-selected' : '');
+    box.dataset.day = cell.dayIso;
+
+    const head = document.createElement('div');
+    head.className = 'cal-cell-head';
+    const dayBtn = document.createElement('button');
+    dayBtn.type = 'button';
+    dayBtn.className = 'cal-day-num-btn';
+    dayBtn.textContent = String(cell.dayNum);
+    dayBtn.setAttribute('aria-label', `${cell.dayIso}, ${cellItems.length} ${en ? 'items' : 'éléments'}`);
+    dayBtn.addEventListener('click', () => {
+      selectedDay = cell.dayIso;
+      if ($('staff-date')) $('staff-date').value = cell.dayIso;
+      setScheduleViewMode('day');
+    });
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'cal-cell-add-btn';
+    addBtn.textContent = '+';
+    addBtn.title = en ? `Add follow-up on ${cell.dayIso}` : `Planifier un suivi le ${cell.dayIso}`;
+    addBtn.setAttribute('aria-label', addBtn.title);
+    addBtn.addEventListener('click', () => openQuickScheduleFor(cell.dayIso));
+    head.append(dayBtn, addBtn);
+    box.append(head);
+
+    const eventsWrap = document.createElement('div');
+    eventsWrap.className = 'cal-cell-events';
+    for (const entry of cellItems.slice(0, MAX_VISIBLE)) {
+      eventsWrap.append(createCalendarEventButton(entry, { todayKey, en }));
+    }
+    if (cellItems.length > MAX_VISIBLE) {
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'cal-more-btn';
+      moreBtn.textContent = en ? `+${cellItems.length - MAX_VISIBLE} more` : `+${cellItems.length - MAX_VISIBLE} de plus`;
+      moreBtn.addEventListener('click', () => {
+        selectedDay = cell.dayIso;
+        if ($('staff-date')) $('staff-date').value = cell.dayIso;
+        setScheduleViewMode('day');
+      });
+      eventsWrap.append(moreBtn);
+    }
+    box.append(eventsWrap);
+    grid.append(box);
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'cal-month-frame';
+  wrap.append(weekdays, grid);
+  host.replaceChildren(wrap);
+}
+
+function renderWeekCalendarView(host, combined, { weekStartIso, todayKey, en }) {
+  const byDay = new Map();
+  for (const entry of combined) {
+    const key = entryDayIso(entry);
+    if (!key) continue;
+    if (!byDay.has(key)) byDay.set(key, []);
+    byDay.get(key).push(entry);
+  }
+  const grid = document.createElement('div');
+  grid.className = 'cal-week-grid';
+  const loc = en ? 'en-CA' : 'fr-CA';
+  for (let i = 0; i < 7; i += 1) {
+    const dayIso = addIsoDays(weekStartIso, i);
+    const cellItems = byDay.get(dayIso) ?? [];
+    const col = document.createElement('div');
+    col.className = 'cal-week-col'
+      + (dayIso === todayKey ? ' is-today' : '')
+      + (dayIso === selectedDay ? ' is-selected' : '');
+    col.dataset.day = dayIso;
+
+    const head = document.createElement('div');
+    head.className = 'cal-week-head';
+    const dayBtn = document.createElement('button');
+    dayBtn.type = 'button';
+    dayBtn.className = 'cal-week-day-btn';
+    let label = dayIso.slice(5);
+    try {
+      label = new Intl.DateTimeFormat(loc, { timeZone: TORONTO, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${dayIso}T12:00:00`));
+    } catch { /* fallback */ }
+    const labelSpan = el('span', 'cal-week-day-label', label);
+    const countSpan = el('span', 'cal-week-day-count', String(cellItems.length));
+    dayBtn.append(labelSpan, countSpan);
+    dayBtn.addEventListener('click', () => {
+      selectedDay = dayIso;
+      if ($('staff-date')) $('staff-date').value = dayIso;
+      setScheduleViewMode('day');
+    });
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'cal-cell-add-btn';
+    addBtn.textContent = '+';
+    addBtn.title = en ? `Add follow-up on ${dayIso}` : `Planifier un suivi le ${dayIso}`;
+    addBtn.setAttribute('aria-label', addBtn.title);
+    addBtn.addEventListener('click', () => openQuickScheduleFor(dayIso));
+    head.append(dayBtn, addBtn);
+    col.append(head);
+
+    const body = document.createElement('div');
+    body.className = 'cal-week-events';
+    if (!cellItems.length) {
+      body.append(el('p', 'cal-week-empty muted small', '—'));
+    } else {
+      for (const entry of cellItems) {
+        body.append(createCalendarEventButton(entry, { todayKey, en, detailed: true }));
+      }
+    }
+    col.append(body);
+    grid.append(col);
+  }
+  host.replaceChildren(grid);
+}
+
+function renderDayCalendarView(host, combined, { dayIso, todayKey, en }) {
+  const untimed = [];
+  const byHour = new Map();
+  for (const entry of combined) {
+    const h = entryHourSlot(entry);
+    if (h === null) {
+      untimed.push(entry);
+      continue;
+    }
+    if (!byHour.has(h)) byHour.set(h, []);
+    byHour.get(h).push(entry);
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'cal-day-agenda';
+
+  if (untimed.length) {
+    const strip = document.createElement('div');
+    strip.className = 'cal-day-untimed';
+    strip.append(el('h3', 'cal-day-untimed-title', en ? 'Due today (no set time)' : 'À faire aujourd’hui (sans heure précise)'));
+    const items = document.createElement('div');
+    items.className = 'cal-day-untimed-grid';
+    for (const entry of untimed) {
+      items.append(createCalendarEventButton(entry, { todayKey, en, detailed: true }));
+    }
+    strip.append(items);
+    wrap.append(strip);
+  }
+
+  let startHour = 8;
+  let endHour = 20;
+  try {
+    const cfg = openingHours?.days?.[weekdayKeyForDate(dayIso)];
+    if (cfg?.open && /^\d{2}:\d{2}$/.test(cfg.start) && /^\d{2}:\d{2}$/.test(cfg.end)) {
+      const sh = Number(cfg.start.slice(0, 2));
+      const eh = Number(cfg.end.slice(0, 2)) + (Number(cfg.end.slice(3, 5)) > 0 ? 1 : 0);
+      if (sh < eh) {
+        startHour = Math.max(6, sh);
+        endHour = Math.min(23, eh);
+      }
+    }
+  } catch { /* fallback 08-20 */ }
+  for (const h of byHour.keys()) {
+    if (h < startHour) startHour = h;
+    if (h >= endHour) endHour = Math.min(24, h + 1);
+  }
+
+  const timeline = document.createElement('div');
+  timeline.className = 'cal-day-timeline';
+  for (let h = startHour; h < endHour; h += 1) {
+    const slotItems = byHour.get(h) ?? [];
+    const row = document.createElement('div');
+    row.className = `cal-day-row${slotItems.length ? ' has-events' : ''}`;
+    const label = el('span', 'cal-day-hour', `${pad(h)}:00`);
+    const slotBody = document.createElement('div');
+    slotBody.className = 'cal-day-slot-body';
+    for (const entry of slotItems) {
+      slotBody.append(createCalendarEventButton(entry, { todayKey, en, detailed: true }));
+    }
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'cal-day-add-slot';
+    addBtn.textContent = en ? '+ Schedule' : '+ Planifier';
+    addBtn.addEventListener('click', () => openQuickScheduleFor(dayIso, h));
+    slotBody.append(addBtn);
+    row.append(label, slotBody);
+    timeline.append(row);
+  }
+  wrap.append(timeline);
+  host.replaceChildren(wrap);
+}
+
+let lastSchedulePrintPayload = { title: '', entries: [] };
+
+function printScheduleSheet() {
+  const host = $('schedule-print-sheet');
+  if (!host) return;
+  const en = isDashEn();
+  const titleText = $('schedule-date-title')?.textContent || selectedDay;
+  const pharmacyName = activeVault?.pharmacy?.name || 'Pharmacie';
+  const page = el('article', 'schedule-print-page');
+  const header = el('header', 'schedule-print-head');
+  header.append(
+    el('strong', 'schedule-print-brand', `${pharmacyName} — ${en ? 'Schedule' : 'Horaire'}`),
+    el('span', 'schedule-print-period', titleText),
+  );
+  page.append(header);
+  const table = document.createElement('table');
+  table.className = 'schedule-print-table';
+  const thead = document.createElement('thead');
+  const hrow = document.createElement('tr');
+  for (const col of (en ? ['Date / Time', 'Patient', 'Type', 'Staff', 'Note'] : ['Date / Heure', 'Patient', 'Type', 'Initiales', 'Note'])) {
+    hrow.append(el('th', '', col));
+  }
+  thead.append(hrow);
+  table.append(thead);
+  const tbody = document.createElement('tbody');
+  const rows = lastSchedulePrintPayload.entries ?? [];
+  if (!rows.length) {
+    const tr = document.createElement('tr');
+    const td = el('td', '', en ? 'No scheduled items for this view.' : 'Aucun élément planifié pour cette vue.');
+    td.colSpan = 5;
+    tr.append(td);
+    tbody.append(tr);
+  } else {
+    for (const entry of rows) {
+      const tr = document.createElement('tr');
+      const d = entryDayIso(entry);
+      const t = entryTimeText(entry);
+      const when = [d, t].filter(Boolean).join(' · ') || '—';
+      const typeText = entry.kind === 'followup' ? actLabelText(entry.item.actType) : approachLabel(entry.item.approach);
+      const noteText = entry.kind === 'followup' ? (entry.item.note || '') : (entry.item.reason || '');
+      for (const cellVal of [when, entryDisplayName(entry, en), typeText, entryInitials(entry) || '—', noteText]) {
+        tr.append(el('td', '', cellVal));
+      }
+      tbody.append(tr);
+    }
+  }
+  table.append(tbody);
+  page.append(table);
+  host.replaceChildren(page);
+  host.hidden = false;
+  host.setAttribute('aria-hidden', 'false');
+  document.body?.classList?.add('print-schedule-sheet');
+  if (schedulePrintCleanupTimer) {
+    clearTimeout(schedulePrintCleanupTimer);
+    schedulePrintCleanupTimer = null;
+  }
+  const onAfterPrint = () => {
+    globalThis.removeEventListener?.('afterprint', onAfterPrint);
+    document.body?.classList?.remove('print-schedule-sheet');
+    if (host) {
+      host.hidden = true;
+      host.setAttribute('aria-hidden', 'true');
+      host.replaceChildren();
+    }
+  };
+  globalThis.addEventListener?.('afterprint', onAfterPrint);
+  schedulePrintCleanupTimer = globalThis.setTimeout?.(onAfterPrint, 1200) ?? null;
+  globalThis.print?.();
+}
+
 function renderSchedule() {
   const list = $('schedule-list');
   if (!list) return;
@@ -2432,11 +3030,41 @@ function renderSchedule() {
   const urgencyFilter = $('filter-urgency')?.value ?? 'all';
   const allDates = Boolean($('filter-all-dates')?.checked);
   const showMultiDay = allDates || range.isRange;
-  text('schedule-date-title', allDates
-    ? (en ? 'All dates' : 'Toutes les dates')
-    : range.isRange
-      ? formatRangeHeading(range.start, range.end, en)
-      : dateLabel(date));
+
+  populateScheduleProfessionalFilter();
+  const profFilter = $('filter-professional')?.value ?? 'all';
+  const categoryFilter = $('filter-category')?.value ?? 'all';
+  syncScheduleViewUi();
+
+  const weekStartIso = weekStartMonday(selectedDay);
+  const weekEndIso = addIsoDays(weekStartIso, 6);
+  const calYear = monthCursor.getFullYear();
+  const calMonth = monthCursor.getMonth();
+  const monthBounds = monthGridInfo(calYear, calMonth);
+
+  const inActiveDateScope = (dayIso) => {
+    if (!dayIso) return false;
+    if (scheduleViewMode === 'month') return dayIso >= monthBounds.startIso && dayIso <= monthBounds.endIso;
+    if (scheduleViewMode === 'week') return dayIso >= weekStartIso && dayIso <= weekEndIso;
+    if (scheduleViewMode === 'day') return dayIso === selectedDay;
+    return allDates || isDayInScheduleRange(dayIso);
+  };
+
+  let headingText = '';
+  if (scheduleViewMode === 'month') {
+    headingText = formatMonthHeading(calYear, calMonth, en);
+  } else if (scheduleViewMode === 'week') {
+    headingText = formatWeekHeading(weekStartIso, weekEndIso, en);
+  } else if (scheduleViewMode === 'day') {
+    headingText = dateLabel(date);
+  } else {
+    headingText = allDates
+      ? (en ? 'All dates' : 'Toutes les dates')
+      : range.isRange
+        ? formatRangeHeading(range.start, range.end, en)
+        : dateLabel(date);
+  }
+  text('schedule-date-title', headingText);
   syncRangeToolbarUi();
   const sortMode = $('filter-sort')?.value === 'urgency' ? 'urgency' : 'time';
 
@@ -2445,7 +3073,7 @@ function renderSchedule() {
   const caseItems = (urgencyFilter === 'followup' || urgencyFilter === 'missing-ramq') ? [] : allCases.filter((item) => {
     if (urgencyFilter === 'overdue') {
       if (!isCaseOverdue(item, todayKey)) return false;
-    } else if (!allDates && !isDayInScheduleRange(caseDayKey(item))) {
+    } else if (!inActiveDateScope(caseDayKey(item))) {
       return false;
     }
     if (statusFilter === 'pending') {
@@ -2467,7 +3095,7 @@ function renderSchedule() {
     : allFollowUps.filter((fu) => {
       if (fu.status === 'cancelled') return false;
       const fuDay = followUpDayKey(fu);
-      if (!allDates && urgencyFilter !== 'overdue' && urgencyFilter !== 'missing-ramq' && !isDayInScheduleRange(fuDay)) return false;
+      if (urgencyFilter !== 'overdue' && urgencyFilter !== 'missing-ramq' && !inActiveDateScope(fuDay)) return false;
       if ((statusFilter === 'pending' || statusFilter === 'received') && fu.status !== 'pending') return false;
       if (statusFilter === 'done' && fu.status !== 'completed') return false;
       if (urgencyFilter === 'overdue' && !isFollowUpOverdue(fu, todayKey)) return false;
@@ -2488,13 +3116,17 @@ function renderSchedule() {
   const rankOf = (entry) => (entry.kind === 'followup'
     ? urgencyRank(entry.item.urgency)
     : (entry.item.status === 'done' ? 3 : urgencyRank(entry.item.urgency)));
-  const combined = [...filteredCases, ...fuItems].sort((a, b) => {
-    if (sortMode === 'urgency') {
-      const byUrgency = rankOf(a) - rankOf(b);
-      if (byUrgency !== 0) return byUrgency;
-    }
-    return a.sortAt - b.sortAt;
-  });
+  const combined = [...filteredCases, ...fuItems]
+    .filter((entry) => entryMatchesProfessional(entry, profFilter) && entryMatchesCategory(entry, categoryFilter))
+    .sort((a, b) => {
+      if (sortMode === 'urgency') {
+        const byUrgency = rankOf(a) - rankOf(b);
+        if (byUrgency !== 0) return byUrgency;
+      }
+      return a.sortAt - b.sortAt;
+    });
+
+  lastSchedulePrintPayload = { title: headingText, entries: combined };
 
   const overdueCount = allFollowUps.filter((fu) => isFollowUpOverdue(fu, todayKey)).length
     + allCases.filter((item) => isCaseOverdue(item, todayKey)).length;
@@ -2583,6 +3215,19 @@ function renderSchedule() {
         },
       }),
     );
+  }
+  const calHost = $('schedule-calendar-view');
+  if (scheduleViewMode !== 'list' && calHost) {
+    list.replaceChildren();
+    if ($('schedule-empty')) $('schedule-empty').hidden = true;
+    if (scheduleViewMode === 'month') {
+      renderMonthCalendarView(calHost, combined, { year: calYear, month: calMonth, todayKey, en });
+    } else if (scheduleViewMode === 'week') {
+      renderWeekCalendarView(calHost, combined, { weekStartIso, todayKey, en });
+    } else {
+      renderDayCalendarView(calHost, combined, { dayIso: selectedDay, todayKey, en });
+    }
+    return;
   }
   list.replaceChildren();
 
@@ -2754,14 +3399,32 @@ function renderHistory() {
     .slice().sort((left, right) => caseDate(right) - caseDate(left));
   for (const item of items) {
     const row = document.createElement('li');
+    row.className = 'history-item';
+    const lane = priorityLaneFor(item);
+    row.dataset.priorityLane = lane;
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'history-card-btn';
+    button.dataset.priorityLane = lane;
     const isCompleted = item.status === 'done';
-    const who = item.patientName ? `${item.patientName} · ` : '';
-    const app = (en ? APPROACH_LABELS_EN[item.approach] : APPROACH_LABELS[item.approach])
-      ? `${approachLabel(item.approach)} · ` : '';
-    const urg = isCompleted ? (en ? 'Completed' : 'Complété') : urgencyLabel(item.urgency);
-    button.textContent = `${compactWhen(caseDate(item))} · ${who}${app}${urg} · ${statusLabel(item)}`;
+
+    const main = el('span', 'history-card-main');
+    const topLine = el('span', 'history-card-top');
+    topLine.append(
+      el('strong', 'history-card-name', item.patientName || (en ? 'Unnamed patient' : 'Patient sans nom')),
+      makeUrgencyPill(item.urgency, isCompleted),
+      makeCategoryPill(item),
+      el('span', 'case-chip case-chip-status', statusLabel(item)),
+    );
+    const metaParts = [
+      (en ? APPROACH_LABELS_EN[item.approach] : APPROACH_LABELS[item.approach]) ? approachLabel(item.approach) : '',
+      item.reason || '',
+    ].filter(Boolean);
+    main.append(topLine);
+    if (metaParts.length) main.append(el('span', 'history-card-sub muted small', metaParts.join(' · ')));
+
+    const when = el('span', 'history-card-when muted small', compactWhen(caseDate(item)));
+    button.append(main, when);
     button.addEventListener('click', () => {
       panel('cases');
       void openCase(item.id);
@@ -6823,8 +7486,7 @@ function renderAiAnalysis(analysis, caseId = selected) {
     } else {
       const mod = aiMeta?.modelDisplay || AI_MANAGED_MODEL_LABEL;
       const prov = aiMeta?.providerLabel || AI_MANAGED_PROVIDER_LABEL;
-      const fb = aiMeta?.fallbackUsed === true ? ' (repli Canada)' : '';
-      sourceBadge.textContent = `${mod} · ${prov}${fb}`;
+      sourceBadge.textContent = `${mod} · ${prov}`;
       sourceBadge.hidden = false;
     }
   }
@@ -6837,8 +7499,7 @@ function renderAiAnalysis(analysis, caseId = selected) {
     } else {
       const mod = aiMeta?.modelDisplay || AI_MANAGED_MODEL_LABEL;
       const prov = aiMeta?.providerLabel || AI_MANAGED_PROVIDER_LABEL;
-      const fb = aiMeta?.fallbackUsed === true ? ' (repli Canada)' : '';
-      $('ai-engine-meta-text').textContent = `${mod} · ${prov}${fb}`;
+      $('ai-engine-meta-text').textContent = `${mod} · ${prov}`;
     }
     $('ai-engine-meta').hidden = false;
   }
@@ -11330,12 +11991,46 @@ function bindDashboardOnce() {
     }
   });
 
+  for (const mode of SCHEDULE_VIEW_MODES) {
+    $(`schedule-view-${mode}`)?.addEventListener('click', () => setScheduleViewMode(mode));
+  }
+  $('schedule-quick-toggle')?.addEventListener('click', () => {
+    const isOpen = $('schedule-panel')?.classList?.contains('is-quick-open');
+    setQuickDrawerOpen(!isOpen);
+    if (!isOpen) ($('quick-patient-name') ?? $('quick-ramq') ?? $('quick-rx'))?.focus?.();
+  });
+  $('quick-panel-close')?.addEventListener('click', () => setQuickDrawerOpen(false));
+  $('schedule-print-btn')?.addEventListener('click', () => printScheduleSheet());
+  document.addEventListener?.('keydown', (event) => {
+    if (event.key === 'Escape' && $('schedule-panel')?.classList?.contains('is-quick-open')) {
+      setQuickDrawerOpen(false);
+    }
+  });
+
   $('date-prev')?.addEventListener('click', () => {
+    if (scheduleViewMode === 'month') {
+      const next = addIsoMonths(`${monthCursor.getFullYear()}-${pad(monthCursor.getMonth() + 1)}-01`, -1);
+      applyScheduleRange(next, '');
+      return;
+    }
+    if (scheduleViewMode === 'week') {
+      applyScheduleRange(addIsoDays(selectedDay, -7), '');
+      return;
+    }
     const { start, end, isRange } = activeScheduleRange();
     const step = isRange ? scheduleRangeDayCount() : 1;
     applyScheduleRange(addIsoDays(start, -step), isRange ? addIsoDays(end, -step) : '');
   });
   $('date-next')?.addEventListener('click', () => {
+    if (scheduleViewMode === 'month') {
+      const next = addIsoMonths(`${monthCursor.getFullYear()}-${pad(monthCursor.getMonth() + 1)}-01`, 1);
+      applyScheduleRange(next, '');
+      return;
+    }
+    if (scheduleViewMode === 'week') {
+      applyScheduleRange(addIsoDays(selectedDay, 7), '');
+      return;
+    }
     const { start, end, isRange } = activeScheduleRange();
     const step = isRange ? scheduleRangeDayCount() : 1;
     applyScheduleRange(addIsoDays(start, step), isRange ? addIsoDays(end, step) : '');
@@ -11385,7 +12080,7 @@ function bindDashboardOnce() {
     renderMonth();
   });
 
-  for (const id of ['queue-search', 'filter-status', 'filter-approach', 'filter-urgency', 'filter-all-dates', 'filter-sort']) {
+  for (const id of ['queue-search', 'filter-status', 'filter-approach', 'filter-urgency', 'filter-professional', 'filter-category', 'filter-all-dates', 'filter-sort']) {
     $(id)?.addEventListener(id === 'queue-search' ? 'input' : 'change', renderSchedule);
   }
   $('history-search')?.addEventListener('input', renderHistory);
@@ -12144,9 +12839,13 @@ function bindDashboardOnce() {
     if (!reply?.ok) return text('quick-message', en ? 'Unable to schedule follow-up.' : 'Planification impossible.');
     resetQuickFollowUpForm();
     selectedDay = day;
+    const [sy, sm] = day.split('-').map(Number);
+    if (sy && sm) monthCursor = new Date(sy, sm - 1, 1);
     if ($('staff-date')) $('staff-date').value = day;
+    if (scheduleViewMode !== 'list') setQuickDrawerOpen(false);
     await refreshAll();
     text('quick-message', en ? 'Follow-up(s) scheduled.' : 'Suivi(s) planifié(s).');
+    if (scheduleViewMode !== 'list') result(en ? 'Follow-up scheduled.' : 'Suivi planifié.', true);
   });
 
   const resetSuivisImportUi = () => {

@@ -68,7 +68,7 @@ const aiUnavailableResponse = (result) => {
     ? json(outage.status === 429 ? 429 : 503, {
         ok: false,
         error: 'AI_CANADA_UNAVAILABLE',
-        region: outage.region || 'ca-central-1',
+        region: outage.region || 'ca-bc-direct',
         retryable: outage.retryable !== false,
       })
     : null;

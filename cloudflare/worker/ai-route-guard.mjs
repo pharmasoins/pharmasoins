@@ -39,7 +39,7 @@ export function hasLegacyByokInput(request, body) {
 
 /**
  * Enforce vision payload rate limits, opt-in `ALLOW_MANAGED_VISION`, and explicit
- * patient-identifier crop/mask confirmation before handing image payloads to AWS Bedrock Canada.
+ * patient-identifier crop/mask confirmation before handing image payloads to CQL Canada direct.
  */
 export async function enforceVisionPolicy(request, env, body, byteLength, ip) {
   if (byteLength > VISION_BYTE_THRESHOLD) {

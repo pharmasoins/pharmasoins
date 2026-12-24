@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261224-digby1">
+  <link rel="stylesheet" href="/intake.css?v=20261224-cal1">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -258,7 +258,7 @@
         </div>
       </div>
 
-      <section id="schedule-panel" hidden>
+      <section id="schedule-panel" data-schedule-view="list" hidden>
         <div class="schedule-layout">
           <section class="dashboard-card schedule-main" aria-labelledby="schedule-title">
             <div class="schedule-head-bar">
@@ -275,7 +275,15 @@
                 <button type="button" class="secondary" id="date-today">Aujourd’hui</button>
                 <div id="schedule-range-popover" class="schedule-range-popover" role="dialog" aria-label="Choisir une date ou une plage de dates" hidden></div>
               </div>
+              <div class="schedule-view-switch" id="schedule-view-switch" role="group" aria-label="Mode d’affichage de l’horaire">
+                <button type="button" id="schedule-view-month" class="schedule-view-btn" data-schedule-view-btn="month" aria-pressed="false">Mois</button>
+                <button type="button" id="schedule-view-week" class="schedule-view-btn" data-schedule-view-btn="week" aria-pressed="false">Semaine</button>
+                <button type="button" id="schedule-view-day" class="schedule-view-btn" data-schedule-view-btn="day" aria-pressed="false">Jour</button>
+                <button type="button" id="schedule-view-list" class="schedule-view-btn" data-schedule-view-btn="list" aria-pressed="true">Liste</button>
+              </div>
               <div class="intake-mode-actions">
+                <button type="button" class="primary" id="schedule-quick-toggle" aria-expanded="false" aria-controls="quick-panel" hidden>+ Nouveau suivi</button>
+                <button type="button" class="secondary" id="schedule-print-btn">Imprimer</button>
                 <button type="button" class="primary btn-qr-standout" id="qr-print-open">Code QR / Envoyer lien</button>
                 <button type="button" class="secondary" id="schedule-claim-open">Scanner QR patient</button>
                 <button type="button" class="secondary btn-assisted-standout" id="assisted-open">Mode assisté</button>
@@ -323,6 +331,26 @@
                 </select>
               </div>
               <div class="field">
+                <label for="filter-professional">Professionnel</label>
+                <select id="filter-professional">
+                  <option value="all">Tous</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="filter-category">Catégorie</label>
+                <select id="filter-category">
+                  <option value="all">Toutes</option>
+                  <option value="consultation">Consultation</option>
+                  <option value="suivi-clinique">Suivi clinique</option>
+                  <option value="vaccination">Vaccination</option>
+                  <option value="voyage">Voyage</option>
+                  <option value="cou">COU</option>
+                  <option value="nouveau-dossier">Nouveau dossier</option>
+                  <option value="ajustement">Ajustement</option>
+                  <option value="labo">Laboratoire</option>
+                </select>
+              </div>
+              <div class="field">
                 <label for="filter-sort">Trier par</label>
                 <select id="filter-sort">
                   <option value="time">Heure</option>
@@ -341,6 +369,7 @@
               <div class="schedule-stats-bar" id="day-summary" role="group" aria-label="Statistiques de l’horaire"></div>
             </div>
             <ol class="schedule-list" id="schedule-list"></ol>
+            <div id="schedule-calendar-view" class="schedule-calendar-view" hidden></div>
             <p class="muted" id="schedule-empty" hidden></p>
           </section>
 
@@ -348,7 +377,10 @@
             <section class="dashboard-card" id="quick-panel" aria-labelledby="quick-title">
               <div class="quick-panel-head">
                 <h2 id="quick-title">Nouveau suivi</h2>
-                <button type="button" id="quick-urgent-toggle" class="urgent-toggle-btn" aria-pressed="false">Urgent</button>
+                <div class="quick-panel-head-actions">
+                  <button type="button" id="quick-urgent-toggle" class="urgent-toggle-btn" aria-pressed="false">Urgent</button>
+                  <button type="button" id="quick-panel-close" class="ghost compact-btn quick-drawer-close" aria-label="Fermer Nouveau suivi" hidden>×</button>
+                </div>
               </div>
               <form id="quick-form" novalidate>
                 <input type="hidden" id="quick-urgency" value="non-urgent">
@@ -1514,6 +1546,7 @@
           <header class="settings-header">
             <div class="settings-header-main">
               <h2>Paramètres</h2>
+              <p id="settings-header-sub" class="settings-header-sub muted small">Configuration de la pharmacie, horaire, IA clinique et conformité locale</p>
             </div>
             <p id="profile-phone" class="settings-phone-pill"></p>
           </header>
@@ -1715,21 +1748,38 @@
                 <div id="ai-routing-grid" class="ai-routing-grid">
                   <div id="ai-primary-card" class="ai-route-card is-primary">
                     <div class="ai-route-card-head">
-                      <span class="ai-route-eyebrow">Moteur souverain</span>
+                      <span class="ai-route-eyebrow">Moteur principal (rapide &amp; adaptatif)</span>
                       <span id="ai-primary-status-badge" class="ai-route-badge is-active">Actif</span>
                     </div>
                     <p id="ai-primary-model" class="ai-route-model"><strong>Digby-Dart-1 (CQL Canada · ZDR)</strong></p>
-                    <p id="ai-primary-details" class="muted small">Proxy Montréal (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (Colombie-Britannique) · ZDR, aucune journalisation des contenus, aucun outil web externe, aucun entraînement.</p>
+                    <p id="ai-primary-details" class="muted small">Questions, rédaction et analyse clinique courante ou complexe · Proxy Montréal (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (Colombie-Britannique).</p>
+                  </div>
+                  <div id="ai-deep-card" class="ai-route-card is-deep">
+                    <div class="ai-route-card-head">
+                      <span class="ai-route-eyebrow">Mode Approfondi (sur demande)</span>
+                      <span id="ai-deep-status-badge" class="ai-route-badge is-standby">Optionnel</span>
+                    </div>
+                    <p id="ai-deep-model" class="ai-route-model"><strong>DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)</strong></p>
+                    <p id="ai-deep-details" class="muted small">Activé uniquement lorsque l’effort « Approfondi » est sélectionné · ZDR, zéro journalisation des contenus, aucun outil web externe.</p>
                   </div>
                 </div>
                 <p id="ai-privacy-stance" class="muted small">Une minimisation en 2 couches s’exécute avant chaque envoi : les identifiants locaux restent sur l’appareil, l’âge est converti en bande de 5 ans et un pare-feu de sortie filtre les requêtes — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.</p>
-                <p id="ai-pool-status" class="muted small">Aucun repli infonuagique tiers · Protocoles cliniques locaux disponibles hors ligne.</p>
+                <p id="ai-pool-status" class="muted small">Zéro rétention (ZDR) · Aucun entraînement · Protocoles cliniques locaux disponibles hors ligne.</p>
               </div>
 
               <div class="ai-mode-switch" role="radiogroup" aria-label="Mode d’intelligence artificielle">
-                <button type="button" id="ai-mode-cql" class="chip" role="radio" aria-checked="true">IA souveraine Canada — CQL direct via proxy Montréal (ZDR)</button>
-                <button type="button" id="ai-mode-self-hosted" class="chip" role="radio" aria-checked="false">Point de terminaison local auto-hébergé (Ollama / vLLM / llama.cpp)</button>
-                <button type="button" id="ai-mode-disabled" class="chip" role="radio" aria-checked="false">IA externe désactivée (protocoles cliniques locaux seulement)</button>
+                <button type="button" id="ai-mode-cql" class="chip ai-mode-card" role="radio" aria-checked="true">
+                  <span id="ai-mode-cql-title" class="ai-mode-card-title">IA souveraine Canada (ZDR)</span>
+                  <span id="ai-mode-cql-desc" class="ai-mode-card-desc">CQL direct via proxy Montréal (ca-montreal-1)</span>
+                </button>
+                <button type="button" id="ai-mode-self-hosted" class="chip ai-mode-card" role="radio" aria-checked="false">
+                  <span id="ai-mode-self-hosted-title" class="ai-mode-card-title">Serveur local auto-hébergé</span>
+                  <span id="ai-mode-self-hosted-desc" class="ai-mode-card-desc">Ollama / vLLM / llama.cpp depuis ce navigateur</span>
+                </button>
+                <button type="button" id="ai-mode-disabled" class="chip ai-mode-card" role="radio" aria-checked="false">
+                  <span id="ai-mode-disabled-title" class="ai-mode-card-title">IA externe désactivée</span>
+                  <span id="ai-mode-disabled-desc" class="ai-mode-card-desc">Protocoles cliniques locaux hors ligne seulement</span>
+                </button>
               </div>
 
               <div id="ai-self-hosted-fields" class="ai-self-hosted-fields" hidden>
@@ -1766,10 +1816,11 @@
                 <div class="field">
                   <label for="ai-reasoning-select">Effort de raisonnement</label>
                   <select id="ai-reasoning-select">
-                    <option value="auto" selected>Adaptatif (recommandé)</option>
-                    <option value="low">Rapide (bas)</option>
-                    <option value="high">Approfondi (élevé)</option>
+                    <option value="auto" selected>Adaptatif — Digby-Dart-1 (recommandé : rapide en routine, approfondi sur cas complexes)</option>
+                    <option value="low">Rapide — Digby-Dart-1 (latence minimale)</option>
+                    <option value="high">Approfondi — DeepSeek-V4.1-Flash-1214 (analyse clinique étendue)</option>
                   </select>
+                  <p id="ai-reasoning-hint" class="hint small">En mode Adaptatif, les tâches courantes s’exécutent rapidement sur Digby-Dart-1 et les dossiers complexes bénéficient d’un raisonnement accru sans quitter CQL Canada (ZDR).</p>
                 </div>
                 <div class="field">
                   <label for="ai-default-template-select">Style de note clinique par défaut</label>
@@ -1784,7 +1835,7 @@
                 </div>
               </div>
 
-              <p id="ai-efvp-note" class="hint small ai-efvp-note">Loi 25 / LRSSS : Pharmasoins ne se déclare pas certifié Loi 25 ni LRSSS ; chaque pharmacie demeure responsable de sa propre EFVP et des ententes avec ses fournisseurs. Note: Pharmasoins does not claim Law 25 or LRSSS certification; pharmacies remain responsible for their own privacy impact assessment (EFVP) and vendor agreements.</p>
+              <p id="ai-efvp-note" class="hint small ai-efvp-note"><span id="ai-efvp-note-text">Conformité Loi 25 / LRSSS : Pharmasoins n’est pas certifié Loi 25, LRSSS ou PST/TGV. L’inférence gérée CQL Canada s’exécute en Colombie-Britannique (hors Québec) avec ZDR et zéro journalisation sur le proxy Montréal ; chaque pharmacie demeure responsable de son EFVP (art. 17 Loi 25 / art. 78 LRSSS) et de la DPA CQL avant tout usage avec de vrais patients.</span> <a id="ai-efvp-privacy-link" href="/documents.html#confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a> · <a id="ai-efvp-art77-link" href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Mandat art. 77</a></p>
               <div id="ai-art77-status-box" class="ai-art77-status-box" hidden>
                 <p id="ai-art77-status-text" class="small">Mandat écrit de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25) : non encore accepté dans cet espace.</p>
                 <div class="actions">
@@ -2979,6 +3030,7 @@
   <section id="settings-qr-print-sheet" class="settings-qr-print-sheet" hidden aria-hidden="true"></section>
   <section id="tools-print-sheet" class="tools-print-sheet" hidden aria-hidden="true"></section>
   <section id="case-print-sheet" class="case-print-sheet" hidden aria-hidden="true"></section>
+  <section id="schedule-print-sheet" class="schedule-print-sheet" hidden aria-hidden="true"></section>
 
   <dialog id="ai-preview-dialog" class="staff-modal modal-dialog ai-preview-dialog" aria-labelledby="ai-preview-dialog-title">
     <div class="dashboard-topbar">
@@ -3132,7 +3184,7 @@
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261224-digby1"></script>
-  <script type="module" src="/site-lang.js?v=20261224-digby1"></script>
+  <script type="module" src="/tableau.js?v=20261224-cal1"></script>
+  <script type="module" src="/site-lang.js?v=20261224-cal1"></script>
 </body>
 </html>

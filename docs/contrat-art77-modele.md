@@ -30,14 +30,14 @@
 
 - Chiffrement en transit (TLS 1.2+) et au repos (AES-256 ou équivalent) ; séparation logique/physique des clés lorsque l’architecture est à connaissance nulle (*zero-knowledge*).
 - Personnel du fournisseur lié par un engagement écrit de confidentialité ; principe du moindre privilège et accès journalisés nominativement.
-- Aucune rétention de requêtes pour l’inférence IA (`Zero Data Retention` / mode sans état vérifié, journalisation d’invocations désactivée).
+- Aucune rétention de requêtes pour l’inférence IA (`Zero Data Retention` / ZDR, zéro journalisation des contenus sur le proxy Montréal `ca-montreal-1`, aucun outil web externe, aucun entraînement).
 - Interdiction de ré-identification ou de croisement de jeux de données.
 
 ---
 
 ## 4. Lieu d’hébergement et communication hors Québec (art. 78 LRSSS / art. 17 Loi 25)
 
-- **Région contractuelle autorisée :** `______________________` (ex. proxy Montréal `ca-montreal-1` DNS-Only → CQL `direct.api.cql.ca` en Colombie-Britannique, ZDR, sans outil web externe).
+- **Région contractuelle autorisée :** `______________________` (ex. proxy Montréal `ca-montreal-1` DNS-Only → CQL `direct.api.cql.ca/v1` en Colombie-Britannique, `Digby-Dart-1` / mode *Approfondi* `DeepSeek-V4.1-Flash-1214`, ZDR, zéro journalisation des contenus, sans outil web externe ni entraînement).
 - Aucun transfert ou basculement hors de la juridiction convenue sans autorisation écrite préalable de la pharmacie et EFVP actualisée (art. 17 Loi 25 / art. 78 LRSSS).
 - **Sous-traitants ultérieurs :** liste exhaustive annexée ; préavis écrit d’au moins **30 jours** avant ajout ou remplacement de tout sous-traitant ayant accès aux données, avec droit de résiliation sans pénalité.
 

@@ -65,7 +65,7 @@ const DOMAIN_KEYWORD_RULES = Object.freeze([
   ['piq', /\b(?:piq|protocole\s+d['’]immunisation)\b/],
   ['voyage', /\b(?:voyage\w*|travel|destination\w*|paludisme|malaria|fievre\s+jaune)\b/],
   ['soap', /\b(?:soap|note\s+clinique|clinical\s+note|subjective|objectif)\b/],
-  ['ia-ai', /\b(?:ia|ai|intelligence\s+artificielle|vertex|ollama|self[-\s]?hosted|transcription)\b/],
+  ['ia-ai', /\b(?:ia|ai|intelligence\s+artificielle|cql|digby|ollama|self[-\s]?hosted|transcription)\b/],
   ['dsq', /\b(?:dsq|capture|dossier\s+sante\s+quebec|importer\s+image)\b/],
   ['sms', /\b(?:sms|texto|message\s+texte|telnyx)\b/],
   ['courriel', /\b(?:courriel\w*|email\w*|mail|resend)\b/],

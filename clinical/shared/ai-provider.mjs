@@ -1,7 +1,6 @@
 // Clinical AI adapter for Pharmasoins — CQL sovereign Canadian ZDR endpoint
 // (https://direct.api.cql.ca/v1, non-Cloudflare) via Oracle VPS proxy in Montréal, QC (ca-montreal-1).
-// Zero AWS Bedrock / Cloudflare Workers dependency, zero disk payload retention,
-// zero external web tools, and deterministic local protocol fallback.
+// Zero disk payload retention, zero external web tools, and offline local protocol continuity.
 
 import {
   CQL_DEFAULT_BASE_URL,
@@ -400,8 +399,6 @@ function buildProviderAiMeta({
   region = CQL_REGION,
   proxyRegion = CQL_PROXY_REGION,
   primaryProvider = AI_DEFAULT_PROVIDER,
-  fallbackUsed = false,
-  fallbackReason = null,
   reasoningEffort,
   cqlReasoningEffort,
   reasoningReasons,
@@ -410,18 +407,18 @@ function buildProviderAiMeta({
 }) {
   return {
     provider,
-    providerLabel: fallbackUsed ? 'Fournisseur de secours canadien (ZDR)' : CQL_PROVIDER_LABEL,
+    providerLabel: CQL_PROVIDER_LABEL,
     model,
     modelDisplay: modelDisplayLabel(provider, model),
     region,
     proxyRegion,
-    upstream: fallbackUsed ? 'fallback' : CQL_REQUIRED_HOST,
+    upstream: CQL_REQUIRED_HOST,
     providerUsed: provider,
     modelUsed: model,
     regionUsed: region,
     ...(primaryProvider ? { primaryProvider } : {}),
-    fallbackUsed: Boolean(fallbackUsed),
-    fallbackReason: fallbackReason || null,
+    fallbackUsed: false,
+    fallbackReason: null,
     stateless: true,
     noTraining: true,
     zdrGuaranteed: true,
@@ -445,7 +442,7 @@ function lastFailureCodeFor(status, error) {
   return 'provider-error';
 }
 
-function nonRetryableFailureOutcome({ provider, region, status, error, fallbackAttempted = false, fallbackReason = null }) {
+function nonRetryableFailureOutcome({ provider, region, status, error }) {
   return {
     data: null,
     source: LOCAL_SOURCE,
@@ -455,8 +452,8 @@ function nonRetryableFailureOutcome({ provider, region, status, error, fallbackA
       region,
       lastFailureCode: lastFailureCodeFor(status, error),
       aiUnavailable: false,
-      fallbackAttempted,
-      fallbackReason,
+      fallbackAttempted: false,
+      fallbackReason: null,
     },
   };
 }
@@ -466,8 +463,6 @@ function outageFailureOutcome({
   region,
   status,
   error,
-  fallbackAttempted = false,
-  fallbackReason = null,
 }) {
   const normalizedStatus = Number(status) === 429 ? 429 : (Number(status) === 502 ? 502 : 503);
   return {
@@ -480,16 +475,16 @@ function outageFailureOutcome({
       region,
       retryable: true,
       status: normalizedStatus,
-      fallbackAttempted,
-      fallbackReason,
+      fallbackAttempted: false,
+      fallbackReason: null,
     },
     aiMeta: {
       provider,
       region,
       lastFailureCode: lastFailureCodeFor(normalizedStatus, error),
       aiUnavailable: true,
-      fallbackAttempted,
-      fallbackReason,
+      fallbackAttempted: false,
+      fallbackReason: null,
     },
   };
 }
@@ -552,8 +547,7 @@ function appendStrictJsonRetryInstruction(messages) {
 /**
  * Invoke the sovereign Canadian CQL clinical AI endpoint (direct.api.cql.ca/v1).
  * Never logs clinical content, never invokes web tools, retries malformed/truncated JSON once,
- * optionally fails over to configured Canadian ZDR fallback on network/timeout/429/5xx,
- * and falls back cleanly to local protocols when unconfigured or unavailable.
+ * and leaves offline local protocols usable when unconfigured or unavailable.
  */
 export async function invokeClinicalAi({
   env = null,
@@ -618,42 +612,33 @@ export async function invokeClinicalAi({
   const routing = resolveTaskRouting(safeTask, cfg, { effort, maxTokens, cqlReasoningEffort: mappedEffort, userPreference });
   const budgetMs = Math.max(50, Number(timeoutMs) || cfg.requestTimeoutMs);
 
-  const callAttempt = async ({ msgs, maxTok, useFallback = false }) => {
+  const callAttempt = async ({ msgs, maxTok }) => {
     try {
       return await invokeCqlChatCompletion({
         env,
         messages: msgs,
-        model: useFallback ? cfg.fallback?.model : routing.model,
-        reasoningEffort: useFallback ? null : routing.reasoningEffort,
+        model: routing.model,
+        reasoningEffort: routing.reasoningEffort,
         temperature: routing.temperature,
         maxTokens: maxTok,
         jsonMode,
         tools,
         timeoutMs: budgetMs,
         fetchImpl,
-        useFallback,
       });
     } catch {
       return {
         configured: true,
         ok: false,
         status: 503,
-        provider: useFallback ? 'fallback' : 'cql',
+        provider: 'cql',
         error: 'CQL_NETWORK_ERROR',
         retryable: true,
       };
     }
   };
 
-  let res = await callAttempt({ msgs: messages, maxTok: routing.maxTokens, useFallback: false });
-  let fallbackUsed = false;
-  let fallbackReason = null;
-
-  if (!res?.ok && cfg.fallback && res?.retryable && (res.status === 0 || res.status === 429 || res.status >= 500)) {
-    fallbackReason = lastFailureCodeFor(res.status, res.error);
-    res = await callAttempt({ msgs: messages, maxTok: routing.maxTokens, useFallback: true });
-    if (res?.ok) fallbackUsed = true;
-  }
+  let res = await callAttempt({ msgs: messages, maxTok: routing.maxTokens });
 
   if (res?.ok) {
     let data = jsonMode ? parseJsonObject(res.text) : { text: stripThinkingAndFences(res.text) };
@@ -665,7 +650,6 @@ export async function invokeClinicalAi({
       const retryRes = await callAttempt({
         msgs: appendStrictJsonRetryInstruction(messages),
         maxTok: retryMaxTokens,
-        useFallback: fallbackUsed,
       });
       if (retryRes?.ok) {
         totalLatencyMs = (totalLatencyMs || 0) + (retryRes.latencyMs || 0);
@@ -691,18 +675,16 @@ export async function invokeClinicalAi({
 
     if (!data) {
       return outageFailureOutcome({
-        provider: fallbackUsed ? 'fallback' : 'cql',
-        region: fallbackUsed ? 'ca-fallback-zdr' : CQL_REGION,
+        provider: 'cql',
+        region: CQL_REGION,
         status: 502,
         error: 'invalid-json',
-        fallbackAttempted: Boolean(fallbackReason),
-        fallbackReason,
       });
     }
 
-    const activeProvider = fallbackUsed ? 'fallback' : 'cql';
-    const activeModel = String(res.model || (fallbackUsed ? cfg.fallback?.model : routing.model));
-    const activeRegion = fallbackUsed ? 'ca-fallback-zdr' : CQL_REGION;
+    const activeProvider = 'cql';
+    const activeModel = String(res.model || routing.model);
+    const activeRegion = CQL_REGION;
 
     if (typeof env?.__recordUsage === 'function' && tokenUsage) {
       try {
@@ -729,10 +711,8 @@ export async function invokeClinicalAi({
         region: activeRegion,
         proxyRegion: CQL_PROXY_REGION,
         primaryProvider: AI_DEFAULT_PROVIDER,
-        fallbackUsed,
-        fallbackReason,
         reasoningEffort: effort,
-        cqlReasoningEffort: fallbackUsed ? null : routing.reasoningEffort,
+        cqlReasoningEffort: routing.reasoningEffort,
         reasoningReasons,
         latencyMs: totalLatencyMs,
         task: safeTask,
@@ -746,8 +726,6 @@ export async function invokeClinicalAi({
       region: CQL_REGION,
       status: Number(res?.status) || 400,
       error: typeof res?.error === 'string' ? res.error : 'CQL_REQUEST_REJECTED',
-      fallbackAttempted: Boolean(fallbackReason),
-      fallbackReason,
     });
   }
 
@@ -756,8 +734,6 @@ export async function invokeClinicalAi({
     region: CQL_REGION,
     status: Number(res?.status) || 503,
     error: typeof res?.error === 'string' ? res.error : 'CQL_UPSTREAM_ERROR',
-    fallbackAttempted: Boolean(fallbackReason),
-    fallbackReason,
   });
 }
 
@@ -896,13 +872,13 @@ export function getPublicAiStatus(env = null) {
     primaryModelDisplay,
     primaryRegion: CQL_REGION,
     primaryConfigured: check.ok && cfg.configured,
-    fallbackProvider: cfg.fallback ? 'fallback' : AI_FALLBACK_PROVIDER,
-    fallbackProviderLabel: cfg.fallback ? 'Fournisseur de secours canadien (ZDR)' : null,
-    fallbackModel: cfg.fallback ? cfg.fallback.model : null,
-    fallbackModelDisplay: cfg.fallback ? cfg.fallback.model : null,
-    fallbackRegion: cfg.fallback ? 'ca-fallback-zdr' : null,
-    fallbackConfigured: Boolean(cfg.fallback),
-    fallbackEnabled: Boolean(cfg.fallback),
+    fallbackProvider: AI_FALLBACK_PROVIDER,
+    fallbackProviderLabel: null,
+    fallbackModel: null,
+    fallbackModelDisplay: null,
+    fallbackRegion: null,
+    fallbackConfigured: false,
+    fallbackEnabled: false,
     activeProvider: AI_DEFAULT_PROVIDER,
     activeProviderLabel: CQL_PROVIDER_LABEL,
     activeModel: primaryModel,

@@ -550,7 +550,7 @@ export async function startVaultServer(rawOptions = {}) {
             body: {
               ok: false,
               error: 'AI_CANADA_UNAVAILABLE',
-              region: outage.region || 'ca-central-1',
+              region: outage.region || 'ca-bc-direct',
               retryable: outage.retryable !== false,
             },
           }

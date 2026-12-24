@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- | --- |
 | LGP / SIP-C principal (ex. Ubik, RxPro, AssystRx, Kroll) | À compléter | Dossier pharmacologique officiel & facturation RAMQ | ☐ Certifié Santé Québec (N° : `______`) | Serveur / poste certifié | Pharmacien propriétaire |
 | Pharmasoins (compagnon local-first) | Commit / build `2026-12-16` | Pré-collecte QR locale, notes structurées, suivis locaux | **Non certifié PST/TGV (`realPatientReady: false`)** | Dossier partagé chiffré AES-256-GCM de la pharmacie | RPRP : `________` |
-| IA gérée / locale (le cas échéant) | ☐ Désactivée ☐ Strict Montréal (`ca-central-1`) ☐ Canada CRIS (`ca.*`) ☐ Locale (Ollama/vLLM) | Rédaction documentaire techniquement minimisée (sans triage automatisé, sans plan de traitement ni diagnostic) | Sans certification PST ; outil de soutien documentaire | Montréal / Canada / Local | RPRP : `________` |
+| IA gérée / locale (le cas échéant) | ☐ Désactivée ☐ CQL Canada ZDR (proxy `ca-montreal-1` → `direct.api.cql.ca`, C.-B.) ☐ Locale (Ollama/vLLM) | Rédaction documentaire techniquement minimisée (sans triage automatisé, sans plan de traitement ni diagnostic) | Sans certification PST ; outil de soutien documentaire | Proxy Montréal → C.-B. (ZDR) / Local | RPRP : `________` |
 
 ---
 

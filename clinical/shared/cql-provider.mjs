@@ -61,7 +61,7 @@ export function normalizeApiBaseUrl(rawUrl) {
 }
 
 /**
- * Read CQL and optional Canadian ZDR fallback settings from an env object.
+ * Read CQL settings from an env object.
  */
 export function readCqlEnv(env = null) {
   const src = env && typeof env === 'object' ? env : {};
@@ -81,11 +81,6 @@ export function readCqlEnv(env = null) {
   const dailyBudgetCad = posFloat(src.AI_DAILY_BUDGET_CAD, CQL_DEFAULT_DAILY_BUDGET_CAD);
   const monthlyBudgetCad = posFloat(src.AI_MONTHLY_BUDGET_CAD, CQL_DEFAULT_MONTHLY_BUDGET_CAD);
 
-  const fallbackBaseUrl = normalizeApiBaseUrl(src.FALLBACK_BASE_URL);
-  const fallbackApiKey = str(src.FALLBACK_API_KEY);
-  const fallbackModel = str(src.FALLBACK_MODEL);
-  const fallbackConfigured = Boolean(fallbackBaseUrl && fallbackApiKey && fallbackModel);
-
   return {
     aiProvider,
     baseUrl,
@@ -101,9 +96,6 @@ export function readCqlEnv(env = null) {
     maxTokensLight,
     dailyBudgetCad,
     monthlyBudgetCad,
-    fallback: fallbackConfigured
-      ? { baseUrl: fallbackBaseUrl, apiKey: fallbackApiKey, model: fallbackModel }
-      : null,
     configured: Boolean(apiKey),
   };
 }
@@ -111,7 +103,7 @@ export function readCqlEnv(env = null) {
 /**
  * Startup compliance guard: fail closed if CQL_BASE_URL is not HTTPS on direct.api.cql.ca
  * (unless ALLOW_NON_DIRECT_CQL=true is explicitly set for local dev/testing), if reasoning
- * effort is invalid, if fallback URL is not HTTPS, or if required API key is missing.
+ * effort is invalid, or if required API key is missing.
  */
 export function validateCqlStartupConfig(env = null, { requireApiKey = false } = {}) {
   const cfg = readCqlEnv(env);
@@ -145,14 +137,6 @@ export function validateCqlStartupConfig(env = null, { requireApiKey = false } =
   }
   if (requireApiKey && !cfg.apiKey) {
     errors.push('CQL_API_KEY is required');
-  }
-  if (cfg.fallback) {
-    try {
-      const fbUrl = new URL(cfg.fallback.baseUrl);
-      if (fbUrl.protocol !== 'https:') errors.push('FALLBACK_BASE_URL must use https://');
-    } catch {
-      errors.push('FALLBACK_BASE_URL is not a valid URL');
-    }
   }
 
   return {
@@ -289,7 +273,7 @@ export function extractSafeCqlErrorMeta(status, code = 'CQL_ERROR') {
 }
 
 /**
- * Invoke an OpenAI-compatible CQL (or configured Canadian ZDR fallback) /chat/completions call.
+ * Invoke an OpenAI-compatible CQL /chat/completions call.
  * Zero payload logging, scrubbed headers, strict direct.api.cql.ca guard, and forbidden tool guard.
  */
 export async function invokeCqlChatCompletion({
@@ -303,7 +287,6 @@ export async function invokeCqlChatCompletion({
   tools = null,
   timeoutMs = null,
   fetchImpl = fetch,
-  useFallback = false,
 } = {}) {
   if (typeof fetchImpl !== 'function') {
     return { configured: false, ok: false, status: 0, error: 'FETCH_UNAVAILABLE', retryable: false };
@@ -318,39 +301,29 @@ export async function invokeCqlChatCompletion({
   const check = validateCqlStartupConfig(env, { requireApiKey: false });
   const cfg = check.config;
 
-  if (!useFallback) {
-    if (!check.ok) {
-      return {
-        configured: false,
-        ok: false,
-        status: 400,
-        error: 'CQL_CONFIG_INVALID',
-        retryable: false,
-        configErrors: check.errors,
-      };
-    }
-    if (!cfg.apiKey) {
-      return {
-        configured: false,
-        ok: false,
-        status: 0,
-        error: 'CQL_NOT_CONFIGURED',
-        retryable: false,
-      };
-    }
-  } else if (!cfg.fallback) {
+  if (!check.ok) {
+    return {
+      configured: false,
+      ok: false,
+      status: 400,
+      error: 'CQL_CONFIG_INVALID',
+      retryable: false,
+      configErrors: check.errors,
+    };
+  }
+  if (!cfg.apiKey) {
     return {
       configured: false,
       ok: false,
       status: 0,
-      error: 'FALLBACK_NOT_CONFIGURED',
+      error: 'CQL_NOT_CONFIGURED',
       retryable: false,
     };
   }
 
-  const targetBaseUrl = useFallback ? cfg.fallback.baseUrl : cfg.baseUrl;
-  const targetApiKey = useFallback ? cfg.fallback.apiKey : cfg.apiKey;
-  const targetModel = str(model) || (useFallback ? cfg.fallback.model : cfg.complexModel);
+  const targetBaseUrl = cfg.baseUrl;
+  const targetApiKey = cfg.apiKey;
+  const targetModel = str(model) || cfg.complexModel;
   const resolvedEffort = EFFORT_SET.has(str(reasoningEffort).toLowerCase())
     ? str(reasoningEffort).toLowerCase()
     : cfg.complexEffort;
@@ -362,7 +335,7 @@ export async function invokeCqlChatCompletion({
     messages: Array.isArray(messages) ? messages : [],
     temperature: Number.isFinite(Number(temperature)) ? Number(temperature) : 0.1,
     max_tokens: resolvedMaxTokens,
-    ...(!useFallback ? { reasoning_effort: resolvedEffort } : {}),
+    reasoning_effort: resolvedEffort,
     ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
   };
 
@@ -395,7 +368,7 @@ export async function invokeCqlChatCompletion({
         ok: false,
         status,
         latencyMs,
-        provider: useFallback ? 'fallback' : 'cql',
+        provider: 'cql',
         model: targetModel,
         error: status === 401 || status === 403
           ? 'CQL_AUTH_ERROR'
@@ -423,7 +396,7 @@ export async function invokeCqlChatCompletion({
         ok: false,
         status: 502,
         latencyMs,
-        provider: useFallback ? 'fallback' : 'cql',
+        provider: 'cql',
         model: targetModel,
         error: 'CQL_BAD_ENVELOPE',
         retryable: true,
@@ -436,8 +409,8 @@ export async function invokeCqlChatCompletion({
       ok: true,
       status: 200,
       latencyMs,
-      provider: useFallback ? 'fallback' : 'cql',
-      reasoningEffort: useFallback ? null : resolvedEffort,
+      provider: 'cql',
+      reasoningEffort: resolvedEffort,
       ...extracted,
     };
   } catch (err) {

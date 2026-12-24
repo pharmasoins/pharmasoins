@@ -1108,3 +1108,64 @@ test('remote login gate hides local folder prompts and keeps remote-only copy wi
   assert.doesNotMatch(tableauHtml, /\bcoffre\b|encrypted vault/i);
   assert.doesNotMatch(tableauJs, /\bcoffre\b|encrypted vault/i);
 });
+
+test('expanded Horaire calendar views, Paramètres AI routing cards, and ZDR compliance docs stay aligned', () => {
+  const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
+  const tableauHtml = read('site/tableau.html');
+  const tableauJs = read('site/tableau.js');
+  const intakeCss = read('site/intake.css');
+  const siteLangJs = read('site/site-lang.js');
+
+  for (const id of [
+    'schedule-view-switch', 'schedule-view-month', 'schedule-view-week',
+    'schedule-view-day', 'schedule-view-list', 'schedule-calendar-view',
+    'schedule-quick-toggle', 'schedule-print-btn', 'filter-professional',
+    'filter-category', 'quick-panel-close', 'schedule-print-sheet',
+    'settings-header-sub', 'ai-routing-grid', 'ai-deep-card',
+    'ai-deep-model', 'ai-deep-details', 'ai-efvp-note-text',
+  ]) {
+    assert.match(tableauHtml, new RegExp(`id="${id}"`), `tableau.html missing #${id}`);
+  }
+  for (const marker of [
+    'schedule-view-${mode}', 'schedule-calendar-view', 'schedule-quick-toggle', 'schedule-print-btn',
+    'filter-professional', 'filter-category', 'quick-panel-close', 'schedule-print-sheet',
+    'function renderMonthCalendarView(', 'function renderWeekCalendarView(',
+    'function renderDayCalendarView(', 'function printScheduleSheet(',
+  ]) {
+    assert.ok(tableauJs.includes(marker), `tableau.js missing ${marker}`);
+  }
+  assert.match(tableauHtml, /data-schedule-view="list"/);
+  assert.match(tableauHtml, /Digby-Dart-1/);
+  assert.match(tableauHtml, /DeepSeek-V4\.1-Flash-1214/);
+  assert.doesNotMatch(tableauHtml, /repli infonuagique|repli Canada/i);
+  assert.doesNotMatch(tableauJs, /repli infonuagique|repli Canada|\bbedrock\b/i);
+  assert.doesNotMatch(tableauJs, /\.innerHTML\b/);
+  assert.doesNotMatch(tableauJs, /\.style\.cssText\b/);
+  assert.match(intakeCss, /\.schedule-view-switch\b/);
+  assert.match(intakeCss, /\.cal-month-grid\b/);
+  assert.match(intakeCss, /\.cal-week-grid\b/);
+  assert.match(intakeCss, /\.cal-day-timeline\b/);
+  assert.match(siteLangJs, /schedule-view-month/);
+  assert.match(siteLangJs, /ai-deep-card/);
+
+  const complianceDocs = [
+    'PRIVACY.md',
+    'README.md',
+    'docs/adoption-loi25-pharmacie.md',
+    'docs/vendor-efvp-checklist.md',
+    'docs/efvp-art106-art78-modele.md',
+    'docs/incident-response.md',
+    'docs/security-review-pack.md',
+    'docs/patient-launch-checklist.md',
+    'docs/registre-pst-art107-modele.md',
+  ];
+  const banned = /bedrock|ca\.amazon\.nova|BEDROCK_STRICT_MONTREAL|vertex|ca-west-1|FALLBACK_BASE_URL|AWS_ACCESS_KEY_ID/i;
+  for (const rel of complianceDocs) {
+    const content = read(rel);
+    assert.doesNotMatch(content, banned, `${rel} must not contain retired cloud AI references`);
+    assert.match(content, /direct\.api\.cql\.ca|ca-montreal-1/, `${rel} must reference CQL Canada direct / Montréal proxy`);
+  }
+  for (const rel of ['.env.example', 'cloudflare/wrangler.toml', 'cloudflare/wrangler.consultation.toml']) {
+    assert.doesNotMatch(read(rel), banned, `${rel} must not contain retired cloud AI references`);
+  }
+});

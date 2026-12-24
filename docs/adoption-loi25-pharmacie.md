@@ -1,6 +1,6 @@
 # À remplir avant d’utiliser Pharmasoins — Liste de vérification Loi 25 / LRSSS
 
-**Pharmacy pre-deployment checklist (Québec)** · Version 2026-12-16
+**Pharmacy pre-deployment checklist (Québec)** · Version 2026-12-24
 
 Cette liste doit être remplie, datée et signée par le responsable de la protection des renseignements
 personnels (RPRP) de la pharmacie **avant** d’utiliser Pharmasoins avec de vrais patients. Une copie par
@@ -49,7 +49,7 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 
 | Service | Utilisation prévue | Statut |
 | --- | --- | --- |
-| **IA — AWS Bedrock Canada (fournisseur géré unique)** (`ca.amazon.nova-lite-v1:0` entre `ca-central-1` Montréal et `ca-west-1` Calgary par défaut, ou mode opt-in `BEDROCK_STRICT_MONTREAL=true`) | Rédaction documentaire assistée (SOAP), questions d’accueil, traduction | ☐ Activé ☐ Désactivé (mode local) |
+| **IA — Proxy Montréal (`ca-montreal-1`) → CQL Canada direct (`direct.api.cql.ca/v1`)** (`Digby-Dart-1`, mode *Approfondi* `DeepSeek-V4.1-Flash-1214`, Colombie-Britannique, **ZDR**) | Rédaction documentaire assistée (SOAP), questions d’accueil, traduction | ☐ Activé ☐ Désactivé (mode local) |
 | **IA — auto-hébergée** (Ollama / vLLM / llama.cpp sur l’infrastructure de la pharmacie) | Aucune sortie infonuagique | ☐ Activé ☐ Désactivé |
 | **IA — désactivée** (mode local seulement dans **Paramètres → IA clinique**) | Protocoles cliniques locaux hors ligne seulement, zéro sortie réseau | ☐ Activé ☐ Désactivé |
 | **Relais QR chiffré de bout en bout** (Cloudflare) | Collecte d’accueil; blobs chiffrés AES-256-GCM supprimés en **24 h maximum** | ☐ Compris ☐ Non utilisé |
@@ -60,18 +60,23 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 - [ ] Aucun renseignement clinique n’est envoyé par SMS ou par courriel.
 - [ ] Les identifiants patients ne sont pas saisis dans les champs de texte libre envoyés à l’IA; l’aperçu
       filtré est vérifié avant l’envoi.
-- [ ] Si l’IA infonuagique est utilisée, la pharmacie accepte la divulgation suivante : la dictée vocale par
+- [ ] Si l’IA gérée est utilisée, la pharmacie accepte la divulgation suivante : la dictée vocale par
       navigateur est désactivée, le filtrage côté client précède `/api/ai/questions` (minimisation technique,
-      non une anonymisation juridique au sens de la Loi 25 / LRSSS), et le moteur principal **AWS Bedrock
-      Canada** fonctionne via profils géographiques **`ca.*`** (`ca.amazon.nova-lite-v1:0` entre `ca-central-1` Montréal et `ca-west-1` Calgary par défaut sur `pharmasoins.ca`, ou en mode opt-in `BEDROCK_STRICT_MONTREAL=true` sur modèle régional direct lorsque supporté) avec **Zero Data Retention**
-      vérifié (`mode=none`), journalisation désactivée et **BAA HIPAA** ; aucun repli infonuagique tiers n’est actif (Google Cloud Vertex AI a été retiré). Le routage vers `ca-west-1` Calgary
-      constitue une communication **hors Québec** exigeant une EFVP (art. 17 Loi 25 / art. 78 LRSSS).
-      Une pharmacie exigeant zéro sortie infonuagique peut choisir le serveur auto-hébergé ou **désactiver l’IA
-      externe** dans **Paramètres → IA clinique** (l’IA demeure strictement documentaire — aucun triage automatisé ni plan de traitement).
+      non une anonymisation juridique au sens de la Loi 25 / LRSSS), et l’inférence passe par le proxy
+      québécois à **Montréal (`ca-montreal-1`, `api.pharmasoins.ca` DNS-Only, aucune journalisation des
+      contenus sur disque)** vers **CQL Canada direct (`https://direct.api.cql.ca/v1`, Colombie-Britannique,
+      non-Cloudflare, modèle principal `Digby-Dart-1`, option *Approfondi* `DeepSeek-V4.1-Flash-1214`)** avec
+      politique **Zero Data Retention (ZDR)**, aucun entraînement et aucun outil web externe. Comme l’inférence
+      CQL s’exécute en **Colombie-Britannique (hors Québec)**, une EFVP documentée (art. 17 Loi 25 / art. 78
+      LRSSS) et l’entente contractuelle DPA obtenue auprès de `privacy@cql.ca` sont requises avant usage avec
+      de vrais patients. Une pharmacie exigeant zéro traitement hors Québec peut choisir le serveur
+      auto-hébergé (Ollama / vLLM / llama.cpp) ou **désactiver l’IA externe** dans **Paramètres → IA clinique**
+      (l’IA demeure strictement documentaire — aucun triage automatisé ni plan de traitement ; urgence : 911 ·
+      Info-Santé : 811).
 
 ## 4. Validation des documents et des contrats — *Documents & agreements*
 
-- [ ] **DPA des fournisseurs** obtenus et archivés : AWS (HIPAA BAA / DPA), Cloudflare, Telnyx, Resend
+- [ ] **DPA des fournisseurs** obtenus et archivés : CQL Canada (`privacy@cql.ca`), Oracle Cloud (`ca-montreal-1` proxy), Cloudflare, Telnyx, Resend
       (et Stripe / Google Places si utilisés pour l’inscription pharmacie).
 - [ ] **Contrat / mandat fournisseur (art. 77 LRSSS)** : [`docs/contrat-art77-modele.md`](contrat-art77-modele.md).
 - [ ] **EFVP et transfert hors Québec (art. 106 / 78 LRSSS)** : [`docs/efvp-art106-art78-modele.md`](efvp-art106-art78-modele.md).
@@ -87,7 +92,7 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 - [ ] **Formation du personnel** complétée : verrouillage du poste, mots de passe, absence de données
       cliniques par courriel/SMS, vérification de l’aperçu avant l’envoi à l’IA.
 - [ ] **Sauvegarde et restauration** testées; la durée de conservation des dossiers est approuvée.
-- [ ] **Vérification AWS Bedrock** archivée privément : région `ca-central-1` / `ca-west-1` (ZDR `mode=none`, journalisation des invocations désactivée dans les deux régions) et AWS HIPAA BAA confirmés. Ces documents ne sont pas publiés sur GitHub pour des raisons de confidentialité ; ils sont disponibles aux pharmacies partenaires sur
+- [ ] **Vérification CQL Canada ZDR & proxy Montréal** archivée privément : DPA signée obtenue auprès de `privacy@cql.ca`, politique ZDR confirmée, zéro outil web externe et contrôle de journalisation vierge sur le proxy `ca-montreal-1`. Ces documents ne sont pas publiés sur GitHub pour des raisons de confidentialité ; ils sont disponibles aux pharmacies partenaires sur
       demande à **confidentialite@pharmasoins.ca**.
 
 ## 5. Signatures — *Sign-off*

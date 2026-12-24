@@ -1,6 +1,6 @@
 # Trousse de revue sécurité et confidentialité — Pharmasoins (architecture locale d’abord)
 
-Mise à jour : 2026-12-17. Ce document prépare une **revue indépendante de sécurité et de protection des renseignements personnels** (ex. test d’intrusion, vérification cryptographique, analyse Loi 25 / LRSSS). **Les contrôles automatisés ci-dessous soutiennent la revue mais ne remplacent pas une évaluation externe indépendante ni une certification PST/TGV de Santé Québec (`realPatientReady: false`).**
+Mise à jour : 2026-12-24. Ce document prépare une **revue indépendante de sécurité et de protection des renseignements personnels** (ex. test d’intrusion, vérification cryptographique, analyse Loi 25 / LRSSS). **Les contrôles automatisés ci-dessous soutiennent la revue mais ne remplacent pas une évaluation externe indépendante ni une certification PST/TGV de Santé Québec (`realPatientReady: false`).**
 
 ## 1. Périmètre et frontières de confiance
 
@@ -12,10 +12,9 @@ Mise à jour : 2026-12-17. Ce document prépare une **revue indépendante de sé
 2. **Boîte de réception publique zéro-connaissance (facultative, éphémère ≤ 24 h) :**
    - Enveloppes scellées côté navigateur patient avec `ECDH P-256 + HKDF-SHA-256 + AES-256-GCM` vers la clé publique de la pharmacie avant l’envoi HTTPS, puis supprimées dès récupération.
 
-3. **IA clinique purement documentaire (AWS Bedrock Canada uniquement) :**
-   - Tout fournisseur tiers hors Bedrock Canada (y compris Google Vertex AI) a été retiré (`AI_FALLBACK_PROVIDER=none`).
+3. **IA clinique purement documentaire (Proxy Montréal `ca-montreal-1` → CQL Canada direct, ZDR) :**
    - Minimisation en 2 couches : séparation locale des identifiants et conversion d’âge en tranche de 5 ans côté client avant `/api/ai/*`, puis pare-feu de sortie côté serveur.
-   - Zéro rétention AWS Bedrock (`ZDR mode=none`, journalisation des requêtes désactivée, BAA HIPAA). Le défaut de production utilise le profil géographique Canada `ca.amazon.nova-lite-v1:0` (`ca-central-1` Montréal / `ca-west-1` Calgary) car AWS exige `ca.*` pour l’inférence sur demande de Nova Lite ; l’usage de `ca-west-1` requiert une EFVP art. 78 LRSSS / art. 17 Loi 25 par la pharmacie (ou l’usage d’Ollama auto-hébergé / mode hors ligne).
+   - Proxy québécois **DNS-Only** à Montréal (`ca-montreal-1`, `api.pharmasoins.ca`, Caddy TLS 1.3 + Node.js, zéro journalisation des contenus sur disque) acheminant vers **CQL Canada direct (`https://direct.api.cql.ca/v1`, Colombie-Britannique, non-Cloudflare, `Digby-Dart-1` et mode *Approfondi* `DeepSeek-V4.1-Flash-1214`, politique ZDR, zéro entraînement, aucun outil web externe)**. L’usage hors Québec en Colombie-Britannique requiert une EFVP art. 78 LRSSS / art. 17 Loi 25 et la DPA CQL (`privacy@cql.ca`) — ou l’usage d’un serveur local auto-hébergé (Ollama/vLLM/llama.cpp) / mode hors ligne.
    - Aucun triage automatisé, aucun `planRapide` et aucun calculateur de dose via l’IA (contrôle SaMD documentaire).
 
 4. **Messagerie SMS (Telnyx) sans renseignement de santé :**
@@ -27,11 +26,11 @@ Mise à jour : 2026-12-17. Ce document prépare une **revue indépendante de sé
 | Domaine | Fichiers principaux | Points à vérifier |
 |---|---|---|
 | Cryptographie & sauvegardes | [clinical/shared/vault-crypto.mjs](../clinical/shared/vault-crypto.mjs), [site/pharmacy-vault.js](../site/pharmacy-vault.js) | Dérivation PBKDF2, enveloppes AES-GCM/ECDH, non-résurrection par tombstones `deletedCaseIds` lors des fusions |
-| En-têtes HTTP & CSP | [scripts/build-pages.mjs](../scripts/build-pages.mjs), [cloudflare/worker/pages-guard.mjs](../cloudflare/worker/pages-guard.mjs) | CSP stricte (`default-src 'none'`, `require-trusted-types-for 'script'`, zéro `unsafe-inline`), élargissement `connect-src` borné à `/tableau`, absence du signataire AWS dans `dist/` |
+| En-têtes HTTP & CSP | [scripts/build-pages.mjs](../scripts/build-pages.mjs), [cloudflare/worker/pages-guard.mjs](../cloudflare/worker/pages-guard.mjs) | CSP stricte (`default-src 'none'`, `require-trusted-types-for 'script'`, zéro `unsafe-inline`), élargissement `connect-src` borné à `/tableau`, absence des modules serveur CQL dans `dist/` |
 | Authentification & témoins | [cloudflare/worker/remote-vault-core.mjs](../cloudflare/worker/remote-vault-core.mjs), [cloudflare/worker/index.mjs](../cloudflare/worker/index.mjs) | Témoins `__Host-ps_remote_*` (`HttpOnly; SameSite=Strict; Secure; Path=/`), limitation de débit D1, vérification d’origine |
 | Hygiène DOM & XSS | [site/tableau.js](../site/tableau.js), [site/site-lang.js](../site/site-lang.js), `site/*.js` | Construction DOM pure (`document.createElement`, `replaceChildren`), zéro `.innerHTML`, zéro `eval`/`new Function` |
 | Droits patients & rétention | [site/pharmacy-vault.js](../site/pharmacy-vault.js), [site/tableau.html](../site/tableau.html) | Export portabilité mono-patient (`pharmasoins.patient-portability.v1`), registre 30 jours, gel légal, essai à blanc et purge confirmée avec certificat |
-| IA & garde-fous SaMD | [clinical/shared/ai-clinical.mjs](../clinical/shared/ai-clinical.mjs), [clinical/shared/privacy-pipeline.mjs](../clinical/shared/privacy-pipeline.mjs), [clinical/shared/bedrock-canada-provider.mjs](../clinical/shared/bedrock-canada-provider.mjs) | SigV4 SHA-256 AWS Bedrock, refus des en-têtes BYOK hérités, nettoyage PII, absence de journalisation |
+| IA & garde-fous SaMD | [clinical/shared/ai-clinical.mjs](../clinical/shared/ai-clinical.mjs), [clinical/shared/privacy-pipeline.mjs](../clinical/shared/privacy-pipeline.mjs), [clinical/shared/cql-provider.mjs](../clinical/shared/cql-provider.mjs), [proxy/server.mjs](../proxy/server.mjs) | Garde-fou d’hôte `direct.api.cql.ca`, blocage des outils web externes, coupe-circuit budgétaire, refus des en-têtes BYOK hérités, nettoyage PII, absence de journalisation des contenus |
 
 ## 3. Commandes de vérification reproductibles
 

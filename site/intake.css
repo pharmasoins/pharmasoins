@@ -9134,8 +9134,8 @@ button.settings-tab:focus-visible {
   margin-top: 0.8rem;
   padding: 0.75rem 0.9rem;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, #b45309 35%, var(--ps-line));
-  background: color-mix(in srgb, #fef3c7 55%, var(--ps-surface));
+  border: 1px solid color-mix(in srgb, var(--ps-warn) 42%, var(--ps-line));
+  background: var(--ps-warn-bg);
   color: var(--ps-ink);
   display: flex;
   flex-wrap: wrap;
@@ -9151,8 +9151,8 @@ button.settings-tab:focus-visible {
   flex: 1 1 260px;
 }
 :root[data-theme="dark"] .vault-cloud-warning {
-  background: color-mix(in srgb, #78350f 32%, var(--ps-surface));
-  border-color: color-mix(in srgb, #f59e0b 45%, var(--ps-line));
+  background: var(--ps-warn-bg);
+  border-color: color-mix(in srgb, var(--ps-warn) 48%, var(--ps-line));
 }
 .vault-recovery-disclosure {
   margin-top: 0.45rem;
@@ -11602,4 +11602,777 @@ body.consultation-dashboard .date-nav {
 }
 .case-complete-bar[hidden] {
   display: none;
+}
+
+/* ---- Paramètres UI Overhaul (compact controls, pill tabs, 3-col vault cards, AI mode cards) ---- */
+.settings-header-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+}
+#settings-panel .settings-tabs {
+  gap: 0.28rem;
+  padding: 0.42rem 0.65rem;
+  border-top: 1px solid var(--ps-line);
+  background: var(--ps-canvas);
+}
+#settings-panel button.settings-tab {
+  min-height: 38px;
+  padding: 0.36rem 0.85rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ps-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+#settings-panel button.settings-tab:hover {
+  background: color-mix(in srgb, var(--ps-surface) 75%, var(--ps-blue-050));
+  color: var(--ps-blue-700);
+}
+#settings-panel button.settings-tab[aria-selected="true"],
+#settings-panel button.settings-tab.is-active {
+  background: var(--ps-surface);
+  border-color: var(--ps-border-ui);
+  color: var(--ps-blue-700);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+#settings-panel button,
+#settings-panel .chip {
+  min-height: 36px;
+}
+#settings-panel button.compact-btn,
+#settings-panel button.small-button {
+  min-height: 32px;
+  padding: 0.28rem 0.72rem;
+  font-size: 0.82rem;
+}
+#settings-panel .settings-card-actions {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ps-line);
+}
+#settings-panel .vault-primary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+@media (min-width: 720px) {
+  #settings-panel .vault-primary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 960px) {
+  #settings-panel .vault-primary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+#settings-panel .vault-subcard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  height: 100%;
+  transition: border-color 140ms ease;
+}
+#settings-panel .vault-subcard:hover {
+  border-color: color-mix(in srgb, var(--ps-blue-600) 32%, var(--ps-line));
+}
+#settings-panel .vault-subcard .actions {
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+#settings-panel .settings-accordion {
+  transition: border-color 140ms ease;
+}
+#settings-panel .settings-accordion[open] {
+  border-color: color-mix(in srgb, var(--ps-blue-600) 35%, var(--ps-line));
+  box-shadow: inset 3px 0 0 var(--ps-blue-600);
+}
+#settings-panel .settings-accordion-summary:hover {
+  background: color-mix(in srgb, var(--ps-surface) 70%, var(--ps-blue-050));
+}
+#settings-panel .ai-routing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+}
+@media (min-width: 760px) {
+  #settings-panel .ai-routing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ai-route-card.is-deep {
+  border-color: color-mix(in srgb, var(--ps-blue-600) 32%, var(--ps-line));
+}
+#settings-panel .ai-mode-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.42rem;
+  border-radius: 12px;
+  border: 1px solid var(--ps-line);
+  background: var(--ps-canvas);
+}
+@media (min-width: 760px) {
+  #settings-panel .ai-mode-switch {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+#settings-panel .ai-mode-switch .ai-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.22rem;
+  width: 100%;
+  height: 100%;
+  min-height: 68px;
+  padding: 0.65rem 0.8rem;
+  border-radius: 9px;
+  border: 1px solid var(--ps-border-ui);
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  text-align: left;
+  white-space: normal;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+#settings-panel .ai-mode-switch .ai-mode-card:hover {
+  border-color: var(--ps-blue-600);
+  background: var(--ps-blue-050);
+}
+#settings-panel .ai-mode-switch .ai-mode-card[aria-checked="true"] {
+  background: var(--ps-blue-600);
+  border-color: var(--ps-blue-600);
+  color: var(--accent-ink);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ps-blue-600) 28%, transparent);
+}
+.ai-mode-card-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ai-mode-card-desc {
+  font-size: 0.77rem;
+  line-height: 1.3;
+  color: var(--ps-muted);
+  opacity: 1;
+}
+#settings-panel .ai-mode-switch .ai-mode-card[aria-checked="true"] .ai-mode-card-desc {
+  color: var(--accent-ink);
+}
+#ai-reasoning-hint {
+  margin: 0.3rem 0 0;
+}
+#settings-panel .ai-efvp-note a {
+  color: var(--ps-blue-700);
+  font-weight: 600;
+  text-decoration: underline;
+}
+:root[data-theme="dark"] #settings-panel .ai-status-banner {
+  background: color-mix(in srgb, var(--ps-teal-600) 14%, var(--ps-surface));
+  border-color: color-mix(in srgb, var(--ps-teal-600) 38%, var(--ps-line));
+}
+:root[data-theme="dark"] #settings-panel .ai-efvp-note {
+  background: color-mix(in srgb, var(--ps-blue-600) 14%, var(--ps-surface));
+  color: var(--ps-body);
+}
+:root[data-theme="dark"] #settings-panel .ai-efvp-note a {
+  color: #93c5fd;
+}
+:root[data-theme="dark"] #settings-panel button.settings-tab[aria-selected="true"],
+:root[data-theme="dark"] #settings-panel button.settings-tab.is-active {
+  color: #93c5fd;
+}
+:root[data-theme="dark"] #settings-panel .settings-posters-card {
+  background: color-mix(in srgb, var(--ps-teal-600) 14%, var(--ps-surface));
+}
+@media (max-width: 720px) {
+  #settings-panel button,
+  #settings-panel .chip {
+    min-height: 40px;
+  }
+}
+
+/* ---- History & Patients & Topbar Polish ---- */
+body.consultation-dashboard .dashboard-workspace-topbar {
+  border-color: color-mix(in srgb, var(--ps-line) 85%, var(--ps-blue-600) 15%);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+}
+.history-list {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+.history-item {
+  margin: 0;
+}
+.history-card-btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.9rem;
+  width: 100%;
+  padding: 0.68rem 0.88rem;
+  border: 1px solid var(--ps-border-ui);
+  border-left: 4px solid var(--lane-accent, var(--ps-blue-600));
+  border-radius: 10px;
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+.history-card-btn:hover {
+  background: color-mix(in srgb, var(--lane-tint, var(--ps-blue-050)) 45%, var(--ps-surface));
+  border-color: color-mix(in srgb, var(--lane-accent, var(--ps-blue-600)) 55%, var(--ps-line));
+}
+.history-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+.history-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+}
+.history-card-name {
+  font-size: 0.93rem;
+  color: var(--ps-ink);
+}
+.history-card-sub {
+  overflow-wrap: anywhere;
+}
+.history-card-when {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.patients-toolbar {
+  width: 100%;
+  max-width: 40rem;
+}
+@media (max-width: 720px) {
+  .patients-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+  }
+}
+
+/* ---- Expanded Horaire Calendar Views (Mois | Semaine | Jour | Liste) ---- */
+.schedule-view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-canvas);
+  flex: 0 0 auto;
+}
+button.schedule-view-btn {
+  min-height: 30px;
+  padding: 0.16rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ps-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button.schedule-view-btn:hover {
+  color: var(--ps-blue-700);
+  background: color-mix(in srgb, var(--ps-blue-050) 75%, transparent);
+}
+button.schedule-view-btn[aria-pressed="true"] {
+  background: var(--ps-blue-600);
+  border-color: var(--ps-blue-600);
+  color: var(--accent-ink);
+}
+.quick-panel-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.quick-drawer-close {
+  font-size: 1.15rem;
+  line-height: 1;
+  min-width: 30px;
+  min-height: 28px;
+  padding: 0 0.4rem;
+}
+.filter-bar {
+  grid-template-columns: minmax(11rem, 1.7fr) repeat(6, minmax(6.2rem, 1fr));
+}
+@media (max-width: 1280px) {
+  .filter-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .filter-bar .filter-search-field {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 820px) {
+  .filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filter-bar .filter-search-field {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 520px) {
+  .filter-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Full-width expansion when viewing Mois, Semaine, or Jour */
+#schedule-panel[data-schedule-view]:not([data-schedule-view="list"]) .schedule-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+#schedule-panel[data-schedule-view]:not([data-schedule-view="list"]) #month-calendar,
+#schedule-panel[data-schedule-view]:not([data-schedule-view="list"]) #splitter {
+  display: none;
+}
+#schedule-panel[data-schedule-view]:not([data-schedule-view="list"]) .right-sidebar {
+  display: none;
+}
+#schedule-panel[data-schedule-view]:not([data-schedule-view="list"]).is-quick-open .right-sidebar {
+  display: flex;
+  position: fixed;
+  top: 4.5rem;
+  right: 1rem;
+  bottom: 1rem;
+  width: min(400px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 5.5rem);
+  z-index: 30;
+  border-radius: 14px;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.28);
+  overflow-y: auto;
+}
+@media (max-width: 720px) {
+  #schedule-panel[data-schedule-view]:not([data-schedule-view="list"]).is-quick-open .right-sidebar {
+    top: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    width: auto;
+    max-height: none;
+  }
+}
+
+.schedule-calendar-view[hidden] {
+  display: none;
+}
+.cal-month-frame {
+  border: 1px solid var(--ps-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ps-surface);
+}
+.cal-month-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--ps-canvas);
+  border-bottom: 1px solid var(--ps-line);
+}
+.cal-month-weekdays span {
+  padding: 0.45rem 0.5rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ps-muted);
+}
+.cal-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--ps-line);
+  gap: 1px;
+}
+.cal-month-cell {
+  min-height: 118px;
+  background: var(--ps-surface);
+  padding: 0.35rem 0.38rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.cal-month-cell.is-outside-month {
+  background: var(--ps-canvas);
+  opacity: 0.66;
+}
+.cal-month-cell.is-selected {
+  box-shadow: inset 0 0 0 2px var(--ps-blue-600);
+}
+.cal-month-cell.is-today {
+  background: color-mix(in srgb, var(--ps-blue-050) 52%, var(--ps-surface));
+}
+.cal-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem;
+}
+button.cal-day-num-btn {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0 0.32rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ps-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+button.cal-day-num-btn:hover {
+  background: var(--ps-blue-050);
+  color: var(--ps-blue-700);
+}
+.cal-month-cell.is-today button.cal-day-num-btn {
+  background: var(--ps-blue-600);
+  color: var(--accent-ink);
+}
+button.cal-cell-add-btn {
+  min-height: 22px;
+  min-width: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ps-muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+button.cal-cell-add-btn:hover {
+  background: var(--ps-blue-050);
+  border-color: color-mix(in srgb, var(--ps-blue-600) 40%, var(--ps-line));
+  color: var(--ps-blue-700);
+}
+.cal-cell-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+button.cal-event-pill,
+button.cal-event-card {
+  width: 100%;
+  text-align: left;
+  border: 1px solid color-mix(in srgb, var(--lane-accent, var(--ps-blue-600)) 30%, transparent);
+  border-left: 3.5px solid var(--lane-accent, var(--ps-blue-600));
+  background: var(--lane-tint, var(--ps-blue-050));
+  color: var(--lane-ink, var(--ps-ink));
+  border-radius: 6px;
+  cursor: pointer;
+  min-width: 0;
+  transition: filter 120ms ease;
+}
+button.cal-event-pill {
+  padding: 0.18rem 0.34rem;
+  font-size: 0.74rem;
+  line-height: 1.25;
+}
+button.cal-event-pill:hover,
+button.cal-event-card:hover {
+  filter: brightness(0.95);
+}
+.cal-event-pill-line {
+  display: flex;
+  align-items: center;
+  gap: 0.24rem;
+  min-width: 0;
+}
+.cal-event-time {
+  font-weight: 700;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.cal-event-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.cal-event-init {
+  flex: none;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0 0.24rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+button.cal-event-pill[data-overdue="true"] .cal-event-time::before,
+button.cal-event-card[data-overdue="true"] .cal-event-time::before {
+  content: '● ';
+  color: var(--ps-danger);
+}
+button.cal-more-btn {
+  width: 100%;
+  min-height: 22px;
+  padding: 0.1rem 0.3rem;
+  border: 0;
+  border-radius: 5px;
+  background: var(--ps-canvas);
+  color: var(--ps-blue-700);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+button.cal-more-btn:hover {
+  background: var(--ps-blue-050);
+}
+
+/* Week View */
+.cal-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.cal-week-col {
+  border: 1px solid var(--ps-line);
+  border-radius: 11px;
+  background: var(--ps-surface);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.cal-week-col.is-today {
+  border-color: var(--ps-blue-600);
+}
+.cal-week-col.is-selected {
+  box-shadow: 0 0 0 1px var(--ps-blue-600);
+}
+.cal-week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.4rem 0.45rem;
+  border-bottom: 1px solid var(--ps-line);
+  background: var(--ps-canvas);
+}
+.cal-week-col.is-today .cal-week-head {
+  background: color-mix(in srgb, var(--ps-blue-050) 75%, var(--ps-canvas));
+}
+button.cal-week-day-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: transparent;
+  padding: 0.15rem 0.25rem;
+  border-radius: 6px;
+  color: var(--ps-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 0;
+}
+.cal-week-day-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-week-day-count {
+  padding: 0 0.32rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ps-blue-600) 14%, transparent);
+  color: var(--ps-blue-700);
+  font-size: 0.7rem;
+}
+.cal-week-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.45rem;
+  min-height: 160px;
+}
+.cal-week-empty {
+  text-align: center;
+  margin: auto 0;
+}
+button.cal-event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding: 0.36rem 0.48rem;
+  font-size: 0.78rem;
+  line-height: 1.28;
+}
+.cal-event-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.cal-event-card-meta {
+  font-size: 0.71rem;
+  opacity: 0.84;
+}
+.cal-event-card-note {
+  font-size: 0.71rem;
+  opacity: 0.82;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Day View */
+.cal-day-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.cal-day-untimed {
+  border: 1px solid var(--ps-line);
+  border-radius: 11px;
+  padding: 0.65rem 0.8rem;
+  background: var(--ps-canvas);
+}
+.cal-day-untimed-title {
+  margin: 0 0 0.45rem;
+  font-size: 0.85rem;
+  color: var(--ps-ink);
+}
+.cal-day-untimed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.45rem;
+}
+.cal-day-timeline {
+  border: 1px solid var(--ps-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ps-surface);
+}
+.cal-day-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.65rem;
+  padding: 0.42rem 0.65rem;
+  border-bottom: 1px solid var(--ps-line);
+  align-items: start;
+}
+.cal-day-row:last-child {
+  border-bottom: 0;
+}
+.cal-day-row.has-events {
+  background: color-mix(in srgb, var(--ps-canvas) 38%, var(--ps-surface));
+}
+.cal-day-hour {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ps-muted);
+  padding-top: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.cal-day-slot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+button.cal-day-add-slot {
+  align-self: flex-start;
+  min-height: 24px;
+  padding: 0.1rem 0.45rem;
+  border: 1px dashed var(--ps-border-ui);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ps-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.cal-day-add-slot:hover {
+  border-color: var(--ps-blue-600);
+  color: var(--ps-blue-700);
+  background: var(--ps-blue-050);
+}
+@media (max-width: 1080px) {
+  .cal-week-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cal-month-cell {
+    min-height: 92px;
+  }
+}
+@media (max-width: 680px) {
+  .cal-week-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cal-month-frame {
+    overflow-x: auto;
+  }
+  .cal-month-weekdays,
+  .cal-month-grid {
+    min-width: 640px;
+  }
+  .cal-day-row {
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+  }
+}
+
+/* ---- Printable Schedule Sheet ---- */
+.schedule-print-sheet[hidden] { display: none; }
+@media screen {
+  .schedule-print-sheet { display: none !important; }
+}
+@media print {
+  body.print-schedule-sheet {
+    color-scheme: light !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.print-schedule-sheet > *:not(#schedule-print-sheet) {
+    display: none !important;
+  }
+  body.print-schedule-sheet #schedule-print-sheet {
+    display: block !important;
+    width: 100% !important;
+    padding: 12px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .schedule-print-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1.5pt solid #2459a2;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .schedule-print-brand { font-size: 13pt; }
+  .schedule-print-period { font-size: 10pt; color: #334155; }
+  .schedule-print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+  .schedule-print-table th,
+  .schedule-print-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .schedule-print-table th {
+    background: #f1f5f9 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }

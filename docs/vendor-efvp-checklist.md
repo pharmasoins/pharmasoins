@@ -5,8 +5,8 @@ A checked box is not legal approval and is not evidence that a contract or asses
 one copy per pharmacy, keep it with the pharmacy's privacy governance records, and review it at least
 annually or whenever an integration, region or vendor changes.
 
-This template reflects the code as of 2026-12-11: `functions/api/*`, `cloudflare/worker/*`,
-`clinical/shared/*` and the local-first consultation app in `site/`. If a new integration is added,
+This template reflects the code as of 2026-12-24: `functions/api/*`, `cloudflare/worker/*`,
+`proxy/server.mjs`, `clinical/shared/*` and the local-first consultation app in `site/`. If a new integration is added,
 update Section 2 **before** it is enabled for real patients.
 
 ## 1. Architecture and access control
@@ -54,7 +54,7 @@ update Section 2 **before** it is enabled for real patients.
 
 - [ ] No third-party analytics, session-replay or advertising scripts run inside the clinical app.
 - [ ] Staff are trained not to type patient identifiers into free-text fields sent to AI, and to use the
-      built-in two-layer identifier reduction (see Section 2, AWS Bedrock Canada & self-hosted rows).
+      built-in two-layer identifier reduction (see Section 2, Proxy Montréal + CQL Canada & self-hosted rows).
 - [ ] Access to `info@pharmasoins.ca` / `confidentialite@pharmasoins.ca` is limited to named individuals;
       neither mailbox is used for clinical content.
 
@@ -66,7 +66,7 @@ Rows marked **not configured** must stay disabled until a separate assessment is
 | Integration (code reference) | Role | Jurisdiction / processing location | Personal information involved | Protection and retention | Contract / due diligence |
 | --- | --- | --- | --- | --- | --- |
 | **Local pharmacy folder** (`site/tableau.html`, `site/pharmacy-vault.js`, `clinical/shared/vault-crypto.mjs`) | Local-first consultation, SOAP and Bill 67 documentation | Québec — pharmacy's on-premise workstation / server | Full clinical dossiers, patient identifiers, notes | AES-256-GCM under a pharmacy-controlled vault key; team password (PBKDF2-SHA-256, 600k) wraps the key; encrypted backups. **Never uploaded to a central database.** Retention set by the pharmacy's recordkeeping schedule. | No vendor. Pharmacy owns the device, folder and keys. |
-| **Proxy Montréal + CQL Canada** (`proxy/server.mjs`, `clinical/shared/cql-provider.mjs`) | **Sole managed** pharmacist-assist SOAP drafting, intake questions, translation (Cloudflare Workers & AWS Bedrock removed) | Montréal, QC (`ca-montreal-1`, `api.pharmasoins.ca` DNS-Only) → CQL direct non-Cloudflare (`direct.api.cql.ca/v1`, British Columbia, Canada) | De-identified clinical text only: two-layer local reduction removes names, RAMQ, DOB, contact details and addresses (`clinical/shared/privacy-pipeline.mjs`); age reduced to 5-year bands. Vision disabled by default. | Model `Digby-Dart-1` (optional *Approfondi* `DeepSeek-V4.1-Flash-1214`); zero disk payload logging on proxy (Caddy `output discard`, metadata-only journal), external web tools blocked, budget circuit breaker (`spend-counters.json` aggregates only), strict `direct.api.cql.ca` startup guard. | Request signed corporate ownership pack + Law 25 / LRSSS art. 77 DPA from `privacy@cql.ca` and archive privately outside Git. |
+| **Proxy Montréal + CQL Canada** (`proxy/server.mjs`, `clinical/shared/cql-provider.mjs`) | **Sole managed** pharmacist-assist SOAP drafting, intake questions, translation | Montréal, QC (`ca-montreal-1`, `api.pharmasoins.ca` DNS-Only) → CQL direct non-Cloudflare (`direct.api.cql.ca/v1`, British Columbia, Canada) | De-identified clinical text only: two-layer local reduction removes names, RAMQ, DOB, contact details and addresses (`clinical/shared/privacy-pipeline.mjs`); age reduced to 5-year bands. Vision disabled by default. | Model `Digby-Dart-1` (optional *Approfondi* `DeepSeek-V4.1-Flash-1214`); ZDR, zero training, zero disk payload logging on proxy (Caddy `output discard`, metadata-only journal), external web tools blocked, budget circuit breaker (`spend-counters.json` aggregates only), strict `direct.api.cql.ca` startup guard. | Request signed corporate ownership pack + Law 25 / LRSSS art. 77 DPA from `privacy@cql.ca` and archive privately outside Git. |
 | **Self-hosted OpenAI-compatible provider** (`clinical/shared/self-hosted-openai-provider.mjs`) | Optional local AI for pharmacies that require 100% zero cloud egress | Pharmacy infrastructure (Ollama, vLLM or llama.cpp); browser calls the local endpoint directly | De-identified clinical text only, same local reduction | No third party receives the prompt. Security, logging, backups and model choice are the pharmacy's responsibility. | No vendor transfer to Pharmasoins. Pharmacy's own Loi 25 / LRSSS assessment applies. |
 | **Cloudflare** (Pages, Workers, D1, optional R2, QR relay, Turnstile; `cloudflare/worker/*`, `functions/api/remote-vault/*`) | App hosting, static site, encrypted QR intake relay, optional zero-knowledge encrypted vault mirror, abuse protection (`challenges.cloudflare.com/turnstile`) | Global network, primarily United States; account/zone configurable | Registration/contact metadata, routing metadata, operator review evidence, Turnstile abuse signals, logs. QR and optional remote-vault blobs are **ciphertext only** (P-256 + HKDF-SHA-256 + AES-256-GCM / PBKDF2), unreadable by Cloudflare. **No plaintext clinical record and no central patient DB.** | QR `public_inbox` blobs are deleted on retrieval or purged within **24 hours maximum**. No ciphertext, token, password or patient answer is intentionally logged; exact platform log retention is a vendor setting. | Cloudflare customer DPA: https://www.cloudflare.com/cloudflare-customer-dpa/. Confirm subprocessor list, plan and exact processing locations. |
 | **Telnyx** (`cloudflare/worker/consultation-verify.mjs`, `consultation-sms.mjs`, `functions/api/direct-link.js`, optional `functions/api/telnyx/fax-webhook.js`) | SMS/Voice OTP (`consultation-verify.mjs`), opaque-link SMS delivery (`consultation-sms.mjs`, `direct-link.js`); optional fax event webhook | United States / global carrier network | Phone number and delivery metadata. **SMS body is strictly a generic OTP or link with zero clinical content.** Fax webhook extracts only non-PHI event metadata. | Fax integration is **disabled unless configured** (`TELNYX_PUBLIC_KEY`, `TELNYX_FAX_APP_ID`, Ed25519 signature verification). If clinical faxes are enabled, a separate pharmacy EFVP is required. | Telnyx Data Processing Addendum: https://telnyx.com/legal/data-processing-addendum. Confirm opt-out/consent handling and retention. |
@@ -80,7 +80,7 @@ subject to repository and mailbox access review.
 
 ### 2.1 Private compliance archive
 
-- [ ] Executed DPAs, SOC 2 Type II reports, penetration-test attestation letters and AWS Bedrock ZDR/logging verification outputs (`ca-central-1`, `mode = none`, BAA HIPAA) are archived in a private compliance binder outside this repository.
+- [ ] Executed DPAs, SOC 2 Type II reports, penetration-test attestation letters and CQL Canada ZDR / zero-log proxy verification records (`ca-montreal-1`, `direct.api.cql.ca`, `privacy@cql.ca`) are archived in a private compliance binder outside this repository.
 - [ ] These documents are **not committed to public GitHub** because of vendor confidentiality terms.
       They are available to partner pharmacies on request at **confidentialite@pharmasoins.ca**, under
       the vendor's own disclosure terms.
@@ -93,7 +93,7 @@ subject to repository and mailbox access review.
 | --- | --- | --- | --- | --- |
 | a | **Indirect PII in free text before an AI call.** A pharmacist types a name, RAMQ number or unique detail into a narrative field that the regex pipeline does not recognize. | Two-layer local reduction: known-identifier separation (name, RAMQ, DOB, contact, address stay on device; age → 5-year band) followed by outbound regex/literal firewall (`clinical/shared/privacy-pipeline.mjs`). Show the scrubbed preview before sending. Vision disabled; attachments blocked by default. | Train staff to use structured identifier fields and to review the preview. Spot-audit prompts. Report misses and add patterns. Never paste a full chart or a referral letter into free text. | Names embedded in unusual prose may still escape. Owner: pharmacist on duty / RPRP. |
 | b | **Unlocked workstation or cloud sync of a passwordless vault.** A shared PC is left open, or a "direct open" folder is synced to OneDrive/Dropbox/Google Drive, exposing plaintext copies and version history. | Team password is the default (AES-256-GCM + PBKDF2-SHA-256 600k). Auto-lock ≤ 5 min, BitLocker, per-user OS accounts, restricted NTFS ACLs. The app warns on direct-open creation and requires an explicit acknowledgement. | Written justification for any passwordless vault. Prohibit sync-tool installation on clinical workstations or block it by policy/MDM. Quarterly check that the vault folder is local-only. | A determined local admin or stolen unlocked device can still read an open vault. Owner: pharmacy owner / IT. |
-| c | **Foreign legal access (e.g. US CLOUD Act) to data held by US-parented vendors.** Cloudflare, Telnyx, Resend and AWS's US parent may be compelled to disclose data they hold, even when processed elsewhere. | Data minimization and local-first architecture: clinical dossiers never leave the pharmacy. QR relay holds only ciphertext for ≤ 24 h. Managed AI (AWS Bedrock Canada) runs in Canada (`ca-central-1` / `ca-west-1`) with ZDR `mode = none` and no third-party cloud fallback (Google Cloud Vertex AI was completely removed). Self-hosted AI keeps prompts on pharmacy infrastructure. | Review each vendor's DPA, BAA, government-request and transparency terms; record the legal entity and jurisdiction. Prefer the self-hosted provider where the pharmacy's risk tolerance requires zero foreign egress. Obtain counsel's view before real-patient activation. | Compelled disclosure of metadata or ciphertext remains possible; ciphertext is unreadable without pharmacy keys. Owner: RPRP + counsel. |
+| c | **Foreign legal access (e.g. US CLOUD Act) to data held by US-parented vendors.** Cloudflare, Telnyx, Resend and Oracle's US parent may be compelled to disclose data they hold, even when processed elsewhere. | Data minimization and local-first architecture: clinical dossiers never leave the pharmacy. QR relay holds only ciphertext for ≤ 24 h. Managed AI routes through Montréal (`ca-montreal-1`, zero payload persistence on disk) to Canadian sovereign **CQL Canada** (`direct.api.cql.ca/v1`, BC, ZDR, zero training, zero external web tools). Self-hosted AI keeps prompts on pharmacy infrastructure. | Review each vendor's DPA, government-request and transparency terms; record the legal entity and jurisdiction. Prefer the self-hosted provider where the pharmacy's risk tolerance requires zero external egress. Obtain counsel's view before real-patient activation. | Compelled disclosure of metadata or ciphertext remains possible; ciphertext is unreadable without pharmacy keys. Owner: RPRP + counsel. |
 | d | **Outside-Québec inference in British Columbia (`direct.api.cql.ca`).** | Proxy runs in Montréal (`ca-montreal-1`, DNS-Only, no Cloudflare proxy) with zero disk payload persistence; inference hits `direct.api.cql.ca` (non-Cloudflare Canadian sovereign ZDR endpoint, zero external web tools). | Complete and sign a Law 25 art. 17 / LRSSS art. 78 outside-Québec EFVP and obtain signed DPA from `privacy@cql.ca` before real-patient clinical use, or use self-hosted local AI (`self-hosted-openai`) / offline mode. | Outside-Québec processing in BC occurs on managed AI unless local/offline mode is used. Owner: RPRP. |
 
 ## 4. RPRP sign-off
@@ -112,7 +112,7 @@ that the residual risks are accepted for this deployment; it does **not** certif
 | Québec legal review status (completed / pending / not required — justify) | |
 | Counsel or advisor (if any) | |
 | Passwordless direct-open justification attached (yes / no / not used) | |
-| AI mode selected (AWS Bedrock Montréal strict / AWS Bedrock `ca.*` / self-hosted / disabled) | |
+| AI mode selected (CQL Canada ZDR via Montréal proxy / self-hosted / disabled) | |
 | Optional fax integration enabled (yes / no — separate EFVP attached) | |
 | Residual risks accepted (Section 3) | |
 | Next annual review date | |
@@ -146,7 +146,7 @@ Loi 25 (art. 17) exige que toute communication de renseignements personnels hors
 mesures de protection et le risque résiduel soient pris en compte. Les cases vides restent
 **non résolues** ; ce tableau n’est ni une autorisation, ni une certification.
 
-Statut par défaut du projet : la voie infonuagique gérée unique d’IA est `bedrock-canada` (AWS Bedrock Canada via profils géographiques **`ca.*`** `ca.amazon.nova-lite-v1:0` routés au Canada entre `ca-central-1` Montréal et `ca-west-1` Calgary par défaut, AWS `ca-central-1` exigeant `ca.*` pour Nova Lite à la demande ; option `BEDROCK_STRICT_MONTREAL=true` disponible pour modèles directs compatibles ; rétention zéro `mode = none`, journalisation désactivée et AWS HIPAA BAA), **sans aucun repli infonuagique tiers** (Google Cloud Vertex AI et les anciens fournisseurs non évalués ont été entièrement retirés du code et de la configuration).
+Statut par défaut du projet : la voie d’IA gérée unique est **`cql`** (proxy API à **Montréal, Québec — `ca-montreal-1`**, `api.pharmasoins.ca` DNS-Only sans proxy Cloudflare, zéro journalisation des contenus sur disque → **CQL Canada direct `https://direct.api.cql.ca/v1`**, Colombie-Britannique, non-Cloudflare, modèle principal **`Digby-Dart-1`** et mode *Approfondi* **`DeepSeek-V4.1-Flash-1214`**, politique **ZDR — *Zero Data Retention***, aucun entraînement et aucun outil web externe).
 
 Deux couches de minimisation technique précèdent toute inférence (plus filtrage côté navigateur avant
 `/api/ai/questions` via `/relay/v1/privacy-pipeline.js` ; dictée vocale navigateur désactivée) :
@@ -156,11 +156,11 @@ correspondance littérale et heuristique contextuelle. Cette minimisation techni
 anonymisation juridique au sens de la Loi 25 ou de la LRSSS. L’analyse **vision (captures d’écran)
 demeure désactivée** : les images ne sont pas nettoyées au-delà des métadonnées EXIF.
 
-**Important (art. 17 Loi 25 / art. 78 LRSSS) :** comme les profils `ca.*` d’AWS Bedrock Canada peuvent
-router vers `ca-west-1` (Calgary, Alberta), ce traitement a lieu **hors Québec** et exige une EFVP et
-un encadrement contractuel documentés avant utilisation avec de vrais patients (voir
+**Important (art. 17 Loi 25 / art. 78 LRSSS) :** comme l’inférence CQL s’exécute en **Colombie-Britannique
+(hors Québec)**, ce traitement exige une EFVP et l’entente contractuelle DPA obtenue auprès de
+`privacy@cql.ca` avant utilisation avec de vrais patients (voir
 [`docs/efvp-art106-art78-modele.md`](efvp-art106-art78-modele.md)). Le recours à un serveur local
-**auto-hébergé** (`self-hosted-openai` : Ollama, vLLM ou llama.cpp, appel direct avec `OLLAMA_ORIGINS=https://pharmasoins.ca`), la désactivation de l’IA externe ou l’activation opt-in de `BEDROCK_STRICT_MONTREAL=true` (sur modèle régional direct compatible) évite tout traitement hors Québec ; en mode auto-hébergé, la
+**auto-hébergé** (`self-hosted-openai` : Ollama, vLLM ou llama.cpp, appel direct avec `OLLAMA_ORIGINS=https://pharmasoins.ca`) ou la désactivation de l’IA externe évite tout traitement hors Québec ; en mode auto-hébergé, la
 pharmacie assume ses propres obligations Loi 25 / LRSSS (EFVP), y compris son registre local du
 personnel (NIP PBKDF2), son journal d’audit non tronqué et son registre art. 265 LRSSS.
 
@@ -171,15 +171,15 @@ Modèles et guides complémentaires :
 
 | Fournisseur (`provider`) | Juridiction / traitement | Garantie ZDR (*zero data retention*) | Usage prévu | Vision | Risque résiduel documenté |
 | --- | --- | --- | --- | --- | --- |
-| `bedrock-canada` (AWS Bedrock Canada) | Canada — `ca-central-1` Montréal + `ca-west-1` Calgary via profils `ca.*` par défaut (`BEDROCK_STRICT_MONTREAL=true` en option sur modèle direct compatible) | Rétention zéro au niveau du compte (`mode = none`) vérifiée dans les deux régions, journalisation désactivée, AWS HIPAA BAA | Texte pré-filtré ; **fournisseur infonuagique géré unique** | Désactivée par défaut | Noms non détectés en texte libre ; dépendance au maintien des paramètres régionaux (`ca-central-1` / `ca-west-1`) et contractuels AWS ; EFVP hors Québec requise pour `ca-west-1` |
+| `cql` (Proxy Montréal + CQL Canada direct) | Canada — proxy à **Montréal (`ca-montreal-1`, QC)** DNS-Only → inférence **Colombie-Britannique (`direct.api.cql.ca/v1`)** | Politique **ZDR** CQL, zéro entraînement, aucun outil web externe, zéro journalisation des contenus sur le proxy (`Caddy output discard`, journal de métadonnées seulement) | Texte pré-filtré (`Digby-Dart-1`, mode *Approfondi* `DeepSeek-V4.1-Flash-1214`) ; **fournisseur géré unique** | Désactivée par défaut | Noms non détectés en texte libre ; dépendance au maintien de la DPA CQL (`privacy@cql.ca`) et du garde-fou `direct.api.cql.ca` ; EFVP hors Québec requise pour la Colombie-Britannique |
 | `self-hosted-openai` (optionnel) | Infrastructure de la pharmacie, aucun transfert à Pharmasoins | Sans objet : aucun tiers ne conserve les requêtes | Texte pré-filtré, appel direct du navigateur (Ollama / vLLM / llama.cpp) | Selon le modèle local ; sous responsabilité de la pharmacie | Sécurité, journalisation et sauvegardes locales ; obligations Loi 25 / LRSSS de la pharmacie |
 
 Points à consigner pour chaque fournisseur avant activation :
 
 - [ ] Base légale et finalité de la communication (assistance documentaire au pharmacien, jamais décision automatisée).
 - [ ] Catégories transmises : uniquement du texte filtré par les deux couches de minimisation ; aucune image par défaut.
-- [ ] Sensibilité, volume, fréquence et durée de conservation chez le fournisseur (ZDR `mode = none` sur AWS Bedrock Canada ; local pour l’auto-hébergement).
-- [ ] Mesures : minimisation, séparation locale des identifiants et bandes d’âge de 5 ans, pare-feu de sortie, TLS, SigV4, secrets Worker/Pages (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`).
+- [ ] Sensibilité, volume, fréquence et durée de conservation chez le fournisseur (ZDR et zéro journalisation sur le proxy `ca-montreal-1` + CQL ; local pour l’auto-hébergement).
+- [ ] Mesures : minimisation, séparation locale des identifiants et bandes d’âge de 5 ans, pare-feu de sortie, TLS 1.3, garde-fou d’hôte `direct.api.cql.ca`, blocage des outils web externes, coupe-circuit budgétaire et secret serveur `CQL_API_KEY` (`/etc/pharmasoins/proxy.env`, `0640`).
 - [ ] Risque résiduel : noms de personnes non détectés dans le texte libre ; métadonnées EXIF seules retirées des images.
 - [ ] Mention explicite dans la politique de confidentialité (`PRIVACY.md` et `site/documents.html#confidentialite`, section 10).
 - [ ] Décision, date, responsable et date de révision.
@@ -209,7 +209,7 @@ Points à consigner pour chaque fournisseur avant activation :
 All of the following must be true and recorded by the owner, not by a config boolean:
 
 1. Legal operator/RPRP identified.
-2. EFVP completed, including outside-Québec processing and the 30-day safety-flag disclosure.
+2. EFVP completed, including outside-Québec processing in British Columbia (`direct.api.cql.ca`) and CQL ZDR / zero-log proxy verification.
 3. Processor contracts and locations recorded; DPAs archived privately.
 4. LRSSS/professional opinion obtained.
 5. Retention, backup and deletion schedule approved.

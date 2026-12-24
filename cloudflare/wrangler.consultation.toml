@@ -14,6 +14,6 @@ crons = ["0 */6 * * *"]
 [vars]
 CONSULTATION_MODE = "off"
 CONSULTATION_PHARMACY_MODE = "off"
-# DEPRECATED FOR AI INFERENCE: Clinical AI proxy (/api/ai/*) moved OFF Cloudflare Workers +
-# AWS Bedrock to Oracle VPS ca-montreal-1 (deploy/oracle-vps/, https://api.pharmasoins.ca ->
-# https://direct.api.cql.ca/v1). Do NOT add AWS Bedrock or CQL credentials to this Worker.
+# DEPRECATED FOR AI INFERENCE: Clinical AI proxy (/api/ai/*) runs exclusively on Oracle VPS
+# ca-montreal-1 (deploy/oracle-vps/, https://api.pharmasoins.ca -> https://direct.api.cql.ca/v1).
+# Do NOT add CQL or third-party AI credentials to this Worker.

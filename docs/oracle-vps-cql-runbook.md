@@ -45,5 +45,5 @@ curl -vI https://api.pharmasoins.ca/health   # expect HTTP 200, Caddy + Let's En
 dig +short direct.api.cql.ca
 ```
 
-## 4. Rollback / Local Fallback
-- If CQL is unreachable or the budget circuit breaker triggers (`503 ai-budget-exceeded`), the frontend falls back seamlessly to local deterministic Quebec protocols with zero patient data loss.
+## 4. Offline Local Protocols (Graceful Degradation)
+- If CQL is unreachable or the budget circuit breaker triggers (`503 ai-budget-exceeded`), the dashboard keeps all deterministic local Quebec clinical protocols usable offline with zero patient data loss.

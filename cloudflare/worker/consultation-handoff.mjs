@@ -748,7 +748,7 @@ export async function handleConsultation(request, env, url, path, now = Date.now
       return json(qOutage.status === 429 ? 429 : 503, {
         ok: false,
         error: 'AI_CANADA_UNAVAILABLE',
-        region: qOutage.region || 'ca-central-1',
+        region: qOutage.region || 'ca-bc-direct',
         retryable: qOutage.retryable !== false,
       });
     }
@@ -770,7 +770,7 @@ export async function handleConsultation(request, env, url, path, now = Date.now
       return json(trOutage.status === 429 ? 429 : 503, {
         ok: false,
         error: 'AI_CANADA_UNAVAILABLE',
-        region: trOutage.region || 'ca-central-1',
+        region: trOutage.region || 'ca-bc-direct',
         retryable: trOutage.retryable !== false,
       });
     }
