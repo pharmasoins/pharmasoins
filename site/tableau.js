@@ -11046,16 +11046,6 @@ function renderSettingsStats() {
 
 function setQrStudioTemplate(template) {
   qrStudioTemplate = QR_STUDIO_TEMPLATES.some((item) => item.id === template) ? template : 'poster-full';
-  if (canvas) {
-    canvas.setAttribute('aria-label', en ? 'Patient form QR code' : 'Code QR du formulaire patient');
-  }
-  for (const [id, label] of [
-    ['settings-qr-print', en ? 'Print' : 'Imprimer'],
-    ['settings-qr-download', en ? 'Download PNG' : 'Télécharger PNG'],
-    ['settings-qr-copy', en ? 'Copy link' : 'Copier le lien'],
-  ]) {
-    if ($(id)) $(id).textContent = label;
-  }
   for (const button of document.querySelectorAll?.('#settings-qr-studio button[data-qr-template]') ?? []) {
     const active = button.dataset.qrTemplate === qrStudioTemplate;
     const tpl = QR_STUDIO_TEMPLATES.find((item) => item.id === button.dataset.qrTemplate);
