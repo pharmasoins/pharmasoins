@@ -1226,6 +1226,8 @@ function normalizeCommunicationEntry(raw) {
 const DEFAULT_BYOK_CQL_ENDPOINT = 'https://direct.api.cql.ca/v1';
 const DEFAULT_BYOK_LOCAL_ENDPOINT = 'http://localhost:11434/v1';
 const BYOK_BUNDLE_SCHEMA = 'pharmasoins.byok-config.v1';
+const BYOK_SMS_PROVIDERS = new Set(['none', 'pingram', 'clicksend', 'voipms', 'telnyx', 'webhook']);
+const BYOK_EMAIL_PREFS = new Set(['mailto', 'outlook', 'gmail', 'copy']);
 
 function byokBytesToBase64(bytes) {
   let bin = '';
@@ -1248,6 +1250,22 @@ function normalizeVaultByokConfig(raw) {
   const rawLocalEndpoint = cleanStr(src.localEndpoint, 240).replace(/\/chat\/completions\/?$/i, '').replace(/\/+$/, '');
   const rawSalt = cleanStr(src.cqlClinicCacheSalt, 64).toLowerCase();
   const cqlClinicCacheSalt = /^[a-f0-9]{32,64}$/.test(rawSalt) ? rawSalt : '';
+
+  const rawSmsProvider = cleanStr(src.smsProvider, 32).toLowerCase();
+  const smsProvider = BYOK_SMS_PROVIDERS.has(rawSmsProvider)
+    ? rawSmsProvider
+    : (src.telnyxEnabled === true ? 'telnyx' : 'none');
+  const rawSmsApiKey = cleanStr(src.smsApiKey, 400);
+  const rawTelnyxApiKey = cleanStr(src.telnyxApiKey, 400);
+  const rawSmsFrom = cleanStr(src.smsFromNumber, 32);
+  const rawTelnyxFrom = cleanStr(src.telnyxFromNumber, 32);
+  const rawSmsWebhook = cleanStr(src.smsWebhookUrl, 240).replace(/\/+$/, '');
+  const rawTelnyxRelay = cleanStr(src.telnyxRelayUrl, 240).replace(/\/+$/, '');
+  const rawEmailPref = cleanStr(src.emailClientPref, 24).toLowerCase();
+  const emailClientPref = BYOK_EMAIL_PREFS.has(rawEmailPref) ? rawEmailPref : 'mailto';
+  const rawSenderEmail = cleanStr(src.pharmacySenderEmail, 254).replace(/[\r\n]/g, '');
+  const pharmacySenderEmail = EMAIL_BASIC.test(rawSenderEmail) ? rawSenderEmail : '';
+
   return {
     cqlEnabled: src.cqlEnabled === true,
     cqlApiKey: cleanStr(src.cqlApiKey, 400),
@@ -1258,11 +1276,20 @@ function normalizeVaultByokConfig(raw) {
     localEndpoint: rawLocalEndpoint || DEFAULT_BYOK_LOCAL_ENDPOINT,
     localModel: cleanStr(src.localModel, 160),
     localApiKey: cleanStr(src.localApiKey, 400),
-    telnyxEnabled: src.telnyxEnabled === true,
-    telnyxApiKey: cleanStr(src.telnyxApiKey, 400),
-    telnyxFromNumber: cleanStr(src.telnyxFromNumber, 32),
+    smsProvider,
+    smsApiKey: rawSmsApiKey || (smsProvider === 'telnyx' ? rawTelnyxApiKey : ''),
+    smsUsername: cleanStr(src.smsUsername, 160),
+    smsFromNumber: rawSmsFrom || (smsProvider === 'telnyx' ? rawTelnyxFrom : ''),
+    smsWebhookUrl: rawSmsWebhook || (smsProvider === 'telnyx' ? rawTelnyxRelay : ''),
+    smsWebhookToken: cleanStr(src.smsWebhookToken, 400),
+    telnyxEnabled: smsProvider === 'telnyx',
+    telnyxApiKey: rawTelnyxApiKey || (smsProvider === 'telnyx' ? rawSmsApiKey : ''),
+    telnyxFromNumber: rawTelnyxFrom || (smsProvider === 'telnyx' ? rawSmsFrom : ''),
     telnyxMessagingProfileId: cleanStr(src.telnyxMessagingProfileId, 128),
-    telnyxRelayUrl: cleanStr(src.telnyxRelayUrl, 240).replace(/\/+$/, ''),
+    telnyxRelayUrl: rawTelnyxRelay || (smsProvider === 'telnyx' ? rawSmsWebhook : ''),
+    emailClientPref,
+    pharmacySenderEmail,
+    emailSignature: cleanStr(src.emailSignature, 140),
     persistSecretsLocally: src.persistSecretsLocally === true,
     updatedAt: cleanStr(src.updatedAt, 40) || null,
   };
@@ -3389,7 +3416,7 @@ export class PharmacyVault {
     return `${targetOrigin}/formulaire?kiosk=1#${params.toString()}`;
   }
 
-  buildWaitingRoomUrl({ origin }) {
+  buildWaitingRoomUrl({ origin, compact = false }) {
     const base = String(origin ?? '').replace(/\/+$/, '');
     const pub = this.crypto.encodePublicKeyCompact(this.meta.inboxIdentity.publicJwk);
     const params = new URLSearchParams();
@@ -3397,7 +3424,9 @@ export class PharmacyVault {
     params.set('patient', '1');
     params.set('v', this.meta.vaultId);
     params.set('pk', pub);
-    params.set('pn', this.meta.pharmacy.name);
+    const rawName = String(this.meta.pharmacy.name ?? '').trim();
+    const pn = compact ? (rawName.slice(0, 24).trim() || 'Pharmacie') : rawName;
+    params.set('pn', pn);
     if (this.kiosk?.offlineOnly) params.set('offline', '1');
     return `${base}/formulaire#${params.toString()}`;
   }
@@ -3659,7 +3688,7 @@ export class PharmacyVault {
     next.updatedAt = new Date().toISOString();
     await this.appendEvent('byok.set', 'clinic-byok', {
       byok: next,
-      detail: `cql=${next.cqlEnabled ? 'on' : 'off'};local=${next.localEnabled ? 'on' : 'off'};telnyx=${next.telnyxEnabled ? 'on' : 'off'}`,
+      detail: `cql=${next.cqlEnabled ? 'on' : 'off'};local=${next.localEnabled ? 'on' : 'off'};sms=${next.smsProvider};emailPref=${next.emailClientPref}`,
     });
     return this.getByokConfig();
   }
@@ -3677,11 +3706,20 @@ export class PharmacyVault {
       localEndpoint: DEFAULT_BYOK_LOCAL_ENDPOINT,
       localModel: '',
       localApiKey: '',
+      smsProvider: 'none',
+      smsApiKey: '',
+      smsUsername: '',
+      smsFromNumber: '',
+      smsWebhookUrl: '',
+      smsWebhookToken: '',
       telnyxEnabled: false,
       telnyxApiKey: '',
       telnyxFromNumber: '',
       telnyxMessagingProfileId: '',
       telnyxRelayUrl: '',
+      emailClientPref: prev.emailClientPref || 'mailto',
+      pharmacySenderEmail: prev.pharmacySenderEmail || '',
+      emailSignature: prev.emailSignature || '',
       persistSecretsLocally: false,
       updatedAt: new Date().toISOString(),
     });

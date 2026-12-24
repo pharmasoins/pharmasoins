@@ -19,10 +19,15 @@ import {
 import { EventEmitter } from 'node:events';
 import {
   BYOK_BUNDLE_SCHEMA,
+  CLICKSEND_SMS_URL,
   CQL_BYOK_DEFAULT_ENDPOINT,
   CQL_BYOK_PINNED_MODELS,
   LOCAL_BYOK_DEFAULT_ENDPOINT,
+  PINGRAM_CA_SMS_URL,
+  SMS_BYOK_PROVIDERS,
   TELNYX_API_MESSAGES_URL,
+  VOIPMS_REST_URL,
+  buildCompactPmsShare,
   buildZeroPhiEmailDraft,
   buildZeroPhiSmsText,
   callCqlByok,
@@ -38,9 +43,11 @@ import {
   normalizeByokConfig,
   readBrowserByokConfig,
   saveBrowserByokConfig,
+  sendByokSms,
   sendTelnyxByokSms,
   testCqlByokConnection,
   testLocalByokConnection,
+  validateSmsRelayUrl,
   validateTelnyxRelayUrl,
   validateZeroPhiSmsText,
 } from '../clinical/shared/byok-client.mjs';
@@ -115,7 +122,13 @@ test('byok-client encrypts secrets with AES-256-GCM + PBKDF2 600k, generates ran
   assert.equal(JSON.stringify(enc).includes('cql-secret-xyz'), false);
   assert.equal(JSON.stringify(enc).includes('KEY_TELNYX_XYZ'), false);
   const dec = await decryptByokSecrets(enc, 'ClinicPass2026!');
-  assert.deepEqual(dec, { cqlApiKey: 'cql-secret-xyz', telnyxApiKey: 'KEY_TELNYX_XYZ', localApiKey: '' });
+  assert.deepEqual(dec, {
+    cqlApiKey: 'cql-secret-xyz',
+    telnyxApiKey: 'KEY_TELNYX_XYZ',
+    localApiKey: '',
+    smsApiKey: '',
+    smsWebhookToken: '',
+  });
   await assert.rejects(() => decryptByokSecrets(enc, 'WrongPass!'));
 
   // Endpoint locked to direct.api.cql.ca unless custom explicitly enabled.
@@ -731,4 +744,229 @@ test('generic SMTP email adapter & hosted email endpoints enforce SELF_HOSTED_MO
   assert.ok(written.some((w) => w.startsWith('AUTH PLAIN ')));
   assert.ok(written.some((w) => w.startsWith('MAIL FROM:<suivi@example.ca>')));
   assert.ok(written.some((w) => w.startsWith('RCPT TO:<patient@example.invalid>')));
+});
+
+test('sendByokSms dispatches across pingram, clicksend, voipms, telnyx, and webhook while enforcing zero-PHI first', async () => {
+  assert.deepEqual(SMS_BYOK_PROVIDERS, ['none', 'pingram', 'clicksend', 'voipms', 'telnyx', 'webhook']);
+
+  // Backwards compatibility: legacy telnyxEnabled migrates to smsProvider: 'telnyx'.
+  const migrated = normalizeByokConfig({ telnyxEnabled: true, telnyxApiKey: 'KEY_LEGACY', telnyxFromNumber: '514-555-0199' });
+  assert.equal(migrated.smsProvider, 'telnyx');
+  assert.equal(migrated.smsApiKey, 'KEY_LEGACY');
+  assert.equal(migrated.smsFromNumber, '+15145550199');
+
+  // Zero-PHI blocks BEFORE any fetch across providers.
+  const phiBlock = await sendByokSms({
+    config: { smsProvider: 'pingram', smsApiKey: 'pingram_sk_test' },
+    to: '514-555-0100',
+    textOverride: 'Patient: Jean Tremblay ABCD 1234 5678 amoxicilline 500 mg',
+    piiScanner: scanPublicModePii,
+    fetchImpl: async () => { throw new Error('must not call network when PHI detected'); },
+  });
+  assert.equal(phiBlock.ok, false);
+  assert.equal(phiBlock.error, 'SMS_PHI_BLOCKED');
+
+  const seen = [];
+  const mockFetch = async (url, init) => {
+    seen.push({ url: String(url), method: init?.method, headers: init?.headers || {}, body: init?.body });
+    if (String(url).includes('voip.ms')) {
+      return new Response(JSON.stringify({ status: 'success', sms: '12345' }), { status: 200 });
+    }
+    if (String(url).includes('clicksend.com')) {
+      return new Response(JSON.stringify({ response_code: 'SUCCESS' }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ id: 'ok-1' }), { status: 200 });
+  };
+
+  // 1. Pingram Canada (Montréal)
+  const pg = await sendByokSms({
+    config: { smsProvider: 'pingram', smsApiKey: 'pingram_sk_123' },
+    to: '514-555-0100',
+    url: 'https://pharmasoins.ca/p/ph-demo',
+    pharmacyName: 'Pharmacie Démo',
+    fetchImpl: mockFetch,
+  });
+  assert.equal(pg.ok, true);
+  assert.equal(pg.provider, 'pingram');
+  assert.equal(pg.endpoint, 'pingram-ca');
+  assert.equal(seen[0].url, PINGRAM_CA_SMS_URL);
+  assert.equal(seen[0].headers.Authorization, 'Bearer pingram_sk_123');
+
+  // 2. ClickSend (Basic auth, shared CA pool)
+  const cs = await sendByokSms({
+    config: { smsProvider: 'clicksend', smsUsername: 'rx@example.ca', smsApiKey: 'cs-key-123' },
+    to: '514-555-0100',
+    url: 'https://pharmasoins.ca/p/ph-demo',
+    fetchImpl: mockFetch,
+  });
+  assert.equal(cs.ok, true);
+  assert.equal(cs.provider, 'clicksend');
+  assert.equal(seen[1].url, CLICKSEND_SMS_URL);
+  assert.match(seen[1].headers.Authorization, /^Basic /);
+
+  // 3. VoIP.ms (POST form-urlencoded; no credentials in query string)
+  const vm = await sendByokSms({
+    config: { smsProvider: 'voipms', smsUsername: 'rx@example.ca', smsApiKey: 'vp-pass', smsFromNumber: '514-555-0199' },
+    to: '514-555-0100',
+    url: 'https://pharmasoins.ca/p/ph-demo',
+    fetchImpl: mockFetch,
+  });
+  assert.equal(vm.ok, true);
+  assert.equal(vm.provider, 'voipms');
+  assert.equal(seen[2].url, VOIPMS_REST_URL);
+  assert.equal(seen[2].headers['Content-Type'], 'application/x-www-form-urlencoded');
+  assert.match(seen[2].body, /method=sendSMS/);
+  assert.equal(seen[2].url.includes('vp-pass'), false);
+
+  // VoIP.ms IP allowlist error surfaces helpful guidance.
+  const vmIpErr = await sendByokSms({
+    config: { smsProvider: 'voipms', smsUsername: 'rx@example.ca', smsApiKey: 'vp-pass', smsFromNumber: '514-555-0199' },
+    to: '514-555-0100',
+    url: 'https://pharmasoins.ca/p/ph-demo',
+    fetchImpl: async () => new Response(JSON.stringify({ status: 'ip_not_enabled' }), { status: 200 }),
+  });
+  assert.equal(vmIpErr.ok, false);
+  assert.equal(vmIpErr.error, 'VOIPMS_IP_NOT_ENABLED');
+  assert.match(vmIpErr.message, /IP/i);
+
+  // 4. Telnyx
+  const tx = await sendByokSms({
+    config: { smsProvider: 'telnyx', smsApiKey: 'KEY_TX_123', smsFromNumber: '+15145550199' },
+    to: '514-555-0100',
+    url: 'https://pharmasoins.ca/p/ph-demo',
+    fetchImpl: mockFetch,
+  });
+  assert.equal(tx.ok, true);
+  assert.equal(tx.provider, 'telnyx');
+  assert.equal(seen[3].url, TELNYX_API_MESSAGES_URL);
+
+  // 5. Local webhook
+  assert.equal(validateSmsRelayUrl('https://api.pharmasoins.ca/sms').ok, false);
+  const wh = await sendByokSms({
+    config: { smsProvider: 'webhook', smsWebhookUrl: 'http://localhost:8080/sms', smsWebhookToken: 'tok-local' },
+    to: '514-555-0100',
+    url: 'https://pharmasoins.ca/p/ph-demo',
+    fetchImpl: mockFetch,
+  });
+  assert.equal(wh.ok, true);
+  assert.equal(wh.provider, 'webhook');
+  assert.equal(seen[4].url, 'http://localhost:8080/sms');
+  assert.equal(seen[4].headers.Authorization, 'Bearer tok-local');
+
+  // Secrets stay out of localStorage and wipe cleanly on clearBrowserByokKeys.
+  const local = memoryStorage();
+  const session = memoryStorage();
+  saveBrowserByokConfig({
+    smsProvider: 'pingram',
+    smsApiKey: 'pingram_sk_session_only',
+    smsWebhookToken: 'wh_secret_only',
+    emailClientPref: 'outlook',
+    pharmacySenderEmail: 'rx@pharmacie.example.ca',
+    emailSignature: 'Pharmacie Exemple · 514-555-0100',
+  }, local, session);
+  assert.equal(local.getItem('pharmasoins:byok-config-v1').includes('pingram_sk_session_only'), false);
+  assert.equal(local.getItem('pharmasoins:byok-config-v1').includes('wh_secret_only'), false);
+  const loaded = readBrowserByokConfig(local, session);
+  assert.equal(loaded.smsProvider, 'pingram');
+  assert.equal(loaded.emailClientPref, 'outlook');
+  assert.equal(loaded.pharmacySenderEmail, 'rx@pharmacie.example.ca');
+  clearBrowserByokKeys(local, session);
+  const cleared = readBrowserByokConfig(local, session);
+  assert.equal(cleared.smsProvider, 'none');
+  assert.equal(cleared.smsApiKey, '');
+  assert.equal(cleared.smsWebhookToken, '');
+});
+
+test('buildCompactPmsShare, own-email launchers, vault compact URL, and .pharmasoins round-trip cover new fields', async () => {
+  const shortPms = buildCompactPmsShare({
+    url: 'https://pharmasoins.ca/p/ph-demo',
+    pharmacyName: 'Pharmacie Érable Montréal',
+    locale: 'fr',
+  });
+  assert.equal(shortPms.singleSmsSegment, true);
+  assert.equal(shortPms.zeroPhiVerified, true);
+  assert.ok(shortPms.charCount <= 160);
+  assert.doesNotMatch(shortPms.text, /[^\x20-\x7E]/);
+
+  const longUrl = `https://pharmasoins.ca/formulaire#mode=qr&patient=1&v=${'a'.repeat(32)}&pk=${'b'.repeat(160)}&pn=Pharmacie`;
+  const longPms = buildCompactPmsShare({
+    url: longUrl,
+    shortFallbackUrl: 'https://pharmasoins.ca/formulaire',
+    pharmacyName: 'Pharmacie Démo',
+  });
+  assert.equal(longPms.singleSmsSegment, false);
+  assert.ok(longPms.shortFallbackCharCount <= 160);
+
+  // Own-email launchers (Outlook Web, Gmail, mailto:) + signature zero-PHI filtering.
+  const draft = buildZeroPhiEmailDraft({
+    url: 'https://pharmasoins.ca/p/ph-demo',
+    pharmacyName: 'Pharmacie Démo',
+    senderEmail: 'info@pharmacie.example.ca',
+    signature: 'Pharmacie Démo · 514-555-0100',
+    locale: 'fr',
+  });
+  assert.equal(draft.zeroPhiVerified, true);
+  assert.equal(draft.senderEmail, 'info@pharmacie.example.ca');
+  assert.match(draft.body, /Pharmacie Démo · 514-555-0100/);
+  assert.match(draft.body, /911/);
+  assert.match(draft.body, /811/);
+  assert.match(draft.outlookWebHref('patient@example.invalid'), /^https:\/\/outlook\.office\.com\/mail\/deeplink\/compose\?/);
+  assert.match(draft.gmailHref('patient@example.invalid'), /^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1/);
+
+  const badSigDraft = buildZeroPhiEmailDraft({
+    url: 'https://pharmasoins.ca/p/ph-demo',
+    pharmacyName: 'Pharmacie Démo',
+    signature: 'Rx amoxicilline 500 mg prête',
+    locale: 'fr',
+  });
+  assert.doesNotMatch(badSigDraft.body, /amoxicilline/i);
+
+  // Encrypted .pharmasoins bundle preserves new multi-SMS & email preference fields.
+  const cfg = {
+    smsProvider: 'clicksend',
+    smsUsername: 'rx@example.ca',
+    smsApiKey: 'cs-bundle-secret',
+    smsWebhookToken: 'wh-bundle-secret',
+    emailClientPref: 'gmail',
+    pharmacySenderEmail: 'rx@pharmacie.example.ca',
+    emailSignature: 'Équipe pharmacie',
+  };
+  const bundle = await exportEncryptedByokBundle(cfg, 'ClinicPass2026!');
+  const raw = JSON.stringify(bundle);
+  assert.equal(raw.includes('cs-bundle-secret'), false);
+  assert.equal(raw.includes('wh-bundle-secret'), false);
+  const restored = await importEncryptedByokBundle(raw, 'ClinicPass2026!');
+  assert.equal(restored.smsProvider, 'clicksend');
+  assert.equal(restored.smsUsername, 'rx@example.ca');
+  assert.equal(restored.smsApiKey, 'cs-bundle-secret');
+  assert.equal(restored.smsWebhookToken, 'wh-bundle-secret');
+  assert.equal(restored.emailClientPref, 'gmail');
+  assert.equal(restored.pharmacySenderEmail, 'rx@pharmacie.example.ca');
+
+  // PharmacyVault compact waiting-room URL trims long pharmacy names safely.
+  const store = createSharedMemoryStore();
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+  const adapter = new MemoryVaultAdapter(store, 'CompactUrlVault');
+  const { vault } = await PharmacyVault.create({
+    adapter,
+    pharmacy: { name: 'Pharmacie Avec Un Nom Extrêmement Long Pour Tester La Troncature' },
+    passphrase: 'StrongPassword2026!',
+    iterations: 310_000,
+    modules,
+    idleTimeoutMs: 0,
+  });
+  const fullUrl = vault.buildWaitingRoomUrl({ origin: 'https://pharmasoins.ca' });
+  const compactUrl = vault.buildWaitingRoomUrl({ origin: 'https://pharmasoins.ca', compact: true });
+  assert.ok(compactUrl.length < fullUrl.length);
+  const hp = new URLSearchParams(new URL(compactUrl).hash.slice(1));
+  assert.ok((hp.get('pn') || '').length <= 24);
+  await vault.setByokConfig(cfg);
+  assert.equal(vault.getByokConfig().smsProvider, 'clicksend');
+  assert.equal(vault.getByokConfig().emailClientPref, 'gmail');
+  assert.equal(JSON.stringify(vault.auditLog).includes('cs-bundle-secret'), false);
+  await vault.clearByokKeys();
+  assert.equal(vault.getByokConfig().smsProvider, 'none');
+  assert.equal(vault.getByokConfig().smsApiKey, '');
+  assert.equal(vault.getByokConfig().emailClientPref, 'gmail');
+  vault.lock('done');
 });

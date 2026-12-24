@@ -15,7 +15,10 @@ import {
   BYOK_SECRETS_SESSION_KEY,
   CQL_BYOK_DEFAULT_ENDPOINT,
   CQL_BYOK_PINNED_MODELS,
+  EMAIL_CLIENT_PREFS,
   LOCAL_BYOK_DEFAULT_ENDPOINT,
+  SMS_BYOK_PROVIDERS,
+  buildCompactPmsShare,
   buildZeroPhiEmailDraft,
   buildZeroPhiSmsText,
   callCqlByok,
@@ -29,9 +32,11 @@ import {
   normalizeByokConfig,
   readBrowserByokConfig,
   saveBrowserByokConfig,
+  sendByokSms,
   sendTelnyxByokSms,
   testCqlByokConnection,
   testLocalByokConnection,
+  validateSmsRelayUrl,
   validateTelnyxRelayUrl,
 } from '/relay/v1/byok-client.js';
 
@@ -241,7 +246,13 @@ function resetEphemeralPrintHeader() {
 function getByokState() {
   if (activeVault && !activeVault.locked && typeof activeVault.getByokConfig === 'function') {
     const v = activeVault.getByokConfig();
-    if (v?.cqlApiKey || v?.telnyxApiKey || v?.localApiKey || v?.cqlEnabled || v?.localEnabled || v?.telnyxEnabled || v?.cqlClinicCacheSalt) {
+    if (
+      v?.cqlApiKey || v?.telnyxApiKey || v?.localApiKey || v?.smsApiKey || v?.smsWebhookToken
+      || v?.cqlEnabled || v?.localEnabled || v?.telnyxEnabled
+      || (v?.smsProvider && v.smsProvider !== 'none')
+      || v?.pharmacySenderEmail || (v?.emailClientPref && v.emailClientPref !== 'mailto') || v?.emailSignature
+      || v?.cqlClinicCacheSalt
+    ) {
       return normalizeByokConfig(v);
     }
   }
@@ -266,10 +277,248 @@ function getActiveCqlByokConfig() {
   return byok;
 }
 
+function getActiveSmsByokConfig() {
+  const byok = getByokState();
+  const provider = byok.smsProvider !== 'none'
+    ? byok.smsProvider
+    : (byok.telnyxEnabled ? 'telnyx' : 'none');
+  if (provider === 'pingram') return byok.smsApiKey ? byok : null;
+  if (provider === 'clicksend') return (byok.smsUsername && byok.smsApiKey) ? byok : null;
+  if (provider === 'voipms') return (byok.smsUsername && byok.smsApiKey && byok.smsFromNumber) ? byok : null;
+  if (provider === 'telnyx') {
+    return ((byok.telnyxApiKey || byok.smsApiKey) && (byok.telnyxFromNumber || byok.smsFromNumber)) ? byok : null;
+  }
+  if (provider === 'webhook') return byok.smsWebhookUrl ? byok : null;
+  return null;
+}
+
 function getActiveTelnyxByokConfig() {
   const byok = getByokState();
-  if (!byok.telnyxEnabled || !byok.telnyxApiKey || !byok.telnyxFromNumber) return null;
+  if (byok.smsProvider !== 'telnyx' && !byok.telnyxEnabled) return null;
+  if (!(byok.telnyxApiKey || byok.smsApiKey) || !(byok.telnyxFromNumber || byok.smsFromNumber)) return null;
   return byok;
+}
+
+const SMS_PROVIDER_LABELS = Object.freeze({
+  none: { fr: 'Manuel · PMS', en: 'Manual · PMS' },
+  pingram: { fr: 'Pingram CA', en: 'Pingram CA' },
+  clicksend: { fr: 'ClickSend', en: 'ClickSend' },
+  voipms: { fr: 'VoIP.ms CA', en: 'VoIP.ms CA' },
+  telnyx: { fr: 'Telnyx', en: 'Telnyx' },
+  webhook: { fr: 'Webhook local', en: 'Local webhook' },
+});
+
+const EMAIL_PREF_LABELS = Object.freeze({
+  mailto: { fr: 'Messagerie du poste', en: 'Desktop email' },
+  outlook: { fr: 'Outlook Web', en: 'Outlook Web' },
+  gmail: { fr: 'Gmail', en: 'Gmail' },
+  copy: { fr: 'Copier le courriel', en: 'Copy email' },
+});
+
+const SMS_PROVIDER_GUIDES = Object.freeze({
+  pingram: {
+    calloutFr: 'Recommandé (Montréal, Canada) : aucune ligne à acheter, 1 seule clé API. Contrat direct Pharmacie ↔ Pingram.',
+    calloutEn: 'Recommended (Montreal, Canada): no phone number purchase required, 1 API key. Direct Pharmacy ↔ Pingram contract.',
+    stepsFr: [
+      'Créez le compte de votre pharmacie sur pingram.io (région Canada / api.ca.pingram.io).',
+      'Copiez votre clé API (pingram_sk_…) et collez-la ci-dessous.',
+      'Envoyez un SMS test vers le téléphone de la pharmacie.',
+    ],
+    stepsEn: [
+      'Create your pharmacy account on pingram.io (Canada region / api.ca.pingram.io).',
+      'Copy your API key (pingram_sk_…) and paste it below.',
+      'Send a test SMS to the pharmacy phone.',
+    ],
+    linkText: 'pingram.io',
+    linkHref: 'https://www.pingram.io',
+    username: false,
+    keyLabelFr: 'Clé API Pingram (masquée)',
+    keyPlaceholder: 'pingram_sk_...',
+    from: true,
+    fromLabelFr: 'Expéditeur / numéro (optionnel)',
+    webhook: false,
+  },
+  clicksend: {
+    calloutFr: 'Simple prépayé : expéditeur canadien partagé inclus, aucun numéro mensuel requis. Contrat direct Pharmacie ↔ ClickSend.',
+    calloutEn: 'Simple pay-as-you-go: shared Canadian sender included, no monthly number required. Direct Pharmacy ↔ ClickSend contract.',
+    stepsFr: [
+      'Créez un compte prépayé sur clicksend.com et copiez votre nom d’utilisateur.',
+      'Générez une clé API dans Developers → API Credentials.',
+      'Saisissez les deux identifiants ci-dessous et testez sur le téléphone de la pharmacie.',
+    ],
+    stepsEn: [
+      'Create a pay-as-you-go account on clicksend.com and copy your username.',
+      'Generate an API key under Developers → API Credentials.',
+      'Enter both credentials below and test on the pharmacy phone.',
+    ],
+    linkText: 'clicksend.com',
+    linkHref: 'https://www.clicksend.com',
+    username: true,
+    usernameLabelFr: 'Nom d’utilisateur ClickSend',
+    keyLabelFr: 'Clé API ClickSend (masquée)',
+    keyPlaceholder: 'Clé API ClickSend',
+    from: true,
+    fromLabelFr: 'Numéro / expéditeur (optionnel)',
+    webhook: false,
+  },
+  voipms: {
+    calloutFr: 'Fournisseur canadien VoIP.ms : utilisez votre numéro DID 10 chiffres existant. Autorisez l’adresse IP de la pharmacie dans VoIP.ms (Paramètres API → IP autorisées).',
+    calloutEn: 'Canadian VoIP.ms carrier: reuse your existing 10-digit DID. Allowlist your pharmacy IP in VoIP.ms (API Settings → Enabled IPs).',
+    stepsFr: [
+      'Dans le portail voip.ms, activez l’API REST et ajoutez l’IP publique de la pharmacie.',
+      'Activez SMS sur votre numéro DID canadien (10 chiffres).',
+      'Entrez le courriel API, le mot de passe API et le DID ci-dessous, puis testez.',
+    ],
+    stepsEn: [
+      'In the voip.ms portal, enable the REST API and allowlist your pharmacy public IP.',
+      'Enable SMS on your Canadian 10-digit DID.',
+      'Enter the API email, API password, and DID below, then test.',
+    ],
+    linkText: 'voip.ms',
+    linkHref: 'https://voip.ms',
+    username: true,
+    usernameLabelFr: 'Courriel API VoIP.ms',
+    keyLabelFr: 'Mot de passe API VoIP.ms',
+    keyPlaceholder: 'Mot de passe API',
+    from: true,
+    fromLabelFr: 'Numéro DID canadien (10 chiffres) *',
+    webhook: false,
+  },
+  webhook: {
+    calloutFr: 'Passerelle locale (localhost) ou serveur auto-hébergé de la pharmacie. Reçoit POST { to, message, url }.',
+    calloutEn: 'Local gateway (localhost) or pharmacy self-hosted server. Receives POST { to, message, url }.',
+    stepsFr: [
+      'Démarrez votre relais local (ex. http://localhost:8080/sms) ou serveur HTTPS privé.',
+      'Collez l’URL et, au besoin, un jeton Bearer facultatif.',
+      'Envoyez un SMS test (aucune donnée patient).',
+    ],
+    stepsEn: [
+      'Start your local relay (e.g. http://localhost:8080/sms) or private HTTPS server.',
+      'Paste the URL and an optional Bearer token if required.',
+      'Send a test SMS (zero patient data).',
+    ],
+    linkText: '',
+    linkHref: '',
+    username: false,
+    keyLabelFr: '',
+    keyPlaceholder: '',
+    from: false,
+    fromLabelFr: '',
+    webhook: true,
+  },
+});
+
+let selectedSmsProviderDraft = null;
+
+function renderSmsProviderGuide(providerRaw) {
+  const en = isDashEn();
+  const provider = SMS_BYOK_PROVIDERS.includes(providerRaw) ? providerRaw : 'none';
+  selectedSmsProviderDraft = provider;
+
+  for (const btn of document.querySelectorAll?.('#byok-sms-provider-grid [data-sms-provider]') ?? []) {
+    const active = btn.dataset.smsProvider === provider;
+    btn.classList?.toggle?.('is-selected', active);
+    btn.setAttribute('aria-checked', String(active));
+  }
+  const noneBox = $('byok-sms-none-box');
+  const genericForm = $('byok-sms-generic-form');
+  const telnyxCard = $('byok-telnyx-card');
+  if (noneBox) noneBox.hidden = provider !== 'none';
+  if (genericForm) genericForm.hidden = provider === 'none' || provider === 'telnyx';
+  if (telnyxCard) telnyxCard.hidden = provider !== 'telnyx';
+
+  const guide = SMS_PROVIDER_GUIDES[provider];
+  if (!guide) return;
+
+  const host = $('byok-sms-steps-host');
+  if (host) {
+    const callout = document.createElement('p');
+    callout.className = 'byok-legal-callout small';
+    callout.textContent = en ? guide.calloutEn : guide.calloutFr;
+    if (guide.linkHref && guide.linkText) {
+      callout.append(' ');
+      const a = document.createElement('a');
+      a.href = guide.linkHref;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = guide.linkText;
+      callout.append(a);
+    }
+    const ol = document.createElement('ol');
+    ol.className = 'small byok-guided-steps';
+    for (const stepText of (en ? guide.stepsEn : guide.stepsFr)) {
+      const li = document.createElement('li');
+      li.textContent = stepText;
+      ol.append(li);
+    }
+    host.replaceChildren(callout, ol);
+  }
+
+  if ($('byok-sms-username-wrap')) $('byok-sms-username-wrap').hidden = !guide.username;
+  if ($('byok-sms-username-label') && guide.usernameLabelFr) {
+    $('byok-sms-username-label').textContent = guide.usernameLabelFr;
+  }
+  if ($('byok-sms-key-wrap')) $('byok-sms-key-wrap').hidden = provider === 'webhook';
+  if ($('byok-sms-key-label') && guide.keyLabelFr) {
+    $('byok-sms-key-label').textContent = guide.keyLabelFr;
+  }
+  if ($('byok-sms-key') && guide.keyPlaceholder) {
+    $('byok-sms-key').placeholder = guide.keyPlaceholder;
+  }
+  if ($('byok-sms-from-wrap')) $('byok-sms-from-wrap').hidden = !guide.from;
+  if ($('byok-sms-from-label') && guide.fromLabelFr) {
+    $('byok-sms-from-label').textContent = guide.fromLabelFr;
+  }
+  if ($('byok-sms-webhook-url-wrap')) $('byok-sms-webhook-url-wrap').hidden = !guide.webhook;
+  if ($('byok-sms-webhook-token-wrap')) $('byok-sms-webhook-token-wrap').hidden = !guide.webhook;
+  if ($('byok-sms-csp-hint')) $('byok-sms-csp-hint').hidden = !guide.webhook;
+}
+
+function syncSettingsOverviewStrip() {
+  const en = isDashEn();
+  const mode = readAiProviderConfig().mode;
+  const localByok = getActiveLocalByokConfig();
+  const cqlByok = getActiveCqlByokConfig();
+  const byok = getByokState();
+  const activeSms = getActiveSmsByokConfig();
+
+  const aiChip = $('settings-overview-ai');
+  if (aiChip) {
+    let label = en ? 'AI: Public Mode' : 'IA : Mode Public';
+    let configured = false;
+    if (mode === AI_MODE_DISABLED) {
+      label = en ? 'AI: Disabled (offline)' : 'IA : Désactivée (hors ligne)';
+    } else if (mode === AI_MODE_SELF_HOSTED) {
+      label = en ? 'AI: Local server' : 'IA : Serveur local';
+      configured = true;
+    } else if (localByok) {
+      label = en ? 'AI: Local (localhost)' : 'IA : Locale (localhost)';
+      configured = true;
+    } else if (cqlByok) {
+      label = en ? 'AI: CQL BYOK (CA-BC)' : 'IA : CQL BYOK (CA-BC)';
+      configured = true;
+    }
+    aiChip.textContent = label;
+    aiChip.classList?.toggle?.('is-configured', configured);
+  }
+
+  const smsChip = $('settings-overview-sms');
+  if (smsChip) {
+    const prov = activeSms ? (activeSms.smsProvider || 'telnyx') : 'none';
+    const meta = SMS_PROVIDER_LABELS[prov] || SMS_PROVIDER_LABELS.none;
+    smsChip.textContent = en ? `SMS: ${meta.en}` : `SMS : ${meta.fr}`;
+    smsChip.classList?.toggle?.('is-configured', Boolean(activeSms));
+  }
+
+  const emailChip = $('settings-overview-email');
+  if (emailChip) {
+    const prefMeta = EMAIL_PREF_LABELS[byok.emailClientPref] || EMAIL_PREF_LABELS.mailto;
+    const sender = byok.pharmacySenderEmail || currentPharmacy?.email || '';
+    emailChip.textContent = en
+      ? `Email: ${prefMeta.en}${sender ? ` · ${sender}` : ''}`
+      : `Courriel : ${prefMeta.fr}${sender ? ` · ${sender}` : ''}`;
+    emailChip.classList?.toggle?.('is-configured', Boolean(sender || byok.emailClientPref !== 'mailto'));
+  }
 }
 
 function syncWorkspaceModeBadge() {
@@ -457,7 +706,7 @@ async function runLocalByokJson(task, payload, { signal, maxTokens = 4096 } = {}
   };
 }
 
-function syncByokSettingsUi() {
+function syncByokSettingsUi({ syncEmailInputs = true, syncSmsInputs = true } = {}) {
   const en = isDashEn();
   const byok = getByokState();
   if ($('byok-cql-enabled')) $('byok-cql-enabled').checked = byok.cqlEnabled;
@@ -509,16 +758,66 @@ function syncByokSettingsUi() {
   if ($('byok-telnyx-relay-url') && document.activeElement !== $('byok-telnyx-relay-url')) $('byok-telnyx-relay-url').value = byok.telnyxRelayUrl;
   const telBadge = $('byok-telnyx-summary-badge');
   if (telBadge) {
-    const active = Boolean(byok.telnyxEnabled && byok.telnyxApiKey && byok.telnyxFromNumber);
+    const active = Boolean(byok.smsProvider === 'telnyx' && (byok.telnyxApiKey || byok.smsApiKey) && (byok.telnyxFromNumber || byok.smsFromNumber));
     telBadge.textContent = active
       ? (en ? 'Active · BYOK' : 'Actif · BYOK')
       : (en ? 'Disabled' : 'Désactivé');
     telBadge.className = `ai-route-badge ${active ? 'is-active' : 'is-standby'}`;
   }
+
+  const senderEmailFallback = byok.pharmacySenderEmail || currentPharmacy?.email || activeVault?.meta?.pharmacy?.email || '';
+  if (syncEmailInputs && $('byok-email-sender') && document.activeElement !== $('byok-email-sender')) {
+    $('byok-email-sender').value = senderEmailFallback;
+  }
+  if (syncEmailInputs) {
+    if ($('byok-email-client') && document.activeElement !== $('byok-email-client')) {
+      $('byok-email-client').value = byok.emailClientPref || 'mailto';
+    }
+    if ($('byok-email-signature') && document.activeElement !== $('byok-email-signature')) {
+      $('byok-email-signature').value = byok.emailSignature || '';
+    }
+  }
+  const emailBadge = $('byok-email-summary-badge');
+  if (emailBadge) {
+    const prefMeta = EMAIL_PREF_LABELS[byok.emailClientPref] || EMAIL_PREF_LABELS.mailto;
+    emailBadge.textContent = en ? prefMeta.en : prefMeta.fr;
+    emailBadge.className = `ai-route-badge ${(byok.pharmacySenderEmail || byok.emailClientPref !== 'mailto') ? 'is-active' : 'is-standby'}`;
+  }
+
+  if (syncSmsInputs) {
+    if ($('byok-sms-username') && document.activeElement !== $('byok-sms-username')) {
+      $('byok-sms-username').value = byok.smsUsername || '';
+    }
+    if ($('byok-sms-key') && document.activeElement !== $('byok-sms-key')) {
+      $('byok-sms-key').value = byok.smsProvider === 'telnyx' ? '' : (byok.smsApiKey || '');
+    }
+    if ($('byok-sms-from') && document.activeElement !== $('byok-sms-from')) {
+      $('byok-sms-from').value = byok.smsProvider === 'telnyx' ? '' : (byok.smsFromNumber || '');
+    }
+    if ($('byok-sms-webhook-url') && document.activeElement !== $('byok-sms-webhook-url')) {
+      $('byok-sms-webhook-url').value = byok.smsProvider === 'telnyx' ? '' : (byok.smsWebhookUrl || '');
+    }
+    if ($('byok-sms-webhook-token') && document.activeElement !== $('byok-sms-webhook-token')) {
+      $('byok-sms-webhook-token').value = byok.smsWebhookToken || '';
+    }
+  }
+  const activeSms = getActiveSmsByokConfig();
+  const smsBadge = $('byok-sms-summary-badge');
+  if (smsBadge) {
+    const prov = activeSms ? activeSms.smsProvider : 'none';
+    const meta = SMS_PROVIDER_LABELS[prov] || SMS_PROVIDER_LABELS.none;
+    smsBadge.textContent = activeSms
+      ? (en ? `Active · ${meta.en}` : `Actif · ${meta.fr}`)
+      : (en ? 'Manual · PMS' : 'Manuel · PMS');
+    smsBadge.className = `ai-route-badge ${activeSms ? 'is-active' : 'is-standby'}`;
+  }
+  const draftToRender = selectedSmsProviderDraft ?? byok.smsProvider ?? 'none';
+  renderSmsProviderGuide(draftToRender);
+  syncSettingsOverviewStrip();
   syncWorkspaceModeBadge();
 }
 
-async function persistByokPatch(patch) {
+async function persistByokPatch(patch, { syncEmailInputs = true, syncSmsInputs = true } = {}) {
   const current = getByokState();
   const merged = normalizeByokConfig({ ...current, ...patch });
   if (!merged.cqlClinicCacheSalt) merged.cqlClinicCacheSalt = generateClinicCacheSalt();
@@ -526,7 +825,7 @@ async function persistByokPatch(patch) {
     await activeVault.setByokConfig(merged);
   }
   saveBrowserByokConfig(merged, safeStorage('localStorage'), safeStorage('sessionStorage'));
-  syncByokSettingsUi();
+  syncByokSettingsUi({ syncEmailInputs, syncSmsInputs });
   updateDirectLinkUi();
   return merged;
 }
@@ -1919,6 +2218,11 @@ function populatePharmacyProfile(pharmacy) {
   if ($('profile-phone-input')) $('profile-phone-input').value = formatDashPhone(pharmacy.phone || '');
   if ($('profile-fax')) $('profile-fax').value = formatDashPhone(pharmacy.fax || '');
   if ($('profile-email')) $('profile-email').value = pharmacy.email || '';
+  const byok = getByokState();
+  if ($('byok-email-sender') && !byok.pharmacySenderEmail && document.activeElement !== $('byok-email-sender')) {
+    $('byok-email-sender').value = pharmacy.email || '';
+  }
+  syncSettingsOverviewStrip();
 }
 
 async function loadProfile() {
@@ -10199,18 +10503,29 @@ function printCaseSummary({ asPdf = false } = {}) {
   globalThis.print?.();
 }
 
+function patientShortShareUrl({ locale = 'fr' } = {}) {
+  const origin = String(location.origin || '').replace(/\/+$/, '');
+  if (!activeVault && currentPharmacy?.id && /^[a-zA-Z0-9_-]{3,80}$/.test(currentPharmacy.id)) {
+    return `${origin}/p/${encodeURIComponent(currentPharmacy.id)}${locale === 'en' ? '?l=en' : ''}`;
+  }
+  if (activeVault) return activeVault.buildWaitingRoomUrl({ origin, compact: true });
+  return `${origin}/formulaire${locale === 'en' ? '?lang=en' : ''}`;
+}
+
 function updateDirectLinkUi() {
+  const en = isDashEn();
   const isSms = directLinkChannel === 'sms';
   const smsBtn = $('direct-link-tab-sms');
   const emailBtn = $('direct-link-tab-email');
-  const telnyxByok = getActiveTelnyxByokConfig();
+  const smsByok = getActiveSmsByokConfig();
+  const byok = getByokState();
   if (smsBtn) {
     smsBtn.setAttribute('aria-checked', String(isSms));
-    smsBtn.classList?.toggle('is-selected', isSms);
+    smsBtn.classList?.toggle?.('is-selected', isSms);
   }
   if (emailBtn) {
     emailBtn.setAttribute('aria-checked', String(!isSms));
-    emailBtn.classList?.toggle('is-selected', !isSms);
+    emailBtn.classList?.toggle?.('is-selected', !isSms);
   }
   const input = $('direct-link-dest');
   if (input) {
@@ -10221,19 +10536,84 @@ function updateDirectLinkUi() {
   }
   const cap = directLinkCapabilities;
   const channelCap = cap?.ok ? (isSms ? cap.sms : cap.email) : null;
-  const serverChannelDisabled = (!isSms || !telnyxByok) && cap?.ok && channelCap && !channelCap.ready && channelCap.reason === 'self-hosted-only';
+  const serverChannelDisabled = (!isSms || !smsByok) && cap?.ok && channelCap && !channelCap.ready && channelCap.reason === 'self-hosted-only';
   const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
   const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
+  const senderEmail = byok.pharmacySenderEmail || currentPharmacy?.email || activeVault?.meta?.pharmacy?.email || '';
   const qrUrl = patientQrUrl();
-  const smsMsg = buildZeroPhiSmsText({ url: qrUrl, pharmacyName, locale });
-  const emailDraft = buildZeroPhiEmailDraft({ url: qrUrl, pharmacyName, locale });
+  const compactUrl = patientShortShareUrl({ locale });
+  const origin = String(location.origin || '').replace(/\/+$/, '');
+  const shortFallbackUrl = (!activeVault && currentPharmacy?.id && /^[a-zA-Z0-9_-]{3,80}$/.test(currentPharmacy.id))
+    ? `${origin}/p/${encodeURIComponent(currentPharmacy.id)}${locale === 'en' ? '?l=en' : ''}`
+    : `${origin}/formulaire${locale === 'en' ? '?lang=en' : ''}`;
+  const pmsShare = buildCompactPmsShare({ url: compactUrl, shortFallbackUrl, pharmacyName, locale });
+  const smsMsg = buildZeroPhiSmsText({ url: compactUrl, pharmacyName, locale });
+  const emailDraft = buildZeroPhiEmailDraft({
+    url: qrUrl,
+    pharmacyName,
+    senderEmail,
+    signature: byok.emailSignature,
+    locale,
+  });
+  const charPill = $('direct-link-pms-chars');
+  if (charPill) {
+    charPill.textContent = pmsShare.singleSmsSegment
+      ? (en ? `${pmsShare.charCount} chars · 1 SMS` : `${pmsShare.charCount} car. · 1 SMS`)
+      : (en ? `${pmsShare.charCount} chars` : `${pmsShare.charCount} car.`);
+    charPill.classList?.toggle?.('is-long', !pmsShare.singleSmsSegment);
+  }
+  if ($('direct-link-copy-short-url-btn')) {
+    $('direct-link-copy-short-url-btn').hidden = pmsShare.singleSmsSegment;
+  }
   if ($('direct-link-sms-uri')) {
     const rawDest = isSms ? String($('direct-link-dest')?.value ?? '').replace(/[^\d+]/g, '') : '';
     $('direct-link-sms-uri').href = `sms:${rawDest}?&body=${encodeURIComponent(smsMsg)}`;
   }
+  const rawEmail = !isSms ? String($('direct-link-dest')?.value ?? '').trim() : '';
   if ($('direct-link-mailto-btn')) {
-    const rawEmail = !isSms ? String($('direct-link-dest')?.value ?? '').trim() : '';
     $('direct-link-mailto-btn').href = emailDraft.mailtoHref(rawEmail);
+  }
+  if ($('direct-link-outlook-btn')) {
+    $('direct-link-outlook-btn').href = emailDraft.outlookWebHref(rawEmail);
+  }
+  if ($('direct-link-gmail-btn')) {
+    $('direct-link-gmail-btn').href = emailDraft.gmailHref(rawEmail);
+  }
+  const openEmailBtn = $('direct-link-open-email-btn');
+  if (openEmailBtn) {
+    const pref = byok.emailClientPref || 'mailto';
+    if (pref === 'outlook') {
+      openEmailBtn.href = emailDraft.outlookWebHref(rawEmail);
+      openEmailBtn.target = '_blank';
+      openEmailBtn.rel = 'noopener noreferrer';
+      openEmailBtn.textContent = en ? 'Open Outlook Web' : 'Ouvrir Outlook Web';
+    } else if (pref === 'gmail') {
+      openEmailBtn.href = emailDraft.gmailHref(rawEmail);
+      openEmailBtn.target = '_blank';
+      openEmailBtn.rel = 'noopener noreferrer';
+      openEmailBtn.textContent = en ? 'Open Gmail' : 'Ouvrir Gmail';
+    } else if (pref === 'copy') {
+      openEmailBtn.href = '#';
+      openEmailBtn.removeAttribute('target');
+      openEmailBtn.removeAttribute('rel');
+      openEmailBtn.textContent = en ? 'Copy email draft' : 'Copier mon courriel';
+    } else {
+      openEmailBtn.href = emailDraft.mailtoHref(rawEmail);
+      openEmailBtn.removeAttribute('target');
+      openEmailBtn.removeAttribute('rel');
+      openEmailBtn.textContent = en ? 'Open my email' : 'Ouvrir mon courriel';
+    }
+  }
+  const senderNote = $('direct-link-sender-note');
+  if (senderNote) {
+    if (senderEmail) {
+      senderNote.textContent = en
+        ? `Configured sender: ${senderEmail} — zero patient email touches pharmasoins.ca.`
+        : `Messagerie configurée : ${senderEmail} — aucun courriel patient ne transite par pharmasoins.ca.`;
+      senderNote.hidden = false;
+    } else {
+      senderNote.hidden = true;
+    }
   }
   const smsFallbackBox = $('direct-link-sms-fallback');
   if (smsFallbackBox) {
@@ -10243,10 +10623,10 @@ function updateDirectLinkUi() {
   if (sendBtn) {
     sendBtn.textContent = isSms ? 'Envoyer par SMS' : 'Envoyer par courriel';
     sendBtn.hidden = Boolean(serverChannelDisabled);
-    sendBtn.disabled = directLinkBusy || (!(isSms && telnyxByok) && Boolean(cap?.ok && channelCap && !channelCap.ready));
+    sendBtn.disabled = directLinkBusy || (!(isSms && smsByok) && Boolean(cap?.ok && channelCap && !channelCap.ready));
   }
-  if (isSms && telnyxByok) {
-    text('direct-link-channel-status', 'Prêt · SMS BYOK direct');
+  if (isSms && smsByok) {
+    text('direct-link-channel-status', en ? 'Ready · Direct SMS BYOK' : 'Prêt · SMS BYOK direct');
     return;
   }
   if (!cap?.ok) {
@@ -10345,25 +10725,23 @@ async function sendDirectLink() {
   text('direct-link-status', isSms ? 'Envoi du SMS en cours…' : 'Envoi du courriel en cours…');
   try {
     const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
-    const telnyxByok = isSms ? getActiveTelnyxByokConfig() : null;
-    if (isSms && telnyxByok) {
-      const baseUrl = patientQrUrl();
-      const u = new URL(baseUrl, location.origin);
-      if (locale === 'en') u.searchParams.set('lang', 'en');
+    const smsByok = isSms ? getActiveSmsByokConfig() : null;
+    if (isSms && smsByok) {
+      const shareUrl = patientShortShareUrl({ locale });
       const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
-      const smsRes = await sendTelnyxByokSms({
-        config: telnyxByok,
+      const smsRes = await sendByokSms({
+        config: smsByok,
         to: raw,
-        url: u.toString(),
+        url: shareUrl,
         pharmacyName,
         locale,
         piiScanner: scanPublicModePii,
       });
       if (smsRes.ok) {
         if ($('direct-link-dest')) $('direct-link-dest').value = '';
-        text('direct-link-status', 'Lien envoyé directement par Telnyx BYOK (zéro transit pharmasoins.ca).');
+        text('direct-link-status', 'Lien envoyé directement par SMS BYOK (zéro transit pharmasoins.ca).');
       } else {
-        text('direct-link-status', smsRes.message || 'Échec de l’envoi SMS Telnyx BYOK.');
+        text('direct-link-status', smsRes.message || 'Échec de l’envoi SMS BYOK.');
       }
       return;
     }
@@ -12669,16 +13047,44 @@ function bindDashboardOnce() {
   $('patient-qr-copy')?.addEventListener('click', () => {
     void copyText($('patient-qr-link')?.href ?? patientQrUrl(), 'patient-qr-message', 'Lien patient copié.');
   });
+  $('direct-link-copy-pms-btn')?.addEventListener('click', () => {
+    const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
+    const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
+    const pmsShare = buildCompactPmsShare({ url: patientShortShareUrl({ locale }), pharmacyName, locale });
+    void copyText(pmsShare.text, 'direct-link-status', `Texte PMS copié (${pmsShare.charCount} car.) — prêt à coller dans Ubik, PrioRx ou RxPro.`);
+  });
+  $('direct-link-copy-short-url-btn')?.addEventListener('click', () => {
+    const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
+    const origin = String(location.origin || '').replace(/\/+$/, '');
+    const shortUrl = (!activeVault && currentPharmacy?.id && /^[a-zA-Z0-9_-]{3,80}$/.test(currentPharmacy.id))
+      ? `${origin}/p/${encodeURIComponent(currentPharmacy.id)}${locale === 'en' ? '?l=en' : ''}`
+      : `${origin}/formulaire${locale === 'en' ? '?lang=en' : ''}`;
+    const pmsShare = buildCompactPmsShare({ url: shortUrl, shortFallbackUrl: shortUrl, pharmacyName: currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '', locale });
+    void copyText(pmsShare.shortFallbackText, 'direct-link-status', `Lien court PMS copié (${pmsShare.shortFallbackCharCount} car. · 1 SMS).`);
+  });
   $('direct-link-copy-sms-btn')?.addEventListener('click', () => {
     const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
     const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
-    const smsMsg = buildZeroPhiSmsText({ url: patientQrUrl(), pharmacyName, locale });
+    const smsMsg = buildZeroPhiSmsText({ url: patientShortShareUrl({ locale }), pharmacyName, locale });
     void copyText(smsMsg, 'direct-link-status', 'Texte SMS générique copié (zéro donnée clinique).');
+  });
+  $('direct-link-open-email-btn')?.addEventListener('click', (event) => {
+    const byok = getByokState();
+    if (byok.emailClientPref === 'copy') {
+      event.preventDefault?.();
+      const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
+      const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
+      const senderEmail = byok.pharmacySenderEmail || currentPharmacy?.email || activeVault?.meta?.pharmacy?.email || '';
+      const draft = buildZeroPhiEmailDraft({ url: patientQrUrl(), pharmacyName, senderEmail, signature: byok.emailSignature, locale });
+      void copyText(draft.fullText, 'direct-link-status', 'Courriel générique copié (zéro donnée clinique).');
+    }
   });
   $('direct-link-copy-email-btn')?.addEventListener('click', () => {
     const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
+    const byok = getByokState();
     const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
-    const draft = buildZeroPhiEmailDraft({ url: patientQrUrl(), pharmacyName, locale });
+    const senderEmail = byok.pharmacySenderEmail || currentPharmacy?.email || activeVault?.meta?.pharmacy?.email || '';
+    const draft = buildZeroPhiEmailDraft({ url: patientQrUrl(), pharmacyName, senderEmail, signature: byok.emailSignature, locale });
     void copyText(draft.fullText, 'direct-link-status', 'Courriel générique copié (zéro donnée clinique).');
   });
   $('direct-link-copy-url-btn')?.addEventListener('click', () => {
@@ -13942,7 +14348,13 @@ function bindDashboardOnce() {
       };
       return text('profile-message', errMap[reply?.code] ?? 'Impossible d’enregistrer les informations.');
     }
+    const previousEmail = String(currentPharmacy?.email ?? '').trim();
     populatePharmacyProfile(reply.pharmacy);
+    const savedEmail = String(reply.pharmacy?.email ?? '').trim();
+    const curByok = getByokState();
+    if (savedEmail && (!curByok.pharmacySenderEmail || curByok.pharmacySenderEmail === previousEmail)) {
+      await persistByokPatch({ pharmacySenderEmail: savedEmail });
+    }
     syncCustomPosterInputs();
     extraToolsController?.refresh?.();
     text('profile-message', 'Informations de la pharmacie enregistrées.');
@@ -15839,6 +16251,133 @@ function bindDashboardOnce() {
     }
     text('byok-local-status', res.messageFr);
   });
+  // Settings overview strip navigation chips.
+  for (const chip of document.querySelectorAll?.('#settings-overview-strip [data-overview-tab]') ?? []) {
+    chip.addEventListener('click', () => {
+      const tab = chip.dataset.overviewTab || 'pharmacy';
+      const targetId = chip.dataset.overviewTarget || '';
+      setSettingsTab(tab);
+      if (targetId) {
+        const node = $(targetId);
+        node?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  // Pharmacy own-email sharing preferences (zero server transit).
+  $('byok-email-save-btn')?.addEventListener('click', async () => {
+    const senderRaw = String($('byok-email-sender')?.value ?? '').trim();
+    if (senderRaw && !/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]{2,}$/.test(senderRaw)) {
+      return text('byok-email-status', 'Adresse courriel invalide.');
+    }
+    const prefRaw = String($('byok-email-client')?.value ?? 'mailto').trim().toLowerCase();
+    const emailClientPref = EMAIL_CLIENT_PREFS.includes(prefRaw) ? prefRaw : 'mailto';
+    const emailSignature = String($('byok-email-signature')?.value ?? '').trim().slice(0, 140);
+    await persistByokPatch({ pharmacySenderEmail: senderRaw, emailClientPref, emailSignature });
+    if (senderRaw && $('profile-email') && !$('profile-email').value.trim()) {
+      $('profile-email').value = senderRaw;
+    }
+    text('byok-email-status', 'Préférences courriel enregistrées localement (zéro transit pharmasoins.ca).');
+  });
+  $('byok-email-preview-btn')?.addEventListener('click', () => {
+    const pref = String($('byok-email-client')?.value ?? 'mailto').trim().toLowerCase();
+    const senderEmail = String($('byok-email-sender')?.value ?? '').trim();
+    const signature = String($('byok-email-signature')?.value ?? '').trim();
+    const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
+    const draft = buildZeroPhiEmailDraft({
+      url: patientQrUrl(),
+      pharmacyName,
+      senderEmail,
+      signature,
+      locale: dashLang(),
+    });
+    if (pref === 'outlook') {
+      globalThis.open?.(draft.outlookWebHref(''), '_blank', 'noopener,noreferrer');
+      text('byok-email-status', 'Brouillon ouvert dans Outlook Web (zéro donnée patient).');
+    } else if (pref === 'gmail') {
+      globalThis.open?.(draft.gmailHref(''), '_blank', 'noopener,noreferrer');
+      text('byok-email-status', 'Brouillon ouvert dans Gmail (zéro donnée patient).');
+    } else if (pref === 'copy') {
+      void copyText(draft.fullText, 'byok-email-status', 'Modèle de courriel copié.');
+    } else {
+      location.assign(draft.mailtoHref(''));
+      text('byok-email-status', 'Brouillon ouvert dans votre messagerie par défaut.');
+    }
+  });
+
+  // Multi-provider SMS BYOK selector (manual PMS, Pingram CA, ClickSend, VoIP.ms, Telnyx, local webhook).
+  $('byok-sms-open-qr-btn')?.addEventListener('click', () => $('settings-qr-open')?.click?.());
+  for (const btn of document.querySelectorAll?.('#byok-sms-provider-grid [data-sms-provider]') ?? []) {
+    btn.addEventListener('click', async () => {
+      const next = btn.dataset.smsProvider || 'none';
+      text('byok-sms-status', '');
+      renderSmsProviderGuide(next);
+      if (next === 'none') {
+        await persistByokPatch({ smsProvider: 'none', telnyxEnabled: false }, { syncEmailInputs: false, syncSmsInputs: false });
+        text('byok-sms-status', 'Mode manuel PMS actif — utilisez Copier pour PMS dans Partager / Code QR.');
+      }
+    });
+  }
+  $('byok-sms-save-btn')?.addEventListener('click', async () => {
+    const provider = selectedSmsProviderDraft || 'none';
+    const smsUsername = String($('byok-sms-username')?.value ?? '').trim();
+    const smsApiKey = String($('byok-sms-key')?.value ?? '').trim();
+    const smsFromNumber = String($('byok-sms-from')?.value ?? '').trim();
+    const smsWebhookUrl = String($('byok-sms-webhook-url')?.value ?? '').trim();
+    const smsWebhookToken = String($('byok-sms-webhook-token')?.value ?? '').trim();
+
+    if (provider === 'pingram' && !smsApiKey) {
+      return text('byok-sms-status', 'Clé API Pingram requise.');
+    }
+    if (provider === 'clicksend' && (!smsUsername || !smsApiKey)) {
+      return text('byok-sms-status', 'Nom d’utilisateur et clé API ClickSend requis.');
+    }
+    if (provider === 'voipms' && (!smsUsername || !smsApiKey || !smsFromNumber)) {
+      return text('byok-sms-status', 'Courriel API, mot de passe API et DID canadien (10 chiffres) VoIP.ms requis.');
+    }
+    if (provider === 'webhook') {
+      const check = validateSmsRelayUrl(smsWebhookUrl);
+      if (!smsWebhookUrl || !check.ok) {
+        return text('byok-sms-status', 'URL de relais invalide (HTTPS ou localhost requis; pharmasoins.ca interdit).');
+      }
+    }
+    await persistByokPatch({
+      smsProvider: provider,
+      telnyxEnabled: false,
+      smsUsername,
+      smsApiKey,
+      smsFromNumber,
+      smsWebhookUrl,
+      smsWebhookToken,
+    });
+    const meta = SMS_PROVIDER_LABELS[provider] || SMS_PROVIDER_LABELS.none;
+    text('byok-sms-status', `${meta.fr} enregistré localement — envoi direct zéro-PHI actif.`);
+  });
+  $('byok-sms-test-btn')?.addEventListener('click', async () => {
+    const provider = selectedSmsProviderDraft || getByokState().smsProvider || 'none';
+    const dest = String($('byok-sms-test-dest')?.value ?? '').trim();
+    const cfg = normalizeByokConfig({
+      smsProvider: provider,
+      smsUsername: String($('byok-sms-username')?.value ?? '').trim(),
+      smsApiKey: String($('byok-sms-key')?.value ?? '').trim(),
+      smsFromNumber: String($('byok-sms-from')?.value ?? '').trim(),
+      smsWebhookUrl: String($('byok-sms-webhook-url')?.value ?? '').trim(),
+      smsWebhookToken: String($('byok-sms-webhook-token')?.value ?? '').trim(),
+    });
+    text('byok-sms-status', 'Envoi du SMS test générique (zéro donnée patient)…');
+    const res = await sendByokSms({
+      config: cfg,
+      to: dest,
+      url: 'https://pharmasoins.ca/formulaire',
+      pharmacyName: currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '',
+      locale: dashLang(),
+      piiScanner: scanPublicModePii,
+    });
+    text('byok-sms-status', res.ok
+      ? `SMS test envoyé (${res.endpoint}).`
+      : res.message);
+  });
+
   $('byok-telnyx-save-btn')?.addEventListener('click', async () => {
     const relayUrl = String($('byok-telnyx-relay-url')?.value ?? '').trim();
     const relayCheck = validateTelnyxRelayUrl(relayUrl);
@@ -15852,12 +16391,17 @@ function bindDashboardOnce() {
       return text('byok-telnyx-status', 'Clé API Telnyx v2 et numéro d’expédition canadien (+1...) requis.');
     }
     await persistByokPatch({
+      smsProvider: enabled ? 'telnyx' : 'none',
       telnyxEnabled: enabled,
       telnyxApiKey: key,
       telnyxFromNumber: from,
+      smsApiKey: enabled ? key : '',
+      smsFromNumber: enabled ? from : '',
       telnyxMessagingProfileId: String($('byok-telnyx-profile-id')?.value ?? '').trim(),
       telnyxRelayUrl: relayCheck.url,
+      smsWebhookUrl: enabled ? relayCheck.url : '',
     });
+    selectedSmsProviderDraft = enabled ? 'telnyx' : 'none';
     text('byok-telnyx-status', enabled
       ? 'Telnyx BYOK enregistré localement — envoi direct zéro-PHI actif.'
       : 'Configuration Telnyx BYOK enregistrée (désactivé).');
@@ -15961,9 +16505,10 @@ function bindDashboardOnce() {
       await activeVault.clearByokKeys();
     }
     clearBrowserByokKeys(safeStorage('localStorage'), safeStorage('sessionStorage'));
-    for (const id of ['byok-cql-key', 'byok-local-key', 'byok-local-model', 'byok-telnyx-key', 'byok-telnyx-from', 'byok-telnyx-profile-id', 'byok-telnyx-relay-url']) {
+    for (const id of ['byok-cql-key', 'byok-local-key', 'byok-local-model', 'byok-sms-key', 'byok-sms-username', 'byok-sms-from', 'byok-sms-webhook-url', 'byok-sms-webhook-token', 'byok-telnyx-key', 'byok-telnyx-from', 'byok-telnyx-profile-id', 'byok-telnyx-relay-url']) {
       if ($(id)) $(id).value = '';
     }
+    selectedSmsProviderDraft = 'none';
     if ($('byok-local-endpoint')) $('byok-local-endpoint').value = LOCAL_BYOK_DEFAULT_ENDPOINT;
     if ($('byok-cql-enabled')) $('byok-cql-enabled').checked = false;
     if ($('byok-local-enabled')) $('byok-local-enabled').checked = false;
@@ -15985,6 +16530,8 @@ function bindDashboardOnce() {
     try { safeStorage('sessionStorage')?.removeItem?.(BYOK_SECRETS_SESSION_KEY); } catch { /* storage blocked */ }
     if ($('byok-cql-key')) $('byok-cql-key').value = '';
     if ($('byok-local-key')) $('byok-local-key').value = '';
+    if ($('byok-sms-key')) $('byok-sms-key').value = '';
+    if ($('byok-sms-webhook-token')) $('byok-sms-webhook-token').value = '';
     if ($('byok-telnyx-key')) $('byok-telnyx-key').value = '';
     customPosterLabel = '';
     syncCustomPosterInputs();

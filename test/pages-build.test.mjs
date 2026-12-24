@@ -101,8 +101,8 @@ test('_headers carries the strict policy and never caches a page', () => {
   assert.doesNotMatch(CSP, /unsafe-inline|unsafe-eval/);
 
   // Law 25: public pages only allow https://api.pharmasoins.ca (Oracle VPS Montréal DNS-Only proxy);
-  // only /tableau may also reach direct CQL, Telnyx BYOK, or localhost Ollama / LM Studio directly.
-  const expectedTableauConnect = "connect-src 'self' https://api.pharmasoins.ca https://direct.api.cql.ca https://api.telnyx.com http://localhost:* http://127.0.0.1:*";
+  // only /tableau may also reach direct CQL, verified browser-direct SMS BYOK providers, or localhost Ollama / LM Studio directly.
+  const expectedTableauConnect = "connect-src 'self' https://api.pharmasoins.ca https://direct.api.cql.ca https://api.ca.pingram.io https://rest.clicksend.com https://voip.ms https://api.telnyx.com http://localhost:* http://127.0.0.1:*";
   assert.ok(TABLEAU_CSP.includes(expectedTableauConnect), 'TABLEAU_CSP must pin explicit BYOK connect-src allowlist');
   assert.equal(TABLEAU_CSP, CSP.replace("connect-src 'self' https://api.pharmasoins.ca", expectedTableauConnect));
   assert.match(CSP, /connect-src 'self' https:\/\/api\.pharmasoins\.ca;/);

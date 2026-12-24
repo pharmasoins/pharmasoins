@@ -12631,3 +12631,271 @@ button.cal-day-add-slot:hover {
 .byok-transfer-panel p {
   margin: 0;
 }
+.settings-overview-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+.settings-overview-chip {
+  appearance: none;
+  border: 1px solid var(--ps-border-ui);
+  border-radius: 999px;
+  padding: 0.34rem 0.72rem;
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.settings-overview-chip:hover {
+  border-color: var(--ps-blue-600);
+  background: color-mix(in srgb, var(--ps-blue-050) 55%, var(--ps-surface));
+}
+.settings-overview-chip.is-configured {
+  border-color: var(--ps-teal-600);
+  background: var(--ps-teal-050);
+  color: var(--ps-ink);
+}
+:root[data-theme="dark"] .settings-overview-chip.is-configured {
+  border-color: #2dd4bf;
+  background: color-mix(in srgb, #134e4a 55%, var(--ps-surface));
+  color: #ccfbf1;
+}
+.settings-sub-details {
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--ps-border-ui);
+}
+.settings-sub-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ps-blue-700);
+}
+:root[data-theme="dark"] .settings-sub-details > summary {
+  color: #93c5fd;
+}
+.settings-sub-details[open] > summary {
+  margin-bottom: 0.65rem;
+}
+.settings-step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0.85rem 0 0.4rem;
+}
+.settings-step-head h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ps-ink);
+}
+.settings-step-head p {
+  margin: 0.15rem 0 0;
+}
+.settings-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  flex: 0 0 1.45rem;
+  border-radius: 999px;
+  background: var(--ps-blue-700);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+:root[data-theme="dark"] .settings-step-num {
+  background: #3b82f6;
+  color: #0b1220;
+}
+.byok-subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--ps-border-ui);
+  border-radius: 12px;
+  background: var(--ps-canvas);
+}
+.byok-subpanel + .byok-subpanel {
+  margin-top: 0.75rem;
+}
+.byok-subpanel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.byok-subpanel-head h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ps-ink);
+}
+.byok-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 0.5rem;
+}
+.byok-provider-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+  text-align: left;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--ps-border-ui);
+  border-radius: 10px;
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  cursor: pointer;
+  min-width: 0;
+}
+.byok-provider-card:hover {
+  border-color: var(--ps-blue-600);
+}
+.byok-provider-card.is-selected {
+  border-color: var(--ps-blue-700);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ps-blue-600) 24%, transparent);
+  background: color-mix(in srgb, var(--ps-blue-050) 55%, var(--ps-surface));
+}
+:root[data-theme="dark"] .byok-provider-card.is-selected {
+  border-color: #60a5fa;
+  background: color-mix(in srgb, #1e3a8a 42%, var(--ps-surface));
+}
+.byok-provider-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+}
+.byok-provider-pill {
+  display: inline-block;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  border: 1px solid var(--ps-border-ui);
+  background: var(--ps-canvas);
+  color: var(--ps-body);
+}
+.byok-provider-pill.is-rec {
+  border-color: var(--ps-teal-600);
+  background: var(--ps-teal-050);
+  color: #0f5132;
+}
+.byok-provider-pill.is-easy {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1e40af;
+}
+:root[data-theme="dark"] .byok-provider-pill.is-rec {
+  border-color: #2dd4bf;
+  background: #134e4a;
+  color: #ccfbf1;
+}
+:root[data-theme="dark"] .byok-provider-pill.is-easy {
+  border-color: #60a5fa;
+  background: #1e3a8a;
+  color: #dbeafe;
+}
+.byok-guide-box {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--ps-border-ui);
+  border-radius: 10px;
+  background: var(--ps-surface);
+}
+.byok-guide-box[hidden],
+.byok-telnyx-panel[hidden],
+#byok-sms-generic-form[hidden],
+#byok-sms-none-box[hidden] {
+  display: none;
+}
+.byok-guided-steps {
+  margin: 0.3rem 0 0.55rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--ps-body);
+}
+.byok-guided-steps a {
+  color: var(--ps-blue-700);
+  font-weight: 600;
+  text-decoration: underline;
+}
+:root[data-theme="dark"] .byok-guided-steps a {
+  color: #93c5fd;
+}
+.byok-advanced-details {
+  margin-top: 0.4rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--ps-border-ui);
+  border-radius: 8px;
+  background: var(--ps-canvas);
+}
+.byok-advanced-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ps-body);
+}
+.byok-advanced-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.byok-telnyx-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.byok-transfer-details {
+  margin-top: 0.8rem;
+}
+.direct-link-share-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.45rem;
+}
+.direct-link-group-label {
+  font-weight: 700;
+  color: var(--ps-ink);
+}
+.pms-char-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--ps-border-ui);
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.pms-char-pill.is-long {
+  border-color: #b45309;
+  background: #fffbeb;
+  color: #92400e;
+}
+:root[data-theme="dark"] .pms-char-pill.is-long {
+  border-color: #f59e0b;
+  background: #451a03;
+  color: #fde68a;
+}
+.settings-overview-chip:focus-visible,
+.byok-provider-card:focus-visible,
+.settings-sub-details > summary:focus-visible,
+.byok-advanced-details > summary:focus-visible {
+  outline: 3px solid var(--ps-blue-600);
+  outline-offset: 2px;
+}

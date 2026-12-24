@@ -38,10 +38,10 @@ test('Security Audit 1: Strict CSP, Trusted Types, and response security headers
   assert.match(CSP, /require-trusted-types-for 'script'/);
   assert.doesNotMatch(CSP, /unsafe-inline|unsafe-eval|wasm-unsafe-eval/i);
 
-  // Only connect-src widens on /tableau (strictly to CQL direct, Telnyx BYOK, and localhost Ollama / LM Studio).
+  // Only connect-src widens on /tableau (strictly to CQL direct, verified SMS BYOK providers, and localhost Ollama / LM Studio).
   assert.equal(
     TABLEAU_CSP.replace(
-      "connect-src 'self' https://api.pharmasoins.ca https://direct.api.cql.ca https://api.telnyx.com http://localhost:* http://127.0.0.1:*",
+      "connect-src 'self' https://api.pharmasoins.ca https://direct.api.cql.ca https://api.ca.pingram.io https://rest.clicksend.com https://voip.ms https://api.telnyx.com http://localhost:* http://127.0.0.1:*",
       "connect-src 'self' https://api.pharmasoins.ca",
     ),
     CSP,

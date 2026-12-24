@@ -302,6 +302,7 @@ function pageElement(tag = 'div') {
 // in-memory location/history so the un-storable pending claim path is exercised as production code.
 async function runPageScript(file, { hash = '', signedIn = false, configAvailable = true, followupData = null } = {}) {
   const source = (await fs.readFile(new URL('../site/' + file, import.meta.url), 'utf8'))
+    .replace(/^import\s+\{[\s\S]*?\}\s+from\s+['"][^'"]+['"];?\s*$/gm, '')
     .replace(/^import .*$/gm, '');
   const elements = new Map();
   const elementFor = (id) => {
@@ -382,6 +383,17 @@ async function runPageScript(file, { hash = '', signedIn = false, configAvailabl
     followupUrl: () => '', followupDate: () => '', preferredFollowupLocale: () => 'fr',
     statusLabel: () => '', renderAddenda() {}, renderAnswers() {}, drawHandoff() {},
     attachPlacesAutocomplete() { return () => {}; },
+    readBrowserByokConfig: () => ({}),
+    normalizeByokConfig: (x) => (x && typeof x === 'object' ? x : {}),
+    generateClinicCacheSalt: () => '0'.repeat(32),
+    saveBrowserByokConfig: (x) => x,
+    CQL_BYOK_DEFAULT_ENDPOINT: 'https://direct.api.cql.ca/v1',
+    LOCAL_BYOK_DEFAULT_ENDPOINT: 'http://localhost:11434/v1',
+    SMS_BYOK_PROVIDERS: ['none', 'pingram', 'clicksend', 'voipms', 'telnyx', 'webhook'],
+    EMAIL_CLIENT_PREFS: ['mailto', 'outlook', 'gmail', 'copy'],
+    buildCompactPmsShare: () => ({ text: '', charCount: 0, singleSmsSegment: true, shortFallbackText: '', shortFallbackCharCount: 0 }),
+    buildZeroPhiEmailDraft: () => ({ subject: '', body: '', fullText: '', mailtoHref: () => '', outlookWebHref: () => '', gmailHref: () => '' }),
+    buildZeroPhiSmsText: () => '',
     consultationStates: { received: 'Recue' }, needsIdentityConfirmation: () => false,
   });
   vm.runInContext(source, context, { filename: file });

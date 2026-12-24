@@ -1,9 +1,9 @@
 // Direct zero-intermediary browser BYOK client for Pharmasoins:
 // - Mode 2 AI: Browser -> https://direct.api.cql.ca/v1/chat/completions (pharmacy's own CQL key)
-// - Mode 2 SMS: Browser -> https://api.telnyx.com/v2/messages (or pharmacy-owned telnyxRelayUrl)
+// - Mode 2 SMS: Browser -> Pingram CA / ClickSend / VoIP.ms / Telnyx / custom webhook
 // Pure ESM with zero Node built-ins and zero relative imports so the exact same module runs
 // in Node tests and as /relay/v1/byok-client.js in the static browser build.
-// Hard invariant: NEVER sends CQL or Telnyx API keys to api.pharmasoins.ca.
+// Hard invariant: NEVER sends AI or SMS API keys to api.pharmasoins.ca.
 
 export const CQL_BYOK_DEFAULT_ENDPOINT = 'https://direct.api.cql.ca/v1';
 export const CQL_BYOK_REQUIRED_HOST = 'direct.api.cql.ca';
@@ -16,6 +16,12 @@ export const CQL_BYOK_PINNED_MODELS = Object.freeze([
 export const CQL_BYOK_EXPECTED_REGION = 'CA-BC';
 export const CQL_BYOK_EXPECTED_CAPACITY_CLASS = 'cql-hardware';
 export const TELNYX_API_MESSAGES_URL = 'https://api.telnyx.com/v2/messages';
+export const PINGRAM_CA_SMS_URL = 'https://api.ca.pingram.io/sms';
+export const CLICKSEND_SMS_URL = 'https://rest.clicksend.com/v3/sms/send';
+export const VOIPMS_REST_URL = 'https://voip.ms/api/v1/rest.php';
+export const SMS_BYOK_PROVIDERS = Object.freeze(['none', 'pingram', 'clicksend', 'voipms', 'telnyx', 'webhook']);
+export const EMAIL_CLIENT_PREFS = Object.freeze(['mailto', 'outlook', 'gmail', 'copy']);
+const EMAIL_BASIC_RE = /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]{2,}$/;
 
 export const BYOK_STORAGE_KEY = 'pharmasoins:byok-config-v1';
 export const BYOK_SECRETS_SESSION_KEY = 'pharmasoins:byok-secrets-v1';
@@ -164,6 +170,32 @@ export function normalizeByokConfig(raw = {}) {
   const telnyxFromRaw = str(src.telnyxFromNumber);
   const localEndpointRaw = normalizeByokEndpoint(src.localEndpoint);
 
+  const rawSmsProvider = str(src.smsProvider).toLowerCase();
+  const smsProvider = SMS_BYOK_PROVIDERS.includes(rawSmsProvider)
+    ? rawSmsProvider
+    : (src.telnyxEnabled === true ? 'telnyx' : 'none');
+
+  const rawSmsApiKey = str(src.smsApiKey);
+  const rawTelnyxApiKey = str(src.telnyxApiKey);
+  const smsApiKey = rawSmsApiKey || (smsProvider === 'telnyx' ? rawTelnyxApiKey : '');
+  const telnyxApiKey = rawTelnyxApiKey || (smsProvider === 'telnyx' ? rawSmsApiKey : '');
+
+  const rawSmsFrom = str(src.smsFromNumber);
+  const normalizedSmsFrom = normalizeCanadianE164(rawSmsFrom) || rawSmsFrom;
+  const normalizedTelnyxFrom = normalizeCanadianE164(telnyxFromRaw) || telnyxFromRaw;
+  const smsFromNumber = normalizedSmsFrom || (smsProvider === 'telnyx' ? normalizedTelnyxFrom : '');
+  const telnyxFromNumber = normalizedTelnyxFrom || (smsProvider === 'telnyx' ? normalizedSmsFrom : '');
+
+  const smsWebhookUrlRaw = str(src.smsWebhookUrl).replace(/\/+$/, '');
+  const smsWebhookUrl = smsWebhookUrlRaw || (smsProvider === 'telnyx' ? telnyxRelayUrlRaw : '');
+  const telnyxRelayUrl = telnyxRelayUrlRaw || (smsProvider === 'telnyx' ? smsWebhookUrlRaw : '');
+
+  const rawEmailPref = str(src.emailClientPref).toLowerCase();
+  const emailClientPref = EMAIL_CLIENT_PREFS.includes(rawEmailPref) ? rawEmailPref : 'mailto';
+  const rawSenderEmail = str(src.pharmacySenderEmail).replace(/[\r\n]/g, '').slice(0, 254);
+  const pharmacySenderEmail = EMAIL_BASIC_RE.test(rawSenderEmail) ? rawSenderEmail : '';
+  const emailSignature = str(src.emailSignature).replace(/[\r\n\t]+/g, ' ').slice(0, 140);
+
   return {
     cqlEnabled: src.cqlEnabled === true,
     cqlApiKey: str(src.cqlApiKey),
@@ -174,11 +206,20 @@ export function normalizeByokConfig(raw = {}) {
     localEndpoint: localEndpointRaw || LOCAL_BYOK_DEFAULT_ENDPOINT,
     localModel: str(src.localModel),
     localApiKey: str(src.localApiKey),
-    telnyxEnabled: src.telnyxEnabled === true,
-    telnyxApiKey: str(src.telnyxApiKey),
-    telnyxFromNumber: normalizeCanadianE164(telnyxFromRaw) || telnyxFromRaw,
+    smsProvider,
+    smsApiKey,
+    smsUsername: str(src.smsUsername),
+    smsFromNumber,
+    smsWebhookUrl,
+    smsWebhookToken: str(src.smsWebhookToken),
+    telnyxEnabled: smsProvider === 'telnyx',
+    telnyxApiKey,
+    telnyxFromNumber,
     telnyxMessagingProfileId: str(src.telnyxMessagingProfileId),
-    telnyxRelayUrl: telnyxRelayUrlRaw,
+    telnyxRelayUrl,
+    emailClientPref,
+    pharmacySenderEmail,
+    emailSignature,
     persistSecretsLocally: src.persistSecretsLocally === true,
   };
 }
@@ -212,6 +253,8 @@ export async function encryptByokSecrets(secrets, passphrase) {
     cqlApiKey: str(secrets?.cqlApiKey),
     telnyxApiKey: str(secrets?.telnyxApiKey),
     localApiKey: str(secrets?.localApiKey),
+    smsApiKey: str(secrets?.smsApiKey),
+    smsWebhookToken: str(secrets?.smsWebhookToken),
   }));
   const cipher = new Uint8Array(await globalThis.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext));
   return {
@@ -265,6 +308,8 @@ export async function decryptByokSecrets(bundle, passphrase) {
     cqlApiKey: str(parsed?.cqlApiKey),
     telnyxApiKey: str(parsed?.telnyxApiKey),
     localApiKey: str(parsed?.localApiKey),
+    smsApiKey: str(parsed?.smsApiKey),
+    smsWebhookToken: str(parsed?.smsWebhookToken),
   };
 }
 
@@ -386,6 +431,8 @@ export function readBrowserByokConfig(localStore, sessionStore) {
     cqlApiKey: str(secrets?.cqlApiKey),
     telnyxApiKey: str(secrets?.telnyxApiKey),
     localApiKey: str(secrets?.localApiKey),
+    smsApiKey: str(secrets?.smsApiKey),
+    smsWebhookToken: str(secrets?.smsWebhookToken),
   });
 }
 
@@ -402,18 +449,27 @@ export function saveBrowserByokConfig(cfg, localStore, sessionStore) {
     localEnabled: normalized.localEnabled,
     localEndpoint: normalized.localEndpoint,
     localModel: normalized.localModel,
+    smsProvider: normalized.smsProvider,
+    smsUsername: normalized.smsUsername,
+    smsFromNumber: normalized.smsFromNumber,
+    smsWebhookUrl: normalized.smsWebhookUrl,
     telnyxEnabled: normalized.telnyxEnabled,
     telnyxFromNumber: normalized.telnyxFromNumber,
     telnyxMessagingProfileId: normalized.telnyxMessagingProfileId,
     telnyxRelayUrl: normalized.telnyxRelayUrl,
+    emailClientPref: normalized.emailClientPref,
+    pharmacySenderEmail: normalized.pharmacySenderEmail,
+    emailSignature: normalized.emailSignature,
     persistSecretsLocally: normalized.persistSecretsLocally,
   };
   safeSet(localStore, BYOK_STORAGE_KEY, JSON.stringify(nonSecret));
-  if (normalized.cqlApiKey || normalized.telnyxApiKey || normalized.localApiKey) {
+  if (normalized.cqlApiKey || normalized.telnyxApiKey || normalized.localApiKey || normalized.smsApiKey || normalized.smsWebhookToken) {
     safeSet(sessionStore, BYOK_SECRETS_SESSION_KEY, JSON.stringify({
       cqlApiKey: normalized.cqlApiKey,
       telnyxApiKey: normalized.telnyxApiKey,
       localApiKey: normalized.localApiKey,
+      smsApiKey: normalized.smsApiKey,
+      smsWebhookToken: normalized.smsWebhookToken,
     }));
   } else {
     safeRemove(sessionStore, BYOK_SECRETS_SESSION_KEY);
@@ -433,10 +489,17 @@ export function clearBrowserByokKeys(localStore, sessionStore) {
     localEnabled: false,
     localEndpoint: LOCAL_BYOK_DEFAULT_ENDPOINT,
     localModel: '',
+    smsProvider: 'none',
+    smsUsername: '',
+    smsFromNumber: '',
+    smsWebhookUrl: '',
     telnyxEnabled: false,
     telnyxFromNumber: '',
     telnyxMessagingProfileId: '',
     telnyxRelayUrl: '',
+    emailClientPref: existing.emailClientPref || 'mailto',
+    pharmacySenderEmail: existing.pharmacySenderEmail || '',
+    emailSignature: existing.emailSignature || '',
     persistSecretsLocally: false,
   };
   safeSet(localStore, BYOK_STORAGE_KEY, JSON.stringify(cleared));
@@ -786,9 +849,9 @@ export function validateZeroPhiSmsText(text, piiScanner = null) {
 }
 
 /**
- * Validate Telnyx relay URL (optional pharmacy-owned relay — must NEVER point at api.pharmasoins.ca).
+ * Validate SMS relay or webhook URL (pharmacy-owned — must NEVER point at api.pharmasoins.ca).
  */
-export function validateTelnyxRelayUrl(rawUrl) {
+export function validateSmsRelayUrl(rawUrl) {
   const clean = str(rawUrl).replace(/\/+$/, '');
   if (!clean) return { ok: true, url: '' };
   let u;
@@ -807,11 +870,20 @@ export function validateTelnyxRelayUrl(rawUrl) {
   return { ok: false, url: '', reason: 'https-required' };
 }
 
+export function validateTelnyxRelayUrl(rawUrl) {
+  return validateSmsRelayUrl(rawUrl);
+}
+
 /**
- * Send a zero-PHI SMS directly from the browser via Telnyx v2 API (or an optional pharmacy-owned relay).
- * Hard invariant: never calls api.pharmasoins.ca or pharmasoins.ca.
+ * Send a zero-PHI SMS directly from the browser using the selected BYOK provider:
+ * - pingram (Canada/Montréal — simplest, 1 API key, no phone number required)
+ * - clicksend (pay-as-you-go, shared Canadian sender pool)
+ * - voipms (Canadian VoIP carrier, POST form-urlencoded so secrets stay out of URLs)
+ * - telnyx (advanced, dedicated +1 Canadian number)
+ * - webhook (pharmacy-owned localhost / HTTPS gateway)
+ * Hard invariant: scans zero-PHI FIRST and never calls api.pharmasoins.ca or pharmasoins.ca.
  */
-export async function sendTelnyxByokSms({
+export async function sendByokSms({
   config,
   to,
   url,
@@ -823,16 +895,9 @@ export async function sendTelnyxByokSms({
   timeoutMs = 15_000,
 } = {}) {
   const normalized = normalizeByokConfig(config);
-  if (!normalized.telnyxApiKey) {
-    return { ok: false, error: 'TELNYX_KEY_REQUIRED', message: 'Clé API Telnyx v2 manquante.' };
-  }
   const toE164 = normalizeCanadianE164(to);
   if (!toE164) {
     return { ok: false, error: 'PHONE_INVALID', message: 'Numéro de destination canadien invalide (+1XXXXXXXXXX).' };
-  }
-  const fromE164 = normalizeCanadianE164(normalized.telnyxFromNumber);
-  if (!fromE164) {
-    return { ok: false, error: 'FROM_INVALID', message: 'Numéro d’expédition Telnyx canadien invalide (+1XXXXXXXXXX).' };
   }
   const smsText = str(textOverride) || buildZeroPhiSmsText({ url, pharmacyName, locale });
   const guard = validateZeroPhiSmsText(smsText, piiScanner);
@@ -845,31 +910,208 @@ export async function sendTelnyxByokSms({
     };
   }
 
-  const relayCheck = validateTelnyxRelayUrl(normalized.telnyxRelayUrl);
-  if (!relayCheck.ok) {
+  const provider = normalized.smsProvider !== 'none'
+    ? normalized.smsProvider
+    : (normalized.telnyxEnabled ? 'telnyx' : 'none');
+  if (provider === 'none') {
     return {
       ok: false,
-      error: 'TELNYX_RELAY_INVALID',
-      message: 'URL de relais Telnyx refusée (HTTPS requis; api.pharmasoins.ca interdit).',
+      error: 'SMS_PROVIDER_DISABLED',
+      message: 'Aucun fournisseur SMS BYOK actif. Utilisez le bouton Copier pour PMS ou choisissez un fournisseur dans Accueil & Partage.',
     };
   }
-
-  const endpoint = relayCheck.url || TELNYX_API_MESSAGES_URL;
-  const payload = {
-    from: fromE164,
-    to: toE164,
-    text: smsText,
-    ...(normalized.telnyxMessagingProfileId ? { messaging_profile_id: normalized.telnyxMessagingProfileId } : {}),
-  };
 
   const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), Math.max(1000, Number(timeoutMs) || 15_000)) : null;
 
   try {
+    if (provider === 'pingram') {
+      if (!normalized.smsApiKey) {
+        return { ok: false, error: 'SMS_KEY_REQUIRED', message: 'Clé API Pingram manquante.' };
+      }
+      const fromE164 = normalizeCanadianE164(normalized.smsFromNumber);
+      const res = await fetchImpl(PINGRAM_CA_SMS_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${normalized.smsApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          to: toE164,
+          message: smsText,
+          ...(fromE164 ? { from: fromE164 } : {}),
+        }),
+        cache: 'no-store',
+        ...(ctrl ? { signal: ctrl.signal } : {}),
+      });
+      const status = Number(res?.status) || 0;
+      if (!res?.ok) {
+        return {
+          ok: false,
+          status,
+          error: status === 401 || status === 403 ? 'SMS_AUTH_ERROR' : `HTTP_${status}`,
+          message: status === 401 || status === 403
+            ? 'Clé API Pingram refusée (HTTP 401/403). Vérifiez votre clé dans le portail Pingram.'
+            : `Pingram (Canada) a répondu HTTP ${status || 'inconnu'}.`,
+        };
+      }
+      return { ok: true, status, provider: 'pingram', endpoint: 'pingram-ca' };
+    }
+
+    if (provider === 'clicksend') {
+      if (!normalized.smsUsername || !normalized.smsApiKey) {
+        return { ok: false, error: 'SMS_CREDENTIALS_REQUIRED', message: 'Nom d’utilisateur et clé API ClickSend requis.' };
+      }
+      const fromE164 = normalizeCanadianE164(normalized.smsFromNumber);
+      const authB64 = btoa(`${normalized.smsUsername}:${normalized.smsApiKey}`);
+      const res = await fetchImpl(CLICKSEND_SMS_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${authB64}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messages: [{
+            source: 'pharmasoins',
+            to: toE164,
+            body: smsText,
+            ...(fromE164 ? { from: fromE164 } : {}),
+          }],
+        }),
+        cache: 'no-store',
+        ...(ctrl ? { signal: ctrl.signal } : {}),
+      });
+      const status = Number(res?.status) || 0;
+      if (!res?.ok) {
+        return {
+          ok: false,
+          status,
+          error: status === 401 || status === 403 ? 'SMS_AUTH_ERROR' : `HTTP_${status}`,
+          message: status === 401 || status === 403
+            ? 'Identifiants ClickSend refusés (HTTP 401/403).'
+            : `ClickSend a répondu HTTP ${status || 'inconnu'}.`,
+        };
+      }
+      const data = await res.json().catch(() => null);
+      if (data?.response_code && data.response_code !== 'SUCCESS') {
+        return {
+          ok: false,
+          status,
+          error: 'CLICKSEND_API_ERROR',
+          message: `ClickSend a retourné : ${str(data.response_msg || data.response_code).slice(0, 140)}.`,
+        };
+      }
+      return { ok: true, status, provider: 'clicksend', endpoint: 'clicksend-direct' };
+    }
+
+    if (provider === 'voipms') {
+      const fromE164 = normalizeCanadianE164(normalized.smsFromNumber);
+      if (!normalized.smsUsername || !normalized.smsApiKey || !fromE164) {
+        return {
+          ok: false,
+          error: 'VOIPMS_CREDENTIALS_REQUIRED',
+          message: 'Courriel API, mot de passe API et numéro DID canadien (10 chiffres) VoIP.ms requis.',
+        };
+      }
+      const formBody = new URLSearchParams({
+        api_username: normalized.smsUsername,
+        api_password: normalized.smsApiKey,
+        method: 'sendSMS',
+        did: fromE164.slice(2),
+        dst: toE164.slice(2),
+        message: smsText,
+      }).toString();
+      const res = await fetchImpl(VOIPMS_REST_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formBody,
+        cache: 'no-store',
+        ...(ctrl ? { signal: ctrl.signal } : {}),
+      });
+      const status = Number(res?.status) || 0;
+      if (!res?.ok) {
+        return {
+          ok: false,
+          status,
+          error: `HTTP_${status}`,
+          message: `VoIP.ms a répondu HTTP ${status || 'inconnu'}.`,
+        };
+      }
+      const data = await res.json().catch(() => null);
+      const apiStatus = str(data?.status).toLowerCase();
+      if (apiStatus !== 'success') {
+        const hint = apiStatus === 'ip_not_enabled'
+          ? 'Ajoutez l’adresse IP de votre pharmacie dans le portail VoIP.ms (Paramètres API → IP autorisées) ou utilisez un relais local.'
+          : (apiStatus === 'invalid_credentials'
+            ? 'Identifiants API VoIP.ms invalides.'
+            : `VoIP.ms a retourné : ${apiStatus || 'erreur inconnue'}.`);
+        return { ok: false, status, error: apiStatus ? `VOIPMS_${apiStatus.toUpperCase()}` : 'VOIPMS_ERROR', message: hint };
+      }
+      return { ok: true, status, provider: 'voipms', endpoint: 'voipms-ca' };
+    }
+
+    if (provider === 'webhook') {
+      const cleanWebhook = str(normalized.smsWebhookUrl);
+      if (!cleanWebhook) {
+        return { ok: false, error: 'WEBHOOK_URL_REQUIRED', message: 'URL du relais / webhook local requise.' };
+      }
+      const check = validateSmsRelayUrl(cleanWebhook);
+      if (!check.ok) {
+        return {
+          ok: false,
+          error: 'WEBHOOK_URL_INVALID',
+          message: 'URL de relais refusée (HTTPS requis hors localhost; api.pharmasoins.ca interdit).',
+        };
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (normalized.smsWebhookToken) headers.Authorization = `Bearer ${normalized.smsWebhookToken}`;
+      const res = await fetchImpl(check.url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ to: toE164, message: smsText, url: str(url) }),
+        cache: 'no-store',
+        ...(ctrl ? { signal: ctrl.signal } : {}),
+      });
+      const status = Number(res?.status) || 0;
+      if (!res?.ok) {
+        return {
+          ok: false,
+          status,
+          error: `HTTP_${status}`,
+          message: `Le relais SMS a répondu HTTP ${status || 'inconnu'}.`,
+        };
+      }
+      return { ok: true, status, provider: 'webhook', endpoint: 'custom-webhook' };
+    }
+
+    // provider === 'telnyx'
+    const telKey = normalized.telnyxApiKey || normalized.smsApiKey;
+    if (!telKey) {
+      return { ok: false, error: 'TELNYX_KEY_REQUIRED', message: 'Clé API Telnyx v2 manquante.' };
+    }
+    const fromE164 = normalizeCanadianE164(normalized.telnyxFromNumber || normalized.smsFromNumber);
+    if (!fromE164) {
+      return { ok: false, error: 'FROM_INVALID', message: 'Numéro d’expédition canadien invalide (+1XXXXXXXXXX).' };
+    }
+    const relayCheck = validateSmsRelayUrl(normalized.telnyxRelayUrl || normalized.smsWebhookUrl);
+    if (!relayCheck.ok) {
+      return {
+        ok: false,
+        error: 'TELNYX_RELAY_INVALID',
+        message: 'URL de relais refusée (HTTPS requis; api.pharmasoins.ca interdit).',
+      };
+    }
+    const endpoint = relayCheck.url || TELNYX_API_MESSAGES_URL;
+    const payload = {
+      from: fromE164,
+      to: toE164,
+      text: smsText,
+      ...(normalized.telnyxMessagingProfileId ? { messaging_profile_id: normalized.telnyxMessagingProfileId } : {}),
+    };
     const response = await fetchImpl(endpoint, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${normalized.telnyxApiKey}`,
+        Authorization: `Bearer ${telKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(payload),
@@ -883,23 +1125,88 @@ export async function sendTelnyxByokSms({
         status,
         error: status === 401 || status === 403 ? 'TELNYX_AUTH_ERROR' : `HTTP_${status}`,
         message: status === 401 || status === 403
-          ? 'Clé API Telnyx refusée (HTTP 401/403). Vérifiez votre clé dans portal.telnyx.com.'
-          : `Telnyx a répondu HTTP ${status || 'inconnu'}.`,
+          ? 'Clé API SMS refusée (HTTP 401/403). Vérifiez vos identifiants chez votre fournisseur.'
+          : `Le fournisseur SMS a répondu HTTP ${status || 'inconnu'}.`,
       };
     }
-    return { ok: true, status, endpoint: relayCheck.url ? 'custom-relay' : 'telnyx-direct' };
+    return { ok: true, status, provider: 'telnyx', endpoint: relayCheck.url ? 'custom-relay' : 'telnyx-direct' };
   } catch (err) {
     return {
       ok: false,
       status: 0,
       error: err?.name === 'AbortError' ? 'TIMEOUT' : 'CORS_OR_NETWORK_ERROR',
       message: err?.name === 'AbortError'
-        ? 'Délai dépassé lors de l’envoi SMS Telnyx.'
-        : 'Envoi direct bloqué par le réseau ou CORS. Utilisez un relais auto-hébergé ou « Copier le texte SMS ».',
+        ? 'Délai dépassé lors de l’envoi SMS.'
+        : 'Envoi direct bloqué par le réseau ou CORS. Utilisez le bouton Copier pour PMS ou un relais auto-hébergé.',
     };
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+/**
+ * Send a zero-PHI SMS directly from the browser via Telnyx v2 API (or an optional pharmacy-owned relay).
+ * Hard invariant: never calls api.pharmasoins.ca or pharmasoins.ca.
+ */
+export async function sendTelnyxByokSms(opts = {}) {
+  const baseCfg = opts?.config && typeof opts.config === 'object' ? opts.config : {};
+  return sendByokSms({
+    ...opts,
+    config: {
+      ...baseCfg,
+      smsProvider: 'telnyx',
+      telnyxEnabled: true,
+    },
+  });
+}
+
+/**
+ * Build an ultra-compact GSM-7-friendly copy snippet for Quebec pharmacy PMS SMS boxes
+ * (Ubik, PrioRx, Assyst Rx, RxPro / Jean Coutu). Strictly zero PHI.
+ */
+export function buildCompactPmsShare({
+  url,
+  shortFallbackUrl = 'https://pharmasoins.ca/formulaire',
+  pharmacyName = '',
+  locale = 'fr',
+} = {}) {
+  const cleanUrl = str(url);
+  const cleanFallback = str(shortFallbackUrl) || 'https://pharmasoins.ca/formulaire';
+  const cleanPharmacy = str(pharmacyName)
+    .replace(/[\r\n\t]+/g, ' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7E]/g, '')
+    .trim()
+    .slice(0, 28);
+  const isEn = str(locale).toLowerCase().startsWith('en');
+  const formatLine = (prefixLabel, targetUrl) => {
+    const prefix = prefixLabel ? `${prefixLabel} - ` : '';
+    return isEn
+      ? `${prefix}Secure pharmacy form: ${targetUrl}`
+      : `${prefix}Formulaire pharmacie securise : ${targetUrl}`;
+  };
+  let text = formatLine(cleanPharmacy, cleanUrl);
+  if (!validateZeroPhiSmsText(text).ok) {
+    text = formatLine('', cleanUrl);
+  }
+  let shortFallbackText = formatLine(cleanPharmacy, cleanFallback);
+  if (!validateZeroPhiSmsText(shortFallbackText).ok) {
+    shortFallbackText = formatLine('', cleanFallback);
+  }
+  if (shortFallbackText.length > 160) {
+    shortFallbackText = formatLine('', cleanFallback);
+  }
+  return {
+    text,
+    url: cleanUrl,
+    charCount: text.length,
+    singleSmsSegment: text.length <= 160,
+    shortFallbackUrl: cleanFallback,
+    shortFallbackText,
+    shortFallbackCharCount: shortFallbackText.length,
+    zeroPhiVerified: validateZeroPhiSmsText(text).ok,
+  };
 }
 
 /**
@@ -1153,17 +1460,27 @@ export async function testLocalByokConnection(config, { fetchImpl = fetch, timeo
 }
 
 /**
- * Build a strictly generic zero-PHI email draft and safe mailto: URI generator.
+ * Build a strictly generic zero-PHI email draft and safe mailto: / Outlook Web / Gmail launchers.
  * Zero patient email or clinical content ever touches api.pharmasoins.ca or noreply@pharmasoins.ca.
  */
-export function buildZeroPhiEmailDraft({ url, pharmacyName = '', locale = 'fr' } = {}) {
+export function buildZeroPhiEmailDraft({
+  url,
+  pharmacyName = '',
+  senderEmail = '',
+  signature = '',
+  locale = 'fr',
+} = {}) {
   const cleanUrl = str(url);
   const cleanPharmacy = str(pharmacyName).replace(/[\r\n\t]+/g, ' ').slice(0, 60);
+  const rawSender = str(senderEmail).replace(/[\r\n]/g, '').slice(0, 254);
+  const safeSender = EMAIL_BASIC_RE.test(rawSender) ? rawSender : '';
+  const rawSig = str(signature).replace(/[\r\n\t]+/g, ' ').slice(0, 140);
+  const sigSafe = rawSig && validateZeroPhiSmsText(rawSig).ok ? rawSig : '';
   const isEn = str(locale).toLowerCase().startsWith('en');
   const subject = cleanPharmacy
     ? (isEn ? `${cleanPharmacy} — Follow-up link` : `${cleanPharmacy} — Lien de suivi`)
     : (isEn ? 'Pharmasoins — Follow-up link' : 'Pharmasoins — Lien de suivi');
-  const body = isEn
+  const bodyLines = isEn
     ? [
         'Hello,',
         '',
@@ -1171,8 +1488,9 @@ export function buildZeroPhiEmailDraft({ url, pharmacyName = '', locale = 'fr' }
         cleanUrl,
         '',
         'Please do not reply to this email with medical or personal information.',
+        ...(sigSafe ? ['', sigSafe] : []),
         'Emergency: 911 · Nurse advice: Info-Santé 811, option 1.',
-      ].join('\n')
+      ]
     : [
         'Bonjour,',
         '',
@@ -1180,24 +1498,48 @@ export function buildZeroPhiEmailDraft({ url, pharmacyName = '', locale = 'fr' }
         cleanUrl,
         '',
         'Ne répondez pas à ce courriel avec des renseignements médicaux ou personnels.',
+        ...(sigSafe ? ['', sigSafe] : []),
         'Urgence : 911 · Avis infirmier : Info-Santé 811, option 1.',
-      ].join('\n');
+      ];
+  const body = bodyLines.join('\n');
   const guard = validateZeroPhiSmsText(`${subject}\n${body}`);
   const safeSubject = guard.ok ? subject : (isEn ? 'Pharmasoins — Follow-up link' : 'Pharmasoins — Lien de suivi');
   const safeBody = guard.ok ? body : (isEn
     ? `Hello,\n\nYour pharmacist shared a secure follow-up link:\n${cleanUrl}\n\nDo not reply with medical information.\nEmergency: 911 · Info-Santé 811, option 1.`
     : `Bonjour,\n\nVotre pharmacien vous a transmis un lien de suivi sécurisé :\n${cleanUrl}\n\nNe répondez pas avec des informations médicales.\nUrgence : 911 · Info-Santé 811, option 1.`);
   const fullText = `${safeSubject}\n\n${safeBody}`;
-  const mailtoHref = (to = '') => {
+  const cleanRecipient = (to = '') => {
     const cleanedTo = str(to).replace(/[\r\n]/g, '');
-    const safeTo = /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]{2,}$/.test(cleanedTo) ? cleanedTo : '';
+    return EMAIL_BASIC_RE.test(cleanedTo) ? cleanedTo : '';
+  };
+  const mailtoHref = (to = '') => {
+    const safeTo = cleanRecipient(to);
     return `mailto:${encodeURIComponent(safeTo)}?subject=${encodeURIComponent(safeSubject)}&body=${encodeURIComponent(safeBody)}`;
+  };
+  const outlookWebHref = (to = '') => {
+    const safeTo = cleanRecipient(to);
+    const params = new URLSearchParams();
+    if (safeTo) params.set('to', safeTo);
+    params.set('subject', safeSubject);
+    params.set('body', safeBody);
+    return `https://outlook.office.com/mail/deeplink/compose?${params.toString()}`;
+  };
+  const gmailHref = (to = '') => {
+    const safeTo = cleanRecipient(to);
+    const params = new URLSearchParams({ view: 'cm', fs: '1' });
+    if (safeTo) params.set('to', safeTo);
+    params.set('su', safeSubject);
+    params.set('body', safeBody);
+    return `https://mail.google.com/mail/?${params.toString()}`;
   };
   return {
     subject: safeSubject,
     body: safeBody,
     fullText,
+    senderEmail: safeSender,
     zeroPhiVerified: guard.ok,
     mailtoHref,
+    outlookWebHref,
+    gmailHref,
   };
 }
