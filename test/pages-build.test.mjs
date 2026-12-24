@@ -928,8 +928,9 @@ test('Wave 3A: Pages API endpoints cover POST validation, 400/403/405/413, and s
     assert.equal(statusBody.host, 'direct.api.cql.ca');
     assert.equal(statusBody.fallbackRegion, null);
     assert.deepEqual(statusBody.allowedModels, [
-      'DeepSeek-V4.1-Flash-1214',
       'Digby-Dart-1',
+      'DeepSeek-V4.1-Flash-1214',
+      'Muse-Glimmer-1.5-30B',
     ]);
     assert.equal(JSON.stringify(statusBody).includes('cql-secret-must-not-leak'), false);
 

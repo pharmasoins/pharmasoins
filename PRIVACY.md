@@ -35,9 +35,9 @@ facteurs relatifs à la vie privée (EFVP), ni un avis juridique.
 Lorsque l'assistance IA est utilisée, le trafic clinique contourne Cloudflare Workers et AWS Bedrock pour passer directement par un proxy canadien :
 
 - **Proxy API québécois :** Oracle VPS à **Montréal, Québec (`ca-montreal-1`)**, `api.pharmasoins.ca` en mode **DNS-Only (Grey Cloud, sans proxy Cloudflare)**, Caddy TLS 1.3 + serveur Node.js sur `127.0.0.1:8787`, **zéro persistance des requêtes/réponses/IP brutes sur disque** (journaux de métadonnées seulement : horodatage, route, tâche, modèle, statut HTTP, latence, jetons et coût estimé).
-- **Inférence souveraine canadienne : CQL Canada (`https://direct.api.cql.ca/v1`, Colombie-Britannique)** — point de terminaison direct **non-Cloudflare** (les appels vers `api.cql.ca` sont bloqués par garde-fou au démarrage), modèle principal **`DeepSeek-V4.1-Flash-1214`** (option budget **`Digby-Dart-1`**), ZDR, aucun entraînement et **aucun outil web externe** (`web_search`, `web_fetch`, `web_research` bloqués).
+- **Inférence souveraine canadienne : CQL Canada (`https://direct.api.cql.ca/v1`, Colombie-Britannique)** — point de terminaison direct **non-Cloudflare** (les appels vers `api.cql.ca` sont bloqués par garde-fou au démarrage), modèle principal **`Digby-Dart-1`** (escalade *Approfondi* **`DeepSeek-V4.1-Flash-1214`**), ZDR, aucun entraînement et **aucun outil web externe** (`web_search`, `web_fetch`, `web_research` bloqués).
 - **Aucun repli infonuagique tiers :** en cas d'indisponibilité CQL ou de dépassement du plafond budgétaire (`503 ai-budget-exceeded`), le système se replie uniquement sur les **protocoles cliniques locaux hors ligne** (ou sur un fournisseur canadien ZDR de secours explicitement configuré).
-- **Variables de configuration serveur** (jamais exposées au navigateur ni dans `dist/`) : `AI_PROVIDER=cql`, `CQL_BASE_URL=https://direct.api.cql.ca/v1`, `CQL_API_KEY`, `CQL_COMPLEX_MODEL=DeepSeek-V4.1-Flash-1214`, `CQL_LIGHT_MODEL=DeepSeek-V4.1-Flash-1214`, `CQL_COMPLEX_REASONING_EFFORT=low`, `CQL_LIGHT_REASONING_EFFORT=off`.
+- **Variables de configuration serveur** (jamais exposées au navigateur ni dans `dist/`) : `AI_PROVIDER=cql`, `CQL_BASE_URL=https://direct.api.cql.ca/v1`, `CQL_API_KEY`, `CQL_COMPLEX_MODEL=Digby-Dart-1`, `CQL_LIGHT_MODEL=Digby-Dart-1`, `CQL_DEEP_MODEL=DeepSeek-V4.1-Flash-1214`, `CQL_COMPLEX_REASONING_EFFORT=low`, `CQL_LIGHT_REASONING_EFFORT=off`, `CQL_MAX_TOKENS_COMPLEX=8192`.
 
 Comme l'inférence CQL s'exécute en **Colombie-Britannique (hors Québec)**, toute utilisation avec de vrais patients requiert une EFVP (art. 17 Loi 25 / art. 78 LRSSS) et l'entente contractuelle DPA obtenue auprès de `privacy@cql.ca` (voir [`docs/vendor-efvp-checklist.md`](docs/vendor-efvp-checklist.md) et [`docs/oracle-vps-cql-runbook.md`](docs/oracle-vps-cql-runbook.md)). Une pharmacie qui choisit l'hébergement local (`Ollama`/`vLLM`/`llama.cpp`) ou désactive l'IA externe évite tout débordement hors Québec.
 
@@ -102,7 +102,7 @@ journaux, ses sauvegardes et la configuration de son modèle.
 
 - **Cloudflare** : distribution du site statique (TLS), Workers/Pages, D1 et Durable Objects pour
   la file éphémère et le miroir chiffré optionnel. Les paquets sont chiffrés par le client.
-- **Proxy Montréal (`ca-montreal-1`) + CQL Canada (`direct.api.cql.ca`)** : inférence clinique souveraine directe non-Cloudflare (`DeepSeek-V4.1-Flash-1214`, Colombie-Britannique, ZDR, zéro journalisation des contenus sur le proxy, aucun outil web externe, sans repli infonuagique tiers).
+- **Proxy Montréal (`ca-montreal-1`) + CQL Canada (`direct.api.cql.ca`)** : inférence clinique souveraine directe non-Cloudflare (`Digby-Dart-1`, option *Approfondi* `DeepSeek-V4.1-Flash-1214`, Colombie-Britannique, ZDR, zéro journalisation des contenus sur le proxy, aucun outil web externe, sans repli infonuagique tiers).
 - **Service d'envoi de courriel transactionnel** : utilisé uniquement pour un lien de reprise
   opaque (`#case=`/`#r=`), sans donnée clinique ni code d'accès.
 - **Google Places API** : restreint à la recherche d'adresses publiques de pharmacies lors de l'inscription pharmacie (désactivé pour les adresses personnelles des patients sur `/formulaire`), clé strictement côté serveur.
@@ -170,7 +170,7 @@ Pharmacy records stay in each pharmacy's own encrypted local folder; there is no
 database. When AI assistance is enabled, inference bypasses Cloudflare Workers and AWS Bedrock,
 routing directly from the pharmacy browser to a **Montréal, QC proxy (`ca-montreal-1`,
 `api.pharmasoins.ca`, DNS-Only)** and onward to **CQL Canada's direct non-Cloudflare ZDR endpoint
-(`https://direct.api.cql.ca/v1`, British Columbia, `DeepSeek-V4.1-Flash-1214`)** with zero prompt/output
+(`https://direct.api.cql.ca/v1`, British Columbia, `Digby-Dart-1`, optional *Approfondi* `DeepSeek-V4.1-Flash-1214`)** with zero prompt/output
 logging on disk, no external web tools, zero training, and deterministic offline local protocol
 fallback. **Because CQL inference executes in British Columbia outside Québec, a documented Law 25
 s. 17 / LRSSS s. 78 PIA/EFVP and vendor DPA (`privacy@cql.ca`) apply** unless browser-only self-hosted

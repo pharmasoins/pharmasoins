@@ -513,6 +513,7 @@ export function createProxyServer(env = process.env, {
         upstream: CQL_REQUIRED_HOST,
         complexModel: cfg.complexModel,
         lightModel: cfg.lightModel,
+        deepModel: cfg.deepModel,
       });
       return;
     }
@@ -700,6 +701,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       upstream: CQL_REQUIRED_HOST,
       complexModel: cfg.complexModel,
       lightModel: cfg.lightModel,
+      deepModel: cfg.deepModel,
     })}\n`);
   });
 

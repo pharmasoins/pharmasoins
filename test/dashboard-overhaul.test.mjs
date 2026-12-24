@@ -654,6 +654,8 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   assert.doesNotMatch(tableauJs, /section-documentation|section-closure|section-intervention/);
 
   // Non-dismissible staff identification modal + inline user creation + self-hosted SaMD lock runtime checks.
+  inside(aiPanel, byId('ai-analysis-loading'), '#ai-analysis-loading inside #ai-clinical-panel');
+  inside(aiPanel, byId('ai-analysis-cancel-btn'), '#ai-analysis-cancel-btn inside #ai-clinical-panel');
   const staffDialog = byId('vault-staff-dialog');
   inside(staffDialog, byId('vault-staff-dialog-lock'), '#vault-staff-dialog-lock inside #vault-staff-dialog');
   inside(staffDialog, byId('vault-staff-dialog-close'), '#vault-staff-dialog-close inside #vault-staff-dialog');

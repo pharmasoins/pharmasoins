@@ -9,6 +9,7 @@ import {
   CQL_REGION,
   CQL_PROXY_REGION,
   CQL_DEFAULT_COMPLEX_MODEL,
+  CQL_DEFAULT_DEEP_MODEL,
   CQL_DEFAULT_LIGHT_MODEL,
   CQL_DEFAULT_COMPLEX_EFFORT,
   CQL_DEFAULT_LIGHT_EFFORT,
@@ -35,6 +36,7 @@ export {
   CQL_REGION,
   CQL_PROXY_REGION,
   CQL_DEFAULT_COMPLEX_MODEL,
+  CQL_DEFAULT_DEEP_MODEL,
   CQL_DEFAULT_LIGHT_MODEL,
   CQL_DEFAULT_COMPLEX_EFFORT,
   CQL_DEFAULT_LIGHT_EFFORT,
@@ -61,8 +63,9 @@ const CQL_PROVIDER_LABEL = 'CQL Canada direct (Colombie-Britannique) via proxy M
 const CQL_PRIVACY_SUMMARY_FR = 'Proxy Québec (Montréal, ca-montreal-1, DNS-Only) → CQL direct non-Cloudflare (direct.api.cql.ca, Colombie-Britannique) · ZDR · Aucun entraînement · Aucune journalisation des contenus';
 
 const MODEL_LABELS = Object.freeze({
-  'DeepSeek-V4.1-Flash-1214': 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)',
   'Digby-Dart-1': 'Digby-Dart-1 (CQL Canada · ZDR)',
+  'DeepSeek-V4.1-Flash-1214': 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)',
+  'Muse-Glimmer-1.5-30B': 'Muse-Glimmer-1.5-30B (CQL Canada · ZDR)',
 });
 
 export const AI_PROVIDERS = Object.freeze({
@@ -491,29 +494,49 @@ function outageFailureOutcome({
   };
 }
 
-function resolveTaskRouting(safeTask, cfg, { effort, maxTokens, cqlReasoningEffort }) {
+function resolveTaskRouting(safeTask, cfg, { effort, maxTokens, cqlReasoningEffort, userPreference = 'auto' }) {
   const isComplex = COMPLEX_TASKS.has(safeTask) || !LIGHT_TASKS.has(safeTask);
-  const model = isComplex ? cfg.complexModel : cfg.lightModel;
   const requested = Number.isFinite(Number(maxTokens)) && Number(maxTokens) > 0 ? Math.round(Number(maxTokens)) : 0;
-  const resolvedMaxTokens = isComplex
-    ? Math.max(requested || 0, cfg.maxTokensComplex)
-    : Math.min(2048, Math.max(cfg.maxTokensLight, requested || cfg.maxTokensLight));
+  const pref = USER_REASONING_MODES.has(String(userPreference ?? '').trim().toLowerCase())
+    ? String(userPreference).trim().toLowerCase()
+    : 'auto';
 
+  if (!isComplex) {
+    return {
+      isComplex: false,
+      model: cfg.lightModel,
+      maxTokens: Math.min(2048, Math.max(cfg.maxTokensLight, requested || cfg.maxTokensLight)),
+      reasoningEffort: cqlReasoningEffort && CQL_EFFORT_SET.has(String(cqlReasoningEffort).trim().toLowerCase())
+        ? String(cqlReasoningEffort).trim().toLowerCase()
+        : cfg.lightEffort,
+      temperature: 0.1,
+    };
+  }
+
+  // Smart routing for complex tasks:
+  // - Routine/incremental/drafting (effort !== 'high'): Digby-Dart-1 with reasoning_effort='off' (2.6–4.5 s).
+  // - Auto-detected complexity (effort === 'high'): Digby-Dart-1 with reasoning_effort='low' & 8192 max_tokens (~8.7–9.0 s).
+  // - Explicit pharmacist "Approfondi" (userPreference === 'high'): escalate to deepModel (DeepSeek-V4.1-Flash-1214) with 8192 max_tokens.
+  const isExplicitDeep = effort === 'high' && pref === 'high';
+  const model = isExplicitDeep ? (cfg.deepModel || cfg.complexModel) : cfg.complexModel;
   let resolvedEffort;
   if (cqlReasoningEffort && CQL_EFFORT_SET.has(String(cqlReasoningEffort).trim().toLowerCase())) {
     resolvedEffort = String(cqlReasoningEffort).trim().toLowerCase();
-  } else if (isComplex) {
-    resolvedEffort = effort === 'high' ? 'high' : cfg.complexEffort;
+  } else if (effort === 'high') {
+    resolvedEffort = isExplicitDeep && cfg.complexEffort === 'high' ? 'high' : cfg.complexEffort;
   } else {
-    resolvedEffort = cfg.lightEffort;
+    resolvedEffort = 'off';
   }
+  const resolvedMaxTokens = resolvedEffort === 'off'
+    ? Math.min(4096, Math.max(requested || 4096, 3072))
+    : Math.max(requested || 0, cfg.maxTokensComplex);
 
   return {
-    isComplex,
+    isComplex: true,
     model,
     maxTokens: resolvedMaxTokens,
     reasoningEffort: resolvedEffort,
-    temperature: isComplex ? 0.15 : 0.1,
+    temperature: 0.15,
   };
 }
 
@@ -538,6 +561,7 @@ export async function invokeClinicalAi({
   messages = [],
   reasoningEffort = 'low',
   cqlReasoningEffort = null,
+  userPreference = 'auto',
   reasoningReasons = [],
   thinkingLevel = null,
   disableThinking = false,
@@ -581,6 +605,7 @@ export async function invokeClinicalAi({
   const safeTask = String(task ?? 'analyze').trim().toLowerCase();
   const effort = reasoningEffort === 'high' ? 'high' : 'low';
   // Map legacy thinkingLevel hints cleanly when caller did not pass explicit cqlReasoningEffort.
+  // Note: legacy thinkingLevel='HIGH' no longer forces routine tasks off 'off' — smart routing handles effort.
   let mappedEffort = cqlReasoningEffort;
   if (!mappedEffort && disableThinking === true) {
     mappedEffort = 'off';
@@ -588,10 +613,9 @@ export async function invokeClinicalAi({
     const upper = thinkingLevel.trim().toUpperCase();
     if (upper === 'OFF' || upper === 'NONE') mappedEffort = 'off';
     else if (upper === 'LOW') mappedEffort = LIGHT_TASKS.has(safeTask) ? cfg.lightEffort : 'low';
-    else if (upper === 'HIGH' && effort === 'high') mappedEffort = 'high';
   }
 
-  const routing = resolveTaskRouting(safeTask, cfg, { effort, maxTokens, cqlReasoningEffort: mappedEffort });
+  const routing = resolveTaskRouting(safeTask, cfg, { effort, maxTokens, cqlReasoningEffort: mappedEffort, userPreference });
   const budgetMs = Math.max(50, Number(timeoutMs) || cfg.requestTimeoutMs);
 
   const callAttempt = async ({ msgs, maxTok, useFallback = false }) => {
@@ -862,6 +886,7 @@ export function getPublicAiStatus(env = null) {
     residency: 'canada-qc-proxy-bc-zdr',
     complexModel: cfg.complexModel,
     lightModel: cfg.lightModel,
+    deepModel: cfg.deepModel,
     complexReasoningEffort: cfg.complexEffort,
     lightReasoningEffort: cfg.lightEffort,
     allowedModels: [...ALLOWED_CQL_MODELS],

@@ -8,12 +8,13 @@ export const CQL_DEFAULT_BASE_URL = 'https://direct.api.cql.ca/v1';
 export const CQL_REQUIRED_HOST = 'direct.api.cql.ca';
 export const CQL_REGION = 'ca-bc-direct';
 export const CQL_PROXY_REGION = 'ca-montreal-1';
-export const CQL_DEFAULT_COMPLEX_MODEL = 'DeepSeek-V4.1-Flash-1214';
-export const CQL_DEFAULT_LIGHT_MODEL = 'DeepSeek-V4.1-Flash-1214';
+export const CQL_DEFAULT_COMPLEX_MODEL = 'Digby-Dart-1';
+export const CQL_DEFAULT_LIGHT_MODEL = 'Digby-Dart-1';
+export const CQL_DEFAULT_DEEP_MODEL = 'DeepSeek-V4.1-Flash-1214';
 export const CQL_DEFAULT_COMPLEX_EFFORT = 'low';
 export const CQL_DEFAULT_LIGHT_EFFORT = 'off';
 export const CQL_DEFAULT_TIMEOUT_MS = 90_000;
-export const CQL_DEFAULT_MAX_TOKENS_COMPLEX = 4096;
+export const CQL_DEFAULT_MAX_TOKENS_COMPLEX = 8192;
 export const CQL_DEFAULT_MAX_TOKENS_LIGHT = 1024;
 export const CQL_DEFAULT_DAILY_BUDGET_CAD = 5.0;
 export const CQL_DEFAULT_MONTHLY_BUDGET_CAD = 65.0;
@@ -21,16 +22,18 @@ export const CQL_PROXY_USER_AGENT = 'Pharmasoins-Proxy/1.0';
 
 export const ALLOWED_CQL_REASONING_EFFORTS = Object.freeze(['off', 'low', 'high', 'xhigh']);
 export const ALLOWED_CQL_MODELS = Object.freeze([
-  'DeepSeek-V4.1-Flash-1214',
   'Digby-Dart-1',
+  'DeepSeek-V4.1-Flash-1214',
+  'Muse-Glimmer-1.5-30B',
 ]);
 
 export const FORBIDDEN_TOOL_NAMES = Object.freeze(['web_search', 'web_fetch', 'web_research']);
 const FORBIDDEN_TOOLS_SET = new Set(FORBIDDEN_TOOL_NAMES);
 
 export const MODEL_PRICING_CAD_PER_1M = Object.freeze({
-  'DeepSeek-V4.1-Flash-1214': Object.freeze({ uncachedIn: 0.40, cachedIn: 0.008, out: 1.60 }),
   'Digby-Dart-1': Object.freeze({ uncachedIn: 0.14, cachedIn: 0.007, out: 0.70 }),
+  'DeepSeek-V4.1-Flash-1214': Object.freeze({ uncachedIn: 0.40, cachedIn: 0.008, out: 1.60 }),
+  'Muse-Glimmer-1.5-30B': Object.freeze({ uncachedIn: 0.20, cachedIn: 0.010, out: 0.80 }),
 });
 
 const EFFORT_SET = new Set(ALLOWED_CQL_REASONING_EFFORTS);
@@ -67,6 +70,7 @@ export function readCqlEnv(env = null) {
   const apiKey = str(src.CQL_API_KEY);
   const complexModel = str(src.CQL_COMPLEX_MODEL) || CQL_DEFAULT_COMPLEX_MODEL;
   const lightModel = str(src.CQL_LIGHT_MODEL) || CQL_DEFAULT_LIGHT_MODEL;
+  const deepModel = str(src.CQL_DEEP_MODEL) || CQL_DEFAULT_DEEP_MODEL;
   const complexEffort = (str(src.CQL_COMPLEX_REASONING_EFFORT) || CQL_DEFAULT_COMPLEX_EFFORT).toLowerCase();
   const lightEffort = (str(src.CQL_LIGHT_REASONING_EFFORT) || CQL_DEFAULT_LIGHT_EFFORT).toLowerCase();
   const allowNonDirect = str(src.ALLOW_NON_DIRECT_CQL).toLowerCase() === 'true';
@@ -88,6 +92,7 @@ export function readCqlEnv(env = null) {
     apiKey,
     complexModel,
     lightModel,
+    deepModel,
     complexEffort,
     lightEffort,
     allowNonDirect,
@@ -134,6 +139,9 @@ export function validateCqlStartupConfig(env = null, { requireApiKey = false } =
   }
   if (!EFFORT_SET.has(cfg.lightEffort)) {
     errors.push(`CQL_LIGHT_REASONING_EFFORT must be one of: ${ALLOWED_CQL_REASONING_EFFORTS.join(', ')}`);
+  }
+  if (!ALLOWED_CQL_MODELS.includes(cfg.deepModel)) {
+    errors.push(`CQL_DEEP_MODEL must be one of: ${ALLOWED_CQL_MODELS.join(', ')}`);
   }
   if (requireApiKey && !cfg.apiKey) {
     errors.push('CQL_API_KEY is required');

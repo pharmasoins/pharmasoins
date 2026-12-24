@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261223-hotfix1">
+  <link rel="stylesheet" href="/intake.css?v=20261224-digby1">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -685,6 +685,20 @@
                       </div>
                     </div>
                     <p id="ai-panel-status" class="small muted" role="status" aria-live="polite"></p>
+                    <div id="ai-analysis-loading" class="ai-analysis-loading" hidden aria-busy="true">
+                      <div class="ai-loading-header">
+                        <span class="ai-spinner" aria-hidden="true"></span>
+                        <div class="ai-loading-copy">
+                          <strong id="ai-loading-step">Minimisation locale des identifiants…</strong>
+                          <span id="ai-loading-timer" class="small muted">0 s</span>
+                        </div>
+                        <button type="button" id="ai-analysis-cancel-btn" class="ghost compact-btn">Annuler</button>
+                      </div>
+                      <div class="ai-skeleton-grid" aria-hidden="true">
+                        <div class="ai-skeleton-card"><div class="ai-skeleton-line ai-skeleton-line--tag"></div><div class="ai-skeleton-line ai-skeleton-line--title"></div><div class="ai-skeleton-line ai-skeleton-line--short"></div></div>
+                        <div class="ai-skeleton-card"><div class="ai-skeleton-line ai-skeleton-line--tag"></div><div class="ai-skeleton-line ai-skeleton-line--title"></div><div class="ai-skeleton-line ai-skeleton-line--short"></div></div>
+                      </div>
+                    </div>
 
                     <div id="ai-decision-card" class="ai-decision-card" hidden>
                       <div class="ai-triage-row">
@@ -1689,7 +1703,7 @@
                 <div class="ai-engine-header-row">
                   <div class="ai-engine-title-wrap">
                     <span class="ai-engine-badge-dot" aria-hidden="true"></span>
-                    <p id="ai-active-engine-summary"><strong>DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)</strong> · Proxy Montréal (ca-montreal-1) → CQL Colombie-Britannique</p>
+                    <p id="ai-active-engine-summary"><strong>Digby-Dart-1 (CQL Canada · ZDR)</strong> · Proxy Montréal (ca-montreal-1) → CQL Colombie-Britannique</p>
                   </div>
                   <ul id="ai-privacy-pills" class="ai-privacy-pills" aria-label="Garanties de confidentialité">
                     <li id="ai-pill-region" class="ai-privacy-pill is-safe">Proxy QC → CQL BC direct</li>
@@ -1704,7 +1718,7 @@
                       <span class="ai-route-eyebrow">Moteur souverain</span>
                       <span id="ai-primary-status-badge" class="ai-route-badge is-active">Actif</span>
                     </div>
-                    <p id="ai-primary-model" class="ai-route-model"><strong>DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)</strong></p>
+                    <p id="ai-primary-model" class="ai-route-model"><strong>Digby-Dart-1 (CQL Canada · ZDR)</strong></p>
                     <p id="ai-primary-details" class="muted small">Proxy Montréal (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (Colombie-Britannique) · ZDR, aucune journalisation des contenus, aucun outil web externe, aucun entraînement.</p>
                   </div>
                 </div>
@@ -3118,7 +3132,7 @@
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261223-hotfix1"></script>
-  <script type="module" src="/site-lang.js?v=20261223-hotfix1"></script>
+  <script type="module" src="/tableau.js?v=20261224-digby1"></script>
+  <script type="module" src="/site-lang.js?v=20261224-digby1"></script>
 </body>
 </html>

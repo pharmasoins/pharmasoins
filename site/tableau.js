@@ -121,7 +121,7 @@ const AI_RETIRED_STORAGE_PREFIXES = ['ps_ai_', 'ps_or_'];
 const AI_MODE_MANAGED = 'cql';
 const AI_MODE_SELF_HOSTED = 'self-hosted-openai';
 const AI_MODE_DISABLED = 'disabled';
-const AI_MANAGED_MODEL_LABEL = 'DeepSeek-V4.1-Flash-1214 (CQL Canada · ZDR)';
+const AI_MANAGED_MODEL_LABEL = 'Digby-Dart-1 (CQL Canada · ZDR)';
 const AI_MANAGED_PROVIDER_LABEL = 'Proxy Montréal (ca-montreal-1) → CQL Colombie-Britannique';
 const AI_MANAGED_PROVIDER_LABEL_EN = 'Montreal proxy (ca-montreal-1) → CQL British Columbia';
 const AI_SELF_HOSTED_LABEL = 'Serveur local auto-hébergé';
@@ -6213,7 +6213,56 @@ function startCaseTimer(reply = selectedCase) {
   caseTimerHandle = globalThis.setInterval?.(() => renderCaseElapsed(reply, true), 1000) ?? null;
 }
 
+let aiPanelLoadingTimer = null;
+let aiPanelLoadingStartedAt = 0;
+
+function stopAiPanelLoading() {
+  if (aiPanelLoadingTimer) {
+    globalThis.clearInterval?.(aiPanelLoadingTimer);
+    aiPanelLoadingTimer = null;
+  }
+  aiPanelLoadingStartedAt = 0;
+  if ($('ai-analysis-loading')) $('ai-analysis-loading').hidden = true;
+}
+
+function startAiPanelLoading() {
+  stopAiPanelLoading();
+  const host = $('ai-analysis-loading');
+  if (!host) return;
+  aiPanelLoadingStartedAt = Date.now();
+  const update = () => {
+    const secs = Math.max(0, Math.floor((Date.now() - aiPanelLoadingStartedAt) / 1000));
+    const step = secs < 1.2
+      ? 'Minimisation locale des identifiants…'
+      : secs < 2.8
+        ? 'Consultation des protocoles cliniques Québec…'
+        : 'Synthèse clinique en cours (CQL Canada)…';
+    text('ai-loading-step', step);
+    text('ai-loading-timer', `${secs} s`);
+  };
+  update();
+  host.hidden = false;
+  aiPanelLoadingTimer = globalThis.setInterval?.(update, 500) ?? null;
+}
+
+function startInlineAiSpinner(statusId, baseLabel) {
+  const elNode = $(statusId);
+  const startedAt = Date.now();
+  elNode?.classList?.add('is-ai-loading');
+  const tick = () => {
+    const secs = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    text(statusId, secs > 0 ? `${baseLabel} (${secs} s)` : baseLabel);
+  };
+  tick();
+  const timer = globalThis.setInterval?.(tick, 1000) ?? null;
+  return () => {
+    if (timer) globalThis.clearInterval?.(timer);
+    elNode?.classList?.remove('is-ai-loading');
+  };
+}
+
 function abortActiveCaseRequests() {
+  stopAiPanelLoading();
   if (activeCaseAbortController) {
     try { activeCaseAbortController.abort(); } catch { /* ignore */ }
     activeCaseAbortController = null;
@@ -7033,7 +7082,8 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   }
   if ($('ai-analyze-btn')) $('ai-analyze-btn').disabled = true;
   if ($('pharmacist-reanalyze-btn')) $('pharmacist-reanalyze-btn').disabled = true;
-  text('ai-panel-status', 'Analyse clinique en cours…');
+  text('ai-panel-status', '');
+  startAiPanelLoading();
 
   let reply = null;
   const reasoningHeaders = getAiReasoningHeaders();
@@ -7089,6 +7139,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
     reply = null;
   } finally {
     if (seq === currentAiRequestSeq) {
+      stopAiPanelLoading();
       if ($('ai-analyze-btn')) $('ai-analyze-btn').disabled = false;
       if ($('pharmacist-reanalyze-btn')) $('pharmacist-reanalyze-btn').disabled = false;
     }
@@ -13982,6 +14033,13 @@ function bindDashboardOnce() {
     if (event.target === $('ai-preview-dialog')) showModal($('ai-preview-dialog'), false);
   });
 
+  $('ai-analysis-cancel-btn')?.addEventListener('click', () => {
+    currentAiRequestSeq += 1;
+    abortActiveCaseRequests();
+    if ($('ai-analyze-btn')) $('ai-analyze-btn').disabled = false;
+    if ($('pharmacist-reanalyze-btn')) $('pharmacist-reanalyze-btn').disabled = false;
+    text('ai-panel-status', 'Analyse annulée.');
+  });
   $('ai-analyze-btn')?.addEventListener('click', () => {
     void requestAiAnalysisForSelected({ force: true });
   });
@@ -13991,7 +14049,7 @@ function bindDashboardOnce() {
     const openSeq = caseOpenSeq;
     const btn = $('eval-ai-generate-btn');
     if (btn) btn.disabled = true;
-    text('eval-message', 'Rédaction clinique en cours…');
+    const stopSpinner = startInlineAiSpinner('eval-message', 'Rédaction clinique en cours…');
     try {
       const targetLang = dashLang();
       if (!caseTranslationCache.has(caseTranslationKey(caseId, targetLang))) {
@@ -14025,6 +14083,7 @@ function bindDashboardOnce() {
         text('eval-message', takeAiFailureMessage('Impossible de générer l’ébauche IA.'));
       }
     } finally {
+      stopSpinner();
       if (btn && (!selected || selected === caseId)) btn.disabled = false;
     }
   });
@@ -14034,7 +14093,7 @@ function bindDashboardOnce() {
     const openSeq = caseOpenSeq;
     const btn = $('intervention-ai-draft-btn');
     if (btn) btn.disabled = true;
-    text('intervention-message', 'Rédaction du résumé patient…');
+    const stopSpinner = startInlineAiSpinner('intervention-message', 'Rédaction du résumé patient…');
     try {
       const targetLang = dashLang();
       if (!caseTranslationCache.has(caseTranslationKey(caseId, targetLang))) {
@@ -14072,6 +14131,7 @@ function bindDashboardOnce() {
         text('intervention-message', takeAiFailureMessage('Impossible de générer le résumé patient.'));
       }
     } finally {
+      stopSpinner();
       if (btn && (!selected || selected === caseId)) btn.disabled = false;
     }
   });

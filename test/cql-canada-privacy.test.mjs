@@ -101,7 +101,7 @@ test('3. parser strips <think> tags and code fences and discards reasoning_conte
   assert.equal(extracted.tokenUsage.completionTokens, 200);
 });
 
-test('4. computeEstimatedCostCad matches exact CQL per-1M pricing for DeepSeek and Digby-Dart-1', () => {
+test('4. computeEstimatedCostCad matches exact CQL per-1M pricing for DeepSeek, Digby-Dart-1, and Muse-Glimmer-1.5-30B', () => {
   const ds = computeEstimatedCostCad({
     model: 'DeepSeek-V4.1-Flash-1214',
     promptTokens: 3000,
@@ -119,6 +119,15 @@ test('4. computeEstimatedCostCad matches exact CQL per-1M pricing for DeepSeek a
   });
   // (500 * 0.14 + 500 * 0.007 + 200 * 0.70) / 1e6 = (70 + 3.5 + 140) / 1e6 = 0.0002135
   assert.equal(dart, 0.0002135);
+
+  const muse = computeEstimatedCostCad({
+    model: 'Muse-Glimmer-1.5-30B',
+    promptTokens: 2000,
+    cachedTokens: 1000,
+    completionTokens: 500,
+  });
+  // (1000 * 0.20 + 1000 * 0.010 + 500 * 0.80) / 1e6 = (200 + 10 + 400) / 1e6 = 0.00061
+  assert.equal(muse, 0.00061);
 });
 
 test('5. invokeClinicalAi routes complex/light tasks, scrubs headers, retries truncated JSON once, and supports optional fallback', async () => {
@@ -139,12 +148,46 @@ test('5. invokeClinicalAi routes complex/light tasks, scrubs headers, retries tr
   assert.equal(complex.source, 'cql');
   assert.equal(complex.region, CQL_REGION);
   assert.equal(seen[0].url, `${CQL_DEFAULT_BASE_URL}/chat/completions`);
-  assert.equal(seen[0].body.reasoning_effort, 'high');
-  assert.equal(seen[0].body.max_tokens, 4096);
+  assert.equal(seen[0].body.model, 'Digby-Dart-1');
+  assert.equal(seen[0].body.reasoning_effort, 'low');
+  assert.equal(seen[0].body.max_tokens, 8192);
   assert.deepEqual(seen[0].body.response_format, { type: 'json_object' });
   assert.equal(seen[0].headers['User-Agent'], 'Pharmasoins-Proxy/1.0');
   assert.equal(seen[0].headers['X-Forwarded-For'], undefined);
   assert.equal(seen[0].headers.Cookie, undefined);
+
+  // Routine complex task (effort='low') runs on Digby-Dart-1 with reasoning_effort='off' (fast 2.6-4.5s).
+  const routineCalls = [];
+  await invokeClinicalAi({
+    env: cqlEnv(),
+    task: 'intervention',
+    reasoningEffort: 'low',
+    messages: [{ role: 'system', content: 'Static.' }, { role: 'user', content: '{}' }],
+    fetchImpl: async (_url, init) => {
+      routineCalls.push(JSON.parse(init.body));
+      return cqlJson('{"ok":true}');
+    },
+  });
+  assert.equal(routineCalls[0].model, 'Digby-Dart-1');
+  assert.equal(routineCalls[0].reasoning_effort, 'off');
+  assert.equal(routineCalls[0].max_tokens, 4096);
+
+  // Explicit pharmacist Approfondi (userPreference='high' + effort='high') escalates to DeepSeek-V4.1-Flash-1214 with 8192 tokens.
+  const deepCalls = [];
+  await invokeClinicalAi({
+    env: cqlEnv(),
+    task: 'analyze',
+    reasoningEffort: 'high',
+    userPreference: 'high',
+    messages: [{ role: 'system', content: 'Static.' }, { role: 'user', content: '{}' }],
+    fetchImpl: async (_url, init) => {
+      deepCalls.push(JSON.parse(init.body));
+      return cqlJson('{"ok":true}', { model: 'DeepSeek-V4.1-Flash-1214' });
+    },
+  });
+  assert.equal(deepCalls[0].model, 'DeepSeek-V4.1-Flash-1214');
+  assert.equal(deepCalls[0].reasoning_effort, 'low');
+  assert.equal(deepCalls[0].max_tokens, 8192);
 
   const lightCalls = [];
   await invokeClinicalAi({

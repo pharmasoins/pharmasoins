@@ -759,8 +759,8 @@ export async function generateEvaluationDraft(input = {}, { env = null, reasonin
     env,
     task: 'evaluation',
     reasoningEffort: effortRes.effort,
+    userPreference: reasoningMode || userAi?.reasoningMode,
     reasoningReasons: effortRes.reasons,
-    thinkingLevel: 'HIGH',
     fetchImpl,
     maxTokens: 4000,
     messages: [
@@ -925,8 +925,8 @@ export async function generateInterventionDraft(input = {}, { env = null, reason
     env,
     task: 'intervention',
     reasoningEffort: effortRes.effort,
+    userPreference: reasoningMode || userAi?.reasoningMode,
     reasoningReasons: effortRes.reasons,
-    thinkingLevel: 'HIGH',
     fetchImpl,
     maxTokens: 4000,
     messages: [
@@ -1050,9 +1050,9 @@ export async function generateDocumentationDraft(input = {}, { env = null, reaso
     env,
     task: 'documentation',
     reasoningEffort: 'low',
-    thinkingLevel: 'HIGH',
+    userPreference: reasoningMode || userAi?.reasoningMode,
     fetchImpl,
-    maxTokens: 4500,
+    maxTokens: 4096,
     messages: [
       { role: 'system', content: systemPrompt },
       {
