@@ -481,11 +481,13 @@ try {
   // 6. Waiting-room Poster QR (`PSV1:`, zero PIN): verify tabbed Settings, keyboard tab nav, stats & poster -> phone submit -> URL claim.
   await ws1.locator('button[data-panel="settings"]').click();
   await ws1.locator('#pharmacy-profile-section').waitFor({ state: 'visible' });
+  assert.equal(await ws1.locator('#opening-hours-section').isVisible(), true);
+  assert.equal(await ws1.locator('#settings-save-footer').isVisible(), false, 'legacy intake prefs hidden in local vault mode');
   assert.equal(await ws1.locator('#settings-tab-storage').isVisible(), true);
-  // Keyboard ArrowRight switches from active tab to Horaire, then to Statistiques.
+  // Keyboard ArrowRight switches from Pharmacie directly to Accueil & Partage (Horaire merged into Pharmacie).
   await ws1.locator('#settings-tab-pharmacy').focus();
   await ws1.keyboard.press('ArrowRight');
-  await ws1.locator('#opening-hours-section').waitFor({ state: 'visible' });
+  await ws1.locator('#settings-posters-card').waitFor({ state: 'visible' });
   await ws1.locator('button[data-settings-tab="stats"]').click();
   await ws1.locator('#settings-stats-section').waitFor({ state: 'visible' });
   assert.equal(await ws1.locator('#pharmacy-profile-section').isVisible(), false);
@@ -665,6 +667,7 @@ try {
   assert.equal(JSON.parse(await ws1.evaluate(() => localStorage.getItem('ps_incoming_alert_prefs'))).sound, false);
   await ws1.locator('#alert-sound-enabled').check();
   assert.equal(JSON.parse(await ws1.evaluate(() => localStorage.getItem('ps_incoming_alert_prefs'))).sound, true);
+  await ws1.locator('#vault-kiosk-details > summary').click();
   await ws1.locator('#kiosk-enabled').check();
   await ws1.locator('#kiosk-transport').selectOption('lan');
   await ws1.locator('#kiosk-save').click();
@@ -1428,13 +1431,16 @@ try {
   await ws1.locator('#ai-mode-disabled').click();
   assert.equal(await ws1.locator('#ai-mode-disabled').getAttribute('aria-checked'), 'true');
   assert.equal(await ws1.locator('#ai-routing-grid').isVisible(), false);
+  assert.equal(await ws1.locator('#ai-cql-active-panel').isVisible(), false);
+  assert.equal(await ws1.locator('#ai-self-hosted-fields').isVisible(), false);
+  assert.equal(await ws1.locator('#ai-disabled-panel').isVisible(), true);
+  assert.equal(await ws1.locator('#ai-reasoning-field').isVisible(), false);
+  assert.equal(await ws1.locator('#ai-test-btn').isVisible(), false);
   await ws1.locator('#ai-save-btn').click();
   await ws1.waitForFunction(() => {
     try { return JSON.parse(localStorage.getItem('pharmasoins:ai-provider-v2') || 'null')?.mode === 'disabled'; } catch { return false; }
   });
-  await ws1.locator('#ai-test-btn').click();
-  await ws1.waitForFunction(() => /d[eé]sactiv[eé]e|disabled/i.test(document.getElementById('ai-settings-message')?.textContent ?? ''));
-  assert.equal(ws1AiRequests.length, requestsBeforeDisabled, 'disabled AI test must not call /api/ai/*');
+  assert.equal(ws1AiRequests.length, requestsBeforeDisabled, 'disabled AI mode must not call /api/ai/*');
   await ws1.locator('#ai-mode-cql').click();
   await ws1.locator('#ai-reset-btn').click();
   await ws1.waitForFunction(() => /CQL/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));

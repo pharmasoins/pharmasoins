@@ -1268,6 +1268,7 @@ function normalizeVaultByokConfig(raw) {
 
   return {
     cqlEnabled: src.cqlEnabled === true,
+    cqlDpaSigned: src.cqlDpaSigned === true,
     cqlApiKey: cleanStr(src.cqlApiKey, 400),
     cqlCustomEndpointEnabled,
     cqlEndpoint,
@@ -3701,6 +3702,7 @@ export class PharmacyVault {
     const prev = this.getByokConfig();
     const cleared = normalizeVaultByokConfig({
       cqlEnabled: false,
+      cqlDpaSigned: false,
       cqlApiKey: '',
       cqlCustomEndpointEnabled: false,
       cqlEndpoint: DEFAULT_BYOK_CQL_ENDPOINT,

@@ -570,7 +570,8 @@ try {
   await signin.locator('button[data-panel="settings"]').click();
   await signin.locator('#pharmacy-profile-section').waitFor({ state: 'visible' });
   assert.equal(await signin.locator('#settings-panel').isVisible(), true);
-  assert.equal(await signin.locator('#opening-hours-section').isVisible(), false);
+  assert.equal(await signin.locator('#opening-hours-section').isVisible(), true);
+  assert.equal(await signin.locator('#settings-tab-hours').count(), 0);
   assert.equal(await signin.locator('#settings-tab-storage').isVisible(), false);
 
   await signin.locator('button[data-settings-tab="stats"]').click();
@@ -593,7 +594,6 @@ try {
   await signin.locator('#profile-save').click();
   await signin.waitForFunction(() => /enregistrées/i.test(document.getElementById('profile-message')?.textContent ?? ''));
 
-  await signin.locator('button[data-settings-tab="hours"]').click();
   await signin.locator('#opening-hours-section').waitFor({ state: 'visible' });
   await signin.locator('#hours-slot-minutes').selectOption('45');
   await signin.locator('#opening-hours-grid .hours-row input[type="checkbox"]').first().uncheck();
@@ -633,7 +633,7 @@ try {
   assert.match(await signin.locator('#quick-time option').first().innerText(), /Pharmacy closed/);
 
   await signin.locator('button[data-panel="settings"]').click();
-  await signin.locator('button[data-settings-tab="hours"]').click();
+  await signin.locator('button[data-settings-tab="pharmacy"]').click();
   assert.equal((await signin.locator('#settings-tab-ai').innerText()).trim(), 'Clinical AI');
   assert.match(await signin.locator('#opening-hours-grid .hours-row strong').first().innerText(), /Monday/);
 
@@ -721,7 +721,7 @@ try {
   await signin.locator('button[data-panel="settings"]').click();
   await signin.locator('button[data-settings-tab="pharmacy"]').click();
   assert.equal(await signin.locator('#profile-name').inputValue(), 'Pharmacie Fictive Modifiée');
-  await signin.locator('button[data-settings-tab="hours"]').click();
+  assert.equal(await signin.locator('#opening-hours-section').isVisible(), true);
   assert.equal(await signin.locator('#hours-slot-minutes').inputValue(), '45');
   await signin.locator('button[data-panel="vaccination"]').click();
   await signin.waitForFunction(() => /Jeanne Shingrix/.test(document.getElementById('vacc-schedule')?.textContent ?? ''));

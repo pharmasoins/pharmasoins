@@ -242,7 +242,7 @@ async function startVaultSignup({ email, password, name, address = '', phone = '
   try {
     const [{ detectVaultState, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef }, { PharmacyVault }] = await Promise.all([
       import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261214-sync1'),
+      import('/pharmacy-vault.js?v=20261224-ux10'),
     ]);
     const state = await detectVaultState();
     const existingMeta = await state.adapter.readMeta();

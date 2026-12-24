@@ -1088,24 +1088,28 @@ test('production mode state persists cleanly across browser, .pharmasoins bundle
   const savedAt = '2026-12-24T19:00:00.000Z';
   saveBrowserByokConfig({
     cqlEnabled: true,
+    cqlDpaSigned: true,
     cqlApiKey: 'cql-prod-key',
     productionModeEnabled: true,
     productionModeActivatedAt: savedAt,
     productionLawAck: true,
   }, local, session);
   const loaded = readBrowserByokConfig(local, session);
+  assert.equal(loaded.cqlDpaSigned, true);
   assert.equal(loaded.productionModeEnabled, true);
   assert.equal(loaded.productionModeActivatedAt, savedAt);
   assert.equal(loaded.productionLawAck, true);
 
   const bundle = await exportEncryptedByokBundle(loaded, 'ClinicPass2026!');
   const restored = await importEncryptedByokBundle(JSON.stringify(bundle), 'ClinicPass2026!');
+  assert.equal(restored.cqlDpaSigned, true);
   assert.equal(restored.productionModeEnabled, true);
   assert.equal(restored.productionModeActivatedAt, savedAt);
   assert.equal(restored.productionLawAck, true);
 
   clearBrowserByokKeys(local, session);
   const cleared = readBrowserByokConfig(local, session);
+  assert.equal(cleared.cqlDpaSigned, false);
   assert.equal(cleared.productionModeEnabled, false);
   assert.equal(cleared.productionModeActivatedAt, '');
   assert.equal(cleared.productionLawAck, true);
@@ -1117,29 +1121,40 @@ test('production mode state persists cleanly across browser, .pharmasoins bundle
     adapter, pharmacy: { name: 'Pharmacie Production' }, passphrase: 'StrongPassword2026!', iterations: 310_000, modules, idleTimeoutMs: 0,
   });
   await vault.setByokConfig({
+    cqlDpaSigned: true,
     productionModeEnabled: true,
     productionModeActivatedAt: savedAt,
     productionLawAck: true,
   });
+  assert.equal(vault.getByokConfig().cqlDpaSigned, true);
   assert.equal(vault.getByokConfig().productionModeEnabled, true);
   assert.equal(vault.getComplianceChecklist().totalCount, 4);
   await vault.clearByokKeys();
+  assert.equal(vault.getByokConfig().cqlDpaSigned, false);
   assert.equal(vault.getByokConfig().productionModeEnabled, false);
   assert.equal(vault.getByokConfig().productionLawAck, true);
   vault.lock('done');
 });
 
-test('tableau.html exposes Mode démo badge, compact overview strip, 4-step illustrated wizard, (i) tips, and demo reminder', () => {
+test('tableau.html exposes Mode démo badge, sleek status tiles, self-contained 4-step wizard, mandatory CQL DPA, and collapsed kiosk', () => {
   const tableauHtml = fs.readFileSync(new URL('../site/tableau.html', import.meta.url), 'utf8');
   assert.match(tableauHtml, /<button type="button" id="workspace-mode-badge"[^>]*>Mode démo<\/button>/);
   for (const id of [
+    'settings-tile-ai', 'settings-tile-sms', 'settings-tile-email',
     'settings-overview-ai', 'settings-overview-sms', 'settings-overview-email',
     'production-setup-card', 'production-wizard-open-btn', 'production-wizard-dialog',
     'production-activate-btn', 'prod-law-ack-check', 'prod-cql-draft-email-btn',
-    'prod-cql-copy-req-btn', 'production-dpa-details', 'prod-opt-offline-check',
+    'prod-cql-copy-req-btn', 'production-dpa-details',
+    'wiz-pharmacy-name', 'wiz-pharmacy-save-btn', 'wiz-migrate-test-btn',
+    'wiz-ai-choice-off', 'wiz-ai-choice-cql', 'wiz-ai-choice-local',
+    'wiz-cql-dpa-signed', 'byok-cql-dpa-signed', 'ai-cql-active-panel',
+    'ai-disabled-panel', 'ai-reasoning-field', 'vault-kiosk-details',
     'prod-print-pack-btn', 'demo-reminder-popup', 'info-tip-popover',
   ]) {
     assert.ok(tableauHtml.includes(`id="${id}"`), `tableau.html missing #${id}`);
   }
+  assert.equal(tableauHtml.includes('id="prod-opt-offline-check"'), false, 'strict offline removed from onboarding wizard');
+  assert.equal(tableauHtml.includes('id="byok-local-card"'), false, 'duplicate local AI card merged into #ai-self-hosted-fields');
+  assert.equal(tableauHtml.includes('id="settings-tab-hours"'), false, 'Horaire tab merged into Pharmacie');
   assert.ok(tableauHtml.includes('class="info-tip-btn"'), 'tableau.html missing .info-tip-btn triggers');
 });

@@ -451,14 +451,16 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   inside(claimDialog, byId('claim-close'), '#claim-close inside #claim-dialog');
   inside(byId('cases-panel'), byId('cases-claim-open'), '#cases-claim-open inside #cases-panel');
 
-  // Settings panel keeps a clean tablist, the posters card, QR opener and all six KPI stats inline …
+  // Settings panel keeps a clean 6-tab tablist (Horaire merged into Pharmacie), the posters card, QR opener and all six KPI stats inline …
   const settingsPanel = byId('settings-panel');
   const settingsTabs = byId('settings-tabs');
   inside(settingsPanel, settingsTabs, '#settings-tabs inside #settings-panel');
-  for (const tabKey of ['pharmacy', 'hours', 'accueil', 'ai', 'storage', 'import', 'stats']) {
+  for (const tabKey of ['pharmacy', 'accueil', 'ai', 'storage', 'import', 'stats']) {
     inside(settingsTabs, byId(`settings-tab-${tabKey}`), `#settings-tab-${tabKey} inside #settings-tabs`);
     inside(settingsPanel, byId(`settings-pane-${tabKey}`), `#settings-pane-${tabKey} inside #settings-panel`);
   }
+  assert.equal(tableauHtml.includes('id="settings-tab-hours"'), false, 'Horaire tab merged into Pharmacie');
+  inside(byId('settings-pane-pharmacy'), byId('opening-hours-section'), '#opening-hours-section inside #settings-pane-pharmacy');
   assert.doesNotMatch(tableauHtml, /schedule-import-suivis-btn/);
   assert.doesNotMatch(tableauHtml, /Indiquez au moins un numéro Rx #/);
   assert.doesNotMatch(tableauHtml, /id="direct-link-open"/);

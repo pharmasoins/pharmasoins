@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261224-ux9">
+  <link rel="stylesheet" href="/intake.css?v=20261224-ux10">
   <link rel="stylesheet" href="/vaccination.css?v=20261214-vacc2">
   <script src="/theme.js?v=20261219-flow"></script>
 </head>
@@ -1580,12 +1580,19 @@
               <h2>Paramètres</h2>
               <p id="settings-header-sub" class="settings-header-sub muted small">Configuration de la pharmacie, horaire, IA clinique et conformité locale</p>
             </div>
-            <p id="profile-phone" class="settings-phone-pill"></p>
+            <div class="settings-header-right">
+              <div id="production-setup-card" class="production-setup-compact" aria-label="Mise en service pour de vrais patients">
+                <span id="production-setup-title" class="visually-hidden">Passez en mode pharmacie (patients réels) en 2 minutes</span>
+                <span id="production-setup-badge" class="production-setup-badge is-demo">0 / 3 · Mode démo</span>
+                <button type="button" id="production-wizard-open-btn" class="primary compact-btn">Lancer l’assistant →</button>
+                <button type="button" id="prod-bar-print-btn" class="secondary compact-btn" hidden>Fiche PDF</button>
+              </div>
+              <p id="profile-phone" class="settings-phone-pill"></p>
+            </div>
           </header>
 
           <div id="settings-tabs" class="settings-tabs" role="tablist" aria-label="Catégories de paramètres">
             <button type="button" id="settings-tab-pharmacy" class="settings-tab is-active" role="tab" data-settings-tab="pharmacy" aria-controls="settings-pane-pharmacy" aria-selected="true" tabindex="0">Pharmacie</button>
-            <button type="button" id="settings-tab-hours" class="settings-tab" role="tab" data-settings-tab="hours" aria-controls="settings-pane-hours" aria-selected="false" tabindex="-1">Horaire</button>
             <button type="button" id="settings-tab-accueil" class="settings-tab" role="tab" data-settings-tab="accueil" aria-controls="settings-pane-accueil" aria-selected="false" tabindex="-1">Accueil &amp; Partage</button>
             <button type="button" id="settings-tab-ai" class="settings-tab" role="tab" data-settings-tab="ai" aria-controls="settings-pane-ai" aria-selected="false" tabindex="-1">IA clinique</button>
             <button type="button" id="settings-tab-storage" class="settings-tab" role="tab" data-settings-tab="storage" aria-controls="settings-pane-storage" aria-selected="false" tabindex="-1" hidden>Dossier &amp; sauvegardes</button>
@@ -1593,40 +1600,47 @@
             <button type="button" id="settings-tab-stats" class="settings-tab" role="tab" data-settings-tab="stats" aria-controls="settings-pane-stats" aria-selected="false" tabindex="-1">Statistiques</button>
           </div>
           <div id="settings-overview-strip" class="settings-overview-strip" aria-label="Résumé rapide de la configuration">
-            <div class="settings-overview-item">
+            <div id="settings-tile-ai" class="settings-status-tile" data-status="warn">
               <button type="button" id="settings-overview-ai" class="settings-overview-card" data-overview-tab="ai" data-overview-target="settings-ai-section">
-                <strong id="settings-overview-ai-title">IA clinique</strong>
-                <span id="settings-overview-ai-status" class="settings-overview-pill is-warn">Mode démo</span>
+                <span class="settings-tile-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+                  <span class="settings-tile-dot"></span>
+                </span>
+                <span class="settings-tile-copy">
+                  <span id="settings-overview-ai-title" class="settings-tile-label">IA clinique</span>
+                  <strong id="settings-overview-ai-status" class="settings-tile-value">Mode démo</strong>
+                </span>
               </button>
               <button type="button" class="info-tip-btn" data-info-tip="overview-ai" aria-expanded="false" aria-label="Qu’est-ce que l’IA clinique ?">i</button>
             </div>
-            <div class="settings-overview-item">
+            <div id="settings-tile-sms" class="settings-status-tile" data-status="neutral">
               <button type="button" id="settings-overview-sms" class="settings-overview-card" data-overview-tab="accueil" data-overview-target="byok-sms-card">
-                <strong id="settings-overview-sms-title">SMS</strong>
-                <span id="settings-overview-sms-status" class="settings-overview-pill">Copier-coller</span>
+                <span class="settings-tile-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span class="settings-tile-dot"></span>
+                </span>
+                <span class="settings-tile-copy">
+                  <span id="settings-overview-sms-title" class="settings-tile-label">SMS</span>
+                  <strong id="settings-overview-sms-status" class="settings-tile-value">Copier-coller</strong>
+                </span>
               </button>
               <button type="button" class="info-tip-btn" data-info-tip="overview-sms" aria-expanded="false" aria-label="À quoi servent les SMS ?">i</button>
             </div>
-            <div class="settings-overview-item">
+            <div id="settings-tile-email" class="settings-status-tile" data-status="neutral">
               <button type="button" id="settings-overview-email" class="settings-overview-card" data-overview-tab="accueil" data-overview-target="byok-email-card">
-                <strong id="settings-overview-email-title">Courriel</strong>
-                <span id="settings-overview-email-status" class="settings-overview-pill">Messagerie locale</span>
+                <span class="settings-tile-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                  <span class="settings-tile-dot"></span>
+                </span>
+                <span class="settings-tile-copy">
+                  <span id="settings-overview-email-title" class="settings-tile-label">Courriel</span>
+                  <strong id="settings-overview-email-status" class="settings-tile-value">Messagerie locale</strong>
+                </span>
               </button>
               <button type="button" class="info-tip-btn" data-info-tip="overview-email" aria-expanded="false" aria-label="Comment fonctionne le courriel ?">i</button>
             </div>
           </div>
         </div>
-
-        <section id="production-setup-card" class="production-setup-bar" aria-label="Mise en service pour de vrais patients">
-          <div class="production-setup-bar-copy">
-            <span id="production-setup-badge" class="production-setup-badge is-demo">0 / 3 · Mode démo</span>
-            <strong id="production-setup-title">Passez en mode pharmacie (patients réels) en 2 minutes</strong>
-          </div>
-          <div class="production-setup-bar-actions">
-            <button type="button" id="production-wizard-open-btn" class="primary compact-btn">Lancer l’assistant →</button>
-            <button type="button" id="prod-bar-print-btn" class="secondary compact-btn" hidden>Fiche PDF</button>
-          </div>
-        </section>
 
         <div class="settings-panels">
           <div id="settings-pane-pharmacy" class="settings-tab-panel" role="tabpanel" data-settings-pane="pharmacy" aria-labelledby="settings-tab-pharmacy">
@@ -1687,6 +1701,31 @@
               <p class="status" id="profile-message" role="status" aria-live="polite"></p>
             </section>
 
+            <section class="form-section settings-card hours-card-compact" id="opening-hours-section" aria-labelledby="opening-hours-title">
+              <div class="hours-card-head-row">
+                <div class="settings-card-head">
+                  <span class="settings-card-eyebrow">Disponibilités</span>
+                  <h3 id="opening-hours-title">Heures d’ouverture de la pharmacie</h3>
+                </div>
+                <label class="hours-slot-inline">
+                  <span id="hours-slot-label" class="small muted">Plages</span>
+                  <select id="hours-slot-minutes">
+                    <option value="10">10 min</option>
+                    <option value="15">15 min</option>
+                    <option value="20">20 min</option>
+                    <option value="30">30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60">60 min</option>
+                  </select>
+                </label>
+              </div>
+              <div class="hours-grid" id="opening-hours-grid"></div>
+              <div class="actions settings-card-actions hours-card-actions">
+                <button type="button" id="hours-save" class="primary compact-btn">Enregistrer les heures</button>
+                <p class="status small" id="hours-message" role="status" aria-live="polite"></p>
+              </div>
+            </section>
+
             <footer id="settings-save-footer" class="settings-footer-card">
               <div class="settings-footer-head">
                 <h3>Préférences de réception</h3>
@@ -1701,32 +1740,6 @@
                 </div>
               </div>
             </footer>
-          </div>
-
-          <div id="settings-pane-hours" class="settings-tab-panel" role="tabpanel" data-settings-pane="hours" aria-labelledby="settings-tab-hours" hidden>
-            <section class="form-section settings-card" id="opening-hours-section" aria-labelledby="opening-hours-title">
-              <div class="settings-card-head">
-                <span class="settings-card-eyebrow">Disponibilités</span>
-                <h3 id="opening-hours-title">Heures d’ouverture de la pharmacie</h3>
-              </div>
-              <p class="muted small">Définit automatiquement les plages proposées pour les rendez-vous.</p>
-              <div class="field hours-slot-field">
-                <label for="hours-slot-minutes">Fenêtre de plage horaire</label>
-                <select id="hours-slot-minutes">
-                  <option value="10">10 minutes</option>
-                  <option value="15">15 minutes</option>
-                  <option value="20">20 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="45">45 minutes</option>
-                  <option value="60">60 minutes</option>
-                </select>
-              </div>
-              <div class="hours-grid" id="opening-hours-grid"></div>
-              <div class="actions settings-card-actions">
-                <button type="button" id="hours-save" class="primary">Enregistrer les heures</button>
-              </div>
-              <p class="status" id="hours-message" role="status" aria-live="polite"></p>
-            </section>
           </div>
 
           <div id="settings-pane-accueil" class="settings-tab-panel" role="tabpanel" data-settings-pane="accueil" aria-labelledby="settings-tab-accueil" hidden>
@@ -1876,42 +1889,6 @@
               </div>
             </section>
 
-            <section class="form-section settings-card" id="vault-kiosk-section" aria-labelledby="vault-kiosk-title" hidden>
-              <div class="settings-card-head">
-                <span class="settings-card-eyebrow">Comptoir &amp; salle d’attente</span>
-                <h3 id="vault-kiosk-title">Mode tablette / kiosque</h3>
-              </div>
-              <p class="muted small">Permet aux patients de remplir le formulaire au comptoir avec envoi direct ou code QR dédié à votre pharmacie.</p>
-              <p class="kiosk-enable-row"><label class="inline-check"><input type="checkbox" id="kiosk-enabled"> Activer le mode tablette / kiosque</label></p>
-              <p class="kiosk-enable-row"><label class="inline-check"><input type="checkbox" id="kiosk-offline-only"> Mode hors ligne strict (sans relais chiffré en ligne — code QR à scanner au comptoir uniquement)</label></p>
-              <div class="two-columns">
-                <div class="field">
-                  <label for="kiosk-transport">Mode de liaison tablette</label>
-                  <select id="kiosk-transport">
-                    <option value="lan">Réseau interne de la pharmacie — envoi direct sans QR</option>
-                    <option value="folder">Dossier local partagé — envoi direct sans QR</option>
-                    <option value="qr">Tablette autonome — code QR chiffré</option>
-                  </select>
-                </div>
-                <div class="field" id="kiosk-lan-field">
-                  <label for="kiosk-lan-url">Adresse du poste sur le réseau interne</label>
-                  <input id="kiosk-lan-url" type="url" placeholder="https://192.168.1.50:8796">
-                </div>
-              </div>
-              <div class="actions settings-card-actions">
-                <button type="button" id="kiosk-save" class="primary">Enregistrer et générer le jumelage</button>
-                <button type="button" id="kiosk-rotate-token" class="secondary">Renouveler le code de connexion</button>
-              </div>
-              <div id="kiosk-pairing-box" class="kiosk-pairing-card" hidden>
-                <canvas id="kiosk-pairing-qr" class="handoff-qr" role="img" aria-label="Code QR de jumelage tablette"></canvas>
-                <p><a id="kiosk-pairing-link" class="handoff-link" target="_blank" rel="noopener noreferrer"></a></p>
-                <div class="actions"><button type="button" id="kiosk-copy-link" class="secondary">Copier le lien tablette</button></div>
-                <p class="muted small" id="kiosk-lan-command-hint" hidden>Pour recevoir les formulaires directement sur le réseau local, exécutez sur un poste de la pharmacie :</p>
-                <pre id="kiosk-lan-command" class="kiosk-cmd" hidden tabindex="0"></pre>
-              </div>
-              <p class="status" id="kiosk-message" role="status" aria-live="polite"></p>
-            </section>
-
             <section class="form-section settings-card" id="incoming-alerts-section" aria-labelledby="incoming-alerts-title">
               <div class="settings-card-head">
                 <span class="settings-card-eyebrow">Notifications poste</span>
@@ -1924,6 +1901,46 @@
                 <button type="button" id="alert-test-btn" class="secondary small-button">Tester l’alerte</button>
               </div>
             </section>
+
+            <section class="form-section settings-card vault-kiosk-minimized" id="vault-kiosk-section" aria-labelledby="vault-kiosk-title" hidden>
+              <details id="vault-kiosk-details" class="settings-accordion">
+                <summary class="settings-accordion-summary">
+                  <span id="vault-kiosk-title" class="settings-accordion-title">Mode tablette / kiosque (optionnel)</span>
+                  <span id="vault-kiosk-summary-badge" class="ai-route-badge is-standby">Désactivé</span>
+                </summary>
+                <div class="settings-accordion-body">
+                  <p class="muted small">Permet aux patients de remplir le formulaire sur une tablette au comptoir avec envoi direct ou code QR dédié à votre pharmacie.</p>
+                  <p class="kiosk-enable-row"><label class="inline-check"><input type="checkbox" id="kiosk-enabled"> Activer le mode tablette / kiosque</label></p>
+                  <p class="kiosk-enable-row"><label class="inline-check"><input type="checkbox" id="kiosk-offline-only"> Mode hors ligne strict (sans relais chiffré en ligne — code QR à scanner au comptoir uniquement)</label></p>
+                  <div class="two-columns">
+                    <div class="field">
+                      <label for="kiosk-transport">Mode de liaison tablette</label>
+                      <select id="kiosk-transport">
+                        <option value="lan">Réseau interne de la pharmacie — envoi direct sans QR</option>
+                        <option value="folder">Dossier local partagé — envoi direct sans QR</option>
+                        <option value="qr">Tablette autonome — code QR chiffré</option>
+                      </select>
+                    </div>
+                    <div class="field" id="kiosk-lan-field">
+                      <label for="kiosk-lan-url">Adresse du poste sur le réseau interne</label>
+                      <input id="kiosk-lan-url" type="url" placeholder="https://192.168.1.50:8796">
+                    </div>
+                  </div>
+                  <div class="actions settings-card-actions">
+                    <button type="button" id="kiosk-save" class="primary">Enregistrer et générer le jumelage</button>
+                    <button type="button" id="kiosk-rotate-token" class="secondary">Renouveler le code de connexion</button>
+                  </div>
+                  <div id="kiosk-pairing-box" class="kiosk-pairing-card" hidden>
+                    <canvas id="kiosk-pairing-qr" class="handoff-qr" role="img" aria-label="Code QR de jumelage tablette"></canvas>
+                    <p><a id="kiosk-pairing-link" class="handoff-link" target="_blank" rel="noopener noreferrer"></a></p>
+                    <div class="actions"><button type="button" id="kiosk-copy-link" class="secondary">Copier le lien tablette</button></div>
+                    <p class="muted small" id="kiosk-lan-command-hint" hidden>Pour recevoir les formulaires directement sur le réseau local, exécutez sur un poste de la pharmacie :</p>
+                    <pre id="kiosk-lan-command" class="kiosk-cmd" hidden tabindex="0"></pre>
+                  </div>
+                  <p class="status" id="kiosk-message" role="status" aria-live="polite"></p>
+                </div>
+              </details>
+            </section>
           </div>
 
           <div id="settings-pane-ai" class="settings-tab-panel" role="tabpanel" data-settings-pane="ai" aria-labelledby="settings-tab-ai" hidden>
@@ -1933,44 +1950,6 @@
                 <h3 id="settings-ai-title">Intelligence artificielle clinique</h3>
               </div>
 
-              <div class="ai-status-banner">
-                <div class="ai-engine-header-row">
-                  <div class="ai-engine-title-wrap">
-                    <span class="ai-engine-badge-dot" aria-hidden="true"></span>
-                    <p id="ai-active-engine-summary"><strong>Digby-Dart-1 (CQL Canada)</strong> · Montréal → Colombie-Britannique · sans conservation</p>
-                  </div>
-                  <ul id="ai-privacy-pills" class="ai-privacy-pills" aria-label="Garanties de confidentialité">
-                    <li id="ai-pill-region" class="ai-privacy-pill is-safe">Canada uniquement (QC → C.-B.)</li>
-                    <li id="ai-pill-stateless" class="ai-privacy-pill is-safe">Aucune conservation</li>
-                    <li id="ai-pill-depersonalized" class="ai-privacy-pill is-safe">Identifiants retirés avant envoi</li>
-                    <li id="ai-pill-images" class="ai-privacy-pill is-neutral">Photos désactivées par défaut</li>
-                  </ul>
-                </div>
-                <div id="ai-routing-grid" class="ai-routing-grid">
-                  <div id="ai-primary-card" class="ai-route-card is-primary">
-                    <div class="ai-route-card-head">
-                      <span class="ai-route-eyebrow">Moteur principal (rapide et adaptatif)</span>
-                      <span id="ai-primary-status-badge" class="ai-route-badge is-active">Actif</span>
-                    </div>
-                    <p id="ai-primary-model" class="ai-route-model"><strong>Digby-Dart-1 (CQL Canada)</strong></p>
-                    <p id="ai-primary-details" class="muted small">Questions, rédaction et analyse clinique au quotidien · Traitement au Canada (Montréal → Colombie-Britannique), sans conservation.</p>
-                  </div>
-                  <div id="ai-deep-card" class="ai-route-card is-deep">
-                    <div class="ai-route-card-head">
-                      <span class="ai-route-eyebrow">Mode Approfondi (sur demande)</span>
-                      <span id="ai-deep-status-badge" class="ai-route-badge is-standby">Optionnel</span>
-                    </div>
-                    <p id="ai-deep-model" class="ai-route-model"><strong>DeepSeek-V4.1-Flash-1214 (CQL Canada)</strong></p>
-                    <p id="ai-deep-details" class="muted small">Activé uniquement lorsque vous choisissez le mode « Approfondi » · Aucune sauvegarde des textes ni recherche Web.</p>
-                  </div>
-                </div>
-                <details id="ai-engine-details" class="settings-sub-details">
-                  <summary class="small">Comment vos données sont protégées</summary>
-                  <p id="ai-privacy-stance" class="muted small">Avant chaque envoi, les identifiants du patient restent sur votre poste, l’âge est arrondi par tranche de 5 ans et un filtre automatique nettoie le texte — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.</p>
-                  <p id="ai-pool-status" class="muted small">Aucune conservation des échanges · Aucun entraînement · Protocoles cliniques disponibles hors ligne.</p>
-                </details>
-              </div>
-
               <div class="settings-step-head">
                 <span class="settings-step-num" aria-hidden="true">1</span>
                 <h4 id="ai-step1-title">Choisissez votre mode IA</h4>
@@ -1978,11 +1957,11 @@
               <div class="ai-mode-switch" role="radiogroup" aria-label="Mode d’intelligence artificielle">
                 <button type="button" id="ai-mode-cql" class="chip ai-mode-card" role="radio" aria-checked="true">
                   <span id="ai-mode-cql-title" class="ai-mode-card-title">IA hébergée au Canada</span>
-                  <span id="ai-mode-cql-desc" class="ai-mode-card-desc">Mode public gratuit (sans nom) ou compte CQL de la pharmacie</span>
+                  <span id="ai-mode-cql-desc" class="ai-mode-card-desc">Mode démo gratuit (sans nom) ou compte CQL de la pharmacie</span>
                 </button>
                 <button type="button" id="ai-mode-self-hosted" class="chip ai-mode-card" role="radio" aria-checked="false">
-                  <span id="ai-mode-self-hosted-title" class="ai-mode-card-title">IA sur votre ordinateur / serveur</span>
-                  <span id="ai-mode-self-hosted-desc" class="ai-mode-card-desc">Ollama ou LM Studio, directement depuis ce navigateur</span>
+                  <span id="ai-mode-self-hosted-title" class="ai-mode-card-title">IA sur cet ordinateur / serveur</span>
+                  <span id="ai-mode-self-hosted-desc" class="ai-mode-card-desc">Ollama ou LM Studio, 100 % hors ligne depuis ce navigateur</span>
                 </button>
                 <button type="button" id="ai-mode-disabled" class="chip ai-mode-card" role="radio" aria-checked="false">
                   <span id="ai-mode-disabled-title" class="ai-mode-card-title">Sans IA externe</span>
@@ -1990,8 +1969,90 @@
                 </button>
               </div>
 
+              <div id="ai-cql-active-panel" class="ai-mode-panel">
+                <div class="ai-status-banner">
+                  <div class="ai-engine-header-row">
+                    <div class="ai-engine-title-wrap">
+                      <span class="ai-engine-badge-dot" aria-hidden="true"></span>
+                      <p id="ai-active-engine-summary"><strong>Digby-Dart-1 (CQL Canada)</strong> · Montréal → Colombie-Britannique · sans conservation</p>
+                    </div>
+                    <ul id="ai-privacy-pills" class="ai-privacy-pills" aria-label="Garanties de confidentialité">
+                      <li id="ai-pill-region" class="ai-privacy-pill is-safe">Canada uniquement (QC → C.-B.)</li>
+                      <li id="ai-pill-stateless" class="ai-privacy-pill is-safe">Aucune conservation</li>
+                      <li id="ai-pill-depersonalized" class="ai-privacy-pill is-safe">Identifiants retirés avant envoi</li>
+                      <li id="ai-pill-images" class="ai-privacy-pill is-neutral">Photos désactivées par défaut</li>
+                    </ul>
+                  </div>
+                  <div id="ai-routing-grid" class="ai-routing-grid">
+                    <div id="ai-primary-card" class="ai-route-card is-primary">
+                      <div class="ai-route-card-head">
+                        <span class="ai-route-eyebrow">Moteur principal (rapide et adaptatif)</span>
+                        <span id="ai-primary-status-badge" class="ai-route-badge is-active">Actif</span>
+                      </div>
+                      <p id="ai-primary-model" class="ai-route-model"><strong>Digby-Dart-1 (CQL Canada)</strong></p>
+                      <p id="ai-primary-details" class="muted small">Questions, rédaction et analyse clinique au quotidien · Traitement au Canada (Montréal → Colombie-Britannique), sans conservation.</p>
+                    </div>
+                    <div id="ai-deep-card" class="ai-route-card is-deep">
+                      <div class="ai-route-card-head">
+                        <span class="ai-route-eyebrow">Mode Approfondi (sur demande)</span>
+                        <span id="ai-deep-status-badge" class="ai-route-badge is-standby">Optionnel</span>
+                      </div>
+                      <p id="ai-deep-model" class="ai-route-model"><strong>DeepSeek-V4.1-Flash-1214 (CQL Canada)</strong></p>
+                      <p id="ai-deep-details" class="muted small">Activé uniquement lorsque vous choisissez le mode « Approfondi » · Aucune sauvegarde des textes ni recherche Web.</p>
+                    </div>
+                  </div>
+                  <details id="ai-engine-details" class="settings-sub-details">
+                    <summary class="small">Comment vos données sont protégées</summary>
+                    <p id="ai-privacy-stance" class="muted small">Avant chaque envoi, les identifiants du patient restent sur votre poste, l’âge est arrondi par tranche de 5 ans et un filtre automatique nettoie le texte — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.</p>
+                    <p id="ai-pool-status" class="muted small">Aucune conservation des échanges · Aucun entraînement · Protocoles cliniques disponibles hors ligne.</p>
+                  </details>
+                </div>
+
+                <div id="byok-cql-card" class="byok-subpanel ai-cql-setup-card">
+                  <div class="byok-subpanel-head">
+                    <h4 id="byok-cql-heading">Compte CQL Canada de votre pharmacie</h4>
+                    <span id="byok-cql-summary-badge" class="ai-route-badge is-standby">Mode démo</span>
+                  </div>
+                  <div class="cql-mandatory-step">
+                    <p id="byok-cql-dpa-title" class="small"><strong>Étape 1 — Entente directe obligatoire (Loi 25 / LRSSS)</strong></p>
+                    <p id="byok-cql-dpa-note" class="hint small">Pour utiliser CQL avec de vrais dossiers patients, la loi québécoise exige une entente écrite directe avec Canada Quant Labs (ce courriel active aussi l’hébergement exclusif en Colombie-Britannique sur votre compte).</p>
+                    <div class="actions">
+                      <button type="button" id="byok-cql-prefill-btn" class="primary compact-btn">Préparer la demande d’entente CQL</button>
+                      <button type="button" id="byok-cql-copy-btn" class="secondary compact-btn">Copier le texte</button>
+                    </div>
+                    <label id="byok-cql-dpa-wrap" class="inline-check small cql-dpa-check-row"><input type="checkbox" id="byok-cql-dpa-signed"> <span id="byok-cql-dpa-label">J’ai reçu et signé l’entente de confidentialité directe avec CQL Canada (hébergement au Canada activé).</span></label>
+                  </div>
+                  <div class="cql-key-step">
+                    <p id="byok-cql-key-title" class="small"><strong>Étape 2 — Clé d’accès CQL de la pharmacie</strong></p>
+                    <label class="inline-check small"><input type="checkbox" id="byok-cql-enabled"> <span>Utiliser le compte CQL de la pharmacie pour les appels IA</span></label>
+                    <label class="field"><span>Clé d’accès CQL (confidentielle — jamais transmise à Pharmasoins)</span><input id="byok-cql-key" type="password" autocomplete="off" spellcheck="false" placeholder="cql-..."></label>
+                    <div class="actions">
+                      <button type="button" id="byok-cql-save-btn" class="primary compact-btn">Enregistrer le compte CQL</button>
+                      <button type="button" id="byok-cql-test-btn" class="secondary compact-btn">Tester la connexion</button>
+                    </div>
+                  </div>
+                  <p id="byok-cql-status" class="status small" role="status" aria-live="polite"></p>
+                  <details class="byok-advanced-details">
+                    <summary class="small">Options techniques avancées et liens CQL</summary>
+                    <div class="byok-advanced-body">
+                      <p class="small byok-links"><strong>Liens utiles :</strong> <a href="https://app.cql.ca" target="_blank" rel="noopener noreferrer">Portail CQL</a> · <a href="https://cql.ca/privacy.html" target="_blank" rel="noopener noreferrer">Confidentialité</a> · <!--email_off--><a href="mailto:privacy@cql.ca">privacy@cql.ca</a><!--/email_off--> / <!--email_off--><a href="mailto:paul@cql.ca">paul@cql.ca</a><!--/email_off--></p>
+                      <label class="field"><span>Adresse du serveur CQL</span><input id="byok-cql-endpoint" type="url" autocomplete="off" spellcheck="false" value="https://direct.api.cql.ca/v1" readonly></label>
+                      <label class="inline-check small"><input type="checkbox" id="byok-cql-custom-endpoint-toggle"> <span>Utiliser une autre adresse (auto-hébergement)</span></label>
+                      <p class="hint small">Pour votre sécurité, seuls les serveurs autorisés fonctionnent directement depuis pharmasoins.ca. Un autre serveur externe nécessite d’héberger vous-même le site.</p>
+                      <div class="two-columns">
+                        <label class="field"><span>Code d’isolation privé de la pharmacie</span><input id="byok-cql-salt" type="text" autocomplete="off" spellcheck="false" readonly placeholder="Généré automatiquement"></label>
+                        <div class="field byok-inline-btn-wrap">
+                          <span class="small muted">Sépare la mémoire temporaire de votre pharmacie de celle des autres, sans donnée personnelle.</span>
+                          <button type="button" id="byok-cql-salt-regen" class="secondary compact-btn">Générer un nouveau code</button>
+                        </div>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              </div>
+
               <div id="ai-self-hosted-fields" class="ai-self-hosted-fields" hidden>
-                <p id="ai-self-hosted-cors-hint" class="hint small">Connexion directe depuis ce navigateur vers votre ordinateur ou serveur interne, sans passer par nos serveurs. Avec Ollama, autorisez <code>pharmasoins.ca</code> dans ses réglages (<code>OLLAMA_ORIGINS=https://pharmasoins.ca</code>) puis redémarrez-le.</p>
+                <p id="ai-self-hosted-cors-hint" class="hint small">Connexion directe depuis ce navigateur vers votre ordinateur ou serveur interne, sans passer par nos serveurs ni Internet externe. Avec Ollama, autorisez <code>pharmasoins.ca</code> dans ses réglages (<code>OLLAMA_ORIGINS=https://pharmasoins.ca</code>) puis redémarrez-le.</p>
                 <div class="field ai-self-hosted-url-row">
                   <label for="ai-self-hosted-url">Adresse du serveur local</label>
                   <div class="ai-self-hosted-url-input">
@@ -2002,7 +2063,11 @@
                 <div class="two-columns">
                   <div class="field">
                     <label for="ai-self-hosted-model">Nom du modèle</label>
-                    <input id="ai-self-hosted-model" type="text" autocomplete="off" spellcheck="false" placeholder="llama3.2">
+                    <div class="ai-model-detect-row">
+                      <input id="ai-self-hosted-model" type="text" list="byok-local-models-list" autocomplete="off" spellcheck="false" placeholder="llama3.2">
+                      <button type="button" id="byok-local-fetch-models-btn" class="secondary compact-btn">Détecter</button>
+                    </div>
+                    <datalist id="byok-local-models-list"></datalist>
                   </div>
                   <div class="field">
                     <label for="ai-self-hosted-key">Clé d’accès facultative (effacée au verrouillage)</label>
@@ -2020,90 +2085,16 @@
                 </div>
               </div>
 
-              <section id="settings-byok-section" class="settings-byok-section" aria-labelledby="settings-byok-title">
-                <div class="settings-step-head">
-                  <span class="settings-step-num" aria-hidden="true">2</span>
-                  <div>
-                    <h4 id="settings-byok-title">Connecter le compte de votre pharmacie (optionnel)</h4>
-                    <p id="settings-byok-subtitle" class="hint small">Pour travailler sur de vrais dossiers patients : vos clés restent protégées sur cet ordinateur et les échanges vont directement à votre fournisseur, sans passer par Pharmasoins.</p>
-                  </div>
-                </div>
-
-                <details id="byok-cql-card" class="settings-accordion byok-card">
-                  <summary class="settings-accordion-summary">
-                    <span class="settings-accordion-title">Compte CQL Canada (Canada Quant Labs)</span>
-                    <span id="byok-cql-summary-badge" class="ai-route-badge is-standby">Mode public</span>
-                  </summary>
-                  <div class="settings-accordion-body">
-                    <p class="byok-legal-callout small"><strong>Entente directe :</strong> entre votre pharmacie et Canada Quant Labs (entreprise canadienne en Colombie-Britannique, aucune conservation des données). Pharmasoins ne voit jamais vos échanges.</p>
-                    <ol class="small byok-guided-steps">
-                      <li>Créez votre compte sur <a href="https://app.cql.ca" target="_blank" rel="noopener noreferrer">app.cql.ca</a> et écrivez à <!--email_off--><a href="mailto:privacy@cql.ca">privacy@cql.ca</a><!--/email_off--> pour signer l’entente Loi 25 et activer l’hébergement exclusif en Colombie-Britannique.</li>
-                      <li>Collez votre clé d’accès ci-dessous (enregistrée sur cet ordinateur seulement) et cochez l’activation.</li>
-                      <li>Cliquez sur <strong>Tester la connexion</strong> pour vérifier que le serveur canadien répond.</li>
-                    </ol>
-                    <label class="inline-check small"><input type="checkbox" id="byok-cql-enabled"> <span>Utiliser le compte CQL de la pharmacie pour les appels IA</span></label>
-                    <label class="field"><span>Clé d’accès CQL (confidentielle — jamais transmise à Pharmasoins)</span><input id="byok-cql-key" type="password" autocomplete="off" spellcheck="false" placeholder="cql-..."></label>
-                    <div class="actions">
-                      <button type="button" id="byok-cql-save-btn" class="primary compact-btn">Enregistrer le compte CQL</button>
-                      <button type="button" id="byok-cql-test-btn" class="secondary compact-btn">Tester la connexion</button>
-                      <button type="button" id="byok-cql-prefill-btn" class="secondary compact-btn">Préparer la demande d’entente CQL</button>
-                    </div>
-                    <p id="byok-cql-status" class="status small" role="status" aria-live="polite"></p>
-                    <details class="byok-advanced-details">
-                      <summary class="small">Options techniques avancées et liens CQL</summary>
-                      <div class="byok-advanced-body">
-                        <p class="small byok-links"><strong>Liens utiles :</strong> <a href="https://app.cql.ca" target="_blank" rel="noopener noreferrer">Portail CQL</a> · <a href="https://cql.ca/privacy.html" target="_blank" rel="noopener noreferrer">Confidentialité</a> · <!--email_off--><a href="mailto:privacy@cql.ca">privacy@cql.ca</a><!--/email_off--> / <!--email_off--><a href="mailto:paul@cql.ca">paul@cql.ca</a><!--/email_off--></p>
-                        <label class="field"><span>Adresse du serveur CQL</span><input id="byok-cql-endpoint" type="url" autocomplete="off" spellcheck="false" value="https://direct.api.cql.ca/v1" readonly></label>
-                        <label class="inline-check small"><input type="checkbox" id="byok-cql-custom-endpoint-toggle"> <span>Utiliser une autre adresse (auto-hébergement)</span></label>
-                        <p class="hint small">Pour votre sécurité, seuls les serveurs autorisés fonctionnent directement depuis pharmasoins.ca. Un autre serveur externe nécessite d’héberger vous-même le site.</p>
-                        <div class="two-columns">
-                          <label class="field"><span>Code d’isolation privé de la pharmacie</span><input id="byok-cql-salt" type="text" autocomplete="off" spellcheck="false" readonly placeholder="Généré automatiquement"></label>
-                          <div class="field byok-inline-btn-wrap">
-                            <span class="small muted">Sépare la mémoire temporaire de votre pharmacie de celle des autres, sans donnée personnelle.</span>
-                            <button type="button" id="byok-cql-salt-regen" class="secondary compact-btn">Générer un nouveau code</button>
-                          </div>
-                        </div>
-                      </div>
-                    </details>
-                  </div>
-                </details>
-
-                <details id="byok-local-card" class="settings-accordion byok-card">
-                  <summary class="settings-accordion-summary">
-                    <span class="settings-accordion-title">IA sur cet ordinateur — 100 % hors ligne (Ollama / LM Studio)</span>
-                    <span id="byok-local-summary-badge" class="ai-route-badge is-standby">Désactivé</span>
-                  </summary>
-                  <div class="settings-accordion-body">
-                    <p class="byok-legal-callout small"><strong>100 % hors ligne :</strong> tout s’exécute directement sur cet ordinateur, sans connexion Internet externe.</p>
-                    <label class="inline-check small"><input type="checkbox" id="byok-local-enabled"> <span>Utiliser l’IA installée sur cet ordinateur</span></label>
-                    <div class="two-columns">
-                      <label class="field"><span>Adresse locale</span><input id="byok-local-endpoint" type="url" autocomplete="off" spellcheck="false" value="http://localhost:11434/v1" placeholder="http://localhost:11434/v1"></label>
-                      <label class="field"><span>Nom du modèle installé</span><input id="byok-local-model" type="text" list="byok-local-models-list" autocomplete="off" spellcheck="false" placeholder="ex. llama3.2, qwen2.5"><datalist id="byok-local-models-list"></datalist></label>
-                    </div>
-                    <div class="actions">
-                      <button type="button" id="byok-local-fetch-models-btn" class="secondary compact-btn">Détecter les modèles</button>
-                      <button type="button" id="byok-local-save-btn" class="primary compact-btn">Enregistrer l’IA locale</button>
-                      <button type="button" id="byok-local-test-btn" class="secondary compact-btn">Tester la connexion</button>
-                    </div>
-                    <p id="byok-local-status" class="status small" role="status" aria-live="polite"></p>
-                    <details class="byok-advanced-details">
-                      <summary class="small">Mot de passe local et aide d’installation (Ollama / LM Studio)</summary>
-                      <div class="byok-advanced-body">
-                        <p class="hint small">Avec Ollama, autorisez <code>pharmasoins.ca</code> dans ses réglages (<code>OLLAMA_ORIGINS=https://pharmasoins.ca</code>). Avec LM Studio, activez son serveur local.</p>
-                        <label class="field"><span>Clé d’accès locale (optionnelle — inutile pour Ollama)</span><input id="byok-local-key" type="password" autocomplete="off" spellcheck="false" placeholder="Optionnelle"></label>
-                      </div>
-                    </details>
-                  </div>
-                </details>
-                <p class="hint small">Pour les SMS et le courriel de la pharmacie, ouvrez l’onglet <strong>Accueil &amp; Partage</strong>.</p>
-              </section>
+              <div id="ai-disabled-panel" class="ai-disabled-summary-box" hidden>
+                <p id="ai-disabled-summary-text" class="small"><strong>IA externe désactivée :</strong> les protocoles cliniques locaux et les calculateurs fonctionnent 100 % hors ligne sur cet ordinateur, sans envoi vers Internet.</p>
+              </div>
 
               <div class="settings-step-head">
-                <span class="settings-step-num" aria-hidden="true">3</span>
+                <span class="settings-step-num" aria-hidden="true">2</span>
                 <h4 id="ai-step3-title">Préférences cliniques</h4>
               </div>
               <div class="two-columns">
-                <div class="field">
+                <div id="ai-reasoning-field" class="field">
                   <label for="ai-reasoning-select">Effort de raisonnement</label>
                   <select id="ai-reasoning-select">
                     <option value="auto" selected>Adaptatif — Digby-Dart-1 (recommandé : rapide en routine, approfondi sur cas complexes)</option>
@@ -3576,19 +3567,22 @@
           </svg>
         </div>
         <div class="wizard-title-row">
-          <h3 id="wizard-step1-title">Vos dossiers restent à la pharmacie</h3>
+          <h3 id="wizard-step1-title">Votre pharmacie et vos dossiers locaux</h3>
+          <span id="prod-step-vault-badge" class="production-step-pill is-pending">À faire</span>
           <button type="button" class="info-tip-btn" data-info-tip="why-local" aria-expanded="false" aria-label="Pourquoi tout reste local ?">i</button>
-          <button type="button" class="info-tip-btn" data-info-tip="qr-relay" aria-expanded="false" aria-label="Comment fonctionnent les affiches QR ?">i</button>
         </div>
-        <p id="wizard-step1-lead" class="small muted">Pharmasoins reste gratuit et sans serveur central de patients. Vos dossiers demeurent chiffrés dans le dossier partagé de votre pharmacie.</p>
-        <div id="prod-step-vault" class="production-step">
-          <div class="production-step-head">
-            <strong id="prod-step-vault-title">Dossier local et nom de la pharmacie</strong>
-            <span id="prod-step-vault-badge" class="production-step-pill is-pending">À faire</span>
-          </div>
-          <p id="prod-step-vault-detail" class="small muted">Ouvrez le dossier partagé de votre pharmacie et enregistrez son nom.</p>
+        <p id="wizard-step1-lead" class="small muted">Vos dossiers restent chiffrés dans votre dossier local. Aucune consultation déjà saisie ne sera perdue.</p>
+        <div id="wiz-test-migrate-box" class="production-step wiz-inline-card" hidden>
+          <p id="wiz-test-migrate-note" class="small"><strong>Mode test détecté :</strong> vos dossiers actuels seront transférés automatiquement vers votre dossier pharmacie sans aucune perte.</p>
           <div class="actions">
-            <button type="button" id="prod-step-vault-btn" class="secondary compact-btn">Compléter les infos pharmacie</button>
+            <button type="button" id="wiz-migrate-test-btn" class="primary compact-btn">Transférer vers un dossier pharmacie</button>
+          </div>
+        </div>
+        <div id="prod-step-vault" class="production-step wiz-inline-card">
+          <p id="prod-step-vault-detail" class="small muted">Indiquez le nom de votre pharmacie pour l’enregistrer ici même.</p>
+          <div id="wiz-pharmacy-form" class="wiz-inline-row">
+            <label class="field wiz-inline-grow"><span id="wiz-pharmacy-name-label">Nom de la pharmacie</span><input id="wiz-pharmacy-name" type="text" maxlength="160" autocomplete="organization" placeholder="ex. Pharmacie Exemple"></label>
+            <button type="button" id="wiz-pharmacy-save-btn" class="primary compact-btn">Enregistrer</button>
           </div>
         </div>
       </section>
@@ -3612,38 +3606,59 @@
           <h3 id="wizard-step2-title">Choisissez votre IA pour vrais patients</h3>
           <span id="prod-step-ai-badge" class="production-step-pill is-pending">Requis</span>
         </div>
-        <p id="prod-step-ai-detail" class="small muted">Le mode démo n’accepte aucun nom de patient. Choisissez une des 3 options ci-dessous.</p>
-        <div id="prod-step-ai" class="wizard-choice-grid">
-          <div class="wizard-choice-card">
-            <div class="wizard-choice-head">
+        <p id="prod-step-ai-detail" class="small muted">Choisissez une option ci-dessous — tout se règle ici sans quitter l’assistant.</p>
+        <div id="prod-step-ai" class="wizard-choice-grid" role="radiogroup" aria-label="Choix de l’IA">
+          <button type="button" id="wiz-ai-choice-off" class="wizard-choice-card wiz-choice-btn" role="radio" aria-checked="false">
+            <span class="wizard-choice-head">
               <strong id="wizard-ai-opt-off-title">Sans IA externe</strong>
-              <span class="production-step-pill is-opt">Gratuit</span>
-            </div>
-            <p id="wizard-ai-opt-off-desc" class="small muted">Protocoles cliniques locaux, prêt en 1 clic.</p>
-            <button type="button" id="prod-ai-disable-btn" class="secondary compact-btn">Travailler sans IA (hors ligne)</button>
-          </div>
-          <div class="wizard-choice-card">
-            <div class="wizard-choice-head">
+              <span class="production-step-pill is-opt">1 clic</span>
+            </span>
+            <span id="wizard-ai-opt-off-desc" class="small muted">Protocoles locaux hors ligne.</span>
+          </button>
+          <button type="button" id="wiz-ai-choice-cql" class="wizard-choice-card wiz-choice-btn" role="radio" aria-checked="false">
+            <span class="wizard-choice-head">
               <strong id="wizard-ai-opt-cql-title">CQL Canada</strong>
-              <button type="button" class="info-tip-btn" data-info-tip="cql-what" aria-expanded="false" aria-label="Qu’est-ce que CQL Canada ?">i</button>
-            </div>
-            <p id="wizard-ai-opt-cql-desc" class="small muted">Votre propre compte canadien sans conservation.</p>
-            <button type="button" id="prod-ai-open-cql-btn" class="secondary compact-btn">Connecter CQL Canada</button>
-          </div>
-          <div class="wizard-choice-card">
-            <div class="wizard-choice-head">
+              <span class="info-tip-btn" data-info-tip="cql-what" role="button" tabindex="0" aria-expanded="false" aria-label="Qu’est-ce que CQL Canada ?">i</span>
+            </span>
+            <span id="wizard-ai-opt-cql-desc" class="small muted">Compte canadien direct (entente requise).</span>
+          </button>
+          <button type="button" id="wiz-ai-choice-local" class="wizard-choice-card wiz-choice-btn" role="radio" aria-checked="false">
+            <span class="wizard-choice-head">
               <strong id="wizard-ai-opt-local-title">IA locale</strong>
-              <button type="button" class="info-tip-btn" data-info-tip="local-ai-what" aria-expanded="false" aria-label="Qu’est-ce que l’IA locale ?">i</button>
-            </div>
-            <p id="wizard-ai-opt-local-desc" class="small muted">Exécutée directement sur cet ordinateur.</p>
-            <button type="button" id="prod-ai-open-local-btn" class="secondary compact-btn">IA sur cet ordinateur</button>
+              <span class="info-tip-btn" data-info-tip="local-ai-what" role="button" tabindex="0" aria-expanded="false" aria-label="Qu’est-ce que l’IA locale ?">i</span>
+            </span>
+            <span id="wizard-ai-opt-local-desc" class="small muted">Sur cet ordinateur (Ollama / LM Studio).</span>
+          </button>
+        </div>
+
+        <div id="wiz-ai-off-panel" class="wiz-inline-card" hidden>
+          <p id="wiz-ai-off-confirm" class="small"><strong>Prêt :</strong> aucune IA externe. Vos protocoles cliniques locaux restent accessibles hors ligne.</p>
+        </div>
+
+        <div id="wiz-ai-cql-panel" class="wiz-inline-card" hidden>
+          <p id="wiz-cql-step1-title" class="small"><strong>1. Entente directe obligatoire (Loi 25 / LRSSS)</strong></p>
+          <div class="actions">
+            <button type="button" id="prod-cql-draft-email-btn" class="primary compact-btn">Envoyer la demande à CQL</button>
+            <button type="button" id="prod-cql-copy-req-btn" class="secondary compact-btn">Copier</button>
+          </div>
+          <label class="inline-check small"><input type="checkbox" id="wiz-cql-dpa-signed"> <span id="wiz-cql-dpa-label">J’ai reçu et signé l’entente directe avec CQL Canada.</span></label>
+          <p id="wiz-cql-step2-title" class="small"><strong>2. Clé d’accès CQL</strong></p>
+          <div class="wiz-inline-row">
+            <label class="field wiz-inline-grow"><span id="wiz-cql-key-label">Clé CQL</span><input id="wiz-cql-key" type="password" autocomplete="off" spellcheck="false" placeholder="cql-..."></label>
+            <button type="button" id="wiz-cql-test-btn" class="secondary compact-btn">Tester</button>
+            <button type="button" id="wiz-cql-save-btn" class="primary compact-btn">Enregistrer</button>
           </div>
         </div>
-        <div class="production-cql-helper">
-          <span id="prod-cql-helper-label" class="small muted">Besoin de signer l’entente directe avec CQL Canada ?</span>
+
+        <div id="wiz-ai-local-panel" class="wiz-inline-card" hidden>
+          <div class="two-columns">
+            <label class="field"><span id="wiz-local-url-label">Adresse locale</span><input id="wiz-local-url" type="url" autocomplete="off" spellcheck="false" value="http://localhost:11434/v1"></label>
+            <label class="field"><span id="wiz-local-model-label">Modèle</span><input id="wiz-local-model" type="text" list="wiz-local-models-list" autocomplete="off" spellcheck="false" placeholder="llama3.2"><datalist id="wiz-local-models-list"></datalist></label>
+          </div>
           <div class="actions">
-            <button type="button" id="prod-cql-draft-email-btn" class="secondary compact-btn">Préparer la demande d’entente CQL (courriel)</button>
-            <button type="button" id="prod-cql-copy-req-btn" class="ghost compact-btn">Copier la demande CQL</button>
+            <button type="button" id="wiz-local-detect-btn" class="secondary compact-btn">Détecter</button>
+            <button type="button" id="wiz-local-test-btn" class="secondary compact-btn">Tester</button>
+            <button type="button" id="wiz-local-save-btn" class="primary compact-btn">Enregistrer</button>
           </div>
         </div>
       </section>
@@ -3662,34 +3677,49 @@
           </svg>
         </div>
         <div class="wizard-title-row">
-          <h3 id="wizard-step3-title">Options facultatives</h3>
+          <h3 id="wizard-step3-title">Courriel et SMS (facultatif)</h3>
           <span class="production-step-pill is-opt">Facultatif</span>
         </div>
-        <p id="wizard-step3-lead" class="small muted">Ces fonctions ne bloquent pas l’activation. Vous pouvez les régler plus tard.</p>
-        <div id="production-optional-list" class="production-optional-grid">
+        <p id="wizard-step3-lead" class="small muted">Ces options ne bloquent pas l’activation. Modifiez-les ici ou plus tard.</p>
+        <div id="production-optional-list" class="production-optional-grid wiz-opt-two">
           <div class="production-opt-card">
             <div class="production-step-head">
               <strong id="prod-opt-email-title" class="small">Courriel de la pharmacie</strong>
               <span id="prod-opt-email-badge" class="production-step-pill is-opt">Facultatif</span>
             </div>
+            <label class="field"><span id="wiz-email-client-label">Messagerie</span>
+              <select id="wiz-email-client">
+                <option value="mailto">Messagerie de l’ordinateur</option>
+                <option value="outlook">Outlook sur le Web</option>
+                <option value="gmail">Gmail</option>
+                <option value="copy">Copier le texte</option>
+              </select>
+            </label>
+            <label class="field"><span id="wiz-email-sender-label">Adresse (optionnelle)</span><input id="wiz-email-sender" type="email" maxlength="254" autocomplete="email" placeholder="pharmacie@exemple.ca"></label>
             <p id="prod-opt-email-status" class="small muted">Messagerie locale prête.</p>
-            <button type="button" id="prod-opt-email-btn" class="secondary compact-btn">Régler le courriel</button>
           </div>
           <div class="production-opt-card">
             <div class="production-step-head">
               <strong id="prod-opt-sms-title" class="small">Envoi par SMS</strong>
               <span id="prod-opt-sms-badge" class="production-step-pill is-opt">Facultatif</span>
             </div>
-            <p id="prod-opt-sms-status" class="small muted">Copier-coller prêt sans compte.</p>
-            <button type="button" id="prod-opt-sms-btn" class="secondary compact-btn">Régler les SMS</button>
-          </div>
-          <div class="production-opt-card">
-            <div class="production-step-head">
-              <strong id="prod-opt-offline-title" class="small">Zéro transit en ligne</strong>
-              <button type="button" class="info-tip-btn" data-info-tip="strict-offline" aria-expanded="false" aria-label="Qu’est-ce que le mode hors ligne strict ?">i</button>
+            <label class="field"><span id="wiz-sms-provider-label">Méthode</span>
+              <select id="wiz-sms-provider">
+                <option value="none">Copier-coller (sans compte)</option>
+                <option value="pingram">Pingram (Canada)</option>
+                <option value="clicksend">ClickSend</option>
+                <option value="voipms">VoIP.ms (Canada)</option>
+                <option value="telnyx">Telnyx</option>
+              </select>
+            </label>
+            <p id="wiz-sms-none-hint" class="small muted">Copier-coller prêt sans rien configurer.</p>
+            <div id="wiz-sms-cred-wrap" class="wiz-sms-cred-wrap" hidden>
+              <label id="wiz-sms-username-wrap" class="field" hidden><span id="wiz-sms-username-label">Identifiant</span><input id="wiz-sms-username" type="text" autocomplete="off" spellcheck="false"></label>
+              <label class="field"><span id="wiz-sms-key-label">Clé d’accès</span><input id="wiz-sms-key" type="password" autocomplete="off" spellcheck="false"></label>
+              <label id="wiz-sms-from-wrap" class="field" hidden><span id="wiz-sms-from-label">Numéro (optionnel)</span><input id="wiz-sms-from" type="tel" autocomplete="off" placeholder="+15145550199"></label>
+              <button type="button" id="wiz-sms-save-btn" class="primary compact-btn">Enregistrer SMS</button>
             </div>
-            <label class="inline-check small"><input type="checkbox" id="prod-opt-offline-check"> <span id="prod-opt-offline-label">Mode hors ligne strict (sans relais QR)</span></label>
-            <p id="prod-opt-offline-hint" class="small muted" hidden>Disponible lorsque le dossier partagé est ouvert.</p>
+            <p id="prod-opt-sms-status" class="small muted">Copier-coller prêt sans compte.</p>
           </div>
         </div>
       </section>
@@ -3706,6 +3736,7 @@
           <h3 id="wizard-step4-title">Prêt à activer le mode pharmacie</h3>
           <button type="button" class="info-tip-btn" data-info-tip="law25-resp" aria-expanded="false" aria-label="Résumé des responsabilités légales">i</button>
         </div>
+        <p id="wizard-step4-keepdata" class="small muted">Vos dossiers déjà saisis sont intégralement conservés.</p>
         <ul id="wizard-readiness-summary" class="wizard-readiness-list small">
           <li id="wizard-ready-vault">Dossier local et nom de la pharmacie</li>
           <li id="wizard-ready-ai">Mode IA adapté aux vrais patients</li>
@@ -3758,7 +3789,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261224-ux9"></script>
-  <script type="module" src="/site-lang.js?v=20261224-ux9"></script>
+  <script type="module" src="/tableau.js?v=20261224-ux10"></script>
+  <script type="module" src="/site-lang.js?v=20261224-ux10"></script>
 </body>
 </html>

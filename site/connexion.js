@@ -72,7 +72,7 @@ async function submitVaultSignin(error) {
   try {
     const [{ detectVaultState, SharedDirectoryAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef }, { PharmacyVault }] = await Promise.all([
       import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261217-hardening1'),
+      import('/pharmacy-vault.js?v=20261224-ux10'),
     ]);
     const state = await detectVaultState();
     let targetAdapter = state.adapter;

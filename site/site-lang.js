@@ -920,7 +920,7 @@ function applyTableauPage(lang) {
     ['hours-save', 'Save opening hours'],
     ['settings-posters-title', 'Posters & QR code'],
     ['settings-qr-open', 'Pharmacy posters'],
-    ['vault-kiosk-title', 'Tablet / kiosk mode'],
+    ['vault-kiosk-title', 'Tablet / kiosk mode (optional)'],
     ['kiosk-save', 'Save & generate pairing'],
     ['kiosk-rotate-token', 'Regenerate kiosk token'],
     ['kiosk-copy-link', 'Copy tablet link'],
@@ -928,18 +928,22 @@ function applyTableauPage(lang) {
     ['alert-test-btn', 'Test alert'],
     ['settings-ai-title', 'Clinical artificial intelligence'],
     ['settings-header-sub', 'Pharmacy setup, opening hours, clinical AI, and local compliance'],
+    ['hours-slot-label', 'Slots'],
     ['ai-mode-cql-title', 'AI hosted in Canada'],
-    ['ai-mode-cql-desc', 'Free public mode (no names) or your pharmacy CQL account'],
-    ['ai-mode-self-hosted-title', 'AI on your computer / server'],
-    ['ai-mode-self-hosted-desc', 'Ollama or LM Studio, directly from this browser'],
+    ['ai-mode-cql-desc', 'Free demo mode (no names) or your pharmacy CQL account'],
+    ['ai-mode-self-hosted-title', 'AI on this computer / server'],
+    ['ai-mode-self-hosted-desc', 'Ollama or LM Studio, 100% offline from this browser'],
     ['ai-mode-disabled-title', 'No external AI'],
     ['ai-mode-disabled-desc', 'Local clinical protocols offline only'],
     ['ai-reasoning-hint', 'In Adaptive mode, simple questions get a fast answer and complex cases receive deeper analysis in Canada, with nothing saved.'],
-    ['ai-efvp-note-text', 'Compliance note (Law 25 / LRSSS): Pharmasoins is free open-source software provided without warranty and is not certified by Santé Québec. Public mode accepts no identifying details; for real patient files, use your own account (CQL Canada or your chosen SMS service).'],
+    ['ai-efvp-note-text', 'Compliance note (Law 25 / LRSSS): Pharmasoins is free open-source software provided without warranty and is not certified by Santé Québec. Demo mode accepts no identifying details; for real patient files, use your own account (CQL Canada or your chosen SMS service).'],
     ['ai-efvp-privacy-link', 'Privacy policy'],
     ['ai-efvp-art77-link', 'Compliance guide'],
-    ['settings-byok-title', 'Connect your pharmacy account (optional)'],
-    ['settings-byok-subtitle', 'For real patient files: your keys stay protected on this computer and messages go straight to your provider, never through Pharmasoins.'],
+    ['byok-cql-heading', 'Your pharmacy CQL Canada account'],
+    ['byok-cql-dpa-note', 'To use CQL with real patient files, Quebec law requires a direct written agreement with Canada Quant Labs (this email also activates exclusive British Columbia hosting on your account).'],
+    ['byok-cql-copy-btn', 'Copy text'],
+    ['byok-cql-dpa-label', 'I have received and signed the direct privacy agreement with CQL Canada (Canadian hosting enabled).'],
+    ['byok-local-fetch-models-btn', 'Detect'],
     ['ai-step1-title', 'Choose your AI mode'],
     ['ai-step3-title', 'Clinical preferences'],
     ['settings-sharing-title', 'Pharmacy SMS & Email'],
@@ -962,22 +966,41 @@ function applyTableauPage(lang) {
     ['prod-bar-print-btn', 'PDF sheet'],
     ['production-wizard-eyebrow', 'Guided setup'],
     ['production-wizard-heading', 'Go-live setup assistant'],
-    ['wizard-tab-label-1', 'Local folder'],
+    ['wizard-tab-label-1', 'Your pharmacy'],
     ['wizard-tab-label-2', 'Clinical AI'],
-    ['wizard-tab-label-3', 'Options'],
+    ['wizard-tab-label-3', 'Email & SMS'],
     ['wizard-tab-label-4', 'Activate'],
-    ['wizard-step1-title', 'Your records stay at the pharmacy'],
-    ['wizard-step1-lead', 'Pharmasoins stays free with no central patient server. Your records remain encrypted in your pharmacy’s shared folder.'],
+    ['wizard-step1-title', 'Your pharmacy and local records'],
+    ['wizard-step1-lead', 'Your records stay encrypted in your local folder. No consultation already entered will be lost.'],
+    ['wiz-migrate-test-btn', 'Transfer to a pharmacy folder'],
+    ['wiz-pharmacy-name-label', 'Pharmacy name'],
+    ['wiz-pharmacy-save-btn', 'Save'],
     ['wizard-step2-title', 'Choose your AI for real patients'],
     ['wizard-ai-opt-off-title', 'No external AI'],
-    ['wizard-ai-opt-off-desc', 'Local clinical protocols, ready in 1 click.'],
+    ['wizard-ai-opt-off-desc', 'Local protocols offline.'],
     ['wizard-ai-opt-cql-title', 'CQL Canada'],
-    ['wizard-ai-opt-cql-desc', 'Your own Canadian zero-retention account.'],
+    ['wizard-ai-opt-cql-desc', 'Direct Canadian account (agreement required).'],
     ['wizard-ai-opt-local-title', 'Local AI'],
-    ['wizard-ai-opt-local-desc', 'Runs directly on this computer.'],
-    ['wizard-step3-title', 'Optional features'],
-    ['wizard-step3-lead', 'These options do not block activation. You can configure them later.'],
+    ['wizard-ai-opt-local-desc', 'On this computer (Ollama / LM Studio).'],
+    ['wiz-cql-dpa-label', 'I have received and signed the direct agreement with CQL Canada.'],
+    ['wiz-cql-key-label', 'CQL key'],
+    ['wiz-cql-test-btn', 'Test'],
+    ['wiz-cql-save-btn', 'Save'],
+    ['wiz-local-url-label', 'Local address'],
+    ['wiz-local-model-label', 'Model'],
+    ['wiz-local-detect-btn', 'Detect'],
+    ['wiz-local-test-btn', 'Test'],
+    ['wiz-local-save-btn', 'Save'],
+    ['wizard-step3-title', 'Email & SMS (optional)'],
+    ['wizard-step3-lead', 'These options do not block activation. Edit them here or later.'],
+    ['wiz-email-client-label', 'Email app'],
+    ['wiz-email-sender-label', 'Address (optional)'],
+    ['wiz-sms-provider-label', 'Method'],
+    ['wiz-sms-none-hint', 'Copy & paste ready with no setup.'],
+    ['wiz-sms-from-label', 'Number (optional)'],
+    ['wiz-sms-save-btn', 'Save SMS'],
     ['wizard-step4-title', 'Ready to activate pharmacy mode'],
+    ['wizard-step4-keepdata', 'Records you already entered are fully preserved.'],
     ['wizard-ready-vault', 'Local folder & pharmacy name'],
     ['wizard-ready-ai', 'AI mode suited for real patients'],
     ['wizard-ready-law', 'Local responsibility confirmed'],
@@ -988,27 +1011,16 @@ function applyTableauPage(lang) {
     ['demo-reminder-open-btn', 'Launch setup'],
     ['demo-reminder-later-btn', 'Later'],
     ['demo-reminder-never-btn', 'Don’t remind again'],
-    ['prod-step-vault-title', 'Local folder and pharmacy name'],
-    ['prod-ai-disable-btn', 'Work without AI (offline)'],
-    ['prod-ai-open-cql-btn', 'Connect CQL Canada'],
-    ['prod-ai-open-local-btn', 'AI on this computer'],
-    ['prod-cql-helper-label', 'Need to sign the direct agreement with CQL Canada?'],
-    ['prod-cql-draft-email-btn', 'Prepare CQL agreement request (email)'],
-    ['prod-cql-copy-req-btn', 'Copy CQL request'],
+    ['prod-cql-draft-email-btn', 'Send request to CQL'],
+    ['prod-cql-copy-req-btn', 'Copy'],
     ['byok-cql-prefill-btn', 'Prepare CQL agreement request'],
     ['prod-step-law-title', 'Confirmation (Law 25 / LRSSS)'],
     ['prod-guide-link', 'Compliance guide'],
     ['prod-privacy-link', 'Privacy policy'],
-    ['production-optional-title', 'Optional features (do not block activation)'],
     ['prod-opt-email-title', 'Pharmacy email'],
     ['prod-opt-email-badge', 'Optional'],
-    ['prod-opt-email-btn', 'Set up email'],
     ['prod-opt-sms-title', 'Patient SMS'],
     ['prod-opt-sms-badge', 'Optional'],
-    ['prod-opt-sms-btn', 'Set up SMS'],
-    ['prod-opt-offline-title', 'Zero online transit'],
-    ['prod-opt-offline-badge', 'Optional'],
-    ['prod-opt-offline-hint', 'Available when your shared pharmacy folder is open.'],
     ['production-dpa-summary', 'Direct links to privacy agreements and templates to complete'],
     ['prod-dpa-cql-label', 'CQL Canada:'],
     ['prod-dpa-sms-label', 'SMS providers:'],
@@ -1141,11 +1153,9 @@ function applyTableauPage(lang) {
     ['#pharmacy-profile-intro', 'These details appear automatically on your QR posters, transfer forms, and email drafts.'],
     ['#settings-save-footer h3', 'Intake preferences'],
     ['#opening-hours-section .settings-card-eyebrow', 'Availability'],
-    ['#opening-hours-section > p.muted', 'Automatically defines available time slots for appointments.'],
     ['#settings-posters-card .settings-card-eyebrow', 'Patient reception'],
     ['#settings-posters-card .settings-posters-copy p', 'Patients scan this QR code: their forms arrive automatically (end-to-end encrypted) on your dashboard, with an offline backup QR code.'],
-    ['#vault-kiosk-section .settings-card-eyebrow', 'Counter & waiting room'],
-    ['#vault-kiosk-section > p.muted', 'Lets patients complete the form at the counter with direct delivery or a dedicated QR code for your pharmacy.'],
+    ['#vault-kiosk-details .settings-accordion-body > p.muted', 'Lets patients complete the form on a counter tablet with direct delivery or a dedicated QR code for your pharmacy.'],
     ['#incoming-alerts-section .settings-card-eyebrow', 'Workstation notifications'],
     ['#settings-ai-section .settings-card-eyebrow', 'Engine & privacy'],
     ['#ai-primary-card .ai-route-eyebrow', 'Primary engine (fast & adaptive)'],
@@ -1314,7 +1324,6 @@ function applyTableauPage(lang) {
     ['kiosk-enabled', 'Enable tablet / kiosk mode'],
     ['kiosk-offline-only', 'Strict offline mode (no online encrypted relay — counter QR scan only)'],
     ['prod-law-ack-check', 'I understand that Pharmasoins is free open-source software provided without warranty, not certified by Santé Québec, and that our pharmacy keeps its files locally and signs direct agreements with external providers.'],
-    ['prod-opt-offline-check', 'Strict offline mode (no QR relay)'],
     ['alert-sound-enabled', 'Play a subtle chime when a new request arrives'],
     ['alert-desktop-enabled', 'Desktop notification (even when Pharmasoins is in the background)'],
     ['ai-self-hosted-dpa-check', 'I confirm a privacy agreement and Law 25 assessment cover this external server.'],
@@ -1584,14 +1593,28 @@ function applyTableauPage(lang) {
   setText(byId('byok-telnyx-test-btn'), 'Send test SMS', lang);
   setText(byId('byok-telnyx-save-btn'), 'Save Telnyx', lang);
 
-  // Settings: IA clinique (CQL + Local AI + Transfer settings).
+  // Settings: IA clinique (CQL + Local AI + Offline + Transfer settings).
   setText(qs('#ai-engine-details summary'), 'How your data is protected', lang);
-  setText(qs('#byok-cql-card .settings-accordion-title'), 'CQL Canada account (Canada Quant Labs)', lang);
-  setRichNodes(qs('#byok-cql-card .byok-legal-callout'), () => makeStrongLead('Direct agreement:', ' between your pharmacy and Canada Quant Labs (Canadian company in British Columbia, nothing saved). Pharmasoins never sees your exchanges.'), lang);
-  const cqlSteps = document.querySelectorAll('#byok-cql-card .byok-guided-steps li');
-  if (cqlSteps[0]) setRichNodes(cqlSteps[0], () => [document.createTextNode('Create your account at '), Object.assign(makeLink('https://app.cql.ca', 'app.cql.ca'), { target: '_blank', rel: 'noopener noreferrer' }), document.createTextNode(' and write to '), makeLink('mailto:privacy@cql.ca', 'privacy@cql.ca'), document.createTextNode(' to sign the Law 25 agreement and enable BC-only hosting.')], lang);
-  setText(cqlSteps[1], 'Paste your access key below (stored on this computer only) and check the box to enable.', lang);
-  setText(cqlSteps[2], 'Click Test connection to confirm the Canadian server responds.', lang);
+  setRichNodes(byId('byok-cql-dpa-title'), () => [Object.assign(document.createElement('strong'), { textContent: 'Step 1 — Mandatory direct agreement (Law 25 / LRSSS)' })], lang);
+  setRichNodes(byId('byok-cql-key-title'), () => [Object.assign(document.createElement('strong'), { textContent: 'Step 2 — Pharmacy CQL access key' })], lang);
+  setRichNodes(byId('wiz-test-migrate-note'), () => makeStrongLead('Test mode detected:', ' your current records will transfer automatically to your pharmacy folder with zero data loss.'), lang);
+  setRichNodes(byId('wiz-ai-off-confirm'), () => makeStrongLead('Ready:', ' no external AI. Your local clinical protocols remain available offline.'), lang);
+  setRichNodes(byId('wiz-cql-step1-title'), () => [Object.assign(document.createElement('strong'), { textContent: '1. Mandatory direct agreement (Law 25 / LRSSS)' })], lang);
+  setRichNodes(byId('wiz-cql-step2-title'), () => [Object.assign(document.createElement('strong'), { textContent: '2. CQL access key' })], lang);
+  setRichNodes(byId('ai-disabled-summary-text'), () => makeStrongLead('External AI disabled:', ' local clinical protocols and calculators run 100% offline on this computer, with nothing sent online.'), lang);
+  setSelectOptions(byId('wiz-email-client'), {
+    mailto: 'Computer email app',
+    outlook: 'Outlook on the Web',
+    gmail: 'Gmail',
+    copy: 'Copy text',
+  }, lang);
+  setSelectOptions(byId('wiz-sms-provider'), {
+    none: 'Copy & paste (no account)',
+    pingram: 'Pingram (Canada)',
+    clicksend: 'ClickSend',
+    voipms: 'VoIP.ms (Canada)',
+    telnyx: 'Telnyx',
+  }, lang);
   setText(qs('#byok-cql-enabled')?.closest('label')?.querySelector('span'), 'Use the pharmacy CQL account for AI requests', lang);
   setText(qs('#byok-cql-key')?.closest('label')?.querySelector('span'), 'CQL access key (confidential — never sent to Pharmasoins)', lang);
   setText(byId('byok-cql-save-btn'), 'Save CQL account', lang);
@@ -1602,20 +1625,6 @@ function applyTableauPage(lang) {
   setText(qs('#byok-cql-salt')?.closest('label')?.querySelector('span'), 'Private pharmacy isolation tag', lang);
   setText(qs('#byok-cql-card .byok-inline-btn-wrap > span'), 'Separates your pharmacy temporary memory from others, with zero personal data.', lang);
   setText(byId('byok-cql-salt-regen'), 'Generate a new tag', lang);
-  setText(qs('#byok-local-card .settings-accordion-title'), 'AI on this computer — 100% offline (Ollama / LM Studio)', lang);
-  setRichNodes(qs('#byok-local-card .byok-legal-callout'), () => makeStrongLead('100% offline:', ' everything runs directly on this computer, with no external Internet connection.'), lang);
-  setText(qs('#byok-local-enabled')?.closest('label')?.querySelector('span'), 'Use AI installed on this computer', lang);
-  setText(qs('#byok-local-endpoint')?.closest('label')?.querySelector('span'), 'Local address', lang);
-  setText(qs('#byok-local-model')?.closest('label')?.querySelector('span'), 'Installed model name', lang);
-  setText(byId('byok-local-fetch-models-btn'), 'Detect models', lang);
-  setText(byId('byok-local-save-btn'), 'Save local AI', lang);
-  setText(byId('byok-local-test-btn'), 'Test connection', lang);
-  setText(qs('#byok-local-card .byok-advanced-details summary'), 'Local password and setup help (Ollama / LM Studio)', lang);
-  setText(qs('#byok-local-key')?.closest('label')?.querySelector('span'), 'Local access key (optional — not needed for Ollama)', lang);
-  setRichNodes(qs('#settings-byok-section > p.hint'), () => [
-    document.createTextNode('For pharmacy SMS and email, open the '),
-    ...makeStrongLead('Welcome & Sharing', ' tab.'),
-  ], lang);
   setSelectOptions(byId('ai-reasoning-select'), {
     auto: 'Adaptive — Digby-Dart-1 (recommended: fast for routine, deeper for complex cases)',
     low: 'Fast — Digby-Dart-1 (lowest latency)',

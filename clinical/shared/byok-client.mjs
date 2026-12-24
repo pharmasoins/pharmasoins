@@ -198,6 +198,7 @@ export function normalizeByokConfig(raw = {}) {
 
   return {
     cqlEnabled: src.cqlEnabled === true,
+    cqlDpaSigned: src.cqlDpaSigned === true,
     cqlApiKey: str(src.cqlApiKey),
     cqlCustomEndpointEnabled,
     cqlEndpoint,
@@ -446,6 +447,7 @@ export function saveBrowserByokConfig(cfg, localStore, sessionStore) {
   }
   const nonSecret = {
     cqlEnabled: normalized.cqlEnabled,
+    cqlDpaSigned: normalized.cqlDpaSigned,
     cqlCustomEndpointEnabled: normalized.cqlCustomEndpointEnabled,
     cqlEndpoint: normalized.cqlEndpoint,
     cqlClinicCacheSalt: normalized.cqlClinicCacheSalt,
@@ -489,6 +491,7 @@ export function clearBrowserByokKeys(localStore, sessionStore) {
   safeRemove(localStore, BYOK_SECRETS_LOCAL_ENC_KEY);
   const cleared = {
     cqlEnabled: false,
+    cqlDpaSigned: false,
     cqlCustomEndpointEnabled: false,
     cqlEndpoint: CQL_BYOK_DEFAULT_ENDPOINT,
     cqlClinicCacheSalt: existing.cqlClinicCacheSalt || generateClinicCacheSalt(),
