@@ -1054,6 +1054,20 @@ test('passwordless reminder banner offers persistent Don’t show again dismissa
   assert.match(tableauJs, /Don’t show again/);
 });
 
+test('backup reminder banner is compact and supports persistent Don’t show again', () => {
+  const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
+  const tableauHtml = readSite('tableau.html');
+  const tableauJs = readSite('tableau.js');
+  const siteLangJs = readSite('site-lang.js');
+  const intakeCss = readSite('intake.css');
+
+  assert.match(tableauHtml, /id="vault-reminder-never"[^>]*>Ne plus afficher<\/button>/);
+  assert.match(siteLangJs, /\['vault-reminder-never',\s*'Don’t show again'\]/);
+  assert.match(tableauJs, /onClick\('vault-reminder-never'[\s\S]*?saveBackupPrefs\(\{\s*remindAfterDays:\s*0\s*\}\)/);
+  assert.match(tableauJs, /!backupReminderDismissed\s*&&\s*remindDays\s*>\s*0/);
+  assert.match(intakeCss, /\.vault-backup-reminder\[hidden\]/);
+});
+
 test('horaire stats bar replaces item count and Traiter note button omits ERP', () => {
   const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
   const tableauHtml = readSite('tableau.html');

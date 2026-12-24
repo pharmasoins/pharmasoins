@@ -9809,14 +9809,21 @@ async function renderVaultBackupUi() {
       || (!lastExternal && createdMs > 0 && (Date.now() - createdMs) >= remindDays * 86_400_000)
     );
     const needsPerm = Boolean(backupDirAdapter && folderPerm && folderPerm !== 'granted' && activeVault.cases.size > 0);
-    const shouldShow = !backupReminderDismissed && (overdueExternal || needsPerm);
+    const shouldShow = !backupReminderDismissed && remindDays > 0 && (overdueExternal || needsPerm);
     reminderEl.hidden = !shouldShow;
     if (shouldShow) {
+      const en = isDashEn();
       text('vault-backup-reminder-text', needsPerm
-        ? `Le dossier de sauvegarde automatique (${backupDirAdapter.label}) demande une réautorisation pour enregistrer vos copies chiffrées.`
+        ? (en
+          ? `Automatic backup folder (${backupDirAdapter.label}) needs reauthorization.`
+          : `Le dossier de sauvegarde (${backupDirAdapter.label}) demande une réautorisation.`)
         : (lastExternal
-          ? `Aucune sauvegarde externe depuis le ${compactWhen(new Date(lastExternal).toISOString())}. Gardez une copie récente sur votre ordinateur ou OneDrive.`
-          : 'Pensez à sauvegarder vos dossiers : aucune copie externe n’a encore été enregistrée pour ces consultations.'));
+          ? (en
+            ? `No external backup since ${compactWhen(new Date(lastExternal).toISOString())}.`
+            : `Aucune sauvegarde externe depuis le ${compactWhen(new Date(lastExternal).toISOString())}.`)
+          : (en
+            ? 'Remember to back up your files: no external copy saved yet.'
+            : 'Pensez à sauvegarder vos dossiers : aucune copie externe enregistrée.')));
     }
   }
 }
@@ -14629,6 +14636,12 @@ function bindDashboardOnce() {
   });
   onClick('vault-reminder-dismiss', () => {
     backupReminderDismissed = true;
+    if ($('vault-backup-reminder')) $('vault-backup-reminder').hidden = true;
+  });
+  onClick('vault-reminder-never', () => {
+    backupReminderDismissed = true;
+    saveBackupPrefs({ remindAfterDays: 0 });
+    if ($('vault-backup-remind-days')) $('vault-backup-remind-days').value = '0';
     if ($('vault-backup-reminder')) $('vault-backup-reminder').hidden = true;
   });
   onClick('vault-export-backup', async () => {
