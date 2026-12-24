@@ -574,8 +574,8 @@ if (typeof document !== 'undefined') {
       economics: null,
       publicStats: null,
       activeView: 'public',
-      lastError: '',
-      authError: '',
+      lastErrorKey: '',
+      authErrorKey: '',
     };
 
     const $ = (id) => document.getElementById(id);
@@ -814,9 +814,11 @@ if (typeof document !== 'undefined') {
       const copy = copyFor();
 
       if (loadingBanner) loadingBanner.hidden = !state.loading;
+      const lastErrorText = state.lastErrorKey ? (copy[state.lastErrorKey] || '') : '';
+      const authErrorText = state.authErrorKey ? (copy[state.authErrorKey] || '') : '';
       if (loadErrorEl) {
-        loadErrorEl.hidden = !state.lastError;
-        loadErrorEl.textContent = state.lastError || '';
+        loadErrorEl.hidden = !lastErrorText;
+        loadErrorEl.textContent = lastErrorText;
       }
 
       const showDashboard = !state.loading && (state.mode === 'founder' || state.mode === 'public');
@@ -828,8 +830,8 @@ if (typeof document !== 'undefined') {
         if (founderForm) founderForm.hidden = !state.founderAuthConfigured;
         if (cliHintEl) cliHintEl.hidden = state.founderAuthConfigured;
         if (authErrorEl) {
-          authErrorEl.hidden = !state.authError;
-          authErrorEl.textContent = state.authError || '';
+          authErrorEl.hidden = !authErrorText;
+          authErrorEl.textContent = authErrorText;
         }
         return;
       }
@@ -876,8 +878,8 @@ if (typeof document !== 'undefined') {
         adminDisclosureEl.hidden = !(state.mode === 'public' && state.founderAuthConfigured);
       }
       if (publicAuthErrorEl) {
-        publicAuthErrorEl.hidden = !state.authError;
-        publicAuthErrorEl.textContent = state.authError || '';
+        publicAuthErrorEl.hidden = !authErrorText;
+        publicAuthErrorEl.textContent = authErrorText;
       }
 
       if (cohortNoticeEl && cohortNoticeText) {
@@ -1027,9 +1029,9 @@ if (typeof document !== 'undefined') {
       const isUnlockAttempt = Boolean(presentedToken);
       if (!isUnlockAttempt) {
         state.loading = true;
-        state.lastError = '';
+        state.lastErrorKey = '';
       }
-      state.authError = '';
+      state.authErrorKey = '';
       renderAll();
 
       const headers = { accept: 'application/json' };
@@ -1041,7 +1043,7 @@ if (typeof document !== 'undefined') {
 
         if (res.status === 401) {
           writeStoredToken('');
-          state.authError = copyFor().errUnauthorized;
+          state.authErrorKey = 'errUnauthorized';
           state.loading = false;
           if (state.mode === 'founder') {
             state.mode = state.isPublic ? 'public' : 'private';
@@ -1051,13 +1053,13 @@ if (typeof document !== 'undefined') {
           return;
         }
         if (res.status === 429) {
-          state.authError = copyFor().errRateLimited;
+          state.authErrorKey = 'errRateLimited';
           state.loading = false;
           renderAll();
           return;
         }
         if (!res.ok || !data?.ok) {
-          state.lastError = copyFor().errLoadFailed;
+          state.lastErrorKey = 'errLoadFailed';
           state.loading = false;
           renderAll();
           return;
@@ -1098,7 +1100,7 @@ if (typeof document !== 'undefined') {
         renderAll();
       } catch {
         state.loading = false;
-        state.lastError = copyFor().errLoadFailed;
+        state.lastErrorKey = 'errLoadFailed';
         renderAll();
       }
     }
@@ -1145,7 +1147,7 @@ if (typeof document !== 'undefined') {
       state.impact = null;
       state.economics = null;
       state.activeView = 'public';
-      state.authError = '';
+      state.authErrorKey = '';
       void loadStats();
     });
 

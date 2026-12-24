@@ -45,7 +45,7 @@
       <header id="vault-gate-header" class="vault-gate-header">
         <p class="eyebrow">Espace pharmacie · Sans compte web</p>
         <h2 id="vault-gate-title">Ouvrir le dossier de votre pharmacie</h2>
-        <p class="vault-gate-lead">Sélectionnez le dossier partagé sur le serveur de votre pharmacie pour accéder à vos consultations et suivis.</p>
+        <p class="vault-gate-lead">Choisissez un dossier (vide ou existant) sur le serveur partagé de votre pharmacie : tous vos postes qui ouvrent ce même dossier se synchronisent automatiquement.</p>
       </header>
 
       <div id="vault-remote-locked-actions" class="actions vault-remote-locked-actions" hidden>
@@ -155,7 +155,7 @@
             <div class="field"><label for="vault-create-confirm">Confirmer le mot de passe *</label><input id="vault-create-confirm" type="password" autocomplete="new-password" minlength="12"></div>
           </div>
           <div id="vault-create-law25-notice" class="note small">
-            <strong>Avant d’utiliser avec de vrais patients (Loi 25 / LRSSS) :</strong> consultez le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP sans intermédiaire (BYOK &amp; auto-hébergement)</a>, la fiche <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer">À remplir avant d’utiliser Pharmasoins</a>, l’<a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer">inventaire EFVP fournisseurs</a> et le <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer">guide des incidents</a>.
+            <strong>Avant d’utiliser avec de vrais patients (Loi 25 / LRSSS) :</strong> consultez le <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP sans intermédiaire (connexion directe et auto-hébergement)</a>, la fiche <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer">À remplir avant d’utiliser Pharmasoins</a>, l’<a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer">inventaire EFVP fournisseurs</a> et le <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer">guide des incidents</a>.
           </div>
           <div class="vault-create-art77-opt">
             <label class="inline-check small"><input type="checkbox" id="vault-create-art77-accept"> <span id="vault-create-art77-label">Consigner maintenant la prise de connaissance du <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP sans intermédiaire (v. 2026-12-24-v2)</a> — aucun mandat art. 77 signé avec pharmasoins.ca ; vos contrats DPA se signent directement avec vos fournisseurs (CQL / Telnyx). Facultatif — vous pourrez aussi le consigner ou l’imprimer plus tard dans Paramètres.</span></label>
@@ -1602,6 +1602,7 @@
                 <span class="settings-card-eyebrow">Identification</span>
                 <h3 id="pharmacy-profile-title">Informations de la pharmacie</h3>
               </div>
+              <p id="pharmacy-profile-intro" class="muted small">Ces informations apparaissent automatiquement sur vos affiches QR, vos formulaires de transfert et vos modèles de courriel.</p>
               <div class="two-columns">
                 <div class="field">
                   <label for="profile-name">Nom de la pharmacie *</label>
@@ -3507,7 +3508,7 @@
       <button type="button" id="vault-staff-select-confirm" class="primary compact-btn">Confirmer l’utilisateur</button>
     </div>
   </dialog>
-  <script type="module" src="/tableau.js?v=20261224-ux4"></script>
-  <script type="module" src="/site-lang.js?v=20261224-ux4"></script>
+  <script type="module" src="/tableau.js?v=20261224-ux5"></script>
+  <script type="module" src="/site-lang.js?v=20261224-ux5"></script>
 </body>
 </html>

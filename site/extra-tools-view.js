@@ -206,7 +206,10 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   transferStatus.id = 'tools-transfer-status';
   transferStatus.setAttribute('role', 'status');
   transferStatus.setAttribute('aria-live', 'polite');
-  const reqToggleBtn = node('button', 'secondary compact-btn', 'Masquer coordonnées');
+  function isToolsEn() {
+    return globalThis.document?.documentElement?.dataset?.siteLang === 'en';
+  }
+  const reqToggleBtn = node('button', 'secondary compact-btn', isToolsEn() ? 'Hide details' : 'Masquer coordonnées');
   reqToggleBtn.type = 'button';
   reqToggleBtn.id = 'tools-transfer-requester-toggle';
   reqToggleBtn.setAttribute('aria-expanded', 'true');
@@ -254,19 +257,23 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   requesterBox.append(requesterHead, reqFieldsWrap);
 
   function updateRequesterSummary() {
+    const en = isToolsEn();
     const parts = [
       trPharmName.input.value.trim(),
-      trPharmPhone.input.value.trim() && `Tél. ${trPharmPhone.input.value.trim()}`,
+      trPharmPhone.input.value.trim() && `${en ? 'Tel.' : 'Tél.'} ${trPharmPhone.input.value.trim()}`,
       trPharmFax.input.value.trim() && `Fax ${trPharmFax.input.value.trim()}`,
     ].filter(Boolean);
-    requesterSummary.textContent = parts.length ? parts.join(' · ') : 'Non configurée (dossier local)';
+    requesterSummary.textContent = parts.length ? parts.join(' · ') : (en ? 'Not configured (local folder)' : 'Non configurée (dossier local)');
   }
 
   reqToggleBtn.addEventListener('click', () => {
     const nextHidden = !reqFieldsWrap.hidden;
     reqFieldsWrap.hidden = nextHidden;
     reqToggleBtn.setAttribute('aria-expanded', String(!nextHidden));
-    reqToggleBtn.textContent = nextHidden ? 'Modifier coordonnées' : 'Masquer coordonnées';
+    const en = isToolsEn();
+    reqToggleBtn.textContent = nextHidden
+      ? (en ? 'Edit details' : 'Modifier coordonnées')
+      : (en ? 'Hide details' : 'Masquer coordonnées');
   });
 
   function normalizeSavedPharmacistList(raw) {
@@ -295,7 +302,9 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     const opts = [];
     const placeholderOpt = document.createElement('option');
     placeholderOpt.value = '';
-    placeholderOpt.textContent = savedPharmacists.length ? '— Choisir —' : '— Aucun enregistré —';
+    placeholderOpt.textContent = savedPharmacists.length
+      ? (isToolsEn() ? '— Select —' : '— Choisir —')
+      : (isToolsEn() ? '— None saved —' : '— Aucun enregistré —');
     opts.push(placeholderOpt);
     for (const ph of savedPharmacists) {
       const opt = document.createElement('option');
@@ -1624,9 +1633,45 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     }
   }
 
+  function applyToolsLang() {
+    const en = isToolsEn();
+    const set = (el, txt) => { if (el) el.textContent = txt; };
+    set(subEl, en
+      ? 'Transfer form, blister-pack calendar, and team schedule — saved locally in your pharmacy folder.'
+      : 'Formulaire de transfert, calendrier pilulier et horaire — enregistrés localement dans le dossier de votre pharmacie.');
+    const tHeading = transferTopbar.querySelector('h3');
+    set(tHeading, en ? 'Transfer request form' : 'Formulaire de demande de transfert');
+    reqToggleBtn.textContent = reqFieldsWrap.hidden
+      ? (en ? 'Edit details' : 'Modifier coordonnées')
+      : (en ? 'Hide details' : 'Masquer coordonnées');
+    set(requesterHeadInfo.querySelector('strong'), en ? 'Requesting pharmacy' : 'Pharmacie requérante');
+    set(trPharmName.label, en ? 'Name' : 'Nom');
+    set(trPharmAddr.label, en ? 'Address' : 'Adresse');
+    set(trPharmPhone.label, en ? 'Phone' : 'Téléphone');
+    set(trPharmFax.label, en ? 'Fax' : 'Télécopieur');
+    set(trLicense.label, en ? '# License' : '# Licence');
+    const cTitle = contactGroup.querySelector('.tools-transfer-group-title');
+    set(cTitle, en ? 'Pharmacy to contact' : 'Pharmacie à contacter');
+    set(trContactPhone.label, en ? 'Phone' : 'Téléphone');
+    set(trContactFax.label, en ? 'Fax' : 'Télécopieur');
+    set(consentLabel.querySelector('span'), en ? 'Patient consent obtained' : 'Consentement obtenu du patient');
+    set(urgencyGroup.querySelector('.tools-transfer-inline-label'), en ? 'Priority:' : 'Priorité :');
+    set(trInsuranceLbl.querySelector('span'), en ? 'Insurance' : 'Assurances');
+    set(trMasterLbl.querySelector('span'), en ? 'Attach master profile' : 'Joindre dossier maître');
+    set(trNotes.label, en ? 'Important notes' : 'Notes importantes');
+    set(trContinuity.label, en ? 'Special notes (requesting pharmacy)' : 'Notes particulières (pharmacie requérante)');
+    const dpTitle = dispillPane.querySelector('h3');
+    set(dpTitle, en ? 'Blister-pack calendar (Dispill)' : 'Calendrier pilulier (Dispill)');
+    updateRequesterSummary();
+    renderSavedPharmacistOptions(trPharmacistSelect.input.value);
+  }
+  globalThis.addEventListener?.('pharmasoins:langchange', applyToolsLang);
+  applyToolsLang();
+
   return {
     activate() {
       setSubTab(activeSubTab);
+      applyToolsLang();
       void hydrateFromVault({ force: true });
     },
     refresh() {

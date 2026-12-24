@@ -22,6 +22,18 @@ const STATUS_LABELS = {
   reporte: 'Reporté',
   annule: 'Annulé',
 };
+const STATUS_LABELS_EN = {
+  a_appeler: 'To call',
+  a_confirmer: 'To confirm',
+  planifie: 'Scheduled',
+  present: 'Arrived',
+  vaccine: 'Vaccinated',
+  absent: 'No-show',
+  reporte: 'Rescheduled',
+  annule: 'Cancelled',
+};
+const isVaccEn = () => document.documentElement?.dataset?.siteLang === 'en';
+const vaccStatusLabel = (status) => (isVaccEn() ? (STATUS_LABELS_EN[status] || STATUS_LABELS[status] || status) : (STATUS_LABELS[status] || status));
 const PRE_IMMUNIZATION_QUESTIONS = [
   ['health', 'Avez-vous un problème de santé nécessitant un suivi médical, prenez-vous des médicaments ou votre état de santé a-t-il changé récemment?'],
   ['immunosuppression', 'Votre système immunitaire est-il affaibli par une maladie ou par des médicaments?'],
@@ -2031,9 +2043,12 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
   }
 
   function renderOverdue() {
+    const en = isVaccEn();
     const count = overdueAppointments().length;
     const button = $('#vacc-btnOverdue');
-    button.textContent = count ? `Retards (${count})` : 'À jour';
+    button.textContent = count
+      ? (en ? `Overdue (${count})` : `Retards (${count})`)
+      : (en ? 'Up to date' : 'À jour');
     button.disabled = count === 0;
     button.classList.toggle('up-to-date', count === 0);
   }
@@ -2081,18 +2096,24 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
       schedule.append(slot);
     }
 
+    const en = isVaccEn();
     if (!visible.length) {
       const message = dayAppointments.length
-        ? 'Aucun rendez-vous ne correspond aux filtres.'
-        : 'Aucun rendez-vous. Ajoutez le premier patient de cette journée.';
+        ? (en ? 'No appointments match the selected filters.' : 'Aucun rendez-vous ne correspond aux filtres.')
+        : (en ? 'No appointments yet. Add the first patient for this day.' : 'Aucun rendez-vous. Ajoutez le premier patient de cette journée.');
       schedule.append(el('div', 'vacc-empty', message));
     }
 
-    $('#vacc-appointmentCount').textContent = `${dayAppointments.filter(isScheduled).length} rendez-vous`;
-    const cancelledCount = dayAppointments.length - dayAppointments.filter(isScheduled).length;
+    const schedCount = dayAppointments.filter(isScheduled).length;
+    $('#vacc-appointmentCount').textContent = en
+      ? `${schedCount} appointment${schedCount > 1 ? 's' : ''}`
+      : `${schedCount} rendez-vous`;
+    const cancelledCount = dayAppointments.length - schedCount;
     const cancelledButton = $('#vacc-btnShowCancelled');
     cancelledButton.classList.toggle('hidden', !cancelledCount);
-    cancelledButton.textContent = `Annulés (${cancelledCount}) ${cancelledDayVisible ? '−' : '+'}`;
+    cancelledButton.textContent = en
+      ? `Cancelled (${cancelledCount}) ${cancelledDayVisible ? '−' : '+'}`
+      : `Annulés (${cancelledCount}) ${cancelledDayVisible ? '−' : '+'}`;
     cancelledButton.setAttribute('aria-expanded', String(cancelledDayVisible));
 
     const dayInventory = vaccineInventoryCounts(dayAppointments.filter(isScheduled), { countSelectedPneumonia: true });
@@ -2328,7 +2349,9 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
     $('#vacc-otherVaccine').value = appointment.otherVaccine || '';
     $('#vacc-status').value = appointment.status || 'planifie';
     $('#vacc-notes').value = appointment.notes || '';
-    $('#vacc-editorTitle').textContent = appointment.id ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous';
+    $('#vacc-editorTitle').textContent = appointment.id
+      ? (isVaccEn() ? 'Edit appointment' : 'Modifier le rendez-vous')
+      : (isVaccEn() ? 'New appointment' : 'Nouveau rendez-vous');
     $('#vacc-btnDelete').classList.toggle('hidden', !appointment.id);
     $('#vacc-btnCloneAppointment').classList.toggle('hidden', !appointment.id);
     $('#vacc-vaccineTriage').open = !appointment.id;
@@ -2813,7 +2836,39 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
 
   function bindEvents() {
     $('#vacc-btnFocus')?.addEventListener('click', () => setFocusMode(!focusMode));
-    window.addEventListener('pharmasoins:langchange', syncFocusButtonLabel);
+    function applyVaccLang() {
+      syncFocusButtonLabel();
+      const en = isVaccEn();
+      const set = (sel, txt) => { const n = $(sel); if (n) n.textContent = txt; };
+      set('#vacc-editorPanel .eyebrow', en ? 'FILE' : 'DOSSIER');
+      const idVal = $('#vacc-appointmentId')?.value;
+      set('#vacc-editorTitle', idVal
+        ? (en ? 'Edit appointment' : 'Modifier le rendez-vous')
+        : (en ? 'New appointment' : 'Nouveau rendez-vous'));
+      const setLabel = (inputId, txt) => {
+        const lbl = $(`#${inputId}`)?.closest('label');
+        if (!lbl) return;
+        const t = [...lbl.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim());
+        if (t) t.nodeValue = txt;
+      };
+      setLabel('vacc-phone', en ? 'Phone' : 'Téléphone');
+      setLabel('vacc-patientName', en ? 'Full name' : 'Nom complet');
+      setLabel('vacc-birthDate', en ? 'Date of birth' : 'Date de naissance');
+      setLabel('vacc-appointmentDate', en ? 'Date' : 'Date');
+      setLabel('vacc-appointmentTime', en ? 'Available time' : 'Heure disponible');
+      for (const selId of ['#vacc-statusFilter', '#vacc-status']) {
+        const sel = $(selId);
+        if (!sel) continue;
+        for (const opt of sel.options) {
+          if (!opt.value) opt.textContent = en ? 'All statuses' : 'Tous les statuts';
+          else opt.textContent = vaccStatusLabel(opt.value);
+        }
+      }
+      renderOverdue();
+      render();
+    }
+    window.addEventListener('pharmasoins:langchange', applyVaccLang);
+    if (isVaccEn()) applyVaccLang();
     $('#vacc-btnStats').addEventListener('click', () => { renderStats(); $('#vacc-statsDialog').showModal(); });
     $('#vacc-btnCloseStats').addEventListener('click', () => $('#vacc-statsDialog').close());
     $('#vacc-appointmentForm').addEventListener('submit', handleSave);

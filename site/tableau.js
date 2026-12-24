@@ -333,9 +333,12 @@ const SMS_PROVIDER_GUIDES = Object.freeze({
     linkHref: 'https://www.pingram.io',
     username: false,
     keyLabelFr: 'Clé d’accès Pingram (confidentielle)',
+    keyLabelEn: 'Pingram access key (confidential)',
     keyPlaceholder: 'Clé d’accès Pingram',
+    keyPlaceholderEn: 'Pingram access key',
     from: true,
     fromLabelFr: 'Expéditeur ou numéro (optionnel)',
+    fromLabelEn: 'Sender ID or number (optional)',
     webhook: false,
   },
   clicksend: {
@@ -355,10 +358,14 @@ const SMS_PROVIDER_GUIDES = Object.freeze({
     linkHref: 'https://www.clicksend.com',
     username: true,
     usernameLabelFr: 'Identifiant ClickSend',
+    usernameLabelEn: 'ClickSend username',
     keyLabelFr: 'Clé d’accès ClickSend (confidentielle)',
+    keyLabelEn: 'ClickSend access key (confidential)',
     keyPlaceholder: 'Clé d’accès ClickSend',
+    keyPlaceholderEn: 'ClickSend access key',
     from: true,
     fromLabelFr: 'Numéro ou expéditeur (optionnel)',
+    fromLabelEn: 'Sender number or name (optional)',
     webhook: false,
   },
   voipms: {
@@ -378,10 +385,14 @@ const SMS_PROVIDER_GUIDES = Object.freeze({
     linkHref: 'https://voip.ms',
     username: true,
     usernameLabelFr: 'Courriel de connexion VoIP.ms',
+    usernameLabelEn: 'VoIP.ms login email',
     keyLabelFr: 'Mot de passe d’accès VoIP.ms',
+    keyLabelEn: 'VoIP.ms access password',
     keyPlaceholder: 'Mot de passe d’accès',
+    keyPlaceholderEn: 'Access password',
     from: true,
     fromLabelFr: 'Numéro de téléphone canadien (10 chiffres) *',
+    fromLabelEn: 'Canadian phone number (10 digits) *',
     webhook: false,
   },
   webhook: {
@@ -455,19 +466,19 @@ function renderSmsProviderGuide(providerRaw) {
   }
 
   if ($('byok-sms-username-wrap')) $('byok-sms-username-wrap').hidden = !guide.username;
-  if ($('byok-sms-username-label') && guide.usernameLabelFr) {
-    $('byok-sms-username-label').textContent = guide.usernameLabelFr;
+  if ($('byok-sms-username-label') && (guide.usernameLabelFr || guide.usernameLabelEn)) {
+    $('byok-sms-username-label').textContent = en ? (guide.usernameLabelEn || guide.usernameLabelFr) : guide.usernameLabelFr;
   }
   if ($('byok-sms-key-wrap')) $('byok-sms-key-wrap').hidden = provider === 'webhook';
-  if ($('byok-sms-key-label') && guide.keyLabelFr) {
-    $('byok-sms-key-label').textContent = guide.keyLabelFr;
+  if ($('byok-sms-key-label') && (guide.keyLabelFr || guide.keyLabelEn)) {
+    $('byok-sms-key-label').textContent = en ? (guide.keyLabelEn || guide.keyLabelFr) : guide.keyLabelFr;
   }
-  if ($('byok-sms-key') && guide.keyPlaceholder) {
-    $('byok-sms-key').placeholder = guide.keyPlaceholder;
+  if ($('byok-sms-key') && (guide.keyPlaceholder || guide.keyPlaceholderEn)) {
+    $('byok-sms-key').placeholder = en ? (guide.keyPlaceholderEn || guide.keyPlaceholder) : guide.keyPlaceholder;
   }
   if ($('byok-sms-from-wrap')) $('byok-sms-from-wrap').hidden = !guide.from;
-  if ($('byok-sms-from-label') && guide.fromLabelFr) {
-    $('byok-sms-from-label').textContent = guide.fromLabelFr;
+  if ($('byok-sms-from-label') && (guide.fromLabelFr || guide.fromLabelEn)) {
+    $('byok-sms-from-label').textContent = en ? (guide.fromLabelEn || guide.fromLabelFr) : guide.fromLabelFr;
   }
   if ($('byok-sms-webhook-url-wrap')) $('byok-sms-webhook-url-wrap').hidden = !guide.webhook;
   if ($('byok-sms-webhook-token-wrap')) $('byok-sms-webhook-token-wrap').hidden = !guide.webhook;
@@ -598,11 +609,12 @@ function checkPublicModePiiGuard(payload, { onRetry = null, onRedact = null, qui
 }
 
 function cqlByokAiMeta(model, provenance = null) {
+  const en = isDashEn();
   return {
     provider: 'cql-byok',
-    providerLabel: 'CQL Canada direct (BYOK · navigateur → direct.api.cql.ca)',
+    providerLabel: en ? 'CQL Canada direct (pharmacy account)' : 'CQL Canada direct (compte pharmacie)',
     model,
-    modelDisplay: `${model} (CQL BYOK · ${provenance?.region || 'CA-BC'})`,
+    modelDisplay: `${model} (CQL Canada · ${provenance?.region || 'CA-BC'})`,
     region: provenance?.region || 'CA-BC',
     capacityClass: provenance?.capacityClass || 'cql-hardware',
     stateless: true,
@@ -616,7 +628,7 @@ function cqlByokAiMeta(model, provenance = null) {
 async function runCqlByokJson(task, payload, { signal, maxTokens = 4096 } = {}) {
   const byok = getActiveCqlByokConfig();
   if (!byok) {
-    return { ok: false, error: 'CQL_BYOK_NOT_ACTIVE', message: 'Mode CQL BYOK inactif.' };
+    return { ok: false, error: 'CQL_BYOK_NOT_ACTIVE', message: isDashEn() ? 'CQL pharmacy account is inactive.' : 'Compte CQL pharmacie inactif.' };
   }
   const reasoningPref = getAiReasoning();
   const useDeep = reasoningPref === 'high';
@@ -644,7 +656,7 @@ async function runCqlByokJson(task, payload, { signal, maxTokens = 4096 } = {}) 
       status: result.status ?? 0,
       error: result.error || 'cql-byok-unavailable',
       sovereignUnavailable: result.sovereignUnavailable === true,
-      message: result.message || 'Appel direct CQL BYOK indisponible.',
+      message: result.message || (isDashEn() ? 'Direct CQL connection unavailable.' : 'Connexion directe CQL indisponible.'),
     };
   }
   const data = result.data && typeof result.data === 'object' && !Array.isArray(result.data) ? result.data : {};
@@ -659,11 +671,12 @@ async function runCqlByokJson(task, payload, { signal, maxTokens = 4096 } = {}) 
 }
 
 function localByokAiMeta(model) {
+  const en = isDashEn();
   return {
     provider: 'local-byok',
-    providerLabel: 'IA Locale (BYOK · localhost hors ligne)',
+    providerLabel: en ? 'Local AI (offline)' : 'IA locale (hors ligne)',
     model,
-    modelDisplay: `${model} (Local BYOK · hors ligne)`,
+    modelDisplay: en ? `${model} (Local AI · offline)` : `${model} (IA locale · hors ligne)`,
     region: 'localhost',
     stateless: true,
     noTraining: true,
@@ -676,7 +689,7 @@ function localByokAiMeta(model) {
 async function runLocalByokJson(task, payload, { signal, maxTokens = 4096 } = {}) {
   const byok = getActiveLocalByokConfig();
   if (!byok) {
-    return { ok: false, error: 'LOCAL_BYOK_NOT_ACTIVE', message: 'Mode IA Locale (BYOK) inactif.' };
+    return { ok: false, error: 'LOCAL_BYOK_NOT_ACTIVE', message: isDashEn() ? 'Local AI is inactive.' : 'IA locale inactive.' };
   }
   const result = await callLocalByok({
     config: byok,
@@ -934,28 +947,28 @@ function syncAiPrivacyPills({ selfHosted = false, disabled = false } = {}) {
   const pillImages = $('ai-pill-images');
   if (pillRegion) {
     pillRegion.textContent = disabled
-      ? (en ? 'Local PC only' : 'Poste local seulement')
+      ? (en ? 'This computer only' : 'Poste local seulement')
       : selfHosted
-        ? (en ? 'Pharmacy-chosen host' : 'Hôte choisi par la pharmacie')
-        : (en ? 'QC proxy → CQL BC direct' : 'Proxy QC → CQL BC direct');
+        ? (en ? 'Pharmacy server' : 'Serveur de la pharmacie')
+        : (en ? 'Canada only (QC → BC)' : 'Canada uniquement (QC → C.-B.)');
     pillRegion.className = 'ai-privacy-pill is-safe';
   }
   if (pillStateless) {
     pillStateless.textContent = disabled
-      ? (en ? 'Zero network AI' : 'Zéro sortie IA')
+      ? (en ? 'No external AI' : 'Aucune IA externe')
       : selfHosted
-        ? (en ? 'Stateless · No training' : 'Sans état · Aucun entraînement')
-        : (en ? 'ZDR · Non-Cloudflare' : 'ZDR · Non-Cloudflare');
+        ? (en ? 'Nothing saved · No training' : 'Sans conservation · Aucun entraînement')
+        : (en ? 'Nothing saved' : 'Aucune conservation');
     pillStateless.className = 'ai-privacy-pill is-safe';
   }
   if (pillDepersonalized) {
-    pillDepersonalized.textContent = en ? '2-layer minimization' : 'Minimisation 2 couches';
+    pillDepersonalized.textContent = en ? 'Identifiers removed before sending' : 'Identifiants retirés avant envoi';
     pillDepersonalized.className = 'ai-privacy-pill is-safe';
   }
   if (pillImages) {
     pillImages.textContent = (disabled || !canAnalyzeCaptureImages())
-      ? (en ? 'Vision disabled by default' : 'Vision désactivée par défaut')
-      : (en ? 'Server vision enabled' : 'Vision serveur activée');
+      ? (en ? 'Photos disabled by default' : 'Photos désactivées par défaut')
+      : (en ? 'Photo analysis enabled' : 'Analyse photo activée');
     pillImages.className = 'ai-privacy-pill is-neutral';
   }
 }
@@ -1346,27 +1359,27 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
     }
     if (primaryDetailsEl) {
       primaryDetailsEl.textContent = en
-        ? 'Questions, drafting, and routine or complex clinical analysis · Montreal proxy (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (British Columbia).'
-        : 'Questions, rédaction et analyse clinique courante ou complexe · Proxy Montréal (ca-montreal-1, DNS-Only) → CQL direct.api.cql.ca (Colombie-Britannique).';
+        ? 'Everyday questions, drafting, and clinical analysis · Processed in Canada (Montreal → British Columbia), with nothing saved.'
+        : 'Questions, rédaction et analyse clinique au quotidien · Traitement au Canada (Montréal → Colombie-Britannique), sans conservation.';
     }
     const deepModelEl = $('ai-deep-model');
     if (deepModelEl) {
       const deepDisplay = statusData?.deepModel
-        ? `${statusData.deepModel} (CQL Canada · ZDR)`
+        ? `${statusData.deepModel} (CQL Canada)`
         : AI_DEEP_MODEL_LABEL;
       renderAiEngineSummary(deepModelEl, deepDisplay, '');
     }
     const deepDetailsEl = $('ai-deep-details');
     if (deepDetailsEl) {
       deepDetailsEl.textContent = en
-        ? 'Activated only when “Deep” reasoning effort is selected · ZDR, zero payload logging, no external web tools.'
-        : 'Activé uniquement lorsque l’effort « Approfondi » est sélectionné · ZDR, zéro journalisation des contenus, aucun outil web externe.';
+        ? 'Used only when you choose “Deep” mode · No text saved and no web search.'
+        : 'Activé uniquement lorsque vous choisissez le mode « Approfondi » · Aucune sauvegarde des textes ni recherche Web.';
     }
 
     if (privacyEl) {
       privacyEl.textContent = en
-        ? '2-layer minimization runs before every call: local identifiers remain on-device, age is converted into a 5-year band, and an outbound firewall filters requests — always review free text. Screenshots are not automatically scrubbed.'
-        : 'Une minimisation en 2 couches s’exécute avant chaque envoi : les identifiants locaux restent sur l’appareil, l’âge est converti en bande de 5 ans et un pare-feu de sortie filtre les requêtes — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.';
+        ? 'Before each request, patient identifiers stay on your workstation, age is rounded to a 5-year band, and an automatic filter cleans the text — always review free text. Screenshots are not automatically scrubbed.'
+        : 'Avant chaque envoi, les identifiants du patient restent sur votre poste, l’âge est arrondi par tranche de 5 ans et un filtre automatique nettoie le texte — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.';
     }
   }
   syncByokSettingsUi();
@@ -1374,8 +1387,8 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
   syncCapturePrivacyUi();
   if (poolEl) {
     poolEl.textContent = isDisabled
-      ? (en ? 'Zero external AI egress · Local clinical protocols available offline.' : 'Aucune sortie IA externe · Protocoles cliniques locaux disponibles hors ligne.')
-      : (en ? 'Zero data retention (ZDR) · No training · Local clinical protocols available offline.' : 'Zéro rétention (ZDR) · Aucun entraînement · Protocoles cliniques locaux disponibles hors ligne.');
+      ? (en ? 'No external AI · Local clinical protocols available offline.' : 'Aucune IA externe · Protocoles cliniques disponibles hors ligne.')
+      : (en ? 'Nothing saved · No training · Local clinical protocols available offline.' : 'Aucune conservation des échanges · Aucun entraînement · Protocoles cliniques disponibles hors ligne.');
   }
   updateSelfHostedEndpointUi();
 }
@@ -1625,7 +1638,7 @@ async function ensureExtraToolsMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261217-hardening1');
+  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261224-ux5');
   const mod = await extraToolsModulePromise;
   if (!extraToolsController && mod?.mountExtraToolsView) {
     extraToolsController = mod.mountExtraToolsView(host, {
@@ -1645,7 +1658,7 @@ async function ensureVaccinationMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!vaccModulePromise) vaccModulePromise = import('/vaccination-view.js?v=20261214-vacc2');
+  if (!vaccModulePromise) vaccModulePromise = import('/vaccination-view.js?v=20261224-ux5');
   const mod = await vaccModulePromise;
   if (!vaccController && mod?.mountVaccinationView) {
     vaccController = mod.mountVaccinationView(host, {
@@ -7454,8 +7467,8 @@ function syncPasswordlessReminder() {
   const en = dashLang() === 'en';
   if (passwordlessVault && $('vault-passwordless-reminder-text')) {
     $('vault-passwordless-reminder-text').textContent = en
-      ? 'This folder opens without a team password. Add a team password in Settings → Dossier local to protect backups and any shared or synced folder.'
-      : 'Ce dossier s’ouvre sans mot de passe d’équipe. Ajoutez un mot de passe d’équipe dans Paramètres → Dossier local pour protéger les sauvegardes et tout dossier partagé ou synchronisé.';
+      ? 'This folder opens without a team password. Add a team password in Settings → Shared folder & backups to protect backups and any shared or synced folder.'
+      : 'Ce dossier s’ouvre sans mot de passe d’équipe. Ajoutez un mot de passe d’équipe dans Paramètres → Dossier & sauvegardes pour protéger les sauvegardes et tout dossier partagé ou synchronisé.';
   }
   if ($('vault-passwordless-reminder-never')) {
     $('vault-passwordless-reminder-never').textContent = en ? 'Don’t show again' : 'Ne plus afficher';
@@ -7480,7 +7493,15 @@ function handleDashboardLangChange(event) {
   listCases();
   renderHistory();
   renderSettingsStats();
+  renderPatientsPanel();
   syncAiSettingsUi(lastPublicAiStatus);
+  renderArt77MandateUi();
+  updateDirectLinkUi();
+  if (activeVault && !activeVault.locked) void renderVaultBackupUi();
+  if ($('toolbox-dialog')?.open) {
+    renderToolboxCategories();
+    renderToolboxResults();
+  }
   if ($('settings-qr-studio')?.children?.length) void renderSettingsQrStudio();
   if (!selected || !selectedCase) return;
   const caseId = selected;
@@ -8661,14 +8682,15 @@ async function ensureToolboxLoaded() {
 function renderToolboxCategories() {
   const host = $('toolbox-categories');
   if (!host || !toolboxModule) return;
+  const en = isDashEn();
   host.replaceChildren();
   const categories = [
-    { id: 'all', labelFr: 'Toutes' },
-    { id: 'favorites', labelFr: 'Favoris' },
+    { id: 'all', label: en ? 'All' : 'Toutes' },
+    { id: 'favorites', label: en ? 'Favorites' : 'Favoris' },
     ...(Array.isArray(toolboxCatalog?.categories)
-      ? toolboxCatalog.categories.map((cat) => ({ id: cat.id, labelFr: cat.label?.fr || cat.id }))
+      ? toolboxCatalog.categories.map((cat) => ({ id: cat.id, label: (en ? (cat.label?.en || cat.label?.fr) : (cat.label?.fr || cat.label?.en)) || cat.id }))
       : []),
-    { id: 'local', labelFr: 'Vos références' },
+    { id: 'local', label: en ? 'Your references' : 'Vos références' },
   ];
   for (const cat of categories) {
     const btn = document.createElement('button');
@@ -8676,7 +8698,7 @@ function renderToolboxCategories() {
     btn.className = 'chip template-chip';
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-selected', String(toolboxActiveCategory === cat.id));
-    btn.textContent = cat.labelFr || cat.id;
+    btn.textContent = cat.label || cat.id;
     btn.addEventListener('click', () => {
       toolboxActiveCategory = cat.id;
       renderToolboxCategories();
@@ -8783,10 +8805,14 @@ function renderToolboxResults() {
     return hay.includes(query.toLowerCase());
   });
 
-  text('toolbox-count', `${matches.length + vaultRefs.length} référence${(matches.length + vaultRefs.length) > 1 ? 's' : ''}`);
+  const en = isDashEn();
+  const totalRefs = matches.length + vaultRefs.length;
+  text('toolbox-count', en
+    ? `${totalRefs} reference${totalRefs > 1 ? 's' : ''}`
+    : `${totalRefs} référence${totalRefs > 1 ? 's' : ''}`);
   list.replaceChildren();
   if (!matches.length && !vaultRefs.length) {
-    list.append(el('li', 'muted small', 'Aucune référence trouvée pour ce filtre.'));
+    list.append(el('li', 'muted small', en ? 'No reference found for this filter.' : 'Aucune référence trouvée pour ce filtre.'));
     return;
   }
   for (const entry of matches.slice(0, 60)) {
@@ -8815,7 +8841,9 @@ function renderToolboxResults() {
     top.prepend(star);
     const badges = el('div', 'toolbox-item-badges');
     if (entry.authority) badges.append(el('span', 'section-role-badge', entry.authority));
-    badges.append(el('span', 'section-role-badge', (entry.accessType === 'free-account-required' || entry.accessType === 'restricted') ? 'Compte requis' : 'Accès libre'));
+    badges.append(el('span', 'section-role-badge', (entry.accessType === 'free-account-required' || entry.accessType === 'restricted')
+      ? (en ? 'Account required' : 'Compte requis')
+      : (en ? 'Open access' : 'Accès libre')));
     top.append(badges);
     li.append(top);
     if (entry.summary) li.append(el('p', 'small muted', entry.summary));
@@ -8823,7 +8851,7 @@ function renderToolboxResults() {
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'ghost compact-btn';
-      del.textContent = 'Supprimer';
+      del.textContent = en ? 'Delete' : 'Supprimer';
       del.addEventListener('click', () => {
         const remaining = readLocalToolboxRefs().filter((item) => item?.url !== entry.url);
         writeLocalToolboxRefs(remaining);
@@ -8870,19 +8898,20 @@ function renderToolboxResults() {
 }
 
 async function openToolboxDialog() {
+  const en = isDashEn();
   showModal($('toolbox-dialog'), true);
-  text('toolbox-count', 'Chargement du catalogue…');
+  text('toolbox-count', en ? 'Loading catalog…' : 'Chargement du catalogue…');
   try {
     const ok = await ensureToolboxLoaded();
     if (!ok) {
-      text('toolbox-count', 'Catalogue clinique indisponible.');
+      text('toolbox-count', en ? 'Clinical catalog unavailable.' : 'Catalogue clinique indisponible.');
       return;
     }
     renderToolboxCategories();
     renderToolboxResults();
     $('toolbox-search')?.focus?.();
   } catch {
-    text('toolbox-count', 'Catalogue clinique indisponible.');
+    text('toolbox-count', en ? 'Clinical catalog unavailable.' : 'Catalogue clinique indisponible.');
   }
 }
 
@@ -9338,6 +9367,7 @@ function renderArt77MandateUi() {
     if (statusBox) statusBox.hidden = true;
     return;
   }
+  const en = isDashEn();
   const state = activeVault.getArt77Mandate();
   const record = state.record;
   if (statusBox) {
@@ -9347,12 +9377,18 @@ function renderArt77MandateUi() {
   if ($('ai-art77-status-text')) {
     if (state.acceptedCurrent && record) {
       const dateStr = String(record.acceptedAt || '').slice(0, 10);
-      text('ai-art77-status-text', `Attestation RPRP (v. ${record.version}) consignée par ${record.rprpName} le ${dateStr}.`);
+      text('ai-art77-status-text', en
+        ? `Privacy attestation (v. ${record.version}) recorded by ${record.rprpName} on ${dateStr}.`
+        : `Attestation RPRP (v. ${record.version}) consignée par ${record.rprpName} le ${dateStr}.`);
     } else if (record?.status === 'revoked') {
       const revDate = String(record.revokedAt || '').slice(0, 10);
-      text('ai-art77-status-text', `Attestation RPRP retirée le ${revDate} (modèle sans intermédiaire BYOK / auto-hébergé).`);
+      text('ai-art77-status-text', en
+        ? `Compliance attestation revoked on ${revDate} (direct account / self-hosted).`
+        : `Attestation de conformité retirée le ${revDate} (connexion directe / auto-hébergé).`);
     } else {
-      text('ai-art77-status-text', 'Attestation RPRP (modèle sans intermédiaire BYOK / auto-hébergé) : non encore consignée dans cet espace.');
+      text('ai-art77-status-text', en
+        ? 'Pharmacy compliance attestation: not yet recorded in this workspace.'
+        : 'Attestation de conformité de la pharmacie : non encore consignée dans cet espace.');
     }
   }
   if ($('ai-art77-print-shortcut')) $('ai-art77-print-shortcut').hidden = !state.acceptedCurrent;
@@ -9361,13 +9397,19 @@ function renderArt77MandateUi() {
     if (state.acceptedCurrent && record) {
       const dateStr = String(record.acceptedAt || '').slice(0, 10);
       const neqPart = record.neq ? ` · NEQ ${record.neq}` : '';
-      text('vault-art77-status-summary', `Accepté (v. ${record.version}) le ${dateStr} par ${record.rprpName}${record.rprpTitle ? ` (${record.rprpTitle})` : ''}${neqPart}.`);
+      text('vault-art77-status-summary', en
+        ? `Recorded (v. ${record.version}) on ${dateStr} by ${record.rprpName}${record.rprpTitle ? ` (${record.rprpTitle})` : ''}${neqPart}.`
+        : `Accepté (v. ${record.version}) le ${dateStr} par ${record.rprpName}${record.rprpTitle ? ` (${record.rprpTitle})` : ''}${neqPart}.`);
     } else if (record?.status === 'revoked') {
       const revDate = String(record.revokedAt || '').slice(0, 10);
       const accDate = String(record.acceptedAt || '').slice(0, 10);
-      text('vault-art77-status-summary', `Révoqué le ${revDate} (${record.revokeReason || 'révocation manuelle'}). Acceptation initiale du ${accDate} conservée au journal d’audit.`);
+      text('vault-art77-status-summary', en
+        ? `Revoked on ${revDate} (${record.revokeReason || 'manual revocation'}). Initial record from ${accDate} kept in the audit log.`
+        : `Révoqué le ${revDate} (${record.revokeReason || 'révocation manuelle'}). Acceptation initiale du ${accDate} conservée au journal d’audit.`);
     } else {
-      text('vault-art77-status-summary', 'Statut : Non consigné dans ce dossier. Pharmasoins n’agit pas comme intermédiaire art. 77 ; les ententes DPA se signent directement avec vos fournisseurs (CQL / Telnyx).');
+      text('vault-art77-status-summary', en
+        ? 'Status: Not recorded in this folder. Pharmasoins does not act as an s. 77 intermediary; privacy agreements are signed directly with your providers (CQL Canada or your chosen SMS service).'
+        : 'Statut : Non consigné dans ce dossier. Pharmasoins n’agit pas comme intermédiaire art. 77 ; les ententes de confidentialité se signent directement avec vos fournisseurs (CQL Canada ou service SMS choisi).');
     }
   }
 
@@ -9387,8 +9429,8 @@ function renderArt77MandateUi() {
   if ($('vault-art77-revoke-btn')) $('vault-art77-revoke-btn').hidden = record?.status !== 'accepted';
   if ($('vault-art77-accept-btn')) {
     $('vault-art77-accept-btn').textContent = state.acceptedCurrent
-      ? 'Mettre à jour / renouveler l’acceptation'
-      : 'Accepter et signer électroniquement';
+      ? (en ? 'Update attestation' : 'Mettre à jour l’attestation')
+      : (en ? 'Record internal attestation' : 'Consigner l’attestation interne');
   }
 }
 
@@ -9670,15 +9712,22 @@ async function renderVaultBackupUi() {
     $('vault-backup-clear-dir').hidden = !backupDirAdapter;
   }
 
-  const fmtStamp = (ts) => (ts ? compactWhen(new Date(ts).toISOString()) : 'aucune');
+  const en = isDashEn();
+  const fmtStamp = (ts) => (ts ? compactWhen(new Date(ts).toISOString()) : (en ? 'none' : 'aucune'));
   const folderStatus = !backupDirAdapter
-    ? 'Aucun dossier automatique configuré'
-    : (folderPerm === 'granted' ? `Dossier auto : ${backupDirAdapter.label}` : `Dossier à réautoriser : ${backupDirAdapter.label}`);
-  text('vault-backup-health', `${folderStatus} · Dernière auto : ${fmtStamp(prefs.lastAutoBackupAt)} · Dernier fichier téléchargé : ${fmtStamp(prefs.lastManualExportAt)}`);
+    ? (en ? 'No automatic backup folder configured' : 'Aucun dossier automatique configuré')
+    : (folderPerm === 'granted'
+      ? (en ? `Auto folder: ${backupDirAdapter.label}` : `Dossier auto : ${backupDirAdapter.label}`)
+      : (en ? `Folder needs permission: ${backupDirAdapter.label}` : `Dossier à réautoriser : ${backupDirAdapter.label}`));
+  text('vault-backup-health', en
+    ? `${folderStatus} · Last auto: ${fmtStamp(prefs.lastAutoBackupAt)} · Last downloaded file: ${fmtStamp(prefs.lastManualExportAt)}`
+    : `${folderStatus} · Dernière auto : ${fmtStamp(prefs.lastAutoBackupAt)} · Dernier fichier téléchargé : ${fmtStamp(prefs.lastManualExportAt)}`);
 
   const store = await ensureCheckpointStore();
   const checkpoints = store ? await store.listCheckpoints(activeVault.meta.vaultId).catch(() => []) : [];
-  text('vault-checkpoints-status', `${checkpoints.length} point(s) de reprise chiffré(s) conservé(s) dans ce navigateur (dernier : ${fmtStamp(prefs.lastCheckpointAt)}).`);
+  text('vault-checkpoints-status', en
+    ? `${checkpoints.length} encrypted checkpoint(s) stored in this browser (latest: ${fmtStamp(prefs.lastCheckpointAt)}).`
+    : `${checkpoints.length} point(s) de reprise chiffré(s) conservé(s) dans ce navigateur (dernier : ${fmtStamp(prefs.lastCheckpointAt)}).`);
 
   const cpWrap = $('vault-checkpoints-wrap');
   const cpList = $('vault-checkpoints-list');
@@ -10531,8 +10580,10 @@ function updateDirectLinkUi() {
   if (input) {
     input.type = isSms ? 'tel' : 'email';
     input.inputMode = isSms ? 'tel' : 'email';
-    input.placeholder = isSms ? '514-555-0199' : 'patient@exemple.ca';
-    input.setAttribute('aria-label', isSms ? 'Numéro de cellulaire du patient' : 'Adresse courriel du patient');
+    input.placeholder = isSms ? '514-555-0199' : (en ? 'patient@example.ca' : 'patient@exemple.ca');
+    input.setAttribute('aria-label', isSms
+      ? (en ? 'Patient mobile phone number' : 'Numéro de cellulaire du patient')
+      : (en ? 'Patient email address' : 'Adresse courriel du patient'));
   }
   const cap = directLinkCapabilities;
   const channelCap = cap?.ok ? (isSms ? cap.sms : cap.email) : null;
@@ -10621,7 +10672,9 @@ function updateDirectLinkUi() {
   }
   const sendBtn = $('direct-link-send-btn');
   if (sendBtn) {
-    sendBtn.textContent = isSms ? 'Envoyer par SMS' : 'Envoyer par courriel';
+    sendBtn.textContent = en
+      ? (isSms ? 'Send by SMS' : 'Send by email')
+      : (isSms ? 'Envoyer par SMS' : 'Envoyer par courriel');
     sendBtn.hidden = Boolean(serverChannelDisabled);
     sendBtn.disabled = directLinkBusy || (!(isSms && smsByok) && Boolean(cap?.ok && channelCap && !channelCap.ready));
   }
@@ -10634,22 +10687,24 @@ function updateDirectLinkUi() {
     return;
   }
   if (channelCap?.mode === 'live') {
-    text('direct-link-channel-status', 'Prêt');
+    text('direct-link-channel-status', en ? 'Ready' : 'Prêt');
   } else if (channelCap?.mode === 'simulated') {
-    text('direct-link-channel-status', 'Mode simulation local');
+    text('direct-link-channel-status', en ? 'Local simulation mode' : 'Mode simulation local');
   } else {
-    const label = isSms ? 'SMS' : 'Courriel';
+    const label = isSms ? 'SMS' : (en ? 'Email' : 'Courriel');
     const reasonText = channelCap?.reason === 'self-hosted-only'
-      ? 'Envoi par nos serveurs désactivé — utilisez Copier / Ouvrir mon courriel / QR ou reliez votre service SMS dans Paramètres'
+      ? (en
+        ? 'Hosted sending disabled — use Copy / Open my email / QR or connect your SMS service in Settings'
+        : 'Envoi par nos serveurs désactivé — utilisez Copier / Ouvrir mon courriel / QR ou reliez votre service SMS dans Paramètres')
       : channelCap?.reason === 'missing-api-key'
-        ? `${label} : clé d’accès non configurée`
+        ? (en ? `${label}: access key not configured` : `${label} : clé d’accès non configurée`)
         : channelCap?.reason === 'missing-sender'
-          ? `${label} : expéditeur non configuré`
+          ? (en ? `${label}: sender not configured` : `${label} : expéditeur non configuré`)
           : channelCap?.reason === 'missing-configuration'
-            ? `${label} : configuration incomplète`
+            ? (en ? `${label}: incomplete configuration` : `${label} : configuration incomplète`)
             : channelCap?.reason === 'auth-required'
-              ? `${label} : authentification serveur requise`
-              : `${label} non disponible pour le moment`;
+              ? (en ? `${label}: server sign-in required` : `${label} : authentification serveur requise`)
+              : (en ? `${label} unavailable right now` : `${label} non disponible pour le moment`);
     text('direct-link-channel-status', reasonText);
   }
 }
@@ -10991,6 +11046,16 @@ function renderSettingsStats() {
 
 function setQrStudioTemplate(template) {
   qrStudioTemplate = QR_STUDIO_TEMPLATES.some((item) => item.id === template) ? template : 'poster-full';
+  if (canvas) {
+    canvas.setAttribute('aria-label', en ? 'Patient form QR code' : 'Code QR du formulaire patient');
+  }
+  for (const [id, label] of [
+    ['settings-qr-print', en ? 'Print' : 'Imprimer'],
+    ['settings-qr-download', en ? 'Download PNG' : 'Télécharger PNG'],
+    ['settings-qr-copy', en ? 'Copy link' : 'Copier le lien'],
+  ]) {
+    if ($(id)) $(id).textContent = label;
+  }
   for (const button of document.querySelectorAll?.('#settings-qr-studio button[data-qr-template]') ?? []) {
     const active = button.dataset.qrTemplate === qrStudioTemplate;
     const tpl = QR_STUDIO_TEMPLATES.find((item) => item.id === button.dataset.qrTemplate);
@@ -11043,6 +11108,16 @@ async function renderSettingsQrStudio() {
       actions.append(button);
     }
     studio.append(toolbar, canvas, actions, status);
+  }
+  if (canvas) {
+    canvas.setAttribute('aria-label', en ? 'Patient form QR code' : 'Code QR du formulaire patient');
+  }
+  for (const [id, label] of [
+    ['settings-qr-print', en ? 'Print' : 'Imprimer'],
+    ['settings-qr-download', en ? 'Download PNG' : 'Télécharger PNG'],
+    ['settings-qr-copy', en ? 'Copy link' : 'Copier le lien'],
+  ]) {
+    if ($(id)) $(id).textContent = label;
   }
   for (const button of document.querySelectorAll?.('#settings-qr-studio button[data-qr-template]') ?? []) {
     const active = button.dataset.qrTemplate === qrStudioTemplate;
@@ -11470,14 +11545,14 @@ function printArt77MandateReceipt(vault) {
     return;
   }
   const sheet = el('article', 'patient-qr-sheet-card art77-receipt-sheet');
-  const brand = el('p', 'patient-qr-sheet-brand', 'Pharmasoins — Attestation interne RPRP (Modèle sans intermédiaire BYOK)');
+  const brand = el('p', 'patient-qr-sheet-brand', 'Pharmasoins — Attestation interne RPRP (connexion directe / auto-hébergement)');
   const title = el('h1', 'patient-qr-sheet-title', record.pharmacyName || vault?.meta?.pharmacy?.name || 'Pharmacie');
   const statusLine = record.status === 'revoked'
     ? `Statut : RÉVOQUÉ le ${record.revokedAt || '—'} (consignation initiale : ${record.acceptedAt || '—'})`
     : `Statut : CONSIGNÉ électroniquement le ${record.acceptedAt || '—'} (aucun mandat art. 77 signé avec pharmasoins.ca)`;
   const scopeLabels = [
-    record.scopes?.hostedAi ? 'IA souveraine CQL BYOK directe (direct.api.cql.ca, Colombie-Britannique, ZDR) ou serveur auto-hébergé' : '',
-    record.scopes?.smsLink ? 'SMS Telnyx BYOK strictement sans PHI (ou copie / code QR local)' : '',
+    record.scopes?.hostedAi ? 'IA souveraine CQL Canada directe (direct.api.cql.ca, Colombie-Britannique, sans conservation) ou serveur auto-hébergé' : '',
+    record.scopes?.smsLink ? 'SMS direct strictement sans donnée patient (ou copie / code QR local)' : '',
     record.scopes?.zeroKnowledgeRelay ? 'Relais zéro-connaissance <= 24 h / miroir chiffré facultatif' : '',
   ].filter(Boolean);
   const metaBox = el('div', 'art77-receipt-meta');
@@ -16063,7 +16138,9 @@ function bindDashboardOnce() {
     if ($('ai-self-hosted-test-result')) $('ai-self-hosted-test-result').textContent = '';
     if ($('ai-self-hosted-status')) $('ai-self-hosted-status').textContent = '';
     syncAiSettingsUi();
-    text('ai-settings-message', 'Configuration réinitialisée à l’IA souveraine au Canada (CQL direct via proxy Montréal).');
+    text('ai-settings-message', isDashEn()
+      ? 'Settings reset to Canadian AI (CQL Canada, processed in Montreal → British Columbia).'
+      : 'Configuration réinitialisée à l’IA canadienne (CQL Canada, Montréal → Colombie-Britannique).');
   });
   $('ai-test-btn')?.addEventListener('click', async () => {
     const en = isDashEn();
@@ -16234,8 +16311,12 @@ function bindDashboardOnce() {
       localApiKey: apiKey,
     });
     text('byok-local-status', enabled
-      ? `IA Locale (BYOK) activée — 100 % hors ligne sur ${endpoint} (${model}).`
-      : 'Configuration IA Locale enregistrée (désactivée).');
+      ? (isDashEn()
+        ? `Local AI enabled — 100% offline on ${endpoint} (${model}).`
+        : `IA locale activée — 100 % hors ligne sur ${endpoint} (${model}).`)
+      : (isDashEn()
+        ? 'Local AI settings saved (disabled).'
+        : 'Configuration IA locale enregistrée (désactivée).'));
   });
   $('byok-local-test-btn')?.addEventListener('click', async () => {
     const cfg = normalizeByokConfig({

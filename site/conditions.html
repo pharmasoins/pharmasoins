@@ -65,15 +65,15 @@
         directs (nom complet, numéro RAMQ, date de naissance remplacée par une tranche de 5 ans,
         téléphone, courriel, adresse) avant l’envoi ; toutefois, cette minimisation technique ne constitue
         pas une anonymisation juridique au sens de la Loi 25 ou de la LRSSS, et le pharmacien demeure
-        tenu de vérifier les champs de texte libre avant toute inférence externe. L’inférence gérée
-        passe par un proxy québécois direct à Montréal (<code>ca-montreal-1</code>,
-        <code>api.pharmasoins.ca</code> DNS-Only) vers CQL Canada direct (<code>direct.api.cql.ca/v1</code>,
+        tenu de vérifier les champs de texte libre avant toute inférence externe. L’inférence publique dénominalisée
+        passe par un relais québécois direct à Montréal (<code>ca-montreal-1</code>,
+        <code>api.pharmasoins.ca</code>) vers CQL Canada direct (<code>direct.api.cql.ca/v1</code>,
         Colombie-Britannique, <code>Digby-Dart-1</code> / mode <em>Approfondi</em>
-        <code>DeepSeek-V4.1-Flash-1214</code>, ZDR — zéro rétention de données, aucune journalisation
-        des contenus sur disque, aucun outil web externe et aucun entraînement) ; ce traitement hors
-        Québec requiert une EFVP conforme à l’art. 17 de la Loi 25 / art. 78 de la LRSSS et la DPA
-        CQL (<code>privacy@cql.ca</code>) à moins d’utiliser un serveur local auto-hébergé ou le
-        mode hors ligne. Lorsque l’IA externe est désactivée ou indisponible, les protocoles
+        <code>DeepSeek-V4.1-Flash-1214</code>, aucune rétention de données, aucune journalisation
+        des contenus sur disque, aucun outil web externe et aucun entraînement). En mode pharmacie
+        réelle, la pharmacie connecte directement son propre compte CQL Canada ou un serveur local
+        auto-hébergé ; ce traitement hors Québec requiert une EFVP conforme à l’art. 17 de la Loi 25 /
+        art. 78 de la LRSSS et une entente directe avec le fournisseur (CQL : <code>privacy@cql.ca</code>). Lorsque l’IA externe est désactivée ou indisponible, les protocoles
         cliniques locaux demeurent utilisables hors ligne. L’IA agit uniquement comme aide documentaire — aucun triage automatisé, aucun plan de
         traitement, aucun calcul posologique ni diagnostic n’est produit, et le pharmacien conserve l’entière
         responsabilité clinique. En cas d’urgence : 911 · Info-Santé : 811.</p>
@@ -83,7 +83,7 @@
         ses fournisseurs d’hébergement. Les questions relatives à la vie privée doivent être adressées à
         <!--email_off--><a href='mailto:confidentialite@pharmasoins.ca'>confidentialite@pharmasoins.ca</a><!--/email_off-->; il ne faut jamais envoyer de
         renseignements de santé personnels (PHI) ni de renseignements personnels sur un patient par courriel.</p>
-      <p>La pharmacie et la plateforme doivent documenter une <a href='/contrat-art77.html'>entente écrite de fournisseur (art. 77 LRSSS / art. 18.3 Loi 25)</a> (acceptation électronique et attestation imprimable disponibles dans le tableau de bord si la pharmacie utilise les services hébergés) ainsi qu’une évaluation des facteurs relatifs à la vie privée (EFVP), y compris pour tout traitement hors Québec. Une case à cocher ne remplace ni ces documents, ni les décisions cliniques de la pharmacie.</p>
+      <p><strong>Pharmasoins est un logiciel libre sans intermédiaire :</strong> le mainteneur bénévole de <code>pharmasoins.ca</code> ne signe pas de mandat de fournisseur au sens de l’article 77 de la LRSSS / article 18.3 de la Loi 25, et l’envoi SMS hébergé partagé est désactivé sur l’instance publique. Pour les dossiers patients réels, la pharmacie contracte directement avec ses propres fournisseurs (IA souveraine CQL Canada, service SMS choisi ou serveur local) et documente son évaluation des facteurs relatifs à la vie privée (EFVP) ainsi que ses registres internes — voir le <a href='/contrat-art77.html'>Guide RPRP sans intermédiaire (v. 2026-12-24-v2)</a>.</p>
     </section>
 
     <section aria-labelledby='responsibilities'>
@@ -116,6 +116,6 @@
     </section>
     <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/documents.html">Documents</a><a href="/faq.html">FAQ</a><a href="/commentaires.html?from=conditions">Commentaires</a><a href="/documents.html#confidentialite">Confidentialité</a><a href="/conditions.html">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
   </main>
-  <script type="module" src="/site-lang.js?v=20261224-byok2"></script>
+  <script type="module" src="/site-lang.js?v=20261224-ux5"></script>
 </body>
 </html>

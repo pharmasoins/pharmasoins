@@ -1001,8 +1001,8 @@ for (const width of [1440, 390, 320]) {
     color: getComputedStyle(document.body).color,
     overflow: document.documentElement.scrollWidth - innerWidth,
   }));
-  check(`/documents.html ${width}px OS dark keeps the light default with one theme script`,
-    light.theme === 'light' && light.scripts.length === 1 && light.scripts[0].startsWith('/theme.js')
+  check(`/documents.html ${width}px OS dark keeps the light default with theme and language scripts`,
+    light.theme === 'light' && light.scripts.length === 2 && light.scripts[0].startsWith('/theme.js') && light.scripts[1].startsWith('/site-lang.js')
       && light.toggles === 1 && light.pressed === 'false'
       && ['rgb(255, 255, 255)', 'rgb(246, 248, 251)'].includes(light.background) && light.color === 'rgb(61, 80, 99)'
       && light.overflow <= 1, JSON.stringify(light));

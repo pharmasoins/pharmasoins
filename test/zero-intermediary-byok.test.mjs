@@ -998,10 +998,48 @@ test('plain-language UI copy omits PMS and unnecessary technical jargon in Param
   assert.doesNotMatch(qrSlice, bannedUiJargon, '#patient-qr-dialog visible copy must stay plain language');
   const siteLangValuesOnly = siteLangJs
     .replace(/\['(?:byok-[a-z0-9-]+|settings-byok-[a-z0-9-]+|direct-link-copy-pms-btn)',/g, "['',")
+    .replace(/#(?:byok|settings-byok)[a-z0-9-]*/gi, '')
+    .replace(/\bbyId\('(?:byok|settings-byok)-[a-z0-9-]+'\)/gi, 'byId("")')
+    .replace(/\.byok-[a-z0-9-]+/gi, '')
+    .replace(/^\s*mailto:/gm, 'pref_email_app:')
     .replace(/\bmailto:[a-z0-9._%+-]+@[a-z0-9.-]+/gi, '');
   assert.doesNotMatch(siteLangValuesOnly, /\bPMS\b|\bBYOK\b|mailto:/i, 'site-lang.js visible copy must stay plain language');
   const tableauNoComments = tableauJs
     .replace(/^\s*\/\/.*$/gm, '')
     .replace(/direct-link-(?:copy-)?pms-(?:chars|btn)/g, '');
   assert.doesNotMatch(tableauNoComments, /'[^'\r\n]*\bPMS\b[^'\r\n]*'|`[^`\r\n]*\bPMS\b[^`\r\n]*`/, 'user-facing strings in tableau.js must not mention PMS');
+});
+
+test('end-to-end audit invariants: unified site-lang versions, no duplicate modulepreload, no stale Art. 77 v1 or jargon overwrites', () => {
+  const siteDir = new URL('../site/', import.meta.url);
+  const formulaireHtml = fs.readFileSync(new URL('formulaire.html', siteDir), 'utf8');
+  const intakeVers = [...formulaireHtml.matchAll(/\/intake\.js\?v=([^"'\s>]+)/g)].map((m) => m[1]);
+  assert.ok(intakeVers.length >= 2, 'formulaire.html must preload and load intake.js');
+  assert.equal(new Set(intakeVers).size, 1, `formulaire.html intake.js versions must match: ${intakeVers.join(', ')}`);
+
+  const htmlFiles = fs.readdirSync(siteDir).filter((f) => f.endsWith('.html')).sort();
+  const siteLangVers = new Set();
+  for (const f of htmlFiles) {
+    const html = fs.readFileSync(new URL(f, siteDir), 'utf8');
+    if (html.includes('id="site-lang-toggle"')) {
+      const hasSharedLang = /src="\/site-lang\.js\?v=([^"]+)"/.exec(html);
+      const hasDedicated = /src="\/(commentaires|don|statistiques)\.js\?v=/.test(html);
+      assert.ok(hasSharedLang || hasDedicated, `${f} has #site-lang-toggle without a language controller script`);
+      if (hasSharedLang) siteLangVers.add(hasSharedLang[1]);
+    }
+  }
+  assert.equal(siteLangVers.size, 1, `All pages must share one /site-lang.js?v= tag, found: ${[...siteLangVers].join(', ')}`);
+
+  const siteLangJs = fs.readFileSync(new URL('site-lang.js', siteDir), 'utf8');
+  assert.doesNotMatch(siteLangJs, /2026-12-23-v1/, 'site-lang.js must not contain stale Art. 77 v1 version');
+  assert.doesNotMatch(siteLangJs, /Montreal proxy|DNS-Only|\bZDR\b/i, 'site-lang.js must stay plain-language without legacy proxy/ZDR jargon');
+  for (const fnName of ['applyDocumentsPage', 'applyArt77Page', 'applyNotFoundPage']) {
+    assert.ok(siteLangJs.includes(`function ${fnName}(`), `site-lang.js missing ${fnName}`);
+  }
+
+  const tableauJs = fs.readFileSync(new URL('tableau.js', siteDir), 'utf8');
+  assert.doesNotMatch(tableauJs, /Montreal proxy|Proxy Montréal|DNS-Only|\bZDR\b/i, 'tableau.js must not overwrite plain-language AI labels with jargon');
+  const statsJs = fs.readFileSync(new URL('statistiques.js', siteDir), 'utf8');
+  assert.match(statsJs, /lastErrorKey/, 'statistiques.js must store error keys so lang toggles re-translate errors');
+  assert.doesNotMatch(statsJs, /state\.lastError\s*=\s*copyFor\(\)/, 'statistiques.js must not freeze translated error text');
 });
