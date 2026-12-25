@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr-CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,8 +12,67 @@
   <link rel="modulepreload" href="/intake.js?v=20261224-ux5">
   <link rel="modulepreload" href="/relay/v1/central/handoff-definition.js">
   <script src="/theme.js?v=20261208-a11y"></script>
-  <meta name="description" content="Formulaire de consultation Pharmasoins : choisissez votre pharmacie, décrivez votre besoin et transmettez votre demande de façon sécurisée.">
+  <meta name="description" content="Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR encrypté.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://pharmasoins.ca/formulaire">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pharmasoins">
+  <meta property="og:locale" content="fr_CA">
+  <meta property="og:locale:alternate" content="en_CA">
+  <meta property="og:title" content="Demande de consultation — Pharmasoins">
+  <meta property="og:description" content="Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR encrypté.">
+  <meta property="og:url" content="https://pharmasoins.ca/formulaire">
+  <meta property="og:image" content="https://pharmasoins.ca/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Demande de consultation — Pharmasoins">
+  <meta name="twitter:description" content="Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR encrypté.">
+  <meta name="twitter:image" content="https://pharmasoins.ca/og-image.png">
+  <meta name="twitter:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://pharmasoins.ca/formulaire#webpage",
+        "url": "https://pharmasoins.ca/formulaire",
+        "name": "Demande de consultation — Pharmasoins",
+        "inLanguage": ["fr-CA", "en-CA", "es", "vi", "zh-Hans", "zh-Hant", "el", "it"],
+        "description": "Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR encrypté.",
+        "isPartOf": {
+          "@id": "https://pharmasoins.ca/#website"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Accueil",
+            "item": "https://pharmasoins.ca/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Patient",
+            "item": "https://pharmasoins.ca/patient"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Formulaire de consultation",
+            "item": "https://pharmasoins.ca/formulaire"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body class="patient-intake">
   <a class="skip" href="#main" data-i18n="skipToContent">Aller au contenu</a>
@@ -138,7 +197,7 @@
               </label>
             </div>
             <div id="intake-photo-preview-wrap" class="intake-photo-preview" hidden>
-              <img id="intake-photo-thumb" class="intake-photo-thumb" alt="Aperçu de la photo jointe">
+              <img id="intake-photo-thumb" class="intake-photo-thumb" width="84" height="84" alt="Aperçu de la photo jointe">
               <div class="intake-photo-meta-col">
                 <span id="intake-photo-meta" class="small muted"></span>
                 <p class="small muted" id="intake-photo-privacy" data-i18n="photoPrivacyNote">Photo transmise uniquement au pharmacien — jamais envoyée à l’IA.</p>

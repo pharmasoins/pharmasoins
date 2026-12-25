@@ -5,10 +5,14 @@ Référentiel de pharmacie au Québec en construction. Le MCP est gratuit, publi
 ## Connexion
 
 - Site : https://pharmasoins.ca/
-- Parcours patient : https://pharmasoins.ca/patient.html
+- English portal : https://pharmasoins.ca/en/
+- Guides de soins (Loi 67) : https://pharmasoins.ca/soins
+- Care guides (English) : https://pharmasoins.ca/en/care
+- Parcours patient : https://pharmasoins.ca/patient
 - Formulaire : https://pharmasoins.ca/formulaire
 - Espace pharmacien : https://pharmasoins.ca/professionnel
-- Documents et limites : https://pharmasoins.ca/documents.html
+- Documents et limites : https://pharmasoins.ca/documents
+- Foire aux questions : https://pharmasoins.ca/faq
 - Serveur MCP : https://pharmasoins.ca/mcp
 - Transport : Streamable HTTP
 - Authentification : Aucune requise en lecture publique (débit limité par adresse client); Authorization: Bearer <jeton> optionnel pour un jeton lecteur dédié ou le dépôt propriétaire (`stage_source`).
@@ -61,7 +65,7 @@ Le site propose une demande de consultation sans compte : le patient choisit une
 
 L’espace pharmacien n’est pas authentifié à cette adresse : la page centrale de découverte indique l’adresse propre de chaque pharmacie publiée, et le navigateur s’y connecte directement en HTTPS. Le mot de passe est vérifié sur le serveur de la pharmacie, qui conserve aussi les dossiers, les sessions et les sauvegardes. Le relais central ne reçoit ni mot de passe, ni session, ni dossier; il ne voit que des enveloppes chiffrées pour les demandes sans compte et les formulaires QR en pharmacie. Les fenêtres de rappel sont des plages horaires configurées par chaque pharmacie (10 à 60 minutes) selon ses disponibilités. Les alertes de navigateur ne fonctionnent que si la page de suivi reste ouverte; il n’y a ni notification poussée, ni courriel, ni SMS. Un mot de passe oublié se réinitialise avec un code remis par l’administrateur de la pharmacie; aucun courriel n’est envoyé par la plateforme.
 
-Aucune pharmacie réelle n’est activée pour les patients sur ce site, et aucune préparation clinique de production n’est revendiquée. L’absence de frais de plateforme envisagée ne garantit pas la gratuité des soins ou des médicaments.
+Aucune pharmacie réelle n’est activée pour les patients sur ce site au sein de l’annuaire ou du relais central hébergé (`realPatientReady: false`), et aucune préparation clinique de production centrale n’est revendiquée : les pharmacies communautaires qui ouvrent l’espace local chiffrent leurs dossiers exclusivement dans leur propre dossier partagé sous la gouvernance de leur RPRP (Loi 25 / LRSSS). L’absence de frais de plateforme envisagée ne garantit pas la gratuité des soins ou des médicaments.
 
 ## Espace pharmacie dépersonnalisé (OpenBot / MCP)
 

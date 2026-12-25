@@ -21,11 +21,17 @@ update Section 2 **before** it is enabled for real patients.
       `CONSULTATION_CLOUD_ENABLED=true` on a self-hosted private deployment.
 - [ ] The app remains usable offline; cloud AI is optional and can be disabled entirely.
 
-### 1.2 Access control: no in-app staff accounts
+### 1.2 Access control: no central/cloud staff accounts (optional local nominative registry)
 
-- [ ] Confirm there are **no in-app staff login accounts** in the local-first app: no central staff
-      directory, no server-side password or session store, no cloud identity to phish. Access is
-      possession of the workstation plus the local vault secret.
+- [ ] Confirm there are **no central/cloud staff login accounts** in the local-first app: no central
+      staff directory on `pharmasoins.ca`, no server-side password or clinical session store, and no
+      cloud identity to phish. Access requires possession of the pharmacy workstation plus the local
+      vault secret.
+- [ ] Enable the **local nominative staff registry** inside **Paramètres → Dossier & sauvegardes**
+      (stored exclusively inside the pharmacy's encrypted local folder, with per-user role, initials,
+      OPQ permit number where applicable, and PBKDF2-SHA-256 local PIN, aligned with
+      `docs/adoption-loi25-pharmacie.md` and `docs/registre-pst-art107-modele.md`) so every case read
+      and write is attributed in the non-truncated local audit log.
 - [ ] Each staff member uses their own operating-system account. Shared Windows sessions are not used
       for clinical work.
 - [ ] The workstation locks automatically (target: 5 minutes or less) and is locked manually whenever

@@ -6,21 +6,93 @@
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <meta name="theme-color" content="#f6f9fc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
-  <title>Espace pharmacie | Pharmasoins</title>
-  <meta name="description" content="Consultez les demandes de votre pharmacie et préparez un rappel.">
+  <title>Espace pharmacien — Tableau de bord Loi 67 | Pharmasoins</title>
+  <meta name="description" content="Tableau de bord gratuit et open source pour pharmacies du Québec : accueil patient QR en 8 langues, vaccination, suivis locaux encryptés et repères Loi 67.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://pharmasoins.ca/professionnel">
+  <link rel="alternate" hreflang="fr-CA" href="https://pharmasoins.ca/professionnel">
+  <link rel="alternate" hreflang="en-CA" href="https://pharmasoins.ca/en/pharmacist">
+  <link rel="alternate" hreflang="x-default" href="https://pharmasoins.ca/professionnel">
+  <link rel="manifest" href="/manifest.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Pharmasoins">
   <meta property="og:locale" content="fr_CA">
-  <meta property="og:title" content="Espace pharmacie | Pharmasoins">
-  <meta property="og:description" content="Consultez les demandes de votre pharmacie et préparez un rappel.">
+  <meta property="og:locale:alternate" content="en_CA">
+  <meta property="og:title" content="Espace pharmacien — Tableau de bord Loi 67 | Pharmasoins">
+  <meta property="og:description" content="Tableau de bord gratuit et open source pour pharmacies du Québec : accueil patient QR en 8 langues, vaccination, suivis locaux encryptés et repères Loi 67.">
   <meta property="og:url" content="https://pharmasoins.ca/professionnel">
   <meta property="og:image" content="https://pharmasoins.ca/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Espace pharmacien — Tableau de bord Loi 67 | Pharmasoins">
+  <meta name="twitter:description" content="Tableau de bord gratuit et open source pour pharmacies du Québec : accueil patient QR en 8 langues, vaccination, suivis locaux encryptés et repères Loi 67.">
+  <meta name="twitter:image" content="https://pharmasoins.ca/og-image.png">
+  <meta name="twitter:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions pour les agents">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://pharmasoins.ca/professionnel#webpage",
+        "url": "https://pharmasoins.ca/professionnel",
+        "name": "Espace pharmacien — Tableau de bord Loi 67 | Pharmasoins",
+        "inLanguage": "fr-CA",
+        "description": "Tableau de bord gratuit et open source pour pharmacies du Québec : accueil patient QR en 8 langues, vaccination, suivis locaux encryptés et repères Loi 67.",
+        "isPartOf": {
+          "@id": "https://pharmasoins.ca/#website"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Accueil",
+            "item": "https://pharmasoins.ca/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Espace pharmacie",
+            "item": "https://pharmasoins.ca/professionnel"
+          }
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Pharmasoins — Espace pharmacie",
+        "url": "https://pharmasoins.ca/professionnel",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Web (Chrome, Edge, Brave)",
+        "isAccessibleForFree": true,
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "inLanguage": ["fr-CA", "en-CA"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "CAD"
+        },
+        "screenshot": [
+          "https://pharmasoins.ca/img/dashboard-queue.png",
+          "https://pharmasoins.ca/img/dashboard-dossier.png",
+          "https://pharmasoins.ca/img/dashboard-vaccination.png"
+        ],
+        "featureList": [
+          "Accueil patient par code QR en 8 langues traduit en français",
+          "File active des consultations et dossier clinique en 6 étapes",
+          "Module de vaccination, lots et listes d’attente",
+          "Dossiers locaux encryptés dans le dossier partagé de la pharmacie avec sauvegardes automatiques",
+          "Repères documentaires Loi 67 (OPQ, INESSS, RAMQ) vérifiables sur place"
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="/styles.css?v=20261208-a11y">
   <script src="/theme.js?v=20261217-ux"></script>
   <script type="module" src="/site-lang.js?v=20261224-ux10"></script>
@@ -46,16 +118,16 @@
     </section>
     <section class="page-body" aria-label="Comment démarrer à la pharmacie" id="espace">
       <div class="flow-steps">
-        <article class="flow-step"><span class="step-badge">1</span><h2>Démarrez en 10 secondes</h2><p>Ouvrez un dossier partagé sur le réseau de votre pharmacie (ou OneDrive) — aucun compte web ni installation requise. Un mode test est aussi disponible pour essayer sans risque.</p></article>
-        <article class="flow-step"><span class="step-badge">2</span><h2>Partagez votre lien ou code QR sans configuration</h2><p>Copiez un message court pour votre logiciel de pharmacie (Ubik, PrioRx, Assyst Rx, RxPro), ouvrez un brouillon dans votre propre courriel ou imprimez votre affiche pour le comptoir.</p></article>
-        <article class="flow-step"><span class="step-badge">3</span><h2>Recevez, documentez et planifiez localement</h2><p>Les réponses du patient (8 langues) arrivent structurées en français. Notes cliniques, suivis et vaccination restent chez vous (<a href="/documents.html#confidentialite">confidentialité</a>).</p></article>
+        <article class="flow-step"><span class="step-badge">1</span><h2>Démarrez en 10 secondes</h2><p>Ouvrez un dossier partagé sécurisé sur le réseau interne de votre pharmacie, chiffré en AES-256-GCM avec mot de passe d’équipe par défaut — aucun compte web ni installation requise. Un mode test est aussi disponible pour explorer sans risque.</p></article>
+        <article class="flow-step"><span class="step-badge">2</span><h2>Partagez votre lien ou code QR sans connecteur LGP</h2><p>Copiez un message court pour votre logiciel de pharmacie (Ubik, PrioRx, Assyst Rx, RxPro, Kroll), ouvrez un brouillon dans votre propre courriel ou imprimez votre affiche pour le comptoir.</p></article>
+        <article class="flow-step"><span class="step-badge">3</span><h2>Recevez, documentez et planifiez localement</h2><p>Les réponses du patient (8 langues) arrivent structurées en français. Copiez la note clinique en un clic dans votre logiciel de pharmacie; notes, suivis et vaccination restent chez vous (<a href="/documents.html#confidentialite">confidentialité</a>).</p></article>
       </div>
       <p id="espace-ramq-note" class="fine">Le pharmacien consigne séparément son jugement clinique, l’activité professionnelle à vérifier, les critères de couverture et le suivi administratif. Pharmasoins ne calcule aucun montant et ne transmet aucune demande à la Régie de l’assurance maladie du Québec (RAMQ).</p>
       <aside id="pro-trust-banner" class="signup-trust-banner pro-trust-banner" aria-labelledby="pro-trust-title">
         <h2 id="pro-trust-title">Pourquoi créer votre espace pharmacie ?</h2>
         <ul>
-          <li><strong>Dossiers stockés dans le dossier partagé de la pharmacie</strong> — consultations et suivis restent sur vos postes de travail, sans donnée patient sur Pharmasoins.ca.</li>
-          <li><strong>Démarrage en 10 secondes</strong> — sans inscription web ni mot de passe obligatoire : choisissez simplement le dossier partagé de votre pharmacie.</li>
+          <li><strong>Dossiers chiffrés dans le dossier partagé de la pharmacie</strong> — chiffrement local AES-256-GCM avec mot de passe d’équipe par défaut, sans donnée patient sur Pharmasoins.ca.</li>
+          <li><strong>Démarrage en 10 secondes</strong> — sans inscription web ni logiciel à installer : choisissez simplement le dossier partagé de votre pharmacie (ou lancez le mode test).</li>
           <li><strong>100 % gratuit et open source</strong> — aucune carte de crédit, aucun abonnement, licence GNU GPLv3. Connecter votre propre compte d’IA canadienne ou de SMS dans <em>Paramètres</em> est entièrement optionnel.</li>
         </ul>
       </aside>
@@ -134,7 +206,7 @@
       <div class="pro-cta-band" aria-labelledby="pro-cta-heading">
         <div>
           <h3 id="pro-cta-heading">Prêt à démarrer en 10 secondes ?</h3>
-          <p>Aucun compte web ni mot de passe obligatoire — choisissez simplement le dossier de votre pharmacie.</p>
+          <p>Aucun compte web ni installation — ouvrez votre dossier partagé chiffré AES-256-GCM ou explorez le mode test.</p>
         </div>
         <div class="pro-cta-actions">
           <a class="button" id="pro-cta-open-link" href="/tableau">Ouvrir le dossier de ma pharmacie</a>
@@ -159,7 +231,7 @@
         </div>
       </div>
     </dialog>
-    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/documents.html">Documents</a><a href="/faq.html">FAQ</a><a href="/commentaires.html?role=pharmacist&amp;from=professionnel">Commentaires</a><a href="/documents.html#confidentialite">Confidentialité</a><a href="/conditions.html">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
+    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/soins">Guides de soins</a><a href="/documents.html">Documents</a><a href="/faq.html">FAQ</a><a href="/commentaires.html?role=pharmacist&amp;from=professionnel">Commentaires</a><a href="/documents.html#confidentialite">Confidentialité</a><a href="/conditions.html">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
   </main>
   <script type="module" src="/pro-lightbox.js?v=20261207-ux2"></script>
   <script type="module" src="/pharmacy-access.js?v=20261218-rem1"></script>

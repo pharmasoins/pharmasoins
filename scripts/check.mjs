@@ -137,6 +137,7 @@ const FILES = [
   'site/register.js',
   'site/tableau.js',
   'scripts/build-pages.mjs',
+  'scripts/generate-seo-pages.mjs',
   'scripts/local-preview.mjs',
   'relay/static-modules.mjs',
   'functions/mcp.js',

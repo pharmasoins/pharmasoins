@@ -173,9 +173,13 @@ test('les pages publiques expliquent les sigles et identifient les détails tech
 });
 
 test('page sans script inline, formulaire ni ressource tierce', () => {
-  const scripts = [...page.matchAll(/<script\b[^>]*>/g)].map((match) => match[0]);
-  assert.deepEqual(scripts, ['<script src="/theme.js?v=20261207-audit">']);
-  assert.doesNotMatch(page, /<script(?![^>]*\bsrc=)/i);
+  const scripts = [...page.matchAll(/<script\b[^>]*>/g)]
+    .map((match) => match[0])
+    .filter((tag) => !/type="application\/ld\+json"/i.test(tag));
+  assert.equal(scripts.length, 2);
+  assert.equal(scripts[0], '<script src="/theme.js?v=20261207-audit">');
+  assert.match(scripts[1], /^<script type="module" src="\/site-lang\.js\?v=[^"]+">$/);
+  assert.doesNotMatch(page, /<script(?![^>]*(?:\bsrc=|type="application\/ld\+json"))/i);
   assert.doesNotMatch(page, /fetch\(|XMLHttpRequest|sendBeacon|analytics/i);
   assert.doesNotMatch(page, /<link[^>]+rel="stylesheet"[^>]+href="(?:https?:)?\/\//i);
   assert.doesNotMatch(page, /<form|<input|<textarea|<select(?! id="theme-select")/i);

@@ -6,21 +6,92 @@
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <meta name="theme-color" content="#f6f9fc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
-  <title>La pharmacie, adaptée à vos besoins | Pharmasoins</title>
-  <meta name="description" content="Pharmasoins est une plateforme gratuite et open source, conçue au Québec par un pharmacien communautaire pour faciliter les consultations entre patients et pharmaciens.">
+  <title>Pharmasoins — Consultation en pharmacie au Québec | Gratuit</title>
+  <meta name="description" content="Plateforme québécoise gratuite et open source pour préparer vos consultations en pharmacie par code QR (8 langues) et outiller les pharmaciens (Loi 67).">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://pharmasoins.ca/">
+  <link rel="alternate" hreflang="fr-CA" href="https://pharmasoins.ca/">
+  <link rel="alternate" hreflang="en-CA" href="https://pharmasoins.ca/en/">
+  <link rel="alternate" hreflang="x-default" href="https://pharmasoins.ca/">
+  <link rel="manifest" href="/manifest.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Pharmasoins">
   <meta property="og:locale" content="fr_CA">
-  <meta property="og:title" content="La pharmacie, adaptée à vos besoins | Pharmasoins">
-  <meta property="og:description" content="Pharmasoins est une plateforme gratuite et open source, conçue au Québec par un pharmacien communautaire pour faciliter les consultations entre patients et pharmaciens.">
+  <meta property="og:locale:alternate" content="en_CA">
+  <meta property="og:title" content="Pharmasoins — Consultation en pharmacie au Québec | Gratuit">
+  <meta property="og:description" content="Plateforme québécoise gratuite et open source pour préparer vos consultations en pharmacie par code QR (8 langues) et outiller les pharmaciens (Loi 67).">
   <meta property="og:url" content="https://pharmasoins.ca/">
   <meta property="og:image" content="https://pharmasoins.ca/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pharmasoins — Consultation en pharmacie au Québec | Gratuit">
+  <meta name="twitter:description" content="Plateforme québécoise gratuite et open source pour préparer vos consultations en pharmacie par code QR (8 langues) et outiller les pharmaciens (Loi 67).">
+  <meta name="twitter:image" content="https://pharmasoins.ca/og-image.png">
+  <meta name="twitter:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions pour les agents">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://pharmasoins.ca/#organization",
+        "name": "Pharmasoins",
+        "url": "https://pharmasoins.ca/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://pharmasoins.ca/favicon.svg"
+        },
+        "sameAs": [
+          "https://github.com/pharmasoins/pharmasoins"
+        ],
+        "areaServed": {
+          "@type": "AdministrativeArea",
+          "name": "Québec"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "url": "https://pharmasoins.ca/commentaires",
+          "availableLanguage": ["fr-CA", "en-CA"]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://pharmasoins.ca/#website",
+        "name": "Pharmasoins",
+        "url": "https://pharmasoins.ca/",
+        "inLanguage": ["fr-CA", "en-CA"],
+        "description": "Plateforme québécoise gratuite et open source pour préparer les consultations en pharmacie communautaire et outiller les équipes en officine.",
+        "publisher": {
+          "@id": "https://pharmasoins.ca/#organization"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://pharmasoins.ca/#app",
+        "name": "Pharmasoins",
+        "url": "https://pharmasoins.ca/",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Web",
+        "isAccessibleForFree": true,
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "inLanguage": ["fr-CA", "en-CA", "es", "vi", "zh-Hans", "zh-Hant", "el", "it"],
+        "description": "Outil québécois gratuit et open source (GNU GPLv3) permettant aux patients de préparer une consultation en pharmacie en 8 langues par code QR et aux pharmaciens de gérer localement leurs demandes, suivis et vaccinations.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "CAD"
+        },
+        "publisher": {
+          "@id": "https://pharmasoins.ca/#organization"
+        }
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="/styles.css?v=20261206-ux1">
   <script src="/theme.js?v=20261207-audit"></script>
   <script type="module" src="/site-lang.js?v=20261224-ux10"></script>
@@ -194,6 +265,7 @@
           <ul>
             <li><a href="/patient.html" data-i18n="navPatient">Patient</a></li>
             <li><a href="/professionnel.html" data-i18n="navPharmacist">Pharmacien</a></li>
+            <li><a href="/soins" data-i18n="navCareGuides">Guides de soins</a></li>
             <li><a href="/#comment-ca-marche" data-i18n="footerHow">Comment ça fonctionne</a></li>
           </ul>
         </div>

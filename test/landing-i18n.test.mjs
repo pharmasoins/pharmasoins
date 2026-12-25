@@ -47,7 +47,10 @@ test('all main pages expose the shared FR/EN toggle while patient form keeps 8-l
     }
   }
   const documents = await fs.readFile(new URL('../site/documents.html', import.meta.url), 'utf8');
-  assert.equal((documents.match(/<script\b/g) || []).length, 2, 'documents.html keeps only theme.js and site-lang.js');
+  const docExecScripts = [...documents.matchAll(/<script\b[^>]*>/g)]
+    .map((m) => m[0])
+    .filter((tag) => !/type="application\/ld\+json"/i.test(tag));
+  assert.equal(docExecScripts.length, 2, 'documents.html keeps only theme.js and site-lang.js as executable scripts');
 
   const formHtml = await fs.readFile(new URL('../site/formulaire.html', import.meta.url), 'utf8');
   assert.match(formHtml, /<select id="lang"/);

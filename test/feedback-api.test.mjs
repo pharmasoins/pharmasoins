@@ -419,7 +419,7 @@ test('site/commentaires.html and site/commentaires.js keep strict CSP, email_off
 
   assert.match(html, /<html lang="fr-CA">/);
   assert.match(html, /<link rel="canonical" href="https:\/\/pharmasoins\.ca\/commentaires">/);
-  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)/i);
+  assert.doesNotMatch(html, /<script(?![^>]*(?:\bsrc=|type="application\/ld\+json"))/i);
   assert.doesNotMatch(html, /<style\b/i);
   assert.doesNotMatch(html, /\son[a-z]+=/i);
   assert.doesNotMatch(html, /gmail\.com/i);

@@ -994,7 +994,7 @@ for (const width of [1440, 390, 320]) {
   await page.waitForTimeout(100);
   const light = await page.evaluate(() => ({
     theme: document.documentElement.dataset.theme ?? null,
-    scripts: [...document.querySelectorAll('script')].map((node) => node.getAttribute('src')),
+    scripts: [...document.querySelectorAll('script:not([type="application/ld+json"])')].map((node) => node.getAttribute('src')),
     toggles: document.querySelectorAll('#theme-toggle').length,
     pressed: document.getElementById('theme-toggle')?.getAttribute('aria-pressed'),
     background: getComputedStyle(document.body).backgroundColor,

@@ -23,10 +23,12 @@ of any deployment.
 
 ## Scope notes
 
-- `pharmasoins.ca` is live for community pharmacies, but in a **local-folder-first** model: the site
-  hosts no central patient clinical database. Real patient records reside solely inside each
-  participating pharmacy's own encrypted local folder or LAN server (or an optional zero-knowledge
-  encrypted mirror controlled by that pharmacy), under keys the pharmacy holds.
+- `pharmasoins.ca` publishes static public web tools in a **local-folder-first** model: no real
+  pharmacy is activated in the central hosted directory/relay (`realPatientReady: false`), and the
+  site hosts no central patient clinical database. Any community pharmacy that chooses to open the
+  local workspace stores its records solely inside its own encrypted local folder or LAN server (or
+  an optional zero-knowledge encrypted mirror controlled by that pharmacy), under keys and Law 25 /
+  LRSSS RPRP governance that the pharmacy controls.
 - For pharmacy waiting-room QR intake (`#mode=qr&patient=1`), an ephemeral 24-hour zero-knowledge
   public inbox (`/api/remote-vault/public-inbox/*`) temporarily holds ECDH P-256 + HKDF-SHA256 +
   AES-256-GCM ciphertexts addressed to the pharmacy's public key and deletes each blob immediately

@@ -38,7 +38,7 @@ test('donation config, Stripe-only monthly-default copy, GNU GPLv3, contact emai
   assert.match(html, /don\.js\?v=20261209-gpl/);
   assert.match(html, /id="site-lang-toggle"/);
   assert.doesNotMatch(html, /don-lang-fr|don-lang-en/);
-  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)/i);
+  assert.doesNotMatch(html, /<script(?![^>]*(?:\bsrc=|type="application\/ld\+json"))/i);
   assert.doesNotMatch(html, /<style\b/i);
   assert.doesNotMatch(html, /<form\b/i);
 

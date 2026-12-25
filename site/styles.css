@@ -3456,3 +3456,206 @@ details.faq-item summary:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Programmatic public care guides (/soins/* and /en/care/*) */
+.care-page .home-main.care-main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+}
+.care-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.care-breadcrumb a {
+  color: var(--teal);
+  text-decoration: none;
+}
+.care-breadcrumb a:hover {
+  text-decoration: underline;
+}
+.care-hero {
+  padding: 8px 0 28px;
+  border-bottom: 1px solid var(--line);
+}
+.care-hero h1 {
+  font-size: clamp(32px, 4.4vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  margin: 12px 0 16px;
+}
+.care-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--teal-light);
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: .04em;
+  vertical-align: middle;
+}
+.care-safety-box {
+  margin: 18px 0 14px;
+  padding: 14px 18px;
+  border: 1px solid #d7a6a1;
+  border-left: 4px solid #a33e38;
+  border-radius: 8px;
+  background: #fff5f4;
+  color: #4f1d19;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.care-safety-box p {
+  margin: 0 0 6px;
+}
+.care-safety-box p:last-child {
+  margin-bottom: 0;
+}
+.care-safety-box a {
+  color: #8b2019;
+  font-weight: 700;
+}
+.care-provenance-note {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.care-section {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 84px;
+}
+.care-section h2 {
+  max-width: none;
+  margin: 0 0 14px;
+}
+.care-muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+.care-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.care-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.care-card-warn {
+  border-top: 3px solid var(--pending);
+}
+.care-card h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+.care-card ul,
+.care-checklist,
+.care-sources {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.care-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.care-hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.care-hub-card:hover {
+  border-color: var(--teal);
+  background: var(--teal-light);
+}
+.care-hub-card strong {
+  font-size: 15.5px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.care-hub-card span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.care-related-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.care-related-grid a {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teal);
+}
+.care-related-grid a:hover {
+  background: var(--teal-light);
+  border-color: var(--teal);
+}
+.care-all-link {
+  margin: 18px 0 0;
+}
+:root[data-theme="dark"] .care-safety-box {
+  background: #2b1718;
+  border-color: #7d3a38;
+  border-left-color: #e06d66;
+  color: #f7d9d7;
+}
+:root[data-theme="dark"] .care-safety-box a {
+  color: #ffb4ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .care-safety-box {
+    background: #2b1718;
+    border-color: #7d3a38;
+    border-left-color: #e06d66;
+    color: #f7d9d7;
+  }
+  :root[data-theme="system"] .care-safety-box a {
+    color: #ffb4ae;
+  }
+}
+@media (max-width: 720px) {
+  .care-two-col {
+    grid-template-columns: 1fr;
+  }
+  .care-page .home-main.care-main {
+    padding: 18px 16px 48px;
+  }
+}

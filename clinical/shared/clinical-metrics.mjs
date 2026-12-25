@@ -1554,14 +1554,31 @@ export function buildLocalPharmacyCopy({
   return lines.join('\n').trim();
 }
 
+export const PMS_COPY_FORMATS = Object.freeze(['standard', 'compact-pms', 'soap-only']);
+
+function sanitizeForLegacyPms(value) {
+  return String(value ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[’‘]/g, "'")
+    .replace(/[«»“”]/g, '"')
+    .replace(/[—–]/g, '-')
+    .replace(/[•·]/g, '-')
+    .replace(/\u00A0/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 /**
- * Focused, ready-to-paste clinical note for the pharmacist's software: leads with the
- * finalized SOAP / structured evaluation note and act when available, adding only non-empty
- * clinical context; falls back to `buildLocalPharmacyCopy` if no pharmacist note is drafted yet.
+ * Focused, ready-to-paste clinical note for the pharmacist's software (zero PMS connector —
+ * clipboard-only): leads with the finalized SOAP / structured evaluation note and act when
+ * available, supporting 'standard', 'compact-pms' (legacy Ubik/RxPro/PrioRx/Assyst Rx/Kroll
+ * safe ASCII punctuation), and 'soap-only'; falls back to `buildLocalPharmacyCopy` if undrafted.
  */
 export function buildPharmacistNoteCopy({
-  caseCode, form, clinical = {}, metrics = null, notes = [], followUps = [],
+  caseCode, form, clinical = {}, metrics = null, notes = [], followUps = [], format = 'standard',
 } = {}) {
+  const mode = PMS_COPY_FORMATS.includes(format) ? format : 'standard';
   const meta = clinical ?? {};
   const evaluation = meta.evaluation && typeof meta.evaluation === 'object' ? meta.evaluation : null;
   const intervention = meta.intervention && typeof meta.intervention === 'object' ? meta.intervention : null;
@@ -1569,7 +1586,20 @@ export function buildPharmacistNoteCopy({
   const interventionSummary = textValue(intervention?.summary).trim();
 
   if (!assessmentText && !interventionSummary) {
-    return buildLocalPharmacyCopy({ caseCode, form, clinical: meta, metrics, notes, followUps });
+    const fallback = buildLocalPharmacyCopy({ caseCode, form, clinical: meta, metrics, notes, followUps });
+    return mode === 'compact-pms' ? sanitizeForLegacyPms(fallback) : fallback;
+  }
+
+  if (mode === 'soap-only') {
+    const soapLines = [];
+    if (assessmentText) soapLines.push(assessmentText);
+    if (interventionSummary && !assessmentText.includes(interventionSummary)) {
+      soapLines.push(interventionSummary);
+    }
+    if (evaluation?.pharmInitials) {
+      soapLines.push(`Pharmacien : ${evaluation.pharmInitials}`);
+    }
+    return soapLines.join('\n\n').trim();
   }
 
   const identity = form?.identity ?? {};
@@ -1590,10 +1620,32 @@ export function buildPharmacistNoteCopy({
     mergedAllergies ? `Allergies : ${mergedAllergies}` : '',
   ].filter(Boolean);
 
+  const actLabel = intervention?.actType ? (FR_ACT_LABELS[intervention.actType] ?? intervention.actType) : '';
+  const objBits = [
+    ...vitalLines(meta.vitals),
+    ...labLines(meta.labs),
+    ...computedCalculatorLines(resolved),
+  ];
+  const fLines = followUpLines(followUps);
+
+  if (mode === 'compact-pms') {
+    const headerParts = ['NOTE PHARMACIEN', caseCode || '', actLabel].filter(Boolean);
+    const compact = [`[${headerParts.join(' | ')}]`];
+    if (patientBits.length) compact.push(`Patient: ${patientBits.join(' | ')}`);
+    if (assessmentText) compact.push(assessmentText);
+    if (interventionSummary && !assessmentText.includes(interventionSummary)) {
+      compact.push(`Intervention: ${interventionSummary}`);
+    }
+    if (objBits.length) compact.push(`Donnees obj.: ${objBits.join('; ')}`);
+    if (fLines.length) compact.push(`Suivi: ${fLines.join('; ')}`);
+    if (evaluation?.pharmInitials) compact.push(`Pharm.: ${evaluation.pharmInitials}`);
+    return sanitizeForLegacyPms(compact.join('\n'));
+  }
+
   const lines = [
     `NOTE CLINIQUE${caseCode ? ` — ${caseCode}` : ''}`,
     ...(patientBits.length ? [`Patient : ${patientBits.join(' · ')}`] : []),
-    ...(intervention?.actType ? [`Acte : ${FR_ACT_LABELS[intervention.actType] ?? intervention.actType}`] : []),
+    ...(actLabel ? [`Acte : ${actLabel}`] : []),
   ];
 
   if (assessmentText) {
@@ -1603,16 +1655,10 @@ export function buildPharmacistNoteCopy({
     lines.push('', `Notes d’intervention :\n${interventionSummary}`);
   }
 
-  const objBits = [
-    ...vitalLines(meta.vitals),
-    ...labLines(meta.labs),
-    ...computedCalculatorLines(resolved),
-  ];
   if (objBits.length) {
     lines.push('', 'Données objectives consignées :', ...objBits.map((line) => `- ${line}`));
   }
 
-  const fLines = followUpLines(followUps);
   if (fLines.length) {
     lines.push('', 'Suivis planifiés :', ...fLines.map((line) => `- ${line}`));
   }

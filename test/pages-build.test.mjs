@@ -84,17 +84,27 @@ test('the generated page modules are valid JavaScript with the relay contract', 
   assert.equal(typeof handoffDefs.STANDALONE_DEFINITIONS?.fr?.copy?.title, 'string');
 });
 
-test('_headers carries the strict policy and never caches a page', () => {
+test('_headers carries the strict policy, Permissions-Policy, no-store on clinical pages, and bfcache-safe revalidation on public SEO pages', () => {
   const headers = read('_headers');
   assert.ok(headers.includes(`Content-Security-Policy: ${CSP}`), 'strict CSP');
   assert.match(CSP, /require-trusted-types-for 'script'/);
   assert.match(TABLEAU_CSP, /require-trusted-types-for 'script'/);
-  for (const line of ['X-Frame-Options: DENY', 'X-Content-Type-Options: nosniff', 'Referrer-Policy: no-referrer', 'Strict-Transport-Security: max-age=31536000']) {
+  for (const line of [
+    'X-Frame-Options: DENY',
+    'X-Content-Type-Options: nosniff',
+    'Referrer-Policy: no-referrer',
+    'Strict-Transport-Security: max-age=31536000',
+    'Permissions-Policy: accelerometer=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
+  ]) {
     assert.ok(headers.includes(line), line);
   }
-  for (const page of ['/formulaire.html', '/connexion.html', '/professionnel.html', '/inscription.html', '/invitation.html', '/remise', '/remise.html', '/', '/formulaire']) {
+  for (const page of ['/formulaire.html', '/connexion.html', '/inscription.html', '/invitation.html', '/remise', '/remise.html', '/formulaire', '/tableau', '/tableau.html', '/demandes']) {
     const block = headers.slice(headers.indexOf(`\n${page}\n`));
     assert.match(block.split('\n\n')[0], /Cache-Control: no-store/, page);
+  }
+  for (const page of ['/', '/patient', '/professionnel', '/professionnel.html', '/documents', '/faq', '/soins', '/soins/*', '/en/', '/en/*']) {
+    const block = headers.slice(headers.indexOf(`\n${page}\n`));
+    assert.match(block.split('\n\n')[0], /Cache-Control: public, max-age=0, must-revalidate/, page);
   }
   const relayModBlock = headers.slice(headers.indexOf('\n/relay/v1/*\n')).split('\n\n')[0];
   assert.match(relayModBlock, /Cache-Control: no-cache/, '/relay/v1/* must revalidate via ETag');
@@ -167,18 +177,33 @@ test('the build ships crawl assets and a real 404 without inline code', () => {
   assert.match(robots, /^Sitemap: https:\/\/pharmasoins\.ca\/sitemap\.xml$/m);
 
   const sitemap = read('sitemap.xml');
-  assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9" xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml">/);
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.deepEqual(locs, [
-    'https://pharmasoins.ca/', 'https://pharmasoins.ca/patient', 'https://pharmasoins.ca/professionnel',
-    'https://pharmasoins.ca/documents', 'https://pharmasoins.ca/faq',
+  for (const coreLoc of [
+    'https://pharmasoins.ca/', 'https://pharmasoins.ca/en/',
+    'https://pharmasoins.ca/patient', 'https://pharmasoins.ca/en/patient',
+    'https://pharmasoins.ca/professionnel', 'https://pharmasoins.ca/en/pharmacist',
+    'https://pharmasoins.ca/documents', 'https://pharmasoins.ca/en/documents',
+    'https://pharmasoins.ca/faq', 'https://pharmasoins.ca/en/faq',
+    'https://pharmasoins.ca/soins', 'https://pharmasoins.ca/en/care',
     'https://pharmasoins.ca/don', 'https://pharmasoins.ca/commentaires', 'https://pharmasoins.ca/formulaire',
-  ]);
+  ]) {
+    assert.ok(locs.includes(coreLoc), `sitemap missing ${coreLoc}`);
+  }
+  assert.ok(locs.length >= 140, `expected >= 140 bilingual canonical URLs in sitemap, got ${locs.length}`);
   assert.doesNotMatch(sitemap, /\.html<\/loc>/);
-  // A sitemap URL that is also noindex is flagged by search consoles as contradictory.
+  // Every sitemap URL must map to a real built HTML file that is NOT noindex.
   for (const loc of locs) {
-    const page = new URL(loc).pathname.slice(1) || 'index';
-    assert.doesNotMatch(read(`${page}.html`), /<meta name="robots" content="noindex/, `${loc} is in the sitemap but noindex`);
+    const pathname = new URL(loc).pathname;
+    const relFile = pathname === '/'
+      ? 'index.html'
+      : pathname.endsWith('/')
+        ? `${pathname.slice(1)}index.html`
+        : exists(`${pathname.slice(1)}/index.html`)
+          ? `${pathname.slice(1)}/index.html`
+          : `${pathname.slice(1)}.html`;
+    assert.ok(exists(relFile), `${loc} -> missing ${relFile}`);
+    assert.doesNotMatch(read(relFile), /<meta name="robots" content="noindex/, `${loc} is in the sitemap but noindex`);
   }
 
   const notFound = read('404.html');
@@ -446,10 +471,10 @@ test('the MCP proxy forwards the session and protocol-version response headers',
   }
 });
 
-test('the faq route gets strict no-store security headers and built output', () => {
+test('the faq route gets revalidated public caching headers and built output', () => {
   const headers = read('_headers');
-  assert.match(headers, /^\/faq$/m);
-  assert.match(headers, /^\/faq\.html$/m);
+  assert.match(headers, /^\/faq\n {2}Cache-Control: public, max-age=0, must-revalidate$/m);
+  assert.match(headers, /^\/faq\.html\n {2}Cache-Control: public, max-age=0, must-revalidate$/m);
   const faq = read('faq.html');
   assert.match(faq, /<link rel="canonical" href="https:\/\/pharmasoins\.ca\/faq">/);
   assert.doesNotMatch(faq, /data-cookie-preferences/);

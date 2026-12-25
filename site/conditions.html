@@ -50,7 +50,7 @@
 
     <section aria-labelledby='encryption'>
       <h2 id='encryption'>3. Chiffrement et confiance</h2>
-      <p>Les formulaires chiffrés par code QR, tablette au comptoir et dossier local partagé de la pharmacie utilisent un chiffrement AES-256-GCM dont les clés (phrase secrète PBKDF2 à 600 000 itérations, clé de récupération ou NIP à 6 chiffres) demeurent du côté du patient ou de la pharmacie.</p>
+      <p>Les formulaires chiffrés par code QR, tablette au comptoir et dossier local partagé de la pharmacie utilisent un chiffrement AES-256-GCM dont les clés (phrase secrète PBKDF2 à 600 000 itérations, clé de récupération hors ligne ou code d’accès aléatoire Base32 de 12 caractères) demeurent du côté du patient ou de la pharmacie.</p>
       <p>Dans le cas d’un déploiement en mode relais autonome, les enveloppes de demande et de réponse sont chiffrées entre le navigateur et le connecteur de la pharmacie, mais la plateforme distribue le code JavaScript public et ne garantit pas un chiffrement de bout en bout du service complet : un poste central compromis pourrait techniquement substituer une clé publique ou altérer le code servi. Le chiffrement ne protège pas non plus contre un poste de pharmacie compromis, un navigateur compromis ni une erreur d’aiguillage humain.</p>
     </section>
 

@@ -582,6 +582,29 @@ test('buildLocalPharmacyCopy and buildPharmacistNoteCopy emit clean French ERP c
   assert.match(pharmCopy, /A — Analyse :/);
   assert.match(pharmCopy, /P — Plan d’intervention :/);
 
+  // Zero-connector legacy PMS compact clipboard preset normalizes Unicode punctuation cleanly.
+  const compactCopy = buildPharmacistNoteCopy({
+    caseCode: 'PS-9000-0001',
+    form,
+    clinical: { ...clinical, evaluation: { ...clinical.evaluation, pharmInitials: 'OT' } },
+    format: 'compact-pms',
+  });
+  assert.match(compactCopy, /^\[NOTE PHARMACIEN \| PS-9000-0001 \| Condition mineure \/ prophylaxie\]/);
+  assert.match(compactCopy, /Patient: Marc Lavoie/);
+  assert.match(compactCopy, /Pharm\.: OT$/);
+  assert.doesNotMatch(compactCopy, /[—–’‘«»•·]/, 'compact-pms strips smart punctuation that legacy PMS fields mangle');
+
+  // SOAP-only preset omits redundant demographic headers for direct paste into an already-open chart.
+  const soapOnly = buildPharmacistNoteCopy({
+    caseCode: 'PS-9000-0001',
+    form,
+    clinical: { ...clinical, evaluation: { ...clinical.evaluation, pharmInitials: 'OT' } },
+    format: 'soap-only',
+  });
+  assert.doesNotMatch(soapOnly, /^NOTE CLINIQUE|Marc Lavoie|PS-9000-0001/);
+  assert.match(soapOnly, /A — Analyse :/);
+  assert.match(soapOnly, /Pharmacien : OT$/);
+
   const undraftedCopy = buildPharmacistNoteCopy({
     caseCode: 'PS-9000-0001',
     form,

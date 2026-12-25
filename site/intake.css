@@ -14385,3 +14385,14 @@ button.wizard-step-tab.is-current .wizard-step-dot {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.pms-copy-format-select {
+  width: auto;
+  max-width: 260px;
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  border-radius: 8px;
+  border: 1px solid var(--ps-line);
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+}

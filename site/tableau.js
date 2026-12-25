@@ -5,7 +5,7 @@ import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/
 import { consultationStates, needsIdentityConfirmation, renderAddenda, renderAnswers, renderPharmacistSummary, formatCompactDateTime } from '/consultation-display.js';
 import { enhanceDateInput, enhanceAllDateInputs } from '/date-input.js?v=20261216-ios1';
 import { attachPlacesAutocomplete, formatPlacePhone, isPharmacyPlace } from '/places-autocomplete.js';
-import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters.js?v=20261214-sync1';
+import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters.js?v=20261225-audit1';
 import { ageToFiveYearBand, scrubOutboundText, stripIdentifiersForInference } from '/relay/v1/privacy-pipeline.js';
 import { callSelfHostedOpenAi, classifyEndpointUrl, clearSelfHostedApiKey, clearSelfHostedConfig, normalizeBaseUrl, readSelfHostedConfig, saveSelfHostedConfig, testSelfHostedConnection } from '/relay/v1/self-hosted-openai-provider.js';
 import { isUsageTelemetryEnabled, isUsageTelemetryOptOut, queueUsageEvent, setUsageTelemetryOptOut } from '/usage-beacon.js?v=20261215-u1';
@@ -12200,10 +12200,10 @@ function createPublicInboxClient(mods) {
 async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
-      import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261224-ux10'),
+      import('/vault-adapters.js?v=20261225-audit1'),
+      import('/pharmacy-vault.js?v=20261225-audit1'),
       import('/relay/v1/qr.js'),
-      import('/relay/v1/vault-crypto.js?v=20261214-vacc1'),
+      import('/relay/v1/vault-crypto.js?v=20261225-audit1'),
     ]);
     vaultModules = { ...adapters, ...engine, ...qr, ...crypto };
   }
@@ -16414,7 +16414,21 @@ function bindDashboardOnce() {
   });
   $('complete-confirm-ok')?.addEventListener('click', () => void completeSelectedConsultation());
   $('complete-confirm-keep')?.addEventListener('click', () => showModal($('complete-confirm-dialog'), false));
+  const pmsFormatSelect = $('pms-copy-format');
+  const PMS_FORMAT_KEY = 'pharmasoins.pmsCopyFormat.v1';
+  if (pmsFormatSelect) {
+    try {
+      const savedFormat = globalThis.localStorage?.getItem(PMS_FORMAT_KEY);
+      if (savedFormat && ['standard', 'compact-pms', 'soap-only'].includes(savedFormat)) {
+        pmsFormatSelect.value = savedFormat;
+      }
+    } catch {}
+    pmsFormatSelect.addEventListener('change', () => {
+      try { globalThis.localStorage?.setItem(PMS_FORMAT_KEY, pmsFormatSelect.value); } catch {}
+    });
+  }
   onClick('copy-local-btn', () => {
+    const copyFormat = pmsFormatSelect?.value || 'standard';
     const liveAssessment = ($('eval-assessment')?.value ?? '').trim();
     const livePatientSummary = ($('intervention-patient-summary')?.value ?? '').trim();
     const liveAct = $('intervention-act')?.value || selectedCase?.clinical?.intervention?.actType || '';
@@ -16442,16 +16456,22 @@ function bindDashboardOnce() {
           metrics: metricsFor(selectedCase),
           notes: selectedCase.notes ?? [],
           followUps: selectedCase.followUps ?? [],
+          format: copyFormat,
         })
       : (selectedCase?.localCopy ?? '');
-    const headerLines = [
-      ephemeralPrintHeader.name ? `Patient (local) : ${ephemeralPrintHeader.name}` : '',
-      ephemeralPrintHeader.dob ? `DDN (local) : ${ephemeralPrintHeader.dob}` : '',
-      ephemeralPrintHeader.ramq ? `NAM/RAMQ (local) : ${ephemeralPrintHeader.ramq}` : '',
-      ephemeralPrintHeader.stamp ? `Cachet pharmacie : ${ephemeralPrintHeader.stamp}` : '',
-    ].filter(Boolean);
+    const headerLines = copyFormat === 'soap-only'
+      ? []
+      : [
+          ephemeralPrintHeader.name ? `Patient (local) : ${ephemeralPrintHeader.name}` : '',
+          ephemeralPrintHeader.dob ? `DDN (local) : ${ephemeralPrintHeader.dob}` : '',
+          ephemeralPrintHeader.ramq ? `NAM/RAMQ (local) : ${ephemeralPrintHeader.ramq}` : '',
+          ephemeralPrintHeader.stamp ? `Cachet pharmacie : ${ephemeralPrintHeader.stamp}` : '',
+        ].filter(Boolean);
     const copied = headerLines.length ? `${headerLines.join('\n')}\n\n${copiedBase}` : copiedBase;
-    return copyText(copied, 'intervention-message', 'Note clinique copiée.');
+    const statusMsg = copyFormat === 'compact-pms'
+      ? 'Note clinique copiée (format Compact LGP — prêt à coller).'
+      : (copyFormat === 'soap-only' ? 'Note SOAP copiée.' : 'Note clinique copiée.');
+    return copyText(copied, 'intervention-message', statusMsg);
   });
   onClick('copy-patient-summary-btn', () => {
     const summary = ($('intervention-patient-summary')?.value ?? '').trim();
