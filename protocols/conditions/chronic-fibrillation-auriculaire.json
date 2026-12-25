@@ -1,0 +1,876 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-fibrillation-auriculaire",
+  "title": {
+    "fr": "Fibrillation auriculaire — Anticoagulation, contrôle de fréquence et suivi",
+    "en": "Atrial Fibrillation — Anticoagulation, Rate Control & Monitoring"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": ["cardiologie", "hematologie", "maladies-chroniques", "geriatrie"],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-24",
+  "summary": {
+    "fr": "Démarche structurée pour l’adulte avec fibrillation auriculaire confirmée : trier urgences (AVC FAST/VITE, instabilité, FC > 150 symptomatique, hémorragie -> 911), écarter valve mécanique/sténose mitrale, ClCr < 30, grossesse et < 18 ans ; évaluer CCS CHADS-65/CHA2DS2-VASc et HAS-BLED, ajuster AOD selon Cockcroft-Gault, optimiser contrôle de fréquence et déprescrire AAS/AINS inutiles.",
+    "en": "Structured pathway for adults with confirmed atrial fibrillation: triage emergencies (FAST stroke, instability, symptomatic RVR > 150, major bleed -> 911), exclude mechanical valve/mitral stenosis, CrCl < 30, pregnancy, and age < 18; score CCS CHADS-65/CHA2DS2-VASc and HAS-BLED, adjust DOACs by Cockcroft-Gault, optimize rate control, and stop unnecessary ASA/NSAIDs."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Composer immédiatement le 911 en cas de déficit neurologique focal aigu ou signes d’AVC (FAST/VITE), instabilité hémodynamique (TAS < 90 mmHg, syncope, douleur thoracique, œdème pulmonaire aigu), réponse ventriculaire rapide > 150 bpm symptomatique ou hémorragie majeure (méléna, hématémèse, traumatisme/saignement intracrânien).",
+      "en": "Call 911 immediately for acute focal neurologic deficit or FAST stroke signs, hemodynamic instability (SBP < 90 mmHg, syncope, chest pain, acute pulmonary edema), symptomatic rapid ventricular response > 150 bpm, or major/life-threatening bleeding (melena, hematemesis, intracranial bleed)."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe d’urgence vitale ou d’instabilité hémodynamique, orienter vers Info-Santé 811 pour un triage infirmier hors des heures d’ouverture.",
+      "en": "When acute life-threatening signs and hemodynamic instability are absent, direct patients to Info-Santé 811 for after-hours nurse triage."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol grounded in CCS/CHRS 2020 AF Guidelines (PMID 33191198), RACE II (PMID 20231232), EAST-AFNET 4 (PMID 32865375), Thrombosis Canada guides, Health Canada DPD monographs, NIH/NHLBI public-domain overview, and OPQ Bill 67 guide. Zero RAMQ billing adjudication claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-24"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de l’article 17 de la Loi sur la pharmacie, du PL 67 (décrets 1340-2026 et 1341-2026, en vigueur le 2026-12-09) et des normes OPQ, le pharmacien peut ajuster la pharmacothérapie d’une maladie chronique diagnostiquée chez l’adulte stable, prescrire les analyses de surveillance requises et cesser un médicament non indiqué.",
+      "en": "Under Québec Pharmacy Act s. 17, Bill 67 (Decrees 1340-2026 & 1341-2026, effective 2026-12-09), and OPQ standards, pharmacists may adjust pharmacotherapy for a diagnosed chronic condition in stable adults, order monitoring labs, and discontinue non-indicated therapy."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-af-diagnosis",
+        "label": {
+          "fr": "Diagnostic de fibrillation auriculaire confirmé par médecin/IPS (ECG documenté) avec distinction FA non valvulaire vs valvulaire et revue DSQ.",
+          "en": "Physician/NP confirmed atrial fibrillation diagnosis (documented ECG) distinguishing non-valvular vs valvular AF and DSQ medication review."
+        },
+        "citationRef": "ccs-chrs-af-2020"
+      },
+      {
+        "id": "baseline-af-renal-cbc-vitals",
+        "label": {
+          "fr": "ClCr Cockcroft-Gault, FSC/Hb, bilan hépatique, poids, FC et PA récents disponibles ; stabilité clinique à court terme vérifiée.",
+          "en": "Recent Cockcroft-Gault CrCl, CBC/Hb, liver panel, weight, HR, and BP reviewed; short-term clinical stability confirmed."
+        },
+        "citationRef": "thrombosis-canada-af"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "valvular-af-mechanical-valve-ms",
+        "label": {
+          "fr": "FA valvulaire (valve mécanique ou sténose mitrale modérée à sévère) : AOD formellement contre-indiqués — warfarine obligatoire sous suivi dédié.",
+          "en": "Valvular AF (mechanical valve or moderate-to-severe mitral stenosis): DOACs strictly contraindicated — warfarin mandatory under dedicated monitoring."
+        },
+        "citationRef": "ccs-chrs-af-2020"
+      },
+      {
+        "id": "severe-renal-or-uncontrolled-rvr",
+        "label": {
+          "fr": "Insuffisance rénale sévère (ClCr < 30 mL/min pour dabigatran ; < 15 mL/min pour tous les AOD) ou réponse ventriculaire rapide non maîtrisée.",
+          "en": "Severe renal impairment (CrCl < 30 mL/min for dabigatran; < 15 mL/min for all DOACs) or uncontrolled rapid ventricular response."
+        },
+        "citationRef": "health-canada-dpd"
+      },
+      {
+        "id": "pregnancy-lactation-peds-excl",
+        "label": {
+          "fr": "Grossesse, allaitement ou âge < 18 ans — prise en charge médicale spécialisée obligatoire (AOD contre-indiqués en grossesse).",
+          "en": "Pregnancy, lactation, or age < 18 years — specialized medical management mandatory (DOACs contraindicated in pregnancy)."
+        },
+        "citationRef": "opq-pl67"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner CHADS-65/CHA2DS2-VASc, HAS-BLED, poids, CrS et ClCr Cockcroft-Gault, FC/PA au repos, dépistage hémorragique, interactions et plan de suivi.",
+        "en": "Document CHADS-65/CHA2DS2-VASc, HAS-BLED, weight, SCr and Cockcroft-Gault CrCl, resting HR/BP, bleeding screen, drug interactions, and follow-up plan."
+      },
+      {
+        "fr": "Transmettre obligatoirement un avis écrit au médecin ou à l’IPS traitant détaillant tout ajustement d’AOD, de contrôle de fréquence, cessation d’AAS/AINS ou analyse prescrite.",
+        "en": "Send mandatory written clinical notice to the treating physician or NP detailing every DOAC or rate-control adjustment, ASA/NSAID deprescribing, or ordered lab."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pointeur documentaire uniquement : la FA isolée ne figure pas parmi les 11 champs ciblés de la Règle 32 (vérifier concomitance HTA/IC/diabète et Règle 38 dans le Manuel des pharmaciens RAMQ). Pharmasoins n’adjudique jamais la payabilité RAMQ.",
+      "en": "Documentary pointer only: isolated AF is outside the 11 named Rule 32 chronic fields (verify concurrent HTN/HF/diabetes and Rule 38 directly in the official RAMQ Pharmacists Manual). Pharmasoins never adjudicates RAMQ billing."
+    }
+  },
+  "citations": [
+    {
+      "id": "ccs-chrs-af-2020",
+      "authority": "CCS / CHRS / Can J Cardiol",
+      "title": "The 2020 CCS/CHRS Comprehensive Guidelines for the Management of Atrial Fibrillation (Andrade et al., Can J Cardiol 2020; PMID 33191198)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33191198/",
+      "publishedDate": "2020-12-01"
+    },
+    {
+      "id": "race2-2010",
+      "authority": "NEJM / RACE II",
+      "title": "Lenient versus strict rate control in patients with atrial fibrillation (Van Gelder et al., N Engl J Med 2010; PMID 20231232)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20231232/",
+      "publishedDate": "2010-04-15"
+    },
+    {
+      "id": "east-afnet4-2020",
+      "authority": "NEJM / EAST-AFNET 4",
+      "title": "Early Rhythm-Control Therapy in Patients with Atrial Fibrillation (Kirchhof et al., N Engl J Med 2020; PMID 32865375)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32865375/",
+      "publishedDate": "2020-10-01"
+    },
+    {
+      "id": "thrombosis-canada-af",
+      "authority": "Thrombosis Canada",
+      "title": "Thrombosis Canada Clinical Guides — Atrial Fibrillation, Stroke Prevention, DOACs, and Bleeding",
+      "url": "https://thrombosiscanada.ca",
+      "publishedDate": "2025-01-01"
+    },
+    {
+      "id": "health-canada-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database (DPD) — Canadian Oral Anticoagulant & Rate-Control Monographs (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/dpd-bdpp",
+      "publishedDate": "2026-12-24"
+    },
+    {
+      "id": "nhlbi-af",
+      "authority": "NIH / NHLBI",
+      "title": "Atrial Fibrillation — Overview and Emergency Warning Signs (US-Gov-Public-Domain)",
+      "url": "https://www.nhlbi.nih.gov/health/atrial-fibrillation",
+      "publishedDate": "2026-12-24"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Les activités professionnelles des pharmaciens (Projet de loi 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "age_years",
+      "type": "number",
+      "unit": "years",
+      "label": { "fr": "Âge du patient (années)", "en": "Patient age (years)" }
+    },
+    {
+      "id": "biological_sex",
+      "type": "single-select",
+      "label": { "fr": "Sexe biologique (pour CHA2DS2-VASc et Cockcroft-Gault)", "en": "Biological sex (for CHA2DS2-VASc and Cockcroft-Gault)" },
+      "options": [
+        { "value": "female", "label": { "fr": "Féminin", "en": "Female" } },
+        { "value": "male", "label": { "fr": "Masculin", "en": "Male" } },
+        { "value": "other", "label": { "fr": "Autre / non précisé", "en": "Other / undisclosed" } }
+      ]
+    },
+    {
+      "id": "weight_kg",
+      "type": "number",
+      "unit": "kg",
+      "label": { "fr": "Poids corporel actuel (kg)", "en": "Current body weight (kg)" }
+    },
+    {
+      "id": "acute_stroke_or_instability",
+      "type": "boolean",
+      "label": {
+        "fr": "Déficit neurologique focal / signes d’AVC (FAST/VITE), TAS < 90 mmHg, syncope, douleur thoracique ou œdème pulmonaire aigu ?",
+        "en": "Acute focal neurologic deficit / FAST stroke signs, SBP < 90 mmHg, syncope, chest pain, or acute pulmonary edema?"
+      }
+    },
+    {
+      "id": "symptomatic_rvr_over_150",
+      "type": "boolean",
+      "label": {
+        "fr": "Réponse ventriculaire rapide soutenue > 150 bpm avec étourdissements, dyspnée ou malaise ?",
+        "en": "Sustained rapid ventricular response > 150 bpm with dizziness, dyspnea, or near-syncope?"
+      }
+    },
+    {
+      "id": "major_bleeding_active",
+      "type": "boolean",
+      "label": {
+        "fr": "Hémorragie majeure ou menaçant le pronostic vital (méléna, hématémèse, saignement intracrânien ou traumatisme crânien) ?",
+        "en": "Major or life-threatening bleeding (melena, hematemesis, intracranial bleed, or head trauma)?"
+      }
+    },
+    {
+      "id": "pregnant_or_lactating",
+      "type": "boolean",
+      "label": { "fr": "Grossesse ou allaitement en cours ?", "en": "Currently pregnant or breastfeeding?" },
+      "showWhen": { "sex": ["female", "other"] }
+    },
+    {
+      "id": "valvular_af_mechanical_or_ms",
+      "type": "boolean",
+      "label": {
+        "fr": "Valve cardiaque mécanique ou sténose mitrale modérée à sévère (FA valvulaire) ?",
+        "en": "Mechanical heart valve or moderate-to-severe mitral stenosis (valvular AF)?"
+      }
+    },
+    {
+      "id": "uncontrolled_rvr_resting",
+      "type": "boolean",
+      "label": {
+        "fr": "Réponse ventriculaire rapide non maîtrisée (FC soutenue > 110–130 bpm symptomatique sans choc) ?",
+        "en": "Uncontrolled rapid ventricular response (sustained symptomatic HR > 110–130 bpm without shock)?"
+      }
+    },
+    {
+      "id": "recent_labs_available",
+      "type": "boolean",
+      "label": {
+        "fr": "Bilans récents disponibles (ClCr Cockcroft-Gault / CrS, FSC/Hb et bilan hépatique dans les 6–12 derniers mois) ?",
+        "en": "Recent baseline labs available (Cockcroft-Gault CrCl / SCr, CBC/Hb, and LFTs within past 6–12 months)?"
+      }
+    },
+    {
+      "id": "crcl_ml_min",
+      "type": "number",
+      "unit": "mL/min",
+      "label": { "fr": "Clairance de la créatinine Cockcroft-Gault (mL/min)", "en": "Cockcroft-Gault creatinine clearance (mL/min)" }
+    },
+    {
+      "id": "serum_creatinine_umol_l",
+      "type": "number",
+      "unit": "umol/L",
+      "label": { "fr": "Créatinine sérique récente (µmol/L)", "en": "Recent serum creatinine (µmol/L)" }
+    },
+    {
+      "id": "resting_hr_bpm",
+      "type": "number",
+      "unit": "bpm",
+      "label": { "fr": "Fréquence cardiaque au repos (bpm)", "en": "Resting heart rate (bpm)" }
+    },
+    {
+      "id": "heart_failure_history",
+      "type": "boolean",
+      "label": { "fr": "CHADS-65 / CHA2DS2-VASc [C] — Insuffisance cardiaque ou dysfonction VG (FEVG <= 40 %) ?", "en": "CHADS-65 / CHA2DS2-VASc [C] — Heart failure or LV dysfunction (LVEF <= 40%)?" }
+    },
+    {
+      "id": "hypertension_history",
+      "type": "boolean",
+      "label": { "fr": "CHADS-65 / CHA2DS2-VASc [H] — Hypertension artérielle ?", "en": "CHADS-65 / CHA2DS2-VASc [H] — Hypertension?" }
+    },
+    {
+      "id": "diabetes_mellitus",
+      "type": "boolean",
+      "label": { "fr": "CHADS-65 / CHA2DS2-VASc [D] — Diabète sucré ?", "en": "CHADS-65 / CHA2DS2-VASc [D] — Diabetes mellitus?" }
+    },
+    {
+      "id": "prior_stroke_tia",
+      "type": "boolean",
+      "label": { "fr": "CHADS-65 / CHA2DS2-VASc [S2] & HAS-BLED [S] — Antécédent d’AVC ou d’AIT ?", "en": "CHADS-65 / CHA2DS2-VASc [S2] & HAS-BLED [S] — Prior stroke or TIA?" }
+    },
+    {
+      "id": "vascular_disease_history",
+      "type": "boolean",
+      "label": { "fr": "CHA2DS2-VASc [V] — Maladie vasculaire (IM, MAP, plaque aortique) ?", "en": "CHA2DS2-VASc [V] — Vascular disease (prior MI, PAD, aortic plaque)?" }
+    },
+    {
+      "id": "uncontrolled_htn_sbp_gt_160",
+      "type": "boolean",
+      "label": { "fr": "HAS-BLED [H] — HTA non maîtrisée (TAS > 160 mmHg) ?", "en": "HAS-BLED [H] — Uncontrolled hypertension (SBP > 160 mmHg)?" }
+    },
+    {
+      "id": "abnormal_renal_or_liver_hasbled",
+      "type": "boolean",
+      "label": { "fr": "HAS-BLED [A] — Dysfonction rénale sévère (CrS >= 200 µmol/L/dialyse) ou hépatique (cirrhose/transaminases > 3x LSN) ?", "en": "HAS-BLED [A] — Severe renal (SCr >= 200 µmol/L/dialysis) or liver (cirrhosis/LFT > 3x ULN) dysfunction?" }
+    },
+    {
+      "id": "bleeding_history_or_anemia",
+      "type": "boolean",
+      "label": { "fr": "HAS-BLED [B] — Antécédent d’hémorragie majeure, prédisposition hémorragique ou anémie ?", "en": "HAS-BLED [B] — History of major bleeding, bleeding predisposition, or anemia?" }
+    },
+    {
+      "id": "labile_inr_or_alcohol_excess",
+      "type": "boolean",
+      "label": { "fr": "HAS-BLED [L/D] — RNI labiles (TTR < 60 % sous warfarine) ou alcool >= 8 consommations/semaine ?", "en": "HAS-BLED [L/D] — Labile INRs (TTR < 60% on warfarin) or alcohol >= 8 drinks/week?" }
+    },
+    {
+      "id": "concomitant_unnecessary_asa_or_nsaid",
+      "type": "boolean",
+      "label": {
+        "fr": "HAS-BLED [D] — Prise concomitante d’AAS/antiplaquettaire sans indication coronarienne aiguë ou d’AINS ?",
+        "en": "HAS-BLED [D] — Concomitant ASA/antiplatelet without recent ACS/PCI indication or NSAID use?"
+      }
+    },
+    {
+      "id": "doac_or_rate_adjustment_needed",
+      "type": "boolean",
+      "label": {
+        "fr": "Ajustement requis (dose AOD discordante avec ClCr/âge/poids/CrS/P-gp ou contrôle de fréquence sous-optimal > 100–110 bpm) ?",
+        "en": "Therapy adjustment needed (DOAC dose discordant with CrCl/age/weight/SCr/P-gp or suboptimal rate control > 100–110 bpm)?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "af-stroke-or-instability-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Signes d’AVC (FAST/VITE) ou instabilité hémodynamique (TAS < 90, syncope, douleur thoracique, OAP) — appeler immédiatement le 911.",
+        "en": "Acute stroke signs (FAST) or hemodynamic instability (SBP < 90, syncope, chest pain, pulmonary edema) — call 911 immediately."
+      },
+      "when": { "questionId": "acute_stroke_or_instability", "equals": true },
+      "citationRef": "nhlbi-af"
+    },
+    {
+      "code": "af-symptomatic-rvr-over-150-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Réponse ventriculaire rapide > 150 bpm symptomatique — appeler immédiatement le 911 / urgence.",
+        "en": "Symptomatic rapid ventricular response > 150 bpm — call 911 / emergency immediately."
+      },
+      "when": { "questionId": "symptomatic_rvr_over_150", "equals": true },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "code": "af-major-bleeding-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Hémorragie majeure (méléna, hématémèse, saignement intracrânien) — appeler immédiatement le 911.",
+        "en": "Major/life-threatening bleeding (melena, hematemesis, intracranial bleed) — call 911 immediately."
+      },
+      "when": { "questionId": "major_bleeding_active", "equals": true },
+      "citationRef": "thrombosis-canada-af"
+    },
+    {
+      "code": "af-valvular-warfarin-only",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "FA valvulaire (valve mécanique ou sténose mitrale modérée-sévère) — AOD contre-indiqués, warfarine obligatoire sous coordination médicale.",
+        "en": "Valvular AF (mechanical valve or moderate-severe mitral stenosis) — DOACs contraindicated, warfarin mandatory with physician coordination."
+      },
+      "when": { "questionId": "valvular_af_mechanical_or_ms", "equals": true },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "code": "af-severe-renal-crcl-lt30",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "ClCr < 30 mL/min (dabigatran CI < 30 ; tous les AOD à éviter < 15) — révision médicale/néphrologique requise.",
+        "en": "CrCl < 30 mL/min (dabigatran CI < 30; all DOACs avoided < 15) — prompt physician/nephrology review required."
+      },
+      "when": { "questionId": "crcl_ml_min", "lte": 29 },
+      "citationRef": "health-canada-dpd"
+    },
+    {
+      "code": "af-uncontrolled-rvr",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Réponse ventriculaire rapide non maîtrisée — évaluation médicale le jour même (911 si instabilité ou FC > 150 symptomatique).",
+        "en": "Uncontrolled rapid ventricular response — same-day medical assessment (911 if unstable or symptomatic HR > 150)."
+      },
+      "when": { "questionId": "uncontrolled_rvr_resting", "equals": true },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "code": "af-pregnancy-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Grossesse ou allaitement — AOD contre-indiqués en grossesse ; suivi obstétrical/cardiologique spécialisé requis.",
+        "en": "Pregnancy or lactation — DOACs contraindicated in pregnancy; specialized obstetric/cardiology care required."
+      },
+      "when": { "questionId": "pregnant_or_lactating", "equals": true },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "af-pediatric-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Âge < 18 ans — exclu du protocole autonome adulte.",
+        "en": "Age < 18 years — excluded from adult autonomous protocol."
+      },
+      "when": { "questionId": "age_years", "lte": 17 },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "af-bradycardia-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "FC au repos < 50 bpm — ne pas majorer bêta-bloquant ni BCC non-DHP ; réévaluer tolérance et ECG.",
+        "en": "Resting HR < 50 bpm — do not escalate beta-blocker or non-DHP CCB; review symptoms and ECG."
+      },
+      "when": { "questionId": "resting_hr_bpm", "lte": 49 },
+      "citationRef": "race2-2010"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "ccs-chads65-cha2ds2-vasc",
+      "name": {
+        "fr": "Score CCS CHADS-65 / CHA2DS2-VASc (risque d’AVC en FA)",
+        "en": "CCS CHADS-65 / CHA2DS2-VASc Score (AF Stroke Risk)"
+      },
+      "description": {
+        "fr": "Évalue l’indication d’anticoagulation orale en FA non valvulaire : selon CCS CHADS-65, anticoaguler dès âge >= 65 ans ou >= 1 critère CHADS2 (jamais AAS seul).",
+        "en": "Assesses oral anticoagulation indication in non-valvular AF: under CCS CHADS-65, anticoagulate if age >= 65 y or >= 1 CHADS2 factor (never ASA alone)."
+      },
+      "citationRef": "ccs-chrs-af-2020",
+      "items": [
+        {
+          "id": "af-cv-chf",
+          "questionId": "heart_failure_history",
+          "label": { "fr": "C — Insuffisance cardiaque / dysfonction VG (+1)", "en": "C — Heart failure / LV dysfunction (+1)" },
+          "points": 1,
+          "when": { "questionId": "heart_failure_history", "equals": true }
+        },
+        {
+          "id": "af-cv-htn",
+          "questionId": "hypertension_history",
+          "label": { "fr": "H — Hypertension artérielle (+1)", "en": "H — Hypertension (+1)" },
+          "points": 1,
+          "when": { "questionId": "hypertension_history", "equals": true }
+        },
+        {
+          "id": "af-cv-age75",
+          "questionId": "age_years",
+          "label": { "fr": "A2 — Âge >= 75 ans (+2)", "en": "A2 — Age >= 75 years (+2)" },
+          "points": 2,
+          "when": { "questionId": "age_years", "gte": 75 }
+        },
+        {
+          "id": "af-cv-age65",
+          "questionId": "age_years",
+          "label": { "fr": "A — Âge 65–74 ans (+1 ; seuil CHADS-65 atteint)", "en": "A — Age 65–74 years (+1; CHADS-65 threshold met)" },
+          "points": 1,
+          "when": { "questionId": "age_years", "gte": 65, "lte": 74 }
+        },
+        {
+          "id": "af-cv-dm",
+          "questionId": "diabetes_mellitus",
+          "label": { "fr": "D — Diabète sucré (+1)", "en": "D — Diabetes mellitus (+1)" },
+          "points": 1,
+          "when": { "questionId": "diabetes_mellitus", "equals": true }
+        },
+        {
+          "id": "af-cv-stroke",
+          "questionId": "prior_stroke_tia",
+          "label": { "fr": "S2 — Antécédent d’AVC / AIT (+2)", "en": "S2 — Prior stroke / TIA (+2)" },
+          "points": 2,
+          "when": { "questionId": "prior_stroke_tia", "equals": true }
+        },
+        {
+          "id": "af-cv-vasc",
+          "questionId": "vascular_disease_history",
+          "label": { "fr": "V — Maladie vasculaire (+1)", "en": "V — Vascular disease (+1)" },
+          "points": 1,
+          "when": { "questionId": "vascular_disease_history", "equals": true }
+        },
+        {
+          "id": "af-cv-female",
+          "questionId": "biological_sex",
+          "label": { "fr": "Sc — Sexe féminin (+1, modificateur seulement)", "en": "Sc — Female sex (+1, modifier only)" },
+          "points": 1,
+          "when": { "questionId": "biological_sex", "equals": "female" }
+        }
+      ],
+      "bands": [
+        {
+          "id": "af-stroke-low",
+          "minScore": 0,
+          "maxScore": 0,
+          "label": { "fr": "Score 0 — Faible risque (CHADS-65 négatif)", "en": "Score 0 — Low risk (CHADS-65 negative)" },
+          "recommendation": {
+            "fr": "Anticoagulation non indiquée (ni AAS seul) ; réévaluer annuellement à l’approche de 65 ans ou d’une nouvelle comorbidité.",
+            "en": "No oral anticoagulation (and no ASA alone); reassess annually as age nears 65 or new comorbidities arise."
+          }
+        },
+        {
+          "id": "af-stroke-borderline",
+          "minScore": 1,
+          "maxScore": 1,
+          "label": { "fr": "Score 1 — Vérifier critère CHADS-65 (âge >= 65 ou C/H/D vs sexe seul)", "en": "Score 1 — Verify CHADS-65 trigger (age >= 65 or C/H/D vs sex alone)" },
+          "recommendation": {
+            "fr": "Si 1 point par âge >= 65 ou facteur CHADS2 (C/H/D), un AOD est recommandé par la SCC ; si sexe féminin seul ou maladie vasculaire isolée < 65 ans, pas d’AOD systématique (AAS si coronaropathie/MAP).",
+            "en": "If 1 point from age >= 65 or CHADS2 factor (C/H/D), CCS recommends DOAC; if female sex alone or isolated vascular disease < 65 y, no routine OAC (ASA only for underlying CAD/PAD)."
+          }
+        },
+        {
+          "id": "af-stroke-high",
+          "minScore": 2,
+          "maxScore": 9,
+          "label": { "fr": "Score >= 2 — Anticoagulation orale indiquée (CHADS-65 positif)", "en": "Score >= 2 — Oral anticoagulation indicated (CHADS-65 positive)" },
+          "recommendation": {
+            "fr": "Privilégier un AOD ajusté selon la ClCr Cockcroft-Gault (warfarine uniquement si valve mécanique ou sténose mitrale modérée-sévère). Jamais AAS seul.",
+            "en": "Prefer Cockcroft-Gault CrCl-adjusted DOAC (warfarin only for mechanical valve or moderate-severe mitral stenosis). Never ASA alone."
+          }
+        }
+      ]
+    },
+    {
+      "id": "has-bled-modifiable",
+      "name": {
+        "fr": "Liste HAS-BLED des risques hémorragiques modifiables",
+        "en": "HAS-BLED Modifiable Bleeding Risk Checklist"
+      },
+      "description": {
+        "fr": "Dépiste les facteurs hémorragiques modifiables (0 à 7 points) pour sécuriser l’anticoagulation sans la suspendre indûment.",
+        "en": "Screens modifiable bleeding risk factors (0 to 7 points) to improve anticoagulation safety without inappropriately withholding therapy."
+      },
+      "citationRef": "thrombosis-canada-af",
+      "items": [
+        {
+          "id": "af-hb-htn",
+          "questionId": "uncontrolled_htn_sbp_gt_160",
+          "label": { "fr": "H — HTA non maîtrisée > 160 mmHg (+1)", "en": "H — Uncontrolled HTN > 160 mmHg (+1)" },
+          "points": 1,
+          "when": { "questionId": "uncontrolled_htn_sbp_gt_160", "equals": true }
+        },
+        {
+          "id": "af-hb-renal-liver",
+          "questionId": "abnormal_renal_or_liver_hasbled",
+          "label": { "fr": "A — Dysfonction rénale/hépatique sévère (+1)", "en": "A — Severe renal/liver dysfunction (+1)" },
+          "points": 1,
+          "when": { "questionId": "abnormal_renal_or_liver_hasbled", "equals": true }
+        },
+        {
+          "id": "af-hb-stroke",
+          "questionId": "prior_stroke_tia",
+          "label": { "fr": "S — Antécédent d’AVC (+1)", "en": "S — Prior stroke (+1)" },
+          "points": 1,
+          "when": { "questionId": "prior_stroke_tia", "equals": true }
+        },
+        {
+          "id": "af-hb-bleed",
+          "questionId": "bleeding_history_or_anemia",
+          "label": { "fr": "B — Antécédent hémorragique ou anémie (+1)", "en": "B — Bleeding history or anemia (+1)" },
+          "points": 1,
+          "when": { "questionId": "bleeding_history_or_anemia", "equals": true }
+        },
+        {
+          "id": "af-hb-inr-alc",
+          "questionId": "labile_inr_or_alcohol_excess",
+          "label": { "fr": "L/D — RNI labile ou alcool >= 8/sem (+1)", "en": "L/D — Labile INR or alcohol >= 8/wk (+1)" },
+          "points": 1,
+          "when": { "questionId": "labile_inr_or_alcohol_excess", "equals": true }
+        },
+        {
+          "id": "af-hb-age",
+          "questionId": "age_years",
+          "label": { "fr": "E — Âge > 65 ans (+1)", "en": "E — Age > 65 years (+1)" },
+          "points": 1,
+          "when": { "questionId": "age_years", "gte": 66 }
+        },
+        {
+          "id": "af-hb-drugs",
+          "questionId": "concomitant_unnecessary_asa_or_nsaid",
+          "label": { "fr": "D — AAS/antiplaquettaire inutile ou AINS (+1)", "en": "D — Unnecessary ASA/antiplatelet or NSAID (+1)" },
+          "points": 1,
+          "when": { "questionId": "concomitant_unnecessary_asa_or_nsaid", "equals": true }
+        }
+      ],
+      "bands": [
+        {
+          "id": "af-hb-low",
+          "minScore": 0,
+          "maxScore": 2,
+          "label": { "fr": "Score 0–2 — Risque hémorragique faible à modéré", "en": "Score 0–2 — Low-to-moderate bleeding risk" },
+          "recommendation": {
+            "fr": "Poursuivre le suivi standard de la ClCr et déconseiller les AINS en vente libre.",
+            "en": "Continue routine CrCl monitoring and counsel against OTC NSAIDs."
+          }
+        },
+        {
+          "id": "af-hb-high",
+          "minScore": 3,
+          "maxScore": 7,
+          "label": { "fr": "Score >= 3 — Risque élevé : corriger les facteurs modifiables", "en": "Score >= 3 — High risk: correct modifiable factors" },
+          "recommendation": {
+            "fr": "Ne pas omettre l’anticoagulation sur le seul score : cesser AAS/AINS inutiles, maîtriser la PA, évaluer un IPP gastroprotecteur, réduire l’alcool et resserrer le suivi rénal.",
+            "en": "Do not withhold indicated OAC based on score alone: stop unnecessary ASA/NSAIDs, control BP, consider PPI gastroprotection, curb alcohol, and tighten renal follow-up."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "af-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": { "fr": "Urgence 911 — AVC, instabilité, RVR > 150 symptomatique ou hémorragie majeure", "en": "Immediate 911 — stroke, instability, symptomatic RVR > 150, or major bleed" },
+      "rationale": {
+        "fr": "Tout signe d’AVC (FAST/VITE), instabilité hémodynamique, tachycardie > 150 bpm symptomatique ou saignement majeur exige une prise en charge immédiate aux urgences.",
+        "en": "Acute stroke signs (FAST), hemodynamic instability, symptomatic tachycardia > 150 bpm, or major bleeding requires immediate emergency care."
+      },
+      "when": { "any": [{ "redFlagSeverity": "urgent-911" }] },
+      "citationRef": "nhlbi-af"
+    },
+    {
+      "id": "af-refer-same-day",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Référence médicale le jour même — FA valvulaire, ClCr < 30, RVR non maîtrisée, grossesse ou < 18 ans", "en": "Same-day medical referral — valvular AF, CrCl < 30, uncontrolled RVR, pregnancy, or age < 18" },
+      "rationale": {
+        "fr": "Valve mécanique/sténose mitrale (warfarine seule), ClCr < 30 mL/min, RVR non maîtrisée, grossesse ou âge < 18 ans excluent l’ajustement autonome d’AOD.",
+        "en": "Mechanical valve/mitral stenosis (warfarin only), CrCl < 30 mL/min, uncontrolled RVR, pregnancy, or age < 18 fall outside autonomous DOAC adjustment."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-same-day" }] },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "id": "af-test-then-treat-labs",
+      "priority": 30,
+      "outcome": "test-then-treat",
+      "label": { "fr": "Prescrire ClCr/CrS, FSC/Hb et bilan hépatique avant tout ajustement d’AOD", "en": "Order CrCl/SCr, CBC/Hb, and LFTs before adjusting DOAC therapy" },
+      "rationale": {
+        "fr": "La posologie sécuritaire des AOD repose obligatoirement sur la ClCr Cockcroft-Gault récente, l’hémoglobine et la fonction hépatique (ajouter TSH si déclencheur suspecté).",
+        "en": "Safe DOAC dosing requires up-to-date Cockcroft-Gault CrCl, hemoglobin, and liver panel (add TSH if reversible trigger suspected)."
+      },
+      "when": { "all": [{ "questionId": "recent_labs_available", "equals": false }] },
+      "citationRef": "thrombosis-canada-af"
+    },
+    {
+      "id": "af-adjust-doac-rate-deprescribe",
+      "priority": 45,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Ajuster l’AOD selon ClCr, optimiser le contrôle de fréquence et cesser AAS/AINS inutiles", "en": "Adjust DOAC by CrCl, optimize rate control, and deprescribe unnecessary ASA/NSAIDs" },
+      "rationale": {
+        "fr": "Aligner apixaban (critères 2/3), rivaroxaban (repas/ClCr 15–49), édoxaban (30 vs 60 mg) ou dabigatran (110 vs 150 mg BID), cibler FC < 100–110 bpm (jamais BCC non-DHP en ICFEr) et retirer AAS/AINS superflus.",
+        "en": "Align apixaban (2-of-3 criteria), rivaroxaban (with meal/CrCl 15–49), edoxaban (30 vs 60 mg), or dabigatran (110 vs 150 mg BID), target resting HR < 100–110 bpm (no non-DHP CCB in HFrEF), and stop unnecessary ASA/NSAIDs."
+      },
+      "when": {
+        "all": [
+          { "questionId": "recent_labs_available", "equals": true },
+          { "questionId": "crcl_ml_min", "gte": 30 }
+        ],
+        "any": [
+          { "questionId": "doac_or_rate_adjustment_needed", "equals": true },
+          { "questionId": "concomitant_unnecessary_asa_or_nsaid", "equals": true }
+        ]
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "id": "af-chads-positive-review",
+      "priority": 55,
+      "outcome": "refer-md-72h",
+      "label": { "fr": "CHADS-65 / CHA2DS2-VASc >= 2 — confirmer anticoagulation orale ou contrôle précoce du rythme", "en": "CHADS-65 / CHA2DS2-VASc >= 2 — confirm oral anticoagulation or early rhythm-control review" },
+      "rationale": {
+        "fr": "Si un patient éligible n’est pas encore anticoagulé (ou présente une FA récente < 1 an candidate à EAST-AFNET 4), coordonner rapidement avec le médecin/cardiologue.",
+        "en": "If an eligible patient is not yet anticoagulated (or has recent-onset AF < 1 y eligible for EAST-AFNET 4), coordinate promptly with the physician/cardiologist."
+      },
+      "when": {
+        "all": [
+          { "questionId": "recent_labs_available", "equals": true },
+          { "calculatorId": "ccs-chads65-cha2ds2-vasc", "gte": 2 }
+        ]
+      },
+      "citationRef": "east-afnet4-2020"
+    },
+    {
+      "id": "af-fallback-observe",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": { "fr": "Poursuivre le suivi périodique FA, l’observance et la prévention des saignements", "en": "Continue routine AF monitoring, adherence, and bleeding prevention" },
+      "rationale": {
+        "fr": "Traitement bien ajusté et FC maîtrisée : planifier le renouvellement de ClCr/FSC (annuel ou q6 mois si ClCr < 60 / >= 75 ans) et le dépistage des déclencheurs réversibles.",
+        "en": "Regimen aligned and rate controlled: schedule CrCl/CBC renewal (annual or q6mo if CrCl < 60 / age >= 75) and reinforce reversible trigger control."
+      },
+      "when": { "fallback": true },
+      "citationRef": "ccs-chrs-af-2020"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "af-apixaban",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Apixaban",
+      "route": "PO",
+      "regimen": {
+        "fr": "5 mg PO BID ; réduire à 2,5 mg PO BID si >= 2 critères parmi : âge >= 80 ans, poids <= 60 kg, CrS >= 133 µmol/L.",
+        "en": "5 mg PO BID; reduce to 2.5 mg PO BID if >= 2 of: age >= 80 y, weight <= 60 kg, SCr >= 133 µmol/L."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "maxDose": { "fr": "5 mg BID (10 mg/j)", "en": "5 mg BID (10 mg/day)" },
+      "cautions": {
+        "fr": "Éviter si ClCr < 15 mL/min ou inhibiteurs/inducteurs puissants combinés CYP3A4 + P-gp ; ne pas sous-doser sans >= 2 critères.",
+        "en": "Avoid if CrCl < 15 mL/min or dual strong CYP3A4 + P-gp inhibitors/inducers; do not underdose without >= 2 criteria."
+      },
+      "citationRef": "health-canada-dpd"
+    },
+    {
+      "id": "af-rivaroxaban",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Rivaroxaban",
+      "route": "PO",
+      "regimen": {
+        "fr": "20 mg PO DIE AVEC le souper (repas obligatoire) ; réduire à 15 mg PO DIE avec repas si ClCr 15–49 mL/min.",
+        "en": "20 mg PO daily WITH the evening meal (food required); reduce to 15 mg PO daily with food if CrCl 15–49 mL/min."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "maxDose": { "fr": "20 mg DIE", "en": "20 mg daily" },
+      "cautions": {
+        "fr": "Éviter si ClCr < 15 mL/min ou Child-Pugh B/C ; absorption réduite à jeun aux doses 15–20 mg.",
+        "en": "Avoid if CrCl < 15 mL/min or Child-Pugh B/C; fasting reduces bioavailability of 15–20 mg doses."
+      },
+      "citationRef": "health-canada-dpd"
+    },
+    {
+      "id": "af-edoxaban",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Edoxaban",
+      "route": "PO",
+      "regimen": {
+        "fr": "60 mg PO DIE ; réduire à 30 mg PO DIE si ClCr 30–50 mL/min, poids <= 60 kg ou inhibiteur P-gp concomitant (ex. dronédarone/cyclosporine).",
+        "en": "60 mg PO daily; reduce to 30 mg PO daily if CrCl 30–50 mL/min, weight <= 60 kg, or concomitant P-gp inhibitor (e.g., dronedarone/cyclosporine)."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "maxDose": { "fr": "60 mg DIE", "en": "60 mg daily" },
+      "cautions": {
+        "fr": "Prudence si ClCr > 95 mL/min (efficacité moindre vs warfarine en FA) ; éviter si ClCr < 15 mL/min.",
+        "en": "Caution if CrCl > 95 mL/min (reduced efficacy vs warfarin in NVAF); avoid if CrCl < 15 mL/min."
+      },
+      "citationRef": "health-canada-dpd"
+    },
+    {
+      "id": "af-dabigatran",
+      "line": "second-line",
+      "population": "adult",
+      "medicationInn": "Dabigatran etexilate",
+      "route": "PO",
+      "regimen": {
+        "fr": "150 mg PO BID ; réduire à 110 mg PO BID si âge >= 80 ans, risque hémorragique élevé ou vérapamil concomitant.",
+        "en": "150 mg PO BID; reduce to 110 mg PO BID if age >= 80 y, elevated bleeding risk, or concomitant verapamil."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "maxDose": { "fr": "150 mg BID (300 mg/j)", "en": "150 mg BID (300 mg/day)" },
+      "cautions": {
+        "fr": "CI ABSOLUE si ClCr < 30 mL/min ou dronédarone ; conserver dans flacon/plaquette d’origine (ne jamais ouvrir les capsules).",
+        "en": "ABSOLUTE CI if CrCl < 30 mL/min or dronedarone; keep in original moisture-proof container (never open capsules)."
+      },
+      "citationRef": "health-canada-dpd"
+    },
+    {
+      "id": "af-rate-beta-blocker",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Bisoprolol (or Metoprolol tartrate)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Bisoprolol 2,5–10 mg PO DIE ou métoprolol tartrate 25–100 mg PO BID ; cibler FC au repos < 100–110 bpm (< 80–100 si symptomatique/ICFEr).",
+        "en": "Bisoprolol 2.5–10 mg PO daily or metoprolol tartrate 25–100 mg PO BID; target resting HR < 100–110 bpm (< 80–100 if symptomatic/HFrEF)."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "Agent de choix en ICFEr ; surveiller FC (< 50 bpm), PA et asthme sévère. Ne jamais cesser brusquement.",
+        "en": "Preferred in HFrEF; monitor HR (< 50 bpm), BP, and severe asthma. Never abruptly discontinue."
+      },
+      "citationRef": "race2-2010"
+    },
+    {
+      "id": "af-rate-diltiazem",
+      "line": "second-line",
+      "population": "adult",
+      "medicationInn": "Diltiazem CD",
+      "route": "PO",
+      "regimen": {
+        "fr": "120 à 360 mg PO DIE pour contrôle de fréquence UNIQUEMENT si FEVG préservée (cible FC < 100–110 bpm).",
+        "en": "120 to 360 mg PO daily for rate control ONLY when LVEF is preserved (target HR < 100–110 bpm)."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "CONTRE-INDIQUÉ en ICFEr (FEVG <= 40 %) ; inhibiteur modéré CYP3A4/P-gp (vérifier apixaban/rivaroxaban/statines).",
+        "en": "CONTRAINDICATED in HFrEF (LVEF <= 40%); moderate CYP3A4/P-gp inhibitor (screen apixaban/rivaroxaban/statins)."
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "id": "af-stop-unnecessary-asa-nsaid",
+      "line": "supportive",
+      "population": "all",
+      "medicationInn": "Deprescribe unnecessary ASA / NSAIDs (+ PPI if high GI risk)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Cesser l’AAS concomitant sans SCA/ICP récent (< 12 mois) et tout AINS systémique ; ajouter un IPP si antécédent d’ulcère ou risque GI élevé.",
+        "en": "Stop concomitant ASA absent recent ACS/PCI (< 12 mo) and systemic NSAIDs; add PPI gastroprotection if prior ulcer or high GI bleed risk."
+      },
+      "duration": { "fr": "Révision continue", "en": "Ongoing safety review" },
+      "cautions": {
+        "fr": "Confirmer avec le cardiologue avant d’arrêter un antiplaquettaire prescrit après pose récente d’endoprothèse.",
+        "en": "Confirm with cardiology before stopping antiplatelets prescribed after recent coronary stenting."
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "af-reversible-triggers",
+      "label": {
+        "fr": "Maîtriser les déclencheurs réversibles : réduire l’alcool, dépister apnée du sommeil et hyperthyroïdie (TSH), contrôler la PA et éviter décongestionnants oraux/stimulants.",
+        "en": "Address reversible triggers: limit alcohol, screen sleep apnea and hyperthyroidism (TSH), control BP, and avoid oral decongestants/stimulants."
+      },
+      "citationRef": "nhlbi-af"
+    },
+    {
+      "id": "af-bleed-stroke-adherence",
+      "label": {
+        "fr": "Enseigner les signes d’AVC (FAST/VITE -> 911), les signes d’hémorragie majeure (911), la règle des doses oubliées et de ne jamais interrompre l’AOD sans avis professionnel.",
+        "en": "Counsel FAST stroke signs (911), major bleeding red flags (911), missed-dose rules, and never stopping OAC without professional advice."
+      },
+      "citationRef": "thrombosis-canada-af"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "af-followup-2-4wk",
+      "timeframe": { "fr": "2 à 4 semaines après ajustement d’AOD ou de contrôle de fréquence", "en": "2 to 4 weeks after DOAC or rate-control adjustment" },
+      "criteria": {
+        "fr": "FC et PA au repos, tolérance (dyspnée, étourdissements, ecchymoses/saignements), observance, prise avec souper (rivaroxaban) et arrêt effectif d’AAS/AINS inutiles.",
+        "en": "Resting HR and BP, tolerability (dyspnea, dizziness, bruising/bleeding), adherence, evening-meal timing (rivaroxaban), and cessation of unnecessary ASA/NSAIDs."
+      },
+      "actionIfNotImproved": {
+        "fr": "Réajuster le contrôle de fréquence si FC > 110 bpm ou référer le médecin si symptômes persistants, bradycardie < 50 bpm ou saignement.",
+        "en": "Re-titrate rate control if HR > 110 bpm or refer to physician for persistent symptoms, HR < 50 bpm, or bleeding."
+      },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "id": "af-followup-6-12mo",
+      "timeframe": { "fr": "Annuel (ou aux 6 mois si ClCr < 60 mL/min ou âge >= 75 ans)", "en": "Annual (or every 6 months if CrCl < 60 mL/min or age >= 75 years)" },
+      "criteria": {
+        "fr": "Créatinine sérique et ClCr Cockcroft-Gault, FSC/hémoglobine, poids, observance, dépistage hémorragique et revue des interactions CYP3A4/P-gp.",
+        "en": "Serum creatinine and Cockcroft-Gault CrCl, CBC/hemoglobin, weight, adherence, bleeding screen, and CYP3A4/P-gp interaction review."
+      },
+      "actionIfNotImproved": {
+        "fr": "Réadapter la dose d’AOD selon la nouvelle ClCr/âge/poids ou référer en urgence si ClCr < 30 mL/min ou chute d’hémoglobine.",
+        "en": "Readjust DOAC dose to updated CrCl/age/weight or refer promptly if CrCl < 30 mL/min or hemoglobin drops."
+      },
+      "citationRef": "thrombosis-canada-af"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "check-af-red-flags",
+      "label": { "fr": "Écarter AVC/instabilité/RVR > 150/hémorragie (911), FA valvulaire, ClCr < 30, grossesse et âge < 18 ans.", "en": "Rule out stroke/instability/RVR > 150/major bleed (911), valvular AF, CrCl < 30, pregnancy, and age < 18." },
+      "citationRef": "ccs-chrs-af-2020"
+    },
+    {
+      "id": "check-af-scores-crcl",
+      "label": { "fr": "Calculer CHADS-65/CHA2DS2-VASc, HAS-BLED et ClCr Cockcroft-Gault (non DFGe seul) avant de valider la dose d’AOD.", "en": "Calculate CHADS-65/CHA2DS2-VASc, HAS-BLED, and Cockcroft-Gault CrCl (not eGFR alone) before validating DOAC dosing." },
+      "citationRef": "thrombosis-canada-af"
+    },
+    {
+      "id": "check-af-deprescribe-notify",
+      "label": { "fr": "Vérifier l’arrêt des AAS/AINS inutiles, planifier le suivi à 2–4 sem et transmettre l’avis écrit au prescripteur.", "en": "Verify cessation of unnecessary ASA/NSAIDs, schedule 2–4 wk follow-up, and send written prescriber notice." },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "record-af-chart",
+      "label": { "fr": "Consigner CHADS-65/CHA2DS2-VASc, HAS-BLED, ClCr Cockcroft-Gault, FC/PA, posologie AOD et suivi au dossier local chiffré.", "en": "Record CHADS-65/CHA2DS2-VASc, HAS-BLED, Cockcroft-Gault CrCl, HR/BP, DOAC regimen, and follow-up in local encrypted chart." }
+    },
+    {
+      "id": "send-af-physician-notice",
+      "label": { "fr": "Transmettre l’avis écrit d’ajustement FA / demande de bilans (ClCr, FSC, bilan hépatique) au médecin ou à l’IPS traitant.", "en": "Transmit written AF adjustment notice / lab requisition copy (CrCl, CBC, LFTs) to treating physician or NP." }
+    }
+  ]
+}

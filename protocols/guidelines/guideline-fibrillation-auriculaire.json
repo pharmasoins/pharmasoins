@@ -15,6 +15,7 @@
     "geriatrie"
   ],
   "relatedProtocolIds": [
+    "chronic-fibrillation-auriculaire",
     "chronic-anticoagulotherapie",
     "chronic-insuffisance-cardiaque",
     "chronic-hypertension-arterielle",

@@ -3081,7 +3081,8 @@
         "en": "Avoid in the second and third trimesters; do not use while breastfeeding."
       },
       "relatedProtocolIds": [
-        "chronic-diabete-type-2"
+        "chronic-diabete-type-2",
+        "chronic-maladie-renale-chronique"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
@@ -3973,7 +3974,8 @@
         "en": "Avoid in pregnancy and breastfeeding; consult a specialist."
       },
       "relatedProtocolIds": [
-        "chronic-anticoagulotherapie"
+        "chronic-anticoagulotherapie",
+        "chronic-fibrillation-auriculaire"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-anticoagulotherapie-initiale",
@@ -4072,7 +4074,8 @@
         "en": "Contraindicated in pregnancy and breastfeeding."
       },
       "relatedProtocolIds": [
-        "chronic-anticoagulotherapie"
+        "chronic-anticoagulotherapie",
+        "chronic-fibrillation-auriculaire"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-anticoagulotherapie-initiale",
@@ -5067,7 +5070,9 @@
         "fr": "Utiliser seulement si nécessaire pendant la grossesse; passage dans le lait, surveiller.",
         "en": "Use only if needed in pregnancy; passes into milk, monitor."
       },
-      "relatedProtocolIds": [],
+      "relatedProtocolIds": [
+        "chronic-goutte"
+      ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
         "prise-en-charge-chronique-suivi",
@@ -5153,7 +5158,9 @@
         "fr": "Données limitées; utiliser seulement si le bénéfice dépasse le risque, allaitement à éviter.",
         "en": "Limited data; use only if benefit outweighs risk, avoid breastfeeding."
       },
-      "relatedProtocolIds": [],
+      "relatedProtocolIds": [
+        "chronic-goutte"
+      ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
         "prise-en-charge-chronique-suivi",

@@ -2711,6 +2711,7 @@ export function compileAll({
   outDir = DEFAULT_OUT_DIR,
   compileCatalog = false,
   dpdRecords = null,
+  onlyDpd = false,
   onlyIds = null,
   compileDecisionTrees = false,
   onlyDecisionTrees = false,
@@ -2757,7 +2758,10 @@ export function compileAll({
   const onlySet = Array.isArray(onlyIds) && onlyIds.length > 0 ? new Set(onlyIds) : null;
   const assets = [];
 
-  const exclusiveOnly = Boolean(onlyDecisionTrees || onlyGuidelines || onlyBilling || onlyActivities || onlyEvidence || onlyDrugRefs || onlyDrugInteractions || onlyLactationPregnancy || onlyPediatricDosing || onlyRenalHepaticDosing || onlyCounterMatrices || onlyTravelDests || onlyPiqVaccines || onlyPracticeNotes || onlyLabIntervals || onlyLabRequisitions || onlySafetyAlerts);
+  const exclusiveOnly = Boolean(onlyDpd || onlyDecisionTrees || onlyGuidelines || onlyBilling || onlyActivities || onlyEvidence || onlyDrugRefs || onlyDrugInteractions || onlyLactationPregnancy || onlyPediatricDosing || onlyRenalHepaticDosing || onlyCounterMatrices || onlyTravelDests || onlyPiqVaccines || onlyPracticeNotes || onlyLabIntervals || onlyLabRequisitions || onlySafetyAlerts);
+  if (onlyDpd && (!Array.isArray(dpdRecords) || dpdRecords.length === 0)) {
+    throw new Error('--only-dpd requires --dpd-json <path> with at least one DPD record');
+  }
 
   if (!exclusiveOnly && fs.existsSync(condDir)) {
     const files = fs.readdirSync(condDir)
@@ -3256,7 +3260,7 @@ export function compileAll({
     });
   }
 
-  if (!exclusiveOnly && Array.isArray(dpdRecords) && dpdRecords.length > 0 && (!onlySet || onlySet.has('pharmasoins-dpd-products'))) {
+  if ((!exclusiveOnly || onlyDpd) && Array.isArray(dpdRecords) && dpdRecords.length > 0 && (!onlySet || onlySet.has('pharmasoins-dpd-products'))) {
     const triples = compileDpdProductsToTriples(dpdRecords);
     const kaName = 'pharmasoins-dpd-products';
     const ntPath = path.join(outDir, `${kaName}.nt`);
@@ -3320,13 +3324,54 @@ export function pushCompiledAssetsOverSsh(assets, { host, graphId, forceUpdate =
       runRemoteBash(host, `dkg context-graph create-sub-graph '${safeGraphId}' '${sg}' >/dev/null 2>&1 || true`);
     }
 
-    const hashQuerySparql = `SELECT ?id ?hash WHERE { VALUES ?hashPred { <${PS}protocolSha256> <${PS}decisionTreeSha256> <${PS}guidelineSha256> <${PS}billingSha256> <${PS}activitiesSha256> <${PS}evidenceSha256> <${PS}drugRefSha256> <${PS}drugInteractionSha256> <${PS}lactationPregnancySha256> <${PS}pediatricDosingSha256> <${PS}renalHepaticSha256> <${PS}counterMatrixSha256> <${PS}travelDestSha256> <${PS}piqVaccineSha256> <${PS}practiceNotesSha256> <${PS}labIntervalSha256> <${PS}labRequisitionSha256> <${PS}safetyAlertSha256> } ?s ?hashPred ?hash . OPTIONAL { ?s <http://purl.org/dc/terms/identifier> ?id } }`;
-    const existingOutput = assets.some((a) => !a.subGraphName)
+    const hashQuerySparql = `SELECT ?id ?hash WHERE { VALUES ?hashPred { <${PS}protocolSha256> <${PS}decisionTreeSha256> <${PS}guidelineSha256> <${PS}billingScheduleSha256> <${PS}billingSha256> <${PS}activitiesSha256> <${PS}evidenceSha256> <${PS}drugRefSha256> <${PS}drugInteractionSha256> <${PS}lactationPregnancySha256> <${PS}pediatricDosingSha256> <${PS}renalHepaticSha256> <${PS}counterMatrixSha256> <${PS}travelDestSha256> <${PS}piqVaccineSha256> <${PS}practiceNotesSha256> <${PS}labIntervalSha256> <${PS}labRequisitionSha256> <${PS}safetyAlertSha256> } ?s ?hashPred ?hash . OPTIONAL { ?s <http://purl.org/dc/terms/identifier> ?id } }`;
+    const buildRemoteHashScript = (subGraphName = null) => `
+node - <<'EOF' 2>/dev/null || true
+const fs = require("node:fs");
+let tok = "";
+for (const envPath of ["/root/pharmasoins-cg/.env", "/root/aipharmagent-cg/.env"]) {
+  if (tok || !fs.existsSync(envPath)) continue;
+  for (const line of fs.readFileSync(envPath, "utf8").split(/\\r?\\n/)) {
+    const m = /^DKG_API_TOKEN=(.+)$/.exec(line.trim());
+    if (m) { tok = m[1].replace(/^["']|["']$/g, ""); break; }
+  }
+}
+if (!tok && fs.existsSync("/root/.dkg/auth.token")) tok = fs.readFileSync("/root/.dkg/auth.token", "utf8").trim();
+(async () => {
+  if (!tok) return;
+  const body = {
+    sparql: ${JSON.stringify(hashQuerySparql)},
+    contextGraphId: ${JSON.stringify(safeGraphId)},
+    view: "shared-working-memory",
+    ${subGraphName ? `subGraphName: ${JSON.stringify(subGraphName)},` : ''}
+  };
+  const res = await fetch("http://127.0.0.1:9200/api/query", {
+    method: "POST",
+    headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) return;
+  const data = await res.json();
+  const rows = data?.result?.bindings ?? data?.results?.bindings ?? [];
+  for (const r of rows) {
+    const clean = (v) => String(v?.value ?? v ?? "").replace(/^"|"$/g, "");
+    const id = clean(r.id);
+    const hash = clean(r.hash);
+    if (id && hash) console.log(id + " " + hash);
+  }
+})().catch(() => {});
+EOF
+`;
+
+    let existingOutput = assets.some((a) => !a.subGraphName)
       ? runRemoteBash(
           host,
           `dkg query '${safeGraphId}' --include-shared-memory -q '${hashQuerySparql}' 2>/dev/null || true`,
         )
       : '';
+    if (assets.some((a) => !a.subGraphName) && !existingOutput.trim()) {
+      existingOutput = runRemoteBash(host, buildRemoteHashScript(null));
+    }
 
     const parseHashLines = (raw) => {
       const map = new Map();
@@ -3343,40 +3388,7 @@ export function pushCompiledAssetsOverSsh(assets, { host, graphId, forceUpdate =
 
     const existingSubGraphHashes = new Map();
     for (const sg of distinctSubGraphs) {
-      const sgScript = `
-node - <<'EOF' 2>/dev/null || true
-const fs = require("node:fs");
-let tok = "";
-for (const line of (fs.existsSync("/root/aipharmagent-cg/.env") ? fs.readFileSync("/root/aipharmagent-cg/.env", "utf8").split(/\\r?\\n/) : [])) {
-  const m = /^DKG_API_TOKEN=(.+)$/.exec(line.trim());
-  if (m) tok = m[1].replace(/^["']|["']$/g, "");
-}
-if (!tok && fs.existsSync("/root/.dkg/auth.token")) tok = fs.readFileSync("/root/.dkg/auth.token", "utf8").trim();
-(async () => {
-  if (!tok) return;
-  const res = await fetch("http://127.0.0.1:9200/api/query", {
-    method: "POST",
-    headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
-    body: JSON.stringify({
-      sparql: ${JSON.stringify(hashQuerySparql)},
-      contextGraphId: ${JSON.stringify(safeGraphId)},
-      view: "shared-working-memory",
-      subGraphName: ${JSON.stringify(sg)}
-    })
-  });
-  if (!res.ok) return;
-  const data = await res.json();
-  const rows = data?.result?.bindings ?? data?.results?.bindings ?? [];
-  for (const r of rows) {
-    const clean = (v) => String(v?.value ?? v ?? "").replace(/^"|"$/g, "");
-    const id = clean(r.id);
-    const hash = clean(r.hash);
-    if (id && hash) console.log(id + " " + hash);
-  }
-})().catch(() => {});
-EOF
-`;
-      const sgOutput = runRemoteBash(host, sgScript);
+      const sgOutput = runRemoteBash(host, buildRemoteHashScript(sg));
       existingSubGraphHashes.set(sg, parseHashLines(sgOutput));
     }
 
@@ -3426,6 +3438,7 @@ function parseCliArgs(argv) {
   const opts = {
     compileCatalog: false,
     dpdJsonPath: null,
+    onlyDpd: false,
     pushSsh: null,
     graphId: null,
     forceUpdate: false,
@@ -3503,6 +3516,7 @@ function parseCliArgs(argv) {
     else if (arg === '--compile-safety-alerts') opts.compileSafetyAlerts = true;
     else if (arg === '--only-safety-alerts') opts.onlySafetyAlerts = true;
     else if (arg === '--dpd-json' && argv[i + 1]) opts.dpdJsonPath = argv[++i];
+    else if (arg === '--only-dpd') opts.onlyDpd = true;
     else if (arg === '--push-ssh' && argv[i + 1]) opts.pushSsh = argv[++i];
     else if (arg === '--graph' && argv[i + 1]) opts.graphId = argv[++i];
     else if (arg === '--force-update') opts.forceUpdate = true;
@@ -3517,6 +3531,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const compiled = compileAll({
     compileCatalog: opts.compileCatalog,
     dpdRecords,
+    onlyDpd: opts.onlyDpd,
     onlyIds: opts.onlyIds,
     compileDecisionTrees: opts.compileDecisionTrees,
     onlyDecisionTrees: opts.onlyDecisionTrees,

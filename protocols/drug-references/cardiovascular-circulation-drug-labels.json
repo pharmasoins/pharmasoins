@@ -2172,7 +2172,8 @@
       "sourceQuote": "CONTRAINDICATIONS Kerendia is contraindicated in patients: Who are hypersensitive to any component of this product [see Adverse Reactions (6.2) ] .",
       "relatedProtocolIds": [
         "chronic-diabete-type-2",
-        "chronic-insuffisance-cardiaque"
+        "chronic-insuffisance-cardiaque",
+        "chronic-maladie-renale-chronique"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
@@ -2250,7 +2251,8 @@
       "sourceQuote": "CONTRAINDICATIONS FARXIGA is contraindicated in patients with a history of a serious hypersensitivity reaction to dapagliflozin or any of the excipients in FARXIGA.",
       "relatedProtocolIds": [
         "chronic-insuffisance-cardiaque",
-        "chronic-diabete-type-2"
+        "chronic-diabete-type-2",
+        "chronic-maladie-renale-chronique"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",

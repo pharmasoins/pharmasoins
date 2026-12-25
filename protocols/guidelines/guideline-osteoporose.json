@@ -15,6 +15,7 @@
     "maladies-chroniques"
   ],
   "relatedProtocolIds": [
+    "chronic-osteoporose",
     "chronic-hypothyroidie"
   ],
   "framework": "chronic-guideline",

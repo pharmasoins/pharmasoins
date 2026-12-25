@@ -1,0 +1,743 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-goutte",
+  "title": {
+    "fr": "Goutte — Prise en charge des crises aiguës et titration hypouricémiante (THU)",
+    "en": "Gout — Acute Flare Management & Urate-Lowering Therapy (ULT) Titration"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": ["rhumatologie", "nephrologie", "maladies-chroniques"],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-24",
+  "summary": {
+    "fr": "Démarche structurée selon ACR 2020 et Santé Canada : écarter arthrite septique, SCAR/DRESS/SJS sous allopurinol, hémorragie GI/IRA sous AINS et toxicité colchicine (911) ; traiter la crise précocement (colchicine faible dose 1,2 + 0,6 mg, AINS ou prednisone 30–35 mg x 5 j) SANS JAMAIS arrêter un THU en cours ; titrer l’allopurinol q2–4 sem vers urate < 360 µmol/L (< 300 si tophus) avec prophylaxie 3–6 mois.",
+    "en": "Structured pathway per ACR 2020 and Health Canada: rule out septic arthritis, allopurinol SCARs/DRESS/SJS, NSAID GI bleed/AKI, and colchicine toxicity (911); treat flares early (low-dose colchicine 1.2 + 0.6 mg, NSAID, or prednisone 30–35 mg x 5 d) while NEVER stopping established ULT; titrate allopurinol q2–4wk to urate < 360 µmol/L (< 300 if tophi) with 3–6 mo prophylaxis."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Composer immédiatement le 911 en cas de suspicion d’arthrite septique (monoarthrite chaude/enflée + fièvre > 38,5 °C, frissons ou toxicité systémique -> arthrocentèse urgente), éruption cutanée sévère SCAR/DRESS/SJS sous allopurinol (STOP immédiat !), hémorragie digestive/IRA sévère sous AINS ou toxicité colchicine (diarrhée profuse, faiblesse neuromusculaire, cytopénies).",
+      "en": "Call 911 immediately for suspected septic arthritis (hot swollen monoarticular joint + fever > 38.5 °C, rigors, or systemic toxicity -> emergent arthrocentesis), severe SCARs/DRESS/SJS rash on allopurinol (STOP immediately!), severe NSAID GI bleed/AKI, or colchicine toxicity (profuse diarrhea, neuromuscular weakness, cytopenias)."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe d’urgence aiguë ou de fièvre élevée, orienter vers Info-Santé 811 pour un triage infirmier hors des heures d’ouverture.",
+      "en": "When acute emergency signs and high fever are absent, direct patients to Info-Santé 811 for after-hours nurse triage."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol grounded in ACR 2020 Gout Guideline (PMID 32391934), CARES (PMID 29527974), FAST (PMID 33181081), CDC Arthritis public-domain overview, Health Canada DPD monographs, and OPQ Bill 67 guide. Zero RAMQ billing adjudication claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-24"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de l’article 17 de la Loi sur la pharmacie, du PL 67 (décrets 1340-2026 et 1341-2026, en vigueur le 2026-12-09) et des normes OPQ, le pharmacien peut ajuster/titrer le traitement hypouricémiant d’une goutte diagnostiquée, gérer une poussée aiguë selon l’admissibilité clinique et prescrire les bilans urate/DFGe/FSC/ALT requis.",
+      "en": "Under Québec Pharmacy Act s. 17, Bill 67 (Decrees 1340-2026 & 1341-2026, effective 2026-12-09), and OPQ standards, pharmacists may titrate urate-lowering therapy for diagnosed gout, manage eligible acute flares, and order required urate/eGFR/CBC/LFT labs."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-gout-diagnosis",
+        "label": {
+          "fr": "Diagnostic de goutte préalablement établi par un médecin/IPS (sans doute d’arthrite septique) et revue du profil médicamenteux DSQ.",
+          "en": "Prior gout diagnosis established by physician/NP (septic arthritis ruled out) and complete DSQ medication review."
+        },
+        "citationRef": "acr-gout-2020"
+      },
+      {
+        "id": "baseline-gout-labs",
+        "label": {
+          "fr": "Acide urique sérique (µmol/L), DFGe/CrS, FSC et bilan hépatique récents disponibles avant titration du THU (et HLA-B*5801 si ascendance à risque).",
+          "en": "Recent serum urate (µmol/L), eGFR/SCr, CBC, and LFTs available before ULT titration (plus HLA-B*5801 if at-risk ancestry)."
+        },
+        "citationRef": "acr-gout-2020"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "septic-or-undiagnosed-monoarthritis",
+        "label": {
+          "fr": "Suspicion d’arthrite septique ou monoarthrite aiguë inexpliquée sans diagnostic antérieur de goutte — évaluation médicale urgente requise.",
+          "en": "Suspected septic arthritis or unexplained acute monoarthritis without prior gout diagnosis — urgent medical evaluation required."
+        },
+        "citationRef": "cdc-arthritis"
+      },
+      {
+        "id": "severe-ckd-or-hla-risk-or-aza",
+        "label": {
+          "fr": "DFGe < 30 mL/min/1,73 m² sans co-gestion spécialisée, antécédent d’hypersensibilité à l’allopurinol / dépistage HLA-B*5801 requis non fait, ou prise d’azathioprine/6-MP (CI absolue).",
+          "en": "eGFR < 30 mL/min/1.73 m² without specialist co-management, prior allopurinol hypersensitivity / unscreened high-risk ancestry for HLA-B*5801, or concomitant azathioprine/6-MP (absolute CI)."
+        },
+        "citationRef": "hc-dpd-gout"
+      },
+      {
+        "id": "pregnancy-lactation-peds-excl",
+        "label": {
+          "fr": "Grossesse, allaitement ou âge < 18 ans — prise en charge médicale/rhumatologique spécialisée obligatoire.",
+          "en": "Pregnancy, lactation, or age < 18 years — specialized medical/rheumatology management required."
+        },
+        "citationRef": "opq-pl67"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner urate sérique (µmol/L), cible (< 360 vs < 300 si tophus), DFGe, présence de tophus/lithiases, prophylaxie 3–6 mois, dépistage d’éruption/CYP3A4/azathioprine et suivi.",
+        "en": "Document serum urate (µmol/L), target (< 360 vs < 300 if tophi), eGFR, tophi/stones, 3–6 mo flare prophylaxis, rash/CYP3A4/azathioprine screening, and follow-up."
+      },
+      {
+        "fr": "Transmettre obligatoirement un avis écrit au médecin traitant pour chaque traitement de crise, amorce/titration d’allopurinol, bilan prescrit ou demande HLA-B*5801.",
+        "en": "Send mandatory written notice to the treating physician for every acute flare treatment, allopurinol start/titration, ordered lab, or HLA-B*5801 request."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pointeur documentaire uniquement : la goutte isolée ne figure pas parmi les 11 champs nommés de la Règle 32 (vérifier les conditions applicables sous Règle 38 / Règle 32 directement dans le Manuel des pharmaciens RAMQ). Pharmasoins n’adjudique jamais la payabilité RAMQ.",
+      "en": "Documentary pointer only: isolated gout is outside the 11 named Rule 32 chronic fields (verify active Rule 38 / Rule 32 eligibility directly in the official RAMQ Pharmacists Manual). Pharmasoins never adjudicates RAMQ billing."
+    }
+  },
+  "citations": [
+    {
+      "id": "acr-gout-2020",
+      "authority": "ACR / Arthritis Care & Research",
+      "title": "2020 American College of Rheumatology Guideline for the Management of Gout (FitzGerald et al., Arthritis Care Res 2020; PMID 32391934)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32391934/",
+      "publishedDate": "2020-05-11"
+    },
+    {
+      "id": "pmid-cares",
+      "authority": "NEJM / CARES",
+      "title": "Cardiovascular Safety of Febuxostat or Allopurinol in Patients with Gout (White et al., N Engl J Med 2018; PMID 29527974)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29527974/",
+      "publishedDate": "2018-03-12"
+    },
+    {
+      "id": "pmid-fast",
+      "authority": "The Lancet / FAST",
+      "title": "Long-term cardiovascular safety of febuxostat compared with allopurinol in patients with gout (Mackenzie et al., Lancet 2020; PMID 33181081)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33181081/",
+      "publishedDate": "2020-11-09"
+    },
+    {
+      "id": "cdc-arthritis",
+      "authority": "CDC",
+      "title": "Gout & Arthritis Public Health Overview (US-Gov-Public-Domain)",
+      "url": "https://www.cdc.gov/arthritis/",
+      "publishedDate": "2026-12-24"
+    },
+    {
+      "id": "hc-dpd-gout",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database (DPD) — Canadian Monographs for Colchicine, Allopurinol, Febuxostat & Prednisone (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/dpd-bdpp",
+      "publishedDate": "2026-12-24"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Les activités professionnelles des pharmaciens (Projet de loi 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "age_years",
+      "type": "number",
+      "unit": "years",
+      "label": { "fr": "Âge du patient (années)", "en": "Patient age (years)" }
+    },
+    {
+      "id": "suspected_septic_arthritis",
+      "type": "boolean",
+      "label": {
+        "fr": "Monoarthrite chaude/enflée avec fièvre > 38,5 °C, frissons, toxicité systémique, plaie cutanée ou prothèse articulaire ?",
+        "en": "Hot swollen monoarticular joint with fever > 38.5 °C, rigors, systemic toxicity, skin break, or prosthetic joint?"
+      }
+    },
+    {
+      "id": "allopurinol_scar_dress_rash",
+      "type": "boolean",
+      "label": {
+        "fr": "Éruption cutanée fébrile, lésions muqueuses ou signes de DRESS/SJS/NET sous allopurinol ?",
+        "en": "Febrile rash, mucosal sores, or suspected SCARs/DRESS/SJS on allopurinol?"
+      }
+    },
+    {
+      "id": "colchicine_toxicity_or_nsaid_bleed_aki",
+      "type": "boolean",
+      "label": {
+        "fr": "Toxicité colchicine (diarrhée profuse, faiblesse neuromusculaire, cytopénies ou interaction clarithromycine/Paxlovid) ou hémorragie GI/IRA aiguë sous AINS ?",
+        "en": "Colchicine toxicity (profuse diarrhea, neuromuscular weakness, cytopenias, or clarithromycin/Paxlovid interaction) or severe NSAID GI bleed/AKI?"
+      }
+    },
+    {
+      "id": "pregnant_or_lactating",
+      "type": "boolean",
+      "label": { "fr": "Grossesse ou allaitement en cours ?", "en": "Currently pregnant or breastfeeding?" }
+    },
+    {
+      "id": "confirmed_prior_gout_diagnosis",
+      "type": "boolean",
+      "label": {
+        "fr": "Diagnostic de goutte confirmé antérieurement par un médecin ou une IPS ?",
+        "en": "Prior gout diagnosis previously confirmed by a physician or NP?"
+      }
+    },
+    {
+      "id": "egfr_ml_min",
+      "type": "number",
+      "unit": "mL/min",
+      "label": { "fr": "DFGe / ClCr récent (mL/min)", "en": "Recent eGFR / CrCl (mL/min)" }
+    },
+    {
+      "id": "hla_b5801_risk_unscreened",
+      "type": "boolean",
+      "label": {
+        "fr": "Hypersensibilité antérieure à l’allopurinol ou ascendance à haut risque (Asie du Sud-Est / Corée MRC >= 3 / Afrique) sans dépistage HLA-B*5801 avant amorce ?",
+        "en": "Prior allopurinol hypersensitivity or high-risk ancestry (Southeast Asian / Korean CKD >= 3 / African) without HLA-B*5801 test prior to start?"
+      }
+    },
+    {
+      "id": "takes_azathioprine_or_6mp",
+      "type": "boolean",
+      "label": {
+        "fr": "Prise concomitante d’azathioprine ou de 6-mercaptopurine (CI absolue allopurinol/fébuxostat) ?",
+        "en": "Concomitant azathioprine or 6-mercaptopurine use (absolute CI with allopurinol/febuxostat)?"
+      }
+    },
+    {
+      "id": "acute_flare_present",
+      "type": "boolean",
+      "label": {
+        "fr": "Crise aiguë de goutte active en cours (<= 24–36 h idéalement) ?",
+        "en": "Active acute gout flare currently present (ideally <= 24–36 h)?"
+      }
+    },
+    {
+      "id": "recent_gout_labs_available",
+      "type": "boolean",
+      "label": {
+        "fr": "Bilans récents disponibles (urate sérique µmol/L, DFGe/CrS, FSC et bilan hépatique) ?",
+        "en": "Recent labs available (serum urate µmol/L, eGFR/SCr, CBC, and LFTs)?"
+      }
+    },
+    {
+      "id": "serum_urate_umol_l",
+      "type": "number",
+      "unit": "umol/L",
+      "label": { "fr": "Acide urique sérique récent (µmol/L)", "en": "Recent serum urate (µmol/L)" }
+    },
+    {
+      "id": "recurrent_flares_ge_2_yr",
+      "type": "boolean",
+      "label": { "fr": "Crises récidivantes >= 2 épisodes par année ?", "en": "Recurrent flares >= 2 per year?" }
+    },
+    {
+      "id": "tophi_or_radiographic_damage",
+      "type": "boolean",
+      "label": { "fr": "Présence de tophus sous-cutanés ou dommages articulaires radiographiques ?", "en": "Subcutaneous tophi or radiographic gout joint damage?" }
+    },
+    {
+      "id": "urolithiasis_history",
+      "type": "boolean",
+      "label": { "fr": "Antécédent de lithiase urinaire (calculs rénaux) ?", "en": "History of urolithiasis (kidney stones)?" }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "gout-septic-arthritis-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Suspicion d’arthrite septique (monoarthrite chaude + fièvre > 38,5 °C/frissons/prothèse) — transfert immédiat au 911 / urgence pour arthrocentèse !",
+        "en": "Suspected septic arthritis (hot swollen joint + fever > 38.5 °C/rigors/prosthesis) — immediate 911 / ED transfer for arthrocentesis!"
+      },
+      "when": { "questionId": "suspected_septic_arthritis", "equals": true },
+      "citationRef": "cdc-arthritis"
+    },
+    {
+      "code": "gout-allopurinol-scars-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Éruption SCAR/DRESS/SJS sous allopurinol — CESSER immédiatement l’allopurinol et diriger au 911 / urgence !",
+        "en": "Severe SCARs/DRESS/SJS rash on allopurinol — STOP allopurinol immediately and send to 911 / ED!"
+      },
+      "when": { "questionId": "allopurinol_scar_dress_rash", "equals": true },
+      "citationRef": "hc-dpd-gout"
+    },
+    {
+      "code": "gout-colchicine-nsaid-toxicity-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Toxicité sévère à la colchicine (diarrhée profuse, faiblesse, cytopénies, CYP3A4/P-gp) ou hémorragie GI/IRA sous AINS — appeler immédiatement le 911.",
+        "en": "Severe colchicine toxicity (profuse diarrhea, weakness, cytopenias, CYP3A4/P-gp) or severe NSAID GI bleed/AKI — call 911 immediately."
+      },
+      "when": { "questionId": "colchicine_toxicity_or_nsaid_bleed_aki", "equals": true },
+      "citationRef": "hc-dpd-gout"
+    },
+    {
+      "code": "gout-azathioprine-ci",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Prise d’azathioprine/6-MP : contre-indication absolue avec allopurinol et fébuxostat (myélotoxicité mortelle) — aviser le médecin le jour même.",
+        "en": "Concomitant azathioprine/6-MP: absolute CI with allopurinol and febuxostat (fatal myelotoxicity) — notify physician same day."
+      },
+      "when": { "questionId": "takes_azathioprine_or_6mp", "equals": true },
+      "citationRef": "hc-dpd-gout"
+    },
+    {
+      "code": "gout-unconfirmed-monoarthritis",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Monoarthrite aiguë sans diagnostic préalable de goutte — évaluation médicale le jour même pour confirmer le diagnostic et exclure une infection.",
+        "en": "Unexplained monoarthritis without prior gout diagnosis — same-day medical assessment to confirm diagnosis and rule out infection."
+      },
+      "when": { "questionId": "confirmed_prior_gout_diagnosis", "equals": false },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "code": "gout-severe-ckd-egfr-lt30",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "DFGe < 30 mL/min : éviter AINS et colchicine aiguë ; amorce/titration d’allopurinol (50 mg DIE) sous co-gestion médicale/néphrologique.",
+        "en": "eGFR < 30 mL/min: avoid NSAIDs and acute colchicine; initiate/titrate allopurinol (50 mg daily) with specialist/medical co-management."
+      },
+      "when": { "questionId": "egfr_ml_min", "lte": 29 },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "code": "gout-hla-b5801-screen",
+      "severity": "refer-md-72h",
+      "label": {
+        "fr": "Antécédent d’hypersensibilité ou ascendance à risque : obtenir le génotypage HLA-B*5801 avant toute initiation d’allopurinol.",
+        "en": "Prior hypersensitivity or high-risk ancestry: obtain HLA-B*5801 genotyping prior to allopurinol initiation."
+      },
+      "when": { "questionId": "hla_b5801_risk_unscreened", "equals": true },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "code": "gout-pregnancy-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Grossesse ou allaitement — prise en charge médicale spécialisée requise.",
+        "en": "Pregnancy or lactation — specialized medical management required."
+      },
+      "when": { "questionId": "pregnant_or_lactating", "equals": true },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "gout-pediatric-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Âge < 18 ans — exclu du protocole autonome adulte.",
+        "en": "Age < 18 years — excluded from adult autonomous protocol."
+      },
+      "when": { "questionId": "age_years", "lte": 17 },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "gout-ult-indication-score",
+      "name": {
+        "fr": "Score d’indication et cible du traitement hypouricémiant (THU)",
+        "en": "Urate-Lowering Therapy (ULT) Indication & Target Score"
+      },
+      "description": {
+        "fr": "Évalue l’indication d’un THU selon ACR 2020 (crises >= 2/an, tophus, MRC >= 3, lithiase, urate > 540 µmol/L) et rappelle la cible (< 360 µmol/L standard vs < 300 µmol/L si tophus).",
+        "en": "Evaluates ACR 2020 ULT indication (flares >= 2/yr, tophi, CKD >= 3, stones, urate > 540 µmol/L) and sets target (< 360 µmol/L standard vs < 300 µmol/L if tophi)."
+      },
+      "citationRef": "acr-gout-2020",
+      "items": [
+        {
+          "id": "gout-ult-flares",
+          "questionId": "recurrent_flares_ge_2_yr",
+          "label": { "fr": "Crises récidivantes >= 2/an (+2 : indication forte)", "en": "Recurrent flares >= 2/yr (+2: strong indication)" },
+          "points": 2,
+          "when": { "questionId": "recurrent_flares_ge_2_yr", "equals": true }
+        },
+        {
+          "id": "gout-ult-tophi",
+          "questionId": "tophi_or_radiographic_damage",
+          "label": { "fr": "Tophus ou dommage radiographique (+3 : cible stricte < 300 µmol/L)", "en": "Tophi or radiographic damage (+3: strict target < 300 µmol/L)" },
+          "points": 3,
+          "when": { "questionId": "tophi_or_radiographic_damage", "equals": true }
+        },
+        {
+          "id": "gout-ult-ckd",
+          "questionId": "egfr_ml_min",
+          "label": { "fr": "MRC stade >= 3 (DFGe <= 59 mL/min) (+1)", "en": "CKD stage >= 3 (eGFR <= 59 mL/min) (+1)" },
+          "points": 1,
+          "when": { "questionId": "egfr_ml_min", "lte": 59 }
+        },
+        {
+          "id": "gout-ult-stones",
+          "questionId": "urolithiasis_history",
+          "label": { "fr": "Antécédent de lithiase urinaire (+1)", "en": "History of urolithiasis (+1)" },
+          "points": 1,
+          "when": { "questionId": "urolithiasis_history", "equals": true }
+        },
+        {
+          "id": "gout-ult-high-urate",
+          "questionId": "serum_urate_umol_l",
+          "label": { "fr": "Urate sérique > 540 µmol/L (+1)", "en": "Serum urate > 540 µmol/L (+1)" },
+          "points": 1,
+          "when": { "questionId": "serum_urate_umol_l", "gte": 541 }
+        }
+      ],
+      "bands": [
+        {
+          "id": "gout-ult-none",
+          "minScore": 0,
+          "maxScore": 0,
+          "label": { "fr": "Score 0 — Pas d’indication formelle de THU (crise isolée)", "en": "Score 0 — No formal chronic ULT indication yet (isolated flare)" },
+          "recommendation": {
+            "fr": "Traiter la crise aiguë, optimiser l’hygiène de vie et réévaluer si récidive.",
+            "en": "Manage acute flares, optimize lifestyle triggers, and reassess if flares recur."
+          }
+        },
+        {
+          "id": "gout-ult-conditional",
+          "minScore": 1,
+          "maxScore": 1,
+          "label": { "fr": "Score 1 — Indication conditionnelle de THU (cible < 360 µmol/L)", "en": "Score 1 — Conditional ULT indication (target < 360 µmol/L)" },
+          "recommendation": {
+            "fr": "Discuter l’amorce d’allopurinol (MRC >= 3, lithiase ou urate > 540 µmol/L) avec prophylaxie 3–6 mois vers une cible < 360 µmol/L.",
+            "en": "Discuss allopurinol initiation (CKD >= 3, stones, or urate > 540 µmol/L) with 3–6 mo flare prophylaxis targeting < 360 µmol/L."
+          }
+        },
+        {
+          "id": "gout-ult-strong",
+          "minScore": 2,
+          "maxScore": 3,
+          "label": { "fr": "Score 2–3 — Indication forte de THU (cible < 360 µmol/L ; < 300 si tophus)", "en": "Score 2–3 — Strong ULT indication (target < 360 µmol/L; < 300 if tophi)" },
+          "recommendation": {
+            "fr": "Amorcer/titrer allopurinol (« start low, go slow » q2–4 sem) avec prophylaxie anti-crise 3–6 mois ; NE JAMAIS arrêter un THU établi durant une crise.",
+            "en": "Start/titrate allopurinol ('start low, go slow' q2–4wk) with 3–6 mo flare prophylaxis; NEVER stop established ULT during a flare."
+          }
+        },
+        {
+          "id": "gout-ult-severe-tophi",
+          "minScore": 4,
+          "maxScore": 8,
+          "label": { "fr": "Score >= 4 — Goutte sévère/tophacée (cible stricte < 300 µmol/L si tophus)", "en": "Score >= 4 — Severe/tophaceous gout (strict target < 300 µmol/L if tophi)" },
+          "recommendation": {
+            "fr": "Titration soutenue du THU jusqu’à < 300 µmol/L (si tophus) ou < 360 µmol/L avec prophylaxie prolongée et révision des diurétiques hyperuricémiants.",
+            "en": "Sustained ULT titration to < 300 µmol/L (if tophi) or < 360 µmol/L with prolonged flare prophylaxis and review of hyperuricemic diuretics."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "gout-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": { "fr": "Urgence 911 — arthrite septique, SCAR/DRESS sous allopurinol ou toxicité colchicine/AINS", "en": "Immediate 911 — septic arthritis, allopurinol SCARs/DRESS, or colchicine/NSAID toxicity" },
+      "rationale": {
+        "fr": "L’arthrite septique, le syndrome DRESS/SJS (STOP allopurinol immédiat !), la toxicité colchicine et l’hémorragie GI/IRA menacent le pronostic vital ou articulaire.",
+        "en": "Septic arthritis, DRESS/SJS (STOP allopurinol immediately!), colchicine toxicity, and NSAID GI bleed/AKI threaten life or joint viability."
+      },
+      "when": { "any": [{ "redFlagSeverity": "urgent-911" }] },
+      "citationRef": "hc-dpd-gout"
+    },
+    {
+      "id": "gout-refer-same-day",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Référence médicale le jour même — monoarthrite non diagnostiquée, DFGe < 30, azathioprine ou grossesse", "en": "Same-day medical referral — undiagnosed monoarthritis, eGFR < 30, azathioprine, or pregnancy" },
+      "rationale": {
+        "fr": "Exclure une autre arthropathie/infection, gérer la CI absolue azathioprine/6-MP ou co-gérer la MRC stade 4–5 avec le médecin.",
+        "en": "Confirm diagnosis and rule out infection, resolve absolute azathioprine/6-MP contraindication, or co-manage CKD stages 4–5."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-same-day" }] },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-refer-hla-screen",
+      "priority": 25,
+      "outcome": "refer-md-72h",
+      "label": { "fr": "Révision médicale (<= 72 h) — dépistage HLA-B*5801 ou hypersensibilité à l’allopurinol", "en": "Medical review (<= 72 h) — HLA-B*5801 screening or allopurinol hypersensitivity" },
+      "rationale": {
+        "fr": "Obtenir le génotypage HLA-B*5801 avant toute initiation d’allopurinol chez les populations à haut risque ou évaluer le fébuxostat en 2e ligne.",
+        "en": "Obtain HLA-B*5801 genotyping prior to allopurinol in high-risk ancestry or evaluate second-line febuxostat."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-72h" }] },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-acute-flare-treat",
+      "priority": 30,
+      "outcome": "initiate-therapy",
+      "label": { "fr": "Traiter la crise aiguë précocement (NE JAMAIS arrêter un THU en cours !)", "en": "Treat acute gout flare early (NEVER stop established ULT!)" },
+      "rationale": {
+        "fr": "Choisir selon DFGe/GI/interactions : colchicine faible dose (1,2 mg puis 0,6 mg à 1 h), AINS (naproxène/ibuprofène) ou prednisone 30–35 mg DIE x 5 j ; maintenir l’allopurinol/fébuxostat en cours.",
+        "en": "Select by eGFR/GI/interactions: low-dose colchicine (1.2 mg then 0.6 mg 1 h later), NSAID (naproxen/ibuprofen), or prednisone 30–35 mg daily x 5 d; continue ongoing allopurinol/febuxostat."
+      },
+      "when": {
+        "all": [
+          { "questionId": "acute_flare_present", "equals": true },
+          { "questionId": "confirmed_prior_gout_diagnosis", "equals": true },
+          { "questionId": "egfr_ml_min", "gte": 30 }
+        ]
+      },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-test-then-treat-labs",
+      "priority": 35,
+      "outcome": "test-then-treat",
+      "label": { "fr": "Prescrire urate sérique, DFGe/CrS, FSC et ALT/AST avant titration du THU", "en": "Order serum urate, eGFR/SCr, CBC, and LFTs prior to ULT titration" },
+      "rationale": {
+        "fr": "La titration vers la cible (< 360 ou < 300 µmol/L) exige des bilans récents (noter que l’urate peut être faussement abaissé en crise : recontrôler 2–4 sem après résolution).",
+        "en": "Treat-to-target titration (< 360 or < 300 µmol/L) requires current labs (serum urate may be falsely low during acute flares: recheck 2–4 wk post-resolution)."
+      },
+      "when": { "all": [{ "questionId": "recent_gout_labs_available", "equals": false }] },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-ult-titrate-standard",
+      "priority": 50,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Amorcer ou titrer l’allopurinol q2–4 sem vers urate < 360 µmol/L (+ prophylaxie 3–6 mois)", "en": "Start or titrate allopurinol q2–4wk to urate < 360 µmol/L (+ 3–6 mo prophylaxis)" },
+      "rationale": {
+        "fr": "Débuter 100 mg DIE (50 mg si MRC >= 4), majorer par paliers de 100 mg q2–4 sem (max 800 mg/j) avec prophylaxie colchicine/AINS 3–6 mois ; optimiser losartan/iSGLT2 vs thiazides/diurétiques de l’anse.",
+        "en": "Start 100 mg daily (50 mg if CKD >= 4), titrate by 100 mg q2–4wk (max 800 mg/d) with 3–6 mo colchicine/NSAID prophylaxis; review losartan/SGLT2i benefit vs thiazide/loop hyperuricemia."
+      },
+      "when": {
+        "all": [
+          { "questionId": "recent_gout_labs_available", "equals": true },
+          { "questionId": "serum_urate_umol_l", "gte": 360 },
+          { "calculatorId": "gout-ult-indication-score", "gte": 1 }
+        ]
+      },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-ult-titrate-tophi",
+      "priority": 55,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Intensifier le THU vers la cible stricte < 300 µmol/L (goutte tophacée)", "en": "Intensify ULT toward strict target < 300 µmol/L (tophaceous gout)" },
+      "rationale": {
+        "fr": "En présence de tophus ou dommages radiographiques, poursuivre la titration jusqu’à urate < 300 µmol/L pour accélérer la dissolution des cristaux.",
+        "en": "With tophi or radiographic damage, continue titrating ULT to < 300 µmol/L to accelerate monosodium urate crystal dissolution."
+      },
+      "when": {
+        "all": [
+          { "questionId": "recent_gout_labs_available", "equals": true },
+          { "questionId": "tophi_or_radiographic_damage", "equals": true },
+          { "questionId": "serum_urate_umol_l", "gte": 300 }
+        ]
+      },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-fallback-observe",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": { "fr": "Maintenir le THU à la cible, l’observance et le suivi semestriel/annuel", "en": "Maintain target ULT, adherence, and 6–12 month monitoring" },
+      "rationale": {
+        "fr": "Urate à la cible sans crise active : poursuivre l’allopurinol/fébuxostat quotidiennement, renforcer l’hydratation et planifier le contrôle d’urate/DFGe aux 6–12 mois.",
+        "en": "Urate at target without active flare: continue daily ULT, reinforce hydration/dietary habits, and schedule urate/eGFR review every 6–12 months."
+      },
+      "when": { "fallback": true },
+      "citationRef": "acr-gout-2020"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "gout-acute-colchicine",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Colchicine",
+      "route": "PO",
+      "regimen": {
+        "fr": "Crise aiguë (<= 24–36 h) : 1,2 mg PO stat puis 0,6 mg 1 h plus tard (max 1,8 mg — JAMAIS horaire jusqu’à diarrhée !).",
+        "en": "Acute flare (<= 24–36 h): 1.2 mg PO stat followed by 0.6 mg 1 h later (max 1.8 mg — NEVER hourly until diarrhea!)."
+      },
+      "duration": { "fr": "Dose unique fractionnée (reprise prophylaxie >= 12 h plus tard si applicable)", "en": "Single split regimen (resume prophylaxis >= 12 h later if applicable)" },
+      "maxDose": { "fr": "1,8 mg sur 1 h pour la crise", "en": "1.8 mg over 1 h per flare" },
+      "cautions": {
+        "fr": "Éviter si ClCr < 30 mL/min ou inhibiteurs puissants CYP3A4/P-gp (clarithromycine, Paxlovid, cyclosporine) : risque de neuromyopathie/pancytopénie mortelle.",
+        "en": "Avoid if CrCl < 30 mL/min or strong CYP3A4/P-gp inhibitors (clarithromycin, Paxlovid, cyclosporine): risk of fatal neuromyopathy/pancytopenia."
+      },
+      "citationRef": "hc-dpd-gout"
+    },
+    {
+      "id": "gout-acute-nsaid",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Naproxen (or Ibuprofen / Indomethacin)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Naproxène 500 mg PO BID (ou ibuprofène 600–800 mg TID ou indométacine 50 mg TID) avec repas pendant 5–7 jours jusqu’à résolution.",
+        "en": "Naproxen 500 mg PO BID (or ibuprofen 600–800 mg TID or indomethacin 50 mg TID) with food for 5–7 days until resolution."
+      },
+      "duration": { "fr": "5 à 7 jours", "en": "5 to 7 days" },
+      "cautions": {
+        "fr": "Éviter si DFGe < 30–45 mL/min, ulcère peptique, insuffisance cardiaque ou anticoagulant ; ajouter un IPP si risque GI modéré.",
+        "en": "Avoid if eGFR < 30–45 mL/min, peptic ulcer, heart failure, or anticoagulation; add PPI if moderate GI risk."
+      },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-acute-prednisone",
+      "line": "first-line",
+      "population": "renal-adjusted",
+      "medicationInn": "Prednisone",
+      "route": "PO",
+      "regimen": {
+        "fr": "30 à 35 mg PO DIE pendant 5 jours (option de choix si AINS et colchicine contre-indiqués, ex. MRC/AOD/interaction CYP3A4).",
+        "en": "30 to 35 mg PO daily for 5 days (preferred option when NSAIDs and colchicine are contraindicated, e.g., CKD/OAC/CYP3A4 interaction)."
+      },
+      "duration": { "fr": "5 jours (sevrage habituellement non requis sur 5 j)", "en": "5 days (taper usually unnecessary for 5-day course)" },
+      "cautions": {
+        "fr": "Avertir d’une hyperglycémie transitoire en diabète, rétention hydrosodée/HTA et insomnie ; exclure formellement toute arthrite septique avant de prescrire !",
+        "en": "Counsel transient hyperglycemia in diabetes, fluid/BP rise, and insomnia; strictly exclude septic arthritis before prescribing!"
+      },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-ult-allopurinol",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Allopurinol",
+      "route": "PO",
+      "regimen": {
+        "fr": "Débuter 100 mg PO DIE (50 mg DIE si MRC stade >= 4) ; titrer de 100 mg q2–4 sem jusqu’à urate < 360 µmol/L (< 300 si tophus), max 800 mg/j. NE JAMAIS arrêter en crise !",
+        "en": "Start 100 mg PO daily (50 mg daily if CKD stage >= 4); titrate by 100 mg q2–4wk to urate < 360 µmol/L (< 300 if tophi), max 800 mg/d. NEVER stop during an acute flare!"
+      },
+      "duration": { "fr": "Traitement chronique au long cours", "en": "Long-term chronic therapy" },
+      "maxDose": { "fr": "800 mg/jour", "en": "800 mg/day" },
+      "cautions": {
+        "fr": "CI ABSOLUE avec azathioprine/6-MP. Dépister HLA-B*5801 chez ascendances à risque. STOP immédiat + 911 devant toute éruption fébrile/muqueuse (SCAR/DRESS).",
+        "en": "ABSOLUTE CI with azathioprine/6-MP. Screen HLA-B*5801 in high-risk ancestry. STOP immediately + 911 for any febrile/mucosal rash (SCARs/DRESS)."
+      },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-ult-febuxostat",
+      "line": "second-line",
+      "population": "adult",
+      "medicationInn": "Febuxostat",
+      "route": "PO",
+      "regimen": {
+        "fr": "40 mg PO DIE -> 80 mg PO DIE si intolérance/hypersensibilité ou échec à l’allopurinol (cible urate < 360 µmol/L ; < 300 si tophus).",
+        "en": "40 mg PO daily -> 80 mg PO daily if allopurinol intolerant/hypersensitive or inadequate response (target urate < 360 µmol/L; < 300 if tophi)."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic therapy" },
+      "maxDose": { "fr": "80 mg DIE", "en": "80 mg daily" },
+      "cautions": {
+        "fr": "Prudence cardiovasculaire (CARES vs FAST) chez patients avec MCV établie ; CI ABSOLUE avec azathioprine/6-MP ; suivre ALT/AST.",
+        "en": "Cardiovascular caution (CARES vs FAST) in established CVD; ABSOLUTE CI with azathioprine/6-MP; monitor ALT/AST."
+      },
+      "citationRef": "pmid-cares"
+    },
+    {
+      "id": "gout-ult-flare-prophylaxis",
+      "line": "supportive",
+      "population": "adult",
+      "medicationInn": "Colchicine (or low-dose Naproxen) flare prophylaxis",
+      "route": "PO",
+      "regimen": {
+        "fr": "Prophylaxie OBLIGATOIRE 3 à 6 mois lors de l’initiation/titration du THU : colchicine 0,6 mg PO DIE (ou q48h si ClCr 30–50) ou naproxène 250 mg PO BID (+ IPP si indiqué).",
+        "en": "MANDATORY 3–6 mo flare prophylaxis during ULT start/titration: colchicine 0.6 mg PO daily (or q48h if CrCl 30–50) or naproxen 250 mg PO BID (+ PPI if indicated)."
+      },
+      "duration": { "fr": "3 à 6 mois (prolonger si crises persistantes)", "en": "3 to 6 months (extend if flares persist)" },
+      "cautions": {
+        "fr": "Vérifier DFGe et interactions CYP3A4/P-gp avant la colchicine prophylactique ; préférer faible dose de prednisone <= 5–7,5 mg/j en dernier recours.",
+        "en": "Verify eGFR and CYP3A4/P-gp interactions before prophylactic colchicine; use low-dose prednisone <= 5–7.5 mg/d only if others contraindicated."
+      },
+      "citationRef": "acr-gout-2020"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "gout-diet-hydration",
+      "label": {
+        "fr": "Bonne hydratation, limiter bière/alcools forts, boissons riches en fructose, abats et fruits de mer ; maintenir l’allopurinol/fébuxostat sans interruption même en crise.",
+        "en": "Maintain hydration; limit beer/spirits, high-fructose beverages, organ meats, and purine-rich shellfish; never interrupt daily ULT during flares."
+      },
+      "citationRef": "cdc-arthritis"
+    },
+    {
+      "id": "gout-comorbid-drug-review",
+      "label": {
+        "fr": "Réviser les médicaments hyperuricémiants (thiazides, diurétiques de l’anse) et privilégier losartan, amlodipine ou iSGLT2 si indiqués pour HTA/DT2/IC (ne pas arrêter AAS de prévention secondaire).",
+        "en": "Review hyperuricemic drugs (thiazides, loop diuretics) and favor losartan, amlodipine, or SGLT2i when indicated for HTN/T2D/HF (do not stop secondary-prevention ASA)."
+      },
+      "citationRef": "pmid-fast"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "gout-followup-48-72h",
+      "timeframe": { "fr": "48 à 72 heures après début du traitement de crise aiguë", "en": "48 to 72 hours after acute flare therapy initiation" },
+      "criteria": {
+        "fr": "Résolution de la douleur/érythème, tolérance GI/neuromusculaire (colchicine/AINS), glycémie (prednisone) et absence de fièvre ou signe d’arthrite septique.",
+        "en": "Pain/erythema resolution, GI/neuromuscular tolerance (colchicine/NSAID), glycemia (prednisone), and absence of fever or septic arthritis signs."
+      },
+      "actionIfNotImproved": {
+        "fr": "En cas de fièvre, aggravation ou échec à 48–72 h, diriger vers évaluation médicale urgente (911 si suspicion d’arthrite septique).",
+        "en": "For fever, worsening, or non-response at 48–72 h, arrange urgent medical evaluation (911 if septic arthritis suspected)."
+      },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-followup-2-4wk",
+      "timeframe": { "fr": "Aux 2 à 4 semaines durant la titration du THU", "en": "Every 2 to 4 weeks during ULT titration" },
+      "criteria": {
+        "fr": "Urate sérique (cible < 360 µmol/L ou < 300 si tophus), DFGe/CrS, ALT/AST, dépistage d’éruption cutanée/hypersensibilité et observance de la prophylaxie.",
+        "en": "Serum urate (target < 360 µmol/L or < 300 if tophi), eGFR/SCr, ALT/AST, rash/hypersensitivity screen, and flare-prophylaxis adherence."
+      },
+      "actionIfNotImproved": {
+        "fr": "Majorer l’allopurinol par paliers de 100 mg jusqu’à la cible (max 800 mg/j) ou coordonner passage au fébuxostat ; STOP + 911 si éruption SCAR/DRESS.",
+        "en": "Titrate allopurinol by 100 mg increments to target (max 800 mg/d) or coordinate febuxostat switch; STOP + 911 if SCARs/DRESS rash."
+      },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "gout-followup-6-12mo",
+      "timeframe": { "fr": "Aux 6 à 12 mois une fois l’urate stable à la cible", "en": "Every 6 to 12 months once stable at urate target" },
+      "criteria": {
+        "fr": "Urate sérique, DFGe, fréquence des crises, résorption des tophus, observance et facteurs CV/métaboliques.",
+        "en": "Serum urate, eGFR, flare frequency, tophus resolution, adherence, and CV/metabolic comorbidities."
+      },
+      "actionIfNotImproved": {
+        "fr": "Réévaluer observance, interactions diurétiques et besoin d’ajustement posologique avec le médecin.",
+        "en": "Reassess adherence, diuretic contributors, and dose adjustment needs with physician."
+      },
+      "citationRef": "pmid-fast"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "check-gout-emergencies",
+      "label": { "fr": "Écarter arthrite septique, SCAR/DRESS sous allopurinol, toxicité colchicine, hémorragie GI/IRA (911) et CI absolue azathioprine/6-MP.", "en": "Exclude septic arthritis, allopurinol SCARs/DRESS, colchicine toxicity, NSAID GI bleed/AKI (911), and absolute azathioprine/6-MP CI." },
+      "citationRef": "hc-dpd-gout"
+    },
+    {
+      "id": "check-gout-never-stop-ult",
+      "label": { "fr": "Confirmer la poursuite du THU en crise aiguë, vérifier HLA-B*5801 si population à risque et co-prescrire une prophylaxie 3–6 mois lors de l’amorce.", "en": "Confirm ongoing ULT continuation during flares, check HLA-B*5801 in at-risk ancestry, and pair ULT initiation with 3–6 mo flare prophylaxis." },
+      "citationRef": "acr-gout-2020"
+    },
+    {
+      "id": "check-gout-labs-notify",
+      "label": { "fr": "Prescrire urate/DFGe/ALT à 2–4 sem durant la titration vers < 360 µmol/L (< 300 si tophus) et transmettre l’avis écrit au prescripteur.", "en": "Order 2–4 wk urate/eGFR/LFTs during titration toward < 360 µmol/L (< 300 if tophi) and transmit written prescriber notice." },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "record-gout-chart",
+      "label": { "fr": "Consigner score THU, cible urate (< 360 vs < 300 µmol/L), DFGe, traitement de crise/prophylaxie, dépistage CYP3A4/SCAR et suivi au dossier local chiffré.", "en": "Record ULT score, urate target (< 360 vs < 300 µmol/L), eGFR, flare/prophylaxis regimen, CYP3A4/SCAR screening, and follow-up in local encrypted chart." }
+    },
+    {
+      "id": "send-gout-physician-notice",
+      "label": { "fr": "Transmettre l’avis écrit d’ajustement goutte / titration allopurinol ou demande de bilans (urate, DFGe, ALT, HLA-B*5801) au médecin traitant.", "en": "Transmit written gout adjustment / allopurinol titration notice or lab orders (urate, eGFR, LFTs, HLA-B*5801) to treating physician." }
+    }
+  ]
+}

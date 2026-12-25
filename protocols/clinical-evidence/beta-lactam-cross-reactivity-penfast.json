@@ -1,0 +1,699 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "beta-lactam-cross-reactivity-penfast",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Allergie aux bêta-lactamines, règle PEN-FAST et réactivité croisée des chaînes R1",
+    "en": "Beta-Lactam Allergy, PEN-FAST Decision Rule, and R1 Side-Chain Cross-Reactivity"
+  },
+  "description": {
+    "fr": "Recueil clinique bilingue pour les pharmaciens du Québec structurant l'évaluation des allergies présumées aux pénicillines : score PEN-FAST, outil décisionnel de l'INESSS, exclusion stricte des réactions cutanées graves (SCAR), matrice de réactivité croisée par chaîne latérale R1 (céphalosporines, carbapénèmes, aztréonam), éruption maculopapuleuse pédiatrique post-virale, provocation orale directe (essai PALACE) et impacts en antibiogouvernance.",
+    "en": "Bilingual clinical reference for Québec pharmacists structuring beta-lactam allergy assessment: PEN-FAST clinical decision rule, INESSS classification pathway, strict avoidance in severe cutaneous adverse reactions (SCARs), R1 side-chain structural cross-reactivity matrix (cephalosporins, carbapenems, aztreonam), pediatric delayed viral maculopapular rash, direct oral amoxicillin challenge (PALACE RCT), and antimicrobial stewardship."
+  },
+  "disclaimer": {
+    "fr": "Outil de soutien documentaire Pharmasoins destiné aux pharmaciens du Québec; contenu généré automatiquement et non vérifié par un humain (automatically curated; not human verified). Un pharmacien licencié doit vérifier l'historique complet et les sources primaires officielles avant toute décision thérapeutique. En cas d'anaphylaxie, d'angio-œdème, de détresse respiratoire ou d'atteinte muqueuse/bulleuse (SCAR), composer immédiatement le 911. Pour un avis infirmier non urgent, composer Info-Santé 811.",
+    "en": "Pharmasoins documentation support for Québec pharmacists; automatically curated and not human verified. A licensed pharmacist must verify the full allergy history and official primary sources before any clinical decision. For anaphylaxis, angioedema, respiratory distress, or mucosal/blistering skin reactions (SCAR), call 911 immediately. For non-urgent nurse triage, call Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-24",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Original bilingual FR/EN clinical synthesis distilled from primary PubMed peer-reviewed RCTs, systematic reviews, AAAAI/ACAAI 2022 drug allergy practice parameters, and INESSS Québec penicillin allergy reference pathways with zero copied source prose.",
+    "lastReviewedAt": "2026-12-24",
+    "sourceAuthority": "INESSS Québec; CSACI; JAMA Internal Medicine / JACI / Lancet Primary Evidence (PubMed)",
+    "sourceUrls": [
+      "https://www.inesss.qc.ca/publications/repertoire-des-publications/publication/allergie-aux-penicillines.html",
+      "https://www.csaci.ca/",
+      "https://pubmed.ncbi.nlm.nih.gov/32176248/",
+      "https://pubmed.ncbi.nlm.nih.gov/37338869/",
+      "https://pubmed.ncbi.nlm.nih.gov/37459086/",
+      "https://pubmed.ncbi.nlm.nih.gov/31170539/",
+      "https://pubmed.ncbi.nlm.nih.gov/36122788/",
+      "https://pubmed.ncbi.nlm.nih.gov/25457154/",
+      "https://pubmed.ncbi.nlm.nih.gov/28483310/",
+      "https://pubmed.ncbi.nlm.nih.gov/27043788/",
+      "https://pubmed.ncbi.nlm.nih.gov/24188976/",
+      "https://pubmed.ncbi.nlm.nih.gov/30644987/",
+      "https://pubmed.ncbi.nlm.nih.gov/30558872/"
+    ]
+  },
+  "items": [
+    {
+      "id": "penfast-clinical-decision-rule-scoring",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Règle décisionnelle PEN-FAST — Stratification du risque d'allergie à la pénicilline (Trubiano 2020)",
+        "en": "PEN-FAST Clinical Decision Rule — Penicillin Allergy Risk Stratification (Trubiano 2020)"
+      },
+      "summary": {
+        "fr": "L'outil validé PEN-FAST attribue un score de 0 à 5 points chez l'adulte déclarant une allergie à la pénicilline : réaction survenue il y a <= 5 ans (ou date inconnue) = +2 points; anaphylaxie ou angio-œdème OU réaction cutanée grave (SCAR) = +2 points; traitement médical requis pour l'épisode (ou inconnu) = +1 point. Un score < 3 possède une valeur prédictive négative d'environ 96 % pour une allergie vraie confirmée aux tests, identifiant les patients à faible risque candidats à une évaluation de désétiquetage ou provocation orale supervisée, alors qu'un score >= 3 justifie une orientation en allergologie. PEN-FAST ne doit jamais servir à autoriser une réexposition en cas d'antécédent de SCAR.",
+        "en": "The validated PEN-FAST clinical decision rule scores adult patient-reported penicillin allergies from 0 to 5 points: reaction <= 5 years ago (or unknown) = +2 points; anaphylaxis or angioedema OR severe cutaneous adverse reaction (SCAR) = +2 points; treatment required for the reaction (or unknown) = +1 point. A score < 3 carries roughly 96% negative predictive value for true positive allergy testing, identifying low-risk patients suitable for supervised oral challenge or specialist de-labeling, whereas a score >= 3 warrants allergist referral. PEN-FAST must never be used to authorize re-exposure after any suspected SCAR."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Calculer les 3 critères chiffrés : F (<= 5 ans, +2), A/S (anaphylaxie, angio-œdème ou SCAR, +2), T (traitement requis, +1); un score 0 à 2 indique un très faible à faible risque d'allergie IgE.",
+          "en": "Score the 3 weighted criteria: F (<= 5 years, +2), A/S (anaphylaxis, angioedema, or SCAR, +2), T (treatment required, +1); a score of 0 to 2 denotes very low to low IgE allergy risk."
+        },
+        {
+          "fr": "Ne jamais utiliser un score PEN-FAST bas pour réexposer un patient ayant eu un SJS/NET, DRESS, PEAG, néphrite interstitielle ou cytopénie médicamenteuse.",
+          "en": "Never use a low PEN-FAST score to re-expose a patient with prior SJS/TEN, DRESS, AGEP, interstitial nephritis, or drug-induced cytopenia."
+        },
+        {
+          "fr": "En pharmacie communautaire, utiliser PEN-FAST pour documenter le niveau de risque, guider le choix d'une céphalosporine à chaîne R1 distincte lorsque approprié et orienter vers une clinique de désétiquetage.",
+          "en": "In community pharmacy, apply PEN-FAST to structure risk documentation, support selecting a dissimilar R1 cephalosporin when appropriate, and initiate de-labeling referral."
+        }
+      ],
+      "conditions": [
+        "allergie-penicilline",
+        "penicillin-allergy",
+        "hypersensibilite-beta-lactamines"
+      ],
+      "medications": [
+        "penicillin-v",
+        "amoxicillin",
+        "amoxicillin-clavulanate",
+        "cloxacillin"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-sinusite-bacterienne-aigue",
+        "pl67-morsures-cutanees"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "substitution-therapeutique",
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2020-05-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "trubiano-penfast-2020",
+          "authority": "JAMA Internal Medicine / PubMed",
+          "title": "Development and Validation of a Penicillin Allergy Clinical Decision Rule (Trubiano JA et al., 2020)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32176248/",
+          "publishedDate": "2020-05-01",
+          "pmid": "32176248",
+          "doi": "10.1001/jamainternmed.2020.0403"
+        },
+        {
+          "id": "penfast-validation-2023",
+          "authority": "JAMA Internal Medicine / PubMed",
+          "title": "Evaluating the PEN-FAST Clinical Decision-making Tool to Enhance Penicillin Allergy Delabeling (2023)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37338869/",
+          "publishedDate": "2023-08-01",
+          "pmid": "37338869",
+          "doi": "10.1001/jamainternmed.2023.1572"
+        }
+      ]
+    },
+    {
+      "id": "inesss-quebec-penicillin-allergy-classification",
+      "sourceId": "inesss-guo-pmn",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Outil décisionnel INESSS (Québec) — Classification structurée des allergies présumées aux pénicillines",
+        "en": "INESSS Québec Decision Tool — Structured Classification of Suspected Penicillin Allergies"
+      },
+      "summary": {
+        "fr": "L'outil clinique de l'INESSS guide les cliniciens du Québec dans une anamnèse standardisée distinguant quatre catégories : (1) intolérances non immunitaires (nausées, diarrhée isolée, céphalées, candidose, antécédent familial seul) ne contre-indiquant pas les pénicillines; (2) réactions à faible risque (exanthème maculopapuleux retardé isolé sans atteinte systémique, réaction mineure > 10 ans ou symptôme oublié de l'enfance); (3) réactions IgE immédiates à risque modéré ou élevé (urticaire rapide < 1–6 h, bronchospasme, angio-œdème, hypotension/anaphylaxie); et (4) réactions retardées graves non médiées par les IgE (SCAR ou atteinte d'organe). Cette stratification évite d'écarter inutilement toutes les bêta-lactamines.",
+        "en": "INESSS's Québec clinical tool structures standardized allergy history into four risk tiers: (1) non-immune intolerances (isolated GI upset, headache, candidiasis, or family history alone) that do not contraindicate penicillins; (2) low-risk reactions (benign delayed maculopapular rash without systemic signs, remote minor reaction > 10 years, or forgotten childhood label); (3) moderate-to-high-risk immediate IgE reactions (rapid urticaria < 1–6 h, wheezing, angioedema, hypotension/anaphylaxis); and (4) severe delayed non-IgE reactions (SCARs or organ injury). Structured triage prevents blanket avoidance of all beta-lactams."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Toujours documenter la molécule exacte, le délai d'apparition, la morphologie cutanée, l'atteinte systémique ou muqueuse, le traitement reçu et les bêta-lactamines tolérées depuis l'épisode.",
+          "en": "Always document the culprit drug, onset timing, rash morphology, systemic or mucosal features, treatment needed, and any beta-lactams tolerated since the event."
+        },
+        {
+          "fr": "Une intolérance digestive, une candidose vaginale ou un antécédent familial isolé ne constituent pas une allergie médicamenteuse : corriger l'étiquette au dossier avec l'accord du patient et du prescripteur.",
+          "en": "GI intolerance, vaginal candidiasis, or isolated family history are not drug allergies; clarify and update the profile label with patient and prescriber alignment."
+        },
+        {
+          "fr": "Une tolérance ultérieure documentée à l'amoxicilline ou à la pénicilline après la réaction présumée constitue un indice clinique majeur contre une allergie IgE persistante.",
+          "en": "Documented subsequent tolerance of amoxicillin or penicillin after the index event strongly argues against persistent IgE-mediated allergy."
+        }
+      ],
+      "conditions": [
+        "allergie-penicilline",
+        "penicillin-allergy",
+        "intolerance-medicamenteuse"
+      ],
+      "medications": [
+        "amoxicillin",
+        "penicillin-v",
+        "cefuroxime",
+        "cefixime",
+        "cephalexin"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-sinusite-bacterienne-aigue",
+        "pl41-infection-urinaire-femme"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "substitution-therapeutique",
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2017-06-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; INESSS cite-only provenance",
+      "citations": [
+        {
+          "id": "inesss-allergie-penicillines",
+          "authority": "INESSS Québec",
+          "title": "Allergie aux pénicillines — Outils d'aide à la décision clinique pour optimiser l'usage des bêta-lactamines",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications/publication/allergie-aux-penicillines.html",
+          "publishedDate": "2017-06-01"
+        },
+        {
+          "id": "csaci-allergy-portal",
+          "authority": "Canadian Society of Allergy and Clinical Immunology (CSACI)",
+          "title": "CSACI Clinical Allergy & Drug Hypersensitivity Resources",
+          "url": "https://www.csaci.ca/",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "beta-lactam-scar-absolute-avoidance",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Réactions cutanées graves (SCAR) et atteintes d'organes non IgE — Évitement absolu et alerte 911",
+        "en": "Severe Cutaneous Adverse Reactions (SCARs) and Non-IgE Organ Injury — Absolute Avoidance and 911 Triage"
+      },
+      "summary": {
+        "fr": "Les réactions retardées sévères médiées par les lymphocytes T ou complexes immuns incluent le syndrome de Stevens-Johnson / nécrolyse épidermique toxique (SJS/NET), le syndrome DRESS (éruption avec éosinophilie et atteinte viscérale), la pustulose exanthématique aiguë généralisée (PEAG), la néphrite interstitielle aiguë (NIA), la maladie sérique et l'anémie hémolytique médicamenteuse. Elles imposent l'évitement absolu de la bêta-lactamine responsable et des bêta-lactamines structurellement apparentées sans évaluation spécialisée formelle (et proscrivent toute provocation orale en première ligne). Toute apparition d'érosions muqueuses, de bulles, de peau douloureuse, de fièvre élevée ou d'atteinte hépatique/rénale commande une orientation immédiate au 911.",
+        "en": "Severe delayed T-cell or immune-complex reactions include Stevens-Johnson syndrome / toxic epidermal necrolysis (SJS/TEN), Drug Reaction with Eosinophilia and Systemic Symptoms (DRESS), acute generalized exanthematous pustulosis (AGEP), acute interstitial nephritis (AIN), serum sickness-like reaction, and drug-induced hemolytic anemia. These syndromes mandate strict avoidance of the culprit beta-lactam and structurally related beta-lactams without formal specialist oversight, and contraindicate primary-care oral rechallenge. Active mucosal erosions, skin blistering/pain, high fever, or organ injury require immediate 911 emergency care."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Dépister systématiquement les signaux d'alarme SCAR : ulcérations buccales/oculaires/génitales, décollement épidermique ou bulles, pustules disséminées, fièvre élevée, œdème facial ou ictère -> urgence 911.",
+          "en": "Screen systematically for SCAR red flags: oral/ocular/genital mucosal ulcers, blistering or epidermal detachment, widespread pustules, high fever, facial edema, or jaundice -> immediate 911."
+        },
+        {
+          "fr": "En cas d'antécédent confirmé de SJS/NET, DRESS ou PEAG sous pénicilline, inscrire une contre-indication permanente détaillée au dossier et éviter toute réexposition empirique.",
+          "en": "After confirmed SJS/TEN, DRESS, or AGEP from a penicillin, document a detailed permanent contraindication alert and avoid empirical re-exposure."
+        },
+        {
+          "fr": "Contrairement aux allergies IgE bénignes qui s'estompent souvent après 10 ans, la mémoire lymphocytaire T des SCAR peut persister indéfiniment.",
+          "en": "Unlike mild IgE penicillin allergy that often wanes over 10 years, T-cell memory in SCARs can persist indefinitely."
+        }
+      ],
+      "conditions": [
+        "sjs-ten",
+        "dress",
+        "agep",
+        "scar",
+        "nephrite-interstitielle-aigue"
+      ],
+      "medications": [
+        "amoxicillin",
+        "amoxicillin-clavulanate",
+        "piperacillin-tazobactam",
+        "cephalexin",
+        "ceftriaxone"
+      ],
+      "relatedProtocolIds": [
+        "pl67-impetigo",
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "demande-consultation"
+      ],
+      "publishedDate": "2022-09-17",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "khan-drug-allergy-2022",
+          "authority": "J Allergy Clin Immunol (AAAAI/ACAAI Practice Parameter) / PubMed",
+          "title": "Drug allergy: A 2022 practice parameter update (Khan DA et al., 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36122788/",
+          "publishedDate": "2022-09-17",
+          "pmid": "36122788",
+          "doi": "10.1016/j.jaci.2022.08.028"
+        },
+        {
+          "id": "peter-scars-2017",
+          "authority": "J Allergy Clin Immunol Pract / PubMed",
+          "title": "Severe Delayed Cutaneous and Systemic Reactions to Drugs: A Global Perspective (Peter JG et al., 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28483310/",
+          "publishedDate": "2017-05-01",
+          "pmid": "28483310",
+          "doi": "10.1016/j.jaip.2017.01.025"
+        }
+      ]
+    },
+    {
+      "id": "beta-lactam-r1-shared-side-chain-high-risk",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Chaînes latérales R1 partagées — Réactivité croisée élevée entre aminopénicillines et aminocéphalosporines",
+        "en": "Shared R1 Side Chains — High Cross-Reactivity Between Aminopenicillins and Aminocephalosporins"
+      },
+      "summary": {
+        "fr": "La réactivité croisée entre pénicillines et céphalosporines dépend principalement de la similitude structurale de la chaîne latérale R1 et non du noyau bêta-lactame commun. Les méta-analyses (dont Picard et al., Montréal 2019) montrent un risque élevé de réactivité croisée (environ 16 % en moyenne, pouvant atteindre 25–40 % dans les allergies confirmées aux aminopénicillines) entre l'amoxicilline/ampicilline et les céphalosporines orales partageant une chaîne R1 identique ou très similaire : céfalexine, céfadroxil et cefprozil (ainsi que céfaclor). Ces molécules doivent être évitées chez le patient présentant une allergie IgE confirmée ou à risque modéré/élevé aux pénicillines.",
+        "en": "Cross-reactivity between penicillins and cephalosporins is driven primarily by structural similarity of the R1 side chain rather than the shared beta-lactam ring. Meta-analyses (including Picard et al., Montréal 2019) demonstrate substantial cross-reactivity (~16% overall, reaching 25–40% in confirmed aminopenicillin allergy) between amoxicillin/ampicillin and oral aminocephalosporins carrying identical or near-identical R1 side chains: cephalexin, cefadroxil, and cefprozil (as well as cefaclor). Avoid these agents in patients with confirmed or moderate-to-high-risk IgE-mediated penicillin allergy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Paire à haut risque en officine au Québec : éviter céfalexine, céfadroxil et cefprozil en cas d'allergie IgE confirmée ou sévère à l'amoxicilline ou l'ampicilline.",
+          "en": "High-risk retail Québec pairings: avoid cephalexin, cefadroxil, and cefprozil in confirmed or severe IgE-mediated allergy to amoxicillin or ampicillin."
+        },
+        {
+          "fr": "L'ancien chiffre historique de « 10 % de réactivité croisée globale » surestime le risque des céphalosporines à R1 distincte mais sous-estime le risque réel des céphalosporines à chaîne R1 partagée.",
+          "en": "The legacy '10% blanket cross-reactivity' rule overestimates risk for dissimilar R1 cephalosporins while underestimating true risk for shared-R1 aminocephalosporins."
+        },
+        {
+          "fr": "En cellulite, impétigo ou prophylaxie d'endocardite chez un patient allergique IgE à l'amoxicilline, remplacer céfalexine/céfadroxil par une céphalosporine à R1 distincte (si non-SCAR et spectre adapté) ou un agent non bêta-lactame selon l'INESSS.",
+          "en": "For skin/soft-tissue infections or prophylaxis in IgE amoxicillin-allergic patients, replace cephalexin/cefadroxil with a dissimilar-R1 cephalosporin (when spectrum fits and non-SCAR) or a non-beta-lactam per INESSS guidance."
+        }
+      ],
+      "conditions": [
+        "allergie-penicilline",
+        "reactivite-croisee-r1",
+        "penicillin-allergy"
+      ],
+      "medications": [
+        "amoxicillin",
+        "ampicillin",
+        "cephalexin",
+        "cefadroxil",
+        "cefprozil"
+      ],
+      "relatedProtocolIds": [
+        "pl67-impetigo",
+        "pl67-pharyngite-streptocoque",
+        "pl41-prophylaxie-antibiotique-valve"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "substitution-therapeutique"
+      ],
+      "publishedDate": "2019-06-04",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "picard-cross-reactivity-2019",
+          "authority": "J Allergy Clin Immunol Pract / PubMed",
+          "title": "Cross-Reactivity to Cephalosporins and Carbapenems in Penicillin-Allergic Patients: Two Systematic Reviews and Meta-Analyses (Picard M et al., 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31170539/",
+          "publishedDate": "2019-06-04",
+          "pmid": "31170539",
+          "doi": "10.1016/j.jaip.2019.05.038"
+        },
+        {
+          "id": "khan-drug-allergy-2022",
+          "authority": "J Allergy Clin Immunol / PubMed",
+          "title": "Drug allergy: A 2022 practice parameter update (Khan DA et al., 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36122788/",
+          "publishedDate": "2022-09-17",
+          "pmid": "36122788",
+          "doi": "10.1016/j.jaci.2022.08.028"
+        }
+      ]
+    },
+    {
+      "id": "beta-lactam-dissimilar-r1-cephalosporins-safe",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Céphalosporines à chaîne R1 distincte (< 1–2 % de réactivité croisée) : céfuroxime, céfixime, ceftriaxone, ceftazidime et céfazoline",
+        "en": "Dissimilar R1 Side-Chain Cephalosporins (< 1–2% Cross-Reactivity): Cefuroxime, Cefixime, Ceftriaxone, Ceftazidime, and Cefazolin"
+      },
+      "summary": {
+        "fr": "Les céphalosporines possédant une chaîne latérale R1 structurellement dissemblable de celle des pénicillines présentent un risque négligeable de réactivité croisée IgE (< 1 à 2 %, proche du risque de fond de la population générale). Cela inclut les agents courants au Québec : céfuroxime axétil, céfixime, ceftriaxone, ceftazidime et la céfazoline (dont la chaîne R1 tétrazolyl est unique parmi toutes les bêta-lactamines). Selon l'INESSS et les paramètres AAAAI/ACAAI 2022, ces céphalosporines peuvent généralement être administrées en toute sécurité malgré un antécédent d'allergie IgE aux pénicillines (même sévère, hors SCAR), tout en maintenant la surveillance clinique usuelle.",
+        "en": "Cephalosporins with R1 side chains structurally dissimilar from penicillins carry negligible IgE cross-reactivity (< 1–2%, comparable to background hypersensitivity rates). Key agents used in Québec include oral cefuroxime axetil and cefixime, plus parenteral ceftriaxone, ceftazidime, and cefazolin (which possesses a unique tetrazolyl R1 side chain shared with no other beta-lactam). Per INESSS and the 2022 AAAAI/ACAAI practice parameter, structurally dissimilar cephalosporins can generally be administered safely in patients with non-SCAR IgE penicillin allergy—including prior anaphylaxis—with standard clinical monitoring."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "En pharyngite streptococcique, sinusite, cystite ou gonorrhée chez un patient allergique IgE à la pénicilline (sans SCAR), céfuroxime, céfixime ou ceftriaxone demeurent des options bêta-lactamines sûres à chaîne R1 distincte.",
+          "en": "For strep pharyngitis, sinusitis, UTI, or gonorrhea in non-SCAR IgE penicillin-allergic patients, cefuroxime, cefixime, or ceftriaxone remain safe dissimilar-R1 beta-lactam options."
+        },
+        {
+          "fr": "La céfazoline possède une chaîne R1 unique sans homologie avec les pénicillines : elle demeure l'antibioprophylaxie chirurgicale de choix malgré une allergie à la pénicilline non-SCAR, évitant la vancomycine ou la clindamycine.",
+          "en": "Cefazolin has a unique R1 side chain not shared with penicillins, making it the preferred surgical prophylaxis despite non-SCAR penicillin allergy and avoiding inferior vancomycin/clindamycin substitution."
+        },
+        {
+          "fr": "Si le patient est allergique à une céphalosporine précise (ex. ceftriaxone), vérifier les similarités R1 entre céphalosporines (ex. ceftriaxone/céfotaxime/céfépime partagent une chaîne R1 méthoxyimino).",
+          "en": "When the index allergy is to a specific cephalosporin (e.g., ceftriaxone), check intra-cephalosporin R1 similarity (ceftriaxone, cefotaxime, and cefepime share a methoxyimino R1 group)."
+        }
+      ],
+      "conditions": [
+        "allergie-penicilline",
+        "penicillin-allergy",
+        "reactivite-croisee-r1"
+      ],
+      "medications": [
+        "cefuroxime",
+        "cefixime",
+        "ceftriaxone",
+        "ceftazidime",
+        "cefazolin"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-sinusite-bacterienne-aigue",
+        "pl31-gonorrhee-chlamydia"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "substitution-therapeutique",
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2022-09-17",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; INESSS & PubMed provenance",
+      "citations": [
+        {
+          "id": "picard-cross-reactivity-2019",
+          "authority": "J Allergy Clin Immunol Pract / PubMed",
+          "title": "Cross-Reactivity to Cephalosporins and Carbapenems in Penicillin-Allergic Patients: Two Systematic Reviews and Meta-Analyses (Picard M et al., 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31170539/",
+          "publishedDate": "2019-06-04",
+          "pmid": "31170539",
+          "doi": "10.1016/j.jaip.2019.05.038"
+        },
+        {
+          "id": "khan-drug-allergy-2022",
+          "authority": "J Allergy Clin Immunol / PubMed",
+          "title": "Drug allergy: A 2022 practice parameter update (Khan DA et al., 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36122788/",
+          "publishedDate": "2022-09-17",
+          "pmid": "36122788",
+          "doi": "10.1016/j.jaci.2022.08.028"
+        },
+        {
+          "id": "inesss-allergie-penicillines",
+          "authority": "INESSS Québec",
+          "title": "Allergie aux pénicillines — Outils d'aide à la décision clinique",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications/publication/allergie-aux-penicillines.html",
+          "publishedDate": "2017-06-01"
+        }
+      ]
+    },
+    {
+      "id": "carbapenems-and-aztreonam-penicillin-allergy",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Carbapénèmes et monobactame (aztréonam) — Réactivité croisée quasi nulle sauf l'exception ceftazidime-aztréonam",
+        "en": "Carbapenems and Monobactam (Aztreonam) — Negligible Cross-Reactivity Except the Ceftazidime-Aztreonam R1 Pair"
+      },
+      "summary": {
+        "fr": "Les études prospectives et méta-analyses (Gaeta et al., Picard et al.) confirment une réactivité croisée < 1 % (environ 0,8 %) entre les pénicillines et les carbapénèmes (méropénem, ertapénem, imipénem); ils peuvent être administrés sans test cutané préalable dans les allergies IgE aux pénicillines hors SCAR. L'aztréonam (monobactame) ne présente aucune réactivité croisée clinique avec les pénicillines ni avec la majorité des céphalosporines, MAIS partage une chaîne latérale R1 identique avec la ceftazidime (et céfidérocol) : éviter l'aztréonam en cas d'allergie confirmée à la ceftazidime et inversement.",
+        "en": "Prospective studies and meta-analyses (Gaeta et al., Picard et al.) confirm < 1% (~0.8%) IgE cross-reactivity between penicillins and carbapenems (meropenem, ertapenem, imipenem), supporting administration without prior skin testing in non-SCAR IgE penicillin allergy. The monobactam aztreonam exhibits zero clinical cross-reactivity with penicillins and most cephalosporins, EXCEPT it shares an identical R1 side chain with ceftazidime (and cefiderocol): avoid aztreonam in confirmed ceftazidime allergy and vice versa."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Méropénem et ertapénem (notamment en antibiothérapie IV à domicile / ATIVAD) sont sûrs (< 1 % de réactivité croisée) chez le patient allergique IgE aux pénicillines sans antécédent de SCAR.",
+          "en": "Meropenem and ertapenem (including outpatient IV antimicrobial therapy) are safe (< 1% cross-reactivity) in non-SCAR IgE penicillin-allergic patients without routine skin testing."
+        },
+        {
+          "fr": "L'aztréonam ne croise pas avec les pénicillines, mais partage la même chaîne R1 que la ceftazidime : toujours vérifier les allergies aux céphalosporines avant de recourir à l'aztréonam.",
+          "en": "Aztreonam does not cross-react with penicillins, yet shares an identical R1 side chain with ceftazidime; always check cephalosporin allergies before selecting aztreonam."
+        },
+        {
+          "fr": "En cas de SCAR documentée sous bêta-lactamine, consulter un allergologue ou infectiologue avant d'introduire un carbapénème.",
+          "en": "In patients with prior beta-lactam-induced SCAR, consult allergy or infectious diseases before introducing a carbapenem."
+        }
+      ],
+      "conditions": [
+        "allergie-penicilline",
+        "allergie-ceftazidime",
+        "reactivite-croisee-r1"
+      ],
+      "medications": [
+        "meropenem",
+        "ertapenem",
+        "aztreonam",
+        "ceftazidime"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "post-hospitalisation"
+      ],
+      "publishedDate": "2014-11-22",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "gaeta-aztreonam-carbapenems-2015",
+          "authority": "J Allergy Clin Immunol / PubMed",
+          "title": "Tolerability of aztreonam and carbapenems in patients with IgE-mediated hypersensitivity to penicillins (Gaeta F et al., 2015)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25457154/",
+          "publishedDate": "2014-11-22",
+          "pmid": "25457154",
+          "doi": "10.1016/j.jaci.2014.10.011"
+        },
+        {
+          "id": "picard-cross-reactivity-2019",
+          "authority": "J Allergy Clin Immunol Pract / PubMed",
+          "title": "Cross-Reactivity to Cephalosporins and Carbapenems in Penicillin-Allergic Patients (Picard M et al., 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31170539/",
+          "publishedDate": "2019-06-04",
+          "pmid": "31170539",
+          "doi": "10.1016/j.jaip.2019.05.038"
+        }
+      ]
+    },
+    {
+      "id": "pediatric-amoxicillin-delayed-viral-rash",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Éruption maculopapuleuse retardée sous amoxicilline chez l'enfant (infection virale / VEB) vs anaphylaxie et SCAR",
+        "en": "Pediatric Amoxicillin Delayed Non-Urticarial Maculopapular Rash (EBV/Viral) vs Anaphylaxis and SCAR"
+      },
+      "summary": {
+        "fr": "Chez l'enfant traité par amoxicilline lors d'une infection virale (notamment mononucléose à VEB ou virus respiratoires), une éruption maculopapuleuse (morbilliforme) retardée non urticarienne apparaissant vers les jours 5 à 10, sans angio-œdème, ni sibilances, ni atteinte muqueuse/bulleuse, ni fièvre nouvelle, reflète le plus souvent une interaction virus-médicament bénigne plutôt qu'une allergie IgE. L'étude québécoise de Mill et al. (Hôpital de Montréal pour enfants, JAMA Pediatrics 2016) a démontré que plus de 94 % des enfants étiquetés allergiques à l'amoxicilline tolèrent une provocation orale graduée. Toute atteinte muqueuse, bulles, œdème des lèvres ou détresse respiratoire impose le 911.",
+        "en": "In children receiving amoxicillin during a viral illness (classic EBV mononucleosis or respiratory viruses), a delayed non-urticarial maculopapular (morbilliform) rash appearing around days 5–10 without angioedema, wheezing, mucosal/blistering lesions, or new fever typically reflects a benign virus-drug exanthem rather than true IgE allergy. A Montréal cohort study (Mill et al., JAMA Pediatrics 2016) showed > 94% of labeled children tolerate graded oral amoxicillin challenge without immediate reactions. Any mucosal erosion, blistering, lip/tongue swelling, or breathing difficulty warrants immediate 911 care."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Distinguer l'éruption morbilliforme retardée bénigne (macules plates non prurigineuses ou peu prurigineuses, jour 5–10, état général préservé) de l'urticaire immédiate IgE (< 1–6 h) et des SCAR (bulles, muqueuses, fièvre -> 911).",
+          "en": "Distinguish benign delayed morbilliform rash (flat lesions, day 5–10, well-appearing child) from immediate IgE urticaria (< 1–6 h) and SCARs (blistering, mucosal involvement, fever -> 911)."
+        },
+        {
+          "fr": "Consigner précisément la description et encourager les parents à photographier l'éruption pour le médecin ou l'allergologue pédiatrique afin d'éviter une étiquette d'allergie définitive non fondée.",
+          "en": "Document exact rash timing/appearance and encourage parents to photograph the rash for the pediatrician or allergist to prevent lifelong inaccurate allergy labeling."
+        },
+        {
+          "fr": "En cas de symptômes bénins sans drapeau rouge hors clinique, orienter les parents vers Info-Santé 811 ou le médecin traitant; ne pas effectuer de provocation orale sans supervision médicale.",
+          "en": "For mild symptoms without red flags after hours, direct parents to Info-Santé 811 or the treating physician; do not attempt unsupervised home rechallenge."
+        }
+      ],
+      "conditions": [
+        "eruption-amoxicilline-enfant",
+        "allergie-penicilline",
+        "mononucleose-veb"
+      ],
+      "medications": [
+        "amoxicillin",
+        "amoxicillin-clavulanate"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "probleme-sante-courant-evaluation"
+      ],
+      "publishedDate": "2016-06-06",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "mill-pediatric-amoxicillin-2016",
+          "authority": "JAMA Pediatrics / PubMed",
+          "title": "Assessing the Diagnostic Properties of a Graded Oral Provocation Challenge for the Diagnosis of Immediate and Nonimmediate Reactions to Amoxicillin in Children (Mill C et al., 2016)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27043788/",
+          "publishedDate": "2016-06-06",
+          "pmid": "27043788",
+          "doi": "10.1001/jamapediatrics.2016.0033"
+        },
+        {
+          "id": "inesss-allergie-penicillines",
+          "authority": "INESSS Québec",
+          "title": "Allergie aux pénicillines — Outils d'aide à la décision clinique",
+          "url": "https://www.inesss.qc.ca/publications/repertoire-des-publications/publication/allergie-aux-penicillines.html",
+          "publishedDate": "2017-06-01"
+        }
+      ]
+    },
+    {
+      "id": "palace-rct-direct-oral-amoxicillin-challenge",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Essai randomisé PALACE (2023) — Provocation orale directe à l'amoxicilline chez les patients à faible risque (PEN-FAST < 3)",
+        "en": "PALACE Randomized Clinical Trial (2023) — Direct Oral Amoxicillin Challenge in Low-Risk Penicillin Allergy (PEN-FAST < 3)"
+      },
+      "summary": {
+        "fr": "L'essai clinique randomisé multicentrique PALACE (Copaescu et al., JAMA Internal Medicine 2023, incluant des centres canadiens/québécois, n = 382 adultes avec score PEN-FAST < 3) a démontré que la provocation orale directe à la pénicilline/amoxicilline sous surveillance médicale est non inférieure au protocole standard par tests cutanés préalables suivis d'une provocation (0,5 % vs 0,5 % de réaction immunitaire positive dans l'heure suivant l'administration, aucun événement grave). Ces résultats accélèrent le désétiquetage en clinique médicale/allergologie tout en définissant le rôle pivot du pharmacien communautaire dans le repérage et l'orientation.",
+        "en": "The multicenter PALACE randomized trial (Copaescu et al., JAMA Internal Medicine 2023, including Canadian/Québec sites, n = 382 adults with PEN-FAST < 3) proved direct oral penicillin challenge under medical supervision is non-inferior to skin-testing-first followed by oral challenge (0.5% vs 0.5% positive immune-mediated reactions within 1 hour, zero serious adverse events). These findings expand clinic-based de-labeling while underscoring the community pharmacist's role in screening, counseling, and referring eligible low-risk patients."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Chez l'adulte à faible risque (PEN-FAST < 3, hors SCAR), la provocation orale directe sous surveillance clinique sécuritaire (avec accès à l'épinéphrine) est aussi sûre que les tests cutanés préalables.",
+          "en": "In low-risk adults (PEN-FAST < 3, excluding SCAR), medically supervised direct oral challenge (with epinephrine available) matches the safety of skin-testing-first protocols."
+        },
+        {
+          "fr": "Le pharmacien communautaire ne réalise pas de provocation orale non encadrée à domicile : il documente PEN-FAST, informe le patient sur les bénéfices du désétiquetage et transmet une recommandation au médecin/GMF ou à la clinique d'allergologie.",
+          "en": "Community pharmacists should not initiate unsupervised home oral challenges; instead document PEN-FAST, counsel patients on de-labeling benefits, and refer to the family physician/GMF or allergy clinic."
+        },
+        {
+          "fr": "Après un désétiquetage confirmé par un clinicien, mettre à jour sans délai le dossier pharmacie (et aviser le patient de faire actualiser son dossier hospitalier/DSQ) pour éviter le retour de la fausse étiquette.",
+          "en": "Once formal de-labeling is confirmed, promptly update the pharmacy profile and advise the patient to update hospital/DSQ records to prevent relabeling."
+        }
+      ],
+      "conditions": [
+        "allergie-penicilline",
+        "penicillin-allergy",
+        "desetiquetage-allergie"
+      ],
+      "medications": [
+        "amoxicillin",
+        "penicillin-v"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl67-sinusite-bacterienne-aigue"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "demande-consultation"
+      ],
+      "publishedDate": "2023-09-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "copaescu-palace-2023",
+          "authority": "JAMA Internal Medicine / PubMed",
+          "title": "Efficacy of a Clinical Decision Rule to Enable Direct Oral Challenge in Patients With Low-Risk Penicillin Allergy: The PALACE Randomized Clinical Trial (Copaescu AM et al., 2023)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37459086/",
+          "publishedDate": "2023-09-01",
+          "pmid": "37459086",
+          "doi": "10.1001/jamainternmed.2023.2986"
+        },
+        {
+          "id": "trubiano-penfast-2020",
+          "authority": "JAMA Internal Medicine / PubMed",
+          "title": "Development and Validation of a Penicillin Allergy Clinical Decision Rule (Trubiano JA et al., 2020)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32176248/",
+          "publishedDate": "2020-05-01",
+          "pmid": "32176248",
+          "doi": "10.1001/jamainternmed.2020.0403"
+        }
+      ]
+    },
+    {
+      "id": "penicillin-delabeling-stewardship-cdiff-harms",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Antibiogouvernance et méfaits des fausses étiquettes d'allergie à la pénicilline (C. difficile et résistance)",
+        "en": "Antimicrobial Stewardship and Clinical Harms of Unverified Penicillin Allergy Labels (C. difficile and Resistance)"
+      },
+      "summary": {
+        "fr": "Plus de 90 % des patients portant une étiquette d'allergie à la pénicilline ne présentent pas d'allergie IgE vraie lors d'une évaluation formelle. Ces étiquettes non vérifiées entraînent le recours excessif à des antibiotiques de remplacement à large spectre ou moins efficaces (fluoroquinolones, clindamycine, macrolides, vancomycine), augmentant significativement les infections à Clostridioides difficile (+23 % dans l'étude de Macy et Contreras), la colonisation à SARM/ERV, les infections du site opératoire, les échecs thérapeutiques et les hospitalisations. L'anamnèse allergique structurée par le pharmacien communautaire est un levier majeur d'antibiogouvernance au Québec.",
+        "en": "Over 90% of patients carrying a penicillin allergy label do not have true IgE-mediated allergy on formal testing. Unverified labels drive unnecessary substitution with broader-spectrum or less effective alternatives (fluoroquinolones, clindamycin, macrolides, vancomycin), significantly raising risks of Clostridioides difficile infection (+23% in Macy & Contreras), MRSA/VRE colonization, surgical site infections, treatment failure, and health-system costs. Structured pharmacist allergy reconciliation is a high-impact outpatient antimicrobial stewardship intervention in Québec."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Avant de substituer une bêta-lactamine par la clindamycine, une fluoroquinolone ou un macrolide, clarifier l'historique d'allergie et vérifier si une céphalosporine à chaîne R1 distincte est appropriée.",
+          "en": "Before substituting clindamycin, a fluoroquinolone, or a macrolide for a beta-lactam, clarify the allergy phenotype and assess whether a dissimilar-R1 cephalosporin is clinically appropriate."
+        },
+        {
+          "fr": "Ne jamais copier-coller une mention vague « allergie pénicilline » sans consigner la réaction précise, l'année approximative et les bêta-lactamines tolérées ultérieurement.",
+          "en": "Never carry forward a vague 'penicillin allergy' tag without documenting the exact reaction phenotype, approximate year, and any beta-lactams subsequently tolerated."
+        },
+        {
+          "fr": "Informer le patient des risques concrets liés à une fausse étiquette (diarrhée à C. difficile, tendinopathie/QT sous fluoroquinolones, moindre efficacité) pour soutenir la démarche de désétiquetage.",
+          "en": "Educate patients on tangible harms of inaccurate labels (C. difficile diarrhea, fluoroquinolone tendon/QT risks, lower cure rates) to encourage formal de-labeling."
+        }
+      ],
+      "conditions": [
+        "antibiogouvernance",
+        "allergie-penicilline",
+        "infection-clostridioides-difficile"
+      ],
+      "medications": [
+        "clindamycin",
+        "ciprofloxacin",
+        "levofloxacin",
+        "azithromycin",
+        "clarithromycin"
+      ],
+      "relatedProtocolIds": [
+        "pl67-sinusite-bacterienne-aigue",
+        "pl67-pharyngite-streptocoque",
+        "pl67-morsures-cutanees"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "substitution-therapeutique"
+      ],
+      "publishedDate": "2019-01-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "shenoy-penicillin-allergy-2019",
+          "authority": "JAMA / PubMed",
+          "title": "Evaluation and Management of Penicillin Allergy: A Review (Shenoy ES et al., 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30644987/",
+          "publishedDate": "2019-01-01",
+          "pmid": "30644987",
+          "doi": "10.1001/jama.2018.19283"
+        },
+        {
+          "id": "blumenthal-antibiotic-allergy-2019",
+          "authority": "The Lancet / PubMed",
+          "title": "Antibiotic allergy (Blumenthal KG et al., 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30558872/",
+          "publishedDate": "2018-12-14",
+          "pmid": "30558872",
+          "doi": "10.1016/s0140-6736(18)32218-9"
+        },
+        {
+          "id": "macy-penicillin-allergy-cdiff-2014",
+          "authority": "J Allergy Clin Immunol / PubMed",
+          "title": "Health care use and serious infection prevalence associated with penicillin allergy in hospitalized patients (Macy E, Contreras R, 2014)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24188976/",
+          "publishedDate": "2013-11-01",
+          "pmid": "24188976",
+          "doi": "10.1016/j.jaci.2013.09.021"
+        }
+      ]
+    }
+  ]
+}

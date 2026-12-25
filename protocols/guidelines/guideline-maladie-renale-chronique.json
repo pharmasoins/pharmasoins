@@ -15,6 +15,7 @@
     "cardiologie"
   ],
   "relatedProtocolIds": [
+    "chronic-maladie-renale-chronique",
     "chronic-hypertension-arterielle",
     "chronic-diabete-type-2",
     "chronic-insuffisance-cardiaque"

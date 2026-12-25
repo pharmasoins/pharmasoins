@@ -1,0 +1,725 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "extemporaneous-compounding-bud-and-nrt",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Préparations magistrales (DLU USP <795>, normes OPQ, suspensions pédiatriques) et pharmacothérapie de cessation tabagique au Québec",
+    "en": "Extemporaneous Compounding (USP <795> BUD, OPQ Standards, Pediatric Suspensions) and Québec Smoking Cessation Pharmacotherapy"
+  },
+  "description": {
+    "fr": "Recueil clinique bilingue pour les pharmaciens communautaires du Québec couvrant deux volets essentiels au comptoir : (1) les dates limites d'utilisation (DLU) par défaut selon USP <795> (révision 2023), les normes OPQ 2012.01 / 2014.01 / 2014.02 (catégories 1, 2 et 3 / médicaments dangereux), les points critiques des suspensions pédiatriques standardisées (CHU Sainte-Justine / MSQ) et la posologie sécuritaire en mL uniquement; (2) la pharmacothérapie de cessation tabagique au Québec (PL 41 / PL 67, désinduction CYP1A2, TRN combinée, varénicline / EAGLES, bupropion SR et cytisine PSN / ORCA-2).",
+    "en": "Bilingual Québec community pharmacy reference covering two core retail workflows: (1) USP <795> (2023 revision) default beyond-use dates (BUDs) by water activity, OPQ compounding standards 2012.01 / 2014.01 / 2014.02 (Categories 1/2/3 & hazardous drugs), standardized Québec pediatric oral suspensions (CHU Sainte-Justine / MSQ), and metric mL-only oral syringe dosing safety; (2) Québec pharmacist smoking cessation pharmacotherapy (Bill 41 / Bill 67, CYP1A2 de-induction, combination NRT, varenicline / EAGLES, bupropion SR, and NHP cytisine / ORCA-2)."
+  },
+  "disclaimer": {
+    "fr": "Outil de soutien documentaire Pharmasoins destiné aux pharmaciens du Québec; contenu généré automatiquement et non vérifié par un humain (automatically curated; not human verified). Un pharmacien licencié doit vérifier les formules maîtresses officielles (OPQ / CHU Sainte-Justine MSQ), les monographies de Santé Canada et la couverture publique en vigueur (sans présumer de l'admissibilité RAMQ) avant toute décision. En cas de surdosage pédiatrique grave, douleur thoracique aiguë ou crise suicidaire, composer immédiatement le 911. Pour un avis non urgent ou un suivi infirmier/psychosocial, composer Info-Santé 811.",
+    "en": "Pharmasoins documentation support for Québec pharmacists; automatically curated and not human verified. A licensed pharmacist must verify official master formulas (OPQ / CHU Sainte-Justine MSQ), Health Canada monographs, and live drug-plan eligibility (no automated RAMQ adjudication is claimed) before acting. For severe pediatric dosing emergencies, acute chest pain, or suicidal crisis, call 911 immediately. For non-urgent health or psychosocial advice, call Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-24",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Original bilingual FR/EN clinical synthesis grounded in OPQ Standards 2012.01, 2014.01, 2014.02, and PL 67 practice guides, USP <795> (2023 revision) water-activity BUD principles, CHU Sainte-Justine pediatric compounding standards, Health Canada DPD/LNHPD, CTFPHC 2025 smoking cessation guideline, Cochrane NRT/antidepressant reviews, EAGLES, and ORCA-2 RCTs with zero copied source prose.",
+    "lastReviewedAt": "2026-12-24",
+    "sourceAuthority": "OPQ; CHU Sainte-Justine; Health Canada DPD/LNHPD; CTFPHC 2025; Cochrane / Lancet / JAMA / NEJM (PubMed)",
+    "sourceUrls": [
+      "https://www.opq.org/materiel-documentation/norme-2012-01-preparations-magistrales-non-steriles-en-pharmacie/",
+      "https://www.opq.org/materiel-documentation/norme-2014-01-preparation-de-produits-steriles-non-dangereux-en-pharmacie/",
+      "https://www.opq.org/materiel-documentation/norme-2014-02-preparation-de-produits-steriles-dangereux-en-pharmacie/",
+      "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "https://www.opq.org/materiel-documentation/activites-professionnelles-resume-des-nouveautes-projet-de-loi-67/",
+      "https://www.chusj.org/",
+      "https://www.fda.gov/drugs/human-drug-compounding/human-drug-compounding-laws",
+      "https://health-products.canada.ca/dpd-bdpp/",
+      "https://health-products.canada.ca/lnhpd-bdpsnh/",
+      "https://www.canada.ca/en/health-canada/services/smoking-tobacco/quit-smoking.html",
+      "https://pubmed.ncbi.nlm.nih.gov/40961477/",
+      "https://pubmed.ncbi.nlm.nih.gov/37267528/",
+      "https://pubmed.ncbi.nlm.nih.gov/39405569/",
+      "https://pubmed.ncbi.nlm.nih.gov/27621414/",
+      "https://pubmed.ncbi.nlm.nih.gov/40854602/",
+      "https://pubmed.ncbi.nlm.nih.gov/30997928/",
+      "https://pubmed.ncbi.nlm.nih.gov/37335995/",
+      "https://pubmed.ncbi.nlm.nih.gov/27116918/",
+      "https://pubmed.ncbi.nlm.nih.gov/37230961/",
+      "https://pubmed.ncbi.nlm.nih.gov/37432430/",
+      "https://pubmed.ncbi.nlm.nih.gov/25517706/"
+    ]
+  },
+  "items": [
+    {
+      "id": "usp795-2023-nonsterile-bud-defaults",
+      "sourceId": "opq-practice-guides",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "USP <795> (révision 2023) — Dates limites d'utilisation (DLU / BUD) par défaut selon l'activité de l'eau (Aw)",
+        "en": "USP <795> (2023 Revision) — Non-Sterile Compounding Default Beyond-Use Dates (BUDs) by Water Activity (Aw)"
+      },
+      "summary": {
+        "fr": "En l'absence de données de stabilité spécifiques publiées ou de monographie USP-NF validée pour la formule exacte, la révision 2023 du chapitre général USP <795> fixe les DLU maximales par défaut selon l'activité de l'eau (Aw) et la présence d'agent de conservation : (1) formes aqueuses sans agent de conservation (Aw >= 0,60) : 14 jours au réfrigérateur (2–8 °C); (2) formes aqueuses avec agent de conservation (Aw >= 0,60) : 35 jours à température ambiante contrôlée ou au réfrigérateur; (3) formes liquides orales non aqueuses (Aw < 0,60) : 90 jours à température ambiante contrôlée ou au réfrigérateur; (4) autres formes non aqueuses (Aw < 0,60 : topiques, crèmes/onguents anhydres, muqueuses, suppositoires, capsules, poudres) : 180 jours à température ambiante contrôlée. La DLU ne doit JAMAIS dépasser la date de péremption la plus rapprochée d'un ingrédient actif ou excipient.",
+        "en": "In the absence of formulation-specific stability-indicating data or a USP-NF monograph, the 2023 revision of USP General Chapter <795> sets default maximum beyond-use dates (BUDs) based on water activity (Aw) and preservatives: (1) non-preserved aqueous formulations (Aw >= 0.60): 14 days refrigerated (2–8 °C); (2) preserved aqueous formulations (Aw >= 0.60): 35 days at controlled room temperature or refrigerated; (3) non-aqueous oral liquids (Aw < 0.60): 90 days at controlled room temperature or refrigerated; (4) other non-aqueous dosage forms (Aw < 0.60: capsules, powders, non-aqueous topicals/dermal/mucosal preparations, suppositories): 180 days at controlled room temperature. Assigned BUD must NEVER exceed the earliest expiration date of any API or excipient."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Retenir les 4 plafonds par défaut USP <795> : 14 j (aqueux non préservé, 2–8 °C), 35 j (aqueux préservé, CRT/réfrig.), 90 j (liquide oral non aqueux, CRT/réfrig.), 180 j (autres non aqueux/topiques/suppositoires, CRT).",
+          "en": "Memorize the 4 USP <795> default ceilings: 14 d (non-preserved aqueous, 2–8 °C), 35 d (preserved aqueous, CRT/fridge), 90 d (non-aqueous oral liquid, CRT/fridge), 180 d (other non-aqueous/topicals/suppositories, CRT)."
+        },
+        {
+          "fr": "Toute crème, émulsion huile-dans-eau, gel aqueux ou suspension orale commerciale possède typiquement Aw >= 0,60 et relève donc des limites 14 j (sans conservateur) ou 35 j (avec conservateur) sauf étude de stabilité validée (avec essai USP <51>).",
+          "en": "Creams, oil-in-water emulsions, aqueous gels, and water-based oral suspensions typically have Aw >= 0.60 and are capped at 14 d (unpreserved) or 35 d (preserved) unless stability-indicating data plus USP <51> antimicrobial testing support extension."
+        },
+        {
+          "fr": "Toujours vérifier la date d'expiration la plus courte parmi tous les ingrédients/véhicules du lot : la DLU finale ne peut jamais la dépasser ni excéder les limites de la norme OPQ 2012.01.",
+          "en": "Always check the earliest expiry date of every component in the compounding log: assigned BUD can never exceed any ingredient expiry or OPQ Standard 2012.01 limits."
+        }
+      ],
+      "conditions": [
+        "preparations-magistrales",
+        "date-limite-utilisation",
+        "stabilite-pharmaceutique"
+      ],
+      "medications": [
+        "oral-suspensions",
+        "topical-compounds",
+        "suppositories"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-11-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; OPQ cite-only, FDA & PubMed provenance",
+      "citations": [
+        {
+          "id": "opq-norme-2012-01",
+          "authority": "Ordre des pharmaciens du Québec (OPQ)",
+          "title": "Norme 2012.01 — Préparations magistrales non stériles en pharmacie",
+          "url": "https://www.opq.org/materiel-documentation/norme-2012-01-preparations-magistrales-non-steriles-en-pharmacie/",
+          "publishedDate": "2012-01-01"
+        },
+        {
+          "id": "fda-compounding-laws",
+          "authority": "U.S. Food and Drug Administration (FDA)",
+          "title": "Human Drug Compounding Laws and Quality Standards Overview",
+          "url": "https://www.fda.gov/drugs/human-drug-compounding/human-drug-compounding-laws",
+          "publishedDate": "2024-01-01"
+        },
+        {
+          "id": "ijpc-bud-stability-2025",
+          "authority": "Int J Pharm Compd / PubMed",
+          "title": "Antimicrobial Effectiveness and Physicochemical Stability of Compounded Suspensions (2025)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40961477/",
+          "publishedDate": "2025-07-01",
+          "pmid": "40961477"
+        }
+      ]
+    },
+    {
+      "id": "opq-normes-compounding-categories-and-hazardous",
+      "sourceId": "opq-practice-guides",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Normes OPQ 2012.01, 2014.01 et 2014.02 — Catégories 1, 2 et 3 et confinement des médicaments dangereux",
+        "en": "OPQ Standards 2012.01, 2014.01, and 2014.02 — Categories 1, 2, and 3 and Hazardous Drug Containment"
+      },
+      "summary": {
+        "fr": "Au Québec, l'OPQ distingue trois normes de préparation : Norme 2012.01 (préparations magistrales non stériles), Norme 2014.01 (produits stériles non dangereux) et Norme 2014.02 (produits stériles dangereux). Sous la Norme 2012.01, les préparations non stériles se répartissent en Catégorie 1 (simples, aire dédiée délimitée), Catégorie 2 (complexité modérée/élevée, poudres dispersibles, capsules/suppositoires : local fermé ventilé avec évacuation externe) et Catégorie 3 (médicaments ou matières dangereux selon NIOSH/ASSTSAS : enceinte de confinement primaire ventilée C-PEC dans un local fermé en pression négative à évacuation extérieure et ÉPI complets). Une pharmacie sans installation de catégorie 3 doit confier ces magistrales à une pharmacie préparatrice qualifiée.",
+        "en": "In Québec, OPQ distinguishes three compounding standards: Standard 2012.01 (non-sterile compounding), Standard 2014.01 (non-hazardous sterile compounding), and Standard 2014.02 (hazardous sterile compounding). Under Standard 2012.01, non-sterile compounds fall into Category 1 (simple formulations in a physically delineated dedicated area), Category 2 (moderate/complex compounding, fine powders, capsules/suppositories: enclosed room with external exhaust), and Category 3 (hazardous drugs per NIOSH/ASSTSAS lists: Containment Primary Engineering Control / C-PEC inside a closed negative-pressure externally vented room with full PPE). Pharmacies lacking Category 3 infrastructure must outsource hazardous compounds to an accredited Québec compounding pharmacy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Toujours vérifier si un ingrédient actif figure sur la liste des médicaments dangereux (NIOSH / ASSTSAS) avant d'écraser ou composer : ex. spironolactone, méthotrexate, finastéride, hormones stéroïdiennes, antinéoplasiques, tacrolimus -> exigences Catégorie 3 / C-PEC.",
+          "en": "Always check NIOSH/ASSTSAS hazardous drug classification before crushing or compounding (e.g., spironolactone, methotrexate, finasteride, hormones, antineoplastics, tacrolimus -> Category 3 / C-PEC containment)."
+        },
+        {
+          "fr": "Ne pas confondre Norme 2012.01 (non stérile Cat. 1–3) avec Norme 2014.01 (stérile non dangereux) et Norme 2014.02 (stérile dangereux) lors de l'évaluation de conformité d'une préparation.",
+          "en": "Distinguish Standard 2012.01 (non-sterile Cat 1–3) from Standard 2014.01 (sterile non-hazardous) and Standard 2014.02 (sterile hazardous) when auditing compounding compliance."
+        },
+        {
+          "fr": "Consigner le numéro de lot, la date de péremption de chaque ingrédient, la formule maîtresse, le calcul de DLU et la double vérification dans le registre de préparation conformément à l'OPQ.",
+          "en": "Document component lot numbers, earliest expiry dates, master formula reference, BUD calculation, and pharmacist verification in the compounding log per OPQ rules."
+        }
+      ],
+      "conditions": [
+        "preparations-magistrales",
+        "medicaments-dangereux",
+        "conformite-opq"
+      ],
+      "medications": [
+        "spironolactone",
+        "methotrexate",
+        "finasteride",
+        "tacrolimus"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2014-01-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; OPQ cite-only provenance",
+      "citations": [
+        {
+          "id": "opq-norme-2012-01",
+          "authority": "Ordre des pharmaciens du Québec (OPQ)",
+          "title": "Norme 2012.01 — Préparations magistrales non stériles en pharmacie",
+          "url": "https://www.opq.org/materiel-documentation/norme-2012-01-preparations-magistrales-non-steriles-en-pharmacie/",
+          "publishedDate": "2012-01-01"
+        },
+        {
+          "id": "opq-norme-2014-01",
+          "authority": "Ordre des pharmaciens du Québec (OPQ)",
+          "title": "Norme 2014.01 — Préparation de produits stériles non dangereux en pharmacie",
+          "url": "https://www.opq.org/materiel-documentation/norme-2014-01-preparation-de-produits-steriles-non-dangereux-en-pharmacie/",
+          "publishedDate": "2014-01-01"
+        },
+        {
+          "id": "opq-norme-2014-02",
+          "authority": "Ordre des pharmaciens du Québec (OPQ)",
+          "title": "Norme 2014.02 — Préparation de produits stériles dangereux en pharmacie",
+          "url": "https://www.opq.org/materiel-documentation/norme-2014-02-preparation-de-produits-steriles-dangereux-en-pharmacie/",
+          "publishedDate": "2014-01-01"
+        }
+      ]
+    },
+    {
+      "id": "quebec-pediatric-extemporaneous-suspensions-stability",
+      "sourceId": "opq-practice-guides",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Suspensions magistrales pédiatriques courantes au Québec — Formules standardisées (CHU Sainte-Justine / MSQ) et points de stabilité",
+        "en": "Common Québec Pediatric Extemporaneous Oral Suspensions — Standardized Master Formulas (CHU Sainte-Justine / MSQ) and Stability Checkpoints"
+      },
+      "summary": {
+        "fr": "Au Québec, la transition hôpital-pharmacie des enfants recevant des liquides magistraux critiques (oméprazole 2 mg/mL dans tampon de bicarbonate de sodium, spironolactone, captopril, sildénafil, propranolol, furosémide, ursodiol, baclofène, clonidine) expose à de graves erreurs de concentration ou de perte d'activité si des formules non harmonisées sont utilisées. Toujours consulter la formule maîtresse standardisée du CHU Sainte-Justine / projet Magistrales standardisées au Québec (MSQ) ou de l'OPQ avant d'assigner la concentration, le véhicule, la température de conservation et la DLU : noter en particulier la sensibilité acide/thermique de l'oméprazole, l'oxydation rapide du captopril (antioxydant ou DLU réfrigérée courte) et le statut de médicament dangereux NIOSH de la spironolactone.",
+        "en": "During hospital-to-community discharge in Québec, high-risk pediatric extemporaneous suspensions (omeprazole 2 mg/mL in sodium bicarbonate buffer, spironolactone, captopril, sildenafil, propranolol, furosemide, ursodiol, baclofen, clonidine) carry major risks of concentration mismatch or chemical degradation if non-standardized recipes are used. Always verify the standardized CHU Sainte-Justine / MSQ (Magistrales standardisées au Québec) or OPQ master formula before setting concentration, vehicle, storage temperature, and BUD—specifically accounting for omeprazole acid/heat lability, rapid captopril oxidation (antioxidant/short refrigerated BUD), and spironolactone hazardous-drug handling."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Harmoniser la concentration (mg/mL) avec la formule de congé hospitalier / MSQ du CHU Sainte-Justine : ne jamais changer la concentration (ex. propranolol, clonidine ou sildénafil) sans réécrire le volume en mL et aviser clairement les parents et le prescripteur.",
+          "en": "Match concentration (mg/mL) to the hospital discharge / CHU Sainte-Justine MSQ master formula; never alter concentration (e.g., propranolol, clonidine, sildenafil) without recalculating mL volume and explicitly counseling parents and prescriber."
+        },
+        {
+          "fr": "Points critiques de stabilité : oméprazole 2 mg/mL (tampon NaHCO3 8,4 %, conserver à l'abri de la lumière et au froid selon la formule); captopril (dégradation oxydative rapide -> véhicule/antioxydant validé et DLU courte au frigo); spironolactone (précautions médicament dangereux NIOSH).",
+          "en": "Stability checkpoints: omeprazole 2 mg/mL (sodium bicarbonate buffer, light/cold protection per formula); captopril (rapid oxidation -> validated antioxidant/vehicle and short refrigerated BUD); spironolactone (NIOSH hazardous drug handling)."
+        },
+        {
+          "fr": "Vérifier s'il existe une spécialité commerciale homologuée par Santé Canada avant de préparer une magistrale afin de réduire la variabilité de puissance.",
+          "en": "Verify whether a Health Canada-authorized commercial liquid formulation exists before compounding extemporaneously to reduce potency variability."
+        }
+      ],
+      "conditions": [
+        "preparations-magistrales-pediatriques",
+        "reflux-pediatrique",
+        "cardiologie-pediatrique"
+      ],
+      "medications": [
+        "omeprazole",
+        "spironolactone",
+        "captopril",
+        "sildenafil",
+        "propranolol",
+        "furosemide",
+        "ursodiol",
+        "baclofen",
+        "clonidine"
+      ],
+      "relatedProtocolIds": [
+        "pl41-dyspepsie-reflux"
+      ],
+      "relatedBillingActIds": [
+        "post-hospitalisation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-05-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; CHU Sainte-Justine, OPQ & PubMed provenance",
+      "citations": [
+        {
+          "id": "chusj-portal",
+          "authority": "CHU Sainte-Justine",
+          "title": "CHU Sainte-Justine — Pharmacie et Magistrales standardisées au Québec (MSQ)",
+          "url": "https://www.chusj.org/",
+          "publishedDate": "2024-01-01"
+        },
+        {
+          "id": "omeprazole-stability-2023",
+          "authority": "Int J Pharm Compd / PubMed",
+          "title": "Stability of Omeprazole Extemporaneous Oral Solution (2023)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37267528/",
+          "publishedDate": "2023-05-01",
+          "pmid": "37267528"
+        },
+        {
+          "id": "oral-mix-suspension-stability-2024",
+          "authority": "Int J Pharm Compd / PubMed",
+          "title": "Stability of Extemporaneously Compounded Oral Suspensions with Oral Mix Vehicles (2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39405569/",
+          "publishedDate": "2024-09-01",
+          "pmid": "39405569"
+        }
+      ]
+    },
+    {
+      "id": "pediatric-oral-liquid-ml-only-dosing-safety",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Sécurité posologique des liquides pédiatriques — Seringue orale en mL uniquement et étiquetage « Bien agiter »",
+        "en": "Pediatric Oral Liquid Dosing Safety — Metric mL-Only Oral Syringes and Shake-Well Labeling"
+      },
+      "summary": {
+        "fr": "L'essai contrôlé randomisé de Yin et al. (Pediatrics 2016) a démontré que les erreurs de mesure des liquides pédiatriques sont nettement plus fréquentes avec les cuillères domestiques ou gobelets gradués qu'avec les seringues orales calibrées en millilitres (mL), les confusions entre cuillère à thé et cuillère à soupe entraînant des surdosages d'un facteur 3. Pour toute suspension magistrale ou commerciale pédiatrique, exprimer la posologie exclusivement en mL (jamais en cuillères), remettre une seringue orale adaptée avec embout d'adaptation, faire démontrer le volume au parent (« teach-back ») et apposer l'étiquette auxiliaire « Bien agiter avant chaque dose » pour prévenir la sédimentation du principe actif.",
+        "en": "The randomized experiment by Yin et al. (Pediatrics 2016) proved liquid medication dosing errors occur far more often with household spoons or dosing cups than with metric oral syringes, with teaspoon-versus-tablespoon confusion causing 3-fold overdoses. For every pediatric compounded or commercial suspension, express doses exclusively in metric mL (never teaspoons), dispense an appropriately sized oral syringe with press-in bottle adapter, confirm parent teach-back demonstration, and affix prominent 'Shake Well Before Each Dose' and storage/BUD labels to prevent drug settling."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Toujours indiquer le poids récent en kilogrammes (kg), vérifier la dose en mg/kg/dose et libeller le volume exclusivement en mL avec un zéro initial (ex. « 0,5 mL » et jamais « .5 mL ») sans zéro final inutile (« 5 mL » et non « 5.0 mL »).",
+          "en": "Always confirm recent weight in kg, verify mg/kg/dose, and label volumes strictly in mL with leading zeros ('0.5 mL', never '.5 mL') and no trailing zeros ('5 mL', never '5.0 mL')."
+        },
+        {
+          "fr": "Fournir une seringue orale adaptée au volume exact (ex. seringue 1 mL ou 3 mL pour faibles volumes de clonidine/propranolol/captopril) et souligner la ligne de mesure avec le parent.",
+          "en": "Provide an oral syringe matched to the dose volume (e.g., 1 mL or 3 mL syringe for small clonidine/propranolol/captopril doses) and demonstrate drawing up the exact mark."
+        },
+        {
+          "fr": "En cas de surdosage accidentel chez un enfant présentant somnolence anormale, bradycardie ou détresse respiratoire -> appeler le 911; pour un doute posologique sans symptôme grave, contacter le Centre antipoison du Québec ou Info-Santé 811.",
+          "en": "For accidental pediatric overdose with lethargy, bradycardia, or breathing trouble -> call 911; for dosing uncertainty without severe symptoms, contact the Québec Poison Control Centre or Info-Santé 811."
+        }
+      ],
+      "conditions": [
+        "securite-medicamenteuse-pediatrique",
+        "erreur-posologique",
+        "preparations-magistrales-pediatriques"
+      ],
+      "medications": [
+        "omeprazole",
+        "propranolol",
+        "clonidine",
+        "captopril",
+        "spironolactone"
+      ],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2016-09-12",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed & OPQ provenance",
+      "citations": [
+        {
+          "id": "yin-pediatric-liquid-dosing-2016",
+          "authority": "Pediatrics / PubMed",
+          "title": "Liquid Medication Errors and Dosing Tools: A Randomized Controlled Experiment (Yin HS et al., 2016)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27621414/",
+          "publishedDate": "2016-09-12",
+          "pmid": "27621414",
+          "doi": "10.1542/peds.2016-0357"
+        },
+        {
+          "id": "opq-norme-2012-01",
+          "authority": "Ordre des pharmaciens du Québec (OPQ)",
+          "title": "Norme 2012.01 — Préparations magistrales non stériles en pharmacie",
+          "url": "https://www.opq.org/materiel-documentation/norme-2012-01-preparations-magistrales-non-steriles-en-pharmacie/",
+          "publishedDate": "2012-01-01"
+        }
+      ]
+    },
+    {
+      "id": "quebec-smoking-cessation-bill41-pl67-scope",
+      "sourceId": "opq-practice-guides",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Cessation tabagique en pharmacie au Québec (PL 41 / PL 67) — Champ de pratique, soutien comportemental et désinduction CYP1A2",
+        "en": "Québec Pharmacist Smoking Cessation Scope (Bill 41 / Bill 67) — Clinical Framework, Behavioral Support, and CYP1A2 De-Induction"
+      },
+      "summary": {
+        "fr": "Au Québec, l'encadrement professionnel (Loi 41 pour les TRN, élargi par le projet de loi 67 et les guides OPQ aux aides pharmacologiques sur ordonnance comme la varénicline et le bupropion SR) place le pharmacien en première ligne pour évaluer la dépendance nicotinique (indice HSI), amorcer la pharmacothérapie, orienter vers les services J'ARRÊTE et assurer le suivi. La couverture du régime public (historiquement structurée en blocs de 12 semaines, puis actualisée dans la Liste des médicaments) doit toujours être vérifiée dans les outils officiels avant la délivrance. SÉCURITÉ CRITIQUE : l'arrêt de la fumée (même sous TRN) entraîne en 3 à 14 jours une désinduction du CYP1A2 augmentant fortement la clozapine, l'olanzapine, la théophylline et le RIN sous warfarine.",
+        "en": "Québec's regulatory scope (initiated under Bill 41 for NRT and expanded under Bill 67 / OPQ practice guides to cover Schedule I varenicline and bupropion SR) places community pharmacists at the front line to score nicotine dependence (HSI), initiate pharmacotherapy, connect patients with behavioral Quitline support (J'ARRÊTE), and conduct follow-ups. Always verify current public-plan eligibility directly against official provincial lists (traditionally structured around 12-week treatment courses with recent updates; no automated RAMQ adjudication is performed here). CRITICAL SAFETY CHECK: stopping tobacco smoke (even on NRT) reverses CYP1A2 induction within 3–14 days, sharply raising clozapine, olanzapine, theophylline levels and warfarin INR."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Toujours associer la pharmacothérapie à un soutien comportemental structuré (suivi à 1–2 sem. et 4–12 sem. + référence aux services J'ARRÊTE), conformément à la ligne directrice canadienne CTFPHC 2025.",
+          "en": "Always pair pharmacotherapy with structured behavioral counseling (1–2 wk and 4–12 wk follow-ups plus provincial Quitline referral), aligned with the 2025 CTFPHC Canadian guideline."
+        },
+        {
+          "fr": "Avant la date d'arrêt, dépister clozapine, olanzapine, théophylline et warfarine : la nicotine des TRN ne maintient PAS l'induction du CYP1A2 -> aviser sans délai le prescripteur pour réduction de dose et contrôle plasmatique/RIN.",
+          "en": "Prior to quit date, screen for clozapine, olanzapine, theophylline, and warfarin: NRT does NOT maintain CYP1A2 induction -> alert the prescriber proactively for dose adjustment and TDM/INR checks."
+        },
+        {
+          "fr": "Exclure d'emblée un syndrome coronarien aigu instable (<= 2 semaines), un AVC aigu ou une crise suicidaire active (urgence 911) ainsi que la grossesse/allaitement (counseling prioritaire + coordination obstétricale).",
+          "en": "Screen out unstable ACS (<= 2 weeks), acute stroke, or active suicidal crisis (call 911) and pregnancy/lactation (intensive counseling first plus obstetric coordination)."
+        }
+      ],
+      "conditions": [
+        "cessation-tabagique",
+        "dependance-nicotinique",
+        "desinduction-cyp1a2"
+      ],
+      "medications": [
+        "nicotine",
+        "varenicline",
+        "bupropion",
+        "cytisine",
+        "clozapine",
+        "olanzapine",
+        "warfarin",
+        "theophylline"
+      ],
+      "relatedProtocolIds": [
+        "pl41-cessation-tabagique"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "opinion-pharmaceutique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2025-08-24",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; OPQ cite-only & CTFPHC / PubMed provenance",
+      "citations": [
+        {
+          "id": "ctfphc-smoking-2025",
+          "authority": "CMAJ (Canadian Task Force on Preventive Health Care) / PubMed",
+          "title": "Recommendations on interventions for tobacco smoking cessation in adults in Canada (2025)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40854602/",
+          "publishedDate": "2025-08-24",
+          "pmid": "40854602",
+          "doi": "10.1503/cmaj.241584"
+        },
+        {
+          "id": "opq-guide-activites",
+          "authority": "Ordre des pharmaciens du Québec (OPQ)",
+          "title": "Guide d'exercice — Les activités professionnelles des pharmaciens",
+          "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+          "publishedDate": "2026-10-14"
+        },
+        {
+          "id": "opq-pl67-resume",
+          "authority": "Ordre des pharmaciens du Québec (OPQ)",
+          "title": "Activités professionnelles — Résumé des nouveautés du projet de loi 67",
+          "url": "https://www.opq.org/materiel-documentation/activites-professionnelles-resume-des-nouveautes-projet-de-loi-67/",
+          "publishedDate": "2026-10-14"
+        }
+      ]
+    },
+    {
+      "id": "combination-nrt-first-line-smoking-cessation",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Thérapie de remplacement de la nicotine (TRN) combinée en 1re ligne — Timbre transdermique + forme rapide au besoin (Cochrane)",
+        "en": "First-Line Combination Nicotine Replacement Therapy (NRT) — Transdermal Patch Plus Fast-Acting PRN (Cochrane)"
+      },
+      "summary": {
+        "fr": "Les revues systématiques Cochrane (Lindson 2019 / mise à jour Theodoulou 2023) démontrent avec un haut niveau de preuve que la TRN combinée — associant un timbre transdermique à action prolongée (amorce 21 mg/24 h si >= 10–15 cigarettes/jour, puis sevrage par paliers 14 mg et 7 mg sur 8 à 12 semaines; ou 14 mg si consommation moindre) PLUS une forme à action rapide au besoin (gomme 2 ou 4 mg, pastille 2 ou 4 mg, inhalateur ou vaporisateur buccal 1 mg) — augmente significativement les taux d'abstinence à long terme comparativement à une TRN en monothérapie (RR ~1,25–1,27). La forme rapide soulage les envies aiguës percées sans majorer les effets indésirables graves.",
+        "en": "Cochrane systematic reviews (Lindson 2019 / updated Theodoulou 2023) provide high-certainty evidence that combination NRT—pairing a long-acting transdermal nicotine patch (21 mg/24 h start if >= 10–15 cigarettes/day, stepping down to 14 mg then 7 mg over 8–12 weeks; or 14 mg start for lighter smokers) PLUS a fast-acting PRN rescue form (nicotine gum 2/4 mg, lozenge 2/4 mg, inhaler, or 1 mg oral spray)—achieves significantly higher long-term quit rates than single-form NRT (RR ~1.25–1.27) while safely blunting breakthrough cravings."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Proposer d'emblée la TRN combinée (timbre 21 mg/24 h + forme rapide PRN) chez tout fumeur >= 10–15 cig/j ou dépendance modérée/élevée (HSI >= 3) plutôt qu'un timbre seul.",
+          "en": "Recommend combination NRT (21 mg/24 h patch + fast-acting PRN) upfront for smokers >= 10–15 cig/day or moderate-to-high dependence (HSI >= 3) rather than patch monotherapy."
+        },
+        {
+          "fr": "Technique essentielle : alterner le site cutané sec et glabre du timbre chaque jour (retirer au coucher si rêves intenses/insomnie); pour gomme/pastille, appliquer la méthode « mâcher puis parquer » contre la joue et éviter café/jus acides 15 min avant.",
+          "en": "Key technique: rotate clean hairless patch sites daily (remove at bedtime if vivid dreams/insomnia occur); teach chew-and-park for gum/lozenge and avoid acidic drinks/coffee 15 min prior."
+        },
+        {
+          "fr": "La TRN est sécuritaire en maladie cardiovasculaire stable; en cas de douleur thoracique aiguë ou SCA instable (<= 2 semaines), suspendre et composer le 911.",
+          "en": "NRT is safe in stable cardiovascular disease; for acute chest pain or unstable ACS (<= 2 weeks), stop and call 911 immediately."
+        }
+      ],
+      "conditions": [
+        "cessation-tabagique",
+        "dependance-nicotinique"
+      ],
+      "medications": [
+        "nicotine-patch",
+        "nicotine-gum",
+        "nicotine-lozenge",
+        "nicotine-inhaler",
+        "nicotine-oral-spray"
+      ],
+      "relatedProtocolIds": [
+        "pl41-cessation-tabagique"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "administration-demonstration-usage"
+      ],
+      "publishedDate": "2019-04-18",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; Cochrane / Health Canada / PubMed provenance",
+      "citations": [
+        {
+          "id": "lindson-cochrane-nrt-2019",
+          "authority": "Cochrane Database Syst Rev / PubMed",
+          "title": "Different doses, durations and modes of delivery of nicotine replacement therapy for smoking cessation (Lindson N et al., 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30997928/",
+          "publishedDate": "2019-04-18",
+          "pmid": "30997928",
+          "doi": "10.1002/14651858.cd013308"
+        },
+        {
+          "id": "theodoulou-cochrane-nrt-2023",
+          "authority": "Cochrane Database Syst Rev / PubMed",
+          "title": "Different doses, durations and modes of delivery of nicotine replacement therapy for smoking cessation — 2023 Update (Theodoulou A et al., 2023)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37335995/",
+          "publishedDate": "2023-06-19",
+          "pmid": "37335995",
+          "doi": "10.1002/14651858.cd013308.pub2"
+        },
+        {
+          "id": "health-canada-quit-smoking",
+          "authority": "Health Canada / Santé Canada",
+          "title": "Quit smoking — Smoking cessation medications and support",
+          "url": "https://www.canada.ca/en/health-canada/services/smoking-tobacco/quit-smoking.html",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "varenicline-eagles-rct-and-renal-dosing",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Varénicline — Efficacité en monothérapie, innocuité neuropsychiatrique (essai EAGLES) et ajustement rénal",
+        "en": "Varenicline — Monotherapy Efficacy, Neuropsychiatric Safety (EAGLES RCT), and Renal Dosing"
+      },
+      "summary": {
+        "fr": "La varénicline (agoniste partiel sélectif des récepteurs nicotiniques alpha4-bêta2) offre l'efficacité d'abstinence la plus élevée en monothérapie orale (schéma standard : 0,5 mg PO DIE jours 1–3, 0,5 mg BID jours 4–7, puis 1 mg PO BID pour 12 semaines, avec date d'arrêt entre les jours 8 et 14 ou approche flexible). L'essai randomisé à grande échelle EAGLES (Anthenelli et al., The Lancet 2016, n = 8144 fumeurs avec et sans trouble psychiatrique stable) n'a montré aucun excès significatif d'événements neuropsychiatriques modérés à sévères comparativement au timbre de nicotine ou au placebo, tout en confirmant une abstinence supérieure. Prendre avec aliments et un grand verre d'eau pour atténuer les nausées; plafonner la dose si ClCr < 30 mL/min.",
+        "en": "Varenicline (a selective alpha4-beta2 nicotinic receptor partial agonist) provides the highest single-agent oral abstinence efficacy (standard titration: 0.5 mg PO daily days 1–3, 0.5 mg BID days 4–7, then 1 mg PO BID for 12 weeks; target quit date days 8–14 or flexible quit). The landmark EAGLES RCT (Anthenelli et al., Lancet 2016, n = 8,144 smokers with and without stable psychiatric disorders) found no significant increase in moderate-to-severe neuropsychiatric adverse events versus nicotine patch or placebo while confirming superior quit rates. Take with food and a full glass of water to curb nausea; reduce maximum dose if CrCl < 30 mL/min."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Posologie rénale obligatoire si ClCr < 30 mL/min : amorcer à 0,5 mg PO DIE x 3 jours puis plafonner à 0,5 mg PO BID max (et 0,5 mg DIE max en hémodialyse).",
+          "en": "Mandatory renal dosing cap when CrCl < 30 mL/min: start 0.5 mg PO daily x 3 days then cap at max 0.5 mg PO BID (max 0.5 mg daily in hemodialysis)."
+        },
+        {
+          "fr": "Les troubles psychiatriques stables (dépression, anxiété, schizophrénie) ne contre-indiquent pas la varénicline (essai EAGLES), mais justifient un suivi à 1–2 semaines (rêves vifs, insomnie, humeur; 911 si idéation suicidaire aiguë).",
+          "en": "Stable psychiatric illness does not contraindicate varenicline (EAGLES), yet warrants 1–2 week follow-up for sleep/mood changes (call 911 for active suicidal ideation)."
+        },
+        {
+          "fr": "Conseiller la prise après un repas avec un grand verre d'eau (réduit les nausées de 30–40 %); si nausées persistantes malgré cela, envisager le maintien à 0,5 mg BID plutôt que l'abandon complet.",
+          "en": "Advise taking after meals with a full glass of water to lessen nausea; if nausea persists, maintaining 0.5 mg BID retains efficacy better than premature discontinuation."
+        }
+      ],
+      "conditions": [
+        "cessation-tabagique",
+        "dependance-nicotinique",
+        "insuffisance-renale"
+      ],
+      "medications": [
+        "varenicline"
+      ],
+      "relatedProtocolIds": [
+        "pl41-cessation-tabagique"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2016-04-22",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; Health Canada DPD & PubMed provenance",
+      "citations": [
+        {
+          "id": "anthenelli-eagles-2016",
+          "authority": "The Lancet / PubMed",
+          "title": "Neuropsychiatric safety and efficacy of varenicline, bupropion, and nicotine patch in smokers with and without psychiatric disorders (EAGLES; Anthenelli RM et al., 2016)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27116918/",
+          "publishedDate": "2016-04-22",
+          "pmid": "27116918",
+          "doi": "10.1016/s0140-6736(16)30272-0"
+        },
+        {
+          "id": "ctfphc-smoking-2025",
+          "authority": "CMAJ (CTFPHC) / PubMed",
+          "title": "Recommendations on interventions for tobacco smoking cessation in adults in Canada (2025)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40854602/",
+          "publishedDate": "2025-08-24",
+          "pmid": "40854602",
+          "doi": "10.1503/cmaj.241584"
+        },
+        {
+          "id": "health-canada-dpd",
+          "authority": "Health Canada / Santé Canada",
+          "title": "Drug Product Database (DPD) — Canadian Product Monographs",
+          "url": "https://health-products.canada.ca/dpd-bdpp/",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "bupropion-sr-smoking-cessation-seizure-safety",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Bupropion SR en cessation tabagique — Schéma d'amorce pré-arrêt et contre-indications strictes liées au seuil convulsif",
+        "en": "Bupropion SR for Smoking Cessation — Pre-Quit Titration and Strict Seizure-Threshold Contraindications"
+      },
+      "summary": {
+        "fr": "Le bupropion à libération soutenue (SR) est un traitement oral efficace de cessation tabagique (revue Cochrane 2023, Hajizadeh et al.), amorcé 1 à 2 semaines avant la date d'arrêt cible : 150 mg PO DIE pendant 3 jours, puis 150 mg PO BID (espacés d'au moins 8 heures, 2e dose en fin d'après-midi pour limiter l'insomnie) pour 7 à 12 semaines, sans dépasser 300 mg/jour (150 mg max par prise). Comme le bupropion abaisse le seuil convulsif de façon dose-dépendante, il est STRICTEMENT CONTRE-INDIQUÉ en cas de trouble convulsif/épilepsie, boulimie ou anorexie mentale (actuelle ou passée), sevrage brusque d'alcool ou de benzodiazépines, tumeur du SNC ou prise d'IMAO dans les 14 jours.",
+        "en": "Sustained-release bupropion (SR) is an effective oral smoking cessation therapy (Cochrane 2023 review, Hajizadeh et al.), started 1–2 weeks before the target quit date: 150 mg PO daily for 3 days, then 150 mg PO BID (spaced >= 8 hours apart, 2nd dose late afternoon to minimize insomnia) for 7–12 weeks, capped at 300 mg/day (max 150 mg single dose). Because bupropion dose-dependently lowers the seizure threshold, it is STRICTLY CONTRAINDICATED in seizure disorders, current or past bulimia/anorexia nervosa, abrupt alcohol or benzodiazepine/sedative withdrawal, CNS tumors, or MAOI use within 14 days."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Toujours dépister les 5 contre-indications absolues (convulsions, boulimie/anorexie, sevrage alcool/BZD, tumeur SNC, IMAO <= 14 j) ainsi que la duplication thérapeutique chez les patients déjà sous bupropion XL pour dépression.",
+          "en": "Always screen the 5 absolute contraindications (seizures, bulimia/anorexia, alcohol/BZD withdrawal, CNS tumor, MAOI <= 14 d) and prevent duplicate therapy in patients already taking bupropion XL for depression."
+        },
+        {
+          "fr": "Ne jamais écraser, mâcher ni couper les comprimés SR (perte de libération prolongée augmentant le pic plasmatique et le risque de convulsion); plafonner strictement à 300 mg/jour (150 mg BID).",
+          "en": "Never crush, chew, or split SR tablets (destroys extended release and spikes seizure risk); enforce strict max 300 mg/day (150 mg BID)."
+        },
+        {
+          "fr": "Surveiller la tension artérielle (surtout si associé à un timbre de nicotine) et l'inhibition puissante du CYP2D6 (ex. tamoxifène, venlafaxine, métoprolol); en cas de convulsion -> 911.",
+          "en": "Monitor blood pressure (especially if combined with nicotine patch) and potent CYP2D6 inhibition (tamoxifen, venlafaxine, metoprolol); call 911 immediately if a seizure occurs."
+        }
+      ],
+      "conditions": [
+        "cessation-tabagique",
+        "seuil-convulsif",
+        "dependance-nicotinique"
+      ],
+      "medications": [
+        "bupropion",
+        "nicotine-patch"
+      ],
+      "relatedProtocolIds": [
+        "pl41-cessation-tabagique",
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-05-24",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; Cochrane / Health Canada DPD / PubMed provenance",
+      "citations": [
+        {
+          "id": "hajizadeh-cochrane-bupropion-2023",
+          "authority": "Cochrane Database Syst Rev / PubMed",
+          "title": "Antidepressants for smoking cessation (Hajizadeh A et al., 2023)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37230961/",
+          "publishedDate": "2023-05-24",
+          "pmid": "37230961",
+          "doi": "10.1002/14651858.cd000031.pub6"
+        },
+        {
+          "id": "anthenelli-eagles-2016",
+          "authority": "The Lancet / PubMed",
+          "title": "Neuropsychiatric safety and efficacy of varenicline, bupropion, and nicotine patch (EAGLES; Anthenelli RM et al., 2016)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27116918/",
+          "publishedDate": "2016-04-22",
+          "pmid": "27116918",
+          "doi": "10.1016/s0140-6736(16)30272-0"
+        },
+        {
+          "id": "health-canada-dpd",
+          "authority": "Health Canada / Santé Canada",
+          "title": "Drug Product Database (DPD) — Bupropion SR Canadian Product Monographs",
+          "url": "https://health-products.canada.ca/dpd-bdpp/",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "cytisine-nhp-smoking-cessation-orca2",
+      "sourceId": "health-canada-lnhpd-and-phytosterols",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Cytisine (produit de santé naturel NPN au Canada) — Protocole dégressif de 25 jours et données ORCA-2 / NEJM",
+        "en": "Cytisine (Canadian Natural Health Product NPN) — 25-Day Stepped Regimen and ORCA-2 / NEJM Evidence"
+      },
+      "summary": {
+        "fr": "La cytisine (cytisinicline) est un alcaloïde végétal agoniste partiel des récepteurs nicotiniques alpha4-bêta2 homologué au Canada comme produit de santé naturel (PSN avec NPN vérifiable dans la BDPSNH de Santé Canada) et inclus dans les recommandations canadiennes CTFPHC 2025. Le schéma traditionnel dégressif de 25 jours (1,5 mg PO : J1–3 q2h max 6/j; J4–12 q2,5h max 5/j; J13–16 q3h max 4/j; J17–20 q5h max 3/j; J21–25 1–2/j; arrêt complet <= J5) a montré une abstinence supérieure à la TRN dans l'essai néo-zélandais (Walker et al., NEJM 2014), et l'essai ORCA-2 (Rigotti et al., JAMA 2023) a confirmé une efficacité marquée et une excellente tolérance à 6 et 12 semaines. Vérifier le NPN actif et les précautions cardiovasculaires; noter que le statut PSN implique généralement une absence de couverture publique standard (vérifier les règles en vigueur).",
+        "en": "Cytisine (cytisinicline) is a plant-derived alpha4-beta2 nicotinic partial agonist authorized in Canada as a non-prescription Natural Health Product (verifiable active NPN in Health Canada LNHPD) and recommended in the 2025 CTFPHC Canadian guideline. The traditional 25-day stepped-down schedule (1.5 mg PO: D1–3 q2h max 6/d; D4–12 q2.5h max 5/d; D13–16 q3h max 4/d; D17–20 q5h max 3/d; D21–25 1–2/d; complete quit by day 5) outperformed NRT in Walker et al. (NEJM 2014), while the ORCA-2 RCT (Rigotti et al., JAMA 2023) confirmed strong efficacy and tolerability across 6- and 12-week schedules. Verify active NPN and CV precautions; note that NHP status generally falls outside standard provincial drug-plan formularies (verify live coverage)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Option efficace et abordable sans ordonnance : vérifier le NPN homologué dans la BDPSNH de Santé Canada, remettre un calendrier visuel du schéma dégressif de 25 jours et fixer l'arrêt complet au plus tard au jour 5.",
+          "en": "Effective low-cost non-prescription option: verify an authorized NPN in Health Canada LNHPD, provide a written 25-day step-down schedule, and set complete quit no later than day 5."
+        },
+        {
+          "fr": "Éviter la cytisine en grossesse, allaitement, maladie coronarienne instable, infarctus/AVC récent, arythmie grave, HTA non maîtrisée ou en association avec la varénicline (même cible réceptrice).",
+          "en": "Avoid cytisine in pregnancy, lactation, unstable coronary disease, recent MI/stroke, severe arrhythmia, uncontrolled hypertension, or alongside varenicline (overlapping receptor target)."
+        },
+        {
+          "fr": "Expliquer les effets indésirables légers les plus fréquents (nausées, dyspepsie, sécheresse buccale, rêves vifs) et informer clairement le patient du coût direct potentiel en raison du statut PSN (sans présumer de remboursement RAMQ).",
+          "en": "Counsel on common mild side effects (nausea, dyspepsia, dry mouth, vivid dreams) and transparently note potential out-of-pocket NHP cost without making automated RAMQ coverage claims."
+        }
+      ],
+      "conditions": [
+        "cessation-tabagique",
+        "dependance-nicotinique",
+        "produit-sante-naturel"
+      ],
+      "medications": [
+        "cytisine"
+      ],
+      "relatedProtocolIds": [
+        "pl41-cessation-tabagique"
+      ],
+      "relatedBillingActIds": [
+        "prescription-preventive",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-07-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; Health Canada LNHPD & PubMed provenance",
+      "citations": [
+        {
+          "id": "rigotti-orca2-cytisine-2023",
+          "authority": "JAMA / PubMed",
+          "title": "Cytisinicline for Smoking Cessation: A Randomized Clinical Trial (ORCA-2; Rigotti NA et al., 2023)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37432430/",
+          "publishedDate": "2023-07-01",
+          "pmid": "37432430",
+          "doi": "10.1001/jama.2023.10042"
+        },
+        {
+          "id": "walker-cytisine-nrt-2014",
+          "authority": "New England Journal of Medicine / PubMed",
+          "title": "Cytisine versus nicotine for smoking cessation (Walker N et al., 2014)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25517706/",
+          "publishedDate": "2014-12-01",
+          "pmid": "25517706",
+          "doi": "10.1056/nejmoa1407764"
+        },
+        {
+          "id": "ctfphc-smoking-2025",
+          "authority": "CMAJ (CTFPHC) / PubMed",
+          "title": "Recommendations on interventions for tobacco smoking cessation in adults in Canada (2025)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40854602/",
+          "publishedDate": "2025-08-24",
+          "pmid": "40854602",
+          "doi": "10.1503/cmaj.241584"
+        },
+        {
+          "id": "health-canada-lnhpd",
+          "authority": "Health Canada / Santé Canada",
+          "title": "Licensed Natural Health Products Database (LNHPD / BDPSNH)",
+          "url": "https://health-products.canada.ca/lnhpd-bdpsnh/",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    }
+  ]
+}

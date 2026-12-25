@@ -202,6 +202,7 @@ const FILES = [
   'scripts/clinical-audit-prepare.mjs',
   'scripts/audit-protocols.mjs',
   'scripts/audit-guidelines.mjs',
+  'scripts/audit-swm-parity.mjs',
   'scripts/compile-protocols-to-dkg.mjs',
   'scripts/build-dpd-for-protocols.mjs',
   'scripts/signoff-protocol.mjs',

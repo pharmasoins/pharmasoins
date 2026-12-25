@@ -1,0 +1,770 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "perioperative-medication-hold-guidance",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Suspension périopératoire des médicaments — Antithrombotiques, iSGLT2, GLP-1, AINS, œstrogènes, DMARD et antihypertenseurs",
+    "en": "Perioperative Medication Hold Guidance — Antithrombotics, SGLT2i, GLP-1 RAs, NSAIDs, Estrogens, DMARDs, and Antihypertensives"
+  },
+  "description": {
+    "fr": "Synthèse clinique bilingue destinée aux pharmaciens communautaires du Québec pour accompagner la préparation préopératoire : fenêtres d'arrêt des AOD (étude PAUSE), gestion de la warfarine sans relais de routine (essai BRIDGE), antiplaquettaires et avertissement critique sur la bithérapie après tuteur coronarien, arrêt >= 3 jours des iSGLT2 (acidocétose euglycémique), agonistes GLP-1/GIP et aspiration gastrique, AINS/COX-2 et œstrogènes (TEV), DMARD/biologiques (ACR/AAHKS) et principes du matin opératoire pour antihypertenseurs et antidiabétiques.",
+    "en": "Bilingual clinical synthesis for Québec community pharmacists supporting preoperative medication counseling: DOAC interruption windows (PAUSE study), warfarin hold and no-routine-bridging rule (BRIDGE RCT), antiplatelet holds and critical coronary stent DAPT warning, >= 3-day SGLT2 inhibitor hold for euglycemic DKA prevention, GLP-1/GIP receptor agonist aspiration guidance, NSAIDs/COX-2 and systemic estrogen VTE holds, ACR/AAHKS DMARD/biologic timing, and day-of-surgery antihypertensive and glycemic principles."
+  },
+  "disclaimer": {
+    "fr": "Outil de soutien documentaire Pharmasoins destiné aux pharmaciens du Québec; contenu généré automatiquement et non vérifié par un humain (automatically curated; not human verified). Un pharmacien licencié doit toujours valider le calendrier d'arrêt avec la clinique de préadmission chirurgicale, l'anesthésiologiste ou le spécialiste traitant avant de modifier tout médicament. En cas de saignement majeur, douleur thoracique, dyspnée aiguë, déficit neurologique ou suspicion d'acidocétose, composer immédiatement le 911. Pour un avis non urgent, composer Info-Santé 811.",
+    "en": "Pharmasoins documentation support for Québec pharmacists; automatically curated and not human verified. A licensed pharmacist must always verify hold schedules with the surgical pre-admission clinic, anesthesiologist, or specialist before altering any medication. For major bleeding, chest pain, acute dyspnea, stroke signs, or suspected diabetic ketoacidosis, call 911 immediately. For non-urgent advice, call Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-24",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Original bilingual FR/EN clinical synthesis grounded in PAUSE (JAMA Intern Med 2019), BRIDGE (NEJM 2015), ACCP 2022 Perioperative Antithrombotic Guideline, POISE-2 (NEJM 2014), Health Canada / SPAQI Endocrine & Cardiovascular consensus statements, ASA/Multisociety 2024 GLP-1 guidance, ACR/AAHKS 2022 antirheumatic guideline, CCS perioperative guideline, STOP-or-NOT (JAMA 2024), and Thrombosis Canada cite-only guidance with zero copied source prose.",
+    "lastReviewedAt": "2026-12-24",
+    "sourceAuthority": "Thrombosis Canada; ACCP; Health Canada; SPAQI; ASA/CAS; ACR/AAHKS; AHA/ACC / CCS (PubMed)",
+    "sourceUrls": [
+      "https://thrombosiscanada.ca/hcp/practice/clinical_guides",
+      "https://www.canada.ca/en/health-canada/services/drugs-health-products/medeffect-canada.html",
+      "https://www.asahq.org/about-asa/newsroom/news-releases/2023/06/american-society-of-anesthesiologists-consensus-based-guidance-on-preoperative",
+      "https://www.cas.ca/en/home",
+      "https://rheumatology.org/perioperative-management-guideline",
+      "https://pubmed.ncbi.nlm.nih.gov/31380891/",
+      "https://pubmed.ncbi.nlm.nih.gov/26095867/",
+      "https://pubmed.ncbi.nlm.nih.gov/35964704/",
+      "https://pubmed.ncbi.nlm.nih.gov/24679062/",
+      "https://pubmed.ncbi.nlm.nih.gov/31060732/",
+      "https://pubmed.ncbi.nlm.nih.gov/28736981/",
+      "https://pubmed.ncbi.nlm.nih.gov/39480373/",
+      "https://pubmed.ncbi.nlm.nih.gov/38485834/",
+      "https://pubmed.ncbi.nlm.nih.gov/33714600/",
+      "https://pubmed.ncbi.nlm.nih.gov/35933139/",
+      "https://pubmed.ncbi.nlm.nih.gov/35722708/",
+      "https://pubmed.ncbi.nlm.nih.gov/36058586/",
+      "https://pubmed.ncbi.nlm.nih.gov/39212270/",
+      "https://pubmed.ncbi.nlm.nih.gov/27865641/",
+      "https://pubmed.ncbi.nlm.nih.gov/39320289/"
+    ]
+  },
+  "items": [
+    {
+      "id": "doac-perioperative-hold-pause-protocol",
+      "sourceId": "thrombosis-canada",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "AOD en périopératoire (étude PAUSE / Thrombose Canada) — Fenêtres d'arrêt selon le risque hémorragique et la ClCr",
+        "en": "Perioperative DOAC Hold Windows (PAUSE Study / Thrombosis Canada) — Stratification by Bleed Risk and CrCl"
+      },
+      "summary": {
+        "fr": "Le protocole standardisé de l'étude prospective PAUSE (Douketis et al., JAMA Intern Med 2019, n = 3007) permet d'interrompre et de reprendre les AOD sans dosage de coagulation ni relais héparinique de routine, avec de faibles taux de saignement majeur et de thromboembolie. Pour les inhibiteurs du facteur Xa (apixaban, rivaroxaban, édoxaban) : suspendre 1 journée complète avant une intervention à risque hémorragique faible/modéré et 2 journées complètes avant une intervention à risque élevé (incluant anesthésie neuraxiale). Pour le dabigatran : si ClCr >= 50 mL/min, suspendre 1 jour (faible/modéré) ou 2 jours (élevé); si ClCr 30–49 mL/min, suspendre 2 jours (faible/modéré) ou 4 jours (élevé). Reprise : ~24 h après risque faible/modéré et 48–72 h après risque élevé une fois l'hémostase assurée.",
+        "en": "The standardized PAUSE cohort protocol (Douketis et al., JAMA Intern Med 2019, n = 3,007) guides perioperative DOAC interruption without routine coagulation testing or heparin bridging, achieving low major bleeding and thromboembolism rates. For factor Xa inhibitors (apixaban, rivaroxaban, edoxaban): omit 1 full day before low/moderate bleed-risk procedures and 2 full days before high bleed-risk procedures (including neuraxial anesthesia). For dabigatran: if CrCl >= 50 mL/min, omit 1 day (low/mod) or 2 days (high); if CrCl 30–49 mL/min, omit 2 days (low/mod) or 4 days (high). Resume ~24 h post-op after low/mod risk and 48–72 h after high risk once hemostasis is secured."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne PAS utiliser de relais d'HBPM de routine lors de la suspension d'un AOD : le relais augmente le risque de saignement majeur sans réduire le risque d'AVC.",
+          "en": "Do NOT use routine LMWH bridging during DOAC interruption: bridging raises major bleeding risk without reducing stroke or VTE."
+        },
+        {
+          "fr": "Compter des journées complètes sans dose avant le jour J (ex. chirurgie le jeudi à risque élevé sous apixaban -> dernière dose le lundi soir, sans dose mardi ni mercredi).",
+          "en": "Count full dose-free calendar days prior to procedure day (e.g., high-risk surgery Thursday on apixaban -> last dose Monday evening; skip Tuesday and Wednesday)."
+        },
+        {
+          "fr": "En raison de l'effet anticoagulant maximal rapide des AOD (1 à 3 h), ne reprendre qu'après confirmation d'une hémostase chirurgicale stable; certaines interventions à risque minimal (extraction dentaire simple, cataracte) ne nécessitent souvent aucune interruption.",
+          "en": "Because DOACs reach peak anticoagulation within 1–3 h, resume only after surgical hemostasis is confirmed; minimal bleed-risk procedures (minor dental, cataract) often require no hold."
+        }
+      ],
+      "conditions": [
+        "fibrillation-auriculaire",
+        "thromboembolie-veineuse",
+        "gestion-perioperatoire"
+      ],
+      "medications": [
+        "apixaban",
+        "rivaroxaban",
+        "edoxaban",
+        "dabigatran"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-mensuelle",
+        "opinion-pharmaceutique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2019-11-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; Thrombosis Canada cite-only & PubMed provenance",
+      "citations": [
+        {
+          "id": "douketis-pause-2019",
+          "authority": "JAMA Internal Medicine / PubMed",
+          "title": "Perioperative Management of Patients With Atrial Fibrillation Receiving a Direct Oral Anticoagulant (PAUSE Study; Douketis JD et al., 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31380891/",
+          "publishedDate": "2019-11-01",
+          "pmid": "31380891",
+          "doi": "10.1001/jamainternmed.2019.2431"
+        },
+        {
+          "id": "accp-perioperative-2022",
+          "authority": "Chest (ACCP Clinical Practice Guideline) / PubMed",
+          "title": "Perioperative Management of Antithrombotic Therapy: An American College of Chest Physicians Clinical Practice Guideline (Douketis JD et al., 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35964704/",
+          "publishedDate": "2022-08-11",
+          "pmid": "35964704",
+          "doi": "10.1016/j.chest.2022.07.025"
+        },
+        {
+          "id": "thrombosis-canada-guides",
+          "authority": "Thrombosis Canada",
+          "title": "Thrombosis Canada Clinical Guides — Perioperative Management of Anticoagulants",
+          "url": "https://thrombosiscanada.ca/hcp/practice/clinical_guides",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "warfarin-perioperative-hold-bridge-rct",
+      "sourceId": "thrombosis-canada",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Warfarine en périopératoire et règle de non-relais de routine (essai BRIDGE / ACCP 2022)",
+        "en": "Perioperative Warfarin Hold and No-Routine-Bridging Rule (BRIDGE RCT / ACCP 2022)"
+      },
+      "summary": {
+        "fr": "Pour les interventions nécessitant l'interruption de la warfarine, suspendre la warfarine 5 jours avant l'intervention afin de viser un RIN préopératoire < 1,5 (vérifier le RIN la veille; une faible dose de vitamine K orale peut être envisagée par le médecin si le RIN demeure >= 1,5). L'essai randomisé BRIDGE (Douketis et al., NEJM 2015, n = 1884 en fibrillation auriculaire) a démontré que l'omission du relais par HBPM est non inférieure pour la prévention des thromboembolies artérielles (0,4 % vs 0,3 %) tout en réduisant significativement les saignements majeurs (1,3 % vs 3,2 %). Le relais par HBPM est strictement réservé aux patients à risque thromboembolique très élevé (valve mécanique mitrale ou aortique ancienne génération, TEV ou AVC récent < 3 mois, thrombophilie grave) sous direction spécialisée.",
+        "en": "When warfarin interruption is required, stop warfarin 5 days pre-procedure to target a pre-op INR < 1.5 (check INR the day prior; prescriber may consider low-dose oral vitamin K if INR remains >= 1.5). The BRIDGE RCT (Douketis et al., NEJM 2015, n = 1,884 in atrial fibrillation) proved forgoing LMWH bridging is non-inferior for arterial thromboembolism (0.4% vs 0.3%) while substantially cutting major bleeding (1.3% vs 3.2%). Reserve therapeutic LMWH bridging strictly for high thromboembolic risk patients (mechanical mitral or older-generation mechanical aortic valve, recent < 3 month VTE/stroke, severe thrombophilia) under specialist direction."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Suspendre la warfarine 5 jours avant la chirurgie (viser RIN < 1,5) et planifier le contrôle du RIN à J-1; reprendre habituellement la dose usuelle le soir même ou le lendemain une fois l'hémostase obtenue.",
+          "en": "Hold warfarin 5 days before surgery (target INR < 1.5) with a day-prior INR check; typically resume usual maintenance dose the evening of or day after surgery once hemostasis is secured."
+        },
+        {
+          "fr": "Éviter le relais HBPM de routine en fibrillation auriculaire standard; vérifier si le patient porte une valve mécanique ou a eu un événement thrombotique < 3 mois avant de confirmer l'absence de relais.",
+          "en": "Skip routine LMWH bridging in standard atrial fibrillation; confirm absence of mechanical heart valves or < 3 month VTE/stroke before confirming no bridging."
+        },
+        {
+          "fr": "Pour les interventions à risque hémorragique minimal (extraction dentaire simple, cataracte, petite biopsie cutanée), la warfarine est souvent poursuivie sans arrêt si le RIN est dans l'intervalle thérapeutique.",
+          "en": "For minimal bleed-risk procedures (simple dental extraction, cataract, minor skin biopsy), warfarin is generally continued uninterrupted if INR is therapeutic."
+        }
+      ],
+      "conditions": [
+        "fibrillation-auriculaire",
+        "valve-cardiaque-mecanique",
+        "gestion-perioperatoire"
+      ],
+      "medications": [
+        "warfarin",
+        "enoxaparin",
+        "dalteparin",
+        "tinzaparin",
+        "vitamin-k"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-anticoagulotherapie-mensuelle",
+        "opinion-pharmaceutique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2015-06-22",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; Thrombosis Canada cite-only & PubMed provenance",
+      "citations": [
+        {
+          "id": "douketis-bridge-2015",
+          "authority": "New England Journal of Medicine / PubMed",
+          "title": "Perioperative Bridging Anticoagulation in Patients with Atrial Fibrillation (BRIDGE Trial; Douketis JD et al., 2015)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/26095867/",
+          "publishedDate": "2015-06-22",
+          "pmid": "26095867",
+          "doi": "10.1056/nejmoa1501035"
+        },
+        {
+          "id": "accp-perioperative-2022",
+          "authority": "Chest (ACCP Clinical Practice Guideline) / PubMed",
+          "title": "Perioperative Management of Antithrombotic Therapy (Douketis JD et al., 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35964704/",
+          "publishedDate": "2022-08-11",
+          "pmid": "35964704",
+          "doi": "10.1016/j.chest.2022.07.025"
+        },
+        {
+          "id": "thrombosis-canada-guides",
+          "authority": "Thrombosis Canada",
+          "title": "Thrombosis Canada Clinical Guides — Warfarin Perioperative Management",
+          "url": "https://thrombosiscanada.ca/hcp/practice/clinical_guides",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "antiplatelet-perioperative-holds-and-stent-dapt",
+      "sourceId": "thrombosis-canada",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Antiplaquettaires en périopératoire (AAS, clopidogrel, ticagrélor, prasugrel) et avertissement critique sur les tuteurs coronariens",
+        "en": "Perioperative Antiplatelet Holds (ASA, Clopidogrel, Ticagrelor, Prasugrel) and Critical Coronary Stent DAPT Warning"
+      },
+      "summary": {
+        "fr": "Selon l'ACCP 2022 et Thrombose Canada, l'AAS à faible dose est généralement poursuivi en prévention cardiovasculaire secondaire (et surtout chez les porteurs de tuteur coronarien), sauf lors de chirurgies à risque hémorragique catastrophique en espace clos (neurochirurgie intracrânienne, segment postérieur de l'œil, certaines chirurgies rachidiennes) où l'arrêt est de 7 jours; dans POISE-2, l'arrêt en prévention primaire ou risque CV faible réduisait les saignements majeurs. Lorsque l'interruption d'un inhibiteur P2Y12 est requise : suspendre le clopidogrel 5 jours, le ticagrélor 3 à 5 jours et le prasugrel 7 jours avant l'intervention. AVERTISSEMENT CRITIQUE : ne jamais interrompre prématurément une bithérapie antiplaquettaire (DAPT) après un tuteur coronarien récent (< 1 à 6 mois) sans aval explicite de cardiologie.",
+        "en": "Per ACCP 2022 and Thrombosis Canada, low-dose ASA is generally continued for secondary cardiovascular prevention (and especially with coronary stents), except in closed-space catastrophic bleed-risk surgeries (intracranial, posterior-chamber eye, select spinal procedures) where a 7-day hold applies; in POISE-2, holding ASA in lower-risk non-cardiac surgery reduced major bleeding. When P2Y12 interruption is required: hold clopidogrel 5 days, ticagrelor 3–5 days, and prasugrel 7 days pre-procedure. CRITICAL WARNING: never prematurely interrupt dual antiplatelet therapy (DAPT) after recent coronary stenting (< 1–6 months) without explicit cardiology sign-off due to fatal stent thrombosis risk."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Délais d'arrêt préopératoires usuels des P2Y12 si chirurgie à risque hémorragique : clopidogrel 5 jours, ticagrélor 3–5 jours, prasugrel 7 jours; reprendre dans les 24 h postopératoires dès l'hémostase obtenue.",
+          "en": "Standard P2Y12 preoperative hold windows for bleeding-risk surgery: clopidogrel 5 days, ticagrelor 3–5 days, prasugrel 7 days; resume within 24 h post-op once hemostasis is secured."
+        },
+        {
+          "fr": "Toujours demander la date exacte de pose de tout tuteur coronarien ou syndrome coronarien aigu récent : si < 1–6 mois, bloquer tout arrêt autonome de DAPT et contacter cardiologie/chirurgie.",
+          "en": "Always verify exact date of any coronary stent placement or ACS: if < 1–6 months, prevent unapproved DAPT interruption and urgently coordinate with cardiology and surgery."
+        },
+        {
+          "fr": "Si le patient rapporte une douleur thoracique constrictive, dyspnée aiguë ou diaphorèse pendant une pause antiplaquettaire -> urgence 911 immédiate (thrombose de tuteur / SCA).",
+          "en": "If chest pressure, acute dyspnea, or diaphoresis develops during an antiplatelet hold -> call 911 immediately (suspected stent thrombosis / ACS)."
+        }
+      ],
+      "conditions": [
+        "coronaropathie",
+        "tuteur-coronarien",
+        "gestion-perioperatoire"
+      ],
+      "medications": [
+        "aspirin",
+        "clopidogrel",
+        "ticagrelor",
+        "prasugrel"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2022-08-11",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; Thrombosis Canada cite-only & PubMed provenance",
+      "citations": [
+        {
+          "id": "accp-perioperative-2022",
+          "authority": "Chest (ACCP Clinical Practice Guideline) / PubMed",
+          "title": "Perioperative Management of Antithrombotic Therapy (Douketis JD et al., 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35964704/",
+          "publishedDate": "2022-08-11",
+          "pmid": "35964704",
+          "doi": "10.1016/j.chest.2022.07.025"
+        },
+        {
+          "id": "devereaux-poise2-2014",
+          "authority": "New England Journal of Medicine / PubMed",
+          "title": "Aspirin in patients undergoing noncardiac surgery (POISE-2 Trial; Devereaux PJ et al., 2014)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24679062/",
+          "publishedDate": "2014-03-31",
+          "pmid": "24679062",
+          "doi": "10.1056/nejmoa1401105"
+        },
+        {
+          "id": "thrombosis-canada-guides",
+          "authority": "Thrombosis Canada",
+          "title": "Thrombosis Canada Clinical Guides — Perioperative Management of Antiplatelet Agents",
+          "url": "https://thrombosiscanada.ca/hcp/practice/clinical_guides",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "sglt2-inhibitors-perioperative-hold-eudka",
+      "sourceId": "health-canada-safety-reviews",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Inhibiteurs du SGLT2 en périopératoire — Arrêt obligatoire >= 3 jours complets (prévention de l'acidocétose euglycémique)",
+        "en": "Perioperative SGLT2 Inhibitor Hold (>= 3 Full Days) — Preventing Euglycemic Diabetic Ketoacidosis (euDKA)"
+      },
+      "summary": {
+        "fr": "Santé Canada, la FDA et le consensus SPAQI recommandent de suspendre l'empagliflozine, la dapagliflozine et la canagliflozine au moins 3 journées complètes avant toute chirurgie planifiée ou procédure exigeant un jeûne prolongé (4 jours pour l'ertugliflozine), y compris lorsque l'iSGLT2 est prescrit pour l'insuffisance cardiaque ou l'IRC sans diabète de type 2 selon le protocole chirurgical local. Le jeûne, la déshydratation et le stress opératoire précipitent une acidocétose diabétique euglycémique (euACD) potentiellement mortelle, où la glycémie capillaire peut rester < 14 mmol/L (voire normale) malgré une acidose métabolique sévère. Ne reprendre qu'après rétablissement d'une alimentation orale normale et résolution du stress aigu.",
+        "en": "Health Canada, FDA, and SPAQI consensus advise withholding empagliflozin, dapagliflozin, and canagliflozin for at least 3 full days before scheduled surgery or prolonged fasting procedures (4 days for ertugliflozin), confirming surgical team instructions even when used for heart failure or CKD. Fasting, hypovolemia, and surgical stress can trigger life-threatening euglycemic diabetic ketoacidosis (euDKA), where blood glucose remains < 14 mmol/L (or even normal) despite severe ketoacidosis. Resume postoperatively only after normal oral intake resumes and acute surgical/metabolic stress resolves."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Appliquer strictement l'arrêt >= 3 jours complets (72 h+) avant chirurgie ou coloscopie avec préparation/jeûne prolongé pour empagliflozine, dapagliflozine et canagliflozine (y compris les comprimés combinés Synjardy, Xigduo, Invokamet).",
+          "en": "Enforce >= 3 full days (72+ h) pre-procedure hold for empagliflozin, dapagliflozin, and canagliflozin—including combination tablets (Synjardy, Xigduo, Invokamet)—before surgery or prolonged bowel-prep fasting."
+        },
+        {
+          "fr": "Prévenir le patient des signaux d'alarme 911 d'euACD même avec glycémie < 14 mmol/L : nausées/vomissements, douleur abdominale, dyspnée/respiration rapide, fatigue extrême, confusion ou haleine acétonique.",
+          "en": "Warn patients of euDKA 911 red flags even if glucose is < 14 mmol/L: nausea/vomiting, abdominal pain, rapid/labored breathing, severe weakness, confusion, or fruity breath."
+        },
+        {
+          "fr": "En cas de chirurgie urgente sans arrêt préalable de 3 jours, aviser immédiatement l'anesthésiologiste/chirurgien pour surveillance per- et postopératoire de la cétonémie et de l'équilibre acido-basique.",
+          "en": "If urgent surgery proceeds without a 3-day washout, alert the anesthesia/surgical team immediately for perioperative ketone and acid-base monitoring."
+        }
+      ],
+      "conditions": [
+        "diabete-type-2",
+        "acidocetose-euglycemique",
+        "gestion-perioperatoire"
+      ],
+      "medications": [
+        "empagliflozin",
+        "dapagliflozin",
+        "canagliflozin",
+        "ertugliflozin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2",
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2021-03-10",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; Health Canada & PubMed provenance",
+      "citations": [
+        {
+          "id": "thiruvenkatarajan-sglt2-dka-2019",
+          "authority": "British Journal of Anaesthesia / PubMed",
+          "title": "Perioperative diabetic ketoacidosis associated with sodium-glucose co-transporter-2 inhibitors: a systematic review (Thiruvenkatarajan V et al., 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31060732/",
+          "publishedDate": "2019-05-03",
+          "pmid": "31060732",
+          "doi": "10.1016/j.bja.2019.03.028"
+        },
+        {
+          "id": "pfeifer-spaqi-endocrine-2021",
+          "authority": "Mayo Clinic Proceedings (SPAQI) / PubMed",
+          "title": "Preoperative Management of Endocrine, Hormonal, and Urologic Medications: SPAQI Consensus Statement (Pfeifer KJ et al., 2021)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33714600/",
+          "publishedDate": "2021-03-10",
+          "pmid": "33714600",
+          "doi": "10.1016/j.mayocp.2020.10.002"
+        },
+        {
+          "id": "blau-faers-sglt2-dka-2017",
+          "authority": "Diabetes Metab Res Rev / PubMed",
+          "title": "Ketoacidosis associated with SGLT2 inhibitor treatment: Analysis of FAERS data (Blau JE et al., 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28736981/",
+          "publishedDate": "2017-09-29",
+          "pmid": "28736981",
+          "doi": "10.1002/dmrr.2924"
+        },
+        {
+          "id": "health-canada-medeffect",
+          "authority": "Health Canada / Santé Canada",
+          "title": "MedEffect Canada — Safety Reviews and Drug Safety Advisories",
+          "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/medeffect-canada.html",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "glp1-gip-agonists-perioperative-aspiration",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Agonistes GLP-1 et GIP/GLP-1 en périopératoire — Vidange gastrique retardée et prévention de l'aspiration (ASA / Multisociétés 2024 / SCA)",
+        "en": "Perioperative GLP-1 and GIP/GLP-1 Receptor Agonists — Delayed Gastric Emptying and Aspiration Risk (ASA / Multisociety 2024 / CAS)"
+      },
+      "summary": {
+        "fr": "Les agonistes du GLP-1 et doubles agonistes GIP/GLP-1 (sémaglutide injectable/oral, dulaglutide, liraglutide, tirzépatide) ralentissent la vidange gastrique et augmentent la rétention de contenu gastrique solide malgré un jeûne standard, exposant à une régurgitation et pneumonie d'aspiration sous anesthésie ou sédation. Les orientations récentes (ASA 2023, consensus multisociétés 2024 et analyses de la Société canadienne des anesthésiologistes) recommandent une stratification du risque (phase d'escalade de dose, dose élevée, symptômes digestifs actifs) et une coordination systématique avec la clinique de préadmission chirurgicale québécoise concernant la diète liquide claire de 24 h ou l'omission de la dose quotidienne/hebdomadaire selon le protocole local de l'établissement.",
+        "en": "GLP-1 and dual GIP/GLP-1 receptor agonists (injectable/oral semaglutide, dulaglutide, liraglutide, tirzepatide) delay gastric emptying and increase retained solid gastric contents despite standard fasting, raising pulmonary aspiration risk under anesthesia or deep sedation. Recent guidance (ASA 2023, 2024 multisociety clinical practice guidance, and Canadian Journal of Anesthesia analyses) emphasizes individual risk stratification (active dose escalation, higher dosing, active GI symptoms) and direct coordination with the local Québec pre-admission anesthesia clinic on a 24 h clear-liquid diet versus holding daily or weekly doses per hospital protocol."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Signaler proactivement tout usage de sémaglutide, dulaglutide, liraglutide ou tirzépatide (diabète ou gestion du poids) à la clinique de préadmission au moins 2 semaines avant l'intervention.",
+          "en": "Proactively disclose any semaglutide, dulaglutide, liraglutide, or tirzepatide use (for diabetes or weight management) to the pre-admission clinic at least 2 weeks before the procedure."
+        },
+        {
+          "fr": "Suivre le protocole de l'hôpital québécois : certains centres appliquent une diète liquide claire 24 h préopératoire (consensus 2024) tandis que d'autres demandent d'omettre la dose du jour (quotidien) ou la dose de la semaine précédente (hebdomadaire), surtout lors de titration ou symptômes GI.",
+          "en": "Follow the local Québec hospital protocol: some centers apply a 24 h clear-liquid diet (2024 multisociety guidance) while others hold daily doses day-of or weekly doses 1 week prior, especially during titration or GI symptoms."
+        },
+        {
+          "fr": "Si le patient présente nausées, vomissements, ballonnement ou douleur abdominale le matin de la chirurgie, aviser immédiatement l'anesthésiologiste; prévoir un plan glycémique de rechange si la dose est suspendue en diabète.",
+          "en": "If nausea, vomiting, bloating, or abdominal pain is present on surgery morning, alert the anesthesiologist immediately; verify a glycemic backup plan if holding doses in diabetes."
+        }
+      ],
+      "conditions": [
+        "diabete-type-2",
+        "gestion-du-poids",
+        "aspiration-gastrique-perioperatoire"
+      ],
+      "medications": [
+        "semaglutide",
+        "dulaglutide",
+        "liraglutide",
+        "tirzepatide"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2024-10-29",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; ASA / CAS & PubMed provenance",
+      "citations": [
+        {
+          "id": "kindel-multisociety-glp1-2024",
+          "authority": "Clin Gastroenterol Hepatol (Multisociety Guidance) / PubMed",
+          "title": "Multisociety Clinical Practice Guidance for the Safe Use of Glucagon-like Peptide-1 Receptor Agonists in the Perioperative Period (Kindel TL et al., 2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39480373/",
+          "publishedDate": "2024-10-29",
+          "pmid": "39480373",
+          "doi": "10.1016/j.cgh.2024.10.003"
+        },
+        {
+          "id": "cas-cja-glp1-2024",
+          "authority": "Canadian Journal of Anesthesia / PubMed",
+          "title": "The knowns and unknowns of glucagon-like peptide 1 agonists and perioperative care (2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38485834/",
+          "publishedDate": "2024-03-14",
+          "pmid": "38485834",
+          "doi": "10.1007/s12630-024-02718-0"
+        },
+        {
+          "id": "asa-glp1-2023",
+          "authority": "American Society of Anesthesiologists (ASA)",
+          "title": "ASA Consensus-Based Guidance on Preoperative Management of Patients on GLP-1 Receptor Agonists",
+          "url": "https://www.asahq.org/about-asa/newsroom/news-releases/2023/06/american-society-of-anesthesiologists-consensus-based-guidance-on-preoperative",
+          "publishedDate": "2023-06-29"
+        },
+        {
+          "id": "cas-portal",
+          "authority": "Canadian Anesthesiologists' Society (CAS)",
+          "title": "Canadian Anesthesiologists' Society Clinical Practice Portal",
+          "url": "https://www.cas.ca/en/home",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "nsaids-cox2-perioperative-bleeding-renal",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "AINS non sélectifs et inhibiteurs sélectifs de la COX-2 en périopératoire — Délais d'arrêt plaquettaire et risque rénal",
+        "en": "Perioperative NSAIDs and Selective COX-2 Inhibitors — Platelet Hold Windows and Acute Kidney Injury Risk"
+      },
+      "summary": {
+        "fr": "Contrairement à l'AAS, les AINS non sélectifs inhibent la COX-1 plaquettaire de manière réversible proportionnellement à leur demi-vie d'élimination (~5 demi-vies pour la récupération plaquettaire complète). Avant une chirurgie à risque hémorragique, suspendre les AINS à courte demi-vie (ibuprofène, diclofénac, kétorolac) 1 à 2 jours avant l'intervention, et les agents à demi-vie intermédiaire/longue (naproxène, méloxicam, indométhacine) 3 à 5 jours avant (jusqu'à 7–10 jours pour le piroxicam). Le célécoxib (inhibiteur sélectif COX-2) n'altère pratiquement pas l'agrégation plaquettaire et est parfois conservé en analgésie multimodale, mais expose néanmoins au risque d'insuffisance rénale aiguë (IRA) périopératoire et de rétention hydrosodée.",
+        "en": "Unlike ASA, non-selective NSAIDs reversibly inhibit platelet COX-1 in proportion to elimination half-life (~5 half-lives for full platelet recovery). Before bleeding-risk surgery, hold short half-life NSAIDs (ibuprofen, diclofenac, ketorolac) 1–2 days pre-op, and intermediate/long half-life agents (naproxen, meloxicam, indomethacin) 3–5 days pre-op (up to 7–10 days for piroxicam). Selective COX-2 inhibitor celecoxib has minimal antiplatelet bleeding effect and is sometimes incorporated into multimodal analgesia, yet still carries perioperative acute kidney injury (AKI), fluid retention, and GI/CV risks."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Repères d'arrêt préopératoire usuels : ibuprofène/diclofénac 1–2 jours; naproxène/méloxicam/indométhacine 3–5 jours; vérifier aussi les produits en vente libre (Advil, Aleve, comprimés rhume/sinus) souvent oubliés au bilan.",
+          "en": "Typical hold intervals: ibuprofen/diclofenac 1–2 days; naproxen/meloxicam/indomethacin 3–5 days; screen OTC analgesics and cold/sinus combinations frequently omitted from medication lists."
+        },
+        {
+          "fr": "Même si le célécoxib n'affecte pas les plaquettes, vérifier la fonction rénale (DFGe), la volémie et l'association avec IECA/ARA ou diurétiques (risque de triple coup rénal) avec l'équipe chirurgicale.",
+          "en": "Even though celecoxib spares platelets, evaluate eGFR, volume status, and concurrent ACEi/ARB or diuretics (triple-whammy AKI risk) with the surgical team."
+        },
+        {
+          "fr": "Proposer l'acétaminophène (selon fonction hépatique et plafond <= 3–4 g/j) comme relais analgésique sécuritaire pendant la pause préopératoire des AINS.",
+          "en": "Offer scheduled acetaminophen (within hepatic safety cap <= 3–4 g/day) as a safe non-antiplatelet analgesic bridge during preoperative NSAID holds."
+        }
+      ],
+      "conditions": [
+        "arthrose",
+        "douleur-chronique",
+        "gestion-perioperatoire"
+      ],
+      "medications": [
+        "ibuprofen",
+        "diclofenac",
+        "naproxen",
+        "meloxicam",
+        "celecoxib",
+        "acetaminophen"
+      ],
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique",
+        "pl41-prophylaxie-cytoprotectrice-ains",
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2022-08-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; SPAQI & ACCP / PubMed provenance",
+      "citations": [
+        {
+          "id": "spaqi-rheum-perioperative-2022",
+          "authority": "Mayo Clinic Proceedings (SPAQI) / PubMed",
+          "title": "Preoperative Management of Medications for Rheumatologic and HIV Diseases: SPAQI Consensus Statement (2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35933139/",
+          "publishedDate": "2022-08-01",
+          "pmid": "35933139",
+          "doi": "10.1016/j.mayocp.2022.05.002"
+        },
+        {
+          "id": "accp-perioperative-2022",
+          "authority": "Chest (ACCP Clinical Practice Guideline) / PubMed",
+          "title": "Perioperative Management of Antithrombotic Therapy (Douketis JD et al., 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35964704/",
+          "publishedDate": "2022-08-11",
+          "pmid": "35964704",
+          "doi": "10.1016/j.chest.2022.07.025"
+        }
+      ]
+    },
+    {
+      "id": "systemic-estrogens-coc-hrt-perioperative-vte",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Œstrogènes systémiques (contraceptifs combinés et hormonothérapie) en périopératoire — Évaluation du risque de TEV",
+        "en": "Systemic Estrogens (Combined Oral Contraceptives and HRT) — Perioperative VTE Risk Evaluation"
+      },
+      "summary": {
+        "fr": "Les œstrogènes oraux (contraceptifs hormonaux combinés et hormonothérapie ménopausique orale) augmentent la synthèse hépatique des facteurs procoagulants et majorent le risque de thromboembolie veineuse (TEV) lors des chirurgies majeures orthopédiques, pelviennes, abdominales ou avec immobilisation prolongée. Selon le consensus SPAQI, les interventions ambulatoires à faible risque de TEV permettent habituellement de poursuivre le traitement. Pour les chirurgies majeures à haut risque thrombotique, le médecin et le chirurgien arbitrent entre le maintien avec thromboprophylaxie pharmacologique périopératoire (HBPM/AOD) ou un arrêt de 4 semaines préopératoires — exigeant impérativement une méthode contraceptive non hormonale fiable pour éviter une grossesse non planifiée.",
+        "en": "Oral systemic estrogens (combined hormonal contraceptives and oral menopausal HRT) increase hepatic procoagulant synthesis and elevate venous thromboembolism (VTE) risk during major orthopedic, pelvic, abdominal, or prolonged-immobilization surgeries. Per SPAQI consensus, low-VTE-risk outpatient procedures generally allow continuation. For major high-VTE-risk surgeries, prescribers and surgeons weigh continuing therapy with pharmacologic VTE thromboprophylaxis versus stopping oral estrogens 4 weeks pre-op—which requires strict non-hormonal backup contraception for combined contraceptives to prevent unintended pregnancy."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne jamais conseiller d'interrompre un contraceptif oral combiné sans prévoir une contraception de remplacement efficace (condom/méthode barrière ou progestatif seul) et sans validation du chirurgien/médecin.",
+          "en": "Never advise pausing a combined hormonal contraceptive without confirming reliable backup contraception (barrier or progestin-only method) and prescriber/surgeon alignment."
+        },
+        {
+          "fr": "L'œstradiol transdermique (timbre/gel) évite le premier passage hépatique et présente un risque de TEV nettement moindre que les œstrogènes oraux; les contraceptifs progestatifs seuls n'augmentent pas le risque de TEV.",
+          "en": "Transdermal estradiol (patch/gel) bypasses first-pass hepatic activation and carries lower VTE risk than oral estrogen; progestin-only contraceptives do not meaningfully elevate VTE risk."
+        },
+        {
+          "fr": "Avertir des signes 911 de TVP/embolie pulmonaire en postopératoire : douleur/œdème unilatéral du mollet, dyspnée subite, douleur thoracique pleurétique, tachycardie ou hémoptysie.",
+          "en": "Counsel postoperative VTE/PE 911 warning signs: unilateral calf swelling/pain, sudden dyspnea, pleuritic chest pain, tachycardia, or hemoptysis."
+        }
+      ],
+      "conditions": [
+        "contraception-hormonale",
+        "hormonotherapie-menopause",
+        "thromboembolie-veineuse",
+        "gestion-perioperatoire"
+      ],
+      "medications": [
+        "ethinyl-estradiol",
+        "estradiol",
+        "conjugated-estrogens"
+      ],
+      "relatedProtocolIds": [
+        "pl41-contraception-hormonale"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2021-03-10",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; SPAQI & Thrombosis Canada provenance",
+      "citations": [
+        {
+          "id": "pfeifer-spaqi-endocrine-2021",
+          "authority": "Mayo Clinic Proceedings (SPAQI) / PubMed",
+          "title": "Preoperative Management of Endocrine, Hormonal, and Urologic Medications: SPAQI Consensus Statement (Pfeifer KJ et al., 2021)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33714600/",
+          "publishedDate": "2021-03-10",
+          "pmid": "33714600",
+          "doi": "10.1016/j.mayocp.2020.10.002"
+        },
+        {
+          "id": "thrombosis-canada-guides",
+          "authority": "Thrombosis Canada",
+          "title": "Thrombosis Canada Clinical Guides — Perioperative Thromboprophylaxis and VTE Risk",
+          "url": "https://thrombosiscanada.ca/hcp/practice/clinical_guides",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "dmards-and-biologics-perioperative-acr-aahks",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Méthotrexate, DMARD conventionnels, biologiques et anti-JAK en périopératoire (ligne directrice ACR/AAHKS 2022)",
+        "en": "Perioperative Methotrexate, Conventional DMARDs, Biologics, and JAK Inhibitors (ACR/AAHKS 2022 Guideline)"
+      },
+      "summary": {
+        "fr": "Pour une arthroplastie élective de la hanche ou du genou (et chirurgies électives assimilées), la ligne directrice ACR/AAHKS 2022 recommande de POURSUIVRE les DMARD synthétiques conventionnels (méthotrexate, hydroxychloroquine, sulfasalazine, léflunomide) afin de prévenir les poussées inflammatoires sans accroître le risque d'infection prothétique. En revanche, pour les agents biologiques (adalimumab, étanercept, infliximab, sécukinumab, ustékinumab, tocilizumab), planifier la chirurgie à la fin du cycle posologique (omettre 1 dose) et suspendre les inhibiteurs de JAK (tofacitinib, upadacitinib, baricitinib) 3 jours avant l'opération. Reprendre biologiques/anti-JAK environ 14 jours postopératoires une fois la plaie refermée et sans signe d'infection.",
+        "en": "For elective total hip or knee arthroplasty (and comparable elective surgeries), the 2022 ACR/AAHKS guideline recommends CONTINUING conventional non-biologic DMARDs (methotrexate, hydroxychloroquine, sulfasalazine, leflunomide) to prevent disease flares without raising surgical site infection rates. Conversely, for biologic DMARDs (adalimumab, etanercept, infliximab, secukinumab, ustekinumab, tocilizumab), schedule surgery at the end of the dosing cycle (hold 1 dosing interval), and hold JAK inhibitors (tofacitinib, upadacitinib, baricitinib) 3 days pre-op. Restart biologics/JAKi ~14 days post-op only after clean wound healing with no infection signs."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Poursuivre méthotrexate, hydroxychloroquine, sulfasalazine et léflunomide dans la majorité des chirurgies électives (sauf directive rhumatologique contraire ou insuffisance rénale aiguë sous méthotrexate).",
+          "en": "Continue methotrexate, hydroxychloroquine, sulfasalazine, and leflunomide through most elective arthroplasties unless rheumatology directs otherwise or acute kidney injury occurs on methotrexate."
+        },
+        {
+          "fr": "Biologiques : opérer en fin d'intervalle posologique (ex. 2 semaines après dernière dose d'étanercept hebdomadaire, 3 semaines après adalimumab q2sem.); anti-JAK : pause de 3 jours préopératoires.",
+          "en": "Biologics: time surgery at the end of the dosing cycle (e.g., week 2 for weekly etanercept, week 3 for q2wk adalimumab); JAK inhibitors: hold 3 days pre-op."
+        },
+        {
+          "fr": "Ne reprendre un biologique ou anti-JAK qu'environ 14 jours après la chirurgie, une fois les agrafes/points retirés et l'absence d'infection confirmée; en lupus sévère avec atteinte d'organe, toujours valider avec le rhumatologue.",
+          "en": "Resume biologics or JAK inhibitors ~14 days post-op once wound closure is secure and infection is excluded; in severe organ-threatening SLE, always coordinate with rheumatology."
+        }
+      ],
+      "conditions": [
+        "polyarthrite-rhumatoide",
+        "spondylarthrite",
+        "psoriasis",
+        "gestion-perioperatoire"
+      ],
+      "medications": [
+        "methotrexate",
+        "hydroxychloroquine",
+        "sulfasalazine",
+        "leflunomide",
+        "adalimumab",
+        "etanercept",
+        "infliximab",
+        "tofacitinib",
+        "upadacitinib"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2022-06-20",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; ACR/AAHKS & SPAQI / PubMed provenance",
+      "citations": [
+        {
+          "id": "goodman-acr-aahks-2022",
+          "authority": "Arthritis & Rheumatology (ACR/AAHKS) / PubMed",
+          "title": "2022 American College of Rheumatology/American Association of Hip and Knee Surgeons Guideline for the Perioperative Management of Antirheumatic Medication (Goodman SM et al., 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35722708/",
+          "publishedDate": "2022-06-20",
+          "pmid": "35722708",
+          "doi": "10.1002/art.42140"
+        },
+        {
+          "id": "spaqi-rheum-perioperative-2022",
+          "authority": "Mayo Clinic Proceedings (SPAQI) / PubMed",
+          "title": "Preoperative Management of Medications for Rheumatologic and HIV Diseases (2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35933139/",
+          "publishedDate": "2022-08-01",
+          "pmid": "35933139",
+          "doi": "10.1016/j.mayocp.2022.05.002"
+        },
+        {
+          "id": "acr-perioperative-portal",
+          "authority": "American College of Rheumatology (ACR)",
+          "title": "ACR Perioperative Management of Antirheumatic Medication Guideline",
+          "url": "https://rheumatology.org/perioperative-management-guideline",
+          "publishedDate": "2022-06-20"
+        }
+      ]
+    },
+    {
+      "id": "antihypertensives-and-antidiabetics-day-of-surgery",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Matin de la chirurgie — Antihypertenseurs (bêta-bloquants, clonidine, IECA/ARA) et antidiabétiques / insuline à jeun",
+        "en": "Day-of-Surgery Antihypertensives (Beta-Blockers, Clonidine, ACEi/ARB) and NPO Antidiabetics / Insulin"
+      },
+      "summary": {
+        "fr": "Le matin d'une chirurgie (avec une petite gorgée d'eau), POURSUIVRE les bêta-bloquants chroniques et la clonidine afin d'éviter une tachycardie, ischémie ou poussée hypertensive de rebond (ne jamais amorcer un bêta-bloquant le jour même). Pour les IECA/ARA : vérifier la consigne de la clinique de préadmission québécoise — les lignes directrices SCC 2017/SPAQI privilégient souvent une suspension 24 h avant pour réduire l'hypotension peropératoire, bien que l'essai randomisé STOP-or-NOT (JAMA 2024) montre des complications postopératoires majeures similaires entre maintien et arrêt (avec davantage d'épisodes hypotensifs si maintenus). À jeun (NPO), omettre sulfonylurées, metformine (risque d'acidose lactique/IRA) et insuline prandiale rapide, et réduire l'insuline basale selon le protocole chirurgical (souvent 50–80 % de la dose usuelle).",
+        "en": "On surgery morning (with a small sip of water), CONTINUE chronic beta-blockers and clonidine to prevent rebound tachycardia, myocardial ischemia, or hypertensive crisis (never initiate a new beta-blocker on surgery day). For ACEi/ARBs, follow local Québec pre-admission anesthesia instructions: CCS 2017/SPAQI often hold ACEi/ARB 24 h pre-op to curb intraoperative hypotension, while the STOP-or-NOT RCT (JAMA 2024) found similar major postoperative complication rates between continuation and hold (with more intraoperative hypotension when continued). During NPO fasting, hold sulfonylureas, metformin (lactic acidosis/AKI risk), and rapid prandial insulin, and reduce basal insulin per surgical protocol (typically 50–80% of usual dose)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne JAMAIS arrêter brusquement un bêta-bloquant chronique (bisoprolol, métoprolol, aténolol) ni la clonidine avant une chirurgie : risque élevé d'hypertension et de tachycardie de rebond.",
+          "en": "NEVER abruptly stop chronic beta-blockers (bisoprolol, metoprolol, atenolol) or clonidine before surgery due to high risk of rebound hypertension and tachycardia."
+        },
+        {
+          "fr": "Vérifier par écrit la directive locale pour IECA/ARA (maintien possible en IC ou arrêt 24 h selon anesthésie) et suspendre les diurétiques le matin de la chirurgie selon le protocole préopératoire.",
+          "en": "Verify written local anesthesia instructions for ACEi/ARBs (may hold 24 h for hypotension or continue in selected HF) and confirm morning diuretic holds."
+        },
+        {
+          "fr": "À jeun : suspendre sulfonylurées (hypoglycémie), metformine (reprise post-op après confirmation de la fonction rénale/stabilité) et insuline rapide; confirmer la réduction de l'insuline basale (glargine/dégludec/détémir) et surveiller la glycémie capillaire.",
+          "en": "While NPO: omit sulfonylureas (hypoglycemia), metformin (restart post-op once renal function/hemodynamics stable), and mealtime rapid insulin; confirm basal insulin dose reduction and monitor fingerstick glucose."
+        }
+      ],
+      "conditions": [
+        "hypertension-arterielle",
+        "diabete-type-2",
+        "gestion-perioperatoire"
+      ],
+      "medications": [
+        "bisoprolol",
+        "metoprolol",
+        "clonidine",
+        "ramipril",
+        "perindopril",
+        "losartan",
+        "metformin",
+        "gliclazide",
+        "insulin-glargine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypertension-arterielle",
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2024-09-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; STOP-or-NOT, SPAQI, CCS & AHA/ACC / PubMed provenance",
+      "citations": [
+        {
+          "id": "legrand-stop-or-not-2024",
+          "authority": "JAMA / PubMed",
+          "title": "Continuation vs Discontinuation of Renin-Angiotensin System Inhibitors Before Major Noncardiac Surgery: The Stop-or-Not Randomized Clinical Trial (Legrand M et al., 2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39212270/",
+          "publishedDate": "2024-09-01",
+          "pmid": "39212270",
+          "doi": "10.1001/jama.2024.17123"
+        },
+        {
+          "id": "sahai-spaqi-cardio-2022",
+          "authority": "Mayo Clinic Proceedings (SPAQI) / PubMed",
+          "title": "Preoperative Management of Cardiovascular Medications: A SPAQI Consensus Statement (Sahai SK et al., 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36058586/",
+          "publishedDate": "2022-09-01",
+          "pmid": "36058586",
+          "doi": "10.1016/j.mayocp.2022.03.039"
+        },
+        {
+          "id": "duceppe-ccs-perioperative-2017",
+          "authority": "Canadian Journal of Cardiology (CCS) / PubMed",
+          "title": "Canadian Cardiovascular Society Guidelines on Perioperative Cardiac Risk Assessment and Management for Patients Who Undergo Noncardiac Surgery (Duceppe E et al., 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27865641/",
+          "publishedDate": "2016-10-04",
+          "pmid": "27865641",
+          "doi": "10.1016/j.cjca.2016.09.008"
+        },
+        {
+          "id": "aha-acc-perioperative-2024",
+          "authority": "J Am Coll Cardiol (AHA/ACC) / PubMed",
+          "title": "2024 AHA/ACC/ACS/ASNC/HRS/SCA/SCCT/SCMR/SVM Guideline for Perioperative Cardiovascular Management for Noncardiac Surgery (2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39320289/",
+          "publishedDate": "2024-09-24",
+          "pmid": "39320289",
+          "doi": "10.1016/j.jacc.2024.06.013"
+        }
+      ]
+    }
+  ]
+}

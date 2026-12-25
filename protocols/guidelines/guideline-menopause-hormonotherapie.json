@@ -1,0 +1,1024 @@
+{
+  "schemaVersion": "pharmasoins-guideline-v1",
+  "id": "menopause-hormonotherapie",
+  "title": {
+    "fr": "Ligne directrice clinique — Ménopause, hormonothérapie (THM) et options non hormonales",
+    "en": "Clinical Practice Guideline — Menopause, Hormone Therapy (MHT) & Non-Hormonal Options"
+  },
+  "conditionName": {
+    "fr": "Symptômes vasomoteurs (SVM), syndrome génito-urinaire de la ménopause (SGM) et prévention osseuse",
+    "en": "Vasomotor symptoms (VMS), genitourinary syndrome of menopause (GSM) & bone loss prevention"
+  },
+  "clinicalDomains": [
+    "sante-feminine",
+    "endocrinologie",
+    "maladies-chroniques"
+  ],
+  "relatedProtocolIds": [
+    "pl41-contraception-hormonale",
+    "chronic-hypothyroidie",
+    "chronic-anticoagulotherapie",
+    "chronic-depression-majeure"
+  ],
+  "framework": "chronic-guideline",
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-24",
+  "summary": {
+    "fr": "Synthèse bilingue originale (SOGC 422, NAMS 2022/2023) : THM 1re ligne pour SVM modérés à sévères si < 60 ans ou < 10 ans post-ménopause ; 17-bêta-œstradiol transdermique neutre sur le risque TEV (ESTHER) ; progestatif OBLIGATOIRE si utérus intact (Prometrium — allergie arachide !) ou Duavive ; œstrogène vaginal faible dose/prastérone/ospémifène pour SGM ; fézolinétant (bilan hépatique base + mensuel x3 mois, puis 6 et 9 mois ; CI CYP1A2i), ISRS/IRSN (éviter paroxétine/fluoxétine avec tamoxifène), gabapentine et oxybutynine.",
+    "en": "Original bilingual synthesis (SOGC 422, NAMS 2022/2023): MHT 1st-line for moderate-to-severe VMS if < 60 yr or < 10 yr post-menopause; transdermal 17-beta-estradiol avoids hepatic VTE risk (ESTHER); MANDATORY progestogen with intact uterus (Prometrium — peanut allergy!) or Duavive; low-dose vaginal estrogen/prasterone/ospemifene for GSM; fezolinetant (baseline + monthly LFTs x3 mo, then 6 & 9 mo; CYP1A2i CI), SSRIs/SNRIs (avoid paroxetine/fluoxetine on tamoxifen), gabapentin, and oxybutynin."
+  },
+  "keywords": [
+    "menopause",
+    "hormonotherapie",
+    "thm",
+    "mht",
+    "bouffees de chaleur",
+    "hot flashes",
+    "vasomotor symptoms",
+    "sgm",
+    "gsm",
+    "estradiol",
+    "estradot",
+    "estrogel",
+    "divigel",
+    "progesterone",
+    "prometrium",
+    "duavive",
+    "bazedoxifene",
+    "mirena",
+    "vagifem",
+    "estragyn",
+    "estring",
+    "prasterone",
+    "intrarosa",
+    "ospemifene",
+    "osphena",
+    "fezolinetant",
+    "veozah",
+    "tibolone",
+    "tibella",
+    "venlafaxine",
+    "gabapentin",
+    "oxybutynin",
+    "tamoxifen"
+  ],
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "911 / Info-Santé 811 — Appeler IMMÉDIATEMENT le 911 devant tout signe de TVP/EP (dyspnée subite, douleur thoracique pleurétique, hémoptysie, œdème/douleur unilatérale du mollet), d’AVC ou d’infarctus (faiblesse/trouble parole, douleur rétrosternale), d’anaphylaxie (dont réaction à l’huile d’arachide sous Prometrium) ou d’hépatite aiguë sévère/ictère sous fézolinétant.",
+      "en": "911 / Info-Santé 811 — Call 911 IMMEDIATELY for suspected DVT/PE (sudden dyspnea, pleuritic chest pain, hemoptysis, unilateral calf swelling/pain), stroke/MI (focal weakness, speech deficit, chest pain), anaphylaxis (including peanut-oil reaction to Prometrium), or acute severe jaundice/liver injury on fezolinetant."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811 pour triage infirmier (ex. saignement postménopausique non massif à évaluer rapidement, ajustement des symptômes vasomoteurs). Outil de documentation uniquement (Pharmasoins).",
+      "en": "When acute red flags are absent, direct patients to Info-Santé 811 for nurse triage (e.g., non-massive postmenopausal bleeding requiring prompt workup or vasomotor symptom triage). Documentation tool only (Pharmasoins)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual synthesis citing SOGC Guidelines No. 422a/422b (2021), NAMS 2022 HT & 2023 Nonhormone Position Statements, Health Canada DPD (OGL-Canada-2.0), openFDA SPLs (US-Gov-Public-Domain), and primary trial PMIDs (WHI 12117397 & 28898378, ELITE 27028912, ESTHER 17309934, SKYLIGHT 1 36924778). Zero verbatim third-party quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-24",
+    "reconstructedFromPrimarySources": true
+  },
+  "citations": [
+    {
+      "id": "sogc-422a-2021",
+      "authority": "SOGC / JOGC",
+      "title": "Guideline No. 422a: Menopause: Vasomotor Symptoms, Prescription Therapeutic Agents, Complementary and Alternative Medicine, Nutrition, and Lifestyle (PMID 34390867 / FR PMID 34649685)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34390867/",
+      "publishedDate": "2021-10-01"
+    },
+    {
+      "id": "sogc-422b-2021",
+      "authority": "SOGC / JOGC",
+      "title": "Guideline No. 422b: Menopause and Genitourinary Health (PMID 34506989 / FR PMID 34555545)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34506989/",
+      "publishedDate": "2021-11-01"
+    },
+    {
+      "id": "nams-2022-ht",
+      "authority": "The Menopause Society (NAMS)",
+      "title": "The 2022 hormone therapy position statement of The North American Menopause Society (Menopause 2022; PMID 35797481)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35797481/",
+      "publishedDate": "2022-07-01"
+    },
+    {
+      "id": "nams-2023-nonhormone",
+      "authority": "The Menopause Society (NAMS)",
+      "title": "The 2023 nonhormone therapy position statement of The North American Menopause Society (Menopause 2023; PMID 37252752)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37252752/",
+      "publishedDate": "2023-06-01"
+    },
+    {
+      "id": "hc-dpd",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database — Estradiol, Micronized Progesterone, CEE/Bazedoxifene, Prasterone, Ospemifene, Tibolone & Fezolinetant (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json",
+      "publishedDate": "2026-12-24"
+    },
+    {
+      "id": "openfda-menopause",
+      "authority": "U.S. FDA / openFDA",
+      "title": "openFDA Drug Labeling API — Estradiol, Progesterone & Fezolinetant Safety Updates (US-Gov-Public-Domain)",
+      "url": "https://open.fda.gov/apis/drug/label/",
+      "publishedDate": "2026-12-24"
+    },
+    {
+      "id": "pmid-whi-2002",
+      "authority": "JAMA / WHI",
+      "title": "Risks and benefits of estrogen plus progestin in healthy postmenopausal women: principal results From the WHI RCT (PMID 12117397)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/12117397/",
+      "publishedDate": "2002-07-17"
+    },
+    {
+      "id": "pmid-whi-2017",
+      "authority": "JAMA / WHI 18-Yr",
+      "title": "Menopausal Hormone Therapy and Long-term All-Cause and Cause-Specific Mortality: The WHI Randomized Trials (PMID 28898378)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28898378/",
+      "publishedDate": "2017-09-12"
+    },
+    {
+      "id": "pmid-elite-2016",
+      "authority": "NEJM / ELITE",
+      "title": "Vascular Effects of Early versus Late Postmenopausal Treatment with Estradiol (PMID 27028912)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27028912/",
+      "publishedDate": "2016-03-31"
+    },
+    {
+      "id": "pmid-esther-2007",
+      "authority": "Circulation / ESTHER",
+      "title": "Hormone therapy and venous thromboembolism among postmenopausal women: impact of route of estrogen and progestogens — ESTHER study (PMID 17309934)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17309934/",
+      "publishedDate": "2007-02-20"
+    },
+    {
+      "id": "pmid-skylight1-2023",
+      "authority": "Lancet / SKYLIGHT 1",
+      "title": "Fezolinetant for treatment of moderate-to-severe vasomotor symptoms associated with menopause (SKYLIGHT 1) (PMID 36924778)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36924778/",
+      "publishedDate": "2023-04-01"
+    }
+  ],
+  "diagnosticCriteria": [
+    {
+      "id": "menopause-clinical-dx",
+      "category": "clinical-diagnosis",
+      "title": {
+        "fr": "Diagnostic clinique de la ménopause et fenêtre d’opportunité (hypothèse temporelle)",
+        "en": "Clinical diagnosis of menopause & timing hypothesis window"
+      },
+      "criteria": {
+        "fr": "Ménopause naturelle : diagnostic clinique rétrospectif après 12 mois consécutifs d’aménorrhée sans autre cause (âge médian ~51 ans) ; le dosage de la FSH n’est généralement pas requis >= 45 ans. Fenêtre bénéfice/risque favorable du THM : initiation < 60 ans OU < 10 ans depuis la ménopause chez les patientes sans contre-indication (WHI, ELITE).",
+        "en": "Natural menopause: retrospective clinical diagnosis after 12 consecutive months of amenorrhea without other cause (median age ~51 yr); routine FSH testing is generally unnecessary >= 45 yr. Favorable MHT benefit-risk window: initiation < 60 yr OR < 10 yr since menopause without contraindications (WHI, ELITE)."
+      },
+      "labThresholds": {
+        "fr": "FSH > 25–40 UI/L (deux prélèvements à >= 4 semaines d’intervalle) utile uniquement pour confirmer une insuffisance ovarienne prématurée (< 40 ans) ou une ménopause précoce (< 45 ans). Exclure grossesse, dysthyroïdie (TSH) et hyperprolactinémie si atypique.",
+        "en": "FSH > 25–40 IU/L (two draws >= 4 weeks apart) is useful primarily to confirm premature ovarian insufficiency (< 40 yr) or early menopause (< 45 yr). Exclude pregnancy, thyroid dysfunction (TSH), and hyperprolactinemia if atypical."
+      },
+      "clinicalNotes": {
+        "fr": "L’initiation d’un THM systémique > 60 ans ou > 10–20 ans post-ménopause expose à un risque absolu plus élevé de maladie coronarienne, d’AVC, de TEV et de démence ; privilégier options non hormonales ou locales.",
+        "en": "Starting systemic MHT > 60 yr or > 10–20 yr post-menopause carries higher absolute risks of CHD, stroke, VTE, and dementia; favor non-hormonal or local vaginal therapies."
+      },
+      "citationRef": "pmid-elite-2016"
+    },
+    {
+      "id": "menopause-contraindications-screen",
+      "category": "safety-screening",
+      "title": {
+        "fr": "Contre-indications absolues du THM systémique et évaluation utérine",
+        "en": "Absolute contraindications to systemic MHT & uterine status check"
+      },
+      "criteria": {
+        "fr": "Contre-indications absolues : antécédent/présence de cancer du sein ou de l’endomètre œstrogéno-dépendant, saignement vaginal inexpliqué, antécédent/épisode actif de TVP/EP ou thrombose artérielle (IM, AVC), thrombophilie connue, hépatopathie active sévère, grossesse. Vérifier SYSTÉMATIQUEMENT le statut utérin avant toute délivrance d’œstrogène systémique.",
+        "en": "Absolute contraindications: current/past estrogen-sensitive breast or endometrial cancer, unexplained vaginal bleeding, active/prior DVT/PE or arterial thrombosis (MI, stroke), known thrombophilia, severe active liver disease, pregnancy. ALWAYS verify uterine status before dispensing systemic estrogen."
+      },
+      "clinicalNotes": {
+        "fr": "Utérus intact = progestatif protecteur OBLIGATOIRE (ou Duavive). Patiente hystérectomisée = œstrogène seul (sauf endométriose résiduelle où un progestatif peut être conservé).",
+        "en": "Intact uterus = protective progestogen MANDATORY (or Duavive). Post-hysterectomy = estrogen-alone (unless residual endometriosis warrants continuing a progestogen)."
+      },
+      "citationRef": "nams-2022-ht"
+    },
+    {
+      "id": "menopause-gsm-assessment",
+      "category": "genitourinary",
+      "title": {
+        "fr": "Syndrome génito-urinaire de la ménopause (SGM)",
+        "en": "Genitourinary syndrome of menopause (GSM)"
+      },
+      "criteria": {
+        "fr": "Sécheresse vulvovaginale, brûlure, dyspareunie, dysurie, urgenturie ou infections urinaires récidivantes liés à l’hypoœstrogénie chronique (progressifs sans traitement, contrairement aux SVM). Tout saignement vaginal postménopausique inexpliqué commande une évaluation médicale rapide pour écarter une hyperplasie ou un cancer endométrial.",
+        "en": "Vulvovaginal dryness, burning, dyspareunia, dysuria, urgency, or recurrent UTIs caused by chronic hypoestrogenism (progressive without therapy, unlike VMS). Any unexplained postmenopausal vaginal bleeding requires prompt medical evaluation to exclude endometrial hyperplasia or cancer."
+      },
+      "citationRef": "sogc-422b-2021"
+    }
+  ],
+  "therapeuticTargets": [
+    {
+      "id": "vms-symptom-control",
+      "population": {
+        "fr": "Femme < 60 ans ou < 10 ans post-ménopause avec SVM modérés à sévères",
+        "en": "Woman < 60 yr or < 10 yr post-menopause with moderate-to-severe VMS"
+      },
+      "parameter": {
+        "fr": "Fréquence/sévérité des bouffées de chaleur, sommeil, qualité de vie et prévention osseuse",
+        "en": "Hot flash frequency/severity, sleep, quality of life & bone protection"
+      },
+      "targetRange": {
+        "fr": "Dose minimale efficace de THM contrôlant les SVM et préservant la qualité de vie, sans saignement anormal ni effet indésirable limitant ; durée individualisée (pas de règle arbitraire d’arrêt à 65 ans).",
+        "en": "Lowest effective MHT dose controlling VMS and restoring quality of life without unscheduled bleeding or limiting adverse effects; individualized duration (no arbitrary age-65 discontinuation rule)."
+      },
+      "rationale": {
+        "fr": "Le THM demeure le traitement le plus efficace des SVM (réduction ~75–90 %) et prévient la perte osseuse postménopausique ; la mortalité globale à 18 ans dans WHI reste neutre.",
+        "en": "MHT remains the most effective VMS therapy (~75–90% reduction) and prevents postmenopausal bone loss; 18-year WHI all-cause mortality remained neutral."
+      },
+      "citationRef": "pmid-whi-2017"
+    },
+    {
+      "id": "gsm-local-relief",
+      "population": {
+        "fr": "Patiente présentant un SGM (isolé ou persistant sous THM systémique)",
+        "en": "Patient with GSM (isolated or persistent on systemic MHT)"
+      },
+      "parameter": {
+        "fr": "Confort vulvovaginal, dyspareunie et récidive d’IU",
+        "en": "Vulvovaginal comfort, dyspareunia & recurrent UTI reduction"
+      },
+      "targetRange": {
+        "fr": "Hydratants/lubrifiants MVL en 1re étape puis traitement vaginal local à faible dose (œstradiol/œstrone ou prastérone) poursuivi au long cours pour maintenir le bénéfice muqueux.",
+        "en": "OTC vaginal moisturizers/lubricants first-line, then low-dose local vaginal therapy (estradiol/estrone or prasterone) continued long-term to maintain mucosal benefit."
+      },
+      "rationale": {
+        "fr": "L’absorption systémique des œstrogènes vaginaux à faible dose reste dans les valeurs postménopausiques physiologiques ; aucun progestatif systémique n’est requis.",
+        "en": "Systemic absorption of low-dose vaginal estrogens remains within physiologic postmenopausal ranges; no systemic progestogen is required."
+      },
+      "citationRef": "sogc-422b-2021"
+    }
+  ],
+  "pharmacotherapyOptions": [
+    {
+      "id": "transdermal-estradiol",
+      "drugClass": {
+        "fr": "Œstrogène bio-identique transdermique (17-bêta-œstradiol — voie privilégiée pour la sécurité TEV)",
+        "en": "Transdermal bioidentical estrogen (17-beta-estradiol — preferred route for VTE safety)"
+      },
+      "medicationInn": "estradiol",
+      "brandExamplesCanada": [
+        "Estradot",
+        "EstroGel",
+        "Divigel",
+        "Sandoz Estradiol Derm"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Timbre 25–50 mcg/24 h 2x/semaine (Estradot) ; gel 0,06 % 1–2 pompes/j (EstroGel 0,75–1,5 mg) ou sachet 0,25–0,5 mg/j (Divigel).",
+        "en": "Patch 25–50 mcg/24 h twice weekly (Estradot); 0.06% gel 1–2 pumps/d (EstroGel 0.75–1.5 mg) or 0.25–0.5 mg/d sachet (Divigel)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Timbre 25–100 mcg/24 h ; gel EstroGel jusqu’à 2 pompes/j (1,5 mg) ou Divigel 0,25–1 mg/j selon contrôle des SVM.",
+        "en": "Patch 25–100 mcg/24 h; EstroGel up to 2 pumps/d (1.5 mg) or Divigel 0.25–1 mg/d titrated to VMS relief."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer à 8–12 semaines ; ajuster par palier selon soulagement des SVM et tolérance mammaire. Associer OBLIGATOIREMENT un progestatif si utérus intact.",
+        "en": "Reassess at 8–12 weeks; titrate stepwise for VMS relief and breast tenderness. MANDATORY progestogen pairing if uterus is intact."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement rénal spécifique ; surveiller rétention hydrique ou HTA si MRC avancée.",
+        "en": "No specific renal dose adjustment; monitor fluid retention or BP in advanced CKD."
+      },
+      "hepaticAdjustment": {
+        "fr": "Contre-indiqué en hépatopathie active sévère. Voie transdermique préférée en cas d’hypertriglycéridémie, lithiase biliaire ou stéatose légère.",
+        "en": "Contraindicated in severe active liver disease. Transdermal route preferred with hypertriglyceridemia, gallstones, or mild steatosis."
+      },
+      "contraindications": {
+        "fr": "Cancer du sein/endomètre œstrogéno-dépendant, saignement vaginal inexpliqué, TEV/IM/AVC actif ou antécédent, thrombophilie, hépatopathie active sévère, grossesse.",
+        "en": "Estrogen-sensitive breast/endometrial cancer, unexplained vaginal bleeding, active/prior VTE/MI/stroke, thrombophilia, severe active liver disease, pregnancy."
+      },
+      "adverseEffects": {
+        "fr": "Sensibilité mammaire, irritation cutanée au site du timbre, céphalées, métrorragies initiales (si progestatif associé), nausées rares.",
+        "en": "Breast tenderness, patch-site skin irritation, headache, initial breakthrough bleeding (with progestogen), rare nausea."
+      },
+      "onsetAndPeak": {
+        "fr": "Soulagement des SVM dès 2–4 semaines ; effet maximal évalué à 8–12 semaines.",
+        "en": "VMS relief begins within 2–4 weeks; full effect assessed at 8–12 weeks."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (Estradot, EstroGel, Divigel). Vérifier le statut actif DPD/RAMQ dans le Manuel officiel — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Marketed in Canada (Estradot, EstroGel, Divigel). Verify active DPD/RAMQ status in official Manual — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Évite le 1er passage hépatique -> n’induit pas les facteurs de coagulation ni la TBG : risque TEV neutre/minimal (ESTHER). À privilégier si obésité, HTA, hypertriglycéridémie, migraine avec aura ou risque TEV accru ! Ne jamais appliquer timbre/gel sur les seins.",
+        "en": "Bypasses hepatic first-pass -> avoids clotting-factor and TBG induction: neutral/minimal VTE risk (ESTHER). Preferred in obesity, hypertension, hypertriglyceridemia, migraine with aura, or elevated VTE risk! Never apply patch/gel to breasts."
+      },
+      "citationRef": "pmid-esther-2007"
+    },
+    {
+      "id": "oral-estrogens",
+      "drugClass": {
+        "fr": "Œstrogènes systémiques oraux (17-bêta-œstradiol oral, œstrogènes conjugués)",
+        "en": "Oral systemic estrogens (oral 17-beta-estradiol, conjugated estrogens)"
+      },
+      "medicationInn": "estradiol / conjugated estrogens",
+      "brandExamplesCanada": [
+        "Estrace",
+        "Lupin-Estradiol",
+        "Premarin"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Œstradiol oral 0,5–1 mg PO DIE ; œstrogènes conjugués (CEE) 0,3–0,625 mg PO DIE.",
+        "en": "Oral estradiol 0.5–1 mg PO daily; conjugated estrogens (CEE) 0.3–0.625 mg PO daily."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Œstradiol oral 0,5–2 mg/j ; CEE 0,3–1,25 mg/j (viser la dose minimale efficace).",
+        "en": "Oral estradiol 0.5–2 mg/d; CEE 0.3–1.25 mg/d (aim for lowest effective dose)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer à 3 mois. Associer OBLIGATOIREMENT un progestatif chez toute patiente avec utérus intact.",
+        "en": "Reassess at 3 months. MANDATORY progestogen pairing in every patient with an intact uterus."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement rénal spécifique ; prudence si HTA ou rétention hydrique.",
+        "en": "No specific renal adjustment; use caution with hypertension or fluid retention."
+      },
+      "hepaticAdjustment": {
+        "fr": "Contre-indiqué en hépatopathie active ; augmente la synthèse hépatique des triglycérides, facteurs procoagulants et TBG.",
+        "en": "Contraindicated in active liver disease; increases hepatic synthesis of triglycerides, clotting factors, and TBG."
+      },
+      "contraindications": {
+        "fr": "Identiques aux œstrogènes systémiques ; éviter la voie orale en cas d’obésité marquée, hypertriglycéridémie, migraine avec aura ou risque TEV/cholélithiase.",
+        "en": "Same as systemic estrogens; avoid oral route with marked obesity, hypertriglyceridemia, migraine with aura, or VTE/gallstone risk."
+      },
+      "adverseEffects": {
+        "fr": "Risque TEV multiplié par ~2–4 vs non-utilisatrice (effet 1er passage, ESTHER), hausse TG, cholélithiase, mastodynie, nausées.",
+        "en": "VTE risk increased ~2–4-fold vs non-users (hepatic first-pass, ESTHER), elevated triglycerides, cholelithiasis, mastalgia, nausea."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisés au Canada (Estrace/génériques, Premarin). Vérifier statut DPD/RAMQ actif dans le Manuel officiel.",
+        "en": "Marketed in Canada (Estrace/generics, Premarin). Verify active DPD/RAMQ status in official Manual."
+      },
+      "clinicalPearls": {
+        "fr": "Option raisonnable chez la patiente mince, normotendue, < 60 ans sans facteur de risque TEV préférant un comprimé. Si la patiente prend de la lévothyroxine, contrôler la TSH 6–8 semaines après début/arrêt d’un œstrogène oral (hausse TBG).",
+        "en": "Reasonable choice for lean, normotensive women < 60 yr without VTE risk factors preferring a pill. If on levothyroxine, recheck TSH 6–8 weeks after starting or stopping oral estrogen (TBG elevation)."
+      },
+      "citationRef": "pmid-whi-2002"
+    },
+    {
+      "id": "micronized-progesterone-and-progestins",
+      "drugClass": {
+        "fr": "Progestatifs de protection endométriale (obligatoires si utérus intact)",
+        "en": "Endometrial-protection progestogens (mandatory with intact uterus)"
+      },
+      "medicationInn": "progesterone",
+      "brandExamplesCanada": [
+        "Prometrium",
+        "Provera",
+        "Mirena",
+        "Activelle",
+        "Angeliq"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Progestérone micronisée (Prometrium) : 100 mg PO QHS en continu (aménorrhée) OU 200 mg PO QHS x 12–14 j/mois (séquentiel, périménopause). Alternatives : MPA 2,5 mg DIE (ou 5–10 mg x12–14 j/mois), noréthindrone 0,35–0,5 mg DIE, ou DIU lévonorgestrel 52 mg (Mirena).",
+        "en": "Micronized progesterone (Prometrium): 100 mg PO QHS continuously (amenorrhea) OR 200 mg PO QHS x 12–14 d/mo (sequential, perimenopause). Alternatives: MPA 2.5 mg daily (or 5–10 mg x12–14 d/mo), norethindrone 0.35–0.5 mg daily, or levonorgestrel 52 mg IUS (Mirena)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Adapter la dose protectrice si dose élevée d’œstradiol (ex. timbre 100 mcg -> envisager Prometrium 200 mg QHS ou vérification clinique).",
+        "en": "Match endometrial protection to higher estradiol doses (e.g., 100 mcg patch -> consider Prometrium 200 mg QHS or prescriber confirmation)."
+      },
+      "titrationGuidance": {
+        "fr": "Schéma séquentiel privilégié en périménopause ou < 1 an post-ménopause ; schéma combiné continu après >= 1 an d’aménorrhée pour éviter les saignements de privation.",
+        "en": "Sequential regimen preferred in perimenopause or < 1 yr post-menopause; continuous combined regimen after >= 1 yr amenorrhea to achieve amenorrhea."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement rénal spécifique (progestérone micronisée).",
+        "en": "No specific renal adjustment (micronized progesterone)."
+      },
+      "hepaticAdjustment": {
+        "fr": "Contre-indiqué en insuffisance hépatique sévère.",
+        "en": "Contraindicated in severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "ALLERGIE ARACHIDE pour les capsules canadiennes Prometrium (contiennent huile d’arachide !), cancer du sein, saignement vaginal inexpliqué, thrombose active, hépatopathie sévère.",
+        "en": "PEANUT ALLERGY for Canadian Prometrium capsules (contain peanut oil!), breast cancer, unexplained vaginal bleeding, active thrombosis, severe liver disease."
+      },
+      "adverseEffects": {
+        "fr": "Somnolence/étourdissements (d’où la prise QHS — bénéfique sur le sommeil), ballonnement, sensibilité mammaire, spottings les 3–6 premiers mois.",
+        "en": "Drowsiness/dizziness (take QHS — aids sleep), bloating, breast tenderness, spotting during the first 3–6 months."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Prometrium (DIN 02166704), MPA, combinaisons fixes (Activelle/Estalis/Angeliq) et Mirena (DIN 02243005) disponibles au Canada. Vérifier statut DPD/RAMQ officiel.",
+        "en": "Prometrium (DIN 02166704), MPA, fixed combos (Activelle/Estalis/Angeliq), and Mirena (DIN 02243005) marketed in Canada. Verify official DPD/RAMQ status."
+      },
+      "clinicalPearls": {
+        "fr": "Progestérone micronisée privilégiée (profil sein/CV/TEV le plus favorable vs progestatifs synthétiques ; ESTHER). VÉRIFIER SYSTÉMATIQUEMENT L’ALLERGIE AUX ARACHIDES avant de délivrer Prometrium ! En cas d’allergie arachide : choisir MPA, noréthindrone, Mirena ou Duavive.",
+        "en": "Micronized progesterone preferred (most favorable breast/CV/VTE safety profile vs synthetic progestins; ESTHER). ALWAYS SCREEN FOR PEANUT ALLERGY before dispensing Prometrium! If peanut-allergic: switch to MPA, norethindrone, Mirena, or Duavive."
+      },
+      "citationRef": "sogc-422a-2021"
+    },
+    {
+      "id": "cee-bazedoxifene-tsec",
+      "drugClass": {
+        "fr": "Complexe œstrogénique sélectif tissulaire (TSEC — sans progestatif)",
+        "en": "Tissue-selective estrogen complex (TSEC — progestogen-free)"
+      },
+      "medicationInn": "conjugated estrogens / bazedoxifene",
+      "brandExamplesCanada": [
+        "Duavive"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "1 comprimé PO DIE (œstrogènes conjugués 0,45 mg / bazédoxifène 20 mg).",
+        "en": "1 tablet PO daily (conjugated estrogens 0.45 mg / bazedoxifene 20 mg)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "1 comprimé PO DIE (dose unique fixe ; ne pas ajouter de progestatif ni d’autre œstrogène).",
+        "en": "1 tablet PO daily (single fixed strength; do not add progestogen or another estrogen)."
+      },
+      "titrationGuidance": {
+        "fr": "Réservé aux patientes AVEC utérus intact intolérantes aux progestatifs (humeur, mastodynie, allergie arachide). Réévaluer à 3 mois.",
+        "en": "Ideal for patients WITH an intact uterus who do not tolerate progestogens (mood, breast tenderness, peanut allergy). Reassess at 3 months."
+      },
+      "renalAdjustment": {
+        "fr": "Non recommandé en insuffisance rénale modérée à sévère.",
+        "en": "Not recommended in moderate-to-severe renal impairment."
+      },
+      "hepaticAdjustment": {
+        "fr": "Contre-indiqué en insuffisance hépatique.",
+        "en": "Contraindicated in hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "Mêmes contre-indications qu’un THM oral (TEV actif/antécédent, AVC/IM, cancer du sein/endomètre, saignement vaginal inexpliqué, grossesse).",
+        "en": "Same contraindications as oral MHT (active/prior VTE, stroke/MI, breast/endometrial cancer, unexplained vaginal bleeding, pregnancy)."
+      },
+      "adverseEffects": {
+        "fr": "Spasmes musculaires, nausées, diarrhée, dyspepsie ; risque TEV similaire aux œstrogènes oraux (composante CEE + SERM).",
+        "en": "Muscle spasms, nausea, diarrhea, dyspepsia; VTE risk comparable to oral estrogens (CEE + SERM components)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (Duavive, DIN 02432854). Vérifier statut DPD/RAMQ actif dans le Manuel officiel.",
+        "en": "Marketed in Canada (Duavive, DIN 02432854). Verify active DPD/RAMQ status in official Manual."
+      },
+      "clinicalPearls": {
+        "fr": "Le bazédoxifène antagonise l’endomètre et le sein -> protège l’utérus sans progestatif et réduit la tension mammaire. Avaler entier (ne pas écraser).",
+        "en": "Bazedoxifene antagonizes endometrial and breast receptors -> protects uterus without progestogen and lowers breast tenderness. Swallow whole."
+      },
+      "citationRef": "hc-dpd"
+    },
+    {
+      "id": "gsm-local-therapies",
+      "drugClass": {
+        "fr": "Traitements locaux du SGM (œstrogènes vaginaux faible dose, prastérone, ospémifène)",
+        "en": "Local & targeted GSM therapies (low-dose vaginal estrogens, prasterone, ospemifene)"
+      },
+      "medicationInn": "estradiol vaginal / estrone vaginal / prasterone / ospemifene",
+      "brandExamplesCanada": [
+        "Vagifem",
+        "Estragyn",
+        "Estring",
+        "Imvexxy",
+        "Intrarosa",
+        "Osphena"
+      ],
+      "therapyRole": "first-line",
+      "startingDose": {
+        "fr": "Vagifem 10 mcg : 1 comp vaginal DIE x 14 j puis 2x/sem ; Estragyn 0,1 % crème : 0,5–1 g intravaginal DIE x 1–2 sem puis 1–3x/sem ; Estring : 1 anneau (7,5 mcg/24 h) q90 j ; Intrarosa (prastérone 6,5 mg) : 1 ovule vaginal QHS ; Osphena (ospémifène) : 60 mg PO DIE avec nourriture.",
+        "en": "Vagifem 10 mcg: 1 vaginal insert daily x 14 d then twice weekly; Estragyn 0.1% cream: 0.5–1 g daily x 1–2 wk then 1–3x/wk; Estring: 1 ring (7.5 mcg/24 h) q90 d; Intrarosa (prasterone 6.5 mg): 1 vaginal ovule QHS; Osphena (ospemifene): 60 mg PO daily with food."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Entretien continu requis pour préserver le trophisme vaginal (les symptômes récidivent à l’arrêt).",
+        "en": "Ongoing maintenance required to preserve vaginal epithelium (symptoms recur upon discontinuation)."
+      },
+      "titrationGuidance": {
+        "fr": "Toujours associer/proposer hydratants vaginaux réguliers et lubrifiants MVL (1re étape). Aucun progestatif requis avec les œstrogènes vaginaux à faible dose ni avec Intrarosa.",
+        "en": "Pair with or initiate OTC regular vaginal moisturizers and lubricants (first step). No progestogen needed with low-dose vaginal estrogens or Intrarosa."
+      },
+      "renalAdjustment": {
+        "fr": "Aucun ajustement requis pour les formulations locales ; ospémifène aucun ajustement rénal.",
+        "en": "No adjustment required for local formulations; ospemifene requires no renal adjustment."
+      },
+      "hepaticAdjustment": {
+        "fr": "Ospémifène contre-indiqué en insuffisance hépatique sévère ; prudence si hépatopathie active pour tout œstrogène.",
+        "en": "Ospemifene contraindicated in severe hepatic impairment; use caution in active liver disease for estrogens."
+      },
+      "contraindications": {
+        "fr": "Saignement vaginal inexpliqué (investiguer AVANT !). Ospémifène (SERM oral) : mêmes CI TEV/cancer œstrogéno-dépendant que le THM oral. Patiente avec antécédent de cancer du sein : décision partagée avec l’oncologue après échec des options non hormonales.",
+        "en": "Unexplained vaginal bleeding (investigate FIRST!). Ospemifene (oral SERM): same VTE/estrogen-cancer CIs as oral MHT. Breast cancer survivors: shared oncology decision after non-hormonal options fail."
+      },
+      "adverseEffects": {
+        "fr": "Pertes vaginales locales (prastérone/crème), irritation locale transitoire ; bouffées de chaleur possibles avec ospémifène.",
+        "en": "Local vaginal discharge (prasterone/cream), transient local irritation; hot flashes may worsen with ospemifene."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Vagifem (DIN 02241332), Estragyn crème (DIN 00727369), Estring (DIN 02168898), Intrarosa (DIN 02493500), Osphena (DIN 02518112) commercialisés au Canada. Vérifier statut DPD/RAMQ.",
+        "en": "Vagifem (DIN 02241332), Estragyn cream (DIN 00727369), Estring (DIN 02168898), Intrarosa (DIN 02493500), Osphena (DIN 02518112) marketed in Canada. Verify DPD/RAMQ status."
+      },
+      "clinicalPearls": {
+        "fr": "Bien distinguer Estragyn crème vaginale (œstrone 0,1 %) de Vagifem/Estring (17-bêta-œstradiol). Préciser que l’encadré de classe systémique sur la boîte ne reflète pas le profil de sécurité très favorable des faibles doses vaginales, MAIS tout saignement impose une consultation médicale.",
+        "en": "Distinguish Estragyn vaginal cream (estrone 0.1%) from Vagifem/Estring (17-beta-estradiol). Counsel that class-level systemic box warnings overstate risks of low-dose vaginal therapy, YET any postmenopausal bleeding requires prompt medical evaluation."
+      },
+      "citationRef": "sogc-422b-2021"
+    },
+    {
+      "id": "fezolinetant-nk3",
+      "drugClass": {
+        "fr": "Antagoniste non hormonal des récepteurs NK3 (alternative de choix si THM CI/refusé)",
+        "en": "Non-hormonal NK3 receptor antagonist (key option when MHT contraindicated/declined)"
+      },
+      "medicationInn": "fezolinetant",
+      "brandExamplesCanada": [
+        "Veozah"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "45 mg PO DIE avec ou sans nourriture (à la même heure chaque jour).",
+        "en": "45 mg PO once daily with or without food (same time each day)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "45 mg PO DIE (dose unique maximale ; aucun progestatif requis).",
+        "en": "45 mg PO daily (single maximum dose; no progestogen required)."
+      },
+      "titrationGuidance": {
+        "fr": "Aucune titration. Bilan hépatique (ALT, AST, bilirubine totale/directe, PAL) OBLIGATOIRE avant l’initiation, puis MENSUEL pendant 3 mois, puis à 6 et 9 mois !",
+        "en": "No titration. Hepatic panel (ALT, AST, total/direct bilirubin, ALP) MANDATORY at baseline, then MONTHLY for 3 months, then at 6 and 9 months!"
+      },
+      "renalAdjustment": {
+        "fr": "CONTRE-INDIQUÉ si insuffisance rénale sévère (DFGe < 30 mL/min/1,73 m²) ou IRT.",
+        "en": "CONTRAINDICATED in severe renal impairment (eGFR < 30 mL/min/1.73 m²) or ESRD."
+      },
+      "hepaticAdjustment": {
+        "fr": "CONTRE-INDIQUÉ en cirrhose. Ne PAS initier si ALT/AST >= 2x LSN ou bilirubine totale >= 2x LSN. Cesser immédiatement si ALT/AST > 5x LSN ou > 3x LSN avec bilirubine > 2x LSN ou symptômes hépatiques.",
+        "en": "CONTRAINDICATED in cirrhosis. Do NOT initiate if baseline ALT/AST >= 2x ULN or total bilirubin >= 2x ULN. Stop immediately if ALT/AST > 5x ULN or > 3x ULN with bilirubin > 2x ULN or hepatic symptoms."
+      },
+      "contraindications": {
+        "fr": "Cirrhose, DFGe < 30 mL/min/1,73 m², prise concomitante d’inhibiteurs du CYP1A2 (fluvoxamine, ciprofloxacine, énoxacine, cimétidine, mexilétine !).",
+        "en": "Cirrhosis, eGFR < 30 mL/min/1.73 m², concomitant CYP1A2 inhibitors (fluvoxamine, ciprofloxacin, enoxacin, cimetidine, mexiletine!)."
+      },
+      "adverseEffects": {
+        "fr": "Hépatotoxicité idiosyncrasique rare mais potentiellement grave (ictère, prurit, urine foncée, nausées, douleur QSD -> cesser + médecin/911 !), douleur abdominale, diarrhée, insomnie, dorsalgie.",
+        "en": "Rare but potentially serious drug-induced liver injury (jaundice, pruritus, dark urine, nausea, RUQ pain -> stop + urgent eval/911!), abdominal pain, diarrhea, insomnia, back pain."
+      },
+      "onsetAndPeak": {
+        "fr": "Diminution rapide des SVM dès la semaine 1–4 (essai SKYLIGHT 1).",
+        "en": "Rapid VMS reduction starting within weeks 1–4 (SKYLIGHT 1 trial)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (Veozah, DIN 02553600). Vérifier critères de remboursement officiels RAMQ/assureurs — Pharmasoins n’adjudique pas la payabilité.",
+        "en": "Marketed in Canada (Veozah, DIN 02553600). Verify official RAMQ/insurer coverage criteria — Pharmasoins does not adjudicate payability."
+      },
+      "clinicalPearls": {
+        "fr": "Action centrale sur les neurones KNDy hypothalamiques (sans effet œstrogénique). Vérifier l’absence d’antibiotique/antidépresseur CYP1A2i à CHAQUE renouvellement et rappeler le calendrier des bilans hépatiques (0, 1, 2, 3, 6, 9 mois).",
+        "en": "Acts centrally on hypothalamic KNDy neurons (non-hormonal). Screen for CYP1A2 inhibitor starts (e.g., ciprofloxacin for UTI!) at EVERY refill and verify the 0, 1, 2, 3, 6, 9-month LFT schedule."
+      },
+      "citationRef": "pmid-skylight1-2023"
+    },
+    {
+      "id": "nonhormonal-ssri-snri-gaba-oxy",
+      "drugClass": {
+        "fr": "Alternatives non hormonales établies (ISRS/IRSN, gabapentine, oxybutynine)",
+        "en": "Established non-hormonal VMS options (SSRIs/SNRIs, gabapentin, oxybutynin)"
+      },
+      "medicationInn": "venlafaxine / desvenlafaxine / escitalopram / citalopram / gabapentin / oxybutynin",
+      "brandExamplesCanada": [
+        "Effexor XR",
+        "Pristiq",
+        "Cipralex",
+        "Celexa",
+        "Neurontin",
+        "Ditropan"
+      ],
+      "therapyRole": "second-line",
+      "startingDose": {
+        "fr": "Venlafaxine XR 37,5 mg DIE (-> 75 mg) ; desvenlafaxine 50–100 mg DIE ; escitalopram 10 mg DIE (-> 20 mg) ; citalopram 10–20 mg DIE ; gabapentine 300 mg QHS (-> 300–900 mg/j) ; oxybutynine 2,5–5 mg BID.",
+        "en": "Venlafaxine XR 37.5 mg daily (-> 75 mg); desvenlafaxine 50–100 mg daily; escitalopram 10 mg daily (-> 20 mg); citalopram 10–20 mg daily; gabapentin 300 mg QHS (-> 300–900 mg/d); oxybutynin 2.5–5 mg BID."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "Venlafaxine XR max usuel SVM 75–150 mg/j ; gabapentine jusqu’à 900 mg/j (souvent 300–600 mg QHS pour sueurs nocturnes) ; oxybutynine 2,5–5 mg BID (dose minimale chez l’aînée).",
+        "en": "Venlafaxine XR usual VMS cap 75–150 mg/d; gabapentin up to 900 mg/d (often 300–600 mg QHS for night sweats); oxybutynin 2.5–5 mg BID (lowest dose in older adults)."
+      },
+      "titrationGuidance": {
+        "fr": "Réponse ISRS/IRSN souvent plus rapide qu’en dépression (1–4 semaines). Sevrer progressivement venlafaxine/ISRS et gabapentine à l’arrêt.",
+        "en": "SSRI/SNRI VMS onset is faster than antidepressant onset (1–4 weeks). Taper venlafaxine/SSRIs and gabapentin gradually when stopping."
+      },
+      "renalAdjustment": {
+        "fr": "Gabapentine : ajustement rénal OBLIGATOIRE si CrCl < 60 mL/min. Desvenlafaxine : réduire si CrCl < 30–50 mL/min.",
+        "en": "Gabapentin: MANDATORY renal adjustment if CrCl < 60 mL/min. Desvenlafaxine: reduce dose if CrCl < 30–50 mL/min."
+      },
+      "hepaticAdjustment": {
+        "fr": "Réduire venlafaxine/citalopram/escitalopram en insuffisance hépatique modérée à sévère.",
+        "en": "Reduce venlafaxine/citalopram/escitalopram in moderate-to-severe hepatic impairment."
+      },
+      "contraindications": {
+        "fr": "IMAO (syndrome sérotoninergique), citalopram > 20 mg chez > 60 ans (QTc) ; oxybutynine : glaucome à angle fermé, rétention urinaire, trouble cognitif/critères de Beers.",
+        "en": "MAOIs (serotonin syndrome), citalopram > 20 mg if > 60 yr (QTc); oxybutynin: narrow-angle glaucoma, urinary retention, cognitive impairment/Beers risk."
+      },
+      "adverseEffects": {
+        "fr": "ISRS/IRSN : nausées, sécheresse buccale, HTA (venlafaxine), dysfonction sexuelle ; gabapentine : somnolence, étourdissements, œdème ; oxybutynine : effets anticholinergiques marqués (bouche sèche, constipation, confusion/chutes chez l’aînée).",
+        "en": "SSRIs/SNRIs: nausea, dry mouth, BP rise (venlafaxine), sexual dysfunction; gabapentin: somnolence, dizziness, edema; oxybutynin: strong anticholinergic burden (dry mouth, constipation, confusion/falls in older adults)."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Génériques largement disponibles au Canada (statut RAMQ usuel ; vérifier Manuel officiel). Note : la paroxétine 7,5 mg dédiée SVM (Brisdelle) n’est pas commercialisée au Canada.",
+        "en": "Generics widely available in Canada (standard RAMQ formulary; verify official Manual). Note: dedicated low-dose paroxetine 7.5 mg (Brisdelle) is not marketed in Canada."
+      },
+      "clinicalPearls": {
+        "fr": "PIÈGE TAMOXIFÈNE : ÉVITER paroxétine et fluoxétine (inhibiteurs puissants du CYP2D6 bloquant l’endoxifène !) chez la patiente sous tamoxifène -> préférer venlafaxine, desvenlafaxine, escitalopram, citalopram ou gabapentine. Oxybutynine : prudence cognitive stricte >= 65 ans.",
+        "en": "TAMOXIFEN TRAP: AVOID paroxetine and fluoxetine (potent CYP2D6 inhibitors blocking endoxifen activation!) on tamoxifen -> prefer venlafaxine, desvenlafaxine, escitalopram, citalopram, or gabapentin. Oxybutynin: strict cognitive caution >= 65 yr."
+      },
+      "citationRef": "nams-2023-nonhormone"
+    },
+    {
+      "id": "tibolone-canadian-stear",
+      "drugClass": {
+        "fr": "STEAR synthétique (option canadienne >= 12 mois post-ménopause)",
+        "en": "Synthetic STEAR (Canadian option >= 12 months post-menopause)"
+      },
+      "medicationInn": "tibolone",
+      "brandExamplesCanada": [
+        "Tibella"
+      ],
+      "therapyRole": "special-use",
+      "startingDose": {
+        "fr": "2,5 mg PO DIE (débuter uniquement >= 12 mois après les dernières règles naturelles).",
+        "en": "2.5 mg PO daily (initiate only >= 12 months after final natural menstrual period)."
+      },
+      "maintenanceAndMaxDose": {
+        "fr": "2,5 mg PO DIE (ne pas associer à un autre œstrogène ou progestatif).",
+        "en": "2.5 mg PO daily (do not combine with another estrogen or progestogen)."
+      },
+      "titrationGuidance": {
+        "fr": "Réévaluer à 3 mois puis annuellement ; éviter chez les patientes > 60 ans en raison du risque accru d’AVC.",
+        "en": "Reassess at 3 months then annually; avoid in women > 60 yr due to increased stroke risk."
+      },
+      "renalAdjustment": {
+        "fr": "Prudence si rétention hydrique ou MRC avancée.",
+        "en": "Caution with fluid retention or advanced CKD."
+      },
+      "hepaticAdjustment": {
+        "fr": "Contre-indiqué en hépatopathie aiguë ou antécédent tant que les enzymes restent anormales.",
+        "en": "Contraindicated in acute liver disease or history until liver enzymes normalize."
+      },
+      "contraindications": {
+        "fr": "Cancer du sein/antécédent, cancer œstrogéno-dépendant, TEV/AVC/IM, saignement vaginal inexpliqué, périménopause (< 12 mois aménorrhée).",
+        "en": "Breast cancer/history, estrogen-dependent malignancy, VTE/stroke/MI, unexplained vaginal bleeding, perimenopause (< 12 mo amenorrhea)."
+      },
+      "adverseEffects": {
+        "fr": "Saignements vaginaux (surtout si amorcé trop tôt), prise de poids, mastodynie, risque accru d’AVC > 60 ans et de récidive de cancer du sein.",
+        "en": "Vaginal bleeding (especially if started too early), weight gain, breast tenderness, increased stroke risk > 60 yr and breast cancer recurrence."
+      },
+      "canadianAvailabilityAndCoverage": {
+        "fr": "Commercialisé au Canada (Tibella, DIN 02488361 ; non approuvé aux É.-U.). Vérifier statut DPD/RAMQ officiel.",
+        "en": "Marketed in Canada (Tibella, DIN 02488361; not FDA-approved in US). Verify official DPD/RAMQ status."
+      },
+      "clinicalPearls": {
+        "fr": "Métabolites à activité œstrogénique, progestative et androgénique (sans progestatif additionnel). Peut potentialiser la warfarine -> surveiller le RIN.",
+        "en": "Metabolites exert estrogenic, progestogenic, and androgenic effects (no added progestogen). May potentiate warfarin -> monitor INR."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "doseEquivalences": [
+    {
+      "id": "mht-standard-estrogen-equiv",
+      "summary": {
+        "fr": "Équivalences approximatives « dose standard » d’œstrogènes systémiques : timbre 17-bêta-œstradiol 50 mcg/24 h ≈ EstroGel 0,06 % 2 pompes/j (1,5 mg) ≈ Divigel 0,1 % 1 mg/j ≈ œstradiol oral 1 mg/j ≈ œstrogènes conjugués (CEE) 0,625 mg/j.",
+        "en": "Approximate standard-dose systemic estrogen equivalences: 17-beta-estradiol patch 50 mcg/24 h ≈ EstroGel 0.06% 2 pumps/d (1.5 mg) ≈ Divigel 0.1% 1 mg/d ≈ oral estradiol 1 mg/d ≈ conjugated estrogens (CEE) 0.625 mg/d."
+      },
+      "cautions": {
+        "fr": "La conversion oral <-> transdermique modifie le 1er passage hépatique (TBG, triglycérides, risque TEV) ; réévaluer les SVM, les saignements et la TSH (si sous lévothyroxine) 6–12 semaines après un changement de voie.",
+        "en": "Oral <-> transdermal switching alters hepatic first-pass (TBG, triglycerides, VTE risk); reassess VMS, bleeding, and TSH (if on levothyroxine) 6–12 weeks after route switch."
+      },
+      "citationRef": "sogc-422a-2021"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "fezolinetant-cyp1a2-ci",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "Hausse majeure de l’exposition au fézolinétant (CI absolue)",
+        "en": "Major elevation of fezolinetant exposure (absolute CI)"
+      },
+      "interactingAgents": [
+        "fezolinetant",
+        "fluvoxamine",
+        "ciprofloxacin",
+        "cimetidine",
+        "mexiletine"
+      ],
+      "mechanism": {
+        "fr": "Le fézolinétant est métabolisé principalement par le CYP1A2 ; son inhibition multiplie l’ASC plasmatique et le risque d’hépatotoxicité.",
+        "en": "Fezolinetant is primarily cleared via CYP1A2; inhibition sharply increases systemic AUC and hepatotoxicity risk."
+      },
+      "clinicalManagement": {
+        "fr": "CONTRE-INDICATION ABSOLUE. Avant de délivrer une ciprofloxacine (ex. cystite) ou fluvoxamine chez une patiente sous Veozah, proposer une alternative antibiotique/antidépressive ou suspendre selon le prescripteur.",
+        "en": "ABSOLUTE CONTRAINDICATION. Before dispensing ciprofloxacin (e.g., UTI) or fluvoxamine to a patient on Veozah, select an alternative agent or consult prescriber."
+      },
+      "citationRef": "openfda-menopause"
+    },
+    {
+      "id": "tamoxifen-cyp2d6-ssri",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "Réduction de l’activation du tamoxifène en endoxifène",
+        "en": "Reduced activation of tamoxifen to active endoxifen"
+      },
+      "interactingAgents": [
+        "tamoxifen",
+        "paroxetine",
+        "fluoxetine",
+        "bupropion"
+      ],
+      "mechanism": {
+        "fr": "Inhibition puissante du CYP2D6 empêchant la biotransformation du tamoxifène en métabolite actif endoxifène.",
+        "en": "Potent CYP2D6 inhibition blocks conversion of tamoxifen into its active metabolite endoxifen."
+      },
+      "clinicalManagement": {
+        "fr": "ÉVITER paroxétine et fluoxétine pour les SVM sous tamoxifène ; privilégier venlafaxine, desvenlafaxine, escitalopram, citalopram, gabapentine ou fézolinétant (selon oncologue).",
+        "en": "AVOID paroxetine and fluoxetine for VMS on tamoxifen; select venlafaxine, desvenlafaxine, escitalopram, citalopram, gabapentin, or fezolinetant (per oncology)."
+      },
+      "citationRef": "nams-2023-nonhormone"
+    },
+    {
+      "id": "oral-estrogen-levothyroxine-tbg",
+      "category": "thyroid-axis",
+      "direction": {
+        "fr": "Hausse de la TBG -> besoin accru de lévothyroxine (voie orale uniquement)",
+        "en": "Elevated TBG -> higher levothyroxine requirement (oral route only)"
+      },
+      "interactingAgents": [
+        "estradiol",
+        "conjugated estrogens",
+        "levothyroxine"
+      ],
+      "mechanism": {
+        "fr": "Les œstrogènes oraux augmentent la synthèse hépatique de la globuline liant la thyroxine (TBG), abaissant transitoirement la T4 libre.",
+        "en": "Oral estrogens stimulate hepatic thyroxine-binding globulin (TBG) production, lowering free T4."
+      },
+      "clinicalManagement": {
+        "fr": "Contrôler la TSH 6–8 semaines après initiation/arrêt d’un œstrogène oral ; l’œstradiol transdermique évite généralement cette interaction.",
+        "en": "Check TSH 6–8 weeks after starting/stopping oral estrogen; transdermal estradiol largely avoids this interaction."
+      },
+      "citationRef": "sogc-422a-2021"
+    },
+    {
+      "id": "mht-cyp3a4-inducers-warfarin",
+      "category": "metabolism-clearance",
+      "direction": {
+        "fr": "Baisse d’efficacité du THM (inducteurs CYP3A4) et variation du RIN (tibolone/warfarine)",
+        "en": "Reduced MHT efficacy (CYP3A4 inducers) & INR shift (tibolone/warfarin)"
+      },
+      "interactingAgents": [
+        "estradiol",
+        "progesterone",
+        "tibolone",
+        "carbamazepine",
+        "rifampin",
+        "warfarin"
+      ],
+      "mechanism": {
+        "fr": "Induction du CYP3A4 accélérant le métabolisme de l’œstradiol/progestérone ; la tibolone potentialise l’activité fibrinolytique et l’effet anticoagulant.",
+        "en": "CYP3A4 induction accelerates estradiol/progesterone clearance; tibolone enhances fibrinolytic activity and anticoagulant response."
+      },
+      "clinicalManagement": {
+        "fr": "Surveiller la réapparition des SVM ou des saignements sous inducteurs CYP3A4 ; contrôler le RIN 1–2 semaines après ajout/arrêt de tibolone sous warfarine.",
+        "en": "Monitor for recurrent VMS or bleeding with CYP3A4 inducers; check INR 1–2 weeks after starting/stopping tibolone on warfarin."
+      },
+      "citationRef": "hc-dpd"
+    }
+  ],
+  "titrationAndAlgorithms": [
+    {
+      "id": "algo-vms-intact-vs-hysterectomy",
+      "profile": {
+        "fr": "Algorithme SVM : choix voie transdermique vs orale et statut utérin",
+        "en": "VMS algorithm: transdermal vs oral route & uterine status"
+      },
+      "initialDose": {
+        "fr": "1) Écarter CI absolues (< 60 ans ou < 10 ans post-ménopause). 2) Préférer 17-bêta-œstradiol transdermique 25–50 mcg (ou gel) si IMC >= 30, HTA, TG élevés, migraine avec aura ou risque TEV. 3) Utérus intact -> ajouter Prometrium 100 mg QHS continu (ou 200 mg x12–14 j/mois si périménopause ; vérifier allergie arachide !) ou Duavive ; hystérectomie -> œstrogène seul.",
+        "en": "1) Screen absolute CIs (< 60 yr or < 10 yr post-menopause). 2) Favor transdermal 17-beta-estradiol 25–50 mcg patch (or gel) if BMI >= 30, HTN, high TG, migraine with aura, or VTE risk. 3) Intact uterus -> pair Prometrium 100 mg QHS continuous (or 200 mg x12–14 d/mo in perimenopause; screen peanut allergy!) or Duavive; hysterectomy -> estrogen-alone."
+      },
+      "stepAdjustment": {
+        "fr": "Si SVM insuffisamment contrôlés après 8–12 sem : vérifier adhésion/adhérence du timbre puis augmenter d’un palier (ex. 37,5 -> 50 -> 75 mcg). Si mastodynie/saignements persistants > 6 mois : réduire œstrogène ou revoir schéma progestatif.",
+        "en": "If VMS remain uncontrolled at 8–12 wk: verify adherence/patch adhesion then step up one strength (e.g., 37.5 -> 50 -> 75 mcg). If mastalgia or bleeding persists > 6 mo: lower estrogen or adjust progestogen."
+      },
+      "monitoringInterval": {
+        "fr": "Réévaluation pharmacien/prescripteur à 3 mois, puis suivi annuel (efficacité, PA, saignements, dépistages préventifs).",
+        "en": "Pharmacist/prescriber reassessment at 3 months, then annual review (efficacy, BP, bleeding, preventive screening)."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Saignement postménopausique inexpliqué ou persistant > 6 mois sous THM continu -> évaluation médicale/endométriale ; signe TVP/EP/AVC -> 911 immédiat.",
+        "en": "Unexplained postmenopausal bleeding or bleeding > 6 mo on continuous MHT -> prompt endometrial workup; DVT/PE/stroke signs -> immediate 911."
+      },
+      "citationRef": "sogc-422a-2021"
+    },
+    {
+      "id": "algo-vms-nonhormonal",
+      "profile": {
+        "fr": "Algorithme SVM lorsque le THM est contre-indiqué ou refusé",
+        "en": "VMS algorithm when MHT is contraindicated or declined"
+      },
+      "initialDose": {
+        "fr": "Choisir selon comorbidités : fézolinétant 45 mg DIE (si bilan hépatique de base normal, DFGe >= 30 et aucun CYP1A2i) OU venlafaxine XR 37,5–75 mg / escitalopram 10 mg (si anxiété/humeur associée ; éviter paroxétine/fluoxétine sous tamoxifène) OU gabapentine 300 mg QHS (si sueurs nocturnes/insomnie).",
+        "en": "Tailor to comorbidities: fezolinetant 45 mg daily (if baseline LFTs normal, eGFR >= 30, and no CYP1A2i) OR venlafaxine XR 37.5–75 mg / escitalopram 10 mg (if comorbid mood/anxiety; avoid paroxetine/fluoxetine on tamoxifen) OR gabapentin 300 mg QHS (if night sweats/insomnia)."
+      },
+      "stepAdjustment": {
+        "fr": "Réévaluer à 4–8 semaines ; optimiser la dose (venlafaxine 75 mg, gabapentine 600–900 mg QHS) ou changer de classe si réponse insuffisante.",
+        "en": "Reassess at 4–8 weeks; optimize dose (venlafaxine 75 mg, gabapentin 600–900 mg QHS) or switch class if inadequate relief."
+      },
+      "monitoringInterval": {
+        "fr": "Fézolinétant : ALT/AST/bilirubine base + mois 1, 2, 3, 6 et 9. ISRS/IRSN : PA (venlafaxine), tolérance à 4 sem. Gabapentine : sédation et DFGe.",
+        "en": "Fezolinetant: baseline + months 1, 2, 3, 6, and 9 ALT/AST/bilirubin. SSRI/SNRI: BP (venlafaxine), tolerability at 4 wk. Gabapentin: sedation and eGFR."
+      },
+      "escalationOrReferralCriteria": {
+        "fr": "Ictère, prurit, urine foncée ou ALT/AST > 3x LSN symptomatique (> 5x asymptomatique) sous fézolinétant -> ARRÊT IMMÉDIAT et évaluation urgente / 911 si sévère.",
+        "en": "Jaundice, pruritus, dark urine, or symptomatic ALT/AST > 3x ULN (> 5x asymptomatic) on fezolinetant -> STOP IMMEDIATELY and urgent eval / 911 if severe."
+      },
+      "citationRef": "nams-2023-nonhormone"
+    }
+  ],
+  "doseStepLadder": [
+    {
+      "currentDose": "Estradot 25 mcg/24 h",
+      "nextStepUp": "Estradot 37.5 mcg/24 h",
+      "context": "transdermal-patch",
+      "note": {
+        "fr": "Appliquer 2x/semaine sur abdomen inférieur ou fesse (jamais sur les seins) ; alterner les sites.",
+        "en": "Apply twice weekly to lower abdomen or buttock (never breasts); rotate sites."
+      }
+    },
+    {
+      "currentDose": "Estradot 37.5 mcg/24 h",
+      "nextStepUp": "Estradot 50 mcg/24 h",
+      "context": "transdermal-patch"
+    },
+    {
+      "currentDose": "Estradot 50 mcg/24 h",
+      "nextStepUp": "Estradot 75 mcg/24 h",
+      "context": "transdermal-patch",
+      "note": {
+        "fr": "Confirmer une protection endométriale adéquate si utérus intact aux paliers >= 75–100 mcg.",
+        "en": "Confirm adequate endometrial protection with intact uterus at >= 75–100 mcg steps."
+      }
+    },
+    {
+      "currentDose": "EstroGel 1 pompe/j (0.75 mg)",
+      "nextStepUp": "EstroGel 2 pompes/j (1.5 mg)",
+      "context": "transdermal-gel",
+      "note": {
+        "fr": "Appliquer sur peau sèche (bras/épaules ou cuisses), laisser sécher et éviter le transfert cutané aux proches.",
+        "en": "Apply to dry skin (arms/shoulders or thighs), let dry, and prevent skin-to-skin transfer."
+      }
+    }
+  ],
+  "monitoringSchedule": [
+    {
+      "id": "mht-3mo-annual-review",
+      "phase": {
+        "fr": "Suivi THM — 3 mois puis annuel",
+        "en": "MHT follow-up — 3 months then annually"
+      },
+      "parameters": {
+        "fr": "Contrôle des SVM/SGM, observance (en particulier le progestatif si utérus intact !), saignements vaginaux, tension artérielle, effets indésirables, statut mammographie/dépistage du cancer du sein et facteurs de risque CV/TEV.",
+        "en": "VMS/GSM relief, adherence (especially progestogen if uterus intact!), vaginal bleeding, blood pressure, side effects, up-to-date breast screening, and CV/VTE risk factors."
+      },
+      "interval": {
+        "fr": "À 3 mois post-initiation ou changement de dose/voie, puis annuellement.",
+        "en": "At 3 months after start or dose/route change, then annually."
+      },
+      "actionThresholds": {
+        "fr": "Saignement inexpliqué ou persistant > 6 mois -> référence médicale ; omission du progestatif avec œstrogène systémique -> intervention pharmaceutique immédiate ; signes TVP/EP/AVC -> 911.",
+        "en": "Unexplained bleeding or > 6 mo spotting -> medical referral; missing progestogen with systemic estrogen -> immediate pharmacist intervention; DVT/PE/stroke signs -> 911."
+      },
+      "citationRef": "sogc-422a-2021"
+    },
+    {
+      "id": "fezolinetant-lft-schedule",
+      "phase": {
+        "fr": "Surveillance hépatique obligatoire — Fézolinétant (Veozah)",
+        "en": "Mandatory hepatic monitoring — Fezolinetant (Veozah)"
+      },
+      "parameters": {
+        "fr": "ALT, AST, phosphatase alcaline et bilirubine totale/directe (plus symptômes cliniques d’hépatotoxicité et dépistage d’interactions CYP1A2).",
+        "en": "ALT, AST, alkaline phosphatase, and total/direct bilirubin (plus clinical hepatotoxicity symptoms and CYP1A2 DDI screening)."
+      },
+      "interval": {
+        "fr": "Avant l’initiation (base), puis CHAQUE MOIS pendant 3 mois (mois 1, 2 et 3), puis à 6 mois et à 9 mois (et en tout temps si symptômes).",
+        "en": "Baseline prior to initiation, then MONTHLY for 3 months (months 1, 2, and 3), then at 6 months and 9 months (and anytime if symptomatic)."
+      },
+      "actionThresholds": {
+        "fr": "Ne pas débuter si ALT/AST ou bilirubine totale >= 2x LSN. ARRÊTER immédiatement si ALT/AST > 5x LSN, ou > 3x LSN avec bilirubine > 2x LSN ou ictère/nausées/douleur QSD (-> médecin/911).",
+        "en": "Do not start if baseline ALT/AST or total bilirubin >= 2x ULN. STOP immediately if ALT/AST > 5x ULN, or > 3x ULN with bilirubin > 2x ULN or jaundice/nausea/RUQ pain (-> urgent eval/911)."
+      },
+      "citationRef": "openfda-menopause"
+    }
+  ],
+  "specialPopulations": [
+    {
+      "id": "poi-early-menopause",
+      "population": {
+        "fr": "Insuffisance ovarienne prématurée (< 40 ans) et ménopause précoce (< 45 ans)",
+        "en": "Premature ovarian insufficiency (< 40 yr) & early menopause (< 45 yr)"
+      },
+      "recommendations": {
+        "fr": "En l’absence de contre-indication, un THM (souvent à dose physiologique plus élevée, ex. timbre 50–100 mcg + progestatif si utérus intact) est FORTEMENT recommandé jusqu’à l’âge naturel moyen de la ménopause (~50–52 ans) pour protéger l’os, le cœur et la cognition.",
+        "en": "Absent contraindications, MHT (often higher physiologic dosing, e.g., 50–100 mcg patch + progestogen if uterus intact) is STRONGLY recommended until average natural menopause age (~50–52 yr) to protect bone, cardiovascular, and cognitive health."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Rappeler que le THM standard n’est PAS contraceptif : en IOP avec ovulation intermittente possible, assurer une contraception si grossesse non désirée.",
+        "en": "Remind patients that standard MHT is NOT contraceptive: in POI where intermittent ovulation can occur, ensure contraception if pregnancy is undesired."
+      },
+      "citationRef": "nams-2022-ht"
+    },
+    {
+      "id": "vte-migraine-metabolic-risk",
+      "population": {
+        "fr": "Obésité, HTA, hypertriglycéridémie, migraine avec aura ou risque TEV élevé",
+        "en": "Obesity, hypertension, hypertriglyceridemia, migraine with aura or elevated VTE risk"
+      },
+      "recommendations": {
+        "fr": "Si le THM est approprié, choisir la voie TRANSDERMIQUE de 17-bêta-œstradiol associée à la progestérone micronisée (ou DIU Mirena) afin d’éviter la hausse hépatique du risque thromboembolique et des triglycérides (ESTHER).",
+        "en": "When MHT is appropriate, select TRANSDERMAL 17-beta-estradiol paired with micronized progesterone (or Mirena IUS) to avoid hepatic VTE and triglyceride elevations (ESTHER)."
+      },
+      "cautionsAndExclusions": {
+        "fr": "Antécédent personnel de TVP/EP ou thrombophilie active : THM systémique contre-indiqué (privilégier options non hormonales pour SVM ; SGM local évalué au cas par cas).",
+        "en": "Personal history of DVT/PE or active thrombophilia: systemic MHT contraindicated (use non-hormonal options for VMS; local GSM evaluated case by case)."
+      },
+      "citationRef": "pmid-esther-2007"
+    },
+    {
+      "id": "breast-cancer-survivors",
+      "population": {
+        "fr": "Antécédent de cancer du sein œstrogéno-dépendant",
+        "en": "History of estrogen-sensitive breast cancer"
+      },
+      "recommendations": {
+        "fr": "SVM : privilégier options non hormonales (venlafaxine, desvenlafaxine, escitalopram, citalopram, gabapentine, TCC ; fézolinétant discuté avec l’oncologue). SGM : hydratants/lubrifiants MVL en 1re ligne ; œstrogène vaginal ultra-faible dose ou prastérone seulement en décision partagée avec l’oncologue.",
+        "en": "VMS: use non-hormonal therapies (venlafaxine, desvenlafaxine, escitalopram, citalopram, gabapentin, CBT; discuss fezolinetant with oncology). GSM: OTC moisturizers/lubricants first-line; ultra-low-dose vaginal estrogen or prasterone only via shared oncology decision."
+      },
+      "cautionsAndExclusions": {
+        "fr": "THM systémique et tibolone CONTRE-INDIQUÉS. Si la patiente prend du tamoxifène, ÉVITER paroxétine et fluoxétine (CYP2D6).",
+        "en": "Systemic MHT and tibolone are CONTRAINDICATED. If taking tamoxifen, AVOID paroxetine and fluoxetine (CYP2D6)."
+      },
+      "citationRef": "nams-2023-nonhormone"
+    }
+  ],
+  "nonPharmacologicAndCounseling": [
+    {
+      "id": "compounded-bioidentical-caution",
+      "topic": {
+        "fr": "Mise en garde contre les hormones bio-identiques magistrales non homologuées",
+        "en": "Caution against unregulated custom-compounded bioidentical hormones"
+      },
+      "guidance": {
+        "fr": "Déconseiller les crèmes/troches/implants hormonaux magistraux personnalisés (posologie variable, absorption imprévisible, absence de preuve de protection endométriale, coûts élevés) lorsque des préparations bio-identiques homologuées avec DIN Santé Canada existent (17-bêta-œstradiol Estradot/EstroGel/Divigel et progestérone micronisée Prometrium). Ne pas utiliser de dosages salivaires hormonaux pour titrer le THM.",
+        "en": "Advise against custom-compounded bioidentical creams, troches, or pellets (inconsistent potency, unpredictable absorption, unproven endometrial protection, higher cost) when Health Canada DIN-approved bioidentical 17-beta-estradiol (Estradot/EstroGel/Divigel) and micronized progesterone (Prometrium) are available. Do not use salivary hormone testing to titrate MHT."
+      },
+      "citationRef": "sogc-422a-2021"
+    },
+    {
+      "id": "lifestyle-and-cbt-vms",
+      "topic": {
+        "fr": "Mesures non pharmacologiques (SVM, os et SGM)",
+        "en": "Non-pharmacologic measures (VMS, bone & GSM)"
+      },
+      "guidance": {
+        "fr": "Habillement multicouche, chambre fraîche, réduction alcool/caféine/mets épicés, cessation tabagique (le tabagisme aggrave les SVM et accélère la perte osseuse), TCC ou hypnose clinique (NAMS 2023), exercices en charge + calcium/vitamine D3 pour l’os, et hydratants vaginaux réguliers (2–3x/sem) + lubrifiants à base d’eau/silicone pour le SGM.",
+        "en": "Layered clothing, cool sleep environment, limiting alcohol/caffeine/spicy triggers, smoking cessation (smoking worsens VMS and bone loss), CBT or clinical hypnosis (NAMS 2023), weight-bearing exercise + calcium/vitamin D3 for bone, and regular vaginal moisturizers (2–3x/wk) plus water/silicone lubricants for GSM."
+      },
+      "expectedTimelineOrEffect": {
+        "fr": "Amélioration partielle des SVM et meilleure tolérance nocturne dès quelques semaines ; hydratants vaginaux efficaces en 2–4 semaines d’usage régulier.",
+        "en": "Partial VMS relief and improved sleep comfort within weeks; regular vaginal moisturizers improve tissue comfort within 2–4 weeks."
+      },
+      "citationRef": "nams-2023-nonhormone"
+    }
+  ],
+  "publicPatientResources": [
+    {
+      "id": "sogc-menopause-hub",
+      "authority": "SOGC (Société des obstétriciens et gynécologues du Canada)",
+      "title": {
+        "fr": "Ressources grand public SOGC sur la ménopause",
+        "en": "SOGC Public Menopause Resources"
+      },
+      "url": "https://sogc.org/"
+    },
+    {
+      "id": "menopause-society-public",
+      "authority": "The Menopause Society (NAMS)",
+      "title": {
+        "fr": "Information publique sur la ménopause et l’hormonothérapie",
+        "en": "Public Menopause & Hormone Therapy Information"
+      },
+      "url": "https://menopause.org/"
+    },
+    {
+      "id": "hc-dpd-public",
+      "authority": "Santé Canada / Health Canada",
+      "title": {
+        "fr": "Recherche de produits pharmaceutiques (BDPP / DPD)",
+        "en": "Drug Product Database (DPD) Online Query"
+      },
+      "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-product-database.html"
+    }
+  ]
+}

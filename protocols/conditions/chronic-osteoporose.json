@@ -1,0 +1,734 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-osteoporose",
+  "title": {
+    "fr": "Ostéoporose — Prévention des fractures, sécurité dénosumab et pause thérapeutique",
+    "en": "Osteoporosis — Fracture Prevention, Denosumab Safety & Drug-Holiday Review"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": ["endocrinologie", "geriatrie", "maladies-chroniques"],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-24",
+  "summary": {
+    "fr": "Démarche structurée selon Ostéoporose Canada 2023 : trier urgences (trauma hanche/rachis, tétanie hypocalcémique ca_ionise < 1,00 sous dénosumab, IM/AVC sous romosozumab, TVP/EP sous raloxifène, hématémèse -> 911), vérifier pré-dénosumab (ca_ionise/DFGe/vit D), zéro délai dénosumab + relais bisphosphonate obligatoire à l’arrêt, apports Ca/vit D3 et réévaluation pause 5 ans oral / 3 ans IV.",
+    "en": "Structured pathway per Osteoporosis Canada 2023: triage emergencies (hip/spine trauma, denosumab hypocalcemia tetany ca_ionise < 1.00, romosozumab MI/stroke, raloxifene VTE, hematemesis -> 911), verify pre-denosumab labs (ca_ionise/eGFR/Vit D), enforce zero-delay denosumab adherence & mandatory bisphosphonate bridging, optimize Ca/Vit D3, and review 5-yr oral / 3-yr IV drug holidays."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Composer immédiatement le 911 en cas de traumatisme aigu sévère hanche/rachis ou déficit neurologique, tétanie/convulsions/arythmie par hypocalcémie sévère sous dénosumab (ca_ionise < 1,00 mmol/L), douleur thoracique/AVC sous romosozumab, TVP/EP sous raloxifène ou hématémèse/douleur rétrosternale intense sous bisphosphonate oral.",
+      "en": "Call 911 immediately for acute severe hip/spine trauma or neurologic deficit, severe hypocalcemia tetany/seizure/arrhythmia on denosumab (ca_ionise < 1.00 mmol/L), chest pain/stroke on romosozumab, DVT/PE on raloxifene, or hematemesis/severe retrosternal pain on oral bisphosphonate."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe d’urgence vitale, orienter vers Info-Santé 811 pour un triage infirmier hors des heures d’ouverture.",
+      "en": "When acute life-threatening warning signs are absent, direct patients to Info-Santé 811 for after-hours nurse triage."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol grounded in Osteoporosis Canada 2023 Guideline (osteoporosis.ca), FREEDOM (PMID 19671655), FLEX (PMID 17190893), HORIZON-PFT (PMID 17476007), ARCH (PMID 28892457), Health Canada DPD monographs, and OPQ Bill 67 guide. Zero RAMQ billing adjudication claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-24"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de l’article 17 de la Loi sur la pharmacie, du PL 67 (décrets 1340-2026 et 1341-2026, en vigueur le 2026-12-09) et des normes OPQ, le pharmacien peut ajuster/optimiser la pharmacothérapie anti-ostéoporotique et calcique/vitaminique, prescrire les bilans pré-dénosumab (ca_ionise, DFGe, 25-OH-vit D) et assurer le suivi d’adhésion sans délai.",
+      "en": "Under Québec Pharmacy Act s. 17, Bill 67 (Decrees 1340-2026 & 1341-2026, effective 2026-12-09), and OPQ standards, pharmacists may optimize osteoporosis and Ca/Vit D pharmacotherapy, order pre-denosumab safety labs (ca_ionise, eGFR, 25-OH-Vit D), and safeguard zero-delay adherence."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-osteo-diagnosis",
+        "label": {
+          "fr": "Diagnostic d’ostéoporose ou risque fracturaire évalué (DMO / FRAX / CAROC ou fracture de fragilité documentée) et revue DSQ.",
+          "en": "Confirmed osteoporosis diagnosis or fracture-risk stratification (BMD / FRAX / CAROC or documented fragility fracture) and DSQ review."
+        },
+        "citationRef": "osteo-canada-2023"
+      },
+      {
+        "id": "baseline-calcium-vitd-renal",
+        "label": {
+          "fr": "Calcémie (ca_ionise/Ca corrigé), 25-OH-vitamine D et fonction rénale (DFGe/ClCr) vérifiées avant toute dose de dénosumab ou ajustement de bisphosphonate.",
+          "en": "Calcium (ca_ionise/corrected Ca), 25-OH-vitamin D, and renal function (eGFR/CrCl) verified before every denosumab dose or bisphosphonate adjustment."
+        },
+        "citationRef": "osteo-canada-2023"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "severe-ckd-or-uncorrected-hypoca",
+        "label": {
+          "fr": "DFGe < 35 mL/min/1,73 m² pour les bisphosphonates, ou hypocalcémie/carence sévère en vitamine D non corrigée avant dénosumab.",
+          "en": "eGFR < 35 mL/min/1.73 m² for bisphosphonates, or uncorrected hypocalcemia/severe vitamin D deficiency prior to denosumab."
+        },
+        "citationRef": "hc-dpd-osteo"
+      },
+      {
+        "id": "aff-onj-fracture-or-recent-mi",
+        "label": {
+          "fr": "Douleur cuisse/aine suspecte de fracture fémorale atypique (FFA), ostéonécrose de la mâchoire (ONM), nouvelle fracture sous traitement ou IM/AVC < 1 an sous romosozumab.",
+          "en": "Thigh/groin pain suggesting atypical femoral fracture (AFF), osteonecrosis of the jaw (ONJ), new fragility fracture on therapy, or MI/stroke < 1 yr on romosozumab."
+        },
+        "citationRef": "pmid-arch"
+      },
+      {
+        "id": "pregnancy-lactation-peds-excl",
+        "label": {
+          "fr": "Grossesse, allaitement ou âge < 18 ans — prise en charge endocrinologique/spécialisée obligatoire.",
+          "en": "Pregnancy, lactation, or age < 18 years — specialized endocrinology/medical care mandatory."
+        },
+        "citationRef": "opq-pl67"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner antécédents de fracture, T-score, corticothérapie, durée du bisphosphonate, date exacte d’échéance du dénosumab (q6 mois), bilans pré-injection (ca_ionise/DFGe/vit D) et apports Ca/vit D3.",
+        "en": "Document prior fractures, T-score, glucocorticoids, bisphosphonate duration, exact 6-month denosumab due date, pre-dose labs (ca_ionise/eGFR/Vit D), and Ca/Vit D3 intake."
+      },
+      {
+        "fr": "Notifier obligatoirement le médecin ou l’IPS traitant de chaque ajustement, retard/arrêt de dénosumab nécessitant un relais bisphosphonate, bilan prescrit ou alerte FFA/ONM.",
+        "en": "Send mandatory written notice to the treating physician or NP for every adjustment, denosumab delay/discontinuation needing bisphosphonate bridging, ordered lab, or AFF/ONJ alert."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pointeur documentaire uniquement : l’ostéoporose isolée ne figure pas parmi les 11 champs nommés de la Règle 32 (vérifier les conditions applicables sous Règle 38 / Règle 32 directement dans le Manuel des pharmaciens RAMQ). Pharmasoins n’adjudique jamais la payabilité RAMQ.",
+      "en": "Documentary pointer only: isolated osteoporosis is outside the 11 named Rule 32 chronic fields (verify active Rule 38 / Rule 32 eligibility directly in the official RAMQ Pharmacists Manual). Pharmasoins never adjudicates RAMQ billing."
+    }
+  },
+  "citations": [
+    {
+      "id": "osteo-canada-2023",
+      "authority": "Osteoporosis Canada",
+      "title": "Clinical Practice Guideline for Management of Osteoporosis and Fracture Prevention in Canada (2023)",
+      "url": "https://osteoporosis.ca/",
+      "publishedDate": "2023-10-10"
+    },
+    {
+      "id": "pmid-freedom",
+      "authority": "NEJM / FREEDOM",
+      "title": "Denosumab for Prevention of Fractures in Postmenopausal Women with Osteoporosis (Cummings et al., N Engl J Med 2009; PMID 19671655)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19671655/",
+      "publishedDate": "2009-08-11"
+    },
+    {
+      "id": "pmid-flex",
+      "authority": "JAMA / FLEX",
+      "title": "Effects of Continuing or Stopping Alendronate After 5 Years of Treatment (Black et al., JAMA 2006; PMID 17190893)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17190893/",
+      "publishedDate": "2006-12-27"
+    },
+    {
+      "id": "pmid-horizon",
+      "authority": "NEJM / HORIZON-PFT",
+      "title": "Once-Yearly Zoledronic Acid for Treatment of Postmenopausal Osteoporosis (Black et al., N Engl J Med 2007; PMID 17476007)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17476007/",
+      "publishedDate": "2007-05-03"
+    },
+    {
+      "id": "pmid-arch",
+      "authority": "NEJM / ARCH",
+      "title": "Romosozumab or Alendronate for Fracture Prevention in Women with Osteoporosis (Saag et al., N Engl J Med 2017; PMID 28892457)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28892457/",
+      "publishedDate": "2017-09-11"
+    },
+    {
+      "id": "hc-dpd-osteo",
+      "authority": "Health Canada DPD",
+      "title": "Drug Product Database (DPD) — Canadian Monographs for Bisphosphonates, Denosumab, Romosozumab & Raloxifene (OGL-Canada-2.0)",
+      "url": "https://health-products.canada.ca/dpd-bdpp",
+      "publishedDate": "2026-12-24"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Les activités professionnelles des pharmaciens (Projet de loi 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "age_years",
+      "type": "number",
+      "unit": "years",
+      "label": { "fr": "Âge du patient (années)", "en": "Patient age (years)" }
+    },
+    {
+      "id": "acute_hip_spine_trauma_or_neuro",
+      "type": "boolean",
+      "label": {
+        "fr": "Traumatisme aigu sévère hanche/rachis ou déficit neurologique (faiblesse/paresthésie des membres) ?",
+        "en": "Acute severe hip/spine trauma or spinal neurologic deficit?"
+      }
+    },
+    {
+      "id": "severe_hypoca_cv_vte_or_gi_bleed_911",
+      "type": "boolean",
+      "label": {
+        "fr": "Tétanie/convulsion/arythmie hypocalcémique sous dénosumab (ca_ionise < 1,00 mmol/L), douleur thoracique/AVC sous romosozumab, TVP/EP sous raloxifène ou hématémèse/douleur rétrosternale aiguë sous bisphosphonate ?",
+        "en": "Hypocalcemia tetany/seizure/arrhythmia on denosumab (ca_ionise < 1.00 mmol/L), chest pain/stroke on romosozumab, DVT/PE on raloxifene, or hematemesis/severe retrosternal pain on oral bisphosphonate?"
+      }
+    },
+    {
+      "id": "pregnant_or_lactating",
+      "type": "boolean",
+      "label": { "fr": "Grossesse ou allaitement en cours ?", "en": "Currently pregnant or breastfeeding?" }
+    },
+    {
+      "id": "egfr_ml_min",
+      "type": "number",
+      "unit": "mL/min",
+      "label": { "fr": "DFGe récent (mL/min/1,73 m²)", "en": "Recent eGFR (mL/min/1.73 m²)" }
+    },
+    {
+      "id": "uncorrected_hypocalcemia_or_vitd_deficit",
+      "type": "boolean",
+      "label": {
+        "fr": "Hypocalcémie ou carence sévère en vitamine D non corrigée ?",
+        "en": "Uncorrected hypocalcemia or severe vitamin D deficiency?"
+      }
+    },
+    {
+      "id": "aff_thigh_groin_pain_or_onj",
+      "type": "boolean",
+      "label": {
+        "fr": "Douleur sourde persistante à la cuisse/aine (FFA) ou douleur/exposition osseuse mandibulaire (ONM) ?",
+        "en": "Dull aching thigh/groin pain (AFF) or jaw pain/exposed bone (ONJ)?"
+      }
+    },
+    {
+      "id": "new_fragility_fracture_on_therapy",
+      "type": "boolean",
+      "label": {
+        "fr": "Nouvelle fracture de fragilité survenue malgré un traitement anti-ostéoporotique actif ?",
+        "en": "New fragility fracture occurring despite active osteoporosis therapy?"
+      }
+    },
+    {
+      "id": "recent_mi_stroke_within_1yr",
+      "type": "boolean",
+      "label": {
+        "fr": "Infarctus du myocarde ou AVC au cours des 12 derniers mois (contre-indication absolue romosozumab) ?",
+        "en": "Myocardial infarction or stroke within the past 12 months (absolute romosozumab CI)?"
+      }
+    },
+    {
+      "id": "current_bone_agent",
+      "type": "single-select",
+      "label": { "fr": "Traitement anti-ostéoporotique actuel", "en": "Current osteoporosis therapy" },
+      "options": [
+        { "value": "none", "label": { "fr": "Aucun (Ca/vit D seuls ou évaluation initiale)", "en": "None (Ca/Vit D only or initial review)" } },
+        { "value": "oral-bisphosphonate", "label": { "fr": "Bisphosphonate oral (alendronate / risédronate)", "en": "Oral bisphosphonate (alendronate / risedronate)" } },
+        { "value": "iv-zoledronic", "label": { "fr": "Acide zolédronique IV (q12 mois)", "en": "IV zoledronic acid (q12mo)" } },
+        { "value": "denosumab", "label": { "fr": "Dénosumab 60 mg SC q6 mois", "en": "Denosumab 60 mg SC q6mo" } },
+        { "value": "anabolic-or-serm", "label": { "fr": "Anabolisant (romosozumab/tériparatide) ou raloxifène", "en": "Anabolic (romosozumab/teriparatide) or raloxifene" } }
+      ]
+    },
+    {
+      "id": "pre_denosumab_labs_complete",
+      "type": "boolean",
+      "label": {
+        "fr": "Bilans pré-dénosumab complets et récents disponibles (ca_ionise/Ca corrigé, DFGe et 25-OH-vit D) ?",
+        "en": "Recent pre-denosumab safety labs complete (ca_ionise/corrected Ca, eGFR, and 25-OH-Vit D)?"
+      }
+    },
+    {
+      "id": "denosumab_overdue_or_stopping",
+      "type": "boolean",
+      "label": {
+        "fr": "Dénosumab en retard (> 6 mois / > 4–6 sem de délai) ou arrêt envisagé sans relais bisphosphonate ?",
+        "en": "Denosumab overdue (> 6 mo / > 4–6 wk late) or discontinuation planned without bisphosphonate bridge?"
+      }
+    },
+    {
+      "id": "prior_hip_or_vertebral_fracture",
+      "type": "boolean",
+      "label": { "fr": "Antécédent de fracture de fragilité de la hanche ou vertébrale ?", "en": "Prior hip or vertebral fragility fracture?" }
+    },
+    {
+      "id": "t_score_le_minus_2_5",
+      "type": "boolean",
+      "label": { "fr": "T-score <= -2,5 à la hanche ou au rachis lombaire ?", "en": "DXA T-score <= -2.5 at hip or lumbar spine?" }
+    },
+    {
+      "id": "glucocorticoid_ge_7_5mg_3mo",
+      "type": "boolean",
+      "label": { "fr": "Corticothérapie systémique >= 7,5 mg/j d’équivalent prednisone pendant >= 3 mois ?", "en": "Systemic glucocorticoid >= 7.5 mg/day prednisone equivalent for >= 3 months?" }
+    },
+    {
+      "id": "bisphosphonate_holiday_threshold",
+      "type": "boolean",
+      "label": { "fr": "Durée de bisphosphonate >= 5 ans oral (FLEX) ou >= 3 ans IV (HORIZON) ?", "en": "Bisphosphonate duration >= 5 years oral (FLEX) or >= 3 years IV (HORIZON)?" }
+    },
+    {
+      "id": "adherence_gi_or_ca_vitd_gap",
+      "type": "boolean",
+      "label": {
+        "fr": "Intolérance GI/erreur d’administration au bisphosphonate oral, ou déficit d’apports calcium/vitamine D3 à corriger ?",
+        "en": "Oral bisphosphonate GI intolerance/technique error, or inadequate calcium/vitamin D3 intake to correct?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "osteo-acute-trauma-neuro-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Traumatisme aigu sévère hanche/rachis ou déficit neurologique — appeler immédiatement le 911.",
+        "en": "Acute severe hip/spine trauma or neurologic deficit — call 911 immediately."
+      },
+      "when": { "questionId": "acute_hip_spine_trauma_or_neuro", "equals": true },
+      "citationRef": "osteo-canada-2023"
+    },
+    {
+      "code": "osteo-hypoca-cv-vte-gi-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Hypocalcémie sévère (ca_ionise < 1,00), IM/AVC sous romosozumab, TVP/EP sous raloxifène ou hématémèse — appeler immédiatement le 911.",
+        "en": "Severe hypocalcemia (ca_ionise < 1.00), MI/stroke on romosozumab, DVT/PE on raloxifene, or hematemesis — call 911 immediately."
+      },
+      "when": { "questionId": "severe_hypoca_cv_vte_or_gi_bleed_911", "equals": true },
+      "citationRef": "pmid-freedom"
+    },
+    {
+      "code": "osteo-denosumab-rebound-alert",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "ALERTE REBOND DÉNOSUMAB : dose en retard > 6 mois ou arrêt sans relais bisphosphonate — risque de fractures vertébrales multiples, coordination médicale urgente !",
+        "en": "DENOSUMAB REBOUND ALERT: overdue > 6 mo or stopping without bisphosphonate bridge — multiple vertebral fracture risk, urgent physician action!"
+      },
+      "when": { "questionId": "denosumab_overdue_or_stopping", "equals": true },
+      "citationRef": "pmid-freedom"
+    },
+    {
+      "code": "osteo-uncorrected-hypocalcemia",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Hypocalcémie ou carence sévère en vitamine D non corrigée — contre-indique l’injection de dénosumab tant que non corrigée ; aviser le médecin.",
+        "en": "Uncorrected hypocalcemia or severe vitamin D deficiency — contraindicates denosumab until repleted; notify physician same day."
+      },
+      "when": { "questionId": "uncorrected_hypocalcemia_or_vitd_deficit", "equals": true },
+      "citationRef": "hc-dpd-osteo"
+    },
+    {
+      "code": "osteo-aff-onj-alert",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Suspicion de fracture fémorale atypique (douleur cuisse/aine) ou d’ostéonécrose de la mâchoire (ONM) — suspendre le bisphosphonate et référer rapidement (si dénosumab, planifier relais !).",
+        "en": "Suspected atypical femoral fracture (thigh/groin pain) or jaw ONJ — hold bisphosphonate and refer promptly (if on denosumab, plan bridging!)."
+      },
+      "when": { "questionId": "aff_thigh_groin_pain_or_onj", "equals": true },
+      "citationRef": "osteo-canada-2023"
+    },
+    {
+      "code": "osteo-romosozumab-cv-ci",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "IM ou AVC < 1 an : contre-indication absolue au romosozumab (ARCH) — révision médicale urgente requise.",
+        "en": "MI or stroke within 1 year: absolute contraindication to romosozumab (ARCH) — urgent medical review required."
+      },
+      "when": { "questionId": "recent_mi_stroke_within_1yr", "equals": true },
+      "citationRef": "pmid-arch"
+    },
+    {
+      "code": "osteo-new-fracture-on-rx",
+      "severity": "refer-md-72h",
+      "label": {
+        "fr": "Nouvelle fracture de fragilité sous traitement — réévaluation spécialisée (observance, causes secondaires, passage anabolisant).",
+        "en": "New fragility fracture on therapy — prompt specialist review (adherence, secondary causes, switch to anabolic)."
+      },
+      "when": { "questionId": "new_fragility_fracture_on_therapy", "equals": true },
+      "citationRef": "osteo-canada-2023"
+    },
+    {
+      "code": "osteo-severe-ckd-excl",
+      "severity": "refer-md-72h",
+      "label": {
+        "fr": "DFGe < 35 mL/min/1,73 m² : éviter bisphosphonates (acide zolédronique CI < 35) ; prudence extrême d’hypocalcémie sous dénosumab -> avis spécialisé.",
+        "en": "eGFR < 35 mL/min/1.73 m²: avoid bisphosphonates (zoledronic acid CI < 35); high hypocalcemia risk on denosumab -> specialist review."
+      },
+      "when": { "questionId": "egfr_ml_min", "lte": 34 },
+      "citationRef": "hc-dpd-osteo"
+    },
+    {
+      "code": "osteo-pregnancy-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Grossesse ou allaitement — anti-ostéoporotiques contre-indiqués ; référence médicale spécialisée.",
+        "en": "Pregnancy or lactation — osteoporosis drugs contraindicated; specialist medical referral."
+      },
+      "when": { "questionId": "pregnant_or_lactating", "equals": true },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "osteo-pediatric-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Âge < 18 ans — exclu du protocole autonome adulte.",
+        "en": "Age < 18 years — excluded from adult autonomous protocol."
+      },
+      "when": { "questionId": "age_years", "lte": 17 },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "osteo-fracture-risk-holiday",
+      "name": {
+        "fr": "Évaluation du risque fracturaire et de l’admissibilité à une pause thérapeutique",
+        "en": "Fracture Risk & Drug-Holiday Readiness Assessment"
+      },
+      "description": {
+        "fr": "Synthétise les facteurs majeurs de fragilité, la durée du bisphosphonate (>= 5 ans oral / >= 3 ans IV) et la vigilance dénosumab (jamais de pause thérapeutique !).",
+        "en": "Synthesizes major fracture-risk drivers, bisphosphonate duration (>= 5 yr oral / >= 3 yr IV), and denosumab adherence safety (never apply a drug holiday to denosumab!)."
+      },
+      "citationRef": "osteo-canada-2023",
+      "items": [
+        {
+          "id": "osteo-calc-prior-fx",
+          "questionId": "prior_hip_or_vertebral_fracture",
+          "label": { "fr": "Antécédent fracture hanche ou vertébrale (+3)", "en": "Prior hip or vertebral fracture (+3)" },
+          "points": 3,
+          "when": { "questionId": "prior_hip_or_vertebral_fracture", "equals": true }
+        },
+        {
+          "id": "osteo-calc-tscore",
+          "questionId": "t_score_le_minus_2_5",
+          "label": { "fr": "T-score <= -2,5 (+2)", "en": "T-score <= -2.5 (+2)" },
+          "points": 2,
+          "when": { "questionId": "t_score_le_minus_2_5", "equals": true }
+        },
+        {
+          "id": "osteo-calc-steroid",
+          "questionId": "glucocorticoid_ge_7_5mg_3mo",
+          "label": { "fr": "Corticothérapie >= 7,5 mg/j >= 3 mois (+2)", "en": "Glucocorticoid >= 7.5 mg/d >= 3 mo (+2)" },
+          "points": 2,
+          "when": { "questionId": "glucocorticoid_ge_7_5mg_3mo", "equals": true }
+        },
+        {
+          "id": "osteo-calc-bp-duration",
+          "questionId": "bisphosphonate_holiday_threshold",
+          "label": { "fr": "Bisphosphonate >= 5 ans oral ou >= 3 ans IV (+1 : réévaluation pause)", "en": "Bisphosphonate >= 5 yr oral or >= 3 yr IV (+1: holiday review due)" },
+          "points": 1,
+          "when": { "questionId": "bisphosphonate_holiday_threshold", "equals": true }
+        },
+        {
+          "id": "osteo-calc-denosumab-delay",
+          "questionId": "denosumab_overdue_or_stopping",
+          "label": { "fr": "Dénosumab en retard / arrêt sans relais (+3 : risque rebond)", "en": "Denosumab overdue / stopping without bridge (+3: rebound risk)" },
+          "points": 3,
+          "when": { "questionId": "denosumab_overdue_or_stopping", "equals": true }
+        }
+      ],
+      "bands": [
+        {
+          "id": "osteo-band-low",
+          "minScore": 0,
+          "maxScore": 1,
+          "label": { "fr": "Risque modéré/faible ou candidat à une pause de bisphosphonate (0–1)", "en": "Low-moderate risk or bisphosphonate holiday candidate (0–1)" },
+          "recommendation": {
+            "fr": "Optimiser calcium alimentaire 1 200 mg/j + Vit D3 800–2 000 UI/j ; si bisphosphonate >= 5 ans oral / >= 3 ans IV sans fracture antérieure ni T-score <= -2,5, discuter une pause de 2–3 ans avec le médecin (JAMAIS sous dénosumab).",
+            "en": "Optimize dietary Ca 1,200 mg/d + Vit D3 800–2,000 IU/d; if oral >= 5 yr or IV >= 3 yr without prior hip/vertebral fracture or T-score <= -2.5, discuss 2–3 yr drug holiday with prescriber (NEVER for denosumab)."
+          }
+        },
+        {
+          "id": "osteo-band-moderate-high",
+          "minScore": 2,
+          "maxScore": 3,
+          "label": { "fr": "Risque fracturaire élevé (2–3)", "en": "High fracture risk (2–3)" },
+          "recommendation": {
+            "fr": "Maintenir/optimiser la pharmacothérapie anti-ostéoporotique et les apports Ca/vit D3 ; privilégier la poursuite plutôt qu’une pause prématurée.",
+            "en": "Maintain/optimize osteoporosis pharmacotherapy and Ca/Vit D3 intake; favor continuation over premature drug holiday."
+          }
+        },
+        {
+          "id": "osteo-band-very-high",
+          "minScore": 4,
+          "maxScore": 11,
+          "label": { "fr": "Risque très élevé ou alerte rebond (4–11)", "en": "Very high risk or rebound alert (4–11)" },
+          "recommendation": {
+            "fr": "Aucune pause thérapeutique : poursuivre le bisphosphonate jusqu’à 10 ans (oral) / 6 ans (IV), sécuriser le dénosumab sans délai ou son relais bisphosphonate, ou évaluer un anabolisant en spécialité.",
+            "en": "Do not interrupt therapy: continue bisphosphonate up to 10 yr (oral) / 6 yr (IV), ensure zero-delay denosumab or bisphosphonate bridging, or evaluate specialist anabolic therapy."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "osteo-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": { "fr": "Urgence 911 — trauma aigu, hypocalcémie sévère, IM/AVC, TEV ou hématémèse", "en": "Immediate 911 — acute trauma, severe hypocalcemia, MI/stroke, VTE, or hematemesis" },
+      "rationale": {
+        "fr": "Tétanie hypocalcémique (ca_ionise < 1,00), complication thromboembolique/vasculaire, fracture aiguë instable ou hémorragie œsophagienne exigeant le 911.",
+        "en": "Hypocalcemic tetany (ca_ionise < 1.00), acute vascular/VTE event, unstable trauma, or esophageal hemorrhage requires immediate 911 transfer."
+      },
+      "when": { "any": [{ "redFlagSeverity": "urgent-911" }] },
+      "citationRef": "pmid-freedom"
+    },
+    {
+      "id": "osteo-refer-same-day",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Référence médicale urgente — retard dénosumab, hypocalcémie, FFA/ONM, IM/AVC < 1 an ou grossesse", "en": "Same-day medical referral — overdue denosumab, hypocalcemia, AFF/ONJ, MI/stroke < 1 yr, or pregnancy" },
+      "rationale": {
+        "fr": "Éviter les fractures vertébrales multiples de rebond sous dénosumab, corriger toute hypocalcémie/carence vit D et exclure FFA/ONM ou contre-indication CV au romosozumab.",
+        "en": "Prevent denosumab rebound multiple vertebral fractures, correct hypocalcemia/Vit D deficiency, and address AFF/ONJ or romosozumab CV contraindication."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-same-day" }] },
+      "citationRef": "osteo-canada-2023"
+    },
+    {
+      "id": "osteo-refer-72h",
+      "priority": 25,
+      "outcome": "refer-md-72h",
+      "label": { "fr": "Révision médicale (<= 72 h) — DFGe < 35 mL/min/1,73 m² ou nouvelle fracture sous traitement", "en": "Medical review (<= 72 h) — eGFR < 35 mL/min/1.73 m² or new fragility fracture on therapy" },
+      "rationale": {
+        "fr": "MRC avancée limitant les bisphosphonates ou échec thérapeutique avec nouvelle fracture nécessitant une décision spécialisée.",
+        "en": "Advanced CKD precluding bisphosphonates or treatment failure with new fragility fracture requires specialist review."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-72h" }] },
+      "citationRef": "osteo-canada-2023"
+    },
+    {
+      "id": "osteo-test-then-treat-denosumab",
+      "priority": 30,
+      "outcome": "test-then-treat",
+      "label": { "fr": "Prescrire ca_ionise/Ca, DFGe et 25-OH-vit D AVANT l’injection de dénosumab", "en": "Order ca_ionise/Ca, eGFR, and 25-OH-Vit D BEFORE denosumab injection" },
+      "rationale": {
+        "fr": "La vérification pré-dose de la calcémie ionisée, de la fonction rénale et de la vitamine D est indispensable tous les 6 mois pour prévenir une hypocalcémie grave.",
+        "en": "Pre-injection ionized calcium, renal function, and vitamin D verification is mandatory every 6 months to prevent life-threatening hypocalcemia."
+      },
+      "when": {
+        "all": [
+          { "questionId": "current_bone_agent", "equals": "denosumab" },
+          { "questionId": "pre_denosumab_labs_complete", "equals": false }
+        ]
+      },
+      "citationRef": "pmid-freedom"
+    },
+    {
+      "id": "osteo-adjust-therapy",
+      "priority": 45,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Optimiser Ca/Vit D3, adapter le bisphosphonate ou réévaluer la pause (5 ans oral / 3 ans IV)", "en": "Optimize Ca/Vit D3, adapt bisphosphonate regimen, or review 5-yr oral / 3-yr IV holiday" },
+      "rationale": {
+        "fr": "Corriger la technique à jeun/debout >= 30 min (ou passer à risédronate DR après déjeuner / acide zolédronique IV), optimiser Ca 1 200 mg/j + Vit D3 800–2 000 UI/j et documenter l’évaluation de pause FLEX/HORIZON (jamais dénosumab).",
+        "en": "Correct fasting/upright >= 30 min technique (or switch to Atelvia DR after breakfast / IV zoledronic acid), optimize Ca 1,200 mg/d + Vit D3 800–2,000 IU/d, and review FLEX/HORIZON holiday eligibility (never denosumab)."
+      },
+      "when": {
+        "any": [
+          { "questionId": "adherence_gi_or_ca_vitd_gap", "equals": true },
+          { "questionId": "bisphosphonate_holiday_threshold", "equals": true }
+        ]
+      },
+      "citationRef": "pmid-flex"
+    },
+    {
+      "id": "osteo-high-risk-untreated",
+      "priority": 55,
+      "outcome": "refer-md-72h",
+      "label": { "fr": "Risque fracturaire élevé sans traitement de fond — coordonner l’initiation avec le médecin", "en": "High fracture risk without bone therapy — coordinate initiation with physician" },
+      "rationale": {
+        "fr": "Antécédent de fracture hanche/vertébrale, T-score <= -2,5 ou corticothérapie prolongée justifiant l’instauration d’un bisphosphonate ou anabolisant.",
+        "en": "Prior hip/vertebral fracture, T-score <= -2.5, or prolonged glucocorticoid use warrants bisphosphonate or anabolic therapy."
+      },
+      "when": {
+        "all": [
+          { "questionId": "current_bone_agent", "equals": "none" },
+          { "calculatorId": "osteo-fracture-risk-holiday", "gte": 2 }
+        ]
+      },
+      "citationRef": "osteo-canada-2023"
+    },
+    {
+      "id": "osteo-fallback-observe",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": { "fr": "Poursuivre le suivi d’adhésion, les rappels q6 mois dénosumab et la prévention des chutes", "en": "Continue adherence support, q6mo denosumab reminders, and fall prevention" },
+      "rationale": {
+        "fr": "Traitement bien toléré et bilans à jour : maintenir les apports Ca/vit D3, planifier le rappel dénosumab 4 semaines avant l’échéance et poursuivre les exercices en charge.",
+        "en": "Therapy well tolerated with current labs: maintain Ca/Vit D3, schedule denosumab reminders 4 weeks pre-due date, and sustain weight-bearing exercise."
+      },
+      "when": { "fallback": true },
+      "citationRef": "osteo-canada-2023"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "osteo-ca-vitd",
+      "line": "supportive",
+      "population": "all",
+      "medicationInn": "Calcium + Cholecalciferol (Vitamin D3)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Calcium alimentaire total 1 200 mg/j (supplément seulement pour combler l’écart, max 500 mg élémentaire/prise ; citrate si IPP) + Vitamine D3 800–2 000 UI PO DIE.",
+        "en": "Total dietary calcium 1,200 mg/d (supplement only to fill gap, max 500 mg elemental/dose; citrate if on PPI) + Vitamin D3 800–2,000 IU PO daily."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "Espacer le calcium >= 30 min des bisphosphonates oraux et >= 4 h de la lévothyroxine ; éviter les mégadoses de Vit D >= 100 000 UI.",
+        "en": "Space calcium >= 30 min from oral bisphosphonates and >= 4 h from levothyroxine; avoid Vit D megadoses >= 100,000 IU."
+      },
+      "citationRef": "osteo-canada-2023"
+    },
+    {
+      "id": "osteo-alendronate",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Alendronate",
+      "route": "PO",
+      "regimen": {
+        "fr": "70 mg PO 1 fois par semaine à jeun avec 180–240 mL d’eau pure ; rester debout/assis droit et à jeun >= 30 min.",
+        "en": "70 mg PO once weekly fasting with 180–240 mL plain water; remain upright and fasting >= 30 min."
+      },
+      "duration": { "fr": "Réévaluation de pause à 5 ans (FLEX)", "en": "Drug-holiday reassessment at 5 years (FLEX)" },
+      "cautions": {
+        "fr": "Éviter si DFGe < 35 mL/min/1,73 m², sténose œsophagienne ou incapacité à rester debout >= 30 min. Dépister œsophagite, FFA et ONM.",
+        "en": "Avoid if eGFR < 35 mL/min/1.73 m², esophageal stricture, or inability to stay upright >= 30 min. Screen esophagitis, AFF, and ONJ."
+      },
+      "citationRef": "pmid-flex"
+    },
+    {
+      "id": "osteo-risedronate",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Risedronate (IR or Atelvia DR)",
+      "route": "PO",
+      "regimen": {
+        "fr": "35 mg PO 1 fois/semaine à jeun debout >= 30 min (ou risédronate DR Atelvia 35 mg 1 fois/semaine immédiatement APRÈS le déjeuner avec eau pure, debout >= 30 min).",
+        "en": "35 mg PO once weekly fasting upright >= 30 min (or risedronate DR Atelvia 35 mg once weekly immediately AFTER breakfast with plain water, upright >= 30 min)."
+      },
+      "duration": { "fr": "Réévaluation de pause à 5 ans", "en": "Drug-holiday reassessment at 5 years" },
+      "cautions": {
+        "fr": "Éviter si DFGe < 30 mL/min/1,73 m² ; Atelvia DR offre une option pratique lorsque la prise à jeun est mal tolérée.",
+        "en": "Avoid if eGFR < 30 mL/min/1.73 m²; Atelvia DR offers an alternative when fasting dosing is poorly tolerated."
+      },
+      "citationRef": "hc-dpd-osteo"
+    },
+    {
+      "id": "osteo-zoledronic-acid",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Zoledronic acid",
+      "route": "IV",
+      "regimen": {
+        "fr": "5 mg en perfusion IV (>= 15 min) aux 12 mois ; bonne hydratation et acétaminophène PRN pour réaction pseudogrippale.",
+        "en": "5 mg IV infusion (>= 15 min) every 12 months; ensure adequate hydration and PRN acetaminophen for acute-phase reaction."
+      },
+      "duration": { "fr": "Réévaluation de pause à 3 ans (HORIZON)", "en": "Drug-holiday reassessment at 3 years (HORIZON)" },
+      "cautions": {
+        "fr": "CONTRE-INDIQUÉ si ClCr < 35 mL/min ; vérifier calcémie et créatinine avant chaque perfusion. Sert aussi de relais post-dénosumab.",
+        "en": "CONTRAINDICATED if CrCl < 35 mL/min; check calcium and creatinine before every infusion. Also used for post-denosumab bridging."
+      },
+      "citationRef": "pmid-horizon"
+    },
+    {
+      "id": "osteo-denosumab",
+      "line": "second-line",
+      "population": "adult",
+      "medicationInn": "Denosumab",
+      "route": "SC",
+      "regimen": {
+        "fr": "60 mg SC exactement aux 6 mois (ZÉRO DÉLAI > 4–6 semaines). Si arrêt prévu : relais bisphosphonate OBLIGATOIRE (alendronate oral ou zolédronique IV à 6 mois).",
+        "en": "60 mg SC strictly every 6 months (ZERO DELAY > 4–6 weeks). If stopping: MANDATORY bisphosphonate bridge (oral alendronate or IV zoledronic acid at 6 mo)."
+      },
+      "duration": { "fr": "Traitement continu — JAMAIS de pause thérapeutique !", "en": "Continuous therapy — NEVER apply a drug holiday!" },
+      "cautions": {
+        "fr": "Contrôler ca_ionise/Ca, DFGe et 25-OH-vit D AVANT CHAQUE dose q6 mois (hypocalcémie mortelle en MRC avancée -> 911) ; prévenir les fractures vertébrales multiples de rebond.",
+        "en": "Check ca_ionise/Ca, eGFR, and 25-OH-Vit D BEFORE EVERY 6-mo dose (fatal hypocalcemia in advanced CKD -> 911); prevent rebound multiple vertebral fractures."
+      },
+      "citationRef": "pmid-freedom"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "osteo-exercise-falls",
+      "label": {
+        "fr": "Exercices en charge, renforcement musculaire et équilibre ; prévention des chutes (éclairage, tapis, revue des sédatifs/hypotenseurs), arrêt tabac et modération alcool.",
+        "en": "Weight-bearing, resistance, and balance exercises; fall prevention (home safety, deprescribing sedatives/orthostatic drugs), smoking cessation, and alcohol moderation."
+      },
+      "citationRef": "osteo-canada-2023"
+    },
+    {
+      "id": "osteo-technique-dental",
+      "label": {
+        "fr": "Respecter l’espacement des cations (calcium, fer, magnésium, café/jus) avec les bisphosphonates oraux et maintenir une bonne hygiène bucco-dentaire.",
+        "en": "Maintain spacing from divalent cations (calcium, iron, magnesium, coffee/juice) with oral bisphosphonates and uphold preventive dental hygiene."
+      },
+      "citationRef": "hc-dpd-osteo"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "osteo-followup-4-8wk",
+      "timeframe": { "fr": "4 à 8 semaines après amorce ou changement de bisphosphonate oral", "en": "4 to 8 weeks after oral bisphosphonate start or switch" },
+      "criteria": {
+        "fr": "Observance, technique à jeun/debout >= 30 min (ou après déjeuner si Atelvia DR), tolérance œsophagienne/GI et apports Ca/vit D3.",
+        "en": "Adherence, fasting/upright >= 30 min technique (or post-breakfast for Atelvia DR), esophageal/GI tolerance, and Ca/Vit D3 intake."
+      },
+      "actionIfNotImproved": {
+        "fr": "En cas de reflux/intolérance GI, proposer passage à Atelvia DR ou coordonner acide zolédronique IV / dénosumab avec le médecin.",
+        "en": "For persistent reflux/GI intolerance, consider switch to Atelvia DR or coordinate IV zoledronic acid / denosumab with physician."
+      },
+      "citationRef": "osteo-canada-2023"
+    },
+    {
+      "id": "osteo-followup-denosumab-6mo",
+      "timeframe": { "fr": "Tous les 6 mois avant chaque injection de dénosumab (rappel 4 sem avant)", "en": "Every 6 months prior to each denosumab injection (reminder 4 wk early)" },
+      "criteria": {
+        "fr": "Résultats pré-injection obligatoires de ca_ionise/Ca corrigé, DFGe et 25-OH-vit D + confirmation de la date exacte sans retard > 4–6 semaines.",
+        "en": "Mandatory pre-injection ca_ionise/corrected Ca, eGFR, and 25-OH-Vit D + exact due-date verification with zero delay > 4–6 weeks."
+      },
+      "actionIfNotImproved": {
+        "fr": "Corriger toute hypocalcémie/carence vit D avant l’injection (911 si ca_ionise < 1,00/tétanie) ; si arrêt souhaité, organiser le relais bisphosphonate obligatoire.",
+        "en": "Correct hypocalcemia/Vit D deficiency before dosing (911 if ca_ionise < 1.00/tetany); if discontinuing, coordinate mandatory bisphosphonate bridge."
+      },
+      "citationRef": "pmid-freedom"
+    },
+    {
+      "id": "osteo-followup-holiday-3-5yr",
+      "timeframe": { "fr": "À 5 ans (bisphosphonate oral) ou 3 ans (acide zolédronique IV)", "en": "At 5 years (oral bisphosphonate) or 3 years (IV zoledronic acid)" },
+      "criteria": {
+        "fr": "Réévaluation DMO, nouvelles fractures et risque résiduel pour décider d’une pause thérapeutique (FLEX/HORIZON) vs poursuite ; dépistage douleur cuisse/aine (FFA).",
+        "en": "BMD, interval fracture, and residual-risk reassessment for drug holiday (FLEX/HORIZON) vs continuation; screen thigh/groin pain (AFF)."
+      },
+      "actionIfNotImproved": {
+        "fr": "Si risque demeurant élevé ou nouvelle fracture, ne pas interrompre et référer au médecin pour poursuite ou changement de classe.",
+        "en": "If high risk persists or new fracture occurs, do not pause and refer to physician for continuation or class switch."
+      },
+      "citationRef": "pmid-flex"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "check-osteo-red-flags",
+      "label": { "fr": "Écarter trauma aigu, hypocalcémie sévère (ca_ionise < 1,00), IM/AVC < 1 an (romosozumab), TVP/EP et hématémèse (911).", "en": "Rule out acute trauma, severe hypocalcemia (ca_ionise < 1.00), MI/stroke < 1 yr (romosozumab), VTE, and hematemesis (911)." },
+      "citationRef": "osteo-canada-2023"
+    },
+    {
+      "id": "check-osteo-denosumab-safety",
+      "label": { "fr": "Sous dénosumab : vérifier ca_ionise/DFGe/vit D pré-dose, calendrier strict q6 mois (zéro délai) et relais bisphosphonate obligatoire si arrêt.", "en": "On denosumab: verify pre-dose ca_ionise/eGFR/Vit D, strict q6mo schedule (zero delay), and mandatory bisphosphonate bridge if stopping." },
+      "citationRef": "pmid-freedom"
+    },
+    {
+      "id": "check-osteo-ca-vitd-notify",
+      "label": { "fr": "Optimiser Ca 1 200 mg/j + Vit D3 800–2 000 UI/j, planifier le suivi et aviser le médecin traitant par écrit.", "en": "Optimize Ca 1,200 mg/d + Vit D3 800–2,000 IU/d, schedule follow-up, and send written notice to physician." },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "record-osteo-chart",
+      "label": { "fr": "Consigner risque fracturaire, durée bisphosphonate, échéance dénosumab q6 mois, bilans ca_ionise/DFGe/vit D et suivi au dossier local chiffré.", "en": "Record fracture risk, bisphosphonate duration, q6mo denosumab due date, ca_ionise/eGFR/Vit D labs, and follow-up in local encrypted chart." }
+    },
+    {
+      "id": "send-osteo-physician-notice",
+      "label": { "fr": "Transmettre l’avis écrit d’ajustement ostéoporose, bilans pré-dénosumab ou plan de relais/pause au médecin traitant.", "en": "Transmit written osteoporosis adjustment notice, pre-denosumab lab orders, or bridging/holiday plan to treating physician." }
+    }
+  ]
+}

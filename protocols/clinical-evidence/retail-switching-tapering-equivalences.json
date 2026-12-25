@@ -1,0 +1,890 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "retail-switching-tapering-equivalences",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Équivalences posologiques, substitutions et sevrages au comptoir (antidépresseurs, opioïdes, corticoïdes, BZD, diurétiques, statines)",
+    "en": "Retail Switching, Tapering, and Dose Equivalences (Antidepressants, Opioids, Corticosteroids, BZD, Loop Diuretics, Statins)"
+  },
+  "description": {
+    "fr": "Référentiel bilingue de pharmaciens communautaires du Québec couvrant les calculs d'équivalence et stratégies de transition les plus critiques au comptoir : matrice de substitution et sevrage des antidépresseurs (CANMAT), conversion équianalgésique des opioïdes (ÉMM) avec réduction pour tolérance croisée incomplète, naloxone gratuite et micro-induction de buprénorphine-naloxone (méthode de Berne), équivalences des corticostéroïdes oraux et sevrage de l'axe HHS, sevrage des benzodiazépines/médicaments Z, biodisponibilité des diurétiques de l'anse et intensité LDL des statines.",
+    "en": "Bilingual Québec community pharmacy reference covering high-frequency counter switching, tapering, and dose-equivalence calculations: antidepressant switching and washout rules (CANMAT), opioid MME conversion with incomplete cross-tolerance reduction, Québec free take-home naloxone and Bernese buprenorphine-naloxone micro-induction, oral corticosteroid equivalence and HPA-axis tapering, benzodiazepine/Z-drug deprescribing, loop diuretic bioavailability conversions, and statin LDL-C intensity/CYP3A4 switching."
+  },
+  "disclaimer": {
+    "fr": "Outil de soutien documentaire Pharmasoins destiné aux pharmaciens du Québec; contenu généré automatiquement et non vérifié par un humain (automatically curated; not human verified). Un pharmacien licencié doit vérifier chaque calcul, interaction et monographie officielle avant toute décision. En cas de surdose aux opioïdes, syndrome sérotoninergique sévère, crise surrénalienne, convulsion de sevrage ou crise suicidaire, composer immédiatement le 911. Pour un avis infirmier ou psychosocial non urgent, composer Info-Santé 811.",
+    "en": "Pharmasoins documentation support for Québec pharmacists; automatically curated and not human verified. A licensed pharmacist must verify all dose calculations, drug interactions, and official monographs before acting. For suspected opioid overdose, severe serotonin toxicity, adrenal crisis, withdrawal seizure, or suicidal crisis, call 911 immediately. For non-urgent health or psychosocial advice, call Info-Santé 811."
+  },
+  "effectiveDate": "2026-12-24",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Original bilingual FR/EN clinical synthesis grounded in CANMAT 2023/2024 MDD guidelines, McMaster 2017 Canadian Opioid Guideline, CDC 2022 Opioid Guideline, CRISM OUD guideline, ESE/Endocrine Society 2024 glucocorticoid guideline, Bruyère Deprescribing.org BZRA guideline, CCS 2021 dyslipidemia guidelines, and primary NEJM/Lancet/CMAJ/Circulation articles with zero copied source prose.",
+    "lastReviewedAt": "2026-12-24",
+    "sourceAuthority": "CANMAT; McMaster National Pain Centre; CRISM; Deprescribing.org; CCS / AHA / ESE / PubMed",
+    "sourceUrls": [
+      "https://www.canmat.org/",
+      "https://npc.healthsci.mcmaster.ca/",
+      "https://crism.ca/",
+      "https://deprescribing.org/resources/deprescribing-guidelines-algorithms/",
+      "https://deprescribing.org/wp-content/uploads/2019/03/deprescribing_algorithms2019_BZRA_vf-locked.pdf",
+      "https://www.cdc.gov/overdose-prevention/hcp/clinical-guidance/index.html",
+      "https://pubmed.ncbi.nlm.nih.gov/38711351/",
+      "https://pubmed.ncbi.nlm.nih.gov/27346915/",
+      "https://pubmed.ncbi.nlm.nih.gov/15784664/",
+      "https://pubmed.ncbi.nlm.nih.gov/30850328/",
+      "https://pubmed.ncbi.nlm.nih.gov/40245579/",
+      "https://pubmed.ncbi.nlm.nih.gov/40006546/",
+      "https://pubmed.ncbi.nlm.nih.gov/28483845/",
+      "https://pubmed.ncbi.nlm.nih.gov/36327391/",
+      "https://pubmed.ncbi.nlm.nih.gov/33625014/",
+      "https://pubmed.ncbi.nlm.nih.gov/27499655/",
+      "https://pubmed.ncbi.nlm.nih.gov/29507156/",
+      "https://pubmed.ncbi.nlm.nih.gov/34449716/",
+      "https://pubmed.ncbi.nlm.nih.gov/38724043/",
+      "https://pubmed.ncbi.nlm.nih.gov/29760253/",
+      "https://pubmed.ncbi.nlm.nih.gov/29141174/",
+      "https://pubmed.ncbi.nlm.nih.gov/9691107/",
+      "https://pubmed.ncbi.nlm.nih.gov/33781847/",
+      "https://pubmed.ncbi.nlm.nih.gov/30586774/",
+      "https://pubmed.ncbi.nlm.nih.gov/27754879/"
+    ]
+  },
+  "items": [
+    {
+      "id": "antidepressant-switch-direct-vs-crosstaper",
+      "sourceId": "canmat-guidelines",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Substitution d'antidépresseurs — Passage direct vs sevrage croisé (CANMAT)",
+        "en": "Antidepressant Switching Strategy — Direct Switch vs Cross-Taper (CANMAT)"
+      },
+      "summary": {
+        "fr": "Selon les lignes directrices CANMAT et les repères pharmacocinétiques cliniques, la stratégie de changement d'antidépresseur dépend de la classe, de la demi-vie et des interactions enzymatiques. Un passage direct à dose équivalente d'un jour à l'autre est souvent réalisable au sein des ISRS à demi-vie intermédiaire (ex. sertraline <-> citalopram/escitalopram, hors fluoxétine) ou vers un IRSN à faible dose. Un sevrage croisé progressif sur 1 à 4 semaines (diminuer l'agent sortant tout en amorçant lentement le nouvel agent) est privilégié lors d'un changement de classe pharmacologique (ISRS <-> IRSN, mirtazapine, vortioxétine, trazodone) ou à partir de doses élevées afin de minimiser à la fois le syndrome de sevrage et la toxicité sérotoninergique.",
+        "en": "Per CANMAT guidelines and clinical pharmacology principles, antidepressant switching strategy depends on drug class, half-life, and CYP inhibition. A direct next-day switch at conservative equivalent doses is often feasible within intermediate-half-life SSRIs (e.g., sertraline <-> citalopram/escitalopram, excluding fluoxetine) or to a low-dose SNRI. A gradual 1–4 week cross-taper (tapering the outgoing drug while starting the incoming agent at a low dose) is preferred when switching across mechanisms (SSRI <-> SNRI, mirtazapine, vortioxetine, trazodone) or from higher doses to minimize both withdrawal symptoms and additive serotonergic toxicity."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier l'allongement de l'intervalle QT (plafonds Santé Canada : citalopram 20 mg, escitalopram 10 mg chez >= 65 ans ou inhibiteur CYP2C19), l'hyponatrémie et le risque suicidaire (< 25 ans) lors de chaque transition.",
+          "en": "Check QT prolongation caps (Health Canada: citalopram 20 mg, escitalopram 10 mg in >= 65 y or CYP2C19 inhibitor), hyponatremia, and early suicidality (< 25 y) during every switch."
+        },
+        {
+          "fr": "Planifier un suivi pharmacien à 1–2 semaines (tolérance, signes de sevrage ou sérotoninergiques) et à 6–8 semaines (efficacité PHQ-9/GAD-7).",
+          "en": "Schedule pharmacist follow-up at 1–2 weeks (tolerability, withdrawal, or serotonergic signs) and 6–8 weeks (PHQ-9/GAD-7 clinical response)."
+        },
+        {
+          "fr": "Éviter les chevauchements prolongés à pleines doses entre deux agents fortement sérotoninergiques et remettre un calendrier écrit clair des paliers au patient.",
+          "en": "Avoid prolonged full-dose overlap of two strongly serotonergic agents and give the patient a clear written day-by-day tapering calendar."
+        }
+      ],
+      "conditions": [
+        "depression-majeure",
+        "trouble-anxieux-generalise",
+        "substitution-antidepresseur"
+      ],
+      "medications": [
+        "sertraline",
+        "escitalopram",
+        "citalopram",
+        "venlafaxine",
+        "duloxetine",
+        "mirtazapine",
+        "vortioxetine",
+        "trazodone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure",
+        "chronic-anxiete-generalisee"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2024-05-06",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; CANMAT cite-only & PubMed provenance",
+      "citations": [
+        {
+          "id": "canmat-mdd-2024",
+          "authority": "Canadian Journal of Psychiatry (CANMAT) / PubMed",
+          "title": "Canadian Network for Mood and Anxiety Treatments (CANMAT) 2023 Update on Clinical Guidelines for Management of Major Depressive Disorder in Adults (Lam RW et al., 2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38711351/",
+          "publishedDate": "2024-05-06",
+          "pmid": "38711351",
+          "doi": "10.1177/07067437241245384"
+        },
+        {
+          "id": "keks-antidepressant-switch-2016",
+          "authority": "Australian Prescriber / PubMed",
+          "title": "Switching and stopping antidepressants (Keks N et al., 2016)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27346915/",
+          "publishedDate": "2016-06-01",
+          "pmid": "27346915",
+          "doi": "10.18773/austprescr.2016.039"
+        },
+        {
+          "id": "canmat-portal",
+          "authority": "CANMAT",
+          "title": "Canadian Network for Mood and Anxiety Treatments Clinical Guidelines Portal",
+          "url": "https://www.canmat.org/",
+          "publishedDate": "2024-05-06"
+        }
+      ]
+    },
+    {
+      "id": "antidepressant-fluoxetine-and-maoi-washout",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Périodes de lavage obligatoires — Fluoxétine (5 semaines) et IMAO (14 jours) contre le syndrome sérotoninergique",
+        "en": "Mandatory Antidepressant Washout Rules — Fluoxetine (5 Weeks) and MAOIs (14 Days) to Prevent Serotonin Syndrome"
+      },
+      "summary": {
+        "fr": "La fluoxétine possède un métabolite actif (norfluoxétine) de demi-vie prolongée (4 à 16 jours) et inhibe puissamment le CYP2D6 : un sevrage progressif est rarement requis pour la fluoxétine elle-même, MAIS un délai de lavage strict d'au moins 5 semaines est obligatoire après son arrêt avant d'amorcer tout IMAO (phénelzine, tranylcypromine, moclobémide, linézolide). Lors du passage de la fluoxétine vers un autre ISRS/IRSN ou ATC, observer une pause de 4 à 7 jours puis amorcer le nouvel agent à faible dose avec prudence (inhibition résiduelle du CYP2D6). Les IMAO irréversibles (phénelzine, tranylcypromine) exigent un lavage strict de 14 jours avant ET après tout agent sérotoninergique; le moclobémide (IMAO-A réversible) requiert une pause d'au moins 24–48 h après son arrêt (et le lavage complet de l'ISRS antérieur avant son amorce).",
+        "en": "Fluoxetine generates an active metabolite (norfluoxetine, t1/2 4–16 days) and potently inhibits CYP2D6: while fluoxetine rarely causes abrupt withdrawal, a strict >= 5-week washout after stopping fluoxetine is mandatory before starting any MAOI (phenelzine, tranylcypromine, moclobemide, linezolid). When switching from fluoxetine to another SSRI, SNRI, or TCA, allow a 4–7 day gap and initiate the new drug at a low dose due to persistent CYP2D6 inhibition. Irreversible MAOIs (phenelzine, tranylcypromine) require a mandatory 14-day washout before AND after serotonergic antidepressants; reversible MAO-A inhibitor moclobemide requires >= 24–48 h after discontinuation (and full washout of prior SSRI/fluoxetine before starting)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Règles de lavage vitales : fluoxétine -> IMAO = >= 5 semaines; autre ISRS/IRSN/clomipramine -> IMAO irréversible = >= 14 jours; IMAO irréversible -> tout sérotoninergique = >= 14 jours.",
+          "en": "Critical washouts: fluoxetine -> MAOI = >= 5 weeks; other SSRI/SNRI/clomipramine -> irreversible MAOI = >= 14 days; irreversible MAOI -> any serotonergic agent = >= 14 days."
+        },
+        {
+          "fr": "Vérifier aussi les agents non psychiatriques à activité IMAO ou sérotoninergique lors d'une transition (linézolide, bleu de méthylène, tramadol, mépéridine, dextrométhorphane, millepertuis).",
+          "en": "Screen non-psychiatric MAOI or serotonergic triggers during switches (linezolid, methylene blue, tramadol, meperidine, dextromethorphan, St. John's wort)."
+        },
+        {
+          "fr": "Signaux d'alarme 911 du syndrome sérotoninergique : clonus spontané ou inductible, hyperréflexie, rigidité musculaire, fièvre > 38,5 °C, diaphorèse profuse, agitation ou délirium.",
+          "en": "Serotonin syndrome 911 red flags: spontaneous/inducible clonus, hyperreflexia, muscle rigidity, fever > 38.5 °C, diaphoresis, severe agitation, or delirium."
+        }
+      ],
+      "conditions": [
+        "syndrome-serotoninergique",
+        "depression-majeure",
+        "lavage-imao"
+      ],
+      "medications": [
+        "fluoxetine",
+        "phenelzine",
+        "tranylcypromine",
+        "moclobemide",
+        "linezolid"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2005-03-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "boyer-serotonin-syndrome-2005",
+          "authority": "New England Journal of Medicine / PubMed",
+          "title": "The serotonin syndrome (Boyer EW, Shannon M, 2005)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/15784664/",
+          "publishedDate": "2005-03-01",
+          "pmid": "15784664",
+          "doi": "10.1056/nejmra041867"
+        },
+        {
+          "id": "keks-antidepressant-switch-2016",
+          "authority": "Australian Prescriber / PubMed",
+          "title": "Switching and stopping antidepressants (Keks N et al., 2016)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27346915/",
+          "publishedDate": "2016-06-01",
+          "pmid": "27346915",
+          "doi": "10.18773/austprescr.2016.039"
+        }
+      ]
+    },
+    {
+      "id": "antidepressant-high-discontinuation-hyperbolic-taper",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Sevrage des antidépresseurs à courte demi-vie (venlafaxine, paroxétine, desvenlafaxine) et réduction hyperbolique",
+        "en": "High-Discontinuation Antidepressants (Venlafaxine, Paroxetine, Desvenlafaxine) and Hyperbolic Tapering"
+      },
+      "summary": {
+        "fr": "Les antidépresseurs à demi-vie courte (paroxétine, venlafaxine, desvenlafaxine, duloxétine) exposent à un risque élevé de syndrome de discontinuation dès 24 à 72 h après un oubli ou une baisse rapide (symptômes pseudo-grippaux, insomnie, nausées, vertiges/instabilité, sensations de décharges électriques sensorielles et hyperexcitation/irritabilité). En raison de la relation hyperbolique entre dose et occupation des transporteurs SERT, les baisses en fin de sevrage (ex. venlafaxine 37,5 -> 0 mg ou paroxétine 10 -> 0 mg) causent la plus forte chute d'occupation réceptrice; une réduction graduelle par paliers décroissants sur plusieurs semaines à mois réduit les symptômes et évite de confondre sevrage et rechute dépressive.",
+        "en": "Short half-life antidepressants (paroxetine, venlafaxine, desvenlafaxine, duloxetine) carry the highest risk of discontinuation syndrome within 24–72 h of missed doses or rapid reduction (flu-like malaise, insomnia, nausea, disequilibrium/dizziness, electric-shock paresthesias, and hyperarousal). Because serotonin transporter (SERT) occupancy follows a hyperbolic dose-response curve, the final low-dose steps (e.g., venlafaxine 37.5 -> 0 mg or paroxetine 10 -> 0 mg) produce the steepest receptor-occupancy drop; gradual hyperbolic/stepped reductions over weeks to months mitigate withdrawal and prevent misdiagnosis as MDD relapse."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne jamais arrêter brusquement la venlafaxine, la desvenlafaxine ou la paroxétine; prévoir des paliers progressifs plus lents aux faibles doses (ou transition temporaire vers fluoxétine sous supervision médicale si échec du sevrage).",
+          "en": "Never abruptly discontinue venlafaxine, desvenlafaxine, or paroxetine; use smaller, slower reductions at low doses (or prescriber-guided temporary fluoxetine bridge if taper fails)."
+        },
+        {
+          "fr": "Différencier sevrage et rechute : le sevrage débute rapidement (1–5 jours), inclut des symptômes physiques/vertigineux typiques et cède en 24–72 h après reprise de la dose antérieure, contrairement à une rechute plus tardive.",
+          "en": "Distinguish withdrawal from relapse: withdrawal begins rapidly (1–5 days) with somatic/dizziness symptoms and resolves within 24–72 h upon restoring the prior dose, unlike slower relapse."
+        },
+        {
+          "fr": "Éviter la prise un jour sur deux pour la venlafaxine ou la desvenlafaxine (variations plasmatiques excessives aggravant le sevrage); ne jamais couper un comprimé à libération prolongée matricielle comme la desvenlafaxine.",
+          "en": "Avoid alternate-day dosing of venlafaxine or desvenlafaxine (causes wide peak-trough withdrawal swings), and never split matrix extended-release desvenlafaxine tablets."
+        }
+      ],
+      "conditions": [
+        "syndrome-discontinuation-antidepresseur",
+        "depression-majeure",
+        "sevrage-isrs-irsn"
+      ],
+      "medications": [
+        "venlafaxine",
+        "desvenlafaxine",
+        "paroxetine",
+        "duloxetine"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure",
+        "chronic-anxiete-generalisee"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-suivi",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2019-03-05",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "horowitz-taylor-tapering-2019",
+          "authority": "The Lancet Psychiatry / PubMed",
+          "title": "Tapering of SSRI treatment to mitigate withdrawal symptoms (Horowitz MA, Taylor D, 2019)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30850328/",
+          "publishedDate": "2019-03-05",
+          "pmid": "30850328",
+          "doi": "10.1016/s2215-0366(19)30032-x"
+        },
+        {
+          "id": "canmat-mdd-2024",
+          "authority": "Canadian Journal of Psychiatry (CANMAT) / PubMed",
+          "title": "CANMAT 2023 Update on Clinical Guidelines for Management of Major Depressive Disorder in Adults (Lam RW et al., 2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38711351/",
+          "publishedDate": "2024-05-06",
+          "pmid": "38711351",
+          "doi": "10.1177/07067437241245384"
+        }
+      ]
+    },
+    {
+      "id": "antidepressant-bupropion-cyp2d6-and-atypicals",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Transitions impliquant bupropion (CYP2D6/convulsions), vortioxétine, mirtazapine et trazodone",
+        "en": "Switching Involving Bupropion (CYP2D6 & Seizures), Vortioxetine, Mirtazapine, and Trazodone"
+      },
+      "summary": {
+        "fr": "Le bupropion (via ses métabolites actifs) est un inhibiteur puissant du CYP2D6 : son ajout ou chevauchement augmente nettement l'exposition à la venlafaxine, duloxétine, paroxétine, vortioxétine, aux ATC, au métoprolol et à la rispéridone, tout en diminuant l'activation du tamoxifène et de la codéine. Le bupropion abaisse aussi le seuil convulsif de façon dose-dépendante (contre-indiqué en épilepsie, boulimie/anorexie ou sevrage alcool/BZD). La vortioxétine requiert une réduction de moitié de sa dose maximale (max 10 mg/j) avec un inhibiteur puissant du CYP2D6 (bupropion, fluoxétine, paroxétine). Lors des transitions avec mirtazapine ou trazodone, surveiller sédation, hypotension orthostatique, gain pondéral et effets sérotoninergiques additifs.",
+        "en": "Bupropion (primarily via active metabolites) is a strong CYP2D6 inhibitor: adding or cross-tapering bupropion raises plasma levels of venlafaxine, duloxetine, paroxetine, vortioxetine, TCAs, metoprolol, and risperidone, while impairing bioactivation of tamoxifen and codeine. Bupropion also lowers the seizure threshold dose-dependently (contraindicated in seizure disorders, bulimia/anorexia, or abrupt alcohol/BZD withdrawal). Vortioxetine requires halving its dose (max 10 mg/day) when paired with strong CYP2D6 inhibitors (bupropion, fluoxetine, paroxetine). When cross-tapering mirtazapine or trazodone, monitor sedation, orthostasis, and additive serotonergic/QT risk."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "En association ou sevrage croisé bupropion + vortioxétine (ou fluoxétine/paroxétine -> vortioxétine), plafonner la vortioxétine à 10 mg/jour et réajuster après élimination de l'inhibiteur CYP2D6.",
+          "en": "During bupropion + vortioxetine co-therapy (or switching from fluoxetine/paroxetine to vortioxetine), cap vortioxetine at 10 mg/day and reassess after CYP2D6 inhibition clears."
+        },
+        {
+          "fr": "Toujours vérifier l'absence de convulsions, de trouble alimentaire et de sevrage alcool/BZD avant le bupropion, et rappeler d'avaler les comprimés XL/SR entiers sans les couper ni écraser.",
+          "en": "Always screen out seizures, eating disorders, and alcohol/BZD withdrawal before bupropion, and counsel patients to swallow XL/SR tablets whole without splitting or crushing."
+        },
+        {
+          "fr": "La mirtazapine est souvent plus sédative à faible dose (7,5–15 mg) qu'à 30–45 mg; la trazodone comporte un risque d'hypotension orthostatique, d'allongement du QT et de priapisme (urgence 911 si érection > 4 h).",
+          "en": "Mirtazapine is often more sedating at 7.5–15 mg than 30–45 mg; trazodone carries orthostasis, QT, and priapism risks (call 911 for erection > 4 hours)."
+        }
+      ],
+      "conditions": [
+        "depression-majeure",
+        "interaction-cyp2d6",
+        "seuil-convulsif"
+      ],
+      "medications": [
+        "bupropion",
+        "vortioxetine",
+        "mirtazapine",
+        "trazodone",
+        "venlafaxine",
+        "tamoxifen"
+      ],
+      "relatedProtocolIds": [
+        "chronic-depression-majeure"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2025-03-24",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "bupropion-cyp2d6-2025",
+          "authority": "Drug Metabolism and Disposition / PubMed",
+          "title": "The strong clinical interaction between bupropion and CYP2D6 is primarily mediated through bupropion metabolites (2025)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40245579/",
+          "publishedDate": "2025-03-24",
+          "pmid": "40245579",
+          "doi": "10.1016/j.dmd.2025.100070"
+        },
+        {
+          "id": "bupropion-venlafaxine-pbpk-2025",
+          "authority": "Pharmaceutics / PubMed",
+          "title": "Physiologically Based Pharmacokinetic Model of CYP2D6 Associated Interaction Between Venlafaxine and Strong Inhibitor Bupropion (2025)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40006546/",
+          "publishedDate": "2025-01-31",
+          "pmid": "40006546",
+          "doi": "10.3390/pharmaceutics17020179"
+        }
+      ]
+    },
+    {
+      "id": "opioid-mme-equianalgesic-incomplete-cross-tolerance",
+      "sourceId": "mcmaster-national-pain-centre",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Conversion équianalgésique des opioïdes (ÉMM / MME) et réduction obligatoire de 25 à 50 % pour tolérance croisée incomplète",
+        "en": "Opioid Equianalgesic Conversion (MME) and Mandatory 25–50% Incomplete Cross-Tolerance Reduction"
+      },
+      "summary": {
+        "fr": "Les facteurs de conversion canadiens et CDC en équivalents de morphine orale (ÉMM / MME) sont : morphine PO 1:1, hydromorphone PO 5:1 (2 mg PO = 10 mg ÉMM), oxycodone PO 1,5:1 (10 mg PO = 15 mg ÉMM), codéine PO 0,15:1 et tramadol PO 0,1 à 0,2:1. Lors d'une rotation vers un nouvel opioïde, appliquer systématiquement une réduction de 25 % à 50 % de la dose équianalgésique calculée pour compenser la tolérance croisée incomplète et prévenir une dépression respiratoire fatale. Le timbre transdermique de fentanyl est STRICTEMENT réservé aux patients tolérants aux opioïdes (>= 60 mg ÉMM/j pendant >= 7 jours — jamais chez un patient naïf!). La méthadone suit des ratios non linéaires dose-dépendants et une demi-vie longue imprévisible : sa conversion relève exclusivement d'un clinicien expérimenté.",
+        "en": "Canadian and CDC oral morphine milligram equivalent (MME) conversion factors are: oral morphine 1:1, oral hydromorphone 5:1 (2 mg PO = 10 mg MME), oral oxycodone 1.5:1 (10 mg PO = 15 mg MME), oral codeine 0.15:1, and oral tramadol 0.1–0.2:1. When rotating between opioids, apply a mandatory 25–50% dose reduction to the calculated equianalgesic total to account for incomplete cross-tolerance and prevent fatal respiratory depression. Transdermal fentanyl is STRICTLY restricted to opioid-tolerant patients (>= 60 mg MME/day for >= 7 days—never opioid-naive!). Methadone exhibits non-linear, dose-dependent conversion ratios and long variable half-life, requiring specialist-only conversion."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "En rotation d'opioïdes : (1) additionner la dose totale sur 24 h en ÉMM; (2) convertir au nouvel agent; (3) réduire de 25 à 50 % pour tolérance croisée incomplète; (4) prévoir des entredoses PRN et réévaluer rapidement.",
+          "en": "Safe opioid rotation steps: (1) sum 24 h total in MME; (2) convert to new opioid; (3) reduce by 25–50% for incomplete cross-tolerance; (4) provide breakthrough doses and close reassessment."
+        },
+        {
+          "fr": "Ne jamais délivrer de timbre de fentanyl à un patient naïf aux opioïdes ou pour douleur aiguë postopératoire; mettre en garde contre la chaleur externe (bain chaud, coussin chauffant, fièvre) qui accélère l'absorption.",
+          "en": "Never dispense fentanyl patches to opioid-naive patients or for acute postoperative pain; warn against external heat (hot tubs, heating pads, high fever) accelerating release."
+        },
+        {
+          "fr": "Éviter la co-prescription opioïde + benzodiazépine/gabapentinoïde lorsque possible, limiter la douleur chronique non cancéreuse (< 50–90 ÉMM/j selon McMaster 2017) et offrir proactivement la naloxone gratuite.",
+          "en": "Avoid concurrent opioids with benzodiazepines/gabapentinoids when feasible, respect chronic non-cancer pain thresholds (< 50–90 MME/day per McMaster 2017), and proactively offer free naloxone."
+        }
+      ],
+      "conditions": [
+        "douleur-chronique",
+        "rotation-opioides",
+        "soins-palliatifs"
+      ],
+      "medications": [
+        "morphine",
+        "hydromorphone",
+        "oxycodone",
+        "codeine",
+        "tramadol",
+        "fentanyl",
+        "methadone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "ajustement-therapie",
+        "enseignement-naloxone"
+      ],
+      "publishedDate": "2017-05-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; McMaster NPC & CDC / PubMed provenance",
+      "citations": [
+        {
+          "id": "busse-canadian-opioid-2017",
+          "authority": "CMAJ / McMaster National Pain Centre / PubMed",
+          "title": "Guideline for opioid therapy and chronic noncancer pain (Busse JW et al., 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28483845/",
+          "publishedDate": "2017-05-01",
+          "pmid": "28483845",
+          "doi": "10.1503/cmaj.170363"
+        },
+        {
+          "id": "cdc-opioid-guideline-2022",
+          "authority": "CDC MMWR / PubMed",
+          "title": "CDC Clinical Practice Guideline for Prescribing Opioids for Pain — United States, 2022 (Dowell D et al., 2022)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36327391/",
+          "publishedDate": "2022-11-04",
+          "pmid": "36327391",
+          "doi": "10.15585/mmwr.rr7103a1"
+        },
+        {
+          "id": "mcpherson-equianalgesic-2021",
+          "authority": "Am J Nurs / PubMed",
+          "title": "Monitoring Equianalgesic Opioid Dosing (McPherson ML, 2021)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33625014/",
+          "publishedDate": "2021-03-01",
+          "pmid": "33625014",
+          "doi": "10.1097/01.naj.0000737312.95932.4d"
+        },
+        {
+          "id": "mcmaster-npc-portal",
+          "authority": "McMaster University National Pain Centre",
+          "title": "National Pain Centre Clinical Guidelines and Opioid Conversion Resources",
+          "url": "https://npc.healthsci.mcmaster.ca/",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "quebec-take-home-naloxone-and-bernese-microinduction",
+      "sourceId": "crism-icras",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Naloxone gratuite au Québec et micro-induction de buprénorphine-naloxone (méthode de Berne)",
+        "en": "Québec Free Take-Home Naloxone Program and Buprenorphine-Naloxone Micro-Induction (Bernese Method)"
+      },
+      "summary": {
+        "fr": "Au Québec, le programme universel gratuit permet à toute personne âgée de 14 ans et plus (avec ou sans carte d'assurance maladie) d'obtenir sans ordonnance une trousse de naloxone (vaporisateur nasal ou injectable) dans toute pharmacie communautaire, accompagnée d'un enseignement sur la reconnaissance de la surdose, l'appel immédiat au 911 et la réadministration aux 2–3 minutes si la dépression respiratoire persiste. Pour la transition vers le traitement par agonistes opioïdes (TAO) chez les usagers de fentanyl ou d'agonistes complets à longue durée, la micro-induction de buprénorphine-naloxone (méthode de Berne : amorce à très faibles doses de 0,25 à 0,5 mg sublingual sur 5 à 7 jours tout en poursuivant temporairement l'agoniste complet) évite le sevrage précipité lié à la haute affinité partielle de la buprénorphine.",
+        "en": "Québec's universal free take-home naloxone program enables anyone aged 14 years or older (with or without a health card) to obtain nasal or injectable naloxone without a prescription at any community pharmacy, paired with education on overdose recognition, immediate 911 activation, and repeat dosing every 2–3 minutes for persistent respiratory depression. For transitioning from full opioid agonists or illicit fentanyl to opioid agonist therapy (OAT), buprenorphine-naloxone micro-induction (the Bernese method: starting at 0.25–0.5 mg sublingual while overlapping the full agonist over 5–7+ days) prevents precipitated withdrawal caused by buprenorphine's high mu-receptor affinity."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Proposer systématiquement une trousse gratuite de naloxone aux patients sous opioïdes à dose élevée (>= 50 ÉMM/j), fentanyl, méthadone, TAO ou co-prescription de benzodiazépines, ainsi qu'à leurs proches.",
+          "en": "Proactively offer a free naloxone kit to patients on high-dose opioids (>= 50 MME/day), fentanyl, methadone, OAT, or concurrent benzodiazepines, as well as to family/caregivers."
+        },
+        {
+          "fr": "Toujours appeler le 911 avant ou dès l'administration de naloxone : la durée d'action de la naloxone (30–90 min) est plus courte que celle des opioïdes à libération prolongée ou du fentanyl (risque de renarcotisation).",
+          "en": "Always call 911 before or immediately with naloxone administration: naloxone wears off in 30–90 minutes, shorter than extended-release opioids or fentanyl (re-sedation risk)."
+        },
+        {
+          "fr": "En micro-induction (méthode de Berne), utiliser des préparations/fractions précises conformes au protocole prescrit, rappeler la prise sublinguale sans avaler et coordonner étroitement avec le prescripteur TAO.",
+          "en": "During Bernese micro-induction, ensure accurate low-dose sublingual fractions per prescriber protocol, counsel sublingual dissolution without swallowing, and coordinate closely with the OAT prescriber."
+        }
+      ],
+      "conditions": [
+        "surdose-opioides",
+        "trouble-usage-opioides",
+        "sevrage-precipite"
+      ],
+      "medications": [
+        "naloxone",
+        "buprenorphine-naloxone",
+        "methadone",
+        "fentanyl"
+      ],
+      "relatedProtocolIds": [
+        "chronic-douleur-chronique"
+      ],
+      "relatedBillingActIds": [
+        "enseignement-naloxone",
+        "opinion-pharmaceutique",
+        "prise-en-charge-chronique-suivi"
+      ],
+      "publishedDate": "2018-03-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; CRISM cite-only & PubMed provenance",
+      "citations": [
+        {
+          "id": "bruneau-crism-oud-2018",
+          "authority": "CMAJ / CRISM / PubMed",
+          "title": "Management of opioid use disorders: a national clinical practice guideline (Bruneau J et al., 2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29507156/",
+          "publishedDate": "2018-03-01",
+          "pmid": "29507156",
+          "doi": "10.1503/cmaj.170958"
+        },
+        {
+          "id": "hammig-bernese-2016",
+          "authority": "Substance Abuse and Rehabilitation / PubMed",
+          "title": "Use of microdoses for induction of buprenorphine treatment with overlapping full opioid agonist use: the Bernese method (Hämmig R et al., 2016)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27499655/",
+          "publishedDate": "2016-07-20",
+          "pmid": "27499655",
+          "doi": "10.2147/sar.s109919"
+        },
+        {
+          "id": "pharmacy-naloxone-2021",
+          "authority": "Pharmacy / PubMed",
+          "title": "Investigating Community Pharmacy Take Home Naloxone Dispensing (2021)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/34449716/",
+          "publishedDate": "2021-07-23",
+          "pmid": "34449716",
+          "doi": "10.3390/pharmacy9030129"
+        },
+        {
+          "id": "crism-portal",
+          "authority": "Canadian Research Initiative in Substance Matters (CRISM)",
+          "title": "CRISM National Opioid Use Disorder Clinical Guidance",
+          "url": "https://crism.ca/",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "oral-corticosteroid-equivalence-and-hpa-taper",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Équivalences des corticostéroïdes oraux et sevrage de l'axe hypothalamo-hypophyso-surrénalien (HHS)",
+        "en": "Oral Corticosteroid Dose Equivalence and HPA-Axis Suppression Tapering"
+      },
+      "summary": {
+        "fr": "Les doses anti-inflammatoires équivalentes usuelles sont : hydrocortisone 20 mg = prednisone ou prednisolone 5 mg = méthylprednisolone 4 mg = dexaméthasone 0,75 mg (avec activité minéralocorticoïde élevée pour l'hydrocortisone, modérée pour la prednisone et quasi nulle pour la dexaméthasone et la méthylprednisolone). Selon la ligne directrice conjointe ESE/Endocrine Society 2024, une cure brève (< 3 semaines) n'exige habituellement aucun sevrage pour la récupération de l'axe HHS. En revanche, une corticothérapie supraphysiologique prolongée (>= 3–4 semaines à une dose dépassant l'équivalent physiologique de 5 mg/j de prednisone, surtout >= 20 mg/j) nécessite un sevrage progressif (plus lent sous 5–10 mg/j d'équivalent prednisone) afin de prévenir l'insuffisance et la crise surrénaliennes.",
+        "en": "Standard anti-inflammatory oral corticosteroid equivalences are: hydrocortisone 20 mg = prednisone/prednisolone 5 mg = methylprednisolone 4 mg = dexamethasone 0.75 mg (noting high mineralocorticoid activity with hydrocortisone, modest with prednisone, and negligible with dexamethasone/methylprednisolone). Per the 2024 ESE/Endocrine Society Joint Clinical Guideline, short courses (< 3 weeks) generally require no HPA-axis taper regardless of dose. Prolonged supraphysiologic therapy (>= 3–4 weeks above physiologic ~5 mg/day prednisone-equivalent, especially >= 20 mg/day) requires a gradual taper—slowing below ~5–10 mg/day prednisone-equivalent—to allow HPA recovery and prevent adrenal crisis."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Retenir la table 20 : 5 : 4 : 0,75 (hydrocortisone : prednisone : méthylprednisolone : dexaméthasone) et l'absence d'effet minéralocorticoïde de la dexaméthasone (inadaptée seule en insuffisance surrénalienne primaire).",
+          "en": "Memorize the 20 : 5 : 4 : 0.75 anti-inflammatory equivalence (hydrocortisone : prednisone : methylprednisolone : dexamethasone) and note dexamethasone lacks mineralocorticoid activity."
+        },
+        {
+          "fr": "Éduquer les patients sous sevrage prolongé aux signaux de crise surrénalienne nécessitant le 911 : hypotension sévère/syncope, vomissements ou diarrhée incoercibles, confusion, douleur abdominale aiguë, hyponatrémie ou hypoglycémie.",
+          "en": "Counsel patients tapering prolonged steroids on adrenal crisis 911 red flags: severe hypotension/syncope, intractable vomiting/diarrhea, confusion, acute abdominal pain, hyponatremia, or hypoglycemia."
+        },
+        {
+          "fr": "Ne jamais interrompre brusquement une corticothérapie chronique (>= 3 semaines) et rappeler d'aviser le médecin pour ajustement en dose de stress lors d'infection fébrile, chirurgie ou traumatisme.",
+          "en": "Never abruptly stop chronic (>= 3 weeks) glucocorticoids; instruct patients to contact their prescriber for stress-dose sick-day adjustments during febrile illness, trauma, or surgery."
+        }
+      ],
+      "conditions": [
+        "insuffisance-surrenalienne-induite",
+        "corticotherapie-systemique",
+        "sevrage-corticoides"
+      ],
+      "medications": [
+        "hydrocortisone",
+        "prednisone",
+        "prednisolone",
+        "methylprednisolone",
+        "dexamethasone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-asthme",
+        "chronic-mpoc"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "ajustement-therapie",
+        "deprescription-suivi"
+      ],
+      "publishedDate": "2024-06-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "beuschlein-ese-es-gcai-2024",
+          "authority": "J Clin Endocrinol Metab (ESE / Endocrine Society) / PubMed",
+          "title": "European Society of Endocrinology and Endocrine Society Joint Clinical Guideline: Diagnosis and Therapy of Glucocorticoid-induced Adrenal Insufficiency (Beuschlein F et al., 2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38724043/",
+          "publishedDate": "2024-06-01",
+          "pmid": "38724043",
+          "doi": "10.1210/clinem/dgae250"
+        }
+      ]
+    },
+    {
+      "id": "benzodiazepine-zdrug-diazepam-equivalence-taper",
+      "sourceId": "deprescribing-org",
+      "sourceType": "deprescribing-algorithm",
+      "clinicalScope": "deprescribing",
+      "title": {
+        "fr": "Équivalences au diazépam et calendrier de sevrage des benzodiazépines et médicaments Z (Deprescribing.org)",
+        "en": "Benzodiazepine and Z-Drug Diazepam Equivalents and Deprescribing Taper Schedule (Deprescribing.org)"
+      },
+      "summary": {
+        "fr": "Les repères d'équivalence approximative au comptoir (variables selon l'âge et la fonction hépatique) situent lorazépam 1 mg, clonazépam 0,5 mg, alprazolam 0,5 mg, oxazépam 15 à 30 mg et zopiclone 7,5 mg autour de 5 à 10 mg de diazépam (zopiclone 7,5 mg ≈ 5 mg diazépam). La ligne directrice canadienne de Bruyère / Deprescribing.org recommande un sevrage collaboratif de 10 % à 25 % toutes les 1 à 2 semaines, ralenti en fin de parcours (paliers de 12,5 % ou jours sans médicament dans le dernier quart de la dose), couplé à la TCC de l'insomnie. Ne jamais cesser brusquement un usage chronique à dose modérée/élevée : surveiller le rebond d'insomnie bénin vs les urgences de sevrage (convulsions, délirium -> 911).",
+        "en": "Approximate retail diazepam-equivalent ranges (subject to age and hepatic clearance) place lorazepam 1 mg, clonazepam 0.5 mg, alprazolam 0.5 mg, and oxazepam 15–30 mg around diazepam 5–10 mg, with zopiclone 7.5 mg roughly 5 mg diazepam. The Canadian Bruyère / Deprescribing.org guideline advises a collaborative taper of 10–25% every 1–2 weeks, slowing in the final 25% (e.g., 12.5% steps or scheduled drug-free days), paired with CBT for insomnia. Never abruptly stop chronic moderate-to-high-dose benzodiazepines: distinguish mild transient rebound insomnia from withdrawal emergencies (seizures, delirium -> 911)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Privilégier le sevrage direct de la molécule prise lorsque les teneurs le permettent; si une conversion vers le diazépam est envisagée (ex. alprazolam à courte demi-vie), éviter les doses excessives chez l'aîné (accumulation active du diazépam).",
+          "en": "Prefer direct tapering of the patient's existing agent when tablet strengths allow; if converting short-acting agents (e.g., alprazolam) to diazepam, use conservative equivalents in older adults due to active metabolite accumulation."
+        },
+        {
+          "fr": "Réduire de 10–25 % aux 1–2 semaines et ralentir dans les derniers 25 % de dose; maintenir un suivi pharmacien aux 1–2 semaines et maintenir le palier en cours si symptômes pénibles.",
+          "en": "Taper by 10–25% every 1–2 weeks and slow during the final 25%; monitor every 1–2 weeks and hold at the current step rather than abandoning the plan if distress arises."
+        },
+        {
+          "fr": "Drapeaux rouges 911 de sevrage sévère : convulsions, hallucinations, confusion/délirium, tachycardie marquée ou tremblements sévères; pour un inconfort léger hors heures, orienter vers Info-Santé 811.",
+          "en": "Severe withdrawal 911 red flags: seizures, hallucinations, confusion/delirium, marked tachycardia, or severe tremor; direct mild after-hours rebound distress to Info-Santé 811."
+        }
+      ],
+      "conditions": [
+        "insomnie",
+        "sevrage-benzodiazepines",
+        "deprescription"
+      ],
+      "medications": [
+        "lorazepam",
+        "clonazepam",
+        "alprazolam",
+        "oxazepam",
+        "diazepam",
+        "zopiclone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anxiete-generalisee"
+      ],
+      "relatedBillingActIds": [
+        "deprescription-initiale",
+        "deprescription-suivi",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2018-05-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; Deprescribing.org cite-only & PubMed provenance",
+      "citations": [
+        {
+          "id": "pottie-bzra-deprescribing-2018",
+          "authority": "Canadian Family Physician / PubMed",
+          "title": "Deprescribing benzodiazepine receptor agonists: Evidence-based clinical practice guideline (Pottie K et al., 2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29760253/",
+          "publishedDate": "2018-05-01",
+          "pmid": "29760253"
+        },
+        {
+          "id": "deprescribing-bzra-en",
+          "authority": "Bruyère / Deprescribing.org",
+          "title": "Benzodiazepine and Z-Drug (BZRA) Deprescribing Algorithm",
+          "url": "https://deprescribing.org/wp-content/uploads/2019/03/deprescribing_algorithms2019_BZRA_vf-locked.pdf",
+          "publishedDate": "2019-02-01"
+        },
+        {
+          "id": "deprescribing-portal",
+          "authority": "Deprescribing.org",
+          "title": "Deprescribing Guidelines and Algorithms Portal",
+          "url": "https://deprescribing.org/resources/deprescribing-guidelines-algorithms/",
+          "publishedDate": "2019-02-01"
+        }
+      ]
+    },
+    {
+      "id": "loop-diuretic-bioavailability-conversion",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "rct-or-review",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Diurétiques de l'anse — Biodisponibilité orale, équivalences et conversion IV vers PO",
+        "en": "Loop Diuretics — Oral Bioavailability Equivalence and IV-to-PO Conversion"
+      },
+      "summary": {
+        "fr": "En pharmacie communautaire et au congé hospitalier en insuffisance cardiaque, les équivalences orales usuelles des diurétiques de l'anse sont : furosémide 40 mg PO ≈ bumétanide 1 mg PO ≈ acide éthacrynique 50 mg PO (option sans groupement sulfamide en allergie sévère aux sulfamides, mais risque d'ototoxicité plus élevé). Le furosémide oral a une biodisponibilité imprévisible (~50 %, étendue 10–100 %) qui diminue lors d'un œdème intestinal de décompensation, d'où une conversion IV:PO de 1:2 (20 mg IV ≈ 40 mg PO). À l'inverse, le bumétanide possède une biodisponibilité orale fiable de 80 à 90 % (conversion IV:PO de 1:1) et constitue une alternative utile en cas de réponse erratique au furosémide.",
+        "en": "For community heart failure management and hospital discharge transitions, standard oral loop diuretic equivalences are: oral furosemide 40 mg ≈ oral bumetanide 1 mg ≈ oral ethacrynic acid 50 mg (non-sulfonamide option for severe sulfonamide allergy, with higher ototoxicity risk). Oral furosemide exhibits highly variable bioavailability (~50%, range 10–100%) that worsens with bowel-wall edema in decompensated HF, yielding an IV-to-PO ratio of 1:2 (20 mg IV ≈ 40 mg PO). Conversely, bumetanide achieves predictable 80–90% oral bioavailability (1:1 IV-to-PO ratio), offering a practical oral switch when furosemide absorption is erratic."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier systématiquement les conversions au congé hospitalier : furosémide 20 mg IV ≈ 40 mg PO (1:2), bumétanide 1 mg IV ≈ 1 mg PO (1:1); furosémide 40 mg PO ≈ bumétanide 1 mg PO ≈ acide éthacrynique 50 mg PO.",
+          "en": "Double-check discharge conversions: furosemide 20 mg IV ≈ 40 mg PO (1:2), bumetanide 1 mg IV ≈ 1 mg PO (1:1); oral furosemide 40 mg ≈ bumetanide 1 mg ≈ ethacrynic acid 50 mg."
+        },
+        {
+          "fr": "Les allergies aux antibiotiques sulfamides (TMP-SMX) présentent une réactivité croisée clinique très faible avec le furosémide/bumétanide; réserver l'acide éthacrynique aux antécédents de réaction grave (SCAR) aux sulfamides non antibiotiques.",
+          "en": "Sulfonamide antibiotic allergies (TMP-SMX) have very low clinical cross-reactivity with loop diuretics; reserve ethacrynic acid for severe/SCAR non-antibiotic sulfonamide reactions."
+        },
+        {
+          "fr": "Surveiller poids quotidien (alerter si gain >= 2 kg en 2–3 jours), kaliémie, magnésémie, créatinine/DFGe, hypotension orthostatique et appliquer la règle SADMANS en cas de gastro-entérite/déshydratation.",
+          "en": "Monitor daily weights (flag >= 2 kg gain over 2–3 days), serum K+, Mg2+, SCr/eGFR, orthostasis, and counsel SADMANS temporary hold during acute dehydration."
+        }
+      ],
+      "conditions": [
+        "insuffisance-cardiaque",
+        "surcharge-volemique",
+        "oedeme"
+      ],
+      "medications": [
+        "furosemide",
+        "bumetanide",
+        "ethacrynic-acid"
+      ],
+      "relatedProtocolIds": [
+        "chronic-insuffisance-cardiaque"
+      ],
+      "relatedBillingActIds": [
+        "post-hospitalisation",
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2017-11-01",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "ellison-diuretics-hf-2017",
+          "authority": "New England Journal of Medicine / PubMed",
+          "title": "Diuretic Treatment in Heart Failure (Ellison DH, Felker GM, 2017)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29141174/",
+          "publishedDate": "2017-11-01",
+          "pmid": "29141174",
+          "doi": "10.1056/nejmra1703100"
+        },
+        {
+          "id": "brater-diuretic-therapy-1998",
+          "authority": "New England Journal of Medicine / PubMed",
+          "title": "Diuretic therapy (Brater DC, 1998)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/9691107/",
+          "publishedDate": "1998-08-01",
+          "pmid": "9691107",
+          "doi": "10.1056/nejm199808063390607"
+        }
+      ]
+    },
+    {
+      "id": "statin-ldl-intensity-equivalence-matrix",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Matrice d'intensité des statines sur le C-LDL (SCC 2021 / ACC-AHA)",
+        "en": "Statin LDL-C Intensity Equivalence Matrix (CCS 2021 / ACC-AHA)"
+      },
+      "summary": {
+        "fr": "Les schémas quotidiens de statines se classent par réduction moyenne attendue du C-LDL : haute intensité (>= 50 %) avec atorvastatine 40–80 mg ou rosuvastatine 20–40 mg; intensité modérée (30 à 49 %) avec atorvastatine 10–20 mg, rosuvastatine 5–10 mg, simvastatine 20–40 mg, pravastatine 40–80 mg, lovastatine 40 mg ou fluvastatine 80 mg; faible intensité (< 30 %) avec pravastatine 10–20 mg ou simvastatine 10 mg. La règle approximative de doublement de dose n'ajoute qu'environ 6 % de baisse additionnelle du C-LDL. Selon la SCC 2021, réévaluer le bilan lipidique 6 à 12 semaines après toute substitution et ajouter l'ézétimibe si la cible n'est pas atteinte malgré la dose maximale tolérée.",
+        "en": "Daily statin regimens are stratified by expected mean LDL-C reduction: high-intensity (>= 50%) comprises atorvastatin 40–80 mg or rosuvastatin 20–40 mg; moderate-intensity (30–49%) comprises atorvastatin 10–20 mg, rosuvastatin 5–10 mg, simvastatin 20–40 mg, pravastatin 40–80 mg, lovastatin 40 mg, or fluvastatin 80 mg; low-intensity (< 30%) includes pravastatin 10–20 mg or simvastatin 10 mg. Each dose doubling yields only ~6% incremental LDL-C reduction. Per CCS 2021, recheck lipids 6–12 weeks after switching and add ezetimibe if targets remain unmet on maximally tolerated statin."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Équivalences clés au comptoir : atorvastatine 40 mg ≈ rosuvastatine 20 mg (haute intensité); atorvastatine 20 mg ≈ rosuvastatine 10 mg ≈ simvastatine 40 mg ≈ pravastatine 80 mg (intensité modérée).",
+          "en": "Key retail equivalences: atorvastatin 40 mg ≈ rosuvastatin 20 mg (high-intensity); atorvastatin 20 mg ≈ rosuvastatin 10 mg ≈ simvastatin 40 mg ≈ pravastatin 80 mg (moderate-intensity)."
+        },
+        {
+          "fr": "Ne jamais amorcer la simvastatine à 80 mg/jour en raison du risque majoré de myopathie et de rhabdomyolyse; privilégier atorvastatine ou rosuvastatine pour une haute intensité.",
+          "en": "Avoid initiating simvastatin 80 mg/day due to excess myopathy/rhabdomyolysis risk; use atorvastatin or rosuvastatin when high-intensity therapy is indicated."
+        },
+        {
+          "fr": "L'atorvastatine et la rosuvastatine peuvent se prendre à toute heure du jour (longue demi-vie), tandis que la simvastatine et la pravastatine se prennent idéalement le soir.",
+          "en": "Atorvastatin and rosuvastatin can be taken at any time of day (long half-lives), whereas simvastatin and pravastatin are best taken in the evening."
+        }
+      ],
+      "conditions": [
+        "dyslipidemie",
+        "prevention-cardiovasculaire",
+        "maladie-cardiovasculaire-atherosclereuse"
+      ],
+      "medications": [
+        "atorvastatin",
+        "rosuvastatin",
+        "simvastatin",
+        "pravastatin",
+        "fluvastatin",
+        "lovastatin",
+        "ezetimibe"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie",
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "prise-en-charge-chronique-suivi",
+        "ajustement-therapie",
+        "substitution-therapeutique"
+      ],
+      "publishedDate": "2021-03-26",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "ccs-dyslipidemia-2021",
+          "authority": "Canadian Journal of Cardiology (CCS) / PubMed",
+          "title": "2021 Canadian Cardiovascular Society Guidelines for the Management of Dyslipidemia for the Prevention of Cardiovascular Disease in Adults (Pearson GJ et al., 2021)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33781847/",
+          "publishedDate": "2021-03-26",
+          "pmid": "33781847",
+          "doi": "10.1016/j.cjca.2021.03.016"
+        },
+        {
+          "id": "aha-acc-cholesterol-2018",
+          "authority": "Circulation (AHA/ACC) / PubMed",
+          "title": "2018 AHA/ACC Guideline on the Management of Blood Cholesterol (Grundy SM et al., 2018)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30586774/",
+          "publishedDate": "2018-11-10",
+          "pmid": "30586774",
+          "doi": "10.1161/cir.0000000000000625"
+        }
+      ]
+    },
+    {
+      "id": "statin-cyp3a4-switching-and-intolerance",
+      "sourceId": "pubmed-eutilities",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Avantage de substitution CYP3A4 (rosuvastatine / pravastatine) et gestion de l'intolérance aux statines",
+        "en": "Statin CYP3A4 Switching Advantage (Rosuvastatin / Pravastatin) and Statin Intolerance Management"
+      },
+      "summary": {
+        "fr": "La simvastatine et la lovastatine dépendent fortement du CYP3A4 (et l'atorvastatine dans une moindre mesure), ce qui entraîne des interactions majeures avec les inhibiteurs du CYP3A4 (clarithromycine, nirmatrelvir-ritonavir, itraconazole, diltiazem, vérapamil, amiodarone, pamplemousse). La substitution vers la rosuvastatine ou la pravastatine (non métabolisées par le CYP3A4) élimine le risque CYP3A4, tout en surveillant les transporteurs OATP1B1/BCRP pour la rosuvastatine (ex. cyclosporine, plafonnement rénal si ClCr < 30 mL/min). En cas de myalgies sans élévation majeure de la CK, un arrêt temporaire suivi d'une réintroduction à plus faible dose, d'un changement vers une statine hydrophile ou d'une prise espacée (rosuvastatine 2–3x/sem.) permet souvent de maintenir la cardioprotection.",
+        "en": "Simvastatin and lovastatin rely heavily on CYP3A4 metabolism (and atorvastatin moderately), causing clinically significant interactions with CYP3A4 inhibitors (clarithromycin, nirmatrelvir-ritonavir, itraconazole, diltiazem, verapamil, amiodarone, grapefruit). Switching to non-CYP3A4 rosuvastatin or pravastatin eliminates CYP3A4 interactions, while still checking OATP1B1/BCRP interactions (e.g., cyclosporine) and renal caps for rosuvastatin (CrCl < 30 mL/min). For statin-associated muscle symptoms without severe CK elevation, brief dechallenge followed by lower-dose rechallenge, switching to hydrophilic statins, or alternate-day rosuvastatin preserves cardiovascular benefit."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "En co-prescription chronique avec diltiazem, vérapamil ou amiodarone (ou cure d'inhibiteur puissant du CYP3A4), privilégier rosuvastatine ou pravastatine plutôt que simvastatine ou atorvastatine à forte dose.",
+          "en": "With chronic diltiazem, verapamil, or amiodarone (or strong CYP3A4 inhibitor courses), favor rosuvastatin or pravastatin over simvastatin or high-dose atorvastatin."
+        },
+        {
+          "fr": "Lors d'un traitement par nirmatrelvir-ritonavir (Paxlovid), suspendre simvastatine/lovastatine (contre-indiquées) et généralement suspendre temporairement l'atorvastatine/rosuvastatine selon le protocole clinique; la pravastatine est peu affectée.",
+          "en": "During nirmatrelvir-ritonavir therapy, contraindicate/hold simvastatin and lovastatin and manage atorvastatin/rosuvastatin holds per clinical DDI guidance; pravastatin has minimal CYP3A4 interaction."
+        },
+        {
+          "fr": "Drapeaux rouges 911 de rhabdomyolyse : douleurs musculaires diffuses intenses avec faiblesse proximale et urines foncées (couleur thé/cola) -> arrêter la statine et diriger immédiatement à l'urgence.",
+          "en": "Rhabdomyolysis 911 red flags: severe generalized myalgia with proximal weakness and dark tea/cola-colored urine -> stop statin and direct immediately to emergency care."
+        }
+      ],
+      "conditions": [
+        "dyslipidemie",
+        "interaction-cyp3a4",
+        "myopathie-statines"
+      ],
+      "medications": [
+        "rosuvastatin",
+        "pravastatin",
+        "atorvastatin",
+        "simvastatin",
+        "clarithromycin",
+        "diltiazem",
+        "amiodarone"
+      ],
+      "relatedProtocolIds": [
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique",
+        "substitution-therapeutique",
+        "ajustement-therapie"
+      ],
+      "publishedDate": "2016-10-17",
+      "retrievedAt": "2026-12-24",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; PubMed bibliographic provenance",
+      "citations": [
+        {
+          "id": "wiggins-aha-statin-ddi-2016",
+          "authority": "Circulation (AHA Scientific Statement) / PubMed",
+          "title": "Recommendations for Management of Clinically Significant Drug-Drug Interactions With Statins and Select Agents Used in Patients With Cardiovascular Disease (Wiggins BS et al., 2016)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27754879/",
+          "publishedDate": "2016-10-17",
+          "pmid": "27754879",
+          "doi": "10.1161/cir.0000000000000456"
+        },
+        {
+          "id": "ccs-dyslipidemia-2021",
+          "authority": "Canadian Journal of Cardiology (CCS) / PubMed",
+          "title": "2021 Canadian Cardiovascular Society Guidelines for the Management of Dyslipidemia (Pearson GJ et al., 2021)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33781847/",
+          "publishedDate": "2021-03-26",
+          "pmid": "33781847",
+          "doi": "10.1016/j.cjca.2021.03.016"
+        }
+      ]
+    }
+  ]
+}

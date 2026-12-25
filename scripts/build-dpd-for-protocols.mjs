@@ -23,6 +23,8 @@ function normalizeToken(value) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/\u0153/g, 'oe')
+    .replace(/\u00e6/g, 'ae')
     .replace(/\([^)]*\)/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
@@ -39,9 +41,15 @@ const SALT_AND_FORM_STOPWORDS = new Set([
   'low', 'short', 'term', 'tier', 'adult', 'pediatric', 'single', 'standard',
   'plus', 'only', 'prefer', 'preferred', 'strictly', 'pregnant', 'non',
   'multivitamin', 'prenatal', 'inhaler', 'fast', 'acting', 'gum', 'lozenge',
-  'monohydrate', 'macrocrystals', 'microsphere', 'replacement', 'therapy',
+  'macrocrystals', 'microsphere', 'replacement', 'therapy',
   'inhibitor', 'pump', 'proton', 'corticosteroid', 'inhaled', 'ics', 'xr', 'sr',
   'mr', 'er', 'mlr', 'oros', 'dmpa', 'iud', 'bic', 'ftc', 'taf', 'tdf', 'rzv',
+  'bisulfate', 'pamoate', 'bromide', 'bromure', 'micronized', 'micronisee',
+  'conjugated', 'conjugues', 'transdermal', 'transdermique', 'otic', 'otique',
+  'ophthalmic', 'ophtalmique', 'vaginal', 'vaginale', 'human', 'humaine',
+  'mixed', 'mixtes', 'sous', 'subsalicylate', 'mononitrate', 'dinitrate',
+  'ferrous', 'ferreux', 'peroxide', 'peroxyde', 'mesylate', 'besylate',
+  'gluconate', 'nitrate', 'lactate', 'chloride', 'chlorure', 'note', 'canada',
 ]);
 
 const INN_SYNONYM_GROUPS = [
@@ -256,11 +264,11 @@ const INN_SYNONYM_GROUPS = [
   ['cyclobenzaprine'],
   ['glucagon'],
   ['dextrose'],
-  ['asa', 'aas', 'aspirin', 'acetylsalicylic'],
+  ['asa', 'aas', 'aspirin', 'acetylsalicylic', 'acetylsalicylique'],
   ['lithium', 'carbonate de lithium'],
   ['digoxin', 'digoxine'],
   ['vancomycin', 'vancomycine'],
-  ['phenytoin', 'phenytoine', 'divalproex'],
+  ['phenytoin', 'phenytoine'],
   ['carbamazepine'],
   ['valproic', 'valproique', 'valproate', 'divalproex'],
   ['theophylline'],
@@ -270,6 +278,7 @@ const INN_SYNONYM_GROUPS = [
   ['denosumab'],
   ['alendronate'],
   ['risedronate'],
+  ['zoledronic', 'zoledronique'],
   ['sacubitril'],
   ['furosemide'],
   ['carvedilol'],
@@ -277,18 +286,50 @@ const INN_SYNONYM_GROUPS = [
   ['clozapine'],
   ['methotrexate'],
   ['methimazole'],
+  ['propylthiouracil', 'propylthiouracile'],
   ['tirzepatide'],
   ['sertraline'],
   ['escitalopram'],
   ['venlafaxine'],
+  ['desvenlafaxine'],
   ['pregabalin', 'pregabaline'],
   ['gabapentin', 'gabapentine'],
   ['lamotrigine'],
   ['sevelamer'],
   ['enoxaparin', 'enoxaparine'],
+  ['dalteparin', 'dalteparine'],
+  ['tinzaparin', 'tinzaparine'],
   ['duloxetine'],
   ['piperacillin', 'piperacilline'],
   ['shingrix', 'zoster'],
+  ['estradiol', 'oestradiol'],
+  ['estrone', 'oestrone'],
+  ['estrogens', 'oestrogenes'],
+  ['progesterone'],
+  ['bazedoxifene'],
+  ['prasterone'],
+  ['ospemifene'],
+  ['tibolone'],
+  ['fezolinetant'],
+  ['alfuzosin', 'alfuzosine'],
+  ['silodosin', 'silodosine'],
+  ['tamsulosin', 'tamsulosine'],
+  ['prazosin', 'prazosine'],
+  ['solifenacin', 'solifenacine'],
+  ['oxybutynin', 'oxybutynine'],
+  ['baclofen', 'baclofene'],
+  ['doxepin', 'doxepine'],
+  ['pizotifen', 'pizotifene', 'pizotyline'],
+  ['nitroglycerin', 'nitroglycerine'],
+  ['isotretinoin', 'isotretinoine'],
+  ['ivermectin', 'ivermectine'],
+  ['ofloxacin', 'ofloxacine'],
+  ['cyanocobalamin', 'cyanocobalamine'],
+  ['rifaximin', 'rifaximine'],
+  ['melatonin', 'melatonine'],
+  ['aspart', 'asparte'],
+  ['insulin', 'insuline'],
+  ['penicillin', 'penicilline'],
 ];
 
 const INN_SYNONYMS = new Map();
@@ -302,9 +343,13 @@ for (const group of INN_SYNONYM_GROUPS) {
 const NON_DRUG_ADVISORY_RE = /(?:^avoid\b|^eviter\b|^none$|^aucun|^non[- ]pharm|oral rehydration|rehydratation|clinical surveillance|confirmatory bacterial|copper intrauterine|hair conditioner|rapid gas|preservative free|ceramide|calcium carbonate|sodium chloride|ginger|psyllium|zinc oxide|deprescribing)/i;
 
 /**
- * Extract unique medicationInn strings across authored clinical protocols.
+ * Extract unique medicationInn strings across authored clinical protocols, guidelines,
+ * drug references, and lab intervals.
  */
-export function collectProtocolInns(root = ROOT) {
+export function collectProtocolInns(
+  root = ROOT,
+  { includeDrugRefs = true, includeGuidelines = true, includeLabIntervals = true } = {},
+) {
   const inns = new Set();
   const readJsonDir = (relDir) => {
     const dir = path.join(root, 'protocols', relDir);
@@ -322,36 +367,84 @@ export function collectProtocolInns(root = ROOT) {
       }
     }
   }
-  for (const guide of readJsonDir('guidelines')) {
-    for (const opt of guide.pharmacotherapyOptions ?? []) {
-      if (typeof opt?.medicationInn === 'string' && opt.medicationInn.trim()) {
-        inns.add(opt.medicationInn.trim());
+  if (includeGuidelines) {
+    for (const guide of readJsonDir('guidelines')) {
+      for (const opt of guide.pharmacotherapyOptions ?? []) {
+        if (typeof opt?.medicationInn === 'string' && opt.medicationInn.trim()) {
+          inns.add(opt.medicationInn.trim());
+        }
       }
     }
   }
-  for (const dr of readJsonDir('drug-references')) {
-    for (const entry of dr.entries ?? []) {
-      if (typeof entry?.inn === 'string' && entry.inn.trim()) {
-        inns.add(entry.inn.trim());
-      } else if (entry?.inn && typeof entry.inn === 'object') {
-        for (const lang of ['fr', 'en']) {
-          if (typeof entry.inn[lang] === 'string' && entry.inn[lang].trim()) {
-            inns.add(entry.inn[lang].trim());
+  if (includeDrugRefs) {
+    for (const dr of readJsonDir('drug-references')) {
+      for (const entry of dr.entries ?? []) {
+        if (typeof entry?.inn === 'string' && entry.inn.trim()) {
+          inns.add(entry.inn.trim());
+        } else if (entry?.inn && typeof entry.inn === 'object') {
+          for (const lang of ['fr', 'en']) {
+            if (typeof entry.inn[lang] === 'string' && entry.inn[lang].trim()) {
+              inns.add(entry.inn[lang].trim());
+            }
           }
         }
       }
     }
   }
-  for (const li of readJsonDir('lab-intervals')) {
-    for (const entry of li.intervals ?? []) {
-      for (const med of entry?.relatedMedications ?? []) {
-        if (typeof med === 'string' && med.trim()) {
-          inns.add(med.trim());
+  if (includeLabIntervals) {
+    for (const li of readJsonDir('lab-intervals')) {
+      for (const entry of li.intervals ?? []) {
+        for (const med of entry?.relatedMedications ?? []) {
+          if (typeof med === 'string' && med.trim()) {
+            inns.add(med.trim());
+          }
         }
       }
     }
   }
   return [...inns].sort((a, b) => a.localeCompare(b));
+}
+
+export const collectAllClinicalInns = collectProtocolInns;
+
+/**
+ * Extract structured drug-reference seeds (`id`, `inns`, `dpdSampleDins`) across
+ * all `protocols/drug-references/*.json` packs for direct DIN-based DPD enrichment.
+ */
+export function collectDrugReferenceSeeds(root = ROOT) {
+  const dir = path.join(root, 'protocols', 'drug-references');
+  if (!fs.existsSync(dir)) return [];
+  const seeds = [];
+  const files = fs.readdirSync(dir)
+    .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
+    .sort();
+  for (const file of files) {
+    const doc = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+    for (const entry of doc.entries ?? []) {
+      const inns = [];
+      if (typeof entry?.inn === 'string' && entry.inn.trim()) {
+        inns.push(entry.inn.trim());
+      } else if (entry?.inn && typeof entry.inn === 'object') {
+        for (const lang of ['en', 'fr']) {
+          if (typeof entry.inn[lang] === 'string' && entry.inn[lang].trim()) {
+            inns.push(entry.inn[lang].trim());
+          }
+        }
+      }
+      const dins = [...new Set(
+        (entry?.dpdSampleDins ?? [])
+          .map((d) => String(d ?? '').replace(/\D/g, ''))
+          .filter((d) => d.length === 8),
+      )];
+      seeds.push({
+        id: String(entry?.id ?? ''),
+        sourceFile: file,
+        inns: [...new Set(inns)],
+        dpdSampleDins: dins,
+      });
+    }
+  }
+  return seeds;
 }
 
 function innSearchCandidates(inn) {
@@ -483,24 +576,45 @@ async function enrichDrugCode(drugCode, seedMeta, protocolInns, { fetchImpl = fe
   };
 }
 
+async function lookupDrugCodeByDin(din, { fetchImpl = fetch } = {}) {
+  const cleanDin = String(din ?? '').replace(/\D/g, '');
+  if (!/^\d{8}$/.test(cleanDin)) return null;
+  const rows = await fetchDpdJson(
+    `${DPD_API_BASE}/drugproduct/?din=${cleanDin}&lang=fr&type=json`,
+    { fetchImpl },
+  );
+  const list = Array.isArray(rows) ? rows : (rows ? [rows] : []);
+  for (const row of list) {
+    const code = Number(row?.drug_code);
+    if (Number.isSafeInteger(code) && code >= 1) {
+      return { drugCode: code, brandName: String(row?.brand_name ?? '').trim() };
+    }
+  }
+  return null;
+}
+
 /**
  * Query Santé Canada DPD REST endpoints respectfully to build OGL-Canada 2.0 records linked to protocol INNs.
  */
 export async function buildDpdRecordsForProtocols({
   root = ROOT,
   outFile = path.join(ROOT, 'data', 'dkg-compiled', 'dpd-records.json'),
-  delayMs = 150,
+  delayMs = 60,
   maxSeed = 60,
-  maxExtraInns = 35,
+  maxDrugRefDins = 400,
+  maxExtraInns = 150,
+  includeDrugRefs = true,
   fetchImpl = fetch,
   robotsImpl = robotsPermits,
 } = {}) {
   validateDpdLicenceManifest(DPD_LICENCE_MANIFEST);
   const seed = JSON.parse(fs.readFileSync(path.join(root, 'health-canada-dpd-seed.json'), 'utf8'));
-  const protocolInns = collectProtocolInns(root);
+  const protocolInns = collectProtocolInns(root, { includeDrugRefs });
+  const drugRefSeeds = includeDrugRefs ? collectDrugReferenceSeeds(root) : [];
 
   const probeUrls = [
     `${DPD_API_BASE}/drugproduct/?id=26905&lang=fr&type=json`,
+    `${DPD_API_BASE}/drugproduct/?din=02041685&lang=fr&type=json`,
     `${DPD_API_BASE}/activeingredient/?id=26905&lang=fr&type=json`,
     `${DPD_API_BASE}/form/?id=26905&lang=fr&type=json`,
     `${DPD_API_BASE}/route/?id=26905&lang=fr&type=json`,
@@ -514,11 +628,17 @@ export async function buildDpdRecordsForProtocols({
   }
 
   const byDrugCode = new Map();
+  const byDin = new Map();
   const stats = {
     protocolInnsTotal: protocolInns.length,
+    includeDrugRefs,
     seedTotal: seed.products.length,
     seedFetched: 0,
     seedErrors: [],
+    drugRefEntriesTotal: drugRefSeeds.length,
+    drugRefEntriesMatched: 0,
+    drugRefDinsFetched: 0,
+    drugRefErrors: [],
     extraInnLookups: 0,
     extraDrugCodesFetched: 0,
     rateLimitedAborted: false,
@@ -532,6 +652,7 @@ export async function buildDpdRecordsForProtocols({
       const record = await enrichDrugCode(drugCode, item, protocolInns, { fetchImpl });
       if (!record) continue;
       byDrugCode.set(record.drugCode, record);
+      byDin.set(record.din, record);
       stats.seedFetched += 1;
     } catch (err) {
       stats.seedErrors.push({ drugCode, din: item?.din, message: err.message });
@@ -543,41 +664,101 @@ export async function buildDpdRecordsForProtocols({
   }
 
   const coveredInns = new Set();
+  const registerRecord = (rec, extraInns = []) => {
+    for (const extra of extraInns) {
+      if (extra && !rec.matchedInns.includes(extra)) rec.matchedInns.push(extra);
+    }
+    rec.matchedInns.sort((a, b) => a.localeCompare(b));
+    byDrugCode.set(rec.drugCode, rec);
+    byDin.set(rec.din, rec);
+    for (const inn of rec.matchedInns) coveredInns.add(inn);
+  };
+
   for (const rec of byDrugCode.values()) {
     for (const inn of rec.matchedInns ?? []) coveredInns.add(inn);
   }
 
+  // Stage 2: Direct DIN enrichment for every protocols/drug-references/*.json entry.
+  if (includeDrugRefs && !stats.rateLimitedAborted && maxDrugRefDins > 0) {
+    for (const entry of drugRefSeeds) {
+      if (stats.drugRefDinsFetched >= maxDrugRefDins) break;
+      const alreadyByDin = entry.dpdSampleDins.find((din) => byDin.has(din));
+      if (alreadyByDin) {
+        registerRecord(byDin.get(alreadyByDin), entry.inns);
+        stats.drugRefEntriesMatched += 1;
+        continue;
+      }
+      if (entry.dpdSampleDins.length === 0) continue;
+
+      let resolvedRec = null;
+      for (const din of entry.dpdSampleDins.slice(0, 3)) {
+        await sleep(delayMs);
+        try {
+          const hit = await lookupDrugCodeByDin(din, { fetchImpl });
+          if (!hit) continue;
+          if (byDrugCode.has(hit.drugCode)) {
+            resolvedRec = byDrugCode.get(hit.drugCode);
+            break;
+          }
+          const rec = await enrichDrugCode(hit.drugCode, { brandName: hit.brandName }, protocolInns, { fetchImpl });
+          if (!rec) continue;
+          resolvedRec = rec;
+          stats.drugRefDinsFetched += 1;
+          if (/commercialis|marketed/i.test(rec.productStatus ?? '')) break;
+        } catch (err) {
+          stats.drugRefErrors.push({ id: entry.id, din, message: err.message });
+          if (err?.rateLimited || err?.status === 429 || err?.category === 'dpd-rate-limited') {
+            stats.rateLimitedAborted = true;
+            break;
+          }
+        }
+      }
+      if (stats.rateLimitedAborted) break;
+      if (resolvedRec) {
+        registerRecord(resolvedRec, entry.inns);
+        stats.drugRefEntriesMatched += 1;
+      }
+    }
+  }
+
+  // Stage 3: Ingredient-name lookup for remaining uncovered INNs (EN first, then FR fallback).
   if (!stats.rateLimitedAborted && maxExtraInns > 0) {
+    const triedTokens = new Set();
     const uncovered = protocolInns.filter((inn) => !coveredInns.has(inn));
     for (const inn of uncovered) {
       if (coveredInns.has(inn)) continue;
       if (stats.extraInnLookups >= maxExtraInns) break;
       const tokensToTry = innSearchCandidates(inn)
-        .filter((t) => t && !t.includes(' ') && t.length >= 4)
+        .filter((t) => t && !t.includes(' ') && t.length >= 4 && !triedTokens.has(t))
         .slice(0, 2);
       if (tokensToTry.length === 0) continue;
 
       let rows = [];
       for (const token of tokensToTry) {
         if (stats.extraInnLookups >= maxExtraInns) break;
+        triedTokens.add(token);
         const capitalized = token.charAt(0).toUpperCase() + token.slice(1);
-        await sleep(delayMs);
-        stats.extraInnLookups += 1;
-        try {
-          const found = await fetchDpdJson(
-            `${DPD_API_BASE}/activeingredient/?lang=fr&type=json&ingredientname=${encodeURIComponent(capitalized)}`,
-            { fetchImpl },
-          );
-          if (Array.isArray(found) && found.length > 0) {
-            rows = found;
-            break;
-          }
-        } catch (err) {
-          if (err?.rateLimited || err?.status === 429 || err?.category === 'dpd-rate-limited') {
-            stats.rateLimitedAborted = true;
-            break;
+        for (const lang of ['en', 'fr']) {
+          if (stats.extraInnLookups >= maxExtraInns) break;
+          await sleep(delayMs);
+          stats.extraInnLookups += 1;
+          try {
+            const found = await fetchDpdJson(
+              `${DPD_API_BASE}/activeingredient/?lang=${lang}&type=json&ingredientname=${encodeURIComponent(capitalized)}`,
+              { fetchImpl },
+            );
+            if (Array.isArray(found) && found.length > 0) {
+              rows = found;
+              break;
+            }
+          } catch (err) {
+            if (err?.rateLimited || err?.status === 429 || err?.category === 'dpd-rate-limited') {
+              stats.rateLimitedAborted = true;
+              break;
+            }
           }
         }
+        if (stats.rateLimitedAborted || rows.length > 0) break;
       }
       if (stats.rateLimitedAborted) break;
       if (!Array.isArray(rows) || rows.length === 0) continue;
@@ -609,10 +790,7 @@ export async function buildDpdRecordsForProtocols({
           }
         }
         if (!chosenRec) continue;
-        if (!chosenRec.matchedInns.includes(inn)) chosenRec.matchedInns.push(inn);
-        chosenRec.matchedInns.sort();
-        byDrugCode.set(chosenRec.drugCode, chosenRec);
-        for (const m of chosenRec.matchedInns) coveredInns.add(m);
+        registerRecord(chosenRec, [inn]);
         stats.extraDrugCodesFetched += 1;
       } catch (err) {
         if (err?.rateLimited || err?.status === 429 || err?.category === 'dpd-rate-limited') {
@@ -641,13 +819,27 @@ export async function buildDpdRecordsForProtocols({
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   let outFile = path.join(ROOT, 'data', 'dkg-compiled', 'dpd-records.json');
   let maxSeed = 60;
-  let maxExtraInns = 35;
+  let maxDrugRefDins = 400;
+  let maxExtraInns = 150;
+  let delayMs = 60;
+  let includeDrugRefs = true;
   const argv = process.argv.slice(2);
   for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === '--out' && argv[i + 1]) outFile = path.resolve(argv[++i]);
+    if ((argv[i] === '--out' || argv[i] === '--output' || argv[i] === '-o') && argv[i + 1]) outFile = path.resolve(argv[++i]);
     else if (argv[i] === '--max-seed' && argv[i + 1]) maxSeed = Number(argv[++i]);
+    else if (argv[i] === '--max-drug-ref-dins' && argv[i + 1]) maxDrugRefDins = Number(argv[++i]);
     else if (argv[i] === '--max-extra' && argv[i + 1]) maxExtraInns = Number(argv[++i]);
+    else if (argv[i] === '--delay-ms' && argv[i + 1]) delayMs = Number(argv[++i]);
+    else if (argv[i] === '--include-drug-refs') includeDrugRefs = true;
+    else if (argv[i] === '--no-drug-refs') includeDrugRefs = false;
   }
-  const summary = await buildDpdRecordsForProtocols({ outFile, maxSeed, maxExtraInns });
+  const summary = await buildDpdRecordsForProtocols({
+    outFile,
+    maxSeed,
+    maxDrugRefDins,
+    maxExtraInns,
+    delayMs,
+    includeDrugRefs,
+  });
   console.log(JSON.stringify(summary, null, 2));
 }

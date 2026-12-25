@@ -399,6 +399,30 @@ const CLINICAL_SYNONYMS = [
   ["awiqli", "insulin-icodec"],
   ["diamicron", "diamicron mr", "gliclazide"],
   ["mounjaro", "tirzepatide"],
+  {
+    triggers: ["pen-fast", "penfast", "allergie penicilline", "penicillin allergy", "beta-lactamine", "beta-lactam", "chaine laterale r1", "side-chain", "cross-reactivity", "reactivite croisee"],
+    expand: ["pen-fast", "penfast", "allergie penicilline", "penicillin allergy", "beta-lactamine", "beta-lactam", "chaine laterale r1", "side-chain", "cross-reactivity", "reactivite croisee", "cephalosporine", "cefazoline"],
+  },
+  {
+    triggers: ["cross-taper", "changement antidepresseur", "antidepressant switch", "mme", "equianalgesic", "equianalgesique", "morphine milligram equivalent", "sevrage corticosteroide", "hpa taper", "diazepam equivalent"],
+    expand: ["cross-taper", "changement antidepresseur", "antidepressant switch", "mme", "equianalgesic", "equianalgesique", "morphine milligram equivalent", "sevrage corticosteroide", "hpa taper", "diazepam equivalent", "switch", "taper", "sevrage"],
+  },
+  {
+    triggers: ["perioperatoire", "perioperative", "pause", "pause preoperatoire", "arret preoperatoire", "pre-procedure hold", "euglycemic dka", "acidocetose euglycemique"],
+    expand: ["perioperatoire", "perioperative", "pause", "arret preoperatoire", "pre-procedure hold", "euglycemic dka", "acidocetose euglycemique", "chirurgie", "surgery"],
+  },
+  {
+    triggers: ["menopause", "hormonotherapie", "mht", "ths", "bouffees de chaleur", "vasomotor", "fezolinetant", "estradiol transdermique", "gsm"],
+    expand: ["menopause", "hormonotherapie", "mht", "ths", "thm", "bouffees de chaleur", "vasomotor", "fezolinetant", "veozah", "estradiol transdermique", "estradiol", "gsm", "progesterone"],
+  },
+  {
+    triggers: ["usp 795", "norme 2012.01", "norme 2014.01", "preparation magistrale", "extemporaneous compounding", "date limite utilisation"],
+    expand: ["usp 795", "norme 2012.01", "norme 2014.01", "preparation magistrale", "extemporaneous compounding", "date limite utilisation", "dlu", "bud", "magistrale"],
+  },
+  {
+    triggers: ["cytisine", "trnc", "varenicline"],
+    expand: ["cytisine", "trnc", "nrt", "varenicline", "nicotine", "bupropion", "cessation tabagique", "smoking cessation"],
+  },
 ];
 
 const STOPWORDS = new Set([
@@ -580,19 +604,18 @@ async function fetchProtocolIndex({ graphId, language = "fr", request = dkgReque
   const rows = await runSwmQuery(
     `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 PREFIX dcterms: <http://purl.org/dc/terms/>
-SELECT ?protocol ?id ?title ?description ?framework ?category ?effectiveDate ?verificationStatus ?curationLabel ?humanVerification
+SELECT ?protocol ?id ?title ?framework ?category ?effectiveDate ?verificationStatus ?curationLabel ?humanVerification
 WHERE {
   ?protocol a ps:ClinicalProtocol ;
     dcterms:identifier ?id ;
     dcterms:title ?title .
-  OPTIONAL { ?protocol dcterms:description ?description }
   OPTIONAL { ?protocol ps:framework ?framework }
   OPTIONAL { ?protocol ps:category ?category }
   OPTIONAL { ?protocol dcterms:date ?effectiveDate }
   OPTIONAL { ?protocol ps:verificationStatus ?verificationStatus }
   OPTIONAL { ?protocol ps:curationLabel ?curationLabel }
   OPTIONAL { ?protocol ps:humanVerification ?humanVerification }
-} LIMIT 500`,
+} ORDER BY ?id LIMIT 2000`,
     { graphId, request },
   );
 
@@ -624,13 +647,44 @@ WHERE {
 
   if (map.size > 0) {
     const byUri = new Map([...map.values()].map((item) => [item.uri, item]));
-    const domainRows = await runSwmQuery(
-      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+    const [descRows, domainRows, therapyRows, rfRows] = await Promise.all([
+      runSwmQuery(
+        `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?protocol ?description WHERE {
+  ?protocol a ps:ClinicalProtocol ; dcterms:description ?description .
+} LIMIT 3000`,
+        { graphId, request },
+      ).catch(() => []),
+      runSwmQuery(
+        `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 SELECT ?protocol ?domain WHERE {
   ?protocol a ps:ClinicalProtocol ; ps:clinicalDomain ?domain .
-} LIMIT 500`,
-      { graphId, request },
-    ).catch(() => []);
+} LIMIT 3000`,
+        { graphId, request },
+      ).catch(() => []),
+      runSwmQuery(
+        `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+SELECT ?protocol ?inn WHERE {
+  ?protocol a ps:ClinicalProtocol ; ps:hasTherapeuticOption ?t .
+  ?t ps:medicationInn ?inn .
+} LIMIT 5000`,
+        { graphId, request },
+      ).catch(() => []),
+      runSwmQuery(
+        `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?protocol ?label WHERE {
+  ?protocol a ps:ClinicalProtocol ; ps:hasRedFlag ?rf .
+  ?rf rdfs:label ?label .
+} LIMIT 5000`,
+        { graphId, request },
+      ).catch(() => []),
+    ]);
+    for (const row of descRows) {
+      const rec = byUri.get(decodeBinding(row.protocol));
+      if (rec && row.description) setLocalized(rec, "description", row.description, language);
+    }
     for (const row of domainRows) {
       const rec = byUri.get(decodeBinding(row.protocol));
       const domain = sanitizeSwmText(decodeBinding(row.domain), 80);
@@ -638,15 +692,6 @@ SELECT ?protocol ?domain WHERE {
         rec.clinicalDomains.push(domain);
       }
     }
-
-    const therapyRows = await runSwmQuery(
-      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
-SELECT ?protocol ?inn WHERE {
-  ?protocol a ps:ClinicalProtocol ; ps:hasTherapeuticOption ?t .
-  ?t ps:medicationInn ?inn .
-} LIMIT 500`,
-      { graphId, request },
-    ).catch(() => []);
     for (const row of therapyRows) {
       const rec = byUri.get(decodeBinding(row.protocol));
       const inn = sanitizeSwmText(decodeBinding(row.inn), 120);
@@ -654,16 +699,6 @@ SELECT ?protocol ?inn WHERE {
         rec.medications.push(inn);
       }
     }
-
-    const rfRows = await runSwmQuery(
-      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT ?protocol ?label WHERE {
-  ?protocol a ps:ClinicalProtocol ; ps:hasRedFlag ?rf .
-  ?rf rdfs:label ?label .
-} LIMIT 500`,
-      { graphId, request },
-    ).catch(() => []);
     for (const row of rfRows) {
       const rec = byUri.get(decodeBinding(row.protocol));
       const label = sanitizeSwmText(decodeBinding(row.label), 240);
@@ -979,12 +1014,11 @@ async function fetchDecisionTreeIndex({ graphId, language = "fr", request = dkgR
   const rows = await runSwmQuery(
     `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 PREFIX dcterms: <http://purl.org/dc/terms/>
-SELECT ?tree ?id ?title ?description ?framework ?category ?coverageRegime ?entryNodeId ?effectiveDate ?verificationStatus ?curationLabel ?humanVerification
+SELECT ?tree ?id ?title ?framework ?category ?coverageRegime ?entryNodeId ?effectiveDate ?verificationStatus ?curationLabel ?humanVerification
 WHERE {
   ?tree a ps:BillingDecisionTree ;
     dcterms:identifier ?id ;
     dcterms:title ?title .
-  OPTIONAL { ?tree dcterms:description ?description }
   OPTIONAL { ?tree ps:framework ?framework }
   OPTIONAL { ?tree ps:category ?category }
   OPTIONAL { ?tree ps:coverageRegime ?coverageRegime }
@@ -993,7 +1027,7 @@ WHERE {
   OPTIONAL { ?tree ps:verificationStatus ?verificationStatus }
   OPTIONAL { ?tree ps:curationLabel ?curationLabel }
   OPTIONAL { ?tree ps:humanVerification ?humanVerification }
-} LIMIT 100`,
+} ORDER BY ?id LIMIT 2000`,
     { graphId, request },
   );
 
@@ -1026,26 +1060,39 @@ WHERE {
 
   if (map.size > 0) {
     const byUri = new Map([...map.values()].map((item) => [item.uri, item]));
-    const ruleRows = await runSwmQuery(
-      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+    const [descRows, ruleRows, kwRows] = await Promise.all([
+      runSwmQuery(
+        `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?tree ?description WHERE {
+  ?tree a ps:BillingDecisionTree ; dcterms:description ?description .
+} LIMIT 2000`,
+        { graphId, request },
+      ).catch(() => []),
+      runSwmQuery(
+        `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 SELECT ?tree ?rule WHERE {
   ?tree a ps:BillingDecisionTree ; ps:ramqRule ?rule .
-} LIMIT 200`,
-      { graphId, request },
-    ).catch(() => []);
+} LIMIT 2000`,
+        { graphId, request },
+      ).catch(() => []),
+      runSwmQuery(
+        `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+SELECT ?tree ?keyword WHERE {
+  ?tree a ps:BillingDecisionTree ; ps:keyword ?keyword .
+} LIMIT 3000`,
+        { graphId, request },
+      ).catch(() => []),
+    ]);
+    for (const row of descRows) {
+      const rec = byUri.get(decodeBinding(row.tree));
+      if (rec && row.description) setLocalized(rec, "description", row.description, language);
+    }
     for (const row of ruleRows) {
       const rec = byUri.get(decodeBinding(row.tree));
       const rule = sanitizeSwmText(decodeBinding(row.rule), 120);
       if (rec && rule && !rec.rules.includes(rule)) rec.rules.push(rule);
     }
-
-    const kwRows = await runSwmQuery(
-      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
-SELECT ?tree ?keyword WHERE {
-  ?tree a ps:BillingDecisionTree ; ps:keyword ?keyword .
-} LIMIT 300`,
-      { graphId, request },
-    ).catch(() => []);
     for (const row of kwRows) {
       const rec = byUri.get(decodeBinding(row.tree));
       const kw = sanitizeSwmText(decodeBinding(row.keyword), 80);
@@ -1322,19 +1369,16 @@ async function fetchGuidelineIndex({ graphId, language = "fr", request = dkgRequ
   const rows = await runSwmQuery(
     `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 PREFIX dcterms: <http://purl.org/dc/terms/>
-SELECT ?guideline ?id ?title ?conditionName ?description ?framework ?effectiveDate ?verificationStatus ?curationLabel ?humanVerification
+SELECT ?guideline ?id ?framework ?effectiveDate ?verificationStatus ?curationLabel ?humanVerification
 WHERE {
   ?guideline a ps:ClinicalGuideline ;
-    dcterms:identifier ?id ;
-    dcterms:title ?title .
-  OPTIONAL { ?guideline ps:conditionName ?conditionName }
-  OPTIONAL { ?guideline dcterms:description ?description }
+    dcterms:identifier ?id .
   OPTIONAL { ?guideline ps:framework ?framework }
   OPTIONAL { ?guideline dcterms:date ?effectiveDate }
   OPTIONAL { ?guideline ps:verificationStatus ?verificationStatus }
   OPTIONAL { ?guideline ps:curationLabel ?curationLabel }
   OPTIONAL { ?guideline ps:humanVerification ?humanVerification }
-} LIMIT 200`,
+} ORDER BY ?id LIMIT 2000`,
     { graphId, request },
   );
 
@@ -1367,26 +1411,36 @@ WHERE {
 
   if (map.size > 0) {
     const byUri = new Map([...map.values()].map((item) => [item.uri, item]));
-    const [domainRows, kwRows, relRows, medRows] = await Promise.all([
+    const [textRows, domainRows, kwRows, relRows, medRows] = await Promise.all([
+      runSwmQuery(
+        `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?guideline ?pred ?val WHERE {
+  ?guideline a ps:ClinicalGuideline ;
+    ?pred ?val .
+  VALUES ?pred { dcterms:title ps:conditionName dcterms:description }
+} LIMIT 10000`,
+        { graphId, request },
+      ).catch(() => []),
       runSwmQuery(
         `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 SELECT ?guideline ?domain WHERE {
   ?guideline a ps:ClinicalGuideline ; ps:clinicalDomain ?domain .
-} LIMIT 500`,
+} LIMIT 3000`,
         { graphId, request },
       ).catch(() => []),
       runSwmQuery(
         `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 SELECT ?guideline ?keyword WHERE {
   ?guideline a ps:ClinicalGuideline ; ps:keyword ?keyword .
-} LIMIT 1200`,
+} LIMIT 10000`,
         { graphId, request },
       ).catch(() => []),
       runSwmQuery(
         `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 SELECT ?guideline ?proto WHERE {
   ?guideline a ps:ClinicalGuideline ; ps:relatesToProtocol ?proto .
-} LIMIT 400`,
+} LIMIT 3000`,
         { graphId, request },
       ).catch(() => []),
       runSwmQuery(
@@ -1394,10 +1448,19 @@ SELECT ?guideline ?proto WHERE {
 SELECT ?guideline ?inn WHERE {
   ?guideline a ps:ClinicalGuideline ; ps:hasPharmacotherapyOption ?opt .
   ?opt ps:medicationInn ?inn .
-} LIMIT 500`,
+} LIMIT 5000`,
         { graphId, request },
       ).catch(() => []),
     ]);
+
+    for (const row of textRows) {
+      const rec = byUri.get(decodeBinding(row.guideline));
+      const pred = decodeBinding(row.pred);
+      if (!rec || !pred) continue;
+      if (pred === DCTERMS_TITLE) setLocalized(rec, "title", row.val, language);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}conditionName`) setLocalized(rec, "conditionName", row.val, language);
+      else if (pred === DCTERMS_DESC) setLocalized(rec, "description", row.val, language);
+    }
 
     for (const row of domainRows) {
       const rec = byUri.get(decodeBinding(row.guideline));
@@ -1536,20 +1599,16 @@ async function fetchBillingIndex({ graphId, language = "fr", request = dkgReques
   const rows = await runSwmQuery(
     `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 PREFIX dcterms: <http://purl.org/dc/terms/>
-SELECT ?act ?id ?title ?description ?category ?fee ?unit ?claimability ?legal ?feeLabel ?rule
+SELECT ?act ?id ?category ?fee ?unit ?claimability ?legal
 WHERE {
   ?act a ps:BillingAct ;
-    dcterms:identifier ?id ;
-    dcterms:title ?title .
-  OPTIONAL { ?act dcterms:description ?description }
+    dcterms:identifier ?id .
   OPTIONAL { ?act ps:actCategory ?category }
   OPTIONAL { ?act ps:feeAmountCad ?fee }
   OPTIONAL { ?act ps:feeUnit ?unit }
   OPTIONAL { ?act ps:claimability ?claimability }
   OPTIONAL { ?act ps:legalInstrument ?legal }
-  OPTIONAL { ?act ps:feeLabel ?feeLabel }
-  OPTIONAL { ?act ps:relatesToRule ?rule }
-} LIMIT 400`,
+} ORDER BY ?id LIMIT 2000`,
     { graphId: targetGraph, request },
   );
 
@@ -1587,6 +1646,31 @@ WHERE {
     if (legal) rec.legalInstrument = legal;
     const rule = sanitizeSwmText(decodeBinding(row.rule), 40);
     if (rule && !rec.rules.includes(rule)) rec.rules.push(rule);
+  }
+
+  if (map.size > 0) {
+    const propRows = await runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?act ?pred ?val WHERE {
+  ?act a ps:BillingAct ;
+    ?pred ?val .
+  VALUES ?pred { dcterms:title dcterms:description ps:feeLabel ps:relatesToRule }
+} LIMIT 5000`,
+      { graphId: targetGraph, request },
+    ).catch(() => []);
+    for (const row of propRows) {
+      const rec = map.get(decodeBinding(row.act));
+      const pred = decodeBinding(row.pred);
+      if (!rec || !pred) continue;
+      if (pred === DCTERMS_TITLE) setLocalized(rec, "title", row.val, language);
+      else if (pred === DCTERMS_DESC) setLocalized(rec, "description", row.val, language);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}feeLabel`) setLocalized(rec, "feeLabel", row.val, language);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}relatesToRule`) {
+        const rule = sanitizeSwmText(decodeBinding(row.val), 40);
+        if (rule && !rec.rules.includes(rule)) rec.rules.push(rule);
+      }
+    }
   }
 
   const result = [...map.values()].map(stripLoc);
@@ -1901,7 +1985,7 @@ SELECT ?item ?pseudo ?label ?rule ?code ?type ?amount ?coverage WHERE {
   OPTIONAL { ?item ps:serviceType ?type }
   OPTIONAL { ?item ps:feeAmountCad ?amount }
   OPTIONAL { ?item ps:coverage ?coverage }
-} LIMIT 200`,
+} LIMIT 1000`,
       { graphId: targetGraph, request },
     );
     const byUri = new Map();
@@ -1955,16 +2039,13 @@ async function fetchActivitiesIndex({ graphId, language = "fr", request = dkgReq
   const rows = await runSwmQuery(
     `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 PREFIX dcterms: <http://purl.org/dc/terms/>
-SELECT ?act ?id ?title ?summary ?category ?status ?legalBasis
+SELECT ?act ?id ?category ?status
 WHERE {
   ?act a ps:ProfessionalActivity ;
-    dcterms:identifier ?id ;
-    dcterms:title ?title .
-  OPTIONAL { ?act dcterms:description ?summary }
+    dcterms:identifier ?id .
   OPTIONAL { ?act ps:activityCategory ?category }
   OPTIONAL { ?act ps:activityStatus ?status }
-  OPTIONAL { ?act ps:legalBasis ?legalBasis }
-} LIMIT 200`,
+} ORDER BY ?id LIMIT 2000`,
     { graphId: targetGraph, request },
   );
 
@@ -1985,6 +2066,27 @@ WHERE {
     if (category) rec.category = category;
     const status = sanitizeSwmText(decodeBinding(row.status), 60);
     if (status) rec.status = status;
+  }
+
+  if (map.size > 0) {
+    const propRows = await runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?act ?pred ?val WHERE {
+  ?act a ps:ProfessionalActivity ;
+    ?pred ?val .
+  VALUES ?pred { dcterms:title dcterms:description ps:legalBasis }
+} LIMIT 5000`,
+      { graphId: targetGraph, request },
+    ).catch(() => []);
+    for (const row of propRows) {
+      const rec = map.get(decodeBinding(row.act));
+      const pred = decodeBinding(row.pred);
+      if (!rec || !pred) continue;
+      if (pred === DCTERMS_TITLE) setLocalized(rec, "title", row.val, language);
+      else if (pred === DCTERMS_DESC) setLocalized(rec, "summary", row.val, language);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}legalBasis`) setLocalized(rec, "legalBasis", row.val, language);
+    }
   }
 
   const result = [...map.values()].map(stripLoc);
@@ -2174,14 +2276,11 @@ async function fetchPracticeQuestionsIndex({ graphId, language = "fr", request =
   const rows = await runSwmQuery(
     `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 PREFIX dcterms: <http://purl.org/dc/terms/>
-SELECT ?q ?id ?question ?answer ?activity
+SELECT ?q ?id
 WHERE {
   ?q a ps:PracticeQuestion ;
-    dcterms:identifier ?id ;
-    dcterms:title ?question .
-  OPTIONAL { ?q dcterms:description ?answer }
-  OPTIONAL { ?q ps:relatesToActivity ?activity }
-} LIMIT 200`,
+    dcterms:identifier ?id .
+} ORDER BY ?id LIMIT 2000`,
     { graphId: targetGraph, request },
   );
 
@@ -2203,6 +2302,35 @@ WHERE {
       const idx = activityUri.indexOf(marker);
       const activityId = idx >= 0 ? decodeURIComponent(activityUri.slice(idx + marker.length)) : "";
       if (activityId && !rec.relatedActivityIds.includes(activityId)) rec.relatedActivityIds.push(activityId);
+    }
+  }
+
+  if (byUri.size > 0) {
+    const propRows = await runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?q ?pred ?val WHERE {
+  ?q a ps:PracticeQuestion ;
+    ?pred ?val .
+  VALUES ?pred { dcterms:title dcterms:description ps:relatesToActivity }
+} LIMIT 5000`,
+      { graphId: targetGraph, request },
+    ).catch(() => []);
+    for (const row of propRows) {
+      const rec = byUri.get(decodeBinding(row.q));
+      const pred = decodeBinding(row.pred);
+      if (!rec || !pred) continue;
+      if (pred === DCTERMS_TITLE) setLocalized(rec, "question", row.val, language);
+      else if (pred === DCTERMS_DESC) setLocalized(rec, "answer", row.val, language);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}relatesToActivity`) {
+        const activityUri = decodeBinding(row.val);
+        if (activityUri) {
+          const marker = "#activity/";
+          const idx = activityUri.indexOf(marker);
+          const activityId = idx >= 0 ? decodeURIComponent(activityUri.slice(idx + marker.length)) : "";
+          if (activityId && !rec.relatedActivityIds.includes(activityId)) rec.relatedActivityIds.push(activityId);
+        }
+      }
     }
   }
 
@@ -2360,7 +2488,7 @@ SELECT ?item ?pseudo ?label ?rule ?code ?type ?amount ?coverage ?act WHERE {
   OPTIONAL { ?item ps:feeAmountCad ?amount }
   OPTIONAL { ?item ps:coverage ?coverage }
   OPTIONAL { ?item ps:relatesToAct ?act }
-} LIMIT 500`,
+} ORDER BY ?pseudo LIMIT 3000`,
     { graphId: targetGraph, request },
   );
   const byUri = new Map();
@@ -2475,7 +2603,7 @@ WHERE {
   OPTIONAL { ?item ps:ttlDays ?ttlDays }
   OPTIONAL { ?item ps:licence ?licence }
   OPTIONAL { ?item ps:sourceQuote ?sourceQuote }
-} LIMIT 1000`,
+} ORDER BY ?id LIMIT 3000`,
     { graphId: targetGraph, request },
   );
 
@@ -2518,7 +2646,7 @@ SELECT ?item ?pred ?val WHERE {
   ?item a ps:ClinicalEvidenceItem ;
     ?pred ?val .
   VALUES ?pred { dcterms:title dcterms:description ps:conditionTag ps:medicationInn ps:relatedProtocolId ps:relatedBillingActId }
-} LIMIT 5000`,
+} LIMIT 25000`,
       { graphId: targetGraph, request },
     ).catch(() => []);
     for (const row of tagRows) {
@@ -2768,7 +2896,7 @@ WHERE {
   ?entry a ps:DrugReferenceEntry ;
     dcterms:identifier ?id .
   OPTIONAL { ?entry ps:retrievedAt ?retrievedAt }
-} LIMIT 1000`,
+} ORDER BY ?id LIMIT 3000`,
     { graphId: targetGraph, request },
   );
 
@@ -2800,7 +2928,7 @@ SELECT ?entry ?pred ?val WHERE {
   ?entry a ps:DrugReferenceEntry ;
     ?pred ?val .
   VALUES ?pred { ps:inn ps:alias ps:therapeuticClass ps:boxedWarnings ps:renalHepaticDosing ps:pregnancyLactation ps:bill67Scope ps:dpdDin ps:relatedProtocolId ps:relatedBillingActId }
-} LIMIT 20000`,
+} LIMIT 40000`,
       { graphId: targetGraph, request },
     ).catch(() => []);
     for (const row of tagRows) {
@@ -3071,7 +3199,7 @@ WHERE {
   OPTIONAL { ?dest ps:travelersDiarrheaRisk ?diarrheaRisk }
   OPTIONAL { ?dest ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?dest ps:ttlDays ?ttlDays }
-} LIMIT 300`,
+} ORDER BY ?id LIMIT 2000`,
     { graphId: targetGraph, request },
   );
 
@@ -3117,7 +3245,7 @@ SELECT ?dest ?pred ?val WHERE {
   ?dest a ps:TravelDestination ;
     ?pred ?val .
   VALUES ?pred { ps:countryName ps:yellowFeverRequirement ps:malariaProphylaxisGuidance ps:altitudeRisk ps:recommendedVaccine ps:requiredVaccine ps:vectorBorneRisk ps:relatedProtocolId ps:relatedBillingActId ps:sourceQuote }
-} LIMIT 4000`,
+} LIMIT 15000`,
       { graphId: targetGraph, request },
     ).catch(() => []);
     for (const row of tagRows) {
@@ -3332,7 +3460,7 @@ WHERE {
   OPTIONAL { ?vac ps:piqUpdatedDate ?piqUpdatedDate }
   OPTIONAL { ?vac ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?vac ps:ttlDays ?ttlDays }
-} LIMIT 200`,
+} ORDER BY ?id LIMIT 2000`,
     { graphId: targetGraph, request },
   );
 
@@ -3383,7 +3511,7 @@ SELECT ?vac ?pred ?val WHERE {
   ?vac a ps:PiqVaccine ;
     ?pred ?val .
   VALUES ?pred { ps:vaccineName ps:coverageSummary ps:commercialName ps:coverageCode ps:interchangeability ps:pregnancyLactation ps:relatedProtocolId ps:relatedBillingActId ps:sourceQuote }
-} LIMIT 4000`,
+} LIMIT 15000`,
       { graphId: targetGraph, request },
     ).catch(() => []);
     for (const row of tagRows) {
@@ -3718,7 +3846,7 @@ WHERE {
   OPTIONAL { ?lab ps:criticalHigh ?critHigh }
   OPTIONAL { ?lab ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?lab ps:ttlDays ?ttlDays }
-} LIMIT 250`,
+} ORDER BY ?id LIMIT 2000`,
     { graphId: targetGraph, request },
   );
 
@@ -3771,7 +3899,7 @@ SELECT ?lab ?pred ?val WHERE {
   ?lab a ps:LabInterval ;
     ?pred ?val .
   VALUES ?pred { ps:analyteName ps:alias ps:conversionFormula ps:criticalAction ps:pharmacistRole ps:samplingNotes ps:relatedMedication ps:relatedProtocolId }
-} LIMIT 5000`,
+} LIMIT 15000`,
       { graphId: targetGraph, request },
     ).catch(() => []);
     for (const row of tagRows) {
@@ -4073,7 +4201,7 @@ WHERE {
   OPTIONAL { ?form ps:printoCode ?printoCode }
   OPTIONAL { ?form ps:institution ?institution }
   OPTIONAL { ?form ps:pageCount ?pageCount }
-} LIMIT 50`,
+} ORDER BY ?id LIMIT 500`,
       { graphId: targetGraph, request },
     ),
     runSwmQuery(
@@ -4082,7 +4210,7 @@ SELECT ?form ?pred ?val WHERE {
   ?form a ps:LabRequisitionForm ;
     ?pred ?val .
   VALUES ?pred { ps:serviceTitle ps:scopeNote ps:mandatoryField ps:crossFormNote }
-} LIMIT 500`,
+} LIMIT 2000`,
       { graphId: targetGraph, request },
     ).catch(() => []),
     runSwmQuery(
@@ -4099,7 +4227,7 @@ WHERE {
   OPTIONAL { ?test ps:pharmacistOrderingScope ?orderingScope }
   OPTIONAL { ?test ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?test ps:ttlDays ?ttlDays }
-} LIMIT 500`,
+} ORDER BY ?id LIMIT 2000`,
       { graphId: targetGraph, request },
     ),
     runSwmQuery(
@@ -4109,7 +4237,7 @@ SELECT ?panel ?id
 WHERE {
   ?panel a ps:LabFollowUpPanel ;
     dcterms:identifier ?id .
-} LIMIT 100`,
+} ORDER BY ?id LIMIT 1000`,
       { graphId: targetGraph, request },
     ).catch(() => []),
   ]);
@@ -4224,7 +4352,7 @@ SELECT ?test ?pred ?val WHERE {
   ?test a ps:LabRequisitionTest ;
     ?pred ?val .
   VALUES ?pred { ps:sectionLabel ps:specimenOption ps:testName ps:alias ps:labCode ps:tubeOrMedium ps:fastingOrTiming ps:reflexRule ps:mandatoryClinicalInfo ps:pharmacistFollowUpRole ps:followUpIndication ps:relatedMedication ps:relatedProtocolId ps:relatedLabIntervalCode }
-} LIMIT 10000`,
+} LIMIT 25000`,
           { graphId: targetGraph, request },
         ).catch(() => [])
       : [],
@@ -4236,7 +4364,7 @@ SELECT ?panel ?pred ?val WHERE {
   ?panel a ps:LabFollowUpPanel ;
     ?pred ?val .
   VALUES ?pred { dcterms:title ps:clinicalContext ps:formNumber ps:recommendedTestId ps:recommendedTiming ps:clinicalTriggers ps:relatedMedication ps:relatedProtocolId ps:relatedLabIntervalCode }
-} LIMIT 4000`,
+} LIMIT 10000`,
           { graphId: targetGraph, request },
         ).catch(() => [])
       : [],
@@ -4596,7 +4724,7 @@ WHERE {
   OPTIONAL { ?pair ps:evidenceLevel ?evidenceLevel }
   OPTIONAL { ?pair ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?pair ps:ttlDays ?ttlDays }
-} LIMIT 400`,
+} ORDER BY ?id LIMIT 2000`,
       { graphId: targetGraph, request },
     ),
     runSwmQuery(
@@ -4610,7 +4738,7 @@ SELECT ?pair ?pred ?val WHERE {
     ps:managementGuidance ps:monitoringParameters ps:quebecContextNote
     ps:sourceQuote ps:relatedProtocolId ps:relatedLabIntervalCode
   }
-} LIMIT 4000`,
+} LIMIT 25000`,
       { graphId: targetGraph, request },
     ).catch(() => []),
   ]);
@@ -4925,7 +5053,7 @@ WHERE {
   OPTIONAL { ?p ps:fdaEffectiveTime ?fdaTime }
   OPTIONAL { ?p ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?p ps:ttlDays ?ttlDays }
-} LIMIT 300`,
+} ORDER BY ?id LIMIT 2000`,
       { graphId: targetGraph, request },
     ),
     runSwmQuery(
@@ -4938,7 +5066,7 @@ SELECT ?p ?pred ?val WHERE {
     ps:healthCanadaDivergenceNote ps:quebecContextNote ps:sourceQuote
     ps:relatedProtocolId ps:relatedLabIntervalCode ps:relatedBillingActId
   }
-} LIMIT 6000`,
+} LIMIT 20000`,
       { graphId: targetGraph, request },
     ).catch(() => []),
   ]);
@@ -5207,7 +5335,7 @@ WHERE {
   OPTIONAL { ?r ps:fdaEffectiveTime ?fdaTime }
   OPTIONAL { ?r ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?r ps:ttlDays ?ttlDays }
-} LIMIT 200`,
+} ORDER BY ?id LIMIT 2000`,
       { graphId: targetGraph, request },
     ),
     runSwmQuery(
@@ -5220,7 +5348,7 @@ SELECT ?r ?pred ?val WHERE {
     ps:counselingNotes ps:healthCanadaDivergenceNote ps:quebecContextNote ps:sourceQuote
     ps:relatedProtocolId ps:relatedLabIntervalCode ps:relatedBillingActId
   }
-} LIMIT 4000`,
+} LIMIT 15000`,
       { graphId: targetGraph, request },
     ).catch(() => []),
     runSwmQuery(
@@ -5230,7 +5358,7 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?e ?id ?pred ?val WHERE {
   ?e a ps:PediatricHardExclusion ; dcterms:identifier ?id ; ?pred ?val .
   VALUES ?pred { rdfs:label ps:exclusionCondition ps:clinicalEffect ps:saferAlternative }
-} LIMIT 300`,
+} LIMIT 2000`,
       { graphId: targetGraph, request },
     ).catch(() => []),
   ]);
@@ -5473,7 +5601,7 @@ WHERE {
   OPTIONAL { ?r ps:fdaEffectiveTime ?fdaTime }
   OPTIONAL { ?r ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?r ps:ttlDays ?ttlDays }
-} LIMIT 300`,
+} ORDER BY ?id LIMIT 2000`,
       { graphId: targetGraph, request },
     ),
     runSwmQuery(
@@ -5486,7 +5614,7 @@ SELECT ?r ?pred ?val WHERE {
     ps:neverAbruptlyStopWarning ps:healthCanadaDivergenceNote ps:quebecContextNote
     ps:emergencyGuidance ps:sourceQuote ps:relatedProtocolId ps:relatedLabIntervalCode ps:relatedBillingActId
   }
-} LIMIT 6000`,
+} LIMIT 20000`,
       { graphId: targetGraph, request },
     ).catch(() => []),
     runSwmQuery(
@@ -5500,7 +5628,7 @@ WHERE {
   OPTIONAL { ?s ps:fdaEffectiveTime ?fdaTime }
   OPTIONAL { ?s ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?s ps:ttlDays ?ttlDays }
-} LIMIT 50`,
+} ORDER BY ?id LIMIT 500`,
       { graphId: targetGraph, request },
     ).catch(() => []),
     runSwmQuery(
@@ -5513,7 +5641,7 @@ SELECT ?s ?pred ?val WHERE {
     ps:counselingNotes ps:euglycemicDkaWarning ps:emergencyGuidance ps:sourceQuote
     ps:relatedProtocolId ps:relatedLabIntervalCode ps:relatedBillingActId
   }
-} LIMIT 1000`,
+} LIMIT 5000`,
       { graphId: targetGraph, request },
     ).catch(() => []),
   ]);
@@ -5812,7 +5940,7 @@ WHERE {
   OPTIONAL { ?m ps:isMarketedInCanada ?isMarketed }
   OPTIONAL { ?m ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?m ps:ttlDays ?ttlDays }
-} LIMIT 200`,
+} ORDER BY ?id LIMIT 2000`,
         { graphId: targetGraph, request },
       ).catch(() => []),
       runSwmQuery(
@@ -5828,7 +5956,7 @@ SELECT ?m ?pred ?val WHERE {
     ps:potencyLabel ps:anatomicalAndDurationCap ps:emergencyGuidance ps:sourceQuote
     ps:relatedProtocolId ps:relatedGuidelineId ps:relatedLabIntervalCode ps:relatedBillingActId
   }
-} LIMIT 8000`,
+} LIMIT 25000`,
         { graphId: targetGraph, request },
       ).catch(() => []),
     ]);
@@ -5909,24 +6037,32 @@ SELECT ?m ?pred ?val WHERE {
     allItems.push(...byUri.values());
   }
 
-  const ftuRows = await runSwmQuery(
-    `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+  const [ftuRows, ftuTextRows] = await Promise.all([
+    runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 PREFIX dcterms: <http://purl.org/dc/terms/>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT ?f ?id ?bodyArea ?adultFtu ?p3to6 ?p1to2 ?p3to5 ?p6to10 ?note ?pmid
+SELECT ?f ?id ?adultFtu ?p3to6 ?p1to2 ?p3to5 ?p6to10 ?pmid
 WHERE {
   ?f a ps:FtuBodyAreaRule ; dcterms:identifier ?id .
-  OPTIONAL { ?f rdfs:label ?bodyArea }
   OPTIONAL { ?f ps:adultFtu ?adultFtu }
   OPTIONAL { ?f ps:pediatric3to6moFtu ?p3to6 }
   OPTIONAL { ?f ps:pediatric1to2yFtu ?p1to2 }
   OPTIONAL { ?f ps:pediatric3to5yFtu ?p3to5 }
   OPTIONAL { ?f ps:pediatric6to10yFtu ?p6to10 }
-  OPTIONAL { ?f ps:note ?note }
   OPTIONAL { ?f ps:primaryPmid ?pmid }
-} LIMIT 50`,
-    { graphId: targetGraph, request },
-  ).catch(() => []);
+} ORDER BY ?id LIMIT 500`,
+      { graphId: targetGraph, request },
+    ).catch(() => []),
+    runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?f ?pred ?val WHERE {
+  ?f a ps:FtuBodyAreaRule ; ?pred ?val .
+  VALUES ?pred { rdfs:label ps:note }
+} LIMIT 2000`,
+      { graphId: targetGraph, request },
+    ).catch(() => []),
+  ]);
   const ftuByUri = new Map();
   for (const row of ftuRows) {
     const uri = decodeBinding(row.f);
@@ -5947,6 +6083,13 @@ WHERE {
     }
     if (row.bodyArea) setLocalized(f, "bodyArea", row.bodyArea, language);
     if (row.note) setLocalized(f, "note", row.note, language);
+  }
+  for (const row of ftuTextRows) {
+    const f = ftuByUri.get(decodeBinding(row.f));
+    const pred = decodeBinding(row.pred);
+    if (!f || !pred) continue;
+    if (pred === RDFS_LABEL) setLocalized(f, "bodyArea", row.val, language);
+    else if (pred === `${PHARMASOINS_ONTOLOGY}note`) setLocalized(f, "note", row.val, language);
   }
 
   const data = { items: allItems, ftuRules: [...ftuByUri.values()] };
@@ -6066,7 +6209,7 @@ WHERE {
   OPTIONAL { ?alert ps:sourceDocument ?url }
   OPTIONAL { ?alert ps:retrievedAt ?retrievedAt }
   OPTIONAL { ?alert ps:ttlDays ?ttlDays }
-} LIMIT 600`,
+} ORDER BY ?id LIMIT 3000`,
     { graphId: targetGraph, request },
   );
 
@@ -6113,7 +6256,7 @@ SELECT ?alert ?pred ?val WHERE {
   ?alert a ps:SafetyAlert ;
     ?pred ?val .
   VALUES ?pred { ps:matchedInn ps:din }
-} LIMIT 4000`,
+} LIMIT 15000`,
       { graphId: targetGraph, request },
     ).catch(() => []);
     for (const row of tagRows) {
@@ -6303,7 +6446,7 @@ SELECT ?note ?id ?packId ?topic ?observedDate ?consensusLevel ?claimabilitySigna
   OPTIONAL { ?note ps:evidenceTier ?evidenceTier }
   OPTIONAL { ?note ps:verificationStatus ?verificationStatus }
   OPTIONAL { ?note ps:curationMode ?curationMode }
-} LIMIT 500`,
+} ORDER BY ?id LIMIT 2000`,
       { graphId: targetGraph, subGraphName, request },
     ),
     runSwmQuery(
@@ -6329,7 +6472,7 @@ SELECT ?note ?prop ?val WHERE {
     <${PHARMASOINS_ONTOLOGY}keyword>
   }
   ?note a ps:PracticeNote ; ?prop ?val .
-} LIMIT 5000`,
+} LIMIT 20000`,
       { graphId: targetGraph, subGraphName, request },
     ).catch(() => []),
   ]);
@@ -6638,7 +6781,7 @@ async function fetchCatalogEntries({ graphId, language = "fr", request = dkgRequ
   const rows = await runSwmQuery(
     `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 PREFIX dcterms: <http://purl.org/dc/terms/>
-SELECT ?entry ?id ?title ?authority ?url ?category ?accessType ?description ?curationLabel
+SELECT ?entry ?id ?title ?authority ?url ?category ?accessType ?curationLabel
 WHERE {
   ?entry a ps:ReferenceCatalogEntry ;
     dcterms:identifier ?id ;
@@ -6647,19 +6790,28 @@ WHERE {
     ps:officialUrl ?url .
   OPTIONAL { ?entry ps:category ?category }
   OPTIONAL { ?entry ps:accessType ?accessType }
-  OPTIONAL { ?entry dcterms:description ?description }
   OPTIONAL { ?entry ps:curationLabel ?curationLabel }
-} LIMIT 500`,
+} ORDER BY ?id LIMIT 2000`,
     { graphId, request },
   );
 
-  const kwRows = await runSwmQuery(
-    `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+  const [descRows, kwRows] = await Promise.all([
+    runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?entry ?description WHERE {
+  ?entry a ps:ReferenceCatalogEntry ; dcterms:description ?description .
+} LIMIT 3000`,
+      { graphId, request },
+    ).catch(() => []),
+    runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 SELECT ?entry ?keyword WHERE {
   ?entry a ps:ReferenceCatalogEntry ; ps:keyword ?keyword .
-} LIMIT 500`,
-    { graphId, request },
-  ).catch(() => []);
+} LIMIT 5000`,
+      { graphId, request },
+    ).catch(() => []),
+  ]);
 
   const map = new Map();
   for (const row of rows) {
@@ -6683,6 +6835,10 @@ SELECT ?entry ?keyword WHERE {
       map.set(uri, rec);
     }
     setLocalized(rec, "description", row.description, language);
+  }
+  for (const row of descRows) {
+    const rec = map.get(decodeBinding(row.entry));
+    if (rec && row.description) setLocalized(rec, "description", row.description, language);
   }
   for (const row of kwRows) {
     const rec = map.get(decodeBinding(row.entry));
@@ -7539,7 +7695,7 @@ export async function searchPharmasoinsProducts({
   const rows = await runSwmQuery(
     `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 PREFIX prov: <http://www.w3.org/ns/prov#>
-SELECT ?product ?drugCode ?din ?brandName ?activeIngredients ?dosageForm ?route ?companyName ?productStatus ?sourceDocument ?inn
+SELECT ?product ?drugCode ?din ?brandName ?activeIngredients ?dosageForm ?route ?companyName ?productStatus ?sourceDocument ?primarySource
 WHERE {
   ?product a ps:ProductMetadata ;
     ps:drugCode ?drugCode ;
@@ -7552,9 +7708,8 @@ WHERE {
   OPTIONAL { ?product ps:companyName ?companyName }
   OPTIONAL { ?product ps:productStatus ?productStatus }
   OPTIONAL { ?product ps:sourceDocument ?sourceDocument }
-  OPTIONAL { ?product prov:hadPrimarySource ?sourceDocument }
-  OPTIONAL { ?product ps:matchesMedicationInn ?inn }
-} LIMIT 600`,
+  OPTIONAL { ?product prov:hadPrimarySource ?primarySource }
+} ORDER BY ?drugCode LIMIT 10000`,
     { graphId: targetGraph, request },
   );
 
@@ -7566,7 +7721,7 @@ WHERE {
     if (!uri || !codeStr || !dinStr) continue;
     let rec = byProduct.get(uri);
     if (!rec) {
-      const sourceUrl = sanitizeSwmText(decodeBinding(row.sourceDocument), 500);
+      const sourceUrl = sanitizeSwmText(decodeBinding(row.sourceDocument) || decodeBinding(row.primarySource), 500);
       rec = {
         id: uri,
         drugCode: Number(codeStr),
@@ -7586,6 +7741,23 @@ WHERE {
     }
     const inn = sanitizeSwmText(decodeBinding(row.inn), 120);
     if (inn && !rec.matchedInns.includes(inn)) rec.matchedInns.push(inn);
+  }
+
+  if (byProduct.size > 0) {
+    const innRows = await runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+SELECT ?product ?inn WHERE {
+  ?product a ps:ProductMetadata ;
+    ps:matchesMedicationInn ?inn .
+  ${filterPatterns}
+} LIMIT 15000`,
+      { graphId: targetGraph, request },
+    ).catch(() => []);
+    for (const row of innRows) {
+      const rec = byProduct.get(decodeBinding(row.product));
+      const inn = sanitizeSwmText(decodeBinding(row.inn), 120);
+      if (rec && inn && !rec.matchedInns.includes(inn)) rec.matchedInns.push(inn);
+    }
   }
 
   let items = [...byProduct.values()];
@@ -7634,7 +7806,7 @@ WHERE {
  */
 export async function listPharmasoinsTopics({ graphId, language = "fr", request = dkgRequest } = {}) {
   const targetGraph = graphId || pharmasoinsGraphId();
-  const [protocols, guidelines, billingActs, professionalActivities, practiceQuestions, clinicalEvidence, drugReferences, travelDestinations, piqVaccines, labIntervals, labRequisitions, drugInteractions, lactationPregnancy, pediatricDosing, safetyAlerts, practiceNotes, countRows] = await Promise.all([
+  const [protocols, guidelines, billingActs, professionalActivities, practiceQuestions, clinicalEvidence, drugReferences, travelDestinations, piqVaccines, labIntervals, labRequisitions, drugInteractions, lactationPregnancy, pediatricDosing, renalHepaticDosing, counterMatrices, safetyAlerts, practiceNotes, countRows] = await Promise.all([
     fetchProtocolIndex({ graphId: targetGraph, language, request }),
     fetchGuidelineIndex({ graphId: targetGraph, language, request }).catch(() => []),
     fetchBillingIndex({ graphId: targetGraph, language, request }).catch(() => []),
@@ -7649,6 +7821,8 @@ export async function listPharmasoinsTopics({ graphId, language = "fr", request 
     fetchDrugInteractionIndex({ graphId: targetGraph, language, request }).catch(() => []),
     fetchLactationPregnancyIndex({ graphId: targetGraph, language, request }).catch(() => []),
     fetchPediatricDosingIndex({ graphId: targetGraph, language, request }).catch(() => ({ rules: [], hardExclusions: [] })),
+    fetchRenalHepaticDosingIndex({ graphId: targetGraph, language, request }).catch(() => ({ rules: [], sickDayRules: [] })),
+    fetchCounterMatricesIndex({ graphId: targetGraph, language, request }).catch(() => ({ items: [], ftuRules: [] })),
     fetchSafetyAlertIndex({ graphId: targetGraph, request }).catch(() => []),
     fetchPracticeNotesIndex({ graphId: targetGraph, subGraphName: PRACTICE_NOTES_SUBGRAPH_NAME, language, request }).catch(() => []),
     runSwmQuery(
@@ -7657,7 +7831,7 @@ WHERE {
   ?s a ?type .
 }
 GROUP BY ?type
-LIMIT 100`,
+LIMIT 500`,
       { graphId: targetGraph, request },
     ).catch(() => []),
   ]);
@@ -7707,6 +7881,10 @@ LIMIT 100`,
     totalDrugInteractions: Array.isArray(drugInteractions) ? drugInteractions.length : 0,
     totalLactationPregnancy: Array.isArray(lactationPregnancy) ? lactationPregnancy.length : 0,
     totalPediatricDosingRules: Array.isArray(pediatricDosing?.rules) ? pediatricDosing.rules.length : 0,
+    totalRenalHepaticDosingRules: Array.isArray(renalHepaticDosing?.rules) ? renalHepaticDosing.rules.length : 0,
+    totalSickDayRules: Array.isArray(renalHepaticDosing?.sickDayRules) ? renalHepaticDosing.sickDayRules.length : 0,
+    totalCounterMatrixItems: Array.isArray(counterMatrices?.items) ? counterMatrices.items.length : 0,
+    totalFtuBodyAreaRules: Array.isArray(counterMatrices?.ftuRules) ? counterMatrices.ftuRules.length : 0,
     totalSafetyAlerts: safetyAlerts.length,
     totalPracticeNotes: practiceNotes.length,
     subGraphs: [PRACTICE_NOTES_SUBGRAPH_NAME],

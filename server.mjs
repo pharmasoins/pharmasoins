@@ -63,18 +63,18 @@ import {
   listPharmasoinsTopics,
 } from "./pharmasoins-graph.mjs";
 
-const PORT = Number(process.env.AIPHARM_MCP_PORT || 27133);
-const HOST = process.env.AIPHARM_MCP_HOST || "127.0.0.1";
-const PUBLIC_URL = (process.env.AIPHARM_MCP_PUBLIC_URL || "https://pharmasoins.ca").replace(/\/$/, "");
-const READER_TOKEN = (process.env.AIPHARM_READER_TOKEN || "").trim();
-const OWNER_TOKEN = (process.env.AIPHARM_OWNER_TOKEN || "").trim();
-const ALLOWED_HOSTS = (process.env.AIPHARM_ALLOWED_HOSTS || "127.0.0.1,localhost,pharmasoins.ca,www.pharmasoins.ca,mcp.pharmasoins.ca")
+const PORT = Number(process.env.PHARMASOINS_MCP_PORT || process.env.AIPHARM_MCP_PORT || 27133);
+const HOST = process.env.PHARMASOINS_MCP_HOST || process.env.AIPHARM_MCP_HOST || "127.0.0.1";
+const PUBLIC_URL = (process.env.PHARMASOINS_MCP_PUBLIC_URL || process.env.AIPHARM_MCP_PUBLIC_URL || "https://pharmasoins.ca").replace(/\/$/, "");
+const READER_TOKEN = (process.env.PHARMASOINS_READER_TOKEN || process.env.AIPHARM_READER_TOKEN || "").trim();
+const OWNER_TOKEN = (process.env.PHARMASOINS_OWNER_TOKEN || process.env.AIPHARM_OWNER_TOKEN || "").trim();
+const ALLOWED_HOSTS = (process.env.PHARMASOINS_ALLOWED_HOSTS || process.env.AIPHARM_ALLOWED_HOSTS || "127.0.0.1,localhost,pharmasoins.ca,www.pharmasoins.ca,mcp.pharmasoins.ca")
   .split(",").map((host) => host.trim()).filter(Boolean);
 if (HOST && !ALLOWED_HOSTS.includes(HOST)) ALLOWED_HOSTS.push(HOST);
 
 function trustedProxySet() {
   return new Set(
-    (process.env.AIPHARM_TRUSTED_PROXIES || "127.0.0.1,::1,::ffff:127.0.0.1")
+    (process.env.PHARMASOINS_TRUSTED_PROXIES || process.env.AIPHARM_TRUSTED_PROXIES || "127.0.0.1,::1,::ffff:127.0.0.1")
       .split(",")
       .map((ip) => ip.trim())
       .filter(Boolean),
@@ -82,7 +82,7 @@ function trustedProxySet() {
 }
 
 function mcpProxySecret() {
-  return (process.env.AIPHARM_MCP_PROXY_SECRET || process.env.MCP_PROXY_SECRET || "").trim();
+  return (process.env.PHARMASOINS_MCP_PROXY_SECRET || process.env.AIPHARM_MCP_PROXY_SECRET || process.env.MCP_PROXY_SECRET || "").trim();
 }
 
 function normalizeIpKey(rawIp) {
@@ -106,7 +106,7 @@ function normalizeIpKey(rawIp) {
 }
 
 function publicReadEnabled() {
-  return process.env.AIPHARM_PUBLIC_READ !== "false";
+  return (process.env.PHARMASOINS_PUBLIC_READ ?? process.env.AIPHARM_PUBLIC_READ) !== "false";
 }
 
 const authStore = new AsyncLocalStorage();
@@ -226,6 +226,7 @@ const READ_TOOLS = [
   "lookup_lactation_pregnancy",
   "lookup_pediatric_dosing",
   "lookup_renal_hepatic_dosing",
+  "lookup_counter_matrix",
   "lookup_safety_alerts",
   "lookup_practice_notes",
   "list_decision_trees",
@@ -1253,8 +1254,8 @@ const PRACTICE_NOTES_QUERY_SCHEMA = z.object({
 });
 
 function createApp(options = {}) {
-  const readerTok = String(options.readerToken ?? process.env.AIPHARM_READER_TOKEN ?? READER_TOKEN).trim();
-  const ownerTok = String(options.ownerToken ?? process.env.AIPHARM_OWNER_TOKEN ?? OWNER_TOKEN).trim();
+  const readerTok = String(options.readerToken ?? process.env.PHARMASOINS_READER_TOKEN ?? process.env.AIPHARM_READER_TOKEN ?? READER_TOKEN).trim();
+  const ownerTok = String(options.ownerToken ?? process.env.PHARMASOINS_OWNER_TOKEN ?? process.env.AIPHARM_OWNER_TOKEN ?? OWNER_TOKEN).trim();
   const publicReadOverride = options.publicRead;
   if (readerTok && ownerTok && sameToken(readerTok, ownerTok)) throw new Error("Reader and owner tokens must be different");
   const mcpAuthStore = createAuthStore({ storePath: options.authStorePath ?? null });

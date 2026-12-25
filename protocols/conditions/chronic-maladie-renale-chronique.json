@@ -1,0 +1,788 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-maladie-renale-chronique",
+  "title": {
+    "fr": "Maladie rénale chronique (MRC) — Néphroprotection, SADMANS et suivi",
+    "en": "Chronic Kidney Disease (CKD) — Nephroprotection, SADMANS & Monitoring"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": ["nephrologie", "cardiologie", "endocrinologie", "maladies-chroniques"],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-24",
+  "summary": {
+    "fr": "Démarche structurée pour l’adulte avec MRC confirmée (>= 3 mois) selon KDIGO 2024 : écarter K+ >= 6,0 mmol/L, urémie/anurie/choc (911), DFGe < 30 sans néphrologie, hausse SCr > 30 %, déclin rapide > 5/an et glomérulonéphrite ; stadifier DFGe/RAC, appliquer SADMANS, optimiser les 4 piliers (IECA/ARA, iSGLT2 >= 20, finérénone, statine) et retirer les néphrotoxines.",
+    "en": "Structured pathway for adults with confirmed CKD (>= 3 mo) per KDIGO 2024: rule out K+ >= 6.0 mmol/L, uremia/anuria/shock (911), eGFR < 30 without nephrology, SCr rise > 30%, rapid decline > 5/yr, and glomerulonephritis; stage eGFR/uACR, apply SADMANS sick-day rules, optimize 4 pillars (ACEi/ARB, SGLT2i >= 20, finerenone, statin), and remove nephrotoxins."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Composer immédiatement le 911 en cas d’hyperkaliémie critique (K+ >= 6,0 mmol/L, faiblesse musculaire, palpitations ou anomalies ECG), encéphalopathie ou péricardite urémique, anurie ou œdème pulmonaire aigu, ou déplétion volémique aiguë avec choc/hypotension sévère.",
+      "en": "Call 911 immediately for critical hyperkalemia (K+ >= 6.0 mmol/L, muscle weakness, palpitations, or ECG changes), uremic encephalopathy or pericarditis, anuria or acute pulmonary edema, or acute volume depletion with shock/severe hypotension."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe d’urgence aiguë ou d’instabilité, orienter vers Info-Santé 811 pour un triage infirmier hors des heures d’ouverture.",
+      "en": "When acute emergency signs and instability are absent, direct patients to Info-Santé 811 for after-hours nurse triage."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol grounded in KDIGO 2024 CKD Guideline (kdigo.org), EMPA-KIDNEY (PMID 36331190), DAPA-CKD (PMID 32970396), FIGARO-DKD (PMID 34449181), FLOW (PMID 38785209), NIH/NIDDK and CDC public-domain overviews, and OPQ Bill 67 guide. Zero RAMQ billing adjudication claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-24"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de l’article 17 de la Loi sur la pharmacie, du PL 67 (décrets 1340-2026 et 1341-2026, en vigueur le 2026-12-09) et des normes OPQ, le pharmacien peut ajuster la pharmacothérapie néphroprotectrice, appliquer les pauses temporaires SADMANS, prescrire les bilans K+/SCr/DFGe/RAC et cesser les néphrotoxines.",
+      "en": "Under Québec Pharmacy Act s. 17, Bill 67 (Decrees 1340-2026 & 1341-2026, effective 2026-12-09), and OPQ standards, pharmacists may adjust nephroprotective therapy, counsel SADMANS sick-day holds, order K+/SCr/eGFR/uACR labs, and deprescribe nephrotoxins."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-ckd-3mo",
+        "label": {
+          "fr": "MRC documentée (>= 3 mois) avec valeurs récentes de DFGe (mL/min/1,73 m²), RAC urinaire (mg/mmol), K+ et profil médicamenteux DSQ.",
+          "en": "Documented CKD (>= 3 months) with recent eGFR (mL/min/1.73 m²), uACR (mg/mmol), serum K+, and DSQ medication profile."
+        },
+        "citationRef": "kdigo-2024-ckd"
+      },
+      {
+        "id": "stable-hemodynamics-ckd",
+        "label": {
+          "fr": "Stabilité hémodynamique et volémique confirmée (absence d’IRA aiguë, K+ < 5,5 mmol/L, pas de maladie déshydratante active non résolue).",
+          "en": "Hemodynamic and volume stability confirmed (no acute kidney injury, K+ < 5.5 mmol/L, no unresolved dehydrating illness)."
+        },
+        "citationRef": "kdigo-2024-ckd"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "advanced-ckd-no-nephrology",
+        "label": {
+          "fr": "DFGe < 30 mL/min/1,73 m² sans co-gestion néphrologique active, déclin rapide > 5 mL/min/1,73 m²/an ou hausse SCr > 30 % post-SRAAi/iSGLT2.",
+          "en": "eGFR < 30 mL/min/1.73 m² without active nephrology co-management, rapid decline > 5 mL/min/1.73 m²/yr, or SCr rise > 30% post-RAASi/SGLT2i."
+        },
+        "citationRef": "kdigo-2024-ckd"
+      },
+      {
+        "id": "refractory-hyperk-or-gn",
+        "label": {
+          "fr": "Hyperkaliémie réfractaire K+ >= 5,5 mmol/L ou suspicion de glomérulonéphrite / hématurie avec cylindres exigeant un bilan néphrologique.",
+          "en": "Refractory hyperkalemia K+ >= 5.5 mmol/L or suspected glomerulonephritis / cast hematuria requiring specialist workup."
+        },
+        "citationRef": "kdigo-2024-ckd"
+      },
+      {
+        "id": "pregnancy-lactation-peds-excl",
+        "label": {
+          "fr": "Grossesse, allaitement ou âge < 18 ans — IECA/ARA/finérénone/iSGLT2 contre-indiqués en grossesse ; suivi spécialisé obligatoire.",
+          "en": "Pregnancy, lactation, or age < 18 years — ACEi/ARB/finerenone/SGLT2i contraindicated in pregnancy; specialist care mandatory."
+        },
+        "citationRef": "opq-pl67"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner stade KDIGO (DFGe + RAC mg/mmol), K+, PA, ajustement des 4 piliers, retrait des néphrotoxines (AINS/IPP), remise de la carte SADMANS et suivi SCr/K+ à 2–4 semaines.",
+        "en": "Document KDIGO stage (eGFR + uACR mg/mmol), K+, BP, 4-pillar adjustments, nephrotoxin removal (NSAIDs/PPIs), SADMANS counseling, and 2–4 week SCr/K+ follow-up."
+      },
+      {
+        "fr": "Transmettre obligatoirement un avis écrit au médecin traitant ou à la clinique de néphrologie pour chaque ajustement, pause SADMANS ou analyse prescrite.",
+        "en": "Send mandatory written notice to the treating physician or nephrology clinic for every adjustment, SADMANS hold, or ordered lab."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pointeur documentaire uniquement : la MRC isolée ne figure pas parmi les 11 champs nommés de la Règle 32 (vérifier concomitance HTA/diabète/dyslipidémie/IC et Règle 38 dans le Manuel des pharmaciens RAMQ). Pharmasoins n’adjudique jamais la payabilité RAMQ.",
+      "en": "Documentary pointer only: isolated CKD is outside the 11 named Rule 32 chronic fields (verify concurrent HTN/diabetes/dyslipidemia/HF and Rule 38 in the official RAMQ Pharmacists Manual). Pharmasoins never adjudicates RAMQ billing."
+    }
+  },
+  "citations": [
+    {
+      "id": "kdigo-2024-ckd",
+      "authority": "KDIGO",
+      "title": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+      "url": "https://kdigo.org/",
+      "publishedDate": "2024-04-01"
+    },
+    {
+      "id": "empa-kidney-2023",
+      "authority": "NEJM / EMPA-KIDNEY",
+      "title": "Empagliflozin in Patients with Chronic Kidney Disease (EMPA-KIDNEY Collaborative Group, N Engl J Med 2023; PMID 36331190)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36331190/",
+      "publishedDate": "2022-11-04"
+    },
+    {
+      "id": "dapa-ckd-2020",
+      "authority": "NEJM / DAPA-CKD",
+      "title": "Dapagliflozin in Patients with Chronic Kidney Disease (Heerspink et al., N Engl J Med 2020; PMID 32970396)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32970396/",
+      "publishedDate": "2020-09-24"
+    },
+    {
+      "id": "figaro-dkd-2021",
+      "authority": "NEJM / FIGARO-DKD",
+      "title": "Cardiovascular Events with Finerenone in Kidney Disease and Type 2 Diabetes (Pitt et al., N Engl J Med 2021; PMID 34449181)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34449181/",
+      "publishedDate": "2021-08-28"
+    },
+    {
+      "id": "flow-2024",
+      "authority": "NEJM / FLOW",
+      "title": "Effects of Semaglutide on Chronic Kidney Disease in Patients with Type 2 Diabetes (Perkovic et al., N Engl J Med 2024; PMID 38785209)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38785209/",
+      "publishedDate": "2024-05-24"
+    },
+    {
+      "id": "niddk-ckd",
+      "authority": "NIH / NIDDK",
+      "title": "Chronic Kidney Disease (CKD) Overview (US-Gov-Public-Domain)",
+      "url": "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd",
+      "publishedDate": "2026-12-24"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Les activités professionnelles des pharmaciens (Projet de loi 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "age_years",
+      "type": "number",
+      "unit": "years",
+      "label": { "fr": "Âge du patient (années)", "en": "Patient age (years)" }
+    },
+    {
+      "id": "hyperkalemia_ecg_or_weakness",
+      "type": "boolean",
+      "label": {
+        "fr": "Signes d’hyperkaliémie critique (faiblesse musculaire aiguë, palpitations, anomalies ECG) ?",
+        "en": "Critical hyperkalemia signs (acute muscle weakness, palpitations, or ECG abnormalities)?"
+      }
+    },
+    {
+      "id": "uremia_anuria_edema_or_shock",
+      "type": "boolean",
+      "label": {
+        "fr": "Encéphalopathie/péricardite urémique, anurie, œdème pulmonaire aigu ou déplétion volémique aiguë avec choc ?",
+        "en": "Uremic encephalopathy/pericarditis, anuria, acute pulmonary edema, or acute volume depletion/shock?"
+      }
+    },
+    {
+      "id": "pregnant_or_lactating",
+      "type": "boolean",
+      "label": { "fr": "Grossesse ou allaitement en cours ?", "en": "Currently pregnant or breastfeeding?" }
+    },
+    {
+      "id": "recent_ckd_labs_available",
+      "type": "boolean",
+      "label": {
+        "fr": "Bilans MRC récents disponibles (DFGe/CrS, RAC urinaire mg/mmol et kaliémie K+) ?",
+        "en": "Recent CKD labs available (eGFR/SCr, uACR mg/mmol, and serum K+)?"
+      }
+    },
+    {
+      "id": "egfr_tier",
+      "type": "single-select",
+      "label": { "fr": "Palier de DFGe récent (mL/min/1,73 m²)", "en": "Recent eGFR tier (mL/min/1.73 m²)" },
+      "options": [
+        { "value": "ge60", "label": { "fr": ">= 60 (G1–G2)", "en": ">= 60 (G1–G2)" } },
+        { "value": "45-59", "label": { "fr": "45–59 (G3a)", "en": "45–59 (G3a)" } },
+        { "value": "30-44", "label": { "fr": "30–44 (G3b)", "en": "30–44 (G3b)" } },
+        { "value": "15-29", "label": { "fr": "15–29 (G4)", "en": "15–29 (G4)" } },
+        { "value": "lt15", "label": { "fr": "< 15 (G5)", "en": "< 15 (G5)" } }
+      ]
+    },
+    {
+      "id": "uacr_tier",
+      "type": "single-select",
+      "label": { "fr": "Palier de RAC urinaire (mg/mmol)", "en": "Urine albumin-to-creatinine ratio (uACR, mg/mmol)" },
+      "options": [
+        { "value": "lt3", "label": { "fr": "< 3 mg/mmol (A1)", "en": "< 3 mg/mmol (A1)" } },
+        { "value": "3-30", "label": { "fr": "3–30 mg/mmol (A2)", "en": "3–30 mg/mmol (A2)" } },
+        { "value": "gt30", "label": { "fr": "> 30 mg/mmol (A3)", "en": "> 30 mg/mmol (A3)" } }
+      ]
+    },
+    {
+      "id": "potassium_mmol_l",
+      "type": "number",
+      "unit": "mmol/L",
+      "label": { "fr": "Kaliémie récente K+ (mmol/L)", "en": "Recent serum potassium K+ (mmol/L)" }
+    },
+    {
+      "id": "rapid_egfr_decline_or_scr_gt30",
+      "type": "boolean",
+      "label": {
+        "fr": "Déclin rapide du DFGe > 5 mL/min/1,73 m²/an ou hausse de créatinine > 30 % après amorce/ajustement d’IECA/ARA/iSGLT2 ?",
+        "en": "Rapid eGFR decline > 5 mL/min/1.73 m²/yr or SCr rise > 30% after RAASi/SGLT2i start or titration?"
+      }
+    },
+    {
+      "id": "suspected_gn_or_hematuria",
+      "type": "boolean",
+      "label": {
+        "fr": "Suspicion de glomérulonéphrite ou hématurie persistante/avec cylindres ?",
+        "en": "Suspected glomerulonephritis or persistent/cast hematuria?"
+      }
+    },
+    {
+      "id": "nephrology_comanagement_active",
+      "type": "boolean",
+      "label": {
+        "fr": "Co-gestion active en néphrologie en place ?",
+        "en": "Active nephrology co-management established?"
+      }
+    },
+    {
+      "id": "acute_dehydrating_illness",
+      "type": "boolean",
+      "label": {
+        "fr": "Maladie aiguë déshydratante en cours (vomissements, diarrhée, fièvre ou apport hydrique insuffisant — SADMANS) ?",
+        "en": "Active dehydrating illness (vomiting, diarrhea, fever, or poor oral intake — SADMANS trigger)?"
+      }
+    },
+    {
+      "id": "takes_sadmans_agents",
+      "type": "boolean",
+      "label": {
+        "fr": "Prend un médicament SADMANS (iSGLT2, IECA/ARA, diurétique, metformine, AINS ou sulfonylurée) ?",
+        "en": "Taking SADMANS agents (SGLT2i, ACEi/ARB, diuretic, metformin, NSAID, or sulfonylurea)?"
+      }
+    },
+    {
+      "id": "has_t2d",
+      "type": "boolean",
+      "label": { "fr": "Diabète de type 2 concomitant ?", "en": "Concurrent type 2 diabetes?" }
+    },
+    {
+      "id": "pillar_gap_or_nephrotoxin",
+      "type": "boolean",
+      "label": {
+        "fr": "Pilier néphroprotecteur manquant/sous-optimal (IECA/ARA, iSGLT2, finérénone, statine) ou prise d’AINS / IPP chronique inutile ?",
+        "en": "Missing/sub-target CKD pillar (ACEi/ARB, SGLT2i, finerenone, statin) or using NSAIDs / unnecessary chronic PPI?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "ckd-critical-hyperkalemia-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Hyperkaliémie critique K+ >= 6,0 mmol/L — risque arythmique vital, diriger immédiatement au 911 / urgence.",
+        "en": "Critical hyperkalemia K+ >= 6.0 mmol/L — life-threatening arrhythmia risk, immediate 911 / ED transfer."
+      },
+      "when": { "questionId": "potassium_mmol_l", "gte": 6 },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "code": "ckd-symptomatic-hyperkalemia-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Hyperkaliémie symptomatique (faiblesse musculaire, palpitations, ECG) — appeler immédiatement le 911.",
+        "en": "Symptomatic hyperkalemia (muscle weakness, palpitations, ECG changes) — call 911 immediately."
+      },
+      "when": { "questionId": "hyperkalemia_ecg_or_weakness", "equals": true },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "code": "ckd-uremia-anuria-shock-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Encéphalopathie/péricardite urémique, anurie, œdème pulmonaire aigu ou choc volémique — appeler immédiatement le 911.",
+        "en": "Uremic encephalopathy/pericarditis, anuria, acute pulmonary edema, or volume-depletion shock — call 911 immediately."
+      },
+      "when": { "questionId": "uremia_anuria_edema_or_shock", "equals": true },
+      "citationRef": "niddk-ckd"
+    },
+    {
+      "code": "ckd-refractory-hyperkalemia",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Hyperkaliémie K+ >= 5,5 mmol/L — suspendre/réduire IECA/ARA/finérénone et contacter le médecin le jour même.",
+        "en": "Hyperkalemia K+ >= 5.5 mmol/L — hold/reduce ACEi/ARB/finerenone and notify physician same day."
+      },
+      "when": { "questionId": "potassium_mmol_l", "gte": 5.5 },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "code": "ckd-rapid-decline-or-scr-gt30",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Déclin DFGe > 5/an ou hausse SCr > 30 % post-SRAAi/iSGLT2 — évaluer hypovolémie/sténose rénale et référer le jour même.",
+        "en": "eGFR decline > 5/yr or SCr rise > 30% post-RAASi/SGLT2i — evaluate hypovolemia/renal artery stenosis and refer same day."
+      },
+      "when": { "questionId": "rapid_egfr_decline_or_scr_gt30", "equals": true },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "code": "ckd-suspected-gn",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Suspicion de glomérulonéphrite ou hématurie persistante — référence néphrologique/médicale prioritaire.",
+        "en": "Suspected glomerulonephritis or persistent hematuria — priority medical/nephrology referral."
+      },
+      "when": { "questionId": "suspected_gn_or_hematuria", "equals": true },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "code": "ckd-stage5-lt15",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "DFGe < 15 mL/min/1,73 m² (stade G5) — prise en charge néphrologique spécialisée obligatoire.",
+        "en": "eGFR < 15 mL/min/1.73 m² (stage G5) — specialized nephrology management mandatory."
+      },
+      "when": { "questionId": "egfr_tier", "equals": "lt15" },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "code": "ckd-pregnancy-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Grossesse ou allaitement — cesser IECA/ARA/finérénone/iSGLT2 et coordonner obstétrique/néphrologie le jour même.",
+        "en": "Pregnancy or lactation — discontinue ACEi/ARB/finerenone/SGLT2i and coordinate obstetrics/nephrology same day."
+      },
+      "when": { "questionId": "pregnant_or_lactating", "equals": true },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "ckd-pediatric-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Âge < 18 ans — exclu du protocole autonome adulte.",
+        "en": "Age < 18 years — excluded from adult autonomous protocol."
+      },
+      "when": { "questionId": "age_years", "lte": 17 },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "ckd-sadmans-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "Maladie déshydratante active : appliquer les règles de pause temporaire SADMANS et réévaluer l’hydratation sous 24–48 h.",
+        "en": "Active dehydrating illness: apply SADMANS temporary sick-day hold and reassess hydration within 24–48 h."
+      },
+      "when": { "questionId": "acute_dehydrating_illness", "equals": true },
+      "citationRef": "kdigo-2024-ckd"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "kdigo-ckd-risk-staging",
+      "name": {
+        "fr": "Aide à la stadification du risque MRC (KDIGO DFGe + RAC)",
+        "en": "KDIGO CKD Risk Staging Helper (eGFR + uACR)"
+      },
+      "description": {
+        "fr": "Combine le stade DFGe (G1–G5) et l’albuminurie RAC (A1–A3) pour situer le risque de progression rénale et la fréquence des bilans.",
+        "en": "Combines eGFR tier (G1–G5) and uACR tier (A1–A3) to estimate CKD progression risk and lab monitoring frequency."
+      },
+      "citationRef": "kdigo-2024-ckd",
+      "items": [
+        {
+          "id": "ckd-egfr-g3a",
+          "questionId": "egfr_tier",
+          "label": { "fr": "DFGe 45–59 mL/min/1,73 m² (G3a) (+1)", "en": "eGFR 45–59 mL/min/1.73 m² (G3a) (+1)" },
+          "points": 1,
+          "when": { "questionId": "egfr_tier", "equals": "45-59" }
+        },
+        {
+          "id": "ckd-egfr-g3b",
+          "questionId": "egfr_tier",
+          "label": { "fr": "DFGe 30–44 mL/min/1,73 m² (G3b) (+2)", "en": "eGFR 30–44 mL/min/1.73 m² (G3b) (+2)" },
+          "points": 2,
+          "when": { "questionId": "egfr_tier", "equals": "30-44" }
+        },
+        {
+          "id": "ckd-egfr-g4",
+          "questionId": "egfr_tier",
+          "label": { "fr": "DFGe 15–29 mL/min/1,73 m² (G4) (+3)", "en": "eGFR 15–29 mL/min/1.73 m² (G4) (+3)" },
+          "points": 3,
+          "when": { "questionId": "egfr_tier", "equals": "15-29" }
+        },
+        {
+          "id": "ckd-egfr-g5",
+          "questionId": "egfr_tier",
+          "label": { "fr": "DFGe < 15 mL/min/1,73 m² (G5) (+4)", "en": "eGFR < 15 mL/min/1.73 m² (G5) (+4)" },
+          "points": 4,
+          "when": { "questionId": "egfr_tier", "equals": "lt15" }
+        },
+        {
+          "id": "ckd-uacr-a2",
+          "questionId": "uacr_tier",
+          "label": { "fr": "RAC 3–30 mg/mmol (A2) (+1)", "en": "uACR 3–30 mg/mmol (A2) (+1)" },
+          "points": 1,
+          "when": { "questionId": "uacr_tier", "equals": "3-30" }
+        },
+        {
+          "id": "ckd-uacr-a3",
+          "questionId": "uacr_tier",
+          "label": { "fr": "RAC > 30 mg/mmol (A3) (+2)", "en": "uACR > 30 mg/mmol (A3) (+2)" },
+          "points": 2,
+          "when": { "questionId": "uacr_tier", "equals": "gt30" }
+        }
+      ],
+      "bands": [
+        {
+          "id": "kdigo-low",
+          "minScore": 0,
+          "maxScore": 0,
+          "label": { "fr": "Risque KDIGO faible / de référence (0)", "en": "KDIGO low / reference risk (0)" },
+          "recommendation": {
+            "fr": "Suivi annuel DFGe/RAC si facteur de risque, contrôle PA et prévention néphrotoxique.",
+            "en": "Annual eGFR/uACR if risk factors present, BP control, and nephrotoxin avoidance."
+          }
+        },
+        {
+          "id": "kdigo-moderate",
+          "minScore": 1,
+          "maxScore": 1,
+          "label": { "fr": "Risque KDIGO modéré (1)", "en": "KDIGO moderate risk (1)" },
+          "recommendation": {
+            "fr": "Bilan annuel ; optimiser IECA/ARA si albuminurie/HTA, envisager iSGLT2 et statine (>= 50 ans).",
+            "en": "Annual labs; optimize ACEi/ARB if albuminuria/HTN, consider SGLT2i and statin (>= 50 y)."
+          }
+        },
+        {
+          "id": "kdigo-high",
+          "minScore": 2,
+          "maxScore": 2,
+          "label": { "fr": "Risque KDIGO élevé (2)", "en": "KDIGO high risk (2)" },
+          "recommendation": {
+            "fr": "Bilans aux 6 mois ; intensifier les piliers néphroprotecteurs (IECA/ARA, iSGLT2, finérénone si DT2, statine) et réviser les posologies rénales.",
+            "en": "Labs q6mo; intensify nephroprotective pillars (ACEi/ARB, SGLT2i, finerenone if T2D, statin) and audit renal dosing."
+          }
+        },
+        {
+          "id": "kdigo-very-high",
+          "minScore": 3,
+          "maxScore": 6,
+          "label": { "fr": "Risque KDIGO très élevé (3–6)", "en": "KDIGO very high risk (3–6)" },
+          "recommendation": {
+            "fr": "Bilans aux 3–4 mois (ajouter bicarbonate, Ca/PO4/PTH, Hb/ferritine) et co-gestion néphrologique dès DFGe < 30 ou RAC > 30–70 mg/mmol.",
+            "en": "Labs q3–4mo (add bicarbonate, Ca/PO4/PTH, Hb/ferritin) and nephrology co-management for eGFR < 30 or uACR > 30–70 mg/mmol."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sadmans-sick-day-check",
+      "name": {
+        "fr": "Vérification SADMANS (règles des jours de maladie)",
+        "en": "SADMANS Sick-Day Trigger Check"
+      },
+      "description": {
+        "fr": "Repère l’indication d’une pause temporaire des médicaments à risque d’IRA ou d’acidocétose lors d’une maladie déshydratante.",
+        "en": "Identifies when temporary sick-day pauses are required during dehydrating illness to prevent AKI or euglycemic DKA."
+      },
+      "citationRef": "kdigo-2024-ckd",
+      "items": [
+        {
+          "id": "sadmans-illness",
+          "questionId": "acute_dehydrating_illness",
+          "label": { "fr": "Vomissements, diarrhée, fièvre ou déshydratation aiguë (+2)", "en": "Acute vomiting, diarrhea, fever, or dehydration (+2)" },
+          "points": 2,
+          "when": { "questionId": "acute_dehydrating_illness", "equals": true }
+        },
+        {
+          "id": "sadmans-meds",
+          "questionId": "takes_sadmans_agents",
+          "label": { "fr": "Prise d’agent SADMANS (iSGLT2, IECA/ARA, diurétique, metformine, AINS, SU) (+1)", "en": "Taking SADMANS drug (SGLT2i, ACEi/ARB, diuretic, metformin, NSAID, SU) (+1)" },
+          "points": 1,
+          "when": { "questionId": "takes_sadmans_agents", "equals": true }
+        }
+      ],
+      "bands": [
+        {
+          "id": "sadmans-inactive",
+          "minScore": 0,
+          "maxScore": 1,
+          "label": { "fr": "Aucune pause aiguë requise (0–1)", "en": "No active sick-day hold (0–1)" },
+          "recommendation": {
+            "fr": "Remettre et réviser la carte SADMANS à titre préventif.",
+            "en": "Provide and review written SADMANS sick-day guidance preventively."
+          }
+        },
+        {
+          "id": "sadmans-hydrate",
+          "minScore": 2,
+          "maxScore": 2,
+          "label": { "fr": "Maladie aiguë sans médicament SADMANS (2)", "en": "Acute illness without SADMANS meds (2)" },
+          "recommendation": {
+            "fr": "Favoriser la réhydratation orale et éviter tout AINS MVL ; consulter si détérioration.",
+            "en": "Encourage oral hydration and avoid OTC NSAIDs; seek medical care if worsening."
+          }
+        },
+        {
+          "id": "sadmans-hold-triggered",
+          "minScore": 3,
+          "maxScore": 3,
+          "label": { "fr": "PAUSE SADMANS DÉCLENCHÉE (3)", "en": "SADMANS SICK-DAY HOLD TRIGGERED (3)" },
+          "recommendation": {
+            "fr": "Suspendre temporairement iSGLT2, IECA/ARA, diurétiques (individualiser si IC), metformine, AINS et sulfonylurée ; reprendre après 24–48 h d’alimentation/hydratation normale et consulter si > 48 h.",
+            "en": "Temporarily hold SGLT2i, ACEi/ARB, diuretics (individualize in HF), metformin, NSAIDs, and sulfonylurea; resume after 24–48 h normal oral intake and seek medical care if > 48 h."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "ckd-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": { "fr": "Urgence 911 — K+ >= 6,0 mmol/L, urémie aiguë, anurie/OAP ou choc", "en": "Immediate 911 — K+ >= 6.0 mmol/L, acute uremia, anuria/pulmonary edema, or shock" },
+      "rationale": {
+        "fr": "Risque vital immédiat d’arythmie hyperkaliémique, surcharge pulmonaire aiguë, encéphalopathie/péricardite urémique ou choc hypovolémique.",
+        "en": "Immediate life-threatening risk of hyperkalemic arrhythmia, acute pulmonary overload, uremic encephalopathy/pericarditis, or hypovolemic shock."
+      },
+      "when": { "any": [{ "redFlagSeverity": "urgent-911" }] },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "ckd-refer-same-day",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Référence médicale / néphrologique le jour même", "en": "Same-day physician / nephrology referral" },
+      "rationale": {
+        "fr": "K+ >= 5,5 mmol/L, hausse SCr > 30 %, déclin rapide > 5/an, DFGe < 15, glomérulonéphrite suspectée, grossesse ou âge < 18 ans.",
+        "en": "K+ >= 5.5 mmol/L, SCr rise > 30%, rapid decline > 5/yr, eGFR < 15, suspected glomerulonephritis, pregnancy, or age < 18."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-same-day" }] },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "ckd-refer-stage4-nephrology",
+      "priority": 25,
+      "outcome": "refer-specialist",
+      "label": { "fr": "Référence en néphrologie — DFGe < 30 mL/min/1,73 m² sans co-gestion", "en": "Nephrology referral — eGFR < 30 mL/min/1.73 m² without co-management" },
+      "rationale": {
+        "fr": "KDIGO 2024 recommande l’orientation en néphrologie dès stade G4 (DFGe < 30 mL/min/1,73 m²) pour planification MRC-TMO, anémie, acidose et protection rénale.",
+        "en": "KDIGO 2024 recommends nephrology referral from stage G4 (eGFR < 30 mL/min/1.73 m²) for CKD-MBD, anemia, acidosis, and kidney-protection planning."
+      },
+      "when": {
+        "all": [
+          { "questionId": "egfr_tier", "equals": "15-29" },
+          { "questionId": "nephrology_comanagement_active", "equals": false }
+        ]
+      },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "ckd-test-then-treat-labs",
+      "priority": 30,
+      "outcome": "test-then-treat",
+      "label": { "fr": "Prescrire DFGe/CrS, RAC urinaire et K+ avant d’ajuster la pharmacothérapie", "en": "Order eGFR/SCr, uACR, and K+ before adjusting pharmacotherapy" },
+      "rationale": {
+        "fr": "Le choix et la sécurité d’un IECA/ARA, iSGLT2 ou finérénone exigent des valeurs récentes de DFGe, RAC (mg/mmol) et kaliémie.",
+        "en": "Selecting and safely titrating ACEi/ARB, SGLT2i, or finerenone requires current eGFR, uACR (mg/mmol), and serum K+."
+      },
+      "when": { "all": [{ "questionId": "recent_ckd_labs_available", "equals": false }] },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "ckd-sadmans-pause",
+      "priority": 35,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Appliquer la pause temporaire SADMANS et réévaluer sous 24–48 h", "en": "Implement temporary SADMANS sick-day pause and reassess in 24–48 h" },
+      "rationale": {
+        "fr": "Suspendre temporairement les agents SADMANS durant une maladie déshydratante aiguë prévient l’IRA pré-rénale, l’acidose lactique et l’acidocétose euglycémique.",
+        "en": "Temporarily pausing SADMANS drugs during acute dehydrating illness prevents prerenal AKI, lactic acidosis, and euglycemic DKA."
+      },
+      "when": { "all": [{ "calculatorId": "sadmans-sick-day-check", "gte": 3 }] },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "ckd-adjust-pillars-nephrotoxins",
+      "priority": 50,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Optimiser les 4 piliers néphroprotecteurs et retirer les néphrotoxines (AINS/IPP)", "en": "Optimize 4 nephroprotective pillars and deprescribe nephrotoxins (NSAIDs/PPIs)" },
+      "rationale": {
+        "fr": "Titrer IECA/ARA (si RAC >= 3 ou HTA), ajouter iSGLT2 dès DFGe >= 20, évaluer finérénone si DT2 + RAC >= 3 + DFGe >= 25 + K+ <= 4,8, statine/ézétimibe et cesser AINS/IPP inutiles.",
+        "en": "Titrate ACEi/ARB (if uACR >= 3 or HTN), add SGLT2i down to eGFR >= 20, evaluate finerenone if T2D + uACR >= 3 + eGFR >= 25 + K+ <= 4.8, statin/ezetimibe, and stop NSAIDs/unnecessary PPIs."
+      },
+      "when": {
+        "all": [
+          { "questionId": "recent_ckd_labs_available", "equals": true },
+          { "questionId": "pillar_gap_or_nephrotoxin", "equals": true }
+        ]
+      },
+      "citationRef": "empa-kidney-2023"
+    },
+    {
+      "id": "ckd-fallback-observe",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": { "fr": "Maintenir la surveillance KDIGO, l’audit rénal et l’éducation SADMANS", "en": "Continue KDIGO monitoring, renal dose audit, and SADMANS education" },
+      "rationale": {
+        "fr": "MRC stable sous piliers optimisés : planifier les bilans selon le stade KDIGO, vérifier la PA et réviser chaque renouvellement pour éviter les néphrotoxines.",
+        "en": "Stable CKD on optimized pillars: schedule labs per KDIGO risk tier, verify BP control, and screen every refill against nephrotoxins."
+      },
+      "when": { "fallback": true },
+      "citationRef": "kdigo-2024-ckd"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "ckd-raasi",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Ramipril (or Irbesartan / Candesartan)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Titrer jusqu’à la dose maximale tolérée d’un IECA ou d’un ARA (ex. ramipril 10 mg DIE ou irbésartan 300 mg DIE) si RAC >= 3 mg/mmol ou HTA.",
+        "en": "Titrate to maximal tolerated ACEi or ARB dose (e.g., ramipril 10 mg daily or irbesartan 300 mg daily) if uACR >= 3 mg/mmol or HTN."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "Ne jamais combiner IECA + ARA. Recontrôler SCr/K+ à 2–4 sem : une hausse SCr <= 30 % est attendue et tolérée sans arrêt.",
+        "en": "Never combine ACEi + ARB. Recheck SCr/K+ at 2–4 wk: SCr rise <= 30% is expected and acceptable without stopping."
+      },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "ckd-sglt2i",
+      "line": "first-line",
+      "population": "renal-adjusted",
+      "medicationInn": "Empagliflozin (or Dapagliflozin)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Empagliflozine 10 mg PO DIE ou dapagliflozine 10 mg PO DIE dès DFGe >= 20 mL/min/1,73 m² (avec ou sans diabète) ; poursuivre jusqu’à dialyse.",
+        "en": "Empagliflozin 10 mg PO daily or dapagliflozin 10 mg PO daily down to eGFR >= 20 mL/min/1.73 m² (with or without diabetes); continue until dialysis."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "Baisse initiale bénigne du DFGe attendue ; suspendre en maladie aiguë (SADMANS) et >= 3 j préopératoire (risque acidocétose euglycémique).",
+        "en": "Benign initial eGFR dip expected; hold during acute illness (SADMANS) and >= 3 d pre-op (euglycemic DKA risk)."
+      },
+      "citationRef": "empa-kidney-2023"
+    },
+    {
+      "id": "ckd-finerenone",
+      "line": "second-line",
+      "population": "renal-adjusted",
+      "medicationInn": "Finerenone",
+      "route": "PO",
+      "regimen": {
+        "fr": "10 mg PO DIE (si DFGe 25–59) ou 20 mg PO DIE (si DFGe >= 60) chez DT2 avec RAC >= 3 mg/mmol, DFGe >= 25 et K+ <= 4,8 mmol/L ; cible 20 mg si K+ <= 4,8 à 4 sem.",
+        "en": "10 mg PO daily (if eGFR 25–59) or 20 mg PO daily (if eGFR >= 60) in T2D with uACR >= 3 mg/mmol, eGFR >= 25, and K+ <= 4.8 mmol/L; up-titrate to 20 mg if K+ <= 4.8 at 4 wk."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "Suspendre si K+ > 5,5 mmol/L ; éviter inhibiteurs puissants CYP3A4 et ne jamais associer à spironolactone/éplérénone. Envisager sémaglutide (FLOW) en DT2+MRC.",
+        "en": "Hold if K+ > 5.5 mmol/L; avoid strong CYP3A4 inhibitors and never combine with spironolactone/eplerenone. Consider semaglutide (FLOW) in T2D+CKD."
+      },
+      "citationRef": "figaro-dkd-2021"
+    },
+    {
+      "id": "ckd-statin-ezetimibe",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Atorvastatin (or Rosuvastatin) +/- Ezetimibe",
+      "route": "PO",
+      "regimen": {
+        "fr": "Atorvastatine 20–40 mg DIE ou rosuvastatine 10 mg DIE (+/- ézétimibe 10 mg DIE) chez tout adulte >= 50 ans avec MRC (protection CV).",
+        "en": "Atorvastatin 20–40 mg daily or rosuvastatin 10 mg daily (+/- ezetimibe 10 mg daily) for CKD adults >= 50 y (CV protection)."
+      },
+      "duration": { "fr": "Traitement chronique", "en": "Chronic maintenance" },
+      "cautions": {
+        "fr": "Plafonner la rosuvastatine à 10 mg DIE si DFGe < 30 mL/min/1,73 m² ; aucun ajustement rénal requis pour l’atorvastatine.",
+        "en": "Cap rosuvastatin at 10 mg daily if eGFR < 30 mL/min/1.73 m²; no renal dose cap required for atorvastatin."
+      },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "ckd-deprescribe-nephrotoxins",
+      "line": "supportive",
+      "population": "renal-adjusted",
+      "medicationInn": "Deprescribe NSAIDs & unnecessary chronic PPIs",
+      "route": "PO",
+      "regimen": {
+        "fr": "Retirer les AINS systémiques (MVL/ordonnance), déprescrire les IPP sans indication active (risque néphrite interstitielle) et ajuster les doses rénales (metformine, gabapentinoïdes, AOD).",
+        "en": "Stop systemic NSAIDs (OTC/Rx), deprescribe unnecessary chronic PPIs (interstitial nephritis risk), and align renal doses (metformin, gabapentinoids, DOACs)."
+      },
+      "duration": { "fr": "Revue continue", "en": "Ongoing stewardship" },
+      "cautions": {
+        "fr": "Privilégier l’acétaminophène ou les topiques pour la douleur légère ; éviter les suppléments potassiques et herbes néphrotoxiques.",
+        "en": "Prefer acetaminophen or topicals for mild pain; avoid potassium salt substitutes and nephrotoxic herbals."
+      },
+      "citationRef": "niddk-ckd"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "ckd-sadmans-counseling",
+      "label": {
+        "fr": "Remettre le plan écrit SADMANS : suspendre temporairement iSGLT2, IECA/ARA, diurétiques, metformine, AINS et sulfonylurée lors de vomissements/diarrhée/déshydratation.",
+        "en": "Provide written SADMANS plan: temporarily hold SGLT2i, ACEi/ARB, diuretics, metformin, NSAIDs, and sulfonylureas during vomiting/diarrhea/dehydration."
+      },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "ckd-diet-sodium-bp",
+      "label": {
+        "fr": "Limiter le sodium (< 2 g/j), encourager l’arrêt tabagique, viser une PA individualisée et éviter les AINS MVL et substituts de sel riches en potassium.",
+        "en": "Limit dietary sodium (< 2 g/d), support smoking cessation, maintain individualized BP targets, and avoid OTC NSAIDs and K+-based salt substitutes."
+      },
+      "citationRef": "niddk-ckd"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "ckd-followup-2-4wk",
+      "timeframe": { "fr": "2 à 4 semaines après amorce ou titration d’IECA/ARA, finérénone ou iSGLT2", "en": "2 to 4 weeks after RAASi, finerenone, or SGLT2i start/titration" },
+      "criteria": {
+        "fr": "Créatinine sérique/DFGe, kaliémie K+ et PA ; vérifier que la hausse SCr demeure <= 30 % (attendue et tolérée sans arrêt !).",
+        "en": "Serum creatinine/eGFR, serum K+, and BP; confirm SCr rise remains <= 30% (expected and acceptable without stopping!)."
+      },
+      "actionIfNotImproved": {
+        "fr": "Suspendre/réduire et aviser le médecin si hausse SCr > 30 % ou K+ >= 5,5 mmol/L (911 immédiatement si K+ >= 6,0 mmol/L ou faiblesse/ECG).",
+        "en": "Hold/reduce and notify physician if SCr rise > 30% or K+ >= 5.5 mmol/L (call 911 immediately if K+ >= 6.0 mmol/L or weakness/ECG signs)."
+      },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "ckd-followup-3-6mo",
+      "timeframe": { "fr": "Aux 3 à 6 mois (ou annuel si risque faible KDIGO)", "en": "Every 3 to 6 months (or annually if KDIGO low risk)" },
+      "criteria": {
+        "fr": "DFGe, RAC urinaire (mg/mmol), K+, PA, revue des posologies rénales et dépistage MRC-TMO/anémie/acidose dès G3b–G5 (bicarbonate, Hb, Ca/PO4/PTH).",
+        "en": "eGFR, uACR (mg/mmol), K+, BP, renal dosing audit, and CKD-MBD/anemia/acidosis screen from G3b–G5 (bicarbonate, Hb, Ca/PO4/PTH)."
+      },
+      "actionIfNotImproved": {
+        "fr": "Référer en néphrologie si DFGe < 30 mL/min/1,73 m², déclin > 5/an ou RAC > 30–70 mg/mmol malgré les piliers.",
+        "en": "Refer to nephrology if eGFR < 30 mL/min/1.73 m², decline > 5/yr, or uACR > 30–70 mg/mmol despite pillars."
+      },
+      "citationRef": "dapa-ckd-2020"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "check-ckd-emergencies",
+      "label": { "fr": "Écarter K+ >= 6,0 mmol/L, urémie, anurie/OAP, choc (911), K+ >= 5,5, hausse SCr > 30 % et DFGe < 30 sans néphrologie.", "en": "Rule out K+ >= 6.0 mmol/L, uremia, anuria/edema, shock (911), K+ >= 5.5, SCr rise > 30%, and eGFR < 30 without nephrology." },
+      "citationRef": "kdigo-2024-ckd"
+    },
+    {
+      "id": "check-ckd-pillars-sadmans",
+      "label": { "fr": "Valider les 4 piliers (IECA/ARA, iSGLT2 >= 20, finérénone, statine), retirer AINS/IPP inutiles et remettre la carte SADMANS.", "en": "Verify 4 pillars (ACEi/ARB, SGLT2i >= 20, finerenone, statin), stop NSAIDs/unnecessary PPIs, and provide SADMANS card." },
+      "citationRef": "empa-kidney-2023"
+    },
+    {
+      "id": "check-ckd-labs-notify",
+      "label": { "fr": "Prescrire SCr/DFGe et K+ à 2–4 semaines (tolérer hausse SCr <= 30 %) et transmettre l’avis au médecin/néphrologue.", "en": "Order 2–4 wk SCr/eGFR and K+ (tolerate <= 30% SCr rise) and send written notice to physician/nephrologist." },
+      "citationRef": "opq-pl67"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "record-ckd-chart",
+      "label": { "fr": "Consigner stade KDIGO (DFGe/RAC), K+, PA, ajustements néphroprotecteurs, SADMANS et suivi au dossier local chiffré.", "en": "Record KDIGO stage (eGFR/uACR), K+, BP, nephroprotective adjustments, SADMANS plan, and follow-up in local encrypted chart." }
+    },
+    {
+      "id": "send-ckd-physician-notice",
+      "label": { "fr": "Transmettre l’avis d’ajustement MRC / bilan SCr-K+ (2–4 sem) au médecin traitant ou à la clinique de néphrologie.", "en": "Transmit CKD adjustment notice / 2–4 wk SCr-K+ lab order to treating physician or nephrology clinic." }
+    }
+  ]
+}

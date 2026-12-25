@@ -2782,7 +2782,8 @@
       },
       "sourceQuote": "(A) REDUCED EFFICACY IN NONVALVULAR ATRIAL FIBRILLATION PATIENTS WITH CRCL > 95 ML/MIN: SAVAYSA should not be used in patients with CrCL > 95 mL/min.",
       "relatedProtocolIds": [
-        "chronic-anticoagulotherapie"
+        "chronic-anticoagulotherapie",
+        "chronic-fibrillation-auriculaire"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-anticoagulotherapie-initiale",
@@ -2860,7 +2861,8 @@
       },
       "sourceQuote": "(B) SPINAL/EPIDURAL HEMATOMA Epidural or spinal hematomas may occur in patients treated with dabigatran etexilate capsules who are receiving neuraxial anesthesia or undergoing spinal puncture.",
       "relatedProtocolIds": [
-        "chronic-anticoagulotherapie"
+        "chronic-anticoagulotherapie",
+        "chronic-fibrillation-auriculaire"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-anticoagulotherapie-initiale",
@@ -4105,7 +4107,9 @@
         "en": "Discontinue if pregnancy occurs given prolonged skeletal retention and limited human safety data; minimal breast-milk transfer expected."
       },
       "sourceQuote": "Hypersensitivity reactions including urticaria and angioedema have been reported [see Adverse Reactions (6.2) ] .",
-      "relatedProtocolIds": [],
+      "relatedProtocolIds": [
+        "chronic-osteoporose"
+      ],
       "relatedBillingActIds": [
         "opinion-pharmaceutique",
         "deprescription-initiale",
@@ -4180,7 +4184,9 @@
         "en": "Contraindicated in pregnancy (ensure contraception for >= 5 months after final dose) and breastfeeding is generally discouraged."
       },
       "sourceQuote": "5 WARNINGS AND PRECAUTIONS Hypocalcemia: Pre-existing hypocalcemia must be corrected before initiating Stoboclo.",
-      "relatedProtocolIds": [],
+      "relatedProtocolIds": [
+        "chronic-osteoporose"
+      ],
       "relatedBillingActIds": [
         "administration-traitement-hors-stylo",
         "laboratoire-prescription-analyse",
