@@ -634,7 +634,7 @@ try {
     assert.equal(await page.locator('#private-dateOfBirth').inputValue(), '');
     await page.locator('#private-sex button[data-value="female"]').click();
     await page.locator('#stage-next').click();
-    assert.equal(await page.locator('#private-ramq-error').innerText(), 'Deux dates sont possibles avec ce numéro. Laquelle est la bonne?');
+    assert.equal(await page.locator('#private-ramq-error').innerText(), 'Deux dates sont possibles avec ce numéro. Laquelle est la bonne ?');
     await context.close();
   }
 

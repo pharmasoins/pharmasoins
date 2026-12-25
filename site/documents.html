@@ -23,7 +23,7 @@
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions pour les agents">
   <link rel="stylesheet" href="/styles.css?v=20261225-audit1">
   <script src="/theme.js?v=20261225-audit1"></script>
-  <script type="module" src="/site-lang.js?v=20261225-audit1"></script>
+  <script type="module" src="/site-lang.js?v=20261225-ux12"></script>
 </head>
 <body class="home comment">
   <a class="skip" href="#main">Aller au contenu</a>
@@ -36,10 +36,10 @@
     <section class="comment-intro" aria-labelledby="title">
       <p class="eyebrow">Documents</p>
       <h1 id="title">Préparer sa consultation. Comprendre ses références.</h1>
-      <p class="home-lede">Pharmasoins aide les patients à préparer une demande de consultation depuis leur navigateur et donne aux pharmacies du Québec un tableau de bord chiffré local ainsi que des références vérifiables. Gratuit, open source et sans compte patient.</p>
+      <p class="home-lede">Pharmasoins aide les patients à préparer une demande de consultation depuis leur navigateur et donne aux pharmacies du Québec un tableau de bord local chiffré ainsi que des références vérifiables. Gratuit, open source et sans compte patient.</p>
       <nav class="doc-cards" aria-label="Choisir un parcours">
-        <a class="doc-card" href="/formulaire?lang=fr"><span class="eyebrow">Pour les patients</span><strong>Remplir le formulaire</strong><span>Sans compte. Vos réponses restent dans votre navigateur jusqu’au scan du code QR au comptoir.</span></a>
-        <a class="doc-card" href="/tableau"><span class="eyebrow">Pour les pharmaciens</span><strong>Ouvrir le tableau de bord</strong><span>Sans compte ni témoin. Ouvrez votre dossier local partagé, recevez les demandes et gérez vos suivis en local.</span></a>
+        <a class="doc-card" href="/formulaire?lang=fr"><span class="eyebrow">Pour les patients</span><strong>Remplir le formulaire</strong><span>Sans compte. Vos réponses restent dans votre navigateur jusqu’au balayage du code QR au comptoir.</span></a>
+        <a class="doc-card" href="/tableau"><span class="eyebrow">Pour les pharmaciens</span><strong>Ouvrir le tableau de bord</strong><span>Sans compte ni témoin. Ouvrez votre dossier local partagé, recevez les demandes et gérez vos suivis sur place.</span></a>
         <a class="doc-card" href="#sources"><span class="eyebrow">Références et sources</span><strong>Voir les sources</strong><span>Sources consultées, couverture et limites cliniques.</span></a>
       </nav>
     </section>
@@ -56,7 +56,7 @@
     <section id="questions" class="audience" aria-labelledby="questions-title">
       <div class="audience-heading"><p class="eyebrow">Objectifs</p><h2 id="questions-title">Ce que la plateforme organise</h2></div>
       <div class="audience-body"><ol>
-        <li><strong>Préparer sans obstacle ni perte de confidentialité</strong> : formulaires chiffrés sur l’appareil du patient (code QR et lien courriel sans données cliniques) plutôt qu’une base centrale.</li>
+        <li><strong>Préparer sans obstacle ni perte de confidentialité</strong> : formulaires chiffrés sur l’appareil du patient (code QR et lien par courriel sans données cliniques) plutôt qu’une base centrale.</li>
         <li><strong>Donner le contrôle complet à la pharmacie</strong> : chaque pharmacie héberge son historique chiffré sur son navigateur, un dossier partagé ou son serveur local, avec sauvegardes automatiques et restauration rapide.</li>
         <li><strong>Situer le cadre québécois</strong> : repères tirés des lois 31, 41 et 67 ainsi que du Protocole d’immunisation du Québec (PIQ), sans confondre un texte historique avec les règles applicables aujourd’hui.</li>
         <li><strong>Distinguer jugement clinique et facturation</strong> : autorisation d’exercer, date du service, admissibilité et règles de la RAMQ restent des décisions séparées du pharmacien.</li>
@@ -72,7 +72,7 @@
         <li><strong>Mention claire en lecture seule.</strong> Les contenus publics générés automatiquement affichent le libellé « <span lang="en">automatically curated; not human verified</span> » (indexé automatiquement ; non vérifié par un pharmacien). Lorsqu’une vérification humaine existe, elle est distincte et rattachée à la version exacte.</li>
         <li><strong>Évaluation clinique au comptoir.</strong> Avant toute décision pour un patient, le pharmacien vérifie l’applicabilité clinique sur les sources officielles. Pharmasoins ne détecte pas les actes facturables et ne transmet aucune réclamation à la RAMQ.</li>
       </ol>
-      <p>Tout échange clinique direct avec un patient hors du présentoir demeure sous la responsabilité et les systèmes autorisés de la pharmacie.</p></div>
+      <p>Tout échange clinique direct avec un patient, en dehors du présentoir, demeure sous la responsabilité et les systèmes autorisés de la pharmacie.</p></div>
     </section>
 
     <section id="sources" class="audience" aria-labelledby="sources-title">
@@ -119,7 +119,7 @@
           <li><a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer">Fiche d’adoption de la Loi 25 en pharmacie</a></li>
           <li><a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer">Liste de vérification EFVP pour les fournisseurs</a></li>
           <li><a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer">Guide de réponse aux incidents de confidentialité</a></li>
-          <li><a href="/contrat-art77">Guide RPRP — Modèle sans intermédiaire (connexion directe et auto-hébergement — aucun mandat art. 77 signé avec pharmasoins.ca)</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/contrat-art77-modele.md" target="_blank" rel="noopener noreferrer">Modèle Markdown</a></li>
+          <li><a href="/contrat-art77">Guide RPRP — Modèle sans intermédiaire (connexion directe et auto-hébergement — aucun mandat de l’art. 77 signé avec pharmasoins.ca)</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/contrat-art77-modele.md" target="_blank" rel="noopener noreferrer">Modèle Markdown</a></li>
           <li><a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/efvp-art106-art78-modele.md" target="_blank" rel="noopener noreferrer">Modèle d’EFVP et d’évaluation hors Québec (art. 106 et 78 LRSSS / art. 17 Loi 25)</a></li>
           <li><a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/registre-pst-art107-modele.md" target="_blank" rel="noopener noreferrer">Modèle de registre de gouvernance PST et art. 265 (art. 107 LRSSS)</a></li>
         </ul>
@@ -154,7 +154,7 @@
       </div>
     </section>
 
-    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/faq">FAQ</a><a href="#confidentialite">Confidentialité et droits</a><a href="/conditions">Conditions</a><a href="/professionnel">Espace pharmacien</a><a href="/don">Don</a><a href="/commentaires?from=documents">Commentaires</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
+    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/faq">FAQ</a><a href="#confidentialite">Confidentialité et droits</a><a href="/conditions">Conditions</a><a href="/professionnel">Espace pharmacien</a><a href="/don">Don</a><a href="/commentaires?from=documents">Commentaires</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption en pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste des fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
   </main>
 </body>
 </html>

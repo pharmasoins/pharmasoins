@@ -34,7 +34,7 @@ const VERIFY_PREFIX = 'aipharmagent.intake.verify.';
 // wording arrives inside the encrypted definition.
 const STATIC = {
   fr: {
-    keyMismatch: 'La clé publiée ne correspond pas à son empreinte réelle. N’envoyez rien et appelez la pharmacie à son numéro habituel.', keyCodeLabel: 'Empreinte affichée par cette page', keyCompareSummary: 'Afficher l’empreinte pour la comparer', keyVerifyNote: 'Votre demande est chiffrée avec la clé que cette plateforme publie pour la pharmacie. La plateforme centrale pourrait techniquement la remplacer : si vous préférez appeler la pharmacie, ne poursuivez pas.', keyLoading: 'Chargement de la clé…', keyRequired: 'La clé de la pharmacie n’est pas chargée. Réessayez.', keyChangedVerified: 'La clé de cette pharmacie a changé depuis votre dernier passage. Si vous n’êtes pas à l’origine de ce changement, appelez la pharmacie avant d’envoyer des renseignements.',    formExpiry: 'Formulaire valide jusqu’à', languageLocked: 'La langue ne peut pas être changée pendant que ce formulaire est ouvert.',
+    keyMismatch: 'La clé publiée ne correspond pas à son empreinte réelle. N’envoyez rien et appelez la pharmacie à son numéro habituel.', keyCodeLabel: 'Empreinte affichée par cette page', keyCompareSummary: 'Afficher l’empreinte pour la comparer', keyVerifyNote: 'Votre demande est chiffrée avec la clé que cette plateforme publie pour la pharmacie. La plateforme centrale pourrait techniquement la remplacer : si vous préférez appeler la pharmacie, ne poursuivez pas.', keyLoading: 'Chargement de la clé…', keyRequired: 'La clé de la pharmacie n’est pas chargée. Réessayez.', keyChangedVerified: 'La clé de cette pharmacie a changé depuis votre dernière visite. Si vous n’êtes pas à l’origine de ce changement, appelez la pharmacie avant d’envoyer des renseignements.',    formExpiry: 'Formulaire valide jusqu’à', languageLocked: 'La langue ne peut pas être changée pendant que ce formulaire est ouvert.',
     language: 'Langue', title: 'Formulaire',
     intro: 'Aucun compte n’est requis. Pour un service de pharmacie, appelez votre pharmacie à son numéro habituel.',    nonUrgentNotice: 'Urgence : 911. Situation non urgente : Info-Santé 811, option 1.',
     phoneLabel: 'Nom, ville ou numéro de téléphone (facultatif)', lookup: 'Chercher une pharmacie', lookingUp: 'Chargement…',
@@ -490,7 +490,7 @@ const UX = {
     homeLabel: 'Accueil Pharmasoins',
     pendingHoldNote: 'Ne fermez pas cette page avant d’avoir vérifié. Aucun nouveau formulaire ne sera créé automatiquement.',
     pharmacistLink: 'Vous êtes pharmacien ? Inscrire votre pharmacie',
-    ramqAmbiguous: 'Deux dates sont possibles avec ce numéro. Laquelle est la bonne?',
+    ramqAmbiguous: 'Deux dates sont possibles avec ce numéro. Laquelle est la bonne ?',
     ramqDerived: 'Date et sexe dérivés de la RAMQ. Vérifiez.', noRamqLabel: 'Je n’ai pas de carte RAMQ', phoneRequired: 'Indiquez votre numéro de téléphone.', ramqInvalid: 'Vérifiez votre numéro RAMQ.', dobRequired: 'Indiquez votre date de naissance.', addressRequired: 'Indiquez votre adresse.', postalRequired: 'Indiquez un code postal valide (A1A 1A1).', verify: 'Vérifiez.', editRamq: 'Modifier',
   },
   en: {
@@ -2303,7 +2303,7 @@ const CATEGORY_COPY = {
     'zh-Hant': { title: '緊急口服避孕', desc: '快速評估與配藥' },
   },
   'nouveau-dossier': {
-    fr: { title: 'Nouveau dossier', desc: 'Ouverture de dossier et transfert pharmacie' },
+    fr: { title: 'Nouveau dossier', desc: 'Ouverture de dossier et transfert à la pharmacie' },
     en: { title: 'New patient file', desc: 'Open a pharmacy file and medication profile' },
     vi: { title: 'Hồ sơ mới', desc: 'Mở hồ sơ nhà thuốc và lập hồ sơ thuốc' },
     es: { title: 'Expediente nuevo', desc: 'Abrir expediente farmacéutico y perfil de medicamentos' },
@@ -2741,7 +2741,7 @@ const OFFLINE_QUESTIONS = {
       },
       {
         id: 'cou_followup_contraception', group: 'tried', type: 'single',
-        label: { fr: 'Souhaitez-vous aussi discuter d’une contraception régulière ou d’un dépistage ITSS ?', en: 'Would you also like to discuss regular contraception or STI screening?', vi: 'Bạn có muốn trao đổi thêm về tránh thai thường xuyên hoặc xét nghiệm STI?', es: '¿También desea hablar de anticoncepción regular o de pruebas de ITS?', el: 'Θέλετε επίσης να συζητήσετε τακτική αντισύλληψη ή εξέταση ΣΜΝ;', it: 'Desidera parlare anche di contraccezione regolare o screening IST?', 'zh-Hans': '您是否也希望讨论常规避孕或性传播感染筛查？', 'zh-Hant': '您是否也希望討論常規避孕或性傳染病篩查？' },
+        label: { fr: 'Souhaitez-vous aussi discuter d’une contraception régulière ou d’un dépistage des ITSS ?', en: 'Would you also like to discuss regular contraception or STI screening?', vi: 'Bạn có muốn trao đổi thêm về tránh thai thường xuyên hoặc xét nghiệm STI?', es: '¿También desea hablar de anticoncepción regular o de pruebas de ITS?', el: 'Θέλετε επίσης να συζητήσετε τακτική αντισύλληψη ή εξέταση ΣΜΝ;', it: 'Desidera parlare anche di contraccezione regolare o screening IST?', 'zh-Hans': '您是否也希望讨论常规避孕或性传播感染筛查？', 'zh-Hant': '您是否也希望討論常規避孕或性傳染病篩查？' },
         options: [
           { value: 'yes', label: OFFLINE_ANSWER_LABELS.yes },
           { value: 'no', label: OFFLINE_ANSWER_LABELS.no },
@@ -2788,7 +2788,7 @@ const OFFLINE_QUESTIONS = {
       },
       {
         id: 'voy_malaria', group: 'red_flags', type: 'yesno', redFlagIf: 'yes',
-        label: { fr: 'Réaction allergique grave à un vaccin ou médicament immunosuppresseur ?', en: 'Severe allergic reaction to a vaccine, or taking immunosuppressants?', vi: 'Phản ứng dị ứng nặng với vắc-xin hoặc đang dùng thuốc ức chế miễn dịch?', es: '¿Reacción alérgica grave a una vacuna o toma inmunosupresores?', el: 'Σοβαρή αλλεργική αντίδραση σε εμβόλιο ή ανοσοκατασταλτικά;', it: 'Reazione allergica grave a un vaccino o assunzione di immunosoppressori?', 'zh-Hans': '对疫苗有严重过敏反应，或正在使用免疫抑制剂？', 'zh-Hant': '對疫苗有嚴重過敏反應，或正在使用免疫抑制劑？' },
+        label: { fr: 'Avez-vous eu une réaction allergique grave à un vaccin ou à un médicament immunosuppresseur ?', en: 'Severe allergic reaction to a vaccine, or taking immunosuppressants?', vi: 'Phản ứng dị ứng nặng với vắc-xin hoặc đang dùng thuốc ức chế miễn dịch?', es: '¿Reacción alérgica grave a una vacuna o toma inmunosupresores?', el: 'Σοβαρή αλλεργική αντίδραση σε εμβόλιο ή ανοσοκατασταλτικά;', it: 'Reazione allergica grave a un vaccino o assunzione di immunosoppressori?', 'zh-Hans': '对疫苗有严重过敏反应，或正在使用免疫抑制剂？', 'zh-Hant': '對疫苗有嚴重過敏反應，或正在使用免疫抑制劑？' },
       },
       {
         id: 'voy_needs', group: 'tried', type: 'text',
@@ -2856,7 +2856,7 @@ const OFFLINE_QUESTIONS = {
       },
       {
         id: 'nd_recent_hospital', group: 'red_flags', type: 'yesno', redFlagIf: 'yes',
-        label: { fr: 'Avez-vous été hospitalisé ou consulté à l’urgence dans les 30 derniers jours ?', en: 'Have you been hospitalized or visited the ER in the past 30 days?', vi: 'Bạn có nhập viện hoặc đến phòng cấp cứu trong 30 ngày qua không?', es: '¿Ha estado hospitalizado o ha acudido a urgencias en los últimos 30 días?', el: 'Νοσηλευτήκατε ή επισκεφθήκατε τα επείγοντα τις τελευταίες 30 ημέρες;', it: 'È stato ricoverato o è andato al pronto soccorso negli ultimi 30 giorni?', 'zh-Hans': '过去30天内您是否住院或去过急诊？', 'zh-Hant': '過去30天內您是否住院或去過急診？' },
+        label: { fr: 'Avez-vous été hospitalisé ou avez-vous consulté à l’urgence dans les 30 derniers jours ?', en: 'Have you been hospitalized or visited the ER in the past 30 days?', vi: 'Bạn có nhập viện hoặc đến phòng cấp cứu trong 30 ngày qua không?', es: '¿Ha estado hospitalizado o ha acudido a urgencias en los últimos 30 días?', el: 'Νοσηλευτήκατε ή επισκεφθήκατε τα επείγοντα τις τελευταίες 30 ημέρες;', it: 'È stato ricoverato o è andato al pronto soccorso negli ultimi 30 giorni?', 'zh-Hans': '过去30天内您是否住院或去过急诊？', 'zh-Hant': '過去30天內您是否住院或去過急診？' },
       },
       {
         id: 'nd_delivery', group: 'followup', type: 'single',
@@ -2891,7 +2891,7 @@ const OFFLINE_QUESTIONS = {
       },
       {
         id: 'gen_quality', group: 'clinical', type: 'text',
-        label: { fr: 'Qualité : comment décrivez-vous vos symptômes (à quoi ressemblent-ils) ?', en: 'Quality: how would you describe your symptoms or what do they feel like?', vi: 'Tính chất: bạn mô tả các triệu chứng như thế nào?', es: 'Calidad: ¿cómo describiría sus síntomas o a qué se parecen?', el: 'Ποιότητα: πώς περιγράφετε τα συμπτώματά σας και με τι μοιάζουν;', it: 'Qualità: come descriverebbe i sintomi o a cosa assomigliano?', 'zh-Hans': '性质：您如何描述这些症状（感觉像什么）？', 'zh-Hant': '性質：您如何描述這些症狀（感覺像什麼）？' },
+        label: { fr: 'Qualité : comment décririez-vous vos symptômes (à quoi ressemblent-ils) ?', en: 'Quality: how would you describe your symptoms or what do they feel like?', vi: 'Tính chất: bạn mô tả các triệu chứng như thế nào?', es: 'Calidad: ¿cómo describiría sus síntomas o a qué se parecen?', el: 'Ποιότητα: πώς περιγράφετε τα συμπτώματά σας και με τι μοιάζουν;', it: 'Qualità: come descriverebbe i sintomi o a cosa assomigliano?', 'zh-Hans': '性质：您如何描述这些症状（感觉像什么）？', 'zh-Hant': '性質：您如何描述這些症狀（感覺像什麼）？' },
       },
       {
         id: 'gen_intensity', group: 'clinical', type: 'scale',

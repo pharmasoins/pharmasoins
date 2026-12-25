@@ -1036,15 +1036,18 @@ function applyTableauPage(lang) {
     ['byok-clear-keys-btn', 'Clear all local keys'],
     ['byok-export-btn', 'Export your settings (.pharmasoins)'],
     ['byok-import-btn', 'Import settings (.pharmasoins)'],
-    ['direct-link-zero-setup-title', 'Quick sharing with no setup'],
-    ['direct-link-copy-pms-btn', 'Copy short message (Ubik / PrioRx / RxPro)'],
-    ['direct-link-copy-sms-btn', 'Copy SMS'],
+    ['direct-link-zero-setup-title', 'Quick sharing (no setup)'],
+    ['direct-link-zero-setup-badge', 'Ready'],
+    ['direct-link-copy-pms-btn', 'Copy SMS'],
+    ['direct-link-copy-sms-btn', 'Copy SMS text'],
     ['direct-link-sms-uri', 'SMS app'],
-    ['direct-link-copy-short-url-btn', 'Ultra-short link (QR at counter)'],
+    ['direct-link-copy-short-url-btn', 'Short link'],
     ['direct-link-open-email-btn', 'Open my email'],
     ['direct-link-copy-email-btn', 'Copy email'],
     ['direct-link-mailto-btn', 'Email app'],
     ['direct-link-copy-url-btn', 'Copy link'],
+    ['direct-link-more-summary', 'More options (Outlook, Gmail, SMS app)'],
+    ['direct-link-open-settings-btn', 'Configure in Settings →'],
     ['ai-self-hosted-test-btn', 'Test local server'],
     ['ai-self-hosted-save', 'Save local server'],
     ['ai-test-btn', 'Test engine'],
@@ -1082,7 +1085,7 @@ function applyTableauPage(lang) {
     ['settings-qr-studio-title', 'Printable waiting-room QR code'],
     ['patient-qr-title', 'QR code — Patient form'],
     ['patient-qr-cancel', 'Close'],
-    ['direct-link-send-title', 'Optional direct sending'],
+    ['direct-link-send-title', 'Automatic sending (SMS / Email)'],
     ['assisted-modal-title', 'Assisted mode'],
     ['followup-edit-title', 'Edit follow-up'],
     ['followup-edit-save', 'Save'],
@@ -1771,11 +1774,10 @@ function applyTableauPage(lang) {
     setText(btn.querySelector('strong'), title, lang);
     setText(btn.querySelector('span'), sub, lang);
   }
-  setText(qs('#patient-qr-dialog > p.muted'), 'Completed forms are encrypted client-side on the patient device for your pharmacy and arrive on your dashboard, with an offline backup QR code. Share the link or choose a print format.', lang);
+  setText(qs('#patient-qr-dialog > p.muted'), 'Share the link or print the QR code to receive encrypted patient forms directly on your dashboard.', lang);
   setText(byId('global-qr-open'), 'QR / Link', lang);
   setText(byId('global-claim-open'), 'Scan QR', lang);
-  setText(byId('patient-qr-tab-print'), 'Print / QR preview', lang);
-  setText(byId('patient-qr-open-studio'), 'All poster formats (5 formats)', lang);
+  setText(byId('patient-qr-open-studio'), 'Other poster formats (5)', lang);
   const qrFmtBtns = document.querySelectorAll('#qr-format-group .qr-format-btn');
   [['Standard paper', '8.5 × 11 in'], ['Pharmacy label', 'Compact format'], ['Rx receipt', '80 mm']].forEach(([t, s], i) => {
     if (!qrFmtBtns[i]) return;
@@ -1791,19 +1793,10 @@ function applyTableauPage(lang) {
   setText(qrSteps[2], 'Fill in your details: your request is encrypted in your browser for this pharmacy and sent automatically to its dashboard, with a backup QR code for the counter if needed.', lang);
   setText(byId('patient-qr-compact-note'), 'Scan with your phone to open the patient form.', lang);
   setText(qs('#patient-qr-sheet .qr-sheet-emergency'), 'Emergency: 911 · Info-Santé: 811, option 1', lang);
-  setText(qs('#direct-link-zero-setup-box .direct-link-head .muted'), 'Recommended · Zero patient data', lang);
-  const shareGroups = document.querySelectorAll('#direct-link-zero-setup-box .direct-link-group-label');
-  setText(shareGroups[0], 'By text message or pharmacy software (Ubik, PrioRx, Assyst Rx, RxPro)', lang);
-  setText(shareGroups[1], 'With your own email', lang);
-  setText(qs('#direct-link-zero-setup-box > p.small.muted:last-child'), 'No clinical info, medication, diagnosis, or RAMQ number is included. Email opens in your own mail app.', lang);
+  setText(byId('direct-link-zero-setup-hint'), 'Paste directly into Ubik, PrioRx, Assyst Rx, RxPro, or your email app. No patient data included.', lang);
   setText(byId('direct-link-tab-sms'), 'SMS', lang);
   setText(byId('direct-link-tab-email'), 'Email', lang);
-  setText(byId('direct-link-hint'), 'These options are optional: you can simply copy the link or use your own email above.', lang);
-  setRichNodes(qs('#direct-link-sms-fallback p'), () => [
-    document.createTextNode('Automatic sending through our servers is disabled to protect privacy: use '),
-    ...makeStrongLead('Copy / Open my email', ' above, the QR code, or connect your own SMS service in '),
-    ...makeStrongLead('Settings → Welcome & Sharing', '.'),
-  ], lang);
+  setText(byId('direct-link-fallback-text'), 'No automatic sending service is configured for your pharmacy yet. Use Quick sharing above or connect your SMS provider.', lang);
   setLeadingTextNode(qs('#patient-qr-dialog .qr-direct-link-row'), 'Direct link:', lang);
   setText(byId('patient-qr-print'), 'Print', lang);
   setText(byId('patient-qr-download'), 'Download PNG', lang);

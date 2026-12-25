@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261225-audit1">
+  <link rel="stylesheet" href="/intake.css?v=20261225-ux12">
   <link rel="stylesheet" href="/vaccination.css?v=20261224-ux11">
   <script src="/theme.js?v=20261225-audit1"></script>
 </head>
@@ -34,6 +34,7 @@
   <main id="main" class="wrap dashboard-wrap">
     <div class="dashboard-title-row">
       <h1>Tableau de la pharmacie</h1>
+      <button type="button" id="workspace-mode-badge" class="workspace-mode-badge is-public" aria-live="polite" title="Ouvrir le guide d’activation pour vrais patients dans Paramètres" hidden>Mode démo</button>
       <span id="vault-sync-pill" class="sync-pill is-synced" role="status" aria-live="polite" hidden><span class="sync-dot" aria-hidden="true"></span><span id="vault-sync-text">Synchronisé</span></span>
       <button type="button" id="vault-sync-refresh" class="ghost small-button" title="Actualiser les demandes maintenant" hidden>Actualiser</button>
     </div>
@@ -115,7 +116,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="vault-gate-restore-newpass">Nouveau mot de passe pour ce dossier (12 car. min., facultatif)</label>
+            <label for="vault-gate-restore-newpass">Nouveau mot de passe pour ce dossier (12 caractères min., facultatif)</label>
             <input id="vault-gate-restore-newpass" type="password" autocomplete="new-password" minlength="12">
           </div>
         </div>
@@ -227,7 +228,6 @@
         <div class="topbar-utilities">
           <button type="button" id="global-qr-open" class="primary compact-btn">QR / Lien</button>
           <button type="button" id="global-claim-open" class="secondary compact-btn">Scanner QR</button>
-          <button type="button" id="workspace-mode-badge" class="workspace-mode-badge is-public" aria-live="polite" title="Ouvrir le guide d’activation pour vrais patients dans Paramètres">Mode démo</button>
           <button id="toolbox-open" type="button" class="secondary compact-btn">Boîte à outils</button>
           <button id="vault-active-staff-btn" type="button" class="secondary compact-btn" hidden>Utilisateur</button>
           <button id="vault-lock" type="button" class="secondary compact-btn" hidden>Verrouiller</button>
@@ -298,7 +298,7 @@
               <div class="intake-mode-actions">
                 <button type="button" class="primary" id="schedule-quick-toggle" aria-expanded="false" aria-controls="quick-panel" hidden>+ Nouveau suivi</button>
                 <button type="button" class="secondary" id="schedule-print-btn">Imprimer</button>
-                <button type="button" class="primary btn-qr-standout" id="qr-print-open">Code QR / Envoyer lien</button>
+                <button type="button" class="primary btn-qr-standout" id="qr-print-open">Code QR / Envoyer le lien</button>
                 <button type="button" class="secondary" id="schedule-claim-open">Scanner QR patient</button>
                 <button type="button" class="secondary btn-assisted-standout" id="assisted-open">Mode assisté</button>
               </div>
@@ -776,7 +776,7 @@
                         <div class="eval-label-row">
                           <label for="eval-assessment">Note clinique</label>
                           <div class="eval-ai-toolbar">
-                            <button type="button" id="eval-ai-generate-btn" class="primary compact-btn">Générer note + résumé (IA)</button>
+                            <button type="button" id="eval-ai-generate-btn" class="primary compact-btn">Générer la note et le résumé (IA)</button>
                             <div id="eval-template-bar" class="eval-template-bar" role="group" aria-label="Modèles de note clinique">
                               <button type="button" class="chip template-chip" data-eval-template="soap" aria-pressed="true">SOAP</button>
                               <button type="button" class="chip template-chip" data-eval-template="soapier" aria-pressed="false">SOAPIER</button>
@@ -864,7 +864,7 @@
                           <span id="patient-summary-review-badge" class="section-role-badge">Ébauche à réviser par le pharmacien</span>
                         </span>
                         <div class="actions">
-                          <button type="button" id="intervention-ai-draft-btn" class="secondary compact-btn">Affiner résumé (IA)</button>
+                          <button type="button" id="intervention-ai-draft-btn" class="secondary compact-btn">Affiner le résumé (IA)</button>
                           <button type="button" id="copy-patient-summary-btn" class="secondary compact-btn">Copier résumé</button>
                         </div>
                       </div>
@@ -1413,7 +1413,7 @@
                   <li>Grossesse, personnel de santé ou communauté isolée/éloignée (18 ans ou plus).</li>
                 </ul>
               </article>
-              <article><h3>Pneumonie</h3><ul><li>Dose reçue depuis 65 ans: pas besoin de répéter.</li><li>Aucune dose depuis 65 ans: Capvaxive gratuit.</li><li>Capvaxive demandé malgré une dose depuis 65 ans: non couvert.</li></ul></article>
+              <article><h3>Pneumonie</h3><ul><li>Dose reçue depuis 65 ans : pas besoin de répéter.</li><li>Aucune dose depuis 65 ans : Capvaxive gratuit.</li><li>Capvaxive demandé malgré une dose depuis 65 ans : non couvert.</li></ul></article>
               <article><h3>VRS · mRESVIA</h3><ul><li>Admissible à 75 ans ou plus.</li></ul></article>
               <article><h3>Zona</h3><ul><li>Produit: Shingrix.</li><li>Gratuit à 71 ans ou plus.</li><li>Gratuit dès 18 ans si immunodéprimé.</li></ul></article>
             </div>
@@ -1551,7 +1551,7 @@
           </div>
           <div id="patient-dossier-rights-actions" class="patient-dossier-rights-bar">
             <button type="button" id="patient-dossier-export-json" class="secondary compact-btn">Exporter dossier (JSON — Loi 25)</button>
-            <button type="button" id="patient-dossier-print-access" class="secondary compact-btn">Imprimer accès patient (PDF)</button>
+            <button type="button" id="patient-dossier-print-access" class="secondary compact-btn">Imprimer la fiche d’accès patient (PDF)</button>
             <button type="button" id="patient-dossier-new-rights-req" class="secondary compact-btn">Enregistrer demande (30 j)</button>
           </div>
           <p id="patient-dossier-rights-status" class="status small" role="status" aria-live="polite"></p>
@@ -2007,7 +2007,7 @@
                   </div>
                   <details id="ai-engine-details" class="settings-sub-details">
                     <summary class="small">Détails techniques et protection des données</summary>
-                    <p id="ai-privacy-stance" class="muted small">Avant chaque envoi, les identifiants du patient restent sur votre poste, l’âge est arrondi par tranche de 5 ans et un filtre automatique nettoie le texte — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.</p>
+                    <p id="ai-privacy-stance" class="muted small">Avant chaque envoi, les identifiants du patient restent sur votre poste, l’âge est arrondi par tranches de 5 ans et un filtre automatique nettoie le texte — révisez toujours le texte libre. Les captures d’écran ne sont pas nettoyées automatiquement.</p>
                     <p id="ai-pool-status" class="muted small">Modèles épinglés CQL Canada (Colombie-Britannique, sans conservation) : Digby-Dart-1 · Approfondi : DeepSeek-V4.1-Flash-1214 · Protocoles cliniques disponibles hors ligne.</p>
                   </details>
                 </div>
@@ -2042,7 +2042,7 @@
                       <p class="small byok-links"><strong>Liens utiles :</strong> <a href="https://app.cql.ca" target="_blank" rel="noopener noreferrer">Portail CQL</a> · <a href="https://cql.ca/privacy.html" target="_blank" rel="noopener noreferrer">Confidentialité</a> · <!--email_off--><a href="mailto:privacy@cql.ca">privacy@cql.ca</a><!--/email_off--> / <!--email_off--><a href="mailto:paul@cql.ca">paul@cql.ca</a><!--/email_off--></p>
                       <label class="field"><span>Adresse du serveur CQL</span><input id="byok-cql-endpoint" type="url" autocomplete="off" spellcheck="false" value="https://direct.api.cql.ca/v1" readonly></label>
                       <label class="inline-check small"><input type="checkbox" id="byok-cql-custom-endpoint-toggle"> <span>Utiliser une autre adresse (auto-hébergement)</span></label>
-                      <p class="hint small">Pour votre sécurité, seuls les serveurs autorisés fonctionnent directement depuis pharmasoins.ca. Un autre serveur externe nécessite d’héberger vous-même le site.</p>
+                      <p class="hint small">Pour votre sécurité, seuls les serveurs autorisés fonctionnent directement depuis pharmasoins.ca. Pour utiliser un autre serveur externe, vous devez héberger vous-même le site.</p>
                       <div class="two-columns">
                         <label class="field"><span>Code d’isolation privé de la pharmacie</span><input id="byok-cql-salt" type="text" autocomplete="off" spellcheck="false" readonly placeholder="Généré automatiquement"></label>
                         <div class="field byok-inline-btn-wrap">
@@ -2123,7 +2123,7 @@
               <div class="actions settings-card-actions">
                 <button type="button" id="ai-test-btn" class="secondary">Tester le moteur</button>
                 <button type="button" id="ai-save-btn" class="primary">Enregistrer les préférences</button>
-                <button type="button" id="ai-reset-btn" class="secondary">Revenir par défaut</button>
+                <button type="button" id="ai-reset-btn" class="secondary">Rétablir par défaut</button>
               </div>
               <p id="ai-settings-message" class="status" role="status" aria-live="polite"></p>
 
@@ -2221,7 +2221,7 @@
                 <details id="vault-autobackup-details" class="settings-accordion">
                   <summary class="settings-accordion-summary">
                     <span class="settings-accordion-title">Sauvegardes automatiques et points de reprise</span>
-                    <span class="settings-accordion-hint">Dossier de sauvegarde, fréquence, rétention et rappel</span>
+                    <span class="settings-accordion-hint">Dossier de sauvegarde, fréquence, conservation et rappel</span>
                   </summary>
                   <div class="settings-accordion-body">
                     <div id="vault-autobackup-box" class="vault-backup-card vault-subcard">
@@ -2277,7 +2277,7 @@
                   <div class="settings-accordion-body">
                     <div class="two-columns vault-backup-row">
                       <div class="field">
-                        <label for="vault-export-passphrase">Phrase secrète distincte (12 car. min.)</label>
+                        <label for="vault-export-passphrase">Phrase secrète distincte (12 caractères min.)</label>
                         <input id="vault-export-passphrase" type="password" autocomplete="new-password" minlength="12">
                       </div>
                       <div class="field field-aligned">
@@ -2343,7 +2343,7 @@
                       </div>
                       <div class="two-columns">
                         <div class="field" id="vault-pw-current-field"><label for="vault-pw-current">Mot de passe actuel (ou clé PS-…)</label><input id="vault-pw-current" type="password" autocomplete="current-password"></div>
-                        <div class="field"><label for="vault-pw-next">Nouveau mot de passe (12 car. min.)</label><input id="vault-pw-next" type="password" autocomplete="new-password"></div>
+                        <div class="field"><label for="vault-pw-next">Nouveau mot de passe (12 caractères min.)</label><input id="vault-pw-next" type="password" autocomplete="new-password"></div>
                       </div>
                       <div class="actions">
                         <button type="button" id="vault-pw-change" class="secondary">Mettre à jour le mot de passe</button>
@@ -2377,8 +2377,8 @@
                           <strong>Options simples pour travailler sur plusieurs appareils :</strong>
                           <ul>
                             <li><strong>Accès à distance chiffré (ci-dessous)</strong> — idéal pour maison, tablette ou garde sur <code>/connexion</code>, avec code courriel à 6 chiffres et verrouillage auto 15 min.</li>
-                            <li><strong>Dossier local synchronisé (VPN / OneDrive / réseau interne)</strong> — sans relais distant : ajoutez simplement un mot de passe d’équipe (12 car. min.) dans la section précédente.</li>
-                            <li><strong>Sauvegarde chiffrée (<code>.psbackup.enc</code>)</strong> — ponctuel sans connexion continue : exportez puis restaurez sur un autre ordinateur.</li>
+                            <li><strong>Dossier local synchronisé (VPN / OneDrive / réseau interne)</strong> — sans relais distant : ajoutez simplement un mot de passe d’équipe (12 caractères min.) dans la section précédente.</li>
+                            <li><strong>Sauvegarde chiffrée (<code>.psbackup.enc</code>)</strong> — ponctuelle, sans connexion continue : exportez puis restaurez sur un autre ordinateur.</li>
                           </ul>
                         </div>
                         <div class="two-columns">
@@ -2387,7 +2387,7 @@
                             <input id="vault-remote-email" type="email" maxlength="254" autocomplete="email" placeholder="ex. pharmacien@exemple.ca">
                           </div>
                           <div class="field">
-                            <label for="vault-remote-password">Mot de passe d’équipe (12 car. min.) *</label>
+                            <label for="vault-remote-password">Mot de passe d’équipe (12 caractères min.) *</label>
                             <input id="vault-remote-password" type="password" minlength="12" autocomplete="new-password" placeholder="Votre mot de passe d’équipe">
                           </div>
                         </div>
@@ -2550,7 +2550,7 @@
                     <span class="settings-accordion-hint">Registre structuré des demandes patient (Loi 25 / LRSSS — échéance +30 j)</span>
                   </summary>
                   <div class="settings-accordion-body">
-                    <p id="vault-rights-summary" class="small muted">0 demande ouverte · délai légal maximal de 30 jours calendriers.</p>
+                    <p id="vault-rights-summary" class="small muted">0 demande ouverte · délai légal maximal de 30 jours de calendrier.</p>
                     <div class="actions audit-export-actions">
                       <button type="button" id="vault-rights-export-csv" class="secondary compact-btn">Exporter demandes (CSV)</button>
                       <button type="button" id="vault-rights-export-json" class="secondary compact-btn">Exporter demandes (JSON)</button>
@@ -2583,7 +2583,7 @@
                     <span class="settings-accordion-hint">Politique d’inactivité, protection contre la suppression et certificat de destruction</span>
                   </summary>
                   <div class="settings-accordion-body">
-                    <p class="hint small">Selon les exigences de l’OPQ, le dossier pharmacologique doit être conservé au moins <strong>2 ans d’inactivité (730 jours)</strong>. La purge cible uniquement les dossiers clos sans suivi en attente et sans gel légal actif.</p>
+                    <p class="hint small">Selon les exigences de l’OPQ, le dossier pharmacologique doit être conservé au moins <strong>2 ans après la dernière activité (730 jours)</strong>. La purge cible uniquement les dossiers clos sans suivi en attente et sans gel légal actif.</p>
                     <div class="two-columns">
                       <label class="field"><span>Délai avant purge des dossiers clos</span>
                         <select id="vault-retention-days">
@@ -2622,7 +2622,7 @@
                   </summary>
                   <div class="settings-accordion-body">
                     <p><label class="inline-check"><input type="checkbox" id="vault-usage-telemetry-opt-in" checked> <span>Partager uniquement des compteurs agrégés anonymes (dossiers créés, consultations résolues, suivis et vaccination)</span></label></p>
-                    <p id="vault-usage-telemetry-note" class="hint small">Aucune donnée patient, aucun nom, aucune adresse IP et aucun texte libre n’est transmis. Automatiquement désactivé si le mode hors ligne strict est activé.</p>
+                    <p id="vault-usage-telemetry-note" class="hint small">Aucune donnée patient, aucun nom, aucune adresse IP et aucun texte libre n’est transmis. Désactivé automatiquement si le mode hors ligne strict est activé.</p>
                   </div>
                 </details>
               </div>
@@ -2744,7 +2744,7 @@
           <span>8,5 × 11 po · salle d’attente</span>
         </button>
         <button type="button" class="qr-format-btn" data-settings-qr-template="counter-stand" data-qr-template="counter-stand" role="radio" aria-checked="false">
-          <strong>Chevalet comptoir</strong>
+          <strong>Chevalet de comptoir</strong>
           <span>8,5 × 11 po plié · accueil</span>
         </button>
         <button type="button" class="qr-format-btn" data-settings-qr-template="bilingual-poster" data-qr-template="bilingual-poster" role="radio" aria-checked="false">
@@ -2846,11 +2846,7 @@
       <h2 id="patient-qr-title">Code QR — Formulaire patient</h2>
       <button type="button" class="secondary" id="patient-qr-close" aria-label="Fermer">×</button>
     </div>
-    <p class="muted small">Les formulaires remplis arrivent automatiquement (chiffrés sur l’appareil du patient avant l’envoi) sur votre tableau, avec code QR de secours si hors ligne. Partagez le lien ou choisissez un format à imprimer.</p>
-    <div class="qr-modal-mode-bar" role="tablist" aria-label="Partage ou impression QR">
-      <button type="button" id="patient-qr-tab-print" class="secondary compact-btn" aria-pressed="true">Imprimer / Aperçu QR</button>
-      <button type="button" id="patient-qr-open-studio" class="secondary compact-btn">Tous les formats d’affiches (5 formats)</button>
-    </div>
+    <p class="muted small">Partagez le lien ou imprimez le code QR pour recevoir les formulaires chiffrés directement sur votre tableau.</p>
     <div id="qr-format-group" class="qr-format-group" role="radiogroup" aria-label="Format d’impression">
       <button type="button" class="qr-format-btn" data-qr-format="letter" role="radio" aria-checked="true">
         <strong>Papier standard</strong>
@@ -2865,7 +2861,10 @@
         <span>80 mm</span>
       </button>
     </div>
-    <p class="hint" id="patient-qr-format-hint"></p>
+    <div class="qr-modal-mode-bar">
+      <p class="hint small" id="patient-qr-format-hint"></p>
+      <button type="button" id="patient-qr-open-studio" class="ghost compact-btn">Autres formats d’affiches (5)</button>
+    </div>
     <div class="field qr-custom-name-field">
       <label for="patient-qr-custom-name">Nom affiché sur l’affiche (modifiable)</label>
       <input id="patient-qr-custom-name" type="text" maxlength="140" placeholder="Nom de votre pharmacie">
@@ -2895,54 +2894,53 @@
     <section id="direct-link-send-box" class="direct-link-send-box" aria-labelledby="direct-link-send-title">
       <div id="direct-link-zero-setup-box" class="direct-link-zero-setup-box">
         <div class="direct-link-head">
-          <h3 id="direct-link-zero-setup-title">Partage rapide sans configuration</h3>
-          <span class="small muted">Recommandé · Aucune donnée patient</span>
+          <h3 id="direct-link-zero-setup-title">Partage rapide (sans configuration)</h3>
+          <span class="direct-link-status-pill is-ready" id="direct-link-zero-setup-badge">Prêt</span>
         </div>
-        <div class="direct-link-share-group">
-          <span class="direct-link-group-label small">Par message texte ou logiciel de la pharmacie (Ubik, PrioRx, Assyst Rx, RxPro)</span>
+        <div class="actions direct-link-zero-setup-actions direct-link-primary-actions">
+          <button type="button" id="direct-link-copy-pms-btn" class="primary compact-btn">Copier le SMS</button>
+          <a id="direct-link-open-email-btn" class="button secondary compact-btn" href="#">Ouvrir mon courriel</a>
+          <button type="button" id="direct-link-copy-email-btn" class="secondary compact-btn">Copier le courriel</button>
+          <button type="button" id="direct-link-copy-url-btn" class="secondary compact-btn">Copier le lien</button>
+          <span id="direct-link-pms-chars" class="small muted pms-char-pill"></span>
+        </div>
+        <p id="direct-link-sender-note" class="small muted" hidden></p>
+        <p id="direct-link-zero-setup-hint" class="small muted">Collez directement dans Ubik, PrioRx, Assyst Rx, RxPro ou votre messagerie. Aucune donnée patient incluse.</p>
+        <details id="direct-link-more-details" class="direct-link-more-details">
+          <summary id="direct-link-more-summary" class="small">Autres options (Outlook, Gmail, application SMS)</summary>
           <div class="actions direct-link-zero-setup-actions">
-            <button type="button" id="direct-link-copy-pms-btn" class="primary compact-btn">Copier le message court (Ubik / PrioRx / RxPro)</button>
-            <span id="direct-link-pms-chars" class="small muted pms-char-pill"></span>
-            <button type="button" id="direct-link-copy-sms-btn" class="secondary compact-btn">Copier le SMS</button>
+            <button type="button" id="direct-link-copy-sms-btn" class="secondary compact-btn">Copier le texte SMS</button>
             <a id="direct-link-sms-uri" class="button secondary compact-btn" href="#">App SMS</a>
-            <button type="button" id="direct-link-copy-short-url-btn" class="secondary compact-btn" hidden>Lien ultra-court (QR au comptoir)</button>
-          </div>
-        </div>
-        <div class="direct-link-share-group">
-          <span class="direct-link-group-label small">Avec votre propre courriel</span>
-          <div class="actions direct-link-zero-setup-actions">
-            <a id="direct-link-open-email-btn" class="button primary compact-btn" href="#">Ouvrir mon courriel</a>
-            <button type="button" id="direct-link-copy-email-btn" class="secondary compact-btn">Copier le courriel</button>
             <a id="direct-link-mailto-btn" class="button secondary compact-btn" href="#">App courriel</a>
             <a id="direct-link-outlook-btn" class="button secondary compact-btn" href="#" target="_blank" rel="noopener noreferrer">Outlook Web</a>
             <a id="direct-link-gmail-btn" class="button secondary compact-btn" href="#" target="_blank" rel="noopener noreferrer">Gmail</a>
-            <button type="button" id="direct-link-copy-url-btn" class="secondary compact-btn">Copier le lien</button>
+            <button type="button" id="direct-link-copy-short-url-btn" class="secondary compact-btn" hidden>Lien court</button>
           </div>
-        </div>
-        <p id="direct-link-sender-note" class="small muted" hidden></p>
-        <p class="small muted">Aucun renseignement clinique, médicament, diagnostic ni numéro RAMQ n’est inclus. Le courriel s’ouvre dans votre propre messagerie.</p>
+        </details>
       </div>
       <div class="direct-link-head direct-link-optional-head">
-        <h3 id="direct-link-send-title">Envoi direct intégré (optionnel)</h3>
-        <span id="direct-link-channel-status" class="small muted"></span>
+        <h3 id="direct-link-send-title">Envoi automatique (SMS / Courriel)</h3>
+        <span id="direct-link-channel-status" class="direct-link-status-pill is-off">Non configuré</span>
       </div>
-      <div class="direct-link-controls">
-        <div class="direct-link-channels" role="radiogroup" aria-label="Canal d’envoi direct">
-          <button type="button" id="direct-link-tab-sms" class="chip template-chip is-selected" data-direct-channel="sms" role="radio" aria-checked="true">SMS</button>
-          <button type="button" id="direct-link-tab-email" class="chip template-chip" data-direct-channel="email" role="radio" aria-checked="false">Courriel</button>
+      <div id="direct-link-send-controls-wrap" class="direct-link-send-controls-wrap">
+        <div class="direct-link-controls">
+          <div class="direct-link-channels" role="radiogroup" aria-label="Canal d’envoi direct">
+            <button type="button" id="direct-link-tab-sms" class="chip template-chip is-selected" data-direct-channel="sms" role="radio" aria-checked="true">SMS</button>
+            <button type="button" id="direct-link-tab-email" class="chip template-chip" data-direct-channel="email" role="radio" aria-checked="false">Courriel</button>
+          </div>
+          <select id="direct-link-lang" aria-label="Langue du message">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select>
         </div>
-        <select id="direct-link-lang" aria-label="Langue du message">
-          <option value="fr">Français</option>
-          <option value="en">English</option>
-        </select>
+        <div class="direct-link-form-row">
+          <input id="direct-link-dest" type="tel" inputmode="tel" autocomplete="off" maxlength="160" placeholder="514-555-0199" aria-label="Numéro de cellulaire ou courriel du patient">
+          <button type="button" id="direct-link-send-btn" class="primary">Envoyer par SMS</button>
+        </div>
       </div>
-      <div class="direct-link-form-row">
-        <input id="direct-link-dest" type="tel" inputmode="tel" autocomplete="off" maxlength="160" placeholder="514-555-0199" aria-label="Numéro de cellulaire ou courriel du patient">
-        <button type="button" id="direct-link-send-btn" class="primary">Envoyer par SMS</button>
-      </div>
-      <p id="direct-link-hint" class="small muted">Ces options sont facultatives : vous pouvez simplement copier le lien ou utiliser votre propre courriel ci-dessus.</p>
       <div id="direct-link-sms-fallback" class="direct-link-sms-fallback" hidden>
-        <p class="small muted">L’envoi automatique par nos serveurs est désactivé pour protéger la confidentialité : utilisez les boutons <strong>Copier / Ouvrir mon courriel</strong> ci-dessus, le code QR, ou reliez votre propre service SMS dans <strong>Paramètres → Accueil &amp; Partage</strong>.</p>
+        <p id="direct-link-fallback-text" class="small muted">Aucun service d’envoi automatique n’est encore configuré pour votre pharmacie. Utilisez le partage rapide ci-dessus ou connectez votre service SMS.</p>
+        <button type="button" id="direct-link-open-settings-btn" class="secondary compact-btn">Configurer dans Paramètres →</button>
       </div>
       <p id="direct-link-status" class="status small" role="status" aria-live="polite"></p>
     </section>
@@ -3082,7 +3080,7 @@
           <div class="field"><label for="assisted-product">Produit ou médicament concerné</label><input id="assisted-product" maxlength="300"></div>
           <div class="field" id="assisted-product-rec-wrap" hidden><label for="assisted-product-rec">Qui a recommandé ce produit ?</label><input id="assisted-product-rec" maxlength="200"></div>
           <div class="field">
-            <label for="assisted-course">Comment a-t-elle commencé ?</label>
+            <label for="assisted-course">Comment est-elle apparue ?</label>
             <select id="assisted-course">
               <option value="">—</option>
               <option value="sudden">Soudain</option>
@@ -3262,12 +3260,12 @@
       <p id="followup-edit-series-row" class="kiosk-enable-row" hidden>
         <label class="inline-check">
           <input type="checkbox" id="followup-edit-apply-series" checked>
-          <span id="followup-edit-series-label">Appliquer l’identité aux autres suivis en attente de ce Rx</span>
+          <span id="followup-edit-series-label">Appliquer l’identité aux autres suivis en attente de cette ordonnance</span>
         </label>
       </p>
       <div class="actions">
         <button type="button" id="followup-edit-save" class="primary">Enregistrer</button>
-        <button type="button" id="followup-edit-complete" class="secondary">Marquer complété</button>
+        <button type="button" id="followup-edit-complete" class="secondary">Marquer comme terminé</button>
         <button type="button" id="followup-edit-cancel-fu" class="danger-subtle">Annuler ce suivi</button>
         <button type="button" id="followup-edit-close-btn" class="secondary">Fermer</button>
       </div>
@@ -3374,7 +3372,7 @@
         </div>
       </div>
       <div class="actions">
-        <button type="button" id="followup-act-complete" class="primary">Enregistrer &amp; compléter</button>
+        <button type="button" id="followup-act-complete" class="primary">Enregistrer et compléter</button>
         <button type="button" id="followup-act-save" class="secondary">Enregistrer</button>
         <button type="button" id="followup-act-postpone" class="secondary">Reporter +7 j</button>
         <button type="button" id="followup-act-cancel" class="danger-subtle">Annuler ce suivi</button>
@@ -3469,7 +3467,7 @@
       <h2 id="tableau-donate-title">Soutenir pharmasoins.ca</h2>
       <button type="button" class="secondary" id="tableau-donate-close" aria-label="Fermer">×</button>
     </div>
-    <p id="tableau-donate-lead" class="small">Pharmasoins.ca reste gratuit, sans dépendance à un fournisseur et open source (GNU GPLv3).</p>
+    <p id="tableau-donate-lead" class="small">Pharmasoins.ca reste gratuit, sans dépendance imposée et open source (GNU GPLv3).</p>
     <p id="tableau-donate-costs" class="tableau-don-costs small">L’entretien du site, l’hébergement, les références cliniques publiques et l’IA clinique en mode démo gratuit entraînent des frais continus. Votre contribution volontaire aide à garder ces outils actifs et gratuits pour toute la profession.</p>
     <div class="tableau-don-widget">
       <p id="tableau-don-card-label" class="tableau-don-card-label">Carte, Apple Pay ou Google Pay</p>
@@ -3760,7 +3758,7 @@
           <summary id="production-dpa-summary" class="small">Liens directs vers les ententes de confidentialité et modèles à remplir</summary>
           <div class="byok-advanced-body small">
             <p class="byok-links"><strong id="prod-dpa-cql-label">CQL Canada :</strong> <a href="https://app.cql.ca" target="_blank" rel="noopener noreferrer">Portail CQL</a> · <a href="https://cql.ca/privacy.html" target="_blank" rel="noopener noreferrer">Confidentialité</a> · <a href="https://cql.ca/terms.html" target="_blank" rel="noopener noreferrer">Conditions</a></p>
-            <p class="byok-links"><strong id="prod-dpa-sms-label">Fournisseurs SMS :</strong> <a href="https://www.pingram.io/privacy" target="_blank" rel="noopener noreferrer">Pingram Canada</a> · <a href="https://www.clicksend.com/ca/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">ClickSend</a> · <a href="https://voip.ms/privacy-policy" target="_blank" rel="noopener noreferrer">VoIP.ms Canada</a> · <a href="https://telnyx.com/legal/data-processing-addendum" target="_blank" rel="noopener noreferrer">Entente Telnyx</a> · <a href="https://telnyx.com/data-privacy" target="_blank" rel="noopener noreferrer">Confidentialité Telnyx</a> · <a href="https://telnyx.com/legal/technical-organizational-security-practices" target="_blank" rel="noopener noreferrer">Sécurité Telnyx</a></p>
+            <p class="byok-links"><strong id="prod-dpa-sms-label">Fournisseurs de SMS :</strong> <a href="https://www.pingram.io/privacy" target="_blank" rel="noopener noreferrer">Pingram Canada</a> · <a href="https://www.clicksend.com/ca/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">ClickSend</a> · <a href="https://voip.ms/privacy-policy" target="_blank" rel="noopener noreferrer">VoIP.ms Canada</a> · <a href="https://telnyx.com/legal/data-processing-addendum" target="_blank" rel="noopener noreferrer">Entente Telnyx</a> · <a href="https://telnyx.com/data-privacy" target="_blank" rel="noopener noreferrer">Confidentialité Telnyx</a> · <a href="https://telnyx.com/legal/technical-organizational-security-practices" target="_blank" rel="noopener noreferrer">Sécurité Telnyx</a></p>
             <p class="byok-links"><strong id="prod-dpa-tpl-label">Modèles Pharmasoins :</strong> <a href="/contrat-art77" target="_blank" rel="noopener noreferrer">Guide de conformité</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/efvp-art106-art78-modele.md" target="_blank" rel="noopener noreferrer">Modèle d’évaluation de confidentialité</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/registre-pst-art107-modele.md" target="_blank" rel="noopener noreferrer">Modèle de registre interne</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer">Fiche d’adoption Québec</a></p>
           </div>
         </details>
@@ -3795,7 +3793,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261225-audit1"></script>
-  <script type="module" src="/site-lang.js?v=20261225-audit1"></script>
+  <script type="module" src="/tableau.js?v=20261225-ux12"></script>
+  <script type="module" src="/site-lang.js?v=20261225-ux12"></script>
 </body>
 </html>

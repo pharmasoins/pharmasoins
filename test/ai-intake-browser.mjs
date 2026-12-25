@@ -520,7 +520,7 @@ try {
 
   // Merged Intervention pharmacien section keeps Précisions in main column and Claimability/Références side-by-side on desktop.
   await staffPage.locator('#intervention-block').waitFor({ state: 'visible' });
-  assert.equal((await staffPage.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner résumé (IA)');
+  assert.equal((await staffPage.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner le résumé (IA)');
   for (const presentId of ['eval-assessment', 'intervention-patient-summary', 'patient-summary-sync-badge', 'copy-patient-summary-btn', 'copy-local-btn', 'copy-ai-btn', 'print-case-btn', 'export-case-pdf-btn', 'ai-preview-btn']) {
     assert.equal(await staffPage.locator(`#${presentId}`).count(), 1, `#${presentId} must exist`);
   }

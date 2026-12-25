@@ -12736,21 +12736,93 @@ button.cal-day-add-slot:hover {
   color: #93c5fd;
 }
 .direct-link-zero-setup-box {
-  margin-bottom: 0.75rem;
-  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.5rem;
+  padding: 0.65rem 0.8rem;
   border-radius: 10px;
   border: 1px solid var(--ps-border-ui);
-  background: color-mix(in srgb, var(--ps-blue-050) 42%, var(--ps-surface));
+  background: color-mix(in srgb, var(--ps-blue-050) 36%, var(--ps-surface));
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
 }
 .direct-link-zero-setup-actions {
-  margin: 0.45rem 0 0.35rem;
-  gap: 0.45rem;
+  margin: 0;
+  gap: 0.4rem;
 }
 .direct-link-zero-setup-box p {
   margin: 0;
 }
-.direct-link-optional-head {
+.direct-link-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid var(--ps-border-ui);
+}
+.direct-link-status-pill.is-ready {
+  border-color: var(--ps-teal-600);
+  background: var(--ps-teal-050);
+  color: #0f5132;
+}
+:root[data-theme="dark"] .direct-link-status-pill.is-ready {
+  border-color: #2dd4bf;
+  background: #134e4a;
+  color: #ccfbf1;
+}
+.direct-link-status-pill.is-off {
+  border-color: color-mix(in srgb, var(--ps-warn) 55%, var(--ps-border-ui));
+  background: var(--ps-warn-bg);
+  color: var(--ps-warn);
+}
+:root[data-theme="dark"] .direct-link-status-pill.is-off {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(120, 53, 15, 0.38);
+  color: #fcd34d;
+}
+.direct-link-more-details {
+  margin-top: 0.1rem;
+}
+.direct-link-more-details summary {
+  cursor: pointer;
+  color: var(--ps-blue-700);
+  font-weight: 600;
+  padding: 0.15rem 0;
+}
+:root[data-theme="dark"] .direct-link-more-details summary {
+  color: #93c5fd;
+}
+.direct-link-more-details[open] .direct-link-zero-setup-actions {
   margin-top: 0.4rem;
+}
+.direct-link-send-controls-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.direct-link-send-controls-wrap[hidden],
+.direct-link-sms-fallback[hidden] {
+  display: none;
+}
+.direct-link-sms-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px dashed color-mix(in srgb, var(--ps-warn) 45%, var(--ps-border-ui));
+  background: color-mix(in srgb, var(--ps-warn-bg) 45%, var(--ps-surface));
+}
+.direct-link-sms-fallback p {
+  margin: 0;
+  flex: 1 1 16rem;
+}
+.direct-link-optional-head {
+  margin-top: 0.2rem;
 }
 .byok-transfer-box {
   display: flex;
@@ -13912,32 +13984,25 @@ button.wiz-choice-btn[aria-checked="true"] {
 :root[data-theme="dark"] .top .bar-utils button.site-lang-toggle span { color: var(--ps-muted); }
 :root[data-theme="dark"] .top .bar-utils button.site-lang-toggle span.is-active { color: var(--ps-ink); }
 
-/* Persistent clinical safety strip on /formulaire, /demandes, /remise */
+/* Compact one-time clinical safety strip shown at top of /formulaire, /demandes, /remise (never sticky) */
 .intake-safety-strip {
-  position: sticky;
-  top: 0;
-  z-index: 25;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  margin: 0 0 0.75rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--ps-danger) 35%, var(--ps-line));
-  background: color-mix(in srgb, var(--ps-danger-bg) 88%, var(--ps-surface));
+  gap: 0.45rem;
+  margin: 0 0 0.55rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--ps-danger) 30%, var(--ps-line));
+  background: color-mix(in srgb, var(--ps-danger-bg) 72%, var(--ps-surface));
   color: var(--ps-ink);
-  font-size: 0.9rem;
-  line-height: 1.35;
+  font-size: 0.82rem;
+  line-height: 1.3;
 }
 .intake-safety-strip p { margin: 0; }
 .intake-safety-strip a {
   color: var(--ps-danger);
   font-weight: 700;
   text-decoration: underline;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 0.35rem;
 }
 .emergency-alert-actions {
   display: flex;

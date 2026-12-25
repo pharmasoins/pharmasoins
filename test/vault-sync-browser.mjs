@@ -800,7 +800,7 @@ try {
   assert.equal((await ws1.locator('#ai-panel-title').innerText()).trim(), 'Suggestion IA (pharmacien)');
   assert.doesNotMatch(await ws1.locator('body').innerText(), /Sans PII|IA OpenCode Go|Pharmasoins MCP|DKG clinique|Analyse déterministe sans transmission externe/i);
   await ws1.locator('#section-pharmacist-eval #intervention-block').waitFor({ state: 'visible' });
-  assert.equal((await ws1.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner résumé (IA)');
+  assert.equal((await ws1.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner le résumé (IA)');
   for (const presentId of ['eval-assessment', 'intervention-patient-summary', 'copy-local-btn', 'copy-ai-btn', 'print-case-btn', 'export-case-pdf-btn', 'ai-preview-btn']) {
     assert.equal(await ws1.locator(`#${presentId}`).count(), 1, `#${presentId} must exist`);
   }

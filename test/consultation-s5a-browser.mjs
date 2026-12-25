@@ -453,7 +453,7 @@ try {
   );
 
   await signin.locator('#section-pharmacist-eval #intervention-block').waitFor({ state: 'visible' });
-  assert.equal((await signin.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner résumé (IA)');
+  assert.equal((await signin.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner le résumé (IA)');
   for (const presentId of ['eval-assessment', 'intervention-patient-summary', 'copy-local-btn', 'copy-ai-btn', 'print-case-btn', 'export-case-pdf-btn', 'ai-preview-btn']) {
     assert.equal(await signin.locator(`#${presentId}`).count(), 1, `#${presentId} must exist`);
   }

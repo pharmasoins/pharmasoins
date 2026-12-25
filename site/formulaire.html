@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
   <meta name="referrer" content="no-referrer">
   <title>Demande de consultation — Pharmasoins</title>
-  <link rel="stylesheet" href="/intake.css?v=20261225-audit1">
-  <link rel="modulepreload" href="/intake.js?v=20261225-audit1">
+  <link rel="stylesheet" href="/intake.css?v=20261225-ux12">
+  <link rel="modulepreload" href="/intake.js?v=20261225-ux12">
   <link rel="modulepreload" href="/relay/v1/central/handoff-definition.js">
   <script src="/theme.js?v=20261225-audit1"></script>
   <meta name="description" content="Formulaire de consultation Pharmasoins : choisissez votre pharmacie, décrivez votre besoin et transmettez votre demande de façon sécurisée.">
@@ -91,7 +91,7 @@
       <p id="prior-pharmacy" class="pharmacy"></p>
       <p class="note small" id="prior-draft-notice" data-i18n="priorDraftNotice"></p>
       <fieldset class="prior">
-        <legend data-i18n="priorLegend">Avez-vous déjà un dossier à cette pharmacie?</legend>
+        <legend data-i18n="priorLegend">Avez-vous déjà un dossier à cette pharmacie ?</legend>
         <label><input type="radio" name="prior-file" value="yes"> <span data-i18n="priorYes">Oui, j’ai déjà un dossier</span></label>
         <label><input type="radio" name="prior-file" value="no"> <span data-i18n="priorNo">Non, pas encore</span></label>
         <label><input type="radio" name="prior-file" value="unsure"> <span data-i18n="priorUnsure">Je ne sais pas</span></label>
@@ -203,7 +203,7 @@
                 <div class="consent-scroll">
                   <ul class="consent-points">
                     <li id="patient-privacy-consent-purpose">Pourquoi : ces informations aident votre pharmacien à évaluer votre situation et à assurer votre suivi.</li>
-                    <li id="patient-privacy-consent-storage">Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est chiffré et supprimé du serveur après au plus 24 h. Un outil informatique au Canada (ou localement à la pharmacie) peut aider à organiser la note sans vos renseignements personnels directs; le pharmacien vérifie toujours la note.</li>
+                    <li id="patient-privacy-consent-storage">Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est chiffré et supprimé du serveur au plus tard après 24 h. Un outil informatique au Canada (ou localement à la pharmacie) peut aider à organiser la note sans vos renseignements personnels directs; le pharmacien vérifie toujours la note.</li>
                     <li id="patient-privacy-consent-remote">Suivi à distance et urgence : vous acceptez un suivi à distance, tout en pouvant consulter en personne à la pharmacie. En cas d’urgence, appelez le 911 ou Info-Santé 811.</li>
                     <li id="patient-privacy-consent-rights">Vos droits : vous pouvez demander l’accès, la correction ou le retrait de votre consentement auprès du responsable de la confidentialité de votre pharmacie (ou <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> pour le site).</li>
                   </ul>
@@ -339,7 +339,7 @@
       <p id="pending-pharmacy" class="pharmacy"></p>
       <p class="error" id="pending-error" role="alert" hidden></p>
       <div class="actions">
-        <button id="pending-retry" type="button" class="primary" data-i18n="pendingRetry">Vérifier de nouveau</button>
+        <button id="pending-retry" type="button" class="primary" data-i18n="pendingRetry">Vérifier à nouveau</button>
         <button id="pending-restart" type="button" class="secondary" hidden data-i18n="expiredRestart">Nouveau formulaire avec mes réponses</button>
       </div>
       <p class="note" data-i18n="pendingHoldNote">Ne fermez pas cette page avant d’avoir vérifié. Aucun nouveau formulaire ne sera créé
@@ -402,6 +402,6 @@
       </div>
     </dialog>
   </main>
-  <script type="module" src="/intake.js?v=20261225-audit1"></script>
+  <script type="module" src="/intake.js?v=20261225-ux12"></script>
 </body>
 </html>

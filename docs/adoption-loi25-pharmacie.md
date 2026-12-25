@@ -29,7 +29,7 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 - [ ] **Ouverture directe sans mot de passe** : non utilisée ☐ / utilisée ☐ — si utilisée, une
       justification écrite et signée est jointe (les dossiers ne sont alors protégés que par les
       permissions du système d’exploitation).
-- [ ] **Registre nominatif du personnel (NIP PBKDF2), journal d’audit intégral et registre art. 265 LRSSS**
+- [ ] **Registre nominatif du personnel (NIP PBKDF2), journal d’audit intégral et registre de l’art. 265 LRSSS**
       activés dans **Paramètres → Dossier & sauvegardes** : chaque membre s’identifie avant d’ouvrir un
       dossier, les consultations et écritures sont journalisées sans troncature et les communications externes
       sont consignées pour export CSV/JSON.
@@ -57,11 +57,11 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 
 | Service | Utilisation prévue | Statut |
 | --- | --- | --- |
-| **IA directe BYOK — CQL Canada (`https://direct.api.cql.ca/v1`)** (`Digby-Dart-1`, mode *Approfondi* `DeepSeek-V4.1-Flash-1214`, Colombie-Britannique, **ZDR**, appel direct du navigateur) | Rédaction documentaire assistée (SOAP), questions d’accueil, traduction — contrat direct 2 parties `Pharmacie ↔ CQL` (zéro transit `api.pharmasoins.ca`) | ☐ Activé (clé propre + DPA CQL signée) ☐ Désactivé |
+| **IA directe BYOK — CQL Canada (`https://direct.api.cql.ca/v1`)** (`Digby-Dart-1`, mode *Approfondi* `DeepSeek-V4.1-Flash-1214`, Colombie-Britannique, **ZDR**, appel direct du navigateur) | Rédaction documentaire assistée (SOAP), questions d’accueil, traduction — contrat direct entre 2 parties `Pharmacie ↔ CQL` (aucun transit par `api.pharmasoins.ca`) | ☐ Activé (clé propre + DPA CQL signée) ☐ Désactivé |
 | **IA — auto-hébergée** (Ollama / LM Studio / vLLM / llama.cpp sur l’infrastructure de la pharmacie) | Aucune sortie infonuagique (100 % local) | ☐ Activé ☐ Désactivé |
 | **IA — désactivée** (mode hors ligne dans **Paramètres → IA clinique**) | Protocoles cliniques locaux hors ligne seulement, zéro sortie réseau | ☐ Activé ☐ Désactivé |
 | **Boîte QR éphémère chiffrée dans le navigateur** (Cloudflare, facultative — désactivable en mode hors ligne strict ou via serveur LAN local) | Collecte d’accueil ; paquets chiffrés AES-256-GCM pour la clé de la pharmacie supprimés dès récupération (max **24 h**) | ☐ Compris ☐ Mode hors ligne / LAN utilisé |
-| **Partage SMS / courriel** (`SELF_HOSTED_MODE=false` sur `pharmasoins.ca` : envoi hébergé **désactivé**) | Copier-coller PMS, messagerie propre à la pharmacie, ou compte SMS direct côté navigateur (Pingram Canada, ClickSend, VoIP.ms, Telnyx — lien générique sans PHI uniquement) | ☐ Copier-coller / propre courriel ☐ Compte SMS direct (DPA archivée) |
+| **Partage SMS / courriel** (`SELF_HOSTED_MODE=false` sur `pharmasoins.ca` : envoi hébergé **désactivé**) | Copier-coller PMS, messagerie propre à la pharmacie, ou compte SMS direct côté navigateur (Pingram Canada, ClickSend, VoIP.ms, Telnyx — lien générique sans PHI uniquement) | ☐ Copier-coller / courriel propre ☐ Compte SMS direct (DPA archivée) |
 | **Télécopie / relais privé auto-hébergé** (`SELF_HOSTED_MODE=true` sur serveur de la pharmacie seulement) | Désactivé sur `pharmasoins.ca` ; si activé en auto-hébergement, une EFVP distincte est requise | ☐ Non utilisé ☐ Auto-hébergé — EFVP jointe |
 
 - [ ] Aucun renseignement clinique n’est envoyé par SMS ou par courriel.
@@ -80,7 +80,7 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 
 ## 4. Validation des documents et des contrats — *Documents & agreements*
 
-- [ ] **Ententes DPA directes (2 parties)** obtenues et archivées directement par la pharmacie auprès de
+- [ ] **Ententes DPA directes (entre 2 parties)** obtenues et archivées directement par la pharmacie auprès de
       ses fournisseurs choisis : **CQL Canada** (`privacy@cql.ca`, si IA CQL activée), fournisseur SMS choisi
       (Pingram Canada, ClickSend, VoIP.ms ou Telnyx, si SMS direct activé) et son propre hébergeur local/infonuagique
       le cas échéant. *(Aucun contrat fournisseur art. 77 n’est signé avec `pharmasoins.ca`.)*

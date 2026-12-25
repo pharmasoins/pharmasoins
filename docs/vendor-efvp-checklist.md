@@ -184,7 +184,7 @@ Points à consigner pour chaque fournisseur avant activation :
 
 - [ ] Base légale et finalité de la communication (assistance documentaire au pharmacien, jamais décision automatisée).
 - [ ] Catégories transmises : uniquement du texte filtré par les deux couches de minimisation ; aucune image par défaut.
-- [ ] Sensibilité, volume, fréquence et durée de conservation chez le fournisseur (ZDR et zéro journalisation sur le proxy `ca-montreal-1` + CQL ; local pour l’auto-hébergement).
+- [ ] Sensibilité, volume, fréquence et durée de conservation chez le fournisseur (ZDR et absence de journalisation sur le proxy `ca-montreal-1` + CQL ; local pour l’auto-hébergement).
 - [ ] Mesures : minimisation, séparation locale des identifiants et bandes d’âge de 5 ans, pare-feu de sortie, TLS 1.3, garde-fou d’hôte `direct.api.cql.ca`, blocage des outils web externes, coupe-circuit budgétaire et secret serveur `CQL_API_KEY` (`/etc/pharmasoins/proxy.env`, `0640`).
 - [ ] Risque résiduel : noms de personnes non détectés dans le texte libre ; métadonnées EXIF seules retirées des images.
 - [ ] Mention explicite dans la politique de confidentialité (`PRIVACY.md` et `site/documents.html#confidentialite`, section 10).

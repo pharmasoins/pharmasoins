@@ -188,7 +188,7 @@ test('agent workflow keeps patient documents outside the knowledge service and b
     assert.match(text, /Jamais au graphe/);
     assert.match(text, /réglages sécurisés/);
   }
-  assert.match(html, /site\.js\?v=20261128-public-ux/);
+  assert.match(html, /site\.js\?v=20261225-ux12/);
   assert.match(html, /styles\.css\?v=20261206-ux1/);
 });
 
@@ -328,7 +328,7 @@ test('audience pages carry the current stylesheet and site script versions', asy
     const script = html.match(/src="\/site\.js\?v=([^"]+)"/);
     if (script) scripts.add(script[1]);
   }
-  assert.deepEqual([...scripts], ['20261128-public-ux']);
+  assert.deepEqual([...scripts], ['20261225-ux12']);
 });
 
 test('site script degrades silently on pages without the copy button or the status block', () => {

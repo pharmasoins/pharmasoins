@@ -82,7 +82,7 @@ Tous les services ci-dessous sont facultatifs et n’exposent jamais de données
 
 - `site/` — Pages publiques statiques, formulaire patient (`intake.js`), lecture/remise QR (`remise.js`), dossier chiffré local (`pharmacy-vault.js`, `vault-adapters.js`), tableau de bord pharmacie (`tableau.html`, `tableau.js`) et module de dons Stripe (`don.html`, `don.js`).
 - `functions/` — Fonctions Cloudflare Pages (`/api/donate/*`, `/api/email-receipt`, `/api/places/*`, `/api/ai/*`, `/api/remote-vault/*`, `/mcp`, `/status`, `/relay/v1/*`).
-- `clinical/shared/` — Moteur cryptographique WebCrypto (`vault-crypto.mjs`), helpers RAMQ, protocoles Loi 67, catalogue de références, domaine vaccination et assistant IA dé-identifié.
+- `clinical/shared/` — Moteur cryptographique WebCrypto (`vault-crypto.mjs`), utilitaires RAMQ, protocoles Loi 67, catalogue de références, domaine vaccination et assistant IA dé-identifié.
 - `cloudflare/` — Schéma et Worker optionnel (dont D1/R2 pour l’accès distant) pour déploiements auto-hébergés privés.
 - `relay/` & `connector/` — Briques d’auto-hébergement privées pour connecteur local ou relais dédié.
 - `scripts/` — Génération `dist/` (`build-pages.mjs`), serveur LAN (`pharmacy-vault-server.mjs`), configuration de l’accès distant (`setup-remote-vault-cloudflare.mjs`), ingestion de sources publiques et vérification CI.

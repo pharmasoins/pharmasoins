@@ -71,7 +71,7 @@ l'appareil par réencodage canvas) : **l'analyse d'images par vision demeure dé
 appels infonuagiques. La **dictée vocale par navigateur (`SpeechRecognition`) a été entièrement
 retirée** afin d'éviter toute transmission audio vers des serveurs tiers de navigateur.
 
-### 2.4 Point de terminaison auto-hébergé optionnel (navigateur uniquement)
+### 2.4 Adresse auto-hébergée optionnelle (navigateur uniquement)
 
 Une pharmacie peut plutôt activer, **en option**, un point de terminaison **auto-hébergé compatible
 OpenAI** exécuté **uniquement dans son navigateur** :
@@ -107,7 +107,7 @@ sauf si la pharmacie active le mode hors ligne strict ou désactive l'option dan
 Statistiques d’usage anonymes** (`ps_usage_telemetry_opt_out_v1`). Le navigateur enregistre uniquement
 ce qui est strictement nécessaire : langue, thème, préférence de compteurs techniques, brouillon
 temporaire sans RAMQ (`ps_consultation_draft_v1`), reçus locaux (`pharmasoins.handoffs.v1`) et, pour
-la pharmacie, son dossier local chiffré (plus, uniquement en cas d'hébergement relais privé
+la pharmacie, son dossier local chiffré (ainsi que, uniquement en cas d'hébergement relais privé
 optionnel ou d'accès à distance facultatif, les témoins techniques `HttpOnly; Secure; SameSite=Strict`).
 Ces données peuvent être effacées en tout temps.
 

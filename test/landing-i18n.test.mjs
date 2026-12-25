@@ -34,7 +34,7 @@ test('landing page keeps updated tags, concise QR copy, history benefit, and hea
   assert.match(html, /src="\/site-lang\.js\?v=[^"]+"/);
   assert.doesNotMatch(html, /href="\/agent\.html"/);
   assert.match(html, /Conçu par un pharmacien communautaire/);
-  assert.match(html, /Pensé pour les officines du Québec et les activités encadrées par les Projets de Loi 31, 41 et 67\./);
+  assert.match(html, /Pensé pour les pharmacies du Québec et les activités encadrées par les projets de loi 31, 41 et 67\./);
   assert.match(html, /Code transparent sous licence GNU GPLv3, auditable et ouvert au grand public sur GitHub\./);
 });
 

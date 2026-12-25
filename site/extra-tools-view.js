@@ -340,14 +340,28 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     };
   }
 
-  function applyRequesterToInputs(reqObj) {
-    trPharmName.input.value = reqObj.pharmacyName || '';
-    trPharmAddr.input.value = reqObj.address || '';
-    trPharmPhone.input.value = reqObj.phone || '';
-    trPharmFax.input.value = reqObj.fax || '';
-    trPharmacist.input.value = reqObj.pharmacistName || '';
-    trLicense.input.value = reqObj.licenseNumber || '';
-    savedPharmacists = normalizeSavedPharmacistList(reqObj.pharmacists);
+  let requesterDirty = false;
+  function applyRequesterToInputs(reqObj, { preserveUserInput = false } = {}) {
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
+    const setField = (inputEl, val) => {
+      if (preserveUserInput && (requesterDirty || active === inputEl)) return;
+      inputEl.value = val || '';
+    };
+    setField(trPharmName.input, reqObj.pharmacyName);
+    setField(trPharmAddr.input, reqObj.address);
+    setField(trPharmPhone.input, reqObj.phone);
+    setField(trPharmFax.input, reqObj.fax);
+    setField(trPharmacist.input, reqObj.pharmacistName);
+    setField(trLicense.input, reqObj.licenseNumber);
+    if (!preserveUserInput || !savedPharmacists.length) {
+      savedPharmacists = normalizeSavedPharmacistList(reqObj.pharmacists);
+    } else if (Array.isArray(reqObj.pharmacists) && reqObj.pharmacists.length) {
+      const byId = new Map(savedPharmacists.map((ph) => [ph.id, ph]));
+      for (const ph of normalizeSavedPharmacistList(reqObj.pharmacists)) {
+        if (!byId.has(ph.id)) byId.set(ph.id, ph);
+      }
+      savedPharmacists = [...byId.values()];
+    }
     const matched = trPharmacist.input.value.trim()
       ? savedPharmacists.find((ph) => ph.name.toLowerCase() === trPharmacist.input.value.trim().toLowerCase())
       : null;
@@ -366,6 +380,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     try {
       const reply = await api('pharmacy-tools-save', { transferRequester: next });
       if (reply?.ok) {
+        requesterDirty = false;
         savedPharmacists = normalizeSavedPharmacistList(reply.tools?.transferRequester?.pharmacists ?? next.pharmacists);
         storeTools.transferRequester = { ...next, pharmacists: savedPharmacists.map((ph) => ({ ...ph })) };
         lastSavedRequesterJson = JSON.stringify(storeTools.transferRequester);
@@ -381,11 +396,15 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   }
 
   for (const field of [trPharmName.input, trPharmAddr.input, trPharmPhone.input, trPharmFax.input]) {
-    field.addEventListener('input', updateRequesterSummary);
+    field.addEventListener('input', () => {
+      requesterDirty = true;
+      updateRequesterSummary();
+    });
     field.addEventListener('blur', () => { void persistRequester({ announce: false }); });
   }
   for (const field of [trPharmacist.input, trLicense.input]) {
     field.addEventListener('input', () => {
+      requesterDirty = true;
       updateRequesterSummary();
       syncPharmacistSelectFromInputs();
     });
@@ -786,7 +805,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     // Block 5: Information complémentaire + Notes + Notes particulières
     const extraLine = [
       trInsurance.checked ? 'Assurances: Oui' : 'Assurances: Non',
-      trMaster.checked ? 'Joindre dossier maître: Oui' : '',
+      trMaster.checked ? 'Joindre le dossier maître : Oui' : '',
     ].filter(Boolean).join(' | ');
     const compBlock = node('div', 'tools-print-block');
     compBlock.append(
@@ -962,7 +981,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const tsHeaderRow = node('div', 'tools-section-head');
   const tsHeading = node('h3', '', 'Feuille de temps / Horaire');
   tsHeading.id = 'tools-timesheet-title';
-  const tsSub = node('p', 'small muted', 'Créez un ou plusieurs modèles d’horaire enregistrés (équipes, titres imprimés et quarts par défaut) — conservés localement sur 2 semaines (lundi au samedi).');
+  const tsSub = node('p', 'small muted', 'Créez un ou plusieurs modèles d’horaire enregistrés (équipes, titres imprimés et quarts par défaut) — conservés localement pendant 2 semaines (lundi au samedi).');
   tsHeaderRow.append(tsHeading, tsSub);
 
   const tsPresetBar = node('div', 'tools-ts-preset-bar');
@@ -1622,7 +1641,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
         },
         posterLabel: String(tools.posterLabel ?? ''),
       };
-      applyRequesterToInputs(storeTools.transferRequester);
+      applyRequesterToInputs(storeTools.transferRequester, { preserveUserInput: true });
       lastSavedRequesterJson = JSON.stringify(readRequesterFromInputs());
 
       disarmDeletePreset();
@@ -1707,7 +1726,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     set(dpPrintBtn, en ? 'Print' : 'Imprimer');
     set(tsSub, en
       ? 'Create one or more named presets (teams, printed titles, and default shifts) — saved locally for 2 weeks (Monday to Saturday).'
-      : 'Créez un ou plusieurs modèles d’horaire enregistrés (équipes, titres imprimés et quarts par défaut) — conservés localement sur 2 semaines (lundi au samedi).');
+      : 'Créez un ou plusieurs modèles d’horaire enregistrés (équipes, titres imprimés et quarts par défaut) — conservés localement pendant 2 semaines (lundi au samedi).');
     set(tsPresetBar.querySelector('.tools-ts-preset-label'), en ? 'Presets:' : 'Préréglages :');
     set(tsPresetNameInput.label, en ? 'Preset name' : 'Nom du préréglage');
     set(tsPharmInput.label, en ? 'Pharmacy name' : 'Nom de la pharmacie');
@@ -1743,10 +1762,11 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
         posterLabel: '',
       };
       lastSavedRequesterJson = '';
+      requesterDirty = false;
       disarmDeletePreset();
       tsEditingMode = 'edit';
       tsDraftSourceShifts = { week1: [], week2: [] };
-      applyRequesterToInputs(storeTools.transferRequester);
+      applyRequesterToInputs(storeTools.transferRequester, { preserveUserInput: false });
       tsPresetNameInput.input.value = 'Horaire principal';
       tsPharmInput.input.value = '';
       tsSheetTitleInput.input.value = '';

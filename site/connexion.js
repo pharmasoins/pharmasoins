@@ -615,7 +615,7 @@ async function init() {
         if ($('login-status')) {
           $('login-status').textContent = isEn
             ? 'Remote session signed out and this browser was forgotten — sign in to another pharmacy.'
-            : 'Session distante déconnectée et appareil oublié — connectez-vous à une autre pharmacie.';
+            : 'Session distante fermée et appareil oublié — connectez-vous à une autre pharmacie.';
         }
       } else {
         if (remoteStatus.authenticated === true) {

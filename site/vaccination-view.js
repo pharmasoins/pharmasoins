@@ -43,14 +43,14 @@ const STATUS_LABELS_EN = {
 const isVaccEn = () => document.documentElement?.dataset?.siteLang === 'en';
 const vaccStatusLabel = (status) => (isVaccEn() ? (STATUS_LABELS_EN[status] || STATUS_LABELS[status] || status) : (STATUS_LABELS[status] || status));
 const PRE_IMMUNIZATION_QUESTIONS = [
-  ['health', 'Avez-vous un problème de santé nécessitant un suivi médical, prenez-vous des médicaments ou votre état de santé a-t-il changé récemment?'],
-  ['immunosuppression', 'Votre système immunitaire est-il affaibli par une maladie ou par des médicaments?'],
-  ['reactions', 'Avez-vous déjà eu une réaction allergique grave ou une réaction après un vaccin nécessitant des soins médicaux?'],
-  ['coagulation', 'Avez-vous un trouble de la coagulation ou prenez-vous un anticoagulant?'],
-  ['bloodProducts', 'Avez-vous reçu une transfusion ou des immunoglobulines dans les 11 derniers mois, ou un vaccin vivant dans les 4 dernières semaines?'],
-  ['pregnancy', 'Êtes-vous enceinte ou pourriez-vous l’être?'],
-  ['maternalBiologics', 'Pour un nourrisson de moins de 6 mois : sa mère a-t-elle reçu un médicament biologique pendant la grossesse?'],
-  ['precautions', 'Existe-t-il une autre contre-indication ou précaution à vérifier selon le Protocole d’immunisation du Québec (PIQ)?'],
+  ['health', 'Avez-vous un problème de santé nécessitant un suivi médical, prenez-vous des médicaments ou votre état de santé a-t-il changé récemment ?'],
+  ['immunosuppression', 'Votre système immunitaire est-il affaibli par une maladie ou par des médicaments ?'],
+  ['reactions', 'Avez-vous déjà eu une réaction allergique grave ou une réaction après un vaccin nécessitant des soins médicaux ?'],
+  ['coagulation', 'Avez-vous un trouble de la coagulation ou prenez-vous un anticoagulant ?'],
+  ['bloodProducts', 'Avez-vous reçu une transfusion ou des immunoglobulines dans les 11 derniers mois, ou un vaccin vivant dans les 4 dernières semaines ?'],
+  ['pregnancy', 'Êtes-vous enceinte ou pourriez-vous l’être ?'],
+  ['maternalBiologics', 'Pour un nourrisson de moins de 6 mois : sa mère a-t-elle reçu un médicament biologique pendant la grossesse ?'],
+  ['precautions', 'Existe-t-il une autre contre-indication ou précaution à vérifier selon le Protocole d’immunisation du Québec (PIQ) ?'],
 ];
 const LOT_VACCINE_LABELS = {
   grippe: 'Grippe',
@@ -178,7 +178,7 @@ function buildTriageNode(prefix = '') {
   const pneumonieTriage = el('div', 'vacc-triage-vaccine hidden');
   pneumonieTriage.id = p('PneumonieTriage');
   pneumonieTriage.append(
-    makeSelectLabel('Dose contre la pneumonie reçue depuis 65 ans?', p('PneumoniaDoseAfter65'), [
+    makeSelectLabel('Dose contre la pneumonie reçue depuis 65 ans ?', p('PneumoniaDoseAfter65'), [
       ['', 'Choisir'],
       ['oui', 'Oui'],
       ['non', 'Non'],
@@ -398,15 +398,15 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
     $('#vacc-restoreMode').disabled = !pharmacist || !configured;
 
     if (!pharmacist) {
-      $('#vacc-backupNotice').textContent = 'Sauvegarde AES-256-GCM et révision en lot réservées au compte pharmacien.';
+      $('#vacc-backupNotice').textContent = 'La sauvegarde chiffrée et la révision en lot sont réservées au compte pharmacien.';
       clearPendingRestore();
     } else if (!configured) {
       $('#vacc-backupNotice').textContent = 'Sauvegarde chiffrée indisponible : aucune clé de sauvegarde serveur configurée.';
       clearPendingRestore();
     } else if (backupStatus.legacyImportSupported) {
-      $('#vacc-backupNotice').textContent = 'Les sauvegardes de vaccination sont chiffrées par enveloppe AES-256-GCM liée à cette pharmacie. En mode dossier local partagé, « Choisir une sauvegarde » accepte aussi un export JSON Réclamacie (reclamacie-vaccination), validé et chiffré localement sans transmission en clair.';
+      $('#vacc-backupNotice').textContent = 'Les sauvegardes de vaccination sont chiffrées et liées à cette pharmacie. En mode dossier local partagé, « Choisir une sauvegarde » accepte aussi un export JSON Réclamacie (reclamacie-vaccination), validé et chiffré localement sans transmission en clair.';
     } else {
-      $('#vacc-backupNotice').textContent = 'Les sauvegardes de vaccination sont chiffrées par enveloppe AES-256-GCM liée à cette pharmacie (jamais de données patients en clair).';
+      $('#vacc-backupNotice').textContent = 'Les sauvegardes de vaccination sont chiffrées et liées à cette pharmacie (jamais de données patients en clair).';
     }
   }
 
@@ -1141,7 +1141,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
   async function handleQuickError(err) {
     if (err.status === 409 || err.status === 410) {
       await loadBootstrap();
-      showToast('Modification concurrente: horaire actualisé');
+      showToast('Modification concurrente : horaire actualisé');
     } else {
       setSyncStatus('offline', 'Synchronisation interrompue');
       showToast(`Erreur: ${err.message}`);
@@ -1432,7 +1432,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
         else appointments.push(saved);
       }
       manifestStamp = result.manifestUpdatedAt || manifestStamp;
-      showToast(result.appointment ? `2e dose cédulée : ${shortDateLabel(result.appointment.date)} à ${result.appointment.time}` : '2e dose déjà cédulée');
+      showToast(result.appointment ? `2e dose cédulée : ${shortDateLabel(result.appointment.date)} à ${result.appointment.time}` : '2e dose déjà planifiée');
     } catch (err) {
       if (token !== mountToken) return;
       if (err.status === 409 || err.status === 410) await loadBootstrap();
@@ -1521,7 +1521,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
       const booked = Boolean(appointment.vaccineDetails.shingrixSecondDoseAppointmentId);
       const pending = pendingShingrix.has(appointment.id);
       const button = actionButton(
-        booked ? '2e dose déjà cédulée' : pending ? 'Planification…' : 'Céduler 2e dose',
+        booked ? '2e dose déjà planifiée' : pending ? 'Planification…' : 'Céduler 2e dose',
         'secondary vacc-shingrix-second-dose',
         () => scheduleShingrixSecondDose(appointment),
       );
@@ -2750,7 +2750,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
         await loadBootstrap();
         renderScheduleSlots();
         setScheduleInterestError(err.status === 409 && /déjà pris/i.test(err.message)
-          ? 'Ce créneau vient d’être pris. Choisissez une autre case.'
+          ? 'Ce créneau vient d’être pris. Choisissez une autre case horaire.'
           : 'Ce patient a été modifié sur un autre poste. Liste actualisée.');
       } else {
         setScheduleInterestError(`Planification impossible: ${err.message}`);

@@ -1,4 +1,4 @@
-# Modèle d’évaluation des facteurs relatifs à la vie privée (EFVP) et transfert hors Québec — art. 106 & 78 LRSSS / art. 3.3 & 17 Loi 25
+# Modèle d’évaluation des facteurs relatifs à la vie privée (EFVP) et transfert hors Québec — art. 106 et 78 LRSSS / art. 3.3 et 17 Loi 25
 
 > **Document de travail — ne constitue pas un avis juridique.**  
 > Ce modèle permet au RPRP d’une pharmacie (et à son conseiller juridique) de documenter l’EFVP requise pour tout projet d’acquisition, de développement ou de refonte d’un système d’information (art. 106 LRSSS / art. 3.3 Loi 25) ainsi que l’analyse préalable à toute communication de renseignements **hors Québec** (art. 78 LRSSS / art. 17 Loi 25), notamment lorsque la pharmacie connecte directement son propre compte **CQL Canada** en **Colombie-Britannique** (`direct.api.cql.ca/v1`, Mode 2 BYOK — aucun transit par `api.pharmasoins.ca`).
@@ -20,7 +20,7 @@
 
 ## 2. Nécessité, proportionnalité et alternatives moins intrusives
 
-1. **Finalités poursuivies :** pré-collecte structurée de consultation, organisation de suivis cliniques locaux et rédaction assistée de notes pharmaceutiques copiées au logiciel certifié (LGP/SIP-C).
+1. **Finalités poursuivies :** pré-collecte structurée de consultation, organisation de suivis cliniques locaux et rédaction assistée de notes pharmaceutiques copiées dans le logiciel certifié (LGP/SIP-C).
 2. **Alternatives retenues pour limiter l’atteinte :**
    - Stockage principal local chiffré AES-256-GCM sous clés de la pharmacie (aucune base centrale patient sur `pharmasoins.ca`).
    - Dictée vocale navigateur (`SpeechRecognition`) désactivée.

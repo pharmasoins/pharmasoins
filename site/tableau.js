@@ -510,7 +510,7 @@ const INFO_TIPS = Object.freeze({
     en: 'Opens a ready draft in your own inbox (Outlook, Gmail, or desktop email app). Optional: patient emails never pass through our servers.',
   },
   'why-local': {
-    fr: 'Pharmasoins reste gratuit et libre, mais ne peut pas héberger de base centrale de dossiers patients : la Loi 25, la LRSSS et la hausse des cyberattaques demandent que chaque pharmacie garde ses dossiers sous son propre contrôle.',
+    fr: 'Pharmasoins reste gratuit et libre, mais ne peut pas héberger de base centrale de dossiers patients : la Loi 25, la LRSSS et la hausse des cyberattaques exigent que chaque pharmacie garde ses dossiers sous son propre contrôle.',
     en: 'Pharmasoins stays free and open source, and cannot host a central patient database: Quebec Law 25, LRSSS, and rising cyber risks require each pharmacy to keep records under its own control.',
   },
   'qr-relay': {
@@ -518,7 +518,7 @@ const INFO_TIPS = Object.freeze({
     en: 'Your saved files always stay in your local folder. Only the waiting-room QR poster uses an optional temporary encrypted drop box (unreadable by us, deleted on pickup or after 24 h). Turn on strict offline mode in step 3 for zero online transit.',
   },
   'cql-what': {
-    fr: 'Canada Quant Labs est une entreprise canadienne (Colombie-Britannique) qui offre un accès IA sans conservation des données. Votre pharmacie signe son entente directement avec eux — Pharmasoins ne voit jamais vos échanges.',
+    fr: 'Canada Quant Labs est une entreprise canadienne (Colombie-Britannique) qui offre un accès IA sans conservation des données. Votre pharmacie signe son entente directement avec elle — Pharmasoins ne voit jamais vos échanges.',
     en: 'Canada Quant Labs is a Canadian company (British Columbia) offering zero-retention AI access. Your pharmacy signs its agreement directly with them — Pharmasoins never sees your prompts.',
   },
   'local-ai-what': {
@@ -1904,7 +1904,7 @@ function saveAiProviderSettings() {
   }
   const tier = classifyEndpointTier(baseUrl);
   if (tier === 'blocked') {
-    text('ai-settings-message', 'Endpoint refusé : utilisez localhost, un hôte LAN en http ou un hôte public en HTTPS.');
+    text('ai-settings-message', 'Adresse refusée : utilisez localhost, un hôte LAN en http ou un hôte public en HTTPS.');
     return;
   }
   if (tier === 'public' && !$('ai-self-hosted-dpa-check')?.checked) {
@@ -1913,7 +1913,7 @@ function saveAiProviderSettings() {
   }
   if (!model) {
     $('ai-self-hosted-model')?.focus?.();
-    text('ai-settings-message', 'Indiquez le nom du modèle servi (ex. llama3.2).');
+    text('ai-settings-message', 'Indiquez le nom du modèle utilisé (ex. llama3.2).');
     return;
   }
   const apiKey = String($('ai-self-hosted-key')?.value ?? '').trim() || readAiProviderConfig().apiKey;
@@ -1970,7 +1970,7 @@ function syncAiSettingsUi(statusData = lastPublicAiStatus) {
     if (privacyEl) {
       privacyEl.textContent = en
         ? 'External AI inference is disabled for this browser: zero clinical prompts are transmitted outside the workstation. Local reference protocols (OPQ / INESSS / Bill 67) remain available offline.'
-        : 'L’inférence IA externe est désactivée sur ce poste : aucune donnée clinique n’est transmise hors du poste de travail. Les protocoles cliniques locaux (OPQ / INESSS / PL 67) demeurent disponibles hors ligne.';
+        : 'L’analyse IA externe est désactivée sur ce poste : aucune donnée clinique n’est transmise hors du poste de travail. Les protocoles cliniques locaux (OPQ / INESSS / PL 67) demeurent disponibles hors ligne.';
     }
   } else if (isSelfHosted) {
     const modelLabel = String(cfg.model ?? '').trim() || (en ? 'Model not configured' : 'Modèle non configuré');
@@ -2237,6 +2237,7 @@ let currentPatientDossierEntry = null;
 let lastRetentionPreview = null;
 let directLinkChannel = 'sms';
 let directLinkCapabilities = null;
+let directLinkCapabilitiesLoaded = false;
 let directLinkBusy = false;
 
 let vaccModulePromise = null;
@@ -2307,7 +2308,7 @@ async function ensureExtraToolsMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261224-fr1');
+  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261225-ux12');
   const mod = await extraToolsModulePromise;
   if (!extraToolsController && mod?.mountExtraToolsView) {
     extraToolsController = mod.mountExtraToolsView(host, {
@@ -2327,7 +2328,7 @@ async function ensureVaccinationMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!vaccModulePromise) vaccModulePromise = import('/vaccination-view.js?v=20261224-ux11');
+  if (!vaccModulePromise) vaccModulePromise = import('/vaccination-view.js?v=20261225-ux12');
   const mod = await vaccModulePromise;
   if (!vaccController && mod?.mountVaccinationView) {
     vaccController = mod.mountVaccinationView(host, {
@@ -3022,7 +3023,7 @@ function sendDesktopIncomingNotification(item = null, { isTest = false } = {}) {
   const title = en ? 'Pharmasoins — New request' : 'Pharmasoins — Nouvelle demande';
   const codePart = !isTest && item?.caseCode ? ` (${item.caseCode})` : '';
   const body = isTest
-    ? (en ? 'Desktop alert test (no patient data shown).' : 'Test de notification bureau (aucune donnée nominative affichée).')
+    ? (en ? 'Desktop alert test (no patient data shown).' : 'Test de notification de bureau (aucune donnée nominative affichée).')
     : (en
       ? `A new consultation request has arrived${codePart}. Open Consultations to review.`
       : `Une nouvelle demande de consultation est arrivée${codePart}. Ouvrez Consultations pour la traiter.`);
@@ -3070,7 +3071,7 @@ function syncIncomingAlertsUi(customMessage = '') {
   if (typeof Notification !== 'function') {
     statusEl.textContent = en
       ? 'Desktop notifications are unavailable in this browser. The tab title and chime remain active.'
-      : 'Notifications bureau non prises en charge sur ce navigateur. Le titre d’onglet et le son restent actifs.';
+      : 'Les notifications de bureau ne sont pas prises en charge sur ce navigateur. Le titre d’onglet et le son restent actifs.';
     return;
   }
   if (Notification.permission === 'denied') {
@@ -3081,7 +3082,7 @@ function syncIncomingAlertsUi(customMessage = '') {
   }
   statusEl.textContent = en
     ? 'No patient-identifying information (name, RAMQ, reason) is ever shown in desktop notifications.'
-    : 'Aucune donnée nominative (nom, RAMQ, motif) n’est affichée dans la notification bureau.';
+    : 'Aucune donnée nominative (nom, RAMQ, motif) n’est affichée dans la notification de bureau.';
 }
 
 function baseDocumentTitle() {
@@ -3596,7 +3597,7 @@ function renderScheduleRangePopover() {
   } else {
     hint.textContent = en
       ? 'Click a date, then click a second date to view a range.'
-      : 'Cliquez une date, puis une 2e date pour voir une plage.';
+      : 'Cliquez sur une date, puis sur une 2e date pour voir une plage.';
   }
 
   const footer = document.createElement('div');
@@ -5135,7 +5136,7 @@ function frsMissingNote(missing = []) {
     'age-invalid': 'Âge exact',
     'sex-required': 'Sexe',
     'cholesterol-invalid': 'Cholestérol total (mmol/L)',
-    'cholesterol-date-required': 'Date Cholestérol',
+    'cholesterol-date-required': 'Date du cholestérol',
     'chol-invalid': 'Chol total',
     'chol-date-required': 'Date Chol',
     'hdl-invalid': 'HDL (mmol/L)',
@@ -5144,7 +5145,7 @@ function frsMissingNote(missing = []) {
     'bp-date-required': 'Date TA',
     'smoking-required': 'Statut tabagique (Validation Tech / ATP)',
     'smoker-required': 'Statut tabagique (Validation Tech / ATP)',
-    'hta-treatment-required': 'Statut HTA traitée / non traitée',
+    'hta-treatment-required': 'Statut de l’HTA : traitée / non traitée',
   };
   const labels = missing.map((code) => map[code] || code).filter(Boolean);
   return labels.length ? `Requis : ${labels.join(', ')}` : 'Données incomplètes';
@@ -5254,7 +5255,7 @@ function renderCalcScores(reply = selectedCase) {
       available: bmi?.value !== null && bmi?.value !== undefined,
       short: bmiCategory ?? 'À compléter',
       info: bmiIsPediatric
-        ? 'Courbe de croissance pédiatrique requise (< 18 ans) — seuils adultes OMS non applicables.'
+        ? 'Courbe de croissance pédiatrique requise (< 18 ans) — seuils adultes de l’OMS non applicables.'
         : (bmiCategory ? `Catégorie : ${bmiCategory} (poids/taille²).` : 'Requis : poids et taille.'),
     },
     clcr: {
@@ -5328,7 +5329,7 @@ function renderCalcScores(reply = selectedCase) {
     secondaryCards.push({ label: 'Score FIB-4', value: String(metrics.fib4.value), short: fibCat || 'Calculé', info: 'Calculé avec âge, AST, ALT et plaquettes.' });
   }
   if (metrics?.eag?.value) {
-    secondaryCards.push({ label: 'eAG', value: format(metrics.eag.value, 'mmol/L'), short: 'HbA1c', info: 'Glycémie moyenne estimée selon HbA1c.' });
+    secondaryCards.push({ label: 'eAG', value: format(metrics.eag.value, 'mmol/L'), short: 'HbA1c', info: 'Glycémie moyenne estimée selon l’HbA1c.' });
   }
   if (metrics?.correctedSodium?.value) {
     secondaryCards.push({ label: 'Sodium corrigé', value: format(metrics.correctedSodium.value, 'mmol/L'), short: 'Katz', info: 'Formule de Katz selon glycémie.' });
@@ -6849,7 +6850,7 @@ async function validateNewDossier() {
     },
     intervention: {
       actType: 'consultation',
-      summary: 'Ouverture / validation globale de nouveau dossier complétée.',
+      summary: 'Ouverture et validation globale du nouveau dossier complétées.',
       patientSummary,
     },
     workflowSteps: { pharmacist_eval: true, intervention: true },
@@ -6865,7 +6866,7 @@ async function validateNewDossier() {
         intervention: {
           ...(selectedCase.clinical?.intervention ?? {}),
           actType: 'consultation',
-          summary: 'Ouverture / validation globale de nouveau dossier complétée.',
+          summary: 'Ouverture et validation globale du nouveau dossier complétées.',
           patientSummary,
         },
       },
@@ -8330,7 +8331,7 @@ function startAiPanelLoading() {
     const step = secs < 1.2
       ? 'Minimisation locale des identifiants…'
       : secs < 2.8
-        ? 'Consultation des protocoles cliniques Québec…'
+        ? 'Consultation des protocoles cliniques du Québec…'
         : 'Synthèse clinique en cours (CQL Canada)…';
     text('ai-loading-step', step);
     text('ai-loading-timer', `${secs} s`);
@@ -8486,11 +8487,11 @@ function syncPatientSummaryBadge(reply = selectedCase) {
   }
   if (draftText && draftText !== savedText) {
     badge.dataset.syncState = 'pending';
-    badge.textContent = 'Modifications non enregistrées — cliquez sur Enregistrer pour publier au code QR / suivi du patient.';
+    badge.textContent = 'Modifications non enregistrées — cliquez sur « Enregistrer » pour les publier sur le code QR / le suivi du patient.';
   } else if (savedText) {
     badge.dataset.syncState = canTrack ? 'published' : 'saved';
     badge.textContent = canTrack
-      ? 'Attaché et synchronisé sur la page QR / suivi du patient.'
+      ? 'Associé et synchronisé sur la page QR / suivi du patient.'
       : 'Enregistré au dossier (disponible sur la remise / suivi en ligne).';
   }
   badge.hidden = false;
@@ -9018,7 +9019,7 @@ function renderAiAnalysis(analysis, caseId = selected) {
       condHost.replaceChildren(...conds.map((c) => el('li', '', c)));
       condHost.hidden = conds.length === 0;
     }
-    text('ai-claimability-disclaimer', claim.disclaimer || 'Aide documentaire AQPP/RAMQ : vérification et soumission manuelle par le pharmacien requises.');
+    text('ai-claimability-disclaimer', claim.disclaimer || 'Aide documentaire AQPP/RAMQ : vérification et soumission manuelles par le pharmacien requises.');
     claimBox.hidden = false;
   } else if (claimBox) {
     claimBox.hidden = true;
@@ -9168,12 +9169,12 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
       return;
     }
     if (!canAnalyzeCaptureImages()) {
-      text('ai-panel-status', 'L’analyse d’images côté serveur est désactivée par défaut. Retirez les captures ou utilisez les protocoles locaux QC.');
+      text('ai-panel-status', 'L’analyse d’images côté serveur est désactivée par défaut. Retirez les captures ou utilisez les protocoles locaux du Québec.');
       return;
     }
     if (!$('pharm-capture-confirm')?.checked) {
       $('pharm-capture-confirm')?.focus?.();
-      text('ai-panel-status', 'Cochez la confirmation que les identifiants patient ont été rognés ou masqués sur chaque capture.');
+      text('ai-panel-status', 'Cochez la case confirmant que les identifiants du patient ont été rognés ou masqués sur chaque capture.');
       return;
     }
   }
@@ -9283,7 +9284,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
       text('pharmacist-dictate-status', '');
     }
   } else if (reply.visionBlocked) {
-    text('ai-panel-status', 'L’analyse d’images côté serveur est désactivée par défaut. Confirmez le rognage des identifiants patient ou utilisez les protocoles locaux QC.');
+    text('ai-panel-status', 'L’analyse d’images côté serveur est désactivée par défaut. Confirmez le rognage des identifiants du patient ou utilisez les protocoles locaux du Québec.');
   }
   const finalFp = caseAnalysisFingerprint(selectedCase, tr);
   caseAnalysisCache.set(caseId, {
@@ -10719,7 +10720,7 @@ async function renderKioskPairing() {
   }
   if (kiosk.mode === 'lan' && !currentKioskToken) {
     box.hidden = true;
-    text('kiosk-message', 'Cliquez sur « Enregistrer et générer le jumelage » ou « Régénérer le jeton kiosque » pour afficher le QR.');
+    text('kiosk-message', 'Cliquez sur « Enregistrer et générer le jumelage » ou « Régénérer le jeton kiosque » pour afficher le code QR.');
     return;
   }
   const url = activeVault.buildKioskPairingUrl({
@@ -11271,7 +11272,7 @@ function printCaseSummary({ asPdf = false } = {}) {
   const codeSlug = String(selectedCase.caseCode || 'consultation').replace(/[^A-Za-z0-9_-]+/g, '-');
   document.title = `Pharmasoins-${codeSlug}-${dayKey(new Date())}`;
   if (asPdf) {
-    text('intervention-message', 'Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » comme destination.');
+    text('intervention-message', 'Dans la fenêtre d’impression, choisissez « Enregistrer en PDF » comme destination.');
   }
   const onAfterPrint = () => {
     globalThis.removeEventListener?.('afterprint', onAfterPrint);
@@ -11396,46 +11397,50 @@ function updateDirectLinkUi() {
       senderNote.hidden = true;
     }
   }
+  const serverSmsReady = Boolean(cap?.ok && cap.sms?.ready);
+  const serverEmailReady = Boolean(cap?.ok && cap.email?.ready);
+  const anyDirectReady = Boolean(smsByok || serverSmsReady || serverEmailReady);
+  const currentChannelReady = (isSms && Boolean(smsByok)) || Boolean(channelCap?.ready);
+  const probeFinished = directLinkCapabilitiesLoaded || Boolean(cap?.ok);
+  const controlsWrap = $('direct-link-send-controls-wrap');
   const smsFallbackBox = $('direct-link-sms-fallback');
+  const statusPill = $('direct-link-channel-status');
+  if (controlsWrap) {
+    // Only show integrated send controls when configured & ready (or before initial capability probe finishes on local servers).
+    const hideControls = Boolean(probeFinished && !anyDirectReady);
+    controlsWrap.hidden = hideControls;
+  }
   if (smsFallbackBox) {
-    smsFallbackBox.hidden = !serverChannelDisabled;
+    smsFallbackBox.hidden = !(probeFinished && !currentChannelReady);
   }
   const sendBtn = $('direct-link-send-btn');
   if (sendBtn) {
     sendBtn.textContent = en
       ? (isSms ? 'Send by SMS' : 'Send by email')
       : (isSms ? 'Envoyer par SMS' : 'Envoyer par courriel');
-    sendBtn.hidden = Boolean(serverChannelDisabled);
-    sendBtn.disabled = directLinkBusy || (!(isSms && smsByok) && Boolean(cap?.ok && channelCap && !channelCap.ready));
+    sendBtn.hidden = Boolean(probeFinished && !currentChannelReady);
+    sendBtn.disabled = directLinkBusy || !currentChannelReady;
   }
   if (isSms && smsByok) {
-    text('direct-link-channel-status', en ? 'Ready · Direct SMS' : 'Prêt · Envoi SMS direct');
+    const provMeta = SMS_PROVIDER_LABELS[smsByok.smsProvider || 'telnyx'] || SMS_PROVIDER_LABELS.telnyx;
+    text('direct-link-channel-status', en ? `Configured · ${provMeta.en}` : `Configuré · ${provMeta.fr}`);
+    if (statusPill) statusPill.className = 'direct-link-status-pill is-ready';
     return;
   }
-  if (!cap?.ok) {
-    text('direct-link-channel-status', '');
+  if (!probeFinished) {
+    text('direct-link-channel-status', en ? 'Checking…' : 'Vérification…');
+    if (statusPill) statusPill.className = 'direct-link-status-pill';
     return;
   }
-  if (channelCap?.mode === 'live') {
+  if (cap?.ok && channelCap?.mode === 'live') {
     text('direct-link-channel-status', en ? 'Ready' : 'Prêt');
-  } else if (channelCap?.mode === 'simulated') {
+    if (statusPill) statusPill.className = 'direct-link-status-pill is-ready';
+  } else if (cap?.ok && channelCap?.mode === 'simulated') {
     text('direct-link-channel-status', en ? 'Local simulation mode' : 'Mode simulation local');
+    if (statusPill) statusPill.className = 'direct-link-status-pill is-ready';
   } else {
-    const label = isSms ? 'SMS' : (en ? 'Email' : 'Courriel');
-    const reasonText = channelCap?.reason === 'self-hosted-only'
-      ? (en
-        ? 'Hosted sending disabled — use Copy / Open my email / QR or connect your SMS service in Settings'
-        : 'Envoi par nos serveurs désactivé — utilisez Copier / Ouvrir mon courriel / QR ou reliez votre service SMS dans Paramètres')
-      : channelCap?.reason === 'missing-api-key'
-        ? (en ? `${label}: access key not configured` : `${label} : clé d’accès non configurée`)
-        : channelCap?.reason === 'missing-sender'
-          ? (en ? `${label}: sender not configured` : `${label} : expéditeur non configuré`)
-          : channelCap?.reason === 'missing-configuration'
-            ? (en ? `${label}: incomplete configuration` : `${label} : configuration incomplète`)
-            : channelCap?.reason === 'auth-required'
-              ? (en ? `${label}: server sign-in required` : `${label} : authentification serveur requise`)
-              : (en ? `${label} unavailable right now` : `${label} non disponible pour le moment`);
-    text('direct-link-channel-status', reasonText);
+    text('direct-link-channel-status', en ? 'Not set up' : 'Non configuré');
+    if (statusPill) statusPill.className = 'direct-link-status-pill is-off';
   }
 }
 
@@ -11475,6 +11480,8 @@ async function refreshDirectLinkStatus() {
     directLinkCapabilities = reply?.ok ? reply : null;
   } catch {
     directLinkCapabilities = null;
+  } finally {
+    directLinkCapabilitiesLoaded = true;
   }
   const cap = directLinkCapabilities;
   if (cap?.ok) {
@@ -11495,7 +11502,7 @@ async function sendDirectLink() {
   if (isSms) {
     const digits = raw.replace(/\D/g, '');
     if (/[^\d\s().+-]/.test(raw) || digits.length < 10 || digits.length > 11 || (digits.length === 11 && !digits.startsWith('1'))) {
-      text('direct-link-status', 'Entrez un numéro à 10 chiffres valide (ex. 514-555-0199).');
+      text('direct-link-status', 'Entrez un numéro de 10 chiffres valide (ex. 514-555-0199).');
       $('direct-link-dest')?.focus?.();
       return;
     }
@@ -11585,11 +11592,11 @@ async function sendDirectLink() {
       const wait = reply?.retryAfterSec ? ` (${reply.retryAfterSec} s)` : '';
       text('direct-link-status', `Limite d’envoi atteinte — veuillez patienter${wait} avant un nouvel envoi.`);
     } else if (code === 'sms-unavailable' || code === 'email-unavailable') {
-      text('direct-link-status', 'Service non configuré pour le moment — utilisez Copier le lien ci-dessous.');
+      text('direct-link-status', 'Service non configuré pour le moment — utilisez « Copier le lien » ci-dessous.');
     } else if (code === 'direct-link-auth-required') {
-      text('direct-link-status', 'Session d’envoi expirée — cliquez sur Actualiser puis réessayez.');
+      text('direct-link-status', 'Session d’envoi expirée — cliquez sur « Actualiser », puis réessayez.');
     } else if (code === 'url-invalid') {
-      text('direct-link-status', 'Lien trop long ou invalide — utilisez Copier le lien ci-dessous.');
+      text('direct-link-status', 'Lien trop long ou invalide — utilisez « Copier le lien » ci-dessous.');
     } else if (code === 'phone-invalid') {
       text('direct-link-status', 'Numéro de téléphone invalide.');
     } else if (code === 'email-invalid') {
@@ -11635,7 +11642,9 @@ async function openPatientQrDialog({ focusDirectLink = false } = {}) {
   updateDirectLinkUi();
   void refreshDirectLinkStatus();
   showModal($('patient-qr-dialog'), true);
-  if (focusDirectLink) $('direct-link-dest')?.focus?.({ preventScroll: true });
+  if (focusDirectLink && !$('direct-link-send-controls-wrap')?.hidden) {
+    $('direct-link-dest')?.focus?.({ preventScroll: true });
+  }
 }
 
 const QR_STUDIO_TEMPLATES = [
@@ -12849,6 +12858,7 @@ async function handleVaultLock(reason = 'manual') {
   if ($('vault-restore-summary')) $('vault-restore-summary').hidden = true;
   if ($('vault-restore-confirm')) $('vault-restore-confirm').hidden = true;
   if ($('dashboard')) $('dashboard').hidden = true;
+  if ($('workspace-mode-badge')) $('workspace-mode-badge').hidden = true;
   if ($('vault-sync-pill')) $('vault-sync-pill').hidden = true;
   if ($('vault-sync-refresh')) $('vault-sync-refresh').hidden = true;
   if ($('vault-active-staff-btn')) $('vault-active-staff-btn').hidden = true;
@@ -12942,8 +12952,8 @@ async function initVaultGate() {
     if (!guide || !guideText) return;
     const isBrave = Boolean(browserAccessInfo?.isBrave);
     let message = isBrave
-      ? 'Vous utilisez Brave : le sélecteur de dossier est désactivé par défaut dans Brave. Ouvrez brave://flags/#file-system-access-api, sélectionnez « Enabled » puis redémarrez Brave — ou ouvrez Pharmasoins dans Chrome, Edge ou Brave (File System Access activé).'
-      : 'Pour ouvrir le dossier partagé sur le serveur de votre pharmacie, utilisez Chrome, Edge ou Brave (avec l’option File System Access activée).';
+      ? 'Vous utilisez Brave : le sélecteur de dossier est désactivé par défaut dans Brave. Ouvrez brave://flags/#file-system-access-api, sélectionnez « Enabled », puis redémarrez Brave — ou ouvrez Pharmasoins dans Chrome, Edge ou Brave (accès aux dossiers locaux activé).'
+      : 'Pour ouvrir le dossier partagé sur le serveur de votre pharmacie, utilisez Chrome, Edge ou Brave (avec l’option d’accès aux dossiers locaux activée).';
     if (remoteVaultConfigured) {
       message += ' Si votre pharmacie a activé l’accès à distance, cliquez sur « Se connecter à distance ».';
     }
@@ -13928,6 +13938,12 @@ function bindDashboardOnce() {
   $('direct-link-send-btn')?.addEventListener('click', () => {
     void sendDirectLink();
   });
+  $('direct-link-open-settings-btn')?.addEventListener('click', () => {
+    showModal($('patient-qr-dialog'), false);
+    panel('settings');
+    setSettingsTab('accueil');
+    $('byok-sms-card')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  });
   $('patient-qr-close')?.addEventListener('click', () => showModal($('patient-qr-dialog'), false));
   $('patient-qr-cancel')?.addEventListener('click', () => showModal($('patient-qr-dialog'), false));
   for (const btn of document.querySelectorAll?.('#qr-format-group button[data-qr-format]') ?? []) {
@@ -13990,7 +14006,7 @@ function bindDashboardOnce() {
     const locale = $('direct-link-lang')?.value === 'en' ? 'en' : 'fr';
     const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
     const smsMsg = buildZeroPhiSmsText({ url: patientShortShareUrl({ locale }), pharmacyName, locale });
-    void copyText(smsMsg, 'direct-link-status', 'Texte SMS générique copié (zéro donnée clinique).');
+    void copyText(smsMsg, 'direct-link-status', 'Texte SMS générique copié (aucune donnée clinique).');
   });
   $('direct-link-open-email-btn')?.addEventListener('click', (event) => {
     const byok = getByokState();
@@ -14000,7 +14016,7 @@ function bindDashboardOnce() {
       const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
       const senderEmail = byok.pharmacySenderEmail || currentPharmacy?.email || activeVault?.meta?.pharmacy?.email || '';
       const draft = buildZeroPhiEmailDraft({ url: patientQrUrl(), pharmacyName, senderEmail, signature: byok.emailSignature, locale });
-      void copyText(draft.fullText, 'direct-link-status', 'Courriel générique copié (zéro donnée clinique).');
+      void copyText(draft.fullText, 'direct-link-status', 'Courriel générique copié (aucune donnée clinique).');
     }
   });
   $('direct-link-copy-email-btn')?.addEventListener('click', () => {
@@ -14009,7 +14025,7 @@ function bindDashboardOnce() {
     const pharmacyName = currentPharmacy?.name || activeVault?.meta?.pharmacy?.name || '';
     const senderEmail = byok.pharmacySenderEmail || currentPharmacy?.email || activeVault?.meta?.pharmacy?.email || '';
     const draft = buildZeroPhiEmailDraft({ url: patientQrUrl(), pharmacyName, senderEmail, signature: byok.emailSignature, locale });
-    void copyText(draft.fullText, 'direct-link-status', 'Courriel générique copié (zéro donnée clinique).');
+    void copyText(draft.fullText, 'direct-link-status', 'Courriel générique copié (aucune donnée clinique).');
   });
   $('direct-link-copy-url-btn')?.addEventListener('click', () => {
     void copyText(patientQrUrl(), 'direct-link-status', 'Lien direct copié.');
@@ -15178,7 +15194,7 @@ function bindDashboardOnce() {
     if (reply?.ok !== true) {
       const code = reply?.code;
       const customMsg = {
-        'pin-required': 'Entrez le code d’accès du patient fourni avec le QR hors ligne.',
+        'pin-required': 'Entrez le code d’accès du patient fourni avec le code QR hors ligne.',
         'pin-qr-decrypt-failed': 'Code d’accès invalide ou code QR corrompu.',
         'vault-qr-wrong-pharmacy': 'Ce code QR est destiné à une autre pharmacie.',
         'qr-format-invalid': 'Format de code QR invalide.',
@@ -15351,16 +15367,16 @@ function bindDashboardOnce() {
     if (!activeVault) return;
     await activeVault.compactNow();
     renderVaultStorageMeta();
-    text('vault-settings-message', 'Instantané chiffré compacté.');
+    text('vault-settings-message', 'Instantané chiffré compressé.');
   });
   onClick('vault-migrate-folder', async () => {
     if (!activeVault) return;
     if (underlyingLocalAdapter(activeVault.adapter)?.kind === 'remote') {
-      return text('vault-settings-message', 'Cette action s’effectue depuis un poste de la pharmacie : Chrome, Edge ou Brave (File System Access activé).');
+      return text('vault-settings-message', 'Cette action s’effectue depuis un poste de la pharmacie : Chrome, Edge ou Brave (accès aux dossiers locaux activé).');
     }
     const mods = await loadVaultModules();
     if (!mods.hasDirectoryPickerSupport?.()) {
-      return text('vault-settings-message', 'Utilisez Chrome, Edge ou Brave (File System Access activé) pour relier un dossier partagé.');
+      return text('vault-settings-message', 'Utilisez Chrome, Edge ou Brave (accès aux dossiers locaux activé) pour relier un dossier partagé.');
     }
     try {
       const handle = await globalThis.showDirectoryPicker({ id: 'pharmasoins-vault', mode: 'readwrite' });
@@ -15396,7 +15412,7 @@ function bindDashboardOnce() {
     if (!activeVault) return;
     const mods = await loadVaultModules();
     if (!mods.hasDirectoryPickerSupport?.()) {
-      return text('vault-settings-message', 'Utilisez Chrome, Edge ou Brave (File System Access activé) pour choisir un dossier automatique.');
+      return text('vault-settings-message', 'Utilisez Chrome, Edge ou Brave (accès aux dossiers locaux activé) pour choisir un dossier automatique.');
     }
     try {
       const handle = await globalThis.showDirectoryPicker({ id: 'pharmasoins-backup', mode: 'readwrite' });
@@ -15501,7 +15517,7 @@ function bindDashboardOnce() {
     if (!activeVault) return;
     const pass = $('vault-export-passphrase')?.value ?? '';
     if (pass.length < 12) {
-      return text('vault-settings-message', 'La phrase secrète de sauvegarde doit compter au moins 12 caractères.');
+      return text('vault-settings-message', 'La phrase secrète de sauvegarde doit comporter au moins 12 caractères.');
     }
     text('vault-settings-message', 'Génération de la sauvegarde chiffrée…');
     try {
@@ -15953,7 +15969,7 @@ function bindDashboardOnce() {
       }
       text('vault-retention-status', '');
     } catch {
-      text('vault-retention-status', 'Impossible de calculer la prévisualisation.');
+      text('vault-retention-status', 'Impossible de calculer l’aperçu.');
     }
   });
   $('vault-retention-confirm-ack')?.addEventListener('change', () => {
@@ -16021,7 +16037,7 @@ function bindDashboardOnce() {
       if (remoteEmail && !isDirect) {
         const paramsRes = await remoteJsonFetch('/auth-params', { email: remoteEmail });
         if (!paramsRes.ok || !paramsRes.data?.authSalt) {
-          return text('vault-settings-message', 'Impossible de contacter le relais distant pour changer le mot de passe.');
+          return text('vault-settings-message', 'Impossible de communiquer avec le relais distant pour changer le mot de passe.');
         }
         currentClientAuthKey = await activeVault.crypto.deriveRemoteAuthKey({
           email: remoteEmail,
@@ -16386,7 +16402,7 @@ function bindDashboardOnce() {
     } else if (prefs.sound) {
       syncIncomingAlertsUi(en ? 'Sound test played.' : 'Son de test joué.');
     } else {
-      syncIncomingAlertsUi(en ? 'Enable sound or desktop alerts to test.' : 'Activez le son ou la notification bureau pour tester.');
+      syncIncomingAlertsUi(en ? 'Enable sound or desktop alerts to test.' : 'Activez le son ou la notification de bureau pour tester.');
     }
   });
 
@@ -16460,7 +16476,7 @@ function bindDashboardOnce() {
   onClick('copy-ai-btn', () => copyText(
     selectedCase?.aiBriefText ?? selectedCase?.aiBrief?.text ?? buildDepersonalizedPreviewText(selectedCase),
     'intervention-message',
-    'Brief clinique copié.',
+    'Résumé clinique copié.',
   ));
   for (const collapseBtn of document.querySelectorAll?.('.stage-collapse-btn[data-collapse-section]') ?? []) {
     collapseBtn.addEventListener('click', () => {
@@ -16477,7 +16493,7 @@ function bindDashboardOnce() {
   onClick('email-summary-btn', async () => {
     if (!selected) return;
     const reply = await api('pharmacy-case-email-summary', { id: selected, origin: location.origin });
-    text('intervention-message', reply?.ok ? 'Lien résumé envoyé au patient.' : 'Envoi impossible.');
+    text('intervention-message', reply?.ok ? 'Lien du résumé envoyé au patient.' : 'Envoi impossible.');
   });
   onClick('patient-split-btn', async () => {
     if (!selected) return;
@@ -17487,7 +17503,7 @@ function bindDashboardOnce() {
     if (senderRaw && $('profile-email') && !$('profile-email').value.trim()) {
       $('profile-email').value = senderRaw;
     }
-    text('byok-email-status', 'Préférences courriel enregistrées localement (zéro transit pharmasoins.ca).');
+    text('byok-email-status', 'Préférences courriel enregistrées localement (aucun passage par pharmasoins.ca).');
   });
   $('byok-email-preview-btn')?.addEventListener('click', () => {
     const pref = String($('byok-email-client')?.value ?? 'mailto').trim().toLowerCase();
@@ -17503,10 +17519,10 @@ function bindDashboardOnce() {
     });
     if (pref === 'outlook') {
       globalThis.open?.(draft.outlookWebHref(''), '_blank', 'noopener,noreferrer');
-      text('byok-email-status', 'Brouillon ouvert dans Outlook Web (zéro donnée patient).');
+      text('byok-email-status', 'Brouillon ouvert dans Outlook Web (aucune donnée patient).');
     } else if (pref === 'gmail') {
       globalThis.open?.(draft.gmailHref(''), '_blank', 'noopener,noreferrer');
-      text('byok-email-status', 'Brouillon ouvert dans Gmail (zéro donnée patient).');
+      text('byok-email-status', 'Brouillon ouvert dans Gmail (aucune donnée patient).');
     } else if (pref === 'copy') {
       void copyText(draft.fullText, 'byok-email-status', 'Modèle de courriel copié.');
     } else {
@@ -17574,7 +17590,7 @@ function bindDashboardOnce() {
       smsWebhookUrl: String($('byok-sms-webhook-url')?.value ?? '').trim(),
       smsWebhookToken: String($('byok-sms-webhook-token')?.value ?? '').trim(),
     });
-    text('byok-sms-status', 'Envoi du SMS test générique (zéro donnée patient)…');
+    text('byok-sms-status', 'Envoi du SMS test générique (aucune donnée patient)…');
     const res = await sendByokSms({
       config: cfg,
       to: dest,
@@ -17625,7 +17641,7 @@ function bindDashboardOnce() {
       telnyxMessagingProfileId: String($('byok-telnyx-profile-id')?.value ?? '').trim(),
       telnyxRelayUrl: String($('byok-telnyx-relay-url')?.value ?? '').trim(),
     });
-    text('byok-telnyx-status', 'Envoi du SMS test générique (zéro donnée patient)…');
+    text('byok-telnyx-status', 'Envoi du SMS test générique (aucune donnée patient)…');
     const res = await sendTelnyxByokSms({
       config: cfg,
       to: dest,
@@ -17790,6 +17806,7 @@ async function launchDashboard(pharmacy) {
 
   const isVault = Boolean(activeVault);
   const isRemoteVault = isVault && activeVault.adapter?.kind === 'remote';
+  if ($('workspace-mode-badge')) $('workspace-mode-badge').hidden = false;
   if ($('vault-sync-pill')) $('vault-sync-pill').hidden = !isVault;
   if ($('vault-sync-refresh')) $('vault-sync-refresh').hidden = !isVault;
   if ($('vault-lock')) $('vault-lock').hidden = !isVault || isRemoteVault;
@@ -17853,13 +17870,13 @@ const TABLEAU_DON_COPY = Object.freeze({
     triggerLabel: 'Faire un don',
     title: 'Soutenir pharmasoins.ca',
     closeLabel: 'Fermer',
-    lead: 'Pharmasoins.ca reste gratuit, sans verrouillage fournisseur et open source (GNU GPLv3).',
+    lead: 'Pharmasoins.ca reste gratuit, sans dépendance imposée et open source (GNU GPLv3).',
     costs: 'L’entretien de la plateforme et certains services intégrés — comme l’IA clinique, les SMS et l’hébergement — entraînent des frais continus. Votre contribution volontaire aide à garder ces outils actifs et gratuits pour toute la profession.',
     cardLabel: 'Carte, Apple Pay ou Google Pay',
     freqAria: 'Fréquence de contribution',
     freqMonthly: 'Don mensuel',
     freqOnce: 'Don unique',
-    presetsAria: 'Montants prédéfinis en CAD',
+    presetsAria: 'Montants prédéfinis en dollars canadiens',
     presetLabel: (amt) => `${amt} $`,
     customLabel: 'Autre montant (CAD)',
     suffixMonthly: 'CAD / mois',
