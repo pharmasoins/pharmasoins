@@ -123,7 +123,7 @@ pharmasoins.ca {
   }
 
   @dynamic_api {
-    path /api/* /relay/v1/* /p/* /status /status.json /mcp /.well-known/* /oauth/* /healthz
+    path /api/* /relay/v1/health /relay/v1/client-config /relay/v1/terms /relay/v1/handoff/* /relay/v1/public-inbox/* /p/* /status /status.json /mcp /.well-known/* /oauth/* /healthz
   }
   handle @dynamic_api {
     request_body {
