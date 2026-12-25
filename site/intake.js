@@ -4292,7 +4292,7 @@ async function startKioskMode(kioskConfig) {
     const connectBtn = $('kiosk-connect-inbox');
     if (connectBtn) connectBtn.hidden = false;
     try {
-      const { loadSavedDirectoryHandle, saveDirectoryHandle, SharedInboxAdapter } = await import('/vault-adapters.js?v=20261225-ux15');
+      const { loadSavedDirectoryHandle, saveDirectoryHandle, SharedInboxAdapter } = await import('/vault-adapters.js?v=20261225-oracle1');
       const saved = await loadSavedDirectoryHandle('kiosk-inbox');
       if (saved && typeof saved.queryPermission === 'function' && (await saved.queryPermission({ mode: 'readwrite' })) === 'granted') {
         state.kiosk.inboxAdapter = new SharedInboxAdapter(saved);

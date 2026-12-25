@@ -1449,6 +1449,7 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
       trustedDevice: hasTrustedDevice,
       socket: env?.PUBLIC_INBOX_SOCKET_ENABLED === 'true'
         && Boolean(String(env?.PUBLIC_INBOX_NOTIFY_TOKEN ?? '').trim()),
+      ...(env?.SOVEREIGN_HOST === 'true' ? { sovereignHost: true } : {}),
       ...(sessionAuth ? { vaultId: sessionAuth.account.vaultId, updatedAt: sessionAuth.account.updatedAt } : {}),
     });
   }

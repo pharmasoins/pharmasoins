@@ -1,11 +1,11 @@
 [Unit]
-Description=Pharmasoins Oracle VPS Critical State Backup (Auth Store, DKG Keys, Configs)
+Description=Pharmasoins Oracle VPS Critical State Backup (SQLite WAL Vault, Auth Store, DKG Keys, Configs)
 After=local-fs.target
 
 [Service]
 Type=oneshot
 UMask=0077
-ExecStart=/bin/bash -euo pipefail -c 'mkdir -p /var/backups/pharmasoins && chmod 700 /var/backups/pharmasoins && STAMP=$(date -u +%Y%m%dT%H%M%SZ) && OUT="/var/backups/pharmasoins/pharmasoins-state-${STAMP}.tar.gz" && TARGETS=() && for p in /root/pharmasoins-cg/data/mcp-auth.json /root/pharmasoins-cg/data/mcp-auth.json.key /root/pharmasoins-cg/data/oracle-refresh-status.json /root/pharmasoins-cg/.env /root/.dkg/wallets.json /root/.dkg/wallets.key /root/.dkg/agent-key.bin /root/.dkg/agent-keystore.json /root/.dkg/config.json /etc/pharmasoins/proxy.env /etc/caddy/Caddyfile /etc/cloudflared/pharmasoins-tunnel.token; do [ -e "$p" ] && TARGETS+=("$p"); done && tar -czf "$OUT" "${TARGETS[@]}" && chmod 600 "$OUT" && ls -1t /var/backups/pharmasoins/pharmasoins-state-*.tar.gz 2>/dev/null | tail -n +15 | xargs -r rm -f && echo "BACKUP_OK $(basename "$OUT") $(stat -c %s "$OUT") bytes"'
+ExecStart=/bin/bash -euo pipefail -c 'mkdir -p /var/backups/pharmasoins && chmod 700 /var/backups/pharmasoins && STAMP=$$(date -u +%%Y%%m%%dT%%H%%M%%SZ) && OUT="/var/backups/pharmasoins/pharmasoins-state-$${STAMP}.tar.gz" && TMP_SQLITE="" && if [ -f /var/lib/pharmasoins/remote-vault.sqlite ]; then TMP_SQLITE="/var/backups/pharmasoins/.remote-vault-snap-$${STAMP}.sqlite"; /usr/bin/node -e "import(\"node:sqlite\").then(({DatabaseSync})=>{const db=new DatabaseSync(\"/var/lib/pharmasoins/remote-vault.sqlite\",{readOnly:true});db.exec(\"VACUUM INTO '\''\"+process.argv[1]+\"'\''\");db.close();})" "$$TMP_SQLITE" && chmod 600 "$$TMP_SQLITE"; fi && TARGETS=() && for p in "$$TMP_SQLITE" /var/lib/pharmasoins/vault-blobs /root/pharmasoins-cg/data/mcp-auth.json /root/pharmasoins-cg/data/mcp-auth.json.key /root/pharmasoins-cg/data/oracle-refresh-status.json /root/pharmasoins-cg/.env /root/.dkg/wallets.json /root/.dkg/wallets.key /root/.dkg/agent-key.bin /root/.dkg/agent-keystore.json /root/.dkg/config.json /etc/pharmasoins/proxy.env /etc/pharmasoins/web.env /etc/caddy/Caddyfile; do [ -n "$$p" ] && [ -e "$$p" ] && TARGETS+=("$$p"); done && tar -czf "$$OUT" "$${TARGETS[@]}" && chmod 600 "$$OUT" && [ -n "$$TMP_SQLITE" ] && rm -f "$$TMP_SQLITE" || true; ls -1t /var/backups/pharmasoins/pharmasoins-state-*.tar.gz 2>/dev/null | tail -n +15 | xargs -r rm -f && echo "BACKUP_OK $$(basename "$$OUT") $$(stat -c %%s "$$OUT") bytes"'
 Nice=15
 NoNewPrivileges=true
 PrivateTmp=true

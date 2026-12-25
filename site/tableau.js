@@ -5,7 +5,7 @@ import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/
 import { consultationStates, needsIdentityConfirmation, renderAddenda, renderAnswers, renderPharmacistSummary, formatCompactDateTime } from '/consultation-display.js';
 import { enhanceDateInput, enhanceAllDateInputs } from '/date-input.js?v=20261216-ios1';
 import { attachPlacesAutocomplete, formatPlacePhone, isPharmacyPlace } from '/places-autocomplete.js';
-import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters.js?v=20261225-ux15';
+import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters.js?v=20261225-oracle1';
 import { ageToFiveYearBand, scrubOutboundText, stripIdentifiersForInference } from '/relay/v1/privacy-pipeline.js';
 import { callSelfHostedOpenAi, classifyEndpointUrl, clearSelfHostedApiKey, clearSelfHostedConfig, normalizeBaseUrl, readSelfHostedConfig, saveSelfHostedConfig, testSelfHostedConnection } from '/relay/v1/self-hosted-openai-provider.js';
 import { isUsageTelemetryEnabled, isUsageTelemetryOptOut, queueUsageEvent, setUsageTelemetryOptOut } from '/usage-beacon.js?v=20261215-u1';
@@ -12389,8 +12389,8 @@ function createPublicInboxClient(mods) {
 async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
-      import('/vault-adapters.js?v=20261225-ux15'),
-      import('/pharmacy-vault.js?v=20261225-ux15'),
+      import('/vault-adapters.js?v=20261225-oracle1'),
+      import('/pharmacy-vault.js?v=20261225-oracle1'),
       import('/relay/v1/qr.js'),
       import('/relay/v1/vault-crypto.js?v=20261225-audit1'),
     ]);

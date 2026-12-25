@@ -1596,6 +1596,7 @@ export class PublicInboxClient {
     this.session = null;
     this.unavailableUntil = 0;
     this.socketEnabled = null;
+    this.sovereignHost = false;
   }
 
   _fetch(path, init = {}) {
@@ -1741,6 +1742,7 @@ export class PublicInboxClient {
         if (res.ok) {
           const json = await res.json().catch(() => null);
           this.socketEnabled = Boolean(json?.socket);
+          this.sovereignHost = Boolean(json?.sovereignHost);
         } else {
           return null;
         }

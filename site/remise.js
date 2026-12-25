@@ -889,7 +889,7 @@ async function openQrScan(qrValue, qrKind) {
     return;
   }
   try {
-    const { detectVaultState, RemoteCloudAdapter, peekActiveVaultSession } = await import('/vault-adapters.js?v=20261225-ux15');
+    const { detectVaultState, RemoteCloudAdapter, peekActiveVaultSession } = await import('/vault-adapters.js?v=20261225-oracle1');
     if (nav !== navigation) return;
     const activeSess = peekActiveVaultSession?.() ?? null;
     const [vaultState, remoteStatus] = await Promise.all([

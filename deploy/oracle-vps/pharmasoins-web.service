@@ -1,0 +1,35 @@
+[Unit]
+Description=Pharmasoins Sovereign Full-Stack Web & Vault API Server (ca-montreal-1, SQLite WAL + In-Process WS)
+After=network-online.target pharmasoins-mcp.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pharmasoins
+Group=pharmasoins
+WorkingDirectory=/opt/pharmasoins
+EnvironmentFile=/etc/pharmasoins/web.env
+ExecStart=/usr/bin/node /opt/pharmasoins/deploy/oracle-vps/web-server.mjs
+Restart=on-failure
+RestartSec=3
+
+# Hardening & zero-persistence isolation
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/pharmasoins
+MemoryMax=2G
+CPUQuota=200%
+
+# Metadata-only structured logs (never bodies, clinical text, or raw IPs)
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -241,8 +241,8 @@ async function startVaultSignup({ email, password, name, address = '', phone = '
   $('register-submit').disabled = true;
   try {
     const [{ detectVaultState, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef }, { PharmacyVault }] = await Promise.all([
-      import('/vault-adapters.js?v=20261225-ux15'),
-      import('/pharmacy-vault.js?v=20261225-ux15'),
+      import('/vault-adapters.js?v=20261225-oracle1'),
+      import('/pharmacy-vault.js?v=20261225-oracle1'),
     ]);
     const state = await detectVaultState();
     const existingMeta = await state.adapter.readMeta();
@@ -449,7 +449,7 @@ async function init() {
     return;
   }
   try {
-    const { detectVaultState, stashPendingClaimRef } = await import('/vault-adapters.js?v=20261225-ux15');
+    const { detectVaultState, stashPendingClaimRef } = await import('/vault-adapters.js?v=20261225-oracle1');
     await detectVaultState({ includeMeta: false });
     vaultMode = true;
     if (pendingRef) stashPendingClaimRef(pendingRef);

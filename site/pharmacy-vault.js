@@ -2125,13 +2125,20 @@ export class PharmacyVault {
 
   getCloudPollIntervals(now = Date.now()) {
     const idleMs = Math.max(0, now - (this.lastUserInteractionAt || 0));
+    const sovereign = Boolean(this.publicInboxClient?.sovereignHost);
     if (idleMs < 120_000) {
-      return { publicInboxMs: 12_000, mirrorMs: 30_000, localLoopMs: this._baseLoopMs || 3000 };
+      return sovereign
+        ? { publicInboxMs: 5_000, mirrorMs: 5_000, localLoopMs: this._baseLoopMs || 3000 }
+        : { publicInboxMs: 12_000, mirrorMs: 30_000, localLoopMs: this._baseLoopMs || 3000 };
     }
     if (idleMs < 480_000) {
-      return { publicInboxMs: 45_000, mirrorMs: 90_000, localLoopMs: Math.max(this._baseLoopMs || 3000, 10_000) };
+      return sovereign
+        ? { publicInboxMs: 20_000, mirrorMs: 30_000, localLoopMs: Math.max(this._baseLoopMs || 3000, 5_000) }
+        : { publicInboxMs: 45_000, mirrorMs: 90_000, localLoopMs: Math.max(this._baseLoopMs || 3000, 10_000) };
     }
-    return { publicInboxMs: 120_000, mirrorMs: 120_000, localLoopMs: Math.max(this._baseLoopMs || 3000, 15_000) };
+    return sovereign
+      ? { publicInboxMs: 60_000, mirrorMs: 60_000, localLoopMs: Math.max(this._baseLoopMs || 3000, 10_000) }
+      : { publicInboxMs: 120_000, mirrorMs: 120_000, localLoopMs: Math.max(this._baseLoopMs || 3000, 15_000) };
   }
 
   _isCloudLeader() {
@@ -3187,8 +3194,9 @@ export class PharmacyVault {
           // tabs, but keep a tighter 30s safety net when actively viewing a remote dashboard so a missed
           // push or silently dropped socket never requires a manual reload.
           const isHiddenTab = typeof document !== 'undefined' && Boolean(document.hidden);
+          const sovereignVisibleSafetyMs = this.publicInboxClient?.sovereignHost ? 15_000 : 30_000;
           const remoteVisibleSafetyMs = (this.adapter.kind === 'remote' && !isHiddenTab)
-            ? Math.max(intervals.publicInboxMs, 30_000)
+            ? Math.max(intervals.publicInboxMs, sovereignVisibleSafetyMs)
             : (this._inboxSafetyNetMs + (this._inboxSafetyJitterMs || 0));
           const effectiveInboxIntervalMs = this._inboxSocketOpen
             ? Math.max(intervals.publicInboxMs, remoteVisibleSafetyMs)
