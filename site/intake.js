@@ -3204,17 +3204,33 @@ function renderAiQuestionsSkeleton() {
 }
 
 async function fetchAiQuestionsPayload(payload, { timeoutMs = 30_000 } = {}) {
-  // P0-1 privacy invariant: never transmit patient-typed reason over the network in local-first,
-  // offline-QR, or poster/kiosk modes (before Step 5 consent). Use the built-in local question bank.
-  if (state.offlineQr || state.localFirst || state.kiosk) {
+  // Strict offline mode never makes network requests; use the built-in local question bank.
+  if (state.kiosk?.offlineOnly) {
     return null;
   }
-  const relayReply = await handoffFetch('ai-questions', payload, { timeoutMs });
-  if (relayReply?.ok && Array.isArray(relayReply.questions)) return relayReply;
-  if (Array.isArray(relayReply?.fallback)) return { ok: true, questions: relayReply.fallback };
-  if (Array.isArray(relayReply?.fallback?.questions)) {
-    return { ok: true, questions: relayReply.fallback.questions, topicLabel: relayReply.fallback.topicLabel };
+  if (!state.offlineQr && !state.localFirst && !state.kiosk) {
+    const relayReply = await handoffFetch('ai-questions', payload, { timeoutMs });
+    if (relayReply?.ok && Array.isArray(relayReply.questions)) return relayReply;
+    if (Array.isArray(relayReply?.fallback)) return { ok: true, questions: relayReply.fallback };
+    if (Array.isArray(relayReply?.fallback?.questions)) {
+      return { ok: true, questions: relayReply.fallback.questions, topicLabel: relayReply.fallback.topicLabel };
+    }
+    if (relayReply?.timedOut) return null;
   }
+  try {
+    const resp = await fetchAiWithTimeout('/api/ai/questions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify(payload),
+    }, { timeoutMs: Math.min(AI_CLIENT_TIMEOUT_MS, Math.max(timeoutMs, 30_000)) });
+    const parsed = await resp.json();
+    if (parsed?.ok && Array.isArray(parsed.questions)) return parsed;
+    if (Array.isArray(parsed?.fallback)) return { ok: true, questions: parsed.fallback };
+    if (Array.isArray(parsed?.fallback?.questions)) {
+      return { ok: true, questions: parsed.fallback.questions, topicLabel: parsed.fallback.topicLabel };
+    }
+  } catch { /* fall back to local protocol bank */ }
   return null;
 }
 
@@ -3266,9 +3282,9 @@ async function loadAdaptiveQuestionsForStage1({ force = false } = {}) {
     renderAdaptiveQuestions();
   };
 
-  // Fixed protocols (new-file & emergency contraception) AND all local-first/offline/poster modes
-  // render immediately from the built-in local question bank with zero network POST before consent (P0-1).
-  if (category === 'nouveau-dossier' || topic === 'cou' || state.offlineQr || state.localFirst || state.kiosk) {
+  // Fixed protocols (new-file & emergency contraception) and strict offline mode render
+  // immediately from the built-in local question bank with zero network call.
+  if (category === 'nouveau-dossier' || topic === 'cou' || state.kiosk?.offlineOnly) {
     state.aiQuestionsLoading = false;
     state.aiQuestionsKey = key;
     applyQuestions(fallback.questions, fallback.topicLabel, 'protocol-local');
@@ -4259,8 +4275,8 @@ async function startKioskMode(kioskConfig) {
     const isEn = state.locale === 'en';
     $('kiosk-status-badge').textContent = kioskConfig.patientPoster
       ? (kioskConfig.offlineOnly
-        ? (isEn ? 'Offline QR (pharmacy name from link — unverified)' : 'Code QR hors ligne (nom de pharmacie non vérifié par Pharmasoins)')
-        : (isEn ? 'Pharmacy link — unverified name (confirm before sending)' : 'Lien pharmacie — nom non vérifié par Pharmasoins (vérifiez avant d’envoyer)'))
+        ? (isEn ? 'Offline QR' : 'Code QR hors ligne')
+        : (isEn ? 'Secure form' : 'Formulaire sécurisé'))
       : kioskConfig.mode === 'lan'
         ? (isEn ? 'Local pharmacy network (LAN)' : 'Réseau local de la pharmacie (LAN)')
         : kioskConfig.mode === 'folder'

@@ -40,7 +40,7 @@ import {
   testLocalByokConnection,
   validateSmsRelayUrl,
   validateTelnyxRelayUrl,
-} from '/relay/v1/byok-client.js?v=20261224-fr1';
+} from '/relay/v1/byok-client.js?v=20261225-ux14';
 
 const $ = (id) => document.getElementById(id);
 function parsePendingClaim() {
@@ -1189,38 +1189,43 @@ function syncWorkspaceModeBadge() {
   const badge = $('workspace-mode-badge');
   const publicBanner = $('public-mode-pii-banner');
   let state = 'public';
-  let label = en ? 'Demo mode' : 'Mode démo';
+  let label = en ? 'Demo' : 'Démo';
   const smsProviderLabel = activeSms
     ? (SMS_PROVIDER_LABELS[activeSms.smsProvider || 'telnyx']?.[en ? 'en' : 'fr'] || activeSms.smsProvider)
     : '';
+  let postureDetail = '';
   if (prodActive) {
+    label = en ? 'Live' : 'Actif';
     if (cqlByok) {
       state = 'byok';
-      label = en ? 'Pharmacy mode · CQL' : 'Mode pharmacie · CQL';
+      postureDetail = 'CQL Canada';
     } else if (localByok) {
       state = 'local-byok';
-      label = en ? 'Pharmacy mode · Local AI' : 'Mode pharmacie · IA locale';
+      postureDetail = en ? 'Local AI' : 'IA locale';
     } else if (mode === AI_MODE_SELF_HOSTED) {
       state = 'self-hosted';
-      label = en ? 'Pharmacy mode · Local' : 'Mode pharmacie · Local';
+      postureDetail = en ? 'Local server' : 'Serveur local';
     } else if (strictOffline) {
       state = 'offline';
-      label = en ? 'Pharmacy mode · Offline' : 'Mode pharmacie · Hors ligne';
+      postureDetail = en ? 'Strict offline' : 'Hors ligne strict';
     } else {
       state = 'active';
-      label = smsProviderLabel
-        ? (en ? `Pharmacy mode · ${smsProviderLabel}` : `Mode pharmacie · ${smsProviderLabel}`)
-        : (en ? 'Pharmacy mode · No AI' : 'Mode pharmacie · Sans IA');
+      postureDetail = en ? 'No external AI' : 'Sans IA externe';
     }
   }
   if (badge) {
     badge.textContent = label;
     badge.className = `workspace-mode-badge is-${state}`;
     badge.dataset.workspaceMode = state;
-    const smsTip = smsProviderLabel ? (en ? ` · SMS: ${smsProviderLabel}` : ` · SMS : ${smsProviderLabel}`) : '';
+    const details = [
+      postureDetail,
+      smsProviderLabel ? `SMS : ${smsProviderLabel}` : '',
+    ].filter(Boolean).join(' · ');
     badge.title = prodActive
-      ? (en ? `Pharmacy mode active${smsTip} — click to view setup and privacy agreements` : `Mode pharmacie actif${smsTip} — cliquez pour voir la configuration et les ententes`)
-      : (en ? 'Click to open the real-patient setup guide in Settings' : 'Cliquez pour ouvrir le guide d’activation pour vrais patients dans Paramètres');
+      ? (en
+        ? `Live pharmacy mode${details ? ` (${details})` : ''} — click to review setup and agreements`
+        : `Mode pharmacie actif${details ? ` (${details})` : ''} — cliquez pour revoir la configuration et les ententes`)
+      : (en ? 'Demo mode — click to launch the setup assistant' : 'Mode démo — cliquez pour ouvrir l’assistant de mise en service');
   }
   if (publicBanner) {
     publicBanner.hidden = hasProductionSafeAi();
@@ -10143,14 +10148,38 @@ function syncActiveStaffTopbar() {
   if (!show) return;
   const en = isDashEn();
   const actor = activeVault.currentActorMeta?.();
+  btn.classList?.add?.('staff-user-chip');
+  btn.replaceChildren();
+  const avatar = document.createElement('span');
+  avatar.className = actor ? 'staff-avatar' : 'staff-avatar is-empty';
+  avatar.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  label.className = 'staff-user-name';
+  const caret = document.createElement('span');
+  caret.className = 'staff-user-caret';
+  caret.setAttribute('aria-hidden', 'true');
+  caret.textContent = '▾';
   if (actor) {
-    const badge = actor.initials ? `${actor.name} (${actor.initials})` : actor.name;
-    btn.textContent = badge;
+    const fallbackInit = String(actor.name || '')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0] || '')
+      .join('')
+      .toUpperCase() || '?';
+    avatar.textContent = (actor.initials || fallbackInit).slice(0, 3);
+    label.textContent = actor.name;
+    const tip = en ? `Active user: ${actor.name} — click to switch` : `Utilisateur actif : ${actor.name} — cliquer pour changer`;
+    btn.title = tip;
     btn.setAttribute('aria-label', en ? `Active user: ${actor.name}. Switch user` : `Utilisateur actif : ${actor.name}. Changer d’utilisateur`);
   } else {
-    btn.textContent = en ? 'User: select' : 'Utilisateur : choisir';
-    btn.setAttribute('aria-label', en ? 'Select active user' : 'Sélectionner l’utilisateur actif');
+    avatar.textContent = '•';
+    label.textContent = en ? 'Select user' : 'Choisir un utilisateur';
+    const tip = en ? 'Select active user' : 'Sélectionner l’utilisateur actif';
+    btn.title = tip;
+    btn.setAttribute('aria-label', tip);
   }
+  btn.append(avatar, label, caret);
 }
 
 function updateStaffDialogPinVisibility(members) {

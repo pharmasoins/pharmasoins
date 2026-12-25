@@ -1781,8 +1781,6 @@ function applyTableauPage(lang) {
     setText(btn.querySelector('span'), sub, lang);
   }
   setText(qs('#patient-qr-dialog > p.muted'), 'Share the link or print the QR code to receive encrypted patient forms directly on your dashboard.', lang);
-  setText(byId('global-qr-open'), 'QR / Link', lang);
-  setText(byId('global-claim-open'), 'Scan QR', lang);
   setText(byId('patient-qr-open-studio'), 'Other poster formats (5)', lang);
   const qrFmtBtns = document.querySelectorAll('#qr-format-group .qr-format-btn');
   [['Standard paper', '8.5 × 11 in'], ['Pharmacy label', 'Compact format'], ['Rx receipt', '80 mm']].forEach(([t, s], i) => {

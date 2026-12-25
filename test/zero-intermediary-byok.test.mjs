@@ -1138,7 +1138,7 @@ test('production mode state persists cleanly across browser, .pharmasoins bundle
 
 test('tableau.html exposes Mode démo badge, sleek status tiles, self-contained 4-step wizard, mandatory CQL DPA, and collapsed kiosk', () => {
   const tableauHtml = fs.readFileSync(new URL('../site/tableau.html', import.meta.url), 'utf8');
-  assert.match(tableauHtml, /<button type="button" id="workspace-mode-badge"[^>]*>Mode démo<\/button>/);
+  assert.match(tableauHtml, /<button type="button" id="workspace-mode-badge"[^>]*>Démo<\/button>/);
   for (const id of [
     'settings-tile-ai', 'settings-tile-sms', 'settings-tile-email',
     'settings-overview-ai', 'settings-overview-sms', 'settings-overview-email',
@@ -1174,7 +1174,7 @@ test('ux11 audit invariants: readable wizard/SMS hover CSS, full EN parity, zero
   assert.match(siteLangJs, /\['prod-law-ack-text',/);
   assert.match(siteLangJs, /\['wiz-svg-canada-sub',\s*'Zero retention'\]/);
   assert.match(siteLangJs, /\['wiz-ai-opt-off-pill',\s*'1 click'\]/);
-  assert.match(tableauJs, /User: select/);
+  assert.match(tableauJs, /Select user/);
   assert.match(tableauJs, /\/relay\/v1\/client-config/);
   assert.equal(tableauHtml.includes('id="wiz-sms-none-hint"'), false, 'duplicate Step 3 SMS hint removed');
   assert.doesNotMatch(srcEnt, /192\.168\.4\.199|\/root\/aipharmagent-cg/);
@@ -1194,6 +1194,9 @@ test('wizard Step 3 completion, Step 4 active Done button, and truthful workspac
   assert.doesNotMatch(tableauJs, /done\s*&&\s*sNum\s*!==\s*3/, 'Step 3 must be allowed to turn green when SMS or email is configured');
   assert.match(tableauJs, /stepDoneMap\s*=\s*\{\s*1:\s*vaultOk,\s*2:\s*aiOk,\s*3:\s*optionsConfigured,\s*4:\s*prodActive\s*\|\|\s*lawOk\s*\}/);
   assert.match(tableauJs, /Mode pharmacie actif/);
-  assert.match(tableauJs, /Mode pharmacie · Sans IA/);
-  assert.match(tableauJs, /else if \(strictOffline\)[\s\S]{0,160}Mode pharmacie · Hors ligne/);
+  assert.match(tableauJs, /label = en \? 'Live' : 'Actif'/);
+  assert.match(tableauJs, /let label = en \? 'Demo' : 'Démo'/);
+  assert.doesNotMatch(tableauHtml, /id="global-qr-open"|id="global-claim-open"/, 'duplicate topbar QR/Scan buttons removed');
+  assert.match(tableauHtml, /id="schedule-print-btn"/);
+  assert.match(tableauJs, /staff-avatar/);
 });

@@ -828,8 +828,8 @@ export function buildZeroPhiSmsText({ url, pharmacyName = '', locale = 'fr' } = 
   const isEn = str(locale).toLowerCase().startsWith('en');
   const prefix = cleanPharmacy ? `${cleanPharmacy} — ` : '';
   return isEn
-    ? `${prefix}Your pharmacist has shared a secure follow-up link: ${cleanUrl}. Do not reply with medical information.`
-    : `${prefix}Votre pharmacien vous a transmis un lien de suivi sécurisé : ${cleanUrl}. Ne répondez pas avec des informations médicales.`;
+    ? `${prefix}Your pharmacist sent you a secure form to fill out: ${cleanUrl}. Please use this link and do not reply by text.`
+    : `${prefix}Votre pharmacien vous a envoyé un formulaire sécurisé à remplir : ${cleanUrl}. Remplissez-le à ce lien et ne répondez pas par texto.`;
 }
 
 /**
@@ -1490,35 +1490,35 @@ export function buildZeroPhiEmailDraft({
   const sigSafe = rawSig && validateZeroPhiSmsText(rawSig).ok ? rawSig : '';
   const isEn = str(locale).toLowerCase().startsWith('en');
   const subject = cleanPharmacy
-    ? (isEn ? `${cleanPharmacy} — Follow-up link` : `${cleanPharmacy} — Lien de suivi`)
-    : (isEn ? 'Pharmasoins — Follow-up link' : 'Pharmasoins — Lien de suivi');
+    ? (isEn ? `${cleanPharmacy} — Secure form` : `${cleanPharmacy} — Formulaire sécurisé`)
+    : (isEn ? 'Pharmasoins — Secure form' : 'Pharmasoins — Formulaire sécurisé');
   const bodyLines = isEn
     ? [
         'Hello,',
         '',
-        `${cleanPharmacy ? `${cleanPharmacy} shared` : 'Your pharmacist shared'} a secure follow-up link with you:`,
+        `${cleanPharmacy ? `${cleanPharmacy} sent you` : 'Your pharmacist sent you'} a secure form to fill out:`,
         cleanUrl,
         '',
-        'Please do not reply to this email with medical or personal information.',
+        'Please fill out the form using the link above and do not reply to this email with personal or medical information.',
         ...(sigSafe ? ['', sigSafe] : []),
         'Emergency: 911 · Nurse advice: Info-Santé 811, option 1.',
       ]
     : [
         'Bonjour,',
         '',
-        `${cleanPharmacy ? `${cleanPharmacy} vous a transmis` : 'Votre pharmacien vous a transmis'} un lien de suivi sécurisé :`,
+        `${cleanPharmacy ? `${cleanPharmacy} vous a envoyé` : 'Votre pharmacien vous a envoyé'} un formulaire sécurisé à remplir :`,
         cleanUrl,
         '',
-        'Ne répondez pas à ce courriel avec des renseignements médicaux ou personnels.',
+        'Remplissez le formulaire au lien ci-dessus et ne répondez pas à ce courriel avec des renseignements personnels ou médicaux.',
         ...(sigSafe ? ['', sigSafe] : []),
         'Urgence : 911 · Avis infirmier : Info-Santé 811, option 1.',
       ];
   const body = bodyLines.join('\n');
   const guard = validateZeroPhiSmsText(`${subject}\n${body}`);
-  const safeSubject = guard.ok ? subject : (isEn ? 'Pharmasoins — Follow-up link' : 'Pharmasoins — Lien de suivi');
+  const safeSubject = guard.ok ? subject : (isEn ? 'Pharmasoins — Secure form' : 'Pharmasoins — Formulaire sécurisé');
   const safeBody = guard.ok ? body : (isEn
-    ? `Hello,\n\nYour pharmacist shared a secure follow-up link:\n${cleanUrl}\n\nDo not reply with medical information.\nEmergency: 911 · Info-Santé 811, option 1.`
-    : `Bonjour,\n\nVotre pharmacien vous a transmis un lien de suivi sécurisé :\n${cleanUrl}\n\nNe répondez pas avec des informations médicales.\nUrgence : 911 · Info-Santé 811, option 1.`);
+    ? `Hello,\n\nYour pharmacist sent you a secure form to fill out:\n${cleanUrl}\n\nPlease use the link above and do not reply by email.\nEmergency: 911 · Info-Santé 811, option 1.`
+    : `Bonjour,\n\nVotre pharmacien vous a envoyé un formulaire sécurisé à remplir :\n${cleanUrl}\n\nRemplissez-le au lien ci-dessus et ne répondez pas à ce courriel.\nUrgence : 911 · Info-Santé 811, option 1.`);
   const fullText = `${safeSubject}\n\n${safeBody}`;
   const cleanRecipient = (to = '') => {
     const cleanedTo = str(to).replace(/[\r\n]/g, '');

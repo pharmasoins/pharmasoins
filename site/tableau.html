@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261225-ux13">
+  <link rel="stylesheet" href="/intake.css?v=20261225-ux14">
   <link rel="stylesheet" href="/vaccination.css?v=20261224-ux11">
   <script src="/theme.js?v=20261225-audit1"></script>
 </head>
@@ -34,7 +34,7 @@
   <main id="main" class="wrap dashboard-wrap">
     <div class="dashboard-title-row">
       <h1>Tableau de la pharmacie</h1>
-      <button type="button" id="workspace-mode-badge" class="workspace-mode-badge is-public" aria-live="polite" title="Ouvrir le guide d’activation pour vrais patients dans Paramètres" hidden>Mode démo</button>
+      <button type="button" id="workspace-mode-badge" class="workspace-mode-badge is-public" aria-live="polite" title="Ouvrir l’assistant de mise en service" hidden>Démo</button>
       <span id="vault-sync-pill" class="sync-pill is-synced" role="status" aria-live="polite" hidden><span class="sync-dot" aria-hidden="true"></span><span id="vault-sync-text">Synchronisé</span></span>
       <button type="button" id="vault-sync-refresh" class="ghost small-button" title="Actualiser les demandes maintenant" hidden>Actualiser</button>
     </div>
@@ -227,10 +227,8 @@
           <button type="button" class="tab" data-panel="chat" aria-pressed="false">Clavardage <span id="chat-badge" class="tab-badge" hidden>0</span></button>
         </nav>
         <div class="topbar-utilities">
-          <button type="button" id="global-qr-open" class="primary compact-btn">QR / Lien</button>
-          <button type="button" id="global-claim-open" class="secondary compact-btn">Scanner QR</button>
           <button id="toolbox-open" type="button" class="secondary compact-btn">Boîte à outils</button>
-          <button id="vault-active-staff-btn" type="button" class="secondary compact-btn" hidden>Utilisateur</button>
+          <button id="vault-active-staff-btn" type="button" class="secondary compact-btn staff-user-chip" hidden>Choisir un utilisateur</button>
           <button id="vault-lock" type="button" class="secondary compact-btn" hidden>Verrouiller</button>
           <button id="signout" type="button" class="secondary compact-btn">Se déconnecter</button>
           <button id="remote-switch-pharmacy" type="button" class="ghost compact-btn" hidden>Changer de pharmacie</button>
@@ -238,7 +236,7 @@
       </div>
 
       <div id="cql-503-banner" class="cql-503-banner cql-503-global-banner" role="status" aria-live="polite" hidden>
-        <span id="cql-503-banner-text">Capacité souveraine CQL temporairement indisponible — bascule en mode local. Vos notes restent intactes.</span>
+        <span id="cql-503-banner-text">CQL est temporairement indisponible — passage au mode local. Vos notes demeurent intactes.</span>
         <button type="button" id="cql-503-banner-dismiss" class="secondary compact-btn" aria-label="Fermer l’avis">×</button>
       </div>
 
@@ -298,10 +296,10 @@
               </div>
               <div class="intake-mode-actions">
                 <button type="button" class="primary" id="schedule-quick-toggle" aria-expanded="false" aria-controls="quick-panel" hidden>+ Nouveau suivi</button>
-                <button type="button" class="secondary" id="schedule-print-btn">Imprimer</button>
                 <button type="button" class="primary btn-qr-standout" id="qr-print-open">Code QR / Envoyer le lien</button>
-                <button type="button" class="secondary" id="schedule-claim-open">Scanner QR patient</button>
+                <button type="button" class="secondary" id="schedule-claim-open">Scanner le QR patient</button>
                 <button type="button" class="secondary btn-assisted-standout" id="assisted-open">Mode assisté</button>
+                <button type="button" class="secondary schedule-print-right" id="schedule-print-btn">Imprimer</button>
               </div>
             </div>
 
@@ -3802,7 +3800,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261225-ux13"></script>
-  <script type="module" src="/site-lang.js?v=20261225-ux13"></script>
+  <script type="module" src="/tableau.js?v=20261225-ux14"></script>
+  <script type="module" src="/site-lang.js?v=20261225-ux14"></script>
 </body>
 </html>
