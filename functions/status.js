@@ -100,11 +100,11 @@ function renderStatusHtml({ ok, parsed, lang = 'fr' }) {
           <span class="badge${ok ? '' : ' pending'}">${esc(refStatus)}</span>
           <h2>${en ? 'Public clinical references (read-only)' : 'Références cliniques publiques (lecture seule)'}</h2>
           <p>${en ? `Indexed public references: ${esc(docsCount)} · Last check: ${esc(checkedAt)}` : `Documents publics indexés : ${esc(docsCount)} · Dernière vérification : ${esc(checkedAt)}`}</p>
-          <p class="fine">${en ? 'Automatically curated public references; not human verified unless explicitly labeled. Always verify against official sources (OPQ, INESSS, RAMQ, Health Canada).' : 'Repères générés automatiquement; non vérifiés par un humain sauf mention explicite. Vérifiez toujours les sources officielles (OPQ, INESSS, RAMQ, Santé Canada).'}</p>
+          <p class="fine">${en ? 'Automatically curated public references; not human verified unless explicitly labeled. Always verify against official sources (OPQ, INESSS, RAMQ, Health Canada).' : 'Repères compilés automatiquement; non vérifiés par un humain, sauf mention explicite. Vérifiez toujours les sources officielles (OPQ, INESSS, RAMQ, Santé Canada).'}</p>
         </article>
       </div>
       <p class="safety" role="note">${en ? 'Medical emergency: call 911. Non-urgent health advice: Info-Santé 811.' : 'Urgence médicale : 911. Avis infirmier non urgent : Info-Santé 811.'}</p>
-      <p class="fine"><a href="/status.json">${en ? 'Machine-readable JSON readiness endpoint (/status.json)' : 'Point d’accès JSON pour sondes automatisées (/status.json)'}</a></p>
+      <p class="fine"><a href="/status.json">${en ? 'Machine-readable JSON readiness endpoint (/status.json)' : 'Point d’accès JSON pour vérifications automatisées (/status.json)'}</a></p>
     </section>
     <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">${en ? 'Home' : 'Accueil'}</a><a href="/documents">Documents</a><a href="/faq">FAQ</a><a href="/conditions">${en ? 'Terms' : 'Conditions'}</a><a href="/commentaires">${en ? 'Feedback' : 'Commentaires'}</a></footer>
   </main>

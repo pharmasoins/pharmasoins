@@ -1473,7 +1473,7 @@ try {
   await ws1.locator('#vault-retention-details[open]').waitFor({ state: 'visible' });
   await ws1.locator('#vault-retention-preview-btn').click();
   await ws1.locator('#vault-retention-preview-summary').waitFor({ state: 'visible' });
-  assert.match(await ws1.locator('#vault-retention-preview-summary').innerText(), /Essai à blanc/);
+  assert.match(await ws1.locator('#vault-retention-preview-summary').innerText(), /Simulation/);
 
   // Rendered contrast & focus ring check on tabbed Settings in light and dark mode (both Storage accordions and AI tab).
   const lightStorageContrast = await auditRenderedContrast(ws1);

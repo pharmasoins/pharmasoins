@@ -35,7 +35,7 @@ test('donation config, Stripe-only monthly-default copy, GNU GPLv3, contact emai
   assert.match(html, /<html lang="fr-CA">/);
   assert.match(html, /styles\.css\?v=20261224-ux11/);
   assert.match(html, /theme\.js\?v=20261207-audit/);
-  assert.match(html, /don\.js\?v=20261209-gpl/);
+  assert.match(html, /don\.js\?v=20261224-fr1/);
   assert.match(html, /id="site-lang-toggle"/);
   assert.doesNotMatch(html, /don-lang-fr|don-lang-en/);
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)/i);

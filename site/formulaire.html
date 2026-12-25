@@ -9,7 +9,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Demande de consultation — Pharmasoins</title>
   <link rel="stylesheet" href="/intake.css?v=20261224-ux11">
-  <link rel="modulepreload" href="/intake.js?v=20261224-ux11">
+  <link rel="modulepreload" href="/intake.js?v=20261224-fr1">
   <link rel="modulepreload" href="/relay/v1/central/handoff-definition.js">
   <script src="/theme.js?v=20261208-a11y"></script>
   <meta name="description" content="Formulaire de consultation Pharmasoins : choisissez votre pharmacie, décrivez votre besoin et transmettez votre demande de façon sécurisée.">
@@ -203,7 +203,7 @@
                 <div class="consent-scroll">
                   <ul class="consent-points">
                     <li id="patient-privacy-consent-purpose">Pourquoi : ces informations aident votre pharmacien à évaluer votre situation et à assurer votre suivi.</li>
-                    <li id="patient-privacy-consent-storage">Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est chiffré et supprimé du serveur après au plus 24 h. Un outil informatique au Canada (ou localement à la pharmacie) peut aider à organiser la note sans vos renseignements personnels directs, toujours vérifiée par le pharmacien.</li>
+                    <li id="patient-privacy-consent-storage">Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est chiffré et supprimé du serveur après au plus 24 h. Un outil informatique au Canada (ou localement à la pharmacie) peut aider à organiser la note sans vos renseignements personnels directs; le pharmacien vérifie toujours la note.</li>
                     <li id="patient-privacy-consent-remote">Suivi à distance et urgence : vous acceptez un suivi à distance, tout en pouvant consulter en personne à la pharmacie. En cas d’urgence, appelez le 911 ou Info-Santé 811.</li>
                     <li id="patient-privacy-consent-rights">Vos droits : vous pouvez demander l’accès, la correction ou le retrait de votre consentement auprès du responsable de la confidentialité de votre pharmacie (ou <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> pour le site).</li>
                   </ul>
@@ -376,7 +376,7 @@
       <p class="error" id="tracking-error" role="alert" hidden></p>
       <p class="note tracking-retention" id="tracking-retention"></p>
       <div class="notify-block">
-        <button id="notify" type="button" hidden data-i18n="notifications">M’avertir (page ouverte)</button>
+        <button id="notify" type="button" hidden data-i18n="notifications">M’avertir tant que la page reste ouverte</button>
         <p class="note" data-i18n="notificationsLimit"></p>
       </div>
     </section>
@@ -402,6 +402,6 @@
       </div>
     </dialog>
   </main>
-  <script type="module" src="/intake.js?v=20261224-ux11"></script>
+  <script type="module" src="/intake.js?v=20261224-fr1"></script>
 </body>
 </html>

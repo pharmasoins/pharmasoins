@@ -801,7 +801,7 @@
                       <div class="field pharmacist-clarification-box">
                         <div id="public-mode-pii-banner" class="public-mode-pii-banner" role="note">
                           <span id="public-mode-pii-banner-text">Mode démo : n’inscrivez aucun nom, numéro RAMQ, date de naissance ni téléphone.</span>
-                          <button type="button" id="public-mode-setup-btn" class="secondary compact-btn">Activer pour vrais patients</button>
+                          <button type="button" id="public-mode-setup-btn" class="secondary compact-btn">Activer pour de vrais patients</button>
                         </div>
                         <div class="eval-label-row">
                           <label for="pharmacist-clarification">Précisions cliniques (DSQ, examens)</label>
@@ -1754,7 +1754,7 @@
                   <span class="settings-card-eyebrow">Accueil patient</span>
                   <h3 id="settings-posters-title">Affiches &amp; code QR</h3>
                 </div>
-                <p class="muted small">Les patients balaient ce code QR : leurs formulaires sont chiffrés dans leur navigateur avec la clé de votre pharmacie et arrivent automatiquement sur votre tableau, avec code QR de secours si hors ligne.</p>
+                <p class="muted small">Les patients scannent ce code QR : leurs formulaires sont chiffrés dans leur navigateur avec la clé de votre pharmacie et arrivent automatiquement sur votre tableau. Un code QR de secours est disponible si le patient est hors ligne.</p>
               </div>
               <div class="settings-posters-actions">
                 <button type="button" id="settings-qr-open" class="primary">Affiches pour la pharmacie</button>
@@ -1802,7 +1802,7 @@
 
                 <div id="byok-sms-provider-grid" class="byok-provider-grid" role="radiogroup" aria-label="Méthode d’envoi SMS">
                   <button type="button" class="byok-provider-card is-selected" data-sms-provider="none" role="radio" aria-checked="true">
-                    <span class="byok-provider-card-head"><strong>Copier-coller</strong><span class="byok-provider-pill is-easy">Sans config.</span></span>
+                    <span class="byok-provider-card-head"><strong>Copier-coller</strong><span class="byok-provider-pill is-easy">Sans configuration</span></span>
                     <span class="small muted">Copier le lien en 1 clic pour Ubik, PrioRx, Assyst Rx, RxPro</span>
                   </button>
                   <button type="button" class="byok-provider-card" data-sms-provider="pingram" role="radio" aria-checked="false">
@@ -1876,7 +1876,7 @@
                       <div class="byok-advanced-body">
                         <div class="two-columns">
                           <label class="field"><span>Identifiant de profil de messagerie (optionnel)</span><input id="byok-telnyx-profile-id" type="text" autocomplete="off" spellcheck="false" placeholder="Optionnel"></label>
-                          <label class="field"><span>Adresse de relais personnel (optionnel)</span><input id="byok-telnyx-relay-url" type="url" autocomplete="off" spellcheck="false" placeholder="Optionnel (ex. https://relais.mapharmacie.ca)"></label>
+                          <label class="field"><span>Adresse de relais personnalisée (optionnelle)</span><input id="byok-telnyx-relay-url" type="url" autocomplete="off" spellcheck="false" placeholder="Optionnel (ex. https://relais.mapharmacie.ca)"></label>
                         </div>
                         <p class="small byok-links"><a href="https://telnyx.com/legal/data-processing-addendum" target="_blank" rel="noopener noreferrer">Entente de confidentialité Telnyx</a> · <a href="https://telnyx.com/data-privacy" target="_blank" rel="noopener noreferrer">Confidentialité et hébergement Canada</a> · <a href="https://telnyx.com/legal/technical-organizational-security-practices" target="_blank" rel="noopener noreferrer">Mesures de sécurité</a></p>
                       </div>
@@ -1962,7 +1962,7 @@
               <div class="ai-mode-switch" role="radiogroup" aria-label="Mode d’intelligence artificielle">
                 <button type="button" id="ai-mode-cql" class="chip ai-mode-card" role="radio" aria-checked="true">
                   <span id="ai-mode-cql-title" class="ai-mode-card-title">IA hébergée au Canada</span>
-                  <span id="ai-mode-cql-desc" class="ai-mode-card-desc">Mode démo gratuit (sans nom) ou compte CQL de la pharmacie</span>
+                  <span id="ai-mode-cql-desc" class="ai-mode-card-desc">Mode démo gratuit (sans nom de patient) ou compte CQL de la pharmacie</span>
                 </button>
                 <button type="button" id="ai-mode-self-hosted" class="chip ai-mode-card" role="radio" aria-checked="false">
                   <span id="ai-mode-self-hosted-title" class="ai-mode-card-title">IA sur cet ordinateur / serveur</span>
@@ -2057,7 +2057,7 @@
               </div>
 
               <div id="ai-self-hosted-fields" class="ai-self-hosted-fields" hidden>
-                <p id="ai-self-hosted-cors-hint" class="hint small">Connexion directe depuis ce navigateur vers votre ordinateur ou serveur interne, sans passer par nos serveurs ni Internet externe. Avec Ollama, autorisez <code>pharmasoins.ca</code> dans ses réglages (<code>OLLAMA_ORIGINS=https://pharmasoins.ca</code>) puis redémarrez-le.</p>
+                <p id="ai-self-hosted-cors-hint" class="hint small">Connexion directe depuis ce navigateur vers votre ordinateur ou serveur interne, sans passer par nos serveurs ni par Internet. Avec Ollama, autorisez <code>pharmasoins.ca</code> dans ses réglages (<code>OLLAMA_ORIGINS=https://pharmasoins.ca</code>) puis redémarrez-le.</p>
                 <div class="field ai-self-hosted-url-row">
                   <label for="ai-self-hosted-url">Adresse du serveur local</label>
                   <div class="ai-self-hosted-url-input">
@@ -2427,7 +2427,7 @@
                           <button type="button" id="vault-remote-sync-now" class="secondary">Synchroniser avec le serveur</button>
                           <button type="button" id="vault-remote-switch-pharmacy" class="secondary" hidden>Déconnecter cet appareil (changer de pharmacie)</button>
                           <button type="button" id="vault-remote-revoke-sessions" class="secondary">Déconnecter tous les appareils distants</button>
-                          <button type="button" id="vault-remote-rotate-token" class="secondary">Régénérer le jeton de synchro</button>
+                          <button type="button" id="vault-remote-rotate-token" class="secondary">Régénérer le jeton de synchronisation</button>
                           <button type="button" id="vault-remote-disable" class="secondary">Désactiver l’accès à distance</button>
                         </div>
                       </div>
@@ -2485,7 +2485,7 @@
                       <legend>Architecture de conformité consignée par la pharmacie</legend>
                       <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-ai" checked> <span>IA souveraine CQL directe (<code>direct.api.cql.ca</code>, Colombie-Britannique, sans conservation) ou serveur auto-hébergé</span></label>
                       <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-sms" checked> <span>Envoi SMS direct sans renseignement médical ni personnel (ou copie / code QR local)</span></label>
-                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-relay" checked> <span>Relais éphémère zéro-connaissance ≤ 24 h / miroir chiffré facultatif</span></label>
+                      <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-relay" checked> <span>Relais éphémère sans accès au contenu ≤ 24 h / miroir chiffré facultatif</span></label>
                     </fieldset>
                     <p><label class="inline-check small"><input type="checkbox" id="vault-art77-ack"> <span>Au nom de la pharmacie, je confirme avoir pris connaissance du <a href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide RPRP sans intermédiaire (v. 2026-12-24-v2)</a> et comprendre que la pharmacie contracte directement avec ses fournisseurs (CQL / Telnyx) et assume son EFVP (art. 106/78) et ses registres (art. 107/265).</span></label></p>
                     <div class="actions">
@@ -2600,7 +2600,7 @@
                       </div>
                     </div>
                     <div class="actions">
-                      <button type="button" id="vault-retention-preview-btn" class="secondary">Prévisualiser les dossiers admissibles (essai à blanc)</button>
+                      <button type="button" id="vault-retention-preview-btn" class="secondary">Prévisualiser les dossiers admissibles (simulation)</button>
                       <button type="button" id="vault-retention-cert-export" class="secondary" hidden>Exporter certificat de destruction (JSON)</button>
                     </div>
                     <p id="vault-retention-preview-summary" class="note small retention-preview-box" hidden></p>
@@ -3470,7 +3470,7 @@
       <h2 id="tableau-donate-title">Soutenir pharmasoins.ca</h2>
       <button type="button" class="secondary" id="tableau-donate-close" aria-label="Fermer">×</button>
     </div>
-    <p id="tableau-donate-lead" class="small">Pharmasoins.ca reste gratuit, sans verrouillage fournisseur et open source (GNU GPLv3).</p>
+    <p id="tableau-donate-lead" class="small">Pharmasoins.ca reste gratuit, sans dépendance à un fournisseur et open source (GNU GPLv3).</p>
     <p id="tableau-donate-costs" class="tableau-don-costs small">L’entretien du site, l’hébergement, les références cliniques publiques et l’IA clinique en mode démo gratuit entraînent des frais continus. Votre contribution volontaire aide à garder ces outils actifs et gratuits pour toute la profession.</p>
     <div class="tableau-don-widget">
       <p id="tableau-don-card-label" class="tableau-don-card-label">Carte, Apple Pay ou Google Pay</p>
@@ -3612,7 +3612,7 @@
           </svg>
         </div>
         <div class="wizard-title-row">
-          <h3 id="wizard-step2-title">Choisissez votre IA pour vrais patients</h3>
+          <h3 id="wizard-step2-title">Choisissez votre IA pour de vrais patients</h3>
           <span id="prod-step-ai-badge" class="production-step-pill is-pending">Requis</span>
         </div>
         <p id="prod-step-ai-detail" class="small muted">Choisissez une option ci-dessous — tout se règle ici sans quitter l’assistant.</p>
@@ -3726,7 +3726,7 @@
               <label id="wiz-sms-from-wrap" class="field" hidden><span id="wiz-sms-from-label">Numéro (optionnel)</span><input id="wiz-sms-from" type="tel" autocomplete="off" placeholder="+15145550199"></label>
               <button type="button" id="wiz-sms-save-btn" class="primary compact-btn">Enregistrer SMS</button>
             </div>
-            <p id="prod-opt-sms-status" class="small muted">Copier-coller prêt sans compte.</p>
+            <p id="prod-opt-sms-status" class="small muted">Copier-coller prêt, sans compte.</p>
           </div>
         </div>
       </section>
@@ -3746,7 +3746,7 @@
         <p id="wizard-step4-keepdata" class="small muted">Vos dossiers déjà saisis sont intégralement conservés.</p>
         <ul id="wizard-readiness-summary" class="wizard-readiness-list small">
           <li id="wizard-ready-vault">Dossier local et nom de la pharmacie</li>
-          <li id="wizard-ready-ai">Mode IA adapté aux vrais patients</li>
+          <li id="wizard-ready-ai">Mode IA adapté aux dossiers patients</li>
           <li id="wizard-ready-law">Responsabilité locale confirmée</li>
         </ul>
         <div id="prod-step-law" class="production-step">
@@ -3796,7 +3796,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261224-ux11"></script>
+  <script type="module" src="/tableau.js?v=20261224-fr1"></script>
   <script type="module" src="/site-lang.js?v=20261224-ux11"></script>
 </body>
 </html>

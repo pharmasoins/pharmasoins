@@ -63,7 +63,7 @@ test('statut automatique, vérification humaine et évaluation du pharmacien', (
   // The labelling and limit wording stays on agent and documents pages; #references was removed from professionnel.html.
   for (const [name, html] of [['explanation', page], ['agent', agent]]) {
     assert.match(html, /automatically curated; not human verified/, name);
-    assert.match(html, /organisé automatiquement, sans vérification humaine/, name);
+    assert.match(html, /indexé automatiquement\s*;\s*non vérifié par un pharmacien/, name);
     assert.match(html, /vérification humaine[^<]{0,80}rattachée|vérification humaine[^<]{0,80}distincte/, name);
     assert.match(html, /pharmacien[^<]{0,120}applicabilité/, name);
   }

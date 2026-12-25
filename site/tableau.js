@@ -39,7 +39,7 @@ import {
   testLocalByokConnection,
   validateSmsRelayUrl,
   validateTelnyxRelayUrl,
-} from '/relay/v1/byok-client.js?v=20261224-ux11';
+} from '/relay/v1/byok-client.js?v=20261224-fr1';
 
 const $ = (id) => document.getElementById(id);
 function parsePendingClaim() {
@@ -514,7 +514,7 @@ const INFO_TIPS = Object.freeze({
     en: 'Pharmasoins stays free and open source, and cannot host a central patient database: Quebec Law 25, LRSSS, and rising cyber risks require each pharmacy to keep records under its own control.',
   },
   'qr-relay': {
-    fr: 'Vos dossiers enregistrés restent toujours dans votre dossier local. Seule l’affiche QR en salle d’attente utilise par défaut une boîte temporaire chiffrée (illisible par nous, supprimée à la réception ou après 24 h). Cochez le mode hors ligne strict à l’étape 3 pour zéro transit en ligne.',
+    fr: 'Vos dossiers enregistrés restent toujours dans votre dossier local. Seule l’affiche QR en salle d’attente utilise par défaut un espace de réception temporaire chiffré (illisible pour nous, supprimé à la réception ou après 24 h). Cochez le mode hors ligne strict à l’étape 3 pour qu’il n’y ait aucun passage en ligne.',
     en: 'Your saved files always stay in your local folder. Only the waiting-room QR poster uses an optional temporary encrypted drop box (unreadable by us, deleted on pickup or after 24 h). Turn on strict offline mode in step 3 for zero online transit.',
   },
   'cql-what': {
@@ -526,7 +526,7 @@ const INFO_TIPS = Object.freeze({
     en: 'Runs AI directly on the pharmacy computer (Ollama or LM Studio). No data leaves your local network and no external internet connection is required.',
   },
   'strict-offline': {
-    fr: 'Désactive même la boîte de dépôt temporaire de l’affiche QR en salle d’attente : les patients vous montrent un code QR hors ligne à scanner au comptoir, pour zéro transit sur nos serveurs.',
+    fr: 'Désactive même l’espace de réception temporaire de l’affiche QR en salle d’attente : les patients vous montrent un code QR hors ligne à scanner au comptoir, pour qu’il n’y ait aucun passage sur nos serveurs.',
     en: 'Turns off even the temporary encrypted drop box for the waiting-room QR poster: patients show an offline QR code scanned at the counter, for zero transit through our servers.',
   },
   'law25-resp': {
@@ -1019,7 +1019,7 @@ function printProductionComplianceSheet() {
         ? (en ? 'Local AI on this computer (offline)' : 'IA locale sur cet ordinateur (hors ligne)')
         : getActiveSelfHostedConfig()
           ? (en ? 'Private local server' : 'Serveur privé local')
-          : (en ? 'Demo mode (de-identified only — not for real patients)' : 'Mode démo (sans nom — non destiné aux vrais patients)');
+          : (en ? 'Demo mode (de-identified only — not for real patients)' : 'Mode démo (sans nom de patient — non destiné aux vrais patients)');
   const smsLabel = activeSms
     ? (SMS_PROVIDER_LABELS[activeSms.smsProvider || 'telnyx']?.[en ? 'en' : 'fr'] || activeSms.smsProvider)
     : (en ? 'Copy & paste (no account)' : 'Copier-coller (sans compte)');
@@ -1190,7 +1190,7 @@ function showCql503Banner(message = '') {
   if (!banner) return;
   if ($('cql-503-banner-text')) {
     $('cql-503-banner-text').textContent = message
-      || 'Capacité souveraine CQL temporairement indisponible — bascule en mode local. Vos notes restent intactes.';
+      || 'Service IA souverain CQL temporairement indisponible — bascule en mode local. Vos notes restent intactes.';
   }
   banner.hidden = false;
 }
@@ -2307,7 +2307,7 @@ async function ensureExtraToolsMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261224-ux11');
+  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261224-fr1');
   const mod = await extraToolsModulePromise;
   if (!extraToolsController && mod?.mountExtraToolsView) {
     extraToolsController = mod.mountExtraToolsView(host, {
@@ -9163,7 +9163,7 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   const selfHosted = getActiveSelfHostedConfig();
   if (images.length > 0) {
     if (selfHosted) {
-      text('ai-panel-status', 'L’analyse de captures n’est pas offerte au serveur local auto-hébergé. Retirez les captures ou désactivez l’IA externe.');
+      text('ai-panel-status', 'L’analyse de captures n’est pas prise en charge avec un serveur local auto-hébergé. Retirez les captures ou désactivez l’IA externe.');
       return;
     }
     if (!canAnalyzeCaptureImages()) {
@@ -12157,7 +12157,7 @@ async function saveKioskConfig(rotateToken = false) {
   void renderSettingsQrStudio();
   syncProductionSetupUi();
   text('kiosk-message', enabled
-    ? (rotateToken ? 'Nouveau jeton kiosque généré. Re-scannez le QR sur vos tablettes.' : 'Mode tablette enregistré.')
+    ? (rotateToken ? 'Nouveau jeton kiosque généré. Scannez de nouveau le code QR sur vos tablettes.' : 'Mode tablette enregistré.')
     : (offlineOnly ? 'Mode hors ligne strict enregistré.' : 'Mode tablette désactivé.'));
 }
 
@@ -15939,8 +15939,8 @@ function bindDashboardOnce() {
       const codes = preview.eligibleCases.map((c) => c.caseCode || c.id).slice(0, 12).join(', ');
       const extraCodes = preview.eligibleCount > 12 ? ` (+${preview.eligibleCount - 12})` : '';
       const summary = preview.eligibleCount > 0
-        ? `Essai à blanc (${preview.retentionDays} j) : ${preview.eligibleCount} dossier(s) clos admissible(s) [${codes}${extraCodes}] · ${preview.skippedLegalHold} ignoré(s) (gel légal) · ${preview.skippedPendingFollowUp} ignoré(s) (suivi en attente).`
-        : `Essai à blanc (${preview.retentionDays} j) : 0 dossier clos admissible à la purge (${preview.skippedLegalHold} sous gel légal · ${preview.skippedPendingFollowUp} avec suivi en attente).`;
+        ? `Simulation (${preview.retentionDays} j) : ${preview.eligibleCount} dossier(s) clos admissible(s) [${codes}${extraCodes}] · ${preview.skippedLegalHold} ignoré(s) (gel légal) · ${preview.skippedPendingFollowUp} ignoré(s) (suivi en attente).`
+        : `Simulation (${preview.retentionDays} j) : 0 dossier clos admissible à la purge (${preview.skippedLegalHold} sous gel légal · ${preview.skippedPendingFollowUp} avec suivi en attente).`;
       if ($('vault-retention-preview-summary')) {
         $('vault-retention-preview-summary').textContent = summary;
         $('vault-retention-preview-summary').hidden = false;

@@ -34,7 +34,7 @@ export const DON_COPY = Object.freeze({
     heroTitle: 'Soutenir pharmasoins.ca',
     heroLead: 'Pharmasoins.ca restera toujours gratuit, à but non lucratif et open source (licence GNU GPLv3).',
     missionTitle: 'Pourquoi soutenir le projet?',
-    missionValues: 'Ce projet est volontairement gratuit et open source parce que je crois profondément à l’accès universel aux soins de santé, à la liberté sans verrouillage fournisseur, à la collaboration entre pharmaciens et autres professionnels de la santé, et à l’avancement du rôle de notre profession.',
+    missionValues: 'Ce projet est volontairement gratuit et open source parce que je crois profondément à l’accès universel aux soins de santé, à la liberté de choisir ses fournisseurs sans dépendance imposée, à la collaboration entre pharmaciens et autres professionnels de la santé, et à l’avancement du rôle de notre profession.',
     missionSupport: 'Concevoir, héberger et maintenir la plateforme demande du temps et entraîne des coûts continus. Vos dons permettent de faire évoluer le site, de corriger les bogues et d’ajouter de nouvelles fonctionnalités demandées par les utilisateurs.',
     missionDirectLead: 'Pour toute question liée au soutien ou pour contribuer directement par courriel : ',
     missionDirectTail: '.',

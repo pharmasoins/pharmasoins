@@ -12,8 +12,8 @@ export const STEPS = [
   { id: 'otc', label: 'Autres produits et prises', question: 'Et les autres produits ou les difficultés de prise?', help: 'Inclure, si pertinent dans le récit d’exemple, les produits sans ordonnance, suppléments et doses oubliées. Aucun conseil de modification de dose n’est donné ici.', options: [['none-reported', 'Aucun autre produit ni difficulté rapportés — à vérifier'], ['products', 'Produit sans ordonnance ou supplément d’exemple à préciser'], ['adherence', 'Difficulté de prise ou oubli d’exemple à préciser'], ['both', 'Produits et difficultés de prise à préciser'], ...missing] },
   { id: 'actions', label: 'Mesures déjà essayées', question: 'Qu’a-t-on déjà essayé, et avec quel résultat?', options: [['nothing', 'Rien essayé selon le scénario'], ['helped', 'Une mesure d’exemple a aidé, détails à vérifier'], ['not-helped', 'Une mesure d’exemple n’a pas aidé, détails à vérifier'], ['other', 'Mesure et résultat décrits dans le récit'], ...missing] },
   { id: 'expectations', label: 'Préoccupations et attentes', question: 'Qu’aimeriez-vous obtenir de cet échange?', options: [['effects', 'Mieux comprendre les effets ressentis'], ['concern', 'Discuter d’une inquiétude'], ['options', 'Comprendre les possibilités et les prochaines étapes'], ['other', 'Autre attente décrite dans le récit'], ...missing] },
-  { id: 'orientation', label: 'Pertinence et orientation', question: 'Avant tout relais : la pertinence reste à déterminer.', help: 'Ce prototype ne vérifie ni l’urgence, ni le champ d’exercice actuel (Lois 31, 41 et 67), ni les qualifications ou services offerts. Les réponses ne donnent aucune autorisation clinique. Un pharmacien doit évaluer la situation avec des sources applicables validées.', options: [['understood', 'Compris : aucune consultation ni orientation n’est approuvée ici'], ...missing] },
-  { id: 'slot', label: 'Relais d’exemple', question: 'Souhaitez-vous illustrer un relais, sans réserver?', help: 'Contact fixe : Patient Exemple · téléphone absent. Aucun agenda consulté. Même un créneau d’exemple ne signifie pas qu’une consultation est indiquée.', options: [['no-slot', 'Aucun créneau : illustrer seulement le résumé'], ['demo-am', 'EXEMPLE · Jour A · 10 h à 10 h 30'], ['demo-pm', 'EXEMPLE · Jour B · 14 h à 14 h 30']] }
+  { id: 'orientation', label: 'Pertinence et orientation', question: 'Avant tout envoi : la pertinence reste à déterminer.', help: 'Ce prototype ne vérifie ni l’urgence, ni le champ d’exercice actuel (Lois 31, 41 et 67), ni les qualifications ou services offerts. Les réponses ne donnent aucune autorisation clinique. Un pharmacien doit évaluer la situation avec des sources applicables validées.', options: [['understood', 'Compris : aucune consultation ni orientation n’est approuvée ici'], ...missing] },
+  { id: 'slot', label: 'Relais d’exemple', question: 'Souhaitez-vous simuler un envoi, sans réserver?', help: 'Contact fixe : Patient Exemple · téléphone absent. Aucun agenda consulté. Même un créneau d’exemple ne signifie pas qu’une consultation est indiquée.', options: [['no-slot', 'Aucun créneau : illustrer seulement le résumé'], ['demo-am', 'EXEMPLE · Jour A · 10 h à 10 h 30'], ['demo-pm', 'EXEMPLE · Jour B · 14 h à 14 h 30']] }
 ];
 
 export function createState() {
@@ -151,7 +151,7 @@ export function mount(root) {
     let heading;
     if (state.complete) {
       root.append(el('p', 'Simulation terminée', 'eyebrow'));
-      heading = el('h2', 'Le relais est illustré. Rien n’a été envoyé.');
+      heading = el('h2', 'L’envoi est simulé. Rien n’a été envoyé.');
       root.append(heading, el('p', NOTICE, 'simulation'));
       const receipt = el('div', '', 'receipt');
       receipt.append(el('p', 'Aperçu local · EXEMPLE-0001', 'eyebrow'), el('h3', 'Aucune demande de rappel créée'), el('p', answerLabel('slot', state.answers.slot)), el('p', 'Patient Exemple · téléphone absent. Aucune réservation réelle. Aucun pharmacien n’a reçu ce résumé. Pertinence de la consultation non déterminée.'));
@@ -160,7 +160,7 @@ export function mount(root) {
       root.append(el('p', `Étape ${STEPS.length + 1} sur ${STEPS.length + 1} · Relecture`, 'eyebrow'));
       heading = el('h2', 'Relire et préparer les questions restantes');
       root.append(heading, el('p', 'Ce recueil illustratif n’est pas une collecte clinique complète. Inconnu, refusé et non renseigné ne signifient jamais « absent ». Vous pouvez corriger chaque réponse.'), summary(true), pharmacistPreview());
-      for (const [key, text] of [['reviewed', 'J’ai relu les réponses d’exemple; ce résumé ne valide pas leur exactitude clinique.'], ['callback', 'Je comprends que ce relais est uniquement simulé : ni envoi, ni rappel, ni réservation réelle.']]) {
+      for (const [key, text] of [['reviewed', 'J’ai relu les réponses d’exemple; ce résumé ne valide pas leur exactitude clinique.'], ['callback', 'Je comprends que cet envoi est uniquement simulé : ni envoi, ni rappel, ni réservation réelle.']]) {
         const label = el('label', '', 'consent');
         const input = el('input');
         input.type = 'checkbox';

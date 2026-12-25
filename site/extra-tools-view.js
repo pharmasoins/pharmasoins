@@ -962,7 +962,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const tsHeaderRow = node('div', 'tools-section-head');
   const tsHeading = node('h3', '', 'Feuille de temps / Horaire');
   tsHeading.id = 'tools-timesheet-title';
-  const tsSub = node('p', 'small muted', 'Créez un ou plusieurs préréglages nommés (équipes, titres imprimés et quarts par défaut) — enregistrés localement sur 2 semaines (lundi au samedi).');
+  const tsSub = node('p', 'small muted', 'Créez un ou plusieurs modèles d’horaire enregistrés (équipes, titres imprimés et quarts par défaut) — conservés localement sur 2 semaines (lundi au samedi).');
   tsHeaderRow.append(tsHeading, tsSub);
 
   const tsPresetBar = node('div', 'tools-ts-preset-bar');
@@ -1707,7 +1707,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     set(dpPrintBtn, en ? 'Print' : 'Imprimer');
     set(tsSub, en
       ? 'Create one or more named presets (teams, printed titles, and default shifts) — saved locally for 2 weeks (Monday to Saturday).'
-      : 'Créez un ou plusieurs préréglages nommés (équipes, titres imprimés et quarts par défaut) — enregistrés localement sur 2 semaines (lundi au samedi).');
+      : 'Créez un ou plusieurs modèles d’horaire enregistrés (équipes, titres imprimés et quarts par défaut) — conservés localement sur 2 semaines (lundi au samedi).');
     set(tsPresetBar.querySelector('.tools-ts-preset-label'), en ? 'Presets:' : 'Préréglages :');
     set(tsPresetNameInput.label, en ? 'Preset name' : 'Nom du préréglage');
     set(tsPharmInput.label, en ? 'Pharmacy name' : 'Nom de la pharmacie');

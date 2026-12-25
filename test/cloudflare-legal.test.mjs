@@ -22,10 +22,11 @@ test("the public participation conditions are operational v1 and do not overclai
     assert.doesNotMatch(text, /Loi 25 conforme|Loi 25 compliant|entièrement conforme|certifié/i);
     assert.doesNotMatch(text, /renonciation totale|waive all liability|libère de toute responsabilité/i);
   }
-  // The terms page must expose the registration and consultation links. Accept either valid HTML
-  // attribute quote style so a formatting-only rewrite of the page cannot break the semantic check.
-  assert.match(page, /href=["']\/inscription["']/);
-  assert.match(page, /href=["']\/formulaire\?lang=fr["']/);
+  // The terms page exposes the unified patient/pharmacist navigation and zero-intermediary guide.
+  // Accept either valid HTML attribute quote style so a formatting-only rewrite cannot break it.
+  assert.match(page, /href=["']\/patient["']/);
+  assert.match(page, /href=["']\/professionnel["']/);
+  assert.match(page, /href=["']\/contrat-art77["']/);
 });
 
 test("the patient notice appears once on /patient and never repeats inside the intake", () => {
