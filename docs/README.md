@@ -85,6 +85,7 @@ Start from [`releases/TEMPLATE.md`](releases/TEMPLATE.md); the requirement is re
 - [`releases/2026-12-11-5.md`](releases/2026-12-11-5.md) - Law 25 / LRSSS governance suite and patient consent
 - [`releases/2026-12-12.md`](releases/2026-12-12.md) — Law 25 audit remediation, RPRP contact links, bilingual vault gate & mobile footer wrap
 - [`releases/2026-12-13.md`](releases/2026-12-13.md) — AWS Bedrock Canada primary AI, audit & Trusted Types hardening, `/commentaires`, MCP OAuth 2.1/admin, compact dashboard, Reclamacie-aligned print sheets & named Horaire presets
+- [`releases/2026-12-25.md`](releases/2026-12-25.md) — Two-mode zero-intermediary architecture, sovereign Canadian CQL AI (`Digby-Dart-1` / `DeepSeek-V4.1-Flash-1214`), multi-provider SMS & own-email sharing, 4-step setup wizard, Horaire calendar views, security/privacy audit hardening & full Quebec French revision
 
 ## Archive
 
