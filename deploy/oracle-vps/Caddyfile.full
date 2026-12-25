@@ -35,8 +35,10 @@
   @scanners {
     path /.env /.env.* /.git /.git/* /wp-login.php /wp-admin /wp-admin/* /wp-content/* /xmlrpc.php /phpmyadmin* /adminer* /cgi-bin/* *.php *.asp *.aspx *.jsp *.sql *.bak
   }
-  respond @scanners 403 {
-    close
+  handle @scanners {
+    respond 403 {
+      close
+    }
   }
 }
 
@@ -108,20 +110,34 @@ pharmasoins.ca {
     }
   }
 
+  # Pharmacist workspace widened connect-src (direct CQL, SMS BYOK, localhost Ollama/LM Studio)
+  @tableau {
+    path /tableau /tableau.html
+  }
+  handle @tableau {
+    root * /opt/pharmasoins/dist
+    encode zstd gzip
+    header {
+      Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.pharmasoins.ca https://direct.api.cql.ca https://api.ca.pingram.io https://rest.clicksend.com https://voip.ms https://api.telnyx.com http://localhost:* http://127.0.0.1:*; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'"
+      X-Frame-Options "DENY"
+      X-Content-Type-Options "nosniff"
+      Referrer-Policy "no-referrer"
+      Strict-Transport-Security "max-age=31536000; includeSubDomains"
+      Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      Cross-Origin-Opener-Policy "same-origin-allow-popups"
+      Cross-Origin-Resource-Policy "same-origin"
+      Cache-Control "no-store"
+      -Server
+    }
+    try_files {path} {path}.html
+    file_server
+  }
+
   # Static site served directly from /opt/pharmasoins/dist at native speed
   handle {
     root * /opt/pharmasoins/dist
     encode zstd gzip
     import security_headers_base
-
-    # Pharmacist workspace widened connect-src (direct CQL, SMS BYOK, localhost Ollama/LM Studio)
-    @tableau {
-      path /tableau /tableau.html
-    }
-    header @tableau {
-      Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.pharmasoins.ca https://direct.api.cql.ca https://api.ca.pingram.io https://rest.clicksend.com https://voip.ms https://api.telnyx.com http://localhost:* http://127.0.0.1:*; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'"
-      Cache-Control "no-store"
-    }
 
     # Clinical, auth, intake, legal, and dynamic pages must never be cached
     @nostore {
