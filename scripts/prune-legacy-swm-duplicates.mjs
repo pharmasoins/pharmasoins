@@ -169,6 +169,7 @@ export function classifyLegacyKaForPrune({
   quads = [],
   duplicateSubjects = [],
   canonicalKaExists = false,
+  canonicalCoversAllSubjects = false,
 } = {}) {
   const safeName = String(kaName || '');
   const dupSet = duplicateSubjects instanceof Set
@@ -241,9 +242,39 @@ export function classifyLegacyKaForPrune({
       };
     }
 
+    const allowedClassesForPreds = new Set();
+    for (const predName of sha256PredSet) {
+      for (const cls of SHA256_PREDICATE_CLASSES[predName] || []) {
+        allowedClassesForPreds.add(cls);
+      }
+    }
+    const unexpectedUniqueClasses = uniqueClasses.filter((c) => !allowedClassesForPreds.has(c));
+
     const duplicateHits = sha256Subjects.filter((s) => dupSet.has(s));
     const nonDuplicateSubjects = sha256Subjects.filter((s) => !dupSet.has(s));
     if (nonDuplicateSubjects.length > 0) {
+      const allCanonicalExist = sha256Subjects.every((s) => lookupCanonicalExists(canonicalKaExists, s));
+      const allCovered = sha256Subjects.every((s) => lookupCanonicalExists(canonicalCoversAllSubjects, s));
+      if (allCanonicalExist && allCovered) {
+        if (unexpectedUniqueClasses.length > 0) {
+          return {
+            action: 'keep',
+            category: 'mixed-asset',
+            reason: `Superseded *Sha256 pack is bundled with unrelated unique class(es): ${unexpectedUniqueClasses.join(', ')}`,
+            classes,
+            sha256Subjects,
+            missingCanonicals: [],
+          };
+        }
+        return {
+          action: 'prune',
+          category: 'superseded-by-canonical',
+          reason: `100% of typed subjects are covered by promoted canonical KA(s) (${sha256Subjects.length}) with zero unrelated classes.`,
+          classes,
+          sha256Subjects,
+          missingCanonicals: [],
+        };
+      }
       return {
         action: 'keep',
         category: duplicateHits.length > 0 ? 'mixed-asset' : 'unique-asset',
@@ -268,13 +299,6 @@ export function classifyLegacyKaForPrune({
       };
     }
 
-    const allowedClassesForPreds = new Set();
-    for (const predName of sha256PredSet) {
-      for (const cls of SHA256_PREDICATE_CLASSES[predName] || []) {
-        allowedClassesForPreds.add(cls);
-      }
-    }
-    const unexpectedUniqueClasses = uniqueClasses.filter((c) => !allowedClassesForPreds.has(c));
     if (unexpectedUniqueClasses.length > 0) {
       return {
         action: 'keep',
@@ -352,7 +376,7 @@ function buildLegacyCandidates() {
   return names;
 }
 
-function buildInspectionScript({ graphId, candidateNames, canonicalSubjects }) {
+function buildInspectionScript({ graphId, candidateNames, canonicalSubjects, includeSuperseded = false }) {
   const shaValues = SHA256_PREDICATE_IRIS.join(' ');
   const subjectMappings = canonicalSubjects.map((subject) => ({
     subject,
@@ -363,11 +387,15 @@ function buildInspectionScript({ graphId, candidateNames, canonicalSubjects }) {
 node - <<'EOF'
 const fs = require("node:fs");
 const RDF_TYPE = ${JSON.stringify(RDF_TYPE)};
+const PS_ONTOLOGY = ${JSON.stringify(PS_ONTOLOGY)};
 const GRAPH_ID = ${JSON.stringify(graphId)};
 const CANDIDATES = ${JSON.stringify(candidateNames)};
 const CANONICALS = ${JSON.stringify(subjectMappings)};
 const SHA_VALUES = ${JSON.stringify(shaValues)};
 const LEGACY_RECALL_PREFIX = ${JSON.stringify(LEGACY_RECALL_PREFIX)};
+const INCLUDE_SUPERSEDED = ${JSON.stringify(Boolean(includeSuperseded))};
+
+const mapSubjectToCanonicalKaName = ${mapSubjectToCanonicalKaName.toString()};
 
 let tok = "";
 for (const envPath of ["/root/pharmasoins-cg/.env", "/root/aipharmagent-cg/.env"]) {
@@ -457,14 +485,26 @@ async function inspectKa(name) {
 
 (async () => {
   const canonicalStatus = {};
-  for (const item of CANONICALS) {
-    if (!item.kaName) {
-      canonicalStatus[item.subject] = { kaName: null, exists: false };
-      continue;
+  const ensureCanonical = async (subject) => {
+    if (canonicalStatus[subject]) return canonicalStatus[subject];
+    const kaName = mapSubjectToCanonicalKaName(subject);
+    if (!kaName) {
+      canonicalStatus[subject] = { kaName: null, exists: false, assertionGraph: null };
+      return canonicalStatus[subject];
     }
-    const meta = await getKa(item.kaName);
+    const meta = await getKa(kaName);
     const exists = Boolean(meta && (meta.state === "promoted" || meta.memoryLayer === "SWM"));
-    canonicalStatus[item.subject] = { kaName: item.kaName, exists, state: meta?.state ?? null };
+    canonicalStatus[subject] = {
+      kaName,
+      exists,
+      state: meta?.state ?? null,
+      assertionGraph: meta?.assertionGraph ?? null,
+    };
+    return canonicalStatus[subject];
+  };
+
+  for (const item of CANONICALS) {
+    await ensureCanonical(item.subject);
   }
 
   const assets = [];
@@ -475,6 +515,43 @@ async function inspectKa(name) {
       if (info) assets.push(info);
     } catch (err) {
       errors.push({ kaName: name, error: err?.message || String(err) });
+    }
+  }
+
+  if (INCLUDE_SUPERSEDED) {
+    for (const asset of assets) {
+      if (!/^migrated-swm-/.test(asset.kaName) || !asset.assertionGraph) continue;
+      const shaSubjects = [...new Set(
+        (asset.quads || [])
+          .filter((q) => typeof q.predicate === "string" && q.predicate.startsWith(PS_ONTOLOGY) && q.predicate.endsWith("Sha256"))
+          .map((q) => q.subject)
+          .filter(Boolean),
+      )];
+      if (shaSubjects.length !== 1) continue;
+      const subj = shaSubjects[0];
+      const canonical = await ensureCanonical(subj);
+      if (!canonical.exists || !canonical.assertionGraph || canonical.assertionGraph === asset.assertionGraph) {
+        asset.canonicalCoverage = { subject: subj, covered: false, legacySubjects: null, onlyInLegacy: null };
+        continue;
+      }
+      try {
+        const [totalRows, missingRows] = await Promise.all([
+          runQuery("SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH <" + asset.assertionGraph + "> { ?s <" + RDF_TYPE + "> ?t } }"),
+          runQuery("SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH <" + asset.assertionGraph + "> { ?s <" + RDF_TYPE + "> ?t } FILTER NOT EXISTS { GRAPH <" + canonical.assertionGraph + "> { ?s <" + RDF_TYPE + "> ?t2 } } }"),
+        ]);
+        const legacySubjects = Number(decode(totalRows[0]?.n)) || 0;
+        const onlyInLegacy = Number(decode(missingRows[0]?.n));
+        const covered = legacySubjects > 0 && Number.isFinite(onlyInLegacy) && onlyInLegacy === 0;
+        asset.canonicalCoverage = {
+          subject: subj,
+          canonicalKaName: canonical.kaName,
+          covered,
+          legacySubjects,
+          onlyInLegacy: Number.isFinite(onlyInLegacy) ? onlyInLegacy : null,
+        };
+      } catch (err) {
+        errors.push({ kaName: asset.kaName, error: "coverage check failed: " + (err?.message || String(err)) });
+      }
     }
   }
 
@@ -536,6 +613,7 @@ function parseCliArgs(argv) {
     local: false,
     graph: null,
     apply: false,
+    includeSuperseded: false,
     json: false,
     help: false,
   };
@@ -545,6 +623,7 @@ function parseCliArgs(argv) {
     else if (arg === '--local') out.local = true;
     else if (arg === '--graph' && argv[i + 1]) out.graph = argv[++i];
     else if (arg === '--apply') out.apply = true;
+    else if (arg === '--include-superseded') out.includeSuperseded = true;
     else if (arg === '--json') out.json = true;
     else if (arg === '--help' || arg === '-h') out.help = true;
   }
@@ -554,7 +633,7 @@ function parseCliArgs(argv) {
 async function main() {
   const opts = parseCliArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log('Usage: node scripts/prune-legacy-swm-duplicates.mjs (--ssh <host> | --local) --graph <graphId> [--apply] [--json]');
+    console.log('Usage: node scripts/prune-legacy-swm-duplicates.mjs (--ssh <host> | --local) --graph <graphId> [--include-superseded] [--apply] [--json]');
     process.exit(0);
   }
   if (opts.ssh && opts.local) {
@@ -581,6 +660,7 @@ async function main() {
       graphId: safeGraphId,
       candidateNames,
       canonicalSubjects: duplicateSubjects,
+      includeSuperseded: opts.includeSuperseded,
     }),
     { sshHost: opts.ssh },
   );
@@ -595,15 +675,21 @@ async function main() {
   const errors = [...(inspectData.errors || [])];
 
   for (const asset of inspectData.assets || []) {
+    const coverageMap = new Map();
+    if (asset.canonicalCoverage?.subject && asset.canonicalCoverage?.covered === true) {
+      coverageMap.set(asset.canonicalCoverage.subject, true);
+    }
     const decision = classifyLegacyKaForPrune({
       kaName: asset.kaName,
       quads: asset.quads,
       duplicateSubjects: duplicateSet,
       canonicalKaExists: canonicalExistsMap,
+      canonicalCoversAllSubjects: coverageMap,
     });
     const entry = {
       kaName: asset.kaName,
       tripleCount: asset.tripleCount,
+      ...(asset.canonicalCoverage ? { canonicalCoverage: asset.canonicalCoverage } : {}),
       ...decision,
     };
     if (decision.action === 'prune') {

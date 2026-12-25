@@ -231,6 +231,49 @@ test('classifyLegacyKaForPrune: prunes pure legacy SafetyAlert and refuses mixed
   assert.equal(mixedProto.category, 'mixed-asset');
 });
 
+test('classifyLegacyKaForPrune: prunes superseded-by-canonical when 100% covered and fails closed when partially covered or mixed', () => {
+  const subject = 'https://pharmasoins.ca/ka/guideline/diabete-type-2';
+  const covered = classifyLegacyKaForPrune({
+    kaName: 'migrated-swm-0067',
+    quads: [
+      { subject, predicate: RDF_TYPE, object: `${PS}ClinicalGuideline` },
+      { subject, predicate: `${PS}guidelineSha256`, object: 'd'.repeat(64) },
+    ],
+    duplicateSubjects: new Set(),
+    canonicalKaExists: new Set([subject]),
+    canonicalCoversAllSubjects: new Set([subject]),
+  });
+  assert.equal(covered.action, 'prune');
+  assert.equal(covered.category, 'superseded-by-canonical');
+
+  const partial = classifyLegacyKaForPrune({
+    kaName: 'migrated-swm-0067',
+    quads: [
+      { subject, predicate: RDF_TYPE, object: `${PS}ClinicalGuideline` },
+      { subject, predicate: `${PS}guidelineSha256`, object: 'd'.repeat(64) },
+    ],
+    duplicateSubjects: new Set(),
+    canonicalKaExists: new Set([subject]),
+    canonicalCoversAllSubjects: new Set(),
+  });
+  assert.equal(partial.action, 'keep');
+  assert.equal(partial.category, 'unique-asset');
+
+  const mixed = classifyLegacyKaForPrune({
+    kaName: 'migrated-swm-0067',
+    quads: [
+      { subject, predicate: RDF_TYPE, object: `${PS}ClinicalGuideline` },
+      { subject, predicate: `${PS}guidelineSha256`, object: 'd'.repeat(64) },
+      { subject: 'https://pharmasoins.ca/ka/dpd/95103', predicate: RDF_TYPE, object: `${PS}ProductMetadata` },
+    ],
+    duplicateSubjects: new Set(),
+    canonicalKaExists: new Set([subject]),
+    canonicalCoversAllSubjects: new Set([subject]),
+  });
+  assert.equal(mixed.action, 'keep');
+  assert.equal(mixed.category, 'mixed-asset');
+});
+
 test('mapSubjectToCanonicalKaName matches compile-protocols-to-dkg.mjs naming rules', () => {
   assert.equal(
     mapSubjectToCanonicalKaName('https://pharmasoins.ca/ka/safety-alerts/health-canada-pharmacy-recalls'),
