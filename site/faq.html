@@ -217,15 +217,16 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=20261206-ux1">
-  <script src="/theme.js?v=20261207-audit"></script>
-  <script type="module" src="/site-lang.js?v=20261224-ux10"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261225-audit1">
+  <script src="/theme.js?v=20261225-audit1"></script>
+  <script type="module" src="/site-lang.js?v=20261225-fb1"></script>
 </head>
 <body class="home faq-page">
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="bar">
     <a class="mark" href="/"><span class="home-cross" aria-hidden="true">+</span><span>Pharmasoins<small>Pharmacie · Québec</small></span></a>
-    <nav aria-label="Navigation principale"><a href="/patient.html">Patient</a><a href="/professionnel.html">Pharmacien</a><a href="/documents.html">Documents</a><a href="/faq.html" aria-current="page">FAQ</a><a href="/don.html">Don</a><button type="button" id="site-lang-toggle" class="site-lang-toggle" aria-label="Switch to English" title="Switch to English" aria-pressed="false"><span data-lang-opt="fr" class="is-active">FR</span><span class="site-lang-sep" aria-hidden="true">/</span><span data-lang-opt="en">EN</span></button><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Passer au mode sombre" title="Passer au mode sombre" aria-pressed="false" data-label-dark="Passer au mode sombre" data-label-light="Passer au mode clair"><svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></nav>
+    <nav aria-label="Navigation principale"><a href="/patient">Patient</a><a href="/professionnel">Pharmacien</a><a href="/documents">Documents</a><a href="/faq" aria-current="page">FAQ</a><a href="/don">Don</a></nav>
+    <div class="bar-utils"><button type="button" id="site-lang-toggle" class="site-lang-toggle" aria-label="Switch to English" title="Switch to English" aria-pressed="false"><span data-lang-opt="fr" class="is-active">FR</span><span class="site-lang-sep" aria-hidden="true">/</span><span data-lang-opt="en">EN</span></button><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Passer au mode sombre" title="Passer au mode sombre" aria-pressed="false" data-label-dark="Passer au mode sombre" data-label-light="Passer au mode clair"><svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div>
   </header>
   <main id="main" class="home-main faq-main" tabindex="-1">
     <section class="faq-hero" aria-labelledby="title">
@@ -277,25 +278,25 @@
         <details class="faq-item">
           <summary data-faq="q5">Comment envoyer ou présenter ma demande avec Pharmasoins ?</summary>
           <div class="faq-answer">
-            <p data-faq="a5">Ouvrez l’espace Patient ou scannez le code QR affiché à votre pharmacie et remplissez le formulaire étape par étape sur votre téléphone ou ordinateur. Avec le code QR de votre pharmacie, votre demande chiffrée de bout en bout est transmise automatiquement au tableau de bord de la pharmacie (avec un code QR de secours <code>PSV1:</code> en cas d’absence de réseau ou de mode hors ligne strict). Sans pharmacie cible, le formulaire crée un code QR chiffré hors ligne (<code>PSQ1:</code>) et son code d’accès aléatoire à 12 caractères (valide 7 jours) à présenter au comptoir — ce code n’est jamais dessiné sur les images PNG téléchargées. L’envoi d’un courriel de rappel de lien n’accepte que les liens de suivi opaques relayés par le serveur (<code>#case=</code> ou <code>#r=</code>), jamais les charges QR chiffrées hors ligne (<code>#q=</code> ou <code>#v=</code>).</p>
+            <p data-faq="a5">Ouvrez l’espace Patient ou scannez le code QR affiché à votre pharmacie et remplissez le formulaire étape par étape sur votre téléphone ou ordinateur. Avec le code QR de votre pharmacie, votre demande est chiffrée directement dans votre navigateur pour la clé publique de cette pharmacie afin d’arriver automatiquement sur son tableau de bord (avec un code QR de secours <code>PSV1:</code> en cas d’absence de réseau ou de mode hors ligne strict). Sans pharmacie cible, le formulaire crée un code QR chiffré hors ligne (<code>PSQ1:</code>) et son code d’accès aléatoire hybride (2 mots + 5 caractères Base32, valide 7 jours) à présenter au comptoir — ce code n’est jamais inscrit sur les images PNG téléchargées. Sur l’instance publique <code>pharmasoins.ca</code>, l’envoi de courriel de reçu hébergé est désactivé ; sur un serveur privé auto-hébergé, il n’accepte que les liens de suivi opaques relayés (<code>#case=</code> ou <code>#r=</code>), jamais les charges QR hors ligne (<code>#q=</code> ou <code>#v=</code>).</p>
           </div>
         </details>
         <details class="faq-item">
           <summary data-faq="q6">Ma pharmacie n’utilise pas encore Pharmasoins : puis-je quand même lui présenter mon code QR ?</summary>
           <div class="faq-answer">
-            <p data-faq="a6">Oui. Même si votre pharmacie n’a pas encore de compte Pharmasoins, elle peut lire votre demande directement à l’écran en entrant votre code d’accès à 12 caractères, ou créer gratuitement son dossier local partagé chiffré en quelques minutes pour assurer le suivi.</p>
+            <p data-faq="a6">Oui. Même si votre pharmacie n’a pas encore de compte Pharmasoins, elle peut lire votre demande directement à l’écran en entrant votre code d’accès hybride, ou créer gratuitement son dossier local partagé chiffré en quelques minutes pour assurer le suivi.</p>
           </div>
         </details>
         <details class="faq-item">
           <summary data-faq="q7">Dois-je créer un compte ou retenir un mot de passe ?</summary>
           <div class="faq-answer">
-            <p data-faq="a7">Non. Les patients n’ont ni compte à créer ni mot de passe à retenir. Le formulaire génère un code QR chiffré et un code d’accès aléatoire à 12 caractères (valide 7 jours) directement dans votre navigateur ; ce code n’est jamais dessiné sur les images PNG téléchargées.</p>
+            <p data-faq="a7">Non. Les patients n’ont ni compte à créer ni mot de passe à retenir. Le formulaire génère un code QR chiffré et un code d’accès aléatoire hybride (2 mots + 5 caractères Base32, valide 7 jours) directement dans votre navigateur ; ce code n’est jamais inscrit sur les images PNG téléchargées.</p>
           </div>
         </details>
         <details class="faq-item">
           <summary data-faq="q8">Où sont conservées mes réponses et mes brouillons ?</summary>
           <div class="faq-answer">
-            <p data-faq="a8">Vos réponses sont d’abord conservées uniquement sur votre appareil (brouillon temporaire sans RAMQ jusqu’à 7 jours et reçu local dans « Mes demandes »). Lorsque vous utilisez le code QR d’une pharmacie en ligne, un colis chiffré de bout en bout (uniquement lisible par cette pharmacie) transite temporairement dans une boîte éphémère (au plus 24 h) et est effacé dès que la pharmacie le reçoit dans son dossier local. Aucune donnée clinique en clair ni base centrale de patients n’est conservée sur les serveurs de Pharmasoins. Le mode démonstration n’enregistre rien dans votre navigateur.</p>
+            <p data-faq="a8">Vos réponses sont d’abord conservées uniquement sur votre appareil (brouillon temporaire sans RAMQ jusqu’à 7 jours et reçu local dans « Mes demandes »). Lorsque vous utilisez le code QR d’une pharmacie en ligne, votre navigateur chiffre la demande pour la clé publique de cette pharmacie; elle transite temporairement dans une file sécurisée (au plus 24 h) et est effacée dès que la pharmacie la reçoit dans son dossier local. Aucune donnée clinique en clair ni base centrale de patients n’est conservée sur les serveurs de Pharmasoins. Le mode démonstration n’enregistre rien dans votre navigateur.</p>
           </div>
         </details>
       </div>
@@ -307,13 +308,13 @@
         <details class="faq-item">
           <summary data-faq="q9">Comment ma pharmacie peut-elle activer son tableau de bord et recevoir des demandes ?</summary>
           <div class="faq-answer">
-            <p data-faq="a9">Ouvrez l’Espace pharmacie et choisissez directement un dossier partagé sécurisé sur le réseau local de votre pharmacie, chiffré en AES-256-GCM avec mot de passe d’équipe par défaut (aucune inscription web ni installation requise). Vous pouvez essayer d’abord le mode test pour explorer l’interface. Dès l’ouverture, imprimez votre affiche QR ou partagez un message court (copier-coller dans Ubik, PrioRx, Assyst Rx, RxPro ou Kroll, ou brouillon dans votre propre courriel) : les formulaires remplis arrivent automatiquement chiffrés sur votre tableau de bord, et vous pouvez aussi balayer un code QR de secours via « Scanner QR patient » ou saisir une demande en mode assisté.</p>
+            <p data-faq="a9">Ouvrez l’Espace pharmacie et choisissez directement un dossier partagé sécurisé sur le réseau local de votre pharmacie, chiffré en AES-256-GCM avec mot de passe d’équipe par défaut (aucune inscription web ni installation requise). Vous pouvez essayer d’abord le mode test pour explorer l’interface. Dès l’ouverture, imprimez votre affiche QR ou partagez un message court (copier-coller dans Ubik, PrioRx, Assyst Rx, RxPro ou Kroll, ou brouillon dans votre propre courriel) : les formulaires remplis arrivent automatiquement chiffrés sur votre tableau de bord, et vous pouvez aussi scanner un code QR de secours avec « Scanner QR patient » ou saisir une demande en mode assisté.</p>
           </div>
         </details>
         <details class="faq-item">
           <summary data-faq="q10">Faut-il installer un logiciel particulier sur les postes Windows de la pharmacie ?</summary>
           <div class="faq-answer">
-            <p data-faq="a10">Non. Aucune installation n’est requise : les postes de la pharmacie ouvrent directement le dossier partagé de la pharmacie dans Chrome, Edge ou Brave (avec l’option File System Access activée). Si votre pharmacie a activé l’accès à distance, les postes peuvent aussi s’y connecter à distance. Les dossiers patients réels restent dans le dossier partagé de la pharmacie, jamais dans le seul stockage du navigateur.</p>
+            <p data-faq="a10">Non. Aucune installation n’est requise : les postes de la pharmacie ouvrent directement le dossier partagé de la pharmacie dans Chrome, Edge ou Brave (avec l’option d’accès direct aux fichiers activée). Si votre pharmacie a activé l’accès à distance, les postes peuvent aussi s’y connecter à distance. Les dossiers patients réels restent dans le dossier partagé de la pharmacie, jamais dans le seul stockage du navigateur.</p>
           </div>
         </details>
         <details class="faq-item">
@@ -363,7 +364,7 @@
           <div class="faq-answer">
             <p data-faq="a15">Pharmasoins fonctionne d’abord localement sur les postes de votre pharmacie : les dossiers, suivis et vaccinations restent chiffrés dans votre propre dossier partagé (ou serveur interne), sans base centrale de patients ni copie lisible sur nos serveurs. La dictée vocale par navigateur est désactivée. Pour le code QR de salle d’attente, une file chiffrée temporaire (au plus 24 h, effacée dès réception) transmet la demande sans que Pharmasoins puisse la lire, avec un code QR de secours hors ligne. Pour l’IA clinique, deux modes existent : (1) le mode public gratuit, strictement réservé aux questions dénominalisées (aucun nom, NAM, date de naissance ou téléphone — un filtre client bloque les identifiants avant envoi et le traitement au Canada ne conserve aucune donnée) ; et (2) votre propre compte direct dans Paramètres — CQL Canada (hébergé en Colombie-Britannique, aucune conservation, entente directe avec CQL) ou une IA locale sur votre ordinateur (Ollama ou LM Studio, 100 % hors ligne). L’envoi SMS hébergé partagé est désactivé sur pharmasoins.ca : utilisez le copier-coller, votre propre messagerie courriel ou votre propre service SMS direct. Comme l’inférence CQL s’effectue en Colombie-Britannique (hors Québec), une évaluation Loi 25 / LRSSS et une entente directe avec le fournisseur s’appliquent pour les dossiers patients réels. L’IA reste une aide à la rédaction seulement : aucun triage automatisé, aucun plan de traitement ni calcul posologique (urgence : 911 · Info-Santé : 811). Consultez la politique de confidentialité pour tous les détails techniques.</p>
             <div class="faq-inline-actions">
-              <a class="button secondary small-button" href="/documents.html#confidentialite" data-faq="btnPrivacyPolicy">Lire la politique de confidentialité</a>
+              <a class="button secondary small-button" href="/documents#confidentialite" data-faq="btnPrivacyPolicy">Lire la politique de confidentialité</a>
             </div>
           </div>
         </details>
@@ -372,7 +373,7 @@
           <div class="faq-answer">
             <p data-faq="a16">Non. Pharmasoins n’utilise aucun témoin publicitaire ni aucun traceur tiers commercial : aucune bannière publicitaire de témoins n’est donc affichée. Seuls des compteurs techniques agrégés internes sans aucune donnée patient ni identifiant personnel peuvent être transmis, sauf si la pharmacie active le mode hors ligne strict ou désactive cette option dans Paramètres. Le navigateur enregistre uniquement ce qui est strictement nécessaire sur votre appareil : langue, thème, préférence de compteurs, brouillon temporaire sans RAMQ et, pour la pharmacie, son dossier local partagé chiffré (plus, en cas d’hébergement relais privé optionnel ou d’accès à distance facultatif, les témoins de session indispensables). Vous pouvez tout effacer en tout temps dans votre navigateur.</p>
             <div class="faq-inline-actions">
-              <a class="button secondary small-button" href="/documents.html#confidentialite" data-faq="btnCookieDetails">Voir les détails dans la politique</a>
+              <a class="button secondary small-button" href="/documents#confidentialite" data-faq="btnCookieDetails">Voir les détails dans la politique</a>
             </div>
           </div>
         </details>
@@ -391,12 +392,12 @@
         <p data-faq="ctaBody">Préparez une demande patient ou configurez le dossier local partagé de votre pharmacie en quelques minutes.</p>
       </div>
       <div class="landing-cta-actions">
-        <a class="button" href="/patient.html" data-faq="ctaPatient">Espace patient</a>
-        <a class="button secondary" href="/professionnel.html" data-faq="ctaPharmacy">Espace pharmacie</a>
+        <a class="button" href="/formulaire" data-faq="ctaPatient">Espace patient</a>
+        <a class="button secondary" href="/professionnel" data-faq="ctaPharmacy">Espace pharmacie</a>
       </div>
     </section>
 
-    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/soins">Guides de soins</a><a href="/documents.html">Documents</a><a href="/faq.html" aria-current="page">FAQ</a><a href="/commentaires.html?from=faq">Commentaires</a><a href="/documents.html#confidentialite">Confidentialité</a><a href="/conditions.html">Conditions</a><a href="/don.html">Don</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
+    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/soins">Guides de soins</a><a href="/documents">Documents</a><a href="/faq" aria-current="page">FAQ</a><a href="/commentaires?from=faq">Commentaires</a><a href="/documents#confidentialite">Confidentialité</a><a href="/conditions">Conditions</a><a href="/don">Don</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.facebook.com/profile.php?id=61597707914292" target="_blank" rel="noopener noreferrer">Facebook</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption en pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste des fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
   </main>
 </body>
 </html>

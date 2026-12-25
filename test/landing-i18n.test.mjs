@@ -20,12 +20,12 @@ test('landing page keeps updated tags, concise QR copy, history benefit, and hea
   assert.match(proCard, />Tableau de bord</);
   assert.doesNotMatch(proCard, /Équipes du Québec/);
 
-  assert.match(html, /Un code QR encrypté transmet votre formulaire à la pharmacie de votre choix/);
+  assert.match(html, /Un code QR chiffré transmet votre formulaire à la pharmacie de votre choix/);
   assert.doesNotMatch(html, /Un code QR temporaire permet de transmettre le résumé structuré/);
 
   assert.match(html, /Vos réponses restent sur votre appareil/);
-  assert.match(html, /Données encryptées et locales/);
-  assert.match(html, /<a href="\/don\.html">Don<\/a>/);
+  assert.match(html, /Données chiffrées et locales/);
+  assert.match(html, /<a href="\/don">Don<\/a>/);
   assert.doesNotMatch(html, /sans appel inutile|de bout en bout/);
 
   assert.match(html, /id="site-lang-toggle"/);
@@ -34,7 +34,7 @@ test('landing page keeps updated tags, concise QR copy, history benefit, and hea
   assert.match(html, /src="\/site-lang\.js\?v=[^"]+"/);
   assert.doesNotMatch(html, /href="\/agent\.html"/);
   assert.match(html, /Conçu par un pharmacien communautaire/);
-  assert.match(html, /Pensé pour les officines du Québec et les activités encadrées par les Projets de Loi 31, 41 et 67\./);
+  assert.match(html, /Pensé pour les pharmacies du Québec et les activités encadrées par les projets de loi 31, 41 et 67\./);
   assert.match(html, /Code transparent sous licence GNU GPLv3, auditable et ouvert au grand public sur GitHub\./);
 });
 

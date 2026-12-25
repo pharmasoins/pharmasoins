@@ -1158,3 +1158,26 @@ test('tableau.html exposes Mode démo badge, sleek status tiles, self-contained 
   assert.equal(tableauHtml.includes('id="settings-tab-hours"'), false, 'Horaire tab merged into Pharmacie');
   assert.ok(tableauHtml.includes('class="info-tip-btn"'), 'tableau.html missing .info-tip-btn triggers');
 });
+
+test('ux11 audit invariants: readable wizard/SMS hover CSS, full EN parity, zero-intermediary docs, and scrubbed internal refs', () => {
+  const intakeCss = fs.readFileSync(new URL('../site/intake.css', import.meta.url), 'utf8');
+  const siteLangJs = fs.readFileSync(new URL('../site/site-lang.js', import.meta.url), 'utf8');
+  const tableauJs = fs.readFileSync(new URL('../site/tableau.js', import.meta.url), 'utf8');
+  const tableauHtml = fs.readFileSync(new URL('../site/tableau.html', import.meta.url), 'utf8');
+  const srcEnt = fs.readFileSync(new URL('../docs/source-entitlement-resolution.md', import.meta.url), 'utf8');
+  const runbook = fs.readFileSync(new URL('../docs/oracle-vps-cql-runbook.md', import.meta.url), 'utf8');
+  const browserDoc = fs.readFileSync(new URL('../docs/browser-checks.md', import.meta.url), 'utf8');
+
+  assert.match(intakeCss, /\.wiz-choice-btn\b[\s\S]*color:\s*var\(--ps-ink\)/);
+  assert.match(intakeCss, /\.byok-provider-card:hover\s*\{[^}]*color:\s*var\(--ps-ink\)/);
+  assert.match(intakeCss, /\.status\.is-error\b/);
+  assert.match(siteLangJs, /\['prod-law-ack-text',/);
+  assert.match(siteLangJs, /\['wiz-svg-canada-sub',\s*'Zero retention'\]/);
+  assert.match(siteLangJs, /\['wiz-ai-opt-off-pill',\s*'1 click'\]/);
+  assert.match(tableauJs, /User: select/);
+  assert.match(tableauJs, /\/relay\/v1\/client-config/);
+  assert.equal(tableauHtml.includes('id="wiz-sms-none-hint"'), false, 'duplicate Step 3 SMS hint removed');
+  assert.doesNotMatch(srcEnt, /192\.168\.4\.199|\/root\/aipharmagent-cg/);
+  assert.doesNotMatch(runbook, /pharmasoins-mcp\.service|127\.0\.0\.1:27133/);
+  assert.doesNotMatch(browserDoc, /\/root\/\.openclaw|\/root\/\.cache/);
+});

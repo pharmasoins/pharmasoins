@@ -16,7 +16,7 @@ const supplemental = {
 };
 
 const consentCopy = {
-  fr: ['Votre nom', 'Motif de la consultation', 'Indiquez le motif de la consultation.', 'Précisions (facultatif)', 'Modifier mes réponses', 'Je confirme que ces renseignements sont exacts et j’accepte de les transmettre de façon encryptée à la pharmacie de mon choix.', 'Confidentialité', 'Je suis sur place', 'J’accepte de partager ce formulaire avec la pharmacie sélectionnée.', 'Le formulaire n’a pas été créé. Réessayez.', 'Copier le lien', 'Lien copié.', 'L’accès pharmacie n’est pas encore disponible.', 'Urgence : 911. Situation non urgente : Info-Santé 811, option 1.', 'Finaliser mon formulaire', 'Votre formulaire est prêt. Présentez ce code à votre pharmacien.', 'Formulaire mis à jour. Votre nouveau code remplace l’ancien.'],
+  fr: ['Votre nom', 'Motif de la consultation', 'Indiquez le motif de la consultation.', 'Précisions (facultatif)', 'Modifier mes réponses', 'Je confirme que ces renseignements sont exacts et j’accepte qu’ils soient transmis de façon chiffrée à la pharmacie de mon choix.', 'Confidentialité', 'Je suis sur place', 'J’accepte de partager ce formulaire avec la pharmacie sélectionnée.', 'Le formulaire n’a pas été créé. Réessayez.', 'Copier le lien', 'Lien copié.', 'L’accès pharmacie n’est pas encore disponible.', 'Urgence : 911. Situation non urgente : Info-Santé 811, option 1.', 'Finaliser mon formulaire', 'Votre formulaire est prêt. Présentez ce code à votre pharmacien.', 'Formulaire mis à jour. Votre nouveau code remplace l’ancien.'],
   en: ['Your name', 'Reason for the consultation', 'Enter the reason for the consultation.', 'Details (optional)', 'Edit my answers', 'I confirm that this information is accurate and agree to transmit it in encrypted form to my chosen pharmacy.', 'Privacy', 'I am at the pharmacy', 'I agree to share this form with the selected pharmacy.', 'The form was not created. Try again.', 'Copy link', 'Link copied.', 'Pharmacy access is not yet available.', 'Emergency: 911. Non-urgent situation: Info-Santé 811, option 1.', 'Finalize my form', 'Your form is ready. Present this code at your pharmacy.', 'Form updated. Your new code replaces the old one.'],
   vi: ['Tên của bạn', 'Lý do tư vấn', 'Hãy cho biết lý do tư vấn.', 'Chi tiết (không bắt buộc)', 'Sửa câu trả lời', 'Tôi xác nhận rằng thông tin này là chính xác và đồng ý gửi nó dưới dạng mã hóa đến nhà thuốc tôi chọn.', 'Quyền riêng tư', 'Tôi đang ở nhà thuốc', 'Tôi đồng ý chia sẻ biểu mẫu này với nhà thuốc đã chọn.', 'Không tạo được biểu mẫu. Hãy thử lại.', 'Sao chép liên kết', 'Đã sao chép liên kết.', 'Nhà thuốc chưa thể truy cập.', 'Khẩn cấp: 911. Không khẩn cấp: Info-Santé 811, lựa chọn 1.', 'Hoàn tất biểu mẫu', 'Biểu mẫu của bạn đã sẵn sàng. Hãy xuất trình mã này tại nhà thuốc.', 'Đã cập nhật biểu mẫu. Mã mới thay thế mã cũ.'],
   es: ['Su nombre', 'Motivo de la consulta', 'Indique el motivo de la consulta.', 'Detalles (opcional)', 'Modificar mis respuestas', 'Confirmo que esta información es exacta y acepto transmitirla de forma cifrada a la farmacia que elija.', 'Privacidad', 'Estoy en la farmacia', 'Acepto compartir este formulario con la farmacia seleccionada.', 'No se creó el formulario. Inténtelo de nuevo.', 'Copiar enlace', 'Enlace copiado.', 'El acceso para farmacias aún no está disponible.', 'Emergencia: 911. Situación no urgente: Info-Santé 811, opción 1.', 'Finalizar mi formulario', 'Su formulario está listo. Presente este código en su farmacia.', 'Formulario actualizado. Su nuevo código reemplaza al anterior.'],
@@ -40,6 +40,22 @@ const qrCopy = {
 const nameRequired = {
   fr: 'Indiquez votre nom.', en: 'Enter your name.', vi: 'Hãy nhập tên của bạn.', es: 'Indique su nombre.',
   el: 'Εισαγάγετε το όνομά σας.', it: 'Indichi il suo nome.', 'zh-Hans': '请输入您的姓名。', 'zh-Hant': '請輸入您的姓名。',
+};
+
+const firstNameRequired = {
+  fr: 'Indiquez votre prénom.', en: 'Enter your first name.', vi: 'Hãy nhập tên gọi của bạn.', es: 'Indique su nombre de pila.',
+  el: 'Εισαγάγετε το μικρό σας όνομα.', it: 'Indichi il suo nome di battesimo.', 'zh-Hans': '请输入您的名字。', 'zh-Hant': '請輸入您的名字。',
+};
+
+const emailInvalid = {
+  fr: 'Indiquez une adresse courriel valide (ex. nom@exemple.ca) ou laissez ce champ vide.',
+  en: 'Enter a valid email address (e.g. name@example.ca) or leave this field blank.',
+  vi: 'Nhập địa chỉ email hợp lệ (vd. ten@vidu.ca) hoặc để trống trường này.',
+  es: 'Indique un correo electrónico válido (p. ej. nombre@ejemplo.ca) o deje este campo vacío.',
+  el: 'Εισαγάγετε έγκυρη διεύθυνση email (π.χ. onoma@example.ca) ή αφήστε το πεδίο κενό.',
+  it: 'Indichi un indirizzo e-mail valido (es. nome@esempio.ca) o lasci il campo vuoto.',
+  'zh-Hans': '请输入有效的电子邮箱地址（例如 name@example.ca），或留空。',
+  'zh-Hant': '請輸入有效的電子郵件地址（例如 name@example.ca），或留空。',
 };
 
 const extraCopy = {
@@ -151,5 +167,7 @@ export function handoffCopy(locale) {
     createFailed, copyLink, copied, professionalClosed, emergency, create, show, updated, qrLabel, qrNotice,
     ...(extraCopy[locale] ?? extraCopy.fr),
     nameRequired: nameRequired[locale] ?? nameRequired.fr,
+    firstNameRequired: firstNameRequired[locale] ?? firstNameRequired.fr,
+    emailInvalid: emailInvalid[locale] ?? emailInvalid.fr,
     callbackConsent: callbackConsent[locale] ?? callbackConsent.fr };
 }

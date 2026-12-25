@@ -2176,6 +2176,9 @@ export class PharmacyVault {
     this.cases.clear();
     this.followUps.clear();
     this.deletedCaseIds?.clear?.();
+    this.seenEventIds?.clear?.();
+    this.ingestedSubmissions?.clear?.();
+    this.vaccination = normalizeVaccSnapshot(null);
     this.staffRoster = [];
     this.activeActor = null;
     this.communicationsLog = [];
@@ -3092,31 +3095,44 @@ export class PharmacyVault {
 
           if (shouldReadVault) {
             // 1. Check for a newer remote snapshot (initial open or remote restore/compaction).
-            const sealedSnap = await readAdapter.readLatestSnapshot();
+            let sealedSnap = null;
+            try {
+              sealedSnap = await readAdapter.readLatestSnapshot();
+            } catch {
+              sealedSnap = null;
+            }
             if (sealedSnap && sealedSnap.revision > this.revision) {
-              const snap = await this.crypto.openSnapshot(this.vmk, this.meta.vaultId, sealedSnap);
-              const wasEmpty = this.revision === 0 && this.cases.size === 0;
-              this.loadSnapshotObject(snap);
-              changed = true;
-              if (!wasEmpty) restored = true;
+              try {
+                const snap = await this.crypto.openSnapshot(this.vmk, this.meta.vaultId, sealedSnap);
+                const wasEmpty = this.revision === 0 && this.cases.size === 0;
+                this.loadSnapshotObject(snap);
+                changed = true;
+                if (!wasEmpty) restored = true;
+              } catch { /* keep current verified state rather than aborting sync */ }
             }
 
-            // 2. Pull any unseen encrypted events (full scan on first sync without snapshot, recent months afterward).
-            const months = initial && this.revision === 0 ? null : recentMonths();
-            const files = await readAdapter.listEventFiles(months);
+            // 2. Pull any unseen encrypted events across all months (C-06: never drop older months or clock-skewed folders;
+            // C-05: quarantine corrupt/zero-byte event files without freezing sync for other workstations).
+            const files = await readAdapter.listEventFiles(null);
             const unseen = files.filter((relPath) => {
               const id = parseEventIdFromFilename(relPath);
               return !id || !this.seenEventIds.has(id);
             });
             if (unseen.length > 0) {
+              if (!this.quarantinedEventFiles) this.quarantinedEventFiles = new Set();
               const loaded = [];
               for (const relPath of unseen) {
-                const sealed = await readAdapter.readEventFile(relPath);
-                if (!sealed) continue;
                 try {
+                  const sealed = await readAdapter.readEventFile(relPath);
+                  if (!sealed) {
+                    this.quarantinedEventFiles.add(relPath);
+                    continue;
+                  }
                   const ev = await this.crypto.openEvent(this.vmk, this.meta.vaultId, sealed);
                   loaded.push(ev);
-                } catch { /* skip unreadable event */ }
+                } catch {
+                  this.quarantinedEventFiles.add(relPath);
+                }
               }
               loaded.sort((a, b) => (a.ts - b.ts) || String(a.deviceId).localeCompare(String(b.deviceId)) || String(a.id).localeCompare(String(b.id)));
               for (const ev of loaded) {
@@ -3788,7 +3804,9 @@ export class PharmacyVault {
       updatedAt: Date.now(),
     };
     this.kiosk = kiosk;
-    this.meta = { ...this.meta, kiosk };
+    const diskMeta = await this.adapter.readMeta?.().catch(() => null);
+    const baseMeta = diskMeta && diskMeta.vaultId === this.meta.vaultId ? diskMeta : this.meta;
+    this.meta = { ...baseMeta, kiosk, updatedAt: new Date().toISOString() };
     await this.adapter.writeMeta(this.meta);
     await this.appendEvent('kiosk.set', null, { kiosk });
     return { kiosk, pairingToken };
@@ -4898,7 +4916,7 @@ export class PharmacyVault {
         pharmacy: {
           id: this.meta.vaultId,
           ...clone(this.profile),
-          address: this.profile.address || this.profile.name,
+          address: this.profile.address || '',
           phone: this.profile.phone || '',
         },
       };
@@ -4911,7 +4929,7 @@ export class PharmacyVault {
           pharmacy: {
             id: this.meta.vaultId,
             ...clone(this.profile),
-            address: this.profile.address || this.profile.name,
+            address: this.profile.address || '',
           },
         };
       }
@@ -4937,7 +4955,14 @@ export class PharmacyVault {
       const address = hasStructured ? `${street}, ${city}, ${province} ${postalCode}` : fallbackAddress;
       const nextProfile = { name, street, city, province, postalCode, address, phone, fax, email, applicantName };
       await this.appendEvent('profile.set', null, { profile: nextProfile });
-      await this.adapter.writeMeta?.(this.meta).catch(() => {});
+      // C-04: re-read latest on-disk meta before writing non-key fields so a stale workstation
+      // never reverts a password change or re-introduces a directKey.
+      const diskMeta = await this.adapter.readMeta?.().catch(() => null);
+      const safeMeta = diskMeta && diskMeta.vaultId === this.meta.vaultId
+        ? { ...diskMeta, pharmacyName: nextProfile.name || diskMeta.pharmacyName, updatedAt: new Date().toISOString() }
+        : this.meta;
+      this.meta = safeMeta;
+      await this.adapter.writeMeta?.(safeMeta).catch(() => {});
       return { ok: true, pharmacy: { id: this.meta.vaultId, ...clone(this.profile) } };
     }
 

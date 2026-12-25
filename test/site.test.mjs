@@ -159,7 +159,7 @@ test('the privacy notice names Pharmasoins and its privacy contact without attri
   assert.match(documents, /Dossier local partagé de la pharmacie et sauvegardes/);
   assert.doesNotMatch(documents, /Resend|coffre/i);
   assert.match(documents, /Compte et accès local de la pharmacie/);
-  assert.match(documents, /envoi facultatif d’un lien direct vers le formulaire par message texte \(SMS\)[\s\S]*zéro renseignement clinique/);
+  assert.match(documents, /envoi SMS hébergé partagé sont <strong>désactivés<\/strong>[\s\S]*zéro renseignement clinique/);
   assert.match(documents, /hébergement privé avec relais optionnel/);
   assert.match(documents, /ps_consultation_draft_v1/);
   assert.doesNotMatch(documents, /certification (?:Loi 25|LRSSS)/);
@@ -188,7 +188,7 @@ test('agent workflow keeps patient documents outside the knowledge service and b
     assert.match(text, /Jamais au graphe/);
     assert.match(text, /réglages sécurisés/);
   }
-  assert.match(html, /site\.js\?v=20261128-public-ux/);
+  assert.match(html, /site\.js\?v=20261225-ux12/);
   assert.match(html, /styles\.css\?v=20261206-ux1/);
 });
 
@@ -198,16 +198,16 @@ test('home offers patient and pharmacist choices on the same lane and keeps the 
   assert.match(index, /<h1[^>]*>La pharmacie,<br><span>adaptée à vos besoins\.<\/span><\/h1>/);
   assert.doesNotMatch(index, /en construction|Instructions complètes · llms\.txt|Pour les équipes/i);
   const entrances = index.match(/<nav class="entrances"[\s\S]*?<\/nav>/)[0];
-  const choices = [...entrances.matchAll(/<a id="([a-z]+)" href="\/([a-z]+)\.html">/g)].map(([, id, page]) => `${id}:${page}`);
-  assert.deepEqual(choices, ['patient:patient', 'professionnel:professionnel']);
+  const choices = [...entrances.matchAll(/<a id="([a-z]+)" href="\/([a-z]+)">/g)].map(([, id, page]) => `${id}:${page}`);
+  assert.deepEqual(choices, ['patient:formulaire', 'professionnel:professionnel']);
   assert.doesNotMatch(entrances, /id="agent"|Outils techniques|\bMCP\b|graphe/i);
-  assert.match(entrances, /href="\/professionnel\.html">[\s\S]*<strong>Pharmacien<\/strong>[\s\S]*Ouvrir l’espace pharmacien/);
+  assert.match(entrances, /href="\/professionnel">[\s\S]*<strong>Pharmacien<\/strong>[\s\S]*Ouvrir l’espace pharmacien/);
   const header = index.match(/<header class="bar">[\s\S]*?<\/header>/)[0];
-  assert.match(header, /href="\/professionnel\.html">Pharmacien<\/a>/);
+  assert.match(header, /href="\/professionnel">Pharmacien<\/a>/);
   assert.doesNotMatch(header, /href="\/agent\.html"|Outils techniques/);
   const footer = index.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
   assert.doesNotMatch(footer, /Pour les agents/);
-  for (const href of ['/#a-propos', '/documents.html', '/documents.html#confidentialite', '/conditions.html', 'https://github.com/pharmasoins/pharmasoins']) {
+  for (const href of ['/#a-propos', '/documents', '/documents#confidentialite', '/conditions', 'https://github.com/pharmasoins/pharmasoins']) {
     assert.ok(footer.includes(`href="${href}"`), `footer link ${href}`);
   }
   // The landing and professional pages carry no documentary inventory counters.
@@ -226,8 +226,8 @@ test('home offers patient and pharmacist choices on the same lane and keeps the 
     assert.doesNotMatch(html, /href="\/agent\.html"/, `${name} excludes /agent.html`);
   }
   for (const [name, html] of Object.entries({ patient, professionnel })) {
-    for (const target of ['patient.html', 'professionnel.html', 'documents.html']) {
-      assert.match(html, new RegExp(`href="/${target.replace('.', '\\.')}"`), `${name} → ${target}`);
+    for (const target of ['patient', 'professionnel', 'documents']) {
+      assert.match(html, new RegExp(`href="/${target}"`), `${name} → ${target}`);
     }
   }
   assert.match(patient, /<h1 id="title">Préparez votre consultation\.<\/h1>/);
@@ -244,7 +244,7 @@ test('home offers patient and pharmacist choices on the same lane and keeps the 
     const at = patient.indexOf(marker, mainStart);
     assert.ok(at > ctaPos && at < stepsPos, marker);
   }
-  assert.match(patient, /code-barres/i);
+  assert.match(patient, /code QR/i);
   assert.match(patient, /espace de travail/i);
   assert.doesNotMatch(patient, /espace chiffré local/i);
   assert.match(patient, /id="a11y-text-toggle"/);
@@ -288,9 +288,9 @@ test('home offers patient and pharmacist choices on the same lane and keeps the 
   assert.doesNotMatch(professionnel, /id="references"/);
   assert.doesNotMatch(professionnel, /href="\/collecte\/"/);
   assert.match(professionnel, /Démarrez en 10 secondes/);
-  assert.match(professionnel, /Recevez vos demandes dans le tableau de bord/);
-  assert.match(professionnel, /déjà structuré en français/);
-  assert.match(professionnel, /Documentez et planifiez vos suivis sans tracas/);
+  assert.match(professionnel, /Partagez votre lien ou code QR sans configuration/);
+  assert.match(professionnel, /structurées en français/);
+  assert.match(professionnel, /Recevez, documentez et planifiez localement/);
   assert.match(professionnel, /id="espace-ramq-note"/);
   assert.match(professionnel, /id="apercu-tableau"/);
   assert.match(professionnel, /id="avantages-pharmacie"/);
@@ -320,7 +320,7 @@ test('audience pages carry the current stylesheet and site script versions', asy
   // professionnel.html and patient.html load the 20261208 a11y revision that ships the
   // enlarged-text toggle styles; the other audience pages remain on their earlier revision.
   const expectedStyles = {
-    index: '20261206-ux1', patient: '20261208-a11y', professionnel: '20261208-a11y', agent: '20261206-ux1',
+    index: '20261225-audit1', patient: '20261225-audit1', professionnel: '20261225-audit1', agent: '20261206-ux1',
   };
   const scripts = new Set();
   for (const [name, html] of pages) {
@@ -328,7 +328,7 @@ test('audience pages carry the current stylesheet and site script versions', asy
     const script = html.match(/src="\/site\.js\?v=([^"]+)"/);
     if (script) scripts.add(script[1]);
   }
-  assert.deepEqual([...scripts], ['20261128-public-ux']);
+  assert.deepEqual([...scripts], ['20261225-ux12']);
 });
 
 test('site script degrades silently on pages without the copy button or the status block', () => {

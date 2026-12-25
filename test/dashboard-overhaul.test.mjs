@@ -913,10 +913,10 @@ test('Wave 3B hygiene: copy, print CSS, ARIA controls, language fallbacks and UR
   assert.ok(drawerStart > 0 && drawerEnd > drawerStart);
   assert.equal(tableauJs.slice(drawerStart, drawerEnd).includes('drawer.replaceChildren'), false);
 
-  // theme.js, site-lang.js, register.js, and safeHref guards.
-  assert.match(themeJs, /\.doc-cards a\[href="\/tableau"\]/);
-  assert.match(themeJs, /footer a\[href="\/professionnel\.html"\]/);
-  assert.match(themeJs, /header nav a\[href="\/don\.html"\]/);
+  // theme.js (single translator, no conflicting applyDocumentsFallback), site-lang.js, register.js, and safeHref guards.
+  assert.doesNotMatch(themeJs, /function applyDocumentsFallback/);
+  assert.match(siteLangJs, /header nav a\[href="\/professionnel"\], header nav a\[href="\/professionnel\.html"\]/);
+  assert.match(siteLangJs, /header nav a\[href="\/don"\], header nav a\[href="\/don\.html"\]/);
   assert.match(siteLangJs, /b2Title:\s*'Simple teamwork between technicians and pharmacists'/);
   assert.match(registerJs, /if \(\$\('register-manual'\)\) \$\('register-manual'\)\.hidden = false;/);
   for (const [name, src] of [['register.js', registerJs], ['consultation-handoff.js', handoffJs], ['remise.js', remiseJs]]) {
@@ -979,9 +979,9 @@ test('20261208 a11y refresh: patient workspace vocabulary, signup/pro trust bann
   const professionnelHtml = readSite('professionnel.html');
   const intakeJs = readSite('intake.js');
 
-  // The patient page speaks about a barcode and a workspace, never a local encrypted vault.
+  // The patient page speaks about a QR code and a workspace, never a local encrypted vault.
   assert.match(patientHtml, /espace de travail/i);
-  assert.match(patientHtml, /code-barres/i);
+  assert.match(patientHtml, /code QR/i);
   assert.match(patientHtml, /id="a11y-text-toggle"/);
   assert.doesNotMatch(patientHtml, /espace chiffré local/i);
 

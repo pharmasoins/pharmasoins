@@ -33,9 +33,9 @@ test('donation config, Stripe-only monthly-default copy, GNU GPLv3, contact emai
 
   const html = await fs.readFile(new URL('../site/don.html', import.meta.url), 'utf8');
   assert.match(html, /<html lang="fr-CA">/);
-  assert.match(html, /styles\.css\?v=20261206-ux1/);
-  assert.match(html, /theme\.js\?v=20261207-audit/);
-  assert.match(html, /don\.js\?v=20261209-gpl/);
+  assert.match(html, /styles\.css\?v=20261225-audit1/);
+  assert.match(html, /theme\.js\?v=20261225-audit1/);
+  assert.match(html, /don\.js\?v=20261224-fr1/);
   assert.match(html, /id="site-lang-toggle"/);
   assert.doesNotMatch(html, /don-lang-fr|don-lang-en/);
   assert.doesNotMatch(html, /<script(?![^>]*(?:\bsrc=|type="application\/ld\+json"))/i);
@@ -312,7 +312,7 @@ test('tableau header donate trigger, compact modal, and new-tab Stripe checkout 
     fs.readFile(new URL('../site/intake.css', import.meta.url), 'utf8'),
   ]);
 
-  assert.match(tableauHtml, /<header class="top">[\s\S]*?<nav class="lang"[\s\S]*?id="tableau-donate-open"[\s\S]*?<\/nav>[\s\S]*?<\/header>/);
+  assert.match(tableauHtml, /<header class="top">[\s\S]*?id="tableau-donate-open"[\s\S]*?<\/header>/);
   assert.match(tableauHtml, /class="tableau-donate-trigger"/);
 
   const dialogMatch = tableauHtml.match(/<dialog id="tableau-donate-dialog"[\s\S]*?<\/dialog>/);
@@ -328,9 +328,10 @@ test('tableau header donate trigger, compact modal, and new-tab Stripe checkout 
   assert.match(dialogHtml, /id="tableau-don-error"/);
   assert.match(dialogHtml, /id="tableau-don-submit"/);
   assert.match(dialogHtml, /IA clinique/i);
-  assert.match(dialogHtml, /SMS/);
+  assert.match(dialogHtml, /hébergement/i);
+  assert.doesNotMatch(dialogHtml, /\bSMS\b/);
   assert.match(dialogHtml, /Aucun reçu d’impôt officiel|no official tax receipt/i);
-  assert.match(dialogHtml, /href="\/don\.html"/);
+  assert.match(dialogHtml, /href="\/don"/);
   assert.doesNotMatch(dialogHtml, /<form\b/i);
   assert.doesNotMatch(dialogHtml, /<script\b/i);
   assert.doesNotMatch(dialogHtml, /<style\b/i);

@@ -11,9 +11,9 @@
   <meta name="description" content="Indicateurs agrégés et anonymes d’utilisation de pharmasoins.ca : aucune donnée patient, double hachage et seuils de confidentialité.">
   <link rel="canonical" href="https://pharmasoins.ca/statistiques">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions pour les agents">
-  <link rel="stylesheet" href="/styles.css?v=20261206-ux1">
-  <script src="/theme.js?v=20261207-audit"></script>
-  <script type="module" src="/statistiques.js?v=20261224-ux5"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261225-audit1">
+  <script src="/theme.js?v=20261225-audit1"></script>
+  <script type="module" src="/statistiques.js?v=20261224-fr1"></script>
 </head>
 <body class="home stats-page">
   <a class="skip" href="#main" data-i18n="skip">Aller au contenu</a>
@@ -35,13 +35,13 @@
 
     <section id="stats-private-card" class="stats-card stats-private-card" aria-labelledby="stats-private-title" hidden>
       <h2 id="stats-private-title" data-i18n="privateTitle">Tableau public en préparation — accès réservé</h2>
-      <p class="stats-copy" data-i18n="privateBody">L’affichage public des statistiques est actuellement désactivé par défaut sur ce déploiement. L’ouverture au grand public peut être activée à tout moment au moyen d’une seule variable d’environnement, tout en maintenant les seuils de confidentialité.</p>
+      <p class="stats-copy" data-i18n="privateBody">L’affichage public des statistiques est désactivé par défaut sur ce déploiement. Il peut être activé à tout moment au moyen d’une seule variable d’environnement, tout en conservant les seuils de confidentialité.</p>
 
       <form id="stats-founder-form" class="stats-auth-form" hidden>
         <div class="stats-field">
           <label for="stats-founder-token" data-i18n="tokenLabel">Jeton administrateur de lecture</label>
           <input id="stats-founder-token" type="password" autocomplete="off" spellcheck="false" required>
-          <p class="stats-field-hint" data-i18n="tokenHint">Conservé uniquement dans sessionStorage pour cet onglet et effacé lors du verrouillage.</p>
+          <p class="stats-field-hint" data-i18n="tokenHint">Conservé uniquement dans la mémoire de session de cet onglet et effacé lors du verrouillage.</p>
         </div>
         <p id="stats-auth-error" class="stats-inline-alert" role="alert" hidden></p>
         <button type="submit" id="stats-unlock-btn" class="stats-btn-primary" data-i18n="unlockBtn">Consulter les statistiques</button>
@@ -163,7 +163,7 @@
             <div class="stats-field">
               <label for="stats-public-founder-token" data-i18n="tokenLabel">Jeton administrateur de lecture</label>
               <input id="stats-public-founder-token" type="password" autocomplete="off" spellcheck="false" required>
-              <p class="stats-field-hint" data-i18n="tokenHint">Conservé uniquement dans sessionStorage pour cet onglet et effacé lors du verrouillage.</p>
+              <p class="stats-field-hint" data-i18n="tokenHint">Conservé uniquement dans la mémoire de session de cet onglet et effacé lors du verrouillage.</p>
             </div>
             <p id="stats-public-auth-error" class="stats-inline-alert" role="alert" hidden></p>
             <button type="submit" id="stats-public-unlock-btn" class="stats-btn-primary" data-i18n="unlockBtn">Consulter les statistiques</button>
@@ -175,7 +175,7 @@
     <section id="stats-privacy-card" class="stats-card stats-privacy-card" aria-labelledby="stats-privacy-title">
       <h2 id="stats-privacy-title" data-i18n="privacyTitle">Confidentialité, Loi 25 et méthodologie</h2>
       <ul class="stats-privacy-list">
-        <li data-i18n="privBulletZeroPhi">Aucune donnée clinique ni renseignement personnel : aucun nom, numéro RAMQ, téléphone, courriel, adresse IP ou narratif patient n’est envoyé ou conservé dans ces compteurs.</li>
+        <li data-i18n="privBulletZeroPhi">Aucune donnée clinique ni renseignement personnel : aucun nom, numéro RAMQ, téléphone, courriel, adresse IP ou description du cas patient n’est envoyé ou conservé dans ces compteurs.</li>
         <li data-i18n="privBulletDoubleHash">Double hachage sans clé réversible : les identifiants techniques de dossier sont hachés côté poste puis hachés à nouveau côté serveur uniquement pour compter des pharmaciens distincts sans pouvoir remonter à une pharmacie.</li>
         <li data-i18n="privBulletThreshold">Protection des petits groupes (k ≥ 3) : en mode public, les journées ou cohortes comptant moins de 3 pharmacies distinctes sont masquées afin d’éviter toute réidentification indirecte.</li>
         <li data-i18n="privBulletOptOut">Exclusions automatiques : les postes en mode hors ligne strict ou ayant désactivé l’envoi d’indicateurs anonymes dans les réglages ne transmettent rien.</li>
@@ -192,7 +192,7 @@
       <a href="/documents.html#confidentialite" data-i18n="footerPrivacy">Confidentialité</a>
       <a href="/conditions.html" data-i18n="footerTerms">Conditions</a>
       <a href="/commentaires.html?from=statistiques" data-i18n="footerFeedback">Commentaires</a>
-      <span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span>
+      <span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption en pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste des fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span>
     </footer>
   </main>
 </body>

@@ -8,8 +8,8 @@ import path from 'node:path';
 export const SITE_ORIGIN = 'https://pharmasoins.ca';
 export const SEO_LASTMOD = '2026-12-24';
 
-const STYLES_URL = '/styles.css?v=20261208-a11y';
-const THEME_URL = '/theme.js?v=20261217-ux';
+const STYLES_URL = '/styles.css?v=20261225-audit1';
+const THEME_URL = '/theme.js?v=20261225-audit1';
 
 export const CORE_BILINGUAL_PAIRS = Object.freeze([
   { id: 'home', fr: '/', en: '/en/' },
@@ -260,9 +260,9 @@ function renderHeader({ lang, currentNav, alternateHref }) {
 
 function renderFooter(lang) {
   if (lang === 'en') {
-    return `    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Quebec</span></span><a href="/en/">Home</a><a href="/en/patient">Patient</a><a href="/en/pharmacist">Pharmacist</a><a href="/en/care">Care guides</a><a href="/en/documents">Documents</a><a href="/en/faq">FAQ</a><a href="/don?lang=en">Donate</a><a href="/commentaires?lang=en">Feedback</a><a href="/en/documents#privacy">Privacy</a><a href="/conditions">Terms</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><span><strong>Privacy Officer (RPRP) — Pharmacist</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · Emergency: <a href="tel:911">911</a> · Info-Santé: <a href="tel:811">811</a> · GNU GPLv3</span></footer>`;
+    return `    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Quebec</span></span><a href="/en/">Home</a><a href="/en/patient">Patient</a><a href="/en/pharmacist">Pharmacist</a><a href="/en/care">Care guides</a><a href="/en/documents">Documents</a><a href="/en/faq">FAQ</a><a href="/don?lang=en">Donate</a><a href="/commentaires?lang=en">Feedback</a><a href="/en/documents#privacy">Privacy</a><a href="/conditions">Terms</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.facebook.com/profile.php?id=61597707914292" target="_blank" rel="noopener noreferrer">Facebook</a><span><strong>Privacy Officer (RPRP) — Pharmacist</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · Emergency: <a href="tel:911">911</a> · Info-Santé: <a href="tel:811">811</a> · GNU GPLv3</span></footer>`;
   }
-  return `    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/patient">Patient</a><a href="/professionnel">Pharmacien</a><a href="/soins">Guides de soins</a><a href="/documents">Documents</a><a href="/faq">FAQ</a><a href="/don">Don</a><a href="/commentaires">Commentaires</a><a href="/documents#confidentialite">Confidentialité</a><a href="/conditions">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><span><strong>Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · Urgence : <a href="tel:911">911</a> · Info-Santé : <a href="tel:811">811</a> · Licence GNU GPLv3</span></footer>`;
+  return `    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/patient">Patient</a><a href="/professionnel">Pharmacien</a><a href="/soins">Guides de soins</a><a href="/documents">Documents</a><a href="/faq">FAQ</a><a href="/don">Don</a><a href="/commentaires">Commentaires</a><a href="/documents#confidentialite">Confidentialité</a><a href="/conditions">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.facebook.com/profile.php?id=61597707914292" target="_blank" rel="noopener noreferrer">Facebook</a><span><strong>Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · Urgence : <a href="tel:911">911</a> · Info-Santé : <a href="tel:811">811</a> · Licence GNU GPLv3</span></footer>`;
 }
 
 function renderConditionGuideHtml(item, allItems, lang) {
@@ -402,7 +402,7 @@ ${renderHeader({ lang, currentNav: 'care', alternateHref })}
       <h2 id="prep-heading">${isEn ? 'How to prepare for your pharmacy visit' : 'Comment préparer votre visite à la pharmacie'}</h2>
       <p>${isEn
         ? 'Having these details ready — or filling out our encrypted 8-language QR pre-intake form before walking up to the counter — saves time and keeps personal details private.'
-        : 'Avoir ces renseignements sous la main — ou remplir le formulaire QR encrypté en 8 langues avant d’arriver au comptoir — facilite l’évaluation et protège votre discrétion.'}</p>
+        : 'Avoir ces renseignements sous la main — ou remplir le formulaire QR chiffré en 8 langues avant d’arriver au comptoir — facilite l’évaluation et protège votre discrétion.'}</p>
       <ul class="care-checklist">
         ${prepQuestions.map((q) => `<li>${escHtml(q)}</li>`).join('\n        ')}
       </ul>
@@ -586,7 +586,10 @@ ${renderHead({
           name: 'Pharmasoins',
           url: `${SITE_ORIGIN}/`,
           logo: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/favicon.svg` },
-          sameAs: ['https://github.com/pharmasoins/pharmasoins'],
+          sameAs: [
+            'https://github.com/pharmasoins/pharmasoins',
+            'https://www.facebook.com/profile.php?id=61597707914292',
+          ],
           areaServed: { '@type': 'AdministrativeArea', name: 'Quebec' },
         },
         {

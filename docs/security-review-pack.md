@@ -13,13 +13,13 @@ Mise à jour : 2026-12-24. Ce document prépare une **revue indépendante de sé
    - Enveloppes scellées côté navigateur patient avec `ECDH P-256 + HKDF-SHA-256 + AES-256-GCM` vers la clé publique de la pharmacie avant l’envoi HTTPS, puis supprimées dès récupération.
 
 3. **IA clinique purement documentaire (Proxy Montréal `ca-montreal-1` → CQL Canada direct, ZDR) :**
-   - Minimisation en 2 couches : séparation locale des identifiants et conversion d’âge en tranche de 5 ans côté client avant `/api/ai/*`, puis pare-feu de sortie côté serveur.
+   - Minimisation en 2 couches : séparation locale des identifiants et réduction de l’âge à une tranche de 5 ans côté client avant `/api/ai/*`, puis pare-feu de sortie côté serveur.
    - Proxy québécois **DNS-Only** à Montréal (`ca-montreal-1`, `api.pharmasoins.ca`, Caddy TLS 1.3 + Node.js, zéro journalisation des contenus sur disque) acheminant vers **CQL Canada direct (`https://direct.api.cql.ca/v1`, Colombie-Britannique, non-Cloudflare, `Digby-Dart-1` et mode *Approfondi* `DeepSeek-V4.1-Flash-1214`, politique ZDR, zéro entraînement, aucun outil web externe)**. L’usage hors Québec en Colombie-Britannique requiert une EFVP art. 78 LRSSS / art. 17 Loi 25 et la DPA CQL (`privacy@cql.ca`) — ou l’usage d’un serveur local auto-hébergé (Ollama/vLLM/llama.cpp) / mode hors ligne.
    - Aucun triage automatisé, aucun `planRapide` et aucun calculateur de dose via l’IA (contrôle SaMD documentaire).
 
 4. **Messagerie SMS (Telnyx) sans renseignement de santé :**
-   - `/api/direct-link` transmet uniquement le numéro de téléphone, le nom public de la pharmacie et l’URL générique `/remise` du code QR d’accueil — zéro donnée clinique.
-   - `/api/telnyx/fax-webhook` vérifie la signature Ed25519 Telnyx (`telnyx-signature-ed25519`) avec fenêtre anti-rejeu (300 s) et zéro journalisation de charge utile.
+   - `/api/direct-link` transmet uniquement le numéro de téléphone, le nom public de la pharmacie et l’URL générique `/remise` du code QR d’accueil — aucune donnée clinique.
+   - `/api/telnyx/fax-webhook` vérifie la signature Ed25519 Telnyx (`telnyx-signature-ed25519`) avec fenêtre anti-rejeu (300 s) et sans journalisation de la charge utile.
 
 ## 2. Carte des fichiers critiques à auditer
 
@@ -29,7 +29,7 @@ Mise à jour : 2026-12-24. Ce document prépare une **revue indépendante de sé
 | En-têtes HTTP & CSP | [scripts/build-pages.mjs](../scripts/build-pages.mjs), [cloudflare/worker/pages-guard.mjs](../cloudflare/worker/pages-guard.mjs) | CSP stricte (`default-src 'none'`, `require-trusted-types-for 'script'`, zéro `unsafe-inline`), élargissement `connect-src` borné à `/tableau`, absence des modules serveur CQL dans `dist/` |
 | Authentification & témoins | [cloudflare/worker/remote-vault-core.mjs](../cloudflare/worker/remote-vault-core.mjs), [cloudflare/worker/index.mjs](../cloudflare/worker/index.mjs) | Témoins `__Host-ps_remote_*` (`HttpOnly; SameSite=Strict; Secure; Path=/`), limitation de débit D1, vérification d’origine |
 | Hygiène DOM & XSS | [site/tableau.js](../site/tableau.js), [site/site-lang.js](../site/site-lang.js), `site/*.js` | Construction DOM pure (`document.createElement`, `replaceChildren`), zéro `.innerHTML`, zéro `eval`/`new Function` |
-| Droits patients & rétention | [site/pharmacy-vault.js](../site/pharmacy-vault.js), [site/tableau.html](../site/tableau.html) | Export portabilité mono-patient (`pharmasoins.patient-portability.v1`), registre 30 jours, gel légal, essai à blanc et purge confirmée avec certificat |
+| Droits patients & rétention | [site/pharmacy-vault.js](../site/pharmacy-vault.js), [site/tableau.html](../site/tableau.html) | Export de portabilité mono-patient (`pharmasoins.patient-portability.v1`), registre 30 jours, gel légal, essai à blanc et purge confirmée avec certificat |
 | IA & garde-fous SaMD | [clinical/shared/ai-clinical.mjs](../clinical/shared/ai-clinical.mjs), [clinical/shared/privacy-pipeline.mjs](../clinical/shared/privacy-pipeline.mjs), [clinical/shared/cql-provider.mjs](../clinical/shared/cql-provider.mjs), [proxy/server.mjs](../proxy/server.mjs) | Garde-fou d’hôte `direct.api.cql.ca`, blocage des outils web externes, coupe-circuit budgétaire, refus des en-têtes BYOK hérités, nettoyage PII, absence de journalisation des contenus |
 
 ## 3. Commandes de vérification reproductibles

@@ -8,11 +8,11 @@
   <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
   <meta name="referrer" content="no-referrer">
   <title>Demande de consultation — Pharmasoins</title>
-  <link rel="stylesheet" href="/intake.css?v=20261216-audit1">
-  <link rel="modulepreload" href="/intake.js?v=20261224-ux5">
+  <link rel="stylesheet" href="/intake.css?v=20261225-ux12">
+  <link rel="modulepreload" href="/intake.js?v=20261225-ux12">
   <link rel="modulepreload" href="/relay/v1/central/handoff-definition.js">
-  <script src="/theme.js?v=20261208-a11y"></script>
-  <meta name="description" content="Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR encrypté.">
+  <script src="/theme.js?v=20261225-audit1"></script>
+  <meta name="description" content="Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR chiffré.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://pharmasoins.ca/formulaire">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -21,7 +21,7 @@
   <meta property="og:locale" content="fr_CA">
   <meta property="og:locale:alternate" content="en_CA">
   <meta property="og:title" content="Demande de consultation — Pharmasoins">
-  <meta property="og:description" content="Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR encrypté.">
+  <meta property="og:description" content="Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR chiffré.">
   <meta property="og:url" content="https://pharmasoins.ca/formulaire">
   <meta property="og:image" content="https://pharmasoins.ca/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -29,7 +29,7 @@
   <meta property="og:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Demande de consultation — Pharmasoins">
-  <meta name="twitter:description" content="Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR encrypté.">
+  <meta name="twitter:description" content="Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR chiffré.">
   <meta name="twitter:image" content="https://pharmasoins.ca/og-image.png">
   <meta name="twitter:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
   <script type="application/ld+json">
@@ -42,7 +42,7 @@
         "url": "https://pharmasoins.ca/formulaire",
         "name": "Demande de consultation — Pharmasoins",
         "inLanguage": ["fr-CA", "en-CA", "es", "vi", "zh-Hans", "zh-Hant", "el", "it"],
-        "description": "Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR encrypté.",
+        "description": "Formulaire de consultation en pharmacie au Québec (8 langues, sans compte) : décrivez vos symptômes et transmettez votre demande par code QR chiffré.",
         "isPartOf": {
           "@id": "https://pharmasoins.ca/#website"
         }
@@ -79,14 +79,20 @@
   <header class="top">
     <a class="home-link brand" href="/"><span class="home-cross" aria-hidden="true">+</span><span>Pharmasoins <small data-i18n="brandSub">Pharmacie · Québec</small></span></a>
     <nav class="lang" aria-label="Navigation">
-      <a href="/patient.html" data-i18n="navPatient">Patient</a>
+      <a href="/patient" data-i18n="navPatient">Patient</a>
       <a href="/demandes" data-i18n="navMyRequests">Mes demandes</a>
       <a href="/" data-i18n="navHome">Accueil</a>
+    </nav>
+    <span class="bar-utils">
       <button type="button" id="a11y-text-toggle" class="a11y-text-toggle" aria-label="Agrandir le texte" title="Agrandir le texte" aria-pressed="false" data-label-large="Agrandir le texte" data-label-normal="Taille de texte normale">A+</button>
       <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Passer au mode sombre" title="Passer au mode sombre" aria-pressed="false" data-label-dark="Passer au mode sombre" data-label-light="Passer au mode clair"><svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
-    </nav>
+    </span>
   </header>
   <main id="main" class="wrap">
+    <div id="intake-safety-strip" class="intake-safety-strip" role="note">
+      <span class="intake-safety-dot" aria-hidden="true"></span>
+      <p id="intake-safety-text">Urgence : <strong><a href="tel:911">911</a></strong> · Situation non urgente : <strong><a href="tel:811">Info-Santé 811</a></strong>, option 1.</p>
+    </div>
     <div id="kiosk-header-bar" class="kiosk-bar" hidden>
       <strong id="kiosk-pharmacy-name"></strong>
       <span id="kiosk-status-badge" class="muted small"></span>
@@ -144,7 +150,7 @@
       <p id="prior-pharmacy" class="pharmacy"></p>
       <p class="note small" id="prior-draft-notice" data-i18n="priorDraftNotice"></p>
       <fieldset class="prior">
-        <legend data-i18n="priorLegend">Avez-vous déjà un dossier à cette pharmacie?</legend>
+        <legend data-i18n="priorLegend">Avez-vous déjà un dossier à cette pharmacie ?</legend>
         <label><input type="radio" name="prior-file" value="yes"> <span data-i18n="priorYes">Oui, j’ai déjà un dossier</span></label>
         <label><input type="radio" name="prior-file" value="no"> <span data-i18n="priorNo">Non, pas encore</span></label>
         <label><input type="radio" name="prior-file" value="unsure"> <span data-i18n="priorUnsure">Je ne sais pas</span></label>
@@ -169,6 +175,7 @@
       <p id="draft-notice" class="note" role="note" hidden>Vos réponses restent dans votre navigateur.</p>
       <div id="form-progress" class="progress-stack">
         <div class="progress-bar-row">
+          <span id="step-active-label" class="step-active-label">Étape 1 sur 5 — Raison</span>
           <div class="progress-track" aria-hidden="true">
             <span id="progress-fill"></span>
           </div>
@@ -244,23 +251,24 @@
           </div>
           <label id="legacy-consent" class="consent"><input type="checkbox" id="consent"> <span data-i18n="consent"></span></label>
           <div id="handoff-review" hidden>
-            <label class="consent"><input id="storage-consent" type="checkbox"><span id="storage-label">Je confirme que ces renseignements sont exacts et j’accepte de les transmettre de façon encryptée à la pharmacie de mon choix.</span></label>
-            <a href="/documents#confidentialite" id="privacy-link" target="_blank" rel="noopener noreferrer">Confidentialité</a>
             <section id="patient-privacy-consent-panel" class="consent-panel" aria-labelledby="patient-privacy-consent-title">
-              <h3 id="patient-privacy-consent-title">Confidentialité et suivi à distance</h3>
-              <p id="patient-privacy-consent-summary" class="consent-summary-line">Vos réponses servent uniquement à votre évaluation en pharmacie et sont envoyées de façon encryptée. Urgence : 911 ou Info-Santé 811.</p>
+              <div class="consent-panel-head">
+                <h3 id="patient-privacy-consent-title">Confidentialité et suivi à distance</h3>
+                <a href="/documents#confidentialite" id="privacy-link" target="_blank" rel="noopener noreferrer">Confidentialité</a>
+              </div>
+              <p id="patient-privacy-consent-summary" class="consent-summary-line">Vos réponses servent uniquement à votre évaluation en pharmacie et sont envoyées de façon chiffrée. Urgence : 911 ou Info-Santé 811.</p>
               <details id="patient-privacy-consent-details" class="consent-details">
                 <summary id="patient-privacy-consent-toggle">Afficher les détails du consentement</summary>
                 <div class="consent-scroll">
                   <ul class="consent-points">
                     <li id="patient-privacy-consent-purpose">Pourquoi : ces informations aident votre pharmacien à évaluer votre situation et à assurer votre suivi.</li>
-                    <li id="patient-privacy-consent-storage">Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est encrypté et supprimé du serveur après au plus 24 h. Un outil informatique au Québec peut aider à organiser la note sans vos renseignements personnels directs, toujours vérifiée par le pharmacien.</li>
+                    <li id="patient-privacy-consent-storage">Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est chiffré et supprimé du serveur au plus tard après 24 h. Un outil informatique au Canada (ou localement à la pharmacie) peut aider à organiser la note sans vos renseignements personnels directs; le pharmacien vérifie toujours la note.</li>
                     <li id="patient-privacy-consent-remote">Suivi à distance et urgence : vous acceptez un suivi à distance, tout en pouvant consulter en personne à la pharmacie. En cas d’urgence, appelez le 911 ou Info-Santé 811.</li>
                     <li id="patient-privacy-consent-rights">Vos droits : vous pouvez demander l’accès, la correction ou le retrait de votre consentement auprès du responsable de la confidentialité de votre pharmacie (ou <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> pour le site).</li>
                   </ul>
                 </div>
               </details>
-              <label class="consent"><input type="checkbox" id="patient-privacy-consent" name="patientPrivacyConsent"> <span id="patient-privacy-consent-label">J’ai lu et j’accepte les conditions de confidentialité et de suivi.</span></label>
+              <label class="consent"><input type="checkbox" id="patient-privacy-consent" name="patientPrivacyConsent"> <span id="patient-privacy-consent-label">Je confirme que ces renseignements sont exacts, j’accepte leur transmission chiffrée à la pharmacie de mon choix ainsi que les conditions de confidentialité et de suivi.</span></label>
               <p id="patient-privacy-consent-error" class="error" role="alert" hidden></p>
             </section>
             <div id="handoff-choices">
@@ -339,7 +347,7 @@
       </div>
       <div id="kiosk-sent-box" class="kiosk-sent-box" hidden>
         <h2 id="kiosk-sent-title">Demande transmise à la pharmacie</h2>
-        <p id="kiosk-sent-note" class="lead">Vos réponses encryptées ont été envoyées directement au tableau de la pharmacie.</p>
+        <p id="kiosk-sent-note" class="lead">Vos réponses chiffrées ont été envoyées directement au tableau de la pharmacie.</p>
         <p id="kiosk-reset-countdown" class="muted"></p>
         <div class="actions">
           <button type="button" id="kiosk-next-patient" class="primary">Patient suivant</button>
@@ -390,7 +398,7 @@
       <p id="pending-pharmacy" class="pharmacy"></p>
       <p class="error" id="pending-error" role="alert" hidden></p>
       <div class="actions">
-        <button id="pending-retry" type="button" class="primary" data-i18n="pendingRetry">Vérifier de nouveau</button>
+        <button id="pending-retry" type="button" class="primary" data-i18n="pendingRetry">Vérifier à nouveau</button>
         <button id="pending-restart" type="button" class="secondary" hidden data-i18n="expiredRestart">Nouveau formulaire avec mes réponses</button>
       </div>
       <p class="note" data-i18n="pendingHoldNote">Ne fermez pas cette page avant d’avoir vérifié. Aucun nouveau formulaire ne sera créé
@@ -427,7 +435,7 @@
       <p class="error" id="tracking-error" role="alert" hidden></p>
       <p class="note tracking-retention" id="tracking-retention"></p>
       <div class="notify-block">
-        <button id="notify" type="button" hidden data-i18n="notifications">M’avertir (page ouverte)</button>
+        <button id="notify" type="button" hidden data-i18n="notifications">M’avertir tant que la page reste ouverte</button>
         <p class="note" data-i18n="notificationsLimit"></p>
       </div>
     </section>
@@ -453,6 +461,6 @@
       </div>
     </dialog>
   </main>
-  <script type="module" src="/intake.js?v=20261224-ux5"></script>
+  <script type="module" src="/intake.js?v=20261225-ux12"></script>
 </body>
 </html>

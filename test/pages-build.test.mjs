@@ -94,7 +94,9 @@ test('_headers carries the strict policy, Permissions-Policy, no-store on clinic
     'X-Content-Type-Options: nosniff',
     'Referrer-Policy: no-referrer',
     'Strict-Transport-Security: max-age=31536000',
-    'Permissions-Policy: accelerometer=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
+    'Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
+    'Cross-Origin-Opener-Policy: same-origin-allow-popups',
+    'Cross-Origin-Resource-Policy: same-origin',
   ]) {
     assert.ok(headers.includes(line), line);
   }
@@ -212,8 +214,8 @@ test('the build ships crawl assets and a real 404 without inline code', () => {
   assert.match(notFound, /<h1[^>]*>Page introuvable\.<\/h1>/);
   assert.match(notFound, /href="\/">/);
   assert.match(notFound, /href="\/patient">/);
-  assert.match(notFound, /styles\.css\?v=20261206-ux1/);
-  assert.match(notFound, /theme\.js\?v=20261207-audit/);
+  assert.match(notFound, /styles\.css\?v=20261225-audit1/);
+  assert.match(notFound, /theme\.js\?v=20261225-audit1/);
   assert.doesNotMatch(notFound, /<style\b|<script(?![^>]*\bsrc=)/i);
   assert.doesNotMatch(notFound, /\son[a-z]+=/i);
 });
@@ -252,7 +254,7 @@ test('public pages canonicalize to clean URLs and carry complete metadata', () =
 
 test('_routes.json keeps the CDN modules out of the API proxy function', () => {
   const routes = JSON.parse(read('_routes.json'));
-  assert.deepEqual(routes.include, ['/relay/v1/*', '/mcp', '/.well-known/*', '/oauth/*', '/status', '/api/donate/*', '/api/email-receipt', '/api/direct-link', '/api/feedback', '/api/places/*', '/api/telnyx/*', '/api/remote-vault/*', '/api/usage/*', '/p/*']);
+  assert.deepEqual(routes.include, ['/relay/v1/*', '/mcp', '/.well-known/*', '/oauth/*', '/status', '/status.json', '/api/donate/*', '/api/email-receipt', '/api/direct-link', '/api/feedback', '/api/places/*', '/api/telnyx/*', '/api/remote-vault/*', '/api/usage/*', '/p/*']);
   assert.match(CSP, /manifest-src 'self'/);
   for (const file of ['/relay/v1/envelope.js', '/relay/v1/ramq.js', '/relay/v1/clinical-metrics.js']) {
     assert.ok(routes.exclude.includes(file), file);

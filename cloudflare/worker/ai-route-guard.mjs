@@ -8,7 +8,7 @@ export const VISION_BYTE_THRESHOLD = 512 * 1024;
 export const BYOK_REMOVED = Object.freeze({
   ok: false,
   code: 'byok-removed',
-  message: 'Les clés API infonuagiques BYOK ont été retirées. Utilisez l’IA gérée au Canada (CQL Canada via le proxy Montréal) ou configurez un serveur local auto-hébergé directement dans le navigateur.',
+  message: 'Les clés API de la pharmacie ne doivent jamais être envoyées à api.pharmasoins.ca. Connectez directement votre compte CQL Canada (direct.api.cql.ca) ou un serveur local dans Paramètres → IA clinique.',
 });
 
 export const REASONING_MODES = new Set(['auto', 'low', 'high']);

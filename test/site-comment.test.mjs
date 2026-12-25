@@ -46,10 +46,10 @@ test('accueil : entrées d’audience et liens d’explication résolus', () => 
   for (const [, name, target] of page.matchAll(/href="\/([a-z]+\.html)#([^"]+)"/g)) {
     assert.ok(audience[name] && ids(audience[name]).includes(target), `unresolved /${name}#${target}`);
   }
-  assert.match(home, /<a href="\/documents\.html">Documents<\/a>/);
+  assert.match(home, /<a href="\/documents">Documents<\/a>/);
   // The five explanation links left the landing page; their sections all remain, and the audience pages carry the live ones.
-  for (const id of ['fonctionnement', 'pour-qui', 'questions', 'collaboration']) assert.ok(pageIds.includes(id), `missing /documents.html#${id}`);
-  assert.match(agent, /href="\/documents\.html#fonctionnement"/);
+  for (const id of ['fonctionnement', 'pour-qui', 'questions', 'collaboration']) assert.ok(pageIds.includes(id), `missing /documents#${id}`);
+  assert.match(agent, /href="\/documents(?:\.html)?#fonctionnement"/);
   assert.doesNotMatch(patient, /#pour-qui|À qui s’adresse le projet/);
   for (const id of ['patient', 'professionnel', 'comment-ca-marche', 'pl67', 'a-propos']) assert.ok(homeIds.includes(id), `missing home #${id}`);
   assert.ok(!professionalIds.includes('obsidian'), 'retired professionnel #obsidian must not return');
@@ -63,7 +63,7 @@ test('statut automatique, vérification humaine et évaluation du pharmacien', (
   // The labelling and limit wording stays on agent and documents pages; #references was removed from professionnel.html.
   for (const [name, html] of [['explanation', page], ['agent', agent]]) {
     assert.match(html, /automatically curated; not human verified/, name);
-    assert.match(html, /organisé automatiquement, sans vérification humaine/, name);
+    assert.match(html, /indexé automatiquement\s*;\s*non vérifié par un pharmacien/, name);
     assert.match(html, /vérification humaine[^<]{0,80}rattachée|vérification humaine[^<]{0,80}distincte/, name);
     assert.match(html, /pharmacien[^<]{0,120}applicabilité/, name);
   }
@@ -165,7 +165,7 @@ test('avis de confidentialité : droits, cadres applicables et non-garanties', (
 test('les pages publiques expliquent les sigles et identifient les détails techniques', () => {
   assert.match(agent, />Pour les équipes techniques<\/h2>/);
   assert.doesNotMatch(professional, /Pour les équipes techniques|État documentaire de la base/);
-  assert.match(page, />Des sources vérifiées avant de partager<\/h2>/);
+  assert.match(page, />Des sources citées et datées avant de partager<\/h2>/);
   assert.ok(page.includes('Ordre des pharmaciens du Québec (OPQ)'));
   assert.ok(page.includes('Loi sur les renseignements de santé et de services sociaux (LRSSS)'));
   assert.ok(page.includes('évaluation des facteurs relatifs à la vie privée (EFVP)'));
@@ -177,7 +177,7 @@ test('page sans script inline, formulaire ni ressource tierce', () => {
     .map((match) => match[0])
     .filter((tag) => !/type="application\/ld\+json"/i.test(tag));
   assert.equal(scripts.length, 2);
-  assert.equal(scripts[0], '<script src="/theme.js?v=20261207-audit">');
+  assert.equal(scripts[0], '<script src="/theme.js?v=20261225-audit1">');
   assert.match(scripts[1], /^<script type="module" src="\/site-lang\.js\?v=[^"]+">$/);
   assert.doesNotMatch(page, /<script(?![^>]*(?:\bsrc=|type="application\/ld\+json"))/i);
   assert.doesNotMatch(page, /fetch\(|XMLHttpRequest|sendBeacon|analytics/i);
@@ -185,6 +185,6 @@ test('page sans script inline, formulaire ni ressource tierce', () => {
   assert.doesNotMatch(page, /<form|<input|<textarea|<select(?! id="theme-select")/i);
   assert.doesNotMatch(page, /patient-demo\.html|\.zip|releases/i);
   assert.doesNotMatch(page, /@import|fonts\.googleapis|cdn\./i);
-  assert.match(page, /<link rel="stylesheet" href="\/styles\.css\?v=20261206-ux1">/);
+  assert.match(page, /<link rel="stylesheet" href="\/styles\.css\?v=20261225-audit1">/);
   assert.match(styles, /\.comment \.comment-intro/);
 });

@@ -613,6 +613,19 @@ export function matchAqppClaimabilityRules(scrubbed = {}, topic = '') {
   const explicitPhysician = EXPLICIT_PHYSICIAN_RE.test(safeBlob);
   const autonomousCase = minorAilmentCase || preventiveCase || renewalCase || chronicCase || cessationCase;
 
+const NEGATION_BEFORE_RE = /\b(?:pas\s+de|pas\s+d['’]|sans|aucun(?:e)?|ni|nie|absence\s+de|absence\s+d['’]|no|without|denies|negative\s+for)\s+$/i;
+
+function isKeywordAffirmedInBlob(blob, kwFolded) {
+  if (!kwFolded || !blob) return false;
+  let idx = blob.indexOf(kwFolded);
+  while (idx !== -1) {
+    const before = blob.slice(Math.max(0, idx - 24), idx);
+    if (!NEGATION_BEFORE_RE.test(before)) return true;
+    idx = blob.indexOf(kwFolded, idx + kwFolded.length);
+  }
+  return false;
+}
+
   const scored = AQPP_CLAIMABILITY_RULES.map((entry) => {
     let score = 0;
     const matchedKeywords = [];
@@ -637,7 +650,7 @@ export function matchAqppClaimabilityRules(scrubbed = {}, topic = '') {
     for (const kw of entry.keywords) {
       const k = fold(kw);
       if (!k) continue;
-      if (safeBlob.includes(k)) {
+      if (isKeywordAffirmedInBlob(safeBlob, k)) {
         score += k.length >= 7 ? 10 : 6;
         if (matchedKeywords.length < 3) matchedKeywords.push(kw);
       }

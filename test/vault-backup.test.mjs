@@ -107,7 +107,8 @@ test('v2 exportVaultKeyBackup opens with VMK, passphrase, or PS recovery key and
 
   await assert.rejects(() => vaultCrypto.inspectAndOpenBackup(backup, 'MauvaisePhrase2026!'), /backup-decrypt-failed/);
 
-  const tamperedCt = { ...backup, ct: `${backup.ct.slice(0, -2)}AA` };
+  const flippedFirst = backup.ct[0] === 'A' ? 'B' : 'A';
+  const tamperedCt = { ...backup, ct: `${flippedFirst}${backup.ct.slice(1)}` };
   await assert.rejects(() => vaultCrypto.inspectAndOpenBackup(tamperedCt, pass), /backup-decrypt-failed/);
 
   const tamperedHash = { ...backup, sha256: '0'.repeat(64) };

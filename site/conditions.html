@@ -10,17 +10,21 @@
   <meta name="description" content="Conditions de participation des pharmacies à Pharmasoins : nature du service, réception des demandes, chiffrement, confidentialité et responsabilités.">
   <link rel="canonical" href="https://pharmasoins.ca/conditions">
   <title>Conditions de participation — Pharmasoins</title>
-  <link rel='stylesheet' href='/intake.css?v=20261224-byok2'>
-  <script src='/theme.js?v=20261216-art77'></script>
+  <link rel='stylesheet' href='/intake.css?v=20261225-ux12'>
+  <script src='/theme.js?v=20261225-audit1'></script>
 </head>
 <body>
   <a class='skip' href='#main'>Aller au contenu</a>
   <header class='top'>
-    <a class='brand' href='/'>Pharmasoins</a>
+    <a class='brand' href='/'><span class='home-cross' aria-hidden='true'>+</span><span>Pharmasoins <small>Pharmacie · Québec</small></span></a>
     <nav class='lang' aria-label='Navigation'>
-      <a href="/inscription">Inscription d’une pharmacie</a>
-      <a href="/formulaire?lang=fr">Demander une consultation</a><button type="button" id="site-lang-toggle" class="site-lang-toggle" aria-label="Switch to English" title="Switch to English" aria-pressed="false"><span data-lang-opt="fr" class="is-active">FR</span><span class="site-lang-sep" aria-hidden="true">/</span><span data-lang-opt="en">EN</span></button><button type='button' id='theme-toggle' class='theme-toggle' aria-label='Passer au mode sombre' title='Passer au mode sombre' aria-pressed='false' data-label-dark='Passer au mode sombre' data-label-light='Passer au mode clair'><svg class='icon-moon' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'/></svg><svg class='icon-sun' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/></svg></button>
+      <a href="/patient">Patient</a>
+      <a href="/professionnel">Pharmacien</a>
+      <a href="/documents">Documents</a>
+      <a href="/faq">FAQ</a>
+      <a href="/don">Don</a>
     </nav>
+    <div class='bar-utils'><button type="button" id="site-lang-toggle" class="site-lang-toggle" aria-label="Switch to English" title="Switch to English" aria-pressed="false"><span data-lang-opt="fr" class="is-active">FR</span><span class="site-lang-sep" aria-hidden="true">/</span><span data-lang-opt="en">EN</span></button><button type='button' id='theme-toggle' class='theme-toggle' aria-label='Passer au mode sombre' title='Passer au mode sombre' aria-pressed='false' data-label-dark='Passer au mode sombre' data-label-light='Passer au mode clair'><svg class='icon-moon' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'/></svg><svg class='icon-sun' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/></svg></button></div>
   </header>
   <main id='main' class='wrap'>
     <h1 id='terms-title' tabindex='-1'>Conditions de participation des pharmacies</h1>
@@ -28,17 +32,19 @@
 
     <section aria-labelledby='nature'>
       <h2 id='nature'>1. Nature et limites du service</h2>
-      <p>Pharmasoins est un service technique de découverte et de transmission. Il ne fournit pas de
+      <p>Pharmasoins est un service technique de repérage et de transmission. Il ne fournit pas de
         soins, ne pose pas de diagnostic et ne remplace ni le jugement d’un pharmacien ni les obligations
         professionnelles de la pharmacie. Le service est complémentaire et <strong>non urgent</strong>.
         Il n’offre aucun délai de transmission, de réponse ou de prise en charge garanti, et aucune
         disponibilité continue n’est promise (aucun SLA).</p>
       <p>La pharmacie maintient un processus téléphonique ou un autre moyen indépendant pour les patients
         qui ne peuvent pas ou ne veulent pas utiliser le service.</p>
-      <p>Pharmasoins est une plateforme québécoise gratuite, à but non lucratif et à code source ouvert sous
-        licence GNU GPLv3. Le compte pharmacie sert strictement à la sécurité et à la confidentialité des
-        patients : la plateforme ne fait aucune collecte de données à des fins commerciales et ne vend ni ne
-        revend aucune donnée.</p>
+      <p>Pharmasoins est un <strong>logiciel libre québécois gratuit, à but non lucratif et à code source ouvert sous
+        licence GNU GPLv3, fourni « tel quel » (<em>AS-IS</em>) sans garantie</strong>. Le mainteneur bénévole
+        de <code>pharmasoins.ca</code> n’exploite aucune base centrale de dossiers patients, ne détient aucune clé
+        de déchiffrement des pharmacies et n’agit ni comme dépositaire de dossiers cliniques ni comme prestataire
+        mandaté au sens de l’article 77 de la LRSSS ou de l’article 18.3 de la Loi 25. La plateforme ne fait aucune
+        collecte de données à des fins commerciales et ne vend ni ne revend aucune donnée.</p>
     </section>
 
     <section aria-labelledby='receipt'>
@@ -66,24 +72,26 @@
         téléphone, courriel, adresse) avant l’envoi ; toutefois, cette minimisation technique ne constitue
         pas une anonymisation juridique au sens de la Loi 25 ou de la LRSSS, et le pharmacien demeure
         tenu de vérifier les champs de texte libre avant toute inférence externe. L’inférence publique dénominalisée
-        passe par un relais québécois direct à Montréal (<code>ca-montreal-1</code>,
-        <code>api.pharmasoins.ca</code>) vers CQL Canada direct (<code>direct.api.cql.ca/v1</code>,
-        Colombie-Britannique, <code>Digby-Dart-1</code> / mode <em>Approfondi</em>
-        <code>DeepSeek-V4.1-Flash-1214</code>, aucune rétention de données, aucune journalisation
+        passe par un relais québécois direct à Montréal vers CQL Canada
+        (Colombie-Britannique, aucune rétention de données, aucune journalisation
         des contenus sur disque, aucun outil web externe et aucun entraînement). En mode pharmacie
         réelle, la pharmacie connecte directement son propre compte CQL Canada ou un serveur local
         auto-hébergé ; ce traitement hors Québec requiert une EFVP conforme à l’art. 17 de la Loi 25 /
-        art. 78 de la LRSSS et une entente directe avec le fournisseur (CQL : <code>privacy@cql.ca</code>). Lorsque l’IA externe est désactivée ou indisponible, les protocoles
+        art. 78 de la LRSSS et une entente directe avec le fournisseur (CQL : <!--email_off--><code>privacy@cql.ca</code><!--/email_off-->). Lorsque l’IA externe est désactivée ou indisponible, les protocoles
         cliniques locaux demeurent utilisables hors ligne. L’IA agit uniquement comme aide documentaire — aucun triage automatisé, aucun plan de
         traitement, aucun calcul posologique ni diagnostic n’est produit, et le pharmacien conserve l’entière
         responsabilité clinique. En cas d’urgence : 911 · Info-Santé : 811.</p>
-      <p>Le dossier local partagé de la pharmacie — chiffré, utilisé sans déploiement lourd et contrôlé par la
+      <details class='tech-appendix'>
+        <summary>Annexe technique — relais et modèles épinglés</summary>
+        <p>Relais public Montréal : <code>ca-montreal-1</code> (<code>api.pharmasoins.ca</code>) vers <code>direct.api.cql.ca/v1</code> (<code>Digby-Dart-1</code> / mode <em>Approfondi</em> <code>DeepSeek-V4.1-Flash-1214</code>, sans conservation des données).</p>
+      </details>
+      <p>Le dossier local partagé de la pharmacie — chiffré, simple à mettre en place et contrôlé par la
         pharmacie — ne conserve aucune donnée de santé de patient sur les serveurs centraux de la plateforme.</p>
       <p>Les renseignements d’inscription et les métadonnées opérationnelles sont traités par la plateforme et
         ses fournisseurs d’hébergement. Les questions relatives à la vie privée doivent être adressées à
         <!--email_off--><a href='mailto:confidentialite@pharmasoins.ca'>confidentialite@pharmasoins.ca</a><!--/email_off-->; il ne faut jamais envoyer de
-        renseignements de santé personnels (PHI) ni de renseignements personnels sur un patient par courriel.</p>
-      <p><strong>Pharmasoins est un logiciel libre sans intermédiaire :</strong> le mainteneur bénévole de <code>pharmasoins.ca</code> ne signe pas de mandat de fournisseur au sens de l’article 77 de la LRSSS / article 18.3 de la Loi 25, et l’envoi SMS hébergé partagé est désactivé sur l’instance publique. Pour les dossiers patients réels, la pharmacie contracte directement avec ses propres fournisseurs (IA souveraine CQL Canada, service SMS choisi ou serveur local) et documente son évaluation des facteurs relatifs à la vie privée (EFVP) ainsi que ses registres internes — voir le <a href='/contrat-art77.html'>Guide RPRP sans intermédiaire (v. 2026-12-24-v2)</a>.</p>
+        renseignements de santé personnels ni de renseignements personnels sur un patient par courriel.</p>
+      <p><strong>Pharmasoins est un logiciel libre sans intermédiaire :</strong> le mainteneur bénévole de <code>pharmasoins.ca</code> ne signe pas de mandat de fournisseur au sens de l’article 77 de la LRSSS / article 18.3 de la Loi 25, et l’envoi SMS hébergé partagé est désactivé sur l’instance publique. Pour les dossiers patients réels, la pharmacie contracte directement avec ses propres fournisseurs (IA souveraine CQL Canada, service SMS choisi ou serveur local) et documente son évaluation des facteurs relatifs à la vie privée (EFVP) ainsi que ses registres internes — voir le <a href='/contrat-art77'>Guide RPRP sans intermédiaire (v. 2026-12-24-v2)</a>.</p>
     </section>
 
     <section aria-labelledby='responsibilities'>
@@ -109,13 +117,15 @@
 
     <section aria-labelledby='acceptance'>
       <h2 id='acceptance'>7. Acceptation</h2>
-      <p>L’acceptation doit être un geste explicite, non précoché, lié à la version et à l’empreinte
+      <p>Dans un déploiement privé en mode relais, l’acceptation doit être un geste explicite, non précoché, lié à la version et à l’empreinte
         exactes présentées, et horodatée par le serveur. Les acceptations antérieures ne sont ni déduites,
         ni reconstituées, ni remplacées par une nouvelle version. Une pharmacie existante sans acceptation
-        reste sans acceptation.</p>
+        reste sans acceptation. Sur l’instance publique locale par défaut de <code>pharmasoins.ca</code>, aucun
+        compte web central n’est conservé sur le serveur : la pharmacie confirme sa mise en service et archive
+        ses attestations directement dans son propre dossier local.</p>
     </section>
-    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/documents.html">Documents</a><a href="/faq.html">FAQ</a><a href="/commentaires.html?from=conditions">Commentaires</a><a href="/documents.html#confidentialite">Confidentialité</a><a href="/conditions.html">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
+    <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/documents">Documents</a><a href="/faq">FAQ</a><a href="/commentaires?from=conditions">Commentaires</a><a href="/documents#confidentialite">Confidentialité</a><a href="/conditions">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.facebook.com/profile.php?id=61597707914292" target="_blank" rel="noopener noreferrer">Facebook</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/adoption-loi25-pharmacie.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpLaw25">Loi 25 — adoption en pharmacie</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/vendor-efvp-checklist.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpEfvp">EFVP — liste des fournisseurs</a> · <a href="https://github.com/pharmasoins/pharmasoins/blob/main/docs/incident-response.md" target="_blank" rel="noopener noreferrer" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
   </main>
-  <script type="module" src="/site-lang.js?v=20261224-ux10"></script>
+  <script type="module" src="/site-lang.js?v=20261225-fb1"></script>
 </body>
 </html>

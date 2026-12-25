@@ -534,6 +534,24 @@ function resolveTaskRouting(safeTask, cfg, { effort, maxTokens, cqlReasoningEffo
   };
 }
 
+async function deriveZeroPhiPromptCacheKey(task, model, messages) {
+  try {
+    const subtle = globalThis?.crypto?.subtle;
+    if (!subtle || typeof TextEncoder !== 'function') return null;
+    const systemText = (Array.isArray(messages) ? messages : [])
+      .filter((m) => m && m.role === 'system' && typeof m.content === 'string')
+      .map((m) => m.content.trim())
+      .filter(Boolean)
+      .join('\n');
+    if (!systemText) return null;
+    const seed = `ps-v1|${String(task || 'analyze')}|${String(model || '')}|${systemText.slice(0, 4096)}`;
+    const digest = await subtle.digest('SHA-256', new TextEncoder().encode(seed));
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+  } catch {
+    return null;
+  }
+}
+
 function appendStrictJsonRetryInstruction(messages) {
   const copy = Array.isArray(messages) ? messages.map((m) => ({ ...m })) : [];
   copy.push({
@@ -610,6 +628,7 @@ export async function invokeClinicalAi({
 
   const routing = resolveTaskRouting(safeTask, cfg, { effort, maxTokens, cqlReasoningEffort: mappedEffort, userPreference });
   const budgetMs = Math.max(50, Number(timeoutMs) || cfg.requestTimeoutMs);
+  const promptCacheKey = await deriveZeroPhiPromptCacheKey(safeTask, routing.model, messages);
 
   const callAttempt = async ({ msgs, maxTok }) => {
     try {
@@ -622,6 +641,7 @@ export async function invokeClinicalAi({
         maxTokens: maxTok,
         jsonMode,
         tools,
+        ...(promptCacheKey ? { promptCacheKey } : {}),
         timeoutMs: budgetMs,
         fetchImpl,
       });

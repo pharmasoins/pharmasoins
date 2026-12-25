@@ -541,6 +541,10 @@ export function createProxyServer(env = process.env, {
       finish(405, { ok: false, code: 'method-not-allowed' });
       return;
     }
+    if (!origin && !isDev) {
+      finish(403, { ok: false, code: 'origin-required' });
+      return;
+    }
 
     const rl = limiter.consume(clientIp);
     if (!rl.allowed) {

@@ -68,26 +68,37 @@ export function clearContact() {
 
 const LOCAL_HANDOFFS_KEY = 'pharmasoins.handoffs.v1';
 const MAX_LOCAL_HANDOFFS = 20;
+export const LOCAL_HANDOFF_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function readLocalHandoffs() {
+export function readLocalHandoffs(now = Date.now()) {
   try {
     const raw = store()?.getItem(LOCAL_HANDOFFS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed
+    const valid = parsed
       .filter((entry) => entry && typeof entry === 'object' && typeof entry.id === 'string' && typeof entry.payload === 'string')
+      .filter((entry) => {
+        const ts = Number(entry.updatedAt ?? entry.createdAt ?? 0);
+        return Number.isFinite(ts) && ts > 0 && (now - ts) <= LOCAL_HANDOFF_TTL_MS;
+      })
       .sort((a, b) => Number(b.updatedAt ?? b.createdAt ?? 0) - Number(a.updatedAt ?? a.createdAt ?? 0));
+    if (valid.length !== parsed.length) {
+      if (valid.length) store()?.setItem(LOCAL_HANDOFFS_KEY, JSON.stringify(valid));
+      else store()?.removeItem(LOCAL_HANDOFFS_KEY);
+    }
+    return valid;
   } catch {
     return [];
   }
 }
 
-export function saveLocalHandoff(entry) {
+export function saveLocalHandoff(entry, now = Date.now()) {
   if (!entry || typeof entry !== 'object' || !entry.payload) return null;
-  const now = Date.now();
   const id = String(entry.id || `h_${now.toString(36)}_${Math.random().toString(36).slice(2, 8)}`);
-  const existing = readLocalHandoffs().find((item) => item.id === id);
+  const existing = readLocalHandoffs(now).find((item) => item.id === id);
+  // P1-8: Do not store raw free-text clinical narratives in localStorage; keep only neutral category label.
+  const safeLabel = String(entry.categoryLabel ?? '').trim().slice(0, 64);
   const clean = {
     id,
     kind: entry.kind === 'vault-qr' ? 'vault-qr' : 'pin-qr',
@@ -95,18 +106,19 @@ export function saveLocalHandoff(entry) {
     payload: String(entry.payload),
     pin: String(entry.pin ?? ''),
     pharmacyName: String(entry.pharmacyName ?? ''),
-    reason: String(entry.reason ?? ''),
+    reason: safeLabel,
     createdAt: Number(existing?.createdAt ?? entry.createdAt ?? now),
     updatedAt: now,
+    expiresAt: now + LOCAL_HANDOFF_TTL_MS,
   };
-  const next = [clean, ...readLocalHandoffs().filter((item) => item.id !== id)].slice(0, MAX_LOCAL_HANDOFFS);
+  const next = [clean, ...readLocalHandoffs(now).filter((item) => item.id !== id)].slice(0, MAX_LOCAL_HANDOFFS);
   try { store()?.setItem(LOCAL_HANDOFFS_KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
   return clean;
 }
 
-export function getLocalHandoff(id) {
+export function getLocalHandoff(id, now = Date.now()) {
   if (!id) return null;
-  return readLocalHandoffs().find((entry) => entry.id === id) ?? null;
+  return readLocalHandoffs(now).find((entry) => entry.id === id) ?? null;
 }
 
 export function deleteLocalHandoff(id) {
@@ -116,4 +128,8 @@ export function deleteLocalHandoff(id) {
     if (next.length) store()?.setItem(LOCAL_HANDOFFS_KEY, JSON.stringify(next));
     else store()?.removeItem(LOCAL_HANDOFFS_KEY);
   } catch { /* storage blocked */ }
+}
+
+export function clearAllLocalHandoffs() {
+  try { store()?.removeItem(LOCAL_HANDOFFS_KEY); } catch { /* storage blocked */ }
 }

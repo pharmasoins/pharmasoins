@@ -801,6 +801,29 @@ test('public-inbox enforces zero-knowledge PoP auth, origin/rate guards, validat
     }), envWithDb, { store: fsStore });
     assert.equal(mismatchKeyRes.status, 400);
 
+    // 3b. Unregistered / invented mailbox is rejected with 404 mailbox-unregistered (P0-3).
+    const unregRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/submit`, {
+      method: 'POST',
+      headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.11' },
+      body: JSON.stringify({ vaultId, pk, envelope }),
+    }), envWithDb, { store: fsStore });
+    assert.equal(unregRes.status, 404);
+    assert.equal((await unregRes.json()).code, 'mailbox-unregistered');
+
+    // Pharmacy authenticates mailbox via ECDH PoP before accepting public submissions.
+    const regChal = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/challenge`, {
+      method: 'POST',
+      headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.12' },
+      body: JSON.stringify({ vaultId, pk }),
+    }), envWithDb, { store: fsStore })).json();
+    const regProof = await vaultCrypto.computePublicInboxProof(privJwk, vaultId, pk, regChal.challengeId, regChal.serverEpk);
+    const regSessRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/session`, {
+      method: 'POST',
+      headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.12' },
+      body: JSON.stringify({ vaultId, pk, challengeId: regChal.challengeId, proof: regProof }),
+    }), envWithDb, { store: fsStore });
+    assert.equal(regSessRes.status, 200);
+
     // 4. Happy-path patient submit (persisted to FS store as ciphertext).
     const submitRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/submit`, {
       method: 'POST',
@@ -997,6 +1020,20 @@ test('public-inbox status channel stores an opaque patient status and authorizes
     approach: 'web',
   });
 
+  // Register pharmacy mailbox via ECDH PoP before submitting.
+  const regChal = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/challenge`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.19' },
+    body: JSON.stringify({ vaultId, pk }),
+  }), env, { store })).json();
+  const regProof = await vaultCrypto.computePublicInboxProof(privJwk, vaultId, pk, regChal.challengeId, regChal.serverEpk);
+  const regSess = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/session`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.19' },
+    body: JSON.stringify({ vaultId, pk, challengeId: regChal.challengeId, proof: regProof }),
+  }), env, { store });
+  assert.equal(regSess.status, 200);
+
   const submitRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/submit`, {
     method: 'POST',
     headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.20' },
@@ -1113,9 +1150,21 @@ test('public-inbox accepts a photo-sized envelope above the old 64 KB body cap',
   };
   const env = { PUBLIC_ORIGIN: publicOrigin, REMOTE_VAULT_DB: mockRateDb };
   const keyPair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const privJwk = await crypto.subtle.exportKey('jwk', keyPair.privateKey);
   const pubJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
   const pk = vaultCrypto.encodePublicKeyCompact(pubJwk);
   const vaultId = 'c'.repeat(32);
+  const regChal = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/challenge`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.29' },
+    body: JSON.stringify({ vaultId, pk }),
+  }), env, { store })).json();
+  const regProof = await vaultCrypto.computePublicInboxProof(privJwk, vaultId, pk, regChal.challengeId, regChal.serverEpk);
+  assert.equal((await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/session`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.29' },
+    body: JSON.stringify({ vaultId, pk, challengeId: regChal.challengeId, proof: regProof }),
+  }), env, { store })).status, 200);
   const photoDataUrl = `data:image/jpeg;base64,${'A'.repeat(180_000)}`;
   const envelope = await vaultCrypto.sealInboxSubmission(pubJwk, vaultId, {
     submissionId: '3'.repeat(32),
@@ -1689,6 +1738,18 @@ test('public-inbox status relay streams encrypted 6-step progression and interve
   const statusKey = vaultCrypto.createPublicStatusKey();
   const statusAuth = await vaultCrypto.publicStatusAuth(statusKey);
 
+  const chal = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/challenge`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json' },
+    body: JSON.stringify({ vaultId, pk }),
+  }), env, { store })).json();
+  const proof = await vaultCrypto.computePublicInboxProof(privJwk, vaultId, pk, chal.challengeId, chal.serverEpk);
+  const { token } = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/session`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json' },
+    body: JSON.stringify({ vaultId, pk, challengeId: chal.challengeId, proof }),
+  }), env, { store })).json();
+
   const envelope = await vaultCrypto.sealInboxSubmission(pubJwk, vaultId, {
     submissionId,
     statusKey,
@@ -1703,18 +1764,6 @@ test('public-inbox status relay streams encrypted 6-step progression and interve
   }), env, { store });
   assert.equal(submitRes.status, 201);
   const { mailboxId } = await submitRes.json();
-
-  const chal = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/challenge`, {
-    method: 'POST',
-    headers: { origin: publicOrigin, 'content-type': 'application/json' },
-    body: JSON.stringify({ vaultId, pk }),
-  }), env, { store })).json();
-  const proof = await vaultCrypto.computePublicInboxProof(privJwk, vaultId, pk, chal.challengeId, chal.serverEpk);
-  const { token } = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/session`, {
-    method: 'POST',
-    headers: { origin: publicOrigin, 'content-type': 'application/json' },
-    body: JSON.stringify({ vaultId, pk, challengeId: chal.challengeId, proof }),
-  }), env, { store })).json();
 
   const statusGetUrl = `${publicOrigin}/api/remote-vault/public-inbox/status/${mailboxId}/${submissionId}?auth=${statusAuth}`;
   const stages = [
@@ -2016,17 +2065,6 @@ test('D1 remote vault optimizes /manifest aggregate SQL, /events LIKE prefix, 12
 
   const memStore = createMemoryRemoteVaultStore();
   const envWithD1Rl = { PUBLIC_ORIGIN: publicOrigin, REMOTE_VAULT_DB: mockD1 };
-  const submitRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/submit`, {
-    method: 'POST',
-    headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.44' },
-    body: JSON.stringify({
-      vaultId,
-      pk,
-      statusAuth: sAuth,
-      envelope: await vaultCrypto.sealInboxSubmission(pubJwk, vaultId, { submissionId: sid, statusKey: sKey, statusAuth: sAuth, form: SAMPLE_FORM }),
-    }),
-  }), envWithD1Rl, { store: memStore });
-  assert.equal(submitRes.status, 201);
 
   const chal = await (await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/challenge`, {
     method: 'POST',
@@ -2048,6 +2086,18 @@ test('D1 remote vault optimizes /manifest aggregate SQL, /events LIKE prefix, 12
   const ttlHours = (sessJson.expiresAt - Date.now()) / 3_600_000;
   assert.ok(ttlHours > 11.9 && ttlHours < 12.1, `expected ~12h public-inbox session TTL, got ${ttlHours}h`);
 
+  const submitRes = await handleRemoteVaultRequest(new Request(`${publicOrigin}/api/remote-vault/public-inbox/submit`, {
+    method: 'POST',
+    headers: { origin: publicOrigin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.44' },
+    body: JSON.stringify({
+      vaultId,
+      pk,
+      statusAuth: sAuth,
+      envelope: await vaultCrypto.sealInboxSubmission(pubJwk, vaultId, { submissionId: sid, statusKey: sKey, statusAuth: sAuth, form: SAMPLE_FORM }),
+    }),
+  }), envWithD1Rl, { store: memStore });
+  assert.equal(submitRes.status, 201);
+
   const sealedStatus = await vaultCrypto.sealPublicStatus(sKey, sid, {
     state: 'callback',
     workflowSteps: { patient_form: true, tech_confirmed: true },
@@ -2068,6 +2118,13 @@ test('D1 remote vault optimizes /manifest aggregate SQL, /events LIKE prefix, 12
   assert.equal(rateWrites.length, 0, 'GET /public-inbox/status must perform 0 D1 api_rate_limits writes');
   const etag = getRes.headers.get('etag');
   assert.match(etag || '', /^"ps-\d+"$/);
+
+  // P0-4 regression: never-polled public_inbox blobs are purged server-side by pruneExpired() at 24h+15m.
+  const beforePrune = await memStore.listBlobs({ vaultId: mailboxId, kind: 'public_inbox' });
+  assert.equal(beforePrune.length, 1);
+  await memStore.pruneExpired({ now: Date.now() + 24 * 60 * 60_000 + 15 * 60_000 });
+  const afterPrune = await memStore.listBlobs({ vaultId: mailboxId, kind: 'public_inbox' });
+  assert.equal(afterPrune.length, 0, 'pruneExpired must delete unpolled public_inbox blobs after 24h');
 
   const notModRes = await handleRemoteVaultRequest(new Request(statusUrl, {
     method: 'GET',

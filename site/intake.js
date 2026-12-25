@@ -34,7 +34,7 @@ const VERIFY_PREFIX = 'aipharmagent.intake.verify.';
 // wording arrives inside the encrypted definition.
 const STATIC = {
   fr: {
-    keyMismatch: 'La clé publiée ne correspond pas à son empreinte réelle. N’envoyez rien et appelez la pharmacie à son numéro habituel.', keyCodeLabel: 'Empreinte affichée par cette page', keyCompareSummary: 'Afficher l’empreinte pour la comparer', keyVerifyNote: 'Votre demande sera encryptée avec la clé que cette plateforme publie pour la pharmacie. La plateforme centrale pourrait techniquement la remplacer : ne poursuivez pas si vous préférez appeler la pharmacie.', keyLoading: 'Chargement de la clé…', keyRequired: 'La clé de la pharmacie n’est pas chargée. Réessayez.', keyChangedVerified: 'La clé de cette pharmacie a changé depuis votre dernier passage. Si vous n’êtes pas à l’origine de ce changement, appelez la pharmacie avant d’envoyer des renseignements.',    formExpiry: 'Formulaire valide jusqu’à', languageLocked: 'La langue ne peut pas être changée pendant que ce formulaire est ouvert.',
+    keyMismatch: 'La clé publiée ne correspond pas à son empreinte réelle. N’envoyez rien et appelez la pharmacie à son numéro habituel.', keyCodeLabel: 'Empreinte affichée par cette page', keyCompareSummary: 'Afficher l’empreinte pour la comparer', keyVerifyNote: 'Votre demande est chiffrée avec la clé que cette plateforme publie pour la pharmacie. La plateforme centrale pourrait techniquement la remplacer : si vous préférez appeler la pharmacie, ne poursuivez pas.', keyLoading: 'Chargement de la clé…', keyRequired: 'La clé de la pharmacie n’est pas chargée. Réessayez.', keyChangedVerified: 'La clé de cette pharmacie a changé depuis votre dernière visite. Si vous n’êtes pas à l’origine de ce changement, appelez la pharmacie avant d’envoyer des renseignements.',    formExpiry: 'Formulaire valide jusqu’à', languageLocked: 'La langue ne peut pas être changée pendant que ce formulaire est ouvert.',
     language: 'Langue', title: 'Formulaire',
     intro: 'Aucun compte n’est requis. Pour un service de pharmacie, appelez votre pharmacie à son numéro habituel.',    nonUrgentNotice: 'Urgence : 911. Situation non urgente : Info-Santé 811, option 1.',
     phoneLabel: 'Nom, ville ou numéro de téléphone (facultatif)', lookup: 'Chercher une pharmacie', lookingUp: 'Chargement…',
@@ -274,7 +274,7 @@ const EXTRA = {
     priorContinue: 'Continuer', stageBack: '← Retour', stageNext: 'Continuer →',
     reviewTitle: 'Relire mes réponses', reviewEmpty: 'Aucune réponse pour le moment.',
     callPharmacy: 'Appeler la pharmacie', notifyOpen: 'M’avertir (page ouverte)',
-    priorDraftNotice: 'Vos réponses sont encryptées et enregistrées temporairement à la pharmacie choisie pendant que vous remplissez le formulaire; rien n’est envoyé avant « Envoyer à la pharmacie ».',
+    priorDraftNotice: 'Vos réponses sont chiffrées et enregistrées temporairement à la pharmacie choisie pendant que vous remplissez le formulaire; rien n’est envoyé avant « Envoyer à la pharmacie ».',
     showMore: 'Afficher plus',
     notAccepting: 'Cette pharmacie ne prend pas de nouvelles demandes en ce moment. Appelez-la directement.',
   },
@@ -490,7 +490,7 @@ const UX = {
     homeLabel: 'Accueil Pharmasoins',
     pendingHoldNote: 'Ne fermez pas cette page avant d’avoir vérifié. Aucun nouveau formulaire ne sera créé automatiquement.',
     pharmacistLink: 'Vous êtes pharmacien ? Inscrire votre pharmacie',
-    ramqAmbiguous: 'Deux dates sont possibles avec ce numéro. Laquelle est la bonne?',
+    ramqAmbiguous: 'Deux dates sont possibles avec ce numéro. Laquelle est la bonne ?',
     ramqDerived: 'Date et sexe dérivés de la RAMQ. Vérifiez.', noRamqLabel: 'Je n’ai pas de carte RAMQ', phoneRequired: 'Indiquez votre numéro de téléphone.', ramqInvalid: 'Vérifiez votre numéro RAMQ.', dobRequired: 'Indiquez votre date de naissance.', addressRequired: 'Indiquez votre adresse.', postalRequired: 'Indiquez un code postal valide (A1A 1A1).', verify: 'Vérifiez.', editRamq: 'Modifier',
   },
   en: {
@@ -660,7 +660,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'Nouveau dossier patient',
     standaloneStage0Title: 'Raison de la consultation', categoryLabel: 'Catégorie clinique',
     aiLoading: 'Préparation des questions ciblées…', aiProtocol: 'Volet clinique : {topic}',
-    redFlagBanner: 'Attention : vous avez signalé un symptôme à surveiller rapidement. En cas de détresse urgente ou de difficulté à respirer, appelez le 911 ou Info-Santé 811.',
+    redFlagBanner: 'Attention : vous avez signalé un symptôme urgent ou préoccupant. En cas de symptômes graves ou soudains, appelez le 911 maintenant. Pour une question non urgente : Info-Santé 811. Ce formulaire n’est pas surveillé en direct et n’a pas encore été transmis.',
     scaleGroupLabel: 'Intensité de 0 à 10', scaleSelected: 'Intensité sélectionnée : {n} / 10',
   },
   en: {
@@ -673,7 +673,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'New patient file',
     standaloneStage0Title: 'Reason for consultation', categoryLabel: 'Clinical category',
     aiLoading: 'Tailoring clinical questions…', aiProtocol: 'Clinical focus: {topic}',
-    redFlagBanner: 'Attention: you reported a warning sign. A pharmacist will prioritize review. For urgent chest pain or breathing difficulty, call 911 or 811.',
+    redFlagBanner: 'Attention: you reported a warning sign. For severe or sudden symptoms, call 911 right away. For non-urgent questions: Info-Santé 811. This form is not monitored live and has not been sent yet.',
     scaleGroupLabel: 'Intensity 0 to 10', scaleSelected: 'Selected intensity: {n} / 10',
   },
   vi: {
@@ -686,7 +686,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'Hồ sơ bệnh nhân mới',
     standaloneStage0Title: 'Lý do tư vấn', categoryLabel: 'Loại tư vấn',
     aiLoading: 'Đang chuẩn bị câu hỏi cần thiết…', aiProtocol: 'Trọng tâm lâm sàng: {topic}',
-    redFlagBanner: 'Lưu ý: bạn đã báo cáo dấu hiệu cần theo dõi. Dược sĩ sẽ ưu tiên xem xét. Nếu đau ngực dữ dội hoặc khó thở, hãy gọi 911 hoặc 811.',
+    redFlagBanner: 'Lưu ý: bạn đã báo cáo một dấu hiệu cảnh báo. Nếu triệu chứng nặng hoặc đột ngột, hãy gọi 911 ngay lập tức. Với câu hỏi không khẩn cấp: Info-Santé 811. Biểu mẫu này không được theo dõi trực tiếp và chưa được gửi đi.',
     scaleGroupLabel: 'Mức độ từ 0 đến 10', scaleSelected: 'Mức độ đã chọn: {n} / 10',
   },
   es: {
@@ -699,7 +699,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'Expediente de paciente nuevo',
     standaloneStage0Title: 'Motivo de la consulta', categoryLabel: 'Categoría clínica',
     aiLoading: 'Preparando preguntas específicas…', aiProtocol: 'Área clínica: {topic}',
-    redFlagBanner: 'Atención: ha indicado una señal de alarma. Un farmacéutico revisará su caso con prioridad. Si tiene dolor torácico intenso o dificultad para respirar, llame al 911 o al 811.',
+    redFlagBanner: 'Atención: ha indicado una señal de alarma. En caso de síntomas graves o repentinos, llame al 911 de inmediato. Para preguntas no urgentes: Info-Santé 811. Este formulario no se supervisa en tiempo real y aún no se ha enviado.',
     scaleGroupLabel: 'Intensidad de 0 a 10', scaleSelected: 'Intensidad seleccionada: {n} / 10',
   },
   el: {
@@ -712,7 +712,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'Νέος φάκελος ασθενούς',
     standaloneStage0Title: 'Λόγος συμβουλευτικής', categoryLabel: 'Κλινική κατηγορία',
     aiLoading: 'Προετοιμασία στοχευμένων ερωτήσεων…', aiProtocol: 'Κλινικό πεδίο: {topic}',
-    redFlagBanner: 'Προσοχή: δηλώσατε ένα προειδοποιητικό σημείο. Φαρμακοποιός θα το αξιολογήσει κατά προτεραιότητα. Για έντονο θωρακικό πόνο ή δυσκολία στην αναπνοή, καλέστε 911 ή 811.',
+    redFlagBanner: 'Προσοχή: δηλώσατε ένα προειδοποιητικό σύμπτωμα. Για σοβαρά ή αιφνίδια συμπτώματα, καλέστε αμέσως το 911. Για μη επείγουσες ερωτήσεις: Info-Santé 811. Αυτή η φόρμα δεν παρακολουθείται ζωντανά και δεν έχει σταλεί ακόμη.',
     scaleGroupLabel: 'Ένταση από 0 έως 10', scaleSelected: 'Επιλεγμένη ένταση: {n} / 10',
   },
   it: {
@@ -725,7 +725,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'Nuova scheda paziente',
     standaloneStage0Title: 'Motivo della consultazione', categoryLabel: 'Categoria clinica',
     aiLoading: 'Preparazione delle domande mirate…', aiProtocol: 'Ambito clinico: {topic}',
-    redFlagBanner: 'Attenzione: ha segnalato un segno d’allarme. Un farmacista valuterà con priorità. In caso di forte dolore toracico o difficoltà respiratoria, chiami il 911 o l’811.',
+    redFlagBanner: 'Attenzione: ha segnalato un sintomo di allarme. In caso di sintomi gravi o improvvisi, chiami subito il 911. Per domande non urgenti: Info-Santé 811. Questo modulo non è monitorato in tempo reale e non è ancora stato inviato.',
     scaleGroupLabel: 'Intensità da 0 a 10', scaleSelected: 'Intensità selezionata: {n} / 10',
   },
   'zh-Hans': {
@@ -738,7 +738,7 @@ const INTAKE_UX = {
     newFileDefaultReason: '新患者档案',
     standaloneStage0Title: '咨询原因', categoryLabel: '临床类别',
     aiLoading: '正在准备针对性问题…', aiProtocol: '临床重点：{topic}',
-    redFlagBanner: '注意：您报告了需要警惕的症状。药剂师将优先审核。如有剧烈胸痛或呼吸困难，请拨打 911 或 811。',
+    redFlagBanner: '注意：您报告了警示症状。如出现严重或突发症状，请立即拨打 911。非紧急咨询请拨打 Info-Santé 811。本表单无实时人工监控，且尚未发送。',
     scaleGroupLabel: '强度 0 到 10', scaleSelected: '已选强度：{n} / 10',
   },
   'zh-Hant': {
@@ -751,7 +751,7 @@ const INTAKE_UX = {
     newFileDefaultReason: '新患者檔案',
     standaloneStage0Title: '諮詢原因', categoryLabel: '臨床類別',
     aiLoading: '正在準備針對性問題…', aiProtocol: '臨床重點：{topic}',
-    redFlagBanner: '注意：您報告了需要警惕的症狀。藥師將優先審核。如有劇烈胸痛或呼吸困難，請撥打 911 或 811。',
+    redFlagBanner: '注意：您報告了警示症狀。如出現嚴重或突發症狀，請立即撥打 911。非緊急諮詢請撥打 Info-Santé 811。本表單無即時人工監控，且尚未傳送。',
     scaleGroupLabel: '強度 0 到 10', scaleSelected: '已選強度：{n} / 10',
   },
 };
@@ -782,14 +782,14 @@ const COUNT_UX = {
 for (const [locale, copy] of Object.entries(COUNT_UX)) Object.assign(STATIC[locale], copy);
 
 const REVIEW_MISC_UX = {
-  fr: { photoAttached: 'Photo jointe', photoIncluded: 'Jointe (transmise encryptée au pharmacien)' },
-  en: { photoAttached: 'Attached photo', photoIncluded: 'Included (encrypted for pharmacist only)' },
-  vi: { photoAttached: 'Ảnh đính kèm', photoIncluded: 'Đã gửi (mã hóa cho dược sĩ)' },
-  es: { photoAttached: 'Foto adjunta', photoIncluded: 'Incluida (cifrada para el farmacéutico)' },
-  el: { photoAttached: 'Συνημμένη φωτογραφία', photoIncluded: 'Περιλαμβάνεται (κρυπτογραφημένη για τον φαρμακοποιό)' },
-  it: { photoAttached: 'Foto allegata', photoIncluded: 'Inclusa (cifrata per il farmacista)' },
-  'zh-Hans': { photoAttached: '附上照片', photoIncluded: '已附上（仅药剂师可解密）' },
-  'zh-Hant': { photoAttached: '附上照片', photoIncluded: '已附上（僅藥師可解密）' },
+  fr: { photoAttached: 'Photo jointe', photoIncluded: 'Jointe (transmise chiffrée au pharmacien)', stepOfFormat: 'Étape {n} sur {total} — {label}' },
+  en: { photoAttached: 'Attached photo', photoIncluded: 'Included (encrypted for pharmacist only)', stepOfFormat: 'Step {n} of {total} — {label}' },
+  vi: { photoAttached: 'Ảnh đính kèm', photoIncluded: 'Đã gửi (mã hóa cho dược sĩ)', stepOfFormat: 'Bước {n}/{total} — {label}' },
+  es: { photoAttached: 'Foto adjunta', photoIncluded: 'Incluida (cifrada para el farmacéutico)', stepOfFormat: 'Paso {n} de {total} — {label}' },
+  el: { photoAttached: 'Συνημμένη φωτογραφία', photoIncluded: 'Περιλαμβάνεται (κρυπτογραφημένη για τον φαρμακοποιό)', stepOfFormat: 'Βήμα {n} από {total} — {label}' },
+  it: { photoAttached: 'Foto allegata', photoIncluded: 'Inclusa (cifrata per il farmacista)', stepOfFormat: 'Passaggio {n} di {total} — {label}' },
+  'zh-Hans': { photoAttached: '附上照片', photoIncluded: '已附上（仅药剂师可解密）', stepOfFormat: '第 {n}/{total} 步 — {label}' },
+  'zh-Hant': { photoAttached: '附上照片', photoIncluded: '已附上（僅藥師可解密）', stepOfFormat: '第 {n}/{total} 步 — {label}' },
 };
 for (const [locale, copy] of Object.entries(REVIEW_MISC_UX)) Object.assign(STATIC[locale], copy);
 
@@ -1259,6 +1259,23 @@ function setLocale(locale, { persist = true } = {}) {
     node.textContent = t(node.dataset.i18n);
   }
   // Keep the translated warning in reading order and make only the two public numbers callable.
+  const safetyEl = $('intake-safety-text');
+  if (safetyEl) {
+    const rawNotice = STATIC[state.locale]?.nonUrgentNotice ?? handoffCopy(state.locale).emergency;
+    safetyEl.replaceChildren();
+    for (const part of String(rawNotice).split(/(911|811)/)) {
+      if (part === '911' || part === '811') {
+        const strong = document.createElement('strong');
+        const link = document.createElement('a');
+        link.href = `tel:${part}`;
+        link.textContent = part;
+        strong.append(link);
+        safetyEl.append(strong);
+      } else if (part) {
+        safetyEl.append(document.createTextNode(part));
+      }
+    }
+  }
   document.title = handoffCopy(state.locale).title + ' — Pharmasoins';
   // The search placeholder and the home-link label follow the patient language too: they are visible
   // before any pharmacy is chosen and must never stay in the previous language.
@@ -2017,6 +2034,7 @@ function syncBiometricUi(control, parsed) {
   if (!control) return;
   const fieldId = control.name;
   const live = $(`${control.id}-bio-live`);
+  const entry = state.controls[control.id];
   const wrap = control.closest?.('.field');
   const activeUnit = parsed.empty
     ? (control.dataset.unitOverride || '')
@@ -2027,17 +2045,23 @@ function syncBiometricUi(control, parsed) {
   if (parsed.empty) {
     control.dataset.bioInvalid = '0';
     if (live) { live.textContent = ''; live.removeAttribute('data-invalid'); }
+    if (entry?.error) { entry.error.textContent = ''; entry.error.hidden = true; }
+    markControlInvalid(control, false);
     return;
   }
   if (!parsed.ok) {
     control.dataset.bioInvalid = '1';
-    if (live) {
-      live.textContent = `${staticText('invalidFormat')} (${biometricPlaceholder(fieldId)})`;
-      live.dataset.invalid = 'true';
+    if (live) { live.textContent = ''; live.removeAttribute('data-invalid'); }
+    if (entry?.error) {
+      entry.error.textContent = `${staticText('invalidFormat')} (${biometricPlaceholder(fieldId)})`;
+      entry.error.hidden = false;
     }
+    markControlInvalid(control, true);
     return;
   }
   control.dataset.bioInvalid = '0';
+  if (entry?.error) { entry.error.textContent = ''; entry.error.hidden = true; }
+  markControlInvalid(control, false);
   if (live) {
     live.removeAttribute('data-invalid');
     const loc = bioLocale();
@@ -2279,7 +2303,7 @@ const CATEGORY_COPY = {
     'zh-Hant': { title: '緊急口服避孕', desc: '快速評估與配藥' },
   },
   'nouveau-dossier': {
-    fr: { title: 'Nouveau dossier', desc: 'Ouverture de dossier et transfert pharmacie' },
+    fr: { title: 'Nouveau dossier', desc: 'Ouverture de dossier et transfert à la pharmacie' },
     en: { title: 'New patient file', desc: 'Open a pharmacy file and medication profile' },
     vi: { title: 'Hồ sơ mới', desc: 'Mở hồ sơ nhà thuốc và lập hồ sơ thuốc' },
     es: { title: 'Expediente nuevo', desc: 'Abrir expediente farmacéutico y perfil de medicamentos' },
@@ -2291,11 +2315,48 @@ const CATEGORY_COPY = {
 };
 
 const INTAKE_CATEGORIES = [
-  { id: 'consultation', intent: 'symptoms', icon: '🩺', slug: 'consultation', ...CATEGORY_COPY.consultation },
-  { id: 'nouveau-dossier', intent: 'other', icon: '🗂️', slug: 'nouveau-dossier', ...CATEGORY_COPY['nouveau-dossier'] },
-  { id: 'voyage', intent: 'prevention', icon: '✈️', slug: 'voyage', ...CATEGORY_COPY.voyage },
-  { id: 'cou', intent: 'other', icon: '💊', slug: 'cou', ...CATEGORY_COPY.cou },
+  { id: 'consultation', intent: 'symptoms', slug: 'consultation', ...CATEGORY_COPY.consultation },
+  { id: 'nouveau-dossier', intent: 'other', slug: 'nouveau-dossier', ...CATEGORY_COPY['nouveau-dossier'] },
+  { id: 'voyage', intent: 'prevention', slug: 'voyage', ...CATEGORY_COPY.voyage },
+  { id: 'cou', intent: 'other', slug: 'cou', ...CATEGORY_COPY.cou },
 ];
+
+function createCategoryIconSvg(categoryId) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '22');
+  svg.setAttribute('height', '22');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.9');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const add = (tag, attrs) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    svg.append(node);
+  };
+  if (categoryId === 'consultation') {
+    add('path', { d: 'M4.5 4.5v5a4.5 4.5 0 0 0 9 0v-5' });
+    add('path', { d: 'M9 14v2.5a4.5 4.5 0 0 0 9 0V13' });
+    add('circle', { cx: '18', cy: '10.5', r: '2.2' });
+    add('path', { d: 'M3 4.5h3M12 4.5h3' });
+  } else if (categoryId === 'nouveau-dossier') {
+    add('path', { d: 'M3.5 6.5a2 2 0 0 1 2-2h4.2l2 2h6.8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z' });
+    add('path', { d: 'M12 10.5v5M9.5 13h5' });
+  } else if (categoryId === 'voyage') {
+    add('circle', { cx: '12', cy: '12', r: '9' });
+    add('path', { d: 'M3.2 12h17.6' });
+    add('path', { d: 'M12 3a13.5 13.5 0 0 1 3.6 9 13.5 13.5 0 0 1-3.6 9 13.5 13.5 0 0 1-3.6-9A13.5 13.5 0 0 1 12 3z' });
+  } else {
+    add('rect', { x: '4.5', y: '8.5', width: '15', height: '7', rx: '3.5', transform: 'rotate(-35 12 12)' });
+    add('path', { d: 'M9.5 9.5l5 5' });
+  }
+  return svg;
+}
 
 function categoryCopy(cat, locale = state.locale) {
   return cat?.[locale] ?? CATEGORY_COPY[cat?.id]?.[locale] ?? CATEGORY_COPY[cat?.id]?.fr ?? { title: cat?.id ?? '', desc: '' };
@@ -2377,14 +2438,17 @@ function renderCategoryCards() {
     const icon = document.createElement('span');
     icon.className = 'category-card-icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = cat.icon;
+    icon.append(createCategoryIconSvg(cat.id));
+    const textCol = document.createElement('span');
+    textCol.className = 'category-card-body';
     const title = document.createElement('strong');
     title.className = 'category-card-title';
     title.textContent = copy.title;
     const desc = document.createElement('span');
     desc.className = 'category-card-desc';
     desc.textContent = copy.desc;
-    btn.append(icon, title, desc);
+    textCol.append(title, desc);
+    btn.append(icon, textCol);
     btn.addEventListener('click', () => {
       state.answers.category = cat.id;
       state.aiQuestionsKey = '';
@@ -2525,6 +2589,47 @@ function isAffirmativeAnswer(value) {
   return yesLabels.has(folded);
 }
 
+const EMERGENCY_REASON_PATTERNS = {
+  crisis: /(?:suicid|envie de mourir|en finir|me tuer|kill myself|end my life|self[- ]harm|tuer moi|automutil)/i,
+  emergency: /(?:douleur.{0,20}(?:poitrine|thorac)|serre.{0,20}poitrine|chest pain|can(?:'|’)?t breathe|unable to breathe|gorge.{0,15}(?:enfl|ferm|bloqu)|throat closing|swollen lips|anaphylax|saignement abondant.{0,25}enceint|heavy bleeding.{0,25}pregnan|paralys|avc|stroke)/i,
+};
+
+function detectFreeTextEmergencyKind(text) {
+  const folded = foldText(text);
+  if (!folded) return null;
+  if (EMERGENCY_REASON_PATTERNS.crisis.test(folded)) return 'crisis';
+  if (EMERGENCY_REASON_PATTERNS.emergency.test(folded)) return 'emergency';
+  return null;
+}
+
+function buildEmergencyAlertNodes(message, { crisis = false } = {}) {
+  const frag = document.createDocumentFragment();
+  const p = document.createElement('p');
+  p.textContent = message;
+  const actions = document.createElement('div');
+  actions.className = 'emergency-alert-actions';
+  const call911 = document.createElement('a');
+  call911.href = 'tel:911';
+  call911.className = 'emergency-call-pill is-urgent';
+  call911.textContent = state.locale === 'en' ? 'Call 911' : 'Appeler le 911';
+  const call811 = document.createElement('a');
+  call811.href = 'tel:811';
+  call811.className = 'emergency-call-pill';
+  call811.textContent = 'Info-Santé 811';
+  actions.append(call911, call811);
+  if (crisis) {
+    const call988 = document.createElement('a');
+    call988.href = 'tel:988';
+    call988.className = 'emergency-call-pill is-urgent';
+    call988.textContent = state.locale === 'en'
+      ? '9-8-8 Suicide Crisis Helpline'
+      : '9-8-8 / 1 866 APPELLE';
+    actions.append(call988);
+  }
+  frag.append(p, actions);
+  return frag;
+}
+
 function updateRedFlagAlert() {
   const alertBox = $('intake-redflag-alert');
   if (!alertBox) return;
@@ -2534,13 +2639,25 @@ function updateRedFlagAlert() {
     const normalized = String(val ?? '').trim().toLowerCase();
     return normalized === String(q.redFlagIf).trim().toLowerCase() || isAffirmativeAnswer(normalized);
   });
-  if (!triggered) {
+  const freeTextKind = detectFreeTextEmergencyKind(state.answers?.reason);
+  if (!triggered && !freeTextKind) {
     alertBox.hidden = true;
-    alertBox.textContent = '';
+    alertBox.replaceChildren();
     return;
   }
-  alertBox.textContent = staticText('redFlagBanner');
+  const msg = freeTextKind === 'crisis'
+    ? (state.locale === 'en'
+      ? 'If you are in distress or having thoughts of suicide, help is available right now: call or text 9-8-8, or call 911 in an immediate emergency. This form is not monitored live.'
+      : 'Si vous êtes en détresse ou avez des pensées suicidaires, de l’aide est disponible maintenant : appelez ou textez le 9-8-8 (ou 1 866 APPELLE), ou appelez le 911 en cas d’urgence immédiate. Ce formulaire n’est pas surveillé en direct.')
+    : staticText('redFlagBanner');
+  alertBox.replaceChildren(buildEmergencyAlertNodes(msg, { crisis: freeTextKind === 'crisis' }));
   alertBox.hidden = false;
+  try {
+    const rect = alertBox.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > (globalThis.innerHeight || 900)) {
+      alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  } catch { /* ignore */ }
 }
 
 const QA_GROUP_LABELS = {
@@ -2624,7 +2741,7 @@ const OFFLINE_QUESTIONS = {
       },
       {
         id: 'cou_followup_contraception', group: 'tried', type: 'single',
-        label: { fr: 'Souhaitez-vous aussi discuter d’une contraception régulière ou d’un dépistage ITSS ?', en: 'Would you also like to discuss regular contraception or STI screening?', vi: 'Bạn có muốn trao đổi thêm về tránh thai thường xuyên hoặc xét nghiệm STI?', es: '¿También desea hablar de anticoncepción regular o de pruebas de ITS?', el: 'Θέλετε επίσης να συζητήσετε τακτική αντισύλληψη ή εξέταση ΣΜΝ;', it: 'Desidera parlare anche di contraccezione regolare o screening IST?', 'zh-Hans': '您是否也希望讨论常规避孕或性传播感染筛查？', 'zh-Hant': '您是否也希望討論常規避孕或性傳染病篩查？' },
+        label: { fr: 'Souhaitez-vous aussi discuter d’une contraception régulière ou d’un dépistage des ITSS ?', en: 'Would you also like to discuss regular contraception or STI screening?', vi: 'Bạn có muốn trao đổi thêm về tránh thai thường xuyên hoặc xét nghiệm STI?', es: '¿También desea hablar de anticoncepción regular o de pruebas de ITS?', el: 'Θέλετε επίσης να συζητήσετε τακτική αντισύλληψη ή εξέταση ΣΜΝ;', it: 'Desidera parlare anche di contraccezione regolare o screening IST?', 'zh-Hans': '您是否也希望讨论常规避孕或性传播感染筛查？', 'zh-Hant': '您是否也希望討論常規避孕或性傳染病篩查？' },
         options: [
           { value: 'yes', label: OFFLINE_ANSWER_LABELS.yes },
           { value: 'no', label: OFFLINE_ANSWER_LABELS.no },
@@ -2671,7 +2788,7 @@ const OFFLINE_QUESTIONS = {
       },
       {
         id: 'voy_malaria', group: 'red_flags', type: 'yesno', redFlagIf: 'yes',
-        label: { fr: 'Réaction allergique grave à un vaccin ou médicament immunosuppresseur ?', en: 'Severe allergic reaction to a vaccine, or taking immunosuppressants?', vi: 'Phản ứng dị ứng nặng với vắc-xin hoặc đang dùng thuốc ức chế miễn dịch?', es: '¿Reacción alérgica grave a una vacuna o toma inmunosupresores?', el: 'Σοβαρή αλλεργική αντίδραση σε εμβόλιο ή ανοσοκατασταλτικά;', it: 'Reazione allergica grave a un vaccino o assunzione di immunosoppressori?', 'zh-Hans': '对疫苗有严重过敏反应，或正在使用免疫抑制剂？', 'zh-Hant': '對疫苗有嚴重過敏反應，或正在使用免疫抑制劑？' },
+        label: { fr: 'Avez-vous eu une réaction allergique grave à un vaccin ou à un médicament immunosuppresseur ?', en: 'Severe allergic reaction to a vaccine, or taking immunosuppressants?', vi: 'Phản ứng dị ứng nặng với vắc-xin hoặc đang dùng thuốc ức chế miễn dịch?', es: '¿Reacción alérgica grave a una vacuna o toma inmunosupresores?', el: 'Σοβαρή αλλεργική αντίδραση σε εμβόλιο ή ανοσοκατασταλτικά;', it: 'Reazione allergica grave a un vaccino o assunzione di immunosoppressori?', 'zh-Hans': '对疫苗有严重过敏反应，或正在使用免疫抑制剂？', 'zh-Hant': '對疫苗有嚴重過敏反應，或正在使用免疫抑制劑？' },
       },
       {
         id: 'voy_needs', group: 'tried', type: 'text',
@@ -2739,7 +2856,7 @@ const OFFLINE_QUESTIONS = {
       },
       {
         id: 'nd_recent_hospital', group: 'red_flags', type: 'yesno', redFlagIf: 'yes',
-        label: { fr: 'Avez-vous été hospitalisé ou consulté à l’urgence dans les 30 derniers jours ?', en: 'Have you been hospitalized or visited the ER in the past 30 days?', vi: 'Bạn có nhập viện hoặc đến phòng cấp cứu trong 30 ngày qua không?', es: '¿Ha estado hospitalizado o ha acudido a urgencias en los últimos 30 días?', el: 'Νοσηλευτήκατε ή επισκεφθήκατε τα επείγοντα τις τελευταίες 30 ημέρες;', it: 'È stato ricoverato o è andato al pronto soccorso negli ultimi 30 giorni?', 'zh-Hans': '过去30天内您是否住院或去过急诊？', 'zh-Hant': '過去30天內您是否住院或去過急診？' },
+        label: { fr: 'Avez-vous été hospitalisé ou avez-vous consulté à l’urgence dans les 30 derniers jours ?', en: 'Have you been hospitalized or visited the ER in the past 30 days?', vi: 'Bạn có nhập viện hoặc đến phòng cấp cứu trong 30 ngày qua không?', es: '¿Ha estado hospitalizado o ha acudido a urgencias en los últimos 30 días?', el: 'Νοσηλευτήκατε ή επισκεφθήκατε τα επείγοντα τις τελευταίες 30 ημέρες;', it: 'È stato ricoverato o è andato al pronto soccorso negli ultimi 30 giorni?', 'zh-Hans': '过去30天内您是否住院或去过急诊？', 'zh-Hant': '過去30天內您是否住院或去過急診？' },
       },
       {
         id: 'nd_delivery', group: 'followup', type: 'single',
@@ -2774,7 +2891,7 @@ const OFFLINE_QUESTIONS = {
       },
       {
         id: 'gen_quality', group: 'clinical', type: 'text',
-        label: { fr: 'Qualité : comment décrivez-vous vos symptômes (à quoi ressemblent-ils) ?', en: 'Quality: how would you describe your symptoms or what do they feel like?', vi: 'Tính chất: bạn mô tả các triệu chứng như thế nào?', es: 'Calidad: ¿cómo describiría sus síntomas o a qué se parecen?', el: 'Ποιότητα: πώς περιγράφετε τα συμπτώματά σας και με τι μοιάζουν;', it: 'Qualità: come descriverebbe i sintomi o a cosa assomigliano?', 'zh-Hans': '性质：您如何描述这些症状（感觉像什么）？', 'zh-Hant': '性質：您如何描述這些症狀（感覺像什麼）？' },
+        label: { fr: 'Qualité : comment décririez-vous vos symptômes (à quoi ressemblent-ils) ?', en: 'Quality: how would you describe your symptoms or what do they feel like?', vi: 'Tính chất: bạn mô tả các triệu chứng như thế nào?', es: 'Calidad: ¿cómo describiría sus síntomas o a qué se parecen?', el: 'Ποιότητα: πώς περιγράφετε τα συμπτώματά σας και με τι μοιάζουν;', it: 'Qualità: come descriverebbe i sintomi o a cosa assomigliano?', 'zh-Hans': '性质：您如何描述这些症状（感觉像什么）？', 'zh-Hant': '性質：您如何描述這些症狀（感覺像什麼）？' },
       },
       {
         id: 'gen_intensity', group: 'clinical', type: 'scale',
@@ -3087,29 +3204,17 @@ function renderAiQuestionsSkeleton() {
 }
 
 async function fetchAiQuestionsPayload(payload, { timeoutMs = 30_000 } = {}) {
-  if (!state.offlineQr && !state.localFirst && !state.kiosk) {
-    const relayReply = await handoffFetch('ai-questions', payload, { timeoutMs });
-    if (relayReply?.ok && Array.isArray(relayReply.questions)) return relayReply;
-    if (Array.isArray(relayReply?.fallback)) return { ok: true, questions: relayReply.fallback };
-    if (Array.isArray(relayReply?.fallback?.questions)) {
-      return { ok: true, questions: relayReply.fallback.questions, topicLabel: relayReply.fallback.topicLabel };
-    }
-    if (relayReply?.timedOut) return null;
+  // P0-1 privacy invariant: never transmit patient-typed reason over the network in local-first,
+  // offline-QR, or poster/kiosk modes (before Step 5 consent). Use the built-in local question bank.
+  if (state.offlineQr || state.localFirst || state.kiosk) {
+    return null;
   }
-  try {
-    const resp = await fetchAiWithTimeout('/api/ai/questions', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      cache: 'no-store',
-      body: JSON.stringify(payload),
-    }, { timeoutMs: Math.min(AI_CLIENT_TIMEOUT_MS, Math.max(timeoutMs, 30_000)) });
-    const parsed = await resp.json();
-    if (parsed?.ok && Array.isArray(parsed.questions)) return parsed;
-    if (Array.isArray(parsed?.fallback)) return { ok: true, questions: parsed.fallback };
-    if (Array.isArray(parsed?.fallback?.questions)) {
-      return { ok: true, questions: parsed.fallback.questions, topicLabel: parsed.fallback.topicLabel };
-    }
-  } catch { /* fallback handled below */ }
+  const relayReply = await handoffFetch('ai-questions', payload, { timeoutMs });
+  if (relayReply?.ok && Array.isArray(relayReply.questions)) return relayReply;
+  if (Array.isArray(relayReply?.fallback)) return { ok: true, questions: relayReply.fallback };
+  if (Array.isArray(relayReply?.fallback?.questions)) {
+    return { ok: true, questions: relayReply.fallback.questions, topicLabel: relayReply.fallback.topicLabel };
+  }
   return null;
 }
 
@@ -3161,8 +3266,9 @@ async function loadAdaptiveQuestionsForStage1({ force = false } = {}) {
     renderAdaptiveQuestions();
   };
 
-  // Fixed protocols (new-file & emergency contraception) render immediately in the chosen locale.
-  if (category === 'nouveau-dossier' || topic === 'cou') {
+  // Fixed protocols (new-file & emergency contraception) AND all local-first/offline/poster modes
+  // render immediately from the built-in local question bank with zero network POST before consent (P0-1).
+  if (category === 'nouveau-dossier' || topic === 'cou' || state.offlineQr || state.localFirst || state.kiosk) {
     state.aiQuestionsLoading = false;
     state.aiQuestionsKey = key;
     applyQuestions(fallback.questions, fallback.topicLabel, 'protocol-local');
@@ -4117,9 +4223,12 @@ function parseKioskFromLocation() {
   const offlineOnly = hash.get('offline') === '1';
   history.replaceState(null, '', hasKioskParam ? `${location.pathname}?kiosk=1` : location.pathname);
   if (!['lan', 'folder', 'qr'].includes(mode) || !vaultId || !publicKeyCompact || !pharmacyName) {
-    return { invalid: true };
+    return { invalid: true, patientPoster };
   }
-  if (mode === 'lan' && !token) return { invalid: true };
+  if (!/^[a-f0-9]{32}$/.test(vaultId) || !/^[A-Za-z0-9_-]{40,46}\.[A-Za-z0-9_-]{40,46}$/.test(publicKeyCompact)) {
+    return { invalid: true, patientPoster };
+  }
+  if (mode === 'lan' && !token) return { invalid: true, patientPoster };
   return {
     invalid: false,
     mode,
@@ -4147,13 +4256,16 @@ async function startKioskMode(kioskConfig) {
   if ($('kiosk-header-bar')) $('kiosk-header-bar').hidden = false;
   if ($('kiosk-pharmacy-name')) $('kiosk-pharmacy-name').textContent = kioskConfig.pharmacyName;
   if ($('kiosk-status-badge')) {
+    const isEn = state.locale === 'en';
     $('kiosk-status-badge').textContent = kioskConfig.patientPoster
-      ? (kioskConfig.offlineOnly ? 'Code QR hors ligne' : 'Envoi encrypté direct')
+      ? (kioskConfig.offlineOnly
+        ? (isEn ? 'Offline QR (pharmacy name from link — unverified)' : 'Code QR hors ligne (nom de pharmacie non vérifié par Pharmasoins)')
+        : (isEn ? 'Pharmacy link — unverified name (confirm before sending)' : 'Lien pharmacie — nom non vérifié par Pharmasoins (vérifiez avant d’envoyer)'))
       : kioskConfig.mode === 'lan'
-        ? 'Envoi encrypté direct (LAN)'
+        ? (isEn ? 'Local pharmacy network (LAN)' : 'Réseau local de la pharmacie (LAN)')
         : kioskConfig.mode === 'folder'
-          ? 'Dossier partagé à connecter'
-          : 'Mode kiosque QR';
+          ? (isEn ? 'Shared folder to connect' : 'Dossier partagé à connecter')
+          : (isEn ? 'QR kiosk mode' : 'Mode kiosque QR');
   }
   const lanInsecure = kioskConfig.mode === 'lan' && !globalThis.crypto?.subtle;
   if (lanInsecure && $('banner')) {
@@ -5240,14 +5352,17 @@ function resolvedEditFieldId(editId) {
   }[editId] ?? editId;
 }
 
-function reviewEditButton(editId) {
+function reviewEditButton(editId, fieldLabel = '') {
   const label = staticText('editAnswer');
+  const fullLabel = fieldLabel
+    ? (state.locale === 'fr' ? `${label} : ${fieldLabel}` : `${label}: ${fieldLabel}`)
+    : label;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'review-edit-btn edit-answer';
   button.dataset.editId = editId;
-  button.setAttribute('aria-label', label);
-  button.title = label;
+  button.setAttribute('aria-label', fullLabel);
+  button.title = fullLabel;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('width', '16');
@@ -5274,18 +5389,23 @@ function fieldDefinition(id) {
   return null;
 }
 
+const SIMPLE_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 function reviewValidationMessage(field, value) {
   const copy = handoffCopy(state.locale);
   const controlEntry = field ? state.controls[`${state.definition?.identity?.some((entry) => entry.id === field.id) ? 'private' : 'public'}-${field.id}`] : null;
   const required = Boolean(field?.required || controlEntry?.required);
   if (required && (value === undefined || value === null || String(value).trim() === '')) {
     const messages = {
-      reason: copy.reasonRequired, firstName: copy.nameRequired, lastName: copy.nameRequired,
+      reason: copy.reasonRequired, firstName: copy.firstNameRequired, lastName: copy.nameRequired,
       phone: t('phoneRequired'), ramq: t('ramqInvalid'), sex: t('sexRequired'),
       dateOfBirth: t('dobRequired'), dueDate: t('dueDateRequired'),
       address: t('addressRequired'), postalCode: t('postalRequired'),
     };
     return messages[field.id] ?? t('required');
+  }
+  if (field?.id === 'email' && value && !SIMPLE_EMAIL_RE.test(String(value).trim())) {
+    return copy.emailInvalid;
   }
   if (field?.id === 'dateOfBirth' || field?.id === 'dueDate') {
     if (!validIdentityDate(value)) return field.id === 'dueDate' ? t('dueDateRequired') : t('dobRequired');
@@ -5598,7 +5718,7 @@ function appendReviewRow(list, dtText, valueText, editId) {
   value.textContent = valueText;
   dd.append(value);
   if (editId) {
-    const edit = reviewEditButton(editId);
+    const edit = reviewEditButton(editId, dtText);
     edit.addEventListener('click', () => openReviewEditor(dd, editId));
     dd.append(document.createTextNode(' '), edit);
   }
@@ -5810,6 +5930,13 @@ function renderStage({ focusHeading = true } = {}) {
     count.setAttribute('aria-valuemax', String(ALL_STAGES));
     count.setAttribute('aria-valuetext', `${stepText} — ${labels[state.stage]}`);
   }
+  const activeStepLabel = $('step-active-label');
+  if (activeStepLabel) {
+    activeStepLabel.textContent = staticText('stepOfFormat')
+      .replace('{n}', String(state.stage + 1))
+      .replace('{total}', String(ALL_STAGES))
+      .replace('{label}', labels[state.stage] ?? '');
+  }
   for (let index = 0; index < ALL_STAGES; index += 1) {
     const item = document.createElement('li');
     const dot = document.createElement('span');
@@ -5908,16 +6035,28 @@ function validateStage() {
     if (state.standalone && entry.control.id === 'public-reason'
       && (state.answers.category === 'cou' || state.answers.category === 'nouveau-dossier')) continue;
     const isInvalidBio = BIOMETRIC_FIELDS.has(id) && entry.control.dataset?.bioInvalid === '1';
-    if (!entry.required && !isInvalidBio) continue;
-    const value = entry.layer === 'private' ? state.privateAnswers[id] : state.answers[id];
-    let invalid = isInvalidBio || value == null || value === '' || (state.standalone && typeof value === 'string' && !value.trim());
+    const rawValue = entry.layer === 'private' ? state.privateAnswers[id] : state.answers[id];
+    const hasEmailText = id === 'email' && typeof rawValue === 'string' && rawValue.trim().length > 0;
+    const isInvalidEmail = hasEmailText && !SIMPLE_EMAIL_RE.test(rawValue.trim());
+    if (!entry.required && !isInvalidBio && !isInvalidEmail) {
+      if (id === 'email' && entry.error) {
+        entry.error.textContent = '';
+        entry.error.hidden = true;
+        markControlInvalid(entry.control, false);
+      }
+      continue;
+    }
+    const value = rawValue;
+    let invalid = isInvalidBio || isInvalidEmail || value == null || value === '' || (state.standalone && typeof value === 'string' && !value.trim());
     let message = null;
     if (isInvalidBio) {
       message = `${staticText('invalidFormat')} (${biometricPlaceholder(id)})`;
+    } else if (isInvalidEmail) {
+      message = handoffCopy(state.locale).emailInvalid;
     } else if (state.standalone) {
       const copy = handoffCopy(state.locale);
       const messages = {
-        reason: copy.reasonRequired, firstName: copy.nameRequired, lastName: copy.nameRequired,
+        reason: copy.reasonRequired, firstName: copy.firstNameRequired, lastName: copy.nameRequired,
         phone: t('phoneRequired'), ramq: t('ramqInvalid'), sex: t('sexRequired'),
         dateOfBirth: t('dobRequired'), dueDate: t('dueDateRequired'),
         address: t('addressRequired'), postalCode: t('postalRequired'),
@@ -5952,7 +6091,8 @@ function validateStage() {
         message = t('postalRequired');
       }
     } else if (id === 'reason' || id === 'firstName' || id === 'lastName') {
-      message = (id === 'reason' ? handoffCopy(state.locale).reasonRequired : handoffCopy(state.locale).nameRequired);
+      const copy = handoffCopy(state.locale);
+      message = id === 'reason' ? copy.reasonRequired : (id === 'firstName' ? copy.firstNameRequired : copy.nameRequired);
     }
     entry.error.textContent = invalid ? (message || t('required')) : '';
     entry.error.hidden = !invalid;
@@ -6958,6 +7098,16 @@ async function init() {
   const kiosk = parseKioskFromLocation();
   if (kiosk) {
     if (kiosk.invalid) {
+      if (kiosk.patientPoster) {
+        await startOfflinePinQr();
+        if ($('banner')) {
+          $('banner').textContent = state.locale === 'en'
+            ? 'The pharmacy QR link was incomplete or invalid. You can still complete this offline form and show the QR code at the counter.'
+            : 'Le lien QR de la pharmacie est incomplet ou invalide. Vous pouvez tout de même remplir ce formulaire hors ligne et montrer le code QR au comptoir.';
+          $('banner').hidden = false;
+        }
+        return;
+      }
       state.booting = false;
       syncLanguagePickerLock();
       closedHandoff();

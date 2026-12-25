@@ -918,7 +918,7 @@ export async function sendByokSms({
       ok: false,
       error: 'SMS_PHI_BLOCKED',
       reasons: guard.reasons,
-      message: `SMS bloqué par le garde-fou zéro-PHI (${guard.reasons.join(', ')}). Utilisez uniquement un lien générique sans nom, NAM, médicament ni diagnostic.`,
+      message: `SMS bloqué par la protection sans renseignements personnels ni cliniques (${guard.reasons.join(', ')}). Utilisez uniquement un lien générique sans nom, NAM, médicament ni diagnostic.`,
     };
   }
 
@@ -929,7 +929,7 @@ export async function sendByokSms({
     return {
       ok: false,
       error: 'SMS_PROVIDER_DISABLED',
-      message: 'Aucun fournisseur SMS BYOK actif. Utilisez le bouton Copier pour PMS ou choisissez un fournisseur dans Accueil & Partage.',
+      message: 'Aucun fournisseur SMS actif. Utilisez le bouton Copier pour votre logiciel de pharmacie ou choisissez un fournisseur dans Accueil & Partage.',
     };
   }
 
@@ -1149,7 +1149,7 @@ export async function sendByokSms({
       error: err?.name === 'AbortError' ? 'TIMEOUT' : 'CORS_OR_NETWORK_ERROR',
       message: err?.name === 'AbortError'
         ? 'Délai dépassé lors de l’envoi SMS.'
-        : 'Envoi direct bloqué par le réseau ou CORS. Utilisez le bouton Copier pour PMS ou un relais auto-hébergé.',
+        : 'Envoi direct bloqué par le réseau ou CORS. Utilisez le bouton Copier pour votre logiciel de pharmacie ou un relais auto-hébergé.',
     };
   } finally {
     if (timer) clearTimeout(timer);

@@ -68,6 +68,10 @@ if (section && dialog) {
   }
 
   function restoreFocus() {
+    if (image) {
+      image.removeAttribute('src');
+      image.setAttribute('alt', '');
+    }
     const target = lastFocus;
     lastFocus = null;
     if (target && typeof target.focus === 'function') target.focus();

@@ -242,7 +242,7 @@ async function startVaultSignup({ email, password, name, address = '', phone = '
   try {
     const [{ detectVaultState, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef }, { PharmacyVault }] = await Promise.all([
       import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261224-ux10'),
+      import('/pharmacy-vault.js?v=20261224-ux11'),
     ]);
     const state = await detectVaultState();
     const existingMeta = await state.adapter.readMeta();
@@ -411,6 +411,7 @@ async function checkWorkerRelay() {
     const cc = await fetch('/relay/v1/client-config', { cache: 'no-store' });
     if (!cc.ok) return false;
     const json = await cc.json().catch(() => null);
+    if (json?.localFirst === true) return false;
     return Boolean(json && (json.ok === true || typeof json.pharmacyIntake === 'boolean'));
   } catch {
     return false;

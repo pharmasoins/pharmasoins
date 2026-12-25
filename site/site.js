@@ -65,7 +65,7 @@ async function loadStatus() {
     const updated = typeof data.updatedAt === 'string' ? new Date(data.updatedAt) : new Date(NaN);
     date.textContent = Number.isNaN(updated.getTime()) ? 'Date de mise à jour non disponible' : `Mis à jour le ${new Intl.DateTimeFormat('fr-CA', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto' }).format(updated)} · heure du Québec`;
     message.textContent = data.sharedClinicalReady === false
-      ? 'La disponibilité documentaire ne démontre pas une préparation à l’usage clinique. Les extraits automatiques ne sont pas une vérification humaine; le pharmacien doit en évaluer l’applicabilité.'
+      ? 'La disponibilité documentaire ne démontre pas une préparation à l’usage clinique. Les extraits automatiques ne constituent pas une vérification humaine; le pharmacien doit en évaluer l’applicabilité.'
       : 'Inventaire documentaire disponible. Ces compteurs ne prouvent pas la validité clinique des contenus.';
   } catch {
     date.textContent = 'État temporairement indisponible';

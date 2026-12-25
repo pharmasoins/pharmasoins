@@ -414,6 +414,7 @@ export async function generateTechGuidance(input = {}, { env = null, reasoningMo
       : (suggestedVitals.length > 0 || suggestedLabs.length > 0);
     return {
       ok: true,
+      documentationOnly: true,
       source: aiRes.source,
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
@@ -429,6 +430,7 @@ export async function generateTechGuidance(input = {}, { env = null, reasoningMo
 
   return {
     ok: true,
+    documentationOnly: true,
     source: 'protocol-local',
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
@@ -564,7 +566,26 @@ export function isNewFileOrNewRxContext(scrubbed, extra = {}) {
   return /\b(?:nouveau dossier|ouverture de dossier|nouvelle ordonnance|nouvelle prescription|new file|new patient file|new prescription|new rx|nueva receta|nuevo expediente|abrir expediente|transfert de dossier)\b/.test(combined);
 }
 
+const RED_FLAG_TEXT_RE = /\b(douleur.{0,20}(?:poitrine|thorac)|serre.{0,20}poitrine|chest pain|essoufflement|dyspn[eé]e|difficult[eé].{0,15}respir|gorge.{0,15}(?:enfl|ferm|bloqu)|throat closing|anaphylax|suicid|paralys|avc|stroke|saignement abondant)\b/i;
+
+function hasDeclaredRedFlag(scrubbed, extra = {}) {
+  if (Array.isArray(scrubbed?.redFlags) && scrubbed.redFlags.length > 0) return true;
+  if (Array.isArray(scrubbed?.dynamicQa) && scrubbed.dynamicQa.some((q) => {
+    if (!q?.isRedFlag) return false;
+    const ans = fold(q.answer);
+    return ans === 'oui' || ans === 'yes' || ans === 'true' || ans === '1' || ans === 'si' || ans === 'co';
+  })) {
+    return true;
+  }
+  const combined = fold([scrubbed?.motif, extra?.evalNotes, extra?.subjectiveSummary].filter(Boolean).join(' '));
+  return RED_FLAG_TEXT_RE.test(combined);
+}
+
 function buildFallbackEvaluationDraft(scrubbed, topic, aqppTop, extra) {
+  const redFlagPresent = hasDeclaredRedFlag(scrubbed, extra);
+  const redFlagHeader = redFlagPresent
+    ? '⚠️ SIGNAUX D’ALARME DÉCLARÉS — Révision clinique prioritaire requise par le pharmacien (évaluer orientation 911 / urgence avant toute autre démarche).\n\n'
+    : '';
   const template = extra.template;
   const isNewFile = isNewFileOrNewRxContext(scrubbed, extra);
   const motif = scrubbed.motif || (isNewFile ? 'Ouverture de nouveau dossier pharmaceutique et nouvelle ordonnance' : 'Consultation clinique');
@@ -587,6 +608,9 @@ function buildFallbackEvaluationDraft(scrubbed, topic, aqppTop, extra) {
     ? extra.selectedPlan.map((p) => `- ${p}`).join('\n')
     : '- Valider DSQ, allergies et innocuité\n- Option retenue + enseignement patient et drapeaux rouges (48-72 h)';
   const aqppLine = aqppTop ? `${aqppTop.rule} — ${aqppTop.title} (critères à valider au comptoir)` : 'Évaluation clinique en pharmacie';
+  const analysisPlaceholder = redFlagPresent
+    ? '⚠️ SIGNAUX D’ALARME DÉCLARÉS — À évaluer par le pharmacien (vérification clinique, DSQ et orientation médicale / 911 au besoin).'
+    : `À compléter par le pharmacien après vérification clinique et consultation du DSQ (${aqppLine}).`;
   const subjectiveSummary = cleanLine(extra.subjectiveSummary || '', 1200);
   const subjectiveLead = subjectiveSummary
     ? `${subjectiveSummary}${scrubbed.pharmacistClarification && !subjectiveSummary.includes(scrubbed.pharmacistClarification) ? ` Précision pharmacien : ${scrubbed.pharmacistClarification}.` : ''}`
@@ -638,14 +662,16 @@ function buildFallbackEvaluationDraft(scrubbed, topic, aqppTop, extra) {
     const interventionBlock = extra.interventionNotes
       || (extra.selectedPlan.length
         ? extra.selectedPlan.map((p) => `- ${p}`).join('\n')
-        : '- Validation DSQ, allergies et contre-indications ; décision clinique appliquée et enseignement remis au patient.');
+        : '- À compléter par le pharmacien (validation DSQ, allergies, contre-indications, décision clinique et enseignement remis au patient).');
     const evaluationBlock = extra.evalNotes
-      || 'Tolérance immédiate et compréhension des consignes vérifiées au comptoir ; aucun effet indésirable rapporté.';
-    const revisionBlock = 'Réévaluation prévue dans 48-72 h (ou selon la cadence clinique retenue) ; reconsulter ou composer le 811/911 en cas d’aggravation ou de signal d’alarme.';
-    return [
+      || 'À compléter par le pharmacien après vérification au comptoir (tolérance et compréhension des consignes).';
+    const revisionBlock = redFlagPresent
+      ? 'À déterminer par le pharmacien après évaluation des signaux d’alarme (reconsulter ou composer le 911/811 en cas d’urgence).'
+      : 'À déterminer par le pharmacien ; reconsulter ou composer le 811/911 en cas d’aggravation ou de signal d’alarme.';
+    return `${redFlagHeader}` + [
       `S — Subjectif :\n${subjText}`,
       `O — Objectif :\n${objParts.join(' · ')}.`,
-      `A — Analyse :\n${isNewFile ? 'Ouverture et validation globale du nouveau dossier pharmaceutique et vérification sécuritaire de la nouvelle ordonnance au DSQ.' : `Tableau compatible avec prise en charge pharmaceutique sécuritaire après vérification du DSQ (${aqppLine}).`}${clar ? ` Contexte : ${clar}.` : ''}`,
+      `A — Analyse :\n${isNewFile ? 'À compléter par le pharmacien (validation du nouveau dossier et de la nouvelle ordonnance au DSQ).' : analysisPlaceholder}${clar ? ` Contexte : ${clar}.` : ''}`,
       `P — Plan d’intervention :\n${planLines}`,
       `I — Intervention :\n${interventionBlock}`,
       `E — Évaluation :\n${evaluationBlock}`,
@@ -666,21 +692,21 @@ function buildFallbackEvaluationDraft(scrubbed, topic, aqppTop, extra) {
     const newFilePlan = extra.selectedPlan.length
       ? extra.selectedPlan.map((p) => `- ${p}`).join('\n')
       : [
-          '- Création et validation complète du nouveau dossier patient au DSQ (allergies, intolérances, profil médicamenteux et transfert de dossier si requis).',
-          '- Validation clinique de la nouvelle ordonnance (indication, posologie, interactions, contre-indications) et remise avec conseils au patient.',
-          '- Enseignement des signes d’alarme et ressources (reconsulter si aggravation / effets indésirables, Info-Santé 811 ou 911 en urgence).',
+          '- À compléter par le pharmacien : validation du nouveau dossier patient au DSQ (allergies, intolérances, profil médicamenteux).',
+          '- À compléter par le pharmacien : validation clinique de l’ordonnance (indication, posologie, interactions, contre-indications) et enseignement.',
+          '- Rappeler les signes d’alarme et ressources (Info-Santé 811 ou 911 en urgence).',
         ].join('\n');
-    return [
+    return `${redFlagHeader}` + [
       `S — Subjectif :\n${subjParts.join(' ')}`,
       `O — Objectif :\n${objParts.join(' · ')}.`,
-      'A — Analyse :\nOuverture et validation globale du nouveau dossier pharmaceutique et vérification sécuritaire de la nouvelle ordonnance au DSQ (allergies, interactions, posologie et profil complet).',
+      'A — Analyse :\nÀ compléter par le pharmacien après vérification du nouveau dossier et de l’ordonnance au DSQ.',
       `P — Plan d’intervention :\n${newFilePlan}`,
     ].join('\n\n');
   }
-  return [
+  return `${redFlagHeader}` + [
     `S — Subjectif :\n${subjectiveLead}`,
     `O — Objectif :\n${contextParts.join(' · ')}.`,
-    `A — Analyse :\nTableau compatible avec prise en charge pharmaceutique sécuritaire après vérification du DSQ (${aqppLine}).`,
+    `A — Analyse :\n${analysisPlaceholder}`,
     `P — Plan d’intervention :\n${planLines}`,
   ].join('\n\n');
 }
@@ -745,8 +771,8 @@ export async function generateEvaluationDraft(input = {}, { env = null, reasonin
   const newFileOrNewRx = isNewFileOrNewRxContext(scrubbed, extra);
   // Static byte-identical system prompt per locale for CQL KV prefix caching.
   const systemPrompt = isEnLocale
-    ? 'You are a Quebec clinical pharmacist. Write (1) a concise, structured editable clinical note draft matching `template` (default `soap`, or `soapier`, `plan-de-soins`, `dap`, `condition-mineure`, `ajustement`), (2) a plain-language warm `patientSummary` without Latin/jargon (what was decided, what to take/do, when to follow up or call 811/911), best `actType` from ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"], AND (3) a tailored `followUpSuggestion`. For `soap`, separate sections with exact headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :"; for `soapier`, add "I — Intervention :", "E — Évaluation :", "R — Révision / Suivi :"; never write a single paragraph. Integrate `subjectiveSummary`, `notes`, biometrics, vitals, labs, meds, and clarifications. STRICT ZERO PII (use [Patient] if needed) and NEVER mention "Pharmasoins MCP" or "DKG clinique". Write ALL fields strictly in clinical English (translate foreign-language patient text faithfully). When `newFileOrNewRx` is true, structure a complete chart-ready file-opening/new-Rx SOAP note including 811/911. When `dkgKnowledgeContext` is present, ground analysis and plan silently in those Quebec protocols. Output STRICT JSON only: { "template": string, "text": string, "patientSummary": string, "actType": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.'
-    : 'Tu es pharmacien clinicien au Québec. Rédige (1) une ébauche concise, structurée et modifiable de la note clinique en français selon le gabarit demandé (`soap`, `soapier`, `plan-de-soins`, `dap`, `condition-mineure`, `ajustement`), (2) un résumé patient (`patientSummary`) simple, chaleureux et sans jargon (décision, posologie/conseils, 811/911), le meilleur `actType` parmi ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"], ET (3) `followUpSuggestion`. Pour `soap`, sépare OBLIGATOIREMENT « S — Subjectif : », « O — Objectif : », « A — Analyse : » et « P — Plan d’intervention : » ; pour `soapier`, ajoute « I — Intervention : », « E — Évaluation : » et « R — Révision / Suivi : ». Intègre `subjectiveSummary`, `notes`, biométrie, signes vitaux, labos, médicaments et précisions. STRICT ZÉRO PII (`[Patient]` au besoin) et ne mentionne JAMAIS « Pharmasoins MCP » ni « DKG clinique ». Rédige TOUT en français clinique du Québec (traduis tout texte étranger fidèlement). Si `newFileOrNewRx` vaut true, structure une note complète d’ouverture de dossier / nouvelle ordonnance incluant 811/911. Lorsque `dkgKnowledgeContext` est fourni, appuie silencieusement l’analyse et le plan sur ces protocoles du Québec. Réponds en JSON STRICT : { "template": string, "text": string, "patientSummary": string, "actType": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.';
+    ? 'You act strictly as a documentation assistant for a Quebec pharmacist (documentationOnly=true). NEVER diagnose, NEVER invent a clinical assessment, treatment decision, or drug dosing, and NEVER state a verification as already performed. Write (1) a concise, structured editable note draft matching `template` (`soap`, `soapier`, `plan-de-soins`, `dap`, `condition-mineure`, `ajustement`) that strictly restates ONLY the de-identified facts, measurements, and pharmacist-entered decisions present in input — leaving "A — Analyse :" and "P — Plan d’intervention :" as brief placeholders ("To be completed by the pharmacist") unless explicitly supplied in pharmacist notes, (2) a plain-language draft `patientSummary` (marked as draft for pharmacist review, including 811/911) restating only entered facts without inventing doses, best `actType` from ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"], AND (3) `followUpSuggestion` (set recommended=false if any warning sign / red flag is present). For `soap`, use exact headers "S — Subjectif :", "O — Objectif :", "A — Analyse :", "P — Plan d’intervention :"; for `soapier`, add "I — Intervention :", "E — Évaluation :", "R — Révision / Suivi :". STRICT ZERO PII (use [Patient] if needed) and NEVER mention "Pharmasoins MCP" or "DKG clinique". Write ALL fields in clinical English. Output STRICT JSON only: { "template": string, "text": string, "patientSummary": string, "actType": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.'
+    : 'Tu agis strictement comme assistant de documentation pour un pharmacien du Québec (documentationOnly=true). Ne pose JAMAIS de diagnostic, n’invente JAMAIS d’évaluation clinique, de décision thérapeutique ni de dosage, et n’affirme JAMAIS qu’une vérification (DSQ ou comptoir) a déjà été faite. Rédige (1) une ébauche structurée modifiable selon le gabarit demandé (`soap`, `soapier`, `plan-de-soins`, `dap`, `condition-mineure`, `ajustement`) en reformulant UNIQUEMENT les faits dépersonnalisés, mesures et notes déjà saisis — laisse « A — Analyse : » et « P — Plan d’intervention : » à « À compléter par le pharmacien » sauf si le pharmacien a déjà saisi ces éléments, (2) une ébauche de `patientSummary` simple (à réviser par le pharmacien, incluant 811/911) sans inventer de posologie, le meilleur `actType` parmi ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"], ET (3) `followUpSuggestion` (recommended=false si un signal d’alarme est présent). Pour `soap`, sépare « S — Subjectif : », « O — Objectif : », « A — Analyse : », « P — Plan d’intervention : » ; pour `soapier`, ajoute « I — Intervention : », « E — Évaluation : », « R — Révision / Suivi : ». STRICT ZÉRO PII (`[Patient]` au besoin) et ne mentionne JAMAIS « Pharmasoins MCP » ni « DKG clinique ». Rédige TOUT en français clinique du Québec. Réponds en JSON STRICT : { "template": string, "text": string, "patientSummary": string, "actType": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.';
 
   const effortRes = computeClinicalReasoningEffort({
     task: 'evaluation',
@@ -798,6 +824,7 @@ export async function generateEvaluationDraft(input = {}, { env = null, reasonin
       : patientFallback;
     return {
       ok: true,
+      documentationOnly: true,
       source: aiRes.source,
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
@@ -818,6 +845,7 @@ export async function generateEvaluationDraft(input = {}, { env = null, reasonin
 
   return {
     ok: true,
+    documentationOnly: true,
     source: 'protocol-local',
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
@@ -908,8 +936,8 @@ export async function generateInterventionDraft(input = {}, { env = null, reason
   const isEnLocale = scrubbed.locale === 'en';
   // Static byte-identical system prompt per locale for CQL KV prefix caching.
   const systemPrompt = isEnLocale
-    ? 'You assist a Quebec pharmacist at the Intervention stage. From de-identified notes and draft, (1) finalize `finalizedNote` matching the requested template (`soap` or `soapier` with exact newline-separated French headers), (2) write plain-language `patientSummary` (decision, how to take/adjust, red flags), AND (3) suggest `followUpSuggestion` and best `actType` from ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"]. Translate any foreign-language patient text faithfully into clinical English. ZERO PII, never mention "Pharmasoins MCP" or "DKG clinique". When `dkgKnowledgeContext` is present, ground the note and instructions silently in those Quebec protocols. Output STRICT JSON: { "actType": string, "finalizedNote": string, "internalNotes": string, "patientSummary": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.'
-    : 'Tu assistes un pharmacien du Québec à l’étape Intervention. À partir des notes cliniques dépersonnalisées et du brouillon, (1) finalise `finalizedNote` selon le gabarit demandé (`soap` avec « S — Subjectif : », « O — Objectif : », « A — Analyse : », « P — Plan d’intervention : », ou `soapier` avec en plus « I — Intervention : », « E — Évaluation : », « R — Révision / Suivi : »), (2) rédige un résumé patient (`patientSummary`) simple et chaleureux (décision, prise/ajustement, signes d’alerte), ET (3) propose `followUpSuggestion` et le meilleur `actType` parmi ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"]. Traduis tout texte patient en langue étrangère fidèlement en français clinique du Québec. ZÉRO PII, et ne mentionne JAMAIS « Pharmasoins MCP » ni « DKG clinique ». Lorsque `dkgKnowledgeContext` est fourni, appuie silencieusement la note et les consignes sur ces protocoles du Québec. Réponds en JSON STRICT : { "actType": string, "finalizedNote": string, "internalNotes": string, "patientSummary": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.';
+    ? 'You act strictly as a documentation assistant for a Quebec pharmacist at the documentation stage (documentationOnly=true). NEVER diagnose, NEVER invent treatment decisions, dosing, or verifications not already entered by the pharmacist. From de-identified notes and draft, (1) organize `finalizedNote` matching the requested template (`soap` or `soapier` with exact newline-separated headers) strictly using pharmacist-entered facts, (2) draft a plain-language `patientSummary` (unreviewed draft reflecting only entered notes + 811/911 warning), AND (3) suggest `followUpSuggestion` (recommended=false if any warning sign is present) and `actType` from ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"]. Translate any foreign-language patient text faithfully into clinical English. ZERO PII, never mention "Pharmasoins MCP" or "DKG clinique". Output STRICT JSON: { "actType": string, "finalizedNote": string, "internalNotes": string, "patientSummary": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.'
+    : 'Tu agis strictement comme assistant de documentation pour un pharmacien du Québec (documentationOnly=true). Ne pose JAMAIS de diagnostic et n’invente JAMAIS de décision clinique, de posologie ni de vérification non saisie par le pharmacien. À partir des notes cliniques dépersonnalisées et du brouillon, (1) organise `finalizedNote` selon le gabarit demandé (`soap` avec « S — Subjectif : », « O — Objectif : », « A — Analyse : », « P — Plan d’intervention : », ou `soapier` avec « I — Intervention : », « E — Évaluation : », « R — Révision / Suivi : ») à partir uniquement des éléments saisis, (2) rédige une ébauche de `patientSummary` simple (à réviser par le pharmacien, incluant 811/911), ET (3) propose `followUpSuggestion` (recommended=false si signal d’alarme présent) et `actType` parmi ["consultation","adaptation","prolongation","minor-ailment","otc-recommendation","referral","vaccination","other"]. Traduis tout texte patient en langue étrangère fidèlement en français clinique du Québec. ZÉRO PII, ne mentionne JAMAIS « Pharmasoins MCP » ni « DKG clinique ». Réponds en JSON STRICT : { "actType": string, "finalizedNote": string, "internalNotes": string, "patientSummary": string, "followUpSuggestion": { "recommended": boolean, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number, "note": string, "rationale": string, "items": [{ "label": string, "note": string, "actType": "suivi-clinique"|"vaccination"|"labo"|"autre", "firstDueInDays": number, "intervalDays": number, "plannedCount": number }] } }.';
 
   const hasExistingDraft = Boolean(extra.evalNotes || extra.finalNoteExisting || extra.interventionPatientSummary);
   const effortRes = computeClinicalReasoningEffort({
@@ -960,6 +988,7 @@ export async function generateInterventionDraft(input = {}, { env = null, reason
     }
     return {
       ok: true,
+      documentationOnly: true,
       source: aiRes.source,
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
@@ -980,6 +1009,7 @@ export async function generateInterventionDraft(input = {}, { env = null, reason
 
   return {
     ok: true,
+    documentationOnly: true,
     source: 'protocol-local',
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(effortRes, aiRes?.aiMeta),
@@ -1075,6 +1105,7 @@ export async function generateDocumentationDraft(input = {}, { env = null, reaso
   if (aiReply && typeof aiReply.finalNote === 'string' && aiReply.finalNote.trim()) {
     return {
       ok: true,
+      documentationOnly: true,
       source: aiRes.source,
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
@@ -1087,6 +1118,7 @@ export async function generateDocumentationDraft(input = {}, { env = null, reaso
 
   return {
     ok: true,
+    documentationOnly: true,
     source: 'protocol-local',
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(null, aiRes?.aiMeta),
@@ -1311,6 +1343,17 @@ export function parseNaturalFollowUpText(text, scrubbed = {}) {
 }
 
 function buildFallbackFollowUp(scrubbed, topic, extra) {
+  if (hasDeclaredRedFlag(scrubbed, extra)) {
+    return {
+      recommended: false,
+      actType: 'suivi-clinique',
+      firstDueInDays: 1,
+      intervalDays: 1,
+      plannedCount: 1,
+      note: 'Évaluation clinique prioritaire requise par le pharmacien avant de planifier un suivi.',
+      rationale: 'Signal d’alarme déclaré — suivi standard suspendu jusqu’à l’évaluation du pharmacien.',
+    };
+  }
   const labsBlob = fold(scrubbed.labs.map((l) => `${l.name} ${l.value} ${l.unit}`).join(' '));
   const vitalsBlob = fold(scrubbed.vitals.map((v) => [v.kind, v.sbp, v.dbp, v.pulse, v.glucose].filter(Boolean).join(' ')).join(' '));
   const blob = fold([scrubbed.motif, extra.evalNotes, extra.interventionNotes, extra.finalNoteExisting, ...extra.notes].join(' '));
@@ -1365,8 +1408,8 @@ function buildFallbackFollowUp(scrubbed, topic, extra) {
     firstDueInDays: 7,
     intervalDays: 7,
     plannedCount: 1,
-    note: 'Contrôle PRN si les symptômes persistent au-delà de 7 jours.',
-    rationale: 'Situation stable ou bénigne ne requérant qu’un suivi conditionnel au besoin.',
+    note: 'À déterminer par le pharmacien selon l’évaluation clinique.',
+    rationale: 'Suivi à déterminer par le pharmacien.',
   };
 }
 
@@ -1520,6 +1563,7 @@ export async function generateFollowUpSuggestion(input = {}, { env = null, reaso
       || fallback.note;
     return {
       ok: true,
+      documentationOnly: true,
       source: aiRes.source,
       model: aiRes.model,
       aiMeta: aiRes.aiMeta,
@@ -1553,6 +1597,7 @@ export async function generateFollowUpSuggestion(input = {}, { env = null, reaso
   const local = scrubAllStrings(fallback, bannedTokens);
   return {
     ok: true,
+    documentationOnly: true,
     source: 'protocol-local',
     model: 'protocol-qc-v1',
     aiMeta: localAiMeta(null, aiRes?.aiMeta),

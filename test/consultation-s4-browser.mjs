@@ -35,7 +35,9 @@ async function context(viewport = { width: 1440, height: 900 }, { notifyDenied =
   await session.route('**/*', async (route) => {
     const req = route.request();
     const url = new URL(req.url());
-    if (url.origin !== origin) throw new Error('third-party request: ' + url.origin);
+    const isAiProxy = url.origin === 'https://api.pharmasoins.ca' && url.pathname.startsWith('/api/ai/');
+    if (url.origin !== origin && !isAiProxy) throw new Error('third-party request: ' + url.origin);
+    if (isAiProxy) return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'AI_CANADA_UNAVAILABLE' }) });
     if (url.pathname.startsWith('/relay/v1/handoff/') || url.pathname === '/relay/v1/client-config') {
       if (delayPath && url.pathname.endsWith(delayPath)) await new Promise((resolve) => setTimeout(resolve, 500));
       const result = await runner.proxy(new Request(url, {
@@ -163,7 +165,6 @@ try {
   await requestPage.locator('#stage-next').click();
   await fillIdentity(requestPage);
   await requestPage.locator('#stage-next').click();
-  await requestPage.locator('#storage-consent').check();
   await requestPage.locator('#patient-privacy-consent').check();
   const [receipt] = await Promise.all([
     requestPage.waitForResponse((response) => response.url().endsWith('/handoff/requests')),
@@ -255,7 +256,6 @@ try {
   await editPage.waitForFunction(() => document.querySelector('#private-firstName')?.value === 'Fictional');
   assert.equal(await editPage.locator('#private-lastName').inputValue(), 'Browser');
   await editPage.locator('#stage-next').click();
-  await editPage.locator('#storage-consent').check();
   await editPage.locator('#patient-privacy-consent').check();
   const [edited] = await Promise.all([
     editPage.waitForResponse((response) => response.url().endsWith('/handoff/edit')),

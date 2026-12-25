@@ -970,8 +970,19 @@ async function openLocalReceipt(localId) {
     $('local-new').href = followupUrl('/formulaire', locale);
     if ($('local-tracking-card')) {
       $('local-tracking-card').hidden = false;
-      if ($('local-progress-title')) $('local-progress-title').textContent = followup.progressTitle ?? '';
-      renderProgressList($('local-progress-list'), { patient_form: true }, false);
+      if ($('local-progress-title')) {
+        $('local-progress-title').textContent = locale === 'en'
+          ? 'Not yet sent — show this QR code at the counter'
+          : 'Pas encore transmis — montrez ce code QR au comptoir';
+      }
+      if ($('local-progress-list')) {
+        const li = document.createElement('li');
+        li.className = 'progress-step is-pending';
+        li.textContent = locale === 'en'
+          ? 'This QR code is stored only on this device. No pharmacy has received it until it is scanned at the counter.'
+          : 'Ce code QR est enregistré sur cet appareil seulement. Aucune pharmacie ne l’a reçu tant qu’il n’est pas scanné au comptoir.';
+        $('local-progress-list').replaceChildren(li);
+      }
     }
     syncNotifyControl($('local-notify-box'), $('local-notify-btn'), $('local-notify-status'), true);
     if ($('local-notify-btn')) {

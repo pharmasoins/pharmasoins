@@ -2038,6 +2038,10 @@ test('PharmacyVault polls PublicInboxClient, deletes server ciphertext, deduplic
   });
   const qr1 = await vaultCrypto.encodeVaultQr(sampleForm1, pubJwk, vault.meta.vaultId, { submissionId: sid1 });
 
+  // Pharmacy opens its dashboard & authenticates its mailbox via ECDH PoP before accepting public drops (P0-3).
+  vault._lastPublicInboxPollAt = 0;
+  await vault.syncNow({ forceCloud: true });
+
   const subRes1 = await fetcher(`${baseUrl}/api/remote-vault/public-inbox/submit`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

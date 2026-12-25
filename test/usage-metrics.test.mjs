@@ -132,6 +132,7 @@ test('existing Pages Functions piggyback usage metrics with zero extra endpoints
   const env = {
     PUBLIC_ORIGIN: publicOrigin,
     REMOTE_VAULT_DB: db,
+    SELF_HOSTED_MODE: 'true',
     DIRECT_LINK_AUTH_TOKEN: 'dl-secret-token-1234',
     RESEND_API_KEY: 're_test_key_123456',
     RESEND_FROM: 'Pharmasoins <noreply@example.com>',
@@ -369,6 +370,7 @@ test('usage beacon validates strictly without PHI/PII and new server piggybacks 
   const env = {
     PUBLIC_ORIGIN: publicOrigin,
     REMOTE_VAULT_DB: db,
+    SELF_HOSTED_MODE: 'true',
     RESEND_API_KEY: 're_test_key_123456',
     RESEND_FROM: 'Pharmasoins <noreply@example.com>',
     EMAIL_RECEIPT_AUTH_TOKEN: 'rcpt-secret-token-1234',

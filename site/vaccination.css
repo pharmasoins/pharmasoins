@@ -256,15 +256,15 @@ body.consultation-dashboard.vacc-focus-mode #vaccination-panel .vacc-right-sideb
   align-self: start;
   display: grid;
   gap: 0.35rem;
-  grid-template-rows: minmax(0, 1fr) 24px var(--vacc-calendar-height);
-  height: calc(100dvh - 110px);
+  grid-template-rows: auto auto auto;
+  height: auto;
   position: sticky;
   top: 5.2rem;
 }
 
 #vaccination-panel .vacc-editor-panel {
   min-height: 0;
-  overflow-y: auto;
+  overflow-y: visible;
   padding: 0.85rem;
 }
 

@@ -6,7 +6,12 @@ import { INTAKE_PHI } from "./scripts/curate.mjs";
 export const PHARMASOINS_ONTOLOGY = "https://pharmasoins.ca/ontology#";
 export const PHARMASOINS_CURATION_LABEL = "automatically curated; not human verified";
 export const PHARMASOINS_CURATION_WARNING = "Source-backed SWM protocols and catalog entries may be automatically curated; not human verified. Review statuses remain distinct and retrieval does not certify clinical correctness. A pharmacist must verify clinical applicability and official sources (OPQ, INESSS, RAMQ, Santé Canada) at use time.";
-const INDEX_CACHE_TTL_MS = 60_000;
+const RAW_INDEX_CACHE_TTL_MS = Number(process.env.PHARMASOINS_INDEX_CACHE_TTL_MS);
+const INDEX_CACHE_TTL_MS = Number.isFinite(RAW_INDEX_CACHE_TTL_MS) && RAW_INDEX_CACHE_TTL_MS >= 5_000
+  ? Math.min(RAW_INDEX_CACHE_TTL_MS, 3_600_000)
+  : 600_000;
+const DETAIL_CACHE_MAX = 256;
+const detailEntityCache = new Map();
 const protocolIndexCache = new Map();
 const catalogEntriesCache = new Map();
 const decisionTreeIndexCache = new Map();
@@ -31,7 +36,29 @@ const ramqCodesIndexCache = new Map();
 export const PRACTICE_NOTES_SUBGRAPH_NAME = "practice-notes";
 export const PRACTICE_NOTES_WARNING = "Human-curated anecdotal peer field notes from the isolated `practice-notes` sub-graph (`unverified-anecdote`). These notes provide supplementary practical context only and NEVER constitute official RAMQ billing adjudication or OPQ/INESSS clinical authority. A licensed Quebec pharmacist must verify applicability against current official sources.";
 
+function getCachedDetail(cacheKey) {
+  const hit = detailEntityCache.get(cacheKey);
+  if (!hit) return undefined;
+  if (hit.expiresAt <= Date.now()) {
+    detailEntityCache.delete(cacheKey);
+    return undefined;
+  }
+  // Refresh LRU recency
+  detailEntityCache.delete(cacheKey);
+  detailEntityCache.set(cacheKey, hit);
+  return structuredClone(hit.data);
+}
+
+function setCachedDetail(cacheKey, data) {
+  if (detailEntityCache.size >= DETAIL_CACHE_MAX) {
+    const oldestKey = detailEntityCache.keys().next().value;
+    if (oldestKey !== undefined) detailEntityCache.delete(oldestKey);
+  }
+  detailEntityCache.set(cacheKey, { expiresAt: Date.now() + INDEX_CACHE_TTL_MS, data: structuredClone(data) });
+}
+
 export function clearPharmasoinsGraphCache() {
+  detailEntityCache.clear();
   protocolIndexCache.clear();
   catalogEntriesCache.clear();
   decisionTreeIndexCache.clear();
@@ -472,12 +499,23 @@ const STOPWORDS = new Set([
   "symptomes", "jours", "jour", "depuis", "tout", "tous", "tres", "bien", "avoir", "etre",
 ]);
 
+const MCP_EXTRA_PHI_PATTERNS = [
+  /(?<![A-Z0-9])[A-Z]{4}(?:[\s.\-\u2010-\u2015/]?\d{2}){4}(?!\d)/i,
+  /(?<!\d)(?:\+?1[\s.\-\u2010-\u2015/]?)?\(?\d{3}\)?[\s.\-\u2010-\u2015/]?\d{3}[\s.\-\u2010-\u2015/]?\d{2}[\s.\-\u2010-\u2015/]?\d{2}(?!\d)/,
+  /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/iu,
+  /\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][\s.\-\u2010-\u2015]?\d[ABCEGHJ-NPRSTV-Z]\d\b/i,
+  /\b(?:ddn|dob|date\s+de\s+naissance|n[eé]e?\s+le|born)\b(?:\s*[:=])?\s*\d{1,2}[-/.\u2010-\u2015]\d{1,2}[-/.\u2010-\u2015](?:(?:19|20)?\d{2})\b/iu,
+  /\b(?:M\.|Mme\.?|Mlle\.?|Monsieur|Madame|Mr\.?|Mrs\.?|Ms\.?)\s+[A-ZÀ-Ö][A-Za-zÀ-ÖØ-öø-ÿ'’-]{1,}/u,
+  /(?<![\p{L}\p{N}])\d{1,5}\s*,?\s+(?:rue|avenue|ave\.?|boul\.?|boulevard|chemin|street|st\.?|road|rd\.?)\s+[\p{L}\p{N}'’.-]+/iu,
+];
+
 function assertNoPhi(value, name) {
   if (typeof value !== "string") return "";
   if (/[\u0000-\u001f\u007f-\u009f]/u.test(value)) {
     throw new Error(`Invalid control characters in ${name}`);
   }
-  if (INTAKE_PHI.test(value)) {
+  const normalized = value.normalize("NFKC");
+  if (INTAKE_PHI.test(normalized) || MCP_EXTRA_PHI_PATTERNS.some((re) => re.test(normalized))) {
     throw new Error(`Patient-identifying information is not accepted in ${name}`);
   }
   return value.trim();
@@ -958,6 +996,12 @@ export async function getProtocol(id, { language = "fr", graphId, request = dkgR
   if (!SAFE_PROTOCOL_ID.test(cleanId)) {
     throw new Error("Invalid protocol id");
   }
+  const targetGraph = graphId || pharmasoinsGraphId();
+  const cacheKey = `proto:${targetGraph}:${language}:${cleanId}`;
+  if (request === dkgRequest) {
+    const cached = getCachedDetail(cacheKey);
+    if (cached !== undefined) return cached;
+  }
   const baseUri = `${PROTOCOL_BASE_PREFIX}${encodeURIComponent(cleanId)}`;
   const escaped = escapeSparqlString(baseUri);
   const rows = await runSwmQuery(
@@ -965,16 +1009,18 @@ export async function getProtocol(id, { language = "fr", graphId, request = dkgR
   ?s ?p ?o .
   FILTER(STR(?s) = "${escaped}" || STRSTARTS(STR(?s), "${escaped}#"))
 } LIMIT 1500`,
-    { graphId, request },
+    { graphId: targetGraph, request },
   );
   const protocol = assembleProtocol(rows, baseUri, cleanId, language);
   if (!protocol) return null;
-  return {
-    contextGraphId: graphId || pharmasoinsGraphId(),
+  const out = {
+    contextGraphId: targetGraph,
     view: "shared-working-memory",
     protocol,
     warning: PHARMASOINS_CURATION_WARNING,
   };
+  if (request === dkgRequest) setCachedDetail(cacheKey, out);
+  return out;
 }
 
 function assembleDecisionTree(triples, baseUri, idHint, language = "fr") {
@@ -1609,6 +1655,12 @@ export async function getGuideline(id, { section = "all", language = "fr", graph
   if (!GUIDELINE_SECTIONS.has(cleanSection)) {
     throw new Error("Invalid guideline section");
   }
+  const targetGraph = graphId || pharmasoinsGraphId();
+  const cacheKey = `guide:${targetGraph}:${language}:${cleanSection}:${cleanId}`;
+  if (request === dkgRequest) {
+    const cached = getCachedDetail(cacheKey);
+    if (cached !== undefined) return cached;
+  }
   const baseUri = `${GUIDELINE_BASE_PREFIX}${encodeURIComponent(cleanId)}`;
   const escaped = escapeSparqlString(baseUri);
   const rows = await runSwmQuery(
@@ -1616,17 +1668,19 @@ export async function getGuideline(id, { section = "all", language = "fr", graph
   ?s ?p ?o .
   FILTER(STR(?s) = "${escaped}" || STRSTARTS(STR(?s), "${escaped}#"))
 } LIMIT 8000`,
-    { graphId, request },
+    { graphId: targetGraph, request },
   );
   const guideline = assembleGuideline(rows, baseUri, cleanId, language, cleanSection);
   if (!guideline) return null;
-  return {
-    contextGraphId: graphId || pharmasoinsGraphId(),
+  const out = {
+    contextGraphId: targetGraph,
     view: "shared-working-memory",
     section: cleanSection,
     guideline,
     warning: PHARMASOINS_CURATION_WARNING,
   };
+  if (request === dkgRequest) setCachedDetail(cacheKey, out);
+  return out;
 }
 
 const BILLING_LIST_PREDICATES = { billableWhen: "billableWhen", notBillableWhen: "notBillableWhen", limit: "limits", note: "notes" };
@@ -3012,6 +3066,11 @@ export async function getClinicalEvidence(id, { language = "fr", graphId, reques
   if (!SAFE_PROTOCOL_ID.test(cleanId)) throw new Error("Invalid clinical evidence id");
 
   const targetGraph = graphId || pharmasoinsGraphId();
+  const cacheKey = `ev:${targetGraph}:${language}:${cleanId}`;
+  if (request === dkgRequest) {
+    const cached = getCachedDetail(cacheKey);
+    if (cached !== undefined) return cached;
+  }
   const resolveRows = await runSwmQuery(
     `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
 PREFIX dcterms: <http://purl.org/dc/terms/>
@@ -3125,12 +3184,14 @@ SELECT ?item WHERE {
     item.citations = [];
   }
 
-  return {
+  const out = {
     contextGraphId: targetGraph,
     view: "shared-working-memory",
     item: stripLoc(item),
     warning: PHARMASOINS_CURATION_WARNING,
   };
+  if (request === dkgRequest) setCachedDetail(cacheKey, out);
+  return out;
 }
 
 async function fetchDrugReferenceIndex({ graphId, language = "fr", request = dkgRequest } = {}) {
@@ -6946,6 +7007,12 @@ export async function getDecisionTree(id, { language = "fr", graphId, request = 
   if (!SAFE_PROTOCOL_ID.test(cleanId)) {
     throw new Error("Invalid decision tree id");
   }
+  const targetGraph = graphId || pharmasoinsGraphId();
+  const cacheKey = `tree:${targetGraph}:${language}:${cleanId}`;
+  if (request === dkgRequest) {
+    const cached = getCachedDetail(cacheKey);
+    if (cached !== undefined) return cached;
+  }
   const baseUri = `${DECISION_TREE_BASE_PREFIX}${encodeURIComponent(cleanId)}`;
   const escaped = escapeSparqlString(baseUri);
   const rows = await runSwmQuery(
@@ -6953,16 +7020,18 @@ export async function getDecisionTree(id, { language = "fr", graphId, request = 
   ?s ?p ?o .
   FILTER(STR(?s) = "${escaped}" || STRSTARTS(STR(?s), "${escaped}#"))
 } LIMIT 1500`,
-    { graphId, request },
+    { graphId: targetGraph, request },
   );
   const decisionTree = assembleDecisionTree(rows, baseUri, cleanId, language);
   if (!decisionTree) return null;
-  return {
-    contextGraphId: graphId || pharmasoinsGraphId(),
+  const out = {
+    contextGraphId: targetGraph,
     view: "shared-working-memory",
     decisionTree,
     warning: PHARMASOINS_CURATION_WARNING,
   };
+  if (request === dkgRequest) setCachedDetail(cacheKey, out);
+  return out;
 }
 
 export async function searchProtocols({
@@ -7879,7 +7948,8 @@ export async function searchClinicalKnowledge({
     contextGraphId: targetGraph,
     view: "shared-working-memory",
     queryTerms: terms.expandedTerms.slice(0, 24),
-    allergiesConsidered: cleanAllergies.slice(0, 12),
+    allergiesProvidedNotChecked: cleanAllergies.slice(0, 12),
+    allergiesScreeningPerformed: false,
     matchedProtocols: detailedProtocols.length ? detailedProtocols : rankedProtocols.slice(0, safeDetailLimit),
     matchedGuidelines: detailedGuidelines,
     matchedDecisionTrees: detailedDecisionTrees,

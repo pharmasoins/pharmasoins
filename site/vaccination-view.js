@@ -10,6 +10,14 @@ const MANUAL_DOSE_VACCINES = {
   dcat: 'dcaT',
   vph: 'VPH',
 };
+const MANUAL_DOSE_VACCINES_EN = {
+  hepA: 'Hep A',
+  hepB: 'Hep B',
+  hepAB: 'Hep A+B',
+  dcat: 'Tdap',
+  vph: 'HPV',
+};
+const manualVaccineName = (key) => (isVaccEn() ? MANUAL_DOSE_VACCINES_EN[key] : MANUAL_DOSE_VACCINES[key]) || MANUAL_DOSE_VACCINES[key] || key;
 const MANUAL_VACCINE_KEYS = Object.keys(MANUAL_DOSE_VACCINES);
 const VACCINE_KEYS = ['grippe', 'covid', 'pneumonie', 'zona', 'vrs', ...MANUAL_VACCINE_KEYS, 'other'];
 const STATUS_LABELS = {
@@ -35,14 +43,14 @@ const STATUS_LABELS_EN = {
 const isVaccEn = () => document.documentElement?.dataset?.siteLang === 'en';
 const vaccStatusLabel = (status) => (isVaccEn() ? (STATUS_LABELS_EN[status] || STATUS_LABELS[status] || status) : (STATUS_LABELS[status] || status));
 const PRE_IMMUNIZATION_QUESTIONS = [
-  ['health', 'Avez-vous un problème de santé nécessitant un suivi médical, prenez-vous des médicaments ou votre état de santé a-t-il changé récemment?'],
-  ['immunosuppression', 'Votre système immunitaire est-il affaibli par une maladie ou par des médicaments?'],
-  ['reactions', 'Avez-vous déjà eu une réaction allergique grave ou une réaction après un vaccin nécessitant des soins médicaux?'],
-  ['coagulation', 'Avez-vous un trouble de la coagulation ou prenez-vous un anticoagulant?'],
-  ['bloodProducts', 'Avez-vous reçu une transfusion ou des immunoglobulines dans les 11 derniers mois, ou un vaccin vivant dans les 4 dernières semaines?'],
-  ['pregnancy', 'Êtes-vous enceinte ou pourriez-vous l’être?'],
-  ['maternalBiologics', 'Pour un nourrisson de moins de 6 mois : sa mère a-t-elle reçu un médicament biologique pendant la grossesse?'],
-  ['precautions', 'Existe-t-il une autre contre-indication ou précaution à vérifier selon le Protocole d’immunisation du Québec (PIQ)?'],
+  ['health', 'Avez-vous un problème de santé nécessitant un suivi médical, prenez-vous des médicaments ou votre état de santé a-t-il changé récemment ?'],
+  ['immunosuppression', 'Votre système immunitaire est-il affaibli par une maladie ou par des médicaments ?'],
+  ['reactions', 'Avez-vous déjà eu une réaction allergique grave ou une réaction après un vaccin nécessitant des soins médicaux ?'],
+  ['coagulation', 'Avez-vous un trouble de la coagulation ou prenez-vous un anticoagulant ?'],
+  ['bloodProducts', 'Avez-vous reçu une transfusion ou des immunoglobulines dans les 11 derniers mois, ou un vaccin vivant dans les 4 dernières semaines ?'],
+  ['pregnancy', 'Êtes-vous enceinte ou pourriez-vous l’être ?'],
+  ['maternalBiologics', 'Pour un nourrisson de moins de 6 mois : sa mère a-t-elle reçu un médicament biologique pendant la grossesse ?'],
+  ['precautions', 'Existe-t-il une autre contre-indication ou précaution à vérifier selon le Protocole d’immunisation du Québec (PIQ) ?'],
 ];
 const LOT_VACCINE_LABELS = {
   grippe: 'Grippe',
@@ -170,7 +178,7 @@ function buildTriageNode(prefix = '') {
   const pneumonieTriage = el('div', 'vacc-triage-vaccine hidden');
   pneumonieTriage.id = p('PneumonieTriage');
   pneumonieTriage.append(
-    makeSelectLabel('Dose contre la pneumonie reçue depuis 65 ans?', p('PneumoniaDoseAfter65'), [
+    makeSelectLabel('Dose contre la pneumonie reçue depuis 65 ans ?', p('PneumoniaDoseAfter65'), [
       ['', 'Choisir'],
       ['oui', 'Oui'],
       ['non', 'Non'],
@@ -332,7 +340,12 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
     const node = $('#vacc-syncStatus');
     if (!node) return;
     node.className = `vacc-sync-status ${mode}`;
-    node.textContent = text;
+    const en = isVaccEn();
+    const mapped = en
+      ? (text === 'Synchronisé' ? 'Synced' : (text === 'Synchronisation interrompue' ? 'Sync interrupted' : text))
+      : text;
+    node.dataset.rawStatus = text;
+    node.textContent = mapped;
   }
 
   function setFormError(message = '') {
@@ -385,15 +398,15 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
     $('#vacc-restoreMode').disabled = !pharmacist || !configured;
 
     if (!pharmacist) {
-      $('#vacc-backupNotice').textContent = 'Sauvegarde AES-256-GCM et révision en lot réservées au compte pharmacien.';
+      $('#vacc-backupNotice').textContent = 'La sauvegarde chiffrée et la révision en lot sont réservées au compte pharmacien.';
       clearPendingRestore();
     } else if (!configured) {
       $('#vacc-backupNotice').textContent = 'Sauvegarde chiffrée indisponible : aucune clé de sauvegarde serveur configurée.';
       clearPendingRestore();
     } else if (backupStatus.legacyImportSupported) {
-      $('#vacc-backupNotice').textContent = 'Les sauvegardes de vaccination sont chiffrées par enveloppe AES-256-GCM liée à cette pharmacie. En mode dossier local partagé, « Choisir une sauvegarde » accepte aussi un export JSON Réclamacie (reclamacie-vaccination), validé et chiffré localement sans transmission en clair.';
+      $('#vacc-backupNotice').textContent = 'Les sauvegardes de vaccination sont chiffrées et liées à cette pharmacie. En mode dossier local partagé, « Choisir une sauvegarde » accepte aussi un export JSON Réclamacie (reclamacie-vaccination), validé et chiffré localement sans transmission en clair.';
     } else {
-      $('#vacc-backupNotice').textContent = 'Les sauvegardes de vaccination sont chiffrées par enveloppe AES-256-GCM liée à cette pharmacie (jamais de données patients en clair).';
+      $('#vacc-backupNotice').textContent = 'Les sauvegardes de vaccination sont chiffrées et liées à cette pharmacie (jamais de données patients en clair).';
     }
   }
 
@@ -415,7 +428,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
 
   function manualVaccineLabel(record, key) {
     const dose = { 1: '1re', 2: '2e', 3: '3e', 4: '4e' }[record.vaccineDetails?.doseNumbers?.[key]];
-    return `${MANUAL_DOSE_VACCINES[key]}${dose ? ` · ${dose} dose` : ''}`;
+    return `${manualVaccineName(key)}${dose ? ` · ${dose} dose` : ''}`;
   }
 
   function vaccinesFromForm(prefix = '') {
@@ -578,13 +591,13 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
 
   function dateLabel(value) {
     const date = new Date(`${value}T12:00:00`);
-    if (Number.isNaN(date.getTime())) return 'Horaire';
-    return new Intl.DateTimeFormat('fr-CA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+    if (Number.isNaN(date.getTime())) return isVaccEn() ? 'Schedule' : 'Horaire';
+    return new Intl.DateTimeFormat(isVaccEn() ? 'en-CA' : 'fr-CA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
   }
 
   function shortDateLabel(value) {
     const date = new Date(`${value}T12:00:00`);
-    return new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+    return new Intl.DateTimeFormat(isVaccEn() ? 'en-CA' : 'fr-CA', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
   }
 
   function fluProductLabel(product) {
@@ -1128,7 +1141,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
   async function handleQuickError(err) {
     if (err.status === 409 || err.status === 410) {
       await loadBootstrap();
-      showToast('Modification concurrente: horaire actualisé');
+      showToast('Modification concurrente : horaire actualisé');
     } else {
       setSyncStatus('offline', 'Synchronisation interrompue');
       showToast(`Erreur: ${err.message}`);
@@ -1419,7 +1432,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
         else appointments.push(saved);
       }
       manifestStamp = result.manifestUpdatedAt || manifestStamp;
-      showToast(result.appointment ? `2e dose cédulée : ${shortDateLabel(result.appointment.date)} à ${result.appointment.time}` : '2e dose déjà cédulée');
+      showToast(result.appointment ? `2e dose cédulée : ${shortDateLabel(result.appointment.date)} à ${result.appointment.time}` : '2e dose déjà planifiée');
     } catch (err) {
       if (token !== mountToken) return;
       if (err.status === 409 || err.status === 410) await loadBootstrap();
@@ -1508,7 +1521,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
       const booked = Boolean(appointment.vaccineDetails.shingrixSecondDoseAppointmentId);
       const pending = pendingShingrix.has(appointment.id);
       const button = actionButton(
-        booked ? '2e dose déjà cédulée' : pending ? 'Planification…' : 'Céduler 2e dose',
+        booked ? '2e dose déjà planifiée' : pending ? 'Planification…' : 'Céduler 2e dose',
         'secondary vacc-shingrix-second-dose',
         () => scheduleShingrixSecondDose(appointment),
       );
@@ -1964,7 +1977,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
     const selectedDate = $('#vacc-scheduleDate').value;
     const today = localDate();
 
-    $('#vacc-monthLabel').textContent = new Intl.DateTimeFormat('fr-CA', { month: 'long', year: 'numeric' }).format(first);
+    $('#vacc-monthLabel').textContent = new Intl.DateTimeFormat(isVaccEn() ? 'en-CA' : 'fr-CA', { month: 'long', year: 'numeric' }).format(first);
     grid.replaceChildren();
     const daysInMonth = new Date(year, month, 0).getDate();
     const cellCount = Math.max(35, Math.ceil((((first.getDay() + 6) % 7) + daysInMonth) / 7) * 7);
@@ -2136,12 +2149,16 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
     const present = dayAppointments.filter((item) => item.status === 'present').length;
     const vaccinated = dayAppointments.filter((item) => item.status === 'vaccine').length;
     const absent = dayAppointments.filter((item) => item.status === 'absent').length;
-    $('#vacc-daySummary').textContent = `Présents ${present} · Vaccinés ${vaccinated} · Absents ${absent}`;
+    $('#vacc-daySummary').textContent = isVaccEn()
+      ? `Arrived ${present} · Vaccinated ${vaccinated} · No-show ${absent}`
+      : `Présents ${present} · Vaccinés ${vaccinated} · Absents ${absent}`;
 
     const future = appointments
       .filter((item) => item.date > localDate() && isScheduled(item))
       .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
-    $('#vacc-futureSummary').textContent = future.length ? `À venir ${future.length} · Prochain ${shortDateLabel(future[0].date)}` : 'À venir 0';
+    $('#vacc-futureSummary').textContent = future.length
+      ? (isVaccEn() ? `Upcoming ${future.length} · Next ${shortDateLabel(future[0].date)}` : `À venir ${future.length} · Prochain ${shortDateLabel(future[0].date)}`)
+      : (isVaccEn() ? 'Upcoming 0' : 'À venir 0');
 
     renderStats();
     renderMonthCalendar();
@@ -2298,7 +2315,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
   }
 
   function validatePatientRecord(record, { appointment = false } = {}) {
-    if (appointment && (!record.date || !record.time)) return 'Date et heure sont requises.';
+    if (appointment && (!record.date || !record.time)) return isVaccEn() ? 'Date and time are required.' : 'Date et heure sont requises.';
     if (!record.name || !record.phone) return 'Nom et téléphone sont requis.';
     if (!/^[A-Z]{4}\d{8}$/.test(record.ramq.replace(/[^A-Z0-9]/g, '').toUpperCase())) return 'Entrez un RAMQ valide: 4 lettres et 8 chiffres.';
     if (record.birthDate && !ageOnDate(record.birthDate)) return 'Entrez une date de naissance valide.';
@@ -2733,7 +2750,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
         await loadBootstrap();
         renderScheduleSlots();
         setScheduleInterestError(err.status === 409 && /déjà pris/i.test(err.message)
-          ? 'Ce créneau vient d’être pris. Choisissez une autre case.'
+          ? 'Ce créneau vient d’être pris. Choisissez une autre case horaire.'
           : 'Ce patient a été modifié sur un autre poste. Liste actualisée.');
       } else {
         setScheduleInterestError(`Planification impossible: ${err.message}`);
@@ -2841,6 +2858,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
       const en = isVaccEn();
       const set = (sel, txt) => { const n = $(sel); if (n) n.textContent = txt; };
       set('#vacc-editorPanel .eyebrow', en ? 'FILE' : 'DOSSIER');
+      set('#vacc-datetime-legend', en ? 'Date and time' : 'Date et heure');
       const idVal = $('#vacc-appointmentId')?.value;
       set('#vacc-editorTitle', idVal
         ? (en ? 'Edit appointment' : 'Modifier le rendez-vous')
@@ -2863,6 +2881,25 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
           if (!opt.value) opt.textContent = en ? 'All statuses' : 'Tous les statuts';
           else opt.textContent = vaccStatusLabel(opt.value);
         }
+      }
+      for (const [key, field] of [['dcat', 'Dcat'], ['vph', 'Vph']]) {
+        const labelTxt = manualVaccineName(key);
+        for (const checkId of [`#vacc-vaccine${field}`, `#vacc-interestVaccine${field}`]) {
+          const chk = $(checkId);
+          const lbl = chk?.closest('label');
+          if (!lbl) continue;
+          const span = lbl.querySelector('span');
+          if (span) span.textContent = labelTxt;
+          else {
+            const t = [...lbl.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim());
+            if (t) t.nodeValue = ` ${labelTxt}`;
+          }
+        }
+      }
+      const syncNode = $('#vacc-syncStatus');
+      if (syncNode?.dataset?.rawStatus) {
+        const mode = syncNode.classList.contains('offline') ? 'offline' : 'online';
+        setSyncStatus(mode, syncNode.dataset.rawStatus);
       }
       renderOverdue();
       render();

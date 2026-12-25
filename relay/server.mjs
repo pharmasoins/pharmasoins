@@ -24,6 +24,8 @@ const RAMQ_MODULE = fileURLToPath(new URL('../clinical/shared/ramq.mjs', import.
 const INPUT_FORMAT_MODULE = fileURLToPath(new URL('../clinical/shared/input-format.mjs', import.meta.url));
 const PRIVACY_PIPELINE_MODULE = fileURLToPath(new URL('../clinical/shared/privacy-pipeline.mjs', import.meta.url));
 const CLINICAL_METRICS_MODULE = fileURLToPath(new URL('../clinical/shared/clinical-metrics.mjs', import.meta.url));
+const AI_ENDPOINT_MODULE = fileURLToPath(new URL('../clinical/shared/ai-endpoint.mjs', import.meta.url));
+const PII_GUARD_MODULE = fileURLToPath(new URL('../clinical/shared/pii-guard.mjs', import.meta.url));
 const CONSULTATION_PUBLIC = fileURLToPath(new URL('../clinical/public/consultation/', import.meta.url));
 const STAFF_PAGE = fileURLToPath(new URL('../site/equipe.html', import.meta.url));
 const INVITE_PAGE = fileURLToPath(new URL('../site/invitation.html', import.meta.url));
@@ -793,6 +795,8 @@ export function createRelayApp({ config, store = null, now = () => Date.now(), l
   app.get('/relay/v1/input-format.js', (_req, res) => page(res, INPUT_FORMAT_MODULE, 'text/javascript'));
   app.get('/relay/v1/privacy-pipeline.js', (_req, res) => page(res, PRIVACY_PIPELINE_MODULE, 'text/javascript'));
   app.get('/relay/v1/clinical-metrics.js', (_req, res) => page(res, CLINICAL_METRICS_MODULE, 'text/javascript'));
+  app.get('/relay/v1/ai-endpoint.js', (_req, res) => page(res, AI_ENDPOINT_MODULE, 'text/javascript'));
+  app.get('/relay/v1/pii-guard.js', (_req, res) => page(res, PII_GUARD_MODULE, 'text/javascript'));
   app.get('/consultation/assets/consultation.css', (_req, res) => page(res, `${CONSULTATION_PUBLIC}consultation.css`, 'text/css'));
   app.get('/consultation/assets/staff.js', (_req, res) => page(res, `${CONSULTATION_PUBLIC}staff.js`, 'text/javascript'));
   app.get('/consultation/assets/invite.js', (_req, res) => page(res, `${CONSULTATION_PUBLIC}invite.js`, 'text/javascript'));

@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Pharmasoins Oracle VPS Critical State Backup Timer
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 UTC
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

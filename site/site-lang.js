@@ -20,6 +20,7 @@ export const SITE_PAGE_EN = Object.freeze({
     footerPrivacy: 'Privacy',
     footerTerms: 'Terms',
     footerGithub: 'GitHub',
+    footerFacebook: 'Facebook',
     footerDonate: 'Donate',
     footerFeedback: 'Feedback',
     footerRprpTitle: 'Privacy Officer (RPRP) — Pharmacist',
@@ -182,6 +183,7 @@ export const SITE_PAGE_EN = Object.freeze({
     comm3Title: 'Submit changes on GitHub',
     comm3Desc: 'Browse the public source code, open an issue, or submit a pull request directly.',
     commGithubLabel: 'View project on GitHub',
+    commFacebookLabel: 'Follow on Facebook',
     commIssuesBtn: 'Suggest an improvement →',
     commEmailPrefix: 'Prefer email? Reach us at',
     commEmailSuffix: '(no patient data).',
@@ -350,13 +352,13 @@ export const SITE_PAGE_EN = Object.freeze({
     a4: 'In an emergency, call 911 immediately or go to the nearest emergency department. For non-urgent health needs, you can also call Info-Santé at 811.',
     hPatients: 'Patients',
     q5: 'How do I prepare or show my request with Pharmasoins?',
-    a5: 'Open the Patient space or scan the QR code displayed at your pharmacy and fill out the form step by step on your phone or computer. With your pharmacy’s QR code, your end-to-end encrypted request is delivered automatically to the pharmacy’s dashboard (with a backup offline PSV1: QR if disconnected or in strict offline mode). Without a target pharmacy, the form generates an offline encrypted QR code (PSQ1:) and a 12-character random access code (valid 7 days) to present at the counter — that code is never drawn onto downloaded PNG images. Reminder emails strictly accept opaque server-relayed links (#case= or #r=), never offline encrypted QR payloads (#q= or #v=).',
+    a5: 'Open the Patient space or scan the QR code displayed at your pharmacy and fill out the form step by step on your phone or computer. With your pharmacy’s QR code, your request is encrypted directly in your browser for that pharmacy’s public key and delivered automatically to its dashboard (with a backup offline PSV1: QR if disconnected or in strict offline mode). Without a target pharmacy, the form generates an offline encrypted QR code (PSQ1:) and a 12-character random access code (valid 7 days) to present at the counter — that code is never drawn onto downloaded PNG images. On public pharmasoins.ca, hosted receipt email is disabled; on private self-hosted deployments, reminder emails strictly accept opaque server-relayed links (#case= or #r=), never offline encrypted QR payloads (#q= or #v=).',
     q6: 'My pharmacy does not use Pharmasoins yet — can I still show them my QR code?',
     a6: 'Yes. Even if your pharmacy does not yet have a Pharmasoins workspace, they can read your request right on screen by entering your 12-character access code, or create their shared local encrypted folder for free in a few minutes to track follow-ups.',
     q7: 'Do I need to create an account or remember a password?',
     a7: 'No. Patients never create an account or password. The form generates an encrypted QR code and a 12-character random access code (valid 7 days) directly in your browser; that code is never drawn onto downloaded PNG images.',
     q8: 'Where are my answers and drafts stored?',
-    a8: 'Your answers stay on your device first (a temporary RAMQ-free draft up to 7 days and your local receipt in “My requests”). When using a pharmacy’s waiting-room QR online, an end-to-end encrypted envelope (readable only by that pharmacy) passes temporarily through an ephemeral 24-hour zero-knowledge drop box and is deleted as soon as the pharmacy pulls it into its local folder. Zero plaintext clinical data or central patient database is kept on Pharmasoins servers. Demonstration mode writes nothing to browser storage.',
+    a8: 'Your answers stay on your device first (a temporary RAMQ-free draft up to 7 days and your local receipt in “My requests”). When using a pharmacy’s waiting-room QR online, an envelope encrypted in your browser for that pharmacy’s public key passes temporarily through an ephemeral 24-hour zero-knowledge drop box and is deleted as soon as the pharmacy pulls it into its local folder. Zero plaintext clinical data or central patient database is kept on Pharmasoins servers. Demonstration mode writes nothing to browser storage.',
     hPharmacies: 'Pharmacists and pharmacy teams',
     q9: 'How can my pharmacy activate its dashboard and receive requests?',
     a9: 'Open the Pharmacy space and choose a secure shared folder on your pharmacy’s local network, encrypted with AES-256-GCM and a team password by default (no web account registration or installer needed). You can try Test mode first to explore safely. Once open, print your waiting-room QR poster or share a short message (copy-paste into Ubik, PrioRx, Assyst Rx, RxPro, or Kroll, or open a draft in your own email): completed forms arrive automatically encrypted on your dashboard, and you can also scan backup QR codes via “Scan patient QR” or enter a request in assisted mode.',
@@ -472,21 +474,22 @@ function applySharedChrome(lang) {
   setText(document.querySelector('.mark small, .brand small'), s.brandSub, lang);
   for (const [sel, val] of [
     ['header nav a[href="/"]', s.navHome],
-    ['header nav a[href="/patient.html"]', s.navPatient],
-    ['header nav a[href="/professionnel.html"]', s.navPharmacist],
-    ['header nav a[href="/documents.html"]', s.navDocs],
-    ['header nav a[href="/faq.html"]', s.navFaq],
-    ['header nav a[href="/don.html"]', s.navDonate],
+    ['header nav a[href="/patient"], header nav a[href="/patient.html"]', s.navPatient],
+    ['header nav a[href="/professionnel"], header nav a[href="/professionnel.html"]', s.navPharmacist],
+    ['header nav a[href="/documents"], header nav a[href="/documents.html"]', s.navDocs],
+    ['header nav a[href="/faq"], header nav a[href="/faq.html"]', s.navFaq],
+    ['header nav a[href="/don"], header nav a[href="/don.html"]', s.navDonate],
     ['header nav a[href^="/commentaires"]', s.footerFeedback],
     ['header nav a[href="/inscription"]', SITE_PAGE_EN.connexion.register],
     ['header nav a[href="/connexion"]', SITE_PAGE_EN.professionnel.signIn],
     ['footer a[href="/"]', s.navHome],
     ['footer a[href="/#a-propos"]', s.footerAbout],
-    ['footer a[href="/documents.html"]', s.navDocs],
-    ['footer a[href="/faq.html"]', s.navFaq],
-    ['footer a[href="/documents.html#confidentialite"]', s.footerPrivacy],
+    ['footer a[href="/documents"], footer a[href="/documents.html"]', s.navDocs],
+    ['footer a[href="/faq"], footer a[href="/faq.html"]', s.navFaq],
+    ['footer a[href="/documents#confidentialite"], footer a[href="/documents.html#confidentialite"]', s.footerPrivacy],
     ['footer a[href="#confidentialite"]', s.footerPrivacy],
-    ['footer a[href="/conditions.html"]', s.footerTerms],
+    ['footer a[href="/conditions"], footer a[href="/conditions.html"]', s.footerTerms],
+    ['footer a[href="/professionnel"], footer a[href="/professionnel.html"]', s.navPharmacist],
     ['footer a[href="https://github.com/pharmasoins/pharmasoins"]', s.footerGithub],
     ['footer a[href^="/don"]', s.footerDonate],
     ['footer a[href^="/commentaires"]', s.footerFeedback],
@@ -665,6 +668,7 @@ function applyProfessionnelPage(lang) {
   setText(document.getElementById('comm-3-h'), c.comm3Title, lang);
   setText(document.getElementById('comm-3-p'), c.comm3Desc, lang);
   setText(document.getElementById('communaute-github-label'), c.commGithubLabel, lang);
+  setText(document.getElementById('communaute-facebook-label'), c.commFacebookLabel, lang);
   setText(document.getElementById('communaute-issues-btn'), c.commIssuesBtn, lang);
   setText(document.getElementById('communaute-email-prefix'), c.commEmailPrefix, lang);
   setText(document.getElementById('communaute-email-suffix'), c.commEmailSuffix, lang);
@@ -978,7 +982,9 @@ function applyTableauPage(lang) {
     ['wiz-pharmacy-name-label', 'Pharmacy name'],
     ['wiz-pharmacy-save-btn', 'Save'],
     ['wizard-step2-title', 'Choose your AI for real patients'],
+    ['wiz-svg-canada-sub', 'Zero retention'],
     ['wizard-ai-opt-off-title', 'No external AI'],
+    ['wiz-ai-opt-off-pill', '1 click'],
     ['wizard-ai-opt-off-desc', 'Local protocols offline.'],
     ['wizard-ai-opt-cql-title', 'CQL Canada'],
     ['wizard-ai-opt-cql-desc', 'Direct Canadian account (agreement required).'],
@@ -1017,6 +1023,7 @@ function applyTableauPage(lang) {
     ['prod-cql-copy-req-btn', 'Copy'],
     ['byok-cql-prefill-btn', 'Prepare CQL agreement request'],
     ['prod-step-law-title', 'Confirmation (Law 25 / LRSSS)'],
+    ['prod-law-ack-text', 'I understand that Pharmasoins is free open-source software provided without warranty, not certified by Santé Québec, and that our pharmacy keeps its files locally and signs direct agreements with external providers.'],
     ['prod-guide-link', 'Compliance guide'],
     ['prod-privacy-link', 'Privacy policy'],
     ['prod-opt-email-title', 'Pharmacy email'],
@@ -1034,19 +1041,22 @@ function applyTableauPage(lang) {
     ['byok-clear-keys-btn', 'Clear all local keys'],
     ['byok-export-btn', 'Export your settings (.pharmasoins)'],
     ['byok-import-btn', 'Import settings (.pharmasoins)'],
-    ['direct-link-zero-setup-title', 'Quick sharing with no setup'],
-    ['direct-link-copy-pms-btn', 'Copy short message (Ubik / PrioRx / RxPro)'],
-    ['direct-link-copy-sms-btn', 'Copy SMS'],
+    ['direct-link-zero-setup-title', 'Quick sharing (no setup)'],
+    ['direct-link-zero-setup-badge', 'Ready'],
+    ['direct-link-copy-pms-btn', 'Copy SMS'],
+    ['direct-link-copy-sms-btn', 'Copy SMS text'],
     ['direct-link-sms-uri', 'SMS app'],
-    ['direct-link-copy-short-url-btn', 'Ultra-short link (QR at counter)'],
+    ['direct-link-copy-short-url-btn', 'Short link'],
     ['direct-link-open-email-btn', 'Open my email'],
     ['direct-link-copy-email-btn', 'Copy email'],
     ['direct-link-mailto-btn', 'Email app'],
     ['direct-link-copy-url-btn', 'Copy link'],
+    ['direct-link-more-summary', 'More options (Outlook, Gmail, SMS app)'],
+    ['direct-link-open-settings-btn', 'Configure in Settings →'],
     ['ai-self-hosted-test-btn', 'Test local server'],
     ['ai-self-hosted-save', 'Save local server'],
     ['ai-test-btn', 'Test engine'],
-    ['ai-save-btn', 'Save AI settings'],
+    ['ai-save-btn', 'Save preferences'],
     ['ai-reset-btn', 'Reset to default'],
     ['vault-storage-title', 'Shared folder & backups'],
     ['vault-sync-now', 'Sync now'],
@@ -1080,7 +1090,7 @@ function applyTableauPage(lang) {
     ['settings-qr-studio-title', 'Printable waiting-room QR code'],
     ['patient-qr-title', 'QR code — Patient form'],
     ['patient-qr-cancel', 'Close'],
-    ['direct-link-send-title', 'Optional direct sending'],
+    ['direct-link-send-title', 'Automatic sending (SMS / Email)'],
     ['assisted-modal-title', 'Assisted mode'],
     ['followup-edit-title', 'Edit follow-up'],
     ['followup-edit-save', 'Save'],
@@ -1156,15 +1166,16 @@ function applyTableauPage(lang) {
     ['#settings-save-footer h3', 'Intake preferences'],
     ['#opening-hours-section .settings-card-eyebrow', 'Availability'],
     ['#settings-posters-card .settings-card-eyebrow', 'Patient reception'],
-    ['#settings-posters-card .settings-posters-copy p', 'Patients scan this QR code: their forms arrive automatically (end-to-end encrypted) on your dashboard, with an offline backup QR code.'],
+    ['#settings-posters-card .settings-posters-copy p', 'Patients scan this QR code: their forms are encrypted in their browser with your pharmacy key and arrive automatically on your dashboard, with an offline backup QR code.'],
     ['#vault-kiosk-details .settings-accordion-body > p.muted', 'Lets patients complete the form on a counter tablet with direct delivery or a dedicated QR code for your pharmacy.'],
     ['#incoming-alerts-section .settings-card-eyebrow', 'Workstation notifications'],
     ['#settings-ai-section .settings-card-eyebrow', 'Engine & privacy'],
     ['#ai-primary-card .ai-route-eyebrow', 'Primary engine (fast & adaptive)'],
-    ['#ai-primary-details', 'Everyday questions, drafting, and clinical analysis · Processed in Canada (Montreal → British Columbia), with nothing saved.'],
+    ['#ai-primary-details', 'Everyday questions, drafting, and clinical analysis · Processed in Canada, with nothing saved.'],
     ['#ai-deep-card .ai-route-eyebrow', 'Deep mode (on demand)'],
     ['#ai-deep-status-badge', 'Optional'],
     ['#ai-deep-details', 'Used only when you choose “Deep” mode · No text saved and no web search.'],
+    ['#ai-engine-details > summary', 'Technical details and data protection'],
     ['#ai-art77-manage-btn', 'Record or manage attestation'],
     ['#ai-art77-print-shortcut', 'Print signed attestation'],
     ['#vault-storage-section .settings-card-eyebrow', 'Local storage'],
@@ -1210,7 +1221,11 @@ function applyTableauPage(lang) {
     ['#vault-password-details .settings-accordion-title', 'Team password & auto-lock'],
     ['#vault-password-details .settings-accordion-hint', 'Opening password and inactivity timeout'],
     ['#vault-remote-details .settings-accordion-title', 'Remote access (email + password)'],
-    ['#vault-remote-details .settings-accordion-hint', 'View and sync records outside the pharmacy (end-to-end encrypted)'],
+    ['#vault-remote-details .settings-accordion-hint', 'View and sync records outside the pharmacy (encrypted in your browser)'],
+    ['#vault-remote-crypto-hint', 'Browser-side encryption: your consultations stay encrypted with your pharmacy key before upload, and your password is never sent in plaintext to the server.'],
+    ['#vault-remote-quick-summary', 'Off — enable in 1 minute to sign in from outside the pharmacy.'],
+    ['#vault-audit-register-details .settings-accordion-title', 'Audit log & external communications register (LRSSS s. 265)'],
+    ['#vault-audit-register-details .settings-accordion-hint', 'Complete, untruncated log of local record access and external disclosures'],
     ['#vault-import-suivis-details .settings-accordion-title', 'Import clinical follow-ups (Réclamacie)'],
     ['#vault-import-suivis-details .settings-accordion-hint', 'Encrypted local import — duplicates skipped automatically'],
     ['#vault-import-suivis-details p', 'Import your previous follow-up exports from Réclamacie (.json or .csv). Data is converted and protected locally on your pharmacy folder.'],
@@ -1325,7 +1340,6 @@ function applyTableauPage(lang) {
     ['callbacks', 'Accept callback requests'],
     ['kiosk-enabled', 'Enable tablet / kiosk mode'],
     ['kiosk-offline-only', 'Strict offline mode (no online encrypted relay — counter QR scan only)'],
-    ['prod-law-ack-check', 'I understand that Pharmasoins is free open-source software provided without warranty, not certified by Santé Québec, and that our pharmacy keeps its files locally and signs direct agreements with external providers.'],
     ['alert-sound-enabled', 'Play a subtle chime when a new request arrives'],
     ['alert-desktop-enabled', 'Desktop notification (even when Pharmasoins is in the background)'],
     ['ai-self-hosted-dpa-check', 'I confirm a privacy agreement and Law 25 assessment cover this external server.'],
@@ -1389,9 +1403,9 @@ function applyTableauPage(lang) {
     vaccination: 'Vaccination',
   }, lang);
   setSelectOptions(byId('ai-reasoning-select'), {
-    auto: 'Adaptive — Digby-Dart-1 (recommended: fast routine, deep complex)',
-    low: 'Fast — Digby-Dart-1 (lowest latency)',
-    high: 'Deep — DeepSeek-V4.1-Flash-1214 (extended clinical analysis)',
+    auto: 'Adaptive (recommended — fast routine, deep when complex)',
+    low: 'Fast (lowest latency)',
+    high: 'Deep (extended clinical analysis)',
   }, lang);
   setSelectOptions(byId('vault-backup-schedule'), {
     off: 'Disabled (manual only)',
@@ -1535,6 +1549,8 @@ function applyTableauPage(lang) {
     cou: 'Emergency contraception',
     'nouveau-dossier': 'New file',
     vaccination: 'Vaccination',
+    ajustement: 'Adjustment',
+    labo: 'Laboratory',
   }, lang);
 
   // Settings: Accueil & Partage (pharmacy email + SMS options).
@@ -1619,7 +1635,7 @@ function applyTableauPage(lang) {
   }, lang);
   setText(qs('#byok-cql-enabled')?.closest('label')?.querySelector('span'), 'Use the pharmacy CQL account for AI requests', lang);
   setText(qs('#byok-cql-key')?.closest('label')?.querySelector('span'), 'CQL access key (confidential — never sent to Pharmasoins)', lang);
-  setText(byId('byok-cql-save-btn'), 'Save CQL account', lang);
+  setText(byId('byok-cql-save-btn'), 'Save CQL key', lang);
   setText(byId('byok-cql-test-btn'), 'Test connection', lang);
   setText(qs('#byok-cql-card .byok-advanced-details summary'), 'Advanced technical options and CQL links', lang);
   setText(qs('#byok-cql-endpoint')?.closest('label')?.querySelector('span'), 'CQL server address', lang);
@@ -1628,9 +1644,9 @@ function applyTableauPage(lang) {
   setText(qs('#byok-cql-card .byok-inline-btn-wrap > span'), 'Separates your pharmacy temporary memory from others, with zero personal data.', lang);
   setText(byId('byok-cql-salt-regen'), 'Generate a new tag', lang);
   setSelectOptions(byId('ai-reasoning-select'), {
-    auto: 'Adaptive — Digby-Dart-1 (recommended: fast for routine, deeper for complex cases)',
-    low: 'Fast — Digby-Dart-1 (lowest latency)',
-    high: 'Deep — DeepSeek-V4.1-Flash-1214 (extended clinical analysis)',
+    auto: 'Adaptive (recommended — fast routine, deep when complex)',
+    low: 'Fast (lowest latency)',
+    high: 'Deep (extended clinical analysis)',
   }, lang);
   setSelectOptions(byId('ai-default-template-select'), {
     soap: 'SOAP (default — Subjective, Objective, Assessment, Plan)',
@@ -1658,6 +1674,63 @@ function applyTableauPage(lang) {
   setRichNodes(qs('#vault-cloud-folder-warning p'), () => makeStrongLead('Synced folder without password:', ' this folder appears synced to cloud storage (OneDrive / Google Drive / Dropbox / iCloud). Enable a team password below to protect the folder.'), lang);
   setText(qs('#vault-staff-roster-details .settings-accordion-title'), 'Team & named access (local PIN)', lang);
   setText(qs('#vault-staff-roster-details .settings-accordion-hint'), 'Identify each pharmacist, technician, or intern in the audit log', lang);
+  setSelectOptions(byId('vault-backup-schedule'), {
+    off: 'Disabled (manual only)',
+    'on-change': 'On every change (30 s)',
+    hourly: 'Every hour',
+    daily: 'Once a day (recommended)',
+    'on-lock': 'When locking the dashboard',
+  }, lang);
+  setSelectOptions(byId('vault-backup-retention'), {
+    '10': 'Last 10 backups',
+    '30': 'Last 30 backups',
+    '60': 'Last 60 backups',
+    '90': 'Last 90 backups',
+  }, lang);
+  setSelectOptions(byId('vault-backup-remind-days'), {
+    '0': 'No reminder',
+    '3': 'After 3 days',
+    '7': 'After 7 days',
+    '14': 'After 14 days',
+    '30': 'After 30 days',
+  }, lang);
+  setSelectOptions(byId('vault-restore-mode'), {
+    replace: 'Replace current records (full restore)',
+    merge: 'Merge with current records (zero loss)',
+  }, lang);
+  setSelectOptions(byId('vault-idle-timeout'), {
+    '0': 'Disabled (entire session — default)',
+    '900000': '15 minutes (recommended on shared PCs)',
+    '1800000': '30 minutes',
+    '3600000': '1 hour',
+    '14400000': '4 hours',
+    '43200000': '12 hours (full shift)',
+  }, lang);
+  setText(qs('#vault-staff-roster-details .settings-accordion-body > p.hint'), 'Every member added here gets named, auditable access in the encrypted folder. Set a local PIN (4+ digits) to lock user switching at the counter.', lang);
+  setText(qs('#vault-staff-name')?.closest('label')?.querySelector('span'), 'Full name *', lang);
+  setText(qs('#vault-staff-role')?.closest('label')?.querySelector('span'), 'Role', lang);
+  setText(qs('#vault-staff-initials')?.closest('label')?.querySelector('span'), 'Initials', lang);
+  setText(qs('#vault-staff-license')?.closest('label')?.querySelector('span'), 'OPQ license # (optional)', lang);
+  setText(qs('#vault-staff-pin')?.closest('label')?.querySelector('span'), 'Local PIN (4+ digits, optional)', lang);
+  setText(byId('vault-staff-add-btn'), 'Add team member', lang);
+  setText(byId('vault-staff-switch-btn'), 'Switch active user', lang);
+  setText(byId('vault-export-audit-csv'), 'Export audit (CSV)', lang);
+  setText(byId('vault-export-audit-json'), 'Export audit (JSON)', lang);
+  setText(byId('vault-export-comm-csv'), 'Export s. 265 register (CSV)', lang);
+  setText(byId('vault-export-comm-json'), 'Export s. 265 register (JSON)', lang);
+  setText(qs('#vault-comm-channel')?.closest('label')?.querySelector('span'), 'Communication channel', lang);
+  setText(qs('#vault-comm-recipient')?.closest('label')?.querySelector('span'), 'Recipient *', lang);
+  setText(qs('#vault-comm-basis')?.closest('label')?.querySelector('span'), 'Legal basis / consent', lang);
+  setText(qs('#vault-comm-purpose')?.closest('label')?.querySelector('span'), 'Purpose / subject', lang);
+  setText(byId('vault-comm-add-btn'), 'Record in register', lang);
+  setText(qs('#vault-art77-rprp-name')?.closest('label')?.querySelector('span'), 'RPRP / signing pharmacist name *', lang);
+  setText(qs('#vault-art77-rprp-title')?.closest('label')?.querySelector('span'), 'Title / role', lang);
+  setText(qs('#vault-art77-rprp-email')?.closest('label')?.querySelector('span'), 'RPRP email (optional)', lang);
+  setText(qs('#vault-art77-neq')?.closest('label')?.querySelector('span'), 'Pharmacy NEQ (10 digits, optional)', lang);
+  setText(qs('#vault-art77-mandate-details .art77-scope-row legend'), 'Compliance architecture recorded by the pharmacy', lang);
+  setText(qs('#vault-remote-connect-card strong'), 'Connect another device', lang);
+  setText(byId('vault-remote-copy-link'), 'Copy /connexion link', lang);
+  setText(byId('vault-remote-revoke-sessions'), 'Sign out all remote devices', lang);
   setSelectOptions(byId('vault-staff-role'), {
     pharmacist: 'Pharmacist',
     atp: 'Technician / ATP',
@@ -1706,7 +1779,10 @@ function applyTableauPage(lang) {
     setText(btn.querySelector('strong'), title, lang);
     setText(btn.querySelector('span'), sub, lang);
   }
-  setText(qs('#patient-qr-dialog > p.muted'), 'Completed forms arrive automatically (encrypted) on your dashboard, with an offline backup QR code. Choose a print format or send the link to the patient.', lang);
+  setText(qs('#patient-qr-dialog > p.muted'), 'Share the link or print the QR code to receive encrypted patient forms directly on your dashboard.', lang);
+  setText(byId('global-qr-open'), 'QR / Link', lang);
+  setText(byId('global-claim-open'), 'Scan QR', lang);
+  setText(byId('patient-qr-open-studio'), 'Other poster formats (5)', lang);
   const qrFmtBtns = document.querySelectorAll('#qr-format-group .qr-format-btn');
   [['Standard paper', '8.5 × 11 in'], ['Pharmacy label', 'Compact format'], ['Rx receipt', '80 mm']].forEach(([t, s], i) => {
     if (!qrFmtBtns[i]) return;
@@ -1719,29 +1795,20 @@ function applyTableauPage(lang) {
   const qrSteps = document.querySelectorAll('#patient-qr-steps li');
   setText(qrSteps[0], 'Open your phone camera.', lang);
   setText(qrSteps[1], 'Scan this QR code to open the secure form.', lang);
-  setText(qrSteps[2], 'Fill in your details: your request is sent automatically (end-to-end encrypted) to the pharmacy, with a backup QR code for the counter if needed.', lang);
+  setText(qrSteps[2], 'Fill in your details: your request is encrypted in your browser for this pharmacy and sent automatically to its dashboard, with a backup QR code for the counter if needed.', lang);
   setText(byId('patient-qr-compact-note'), 'Scan with your phone to open the patient form.', lang);
   setText(qs('#patient-qr-sheet .qr-sheet-emergency'), 'Emergency: 911 · Info-Santé: 811, option 1', lang);
-  setText(qs('#direct-link-zero-setup-box .direct-link-head .muted'), 'Recommended · Zero patient data', lang);
-  const shareGroups = document.querySelectorAll('#direct-link-zero-setup-box .direct-link-group-label');
-  setText(shareGroups[0], 'By text message or pharmacy software (Ubik, PrioRx, Assyst Rx, RxPro)', lang);
-  setText(shareGroups[1], 'With your own email', lang);
-  setText(qs('#direct-link-zero-setup-box > p.small.muted:last-child'), 'No clinical info, medication, diagnosis, or RAMQ number is included. Email opens in your own mail app.', lang);
+  setText(byId('direct-link-zero-setup-hint'), 'Paste directly into Ubik, PrioRx, Assyst Rx, RxPro, or your email app. No patient data included.', lang);
   setText(byId('direct-link-tab-sms'), 'SMS', lang);
   setText(byId('direct-link-tab-email'), 'Email', lang);
-  setText(byId('direct-link-hint'), 'These options are optional: you can simply copy the link or use your own email above.', lang);
-  setRichNodes(qs('#direct-link-sms-fallback p'), () => [
-    document.createTextNode('Automatic sending through our servers is disabled to protect privacy: use '),
-    ...makeStrongLead('Copy / Open my email', ' above, the QR code, or connect your own SMS service in '),
-    ...makeStrongLead('Settings → Welcome & Sharing', '.'),
-  ], lang);
+  setText(byId('direct-link-fallback-text'), 'No automatic sending service is configured for your pharmacy yet. Use Quick sharing above or connect your SMS provider.', lang);
   setLeadingTextNode(qs('#patient-qr-dialog .qr-direct-link-row'), 'Direct link:', lang);
   setText(byId('patient-qr-print'), 'Print', lang);
   setText(byId('patient-qr-download'), 'Download PNG', lang);
   setText(byId('patient-qr-copy'), 'Copy link', lang);
 
   // Toolbox dialog (#toolbox-dialog).
-  setText(qs('#toolbox-dialog > p.small.muted'), 'Verified official references (INSPQ, OPQ, RAMQ, INESSS, Santé Québec) and your pharmacy local bookmarks.', lang);
+  setText(qs('#toolbox-dialog > p.small.muted'), 'Official external links (INSPQ, OPQ, RAMQ, INESSS, Santé Québec) and your pharmacy local bookmarks. External links open official sources; automatically curated summaries are not human-verified by a pharmacist.', lang);
   setText(qs('label[for="toolbox-search"]'), 'Search a protocol, tool, or reference', lang);
   setPlaceholder(byId('toolbox-search'), 'e.g. Strep, otitis, Paxlovid, vaccine record, INSPQ…', lang);
   setText(qs('label[for="toolbox-access-filter"]'), 'Access', lang);
@@ -1759,6 +1826,56 @@ function applyTableauPage(lang) {
   setText(qs('label[for="toolbox-custom-file"]'), 'Upload a file (PDF, image, or text)', lang);
   setText(byId('toolbox-custom-upload-btn'), 'Upload to synced folder', lang);
 
+  // Wizard & Staff selector dialog EN parity (P1-6).
+  setText(byId('wiz-svg-canada-sub'), 'Zero retention', lang);
+  setText(byId('wiz-ai-opt-off-pill'), '1 click', lang);
+  setText(byId('prod-opt-email-badge'), 'Optional', lang);
+  setText(byId('prod-opt-sms-badge'), 'Optional', lang);
+  setText(byId('prod-law-ack-text'), 'I understand that Pharmasoins is free open-source software provided without warranty, not certified by Santé Québec, and that the pharmacy keeps its records locally and signs its own agreements directly with external providers.', lang);
+  setText(byId('prod-guide-link'), 'Compliance guide', lang);
+  setText(byId('prod-privacy-link'), 'Privacy policy', lang);
+  setText(byId('production-dpa-summary'), 'Direct links to privacy agreements and templates to complete', lang);
+  setText(byId('prod-dpa-cql-label'), 'CQL Canada:', lang);
+  setText(byId('prod-dpa-sms-label'), 'SMS providers:', lang);
+  setText(byId('prod-dpa-tpl-label'), 'Pharmasoins templates:', lang);
+  setAttr(byId('prod-step-ai'), 'aria-label', 'AI choice', lang);
+  setAttr(qs('#production-wizard-dialog [data-info-tip="why-local"]'), 'aria-label', 'Why does everything stay local?', lang);
+  setAttr(qs('#production-wizard-dialog [data-info-tip="cql-what"]'), 'aria-label', 'What is CQL Canada?', lang);
+  setAttr(qs('#production-wizard-dialog [data-info-tip="local-ai-what"]'), 'aria-label', 'What is local AI?', lang);
+  setAttr(qs('#production-wizard-dialog [data-info-tip="law25-resp"]'), 'aria-label', 'Summary of legal responsibilities', lang);
+  setAttr(byId('production-wizard-close'), 'aria-label', 'Close setup assistant', lang);
+
+  setText(byId('vault-staff-dialog-title'), 'Active user identification', lang);
+  setText(byId('vault-staff-dialog-subtitle'), 'Select your name or create a new profile before viewing or editing a patient record.', lang);
+  setText(byId('vault-staff-create-toggle'), '+ Create a new user', lang);
+  setText(qs('label[for="vault-staff-pin-input"]'), 'Personal PIN', lang);
+  setPlaceholder(byId('vault-staff-pin-input'), 'Enter your PIN', lang);
+  setAttr(byId('vault-staff-select-list'), 'aria-label', 'Team members', lang);
+  const staffCreateSpans = document.querySelectorAll('#vault-staff-create-view label.field > span');
+  setText(staffCreateSpans[0], 'Full name *', lang);
+  setText(staffCreateSpans[1], 'Role', lang);
+  setText(staffCreateSpans[2], 'Initials', lang);
+  setText(staffCreateSpans[3], 'OPQ license # (optional)', lang);
+  setText(staffCreateSpans[4], 'Personal PIN (4+ digits, optional)', lang);
+  setText(staffCreateSpans[5], 'Confirm PIN', lang);
+  setPlaceholder(byId('vault-staff-dialog-name'), 'e.g. Marie-Claude Tremblay', lang);
+  setPlaceholder(byId('vault-staff-dialog-license'), 'e.g. 214567', lang);
+  setPlaceholder(byId('vault-staff-dialog-new-pin'), 'Leave blank for no PIN', lang);
+  setPlaceholder(byId('vault-staff-dialog-new-pin-confirm'), 'Re-enter PIN if set', lang);
+  setSelectOptions(byId('vault-staff-dialog-role'), {
+    pharmacist: 'Pharmacist',
+    atp: 'Technician / ATP',
+    intern: 'Intern / Trainee',
+    resident: 'Resident',
+    student: 'Student',
+    admin: 'Administration',
+  }, lang);
+  setText(byId('vault-staff-dialog-lock'), 'Lock folder', lang);
+  setText(byId('vault-staff-dialog-close'), 'Close', lang);
+  setText(byId('vault-staff-create-back'), 'Back to list', lang);
+  setText(byId('vault-staff-create-confirm'), 'Create and activate', lang);
+  setText(byId('vault-staff-select-confirm'), 'Confirm user', lang);
+
   if (byId('tools-panel-title')) {
     setText(byId('tools-panel-title'), 'More tools', lang);
     setText(qs('#tools-panel .tools-header-bar p.muted'), 'Transfer form, clinical calculators, blister-pack calendar, and schedule — stored locally in your pharmacy folder.', lang);
@@ -1767,7 +1884,7 @@ function applyTableauPage(lang) {
       ['tools-tab-transfer', 'Transfer form'],
       ['tools-tab-calculator', 'Clinical calculator'],
       ['tools-tab-dispill', 'Blister-pack calendar (Dispill)'],
-      ['tools-tab-timesheet', 'Schedule'],
+      ['tools-tab-timesheet', 'Team shifts'],
       ['tools-transfer-save-requester', 'Save local details'],
       ['tools-transfer-pharmacist-save', '+ Save'],
       ['tools-transfer-pharmacist-remove', 'Remove'],
@@ -1898,16 +2015,16 @@ function applyDocumentsPage(lang) {
   const privPs = document.querySelectorAll('#confidentialite .audience-body > p');
   const privEnParagraphs = [
     () => [document.createTextNode('Pharmasoins is an independent, free, donation-supported project. The lead pharmacist acts as '), ...makeStrongLead('Privacy Officer (RPRP) — Pharmacist', '. For general or privacy inquiries: '), makeLink('mailto:confidentialite@pharmasoins.ca', 'confidentialite@pharmasoins.ca'), document.createTextNode('. Never email patient health information, personal data, or clinical attachments.')],
-    () => [document.createTextNode('On pharmasoins.ca, no central patient database is enabled. In offline standalone mode, answers stay in your browser until the QR code is scanned at the counter. When scanning a pharmacy poster QR code (#mode=qr&patient=1), your browser encrypts the file end-to-end to that pharmacy’s ECDH P-256 public key (AES-256-GCM) and posts only unreadable ciphertext into an ephemeral zero-knowledge queue (max 24 h), deleted as soon as the pharmacy dashboard retrieves it (unless strict offline QR-only mode is enabled). Received records, follow-ups, and vaccinations remain solely in the pharmacy’s local encrypted shared folder.')],
+    () => [document.createTextNode('On pharmasoins.ca, no central patient database is enabled. In offline standalone mode, answers stay in your browser until the QR code is scanned at the counter. When scanning a pharmacy poster QR code (#mode=qr&patient=1), your browser encrypts the file locally for that pharmacy’s ECDH P-256 public key (AES-256-GCM) and posts only unreadable ciphertext into an ephemeral zero-knowledge queue (max 24 h), deleted as soon as the pharmacy dashboard retrieves it (unless strict offline QR-only mode or a local LAN server is enabled). Received records, follow-ups, and vaccinations remain solely in the pharmacy’s local encrypted shared folder.')],
     () => [document.createTextNode('Depending on fields filled in: name, phone or email, RAMQ health insurance number, date of birth, reason, and clinical answers. On completion, data is compressed and encrypted in your browser with AES-256-GCM (PSQ1: protected by your random 12-character 7-day access code, or PSV1: sealed via ECDH P-256 + HKDF-SHA256 + AES-256-GCM to the chosen pharmacy’s public key, with offline backup QR). Neither the access code nor any secret appears in the QR URL or downloaded PNG images.')],
-    () => [document.createTextNode('On your device, a temporary draft (ps_consultation_draft_v1) stores answers for up to 7 days without saving your RAMQ number or access code, and local receipts stay available (pharmasoins.handoffs.v1) until cleared. If you request a reminder email for a server-relayed request (#case= or #r= link), the email service receives only the destination address, a generic reference code, and the opaque link — never offline encrypted QR payloads (#q= or #v=), access codes, or plaintext clinical answers.')],
+    () => [document.createTextNode('On your device, a temporary draft (ps_consultation_draft_v1) stores answers for up to 7 days without saving your RAMQ number or access code, and local receipts stay available (pharmasoins.handoffs.v1) until cleared. On public pharmasoins.ca, hosted receipt email (/api/email-receipt) is disabled by default (self-hosted private deployments with SELF_HOSTED_MODE=true only); when enabled on a private server for a relayed request (#case= or #r= link), it receives only the destination address, generic reference code, and opaque link — never offline QR payloads (#q=/#v=), access codes, or plaintext answers.')],
     () => [document.createTextNode('The pharmacy creates its shared folder locally with a team password (PBKDF2-SHA256, 600,000 iterations) and an offline recovery key (PS-…). Records, assessments, follow-ups, and vaccinations are encrypted with AES-256-GCM in the pharmacy’s chosen local storage (network/cloud shared folder such as OneDrive or NAS, or LAN server, with optional zero-knowledge remote mirror) and auto-lock after inactivity. Browser-only storage (IndexedDB) is for testing only and is unsuitable for real patient records. Pharmacies manage their own automatic or manual backups (.psbackup.enc) and restores.')],
     () => [document.createTextNode('Sign-up and sign-in on pharmasoins.ca create or unlock your pharmacy’s local encrypted shared folder: your passphrase and encryption keys never leave your workstation. The dashboard keeps contact details and opening hours locally to display schedules and generate waiting-room QR posters. No automated calls or texts are sent in local mode.')],
-    () => [document.createTextNode('The static site is served over Cloudflare (TLS) with no ad tracking or central clinical database. The ephemeral poster relay queue (max 24 h TTL, deleted on receipt) and optional D1/R2 remote mirror hold only client-encrypted ciphertext with zero decryption keys. Optional receipt emails use a transactional relay carrying zero clinical details. On public pharmasoins.ca, shared hosted SMS is disabled: pharmacies use zero-setup sharing (short message copied into pharmacy software or draft in their own email client), their own direct browser SMS account (receiving only the recipient phone, pharmacy name, and generic form URL — zero clinical details), or a self-hosted private server (SELF_HOSTED_MODE=true). Each pharmacy remains responsible for incidents involving its local records; infrastructure incidents are assessed and communicated promptly.')],
+    () => [document.createTextNode('The static site is served over Cloudflare (TLS) with no ad tracking or central clinical database. The ephemeral poster relay queue (max 24 h TTL, deleted on receipt) and optional D1/R2 remote mirror (off by default) hold only browser-encrypted ciphertext with zero decryption keys. On public pharmasoins.ca, shared hosted transactional email and SMS are disabled (SELF_HOSTED_MODE=false): pharmacies use zero-setup sharing (short message copied into pharmacy software or draft in their own email client), their own direct browser SMS account (receiving only the recipient phone, pharmacy name, and generic form URL — zero clinical details), or a self-hosted private server (SELF_HOSTED_MODE=true). Each pharmacy remains responsible for incidents involving its local records; infrastructure incidents are assessed and communicated promptly.')],
     () => [document.createTextNode('Pharmasoins uses no advertising cookies, third-party trackers, or commercial analytics, so no consent banner is shown. Only essential browser storage is kept (language, theme, RAMQ-free draft, local receipts, and encrypted pharmacy folder data — plus strictly necessary HttpOnly; Secure; SameSite=Strict session cookies when optional remote access or private self-hosted relay is used). Anonymous one-way-hashed aggregate usage counters without patient data or personal identifiers may run unless strict offline mode or opt-out in Settings is enabled. You can clear site data anytime in your browser.')],
     () => [document.createTextNode('Exercise access, rectification, or deletion rights directly in your browser (patient) or with the pharmacy holding your local record, or contact the Privacy Officer above regarding the public site, request an EFVP, or lodge a complaint with the Commission d’accès à l’information du Québec. Each pharmacy acts independently for its patient files. LRSSS applicability rests with the using healthcare organization; PIPEDA, HIPAA, or GDPR confer no automatic certification.')],
     () => [document.createTextNode('Optional AI assistance supports two drafting steps: preparing targeted questions from the patient form reason (scrubbed client-side before calling api.pharmasoins.ca/api/ai/questions), and translating or structuring general clinical points into French for the pharmacist. Browser voice dictation is disabled. Two technical minimization layers run before inference: (1) local identifier separation (name, RAMQ, DOB converted to a 5-year band, contact details, and address stay on-device); and (2) an outbound firewall filtering structured identifiers and heuristic names. Technical minimization is not legal anonymization under Law 25 or LRSSS: pharmacists must review free text before sending. In Mode 1 (public reference), a client-side PII filter blocks direct identifiers and inference runs via Montreal, QC (ca-montreal-1, api.pharmasoins.ca) to CQL Canada direct (direct.api.cql.ca/v1, British Columbia, Digby-Dart-1 / DeepSeek-V4.1-Flash-1214 — zero retention, zero content logging, no web tools, zero training). For real patient files (Mode 2 — direct connection), the pharmacy contracts directly with CQL Canada (privacy@cql.ca) and uses its own key directly from the browser to direct.api.cql.ca/v1 (asserting X-CQL-Serving-Region: CA-BC and X-CQL-Capacity-Class: cql-hardware), or runs a local model on its own computer (Ollama or LM Studio with OLLAMA_ORIGINS=https://pharmasoins.ca). Local clinical protocols remain usable offline. CQL processing in BC requires a documented Law 25 s. 17 / LRSSS s. 78 EFVP and direct CQL agreement before real-patient use. Screenshots are not automatically scrubbed (EXIF stripped client-side; vision disabled by default). AI is strictly a drafting aid — no automated triage, treatment plans, dosing calculations, or diagnoses. Emergency: 911 · Info-Santé: 811.')],
-    () => [document.createTextNode('Pharmasoins does not claim Law 25 or LRSSS certification, Quebec-only hosting, or immunity on compromised devices. TLS and encryption at rest do not replace workstation security. No real patient records are stored on pharmasoins.ca servers: only an ephemeral zero-knowledge relay drop box (deleted on receipt, max 24 h) serves pharmacy posters, and active pharmacies keep records strictly in their own local folder. Built-in examples are synthetic, and the site gives no personalized clinical advice. Last updated: December 2026.')],
+    () => [document.createTextNode('Pharmasoins is free open-source software (GNU GPLv3) provided “as is” without warranty. It does not claim Law 25, LRSSS, or Santé Québec PST/TGV certification, Quebec-only hosting, or immunity on compromised devices, and the volunteer maintainer is neither a clinical custodian nor an LRSSS s. 77 intermediary. TLS and encryption at rest do not replace workstation security. No real patient records are stored on pharmasoins.ca servers: only an ephemeral zero-knowledge relay drop box (deleted on receipt, max 24 h, optional) serves pharmacy posters, and active pharmacies keep records strictly in their own local folder. Built-in examples are synthetic, and the site gives no personalized clinical advice. Last updated: December 2026.')],
     () => [document.createTextNode('Scanning a pharmacy QR poster encrypts the request directly to that pharmacy’s ECDH P-256 public key and delivers it via the ephemeral zero-knowledge box (deleted upon pickup, with offline PSV1: backup QR). Standalone mode without a target pharmacy (PSQ1:) stays encrypted offline with its 12-character access code, or uses local kiosk mode (shared folder or LAN server). No readable plaintext copy transits pharmasoins.ca.')],
     () => [document.createTextNode('The '), makeLink('/don.html', 'Donate'), document.createTextNode(' page redirects to Stripe Hosted Checkout without loading advertising or third-party Stripe scripts on this site. Voluntary payments are never linked to patient files or clinical accounts.')],
   ];
@@ -1956,7 +2073,7 @@ function applyConditionsPage(lang) {
     nature: [
       'Pharmasoins is a technical discovery and delivery tool. It does not provide care, diagnose conditions, or replace a pharmacist’s clinical judgment or professional obligations. The service is complementary and non-urgent, with no guaranteed transmission, response, or availability SLA.',
       'The pharmacy maintains a phone line or independent channel for patients who cannot or choose not to use the service.',
-      'Pharmasoins is a free, non-profit, open-source Quebec platform licensed under GNU GPLv3. No data is collected for commercial purposes or sold.',
+      'Pharmasoins is free, non-profit, open-source Quebec software licensed under GNU GPLv3, provided “as is” without warranty. The volunteer maintainer of pharmasoins.ca operates no central patient database, holds no pharmacy decryption keys, and acts neither as a clinical custodian nor as a mandated LRSSS s. 77 / Law 25 s. 18.3 processor. No data is collected for commercial purposes or sold.',
     ],
     receipt: [
       'A patient-generated QR code or a “sent” notice on a counter tablet does not prove a pharmacist has opened or read the request. Receipt, technical checks, assignment, and clinical decision remain distinct steps.',
@@ -1965,7 +2082,7 @@ function applyConditionsPage(lang) {
     ],
     encryption: [
       'Encrypted QR forms, counter tablets, and the pharmacy’s local shared folder use AES-256-GCM with keys (600,000-iteration PBKDF2 passphrase, recovery key, or 6-digit PIN) held by the patient or pharmacy.',
-      'In a self-hosted relay deployment, envelopes are encrypted between the browser and pharmacy connector, yet public JavaScript delivery cannot guarantee immunity against a compromised central host, workstation, browser, or human routing error.',
+      'In a self-hosted relay deployment, request and response envelopes are encrypted between the browser and the pharmacy connector, yet the platform distributes the public JavaScript code and does not guarantee end-to-end encryption of the whole service: a compromised central host could technically substitute a public key or alter served code. Encryption also does not protect against a compromised pharmacy workstation, compromised browser, or human routing error.',
     ],
     privacy: [
       'The pharmacy remains responsible for its local patient records, backups (automatic or manual), and clinical decisions. The platform hosts no central database of patient files, passwords, or local sessions.',
@@ -1983,13 +2100,18 @@ function applyConditionsPage(lang) {
       'No clause excludes or limits liability that applicable law forbids excluding or limiting, including bodily or moral injury, intentional fault, or gross negligence, or removes mandatory rights under Civil Code of Quebec articles 1437, 1474, 1475, and 1476.',
     ],
     acceptance: [
-      'Acceptance must be explicit, unchecked by default, tied to the exact version and hash presented, and timestamped. Prior acceptances are never inferred or silently replaced.',
+      'In a private self-hosted relay deployment, acceptance must be an explicit, unchecked-by-default action tied to the exact version and fingerprint presented and timestamped by the server. Prior acceptances are never inferred, reconstructed, or silently replaced by a new version; an existing pharmacy without acceptance remains without acceptance. On the default local-first public instance of pharmasoins.ca, no central web account is stored on the server: the pharmacy confirms activation and archives its acknowledgements directly in its own local folder.',
     ],
   };
   for (const [secId, paras] of Object.entries(secTexts)) {
-    const pEls = document.querySelectorAll(`section[aria-labelledby="${secId}"] p`);
+    // B1-01: direct child `> p` only so `<details class="tech-appendix"><p>` never shifts paragraph indices.
+    const pEls = document.querySelectorAll(`section[aria-labelledby="${secId}"] > p`);
     paras.forEach((txt, i) => setText(pEls[i], txt, lang));
   }
+  const techSum = document.querySelector('section[aria-labelledby="privacy"] details.tech-appendix > summary');
+  const techP = document.querySelector('section[aria-labelledby="privacy"] details.tech-appendix > p');
+  setText(techSum, 'Technical appendix — relay and pinned models', lang);
+  setText(techP, 'Montreal public relay: ca-montreal-1 (api.pharmasoins.ca) to direct.api.cql.ca/v1 (Digby-Dart-1 / Deep mode DeepSeek-V4.1-Flash-1214, zero data retention).', lang);
 }
 
 function applyArt77Page(lang) {
@@ -2036,7 +2158,10 @@ function applyArt77Page(lang) {
     document.createTextNode('. Inference runs directly on direct.api.cql.ca/v1 (Digby-Dart-1 and DeepSeek-V4.1-Flash-1214, zero data retention, CA-BC / cql-hardware headers verified).'),
   ], lang);
   if (s2Lis[1]) setRichNodes(s2Lis[1], () => [
-    ...makeStrongLead('Optional SMS messaging — direct providers: ', 'choose Canadian providers (e.g., Pingram Canada in Montreal, VoIP.ms) or ClickSend / Telnyx directly under your pharmacy account ('),
+    ...makeStrongLead('Local AI (optional, 100% offline): ', 'run Ollama or LM Studio on the pharmacy’s own computer or internal server — zero data leaves the local network and no external vendor DPA is required.'),
+  ], lang);
+  if (s2Lis[2]) setRichNodes(s2Lis[2], () => [
+    ...makeStrongLead('Optional SMS messaging (generic links with zero health info only): ', 'choose Canadian providers (e.g., Pingram Canada in Montreal, VoIP.ms) or ClickSend / Telnyx directly under your pharmacy account ('),
     makeLink('https://telnyx.com/legal/data-processing-addendum', 'Telnyx DPA'),
     document.createTextNode(' · '),
     makeLink('https://telnyx.com/data-privacy', 'Canada data locality'),

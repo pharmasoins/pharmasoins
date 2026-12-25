@@ -61,6 +61,7 @@ import {
   getDecisionTree,
   searchPharmasoinsProducts,
   listPharmasoinsTopics,
+  warmPharmasoinsGraphCache,
 } from "./pharmasoins-graph.mjs";
 
 const PORT = Number(process.env.PHARMASOINS_MCP_PORT || process.env.AIPHARM_MCP_PORT || 27133);
@@ -2106,7 +2107,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     process.exit(1);
   }
   const app = createApp();
-  app.listen(PORT, HOST, () => console.log(`pharmasoins mcp ${HOST}:${PORT} graph ${pharmasoinsGraphId()} legacyArchive=${GRAPH_ID} publicRead=${publicReadEnabled()}`));
+  app.listen(PORT, HOST, () => {
+    console.log(`pharmasoins mcp ${HOST}:${PORT} graph ${pharmasoinsGraphId()} legacyArchive=${GRAPH_ID} publicRead=${publicReadEnabled()}`);
+    if (process.env.PHARMASOINS_WARM_CACHE !== "false") {
+      warmPharmasoinsGraphCache({ language: "fr" }).catch(() => {});
+    }
+  });
 }
 
 export { createApp, mountTools, sameToken };

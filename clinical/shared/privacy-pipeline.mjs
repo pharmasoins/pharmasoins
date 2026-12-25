@@ -118,6 +118,29 @@ const COMMON_GIVEN_NAMES = new Set([
   'mohamed', 'ali', 'ahmed', 'fatima', 'karim', 'youssef', 'amina', 'jose', 'maria', 'carlos',
   'juan', 'luis', 'marc-antoine', 'jean-francois', 'jean-luc', 'jean-pierre', 'marie-eve',
   'marie-claire', 'marie-pier', 'marie-soleil', 'anne-marie',
+  'ginette', 'oceane', 'yvon', 'rejean', 'real', 'ghislaine', 'jocelyne', 'francine', 'micheline',
+  'nicole', 'monique', 'denise', 'louise', 'johanne', 'lyne', 'guylaine', 'chantal', 'manon',
+  'sylvain', 'stephane', 'gaetan', 'normand', 'gilles', 'serge', 'yves', 'guy', 'jacques',
+  'roger', 'fernand', 'gerard', 'raymond', 'marcel', 'roland', 'maurice', 'armand', 'leo', 'noah',
+  'liam', 'emma', 'olivia', 'chloe', 'zoe', 'clara', 'alice', 'florence', 'rosalie', 'beatrice',
+  'charlotte', 'elodie', 'laurence', 'marianne', 'camille', 'raphael', 'nathan', 'gabriel',
+  'felix', 'thomas', 'edouard', 'arnaud', 'samuel', 'william', 'xavier', 'emile', 'victor',
+]);
+
+const COMMON_QC_SURNAMES = new Set([
+  'tremblay', 'gagnon', 'roy', 'cote', 'bouchard', 'gauthier', 'morin', 'lavoie', 'fortin',
+  'gagne', 'ouellet', 'pelletier', 'belanger', 'levesque', 'bergeron', 'leblanc', 'paquette',
+  'girard', 'simard', 'boucher', 'caron', 'beaulieu', 'cloutier', 'dube', 'poirier', 'fournier',
+  'lapointe', 'leclerc', 'lefebvre', 'poulin', 'thibault', 'st-pierre', 'nadeau', 'martin',
+  'landry', 'martel', 'bedard', 'grenier', 'lessard', 'bernier', 'richard', 'michaud', 'hebert',
+  'desjardins', 'couture', 'turcotte', 'lachance', 'parent', 'blais', 'gosselin', 'savard',
+  'proulx', 'beaudoin', 'demers', 'perreault', 'boudreau', 'lemieux', 'cyr', 'perron', 'dufour',
+  'dion', 'mercier', 'dupont', 'boisvert', 'langlois', 'menard', 'therrien', 'bilodeau', 'plante',
+  'blanchette', 'dubois', 'champagne', 'paradis', 'fortier', 'arsenault', 'dupuis', 'gaudreault',
+  'hamel', 'houle', 'villeneuve', 'rousseau', 'gravel', 'theriault', 'berube', 'charbonneau',
+  'giroux', 'raymond', 'vachon', 'gilbert', 'audet', 'laporte', 'beauchamp', 'seguin', 'charron',
+  'legault', 'deschamps', 'smith', 'brown', 'johnson', 'jones', 'williams', 'miller', 'wilson',
+  'taylor', 'nguyen', 'tran', 'pham', 'patel', 'singh', 'chen', 'wang', 'zhang',
 ]);
 
 // Lowercase base letter -> every common French accented variant. The `i` flag covers uppercase.
@@ -137,22 +160,41 @@ const QUOTE_VARIANTS = "'’‘`";
 // Hard identifier patterns, applied in this exact order after the known-identifier pass. Each match
 // increments redactionCount so callers can audit how much was removed.
 const PATTERN_RULES = [
-  [/\b[A-Z]{4}\s?\d{4}\s?\d{4}\b/gi, '[REDACTED_NAM]'], // Quebec NAM (RAMQ number)
-  [/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[REDACTED_EMAIL]'],
-  [/\b(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}\b/g, '[REDACTED_PHONE]'],
-  [/\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d\b/gi, '[REDACTED_POSTAL]'],
-  [/\b(?:19|20)\d{2}[-/.](?:0?[1-9]|1[0-2])[-/.](?:0?[1-9]|[12]\d|3[01])\b/g, '[REDACTED_DATE]'],
-  [/\b(?:0?[1-9]|[12]\d|3[01])[-/.](?:0?[1-9]|1[0-2])[-/.](?:19|20)\d{2}\b/g, '[REDACTED_DATE]'],
+  // Quebec NAM (RAMQ): accepts spaces, dots, hyphens, slashes, or 2-digit splits (TREJ.5803.1412, TREJ 58 03 14 12).
+  [/(?<![A-Z0-9])[A-Z]{4}(?:[\s.\-\u2010-\u2015/]?\d{2}){4}(?!\d)/gi, '[REDACTED_NAM]'],
+  // Canadian SIN / NAS (labeled)
+  [/\b(?:nas|sin|ass\.?\s*soc\.?)\s*[:=#-]?\s*\d{3}[\s.\-\u2010-\u2015/]?\d{3}[\s.\-\u2010-\u2015/]?\d{3}\b/gi, '[REDACTED_SIN]'],
+  // Email (including accented Quebec letters & obfuscated "(at)" / "[at]")
+  [/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/giu, '[REDACTED_EMAIL]'],
+  [/[\p{L}\p{N}._%+-]+\s*(?:\(|\[)\s*(?:at|arobase|chez)\s*(?:\)|\])\s*[\p{L}\p{N}.-]+\.[\p{L}]{2,}/giu, '[REDACTED_EMAIL]'],
+  // Phone: 10-digit with spaces, hyphens, en/em dashes, slashes, dots, or 2-digit splits (514 555 01 99, 514/555-0199)
+  [/(?<!\d)(?:\+?1[\s.\-\u2010-\u2015/]?)?\(?\d{3}\)?[\s.\-\u2010-\u2015/]?\d{3}[\s.\-\u2010-\u2015/]?\d{2}[\s.\-\u2010-\u2015/]?\d{2}(?!\d)/g, '[REDACTED_PHONE]'],
+  // Labeled 7-digit local phone (cell: 555-0199, tél. 555 0199)
+  [/(\b(?:t[eé]l(?:[eé]phone)?|cell(?:ulaire)?|mobile|appeler|rappeler|joindre|phone|call)\b[^.\n]{0,16}?)\b\d{3}[\s.\-\u2010-\u2015/]\d{4}\b/giu, '$1[REDACTED_PHONE]'],
+  // Canadian postal code (space, hyphen, dot)
+  [/\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][\s.\-\u2010-\u2015]?\d[ABCEGHJ-NPRSTV-Z]\d\b/gi, '[REDACTED_POSTAL]'],
+  // Numeric dates (YYYY-MM-DD, DD/MM/YYYY, DD.MM.YYYY)
+  [/\b(?:19|20)\d{2}[-/.\u2010-\u2015](?:0?[1-9]|1[0-2])[-/.\u2010-\u2015](?:0?[1-9]|[12]\d|3[01])\b/g, '[REDACTED_DATE]'],
+  [/\b(?:0?[1-9]|[12]\d|3[01])[-/.\u2010-\u2015](?:0?[1-9]|1[0-2])[-/.\u2010-\u2015](?:19|20)\d{2}\b/g, '[REDACTED_DATE]'],
+  // Labeled DOB with 2-digit or 4-digit year (DDN 14-03-58, DOB: 03/14/58)
+  [/\b(?:ddn|dob|date\s+de\s+naissance|n[eé]e?\s+le|born(?:\s+on)?)\b(?:\s*[:=])?\s*\d{1,2}[-/.\u2010-\u2015]\d{1,2}[-/.\u2010-\u2015](?:(?:19|20)?\d{2})\b/giu, '[REDACTED_DATE]'],
+  // Textual French/English DOBs (incl. "1er mars 2019", "date de naissance : 14 mars 1958", "born March 14, 1958")
   [
-    /\b(?:né|née|ne|nee|ddn|dob|born)\b(?:\s*(?::|le|on))?\s+\d{1,2}\s+(?:janv?\.?|janvier|févr?\.?|fevr?\.?|février|fevrier|mars|avr\.?|avril|mai|juin|juil\.?|juillet|août|aout|sept\.?|septembre|oct\.?|octobre|nov\.?|novembre|déc\.?|dec\.?|décembre|decembre|jan\.?|feb\.?|mar\.?|apr\.?|may|jun\.?|jul\.?|aug\.?|sep\.?|oct\.?|nov\.?|dec\.?)\s+(?:19|20)\d{2}\b/giu,
+    /\b(?:n[eé]e?|ddn|dob|born|date\s+de\s+naissance)\b(?:\s*(?::|le|on))?\s+\d{1,2}(?:er|e|st|nd|rd|th)?\s+(?:janv?\.?|janvier|f[eé]vr?\.?|f[eé]vrier|mars|avr\.?|avril|mai|juin|juil\.?|juillet|ao[uû]t|sept\.?|septembre|oct\.?|octobre|nov\.?|novembre|d[eé]c\.?|d[eé]cembre|jan\.?|january|feb\.?|february|mar\.?|march|apr\.?|april|may|jun\.?|june|jul\.?|july|aug\.?|august|sep\.?|september|oct\.?|october|nov\.?|november|dec\.?|december)\s+(?:19|20)?\d{2}\b/giu,
     '[REDACTED_DATE]',
   ],
   [
-    /\b(?:né|née|ne|nee|ddn|dob|born)\b(?:\s*(?::|le|on))?\s+(?:janv?\.?|janvier|févr?\.?|fevr?\.?|février|fevrier|mars|avr\.?|avril|mai|juin|juil\.?|juillet|août|aout|sept\.?|septembre|oct\.?|octobre|nov\.?|novembre|déc\.?|dec\.?|décembre|decembre|jan\.?|feb\.?|mar\.?|apr\.?|may|jun\.?|jul\.?|aug\.?|sep\.?|oct\.?|nov\.?|dec\.?)\s+\d{1,2},?\s+(?:19|20)\d{2}\b/giu,
+    /\b(?:n[eé]e?|ddn|dob|born|date\s+de\s+naissance)\b(?:\s*(?::|le|on))?\s+(?:janv?\.?|janvier|f[eé]vr?\.?|f[eé]vrier|mars|avr\.?|avril|mai|juin|juil\.?|juillet|ao[uû]t|sept\.?|septembre|oct\.?|octobre|nov\.?|novembre|d[eé]c\.?|d[eé]cembre|jan\.?|january|feb\.?|february|mar\.?|march|apr\.?|april|may|jun\.?|june|jul\.?|july|aug\.?|august|sep\.?|september|oct\.?|october|nov\.?|november|dec\.?|december)\s+\d{1,2}(?:er|st|nd|rd|th)?,?\s+(?:19|20)?\d{2}\b/giu,
     '[REDACTED_DATE]',
   ],
+  // French street address (incl. OQLF comma "123, rue des Érables")
   [
-    /(?<![\p{L}\p{N}])\d{1,5}(?:\s*-\s*\d{1,5})?\s+(?:rue|avenue|ave\.?|boul\.?|boulevard|chemin|ch\.?|rang|route|place|allée|allee|côte|cote|montée|montee|street|st\.?|road|rd\.?|drive|dr\.?)\s+[\p{L}\p{N}'’.-]+(?:\s+[\p{L}\p{N}'’.-]+){0,3}(?![\p{L}\p{N}])/giu,
+    /(?<![\p{L}\p{N}])\d{1,5}(?:\s*-\s*\d{1,5})?\s*,?\s+(?:rue|avenue|ave\.?|av\.?|boul\.?|boulevard|chemin|ch\.?|rang|route|place|all[eé]e|c[oô]te|mont[eé]e|impasse|terrasse|croissant|carr[eé])\s+[\p{L}\p{N}'’.-]+(?:\s+[\p{L}\p{N}'’.-]+){0,4}(?![\p{L}\p{N}])/giu,
+    '[REDACTED_ADDRESS]',
+  ],
+  // English street address ("123 Maple Street", "4500 Sherbrooke St.")
+  [
+    /(?<![\p{L}\p{N}])\d{1,5}(?:\s*-\s*\d{1,5})?\s+(?:[\p{L}\p{N}'’.-]+\s+){1,3}(?:street|st\.?|avenue|ave\.?|boulevard|blvd\.?|road|rd\.?|drive|dr\.?|lane|ln\.?|court|ct\.?|crescent|cres\.?|way|place|pl\.?)(?![\p{L}\p{N}])/giu,
     '[REDACTED_ADDRESS]',
   ],
 ];
@@ -237,10 +279,11 @@ const REL_OR_LABEL_RE = /(?<![\p{L}\p{N}])(?:[Mm]on\s+fils|[Mm]a\s+fille|[Mm]on\
 const PLACE_PREFIX_BEFORE_RE = /(?:saint|sainte|st|ste|rue|avenue|boulevard|chemin|hopital|chsld|clsc)\s*$/i;
 const TITLE_NAME_RE = /(?<![\p{L}\p{N}])(Dre?\.?|Docteure?|Monsieur|Madame|M\.|Mme\.?|Mlle\.?|Mr\.?|Mrs\.?|Ms\.?)(\s+)(?=[A-ZÀ-ÖØ-Þ])/gu;
 const SINGLE_TITLE_TOKEN_RE = /^(?:[A-ZÀ-ÖØ-Þ]['’][A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’]+|Mc[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’]+|[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’]+)$/;
+const ALL_CAPS_NAME_TOKEN_RE = /^[A-ZÀ-ÖØ-Þ]{3,}$/;
 const INITIALS_TOKEN_RE = /^(?:[A-ZÀ-ÖØ-Þ]\.?\s*-\s*)?[A-ZÀ-ÖØ-Þ]\.$/;
 const PARTICLE_RE = /^(?:d['’]|de\s+la\s+|de\s+|du\s+|des\s+)/i;
 
-function isPlausibleNameToken(rawToken, { allowTwoLetterCommon = false, allowInitials = false } = {}) {
+function isPlausibleNameToken(rawToken, { allowTwoLetterCommon = false, allowInitials = false, allowAllCaps = false } = {}) {
   const tok = String(rawToken ?? '').trim();
   if (!tok || tok.length < 2 || tok.includes('[') || tok.includes(']')) return false;
   if (allowInitials && INITIALS_TOKEN_RE.test(tok)) return true;
@@ -248,13 +291,14 @@ function isPlausibleNameToken(rawToken, { allowTwoLetterCommon = false, allowIni
     const parts = tok.split('-').filter(Boolean);
     if (parts.length < 2) return false;
     for (const part of parts) {
-      if (!SINGLE_TITLE_TOKEN_RE.test(part)) return false;
+      if (!SINGLE_TITLE_TOKEN_RE.test(part) && !(allowAllCaps && ALL_CAPS_NAME_TOKEN_RE.test(part))) return false;
       const pf = foldLoose(part);
       if (CLINICAL_NON_NAME_WORDS.has(pf) || STOP_WORDS.has(pf)) return false;
     }
     return true;
   }
-  if (!SINGLE_TITLE_TOKEN_RE.test(tok)) return false;
+  const matchesShape = SINGLE_TITLE_TOKEN_RE.test(tok) || (allowAllCaps && ALL_CAPS_NAME_TOKEN_RE.test(tok));
+  if (!matchesShape) return false;
   const folded = foldLoose(tok);
   if (CLINICAL_NON_NAME_WORDS.has(folded)) return false;
   if (!allowTwoLetterCommon && tok.length === 2 && SHORT_TOKEN_STOP_WORDS.has(folded)) return false;
@@ -262,7 +306,7 @@ function isPlausibleNameToken(rawToken, { allowTwoLetterCommon = false, allowIni
 }
 
 // Consumes 1..3 consecutive capitalized plausible name tokens starting at `tail`.
-function consumeLeadingNameSpan(tail, { maxTokens = 3, allowTwoLetterFirst = false, allowInitialsFirst = false } = {}) {
+function consumeLeadingNameSpan(tail, { maxTokens = 3, allowTwoLetterFirst = false, allowInitialsFirst = false, allowAllCaps = false } = {}) {
   let cursor = 0;
   let tokenCount = 0;
   const tokens = [];
@@ -288,6 +332,7 @@ function consumeLeadingNameSpan(tail, { maxTokens = 3, allowTwoLetterFirst = fal
     const valid = isPlausibleNameToken(candidate, {
       allowTwoLetterCommon: tokenCount > 0 || allowTwoLetterFirst,
       allowInitials: tokenCount === 0 && allowInitialsFirst,
+      allowAllCaps,
     });
     if (!valid) break;
     tokens.push(candidate);
@@ -334,32 +379,38 @@ export function scrubFreeTextNames(text) {
   let current = text;
   let redactionCount = 0;
 
-  // Pass 1: Honorific/title + name (Dr, Dre, M., Mme, Mlle, Mr, Mrs, Ms...)
+  // Pass 1: Honorific/title + name (Dr, Dre, M., Mme, Mlle, Mr, Mrs, Ms...) — accepts ALL-CAPS surnames too.
   const pass1 = replaceAtSpans(current, TITLE_NAME_RE, (tail) =>
-    consumeLeadingNameSpan(tail, { maxTokens: 3, allowTwoLetterFirst: true, allowInitialsFirst: true }),
+    consumeLeadingNameSpan(tail, { maxTokens: 3, allowTwoLetterFirst: true, allowInitialsFirst: true, allowAllCaps: true }),
   );
   current = pass1.scrubbedText;
   redactionCount += pass1.count;
 
   // Pass 2a: Explicit self-intro / named-role phrases
   const pass2a = replaceAtSpans(current, STRONG_INTRO_RE, (tail) =>
-    consumeLeadingNameSpan(tail, { maxTokens: 3, allowTwoLetterFirst: true, allowInitialsFirst: true }),
+    consumeLeadingNameSpan(tail, { maxTokens: 3, allowTwoLetterFirst: true, allowInitialsFirst: true, allowAllCaps: true }),
   );
   current = pass2a.scrubbedText;
   redactionCount += pass2a.count;
 
-  // Pass 2b: Relationship / patient labels (require >= 2 name tokens OR 1 recognized given name)
-  const pass2b = replaceAtSpans(current, REL_OR_LABEL_RE, (tail) => {
-    const span = consumeLeadingNameSpan(tail, { maxTokens: 3, allowTwoLetterFirst: false, allowInitialsFirst: false });
+  // Pass 2b: Relationship / patient labels (accept any plausible capitalized non-clinical name after family cue)
+  const pass2b = replaceAtSpans(current, REL_OR_LABEL_RE, (tail, match) => {
+    const span = consumeLeadingNameSpan(tail, { maxTokens: 3, allowTwoLetterFirst: false, allowInitialsFirst: false, allowAllCaps: true });
     if (!span) return null;
     if (span.tokens.length >= 2) return span;
-    return COMMON_GIVEN_NAMES.has(foldLoose(span.tokens[0])) ? span : null;
+    const firstFolded = foldLoose(span.tokens[0]);
+    if (COMMON_GIVEN_NAMES.has(firstFolded) || COMMON_QC_SURNAMES.has(firstFolded)) return span;
+    const prefixFolded = foldLoose(match[0]);
+    if (/(?:fils|fille|conjoint|mari|femme|mere|pere|epoux|epouse)/.test(prefixFolded) && !STOP_WORDS.has(firstFolded)) {
+      return span;
+    }
+    return null;
   });
   current = pass2b.scrubbedText;
   redactionCount += pass2b.count;
 
-  // Pass 3: Standalone Given-Name + Surname pair (gated on COMMON_GIVEN_NAMES)
-  const pairRe = /(?<![\p{L}\p{N}_])([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’-]+(?:\s+))([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’-]+)(?![\p{L}\p{N}_])/gu;
+  // Pass 3: Standalone Given-Name + Surname pair (gated on COMMON_GIVEN_NAMES or COMMON_QC_SURNAMES)
+  const pairRe = /(?<![\p{L}\p{N}_])([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’-]+(?:\s+))([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'’-]+)(?![\p{L}\p{N}_])/gu;
   let out3 = '';
   let last3 = 0;
   let m3;
@@ -371,8 +422,13 @@ export function scrubFreeTextNames(text) {
     const secondTok = m3[2].trim();
     const firstFolded = foldLoose(firstTok);
     const firstBase = firstFolded.split('-')[0];
-    if (!COMMON_GIVEN_NAMES.has(firstFolded) && !COMMON_GIVEN_NAMES.has(firstBase)) continue;
-    if (!isPlausibleNameToken(firstTok) || !isPlausibleNameToken(secondTok, { allowTwoLetterCommon: true })) continue;
+    const secondFolded = foldLoose(secondTok);
+    const secondBase = secondFolded.split('-')[0];
+    const knownFirst = COMMON_GIVEN_NAMES.has(firstFolded) || COMMON_GIVEN_NAMES.has(firstBase);
+    const knownSurname = COMMON_QC_SURNAMES.has(secondFolded) || COMMON_QC_SURNAMES.has(secondBase);
+    if (!knownFirst && !knownSurname) continue;
+    if (STOP_WORDS.has(firstFolded) || STOP_WORDS.has(secondFolded)) continue;
+    if (!isPlausibleNameToken(firstTok) || !isPlausibleNameToken(secondTok, { allowTwoLetterCommon: true, allowAllCaps: true })) continue;
     out3 += current.slice(last3, start) + '[REDACTED_NAME]';
     last3 = start + m3[0].length;
     redactionCount += 1;
@@ -439,7 +495,8 @@ export function scrubOutboundText(text, knownIdentifiers = []) {
     return { scrubbedText: '', redactionCount: 0 };
   }
 
-  let scrubbedText = text;
+  // Normalize NFKC + non-breaking spaces so visually identical Unicode tricks cannot bypass regexes (P1-3).
+  let scrubbedText = text.normalize('NFKC').replace(/[\u00A0\u2007\u202F]/g, ' ');
   let redactionCount = 0;
 
   const candidates = Array.isArray(knownIdentifiers)

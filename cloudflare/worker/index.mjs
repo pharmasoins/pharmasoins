@@ -906,6 +906,12 @@ export default {
     ctx.waitUntil(env.DB.prepare('DELETE FROM relay_request_index WHERE expires_at <= ?').bind(at).run().catch(() => {}));
     ctx.waitUntil(env.DB.prepare('DELETE FROM relay_rate_limits WHERE window_start < ?')
       .bind(Date.now() - 24 * 60 * 60_000).run().catch(() => {}));
+    const rvDb = env.REMOTE_VAULT_DB || env.DB;
+    if (rvDb && typeof rvDb.prepare === 'function') {
+      ctx.waitUntil(import('./remote-vault-core.mjs')
+        .then(({ createD1RemoteVaultStore }) => createD1RemoteVaultStore(rvDb, env?.REMOTE_VAULT_BUCKET ?? null).pruneExpired())
+        .catch(() => {}));
+    }
     const tenant = demoTenant(env);
     if (tenant && env.PHARMACY) {
       ctx.waitUntil(doJson(stubFor(env, tenant), '/cleanup', {}).catch(() => {}));

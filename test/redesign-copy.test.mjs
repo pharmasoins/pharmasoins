@@ -21,7 +21,7 @@ async function handoffCopy() {
 test('all eight locales carry the S1/S2 consultation copy and truthful consent wording', async () => {
   const copy = await handoffCopy();
   const encrypted = {
-    fr: /encryptée/i, en: /encrypted/i, vi: /mã hóa/i, es: /cifrada/i,
+    fr: /chiffrée/i, en: /encrypted/i, vi: /mã hóa/i, es: /cifrada/i,
     el: /κρυπτογραφημένες/i, it: /cifrata/i, 'zh-Hans': /加密/, 'zh-Hant': /加密/,
   };
   const accurate = {
@@ -61,7 +61,7 @@ test('all eight locales carry the S1/S2 consultation copy and truthful consent w
   assert.equal(fr.intro, 'Remplissez le formulaire et remettez-le à votre pharmacien.');
   assert.equal(fr.create, 'Finaliser mon formulaire');
   assert.equal(fr.visit, 'Je suis sur place');
-  assert.equal(fr.storage, 'Je confirme que ces renseignements sont exacts et j’accepte de les transmettre de façon encryptée à la pharmacie de mon choix.');
+  assert.equal(fr.storage, 'Je confirme que ces renseignements sont exacts et j’accepte qu’ils soient transmis de façon chiffrée à la pharmacie de mon choix.');
   assert.equal(fr.share, 'J’accepte de partager ce formulaire avec la pharmacie sélectionnée.');
   assert.equal(fr.qrLabel, 'Code QR de votre formulaire');
   assert.equal(fr.qrNotice, 'Présentez ce code QR à la pharmacie pour transférer votre demande.');
@@ -221,7 +221,7 @@ test('the fixed nouveau-dossier template is fully translated in all eight locale
   }
 });
 
-test('patient consent UI and copy use plain encrypté wording and expandable details with 911 / 811 summary', async () => {
+test('patient consent UI and copy use plain OQLF chiffré wording and expandable details with 911 / 811 summary', async () => {
   const [formHtml, handoffJs, handoffCopyJs, patientHtml, patientJs] = await Promise.all([
     fs.readFile(new URL('../site/formulaire.html', import.meta.url), 'utf8'),
     fs.readFile(new URL('../site/consultation-handoff.js', import.meta.url), 'utf8'),
@@ -236,8 +236,11 @@ test('patient consent UI and copy use plain encrypté wording and expandable det
     ['consultation-handoff-copy.js', handoffCopyJs],
     ['patient.html', patientHtml],
   ]) {
-    assert.doesNotMatch(src, /\(PL 67\)|\(RGAM\)|\bRPRP\b|chiffré/i, `${label} removes jargon and chiffré`);
+    assert.doesNotMatch(src, /\(PL 67\)|\(RGAM\)|\bRPRP\b/i, `${label} removes legal jargon`);
   }
+  assert.doesNotMatch(formHtml, /encrypté/i, 'formulaire.html uses OQLF chiffré instead of encrypté');
+  assert.doesNotMatch(handoffJs, /encrypté/i, 'consultation-handoff.js uses OQLF chiffré instead of encrypté');
+  assert.doesNotMatch(handoffCopyJs, /encrypté/i, 'consultation-handoff-copy.js uses OQLF chiffré instead of encrypté');
 
   for (const [label, html] of [['formulaire.html', formHtml], ['patient.html', patientHtml]]) {
     assert.match(html, /<details[^>]+id="patient-privacy-consent-details"/, `${label} has collapsible consent details`);
@@ -251,7 +254,7 @@ test('patient consent UI and copy use plain encrypté wording and expandable det
     const end = js.indexOf('\n};', start);
     assert.ok(start >= 0 && end > start, `${label} declares PRIVACY_CONSENT_COPY`);
     const block = js.slice(start, end + 3);
-    assert.doesNotMatch(block, /\(PL 67\)|\(RGAM\)|\bRPRP\b|chiffré/i, `${label} consent copy removes jargon and chiffré`);
+    assert.doesNotMatch(block, /\(PL 67\)|\(RGAM\)|\bRPRP\b|encrypté/i, `${label} consent copy removes jargon and anglicism encrypté`);
     assert.match(block, /summaryLine:/);
     assert.match(block, /toggleOpen:/);
     assert.match(block, /toggleClose:/);

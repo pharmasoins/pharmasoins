@@ -30,7 +30,9 @@ async function context(viewport) {
   await session.route('**/*', async (route) => {
     const req = route.request();
     const url = new URL(req.url());
-    assert.equal(url.origin, origin, 'no third-party requests');
+    const isAiProxy = url.origin === 'https://api.pharmasoins.ca' && url.pathname.startsWith('/api/ai/');
+    assert.ok(url.origin === origin || isAiProxy, `no third-party requests: ${url.origin}`);
+    if (isAiProxy) return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'AI_CANADA_UNAVAILABLE' }) });
     if (url.pathname.startsWith('/relay/v1/handoff/') || url.pathname === '/relay/v1/client-config') {
       const result = await runner.proxy(new Request(url, {
         method: req.method(), headers: await req.allHeaders(), body: req.postData() || undefined,
@@ -111,8 +113,7 @@ try {
     assert.match(await page.locator('#review-summary').innerText(), /Browser/);
     assert.equal(await page.locator('#handoff-callback-btn').isVisible(), false);
     assert.equal(await page.locator('#handoff-submit').isDisabled(), true);
-    await page.locator('#storage-consent').check();
-    assert.equal(await page.locator('#handoff-submit').isDisabled(), true, 'privacy consent is also required');
+    assert.equal(await page.locator('#handoff-submit').isDisabled(), true, 'privacy consent is required');
     await page.locator('#patient-privacy-consent').check();
     assert.equal(await page.locator('#handoff-submit').isDisabled(), false);
     assert.equal(await page.locator('#handoff-submit').isVisible(), true);
@@ -129,7 +130,6 @@ try {
     await sibling.locator('#private-ramq').fill('ABCD95031500');
     await sibling.locator('#private-sex button[data-value="female"]').click();
     await sibling.locator('#stage-next').click();
-    await sibling.locator('#storage-consent').check();
     await sibling.locator('#patient-privacy-consent').check();
     const receipts = await Promise.all([page, sibling].map(async (tab) => {
       const [response] = await Promise.all([
