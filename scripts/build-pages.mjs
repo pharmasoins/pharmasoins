@@ -42,7 +42,7 @@ const PUBLIC_REVALIDATE_PATHS = [
     const bare = page.replace(/\.html$/, '');
     return [page, bare === '/index' ? '/' : bare];
   })),
-  '/soins', '/soins/*', '/en/', '/en/*',
+  '/soins', '/soins/*', '/en/*',
 ];
 
 // Clinical, authentication, intake, legal-terms, and dynamic pages must never be stored in caches.

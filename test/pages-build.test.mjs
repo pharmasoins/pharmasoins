@@ -104,7 +104,7 @@ test('_headers carries the strict policy, Permissions-Policy, no-store on clinic
     const block = headers.slice(headers.indexOf(`\n${page}\n`));
     assert.match(block.split('\n\n')[0], /Cache-Control: no-store/, page);
   }
-  for (const page of ['/', '/patient', '/professionnel', '/professionnel.html', '/documents', '/faq', '/soins', '/soins/*', '/en/', '/en/*']) {
+  for (const page of ['/', '/patient', '/professionnel', '/professionnel.html', '/documents', '/faq', '/soins', '/soins/*', '/en/*']) {
     const block = headers.slice(headers.indexOf(`\n${page}\n`));
     assert.match(block.split('\n\n')[0], /Cache-Control: public, max-age=0, must-revalidate/, page);
   }

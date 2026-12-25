@@ -136,7 +136,7 @@ test('generated bilingual care guides (/soins/*, /en/care/*) and /en/ mirrors ob
 
     // Verify every generated care guide (FR + EN) and hub obeys strict clinical safety & SEO hygiene.
     const generatedPages = [
-      ...['soins/index.html', 'en/care/index.html', 'en/index.html', 'en/patient.html', 'en/pharmacist.html', 'en/documents.html', 'en/faq.html'],
+      ...['soins.html', 'en/care.html', 'en/index.html', 'en/patient.html', 'en/pharmacist.html', 'en/documents.html', 'en/faq.html'],
       ...frGuideFiles.map((f) => `soins/${f}`),
       ...enGuideFiles.map((f) => `en/care/${f}`),
     ];

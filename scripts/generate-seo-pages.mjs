@@ -1008,8 +1008,8 @@ export function generateSeoPages({ root, outDir }) {
     fs.writeFileSync(target, content, 'utf8');
   };
 
-  writeFile('soins/index.html', renderCareHubHtml(conditions, 'fr'));
-  writeFile('en/care/index.html', renderCareHubHtml(conditions, 'en'));
+  writeFile('soins.html', renderCareHubHtml(conditions, 'fr'));
+  writeFile('en/care.html', renderCareHubHtml(conditions, 'en'));
 
   for (const item of conditions) {
     writeFile(`soins/${item.slug}.html`, renderConditionGuideHtml(item, conditions, 'fr'));
