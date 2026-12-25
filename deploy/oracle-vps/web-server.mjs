@@ -18,6 +18,7 @@ import { SovereignInboxWsHub } from './ws-inbox-hub.mjs';
 import { createD1RemoteVaultStore, handleRemoteVaultRequest } from '../../cloudflare/worker/remote-vault-core.mjs';
 import { API_SECURITY_HEADERS } from '../../cloudflare/worker/pages-guard.mjs';
 import { proxyOAuthRoute, proxyWellKnown } from '../../cloudflare/worker/mcp-oauth-proxy.mjs';
+import { currentTerms, termsVersion } from '../../cloudflare/worker/terms.mjs';
 
 import { onRequest as onMcp } from '../../functions/mcp.js';
 import { onRequest as onStatus } from '../../functions/status.js';
@@ -348,6 +349,41 @@ export function createPharmasoinsWebServer({
     // Remote vault + public inbox (zero-knowledge encrypted blobs & ephemeral 24 h queue)
     if (pathname === '/api/remote-vault' || pathname.startsWith('/api/remote-vault/')) {
       return handleRemoteVaultRequest(request, runtimeEnv, { store: remoteVaultStore, waitUntil });
+    }
+
+    // Read-only relay discovery metadata (local-first mode advertised cleanly so browser pages
+    // skip disabled /relay/v1/handoff/* endpoints without noisy 404 console errors).
+    if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/relay/v1/health') {
+      return Response.json({
+        ok: true,
+        service: 'pharmasoins-sovereign-montreal',
+        version: 1,
+        region: 'ca-montreal-1',
+        localFirst: true,
+        sovereignHost: true,
+        clinicalEnabled: false,
+        clinicalData: false,
+        holdsPrivateKeys: false,
+        realPatientData: false,
+      }, { status: 200, headers: API_SECURITY_HEADERS });
+    }
+    if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/relay/v1/client-config') {
+      return Response.json({
+        ok: true,
+        intake: 'local-first',
+        pharmacyIntake: false,
+        localFirst: true,
+        sovereignHost: true,
+        synthetic: false,
+        registration: 'closed-local-first',
+        termsVersion: termsVersion(),
+      }, { status: 200, headers: API_SECURITY_HEADERS });
+    }
+    if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/relay/v1/terms') {
+      return Response.json({
+        ok: true,
+        terms: await currentTerms(),
+      }, { status: 200, headers: API_SECURITY_HEADERS });
     }
 
     // Fail-closed local-first invariant for /relay/v1/handoff/* (and reject non-WS hits on socket/notify)

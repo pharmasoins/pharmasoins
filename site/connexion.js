@@ -562,20 +562,25 @@ $('reset-confirm-form')?.addEventListener?.('submit', async (event) => {
 async function checkWorkerRelay() {
   try {
     const cc = await fetch('/relay/v1/client-config', { cache: 'no-store' });
-    if (!cc.ok) return false;
+    if (!cc.ok) return { hasWorkerRelay: false, localFirst: false };
     const json = await cc.json().catch(() => null);
-    if (json?.localFirst === true) return false;
-    return Boolean(json && (json.ok === true || typeof json.pharmacyIntake === 'boolean'));
+    if (json?.localFirst === true && json?.pharmacyIntake !== true) {
+      return { hasWorkerRelay: false, localFirst: true };
+    }
+    return {
+      hasWorkerRelay: Boolean(json && (json.ok === true || typeof json.pharmacyIntake === 'boolean')),
+      localFirst: false,
+    };
   } catch {
-    return false;
+    return { hasWorkerRelay: false, localFirst: false };
   }
 }
 
 async function init() {
-  const [config, hasWorkerRelay] = await Promise.all([
-    handoffFetch('pharmacy-config'),
-    checkWorkerRelay(),
-  ]);
+  const { hasWorkerRelay, localFirst } = await checkWorkerRelay();
+  const config = localFirst
+    ? { ok: false, localFirst: true }
+    : await handoffFetch('pharmacy-config');
   if (config.ok) {
     fixtures = config.fixtures === true;
     if ($('connexion-vault-hint')) $('connexion-vault-hint').hidden = true;

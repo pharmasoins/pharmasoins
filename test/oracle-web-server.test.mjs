@@ -166,12 +166,26 @@ test('Oracle VPS web server handles remote-vault + instant in-process WS push, l
   let ws = null;
 
   try {
-    // 1. Healthz & remote-vault status advertise sovereignHost + socket
+    // 1. Healthz, relay metadata, & remote-vault status advertise sovereignHost + socket
     const health = await (await fetch(`${base}/healthz`)).json();
     assert.equal(health.ok, true);
     assert.equal(health.region, 'ca-montreal-1');
     assert.equal(health.sovereignHost, true);
     assert.equal(health.db, 'sqlite-wal');
+
+    const relayHealth = await fetch(`${base}/relay/v1/health`);
+    assert.equal(relayHealth.status, 200);
+    const relayClientCfg = await fetch(`${base}/relay/v1/client-config`);
+    assert.equal(relayClientCfg.status, 200);
+    const relayClientJson = await relayClientCfg.json();
+    assert.equal(relayClientJson.ok, true);
+    assert.equal(relayClientJson.localFirst, true);
+    assert.equal(relayClientJson.pharmacyIntake, false);
+    const relayTerms = await fetch(`${base}/relay/v1/terms`);
+    assert.equal(relayTerms.status, 200);
+    const relayTermsJson = await relayTerms.json();
+    assert.equal(relayTermsJson.ok, true);
+    assert.ok(relayTermsJson.terms?.version);
 
     const status = await (await fetch(`${base}/api/remote-vault/status`)).json();
     assert.equal(status.ok, true);

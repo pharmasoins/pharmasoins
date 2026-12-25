@@ -62,6 +62,36 @@ pharmasoins.ca {
 
   import block_scanners
 
+  # Legacy URL aliases and retired pages (parity with _redirects)
+  @legacy_agent {
+    path /agent /agent/ /agent.html
+  }
+  redir @legacy_agent / 302
+  redir /intake /formulaire 308
+  redir /intake.html /formulaire 308
+  redir /register /inscription 308
+  redir /register.html /inscription 308
+  redir /equipe /professionnel 308
+  redir /equipe.html /professionnel 308
+  redir /staff /professionnel 308
+  redir /staff.html /professionnel 308
+  redir /invite /invitation 308
+  redir /invite.html /invitation 308
+  redir /soutenir /don 308
+  redir /soutenir.html /don 308
+  redir /comment /documents 308
+  redir /comment.html /documents 308
+  redir /feedback /commentaires 308
+  redir /feedback.html /commentaires 308
+  redir /avis /commentaires 308
+  redir /avis.html /commentaires 308
+  redir /stats /statistiques 308
+  redir /stats.html /statistiques 308
+  redir /analytics /statistiques 308
+  redir /analytics.html /statistiques 308
+  redir /en/professionnel /en/pharmacist 308
+  redir /en/professionnel.html /en/pharmacist 308
+
   # Dynamic backend routes (Node 26 + SQLite WAL + in-process WebSocket hub on 127.0.0.1:8790)
   @vault_api {
     path /api/remote-vault/*
@@ -93,7 +123,7 @@ pharmasoins.ca {
   }
 
   @dynamic_api {
-    path /api/* /relay/v1/handoff/* /relay/v1/public-inbox/* /p/* /status /status.json /mcp /.well-known/* /oauth/* /healthz
+    path /api/* /relay/v1/* /p/* /status /status.json /mcp /.well-known/* /oauth/* /healthz
   }
   handle @dynamic_api {
     request_body {

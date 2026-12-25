@@ -5,8 +5,27 @@ const claim = new URLSearchParams(location.hash.slice(1)).get('r');
 const suffix = /^[a-f0-9]{64}$/.test(claim ?? '') ? '#r=' + claim : '';
 const app = id('pharmacy-access');
 
+let pharmacyConfigPromise = null;
+async function loadPharmacyConfigIfCloud() {
+  if (!pharmacyConfigPromise) {
+    pharmacyConfigPromise = (async () => {
+      try {
+        const cc = await fetch('/relay/v1/client-config', { cache: 'no-store' });
+        if (cc.ok) {
+          const json = await cc.json().catch(() => null);
+          if (json?.localFirst === true && json?.pharmacyIntake !== true) {
+            return { ok: false, localFirst: true };
+          }
+        }
+      } catch { /* fall through to handoff check */ }
+      return handoffFetch('pharmacy-config');
+    })();
+  }
+  return pharmacyConfigPromise;
+}
+
 async function connect() {
-  if (!(await handoffFetch('pharmacy-config')).ok) return;
+  if (!(await loadPharmacyConfigIfCloud()).ok) return;
   for (const name of ['phone-unavailable', 'phone-closed-field', 'registration-closed', 'legacy-registration-terms']) {
     const node = id(name);
     if (node) node.hidden = true;
@@ -64,7 +83,7 @@ async function connect() {
 
 if (app) void connect();
 const summary = id('pharmacy-access-summary');
-if (summary) void handoffFetch('pharmacy-config').then(async (reply) => {
+if (summary) void loadPharmacyConfigIfCloud().then(async (reply) => {
   if (reply.ok) {
     summary.textContent = 'Inscrivez votre pharmacie ou connectez-vous avec le numéro de téléphone de votre pharmacie.';
     return;

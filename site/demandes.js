@@ -70,8 +70,27 @@ function renderDraft() {
 
 function renderContact() {}
 
+let cloudSavedAvailablePromise = null;
+async function isCloudSavedAvailable() {
+  if (!cloudSavedAvailablePromise) {
+    cloudSavedAvailablePromise = (async () => {
+      try {
+        const cc = await fetch('/relay/v1/client-config', { cache: 'no-store' });
+        if (cc.ok) {
+          const json = await cc.json().catch(() => null);
+          if (json?.localFirst === true && json?.pharmacyIntake !== true) return false;
+        }
+      } catch { /* keep fallback */ }
+      return true;
+    })();
+  }
+  return cloudSavedAvailablePromise;
+}
+
 async function renderSent() {
-  const reply = await handoffFetch('saved', {});
+  const reply = (await isCloudSavedAvailable())
+    ? await handoffFetch('saved', {})
+    : { ok: false, localFirst: true, requests: [] };
   $('requests').replaceChildren();
   const entries = reply.ok ? reply.requests : [];
   const locals = readLocalHandoffs();
