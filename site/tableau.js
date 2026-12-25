@@ -31,6 +31,7 @@ import {
   generateClinicCacheSalt,
   importEncryptedByokBundle,
   normalizeByokConfig,
+  normalizeCanadianE164,
   readBrowserByokConfig,
   saveBrowserByokConfig,
   sendByokSms,
@@ -620,6 +621,24 @@ function setStatusTone(id, tone = '') {
   if (tone === 'error' || tone === 'warn' || tone === 'ok') el.classList.add(`is-${tone}`);
 }
 
+function syncWizardFooterButtons() {
+  const en = isDashEn();
+  const prodActive = isProductionModeActive();
+  if ($('production-wizard-prev')) $('production-wizard-prev').disabled = currentWizardStep <= 1;
+  if ($('production-wizard-next')) $('production-wizard-next').hidden = currentWizardStep >= 4;
+  const doneBtn = $('production-wizard-done');
+  if (doneBtn) {
+    doneBtn.hidden = currentWizardStep < 4;
+    doneBtn.className = prodActive ? 'primary compact-btn' : 'secondary compact-btn';
+    doneBtn.textContent = prodActive
+      ? (en ? 'Done' : 'Terminer')
+      : (en ? 'Close' : 'Fermer');
+  }
+  if ($('production-wizard-counter')) {
+    $('production-wizard-counter').textContent = en ? `Step ${currentWizardStep} / 4` : `Étape ${currentWizardStep} / 4`;
+  }
+}
+
 function setWizardStep(step) {
   const clamped = Math.max(1, Math.min(4, Number(step) || 1));
   currentWizardStep = clamped;
@@ -634,11 +653,7 @@ function setWizardStep(step) {
     tab.classList?.toggle?.('is-current', isCur);
     tab.setAttribute('aria-selected', String(isCur));
   }
-  if ($('production-wizard-prev')) $('production-wizard-prev').disabled = clamped <= 1;
-  if ($('production-wizard-next')) $('production-wizard-next').hidden = clamped >= 4;
-  if ($('production-wizard-counter')) {
-    $('production-wizard-counter').textContent = isDashEn() ? `Step ${clamped} / 4` : `Étape ${clamped} / 4`;
-  }
+  syncWizardFooterButtons();
 }
 
 function closeProductionWizard() {
@@ -864,20 +879,20 @@ function syncProductionSetupUi() {
   }
 
   // Stepper completion indicators.
-  const stepDoneMap = { 1: vaultOk, 2: aiOk, 3: true, 4: prodActive || lawOk };
+  const emailConfigured = Boolean(byok.pharmacySenderEmail) || Boolean(byok.emailClientPref && byok.emailClientPref !== 'mailto');
+  const optionsConfigured = Boolean(activeSms) || emailConfigured;
+  const stepDoneMap = { 1: vaultOk, 2: aiOk, 3: optionsConfigured, 4: prodActive || lawOk };
   for (const tab of document.querySelectorAll?.('#production-wizard-dialog .wizard-step-tab') ?? []) {
     const sNum = Number(tab.dataset.wizardGo);
     const done = Boolean(stepDoneMap[sNum]);
-    tab.classList?.toggle?.('is-complete', done && sNum !== 3);
+    tab.classList?.toggle?.('is-complete', done);
     const dot = tab.querySelector?.('.wizard-step-dot');
-    if (dot) dot.textContent = (done && sNum !== 3) ? '✓' : String(sNum);
+    if (dot) dot.textContent = done ? '✓' : String(sNum);
   }
   $('wizard-ready-vault')?.classList?.toggle?.('is-done', vaultOk);
   $('wizard-ready-ai')?.classList?.toggle?.('is-done', aiOk);
   $('wizard-ready-law')?.classList?.toggle?.('is-done', lawOk);
-  if ($('production-wizard-counter')) {
-    $('production-wizard-counter').textContent = en ? `Step ${currentWizardStep} / 4` : `Étape ${currentWizardStep} / 4`;
-  }
+  syncWizardFooterButtons();
 
   // Step 1: Local folder & pharmacy identity.
   const stepVault = $('prod-step-vault');
@@ -963,10 +978,20 @@ function syncProductionSetupUi() {
 
   // Step 3: Optional features summary.
   const emailPref = EMAIL_PREF_LABELS[byok.emailClientPref] || EMAIL_PREF_LABELS.mailto;
+  const emailBadge = $('prod-opt-email-badge');
+  if (emailBadge) {
+    emailBadge.textContent = emailConfigured ? (en ? 'Configured' : 'Configuré') : (en ? 'Optional' : 'Facultatif');
+    emailBadge.className = `production-step-pill ${emailConfigured ? 'is-done' : 'is-opt'}`;
+  }
   if ($('prod-opt-email-status')) {
     $('prod-opt-email-status').textContent = en
       ? `${emailPref.en} ready.`
       : `${emailPref.fr} prête.`;
+  }
+  const smsBadge = $('prod-opt-sms-badge');
+  if (smsBadge) {
+    smsBadge.textContent = activeSms ? (en ? 'Configured' : 'Configuré') : (en ? 'Optional' : 'Facultatif');
+    smsBadge.className = `production-step-pill ${activeSms ? 'is-done' : 'is-opt'}`;
   }
   if ($('prod-opt-sms-status')) {
     const prov = activeSms ? (activeSms.smsProvider || 'telnyx') : 'none';
@@ -985,7 +1010,17 @@ function syncProductionSetupUi() {
     renderWizardSmsCreds($('wiz-sms-provider').value);
   }
 
-  // Footer activation controls.
+  // Step 4 heading & activation controls.
+  if ($('wizard-step4-title')) {
+    $('wizard-step4-title').textContent = prodActive
+      ? (en ? 'Pharmacy mode active' : 'Mode pharmacie actif')
+      : (en ? 'Ready to activate pharmacy mode' : 'Prêt à activer le mode pharmacie');
+  }
+  if ($('wizard-step4-keepdata')) {
+    $('wizard-step4-keepdata').textContent = prodActive
+      ? (en ? 'Your setup is saved and active for your patients.' : 'Votre configuration est enregistrée et active pour vos patients.')
+      : (en ? 'Records you already entered are fully preserved.' : 'Vos dossiers déjà saisis sont intégralement conservés.');
+  }
   const activateBtn = $('production-activate-btn');
   const deactivateBtn = $('production-deactivate-btn');
   if (activateBtn) {
@@ -995,6 +1030,7 @@ function syncProductionSetupUi() {
   if (deactivateBtn) {
     deactivateBtn.hidden = !prodActive;
   }
+  syncWizardFooterButtons();
   scheduleDemoReminderIfNeeded();
 }
 
@@ -1094,7 +1130,7 @@ function syncSettingsOverviewStrip() {
     let statusLabel = en ? 'Demo mode' : 'Mode démo';
     let tileState = 'warn';
     if (mode === AI_MODE_DISABLED) {
-      statusLabel = en ? 'Offline' : 'Hors ligne';
+      statusLabel = en ? 'No external AI' : 'Sans IA externe';
       tileState = 'ready';
     } else if (mode === AI_MODE_SELF_HOSTED) {
       statusLabel = en ? 'Local server' : 'Serveur local';
@@ -1147,11 +1183,16 @@ function syncWorkspaceModeBadge() {
   const mode = readAiProviderConfig().mode;
   const localByok = getActiveLocalByokConfig();
   const cqlByok = getActiveCqlByokConfig();
+  const activeSms = getActiveSmsByokConfig();
+  const strictOffline = Boolean(activeVault?.kiosk?.offlineOnly);
   const prodActive = isProductionModeActive();
   const badge = $('workspace-mode-badge');
   const publicBanner = $('public-mode-pii-banner');
   let state = 'public';
   let label = en ? 'Demo mode' : 'Mode démo';
+  const smsProviderLabel = activeSms
+    ? (SMS_PROVIDER_LABELS[activeSms.smsProvider || 'telnyx']?.[en ? 'en' : 'fr'] || activeSms.smsProvider)
+    : '';
   if (prodActive) {
     if (cqlByok) {
       state = 'byok';
@@ -1162,17 +1203,23 @@ function syncWorkspaceModeBadge() {
     } else if (mode === AI_MODE_SELF_HOSTED) {
       state = 'self-hosted';
       label = en ? 'Pharmacy mode · Local' : 'Mode pharmacie · Local';
-    } else {
+    } else if (strictOffline) {
       state = 'offline';
       label = en ? 'Pharmacy mode · Offline' : 'Mode pharmacie · Hors ligne';
+    } else {
+      state = 'active';
+      label = smsProviderLabel
+        ? (en ? `Pharmacy mode · ${smsProviderLabel}` : `Mode pharmacie · ${smsProviderLabel}`)
+        : (en ? 'Pharmacy mode · No AI' : 'Mode pharmacie · Sans IA');
     }
   }
   if (badge) {
     badge.textContent = label;
     badge.className = `workspace-mode-badge is-${state}`;
     badge.dataset.workspaceMode = state;
+    const smsTip = smsProviderLabel ? (en ? ` · SMS: ${smsProviderLabel}` : ` · SMS : ${smsProviderLabel}`) : '';
     badge.title = prodActive
-      ? (en ? 'Pharmacy mode active — click to view setup and privacy agreements' : 'Mode pharmacie actif — cliquez pour voir la configuration et les ententes')
+      ? (en ? `Pharmacy mode active${smsTip} — click to view setup and privacy agreements` : `Mode pharmacie actif${smsTip} — cliquez pour voir la configuration et les ententes`)
       : (en ? 'Click to open the real-patient setup guide in Settings' : 'Cliquez pour ouvrir le guide d’activation pour vrais patients dans Paramètres');
   }
   if (publicBanner) {
@@ -8286,7 +8333,7 @@ function handleDashboardLangChange(event) {
   syncAiSettingsUi(lastPublicAiStatus);
   renderArt77MandateUi();
   updateDirectLinkUi();
-  syncProductionSetupUi();
+  syncWorkspaceModeBadge();
   syncActiveStaffTopbar();
   text('production-setup-status', '');
   setStatusTone('production-setup-status', '');
@@ -12248,7 +12295,7 @@ async function renderKioskSettings() {
   }
   await renderKioskPairing();
   void renderSettingsQrStudio();
-  syncProductionSetupUi();
+  syncWorkspaceModeBadge();
 }
 
 async function saveKioskConfig(rotateToken = false) {
@@ -12277,7 +12324,7 @@ async function saveKioskConfig(rotateToken = false) {
   await renderKioskPairing();
   syncUsageTelemetryUi();
   void renderSettingsQrStudio();
-  syncProductionSetupUi();
+  syncWorkspaceModeBadge();
   text('kiosk-message', enabled
     ? (rotateToken ? 'Nouveau jeton kiosque généré. Scannez de nouveau le code QR sur vos tablettes.' : 'Mode tablette enregistré.')
     : (offlineOnly ? 'Mode hors ligne strict enregistré.' : 'Mode tablette désactivé.'));
@@ -17239,20 +17286,39 @@ function bindDashboardOnce() {
     const provider = String($('wiz-sms-provider')?.value ?? 'none');
     const smsUsername = String($('wiz-sms-username')?.value ?? '').trim();
     const smsApiKey = String($('wiz-sms-key')?.value ?? '').trim();
-    const smsFromNumber = String($('wiz-sms-from')?.value ?? '').trim();
-    if (provider === 'pingram' && !smsApiKey) return text('production-setup-status', en ? 'Pingram access key required.' : 'Clé d’accès Pingram requise.');
-    if (provider === 'clicksend' && (!smsUsername || !smsApiKey)) return text('production-setup-status', en ? 'ClickSend username and key required.' : 'Identifiant et clé ClickSend requis.');
-    if (provider === 'voipms' && (!smsUsername || !smsApiKey || !smsFromNumber)) return text('production-setup-status', en ? 'VoIP.ms email, password and number required.' : 'Courriel, mot de passe et numéro VoIP.ms requis.');
-    if (provider === 'telnyx' && (!smsApiKey || !smsFromNumber)) return text('production-setup-status', en ? 'Telnyx key and Canadian number required.' : 'Clé Telnyx et numéro canadien requis.');
+    const rawFrom = String($('wiz-sms-from')?.value ?? '').trim();
+    const normalizedFrom = rawFrom ? (normalizeCanadianE164(rawFrom) || rawFrom) : '';
+    if (provider === 'pingram' && !smsApiKey) {
+      setStatusTone('production-setup-status', 'error');
+      return text('production-setup-status', en ? 'Pingram access key required.' : 'Clé d’accès Pingram requise.');
+    }
+    if (provider === 'clicksend' && (!smsUsername || !smsApiKey)) {
+      setStatusTone('production-setup-status', 'error');
+      return text('production-setup-status', en ? 'ClickSend username and key required.' : 'Identifiant et clé ClickSend requis.');
+    }
+    if (provider === 'voipms' && (!smsUsername || !smsApiKey || !normalizedFrom)) {
+      setStatusTone('production-setup-status', 'error');
+      return text('production-setup-status', en ? 'VoIP.ms email, password and number required.' : 'Courriel, mot de passe et numéro VoIP.ms requis.');
+    }
+    if (provider === 'telnyx' && (!smsApiKey || !normalizedFrom)) {
+      setStatusTone('production-setup-status', 'error');
+      return text('production-setup-status', en ? 'Telnyx key and Canadian number required.' : 'Clé Telnyx et numéro canadien requis.');
+    }
+    if ((provider === 'telnyx' || provider === 'voipms') && !normalizeCanadianE164(rawFrom)) {
+      setStatusTone('production-setup-status', 'error');
+      return text('production-setup-status', en ? 'Invalid Canadian phone number (e.g. +15145550199).' : 'Numéro canadien invalide (ex. +15145550199).');
+    }
     selectedSmsProviderDraft = provider;
     await persistByokPatch({
       smsProvider: provider,
       telnyxEnabled: provider === 'telnyx',
       smsUsername,
       smsApiKey,
-      smsFromNumber,
-      ...(provider === 'telnyx' ? { telnyxApiKey: smsApiKey, telnyxFromNumber: smsFromNumber } : {}),
+      smsFromNumber: normalizedFrom,
+      ...(provider === 'telnyx' ? { telnyxApiKey: smsApiKey, telnyxFromNumber: normalizedFrom } : {}),
     });
+    if ($('wiz-sms-from') && normalizedFrom) $('wiz-sms-from').value = normalizedFrom;
+    setStatusTone('production-setup-status', 'ok');
     text('production-setup-status', en ? 'SMS settings saved locally.' : 'Réglages SMS enregistrés localement.');
   });
   $('byok-cql-prefill-btn')?.addEventListener('click', () => openCqlRequestDraft('byok-cql-status'));
@@ -17309,6 +17375,7 @@ function bindDashboardOnce() {
   $('production-wizard-close')?.addEventListener('click', () => closeProductionWizard());
   $('production-wizard-prev')?.addEventListener('click', () => setWizardStep(currentWizardStep - 1));
   $('production-wizard-next')?.addEventListener('click', () => setWizardStep(currentWizardStep + 1));
+  $('production-wizard-done')?.addEventListener('click', () => closeProductionWizard());
   for (const tab of document.querySelectorAll?.('#production-wizard-dialog .wizard-step-tab') ?? []) {
     tab.addEventListener('click', () => setWizardStep(Number(tab.dataset.wizardGo)));
   }

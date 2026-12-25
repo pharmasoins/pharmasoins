@@ -13176,7 +13176,8 @@ button.cal-day-add-slot:hover {
   color: var(--ps-warn);
   border-color: var(--ps-warn);
 }
-.workspace-mode-badge.is-byok {
+.workspace-mode-badge.is-byok,
+.workspace-mode-badge.is-active {
   background: var(--ps-teal-050);
   color: var(--ps-teal-ink);
   border-color: var(--ps-teal-600);

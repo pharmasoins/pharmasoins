@@ -1181,3 +1181,19 @@ test('ux11 audit invariants: readable wizard/SMS hover CSS, full EN parity, zero
   assert.doesNotMatch(runbook, /pharmasoins-mcp\.service|127\.0\.0\.1:27133/);
   assert.doesNotMatch(browserDoc, /\/root\/\.openclaw|\/root\/\.cache/);
 });
+
+test('wizard Step 3 completion, Step 4 active Done button, and truthful workspace mode badge', () => {
+  const tableauHtml = fs.readFileSync(new URL('../site/tableau.html', import.meta.url), 'utf8');
+  const tableauJs = fs.readFileSync(new URL('../site/tableau.js', import.meta.url), 'utf8');
+  const intakeCss = fs.readFileSync(new URL('../site/intake.css', import.meta.url), 'utf8');
+  const siteLangJs = fs.readFileSync(new URL('../site/site-lang.js', import.meta.url), 'utf8');
+
+  assert.ok(tableauHtml.includes('id="production-wizard-done"'), 'Step 4 footer must include #production-wizard-done');
+  assert.match(siteLangJs, /\['production-wizard-done',\s*'Done'\]/);
+  assert.match(intakeCss, /\.workspace-mode-badge\.is-active/);
+  assert.doesNotMatch(tableauJs, /done\s*&&\s*sNum\s*!==\s*3/, 'Step 3 must be allowed to turn green when SMS or email is configured');
+  assert.match(tableauJs, /stepDoneMap\s*=\s*\{\s*1:\s*vaultOk,\s*2:\s*aiOk,\s*3:\s*optionsConfigured,\s*4:\s*prodActive\s*\|\|\s*lawOk\s*\}/);
+  assert.match(tableauJs, /Mode pharmacie actif/);
+  assert.match(tableauJs, /Mode pharmacie · Sans IA/);
+  assert.match(tableauJs, /else if \(strictOffline\)[\s\S]{0,160}Mode pharmacie · Hors ligne/);
+});
