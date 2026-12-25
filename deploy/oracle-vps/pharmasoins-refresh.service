@@ -1,0 +1,16 @@
+[Unit]
+Description=Pharmasoins Context Graph Auto-Refresh (Recalls, Travel Advisories, Parity Audit)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/pharmasoins-cg
+EnvironmentFile=/root/pharmasoins-cg/.env
+ExecStart=/usr/bin/node /root/pharmasoins-cg/scripts/oracle-auto-refresh.mjs --graph 0xE1c9E8C85fBA8FE36cb448dD94662e338D4E7155/pharmasoins --status-file /root/pharmasoins-cg/data/oracle-refresh-status.json --json
+Nice=10
+TimeoutStartSec=600
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal

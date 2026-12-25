@@ -1,0 +1,797 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "otc-self-care-red-flag-and-nhp-triage",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Preuves cliniques — Triage MVL/automédication, drapeaux rouges et interactions PSN/minéraux",
+    "en": "Clinical Evidence — OTC Self-Care Red-Flag Triage and NHP/Mineral Interactions"
+  },
+  "description": {
+    "fr": "Synthèse bilingue clean-room pour le comptoir québécois : toux et rhume MVL (< 6 ans, décongestionnants, dextrométhorphane, Beers >= 65 ans), fièvre et réhydratation orale pédiatriques, constipation (PEG/psyllium vs docusate), lopéramide et risque cardiaque, poux/gale/verrues, gouttes ophtalmiques (BAK/lentilles/œil rouge douloureux), plantes médicinales (millepertuis CYP3A4, ginkgo, ginseng, levure de riz rouge) et chélation par cations polyvalents.",
+    "en": "Clean-room bilingual counter triage synthesis for Québec community pharmacies: OTC cough/cold (< 6 yr exclusion, decongestants, dextromethorphan, Beers >= 65 yr), pediatric fever and oral rehydration, constipation (PEG/psyllium vs docusate), loperamide cardiac risk, lice/scabies/warts, ophthalmic BAK/contact lenses/painful red eye, botanical interactions (St. John's Wort CYP3A4, ginkgo, ginseng, red yeast rice), and polyvalent cation chelation spacing."
+  },
+  "disclaimer": {
+    "fr": "Aide documentaire destinée aux pharmacien(ne)s du Québec; contenu généré automatiquement, non vérifié par un clinicien, ne remplaçant ni l'évaluation individuelle ni les monographies officielles. Les produits MVL et PSN ne sont pas sans risque. Devant des signes d'alarme aigus (détresse respiratoire, syncope, arythmie, léthargie du nourrisson, douleur oculaire sévère avec perte de vision, saignement majeur) : diriger vers l'urgence ou composer le 911; triage infirmier non urgent : Info-Santé 811.",
+    "en": "Documentation aid for Québec pharmacists; automatically curated, not human verified, and never a substitute for individualized assessment or official product monographs. OTC products and NHPs carry clinically important risks. Direct acute emergencies (respiratory distress, syncope, arrhythmia, infant lethargy, severe painful red eye with vision loss, major bleeding) to the ED or call 911; call 811 (Info-Santé) for non-urgent nurse triage."
+  },
+  "effectiveDate": "2026-12-25",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Authored clean-room in original bilingual FR/EN prose from public Canadian Paediatric Society / Caring for Kids handouts, Choosing Wisely Canada recommendations, NCCIH fact sheets, and PubMed peer-reviewed records fetched via NCBI eutils on 2026-12-25. Only short verbatim sourceQuote strings are retained, verified with zero 12-word prose overlap.",
+    "lastReviewedAt": "2026-12-25",
+    "sourceAuthority": "Canadian Paediatric Society (Caring for Kids) / Choosing Wisely Canada / NCCIH / Peer-Reviewed PubMed Literature",
+    "sourceUrls": [
+      "https://caringforkids.cps.ca/handouts/health-conditions-and-treatments/colds_in_children",
+      "https://caringforkids.cps.ca/handouts/health-conditions-and-treatments/fever_and_temperature_taking",
+      "https://caringforkids.cps.ca/handouts/health-conditions-and-treatments/dehydration_and_diarrhea",
+      "https://caringforkids.cps.ca/handouts/health-conditions-and-treatments/head_lice",
+      "https://caringforkids.cps.ca/handouts/health-conditions-and-treatments/scabies",
+      "https://cps.ca/en/documents/position/head-lice",
+      "https://choosingwiselycanada.org/recommendation/geriatrics/",
+      "https://www.nccih.nih.gov/health/asian-ginseng",
+      "https://www.nccih.nih.gov/health/garlic",
+      "https://pubmed.ncbi.nlm.nih.gov/16087815/",
+      "https://pubmed.ncbi.nlm.nih.gov/19238739/",
+      "https://pubmed.ncbi.nlm.nih.gov/37139824/",
+      "https://pubmed.ncbi.nlm.nih.gov/33625162/",
+      "https://pubmed.ncbi.nlm.nih.gov/37999649/",
+      "https://pubmed.ncbi.nlm.nih.gov/39130993/",
+      "https://pubmed.ncbi.nlm.nih.gov/35051892/",
+      "https://pubmed.ncbi.nlm.nih.gov/28523836/",
+      "https://pubmed.ncbi.nlm.nih.gov/33865089/",
+      "https://pubmed.ncbi.nlm.nih.gov/28372717/",
+      "https://pubmed.ncbi.nlm.nih.gov/31742659/",
+      "https://pubmed.ncbi.nlm.nih.gov/32478963/",
+      "https://pubmed.ncbi.nlm.nih.gov/19719333/",
+      "https://pubmed.ncbi.nlm.nih.gov/31687098/",
+      "https://pubmed.ncbi.nlm.nih.gov/28153426/",
+      "https://pubmed.ncbi.nlm.nih.gov/25449994/",
+      "https://pubmed.ncbi.nlm.nih.gov/7669261/"
+    ]
+  },
+  "items": [
+    {
+      "id": "otc-cough-cold-decongestant-dxm-under6",
+      "sourceId": "cps-health-canada-otc",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Toux et rhume MVL : exclusion stricte < 6 ans, décongestionnants oraux et dextrométhorphane",
+        "en": "OTC Cough & Cold: Strict < 6 Year Exclusion, Oral Decongestants, and Dextromethorphan"
+      },
+      "summary": {
+        "fr": "Les médicaments MVL contre la toux et le rhume sont contre-indiqués chez l'enfant de moins de 6 ans en raison d'une efficacité non démontrée et de risques d'effets graves ou de surdose accidentelle (privilégier les mesures de soutien, lavage salin et miel >= 1 an). Chez l'adulte, les décongestionnants oraux (pseudoéphédrine, phényléphrine) augmentent la pression artérielle et le rythme cardiaque : prudence ou évitement en hypertension non maîtrisée, coronaropathie, HBP, hyperthyroïdie, glaucome à angle fermé et prise d'IMAO. Le dextrométhorphane expose au syndrome sérotoninergique lorsqu'associé aux ISRS, IRSN, IMAO, linézolide ou tramadol.",
+        "en": "Non-prescription cough and cold products must not be given to children under age 6 (< 6 years) because clinical benefit is unproven and serious toxicity or accidental overdose can occur; rely on supportive hydration, saline sprays, and honey only at >= 1 year. In adults, oral decongestants (pseudoephedrine, phenylephrine) raise blood pressure and heart rate and warrant caution or avoidance in uncontrolled hypertension, CAD, BPH, hyperthyroidism, narrow-angle glaucoma, or MAOI use. Dextromethorphan carries serotonin syndrome risk with SSRIs, SNRIs, MAOIs, linezolid, or tramadol."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Refuser tout sirop toux/rhume MVL avant 6 ans sans ordonnance médicale; ne jamais donner de miel avant 12 mois (botulisme).",
+          "en": "Exclude OTC cough and cold products under age 6 (< 6 years); avoid honey under 12 months due to infant botulism."
+        },
+        {
+          "fr": "Avant de conseiller pseudoéphédrine ou phényléphrine, dépister HTA instable, cardiopathie ischémique, HBP, glaucome fermé, hyperthyroïdie et IMAO.",
+          "en": "Screen for uncontrolled HTN, CAD, BPH, hyperthyroidism, narrow-angle glaucoma, and MAOIs before oral decongestants."
+        },
+        {
+          "fr": "Vérifier la médication sérotoninergique (ISRS, IRSN, IMAO, linézolide, tramadol) avant de vendre du dextrométhorphane.",
+          "en": "Audit SSRIs, SNRIs, MAOIs, linezolid, and tramadol to prevent dextromethorphan-triggered serotonin toxicity."
+        }
+      ],
+      "conditions": [
+        "common-cold",
+        "cough",
+        "rhume",
+        "toux"
+      ],
+      "medications": [
+        "pseudoephedrine",
+        "phenylephrine",
+        "dextromethorphan"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-01-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher/society terms apply",
+      "sourceQuote": "Don't give over-the-counter (OTC) cough and cold medicines (which don't need a doctor's prescription) to children younger than 6 years old unless your doctor prescribes them.",
+      "citations": [
+        {
+          "id": "cfk-colds",
+          "authority": "Canadian Paediatric Society — Caring for Kids",
+          "title": "Colds in children",
+          "url": "https://caringforkids.cps.ca/handouts/health-conditions-and-treatments/colds_in_children",
+          "publishedDate": "2023-01-01"
+        },
+        {
+          "id": "pm-pse-16087815",
+          "authority": "Archives of Internal Medicine / PubMed",
+          "title": "Effect of oral pseudoephedrine on blood pressure and heart rate: a meta-analysis",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/16087815/",
+          "publishedDate": "2005-08-08",
+          "pmid": "16087815",
+          "doi": "10.1001/archinte.165.15.1686"
+        },
+        {
+          "id": "pm-dxm-19238739",
+          "authority": "Clinical Toxicology / PubMed",
+          "title": "Dextromethorphan-induced serotonin syndrome",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19238739/",
+          "publishedDate": "2008-09-01",
+          "pmid": "19238739",
+          "doi": "10.1080/15563650701668625"
+        }
+      ]
+    },
+    {
+      "id": "otc-first-gen-antihistamines-beers-older-adults",
+      "sourceId": "ags-beers-2023",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Antihistaminiques sédatifs de 1re génération : critères de Beers (>= 65 ans) et charge anticholinergique",
+        "en": "First-Generation Sedating Antihistamines: AGS Beers Criteria (>= 65 Years)"
+      },
+      "summary": {
+        "fr": "Les critères AGS Beers 2023 recommandent d'éviter les antihistaminiques sédatifs de première génération (diphénhydramine, chlorphéniramine, diménhydrinate) chez les personnes de 65 ans et plus. Leur forte activité anticholinergique entraîne sédation persistante, confusion, délirium, chutes, sécheresse buccale, constipation et rétention urinaire, avec une clairance diminuée avec l'âge. Pour l'allergie, privilégier un antihistaminique de deuxième génération non sédatif ou un corticostéroïde intranasal.",
+        "en": "The 2023 AGS Beers Criteria advise avoiding first-generation sedating antihistamines (diphenhydramine, chlorpheniramine, dimenhydrinate) in adults aged 65 and older. Potent anticholinergic properties heighten risks of delirium, prolonged sedation, falls, constipation, dry mouth, and urinary retention, compounded by slower clearance in older adults. Select non-sedating second-generation antihistamines or intranasal corticosteroids for allergic symptoms instead."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Déconseiller diphénhydramine et diménhydrinate pour dormir ou traiter un rhume chez les aînés >= 65 ans.",
+          "en": "Steer adults >= 65 away from OTC diphenhydramine or dimenhydrinate sleep aids and cold combos."
+        },
+        {
+          "fr": "Vérifier l'effet cumulatif avec d'autres anticholinergiques (antidépresseurs tricycliques, antispasmodiques vésicaux, antipsychotiques).",
+          "en": "Watch for additive anticholinergic burden alongside tricyclics, bladder antimuscarinics, or antipsychotics."
+        },
+        {
+          "fr": "En rhinite allergique, préférer cétirizine, loratadine, fexofénadine ou bilastine selon la fonction rénale.",
+          "en": "Choose second-generation agents (e.g., loratadine, cetirizine, fexofenadine) adjusted for renal function when indicated."
+        }
+      ],
+      "conditions": [
+        "allergic-rhinitis",
+        "older-adults",
+        "anticholinergic-burden"
+      ],
+      "medications": [
+        "diphenhydramine",
+        "chlorpheniramine",
+        "dimenhydrinate"
+      ],
+      "relatedProtocolIds": [
+        "pl41-rhinite-allergique"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-07-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "American Geriatrics Society 2023 updated AGS Beers Criteria",
+      "citations": [
+        {
+          "id": "pm-beers-37139824",
+          "authority": "Journal of the American Geriatrics Society / PubMed",
+          "title": "American Geriatrics Society 2023 updated AGS Beers Criteria for potentially inappropriate medication use in older adults",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37139824/",
+          "publishedDate": "2023-07-01",
+          "pmid": "37139824",
+          "doi": "10.1111/jgs.18372"
+        },
+        {
+          "id": "cwc-geriatrics",
+          "authority": "Choosing Wisely Canada",
+          "title": "Geriatrics — Recommendations",
+          "url": "https://choosingwiselycanada.org/recommendation/geriatrics/",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "pediatric-fever-weight-dosing-infant-red-flags",
+      "sourceId": "cps-pediatrics-fever",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Fièvre pédiatrique : posologie selon le poids et urgence absolue < 3 mois (>= 38,0 °C)",
+        "en": "Pediatric Fever: Weight-Based Antipyretics and Urgent ED Rule < 3 Months"
+      },
+      "summary": {
+        "fr": "Chez tout nourrisson de moins de 3 mois présentant une fièvre (>= 38,0 °C par voie rectale), une évaluation médicale immédiate à l'urgence est impérative sans masquer la fièvre à domicile. Chez l'enfant plus âgé, calculer les doses selon le poids réel : acétaminophène 10 à 15 mg/kg toutes les 4 à 6 h (max 75 mg/kg/jour, max 5 doses/24 h, sans dépasser la dose adulte); ibuprofène 5 à 10 mg/kg toutes les 6 à 8 h (max 40 mg/kg/jour) uniquement à partir de 6 mois, en l'évitant en déshydratation, varicelle ou atteinte rénale.",
+        "en": "Any infant younger than 3 months with fever (>= 38.0 °C rectal) needs urgent emergency evaluation rather than home antipyretic treatment that can mask serious bacterial infection. In older children, dose strictly by weight: acetaminophen 10–15 mg/kg every 4–6 hours (maximum 75 mg/kg/day, max 5 doses/24 h, not exceeding adult max), and ibuprofen 5–10 mg/kg every 6–8 hours (max 40 mg/kg/day) only at age 6 months and older, avoiding ibuprofen in dehydration, varicella, or renal impairment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Vérifier systématiquement la concentration de la suspension (gouttes concentrées vs suspension standard) et fournir une seringue orale graduée.",
+          "en": "Confirm exact liquid concentration and dispense a calibrated oral syringe rather than household spoons."
+        },
+        {
+          "fr": "Fièvre chez un bébé < 3 mois ou enfant léthargique, raideur de nuque, purpura ou difficulté respiratoire : urgence / 911.",
+          "en": "Fever in infants < 3 months, lethargy, stiff neck, non-blanching rash, or labored breathing requires ED evaluation or 911."
+        },
+        {
+          "fr": "Traiter le confort de l'enfant plutôt que le chiffre absolu du thermomètre; éviter l'acide acétylsalicylique chez l'enfant (syndrome de Reye).",
+          "en": "Target child comfort rather than fever phobia; never give aspirin in viral illness (Reye syndrome risk)."
+        }
+      ],
+      "conditions": [
+        "pediatric-fever",
+        "fievre-pediatrique",
+        "infant-fever"
+      ],
+      "medications": [
+        "acetaminophen",
+        "ibuprofen"
+      ],
+      "relatedProtocolIds": [
+        "pl67-douleur-legere-a-moderee"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-01-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original society terms apply",
+      "sourceQuote": "Babies younger than 3 months old should be seen urgently.",
+      "citations": [
+        {
+          "id": "cfk-fever",
+          "authority": "Canadian Paediatric Society — Caring for Kids",
+          "title": "Fever and temperature taking",
+          "url": "https://caringforkids.cps.ca/handouts/health-conditions-and-treatments/fever_and_temperature_taking",
+          "publishedDate": "2023-01-01"
+        }
+      ]
+    },
+    {
+      "id": "pediatric-acute-gastroenteritis-ors-red-flags",
+      "sourceId": "cps-pediatrics-ors",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Gastro-entérite pédiatrique : solution de réhydratation orale (SRO) et signes de déshydratation sévère",
+        "en": "Pediatric Acute Gastroenteritis: Oral Rehydration Therapy and Severe Dehydration Red Flags"
+      },
+      "summary": {
+        "fr": "La prise en charge de la gastro-entérite aiguë repose sur une solution de réhydratation orale (SRO) hypo-osmolaire donnée en petites gorgées fréquentes et la poursuite précoce de l'allaitement ou de l'alimentation habituelle. Éviter les boissons sucrées/gazeuses concentrées et les antidiarrhéiques MVL. Orienter immédiatement à l'urgence (ou composer le 911 en détresse) devant léthargie, fontanelle creusée, absence de couche mouillée depuis > 6–8 h, larmes absentes, vomissements persistants bilieux ou sanglants.",
+        "en": "First-line therapy for acute pediatric gastroenteritis is frequent small sips of low-osmolarity oral rehydration solution (ORS) paired with continued breastfeeding or age-appropriate feeding. Avoid concentrated sugary drinks/sodas and OTC anti-motility agents. Refer urgently to the ED (or call 911 if unstable) for lethargy, sunken fontanelle, no wet diaper for > 6–8 hours, absent tears, persistent vomiting, or bilious/bloody emesis."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Privilégier la SRO commerciale plutôt que jus, boissons gazeuses ou solutions maison imprécises.",
+          "en": "Use standardized commercial ORS packets/solutions rather than juice, soda, or homemade mixtures."
+        },
+        {
+          "fr": "En cas de vomissements, offrir 5 mL toutes les 1 à 5 minutes à la seringue plutôt que de grands verres.",
+          "en": "During vomiting episodes, give tiny frequent syringe volumes (e.g., 5 mL every few minutes) to improve tolerance."
+        },
+        {
+          "fr": "Aucun antidiarrhéique MVL (lopéramide, sous-salicylate de bismuth) chez le jeune enfant.",
+          "en": "Never recommend OTC loperamide or bismuth subsalicylate in infants or young children."
+        }
+      ],
+      "conditions": [
+        "gastroenteritis",
+        "dehydration",
+        "pediatric-diarrhea"
+      ],
+      "medications": [
+        "oral-rehydration-solution"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-01-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original society terms apply",
+      "sourceQuote": "offer an oral rehydration solution (ORS), in addition to the feeding recommendations above.",
+      "citations": [
+        {
+          "id": "cfk-dehydration",
+          "authority": "Canadian Paediatric Society — Caring for Kids",
+          "title": "Dehydration and diarrhea",
+          "url": "https://caringforkids.cps.ca/handouts/health-conditions-and-treatments/dehydration_and_diarrhea",
+          "publishedDate": "2023-01-01"
+        }
+      ]
+    },
+    {
+      "id": "otc-constipation-peg-psyllium-vs-docusate",
+      "sourceId": "constipation-stewardship",
+      "sourceType": "stewardship-recommendation",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Constipation MVL : privilégier PEG 3350 / psyllium plutôt que le docusate inefficace",
+        "en": "OTC Constipation: Prefer PEG 3350 / Psyllium Over Ineffective Docusate"
+      },
+      "summary": {
+        "fr": "Les données comparatives confirment que le docusate sodique ne surpasse pas le placebo dans la constipation courante ou induite par opioïdes et n'est pas recommandé en pratique moderne (position Choisir avec soin Canada). Privilégier en première intention les fibres solubles (psyllium avec hydratation adéquate) ou un laxatif osmotique (PEG 3350), et réserver les stimulants (sénnosides, bisacodyl) au dépannage bref. Diriger vers un médecin ou l'urgence devant rectorragie, perte de poids involontaire, début récent > 50 ans ou signes d'occlusion.",
+        "en": "Comparative clinical data show docusate sodium fails to outperform placebo for routine or opioid-induced constipation and should be abandoned in line with stewardship guidance. Favor soluble fiber (psyllium with ample fluid) or osmotic polyethylene glycol (PEG 3350) first-line, keeping stimulant laxatives (senna, bisacodyl) for short-term rescue. Refer promptly for rectal bleeding, unintentional weight loss, new onset after age 50, or suspected bowel obstruction (911/ED for severe acute pain/vomiting)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Remplacer le docusate systématique par PEG 3350 ou psyllium (sauf contre-indication clinique).",
+          "en": "Deprescribe or avoid routine docusate in favor of evidence-based PEG 3350 or psyllium."
+        },
+        {
+          "fr": "En constipation induite par opioïdes, associer un laxatif osmotique et/ou stimulant dès l'initiation (les fibres seules ne suffisent pas).",
+          "en": "For opioid-induced constipation, use osmotic and/or stimulant therapy rather than bulk fiber alone."
+        },
+        {
+          "fr": "Dépister les signaux d'alarme digestifs : sang dans les selles, anémie, perte pondérale, début > 50 ans, douleur abdominale sévère.",
+          "en": "Screen for alarm features: GI bleeding, weight loss, anemia, new onset > 50 years, or obstructive symptoms."
+        }
+      ],
+      "conditions": [
+        "constipation",
+        "opioid-induced-constipation"
+      ],
+      "medications": [
+        "polyethylene-glycol-3350",
+        "psyllium",
+        "docusate",
+        "sennosides",
+        "bisacodyl"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2021-02-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "they are ineffective during the postoperative period.",
+      "citations": [
+        {
+          "id": "pm-docusate-33625162",
+          "authority": "Journal of the American Association of Nurse Practitioners / PubMed",
+          "title": "The efficacy of docusate sodium and senna glycoside for the treatment of constipation after orthopaedic surgery",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33625162/",
+          "publishedDate": "2021-02-01",
+          "pmid": "33625162",
+          "doi": "10.1097/JXX.0000000000000575"
+        },
+        {
+          "id": "pm-docusate-37999649",
+          "authority": "American Journal of Hospice & Palliative Care / PubMed",
+          "title": "Medication Use Evaluation of Docusate Sodium in Constipation Prophylaxis and Opioid Induced Constipation",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37999649/",
+          "publishedDate": "2024-10-01",
+          "pmid": "37999649",
+          "doi": "10.1177/10499091231218390"
+        }
+      ]
+    },
+    {
+      "id": "otc-loperamide-exclusions-cardiac-arrhythmia",
+      "sourceId": "loperamide-safety",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Diarrhée aiguë : exclusions strictes du lopéramide et arythmies QT/torsades à haute dose",
+        "en": "Acute Diarrhea: Loperamide Exclusions and Supratherapeutic QT/Arrhythmia Risk"
+      },
+      "summary": {
+        "fr": "Le lopéramide en automédication est strictement exclu devant fièvre > 38,5 °C, selles sanglantes ou mucoïdes, suspicion d'infection à Clostridioides difficile et chez l'enfant de moins de 2 ans. Aux doses thérapeutiques recommandées, son action reste surtout intestinale; toutefois, des doses suprathérapeutiques ou un mésusage peuvent prolonger l'intervalle QT et provoquer des torsades de pointes, arrêts cardiaques ou décès. Respecter rigoureusement la dose maximale inscrite sur l'étiquette et appeler le 911 en cas de syncope ou palpitations.",
+        "en": "OTC loperamide is contraindicated with fever > 38.5 °C, bloody or mucoid stools, suspected Clostridioides difficile infection, and in children younger than 2 years. At labeled therapeutic doses it stays largely peripherally restricted; however, supratherapeutic dosing or misuse causes QT prolongation, Torsades de Pointes, cardiac arrest, and death. Counsel strict adherence to label limits and call 911 for syncope, severe dizziness, or irregular heartbeat."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Priorité absolue : hydratation orale; n'envisager le lopéramide que chez un adulte sans fièvre élevée ni sang dans les selles.",
+          "en": "Lead with fluid replacement; limit loperamide to afebrile non-bloody acute diarrhea in appropriate adults."
+        },
+        {
+          "fr": "Proscrire le lopéramide en cas d'antibiothérapie récente évocatrice de C. difficile ou de diarrhée invasive.",
+          "en": "Exclude loperamide after recent antibiotics suggestive of C. difficile or when invasive dysentery is suspected."
+        },
+        {
+          "fr": "Surveiller les inhibiteurs du CYP3A4/P-gp (p. ex. amiodarone, clarithromycine) et les signaux de mésusage à forte dose.",
+          "en": "Watch for strong CYP3A4/P-gp inhibitors and screen sensitively for high-dose cardiac misuse risks."
+        }
+      ],
+      "conditions": [
+        "acute-diarrhea",
+        "diarrhee-aigue",
+        "qt-prolongation"
+      ],
+      "medications": [
+        "loperamide"
+      ],
+      "relatedProtocolIds": [
+        "pl41-diarrhee-voyageur"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2024-07-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "At therapeutic doses, loperamide exerts its effects mainly on the intestinal opioid receptors with minimal psychoactive effects",
+      "citations": [
+        {
+          "id": "pm-loperamide-39130993",
+          "authority": "Cureus / PubMed",
+          "title": "Loperamide-Induced Torsades de Pointes",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39130993/",
+          "publishedDate": "2024-07-01",
+          "pmid": "39130993",
+          "doi": "10.7759/cureus.64427"
+        }
+      ]
+    },
+    {
+      "id": "otc-head-lice-scabies-and-warts-triage",
+      "sourceId": "cps-derm-selfcare",
+      "sourceType": "guideline-summary",
+      "clinicalScope": "pediatrics-bill-67",
+      "title": {
+        "fr": "Poux de tête, gale et verrues vulgaires : choix topiques, contacts et exclusions diabétiques",
+        "en": "Head Lice, Scabies, and Common Warts: Topical Choices, Repeat Dosing, and Exclusions"
+      },
+      "summary": {
+        "fr": "Pédiculose : exiger l'observation d'un pou vivant avant tout traitement (perméthrine 1 %, diméthicone ou myristate d'isopropyle), répéter au jour 7–10 (produits non ovicides) et proscrire les vaporisateurs insecticides domestiques. Gale : crème perméthrine 5 % du cou aux orteils toute la nuit avec répétition au jour 7, traitement simultané des contacts étroits du foyer et lavage chaud/scellement de la literie. Verrues vulgaires : exclure strictement l'acide salicylique MVL en diabète, neuropathie périphérique, artériopathie oblitérante, lésions faciales/génitales/muqueuses ou immunodépression.",
+        "en": "Head lice: confirm a live louse prior to treating (permethrin 1%, dimethicone, or isopropyl myristate), repeat application on day 7–10 because agents are non-ovicidal, and avoid household pesticide sprays. Scabies: apply permethrin 5% cream neck-to-toe overnight with repeat dosing at day 7, treat close household contacts simultaneously, and hot-wash/seal linens. Common warts: strictly exclude OTC salicylic acid in diabetes, peripheral neuropathy, peripheral arterial disease, facial/genital/mucosal lesions, or immunocompromise."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Les lentes vides éloignées du cuir chevelu ne prouvent pas une infestation active; ne pas exclure l'enfant de l'école pour des lentes.",
+          "en": "Nits alone do not confirm active lice infestation and should not cause school exclusion."
+        },
+        {
+          "fr": "En gale, un traitement simultané de tous les contacts rapprochés est essentiel même sans prurit (délai d'incubation); le prurit peut persister quelques semaines.",
+          "en": "Treat close household contacts simultaneously for scabies; post-scabetic itch can persist for weeks after successful cure."
+        },
+        {
+          "fr": "Une lésion plantaire chez un patient diabétique ne doit jamais être traitée par acide salicylique MVL (risque d'ulcération et d'amputation).",
+          "en": "Never apply OTC salicylic acid to foot lesions in diabetes or neuropathy due to ulceration risk."
+        }
+      ],
+      "conditions": [
+        "head-lice",
+        "pediculose",
+        "scabies",
+        "gale",
+        "common-warts"
+      ],
+      "medications": [
+        "permethrin",
+        "dimethicone",
+        "isopropyl-myristate",
+        "salicylic-acid"
+      ],
+      "relatedProtocolIds": [
+        "pl41-pediculose"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2022-03-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original society/publisher terms apply",
+      "sourceQuote": "Because this product is not ovicidal, a second application 1 week later is recommended.",
+      "citations": [
+        {
+          "id": "cps-head-lice",
+          "authority": "Canadian Paediatric Society",
+          "title": "Head lice infestations: A clinical update",
+          "url": "https://cps.ca/en/documents/position/head-lice",
+          "publishedDate": "2018-04-01"
+        },
+        {
+          "id": "cfk-lice",
+          "authority": "Canadian Paediatric Society — Caring for Kids",
+          "title": "Head lice",
+          "url": "https://caringforkids.cps.ca/handouts/health-conditions-and-treatments/head_lice",
+          "publishedDate": "2023-01-01"
+        },
+        {
+          "id": "cfk-scabies",
+          "authority": "Canadian Paediatric Society — Caring for Kids",
+          "title": "Scabies",
+          "url": "https://caringforkids.cps.ca/handouts/health-conditions-and-treatments/scabies",
+          "publishedDate": "2023-01-01"
+        },
+        {
+          "id": "pm-scabies-35051892",
+          "authority": "Atención Primaria / PubMed",
+          "title": "Treatment of scabies",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35051892/",
+          "publishedDate": "2022-03-01",
+          "pmid": "35051892",
+          "doi": "10.1016/j.aprim.2021.102231"
+        },
+        {
+          "id": "pm-warts-28523836",
+          "authority": "Diabetic Medicine / PubMed",
+          "title": "A case series of verrucae vulgares mimicking hyperkeratosis in individuals with diabetic foot ulcers",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28523836/",
+          "publishedDate": "2017-08-01",
+          "pmid": "28523836",
+          "doi": "10.1111/dme.13387"
+        }
+      ]
+    },
+    {
+      "id": "otc-ophthalmic-bak-contact-lens-red-eye",
+      "sourceId": "ophthalmic-triage",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Gouttes ophtalmiques MVL : BAK/lentilles souples, effet rebond vasoconstricteur et œil rouge urgent",
+        "en": "Ophthalmic OTC Drops: BAK Soft-Lens Adsorption, Rebound Redness, and Urgent Red Eye"
+      },
+      "summary": {
+        "fr": "Le chlorure de benzalkonium (BAK), agent conservateur courant, s'adsorbe sur les lentilles cornéennes souples et irrite la surface oculaire : retirer les lentilles au moins 15 minutes avant l'instillation ou privilégier des larmes artificielles sans agent de conservation. Éviter les vasoconstricteurs décongestionnants (tétrahydrozoline) qui causent une hyperémie de rebond. Tout porteur de lentilles présentant un œil rouge douloureux, ou tout patient avec photophobie, baisse d'acuité visuelle ou opacité cornéenne, requiert une référence urgente en optométrie/ophtalmologie ou à l'urgence.",
+        "en": "Benzalkonium chloride (BAK), a frequent ophthalmic preservative, binds to soft contact lenses and can injure the ocular surface; remove lenses at least 15 minutes before instilling preserved drops or choose preservative-free artificial tears. Discourage chronic topical vasoconstrictors (tetrahydrozoline) due to rebound hyperemia. Any contact-lens wearer with a painful red eye—or any patient showing photophobia, visual acuity change, or corneal opacity—requires urgent optometry, ophthalmology, or ED referral."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Retirer les lentilles souples >= 15 min avant une goutte contenant du BAK ou utiliser des unidoses sans conservateur.",
+          "en": "Remove soft contact lenses >= 15 minutes before BAK-containing drops or recommend preservative-free units."
+        },
+        {
+          "fr": "Drapeaux rouges immédiats : douleur oculaire modérée/sévère, photophobie, vue brouillée, opacité cornéenne, traumatisme chimique.",
+          "en": "Urgent referral red flags: ocular pain, photophobia, decreased vision, corneal infiltrate/ulcer, or chemical splash (flush + 911/ED)."
+        },
+        {
+          "fr": "Chez un porteur de lentilles ayant un œil rouge douloureux, suspecter une kératite microbienne et retirer les lentilles immédiatement.",
+          "en": "In painful red eye with contact-lens wear, suspect microbial keratitis, remove lenses, and escalate urgently."
+        }
+      ],
+      "conditions": [
+        "red-eye",
+        "contact-lenses",
+        "dry-eye",
+        "keratitis"
+      ],
+      "medications": [
+        "benzalkonium-chloride",
+        "tetrahydrozoline",
+        "artificial-tears"
+      ],
+      "relatedProtocolIds": [
+        "pl41-conjonctivite-allergique",
+        "pl67-conjonctivite-bacterienne"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2021-07-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "Benzalkonium chloride (BKC) is a cationic surfactant used as a component in ophthalmic eye drops.",
+      "citations": [
+        {
+          "id": "pm-bak-33865089",
+          "authority": "Colloids and Surfaces B: Biointerfaces / PubMed",
+          "title": "Binding affinity of benzalkonium chloride on contact lens surfaces and the effects on their physical properties",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33865089/",
+          "publishedDate": "2021-07-01",
+          "pmid": "33865089",
+          "doi": "10.1016/j.colsurfb.2021.111744"
+        },
+        {
+          "id": "pm-redeye-28372717",
+          "authority": "Medical Clinics of North America / PubMed",
+          "title": "Ocular Emergencies: Red Eye",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28372717/",
+          "publishedDate": "2017-05-01",
+          "pmid": "28372717",
+          "doi": "10.1016/j.mcna.2016.12.013"
+        }
+      ]
+    },
+    {
+      "id": "nhp-botanical-interactions-sjw-ginkgo-ginseng-ryr",
+      "sourceId": "nhp-botanical-safety",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Interactions plantes/PSN : millepertuis (CYP3A4/P-gp), ginkgo/ail/oméga-3, ginseng et levure de riz rouge",
+        "en": "Botanical & NHP Interactions: St. John's Wort (CYP3A4/P-gp), Ginkgo, Ginseng, and Red Yeast Rice"
+      },
+      "summary": {
+        "fr": "Le millepertuis (Hypericum perforatum, St. John's Wort) est un puissant inducteur du CYP3A4 et de la P-gp (dépendant de l'hyperforine), réduisant l'efficacité des contraceptifs hormonaux, AOD, immunosuppresseurs et antirétroviraux VIH, tout en exposant au syndrome sérotoninergique avec ISRS/IRSN/triptans. Le ginkgo biloba, l'ail concentré et les oméga-3 à haute dose augmentent le risque hémorragique sous warfarine, AOD ou antiplaquettaires. Le ginseng peut déstabiliser l'INR sous warfarine ou favoriser l'hypoglycémie. La levure de riz rouge renferme des quantités variables de monacoline K (identique à la lovastatine) : risque de duplication avec statine, myopathie/rhabdomyolyse et interactions CYP3A4.",
+        "en": "St. John's Wort (Hypericum perforatum) strongly induces CYP3A4 and P-gp (hyperforin-dependent), risking therapeutic failure of hormonal contraceptives, DOACs, immunosuppressants, and HIV ART, plus serotonin toxicity with SSRIs/SNRIs/triptans. Ginkgo biloba, concentrated garlic, and high-dose omega-3 fatty acids heighten bleeding risk with warfarin, DOACs, or antiplatelets. Ginseng causes unpredictable INR shifts and additive hypoglycemia. Red yeast rice supplies variable monacolin K (chemically lovastatin), risking statin duplication, myopathy/rhabdomyolysis, and CYP3A4 toxicity."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Proscrire le millepertuis avec tout médicament à marge étroite (cyclosporine, tacrolimus, warfarine, AOD, antirétroviraux, contraceptifs oraux).",
+          "en": "Avoid St. John's Wort alongside narrow-index CYP3A4/P-gp substrates (DOACs, transplant drugs, HIV ART, contraceptives)."
+        },
+        {
+          "fr": "Vérifier ginkgo, ail concentré, ginseng et oméga-3 à haute dose avant chirurgie ou sous antithrombotiques.",
+          "en": "Screen anticoagulated and pre-surgical patients for ginkgo, concentrated garlic, ginseng, and high-dose omega-3 supplements."
+        },
+        {
+          "fr": "Traiter la levure de riz rouge comme une lovastatine non standardisée : ne jamais cumuler avec une statine sur ordonnance.",
+          "en": "Treat red yeast rice as unstandardized lovastatin; never combine with prescribed statins or strong CYP3A4 inhibitors."
+        }
+      ],
+      "conditions": [
+        "drug-nhp-interactions",
+        "bleeding-risk",
+        "dyslipidemia"
+      ],
+      "medications": [
+        "st-johns-wort",
+        "ginkgo-biloba",
+        "ginseng",
+        "garlic",
+        "omega-3",
+        "red-yeast-rice",
+        "warfarin",
+        "lovastatin"
+      ],
+      "relatedProtocolIds": [
+        "chronic-anticoagulotherapie",
+        "chronic-dyslipidemie"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2020-03-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher/government terms apply",
+      "sourceQuote": "The degree of CYP3A4 induction correlates significantly with the hyperforin content in the preparation.",
+      "citations": [
+        {
+          "id": "pm-sjwort-31742659",
+          "authority": "British Journal of Pharmacology / PubMed",
+          "title": "Clinical relevance of St. John's wort drug interactions revisited",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31742659/",
+          "publishedDate": "2020-03-01",
+          "pmid": "31742659",
+          "doi": "10.1111/bph.14936"
+        },
+        {
+          "id": "pm-ginkgo-32478963",
+          "authority": "British Journal of Clinical Pharmacology / PubMed",
+          "title": "Warfarin and food, herbal or dietary supplement interactions: A systematic review",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32478963/",
+          "publishedDate": "2021-02-01",
+          "pmid": "32478963",
+          "doi": "10.1111/bcp.14404"
+        },
+        {
+          "id": "pm-ginseng-19719333",
+          "authority": "Drugs / PubMed",
+          "title": "Interactions between herbal medicines and prescribed drugs: an updated systematic review",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19719333/",
+          "publishedDate": "2009-09-01",
+          "pmid": "19719333",
+          "doi": "10.2165/11317010-000000000-00000"
+        },
+        {
+          "id": "pm-ryr-31687098",
+          "authority": "Methodist DeBakey Cardiovascular Journal / PubMed",
+          "title": "Red Yeast Rice for Hypercholesterolemia",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31687098/",
+          "publishedDate": "2019-11-01",
+          "pmid": "31687098",
+          "doi": "10.14797/mdcj-15-3-192"
+        },
+        {
+          "id": "nccih-ginseng",
+          "authority": "NIH — National Center for Complementary and Integrative Health",
+          "title": "Asian Ginseng",
+          "url": "https://www.nccih.nih.gov/health/asian-ginseng",
+          "publishedDate": "2020-08-01"
+        },
+        {
+          "id": "nccih-garlic",
+          "authority": "NIH — National Center for Complementary and Integrative Health",
+          "title": "Garlic",
+          "url": "https://www.nccih.nih.gov/health/garlic",
+          "publishedDate": "2020-12-01"
+        }
+      ]
+    },
+    {
+      "id": "nhp-polyvalent-cations-chelation-spacing",
+      "sourceId": "cation-chelation-safety",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "bill-67-minor-ailment",
+      "title": {
+        "fr": "Cations polyvalents (Ca, Fe, Mg, Al, Zn) : règles d'espacement anti-chélation (>= 2–4 h)",
+        "en": "Polyvalent Cations (Ca, Fe, Mg, Al, Zn): Chelation Separation Rules (>= 2–4 Hours)"
+      },
+      "summary": {
+        "fr": "Les minéraux polyvalents (calcium, fer, magnésium, aluminium, zinc) chélatent plusieurs médicaments essentiels et réduisent fortement leur biodisponibilité digestive. Respecter des écarts horaires stricts : lévothyroxine séparée d'au moins 4 h; fluoroquinolones 2 h avant ou 4 à 6 h après; tétracyclines au moins 2 à 3 h; bisphosphonates pris seuls à jeun avec eau plate (30–60 min avant tout calcium ou aliment). Pour les inhibiteurs d'intégrase VIH, distinguer chaque monographie : dolutégravir (Tivicay) 2 h avant ou 6 h après les antiacides Mg/Al (aucune exception alimentaire pour Mg/Al) et suppléments Ca/Fe (Ca/Fe permis ensemble avec repas); bictégravir (Biktarvy) hors grossesse 2 h avant ou 2 h après antiacides/Ca/Fe (ou ensemble avec repas), et en grossesse antiacides Mg/Al 2 h avant ou 6 h après (avec/sans repas) et Ca/Fe 2 h avant ou 6 h après à jeun (ou ensemble avec repas).",
+        "en": "Oral polyvalent cations (calcium, iron, magnesium, aluminum, zinc) chelate multiple critical medicines and sharply lower gut absorption. Enforce structured spacing: levothyroxine separated by >= 4 hours; fluoroquinolones 2 h before or 4–6 h after; tetracyclines >= 2–3 h apart; bisphosphonates taken fasting with plain water 30–60 min before calcium or food. Distinguish HIV INSTI monographs: dolutegravir (Tivicay) 2 h before or 6 h after Mg/Al antacids (no food exception for Mg/Al) and Ca/Fe supplements (Ca/Fe allowed together with food); bictegravir (Biktarvy) non-pregnant 2 h before or 2 h after antacids/Ca/Fe (or together with food), and in pregnancy Mg/Al antacids 2 h before or 6 h after (with/without food) and Ca/Fe 2 h before or 6 h after fasting (or together with food)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Penser aux multivitamines, antiacides et jus enrichis en calcium en plus des comprimés individuels de fer ou de magnésium.",
+          "en": "Ask about multivitamins, antacids, laxatives, and calcium-fortified drinks—not just single-mineral tablets."
+        },
+        {
+          "fr": "Chez un patient VIH sous dolutégravir ou bictégravir, ne jamais prendre un antiacide magnésium/aluminium simultanément (risque d'échec virologique).",
+          "en": "Never co-administer Mg/Al antacids with dolutegravir or bictegravir (risk of subtherapeutic INSTI levels and resistance)."
+        },
+        {
+          "fr": "En cas de TSH soudainement élevée sous lévothyroxine stable, interroger d'abord l'introduction récente de fer ou de calcium.",
+          "en": "Before raising levothyroxine doses for rising TSH, screen for newly started calcium, iron, or PPI therapy."
+        }
+      ],
+      "conditions": [
+        "drug-mineral-interactions",
+        "hypothyroidism",
+        "chelation"
+      ],
+      "medications": [
+        "levothyroxine",
+        "ciprofloxacin",
+        "doxycycline",
+        "dolutegravir",
+        "bictegravir",
+        "calcium",
+        "iron",
+        "magnesium"
+      ],
+      "relatedProtocolIds": [
+        "chronic-hypothyroidie"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2017-02-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "This effect should be taken into consideration when prescribing these drugs concomitantly with LT4.",
+      "citations": [
+        {
+          "id": "pm-levo-28153426",
+          "authority": "Clinical Therapeutics / PubMed",
+          "title": "Factors Affecting Gastrointestinal Absorption of Levothyroxine: A Review",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28153426/",
+          "publishedDate": "2017-02-01",
+          "pmid": "28153426",
+          "doi": "10.1016/j.clinthera.2017.01.005"
+        },
+        {
+          "id": "pm-dtg-25449994",
+          "authority": "Journal of Clinical Pharmacology / PubMed",
+          "title": "Pharmacokinetics of dolutegravir when administered with mineral supplements in healthy adult subjects",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/25449994/",
+          "publishedDate": "2015-05-01",
+          "pmid": "25449994",
+          "doi": "10.1002/jcph.439"
+        },
+        {
+          "id": "pm-fq-7669261",
+          "authority": "Drug Safety / PubMed",
+          "title": "Absorption interactions with fluoroquinolones. 1995 update",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/7669261/",
+          "publishedDate": "1995-05-01",
+          "pmid": "7669261",
+          "doi": "10.2165/00002018-199512050-00004"
+        }
+      ]
+    }
+  ]
+}

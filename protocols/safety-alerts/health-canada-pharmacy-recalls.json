@@ -2297,7 +2297,9 @@
       "actionSummary": "Vérifiez si votre produit est touché. Consultez votre fournisseur de soins de santé avant de cesser d’utiliser le ou les produits touchés, ou pour toute préoccupation quant à votre santé. Communiquez avec l’entreprise effectuant le rappel si vous avez des questions sur le rappel. Signalez tout effet secondaire lié à un produit de santé à Santé Canada. Signalez toute autre plainte relative à l’innocuité d’un produit de santé à Santé Canada.",
       "organization": "Médicaments et produits de santé",
       "url": "https://recalls-rappels.canada.ca/fr/avis-rappel/teva-indomethacin-hors-specifications",
-      "matchedInns": [],
+      "matchedInns": [
+        "indomethacin"
+      ],
       "dins": [],
       "retrievedAt": "2026-12-25",
       "ttlDays": 7

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROTOCOL_V2_SCHEMA_VERSION, validateClinicalProtocol } from '../clinical/shared/protocols.mjs';
+import { PROTOCOL_V2_SCHEMA_VERSION, validateClinicalProtocol, validateRamqCodeCatalog } from '../clinical/shared/protocols.mjs';
 import { validateClinicalGuideline } from '../clinical/shared/guidelines.mjs';
 import { validateBillingSchedule } from '../clinical/shared/billing.mjs';
 import { validateProfessionalActivities } from '../clinical/shared/activities.mjs';
@@ -2706,6 +2706,108 @@ export function compileCounterMatrixToTriples(doc) {
   return triples;
 }
 
+/**
+ * Compile a validated RAMQ code catalog (including medicament-exception rows) into deterministic N-Triples.
+ */
+export function compileRamqCodesToTriples(catalog) {
+  const check = validateRamqCodeCatalog(catalog);
+  if (!check.ok) {
+    throw new Error(`RAMQ code catalog failed validation: ${check.errors.join('; ')}`);
+  }
+
+  const catalogId = 'quebec-ramq-codes';
+  const base = `https://pharmasoins.ca/ka/ramq-codes/${catalogId}`;
+  const root = iri(base);
+  const sortedCodes = [...catalog.codes].sort((a, b) => a.code.localeCompare(b.code, 'en'));
+  const canonical = {
+    schemaVersion: catalog.schemaVersion,
+    updatedAt: catalog.updatedAt,
+    codes: sortedCodes,
+  };
+  const digest = sha256(JSON.stringify(canonical));
+  const triples = [];
+
+  triples.push(triple(root, RDF_TYPE, iri(`${PS}RamqCodeCatalog`)));
+  triples.push(triple(root, DCTERMS_ID, lit(catalogId)));
+  triples.push(triple(root, `${PS}schemaVersion`, lit(catalog.schemaVersion)));
+  triples.push(triple(root, `${PS}ramqCodesSha256`, lit(digest)));
+  triples.push(triple(root, `${PS}updatedAt`, lit(catalog.updatedAt)));
+  triples.push(triple(root, DCTERMS_DATE, lit(catalog.updatedAt)));
+  triples.push(triple(root, `${PS}curationLabel`, lit('automatically curated; not human verified')));
+  triples.push(triple(root, `${PS}humanVerification`, lit('unverified')));
+  triples.push(triple(root, `${PS}emergencyNumber`, lit('911')));
+  triples.push(triple(root, `${PS}infoSanteNumber`, lit('811')));
+
+  for (const entry of sortedCodes) {
+    const codeSlug = encodeURIComponent(entry.code);
+    const cIri = iri(`${base}#code/${codeSlug}`);
+    triples.push(triple(root, `${PS}hasRamqCodeEntry`, cIri));
+    triples.push(triple(cIri, RDF_TYPE, iri(`${PS}RamqCodeEntry`)));
+    triples.push(triple(cIri, DCTERMS_ID, lit(entry.code)));
+    triples.push(triple(cIri, `${PS}ramqCode`, lit(entry.code)));
+    triples.push(triple(cIri, `${PS}ramqCategory`, lit(entry.category)));
+    triples.push(triple(cIri, `${PS}verificationStatus`, lit(entry.verificationStatus)));
+    triples.push(triple(cIri, `${PS}effectiveDate`, lit(entry.effectiveDate)));
+    triples.push(triple(cIri, `${PS}curationLabel`, lit('automatically curated; not human verified')));
+    triples.push(triple(cIri, `${PS}humanVerification`, lit('unverified')));
+
+    addLocalized(triples, cIri, RDFS_LABEL, entry.label);
+    addLocalized(triples, cIri, DCTERMS_DESC, entry.summary);
+    if (entry.label?.fr) triples.push(triple(cIri, `${PS}labelFr`, lit(entry.label.fr.trim())));
+    if (entry.label?.en) triples.push(triple(cIri, `${PS}labelEn`, lit(entry.label.en.trim())));
+    if (entry.summary?.fr) triples.push(triple(cIri, `${PS}summaryFr`, lit(entry.summary.fr.trim())));
+    if (entry.summary?.en) triples.push(triple(cIri, `${PS}summaryEn`, lit(entry.summary.en.trim())));
+
+    if (entry.inn) triples.push(triple(cIri, `${PS}inn`, lit(entry.inn.trim())));
+    if (entry.therapeuticClass) triples.push(triple(cIri, `${PS}therapeuticClass`, lit(entry.therapeuticClass.trim())));
+    if (entry.ramqAppendix) triples.push(triple(cIri, `${PS}ramqAppendix`, lit(entry.ramqAppendix.trim())));
+    for (const din of [...new Set(entry.dinList ?? [])].sort()) {
+      triples.push(triple(cIri, `${PS}din`, lit(din)));
+    }
+    for (const cond of entry.conditions ?? []) {
+      triples.push(triple(cIri, `${PS}condition`, lit(cond)));
+    }
+    for (const excl of entry.exclusions ?? []) {
+      triples.push(triple(cIri, `${PS}exclusion`, lit(excl)));
+    }
+    for (const pid of [...new Set(entry.relatedProtocolIds ?? [])].sort()) {
+      triples.push(triple(cIri, `${PS}relatedProtocolId`, lit(pid)));
+    }
+    if (entry.recognizedIndication?.fr) {
+      triples.push(triple(cIri, `${PS}recognizedIndicationFr`, lit(entry.recognizedIndication.fr.trim())));
+    }
+    if (entry.recognizedIndication?.en) {
+      triples.push(triple(cIri, `${PS}recognizedIndicationEn`, lit(entry.recognizedIndication.en.trim())));
+    }
+    if (Number.isInteger(entry.initialDurationMonths)) {
+      triples.push(triple(cIri, `${PS}initialDurationMonths`, typedLit(entry.initialDurationMonths, XSD_INTEGER)));
+    }
+    if (entry.renewalCriteria?.fr) {
+      triples.push(triple(cIri, `${PS}renewalCriteriaFr`, lit(entry.renewalCriteria.fr.trim())));
+    }
+    if (entry.renewalCriteria?.en) {
+      triples.push(triple(cIri, `${PS}renewalCriteriaEn`, lit(entry.renewalCriteria.en.trim())));
+    }
+    if (entry.sourceDocumentDate) {
+      triples.push(triple(cIri, `${PS}sourceDocumentDate`, lit(entry.sourceDocumentDate)));
+    }
+
+    (entry.citations ?? []).forEach((c, cIdx) => {
+      triples.push(triple(cIri, `${PS}citationUrl`, lit(c.url)));
+      const citIri = iri(`${base}#code/${codeSlug}/citation/${encodeURIComponent(c.id || `c${cIdx}`)}`);
+      triples.push(triple(cIri, `${PS}hasCitation`, citIri));
+      triples.push(triple(citIri, RDF_TYPE, iri(`${PS}PrimaryCitation`)));
+      triples.push(triple(citIri, `${PS}authority`, lit(c.authority)));
+      triples.push(triple(citIri, DCTERMS_TITLE, lit(c.title)));
+      triples.push(triple(citIri, `${PS}sourceDocument`, iri(c.url)));
+      triples.push(triple(citIri, PROV_PRIMARY, iri(c.url)));
+      triples.push(triple(citIri, `${PS}publishedDate`, lit(c.publishedDate)));
+    });
+  }
+
+  return triples;
+}
+
 export function compileAll({
   root = ROOT,
   outDir = DEFAULT_OUT_DIR,
@@ -2747,6 +2849,8 @@ export function compileAll({
   onlyLabRequisitions = false,
   compileSafetyAlerts = false,
   onlySafetyAlerts = false,
+  compileRamqCodes = false,
+  onlyRamqCodes = false,
 } = {}) {
   const condDir = path.join(root, 'protocols', 'conditions');
   const guideDir = path.join(root, 'protocols', 'guidelines');
@@ -2758,7 +2862,7 @@ export function compileAll({
   const onlySet = Array.isArray(onlyIds) && onlyIds.length > 0 ? new Set(onlyIds) : null;
   const assets = [];
 
-  const exclusiveOnly = Boolean(onlyDpd || onlyDecisionTrees || onlyGuidelines || onlyBilling || onlyActivities || onlyEvidence || onlyDrugRefs || onlyDrugInteractions || onlyLactationPregnancy || onlyPediatricDosing || onlyRenalHepaticDosing || onlyCounterMatrices || onlyTravelDests || onlyPiqVaccines || onlyPracticeNotes || onlyLabIntervals || onlyLabRequisitions || onlySafetyAlerts);
+  const exclusiveOnly = Boolean(onlyDpd || onlyDecisionTrees || onlyGuidelines || onlyBilling || onlyActivities || onlyEvidence || onlyDrugRefs || onlyDrugInteractions || onlyLactationPregnancy || onlyPediatricDosing || onlyRenalHepaticDosing || onlyCounterMatrices || onlyTravelDests || onlyPiqVaccines || onlyPracticeNotes || onlyLabIntervals || onlyLabRequisitions || onlySafetyAlerts || onlyRamqCodes);
   if (onlyDpd && (!Array.isArray(dpdRecords) || dpdRecords.length === 0)) {
     throw new Error('--only-dpd requires --dpd-json <path> with at least one DPD record');
   }
@@ -2830,7 +2934,7 @@ export function compileAll({
     }
   }
 
-  if ((compileGuidelines || onlyGuidelines) && !onlyBilling && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts && fs.existsSync(guideDir)) {
+  if ((compileGuidelines || onlyGuidelines) && !onlyRamqCodes && !onlyBilling && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts && fs.existsSync(guideDir)) {
     const files = fs.readdirSync(guideDir)
       .filter((f) => f.endsWith('.json') && !f.endsWith('.template.json'))
       .sort();
@@ -2854,7 +2958,7 @@ export function compileAll({
     }
   }
 
-  if ((compileBilling || onlyBilling) && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compileBilling || onlyBilling) && !onlyRamqCodes && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const billingDir = path.join(root, 'protocols', 'billing');
     if (fs.existsSync(billingDir)) {
       const files = fs.readdirSync(billingDir)
@@ -2880,7 +2984,7 @@ export function compileAll({
     }
   }
 
-  if ((compileActivities || onlyActivities) && !onlyBilling && !onlyGuidelines && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compileActivities || onlyActivities) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const activitiesDir = path.join(root, 'protocols', 'activities');
     if (fs.existsSync(activitiesDir)) {
       const files = fs.readdirSync(activitiesDir)
@@ -2906,7 +3010,7 @@ export function compileAll({
     }
   }
 
-  if ((compileEvidence || onlyEvidence) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compileEvidence || onlyEvidence) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const evDir = path.join(root, 'protocols', 'clinical-evidence');
     if (fs.existsSync(evDir)) {
       const files = fs.readdirSync(evDir)
@@ -2932,7 +3036,7 @@ export function compileAll({
     }
   }
 
-  if ((compileDrugRefs || onlyDrugRefs) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compileDrugRefs || onlyDrugRefs) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const drDir = path.join(root, 'protocols', 'drug-references');
     if (fs.existsSync(drDir)) {
       const files = fs.readdirSync(drDir)
@@ -2958,7 +3062,7 @@ export function compileAll({
     }
   }
 
-  if ((compileDrugInteractions || onlyDrugInteractions) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compileDrugInteractions || onlyDrugInteractions) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const diDir = path.join(root, 'protocols', 'drug-interactions');
     if (fs.existsSync(diDir)) {
       const files = fs.readdirSync(diDir)
@@ -2984,7 +3088,7 @@ export function compileAll({
     }
   }
 
-  if ((compileLactationPregnancy || onlyLactationPregnancy) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compileLactationPregnancy || onlyLactationPregnancy) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const lpDir = path.join(root, 'protocols', 'lactation-pregnancy');
     if (fs.existsSync(lpDir)) {
       const files = fs.readdirSync(lpDir)
@@ -3010,7 +3114,7 @@ export function compileAll({
     }
   }
 
-  if ((compilePediatricDosing || onlyPediatricDosing) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compilePediatricDosing || onlyPediatricDosing) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const pdDir = path.join(root, 'protocols', 'pediatric-dosing');
     if (fs.existsSync(pdDir)) {
       const files = fs.readdirSync(pdDir)
@@ -3036,7 +3140,7 @@ export function compileAll({
     }
   }
 
-  if ((compileRenalHepaticDosing || onlyRenalHepaticDosing) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compileRenalHepaticDosing || onlyRenalHepaticDosing) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const rhDir = path.join(root, 'protocols', 'renal-hepatic-dosing');
     if (fs.existsSync(rhDir)) {
       const files = fs.readdirSync(rhDir)
@@ -3062,7 +3166,7 @@ export function compileAll({
     }
   }
 
-  if ((compileCounterMatrices || onlyCounterMatrices) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compileCounterMatrices || onlyCounterMatrices) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const cmDir = path.join(root, 'protocols', 'counter-matrices');
     if (fs.existsSync(cmDir)) {
       const files = fs.readdirSync(cmDir)
@@ -3088,7 +3192,7 @@ export function compileAll({
     }
   }
 
-  if ((compileTravelDests || onlyTravelDests) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compileTravelDests || onlyTravelDests) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const tdDir = path.join(root, 'protocols', 'travel-destinations');
     if (fs.existsSync(tdDir)) {
       const files = fs.readdirSync(tdDir)
@@ -3114,7 +3218,7 @@ export function compileAll({
     }
   }
 
-  if ((compilePiqVaccines || onlyPiqVaccines) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compilePiqVaccines || onlyPiqVaccines) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const pvDir = path.join(root, 'protocols', 'piq-vaccines');
     if (fs.existsSync(pvDir)) {
       const files = fs.readdirSync(pvDir)
@@ -3140,7 +3244,7 @@ export function compileAll({
     }
   }
 
-  if ((compilePracticeNotes || onlyPracticeNotes) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compilePracticeNotes || onlyPracticeNotes) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
     const pnDir = path.join(root, 'protocols', 'practice-notes');
     if (fs.existsSync(pnDir)) {
       const files = fs.readdirSync(pnDir)
@@ -3167,7 +3271,7 @@ export function compileAll({
     }
   }
 
-  if ((compileLabIntervals || onlyLabIntervals) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabRequisitions && !onlySafetyAlerts) {
+  if ((compileLabIntervals || onlyLabIntervals) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabRequisitions && !onlySafetyAlerts) {
     const liDir = path.join(root, 'protocols', 'lab-intervals');
     if (fs.existsSync(liDir)) {
       const files = fs.readdirSync(liDir)
@@ -3193,7 +3297,7 @@ export function compileAll({
     }
   }
 
-  if ((compileLabRequisitions || onlyLabRequisitions) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlySafetyAlerts) {
+  if ((compileLabRequisitions || onlyLabRequisitions) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlySafetyAlerts) {
     const lrDir = path.join(root, 'protocols', 'lab-requisitions');
     if (fs.existsSync(lrDir)) {
       const files = fs.readdirSync(lrDir)
@@ -3219,7 +3323,7 @@ export function compileAll({
     }
   }
 
-  if ((compileSafetyAlerts || onlySafetyAlerts) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions) {
+  if ((compileSafetyAlerts || onlySafetyAlerts) && !onlyRamqCodes && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions) {
     const saDir = path.join(root, 'protocols', 'safety-alerts');
     if (fs.existsSync(saDir)) {
       const files = fs.readdirSync(saDir)
@@ -3242,6 +3346,28 @@ export function compileAll({
           ntPath,
         });
       }
+    }
+  }
+
+  if ((compileRamqCodes || onlyRamqCodes) && !onlyBilling && !onlyGuidelines && !onlyActivities && !onlyDecisionTrees && !onlyEvidence && !onlyDrugRefs && !onlyDrugInteractions && !onlyLactationPregnancy && !onlyPediatricDosing && !onlyRenalHepaticDosing && !onlyTravelDests && !onlyPiqVaccines && !onlyPracticeNotes && !onlyLabIntervals && !onlyLabRequisitions && !onlySafetyAlerts) {
+    const ramqPath = path.join(root, 'protocols', 'ramq-codes.json');
+    if (fs.existsSync(ramqPath) && (!onlySet || onlySet.has('quebec-ramq-codes'))) {
+      const doc = JSON.parse(fs.readFileSync(ramqPath, 'utf8'));
+      const sortedCodes = [...(doc.codes ?? [])].sort((a, b) => String(a.code || '').localeCompare(String(b.code || ''), 'en'));
+      const canonical = { schemaVersion: doc.schemaVersion, updatedAt: doc.updatedAt, codes: sortedCodes };
+      const triples = compileRamqCodesToTriples(doc);
+      const kaName = 'ramq-codes-quebec';
+      const ntPath = path.join(outDir, `${kaName}.nt`);
+      const content = `${triples.join('\n')}\n`;
+      fs.writeFileSync(ntPath, content, 'utf8');
+      assets.push({
+        kaName,
+        protocolId: 'quebec-ramq-codes',
+        protocolSha256: sha256(JSON.stringify(canonical)),
+        sha256: sha256(content),
+        tripleCount: triples.length,
+        ntPath,
+      });
     }
   }
 
@@ -3295,14 +3421,16 @@ function runRemoteBash(host, scriptText) {
   });
 }
 
-/**
- * Push compiled `.nt` KAs to a remote DKG node via SSH (`create --share` or update when hash changed).
- */
-export function pushCompiledAssetsOverSsh(assets, { host, graphId, forceUpdate = false } = {}) {
-  if (!host || !graphId) throw new Error('pushCompiledAssetsOverSsh requires host and graphId');
-  if (typeof host !== 'string' || !SAFE_SSH_HOST_RE.test(host)) {
-    throw new Error('Invalid SSH host');
-  }
+function runLocalBash(scriptText) {
+  return execFileSync('bash', ['-s'], {
+    input: String(scriptText).replace(/\r\n/g, '\n'),
+    encoding: 'utf8',
+    maxBuffer: 20 * 1024 * 1024,
+  });
+}
+
+function pushCompiledAssetsWithRunner(assets, { graphId, forceUpdate = false, runBash }) {
+  if (!graphId) throw new Error('graphId is required to push compiled assets');
   const safeGraphId = pharmasoinsGraphId({ PHARMASOINS_DKG_GRAPH_ID: String(graphId) });
   for (const asset of assets ?? []) {
     if (typeof asset?.kaName !== 'string' || !SAFE_KA_NAME_RE.test(asset.kaName)) {
@@ -3318,14 +3446,14 @@ export function pushCompiledAssetsOverSsh(assets, { host, graphId, forceUpdate =
   const stageDir = `/tmp/pharmasoins-ka-staging-${Date.now()}`;
   const results = [];
 
-  runRemoteBash(host, `mkdir -p '${stageDir}'`);
+  runBash(`mkdir -p '${stageDir}'`);
   try {
     for (const sg of distinctSubGraphs) {
-      runRemoteBash(host, `dkg context-graph create-sub-graph '${safeGraphId}' '${sg}' >/dev/null 2>&1 || true`);
+      runBash(`dkg context-graph create-sub-graph '${safeGraphId}' '${sg}' >/dev/null 2>&1 || true`);
     }
 
-    const hashQuerySparql = `SELECT ?id ?hash WHERE { VALUES ?hashPred { <${PS}protocolSha256> <${PS}decisionTreeSha256> <${PS}guidelineSha256> <${PS}billingScheduleSha256> <${PS}billingSha256> <${PS}activitiesSha256> <${PS}evidenceSha256> <${PS}drugRefSha256> <${PS}drugInteractionSha256> <${PS}lactationPregnancySha256> <${PS}pediatricDosingSha256> <${PS}renalHepaticSha256> <${PS}counterMatrixSha256> <${PS}travelDestSha256> <${PS}piqVaccineSha256> <${PS}practiceNotesSha256> <${PS}labIntervalSha256> <${PS}labRequisitionSha256> <${PS}safetyAlertSha256> } ?s ?hashPred ?hash . OPTIONAL { ?s <http://purl.org/dc/terms/identifier> ?id } }`;
-    const buildRemoteHashScript = (subGraphName = null) => `
+    const hashQuerySparql = `SELECT ?id ?hash WHERE { VALUES ?hashPred { <${PS}protocolSha256> <${PS}decisionTreeSha256> <${PS}guidelineSha256> <${PS}billingScheduleSha256> <${PS}billingSha256> <${PS}activitiesSha256> <${PS}evidenceSha256> <${PS}drugRefSha256> <${PS}drugInteractionSha256> <${PS}lactationPregnancySha256> <${PS}pediatricDosingSha256> <${PS}renalHepaticSha256> <${PS}counterMatrixSha256> <${PS}travelDestSha256> <${PS}piqVaccineSha256> <${PS}practiceNotesSha256> <${PS}labIntervalSha256> <${PS}labRequisitionSha256> <${PS}safetyAlertSha256> <${PS}ramqCodesSha256> } ?s ?hashPred ?hash . OPTIONAL { ?s <http://purl.org/dc/terms/identifier> ?id } }`;
+    const buildHashScript = (subGraphName = null) => `
 node - <<'EOF' 2>/dev/null || true
 const fs = require("node:fs");
 let tok = "";
@@ -3364,13 +3492,12 @@ EOF
 `;
 
     let existingOutput = assets.some((a) => !a.subGraphName)
-      ? runRemoteBash(
-          host,
+      ? runBash(
           `dkg query '${safeGraphId}' --include-shared-memory -q '${hashQuerySparql}' 2>/dev/null || true`,
         )
       : '';
     if (assets.some((a) => !a.subGraphName) && !existingOutput.trim()) {
-      existingOutput = runRemoteBash(host, buildRemoteHashScript(null));
+      existingOutput = runBash(buildHashScript(null));
     }
 
     const parseHashLines = (raw) => {
@@ -3388,12 +3515,12 @@ EOF
 
     const existingSubGraphHashes = new Map();
     for (const sg of distinctSubGraphs) {
-      const sgOutput = runRemoteBash(host, buildRemoteHashScript(sg));
+      const sgOutput = runBash(buildHashScript(sg));
       existingSubGraphHashes.set(sg, parseHashLines(sgOutput));
     }
 
     for (const asset of assets) {
-      const remoteNt = `${stageDir}/${asset.kaName}.nt`;
+      const stagedNt = `${stageDir}/${asset.kaName}.nt`;
       const ntB64 = Buffer.from(fs.readFileSync(asset.ntPath, 'utf8'), 'utf8').toString('base64');
       const hashSource = asset.subGraphName
         ? (existingSubGraphHashes.get(asset.subGraphName) ?? new Map())
@@ -3404,34 +3531,61 @@ EOF
         || (asset.protocolId && asset.protocolSha256 && (!remoteHashes || remoteHashes.size !== 1 || !remoteHashes.has(asset.protocolSha256))),
       );
       const sgFlag = asset.subGraphName ? ` --sub-graph-name '${asset.subGraphName}'` : '';
-      const remoteScript = `
+      const script = `
 set -e
-echo '${ntB64}' | base64 -d > '${remoteNt}'
+echo '${ntB64}' | base64 -d > '${stagedNt}'
 if dkg ka history '${asset.kaName}' -c '${safeGraphId}'${sgFlag} >/dev/null 2>&1; then
   if [ '${shouldUpdate ? '1' : '0'}' = '1' ]; then
     dkg ka pull-from '${asset.kaName}' -c '${safeGraphId}'${sgFlag} --layer swm --on-conflict replace >/dev/null 2>&1 || true
     dkg ka discard '${asset.kaName}' -c '${safeGraphId}'${sgFlag} >/dev/null 2>&1 || true
-    dkg ka create '${asset.kaName}' -c '${safeGraphId}'${sgFlag} -f '${remoteNt}' --format ntriples --share >/dev/null
+    dkg ka create '${asset.kaName}' -c '${safeGraphId}'${sgFlag} -f '${stagedNt}' --format ntriples --share >/dev/null
     echo "UPDATED ${asset.kaName}"
   else
     echo "EXISTS_SKIPPED ${asset.kaName}"
   fi
 else
-  dkg ka create '${asset.kaName}' -c '${safeGraphId}'${sgFlag} -f '${remoteNt}' --format ntriples --share >/dev/null
+  dkg ka create '${asset.kaName}' -c '${safeGraphId}'${sgFlag} -f '${stagedNt}' --format ntriples --share >/dev/null
   echo "CREATED_SHARED ${asset.kaName}"
 fi
 `;
-      const out = runRemoteBash(host, remoteScript).trim();
+      const out = runBash(script).trim();
       results.push({ kaName: asset.kaName, tripleCount: asset.tripleCount, status: out });
     }
   } finally {
     try {
-      runRemoteBash(host, `rm -rf '${stageDir}'`);
+      runBash(`rm -rf '${stageDir}'`);
     } catch {
       // Ignore cleanup failures
     }
   }
   return results;
+}
+
+/**
+ * Push compiled `.nt` KAs to a remote DKG node via SSH (`create --share` or update when hash changed).
+ */
+export function pushCompiledAssetsOverSsh(assets, { host, graphId, forceUpdate = false } = {}) {
+  if (!host || !graphId) throw new Error('pushCompiledAssetsOverSsh requires host and graphId');
+  if (typeof host !== 'string' || !SAFE_SSH_HOST_RE.test(host)) {
+    throw new Error('Invalid SSH host');
+  }
+  return pushCompiledAssetsWithRunner(assets, {
+    graphId,
+    forceUpdate,
+    runBash: (scriptText) => runRemoteBash(host, scriptText),
+  });
+}
+
+/**
+ * Push compiled `.nt` KAs directly to the local DKG node via `bash -s` without SSH.
+ */
+export function pushCompiledAssetsLocal(assets, { graphId, forceUpdate = false } = {}) {
+  if (!graphId) throw new Error('pushCompiledAssetsLocal requires graphId');
+  return pushCompiledAssetsWithRunner(assets, {
+    graphId,
+    forceUpdate,
+    runBash: (scriptText) => runLocalBash(scriptText),
+  });
 }
 
 function parseCliArgs(argv) {
@@ -3440,6 +3594,7 @@ function parseCliArgs(argv) {
     dpdJsonPath: null,
     onlyDpd: false,
     pushSsh: null,
+    pushLocal: false,
     graphId: null,
     forceUpdate: false,
     onlyIds: null,
@@ -3477,6 +3632,8 @@ function parseCliArgs(argv) {
     onlyLabRequisitions: false,
     compileSafetyAlerts: false,
     onlySafetyAlerts: false,
+    compileRamqCodes: false,
+    onlyRamqCodes: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -3515,9 +3672,12 @@ function parseCliArgs(argv) {
     else if (arg === '--only-lab-requisitions') opts.onlyLabRequisitions = true;
     else if (arg === '--compile-safety-alerts') opts.compileSafetyAlerts = true;
     else if (arg === '--only-safety-alerts') opts.onlySafetyAlerts = true;
+    else if (arg === '--compile-ramq-codes') opts.compileRamqCodes = true;
+    else if (arg === '--only-ramq-codes') opts.onlyRamqCodes = true;
     else if (arg === '--dpd-json' && argv[i + 1]) opts.dpdJsonPath = argv[++i];
     else if (arg === '--only-dpd') opts.onlyDpd = true;
     else if (arg === '--push-ssh' && argv[i + 1]) opts.pushSsh = argv[++i];
+    else if (arg === '--push-local') opts.pushLocal = true;
     else if (arg === '--graph' && argv[i + 1]) opts.graphId = argv[++i];
     else if (arg === '--force-update') opts.forceUpdate = true;
     else if (arg === '--only' && argv[i + 1]) opts.onlyIds = argv[++i].split(',').map((s) => s.trim()).filter(Boolean);
@@ -3567,12 +3727,23 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     onlyLabRequisitions: opts.onlyLabRequisitions,
     compileSafetyAlerts: opts.compileSafetyAlerts,
     onlySafetyAlerts: opts.onlySafetyAlerts,
+    compileRamqCodes: opts.compileRamqCodes,
+    onlyRamqCodes: opts.onlyRamqCodes,
   });
   let pushResults = null;
+  if (opts.pushSsh && opts.pushLocal) {
+    throw new Error('Specify only one of --push-ssh or --push-local');
+  }
   if (opts.pushSsh) {
     if (!opts.graphId) throw new Error('--graph <contextGraphId> is required with --push-ssh');
     pushResults = pushCompiledAssetsOverSsh(compiled.assets, {
       host: opts.pushSsh,
+      graphId: opts.graphId,
+      forceUpdate: opts.forceUpdate,
+    });
+  } else if (opts.pushLocal) {
+    if (!opts.graphId) throw new Error('--graph <contextGraphId> is required with --push-local');
+    pushResults = pushCompiledAssetsLocal(compiled.assets, {
       graphId: opts.graphId,
       forceUpdate: opts.forceUpdate,
     });

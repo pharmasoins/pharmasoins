@@ -1,0 +1,733 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "piq-immunization-catchup-coadministration",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Preuves cliniques — PIQ : rattrapage, co-administration, immunodépression et calendriers adulte/pédiatrique",
+    "en": "Clinical Evidence — PIQ: Catch-Up, Coadministration, Immunocompromise, and Adult/Pediatric Schedules"
+  },
+  "description": {
+    "fr": "Synthèse bilingue clean-room destinée aux pharmaciens du Québec couvrant les intervalles minimaux et le rattrapage vaccinal, la règle des 28 jours pour les vaccins vivants atténués, les délais sous corticothérapie et biothérapies, les vaccins VRS/nirsévimab, Shingrix (RZV), Pneu-C-20/21, Gardasil 9, Men-B/Men-C-ACWY, dcaT à chaque grossesse et le cadre d’exercice pharmaceutique du PIQ.",
+    "en": "Clean-room bilingual synthesis for Québec pharmacists covering minimum intervals and interrupted-series catch-up, the 28-day live-attenuated vaccine spacing rule, corticosteroid and biologic delays, RSV adult vaccines and infant nirsevimab, Shingrix (RZV), Pneu-C-20/21, Gardasil 9, Men-B/Men-C-ACYW, Tdap every pregnancy, and Québec pharmacist vaccination scope under the PIQ."
+  },
+  "disclaimer": {
+    "fr": "Outil documentaire réservé aux pharmacien(ne)s du Québec; contenu généré automatiquement, non encore vérifié par un clinicien, qui ne remplace jamais la consultation du Protocole d'immunisation du Québec (PIQ) en vigueur ni le jugement clinique. En cas d'anaphylaxie ou d'urgence vitale après vaccination : administrer immédiatement l'épinéphrine IM et composer le 911; pour un avis infirmier non urgent ou un suivi d'événement indésirable bénin : Info-Santé 811.",
+    "en": "Documentation aid for Québec pharmacists; automatically curated, not human verified, and never a substitute for the current Québec Immunization Protocol (PIQ) or clinical judgment. For suspected anaphylaxis or life-threatening post-vaccine reactions, give immediate IM epinephrine and call 911; for non-urgent nurse triage or minor symptom guidance, call 811 (Info-Santé)."
+  },
+  "effectiveDate": "2026-12-25",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Original bilingual FR/EN synthesis authored clean-room from official public MSSS Protocole d'immunisation du Québec (PIQ) chapters and Public Health Agency of Canada Canadian Immunization Guide (CIG) pages fetched on 2026-12-25. Only short verbatim provenance quotes are retained in sourceQuote fields, verified with zero 12-word prose overlap.",
+    "lastReviewedAt": "2026-12-25",
+    "sourceAuthority": "MSSS (Protocole d'immunisation du Québec — PIQ) / Public Health Agency of Canada (Canadian Immunization Guide & NACI)",
+    "sourceUrls": [
+      "https://msss.gouv.qc.ca/professionnels/vaccination/protocole-d-immunisation-du-quebec-piq/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/intervalles-minimaux-entre-les-doses-d-un-vaccin/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/enfants-ayant-des-retards-dans-leur-vaccination-de-base/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/administration-de-plusieurs-injections-lors-d-une-meme-visite/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunodepression/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/grossesse/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/contre-indications/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vrs-vaccin-contre-virus-respiratoire-syncytial/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/ac-vrs-anticorps-monoclonal-contre-virus-respiratoire-syncytial/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/zona-su-vaccin-sous-unitaire-contre-le-zona/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/pneu-c-vaccin-conjugue-contre-le-pneumocoque/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vph-vaccin-contre-les-virus-du-papillome-humain/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-b-vaccin-contre-le-meningocoque-de-serogroupe-b/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-c-acwy-vaccin-conjugue-quadrivalent-contre-le-meningocoque/",
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi/",
+      "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-1-key-immunization-information/page-10-timing-vaccine-administration.html",
+      "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-3-vaccination-specific-populations/page-8-immunization-immunocompromised-persons.html",
+      "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-3-vaccination-specific-populations/page-4-immunization-pregnancy-breastfeeding.html",
+      "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/respiratory-syncytial-virus.html",
+      "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/page-8-herpes-zoster-(shingles)-vaccine.html",
+      "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/page-16-pneumococcal-vaccine.html",
+      "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/page-9-human-papillomavirus-vaccine.html",
+      "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/page-13-meningococcal-vaccine.html"
+    ]
+  },
+  "items": [
+    {
+      "id": "piq-minimum-intervals-catchup-never-restart",
+      "sourceId": "msss-piq-timing",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Intervalles minimaux, séries interrompues et nuance de la marge de grâce de 4 jours",
+        "en": "Minimum Intervals, Interrupted Series Catch-Up, and 4-Day Grace-Rule Caveat"
+      },
+      "summary": {
+        "fr": "Une série vaccinale interrompue ne doit jamais être recommencée, quel que soit le délai écoulé depuis la dernière dose documentée : on poursuit simplement avec les doses manquantes selon l'âge actuel. Toute dose administrée avant l'intervalle minimal requis est invalidée et doit être reprise après le délai minimal approprié. Bien que certaines juridictions externes évoquent une marge de grâce rétrospective de 4 jours, le PIQ applique des intervalles minimaux stricts en planification prospective : ne jamais devancer volontairement un rendez-vous pour raccourcir le calendrier.",
+        "en": "An interrupted vaccine series is never restarted regardless of how long has elapsed since the previous documented dose; resume from the next remaining dose adjusted to current age. A dose given earlier than its minimum interval is considered invalid and must be repeated after the appropriate waiting period. Although certain external frameworks permit a retrospective 4-day grace period when judging historical records, the PIQ applies strict minimum intervals prospectively and pharmacists should never intentionally book early appointments."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Reprendre la séquence exactement là où elle a été interrompue, sans jamais repartir à zéro.",
+          "en": "Continue interrupted schedules from the last valid dose rather than restarting the series."
+        },
+        {
+          "fr": "Valider la date et l'âge minimal avant toute injection : une dose trop hâtive ne compte pas et oblige une revaccination.",
+          "en": "Check minimum age and interval before administering; premature doses do not count and require repeating."
+        },
+        {
+          "fr": "Distinguer l'évaluation rétrospective (tolérance exceptionnelle documentée dans certains guides) de la planification prospective, où l'intervalle PIQ strict prévaut.",
+          "en": "Do not apply any 4-day grace margin prospectively when scheduling doses; follow strict PIQ minimums."
+        }
+      ],
+      "conditions": [
+        "immunization-catchup",
+        "rattrapage-vaccinal",
+        "minimum-intervals"
+      ],
+      "medications": [
+        "vaccines"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original government terms apply",
+      "sourceQuote": "Si l’intervalle minimal depuis la dernière dose n’a pas été respecté, on considère la dose administrée trop précocement comme non valide.",
+      "citations": [
+        {
+          "id": "msss-piq-intervalles",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Intervalles minimaux entre les doses d'un vaccin",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/intervalles-minimaux-entre-les-doses-d-un-vaccin/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "msss-piq-retards",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Enfants ayant des retards dans leur vaccination de base",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/enfants-ayant-des-retards-dans-leur-vaccination-de-base/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "cig-timing",
+          "authority": "Public Health Agency of Canada — Canadian Immunization Guide",
+          "title": "Timing of vaccine administration",
+          "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-1-key-immunization-information/page-10-timing-vaccine-administration.html",
+          "publishedDate": "2017-05-01"
+        }
+      ]
+    },
+    {
+      "id": "piq-live-vaccine-coadministration-28-day-rule",
+      "sourceId": "msss-piq-coadmin",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Vaccins vivants atténués : co-administration le même jour ou intervalle strict d'au moins 28 jours",
+        "en": "Live-Attenuated Vaccines: Same-Visit Coadministration or Strict 28-Day Spacing"
+      },
+      "summary": {
+        "fr": "Les vaccins vivants atténués parentéraux (RRO, varicelle, RRO-Var, fièvre jaune) et intranasaux (LAIV) peuvent être administrés simultanément lors d'une même visite, dans des membres distincts ou avec au moins 2,5 cm d'écart entre deux injections sur un même muscle. S'ils ne sont pas donnés le même jour, un intervalle minimal strict de 28 jours (4 semaines) s'applique entre deux vaccins vivants parentéraux/LAIV afin d'éviter l'interférence immunitaire. Les vaccins vivants oraux (rotavirus, typhoïde orale) font exception à cette règle d'espacement entre eux et avec les vaccins injectables.",
+        "en": "Parenteral live-attenuated vaccines (MMR, varicella, MMRV, yellow fever) and live attenuated influenza vaccine (LAIV) may be given together at one visit using separate limbs or injection sites spaced at least 2.5 cm apart. When not administered concurrently, wait at least 28 days (4 weeks) before giving another parenteral live vaccine or LAIV to prevent immune interference. Oral live vaccines (rotavirus and oral typhoid) are exempt from this 28-day spacing rule."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Donner plusieurs vaccins requis lors d'une même séance pour éviter les occasions manquées, en séparant les sites d'au moins 2,5 cm.",
+          "en": "Bundle overdue vaccines during a single visit, spacing injections in the same limb by at least 2.5 cm."
+        },
+        {
+          "fr": "Sans co-administration le même jour, imposer au minimum 28 jours entre RRO, varicelle, RRO-Var, fièvre jaune ou LAIV.",
+          "en": "If staggered rather than simultaneous, maintain a strict >= 28-day interval between parenteral live vaccines or LAIV."
+        },
+        {
+          "fr": "Exceptions orales : rotavirus et typhoïde orale peuvent être donnés à n'importe quel intervalle avec les autres vaccins vivants ou inactivés.",
+          "en": "Oral live exceptions: oral rotavirus and oral typhoid need no 28-day separation from other live or inactivated vaccines."
+        }
+      ],
+      "conditions": [
+        "live-vaccines",
+        "coadministration",
+        "vaccins-vivants"
+      ],
+      "medications": [
+        "mmr-vaccine",
+        "varicella-vaccine",
+        "yellow-fever-vaccine",
+        "laiv"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original government terms apply",
+      "sourceQuote": "On respectera une distance d’au moins 2,5 cm (1 po) entre les injections pour pouvoir différencier les réactions locales de chaque produit administré",
+      "citations": [
+        {
+          "id": "msss-piq-multiple",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Administration de plusieurs injections lors d'une même visite",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/administration-de-plusieurs-injections-lors-d-une-meme-visite/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "cig-timing",
+          "authority": "Public Health Agency of Canada — Canadian Immunization Guide",
+          "title": "Timing of vaccine administration",
+          "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-1-key-immunization-information/page-10-timing-vaccine-administration.html",
+          "publishedDate": "2017-05-01"
+        }
+      ]
+    },
+    {
+      "id": "piq-immunocompromised-live-contraindication-steroids",
+      "sourceId": "msss-piq-immuno",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Immunodépression, corticothérapie systémique (>= 20 mg/j × 14 j) et biothérapies anti-CD20",
+        "en": "Immunocompromise, High-Dose Systemic Steroids (>= 20 mg/day × 14 days), and Biologics"
+      },
+      "summary": {
+        "fr": "Les vaccins vivants atténués sont généralement contre-indiqués en immunodépression sévère, chimiothérapie active, traitement biologique immunosuppresseur ou déplétion lymphocytaire (p. ex. anti-CD20). Une corticothérapie systémique à forte dose (>= 20 mg/jour d'équivalent prednisone ou >= 2 mg/kg/jour pendant >= 14 jours) impose d'attendre au moins 4 semaines (1 mois) après l'arrêt avant d'offrir un vaccin vivant. Idéalement, planifier les vaccins vivants 2 à 4 semaines avant d'amorcer un traitement immunosuppresseur; les vaccins inactivés ou recombinants demeurent sécuritaires mais peuvent générer une réponse réduite.",
+        "en": "Live-attenuated vaccines are generally contraindicated during severe immunosuppression, active chemotherapy, immunosuppressive biologics, or B-cell-depleting anti-CD20 agents. After high-dose systemic corticosteroids (>= 20 mg/day prednisone equivalent or >= 2 mg/kg/day for >= 14 days), defer live vaccines for at least 4 weeks (1 month) following cessation. Whenever feasible, complete live vaccination 2 to 4 weeks prior to initiating immunosuppressive therapy; inactivated and recombinant vaccines remain safe though immunogenicity may be blunted."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Corticoïdes topiques, inhalés ou physiologiques de substitution et doses < 20 mg/j pendant < 14 j ne contre-indiquent pas les vaccins vivants.",
+          "en": "Topical, inhaled, physiologic replacement, or lower-dose/shorter-course steroids (< 20 mg/day or < 14 days) are not immunosuppressive."
+        },
+        {
+          "fr": "Anticiper la vaccination vivante au moins 2 à 4 semaines avant le début d'une biothérapie ou d'une chimiothérapie lorsque le délai clinique le permet.",
+          "en": "Administer indicated live vaccines >= 2–4 weeks before starting biologics or chemotherapy whenever clinically possible."
+        },
+        {
+          "fr": "Pour les anti-CD20 (p. ex. rituximab) ou la chimiothérapie, consulter la fiche PIQ spécifique et l'équipe spécialisée avant toute reprise vaccinale vivante.",
+          "en": "Verify agent-specific post-treatment waiting periods in the PIQ for anti-CD20 therapy and chemotherapy before giving live vaccines."
+        }
+      ],
+      "conditions": [
+        "immunocompromised",
+        "immunodepression",
+        "corticosteroids"
+      ],
+      "medications": [
+        "prednisone",
+        "rituximab",
+        "adalimumab",
+        "infliximab"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original government terms apply",
+      "sourceQuote": "Il faut attendre au moins 4 semaines après la fin d’une corticothérapie immunodépressive avant d’administrer un vaccin vivant atténué.",
+      "citations": [
+        {
+          "id": "msss-piq-immuno",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Immunodépression — Vaccinologie pratique",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunodepression/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "cig-immuno",
+          "authority": "Public Health Agency of Canada — Canadian Immunization Guide",
+          "title": "Immunization of immunocompromised persons",
+          "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-3-vaccination-specific-populations/page-8-immunization-immunocompromised-persons.html",
+          "publishedDate": "2018-05-01"
+        }
+      ]
+    },
+    {
+      "id": "piq-rsv-adult-vaccines-and-nirsevimab-infant",
+      "sourceId": "msss-piq-vrs",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "VRS au Québec : vaccins adultes (Abrysvo, Arexvy, mRESVIA) et immunisation passive (nirsévimab)",
+        "en": "RSV in Québec: Adult Vaccines (Abrysvo, Arexvy, mRESVIA) and Infant Nirsevimab"
+      },
+      "summary": {
+        "fr": "Trois vaccins contre le VRS sont autorisés et distribués au Canada pour l'adulte : Arexvy (sous-unitaire adjuvanté), Abrysvo (sous-unitaire non adjuvanté, aussi indiqué en grossesse) et mRESVIA (ARNm). Chez le nourrisson, la prévention saisonnière québécoise repose principalement sur le nirsévimab (Beyfortus), anticorps monoclonal d'immunisation passive (distinct d'un vaccin actif); le Guide canadien 2026 mentionne également le clesrovimab. Vérifier l'admissibilité gratuite selon l'âge, le milieu de vie ou les facteurs de risque dans la campagne PIQ en vigueur.",
+        "en": "Three RSV vaccines are distributed in Canada for adults: Arexvy (adjuvanted subunit), Abrysvo (unadjuvanted subunit, also authorized for pregnancy), and mRESVIA (mRNA). For infants, Québec seasonal protection relies primarily on nirsevimab (Beyfortus), a passive-immunization monoclonal antibody rather than an active vaccine; the 2026 Canadian Immunization Guide update also notes clesrovimab. Confirm publicly funded age, residence, and medical-risk eligibility in the active PIQ campaign before prescribing."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne pas confondre un anticorps monoclonal passif (nirsévimab) avec un vaccin actif : vérifier le produit exact inscrit au registre vaccinal.",
+          "en": "Distinguish passive monoclonal antibody prophylaxis (nirsevimab) from active vaccines when reviewing immunization records."
+        },
+        {
+          "fr": "Les critères de gratuité publique québécoise (adultes âgés, CHSLD/RPA, nourrissons admissibles) évoluent à chaque saison VRS.",
+          "en": "Check seasonal MSSS eligibility rules for public funding across older adults, long-term care, and infants each autumn."
+        },
+        {
+          "fr": "Abrysvo est le vaccin maternel autorisé en grossesse; Arexvy et mRESVIA ne sont pas utilisés pendant la grossesse.",
+          "en": "Only Abrysvo (RSVpreF) is authorized as a maternal vaccine in pregnancy, not Arexvy or mRESVIA."
+        }
+      ],
+      "conditions": [
+        "rsv",
+        "vrs",
+        "respiratory-syncytial-virus"
+      ],
+      "medications": [
+        "abrysvo",
+        "arexvy",
+        "mresvia",
+        "nirsevimab",
+        "beyfortus"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 180,
+      "licence": "Clean-room clinical synthesis; original government terms apply",
+      "sourceQuote": "Deux vaccins sous-unitaires inactivés contre le VRS sont distribués au Canada : Arexvy (GSK) et Abrysvo (Pfizer). Un vaccin inactivé à ARN messager contre le VRS est distribué au Canada : mRESVIA (Moderna).",
+      "citations": [
+        {
+          "id": "msss-piq-vrs",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "VRS : vaccin contre le virus respiratoire syncytial",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vrs-vaccin-contre-virus-respiratoire-syncytial/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "msss-piq-ac-vrs",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Ac-VRS : anticorps monoclonal contre le virus respiratoire syncytial (nirsévimab)",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/ac-vrs-anticorps-monoclonal-contre-virus-respiratoire-syncytial/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "cig-rsv",
+          "authority": "Public Health Agency of Canada — Canadian Immunization Guide",
+          "title": "Respiratory syncytial virus (RSV) vaccines",
+          "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/respiratory-syncytial-virus.html",
+          "publishedDate": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "id": "piq-shingrix-rzv-dosing-immunocompromised",
+      "sourceId": "msss-piq-zona",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Zona (Shingrix, RZV) : 2 doses, schéma raccourci en immunodépression et aucune restriction de vaccin vivant",
+        "en": "Herpes Zoster (Shingrix, RZV): 2-Dose Schedule and Immunocompromised Use"
+      },
+      "summary": {
+        "fr": "Shingrix (RZV, glycoprotéine E recombinante adjuvantée AS01B) est un vaccin non vivant recommandé chez les adultes >= 50 ans et chez les adultes >= 18 ans immunodéprimés. Deux doses sont nécessaires : selon la monographie et le CCNI, espacer de 2 à 6 mois (raccourci à 1–2 mois en immunodépression); selon le PIQ, l'intervalle recommandé est de 2 à 12 mois avec un intervalle minimal absolu de 4 semaines. Étant inactivé, Shingrix échappe aux restrictions des vaccins vivants et peut être administré en même temps que d'autres vaccins adultes.",
+        "en": "Shingrix (RZV, recombinant glycoprotein E with AS01B adjuvant) is a non-live vaccine indicated for adults aged 50 years and older and immunocompromised adults aged 18 years and older. Two doses are required: NACI and product monographs advise a 2–6 month gap (shortened to 1–2 months in immunocompromise), whereas the PIQ lists a 2–12 month recommended interval with a strict 4-week minimum. Because RZV is non-live, it carries no live-vaccine restriction and can be coadministered with other adult vaccines."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "En vue d'un traitement immunosuppresseur imminent, utiliser l'intervalle minimal de 4 semaines pour compléter les 2 doses si le temps le permet.",
+          "en": "Before planned immunosuppression or transplant, use the 4-week minimum interval to complete both doses beforehand."
+        },
+        {
+          "fr": "Prévenir le patient d'une réactogénicité locale/systémique fréquente (douleur, fatigue, fièvre passagère de 24–72 h) afin de favoriser la fidélité à la 2e dose.",
+          "en": "Counsel upfront on transient reactogenicity (sore arm, fatigue, chills for 24–72 h) to support second-dose completion."
+        },
+        {
+          "fr": "Un épisode antérieur de zona ou une vaccination Zostavax antérieure n'empêche pas la série de 2 doses Shingrix.",
+          "en": "Prior shingles infection or earlier live zoster vaccination does not preclude completing the 2-dose RZV series."
+        }
+      ],
+      "conditions": [
+        "herpes-zoster",
+        "zona",
+        "shingles"
+      ],
+      "medications": [
+        "shingrix",
+        "rzv",
+        "zona-su"
+      ],
+      "relatedProtocolIds": [
+        "pl31-zona"
+      ],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original government terms apply",
+      "sourceQuote": "Intervalle recommandé : 2 à 12 mois Intervalle minimal : 4 semaines",
+      "citations": [
+        {
+          "id": "msss-piq-zona",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Zona-SU : vaccin sous-unitaire contre le zona (Shingrix)",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/zona-su-vaccin-sous-unitaire-contre-le-zona/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "cig-zoster",
+          "authority": "Public Health Agency of Canada — Canadian Immunization Guide",
+          "title": "Herpes zoster (shingles) vaccine",
+          "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/page-8-herpes-zoster-(shingles)-vaccine.html",
+          "publishedDate": "2025-01-01"
+        }
+      ]
+    },
+    {
+      "id": "piq-pneumococcal-conjugate-20-21-sequencing",
+      "sourceId": "msss-piq-pneumo",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Pneumocoque conjugué : séquençage Pneu-C-20 / Pneu-C-21 après Pneu-C-13 ou Pneu-P-23",
+        "en": "Pneumococcal Conjugate Vaccines: Pneu-C-20 / Pneu-C-21 Sequencing and Catch-Up"
+      },
+      "summary": {
+        "fr": "Les formulations Prevnar 13 (Pneu-C-13) et Synflorix ne sont plus distribuées au Canada; l'immunisation repose désormais sur les vaccins conjugués à valence élargie Prevnar 20 (Pneu-C-20), Capvaxive (Pneu-C-21) et Vaxneuvance (Pneu-C-15). Chez l'adulte déjà vacciné par Pneu-C-13 ou Pneu-P-23, respecter l'intervalle minimal recommandé entre les produits pneumococciques dans le PIQ et le CCNI et ne jamais co-administrer deux vaccins pneumococciques différents lors de la même visite.",
+        "en": "Prevnar 13 (Pneu-C-13) and Synflorix are no longer distributed in Canada; prevention now relies on higher-valency conjugate vaccines Prevnar 20 (Pneu-C-20), Capvaxive (Pneu-C-21), and Vaxneuvance (Pneu-C-15). For adults previously given Pneu-C-13 or Pneu-P-23, confirm exact minimum catch-up intervals in the active PIQ and NACI guidance and never administer two different pneumococcal vaccine formulations during the same appointment."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Consulter le registre vaccinal (SI-PMI) pour vérifier si le patient a déjà reçu Pneu-C-13, Pneu-P-23, Pneu-C-20 ou Pneu-C-21.",
+          "en": "Audit the immunization registry for prior Pneu-C-13, Pneu-P-23, Pneu-C-20, or Pneu-C-21 doses before selecting a product."
+        },
+        {
+          "fr": "Ne jamais injecter simultanément deux vaccins distincts visant le pneumocoque (séparer les visites).",
+          "en": "Do not coadminister two different pneumococcal formulations at the same visit."
+        },
+        {
+          "fr": "Chez les patients immunodéprimés ou aspléniques, confirmer l'admissibilité à une couverture élargie gratuite au Québec.",
+          "en": "Verify public funding criteria for higher-valency conjugates in immunocompromised and asplenic adults."
+        }
+      ],
+      "conditions": [
+        "pneumococcal-disease",
+        "pneumocoque"
+      ],
+      "medications": [
+        "pneu-c-20",
+        "pneu-c-21",
+        "prevnar-20",
+        "capvaxive",
+        "vaxneuvance"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original government terms apply",
+      "sourceQuote": "Le Synflorix (GSK) et le Prevnar-13 (Pfizer) ne sont plus distribués au Canada.",
+      "citations": [
+        {
+          "id": "msss-piq-pneumo",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Pneu-C : vaccin conjugué contre le pneumocoque",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/pneu-c-vaccin-conjugue-contre-le-pneumocoque/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "cig-pneumo",
+          "authority": "Public Health Agency of Canada — Canadian Immunization Guide",
+          "title": "Pneumococcal vaccines",
+          "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/page-16-pneumococcal-vaccine.html",
+          "publishedDate": "2025-01-01"
+        }
+      ]
+    },
+    {
+      "id": "piq-hpv-gardasil9-one-dose-vs-immunocompromised",
+      "sourceId": "msss-piq-vph",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "VPH (Gardasil 9) : schéma à 1 dose chez les jeunes immunocompétents vs 3 doses en immunodépression",
+        "en": "HPV (Gardasil 9): 1-Dose Immunocompetent Youth Schedule vs 2–3 Dose Schedules"
+      },
+      "summary": {
+        "fr": "Au Québec et selon la mise à jour du CCNI, une seule dose de Gardasil 9 (VPH-9) offre une protection élevée chez les personnes immunocompétentes âgées de 9 à 20 ans. Les jeunes et adultes immunodéprimés ou vivant avec le VIH doivent toutefois recevoir une série complète de 3 doses. Pour les adultes immunocompétents de 21 à 26 ans, le Guide canadien recommande 2 doses (et 2 ou 3 doses à partir de 27 ans selon le risque et la décision partagée).",
+        "en": "Under Québec PIQ and updated NACI recommendations, a single dose of nonavalent HPV vaccine (Gardasil 9) provides strong protection for immunocompetent individuals aged 9 to 20 years. Immunocompromised patients and people living with HIV require a 3-dose series regardless of youth age. Immunocompetent adults aged 21 to 26 years receive 2 doses per the Canadian Immunization Guide (with shared decision-making at age 27 and older)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Toujours vérifier le statut immunitaire avant d'appliquer un calendrier à 1 dose : immunodépression ou VIH = 3 doses.",
+          "en": "Screen for immunocompromise or HIV before recommending a single-dose regimen; those groups require 3 doses."
+        },
+        {
+          "fr": "Les deux vaccins distribués au Canada (Gardasil 9 et Cervarix) ne protègent pas contre les mêmes sérotypes (verrues anogénitales couvertes par Gardasil 9).",
+          "en": "Note serotype differences between Gardasil 9 (HPV-9) and Cervarix (HPV-2); only HPV-9 covers genotypes 6 and 11."
+        },
+        {
+          "fr": "Rappeler que la vaccination VPH ne remplace jamais le dépistage cervical périodique recommandé.",
+          "en": "Reinforce that HPV vaccination complements rather than replaces routine cervical cancer screening."
+        }
+      ],
+      "conditions": [
+        "hpv",
+        "vph",
+        "human-papillomavirus"
+      ],
+      "medications": [
+        "gardasil-9",
+        "hpv-9",
+        "cervarix"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original government terms apply",
+      "sourceQuote": "le CIQ rappelle que l’administration d’une seule dose procure déjà une très bonne protection contre les futures infections.",
+      "citations": [
+        {
+          "id": "msss-piq-vph",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "VPH : vaccin contre les virus du papillome humain",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/vph-vaccin-contre-les-virus-du-papillome-humain/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "cig-hpv",
+          "authority": "Public Health Agency of Canada — Canadian Immunization Guide",
+          "title": "Human papillomavirus (HPV) vaccines",
+          "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/page-9-human-papillomavirus-vaccine.html",
+          "publishedDate": "2024-07-01"
+        }
+      ]
+    },
+    {
+      "id": "piq-meningococcal-b-and-acyw-coadministration",
+      "sourceId": "msss-piq-meningo",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Méningocoque : Men-B (Bexsero / Trumenba) et Men-C-ACWY, interchangeabilité et co-administration",
+        "en": "Meningococcal Vaccines: Men-B (Bexsero / Trumenba) and Men-C-ACYW Coadministration"
+      },
+      "summary": {
+        "fr": "Deux vaccins inactivés multicomposants contre le sérogroupe B sont distribués au Canada : Bexsero (4CMenB, GSK) et Trumenba (MenB-fHBP, Pfizer). Ils ne sont pas interchangeables : une série amorcée doit être complétée avec la même marque. Men-B et Men-C-ACWY peuvent être co-administrés dans des sites distincts lors d'une même visite lorsque indiqués (p. ex. asplénie, déficit du complément, éclosion ou exposition professionnelle/voyage).",
+        "en": "Two multicomponent serogroup B vaccines are available in Canada: Bexsero (4CMenB, GSK) and Trumenba (MenB-fHBP, Pfizer). They are not interchangeable, so a series must be completed with the same brand. Men-B and Men-C-ACYW conjugate vaccines can be coadministered at separate anatomic sites during the same visit when indicated for high-risk groups (asplenia, complement deficiency, outbreak response, or travel)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Compléter impérativement une série Men-B avec le même produit commercial (Bexsero ou Trumenba).",
+          "en": "Always finish a Men-B series using the identical brand chosen for the first dose."
+        },
+        {
+          "fr": "Documenter clairement le sérogroupe couvert : un vaccin Men-C-ACWY ne protège pas contre le méningocoque de sérogroupe B.",
+          "en": "Verify serogroup coverage carefully: Men-C-ACYW provides no protection against serogroup B disease."
+        },
+        {
+          "fr": "Chez les jeunes enfants recevant Bexsero avec d'autres vaccins systématiques, discuter de la prévention de la fièvre selon le PIQ.",
+          "en": "Follow PIQ fever-prophylaxis counseling when infants receive Bexsero concurrently with routine vaccines."
+        }
+      ],
+      "conditions": [
+        "meningococcal-disease",
+        "meningocoque",
+        "asplenia"
+      ],
+      "medications": [
+        "bexsero",
+        "trumenba",
+        "men-b",
+        "men-c-acwy"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original government terms apply",
+      "sourceQuote": "vaccins inactivés multicomposants contre le méningocoque de sérogroupe B sont distribués au Canada : Bexsero (GSK); Trumenba (Pfizer).",
+      "citations": [
+        {
+          "id": "msss-piq-menb",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Men-B : vaccin contre le méningocoque de sérogroupe B",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-b-vaccin-contre-le-meningocoque-de-serogroupe-b/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "msss-piq-menacwy",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Men-C-ACWY : vaccin conjugué quadrivalent contre le méningocoque",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/men-c-acwy-vaccin-conjugue-quadrivalent-contre-le-meningocoque/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "cig-meningo",
+          "authority": "Public Health Agency of Canada — Canadian Immunization Guide",
+          "title": "Meningococcal vaccines",
+          "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-4-active-vaccines/page-13-meningococcal-vaccine.html",
+          "publishedDate": "2025-01-01"
+        }
+      ]
+    },
+    {
+      "id": "piq-tdap-every-pregnancy-pertussis-protection",
+      "sourceId": "msss-piq-grossesse",
+      "sourceType": "immunization-guidance",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Vaccin dcaT (Tdap) à chaque grossesse : fenêtre optimale pour protéger le nouveau-né",
+        "en": "Tdap Vaccination in Every Pregnancy: Optimal Window for Neonatal Pertussis Protection"
+      },
+      "summary": {
+        "fr": "Le vaccin acellulaire contre la coqueluche (dcaT/Tdap) est recommandé à chaque grossesse, peu importe les antécédents vaccinaux de la personne enceinte. Le Guide canadien et le CCNI situent la fenêtre idéale entre 27 et 32 semaines d'aménorrhée (13 à 26 semaines si risque d'accouchement prématuré), tandis que les programmes québécois ciblent classiquement la période autour de 26 à 32 semaines pour maximiser le transfert transplacentaire des anticorps maternels vers le nourrisson.",
+        "en": "Acellular pertussis vaccine (Tdap) is recommended during every pregnancy regardless of prior immunization history. The Canadian Immunization Guide and NACI cite 27 to 32 weeks of gestation as the optimal window (with 13 to 26 weeks considered when preterm delivery risk is elevated), aligning closely with Québec's 26–32 week program guidance to maximize transplacental antibody transfer before birth."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne jamais omettre le dcaT sous prétexte qu'un rappel a été reçu lors d'une grossesse récente ou au cours des 10 dernières années.",
+          "en": "Repeat Tdap in every single pregnancy even if the patient received a dose within the last 10 years or prior pregnancy."
+        },
+        {
+          "fr": "Si la fenêtre optimale est dépassée, vacciner tout de même jusqu'à l'accouchement pour réduire le risque néonatal.",
+          "en": "If the preferred window has passed, offer Tdap at any point up to delivery."
+        },
+        {
+          "fr": "Les vaccins inactivés (dcaT, influenza) sont sécuritaires; reporter les vaccins vivants atténués après la grossesse.",
+          "en": "Inactivated vaccines (Tdap, influenza) are safe in pregnancy; defer live-attenuated vaccines until postpartum."
+        }
+      ],
+      "conditions": [
+        "pregnancy",
+        "grossesse",
+        "pertussis",
+        "coqueluche"
+      ],
+      "medications": [
+        "tdap",
+        "dcat"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original government terms apply",
+      "sourceQuote": "should ideally be provided between 27 and 32 weeks of gestation.",
+      "citations": [
+        {
+          "id": "msss-piq-dcat",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Diphtérie, coqueluche, tétanos et poliomyélite (dT, dcaT, dcaT-VPI)",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "msss-piq-grossesse",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Grossesse — Vaccinologie pratique",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/grossesse/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "cig-pregnancy",
+          "authority": "Public Health Agency of Canada — Canadian Immunization Guide",
+          "title": "Immunization in pregnancy and breastfeeding",
+          "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-3-vaccination-specific-populations/page-4-immunization-pregnancy-breastfeeding.html",
+          "publishedDate": "2025-01-01"
+        }
+      ]
+    },
+    {
+      "id": "piq-pharmacist-vaccination-scope-and-billing-qc",
+      "sourceId": "msss-piq-scope",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "vaccination",
+      "title": {
+        "fr": "Vaccination par le pharmacien au Québec : observation 15 min, anaphylaxie et actes RAMQ vs hors PQI",
+        "en": "Québec Pharmacist Vaccination Scope: 15-Min Observation, Anaphylaxis Readiness, and Billing"
+      },
+      "summary": {
+        "fr": "La prescription et l'administration de vaccins par le pharmacien au Québec s'exercent selon le cadre du PIQ, incluant le dépistage des vraies contre-indications (réaction anaphylactique grave antérieure, immunodépression pour vaccins vivants), l'observation d'au moins 15 minutes et la disponibilité immédiate d'épinéphrine IM avec appel au 911 en cas d'anaphylaxie. Seuls les actes relevant du Programme québécois d'immunisation (PQI) sont tarifés en vertu de la LAM (administration-vaccination-pharmacien); les vaccins hors PQI (voyage ou privé) relèvent du prix usuel et coutumier.",
+        "en": "Québec pharmacists prescribe and administer vaccines within the PIQ standard, including screening true contraindications (prior severe anaphylaxis, immunocompromise for live vaccines), observing patients for at least 15 minutes, and maintaining immediate IM epinephrine plus 911 readiness for anaphylaxis. Only vaccines under the publicly funded Programme québécois d'immunisation (PQI) qualify for LAM insured fees; non-PQI travel or private vaccines follow usual and customary pharmacy pricing."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne jamais reporter à tort un vaccin devant un rhume léger, une antibiothérapie en cours ou des antécédents allergiques bénins non anaphylactiques.",
+          "en": "Avoid false barriers: mild upper respiratory illness, concurrent antibiotics, or non-anaphylactic allergies rarely warrant deferral."
+        },
+        {
+          "fr": "Garantir une surveillance d'au moins 15 minutes post-injection et l'accès immédiat à l'adrénaline IM 1:1000 et au 911.",
+          "en": "Maintain >= 15-minute post-vaccination observation plus immediate 1:1000 IM epinephrine and 911 protocol readiness."
+        },
+        {
+          "fr": "Distinction facturation : l'acte prescription-vaccin isolé n'ouvre pas droit à l'honoraire d'administration; valider le programme PQI au Manuel des pharmaciens.",
+          "en": "Confirm PQI eligibility in the RAMQ Manuel des pharmaciens; prescribing alone does not generate the administration fee."
+        }
+      ],
+      "conditions": [
+        "vaccination-scope",
+        "anaphylaxis",
+        "quebec-pharmacy"
+      ],
+      "medications": [
+        "vaccines",
+        "epinephrine"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "prescription-vaccin",
+        "administration-vaccination-pharmacien"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original government terms apply",
+      "sourceQuote": "vaccins vivants atténués",
+      "citations": [
+        {
+          "id": "msss-piq-contre",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Contre-indications — Vaccinologie pratique",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/contre-indications/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "msss-piq-index",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Protocole d'immunisation du Québec (PIQ) — portail officiel",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/protocole-d-immunisation-du-quebec-piq/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "cig-timing",
+          "authority": "Public Health Agency of Canada — Canadian Immunization Guide",
+          "title": "Timing of vaccine administration",
+          "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/canadian-immunization-guide-part-1-key-immunization-information/page-10-timing-vaccine-administration.html",
+          "publishedDate": "2017-05-01"
+        }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,8 @@
   ],
   "relatedProtocolIds": [
     "chronic-anxiete-generalisee",
-    "chronic-depression-majeure"
+    "chronic-depression-majeure",
+    "chronic-insomnie"
   ],
   "framework": "chronic-guideline",
   "verificationStatus": "community-proposed",

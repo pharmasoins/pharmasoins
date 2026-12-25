@@ -26,6 +26,7 @@ const renalHepaticDosingIndexCache = new Map();
 const counterMatricesIndexCache = new Map();
 const safetyAlertIndexCache = new Map();
 const practiceNotesIndexCache = new Map();
+const ramqCodesIndexCache = new Map();
 
 export const PRACTICE_NOTES_SUBGRAPH_NAME = "practice-notes";
 export const PRACTICE_NOTES_WARNING = "Human-curated anecdotal peer field notes from the isolated `practice-notes` sub-graph (`unverified-anecdote`). These notes provide supplementary practical context only and NEVER constitute official RAMQ billing adjudication or OPQ/INESSS clinical authority. A licensed Quebec pharmacist must verify applicability against current official sources.";
@@ -50,6 +51,7 @@ export function clearPharmasoinsGraphCache() {
   counterMatricesIndexCache.clear();
   safetyAlertIndexCache.clear();
   practiceNotesIndexCache.clear();
+  ramqCodesIndexCache.clear();
 }
 
 export function isSafePublicHttpsUrl(raw) {
@@ -423,6 +425,43 @@ const CLINICAL_SYNONYMS = [
     triggers: ["cytisine", "trnc", "varenicline"],
     expand: ["cytisine", "trnc", "nrt", "varenicline", "nicotine", "bupropion", "cessation tabagique", "smoking cessation"],
   },
+  // Wave 3C trigger-gated bilingual clusters (non-polluting)
+  {
+    triggers: ["insomnie", "insomnia", "dora", "daridorexant", "lemborexant", "zopiclone", "tcc-i", "cbt-i", "quviviq", "dayvigo"],
+    expand: ["insomnie", "insomnia", "dora", "daridorexant", "lemborexant", "zopiclone", "tcc-i", "cbt-i", "quviviq", "dayvigo", "trouble du sommeil"],
+  },
+  {
+    triggers: ["sca", "acs", "infarctus", "post-mi", "post mi", "dapt", "colchicine", "ticagrelor", "clopidogrel", "prasugrel"],
+    expand: ["sca", "acs", "syndrome coronarien aigu", "infarctus", "post-mi", "dapt", "bitherapie antiplaquettaire", "colchicine", "ticagrelor", "clopidogrel", "prasugrel"],
+  },
+  {
+    triggers: ["tev", "vte", "thromboembolie", "tvp", "dvt", "embolie pulmonaire", "pulmonary embolism", "apixaban", "rivaroxaban"],
+    expand: ["tev", "vte", "thromboembolie veineuse", "tvp", "dvt", "embolie pulmonaire", "pulmonary embolism", "apixaban", "rivaroxaban"],
+  },
+  {
+    triggers: ["bipolaire", "bipolar", "trouble bipolaire", "lithium", "lamotrigine", "valproate", "sjs", "ten"],
+    expand: ["bipolaire", "bipolar", "trouble bipolaire", "manie", "lithium", "lamotrigine", "valproate", "sjs", "ten", "stevens-johnson"],
+  },
+  {
+    triggers: ["rattrapage vaccinal", "chaine de froid", "cold chain", "excursion thermique"],
+    expand: ["rattrapage vaccinal", "calendrier vaccinal", "piq", "chaine de froid", "cold chain", "excursion thermique", "stabilite vaccinale"],
+  },
+  {
+    triggers: ["biosimilaire", "biosimilar", "adalimumab", "ustekinumab", "denosumab"],
+    expand: ["biosimilaire", "biosimilar", "substitution biosimilaire", "adalimumab", "ustekinumab", "denosumab"],
+  },
+  {
+    triggers: ["millepertuis", "st john's wort", "st johns wort", "dextromethorphane", "dextromethorphan"],
+    expand: ["millepertuis", "st johns wort", "hypericum", "psn", "nhp", "dextromethorphane", "dextromethorphan", "toux"],
+  },
+  {
+    triggers: ["poux", "pediculose", "gale", "scabies", "verrue", "verrues", "wart", "warts"],
+    expand: ["poux", "pediculose", "head lice", "permethrine", "dimethicone", "gale", "scabies", "verrue", "verrues", "wart", "warts", "acide salicylique"],
+  },
+  {
+    triggers: ["code exception ramq", "medicament d'exception", "medicament exception", "ramq exception code"],
+    expand: ["code exception ramq", "medicament exception", "exception", "ramq", "liste des medicaments"],
+  },
 ];
 
 const STOPWORDS = new Set([
@@ -442,6 +481,19 @@ function assertNoPhi(value, name) {
     throw new Error(`Patient-identifying information is not accepted in ${name}`);
   }
   return value.trim();
+}
+
+const PUBLIC_QUERY_RAMQ_RE = /(?<![\p{L}\p{N}])(?!(?:PMID|ISSN|ISBN)(?![\p{L}\p{N}]))(?:[A-Z]{4}(?:\d{8}|[\s-]\d{4}[\s-]\d{4})|[a-z]{4}\d{8})(?![\p{L}\p{N}])/u;
+const PUBLIC_QUERY_EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+const PUBLIC_QUERY_PHONE_RE = /\b(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]\d{4}\b/;
+
+function assertPublicQuery(value, name) {
+  const clean = assertNoPhi(value, name);
+  if (!clean) return "";
+  if (PUBLIC_QUERY_RAMQ_RE.test(clean) || PUBLIC_QUERY_EMAIL_RE.test(clean) || PUBLIC_QUERY_PHONE_RE.test(clean)) {
+    throw new Error(`Patient-identifying information is not accepted in ${name}`);
+  }
+  return clean;
 }
 
 export function normalizeClinicalText(value) {
@@ -2530,6 +2582,190 @@ SELECT ?item ?pseudo ?label ?rule ?code ?type ?amount ?coverage ?act WHERE {
   return result;
 }
 
+async function fetchRamqCodesIndex({ graphId, language = "fr", request = dkgRequest } = {}) {
+  const targetGraph = graphId || pharmasoinsGraphId();
+  const cacheKey = `ramq-codes:${targetGraph}:${language}`;
+  if (request === dkgRequest) {
+    const hit = ramqCodesIndexCache.get(cacheKey);
+    if (hit && hit.expiresAt > Date.now()) return hit.data.map((entry) => ({ ...entry }));
+  }
+
+  const rows = await runSwmQuery(
+    `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+SELECT ?entry ?code ?category ?status ?effectiveDate ?labelFr ?labelEn ?summaryFr ?summaryEn ?inn ?therapeuticClass ?ramqAppendix ?indFr ?indEn ?duration ?renFr ?renEn ?sourceDocumentDate
+WHERE {
+  ?entry a ps:RamqCodeEntry ;
+    ps:ramqCode ?code .
+  OPTIONAL { ?entry ps:ramqCategory ?category }
+  OPTIONAL { ?entry ps:verificationStatus ?status }
+  OPTIONAL { ?entry ps:effectiveDate ?effectiveDate }
+  OPTIONAL { ?entry ps:labelFr ?labelFr }
+  OPTIONAL { ?entry ps:labelEn ?labelEn }
+  OPTIONAL { ?entry ps:summaryFr ?summaryFr }
+  OPTIONAL { ?entry ps:summaryEn ?summaryEn }
+  OPTIONAL { ?entry ps:inn ?inn }
+  OPTIONAL { ?entry ps:therapeuticClass ?therapeuticClass }
+  OPTIONAL { ?entry ps:ramqAppendix ?ramqAppendix }
+  OPTIONAL { ?entry ps:recognizedIndicationFr ?indFr }
+  OPTIONAL { ?entry ps:recognizedIndicationEn ?indEn }
+  OPTIONAL { ?entry ps:initialDurationMonths ?duration }
+  OPTIONAL { ?entry ps:renewalCriteriaFr ?renFr }
+  OPTIONAL { ?entry ps:renewalCriteriaEn ?renEn }
+  OPTIONAL { ?entry ps:sourceDocumentDate ?sourceDocumentDate }
+} ORDER BY ?code LIMIT 1000`,
+    { graphId: targetGraph, request },
+  );
+
+  const byUri = new Map();
+  for (const row of rows) {
+    const uri = decodeBinding(row.entry);
+    const code = sanitizeSwmText(decodeBinding(row.code), 24);
+    if (!uri || !code) continue;
+    const labelFr = sanitizeSwmText(decodeBinding(row.labelFr), 240) || "";
+    const labelEn = sanitizeSwmText(decodeBinding(row.labelEn), 240) || "";
+    const summaryFr = sanitizeSwmText(decodeBinding(row.summaryFr), 700) || "";
+    const summaryEn = sanitizeSwmText(decodeBinding(row.summaryEn), 700) || "";
+    const indFr = sanitizeSwmText(decodeBinding(row.indFr), 2000) || "";
+    const indEn = sanitizeSwmText(decodeBinding(row.indEn), 2000) || "";
+    const renFr = sanitizeSwmText(decodeBinding(row.renFr), 2000) || "";
+    const renEn = sanitizeSwmText(decodeBinding(row.renEn), 2000) || "";
+    const durRaw = decodeBinding(row.duration);
+    const durNum = durRaw !== undefined && durRaw !== null && durRaw !== "" ? Number(durRaw) : null;
+    if (!byUri.has(uri)) {
+      byUri.set(uri, {
+        uri,
+        code,
+        category: sanitizeSwmText(decodeBinding(row.category), 80) || "",
+        verificationStatus: sanitizeSwmText(decodeBinding(row.status), 60) || "needs-official-verification",
+        effectiveDate: sanitizeSwmText(decodeBinding(row.effectiveDate), 20) || "",
+        label: language === "en" ? (labelEn || labelFr) : (labelFr || labelEn),
+        summary: language === "en" ? (summaryEn || summaryFr) : (summaryFr || summaryEn),
+        ...(row.inn ? { inn: sanitizeSwmText(decodeBinding(row.inn), 200) || "" } : {}),
+        ...(row.therapeuticClass ? { therapeuticClass: sanitizeSwmText(decodeBinding(row.therapeuticClass), 200) || "" } : {}),
+        ...(row.ramqAppendix ? { ramqAppendix: sanitizeSwmText(decodeBinding(row.ramqAppendix), 120) || "" } : {}),
+        ...((indFr || indEn) ? { recognizedIndication: language === "en" ? (indEn || indFr) : (indFr || indEn) } : {}),
+        ...(Number.isInteger(durNum) && durNum > 0 ? { initialDurationMonths: durNum } : {}),
+        ...((renFr || renEn) ? { renewalCriteria: language === "en" ? (renEn || renFr) : (renFr || renEn) } : {}),
+        ...(row.sourceDocumentDate ? { sourceDocumentDate: sanitizeSwmText(decodeBinding(row.sourceDocumentDate), 20) || "" } : {}),
+        dinList: [],
+        conditions: [],
+        exclusions: [],
+        relatedProtocolIds: [],
+        citationUrls: [],
+      });
+    }
+  }
+
+  if (byUri.size > 0) {
+    const multiRows = await runSwmQuery(
+      `PREFIX ps: <${PHARMASOINS_ONTOLOGY}>
+SELECT ?entry ?pred ?val WHERE {
+  ?entry a ps:RamqCodeEntry ;
+    ?pred ?val .
+  VALUES ?pred { ps:din ps:condition ps:exclusion ps:relatedProtocolId ps:citationUrl }
+} LIMIT 5000`,
+      { graphId: targetGraph, request },
+    ).catch(() => []);
+    for (const row of multiRows) {
+      const rec = byUri.get(decodeBinding(row.entry));
+      const pred = decodeBinding(row.pred);
+      const val = sanitizeSwmText(decodeBinding(row.val), 500);
+      if (!rec || !pred || !val) continue;
+      if (pred === `${PHARMASOINS_ONTOLOGY}din` && !rec.dinList.includes(val)) rec.dinList.push(val);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}condition` && !rec.conditions.includes(val)) rec.conditions.push(val);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}exclusion` && !rec.exclusions.includes(val)) rec.exclusions.push(val);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}relatedProtocolId` && !rec.relatedProtocolIds.includes(val)) rec.relatedProtocolIds.push(val);
+      else if (pred === `${PHARMASOINS_ONTOLOGY}citationUrl` && isSafePublicHttpsUrl(val) && !rec.citationUrls.includes(val)) {
+        rec.citationUrls.push(val);
+      }
+    }
+  }
+
+  const result = [...byUri.values()]
+    .map(({ uri: _uri, ...rest }) => ({
+      ...rest,
+      dinList: [...rest.dinList].sort(),
+      relatedProtocolIds: [...rest.relatedProtocolIds].sort(),
+      citationUrls: [...rest.citationUrls].sort(),
+    }))
+    .sort((a, b) => a.code.localeCompare(b.code, "en"));
+
+  if (request === dkgRequest && result.length > 0) {
+    ramqCodesIndexCache.set(cacheKey, { expiresAt: Date.now() + INDEX_CACHE_TTL_MS, data: result });
+  }
+  return result;
+}
+
+export async function lookupRamqCodes({
+  code = "",
+  query = "",
+  inn = "",
+  category = "",
+  limit = 25,
+  language = "fr",
+  graphId,
+  request = dkgRequest,
+} = {}) {
+  const cleanCode = assertPublicQuery(String(code || "").trim(), "code").toUpperCase();
+  const cleanQuery = assertPublicQuery(String(query || "").trim(), "query");
+  const cleanInn = assertPublicQuery(String(inn || "").trim(), "inn");
+  const cleanCategory = assertPublicQuery(String(category || "").trim(), "category");
+  if (cleanCode && !/^[A-Z0-9_-]{1,16}$/u.test(cleanCode)) {
+    throw new Error("Invalid RAMQ code format");
+  }
+  const safeLimit = Math.max(1, Math.min(Number(limit) || 25, 100));
+  const targetGraph = graphId || pharmasoinsGraphId();
+
+  const index = await fetchRamqCodesIndex({ graphId: targetGraph, language, request });
+  const terms = expandClinicalTerms([cleanQuery, cleanInn].filter(Boolean));
+  const innNorm = normalizeClinicalText(cleanInn);
+
+  let matches = index.filter((entry) => {
+    if (cleanCode && entry.code.toUpperCase() !== cleanCode) return false;
+    if (cleanCategory && entry.category !== cleanCategory) return false;
+    if (innNorm) {
+      const innHay = normalizeClinicalText([entry.inn, entry.label, entry.therapeuticClass].filter(Boolean).join(" "));
+      if (!innHay.includes(innNorm)) return false;
+    }
+    return true;
+  }).map((entry) => {
+    if (!cleanQuery) return { entry, score: 1 };
+    const haystack = [
+      entry.code,
+      entry.category,
+      entry.label,
+      entry.summary,
+      entry.inn,
+      entry.therapeuticClass,
+      entry.ramqAppendix,
+      entry.recognizedIndication,
+      entry.renewalCriteria,
+      ...(entry.dinList || []),
+      ...(entry.conditions || []),
+      ...(entry.exclusions || []),
+      ...(entry.relatedProtocolIds || []),
+    ].filter(Boolean).join(" ");
+    const exactCodeBoost = normalizeClinicalText(cleanQuery) === normalizeClinicalText(entry.code) ? 20 : 0;
+    const { score } = scoreTextMatch(haystack, terms);
+    return { entry, score: score + exactCodeBoost };
+  });
+
+  if (cleanQuery) {
+    matches = matches.filter((m) => m.score > 0);
+  }
+  matches.sort((a, b) => b.score - a.score || a.entry.code.localeCompare(b.entry.code, "en"));
+  const codes = matches.map((m) => m.entry);
+
+  return {
+    contextGraphId: targetGraph,
+    view: "shared-working-memory",
+    total: codes.length,
+    codes: codes.slice(0, safeLimit),
+    unverifiedDisclaimer: PHARMASOINS_CURATION_WARNING,
+    warning: PHARMASOINS_CURATION_WARNING,
+  };
+}
+
 export async function lookupBillingCode({
   pseudoDin = "",
   query = "",
@@ -2562,11 +2798,28 @@ export async function lookupBillingCode({
       .map((entry) => entry.item);
   }
 
+  let ramqExceptionCodes = [];
+  if (!cleanPseudo && cleanQuery) {
+    try {
+      const ramqRes = await lookupRamqCodes({
+        query: cleanQuery,
+        limit: safeLimit,
+        language,
+        graphId: targetGraph,
+        request,
+      });
+      ramqExceptionCodes = ramqRes.codes || [];
+    } catch {
+      ramqExceptionCodes = [];
+    }
+  }
+
   return {
     contextGraphId: targetGraph,
     view: "shared-working-memory",
     total: matches.length,
     items: matches.slice(0, safeLimit),
+    ramqExceptionCodes,
     warning: PHARMASOINS_CURATION_WARNING,
   };
 }

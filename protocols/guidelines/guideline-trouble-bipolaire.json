@@ -15,7 +15,8 @@
     "nephrologie"
   ],
   "relatedProtocolIds": [
-    "chronic-depression-majeure"
+    "chronic-depression-majeure",
+    "chronic-trouble-bipolaire"
   ],
   "framework": "chronic-guideline",
   "verificationStatus": "community-proposed",

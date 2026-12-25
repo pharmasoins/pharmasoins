@@ -14,13 +14,13 @@
     "fr": "Outil de documentation destiné aux pharmaciens; il ne constitue pas une validation clinique automatisée. Vérifier les avis en vigueur, les contre-indications et l'itinéraire exact avec le voyageur. En cas d'urgence, composer le 911; pour un avis de santé non urgent, composer le 811 (Info-Santé).",
     "en": "Documentation aid for pharmacists; it is not automated clinical validation. Verify current notices, contraindications, and the exact itinerary with the traveler. For emergencies call 911; for non-urgent health advice call 811 (Info-Santé)."
   },
-  "effectiveDate": "2026-12-22",
+  "effectiveDate": "2026-12-25",
   "verificationStatus": "community-proposed",
   "provenance": {
     "curationMode": "automatically curated; not human verified",
     "humanVerification": "unverified",
     "cleanRoomBasis": "Paraphrase originale rédigée à partir des avis publics de santé aux voyageurs d'Affaires mondiales Canada et des CDC. Les faits ont été reformulés; seules de courtes citations de provenance sont conservées et vérifiées dans le corpus de travail.",
-    "lastReviewedAt": "2026-12-22",
+    "lastReviewedAt": "2026-12-25",
     "sourceAuthority": "Global Affairs Canada / PHAC Travel Health Notices; US CDC Travelers' Health",
     "sourceUrls": [
       "https://data.international.gc.ca/travel-voyage/index-alpha-fra.json",
@@ -93,7 +93,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Mexico take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -167,7 +167,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Cuba.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -246,7 +246,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of the Dominican Republic take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -326,7 +326,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Costa Rica take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -399,7 +399,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Jamaica.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -471,7 +471,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to The Bahamas.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -543,7 +543,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Barbados.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -615,7 +615,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Saint Lucia.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -697,7 +697,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Panama take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -777,7 +777,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Guatemala take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -848,7 +848,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Belize.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -928,7 +928,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Nicaragua take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1008,7 +1008,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Honduras take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1083,7 +1083,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to El Salvador.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1151,7 +1151,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Des épidémies de dengue ont été signalées en Floride, la plupart des cas ayant été recensés dans le comté de Hillsborough, qui comprend la ville de Tampa.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1220,7 +1220,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Dogs infected with rabies are not commonly found in France.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1287,7 +1287,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Dogs infected with rabies are not commonly found in Italy.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1353,7 +1353,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Dogs infected with rabies are not commonly found in Spain.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1417,7 +1417,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Dogs infected with rabies are not commonly found in Portugal.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1483,7 +1483,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Dogs infected with rabies are not commonly found in the United Kingdom.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1547,7 +1547,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Dogs infected with rabies are not commonly found in Greece.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1622,7 +1622,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Dogs infected with rabies are not commonly found in Switzerland.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1688,7 +1688,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Dogs infected with rabies are not commonly found in Germany.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1755,7 +1755,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Türkiye (Turkey).",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1822,7 +1822,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Morocco.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1889,7 +1889,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Tunisia.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -1965,7 +1965,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Egypt.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2047,7 +2047,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to Senegal take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2131,7 +2131,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to Côte d'Ivoire take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2213,7 +2213,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to Cameroon take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2295,7 +2295,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Kenya take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2382,7 +2382,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Tanzania take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2459,7 +2459,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of South Africa take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2542,7 +2542,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to Ghana take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2620,7 +2620,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Madagascar take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2710,7 +2710,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Peru take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2800,7 +2800,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Colombia take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2882,7 +2882,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Brazil take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -2967,7 +2967,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Argentina.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3044,7 +3044,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Chile.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3134,7 +3134,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Ecuador take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3224,7 +3224,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Bolivia take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3305,7 +3305,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Thailand take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3383,7 +3383,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Vietnam take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3464,7 +3464,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Indonesia take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3553,7 +3553,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of India take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3629,7 +3629,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to Sri Lanka.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3710,7 +3710,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of the Philippines take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3777,7 +3777,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Dogs infected with rabies are not commonly found in Japan.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3851,7 +3851,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of South Korea take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -3934,7 +3934,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to China.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -4015,7 +4015,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Cambodia take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -4093,7 +4093,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Laos take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -4181,7 +4181,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Nepal take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -4251,7 +4251,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Recommended for unvaccinated travelers one year old or older going to the United Arab Emirates.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -4333,7 +4333,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "CDC recommends that travelers going to certain areas of Saudi Arabia take prescription medicine to prevent malaria.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {
@@ -4404,7 +4404,7 @@
         "demande-consultation"
       ],
       "sourceQuote": "Dogs infected with rabies are not commonly found in Australia.",
-      "retrievedAt": "2026-12-22",
+      "retrievedAt": "2026-12-25",
       "ttlDays": 180,
       "citations": [
         {

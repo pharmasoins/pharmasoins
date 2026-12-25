@@ -16,7 +16,8 @@
     "perinatalite"
   ],
   "relatedProtocolIds": [
-    "chronic-anticoagulotherapie"
+    "chronic-anticoagulotherapie",
+    "chronic-thromboembolie-veineuse"
   ],
   "framework": "chronic-guideline",
   "verificationStatus": "community-proposed",

@@ -1,0 +1,722 @@
+{
+  "schemaVersion": "pharmasoins-clinical-evidence-v1",
+  "id": "cold-chain-excursions-and-biosimilars-qc",
+  "jurisdiction": "QC",
+  "title": {
+    "fr": "Preuves cliniques — Chaîne de froid, excursions thermiques et biosimilaires commercialisés au Québec",
+    "en": "Clinical Evidence — Cold-Chain Excursions and Marketed Canadian Biosimilars (Québec)"
+  },
+  "description": {
+    "fr": "Synthèse bilingue clean-room couvrant le protocole québécois de bris de chaîne de froid vaccinale (PIQ/DSP), les excursions thermiques des insulines, GLP-1 et anticorps monoclonaux, le cadre réglementaire canadien des biosimilaires, le contexte RAMQ et les marques canadiennes commercialisées vérifiées en direct auprès de la BDPP de Santé Canada (adalimumab, étanercept, infliximab, insulines glargine/aspart/lispro, ustékinumab, dénosumab).",
+    "en": "Clean-room bilingual synthesis covering Québec vaccine cold-chain excursions (PIQ/DSP), thermal excursions for insulins, GLP-1s, and monoclonal antibodies, Health Canada biosimilar standards, Québec RAMQ transition context, and live Health Canada DPD-verified marketed Canadian biosimilars (adalimumab, etanercept, infliximab, insulin glargine/aspart/lispro, ustekinumab, denosumab)."
+  },
+  "disclaimer": {
+    "fr": "Outil documentaire réservé aux pharmacien(ne)s du Québec; contenu généré automatiquement, non vérifié par un clinicien, qui ne remplace jamais les monographies canadiennes, les avis RAMQ/INESSS ni le jugement clinique. Pharmasoins n'effectue aucune adjudication RAMQ. En cas d'hypoglycémie sévère, d'anaphylaxie, d'hypocalcémie aiguë ou de détresse : composer immédiatement le 911; pour un triage infirmier non urgent : Info-Santé 811.",
+    "en": "Documentation aid for Québec pharmacists; automatically curated, not human verified, and never replaces Canadian product monographs, active RAMQ/INESSS notices, or clinical judgment. Pharmasoins never adjudicates RAMQ coverage. Call 911 for severe hypoglycemia, anaphylaxis, symptomatic acute hypocalcemia, or medical emergencies; call 811 (Info-Santé) for non-urgent nurse triage."
+  },
+  "effectiveDate": "2026-12-25",
+  "verificationStatus": "community-proposed",
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "humanVerification": "unverified",
+    "cleanRoomBasis": "Original bilingual FR/EN synthesis built clean-room on 2026-12-25 from MSSS PIQ cold-chain guidance, 2026 National Vaccine Storage Guidelines, Health Canada Biosimilars Fact Sheets (EN/FR), live Health Canada DPD API queries (drug/activeingredient, drugproduct, status, form) for all 8 biologic/insulin INNs, and PubMed peer-reviewed literature. Only short verbatim sourceQuote strings are stored, with zero 12-word prose overlap.",
+    "lastReviewedAt": "2026-12-25",
+    "sourceAuthority": "Health Canada (DPD API & Biologics Directorate) / MSSS PIQ / PHAC / Peer-Reviewed PubMed Literature",
+    "sourceUrls": [
+      "https://msss.gouv.qc.ca/professionnels/vaccination/piq-gestion-des-vaccins/bris-de-la-chaine-de-froid/",
+      "https://www.canada.ca/en/public-health/services/publications/vaccines-immunization/national-vaccine-storage-handling-guidelines-immunization-providers.html",
+      "https://www.canada.ca/en/health-canada/services/drugs-health-products/biologics-radiopharmaceuticals-genetic-therapies/applications-submissions/guidance-documents/fact-sheet-biosimilars.html",
+      "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/produits-biologiques-radiopharmaceutiques-therapies-genetiques/information-demandes-presentations/lignes-directrices/fiche-renseignements-biosimilaires.html",
+      "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=adalimumab",
+      "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=etanercept",
+      "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=infliximab",
+      "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=insulin%20glargine",
+      "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=insulin%20aspart",
+      "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=insulin%20lispro",
+      "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=ustekinumab",
+      "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=denosumab",
+      "https://pubmed.ncbi.nlm.nih.gov/32482461/",
+      "https://pubmed.ncbi.nlm.nih.gov/37930742/",
+      "https://pubmed.ncbi.nlm.nih.gov/37774951/",
+      "https://pubmed.ncbi.nlm.nih.gov/36752358/",
+      "https://pubmed.ncbi.nlm.nih.gov/41963765/",
+      "https://pubmed.ncbi.nlm.nih.gov/33103722/"
+    ]
+  },
+  "items": [
+    {
+      "id": "qc-vaccine-cold-chain-excursion-dsp-protocol",
+      "sourceId": "msss-piq-cold-chain",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Bris de chaîne de froid vaccinale au Québec : quarantaine, DSP et vaccins sensibles au gel",
+        "en": "Québec Vaccine Cold-Chain Excursion Protocol: Quarantine, DSP Reporting, and Freeze Sensitivity"
+      },
+      "summary": {
+        "fr": "Les vaccins réfrigérés doivent être conservés continuellement entre 2 °C et 8 °C avec enregistreur numérique min/max calibré. Dès qu'un écart est détecté (< 2 °C, > 8 °C ou recongélation interdite), placer les doses en quarantaine avec la mention « NE PAS UTILISER / DO NOT USE », analyser les relevés min/max et la durée exacte, et transmettre le formulaire officiel à la Direction de santé publique (DSP) régionale avant toute utilisation ou destruction. Ne jamais se fier à la seule apparence visuelle et proscrire l'usage des vaccins à adjuvant aluminique exposés au gel (DCaT, hépatites A/B, VPH, PCV).",
+        "en": "Refrigerated vaccines require continuous 2 °C–8 °C storage tracked by calibrated digital min/max data loggers. Upon any excursion (< 2 °C, > 8 °C, or improper refreezing), quarantine stock labeled 'NE PAS UTILISER / DO NOT USE', audit exact duration and extreme temperatures, and submit the official assessment request to the regional Direction de santé publique (DSP) prior to administering or discarding doses. Never rely on visual inspection alone, and never administer freeze-exposed aluminum-adjuvanted vaccines (DTaP, HepA/B, HPV, PCV)."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Quarantaine immédiate entre 2 et 8 °C (ou congélateur adéquat) avec étiquette bien visible « NE PAS UTILISER / DO NOT USE ».",
+          "en": "Move affected doses into labeled 'DO NOT USE / NE PAS UTILISER' quarantine immediately while maintaining target temperature."
+        },
+        {
+          "fr": "Les vaccins aluminiques (DCaT, HepA/B, VPH, pneumocoque) perdent leur immunogénicité dès le gel même sans aspect anormal évident.",
+          "en": "Aluminum-adjuvanted vaccines lose potency upon freezing even when vials look macroscopically unchanged."
+        },
+        {
+          "fr": "Documenter l'avis écrit de la DSP et du fabricant avant toute réintégration en stock ou destruction.",
+          "en": "Retain written DSP/manufacturer stability disposition records before returning doses to inventory or destroying them."
+        }
+      ],
+      "conditions": [
+        "cold-chain",
+        "chaine-de-froid",
+        "vaccine-storage"
+      ],
+      "medications": [
+        "vaccines",
+        "aluminum-adjuvanted-vaccines"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-11-26",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original government/publisher terms apply",
+      "sourceQuote": "Mettre les vaccins en quarantaine à une température entre 2 et 8 °C ou dans un congélateur à la température recommandée par le fabricant.",
+      "citations": [
+        {
+          "id": "msss-piq-bris-froid",
+          "authority": "MSSS — Protocole d'immunisation du Québec (PIQ)",
+          "title": "Bris de la chaîne de froid — Gestion des vaccins",
+          "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-gestion-des-vaccins/bris-de-la-chaine-de-froid/",
+          "publishedDate": "2026-11-26"
+        },
+        {
+          "id": "hc-storage-2026",
+          "authority": "Public Health Agency of Canada",
+          "title": "National Vaccine Storage and Handling Guidelines: For Immunization Providers 2026",
+          "url": "https://www.canada.ca/en/public-health/services/publications/vaccines-immunization/national-vaccine-storage-handling-guidelines-immunization-providers.html",
+          "publishedDate": "2026-01-01"
+        },
+        {
+          "id": "pm-alu-32482461",
+          "authority": "Vaccine / PubMed",
+          "title": "Quality assurance at the point-of-care: Noninvasively detecting vaccine freezing variability using water proton NMR",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32482461/",
+          "publishedDate": "2020-06-26",
+          "pmid": "32482461",
+          "doi": "10.1016/j.vaccine.2020.05.049"
+        }
+      ]
+    },
+    {
+      "id": "insulin-glp1-temperature-excursion-thresholds",
+      "sourceId": "insulin-glp1-stability",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Excursions thermiques : insulines et agonistes GLP-1/GIP (gel, température ambiante et > 30 °C)",
+        "en": "Insulin and GLP-1/GIP Pen Temperature Excursions: Freezing vs Room-Temp BUD"
+      },
+      "summary": {
+        "fr": "Toute exposition au gel (<= 0 °C) rend définitivement inutilisables toutes les insulines et tous les agonistes des récepteurs GLP-1/GIP (même après décongélation et aspect limpide). Les réserves non entamées se conservent entre 2 °C et 8 °C; une fois en usage, la durée limite à température ambiante (<= 25 °C ou <= 30 °C, typiquement 28 à 56 jours) est strictement spécifique à chaque monographie canadienne. Toute excursion au-dessus de 30 °C exige la vérification auprès du service d'information médicale du fabricant, le remplacement en cas de doute et une autosurveillance glycémique accrue.",
+        "en": "Freezing (<= 0 °C) permanently invalidates all insulins and GLP-1/GIP receptor agonists, even if thawed vials or pens appear clear. Unopened stock belongs at 2 °C–8 °C; once in use, room-temperature beyond-use dates (<= 25 °C or <= 30 °C, commonly 28–56 days) are strictly product-specific per Canadian monographs. Any excursion above 30 °C warrants manufacturer medical-information verification, replacement when uncertain, and closer blood-glucose monitoring."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Jeter sans délai toute insuline ou stylo GLP-1 suspecté d'avoir gelé (<= 0 °C) : risque d'hyperglycémie ou d'acidocétose.",
+          "en": "Discard any insulin or GLP-1 pen exposed to <= 0 °C; denatured peptides risk severe hyperglycemia or DKA."
+        },
+        {
+          "fr": "Inscrire la date d'ouverture sur le stylo/flacon et vérifier la limite exacte (<= 25 °C vs <= 30 °C) propre à la marque.",
+          "en": "Label open pens with date of first use and confirm exact product-specific <= 25 °C vs <= 30 °C BUD."
+        },
+        {
+          "fr": "En cas d'oubli dans une voiture chaude (> 30 °C), remplacer le produit plutôt que de risquer une perte d'efficacité glycémique.",
+          "en": "Replace pens left in hot vehicles (> 30 °C) whenever stability cannot be confirmed by the manufacturer."
+        }
+      ],
+      "conditions": [
+        "diabetes",
+        "cold-chain",
+        "temperature-excursion"
+      ],
+      "medications": [
+        "insulin",
+        "semaglutide",
+        "liraglutide",
+        "tirzepatide"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-11-06",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "Health authorities stress the temperature sensitivity of human insulin, advising protection from heat and freezing",
+      "citations": [
+        {
+          "id": "pm-insulin-37930742",
+          "authority": "Cochrane Database of Systematic Reviews / PubMed",
+          "title": "Thermal stability and storage of human insulin",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37930742/",
+          "publishedDate": "2023-11-06",
+          "pmid": "37930742",
+          "doi": "10.1002/14651858.CD015385.pub2"
+        }
+      ]
+    },
+    {
+      "id": "biologic-mab-temperature-excursion-stability",
+      "sourceId": "mab-excursion-stability",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Biologiques réfrigérés (TNF, IL-12/23, IL-17, RANKL) : évaluation des excursions de température",
+        "en": "Refrigerated Biologic mAbs (TNF, IL-12/23, IL-17, RANKL): Excursion Stability Verification"
+      },
+      "summary": {
+        "fr": "Les anticorps monoclonaux réfrigérés (anti-TNF, anti-IL-12/23, anti-IL-17, anti-RANKL) exigent une quarantaine immédiate lors d'un bris de chaîne de froid. Documenter la température minimale/maximale, la durée cumulative hors 2–8 °C et le numéro de lot, puis interroger la monographie canadienne et le bureau de stabilité du fabricant. Ne jamais extrapoler la tolérance hors frigo d'un biologique de référence à son biosimilaire : les excipients et études de stabilité diffèrent d'une marque à l'autre.",
+        "en": "When refrigerated monoclonal antibodies (TNF, IL-12/23, IL-17, or RANKL inhibitors) experience a cold-chain break, quarantine immediately and record min/max temperature, cumulative duration outside 2–8 °C, and lot number. Confirm product-specific cumulative room-temperature allowance through the Canadian monograph or manufacturer stability desk. Never assume excursion allowances match between a reference biologic and its biosimilars, as buffer formulations and stability profiles vary."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Consigner le numéro de lot, l'amplitude thermique et le cumul d'heures/jours déjà passés hors réfrigérateur (transport inclus).",
+          "en": "Log lot number, min/max temps, and cumulative excursion time including prior transit/patient handling."
+        },
+        {
+          "fr": "Vérifier la stabilité propre à la marque exacte (excipients et contenants différents entre biosimilaires de même DCI).",
+          "en": "Always query the exact brand's Canadian monograph/stability desk—never generalize across the same INN."
+        },
+        {
+          "fr": "Avant de détruire un stock coûteux ou d'injecter un lot douteux, obtenir une réponse écrite documentée au dossier pharmacie.",
+          "en": "Obtain written manufacturer stability clearance before dispensing or destroying high-cost biologic inventory."
+        }
+      ],
+      "conditions": [
+        "biologics",
+        "cold-chain",
+        "temperature-excursion"
+      ],
+      "medications": [
+        "adalimumab",
+        "etanercept",
+        "infliximab",
+        "ustekinumab",
+        "denosumab"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2023-12-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 365,
+      "licence": "Clean-room clinical synthesis; original publisher terms apply",
+      "sourceQuote": "Temperature cycling stability studies can be appropriately designed and utilized to ensure that drug product quality, efficacy, and safety are not compromised",
+      "citations": [
+        {
+          "id": "pm-mab-37774951",
+          "authority": "Journal of Pharmaceutical Sciences / PubMed",
+          "title": "Industry Perspective on Temperature Cycling Studies to Meet Regulatory Temperature Excursion Support Requirements",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37774951/",
+          "publishedDate": "2023-12-01",
+          "pmid": "37774951",
+          "doi": "10.1016/j.xphs.2023.09.014"
+        }
+      ]
+    },
+    {
+      "id": "health-canada-biosimilars-and-quebec-ramq-policy",
+      "sourceId": "hc-ramq-biosimilars",
+      "sourceType": "regulatory-clarification",
+      "clinicalScope": "regulatory-scope",
+      "title": {
+        "fr": "Cadre Santé Canada des biosimilaires et politique québécoise de transition RAMQ",
+        "en": "Health Canada Biosimilar Regulatory Standard and Québec RAMQ Transition Context"
+      },
+      "summary": {
+        "fr": "Selon Santé Canada, un biosimilaire est un médicament biologique fortement similaire au biologique de référence déjà autorisé, démontrant une comparabilité analytique, pharmacocinétique/pharmacodynamique et clinique sans différence cliniquement significative en matière d'innocuité et d'efficacité. Au Québec, la politique de transition obligatoire vers les biosimilaires inscrits à la RAMQ prévoit des exceptions cliniques reconnues (grossesse, pédiatrie, intolérance/contre-indication ou échecs antérieurs documentés) — toujours vérifier l'avis RAMQ/INESSS en vigueur; Pharmasoins n'effectue aucune adjudication.",
+        "en": "Health Canada approves biosimilars as new biologic drugs that are highly similar to an authorized reference biologic, supported by analytical, PK/PD, and clinical comparability studies proving no clinically meaningful differences in safety or efficacy. Under Québec's mandatory biosimilar transition policy, recognized exceptions generally cover pregnancy, pediatrics, and documented intolerance or prior biologic failures—always confirm active RAMQ/INESSS notices, as Pharmasoins never adjudicates coverage."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Expliquer clairement au patient que « fortement similaire » signifie même profil d'efficacité et d'innocuité attendu, sans effet nocebo inutile.",
+          "en": "Use reassuring, accurate framing ('highly similar, no clinically meaningful differences') to minimize nocebo concerns."
+        },
+        {
+          "fr": "Vérifier les critères exacts d'exception (grossesse, pédiatrie, intolérance/échecs documentés) dans la Liste des médicaments RAMQ courante.",
+          "en": "Check current RAMQ Liste des médicaments rules for pregnancy, pediatric, and clinical-exception exemptions."
+        },
+        {
+          "fr": "Former le patient à tout nouveau stylo/seringue lors du changement (facturation FE si critères de démonstration remplis).",
+          "en": "Demonstrate any new pen or syringe device during transitions to prevent dosing errors or missed injections."
+        }
+      ],
+      "conditions": [
+        "biosimilars",
+        "quebec-ramq-policy",
+        "regulatory-scope"
+      ],
+      "medications": [
+        "biosimilars"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "substitution-therapeutique",
+        "administration-demonstration-usage",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2024-01-01",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 180,
+      "licence": "Clean-room clinical synthesis; original government/publisher terms apply",
+      "sourceQuote": "A biosimilar is a biologic drug that is highly similar to a biologic drug that was already authorized for sale.",
+      "citations": [
+        {
+          "id": "hc-biosimilars-en",
+          "authority": "Health Canada",
+          "title": "Biosimilar biologic drugs in Canada: Fact sheet",
+          "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/biologics-radiopharmaceuticals-genetic-therapies/applications-submissions/guidance-documents/fact-sheet-biosimilars.html",
+          "publishedDate": "2024-01-01"
+        },
+        {
+          "id": "hc-biosimilars-fr",
+          "authority": "Santé Canada",
+          "title": "Médicaments biologiques biosimilaires au Canada : Fiche d'information",
+          "url": "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/produits-biologiques-radiopharmaceutiques-therapies-genetiques/information-demandes-presentations/lignes-directrices/fiche-renseignements-biosimilaires.html",
+          "publishedDate": "2024-01-01"
+        },
+        {
+          "id": "pm-bs-ca-36752358",
+          "authority": "Arthritis Care & Research / PubMed",
+          "title": "Uptake and Spending on Biosimilar Infliximab and Etanercept After New Start and Switching Policies in Canada",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36752358/",
+          "publishedDate": "2023-09-01",
+          "pmid": "36752358",
+          "doi": "10.1002/acr.25099"
+        }
+      ]
+    },
+    {
+      "id": "biosimilar-adalimumab-dpd-brands-counseling",
+      "sourceId": "hc-dpd-adalimumab",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Adalimumab (Humira) : biosimilaires commercialisés vérifiés BDPP et counseling concentration/citrate",
+        "en": "Adalimumab (Humira): Live DPD-Verified Marketed Biosimilars and Pen Counseling"
+      },
+      "summary": {
+        "fr": "Vérification en direct BDPP Santé Canada (2026-12-25) pour l'adalimumab : produit de référence HUMIRA (AbbVie) et biosimilaires commercialisés ABRILADA (Pfizer), AMGEVITA (Amgen), HADLIMA / HADLIMA PUSHTOUCH (Samsung Bioepis), HULIO (Biocon), HYRIMOZ (Sandoz), IDACIO (Fresenius Kabi), SIMLANDI (Jamp) et YUFLYMA (Celltrion). Lors d'une transition, vérifier si la formulation est à haute concentration/faible volume (40 mg/0,4 mL = 100 mg/mL) vs 50 mg/mL, la présence ou l'absence de citrate (confort d'injection), le capuchon sans latex et le mécanisme de l'auto-injecteur.",
+        "en": "Live Health Canada DPD check (2026-12-25) for adalimumab shows reference HUMIRA (AbbVie) alongside marketed biosimilars: ABRILADA (Pfizer), AMGEVITA (Amgen), HADLIMA / HADLIMA PUSHTOUCH (Samsung Bioepis), HULIO (Biocon), HYRIMOZ (Sandoz), IDACIO (Fresenius Kabi), SIMLANDI (Jamp), and YUFLYMA (Celltrion). When switching, verify high-concentration low-volume (40 mg/0.4 mL; 100 mg/mL) versus 50 mg/mL strength, citrate-free buffering to minimize injection-site pain, latex-free needle shields, and exact autoinjector triggering technique."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Les formulations concentrées sans citrate (100 mg/mL, 0,4 mL) réduisent typiquement la douleur au site d'injection comparativement aux formulations citratées 0,8 mL.",
+          "en": "Low-volume citrate-free 100 mg/mL formulations (e.g., 40 mg/0.4 mL) improve injection-site comfort compared with legacy citrate-containing 0.8 mL options."
+        },
+        {
+          "fr": "Contrôler systématiquement l'absence de latex sur le capuchon d'aiguille et démontrer la manipulation du nouveau stylo.",
+          "en": "Confirm latex status on needle shields and re-demonstrate activation steps for every new autoinjector brand."
+        },
+        {
+          "fr": "Confirmer les concentrations réellement commercialisées (certains DIN 20/80 mg ou kits restent seulement « Approved » non commercialisés en BDPP).",
+          "en": "Check DIN marketed status carefully in DPD, as certain presentations carry 'Approved' status without active market launch."
+        }
+      ],
+      "conditions": [
+        "biosimilars",
+        "rheumatoid-arthritis",
+        "crohns-disease",
+        "psoriasis"
+      ],
+      "medications": [
+        "adalimumab",
+        "humira",
+        "abrilada",
+        "amgevita",
+        "hadlima",
+        "hulio",
+        "hyrimoz",
+        "idacio",
+        "simlandi",
+        "yuflyma"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-12-25",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 180,
+      "licence": "Clean-room clinical synthesis; Health Canada Open Government DPD data",
+      "sourceQuote": "HADLIMA PUSHTOUCH SAMSUNG BIOEPIS",
+      "citations": [
+        {
+          "id": "dpd-adalimumab",
+          "authority": "Health Canada — Drug Product Database (DPD) API",
+          "title": "Active Ingredient Query: Adalimumab (Marketed Canadian Products)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=adalimumab",
+          "publishedDate": "2026-12-25"
+        },
+        {
+          "id": "pm-simlandi-41963765",
+          "authority": "Rheumatology and Therapy / PubMed",
+          "title": "Evaluation of Injection Site Pain and Adherence in Patients Transitioning from a High to Low Volume Adalimumab Formulation (AVT02, Simlandi)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41963765/",
+          "publishedDate": "2026-06-01",
+          "pmid": "41963765",
+          "doi": "10.1007/s40744-026-00846-1"
+        },
+        {
+          "id": "hc-biosimilars-en",
+          "authority": "Health Canada",
+          "title": "Biosimilar biologic drugs in Canada: Fact sheet",
+          "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/biologics-radiopharmaceuticals-genetic-therapies/applications-submissions/guidance-documents/fact-sheet-biosimilars.html",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "biosimilar-etanercept-infliximab-dpd-brands",
+      "sourceId": "hc-dpd-tnf-other",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Étanercept (Enbrel) et infliximab (Remicade) : biosimilaires BDPP commercialisés et coordination perfusion",
+        "en": "Etanercept (Enbrel) and Infliximab (Remicade): Live DPD Biosimilars & Infusion Logistics"
+      },
+      "summary": {
+        "fr": "Vérification en direct BDPP Santé Canada (2026-12-25) : étanercept comprend la référence ENBREL (Immunex) et les biosimilaires commercialisés BRENZYS (Samsung Bioepis), ERELZI (Sandoz) et RYMTI (Lupin). Infliximab comprend la référence REMICADE (Janssen) et les biosimilaires IV 100 mg commercialisés AVSOLA (Amgen), IXIFI (Pfizer), REMDANTRY (Celltrion, DIN 02419475, anciennement INFLECTRA) et RENFLEXIS (Samsung Bioepis); REMSIMA SC (120 mg) est une formulation sous-cutanée d'entretien distincte et non interchangeable avec une perfusion IV d'induction.",
+        "en": "Live Health Canada DPD check (2026-12-25): etanercept includes reference ENBREL (Immunex) plus marketed biosimilars BRENZYS (Samsung Bioepis), ERELZI (Sandoz), and RYMTI (Lupin). Infliximab includes reference REMICADE (Janssen) plus marketed IV 100 mg biosimilars AVSOLA (Amgen), IXIFI (Pfizer), REMDANTRY (Celltrion, DIN 02419475, formerly INFLECTRA), and RENFLEXIS (Samsung Bioepis). REMSIMA SC (120 mg) is a distinct subcutaneous maintenance product and must never be confused with IV induction vials."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Étanercept : démontrer la manipulation du nouveau stylo/seringue (Brenzys, Erelzi, Rymti) et vérifier le format 25 mg vs 50 mg.",
+          "en": "For etanercept transitions, verify 25 mg vs 50 mg strength availability and train patients on each brand's injector."
+        },
+        {
+          "fr": "Infliximab IV : coordonner la clinique de perfusion, le protocole de prémédication et la surveillance des réactions à la perfusion lors du changement.",
+          "en": "Coordinate IV infliximab switches directly with infusion clinics to align scheduling, premedication, and monitoring."
+        },
+        {
+          "fr": "Distinguer impérativement REMSIMA SC (entretien sous-cutané 120 mg) des flacons IV 100 mg lors de la saisie au dossier.",
+          "en": "Keep REMSIMA SC 120 mg subcutaneous kits strictly separated from IV 100 mg infliximab powder vials."
+        }
+      ],
+      "conditions": [
+        "biosimilars",
+        "rheumatoid-arthritis",
+        "inflammatory-bowel-disease"
+      ],
+      "medications": [
+        "etanercept",
+        "enbrel",
+        "brenzys",
+        "erelzi",
+        "rymti",
+        "infliximab",
+        "remicade",
+        "avsola",
+        "ixifi",
+        "remdantry",
+        "remsima-sc",
+        "renflexis"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-12-25",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 180,
+      "licence": "Clean-room clinical synthesis; Health Canada Open Government DPD data",
+      "sourceQuote": "BRENZYS SAMSUNG BIOEPIS",
+      "citations": [
+        {
+          "id": "dpd-etanercept",
+          "authority": "Health Canada — Drug Product Database (DPD) API",
+          "title": "Active Ingredient Query: Etanercept (Marketed Canadian Products)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=etanercept",
+          "publishedDate": "2026-12-25"
+        },
+        {
+          "id": "dpd-infliximab",
+          "authority": "Health Canada — Drug Product Database (DPD) API",
+          "title": "Active Ingredient Query: Infliximab (Marketed Canadian Products)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=infliximab",
+          "publishedDate": "2026-12-25"
+        },
+        {
+          "id": "pm-bs-ca-36752358",
+          "authority": "Arthritis Care & Research / PubMed",
+          "title": "Uptake and Spending on Biosimilar Infliximab and Etanercept After New Start and Switching Policies in Canada",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36752358/",
+          "publishedDate": "2023-09-01",
+          "pmid": "36752358",
+          "doi": "10.1002/acr.25099"
+        }
+      ]
+    },
+    {
+      "id": "biosimilar-insulins-glargine-aspart-lispro-dpd",
+      "sourceId": "hc-dpd-insulins",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Insulines biosimilaires (glargine, aspart, lispro) : marques BDPP, piège Toujeo U-300 et compatibilité stylos",
+        "en": "Biosimilar Insulins (Glargine, Aspart, Lispro): Live DPD Brands, U-300 Trap, and Pen Fit"
+      },
+      "summary": {
+        "fr": "Vérification en direct BDPP Santé Canada (2026-12-25) des insulines 100 U/mL : glargine — LANTUS (réf.) vs biosimilaires BASAGLAR (Lilly) et SEMGLEE (Biocon); attention : TOUJEO (300 U/mL) N'EST PAS un biosimilaire 1:1 de Lantus et SOLIQUA est une association fixe! Aspart — NOVORAPID (réf.) vs KIRSTY (Biocon) et TRURAPI (Sanofi); FIASP est ultra-rapide et NOVOMIX 30 est prémélangée. Lispro — HUMALOG (réf.) vs ADMELOG / ADMELOG SOLOSTAR (Sanofi); HUMALOG U-200 et MIX 25/50 ne sont PAS des biosimilaires 1:1. Toujours vérifier la compatibilité cartouche-stylo réutilisable.",
+        "en": "Live Health Canada DPD check (2026-12-25) for 100 U/mL insulins: glargine — reference LANTUS vs biosimilars BASAGLAR (Lilly) and SEMGLEE (Biocon); Toujeo (300 U/mL) is NOT a 1:1 biosimilar and Soliqua is a fixed-ratio combination! Aspart — reference NOVORAPID vs KIRSTY (Biocon) and TRURAPI (Sanofi); Fiasp is faster-acting and NovoMix 30 is premixed. Lispro — reference HUMALOG vs ADMELOG / ADMELOG SOLOSTAR (Sanofi); Humalog U-200 and Mix 25/50 are NOT 1:1 biosimilars. Always confirm reusable pen and cartridge compatibility."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Ne jamais substituer Toujeo U-300 ou Humalog U-200 unité pour unité comme un biosimilaire U-100 : risque d'erreurs de dose majeures.",
+          "en": "Never equate Toujeo U-300 or Humalog U-200 with U-100 biosimilars; concentration and PK differ."
+        },
+        {
+          "fr": "Lors d'un changement de cartouches (p. ex. NovoRapid -> Trurapi, Humalog -> Admelog, Lantus -> Basaglar), remettre le stylo réutilisable compatible exact ou passer aux stylos préremplis.",
+          "en": "Match each insulin cartridge brand to its manufacturer-validated reusable pen—or transition to prefilled pens."
+        },
+        {
+          "fr": "Encourager une surveillance glycémique rapprochée durant les premières semaines post-transition.",
+          "en": "Advise extra capillary or CGM glucose checks during the first 1–2 weeks after switching insulin brands."
+        }
+      ],
+      "conditions": [
+        "diabetes",
+        "biosimilars",
+        "insulin-switching"
+      ],
+      "medications": [
+        "insulin-glargine",
+        "lantus",
+        "basaglar",
+        "semglee",
+        "toujeo",
+        "insulin-aspart",
+        "novorapid",
+        "kirsty",
+        "trurapi",
+        "insulin-lispro",
+        "humalog",
+        "admelog"
+      ],
+      "relatedProtocolIds": [
+        "chronic-diabete-type-2"
+      ],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-12-25",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 180,
+      "licence": "Clean-room clinical synthesis; Health Canada Open Government DPD data",
+      "sourceQuote": "TOUJEO SOLOSTAR SANOFI-AVENTIS",
+      "citations": [
+        {
+          "id": "dpd-glargine",
+          "authority": "Health Canada — Drug Product Database (DPD) API",
+          "title": "Active Ingredient Query: Insulin Glargine (Marketed Canadian Products)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=insulin%20glargine",
+          "publishedDate": "2026-12-25"
+        },
+        {
+          "id": "dpd-aspart",
+          "authority": "Health Canada — Drug Product Database (DPD) API",
+          "title": "Active Ingredient Query: Insulin Aspart (Marketed Canadian Products)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=insulin%20aspart",
+          "publishedDate": "2026-12-25"
+        },
+        {
+          "id": "dpd-lispro",
+          "authority": "Health Canada — Drug Product Database (DPD) API",
+          "title": "Active Ingredient Query: Insulin Lispro (Marketed Canadian Products)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=insulin%20lispro",
+          "publishedDate": "2026-12-25"
+        },
+        {
+          "id": "hc-biosimilars-en",
+          "authority": "Health Canada",
+          "title": "Biosimilar biologic drugs in Canada: Fact sheet",
+          "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/biologics-radiopharmaceuticals-genetic-therapies/applications-submissions/guidance-documents/fact-sheet-biosimilars.html",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "biosimilar-ustekinumab-dpd-brands-counseling",
+      "sourceId": "hc-dpd-ustekinumab",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Ustékinumab (Stelara) : biosimilaires commercialisés BDPP (SC 45/90 mg et IV 5 mg/mL)",
+        "en": "Ustekinumab (Stelara): Live DPD-Verified Marketed Biosimilars (SC & IV)"
+      },
+      "summary": {
+        "fr": "Vérification en direct BDPP Santé Canada (2026-12-25) pour l'ustékinumab : référence STELARA / STELARA I.V. (Janssen; également FINLIUS / FINLIUS I.V. du même titulaire) et six gammes biosimilaires tierces commercialisées (SC 45/90 mg et IV 5 mg/mL) : JAMTEKI / JAMTEKI I.V. (Jamp), OTULFI / OTULFI I.V. (Fresenius Kabi), PYZCHIVA / PYZCHIVA I.V. (Samsung Bioepis), STEQEYMA / STEQEYMA IV (Celltrion), WEZLANA / WEZLANA I.V. (Amgen) et YESINTEK / YESINTEK I.V. (Biocon). Valider systématiquement la voie (IV d'induction vs SC d'entretien) et le dosage.",
+        "en": "Live Health Canada DPD check (2026-12-25) for ustekinumab shows reference STELARA / STELARA I.V. (Janssen; alongside Janssen's FINLIUS / FINLIUS I.V.) plus six marketed third-party biosimilar families (SC 45/90 mg and IV 5 mg/mL): JAMTEKI / JAMTEKI I.V. (Jamp), OTULFI / OTULFI I.V. (Fresenius Kabi), PYZCHIVA / PYZCHIVA I.V. (Samsung Bioepis), STEQEYMA / STEQEYMA IV (Celltrion), WEZLANA / WEZLANA I.V. (Amgen), and YESINTEK / YESINTEK I.V. (Biocon). Confirm IV induction versus SC maintenance route and dose at every refill."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Séparer rigoureusement le flacon d'induction IV (5 mg/mL) des seringues préremplies d'entretien SC (45 mg ou 90 mg).",
+          "en": "Never confuse 5 mg/mL IV induction vials with 45 mg or 90 mg subcutaneous maintenance syringes."
+        },
+        {
+          "fr": "Vérifier l'intervalle d'entretien (aux 8 ou 12 semaines selon l'indication : psoriasis vs MII) et la présence éventuelle de latex sur le protège-aiguille.",
+          "en": "Confirm dosing cadence (q8w vs q12w by indication) and needle-shield latex warnings for each brand."
+        },
+        {
+          "fr": "Si le patient est éligible à la RAMQ, valider le code de biosimilaire actif dans la Liste des médicaments avant commande.",
+          "en": "Verify active provincial formulary listing status before ordering specialty cold-chain stock."
+        }
+      ],
+      "conditions": [
+        "biosimilars",
+        "psoriasis",
+        "crohns-disease",
+        "ulcerative-colitis"
+      ],
+      "medications": [
+        "ustekinumab",
+        "stelara",
+        "finlius",
+        "jamteki",
+        "otulfi",
+        "pyzchiva",
+        "steqeyma",
+        "wezlana",
+        "yesintek"
+      ],
+      "relatedProtocolIds": [],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-12-25",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 180,
+      "licence": "Clean-room clinical synthesis; Health Canada Open Government DPD data",
+      "sourceQuote": "STELARA JANSSEN INC",
+      "citations": [
+        {
+          "id": "dpd-ustekinumab",
+          "authority": "Health Canada — Drug Product Database (DPD) API",
+          "title": "Active Ingredient Query: Ustekinumab (Marketed Canadian Products)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=ustekinumab",
+          "publishedDate": "2026-12-25"
+        },
+        {
+          "id": "hc-biosimilars-en",
+          "authority": "Health Canada",
+          "title": "Biosimilar biologic drugs in Canada: Fact sheet",
+          "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/biologics-radiopharmaceuticals-genetic-therapies/applications-submissions/guidance-documents/fact-sheet-biosimilars.html",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    },
+    {
+      "id": "biosimilar-denosumab-dpd-brands-rebound-warning",
+      "sourceId": "hc-dpd-denosumab",
+      "sourceType": "practice-bulletin",
+      "clinicalScope": "chronic-condition",
+      "title": {
+        "fr": "Dénosumab (Prolia 60 mg / Xgeva 120 mg) : biosimilaires BDPP, calcium et rebond vertébral > 6 mois",
+        "en": "Denosumab (Prolia 60 mg / Xgeva 120 mg): Live DPD Biosimilars and Rebound Fracture Warning"
+      },
+      "summary": {
+        "fr": "Vérification en direct BDPP Santé Canada (2026-12-25) : ne jamais confondre les deux dosages distincts! Ostéoporose 60 mg SC aux 6 mois : PROLIA (Amgen, réf.) vs BILDYOS (Henlius), CONEXXENCE (Fresenius Kabi), DENOZA (Apotex), JUBBONTI (Sandoz), QOSEQU (Mantra Pharma) et STOBOCLO (Celltrion). Oncologie 120 mg SC : XGEVA (Amgen, réf.) vs BOMYNTRA (Fresenius Kabi), IDENOS (Apotex), OSENVELT (Celltrion), TUZEMTY (Henlius) et WYOST (Sandoz). Vérifier calcémie, calcium + vitamine D et santé buccodentaire (ONJ). Tout retard ou arrêt > 6 mois expose à une perte osseuse rapide et à des fractures vertébrales multiples par effet rebond.",
+        "en": "Live Health Canada DPD check (2026-12-25) — keep the two distinct strengths strictly separated! Osteoporosis 60 mg SC q6mo: PROLIA (Amgen, ref.) vs BILDYOS (Henlius), CONEXXENCE (Fresenius Kabi), DENOZA (Apotex), JUBBONTI (Sandoz), QOSEQU (Mantra Pharma), and STOBOCLO (Celltrion). Oncology 120 mg SC: XGEVA (Amgen, ref.) vs BOMYNTRA (Fresenius Kabi), IDENOS (Apotex), OSENVELT (Celltrion), TUZEMTY (Henlius), and WYOST (Sandoz). Screen hypocalcemia/calcium+vitamin D and dental ONJ risk. Strictly avoid delaying doses beyond 6 months: discontinuation causes rapid bone loss and rebound multiple vertebral fractures."
+      },
+      "clinicalTakeaways": [
+        {
+          "fr": "Alerte dosage : 60 mg (Prolia et équivalents) vs 120 mg (Xgeva et équivalents) ne sont ni interchangeables ni de même indication.",
+          "en": "Hard safety check: 60 mg osteoporosis products and 120 mg oncology products are never interchangeable."
+        },
+        {
+          "fr": "Planifier le rappel proactif avant l'échéance de 6 mois; un arrêt non relayé (p. ex. bisphosphonate) déclenche un rebond fracturaire vertébral.",
+          "en": "Proactively schedule refills/injections on time at 6 months; unbridged cessation causes rebound multiple vertebral fractures."
+        },
+        {
+          "fr": "Corriger toute hypocalcémie avant l'injection, maintenir calcium/vitamine D et signaler tout paresthésie/spasme aigu (urgence/911).",
+          "en": "Ensure normocalcemia plus calcium/vitamin D supplementation; escalate symptomatic hypocalcemia urgently."
+        }
+      ],
+      "conditions": [
+        "osteoporosis",
+        "osteoporose",
+        "biosimilars",
+        "rebound-vertebral-fracture"
+      ],
+      "medications": [
+        "denosumab",
+        "prolia",
+        "bildyos",
+        "conexxence",
+        "denoza",
+        "jubbonti",
+        "qosequ",
+        "stoboclo",
+        "xgeva",
+        "bomyntra",
+        "idenos",
+        "osenvelt",
+        "tuzemty",
+        "wyost"
+      ],
+      "relatedProtocolIds": [
+        "chronic-osteoporose"
+      ],
+      "relatedBillingActIds": [
+        "administration-demonstration-usage",
+        "opinion-pharmaceutique"
+      ],
+      "publishedDate": "2026-12-25",
+      "retrievedAt": "2026-12-25",
+      "ttlDays": 180,
+      "licence": "Clean-room clinical synthesis; Health Canada Open Government DPD data",
+      "sourceQuote": "Denosumab discontinuation is characterized by an increase in bone turnover overriding pre-treatment status, a rapid bone loss in the majority and multiple vertebral fractures",
+      "citations": [
+        {
+          "id": "dpd-denosumab",
+          "authority": "Health Canada — Drug Product Database (DPD) API",
+          "title": "Active Ingredient Query: Denosumab (Marketed Canadian Products)",
+          "url": "https://health-products.canada.ca/api/drug/activeingredient/?lang=en&type=json&ingredientname=denosumab",
+          "publishedDate": "2026-12-25"
+        },
+        {
+          "id": "pm-denosumab-33103722",
+          "authority": "Journal of Clinical Endocrinology & Metabolism / PubMed",
+          "title": "Fracture risk and management of discontinuation of denosumab therapy: a systematic review and position statement by ECTS",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33103722/",
+          "publishedDate": "2020-10-01",
+          "pmid": "33103722",
+          "doi": "10.1210/clinem/dgaa756"
+        },
+        {
+          "id": "hc-biosimilars-en",
+          "authority": "Health Canada",
+          "title": "Biosimilar biologic drugs in Canada: Fact sheet",
+          "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/biologics-radiopharmaceuticals-genetic-therapies/applications-submissions/guidance-documents/fact-sheet-biosimilars.html",
+          "publishedDate": "2024-01-01"
+        }
+      ]
+    }
+  ]
+}

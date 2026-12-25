@@ -2184,7 +2184,8 @@
       },
       "sourceQuote": "WARNING: INCREASED MORTALITY IN ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS",
       "relatedProtocolIds": [
-        "chronic-depression-majeure"
+        "chronic-depression-majeure",
+        "chronic-trouble-bipolaire"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-suivi",
@@ -2263,7 +2264,8 @@
       },
       "sourceQuote": "WARNING: INCREASED MORTALITY IN ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS and SUICIDAL THOUGHTS AND BEHAVIORS WITH ANTIDEPRESSANT DRUGS Elderly patients with dementia-related psychosis treated with antipsychotic drugs",
       "relatedProtocolIds": [
-        "chronic-depression-majeure"
+        "chronic-depression-majeure",
+        "chronic-trouble-bipolaire"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-suivi",
@@ -2421,7 +2423,8 @@
       },
       "sourceQuote": "WARNING: INCREASED MORTALITY IN ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS Elderly patients with dementia-related psychosis treated with antipsychotic drugs are at an increased risk of death.",
       "relatedProtocolIds": [
-        "pl41-cessation-tabagique"
+        "pl41-cessation-tabagique",
+        "chronic-trouble-bipolaire"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-suivi",
@@ -2498,7 +2501,8 @@
       },
       "sourceQuote": "WARNING: INCREASED MORTALITY IN ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS; and SUICIDAL THOUGHTS AND BEHAVIORS WARNING: INCREASED MORTALITY IN ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS",
       "relatedProtocolIds": [
-        "chronic-depression-majeure"
+        "chronic-depression-majeure",
+        "chronic-trouble-bipolaire"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-suivi",
@@ -3115,7 +3119,8 @@
       },
       "sourceQuote": "WARNING: SERIOUS SKIN RASHES Lamotrigine can cause serious rashes requiring hospitalization and discontinuation of treatment.",
       "relatedProtocolIds": [
-        "chronic-depression-majeure"
+        "chronic-depression-majeure",
+        "chronic-trouble-bipolaire"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-suivi",
@@ -3746,7 +3751,8 @@
       },
       "sourceQuote": null,
       "relatedProtocolIds": [
-        "chronic-anxiete-generalisee"
+        "chronic-anxiete-generalisee",
+        "chronic-insomnie"
       ],
       "relatedBillingActIds": [
         "deprescription-initiale",
@@ -3814,7 +3820,8 @@
       },
       "sourceQuote": "WARNING: COMPLEX SLEEP BEHAVIORS Complex sleep behaviors including sleep-walking, sleep-driving, and engaging in other activities while not fully awake may occur following use of zolpidem tartrate tablets.",
       "relatedProtocolIds": [
-        "chronic-anxiete-generalisee"
+        "chronic-anxiete-generalisee",
+        "chronic-insomnie"
       ],
       "relatedBillingActIds": [
         "deprescription-initiale",
@@ -3886,7 +3893,8 @@
       },
       "sourceQuote": "4 CONTRAINDICATIONS DAYVIGO is contraindicated in patients with narcolepsy.",
       "relatedProtocolIds": [
-        "chronic-anxiete-generalisee"
+        "chronic-anxiete-generalisee",
+        "chronic-insomnie"
       ],
       "relatedBillingActIds": [
         "opinion-pharmaceutique"
@@ -3956,7 +3964,8 @@
       },
       "sourceQuote": "4 CONTRAINDICATIONS QUVIVIQ is contraindicated: in patients with narcolepsy. in patients with a history of hypersensitivity to daridorexant or any components of QUVIVIQ.",
       "relatedProtocolIds": [
-        "chronic-anxiete-generalisee"
+        "chronic-anxiete-generalisee",
+        "chronic-insomnie"
       ],
       "relatedBillingActIds": [
         "opinion-pharmaceutique"
@@ -4029,7 +4038,8 @@
       },
       "sourceQuote": "CONTRAINDICATIONS Hypersensitivity to doxepin hydrochloride, inactive ingredients, or other dibenzoxepines. ( 4.1 ) Co-administration with Monoamine Oxidase Inhibitors (MAOIs): Do not administer if patient is taking MAOIs or",
       "relatedProtocolIds": [
-        "chronic-depression-majeure"
+        "chronic-depression-majeure",
+        "chronic-insomnie"
       ],
       "relatedBillingActIds": [
         "opinion-pharmaceutique"
@@ -5016,7 +5026,8 @@
       },
       "sourceQuote": "WARNING: COMPLEX SLEEP BEHAVIORS Complex sleep behaviors including sleep-walking, sleep-driving, and engaging in other activities while not fully awake may occur following use of eszopiclone tablets.",
       "relatedProtocolIds": [
-        "chronic-anxiete-generalisee"
+        "chronic-anxiete-generalisee",
+        "chronic-insomnie"
       ],
       "relatedBillingActIds": [
         "deprescription-initiale",

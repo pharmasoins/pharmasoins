@@ -79,7 +79,8 @@
       "sourceQuote": "CONTRAINDICATIONS Bisoprolol fumarate tablets are contraindicated in patients with cardiogenic shock, overt cardiac failure, second or third degree AV block, and marked sinus bradycardia.",
       "relatedProtocolIds": [
         "chronic-insuffisance-cardiaque",
-        "chronic-hypertension-arterielle"
+        "chronic-hypertension-arterielle",
+        "chronic-maladie-coronarienne-sca"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
@@ -238,7 +239,8 @@
       "sourceQuote": "Deaths from status asthmaticus have been reported following single doses of carvedilol tablets.",
       "relatedProtocolIds": [
         "chronic-insuffisance-cardiaque",
-        "chronic-hypertension-arterielle"
+        "chronic-hypertension-arterielle",
+        "chronic-maladie-coronarienne-sca"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
@@ -548,7 +550,8 @@
       "sourceQuote": "Warnings Reye's syndrome : Children and teenagers who have or are recovering from chicken pox or flu-like symptoms should not use this product.",
       "relatedProtocolIds": [
         "chronic-dyslipidemie",
-        "pl41-prophylaxie-cytoprotectrice-ains"
+        "pl41-prophylaxie-cytoprotectrice-ains",
+        "chronic-maladie-coronarienne-sca"
       ],
       "relatedBillingActIds": [],
       "retrievedAt": "2026-12-22",
@@ -621,7 +624,8 @@
       "sourceQuote": "Stopping ticagrelor tablets increases the risk of subsequent cardiovascular events ( 5.2 ).",
       "relatedProtocolIds": [
         "chronic-dyslipidemie",
-        "chronic-hypertension-arterielle"
+        "chronic-hypertension-arterielle",
+        "chronic-maladie-coronarienne-sca"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
@@ -696,7 +700,8 @@
       },
       "sourceQuote": "WARNING: BLEEDING RISK Prasugrel can cause significant, sometimes fatal, bleeding [see Warnings and Precautions (5.1 , 5.2) and Adverse Reactions (6.1) ] .",
       "relatedProtocolIds": [
-        "chronic-dyslipidemie"
+        "chronic-dyslipidemie",
+        "chronic-maladie-coronarienne-sca"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
@@ -776,7 +781,8 @@
       },
       "sourceQuote": "Concomitant use can cause severe hypotension, syncope, or myocardial ischemia [see Drug Interactions (7.1) ].",
       "relatedProtocolIds": [
-        "pl67-dysfonction-erectile"
+        "pl67-dysfonction-erectile",
+        "chronic-maladie-coronarienne-sca"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
@@ -2329,7 +2335,8 @@
       },
       "sourceQuote": "ZETIA is contraindicated in patients with a known hypersensitivity to ezetimibe or any of the excipients in ZETIA.",
       "relatedProtocolIds": [
-        "chronic-dyslipidemie"
+        "chronic-dyslipidemie",
+        "chronic-maladie-coronarienne-sca"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
@@ -2404,7 +2411,8 @@
       },
       "sourceQuote": "CONTRAINDICATIONS REPATHA is contraindicated in patients with a history of a serious hypersensitivity reaction to evolocumab or any of the excipients in REPATHA.",
       "relatedProtocolIds": [
-        "chronic-dyslipidemie"
+        "chronic-dyslipidemie",
+        "chronic-maladie-coronarienne-sca"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
@@ -2481,7 +2489,8 @@
       },
       "sourceQuote": "CONTRAINDICATIONS PRALUENT is contraindicated in patients with a history of a serious hypersensitivity reaction to alirocumab or any of the excipients in PRALUENT.",
       "relatedProtocolIds": [
-        "chronic-dyslipidemie"
+        "chronic-dyslipidemie",
+        "chronic-maladie-coronarienne-sca"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-chronique-initiale",
@@ -2786,7 +2795,8 @@
       },
       "sourceQuote": "These hematomas may result in long-term or permanent paralysis.",
       "relatedProtocolIds": [
-        "chronic-anticoagulotherapie"
+        "chronic-anticoagulotherapie",
+        "chronic-thromboembolie-veineuse"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-anticoagulotherapie-initiale",
@@ -2863,7 +2873,8 @@
       },
       "sourceQuote": "These hematomas may result in long-term or permanent paralysis.",
       "relatedProtocolIds": [
-        "chronic-anticoagulotherapie"
+        "chronic-anticoagulotherapie",
+        "chronic-thromboembolie-veineuse"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-anticoagulotherapie-initiale",
@@ -2940,7 +2951,8 @@
       },
       "sourceQuote": "These hematomas may result in long-term or permanent paralysis.",
       "relatedProtocolIds": [
-        "chronic-anticoagulotherapie"
+        "chronic-anticoagulotherapie",
+        "chronic-thromboembolie-veineuse"
       ],
       "relatedBillingActIds": [
         "prise-en-charge-anticoagulotherapie-initiale",

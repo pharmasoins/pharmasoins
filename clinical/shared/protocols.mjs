@@ -8,8 +8,28 @@ export const RAMQ_SCHEMA_VERSION = 'pharmasoins-ramq-v1';
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ID_RE = /^[a-z0-9][a-z0-9_-]*$/;
 const RAMQ_CODE_RE = /^[A-Z0-9_-]{1,16}$/;
+const DIN_RE = /^\d{8}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HTTPS_URL_RE = /^https:\/\/[^\s]+$/;
+const IPV4_RE = /^\d+(?:\.\d+){3}$/;
+const FORBIDDEN_BASE_DOMAINS = Object.freeze([
+  'reclamacie.com',
+  'appsq.org',
+  'abcpq.ca',
+  'vigilance.ca',
+  'rxvigilance.com',
+  'cps.pharmacists.ca',
+  'e-therapeutics.ca',
+  'uptodate.com',
+  'mdbriefcase.com',
+  'journaldesfemmes.fr',
+  'passeportsante.net',
+  'eatingwell.com',
+  'hygieacademie.com',
+  'soscuisine.com',
+  'sacsleaf.ca',
+  'aqpp.qc.ca',
+]);
 
 // Heuristic screen against accidental PII commits in public protocol JSON files.
 const RAMQ_PII_RE = /(?<![\p{L}\p{N}])(?!(?:PMID|ISSN|ISBN)(?![\p{L}\p{N}]))(?:[A-Z]{4}(?:\d{8}|[\s-]\d{4}[\s-]\d{4})|[a-z]{4}\d{8})(?![\p{L}\p{N}])/u;
@@ -62,6 +82,28 @@ const CURATION_MODES = new Set(['automatically curated; not human verified', 'ph
 
 function isObj(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+function isValidIsoDate(value) {
+  if (typeof value !== 'string' || !DATE_RE.test(value)) return false;
+  const ms = Date.parse(`${value}T00:00:00.000Z`);
+  if (!Number.isFinite(ms)) return false;
+  return new Date(ms).toISOString().slice(0, 10) === value;
+}
+
+function isForbiddenCitationUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !HTTPS_URL_RE.test(rawUrl)) return true;
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return true;
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port) return true;
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+  if (!host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) return true;
+  if (IPV4_RE.test(host) || host.includes(':')) return true;
+  return FORBIDDEN_BASE_DOMAINS.some((base) => host === base || host.endsWith(`.${base}`));
 }
 
 function scanStringsForPii(value, path, errors) {
@@ -609,8 +651,66 @@ export function validateRamqCodeCatalog(catalog) {
         errors.push(`${p}.effectiveDate: must match YYYY-MM-DD`);
       }
       if (!Array.isArray(entry.conditions)) errors.push(`${p}.conditions: array required`);
+      else if (entry.conditions.some((item) => typeof item !== 'string' || !item.trim())) {
+        errors.push(`${p}.conditions: items must be non-empty strings`);
+      }
       if (!Array.isArray(entry.exclusions)) errors.push(`${p}.exclusions: array required`);
+      else if (entry.exclusions.some((item) => typeof item !== 'string' || !item.trim())) {
+        errors.push(`${p}.exclusions: items must be non-empty strings`);
+      }
+      if (entry.inn !== undefined && (typeof entry.inn !== 'string' || entry.inn.trim().length < 2 || entry.inn.length > 200)) {
+        errors.push(`${p}.inn: must be a non-empty string (2..200 chars)`);
+      }
+      if (entry.therapeuticClass !== undefined && (typeof entry.therapeuticClass !== 'string' || entry.therapeuticClass.trim().length < 2 || entry.therapeuticClass.length > 200)) {
+        errors.push(`${p}.therapeuticClass: must be a non-empty string (2..200 chars)`);
+      }
+      if (entry.ramqAppendix !== undefined && (typeof entry.ramqAppendix !== 'string' || entry.ramqAppendix.trim().length < 1 || entry.ramqAppendix.length > 120)) {
+        errors.push(`${p}.ramqAppendix: must be a non-empty string (1..120 chars)`);
+      }
+      if (entry.dinList !== undefined) {
+        if (!Array.isArray(entry.dinList)) {
+          errors.push(`${p}.dinList: must be an array of 8-digit DIN strings`);
+        } else {
+          entry.dinList.forEach((din, dIdx) => {
+            if (typeof din !== 'string' || !DIN_RE.test(din)) {
+              errors.push(`${p}.dinList[${dIdx}]: must be an 8-digit DIN string`);
+            }
+          });
+        }
+      }
+      if (entry.recognizedIndication !== undefined) {
+        validateLocalized(entry.recognizedIndication, `${p}.recognizedIndication`, errors, 2000);
+      }
+      if (entry.initialDurationMonths !== undefined && entry.initialDurationMonths !== null) {
+        if (!Number.isInteger(entry.initialDurationMonths) || entry.initialDurationMonths < 1 || entry.initialDurationMonths > 120) {
+          errors.push(`${p}.initialDurationMonths: must be a positive integer (1..120) or null`);
+        }
+      }
+      if (entry.renewalCriteria !== undefined && entry.renewalCriteria !== null) {
+        validateLocalized(entry.renewalCriteria, `${p}.renewalCriteria`, errors, 2000);
+      }
+      if (entry.relatedProtocolIds !== undefined) {
+        if (!Array.isArray(entry.relatedProtocolIds)) {
+          errors.push(`${p}.relatedProtocolIds: must be an array of kebab-case strings`);
+        } else {
+          entry.relatedProtocolIds.forEach((pid, rIdx) => {
+            if (typeof pid !== 'string' || !SLUG_RE.test(pid)) {
+              errors.push(`${p}.relatedProtocolIds[${rIdx}]: must be lowercase kebab-case`);
+            }
+          });
+        }
+      }
+      if (entry.sourceDocumentDate !== undefined && !isValidIsoDate(entry.sourceDocumentDate)) {
+        errors.push(`${p}.sourceDocumentDate: must be a valid YYYY-MM-DD date`);
+      }
       validateCitations(entry.citations, `${p}.citations`, errors);
+      if (Array.isArray(entry.citations)) {
+        entry.citations.forEach((c, cIdx) => {
+          if (isObj(c) && typeof c.url === 'string' && HTTPS_URL_RE.test(c.url) && isForbiddenCitationUrl(c.url)) {
+            errors.push(`${p}.citations[${cIdx}].url: forbidden or non-public URL host`);
+          }
+        });
+      }
     });
   }
   scanStringsForPii(catalog, 'ramqCatalog', errors);

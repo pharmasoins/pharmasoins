@@ -34,6 +34,7 @@ const DUPLICATE_HASH_PREDICATES = Object.freeze([
   'labIntervalSha256',
   'labRequisitionSha256',
   'safetyAlertSha256',
+  'ramqCodesSha256',
   'practiceNotesSha256',
 ]);
 
@@ -62,6 +63,7 @@ export const TRACKED_ROOT_CLASSES = Object.freeze([
   'SafetyAlert',
   'BillingAct',
   'BillingItem',
+  'RamqCodeEntry',
   'ProfessionalActivity',
   'PracticeQuestion',
   'BillingDecisionTree',
@@ -110,6 +112,7 @@ export function countLocalProtocolInventory(root = ROOT) {
     SafetyAlert: 0,
     BillingAct: 0,
     BillingItem: 0,
+    RamqCodeEntry: 0,
     ProfessionalActivity: 0,
     PracticeQuestion: 0,
     BillingDecisionTree: Object.keys(PL67_DECISION_TREES).length,
@@ -175,6 +178,15 @@ export function countLocalProtocolInventory(root = ROOT) {
     entities.ReferenceCatalogEntry = Array.isArray(cat.references) ? cat.references.length : 0;
   } else {
     packs['references-catalog.json'] = 0;
+  }
+
+  const ramqCodesPath = path.join(protocolsDir, 'ramq-codes.json');
+  if (fs.existsSync(ramqCodesPath)) {
+    const ramq = JSON.parse(fs.readFileSync(ramqCodesPath, 'utf8'));
+    packs['ramq-codes.json'] = 1;
+    entities.RamqCodeEntry = Array.isArray(ramq.codes) ? ramq.codes.length : 0;
+  } else {
+    packs['ramq-codes.json'] = 0;
   }
 
   const totalPacks = Object.values(packs).reduce((acc, n) => acc + n, 0);
@@ -330,6 +342,119 @@ EOF
 
   const raw = runRemoteBash(host, remoteScript);
   return JSON.parse(raw);
+}
+
+/**
+ * Query local DKG SWM (root graph + `practice-notes` sub-graph) over 127.0.0.1:9200 without SSH or echoing tokens.
+ */
+export async function queryLocalSwmParity({
+  graphId,
+  fetchImpl = global.fetch,
+  envPaths = ['/root/pharmasoins-cg/.env', '/root/aipharmagent-cg/.env'],
+  tokenPath = '/root/.dkg/auth.token',
+  apiUrl = 'http://127.0.0.1:9200/api/query',
+} = {}) {
+  const safeGraphId = pharmasoinsGraphId({ PHARMASOINS_DKG_GRAPH_ID: String(graphId || '') });
+  let tok = '';
+  for (const envPath of envPaths) {
+    if (tok || !fs.existsSync(envPath)) continue;
+    for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+      const m = /^DKG_API_TOKEN=(.+)$/.exec(line.trim());
+      if (m) {
+        tok = m[1].replace(/^["']|["']$/g, '');
+        break;
+      }
+    }
+  }
+  if (!tok && tokenPath && fs.existsSync(tokenPath)) {
+    tok = fs.readFileSync(tokenPath, 'utf8').trim();
+  }
+  if (!tok) {
+    throw new Error('Missing DKG API token on local host');
+  }
+
+  const hashValues = DUPLICATE_HASH_PREDICATES.map((p) => `<${PS_ONTOLOGY}${p}>`).join(' ');
+  const statsSparql = 'SELECT (COUNT(*) AS ?triples) (COUNT(DISTINCT ?s) AS ?subjects) WHERE { ?s ?p ?o }';
+  const classSparql = 'SELECT ?type (COUNT(DISTINCT ?s) AS ?count) WHERE { ?s a ?type } GROUP BY ?type LIMIT 500';
+  const dupHashSparql = `SELECT ?s ?pred (COUNT(DISTINCT ?hash) AS ?hashCount) WHERE { VALUES ?pred { ${hashValues} } ?s ?pred ?hash } GROUP BY ?s ?pred HAVING (COUNT(DISTINCT ?hash) > 1) LIMIT 200`;
+
+  const decode = (v) => {
+    const raw = v && typeof v === 'object' ? v.value : v;
+    if (raw === undefined || raw === null) return '';
+    const s = String(raw).trim();
+    const typed = /^"(.*)"\^\^<[^>]+>$/s.exec(s);
+    if (typed) return typed[1];
+    const lang = /^"(.*)"@[A-Za-z-]+$/s.exec(s);
+    if (lang) return lang[1];
+    if (s.startsWith('"') && s.endsWith('"')) return s.slice(1, -1);
+    if (s.startsWith('<') && s.endsWith('>')) return s.slice(1, -1);
+    return s;
+  };
+
+  const shortType = (iriStr) => {
+    if (iriStr.startsWith(PS_ONTOLOGY)) return iriStr.slice(PS_ONTOLOGY.length);
+    const hashIdx = iriStr.lastIndexOf('#');
+    if (hashIdx >= 0) return iriStr.slice(hashIdx + 1);
+    const slashIdx = iriStr.lastIndexOf('/');
+    return slashIdx >= 0 ? iriStr.slice(slashIdx + 1) : iriStr;
+  };
+
+  const runQuery = async (sparql, subGraphName = null) => {
+    const body = {
+      sparql,
+      contextGraphId: safeGraphId,
+      view: 'shared-working-memory',
+      ...(subGraphName ? { subGraphName } : {}),
+    };
+    const res = await fetchImpl(apiUrl, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${tok}`, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`SWM query failed with HTTP ${res.status}`);
+    const data = await res.json();
+    return data?.result?.bindings ?? data?.results?.bindings ?? [];
+  };
+
+  const [rootStats, rootClasses, rootDups, pnStats, pnClasses, pnDups] = await Promise.all([
+    runQuery(statsSparql),
+    runQuery(classSparql),
+    runQuery(dupHashSparql),
+    runQuery(statsSparql, PRACTICE_NOTES_SUBGRAPH).catch(() => []),
+    runQuery(classSparql, PRACTICE_NOTES_SUBGRAPH).catch(() => []),
+    runQuery(dupHashSparql, PRACTICE_NOTES_SUBGRAPH).catch(() => []),
+  ]);
+
+  const toClassMap = (rows) => {
+    const out = {};
+    for (const r of rows) {
+      const k = shortType(decode(r.type));
+      const c = Number(decode(r.count));
+      if (k && Number.isFinite(c)) out[k] = (out[k] || 0) + c;
+    }
+    return out;
+  };
+  const toDupList = (rows) => rows.map((r) => ({
+    subject: decode(r.s),
+    predicate: shortType(decode(r.pred)),
+    hashCount: Number(decode(r.hashCount)) || 0,
+  }));
+
+  return {
+    contextGraphId: safeGraphId,
+    totalTriples: Number(decode(rootStats[0]?.triples)) || 0,
+    distinctSubjects: Number(decode(rootStats[0]?.subjects)) || 0,
+    classCounts: toClassMap(rootClasses),
+    duplicateHashes: toDupList(rootDups),
+    subGraphs: {
+      [PRACTICE_NOTES_SUBGRAPH]: {
+        totalTriples: Number(decode(pnStats[0]?.triples)) || 0,
+        distinctSubjects: Number(decode(pnStats[0]?.subjects)) || 0,
+        classCounts: toClassMap(pnClasses),
+        duplicateHashes: toDupList(pnDups),
+      },
+    },
+  };
 }
 
 /**
@@ -632,6 +757,7 @@ function parseCliArgs(argv) {
   const opts = {
     root: ROOT,
     ssh: null,
+    local: false,
     graph: null,
     mcpUrl: null,
     tokenSsh: null,
@@ -641,6 +767,7 @@ function parseCliArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--ssh' && argv[i + 1]) opts.ssh = argv[++i];
+    else if (arg === '--local') opts.local = true;
     else if (arg === '--graph' && argv[i + 1]) opts.graph = argv[++i];
     else if (arg === '--mcp-url' && argv[i + 1]) opts.mcpUrl = argv[++i];
     else if (arg === '--token-ssh' && argv[i + 1]) opts.tokenSsh = argv[++i];
@@ -685,15 +812,20 @@ function formatHumanReport(report) {
 async function main() {
   const opts = parseCliArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log('Usage: node scripts/audit-swm-parity.mjs [--ssh <host> --graph <graphId>] [--mcp-url <url> [--token-ssh <host>]] [--json]');
+    console.log('Usage: node scripts/audit-swm-parity.mjs [(--ssh <host> | --local) --graph <graphId>] [--mcp-url <url> [--token-ssh <host>]] [--json]');
     process.exit(0);
   }
-  if ((opts.ssh && !opts.graph) || (!opts.ssh && opts.graph)) {
-    throw new Error('--ssh <host> and --graph <graphId> must be provided together');
+  if (opts.ssh && opts.local) {
+    throw new Error('Specify only one of --ssh <host> or --local');
+  }
+  if ((opts.ssh && !opts.graph) || (opts.local && !opts.graph) || (!opts.ssh && !opts.local && opts.graph)) {
+    throw new Error('--graph <graphId> must be provided together with --ssh <host> or --local');
   }
 
   const local = countLocalProtocolInventory(opts.root);
-  const swm = opts.ssh ? queryRemoteSwmParity({ host: opts.ssh, graphId: opts.graph }) : null;
+  const swm = opts.local
+    ? await queryLocalSwmParity({ graphId: opts.graph })
+    : (opts.ssh ? queryRemoteSwmParity({ host: opts.ssh, graphId: opts.graph }) : null);
   let mcp = null;
   if (opts.mcpUrl) {
     let token = String(process.env.PHARMASOINS_READER_TOKEN || process.env.AIPHARM_READER_TOKEN || '').trim();

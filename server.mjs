@@ -572,7 +572,7 @@ function mountTools(server, {
   }, async (input) => readCatalog(async () => (await getProfessionalActivity(input.id, input)) || { error: "Professional activity not found", id: input.id }));
 
   server.registerTool("lookup_billing_code", {
-    description: "Look up a Quebec billing item by pseudo-DIN or by label/rule/service code: returns the pseudo-DIN, activity label, rule, service code, service type, tariff, coverage (LAM, RGAM, RAMQ, PFSS), and the related fee-schedule act. Automatically curated; not human verified — confirm the tariff and conditions in the current Manuel des pharmaciens before billing.",
+    description: "Look up a Quebec billing item by pseudo-DIN or by label/rule/service code: returns the pseudo-DIN, activity label, rule, service code, service type, tariff, coverage (LAM, RGAM, RAMQ, PFSS), the related fee-schedule act, and matching RAMQ exception codes (ramqExceptionCodes / ps:RamqCodeEntry) when present. Automatically curated; not human verified — confirm the tariff and conditions in the current Manuel des pharmaciens before billing.",
     inputSchema: {
       pseudoDin: z.string().regex(/^\d{5,10}$/).optional(),
       query: z.string().max(200).optional(),

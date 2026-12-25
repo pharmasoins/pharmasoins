@@ -1,0 +1,680 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-maladie-coronarienne-sca",
+  "title": {
+    "fr": "Maladie coronarienne et post-SCA — Prévention secondaire et suivi DAPT",
+    "en": "Coronary Artery Disease & Post-ACS — Secondary Prevention & DAPT Monitoring"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": ["cardiologie", "maladies-chroniques", "geriatrie"],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-25",
+  "summary": {
+    "fr": "Démarche bilingue en prévention secondaire post-IM/SCA : statine haute intensité + ézétimibe/anti-PCSK9 si C-LDL > 1,8 mmol/L (CCS 2021), DAPT + IPP (pantoprazole, éviter oméprazole avec clopidogrel), bêta-bloquant, IECA/ARA, colchicine 0,5 mg (DFGe >= 30, CI CYP3A4/P-gp), nitroglycérine SL (règle 5 min 911 ; CI PDE5i 24/48 h).",
+    "en": "Bilingual post-MI/ACS secondary prevention pathway: high-intensity statin + ezetimibe/PCSK9i if LDL-C > 1.8 mmol/L (CCS 2021), DAPT + PPI (pantoprazole; avoid omeprazole with clopidogrel), beta-blocker, ACEi/ARB, low-dose colchicine 0.5 mg (eGFR >= 30, CYP3A4/P-gp CI), and SL nitroglycerin (5-min 911 rule; 24/48 h PDE5i CI)."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Appeler immédiatement le 911 en cas de douleur/oppression thoracique irradiant au bras ou à la mâchoire, dyspnée, diaphorèse, syncope, angine crescendo, échec de la nitroglycérine SL (5 min après la 1re dose ou après 1–3 doses), ou hémorragie majeure (méléna, hématémèse, chute Hb).",
+      "en": "Call 911 immediately for acute chest pain/pressure radiating to arm or jaw, dyspnea, diaphoresis, syncope, crescendo angina, SL nitroglycerin failure (5 min after 1st dose or after 1–3 doses), or major bleeding (melena, hematemesis, hemoglobin drop)."
+    },
+    "infoSanteGuidance": {
+      "fr": "Pour une question stable sans douleur thoracique active ni saignement, orienter vers Info-Santé 811 hors des heures d’ouverture.",
+      "en": "For stable non-urgent questions without active chest pain or bleeding, direct patients to Info-Santé 811 after hours."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol from CCS 2021 Dyslipidemia (PMID 33781847), CCS/CAIC 2023 Antiplatelet Update (PMID 38104631), AUGUSTUS (PMID 30883055), PLATO (PMID 19717846), TRITON-TIMI 38 (PMID 17982182), COLCOT (PMID 31733140), LoDoCo2 (PMID 32865380), OPQ Bill 67 guide, and NIH/NHLBI angina overview. Zero RAMQ payability claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-25"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "Sous la Loi sur la pharmacie (PL 67, décrets 1340-2026 et 1341-2026) et les normes OPQ, le pharmacien peut ajuster les piliers de prévention secondaire cardiovasculaire (ex. intensification lipidique, gastroprotection IPP) et prescrire les bilans de suivi (bilan lipidique, K+, DFGe, ALT, FSC) chez un adulte stable documenté.",
+      "en": "Under the Québec Pharmacy Act (Bill 67, Decrees 1340-2026 & 1341-2026) and OPQ standards, pharmacists may adjust secondary-prevention CV therapy (e.g., lipid intensification, PPI gastroprotection) and order monitoring labs (lipids, K+, eGFR, ALT, CBC) in stable documented adults."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-cad-acs-history",
+        "label": {
+          "fr": "Maladie coronarienne confirmée ou post-SCA documenté (date d’endoprothèse/ICP, type de stent, plan DAPT cardiologique et revue DSQ).",
+          "en": "Confirmed CAD or post-ACS history (stent/PCI date, cardiology DAPT duration plan, and DSQ review)."
+        },
+        "citationRef": "ccs-antiplatelet-2023"
+      },
+      {
+        "id": "baseline-acs-labs-vitals",
+        "label": {
+          "fr": "Bilan lipidique (C-LDL, ApoB, non-HDL), créatinine/DFGe, K+, ALT, Hb/PLT, PA et FC récents disponibles.",
+          "en": "Recent lipid panel (LDL-C, ApoB, non-HDL), SCr/eGFR, K+, ALT, Hb/PLT, BP, and HR reviewed."
+        },
+        "citationRef": "ccs-dyslip-2021"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "cad-acute-ischemia-bleed-excl",
+        "label": {
+          "fr": "Douleur thoracique active, angine crescendo, échec nitroglycérine SL ou hémorragie majeure / chute d’Hb / méléna (911).",
+          "en": "Active chest pain, crescendo angina, SL nitroglycerin failure, or major bleeding / Hb drop / melena (911)."
+        },
+        "citationRef": "nhlbi-angina"
+      },
+      {
+        "id": "cad-premature-dapt-stop-excl",
+        "label": {
+          "fr": "Demande d’arrêt prématuré de la DAPT avec stent < 12 mois : ne jamais suspendre sans accord du cardiologue traitant.",
+          "en": "Request for premature DAPT cessation with stent < 12 mo: never discontinue without treating cardiologist approval."
+        },
+        "citationRef": "ccs-antiplatelet-2023"
+      },
+      {
+        "id": "cad-preg-lact-peds-excl",
+        "label": {
+          "fr": "Grossesse, allaitement ou âge < 18 ans : prise en charge médicale spécialisée obligatoire (statines/IECA/ARA CI en grossesse).",
+          "en": "Pregnancy, lactation, or age < 18 years: specialist medical care required (statins/ACEi/ARBs CI in pregnancy)."
+        },
+        "citationRef": "opq-pl67"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner date post-SCA/ICP, durée DAPT prévue, IPP (pantoprazole), C-LDL/ApoB, DFGe, interactions CYP3A4/CYP2C19/PDE5i et plan d’alerte 911 nitroglycérine SL.",
+        "en": "Document post-ACS/PCI date, planned DAPT window, PPI (pantoprazole), LDL-C/ApoB, eGFR, CYP3A4/CYP2C19/PDE5i checks, and SL nitro 911 plan."
+      },
+      {
+        "fr": "Aviser le médecin ou cardiologue traitant de chaque ajustement thérapeutique ou analyse prescrite.",
+        "en": "Notify treating physician or cardiologist of every therapy adjustment or ordered lab test."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pharmasoins n’adjudique aucune payabilité RAMQ : vérifier les règles actives dans le Manuel des pharmaciens RAMQ.",
+      "en": "Pharmasoins does not adjudicate RAMQ payability: verify active eligibility directly in the official RAMQ Pharmacists Manual."
+    }
+  },
+  "externalCatalogRefs": [
+    "societe-canadienne-de-cardiologie-ccs-guidelines",
+    "ccs-dyslipidemie-2022-pocket-guide",
+    "inesss-protocole-medical-national-hypolipemiants",
+    "opq-pratique-professionnelle"
+  ],
+  "citations": [
+    {
+      "id": "ccs-dyslip-2021",
+      "authority": "CCS / Can J Cardiol",
+      "title": "2021 CCS Guidelines for the Management of Dyslipidemia (Pearson et al., 2021; PMID 33781847)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33781847/",
+      "publishedDate": "2021-08-01"
+    },
+    {
+      "id": "ccs-antiplatelet-2023",
+      "authority": "CCS / CAIC",
+      "title": "CCS/CAIC 2023 Focused Update of the Guidelines for the Use of Antiplatelet Therapy (Bainey et al., Can J Cardiol 2024; PMID 38104631)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38104631/",
+      "publishedDate": "2024-02-01"
+    },
+    {
+      "id": "augustus-2019",
+      "authority": "NEJM / AUGUSTUS",
+      "title": "Antithrombotic Therapy after ACS or PCI in Atrial Fibrillation (Lopes et al., 2019; PMID 30883055)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30883055/",
+      "publishedDate": "2019-04-18"
+    },
+    {
+      "id": "plato-2009",
+      "authority": "NEJM / PLATO",
+      "title": "Ticagrelor versus clopidogrel in acute coronary syndromes (Wallentin et al., 2009; PMID 19717846)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19717846/",
+      "publishedDate": "2009-09-10"
+    },
+    {
+      "id": "triton-2007",
+      "authority": "NEJM / TRITON-TIMI 38",
+      "title": "Prasugrel versus clopidogrel in acute coronary syndromes (Wiviott et al., 2007; PMID 17982182)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17982182/",
+      "publishedDate": "2007-11-15"
+    },
+    {
+      "id": "colcot-2019",
+      "authority": "NEJM / COLCOT",
+      "title": "Low-Dose Colchicine after Myocardial Infarction (Tardif et al., 2019; PMID 31733140)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31733140/",
+      "publishedDate": "2019-12-26"
+    },
+    {
+      "id": "lodoco2-2020",
+      "authority": "NEJM / LoDoCo2",
+      "title": "Colchicine in Patients with Chronic Coronary Disease (Nidorf et al., 2020; PMID 32865380)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32865380/",
+      "publishedDate": "2020-11-05"
+    },
+    {
+      "id": "nhlbi-angina",
+      "authority": "NIH / NHLBI",
+      "title": "Angina — Symptoms & Emergency Care (US-Gov-Public-Domain)",
+      "url": "https://www.nhlbi.nih.gov/health/angina",
+      "publishedDate": "2026-12-25"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "age_years",
+      "type": "number",
+      "unit": "years",
+      "label": { "fr": "Âge du patient (années)", "en": "Patient age (years)" }
+    },
+    {
+      "id": "acute_chest_pain_or_acs_signs",
+      "type": "boolean",
+      "label": {
+        "fr": "Douleur/oppression thoracique (bras/mâchoire), dyspnée, diaphorèse, syncope, angine crescendo ou échec nitro SL ?",
+        "en": "Acute chest pain/pressure (arm/jaw), dyspnea, diaphoresis, syncope, crescendo angina, or SL nitro failure?"
+      }
+    },
+    {
+      "id": "major_bleeding_or_melena",
+      "type": "boolean",
+      "label": {
+        "fr": "Hémorragie majeure, méléna, hématémèse ou baisse aiguë d’hémoglobine ?",
+        "en": "Major bleeding, melena, hematemesis, or acute hemoglobin drop?"
+      }
+    },
+    {
+      "id": "early_dapt_stop_request",
+      "type": "boolean",
+      "label": {
+        "fr": "Stent < 12 mois avec demande ou intention d’arrêt prématuré de la DAPT ?",
+        "en": "Stent < 12 mo with request or intent to stop DAPT prematurely?"
+      }
+    },
+    {
+      "id": "pregnant_or_lactating",
+      "type": "boolean",
+      "label": {
+        "fr": "Grossesse ou allaitement en cours ?",
+        "en": "Currently pregnant or breastfeeding?"
+      }
+    },
+    {
+      "id": "pde5i_recent_with_nitrate",
+      "type": "boolean",
+      "label": {
+        "fr": "Usage récent d’inhibiteur PDE5 (< 24 h sildénafil/vardénafil ; < 48 h tadalafil) avec prescription de nitroglycérine ?",
+        "en": "Recent PDE5i (< 24 h sildenafil/vardenafil; < 48 h tadalafil) with active nitroglycerin?"
+      }
+    },
+    {
+      "id": "ldl_mmol_l",
+      "type": "number",
+      "unit": "mmol/L",
+      "label": { "fr": "C-LDL récent (mmol/L)", "en": "Recent LDL-C (mmol/L)" }
+    },
+    {
+      "id": "egfr_ml_min",
+      "type": "number",
+      "unit": "mL/min",
+      "label": { "fr": "DFGe récent (mL/min/1,73 m²)", "en": "Recent eGFR (mL/min/1.73 m²)" }
+    },
+    {
+      "id": "recent_stent_or_acs_lt_12mo",
+      "type": "boolean",
+      "label": {
+        "fr": "SCA ou endoprothèse coronarienne < 12 mois (fenêtre thrombotique élevée) ?",
+        "en": "ACS or coronary stent < 12 mo (high thrombotic window)?"
+      }
+    },
+    {
+      "id": "high_bleeding_risk_features",
+      "type": "boolean",
+      "label": {
+        "fr": "Haut risque hémorragique (âge >= 75 ans, ulcère/saignement GI antérieur, ACO, anémie ou MRC) ?",
+        "en": "High bleeding risk (age >= 75 y, prior GI bleed/ulcer, OAC, anemia, or CKD)?"
+      }
+    },
+    {
+      "id": "on_dapt_without_ppi",
+      "type": "boolean",
+      "label": {
+        "fr": "Sous DAPT à risque GI sans IPP gastroprotecteur (pantoprazole) ?",
+        "en": "On DAPT with GI risk lacking PPI gastroprotection (pantoprazole)?"
+      }
+    },
+    {
+      "id": "clopidogrel_with_omeprazole",
+      "type": "boolean",
+      "label": {
+        "fr": "Association clopidogrel + oméprazole ou ésoméprazole (inhibition CYP2C19) ?",
+        "en": "Concomitant clopidogrel + omeprazole or esomeprazole (CYP2C19 inhibition)?"
+      }
+    },
+    {
+      "id": "strong_cyp3a4_pgp_inhibitor",
+      "type": "boolean",
+      "label": {
+        "fr": "Inhibiteur puissant CYP3A4/P-gp (clarithromycine, ritonavir/Paxlovid, cyclosporine) avec colchicine/ticagrélor ?",
+        "en": "Strong CYP3A4/P-gp inhibitor (clarithromycin, ritonavir/Paxlovid, cyclosporine) with colchicine/ticagrelor?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "cad-acute-acs-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Suspicion de SCA aigu / angine crescendo / échec nitroglycérine SL — appeler immédiatement le 911 (ne pas conduire soi-même).",
+        "en": "Suspected acute ACS / crescendo angina / SL nitro failure — call 911 immediately (never self-drive)."
+      },
+      "when": { "questionId": "acute_chest_pain_or_acs_signs", "equals": true },
+      "citationRef": "nhlbi-angina"
+    },
+    {
+      "code": "cad-major-bleeding-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Hémorragie majeure / méléna / hématémèse / chute Hb sous antiplaquettaire — diriger immédiatement au 911 / urgence.",
+        "en": "Major bleeding / melena / hematemesis / Hb drop on antiplatelet therapy — immediate 911 / ED transfer."
+      },
+      "when": { "questionId": "major_bleeding_or_melena", "equals": true },
+      "citationRef": "ccs-antiplatelet-2023"
+    },
+    {
+      "code": "cad-premature-dapt-stop-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Stent < 12 mois avec intention d’arrêt DAPT — NE PAS arrêter sans accord urgent du cardiologue (thrombose fatale).",
+        "en": "Stent < 12 mo with premature DAPT stop request — DO NOT stop without urgent cardiology approval (fatal stent thrombosis)."
+      },
+      "when": { "questionId": "early_dapt_stop_request", "equals": true },
+      "citationRef": "ccs-antiplatelet-2023"
+    },
+    {
+      "code": "cad-pde5i-nitrate-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "CI ABSOLUE nitroglycérine + PDE5i (24 h sildénafil/vardénafil ; 48 h tadalafil) — avis médical le jour même (911 si douleur/hypotension).",
+        "en": "ABSOLUTE CI nitroglycerin + PDE5i (24 h sildenafil/vardenafil; 48 h tadalafil) — same-day MD review (911 if pain/hypotension)."
+      },
+      "when": { "questionId": "pde5i_recent_with_nitrate", "equals": true },
+      "citationRef": "nhlbi-angina"
+    },
+    {
+      "code": "cad-pregnancy-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Grossesse ou allaitement — exclure statines/IECA/ARA et coordonner cardiologie/obstétrique.",
+        "en": "Pregnancy or lactation — exclude statins/ACEi/ARBs and coordinate cardiology/obstetrics."
+      },
+      "when": { "questionId": "pregnant_or_lactating", "equals": true },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "cad-pediatric-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Âge < 18 ans — exclu des protocoles coronariens autonomes adultes.",
+        "en": "Age < 18 years — excluded from adult autonomous CAD protocols."
+      },
+      "when": { "questionId": "age_years", "lte": 17 },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "cad-colchicine-egfr-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "DFGe < 30 mL/min/1,73 m² : colchicine 0,5 mg contre-indiquée ; revoir la posologie rénale des autres agents.",
+        "en": "eGFR < 30 mL/min/1.73 m²: low-dose colchicine 0.5 mg contraindicated; verify renal dosing across regimen."
+      },
+      "when": { "questionId": "egfr_ml_min", "lte": 29 },
+      "citationRef": "colcot-2019"
+    },
+    {
+      "code": "cad-cyp3a4-pgp-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "Inhibiteur puissant CYP3A4/P-gp (clarithromycine, ritonavir) : CI colchicine et ticagrélor (risque toxicité fatale/saignement).",
+        "en": "Strong CYP3A4/P-gp inhibitor (clarithromycin, ritonavir): colchicine and ticagrelor CI (fatal toxicity/bleeding risk)."
+      },
+      "when": { "questionId": "strong_cyp3a4_pgp_inhibitor", "equals": true },
+      "citationRef": "lodoco2-2020"
+    },
+    {
+      "code": "cad-clopidogrel-omeprazole-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "Oméprazole/ésoméprazole réduisent l’activation CYP2C19 du clopidogrel — substituer par pantoprazole 40 mg OD.",
+        "en": "Omeprazole/esomeprazole blunt CYP2C19 clopidogrel bioactivation — switch to pantoprazole 40 mg OD."
+      },
+      "when": { "questionId": "clopidogrel_with_omeprazole", "equals": true },
+      "citationRef": "augustus-2019"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "cad-secondary-prevention-triage",
+      "name": {
+        "fr": "Score de triage prévention secondaire / risque hémorragique post-SCA",
+        "en": "Post-ACS Secondary-Prevention & Bleeding Risk Triage Score"
+      },
+      "description": {
+        "fr": "Repère documentaire (non validé cliniquement automatiquement) regroupant C-LDL > 1,8, fenêtre DAPT < 12 mois, haut risque hémorragique, gastroprotection IPP et DFGe < 30.",
+        "en": "Documentation cue (not automatically validated) combining LDL-C > 1.8, < 12 mo stent window, high bleeding risk, missing PPI on DAPT, and eGFR < 30."
+      },
+      "citationRef": "ccs-antiplatelet-2023",
+      "items": [
+        {
+          "id": "cad-item-ldl",
+          "questionId": "ldl_mmol_l",
+          "label": { "fr": "C-LDL >= 1,8 mmol/L (+1)", "en": "LDL-C >= 1.8 mmol/L (+1)" },
+          "points": 1,
+          "when": { "questionId": "ldl_mmol_l", "gte": 1.8 }
+        },
+        {
+          "id": "cad-item-stent",
+          "questionId": "recent_stent_or_acs_lt_12mo",
+          "label": { "fr": "SCA / stent < 12 mois (+1)", "en": "ACS / stent < 12 mo (+1)" },
+          "points": 1,
+          "when": { "questionId": "recent_stent_or_acs_lt_12mo", "equals": true }
+        },
+        {
+          "id": "cad-item-hbr",
+          "questionId": "high_bleeding_risk_features",
+          "label": { "fr": "Haut risque hémorragique (+2)", "en": "High bleeding risk features (+2)" },
+          "points": 2,
+          "when": { "questionId": "high_bleeding_risk_features", "equals": true }
+        },
+        {
+          "id": "cad-item-no-ppi",
+          "questionId": "on_dapt_without_ppi",
+          "label": { "fr": "DAPT sans IPP gastroprotecteur (+1)", "en": "DAPT lacking PPI gastroprotection (+1)" },
+          "points": 1,
+          "when": { "questionId": "on_dapt_without_ppi", "equals": true }
+        },
+        {
+          "id": "cad-item-egfr",
+          "questionId": "egfr_ml_min",
+          "label": { "fr": "DFGe < 30 mL/min/1,73 m² (+1)", "en": "eGFR < 30 mL/min/1.73 m² (+1)" },
+          "points": 1,
+          "when": { "questionId": "egfr_ml_min", "lte": 29 }
+        }
+      ],
+      "bands": [
+        {
+          "id": "cad-low-risk",
+          "minScore": 0,
+          "maxScore": 1,
+          "label": { "fr": "Suivi standard prévention secondaire (0–1)", "en": "Standard secondary-prevention follow-up (0–1)" },
+          "recommendation": {
+            "fr": "Maintenir statine haute intensité, observance DAPT/piliers, vaccins PIQ et suivi lipidique annuel.",
+            "en": "Maintain high-intensity statin, DAPT/pillar adherence, PIQ immunizations, and annual lipid review."
+          }
+        },
+        {
+          "id": "cad-moderate-review",
+          "minScore": 2,
+          "maxScore": 3,
+          "label": { "fr": "Optimisation ciblée requise (2–3)", "en": "Targeted optimization needed (2–3)" },
+          "recommendation": {
+            "fr": "Intensifier lipides (ézétimibe/PCSK9i), ajouter pantoprazole si DAPT à risque GI et planifier le bilan à 4–12 sem.",
+            "en": "Intensify lipids (ezetimibe/PCSK9i), add pantoprazole for GI-risk DAPT, and schedule 4–12 wk follow-up."
+          }
+        },
+        {
+          "id": "cad-high-complexity",
+          "minScore": 4,
+          "maxScore": 6,
+          "label": { "fr": "Haute complexité thrombotique / hémorragique (4–6)", "en": "High thrombotic / bleeding complexity (4–6)" },
+          "recommendation": {
+            "fr": "Co-gestion cardiologique rapprochée : vérifier durée DAPT HBR, éviter colchicine si DFGe < 30 et assurer gastroprotection.",
+            "en": "Close cardiology co-management: review HBR DAPT duration, hold colchicine if eGFR < 30, and ensure gastroprotection."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "cad-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": { "fr": "Urgence 911 — SCA aigu ou hémorragie majeure", "en": "Emergency 911 — acute ACS or major bleeding" },
+      "rationale": {
+        "fr": "Douleur thoracique/échec nitroglycérine SL ou hémorragie majeure/méléna sous DAPT.",
+        "en": "Chest pain/SL nitro failure or major bleeding/melena on DAPT."
+      },
+      "when": { "any": [{ "redFlagSeverity": "urgent-911" }] },
+      "citationRef": "nhlbi-angina"
+    },
+    {
+      "id": "cad-refer-same-day",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Référence médicale/cardiologie le jour même", "en": "Same-day MD / cardiology referral" },
+      "rationale": {
+        "fr": "Demande d’arrêt prématuré DAPT (< 12 mois), CI PDE5i+nitrate, grossesse/allaitement ou âge < 18 ans.",
+        "en": "Premature DAPT stop request (< 12 mo), PDE5i+nitrate CI, pregnancy/lactation, or age < 18 y."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-same-day" }] },
+      "citationRef": "ccs-antiplatelet-2023"
+    },
+    {
+      "id": "cad-switch-ppi-cyp2c19",
+      "priority": 35,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Substituer oméprazole/ésoméprazole par pantoprazole sous clopidogrel", "en": "Switch omeprazole/esomeprazole to pantoprazole on clopidogrel" },
+      "rationale": {
+        "fr": "Éliminer l’inhibition CYP2C19 compromettant la bioactivation du clopidogrel tout en maintenant la gastroprotection.",
+        "en": "Eliminate CYP2C19 inhibition impairing clopidogrel bioactivation while preserving GI protection."
+      },
+      "when": { "all": [{ "questionId": "clopidogrel_with_omeprazole", "equals": true }] },
+      "citationRef": "augustus-2019"
+    },
+    {
+      "id": "cad-add-ppi-dapt",
+      "priority": 45,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Ajouter gastroprotection IPP (pantoprazole 40 mg OD) sous DAPT", "en": "Add PPI gastroprotection (pantoprazole 40 mg OD) on DAPT" },
+      "rationale": {
+        "fr": "Réduit significativement le risque d’hémorragie digestive haute chez les patients DAPT à risque élevé.",
+        "en": "Significantly lowers upper GI bleeding risk in higher-risk DAPT patients."
+      },
+      "when": { "all": [{ "questionId": "on_dapt_without_ppi", "equals": true }] },
+      "citationRef": "ccs-antiplatelet-2023"
+    },
+    {
+      "id": "cad-escalate-lipids",
+      "priority": 55,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Intensifier l’hypolipémiant (C-LDL >= 1,8 mmol/L — CCS 2021)", "en": "Intensify lipid-lowering therapy (LDL-C >= 1.8 mmol/L — CCS 2021)" },
+      "rationale": {
+        "fr": "Maximiser atorvastatine 40–80 mg / rosuvastatine 20–40 mg, puis ajouter ézétimibe 10 mg ou discuter anti-PCSK9.",
+        "en": "Maximize atorvastatin 40–80 mg / rosuvastatin 20–40 mg, then add ezetimibe 10 mg or consider PCSK9i."
+      },
+      "when": { "all": [{ "questionId": "ldl_mmol_l", "gte": 1.8 }] },
+      "citationRef": "ccs-dyslip-2021"
+    },
+    {
+      "id": "cad-high-complexity-review",
+      "priority": 65,
+      "outcome": "test-then-treat",
+      "label": { "fr": "Réviser bilans rénaux/hématologiques et plan DAPT HBR (score >= 4)", "en": "Review renal/CBC labs and HBR DAPT duration (score >= 4)" },
+      "rationale": {
+        "fr": "Profil combinant risque hémorragique et/ou rénal élevé exigeant la validation cardiologique avant tout ajout (colchicine CI si DFGe < 30).",
+        "en": "Combined bleeding and/or renal complexity warrants cardiology verification before additions (colchicine CI if eGFR < 30)."
+      },
+      "when": { "all": [{ "calculatorId": "cad-secondary-prevention-triage", "gte": 4 }] },
+      "citationRef": "colcot-2019"
+    },
+    {
+      "id": "cad-fallback-supportive",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": { "fr": "Maintenir prévention secondaire et vérifier observance/nitroglycérine SL", "en": "Maintain secondary prevention & reinforce adherence/SL nitro counseling" },
+      "rationale": {
+        "fr": "Données incomplètes ou cibles atteintes : réviser adhésion, date d’ouverture de la nitroglycérine SL, arrêt tabagique et réadaptation cardiaque.",
+        "en": "Incomplete intake or targets met: reinforce adherence, SL nitro expiry, smoking cessation, and cardiac rehabilitation."
+      },
+      "when": { "fallback": true },
+      "citationRef": "ccs-dyslip-2021"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "cad-lipid-high-intensity",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Atorvastatin or Rosuvastatin (+ Ezetimibe / PCSK9i)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Atorvastatine 40–80 mg ou rosuvastatine 20–40 mg OD ; si C-LDL > 1,8 mmol/L ajouter ézétimibe 10 mg OD, puis anti-PCSK9.",
+        "en": "Atorvastatin 40–80 mg or rosuvastatin 20–40 mg OD; if LDL-C > 1.8 mmol/L add ezetimibe 10 mg OD, then PCSK9i."
+      },
+      "duration": { "fr": "Traitement chronique indéfini", "en": "Indefinite chronic maintenance" },
+      "cautions": {
+        "fr": "Recontrôler C-LDL/ApoB/non-HDL à 4–12 sem après chaque palier. CI grossesse.",
+        "en": "Recheck LDL-C/ApoB/non-HDL 4–12 wk after each step. CI in pregnancy."
+      },
+      "citationRef": "ccs-dyslip-2021"
+    },
+    {
+      "id": "cad-dapt-ppi",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "ASA 81 mg + Ticagrelor / Clopidogrel / Prasugrel (+ Pantoprazole)",
+      "route": "PO",
+      "regimen": {
+        "fr": "AAS 81 mg OD (<= 100 mg/j sous ticagrélor !) + ticagrélor 90 mg BID (60 mg BID si prolongé > 12 mois post-IM selon cardiologue), prasugrel 10 mg OD (ICP, pas AVC/ICT ; < 60 kg -> 5 mg OD ; éviter/prudence >= 75 ans) ou clopidogrel 75 mg OD ; pantoprazole 40 mg OD si risque GI.",
+        "en": "ASA 81 mg OD (cap <= 100 mg/d w/ ticagrelor!) + ticagrelor 90 mg BID (60 mg BID if extended > 12 mo post-MI per cardiology), prasugrel 10 mg OD (PCI, no stroke/TIA; < 60 kg -> 5 mg OD; generally avoid >= 75 y), or clopidogrel 75 mg OD; pantoprazole 40 mg OD if GI risk."
+      },
+      "duration": { "fr": "12 mois post-SCA (raccourci si HBR selon cardiologue)", "en": "12 mo post-ACS (shortened if HBR per cardiology)" },
+      "cautions": {
+        "fr": "Éviter oméprazole/ésoméprazole avec clopidogrel (CYP2C19). Ne jamais cesser précocement sans cardiologue.",
+        "en": "Avoid omeprazole/esomeprazole with clopidogrel (CYP2C19). Never stop early without cardiology."
+      },
+      "citationRef": "plato-2009"
+    },
+    {
+      "id": "cad-bb-acei-arb",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Beta-blocker + ACEi/ARB (e.g., Bisoprolol + Ramipril)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Bêta-bloquant titré (bisoprolol/carvédilol si FEVG <= 40 %) + IECA/ARA titré selon PA, K+ et DFGe.",
+        "en": "Titrated beta-blocker (bisoprolol/carvedilol if LVEF <= 40%) + ACEi/ARB titrated per BP, K+, and eGFR."
+      },
+      "duration": { "fr": "Post-IM 1–3 ans ou indéfini selon FEVG", "en": "Post-MI 1–3 y or indefinite per LVEF" },
+      "cautions": {
+        "fr": "Ne jamais cesser un bêta-bloquant brusquement ; contrôler K+/SCr 1–2 sem après ajout/hausse IECA/ARA.",
+        "en": "Never abruptly stop beta-blocker; check K+/SCr 1–2 wk after ACEi/ARB start/increase."
+      },
+      "citationRef": "ccs-dyslip-2021"
+    },
+    {
+      "id": "cad-colchicine-lowdose",
+      "line": "second-line",
+      "population": "adult",
+      "medicationInn": "Colchicine (0.5 mg low-dose CV)",
+      "route": "PO",
+      "regimen": {
+        "fr": "0,5 mg PO DIE (Myinfla — ne pas confondre silencieusement avec les comprimés goutte 0,6 mg).",
+        "en": "0.5 mg PO daily (Myinfla — do not silently substitute 0.6 mg gout tablets)."
+      },
+      "duration": { "fr": "Prévention secondaire chronique", "en": "Chronic secondary prevention" },
+      "cautions": {
+        "fr": "Seuil strict DFGe >= 30 mL/min/1,73 m² ; CI avec inhibiteurs puissants CYP3A4/P-gp (clarithromycine, ritonavir/Paxlovid, cyclosporine).",
+        "en": "Strict eGFR >= 30 mL/min/1.73 m² cutoff; CI with strong CYP3A4/P-gp inhibitors (clarithromycin, ritonavir/Paxlovid, cyclosporine)."
+      },
+      "citationRef": "colcot-2019"
+    },
+    {
+      "id": "cad-sl-nitroglycerin",
+      "line": "supportive",
+      "population": "adult",
+      "medicationInn": "Nitroglycerin (SL spray or tablets)",
+      "route": "SL",
+      "regimen": {
+        "fr": "S’asseoir ; 1 vap. (0,4 mg) ou 1 comp. SL (0,3–0,6 mg). Douleur persistante 5 min après 1re dose -> 911 (max 3 doses/15 min en attendant les secours).",
+        "en": "Sit down; 1 SL spray (0.4 mg) or 1 tab (0.3–0.6 mg). Pain persisting 5 min after 1st dose -> 911 (max 3 doses/15 min awaiting EMS)."
+      },
+      "duration": { "fr": "Au besoin (angine aiguë)", "en": "PRN (acute angina)" },
+      "cautions": {
+        "fr": "CI ABSOLUE PDE5i : 24 h sildénafil/vardénafil, 48 h tadalafil (riociguat CI). Flacon ambré fermé (jeter 3–6 mois post-ouverture).",
+        "en": "ABSOLUTE PDE5i CI: 24 h sildenafil/vardenafil, 48 h tadalafil (riociguat CI). Amber glass vial (discard 3–6 mo post-open)."
+      },
+      "citationRef": "nhlbi-angina"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "cad-rehab-lifestyle",
+      "label": {
+        "fr": "Réadaptation cardiaque, cessation tabagique, éviction des AINS oraux et vaccination annuelle (influenza/pneumocoque).",
+        "en": "Cardiac rehabilitation, smoking cessation, avoidance of oral NSAIDs, and routine immunizations (influenza/pneumococcal)."
+      },
+      "citationRef": "ccs-dyslip-2021"
+    },
+    {
+      "id": "cad-nitro-5min-card",
+      "label": {
+        "fr": "Remettre la règle des 5 min de la nitroglycérine SL : ne jamais conduire soi-même et appeler le 911 dès échec à 5 min.",
+        "en": "Reinforce the 5-min SL nitroglycerin rule: never self-drive and call 911 immediately if pain persists at 5 min."
+      },
+      "citationRef": "nhlbi-angina"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "cad-lipids-dapt-check",
+      "timeframe": { "fr": "7–14 j post-SCA, 4–12 sem post-ajustement lipidique, puis revues DAPT 3/6/12 mois", "en": "7–14 d post-ACS, 4–12 wk post-lipid change, then 3/6/12 mo DAPT checks" },
+      "criteria": {
+        "fr": "C-LDL (< 1,8 mmol/L), ApoB, non-HDL, DFGe/K+, ALT, saignements, observance DAPT, IPP et date d’ouverture nitro SL.",
+        "en": "LDL-C (< 1.8 mmol/L), ApoB, non-HDL, eGFR/K+, ALT, bleeding, DAPT adherence, PPI, and SL nitro open date."
+      },
+      "actionIfNotImproved": {
+        "fr": "Intensifier vers ézétimibe/anti-PCSK9 si C-LDL >= 1,8 mmol/L ; référer en cardiologie pour désescalade HBR ou angine récurrente.",
+        "en": "Escalate to ezetimibe/PCSK9i if LDL-C >= 1.8 mmol/L; refer to cardiology for HBR de-escalation or recurrent angina."
+      },
+      "citationRef": "ccs-dyslip-2021"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "chk-cad-911",
+      "label": { "fr": "Écarter SCA aigu/échec nitro SL (911), hémorragie majeure (911), grossesse/allaitement et < 18 ans.", "en": "Exclude acute ACS/SL nitro failure (911), major bleeding (911), pregnancy/lactation, and age < 18." },
+      "citationRef": "nhlbi-angina"
+    },
+    {
+      "id": "chk-cad-dapt-ppi",
+      "label": { "fr": "Vérifier durée DAPT (stent < 12 mois), plafond AAS <= 100 mg (ticagrélor) et IPP pantoprazole (jamais oméprazole + clopidogrel).", "en": "Confirm DAPT duration (stent < 12 mo), ASA <= 100 mg cap (ticagrelor), and pantoprazole PPI (avoid omeprazole + clopidogrel)." },
+      "citationRef": "augustus-2019"
+    },
+    {
+      "id": "chk-cad-colch-pde5",
+      "label": { "fr": "Valider DFGe >= 30 et CYP3A4/P-gp pour colchicine 0,5 mg ; rappeler la CI PDE5i 24 h / 48 h avec nitro SL.", "en": "Confirm eGFR >= 30 and CYP3A4/P-gp for colchicine 0.5 mg; counsel 24 h / 48 h PDE5i CI with SL nitro." },
+      "citationRef": "colcot-2019"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "tpl-cad-chart",
+      "label": { "fr": "Consigner date post-SCA/stent, DAPT/IPP, C-LDL, DFGe et suivi nitro SL au dossier local chiffré.", "en": "Record post-ACS/stent date, DAPT/PPI, LDL-C, eGFR, and SL nitro plan in local encrypted chart." }
+    },
+    {
+      "id": "tpl-cad-md-notice",
+      "label": { "fr": "Transmettre l’avis d’ajustement ou de référence au médecin/cardiologue traitant.", "en": "Send adjustment or referral notice to the treating physician/cardiologist." }
+    }
+  ]
+}

@@ -1,0 +1,677 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-insomnie",
+  "title": {
+    "fr": "Insomnie chronique — Ajustement, TCC-I et déprescription des hypnotiques",
+    "en": "Chronic Insomnia — CBT-I, Hypnotic Adjustment & Deprescribing"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": ["sante-mentale", "maladies-chroniques", "geriatrie"],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-25",
+  "summary": {
+    "fr": "Démarche bilingue pour l’adulte avec insomnie chronique : TCC-I en 1re ligne obligatoire, score ISI (0–7, 8–14, 15–21, 22–28), dépistage 911 (suicidalité aiguë, dépression respiratoire/surdosage, opioïde+BZD) et causes secondaires (AOS, narcolepsie, parasomnie avec blessure, SJSR), déprescription BZRA/Z-drugs (25 % q1–2 sem ; Beers >= 65 ans), DORA (CI narcolepsie/CYP3A4i), doxépine faible dose et mélatonine.",
+    "en": "Bilingual pathway for adult chronic insomnia: mandatory CBT-I first-line, ISI scoring (0–7, 8–14, 15–21, 22–28), 911 triage (suicidality, respiratory depression/overdose, opioid+BZD), secondary-cause screening (OSA, narcolepsy, injurious parasomnia, RLS), BZRA/Z-drug taper (25% q1–2 wk; Beers >= 65 y), DORAs (narcolepsy CI/CYP3A4i), low-dose doxepin, and melatonin."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Composer immédiatement le 911 en cas d’idéation suicidaire active/crise psychiatrique aiguë (aussi 988 / 1-866-APPELLE / Info-Social 811 option 2), dépression respiratoire sévère, surdosage sédatif, association opioïde+BZD avec somnolence marquée, ou comportement complexe du sommeil dangereux (conduite endormie).",
+      "en": "Call 911 immediately for active suicidal ideation/acute psychiatric crisis (also 988 / 1-866-APPELLE / Info-Social 811 option 2), severe respiratory depression, sedative overdose, opioid+BZD respiratory compromise, or dangerous complex sleep behavior (sleep-driving)."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811 (triage infirmier) ou Info-Social 811 (option 2, soutien psychosocial) hors des heures d’ouverture.",
+      "en": "Without critical warning signs, direct patients to Info-Santé 811 (nurse triage) or Info-Social 811 (option 2, psychosocial support) after hours."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol built from Pottie et al. BZRA Deprescribing Guideline (Can Fam Physician 2018; PMID 29760253), Sateia et al. AASM Chronic Insomnia Guideline (J Clin Sleep Med 2017; PMID 27998379), Bastien et al. ISI Validation (Sleep Med 2001; PMID 11438246), Deprescribing.org, Choosing Wisely Canada, Health Canada zopiclone safety notice, OPQ Bill 67 guide, and NIH/NHLBI public-domain overview. Zero cite-only verbatim quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-25"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de la Loi sur la pharmacie (PL 67, décrets 1340-2026 et 1341-2026) et des normes OPQ, le pharmacien peut ajuster la pharmacothérapie hypnotique déjà prescrite chez un adulte stable, réduire progressivement un BZRA dans le cadre d’une déprescription structurée et prescrire les bilans pertinents (ex. ferritine en SJSR suspecté).",
+      "en": "Under the Québec Pharmacy Act (Bill 67, Decrees 1340-2026 & 1341-2026) and OPQ standards, pharmacists may adjust previously prescribed insomnia therapy in stable adults, lead gradual BZRA deprescribing tapers, and order relevant labs (e.g., ferritin for suspected RLS)."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-chronic-insomnia",
+        "label": {
+          "fr": "Diagnostic documenté d’insomnie chez un adulte (>= 18 ans), revue DSQ et vérification des causes secondaires (AOS, SJSR, TDM/TAG, douleur, stimulants, alcool).",
+          "en": "Documented adult insomnia (>= 18 y), DSQ review, and screening of secondary causes (OSA, RLS, MDD/GAD, pain, stimulants, alcohol)."
+        },
+        "citationRef": "aasm-insomnia-2017"
+      },
+      {
+        "id": "cbti-prioritized-isi-baseline",
+        "label": {
+          "fr": "TCC-I offerte/priorisée en 1re ligne et score ISI initial (0–28) documenté avant tout ajustement pharmacologique.",
+          "en": "CBT-I offered/prioritized first-line and baseline ISI score (0–28) documented prior to any pharmacologic adjustment."
+        },
+        "citationRef": "isi-bastien-2001"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "insomnia-acute-psych-resp-excl",
+        "label": {
+          "fr": "Idéation suicidaire active, crise psychiatrique aiguë, dépression respiratoire, surdosage sédatif ou détresse avec opioïde+BZD (911).",
+          "en": "Active suicidal ideation, acute psychiatric crisis, respiratory depression, sedative overdose, or opioid+BZD respiratory compromise (911)."
+        },
+        "citationRef": "phac-988"
+      },
+      {
+        "id": "insomnia-secondary-sleep-disorder-excl",
+        "label": {
+          "fr": "AOS non traitée, narcolepsie (CI absolue des DORA), parasomnie avec blessure ou SJSR non évalué : évaluation médicale spécialisée requise.",
+          "en": "Untreated OSA, narcolepsy (absolute DORA CI), injurious parasomnia, or unassessed RLS: specialist medical evaluation required."
+        },
+        "citationRef": "aasm-insomnia-2017"
+      },
+      {
+        "id": "insomnia-preg-lact-peds-excl",
+        "label": {
+          "fr": "Grossesse, allaitement ou âge < 18 ans : exclus de l’ajustement pharmacologique hypnotique autonome.",
+          "en": "Pregnancy, lactation, or age < 18 years: excluded from autonomous hypnotic adjustment."
+        },
+        "citationRef": "opq-pl67"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner score ISI, statut TCC-I, dépistage AOS/narcolepsie/SJSR/suicidalité, interactions CYP3A4/SNC, avertissement conduite (>= 12 h zopiclone) et plan de réduction BZRA.",
+        "en": "Document ISI score, CBT-I status, OSA/narcolepsy/RLS/suicide screen, CYP3A4/CNS interactions, driving warning (>= 12 h zopiclone), and BZRA taper schedule."
+      },
+      {
+        "fr": "Notifier le médecin/IPS traitant de toute modification posologique, tentative de déprescription ou référence pour trouble secondaire.",
+        "en": "Notify the treating physician/NP of any dose adjustment, deprescribing taper, or secondary-disorder referral."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pharmasoins n’effectue aucune adjudication RAMQ : vérifier les règles actives directement dans le Manuel des pharmaciens RAMQ.",
+      "en": "Pharmasoins does not adjudicate RAMQ payability: verify active coverage and billing rules directly in the official RAMQ Pharmacists Manual."
+    }
+  },
+  "externalCatalogRefs": [
+    "deprescribing-org-algorithmes-de-deprescription",
+    "reseau-canadien-pour-la-deprescription-caden",
+    "ags-beers-criteria-geriatrie",
+    "opq-pratique-professionnelle"
+  ],
+  "citations": [
+    {
+      "id": "pottie-bzra-2018",
+      "authority": "Can Fam Physician / Deprescribing.org",
+      "title": "Deprescribing benzodiazepine receptor agonists: Evidence-based clinical practice guideline (Pottie et al., 2018; PMID 29760253)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29760253/",
+      "publishedDate": "2018-05-01"
+    },
+    {
+      "id": "aasm-insomnia-2017",
+      "authority": "AASM / J Clin Sleep Med",
+      "title": "Clinical Practice Guideline for the Pharmacologic Treatment of Chronic Insomnia in Adults (Sateia et al., 2017; PMID 27998379)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27998379/",
+      "publishedDate": "2017-02-15"
+    },
+    {
+      "id": "isi-bastien-2001",
+      "authority": "Sleep Medicine",
+      "title": "Validation of the Insomnia Severity Index as an outcome measure for insomnia research (Bastien et al., 2001; PMID 11438246)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/11438246/",
+      "publishedDate": "2001-07-01"
+    },
+    {
+      "id": "deprescribing-org",
+      "authority": "Deprescribing.org",
+      "title": "Benzodiazepine Receptor Agonist (BZRA) Deprescribing Algorithm",
+      "url": "https://deprescribing.org/",
+      "publishedDate": "2026-12-25"
+    },
+    {
+      "id": "cwc-insomnia",
+      "authority": "Choosing Wisely Canada",
+      "title": "Choosing Wisely Canada — Avoid Antipsychotics & BZRAs for Primary Insomnia",
+      "url": "https://choosingwiselycanada.org/",
+      "publishedDate": "2026-12-25"
+    },
+    {
+      "id": "hc-zopiclone",
+      "authority": "Health Canada",
+      "title": "Imovane (zopiclone) — Dosage Recommendations to Minimize Next-Day Impairment (OGL-Canada-2.0)",
+      "url": "https://recalls-rappels.canada.ca/en",
+      "publishedDate": "2014-11-18"
+    },
+    {
+      "id": "phac-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-25"
+    },
+    {
+      "id": "nhlbi-insomnia",
+      "authority": "NIH / NHLBI",
+      "title": "Insomnia Overview (US-Gov-Public-Domain)",
+      "url": "https://www.nhlbi.nih.gov/health/insomnia",
+      "publishedDate": "2026-12-25"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "age_years",
+      "type": "number",
+      "unit": "years",
+      "label": { "fr": "Âge du patient (années)", "en": "Patient age (years)" }
+    },
+    {
+      "id": "suicidal_ideation_or_psych_crisis",
+      "type": "boolean",
+      "label": {
+        "fr": "Idéation suicidaire active, intention d’automutilation ou crise psychiatrique aiguë ?",
+        "en": "Active suicidal ideation, self-harm intent, or acute psychiatric crisis?"
+      }
+    },
+    {
+      "id": "sedative_overdose_or_respiratory_depression",
+      "type": "boolean",
+      "label": {
+        "fr": "Dépression respiratoire sévère, surdosage sédatif ou détresse avec association opioïde + BZD ?",
+        "en": "Severe respiratory depression, sedative overdose, or opioid + BZD respiratory compromise?"
+      }
+    },
+    {
+      "id": "complex_sleep_behavior_history",
+      "type": "boolean",
+      "label": {
+        "fr": "Épisode récent de somnambulisme, conduite endormie ou autre comportement complexe du sommeil ?",
+        "en": "Recent sleepwalking, sleep-driving, or other complex sleep behavior?"
+      }
+    },
+    {
+      "id": "pregnant_or_lactating",
+      "type": "boolean",
+      "label": {
+        "fr": "Grossesse ou allaitement en cours ?",
+        "en": "Currently pregnant or breastfeeding?"
+      }
+    },
+    {
+      "id": "suspected_secondary_sleep_disorder",
+      "type": "boolean",
+      "label": {
+        "fr": "AOS suspectée (ronflements/apnées), narcolepsie, parasomnie avec blessure ou SJSR non investigué ?",
+        "en": "Suspected OSA (snoring/apneas), narcolepsy, parasomnia with injury, or unassessed restless legs?"
+      }
+    },
+    {
+      "id": "isi_score",
+      "type": "number",
+      "unit": "points",
+      "min": 0,
+      "max": 28,
+      "label": {
+        "fr": "Score ISI (Insomnia Severity Index, 0–28)",
+        "en": "ISI score (Insomnia Severity Index, 0–28)"
+      }
+    },
+    {
+      "id": "cbti_initiated_or_completed",
+      "type": "boolean",
+      "label": {
+        "fr": "TCC-I (contrôle du stimulus, restriction du sommeil, hygiène) amorcée ou documentée ?",
+        "en": "CBT-I (stimulus control, sleep restriction, sleep hygiene) initiated or documented?"
+      }
+    },
+    {
+      "id": "current_bzra_or_bzd_use",
+      "type": "boolean",
+      "label": {
+        "fr": "Usage actif d’hypnotique Z / BZRA (zopiclone, zolpidem, eszopiclone) ou benzodiazépine ?",
+        "en": "Current BZRA/Z-drug (zopiclone, zolpidem, eszopiclone) or benzodiazepine use?"
+      }
+    },
+    {
+      "id": "hepatic_impairment_or_cyp3a4i",
+      "type": "boolean",
+      "label": {
+        "fr": "Insuffisance hépatique/rénale ou prise d’un inhibiteur/inducteur CYP3A4 ?",
+        "en": "Hepatic/renal impairment or concomitant CYP3A4 inhibitor/inducer?"
+      }
+    },
+    {
+      "id": "concomitant_opioid_or_alcohol",
+      "type": "boolean",
+      "label": {
+        "fr": "Prise concomitante d’opioïde, d’autre dépresseur SNC ou d’alcool sans détresse aiguë ?",
+        "en": "Concomitant opioid, other CNS depressant, or alcohol without acute distress?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "ins-suicide-crisis-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Idéation suicidaire active / crise psychiatrique aiguë — appeler immédiatement le 911 (et 988 / 1-866-APPELLE / Info-Social 811 option 2).",
+        "en": "Active suicidal ideation / acute psychiatric crisis — call 911 immediately (plus 988 / 1-866-APPELLE / Info-Social 811 option 2)."
+      },
+      "when": { "questionId": "suicidal_ideation_or_psych_crisis", "equals": true },
+      "citationRef": "phac-988"
+    },
+    {
+      "code": "ins-resp-overdose-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Dépression respiratoire sévère, surdosage sédatif ou détresse opioïde + BZD — appeler le 911 (naloxone si opioïde suspecté).",
+        "en": "Severe respiratory depression, sedative overdose, or opioid + BZD compromise — call 911 (naloxone if opioid suspected)."
+      },
+      "when": { "questionId": "sedative_overdose_or_respiratory_depression", "equals": true },
+      "citationRef": "hc-zopiclone"
+    },
+    {
+      "code": "ins-complex-sleep-behavior",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Comportement complexe du sommeil (somnambulisme/conduite endormie) — cesser immédiatement l’hypnotique Z et référer (911 si blessure/danger).",
+        "en": "Complex sleep behavior (sleepwalking/sleep-driving) — STOP Z-drug immediately and refer (911 if injury/danger)."
+      },
+      "when": { "questionId": "complex_sleep_behavior_history", "equals": true },
+      "citationRef": "hc-zopiclone"
+    },
+    {
+      "code": "ins-secondary-disorder-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "AOS, narcolepsie, parasomnie avec blessure ou SJSR suspecté — référence médicale (DORA CI en narcolepsie ; ferritine < 75 µg/L si SJSR).",
+        "en": "Suspected OSA, narcolepsy, injurious parasomnia, or RLS — MD referral (DORAs CI in narcolepsy; check ferritin < 75 µg/L if RLS)."
+      },
+      "when": { "questionId": "suspected_secondary_sleep_disorder", "equals": true },
+      "citationRef": "aasm-insomnia-2017"
+    },
+    {
+      "code": "ins-pregnancy-lactation-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Grossesse ou allaitement — privilégier TCC-I et référer au médecin/obstétricien avant tout hypnotique.",
+        "en": "Pregnancy or lactation — prioritize CBT-I and refer to physician/obstetrics before any hypnotic."
+      },
+      "when": { "questionId": "pregnant_or_lactating", "equals": true },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "ins-pediatric-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Âge < 18 ans — exclu de l’ajustement pharmacologique hypnotique autonome chez l’adulte.",
+        "en": "Age < 18 years — excluded from adult autonomous hypnotic pharmacotherapy adjustment."
+      },
+      "when": { "questionId": "age_years", "lte": 17 },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "ins-beers-elderly-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "Critères de Beers (>= 65 ans) : BZRAs/Z-drugs augmentent nettement chutes, délirium et fractures de hanche — prioriser déprescription progressive.",
+        "en": "Beers Criteria (>= 65 y): BZRAs/Z-drugs markedly increase falls, delirium, and hip fractures — prioritize gradual deprescribing."
+      },
+      "when": { "questionId": "age_years", "gte": 65 },
+      "citationRef": "pottie-bzra-2018"
+    },
+    {
+      "code": "ins-opioid-cns-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "Co-exposition opioïde/alcool/sédatif : risque accru de sédation et dépression respiratoire ; revoir indication et accès naloxone.",
+        "en": "Concomitant opioid/alcohol/sedative exposure: elevated sedation and respiratory depression risk; review indication and naloxone access."
+      },
+      "when": { "questionId": "concomitant_opioid_or_alcohol", "equals": true },
+      "citationRef": "hc-zopiclone"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "isi-severity-index",
+      "name": {
+        "fr": "Indice de gravité de l’insomnie (ISI) — Tranche / plancher",
+        "en": "Insomnia Severity Index (ISI) — Band-Floor Mapper"
+      },
+      "description": {
+        "fr": "Stratification documentaire du score ISI (0–28) en 4 paliers validés (0–7, 8–14, 15–21, 22–28) affichée au plancher de chaque tranche ; le score ISI exact est consigné dans la question isi_score.",
+        "en": "Documentation stratification of the ISI score (0–28) across 4 validated bands (0–7, 8–14, 15–21, 22–28) displayed at each band floor; exact raw ISI is logged in intake question isi_score."
+      },
+      "citationRef": "isi-bastien-2001",
+      "items": [
+        {
+          "id": "isi-band-8",
+          "questionId": "isi_score",
+          "label": { "fr": "Tranche ISI >= 8 — insomnie sous-clinique (+8)", "en": "ISI >= 8 — subthreshold band (+8)" },
+          "points": 8,
+          "when": { "questionId": "isi_score", "gte": 8 }
+        },
+        {
+          "id": "isi-band-15",
+          "questionId": "isi_score",
+          "label": { "fr": "Tranche ISI >= 15 — insomnie modérée (+7)", "en": "ISI >= 15 — moderate band (+7)" },
+          "points": 7,
+          "when": { "questionId": "isi_score", "gte": 15 }
+        },
+        {
+          "id": "isi-band-22",
+          "questionId": "isi_score",
+          "label": { "fr": "Tranche ISI >= 22 — insomnie sévère (+7)", "en": "ISI >= 22 — severe band (+7)" },
+          "points": 7,
+          "when": { "questionId": "isi_score", "gte": 22 }
+        }
+      ],
+      "bands": [
+        {
+          "id": "isi-none",
+          "minScore": 0,
+          "maxScore": 7,
+          "label": { "fr": "Aucune insomnie cliniquement significative (0–7)", "en": "No clinically significant insomnia (0–7)" },
+          "recommendation": {
+            "fr": "Maintenir l’hygiène du sommeil/TCC-I et évaluer le sevrage progressif de tout BZRA actif.",
+            "en": "Maintain sleep hygiene/CBT-I and evaluate gradual tapering of any active BZRA."
+          }
+        },
+        {
+          "id": "isi-subthreshold",
+          "minScore": 8,
+          "maxScore": 14,
+          "label": { "fr": "Insomnie sous-clinique (8–14)", "en": "Subthreshold insomnia (8–14)" },
+          "recommendation": {
+            "fr": "Renforcer la TCC-I en 1re ligne et corriger les facteurs aggravants (caféine, alcool, horaires, médicaments).",
+            "en": "Reinforce first-line CBT-I and address perpetuating factors (caffeine, alcohol, schedule, drugs)."
+          }
+        },
+        {
+          "id": "isi-moderate",
+          "minScore": 15,
+          "maxScore": 21,
+          "label": { "fr": "Insomnie clinique modérée (15–21)", "en": "Moderate clinical insomnia (15–21)" },
+          "recommendation": {
+            "fr": "Assurer une TCC-I structurée ; si échec documenté, discuter DORA/doxépine faible dose ou court terme minimal.",
+            "en": "Ensure structured CBT-I; if documented inadequate response, review DORA/low-dose doxepin or brief minimal dose."
+          }
+        },
+        {
+          "id": "isi-severe",
+          "minScore": 22,
+          "maxScore": 28,
+          "label": { "fr": "Insomnie clinique sévère (22–28)", "en": "Severe clinical insomnia (22–28)" },
+          "recommendation": {
+            "fr": "Dépister comorbidités psychiatriques/suicidalité et causes secondaires (AOS/SJSR) ; TCC-I + coordination médicale rapide.",
+            "en": "Screen psychiatric comorbidities/suicidality and secondary causes (OSA/RLS); CBT-I + prompt medical coordination."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "ins-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": { "fr": "Urgence 911 — suicidalité aiguë ou détresse respiratoire/surdosage", "en": "Emergency 911 — acute suicidality or respiratory depression/overdose" },
+      "rationale": {
+        "fr": "Idéation suicidaire active, crise psychiatrique, dépression respiratoire sévère ou surdosage opioïde/BZD exigeant le 911 immédiat.",
+        "en": "Active suicidal ideation, psychiatric crisis, severe respiratory depression, or opioid/BZD overdose requiring immediate 911."
+      },
+      "when": { "any": [{ "redFlagSeverity": "urgent-911" }] },
+      "citationRef": "phac-988"
+    },
+    {
+      "id": "ins-refer-same-day",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Référence médicale — cause secondaire, comportement complexe, grossesse ou < 18 ans", "en": "MD referral — secondary disorder, complex sleep behavior, pregnancy, or < 18 y" },
+      "rationale": {
+        "fr": "AOS, narcolepsie, parasomnie avec blessure, SJSR, somnambulisme/conduite endormie, grossesse/allaitement ou âge < 18 ans.",
+        "en": "OSA, narcolepsy, injurious parasomnia, RLS, sleepwalking/sleep-driving, pregnancy/lactation, or age < 18 y."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-same-day" }] },
+      "citationRef": "aasm-insomnia-2017"
+    },
+    {
+      "id": "ins-cbti-first-line-gate",
+      "priority": 35,
+      "outcome": "test-then-treat",
+      "label": { "fr": "Prioriser la TCC-I et documenter l’évaluation secondaire avant tout hypnotique", "en": "Prioritize CBT-I and document secondary-cause screen before hypnotics" },
+      "rationale": {
+        "fr": "La TCC-I est la 1re ligne obligatoire ; évaluer ISI, habitudes de sommeil et cause secondaire (ex. ferritine en SJSR) avant d’escalader.",
+        "en": "CBT-I is mandatory first-line; assess ISI, sleep habits, and secondary causes (e.g., ferritin for RLS) prior to pharmacotherapy."
+      },
+      "when": {
+        "all": [
+          { "questionId": "cbti_initiated_or_completed", "equals": false },
+          { "questionId": "isi_score", "gte": 8 }
+        ]
+      },
+      "citationRef": "cwc-insomnia"
+    },
+    {
+      "id": "ins-deprescribe-bzra-elderly",
+      "priority": 45,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Amorcer la déprescription progressive BZRA/BZD chez l’aîné (>= 65 ans)", "en": "Initiate gradual BZRA/BZD deprescribing taper in older adults (>= 65 y)" },
+      "rationale": {
+        "fr": "Critères de Beers et Deprescribing.org : réduire la dose de 25 % q1–2 sem (puis 12,5 % en fin de sevrage) en parallèle à la TCC-I.",
+        "en": "Beers Criteria & Deprescribing.org: taper 25% every 1–2 wk (12.5% near completion) alongside ongoing CBT-I."
+      },
+      "when": {
+        "all": [
+          { "questionId": "current_bzra_or_bzd_use", "equals": true },
+          { "questionId": "age_years", "gte": 65 }
+        ]
+      },
+      "citationRef": "pottie-bzra-2018"
+    },
+    {
+      "id": "ins-cyp3a4-hepatic-cap",
+      "priority": 55,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Plafonner ou réviser la dose (insuffisance hépatique/rénale ou CYP3A4)", "en": "Cap or adjust dose for hepatic/renal impairment or CYP3A4 interaction" },
+      "rationale": {
+        "fr": "Limiter zopiclone à 3,75 mg HS initial (plafond réglementaire Santé Canada 5 mg chez aîné/IH/IR/CYP3A4i ; max adulte 7,5 mg), plafonner daridorexant 25 mg et lemborexant 5 mg (Child-Pugh B ; éviter Child-Pugh C) et éviter lemborexant avec inhibiteur modéré/puissant CYP3A4.",
+        "en": "Start zopiclone at 3.75 mg HS (Health Canada ceiling 5 mg in elderly/hepatic/renal/CYP3A4i; adult max 7.5 mg), cap daridorexant 25 mg & lemborexant 5 mg (Child-Pugh B; avoid Child-Pugh C), and avoid lemborexant with moderate/strong CYP3A4 inhibitors."
+      },
+      "when": {
+        "all": [
+          { "questionId": "current_bzra_or_bzd_use", "equals": true },
+          { "questionId": "hepatic_impairment_or_cyp3a4i", "equals": true }
+        ]
+      },
+      "citationRef": "hc-zopiclone"
+    },
+    {
+      "id": "ins-optimize-post-cbti",
+      "priority": 65,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Optimiser une option ciblée après TCC-I documentée (ISI >= 15)", "en": "Optimize targeted therapy after documented CBT-I (ISI >= 15)" },
+      "rationale": {
+        "fr": "Privilégier DORA (CI narcolepsie), doxépine 3–6 mg ou réduction vers la dose minimale efficace ; éviter la quétiapine.",
+        "en": "Favor DORA (CI narcolepsy), low-dose doxepin 3–6 mg, or lowest effective short-term dose; avoid quetiapine."
+      },
+      "when": {
+        "all": [
+          { "questionId": "cbti_initiated_or_completed", "equals": true },
+          { "calculatorId": "isi-severity-index", "gte": 15 }
+        ]
+      },
+      "citationRef": "aasm-insomnia-2017"
+    },
+    {
+      "id": "ins-fallback-supportive",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": { "fr": "Soutien TCC-I, hygiène du sommeil et réévaluation ISI", "en": "Supportive CBT-I, sleep hygiene & ISI follow-up" },
+      "rationale": {
+        "fr": "Insomnie légère ou données incomplètes : maintenir les mesures non pharmacologiques et planifier un suivi à 2–4 semaines.",
+        "en": "Mild symptoms or incomplete intake: sustain non-pharmacologic strategies and reassess in 2–4 weeks."
+      },
+      "when": { "fallback": true },
+      "citationRef": "nhlbi-insomnia"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "ins-dora-option",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Daridorexant or Lemborexant",
+      "route": "PO",
+      "regimen": {
+        "fr": "Daridorexant 25–50 mg HS (>= 7 h de fenêtre sommeil ; max 25 mg Child-Pugh B, éviter Child-Pugh C) ou lemborexant 5–10 mg HS (max 5 mg si Child-Pugh B ; éviter Child-Pugh C).",
+        "en": "Daridorexant 25–50 mg HS (>= 7 h sleep window; max 25 mg Child-Pugh B, avoid Child-Pugh C) or lemborexant 5–10 mg HS (max 5 mg Child-Pugh B; avoid Child-Pugh C)."
+      },
+      "duration": { "fr": "Réévaluer à 2–4 semaines selon ISI", "en": "Reassess at 2–4 weeks via ISI" },
+      "cautions": {
+        "fr": "CI ABSOLUE : narcolepsie. Ajuster/éviter avec inhibiteurs ou inducteurs CYP3A4 (daridorexant max 25 mg si inhibiteur modéré, éviter puissant ; lemborexant à éviter avec inhibiteur modéré ou puissant). Moins de chutes/rebond que BZRA.",
+        "en": "ABSOLUTE CI: narcolepsy. Avoid/adjust with CYP3A4 inhibitors or inducers (daridorexant max 25 mg w/ moderate, avoid strong; avoid lemborexant w/ moderate or strong CYP3A4 inhibitors). Lower rebound/dependence than BZRAs."
+      },
+      "citationRef": "aasm-insomnia-2017"
+    },
+    {
+      "id": "ins-doxepin-lowdose",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Doxepin (low-dose)",
+      "route": "PO",
+      "regimen": {
+        "fr": "3 mg à 6 mg PO HS (30 min avant coucher, >= 3 h après repas ; insomnie de maintien).",
+        "en": "3 mg to 6 mg PO HS (30 min pre-bed, >= 3 h post-meal; sleep maintenance)."
+      },
+      "duration": { "fr": "Réévaluation périodique", "en": "Periodic reassessment" },
+      "cautions": {
+        "fr": "À 3–6 mg, action sélective H1 avec faible charge anticholinergique. Éviter IMAO < 14 j et glaucome à angle fermé non traité.",
+        "en": "At 3–6 mg, selective H1 antagonism limits anticholinergic burden. Avoid MAOi < 14 d and untreated angle-closure glaucoma."
+      },
+      "citationRef": "aasm-insomnia-2017"
+    },
+    {
+      "id": "ins-melatonin-otc",
+      "line": "supportive",
+      "population": "adult",
+      "medicationInn": "Melatonin",
+      "route": "PO",
+      "regimen": {
+        "fr": "0,5 mg à 5 mg PO HS (en complément TCC-I / décalage de phase).",
+        "en": "0.5 mg to 5 mg PO HS (adjunct to CBT-I / circadian delay)."
+      },
+      "duration": { "fr": "Court terme / réévaluation 2–4 sem", "en": "Short-term / review at 2–4 wk" },
+      "cautions": {
+        "fr": "Produit de santé naturel MVL (aucun acte RAMQ). Effet modeste en insomnie primaire ; vérifier la qualité et interactions warfarine.",
+        "en": "OTC natural health product (no RAMQ billing link). Modest efficacy in primary insomnia; screen warfarin interaction."
+      },
+      "citationRef": "aasm-insomnia-2017"
+    },
+    {
+      "id": "ins-zdrugs-short-term",
+      "line": "second-line",
+      "population": "adult",
+      "medicationInn": "Zopiclone, Zolpidem SL, or Eszopiclone",
+      "route": "PO",
+      "regimen": {
+        "fr": "Court terme (<= 7–10 j à 4 sem max) : zopiclone 3,75 mg (max 7,5 mg), zolpidem SL 5 mg (femme/aîné), eszopiclone 1 mg (max 2 mg aîné).",
+        "en": "Short-term (<= 7–10 d to 4 wk max): zopiclone 3.75 mg (max 7.5 mg), zolpidem SL 5 mg (women/elderly), eszopiclone 1 mg (max 2 mg elderly)."
+      },
+      "duration": { "fr": "<= 7–10 jours (4 semaines max)", "en": "<= 7–10 days (4 weeks max)" },
+      "cautions": {
+        "fr": "Zopiclone : altération conduite >= 12 h ; plafonner 3,75 mg si aîné/MRC/hépatique/CYP3A4i. Arrêt immédiat si comportement complexe. JAMAIS quétiapine ni antihistaminique 1re gén.",
+        "en": "Zopiclone: >= 12 h driving impairment; cap 3.75 mg if elderly/CKD/hepatic/CYP3A4i. Stop immediately for complex sleep behaviors. NEVER quetiapine or 1st-gen antihistamines."
+      },
+      "citationRef": "hc-zopiclone"
+    },
+    {
+      "id": "ins-bzra-taper",
+      "line": "special-population",
+      "population": "geriatric",
+      "medicationInn": "BZRA / Benzodiazepine (Deprescribing Taper)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Schéma Deprescribing.org : réduire la dose de 25 % toutes les 1–2 semaines (puis 12,5 % vers la fin), ou jours sans médicament si comprimé insécable.",
+        "en": "Deprescribing.org taper: reduce dose by 25% every 1–2 weeks (12.5% near the end), or alternate drug-free days if tablet cannot split."
+      },
+      "duration": { "fr": "8 à 16 semaines typiquement", "en": "Typically 8 to 16 weeks" },
+      "cautions": {
+        "fr": "Critères de Beers (>= 65 ans) : chutes, délirium, fractures de hanche. Prévenir insomnie de rebond transitoire ; ne pas arrêter brutalement si forte dose/long cours.",
+        "en": "Beers Criteria (>= 65 y): falls, delirium, hip fractures. Counsel on transient rebound insomnia; avoid abrupt stop after chronic/high-dose use."
+      },
+      "citationRef": "pottie-bzra-2018"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "ins-cbti-core",
+      "label": {
+        "fr": "TCC-I en 1re ligne obligatoire : contrôle du stimulus, restriction du sommeil, heure de lever fixe, retrait des écrans/caféine/alcool tardifs.",
+        "en": "Mandatory first-line CBT-I: stimulus control, sleep restriction, fixed wake time, and avoiding late screens, caffeine, or alcohol."
+      },
+      "citationRef": "cwc-insomnia"
+    },
+    {
+      "id": "ins-avoid-quetiapine",
+      "label": {
+        "fr": "Choisir avec soin : éviter quétiapine et antihistaminiques 1re gén. (diphénhydramine/doxylamine) en insomnie primaire non compliquée.",
+        "en": "Choosing Wisely: avoid quetiapine and 1st-gen antihistamines (diphenhydramine/doxylamine) for uncomplicated primary insomnia."
+      },
+      "citationRef": "cwc-insomnia"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "ins-review-2-4wk",
+      "timeframe": { "fr": "Toutes les 2 à 4 semaines (1–2 sem lors d’un palier de sevrage BZRA)", "en": "Every 2 to 4 weeks (1–2 wk per BZRA taper step)" },
+      "criteria": {
+        "fr": "Répéter ISI, vérifier somnolence diurne/conduite >= 12 h, chutes, symptômes de sevrage, comportements complexes et adhésion TCC-I.",
+        "en": "Repeat ISI, review daytime somnolence/>= 12 h driving, falls, withdrawal symptoms, complex behaviors, and CBT-I adherence."
+      },
+      "actionIfNotImproved": {
+        "fr": "Maintenir palier 1–2 sem supplémentaires si sevrage difficile ; référer en médecine du sommeil si ISI >= 15 persistant ou cause secondaire suspectée.",
+        "en": "Hold taper step 1–2 extra wk if withdrawal flares; refer for sleep-medicine review if persistent ISI >= 15 or secondary cause suspected."
+      },
+      "citationRef": "pottie-bzra-2018"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "chk-ins-911-secondary",
+      "label": { "fr": "Écarter suicidalité (911/988), dépression respiratoire/opioïde+BZD (911), AOS, narcolepsie, parasomnie, SJSR, grossesse et < 18 ans.", "en": "Exclude suicidality (911/988), respiratory depression/opioid+BZD (911), OSA, narcolepsy, parasomnia, RLS, pregnancy, and age < 18." },
+      "citationRef": "aasm-insomnia-2017"
+    },
+    {
+      "id": "chk-ins-cbti-isi",
+      "label": { "fr": "Documenter TCC-I en 1re ligne et le score ISI (0–28) avant tout ajustement hypnotique.", "en": "Document first-line CBT-I and ISI score (0–28) before adjusting hypnotics." },
+      "citationRef": "isi-bastien-2001"
+    },
+    {
+      "id": "chk-ins-beers-cyp",
+      "label": { "fr": "Vérifier Beers (>= 65 ans), plan de sevrage 25 % q1–2 sem, CYP3A4 et avertissement conduite >= 12 h.", "en": "Check Beers (>= 65 y), 25% q1–2 wk taper plan, CYP3A4 interactions, and >= 12 h driving warning." },
+      "citationRef": "pottie-bzra-2018"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "tpl-ins-chart",
+      "label": { "fr": "Consigner score ISI, TCC-I, dépistage secondaire/suicidalité et plan BZRA au dossier local chiffré.", "en": "Record ISI score, CBT-I, secondary/suicide screen, and BZRA taper plan in local encrypted chart." }
+    },
+    {
+      "id": "tpl-ins-md-notice",
+      "label": { "fr": "Transmettre l’avis de déprescription ou d’ajustement au médecin/IPS traitant.", "en": "Send deprescribing or adjustment notice to the treating physician/NP." }
+    }
+  ]
+}

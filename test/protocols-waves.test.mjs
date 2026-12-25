@@ -245,8 +245,8 @@ export function synthesizeMatchingAnswers(protocol, whenClause) {
   return answers;
 }
 
-test('all 63 v2 protocols match exact wave counts, schema validity, 911/811 routing, and community-proposed unverified status', () => {
-  assert.equal(V2_PROTOCOLS.length, 63);
+test('all 67 v2 protocols match exact wave counts, schema validity, 911/811 routing, and community-proposed unverified status', () => {
+  assert.equal(V2_PROTOCOLS.length, 67);
 
   const counts = {};
   for (const { file, protocol } of V2_PROTOCOLS) {
@@ -262,7 +262,7 @@ test('all 63 v2 protocols match exact wave counts, schema validity, 911/811 rout
 
   assert.deepEqual(counts, {
     PL67: 10,
-    'chronic-adjustment': 17,
+    'chronic-adjustment': 21,
     PL31: 9,
     PL41: 27,
   });

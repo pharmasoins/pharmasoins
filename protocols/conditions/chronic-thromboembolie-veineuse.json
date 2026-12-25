@@ -1,0 +1,696 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-thromboembolie-veineuse",
+  "title": {
+    "fr": "Thromboembolie veineuse (TVP/EP) — Durée, AOD rénal et suivi sécuritaire",
+    "en": "Venous Thromboembolism (DVT/PE) — Duration, Renal DOAC Dosing & Monitoring"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": ["cardiologie", "hematologie", "maladies-chroniques"],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-25",
+  "summary": {
+    "fr": "Démarche bilingue pour la TVP/EP confirmée : durée provoquée (3–6 mois) vs non provoquée/prolongée à dose réduite (apixaban 2,5 mg BID, rivaroxaban 10 mg OD >= 6 mois), ajustement rénal Cockcroft-Gault (rivaroxaban 15/20 mg AVEC aliments), warfarine obligatoire en SAPL triple-positif, prudence cancer GI/GU, HBPM en grossesse et triage 911 EP/hémorragie.",
+    "en": "Bilingual confirmed DVT/PE pathway: provoked (3–6 mo) vs extended reduced-dose therapy (apixaban 2.5 mg BID, rivaroxaban 10 mg OD >= 6 mo), Cockcroft-Gault renal dosing (rivaroxaban 15/20 mg WITH food), warfarin mandatory in triple-positive APS, cancer GI/GU caution, pregnancy LMWH-only, and 911 PE/bleeding triage."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Composer immédiatement le 911 en cas de dyspnée aiguë, douleur thoracique pleurétique, hémoptysie, syncope, tachycardie/hypotension (EP suspectée), phlegmasia cerulea dolens (jambe cyanotique/froide/très douloureuse), ou hémorragie majeure/intracrânienne/digestive.",
+      "en": "Call 911 immediately for acute dyspnea, pleuritic chest pain, hemoptysis, syncope, tachycardia/hypotension (suspected PE), phlegmasia cerulea dolens (cyanotic/painful/ischemic leg), or major/intracranial/GI bleeding."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe d’embolie pulmonaire, de TVP aiguë non évaluée ou de saignement majeur, orienter vers Info-Santé 811 hors des heures d’ouverture.",
+      "en": "Without suspected PE, unassessed acute DVT, or major bleeding, direct patients to Info-Santé 811 after hours."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol from Thrombosis Canada Clinical Guides, ASH 2020 VTE Guidelines (PMID 33007077), CHEST 2021 VTE Update (PMID 34352278), AMPLIFY (PMID 23808982), AMPLIFY-EXT (PMID 23216615), EINSTEIN-DVT (PMID 21128814), EINSTEIN CHOICE (PMID 28316279), CARAVAGGIO (PMID 32223112), Pengo APS trial (PMID 30002145), OPQ Bill 67 guide, and NIH/NHLBI VTE overview. Zero RAMQ claims.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-25"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de la Loi sur la pharmacie (PL 67, décrets 1340-2026 et 1341-2026) et des normes OPQ, le pharmacien peut ajuster la dose d’un anticoagulant selon la ClCr Cockcroft-Gault (ou RNI pour warfarine), vérifier la transition dose d’attaque vers entretien et prescrire les bilans de suivi (créatinine, Hb, PLT, RNI).",
+      "en": "Under the Québec Pharmacy Act (Bill 67, Decrees 1340-2026 & 1341-2026) and OPQ standards, pharmacists may adjust anticoagulant dosing per Cockcroft-Gault CrCl (or INR for warfarin), verify loading-to-maintenance step-downs, and order monitoring labs (SCr, Hb, PLT, INR)."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-vte-event",
+        "label": {
+          "fr": "Épisode de TVP/EP confirmé par imagerie avec caractère provoqué/non provoqué/cancer documenté et plan de durée cible.",
+          "en": "Imaging-confirmed DVT/PE with documented provocation status (provoked/unprovoked/cancer) and target duration plan."
+        },
+        "citationRef": "thrombosis-canada-guides"
+      },
+      {
+        "id": "recent-cg-crcl-cbc",
+        "label": {
+          "fr": "ClCr Cockcroft-Gault récente (poids + créatinine), hémoglobine, plaquettes et revue des interactions CYP3A4/P-gp/AINS.",
+          "en": "Recent Cockcroft-Gault CrCl (weight + SCr), hemoglobin, platelets, and CYP3A4/P-gp/NSAID interaction check."
+        },
+        "citationRef": "ash-vte-2020"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "vte-pe-bleed-911-excl",
+        "label": {
+          "fr": "EP suspectée, phlegmasia cerulea dolens ou hémorragie majeure/intracrânienne/GI (911 immédiat).",
+          "en": "Suspected PE, phlegmasia cerulea dolens, or major/intracranial/GI bleeding (immediate 911)."
+        },
+        "citationRef": "nhlbi-vte"
+      },
+      {
+        "id": "vte-preg-lact-peds-excl",
+        "label": {
+          "fr": "Grossesse/allaitement (AOD CI -> HBPM sans agent de conservation sous spécialiste) ou âge < 18 ans.",
+          "en": "Pregnancy/lactation (DOACs CI -> preservative-free LMWH specialist care) or age < 18 years."
+        },
+        "citationRef": "thrombosis-canada-guides"
+      },
+      {
+        "id": "vte-severe-renal-plt-aps-excl",
+        "label": {
+          "fr": "ClCr < 15–30 mL/min (dabigatran CI < 30 ; tous AOD < 15), thrombocytopénie sévère PLT < 50 x 10^9/L, ou SAPL triple-positif (AOD CI -> warfarine).",
+          "en": "CrCl < 15–30 mL/min (dabigatran CI < 30; all DOACs < 15), severe thrombocytopenia PLT < 50 x 10^9/L, or triple-positive APS (DOACs CI -> warfarin)."
+        },
+        "citationRef": "aps-pengo-2018"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner date/site TEV, statut provoqué/non provoqué/cancer, phase (attaque/primaire/prolongée), ClCr Cockcroft-Gault, prise alimentaire (rivaroxaban), Hb/PLT et durée cible.",
+        "en": "Document VTE date/site, provocation/cancer status, phase (acute/primary/extended), Cockcroft-Gault CrCl, food intake (rivaroxaban), Hb/PLT, and target duration."
+      },
+      {
+        "fr": "Notifier le médecin/clinique de thrombose de tout ajustement posologique, transition d’entretien ou référence urgente.",
+        "en": "Notify the physician/thrombosis clinic of any dose adjustment, maintenance switch, or urgent referral."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pharmasoins n’adjudique aucune payabilité RAMQ : vérifier les règles actives dans le Manuel des pharmaciens RAMQ.",
+      "en": "Pharmasoins does not adjudicate RAMQ payability: verify active coverage directly in the official RAMQ Pharmacists Manual."
+    }
+  },
+  "externalCatalogRefs": [
+    "thrombosis-canada-clinical-guides",
+    "chest-guidelines-and-consensus-statements",
+    "ciusss-capitale-nationale-guide-aod-v3-0",
+    "inesss-protocole-medical-national-warfarine",
+    "opq-pratique-professionnelle"
+  ],
+  "citations": [
+    {
+      "id": "thrombosis-canada-guides",
+      "authority": "Thrombosis Canada",
+      "title": "Thrombosis Canada — Clinical Practice Guides (DVT, PE, CAT, Extended Therapy)",
+      "url": "https://thrombosiscanada.ca/hcp/practice/clinical_guides",
+      "publishedDate": "2025-01-15"
+    },
+    {
+      "id": "ash-vte-2020",
+      "authority": "ASH / Blood Adv",
+      "title": "ASH 2020 guidelines for management of VTE: treatment of DVT and PE (Ortel et al., 2020; PMID 33007077)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33007077/",
+      "publishedDate": "2020-10-13"
+    },
+    {
+      "id": "chest-vte-2021",
+      "authority": "CHEST",
+      "title": "Antithrombotic Therapy for VTE Disease: Second Update of CHEST Guideline (Stevens et al., 2021; PMID 34352278)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34352278/",
+      "publishedDate": "2021-12-01"
+    },
+    {
+      "id": "amplify-2013",
+      "authority": "NEJM / AMPLIFY",
+      "title": "Oral apixaban for acute venous thromboembolism (Agnelli et al., 2013; PMID 23808982)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23808982/",
+      "publishedDate": "2013-08-29"
+    },
+    {
+      "id": "amplify-ext-2013",
+      "authority": "NEJM / AMPLIFY-EXT",
+      "title": "Apixaban for extended treatment of venous thromboembolism (Agnelli et al., 2013; PMID 23216615)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23216615/",
+      "publishedDate": "2013-02-21"
+    },
+    {
+      "id": "einstein-dvt-2010",
+      "authority": "NEJM / EINSTEIN-DVT",
+      "title": "Oral rivaroxaban for symptomatic venous thromboembolism (EINSTEIN Investigators, 2010; PMID 21128814)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21128814/",
+      "publishedDate": "2010-12-23"
+    },
+    {
+      "id": "einstein-choice-2017",
+      "authority": "NEJM / EINSTEIN CHOICE",
+      "title": "Rivaroxaban or Aspirin for Extended Treatment of VTE (Weitz et al., 2017; PMID 28316279)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28316279/",
+      "publishedDate": "2017-03-30"
+    },
+    {
+      "id": "caravaggio-2020",
+      "authority": "NEJM / CARAVAGGIO",
+      "title": "Apixaban for VTE Associated with Cancer (Agnelli et al., 2020; PMID 32223112)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32223112/",
+      "publishedDate": "2020-04-23"
+    },
+    {
+      "id": "aps-pengo-2018",
+      "authority": "Blood",
+      "title": "Rivaroxaban vs warfarin in high-risk antiphospholipid syndrome (Pengo et al., 2018; PMID 30002145)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30002145/",
+      "publishedDate": "2018-09-27"
+    },
+    {
+      "id": "nhlbi-vte",
+      "authority": "NIH / NHLBI",
+      "title": "Venous Thromboembolism Overview (US-Gov-Public-Domain)",
+      "url": "https://www.nhlbi.nih.gov/health/venous-thromboembolism",
+      "publishedDate": "2026-12-25"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "age_years",
+      "type": "number",
+      "unit": "years",
+      "label": { "fr": "Âge du patient (années)", "en": "Patient age (years)" }
+    },
+    {
+      "id": "suspected_pe_or_massive_dvt",
+      "type": "boolean",
+      "label": {
+        "fr": "Dyspnée aiguë, douleur pleurétique, hémoptysie, syncope, tachycardie/hypotension ou phlegmasia cerulea dolens ?",
+        "en": "Acute dyspnea, pleuritic chest pain, hemoptysis, syncope, tachycardia/hypotension, or phlegmasia cerulea dolens?"
+      }
+    },
+    {
+      "id": "major_bleeding_signs",
+      "type": "boolean",
+      "label": {
+        "fr": "Hémorragie majeure, intracrânienne (céphalée brutale/déficit) ou digestive active ?",
+        "en": "Active major, intracranial (sudden headache/deficit), or GI bleeding?"
+      }
+    },
+    {
+      "id": "pregnant_or_lactating",
+      "type": "boolean",
+      "label": {
+        "fr": "Grossesse ou allaitement en cours ?",
+        "en": "Currently pregnant or breastfeeding?"
+      }
+    },
+    {
+      "id": "crcl_ml_min",
+      "type": "number",
+      "unit": "mL/min",
+      "label": {
+        "fr": "ClCr estimée selon Cockcroft-Gault (mL/min)",
+        "en": "Estimated Cockcroft-Gault CrCl (mL/min)"
+      }
+    },
+    {
+      "id": "platelets_below_50",
+      "type": "boolean",
+      "label": {
+        "fr": "Thrombocytopénie sévère (plaquettes < 50 x 10^9/L) ?",
+        "en": "Severe thrombocytopenia (platelets < 50 x 10^9/L)?"
+      }
+    },
+    {
+      "id": "triple_positive_aps",
+      "type": "boolean",
+      "label": {
+        "fr": "Syndrome des antiphospholipides (SAPL) triple-positif confirmé ?",
+        "en": "Confirmed triple-positive antiphospholipid syndrome (APS)?"
+      }
+    },
+    {
+      "id": "vte_provocation_type",
+      "type": "single-select",
+      "label": { "fr": "Contexte clinique de la TEV", "en": "VTE provocation classification" },
+      "options": [
+        { "value": "provoked-transient", "label": { "fr": "Provoquée (facteur transitoire majeur : 3–6 mois)", "en": "Provoked (major transient factor: 3–6 mo)" } },
+        { "value": "unprovoked", "label": { "fr": "Non provoquée (risque récidive élevé)", "en": "Unprovoked (high recurrence risk)" } },
+        { "value": "cancer-associated", "label": { "fr": "Associée au cancer actif (TAC)", "en": "Active cancer-associated (CAT)" } },
+        { "value": "persistent-risk", "label": { "fr": "Facteur de risque persistant non cancéreux", "en": "Persistent non-cancer risk factor" } }
+      ]
+    },
+    {
+      "id": "months_completed_full_dose",
+      "type": "number",
+      "unit": "months",
+      "label": {
+        "fr": "Mois complétés à pleine dose thérapeutique",
+        "en": "Completed months of full therapeutic-dose anticoagulation"
+      }
+    },
+    {
+      "id": "rivaroxaban_without_food_or_stepdown_due",
+      "type": "boolean",
+      "label": {
+        "fr": "Rivaroxaban 15/20 mg pris à jeun OU transition attaque -> entretien due (jour 7 apixaban / jour 21 rivaroxaban) ?",
+        "en": "Rivaroxaban 15/20 mg taken fasting OR loading-to-maintenance switch due (apixaban d7 / rivaroxaban d21)?"
+      }
+    },
+    {
+      "id": "prior_bleed_or_anemia",
+      "type": "boolean",
+      "label": {
+        "fr": "Antécédent d’hémorragie majeure ou anémie active ?",
+        "en": "Prior major bleeding or active anemia?"
+      }
+    },
+    {
+      "id": "concomitant_antiplatelet_or_nsaid",
+      "type": "boolean",
+      "label": {
+        "fr": "Prise concomitante d’antiplaquettaire ou d’AINS ?",
+        "en": "Concomitant antiplatelet or NSAID use?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "vte-suspected-pe-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Embolie pulmonaire suspectée ou phlegmasia cerulea dolens — appeler immédiatement le 911.",
+        "en": "Suspected PE or phlegmasia cerulea dolens — call 911 immediately."
+      },
+      "when": { "questionId": "suspected_pe_or_massive_dvt", "equals": true },
+      "citationRef": "nhlbi-vte"
+    },
+    {
+      "code": "vte-major-bleed-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Hémorragie majeure / intracrânienne / GI sous anticoagulant — diriger immédiatement au 911 / urgence.",
+        "en": "Major / intracranial / GI bleeding on anticoagulant — immediate 911 / ED transfer."
+      },
+      "when": { "questionId": "major_bleeding_signs", "equals": true },
+      "citationRef": "thrombosis-canada-guides"
+    },
+    {
+      "code": "vte-pregnancy-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Grossesse ou allaitement — AOD contre-indiqués ; HBPM en seringues préremplies sans agent de conservation sous spécialiste.",
+        "en": "Pregnancy or lactation — DOACs contraindicated; preservative-free LMWH syringes under specialist care."
+      },
+      "when": { "questionId": "pregnant_or_lactating", "equals": true },
+      "citationRef": "thrombosis-canada-guides"
+    },
+    {
+      "code": "vte-pediatric-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Âge < 18 ans — exclu de l’ajustement anticoagulant autonome adulte.",
+        "en": "Age < 18 years — excluded from adult autonomous anticoagulation adjustment."
+      },
+      "when": { "questionId": "age_years", "lte": 17 },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "vte-crcl-lt15-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "ClCr Cockcroft-Gault < 15 mL/min — tous les AOD contre-indiqués/déconseillés ; référence médicale pour warfarine/néphrologie.",
+        "en": "Cockcroft-Gault CrCl < 15 mL/min — all DOACs contraindicated/avoided; MD referral for warfarin/nephrology."
+      },
+      "when": { "questionId": "crcl_ml_min", "lte": 14 },
+      "citationRef": "ash-vte-2020"
+    },
+    {
+      "code": "vte-platelets-lt50-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Thrombocytopénie sévère PLT < 50 x 10^9/L — suspendre tout ajustement autonome et référer en hématologie le jour même.",
+        "en": "Severe thrombocytopenia PLT < 50 x 10^9/L — pause autonomous changes and refer same day to hematology."
+      },
+      "when": { "questionId": "platelets_below_50", "equals": true },
+      "citationRef": "caravaggio-2020"
+    },
+    {
+      "code": "vte-triple-pos-aps-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "SAPL triple-positif : AOD contre-indiqués — warfarine obligatoire (RNI cible 2,0–3,0) sous suivi médical.",
+        "en": "Triple-positive APS: DOACs contraindicated — warfarin mandatory (target INR 2.0–3.0) under MD supervision."
+      },
+      "when": { "questionId": "triple_positive_aps", "equals": true },
+      "citationRef": "aps-pengo-2018"
+    },
+    {
+      "code": "vte-crcl-15-29-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "ClCr 15–29 mL/min : dabigatran CI (< 30 mL/min au Canada) ; prudence marquée anti-Xa (apixaban/rivaroxaban/édoxaban).",
+        "en": "CrCl 15–29 mL/min: dabigatran CI (< 30 mL/min in Canada); caution with anti-Xa DOACs."
+      },
+      "when": { "questionId": "crcl_ml_min", "lte": 29 },
+      "citationRef": "thrombosis-canada-guides"
+    },
+    {
+      "code": "vte-nsaid-bleed-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "Antiplaquettaire/AINS concomitant : risque accru d’hémorragie majeure/GI ; éviter les AINS MVL et réévaluer IPP.",
+        "en": "Concomitant antiplatelet/NSAID: elevated major/GI bleed risk; avoid OTC NSAIDs and consider PPI."
+      },
+      "when": { "questionId": "concomitant_antiplatelet_or_nsaid", "equals": true },
+      "citationRef": "chest-vte-2021"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "vte-recurrence-bleed-triage",
+      "name": {
+        "fr": "Indice de triage récidive TEV / risque hémorragique",
+        "en": "VTE Recurrence & Bleeding Risk Triage Index"
+      },
+      "description": {
+        "fr": "Aide documentaire (non validée cliniquement automatiquement) guidant la discussion entre arrêt à 3–6 mois et prophylaxie prolongée.",
+        "en": "Documentation cue (not automatically validated) supporting 3–6 mo stop vs extended-phase anticoagulation review."
+      },
+      "citationRef": "chest-vte-2021",
+      "items": [
+        {
+          "id": "vte-item-unprovoked",
+          "questionId": "vte_provocation_type",
+          "label": { "fr": "TEV non provoquée (+2)", "en": "Unprovoked VTE (+2)" },
+          "points": 2,
+          "when": { "questionId": "vte_provocation_type", "equals": "unprovoked" }
+        },
+        {
+          "id": "vte-item-cancer",
+          "questionId": "vte_provocation_type",
+          "label": { "fr": "TEV associée au cancer actif (+2)", "en": "Active cancer-associated VTE (+2)" },
+          "points": 2,
+          "when": { "questionId": "vte_provocation_type", "equals": "cancer-associated" }
+        },
+        {
+          "id": "vte-item-persistent",
+          "questionId": "vte_provocation_type",
+          "label": { "fr": "Facteur de risque persistant (+1)", "en": "Persistent risk factor (+1)" },
+          "points": 1,
+          "when": { "questionId": "vte_provocation_type", "equals": "persistent-risk" }
+        },
+        {
+          "id": "vte-item-age65",
+          "questionId": "age_years",
+          "label": { "fr": "Âge >= 65 ans (+1)", "en": "Age >= 65 years (+1)" },
+          "points": 1,
+          "when": { "questionId": "age_years", "gte": 65 }
+        },
+        {
+          "id": "vte-item-bleed",
+          "questionId": "prior_bleed_or_anemia",
+          "label": { "fr": "Antécédent saignement / anémie (+1)", "en": "Prior bleed / anemia (+1)" },
+          "points": 1,
+          "when": { "questionId": "prior_bleed_or_anemia", "equals": true }
+        },
+        {
+          "id": "vte-item-crcl",
+          "questionId": "crcl_ml_min",
+          "label": { "fr": "ClCr <= 49 mL/min (+1)", "en": "CrCl <= 49 mL/min (+1)" },
+          "points": 1,
+          "when": { "questionId": "crcl_ml_min", "lte": 49 }
+        },
+        {
+          "id": "vte-item-nsaid",
+          "questionId": "concomitant_antiplatelet_or_nsaid",
+          "label": { "fr": "Antiplaquettaire / AINS (+1)", "en": "Antiplatelet / NSAID (+1)" },
+          "points": 1,
+          "when": { "questionId": "concomitant_antiplatelet_or_nsaid", "equals": true }
+        }
+      ],
+      "bands": [
+        {
+          "id": "vte-low-triage",
+          "minScore": 0,
+          "maxScore": 1,
+          "label": { "fr": "Profil simple / faible risque (0–1)", "en": "Standard / low-risk profile (0–1)" },
+          "recommendation": {
+            "fr": "Si TEV provoquée transitoire, planifier la réévaluation d’arrêt à 3–6 mois avec le médecin.",
+            "en": "If transient provoked VTE, plan 3–6 mo stop reassessment with the prescriber."
+          }
+        },
+        {
+          "id": "vte-moderate-triage",
+          "minScore": 2,
+          "maxScore": 3,
+          "label": { "fr": "Évaluation prolongée / surveillance rénale (2–3)", "en": "Extended-phase / renal review (2–3)" },
+          "recommendation": {
+            "fr": "Après >= 6 mois pleine dose, discuter apixaban 2,5 mg BID ou rivaroxaban 10 mg OD selon risque hémorragique.",
+            "en": "After >= 6 mo full dose, evaluate apixaban 2.5 mg BID or rivaroxaban 10 mg OD per bleeding balance."
+          }
+        },
+        {
+          "id": "vte-high-triage",
+          "minScore": 4,
+          "maxScore": 6,
+          "label": { "fr": "Complexité élevée récidive / hémorragie (4–6)", "en": "High recurrence / bleeding complexity (4–6)" },
+          "recommendation": {
+            "fr": "Co-gestion hématologie/clinique de thrombose ; retirer AINS, suivre ClCr/Hb/PLT et ajuster au besoin (HBPM si GI/GU cancer).",
+            "en": "Thrombosis/hematology co-management; stop NSAIDs, track CrCl/Hb/PLT, and favor LMWH if luminal GI/GU cancer."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "vte-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": { "fr": "Urgence 911 — EP suspectée, TVP massive ou hémorragie majeure", "en": "Emergency 911 — suspected PE, massive DVT, or major bleed" },
+      "rationale": {
+        "fr": "Symptômes d’EP aiguë, phlegmasia cerulea dolens ou saignement majeur/intracrânien/GI.",
+        "en": "Acute PE symptoms, phlegmasia cerulea dolens, or major/intracranial/GI bleeding."
+      },
+      "when": { "any": [{ "redFlagSeverity": "urgent-911" }] },
+      "citationRef": "nhlbi-vte"
+    },
+    {
+      "id": "vte-refer-same-day",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Référence médicale — grossesse, ClCr < 15, PLT < 50, SAPL triple-positif ou < 18 ans", "en": "MD referral — pregnancy, CrCl < 15, PLT < 50, triple-pos APS, or < 18 y" },
+      "rationale": {
+        "fr": "Populations où les AOD sont contre-indiqués ou exigent un relais spécialisé (HBPM ou warfarine).",
+        "en": "Populations where DOACs are contraindicated or require specialist switching (LMWH or warfarin)."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-same-day" }] },
+      "citationRef": "aps-pengo-2018"
+    },
+    {
+      "id": "vte-stepdown-or-food-fix",
+      "priority": 35,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Corriger la prise alimentaire du rivaroxaban ou la transition attaque -> entretien", "en": "Correct rivaroxaban food intake or loading-to-maintenance switch" },
+      "rationale": {
+        "fr": "Vérifier l’arrêt des doses d’attaque (apixaban jour 7, rivaroxaban jour 21) et imposer les repas avec rivaroxaban 15/20 mg.",
+        "en": "Verify loading step-down (apixaban d7, rivaroxaban d21) and enforce meals with rivaroxaban 15/20 mg."
+      },
+      "when": { "all": [{ "questionId": "rivaroxaban_without_food_or_stepdown_due", "equals": true }] },
+      "citationRef": "einstein-dvt-2010"
+    },
+    {
+      "id": "vte-cancer-specialist-review",
+      "priority": 45,
+      "outcome": "test-then-treat",
+      "label": { "fr": "Revue hémato-oncologique (TAC : prudence GI/GU et interactions)", "en": "Hem-onc review (CAT: GI/GU bleed caution & DDIs)" },
+      "rationale": {
+        "fr": "Vérifier le site tumoral (HBPM privilégiée si GI/GU non réséqué), PLT/Hb/ClCr et interactions anticancéreuses.",
+        "en": "Verify tumor site (LMWH preferred if unresected luminal GI/GU), PLT/Hb/CrCl, and anticancer DDIs."
+      },
+      "when": { "all": [{ "questionId": "vte_provocation_type", "equals": "cancer-associated" }] },
+      "citationRef": "caravaggio-2020"
+    },
+    {
+      "id": "vte-extended-dose-review",
+      "priority": 55,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Évaluer la réduction à dose prolongée (>= 6 mois pleine dose)", "en": "Evaluate extended reduced-dose transition (>= 6 mo full dose)" },
+      "rationale": {
+        "fr": "TEV non provoquée ou risque persistant après >= 6 mois : apixaban 2,5 mg BID ou rivaroxaban 10 mg OD avec accord du prescripteur.",
+        "en": "Unprovoked or persistent-risk VTE after >= 6 mo: apixaban 2.5 mg BID or rivaroxaban 10 mg OD with prescriber."
+      },
+      "when": {
+        "all": [{ "questionId": "months_completed_full_dose", "gte": 6 }],
+        "any": [
+          { "questionId": "vte_provocation_type", "equals": "unprovoked" },
+          { "questionId": "vte_provocation_type", "equals": "persistent-risk" }
+        ]
+      },
+      "citationRef": "amplify-ext-2013"
+    },
+    {
+      "id": "vte-fallback-supportive",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": { "fr": "Maintien thérapeutique, éducation hémorragique et suivi ClCr", "en": "Maintain therapy, bleeding education & CrCl monitoring" },
+      "rationale": {
+        "fr": "Données incomplètes ou phase primaire stable : confirmer l’observance, éviter AINS et suivre l’échéance 3–6 mois.",
+        "en": "Incomplete intake or stable primary phase: confirm adherence, avoid NSAIDs, and track 3–6 mo milestone."
+      },
+      "when": { "fallback": true },
+      "citationRef": "thrombosis-canada-guides"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "vte-apixaban",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Apixaban",
+      "route": "PO",
+      "regimen": {
+        "fr": "10 mg BID x 7 j -> 5 mg BID (3–6 mois) ; prolongé (>= 6 mois) : 2,5 mg BID. Aucun relais HBPM.",
+        "en": "10 mg BID x 7 d -> 5 mg BID (3–6 mo); extended (>= 6 mo): 2.5 mg BID. No LMWH lead-in."
+      },
+      "duration": { "fr": "3–6 mois (prolongé si non provoqué/persistant)", "en": "3–6 mo (extended if unprovoked/persistent)" },
+      "cautions": {
+        "fr": "Critères 2/3 de FA non applicables en TEV ! Prudence ClCr 15–24 ; éviter < 15 mL/min, SAPL triple-positif et grossesse.",
+        "en": "NVAF 2-of-3 dose criteria do NOT apply in VTE! Caution CrCl 15–24; avoid < 15 mL/min, triple-pos APS, and pregnancy."
+      },
+      "citationRef": "amplify-2013"
+    },
+    {
+      "id": "vte-rivaroxaban",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Rivaroxaban",
+      "route": "PO",
+      "regimen": {
+        "fr": "15 mg BID x 21 j AVEC ALIMENTS -> 20 mg OD AVEC ALIMENTS ; prolongé (>= 6 mois) : 10 mg OD.",
+        "en": "15 mg BID x 21 d WITH FOOD -> 20 mg OD WITH FOOD; extended (>= 6 mo): 10 mg OD."
+      },
+      "duration": { "fr": "3–6 mois (prolongé si indiqué)", "en": "3–6 mo (extended if indicated)" },
+      "cautions": {
+        "fr": "Repas OBLIGATOIRE pour 15 mg et 20 mg ! Prudence ClCr 15–29 (éviter < 15) ; risque GI accru en cancer luminal.",
+        "en": "Food MANDATORY for 15 mg and 20 mg! Caution CrCl 15–29 (avoid < 15); higher GI bleed risk in luminal cancer."
+      },
+      "citationRef": "einstein-choice-2017"
+    },
+    {
+      "id": "vte-edoxaban-dabigatran",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Edoxaban or Dabigatran (after 5–10 d LMWH)",
+      "route": "PO",
+      "regimen": {
+        "fr": "Relais HBPM 5–10 j obligatoire puis édoxaban 60 mg OD (30 mg si ClCr 15–50/<= 60 kg/P-gp) ou dabigatran 150 mg BID (110 mg si >= 80 ans, ou >= 75 ans avec facteur de risque hémorragique).",
+        "en": "Mandatory 5–10 d LMWH lead-in then edoxaban 60 mg OD (30 mg if CrCl 15–50/<= 60 kg/P-gp) or dabigatran 150 mg BID (110 mg if >= 80 y, or >= 75 y with bleeding risk factors)."
+      },
+      "duration": { "fr": "3–6 mois ou prolongé", "en": "3–6 mo or extended" },
+      "cautions": {
+        "fr": "Dabigatran CI ABSOLUE si ClCr < 30 mL/min (pas de 75 mg BID au Canada). Garder dabigatran dans son flacon d’origine.",
+        "en": "Dabigatran ABSOLUTE CI CrCl < 30 mL/min (no US 75 mg BID in Canada). Keep dabigatran in original bottle."
+      },
+      "citationRef": "thrombosis-canada-guides"
+    },
+    {
+      "id": "vte-warfarin-aps",
+      "line": "special-population",
+      "population": "adult",
+      "medicationInn": "Warfarin",
+      "route": "PO",
+      "regimen": {
+        "fr": "Chevauchement HBPM >= 5 j ET RNI >= 2,0 pendant 24 h ; cible RNI 2,0–3,0 (PMN INESSS).",
+        "en": "Overlap LMWH >= 5 d AND INR >= 2.0 for 24 h; target INR 2.0–3.0."
+      },
+      "duration": { "fr": "Indéfini si SAPL triple-positif", "en": "Indefinite for triple-positive APS" },
+      "cautions": {
+        "fr": "OBLIGATOIRE dans le SAPL triple-positif (AOD CI) et option de référence si ClCr < 15 mL/min. CI grossesse.",
+        "en": "MANDATORY in triple-positive APS (DOACs CI) and standard option if CrCl < 15 mL/min. CI in pregnancy."
+      },
+      "citationRef": "aps-pengo-2018"
+    },
+    {
+      "id": "vte-lmwh-cat-preg",
+      "line": "special-population",
+      "population": "pregnancy",
+      "medicationInn": "Enoxaparin, Dalteparin, or Tinzaparin (LMWH)",
+      "route": "SC",
+      "regimen": {
+        "fr": "Doses thérapeutiques selon poids (ex. énoxaparine 1 mg/kg q12h ou daltéparine 200 -> 150 UI/kg/j en TAC).",
+        "en": "Weight-based therapeutic dosing (e.g., enoxaparin 1 mg/kg q12h or dalteparin 200 -> 150 IU/kg/d in CAT)."
+      },
+      "duration": { "fr": "Grossesse + >= 6 sem post-partum ; >= 3–6 mois TAC", "en": "Pregnancy + >= 6 wk postpartum; >= 3–6 mo CAT" },
+      "cautions": {
+        "fr": "Grossesse : seringues préremplies SANS alcool benzylique ! Préférée aux AOD en cancer GI/GU luminal non réséqué.",
+        "en": "Pregnancy: preservative-free prefilled syringes ONLY! Preferred over DOACs in unresected luminal GI/GU cancer."
+      },
+      "citationRef": "caravaggio-2020"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "vte-bleed-pe-signs",
+      "label": {
+        "fr": "Éduquer sur les signes d’alerte 911 (dyspnée, hémoptysie, douleur pleurétique, saignement majeur) et l’éviction des AINS oraux.",
+        "en": "Counsel on 911 alerts (dyspnea, hemoptysis, pleuritic pain, major bleed) and avoidance of oral NSAIDs."
+      },
+      "citationRef": "thrombosis-canada-guides"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "vte-panel-followup",
+      "timeframe": { "fr": "1–2 sem post-amorce, puis 3 et 6 mois (et annuel si prolongé)", "en": "1–2 wk post-start, then 3 and 6 mo (annual if extended)" },
+      "criteria": {
+        "fr": "Transition attaque -> entretien, prise alimentaire rivaroxaban, ClCr Cockcroft-Gault, Hb, PLT, RNI (warfarine) et signes de saignement/récidive.",
+        "en": "Loading step-down, rivaroxaban food intake, Cockcroft-Gault CrCl, Hb, PLT, INR (warfarin), and bleed/recurrence signs."
+      },
+      "actionIfNotImproved": {
+        "fr": "Référer en urgence/911 si récidive ou saignement majeur ; réévaluer durée/dose réduite avec le médecin à 3–6 mois.",
+        "en": "Urgent/911 referral for recurrence or major bleed; review duration/reduced-dose switch at 3–6 mo with prescriber."
+      },
+      "citationRef": "ash-vte-2020"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "chk-vte-911",
+      "label": { "fr": "Écarter EP/phlegmasia (911), saignement majeur (911), grossesse, PLT < 50, SAPL triple-positif et < 18 ans.", "en": "Exclude PE/phlegmasia (911), major bleeding (911), pregnancy, PLT < 50, triple-pos APS, and age < 18." },
+      "citationRef": "thrombosis-canada-guides"
+    },
+    {
+      "id": "chk-vte-renal-food",
+      "label": { "fr": "Calculer ClCr Cockcroft-Gault (dabigatran >= 30 ; anti-Xa >= 15) et confirmer repas avec rivaroxaban 15/20 mg.", "en": "Calculate Cockcroft-Gault CrCl (dabigatran >= 30; anti-Xa >= 15) and confirm food with rivaroxaban 15/20 mg." },
+      "citationRef": "einstein-dvt-2010"
+    },
+    {
+      "id": "chk-vte-duration",
+      "label": { "fr": "Documenter la durée cible (provoquée 3–6 mois vs prolongée apixaban 2,5 mg BID / rivaroxaban 10 mg OD >= 6 mois).", "en": "Document target duration (provoked 3–6 mo vs extended apixaban 2.5 mg BID / rivaroxaban 10 mg OD >= 6 mo)." },
+      "citationRef": "amplify-ext-2013"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "tpl-vte-chart",
+      "label": { "fr": "Consigner type TEV, ClCr Cockcroft-Gault, Hb/PLT, phase de dose et échéance 3–6 mois au dossier local.", "en": "Record VTE type, Cockcroft-Gault CrCl, Hb/PLT, dosing phase, and 3–6 mo review date in local chart." }
+    },
+    {
+      "id": "tpl-vte-md-notice",
+      "label": { "fr": "Transmettre l’avis d’ajustement ou de référence au médecin/clinique de thrombose.", "en": "Send adjustment or referral notice to physician/thrombosis clinic." }
+    }
+  ]
+}

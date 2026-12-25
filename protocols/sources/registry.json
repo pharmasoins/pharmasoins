@@ -94,15 +94,15 @@
       },
       "rightsStatus": "attribution",
       "accessMethod": "api",
-      "status": "permission-required",
-      "robotsCheckedAt": "2026-12-14",
+      "status": "disabled",
+      "robotsCheckedAt": "2026-12-25",
       "robotsPolicy": "waf-challenge",
       "updateCadenceHours": 24,
       "entities": [
         "ps:ShortageAlert"
       ],
       "priority": 1,
-      "notes": "www.drugshortagescanada.ca redirects to healthproductshortages.ca, which serves a Cloudflare Managed Challenge on /robots.txt and requires registered API credentials. Never bypassed; kept fail-closed until operator configures approved credentials."
+      "notes": "Operator decision (2026-12-25): excluded from Pharmasoins context graph; kept disabled and fail-closed against Cloudflare Managed Challenge on healthproductshortages.ca."
     },
     {
       "id": "openfda-drug-label",

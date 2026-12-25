@@ -1,0 +1,690 @@
+{
+  "schemaVersion": "pharmasoins-protocol-v2",
+  "id": "chronic-trouble-bipolaire",
+  "title": {
+    "fr": "Trouble bipolaire (I/II) — Surveillance des thymorégulateurs et sécurité",
+    "en": "Bipolar Disorder (I/II) — Mood-Stabilizer Monitoring & Safety"
+  },
+  "framework": "chronic-adjustment",
+  "category": "chronic-care",
+  "clinicalDomains": ["sante-mentale", "maladies-chroniques", "nephrologie"],
+  "verificationStatus": "community-proposed",
+  "effectiveDate": "2026-12-25",
+  "summary": {
+    "fr": "Démarche bilingue (CANMAT/ISBD) pour le trouble bipolaire I/II : lithium (creux 12 h 0,6–0,8 entretien / 0,8–1,0 aigu ; DFGe, TSH, Ca2+, SADMANS), valproate (CI grossesse/tératogène PPP, creux 350–700 µmol/L, bilan hépatique/FSC/hyperammoniémie), lamotrigine (reprise si >= 5 j manqués, /2 valproate, x2 carbamazépine, SJS/TEN = 911) et suivi métabolique/QTc des SGA.",
+    "en": "Bilingual CANMAT/ISBD bipolar I/II pathway: lithium (12-h trough 0.6–0.8 maintenance / 0.8–1.0 acute; eGFR, TSH, Ca2+, SADMANS), valproate (pregnancy/teratogenicity PPP CI, 350–700 µmol/L trough, LFTs/CBC/hyperammonemia), lamotrigine (restart if >= 5 missed days, halve w/ valproate, double w/ carbamazepine, SJS/TEN = 911), and SGA metabolic/QTc monitoring."
+  },
+  "emergencyRouting": {
+    "emergencyNumber": "911",
+    "infoSanteNumber": "811",
+    "emergencyGuidance": {
+      "fr": "Appeler immédiatement le 911 (aussi 988 / 1-866-APPELLE / Info-Social 811 option 2) en cas d’idéation suicidaire/homicidaire active, manie sévère/psychose avec danger, toxicité du lithium (tremblement grossier, ataxie, dysarthrie, confusion, vomissements/diarrhée sévères, convulsions, >= 1,5 mmol/L), encéphalopathie sous valproate ou éruption fébrile/muqueuse (SJS/TEN).",
+      "en": "Call 911 immediately (also 988 / 1-866-APPELLE / Info-Social 811 option 2) for active suicidal/homicidal ideation, dangerous severe mania/psychosis, lithium toxicity (coarse tremor, ataxia, dysarthria, confusion, severe vomiting/diarrhea, seizures, >= 1.5 mmol/L), valproate encephalopathy, or febrile/mucosal rash (SJS/TEN)."
+    },
+    "infoSanteGuidance": {
+      "fr": "En l’absence de signe critique, orienter vers Info-Santé 811 (triage clinique) ou Info-Social 811 (option 2, soutien psychosocial).",
+      "en": "Without critical warning signs, direct patients to Info-Santé 811 (clinical triage) or Info-Social 811 (option 2, psychosocial support)."
+    }
+  },
+  "provenance": {
+    "curationMode": "automatically curated; not human verified",
+    "cleanRoomBasis": "Clean-room original bilingual protocol built from CANMAT/ISBD 2018 Bipolar Disorder Guidelines (Yatham et al., Bipolar Disord 2018; PMID 29536616; www.canmat.org cite-only), Health Canada PPP & DPD safety rules, OPQ Bill 67 framework, PHAC 9-8-8 guidance, and US-Gov-Public-Domain NIH/NIMH bipolar overview. Zero cite-only verbatim quotes.",
+    "humanVerification": "unverified",
+    "lastReviewedAt": "2026-12-25"
+  },
+  "regulatoryEligibility": {
+    "framework": "chronic-adjustment",
+    "activeLawSummary": {
+      "fr": "En vertu de la Loi sur la pharmacie (PL 67, décrets 1340-2026 et 1341-2026) et des normes OPQ, le pharmacien peut surveiller et ajuster une thérapie thymorégulatrice stable selon les creux plasmatiques (lithium/valproate) et prescrire les bilans requis (lithémie 12 h, DFGe, TSH, Ca2+, bilan hépatique, FSC, panel métabolique SGA).",
+      "en": "Under the Québec Pharmacy Act (Bill 67, Decrees 1340-2026 & 1341-2026) and OPQ standards, pharmacists may monitor/adjust stable mood-stabilizer therapy using trough levels (lithium/valproate) and order required labs (12-h lithium, eGFR, TSH, Ca2+, LFTs, CBC, SGA metabolic panel)."
+    },
+    "prerequisites": [
+      {
+        "id": "confirmed-bipolar-diagnosis",
+        "label": {
+          "fr": "Diagnostic confirmé de trouble bipolaire I ou II (phase documentée : manie, dépression ou entretien) et revue DSQ.",
+          "en": "Confirmed Bipolar I or II diagnosis (documented phase: mania, depression, or maintenance) and DSQ review."
+        },
+        "citationRef": "canmat-isbd-2018"
+      },
+      {
+        "id": "baseline-mood-stabilizer-labs",
+        "label": {
+          "fr": "Bilans de surveillance récents disponibles (lithium 12 h, DFGe, TSH, Ca2+ ; ou valproate, bilan hépatique, FSC ; panel métabolique SGA).",
+          "en": "Recent monitoring labs reviewed (12-h lithium, eGFR, TSH, Ca2+; or valproate, LFTs, CBC; SGA metabolic panel)."
+        },
+        "citationRef": "canmat-isbd-2018"
+      }
+    ],
+    "legalExclusions": [
+      {
+        "id": "bd-crisis-toxicity-sjs-excl",
+        "label": {
+          "fr": "Crise suicidaire/homicidaire, manie/psychose dangereuse, toxicité du lithium, encéphalopathie hyperammoniémique ou éruption SJS/TEN (911).",
+          "en": "Suicidal/homicidal crisis, dangerous mania/psychosis, lithium toxicity, hyperammonemic encephalopathy, or SJS/TEN rash (911)."
+        },
+        "citationRef": "phac-988"
+      },
+      {
+        "id": "bd-valproate-pregnancy-excl",
+        "label": {
+          "fr": "Grossesse ou potentiel reproducteur sous valproate/divalproex (tératogénicité majeure et déficit neurodéveloppemental — PPP Santé Canada).",
+          "en": "Pregnancy or childbearing potential on valproate/divalproex (major teratogenicity & neurodevelopmental harm — Health Canada PPP)."
+        },
+        "citationRef": "canmat-isbd-2018"
+      },
+      {
+        "id": "bd-pediatric-excl",
+        "label": {
+          "fr": "Âge < 18 ans ou interruption lamotrigine >= 5 jours consécutifs exigeant une reprise complète sous coordination médicale.",
+          "en": "Age < 18 years or lamotrigine gap >= 5 consecutive days requiring full re-titration under medical coordination."
+        },
+        "citationRef": "opq-pl67"
+      }
+    ],
+    "documentationRequired": [
+      {
+        "fr": "Consigner phase clinique, creux 12 h (lithium/valproate), DFGe/TSH/Ca2+, statut grossesse/PPP, dépistage SJS/TEN, interactions SADMANS et bilan métabolique SGA.",
+        "en": "Document clinical phase, 12-h trough (lithium/valproate), eGFR/TSH/Ca2+, pregnancy/PPP status, SJS/TEN check, SADMANS DDIs, and SGA metabolic panel."
+      },
+      {
+        "fr": "Notifier le médecin/psychiatre traitant de chaque ajustement, arrêt d’urgence ou bilan prescrit.",
+        "en": "Notify treating physician/psychiatrist of every adjustment, urgent hold, or ordered lab test."
+      }
+    ],
+    "physicianCommunicationRequired": true,
+    "regulatoryNotes": {
+      "fr": "Pharmasoins n’adjudique aucune payabilité RAMQ : vérifier les règles actives dans le Manuel des pharmaciens RAMQ.",
+      "en": "Pharmasoins does not adjudicate RAMQ payability: verify active coverage directly in the official RAMQ Pharmacists Manual."
+    }
+  },
+  "externalCatalogRefs": [
+    "canmat-lignes-directrices-en-sante-mentale",
+    "opq-pratique-professionnelle"
+  ],
+  "citations": [
+    {
+      "id": "canmat-isbd-2018",
+      "authority": "CANMAT / ISBD",
+      "title": "CANMAT and ISBD 2018 guidelines for the management of patients with bipolar disorder (Yatham et al., Bipolar Disord 2018; PMID 29536616)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29536616/",
+      "publishedDate": "2018-03-01"
+    },
+    {
+      "id": "canmat-org",
+      "authority": "CANMAT",
+      "title": "CANMAT — Clinical Practice Guidelines Portal",
+      "url": "https://www.canmat.org/",
+      "publishedDate": "2026-12-25"
+    },
+    {
+      "id": "nimh-bipolar",
+      "authority": "NIH / NIMH",
+      "title": "Bipolar Disorder — Overview & Treatments (US-Gov-Public-Domain)",
+      "url": "https://www.nimh.nih.gov/health/topics/bipolar-disorder",
+      "publishedDate": "2026-12-25"
+    },
+    {
+      "id": "phac-988",
+      "authority": "Public Health Agency of Canada",
+      "title": "9-8-8 Suicide Crisis Helpline (OGL-Canada-2.0)",
+      "url": "https://www.canada.ca/en/public-health/services/suicide-prevention.html",
+      "publishedDate": "2026-12-25"
+    },
+    {
+      "id": "opq-pl67",
+      "authority": "OPQ",
+      "title": "Guide d’exercice — Activités professionnelles des pharmaciens (PL 67)",
+      "url": "https://www.opq.org/materiel-documentation/guide-exercice-activites-prof-pharm/",
+      "publishedDate": "2026-10-14"
+    }
+  ],
+  "intakeQuestions": [
+    {
+      "id": "age_years",
+      "type": "number",
+      "unit": "years",
+      "label": { "fr": "Âge du patient (années)", "en": "Patient age (years)" }
+    },
+    {
+      "id": "suicidal_homicidal_or_severe_mania",
+      "type": "boolean",
+      "label": {
+        "fr": "Idéation suicidaire/homicidaire active, psychose aiguë ou manie sévère avec danger ?",
+        "en": "Active suicidal/homicidal ideation, acute psychosis, or dangerous severe mania?"
+      }
+    },
+    {
+      "id": "lithium_toxicity_signs",
+      "type": "boolean",
+      "label": {
+        "fr": "Signes de toxicité du lithium (tremblement grossier, ataxie, dysarthrie, confusion, vomissements/diarrhée sévères, convulsions) ?",
+        "en": "Lithium toxicity signs (coarse tremor, ataxia, dysarthria, confusion, severe vomiting/diarrhea, seizures)?"
+      }
+    },
+    {
+      "id": "mucocutaneous_rash_or_fever",
+      "type": "boolean",
+      "label": {
+        "fr": "Nouvelle éruption cutanée, lésions muqueuses ou fièvre sous lamotrigine/carbamazépine (SJS/TEN) ?",
+        "en": "New rash, mucosal lesions, or fever on lamotrigine/carbamazepine (SJS/TEN)?"
+      }
+    },
+    {
+      "id": "valproate_encephalopathy_signs",
+      "type": "boolean",
+      "label": {
+        "fr": "Léthargie, confusion ou vomissements inexpliqués sous valproate (encéphalopathie hyperammoniémique) ?",
+        "en": "Unexplained lethargy, confusion, or vomiting on valproate (hyperammonemic encephalopathy)?"
+      }
+    },
+    {
+      "id": "pregnant_or_lactating",
+      "type": "boolean",
+      "label": {
+        "fr": "Grossesse ou allaitement en cours ?",
+        "en": "Currently pregnant or breastfeeding?"
+      }
+    },
+    {
+      "id": "childbearing_potential_on_valproate",
+      "type": "boolean",
+      "label": {
+        "fr": "Personne en âge de procréer sous valproate/divalproex (risque tératogène PPP) ?",
+        "en": "Individual of childbearing potential on valproate/divalproex (PPP teratogenicity risk)?"
+      }
+    },
+    {
+      "id": "lamotrigine_missed_ge_5d",
+      "type": "boolean",
+      "label": {
+        "fr": "Lamotrigine manquée >= 5 jours consécutifs (reprise titration requise) ?",
+        "en": "Lamotrigine missed >= 5 consecutive days (full re-titration required)?"
+      }
+    },
+    {
+      "id": "antidepressant_monotherapy_flag",
+      "type": "boolean",
+      "label": {
+        "fr": "Antidépresseur prescrit en monothérapie dans un trouble bipolaire I ?",
+        "en": "Antidepressant prescribed as monotherapy in Bipolar I?"
+      }
+    },
+    {
+      "id": "lithium_trough_mmol_l",
+      "type": "number",
+      "unit": "mmol/L",
+      "label": {
+        "fr": "Lithémie creux 12 h post-dose (mmol/L)",
+        "en": "12-h post-dose trough lithium level (mmol/L)"
+      }
+    },
+    {
+      "id": "renal_decline_or_sadmans",
+      "type": "boolean",
+      "label": {
+        "fr": "Baisse DFGe, déshydratation/régime hyposodé, AINS, IECA/ARA ou diurétique thiazidique avec lithium ?",
+        "en": "eGFR decline, dehydration/low-sodium illness, NSAID, ACEi/ARB, or thiazide with lithium?"
+      }
+    },
+    {
+      "id": "metabolic_or_qtc_abnormal",
+      "type": "boolean",
+      "label": {
+        "fr": "Anomalie métabolique (glycémie/HbA1c/lipides/poids), QTc ou SEP/dyskinésie tardive sous SGA ?",
+        "en": "Abnormal metabolic panel (glucose/HbA1c/lipids/weight), QTc, or EPS/TD on SGA?"
+      }
+    },
+    {
+      "id": "confirmed_bipolar_stable",
+      "type": "boolean",
+      "label": {
+        "fr": "Trouble bipolaire diagnostiqué et patient cliniquement stable en entretien ?",
+        "en": "Diagnosed bipolar disorder clinically stable in maintenance phase?"
+      }
+    }
+  ],
+  "redFlags": [
+    {
+      "code": "bd-suicide-mania-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Idéation suicidaire/homicidaire active, psychose aiguë ou manie sévère avec danger — appeler le 911 (+ 988 / 1-866-APPELLE).",
+        "en": "Active suicidal/homicidal ideation, acute psychosis, or dangerous severe mania — call 911 (+ 988 / 1-866-APPELLE)."
+      },
+      "when": { "questionId": "suicidal_homicidal_or_severe_mania", "equals": true },
+      "citationRef": "phac-988"
+    },
+    {
+      "code": "bd-lithium-toxicity-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Signes cliniques de toxicité du lithium (tremblement grossier, ataxie, dysarthrie, confusion, vomissements, convulsions) — 911 / urgence.",
+        "en": "Clinical lithium toxicity (coarse tremor, ataxia, dysarthria, confusion, vomiting, seizures) — immediate 911 / ED."
+      },
+      "when": { "questionId": "lithium_toxicity_signs", "equals": true },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "code": "bd-lithium-level-gt15-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Lithémie >= 1,5 mmol/L : toxicité aiguë menaçante — suspendre immédiatement et diriger au 911 / urgence.",
+        "en": "Lithium trough >= 1.5 mmol/L: life-threatening acute toxicity — hold immediately and transfer to 911 / ED."
+      },
+      "when": { "questionId": "lithium_trough_mmol_l", "gte": 1.5 },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "code": "bd-sjs-ten-rash-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Éruption cutanée / lésions muqueuses / fièvre sous lamotrigine (SJS/TEN) — ARRÊT IMMÉDIAT et 911 / urgence.",
+        "en": "New rash / mucosal lesions / fever on lamotrigine (SJS/TEN) — STOP IMMEDIATELY and go to 911 / ED."
+      },
+      "when": { "questionId": "mucocutaneous_rash_or_fever", "equals": true },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "code": "bd-hyperammonemia-911",
+      "severity": "urgent-911",
+      "label": {
+        "fr": "Encéphalopathie hyperammoniémique suspectée sous valproate (même si ALT/AST normales) — 911 / urgence (ammoniaque).",
+        "en": "Suspected valproate hyperammonemic encephalopathy (even with normal LFTs) — 911 / ED (stat ammonia)."
+      },
+      "when": { "questionId": "valproate_encephalopathy_signs", "equals": true },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "code": "bd-pregnancy-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Grossesse ou allaitement — coordonner obstétrique/psychiatrie (valproate formellement CI).",
+        "en": "Pregnancy or lactation — coordinate obstetrics/psychiatry (valproate strictly CI)."
+      },
+      "when": { "questionId": "pregnant_or_lactating", "equals": true },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "code": "bd-pediatric-excl",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Âge < 18 ans — exclu de l’ajustement thymorégulateur autonome adulte.",
+        "en": "Age < 18 years — excluded from adult autonomous mood-stabilizer adjustment."
+      },
+      "when": { "questionId": "age_years", "lte": 17 },
+      "citationRef": "opq-pl67"
+    },
+    {
+      "code": "bd-lamotrigine-missed-refer",
+      "severity": "refer-md-same-day",
+      "label": {
+        "fr": "Lamotrigine manquée >= 5 jours consécutifs — reprise obligatoire depuis la dose initiale (25 mg ; /2 si valproate) avec le prescripteur.",
+        "en": "Lamotrigine missed >= 5 consecutive days — mandatory restart from initial dose (25 mg; halve if valproate) with prescriber."
+      },
+      "when": { "questionId": "lamotrigine_missed_ge_5d", "equals": true },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "code": "bd-antidepressant-mono-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "Monothérapie antidépressive déconseillée/CI en trouble bipolaire I (risque de virage maniaque / cycles rapides).",
+        "en": "Antidepressant monotherapy contraindicated in Bipolar I (mania switch / rapid-cycling risk)."
+      },
+      "when": { "questionId": "antidepressant_monotherapy_flag", "equals": true },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "code": "bd-renal-sadmans-caution",
+      "severity": "pharmacist-caution",
+      "label": {
+        "fr": "AINS, IECA/ARA, thiazides ou déshydratation élèvent le lithium (iSGLT2 l’abaissent ~12 % en moyenne en cohorte, parfois jusqu’à 25–35 % dans certains cas rapportés) — recontrôler creux 12 h et DFGe.",
+        "en": "NSAIDs, ACEi/ARBs, thiazides, or dehydration raise lithium (SGLT2i lower it ~12% mean in cohorts; up to ~25–35% in reported cases) — recheck 12-h trough & eGFR."
+      },
+      "when": { "questionId": "renal_decline_or_sadmans", "equals": true },
+      "citationRef": "canmat-isbd-2018"
+    }
+  ],
+  "clinicalCalculators": [
+    {
+      "id": "bipolar-safety-monitoring-triage",
+      "name": {
+        "fr": "Indice de vigilance et sécurité des thymorégulateurs",
+        "en": "Bipolar Mood-Stabilizer Safety & Monitoring Triage Index"
+      },
+      "description": {
+        "fr": "Repère documentaire (non validé cliniquement automatiquement) regroupant lithémie >= 1,1, risque SADMANS/rénal, écart lamotrigine, valproate PPP et anomalie SGA.",
+        "en": "Documentation cue (not automatically validated) tracking lithium >= 1.1, SADMANS/renal risk, lamotrigine gap, valproate PPP, and SGA metabolic/QTc alert."
+      },
+      "citationRef": "canmat-isbd-2018",
+      "items": [
+        {
+          "id": "bd-item-li-high",
+          "questionId": "lithium_trough_mmol_l",
+          "label": { "fr": "Lithémie creux 12 h >= 1,01 mmol/L (+2)", "en": "12-h lithium trough >= 1.01 mmol/L (+2)" },
+          "points": 2,
+          "when": { "questionId": "lithium_trough_mmol_l", "gte": 1.01 }
+        },
+        {
+          "id": "bd-item-sadmans",
+          "questionId": "renal_decline_or_sadmans",
+          "label": { "fr": "Baisse DFGe / SADMANS / DDI lithium (+1)", "en": "eGFR decline / SADMANS / lithium DDI (+1)" },
+          "points": 1,
+          "when": { "questionId": "renal_decline_or_sadmans", "equals": true }
+        },
+        {
+          "id": "bd-item-lamo",
+          "questionId": "lamotrigine_missed_ge_5d",
+          "label": { "fr": "Lamotrigine manquée >= 5 j (+1)", "en": "Lamotrigine missed >= 5 d (+1)" },
+          "points": 1,
+          "when": { "questionId": "lamotrigine_missed_ge_5d", "equals": true }
+        },
+        {
+          "id": "bd-item-valp",
+          "questionId": "childbearing_potential_on_valproate",
+          "label": { "fr": "Valproate — risque tératogène PPP (+1)", "en": "Valproate — PPP teratogenicity risk (+1)" },
+          "points": 1,
+          "when": { "questionId": "childbearing_potential_on_valproate", "equals": true }
+        },
+        {
+          "id": "bd-item-sga",
+          "questionId": "metabolic_or_qtc_abnormal",
+          "label": { "fr": "Anomalie métabolique / QTc / SEP sous SGA (+1)", "en": "Abnormal metabolic / QTc / EPS on SGA (+1)" },
+          "points": 1,
+          "when": { "questionId": "metabolic_or_qtc_abnormal", "equals": true }
+        }
+      ],
+      "bands": [
+        {
+          "id": "bd-low-risk",
+          "minScore": 0,
+          "maxScore": 1,
+          "label": { "fr": "Entretien stable — vigilance standard (0–1)", "en": "Stable maintenance — standard monitoring (0–1)" },
+          "recommendation": {
+            "fr": "Poursuivre le suivi périodique aux 3–6 mois (lithémie 12 h, DFGe, TSH, Ca2+ ; bilan métabolique SGA annuel).",
+            "en": "Continue routine 3–6 mo monitoring (12-h lithium, eGFR, TSH, Ca2+; annual SGA metabolic panel)."
+          }
+        },
+        {
+          "id": "bd-moderate-review",
+          "minScore": 2,
+          "maxScore": 3,
+          "label": { "fr": "Vigilance accrue / bilan ciblé (2–3)", "en": "Heightened caution / targeted labs (2–3)" },
+          "recommendation": {
+            "fr": "Recontrôler lithémie/DFGe à 5–7 j, corriger les interactions et coordonner la révision avec le psychiatre.",
+            "en": "Recheck lithium/eGFR in 5–7 d, resolve interactions, and coordinate psychiatry review."
+          }
+        },
+        {
+          "id": "bd-high-alert",
+          "minScore": 4,
+          "maxScore": 6,
+          "label": { "fr": "Alerte élevée / risque toxique ou tératogène (4–6)", "en": "High alert / toxicity or teratogenic risk (4–6)" },
+          "recommendation": {
+            "fr": "Suspension/référence urgente avec le psychiatre (911 si symptôme toxique, suicidaire ou SJS/TEN).",
+            "en": "Urgent hold/psychiatry referral (911 if toxic, suicidal, or SJS/TEN signs)."
+          }
+        }
+      ]
+    }
+  ],
+  "decisionTree": [
+    {
+      "id": "bd-urgent-911",
+      "priority": 10,
+      "outcome": "urgent-911",
+      "label": { "fr": "Urgence 911 — crise, toxicité lithium, SJS/TEN ou hyperammoniémie", "en": "Emergency 911 — crisis, lithium toxicity, SJS/TEN, or hyperammonemia" },
+      "rationale": {
+        "fr": "Danger suicidaire/manie sévère, signes/taux >= 1,5 de toxicité lithium, éruption muqueuse SJS/TEN ou encéphalopathie sous valproate.",
+        "en": "Suicidal/severe mania danger, lithium toxicity signs or level >= 1.5, SJS/TEN rash, or valproate encephalopathy."
+      },
+      "when": { "any": [{ "redFlagSeverity": "urgent-911" }] },
+      "citationRef": "phac-988"
+    },
+    {
+      "id": "bd-refer-same-day",
+      "priority": 20,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Référence médicale — grossesse, < 18 ans ou écart lamotrigine >= 5 jours", "en": "MD referral — pregnancy, < 18 y, or lamotrigine gap >= 5 days" },
+      "rationale": {
+        "fr": "Grossesse/allaitement, âge < 18 ans ou reprise obligatoire de la titration lamotrigine.",
+        "en": "Pregnancy/lactation, age < 18 y, or mandatory lamotrigine re-titration from start."
+      },
+      "when": { "any": [{ "redFlagSeverity": "refer-md-same-day" }] },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-valproate-ppp-refer",
+      "priority": 30,
+      "outcome": "refer-specialist",
+      "label": { "fr": "Référence psychiatrique — révision valproate (PPP tératogénicité)", "en": "Psychiatry referral — valproate PPP teratogenicity review" },
+      "rationale": {
+        "fr": "Contraception efficace, beta-hCG négatif ou transition vers alternative plus sûre chez toute personne en âge de procréer.",
+        "en": "Confirm effective contraception, negative beta-hCG, or transition to safer alternative in childbearing potential."
+      },
+      "when": { "all": [{ "questionId": "childbearing_potential_on_valproate", "equals": true }] },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-antidepressant-mono-refer",
+      "priority": 35,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Référence médicale — monothérapie antidépressive en bipolaire I", "en": "MD referral — antidepressant monotherapy in Bipolar I" },
+      "rationale": {
+        "fr": "Risque majeur de virage maniaque et de cycles rapides sans thymorégulateur associé.",
+        "en": "High risk of manic switch and rapid cycling without mood-stabilizer coverage."
+      },
+      "when": { "all": [{ "questionId": "antidepressant_monotherapy_flag", "equals": true }] },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-order-lithium-renal-panel",
+      "priority": 45,
+      "outcome": "test-then-treat",
+      "label": { "fr": "Prescrire creux lithium 12 h, DFGe/Cr, Na+, TSH et Ca2+", "en": "Order 12-h lithium trough, eGFR/Cr, Na+, TSH, and Ca2+" },
+      "rationale": {
+        "fr": "Vérifier l’impact de la déshydratation, baisse DFGe ou interaction AINS/IECA/ARA/thiazide avant tout ajustement.",
+        "en": "Quantify impact of dehydration, eGFR drop, or NSAID/ACEi/ARB/thiazide interaction before adjusting."
+      },
+      "when": { "all": [{ "questionId": "renal_decline_or_sadmans", "equals": true }] },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-sga-metabolic-panel",
+      "priority": 55,
+      "outcome": "test-then-treat",
+      "label": { "fr": "Compléter bilan métabolique SGA / QTc / dépistage SEP-DT", "en": "Review SGA metabolic panel, QTc, and EPS/TD screen" },
+      "rationale": {
+        "fr": "Glycémie à jeun/HbA1c, lipides, poids/PA, QTc et échelle EPS/dyskinésie tardive avant optimisation.",
+        "en": "Fasting glucose/HbA1c, lipids, weight/BP, QTc, and EPS/tardive dyskinesia review prior to adjusting."
+      },
+      "when": { "all": [{ "questionId": "metabolic_or_qtc_abnormal", "equals": true }] },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-adjust-lithium-supratherapeutic",
+      "priority": 65,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Réduire le lithium (creux 12 h 1,01–1,49 mmol/L sans signe toxique)", "en": "Reduce lithium (12-h trough 1.01–1.49 mmol/L without toxicity)" },
+      "rationale": {
+        "fr": "Viser 0,6–0,8 mmol/L en entretien ; écarter déshydratation/AINS/thiazide et recontrôler creux 12 h à 5–7 j.",
+        "en": "Target 0.6–0.8 mmol/L maintenance; screen dehydration/NSAIDs/thiazides and recheck 12-h trough in 5–7 d."
+      },
+      "when": {
+        "all": [
+          { "questionId": "confirmed_bipolar_stable", "equals": true },
+          { "questionId": "lithium_trough_mmol_l", "gte": 1.01, "lte": 1.49 }
+        ]
+      },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-refer-lithium-elevated-unverified",
+      "priority": 68,
+      "outcome": "refer-md-same-day",
+      "label": { "fr": "Révision médicale rapide — lithémie 1,01–1,49 mmol/L (diagnostic/stabilité non confirmés)", "en": "Prompt MD review — lithium trough 1.01–1.49 mmol/L (stability unconfirmed)" },
+      "rationale": {
+        "fr": "Toute lithémie creux 12 h suprathérapeutique (1,01–1,49 mmol/L) sans stabilité confirmée exige une révision prescripteur le jour même et le dépistage de signes toxiques (911 si présents).",
+        "en": "Any supratherapeutic 12-h lithium trough (1.01–1.49 mmol/L) without confirmed stability warrants same-day prescriber review and toxicity screening (911 if present)."
+      },
+      "when": {
+        "all": [
+          { "questionId": "lithium_trough_mmol_l", "gte": 1.01, "lte": 1.49 }
+        ]
+      },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-adjust-lithium-subtherapeutic",
+      "priority": 75,
+      "outcome": "adjust-therapy",
+      "label": { "fr": "Optimiser le lithium (creux 12 h sous-thérapeutique en entretien)", "en": "Optimize lithium (subtherapeutic 12-h trough in maintenance)" },
+      "rationale": {
+        "fr": "Confirmer l’observance et l’horaire exact du creux 12 h avant de titrer vers 0,6–0,8 mmol/L (recontrôle 5–7 j).",
+        "en": "Confirm adherence and exact 12-h trough timing before titrating toward 0.6–0.8 mmol/L (recheck 5–7 d)."
+      },
+      "when": {
+        "all": [
+          { "questionId": "confirmed_bipolar_stable", "equals": true },
+          { "questionId": "lithium_trough_mmol_l", "gte": 0.1, "lte": 0.59 }
+        ]
+      },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-fallback-supportive",
+      "priority": 95,
+      "outcome": "observation-supportive",
+      "label": { "fr": "Entretien stable, régularité veille-sommeil et lignes de crise", "en": "Stable maintenance, sleep regularity & crisis-line support" },
+      "rationale": {
+        "fr": "Données incomplètes ou paramètres en cible : maintenir le traitement (ne jamais cesser brutalement) et planifier le suivi à 3–6 mois.",
+        "en": "Incomplete intake or parameters in range: maintain therapy (never abruptly stop) and schedule 3–6 mo follow-up."
+      },
+      "when": { "fallback": true },
+      "citationRef": "nimh-bipolar"
+    }
+  ],
+  "therapeuticOptions": [
+    {
+      "id": "bd-lithium",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Lithium",
+      "route": "PO",
+      "regimen": {
+        "fr": "Cible creux 12 h post-dose : 0,6–0,8 mmol/L (entretien) ; 0,8–1,0 mmol/L (aigu). Ne jamais cesser brutalement.",
+        "en": "12-h post-dose trough target: 0.6–0.8 mmol/L (maintenance); 0.8–1.0 mmol/L (acute). Never abruptly stop."
+      },
+      "duration": { "fr": "Entretien chronique (anti-suicide)", "en": "Chronic maintenance (anti-suicide benefit)" },
+      "cautions": {
+        "fr": "Surveiller DFGe/SCr, TSH, Ca2+ et Na+. AINS, IECA/ARA, thiazides et déshydratation élèvent le lithium (iSGLT2 l’abaissent ~12 % en moyenne en cohorte, parfois jusqu’à 25–35 % en cas rapportés). Toxicité >= 1,5 = 911.",
+        "en": "Monitor eGFR/SCr, TSH, Ca2+, and Na+. NSAIDs, ACEi/ARBs, thiazides, and dehydration raise lithium (SGLT2i lower ~12% mean in cohorts; up to ~25–35% in case reports). >= 1.5 = 911."
+      },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-valproate-divalproex",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Valproate / Divalproex",
+      "route": "PO",
+      "regimen": {
+        "fr": "Titrer selon réponse clinique vers un creux cible de 350–700 µmol/L (50–100 µg/mL).",
+        "en": "Titrate by response toward a trough target of 350–700 µmol/L (50–100 µg/mL)."
+      },
+      "duration": { "fr": "Entretien selon tolérance", "en": "Maintenance per tolerability" },
+      "cautions": {
+        "fr": "CI grossesse/potentiel reproducteur (tératogénicité & neurodéveloppement — PPP Santé Canada). Suivre ALT/AST, FSC/PLT et ammoniaque si léthargie/confusion (911).",
+        "en": "CI in pregnancy/childbearing potential (teratogenicity & neurodevelopment — Health Canada PPP). Monitor LFTs, CBC/PLT, and ammonia for lethargy/confusion (911)."
+      },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-lamotrigine",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Lamotrigine",
+      "route": "PO",
+      "regimen": {
+        "fr": "Titration lente obligatoire : 25 mg OD x 2 sem -> 50 mg x 2 sem -> 100 mg x 1 sem -> 200 mg. Avec valproate : débuter à 25 mg aux 2 jours (QOD) x 2 sem (ne pas couper le comprimé), puis réduire de moitié les paliers ; DOUBLER avec carbamazépine.",
+        "en": "Mandatory slow taper-up: 25 mg OD x 2 wk -> 50 mg x 2 wk -> 100 mg x 1 wk -> 200 mg. W/ valproate: start 25 mg QOD (every other day) x 2 wk (not half-tablets), then halve step doses; DOUBLE w/ carbamazepine."
+      },
+      "duration": { "fr": "Entretien (prophylaxie pôle dépressif)", "en": "Maintenance (depressive-pole prophylaxis)" },
+      "cautions": {
+        "fr": ">= 5 jours consécutifs manqués -> REPRENDRE du début ! COC œstrogénique baisse ~50 %. Toute éruption/fièvre/muqueuses (SJS/TEN) -> STOP & 911.",
+        "en": "Missed >= 5 consecutive days -> RESTART from start! Estrogen COC lowers levels ~50%. Any rash/fever/mucosal lesions (SJS/TEN) -> STOP & 911."
+      },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "bd-atypical-antipsychotics",
+      "line": "first-line",
+      "population": "adult",
+      "medicationInn": "Quetiapine, Lurasidone, Aripiprazole, or Olanzapine",
+      "route": "PO",
+      "regimen": {
+        "fr": "Selon la phase CANMAT (lurasidone OBLIGATOIRE avec repas >= 350 kcal ; quétiapine/olanzapine HS si sédation).",
+        "en": "Per CANMAT phase (lurasidone MANDATORY with >= 350 kcal meal; quetiapine/olanzapine HS if sedating)."
+      },
+      "duration": { "fr": "Aigu / entretien selon phase", "en": "Acute / maintenance per phase" },
+      "cautions": {
+        "fr": "Surveiller panel métabolique (glycémie à jeun/HbA1c, lipides, poids, PA), QTc et SEP/dyskinésie tardive (DT).",
+        "en": "Monitor metabolic panel (fasting glucose/HbA1c, lipids, weight, BP), QTc, and EPS/tardive dyskinesia."
+      },
+      "citationRef": "canmat-isbd-2018"
+    }
+  ],
+  "nonPharmacologic": [
+    {
+      "id": "bd-circadian-crisis",
+      "label": {
+        "fr": "Protéger le rythme veille-sommeil, éviter l’alcool/stimulants et remettre 911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2).",
+        "en": "Protect sleep-wake regularity, avoid alcohol/stimulants, and provide 911 / 988 / 1-866-APPELLE / Info-Social 811 (option 2)."
+      },
+      "citationRef": "phac-988"
+    }
+  ],
+  "followUpPlan": [
+    {
+      "id": "bd-labs-3-6mo",
+      "timeframe": { "fr": "5–7 j après changement de dose (lithium), puis aux 3 à 6 mois (SGA métabolique : base, 3 mois, annuel)", "en": "5–7 d post-dose change (lithium), then q3–6 mo (SGA metabolic: baseline, 3 mo, annual)" },
+      "criteria": {
+        "fr": "Lithémie 12 h, DFGe/SCr, Na+, TSH, Ca2+ ; valproate (350–700 µmol/L), ALT/AST, FSC/PLT ; SGA (glucose/HbA1c, lipides, poids, PA, QTc, SEP/DT).",
+        "en": "12-h lithium, eGFR/SCr, Na+, TSH, Ca2+; valproate (350–700 µmol/L), LFTs, CBC/PLT; SGA (glucose/HbA1c, lipids, weight, BP, QTc, EPS/TD)."
+      },
+      "actionIfNotImproved": {
+        "fr": "Toxicité, éruption SJS/TEN, encéphalopathie ou crise -> 911 immédiatement ; décompensation affective -> référence psychiatrique rapide.",
+        "en": "Toxicity, SJS/TEN rash, encephalopathy, or crisis -> immediate 911; mood relapse -> prompt psychiatry referral."
+      },
+      "citationRef": "canmat-isbd-2018"
+    }
+  ],
+  "pl67Checklist": [
+    {
+      "id": "chk-bd-911-screen",
+      "label": { "fr": "Écarter suicidalité/manie sévère (911/988), toxicité lithium, SJS/TEN, encéphalopathie valproate et < 18 ans.", "en": "Exclude suicidality/severe mania (911/988), lithium toxicity, SJS/TEN, valproate encephalopathy, and age < 18." },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "chk-bd-trough-sadmans",
+      "label": { "fr": "Vérifier creux 12 h lithium (0,6–0,8), DFGe/TSH/Ca2+, SADMANS (AINS/IECA/ARA/thiazides) et PPP grossesse valproate.", "en": "Check 12-h lithium trough (0.6–0.8), eGFR/TSH/Ca2+, SADMANS (NSAIDs/ACEi/ARB/thiazides), and valproate PPP." },
+      "citationRef": "canmat-isbd-2018"
+    },
+    {
+      "id": "chk-bd-lamo-sga",
+      "label": { "fr": "Vérifier >= 5 j manqués lamotrigine, facteur /2 valproate / x2 carbamazépine et bilan métabolique/QTc/SEP SGA.", "en": "Check lamotrigine >= 5 missed days, /2 valproate / x2 carbamazepine scaling, and SGA metabolic/QTc/EPS panel." },
+      "citationRef": "canmat-org"
+    }
+  ],
+  "actionTemplates": [
+    {
+      "id": "tpl-bd-chart",
+      "label": { "fr": "Consigner phase bipolaire, creux 12 h, DFGe/TSH/Ca2+, statut PPP et panel SGA au dossier local chiffré.", "en": "Record bipolar phase, 12-h trough, eGFR/TSH/Ca2+, PPP status, and SGA panel in local encrypted chart." }
+    },
+    {
+      "id": "tpl-bd-md-notice",
+      "label": { "fr": "Transmettre l’avis de suivi ou d’alerte au médecin/psychiatre traitant.", "en": "Send monitoring notice or alert to treating physician/psychiatrist." }
+    }
+  ]
+}
