@@ -1,4 +1,4 @@
-import { handoffFetch } from '/consultation-handoff.js';
+import { handoffFetch } from '/consultation-handoff.js?v=20261225-ux15';
 import { attachPlacesAutocomplete, formatPlacePhone, isPharmacyPlace } from '/places-autocomplete.js';
 
 const $ = (id) => document.getElementById(id);
@@ -241,8 +241,8 @@ async function startVaultSignup({ email, password, name, address = '', phone = '
   $('register-submit').disabled = true;
   try {
     const [{ detectVaultState, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef }, { PharmacyVault }] = await Promise.all([
-      import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261224-ux11'),
+      import('/vault-adapters.js?v=20261225-ux15'),
+      import('/pharmacy-vault.js?v=20261225-ux15'),
     ]);
     const state = await detectVaultState();
     const existingMeta = await state.adapter.readMeta();
@@ -449,7 +449,7 @@ async function init() {
     return;
   }
   try {
-    const { detectVaultState, stashPendingClaimRef } = await import('/vault-adapters.js?v=20261214-sync1');
+    const { detectVaultState, stashPendingClaimRef } = await import('/vault-adapters.js?v=20261225-ux15');
     await detectVaultState({ includeMeta: false });
     vaultMode = true;
     if (pendingRef) stashPendingClaimRef(pendingRef);

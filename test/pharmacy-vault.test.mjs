@@ -4640,3 +4640,124 @@ test('encrypted lab chat syncs tabs, messages, linked records, archive state, an
   assert.equal(vaultA.chat.messages.length, 0);
   vaultB.lock('done');
 });
+
+test('Remote mode Actualiser awaits queued forced sync, bypasses unavailableUntil, and keeps 30s visible WS safety net', async () => {
+  const remoteStore = createSharedMemoryStore();
+  const backing = new MemoryVaultAdapter(remoteStore, 'RemoteBacking');
+  let releaseManifest = null;
+  let manifestPaused = false;
+  const remoteAdapter = {
+    kind: 'remote',
+    label: 'Remote UX15',
+    async reconnect() { return true; },
+    async readMeta() { return backing.readMeta(); },
+    async writeMeta(m) { return backing.writeMeta(m); },
+    async readManifest() {
+      if (manifestPaused) {
+        await new Promise((resolve) => { releaseManifest = resolve; });
+      }
+      const events = await backing.listEventFiles();
+      return { ok: true, updatedAt: 1000, hasSnapshot: Boolean(await backing.readLatestSnapshot()), eventCount: events.length, inboxCount: 0 };
+    },
+    async readLatestSnapshot() { return backing.readLatestSnapshot(); },
+    async writeLatestSnapshot(s) { return backing.writeLatestSnapshot(s); },
+    async listEventFiles(m) { return backing.listEventFiles(m); },
+    async readEventFile(p) { return backing.readEventFile(p); },
+    async writeEventFile(p, o) { return backing.writeEventFile(p, o); },
+    async listInboxFiles() { return []; },
+    async readInboxFile() { return null; },
+    async writeInboxFile() {},
+    async deleteInboxFile() {},
+  };
+
+  let pendingPublicMessages = [];
+  const listCalls = [];
+  const inboxClient = {
+    unavailableUntil: Date.now() + 5 * 60_000,
+    async listMessages(authOpts) {
+      listCalls.push(Boolean(authOpts?.bypassUnavailable));
+      if (!authOpts?.bypassUnavailable && this.unavailableUntil > Date.now()) return [];
+      const out = pendingPublicMessages;
+      pendingPublicMessages = [];
+      return out;
+    },
+    async deleteFile() { return true; },
+  };
+
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+  const { vault } = await PharmacyVault.create({
+    adapter: remoteAdapter,
+    pharmacy: { name: 'Pharmacie Distante UX15' },
+    passphrase: 'passphrase-secrete-1234',
+    iterations: 310_000,
+    modules,
+    publicInboxClient: inboxClient,
+    idleTimeoutMs: 0,
+  });
+
+  // Initial sync settles manifest signature cache.
+  await vault.syncNow({ initial: true });
+  vault._remoteLastCheckAt = 0;
+
+  // Deposit a patient submission encrypted for the pharmacy's public ECDH key.
+  const sealed1 = await vaultCrypto.sealInboxSubmission(
+    vault.meta.inboxIdentity.publicJwk,
+    vault.meta.vaultId,
+    {
+      submissionId: 'a'.repeat(32),
+      approach: 'web',
+      urgency: 'non-urgent',
+      form: {
+        identity: { firstName: 'Claire', lastName: 'Test', phone: '514-555-0101' },
+        answers: { category: 'symptomes', reason: 'Mal de gorge' },
+      },
+      sentAt: new Date().toISOString(),
+    },
+  );
+  pendingPublicMessages = [{ file: 'sub1.enc', envelope: sealed1 }];
+
+  // Start an in-flight background sync that is paused on readManifest() (and would skip public inbox).
+  vault._lastPublicInboxPollAt = Date.now();
+  manifestPaused = true;
+  const bgSync = vault.syncNow({ background: true });
+  await new Promise((r) => setTimeout(r, 10));
+
+  // Click Actualiser while background sync is still in flight; it must wait for the queued forced sync
+  // AND bypass unavailableUntil to ingest the submission immediately.
+  const manualSync = vault.syncNow({ forceCloud: true, forceFullMirror: true });
+  manifestPaused = false;
+  releaseManifest?.();
+  await bgSync;
+  const manualRes = await manualSync;
+  assert.equal(manualRes.changed, true, 'manual Actualiser resolves with queued forced sync result');
+  assert.equal(manualRes.received.length, 1, 'manual Actualiser ingests pending public-inbox submission');
+  assert.equal(vault.cases.size, 1);
+  assert.equal(listCalls.at(-1), true, 'forced sync passes bypassUnavailable=true');
+
+  // Now simulate an open WebSocket that misses a push on a visible remote dashboard:
+  // after 31 seconds (not 10 minutes!), a normal background poll must pick up the new submission.
+  inboxClient.unavailableUntil = 0;
+  vault._inboxSocketOpen = true;
+  vault._lastPublicInboxPollAt = Date.now() - 31_000;
+  const sealed2 = await vaultCrypto.sealInboxSubmission(
+    vault.meta.inboxIdentity.publicJwk,
+    vault.meta.vaultId,
+    {
+      submissionId: 'b'.repeat(32),
+      approach: 'web',
+      urgency: 'non-urgent',
+      form: {
+        identity: { firstName: 'Marc', lastName: 'Test', phone: '514-555-0102' },
+        answers: { category: 'symptomes', reason: 'Toux' },
+      },
+      sentAt: new Date().toISOString(),
+    },
+  );
+  pendingPublicMessages = [{ file: 'sub2.enc', envelope: sealed2 }];
+  const safetyRes = await vault.syncNow({ background: true });
+  assert.equal(safetyRes.changed, true, 'visible remote mode polls public-inbox within 30s safety net even with WS open');
+  assert.equal(safetyRes.received.length, 1);
+  assert.equal(vault.cases.size, 2);
+
+  vault.lock('done');
+});

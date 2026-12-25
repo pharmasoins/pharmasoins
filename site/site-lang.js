@@ -106,7 +106,7 @@ export const SITE_PAGE_EN = Object.freeze({
     pageTitle: 'Prepare your consultation | Pharmasoins',
     eyebrow: 'Patient',
     title: 'Prepare your consultation.',
-    lede: 'Fill out the form in a few minutes on your phone. Then show your barcode at the counter.',
+    lede: 'Fill out the form in a few minutes on your phone. Then show your QR code at the counter.',
     ctaPrimary: 'Fill out the form',
     ctaRequests: 'My requests',
     safetyLead: 'Emergency: ',
@@ -114,7 +114,7 @@ export const SITE_PAGE_EN = Object.freeze({
     safetyEnd: ', option 1.',
     step1: 'Fill out the form.',
     step1Desc: 'About 2 minutes, in your language. No account or password.',
-    step2: 'Show your barcode at the pharmacy.',
+    step2: 'Show your QR code at the pharmacy.',
     step2Desc: 'Your answers stay on your phone until the counter.',
     step3: 'Your pharmacist reviews and answers your request.',
     step3Desc: 'Your pharmacist already sees your symptoms, allergies, and medications.',
@@ -127,7 +127,7 @@ export const SITE_PAGE_EN = Object.freeze({
     ex3Desc: 'Destination, dates, and vaccines to check before your trip.',
     ex4Title: 'New pharmacy file',
     ex4Desc: 'Transfer your file or summarize your medications and allergies.',
-    fine: 'Even if your pharmacy does not use Pharmasoins yet, show your barcode: they can read your request on site or open their free workspace.',
+    fine: 'Even if your pharmacy does not use Pharmasoins yet, show your QR code: they can read your request on site or open their free workspace.',
   },
   professionnel: {
     pageTitle: 'Pharmacy space | Pharmasoins',
@@ -1958,7 +1958,7 @@ function applyDocumentsPage(lang) {
   if (fItems[1]) setRichNodes(fItems[1], () => makeStrongLead('Automated checks before publication. ', 'Structure, exact quotes, provenance, privacy, and duplicates are checked before any excerpt enters public memory. Uncertain content stays offline.'), lang);
   if (fItems[2]) setRichNodes(fItems[2], () => makeStrongLead('Clear read-only label. ', 'Automatically generated public content displays “automatically curated; not human verified.” Any human review is separate and tied to the exact version.'), lang);
   if (fItems[3]) setRichNodes(fItems[3], () => makeStrongLead('Clinical review at the counter. ', 'Before any patient decision, the pharmacist verifies clinical applicability against official sources. Pharmasoins detects no billable acts and submits no RAMQ claims.'), lang);
-  setText(document.querySelector('#fonctionnement .audience-body > p'), 'Direct clinical exchanges with a patient outside the counter display remain the responsibility of the pharmacy and its authorized systems.', lang);
+  setText(document.querySelector('#fonctionnement .audience-body > p'), 'Direct clinical exchanges with a patient outside the preparatory form remain the responsibility of the pharmacy and its authorized systems.', lang);
 
   setSec('sources', 'References', 'Local references and their limits');
   const sH3 = document.querySelectorAll('#sources h3');

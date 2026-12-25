@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261225-ux14">
+  <link rel="stylesheet" href="/intake.css?v=20261225-ux15">
   <link rel="stylesheet" href="/vaccination.css?v=20261224-ux11">
   <script src="/theme.js?v=20261225-audit1"></script>
 </head>
@@ -750,8 +750,10 @@
                         <span id="ai-doc-badge" class="section-role-badge">Aide documentaire (sans triage automatisé)</span>
                         <span id="ai-source-badge" class="section-role-badge" hidden></span>
                       </div>
-                      <p id="ai-decision-headline" class="ai-decision-headline"></p>
-                      <p id="ai-decision-rationale" class="small muted"></p>
+                      <div class="ai-decision-summary-strip">
+                        <p id="ai-decision-headline" class="ai-decision-headline"></p>
+                        <p id="ai-decision-rationale" class="ai-decision-rationale small muted"></p>
+                      </div>
                       <div id="ai-redflags-box" class="ai-attention-box ai-redflags-box" hidden>
                         <h6>Signaux d’alarme déclarés par le patient (urgence : 911 · Info-Santé : 811)</h6>
                         <ul id="ai-redflags-list"></ul>
@@ -799,7 +801,7 @@
 
                       <div class="field pharmacist-clarification-box">
                         <div id="public-mode-pii-banner" class="public-mode-pii-banner" role="note">
-                          <span id="public-mode-pii-banner-text">Mode démo : n’inscrivez aucun nom, numéro RAMQ, date de naissance ni téléphone.</span>
+                          <span id="public-mode-pii-banner-text">Mode démo : n’inscrivez aucun nom, aucun numéro de la RAMQ, aucune date de naissance ni aucun numéro de téléphone.</span>
                           <button type="button" id="public-mode-setup-btn" class="secondary compact-btn">Activer pour de vrais patients</button>
                         </div>
                         <div class="eval-label-row">
@@ -2169,7 +2171,7 @@
                   </div>
                 </div>
               </details>
-              <p id="ai-efvp-note" class="hint small ai-efvp-note"><span id="ai-efvp-note-text">Note de conformité (Loi 25 / LRSSS) : Pharmasoins est un logiciel libre fourni sans garantie et n’est pas certifié par Santé Québec. Le mode public n’accepte aucune donnée nominative ; pour les dossiers patients réels, utilisez votre propre compte (CQL Canada ou service SMS choisi).</span> <a id="ai-efvp-privacy-link" href="/documents.html#confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a> · <a id="ai-efvp-art77-link" href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide de conformité</a></p>
+              <p id="ai-efvp-note" class="hint small ai-efvp-note"><span id="ai-efvp-note-text">Note de conformité (Loi 25 / LRSSS) : Pharmasoins est un logiciel libre fourni sans garantie et n’est pas certifié par Santé Québec. Le mode démo n’accepte aucune donnée nominative; pour les dossiers patients réels, utilisez votre propre compte (CQL Canada ou service SMS choisi).</span> <a id="ai-efvp-privacy-link" href="/documents.html#confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a> · <a id="ai-efvp-art77-link" href="/contrat-art77.html" target="_blank" rel="noopener noreferrer">Guide de conformité</a></p>
               <div id="ai-art77-status-box" class="ai-art77-status-box" hidden>
                 <p id="ai-art77-status-text" class="small">Attestation de conformité de la pharmacie : non encore consignée dans cet espace.</p>
                 <div class="actions">
@@ -3800,7 +3802,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261225-ux14"></script>
-  <script type="module" src="/site-lang.js?v=20261225-ux14"></script>
+  <script type="module" src="/tableau.js?v=20261225-ux15"></script>
+  <script type="module" src="/site-lang.js?v=20261225-ux15"></script>
 </body>
 </html>

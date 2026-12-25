@@ -1924,6 +1924,8 @@ export class PharmacyVault {
     this._syncInFlight = null;
     this._syncQueued = false;
     this._syncQueuedOpts = null;
+    this._syncQueuedPromise = null;
+    this._syncQueuedResolve = null;
     this._pollTimer = null;
     this._baseLoopMs = 3000;
     this._syncLoopActive = false;
@@ -2160,6 +2162,14 @@ export class PharmacyVault {
     if (this.locked) return;
     this.locked = true;
     this.stopSyncLoop();
+    if (this._syncQueuedResolve) {
+      const resolve = this._syncQueuedResolve;
+      this._syncQueuedPromise = null;
+      this._syncQueuedResolve = null;
+      this._syncQueued = false;
+      this._syncQueuedOpts = null;
+      resolve({ changed: false, received: [] });
+    }
     if (this._idleTimer) {
       clearTimeout(this._idleTimer);
       this._idleTimer = null;
@@ -2973,7 +2983,7 @@ export class PharmacyVault {
     return await promise;
   }
 
-  async ingestInboxFiles({ pollPublicInbox = false, skipLocalInbox = false } = {}) {
+  async ingestInboxFiles({ pollPublicInbox = false, skipLocalInbox = false, forcePublicInbox = false } = {}) {
     const readAdapter = this.adapter.localReadAdapter || this.adapter;
     const received = [];
     if (!skipLocalInbox) {
@@ -2986,7 +2996,8 @@ export class PharmacyVault {
       }
     }
     if (pollPublicInbox && this.publicInboxClient && !this.kiosk?.offlineOnly) {
-      const authOpts = this.publicInboxAuthOpts();
+      const baseAuthOpts = this.publicInboxAuthOpts();
+      const authOpts = forcePublicInbox ? { ...baseAuthOpts, bypassUnavailable: true } : baseAuthOpts;
       try {
         if (typeof this.publicInboxClient.listMessages === 'function') {
           const messages = await this.publicInboxClient.listMessages(authOpts);
@@ -3042,6 +3053,14 @@ export class PharmacyVault {
         publicInboxOnly: prev ? (prev.publicInboxOnly && publicInboxOnly && !initial && !forceFullMirror) : (publicInboxOnly && !initial && !forceFullMirror),
         localOnly: prev ? (prev.localOnly && localOnly && !forceCloud && !initial && !forceFullMirror) : (localOnly && !forceCloud && !initial && !forceFullMirror),
       };
+      if (forceCloud || forceFullMirror || initial) {
+        if (!this._syncQueuedPromise) {
+          this._syncQueuedPromise = new Promise((resolve) => {
+            this._syncQueuedResolve = resolve;
+          });
+        }
+        return this._syncQueuedPromise;
+      }
       return this._syncInFlight;
     }
     this._syncInFlight = (async () => {
@@ -3164,9 +3183,15 @@ export class PharmacyVault {
           }
 
           // 3. Process any encrypted iPad / kiosk or zero-knowledge waiting-room inbox drops.
-          // While a WebSocket is open, stretch the HTTP safety-net poll to 10 minutes (+ small jitter).
+          // While a WebSocket is open, stretch the HTTP safety-net poll to 10 minutes in background/local
+          // tabs, but keep a tighter 30s safety net when actively viewing a remote dashboard so a missed
+          // push or silently dropped socket never requires a manual reload.
+          const isHiddenTab = typeof document !== 'undefined' && Boolean(document.hidden);
+          const remoteVisibleSafetyMs = (this.adapter.kind === 'remote' && !isHiddenTab)
+            ? Math.max(intervals.publicInboxMs, 30_000)
+            : (this._inboxSafetyNetMs + (this._inboxSafetyJitterMs || 0));
           const effectiveInboxIntervalMs = this._inboxSocketOpen
-            ? Math.max(intervals.publicInboxMs, this._inboxSafetyNetMs + (this._inboxSafetyJitterMs || 0))
+            ? Math.max(intervals.publicInboxMs, remoteVisibleSafetyMs)
             : intervals.publicInboxMs;
           const shouldPollPublicInbox = Boolean(
             allowCloud
@@ -3181,6 +3206,7 @@ export class PharmacyVault {
           received = await this.ingestInboxFiles({
             pollPublicInbox: shouldPollPublicInbox,
             skipLocalInbox: isPublicInboxOnly || (!shouldReadVault && this.adapter.kind === 'remote'),
+            forcePublicInbox: Boolean(forceCloud || initial || forceFullMirror),
           });
           if (received.length > 0) changed = true;
         }
@@ -3197,14 +3223,23 @@ export class PharmacyVault {
         return { changed: false, received: [], error: err };
       } finally {
         this._syncInFlight = null;
+        const queuedResolve = this._syncQueuedResolve;
+        this._syncQueuedPromise = null;
+        this._syncQueuedResolve = null;
         if (this._syncQueued && !this.locked) {
           const nextOpts = this._syncQueuedOpts ?? {};
           this._syncQueued = false;
           this._syncQueuedOpts = null;
-          queueMicrotask(() => { void this.syncNow(nextOpts); });
+          queueMicrotask(() => {
+            void this.syncNow(nextOpts).then(
+              (res) => queuedResolve?.(res),
+              (err) => queuedResolve?.({ changed: false, received: [], error: err }),
+            );
+          });
         } else {
           this._syncQueued = false;
           this._syncQueuedOpts = null;
+          queuedResolve?.({ changed: false, received: [] });
         }
       }
     })();
@@ -3381,7 +3416,12 @@ export class PharmacyVault {
     this._tabLeader = new VaultTabLeader({
       vaultId: this.meta.vaultId,
       onSyncChanged: () => {
-        if (!this.locked) void this.syncNow({ localOnly: true, background: true });
+        if (this.locked) return;
+        if (this.adapter?.kind === 'remote') {
+          void this.syncNow({ forceCloud: true, background: true });
+        } else {
+          void this.syncNow({ localOnly: true, background: true });
+        }
       },
       onLeaderLost: () => {
         this._closeInboxSocket({ intentional: true });
@@ -3408,15 +3448,17 @@ export class PharmacyVault {
       const now = Date.now();
       if (now - this._lastWakeupSyncAt < 5000) return;
       this._lastWakeupSyncAt = now;
-      const isCloudAdapter = this.adapter?.kind === 'hybrid' || this.adapter?.kind === 'remote';
+      const isRemoteAdapter = this.adapter?.kind === 'remote';
+      const isCloudAdapter = this.adapter?.kind === 'hybrid' || isRemoteAdapter;
       const needsCloudWakeup = reason === 'online'
         || !this._inboxSocketOpen
         || (now - this._lastPublicInboxPollAt >= 120_000)
+        || (isRemoteAdapter && (now - this._lastPublicInboxPollAt >= 5_000))
         || (isCloudAdapter && (now - this._lastWakeupCloudSyncAt >= 30_000));
       if (needsCloudWakeup) {
         this._lastWakeupCloudSyncAt = now;
         void this.syncNow({ forceCloud: true });
-      } else {
+      } else if (!isRemoteAdapter) {
         void this.syncNow({ localOnly: true, background: true });
       }
     };

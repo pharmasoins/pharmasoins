@@ -1607,9 +1607,9 @@ export class PublicInboxClient {
     });
   }
 
-  async ensureSession({ vaultId, publicJwk, privateJwk, crypto, force = false } = {}) {
+  async ensureSession({ vaultId, publicJwk, privateJwk, crypto, force = false, bypassUnavailable = false } = {}) {
     const now = Date.now();
-    if (!force && this.unavailableUntil > now) return null;
+    if (!force && !bypassUnavailable && this.unavailableUntil > now) return null;
     if (!vaultId || !publicJwk || !privateJwk
         || typeof crypto?.encodePublicKeyCompact !== 'function'
         || typeof crypto?.computePublicInboxProof !== 'function') {
@@ -1738,10 +1738,14 @@ export class PublicInboxClient {
     if (this.socketEnabled === null) {
       try {
         const res = await this._fetch('/status', { method: 'GET' });
-        const json = res.ok ? await res.json().catch(() => null) : null;
-        this.socketEnabled = Boolean(json?.socket);
+        if (res.ok) {
+          const json = await res.json().catch(() => null);
+          this.socketEnabled = Boolean(json?.socket);
+        } else {
+          return null;
+        }
       } catch {
-        this.socketEnabled = false;
+        return null;
       }
     }
     if (!this.socketEnabled) return null;

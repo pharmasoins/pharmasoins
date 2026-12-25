@@ -1,11 +1,11 @@
-import { downloadQrPng, drawHandoff, handoffFetch } from '/consultation-handoff.js';
+import { downloadQrPng, drawHandoff, handoffFetch } from '/consultation-handoff.js?v=20261225-ux15';
 import { LAB_PANELS, computeDashboardMetrics, calculateAge, buildZeroPiiAiBrief, formatZeroPiiAiBriefText, buildLocalPharmacyCopy, buildPharmacistNoteCopy, inferRelevantCalculators, parseWeightInput, parseHeightInput, formatWeightDual, formatHeightDual, isValidIsoDate } from '/relay/v1/clinical-metrics.js';
 import { deriveRamq } from '/relay/v1/ramq.js';
 import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/input-format.js?v=20261216-ios1';
 import { consultationStates, needsIdentityConfirmation, renderAddenda, renderAnswers, renderPharmacistSummary, formatCompactDateTime } from '/consultation-display.js';
 import { enhanceDateInput, enhanceAllDateInputs } from '/date-input.js?v=20261216-ios1';
 import { attachPlacesAutocomplete, formatPlacePhone, isPharmacyPlace } from '/places-autocomplete.js';
-import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters.js?v=20261225-audit1';
+import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters.js?v=20261225-ux15';
 import { ageToFiveYearBand, scrubOutboundText, stripIdentifiersForInference } from '/relay/v1/privacy-pipeline.js';
 import { callSelfHostedOpenAi, classifyEndpointUrl, clearSelfHostedApiKey, clearSelfHostedConfig, normalizeBaseUrl, readSelfHostedConfig, saveSelfHostedConfig, testSelfHostedConnection } from '/relay/v1/self-hosted-openai-provider.js';
 import { isUsageTelemetryEnabled, isUsageTelemetryOptOut, queueUsageEvent, setUsageTelemetryOptOut } from '/usage-beacon.js?v=20261215-u1';
@@ -8554,7 +8554,10 @@ function resetCaseAiAndTransientUi({ clearCaptures = true } = {}) {
     $('ai-scores-box').hidden = true;
   }
 
-  if ($('ai-claimability-box')) $('ai-claimability-box').hidden = true;
+  if ($('ai-claimability-box')) {
+    $('ai-claimability-box').hidden = true;
+    delete $('ai-claimability-box').dataset.claimStatus;
+  }
   if ($('ai-claimability-status-pill')) {
     $('ai-claimability-status-pill').textContent = '';
     delete $('ai-claimability-status-pill').dataset.claimStatus;
@@ -9102,6 +9105,18 @@ function renderAiAnalysis(analysis, caseId = selected) {
   text('ai-decision-headline', decision.headline || '');
   text('ai-decision-rationale', decision.rationale || '');
 
+  const renderScannableBullet = (raw) => {
+    const li = document.createElement('li');
+    const txt = String(raw ?? '').trim();
+    const match = /^([^:—–-]{2,42}?)\s*([:—–-])\s+(.+)$/.exec(txt);
+    if (match) {
+      li.append(el('strong', 'ai-item-lead', `${match[1].trim()}${match[2] === ':' ? ' :' : ` ${match[2]}`}`), document.createTextNode(` ${match[3].trim()}`));
+    } else {
+      li.textContent = txt;
+    }
+    return li;
+  };
+
   const redFlagsList = $('ai-redflags-list');
   const decisionFlags = Array.isArray(decision.reportedRedFlags) ? decision.reportedRedFlags.filter(Boolean) : [];
   const deterministicFlags = selectedCase && selectedCase.id === targetCaseId
@@ -9109,7 +9124,7 @@ function renderAiAnalysis(analysis, caseId = selected) {
     : [];
   const redFlags = decisionFlags.length ? decisionFlags : deterministicFlags;
   if (redFlagsList) {
-    redFlagsList.replaceChildren(...redFlags.map((rf) => el('li', '', rf)));
+    redFlagsList.replaceChildren(...redFlags.map(renderScannableBullet));
   }
   if ($('ai-redflags-box')) $('ai-redflags-box').hidden = redFlags.length === 0;
 
@@ -9119,7 +9134,7 @@ function renderAiAnalysis(analysis, caseId = selected) {
     ? decision.attentionPoints.filter((pt) => pt && !redFlagSet.has(String(pt).trim().toLowerCase()))
     : [];
   if (attentionList) {
-    attentionList.replaceChildren(...attentionPts.map((pt) => el('li', '', pt)));
+    attentionList.replaceChildren(...attentionPts.map(renderScannableBullet));
   }
   if ($('ai-attention-box')) $('ai-attention-box').hidden = attentionPts.length === 0;
 
@@ -9165,9 +9180,11 @@ function renderAiAnalysis(analysis, caseId = selected) {
   const claimBox = $('ai-claimability-box');
   const claim = analysis?.claimability ?? null;
   if (claimBox && claim && (claim.rule || claim.statusLabel)) {
+    const claimStatus = claim.status || 'verify-criteria';
+    claimBox.dataset.claimStatus = claimStatus;
     const pill = $('ai-claimability-status-pill');
     if (pill) {
-      pill.dataset.claimStatus = claim.status || 'verify-criteria';
+      pill.dataset.claimStatus = claimStatus;
       pill.textContent = claim.statusLabel || 'Critères à vérifier au comptoir';
     }
     text('ai-claimability-rule', [claim.rule, claim.title].filter(Boolean).join(' — '));
@@ -9175,12 +9192,13 @@ function renderAiAnalysis(analysis, caseId = selected) {
     const condHost = $('ai-claimability-conditions');
     const conds = Array.isArray(claim.conditionsToVerify) ? claim.conditionsToVerify.filter(Boolean) : [];
     if (condHost) {
-      condHost.replaceChildren(...conds.map((c) => el('li', '', c)));
+      condHost.replaceChildren(...conds.map(renderScannableBullet));
       condHost.hidden = conds.length === 0;
     }
     text('ai-claimability-disclaimer', claim.disclaimer || 'Aide documentaire AQPP/RAMQ : vérification et soumission manuelles par le pharmacien requises.');
     claimBox.hidden = false;
   } else if (claimBox) {
+    delete claimBox.dataset.claimStatus;
     claimBox.hidden = true;
   }
 
@@ -10877,7 +10895,7 @@ function stopBackupSubsystem() {
 }
 
 function handleVaultChange(event) {
-  syncRefreshQueue = syncRefreshQueue.then(async () => {
+  syncRefreshQueue = syncRefreshQueue.catch(() => null).then(async () => {
     if (!activeVault || activeVault.locked) return;
     await refreshAll();
     if (selected && !isEditingInsideCaseDetail() && !labsDirty && !techCompDirty && !bioDirty && !document.querySelector?.('dialog[open]')) {
@@ -12371,8 +12389,8 @@ function createPublicInboxClient(mods) {
 async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
-      import('/vault-adapters.js?v=20261214-sync1'),
-      import('/pharmacy-vault.js?v=20261224-ux11'),
+      import('/vault-adapters.js?v=20261225-ux15'),
+      import('/pharmacy-vault.js?v=20261225-ux15'),
       import('/relay/v1/qr.js'),
       import('/relay/v1/vault-crypto.js?v=20261225-audit1'),
     ]);
@@ -15541,7 +15559,7 @@ function bindDashboardOnce() {
       btn.textContent = en ? 'Refreshing…' : 'Actualisation…';
     }
     try {
-      await activeVault.syncNow({ forceCloud: true });
+      await activeVault.syncNow({ forceCloud: true, forceFullMirror: true });
       await refreshAll();
     } finally {
       if (btn) {
@@ -16680,7 +16698,7 @@ function bindDashboardOnce() {
         ].filter(Boolean);
     const copied = headerLines.length ? `${headerLines.join('\n')}\n\n${copiedBase}` : copiedBase;
     const statusMsg = copyFormat === 'compact-pms'
-      ? 'Note clinique copiée (format Compact LGP — prêt à coller).'
+      ? 'Note clinique copiée (format compact — prêt à coller dans votre logiciel).'
       : (copyFormat === 'soap-only' ? 'Note SOAP copiée.' : 'Note clinique copiée.');
     return copyText(copied, 'intervention-message', statusMsg);
   });

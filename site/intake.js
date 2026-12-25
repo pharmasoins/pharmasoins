@@ -15,7 +15,7 @@ import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/
 import { enhanceDateInput } from '/date-input.js?v=20261216-ios1';
 import { stripIdentifiersForInference, scrubOutboundText } from '/relay/v1/privacy-pipeline.js?v=20261216-audit1';
 import { handoffCopy } from '/consultation-handoff-copy.js';
-import { bindHandoff, closedHandoff, drawHandoff, handoffFetch } from '/consultation-handoff.js';
+import { bindHandoff, closedHandoff, drawHandoff, handoffFetch } from '/consultation-handoff.js?v=20261225-ux15';
 import { clearDraft, readContact, readDraft, saveDraft, saveLocalHandoff } from '/consultation-local.js';
 import { followupCopy, followupDate, statusLabel } from '/consultation-followup-copy.js';
 import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout } from '/relay/v1/ai-endpoint.js';
@@ -4292,7 +4292,7 @@ async function startKioskMode(kioskConfig) {
     const connectBtn = $('kiosk-connect-inbox');
     if (connectBtn) connectBtn.hidden = false;
     try {
-      const { loadSavedDirectoryHandle, saveDirectoryHandle, SharedInboxAdapter } = await import('/vault-adapters.js?v=20261214-sync1');
+      const { loadSavedDirectoryHandle, saveDirectoryHandle, SharedInboxAdapter } = await import('/vault-adapters.js?v=20261225-ux15');
       const saved = await loadSavedDirectoryHandle('kiosk-inbox');
       if (saved && typeof saved.queryPermission === 'function' && (await saved.queryPermission({ mode: 'readwrite' })) === 'granted') {
         state.kiosk.inboxAdapter = new SharedInboxAdapter(saved);

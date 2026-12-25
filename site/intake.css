@@ -14968,3 +14968,201 @@ dialog.toolbox-modal .toolbox-results {
   max-height: none;
   overflow: visible;
 }
+
+/* ==========================================================================
+   UX15 — Pharmacist AI response scannability & clinical color-coding
+   ========================================================================== */
+.ai-decision-summary-strip {
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid var(--ps-blue-600, #2563eb);
+  border-radius: 8px;
+  background: #f0f6ff;
+  padding: 0.55rem 0.8rem;
+  display: grid;
+  gap: 0.2rem;
+}
+.ai-decision-summary-strip .ai-decision-headline {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #0f294d;
+}
+.ai-decision-summary-strip .ai-decision-rationale {
+  margin: 0;
+  line-height: 1.4;
+  color: #334155;
+}
+.ai-decision-summary-strip .ai-decision-headline:empty,
+.ai-decision-summary-strip .ai-decision-rationale:empty {
+  display: none;
+}
+
+.ai-attention-box .ai-item-lead {
+  color: #92400e;
+  font-weight: 700;
+}
+.ai-attention-box.ai-redflags-box .ai-item-lead {
+  color: #991b1b;
+  font-weight: 700;
+}
+.ai-attention-box ul {
+  gap: 0.26rem;
+  line-height: 1.38;
+  font-size: 0.88rem;
+}
+
+.ai-score-chip {
+  border: 1px solid #c7d2fe;
+  border-left: 3px solid #4f46e5;
+  background: #eef2ff;
+  padding: 0.35rem 0.65rem;
+}
+.ai-score-chip strong {
+  color: #312e81;
+}
+
+.ai-claimability-box {
+  border-left: 4px solid #64748b;
+  padding: 0.6rem 0.8rem;
+}
+.ai-claimability-box[data-claim-status="potentially-claimable"] {
+  border-color: #86efac;
+  border-left-color: #15803d;
+  background: #f0fdf4;
+}
+.ai-claimability-box[data-claim-status="verify-criteria"] {
+  border-color: #fcd34d;
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+.ai-claimability-box[data-claim-status="non-claimable"] {
+  border-color: #cbd5e1;
+  border-left-color: #64748b;
+  background: #f8fafc;
+}
+.ai-claimability-box .ai-claimability-conditions {
+  margin: 0.15rem 0 0.2rem;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.ai-claimability-box .ai-item-lead {
+  color: var(--ps-ink);
+  font-weight: 700;
+}
+
+.ai-references-strip {
+  border-left: 4px solid #0d9488;
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  border-left-color: #0d9488;
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+}
+.ai-references-strip .ai-ref-label {
+  color: #0f766e;
+  font-weight: 700;
+}
+
+/* Dark theme overrides for UX15 AI clinical color-coding */
+:root[data-theme="dark"] .ai-decision-summary-strip {
+  background: #132238;
+  border-color: #2c4a73;
+  border-left-color: #60a5fa;
+}
+:root[data-theme="dark"] .ai-decision-summary-strip .ai-decision-headline {
+  color: #e2eeff;
+}
+:root[data-theme="dark"] .ai-decision-summary-strip .ai-decision-rationale {
+  color: #cbd5e1;
+}
+:root[data-theme="dark"] .ai-attention-box .ai-item-lead {
+  color: #fcd34d;
+}
+:root[data-theme="dark"] .ai-attention-box.ai-redflags-box .ai-item-lead {
+  color: #fca5a5;
+}
+:root[data-theme="dark"] .ai-score-chip {
+  background: #1e1b4b;
+  border-color: #4338ca;
+  border-left-color: #818cf8;
+}
+:root[data-theme="dark"] .ai-score-chip strong {
+  color: #c7d2fe;
+}
+:root[data-theme="dark"] .ai-claimability-box[data-claim-status="potentially-claimable"] {
+  background: #0f291e;
+  border-color: #1e563c;
+  border-left-color: #34d399;
+}
+:root[data-theme="dark"] .ai-claimability-box[data-claim-status="verify-criteria"] {
+  background: #2b2010;
+  border-color: #78531b;
+  border-left-color: #fbbf24;
+}
+:root[data-theme="dark"] .ai-claimability-box[data-claim-status="non-claimable"] {
+  background: #1e293b;
+  border-color: #475569;
+  border-left-color: #94a3b8;
+}
+:root[data-theme="dark"] .ai-references-strip {
+  background: #102a29;
+  border-color: #1f5c58;
+  border-left-color: #2dd4bf;
+}
+:root[data-theme="dark"] .ai-references-strip .ai-ref-label {
+  color: #5eead4;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .ai-decision-summary-strip {
+    background: #132238;
+    border-color: #2c4a73;
+    border-left-color: #60a5fa;
+  }
+  :root[data-theme="system"] .ai-decision-summary-strip .ai-decision-headline {
+    color: #e2eeff;
+  }
+  :root[data-theme="system"] .ai-decision-summary-strip .ai-decision-rationale {
+    color: #cbd5e1;
+  }
+  :root[data-theme="system"] .ai-attention-box .ai-item-lead {
+    color: #fcd34d;
+  }
+  :root[data-theme="system"] .ai-attention-box.ai-redflags-box .ai-item-lead {
+    color: #fca5a5;
+  }
+  :root[data-theme="system"] .ai-score-chip {
+    background: #1e1b4b;
+    border-color: #4338ca;
+    border-left-color: #818cf8;
+  }
+  :root[data-theme="system"] .ai-score-chip strong {
+    color: #c7d2fe;
+  }
+  :root[data-theme="system"] .ai-claimability-box[data-claim-status="potentially-claimable"] {
+    background: #0f291e;
+    border-color: #1e563c;
+    border-left-color: #34d399;
+  }
+  :root[data-theme="system"] .ai-claimability-box[data-claim-status="verify-criteria"] {
+    background: #2b2010;
+    border-color: #78531b;
+    border-left-color: #fbbf24;
+  }
+  :root[data-theme="system"] .ai-claimability-box[data-claim-status="non-claimable"] {
+    background: #1e293b;
+    border-color: #475569;
+    border-left-color: #94a3b8;
+  }
+  :root[data-theme="system"] .ai-references-strip {
+    background: #102a29;
+    border-color: #1f5c58;
+    border-left-color: #2dd4bf;
+  }
+  :root[data-theme="system"] .ai-references-strip .ai-ref-label {
+    color: #5eead4;
+  }
+}

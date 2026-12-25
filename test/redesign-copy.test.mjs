@@ -246,7 +246,8 @@ test('patient consent UI and copy use plain OQLF chiffré wording and expandable
     assert.match(html, /<details[^>]+id="patient-privacy-consent-details"/, `${label} has collapsible consent details`);
     assert.match(html, /id="patient-privacy-consent-summary"/, `${label} has consent summary`);
   }
-  assert.match(formHtml, /id="patient-privacy-consent-summary"[\s\S]*Info-Santé 811[\s\S]*911/, 'formulaire.html summary keeps 811 and 911 visible');
+  assert.match(formHtml, /href="tel:911"[\s\S]*href="tel:811"/, 'formulaire.html keeps top 911 and 811 links visible');
+  assert.doesNotMatch(formHtml, /id="patient-privacy-consent-summary"[^>]*>[^<]*(?:911|811)/, 'formulaire.html consent summary avoids repeating 911/811');
   assert.match(formHtml, /<!--email_off-->[\s\S]*?confidentialite@pharmasoins\.ca[\s\S]*?<!--\/email_off-->/);
 
   for (const [label, js] of [['consultation-handoff.js', handoffJs], ['patient.js', patientJs]]) {
@@ -258,7 +259,11 @@ test('patient consent UI and copy use plain OQLF chiffré wording and expandable
     assert.match(block, /summaryLine:/);
     assert.match(block, /toggleOpen:/);
     assert.match(block, /toggleClose:/);
-    assert.match(block, /Info-Santé 811/);
-    assert.match(block, /911/);
+    if (label === 'consultation-handoff.js') {
+      assert.doesNotMatch(block, /\b911\b|\b811\b/, 'consultation-handoff.js consent block avoids repeating 911/811');
+    } else {
+      assert.match(block, /Info-Santé 811/);
+      assert.match(block, /911/);
+    }
   }
 });

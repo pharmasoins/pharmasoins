@@ -1,5 +1,5 @@
 import { handoffCopy } from '/consultation-handoff-copy.js';
-import { drawHandoff, handoffFetch } from '/consultation-handoff.js';
+import { drawHandoff, handoffFetch } from '/consultation-handoff.js?v=20261225-ux15';
 import { renderAddenda, renderAnswers } from '/consultation-display.js';
 import { followupCopy, followupDate, followupUrl, preferredFollowupLocale, statusLabel } from '/consultation-followup-copy.js';
 import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout, resolveAiApiUrl } from '/relay/v1/ai-endpoint.js';
@@ -889,7 +889,7 @@ async function openQrScan(qrValue, qrKind) {
     return;
   }
   try {
-    const { detectVaultState, RemoteCloudAdapter, peekActiveVaultSession } = await import('/vault-adapters.js?v=20261214-sync1');
+    const { detectVaultState, RemoteCloudAdapter, peekActiveVaultSession } = await import('/vault-adapters.js?v=20261225-ux15');
     if (nav !== navigation) return;
     const activeSess = peekActiveVaultSession?.() ?? null;
     const [vaultState, remoteStatus] = await Promise.all([
@@ -922,7 +922,7 @@ async function openLocalReceipt(localId) {
     const [{ deleteLocalHandoff, getLocalHandoff }, { qrMatrixAuto }, { downloadQrPng }] = await Promise.all([
       import('/consultation-local.js'),
       import('/relay/v1/qr.js'),
-      import('/consultation-handoff.js'),
+      import('/consultation-handoff.js?v=20261225-ux15'),
     ]);
     if (nav !== navigation) return;
     const entry = getLocalHandoff(localId);
