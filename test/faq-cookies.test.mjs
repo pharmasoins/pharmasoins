@@ -28,7 +28,7 @@ test('faq.html covers all core categories, strict CSP constraints, email protect
   const siteLangJs = readSite('site-lang.js');
 
   assert.match(faqHtml, /<html lang="fr-CA">/);
-  assert.match(faqHtml, /<link rel="stylesheet" href="\/styles\.css\?v=20261206-ux1">/);
+  assert.match(faqHtml, /<link rel="stylesheet" href="\/styles\.css\?v=20261224-ux11">/);
   assert.match(faqHtml, /<script src="\/theme\.js\?v=20261207-audit"><\/script>/);
   assert.match(faqHtml, /<script type="module" src="\/site-lang\.js\?v=[^"]+"><\/script>/);
   assert.doesNotMatch(faqHtml, /<form\b|<input\b|<style\b|<script(?![^>]*src=)/i);
@@ -58,7 +58,7 @@ test('faq.html covers all core categories, strict CSP constraints, email protect
 test('public pages expose FAQ links, omit unnecessary cookie triggers, and documents.html accurately lists session cookies', () => {
   for (const page of ['index.html', 'patient.html', 'professionnel.html', 'documents.html', 'don.html']) {
     const html = readSite(page);
-    assert.ok(html.includes('href="/faq.html"'), `${page} should link /faq.html`);
+    assert.ok(html.includes('href="/faq"'), `${page} should link /faq`);
   }
 
   for (const page of ['index.html', 'documents.html', 'faq.html']) {

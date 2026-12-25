@@ -1,9 +1,15 @@
-# Oracle VPS (`ca-montreal-1`) + CQL (`direct.api.cql.ca`) Operator Runbook
+# Sovereign Canadian AI Proxy Runbook (`ca-montreal-1` → `direct.api.cql.ca`)
 
-This runbook completes the sovereign Canadian AI inference cutover for **Pharmasoins**:
-`Pharmacy Browser (QC) → Oracle VPS ca-montreal-1 (Caddy TLS 1.3 + Node.js proxy on 127.0.0.1:8787) → https://direct.api.cql.ca/v1 (BC direct non-Cloudflare ZDR)`.
+This runbook documents deploying `proxy/server.mjs` behind Caddy TLS 1.3:
+`Browser → Proxy Node.js/Caddy (Montréal, QC, 127.0.0.1:8787) → https://direct.api.cql.ca/v1 (BC direct non-Cloudflare ZDR)`.
 
-Existing Oracle VPS services (`dkg.service`, `pharmasoins-mcp.service` on `127.0.0.1:27133`, `pharmasoins-mcp-tunnel.service`, and SSH `22/tcp`) are left untouched.
+> **Zero-Intermediary Boundary:** On `pharmasoins.ca`, `api.pharmasoins.ca` serves **strictly Mode 1
+> (public de-identified reference / demo only)** behind a client-side PII blocker. Real patient
+> clinical work on `pharmasoins.ca` uses **Mode 2 direct browser-to-CQL BYOK** (`https://direct.api.cql.ca/v1`),
+> **local AI (Ollama / LM Studio)**, or **offline mode** — never `api.pharmasoins.ca`. Pharmacies that
+> want their own server-side proxy can follow this runbook on their own Mode 3 self-hosted VPS.
+
+Keep any co-hosted services and SSH (`22/tcp`) untouched on the host.
 
 ## 1. Three Manual Operator Steps
 

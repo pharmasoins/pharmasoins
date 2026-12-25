@@ -47,53 +47,61 @@ pharmacie; conserver avec les dossiers de gouvernance de la pharmacie.
 
 ## 3. Inventaire des services externes — *External services*
 
+> **Modèle sans intermédiaire (`pharmasoins.ca`) :** Pharmasoins est un logiciel libre (**GNU GPLv3**)
+> fourni « tel quel » (*AS-IS*), sans garantie et non certifié par Santé Québec. Le mainteneur bénévole
+> de `pharmasoins.ca` n’héberge aucune base centrale de dossiers patients et ne signe aucun mandat de
+> fournisseur (art. 77 LRSSS / art. 18.3 Loi 25). Pour les vrais dossiers patients, la pharmacie connecte
+> directement ses propres fournisseurs (Mode 2 BYOK) ou s’auto-héberge (Mode 3) — **zéro transit de
+> dossiers patients vers `api.pharmasoins.ca`**. Le mode public démo (`api.pharmasoins.ca` / `ca-montreal-1`)
+> est strictement réservé aux essais dénominalisés (zéro nom, NAM, DDN ou téléphone).
+
 | Service | Utilisation prévue | Statut |
 | --- | --- | --- |
-| **IA — Proxy Montréal (`ca-montreal-1`) → CQL Canada direct (`direct.api.cql.ca/v1`)** (`Digby-Dart-1`, mode *Approfondi* `DeepSeek-V4.1-Flash-1214`, Colombie-Britannique, **ZDR**) | Rédaction documentaire assistée (SOAP), questions d’accueil, traduction | ☐ Activé ☐ Désactivé (mode local) |
-| **IA — auto-hébergée** (Ollama / vLLM / llama.cpp sur l’infrastructure de la pharmacie) | Aucune sortie infonuagique | ☐ Activé ☐ Désactivé |
-| **IA — désactivée** (mode local seulement dans **Paramètres → IA clinique**) | Protocoles cliniques locaux hors ligne seulement, zéro sortie réseau | ☐ Activé ☐ Désactivé |
-| **Relais QR chiffré de bout en bout** (Cloudflare) | Collecte d’accueil; blobs chiffrés AES-256-GCM supprimés en **24 h maximum** | ☐ Compris ☐ Non utilisé |
-| **SMS (Telnyx)** | OTP ou lien générique seulement, **aucun contenu clinique** | ☐ Activé ☐ Désactivé |
-| **Courriel (Resend)** | Messages opérationnels ou de vérification seulement, **aucun contenu clinique** (Resend n’est pas conforme HIPAA) | ☐ Activé ☐ Désactivé |
-| **Télécopie (Telnyx, facultatif)** | Désactivé par défaut; si activé pour des télécopies cliniques, une EFVP distincte est requise | ☐ Désactivé ☐ Activé — EFVP jointe |
+| **IA directe BYOK — CQL Canada (`https://direct.api.cql.ca/v1`)** (`Digby-Dart-1`, mode *Approfondi* `DeepSeek-V4.1-Flash-1214`, Colombie-Britannique, **ZDR**, appel direct du navigateur) | Rédaction documentaire assistée (SOAP), questions d’accueil, traduction — contrat direct 2 parties `Pharmacie ↔ CQL` (zéro transit `api.pharmasoins.ca`) | ☐ Activé (clé propre + DPA CQL signée) ☐ Désactivé |
+| **IA — auto-hébergée** (Ollama / LM Studio / vLLM / llama.cpp sur l’infrastructure de la pharmacie) | Aucune sortie infonuagique (100 % local) | ☐ Activé ☐ Désactivé |
+| **IA — désactivée** (mode hors ligne dans **Paramètres → IA clinique**) | Protocoles cliniques locaux hors ligne seulement, zéro sortie réseau | ☐ Activé ☐ Désactivé |
+| **Boîte QR éphémère chiffrée dans le navigateur** (Cloudflare, facultative — désactivable en mode hors ligne strict ou via serveur LAN local) | Collecte d’accueil ; paquets chiffrés AES-256-GCM pour la clé de la pharmacie supprimés dès récupération (max **24 h**) | ☐ Compris ☐ Mode hors ligne / LAN utilisé |
+| **Partage SMS / courriel** (`SELF_HOSTED_MODE=false` sur `pharmasoins.ca` : envoi hébergé **désactivé**) | Copier-coller PMS, messagerie propre à la pharmacie, ou compte SMS direct côté navigateur (Pingram Canada, ClickSend, VoIP.ms, Telnyx — lien générique sans PHI uniquement) | ☐ Copier-coller / propre courriel ☐ Compte SMS direct (DPA archivée) |
+| **Télécopie / relais privé auto-hébergé** (`SELF_HOSTED_MODE=true` sur serveur de la pharmacie seulement) | Désactivé sur `pharmasoins.ca` ; si activé en auto-hébergement, une EFVP distincte est requise | ☐ Non utilisé ☐ Auto-hébergé — EFVP jointe |
 
 - [ ] Aucun renseignement clinique n’est envoyé par SMS ou par courriel.
-- [ ] Les identifiants patients ne sont pas saisis dans les champs de texte libre envoyés à l’IA; l’aperçu
-      filtré est vérifié avant l’envoi.
-- [ ] Si l’IA gérée est utilisée, la pharmacie accepte la divulgation suivante : la dictée vocale par
-      navigateur est désactivée, le filtrage côté client précède `/api/ai/questions` (minimisation technique,
-      non une anonymisation juridique au sens de la Loi 25 / LRSSS), et l’inférence passe par le proxy
-      québécois à **Montréal (`ca-montreal-1`, `api.pharmasoins.ca` DNS-Only, aucune journalisation des
-      contenus sur disque)** vers **CQL Canada direct (`https://direct.api.cql.ca/v1`, Colombie-Britannique,
-      non-Cloudflare, modèle principal `Digby-Dart-1`, option *Approfondi* `DeepSeek-V4.1-Flash-1214`)** avec
-      politique **Zero Data Retention (ZDR)**, aucun entraînement et aucun outil web externe. Comme l’inférence
-      CQL s’exécute en **Colombie-Britannique (hors Québec)**, une EFVP documentée (art. 17 Loi 25 / art. 78
-      LRSSS) et l’entente contractuelle DPA obtenue auprès de `privacy@cql.ca` sont requises avant usage avec
-      de vrais patients. Une pharmacie exigeant zéro traitement hors Québec peut choisir le serveur
-      auto-hébergé (Ollama / vLLM / llama.cpp) ou **désactiver l’IA externe** dans **Paramètres → IA clinique**
-      (l’IA demeure strictement documentaire — aucun triage automatisé ni plan de traitement ; urgence : 911 ·
+- [ ] Le **Mode démo public** (`api.pharmasoins.ca`) n’est jamais utilisé avec de vrais patients ; le
+      mode pharmacie (Sans IA, IA locale ou compte CQL direct BYOK) est activé avant tout dossier réel.
+- [ ] Les identifiants patients ne sont pas saisis dans les champs de texte libre envoyés à l’IA ; l’aperçu
+      filtré est vérifié avant l’envoi (minimisation technique ≠ anonymisation juridique Loi 25 / LRSSS).
+- [ ] Si la pharmacie active son propre compte **CQL Canada (`https://direct.api.cql.ca/v1`)**, elle
+      confirme que la dictée vocale par navigateur est désactivée, que les en-têtes `X-CQL-Serving-Region: CA-BC`
+      et `X-CQL-Capacity-Class: cql-hardware` sont vérifiés côté navigateur, et que comme l’inférence CQL
+      s’exécute en **Colombie-Britannique (hors Québec)**, une EFVP documentée (art. 17 Loi 25 / art. 78
+      LRSSS) ainsi que l’entente directe DPA obtenue auprès de `privacy@cql.ca` sont signées et archivées
+      par la pharmacie avant tout usage avec de vrais patients. Une pharmacie exigeant zéro traitement hors
+      Québec choisit **IA sur cet ordinateur** (Ollama / LM Studio) ou **Sans IA externe** (urgence : 911 ·
       Info-Santé : 811).
 
 ## 4. Validation des documents et des contrats — *Documents & agreements*
 
-- [ ] **DPA des fournisseurs** obtenus et archivés : CQL Canada (`privacy@cql.ca`), Oracle Cloud (`ca-montreal-1` proxy), Cloudflare, Telnyx, Resend
-      (et Stripe / Google Places si utilisés pour l’inscription pharmacie).
-- [ ] **Contrat / mandat fournisseur (art. 77 LRSSS)** : [`docs/contrat-art77-modele.md`](contrat-art77-modele.md).
+- [ ] **Ententes DPA directes (2 parties)** obtenues et archivées directement par la pharmacie auprès de
+      ses fournisseurs choisis : **CQL Canada** (`privacy@cql.ca`, si IA CQL activée), fournisseur SMS choisi
+      (Pingram Canada, ClickSend, VoIP.ms ou Telnyx, si SMS direct activé) et son propre hébergeur local/infonuagique
+      le cas échéant. *(Aucun contrat fournisseur art. 77 n’est signé avec `pharmasoins.ca`.)*
+- [ ] **Guide sans intermédiaire (art. 77 LRSSS / art. 18.3 Loi 25)** consulté et consigné : [`docs/contrat-art77-modele.md`](contrat-art77-modele.md).
 - [ ] **EFVP et transfert hors Québec (art. 106 / 78 LRSSS)** : [`docs/efvp-art106-art78-modele.md`](efvp-art106-art78-modele.md).
 - [ ] **Registre PST / gouvernance (art. 107 LRSSS)** : [`docs/registre-pst-art107-modele.md`](registre-pst-art107-modele.md).
 - [ ] **EFVP fournisseurs complétée et signée** : [`docs/vendor-efvp-checklist.md`](vendor-efvp-checklist.md), y compris
       la section 3 (risques) et la section 4 (signature du RPRP).
 - [ ] **Registre des incidents** en place : [`docs/incident-response.md`](incident-response.md), avec la
       procédure de notification à la CAI et la conservation minimale de 5 ans.
-- [ ] **Avis de confidentialité patients** remis ou affiché, incluant les coordonnées du RPRP et les
+- [ ] **Avis de confidentialité patients** remis ou affiché, incluant les coordonnées du RPRP de la pharmacie et les
       modalités d’accès, de correction et de retrait.
-- [ ] **Procédure de droits** en place : [`docs/privacy-rights-procedure.md`](privacy-rights-procedure.md),
-      avec le canal **confidentialite@pharmasoins.ca**.
+- [ ] **Procédure de droits** en place : [`docs/privacy-rights-procedure.md`](privacy-rights-procedure.md)
+      (le canal **confidentialite@pharmasoins.ca** concerne uniquement le site public, jamais les dossiers patients).
 - [ ] **Formation du personnel** complétée : verrouillage du poste, mots de passe, absence de données
       cliniques par courriel/SMS, vérification de l’aperçu avant l’envoi à l’IA.
-- [ ] **Sauvegarde et restauration** testées; la durée de conservation des dossiers est approuvée.
-- [ ] **Vérification CQL Canada ZDR & proxy Montréal** archivée privément : DPA signée obtenue auprès de `privacy@cql.ca`, politique ZDR confirmée, zéro outil web externe et contrôle de journalisation vierge sur le proxy `ca-montreal-1`. Ces documents ne sont pas publiés sur GitHub pour des raisons de confidentialité ; ils sont disponibles aux pharmacies partenaires sur
-      demande à **confidentialite@pharmasoins.ca**.
+- [ ] **Sauvegarde et restauration** testées ; la durée de conservation des dossiers est approuvée.
+- [ ] **Preuves directes CQL archivées dans le dossier de gouvernance de la pharmacie** (si CQL BYOK activé) :
+      DPA signée directement entre la pharmacie et CQL (`privacy@cql.ca`), politique ZDR et épinglage C.-B.
+      (`sovereign_models`) confirmés. Ces ententes privées relèvent exclusivement de la pharmacie et ne sont
+      jamais publiées sur GitHub.
 
 ## 5. Signatures — *Sign-off*
 

@@ -134,7 +134,7 @@ export function buildPages({ root = ROOT, outDir = path.join(ROOT, 'dist') } = {
   ].join('\n'));
   write(outDir, '_routes.json', `${JSON.stringify({
     version: 1,
-    include: ['/relay/v1/*', '/mcp', '/.well-known/*', '/oauth/*', '/status', '/api/donate/*', '/api/email-receipt', '/api/direct-link', '/api/feedback', '/api/places/*', '/api/telnyx/*', '/api/remote-vault/*', '/api/usage/*', '/p/*'],
+    include: ['/relay/v1/*', '/mcp', '/.well-known/*', '/oauth/*', '/status', '/status.json', '/api/donate/*', '/api/email-receipt', '/api/direct-link', '/api/feedback', '/api/places/*', '/api/telnyx/*', '/api/remote-vault/*', '/api/usage/*', '/p/*'],
     exclude: [...STATIC_MODULE_PATHS, '/relay/v1/central/*'],
   }, null, 2)}\n`);
   return outDir;

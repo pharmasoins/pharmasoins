@@ -5,8 +5,8 @@
 Use an existing Playwright installation and Chromium binary. On the host used for the 2026-11-15 checks:
 
 ```bash
-PLAYWRIGHT_CORE=/root/.openclaw/workspace/node_modules/playwright-core/index.mjs \
-CHROME_PATH=/root/.cache/ms-playwright/chromium-1228/chrome-linux64/chrome \
+PLAYWRIGHT_CORE=<path-to-playwright-core>/index.mjs \
+CHROME_PATH=<path-to-chromium> \
 node test/browser-check.mjs
 ```
 

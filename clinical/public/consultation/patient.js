@@ -22,11 +22,11 @@ const PRIVACY_OFFICER_EMAIL = DEFINITION.privacyGovernance?.officerEmail || 'con
 const PRIVACY_CONSENT_COPY = {
   fr: {
     title: 'Confidentialité et suivi à distance',
-    summaryLine: 'Vos réponses servent uniquement à votre évaluation en pharmacie et sont envoyées de façon encryptée. Urgence : 911 ou Info-Santé 811.',
+    summaryLine: 'Vos réponses servent uniquement à votre évaluation en pharmacie et sont envoyées de façon chiffrée. Urgence : 911 ou Info-Santé 811.',
     toggleOpen: 'Afficher les détails du consentement',
     toggleClose: 'Masquer les détails',
     purpose: 'Pourquoi : ces informations aident votre pharmacien à évaluer votre situation et à assurer votre suivi.',
-    storage: 'Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est encrypté et supprimé du serveur après au plus 24 h. Un outil informatique au Québec peut aider à organiser la note sans vos renseignements personnels directs, toujours vérifiée par le pharmacien.',
+    storage: 'Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est chiffré et supprimé du serveur après au plus 24 h. Un outil informatique au Canada (ou localement à la pharmacie) peut aider à organiser la note sans vos renseignements personnels directs, toujours vérifiée par le pharmacien.',
     remote: 'Suivi à distance et urgence : vous acceptez un suivi à distance, tout en pouvant consulter en personne à la pharmacie. En cas d’urgence, appelez le 911 ou Info-Santé 811.',
     rightsPrefix: 'Vos droits : vous pouvez demander l’accès, la correction ou le retrait de votre consentement auprès du responsable de la confidentialité de votre pharmacie (ou ',
     rightsSuffix: ' pour le site).',
@@ -39,7 +39,7 @@ const PRIVACY_CONSENT_COPY = {
     toggleOpen: 'Show consent details',
     toggleClose: 'Hide details',
     purpose: 'Why: this information helps your pharmacist assess your situation and provide follow-up care.',
-    storage: 'Data protection: your file stays at your pharmacy. QR submission is encrypted and deleted from the server after at most 24 hours. A tool in Quebec may help organize the note without your direct personal details, always reviewed by the pharmacist.',
+    storage: 'Data protection: your file stays at your pharmacy. QR submission is encrypted and deleted from the server after at most 24 hours. A tool in Canada (or locally at the pharmacy) may help organize the note without your direct personal details, always reviewed by the pharmacist.',
     remote: 'Remote care & urgent help: you agree to remote follow-up, knowing an in-person pharmacy visit remains available. In an emergency, call 911 or Info-Santé 811.',
     rightsPrefix: 'Your rights: you can ask to view, correct, or withdraw your consent through your pharmacy’s privacy contact (or ',
     rightsSuffix: ' for the website).',

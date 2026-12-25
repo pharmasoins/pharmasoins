@@ -143,7 +143,7 @@ try {
     page.on('pageerror', (error) => errors.push(`patient a11y: ${error.message}`));
     await page.goto(origin + '/patient');
     const patientText = await page.locator('body').innerText();
-    assert.match(patientText, /code-barres/i);
+    assert.match(patientText, /code QR/i);
     assert.doesNotMatch(patientText, /espace chiffré local/i);
     const a11yToggle = page.locator('#a11y-text-toggle');
     await a11yToggle.click();
@@ -383,23 +383,22 @@ try {
     await page.locator('#stage-review').waitFor();
 
     // When no pharmacy accepts callbacks yet, #handoff-callback-btn stays cleanly hidden
-    // and the primary button uses copy.create until the single consent is checked.
-    assert.equal(await page.locator('#storage-consent').isChecked(), false);
+    // and the primary button uses copy.create until the single merged consent is checked.
+    assert.equal(await page.locator('#patient-privacy-consent').isChecked(), false);
+    assert.equal(await page.locator('#storage-consent').count(), 0);
     assert.equal(await page.locator('#share-consent').count(), 0);
     assert.equal(await page.locator('#visit-toggle').count(), 0);
-    assert.equal(await page.locator('#storage-label').innerText(),
-      'Je confirme que ces renseignements sont exacts et j’accepte de les transmettre de façon encryptée à la pharmacie de mon choix.');
+    assert.match(await page.locator('#patient-privacy-consent-label').innerText(),
+      /Je confirme que ces renseignements sont exacts.*transmission chiffrée/);
     assert.equal(await page.locator('#handoff-submit').innerText(), 'Finaliser mon formulaire');
     assert.equal(await page.locator('#handoff-callback-btn').isVisible(), false);
     assert.equal(await page.locator('#callback-picker').isVisible(), false);
     assert.equal(await page.locator('#handoff-submit').isDisabled(), true);
-    await page.locator('#storage-consent').check();
-    assert.equal(await page.locator('#handoff-submit').isDisabled(), true);
     await page.locator('#patient-privacy-consent').check();
     assert.equal(await page.locator('#handoff-submit').isDisabled(), false);
-    await page.locator('#storage-consent').uncheck();
+    await page.locator('#patient-privacy-consent').uncheck();
     assert.equal(await page.locator('#handoff-submit').isDisabled(), true);
-    await page.locator('#storage-consent').check();
+    await page.locator('#patient-privacy-consent').check();
 
     // Submit on site and verify the decluttered QR receipt.
     const [receipt] = await Promise.all([
@@ -563,7 +562,7 @@ try {
     await gotoIdentityStep(page);
     assert.equal(await page.locator('#private-ramq').getAttribute('aria-describedby'), 'private-ramq-error');
     await page.locator('#stage-next').click();
-    assert.equal(await page.locator('#private-firstName-error').innerText(), 'Indiquez votre nom.');
+    assert.equal(await page.locator('#private-firstName-error').innerText(), 'Indiquez votre prénom.');
     await page.locator('#private-firstName').fill('Camille');
     await page.locator('#private-lastName').fill('Exemple');
     await page.locator('#stage-next').click();

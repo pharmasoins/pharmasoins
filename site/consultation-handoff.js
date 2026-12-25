@@ -23,16 +23,16 @@ const PATIENT_CONSENT_VERSION = '2026-12-loi25-rgam-v1';
 const PRIVACY_CONSENT_COPY = {
   fr: {
     title: 'Confidentialité et suivi à distance',
-    summaryLine: 'Vos réponses servent uniquement à votre évaluation en pharmacie et sont envoyées de façon encryptée. Urgence : 911 ou Info-Santé 811.',
+    summaryLine: 'Vos réponses servent uniquement à votre évaluation en pharmacie et sont envoyées de façon chiffrée. Urgence : 911 ou Info-Santé 811.',
     toggleOpen: 'Afficher les détails du consentement',
     toggleClose: 'Masquer les détails',
     purpose: 'Pourquoi : ces informations aident votre pharmacien à évaluer votre situation et à assurer votre suivi.',
-    storage: 'Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est encrypté et supprimé du serveur après au plus 24 h. Un outil informatique au Québec peut aider à organiser la note sans vos renseignements personnels directs, toujours vérifiée par le pharmacien.',
+    storage: 'Protection des données : votre dossier reste à votre pharmacie. L’envoi par code QR est chiffré et supprimé du serveur après au plus 24 h. Un outil informatique au Canada (ou localement à la pharmacie) peut aider à organiser la note sans vos renseignements personnels directs, toujours vérifiée par le pharmacien.',
     remote: 'Suivi à distance et urgence : vous acceptez un suivi à distance, tout en pouvant consulter en personne à la pharmacie. En cas d’urgence, appelez le 911 ou Info-Santé 811.',
     rightsPrefix: 'Vos droits : vous pouvez demander l’accès, la correction ou le retrait de votre consentement auprès du responsable de la confidentialité de votre pharmacie (ou ',
     rightsSuffix: ' pour le site).',
-    label: 'J’ai lu et j’accepte les conditions de confidentialité et de suivi.',
-    error: 'Veuillez lire et accepter les conditions de confidentialité et de suivi avant d’envoyer.',
+    label: 'Je confirme que ces renseignements sont exacts, j’accepte leur transmission chiffrée à la pharmacie de mon choix ainsi que les conditions de confidentialité et de suivi.',
+    error: 'Veuillez confirmer l’exactitude de vos renseignements et accepter les conditions de confidentialité et de suivi avant d’envoyer.',
   },
   en: {
     title: 'Privacy & Remote Follow-up',
@@ -40,12 +40,12 @@ const PRIVACY_CONSENT_COPY = {
     toggleOpen: 'Show consent details',
     toggleClose: 'Hide details',
     purpose: 'Why: this information helps your pharmacist assess your situation and provide follow-up care.',
-    storage: 'Data protection: your file stays at your pharmacy. QR submission is encrypted and deleted from the server after at most 24 hours. A tool in Quebec may help organize the note without your direct personal details, always reviewed by the pharmacist.',
+    storage: 'Data protection: your file stays at your pharmacy. QR submission is encrypted and deleted from the server after at most 24 hours. A tool in Canada (or locally at the pharmacy) may help organize the note without your direct personal details, always reviewed by the pharmacist.',
     remote: 'Remote care & urgent help: you agree to remote follow-up, knowing an in-person pharmacy visit remains available. In an emergency, call 911 or Info-Santé 811.',
     rightsPrefix: 'Your rights: you can ask to view, correct, or withdraw your consent through your pharmacy’s privacy contact (or ',
     rightsSuffix: ' for the website).',
-    label: 'I have read and accept the privacy and follow-up terms.',
-    error: 'Please read and accept the privacy and follow-up terms before sending.',
+    label: 'I confirm this information is accurate and accept its encrypted transmission to my chosen pharmacy and the privacy and follow-up terms.',
+    error: 'Please confirm accuracy and accept the privacy and follow-up terms before sending.',
   },
 };
 function publicStatusResumeUrl(receipt) {
@@ -103,11 +103,11 @@ const RECEIPT_EXTRA = {
     pinQrHeading: 'Présentez ce code QR et le code d’accès au comptoir',
     vaultQrHeading: 'Présentez ce code QR au comptoir',
     pinQrExpiry: 'Le code d’accès est valide 7 jours et doit être conservé séparément de l’image.',
-    vaultQrExpiry: 'Votre demande est encryptée hors ligne sur votre appareil pour {pharmacy} et n’a pas encore été envoyée. Présentez ce code QR au comptoir pour qu’il soit balayé.',
+    vaultQrExpiry: 'Votre demande est chiffrée hors ligne sur votre appareil pour {pharmacy} et n’a pas encore été envoyée. Présentez ce code QR au comptoir pour qu’il soit balayé.',
     defaultPharmacy: 'votre pharmacie',
-    copyEncrypted: 'Copier le code encrypté',
-    copiedEncrypted: 'Code encrypté copié.',
-    sending: 'Envoi encrypté en cours…',
+    copyEncrypted: 'Copier le code chiffré',
+    copiedEncrypted: 'Code chiffré copié.',
+    sending: 'Envoi chiffré en cours…',
   },
   en: {
     directSentHeading: 'Request sent directly to your pharmacy',
@@ -643,7 +643,8 @@ export function bindHandoff({
       $('patient-privacy-consent-error').hidden = true;
       $('patient-privacy-consent-error').textContent = '';
     }
-    const consentChecked = $('storage-consent').checked && privacyChecked;
+    const storageEl = $('storage-consent');
+    const consentChecked = storageEl ? (storageEl.checked && privacyChecked) : privacyChecked;
     if (!callbackAvailable()) callbackOpen = false;
     if (busy) {
       $('handoff-submit').textContent = extraText(locale).sending;
@@ -889,7 +890,8 @@ export function bindHandoff({
   }
 
   async function submit(mode = 'visit') {
-    if (busy || receipt || !$('storage-consent').checked) return;
+    const storageEl = $('storage-consent');
+    if (busy || receipt || (storageEl && !storageEl.checked)) return;
     if (!$('patient-privacy-consent')?.checked) {
       const privacyCopy = PRIVACY_CONSENT_COPY[document.documentElement.lang === 'en' ? 'en' : 'fr'];
       const error = $('patient-privacy-consent-error');
@@ -924,7 +926,9 @@ export function bindHandoff({
     failed = false;
     customFailure = '';
     $('form-error').hidden = true;
-    for (const id of duringSubmit) $(id).disabled = true;
+    for (const id of duringSubmit) {
+      if ($(id)) $(id).disabled = true;
+    }
     paint();
     const result = typeof customSubmit === 'function'
       ? await customSubmit(form).catch((err) => ({ ok: false, message: err?.message }))
@@ -936,7 +940,9 @@ export function bindHandoff({
           : handoffFetch('requests', { ...form, attempt });
       }).catch(() => ({ ok: false })) : { ok: false });
     busy = false;
-    for (const id of duringSubmit) $(id).disabled = false;
+    for (const id of duringSubmit) {
+      if ($(id)) $(id).disabled = false;
+    }
     if (result?.ok) {
       receipt = result;
       backupQrVisible = false;
@@ -953,12 +959,16 @@ export function bindHandoff({
     paint();
   }
 
-  $('storage-consent').addEventListener('change', () => {
+  $('storage-consent')?.addEventListener('change', () => {
     if (!$('storage-consent').checked) callbackOpen = false;
     paint();
     void loadDirectory();
   });
-  $('patient-privacy-consent')?.addEventListener('change', () => paint());
+  $('patient-privacy-consent')?.addEventListener('change', () => {
+    if (!$('patient-privacy-consent').checked) callbackOpen = false;
+    paint();
+    void loadDirectory();
+  });
   $('patient-privacy-consent-details')?.addEventListener('toggle', () => paint());
   selection.addEventListener('change', () => paint());
   $('handoff-submit').addEventListener('click', () => void submit('visit'));

@@ -238,18 +238,18 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     inventory: document.querySelectorAll('.inventory, #count-documents, #status-message').length,
   }));
   check('landing header nav reaches the public pages without /agent.html',
-    ['/patient.html', '/professionnel.html', '/documents.html'].every((href) => landing.nav.includes(href))
-      && !landing.nav.includes('/agent.html'),
+    ['/patient', '/professionnel', '/documents'].every((href) => landing.nav.includes(href))
+      && !landing.nav.includes('/agent.html') && !landing.nav.includes('/agent'),
     landing.nav.join(','));
-  check('landing has exactly two audience choices', landing.choices.join(',') === '/patient.html,/professionnel.html', landing.choices.join(','));
+  check('landing has exactly two audience choices', landing.choices.join(',') === '/formulaire,/professionnel', landing.choices.join(','));
   check('landing shows no status inventory', landing.inventory === 0, String(landing.inventory));
   await context.close();
   for (const route of ['/patient.html', '/professionnel.html']) {
     const { context: pageContext, page: audiencePage } = await pageAt(1440, 900, route);
     const nav = await audiencePage.evaluate(() => [...document.querySelectorAll('header nav a')].map((a) => a.getAttribute('href')));
     check(`${route} header nav reaches the public pages without /agent.html`,
-      ['/patient.html', '/professionnel.html', '/documents.html'].every((href) => nav.includes(href))
-        && !nav.includes('/agent.html'),
+      ['/patient', '/professionnel', '/documents'].every((href) => nav.includes(href))
+        && !nav.includes('/agent.html') && !nav.includes('/agent'),
       nav.join(','));
     if (route === '/patient.html') {
       check('patient primary action opens the redesigned intake', await audiencePage.locator('main a.button').first().getAttribute('href') === '/formulaire?lang=fr');
@@ -276,7 +276,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     order.push(await page.evaluate(() => document.activeElement?.getAttribute('href') || ''));
   }
   check('home tab order visits the two audience choices in order',
-    order.join(',') === '/patient.html,/professionnel.html', order.join(','));
+    order.join(',') === '/formulaire,/professionnel', order.join(','));
   check('keyboard focus on a choice is visible',
     await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle) !== 'none');
   await context.close();

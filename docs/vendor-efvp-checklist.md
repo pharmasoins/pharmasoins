@@ -78,12 +78,16 @@ Supporting infrastructure that does not receive patient data at runtime: GitHub 
 no patient data in builds or logs) and Cloudflare Email Routing for `info@pharmasoins.ca`. Both remain
 subject to repository and mailbox access review.
 
-### 2.1 Private compliance archive
+### 2.1 Pharmacy's own compliance binder (Zero-Intermediary Model)
 
-- [ ] Executed DPAs, SOC 2 Type II reports, penetration-test attestation letters and CQL Canada ZDR / zero-log proxy verification records (`ca-montreal-1`, `direct.api.cql.ca`, `privacy@cql.ca`) are archived in a private compliance binder outside this repository.
-- [ ] These documents are **not committed to public GitHub** because of vendor confidentiality terms.
-      They are available to partner pharmacies on request at **confidentialite@pharmasoins.ca**, under
-      the vendor's own disclosure terms.
+- [ ] Pharmasoins is free, open-source software (**GNU GPLv3**, provided **AS-IS, NO WARRANTY**) and
+      `pharmasoins.ca` does **not** act as a clinical data custodian or LRSSS art. 77 intermediary.
+- [ ] Each pharmacy obtains and archives its own executed 2-party DPAs and vendor diligence records
+      directly with the vendors it enables (e.g., CQL Canada `privacy@cql.ca` for Mode 2 BYOK, chosen
+      SMS provider such as Pingram Canada / ClickSend / VoIP.ms / Telnyx, or local hosting provider)
+      in a private pharmacy compliance binder outside GitHub.
+- [ ] `confidentialite@pharmasoins.ca` is strictly for public-website privacy inquiries — never send
+      clinical records or pharmacy vendor contracts to it.
 - [ ] Do not invent, paraphrase or "renew" a vendor certification. Request the current report directly
       from the vendor and record its date and scope.
 
@@ -112,7 +116,7 @@ that the residual risks are accepted for this deployment; it does **not** certif
 | Québec legal review status (completed / pending / not required — justify) | |
 | Counsel or advisor (if any) | |
 | Passwordless direct-open justification attached (yes / no / not used) | |
-| AI mode selected (CQL Canada ZDR via Montréal proxy / self-hosted / disabled) | |
+| AI mode selected (CQL Canada direct BYOK `browser → direct.api.cql.ca` / self-hosted local AI / disabled — never public demo proxy for real patients) | |
 | Optional fax integration enabled (yes / no — separate EFVP attached) | |
 | Residual risks accepted (Section 3) | |
 | Next annual review date | |
@@ -146,7 +150,9 @@ Loi 25 (art. 17) exige que toute communication de renseignements personnels hors
 mesures de protection et le risque résiduel soient pris en compte. Les cases vides restent
 **non résolues** ; ce tableau n’est ni une autorisation, ni une certification.
 
-Statut par défaut du projet : la voie d’IA gérée unique est **`cql`** (proxy API à **Montréal, Québec — `ca-montreal-1`**, `api.pharmasoins.ca` DNS-Only sans proxy Cloudflare, zéro journalisation des contenus sur disque → **CQL Canada direct `https://direct.api.cql.ca/v1`**, Colombie-Britannique, non-Cloudflare, modèle principal **`Digby-Dart-1`** et mode *Approfondi* **`DeepSeek-V4.1-Flash-1214`**, politique **ZDR — *Zero Data Retention***, aucun entraînement et aucun outil web externe).
+Architecture sans intermédiaire :
+- **Mode 1 — Référence publique dénominalisée uniquement (`pharmasoins.ca`, zéro vrai patient) :** requêtes dénominalisées filtrées par pare-feu client PII via le proxy à **Montréal, QC (`ca-montreal-1`, `api.pharmasoins.ca` DNS-Only, zéro journalisation des contenus sur disque)** vers **CQL Canada (`https://direct.api.cql.ca/v1`, Colombie-Britannique, `Digby-Dart-1` / `DeepSeek-V4.1-Flash-1214`, ZDR)**. Ce mode ne doit **jamais** servir à des dossiers patients réels.
+- **Mode 2 — Pharmacie directe (BYOK, pour dossiers patients réels) :** le navigateur appelle **directement** `https://direct.api.cql.ca/v1` avec la clé propre à la pharmacie (aucun transit par `api.pharmasoins.ca`), sous contrat direct à 2 parties `Pharmacie ↔ CQL` (`privacy@cql.ca`, épinglage `CA-BC` + `cql-hardware`, fail-closed HTTP `503`).
 
 Deux couches de minimisation technique précèdent toute inférence (plus filtrage côté navigateur avant
 `/api/ai/questions` via `/relay/v1/privacy-pipeline.js` ; dictée vocale navigateur désactivée) :
@@ -157,22 +163,22 @@ anonymisation juridique au sens de la Loi 25 ou de la LRSSS. L’analyse **visio
 demeure désactivée** : les images ne sont pas nettoyées au-delà des métadonnées EXIF.
 
 **Important (art. 17 Loi 25 / art. 78 LRSSS) :** comme l’inférence CQL s’exécute en **Colombie-Britannique
-(hors Québec)**, ce traitement exige une EFVP et l’entente contractuelle DPA obtenue auprès de
-`privacy@cql.ca` avant utilisation avec de vrais patients (voir
+(hors Québec)**, la pharmacie complète sa propre EFVP et signe directement sa DPA auprès de
+`privacy@cql.ca` avant toute utilisation avec de vrais patients (voir
 [`docs/efvp-art106-art78-modele.md`](efvp-art106-art78-modele.md)). Le recours à un serveur local
-**auto-hébergé** (`self-hosted-openai` : Ollama, vLLM ou llama.cpp, appel direct avec `OLLAMA_ORIGINS=https://pharmasoins.ca`) ou la désactivation de l’IA externe évite tout traitement hors Québec ; en mode auto-hébergé, la
+**auto-hébergé** (`self-hosted-openai` : Ollama, LM Studio, vLLM ou llama.cpp, appel direct avec `OLLAMA_ORIGINS=https://pharmasoins.ca`) ou la désactivation de l’IA externe évite tout traitement hors Québec ; en mode local ou auto-hébergé, la
 pharmacie assume ses propres obligations Loi 25 / LRSSS (EFVP), y compris son registre local du
 personnel (NIP PBKDF2), son journal d’audit non tronqué et son registre art. 265 LRSSS.
 
 Modèles et guides complémentaires :
-- [`docs/contrat-art77-modele.md`](contrat-art77-modele.md) (mandat fournisseur art. 77 LRSSS / art. 18.3 Loi 25)
+- [`docs/contrat-art77-modele.md`](contrat-art77-modele.md) (guide RPRP sans intermédiaire — aucun mandat art. 77 signé avec `pharmasoins.ca`)
 - [`docs/efvp-art106-art78-modele.md`](efvp-art106-art78-modele.md) (EFVP art. 106 et transfert hors Québec art. 78 LRSSS)
 - [`docs/registre-pst-art107-modele.md`](registre-pst-art107-modele.md) (registre PST art. 107 et journal art. 265 LRSSS)
 
 | Fournisseur (`provider`) | Juridiction / traitement | Garantie ZDR (*zero data retention*) | Usage prévu | Vision | Risque résiduel documenté |
 | --- | --- | --- | --- | --- | --- |
-| `cql` (Proxy Montréal + CQL Canada direct) | Canada — proxy à **Montréal (`ca-montreal-1`, QC)** DNS-Only → inférence **Colombie-Britannique (`direct.api.cql.ca/v1`)** | Politique **ZDR** CQL, zéro entraînement, aucun outil web externe, zéro journalisation des contenus sur le proxy (`Caddy output discard`, journal de métadonnées seulement) | Texte pré-filtré (`Digby-Dart-1`, mode *Approfondi* `DeepSeek-V4.1-Flash-1214`) ; **fournisseur géré unique** | Désactivée par défaut | Noms non détectés en texte libre ; dépendance au maintien de la DPA CQL (`privacy@cql.ca`) et du garde-fou `direct.api.cql.ca` ; EFVP hors Québec requise pour la Colombie-Britannique |
-| `self-hosted-openai` (optionnel) | Infrastructure de la pharmacie, aucun transfert à Pharmasoins | Sans objet : aucun tiers ne conserve les requêtes | Texte pré-filtré, appel direct du navigateur (Ollama / vLLM / llama.cpp) | Selon le modèle local ; sous responsabilité de la pharmacie | Sécurité, journalisation et sauvegardes locales ; obligations Loi 25 / LRSSS de la pharmacie |
+| `cql` Mode 2 BYOK (Navigateur → CQL Canada direct) | Canada — appel **direct du navigateur** vers la **Colombie-Britannique (`direct.api.cql.ca/v1`)**, **zéro transit `api.pharmasoins.ca`** *(Mode 1 démo publique uniquement via proxy Montréal `ca-montreal-1`)* | Politique **ZDR** CQL, zéro entraînement, aucun outil web externe, en-têtes `X-CQL-Serving-Region: CA-BC` & `X-CQL-Capacity-Class: cql-hardware` vérifiés | Texte pré-filtré (`Digby-Dart-1`, mode *Approfondi* `DeepSeek-V4.1-Flash-1214`) sous compte propre à la pharmacie | Désactivée par défaut | Noms non détectés en texte libre ; dépendance au maintien de la DPA directe `Pharmacie ↔ CQL` (`privacy@cql.ca`) et du garde-fou `direct.api.cql.ca` ; EFVP hors Québec requise pour la Colombie-Britannique |
+| `self-hosted-openai` (optionnel) | Infrastructure de la pharmacie, aucun transfert à Pharmasoins | Sans objet : aucun tiers ne conserve les requêtes | Texte pré-filtré, appel direct du navigateur (Ollama / LM Studio / vLLM / llama.cpp) | Selon le modèle local ; sous responsabilité de la pharmacie | Sécurité, journalisation et sauvegardes locales ; obligations Loi 25 / LRSSS de la pharmacie |
 
 Points à consigner pour chaque fournisseur avant activation :
 

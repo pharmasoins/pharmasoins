@@ -17,7 +17,7 @@ This document records the live public licensing/copyright/robots checks, read-on
 
 ## 1. Live Inbox Backlog & Disjoint Triage (Measured 2026-11-23)
 
-Measured read-only (`metadataOnly: true`, `reviewOnly: true`, `acquisitionAuthorized: false`, `publicationEligible: false`) against `/root/aipharmagent-cg/inbox` on `192.168.4.199` without modifying files or contacting publisher origins:
+Measured read-only (`metadataOnly: true`, `reviewOnly: true`, `acquisitionAuthorized: false`, `publicationEligible: false`) against `<private-inbox-dir>` on `<private-staging-host>` without modifying files or contacting publisher origins:
 
 ### 1.1 Legacy Backlog Inventory (`node scripts/curation-backlog.mjs`)
 - `sourceFolders`: **265** (`validPrivateSources`: **265**, `integrityBlocked`: **0**)

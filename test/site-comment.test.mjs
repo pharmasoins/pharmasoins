@@ -46,10 +46,10 @@ test('accueil : entrées d’audience et liens d’explication résolus', () => 
   for (const [, name, target] of page.matchAll(/href="\/([a-z]+\.html)#([^"]+)"/g)) {
     assert.ok(audience[name] && ids(audience[name]).includes(target), `unresolved /${name}#${target}`);
   }
-  assert.match(home, /<a href="\/documents\.html">Documents<\/a>/);
+  assert.match(home, /<a href="\/documents">Documents<\/a>/);
   // The five explanation links left the landing page; their sections all remain, and the audience pages carry the live ones.
-  for (const id of ['fonctionnement', 'pour-qui', 'questions', 'collaboration']) assert.ok(pageIds.includes(id), `missing /documents.html#${id}`);
-  assert.match(agent, /href="\/documents\.html#fonctionnement"/);
+  for (const id of ['fonctionnement', 'pour-qui', 'questions', 'collaboration']) assert.ok(pageIds.includes(id), `missing /documents#${id}`);
+  assert.match(agent, /href="\/documents(?:\.html)?#fonctionnement"/);
   assert.doesNotMatch(patient, /#pour-qui|À qui s’adresse le projet/);
   for (const id of ['patient', 'professionnel', 'comment-ca-marche', 'pl67', 'a-propos']) assert.ok(homeIds.includes(id), `missing home #${id}`);
   assert.ok(!professionalIds.includes('obsidian'), 'retired professionnel #obsidian must not return');
@@ -174,13 +174,15 @@ test('les pages publiques expliquent les sigles et identifient les détails tech
 
 test('page sans script inline, formulaire ni ressource tierce', () => {
   const scripts = [...page.matchAll(/<script\b[^>]*>/g)].map((match) => match[0]);
-  assert.deepEqual(scripts, ['<script src="/theme.js?v=20261207-audit">']);
+  assert.equal(scripts.length, 2);
+  assert.equal(scripts[0], '<script src="/theme.js?v=20261207-audit">');
+  assert.match(scripts[1], /^<script type="module" src="\/site-lang\.js\?v=[^"]+">$/);
   assert.doesNotMatch(page, /<script(?![^>]*\bsrc=)/i);
   assert.doesNotMatch(page, /fetch\(|XMLHttpRequest|sendBeacon|analytics/i);
   assert.doesNotMatch(page, /<link[^>]+rel="stylesheet"[^>]+href="(?:https?:)?\/\//i);
   assert.doesNotMatch(page, /<form|<input|<textarea|<select(?! id="theme-select")/i);
   assert.doesNotMatch(page, /patient-demo\.html|\.zip|releases/i);
   assert.doesNotMatch(page, /@import|fonts\.googleapis|cdn\./i);
-  assert.match(page, /<link rel="stylesheet" href="\/styles\.css\?v=20261206-ux1">/);
+  assert.match(page, /<link rel="stylesheet" href="\/styles\.css\?v=20261224-ux11">/);
   assert.match(styles, /\.comment \.comment-intro/);
 });

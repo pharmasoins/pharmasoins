@@ -20,12 +20,12 @@ test('landing page keeps updated tags, concise QR copy, history benefit, and hea
   assert.match(proCard, />Tableau de bord</);
   assert.doesNotMatch(proCard, /Équipes du Québec/);
 
-  assert.match(html, /Un code QR encrypté transmet votre formulaire à la pharmacie de votre choix/);
+  assert.match(html, /Un code QR chiffré transmet votre formulaire à la pharmacie de votre choix/);
   assert.doesNotMatch(html, /Un code QR temporaire permet de transmettre le résumé structuré/);
 
   assert.match(html, /Vos réponses restent sur votre appareil/);
-  assert.match(html, /Données encryptées et locales/);
-  assert.match(html, /<a href="\/don\.html">Don<\/a>/);
+  assert.match(html, /Données chiffrées et locales/);
+  assert.match(html, /<a href="\/don">Don<\/a>/);
   assert.doesNotMatch(html, /sans appel inutile|de bout en bout/);
 
   assert.match(html, /id="site-lang-toggle"/);

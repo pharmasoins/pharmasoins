@@ -1270,25 +1270,46 @@ button.theme-toggle:focus-visible {
   .landing-section { padding: 44px 0; }
   .landing-cta-band { padding: 22px; }
 }
-@media (max-width: 640px) {
+.home .bar .bar-utils {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.home .bar > nav {
+  margin-left: auto;
+}
+@media (max-width: 768px) {
   .home .bar {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    padding: 8px 12px;
+    padding: 8px 14px;
     min-height: 54px;
-    gap: 6px 10px;
+    gap: 8px 10px;
   }
   .home .bar .mark {
-    flex: 1 1 auto;
+    grid-column: 1;
+    grid-row: 1;
     min-width: 0;
     font-size: 16px;
   }
   .home .bar .mark small { display: none; }
-  .home .bar nav {
+  .home .bar .bar-utils {
+    grid-column: 2;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+  .home .bar > nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
     width: 100%;
-    flex: 1 0 100%;
     min-width: 0;
     max-width: 100%;
+    margin-left: 0;
     flex-wrap: nowrap;
     justify-content: flex-start;
     align-items: center;
@@ -1296,6 +1317,7 @@ button.theme-toggle:focus-visible {
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    padding-right: 12px;
   }
   .home .bar nav::-webkit-scrollbar { display: none; }
   .home .bar nav a {
@@ -1315,8 +1337,56 @@ button.theme-toggle:focus-visible {
     background: var(--ps-blue-050);
     color: var(--ps-blue-700);
   }
-  .home .bar nav .site-lang-toggle { margin-left: auto; }
+  .home .bar .site-lang-toggle,
+  .home .bar .theme-toggle,
+  .home .bar .a11y-text-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    flex: none;
+  }
   button.theme-toggle { flex: none; order: 0; }
+}
+.tech-appendix {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.tech-appendix summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tech-appendix p {
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+}
+.status-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+}
+.status-card h2 {
+  font-size: 17px;
+  margin: 10px 0 8px;
+  max-width: none;
+}
+.status-card p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.home .hero-sub-link {
+  margin: 14px 0 0;
+  font-size: 14px;
 }
 @media (max-width: 520px) {
   .landing-page .home-main { padding: 0 16px; }

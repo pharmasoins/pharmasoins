@@ -67,7 +67,17 @@ test('fax webhook deduplicates replays through D1 across isolates and never trea
   });
 
   const { db } = makeRateLimitDb();
+  // Without SELF_HOSTED_MODE=true, the hosted public instance fails closed with 503.
+  const closedRes = await onFaxWebhook({
+    request: makeRequest(),
+    env: { TELNYX_PUBLIC_KEY: rawPubB64, RATE_LIMIT_DB: db },
+    nowSec,
+  });
+  assert.equal(closedRes.status, 503);
+  assert.equal((await closedRes.json()).code, 'webhook-not-configured');
+
   const d1Env = {
+    SELF_HOSTED_MODE: 'true',
     TELNYX_PUBLIC_KEY: rawPubB64,
     TELNYX_FAX_APP_ID: '1943999888777666555',
     RATE_LIMIT_DB: db,
@@ -89,6 +99,7 @@ test('fax webhook deduplicates replays through D1 across isolates and never trea
   // With no D1, env.RL is not trusted or consumed as a limit:1 dedup store: a fresh isolate accepts the event again.
   let rlCalls = 0;
   const cfOnlyEnv = {
+    SELF_HOSTED_MODE: 'true',
     TELNYX_PUBLIC_KEY: rawPubB64,
     RL: {
       limit: async () => {
@@ -134,7 +145,7 @@ test('WO-5: fax webhook rejects oversized chunked streams without content-length
     duplex: 'half',
   });
   assert.equal(req.headers.get('content-length'), null);
-  const res = await onFaxWebhook({ request: req, env: { TELNYX_PUBLIC_KEY: rawPubB64 } });
+  const res = await onFaxWebhook({ request: req, env: { SELF_HOSTED_MODE: 'true', TELNYX_PUBLIC_KEY: rawPubB64 } });
   assert.equal(res.status, 413);
   assert.deepEqual(await res.json(), { ok: false, code: 'payload-too-large' });
   assert.equal(canceled, true, 'oversized stream should cancel early');

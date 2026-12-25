@@ -304,7 +304,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .address-suggestions button:hover, .address-suggestions button:focus { background: rgba(0, 0, 0, 0.05); }
 .schedule-layout { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; align-items: start; }
 .schedule-main h2 { margin-top: 0; }
-.schedule-date-title { font-weight: 600; margin: 0 0 0.25rem; text-transform: capitalize; }
+.schedule-date-title { font-weight: 600; margin: 0 0 0.25rem; }
 .schedule-list, .history-list { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.45rem; }
 .schedule-list button, .history-list button { width: 100%; text-align: left; }
 .month-calendar { border: 1px solid var(--line, #d7dee8); border-radius: 0.75rem; padding: 0.75rem; }
@@ -1146,7 +1146,7 @@ button, .button, .primary {
   font-size: 15px;
   font-weight: 600;
 }
-button:hover, .button:hover, .primary:hover { background: var(--ps-blue-700); border-color: var(--ps-blue-700); color: var(--accent-ink); }
+button.primary:hover, .button.primary:hover, .primary:hover { background: var(--ps-blue-700); border-color: var(--ps-blue-700); color: var(--accent-ink); }
 button.secondary, .secondary, button.ghost, .ghost {
   background: var(--ps-surface);
   color: var(--ps-blue-600);
@@ -2850,11 +2850,44 @@ button.site-lang-toggle:hover {
   .summary-hma-reason, .summary-patient-card, .summary-hma-card { background: #fff; }
 }
 
-/* Phones: keep the header to two tidy rows (brand, then links + toggles) instead of three. */
-@media (max-width: 520px) {
-  .top .lang { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 2px; }
-  .top .lang a { padding: 0.5rem 0.4rem; min-width: 0; white-space: nowrap; }
-  .top .lang .site-lang-toggle { min-width: 52px; padding: 0 6px; }
+/* Phones: keep the header to two tidy rows without colliding nav links. */
+@media (max-width: 640px) {
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .top .brand,
+  .top .home-link.brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .top .bar-utils {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  .top .lang {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.2rem 0.55rem;
+  }
+  .top .lang a {
+    padding: 0.3rem 0.5rem;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .top .site-lang-toggle { min-width: 52px; padding: 0 6px; }
 }
 
 /* ---- Zero-install encrypted Pharmacy Vault & Kiosk mode ---- */
@@ -10913,7 +10946,10 @@ button.schedule-act-btn.is-ghost.is-done-subtle:focus-visible {
 .tableau-donate-trigger {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
+  flex: none;
+  white-space: nowrap;
   min-height: 36px;
   padding: 0.35rem 0.78rem;
   border-radius: 999px;
@@ -10921,7 +10957,7 @@ button.schedule-act-btn.is-ghost.is-done-subtle:focus-visible {
   background: var(--ps-blue-050);
   color: var(--ps-blue-600);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
@@ -11802,6 +11838,11 @@ body.consultation-dashboard .date-nav {
 #settings-panel .ai-mode-switch .ai-mode-card:hover {
   border-color: var(--ps-blue-600);
   background: var(--ps-blue-050);
+  color: var(--ps-ink);
+}
+#settings-panel .ai-mode-switch .ai-mode-card[aria-checked="true"]:hover {
+  background: var(--ps-blue-700);
+  color: #ffffff;
 }
 #settings-panel .ai-mode-switch .ai-mode-card[aria-checked="true"] {
   background: var(--ps-blue-600);
@@ -12754,12 +12795,18 @@ button.cal-day-add-slot:hover {
 }
 .settings-overview-strip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 17.5rem));
+  justify-content: start;
   gap: 0.6rem;
   padding: 0.65rem 0.9rem 0.82rem;
   border-top: 1px solid var(--ps-line);
   background: var(--ps-surface);
   margin-top: 0;
+}
+@media (max-width: 960px) {
+  .settings-overview-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 @media (max-width: 680px) {
   .settings-overview-strip {
@@ -12809,6 +12856,10 @@ button.cal-day-add-slot:hover {
   background: transparent;
   color: var(--ps-ink);
   cursor: pointer;
+}
+.settings-overview-card:hover {
+  background: transparent;
+  color: var(--ps-ink);
 }
 #settings-panel button.settings-overview-card {
   min-height: 54px;
@@ -13233,15 +13284,30 @@ button.cal-day-add-slot:hover {
 }
 .byok-provider-card:hover {
   border-color: var(--ps-blue-600);
+  background: color-mix(in srgb, var(--ps-blue-050) 42%, var(--ps-surface));
+  color: var(--ps-ink);
 }
 .byok-provider-card.is-selected {
   border-color: var(--ps-blue-700);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--ps-blue-600) 24%, transparent);
   background: color-mix(in srgb, var(--ps-blue-050) 55%, var(--ps-surface));
+  color: var(--ps-ink);
 }
-:root[data-theme="dark"] .byok-provider-card.is-selected {
+.byok-provider-card.is-selected:hover {
+  border-color: var(--ps-blue-700);
+  background: color-mix(in srgb, var(--ps-blue-050) 70%, var(--ps-surface));
+  color: var(--ps-ink);
+}
+:root[data-theme="dark"] .byok-provider-card:hover {
+  border-color: #60a5fa;
+  background: color-mix(in srgb, #1e3a8a 26%, var(--ps-surface));
+  color: var(--ps-ink);
+}
+:root[data-theme="dark"] .byok-provider-card.is-selected,
+:root[data-theme="dark"] .byok-provider-card.is-selected:hover {
   border-color: #60a5fa;
   background: color-mix(in srgb, #1e3a8a 42%, var(--ps-surface));
+  color: var(--ps-ink);
 }
 .byok-provider-card-head {
   display: flex;
@@ -13534,10 +13600,27 @@ button.wizard-step-tab {
   justify-content: flex-start;
   gap: 0.35rem;
 }
-button.wizard-step-tab.is-current {
+button.wizard-step-tab:hover {
+  border-color: var(--ps-blue-600);
+  background: color-mix(in srgb, var(--ps-blue-050) 45%, var(--ps-surface));
+  color: var(--ps-ink);
+}
+button.wizard-step-tab.is-current,
+button.wizard-step-tab.is-current:hover {
   border-color: var(--ps-blue-700);
   background: var(--ps-blue-050);
   color: var(--ps-blue-700);
+}
+:root[data-theme="dark"] button.wizard-step-tab:hover {
+  border-color: #60a5fa;
+  background: color-mix(in srgb, #1e3a8a 28%, var(--ps-surface));
+  color: var(--ps-ink);
+}
+:root[data-theme="dark"] button.wizard-step-tab.is-current,
+:root[data-theme="dark"] button.wizard-step-tab.is-current:hover {
+  border-color: #60a5fa;
+  background: color-mix(in srgb, #1e3a8a 42%, var(--ps-surface));
+  color: #dbeafe;
 }
 button.wizard-step-tab.is-complete .wizard-step-dot {
   background: var(--ps-teal-600);
@@ -13562,12 +13645,12 @@ button.wizard-step-tab.is-current .wizard-step-dot {
   color: #ffffff;
 }
 .wizard-body {
-  padding: 1rem 1.2rem;
+  padding: 0.78rem 1.15rem;
 }
 .wizard-pane {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.58rem;
 }
 .wizard-pane[hidden] {
   display: none;
@@ -13575,13 +13658,15 @@ button.wizard-step-tab.is-current .wizard-step-dot {
 .wizard-illus {
   display: flex;
   justify-content: center;
-  padding: 0.4rem 0.5rem;
+  padding: 0.3rem 0.5rem;
   border-radius: 12px;
   background: var(--ps-canvas);
   border: 1px solid var(--ps-line);
 }
 .wizard-illus svg {
   max-width: 100%;
+  max-height: 76px;
+  width: auto;
   height: auto;
 }
 .wiz-svg-surface { fill: var(--ps-surface); stroke: var(--ps-border-ui); }
@@ -13622,30 +13707,91 @@ button.wizard-step-tab.is-current .wizard-step-dot {
   margin: 0;
   flex: 1 1 auto;
 }
-.wizard-choice-btn {
+.wizard-choice-btn,
+button.wizard-choice-btn,
+.wiz-choice-btn,
+button.wiz-choice-btn {
   appearance: none;
   text-align: left;
   cursor: pointer;
+  background: var(--ps-canvas);
   color: var(--ps-ink);
   min-height: 0;
-  transition: border-color 140ms ease, background-color 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
 }
-.wizard-choice-btn:hover {
+.wizard-choice-btn strong,
+.wiz-choice-btn strong {
+  color: var(--ps-ink);
+}
+.wizard-choice-btn:hover,
+button.wizard-choice-btn:hover,
+.wiz-choice-btn:hover,
+button.wiz-choice-btn:hover {
   border-color: var(--ps-blue-600);
-  background: color-mix(in srgb, var(--ps-blue-050) 50%, var(--ps-surface));
+  background: color-mix(in srgb, var(--ps-blue-050) 55%, var(--ps-surface));
+  color: var(--ps-ink);
 }
 .wizard-choice-btn.is-selected,
-.wizard-choice-btn[aria-checked="true"] {
+.wizard-choice-btn[aria-checked="true"],
+button.wizard-choice-btn.is-selected,
+button.wizard-choice-btn[aria-checked="true"],
+.wiz-choice-btn.is-selected,
+.wiz-choice-btn[aria-checked="true"],
+button.wiz-choice-btn.is-selected,
+button.wiz-choice-btn[aria-checked="true"] {
   border-color: var(--ps-blue-700);
-  background: color-mix(in srgb, var(--ps-blue-050) 78%, var(--ps-surface));
-  box-shadow: 0 0 0 1px var(--ps-blue-700) inset;
+  background: color-mix(in srgb, var(--ps-blue-050) 80%, var(--ps-surface));
+  color: var(--ps-ink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ps-blue-600) 24%, transparent), 0 0 0 1px var(--ps-blue-700) inset;
+}
+:root[data-theme="dark"] .wizard-choice-btn:hover,
+:root[data-theme="dark"] button.wizard-choice-btn:hover,
+:root[data-theme="dark"] .wiz-choice-btn:hover,
+:root[data-theme="dark"] button.wiz-choice-btn:hover {
+  border-color: #60a5fa;
+  background: color-mix(in srgb, #1e3a8a 30%, var(--ps-surface));
+  color: var(--ps-ink);
 }
 :root[data-theme="dark"] .wizard-choice-btn.is-selected,
-:root[data-theme="dark"] .wizard-choice-btn[aria-checked="true"] {
+:root[data-theme="dark"] .wizard-choice-btn[aria-checked="true"],
+:root[data-theme="dark"] button.wizard-choice-btn.is-selected,
+:root[data-theme="dark"] button.wizard-choice-btn[aria-checked="true"],
+:root[data-theme="dark"] .wiz-choice-btn.is-selected,
+:root[data-theme="dark"] .wiz-choice-btn[aria-checked="true"],
+:root[data-theme="dark"] button.wiz-choice-btn.is-selected,
+:root[data-theme="dark"] button.wiz-choice-btn[aria-checked="true"] {
   border-color: #60a5fa;
-  background: color-mix(in srgb, #1e3a8a 42%, var(--ps-surface));
+  background: color-mix(in srgb, #1e3a8a 46%, var(--ps-surface));
+  color: var(--ps-ink);
   box-shadow: 0 0 0 1px #60a5fa inset;
 }
+.wiz-choice-btn .info-tip-btn,
+.wizard-choice-btn .info-tip-btn {
+  background: var(--ps-surface);
+  color: var(--ps-blue-700);
+  border: 1px solid var(--ps-border-ui);
+}
+:root[data-theme="dark"] .wiz-choice-btn .info-tip-btn,
+:root[data-theme="dark"] .wizard-choice-btn .info-tip-btn {
+  background: var(--ps-surface);
+  color: #93c5fd;
+  border-color: #475569;
+}
+.status.is-error {
+  color: var(--ps-danger);
+  font-weight: 600;
+}
+.status.is-warn {
+  color: #92400e;
+  font-weight: 600;
+}
+.status.is-ok {
+  color: #0f5132;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .status.is-error { color: #fca5a5; }
+:root[data-theme="dark"] .status.is-warn { color: #fcd34d; }
+:root[data-theme="dark"] .status.is-ok { color: #5eead4; }
 .wiz-inline-card {
   display: flex;
   flex-direction: column;
@@ -13748,4 +13894,311 @@ button.wizard-step-tab.is-current .wizard-step-dot {
   .wizard-stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* ==== UX11 — /formulaire safety strip + mobile conversion, /tableau app-shell slimdown, wizard & settings polish ==== */
+.top .bar-utils {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+}
+.top .bar-utils button.site-lang-toggle span {
+  font-size: 14px;
+  color: var(--ps-muted);
+  font-weight: 600;
+}
+.top .bar-utils button.site-lang-toggle span.site-lang-sep { opacity: 0.65; }
+.top .bar-utils button.site-lang-toggle span.is-active { color: var(--ps-blue-700); font-weight: 800; }
+:root[data-theme="dark"] .top .bar-utils button.site-lang-toggle span { color: var(--ps-muted); }
+:root[data-theme="dark"] .top .bar-utils button.site-lang-toggle span.is-active { color: var(--ps-ink); }
+
+/* Persistent clinical safety strip on /formulaire (Steps 1–5) */
+.intake-safety-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ps-danger) 35%, var(--ps-line));
+  background: color-mix(in srgb, var(--ps-danger-bg) 72%, var(--ps-surface));
+  color: var(--ps-ink);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+.intake-safety-strip p { margin: 0; }
+.intake-safety-strip a {
+  color: var(--ps-danger);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.intake-safety-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--ps-danger);
+  flex: none;
+}
+:root[data-theme="dark"] .intake-safety-strip {
+  background: color-mix(in srgb, #7f1d1d 32%, var(--ps-surface));
+  border-color: color-mix(in srgb, #f87171 45%, var(--ps-line));
+  color: var(--ps-ink);
+}
+:root[data-theme="dark"] .intake-safety-strip a { color: #fca5a5; }
+:root[data-theme="dark"] .intake-safety-dot { background: #f87171; }
+
+.step-active-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ps-blue-700);
+  margin-bottom: 0.25rem;
+}
+:root[data-theme="dark"] .step-active-label { color: #93c5fd; }
+
+:root[data-theme="dark"] body.patient-intake .a11y-text-toggle,
+:root[data-theme="dark"] body.patient-intake .theme-toggle {
+  border-color: #64748b;
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+}
+
+.consent-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 520px) {
+  body.patient-intake #form-progress-list {
+    gap: 0.25rem;
+  }
+  body.patient-intake #form-progress-list > li > button {
+    padding: 0.35rem 0.25rem;
+    min-height: 36px;
+    justify-content: center;
+    font-size: 0.78rem;
+  }
+  body.patient-intake #form-progress-list > li > button .step-name,
+  body.patient-intake #form-progress-list > li > button span:not(.step-num) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  body.patient-intake .category-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.55rem;
+  }
+  body.patient-intake .category-grid .category-card {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 0.75rem;
+    padding: 0.78rem 0.9rem;
+    min-height: 58px;
+  }
+  body.patient-intake .category-grid .category-card strong,
+  body.patient-intake .category-grid .category-card span {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  body.patient-intake .stage-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 14;
+    background: color-mix(in srgb, var(--ps-surface) 96%, transparent);
+    backdrop-filter: blur(8px);
+    padding: 0.65rem 0.25rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--ps-line);
+    margin-top: 0.75rem;
+  }
+}
+
+/* /tableau workspace slimdown, compact 2-row header, mobile 390px polish, >=44px mobile tap targets */
+body.consultation-dashboard .top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  padding: 0.36rem 1rem;
+  min-height: 46px;
+}
+body.consultation-dashboard .top .tableau-top-links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.4rem;
+  width: auto;
+  margin-left: auto;
+  margin-right: 0.35rem;
+}
+body.consultation-dashboard .top .tableau-top-links a {
+  padding: 0.28rem 0.55rem;
+  font-size: 0.85rem;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+body.consultation-dashboard .dashboard-title-row {
+  margin: 0.15rem 0 0.35rem;
+  gap: 0.35rem 0.65rem;
+}
+body.consultation-dashboard .dashboard-title-row h1 {
+  font-size: clamp(19px, 1.9vw, 22px);
+}
+body.consultation-dashboard .vault-passwordless-reminder,
+body.consultation-dashboard .vault-test-mode-banner {
+  padding: 0.38rem 0.7rem;
+  margin: 0 0 0.45rem;
+  min-height: 38px;
+  gap: 0.4rem 0.65rem;
+}
+body.consultation-dashboard .dashboard-workspace-topbar {
+  margin: 0 0 0.55rem;
+  padding: 0.28rem 0.5rem;
+}
+body.consultation-dashboard .dashboard-workspace-topbar .view-tabs {
+  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  padding-right: 16px;
+}
+@media (min-width: 1120px) {
+  body.consultation-dashboard .dashboard-workspace-topbar .view-tabs {
+    mask-image: none;
+    -webkit-mask-image: none;
+    padding-right: 0;
+  }
+}
+@media (max-width: 767px) {
+  body.consultation-dashboard .top {
+    padding: 0.35rem 0.65rem;
+    gap: 0.25rem 0.4rem;
+  }
+  body.consultation-dashboard .top .brand small {
+    display: none;
+  }
+  body.consultation-dashboard .top .tableau-top-links {
+    display: none;
+  }
+  body.consultation-dashboard .tableau-donate-trigger {
+    padding: 0.28rem 0.55rem;
+    font-size: 0.78rem;
+    min-height: 36px;
+  }
+  body.consultation-dashboard .dashboard-title-row h1 {
+    display: none;
+  }
+  body.consultation-dashboard .dashboard-title-row {
+    margin: 0.1rem 0 0.25rem;
+  }
+  body.consultation-dashboard .dashboard-workspace-topbar {
+    gap: 0.25rem;
+    padding: 0.22rem 0.35rem;
+    margin-bottom: 0.35rem;
+  }
+  body.consultation-dashboard .dashboard-workspace-topbar .view-tabs .tab,
+  body.consultation-dashboard .topbar-utilities .compact-btn {
+    min-height: 44px;
+    flex: none;
+  }
+  body.consultation-dashboard .topbar-utilities {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    padding-bottom: 1px;
+  }
+  body.consultation-dashboard .topbar-utilities::-webkit-scrollbar {
+    display: none;
+  }
+  body.consultation-dashboard #vault-passwordless-reminder:has(~ #vault-test-mode-banner:not([hidden])) {
+    display: none;
+  }
+  body.consultation-dashboard .vault-test-mode-banner,
+  body.consultation-dashboard .vault-passwordless-reminder {
+    padding: 0.28rem 0.55rem;
+    margin-bottom: 0.35rem;
+    gap: 0.25rem 0.45rem;
+    min-height: 0;
+  }
+  body.consultation-dashboard .vault-test-mode-banner p,
+  body.consultation-dashboard .vault-passwordless-reminder p {
+    font-size: 0.74rem;
+    line-height: 1.25;
+    margin: 0;
+  }
+  body.consultation-dashboard .vault-test-mode-banner button {
+    min-height: 32px;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.74rem;
+  }
+}
+
+/* Widen Settings workspace on desktop so 2-column sub-cards breathe cleanly */
+@media (min-width: 1100px) {
+  #settings-panel.settings-workspace:not([hidden]) {
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+}
+
+/* Clean 36x36 icon close button for Production Setup Wizard */
+#production-wizard-close,
+button.wizard-close-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--ps-border-ui);
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  text-decoration: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  flex: none;
+}
+#production-wizard-close:hover,
+button.wizard-close-btn:hover {
+  background: var(--ps-blue-050);
+  border-color: var(--ps-blue-600);
+  color: var(--ps-blue-700);
+}
+:root[data-theme="dark"] #production-wizard-close,
+:root[data-theme="dark"] button.wizard-close-btn {
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  border-color: #475569;
+}
+:root[data-theme="dark"] #production-wizard-close:hover,
+:root[data-theme="dark"] button.wizard-close-btn:hover {
+  background: #1e293b;
+  border-color: #60a5fa;
+  color: #f8fafc;
+}
+
+.qr-modal-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.65rem;
+}
+
+/* Eliminate double nested scrollbars in #toolbox-dialog */
+dialog.toolbox-modal .toolbox-results {
+  max-height: none;
+  overflow: visible;
 }

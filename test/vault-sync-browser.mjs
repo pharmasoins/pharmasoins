@@ -95,8 +95,6 @@ try {
     await page.locator('#stage-next').click();
     await fillStageZeroPatient(page, { firstName, lastName, phone, ramq, sex });
     await page.locator('#stage-next').click();
-    await page.locator('#storage-consent').check();
-
     await page.locator('#patient-privacy-consent').check();
     await page.locator('#handoff-submit').click();
     await page.waitForFunction(() => !document.getElementById('qr-result')?.hidden || !document.getElementById('direct-sent-box')?.hidden);
@@ -164,8 +162,6 @@ try {
   assert.equal(await walkin.locator('#public-reason').inputValue(), 'Toux sèche');
   await walkin.locator('#public-reason').fill('Toux persistante');
   for (let i = 0; i < 4; i += 1) await walkin.locator('#stage-next').click();
-  await walkin.locator('#storage-consent').check();
-
   await walkin.locator('#patient-privacy-consent').check();
   await walkin.locator('#handoff-submit').click();
   await walkin.locator('#qr-result').waitFor({ state: 'visible' });
@@ -701,8 +697,6 @@ try {
     firstName: 'Léo', lastName: 'Tablette', phone: '5145550177', ramq: 'TABL92051200', sex: 'male',
   });
   await ipad.locator('#stage-next').click();
-  await ipad.locator('#storage-consent').check();
-
   await ipad.locator('#patient-privacy-consent').check();
   await ipad.locator('#handoff-submit').click();
 
@@ -1314,7 +1308,7 @@ try {
   // 9b. Law 25 two-mode AI settings: CQL Canada direct (via Montréal Oracle VPS proxy) by default,
   // or an operator-owned OpenAI-compatible server called directly from the browser (never through /api/ai/*).
   const engineSummary = await ws1.locator('#ai-active-engine-summary').innerText();
-  assert.match(engineSummary, /CQL/i);
+  assert.match(engineSummary, /CQL|Mode démo gratuit \(Canada\)/i);
   assert.match(engineSummary, /Canada|Montr[eé]al|Colombie-Britannique/i);
   assert.doesNotMatch(engineSummary, /Vertex|Bedrock/i);
   assert.doesNotMatch(engineSummary, /OpenCode/i);
@@ -1417,7 +1411,7 @@ try {
   // Switching back to managed Canadian AI and resetting restores the managed default cleanly.
   await ws1.locator('#ai-mode-cql').click();
   await ws1.locator('#ai-reset-btn').click();
-  await ws1.waitForFunction(() => /CQL/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? '') && /Canada|Montr[eé]al|Colombie-Britannique/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
+  await ws1.waitForFunction(() => /CQL|Mode démo gratuit \(Canada\)/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? '') && /Canada|Montr[eé]al|Colombie-Britannique/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
   assert.equal(await ws1.locator('#ai-routing-grid').isVisible(), true);
   assert.doesNotMatch(await ws1.locator('#ai-active-engine-summary').innerText(), /Vertex|Bedrock|OpenCode/i);
   const settingsOverflowDesktop = await ws1.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -1443,7 +1437,7 @@ try {
   assert.equal(ws1AiRequests.length, requestsBeforeDisabled, 'disabled AI mode must not call /api/ai/*');
   await ws1.locator('#ai-mode-cql').click();
   await ws1.locator('#ai-reset-btn').click();
-  await ws1.waitForFunction(() => /CQL/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
+  await ws1.waitForFunction(() => /CQL|Mode démo gratuit \(Canada\)/i.test(document.getElementById('ai-active-engine-summary')?.textContent ?? ''));
 
   // Clickwrap art. 77 mandate: navigate from AI status card -> Storage panel, accept, verify persistence & revoke/re-accept.
   await ws1.locator('#ai-art77-status-box').waitFor({ state: 'visible' });

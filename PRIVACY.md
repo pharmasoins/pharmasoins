@@ -89,12 +89,10 @@ journaux, ses sauvegardes et la configuration de son modèle.
 ## 3. Fournisseurs techniques et hébergement
 
 - **Cloudflare** : distribution du site statique (TLS), Workers/Pages, D1 et Durable Objects pour
-  la file éphémère et le miroir chiffré optionnel. Les paquets sont chiffrés par le client.
-- **Proxy Montréal (`ca-montreal-1`) + CQL Canada (`direct.api.cql.ca`)** : inférence clinique souveraine directe non-Cloudflare (`Digby-Dart-1`, option *Approfondi* `DeepSeek-V4.1-Flash-1214`, Colombie-Britannique, **ZDR**, zéro journalisation des contenus sur le proxy, aucun outil web externe, aucun entraînement).
-- **Service d'envoi de courriel transactionnel** : utilisé uniquement pour un lien de reprise
-  opaque (`#case=`/`#r=`), sans donnée clinique ni code d'accès.
-- **Google Places API** : restreint à la recherche d'adresses publiques de pharmacies lors de l'inscription pharmacie (désactivé pour les adresses personnelles des patients sur `/formulaire`), clé strictement côté serveur.
-- **Fournisseur de messages textes (SMS)** : utilisé uniquement lorsque la pharmacie déclenche l'envoi facultatif d'un lien direct vers le formulaire (affiche QR générique de la pharmacie) ; seuls le numéro de téléphone du destinataire, le nom de la pharmacie et l'URL publique générique du formulaire sont transmis (zéro donnée clinique, aucun motif ni code d'accès personnel).
+  la file éphémère et le miroir chiffré optionnel (désactivé par défaut). Les paquets sont chiffrés dans le navigateur avant envoi ; le serveur ne détient aucune clé de déchiffrement et aucune base centrale de dossiers patients n'existe sur `pharmasoins.ca`.
+- **Mode 1 uniquement — Proxy Montréal (`ca-montreal-1`, `api.pharmasoins.ca`) + CQL Canada (`direct.api.cql.ca`)** : réservé aux requêtes publiques dénominalisées et essais sans identifiants (`Digby-Dart-1`, option *Approfondi* `DeepSeek-V4.1-Flash-1214`, Colombie-Britannique, **ZDR**, zéro journalisation des contenus sur le proxy, aucun outil web externe, aucun entraînement). En **Mode 2 (vrais patients)**, le navigateur appelle directement `https://direct.api.cql.ca/v1` avec la clé propre à la pharmacie (ou une IA locale hors ligne), sans jamais passer par `api.pharmasoins.ca`.
+- **Courriel et SMS hébergés partagés — désactivés sur `pharmasoins.ca` (`SELF_HOSTED_MODE=false`)** : sur l'instance publique, `/api/direct-link` (SMS et courriel), `/api/email-receipt` et `/api/telnyx/fax-webhook` répondent fail-closed (`HTTP 503`). Les pharmacies utilisent leur propre messagerie courriel, le copier-coller vers leur logiciel de pharmacie, leur propre compte SMS direct côté navigateur (Pingram Canada, ClickSend, VoIP.ms, Telnyx — lien générique sans PHI uniquement), ou déploient leur propre serveur privé (`SELF_HOSTED_MODE=true`). Le formulaire public `/commentaires` utilise Resend uniquement pour des commentaires produits non cliniques filtrés contre les renseignements personnels (PII).
+- **Google Places API** : restreint à la recherche d'adresses publiques de pharmacies lors de la configuration pharmacie (désactivé pour les adresses personnelles des patients sur `/formulaire`), clé strictement côté serveur.
 
 L'inventaire détaillé, les questions de contrat/DPA et les cases à cocher avant activation avec de
 vrais patients figurent dans [`docs/vendor-efvp-checklist.md`](docs/vendor-efvp-checklist.md).
@@ -153,26 +151,29 @@ urgentes : **Info-Santé 811**.
 
 ## English summary
 
-Pharmasoins is a free, open-source (GPL-3.0-or-later) local-first platform built in Quebec.
-Pharmacy records stay in each pharmacy's own encrypted local folder; there is no central patient
-database. When AI assistance is enabled, inference routes directly from the pharmacy browser to a
-**Montréal, QC proxy (`ca-montreal-1`, `api.pharmasoins.ca`, DNS-Only)** and onward to **CQL Canada's
-direct non-Cloudflare ZDR endpoint (`https://direct.api.cql.ca/v1`, British Columbia, `Digby-Dart-1`,
-optional *Approfondi* `DeepSeek-V4.1-Flash-1214`)** with zero prompt/output logging on disk, no
-external web tools, and zero training; when external AI is disabled or unavailable, local Quebec
-clinical protocols remain available offline. **Because CQL inference executes in British Columbia
-outside Québec, a documented Law 25 s. 17 / LRSSS s. 78 PIA/EFVP and vendor DPA (`privacy@cql.ca`)
-apply** unless browser-only self-hosted inference or offline mode is used. Browser voice dictation
-(`SpeechRecognition`), automated clinical triage, AI treatment plans (`planRapide`), and dosing
-calculators are disabled so AI features stay strictly limited to documentation support (always
-keeping **911** / **Info-Santé 811** notices). Client-side scrubbing before `/api/ai/questions` and
-two technical minimization layers (local identifier separation with 5-year age bands plus an
-outbound regex/literal/contextual firewall) reduce direct identifiers before inference, which is
-**technical minimization rather than legal anonymization under Law 25 or LRSSS**; clinicians must
-still review free text before sending.
-Pharmacies may optionally use a browser-only self-hosted OpenAI-compatible endpoint (Ollama / vLLM /
-llama.cpp with `OLLAMA_ORIGINS=https://pharmasoins.ca`), keeping requests on their own
-infrastructure under their own Law 25 / LRSSS duties. First-party aggregate zero-PHI technical
-counters (`/api/usage/beacon`) may run with zero third-party ad trackers and can be opted out in
-Settings or via strict offline mode. Pharmasoins does not claim Law 25, LRSSS, PIPEDA, HIPAA or
-GDPR certification.
+Pharmasoins is a free, open-source (`GPL-3.0-or-later`, provided **AS-IS, NO WARRANTY**) local-first
+platform built in Quebec under a **Zero-Intermediary Architecture**. Pharmacy records stay in each
+pharmacy's own encrypted local folder; there is no central patient database on `pharmasoins.ca`, and
+the volunteer maintainer never holds patient files or signs LRSSS s. 77 / Law 25 s. 18.3 processor
+mandates.
+- **Mode 1 (Public Reference / Demo on `pharmasoins.ca`):** strictly de-identified clinical queries
+  only (synchronous client-side PII blocker). Routes via the Montréal, QC proxy (`ca-montreal-1`,
+  `api.pharmasoins.ca`, DNS-Only, zero disk content logging) to CQL Canada (`https://direct.api.cql.ca/v1`,
+  British Columbia, ZDR, zero training, zero external web tools). Shared hosted SMS, receipt email,
+  and fax webhooks are **disabled** on `pharmasoins.ca` (`SELF_HOSTED_MODE=false`, HTTP `503`).
+- **Mode 2 (Real Patients — Direct Pharmacy BYOK):** clinical AI requests go **directly from the
+  pharmacy browser** to the pharmacy's own **CQL Canada** account (`https://direct.api.cql.ca/v1`,
+  requiring a direct 2-party DPA via `privacy@cql.ca` and Law 25 s. 17 / LRSSS s. 78 EFVP), or to a
+  **local self-hosted server** (Ollama / LM Studio / vLLM / llama.cpp with
+  `OLLAMA_ORIGINS=https://pharmasoins.ca`), or stay **100% offline** with local Quebec clinical
+  protocols — **zero real patient payloads transit `api.pharmasoins.ca`**.
+- **Mode 3 (Full Self-Hosted):** pharmacies can self-host the entire GNU GPLv3 stack on their own
+  LAN/VPS (`scripts/pharmacy-vault-server.mjs`, optional `SELF_HOSTED_MODE=true`).
+
+Browser voice dictation (`SpeechRecognition`), automated clinical triage, AI treatment plans
+(`planRapide`), and dosing calculators are disabled so AI stays strictly limited to documentation
+support (always keeping **911** / **Info-Santé 811** notices). Technical identifier minimization is
+**not** legal anonymization under Law 25 or LRSSS; clinicians must review free text before sending.
+First-party aggregate zero-PHI technical counters (`/api/usage/beacon`) may run with zero third-party
+ad trackers and can be opted out in Settings or via strict offline mode. Pharmasoins does not claim
+Law 25, LRSSS, PIPEDA, HIPAA, Santé Québec PST/TGV, or GDPR certification.

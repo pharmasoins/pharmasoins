@@ -139,7 +139,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const SUBTAB_DEFS = [
     ['transfer', 'Formulaire de transfert'],
     ['dispill', 'Calendrier pilulier (Dispill)'],
-    ['timesheet', 'Horaire'],
+    ['timesheet', 'Horaire d’équipe'],
   ];
 
   const paneMap = new Map();
@@ -831,9 +831,10 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   dispillPane.hidden = true;
 
   const dispillCard = node('div', 'tools-card');
+  const dpSub = node('p', 'small muted', 'Complétez les champs (ou laissez la date vide pour un gabarit vierge de 35 lignes), puis générez et imprimez.');
   dispillCard.append(
     node('h3', '', 'Calendrier pilulier (Dispill)'),
-    node('p', 'small muted', 'Complétez les champs (ou laissez la date vide pour un gabarit vierge de 35 lignes), puis générez et imprimez.'),
+    dpSub,
   );
   const dpPatient = labeledInput('tools-dispill-patient', 'Patient', { maxLength: 140, placeholder: 'Nom, prénom' });
   const dpStart = labeledInput('tools-dispill-start', 'Date de début (facultatif)', { type: 'date' });
@@ -841,8 +842,10 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   dpGrid.append(dpPatient.wrap, dpStart.wrap);
 
   const dpFreqSet = node('fieldset', 'tools-fieldset');
-  dpFreqSet.append(node('legend', '', 'Fréquence'));
+  const dpFreqLegend = node('legend', '', 'Fréquence');
+  dpFreqSet.append(dpFreqLegend);
   const dpFreqWrap = node('div', 'tools-radio-row');
+  const dpFreqLabels = [];
   for (const [days, labelTxt, checked] of [
     ['7', 'Hebdomadaire (7 j)', true],
     ['14', 'Aux 2 semaines (14 j)', false],
@@ -855,7 +858,9 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     r.value = days;
     r.id = `tools-dispill-q${days}`;
     r.checked = checked;
-    lbl.append(r, node('span', '', labelTxt));
+    const span = node('span', '', labelTxt);
+    dpFreqLabels.push({ days, span });
+    lbl.append(r, span);
     dpFreqWrap.append(lbl);
   }
   dpFreqSet.append(dpFreqWrap);
@@ -890,7 +895,10 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     }
     const thead = document.createElement('thead');
     const htr = document.createElement('tr');
-    for (const col of ['Début', 'Fin', 'Préparé par', 'Vérification', 'Changement']) htr.append(node('th', '', col));
+    const dispillCols = isToolsEn()
+      ? ['Start', 'End', 'Prepared by', 'Checked by', 'Change']
+      : ['Début', 'Fin', 'Préparé par', 'Vérification', 'Changement'];
+    for (const col of dispillCols) htr.append(node('th', '', col));
     thead.append(htr);
     const tbody = document.createElement('tbody');
 
@@ -1067,19 +1075,21 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   }
 
   function computeTimesheetHeading(preset) {
+    const en = isToolsEn();
     const sheetTitle = String(preset?.sheetTitle ?? '').trim();
     if (sheetTitle) return sheetTitle;
     const pharmacyName = String(preset?.pharmacyName ?? '').trim();
     const presetName = String(preset?.name ?? '').trim();
     const hasCustomName = Boolean(presetName && presetName !== 'Horaire principal');
+    const word = en ? 'Team shifts' : 'Horaire d’équipe';
     if (pharmacyName) {
       if (hasCustomName) {
-        return /horaire/i.test(presetName) ? `${pharmacyName} – ${presetName}` : `${pharmacyName} – Horaire (${presetName})`;
+        return /horaire|shift|schedule/i.test(presetName) ? `${pharmacyName} – ${presetName}` : `${pharmacyName} – ${word} (${presetName})`;
       }
-      return `${pharmacyName} – Horaire`;
+      return `${pharmacyName} – ${word}`;
     }
-    if (hasCustomName) return `Horaire – ${presetName}`;
-    return 'Feuille de temps / Horaire';
+    if (hasCustomName) return `${word} – ${presetName}`;
+    return en ? 'Team shifts / Schedule' : 'Feuille de temps / Horaire d’équipe';
   }
 
   function updateTimesheetTitle() {
@@ -1187,7 +1197,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     const active = getActiveTimesheetPreset();
     tsPresetChips.replaceChildren();
     if (!presets.length) {
-      tsPresetChips.append(node('span', 'muted small', 'Aucun préréglage enregistré'));
+      tsPresetChips.append(node('span', 'muted small', isToolsEn() ? 'No saved presets' : 'Aucun préréglage enregistré'));
     } else {
       for (const preset of presets) {
         const isActive = preset.id === active.id;
@@ -1637,8 +1647,11 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     const en = isToolsEn();
     const set = (el, txt) => { if (el) el.textContent = txt; };
     set(subEl, en
-      ? 'Transfer form, blister-pack calendar, and team schedule — saved locally in your pharmacy folder.'
-      : 'Formulaire de transfert, calendrier pilulier et horaire — enregistrés localement dans le dossier de votre pharmacie.');
+      ? 'Transfer form, blister-pack calendar, and team shifts — saved locally in your pharmacy folder.'
+      : 'Formulaire de transfert, calendrier pilulier et horaire d’équipe — enregistrés localement dans le dossier de votre pharmacie.');
+    set(tabBtnMap.get('transfer'), en ? 'Transfer form' : 'Formulaire de transfert');
+    set(tabBtnMap.get('dispill'), en ? 'Blister-pack calendar (Dispill)' : 'Calendrier pilulier (Dispill)');
+    set(tabBtnMap.get('timesheet'), en ? 'Team shifts' : 'Horaire d’équipe');
     const tHeading = transferTopbar.querySelector('h3');
     set(tHeading, en ? 'Transfer request form' : 'Formulaire de demande de transfert');
     reqToggleBtn.textContent = reqFieldsWrap.hidden
@@ -1650,18 +1663,60 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     set(trPharmPhone.label, en ? 'Phone' : 'Téléphone');
     set(trPharmFax.label, en ? 'Fax' : 'Télécopieur');
     set(trLicense.label, en ? '# License' : '# Licence');
+    set(trDdn.label, en ? 'DOB' : 'DDN');
+    trDdn.input.placeholder = en ? 'YYYY-MM-DD' : 'AAAA-MM-JJ';
+    trPatient.input.placeholder = en ? 'Last, First' : 'Nom, prénom';
+    set(trAtp.label, en ? 'Tech' : 'ATP');
     const cTitle = contactGroup.querySelector('.tools-transfer-group-title');
     set(cTitle, en ? 'Pharmacy to contact' : 'Pharmacie à contacter');
     set(trContactPhone.label, en ? 'Phone' : 'Téléphone');
     set(trContactFax.label, en ? 'Fax' : 'Télécopieur');
     set(consentLabel.querySelector('span'), en ? 'Patient consent obtained' : 'Consentement obtenu du patient');
     set(urgencyGroup.querySelector('.tools-transfer-inline-label'), en ? 'Priority:' : 'Priorité :');
+    set(document.querySelector('#tools-transfer-urgency-hour')?.nextElementSibling, en ? 'Next hour' : 'Prochaine heure');
+    set(document.querySelector('#tools-transfer-urgency-nonurgent')?.nextElementSibling, en ? 'Non-urgent' : 'Non-urgent');
+    set(typeBar.querySelector('.tools-transfer-inline-label'), en ? 'To transfer:' : 'À transférer :');
+    set(definitifLine.querySelector('span'), en ? 'Definitive (complete)' : 'Définitif (complet)');
+    set(completLine.querySelector('span'), en ? 'Complete (selected Rx)' : 'Complet (certains Rx)');
+    set(partielLine.querySelector('span'), en ? 'Partial' : 'Partiel');
+    set(trPartielMeds.label, en ? 'Medications (partial)' : 'Médicaments (partiel)');
+    set(trCompletMeds.label, en ? 'Medications (complete)' : 'Médicaments (complet)');
+    const noteChipTexts = en
+      ? ['+ Profile & allergies', '+ Last fill date', '+ Blister pack / Dispill']
+      : ['+ Profil & allergies', '+ Date dernier service', '+ Pilulier / Dispill'];
+    noteChips.querySelectorAll('button.tools-quick-chip').forEach((btn, idx) => {
+      if (noteChipTexts[idx]) btn.textContent = noteChipTexts[idx];
+    });
     set(trInsuranceLbl.querySelector('span'), en ? 'Insurance' : 'Assurances');
     set(trMasterLbl.querySelector('span'), en ? 'Attach master profile' : 'Joindre dossier maître');
     set(trNotes.label, en ? 'Important notes' : 'Notes importantes');
     set(trContinuity.label, en ? 'Special notes (requesting pharmacy)' : 'Notes particulières (pharmacie requérante)');
     const dpTitle = dispillPane.querySelector('h3');
     set(dpTitle, en ? 'Blister-pack calendar (Dispill)' : 'Calendrier pilulier (Dispill)');
+    set(dpSub, en
+      ? 'Fill in the fields (or leave the date blank for a 35-row blank template), then generate and print.'
+      : 'Complétez les champs (ou laissez la date vide pour un gabarit vierge de 35 lignes), puis générez et imprimez.');
+    dpPatient.input.placeholder = en ? 'Last, First' : 'Nom, prénom';
+    set(dpStart.label, en ? 'Start date (optional)' : 'Date de début (facultatif)');
+    set(dpFreqLegend, en ? 'Frequency' : 'Fréquence');
+    const dpFreqMap = en
+      ? { '7': 'Weekly (7 d)', '14': 'Every 2 weeks (14 d)', '28': 'Every 4 weeks (28 d)' }
+      : { '7': 'Hebdomadaire (7 j)', '14': 'Aux 2 semaines (14 j)', '28': 'Aux 4 semaines (28 j)' };
+    for (const { days, span } of dpFreqLabels) set(span, dpFreqMap[days]);
+    set(dpGenerateBtn, en ? 'Generate calendar' : 'Générer le calendrier');
+    set(dpPrintBtn, en ? 'Print' : 'Imprimer');
+    set(tsSub, en
+      ? 'Create one or more named presets (teams, printed titles, and default shifts) — saved locally for 2 weeks (Monday to Saturday).'
+      : 'Créez un ou plusieurs préréglages nommés (équipes, titres imprimés et quarts par défaut) — enregistrés localement sur 2 semaines (lundi au samedi).');
+    set(tsPresetBar.querySelector('.tools-ts-preset-label'), en ? 'Presets:' : 'Préréglages :');
+    set(tsPresetNameInput.label, en ? 'Preset name' : 'Nom du préréglage');
+    set(tsPharmInput.label, en ? 'Pharmacy name' : 'Nom de la pharmacie');
+    set(tsSheetTitleInput.label, en ? 'Printed title (optional)' : 'Titre imprimé (facultatif)');
+    set(tsEmpsInput.label, en ? 'Employee names (one per line)' : 'Noms des employés (un par ligne)');
+    set(tsStartField.label, en ? 'First Monday of period' : 'Premier lundi de la période');
+    renderPresetBar();
+    updateTimesheetTitle();
+    if (dpOutput.children.length) renderDispill();
     updateRequesterSummary();
     renderSavedPharmacistOptions(trPharmacistSelect.input.value);
   }

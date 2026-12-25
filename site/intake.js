@@ -34,7 +34,7 @@ const VERIFY_PREFIX = 'aipharmagent.intake.verify.';
 // wording arrives inside the encrypted definition.
 const STATIC = {
   fr: {
-    keyMismatch: 'La clé publiée ne correspond pas à son empreinte réelle. N’envoyez rien et appelez la pharmacie à son numéro habituel.', keyCodeLabel: 'Empreinte affichée par cette page', keyCompareSummary: 'Afficher l’empreinte pour la comparer', keyVerifyNote: 'Votre demande sera encryptée avec la clé que cette plateforme publie pour la pharmacie. La plateforme centrale pourrait techniquement la remplacer : ne poursuivez pas si vous préférez appeler la pharmacie.', keyLoading: 'Chargement de la clé…', keyRequired: 'La clé de la pharmacie n’est pas chargée. Réessayez.', keyChangedVerified: 'La clé de cette pharmacie a changé depuis votre dernier passage. Si vous n’êtes pas à l’origine de ce changement, appelez la pharmacie avant d’envoyer des renseignements.',    formExpiry: 'Formulaire valide jusqu’à', languageLocked: 'La langue ne peut pas être changée pendant que ce formulaire est ouvert.',
+    keyMismatch: 'La clé publiée ne correspond pas à son empreinte réelle. N’envoyez rien et appelez la pharmacie à son numéro habituel.', keyCodeLabel: 'Empreinte affichée par cette page', keyCompareSummary: 'Afficher l’empreinte pour la comparer', keyVerifyNote: 'Votre demande sera chiffrée avec la clé que cette plateforme publie pour la pharmacie. La plateforme centrale pourrait techniquement la remplacer : ne poursuivez pas si vous préférez appeler la pharmacie.', keyLoading: 'Chargement de la clé…', keyRequired: 'La clé de la pharmacie n’est pas chargée. Réessayez.', keyChangedVerified: 'La clé de cette pharmacie a changé depuis votre dernier passage. Si vous n’êtes pas à l’origine de ce changement, appelez la pharmacie avant d’envoyer des renseignements.',    formExpiry: 'Formulaire valide jusqu’à', languageLocked: 'La langue ne peut pas être changée pendant que ce formulaire est ouvert.',
     language: 'Langue', title: 'Formulaire',
     intro: 'Aucun compte n’est requis. Pour un service de pharmacie, appelez votre pharmacie à son numéro habituel.',    nonUrgentNotice: 'Urgence : 911. Situation non urgente : Info-Santé 811, option 1.',
     phoneLabel: 'Nom, ville ou numéro de téléphone (facultatif)', lookup: 'Chercher une pharmacie', lookingUp: 'Chargement…',
@@ -274,7 +274,7 @@ const EXTRA = {
     priorContinue: 'Continuer', stageBack: '← Retour', stageNext: 'Continuer →',
     reviewTitle: 'Relire mes réponses', reviewEmpty: 'Aucune réponse pour le moment.',
     callPharmacy: 'Appeler la pharmacie', notifyOpen: 'M’avertir (page ouverte)',
-    priorDraftNotice: 'Vos réponses sont encryptées et enregistrées temporairement à la pharmacie choisie pendant que vous remplissez le formulaire; rien n’est envoyé avant « Envoyer à la pharmacie ».',
+    priorDraftNotice: 'Vos réponses sont chiffrées et enregistrées temporairement à la pharmacie choisie pendant que vous remplissez le formulaire; rien n’est envoyé avant « Envoyer à la pharmacie ».',
     showMore: 'Afficher plus',
     notAccepting: 'Cette pharmacie ne prend pas de nouvelles demandes en ce moment. Appelez-la directement.',
   },
@@ -782,14 +782,14 @@ const COUNT_UX = {
 for (const [locale, copy] of Object.entries(COUNT_UX)) Object.assign(STATIC[locale], copy);
 
 const REVIEW_MISC_UX = {
-  fr: { photoAttached: 'Photo jointe', photoIncluded: 'Jointe (transmise encryptée au pharmacien)' },
-  en: { photoAttached: 'Attached photo', photoIncluded: 'Included (encrypted for pharmacist only)' },
-  vi: { photoAttached: 'Ảnh đính kèm', photoIncluded: 'Đã gửi (mã hóa cho dược sĩ)' },
-  es: { photoAttached: 'Foto adjunta', photoIncluded: 'Incluida (cifrada para el farmacéutico)' },
-  el: { photoAttached: 'Συνημμένη φωτογραφία', photoIncluded: 'Περιλαμβάνεται (κρυπτογραφημένη για τον φαρμακοποιό)' },
-  it: { photoAttached: 'Foto allegata', photoIncluded: 'Inclusa (cifrata per il farmacista)' },
-  'zh-Hans': { photoAttached: '附上照片', photoIncluded: '已附上（仅药剂师可解密）' },
-  'zh-Hant': { photoAttached: '附上照片', photoIncluded: '已附上（僅藥師可解密）' },
+  fr: { photoAttached: 'Photo jointe', photoIncluded: 'Jointe (transmise chiffrée au pharmacien)', stepOfFormat: 'Étape {n} sur {total} — {label}' },
+  en: { photoAttached: 'Attached photo', photoIncluded: 'Included (encrypted for pharmacist only)', stepOfFormat: 'Step {n} of {total} — {label}' },
+  vi: { photoAttached: 'Ảnh đính kèm', photoIncluded: 'Đã gửi (mã hóa cho dược sĩ)', stepOfFormat: 'Bước {n}/{total} — {label}' },
+  es: { photoAttached: 'Foto adjunta', photoIncluded: 'Incluida (cifrada para el farmacéutico)', stepOfFormat: 'Paso {n} de {total} — {label}' },
+  el: { photoAttached: 'Συνημμένη φωτογραφία', photoIncluded: 'Περιλαμβάνεται (κρυπτογραφημένη για τον φαρμακοποιό)', stepOfFormat: 'Βήμα {n} από {total} — {label}' },
+  it: { photoAttached: 'Foto allegata', photoIncluded: 'Inclusa (cifrata per il farmacista)', stepOfFormat: 'Passaggio {n} di {total} — {label}' },
+  'zh-Hans': { photoAttached: '附上照片', photoIncluded: '已附上（仅药剂师可解密）', stepOfFormat: '第 {n}/{total} 步 — {label}' },
+  'zh-Hant': { photoAttached: '附上照片', photoIncluded: '已附上（僅藥師可解密）', stepOfFormat: '第 {n}/{total} 步 — {label}' },
 };
 for (const [locale, copy] of Object.entries(REVIEW_MISC_UX)) Object.assign(STATIC[locale], copy);
 
@@ -1259,6 +1259,23 @@ function setLocale(locale, { persist = true } = {}) {
     node.textContent = t(node.dataset.i18n);
   }
   // Keep the translated warning in reading order and make only the two public numbers callable.
+  const safetyEl = $('intake-safety-text');
+  if (safetyEl) {
+    const rawNotice = STATIC[state.locale]?.nonUrgentNotice ?? handoffCopy(state.locale).emergency;
+    safetyEl.replaceChildren();
+    for (const part of String(rawNotice).split(/(911|811)/)) {
+      if (part === '911' || part === '811') {
+        const strong = document.createElement('strong');
+        const link = document.createElement('a');
+        link.href = `tel:${part}`;
+        link.textContent = part;
+        strong.append(link);
+        safetyEl.append(strong);
+      } else if (part) {
+        safetyEl.append(document.createTextNode(part));
+      }
+    }
+  }
   document.title = handoffCopy(state.locale).title + ' — Pharmasoins';
   // The search placeholder and the home-link label follow the patient language too: they are visible
   // before any pharmacy is chosen and must never stay in the previous language.
@@ -2017,6 +2034,7 @@ function syncBiometricUi(control, parsed) {
   if (!control) return;
   const fieldId = control.name;
   const live = $(`${control.id}-bio-live`);
+  const entry = state.controls[control.id];
   const wrap = control.closest?.('.field');
   const activeUnit = parsed.empty
     ? (control.dataset.unitOverride || '')
@@ -2027,17 +2045,23 @@ function syncBiometricUi(control, parsed) {
   if (parsed.empty) {
     control.dataset.bioInvalid = '0';
     if (live) { live.textContent = ''; live.removeAttribute('data-invalid'); }
+    if (entry?.error) { entry.error.textContent = ''; entry.error.hidden = true; }
+    markControlInvalid(control, false);
     return;
   }
   if (!parsed.ok) {
     control.dataset.bioInvalid = '1';
-    if (live) {
-      live.textContent = `${staticText('invalidFormat')} (${biometricPlaceholder(fieldId)})`;
-      live.dataset.invalid = 'true';
+    if (live) { live.textContent = ''; live.removeAttribute('data-invalid'); }
+    if (entry?.error) {
+      entry.error.textContent = `${staticText('invalidFormat')} (${biometricPlaceholder(fieldId)})`;
+      entry.error.hidden = false;
     }
+    markControlInvalid(control, true);
     return;
   }
   control.dataset.bioInvalid = '0';
+  if (entry?.error) { entry.error.textContent = ''; entry.error.hidden = true; }
+  markControlInvalid(control, false);
   if (live) {
     live.removeAttribute('data-invalid');
     const loc = bioLocale();
@@ -2291,11 +2315,48 @@ const CATEGORY_COPY = {
 };
 
 const INTAKE_CATEGORIES = [
-  { id: 'consultation', intent: 'symptoms', icon: '🩺', slug: 'consultation', ...CATEGORY_COPY.consultation },
-  { id: 'nouveau-dossier', intent: 'other', icon: '🗂️', slug: 'nouveau-dossier', ...CATEGORY_COPY['nouveau-dossier'] },
-  { id: 'voyage', intent: 'prevention', icon: '✈️', slug: 'voyage', ...CATEGORY_COPY.voyage },
-  { id: 'cou', intent: 'other', icon: '💊', slug: 'cou', ...CATEGORY_COPY.cou },
+  { id: 'consultation', intent: 'symptoms', slug: 'consultation', ...CATEGORY_COPY.consultation },
+  { id: 'nouveau-dossier', intent: 'other', slug: 'nouveau-dossier', ...CATEGORY_COPY['nouveau-dossier'] },
+  { id: 'voyage', intent: 'prevention', slug: 'voyage', ...CATEGORY_COPY.voyage },
+  { id: 'cou', intent: 'other', slug: 'cou', ...CATEGORY_COPY.cou },
 ];
+
+function createCategoryIconSvg(categoryId) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '22');
+  svg.setAttribute('height', '22');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.9');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const add = (tag, attrs) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    svg.append(node);
+  };
+  if (categoryId === 'consultation') {
+    add('path', { d: 'M4.5 4.5v5a4.5 4.5 0 0 0 9 0v-5' });
+    add('path', { d: 'M9 14v2.5a4.5 4.5 0 0 0 9 0V13' });
+    add('circle', { cx: '18', cy: '10.5', r: '2.2' });
+    add('path', { d: 'M3 4.5h3M12 4.5h3' });
+  } else if (categoryId === 'nouveau-dossier') {
+    add('path', { d: 'M3.5 6.5a2 2 0 0 1 2-2h4.2l2 2h6.8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z' });
+    add('path', { d: 'M12 10.5v5M9.5 13h5' });
+  } else if (categoryId === 'voyage') {
+    add('circle', { cx: '12', cy: '12', r: '9' });
+    add('path', { d: 'M3.2 12h17.6' });
+    add('path', { d: 'M12 3a13.5 13.5 0 0 1 3.6 9 13.5 13.5 0 0 1-3.6 9 13.5 13.5 0 0 1-3.6-9A13.5 13.5 0 0 1 12 3z' });
+  } else {
+    add('rect', { x: '4.5', y: '8.5', width: '15', height: '7', rx: '3.5', transform: 'rotate(-35 12 12)' });
+    add('path', { d: 'M9.5 9.5l5 5' });
+  }
+  return svg;
+}
 
 function categoryCopy(cat, locale = state.locale) {
   return cat?.[locale] ?? CATEGORY_COPY[cat?.id]?.[locale] ?? CATEGORY_COPY[cat?.id]?.fr ?? { title: cat?.id ?? '', desc: '' };
@@ -2377,14 +2438,17 @@ function renderCategoryCards() {
     const icon = document.createElement('span');
     icon.className = 'category-card-icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = cat.icon;
+    icon.append(createCategoryIconSvg(cat.id));
+    const textCol = document.createElement('span');
+    textCol.className = 'category-card-body';
     const title = document.createElement('strong');
     title.className = 'category-card-title';
     title.textContent = copy.title;
     const desc = document.createElement('span');
     desc.className = 'category-card-desc';
     desc.textContent = copy.desc;
-    btn.append(icon, title, desc);
+    textCol.append(title, desc);
+    btn.append(icon, textCol);
     btn.addEventListener('click', () => {
       state.answers.category = cat.id;
       state.aiQuestionsKey = '';
@@ -4148,9 +4212,9 @@ async function startKioskMode(kioskConfig) {
   if ($('kiosk-pharmacy-name')) $('kiosk-pharmacy-name').textContent = kioskConfig.pharmacyName;
   if ($('kiosk-status-badge')) {
     $('kiosk-status-badge').textContent = kioskConfig.patientPoster
-      ? (kioskConfig.offlineOnly ? 'Code QR hors ligne' : 'Envoi encrypté direct')
+      ? (kioskConfig.offlineOnly ? 'Code QR hors ligne' : 'Envoi chiffré direct')
       : kioskConfig.mode === 'lan'
-        ? 'Envoi encrypté direct (LAN)'
+        ? 'Envoi chiffré direct (LAN)'
         : kioskConfig.mode === 'folder'
           ? 'Dossier partagé à connecter'
           : 'Mode kiosque QR';
@@ -5240,14 +5304,17 @@ function resolvedEditFieldId(editId) {
   }[editId] ?? editId;
 }
 
-function reviewEditButton(editId) {
+function reviewEditButton(editId, fieldLabel = '') {
   const label = staticText('editAnswer');
+  const fullLabel = fieldLabel
+    ? (state.locale === 'fr' ? `${label} : ${fieldLabel}` : `${label}: ${fieldLabel}`)
+    : label;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'review-edit-btn edit-answer';
   button.dataset.editId = editId;
-  button.setAttribute('aria-label', label);
-  button.title = label;
+  button.setAttribute('aria-label', fullLabel);
+  button.title = fullLabel;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('width', '16');
@@ -5274,18 +5341,23 @@ function fieldDefinition(id) {
   return null;
 }
 
+const SIMPLE_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 function reviewValidationMessage(field, value) {
   const copy = handoffCopy(state.locale);
   const controlEntry = field ? state.controls[`${state.definition?.identity?.some((entry) => entry.id === field.id) ? 'private' : 'public'}-${field.id}`] : null;
   const required = Boolean(field?.required || controlEntry?.required);
   if (required && (value === undefined || value === null || String(value).trim() === '')) {
     const messages = {
-      reason: copy.reasonRequired, firstName: copy.nameRequired, lastName: copy.nameRequired,
+      reason: copy.reasonRequired, firstName: copy.firstNameRequired, lastName: copy.nameRequired,
       phone: t('phoneRequired'), ramq: t('ramqInvalid'), sex: t('sexRequired'),
       dateOfBirth: t('dobRequired'), dueDate: t('dueDateRequired'),
       address: t('addressRequired'), postalCode: t('postalRequired'),
     };
     return messages[field.id] ?? t('required');
+  }
+  if (field?.id === 'email' && value && !SIMPLE_EMAIL_RE.test(String(value).trim())) {
+    return copy.emailInvalid;
   }
   if (field?.id === 'dateOfBirth' || field?.id === 'dueDate') {
     if (!validIdentityDate(value)) return field.id === 'dueDate' ? t('dueDateRequired') : t('dobRequired');
@@ -5598,7 +5670,7 @@ function appendReviewRow(list, dtText, valueText, editId) {
   value.textContent = valueText;
   dd.append(value);
   if (editId) {
-    const edit = reviewEditButton(editId);
+    const edit = reviewEditButton(editId, dtText);
     edit.addEventListener('click', () => openReviewEditor(dd, editId));
     dd.append(document.createTextNode(' '), edit);
   }
@@ -5810,6 +5882,13 @@ function renderStage({ focusHeading = true } = {}) {
     count.setAttribute('aria-valuemax', String(ALL_STAGES));
     count.setAttribute('aria-valuetext', `${stepText} — ${labels[state.stage]}`);
   }
+  const activeStepLabel = $('step-active-label');
+  if (activeStepLabel) {
+    activeStepLabel.textContent = staticText('stepOfFormat')
+      .replace('{n}', String(state.stage + 1))
+      .replace('{total}', String(ALL_STAGES))
+      .replace('{label}', labels[state.stage] ?? '');
+  }
   for (let index = 0; index < ALL_STAGES; index += 1) {
     const item = document.createElement('li');
     const dot = document.createElement('span');
@@ -5908,16 +5987,28 @@ function validateStage() {
     if (state.standalone && entry.control.id === 'public-reason'
       && (state.answers.category === 'cou' || state.answers.category === 'nouveau-dossier')) continue;
     const isInvalidBio = BIOMETRIC_FIELDS.has(id) && entry.control.dataset?.bioInvalid === '1';
-    if (!entry.required && !isInvalidBio) continue;
-    const value = entry.layer === 'private' ? state.privateAnswers[id] : state.answers[id];
-    let invalid = isInvalidBio || value == null || value === '' || (state.standalone && typeof value === 'string' && !value.trim());
+    const rawValue = entry.layer === 'private' ? state.privateAnswers[id] : state.answers[id];
+    const hasEmailText = id === 'email' && typeof rawValue === 'string' && rawValue.trim().length > 0;
+    const isInvalidEmail = hasEmailText && !SIMPLE_EMAIL_RE.test(rawValue.trim());
+    if (!entry.required && !isInvalidBio && !isInvalidEmail) {
+      if (id === 'email' && entry.error) {
+        entry.error.textContent = '';
+        entry.error.hidden = true;
+        markControlInvalid(entry.control, false);
+      }
+      continue;
+    }
+    const value = rawValue;
+    let invalid = isInvalidBio || isInvalidEmail || value == null || value === '' || (state.standalone && typeof value === 'string' && !value.trim());
     let message = null;
     if (isInvalidBio) {
       message = `${staticText('invalidFormat')} (${biometricPlaceholder(id)})`;
+    } else if (isInvalidEmail) {
+      message = handoffCopy(state.locale).emailInvalid;
     } else if (state.standalone) {
       const copy = handoffCopy(state.locale);
       const messages = {
-        reason: copy.reasonRequired, firstName: copy.nameRequired, lastName: copy.nameRequired,
+        reason: copy.reasonRequired, firstName: copy.firstNameRequired, lastName: copy.nameRequired,
         phone: t('phoneRequired'), ramq: t('ramqInvalid'), sex: t('sexRequired'),
         dateOfBirth: t('dobRequired'), dueDate: t('dueDateRequired'),
         address: t('addressRequired'), postalCode: t('postalRequired'),
@@ -5952,7 +6043,8 @@ function validateStage() {
         message = t('postalRequired');
       }
     } else if (id === 'reason' || id === 'firstName' || id === 'lastName') {
-      message = (id === 'reason' ? handoffCopy(state.locale).reasonRequired : handoffCopy(state.locale).nameRequired);
+      const copy = handoffCopy(state.locale);
+      message = id === 'reason' ? copy.reasonRequired : (id === 'firstName' ? copy.firstNameRequired : copy.nameRequired);
     }
     entry.error.textContent = invalid ? (message || t('required')) : '';
     entry.error.hidden = !invalid;

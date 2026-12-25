@@ -250,7 +250,6 @@ try {
   const reviewText = await patientPage.locator('#review-summary').innerText();
   assert.match(reviewText, /Consultation/);
   assert.match(reviewText, /Photo jointe/);
-  await patientPage.locator('#storage-consent').check();
   assert.equal(await patientPage.locator('#patient-privacy-consent').isChecked(), false);
   assert.equal(
     await patientPage.locator('#patient-privacy-consent-rights a[href="mailto:confidentialite@pharmasoins.ca"]').count(),
@@ -870,8 +869,6 @@ try {
   await viTravelPage.locator('#private-sex button[data-value="male"]').click();
   await viTravelPage.locator('#stage-next').click();
   await viTravelPage.locator('#stage-review').waitFor({ state: 'visible' });
-  await viTravelPage.locator('#storage-consent').check();
-
   await viTravelPage.locator('#patient-privacy-consent').check();
   await viTravelPage.locator('#handoff-submit').click();
   await viTravelPage.locator('#direct-sent-box').waitFor({ state: 'visible' });
@@ -893,8 +890,6 @@ try {
   await frRashPage.locator('#private-sex button[data-value="female"]').click();
   await frRashPage.locator('#stage-next').click();
   await frRashPage.locator('#stage-review').waitFor({ state: 'visible' });
-  await frRashPage.locator('#storage-consent').check();
-
   await frRashPage.locator('#patient-privacy-consent').check();
   await frRashPage.locator('#handoff-submit').click();
   await frRashPage.locator('#direct-sent-box').waitFor({ state: 'visible' });
@@ -962,10 +957,12 @@ try {
   let holdSophieAi = true;
   let releaseSophieAi;
   const sophieAiGate = new Promise((resolve) => { releaseSophieAi = resolve; });
-  await staffPage.route('**/relay/v1/handoff/pharmacy-ai-analyze', async (route) => {
+  const sophieRouteHandler = async (route) => {
     if (holdSophieAi) await sophieAiGate;
     await route.fallback().catch(() => {});
-  });
+  };
+  await staffPage.route('**/relay/v1/handoff/pharmacy-ai-analyze', sophieRouteHandler);
+  await staffPage.route('**/api/ai/analyze', sophieRouteHandler);
   await sophieCard.click();
   await staffPage.waitForFunction(() => /Sophie Gagnon/.test(document.getElementById('case-detail-title')?.textContent ?? ''));
   for (const hiddenSel of ['#ai-decision-card', '#ai-claimability-box', '#ai-references-card', '#ai-explainer-details']) {
@@ -977,14 +974,19 @@ try {
     'prior Santé voyage AI must never spill into newly opened consultation',
   );
   await staffPage.locator('#tech-confirm-btn').click();
-  await staffPage.waitForFunction(() => /Analyse clinique en cours/.test(document.getElementById('ai-panel-status')?.textContent ?? ''));
+  await staffPage.waitForFunction(() => {
+    const loader = document.getElementById('ai-analysis-loading');
+    const status = document.getElementById('ai-panel-status')?.textContent ?? '';
+    return Boolean((loader && !loader.hidden) || /Analyse clinique en cours/.test(status));
+  });
   for (const hiddenSel of ['#ai-decision-card', '#ai-claimability-box', '#ai-references-card', '#ai-explainer-details']) {
     assert.equal(await staffPage.locator(hiddenSel).isVisible(), false, `${hiddenSel} must remain hidden while new case AI loads`);
   }
   holdSophieAi = false;
   releaseSophieAi();
   await staffPage.locator('#ai-decision-card').waitFor({ state: 'visible', timeout: 10_000 });
-  await staffPage.unroute('**/relay/v1/handoff/pharmacy-ai-analyze');
+  await staffPage.unroute('**/relay/v1/handoff/pharmacy-ai-analyze', sophieRouteHandler);
+  await staffPage.unroute('**/api/ai/analyze', sophieRouteHandler);
   assert.doesNotMatch(await staffPage.locator('#ai-clinical-panel').innerText(), /voyage|Vietnam|Règle 31/i);
 
   // Permanent deletion via right rail × button (cancel keeps case; confirm deletes permanently).
@@ -1029,8 +1031,6 @@ try {
   await autoPage.locator('#stage-next').click();
   await autoPage.locator('#stage-review').waitFor({ state: 'visible' });
   assert.match(await autoPage.locator('#review-summary').innerText(), /7\/10/);
-  await autoPage.locator('#storage-consent').check();
-
   await autoPage.locator('#patient-privacy-consent').check();
   await autoPage.locator('#handoff-submit').click();
   await autoPage.locator('#handoff-link').waitFor({ state: 'visible' });
@@ -1123,8 +1123,6 @@ try {
   await esPage.locator('#stage-next').click();
   await esPage.locator('#stage-review').waitFor({ state: 'visible' });
   assert.doesNotMatch(await esPage.locator('body').innerText(), ES_FR_LEAK_RE, 'Stage 4 review Spanish has zero French chrome');
-  await esPage.locator('#storage-consent').check();
-
   await esPage.locator('#patient-privacy-consent').check();
   await esPage.locator('#handoff-submit').click();
   await esPage.locator('#handoff-link').waitFor({ state: 'visible' });
@@ -1251,8 +1249,6 @@ try {
   await viBiHoPage.locator('#private-sex button[data-value="male"]').click();
   await viBiHoPage.locator('#stage-next').click();
   await viBiHoPage.locator('#stage-review').waitFor({ state: 'visible' });
-  await viBiHoPage.locator('#storage-consent').check();
-
   await viBiHoPage.locator('#patient-privacy-consent').check();
   await viBiHoPage.locator('#handoff-submit').click();
   await viBiHoPage.locator('#direct-sent-box').waitFor({ state: 'visible' });

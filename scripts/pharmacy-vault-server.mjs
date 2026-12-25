@@ -710,6 +710,16 @@ export async function startVaultServer(rawOptions = {}) {
       return;
     }
 
+    if (pathname === '/relay/v1/client-config' && (req.method === 'GET' || req.method === 'HEAD')) {
+      setSecurityHeaders(res, {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      });
+      res.writeHead(200);
+      res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ ok: true, localFirst: true }));
+      return;
+    }
+
     if (pathname === '/api/remote-vault' || pathname.startsWith('/api/remote-vault/')) {
       const hasBody = !['GET', 'HEAD'].includes(req.method || 'GET');
       let rawBody;
