@@ -376,12 +376,30 @@ export async function unlockVaultMeta(meta, secret = '') {
       id.wrappedPrivateJwk.ct,
     );
     inboxPrivateJwk = JSON.parse(dec.decode(privBytes));
-  } catch {
+    if (
+      !inboxPrivateJwk
+      || inboxPrivateJwk.kty !== 'EC'
+      || inboxPrivateJwk.crv !== 'P-256'
+      || typeof inboxPrivateJwk.x !== 'string'
+      || typeof inboxPrivateJwk.y !== 'string'
+      || typeof inboxPrivateJwk.d !== 'string'
+    ) {
+      throw new Error('vault-meta-invalid');
+    }
+    if (
+      id.publicJwk
+      && (id.publicJwk.x !== inboxPrivateJwk.x || id.publicJwk.y !== inboxPrivateJwk.y)
+    ) {
+      throw new Error('vault-inbox-key-mismatch');
+    }
+  } catch (err) {
+    if (err?.message === 'vault-inbox-key-mismatch') throw err;
     throw new Error('vault-unlock-failed');
   } finally {
     rawVmk.fill(0);
   }
-  return { vmk, inboxPrivateJwk, unlockedWith };
+  const inboxPublicJwk = { kty: 'EC', crv: 'P-256', x: inboxPrivateJwk.x, y: inboxPrivateJwk.y };
+  return { vmk, inboxPrivateJwk, inboxPublicJwk, unlockedWith };
 }
 
 /**

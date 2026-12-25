@@ -660,7 +660,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'Nouveau dossier patient',
     standaloneStage0Title: 'Raison de la consultation', categoryLabel: 'Catégorie clinique',
     aiLoading: 'Préparation des questions ciblées…', aiProtocol: 'Volet clinique : {topic}',
-    redFlagBanner: 'Attention : vous avez signalé un symptôme à surveiller rapidement. En cas de détresse urgente ou de difficulté à respirer, appelez le 911 ou Info-Santé 811.',
+    redFlagBanner: 'Attention : vous avez signalé un symptôme urgent ou préoccupant. En cas de symptômes graves ou soudains, appelez le 911 maintenant. Pour une question non urgente : Info-Santé 811. Ce formulaire n’est pas surveillé en direct et n’a pas encore été transmis.',
     scaleGroupLabel: 'Intensité de 0 à 10', scaleSelected: 'Intensité sélectionnée : {n} / 10',
   },
   en: {
@@ -673,7 +673,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'New patient file',
     standaloneStage0Title: 'Reason for consultation', categoryLabel: 'Clinical category',
     aiLoading: 'Tailoring clinical questions…', aiProtocol: 'Clinical focus: {topic}',
-    redFlagBanner: 'Attention: you reported a warning sign. A pharmacist will prioritize review. For urgent chest pain or breathing difficulty, call 911 or 811.',
+    redFlagBanner: 'Attention: you reported a warning sign. For severe or sudden symptoms, call 911 right away. For non-urgent questions: Info-Santé 811. This form is not monitored live and has not been sent yet.',
     scaleGroupLabel: 'Intensity 0 to 10', scaleSelected: 'Selected intensity: {n} / 10',
   },
   vi: {
@@ -686,7 +686,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'Hồ sơ bệnh nhân mới',
     standaloneStage0Title: 'Lý do tư vấn', categoryLabel: 'Loại tư vấn',
     aiLoading: 'Đang chuẩn bị câu hỏi cần thiết…', aiProtocol: 'Trọng tâm lâm sàng: {topic}',
-    redFlagBanner: 'Lưu ý: bạn đã báo cáo dấu hiệu cần theo dõi. Dược sĩ sẽ ưu tiên xem xét. Nếu đau ngực dữ dội hoặc khó thở, hãy gọi 911 hoặc 811.',
+    redFlagBanner: 'Lưu ý: bạn đã báo cáo một dấu hiệu cảnh báo. Nếu triệu chứng nặng hoặc đột ngột, hãy gọi 911 ngay lập tức. Với câu hỏi không khẩn cấp: Info-Santé 811. Biểu mẫu này không được theo dõi trực tiếp và chưa được gửi đi.',
     scaleGroupLabel: 'Mức độ từ 0 đến 10', scaleSelected: 'Mức độ đã chọn: {n} / 10',
   },
   es: {
@@ -699,7 +699,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'Expediente de paciente nuevo',
     standaloneStage0Title: 'Motivo de la consulta', categoryLabel: 'Categoría clínica',
     aiLoading: 'Preparando preguntas específicas…', aiProtocol: 'Área clínica: {topic}',
-    redFlagBanner: 'Atención: ha indicado una señal de alarma. Un farmacéutico revisará su caso con prioridad. Si tiene dolor torácico intenso o dificultad para respirar, llame al 911 o al 811.',
+    redFlagBanner: 'Atención: ha indicado una señal de alarma. En caso de síntomas graves o repentinos, llame al 911 de inmediato. Para preguntas no urgentes: Info-Santé 811. Este formulario no se supervisa en tiempo real y aún no se ha enviado.',
     scaleGroupLabel: 'Intensidad de 0 a 10', scaleSelected: 'Intensidad seleccionada: {n} / 10',
   },
   el: {
@@ -712,7 +712,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'Νέος φάκελος ασθενούς',
     standaloneStage0Title: 'Λόγος συμβουλευτικής', categoryLabel: 'Κλινική κατηγορία',
     aiLoading: 'Προετοιμασία στοχευμένων ερωτήσεων…', aiProtocol: 'Κλινικό πεδίο: {topic}',
-    redFlagBanner: 'Προσοχή: δηλώσατε ένα προειδοποιητικό σημείο. Φαρμακοποιός θα το αξιολογήσει κατά προτεραιότητα. Για έντονο θωρακικό πόνο ή δυσκολία στην αναπνοή, καλέστε 911 ή 811.',
+    redFlagBanner: 'Προσοχή: δηλώσατε ένα προειδοποιητικό σύμπτωμα. Για σοβαρά ή αιφνίδια συμπτώματα, καλέστε αμέσως το 911. Για μη επείγουσες ερωτήσεις: Info-Santé 811. Αυτή η φόρμα δεν παρακολουθείται ζωντανά και δεν έχει σταλεί ακόμη.',
     scaleGroupLabel: 'Ένταση από 0 έως 10', scaleSelected: 'Επιλεγμένη ένταση: {n} / 10',
   },
   it: {
@@ -725,7 +725,7 @@ const INTAKE_UX = {
     newFileDefaultReason: 'Nuova scheda paziente',
     standaloneStage0Title: 'Motivo della consultazione', categoryLabel: 'Categoria clinica',
     aiLoading: 'Preparazione delle domande mirate…', aiProtocol: 'Ambito clinico: {topic}',
-    redFlagBanner: 'Attenzione: ha segnalato un segno d’allarme. Un farmacista valuterà con priorità. In caso di forte dolore toracico o difficoltà respiratoria, chiami il 911 o l’811.',
+    redFlagBanner: 'Attenzione: ha segnalato un sintomo di allarme. In caso di sintomi gravi o improvvisi, chiami subito il 911. Per domande non urgenti: Info-Santé 811. Questo modulo non è monitorato in tempo reale e non è ancora stato inviato.',
     scaleGroupLabel: 'Intensità da 0 a 10', scaleSelected: 'Intensità selezionata: {n} / 10',
   },
   'zh-Hans': {
@@ -738,7 +738,7 @@ const INTAKE_UX = {
     newFileDefaultReason: '新患者档案',
     standaloneStage0Title: '咨询原因', categoryLabel: '临床类别',
     aiLoading: '正在准备针对性问题…', aiProtocol: '临床重点：{topic}',
-    redFlagBanner: '注意：您报告了需要警惕的症状。药剂师将优先审核。如有剧烈胸痛或呼吸困难，请拨打 911 或 811。',
+    redFlagBanner: '注意：您报告了警示症状。如出现严重或突发症状，请立即拨打 911。非紧急咨询请拨打 Info-Santé 811。本表单无实时人工监控，且尚未发送。',
     scaleGroupLabel: '强度 0 到 10', scaleSelected: '已选强度：{n} / 10',
   },
   'zh-Hant': {
@@ -751,7 +751,7 @@ const INTAKE_UX = {
     newFileDefaultReason: '新患者檔案',
     standaloneStage0Title: '諮詢原因', categoryLabel: '臨床類別',
     aiLoading: '正在準備針對性問題…', aiProtocol: '臨床重點：{topic}',
-    redFlagBanner: '注意：您報告了需要警惕的症狀。藥師將優先審核。如有劇烈胸痛或呼吸困難，請撥打 911 或 811。',
+    redFlagBanner: '注意：您報告了警示症狀。如出現嚴重或突發症狀，請立即撥打 911。非緊急諮詢請撥打 Info-Santé 811。本表單無即時人工監控，且尚未傳送。',
     scaleGroupLabel: '強度 0 到 10', scaleSelected: '已選強度：{n} / 10',
   },
 };
@@ -2589,6 +2589,47 @@ function isAffirmativeAnswer(value) {
   return yesLabels.has(folded);
 }
 
+const EMERGENCY_REASON_PATTERNS = {
+  crisis: /(?:suicid|envie de mourir|en finir|me tuer|kill myself|end my life|self[- ]harm|tuer moi|automutil)/i,
+  emergency: /(?:douleur.{0,20}(?:poitrine|thorac)|serre.{0,20}poitrine|chest pain|can(?:'|’)?t breathe|unable to breathe|gorge.{0,15}(?:enfl|ferm|bloqu)|throat closing|swollen lips|anaphylax|saignement abondant.{0,25}enceint|heavy bleeding.{0,25}pregnan|paralys|avc|stroke)/i,
+};
+
+function detectFreeTextEmergencyKind(text) {
+  const folded = foldText(text);
+  if (!folded) return null;
+  if (EMERGENCY_REASON_PATTERNS.crisis.test(folded)) return 'crisis';
+  if (EMERGENCY_REASON_PATTERNS.emergency.test(folded)) return 'emergency';
+  return null;
+}
+
+function buildEmergencyAlertNodes(message, { crisis = false } = {}) {
+  const frag = document.createDocumentFragment();
+  const p = document.createElement('p');
+  p.textContent = message;
+  const actions = document.createElement('div');
+  actions.className = 'emergency-alert-actions';
+  const call911 = document.createElement('a');
+  call911.href = 'tel:911';
+  call911.className = 'emergency-call-pill is-urgent';
+  call911.textContent = state.locale === 'en' ? 'Call 911' : 'Appeler le 911';
+  const call811 = document.createElement('a');
+  call811.href = 'tel:811';
+  call811.className = 'emergency-call-pill';
+  call811.textContent = 'Info-Santé 811';
+  actions.append(call911, call811);
+  if (crisis) {
+    const call988 = document.createElement('a');
+    call988.href = 'tel:988';
+    call988.className = 'emergency-call-pill is-urgent';
+    call988.textContent = state.locale === 'en'
+      ? '9-8-8 Suicide Crisis Helpline'
+      : '9-8-8 / 1 866 APPELLE';
+    actions.append(call988);
+  }
+  frag.append(p, actions);
+  return frag;
+}
+
 function updateRedFlagAlert() {
   const alertBox = $('intake-redflag-alert');
   if (!alertBox) return;
@@ -2598,13 +2639,25 @@ function updateRedFlagAlert() {
     const normalized = String(val ?? '').trim().toLowerCase();
     return normalized === String(q.redFlagIf).trim().toLowerCase() || isAffirmativeAnswer(normalized);
   });
-  if (!triggered) {
+  const freeTextKind = detectFreeTextEmergencyKind(state.answers?.reason);
+  if (!triggered && !freeTextKind) {
     alertBox.hidden = true;
-    alertBox.textContent = '';
+    alertBox.replaceChildren();
     return;
   }
-  alertBox.textContent = staticText('redFlagBanner');
+  const msg = freeTextKind === 'crisis'
+    ? (state.locale === 'en'
+      ? 'If you are in distress or having thoughts of suicide, help is available right now: call or text 9-8-8, or call 911 in an immediate emergency. This form is not monitored live.'
+      : 'Si vous êtes en détresse ou avez des pensées suicidaires, de l’aide est disponible maintenant : appelez ou textez le 9-8-8 (ou 1 866 APPELLE), ou appelez le 911 en cas d’urgence immédiate. Ce formulaire n’est pas surveillé en direct.')
+    : staticText('redFlagBanner');
+  alertBox.replaceChildren(buildEmergencyAlertNodes(msg, { crisis: freeTextKind === 'crisis' }));
   alertBox.hidden = false;
+  try {
+    const rect = alertBox.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > (globalThis.innerHeight || 900)) {
+      alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  } catch { /* ignore */ }
 }
 
 const QA_GROUP_LABELS = {
@@ -3151,29 +3204,17 @@ function renderAiQuestionsSkeleton() {
 }
 
 async function fetchAiQuestionsPayload(payload, { timeoutMs = 30_000 } = {}) {
-  if (!state.offlineQr && !state.localFirst && !state.kiosk) {
-    const relayReply = await handoffFetch('ai-questions', payload, { timeoutMs });
-    if (relayReply?.ok && Array.isArray(relayReply.questions)) return relayReply;
-    if (Array.isArray(relayReply?.fallback)) return { ok: true, questions: relayReply.fallback };
-    if (Array.isArray(relayReply?.fallback?.questions)) {
-      return { ok: true, questions: relayReply.fallback.questions, topicLabel: relayReply.fallback.topicLabel };
-    }
-    if (relayReply?.timedOut) return null;
+  // P0-1 privacy invariant: never transmit patient-typed reason over the network in local-first,
+  // offline-QR, or poster/kiosk modes (before Step 5 consent). Use the built-in local question bank.
+  if (state.offlineQr || state.localFirst || state.kiosk) {
+    return null;
   }
-  try {
-    const resp = await fetchAiWithTimeout('/api/ai/questions', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      cache: 'no-store',
-      body: JSON.stringify(payload),
-    }, { timeoutMs: Math.min(AI_CLIENT_TIMEOUT_MS, Math.max(timeoutMs, 30_000)) });
-    const parsed = await resp.json();
-    if (parsed?.ok && Array.isArray(parsed.questions)) return parsed;
-    if (Array.isArray(parsed?.fallback)) return { ok: true, questions: parsed.fallback };
-    if (Array.isArray(parsed?.fallback?.questions)) {
-      return { ok: true, questions: parsed.fallback.questions, topicLabel: parsed.fallback.topicLabel };
-    }
-  } catch { /* fallback handled below */ }
+  const relayReply = await handoffFetch('ai-questions', payload, { timeoutMs });
+  if (relayReply?.ok && Array.isArray(relayReply.questions)) return relayReply;
+  if (Array.isArray(relayReply?.fallback)) return { ok: true, questions: relayReply.fallback };
+  if (Array.isArray(relayReply?.fallback?.questions)) {
+    return { ok: true, questions: relayReply.fallback.questions, topicLabel: relayReply.fallback.topicLabel };
+  }
   return null;
 }
 
@@ -3225,8 +3266,9 @@ async function loadAdaptiveQuestionsForStage1({ force = false } = {}) {
     renderAdaptiveQuestions();
   };
 
-  // Fixed protocols (new-file & emergency contraception) render immediately in the chosen locale.
-  if (category === 'nouveau-dossier' || topic === 'cou') {
+  // Fixed protocols (new-file & emergency contraception) AND all local-first/offline/poster modes
+  // render immediately from the built-in local question bank with zero network POST before consent (P0-1).
+  if (category === 'nouveau-dossier' || topic === 'cou' || state.offlineQr || state.localFirst || state.kiosk) {
     state.aiQuestionsLoading = false;
     state.aiQuestionsKey = key;
     applyQuestions(fallback.questions, fallback.topicLabel, 'protocol-local');
@@ -4181,9 +4223,12 @@ function parseKioskFromLocation() {
   const offlineOnly = hash.get('offline') === '1';
   history.replaceState(null, '', hasKioskParam ? `${location.pathname}?kiosk=1` : location.pathname);
   if (!['lan', 'folder', 'qr'].includes(mode) || !vaultId || !publicKeyCompact || !pharmacyName) {
-    return { invalid: true };
+    return { invalid: true, patientPoster };
   }
-  if (mode === 'lan' && !token) return { invalid: true };
+  if (!/^[a-f0-9]{32}$/.test(vaultId) || !/^[A-Za-z0-9_-]{40,46}\.[A-Za-z0-9_-]{40,46}$/.test(publicKeyCompact)) {
+    return { invalid: true, patientPoster };
+  }
+  if (mode === 'lan' && !token) return { invalid: true, patientPoster };
   return {
     invalid: false,
     mode,
@@ -4211,13 +4256,16 @@ async function startKioskMode(kioskConfig) {
   if ($('kiosk-header-bar')) $('kiosk-header-bar').hidden = false;
   if ($('kiosk-pharmacy-name')) $('kiosk-pharmacy-name').textContent = kioskConfig.pharmacyName;
   if ($('kiosk-status-badge')) {
+    const isEn = state.locale === 'en';
     $('kiosk-status-badge').textContent = kioskConfig.patientPoster
-      ? (kioskConfig.offlineOnly ? 'Code QR hors ligne' : 'Envoi chiffré direct')
+      ? (kioskConfig.offlineOnly
+        ? (isEn ? 'Offline QR (pharmacy name from link — unverified)' : 'Code QR hors ligne (nom de pharmacie non vérifié par Pharmasoins)')
+        : (isEn ? 'Pharmacy link — unverified name (confirm before sending)' : 'Lien pharmacie — nom non vérifié par Pharmasoins (vérifiez avant d’envoyer)'))
       : kioskConfig.mode === 'lan'
-        ? 'Envoi chiffré direct (LAN)'
+        ? (isEn ? 'Local pharmacy network (LAN)' : 'Réseau local de la pharmacie (LAN)')
         : kioskConfig.mode === 'folder'
-          ? 'Dossier partagé à connecter'
-          : 'Mode kiosque QR';
+          ? (isEn ? 'Shared folder to connect' : 'Dossier partagé à connecter')
+          : (isEn ? 'QR kiosk mode' : 'Mode kiosque QR');
   }
   const lanInsecure = kioskConfig.mode === 'lan' && !globalThis.crypto?.subtle;
   if (lanInsecure && $('banner')) {
@@ -7050,6 +7098,16 @@ async function init() {
   const kiosk = parseKioskFromLocation();
   if (kiosk) {
     if (kiosk.invalid) {
+      if (kiosk.patientPoster) {
+        await startOfflinePinQr();
+        if ($('banner')) {
+          $('banner').textContent = state.locale === 'en'
+            ? 'The pharmacy QR link was incomplete or invalid. You can still complete this offline form and show the QR code at the counter.'
+            : 'Le lien QR de la pharmacie est incomplet ou invalide. Vous pouvez tout de même remplir ce formulaire hors ligne et montrer le code QR au comptoir.';
+          $('banner').hidden = false;
+        }
+        return;
+      }
       state.booting = false;
       syncLanguagePickerLock();
       closedHandoff();

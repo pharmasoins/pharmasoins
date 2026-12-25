@@ -165,7 +165,7 @@ test('avis de confidentialité : droits, cadres applicables et non-garanties', (
 test('les pages publiques expliquent les sigles et identifient les détails techniques', () => {
   assert.match(agent, />Pour les équipes techniques<\/h2>/);
   assert.doesNotMatch(professional, /Pour les équipes techniques|État documentaire de la base/);
-  assert.match(page, />Des sources vérifiées avant de partager<\/h2>/);
+  assert.match(page, />Des sources citées et datées avant de partager<\/h2>/);
   assert.ok(page.includes('Ordre des pharmaciens du Québec (OPQ)'));
   assert.ok(page.includes('Loi sur les renseignements de santé et de services sociaux (LRSSS)'));
   assert.ok(page.includes('évaluation des facteurs relatifs à la vie privée (EFVP)'));
@@ -175,7 +175,7 @@ test('les pages publiques expliquent les sigles et identifient les détails tech
 test('page sans script inline, formulaire ni ressource tierce', () => {
   const scripts = [...page.matchAll(/<script\b[^>]*>/g)].map((match) => match[0]);
   assert.equal(scripts.length, 2);
-  assert.equal(scripts[0], '<script src="/theme.js?v=20261207-audit">');
+  assert.equal(scripts[0], '<script src="/theme.js?v=20261225-audit1">');
   assert.match(scripts[1], /^<script type="module" src="\/site-lang\.js\?v=[^"]+">$/);
   assert.doesNotMatch(page, /<script(?![^>]*\bsrc=)/i);
   assert.doesNotMatch(page, /fetch\(|XMLHttpRequest|sendBeacon|analytics/i);
@@ -183,6 +183,6 @@ test('page sans script inline, formulaire ni ressource tierce', () => {
   assert.doesNotMatch(page, /<form|<input|<textarea|<select(?! id="theme-select")/i);
   assert.doesNotMatch(page, /patient-demo\.html|\.zip|releases/i);
   assert.doesNotMatch(page, /@import|fonts\.googleapis|cdn\./i);
-  assert.match(page, /<link rel="stylesheet" href="\/styles\.css\?v=20261224-ux11">/);
+  assert.match(page, /<link rel="stylesheet" href="\/styles\.css\?v=20261225-audit1">/);
   assert.match(styles, /\.comment \.comment-intro/);
 });

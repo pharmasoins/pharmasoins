@@ -116,7 +116,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       check(`${route} ${width}px technical heading`, await page.getByRole('heading', { name: 'Pour les équipes techniques' }).isVisible());
     }
     if (route === '/documents.html') {
-      check(`${route} ${width}px source heading`, await page.getByRole('heading', { name: 'Des sources vérifiées avant de partager' }).isVisible());
+      check(`${route} ${width}px source heading`, await page.getByRole('heading', { name: 'Des sources citées et datées avant de partager' }).isVisible());
     }
     if (route === '/agent.html') {
       check(`agent ${width}px technical region has its visible name`,

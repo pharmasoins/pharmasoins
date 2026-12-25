@@ -255,12 +255,23 @@ const STOPWORDS = new Set([
   "symptomes", "jours", "jour", "depuis", "tout", "tous", "tres", "bien", "avoir", "etre",
 ]);
 
+const MCP_EXTRA_PHI_PATTERNS = [
+  /(?<![A-Z0-9])[A-Z]{4}(?:[\s.\-\u2010-\u2015/]?\d{2}){4}(?!\d)/i,
+  /(?<!\d)(?:\+?1[\s.\-\u2010-\u2015/]?)?\(?\d{3}\)?[\s.\-\u2010-\u2015/]?\d{3}[\s.\-\u2010-\u2015/]?\d{2}[\s.\-\u2010-\u2015/]?\d{2}(?!\d)/,
+  /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/iu,
+  /\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][\s.\-\u2010-\u2015]?\d[ABCEGHJ-NPRSTV-Z]\d\b/i,
+  /\b(?:ddn|dob|date\s+de\s+naissance|n[eé]e?\s+le|born)\b(?:\s*[:=])?\s*\d{1,2}[-/.\u2010-\u2015]\d{1,2}[-/.\u2010-\u2015](?:(?:19|20)?\d{2})\b/iu,
+  /\b(?:M\.|Mme\.?|Mlle\.?|Monsieur|Madame|Mr\.?|Mrs\.?|Ms\.?)\s+[A-ZÀ-Ö][A-Za-zÀ-ÖØ-öø-ÿ'’-]{1,}/u,
+  /(?<![\p{L}\p{N}])\d{1,5}\s*,?\s+(?:rue|avenue|ave\.?|boul\.?|boulevard|chemin|street|st\.?|road|rd\.?)\s+[\p{L}\p{N}'’.-]+/iu,
+];
+
 function assertNoPhi(value, name) {
   if (typeof value !== "string") return "";
   if (/[\u0000-\u001f\u007f-\u009f]/u.test(value)) {
     throw new Error(`Invalid control characters in ${name}`);
   }
-  if (INTAKE_PHI.test(value)) {
+  const normalized = value.normalize("NFKC");
+  if (INTAKE_PHI.test(normalized) || MCP_EXTRA_PHI_PATTERNS.some((re) => re.test(normalized))) {
     throw new Error(`Patient-identifying information is not accepted in ${name}`);
   }
   return value.trim();
@@ -4995,7 +5006,8 @@ export async function searchClinicalKnowledge({
     contextGraphId: targetGraph,
     view: "shared-working-memory",
     queryTerms: terms.expandedTerms.slice(0, 24),
-    allergiesConsidered: cleanAllergies.slice(0, 12),
+    allergiesProvidedNotChecked: cleanAllergies.slice(0, 12),
+    allergiesScreeningPerformed: false,
     matchedProtocols: detailedProtocols.length ? detailedProtocols : rankedProtocols.slice(0, safeDetailLimit),
     matchedGuidelines: detailedGuidelines,
     matchedDecisionTrees: detailedDecisionTrees,

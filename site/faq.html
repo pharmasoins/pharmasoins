@@ -21,9 +21,9 @@
   <meta property="og:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions pour les agents">
-  <link rel="stylesheet" href="/styles.css?v=20261224-ux11">
-  <script src="/theme.js?v=20261207-audit"></script>
-  <script type="module" src="/site-lang.js?v=20261224-ux11"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261225-audit1">
+  <script src="/theme.js?v=20261225-audit1"></script>
+  <script type="module" src="/site-lang.js?v=20261225-audit1"></script>
 </head>
 <body class="home faq-page">
   <a class="skip" href="#main">Aller au contenu</a>
@@ -82,19 +82,19 @@
         <details class="faq-item">
           <summary data-faq="q5">Comment envoyer ou présenter ma demande avec Pharmasoins ?</summary>
           <div class="faq-answer">
-            <p data-faq="a5">Ouvrez l’espace Patient ou scannez le code QR affiché à votre pharmacie et remplissez le formulaire étape par étape sur votre téléphone ou ordinateur. Avec le code QR de votre pharmacie, votre demande est chiffrée directement dans votre navigateur pour la clé publique de cette pharmacie afin d’arriver automatiquement sur son tableau de bord (avec un code QR de secours <code>PSV1:</code> en cas d’absence de réseau ou de mode hors ligne strict). Sans pharmacie cible, le formulaire crée un code QR chiffré hors ligne (<code>PSQ1:</code>) et son code d’accès aléatoire à 12 caractères (valide 7 jours) à présenter au comptoir — ce code n’est jamais inscrit sur les images PNG téléchargées. Sur l’instance publique <code>pharmasoins.ca</code>, l’envoi de courriel de reçu hébergé est désactivé ; sur un serveur privé auto-hébergé, il n’accepte que les liens de suivi opaques relayés (<code>#case=</code> ou <code>#r=</code>), jamais les charges QR hors ligne (<code>#q=</code> ou <code>#v=</code>).</p>
+            <p data-faq="a5">Ouvrez l’espace Patient ou scannez le code QR affiché à votre pharmacie et remplissez le formulaire étape par étape sur votre téléphone ou ordinateur. Avec le code QR de votre pharmacie, votre demande est chiffrée directement dans votre navigateur pour la clé publique de cette pharmacie afin d’arriver automatiquement sur son tableau de bord (avec un code QR de secours <code>PSV1:</code> en cas d’absence de réseau ou de mode hors ligne strict). Sans pharmacie cible, le formulaire crée un code QR chiffré hors ligne (<code>PSQ1:</code>) et son code d’accès aléatoire hybride (2 mots + 5 caractères Base32, valide 7 jours) à présenter au comptoir — ce code n’est jamais inscrit sur les images PNG téléchargées. Sur l’instance publique <code>pharmasoins.ca</code>, l’envoi de courriel de reçu hébergé est désactivé ; sur un serveur privé auto-hébergé, il n’accepte que les liens de suivi opaques relayés (<code>#case=</code> ou <code>#r=</code>), jamais les charges QR hors ligne (<code>#q=</code> ou <code>#v=</code>).</p>
           </div>
         </details>
         <details class="faq-item">
           <summary data-faq="q6">Ma pharmacie n’utilise pas encore Pharmasoins : puis-je quand même lui présenter mon code QR ?</summary>
           <div class="faq-answer">
-            <p data-faq="a6">Oui. Même si votre pharmacie n’a pas encore de compte Pharmasoins, elle peut lire votre demande directement à l’écran en entrant votre code d’accès à 12 caractères, ou créer gratuitement son dossier local partagé chiffré en quelques minutes pour assurer le suivi.</p>
+            <p data-faq="a6">Oui. Même si votre pharmacie n’a pas encore de compte Pharmasoins, elle peut lire votre demande directement à l’écran en entrant votre code d’accès hybride, ou créer gratuitement son dossier local partagé chiffré en quelques minutes pour assurer le suivi.</p>
           </div>
         </details>
         <details class="faq-item">
           <summary data-faq="q7">Dois-je créer un compte ou retenir un mot de passe ?</summary>
           <div class="faq-answer">
-            <p data-faq="a7">Non. Les patients n’ont ni compte à créer ni mot de passe à retenir. Le formulaire génère un code QR chiffré et un code d’accès aléatoire à 12 caractères (valide 7 jours) directement dans votre navigateur ; ce code n’est jamais inscrit sur les images PNG téléchargées.</p>
+            <p data-faq="a7">Non. Les patients n’ont ni compte à créer ni mot de passe à retenir. Le formulaire génère un code QR chiffré et un code d’accès aléatoire hybride (2 mots + 5 caractères Base32, valide 7 jours) directement dans votre navigateur ; ce code n’est jamais inscrit sur les images PNG téléchargées.</p>
           </div>
         </details>
         <details class="faq-item">

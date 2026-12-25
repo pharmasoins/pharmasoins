@@ -40,12 +40,90 @@ const PRIVACY_CONSENT_COPY = {
     toggleOpen: 'Show consent details',
     toggleClose: 'Hide details',
     purpose: 'Why: this information helps your pharmacist assess your situation and provide follow-up care.',
-    storage: 'Data protection: your file stays at your pharmacy. QR submission is encrypted and deleted from the server after at most 24 hours. A tool in Canada (or locally at the pharmacy) may help organize the note without your direct personal details, always reviewed by the pharmacist.',
+    storage: 'Data protection: your file stays at your pharmacy. Offline QR submission stays on your device until scanned; if using an online pharmacy poster, encrypted data is deleted from the server after at most 24 hours. Any optional note-structuring tool never receives your direct personal identifiers and is always reviewed by the pharmacist.',
     remote: 'Remote care & urgent help: you agree to remote follow-up, knowing an in-person pharmacy visit remains available. In an emergency, call 911 or Info-Santé 811.',
     rightsPrefix: 'Your rights: you can ask to view, correct, or withdraw your consent through your pharmacy’s privacy contact (or ',
     rightsSuffix: ' for the website).',
     label: 'I confirm this information is accurate and accept its encrypted transmission to my chosen pharmacy and the privacy and follow-up terms.',
     error: 'Please confirm accuracy and accept the privacy and follow-up terms before sending.',
+  },
+  vi: {
+    title: 'Quyền riêng tư và theo dõi từ xa',
+    summaryLine: 'Câu trả lời của bạn chỉ dùng cho việc chăm sóc tại nhà thuốc và được mã hóa. Khẩn cấp: gọi 911 hoặc Info-Santé 811.',
+    toggleOpen: 'Xem chi tiết đồng ý',
+    toggleClose: 'Ẩn chi tiết',
+    purpose: 'Mục đích: thông tin này giúp dược sĩ đánh giá tình trạng của bạn và theo dõi điều trị.',
+    storage: 'Bảo vệ dữ liệu: hồ sơ của bạn được lưu tại nhà thuốc. Mã QR ngoại tuyến chỉ nằm trên thiết bị của bạn cho đến khi được quét tại quầy; nếu gửi qua áp phích trực tuyến của nhà thuốc, dữ liệu mã hóa sẽ bị xóa khỏi máy chủ sau tối đa 24 giờ.',
+    remote: 'Theo dõi từ xa và khẩn cấp: bạn đồng ý theo dõi từ xa và vẫn có thể đến trực tiếp nhà thuốc. Khi khẩn cấp, hãy gọi 911 hoặc Info-Santé 811.',
+    rightsPrefix: 'Quyền của bạn: bạn có thể yêu cầu xem, chỉnh sửa hoặc rút lại sự đồng ý với người phụ trách quyền riêng tư của nhà thuốc (hoặc ',
+    rightsSuffix: ' cho trang web).',
+    label: 'Tôi xác nhận thông tin này là chính xác và đồng ý gửi thông tin đã mã hóa đến nhà thuốc tôi chọn cùng các điều khoản về quyền riêng tư và theo dõi.',
+    error: 'Vui lòng xác nhận tính chính xác và đồng ý với điều khoản quyền riêng tư trước khi gửi.',
+  },
+  es: {
+    title: 'Privacidad y seguimiento a distancia',
+    summaryLine: 'Sus respuestas se utilizan únicamente para su atención en farmacia y se cifran. Urgencia: 911 o Info-Santé 811.',
+    toggleOpen: 'Mostrar los detalles del consentimiento',
+    toggleClose: 'Ocultar detalles',
+    purpose: 'Finalidad: esta información ayuda a su farmacéutico a evaluar su situación y asegurar su seguimiento.',
+    storage: 'Protección de datos: su expediente permanece en su farmacia. El código QR sin conexión queda en su dispositivo hasta ser escaneado en el mostrador; si usa un cartel en línea de la farmacia, los datos cifrados se eliminan del servidor en un máximo de 24 horas.',
+    remote: 'Seguimiento a distancia y urgencia: acepta el seguimiento a distancia, sabiendo que siempre puede acudir en persona. En caso de urgencia, llame al 911 o a Info-Santé 811.',
+    rightsPrefix: 'Sus derechos: puede solicitar acceso, corrección o retirar su consentimiento ante el responsable de privacidad de su farmacia (o ',
+    rightsSuffix: ' para el sitio web).',
+    label: 'Confirmo que esta información es exacta y acepto su transmisión cifrada a la farmacia de mi elección y las condiciones de privacidad y seguimiento.',
+    error: 'Por favor confirme la exactitud de sus datos y acepte las condiciones de privacidad antes de enviar.',
+  },
+  el: {
+    title: 'Απόρρητο και απομακρυσμένη παρακολούθηση',
+    summaryLine: 'Οι απαντήσεις σας χρησιμοποιούνται μόνο για τη φροντίδα σας στο φαρμακείο και είναι κρυπτογραφημένες. Έκτακτη ανάγκη: 911 ή Info-Santé 811.',
+    toggleOpen: 'Εμφάνιση λεπτομερειών συγκατάθεσης',
+    toggleClose: 'Απόκρυψη λεπτομερειών',
+    purpose: 'Σκοπός: αυτές οι πληροφορίες βοηθούν τον φαρμακοποιό σας να αξιολογήσει την κατάστασή σας και να σας παρακολουθήσει.',
+    storage: 'Προστασία δεδομένων: ο φάκελός σας παραμένει στο φαρμακείο σας. Ο κωδικός QR εκτός σύνδεσης παραμένει στη συσκευή σας έως ότου σαρωθεί στον πάγκο· σε διαδικτυακή αποστολή, τα κρυπτογραφημένα δεδομένα διαγράφονται από τον διακομιστή το αργότερο σε 24 ώρες.',
+    remote: 'Απομακρυσμένη φροντίδα και επείγοντα: αποδέχεστε την απομακρυσμένη παρακολούθηση, ενώ μπορείτε πάντα να επισκεφθείτε το φαρμακείο. Σε επείγουσα ανάγκη καλέστε 911 ή Info-Santé 811.',
+    rightsPrefix: 'Τα δικαιώματά σας: μπορείτε να ζητήσετε πρόσβαση, διόρθωση ή ανάκληση συγκατάθεσης από τον υπεύθυνο απορρήτου του φαρμακείου σας (ή ',
+    rightsSuffix: ' για τον ιστότοπο).',
+    label: 'Επιβεβαιώνω ότι οι πληροφορίες είναι ακριβείς και αποδέχομαι την κρυπτογραφημένη διαβίβασή τους στο φαρμακείο επιλογής μου καθώς και τους όρους απορρήτου.',
+    error: 'Επιβεβαιώστε την ακρίβεια των στοιχείων και αποδεχθείτε τους όρους απορρήτου πριν από την αποστολή.',
+  },
+  it: {
+    title: 'Riservatezza e monitoraggio a distanza',
+    summaryLine: 'Le sue risposte servono unicamente alla valutazione in farmacia e sono cifrate. Urgenza: 911 o Info-Santé 811.',
+    toggleOpen: 'Mostra i dettagli del consenso',
+    toggleClose: 'Nascondi dettagli',
+    purpose: 'Finalità: queste informazioni aiutano il farmacista a valutare la sua situazione e ad assicurare il monitoraggio.',
+    storage: 'Protezione dei dati: la sua scheda resta nella sua farmacia. Il codice QR offline resta sul dispositivo finché non viene scansionato al banco; in caso di invio online, i dati cifrati vengono eliminati dal server entro al massimo 24 ore.',
+    remote: 'Monitoraggio a distanza e urgenze: accetta il monitoraggio a distanza, potendo comunque recarsi in farmacia di persona. In caso di urgenza, chiami il 911 o Info-Santé 811.',
+    rightsPrefix: 'I suoi diritti: può richiedere accesso, rettifica o revoca del consenso al responsabile della riservatezza della farmacia (o ',
+    rightsSuffix: ' per il sito).',
+    label: 'Confermo che queste informazioni sono esatte e accetto la loro trasmissione cifrata alla farmacia scelta nonché le condizioni di riservatezza e monitoraggio.',
+    error: 'Confermi l’esattezza delle informazioni e accetti le condizioni di riservatezza prima di inviare.',
+  },
+  'zh-Hans': {
+    title: '隐私与远程随访',
+    summaryLine: '您的回答仅用于药房临床评估并以加密方式处理。紧急情况请拨打 911 或 Info-Santé 811。',
+    toggleOpen: '显示同意详情',
+    toggleClose: '隐藏详情',
+    purpose: '用途：这些信息帮助药剂师评估您的情况并提供随访照护。',
+    storage: '数据保护：您的档案保存在药房本地。离线二维码仅留在您的设备上直至在柜台扫描；若使用药房在线海报提交，加密数据最多 24 小时后即从服务器删除。',
+    remote: '远程随访与紧急情况：您同意远程随访，同时仍可随时亲自前往药房。紧急情况请拨打 911 或 Info-Santé 811。',
+    rightsPrefix: '您的权利：您可向药房隐私负责人申请查阅、更正或撤回同意（网站相关请联系 ',
+    rightsSuffix: '）。',
+    label: '我确认所填信息准确无误，并同意将其加密发送至我选择的药房，同时接受隐私与随访条款。',
+    error: '请先确认信息准确并同意隐私与随访条款后再提交。',
+  },
+  'zh-Hant': {
+    title: '隱私與遠距追蹤',
+    summaryLine: '您的回答僅用於藥局臨床評估並以加密方式處理。緊急情況請撥打 911 或 Info-Santé 811。',
+    toggleOpen: '顯示同意詳情',
+    toggleClose: '隱藏詳情',
+    purpose: '用途：這些資訊協助藥師評估您的情況並提供追蹤照護。',
+    storage: '資料保護：您的檔案保存在藥局本地。離線 QR 碼僅留在您的裝置上直到在櫃台掃描；若使用藥局線上海報提交，加密資料最多 24 小時後即從伺服器刪除。',
+    remote: '遠距追蹤與緊急情況：您同意遠距追蹤，同時仍可隨時親自前往藥局。緊急情況請撥打 911 或 Info-Santé 811。',
+    rightsPrefix: '您的權利：您可向藥局隱私負責人申請查閱、更正或撤回同意（網站相關請聯絡 ',
+    rightsSuffix: '）。',
+    label: '我確認所填資訊正確無誤，並同意將其加密傳送至我選擇的藥局，同時接受隱私與追蹤條款。',
+    error: '請先確認資訊正確並同意隱私與追蹤條款後再送出。',
   },
 };
 function publicStatusResumeUrl(receipt) {
@@ -617,7 +695,10 @@ export function bindHandoff({
       if ($(id)) $(id).textContent = copy[key] ?? '';
     }
     const direct = directPharmacy();
-    const privacyCopy = PRIVACY_CONSENT_COPY[locale === 'en' ? 'en' : 'fr'];
+    const consentLang = PRIVACY_CONSENT_COPY[locale]
+      ? locale
+      : (PRIVACY_CONSENT_COPY[String(locale || '').split('-')[0]] ? String(locale || '').split('-')[0] : 'fr');
+    const privacyCopy = PRIVACY_CONSENT_COPY[consentLang];
     if ($('patient-privacy-consent-title')) $('patient-privacy-consent-title').textContent = privacyCopy.title;
     if ($('patient-privacy-consent-summary')) $('patient-privacy-consent-summary').textContent = privacyCopy.summaryLine;
     if ($('patient-privacy-consent-toggle')) {

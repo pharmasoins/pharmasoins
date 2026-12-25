@@ -67,9 +67,16 @@ test('proxy/server.mjs enforces health, CORS, 256 KB 413, hashed-IP 429, budget 
     assert.equal(hJson.upstream, 'direct.api.cql.ca');
     assert.equal(JSON.stringify(hJson).includes(TEST_KEY), false);
 
-    // 2. Disallowed Origin rejected with 403
+    // 2. Disallowed Origin rejected with 403; missing Origin on POST /api/ai/* rejected with 403 (P2-1)
     const badCors = await fetch(`${origin}/api/ai/status`, { headers: { origin: 'https://evil.example' } });
     assert.equal(badCors.status, 403);
+    const noOriginPost = await fetch(`${origin}/api/ai/questions`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ locale: 'fr', category: 'consultation', motif: 'Toux' }),
+    });
+    assert.equal(noOriginPost.status, 403);
+    assert.equal((await noOriginPost.json()).code, 'origin-required');
 
     // 3. Allowed Origin preflight succeeds
     const preflight = await fetch(`${origin}/api/ai/questions`, {

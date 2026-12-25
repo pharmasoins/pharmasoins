@@ -1453,7 +1453,20 @@ export class HybridMirrorAdapter {
         await this.remoteAdapter.writeLatestSnapshot(localSnap);
         pushedRemote = true;
       } else if (remoteSnap && (!localSnap || Number(remoteSnap.revision ?? 0) > Number(localSnap.revision ?? 0))) {
-        await this.localAdapter.writeLatestSnapshot(remoteSnap);
+        // C-13: refuse to overwrite local snapshot with a structurally invalid or unverified remote blob.
+        const looksValid = Boolean(
+          remoteSnap
+          && typeof remoteSnap === 'object'
+          && typeof remoteSnap.iv === 'string'
+          && typeof remoteSnap.ct === 'string'
+          && remoteSnap.iv.length >= 12
+          && remoteSnap.ct.length >= 24
+          && (!localSnap?.vaultId || remoteSnap.vaultId === localSnap.vaultId),
+        );
+        const verified = looksValid && (typeof this.verifySnapshot !== 'function' || await this.verifySnapshot(remoteSnap).catch(() => false));
+        if (verified) {
+          await this.localAdapter.writeLatestSnapshot(remoteSnap);
+        }
       }
       const [localMeta, remoteMeta] = await Promise.all([
         this.localAdapter.readMeta().catch(() => null),

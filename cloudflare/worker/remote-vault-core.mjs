@@ -44,6 +44,7 @@ const SESSION_TTL_MS = 12 * 60 * 60_000;
 const TRUSTED_DEVICE_TTL_MS = 30 * 24 * 60 * 60_000;
 const PUBLIC_INBOX_TTL_MS = 24 * 60 * 60_000;
 const PUBLIC_STATUS_TTL_MS = 30 * 24 * 60 * 60_000;
+const PUBLIC_MAILBOX_ACTIVE_TTL_MS = 30 * 24 * 60 * 60_000;
 const PUBLIC_INBOX_CHALLENGE_TTL_MS = 60_000;
 const PUBLIC_INBOX_SESSION_TTL_MS = 12 * 60 * 60_000;
 const PUBLIC_INBOX_WS_TICKET_TTL_MS = 60_000;
@@ -595,6 +596,9 @@ export function createMemoryRemoteVaultStore() {
             : { blobKey: row.blobKey, kind: row.kind, updatedAt: row.updatedAt });
         }
       }
+      if (!kind || kind === 'public_mailbox_active') {
+        addIfExists('pubreg', 'public_mailbox_active', path.join(vaultDir, 'pubreg.json'));
+      }
       out.sort((a, b) => a.blobKey.localeCompare(b.blobKey));
       return out;
     },
@@ -616,6 +620,21 @@ export function createMemoryRemoteVaultStore() {
       for (const [id, ch] of challenges) if (ch.expiresAt <= now) challenges.delete(id);
       for (const [id, s] of sessions) if (s.expiresAt <= now) sessions.delete(id);
       for (const [id, d] of trustedDevices) if (d.expiresAt <= now) trustedDevices.delete(id);
+      const inboxCutoff = now - PUBLIC_INBOX_TTL_MS;
+      const statusCutoff = now - PUBLIC_STATUS_TTL_MS;
+      const chalCutoff = now - PUBLIC_INBOX_CHALLENGE_TTL_MS;
+      const regCutoff = now - PUBLIC_MAILBOX_ACTIVE_TTL_MS;
+      for (const [k, row] of blobs) {
+        const ts = Number(row.updatedAt ?? 0);
+        if (
+          (row.kind === 'public_inbox' && ts <= inboxCutoff)
+          || ((row.kind === 'public_status' || row.kind === 'public_status_meta') && ts <= statusCutoff)
+          || (row.kind === 'public_inbox_challenge' && ts <= chalCutoff)
+          || (row.kind === 'public_mailbox_active' && ts <= regCutoff)
+        ) {
+          blobs.delete(k);
+        }
+      }
     },
     async deleteBlob({ vaultId, blobKey }) {
       blobs.delete(blobCompositeKey(vaultId, blobKey));
@@ -712,6 +731,9 @@ export function createFsRemoteVaultStore(dir, deps = {}) {
       const id = blobKey.slice('pubstatus:'.length);
       if (!PUBLIC_CHAL_RE.test(id)) throw new Error('blob-key-invalid');
       return path.join(vaultDir, 'pubstatus', `${id}.json`);
+    }
+    if (blobKey === 'pubreg') {
+      return path.join(vaultDir, 'pubreg.json');
     }
     throw new Error('blob-key-invalid');
   };
@@ -955,6 +977,9 @@ export function createFsRemoteVaultStore(dir, deps = {}) {
           }
         }
       }
+      if (!kind || kind === 'public_mailbox_active') {
+        addIfExists('pubreg', 'public_mailbox_active', path.join(vaultDir, 'pubreg.json'));
+      }
       out.sort((a, b) => a.blobKey.localeCompare(b.blobKey));
       return out;
     },
@@ -989,6 +1014,30 @@ export function createFsRemoteVaultStore(dir, deps = {}) {
         if (Number(d?.expiresAt ?? 0) <= now) { delete state.trustedDevices[id]; dirty = true; }
       }
       if (dirty) writeState(state);
+      const inboxCutoff = now - PUBLIC_INBOX_TTL_MS;
+      const statusCutoff = now - PUBLIC_STATUS_TTL_MS;
+      const chalCutoff = now - PUBLIC_INBOX_CHALLENGE_TTL_MS;
+      const regCutoff = now - PUBLIC_MAILBOX_ACTIVE_TTL_MS;
+      if (fs.existsSync(blobsRoot)) {
+        for (const entry of fs.readdirSync(blobsRoot, { withFileTypes: true })) {
+          if (!entry.isDirectory()) continue;
+          const vaultId = entry.name;
+          for (const [kind, cutoff] of [
+            ['public_inbox', inboxCutoff],
+            ['public_status', statusCutoff],
+            ['public_status_meta', statusCutoff],
+            ['public_inbox_challenge', chalCutoff],
+            ['public_mailbox_active', regCutoff],
+          ]) {
+            const rows = await this.listBlobs({ vaultId, kind });
+            for (const row of rows) {
+              if (Number(row.updatedAt ?? 0) <= cutoff) {
+                await this.deleteBlob({ vaultId, blobKey: row.blobKey });
+              }
+            }
+          }
+        }
+      }
     },
     async deleteVaultAccountAndAllBlobs(vaultId) {
       const state = readState();
@@ -1273,10 +1322,32 @@ export function createD1RemoteVaultStore(db, r2Bucket = null) {
       };
     },
     async pruneExpired({ now = Date.now() } = {}) {
+      const inboxCutoff = now - PUBLIC_INBOX_TTL_MS;
+      const statusCutoff = now - PUBLIC_STATUS_TTL_MS;
+      const chalCutoff = now - PUBLIC_INBOX_CHALLENGE_TTL_MS;
+      const regCutoff = now - PUBLIC_MAILBOX_ACTIVE_TTL_MS;
+      if (r2Bucket && typeof r2Bucket.delete === 'function') {
+        const expiredR2 = await db.prepare(
+          `SELECT r2_key FROM remote_vault_blobs
+           WHERE r2_key IS NOT NULL AND (
+             (kind = 'public_inbox' AND updated_at <= ?)
+             OR (kind IN ('public_status', 'public_status_meta') AND updated_at <= ?)
+             OR (kind = 'public_inbox_challenge' AND updated_at <= ?)
+             OR (kind = 'public_mailbox_active' AND updated_at <= ?)
+           )`,
+        ).bind(inboxCutoff, statusCutoff, chalCutoff, regCutoff).all().catch(() => null);
+        for (const row of expiredR2?.results ?? []) {
+          if (row?.r2_key) await r2Bucket.delete(row.r2_key).catch(() => null);
+        }
+      }
       const stmts = [
         db.prepare('DELETE FROM remote_vault_sessions WHERE expires_at <= ?').bind(now),
         db.prepare('DELETE FROM remote_vault_challenges WHERE expires_at <= ?').bind(now),
         db.prepare('DELETE FROM api_rate_limits WHERE expires_at <= ?').bind(now),
+        db.prepare("DELETE FROM remote_vault_blobs WHERE kind = 'public_inbox' AND updated_at <= ?").bind(inboxCutoff),
+        db.prepare("DELETE FROM remote_vault_blobs WHERE kind IN ('public_status', 'public_status_meta') AND updated_at <= ?").bind(statusCutoff),
+        db.prepare("DELETE FROM remote_vault_blobs WHERE kind = 'public_inbox_challenge' AND updated_at <= ?").bind(chalCutoff),
+        db.prepare("DELETE FROM remote_vault_blobs WHERE kind = 'public_mailbox_active' AND updated_at <= ?").bind(regCutoff),
       ];
       if (typeof db.batch === 'function') {
         await db.batch(stmts).catch(() => null);
@@ -1475,6 +1546,13 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
         return jsonError(400, 'inbox-invalid');
       }
 
+      const regRow = await store.getBlob({ vaultId: pkInfo.mailboxId, blobKey: 'pubreg' });
+      let regObj = null;
+      try { regObj = regRow?.payload ? JSON.parse(regRow.payload) : null; } catch { regObj = null; }
+      if (!regObj || regObj.keyId !== pkInfo.keyId || Number(regObj.expiresAt ?? 0) <= now) {
+        return jsonError(404, 'mailbox-unregistered');
+      }
+
       const existingRows = await store.listBlobs({ vaultId: pkInfo.mailboxId, kind: 'public_inbox' });
       const expiryCutoff = now - PUBLIC_INBOX_TTL_MS;
       let activeCount = 0;
@@ -1650,6 +1728,17 @@ export async function handleRemoteVaultRequest(request, env = {}, { store = null
         vaultId: pkInfo.mailboxId,
         expiresAt,
         createdAt: now,
+      });
+      await store.putBlob({
+        vaultId: pkInfo.mailboxId,
+        blobKey: 'pubreg',
+        kind: 'public_mailbox_active',
+        payloadText: JSON.stringify({
+          keyId: pkInfo.keyId,
+          lastAuthAt: now,
+          expiresAt: now + PUBLIC_MAILBOX_ACTIVE_TTL_MS,
+        }),
+        updatedAt: now,
       });
       await recordUsageActor(env, USAGE_METRICS.PHARMACY_ACTIVE, pkInfo.mailboxId, { now, waitUntil });
       maybeScheduleStorePrune(store, now, waitUntil);

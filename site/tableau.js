@@ -3665,15 +3665,16 @@ function renderMonth() {
   text('month-title', new Intl.DateTimeFormat(dashLocaleTag(), { month: 'long', year: 'numeric' }).format(monthCursor));
   const counts = collectScheduleCounts();
   grid.replaceChildren();
-  const leading = (new Date(year, month, 1).getDay() + 6) % 7;
-  const total = new Date(year, month + 1, 0).getDate();
+  const leading = (new Date(Date.UTC(year, month, 1, 12, 0, 0)).getUTCDay() + 6) % 7;
+  const total = new Date(Date.UTC(year, month + 1, 0, 12, 0, 0)).getUTCDate();
   for (let index = 0; index < leading; index += 1) {
     const blank = document.createElement('span');
     blank.className = 'month-blank';
     grid.append(blank);
   }
   for (let day = 1; day <= total; day += 1) {
-    const date = new Date(year, month, day);
+    // Use noon UTC anchor so America/Toronto and America/Halifax never drift by a day (P2-9).
+    const date = new Date(Date.UTC(year, month, day, 12, 0, 0));
     const key = dayKey(date);
     const count = counts.get(key) ?? 0;
     const isStart = key === range.start;
@@ -17316,16 +17317,10 @@ function bindDashboardOnce() {
   // Global #cql-503-banner dismiss control.
   $('cql-503-banner-dismiss')?.addEventListener('click', () => hideCql503Banner());
 
-  // Public Mode PII Guard controls.
+  // Public Mode PII Guard controls (P1-3: no false-positive override bypass on hosted public AI).
   $('public-pii-redact-btn')?.addEventListener('click', () => {
     const action = pendingPiiGuardAction;
     if (typeof action?.onRedact === 'function') action.onRedact();
-    hidePublicPiiGuardBox();
-    if (typeof action?.onRetry === 'function') action.onRetry();
-  });
-  $('public-pii-override-btn')?.addEventListener('click', () => {
-    const action = pendingPiiGuardAction;
-    publicPiiOverrideOnce = true;
     hidePublicPiiGuardBox();
     if (typeof action?.onRetry === 'function') action.onRetry();
   });

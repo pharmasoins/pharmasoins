@@ -470,21 +470,22 @@ function applySharedChrome(lang) {
   setText(document.querySelector('.mark small, .brand small'), s.brandSub, lang);
   for (const [sel, val] of [
     ['header nav a[href="/"]', s.navHome],
-    ['header nav a[href="/patient.html"]', s.navPatient],
-    ['header nav a[href="/professionnel.html"]', s.navPharmacist],
-    ['header nav a[href="/documents.html"]', s.navDocs],
-    ['header nav a[href="/faq.html"]', s.navFaq],
-    ['header nav a[href="/don.html"]', s.navDonate],
+    ['header nav a[href="/patient"], header nav a[href="/patient.html"]', s.navPatient],
+    ['header nav a[href="/professionnel"], header nav a[href="/professionnel.html"]', s.navPharmacist],
+    ['header nav a[href="/documents"], header nav a[href="/documents.html"]', s.navDocs],
+    ['header nav a[href="/faq"], header nav a[href="/faq.html"]', s.navFaq],
+    ['header nav a[href="/don"], header nav a[href="/don.html"]', s.navDonate],
     ['header nav a[href^="/commentaires"]', s.footerFeedback],
     ['header nav a[href="/inscription"]', SITE_PAGE_EN.connexion.register],
     ['header nav a[href="/connexion"]', SITE_PAGE_EN.professionnel.signIn],
     ['footer a[href="/"]', s.navHome],
     ['footer a[href="/#a-propos"]', s.footerAbout],
-    ['footer a[href="/documents.html"]', s.navDocs],
-    ['footer a[href="/faq.html"]', s.navFaq],
-    ['footer a[href="/documents.html#confidentialite"]', s.footerPrivacy],
+    ['footer a[href="/documents"], footer a[href="/documents.html"]', s.navDocs],
+    ['footer a[href="/faq"], footer a[href="/faq.html"]', s.navFaq],
+    ['footer a[href="/documents#confidentialite"], footer a[href="/documents.html#confidentialite"]', s.footerPrivacy],
     ['footer a[href="#confidentialite"]', s.footerPrivacy],
-    ['footer a[href="/conditions.html"]', s.footerTerms],
+    ['footer a[href="/conditions"], footer a[href="/conditions.html"]', s.footerTerms],
+    ['footer a[href="/professionnel"], footer a[href="/professionnel.html"]', s.navPharmacist],
     ['footer a[href="https://github.com/pharmasoins/pharmasoins"]', s.footerGithub],
     ['footer a[href^="/don"]', s.footerDonate],
     ['footer a[href^="/commentaires"]', s.footerFeedback],
@@ -2083,7 +2084,7 @@ function applyConditionsPage(lang) {
     ],
     encryption: [
       'Encrypted QR forms, counter tablets, and the pharmacy’s local shared folder use AES-256-GCM with keys (600,000-iteration PBKDF2 passphrase, recovery key, or 6-digit PIN) held by the patient or pharmacy.',
-      'In a self-hosted relay deployment, envelopes are encrypted between the browser and pharmacy connector, yet public JavaScript delivery cannot guarantee immunity against a compromised central host, workstation, browser, or human routing error.',
+      'In a self-hosted relay deployment, request and response envelopes are encrypted between the browser and the pharmacy connector, yet the platform distributes the public JavaScript code and does not guarantee end-to-end encryption of the whole service: a compromised central host could technically substitute a public key or alter served code. Encryption also does not protect against a compromised pharmacy workstation, compromised browser, or human routing error.',
     ],
     privacy: [
       'The pharmacy remains responsible for its local patient records, backups (automatic or manual), and clinical decisions. The platform hosts no central database of patient files, passwords, or local sessions.',
@@ -2101,13 +2102,18 @@ function applyConditionsPage(lang) {
       'No clause excludes or limits liability that applicable law forbids excluding or limiting, including bodily or moral injury, intentional fault, or gross negligence, or removes mandatory rights under Civil Code of Quebec articles 1437, 1474, 1475, and 1476.',
     ],
     acceptance: [
-      'Acceptance must be explicit, unchecked by default, tied to the exact version and hash presented, and timestamped. Prior acceptances are never inferred or silently replaced.',
+      'In a private self-hosted relay deployment, acceptance must be an explicit, unchecked-by-default action tied to the exact version and fingerprint presented and timestamped by the server. Prior acceptances are never inferred, reconstructed, or silently replaced by a new version; an existing pharmacy without acceptance remains without acceptance. On the default local-first public instance of pharmasoins.ca, no central web account is stored on the server: the pharmacy confirms activation and archives its acknowledgements directly in its own local folder.',
     ],
   };
   for (const [secId, paras] of Object.entries(secTexts)) {
-    const pEls = document.querySelectorAll(`section[aria-labelledby="${secId}"] p`);
+    // B1-01: direct child `> p` only so `<details class="tech-appendix"><p>` never shifts paragraph indices.
+    const pEls = document.querySelectorAll(`section[aria-labelledby="${secId}"] > p`);
     paras.forEach((txt, i) => setText(pEls[i], txt, lang));
   }
+  const techSum = document.querySelector('section[aria-labelledby="privacy"] details.tech-appendix > summary');
+  const techP = document.querySelector('section[aria-labelledby="privacy"] details.tech-appendix > p');
+  setText(techSum, 'Technical appendix — relay and pinned models', lang);
+  setText(techP, 'Montreal public relay: ca-montreal-1 (api.pharmasoins.ca) to direct.api.cql.ca/v1 (Digby-Dart-1 / Deep mode DeepSeek-V4.1-Flash-1214, zero data retention).', lang);
 }
 
 function applyArt77Page(lang) {
@@ -2154,7 +2160,10 @@ function applyArt77Page(lang) {
     document.createTextNode('. Inference runs directly on direct.api.cql.ca/v1 (Digby-Dart-1 and DeepSeek-V4.1-Flash-1214, zero data retention, CA-BC / cql-hardware headers verified).'),
   ], lang);
   if (s2Lis[1]) setRichNodes(s2Lis[1], () => [
-    ...makeStrongLead('Optional SMS messaging — direct providers: ', 'choose Canadian providers (e.g., Pingram Canada in Montreal, VoIP.ms) or ClickSend / Telnyx directly under your pharmacy account ('),
+    ...makeStrongLead('Local AI (optional, 100% offline): ', 'run Ollama or LM Studio on the pharmacy’s own computer or internal server — zero data leaves the local network and no external vendor DPA is required.'),
+  ], lang);
+  if (s2Lis[2]) setRichNodes(s2Lis[2], () => [
+    ...makeStrongLead('Optional SMS messaging (generic links with zero health info only): ', 'choose Canadian providers (e.g., Pingram Canada in Montreal, VoIP.ms) or ClickSend / Telnyx directly under your pharmacy account ('),
     makeLink('https://telnyx.com/legal/data-processing-addendum', 'Telnyx DPA'),
     document.createTextNode(' · '),
     makeLink('https://telnyx.com/data-privacy', 'Canada data locality'),

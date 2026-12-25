@@ -175,10 +175,12 @@ try {
   const decodedUrl1 = decodePngQr(await walkin.locator('#handoff-qr').screenshot());
   assert.ok(decodedUrl1 && decodedUrl1.startsWith(`${srv.origin}/remise#q=PSQ1:`));
 
-  // Verify /demandes -> /remise#local=<id> preserves receipt + NIP.
+  // Verify /demandes -> /remise#local=<id> preserves receipt + NIP without leaking clinical symptoms in localStorage (P1-7).
   await walkin.locator('#receipt-requests').click();
   await walkin.locator('.request-followup').waitFor({ state: 'visible' });
-  assert.match(await walkin.locator('#requests').innerText(), /Toux persistante/);
+  const requestsText = await walkin.locator('#requests').innerText();
+  assert.match(requestsText, new RegExp(pinDisplay1.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.doesNotMatch(requestsText, /Toux persistante/);
   await walkin.locator('.request-followup').click();
   await walkin.locator('#local-receipt').waitFor({ state: 'visible' });
   assert.equal((await walkin.locator('#local-pin-code').innerText()).replace(/[\s-]+/g, ''), pinCode1);
