@@ -19,6 +19,7 @@ export const SITE_PAGE_EN = Object.freeze({
     footerPrivacy: 'Privacy',
     footerTerms: 'Terms',
     footerGithub: 'GitHub',
+    footerFacebook: 'Facebook',
     footerDonate: 'Donate',
     footerFeedback: 'Feedback',
     footerRprpTitle: 'Privacy Officer (RPRP) — Pharmacist',
@@ -181,6 +182,7 @@ export const SITE_PAGE_EN = Object.freeze({
     comm3Title: 'Submit changes on GitHub',
     comm3Desc: 'Browse the public source code, open an issue, or submit a pull request directly.',
     commGithubLabel: 'View project on GitHub',
+    commFacebookLabel: 'Follow on Facebook',
     commIssuesBtn: 'Suggest an improvement →',
     commEmailPrefix: 'Prefer email? Reach us at',
     commEmailSuffix: '(no patient data).',
@@ -664,6 +666,7 @@ function applyProfessionnelPage(lang) {
   setText(document.getElementById('comm-3-h'), c.comm3Title, lang);
   setText(document.getElementById('comm-3-p'), c.comm3Desc, lang);
   setText(document.getElementById('communaute-github-label'), c.commGithubLabel, lang);
+  setText(document.getElementById('communaute-facebook-label'), c.commFacebookLabel, lang);
   setText(document.getElementById('communaute-issues-btn'), c.commIssuesBtn, lang);
   setText(document.getElementById('communaute-email-prefix'), c.commEmailPrefix, lang);
   setText(document.getElementById('communaute-email-suffix'), c.commEmailSuffix, lang);
