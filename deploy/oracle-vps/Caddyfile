@@ -2,6 +2,14 @@
 # Requires api.pharmasoins.ca DNS A record set to DNS-Only (Grey Cloud, NO Cloudflare proxy).
 # Privacy invariant: zero request/response body, header, IP, or query logging.
 
+{
+  # Silence all HTTP access logs globally (including port :80 scanner probes)
+  # while keeping Caddy system/TLS/ACME operational logs intact.
+  log default {
+    exclude http.log.access
+  }
+}
+
 api.pharmasoins.ca {
   tls {
     protocols tls1.3

@@ -19,7 +19,29 @@ const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const PHONE_RE = /\b(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]\d{4}\b/g;
 const POSTAL_RE = /\b[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ]\s?\d[ABCEGHJKLMNPRSTVWXYZ]\d\b/gi;
 const SAFE_HTTP_RE = /^https:\/\/[^\s"'<>]+$/iu;
+const SAFE_LOOPBACK_HTTP_RE = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d{1,5}(?:\/[^\s"'<>]*)?$/iu;
 const SAFE_PROTOCOL_ID_RE = /^[a-z0-9][a-z0-9._-]{0,120}$/iu;
+
+export function isAllowedMcpEndpoint(raw) {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed || /[\s\u0000-\u001f\u007f<>\\]/u.test(trimmed)) return false;
+  if (SAFE_HTTP_RE.test(trimmed)) return true;
+  if (!SAFE_LOOPBACK_HTTP_RE.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    const port = Number(parsed.port);
+    return parsed.protocol === 'http:'
+      && !parsed.username
+      && !parsed.password
+      && Number.isInteger(port)
+      && port >= 1
+      && port <= 65535
+      && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost' || parsed.hostname === '[::1]');
+  } catch {
+    return false;
+  }
+}
 const SAFE_GRAPH_ID_RE = /^(?:0x[a-fA-F0-9]{40}\/)?pharmasoins$/;
 const CURATION_DEFAULT_LABEL = 'automatically curated; not human verified';
 const DKG_CURATION_WARNING = 'Source-backed SWM protocols and catalog entries may be automatically curated; not human verified. Review statuses remain distinct and retrieval does not certify clinical correctness. A pharmacist must verify clinical applicability and official sources (OPQ, INESSS, RAMQ, Santé Canada) at use time.';
@@ -1890,7 +1912,7 @@ async function parseMcpToolResponse(res) {
 }
 
 async function queryViaMcpRpc(mcpUrl, readerToken, payload, fetchImpl, timeoutMs) {
-  if (!SAFE_HTTP_RE.test(mcpUrl)) return null;
+  if (!isAllowedMcpEndpoint(mcpUrl)) return null;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -1932,7 +1954,7 @@ async function queryViaMcpRpc(mcpUrl, readerToken, payload, fetchImpl, timeoutMs
 
 async function queryViaMcpApi(mcpOrigin, readerToken, payload, fetchImpl, timeoutMs) {
   const cleanOrigin = String(mcpOrigin || '').trim().replace(/\/+$/, '');
-  if (!SAFE_HTTP_RE.test(cleanOrigin)) return null;
+  if (!isAllowedMcpEndpoint(cleanOrigin)) return null;
   if (cleanOrigin.endsWith('/mcp')) {
     const rpcData = await queryViaMcpRpc(cleanOrigin, readerToken, payload, fetchImpl, timeoutMs);
     return rpcData ? { data: rpcData, transport: 'mcp-rpc' } : null;

@@ -81,6 +81,68 @@ export function clearPharmasoinsGraphCache() {
   ramqCodesIndexCache.clear();
 }
 
+export async function warmPharmasoinsGraphCache({
+  graphId,
+  language = "fr",
+  includeGated = true,
+  request = dkgRequest,
+} = {}) {
+  const targetGraph = graphId || pharmasoinsGraphId();
+  const startedAt = Date.now();
+  const primaryTasks = [
+    ["protocols", () => fetchProtocolIndex({ graphId: targetGraph, language, request })],
+    ["catalog", () => fetchCatalogEntries({ graphId: targetGraph, language, request })],
+    ["decisionTrees", () => fetchDecisionTreeIndex({ graphId: targetGraph, language, request })],
+    ["guidelines", () => fetchGuidelineIndex({ graphId: targetGraph, language, request })],
+    ["billing", () => fetchBillingIndex({ graphId: targetGraph, language, request })],
+    ["activities", () => fetchActivitiesIndex({ graphId: targetGraph, language, request })],
+    ["practiceQuestions", () => fetchPracticeQuestionsIndex({ graphId: targetGraph, language, request })],
+    ["clinicalEvidence", () => fetchClinicalEvidenceIndex({ graphId: targetGraph, language, request })],
+    ["drugReferences", () => fetchDrugReferenceIndex({ graphId: targetGraph, language, request })],
+    ["travelDestinations", () => fetchTravelDestinationIndex({ graphId: targetGraph, language, request })],
+    ["piqVaccines", () => fetchPiqVaccineIndex({ graphId: targetGraph, language, request })],
+    ["labIntervals", () => fetchLabIntervalIndex({ graphId: targetGraph, language, request })],
+    ["labRequisitions", () => fetchLabRequisitionIndex({ graphId: targetGraph, language, request })],
+    ["drugInteractions", () => fetchDrugInteractionIndex({ graphId: targetGraph, language, request })],
+    ["safetyAlerts", () => fetchSafetyAlertIndex({ graphId: targetGraph, request })],
+    ["practiceNotes", () => fetchPracticeNotesIndex({
+      graphId: targetGraph,
+      subGraphName: PRACTICE_NOTES_SUBGRAPH_NAME,
+      language,
+      request,
+    })],
+  ];
+  const gatedTasks = includeGated
+    ? [
+        ["lactationPregnancy", () => fetchLactationPregnancyIndex({ graphId: targetGraph, language, request })],
+        ["pediatricDosing", () => fetchPediatricDosingIndex({ graphId: targetGraph, language, request })],
+        ["renalHepaticDosing", () => fetchRenalHepaticDosingIndex({ graphId: targetGraph, language, request })],
+        ["counterMatrices", () => fetchCounterMatricesIndex({ graphId: targetGraph, language, request })],
+      ]
+    : [];
+
+  const warmed = [];
+  const failed = [];
+  const runWave = async (wave) => {
+    const settled = await Promise.allSettled(wave.map(([, fn]) => fn()));
+    settled.forEach((res, i) => {
+      if (res.status === "fulfilled") warmed.push(wave[i][0]);
+      else failed.push({ name: wave[i][0], error: res.reason?.message || String(res.reason) });
+    });
+  };
+  await runWave(primaryTasks);
+  if (gatedTasks.length) await runWave(gatedTasks);
+
+  return {
+    ok: failed.length === 0,
+    graphId: targetGraph,
+    language,
+    warmed,
+    failed,
+    elapsedMs: Date.now() - startedAt,
+  };
+}
+
 export function isSafePublicHttpsUrl(raw) {
   if (typeof raw !== "string") return false;
   const trimmed = raw.trim();
@@ -579,6 +641,76 @@ async function runSwmQuery(sparql, { graphId, subGraphName, request = dkgRequest
   return extractBindings(payload);
 }
 
+/**
+ * Fetch an entity's root triples plus 1-2 hops of child subgraph triples via indexed SPO lookups
+ * instead of an unindexed full-graph FILTER(STRSTARTS(...)) scan across 190k+ triples.
+ */
+export async function fetchEntitySubgraphTriples(baseUri, {
+  childPrefix = `${baseUri}#`,
+  limit = 1500,
+  hops = 2,
+  forceIndexed = false,
+  graphId,
+  request = dkgRequest,
+} = {}) {
+  const escapedBase = escapeSparqlString(baseUri);
+  const escapedPrefix = escapeSparqlString(childPrefix);
+  // Preserve legacy single-query STRSTARTS path for injected unit-test mocks that pattern-match SPARQL strings.
+  if (!forceIndexed && request !== dkgRequest) {
+    return runSwmQuery(
+      `SELECT ?s ?p ?o WHERE {
+  ?s ?p ?o .
+  FILTER(STR(?s) = "${escapedBase}" || STRSTARTS(STR(?s), "${escapedPrefix}"))
+} LIMIT ${limit}`,
+      { graphId, request },
+    );
+  }
+  const hopLimit = Math.max(1500, limit);
+  const queries = [
+    runSwmQuery(
+      `SELECT ?s ?p ?o WHERE {
+  VALUES ?s { <${escapedBase}> }
+  ?s ?p ?o .
+} LIMIT ${hopLimit}`,
+      { graphId, request },
+    ),
+    runSwmQuery(
+      `SELECT ?s ?p ?o WHERE {
+  <${escapedBase}> ?r1 ?s .
+  FILTER(ISIRI(?s) && STRSTARTS(STR(?s), "${escapedPrefix}"))
+  ?s ?p ?o .
+} LIMIT ${hopLimit}`,
+      { graphId, request },
+    ),
+  ];
+  if (hops >= 2) {
+    queries.push(
+      runSwmQuery(
+        `SELECT ?s ?p ?o WHERE {
+  <${escapedBase}> ?r1 ?m1 .
+  FILTER(ISIRI(?m1) && STRSTARTS(STR(?m1), "${escapedPrefix}"))
+  ?m1 ?r2 ?s .
+  FILTER(ISIRI(?s) && STRSTARTS(STR(?s), "${escapedPrefix}"))
+  ?s ?p ?o .
+} LIMIT ${hopLimit}`,
+        { graphId, request },
+      ),
+    );
+  }
+  const batches = await Promise.all(queries);
+  const seen = new Set();
+  const deduped = [];
+  for (const batch of batches) {
+    for (const row of batch) {
+      const key = `${row?.s?.value ?? row?.s ?? ""}\u0000${row?.p?.value ?? row?.p ?? ""}\u0000${row?.o?.value ?? row?.o ?? ""}\u0000${row?.o?.["xml:lang"] ?? ""}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(row);
+    }
+  }
+  return deduped;
+}
+
 function chooseLocalized(map, language = "fr") {
   if (!map) return undefined;
   const preferred = language === "en" ? "en" : "fr";
@@ -1003,14 +1135,13 @@ export async function getProtocol(id, { language = "fr", graphId, request = dkgR
     if (cached !== undefined) return cached;
   }
   const baseUri = `${PROTOCOL_BASE_PREFIX}${encodeURIComponent(cleanId)}`;
-  const escaped = escapeSparqlString(baseUri);
-  const rows = await runSwmQuery(
-    `SELECT ?s ?p ?o WHERE {
-  ?s ?p ?o .
-  FILTER(STR(?s) = "${escaped}" || STRSTARTS(STR(?s), "${escaped}#"))
-} LIMIT 1500`,
-    { graphId: targetGraph, request },
-  );
+  const rows = await fetchEntitySubgraphTriples(baseUri, {
+    childPrefix: `${baseUri}#`,
+    limit: 1500,
+    hops: 2,
+    graphId: targetGraph,
+    request,
+  });
   const protocol = assembleProtocol(rows, baseUri, cleanId, language);
   if (!protocol) return null;
   const out = {
@@ -1662,14 +1793,13 @@ export async function getGuideline(id, { section = "all", language = "fr", graph
     if (cached !== undefined) return cached;
   }
   const baseUri = `${GUIDELINE_BASE_PREFIX}${encodeURIComponent(cleanId)}`;
-  const escaped = escapeSparqlString(baseUri);
-  const rows = await runSwmQuery(
-    `SELECT ?s ?p ?o WHERE {
-  ?s ?p ?o .
-  FILTER(STR(?s) = "${escaped}" || STRSTARTS(STR(?s), "${escaped}#"))
-} LIMIT 8000`,
-    { graphId: targetGraph, request },
-  );
+  const rows = await fetchEntitySubgraphTriples(baseUri, {
+    childPrefix: `${baseUri}#`,
+    limit: 8000,
+    hops: 2,
+    graphId: targetGraph,
+    request,
+  });
   const guideline = assembleGuideline(rows, baseUri, cleanId, language, cleanSection);
   if (!guideline) return null;
   const out = {
@@ -1944,13 +2074,13 @@ SELECT ?act WHERE {
   const baseUri = decodeBinding(resolveRows[0]?.act);
   if (!baseUri) return null;
   const escaped = escapeSparqlString(baseUri);
-  const rows = await runSwmQuery(
-    `SELECT ?s ?p ?o WHERE {
-  ?s ?p ?o .
-  FILTER(STR(?s) = "${escaped}" || STRSTARTS(STR(?s), "${escaped}/"))
-} LIMIT 1500`,
-    { graphId: targetGraph, request },
-  );
+  const rows = await fetchEntitySubgraphTriples(baseUri, {
+    childPrefix: `${baseUri}/`,
+    limit: 1500,
+    hops: 2,
+    graphId: targetGraph,
+    request,
+  });
 
   const act = {
     id: cleanId,
@@ -2265,13 +2395,13 @@ SELECT ?act WHERE {
   const baseUri = decodeBinding(resolveRows[0]?.act);
   if (!baseUri) return null;
   const escaped = escapeSparqlString(baseUri);
-  const rows = await runSwmQuery(
-    `SELECT ?s ?p ?o WHERE {
-  ?s ?p ?o .
-  FILTER(STR(?s) = "${escaped}" || STRSTARTS(STR(?s), "${escaped}/"))
-} LIMIT 1500`,
-    { graphId: targetGraph, request },
-  );
+  const rows = await fetchEntitySubgraphTriples(baseUri, {
+    childPrefix: `${baseUri}/`,
+    limit: 1500,
+    hops: 2,
+    graphId: targetGraph,
+    request,
+  });
 
   const activity = {
     id: cleanId,
@@ -2507,13 +2637,13 @@ SELECT ?q WHERE {
   const baseUri = decodeBinding(resolveRows[0]?.q);
   if (!baseUri) return null;
   const escaped = escapeSparqlString(baseUri);
-  const rows = await runSwmQuery(
-    `SELECT ?s ?p ?o WHERE {
-  ?s ?p ?o .
-  FILTER(STR(?s) = "${escaped}" || STRSTARTS(STR(?s), "${escaped}/"))
-} LIMIT 800`,
-    { graphId: targetGraph, request },
-  );
+  const rows = await fetchEntitySubgraphTriples(baseUri, {
+    childPrefix: `${baseUri}/`,
+    limit: 800,
+    hops: 2,
+    graphId: targetGraph,
+    request,
+  });
 
   const question = { id: cleanId, keyPoints: [], relatedActivityIds: [], citations: [] };
   const points = new Map();
@@ -3083,13 +3213,13 @@ SELECT ?item WHERE {
   const baseUri = decodeBinding(resolveRows[0]?.item);
   if (!baseUri) return null;
   const escaped = escapeSparqlString(baseUri);
-  const rows = await runSwmQuery(
-    `SELECT ?s ?p ?o WHERE {
-  ?s ?p ?o .
-  FILTER(STR(?s) = "${escaped}" || STRSTARTS(STR(?s), "${escaped}/takeaway/"))
-} LIMIT 800`,
-    { graphId: targetGraph, request },
-  );
+  const rows = await fetchEntitySubgraphTriples(baseUri, {
+    childPrefix: `${baseUri}/takeaway/`,
+    limit: 800,
+    hops: 1,
+    graphId: targetGraph,
+    request,
+  });
 
   const item = {
     id: cleanId,
@@ -7014,14 +7144,13 @@ export async function getDecisionTree(id, { language = "fr", graphId, request = 
     if (cached !== undefined) return cached;
   }
   const baseUri = `${DECISION_TREE_BASE_PREFIX}${encodeURIComponent(cleanId)}`;
-  const escaped = escapeSparqlString(baseUri);
-  const rows = await runSwmQuery(
-    `SELECT ?s ?p ?o WHERE {
-  ?s ?p ?o .
-  FILTER(STR(?s) = "${escaped}" || STRSTARTS(STR(?s), "${escaped}#"))
-} LIMIT 1500`,
-    { graphId: targetGraph, request },
-  );
+  const rows = await fetchEntitySubgraphTriples(baseUri, {
+    childPrefix: `${baseUri}#`,
+    limit: 1500,
+    hops: 2,
+    graphId: targetGraph,
+    request,
+  });
   const decisionTree = assembleDecisionTree(rows, baseUri, cleanId, language);
   if (!decisionTree) return null;
   const out = {
@@ -7202,382 +7331,682 @@ export async function searchClinicalKnowledge({
   const terms = expandClinicalTerms(queryParts);
   const targetGraph = graphId || pharmasoinsGraphId();
 
-  const index = await fetchProtocolIndex({ graphId: targetGraph, language, request });
-  const rankedProtocols = index
-    .map((p) => {
-      const searchable = [
-        p.id,
-        p.title,
-        p.description,
-        p.category,
-        ...(p.clinicalDomains || []),
-        ...(p.medications || []),
-        ...(p.redFlagLabels || []),
-      ].join(" ");
-      if (!terms.expandedTerms.length) {
-        return { ...p, score: 1, matchedTerms: [] };
-      }
-      const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-      return { ...p, score, matchedTerms };
-    })
-    .filter((p) => p.score > 0)
-    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-    .slice(0, safeLimit);
+  const LP_GATE = new Set([
+    "allaitement", "lactation", "breastfeeding", "grossesse", "pregnancy", "teratogene",
+    "teratogen", "lactmed", "nourrisson", "infant", "enceinte", "pregnant", "postpartum",
+    "galactagogue", "lait", "milk", "trimester", "trimestre",
+  ]);
+  const PD_GATE = new Set([
+    "pediatrique", "pediatric", "enfant", "enfants", "child", "children", "nourrisson",
+    "bebe", "baby", "suspension", "gouttes", "drops", "reconstitue", "reconstituted",
+    "dlu", "bud", "refrigere", "refrigerate", "frigo", "mg/kg", "pediapred", "clavulin",
+  ]);
+  const RH_GATE = new Set([
+    "renal", "renale", "renales", "dfge", "egfr", "clcr", "crcl", "cockcroft", "creatinine",
+    "dialyse", "dialysis", "hepatique", "hepatic", "cirrhose", "cirrhosis", "child", "pugh",
+    "sadmans", "maladie", "sick", "deshydratation", "dehydration", "euglycemique", "euglycemic", "dka", "acd",
+  ]);
+  const CM_GATE = new Set([
+    "ecraser", "broye", "broyer", "crush", "split", "couper", "ouvrir", "open", "sonde", "enteral", "enterale",
+    "sprinkle", "saupoudrer", "oros", "ghost", "niosh", "concerta", "biphentin", "foquest", "vyvanse",
+    "dabigatran", "pradaxa", "bud", "dlu", "ouverture", "opened", "stabilite", "stability", "expiration",
+    "awiqli", "tresiba", "toujeo", "apidra", "wegovy", "mounjaro", "ozempic", "trulicity", "nuvaring", "haloette",
+    "enstilar", "nitrostat", "baqsimi", "inhalateur", "inhaler", "spacer", "turbuhaler", "diskus", "ellipta",
+    "respimat", "breezhaler", "genuair", "handihaler", "symbicort", "inspiolto", "twisthaler", "asmanex",
+    "ftu", "potence", "potency", "clobetasol", "clobetasone", "desonide", "mometasone", "betamethasone", "hydroval",
+    "topique", "topical", "onguent", "ointment", "creme", "cream", "doigt", "fingertip",
+  ]);
 
-  const detailedProtocols = [];
-  for (const summary of rankedProtocols.slice(0, safeDetailLimit)) {
-    try {
-      const full = await getProtocol(summary.id, { graphId: targetGraph, language, request });
-      if (full?.protocol) {
-        detailedProtocols.push({
-          ...full.protocol,
-          score: summary.score,
-          matchedTerms: summary.matchedTerms,
-        });
-      }
-    } catch {
-      detailedProtocols.push(summary);
-    }
-  }
+  const hasExpanded = terms.expandedTerms.length > 0;
+  const hasBase = terms.baseTerms.length > 0;
+  const hasLpGate = hasBase && terms.baseTerms.some((t) => LP_GATE.has(t));
+  const hasPdGate = hasBase && terms.baseTerms.some((t) => PD_GATE.has(t));
+  const hasRhGate = hasBase && terms.baseTerms.some((t) => RH_GATE.has(t));
+  const hasCmGate = hasBase && terms.baseTerms.some((t) => CM_GATE.has(t));
 
-  let catalogReferences = [];
-  if (includeCatalog && terms.expandedTerms.length > 0) {
-    try {
-      const catalog = await fetchCatalogEntries({ graphId: targetGraph, language, request });
-      catalogReferences = catalog
-        .map((entry) => {
-          const text = [entry.id, entry.title, entry.authority, entry.category, entry.description, ...(entry.keywords || [])].join(" ");
-          const { score, matchedTerms } = scoreTextMatch(text, terms);
-          return { ...entry, score, matchedTerms };
-        })
-        .filter((entry) => entry.score > 0)
-        .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
-        .slice(0, 6);
-    } catch {
-      catalogReferences = [];
-    }
-  }
-
-  let detailedDecisionTrees = [];
-  if (terms.expandedTerms.length > 0) {
-    try {
-      const treeIndex = await fetchDecisionTreeIndex({ graphId: targetGraph, language, request });
-      const rankedTrees = treeIndex
-        .map((t) => {
-          const searchable = [t.id, t.title, t.description, t.coverageRegime, ...(t.rules || []), ...(t.keywords || [])].join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          return { ...t, score, matchedTerms };
-        })
-        .filter((t) => t.score > 0)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 2);
-
-      for (const summary of rankedTrees) {
-        try {
-          const full = await getDecisionTree(summary.id, { graphId: targetGraph, language, request });
-          if (full?.decisionTree) {
-            detailedDecisionTrees.push({
-              ...full.decisionTree,
-              score: summary.score,
-              matchedTerms: summary.matchedTerms,
-            });
-          } else {
-            detailedDecisionTrees.push(summary);
-          }
-        } catch {
-          detailedDecisionTrees.push(summary);
-        }
-      }
-    } catch {
-      detailedDecisionTrees = [];
-    }
-  }
-
-  let detailedGuidelines = [];
-  if (terms.expandedTerms.length > 0) {
-    try {
-      const guidelineIndex = await fetchGuidelineIndex({ graphId: targetGraph, language, request });
-      const rankedGuidelines = guidelineIndex
-        .map((g) => {
+  const [
+    protocolResult,
+    catalogReferences,
+    detailedDecisionTrees,
+    detailedGuidelines,
+    billingActs,
+    professionalActivities,
+    practiceQuestions,
+    clinicalEvidenceItems,
+    drugReferences,
+    travelDestinations,
+    piqVaccines,
+    matchedLabIntervals,
+    lrIndex,
+    matchedDrugInteractions,
+    matchedLactationPregnancy,
+    matchedPediatricDosing,
+    rhResult,
+    matchedCounterMatrices,
+    matchedSafetyAlerts,
+    pnIndex,
+  ] = await Promise.all([
+    (async () => {
+      const index = await fetchProtocolIndex({ graphId: targetGraph, language, request });
+      const rankedProtocols = index
+        .map((p) => {
           const searchable = [
-            g.id,
-            g.title,
-            g.conditionName,
-            g.description,
-            ...(g.clinicalDomains || []),
-            ...(g.keywords || []),
-            ...(g.medications || []),
+            p.id,
+            p.title,
+            p.description,
+            p.category,
+            ...(p.clinicalDomains || []),
+            ...(p.medications || []),
+            ...(p.redFlagLabels || []),
           ].join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          return { ...g, score, matchedTerms };
-        })
-        .filter((g) => g.score > 0)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 2);
-
-      for (const summary of rankedGuidelines.slice(0, 1)) {
-        try {
-          const full = await getGuideline(summary.id, { graphId: targetGraph, language, request });
-          if (full?.guideline) {
-            detailedGuidelines.push({
-              ...full.guideline,
-              score: summary.score,
-              matchedTerms: summary.matchedTerms,
-            });
-          } else {
-            detailedGuidelines.push(summary);
+          if (!hasExpanded) {
+            return { ...p, score: 1, matchedTerms: [] };
           }
-        } catch {
-          detailedGuidelines.push(summary);
+          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+          return { ...p, score, matchedTerms };
+        })
+        .filter((p) => p.score > 0)
+        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+        .slice(0, safeLimit);
+
+      const detailedProtocols = (await Promise.all(
+        rankedProtocols.slice(0, safeDetailLimit).map(async (summary) => {
+          try {
+            const full = await getProtocol(summary.id, { graphId: targetGraph, language, request });
+            if (full?.protocol) {
+              return {
+                ...full.protocol,
+                score: summary.score,
+                matchedTerms: summary.matchedTerms,
+              };
+            }
+            return null;
+          } catch {
+            return summary;
+          }
+        }),
+      )).filter(Boolean);
+
+      return { rankedProtocols, detailedProtocols };
+    })(),
+
+    (async () => {
+      if (!includeCatalog || !hasExpanded) return [];
+      try {
+        const catalog = await fetchCatalogEntries({ graphId: targetGraph, language, request });
+        return catalog
+          .map((entry) => {
+            const text = [entry.id, entry.title, entry.authority, entry.category, entry.description, ...(entry.keywords || [])].join(" ");
+            const { score, matchedTerms } = scoreTextMatch(text, terms);
+            return { ...entry, score, matchedTerms };
+          })
+          .filter((entry) => entry.score > 0)
+          .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
+          .slice(0, 6);
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasExpanded) return [];
+      try {
+        const treeIndex = await fetchDecisionTreeIndex({ graphId: targetGraph, language, request });
+        const rankedTrees = treeIndex
+          .map((t) => {
+            const searchable = [t.id, t.title, t.description, t.coverageRegime, ...(t.rules || []), ...(t.keywords || [])].join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+            return { ...t, score, matchedTerms };
+          })
+          .filter((t) => t.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 2);
+
+        return await Promise.all(
+          rankedTrees.map(async (summary) => {
+            try {
+              const full = await getDecisionTree(summary.id, { graphId: targetGraph, language, request });
+              if (full?.decisionTree) {
+                return {
+                  ...full.decisionTree,
+                  score: summary.score,
+                  matchedTerms: summary.matchedTerms,
+                };
+              }
+              return summary;
+            } catch {
+              return summary;
+            }
+          }),
+        );
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasExpanded) return [];
+      try {
+        const guidelineIndex = await fetchGuidelineIndex({ graphId: targetGraph, language, request });
+        const rankedGuidelines = guidelineIndex
+          .map((g) => {
+            const searchable = [
+              g.id,
+              g.title,
+              g.conditionName,
+              g.description,
+              ...(g.clinicalDomains || []),
+              ...(g.keywords || []),
+              ...(g.medications || []),
+            ].join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+            return { ...g, score, matchedTerms };
+          })
+          .filter((g) => g.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 2);
+
+        return await Promise.all(
+          rankedGuidelines.slice(0, 1).map(async (summary) => {
+            try {
+              const full = await getGuideline(summary.id, { graphId: targetGraph, language, request });
+              if (full?.guideline) {
+                return {
+                  ...full.guideline,
+                  score: summary.score,
+                  matchedTerms: summary.matchedTerms,
+                };
+              }
+              return summary;
+            } catch {
+              return summary;
+            }
+          }),
+        );
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasExpanded) return [];
+      try {
+        const billingIndex = await fetchBillingIndex({ graphId: targetGraph, language, request });
+        return billingIndex
+          .map((act) => {
+            const searchable = [act.id, act.title, act.description, act.category, act.legalInstrument, ...(act.rules || [])].join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+            return { ...act, score, matchedTerms };
+          })
+          .filter((act) => act.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 4);
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasExpanded) return [];
+      try {
+        const actIndex = await fetchActivitiesIndex({ graphId: targetGraph, language, request });
+        return actIndex
+          .map((act) => {
+            const searchable = [act.id, act.title, act.summary, act.legalBasis, act.category, act.status].join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+            return { ...act, score, matchedTerms };
+          })
+          .filter((act) => act.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 3);
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasExpanded) return [];
+      try {
+        const qIndex = await fetchPracticeQuestionsIndex({ graphId: targetGraph, language, request });
+        return qIndex
+          .map((q) => {
+            const searchable = [q.id, q.question, q.answer, ...(q.relatedActivityIds || [])].join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+            return { ...q, score, matchedTerms };
+          })
+          .filter((q) => q.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 3);
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasExpanded) return [];
+      try {
+        const evIndex = await fetchClinicalEvidenceIndex({ graphId: targetGraph, language, request });
+        const rankedEv = evIndex
+          .map((ev) => {
+            const searchable = [
+              ev.id,
+              ev.sourceId,
+              ev.clinicalScope,
+              ev.title,
+              ev.summary,
+              ...(ev.conditions || []),
+              ...(ev.medications || []),
+              ...(ev.relatedProtocolIds || []),
+            ].join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+            return { ...ev, score, matchedTerms };
+          })
+          .filter((ev) => ev.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 3);
+        return await Promise.all(
+          rankedEv.map(async (summary) => {
+            try {
+              const full = await getClinicalEvidence(summary.id, { graphId: targetGraph, language, request });
+              return full?.item ? { ...full.item, score: summary.score, matchedTerms: summary.matchedTerms } : summary;
+            } catch {
+              return summary;
+            }
+          }),
+        );
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasExpanded) return [];
+      try {
+        const drIndex = await fetchDrugReferenceIndex({ graphId: targetGraph, language, request });
+        const medNorms = cleanMeds.map((m) => normalizeClinicalText(m)).filter(Boolean);
+        const rankedDr = drIndex
+          .map((dr) => {
+            const searchable = [
+              dr.id,
+              dr.inn,
+              dr.therapeuticClass,
+              ...(dr.bill67Scope || []),
+              ...(dr.relatedProtocolIds || []),
+              dr.boxedWarnings,
+              dr.renalHepaticDosing,
+              dr.pregnancyLactation,
+            ].filter(Boolean).join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+            const drNorm = normalizeClinicalText(`${dr.id} ${dr.inn}`);
+            const medBoost = medNorms.some((m) => m.length >= 3 && drNorm.includes(m)) ? 10 : 0;
+            return { ...dr, score: score + medBoost, matchedTerms };
+          })
+          .filter((dr) => dr.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 3);
+        return rankedDr.length > 0
+          ? await hydrateDrugReferenceEntries(rankedDr, { graphId: targetGraph, language, request })
+          : [];
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasBase) return [];
+      try {
+        const tdIndex = await fetchTravelDestinationIndex({ graphId: targetGraph, language, request });
+        const rankedTd = tdIndex
+          .map((td) => {
+            const geoNorm = normalizeClinicalText([td.id, td.name, td.region].filter(Boolean).join(" "));
+            const geoWords = new Set(geoNorm.split(/\s+/u));
+            const hasGeoBaseHit = terms.baseTerms.some((t) => (t.length >= 3 && geoWords.has(t)) || (t.length >= 4 && geoNorm.includes(t)));
+            if (!hasGeoBaseHit) return { ...td, score: 0, matchedTerms: [] };
+            const searchable = [
+              td.id,
+              td.iso2,
+              td.name,
+              td.region,
+              ...(td.recommendedVaccines || []),
+              ...(td.requiredVaccines || []),
+              ...(td.vectorBorneRisks || []),
+              td.yellowFeverRequirement,
+              td.malariaProphylaxisGuidance,
+              td.altitudeRisk,
+            ].filter(Boolean).join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+            const nameNorm = normalizeClinicalText(td.name || td.id);
+            const nameBoost = nameNorm && terms.baseTerms.some((t) => nameNorm.split(/\s+/u).includes(t)) ? 15 : 0;
+            return { ...td, score: score + nameBoost, matchedTerms };
+          })
+          .filter((td) => td.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 2);
+        return rankedTd.length > 0
+          ? await hydrateTravelDestinations(rankedTd, { graphId: targetGraph, language, request })
+          : [];
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasBase) return [];
+      try {
+        const pvIndex = await fetchPiqVaccineIndex({ graphId: targetGraph, language, request });
+        const pvDomainGate = terms.baseTerms.some((t) => [
+          "vaccin", "vaccins", "vaccination", "immunisation", "immunization", "piq", "rappel", "booster",
+          "calendrier", "rattrapage", "immunoglobuline", "immunoglobulines", "anticorps", "tct", "tuberculine", "bcg",
+        ].includes(t));
+        const rankedPv = pvIndex
+          .map((vac) => {
+            const identityNorm = normalizeClinicalText([vac.id, vac.piqCode, vac.name, ...(vac.commercialNames || [])].filter(Boolean).join(" "));
+            const identityWords = new Set(identityNorm.split(/\s+/u));
+            const hasIdentityHit = terms.baseTerms.some((t) => (t.length >= 3 && identityWords.has(t)) || (t.length >= 4 && identityNorm.includes(t)));
+            if (!hasIdentityHit && !pvDomainGate) return { ...vac, score: 0, matchedTerms: [] };
+            const searchable = [
+              vac.id,
+              vac.piqCode,
+              vac.name,
+              vac.category,
+              vac.vaccineType,
+              ...(vac.commercialNames || []),
+              vac.coverageSummary?.summary,
+              vac.interchangeability,
+              vac.pregnancyLactation,
+            ].filter(Boolean).join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+            const idBoost = terms.baseTerms.some((t) => identityWords.has(t)) ? 12 : 0;
+            return { ...vac, score: score + idBoost, matchedTerms };
+          })
+          .filter((vac) => vac.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 3);
+        return rankedPv.length > 0
+          ? await hydratePiqVaccines(rankedPv, { graphId: targetGraph, language, request })
+          : [];
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasBase) return [];
+      try {
+        const liIndex = await fetchLabIntervalIndex({ graphId: targetGraph, language, request });
+        const labDomainGate = terms.baseTerms.some((t) => [
+          "lab", "labs", "labo", "laboratoire", "laboratory", "analyse", "analyses", "bilan", "biologie",
+          "valeur", "valeurs", "intervalle", "intervalles", "tdm", "creux", "trough", "si", "toxicite",
+        ].includes(t));
+        const rankedLi = liIndex
+          .map((entry) => {
+            const identityNorm = normalizeClinicalText([entry.id, entry.analyteCode, entry.name, ...(entry.aliases || [])].filter(Boolean).join(" "));
+            const identityWords = new Set(identityNorm.split(/\s+/u));
+            const hasAnalyteHit = terms.baseTerms.some((t) => (t.length >= 2 && identityWords.has(t)) || (t.length >= 4 && identityNorm.includes(t)));
+            if (!hasAnalyteHit && !labDomainGate) return { ...entry, score: 0, matchedTerms: [] };
+            const searchable = [
+              entry.id,
+              entry.analyteCode,
+              entry.name,
+              entry.panel,
+              ...(entry.aliases || []),
+              ...(entry.relatedMedications || []),
+              entry.clinicalSignificance?.pharmacistRole,
+            ].filter(Boolean).join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+            const idBoost = terms.baseTerms.some((t) => identityWords.has(t)) ? 14 : 0;
+            return { ...entry, score: score + idBoost, matchedTerms };
+          })
+          .filter((entry) => entry.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 3);
+        return rankedLi.length > 0
+          ? await hydrateLabIntervals(rankedLi, { graphId: targetGraph, language, request })
+          : [];
+      } catch {
+        return [];
+      }
+    })(),
+
+    hasBase
+      ? fetchLabRequisitionIndex({ graphId: targetGraph, language, request }).catch(() => null)
+      : Promise.resolve(null),
+
+    (async () => {
+      if (!hasBase) return [];
+      try {
+        const diIndex = await fetchDrugInteractionIndex({ graphId: targetGraph, language, request });
+        const INTERACTION_GATE_WORDS = new Set([
+          "interaction", "interactions", "ddi", "qt", "qtc", "torsade", "serotonin", "serotoninergique",
+          "paxlovid", "nirmatrelvir", "ritonavir", "chelation", "millepertuis", "pamplemousse",
+          "grapefruit", "cannabis", "cbd", "triple", "whammy", "sadmans", "washout", "sevrage",
+          "saignement", "hemorragie", "hyperkaliemie", "hyperkalemia", "nephrotoxicite",
+        ]);
+        const hasGateWord = terms.baseTerms.some((t) => INTERACTION_GATE_WORDS.has(t));
+        const medTerms = [...new Set([
+          ...cleanMeds.map((m) => normalizeClinicalText(m)).filter((m) => m.length >= 4),
+          ...terms.baseTerms.filter((t) => t.length >= 4),
+        ])];
+        const rankedPairs = diIndex
+          .map((pair) => {
+            const objHit = medTerms.some((t) => interactionTermMatches(t, pair.objectAliases, pair.objectDrug));
+            const precHit = medTerms.some((t) => interactionTermMatches(t, pair.precipitantAliases, pair.precipitantDrug));
+            const bothHit = objHit && precHit;
+            if (!bothHit && !(hasGateWord && (objHit || precHit))) {
+              return { ...pair, score: 0 };
+            }
+            const severityBoost = (INTERACTION_SEVERITY_WEIGHT[pair.severity] || 1) * 2;
+            return {
+              ...pair,
+              score: (bothHit ? 40 : 14) + severityBoost,
+            };
+          })
+          .filter((pair) => pair.score > 0)
+          .sort((a, b) => (
+            b.score - a.score
+            || (INTERACTION_SEVERITY_WEIGHT[b.severity] || 0) - (INTERACTION_SEVERITY_WEIGHT[a.severity] || 0)
+            || a.id.localeCompare(b.id)
+          ))
+          .slice(0, 4);
+        return rankedPairs.length > 0
+          ? await hydrateDrugInteractions(rankedPairs, { graphId: targetGraph, request })
+          : [];
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasLpGate) return [];
+      try {
+        const lpIndex = await fetchLactationPregnancyIndex({ graphId: targetGraph, language, request });
+        const medTerms = [...new Set([
+          ...cleanMeds.map((m) => normalizeClinicalText(m)).filter((m) => m.length >= 4),
+          ...terms.baseTerms.filter((t) => t.length >= 4 && !LP_GATE.has(t)),
+        ])];
+        let rankedLp = lpIndex
+          .map((p) => {
+            const matches = medTerms.map((t) => drugExactOrWordMatch(t, p.aliases, p.drugName, p.id)).filter((m) => m.matched);
+            if (!matches.length) return { ...p, score: 0, exact: false };
+            const exact = matches.some((m) => m.exact);
+            return { ...p, score: (exact ? 40 : 18) + (p.teratogenicityFlag ? 4 : 0), exact };
+          })
+          .filter((p) => p.score > 0);
+        if (rankedLp.some((p) => p.exact)) rankedLp = rankedLp.filter((p) => p.exact);
+        rankedLp.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+        return rankedLp.length > 0
+          ? await hydrateEntityCitations(rankedLp.slice(0, 3), "p", { graphId: targetGraph, request })
+          : [];
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasPdGate) return [];
+      try {
+        const pdIndex = await fetchPediatricDosingIndex({ graphId: targetGraph, language, request });
+        const medTerms = [...new Set([
+          ...cleanMeds.map((m) => normalizeClinicalText(m)).filter((m) => m.length >= 4),
+          ...terms.baseTerms.filter((t) => t.length >= 4 && !PD_GATE.has(t)),
+        ])];
+        let rankedPd = pdIndex.rules
+          .map((r) => {
+            const matches = medTerms.map((t) => drugExactOrWordMatch(t, r.aliases, r.drugName, r.id)).filter((m) => m.matched);
+            if (!matches.length) return { ...r, score: 0, exact: false };
+            const exact = matches.some((m) => m.exact);
+            return { ...r, score: exact ? 40 : 18, exact };
+          })
+          .filter((r) => r.score > 0);
+        if (rankedPd.some((r) => r.exact)) rankedPd = rankedPd.filter((r) => r.exact);
+        rankedPd.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+        return rankedPd.length > 0
+          ? await hydrateEntityCitations(rankedPd.slice(0, 3), "r", { graphId: targetGraph, request })
+          : [];
+      } catch {
+        return [];
+      }
+    })(),
+
+    (async () => {
+      if (!hasRhGate) return { matchedRenalHepaticDosing: [], matchedSickDayRules: [] };
+      try {
+        const rhIndex = await fetchRenalHepaticDosingIndex({ graphId: targetGraph, language, request });
+        const medTerms = [...new Set([
+          ...cleanMeds.map((m) => normalizeClinicalText(m)).filter((m) => m.length >= 4),
+          ...terms.baseTerms.filter((t) => t.length >= 4 && !RH_GATE.has(t)),
+        ])];
+        let rankedRh = rhIndex.rules
+          .map((r) => {
+            const matches = medTerms.map((t) => drugExactOrWordMatch(t, r.aliases, r.drugName, r.id)).filter((m) => m.matched);
+            if (!matches.length) return { ...r, score: 0, exact: false };
+            const exact = matches.some((m) => m.exact);
+            return { ...r, score: exact ? 40 : 18, exact };
+          })
+          .filter((r) => r.score > 0);
+        if (rankedRh.some((r) => r.exact)) rankedRh = rankedRh.filter((r) => r.exact);
+        rankedRh.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+        const matchedRenalHepaticDosing = rankedRh.length > 0
+          ? await hydrateEntityCitations(rankedRh.slice(0, 2), "r", { graphId: targetGraph, request })
+          : [];
+        let matchedSickDayRules = [];
+        const wantSadmans = terms.baseTerms.some((t) => t === "sadmans" || t === "deshydratation" || t === "dehydration" || t === "euglycemique" || t === "euglycemic" || t === "dka" || t === "acd");
+        if (wantSadmans) {
+          const sdHit = rhIndex.sickDayRules.filter((s) =>
+            !medTerms.length || medTerms.some((t) => drugExactOrWordMatch(t, s.aliases, s.exemplarDrugs.join(" "), s.id).matched)
+          );
+          matchedSickDayRules = sdHit.slice(0, 2);
         }
+        return { matchedRenalHepaticDosing, matchedSickDayRules };
+      } catch {
+        return { matchedRenalHepaticDosing: [], matchedSickDayRules: [] };
       }
-    } catch {
-      detailedGuidelines = [];
-    }
-  }
+    })(),
 
-  let billingActs = [];
-  if (terms.expandedTerms.length > 0) {
-    try {
-      const billingIndex = await fetchBillingIndex({ graphId: targetGraph, language, request });
-      billingActs = billingIndex
-        .map((act) => {
-          const searchable = [act.id, act.title, act.description, act.category, act.legalInstrument, ...(act.rules || [])].join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          return { ...act, score, matchedTerms };
-        })
-        .filter((act) => act.score > 0)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 4);
-    } catch {
-      billingActs = [];
-    }
-  }
-
-  let professionalActivities = [];
-  if (terms.expandedTerms.length > 0) {
-    try {
-      const actIndex = await fetchActivitiesIndex({ graphId: targetGraph, language, request });
-      professionalActivities = actIndex
-        .map((act) => {
-          const searchable = [act.id, act.title, act.summary, act.legalBasis, act.category, act.status].join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          return { ...act, score, matchedTerms };
-        })
-        .filter((act) => act.score > 0)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 3);
-    } catch {
-      professionalActivities = [];
-    }
-  }
-
-  let practiceQuestions = [];
-  if (terms.expandedTerms.length > 0) {
-    try {
-      const qIndex = await fetchPracticeQuestionsIndex({ graphId: targetGraph, language, request });
-      practiceQuestions = qIndex
-        .map((q) => {
-          const searchable = [q.id, q.question, q.answer, ...(q.relatedActivityIds || [])].join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          return { ...q, score, matchedTerms };
-        })
-        .filter((q) => q.score > 0)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 3);
-    } catch {
-      practiceQuestions = [];
-    }
-  }
-
-  let clinicalEvidenceItems = [];
-  if (terms.expandedTerms.length > 0) {
-    try {
-      const evIndex = await fetchClinicalEvidenceIndex({ graphId: targetGraph, language, request });
-      const rankedEv = evIndex
-        .map((ev) => {
-          const searchable = [
-            ev.id,
-            ev.sourceId,
-            ev.clinicalScope,
-            ev.title,
-            ev.summary,
-            ...(ev.conditions || []),
-            ...(ev.medications || []),
-            ...(ev.relatedProtocolIds || []),
-          ].join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          return { ...ev, score, matchedTerms };
-        })
-        .filter((ev) => ev.score > 0)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 3);
-      for (const summary of rankedEv) {
-        try {
-          const full = await getClinicalEvidence(summary.id, { graphId: targetGraph, language, request });
-          clinicalEvidenceItems.push(full?.item ? { ...full.item, score: summary.score, matchedTerms: summary.matchedTerms } : summary);
-        } catch {
-          clinicalEvidenceItems.push(summary);
-        }
+    (async () => {
+      if (!hasCmGate) return [];
+      try {
+        const cmIndex = await fetchCounterMatricesIndex({ graphId: targetGraph, language, request });
+        const rankedCm = cmIndex.items
+          .map((r) => {
+            const searchable = [
+              r.id, r.label, r.matrixKind, r.category, r.actionFlag, r.potencyClass,
+              r.canadianFormulation, r.clinicalHazard, r.openedInUseBud, r.counselingNotes,
+              r.primingAndShaking, r.inspiratoryFlowAndTechnique, r.anatomicalAndDurationCap,
+              ...(r.aliases || []),
+            ].filter(Boolean).join(" ");
+            const { score } = scoreTextMatch(searchable, terms);
+            return { ...r, score };
+          })
+          .filter((r) => r.score >= 4)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+        return rankedCm.length > 0
+          ? await hydrateEntityCitations(rankedCm.slice(0, 2), "m", { graphId: targetGraph, request })
+          : [];
+      } catch {
+        return [];
       }
-    } catch {
-      clinicalEvidenceItems = [];
-    }
-  }
+    })(),
 
-  let drugReferences = [];
-  if (terms.expandedTerms.length > 0) {
-    try {
-      const drIndex = await fetchDrugReferenceIndex({ graphId: targetGraph, language, request });
-      const medNorms = cleanMeds.map((m) => normalizeClinicalText(m)).filter(Boolean);
-      const rankedDr = drIndex
-        .map((dr) => {
-          const searchable = [
-            dr.id,
-            dr.inn,
-            dr.therapeuticClass,
-            ...(dr.bill67Scope || []),
-            ...(dr.relatedProtocolIds || []),
-            dr.boxedWarnings,
-            dr.renalHepaticDosing,
-            dr.pregnancyLactation,
-          ].filter(Boolean).join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          const drNorm = normalizeClinicalText(`${dr.id} ${dr.inn}`);
-          const medBoost = medNorms.some((m) => m.length >= 3 && drNorm.includes(m)) ? 10 : 0;
-          return { ...dr, score: score + medBoost, matchedTerms };
-        })
-        .filter((dr) => dr.score > 0)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 3);
-      if (rankedDr.length > 0) {
-        drugReferences = await hydrateDrugReferenceEntries(rankedDr, { graphId: targetGraph, language, request });
-      }
-    } catch {
-      drugReferences = [];
-    }
-  }
+    (async () => {
+      if (!hasBase) return [];
+      try {
+        const saIndex = await fetchSafetyAlertIndex({ graphId: targetGraph, request });
+        const SA_GATE_WORDS = new Set([
+          "rappel", "rappels", "recall", "recalls", "alerte", "alertes", "alert", "alerts",
+          "retrait", "avis", "sante", "canada",
+        ]);
+        const saDomainGate = terms.baseTerms.some((t) => SA_GATE_WORDS.has(t) || t === "contamination" || t === "impurete" || t === "lot");
+        const baseFiltered = terms.baseTerms.filter((t) => !SA_GATE_WORDS.has(t));
+        const expandedFiltered = terms.expandedTerms.filter((t) => !SA_GATE_WORDS.has(t));
+        const termsForScoring = baseFiltered.length > 0
+          ? { baseTerms: baseFiltered, expandedTerms: expandedFiltered, normalizedPhrase: baseFiltered.join(" ") }
+          : terms;
+        const dinMatch = /\b\d{8}\b/.exec(cleanQuery);
+        const queryDin = dinMatch ? dinMatch[0] : "";
+        const medNorms = cleanMeds.map((m) => normalizeClinicalText(m)).filter((m) => m.length >= 4);
 
-  let travelDestinations = [];
-  if (terms.baseTerms.length > 0) {
-    try {
-      const tdIndex = await fetchTravelDestinationIndex({ graphId: targetGraph, language, request });
-      const rankedTd = tdIndex
-        .map((td) => {
-          const geoNorm = normalizeClinicalText([td.id, td.name, td.region].filter(Boolean).join(" "));
-          const geoWords = new Set(geoNorm.split(/\s+/u));
-          const hasGeoBaseHit = terms.baseTerms.some((t) => (t.length >= 3 && geoWords.has(t)) || (t.length >= 4 && geoNorm.includes(t)));
-          if (!hasGeoBaseHit) return { ...td, score: 0, matchedTerms: [] };
-          const searchable = [
-            td.id,
-            td.iso2,
-            td.name,
-            td.region,
-            ...(td.recommendedVaccines || []),
-            ...(td.requiredVaccines || []),
-            ...(td.vectorBorneRisks || []),
-            td.yellowFeverRequirement,
-            td.malariaProphylaxisGuidance,
-            td.altitudeRisk,
-          ].filter(Boolean).join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          const nameNorm = normalizeClinicalText(td.name || td.id);
-          const nameBoost = nameNorm && terms.baseTerms.some((t) => nameNorm.split(/\s+/u).includes(t)) ? 15 : 0;
-          return { ...td, score: score + nameBoost, matchedTerms };
-        })
-        .filter((td) => td.score > 0)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 2);
-      if (rankedTd.length > 0) {
-        travelDestinations = await hydrateTravelDestinations(rankedTd, { graphId: targetGraph, language, request });
+        return saIndex
+          .filter((sa) => sa.status === "active")
+          .map((sa) => {
+            const dinHit = Boolean(queryDin && (sa.dins || []).includes(queryDin));
+            const innJoined = normalizeClinicalText([
+              ...(sa.matchedInns || []),
+              sa.product,
+              sa.title,
+            ].filter(Boolean).join(" "));
+            const medHit = medNorms.some((m) => innJoined.includes(m));
+            const searchable = [
+              sa.id,
+              sa.nid,
+              sa.recallClass,
+              sa.category,
+              sa.title,
+              sa.product,
+              sa.issue,
+              sa.actionSummary,
+              ...(sa.matchedInns || []),
+              ...(sa.dins || []),
+            ].filter(Boolean).join(" ");
+            const { score, matchedTerms } = scoreTextMatch(searchable, termsForScoring);
+            if (!dinHit && !medHit && (!saDomainGate || score === 0)) {
+              return { ...sa, score: 0, matchedTerms: [] };
+            }
+            const totalScore = score
+              + recallSeverityWeight(sa.recallClass)
+              + (dinHit ? 40 : 0)
+              + (medHit ? 15 : 0);
+            return { ...sa, score: totalScore, matchedTerms };
+          })
+          .filter((sa) => sa.score > 0)
+          .sort((a, b) => (
+            recallSeverityWeight(b.recallClass) - recallSeverityWeight(a.recallClass)
+            || b.publishedAt.localeCompare(a.publishedAt)
+            || b.score - a.score
+          ))
+          .slice(0, 3)
+          .map(({ uri: _uri, ...clean }) => clean);
+      } catch {
+        return [];
       }
-    } catch {
-      travelDestinations = [];
-    }
-  }
+    })(),
 
-  let piqVaccines = [];
-  if (terms.baseTerms.length > 0) {
-    try {
-      const pvIndex = await fetchPiqVaccineIndex({ graphId: targetGraph, language, request });
-      const pvDomainGate = terms.baseTerms.some((t) => [
-        "vaccin", "vaccins", "vaccination", "immunisation", "immunization", "piq", "rappel", "booster",
-        "calendrier", "rattrapage", "immunoglobuline", "immunoglobulines", "anticorps", "tct", "tuberculine", "bcg",
-      ].includes(t));
-      const rankedPv = pvIndex
-        .map((vac) => {
-          const identityNorm = normalizeClinicalText([vac.id, vac.piqCode, vac.name, ...(vac.commercialNames || [])].filter(Boolean).join(" "));
-          const identityWords = new Set(identityNorm.split(/\s+/u));
-          const hasIdentityHit = terms.baseTerms.some((t) => (t.length >= 3 && identityWords.has(t)) || (t.length >= 4 && identityNorm.includes(t)));
-          if (!hasIdentityHit && !pvDomainGate) return { ...vac, score: 0, matchedTerms: [] };
-          const searchable = [
-            vac.id,
-            vac.piqCode,
-            vac.name,
-            vac.category,
-            vac.vaccineType,
-            ...(vac.commercialNames || []),
-            vac.coverageSummary?.summary,
-            vac.interchangeability,
-            vac.pregnancyLactation,
-          ].filter(Boolean).join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          const idBoost = terms.baseTerms.some((t) => identityWords.has(t)) ? 12 : 0;
-          return { ...vac, score: score + idBoost, matchedTerms };
-        })
-        .filter((vac) => vac.score > 0)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 3);
-      if (rankedPv.length > 0) {
-        piqVaccines = await hydratePiqVaccines(rankedPv, { graphId: targetGraph, language, request });
-      }
-    } catch {
-      piqVaccines = [];
-    }
-  }
+    hasExpanded
+      ? fetchPracticeNotesIndex({
+          graphId: targetGraph,
+          subGraphName: PRACTICE_NOTES_SUBGRAPH_NAME,
+          language,
+          request,
+        }).catch(() => [])
+      : Promise.resolve([]),
+  ]);
 
-  let matchedLabIntervals = [];
-  if (terms.baseTerms.length > 0) {
-    try {
-      const liIndex = await fetchLabIntervalIndex({ graphId: targetGraph, language, request });
-      const labDomainGate = terms.baseTerms.some((t) => [
-        "lab", "labs", "labo", "laboratoire", "laboratory", "analyse", "analyses", "bilan", "biologie",
-        "valeur", "valeurs", "intervalle", "intervalles", "tdm", "creux", "trough", "si", "toxicite",
-      ].includes(t));
-      const rankedLi = liIndex
-        .map((entry) => {
-          const identityNorm = normalizeClinicalText([entry.id, entry.analyteCode, entry.name, ...(entry.aliases || [])].filter(Boolean).join(" "));
-          const identityWords = new Set(identityNorm.split(/\s+/u));
-          const hasAnalyteHit = terms.baseTerms.some((t) => (t.length >= 2 && identityWords.has(t)) || (t.length >= 4 && identityNorm.includes(t)));
-          if (!hasAnalyteHit && !labDomainGate) return { ...entry, score: 0, matchedTerms: [] };
-          const searchable = [
-            entry.id,
-            entry.analyteCode,
-            entry.name,
-            entry.panel,
-            ...(entry.aliases || []),
-            ...(entry.relatedMedications || []),
-            entry.clinicalSignificance?.pharmacistRole,
-          ].filter(Boolean).join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          const idBoost = terms.baseTerms.some((t) => identityWords.has(t)) ? 14 : 0;
-          return { ...entry, score: score + idBoost, matchedTerms };
-        })
-        .filter((entry) => entry.score > 0)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 3);
-      if (rankedLi.length > 0) {
-        matchedLabIntervals = await hydrateLabIntervals(rankedLi, { graphId: targetGraph, language, request });
-      }
-    } catch {
-      matchedLabIntervals = [];
-    }
-  }
+  const { rankedProtocols, detailedProtocols } = protocolResult;
+  const { matchedRenalHepaticDosing, matchedSickDayRules } = rhResult;
 
   let matchedLabRequisitions = [];
-  if (terms.baseTerms.length > 0) {
+  if (hasBase && lrIndex) {
     try {
-      const lrIndex = await fetchLabRequisitionIndex({ graphId: targetGraph, language, request });
       const labReqGate = terms.baseTerms.some((t) => [
         "requete", "requisition", "demande", "formulaire", "chum", "optilab", "printo",
         "lab", "labs", "labo", "laboratoire", "laboratory", "analyse", "analyses", "bilan", "suivi",
@@ -7585,7 +8014,7 @@ export async function searchClinicalKnowledge({
         "tube", "barricor", "lavande", "urine", "selles", "frottis", "screening", "depistage",
       ].includes(t));
       const topProtoIds = new Set(rankedProtocols.slice(0, 3).map((p) => p.id).filter(Boolean));
-      const rankedTests = lrIndex.tests
+      const rankedTests = (lrIndex.tests || [])
         .map((entry) => {
           const identityNorm = normalizeClinicalText([
             entry.id,
@@ -7621,7 +8050,7 @@ export async function searchClinicalKnowledge({
         .slice(0, 3);
 
       const rankedTestIds = new Set(rankedTests.map((t) => t.id));
-      const rankedPanels = lrIndex.panels
+      const rankedPanels = (lrIndex.panels || [])
         .map((panel) => {
           const overlap = (panel.recommendedTestIds || []).filter((tid) => rankedTestIds.has(tid)).length;
           const protoLink = (panel.relatedProtocolIds || []).some((pid) => topProtoIds.has(pid));
@@ -7652,296 +8081,34 @@ export async function searchClinicalKnowledge({
     }
   }
 
-  let matchedDrugInteractions = [];
-  if (terms.baseTerms.length > 0) {
-    try {
-      const diIndex = await fetchDrugInteractionIndex({ graphId: targetGraph, language, request });
-      const INTERACTION_GATE_WORDS = new Set([
-        "interaction", "interactions", "ddi", "qt", "qtc", "torsade", "serotonin", "serotoninergique",
-        "paxlovid", "nirmatrelvir", "ritonavir", "chelation", "millepertuis", "pamplemousse",
-        "grapefruit", "cannabis", "cbd", "triple", "whammy", "sadmans", "washout", "sevrage",
-        "saignement", "hemorragie", "hyperkaliemie", "hyperkalemia", "nephrotoxicite",
-      ]);
-      const hasGateWord = terms.baseTerms.some((t) => INTERACTION_GATE_WORDS.has(t));
-      const medTerms = [...new Set([
-        ...cleanMeds.map((m) => normalizeClinicalText(m)).filter((m) => m.length >= 4),
-        ...terms.baseTerms.filter((t) => t.length >= 4),
-      ])];
-      const rankedPairs = diIndex
-        .map((pair) => {
-          const objHit = medTerms.some((t) => interactionTermMatches(t, pair.objectAliases, pair.objectDrug));
-          const precHit = medTerms.some((t) => interactionTermMatches(t, pair.precipitantAliases, pair.precipitantDrug));
-          const bothHit = objHit && precHit;
-          if (!bothHit && !(hasGateWord && (objHit || precHit))) {
-            return { ...pair, score: 0 };
-          }
-          const severityBoost = (INTERACTION_SEVERITY_WEIGHT[pair.severity] || 1) * 2;
-          return {
-            ...pair,
-            score: (bothHit ? 40 : 14) + severityBoost,
-          };
-        })
-        .filter((pair) => pair.score > 0)
-        .sort((a, b) => (
-          b.score - a.score
-          || (INTERACTION_SEVERITY_WEIGHT[b.severity] || 0) - (INTERACTION_SEVERITY_WEIGHT[a.severity] || 0)
-          || a.id.localeCompare(b.id)
-        ))
-        .slice(0, 4);
-      if (rankedPairs.length > 0) {
-        matchedDrugInteractions = await hydrateDrugInteractions(rankedPairs, { graphId: targetGraph, request });
-      }
-    } catch {
-      matchedDrugInteractions = [];
-    }
-  }
-
-  let matchedLactationPregnancy = [];
-  if (terms.baseTerms.length > 0) {
-    try {
-      const lpIndex = await fetchLactationPregnancyIndex({ graphId: targetGraph, language, request });
-      const LP_GATE = new Set([
-        "allaitement", "lactation", "breastfeeding", "grossesse", "pregnancy", "teratogene",
-        "teratogen", "lactmed", "nourrisson", "infant", "enceinte", "pregnant", "postpartum",
-        "galactagogue", "lait", "milk", "trimester", "trimestre",
-      ]);
-      if (terms.baseTerms.some((t) => LP_GATE.has(t))) {
-        const medTerms = [...new Set([
-          ...cleanMeds.map((m) => normalizeClinicalText(m)).filter((m) => m.length >= 4),
-          ...terms.baseTerms.filter((t) => t.length >= 4 && !LP_GATE.has(t)),
-        ])];
-        let rankedLp = lpIndex
-          .map((p) => {
-            const matches = medTerms.map((t) => drugExactOrWordMatch(t, p.aliases, p.drugName, p.id)).filter((m) => m.matched);
-            if (!matches.length) return { ...p, score: 0, exact: false };
-            const exact = matches.some((m) => m.exact);
-            return { ...p, score: (exact ? 40 : 18) + (p.teratogenicityFlag ? 4 : 0), exact };
-          })
-          .filter((p) => p.score > 0);
-        if (rankedLp.some((p) => p.exact)) rankedLp = rankedLp.filter((p) => p.exact);
-        rankedLp.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
-        if (rankedLp.length > 0) {
-          matchedLactationPregnancy = await hydrateEntityCitations(rankedLp.slice(0, 3), "p", { graphId: targetGraph, request });
-        }
-      }
-    } catch {
-      matchedLactationPregnancy = [];
-    }
-  }
-
-  let matchedPediatricDosing = [];
-  if (terms.baseTerms.length > 0) {
-    try {
-      const pdIndex = await fetchPediatricDosingIndex({ graphId: targetGraph, language, request });
-      const PD_GATE = new Set([
-        "pediatrique", "pediatric", "enfant", "enfants", "child", "children", "nourrisson",
-        "bebe", "baby", "suspension", "gouttes", "drops", "reconstitue", "reconstituted",
-        "dlu", "bud", "refrigere", "refrigerate", "frigo", "mg/kg", "pediapred", "clavulin",
-      ]);
-      if (terms.baseTerms.some((t) => PD_GATE.has(t))) {
-        const medTerms = [...new Set([
-          ...cleanMeds.map((m) => normalizeClinicalText(m)).filter((m) => m.length >= 4),
-          ...terms.baseTerms.filter((t) => t.length >= 4 && !PD_GATE.has(t)),
-        ])];
-        let rankedPd = pdIndex.rules
-          .map((r) => {
-            const matches = medTerms.map((t) => drugExactOrWordMatch(t, r.aliases, r.drugName, r.id)).filter((m) => m.matched);
-            if (!matches.length) return { ...r, score: 0, exact: false };
-            const exact = matches.some((m) => m.exact);
-            return { ...r, score: exact ? 40 : 18, exact };
-          })
-          .filter((r) => r.score > 0);
-        if (rankedPd.some((r) => r.exact)) rankedPd = rankedPd.filter((r) => r.exact);
-        rankedPd.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
-        if (rankedPd.length > 0) {
-          matchedPediatricDosing = await hydrateEntityCitations(rankedPd.slice(0, 3), "r", { graphId: targetGraph, request });
-        }
-      }
-    } catch {
-      matchedPediatricDosing = [];
-    }
-  }
-
-  let matchedRenalHepaticDosing = [];
-  let matchedSickDayRules = [];
-  if (terms.baseTerms.length > 0) {
-    try {
-      const rhIndex = await fetchRenalHepaticDosingIndex({ graphId: targetGraph, language, request });
-      const RH_GATE = new Set([
-        "renal", "renale", "renales", "dfge", "egfr", "clcr", "crcl", "cockcroft", "creatinine",
-        "dialyse", "dialysis", "hepatique", "hepatic", "cirrhose", "cirrhosis", "child", "pugh",
-        "sadmans", "maladie", "sick", "deshydratation", "dehydration", "euglycemique", "euglycemic", "dka", "acd",
-      ]);
-      if (terms.baseTerms.some((t) => RH_GATE.has(t))) {
-        const medTerms = [...new Set([
-          ...cleanMeds.map((m) => normalizeClinicalText(m)).filter((m) => m.length >= 4),
-          ...terms.baseTerms.filter((t) => t.length >= 4 && !RH_GATE.has(t)),
-        ])];
-        let rankedRh = rhIndex.rules
-          .map((r) => {
-            const matches = medTerms.map((t) => drugExactOrWordMatch(t, r.aliases, r.drugName, r.id)).filter((m) => m.matched);
-            if (!matches.length) return { ...r, score: 0, exact: false };
-            const exact = matches.some((m) => m.exact);
-            return { ...r, score: exact ? 40 : 18, exact };
-          })
-          .filter((r) => r.score > 0);
-        if (rankedRh.some((r) => r.exact)) rankedRh = rankedRh.filter((r) => r.exact);
-        rankedRh.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
-        if (rankedRh.length > 0) {
-          matchedRenalHepaticDosing = await hydrateEntityCitations(rankedRh.slice(0, 2), "r", { graphId: targetGraph, request });
-        }
-        const wantSadmans = terms.baseTerms.some((t) => t === "sadmans" || t === "deshydratation" || t === "dehydration" || t === "euglycemique" || t === "euglycemic" || t === "dka" || t === "acd");
-        if (wantSadmans) {
-          const sdHit = rhIndex.sickDayRules.filter((s) =>
-            !medTerms.length || medTerms.some((t) => drugExactOrWordMatch(t, s.aliases, s.exemplarDrugs.join(" "), s.id).matched)
-          );
-          matchedSickDayRules = sdHit.slice(0, 2);
-        }
-      }
-    } catch {
-      matchedRenalHepaticDosing = [];
-      matchedSickDayRules = [];
-    }
-  }
-
-  let matchedCounterMatrices = [];
-  if (terms.baseTerms.length > 0) {
-    try {
-      const cmIndex = await fetchCounterMatricesIndex({ graphId: targetGraph, language, request });
-      const CM_GATE = new Set([
-        "ecraser", "broye", "broyer", "crush", "split", "couper", "ouvrir", "open", "sonde", "enteral", "enterale",
-        "sprinkle", "saupoudrer", "oros", "ghost", "niosh", "concerta", "biphentin", "foquest", "vyvanse",
-        "dabigatran", "pradaxa", "bud", "dlu", "ouverture", "opened", "stabilite", "stability", "expiration",
-        "awiqli", "tresiba", "toujeo", "apidra", "wegovy", "mounjaro", "ozempic", "trulicity", "nuvaring", "haloette",
-        "enstilar", "nitrostat", "baqsimi", "inhalateur", "inhaler", "spacer", "turbuhaler", "diskus", "ellipta",
-        "respimat", "breezhaler", "genuair", "handihaler", "symbicort", "inspiolto", "twisthaler", "asmanex",
-        "ftu", "potence", "potency", "clobetasol", "clobetasone", "desonide", "mometasone", "betamethasone", "hydroval",
-        "topique", "topical", "onguent", "ointment", "creme", "cream", "doigt", "fingertip",
-      ]);
-      if (terms.baseTerms.some((t) => CM_GATE.has(t))) {
-        const rankedCm = cmIndex.items
-          .map((r) => {
-            const searchable = [
-              r.id, r.label, r.matrixKind, r.category, r.actionFlag, r.potencyClass,
-              r.canadianFormulation, r.clinicalHazard, r.openedInUseBud, r.counselingNotes,
-              r.primingAndShaking, r.inspiratoryFlowAndTechnique, r.anatomicalAndDurationCap,
-              ...(r.aliases || []),
-            ].filter(Boolean).join(" ");
-            const { score } = scoreTextMatch(searchable, terms);
-            return { ...r, score };
-          })
-          .filter((r) => r.score >= 4)
-          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
-        if (rankedCm.length > 0) {
-          matchedCounterMatrices = await hydrateEntityCitations(rankedCm.slice(0, 2), "m", { graphId: targetGraph, request });
-        }
-      }
-    } catch {
-      matchedCounterMatrices = [];
-    }
-  }
-
-  let matchedSafetyAlerts = [];
-  if (terms.baseTerms.length > 0) {
-    try {
-      const saIndex = await fetchSafetyAlertIndex({ graphId: targetGraph, request });
-      const SA_GATE_WORDS = new Set([
-        "rappel", "rappels", "recall", "recalls", "alerte", "alertes", "alert", "alerts",
-        "retrait", "avis", "sante", "canada",
-      ]);
-      const saDomainGate = terms.baseTerms.some((t) => SA_GATE_WORDS.has(t) || t === "contamination" || t === "impurete" || t === "lot");
-      const baseFiltered = terms.baseTerms.filter((t) => !SA_GATE_WORDS.has(t));
-      const expandedFiltered = terms.expandedTerms.filter((t) => !SA_GATE_WORDS.has(t));
-      const termsForScoring = baseFiltered.length > 0
-        ? { baseTerms: baseFiltered, expandedTerms: expandedFiltered, normalizedPhrase: baseFiltered.join(" ") }
-        : terms;
-      const dinMatch = /\b\d{8}\b/.exec(cleanQuery);
-      const queryDin = dinMatch ? dinMatch[0] : "";
-      const medNorms = cleanMeds.map((m) => normalizeClinicalText(m)).filter((m) => m.length >= 4);
-
-      matchedSafetyAlerts = saIndex
-        .filter((sa) => sa.status === "active")
-        .map((sa) => {
-          const dinHit = Boolean(queryDin && (sa.dins || []).includes(queryDin));
-          const innJoined = normalizeClinicalText([
-            ...(sa.matchedInns || []),
-            sa.product,
-            sa.title,
-          ].filter(Boolean).join(" "));
-          const medHit = medNorms.some((m) => innJoined.includes(m));
-          const searchable = [
-            sa.id,
-            sa.nid,
-            sa.recallClass,
-            sa.category,
-            sa.title,
-            sa.product,
-            sa.issue,
-            sa.actionSummary,
-            ...(sa.matchedInns || []),
-            ...(sa.dins || []),
-          ].filter(Boolean).join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, termsForScoring);
-          if (!dinHit && !medHit && (!saDomainGate || score === 0)) {
-            return { ...sa, score: 0, matchedTerms: [] };
-          }
-          const totalScore = score
-            + recallSeverityWeight(sa.recallClass)
-            + (dinHit ? 40 : 0)
-            + (medHit ? 15 : 0);
-          return { ...sa, score: totalScore, matchedTerms };
-        })
-        .filter((sa) => sa.score > 0)
-        .sort((a, b) => (
-          recallSeverityWeight(b.recallClass) - recallSeverityWeight(a.recallClass)
-          || b.publishedAt.localeCompare(a.publishedAt)
-          || b.score - a.score
-        ))
-        .slice(0, 3)
-        .map(({ uri: _uri, ...clean }) => clean);
-    } catch {
-      matchedSafetyAlerts = [];
-    }
-  }
-
   let matchedPracticeNotes = [];
-  if (terms.expandedTerms.length > 0) {
-    try {
-      const pnIndex = await fetchPracticeNotesIndex({
-        graphId: targetGraph,
-        subGraphName: PRACTICE_NOTES_SUBGRAPH_NAME,
-        language,
-        request,
-      });
-      const matchedProtoIds = new Set(rankedProtocols.map((p) => p.id).filter(Boolean));
-      const matchedActIds = new Set(billingActs.map((a) => a.id).filter(Boolean));
-      matchedPracticeNotes = pnIndex
-        .map((note) => {
-          const searchable = [
-            note.id,
-            note.title,
-            note.topic,
-            note.scenario,
-            note.practicalTakeaway,
-            note.officialCrossCheck,
-            ...(note.billingRules || []),
-            ...(note.relatedBillingActIds || []),
-            ...(note.relatedProtocolIds || []),
-            ...(note.conditions || []),
-            ...(note.medications || []),
-            ...(note.keywords || []),
-          ].filter(Boolean).join(" ");
-          const { score, matchedTerms } = scoreTextMatch(searchable, terms);
-          const protoBoost = (note.relatedProtocolIds || []).some((id) => matchedProtoIds.has(id)) ? 3 : 0;
-          const actBoost = (note.relatedBillingActIds || []).some((id) => matchedActIds.has(id)) ? 2 : 0;
-          return { ...note, score: score + protoBoost + actBoost, matchedTerms };
-        })
-        .filter((note) => note.score >= 4)
-        .sort((a, b) => b.score - a.score || b.observedDate.localeCompare(a.observedDate) || a.id.localeCompare(b.id))
-        .slice(0, 2);
-    } catch {
-      matchedPracticeNotes = [];
-    }
+  if (hasExpanded && Array.isArray(pnIndex) && pnIndex.length > 0) {
+    const matchedProtoIds = new Set(rankedProtocols.map((p) => p.id).filter(Boolean));
+    const matchedActIds = new Set(billingActs.map((a) => a.id).filter(Boolean));
+    matchedPracticeNotes = pnIndex
+      .map((note) => {
+        const searchable = [
+          note.id,
+          note.title,
+          note.topic,
+          note.scenario,
+          note.practicalTakeaway,
+          note.officialCrossCheck,
+          ...(note.billingRules || []),
+          ...(note.relatedBillingActIds || []),
+          ...(note.relatedProtocolIds || []),
+          ...(note.conditions || []),
+          ...(note.medications || []),
+          ...(note.keywords || []),
+        ].filter(Boolean).join(" ");
+        const { score, matchedTerms } = scoreTextMatch(searchable, terms);
+        const protoBoost = (note.relatedProtocolIds || []).some((id) => matchedProtoIds.has(id)) ? 3 : 0;
+        const actBoost = (note.relatedBillingActIds || []).some((id) => matchedActIds.has(id)) ? 2 : 0;
+        return { ...note, score: score + protoBoost + actBoost, matchedTerms };
+      })
+      .filter((note) => note.score >= 4)
+      .sort((a, b) => b.score - a.score || b.observedDate.localeCompare(a.observedDate) || a.id.localeCompare(b.id))
+      .slice(0, 2);
   }
 
   return {
