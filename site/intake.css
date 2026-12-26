@@ -4011,11 +4011,44 @@ textarea[aria-invalid="true"] {
 .ai-claimability-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
 .claimability-pill {
   display: inline-flex; align-items: center; padding: 0.14rem 0.55rem; border-radius: 999px;
-  font-size: 0.74rem; font-weight: 700;
+  font-size: 0.74rem; font-weight: 700; line-height: 1.25;
 }
-.claimability-pill[data-claim-status="potentially-claimable"] { background: #e3f5ec; color: #0f5132; border: 1px solid #8fd1ae; }
-.claimability-pill[data-claim-status="verify-criteria"] { background: var(--ps-warn-bg); color: var(--ps-warn); border: 1px solid var(--ps-warn-border); }
-.claimability-pill[data-claim-status="non-claimable"] { background: var(--ps-danger-bg); color: var(--ps-danger); border: 1px solid var(--ps-danger); }
+.claimability-pill[data-claim-status="potentially-claimable"] { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+.claimability-pill[data-claim-status="verify-criteria"] { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.claimability-pill[data-claim-status="non-claimable"] { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.claimability-law-pill {
+  display: inline-flex; align-items: center; padding: 0.12rem 0.48rem; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 600; line-height: 1.25;
+  background: color-mix(in srgb, var(--ps-ink) 7%, var(--ps-surface));
+  color: var(--ps-ink);
+  border: 1px solid var(--ps-line);
+}
+.claimability-law-pill[hidden] { display: none; }
+.claimability-expand-btn {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  border: 1px solid var(--ps-line);
+  cursor: pointer;
+}
+.claimability-expand-btn:hover,
+.claimability-expand-btn:focus-visible {
+  border-color: var(--ps-blue-600);
+  background: var(--ps-blue-050);
+  color: var(--ps-blue-700);
+}
 .ai-claimability-conditions { margin: 0.15rem 0; padding-left: 1.15rem; font-size: 0.8rem; }
 .eval-ai-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .followup-ai-box {
@@ -4069,11 +4102,31 @@ textarea[aria-invalid="true"] {
   color: #9de8c5;
   border-color: #2f6b4e;
 }
+:root[data-theme="dark"] .claimability-pill[data-claim-status="verify-criteria"] {
+  background: #3f2c0d;
+  color: #fde68a;
+  border-color: #92621d;
+}
+:root[data-theme="dark"] .claimability-pill[data-claim-status="non-claimable"] {
+  background: #451418;
+  color: #fecaca;
+  border-color: #991b1b;
+}
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] .claimability-pill[data-claim-status="potentially-claimable"] {
     background: #143628;
     color: #9de8c5;
     border-color: #2f6b4e;
+  }
+  :root[data-theme="system"] .claimability-pill[data-claim-status="verify-criteria"] {
+    background: #3f2c0d;
+    color: #fde68a;
+    border-color: #92621d;
+  }
+  :root[data-theme="system"] .claimability-pill[data-claim-status="non-claimable"] {
+    background: #451418;
+    color: #fecaca;
+    border-color: #991b1b;
   }
 }
 
@@ -5894,9 +5947,36 @@ dialog.intake-confirm-dialog::backdrop { background: rgba(11, 20, 27, 0.55); }
 }
 
 /* --- Consolidated intervention spacing --- */
-#section-pharmacist-eval .structured-note-box { margin-top: 0.45rem; }
+#section-pharmacist-eval .structured-note-box {
+  margin-top: 0;
+  margin-bottom: 0;
+  background: var(--ps-surface, var(--paper));
+  border: 1px solid var(--ps-line, var(--line));
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+#section-pharmacist-eval .structured-note-box textarea {
+  flex: 1 1 auto;
+  min-height: 12.5rem;
+}
+#section-pharmacist-eval .pharm-note-split .pharmacist-clarification-box {
+  margin-bottom: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+#section-pharmacist-eval .pharm-note-split .pharmacist-clarification-box textarea {
+  flex: 1 1 auto;
+}
 #section-pharmacist-eval .eval-ai-toolbar,
 #section-pharmacist-eval .eval-label-row { flex-wrap: wrap; }
+.eval-template-prefix {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
 .intervention-save-row {
   display: flex;
   flex-wrap: wrap;
@@ -5925,11 +6005,24 @@ dialog.intake-confirm-dialog::backdrop { background: rgba(11, 20, 27, 0.55); }
 }
 .pharm-plan-side {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.55rem;
+  min-width: 0;
+  align-content: start;
+}
+.pharm-plan-left {
+  display: grid;
+  gap: 0.55rem;
   min-width: 0;
 }
+.pharm-plan-left .patient-summary-field {
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--ps-line, var(--line));
+  border-radius: 10px;
+  background: var(--ps-surface, var(--paper));
+}
 .pharm-plan-side .ai-claimability-box,
-.pharm-plan-side .ai-references-strip {
+.pharm-plan-left .ai-references-strip {
   margin: 0;
 }
 .pharm-plan-grid.pharm-note-split {
@@ -5946,9 +6039,10 @@ dialog.intake-confirm-dialog::backdrop { background: rgba(11, 20, 27, 0.55); }
   gap: 0.45rem;
   min-width: 0;
 }
+.pharm-note-col #eval-message:empty { display: none; }
 .pharm-plan-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.65fr);
   gap: 0.85rem;
   align-items: start;
   margin-bottom: 0.65rem;
@@ -5959,7 +6053,7 @@ dialog.intake-confirm-dialog::backdrop { background: rgba(11, 20, 27, 0.55); }
 }
 .eval-template-select {
   width: auto;
-  min-width: 150px;
+  min-width: 112px;
   padding: 0.28rem 0.55rem;
   font-size: 0.82rem;
   font-weight: 600;
@@ -5969,11 +6063,12 @@ dialog.intake-confirm-dialog::backdrop { background: rgba(11, 20, 27, 0.55); }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.25rem;
+  gap: 0.45rem;
+  margin-bottom: 0.2rem;
 }
 .ai-ref-empty {
-  margin: 0.2rem 0 0;
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
 }
 .intervention-primary-bar {
   flex-wrap: wrap;
@@ -6012,9 +6107,55 @@ dialog.intake-confirm-dialog::backdrop { background: rgba(11, 20, 27, 0.55); }
   text-align: left;
 }
 .pharm-ai-disclaimer {
-  margin: 0.45rem 0 0;
+  margin: 0;
   font-size: 0.78rem;
   line-height: 1.35;
+  flex: 1 1 18rem;
+}
+dialog.staff-modal.claimability-detail-dialog {
+  width: min(36rem, calc(100vw - 1.5rem));
+}
+.claimability-detail-body {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.4rem 0 0.75rem;
+}
+.claimability-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.claimability-detail-rule {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+.claimability-detail-rationale {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.claimability-detail-combinable {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: var(--ps-canvas);
+  border: 1px solid var(--ps-line);
+}
+.claimability-detail-section h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ps-ink);
+}
+.claimability-detail-disclaimer {
+  margin: 0.15rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--ps-line);
+}
+.claimability-detail-actions {
+  justify-content: flex-end;
 }
 .chat-sticky-dots {
   display: inline-flex;
@@ -8208,11 +8349,11 @@ body.patient-intake .phone-handoff-icon {
 .ai-footer-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.4rem 0.75rem;
-  margin-top: 0.75rem;
-  padding: 0.45rem 0.7rem;
+  margin-top: 0.65rem;
+  padding: 0.4rem 0.7rem;
   border: 1px solid var(--ps-line);
   border-radius: 10px;
   background: var(--ps-canvas);
@@ -15420,7 +15561,36 @@ a.toolbox-item-link:hover {
 
 .ai-claimability-box {
   border-left: 4px solid #64748b;
-  padding: 0.6rem 0.8rem;
+  padding: 0.6rem 0.75rem;
+  gap: 0.3rem;
+}
+.ai-claimability-box .ai-claimability-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.ai-claimability-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.ai-claimability-rule {
+  font-size: 0.84rem;
+  line-height: 1.3;
+  color: var(--ps-ink);
+}
+.ai-claimability-rationale {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--ps-body, var(--ps-ink));
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .ai-claimability-box[data-claim-status="potentially-claimable"] {
   border-color: #86efac;
@@ -15433,11 +15603,11 @@ a.toolbox-item-link:hover {
   background: #fffbeb;
 }
 .ai-claimability-box[data-claim-status="non-claimable"] {
-  border-color: #cbd5e1;
-  border-left-color: #64748b;
-  background: #f8fafc;
+  border-color: #fca5a5;
+  border-left-color: #dc2626;
+  background: #fef2f2;
 }
-.ai-claimability-box .ai-claimability-conditions {
+.ai-claimability-conditions {
   margin: 0.15rem 0 0.2rem;
   padding-left: 1.15rem;
   display: grid;
@@ -15451,16 +15621,23 @@ a.toolbox-item-link:hover {
 }
 
 .ai-references-strip {
+  border: 1px solid #99f6e4;
   border-left: 4px solid #0d9488;
   background: #f0fdfa;
-  border-color: #99f6e4;
-  border-left-color: #0d9488;
   border-radius: 8px;
-  padding: 0.5rem 0.7rem;
+  padding: 0.42rem 0.65rem;
 }
 .ai-references-strip .ai-ref-label {
   color: #0f766e;
+  font-size: 0.78rem;
   font-weight: 700;
+}
+.ai-references-strip .ai-ref-chips {
+  gap: 0.3rem;
+}
+.ai-references-strip .ai-ref-chip {
+  padding: 0.22rem 0.5rem;
+  font-size: 0.76rem;
 }
 
 /* Dark theme overrides for UX15 AI clinical color-coding */
@@ -15500,9 +15677,9 @@ a.toolbox-item-link:hover {
   border-left-color: #fbbf24;
 }
 :root[data-theme="dark"] .ai-claimability-box[data-claim-status="non-claimable"] {
-  background: #1e293b;
-  border-color: #475569;
-  border-left-color: #94a3b8;
+  background: #2c1518;
+  border-color: #7f1d1d;
+  border-left-color: #f87171;
 }
 :root[data-theme="dark"] .ai-references-strip {
   background: #102a29;
@@ -15549,9 +15726,9 @@ a.toolbox-item-link:hover {
     border-left-color: #fbbf24;
   }
   :root[data-theme="system"] .ai-claimability-box[data-claim-status="non-claimable"] {
-    background: #1e293b;
-    border-color: #475569;
-    border-left-color: #94a3b8;
+    background: #2c1518;
+    border-color: #7f1d1d;
+    border-left-color: #f87171;
   }
   :root[data-theme="system"] .ai-references-strip {
     background: #102a29;

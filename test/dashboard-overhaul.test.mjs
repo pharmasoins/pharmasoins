@@ -530,14 +530,15 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   inside(confirmStack, byId('tech-confirm-btn'), '#tech-confirm-btn inside .tech-confirm-stack');
   assert.ok(complements.start < ingest.start, '#tech-complements-details above #tech-ingest-block');
 
-  // Intervention pharmacien combines Décision rapide, side-by-side .pharm-note-split (Précisions on left leading into Note clinique on right
-  // with compact template dropdown), side-by-side .pharm-plan-split (Plan d’action patient on left, Références + AQPP claimability on right),
-  // separate Requête labo / Avis médecin buttons, streamlined Autres exports menu, disclaimer, and compact .ai-footer-bar.
+  // Intervention pharmacien combines Décision rapide, side-by-side .pharm-note-split (Précisions on left leading into framed Note clinique on right
+  // with clean template dropdown), side-by-side .pharm-plan-split (Plan d’action patient + compact Références on left, compact traffic-light Claimability + (+) modal on right),
+  // single Requête labo / Avis médecin buttons (no duplicates in Suivi or header), streamlined Autres exports menu, and compact .ai-footer-bar.
   const pharmSection = byId('section-pharmacist-eval');
   const aiPanel = byId('ai-clinical-panel');
   const planGrid = byClass('pharm-plan-grid pharm-note-split');
   const clarCol = byClass('pharm-clar-col');
   const planMain = byClass('pharm-plan-main pharm-note-col');
+  const planLeft = byClass('pharm-plan-left');
   const planSide = byClass('pharm-plan-side');
   const clarBox = byClass('field pharmacist-clarification-box');
   const refCard = byId('ai-references-card');
@@ -550,24 +551,39 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   inside(planGrid, planMain, '.pharm-plan-main inside .pharm-plan-grid');
   inside(clarCol, clarBox, '.pharmacist-clarification-box inside .pharm-clar-col');
   inside(planMain, byId('eval-assessment'), '#eval-assessment inside .pharm-plan-main');
-  inside(planMain, byId('eval-template-select'), '#eval-template-select inside .pharm-plan-main');
+  const evalTplSelect = byId('eval-template-select');
+  inside(planMain, evalTplSelect, '#eval-template-select inside .pharm-plan-main');
+  assert.doesNotMatch(
+    tableauHtml.slice(evalTplSelect.innerStart, evalTplSelect.innerEnd),
+    /Modèle\s*:/,
+    '#eval-template-select options must not repeat "Modèle :"',
+  );
   inside(pharmSection, interBlock, '#intervention-block inside #section-pharmacist-eval');
-  inside(interBlock, byId('intervention-patient-summary'), '#intervention-patient-summary inside #intervention-block');
-  inside(interBlock, byId('case-patient-plan-btn'), '#case-patient-plan-btn inside #intervention-block');
+  inside(interBlock, planLeft, '.pharm-plan-left inside #intervention-block');
+  inside(planLeft, byId('intervention-patient-summary'), '#intervention-patient-summary inside .pharm-plan-left');
+  inside(planLeft, byId('case-patient-plan-btn'), '#case-patient-plan-btn inside .pharm-plan-left');
+  inside(planLeft, refCard, '#ai-references-card inside .pharm-plan-left below Plan patient');
   inside(interBlock, planSide, '.pharm-plan-side inside #intervention-block');
   inside(planSide, claimBox, '#ai-claimability-box inside .pharm-plan-side');
-  inside(planSide, refCard, '#ai-references-card inside .pharm-plan-side');
+  inside(claimBox, byId('ai-claimability-law-pill'), '#ai-claimability-law-pill inside #ai-claimability-box');
+  inside(claimBox, byId('ai-claimability-detail-btn'), '#ai-claimability-detail-btn inside #ai-claimability-box');
   inside(interBlock, byId('patient-summary-sync-badge'), '#patient-summary-sync-badge inside #intervention-block');
   inside(interBlock, byId('intervention-lab-req-btn'), '#intervention-lab-req-btn inside #intervention-block');
   inside(interBlock, byId('intervention-doctor-notice-btn'), '#intervention-doctor-notice-btn inside #intervention-block');
   inside(interBlock, byId('print-case-btn'), '#print-case-btn inside #intervention-block');
   inside(interBlock, byId('export-case-pdf-btn'), '#export-case-pdf-btn inside #intervention-block');
   inside(interBlock, byId('ai-preview-btn'), '#ai-preview-btn inside #intervention-block');
-  inside(interBlock, byId('pharm-ai-judgment-disclaimer'), '#pharm-ai-judgment-disclaimer inside #intervention-block');
   assert.equal(tableauHtml.includes('id="local-print-header-details"'), false, '#local-print-header-details removed');
+  assert.equal(tableauHtml.includes('id="ai-explainer-details"'), false, '#ai-explainer-details removed');
+  assert.equal(tableauHtml.includes('id="ai-analyze-btn"'), false, 'duplicate #ai-analyze-btn removed');
+  assert.equal(tableauHtml.includes('id="case-fu-doctor-btn"'), false, 'duplicate #case-fu-doctor-btn removed from Suivi');
+  assert.equal(tableauHtml.includes('id="case-fu-lab-btn"'), false, 'duplicate #case-fu-lab-btn removed from Suivi');
+  assert.equal(tableauHtml.includes('id="case-lab-req-btn"'), false, 'duplicate #case-lab-req-btn removed from header');
+  assert.equal(tableauHtml.includes('id="case-doctor-notice-btn"'), false, 'duplicate #case-doctor-notice-btn removed from header');
   inside(pharmSection, aiFooter, '#ai-engine-meta inside #section-pharmacist-eval');
-  inside(aiFooter, byId('ai-explainer-details'), '#ai-explainer-details inside #ai-engine-meta');
+  inside(aiFooter, byId('pharm-ai-judgment-disclaimer'), '#pharm-ai-judgment-disclaimer inside #ai-engine-meta');
   inside(aiFooter, byId('ai-open-settings-btn'), '#ai-open-settings-btn inside #ai-engine-meta');
+  assert.ok(byId('claimability-detail-dialog'), '#claimability-detail-dialog exists');
 
   // Depersonalized preview modal + printable case sheet live at root dialog/sheet level (no inline #ai-preview-details).
   const previewDialog = byId('ai-preview-dialog');

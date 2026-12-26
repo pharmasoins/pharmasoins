@@ -1684,7 +1684,7 @@ const AI_SELF_HOSTED_JSON_RULES =
 
 function buildSelfHostedSystemInstruction(task) {
   if (task === 'analyze') {
-    return `Tu es un assistant documentaire clinique exécuté sur le serveur auto-hébergé de la pharmacie (aucun triage automatisé, aucun diagnostic, aucun plan de traitement automatisé). ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"decisionRapide":{"headline":"titre documentaire neutre","rationale":"synthèse factuelle concise","attentionPoints":["..."]},"soapDraft":"note SOAP complète","patientSummary":"ébauche en langage clair à réviser par le pharmacien","claimability":{"status":"...","rule":"...","rationale":"...","conditionsToVerify":["..."]},"explainer":"explication","relevantCalculators":["..."],"actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}. Aucune facturation RAMQ n’est décidée automatiquement : indique seulement ce qui reste à vérifier.`;
+    return `Tu es un assistant documentaire clinique exécuté sur le serveur auto-hébergé de la pharmacie (aucun triage automatisé, aucun diagnostic, aucun plan de traitement automatisé). ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"decisionRapide":{"headline":"titre documentaire neutre","rationale":"synthèse factuelle concise","attentionPoints":["..."]},"soapDraft":"note SOAP complète","patientSummary":"ébauche en langage clair à réviser par le pharmacien","claimability":{"status":"potentially-claimable|verify-criteria|non-claimable","law":"PL 67|RAMQ|Hors entente","rule":"ex. Règle 30","title":"titre court de la règle","rationale":"1 à 2 phrases courtes expliquant la loi applicable et pourquoi l’acte est facturable, à vérifier ou non facturable","conditionsToVerify":["critère 1","critère 2"],"exclusions":["exclusion éventuelle"]},"relevantCalculators":["..."],"actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}. Aucune facturation RAMQ n’est décidée automatiquement : indique clairement le statut (potentially-claimable, verify-criteria ou non-claimable), la loi applicable (PL 67 / RAMQ) et les critères à vérifier.`;
   }
   if (task === 'translate') {
     return `Tu es un traducteur clinique. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"translatedMotif":"...","subjectiveSummary":"...","translatedDynamicQa":[{"id":"...","question":"...","answer":"..."}],"translatedTexts":{"allergies":"...","intolerances":"...","onset":"...","location":"...","quality":"...","associated":"...","tried":"...","other":"...","product":"...","medsChangedDetails":"...","otcNaturalDetails":"...","smokingAmount":"...","vapingDetails":"...","alcoholDetails":"...","cannabisDetails":"...","otherPharmacyDetails":"..."}}. Conserve les valeurs numériques et les unités, et ne traduis pas les noms de médicaments.`;
@@ -1801,6 +1801,70 @@ function extractClientReportedRedFlags(caseObj) {
   return out;
 }
 
+function normalizeClaimabilityStatus(rawStatus, rawLabel = '', rawRationale = '') {
+  const s = String(rawStatus ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  if (s === 'potentially-claimable' || s === 'verify-criteria' || s === 'non-claimable') return s;
+  const combined = `${s} ${String(rawLabel ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}`;
+  if (/(?:non[- ]?claimable|non facturable|non admissible|ineligible|exclu|hors entente|0\s*\$|tarife a 0)/.test(combined)) {
+    return 'non-claimable';
+  }
+  if (/(?:potentially[- ]?claimable|facturable|admissible|eligible|claimable|billable)/.test(combined) && !/verif|depend|critere/.test(combined)) {
+    return 'potentially-claimable';
+  }
+  const ratFold = String(rawRationale ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/(?:non facturable|tarife a 0\s*\$|exclu de l|hors entente)/.test(ratFold)) return 'non-claimable';
+  return 'verify-criteria';
+}
+
+function inferClaimabilityLawLabel(claim, status) {
+  const explicit = String(claim?.law ?? '').trim();
+  if (explicit) return explicit;
+  const blob = [claim?.sourceRef, claim?.rule, claim?.title, claim?.rationale].filter(Boolean).join(' ');
+  if (/\b(?:PL\s*67|Loi\s*67|Règle\s*(?:30|31|32|38|42))\b/i.test(blob)) return 'PL 67';
+  if (/\bLoi\s*31\b/i.test(blob)) return 'Loi 31';
+  if (/\bLoi\s*41\b/i.test(blob)) return 'Loi 41';
+  if (/\b(?:RAMQ|RGAM|AQPP|Règle\s*10|Entente)\b/i.test(blob)) return 'RAMQ · Entente';
+  return status === 'non-claimable' ? 'Hors entente' : 'PL 67 / RAMQ';
+}
+
+function normalizeClaimabilityData(rawClaim) {
+  if (!rawClaim || typeof rawClaim !== 'object') return null;
+  const status = normalizeClaimabilityStatus(rawClaim.status, rawClaim.statusLabel, rawClaim.rationale);
+  const en = typeof isDashEn === 'function' ? isDashEn() : false;
+  const shortStatusLabel = status === 'potentially-claimable'
+    ? (en ? 'Billable' : 'Facturable')
+    : (status === 'non-claimable'
+      ? (en ? 'Not billable' : 'Non facturable')
+      : (en ? 'Verify criteria' : 'Critères à vérifier'));
+  const rule = String(rawClaim.rule ?? '').trim();
+  const title = String(rawClaim.title ?? '').trim();
+  const rationale = String(rawClaim.rationale ?? '').trim();
+  if (!rule && !title && !rationale && !rawClaim.statusLabel) return null;
+  const conditionsToVerify = Array.isArray(rawClaim.conditionsToVerify)
+    ? rawClaim.conditionsToVerify.map((x) => String(x ?? '').trim()).filter(Boolean)
+    : [];
+  const exclusions = Array.isArray(rawClaim.exclusions)
+    ? rawClaim.exclusions.map((x) => String(x ?? '').trim()).filter(Boolean)
+    : [];
+  return {
+    ...rawClaim,
+    status,
+    statusLabel: shortStatusLabel,
+    lawLabel: inferClaimabilityLawLabel(rawClaim, status),
+    rule,
+    title,
+    rationale,
+    combinableHint: String(rawClaim.combinableHint ?? '').trim(),
+    conditionsToVerify,
+    exclusions,
+    sourceRef: String(rawClaim.sourceRef ?? '').trim(),
+    disclaimer: String(rawClaim.disclaimer ?? '').trim()
+      || (en
+        ? 'PL 67 / RAMQ documentation aid: manual verification and claim submission by the pharmacist are required.'
+        : 'Aide documentaire PL 67 / RAMQ : vérification et soumission manuelles par le pharmacien requises.'),
+  };
+}
+
 function normalizeSelfHostedReply(result, caseObj = null) {
   const data = result?.data && typeof result.data === 'object' ? result.data : {};
   const {
@@ -1847,8 +1911,10 @@ function normalizeSelfHostedReply(result, caseObj = null) {
           : [],
       }
     : undefined;
+  const normalizedClaim = normalizeClaimabilityData(safeData.claimability);
   return {
     ...safeData,
+    ...(normalizedClaim ? { claimability: normalizedClaim } : {}),
     ...(decisionRapide ? { decisionRapide } : {}),
     documentationOnly: true,
     triage: null,
@@ -2271,6 +2337,7 @@ const INITIAL_DOCUMENT_TITLE = (typeof document !== 'undefined' && document.titl
   ? document.title.replace(/^\(\d+\+?\)\s+/, '')
   : 'Pharmasoins — Tableau de la pharmacie';
 let currentAiAnalysis = null;
+let currentClaimabilityDetail = null;
 let currentAiCaseId = '';
 let currentAiRequestSeq = 0;
 let caseOpenSeq = 0;
@@ -2777,7 +2844,7 @@ async function ensureClinicalDocsMounted() {
   if (!dialogEl || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!clinicalDocsModulePromise) clinicalDocsModulePromise = import('/clinical-docs-view.js?v=20261226-p13');
+  if (!clinicalDocsModulePromise) clinicalDocsModulePromise = import('/clinical-docs-view.js?v=20261226-p14');
   const mod = await clinicalDocsModulePromise;
   if (!clinicalDocsController && mod?.mountClinicalDocsModal) {
     clinicalDocsController = mod.mountClinicalDocsModal(dialogEl, {
@@ -8785,8 +8852,6 @@ function resetCaseAiAndTransientUi({ clearCaptures = true } = {}) {
     $('ai-source-badge').textContent = '';
     $('ai-source-badge').hidden = true;
   }
-  if ($('ai-engine-meta')) $('ai-engine-meta').hidden = true;
-  text('ai-engine-meta-text', '');
   text('ai-decision-headline', '');
   text('ai-decision-rationale', '');
   text('ai-panel-status', '');
@@ -8799,6 +8864,8 @@ function resetCaseAiAndTransientUi({ clearCaptures = true } = {}) {
     $('ai-scores-box').hidden = true;
   }
 
+  currentClaimabilityDetail = null;
+  showModal($('claimability-detail-dialog'), false);
   if ($('ai-claimability-box')) {
     $('ai-claimability-box').hidden = true;
     delete $('ai-claimability-box').dataset.claimStatus;
@@ -8807,24 +8874,15 @@ function resetCaseAiAndTransientUi({ clearCaptures = true } = {}) {
     $('ai-claimability-status-pill').textContent = '';
     delete $('ai-claimability-status-pill').dataset.claimStatus;
   }
+  if ($('ai-claimability-law-pill')) {
+    $('ai-claimability-law-pill').textContent = '';
+    $('ai-claimability-law-pill').hidden = true;
+  }
   text('ai-claimability-rule', '');
   text('ai-claimability-rationale', '');
-  if ($('ai-claimability-conditions')) {
-    $('ai-claimability-conditions').replaceChildren?.();
-    $('ai-claimability-conditions').hidden = true;
-  }
-  text('ai-claimability-disclaimer', '');
 
   $('ai-references-list')?.replaceChildren?.();
   if ($('ai-references-empty')) $('ai-references-empty').hidden = false;
-
-  if ($('ai-explainer-details')) {
-    $('ai-explainer-details').hidden = true;
-    $('ai-explainer-details').open = false;
-  }
-  for (const id of ['ai-facts-list', 'ai-reasoning-list', 'ai-missing-list']) $(id)?.replaceChildren?.();
-  if ($('ai-missing-wrap')) $('ai-missing-wrap').hidden = true;
-  text('ai-disclaimer', '');
 
   if ($('calc-scores-wrap')) $('calc-scores-wrap').hidden = true;
   $('calc-scores-grid')?.replaceChildren?.();
@@ -8863,7 +8921,7 @@ function resetCaseAiAndTransientUi({ clearCaptures = true } = {}) {
   text('ai-preview-copy-status', '');
 
   for (const btnId of [
-    'ai-analyze-btn', 'pharmacist-reanalyze-btn', 'eval-ai-generate-btn',
+    'pharmacist-reanalyze-btn', 'eval-ai-generate-btn',
     'intervention-ai-draft-btn', 'followup-ai-apply-btn',
   ]) {
     if ($(btnId)) $(btnId).disabled = false;
@@ -9334,18 +9392,8 @@ function renderAiAnalysis(analysis, caseId = selected) {
       sourceBadge.hidden = false;
     }
   }
-  if ($('ai-engine-meta') && $('ai-engine-meta-text')) {
-    if (isLocalFallback) {
-      $('ai-engine-meta-text').textContent = '';
-      if (aiMeta?.lastFailureCode === 'timeout') {
-        text('ai-panel-status', 'Délai IA dépassé — cliquez sur « Régénérer ».');
-      }
-    } else {
-      const mod = aiMeta?.modelDisplay || AI_MANAGED_MODEL_LABEL;
-      const prov = aiMeta?.providerLabel || AI_MANAGED_PROVIDER_LABEL;
-      $('ai-engine-meta-text').textContent = `${mod} · ${prov}`;
-    }
-    $('ai-engine-meta').hidden = false;
+  if (isLocalFallback && aiMeta?.lastFailureCode === 'timeout') {
+    text('ai-panel-status', 'Délai IA dépassé — cliquez sur « Actualiser IA ».');
   }
   text('ai-decision-headline', decision.headline || '');
   text('ai-decision-rationale', decision.rationale || '');
@@ -9402,56 +9450,48 @@ function renderAiAnalysis(analysis, caseId = selected) {
   }
   if ($('ai-decision-card')) $('ai-decision-card').hidden = false;
 
-  const exp = analysis?.explainer ?? {};
-  if ($('ai-facts-list')) {
-    const facts = Array.isArray(exp.factsUsed) ? exp.factsUsed.filter(Boolean) : [];
-    $('ai-facts-list').replaceChildren(...facts.map((f) => el('li', '', f)));
-  }
-  if ($('ai-reasoning-list')) {
-    const steps = Array.isArray(exp.reasoningSteps) ? exp.reasoningSteps.filter(Boolean) : [];
-    $('ai-reasoning-list').replaceChildren(...steps.map((s) => el('li', '', s)));
-  }
-  const missing = Array.isArray(exp.missingInfo) ? exp.missingInfo.filter(Boolean) : [];
-  if ($('ai-missing-list')) {
-    $('ai-missing-list').replaceChildren(...missing.map((m) => el('li', '', m)));
-  }
-  if ($('ai-missing-wrap')) $('ai-missing-wrap').hidden = missing.length === 0;
-  text('ai-disclaimer', exp.disclaimer || 'Aide documentaire uniquement (sans triage ni plan de traitement automatisé) — la validation finale relève du pharmacien.');
-  if ($('ai-explainer-details')) {
-    $('ai-explainer-details').hidden = false;
-    $('ai-explainer-details').open = false;
-  }
-
   const claimBox = $('ai-claimability-box');
-  const claim = analysis?.claimability ?? null;
-  if (claimBox && claim && (claim.rule || claim.statusLabel)) {
-    const claimStatus = claim.status || 'verify-criteria';
+  const claim = normalizeClaimabilityData(analysis?.claimability ?? null);
+  currentClaimabilityDetail = claim;
+  if (claimBox && claim) {
+    const claimStatus = claim.status;
     claimBox.dataset.claimStatus = claimStatus;
     const pill = $('ai-claimability-status-pill');
     if (pill) {
       pill.dataset.claimStatus = claimStatus;
-      pill.textContent = claim.statusLabel || 'Critères à vérifier au comptoir';
+      pill.textContent = claim.statusLabel;
+    }
+    const lawPill = $('ai-claimability-law-pill');
+    if (lawPill) {
+      lawPill.textContent = claim.lawLabel || '';
+      lawPill.hidden = !claim.lawLabel;
     }
     text('ai-claimability-rule', [claim.rule, claim.title].filter(Boolean).join(' — '));
-    text('ai-claimability-rationale', claim.rationale || '');
-    const condHost = $('ai-claimability-conditions');
-    const conds = Array.isArray(claim.conditionsToVerify) ? claim.conditionsToVerify.filter(Boolean) : [];
-    if (condHost) {
-      condHost.replaceChildren(...conds.map(renderScannableBullet));
-      condHost.hidden = conds.length === 0;
-    }
-    text('ai-claimability-disclaimer', claim.disclaimer || 'Aide documentaire AQPP/RAMQ : vérification et soumission manuelles par le pharmacien requises.');
+    text('ai-claimability-rationale', claim.rationale || claim.conditionsToVerify?.[0] || '');
     claimBox.hidden = false;
   } else if (claimBox) {
     delete claimBox.dataset.claimStatus;
     claimBox.hidden = true;
   }
 
-  const refsList = $('ai-references-list');
   const refs = Array.isArray(analysis?.references) ? analysis.references : [];
+  renderAiReferencesList(refs);
+  const openSeqSnapshot = caseOpenSeq;
+  if (!refs.some((r) => r?.title && typeof r?.url === 'string' && r.url.startsWith('https://')) && selectedCase && selectedCase.id === targetCaseId) {
+    void pickClientCatalogReferences(selectedCase, analysis).then((matched) => {
+      if (!matched.length || selected !== targetCaseId || caseOpenSeq !== openSeqSnapshot) return;
+      if (analysis && typeof analysis === 'object') analysis.references = matched;
+      renderAiReferencesList(matched);
+    }).catch(() => {});
+  }
+  renderCalcScores(selectedCase);
+}
+
+function renderAiReferencesList(refs = []) {
+  const refsList = $('ai-references-list');
   if (refsList) {
     refsList.replaceChildren();
-    for (const ref of refs) {
+    for (const ref of Array.isArray(refs) ? refs : []) {
       if (!ref?.title || typeof ref.url !== 'string' || !ref.url.startsWith('https://')) continue;
       const li = document.createElement('li');
       const link = el('a', 'ai-ref-chip');
@@ -9466,7 +9506,123 @@ function renderAiAnalysis(analysis, caseId = selected) {
     }
   }
   if ($('ai-references-empty')) $('ai-references-empty').hidden = Boolean(refsList?.children?.length);
-  renderCalcScores(selectedCase);
+}
+
+function openClaimabilityDetailDialog(claim = currentClaimabilityDetail) {
+  const dialog = $('claimability-detail-dialog');
+  if (!dialog || !claim) return;
+  const pill = $('claimability-detail-status-pill');
+  if (pill) {
+    pill.dataset.claimStatus = claim.status;
+    pill.textContent = claim.statusLabel;
+  }
+  const lawPill = $('claimability-detail-law-pill');
+  if (lawPill) {
+    lawPill.textContent = claim.lawLabel || '';
+    lawPill.hidden = !claim.lawLabel;
+  }
+  text('claimability-detail-rule', [claim.rule, claim.title].filter(Boolean).join(' — '));
+  text('claimability-detail-rationale', claim.rationale || '');
+  const combEl = $('claimability-detail-combinable');
+  if (combEl) {
+    combEl.textContent = claim.combinableHint || '';
+    combEl.hidden = !claim.combinableHint;
+  }
+  const condWrap = $('claimability-detail-conditions-wrap');
+  const condList = $('claimability-detail-conditions');
+  if (condList && condWrap) {
+    condList.replaceChildren(...(claim.conditionsToVerify || []).map((c) => el('li', '', c)));
+    condWrap.hidden = condList.children.length === 0;
+  }
+  const exclWrap = $('claimability-detail-exclusions-wrap');
+  const exclList = $('claimability-detail-exclusions');
+  if (exclList && exclWrap) {
+    exclList.replaceChildren(...(claim.exclusions || []).map((x) => el('li', '', x)));
+    exclWrap.hidden = exclList.children.length === 0;
+  }
+  const srcEl = $('claimability-detail-source');
+  if (srcEl) {
+    srcEl.textContent = claim.sourceRef || '';
+    srcEl.hidden = !claim.sourceRef;
+  }
+  text('claimability-detail-disclaimer', claim.disclaimer || '');
+  showModal(dialog, true);
+}
+
+async function pickClientCatalogReferences(caseObj, analysis = null, maxRefs = 4) {
+  if (!caseObj || typeof caseObj !== 'object') return [];
+  const answers = caseObj.form?.answers ?? {};
+  const category = String(answers.category || caseObj.category || '').toLowerCase();
+  const reason = String(answers.reason || caseObj.reason || '').trim();
+  const clarification = String($('pharmacist-clarification')?.value ?? caseObj.clinical?.pharmacistClarification ?? '').trim();
+  const headline = String(analysis?.decisionRapide?.headline ?? '').trim();
+  const rationale = String(analysis?.decisionRapide?.rationale ?? '').trim();
+  const claimTitle = String(analysis?.claimability?.title ?? '').trim();
+  const isRoutineNewFile = category === 'nouveau-dossier' && !reason && !clarification && !headline;
+  if (isRoutineNewFile) return [];
+
+  const loaded = await ensureToolboxLoaded().catch(() => false);
+  if (!loaded || !toolboxModule?.searchReferences || !toolboxCatalog) return [];
+
+  const categoryFallbackTerms = {
+    voyage: ['voyage', 'paludisme', 'diarrhee'],
+    vaccination: ['vaccination', 'piq'],
+    cou: ['contraception', 'urgence'],
+    'nouveau-dossier': ['opq', 'ramq'],
+  };
+  const candidateQueries = [
+    reason,
+    headline,
+    clarification,
+    claimTitle,
+    rationale,
+    ...(categoryFallbackTerms[category] || []),
+  ]
+    .map((s) => String(s || '').trim())
+    .filter((s) => s.length >= 3);
+
+  const picked = [];
+  const seenUrls = new Set();
+  const addRef = (ref) => {
+    if (!ref?.title || typeof ref.url !== 'string' || !ref.url.startsWith('https://')) return;
+    if (seenUrls.has(ref.url) || picked.length >= maxRefs) return;
+    seenUrls.add(ref.url);
+    picked.push({
+      id: ref.id || '',
+      title: ref.title,
+      url: ref.url,
+      authority: ref.authority || '',
+      whyRelevant: ref.summary || '',
+    });
+  };
+
+  for (const rawQuery of candidateQueries) {
+    if (picked.length >= maxRefs) break;
+    const direct = toolboxModule.searchReferences(toolboxCatalog, { query: rawQuery });
+    for (const r of direct.slice(0, 2)) addRef(r);
+    if (picked.length >= maxRefs) break;
+    // Also probe meaningful clinical keywords extracted from longer sentences
+    const words = rawQuery
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 4 && !['avec', 'pour', 'dans', 'sans', 'plus', 'chez', 'patient', 'patiente', 'consultation', 'evaluation', 'suivi', 'pharmacien', 'pharmacie', 'clinique', 'traitement', 'symptomes', 'symptome', 'demande', 'dossier', 'nouveau', 'actuel', 'depuis', 'jours', 'semaines', 'mois'].includes(w));
+    for (const w of words.slice(0, 6)) {
+      if (picked.length >= maxRefs) break;
+      const matches = toolboxModule.searchReferences(toolboxCatalog, { query: w });
+      if (matches.length > 0 && matches.length <= 28) addRef(matches[0]);
+    }
+  }
+
+  // Fallback to authoritative Quebec clinical references if no specific clinical keyword matched
+  if (picked.length === 0) {
+    for (const q of ['inesss', 'opq', 'ramq']) {
+      const matches = toolboxModule.searchReferences(toolboxCatalog, { query: q });
+      if (matches.length) addRef(matches[0]);
+      if (picked.length >= 3) break;
+    }
+  }
+  return picked;
 }
 
 function buildPreviousAnalysisPayload(analysis, caseObj = selectedCase, clarificationSnapshot = '') {
@@ -9502,10 +9658,8 @@ function applyAnalysisClinicalDrafts(analysis, caseId = selected, { isReanalyze 
   const tpl = analysis.template || analysis.soapDraft?.template;
 
   if (isReanalyze) {
-    let updatedAny = false;
     if (soapEl && soapText) {
       soapEl.value = soapText;
-      updatedAny = true;
       if (tpl) {
         activeEvalTemplate = tpl;
         updateEvalTemplateButtons(activeEvalTemplate);
@@ -9513,7 +9667,6 @@ function applyAnalysisClinicalDrafts(analysis, caseId = selected, { isReanalyze 
     }
     if (summaryEl && summaryText) {
       summaryEl.value = summaryText;
-      updatedAny = true;
       syncPatientSummaryBadge(selectedCase);
     }
     if (actEl && analysis.actType && INTERVENTION_ACT_LABELS[analysis.actType]) {
@@ -9521,9 +9674,6 @@ function applyAnalysisClinicalDrafts(analysis, caseId = selected, { isReanalyze 
     }
     if (analysis.followUpSuggestion) {
       applyMergedFollowUpSuggestion(analysis.followUpSuggestion, caseId);
-    }
-    if (updatedAny) {
-      text('eval-message', 'Analyse, note SOAP et résumé patient actualisés avec vos précisions — révisez avant d’enregistrer.');
     }
     return;
   }
@@ -9600,7 +9750,6 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
       return;
     }
   }
-  if ($('ai-analyze-btn')) $('ai-analyze-btn').disabled = true;
   if ($('pharmacist-reanalyze-btn')) $('pharmacist-reanalyze-btn').disabled = true;
   text('ai-panel-status', '');
   startAiPanelLoading();
@@ -9628,7 +9777,6 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
     if (!piiCheck.allowed) {
       if (seq === currentAiRequestSeq) {
         stopAiPanelLoading();
-        if ($('ai-analyze-btn')) $('ai-analyze-btn').disabled = false;
         if ($('pharmacist-reanalyze-btn')) $('pharmacist-reanalyze-btn').disabled = false;
       }
       text('ai-panel-status', piiCheck.message);
@@ -9638,16 +9786,28 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   try {
     if (selfHosted) {
       const result = await runSelfHostedAiJson('analyze', { ...basePayload, ...requestExtras }, { signal, maxTokens: 4096 });
-      if (result.ok) reply = normalizeSelfHostedReply(result, targetCase);
-      else lastAiFailureMessage = result.message || '';
+      if (result.ok) {
+        reply = normalizeSelfHostedReply(result, targetCase);
+        if (!Array.isArray(reply.references) || !reply.references.length) {
+          reply.references = await pickClientCatalogReferences(targetCase, reply);
+        }
+      } else lastAiFailureMessage = result.message || '';
     } else if (localByok) {
       const result = await runLocalByokJson('analyze', { ...basePayload, ...requestExtras }, { signal, maxTokens: 4096 });
-      if (result.ok) reply = normalizeSelfHostedReply(result, targetCase);
-      else lastAiFailureMessage = result.message || '';
+      if (result.ok) {
+        reply = normalizeSelfHostedReply(result, targetCase);
+        if (!Array.isArray(reply.references) || !reply.references.length) {
+          reply.references = await pickClientCatalogReferences(targetCase, reply);
+        }
+      } else lastAiFailureMessage = result.message || '';
     } else if (cqlByok) {
       const result = await runCqlByokJson('analyze', { ...basePayload, ...requestExtras }, { signal, maxTokens: 4096 });
-      if (result.ok) reply = normalizeSelfHostedReply(result, targetCase);
-      else lastAiFailureMessage = result.message || '';
+      if (result.ok) {
+        reply = normalizeSelfHostedReply(result, targetCase);
+        if (!Array.isArray(reply.references) || !reply.references.length) {
+          reply.references = await pickClientCatalogReferences(targetCase, reply);
+        }
+      } else lastAiFailureMessage = result.message || '';
     } else if (!activeVault) {
       reply = await handoffFetch('pharmacy-ai-analyze', {
         id: caseId,
@@ -9688,7 +9848,6 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
   } finally {
     if (seq === currentAiRequestSeq) {
       stopAiPanelLoading();
-      if ($('ai-analyze-btn')) $('ai-analyze-btn').disabled = false;
       if ($('pharmacist-reanalyze-btn')) $('pharmacist-reanalyze-btn').disabled = false;
     }
   }
@@ -13406,7 +13565,7 @@ function clearSensitiveDashboardDom() {
   hideCql503Banner();
   clearCasePrint();
   for (const id of [
-    'claim-dialog', 'settings-qr-dialog', 'patient-link-dialog', 'ai-preview-dialog',
+    'claim-dialog', 'settings-qr-dialog', 'patient-link-dialog', 'ai-preview-dialog', 'claimability-detail-dialog',
     'assisted-dialog', 'patient-qr-dialog', 'toolbox-dialog', 'complete-confirm-dialog', 'delete-case-confirm-dialog', 'followup-edit-dialog', 'followup-action-dialog', 'tableau-donate-dialog',
   ]) {
     showModal($(id), false);
@@ -17191,16 +17350,18 @@ function bindDashboardOnce() {
     if (!selectedCase) return;
     const ctrl = await ensureClinicalDocsMounted();
     if (!ctrl) return;
-    ctrl.open(buildClinicalDocContextFromCase(selectedCase), { initialTab });
+    ctrl.open(buildClinicalDocContextFromCase(selectedCase), { initialTab, singleMode: true });
   };
-  onClick('case-lab-req-btn', () => { void openCaseClinicalDoc('lab'); });
-  onClick('case-doctor-notice-btn', () => { void openCaseClinicalDoc('doctor'); });
   onClick('intervention-lab-req-btn', () => { void openCaseClinicalDoc('lab'); });
   onClick('intervention-doctor-notice-btn', () => { void openCaseClinicalDoc('doctor'); });
-  onClick('case-fu-doctor-btn', () => { void openCaseClinicalDoc('doctor'); });
-  onClick('case-fu-lab-btn', () => { void openCaseClinicalDoc('lab'); });
   onClick('case-patient-plan-btn', () => { void openCaseClinicalDoc('patient'); });
   onClick('ai-refs-toolbox-btn', () => { void openToolboxDialog(); });
+  onClick('ai-claimability-detail-btn', () => { openClaimabilityDetailDialog(); });
+  onClick('claimability-detail-close', () => showModal($('claimability-detail-dialog'), false));
+  onClick('claimability-detail-ok', () => showModal($('claimability-detail-dialog'), false));
+  $('claimability-detail-dialog')?.addEventListener('click', (event) => {
+    if (event.target === $('claimability-detail-dialog')) showModal($('claimability-detail-dialog'), false);
+  });
   $('case-more-actions')?.addEventListener('click', (event) => {
     if (event.target?.closest?.('button')) {
       const det = $('case-more-actions');
@@ -17405,12 +17566,8 @@ function bindDashboardOnce() {
   $('ai-analysis-cancel-btn')?.addEventListener('click', () => {
     currentAiRequestSeq += 1;
     abortActiveCaseRequests();
-    if ($('ai-analyze-btn')) $('ai-analyze-btn').disabled = false;
     if ($('pharmacist-reanalyze-btn')) $('pharmacist-reanalyze-btn').disabled = false;
     text('ai-panel-status', 'Analyse annulée.');
-  });
-  $('ai-analyze-btn')?.addEventListener('click', () => {
-    void requestAiAnalysisForSelected({ force: true });
   });
   $('eval-ai-generate-btn')?.addEventListener('click', async () => {
     if (!selected || !selectedCase) return;

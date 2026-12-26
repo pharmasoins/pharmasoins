@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261226-p13">
+  <link rel="stylesheet" href="/intake.css?v=20261226-p14">
   <link rel="stylesheet" href="/vaccination.css?v=20261224-ux11">
   <script src="/theme.js?v=20261225-audit1"></script>
 </head>
@@ -518,8 +518,6 @@
                 <span id="case-detail-collapse-icon" class="case-detail-collapse-icon" aria-hidden="true">▾</span>
               </div>
               <div class="case-detail-context-actions">
-                <button type="button" id="case-lab-req-btn" class="secondary compact-btn">Requête labo</button>
-                <button type="button" id="case-doctor-notice-btn" class="secondary compact-btn">Avis médecin</button>
                 <button type="button" id="case-ping-team-btn" class="ghost compact-btn">Équipe</button>
                 <button type="button" id="case-urgent-toggle" class="urgent-toggle-btn" aria-pressed="false">Urgent</button>
                 <span id="case-elapsed-timer" class="case-elapsed-timer" aria-live="off" data-stopped="false">00:00</span>
@@ -728,9 +726,6 @@
                   <section class="ai-clinical-panel" id="ai-clinical-panel" tabindex="-1" aria-labelledby="ai-panel-title">
                     <div class="ai-panel-top">
                       <h5 id="ai-panel-title">Suggestion IA (pharmacien)</h5>
-                      <div class="ai-panel-top-actions">
-                        <button type="button" id="ai-analyze-btn" class="secondary compact-btn">Régénérer</button>
-                      </div>
                     </div>
                     <p id="ai-panel-status" class="small muted" role="status" aria-live="polite"></p>
                     <div id="ai-analysis-loading" class="ai-analysis-loading" hidden aria-busy="true">
@@ -784,7 +779,7 @@
                         <div class="eval-label-row">
                           <label for="pharmacist-clarification">Précisions cliniques (DSQ, examens)</label>
                           <div class="actions">
-                            <button type="button" id="pharmacist-reanalyze-btn" class="secondary compact-btn" title="Met à jour l’analyse, la note clinique et le plan patient avec vos précisions">Actualiser IA</button>
+                            <button type="button" id="pharmacist-reanalyze-btn" class="primary compact-btn" title="Met à jour la suggestion IA, la facturation, les références, la note clinique et le plan patient avec vos précisions">Actualiser IA</button>
                           </div>
                         </div>
                         <textarea id="pharmacist-clarification" rows="6" maxlength="2000" placeholder="Conditions, médication DSQ, observations cliniques…"></textarea>
@@ -820,15 +815,16 @@
                         <div class="eval-label-row">
                           <label for="eval-assessment">Note clinique</label>
                           <div class="eval-ai-toolbar">
+                            <span id="eval-template-prefix" class="eval-template-prefix small muted">Modèle</span>
                             <select id="eval-template-select" class="eval-template-select" aria-label="Modèle de note clinique">
-                              <option value="soap" selected>Modèle : SOAP</option>
-                              <option value="soapier">Modèle : SOAPIER</option>
-                              <option value="plan-de-soins">Modèle : Plan de soins</option>
-                              <option value="dap">Modèle : DAP</option>
-                              <option value="condition-mineure">Modèle : Condition mineure</option>
-                              <option value="ajustement">Modèle : Ajustement</option>
+                              <option value="soap" selected>SOAP</option>
+                              <option value="soapier">SOAPIER</option>
+                              <option value="plan-de-soins">Plan de soins</option>
+                              <option value="dap">DAP</option>
+                              <option value="condition-mineure">Condition mineure</option>
+                              <option value="ajustement">Ajustement</option>
                             </select>
-                            <button type="button" id="eval-ai-generate-btn" class="primary compact-btn">Générer note et plan (IA)</button>
+                            <button type="button" id="eval-ai-generate-btn" class="secondary compact-btn" title="Réécrire uniquement la note clinique selon le modèle choisi">Note (IA)</button>
                           </div>
                         </div>
                         <div id="eval-template-confirm" class="eval-template-confirm" hidden>
@@ -847,42 +843,46 @@
                   <div id="intervention-block" class="intervention-subsection">
                     <input type="hidden" id="intervention-act" value="consultation">
                     <div class="pharm-plan-split">
-                      <div class="field patient-summary-field">
-                        <div class="eval-label-row">
-                          <span class="patient-summary-heading">
-                            <label id="patient-plan-section-label" for="intervention-patient-summary">Plan d’action patient</label>
-                            <span id="patient-summary-review-badge" class="section-role-badge">Ébauche à réviser</span>
-                          </span>
-                          <div class="actions">
-                            <button type="button" id="intervention-ai-draft-btn" class="ghost compact-btn">Affiner (IA)</button>
+                      <div class="pharm-plan-left">
+                        <div class="field patient-summary-field">
+                          <div class="eval-label-row">
+                            <span class="patient-summary-heading">
+                              <label id="patient-plan-section-label" for="intervention-patient-summary">Plan d’action patient</label>
+                              <span id="patient-summary-review-badge" class="section-role-badge">Ébauche à réviser</span>
+                            </span>
+                            <div class="actions">
+                              <button type="button" id="intervention-ai-draft-btn" class="ghost compact-btn">Affiner (IA)</button>
+                            </div>
                           </div>
+                          <textarea id="intervention-patient-summary" rows="4" maxlength="2000" placeholder="Plan simple et clair remis au patient (posologie, attentes, signaux d’alarme)…"></textarea>
+                          <div class="actions patient-plan-actions">
+                            <button type="button" id="case-patient-plan-btn" class="primary compact-btn">Plan patient PDF / Personnaliser</button>
+                            <button type="button" id="copy-patient-summary-btn" class="secondary compact-btn">Copier texte simple</button>
+                          </div>
+                          <p id="patient-summary-sync-badge" class="patient-summary-sync-badge small muted" role="status" aria-live="polite" hidden></p>
                         </div>
-                        <textarea id="intervention-patient-summary" rows="4" maxlength="2000" placeholder="Plan simple et clair remis au patient (posologie, attentes, signaux d’alarme)…"></textarea>
-                        <div class="actions patient-plan-actions">
-                          <button type="button" id="case-patient-plan-btn" class="primary compact-btn">Plan patient PDF / Personnaliser</button>
-                          <button type="button" id="copy-patient-summary-btn" class="secondary compact-btn">Copier texte simple</button>
-                        </div>
-                        <p id="patient-summary-sync-badge" class="patient-summary-sync-badge small muted" role="status" aria-live="polite" hidden></p>
-                      </div>
 
-                      <aside class="pharm-plan-side">
                         <div id="ai-references-card" class="ai-references-strip">
                           <div class="ai-ref-head">
                             <span id="ai-ref-label" class="ai-ref-label">Références cliniques</span>
                             <button type="button" id="ai-refs-toolbox-btn" class="ghost compact-btn">Boîte à outils</button>
                           </div>
                           <ul id="ai-references-list" class="ai-ref-chips"></ul>
-                          <p id="ai-references-empty" class="small muted ai-ref-empty">Les références utilisées par l’IA s’afficheront ici.</p>
+                          <p id="ai-references-empty" class="small muted ai-ref-empty">Les références cliniques pertinentes s’afficheront ici.</p>
                         </div>
+                      </div>
 
+                      <aside class="pharm-plan-side">
                         <div id="ai-claimability-box" class="ai-claimability-box" hidden>
                           <div class="ai-claimability-head">
-                            <span id="ai-claimability-status-pill" class="claimability-pill" data-claim-status="verify-criteria"></span>
-                            <strong id="ai-claimability-rule"></strong>
+                            <div class="ai-claimability-badges">
+                              <span id="ai-claimability-status-pill" class="claimability-pill" data-claim-status="verify-criteria"></span>
+                              <span id="ai-claimability-law-pill" class="claimability-law-pill" hidden></span>
+                            </div>
+                            <button type="button" id="ai-claimability-detail-btn" class="claimability-expand-btn" aria-haspopup="dialog" aria-controls="claimability-detail-dialog" aria-label="Voir les critères détaillés de facturation" title="Voir les critères détaillés de facturation">+</button>
                           </div>
-                          <p id="ai-claimability-rationale" class="small"></p>
-                          <ul id="ai-claimability-conditions" class="ai-claimability-conditions" hidden></ul>
-                          <p id="ai-claimability-disclaimer" class="small muted"></p>
+                          <strong id="ai-claimability-rule" class="ai-claimability-rule"></strong>
+                          <p id="ai-claimability-rationale" class="ai-claimability-rationale small"></p>
                         </div>
                       </aside>
                     </div>
@@ -917,29 +917,12 @@
                       </details>
                     </div>
 
-                    <p id="pharm-ai-judgment-disclaimer" class="pharm-ai-disclaimer small muted">L’IA est un outil d’aide à la documentation et ne remplace pas le jugement professionnel du pharmacien.</p>
                     <p class="status" id="intervention-message" role="status" aria-live="polite"></p>
                     <button type="button" id="eval-save-btn" class="primary" hidden>Enregistrer l’évaluation</button>
                   </div>
 
-                  <div id="ai-engine-meta" class="ai-footer-bar" hidden>
-                    <details id="ai-explainer-details" class="clinixio-details ai-explainer-details ai-explainer-inline" hidden>
-                      <summary>
-                        <span>Raisonnement IA</span>
-                        <span id="ai-engine-meta-text" class="ai-engine-meta-text small muted"></span>
-                      </summary>
-                      <div class="ai-explainer-body">
-                        <h6>Faits cliniques utilisés</h6>
-                        <ul id="ai-facts-list"></ul>
-                        <h6>Étapes d’analyse</h6>
-                        <ol id="ai-reasoning-list"></ol>
-                        <div id="ai-missing-wrap" hidden>
-                          <h6>Données à confirmer</h6>
-                          <ul id="ai-missing-list"></ul>
-                        </div>
-                        <p id="ai-disclaimer" class="small muted"></p>
-                      </div>
-                    </details>
+                  <div id="ai-engine-meta" class="ai-footer-bar">
+                    <p id="pharm-ai-judgment-disclaimer" class="pharm-ai-disclaimer small muted">L’IA est un outil d’aide à la documentation et ne remplace pas le jugement professionnel du pharmacien.</p>
                     <button type="button" id="ai-open-settings-btn" class="ghost compact-btn ai-footer-settings-btn">Paramètres IA</button>
                   </div>
                     </div>
@@ -976,8 +959,6 @@
                     <div class="actions">
                       <button type="button" id="followup-ai-apply-btn" class="primary">Planifier suivi (IA)</button>
                       <button type="button" id="no-followup-btn" class="secondary">Aucun suivi</button>
-                      <button type="button" id="case-fu-doctor-btn" class="secondary">Avis médecin</button>
-                      <button type="button" id="case-fu-lab-btn" class="secondary">Requête labo</button>
                     </div>
                   </div>
                   <ul id="case-followups-list" class="patient-followups-list"></ul>
@@ -3415,6 +3396,35 @@
   <section id="case-print-sheet" class="case-print-sheet" hidden aria-hidden="true"></section>
   <section id="schedule-print-sheet" class="schedule-print-sheet" hidden aria-hidden="true"></section>
 
+  <dialog id="claimability-detail-dialog" class="staff-modal modal-dialog claimability-detail-dialog" aria-labelledby="claimability-detail-title">
+    <div class="dashboard-topbar">
+      <h2 id="claimability-detail-title">Critères de facturation</h2>
+      <button type="button" class="secondary" id="claimability-detail-close" aria-label="Fermer">×</button>
+    </div>
+    <div class="claimability-detail-body">
+      <div class="claimability-detail-badges">
+        <span id="claimability-detail-status-pill" class="claimability-pill" data-claim-status="verify-criteria"></span>
+        <span id="claimability-detail-law-pill" class="claimability-law-pill" hidden></span>
+      </div>
+      <h3 id="claimability-detail-rule" class="claimability-detail-rule"></h3>
+      <p id="claimability-detail-rationale" class="claimability-detail-rationale"></p>
+      <p id="claimability-detail-combinable" class="small claimability-detail-combinable" hidden></p>
+      <div id="claimability-detail-conditions-wrap" class="claimability-detail-section" hidden>
+        <h4 id="claimability-detail-conditions-heading">Conditions à vérifier au comptoir</h4>
+        <ul id="claimability-detail-conditions" class="ai-claimability-conditions"></ul>
+      </div>
+      <div id="claimability-detail-exclusions-wrap" class="claimability-detail-section" hidden>
+        <h4 id="claimability-detail-exclusions-heading">Exclusions et limites</h4>
+        <ul id="claimability-detail-exclusions" class="ai-claimability-conditions"></ul>
+      </div>
+      <p id="claimability-detail-source" class="small muted" hidden></p>
+      <p id="claimability-detail-disclaimer" class="small muted claimability-detail-disclaimer"></p>
+    </div>
+    <div class="actions claimability-detail-actions">
+      <button type="button" id="claimability-detail-ok" class="secondary">Fermer</button>
+    </div>
+  </dialog>
+
   <dialog id="ai-preview-dialog" class="staff-modal modal-dialog ai-preview-dialog" aria-labelledby="ai-preview-dialog-title">
     <div class="dashboard-topbar">
       <h2 id="ai-preview-dialog-title">Aperçu dépersonnalisé</h2>
@@ -3844,7 +3854,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261226-p13"></script>
-  <script type="module" src="/site-lang.js?v=20261226-p13"></script>
+  <script type="module" src="/tableau.js?v=20261226-p14"></script>
+  <script type="module" src="/site-lang.js?v=20261226-p14"></script>
 </body>
 </html>

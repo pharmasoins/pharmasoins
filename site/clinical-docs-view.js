@@ -78,7 +78,8 @@ async function copyText(str) {
 export function mountClinicalDocsModal(dialogEl, options = {}) {
   if (!dialogEl) return null;
 
-  let activeTab = 'doctor'; // 'doctor' | 'lab' | 'patient'
+  let activeTab = 'doctor';
+  let singleMode = true; // 'doctor' | 'lab' | 'patient'
   let currentCtx = {};
   let docState = null;
   let labState = null;
@@ -126,6 +127,7 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     head.append(titleWrap, closeBtn);
 
     const tabsRow = el('div', 'cdoc-tabs');
+    tabsRow.id = 'cdoc-tabs';
     tabsRow.setAttribute('role', 'tablist');
     for (const [id, fr, enStr] of [
       ['doctor', 'Avis médecin', 'Doctor notice'],
@@ -358,10 +360,25 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     bindEvents();
   }
 
-  function applyLang() {
+  function syncModalTitle() {
     const en = isEn();
     const title = q('cdoc-title');
-    if (title) title.textContent = en ? 'Clinical Documents' : 'Documents cliniques';
+    if (!title) return;
+    if (!singleMode) {
+      title.textContent = en ? 'Clinical Documents' : 'Documents cliniques';
+      return;
+    }
+    const labels = {
+      doctor: en ? 'Doctor notice' : 'Avis médecin',
+      lab: en ? 'Lab requisition' : 'Requête d’analyses de laboratoire',
+      patient: en ? 'Patient action plan' : 'Plan d’action patient',
+    };
+    title.textContent = labels[activeTab] || (en ? 'Clinical Documents' : 'Documents cliniques');
+  }
+
+  function applyLang() {
+    const en = isEn();
+    syncModalTitle();
     for (const btn of dialogEl.querySelectorAll('.cdoc-tab-btn')) {
       btn.textContent = en ? btn.dataset.labelEn : btn.dataset.labelFr;
     }
@@ -396,12 +413,15 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
 
   function setActiveTab(tab) {
     activeTab = ['doctor', 'lab', 'patient'].includes(tab) ? tab : 'doctor';
+    const tabsRow = q('cdoc-tabs');
+    if (tabsRow) tabsRow.hidden = Boolean(singleMode);
     for (const btn of dialogEl.querySelectorAll('.cdoc-tab-btn')) {
       btn.setAttribute('aria-selected', String(btn.dataset.cdocTab === activeTab));
     }
     q('cdoc-pane-doctor').hidden = activeTab !== 'doctor';
     q('cdoc-pane-lab').hidden = activeTab !== 'lab';
     q('cdoc-pane-patient').hidden = activeTab !== 'patient';
+    syncModalTitle();
     setStatus('');
   }
 
@@ -932,9 +952,11 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     q('cdoc-plan-ai')?.addEventListener('click', () => { void runAiAssist('patient'); });
   }
 
-  function open(ctx = {}, { initialTab = 'doctor' } = {}) {
+  function open(ctx = {}, { initialTab = 'doctor', singleMode: isSingle = true } = {}) {
     const en = isEn();
     const locale = en ? 'en' : 'fr';
+    singleMode = Boolean(isSingle);
+    activeTab = ['doctor', 'lab', 'patient'].includes(initialTab) ? initialTab : 'doctor';
     currentCtx = ctx || {};
     patientMeta = {
       name: String(ctx.patientName || '').trim(),

@@ -490,29 +490,28 @@ try {
   await staffPage.locator('#pharmacist-reanalyze-btn').waitFor({ state: 'visible' });
   const aiPanelText = await staffPage.locator('#ai-clinical-panel').innerText();
   assert.doesNotMatch(aiPanelText, /Sans PII|IA OpenCode Go|Pharmasoins MCP|DKG clinique/i);
-  assert.ok((await staffPage.locator('#ai-disclaimer').innerText()).length < 240, 'AI disclaimer must stay short');
-  assert.equal(await staffPage.locator('#ai-explainer-details').evaluate((el) => el.open), false);
-  assert.doesNotMatch(await staffPage.locator('#ai-engine-meta-text').innerText(), /Analyse déterministe sans transmission externe/i);
+  assert.ok((await staffPage.locator('#pharm-ai-judgment-disclaimer').innerText()).length < 240, 'AI disclaimer must stay short');
+  assert.equal(await staffPage.locator('#ai-explainer-details').count(), 0, 'redundant #ai-explainer-details must be removed');
   assert.doesNotMatch(await staffPage.locator('#ai-source-badge').innerText(), /Analyse déterministe sans transmission externe/i);
 
   const footerCheck = await staffPage.evaluate(() => {
     const bar = document.getElementById('ai-engine-meta');
-    const explainer = document.getElementById('ai-explainer-details');
+    const disclaimer = document.getElementById('pharm-ai-judgment-disclaimer');
     const settingsBtn = document.getElementById('ai-open-settings-btn');
     const barRect = bar?.getBoundingClientRect();
-    const expRect = explainer?.getBoundingClientRect();
+    const discRect = disclaimer?.getBoundingClientRect();
     const setRect = settingsBtn?.getBoundingClientRect();
     return {
       isFooterBar: Boolean(bar?.classList.contains('ai-footer-bar')),
-      explainerInside: Boolean(bar && explainer && bar.contains(explainer)),
+      disclaimerInside: Boolean(bar && disclaimer && bar.contains(disclaimer)),
       settingsInside: Boolean(bar && settingsBtn && bar.contains(settingsBtn)),
-      settingsOnRight: Boolean(expRect && setRect && setRect.left >= expRect.left && barRect && setRect.right <= barRect.right + 2),
+      settingsOnRight: Boolean(discRect && setRect && setRect.left >= discRect.left && barRect && setRect.right <= barRect.right + 2),
       singleLineBar: Boolean(barRect && barRect.height <= 64),
     };
   });
   assert.deepEqual(footerCheck, {
     isFooterBar: true,
-    explainerInside: true,
+    disclaimerInside: true,
     settingsInside: true,
     settingsOnRight: true,
     singleLineBar: true,
@@ -576,15 +575,29 @@ try {
   assert.match(await staffPage.locator('#ai-attention-box').innerText(), /Pénicilline/);
   await staffPage.locator('#ai-claimability-box').waitFor({ state: 'visible' });
   assert.match(await staffPage.locator('#ai-claimability-rule').innerText(), /Règle|AQPP/i);
-  assert.match(await staffPage.locator('#ai-claimability-box').innerText(), /vérif|Critères/i);
+  assert.match(await staffPage.locator('#ai-claimability-box').innerText(), /vérif|Critères|Facturable/i);
+  await staffPage.locator('#ai-claimability-detail-btn').click();
+  await staffPage.locator('#claimability-detail-dialog[open]').waitFor();
+  assert.match(await staffPage.locator('#claimability-detail-rule').innerText(), /Règle|AQPP/i);
+  await staffPage.locator('#claimability-detail-close').click();
+  await staffPage.locator('#claimability-detail-dialog[open]').waitFor({ state: 'detached' });
   assert.ok((await staffPage.locator('#ai-references-list li a').count()) >= 1);
   const firstRefHref = await staffPage.locator('#ai-references-list li a').first().getAttribute('href');
   assert.match(firstRefHref ?? '', /^https:\/\//);
 
-  // Pharmacist clarification triggers re-analysis -> AI draft/intervention/follow-up.
+  // Verify single-purpose clinical document modals hide cross-tabs.
+  await staffPage.locator('#case-patient-plan-btn').click();
+  await staffPage.locator('#clinical-docs-dialog[open]').waitFor();
+  assert.equal(await staffPage.locator('#cdoc-tabs').isVisible(), false, 'Plan patient modal must hide Avis médecin / Lab tabs');
+  assert.match(await staffPage.locator('#cdoc-title').innerText(), /Plan d’action patient/i);
+  await staffPage.locator('#cdoc-close').click();
+  await staffPage.locator('#clinical-docs-dialog[open]').waitFor({ state: 'detached' });
+
+  // Pharmacist clarification triggers re-analysis -> AI draft/intervention/follow-up (without noisy eval-message banner).
   await staffPage.locator('#pharmacist-clarification').fill('Exsudat blanc visible à l’examen.');
   await staffPage.locator('#pharmacist-reanalyze-btn').click();
-  await staffPage.waitForFunction(() => /Exsudat blanc/.test(document.getElementById('ai-facts-list')?.textContent ?? ''));
+  await staffPage.waitForFunction(() => /Exsudat blanc/.test(document.getElementById('eval-assessment')?.value ?? '') || !document.getElementById('pharmacist-reanalyze-btn')?.disabled);
+  assert.doesNotMatch(await staffPage.locator('#eval-message').innerText(), /actualisés avec vos précisions/i);
 
   assert.equal(
     await staffPage.locator('#eval-template-select').inputValue(),
@@ -637,6 +650,7 @@ try {
     assert.match(pdfSnap.text, /S — Subjectif/);
     assert.match(pdfSnap.text, /Résumé simplifié pour le patient/);
     await staffPage.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await staffPage.locator('#case-more-actions-summary').click();
     await staffPage.locator('#print-case-btn').click();
     assert.equal(await staffPage.evaluate(() => window.__casePrintSnaps.length), 2);
   } finally {
@@ -968,7 +982,7 @@ try {
   await staffPage.route('**/api/ai/analyze', sophieRouteHandler);
   await sophieCard.click();
   await staffPage.waitForFunction(() => /Sophie Gagnon/.test(document.getElementById('case-detail-title')?.textContent ?? ''));
-  for (const hiddenSel of ['#ai-decision-card', '#ai-claimability-box', '#ai-explainer-details']) {
+  for (const hiddenSel of ['#ai-decision-card', '#ai-claimability-box']) {
     assert.equal(await staffPage.locator(hiddenSel).isVisible(), false, `${hiddenSel} must reset hidden on newly opened consultation`);
   }
   assert.equal(await staffPage.locator('#ai-references-list li').count(), 0, 'prior references must clear on newly opened consultation');
@@ -983,7 +997,7 @@ try {
     const status = document.getElementById('ai-panel-status')?.textContent ?? '';
     return Boolean((loader && !loader.hidden) || /Analyse clinique en cours/.test(status));
   });
-  for (const hiddenSel of ['#ai-decision-card', '#ai-claimability-box', '#ai-explainer-details']) {
+  for (const hiddenSel of ['#ai-decision-card', '#ai-claimability-box']) {
     assert.equal(await staffPage.locator(hiddenSel).isVisible(), false, `${hiddenSel} must remain hidden while new case AI loads`);
   }
   assert.equal(await staffPage.locator('#ai-references-list li').count(), 0, 'references must stay empty while new case AI loads');

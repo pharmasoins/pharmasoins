@@ -1004,21 +1004,21 @@ try {
   const ws1AnalyzeJson = JSON.parse(ws1AnalyzePayloads[0].body);
   assert.ok(Array.isArray(ws1AnalyzeJson.notes) && ws1AnalyzeJson.notes.some((n) => /38,5 °C/.test(String(n))));
 
-  // Section 3 (Pharmacist View): side-by-side .pharm-plan-grid, collapsed #ai-explainer-details in .ai-footer-bar,
+  // Section 3 (Pharmacist View): side-by-side .pharm-plan-grid, compact .ai-footer-bar,
   // zero MCP/DKG/deterministic noise, #ai-preview-dialog, and #export-case-pdf-btn print sheet.
-  assert.equal(await ws1.locator('#ai-explainer-details').evaluate((el) => el.open), false);
-  assert.ok((await ws1.locator('#ai-disclaimer').innerText()).length < 240, 'AI disclaimer must stay short');
+  assert.equal(await ws1.locator('#ai-explainer-details').count(), 0);
+  assert.ok((await ws1.locator('#pharm-ai-judgment-disclaimer').innerText()).length < 240, 'AI disclaimer must stay short');
   assert.doesNotMatch(await ws1.locator('body').innerText(), /Sans PII|IA OpenCode Go|Pharmasoins MCP|DKG clinique|Analyse déterministe sans transmission externe/i);
   assert.equal(
     await ws1.evaluate(() => {
       const bar = document.getElementById('ai-engine-meta');
-      const exp = document.getElementById('ai-explainer-details');
+      const disc = document.getElementById('pharm-ai-judgment-disclaimer');
       const btn = document.getElementById('ai-open-settings-btn');
-      return Boolean(bar?.classList.contains('ai-footer-bar') && exp && btn && bar.contains(exp) && bar.contains(btn)
-        && btn.getBoundingClientRect().left >= exp.getBoundingClientRect().left);
+      return Boolean(bar?.classList.contains('ai-footer-bar') && disc && btn && bar.contains(disc) && bar.contains(btn)
+        && btn.getBoundingClientRect().left >= disc.getBoundingClientRect().left);
     }),
     true,
-    'compact .ai-footer-bar aligns #ai-explainer-details and #ai-open-settings-btn',
+    'compact .ai-footer-bar aligns #pharm-ai-judgment-disclaimer and #ai-open-settings-btn',
   );
   await ws1.locator('#ai-claimability-box').waitFor({ state: 'visible' });
   assert.equal(

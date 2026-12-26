@@ -428,18 +428,18 @@ try {
   await signin.locator('#pharmacist-reanalyze-btn').waitFor({ state: 'visible' });
   await signin.locator('#ai-decision-card').waitFor({ state: 'visible' });
   assert.doesNotMatch(await signin.locator('body').innerText(), /Sans PII|IA OpenCode Go|Pharmasoins MCP|DKG clinique|Analyse déterministe sans transmission externe/i);
-  assert.ok((await signin.locator('#ai-disclaimer').innerText()).length < 240, 'AI disclaimer must stay short');
-  assert.equal(await signin.locator('#ai-explainer-details').evaluate((el) => el.open), false);
+  assert.ok((await signin.locator('#pharm-ai-judgment-disclaimer').innerText()).length < 240, 'AI disclaimer must stay short');
+  assert.equal(await signin.locator('#ai-explainer-details').count(), 0);
   assert.equal(
     await signin.evaluate(() => {
       const bar = document.getElementById('ai-engine-meta');
-      const exp = document.getElementById('ai-explainer-details');
+      const disc = document.getElementById('pharm-ai-judgment-disclaimer');
       const btn = document.getElementById('ai-open-settings-btn');
-      return Boolean(bar?.classList.contains('ai-footer-bar') && exp && btn && bar.contains(exp) && bar.contains(btn)
-        && btn.getBoundingClientRect().left >= exp.getBoundingClientRect().left);
+      return Boolean(bar?.classList.contains('ai-footer-bar') && disc && btn && bar.contains(disc) && bar.contains(btn)
+        && btn.getBoundingClientRect().left >= disc.getBoundingClientRect().left);
     }),
     true,
-    '#ai-explainer-details and #ai-open-settings-btn sit in compact .ai-footer-bar',
+    '#pharm-ai-judgment-disclaimer and #ai-open-settings-btn sit in compact .ai-footer-bar',
   );
   await signin.locator('#ai-claimability-box').waitFor({ state: 'visible' });
   assert.equal(
