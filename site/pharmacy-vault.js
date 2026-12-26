@@ -575,10 +575,14 @@ function createDefaultToolsState() {
 export const DEFAULT_CHAT_TAB_ID = 'lab-general';
 const MAX_CHAT_TABS = 50;
 const MAX_CHAT_MESSAGES = 2000;
+const MAX_CHAT_STICKIES = 30;
 const MAX_CHAT_LINKS_PER_MSG = 5;
 const MAX_LOCAL_CHAT_SENDERS = 12;
 const CHAT_LINK_KINDS = new Set(['consultation', 'followup', 'vaccination']);
 const CHAT_ROLES = new Set(['pharmacist', 'atp', 'intern', 'resident', 'student', 'admin']);
+const CHAT_ASSIGNEE_ROLES = new Set(['comptoir', 'atp', 'pharmacist']);
+const CHAT_TASK_STATUSES = new Set(['todo', 'doing', 'done']);
+const CHAT_STICKY_COLORS = new Set(['amber', 'blue', 'teal', 'rose']);
 const memoryChatStorage = new Map();
 
 function normalizeChatLink(raw) {
@@ -638,6 +642,13 @@ function normalizeChatMessage(raw) {
     }
   }
   if (!text && links.length === 0) return null;
+  const assigneeRaw = cleanStr(raw.assigneeRole, 24).toLowerCase();
+  const assigneeRole = CHAT_ASSIGNEE_ROLES.has(assigneeRaw) ? assigneeRaw : '';
+  const isTask = Boolean(raw.isTask);
+  const taskStatusRaw = cleanStr(raw.taskStatus, 16).toLowerCase();
+  const taskStatus = isTask
+    ? (CHAT_TASK_STATUSES.has(taskStatusRaw) ? taskStatusRaw : 'todo')
+    : '';
   return {
     id,
     tabId,
@@ -648,7 +659,33 @@ function normalizeChatMessage(raw) {
     senderDeviceId: cleanStr(raw.senderDeviceId, 48),
     text,
     links,
+    urgent: Boolean(raw.urgent),
+    assigneeRole,
+    isTask,
+    taskStatus,
+    taskCompletedBy: taskStatus === 'done' ? cleanStr(raw.taskCompletedBy, 120) : '',
+    taskCompletedAt: taskStatus === 'done' ? (Number(raw.taskCompletedAt) || 0) : 0,
+    updatedAt: Number(raw.updatedAt) || Number(raw.createdAt) || 0,
     createdAt: Number(raw.createdAt) || 0,
+  };
+}
+
+function normalizeChatSticky(raw) {
+  if (!isObj(raw)) return null;
+  const id = cleanStr(raw.id, 64);
+  const text = cleanMultiline(raw.text, 400);
+  if (!id || !text) return null;
+  const colorRaw = cleanStr(raw.color, 16).toLowerCase();
+  const color = CHAT_STICKY_COLORS.has(colorRaw) ? colorRaw : 'amber';
+  const roleRaw = cleanStr(raw.authorRole, 24).toLowerCase();
+  return {
+    id,
+    text,
+    color,
+    authorName: cleanStr(raw.authorName, 120),
+    authorRole: CHAT_ROLES.has(roleRaw) ? roleRaw : '',
+    createdAt: Number(raw.createdAt) || 0,
+    updatedAt: Number(raw.updatedAt) || Number(raw.createdAt) || 0,
   };
 }
 
@@ -666,6 +703,7 @@ function createDefaultChatState() {
       },
     ],
     messages: [],
+    stickies: [],
     updatedAt: 0,
   };
 }
@@ -701,9 +739,20 @@ function normalizeChatState(raw) {
   }
   const tabs = [...tabMap.values()].slice(0, MAX_CHAT_TABS);
   const messages = sortChatMessages([...msgMap.values()]);
+  const stickyMap = new Map();
+  for (const item of Array.isArray(raw.stickies) ? raw.stickies : []) {
+    const st = normalizeChatSticky(item);
+    if (!st) continue;
+    const prev = stickyMap.get(st.id);
+    if (!prev || st.updatedAt >= prev.updatedAt) stickyMap.set(st.id, st);
+  }
+  const stickies = [...stickyMap.values()]
+    .sort((a, b) => (b.updatedAt - a.updatedAt) || String(a.id).localeCompare(String(b.id)))
+    .slice(0, MAX_CHAT_STICKIES);
   return {
     tabs,
     messages,
+    stickies,
     updatedAt: Number(raw.updatedAt) || 0,
   };
 }
@@ -725,13 +774,25 @@ function mergeChatState(target, incoming) {
   }
   const msgMap = new Map(base.messages.map((m) => [m.id, m]));
   for (const msg of inc.messages) {
-    if (!msgMap.has(msg.id)) msgMap.set(msg.id, msg);
+    const prev = msgMap.get(msg.id);
+    if (!prev || (msg.updatedAt || msg.createdAt || 0) >= (prev.updatedAt || prev.createdAt || 0)) {
+      msgMap.set(msg.id, msg);
+    }
+  }
+  const stickyMap = new Map(base.stickies.map((s) => [s.id, s]));
+  for (const st of inc.stickies) {
+    const prev = stickyMap.get(st.id);
+    if (!prev || st.updatedAt >= prev.updatedAt) stickyMap.set(st.id, st);
   }
   const mergedTabs = [...tabMap.values()].slice(0, MAX_CHAT_TABS);
   const mergedMessages = sortChatMessages([...msgMap.values()]);
+  const mergedStickies = [...stickyMap.values()]
+    .sort((a, b) => (b.updatedAt - a.updatedAt) || String(a.id).localeCompare(String(b.id)))
+    .slice(0, MAX_CHAT_STICKIES);
   return {
     tabs: mergedTabs,
     messages: mergedMessages,
+    stickies: mergedStickies,
     updatedAt: Math.max(base.updatedAt, inc.updatedAt),
   };
 }
@@ -742,17 +803,25 @@ export function computeChatUnreadSummary(chat, { sessionId = '', readCursors = {
   const byTab = {};
   const latestByTab = {};
   let total = 0;
+  let openTasks = 0;
+  let urgentUnread = 0;
   for (const m of state.messages) {
+    const tab = tabById.get(m.tabId);
+    if (m.isTask && m.taskStatus !== 'done' && !tab?.archived) {
+      openTasks += 1;
+    }
     latestByTab[m.tabId] = Math.max(latestByTab[m.tabId] || 0, m.createdAt || 0);
     if (m.senderSessionId && sessionId && m.senderSessionId === sessionId) continue;
     const cursor = Number(readCursors?.[m.tabId]) || 0;
     if ((m.createdAt || 0) > cursor) {
       byTab[m.tabId] = (byTab[m.tabId] || 0) + 1;
-      const tab = tabById.get(m.tabId);
-      if (!tab?.archived) total += 1;
+      if (!tab?.archived) {
+        total += 1;
+        if (m.urgent) urgentUnread += 1;
+      }
     }
   }
-  return { total, byTab, latestByTab };
+  return { total, byTab, latestByTab, openTasks, urgentUnread };
 }
 
 export function getChatStoragePrefix(vaultId = '', adapterKind = 'local') {
@@ -2681,6 +2750,56 @@ export class PharmacyVault {
           }
           this._lastChatMsgTs = Math.max(this._lastChatMsgTs || 0, msg.createdAt || 0);
           this.chat.updatedAt = Math.max(this.chat.updatedAt || 0, msg.createdAt || Number(event.ts) || 0);
+        }
+        break;
+      }
+      case 'chat.message.update': {
+        const msgId = cleanStr(p.id, 64);
+        const idx = this.chat.messages.findIndex((m) => m.id === msgId);
+        if (idx >= 0) {
+          const prev = this.chat.messages[idx];
+          const nextUpdated = Number(p.updatedAt) || Number(event.ts) || 0;
+          if (nextUpdated >= (prev.updatedAt || prev.createdAt || 0)) {
+            const nextStatus = CHAT_TASK_STATUSES.has(cleanStr(p.taskStatus, 16).toLowerCase())
+              ? cleanStr(p.taskStatus, 16).toLowerCase()
+              : prev.taskStatus;
+            const merged = normalizeChatMessage({
+              ...prev,
+              isTask: Object.hasOwn(p, 'isTask') ? Boolean(p.isTask) : prev.isTask,
+              taskStatus: nextStatus,
+              urgent: Object.hasOwn(p, 'urgent') ? Boolean(p.urgent) : prev.urgent,
+              assigneeRole: Object.hasOwn(p, 'assigneeRole') ? p.assigneeRole : prev.assigneeRole,
+              taskCompletedBy: nextStatus === 'done' ? cleanStr(p.taskCompletedBy, 120) : '',
+              taskCompletedAt: nextStatus === 'done' ? (Number(p.taskCompletedAt) || nextUpdated) : 0,
+              updatedAt: nextUpdated,
+            });
+            if (merged) this.chat.messages[idx] = merged;
+            this.chat.updatedAt = Math.max(this.chat.updatedAt || 0, nextUpdated);
+          }
+        }
+        break;
+      }
+      case 'chat.sticky.upsert': {
+        const st = normalizeChatSticky(p.sticky);
+        if (!st) break;
+        if (!Array.isArray(this.chat.stickies)) this.chat.stickies = [];
+        const idx = this.chat.stickies.findIndex((s) => s.id === st.id);
+        if (idx >= 0) {
+          if (st.updatedAt >= (this.chat.stickies[idx].updatedAt || 0)) {
+            this.chat.stickies[idx] = st;
+          }
+        } else if (this.chat.stickies.length < MAX_CHAT_STICKIES) {
+          this.chat.stickies.unshift(st);
+        }
+        this.chat.stickies.sort((a, b) => (b.updatedAt - a.updatedAt) || String(a.id).localeCompare(String(b.id)));
+        this.chat.updatedAt = Math.max(this.chat.updatedAt || 0, st.updatedAt || Number(event.ts) || 0);
+        break;
+      }
+      case 'chat.sticky.delete': {
+        const sid = cleanStr(p.id, 64);
+        if (sid && Array.isArray(this.chat.stickies)) {
+          this.chat.stickies = this.chat.stickies.filter((s) => s.id !== sid);
+          this.chat.updatedAt = Math.max(this.chat.updatedAt || 0, Number(event.ts) || 0);
         }
         break;
       }
@@ -5944,11 +6063,68 @@ export class PharmacyVault {
         senderDeviceId: this.deviceId,
         text: body.text,
         links: body.links,
+        urgent: Boolean(body.urgent),
+        assigneeRole: body.assigneeRole,
+        isTask: Boolean(body.isTask),
+        taskStatus: body.isTask ? (body.taskStatus || 'todo') : '',
         createdAt: msgTs,
+        updatedAt: msgTs,
       });
       if (!message) return { ok: false, code: 'chat-message-empty' };
       await this.appendEvent('chat.message.add', message.id, { message });
       return { ok: true, message: clone(message), chat: clone(this.chat) };
+    }
+
+    if (action === 'pharmacy-chat-message-update') {
+      const msgId = cleanStr(body.id, 64);
+      const existing = this.chat.messages.find((m) => m.id === msgId);
+      if (!existing) return { ok: false, code: 'chat-message-not-found' };
+      const nowTs = Math.max(Date.now(), (existing.updatedAt || existing.createdAt || 0) + 1);
+      const nextStatus = cleanStr(body.taskStatus, 16).toLowerCase();
+      if (nextStatus && !CHAT_TASK_STATUSES.has(nextStatus)) {
+        return { ok: false, code: 'chat-task-status-invalid' };
+      }
+      const patch = {
+        id: msgId,
+        isTask: Object.hasOwn(body, 'isTask') ? Boolean(body.isTask) : existing.isTask,
+        taskStatus: nextStatus || existing.taskStatus || 'todo',
+        urgent: Object.hasOwn(body, 'urgent') ? Boolean(body.urgent) : existing.urgent,
+        assigneeRole: Object.hasOwn(body, 'assigneeRole') ? body.assigneeRole : existing.assigneeRole,
+        taskCompletedBy: nextStatus === 'done' ? cleanStr(body.completedBy, 120) : '',
+        taskCompletedAt: nextStatus === 'done' ? nowTs : 0,
+        updatedAt: nowTs,
+      };
+      await this.appendEvent('chat.message.update', msgId, patch);
+      const saved = this.chat.messages.find((m) => m.id === msgId) ?? existing;
+      return { ok: true, message: clone(saved), chat: clone(this.chat) };
+    }
+
+    if (action === 'pharmacy-chat-sticky-save') {
+      const existingId = cleanStr(body.id, 64);
+      const existing = existingId ? (this.chat.stickies || []).find((s) => s.id === existingId) : null;
+      if (!existing && (this.chat.stickies || []).length >= MAX_CHAT_STICKIES) {
+        return { ok: false, code: 'chat-sticky-quota' };
+      }
+      const nowTs = Math.max(Date.now(), (existing?.updatedAt || 0) + 1);
+      const sticky = normalizeChatSticky({
+        id: existing?.id || `stk-${randomHex(6)}`,
+        text: body.text,
+        color: body.color || existing?.color || 'amber',
+        authorName: cleanStr(body.authorName, 120) || existing?.authorName || '',
+        authorRole: body.authorRole || existing?.authorRole || '',
+        createdAt: existing?.createdAt || nowTs,
+        updatedAt: nowTs,
+      });
+      if (!sticky) return { ok: false, code: 'chat-sticky-empty' };
+      await this.appendEvent('chat.sticky.upsert', sticky.id, { sticky });
+      return { ok: true, sticky: clone(sticky), chat: clone(this.chat) };
+    }
+
+    if (action === 'pharmacy-chat-sticky-delete') {
+      const sid = cleanStr(body.id, 64);
+      if (!sid) return { ok: false, code: 'chat-sticky-not-found' };
+      await this.appendEvent('chat.sticky.delete', sid, { id: sid });
+      return { ok: true, chat: clone(this.chat) };
     }
 
     if (action === 'pharmacy-chat-link-options') {

@@ -10533,6 +10533,7 @@ button.a11y-text-toggle[aria-pressed="true"] {
   @page ps-transfer { size: letter portrait; margin: 0; }
   @page ps-dispill { size: letter portrait; margin: 8mm; }
   @page ps-timesheet { size: A4 landscape; margin: 0.4cm; }
+  @page ps-clinical-doc { size: letter portrait; margin: 9mm; }
 
   body.print-tools-sheet {
     color-scheme: light !important;
@@ -10560,6 +10561,13 @@ button.a11y-text-toggle[aria-pressed="true"] {
   body.print-tools-sheet[data-tools-print="timesheet"] #tools-print-sheet,
   .tools-print-timesheet {
     page: ps-timesheet;
+  }
+  body.print-tools-sheet[data-tools-print="clinical-doc-md"],
+  body.print-tools-sheet[data-tools-print="clinical-doc-lab"],
+  body.print-tools-sheet[data-tools-print="clinical-doc-plan"],
+  body.print-tools-sheet[data-tools-print^="clinical-doc-"] #tools-print-sheet,
+  .cdoc-print-sheet {
+    page: ps-clinical-doc;
   }
   body.print-tools-sheet > *:not(#tools-print-sheet) {
     display: none !important;
@@ -15514,5 +15522,844 @@ body.patient-intake :is(h1, h2, h3)[tabindex="-1"]:focus-visible,
     overflow-wrap: normal;
     word-break: normal;
     hyphens: none;
+  }
+}
+
+/* ============================================================================
+   Priority 1 — Clavardage 2.0 (Tasks, Shift Stickies, Urgent Pings)
+   ============================================================================ */
+#chat-badge[data-urgent="true"] {
+  background: #b91c1c;
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.28);
+}
+
+.chat-stickies-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-surface-subtle, #f8fafc);
+}
+.chat-stickies-bar[hidden] { display: none; }
+.chat-stickies-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.45rem;
+}
+.chat-sticky-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #eab308;
+  background: #fef9c3;
+  color: #1f2937;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+.chat-sticky-card.is-blue { background: #dbeafe; border-color: #60a5fa; }
+.chat-sticky-card.is-teal { background: #ccfbf1; border-color: #2dd4bf; }
+.chat-sticky-card.is-rose { background: #ffe4e6; border-color: #fb7185; }
+.chat-sticky-text { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.chat-sticky-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  opacity: 0.85;
+}
+.chat-sticky-del {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  line-height: 1;
+}
+.chat-sticky-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--ps-line);
+  border-radius: 8px;
+  background: var(--ps-surface);
+}
+.chat-sticky-form[hidden] { display: none; }
+.chat-sticky-input { width: 100%; resize: vertical; min-height: 46px; }
+.chat-sticky-colors { display: flex; align-items: center; gap: 0.35rem; }
+.chat-sticky-color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.chat-sticky-color-dot.is-amber { background: #fde047; }
+.chat-sticky-color-dot.is-blue { background: #93c5fd; }
+.chat-sticky-color-dot.is-teal { background: #5eead4; }
+.chat-sticky-color-dot.is-rose { background: #fda4af; }
+.chat-sticky-color-dot[aria-pressed="true"] { border-color: #0f172a; transform: scale(1.1); }
+
+.chat-msg-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+.chat-msg-filter-btn {
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--ps-line);
+  background: var(--ps-surface);
+  color: var(--ps-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chat-msg-filter-btn[aria-pressed="true"] {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.chat-message.is-urgent {
+  border-left: 4px solid #dc2626;
+  background: #fef2f2;
+}
+.chat-message.is-task-done {
+  opacity: 0.72;
+}
+.chat-message.is-task-done .chat-message-text {
+  text-decoration: line-through;
+}
+.chat-urgent-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.chat-assignee-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #075985;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.chat-task-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.chat-task-status-pill.is-todo { background: #fef3c7; color: #92400e; }
+.chat-task-status-pill.is-doing { background: #dbeafe; color: #1e40af; }
+.chat-task-status-pill.is-done { background: #dcfce7; color: #166534; }
+.chat-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+.chat-task-done-btn {
+  padding: 0.18rem 0.55rem;
+  font-size: 0.78rem;
+}
+.chat-mode-toggle {
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--ps-line);
+  background: var(--ps-surface);
+  color: var(--ps-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chat-mode-toggle[aria-pressed="true"] {
+  background: #1e40af;
+  border-color: #1e40af;
+  color: #ffffff;
+}
+.chat-mode-toggle.chat-urgent-toggle[aria-pressed="true"] {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+.chat-assignee-select {
+  width: auto;
+  min-width: 120px;
+  padding: 0.24rem 0.45rem;
+  font-size: 0.8rem;
+}
+.chat-task-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.chat-task-presets[hidden] { display: none; }
+.chat-task-preset-chip {
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--ps-line);
+  background: var(--ps-surface);
+  color: var(--ps-body);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.chat-task-preset-chip:hover {
+  border-color: var(--ps-accent, #1d4ed8);
+}
+
+/* ============================================================================
+   Priority 2 — Clinical Outbound Documents Modal (Doctor, Lab, Patient Plan)
+   ============================================================================ */
+.cdoc-modal {
+  width: min(920px, calc(100vw - 1.5rem));
+  max-width: 920px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1rem 1.15rem 1.15rem;
+}
+.cdoc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+.cdoc-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.cdoc-title-wrap h2 { margin: 0; font-size: 1.15rem; }
+.cdoc-ctx-pill {
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ps-surface-subtle, #f1f5f9);
+  border: 1px solid var(--ps-line);
+}
+.cdoc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ps-line);
+  padding-bottom: 0.55rem;
+}
+.cdoc-tab-btn {
+  padding: 0.38rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--ps-line);
+  background: var(--ps-surface);
+  color: var(--ps-body);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.cdoc-tab-btn[aria-selected="true"] {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+.cdoc-id-details {
+  margin-bottom: 0.75rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  background: var(--ps-surface-subtle, #f8fafc);
+}
+.cdoc-id-summary {
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cdoc-id-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+.cdoc-compact-field { margin: 0; }
+.cdoc-compact-field input { padding: 0.36rem 0.5rem; font-size: 0.86rem; }
+.cdoc-pane[hidden] { display: none; }
+.cdoc-type-chips,
+.cdoc-panel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+}
+.cdoc-three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.cdoc-checks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.45rem 0 0.65rem;
+}
+.cdoc-lab-topbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 0.55rem;
+}
+.cdoc-lab-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.cdoc-lab-count-pill {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.cdoc-lab-flags {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+}
+.cdoc-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-bottom: 0.7rem;
+}
+.cdoc-lab-dept {
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  padding: 0.45rem 0.55rem;
+  margin: 0;
+  min-width: 0;
+  background: var(--ps-surface);
+}
+.cdoc-lab-dept legend {
+  padding: 0 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ps-muted);
+}
+.cdoc-lab-check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.16rem 0;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.cdoc-lab-test-name { overflow-wrap: break-word; }
+.cdoc-lab-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  color: var(--ps-muted);
+  white-space: nowrap;
+}
+.cdoc-lab-meta-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 0.55rem;
+  margin-bottom: 0.55rem;
+}
+.cdoc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--ps-line);
+}
+.cdoc-status {
+  margin: 0.5rem 0 0;
+  min-height: 1.2em;
+}
+
+@media (max-width: 820px) {
+  .cdoc-id-grid,
+  .cdoc-three-col,
+  .cdoc-lab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cdoc-lab-meta-row {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .cdoc-id-grid,
+  .cdoc-three-col,
+  .cdoc-lab-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark theme support for Clavardage 2.0 & Clinical Documents */
+:root[data-theme="dark"] .chat-stickies-bar,
+:root[data-theme="dark"] .cdoc-id-details,
+:root[data-theme="dark"] .cdoc-ctx-pill {
+  background: #111d2e;
+  border-color: #2c415e;
+}
+:root[data-theme="dark"] .chat-sticky-card {
+  background: #3b2f0b;
+  border-color: #a16207;
+  color: #fef3c7;
+}
+:root[data-theme="dark"] .chat-sticky-card.is-blue {
+  background: #122846;
+  border-color: #2563eb;
+  color: #dbeafe;
+}
+:root[data-theme="dark"] .chat-sticky-card.is-teal {
+  background: #0d3330;
+  border-color: #0d9488;
+  color: #ccfbf1;
+}
+:root[data-theme="dark"] .chat-sticky-card.is-rose {
+  background: #3f1320;
+  border-color: #e11d48;
+  color: #ffe4e6;
+}
+:root[data-theme="dark"] .chat-message.is-urgent {
+  background: #2f1215;
+  border-left-color: #ef4444;
+}
+:root[data-theme="dark"] .chat-assignee-pill {
+  background: #0c3554;
+  color: #bae6fd;
+}
+:root[data-theme="dark"] .chat-task-status-pill.is-todo { background: #452908; color: #fde68a; }
+:root[data-theme="dark"] .chat-task-status-pill.is-doing { background: #162e59; color: #bfdbfe; }
+:root[data-theme="dark"] .chat-task-status-pill.is-done { background: #103821; color: #bbf7d0; }
+:root[data-theme="dark"] .chat-msg-filter-btn,
+:root[data-theme="dark"] .chat-mode-toggle,
+:root[data-theme="dark"] .chat-task-preset-chip,
+:root[data-theme="dark"] .cdoc-tab-btn {
+  background: #132238;
+  border-color: #64748b;
+  color: #f1f5f9;
+}
+:root[data-theme="dark"] .chat-msg-filter-btn[aria-pressed="true"],
+:root[data-theme="dark"] .chat-mode-toggle[aria-pressed="true"],
+:root[data-theme="dark"] .cdoc-tab-btn[aria-selected="true"] {
+  background: #1d4ed8;
+  border-color: #93c5fd;
+  color: #ffffff;
+}
+:root[data-theme="dark"] .chat-mode-toggle.chat-urgent-toggle[aria-pressed="true"] {
+  background: #b91c1c;
+  border-color: #fca5a5;
+  color: #ffffff;
+}
+:root[data-theme="dark"] .cdoc-lab-count-pill {
+  background: #173057;
+  color: #bfdbfe;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .chat-stickies-bar,
+  :root[data-theme="system"] .cdoc-id-details,
+  :root[data-theme="system"] .cdoc-ctx-pill {
+    background: #111d2e;
+    border-color: #2c415e;
+  }
+  :root[data-theme="system"] .chat-sticky-card {
+    background: #3b2f0b;
+    border-color: #a16207;
+    color: #fef3c7;
+  }
+  :root[data-theme="system"] .chat-sticky-card.is-blue {
+    background: #122846;
+    border-color: #2563eb;
+    color: #dbeafe;
+  }
+  :root[data-theme="system"] .chat-sticky-card.is-teal {
+    background: #0d3330;
+    border-color: #0d9488;
+    color: #ccfbf1;
+  }
+  :root[data-theme="system"] .chat-sticky-card.is-rose {
+    background: #3f1320;
+    border-color: #e11d48;
+    color: #ffe4e6;
+  }
+  :root[data-theme="system"] .chat-message.is-urgent {
+    background: #2f1215;
+    border-left-color: #ef4444;
+  }
+  :root[data-theme="system"] .chat-assignee-pill {
+    background: #0c3554;
+    color: #bae6fd;
+  }
+  :root[data-theme="system"] .chat-msg-filter-btn,
+  :root[data-theme="system"] .chat-mode-toggle,
+  :root[data-theme="system"] .chat-task-preset-chip,
+  :root[data-theme="system"] .cdoc-tab-btn {
+    background: #132238;
+    border-color: #64748b;
+    color: #f1f5f9;
+  }
+  :root[data-theme="system"] .chat-msg-filter-btn[aria-pressed="true"],
+  :root[data-theme="system"] .chat-mode-toggle[aria-pressed="true"],
+  :root[data-theme="system"] .cdoc-tab-btn[aria-selected="true"] {
+    background: #1d4ed8;
+    border-color: #93c5fd;
+    color: #ffffff;
+  }
+  :root[data-theme="system"] .chat-mode-toggle.chat-urgent-toggle[aria-pressed="true"] {
+    background: #b91c1c;
+    border-color: #fca5a5;
+    color: #ffffff;
+  }
+  :root[data-theme="system"] .cdoc-lab-count-pill {
+    background: #173057;
+    color: #bfdbfe;
+  }
+}
+
+/* ============================================================================
+   Print Layouts (1-Page Letter Portrait: Doctor Fax, Hospital Lab, Patient Plan)
+   ============================================================================ */
+@media print {
+  .cdoc-print-sheet {
+    display: block;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 10pt;
+    line-height: 1.38;
+  }
+  .cdoc-print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12pt;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 6pt;
+    margin-bottom: 10pt;
+  }
+  .cdoc-print-title {
+    margin: 0;
+    font-size: 13pt;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #0f172a;
+  }
+  .cdoc-print-pharm { margin: 2pt 0 0; font-weight: 700; font-size: 10pt; }
+  .cdoc-print-sub { margin: 1pt 0 0; font-size: 8.5pt; color: #334155; }
+  .cdoc-print-date-box {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .cdoc-print-lbl {
+    display: block;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    color: #475569;
+  }
+  .cdoc-print-idgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8pt;
+    margin-bottom: 10pt;
+  }
+  .cdoc-print-box {
+    border: 1px solid #475569;
+    border-radius: 3pt;
+    padding: 5pt 7pt;
+  }
+  .cdoc-print-box p { margin: 1pt 0; }
+  .cdoc-print-box-title {
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #334155;
+    margin-bottom: 2pt;
+  }
+  .cdoc-print-subject {
+    padding: 5pt 7pt;
+    background: #f1f5f9;
+    border-left: 3px solid #0f172a;
+    margin-bottom: 9pt;
+    font-size: 10pt;
+  }
+  .cdoc-print-body {
+    white-space: pre-wrap;
+    margin: 0 0 10pt;
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+  .cdoc-print-followup {
+    padding: 5pt 7pt;
+    border: 1px solid #94a3b8;
+    border-radius: 3pt;
+    margin-bottom: 10pt;
+    font-size: 9.5pt;
+  }
+  .cdoc-print-reply-box {
+    border: 1.25px solid #0f172a;
+    padding: 6pt 8pt;
+    margin: 10pt 0;
+  }
+  .cdoc-print-sec-title {
+    font-size: 8.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 5pt;
+  }
+  .cdoc-print-reply-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14pt;
+    margin-bottom: 8pt;
+    font-size: 9.5pt;
+  }
+  .cdoc-print-write-line {
+    border-bottom: 1px dotted #64748b;
+    height: 18pt;
+    margin-bottom: 4pt;
+    font-size: 8.5pt;
+    color: #475569;
+  }
+  .cdoc-print-sig {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18pt;
+    margin-top: 14pt;
+    padding-top: 6pt;
+  }
+  .cdoc-print-sig-line {
+    border-top: 1px solid #0f172a;
+    padding-top: 3pt;
+    font-size: 8.5pt;
+  }
+  .cdoc-print-legal {
+    margin-top: 10pt;
+    padding-top: 5pt;
+    border-top: 1px solid #cbd5e1;
+    font-size: 7.5pt;
+    color: #475569;
+  }
+
+  /* Authentic Hospital / OPTiLAB-style Lab Requisition (1-Page Letter) */
+  .cdoc-print-lab {
+    font-size: 8.5pt;
+    line-height: 1.24;
+  }
+  .cdoc-lab-hosp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 2px solid #000000;
+    padding: 5pt 8pt;
+    margin-bottom: 6pt;
+    background: #f8fafc;
+  }
+  .cdoc-lab-hosp-kicker {
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #334155;
+  }
+  .cdoc-lab-hosp-title {
+    margin: 1pt 0 0;
+    font-size: 12pt;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #000000;
+  }
+  .cdoc-lab-hosp-urgent {
+    padding: 2pt 7pt;
+    border: 2px solid #000000;
+    background: #000000;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 9pt;
+    letter-spacing: 0.06em;
+  }
+  .cdoc-lab-hosp-idgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1.25px solid #000000;
+    margin-bottom: 5pt;
+  }
+  .cdoc-lab-hosp-box {
+    padding: 4pt 6pt;
+    border-right: 1px solid #000000;
+  }
+  .cdoc-lab-hosp-box:last-child { border-right: 0; }
+  .cdoc-lab-hosp-box-hd {
+    font-size: 7pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid #94a3b8;
+    padding-bottom: 1.5pt;
+    margin-bottom: 2.5pt;
+  }
+  .cdoc-lab-hosp-row { margin: 1pt 0; font-size: 8.2pt; }
+  .cdoc-lab-hosp-clin {
+    border: 1.25px solid #000000;
+    margin-bottom: 5pt;
+  }
+  .cdoc-lab-hosp-flags {
+    padding: 3.5pt 6pt;
+    border-bottom: 1px solid #94a3b8;
+    font-size: 8.2pt;
+    font-weight: 700;
+    white-space: pre-wrap;
+  }
+  .cdoc-lab-hosp-ind {
+    padding: 3.5pt 6pt;
+    font-size: 8.2pt;
+  }
+  .cdoc-lab-hosp-matrix {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4pt;
+    margin-bottom: 5pt;
+  }
+  .cdoc-lab-hosp-dept {
+    border: 1px solid #000000;
+    padding: 3pt 4.5pt;
+    break-inside: avoid;
+  }
+  .cdoc-lab-hosp-dept-hd {
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 7.2pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 2pt 4pt;
+    margin: -3pt -4.5pt 3pt;
+  }
+  .cdoc-lab-hosp-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 3pt;
+    padding: 1pt 0;
+    border-bottom: 0.5px dotted #cbd5e1;
+    font-size: 7.9pt;
+  }
+  .cdoc-lab-hosp-item:last-child { border-bottom: 0; }
+  .cdoc-lab-hosp-item.is-checked {
+    font-weight: 700;
+    background: #e2e8f0;
+    padding-left: 2pt;
+    padding-right: 2pt;
+  }
+  .cdoc-lab-hosp-box-mark {
+    display: inline-block;
+    width: 10pt;
+    font-weight: 800;
+  }
+  .cdoc-lab-hosp-test-lbl { flex: 1 1 auto; }
+  .cdoc-lab-hosp-test-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 6.8pt;
+    color: #334155;
+  }
+  .cdoc-lab-hosp-other {
+    border: 1.25px solid #000000;
+    padding: 4pt 6pt;
+    min-height: 22pt;
+    margin-bottom: 5pt;
+    font-size: 8.2pt;
+  }
+  .cdoc-lab-hosp-foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1.25px solid #000000;
+  }
+  .cdoc-lab-hosp-foot-cell {
+    padding: 4pt 6pt;
+    border-right: 1px solid #000000;
+    font-size: 8pt;
+  }
+  .cdoc-lab-hosp-foot-cell:last-child { border-right: 0; }
+
+  /* Patient Action Plan Handout (1-Page Letter, Plain Language) */
+  .cdoc-print-patient {
+    font-size: 10.5pt;
+    line-height: 1.48;
+  }
+  .cdoc-print-patient .cdoc-print-header {
+    border-bottom: 3px solid #0f766e;
+  }
+  .cdoc-pat-sec {
+    border: 1px solid #cbd5e1;
+    border-radius: 5pt;
+    padding: 7pt 9pt;
+    margin-bottom: 8pt;
+    break-inside: avoid;
+  }
+  .cdoc-pat-sec.is-redflags {
+    border: 1.5px solid #b91c1c;
+    background: #fef2f2;
+  }
+  .cdoc-pat-sec-title {
+    margin: 0 0 3pt;
+    font-size: 10pt;
+    font-weight: 800;
+    color: #0f766e;
+  }
+  .cdoc-pat-sec.is-redflags .cdoc-pat-sec-title { color: #991b1b; }
+  .cdoc-pat-sec p { margin: 0; white-space: pre-wrap; }
+  .cdoc-pat-next {
+    padding: 6pt 9pt;
+    border-left: 4px solid #0f766e;
+    background: #f0fdfa;
+    margin-bottom: 9pt;
+    font-weight: 600;
+  }
+  .cdoc-pat-footer {
+    margin-top: 10pt;
+    padding: 6pt 8pt;
+    border: 1.5px solid #0f172a;
+    border-radius: 4pt;
+    text-align: center;
+    font-weight: 700;
+    font-size: 9.5pt;
   }
 }

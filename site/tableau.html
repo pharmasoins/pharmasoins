@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261226-tb1">
+  <link rel="stylesheet" href="/intake.css?v=20261226-p12">
   <link rel="stylesheet" href="/vaccination.css?v=20261224-ux11">
   <script src="/theme.js?v=20261225-audit1"></script>
 </head>
@@ -518,6 +518,8 @@
                 <span id="case-detail-collapse-icon" class="case-detail-collapse-icon" aria-hidden="true">▾</span>
               </div>
               <div class="case-detail-context-actions">
+                <button type="button" id="case-clinical-docs-btn" class="secondary compact-btn">Documents</button>
+                <button type="button" id="case-ping-team-btn" class="ghost compact-btn">Équipe</button>
                 <button type="button" id="case-urgent-toggle" class="urgent-toggle-btn" aria-pressed="false">Urgent</button>
                 <span id="case-elapsed-timer" class="case-elapsed-timer" aria-live="off" data-stopped="false">00:00</span>
                 <button type="button" id="case-refuse-btn" class="ghost compact-btn danger-subtle" hidden>Refuser</button>
@@ -867,6 +869,7 @@
                         <div class="actions">
                           <button type="button" id="intervention-ai-draft-btn" class="secondary compact-btn">Affiner le résumé (IA)</button>
                           <button type="button" id="copy-patient-summary-btn" class="secondary compact-btn">Copier résumé</button>
+                          <button type="button" id="case-patient-plan-btn" class="secondary compact-btn">Plan d’action PDF</button>
                         </div>
                       </div>
                       <textarea id="intervention-patient-summary" rows="3" maxlength="2000"></textarea>
@@ -3293,6 +3296,8 @@
         <span id="followup-act-orig-note" class="small muted" hidden></span>
       </div>
       <div class="actions">
+        <button type="button" id="followup-act-docs-btn" class="secondary compact-btn">Documents</button>
+        <button type="button" id="followup-act-ping-btn" class="ghost compact-btn">Équipe</button>
         <button type="button" id="followup-act-open-case" class="secondary compact-btn">Ouvrir en consultation</button>
       </div>
     </div>
@@ -3389,6 +3394,8 @@
       <p class="status" id="followup-act-message" role="status" aria-live="polite"></p>
     </form>
   </dialog>
+
+  <dialog id="clinical-docs-dialog" class="staff-modal cdoc-modal" aria-labelledby="cdoc-title"></dialog>
 
   <section id="patient-qr-print-sheet" class="patient-qr-print-sheet" hidden aria-hidden="true"></section>
   <section id="settings-qr-print-sheet" class="settings-qr-print-sheet" hidden aria-hidden="true"></section>
@@ -3825,7 +3832,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261226-tb1"></script>
-  <script type="module" src="/site-lang.js?v=20261226-tb1"></script>
+  <script type="module" src="/tableau.js?v=20261226-p12"></script>
+  <script type="module" src="/site-lang.js?v=20261226-p12"></script>
 </body>
 </html>

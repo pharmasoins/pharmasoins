@@ -65,7 +65,7 @@ const STATIC_MODULE_PATHS = [
   '/relay/v1/clinical-metrics.js', '/relay/v1/qr.js', '/relay/v1/vault-crypto.js', '/relay/v1/vaccination-domain.js',
   '/relay/v1/references-catalog.js', '/relay/v1/protocols.js', '/relay/v1/input-format.js',
   '/relay/v1/privacy-pipeline.js', '/relay/v1/self-hosted-openai-provider.js', '/relay/v1/ai-endpoint.js',
-  '/relay/v1/pii-guard.js', '/relay/v1/byok-client.js',
+  '/relay/v1/pii-guard.js', '/relay/v1/byok-client.js', '/relay/v1/clinical-docs.js',
 ];
 
 // The generic QR landing must not be indexed; the header rides in its no-store block below.
@@ -111,6 +111,7 @@ export function buildPages({ root = ROOT, outDir = path.join(ROOT, 'dist') } = {
     ['clinical/shared/ai-endpoint.mjs', 'relay/v1/ai-endpoint.js'],
     ['clinical/shared/pii-guard.mjs', 'relay/v1/pii-guard.js'],
     ['clinical/shared/byok-client.mjs', 'relay/v1/byok-client.js'],
+    ['clinical/shared/clinical-docs.mjs', 'relay/v1/clinical-docs.js'],
     ['protocols/references-catalog.json', 'references-catalog.json'],
     ['clinical/public/consultation/consultation.css', 'relay/v1/central/consultation.css'],
     ['site/central-invite.js', 'relay/v1/central/invite-workspace.js'],

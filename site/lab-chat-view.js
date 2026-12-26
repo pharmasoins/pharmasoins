@@ -78,13 +78,41 @@ function linkKey(link) {
   return `${link?.kind || ''}:${link?.subKind || ''}:${link?.recordId || ''}`;
 }
 
+const ASSIGNEE_LABELS_FR = Object.freeze({
+  comptoir: 'Comptoir',
+  atp: 'Tech / ATP',
+  pharmacist: 'Pharmacien',
+});
+
+const ASSIGNEE_LABELS_EN = Object.freeze({
+  comptoir: 'Counter',
+  atp: 'Tech / PTA',
+  pharmacist: 'Pharmacist',
+});
+
+const QUICK_TASK_PRESETS = Object.freeze([
+  { fr: 'Prendre TA', en: 'Take BP' },
+  { fr: 'Appeler patient', en: 'Call patient' },
+  { fr: 'Faxer MD', en: 'Fax MD' },
+  { fr: 'Préparer vaccin', en: 'Prep vaccine' },
+  { fr: 'Vérifier assurances', en: 'Check coverage' },
+]);
+
+const STICKY_COLORS = Object.freeze(['amber', 'blue', 'teal', 'rose']);
+
+function assigneeLabel(role) {
+  const map = isEn() ? ASSIGNEE_LABELS_EN : ASSIGNEE_LABELS_FR;
+  return role && Object.hasOwn(map, role) ? map[role] : '';
+}
+
 export function mountLabChatView(container, options = {}) {
   if (!container) return null;
 
-  let chatState = { tabs: [], messages: [], updatedAt: 0 };
+  let chatState = { tabs: [], messages: [], stickies: [], updatedAt: 0 };
   let staffRoster = [];
   let activeVaultActor = null;
   let tabFilter = 'active';
+  let msgFilter = 'all'; // 'all' | 'tasks' | 'urgent'
   let activeTabId = 'lab-general';
   let pendingLinks = [];
   let linkPickerOpen = false;
@@ -94,6 +122,11 @@ export function mountLabChatView(container, options = {}) {
   let renameOpen = false;
   let newTabOpen = false;
   let identityFormOpen = false;
+  let stickyFormOpen = false;
+  let stickyColor = 'amber';
+  let composeIsTask = false;
+  let composeUrgent = false;
+  let composeAssignee = 'comptoir';
   let senderStore = { activeId: '', activeSource: '', activeName: '', activeRole: '', localSenders: [] };
   let readCursors = {};
   let localSessionId = '';
@@ -321,14 +354,63 @@ export function mountLabChatView(container, options = {}) {
     threadTitleWrap.append(threadTitle, archivedPill);
 
     const threadActions = el('div', 'chat-thread-actions');
+    const msgFilterBar = el('div', 'chat-msg-filter-bar');
+    msgFilterBar.id = 'chat-msg-filter-bar';
+    msgFilterBar.setAttribute('role', 'group');
+    msgFilterBar.setAttribute('aria-label', 'Filtrer les messages');
+    for (const [k, lbl] of [['all', 'Tous'], ['tasks', 'À faire (0)'], ['urgent', 'Urgent']]) {
+      const fBtn = el('button', 'secondary compact-btn chat-msg-filter-btn', lbl);
+      fBtn.type = 'button';
+      fBtn.dataset.msgFilter = k;
+      fBtn.setAttribute('aria-pressed', String(k === 'all'));
+      msgFilterBar.append(fBtn);
+    }
+    const stickyToggleBtn = el('button', 'secondary compact-btn', '+ Post-it');
+    stickyToggleBtn.type = 'button';
+    stickyToggleBtn.id = 'chat-sticky-toggle';
     const renameBtn = el('button', 'secondary compact-btn', 'Renommer');
     renameBtn.type = 'button';
     renameBtn.id = 'chat-rename-tab-btn';
     const archiveBtn = el('button', 'secondary compact-btn', 'Archiver');
     archiveBtn.type = 'button';
     archiveBtn.id = 'chat-archive-tab-btn';
-    threadActions.append(renameBtn, archiveBtn);
+    threadActions.append(msgFilterBar, stickyToggleBtn, renameBtn, archiveBtn);
     threadHead.append(threadTitleWrap, threadActions);
+
+    // Compact team sticky notes board (hidden when empty & form closed)
+    const stickiesBar = el('div', 'chat-stickies-bar');
+    stickiesBar.id = 'chat-stickies-bar';
+    stickiesBar.hidden = true;
+    const stickyForm = el('form', 'chat-sticky-form');
+    stickyForm.id = 'chat-sticky-form';
+    stickyForm.hidden = true;
+    const stickyInput = el('input', 'chat-sticky-input');
+    stickyInput.type = 'text';
+    stickyInput.id = 'chat-sticky-input';
+    stickyInput.maxLength = 400;
+    stickyInput.autocomplete = 'off';
+    stickyInput.placeholder = 'Note rapide d’équipe (rupture, frigo, quart de soir…)';
+    const stickyColorsWrap = el('div', 'chat-sticky-colors');
+    stickyColorsWrap.setAttribute('role', 'group');
+    stickyColorsWrap.setAttribute('aria-label', 'Couleur du post-it');
+    for (const col of STICKY_COLORS) {
+      const dot = el('button', `chat-sticky-color-dot is-${col}`, '');
+      dot.type = 'button';
+      dot.dataset.stickyColor = col;
+      dot.setAttribute('aria-label', col);
+      dot.setAttribute('aria-pressed', String(col === stickyColor));
+      stickyColorsWrap.append(dot);
+    }
+    const stickySaveBtn = el('button', 'primary compact-btn', 'Épingler');
+    stickySaveBtn.type = 'submit';
+    stickySaveBtn.id = 'chat-sticky-save';
+    const stickyCancelBtn = el('button', 'ghost compact-btn', 'Annuler');
+    stickyCancelBtn.type = 'button';
+    stickyCancelBtn.id = 'chat-sticky-cancel';
+    stickyForm.append(stickyInput, stickyColorsWrap, stickySaveBtn, stickyCancelBtn);
+    const stickiesList = el('div', 'chat-stickies-list');
+    stickiesList.id = 'chat-stickies-list';
+    stickiesBar.append(stickyForm, stickiesList);
 
     const renameForm = el('form', 'chat-inline-form chat-rename-form');
     renameForm.id = 'chat-rename-tab-form';
@@ -442,15 +524,42 @@ export function mountLabChatView(container, options = {}) {
 
     const composerForm = el('form', 'chat-composer-form');
     composerForm.id = 'chat-composer-form';
+    const taskPresetsRow = el('div', 'chat-task-presets');
+    taskPresetsRow.id = 'chat-task-presets';
+    taskPresetsRow.hidden = true;
+    for (const preset of QUICK_TASK_PRESETS) {
+      const pBtn = el('button', 'ghost compact-btn chat-task-preset-chip', preset.fr);
+      pBtn.type = 'button';
+      pBtn.dataset.presetFr = preset.fr;
+      pBtn.dataset.presetEn = preset.en;
+      taskPresetsRow.append(pBtn);
+    }
     const composerInput = el('textarea', 'chat-composer-input');
     composerInput.id = 'chat-composer-input';
     composerInput.rows = 2;
     composerInput.maxLength = 2000;
-    composerInput.placeholder = 'Écrire un message pour le laboratoire… (Entrée pour envoyer, Maj+Entrée pour nouvelle ligne)';
+    composerInput.placeholder = 'Écrire un message ou une tâche pour l’équipe… (Entrée pour envoyer)';
     const composerBar = el('div', 'chat-composer-actions');
     const attachBtn = el('button', 'secondary compact-btn', 'Lier un dossier');
     attachBtn.type = 'button';
     attachBtn.id = 'chat-attach-toggle';
+    const taskToggleBtn = el('button', 'secondary compact-btn chat-mode-toggle', 'Tâche');
+    taskToggleBtn.type = 'button';
+    taskToggleBtn.id = 'chat-task-toggle';
+    taskToggleBtn.setAttribute('aria-pressed', 'false');
+    const assigneeSelect = el('select', 'chat-assignee-select');
+    assigneeSelect.id = 'chat-assignee-select';
+    assigneeSelect.setAttribute('aria-label', 'Destinataire de la tâche');
+    assigneeSelect.hidden = true;
+    for (const [val, txt] of [['comptoir', '→ Comptoir'], ['atp', '→ Tech / ATP'], ['pharmacist', '→ Pharmacien']]) {
+      const opt = el('option', '', txt);
+      opt.value = val;
+      assigneeSelect.append(opt);
+    }
+    const urgentToggleBtn = el('button', 'secondary compact-btn chat-mode-toggle chat-urgent-toggle', 'Urgent');
+    urgentToggleBtn.type = 'button';
+    urgentToggleBtn.id = 'chat-urgent-toggle';
+    urgentToggleBtn.setAttribute('aria-pressed', 'false');
     const statusLine = el('p', 'small status chat-status', '');
     statusLine.id = 'chat-status';
     statusLine.setAttribute('role', 'status');
@@ -458,12 +567,13 @@ export function mountLabChatView(container, options = {}) {
     const sendBtn = el('button', 'primary compact-btn', 'Envoyer');
     sendBtn.type = 'submit';
     sendBtn.id = 'chat-send-btn';
-    composerBar.append(attachBtn, statusLine, sendBtn);
-    composerForm.append(composerInput, composerBar);
+    composerBar.append(attachBtn, taskToggleBtn, assigneeSelect, urgentToggleBtn, statusLine, sendBtn);
+    composerForm.append(taskPresetsRow, composerInput, composerBar);
 
     main.append(
       threadHead,
       renameForm,
+      stickiesBar,
       pinnedBar,
       messagesList,
       emptyState,
@@ -514,9 +624,29 @@ export function mountLabChatView(container, options = {}) {
       'Who is typing at this workstation? Enter your name before sending (optional role).');
     t('chat-sender-save-btn', 'Confirmer', 'Confirm');
     t('chat-sender-cancel-btn', 'Annuler', 'Cancel');
-    t('chat-attach-toggle', 'Lier un dossier', 'Link a record');
+    t('chat-attach-toggle', 'Lier un dossier', 'Link record');
+    t('chat-task-toggle', 'Tâche', 'Task');
+    t('chat-urgent-toggle', 'Urgent', 'Urgent');
+    t('chat-sticky-toggle', '+ Post-it', '+ Sticky');
+    t('chat-sticky-save', 'Épingler', 'Pin');
+    t('chat-sticky-cancel', 'Annuler', 'Cancel');
     t('chat-link-picker-close', 'Fermer', 'Close');
     t('chat-send-btn', 'Envoyer', 'Send');
+    const stickyIn = q('chat-sticky-input');
+    if (stickyIn) {
+      stickyIn.placeholder = en
+        ? 'Quick team note (backorder, fridge, evening shift…)'
+        : 'Note rapide d’équipe (rupture, frigo, quart de soir…)';
+    }
+    const asSel = q('chat-assignee-select');
+    if (asSel && asSel.options.length >= 3) {
+      asSel.options[0].textContent = en ? '→ Counter' : '→ Comptoir';
+      asSel.options[1].textContent = en ? '→ Tech / PTA' : '→ Tech / ATP';
+      asSel.options[2].textContent = en ? '→ Pharmacist' : '→ Pharmacien';
+    }
+    for (const pBtn of container.querySelectorAll('.chat-task-preset-chip')) {
+      pBtn.textContent = en ? (pBtn.dataset.presetEn || '') : (pBtn.dataset.presetFr || '');
+    }
     const newInput = q('chat-new-tab-input');
     if (newInput) newInput.placeholder = en ? 'e.g., Blister packs, Counter 2…' : 'Ex. : Piluliers, Comptoir 2…';
     const idName = q('chat-sender-name-input');
@@ -792,12 +922,64 @@ export function mountLabChatView(container, options = {}) {
     if (list) list.scrollTop = list.scrollHeight;
   }
 
+  function renderStickies() {
+    const en = isEn();
+    const bar = q('chat-stickies-bar');
+    const form = q('chat-sticky-form');
+    const list = q('chat-stickies-list');
+    if (!bar || !form || !list) return;
+    const stickies = Array.isArray(chatState.stickies) ? chatState.stickies : [];
+    form.hidden = !stickyFormOpen;
+    bar.hidden = !stickyFormOpen && stickies.length === 0;
+    for (const dot of form.querySelectorAll('.chat-sticky-color-dot')) {
+      dot.setAttribute('aria-pressed', String(dot.dataset.stickyColor === stickyColor));
+    }
+    const cards = stickies.map((st) => {
+      const card = el('div', `chat-sticky-card is-${st.color || 'amber'}`);
+      card.dataset.stickyId = st.id;
+      const textP = el('p', 'chat-sticky-text', st.text);
+      const foot = el('div', 'chat-sticky-foot');
+      const meta = [st.authorName, formatMessageTime(st.updatedAt || st.createdAt)].filter(Boolean).join(' · ');
+      foot.append(el('span', 'small muted', meta));
+      const del = el('button', 'ghost compact-btn chat-sticky-del', '×');
+      del.type = 'button';
+      del.setAttribute('aria-label', en ? 'Delete sticky note' : 'Supprimer le post-it');
+      del.addEventListener('click', async () => {
+        const reply = await options.api?.('pharmacy-chat-sticky-delete', { id: st.id });
+        if (reply?.ok) {
+          chatState = reply.chat;
+          render();
+        }
+      });
+      foot.append(del);
+      card.append(textP, foot);
+      return card;
+    });
+    list.replaceChildren(...cards);
+  }
+
+  function syncComposerModeUi() {
+    const tBtn = q('chat-task-toggle');
+    const uBtn = q('chat-urgent-toggle');
+    const asSel = q('chat-assignee-select');
+    const presets = q('chat-task-presets');
+    if (tBtn) tBtn.setAttribute('aria-pressed', String(composeIsTask));
+    if (uBtn) uBtn.setAttribute('aria-pressed', String(composeUrgent));
+    if (asSel) {
+      asSel.hidden = !composeIsTask;
+      asSel.value = composeAssignee;
+    }
+    if (presets) presets.hidden = !composeIsTask;
+  }
+
   function render() {
     ensureLocalScope();
     applyStaticLang();
     const en = isEn();
     const unread = notifyUnread();
     renderTabs(unread);
+    renderStickies();
+    syncComposerModeUi();
 
     const tab = currentTab();
     const titleEl = q('chat-active-tab-title');
@@ -810,6 +992,18 @@ export function mountLabChatView(container, options = {}) {
     const emptyState = q('chat-empty-state');
     const archivedNotice = q('chat-archived-notice');
     const composerForm = q('chat-composer-form');
+
+    // Update message filter pill counts for the current tab
+    const tabAllMsgs = tab ? chatState.messages.filter((m) => m.tabId === tab.id) : [];
+    const openTabTasks = tabAllMsgs.filter((m) => m.isTask && m.taskStatus !== 'done').length;
+    const urgentTabCount = tabAllMsgs.filter((m) => m.urgent).length;
+    for (const btn of container.querySelectorAll('.chat-msg-filter-btn')) {
+      const fk = btn.dataset.msgFilter;
+      btn.setAttribute('aria-pressed', String(fk === msgFilter));
+      if (fk === 'all') btn.textContent = en ? 'All' : 'Tous';
+      else if (fk === 'tasks') btn.textContent = en ? `To do (${openTabTasks})` : `À faire (${openTabTasks})`;
+      else if (fk === 'urgent') btn.textContent = urgentTabCount ? (en ? `Urgent (${urgentTabCount})` : `Urgent (${urgentTabCount})`) : 'Urgent';
+    }
 
     if (!tab) {
       if (titleEl) titleEl.textContent = en ? 'No chat selected' : 'Aucune discussion sélectionnée';
@@ -859,17 +1053,36 @@ export function mountLabChatView(container, options = {}) {
       }
     }
 
-    const msgs = chatState.messages.filter((m) => m.tabId === tab.id);
+    const msgs = tabAllMsgs.filter((m) => {
+      if (msgFilter === 'tasks') return m.isTask && m.taskStatus !== 'done';
+      if (msgFilter === 'urgent') return Boolean(m.urgent);
+      return true;
+    });
     if (messagesList) {
       const nodes = msgs.map((m) => {
         const own = Boolean(m.senderSessionId && localSessionId && m.senderSessionId === localSessionId);
-        const article = el('article', `chat-message${own ? ' is-own-session' : ''}`);
+        const cls = [
+          'chat-message',
+          own ? 'is-own-session' : '',
+          m.urgent ? 'is-urgent' : '',
+          m.isTask ? `is-task is-task-${m.taskStatus || 'todo'}` : '',
+        ].filter(Boolean).join(' ');
+        const article = el('article', cls);
         article.dataset.messageId = m.id;
         const head = el('div', 'chat-message-head');
         const senderSpan = el('strong', 'chat-message-sender', m.senderName);
         head.append(senderSpan);
         const rLabel = roleLabel(m.senderRole);
         if (rLabel) head.append(el('span', 'chat-role-pill', rLabel));
+        if (m.urgent) head.append(el('span', 'chat-urgent-pill', 'Urgent'));
+        if (m.isTask) {
+          const aLabel = assigneeLabel(m.assigneeRole);
+          if (aLabel) head.append(el('span', 'chat-assignee-pill', `→ ${aLabel}`));
+          const stText = m.taskStatus === 'done'
+            ? (en ? `Done ✓${m.taskCompletedBy ? ` · ${m.taskCompletedBy}` : ''}` : `Fait ✓${m.taskCompletedBy ? ` · ${m.taskCompletedBy}` : ''}`)
+            : (m.taskStatus === 'doing' ? (en ? 'In progress' : 'En cours') : (en ? 'To do' : 'À faire'));
+          head.append(el('span', `chat-task-status-pill is-${m.taskStatus || 'todo'}`, stText));
+        }
         head.append(el('time', 'chat-message-time small muted', formatMessageTime(m.createdAt)));
         article.append(head);
         if (m.text) {
@@ -882,15 +1095,37 @@ export function mountLabChatView(container, options = {}) {
           }
           article.append(linksWrap);
         }
+        if (m.isTask && !tab.archived) {
+          const taskBar = el('div', 'chat-task-actions');
+          if (m.taskStatus === 'todo') {
+            const doingBtn = el('button', 'ghost compact-btn', en ? 'In progress' : 'En cours');
+            doingBtn.type = 'button';
+            doingBtn.addEventListener('click', () => { void updateTaskStatus(m.id, 'doing'); });
+            taskBar.append(doingBtn);
+          }
+          const doneBtn = el(
+            'button',
+            m.taskStatus === 'done' ? 'ghost compact-btn' : 'primary compact-btn chat-task-done-btn',
+            m.taskStatus === 'done' ? (en ? 'Reopen' : 'Rouvrir') : (en ? 'Done ✓' : 'Fait ✓'),
+          );
+          doneBtn.type = 'button';
+          doneBtn.addEventListener('click', () => {
+            void updateTaskStatus(m.id, m.taskStatus === 'done' ? 'todo' : 'done');
+          });
+          taskBar.append(doneBtn);
+          article.append(taskBar);
+        }
         return article;
       });
       messagesList.replaceChildren(...nodes);
     }
     if (emptyState) {
       emptyState.hidden = msgs.length > 0;
-      emptyState.textContent = en
-        ? 'No messages in this tab yet.'
-        : 'Aucun message dans cet onglet pour le moment.';
+      emptyState.textContent = msgFilter === 'tasks'
+        ? (en ? 'No open tasks in this tab.' : 'Aucune tâche en attente dans cet onglet.')
+        : msgFilter === 'urgent'
+          ? (en ? 'No urgent messages in this tab.' : 'Aucun message urgent dans cet onglet.')
+          : (en ? 'No messages in this tab yet.' : 'Aucun message dans cet onglet pour le moment.');
     }
     if (archivedNotice) archivedNotice.hidden = !tab.archived;
     if (composerForm) composerForm.hidden = Boolean(tab.archived);
@@ -938,6 +1173,19 @@ export function mountLabChatView(container, options = {}) {
     }
   }
 
+  async function updateTaskStatus(msgId, taskStatus) {
+    const sender = resolveActiveSender();
+    const reply = await options.api?.('pharmacy-chat-message-update', {
+      id: msgId,
+      taskStatus,
+      completedBy: sender?.name || activeVaultActor?.name || '',
+    });
+    if (reply?.ok) {
+      chatState = reply.chat;
+      render();
+    }
+  }
+
   async function sendMessage() {
     const en = isEn();
     const tab = currentTab();
@@ -969,6 +1217,9 @@ export function mountLabChatView(container, options = {}) {
         senderSessionId: localSessionId,
         text: textVal,
         links: pendingLinks,
+        isTask: composeIsTask,
+        assigneeRole: composeIsTask ? composeAssignee : '',
+        urgent: composeUrgent,
       });
       if (!reply?.ok) {
         setStatus(en ? 'Unable to send message.' : 'Impossible d’envoyer le message.');
@@ -979,6 +1230,8 @@ export function mountLabChatView(container, options = {}) {
       if (input) input.value = '';
       pendingLinks = [];
       linkPickerOpen = false;
+      composeIsTask = false;
+      composeUrgent = false;
       setStatus('');
       render();
       scrollMessagesToBottom();
@@ -1156,6 +1409,80 @@ export function mountLabChatView(container, options = {}) {
       });
     }
 
+    for (const btn of container.querySelectorAll('.chat-msg-filter-btn')) {
+      btn.addEventListener('click', () => {
+        msgFilter = btn.dataset.msgFilter || 'all';
+        render();
+      });
+    }
+
+    q('chat-sticky-toggle')?.addEventListener('click', () => {
+      stickyFormOpen = !stickyFormOpen;
+      renderStickies();
+      if (stickyFormOpen) q('chat-sticky-input')?.focus?.();
+    });
+
+    q('chat-sticky-cancel')?.addEventListener('click', () => {
+      stickyFormOpen = false;
+      const si = q('chat-sticky-input');
+      if (si) si.value = '';
+      renderStickies();
+    });
+
+    for (const dot of container.querySelectorAll('.chat-sticky-color-dot')) {
+      dot.addEventListener('click', () => {
+        stickyColor = dot.dataset.stickyColor || 'amber';
+        renderStickies();
+      });
+    }
+
+    q('chat-sticky-form')?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const textVal = q('chat-sticky-input')?.value?.trim?.() ?? '';
+      if (!textVal) return;
+      const sender = resolveActiveSender();
+      const reply = await options.api?.('pharmacy-chat-sticky-save', {
+        text: textVal,
+        color: stickyColor,
+        authorName: sender?.name || activeVaultActor?.name || '',
+        authorRole: sender?.role || activeVaultActor?.role || '',
+      });
+      if (reply?.ok) {
+        chatState = reply.chat;
+        stickyFormOpen = false;
+        const si = q('chat-sticky-input');
+        if (si) si.value = '';
+        render();
+      }
+    });
+
+    q('chat-task-toggle')?.addEventListener('click', () => {
+      composeIsTask = !composeIsTask;
+      syncComposerModeUi();
+      q('chat-composer-input')?.focus?.();
+    });
+
+    q('chat-assignee-select')?.addEventListener('change', (ev) => {
+      composeAssignee = ev.target?.value || 'comptoir';
+    });
+
+    q('chat-urgent-toggle')?.addEventListener('click', () => {
+      composeUrgent = !composeUrgent;
+      syncComposerModeUi();
+      q('chat-composer-input')?.focus?.();
+    });
+
+    for (const pBtn of container.querySelectorAll('.chat-task-preset-chip')) {
+      pBtn.addEventListener('click', () => {
+        const input = q('chat-composer-input');
+        if (!input) return;
+        const snippet = isEn() ? (pBtn.dataset.presetEn || '') : (pBtn.dataset.presetFr || '');
+        const prev = input.value.trim();
+        input.value = prev ? `${prev} — ${snippet}` : `${snippet} : `;
+        input.focus?.();
+      });
+    }
+
     q('chat-composer-input')?.addEventListener('keydown', (ev) => {
       if (ev.key === 'Enter' && !ev.shiftKey) {
         ev.preventDefault();
@@ -1199,9 +1526,35 @@ export function mountLabChatView(container, options = {}) {
     renderSenders();
   }
 
+  async function composeForRecord(link, { isTask = true, assigneeRole = 'comptoir', urgent = false, text = '' } = {}) {
+    await activate();
+    tabFilter = 'active';
+    msgFilter = 'all';
+    const activeTabs = filteredTabs();
+    if (activeTabs.length && !activeTabs.some((t) => t.id === activeTabId)) {
+      activeTabId = activeTabs[0].id;
+    }
+    if (link && link.kind && link.recordId) {
+      const k = linkKey(link);
+      if (!pendingLinks.some((p) => linkKey(p) === k)) {
+        pendingLinks = [...pendingLinks.slice(0, 4), link];
+      }
+    }
+    composeIsTask = Boolean(isTask);
+    composeAssignee = assigneeRole || 'comptoir';
+    composeUrgent = Boolean(urgent);
+    render();
+    const input = q('chat-composer-input');
+    if (input) {
+      if (text && !input.value.trim()) input.value = text;
+      input.focus?.();
+    }
+    scrollMessagesToBottom();
+  }
+
   function reset() {
     loadSeq += 1;
-    chatState = { tabs: [], messages: [], updatedAt: 0 };
+    chatState = { tabs: [], messages: [], stickies: [], updatedAt: 0 };
     staffRoster = [];
     activeVaultActor = null;
     pendingLinks = [];
@@ -1212,7 +1565,13 @@ export function mountLabChatView(container, options = {}) {
     renameOpen = false;
     newTabOpen = false;
     identityFormOpen = false;
+    stickyFormOpen = false;
+    stickyColor = 'amber';
+    composeIsTask = false;
+    composeUrgent = false;
+    composeAssignee = 'comptoir';
     tabFilter = 'active';
+    msgFilter = 'all';
     activeTabId = 'lab-general';
     scopePrefix = '';
     localSessionId = '';
@@ -1230,5 +1589,5 @@ export function mountLabChatView(container, options = {}) {
     render();
   });
 
-  return { activate, refresh, syncStaffActor, reset, getUnreadSummary: computeUnread };
+  return { activate, refresh, syncStaffActor, reset, composeForRecord, getUnreadSummary: computeUnread };
 }

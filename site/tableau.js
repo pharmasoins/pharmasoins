@@ -2298,6 +2298,9 @@ let extraToolsModulePromise = null;
 let extraToolsController = null;
 let labChatModulePromise = null;
 let labChatController = null;
+let clinicalDocsModulePromise = null;
+let clinicalDocsController = null;
+let lastKnownUrgentChatCount = null;
 function isActiveVaultTestMode() {
   return underlyingLocalAdapter(activeVault?.adapter)?.kind === 'browser';
 }
@@ -2590,7 +2593,7 @@ async function ensureLabChatMounted() {
     return null;
   }
   await loadVaultModules();
-  if (!labChatModulePromise) labChatModulePromise = import('/lab-chat-view.js?v=20261221-chat1');
+  if (!labChatModulePromise) labChatModulePromise = import('/lab-chat-view.js?v=20261226-p12');
   const mod = await labChatModulePromise;
   if (!labChatController && mod?.mountLabChatView) {
     labChatController = mod.mountLabChatView(host, {
@@ -2617,12 +2620,36 @@ async function ensureLabChatMounted() {
   return labChatController;
 }
 
+function sendDesktopUrgentChatNotification() {
+  const prefs = loadIncomingAlertPrefs();
+  if (!prefs.desktop) return false;
+  if (typeof Notification !== 'function' || Notification.permission !== 'granted') return false;
+  const en = isDashEn();
+  const title = en ? 'Pharmasoins — Urgent team ping' : 'Pharmasoins — Demande urgente';
+  const body = en
+    ? 'A team member flagged an urgent request in Team chat.'
+    : 'Un membre de l’équipe a signalé une demande urgente dans Clavardage.';
+  try {
+    const notif = new Notification(title, { body, tag: 'ps-urgent-chat', renotify: true });
+    notif.onclick = () => {
+      try { globalThis.focus?.(); } catch { /* ignore */ }
+      try { notif.close?.(); } catch { /* ignore */ }
+      panel('chat');
+    };
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function updateChatBadge(summary = null) {
   const badge = $('chat-badge');
   if (!badge) return;
   if (!activeVault || activeVault.locked) {
     badge.hidden = true;
     badge.textContent = '0';
+    delete badge.dataset.urgent;
+    lastKnownUrgentChatCount = null;
     return;
   }
   let resolved = summary;
@@ -2633,8 +2660,194 @@ function updateChatBadge(summary = null) {
     resolved = vaultModules.computeChatUnreadSummary(activeVault.chat, { sessionId, readCursors });
   }
   const count = Number(resolved?.total) || 0;
+  const urgentUnread = Number(resolved?.urgentUnread) || 0;
+  const openTasks = Number(resolved?.openTasks) || 0;
+  if (lastKnownUrgentChatCount !== null && urgentUnread > lastKnownUrgentChatCount) {
+    if (isWorkstationAlertLeader()) {
+      const prefs = loadIncomingAlertPrefs();
+      if (prefs.sound) playIncomingChime();
+      if (prefs.desktop) sendDesktopUrgentChatNotification();
+    }
+  }
+  lastKnownUrgentChatCount = urgentUnread;
   badge.hidden = count <= 0;
   badge.textContent = count > 99 ? '99+' : String(count);
+  if (urgentUnread > 0) badge.dataset.urgent = 'true';
+  else delete badge.dataset.urgent;
+  const en = isDashEn();
+  const tipBits = [];
+  if (count > 0) tipBits.push(en ? `${count} unread` : `${count} non lu(s)`);
+  if (openTasks > 0) tipBits.push(en ? `${openTasks} open task(s)` : `${openTasks} tâche(s) à faire`);
+  if (urgentUnread > 0) tipBits.push(en ? `${urgentUnread} urgent` : `${urgentUnread} urgent(s)`);
+  badge.title = tipBits.join(' · ');
+}
+
+async function invokeClinicalDocAi({ tab, systemInstruction, context }) {
+  if (isAiDisabled()) return null;
+  const scrubbedCtx = scrubClientExtraForAi(context ?? {}, {});
+  const promptText = JSON.stringify(scrubbedCtx);
+  const selfHosted = getActiveSelfHostedConfig();
+  if (selfHosted) {
+    const res = await callSelfHostedOpenAi({
+      config: selfHosted,
+      systemInstruction,
+      promptText,
+      temperature: 0.1,
+      maxTokens: 1536,
+      jsonMode: true,
+    });
+    if (res?.ok) {
+      if (res.data && typeof res.data === 'object' && Object.keys(res.data).length) return JSON.stringify(res.data);
+      return res.text || res.rawText || null;
+    }
+    return null;
+  }
+  const localByok = getActiveLocalByokConfig();
+  if (localByok) {
+    const res = await callLocalByok({
+      config: localByok,
+      systemInstruction,
+      promptText,
+      temperature: 0.1,
+      maxTokens: 1536,
+      jsonMode: true,
+    });
+    if (res?.ok) {
+      if (res.data && typeof res.data === 'object' && Object.keys(res.data).length) return JSON.stringify(res.data);
+      return res.text || res.rawText || null;
+    }
+    return null;
+  }
+  const cqlByok = getActiveCqlByokConfig();
+  if (cqlByok) {
+    const reasoningPref = getAiReasoning();
+    const model = reasoningPref === 'high' ? CQL_BYOK_PINNED_MODELS[1] : CQL_BYOK_PINNED_MODELS[0];
+    const res = await callCqlByok({
+      config: cqlByok,
+      systemInstruction,
+      promptText,
+      model,
+      reasoningEffort: reasoningPref === 'low' ? 'off' : 'low',
+      temperature: 0.1,
+      maxTokens: 1536,
+      jsonMode: true,
+    });
+    if (res?.sovereignUnavailable) showCql503Banner(res.message);
+    else if (res?.ok) hideCql503Banner();
+    if (res?.ok) {
+      if (res.data && typeof res.data === 'object' && Object.keys(res.data).length) return JSON.stringify(res.data);
+      return res.text || res.rawText || null;
+    }
+    return null;
+  }
+  return null;
+}
+
+async function ensureClinicalDocsMounted() {
+  if (clinicalDocsController) return clinicalDocsController;
+  const dialogEl = $('clinical-docs-dialog');
+  if (!dialogEl || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
+    return null;
+  }
+  if (!clinicalDocsModulePromise) clinicalDocsModulePromise = import('/clinical-docs-view.js?v=20261226-p12');
+  const mod = await clinicalDocsModulePromise;
+  if (!clinicalDocsController && mod?.mountClinicalDocsModal) {
+    clinicalDocsController = mod.mountClinicalDocsModal(dialogEl, {
+      getPharmacy: () => currentPharmacy ?? activeVault?.meta?.pharmacy ?? null,
+      getPharmacist: () => {
+        const actor = activeVault?.currentActorMeta?.() ?? null;
+        const tr = activeVault?.tools?.transferRequester ?? {};
+        return {
+          name: actor?.name || tr.pharmacistName || '',
+          license: actor?.licenseNumber || tr.licenseNumber || '',
+        };
+      },
+      invokeDocAi: invokeClinicalDocAi,
+      onLogCommunication: async (entry) => {
+        if (!activeVault || activeVault.locked || typeof activeVault.recordCommunication !== 'function') return;
+        await activeVault.recordCommunication({
+          caseId: entry.caseId || null,
+          channel: entry.channel || 'prescriber',
+          recipient: entry.recipient || 'Prescripteur',
+          legalBasis: 'LRSSS art. 265 / Loi 25',
+          purpose: entry.purpose || 'Communication au prescripteur',
+          technicallyMinimized: false,
+          notes: entry.actorName ? `Pharmacien(ne) : ${entry.actorName}` : '',
+        });
+      },
+      onStatus: (msg) => result(msg),
+    });
+  }
+  return clinicalDocsController;
+}
+
+function buildClinicalDocContextFromCase(c) {
+  if (!c) return {};
+  const id = c.form?.identity ?? {};
+  const fullName = ephemeralPrintHeader.name
+    || `${id.firstName ?? ''} ${id.lastName ?? ''}`.trim()
+    || c.patientName
+    || '';
+  const dob = ephemeralPrintHeader.dob || id.dob || '';
+  const ramq = ephemeralPrintHeader.ramq || id.ramq || '';
+  const phone = id.phone || c.patientPhone || '';
+  const answers = c.form?.answers ?? {};
+  const medsParts = [
+    answers.currentMeds,
+    answers.medications,
+    answers.requestedMed,
+    ($('pharmacist-clarification')?.value ?? c.clinical?.pharmacistClarification ?? '').trim(),
+  ].filter(Boolean);
+  const linkedNext = (c.followUps ?? []).find((f) => f && f.status === 'pending');
+  return {
+    source: 'consultation',
+    caseId: c.id || '',
+    patientName: fullName,
+    patientDob: dob,
+    patientRamq: ramq,
+    patientPhone: phone,
+    act: $('intervention-act')?.value || c.clinical?.intervention?.actType || 'consultation',
+    category: c.category || c.form?.category || '',
+    urgency: c.urgency || 'non-urgent',
+    reason: c.reason || c.form?.reason || answers.mainSymptom || '',
+    assessment: ($('eval-assessment')?.value ?? '').trim() || c.clinical?.evaluation?.assessment || '',
+    patientSummary: ($('intervention-patient-summary')?.value ?? '').trim() || c.clinical?.intervention?.patientSummary || '',
+    medications: medsParts.join(' · '),
+    nextDueOn: linkedNext?.dueOn || '',
+    nextNote: linkedNext?.note || '',
+  };
+}
+
+function buildClinicalDocContextFromFollowUp(fu) {
+  if (!fu) return {};
+  const fullName = `${fu.patientFirstName ?? ''} ${fu.patientLastName ?? ''}`.trim();
+  const nextChecked = Boolean($('followup-act-add-next')?.checked);
+  return {
+    source: 'followup',
+    followupId: fu.id || '',
+    caseId: fu.caseId || '',
+    patientName: fullName,
+    patientRamq: fu.patientRamq || '',
+    patientPhone: fu.patientPhone || '',
+    act: fu.actType || 'suivi-clinique',
+    outcome: actingFollowUpOutcome || fu.outcome || '',
+    urgency: fu.urgency || 'non-urgent',
+    dueOn: fu.dueOn || '',
+    origNote: fu.note || '',
+    note: ($('followup-act-note')?.value ?? '').trim() || fu.interventionNote || '',
+    medications: [fu.rxNumber ? `Rx ${fu.rxNumber}` : '', fu.note || ''].filter(Boolean).join(' · '),
+    nextDueOn: nextChecked ? ($('followup-act-next-due')?.value ?? '').trim() : '',
+    nextNote: nextChecked ? ($('followup-act-next-note')?.value ?? '').trim() : '',
+  };
+}
+
+async function pingTeamForRecord(link, opts = {}) {
+  const fuDlg = $('followup-action-dialog');
+  if (fuDlg?.open) showModal(fuDlg, false);
+  panel('chat');
+  const ctrl = await ensureLabChatMounted();
+  if (!ctrl) return;
+  await ctrl.composeForRecord?.(link, { isTask: true, assigneeRole: 'comptoir', ...opts });
 }
 
 async function openLinkedRecordFromChat(link) {
@@ -12609,7 +12822,7 @@ async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
       import('/vault-adapters.js?v=20261225-oracle1'),
-      import('/pharmacy-vault.js?v=20261225-fr1'),
+      import('/pharmacy-vault.js?v=20261226-p12'),
       import('/relay/v1/qr.js'),
       import('/relay/v1/vault-crypto.js?v=20261225-audit1'),
     ]);
@@ -15386,6 +15599,26 @@ function bindDashboardOnce() {
     );
     void copyText(erp, 'followup-act-message', isDashEn() ? 'Note copied (no identifiers).' : 'Note copiée (sans identifiants).');
   });
+  onClick('followup-act-docs-btn', async () => {
+    const fu = allFollowUps.find((item) => item.id === actingFollowUpId);
+    if (!fu) return;
+    const ctrl = await ensureClinicalDocsMounted();
+    if (!ctrl) return;
+    const initialTab = fu.actType === 'labo' ? 'lab' : 'doctor';
+    ctrl.open(buildClinicalDocContextFromFollowUp(fu), { initialTab });
+  });
+  onClick('followup-act-ping-btn', async () => {
+    const fu = allFollowUps.find((item) => item.id === actingFollowUpId);
+    if (!fu) return;
+    const label = `${fu.patientFirstName ?? ''} ${fu.patientLastName ?? ''}`.trim()
+      || (fu.rxNumber ? `Rx ${fu.rxNumber}` : 'Suivi clinique');
+    await pingTeamForRecord({
+      kind: 'followup',
+      recordId: fu.id,
+      label,
+      subtitle: [ACT_LABELS[fu.actType] ?? fu.actType, fu.dueOn].filter(Boolean).join(' · '),
+    });
+  });
   onClick('followup-act-open-case', async () => {
     const fu = allFollowUps.find((item) => item.id === actingFollowUpId);
     if (!fu) return;
@@ -16920,6 +17153,29 @@ function bindDashboardOnce() {
       ? 'Note clinique copiée (format compact — prêt à coller dans votre logiciel).'
       : (copyFormat === 'soap-only' ? 'Note SOAP copiée.' : 'Note clinique copiée.');
     return copyText(copied, 'intervention-message', statusMsg);
+  });
+  onClick('case-clinical-docs-btn', async () => {
+    if (!selectedCase) return;
+    const ctrl = await ensureClinicalDocsMounted();
+    if (!ctrl) return;
+    ctrl.open(buildClinicalDocContextFromCase(selectedCase), { initialTab: 'doctor' });
+  });
+  onClick('case-patient-plan-btn', async () => {
+    if (!selectedCase) return;
+    const ctrl = await ensureClinicalDocsMounted();
+    if (!ctrl) return;
+    ctrl.open(buildClinicalDocContextFromCase(selectedCase), { initialTab: 'patient' });
+  });
+  onClick('case-ping-team-btn', async () => {
+    if (!selectedCase) return;
+    const id = selectedCase.form?.identity ?? {};
+    const label = `${id.firstName ?? ''} ${id.lastName ?? ''}`.trim() || selectedCase.caseCode || 'Consultation';
+    await pingTeamForRecord({
+      kind: 'consultation',
+      recordId: selectedCase.id,
+      label,
+      subtitle: selectedCase.caseCode || selectedCase.reason || '',
+    });
   });
   onClick('copy-patient-summary-btn', () => {
     const summary = ($('intervention-patient-summary')?.value ?? '').trim();
