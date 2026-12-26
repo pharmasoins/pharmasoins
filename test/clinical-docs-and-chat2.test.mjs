@@ -14,6 +14,8 @@ import {
   DOCTOR_NOTICE_TYPES,
   suggestLabRequisitionFromContext,
   parseAiLabSuggestion,
+  inferDoctorNoticeType,
+  extractDoctorClinicalFacts,
   buildDoctorCommunicationDraft,
   formatDoctorPlainText,
   buildPatientActionPlanDraft,
@@ -86,15 +88,42 @@ test('parseAiLabSuggestion strictly whitelists known catalog IDs and rejects hal
   assert.equal(parseAiLabSuggestion('not json at all'), null);
 });
 
-test('buildDoctorCommunicationDraft & formatDoctorPlainText generate concise, professional FR & EN notices', () => {
+test('buildDoctorCommunicationDraft auto-detects all 6 notice types, strips SOAP & comfort measures, and writes direct doctor prose', () => {
+  const soapWithFluff = [
+    'S — Subjectif : Patiente connue HTA. TA maison 152/94.',
+    'O — Objectif : Créatinine 78 µmol/L, K+ 4.1.',
+    'A — Analyse : HTA non contrôlée sous périndopril 4 mg die.',
+    'P — Plan : Hausse périndopril 4 mg -> 8 mg die.',
+    'Mesures non pharmacologiques : Hydratation, repos recommandé, réduire le sel, mesures de confort.',
+    'Conseils au patient : Appeler 811 ou 911 si les symptômes s’aggravent.',
+  ].join('\n');
+
+  const facts = extractDoctorClinicalFacts(soapWithFluff);
+  assert.match(facts, /152\/94/);
+  assert.match(facts, /périndopril 4 mg -> 8 mg/i);
+  assert.doesNotMatch(facts, /\bSubjectif\b|\bObjectif\b|\bAnalyse\b|\bPlan\b/i);
+  assert.doesNotMatch(facts, /mesures non pharmacologiques|mesures de confort|hydratation|repos|811|911/i);
+
   const draftFr = buildDoctorCommunicationDraft({
-    source: 'followup',
-    act: 'ajustement',
-    note: 'TA moyenne à domicile 148/92. Hausse périndopril 4 mg -> 8 mg die.',
+    source: 'consultation',
+    assessment: soapWithFluff,
     nextDueOn: '2026-12-30',
   }, 'fr');
   assert.equal(draftFr.noticeType, 'ajustement');
-  assert.match(draftFr.body, /périndopril/i);
+  assert.doesNotMatch(draftFr.body, /\n/); // single direct prose paragraph!
+  assert.doesNotMatch(draftFr.body, /mesures de confort|non pharmacologiques|Subjectif|811|911/i);
+  assert.match(draftFr.body, /ajustement thérapeutique/i);
+
+  // Verify distinct auto-detection & tailored text across all 6 notice types
+  assert.equal(inferDoctorNoticeType({ note: 'Prolongation amlodipine 5 mg 30 jours en attente de rendez-vous' }), 'prolongation');
+  assert.equal(inferDoctorNoticeType({ note: 'Initiation nitrofurantoïne 100 mg bid x 5j pour cystite non compliquée' }), 'initiation');
+  assert.equal(inferDoctorNoticeType({ note: 'Rupture d’approvisionnement ramipril 5 mg, substitution par périndopril' }), 'substitution');
+  assert.equal(inferDoctorNoticeType({ outcome: 'referred', note: 'Drapeau rouge : dyspnée aiguë, référence pour évaluation médicale' }), 'reference');
+  assert.equal(inferDoctorNoticeType({ note: 'Interaction majeure clarithromycine + simvastatine' }), 'opinion');
+
+  const bodies = new Set(DOCTOR_NOTICE_TYPES.map((t) => buildDoctorCommunicationDraft({ note: 'Périndopril 4 mg die.' }, 'fr', { overrideNoticeType: t.id }).body));
+  assert.equal(bodies.size, 6, 'Each of the 6 doctor notice types must generate distinct tailored prose');
+
   const txtFr = formatDoctorPlainText(draftFr, {
     pharmacyName: 'Pharmacie Exemple',
     pharmacistName: 'Dr Test, Pharm.D.',
@@ -229,6 +258,13 @@ test('PharmacyVault Clavardage 2.0: tasks, urgent unread counts, shift stickies 
   const sticky = stickyRes.sticky;
   assert.equal(sticky.color, 'teal');
   assert.equal(vault.chat.stickies.length, 1);
+
+  const summaryWithSticky = computeChatUnreadSummary(vault.chat, {
+    sessionId: 'counter-session-2',
+    readCursors: {},
+  });
+  assert.equal(summaryWithSticky.stickyCount, 1);
+  assert.deepEqual(summaryWithSticky.stickyColors, ['teal']);
 
   // Reload vault from encrypted storage to verify full persistence
   const adapter2 = new MemoryVaultAdapter(store, 'Poste Comptoir');

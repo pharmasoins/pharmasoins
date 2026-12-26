@@ -520,25 +520,26 @@ try {
 
   // Merged Intervention pharmacien section keeps Précisions in main column and Claimability/Références side-by-side on desktop.
   await staffPage.locator('#intervention-block').waitFor({ state: 'visible' });
-  assert.equal((await staffPage.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner le résumé (IA)');
+  assert.equal((await staffPage.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner (IA)');
   for (const presentId of ['eval-assessment', 'intervention-patient-summary', 'patient-summary-sync-badge', 'copy-patient-summary-btn', 'copy-local-btn', 'copy-ai-btn', 'print-case-btn', 'export-case-pdf-btn', 'ai-preview-btn']) {
     assert.equal(await staffPage.locator(`#${presentId}`).count(), 1, `#${presentId} must exist`);
   }
   await staffPage.locator('#ai-claimability-box').waitFor({ state: 'visible' });
   const pharmGridCheck = await staffPage.evaluate(() => {
     const grid = document.querySelector('.pharm-plan-grid');
+    const clarRect = document.querySelector('.pharm-clar-col')?.getBoundingClientRect();
     const evalBox = document.getElementById('eval-assessment')?.getBoundingClientRect();
+    const planRect = document.querySelector('.patient-summary-field')?.getBoundingClientRect();
     const claimBox = document.getElementById('ai-claimability-box')?.getBoundingClientRect();
-    const clar = document.querySelector('.pharmacist-clarification-box');
     const refs = document.getElementById('ai-references-card');
     return {
       hasGrid: Boolean(grid),
-      sideBySide: Boolean(evalBox && claimBox && claimBox.left >= evalBox.right - 2),
-      clarAboveEvalBottom: Boolean(clar && refs),
+      sideBySide: Boolean(clarRect && evalBox && evalBox.left >= clarRect.right - 2 && planRect && claimBox && claimBox.left >= planRect.right - 2),
+      clarAboveEvalBottom: Boolean(clarRect && refs),
     };
   });
   assert.equal(pharmGridCheck.hasGrid, true);
-  assert.equal(pharmGridCheck.sideBySide, true, 'desktop .pharm-plan-grid must place #eval-assessment and #ai-claimability-box side-by-side');
+  assert.equal(pharmGridCheck.sideBySide, true, 'desktop layout places Précisions left of Note clinique and Plan patient left of Références/Claimability');
 
   // Full-width stage header bars act as accordions without separate Réduire/Afficher text buttons, and auto-expand when targeted via Progression rail.
   assert.doesNotMatch(
@@ -586,8 +587,8 @@ try {
   await staffPage.waitForFunction(() => /Exsudat blanc/.test(document.getElementById('ai-facts-list')?.textContent ?? ''));
 
   assert.equal(
-    await staffPage.locator('#eval-template-bar button[data-eval-template="soap"]').getAttribute('aria-pressed'),
-    'true',
+    await staffPage.locator('#eval-template-select').inputValue(),
+    'soap',
     'SOAP must be selected by default',
   );
   await staffPage.locator('#eval-ai-generate-btn').click();
@@ -600,6 +601,7 @@ try {
   await staffPage.waitForFunction(() => (document.getElementById('intervention-patient-summary')?.value ?? '').trim().length > 10);
 
   // #ai-preview-btn opens #ai-preview-dialog showing depersonalized #ai-brief-preview (no PII).
+  await staffPage.locator('#case-more-actions-summary').click();
   await staffPage.locator('#ai-preview-btn').click();
   await staffPage.locator('#ai-preview-dialog[open]').waitFor();
   const previewText = await staffPage.locator('#ai-brief-preview').innerText();
@@ -622,6 +624,7 @@ try {
     };
   });
   try {
+    await staffPage.locator('#case-more-actions-summary').click();
     await staffPage.locator('#export-case-pdf-btn').click();
     const pdfSnap = await staffPage.evaluate(() => window.__casePrintSnaps.at(-1));
     assert.equal(pdfSnap.hidden, false);
@@ -926,8 +929,8 @@ try {
   assert.match(await staffPage.locator('#case-translation-banner').innerText(), /Traduction IA|Vietnamien|Synthèse/i);
   await staffPage.locator('#case-translation-banner').waitFor({ state: 'hidden', timeout: 10_000 });
   assert.equal(
-    await staffPage.locator('#eval-template-bar button[data-eval-template="soapier"]').getAttribute('aria-pressed'),
-    'true',
+    await staffPage.locator('#eval-template-select').inputValue(),
+    'soapier',
     'default clinical note template SOAPIER from Paramètres -> IA must apply to newly opened consultations',
   );
   // Restore default SOAP before subsequent mock tests.
@@ -965,9 +968,10 @@ try {
   await staffPage.route('**/api/ai/analyze', sophieRouteHandler);
   await sophieCard.click();
   await staffPage.waitForFunction(() => /Sophie Gagnon/.test(document.getElementById('case-detail-title')?.textContent ?? ''));
-  for (const hiddenSel of ['#ai-decision-card', '#ai-claimability-box', '#ai-references-card', '#ai-explainer-details']) {
+  for (const hiddenSel of ['#ai-decision-card', '#ai-claimability-box', '#ai-explainer-details']) {
     assert.equal(await staffPage.locator(hiddenSel).isVisible(), false, `${hiddenSel} must reset hidden on newly opened consultation`);
   }
+  assert.equal(await staffPage.locator('#ai-references-list li').count(), 0, 'prior references must clear on newly opened consultation');
   assert.doesNotMatch(
     await staffPage.locator('#ai-clinical-panel').innerText(),
     /Règle 31|voyage|diarrhée|Vietnam/i,
@@ -979,9 +983,10 @@ try {
     const status = document.getElementById('ai-panel-status')?.textContent ?? '';
     return Boolean((loader && !loader.hidden) || /Analyse clinique en cours/.test(status));
   });
-  for (const hiddenSel of ['#ai-decision-card', '#ai-claimability-box', '#ai-references-card', '#ai-explainer-details']) {
+  for (const hiddenSel of ['#ai-decision-card', '#ai-claimability-box', '#ai-explainer-details']) {
     assert.equal(await staffPage.locator(hiddenSel).isVisible(), false, `${hiddenSel} must remain hidden while new case AI loads`);
   }
+  assert.equal(await staffPage.locator('#ai-references-list li').count(), 0, 'references must stay empty while new case AI loads');
   holdSophieAi = false;
   releaseSophieAi();
   await staffPage.locator('#ai-decision-card').waitFor({ state: 'visible', timeout: 10_000 });

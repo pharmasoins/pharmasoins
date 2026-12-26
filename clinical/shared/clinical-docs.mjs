@@ -366,68 +366,193 @@ export function parseAiLabSuggestion(raw) {
   };
 }
 
-function inferDoctorNoticeType(ctx = {}) {
-  const txt = fold([ctx.act, ctx.outcome, ctx.assessment, ctx.note, ctx.reason].filter(Boolean).join(' '));
-  if (ctx.outcome === 'referred' || /\b(reference|referer|orienter|urgence|evaluer par le medecin|avis medical)\b/.test(txt)) {
+export function inferDoctorNoticeType(ctx = {}) {
+  const txt = fold([ctx.act, ctx.outcome, ctx.category, ctx.assessment, ctx.note, ctx.origNote, ctx.reason, ctx.medications].filter(Boolean).join(' '));
+  if (ctx.outcome === 'referred' || /\b(reference|referer|orienter|consultation medicale|evaluer par le medecin|avis medical|drapeau rouge|signal d'alarme|echec therapeutique|examen physique|refer to physician|medical evaluation)\b/.test(txt)) {
     return 'reference';
   }
-  if (/\b(prolongation|prolonger|renouvellement temporaire)\b/.test(txt)) return 'prolongation';
-  if (/\b(substitution|rupture|penurie|remplacer par)\b/.test(txt)) return 'substitution';
-  if (/\b(ajustement|ajuster|titration|augmenter|diminuer|modifier la dose)\b/.test(txt) || ctx.act === 'ajustement' || ctx.outcome === 'adjusted') {
+  if (/\b(prolongation|prolonger|depannage|renouvellement temporaire|ordonnance echue|en attente de rendez-vous|prescription extension|extend prescription)\b/.test(txt)) {
+    return 'prolongation';
+  }
+  if (/\b(substitution|substituer|rupture|penurie|backorder|non disponible|remplacer par|remplace par|equivalent therapeutique|shortage)\b/.test(txt)) {
+    return 'substitution';
+  }
+  if (
+    ctx.act === 'ajustement'
+    || ctx.outcome === 'adjusted'
+    || /\b(ajustement|ajuster|titration|titrer|hausse|baisse|augmenter|diminuer|modifier la dose|modifier la posologie|cible non atteinte|therapy adjustment|dose adjustment)\b/.test(txt)
+    || /\d+\s*(mg|mcg|ug|ml|ui)\s*(?:->|→|a|vers)\s*\d+\s*(mg|mcg|ug|ml|ui)/i.test(txt)
+  ) {
     return 'ajustement';
   }
-  if (/\b(initiation|initier|amorcer|prescrire|prescription)\b/.test(txt)) return 'initiation';
+  if (/\b(initiation|initier|amorcer|prescrit|prescription|condition mineure|cystite|infection urinaire|zona|conjonctivite|rhinite allergique|acne|dermatite|candidose|vaginite|contraception|prophylaxie|lyme|voyageur|cessation tabagique|initiated|prescribed)\b/.test(txt)) {
+    return 'initiation';
+  }
   return 'opinion';
 }
 
+const NON_PHARMACO_OR_PATIENT_FLUFF_RE = /\b(mesures?\s+non\s+pharmacologiques?|mesures?\s+de\s+confort|conseils?\s+au\s+patient|explique\s+au\s+patient|informe\s+le\s+patient|remis\s+au\s+patient|hydratation|boire\s+beaucoup|boire\s+suffisamment|compresse|gargarisme|bain\s+de\s+siege|vetements?\s+amples?|hygiene\s+de\s+vie|bonnes?\s+habitudes|repos\s+recommande|info-?sante|composez?\s+le\s+911|appeler?\s+le\s+911|\b811\b|\b911\b|si\s+les\s+symptomes?\s+s'aggravent|consulter\s+a\s+l'urgence|comfort\s+measures?|non-?pharmacolog|stay\s+hydrated|warm\s+compress|patient\s+counseling|call\s+911)\b/i;
+
+const SOAP_HEADER_LINE_RE = /^\s*(?:#+\s*)?(?:\*\*)?(?:(?:[SOAPIERD]\s*[:\-–—]\s*)+(?:(?:subjectif|objectif|analyse|[eé]valuation|plan(?:\s+d['’]intervention|\s+de\s+soins)?|intervention|donn[eé]es?|suivi|r[eé]sultat|subjective|objective|assessment|recommendations?|follow-?up)\s*[:\-–—]?\s*)?|(?:subjectif|objectif|analyse|[eé]valuation|plan(?:\s+d['’]intervention|\s+de\s+soins)?|intervention|donn[eé]es?|suivi|raison|motif|conseils?\s+au\s+patient|mesures?\s+non\s+pharmacologiques?|mesures?\s+de\s+confort|drapeaux?\s+rouges?|signaux?\s+d['’]alarme|subjective|objective|assessment|recommendations?|follow-?up)\s*[:\-–—]\s*)(?:\*\*)?\s*/i;
+
+const DROP_WHOLE_SECTION_RE = /^\s*(?:#+\s*)?(?:\*\*)?(?:conseils?\s+au\s+patient|mesures?\s+non\s+pharmacologiques?|mesures?\s+de\s+confort|drapeaux?\s+rouges?|signaux?\s+d['’]alarme|education\s+du\s+patient|patient\s+counseling|non-?pharmacolog|comfort\s+measures?)\s*[:\-–—]?/i;
+
 /**
- * Build a concise, direct, professional doctor communication draft from Consultation or Suivi.
+ * Extract strictly peer-to-peer clinical facts from raw notes (strips SOAP tags & comfort/non-pharmaco fluff).
  */
-export function buildDoctorCommunicationDraft(ctx = {}, locale = 'fr') {
+export function extractDoctorClinicalFacts(rawText = '') {
+  const cleaned = cleanBlock(rawText, 2400);
+  if (!cleaned) return '';
+  const kept = [];
+  let skippingSection = false;
+  for (const rawLine of cleaned.split('\n')) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || /^[-=_*]{3,}$/.test(trimmed)) continue;
+    if (DROP_WHOLE_SECTION_RE.test(fold(trimmed))) {
+      skippingSection = true;
+      continue;
+    }
+    if (SOAP_HEADER_LINE_RE.test(fold(trimmed))) {
+      skippingSection = false;
+    }
+    if (skippingSection) continue;
+
+    // Strip leading SOAP prefix & bullet symbols
+    let line = trimmed
+      .replace(/^[\s•▪▸◦\-*]+\s*/, '')
+      .replace(SOAP_HEADER_LINE_RE, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .trim();
+    if (!line) continue;
+
+    // Split into sentences and drop any comfort / non-pharmacological / patient-coaching sentences
+    const sentences = line.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+    const clinicalSentences = sentences.filter((s) => !NON_PHARMACO_OR_PATIENT_FLUFF_RE.test(fold(s)));
+    if (!clinicalSentences.length) continue;
+    let joined = clinicalSentences.join(' ');
+    if (!/[.!?]$/.test(joined)) joined += '.';
+    kept.push(joined);
+  }
+  // Deduplicate identical sentences and keep concise (max ~700 chars)
+  const uniq = [];
+  const seen = new Set();
+  for (const s of kept) {
+    const key = fold(s);
+    if (!seen.has(key)) {
+      seen.add(key);
+      uniq.push(s);
+    }
+  }
+  return cleanLine(uniq.join(' '), 720);
+}
+
+/**
+ * Build a concise, peer-to-peer, notice-type-specific physician paragraph (NEVER SOAP, NEVER comfort measures).
+ */
+export function buildDoctorCommunicationDraft(ctx = {}, locale = 'fr', { overrideNoticeType = '' } = {}) {
   const en = locale === 'en';
-  const noticeType = inferDoctorNoticeType(ctx);
+  const validTypes = new Set(DOCTOR_NOTICE_TYPES.map((t) => t.id));
+  const noticeType = validTypes.has(overrideNoticeType) ? overrideNoticeType : inferDoctorNoticeType(ctx);
+
+  const rawFacts = extractDoctorClinicalFacts(ctx.assessment || ctx.note || ctx.origNote || '');
+  const medsClean = cleanLine(ctx.medications || '', 160);
+  const reasonClean = cleanLine(ctx.reason || ctx.origNote || '', 140);
+  const factBlock = rawFacts || [reasonClean, medsClean ? (en ? `Medication(s): ${medsClean}` : `Médication concernée : ${medsClean}`) : ''].filter(Boolean).join('. ');
+
+  const defaultSubjectByType = en
+    ? {
+        prolongation: 'Prescription extension notice',
+        ajustement: 'Therapy adjustment notice',
+        initiation: 'Treatment initiation notice',
+        substitution: 'Therapeutic substitution notice',
+        opinion: 'Pharmaceutical opinion',
+        reference: 'Medical referral',
+      }
+    : {
+        prolongation: 'Avis de prolongation d’ordonnance',
+        ajustement: 'Avis d’ajustement thérapeutique',
+        initiation: 'Avis d’initiation de traitement',
+        substitution: 'Avis de substitution médicamenteuse',
+        opinion: 'Opinion pharmaceutique',
+        reference: 'Référence pour évaluation médicale',
+      };
+
   const subject = cleanLine(
     ctx.subject
-      || ctx.reason
-      || ctx.origNote
-      || (ctx.act === 'ajustement' ? (en ? 'Therapy adjustment' : 'Ajustement thérapeutique')
-        : ctx.act === 'labo' ? (en ? 'Laboratory follow-up' : 'Suivi d’analyses de laboratoire')
-        : (en ? 'Clinical pharmacy follow-up' : 'Suivi clinique en pharmacie')),
+      || (reasonClean ? `${defaultSubjectByType[noticeType]} — ${reasonClean}` : defaultSubjectByType[noticeType]),
     160,
   );
 
-  const lines = [];
-  const clinicalSource = cleanBlock(ctx.assessment || ctx.note || ctx.origNote || '', 1200);
-  if (clinicalSource) {
-    // Keep concise clinical facts; strip verbose headings if pasted from SOAP.
-    const compactLines = clinicalSource
-      .split('\n')
-      .map((l) => l.trim())
-      .filter((l) => l && !/^[-=]{3,}$/.test(l))
-      .slice(0, 8);
-    lines.push(...compactLines);
-  } else {
-    lines.push(en
-      ? `• Reason / context: ${subject}`
-      : `• Motif / contexte : ${subject}`);
-    if (ctx.medications) {
-      lines.push(en
-        ? `• Relevant medication(s): ${cleanLine(ctx.medications, 180)}`
-        : `• Médicament(s) concerné(s) : ${cleanLine(ctx.medications, 180)}`);
+  const buildParagraph = () => {
+    const core = factBlock ? (/[.!?]$/.test(factBlock) ? factBlock : `${factBlock}.`) : '';
+    if (en) {
+      switch (noticeType) {
+        case 'prolongation':
+          return core
+            ? `For your records, I have extended the patient’s prescription to prevent therapy interruption pending medical reassessment. ${core} The patient has been advised to arrange a medical follow-up.`
+            : 'For your records, I have extended the patient’s current prescription [medication, dose, duration] to prevent therapy interruption pending your medical reassessment.';
+        case 'ajustement':
+          return core
+            ? `For your records, I have adjusted the patient’s pharmacotherapy toward the established clinical target. ${core} Clinical efficacy and tolerability will be reassessed at follow-up.`
+            : 'For your records, I have adjusted [medication] from [previous dose] to [new dose] based on [clinical/lab parameter]. Efficacy and tolerability will be monitored.';
+        case 'initiation':
+          return core
+            ? `Following clinical evaluation at the pharmacy, I initiated targeted pharmacotherapy for this patient. ${core} No major drug interaction or contraindication was identified on the medication profile.`
+            : 'Following clinical evaluation at the pharmacy, I initiated [medication, dose, duration] for [indication]. No contraindication or major interaction was identified.';
+        case 'substitution':
+          return core
+            ? `Due to a supply shortage / product unavailability, I substituted the prescribed medication with a therapeutically equivalent option. ${core}`
+            : 'Due to a supply shortage, I substituted [prescribed medication] with [equivalent medication, dose]. Please let us know if you prefer an alternative.';
+        case 'reference':
+          return core
+            ? `I am referring this patient for medical evaluation following assessment at the pharmacy. ${core} Thank you for assessing and determining the appropriate medical management.`
+            : 'I am referring this patient for medical evaluation due to [relevant findings / red flags]. Thank you for assessing and guiding next steps.';
+        default:
+          return core
+            ? `I would like to bring a clinical observation regarding this patient’s current therapy to your attention. ${core} I submit this pharmaceutical opinion for your consideration and would appreciate your decision below.`
+            : 'I would like to bring [clinical issue / interaction / intolerance] regarding [medication] to your attention, and suggest [proposed option]. Please indicate your decision below.';
+      }
     }
-    lines.push(en
-      ? '• Clinical action / recommendation: [to specify]'
-      : '• Conduite / recommandation : [à préciser]');
-  }
+    switch (noticeType) {
+      case 'prolongation':
+        return core
+          ? `Pour votre information, j’ai prolongé l’ordonnance afin d’éviter toute interruption de traitement en attente de la réévaluation médicale. ${core} Le patient a été avisé de planifier son suivi médical.`
+          : 'Pour votre information, j’ai prolongé [médicament, posologie, durée] afin d’éviter une interruption de traitement en attente de votre réévaluation médicale.';
+      case 'ajustement':
+        return core
+          ? `Pour votre information, j’ai procédé à un ajustement thérapeutique selon la cible clinique établie. ${core} L’efficacité et la tolérance seront réévaluées au suivi.`
+          : 'Pour votre information, j’ai ajusté [médicament] de [ancienne dose] à [nouvelle dose] selon [paramètre clinique ou labo]. L’efficacité et la tolérance seront réévaluées au suivi.';
+      case 'initiation':
+        return core
+          ? `Pour votre information, à la suite d’une évaluation clinique en pharmacie, j’ai initié le traitement suivant : ${core} Aucune contre-indication ni interaction majeure n’a été relevée au profil pharmacologique.`
+          : 'Pour votre information, à la suite d’une évaluation clinique en pharmacie, j’ai initié [médicament, posologie, durée] pour [indication]. Aucune contre-indication ni interaction majeure relevée au profil.';
+      case 'substitution':
+        return core
+          ? `Pour votre information, en raison d’une rupture d’approvisionnement ou d’une indisponibilité, j’ai substitué le médicament prescrit par une alternative thérapeutique équivalente. ${core}`
+          : 'Pour votre information, en raison d’une rupture d’approvisionnement, j’ai substitué [médicament prescrit] par [alternative équivalente, posologie]. Merci de nous aviser si vous souhaitez une autre conduite.';
+      case 'reference':
+        return core
+          ? `Je vous réfère ce patient pour évaluation médicale à la suite d’une consultation en pharmacie. ${core} Merci d’assurer l’évaluation clinique et la conduite appropriée.`
+          : 'Je vous réfère ce patient pour évaluation médicale en raison de [constats cliniques / drapeaux rouges]. Merci d’assurer l’investigation et la conduite appropriée.';
+      default:
+        return core
+          ? `J’aimerais porter à votre attention une observation clinique concernant la thérapie actuelle. ${core} Je vous soumets cette opinion pharmaceutique pour évaluation; merci de nous indiquer votre conduite ci-dessous.`
+          : 'J’aimerais porter à votre attention [problème pharmacothérapeutique / interaction / intolérance] concernant [médicament] et vous soumettre la recommandation suivante : [option proposée]. Merci de nous transmettre votre conduite ci-dessous.';
+    }
+  };
+
+  const defaultFollowUp = noticeType === 'reference'
+    ? (en ? 'Awaiting medical assessment; pharmacy available for any prescription update.' : 'En attente de votre évaluation médicale; pharmacie disponible pour toute modification.')
+    : noticeType === 'opinion'
+      ? (en ? 'Awaiting your reply to proceed with the proposed change.' : 'En attente de votre réponse afin d’appliquer la conduite retenue.')
+      : (en ? 'Follow-up scheduled at the pharmacy; please notify us of any change.' : 'Suivi assuré en pharmacie; merci de nous aviser de toute modification.');
 
   const followUp = cleanLine(
     ctx.nextDueOn
       ? (en
         ? `Planned pharmacy follow-up on ${ctx.nextDueOn}${ctx.nextNote ? ` (${ctx.nextNote})` : ''}.`
         : `Suivi prévu en pharmacie le ${ctx.nextDueOn}${ctx.nextNote ? ` (${ctx.nextNote})` : ''}.`)
-      : (en
-        ? 'Follow-up scheduled at the pharmacy; please notify us of any changes.'
-        : 'Suivi assuré en pharmacie; merci de nous aviser de toute modification.'),
+      : defaultFollowUp,
     240,
   );
 
@@ -437,7 +562,7 @@ export function buildDoctorCommunicationDraft(ctx = {}, locale = 'fr') {
     prescriberFax: cleanLine(ctx.prescriberFax || '', 40),
     prescriberClinic: cleanLine(ctx.prescriberClinic || '', 140),
     subject,
-    body: lines.join('\n'),
+    body: buildParagraph(),
     followUp,
     includeReplyBox: noticeType === 'opinion' || noticeType === 'reference' || noticeType === 'substitution',
     logToArt265: true,
@@ -605,8 +730,8 @@ export function buildClinicalDocAiInstruction(tab, locale = 'fr') {
   }
   if (tab === 'doctor') {
     return en
-      ? 'You are a Quebec clinical pharmacist drafting a concise fax/letter to a physician. Return STRICT JSON only: {"subject":"short subject","body":"max 4-5 crisp clinical bullet points using •","followUp":"1 short sentence"}. Direct, professional, collegial, zero fluff, zero greetings/sign-off, zero patient identifiers.'
-      : 'Tu es un pharmacien communautaire au Québec qui rédige un avis concis par télécopieur à un médecin. Réponds STRICTEMENT en JSON valide : {"subject":"objet court","body":"max 4 à 5 puces cliniques directes avec •","followUp":"1 phrase courte"}. Ton professionnel, direct, factuel, zéro formule de politesse, zéro remplissage, zéro donnée nominative.';
+      ? 'You are a Quebec clinical pharmacist writing a brief peer-to-peer physician fax/letter matching the given noticeType (prolongation, ajustement, initiation, substitution, opinion, reference). Return STRICT JSON only: {"subject":"short subject","body":"ONE concise prose paragraph (3-5 sentences max)","followUp":"1 short sentence"}. NEVER use SOAP headers (S/O/A/P), bullet points, greetings, sign-offs, or patient comfort / non-pharmacological advice. Direct medical facts and pharmacotherapy action only, zero patient identifiers.'
+      : 'Tu es un pharmacien communautaire au Québec qui rédige un bref avis par télécopieur à un médecin adapté au champ noticeType (prolongation, ajustement, initiation, substitution, opinion, reference). Réponds STRICTEMENT en JSON valide : {"subject":"objet court","body":"UN SEUL paragraphe de prose directe (3 à 5 phrases max)","followUp":"1 phrase courte"}. JAMAIS de format SOAP (S/O/A/P), JAMAIS de puces, JAMAIS de mesures de confort ou non pharmacologiques, JAMAIS de formules de politesse ni de données nominatives. Uniquement les faits cliniques pertinents et la conduite pharmacothérapeutique.';
   }
   return en
     ? 'You are a Quebec pharmacist writing a plain-language Patient Action Plan (grade 6 reading level). Return STRICT JSON only: {"summary":"2-3 short plain sentences","howToTake":"2-3 short bullets with •","whatToExpect":"1-2 short sentences","redFlags":"specific warning signs + 911 / Info-Santé 811"}. Warm, crystal clear, zero jargon, zero patient identifiers.'

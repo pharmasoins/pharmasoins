@@ -821,7 +821,19 @@ export function computeChatUnreadSummary(chat, { sessionId = '', readCursors = {
       }
     }
   }
-  return { total, byTab, latestByTab, openTasks, urgentUnread };
+  const stickyColors = [];
+  for (const st of state.stickies || []) {
+    if (st?.color && !stickyColors.includes(st.color)) stickyColors.push(st.color);
+  }
+  return {
+    total,
+    byTab,
+    latestByTab,
+    openTasks,
+    urgentUnread,
+    stickyCount: (state.stickies || []).length,
+    stickyColors,
+  };
 }
 
 export function getChatStoragePrefix(vaultId = '', adapterKind = 'local') {

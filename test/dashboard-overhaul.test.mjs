@@ -530,12 +530,14 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   inside(confirmStack, byId('tech-confirm-btn'), '#tech-confirm-btn inside .tech-confirm-stack');
   assert.ok(complements.start < ingest.start, '#tech-complements-details above #tech-ingest-block');
 
-  // Intervention pharmacien combines Décision rapide, side-by-side .pharm-plan-grid (clinical note + Précisions on left,
-  // AQPP claimability + compact Références on right), patient summary + sync badge + preview/PDF actions, and compact .ai-footer-bar.
+  // Intervention pharmacien combines Décision rapide, side-by-side .pharm-note-split (Précisions on left leading into Note clinique on right
+  // with compact template dropdown), side-by-side .pharm-plan-split (Plan d’action patient on left, Références + AQPP claimability on right),
+  // separate Requête labo / Avis médecin buttons, streamlined Autres exports menu, disclaimer, and compact .ai-footer-bar.
   const pharmSection = byId('section-pharmacist-eval');
   const aiPanel = byId('ai-clinical-panel');
-  const planGrid = byClass('pharm-plan-grid');
-  const planMain = byClass('pharm-plan-main');
+  const planGrid = byClass('pharm-plan-grid pharm-note-split');
+  const clarCol = byClass('pharm-clar-col');
+  const planMain = byClass('pharm-plan-main pharm-note-col');
   const planSide = byClass('pharm-plan-side');
   const clarBox = byClass('field pharmacist-clarification-box');
   const refCard = byId('ai-references-card');
@@ -544,18 +546,25 @@ test('dashboard surface exposes the five-step workflow, tabbed collecte, merged 
   const aiFooter = byId('ai-engine-meta');
   inside(pharmSection, aiPanel, '#ai-clinical-panel inside #section-pharmacist-eval');
   inside(pharmSection, planGrid, '.pharm-plan-grid inside #section-pharmacist-eval');
+  inside(planGrid, clarCol, '.pharm-clar-col inside .pharm-plan-grid');
   inside(planGrid, planMain, '.pharm-plan-main inside .pharm-plan-grid');
-  inside(planGrid, planSide, '.pharm-plan-side inside .pharm-plan-grid');
+  inside(clarCol, clarBox, '.pharmacist-clarification-box inside .pharm-clar-col');
   inside(planMain, byId('eval-assessment'), '#eval-assessment inside .pharm-plan-main');
-  inside(planMain, clarBox, '.pharmacist-clarification-box inside .pharm-plan-main');
-  inside(planSide, claimBox, '#ai-claimability-box inside .pharm-plan-side');
-  inside(planSide, refCard, '#ai-references-card inside .pharm-plan-side');
+  inside(planMain, byId('eval-template-select'), '#eval-template-select inside .pharm-plan-main');
   inside(pharmSection, interBlock, '#intervention-block inside #section-pharmacist-eval');
   inside(interBlock, byId('intervention-patient-summary'), '#intervention-patient-summary inside #intervention-block');
+  inside(interBlock, byId('case-patient-plan-btn'), '#case-patient-plan-btn inside #intervention-block');
+  inside(interBlock, planSide, '.pharm-plan-side inside #intervention-block');
+  inside(planSide, claimBox, '#ai-claimability-box inside .pharm-plan-side');
+  inside(planSide, refCard, '#ai-references-card inside .pharm-plan-side');
   inside(interBlock, byId('patient-summary-sync-badge'), '#patient-summary-sync-badge inside #intervention-block');
+  inside(interBlock, byId('intervention-lab-req-btn'), '#intervention-lab-req-btn inside #intervention-block');
+  inside(interBlock, byId('intervention-doctor-notice-btn'), '#intervention-doctor-notice-btn inside #intervention-block');
   inside(interBlock, byId('print-case-btn'), '#print-case-btn inside #intervention-block');
   inside(interBlock, byId('export-case-pdf-btn'), '#export-case-pdf-btn inside #intervention-block');
   inside(interBlock, byId('ai-preview-btn'), '#ai-preview-btn inside #intervention-block');
+  inside(interBlock, byId('pharm-ai-judgment-disclaimer'), '#pharm-ai-judgment-disclaimer inside #intervention-block');
+  assert.equal(tableauHtml.includes('id="local-print-header-details"'), false, '#local-print-header-details removed');
   inside(pharmSection, aiFooter, '#ai-engine-meta inside #section-pharmacist-eval');
   inside(aiFooter, byId('ai-explainer-details'), '#ai-explainer-details inside #ai-engine-meta');
   inside(aiFooter, byId('ai-open-settings-btn'), '#ai-open-settings-btn inside #ai-engine-meta');
@@ -1121,7 +1130,7 @@ test('Clavardage lab chat tab, unread badge, modular view, and compliance guardr
 
   assert.match(
     tableauHtml,
-    /data-panel="settings"[^>]*>\s*Paramètres\s*<\/button>\s*<button[^>]*data-panel="chat"[^>]*>\s*Clavardage\s*<span id="chat-badge" class="tab-badge" hidden>0<\/span>\s*<\/button>/,
+    /data-panel="settings"[^>]*>\s*Paramètres\s*<\/button>\s*<button[^>]*data-panel="chat"[^>]*>\s*Clavardage\s*<span id="chat-sticky-dots" class="chat-sticky-dots" hidden aria-hidden="true"><\/span><span id="chat-badge" class="tab-badge" hidden>0<\/span>\s*<\/button>/,
     'Clavardage tab with #chat-badge must sit right next to Paramètres',
   );
   assert.match(tableauHtml, /id="chat-panel"/);

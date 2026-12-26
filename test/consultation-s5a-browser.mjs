@@ -444,16 +444,22 @@ try {
   await signin.locator('#ai-claimability-box').waitFor({ state: 'visible' });
   assert.equal(
     await signin.evaluate(() => {
+      const clarRect = document.querySelector('.pharm-clar-col')?.getBoundingClientRect();
       const evalRect = document.getElementById('eval-assessment')?.getBoundingClientRect();
+      const planRect = document.querySelector('.patient-summary-field')?.getBoundingClientRect();
       const claimRect = document.getElementById('ai-claimability-box')?.getBoundingClientRect();
-      return Boolean(document.querySelector('.pharm-plan-grid') && evalRect && claimRect && claimRect.left >= evalRect.right - 2);
+      return Boolean(
+        document.querySelector('.pharm-plan-grid')
+        && clarRect && evalRect && evalRect.left >= clarRect.right - 2
+        && planRect && claimRect && claimRect.left >= planRect.right - 2
+      );
     }),
     true,
-    '#eval-assessment and #ai-claimability-box sit side-by-side inside .pharm-plan-grid on desktop',
+    'Précisions sits left of Note clinique and Plan patient sits left of Références / Claimability on desktop',
   );
 
   await signin.locator('#section-pharmacist-eval #intervention-block').waitFor({ state: 'visible' });
-  assert.equal((await signin.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner le résumé (IA)');
+  assert.equal((await signin.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner (IA)');
   for (const presentId of ['eval-assessment', 'intervention-patient-summary', 'copy-local-btn', 'copy-ai-btn', 'print-case-btn', 'export-case-pdf-btn', 'ai-preview-btn']) {
     assert.equal(await signin.locator(`#${presentId}`).count(), 1, `#${presentId} must exist`);
   }
@@ -502,6 +508,7 @@ try {
   }
   await signin.waitForFunction(() => (document.getElementById('intervention-patient-summary')?.value ?? '').trim().length > 10);
 
+  await signin.locator('#case-more-actions-summary').click();
   await signin.locator('#ai-preview-btn').click();
   await signin.locator('#ai-preview-dialog[open]').waitFor();
   assert.ok((await signin.locator('#ai-brief-preview').innerText()).length > 20);
@@ -516,6 +523,7 @@ try {
     };
   });
   try {
+    await signin.locator('#case-more-actions-summary').click();
     await signin.locator('#export-case-pdf-btn').click();
     const s5aPrint = await signin.evaluate(() => window.__s5aPrintText);
     assert.match(s5aPrint, /Pharmacie Fictive Nord/);

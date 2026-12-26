@@ -800,7 +800,7 @@ try {
   assert.equal((await ws1.locator('#ai-panel-title').innerText()).trim(), 'Suggestion IA (pharmacien)');
   assert.doesNotMatch(await ws1.locator('body').innerText(), /Sans PII|IA OpenCode Go|Pharmasoins MCP|DKG clinique|Analyse déterministe sans transmission externe/i);
   await ws1.locator('#section-pharmacist-eval #intervention-block').waitFor({ state: 'visible' });
-  assert.equal((await ws1.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner le résumé (IA)');
+  assert.equal((await ws1.locator('#intervention-ai-draft-btn').innerText()).trim(), 'Affiner (IA)');
   for (const presentId of ['eval-assessment', 'intervention-patient-summary', 'copy-local-btn', 'copy-ai-btn', 'print-case-btn', 'export-case-pdf-btn', 'ai-preview-btn']) {
     assert.equal(await ws1.locator(`#${presentId}`).count(), 1, `#${presentId} must exist`);
   }
@@ -1023,12 +1023,18 @@ try {
   await ws1.locator('#ai-claimability-box').waitFor({ state: 'visible' });
   assert.equal(
     await ws1.evaluate(() => {
+      const clarRect = document.querySelector('.pharm-clar-col')?.getBoundingClientRect();
       const evalRect = document.getElementById('eval-assessment')?.getBoundingClientRect();
+      const planRect = document.querySelector('.patient-summary-field')?.getBoundingClientRect();
       const claimRect = document.getElementById('ai-claimability-box')?.getBoundingClientRect();
-      return Boolean(document.querySelector('.pharm-plan-grid') && evalRect && claimRect && claimRect.left >= evalRect.right - 2);
+      return Boolean(
+        document.querySelector('.pharm-plan-grid')
+        && clarRect && evalRect && evalRect.left >= clarRect.right - 2
+        && planRect && claimRect && claimRect.left >= planRect.right - 2
+      );
     }),
     true,
-    '#eval-assessment and #ai-claimability-box sit side-by-side inside .pharm-plan-grid',
+    'Précisions sits left of Note clinique and Plan patient sits left of Références / Claimability on desktop',
   );
 
   await ws1.locator('#eval-ai-generate-btn').click();
@@ -1037,6 +1043,7 @@ try {
   for (const section of ['S — Subjectif :', 'O — Objectif :', 'A — Analyse :', 'P — Plan d’intervention :']) {
     assert.ok(generatedSoap.includes(section), `structured SOAP note must include ${section}`);
   }
+  await ws1.locator('#case-more-actions-summary').click();
   await ws1.locator('#ai-preview-btn').click();
   await ws1.locator('#ai-preview-dialog[open]').waitFor();
   assert.ok((await ws1.locator('#ai-brief-preview').innerText()).length > 20);
@@ -1051,6 +1058,7 @@ try {
     };
   });
   try {
+    await ws1.locator('#case-more-actions-summary').click();
     await ws1.locator('#export-case-pdf-btn').click();
     const ws1Print = await ws1.evaluate(() => window.__ws1PrintText);
     assert.match(ws1Print, /Pharmacie Test Sync/);
@@ -1068,13 +1076,13 @@ try {
   }
   await ws1.locator('#eval-assessment').fill('');
 
-  await ws1.locator('#eval-template-bar button[data-eval-template="soap"]').click();
-  assert.match(await ws1.locator('#eval-assessment').inputValue(), /S — SUBJECTIF[\s\S]*O — OBJECTIF/);
+  await ws1.locator('#eval-template-select').selectOption('dap');
+  assert.match(await ws1.locator('#eval-assessment').inputValue(), /D — DONNÉES/);
   await ws1.locator('#eval-assessment').fill('Note clinique existante');
-  await ws1.locator('#eval-template-bar button[data-eval-template="dap"]').click();
+  await ws1.locator('#eval-template-select').selectOption('soap');
   await ws1.locator('#eval-template-confirm').waitFor({ state: 'visible' });
   await ws1.locator('#eval-tpl-append').click();
-  assert.match(await ws1.locator('#eval-assessment').inputValue(), /^Note clinique existante[\s\S]*D — DONNÉES/);
+  assert.match(await ws1.locator('#eval-assessment').inputValue(), /^Note clinique existante[\s\S]*S — SUBJECTIF/);
   await ws1.locator('#intervention-save-btn').click();
   await ws1.waitForFunction(() => /Intervention et évaluation enregistrées/.test(document.getElementById('intervention-message')?.textContent ?? ''));
   // Saving intervention auto-collapses Stage 3 (with ✓ Enregistré pill) and glides smoothly to Stage 4 (Suivi).

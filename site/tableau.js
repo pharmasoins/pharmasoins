@@ -2593,7 +2593,7 @@ async function ensureLabChatMounted() {
     return null;
   }
   await loadVaultModules();
-  if (!labChatModulePromise) labChatModulePromise = import('/lab-chat-view.js?v=20261226-p12');
+  if (!labChatModulePromise) labChatModulePromise = import('/lab-chat-view.js?v=20261226-p13');
   const mod = await labChatModulePromise;
   if (!labChatController && mod?.mountLabChatView) {
     labChatController = mod.mountLabChatView(host, {
@@ -2644,11 +2644,20 @@ function sendDesktopUrgentChatNotification() {
 
 function updateChatBadge(summary = null) {
   const badge = $('chat-badge');
-  if (!badge) return;
+  const stickyDots = $('chat-sticky-dots');
+  const chatTabBtn = document.querySelector?.('button.tab[data-panel="chat"]') ?? null;
+  if (!badge && !stickyDots) return;
   if (!activeVault || activeVault.locked) {
-    badge.hidden = true;
-    badge.textContent = '0';
-    delete badge.dataset.urgent;
+    if (badge) {
+      badge.hidden = true;
+      badge.textContent = '0';
+      delete badge.dataset.urgent;
+    }
+    if (stickyDots) {
+      stickyDots.hidden = true;
+      stickyDots.replaceChildren?.();
+    }
+    if (chatTabBtn) chatTabBtn.title = '';
     lastKnownUrgentChatCount = null;
     return;
   }
@@ -2662,6 +2671,9 @@ function updateChatBadge(summary = null) {
   const count = Number(resolved?.total) || 0;
   const urgentUnread = Number(resolved?.urgentUnread) || 0;
   const openTasks = Number(resolved?.openTasks) || 0;
+  const stickyColors = Array.isArray(resolved?.stickyColors) ? resolved.stickyColors : [];
+  const stickyCount = Number(resolved?.stickyCount) || 0;
+
   if (lastKnownUrgentChatCount !== null && urgentUnread > lastKnownUrgentChatCount) {
     if (isWorkstationAlertLeader()) {
       const prefs = loadIncomingAlertPrefs();
@@ -2670,16 +2682,32 @@ function updateChatBadge(summary = null) {
     }
   }
   lastKnownUrgentChatCount = urgentUnread;
-  badge.hidden = count <= 0;
-  badge.textContent = count > 99 ? '99+' : String(count);
-  if (urgentUnread > 0) badge.dataset.urgent = 'true';
-  else delete badge.dataset.urgent;
+
+  if (badge) {
+    badge.hidden = count <= 0;
+    badge.textContent = count > 99 ? '99+' : String(count);
+    if (urgentUnread > 0) badge.dataset.urgent = 'true';
+    else delete badge.dataset.urgent;
+  }
+  if (stickyDots) {
+    stickyDots.replaceChildren?.();
+    for (const col of stickyColors.slice(0, 4)) {
+      const dot = document.createElement('span');
+      dot.className = `chat-sticky-dot is-${col}`;
+      stickyDots.append(dot);
+    }
+    stickyDots.hidden = stickyColors.length === 0;
+  }
+
   const en = isDashEn();
   const tipBits = [];
   if (count > 0) tipBits.push(en ? `${count} unread` : `${count} non lu(s)`);
   if (openTasks > 0) tipBits.push(en ? `${openTasks} open task(s)` : `${openTasks} tâche(s) à faire`);
   if (urgentUnread > 0) tipBits.push(en ? `${urgentUnread} urgent` : `${urgentUnread} urgent(s)`);
-  badge.title = tipBits.join(' · ');
+  if (stickyCount > 0) tipBits.push(en ? `${stickyCount} sticky note(s)` : `${stickyCount} post-it(s)`);
+  const tip = tipBits.join(' · ');
+  if (badge) badge.title = tip;
+  if (chatTabBtn) chatTabBtn.title = tip;
 }
 
 async function invokeClinicalDocAi({ tab, systemInstruction, context }) {
@@ -2749,7 +2777,7 @@ async function ensureClinicalDocsMounted() {
   if (!dialogEl || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!clinicalDocsModulePromise) clinicalDocsModulePromise = import('/clinical-docs-view.js?v=20261226-p12');
+  if (!clinicalDocsModulePromise) clinicalDocsModulePromise = import('/clinical-docs-view.js?v=20261226-p13');
   const mod = await clinicalDocsModulePromise;
   if (!clinicalDocsController && mod?.mountClinicalDocsModal) {
     clinicalDocsController = mod.mountClinicalDocsModal(dialogEl, {
@@ -6233,6 +6261,8 @@ async function confirmTech() {
 
 // ---- pharmacist evaluation, templates, intervention, documentation ---------------------------
 function updateEvalTemplateButtons(activeKey = activeEvalTemplate) {
+  const sel = $('eval-template-select');
+  if (sel && sel.value !== activeKey) sel.value = activeKey;
   for (const btn of document.querySelectorAll?.('#eval-template-bar button[data-eval-template]') ?? []) {
     btn.setAttribute('aria-pressed', String(btn.dataset.evalTemplate === activeKey));
   }
@@ -8785,8 +8815,8 @@ function resetCaseAiAndTransientUi({ clearCaptures = true } = {}) {
   }
   text('ai-claimability-disclaimer', '');
 
-  if ($('ai-references-card')) $('ai-references-card').hidden = true;
   $('ai-references-list')?.replaceChildren?.();
+  if ($('ai-references-empty')) $('ai-references-empty').hidden = false;
 
   if ($('ai-explainer-details')) {
     $('ai-explainer-details').hidden = true;
@@ -9435,7 +9465,7 @@ function renderAiAnalysis(analysis, caseId = selected) {
       refsList.append(li);
     }
   }
-  if ($('ai-references-card')) $('ai-references-card').hidden = !refsList?.children?.length;
+  if ($('ai-references-empty')) $('ai-references-empty').hidden = Boolean(refsList?.children?.length);
   renderCalcScores(selectedCase);
 }
 
@@ -12822,7 +12852,7 @@ async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
       import('/vault-adapters.js?v=20261225-oracle1'),
-      import('/pharmacy-vault.js?v=20261226-p12'),
+      import('/pharmacy-vault.js?v=20261226-p13'),
       import('/relay/v1/qr.js'),
       import('/relay/v1/vault-crypto.js?v=20261225-audit1'),
     ]);
@@ -13405,9 +13435,10 @@ function clearSensitiveDashboardDom() {
   text('case-detail-title', '');
   caseOpenSeq += 1;
   resetCaseAiAndTransientUi({ clearCaptures: false });
-  for (const id of ['ai-decision-card', 'ai-references-card', 'ai-claimability-box', 'assisted-ai-wrap', 'patient-dossier-drawer', 'case-complete-bar']) {
+  for (const id of ['ai-decision-card', 'ai-claimability-box', 'assisted-ai-wrap', 'patient-dossier-drawer', 'case-complete-bar']) {
     if ($(id)) $(id).hidden = true;
   }
+  if ($('ai-references-empty')) $('ai-references-empty').hidden = false;
   for (const id of [
     'case-answers', 'case-list', 'schedule-list', 'history-list',
     'assisted-ai-list', 'vitals-list', 'labs-list', 'case-notes-list', 'case-followups-list',
@@ -15599,14 +15630,16 @@ function bindDashboardOnce() {
     );
     void copyText(erp, 'followup-act-message', isDashEn() ? 'Note copied (no identifiers).' : 'Note copiée (sans identifiants).');
   });
-  onClick('followup-act-docs-btn', async () => {
+  const openFollowUpClinicalDoc = async (initialTab) => {
     const fu = allFollowUps.find((item) => item.id === actingFollowUpId);
     if (!fu) return;
     const ctrl = await ensureClinicalDocsMounted();
     if (!ctrl) return;
-    const initialTab = fu.actType === 'labo' ? 'lab' : 'doctor';
     ctrl.open(buildClinicalDocContextFromFollowUp(fu), { initialTab });
-  });
+  };
+  onClick('followup-act-doctor-btn', () => { void openFollowUpClinicalDoc('doctor'); });
+  onClick('followup-act-lab-btn', () => { void openFollowUpClinicalDoc('lab'); });
+  onClick('followup-act-plan-btn', () => { void openFollowUpClinicalDoc('patient'); });
   onClick('followup-act-ping-btn', async () => {
     const fu = allFollowUps.find((item) => item.id === actingFollowUpId);
     if (!fu) return;
@@ -17154,17 +17187,25 @@ function bindDashboardOnce() {
       : (copyFormat === 'soap-only' ? 'Note SOAP copiée.' : 'Note clinique copiée.');
     return copyText(copied, 'intervention-message', statusMsg);
   });
-  onClick('case-clinical-docs-btn', async () => {
+  const openCaseClinicalDoc = async (initialTab) => {
     if (!selectedCase) return;
     const ctrl = await ensureClinicalDocsMounted();
     if (!ctrl) return;
-    ctrl.open(buildClinicalDocContextFromCase(selectedCase), { initialTab: 'doctor' });
-  });
-  onClick('case-patient-plan-btn', async () => {
-    if (!selectedCase) return;
-    const ctrl = await ensureClinicalDocsMounted();
-    if (!ctrl) return;
-    ctrl.open(buildClinicalDocContextFromCase(selectedCase), { initialTab: 'patient' });
+    ctrl.open(buildClinicalDocContextFromCase(selectedCase), { initialTab });
+  };
+  onClick('case-lab-req-btn', () => { void openCaseClinicalDoc('lab'); });
+  onClick('case-doctor-notice-btn', () => { void openCaseClinicalDoc('doctor'); });
+  onClick('intervention-lab-req-btn', () => { void openCaseClinicalDoc('lab'); });
+  onClick('intervention-doctor-notice-btn', () => { void openCaseClinicalDoc('doctor'); });
+  onClick('case-fu-doctor-btn', () => { void openCaseClinicalDoc('doctor'); });
+  onClick('case-fu-lab-btn', () => { void openCaseClinicalDoc('lab'); });
+  onClick('case-patient-plan-btn', () => { void openCaseClinicalDoc('patient'); });
+  onClick('ai-refs-toolbox-btn', () => { void openToolboxDialog(); });
+  $('case-more-actions')?.addEventListener('click', (event) => {
+    if (event.target?.closest?.('button')) {
+      const det = $('case-more-actions');
+      if (det) det.open = false;
+    }
   });
   onClick('case-ping-team-btn', async () => {
     if (!selectedCase) return;
@@ -17329,6 +17370,9 @@ function bindDashboardOnce() {
     syncPatientSummaryBadge(selectedCase);
   });
 
+  $('eval-template-select')?.addEventListener('change', (event) => {
+    applyEvaluationTemplate(event.target.value);
+  });
   for (const btn of document.querySelectorAll?.('#eval-template-bar button[data-eval-template]') ?? []) {
     btn.addEventListener('click', () => applyEvaluationTemplate(btn.dataset.evalTemplate));
   }
@@ -17337,6 +17381,7 @@ function bindDashboardOnce() {
   $('eval-tpl-cancel')?.addEventListener('click', () => {
     pendingTemplateKey = '';
     if ($('eval-template-confirm')) $('eval-template-confirm').hidden = true;
+    updateEvalTemplateButtons(activeEvalTemplate);
   });
   $('print-case-btn')?.addEventListener('click', () => printCaseSummary({ asPdf: false }));
   $('export-case-pdf-btn')?.addEventListener('click', () => printCaseSummary({ asPdf: true }));

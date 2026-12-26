@@ -17,7 +17,7 @@ import {
   buildPatientActionPlanDraft,
   formatPatientActionPlainText,
   buildClinicalDocAiInstruction,
-} from '/relay/v1/clinical-docs.js?v=20261226-p12';
+} from '/relay/v1/clinical-docs.js?v=20261226-p13';
 
 function isEn() {
   return document.documentElement?.lang === 'en';
@@ -86,6 +86,7 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
   let patientMeta = { name: '', dob: '', ramq: '', sex: '', phone: '' };
   let pharmMeta = { name: '', license: '' };
   let aiBusy = false;
+  let docBodyEdited = false;
 
   const q = (id) => dialogEl.querySelector(`#${id}`);
 
@@ -815,13 +816,25 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     for (const btn of dialogEl.querySelectorAll('.cdoc-tab-btn')) {
       btn.addEventListener('click', () => setActiveTab(btn.dataset.cdocTab));
     }
+    q('cdoc-md-body')?.addEventListener('input', () => { docBodyEdited = true; });
     for (const chip of dialogEl.querySelectorAll('#cdoc-doc-types .chip')) {
       chip.addEventListener('click', () => {
-        if (!docState) docState = {};
-        docState.noticeType = chip.dataset.noticeType || 'opinion';
+        const nextType = chip.dataset.noticeType || 'opinion';
+        const regenerated = buildDoctorCommunicationDraft(currentCtx, isEn() ? 'en' : 'fr', { overrideNoticeType: nextType });
+        docState = {
+          ...(docState || {}),
+          noticeType: nextType,
+          includeReplyBox: regenerated.includeReplyBox,
+        };
         syncNoticeTypeUi();
         if (q('cdoc-md-reply-box')) {
-          q('cdoc-md-reply-box').checked = ['opinion', 'reference', 'substitution'].includes(docState.noticeType);
+          q('cdoc-md-reply-box').checked = Boolean(regenerated.includeReplyBox);
+        }
+        // Regenerate paragraph, subject & follow-up cleanly for the selected notice type unless manually edited
+        if (!docBodyEdited) {
+          if (q('cdoc-md-subject')) q('cdoc-md-subject').value = regenerated.subject;
+          if (q('cdoc-md-body')) q('cdoc-md-body').value = regenerated.body;
+          if (q('cdoc-md-followup')) q('cdoc-md-followup').value = regenerated.followUp;
         }
       });
     }
@@ -937,6 +950,7 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     };
 
     docState = buildDoctorCommunicationDraft(ctx, locale);
+    docBodyEdited = false;
     labState = suggestLabRequisitionFromContext(ctx, locale);
     planState = buildPatientActionPlanDraft(ctx, locale);
 
