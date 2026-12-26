@@ -1,5 +1,5 @@
 import { handoffCopy } from '/consultation-handoff-copy.js';
-import { drawHandoff, handoffFetch } from '/consultation-handoff.js?v=20261225-ux15';
+import { drawHandoff, handoffFetch } from '/consultation-handoff.js?v=20261225-fr1';
 import { renderAddenda, renderAnswers } from '/consultation-display.js';
 import { followupCopy, followupDate, followupUrl, preferredFollowupLocale, statusLabel } from '/consultation-followup-copy.js';
 import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout, resolveAiApiUrl } from '/relay/v1/ai-endpoint.js';
@@ -922,7 +922,7 @@ async function openLocalReceipt(localId) {
     const [{ deleteLocalHandoff, getLocalHandoff }, { qrMatrixAuto }, { downloadQrPng }] = await Promise.all([
       import('/consultation-local.js'),
       import('/relay/v1/qr.js'),
-      import('/consultation-handoff.js?v=20261225-ux15'),
+      import('/consultation-handoff.js?v=20261225-fr1'),
     ]);
     if (nav !== navigation) return;
     const entry = getLocalHandoff(localId);
@@ -980,7 +980,7 @@ async function openLocalReceipt(localId) {
         li.className = 'progress-step is-pending';
         li.textContent = locale === 'en'
           ? 'This QR code is stored only on this device. No pharmacy has received it until it is scanned at the counter.'
-          : 'Ce code QR est enregistré sur cet appareil seulement. Aucune pharmacie ne l’a reçu tant qu’il n’est pas scanné au comptoir.';
+          : 'Ce code QR est enregistré sur cet appareil seulement. Aucune pharmacie ne l’a reçu tant qu’il n’est pas balayé au comptoir.';
         $('local-progress-list').replaceChildren(li);
       }
     }

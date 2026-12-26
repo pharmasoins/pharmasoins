@@ -44,7 +44,7 @@ const CATEGORY_GROUPS = Object.freeze([
     key: 'pl41-pl31',
     frameworks: new Set(['PL41', 'PL31']),
     fr: {
-      title: 'Conditions mineures, prévention et santé voyage (Lois 41 & 31)',
+      title: 'Conditions mineures, prévention et santé voyage (Lois 41 et 31)',
       desc: 'Situations fréquentes au comptoir : infections urinaires simples, contraception d’urgence, allergies, peau, zona et voyages.',
       badge: 'Lois 41 / 31',
     },

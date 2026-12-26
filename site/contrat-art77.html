@@ -10,7 +10,7 @@
   <meta name="description" content="Guide RPRP Pharmasoins : logiciel libre sans intermédiaire (connexion directe CQL / Telnyx ou auto-hébergement) et obligations Loi 25 / LRSSS des pharmacies.">
   <link rel="canonical" href="https://pharmasoins.ca/contrat-art77">
   <title>Guide RPRP — Modèle sans intermédiaire (connexion directe et auto-hébergement) — Pharmasoins</title>
-  <link rel="stylesheet" href="/intake.css?v=20261225-oracle2">
+  <link rel="stylesheet" href="/intake.css?v=20261225-fr1">
   <script src="/theme.js?v=20261225-audit1"></script>
 </head>
 <body>
@@ -43,7 +43,7 @@
     <section aria-labelledby="art77-scope">
       <h2 id="art77-scope">1. Absence d’intermédiaire et logiciel libre « tel quel »</h2>
       <p><strong>Pharmasoins est un logiciel libre (open-source, GNU GPLv3) fourni « tel quel » (<em>AS-IS</em>) sans garantie.</strong></p>
-      <p>Le mainteneur bénévole de <code>pharmasoins.ca</code> n’héberge, ne conserve et ne fait transiter aucun renseignement de santé personnel (RSSS / RPS) de pharmacies partenaires, et <strong>ne signe pas de mandat écrit de prestataire de services au sens de l’article 77 de la LRSSS ou de l’article 18.3 de la Loi 25</strong>.</p>
+      <p>Le mainteneur bénévole de <code>pharmasoins.ca</code> n’héberge, ne conserve ni ne fait transiter aucun renseignement de santé personnel (RSSS / RPS) de pharmacies partenaires, et <strong>ne signe pas de mandat écrit de prestataire de services au sens de l’article 77 de la LRSSS ou de l’article 18.3 de la Loi 25</strong>.</p>
       <ul>
         <li><strong>Mode 1 — Référence publique (par défaut sur <code>pharmasoins.ca</code>) :</strong> strictement réservé aux requêtes cliniques dénominalisées et aux essais synthétiques. Un pare-feu côté client bloque les identifiants directs (NAM/RAMQ, téléphone, courriel, code postal, nom, date complète). L’envoi SMS hébergé partagé (Telnyx) est désactivé sur l’instance publique.</li>
         <li><strong>Mode 2 — Connexion directe de la pharmacie :</strong> pour les dossiers patients réels, la pharmacie contracte directement avec ses propres fournisseurs et saisit ses clés localement dans le navigateur (chiffrées côté client dans son <code>PharmacyVault</code>). Les requêtes partent directement du navigateur vers le fournisseur — jamais par <code>api.pharmasoins.ca</code>.</li>
@@ -53,7 +53,7 @@
 
     <section aria-labelledby="art77-direct-contracts">
       <h2 id="art77-direct-contracts">2. Contrats directs à deux parties (Pharmacie ↔ Fournisseur)</h2>
-      <p>En mode connexion directe ou auto-hébergé, la pharmacie conclut directement ses ententes de traitement des données (DPA / mandat art. 77 LRSSS et art. 18.3 Loi 25) avec chaque fournisseur qu’elle choisit :</p>
+      <p>En mode connexion directe ou auto-hébergé, la pharmacie conclut directement ses ententes de traitement des données (DPA / mandat art. 77 LRSSS et art. 18.3 de la Loi 25) avec chaque fournisseur qu’elle choisit :</p>
       <ul>
         <li><strong>IA souveraine au Canada — Canada Quant Labs Inc. (CQL) :</strong> portail <a href="https://app.cql.ca" target="_blank" rel="noopener noreferrer">app.cql.ca</a> · politique de confidentialité <a href="https://cql.ca/privacy.html" target="_blank" rel="noopener noreferrer">cql.ca/privacy.html</a> · demande de trousse EFVP/DPA Loi 25 et hébergement dédié en Colombie-Britannique via <!--email_off--><a href="mailto:privacy@cql.ca">privacy@cql.ca</a><!--/email_off--> / <!--email_off--><a href="mailto:paul@cql.ca">paul@cql.ca</a><!--/email_off-->. L’inférence s’exécute directement au Canada (Colombie-Britannique) sans conservation des données.</li>
         <li><strong>IA locale (optionnelle, 100 % hors ligne) :</strong> Ollama ou LM Studio sur l’ordinateur ou le serveur interne de la pharmacie — aucune transmission externe ni traitement hors Québec.</li>
@@ -83,7 +83,7 @@
 
     <section aria-labelledby="art77-warnings">
       <h2 id="art77-warnings">5. Avertissements réglementaires et cliniques (PST/TGV et urgences)</h2>
-      <p><strong>Pharmasoins n’est pas certifié PST/TGV par Santé Québec</strong> et n’est pas homologué comme outil clinique validé. L’assistance par intelligence artificielle produit uniquement une synthèse documentaire pour le pharmacien : aucun diagnostic, aucun triage clinique automatisé, aucun plan de traitement ni calcul posologique n’est émis, et le pharmacien conserve l’entière responsabilité clinique.</p>
+      <p><strong>Pharmasoins n’est pas certifié PST/TGV par Santé Québec</strong> et n’est pas homologué comme outil clinique validé. L’assistance par intelligence artificielle produit uniquement une synthèse documentaire pour le pharmacien : aucun diagnostic, aucun triage clinique automatisé, aucun plan de traitement ni aucun calcul posologique n’est émis, et le pharmacien conserve l’entière responsabilité clinique.</p>
       <p><strong>En cas d’urgence médicale : appelez le 911. Pour toute situation non urgente, Info-Santé 811 demeure disponible en tout temps.</strong></p>
       <details class="tech-appendix">
         <summary>Annexe technique — paramètres de vérification CQL et statut produit</summary>

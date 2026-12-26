@@ -15175,9 +15175,15 @@ dialog.toolbox-modal .toolbox-results {
   white-space: normal;
   line-height: 1.32;
 }
+#rail-patient-link-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+}
 #rail-patient-link-badge {
   display: block;
-  margin-top: 0.1rem;
+  margin-top: 0;
 }
 .suivi-topbar {
   display: flex;
@@ -15185,4 +15191,35 @@ dialog.toolbox-modal .toolbox-results {
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 0.25rem;
+}
+
+/* Fix /remise offline local QR notice crushed into 28px grid step-circle column */
+.patient-progress li.progress-step,
+.patient-progress li.patient-progress-notice {
+  grid-column: 1 / -1;
+  display: block;
+  padding: 0.72rem 0.92rem;
+  line-height: 1.48;
+}
+
+/* Prevent thick focus box on programmatic heading focus on QR receipt screens */
+#prepared-status:focus:not(:focus-visible),
+#handoff-heading:focus:not(:focus-visible),
+#message:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Fix mobile (390px) category cards breaking French words mid-word (Consultati / on) */
+@media (max-width: 480px) {
+  .category-cards,
+  body.patient-intake .category-cards {
+    grid-template-columns: 1fr;
+  }
+  .category-cards .category-card-title,
+  :root[data-text-scale="large"] body.patient-intake .category-cards .category-card-title {
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
 }

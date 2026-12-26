@@ -719,7 +719,7 @@ function buildPatientSummaryFallback(scrubbed, extra) {
     `Voici le résumé de votre rencontre en pharmacie au sujet de : ${scrubbed.motif || 'votre demande'}.`,
     `Ce qui a été décidé : ${planText}.`,
     'Ce que vous devez faire : suivez les indications remises et prenez vos médicaments comme convenu avec votre pharmacien.',
-    'Quand nous rappeler : si les symptômes s’aggravent, ne s’améliorent pas après 48 à 72 h, ou en cas d’urgence composez le 811 ou le 911.',
+    'Quand nous rappeler : si les symptômes s’aggravent, ne s’améliorent pas après 48 à 72 h, ou en cas d’urgence, composez le 811 ou le 911.',
   ].join('\n'));
 }
 
@@ -1319,7 +1319,7 @@ export function parseNaturalFollowUpText(text, scrubbed = {}) {
     ? cleanLine(items.map((item) => item.note).join(' ; '), 300)
     : (isEn
         ? 'No precise follow-up cadence detected.'
-        : 'Aucune cadence de suivi précise détectée.');
+        : 'Aucune fréquence de suivi précise détectée.');
   const rationale = items.length
     ? cleanLine(isEn
         ? `Follow-up planned from the pharmacist request (${items.length} item${items.length > 1 ? 's' : ''}).`
@@ -1377,7 +1377,7 @@ function buildFallbackFollowUp(scrubbed, topic, extra) {
       intervalDays: 14,
       plannedCount: 1,
       note: 'Contrôler les résultats de laboratoire demandés au DSQ et ajuster si requis.',
-      rationale: 'Validation de sécurité biologique (rein/électrolytes ou cible) recommandée à 14 jours.',
+      rationale: 'Validation de la sécurité biologique (fonction rénale/électrolytes ou cible) recommandée à 14 jours.',
     };
   }
   if (/(hta|tension|diabet|chronique|ajust|asthme|mpoc|anticoag|deprescri|dyslipid|hypothyroid|migraine)/.test(combined)) {
@@ -1388,7 +1388,7 @@ function buildFallbackFollowUp(scrubbed, topic, extra) {
       intervalDays: 14,
       plannedCount: 2,
       note: 'Vérifier tolérance, adhésion et atteinte des cibles après prise en charge / ajustement.',
-      rationale: 'Suivi structuré recommandé aux 2 semaines pour maladie chronique ou ajustement.',
+      rationale: 'Suivi structuré recommandé toutes les 2 semaines pour maladie chronique ou ajustement.',
     };
   }
   if (['pharyngitis', 'uti', 'skin', 'eye', 'respiratory'].includes(topic) || /(antibio|infection|strep|fievre)/.test(combined)) {

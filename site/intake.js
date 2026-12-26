@@ -15,7 +15,7 @@ import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/
 import { enhanceDateInput } from '/date-input.js?v=20261216-ios1';
 import { stripIdentifiersForInference, scrubOutboundText } from '/relay/v1/privacy-pipeline.js?v=20261216-audit1';
 import { handoffCopy } from '/consultation-handoff-copy.js';
-import { bindHandoff, closedHandoff, drawHandoff, handoffFetch } from '/consultation-handoff.js?v=20261225-ux15';
+import { bindHandoff, closedHandoff, drawHandoff, handoffFetch } from '/consultation-handoff.js?v=20261225-fr1';
 import { clearDraft, readContact, readDraft, saveDraft, saveLocalHandoff } from '/consultation-local.js';
 import { followupCopy, followupDate, statusLabel } from '/consultation-followup-copy.js';
 import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout } from '/relay/v1/ai-endpoint.js';
@@ -2899,15 +2899,15 @@ const OFFLINE_QUESTIONS = {
       },
       {
         id: 'gen_circumstances', group: 'clinical', type: 'text',
-        label: { fr: 'Circonstance d’apparition : à la suite de quoi ou comment sont-ils apparus ?', en: 'Onset circumstances: how did your symptoms start or what triggered them?', vi: 'Hoàn cảnh khởi phát: triệu chứng xuất hiện sau sự việc gì hoặc bắt đầu như thế nào?', es: 'Circunstancia de aparición: ¿tras qué situación o cómo aparecieron sus síntomas?', el: 'Συνθήκες εμφάνισης: έπειτα από τι ή πώς ξεκίνησαν τα συμπτώματά σας;', it: 'Circostanze di comparsa: in seguito a cosa o come sono iniziati i sintomi?', 'zh-Hans': '诱因与经过：症状是在什么情况下或如何开始的？', 'zh-Hant': '誘因與經過：症狀是在什麼情況下或如何開始的？' },
+        label: { fr: 'Circonstances d’apparition : à la suite de quoi ou comment vos symptômes sont-ils apparus ?', en: 'Onset circumstances: how did your symptoms start or what triggered them?', vi: 'Hoàn cảnh khởi phát: triệu chứng xuất hiện sau sự việc gì hoặc bắt đầu như thế nào?', es: 'Circunstancia de aparición: ¿tras qué situación o cómo aparecieron sus síntomas?', el: 'Συνθήκες εμφάνισης: έπειτα από τι ή πώς ξεκίνησαν τα συμπτώματά σας;', it: 'Circostanze di comparsa: in seguito a cosa o come sono iniziati i sintomi?', 'zh-Hans': '诱因与经过：症状是在什么情况下或如何开始的？', 'zh-Hant': '誘因與經過：症狀是在什麼情況下或如何開始的？' },
       },
       {
         id: 'gen_factors', group: 'clinical', type: 'text',
-        label: { fr: 'Éléments aggravants ou atténuants : qu’est-ce qui augmente ou soulage vos symptômes ?', en: 'Aggravating or relieving factors: what makes your symptoms worse or better?', vi: 'Yếu tố làm tăng hoặc giảm: điều gì khiến triệu chứng nặng hơn hoặc đỡ hơn?', es: 'Factores que agravan o alivian: ¿qué empeora o mejora sus síntomas?', el: 'Επιβαρυντικοί ή ανακουφιστικοί παράγοντες: τι επιδεινώνει ή βελτιώνει τα συμπτώματά σας;', it: 'Fattori aggravanti o allevianti: cosa peggiora o migliora i sintomi?', 'zh-Hans': '加重或缓解因素：什么会让症状加重或减轻？', 'zh-Hant': '加重或緩解因素：什麼會讓症狀加重或減輕？' },
+        label: { fr: 'Éléments aggravants ou atténuants : qu’est-ce qui aggrave ou soulage vos symptômes ?', en: 'Aggravating or relieving factors: what makes your symptoms worse or better?', vi: 'Yếu tố làm tăng hoặc giảm: điều gì khiến triệu chứng nặng hơn hoặc đỡ hơn?', es: 'Factores que agravan o alivian: ¿qué empeora o mejora sus síntomas?', el: 'Επιβαρυντικοί ή ανακουφιστικοί παράγοντες: τι επιδεινώνει ή βελτιώνει τα συμπτώματά σας;', it: 'Fattori aggravanti o allevianti: cosa peggiora o migliora i sintomi?', 'zh-Hans': '加重或缓解因素：什么会让症状加重或减轻？', 'zh-Hant': '加重或緩解因素：什麼會讓症狀加重或減輕？' },
       },
       {
         id: 'gen_associated', group: 'context', type: 'text',
-        label: { fr: 'Symptômes associés : avez-vous d’autres symptômes présents ou signaux d’alarme ?', en: 'Associated symptoms: do you have any other symptoms or warning signs?', vi: 'Triệu chứng đi kèm: bạn có triệu chứng nào khác hay dấu hiệu báo động không?', es: 'Síntomas asociados: ¿presenta otros síntomas o señales de alarma?', el: 'Συνοδά συμπτώματα: έχετε άλλα συμπτώματα ή προειδοποιητικά σημεία;', it: 'Sintomi associati: ha altri sintomi o segnali d’allarme?', 'zh-Hans': '伴随症状：您是否还有其他伴随症状或警示信号？', 'zh-Hant': '伴隨症狀：您是否還有其他伴隨症狀或警示訊號？' },
+        label: { fr: 'Symptômes associés : avez-vous d’autres symptômes présents ou des signaux d’alarme ?', en: 'Associated symptoms: do you have any other symptoms or warning signs?', vi: 'Triệu chứng đi kèm: bạn có triệu chứng nào khác hay dấu hiệu báo động không?', es: 'Síntomas asociados: ¿presenta otros síntomas o señales de alarma?', el: 'Συνοδά συμπτώματα: έχετε άλλα συμπτώματα ή προειδοποιητικά σημεία;', it: 'Sintomi associati: ha altri sintomi o segnali d’allarme?', 'zh-Hans': '伴随症状：您是否还有其他伴随症状或警示信号？', 'zh-Hant': '伴隨症狀：您是否還有其他伴隨症狀或警示訊號？' },
       },
       {
         id: 'gen_tried', group: 'tried', type: 'text',

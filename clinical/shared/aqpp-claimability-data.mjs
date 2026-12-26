@@ -91,7 +91,7 @@ export const AQPP_CLAIMABILITY_RULES = Object.freeze([
       'verrue', 'acne', 'aphtes', 'hemorroides', 'dysmenorrhee', 'erytheme fessier', 'pediculose', 'poux',
     ],
     conditionsToVerify: [
-      'Collecte de données suffisante (ATP/TP + pharmacien) confirmant que le pharmacien est le bon professionnel',
+      'Collecte de données suffisante (ATP/TP + pharmacien) confirmant que le pharmacien est le professionnel approprié',
       'Condition hors exclusions de l’article 6.2.4.1 de la Liste des médicaments (esthétique, alopécie, DE, perte de poids, docusate, etc.)',
       'Évaluation d’un médicament d’annexe I (annexes II/III/hors annexe non appropriés) OU condition parmi les 17 exceptions nommées à la Règle 30',
       'Payable qu’il y ait ou non prescription (couverture universelle) ; tests hors PEC (ex. RADT) facturables au PUC au patient',
@@ -120,7 +120,7 @@ export const AQPP_CLAIMABILITY_RULES = Object.freeze([
       'ulipristal', 'levonorgestrel', 'plan b', 'ella', 'lyme', 'tique', 'statine prevention',
     ],
     conditionsToVerify: [
-      'Collecte de données suffisante confirmant que le pharmacien est le bon professionnel et condition hors article 6.2.4.1',
+      'Collecte de données suffisante confirmant que le pharmacien est le professionnel approprié et que la condition est hors article 6.2.4.1',
       'Évaluation d’un médicament d’annexe I (ex. lévonorgestrel COU au Québec, PrEP VIH, statine en prévention CV) OU 1 des 4 exceptions nommées',
       '4 exceptions nommées même si annexe II/III/hors annexe : cessation tabagique (max 1x/type/an), diarrhée voyageur, vitamines périnatales, nausées/vomissements (hors mal des transports)',
       'Payable qu’il y ait ou non prescription (couverture universelle) ; si non admissible : service assuré tarifé à 0 $',
@@ -153,7 +153,7 @@ export const AQPP_CLAIMABILITY_RULES = Object.freeze([
     ],
     conditionsToVerify: [
       'Condition parmi les 11 champs ciblés (dont TAG, trouble dépressif majeur, et insuffisance cardiaque/coronarienne sans suivi en clinique spécialisée d’IC)',
-      'Cibles thérapeutiques non atteintes au début et acceptation explicite de la PEC par le patient (sinon remonter vers Règle 38 / Règle 10 / Référence)',
+      'Cibles thérapeutiques non atteintes au début et acceptation explicite de la PEC par le patient (sinon renvoyer vers Règle 38 / Règle 10 / Référence)',
       'Démarche proactive distincte de la surveillance usuelle (couverture universelle ; max 2 suivis / 12 mois / champ thérapeutique)',
     ],
     exclusions: [

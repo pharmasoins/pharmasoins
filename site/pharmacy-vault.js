@@ -6034,7 +6034,7 @@ export class PharmacyVault {
             subKind: 'interest',
             recordId: rec.id,
             caseId: '',
-            label: cleanStr(rec.name, 80) || 'Intérêt vaccination',
+            label: cleanStr(rec.name, 80) || 'Intérêt pour la vaccination',
             meta: ['Liste d’intérêt', activeVacc.join(', '), rec.status].filter(Boolean).join(' · '),
             status: rec.status || '',
           };
@@ -6169,7 +6169,7 @@ export class PharmacyVault {
           }
           const interestRevision = parseVaccRevision(body.interestRevision);
           if (interestRevision === null) {
-            return { ok: false, code: 'bad_request', message: 'Révision de liste d’attente requise et valide' };
+            return { ok: false, code: 'bad_request', message: 'Révision de la liste d’attente requise et valide' };
           }
           link = { id: body.interestId, expectedRevision: interestRevision };
         }
@@ -6208,7 +6208,7 @@ export class PharmacyVault {
         }
         const interestRevision = body.interestRevision === undefined ? undefined : parseVaccRevision(body.interestRevision);
         if (interestRevision === null) {
-          return { ok: false, code: 'bad_request', message: 'Révision de liste d’attente invalide' };
+          return { ok: false, code: 'bad_request', message: 'Révision de la liste d’attente invalide' };
         }
         const res = store.returnAppointmentToInterest(body.appointment ?? body, id, expected, {
           id: body.interestId,

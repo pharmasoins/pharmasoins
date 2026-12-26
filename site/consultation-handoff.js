@@ -27,7 +27,7 @@ const PRIVACY_CONSENT_COPY = {
     toggleOpen: 'Afficher les détails du consentement',
     toggleClose: 'Masquer les détails',
     purpose: 'Pourquoi : ces informations aident votre pharmacien à évaluer votre situation et à assurer votre suivi.',
-    storage: 'Protection des données : votre dossier demeure à votre pharmacie. En mode hors ligne, le code QR reste sur votre appareil jusqu’au scan au comptoir; avec le lien ou l’affiche en ligne de la pharmacie, la demande chiffrée est effacée du serveur dès sa réception (au plus tard après 24 h). Un outil informatique au Canada (ou localement à la pharmacie) peut aider à organiser la note sans vos renseignements personnels directs; le pharmacien vérifie toujours la note.',
+    storage: 'Protection des données : votre dossier demeure à votre pharmacie. En mode hors ligne, le code QR reste sur votre appareil jusqu’au balayage au comptoir ; avec le lien ou l’affiche en ligne de la pharmacie, la demande chiffrée est effacée du serveur dès sa réception (au plus tard après 24 h). Un outil informatique au Canada (ou localement à la pharmacie) peut aider à organiser la note sans vos renseignements personnels directs ; le pharmacien vérifie toujours la note.',
     remote: 'Suivi à distance : vous acceptez un suivi à distance, tout en pouvant consulter en personne à la pharmacie en tout temps.',
     rightsPrefix: 'Vos droits : vous pouvez demander l’accès, la correction ou le retrait de votre consentement auprès du responsable de la confidentialité de votre pharmacie (ou ',
     rightsSuffix: ' pour le site).',

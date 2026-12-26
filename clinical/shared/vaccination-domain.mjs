@@ -369,7 +369,7 @@ function validateBackupInterest(raw) {
   const status = cleanText(raw.status || 'a_appeler', 30);
   const appointmentId = cleanText(raw.appointmentId, 100);
   if (!['a_appeler', 'planifie'].includes(status)) throw badRequest('Backup invalide: statut de liste d’attente invalide');
-  if (status === 'planifie' && !appointmentId) throw badRequest('Backup invalide: rendez-vous lié requis');
+  if (status === 'planifie' && !appointmentId) throw badRequest('Sauvegarde invalide : rendez-vous lié requis');
   return { ...interest, status, appointmentId };
 }
 
@@ -405,7 +405,7 @@ export function validateAppointment(raw, id) {
   if (appointment.vaccines.other && !appointment.otherVaccine) throw badRequest('Précisez le vaccin Autre');
   if (!VACCINATION_STATUSES.has(appointment.status)) throw badRequest('Statut invalide');
   if (appointment.callNumber && !['present', 'vaccine'].includes(appointment.status)) {
-    throw badRequest('Marquez le patient présent avant d’entrer le numéro');
+    throw badRequest('Marquez le patient présent avant de saisir le numéro');
   }
   return appointment;
 }
@@ -997,7 +997,7 @@ export class VaccinationMemoryStore {
         && typeof payload?.pharmacyId === 'string' && PHARMACY_ID_PATTERN.test(payload.pharmacyId));
     if (!payload || !validType || payload.backupVersion !== BACKUP_VERSION
       || !validPharmacyId || !Array.isArray(payload.appointments) || !Array.isArray(payload.interests)) {
-      throw badRequest('Backup invalide ou créé pour une autre pharmacie');
+      throw badRequest('Sauvegarde invalide ou créée pour une autre pharmacie');
     }
     const incomingSettings = payload.settings === undefined ? null : validateSettings(payload.settings);
     const incomingSettingsUpdatedAt = incomingSettings ? reviewTimestamp(payload.settingsUpdatedAt) : '';
@@ -1011,7 +1011,7 @@ export class VaccinationMemoryStore {
     const validatedInterests = payload.interests.map((raw) => ({ raw, interest: validateBackupInterest(raw) }));
     const seenAppointmentIds = new Set();
     for (const { appointment } of validatedAppointments) {
-      if (seenAppointmentIds.has(appointment.id)) throw badRequest('Backup invalide: identifiant dupliqué');
+      if (seenAppointmentIds.has(appointment.id)) throw badRequest('Sauvegarde invalide : identifiant dupliqué');
       seenAppointmentIds.add(appointment.id);
     }
     const seenInterestIds = new Set();
@@ -1031,7 +1031,7 @@ export class VaccinationMemoryStore {
     const deletedInterestIds = new Set(deletedInterests.map((item) => item.id));
     if ([...incomingAppointmentIds].some((id) => deletedAppointmentIds.has(id))
       || [...incomingInterestIds].some((id) => deletedInterestIds.has(id))) {
-      throw badRequest('Backup invalide: élément actif et supprimé');
+      throw badRequest('Sauvegarde invalide : élément actif et supprimé');
     }
     const linkedAppointmentWillExist = (id) => {
       if (incomingAppointmentIds.has(id) || deletedAppointmentIds.has(id)) return true;
@@ -1040,7 +1040,7 @@ export class VaccinationMemoryStore {
     const invalidInterestLink = validatedInterests.find(({ interest }) => (
       interest.status === 'planifie' && !linkedAppointmentWillExist(interest.appointmentId)
     ));
-    if (invalidInterestLink) throw badRequest('Backup invalide: rendez-vous lié introuvable');
+    if (invalidInterestLink) throw badRequest('Sauvegarde invalide : rendez-vous lié introuvable');
     if (payload.shingrixLinks !== undefined && !Array.isArray(payload.shingrixLinks)) {
       throw badRequest('Backup invalide: liens Shingrix');
     }
@@ -1199,7 +1199,7 @@ export class VaccinationMemoryStore {
           const row = this.appointments.get(id);
           if (!row) throw badRequest('Backup invalide: rendez-vous Shingrix introuvable');
           if (row.vaccineDetails[key] && row.vaccineDetails[key] !== value) {
-            throw badRequest('Backup invalide: lien Shingrix incohérent');
+            throw badRequest('Sauvegarde invalide : lien Shingrix incohérent');
           }
           row.vaccineDetails[key] = value;
         }
@@ -1213,7 +1213,7 @@ export class VaccinationMemoryStore {
           const linked = row.vaccineDetails?.[key];
           const target = linked ? this.appointments.get(linked) : null;
           if (linked && (linked === id || !target || target.vaccineDetails?.[reverse] !== id)) {
-            throw badRequest('Backup invalide: lien Shingrix incohérent');
+            throw badRequest('Sauvegarde invalide : lien Shingrix incohérent');
           }
         }
       }

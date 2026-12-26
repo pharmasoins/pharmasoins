@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261225-oracle2">
+  <link rel="stylesheet" href="/intake.css?v=20261225-fr1">
   <link rel="stylesheet" href="/vaccination.css?v=20261224-ux11">
   <script src="/theme.js?v=20261225-audit1"></script>
 </head>
@@ -1081,7 +1081,7 @@
                 <strong id="vacc-globalSearchTitle">Toutes les dates</strong>
                 <button id="vacc-btnCloseGlobalSearch" class="close-button" type="button" aria-label="Fermer la recherche toutes les dates">×</button>
               </div>
-              <p class="vacc-global-search-note">Tous les rendez-vous correspondant aux filtres de statut, vaccin et âge. Zona (manque 2e dose) : dose 1 reçue, sans dose 2 administrée enregistrée ici. Cliquez pour ouvrir le dossier à sa date.</p>
+              <p class="vacc-global-search-note">Tous les rendez-vous correspondant aux filtres de statut, de vaccin et d’âge. Zona (manque 2e dose) : dose 1 reçue, sans dose 2 administrée enregistrée ici. Cliquez pour ouvrir le dossier à sa date.</p>
               <p id="vacc-globalSearchCount" role="status" aria-live="polite"></p>
               <div id="vacc-globalSearchResults" class="vacc-global-search-results"></div>
             </section>
@@ -1183,7 +1183,7 @@
                   <button id="vacc-btnDelete" class="vacc-danger hidden" type="button">Supprimer</button>
                   <button id="vacc-btnReturnToInterest" class="secondary compact hidden" type="button">Retour liste</button>
                   <button id="vacc-btnCloneAppointment" class="secondary compact hidden" type="button">Cloner</button>
-                  <button id="vacc-btnNewInterestFromAppointment" class="secondary compact hidden" type="button" aria-label="Créer une nouvelle entrée dans la liste d’attente pour ce patient">Ajouter à liste</button>
+                  <button id="vacc-btnNewInterestFromAppointment" class="secondary compact hidden" type="button" aria-label="Créer une nouvelle entrée dans la liste d’attente pour ce patient">Ajouter à la liste</button>
                   <span id="vacc-saveState" role="status" aria-live="polite"></span>
                 </div>
               </form>
@@ -1211,7 +1211,7 @@
               <div><p class="eyebrow">VACCINATION</p><h2 id="vacc-statsTitle">Statistiques de vaccination</h2></div>
               <button id="vacc-btnCloseStats" class="close-button" type="button" aria-label="Fermer les statistiques">×</button>
             </div>
-            <p id="vacc-statsScope" class="vacc-stats-note">Toutes les dates de l’historique conservé, sans filtre de date, de recherche ou du tableau de bord. Les rendez-vous annulés sont exclus des totaux actifs et des vaccins; le suivi Shingrix et la qualité des données incluent les annulations.</p>
+            <p id="vacc-statsScope" class="vacc-stats-note">Toutes les dates de l’historique conservé, sans filtre de date, de recherche ni de tableau de bord. Les rendez-vous annulés sont exclus des totaux actifs et des vaccins; le suivi Shingrix et la qualité des données incluent les annulations.</p>
             <div class="vacc-stats-metrics">
               <div class="vacc-stats-metric"><strong id="vacc-activeTotal">0 total</strong><span>Rendez-vous non annulés</span></div>
               <div class="vacc-stats-metric"><strong id="vacc-statsPatientTotal">0</strong><span>Patients distincts non annulés</span></div>
@@ -1558,7 +1558,7 @@
           <div id="patient-dossier-rights-actions" class="patient-dossier-rights-bar">
             <button type="button" id="patient-dossier-export-json" class="secondary compact-btn">Exporter dossier (JSON — Loi 25)</button>
             <button type="button" id="patient-dossier-print-access" class="secondary compact-btn">Imprimer la fiche d’accès patient (PDF)</button>
-            <button type="button" id="patient-dossier-new-rights-req" class="secondary compact-btn">Enregistrer demande (30 j)</button>
+            <button type="button" id="patient-dossier-new-rights-req" class="secondary compact-btn">Enregistrer la demande (30 j)</button>
           </div>
           <p id="patient-dossier-rights-status" class="status small" role="status" aria-live="polite"></p>
           <h4>Consultations et suivis</h4>
@@ -1590,7 +1590,7 @@
           <header class="settings-header">
             <div class="settings-header-main">
               <h2>Paramètres</h2>
-              <p id="settings-header-sub" class="settings-header-sub muted small">Configuration de la pharmacie, horaire, IA clinique et conformité locale</p>
+              <p id="settings-header-sub" class="settings-header-sub muted small">Configuration de la pharmacie, de l’horaire, de l’IA clinique et de la conformité locale</p>
             </div>
             <div class="settings-header-right">
               <div id="production-setup-card" class="production-setup-compact" aria-label="Mise en service pour de vrais patients">
@@ -1705,7 +1705,7 @@
               <div class="field">
                 <label for="profile-email">Courriel principal</label>
                 <input id="profile-email" type="email" maxlength="254" autocomplete="email">
-                <p id="profile-email-sharing-hint" class="hint small">Utilisé aussi comme référence d’expédition dans Accueil &amp; Partage (jamais transmis aux serveurs Pharmasoins).</p>
+                <p id="profile-email-sharing-hint" class="hint small">Utilisé aussi comme référence d’expédition dans Accueil &amp; Partage (jamais transmis aux serveurs de Pharmasoins).</p>
               </div>
               <div class="actions settings-card-actions">
                 <button type="button" id="profile-save" class="primary">Enregistrer les informations</button>
@@ -1773,7 +1773,7 @@
                 <span class="settings-card-eyebrow">Envoi aux patients</span>
                 <h3 id="settings-sharing-title">Envoi par SMS et courriel de la pharmacie</h3>
               </div>
-              <p id="settings-sharing-sub" class="muted small">Partagez le lien du formulaire avec votre propre courriel, votre logiciel de pharmacie (Ubik, PrioRx, Assyst Rx, RxPro) ou un service SMS relié directement à votre compte — aucune donnée patient ne passe par <code>pharmasoins.ca</code>.</p>
+              <p id="settings-sharing-sub" class="muted small">Partagez le lien du formulaire par votre propre courriel, votre logiciel de pharmacie (Ubik, PrioRx, Assyst Rx, RxPro) ou un service SMS relié directement à votre compte — aucune donnée patient ne passe par <code>pharmasoins.ca</code>.</p>
 
               <div id="byok-email-card" class="byok-subpanel">
                 <div class="byok-subpanel-head">
@@ -1810,7 +1810,7 @@
                 <div id="byok-sms-provider-grid" class="byok-provider-grid" role="radiogroup" aria-label="Méthode d’envoi SMS">
                   <button type="button" class="byok-provider-card is-selected" data-sms-provider="none" role="radio" aria-checked="true">
                     <span class="byok-provider-card-head"><strong>Copier-coller</strong><span class="byok-provider-pill is-easy">Sans configuration</span></span>
-                    <span class="small muted">Copier le lien en 1 clic pour Ubik, PrioRx, Assyst Rx, RxPro</span>
+                    <span class="small muted">Copier le lien en un clic pour Ubik, PrioRx, Assyst Rx, RxPro</span>
                   </button>
                   <button type="button" class="byok-provider-card" data-sms-provider="pingram" role="radio" aria-checked="false">
                     <span class="byok-provider-card-head"><strong>Pingram (Canada)</strong><span class="byok-provider-pill is-rec">Recommandé</span></span>
@@ -3802,7 +3802,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261225-oracle1"></script>
+  <script type="module" src="/tableau.js?v=20261225-fr1"></script>
   <script type="module" src="/site-lang.js?v=20261225-oracle2"></script>
 </body>
 </html>

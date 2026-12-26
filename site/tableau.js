@@ -1,4 +1,4 @@
-import { downloadQrPng, drawHandoff, handoffFetch } from '/consultation-handoff.js?v=20261225-ux15';
+import { downloadQrPng, drawHandoff, handoffFetch } from '/consultation-handoff.js?v=20261225-fr1';
 import { LAB_PANELS, computeDashboardMetrics, calculateAge, buildZeroPiiAiBrief, formatZeroPiiAiBriefText, buildLocalPharmacyCopy, buildPharmacistNoteCopy, inferRelevantCalculators, parseWeightInput, parseHeightInput, formatWeightDual, formatHeightDual, isValidIsoDate } from '/relay/v1/clinical-metrics.js';
 import { deriveRamq } from '/relay/v1/ramq.js';
 import { formatLiveRamq, formatLivePhone, attachLiveFormatter } from '/relay/v1/input-format.js?v=20261216-ios1';
@@ -11584,7 +11584,7 @@ function updateDirectLinkUi() {
       openEmailBtn.href = '#';
       openEmailBtn.removeAttribute('target');
       openEmailBtn.removeAttribute('rel');
-      openEmailBtn.textContent = en ? 'Copy email draft' : 'Copier mon courriel';
+      openEmailBtn.textContent = en ? 'Copy email draft' : 'Copier le brouillon de courriel';
     } else {
       openEmailBtn.href = emailDraft.mailtoHref(rawEmail);
       openEmailBtn.removeAttribute('target');
@@ -12390,7 +12390,7 @@ async function loadVaultModules() {
   if (!vaultModules) {
     const [adapters, engine, qr, crypto] = await Promise.all([
       import('/vault-adapters.js?v=20261225-oracle1'),
-      import('/pharmacy-vault.js?v=20261225-oracle1'),
+      import('/pharmacy-vault.js?v=20261225-fr1'),
       import('/relay/v1/qr.js'),
       import('/relay/v1/vault-crypto.js?v=20261225-audit1'),
     ]);
@@ -12675,11 +12675,11 @@ async function renderRemoteVaultUi({ forceSessions = false } = {}) {
       ? `Linked email: ${activeVault.meta.remoteSync?.email || 'configured'}`
       : `Courriel associé : ${activeVault.meta.remoteSync?.email || 'configuré'}`);
     const stateLabel = isRemoteSession
-      ? (en ? 'Active remote session (/connexion)' : 'Session distante active (/connexion)')
+      ? (en ? 'Active remote session (/connexion)' : 'Session à distance active (/connexion)')
       : (activeVault.adapter?.remoteState === 'offline'
-        ? (en ? 'Remote server temporarily offline (local work active)' : 'Serveur distant temporairement hors ligne (travail local actif)')
+        ? (en ? 'Remote server temporarily offline (local work active)' : 'Serveur à distance temporairement hors ligne (travail local actif)')
         : (activeVault.adapter?.remoteState === 'unauthorized'
-          ? (en ? 'Remote token revoked — regenerate or re-enable' : 'Jeton distant révoqué — régénérez ou réactivez')
+          ? (en ? 'Remote token revoked — regenerate or re-enable' : 'Jeton à distance révoqué — régénérez ou réactivez')
           : (en ? 'Encrypted mirror active' : 'Miroir chiffré actif')));
     text('vault-remote-mirror-status', stateLabel);
     void renderRemoteConnectQr();
@@ -14906,7 +14906,7 @@ function bindDashboardOnce() {
         return text('quick-message', en ? 'Enter first and last name (or an Rx # / RAMQ).' : 'Entrez le prénom et le nom (ou un numéro Rx # / RAMQ).');
       }
       ($('quick-rx') ?? $('quick-ramq'))?.focus?.();
-      return text('quick-message', en ? 'Enter an Rx # or RAMQ (or full name + phone).' : 'Entrez un numéro Rx # ou une RAMQ.');
+      return text('quick-message', en ? 'Enter an Rx # or RAMQ (or full name + phone).' : 'Entrez un numéro Rx # ou une RAMQ (ou nom complet + téléphone).');
     }
     for (const id of ['quick-ramq', 'quick-rx', 'quick-patient-name', 'quick-phone']) {
       markTableauFieldInvalid($(id), false);

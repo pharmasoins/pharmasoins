@@ -1,4 +1,4 @@
-import { handoffFetch } from '/consultation-handoff.js?v=20261225-ux15';
+import { handoffFetch } from '/consultation-handoff.js?v=20261225-fr1';
 import { clearDraft, deleteLocalHandoff, readContact, readDraft, readLocalHandoffs } from '/consultation-local.js';
 import { followupCopy, followupDate, followupUrl, preferredFollowupLocale, statusLabel } from '/consultation-followup-copy.js';
 
@@ -99,7 +99,7 @@ async function renderSent() {
     const link = document.createElement('a');
     link.className = 'request-followup';
     link.href = followupUrl('/remise', locale, '#local=' + encodeURIComponent(local.id));
-    const pinText = local.pin ? ' · NIP ' + String(local.pin).replace(/^(\d{3})(\d{3})$/, '$1 $2') : '';
+    const pinText = local.pin ? ' · Code d’accès ' + String(local.pin).replace(/^(\d{3})(\d{3})$/, '$1 $2') : '';
     const reasonText = local.reason ? ' · ' + local.reason : '';
     const pharmText = local.pharmacyName ? ' · ' + local.pharmacyName : '';
     link.textContent = `${copy.request}${reasonText} · ${compactStamp(local.createdAt)}${pinText}${pharmText}`;

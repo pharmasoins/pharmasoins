@@ -1,4 +1,4 @@
-import { handoffFetch } from '/consultation-handoff.js?v=20261225-ux15';
+import { handoffFetch } from '/consultation-handoff.js?v=20261225-fr1';
 
 const $ = (id) => document.getElementById(id);
 
@@ -72,7 +72,7 @@ async function submitVaultSignin(error) {
   try {
     const [{ detectVaultState, SharedDirectoryAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef }, { PharmacyVault }] = await Promise.all([
       import('/vault-adapters.js?v=20261225-oracle1'),
-      import('/pharmacy-vault.js?v=20261225-oracle1'),
+      import('/pharmacy-vault.js?v=20261225-fr1'),
     ]);
     const state = await detectVaultState();
     let targetAdapter = state.adapter;
