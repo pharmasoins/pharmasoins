@@ -15203,8 +15203,12 @@ dialog.toolbox-modal .toolbox-results {
 }
 
 /* Prevent thick focus box on programmatic heading focus on QR receipt screens */
-#prepared-status:focus:not(:focus-visible),
-#handoff-heading:focus:not(:focus-visible),
+body.patient-intake :is(h1, h2, h3)[tabindex="-1"]:focus,
+body.patient-intake :is(h1, h2, h3)[tabindex="-1"]:focus-visible,
+#prepared-status:focus,
+#prepared-status:focus-visible,
+#handoff-heading:focus,
+#handoff-heading:focus-visible,
 #message:focus:not(:focus-visible) {
   outline: none;
   box-shadow: none;
