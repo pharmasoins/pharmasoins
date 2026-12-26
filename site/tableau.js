@@ -13445,6 +13445,7 @@ function syncVaultGateModeCopy() {
       ? 'Enter the team password configured in Settings for this folder.'
       : 'Entrez le mot de passe d’équipe configuré dans Paramètres pour ce dossier.');
     text('vault-unlock-submit', en ? 'Open dashboard' : 'Ouvrir le tableau de bord');
+    text('vault-local-gate-back', en ? 'Switch pharmacy' : 'Changer de pharmacie');
   }
 }
 
@@ -13458,6 +13459,7 @@ function setVaultGateMode(mode = 'local', { lockReason = '' } = {}) {
   if ($('vault-mode-grid')) $('vault-mode-grid').hidden = !isLocal;
   if ($('vault-test-mode-details')) $('vault-test-mode-details').hidden = !isLocal;
   if ($('vault-remote-locked-actions')) $('vault-remote-locked-actions').hidden = !isRemoteLocked;
+  if ($('vault-local-gate-back')) $('vault-local-gate-back').hidden = !isLocal;
   if ($('vault-remote-gate-signout')) $('vault-remote-gate-signout').hidden = !isRemoteUnlock;
   if ($('vault-remote-gate-switch')) $('vault-remote-gate-switch').hidden = !isRemoteUnlock;
   if (!isLocal) {
@@ -13712,6 +13714,28 @@ async function handleVaultLock(reason = 'manual') {
     return;
   }
   setVaultGateMode('local');
+  if (reason === 'disconnect') {
+    selectedAdapter = null;
+    if ($('vault-auth-panel')) $('vault-auth-panel').hidden = true;
+    if ($('vault-unlock-form')) $('vault-unlock-form').hidden = true;
+    if ($('vault-create-form')) $('vault-create-form').hidden = true;
+    if ($('vault-reconnect-form')) $('vault-reconnect-form').hidden = true;
+    if ($('vault-pick-dir')) {
+      $('vault-pick-dir').textContent = isDashEn() ? 'Open my pharmacy folder' : 'Ouvrir le dossier de ma pharmacie';
+      $('vault-pick-dir').classList?.add?.('primary');
+      $('vault-pick-dir').classList?.remove?.('secondary');
+    }
+    if ($('vault-gate-remote-link') && remoteVaultConfigured !== null) {
+      $('vault-gate-remote-link').hidden = !remoteVaultConfigured;
+    }
+    if ($('vault-gate-remote-setup-hint') && remoteVaultConfigured !== null) {
+      $('vault-gate-remote-setup-hint').hidden = !remoteVaultConfigured;
+    }
+    text('vault-gate-message', isDashEn()
+      ? 'Disconnected. Choose another pharmacy folder or sign in remotely.'
+      : 'Déconnecté. Choisissez un autre dossier pharmacie ou connectez-vous à distance.');
+    return;
+  }
   if (prevAdapter) {
     try { await prepareAdapter(prevAdapter, { autoOpenDirect: false }); } catch { /* stay on gate */ }
   }
@@ -14086,6 +14110,24 @@ async function initVaultGate() {
         mods.clearActiveVaultSession?.();
         location.assign('/connexion' + claimHashSuffix(pending));
       }
+    });
+    $('vault-local-gate-back')?.addEventListener('click', async () => {
+      selectedAdapter = null;
+      await vaultModules?.clearSavedDirectoryHandle?.('vault').catch?.(() => null);
+      await vaultModules?.clearSavedDirectoryMeta?.('vault').catch?.(() => null);
+      vaultModules?.clearActiveVaultSession?.();
+      if ($('vault-auth-panel')) $('vault-auth-panel').hidden = true;
+      if ($('vault-unlock-form')) $('vault-unlock-form').hidden = true;
+      if ($('vault-create-form')) $('vault-create-form').hidden = true;
+      if ($('vault-reconnect-form')) $('vault-reconnect-form').hidden = true;
+      if ($('vault-pick-dir')) {
+        $('vault-pick-dir').textContent = isDashEn() ? 'Open my pharmacy folder' : 'Ouvrir le dossier de ma pharmacie';
+        $('vault-pick-dir').classList?.add?.('primary');
+        $('vault-pick-dir').classList?.remove?.('secondary');
+      }
+      text('vault-gate-message', isDashEn()
+        ? 'Disconnected. Choose another pharmacy folder or sign in remotely.'
+        : 'Déconnecté. Choisissez un autre dossier pharmacie ou connectez-vous à distance.');
     });
     $('vault-remote-gate-switch')?.addEventListener('click', () => {
       void disconnectRemoteAndSwitchPharmacy($('vault-remote-gate-switch'));
@@ -18762,7 +18804,10 @@ function bindDashboardOnce() {
       if (currentBackupPrefs().schedule === 'on-lock') {
         await runAutoBackup({ reason: 'on-lock', writeFolder: Boolean(backupDirAdapter), writeCheckpoint: true, interactive: false }).catch(() => null);
       }
-      activeVault.lock('signout');
+      await vaultModules?.clearSavedDirectoryHandle?.('vault').catch?.(() => null);
+      await vaultModules?.clearSavedDirectoryMeta?.('vault').catch?.(() => null);
+      vaultModules?.clearActiveVaultSession?.();
+      activeVault.lock('disconnect');
       return;
     }
     vaultModules?.clearActiveVaultSession?.();
@@ -18785,7 +18830,7 @@ async function launchDashboard(pharmacy) {
   if ($('workspace-mode-badge')) $('workspace-mode-badge').hidden = false;
   if ($('vault-sync-pill')) $('vault-sync-pill').hidden = !isVault;
   if ($('vault-sync-refresh')) $('vault-sync-refresh').hidden = !isVault;
-  if ($('vault-lock')) $('vault-lock').hidden = !isVault || isRemoteVault;
+  if ($('vault-lock')) $('vault-lock').hidden = !isVault || isRemoteVault || isActiveVaultTestMode();
   if ($('vault-test-mode-banner')) $('vault-test-mode-banner').hidden = activeVault?.adapter?.kind !== 'browser';
   syncPasswordlessReminder();
   if ($('settings-tab-storage')) $('settings-tab-storage').hidden = !isVault;
@@ -18795,7 +18840,7 @@ async function launchDashboard(pharmacy) {
   if ($('vault-kiosk-section')) $('vault-kiosk-section').hidden = !isVault;
   if ($('settings-save-footer')) $('settings-save-footer').hidden = isVault;
   syncIncomingAlertsUi();
-  if ($('signout')) $('signout').hidden = isVault && !isRemoteVault;
+  if ($('signout')) $('signout').hidden = false;
   if ($('remote-switch-pharmacy')) $('remote-switch-pharmacy').hidden = !isRemoteVault;
   setSettingsTab(activeSettingsTab);
 
