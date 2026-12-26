@@ -211,3 +211,72 @@ test('Diabetes Canada 2025 Cardiorenal Protection PDF is present in Boîte à ou
   assert.ok(searchReferences(CATALOG, { query: 'cardiorenal' }).some((r) => r.id === entry.id));
   assert.ok(searchReferences(CATALOG, { query: 'finerenone' }).some((r) => r.id === entry.id));
 });
+
+test('20261226 toolbox overhaul: >= 170 verified retail references, multi-token/synonym search, authority filter, and no (Québec) clutter', () => {
+  assert.ok(
+    CATALOG.references.length >= 170,
+    `Expected >= 170 references after toolbox expansion, got ${CATALOG.references.length}`,
+  );
+
+  // Clean labels: no "(Québec)" / "(Quebec)" suffix on pratique-qc category or toolbox modal title.
+  const pratiqueCat = CATALOG.categories.find((c) => c.id === 'pratique-qc');
+  assert.ok(pratiqueCat, 'pratique-qc category must still exist');
+  assert.doesNotMatch(pratiqueCat.label.fr, /\(Qu[ée]bec\)/i);
+  assert.doesNotMatch(pratiqueCat.label.en, /\(Quebec\)/i);
+
+  const pharmdEntry = CATALOG.references.find((r) => r.id === 'pharmd-ca-references-pharmacie-quebec');
+  assert.ok(pharmdEntry);
+  assert.doesNotMatch(pharmdEntry.title, /\(Qu[ée]bec\)/i);
+
+  const tableauHtml = fs.readFileSync(path.join(ROOT, 'site', 'tableau.html'), 'utf8');
+  assert.match(tableauHtml, /<h2 id="toolbox-modal-title">Boîte à outils clinique<\/h2>/);
+  assert.doesNotMatch(tableauHtml, /Boîte à outils clinique \(Québec\)/);
+
+  // Multi-token AND search + bilingual clinical synonyms.
+  const paxHits = searchReferences(CATALOG, { query: 'paxlovid interactions' });
+  assert.ok(
+    paxHits.some((r) => r.id === 'liverpool-covid-interactions'),
+    'multi-token "paxlovid interactions" must surface Liverpool COVID-19 interaction checker',
+  );
+
+  const renalHits = searchReferences(CATALOG, { query: 'clcr renal' });
+  assert.ok(
+    renalHits.some((r) => r.id === 'mdcalc-cockcroft-gault'),
+    'multi-token "clcr renal" must surface Cockcroft-Gault CrCl calculator',
+  );
+
+  const crushHits = searchReferences(CATALOG, { query: 'crush' });
+  assert.ok(
+    crushHits.some((r) => r.id === 'modifymeds-base-de-donnees-couper-ecraser' || r.id === 'hug-tableau-des-medicaments-a-ne-pas-ecraser-couper'),
+    'synonym "crush" must surface ModifyMeds / HUG do-not-crush references',
+  );
+
+  const shortageHits = searchReferences(CATALOG, { query: 'shortage' });
+  assert.ok(
+    shortageHits.some((r) => r.id === 'sante-canada-penuries'),
+    'synonym "shortage" must surface Drug Shortages Canada',
+  );
+
+  const poisonHits = searchReferences(CATALOG, { query: 'antipoison' });
+  assert.ok(
+    poisonHits.some((r) => r.id === 'infopoison-capq'),
+    '"antipoison" must surface Centre antipoison du Québec',
+  );
+
+  // Authority filter narrows results strictly to matching authority.
+  const mdcalcHits = searchReferences(CATALOG, { authority: 'MDCalc' });
+  assert.ok(mdcalcHits.length >= 4, `expected >= 4 MDCalc tools, got ${mdcalcHits.length}`);
+  assert.ok(mdcalcHits.every((r) => r.authority === 'MDCalc'));
+
+  // Local bookmarks preserve summary safely.
+  const merged = mergeLocalReferences(CATALOG, [
+    {
+      title: 'Guide comptoir antibiotiques',
+      authority: 'Pharmacie locale',
+      url: 'https://intranet.pharmacie.example/abx',
+      summary: 'Aide-mémoire posologie pédiatrique',
+    },
+  ]);
+  const added = merged[merged.length - 1];
+  assert.equal(added.summary, 'Aide-mémoire posologie pédiatrique');
+});

@@ -1108,7 +1108,7 @@ function applyTableauPage(lang) {
     ['followup-act-close-btn', 'Close'],
     ['ai-preview-dialog-title', 'De-identified preview'],
     ['ai-preview-copy-btn', 'Copy preview'],
-    ['toolbox-modal-title', 'Clinical toolbox (Quebec)'],
+    ['toolbox-modal-title', 'Clinical Toolbox'],
   ]) {
     setText(byId(id), val, lang);
   }
@@ -1807,15 +1807,19 @@ function applyTableauPage(lang) {
   setText(byId('patient-qr-copy'), 'Copy link', lang);
 
   // Toolbox dialog (#toolbox-dialog).
-  setText(qs('#toolbox-dialog > p.small.muted'), 'Official external links (INSPQ, OPQ, RAMQ, INESSS, Santé Québec) and your pharmacy local bookmarks. External links open official sources; automatically curated summaries are not human-verified by a pharmacist.', lang);
-  setText(qs('label[for="toolbox-search"]'), 'Search a protocol, tool, or reference', lang);
-  setPlaceholder(byId('toolbox-search'), 'e.g. Strep, otitis, Paxlovid, vaccine record, INSPQ…', lang);
+  setText(byId('toolbox-modal-title'), 'Clinical Toolbox', lang);
+  setText(qs('#toolbox-dialog .toolbox-subtitle'), 'Official clinical references, calculators, and your pharmacy local bookmarks. External links open official sources directly.', lang);
+  setText(qs('label[for="toolbox-search"]'), 'Search a protocol, drug, tool, or source', lang);
+  setPlaceholder(byId('toolbox-search'), 'e.g. Paxlovid, interactions, QT, CrCl, shortage, pregnancy, strep…', lang);
+  setText(qs('label[for="toolbox-authority-filter"]'), 'Source', lang);
   setText(qs('label[for="toolbox-access-filter"]'), 'Access', lang);
   setSelectOptions(byId('toolbox-access-filter'), {
     all: 'All',
     public: 'Open access',
     'free-account-required': 'Free / professional account',
   }, lang);
+  setText(byId('toolbox-reset-filters'), 'Reset filters', lang);
+  setText(byId('toolbox-jump-add'), '+ Add bookmark', lang);
   setText(qs('#toolbox-add-details summary'), 'Add a local bookmark to “Your references”', lang);
   setText(qs('label[for="toolbox-custom-title"]'), 'Title *', lang);
   setText(qs('label[for="toolbox-custom-authority"]'), 'Source / Organization *', lang);

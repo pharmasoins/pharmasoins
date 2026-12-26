@@ -92,6 +92,7 @@ export function validateLocalReferenceEntry(entry) {
     {
       title: entry.title,
       authority: entry.authority,
+      summary: entry.summary,
       url: entry.url,
       tags: entry.tags,
     },
@@ -177,36 +178,165 @@ export function validateReferencesCatalog(catalog) {
   return { ok: errors.length === 0, errors };
 }
 
+const SEARCH_STOP_WORDS = new Set([
+  'de', 'du', 'des', 'la', 'le', 'les', 'un', 'une', 'et', 'ou', 'en', 'au', 'aux', 'pour', 'par', 'sur', 'avec', 'dans',
+  'the', 'of', 'for', 'and', 'or', 'in', 'to', 'on', 'with', 'a', 'an',
+]);
+
+// High-precision clinical shorthand & bilingual synonym groups for retail pharmacy search.
+// Kept intentionally focused so unrelated conditions (e.g. hypertension vs warfarin/INR) never cross-match.
+const CLINICAL_SYNONYM_GROUPS = [
+  ['paxlovid', 'nirmatrelvir', 'ritonavir', 'covid', 'covid-19'],
+  ['hta', 'hypertension', 'antihypertenseur', 'pression'],
+  ['dm', 'dt2', 'diabete', 'diabetes', 'glycemie', 'insuline'],
+  ['mpoc', 'copd'],
+  ['asthme', 'asthma', 'inhalateur', 'inhalateurs', 'pompe', 'pompes'],
+  ['itu', 'uti', 'urinaire', 'cystite'],
+  ['cou', 'contraception', 'plan b'],
+  ['aod', 'doac', 'anticoag', 'anticoagulation', 'anticoagulant'],
+  ['dfg', 'egfr', 'clcr', 'crcl', 'creatinine', 'renal', 'rein', 'mrc', 'ckd'],
+  ['ecraser', 'crush', 'couper', 'ouvrir', 'modifymeds'],
+  ['penurie', 'penuries', 'shortage', 'rupture', 'backorder'],
+  ['vaccin', 'vaccins', 'vaccination', 'piq', 'immunisation', 'immunization'],
+  ['strep', 'streptocoque', 'pharyngite', 'gorge', 'centor', 'mcisaac'],
+  ['grossesse', 'pregnancy', 'enceinte', 'teratogene', 'crat', 'perinatalite'],
+  ['allaitement', 'lactation', 'breastfeeding', 'lactmed', 'lactancia'],
+  ['pediatrie', 'pediatrics', 'enfant', 'enfants', 'bebe', 'ped'],
+  ['opioide', 'opioides', 'opioid', 'mme', 'morphine', 'naloxone', 'surdose'],
+  ['qt', 'qtc', 'torsades', 'crediblemeds'],
+  ['mvl', 'otc', 'vente libre'],
+  ['psn', 'npn', 'plantes', 'herbs', 'naturel', 'naturels'],
+  ['sevrage', 'deprescription', 'deprescribing', 'arret', 'switchrx'],
+  ['poison', 'antipoison', 'capq', 'intoxication', 'empoisonnement'],
+  ['tabac', 'tabagique', 'smoking', 'fumer', 'vapotage', 'cessation'],
+  ['lyme', 'tique'],
+  ['itss', 'its', 'sti', 'chlamydia', 'gonorrhee', 'syphilis'],
+  ['voyage', 'travel', 'paludisme', 'malaria', 'altitude'],
+  ['calculateur', 'calculatrices', 'calculator', 'mdcalc', 'score'],
+  ['interaction', 'interactions', 'cyp450', 'cyp3a4', 'cyp2d6'],
+  ['rappel', 'rappels', 'recall', 'alerte', 'innocuite', 'medeffet'],
+  ['corticosteroide', 'corticosteroides', 'steroid', 'prednisone', 'dexamethasone'],
+  ['geriatrie', 'aine', 'aines', 'beers', 'stopp', 'rushgq'],
+  ['peau', 'dermatologie', 'eczema', 'psoriasis', 'acne', 'impetigo', 'mycose'],
+  ['foie', 'hepatique', 'liver', 'livertox', 'child-pugh'],
+  ['dlp', 'dyslipidemie', 'cholesterol', 'statine', 'lipids'],
+  ['fa', 'fibrillation', 'chadsvasc', 'has-bled', 'avc', 'stroke'],
+  ['osteoporose', 'osteoporosis', 'fracture', 'frax', 'bisphosphonates'],
+  ['rgo', 'gerd', 'reflux', 'dyspepsie', 'ipp', 'pylori'],
+  ['tdah', 'adhd', 'caddra'],
+  ['pilule', 'comprime', 'pill', 'identification'],
+];
+
+const SYNONYM_LOOKUP = new Map();
+for (const group of CLINICAL_SYNONYM_GROUPS) {
+  for (const term of group) {
+    const existing = SYNONYM_LOOKUP.get(term) || new Set();
+    for (const alt of group) existing.add(alt);
+    SYNONYM_LOOKUP.set(term, existing);
+  }
+}
+
+function tokenizeQuery(qFold) {
+  const raw = qFold.split(/[\s/+:,;()]+/).filter(Boolean);
+  const meaningful = raw.filter((t) => t.length >= 2 && !SEARCH_STOP_WORDS.has(t));
+  return meaningful.length ? meaningful : raw;
+}
+
+function tokenVariants(token) {
+  const variants = new Set([token]);
+  const mapped = SYNONYM_LOOKUP.get(token);
+  if (mapped) {
+    for (const alt of mapped) variants.add(alt);
+  }
+  // Handle simple plural trimming (e.g. "interactions" -> "interaction", "vaccins" -> "vaccin")
+  if (token.length >= 5 && token.endsWith('s')) {
+    const singular = token.slice(0, -1);
+    variants.add(singular);
+    const mappedSing = SYNONYM_LOOKUP.get(singular);
+    if (mappedSing) {
+      for (const alt of mappedSing) variants.add(alt);
+    }
+  }
+  return [...variants];
+}
+
+function matchesWordOrSubstr(haystack, term) {
+  if (!term) return false;
+  if (term.length <= 3) {
+    // Avoid noisy 2-3 char substring false positives (e.g. "qt", "fa", "dm", "ep", "ed", "it")
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(haystack);
+  }
+  return haystack.includes(term);
+}
+
 /**
- * Search catalog references using accent-insensitive matching, optional filters,
- * and title-first relevance ranking.
+ * Search catalog references using accent-insensitive multi-token matching, clinical synonym
+ * expansion, optional category/tag/accessType/authority filters, and weighted title-first ranking.
  */
-export function searchReferences(catalog, { query = '', category = null, tag = null, accessType = null } = {}) {
+export function searchReferences(catalog, { query = '', category = null, tag = null, accessType = null, authority = null } = {}) {
   const refs = Array.isArray(catalog?.references) ? catalog.references : [];
   const qFold = foldText(query);
   const tagFold = tag ? foldText(tag) : '';
+  const authFold = authority ? foldText(authority) : '';
+  const tokens = qFold ? tokenizeQuery(qFold) : [];
 
-  const filtered = refs.filter((ref) => {
-    if (category && ref.category !== category) return false;
-    if (accessType && ref.accessType !== accessType) return false;
+  const scored = [];
+  for (let idx = 0; idx < refs.length; idx += 1) {
+    const ref = refs[idx];
+    if (category && ref.category !== category) continue;
+    if (accessType && ref.accessType !== accessType) continue;
+    if (authFold && foldText(ref.authority) !== authFold) continue;
     if (tagFold) {
       const hasTag = (ref.tags || []).some((t) => foldText(t).includes(tagFold));
-      if (!hasTag) return false;
+      if (!hasTag) continue;
     }
-    if (!qFold) return true;
-    const haystack = foldText([ref.title, ref.authority, ref.category, ...(ref.tags || [])].join(' '));
-    return haystack.includes(qFold);
-  });
+    if (!qFold) {
+      scored.push({ ref, idx, score: 0 });
+      continue;
+    }
 
-  if (!qFold) return filtered;
+    const titleFold = foldText(ref.title);
+    const authText = foldText(ref.authority);
+    const summaryFold = foldText(ref.summary || '');
+    const tagsFold = foldText((ref.tags || []).join(' '));
+    const fullHaystack = `${titleFold} ${authText} ${summaryFold} ${tagsFold} ${foldText(ref.category)}`;
 
-  return filtered
-    .map((ref, idx) => ({
-      ref,
-      idx,
-      rank: foldText(ref.title).includes(qFold) ? 0 : 1,
-    }))
-    .sort((a, b) => a.rank - b.rank || a.idx - b.idx)
+    // Fast path: literal phrase match gets top priority.
+    const exactTitlePhrase = titleFold.includes(qFold);
+    const exactFullPhrase = fullHaystack.includes(qFold);
+
+    let allTokensMatched = true;
+    let score = 0;
+    if (exactTitlePhrase) score += 120;
+    else if (exactFullPhrase) score += 50;
+
+    for (const token of tokens) {
+      const variants = tokenVariants(token);
+      if (matchesWordOrSubstr(titleFold, token)) {
+        score += 40;
+      } else if (matchesWordOrSubstr(authText, token) || matchesWordOrSubstr(tagsFold, token)) {
+        score += 24;
+      } else if (matchesWordOrSubstr(summaryFold, token)) {
+        score += 16;
+      } else if (variants.some((v) => v !== token && matchesWordOrSubstr(titleFold, v))) {
+        score += 18;
+      } else if (variants.some((v) => v !== token && matchesWordOrSubstr(fullHaystack, v))) {
+        score += 10;
+      } else {
+        allTokensMatched = false;
+        break;
+      }
+    }
+
+    if (!allTokensMatched && !exactFullPhrase) continue;
+    scored.push({ ref, idx, score });
+  }
+
+  if (!qFold) return scored.map((s) => s.ref);
+
+  return scored
+    .sort((a, b) => b.score - a.score || a.idx - b.idx)
     .map((item) => item.ref);
 }
 
@@ -235,9 +365,11 @@ export function mergeLocalReferences(publicCatalog, localEntries = []) {
       ? entry.tags.map((t) => String(t).trim()).filter(Boolean)
       : [];
 
+    const cleanSummary = typeof entry.summary === 'string' ? entry.summary.trim().slice(0, 240) : '';
     cleanLocal.push({
       id: localId,
       title: entry.title.trim(),
+      ...(cleanSummary ? { summary: cleanSummary } : {}),
       category: REFERENCE_CATEGORIES.has(entry.category) ? entry.category : 'references-rapides',
       authority: typeof entry.authority === 'string' && entry.authority.trim() ? entry.authority.trim() : 'Pharmacie locale',
       url: cleanUrl,

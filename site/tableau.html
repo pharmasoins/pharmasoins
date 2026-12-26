@@ -7,7 +7,7 @@
   <title>Tableau de la pharmacie — Pharmasoins</title>
   <link rel="icon" href="/favicon.svg?v=20261204-logo" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/intake.css?v=20261225-fr1">
+  <link rel="stylesheet" href="/intake.css?v=20261226-tb1">
   <link rel="stylesheet" href="/vaccination.css?v=20261224-ux11">
   <script src="/theme.js?v=20261225-audit1"></script>
 </head>
@@ -3409,28 +3409,51 @@
   </dialog>
 
   <dialog id="toolbox-dialog" class="staff-modal toolbox-modal" aria-labelledby="toolbox-modal-title">
-    <div class="dashboard-topbar">
-      <h2 id="toolbox-modal-title">Boîte à outils clinique (Québec)</h2>
-      <button type="button" class="secondary" id="toolbox-close" aria-label="Fermer">×</button>
-    </div>
-    <p class="small muted">Liens officiels externes (INSPQ, OPQ, RAMQ, INESSS, Santé Québec) et signets locaux. Les liens externes mènent aux sources officielles ; les résumés automatisés ne remplacent pas la vérification clinique du pharmacien.</p>
-    <div class="toolbox-toolbar">
-      <div class="field">
-        <label for="toolbox-search">Rechercher un protocole, un outil ou une référence</label>
-        <input id="toolbox-search" type="search" maxlength="160" placeholder="ex. Streptocoque, otite, Paxlovid, carnet, INSPQ…">
+    <div class="toolbox-sticky-head">
+      <div class="dashboard-topbar">
+        <div class="toolbox-title-group">
+          <h2 id="toolbox-modal-title">Boîte à outils clinique</h2>
+          <p class="small muted toolbox-subtitle">Références cliniques officielles, calculateurs et signets locaux de la pharmacie. Les liens externes ouvrent directement les sources officielles.</p>
+        </div>
+        <button type="button" class="secondary" id="toolbox-close" aria-label="Fermer">×</button>
       </div>
-      <div class="field">
-        <label for="toolbox-access-filter">Accès</label>
-        <select id="toolbox-access-filter">
-          <option value="all">Tous</option>
-          <option value="public">Accès libre</option>
-          <option value="free-account-required">Compte gratuit / professionnel</option>
-        </select>
+      <div class="toolbox-toolbar">
+        <div class="field toolbox-search-field">
+          <label for="toolbox-search">Rechercher un protocole, un médicament, un outil ou une source</label>
+          <div class="toolbox-search-wrap">
+            <input id="toolbox-search" type="search" maxlength="160" autocomplete="off" placeholder="ex. Paxlovid, interactions, QT, ClCr, pénurie, grossesse, strep…">
+            <button type="button" id="toolbox-search-clear" class="ghost compact-btn toolbox-search-clear" aria-label="Effacer la recherche" hidden>×</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="toolbox-authority-filter">Source</label>
+          <select id="toolbox-authority-filter">
+            <option value="all">Toutes les sources</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="toolbox-access-filter">Accès</label>
+          <select id="toolbox-access-filter">
+            <option value="all">Tous</option>
+            <option value="public">Accès libre</option>
+            <option value="free-account-required">Compte gratuit / professionnel</option>
+          </select>
+        </div>
+      </div>
+      <div id="toolbox-quick-topics" class="toolbox-quick-topics" role="group" aria-label="Sujets cliniques fréquents"></div>
+      <div id="toolbox-categories" class="toolbox-categories" role="tablist" aria-label="Catégories de la boîte à outils"></div>
+    </div>
+    <div class="toolbox-results-bar">
+      <p id="toolbox-count" class="small muted" role="status" aria-live="polite"></p>
+      <div class="toolbox-results-actions">
+        <button type="button" id="toolbox-reset-filters" class="ghost compact-btn" hidden>Réinitialiser les filtres</button>
+        <button type="button" id="toolbox-jump-add" class="secondary compact-btn">+ Ajouter un repère</button>
       </div>
     </div>
-    <div id="toolbox-categories" class="toolbox-categories" role="tablist" aria-label="Catégories de la boîte à outils"></div>
-    <p id="toolbox-count" class="small muted" role="status" aria-live="polite"></p>
     <ul id="toolbox-results" class="toolbox-results"></ul>
+    <div id="toolbox-show-all-wrap" class="toolbox-show-all-wrap" hidden>
+      <button type="button" id="toolbox-show-all-btn" class="secondary compact-btn">Afficher toutes les références</button>
+    </div>
     <details id="toolbox-add-details" class="clinixio-details">
       <summary>Ajouter un repère local à « Vos références »</summary>
       <div class="two-columns toolbox-custom-grid">
@@ -3802,7 +3825,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261225-fr1"></script>
-  <script type="module" src="/site-lang.js?v=20261225-oracle2"></script>
+  <script type="module" src="/tableau.js?v=20261226-tb1"></script>
+  <script type="module" src="/site-lang.js?v=20261226-tb1"></script>
 </body>
 </html>

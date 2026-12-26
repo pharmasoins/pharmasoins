@@ -8348,6 +8348,8 @@ function handleDashboardLangChange(event) {
   }
   if ($('patient-qr-dialog')?.open) applyPatientQrFormat(patientQrFormat);
   if ($('toolbox-dialog')?.open) {
+    renderToolboxAuthorities();
+    renderToolboxQuickTopics();
     renderToolboxCategories();
     renderToolboxResults();
   }
@@ -9528,46 +9530,139 @@ function writeToolboxFavorites(set) {
   } catch { /* storage blocked */ }
 }
 
+let toolboxShowAll = false;
+
+const TOOLBOX_QUICK_TOPICS = [
+  { query: 'interactions', fr: 'Interactions', en: 'Interactions' },
+  { query: 'Paxlovid', fr: 'Paxlovid', en: 'Paxlovid' },
+  { query: 'PL 67', fr: 'PL 67', en: 'Bill 67' },
+  { query: 'pénurie', fr: 'Pénuries', en: 'Shortages' },
+  { query: 'vaccination', fr: 'Vaccination / PIQ', en: 'Vaccination / PIQ' },
+  { query: 'grossesse allaitement', fr: 'Grossesse / Allaitement', en: 'Pregnancy / Lactation' },
+  { query: 'pédiatrie', fr: 'Pédiatrie', en: 'Pediatrics' },
+  { query: 'ClCr', fr: 'Rénal / ClCr', en: 'Renal / CrCl' },
+  { query: 'écraser', fr: 'Écraser / Couper', en: 'Crush / Split' },
+  { query: 'anticoagulation', fr: 'Anticoag', en: 'Anticoag' },
+  { query: 'inhalateurs', fr: 'Inhalateurs', en: 'Inhalers' },
+  { query: 'QT', fr: 'QTc', en: 'QTc' },
+  { query: 'opioïdes', fr: 'Opioïdes / MME', en: 'Opioids / MME' },
+  { query: 'calculateur', fr: 'Calculateurs', en: 'Calculators' },
+];
+
 function toggleToolboxFavorite(key) {
   if (!key) return;
   const favorites = readToolboxFavorites();
   if (favorites.has(key)) favorites.delete(key);
   else favorites.add(key);
   writeToolboxFavorites(favorites);
+  renderToolboxCategories();
   renderToolboxResults();
 }
 
 async function ensureToolboxLoaded() {
-  if (!toolboxModule) toolboxModule = await import('/relay/v1/references-catalog.js');
+  if (!toolboxModule) toolboxModule = await import('/relay/v1/references-catalog.js?v=20261226-tb1');
   if (!toolboxCatalog && typeof fetch === 'function') {
-    const resp = await fetch('/references-catalog.json', { cache: 'no-store' });
+    const resp = await fetch('/references-catalog.json?v=20261226-tb1', { cache: 'no-store' });
     if (resp.ok) toolboxCatalog = await resp.json();
   }
   return Boolean(toolboxModule && toolboxCatalog);
+}
+
+function renderToolboxQuickTopics() {
+  const host = $('toolbox-quick-topics');
+  if (!host) return;
+  const en = isDashEn();
+  const currentQ = ($('toolbox-search')?.value ?? '').trim().toLowerCase();
+  host.replaceChildren();
+  for (const topic of TOOLBOX_QUICK_TOPICS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const isActive = currentQ === topic.query.toLowerCase();
+    btn.className = `chip toolbox-topic-chip${isActive ? ' is-active' : ''}`;
+    btn.setAttribute('aria-pressed', String(isActive));
+    btn.textContent = en ? topic.en : topic.fr;
+    btn.addEventListener('click', () => {
+      const input = $('toolbox-search');
+      if (!input) return;
+      input.value = isActive ? '' : topic.query;
+      toolboxActiveCategory = 'all';
+      toolboxShowAll = false;
+      renderToolboxQuickTopics();
+      renderToolboxCategories();
+      renderToolboxResults();
+    });
+    host.append(btn);
+  }
+}
+
+function renderToolboxAuthorities() {
+  const sel = $('toolbox-authority-filter');
+  if (!sel || !toolboxCatalog) return;
+  const en = isDashEn();
+  const prev = sel.value || 'all';
+  const counts = new Map();
+  for (const ref of toolboxCatalog.references || []) {
+    const auth = String(ref?.authority ?? '').trim();
+    if (!auth) continue;
+    counts.set(auth, (counts.get(auth) || 0) + 1);
+  }
+  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'));
+  sel.replaceChildren();
+  const allOpt = document.createElement('option');
+  allOpt.value = 'all';
+  allOpt.textContent = en ? 'All sources' : 'Toutes les sources';
+  sel.append(allOpt);
+  for (const [auth, count] of sorted) {
+    const opt = document.createElement('option');
+    opt.value = auth;
+    opt.textContent = `${auth} (${count})`;
+    sel.append(opt);
+  }
+  sel.value = counts.has(prev) ? prev : 'all';
 }
 
 function renderToolboxCategories() {
   const host = $('toolbox-categories');
   if (!host || !toolboxModule) return;
   const en = isDashEn();
+  const localRaw = readLocalToolboxRefs();
+  const mergedList = toolboxCatalog ? toolboxModule.mergeLocalReferences(toolboxCatalog, localRaw) : [];
+  const favorites = readToolboxFavorites();
+  const vRefs = vaultToolboxRefs();
+  const countsByCat = new Map();
+  let localCount = vRefs.length;
+  let favCount = vRefs.filter((r) => favorites.has(`vault:${r.id}`)).length;
+  for (const item of mergedList) {
+    if (item.sourceScope === 'local') localCount += 1;
+    if (favorites.has(toolboxEntryKey(item))) favCount += 1;
+    countsByCat.set(item.category, (countsByCat.get(item.category) || 0) + 1);
+  }
   host.replaceChildren();
   const categories = [
-    { id: 'all', label: en ? 'All' : 'Toutes' },
-    { id: 'favorites', label: en ? 'Favorites' : 'Favoris' },
+    { id: 'all', label: en ? 'All' : 'Toutes', count: mergedList.length + vRefs.length },
+    { id: 'favorites', label: en ? 'Favorites' : 'Favoris', count: favCount },
     ...(Array.isArray(toolboxCatalog?.categories)
-      ? toolboxCatalog.categories.map((cat) => ({ id: cat.id, label: (en ? (cat.label?.en || cat.label?.fr) : (cat.label?.fr || cat.label?.en)) || cat.id }))
+      ? toolboxCatalog.categories.map((cat) => ({
+          id: cat.id,
+          label: (en ? (cat.label?.en || cat.label?.fr) : (cat.label?.fr || cat.label?.en)) || cat.id,
+          count: countsByCat.get(cat.id) || 0,
+        }))
       : []),
-    { id: 'local', label: en ? 'Your references' : 'Vos références' },
+    { id: 'local', label: en ? 'Your references' : 'Vos références', count: localCount },
   ];
   for (const cat of categories) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'chip template-chip';
+    btn.className = 'chip template-chip toolbox-cat-chip';
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-selected', String(toolboxActiveCategory === cat.id));
-    btn.textContent = cat.label || cat.id;
+    btn.append(
+      document.createTextNode(cat.label || cat.id),
+      el('span', 'toolbox-cat-count', String(cat.count)),
+    );
     btn.addEventListener('click', () => {
       toolboxActiveCategory = cat.id;
+      toolboxShowAll = false;
       renderToolboxCategories();
       renderToolboxResults();
     });
@@ -9637,6 +9732,90 @@ async function removeVaultReference(ref) {
   text('toolbox-custom-status', 'Référence retirée du dossier synchronisé.');
 }
 
+function renderToolboxCard(entry, { favorites, en, isGatedAccess }) {
+  const li = document.createElement('li');
+  li.className = 'toolbox-item';
+  const top = el('div', 'toolbox-item-head');
+  const key = toolboxEntryKey(entry);
+  const star = document.createElement('button');
+  star.type = 'button';
+  star.className = `ghost compact-btn toolbox-star${favorites.has(key) ? ' is-favorite' : ''}`;
+  star.textContent = favorites.has(key) ? '★' : '☆';
+  star.title = favorites.has(key)
+    ? (en ? 'Remove from favorites' : 'Retirer des favoris')
+    : (en ? 'Add to favorites' : 'Ajouter aux favoris');
+  star.setAttribute('aria-label', `${star.title} : ${entry.title}`);
+  star.setAttribute('aria-pressed', String(favorites.has(key)));
+  star.addEventListener('click', () => toggleToolboxFavorite(key));
+  top.append(star);
+
+  if (typeof entry.url === 'string' && entry.url.startsWith('https://')) {
+    const a = document.createElement('a');
+    a.className = 'toolbox-item-link';
+    a.href = entry.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = entry.title;
+    if (entry.isPdf) {
+      a.append(' ', el('span', 'toolbox-pdf-pill', 'PDF'));
+    }
+    a.append(el('span', 'toolbox-ext-arrow', ' ↗'));
+    top.append(a);
+  } else {
+    top.append(el('strong', 'toolbox-item-link', entry.title));
+  }
+  li.append(top);
+
+  if (entry.summary) {
+    li.append(el('p', 'small muted toolbox-item-summary', entry.summary));
+  }
+
+  const foot = el('div', 'toolbox-item-foot');
+  const badges = el('div', 'toolbox-item-badges');
+  if (entry.authority) badges.append(el('span', 'section-role-badge toolbox-auth-badge', entry.authority));
+  if (isGatedAccess(entry)) {
+    badges.append(el('span', 'section-role-badge toolbox-access-badge is-gated', en ? 'Free account' : 'Compte requis'));
+  } else {
+    badges.append(el('span', 'section-role-badge toolbox-access-badge is-open', en ? 'Open' : 'Libre'));
+  }
+  const visibleTags = (Array.isArray(entry.tags) ? entry.tags : [])
+    .filter((t) => t && t.toLowerCase() !== String(entry.authority ?? '').toLowerCase() && t.length <= 26)
+    .slice(0, 3);
+  for (const tag of visibleTags) {
+    const tagBtn = document.createElement('button');
+    tagBtn.type = 'button';
+    tagBtn.className = 'toolbox-tag-chip';
+    tagBtn.textContent = tag;
+    tagBtn.title = en ? `Filter by ${tag}` : `Filtrer par « ${tag} »`;
+    tagBtn.addEventListener('click', () => {
+      if ($('toolbox-search')) $('toolbox-search').value = tag;
+      toolboxActiveCategory = 'all';
+      toolboxShowAll = false;
+      renderToolboxQuickTopics();
+      renderToolboxCategories();
+      renderToolboxResults();
+    });
+    badges.append(tagBtn);
+  }
+  foot.append(badges);
+
+  if (entry.sourceScope === 'local') {
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'ghost compact-btn';
+    del.textContent = en ? 'Delete' : 'Supprimer';
+    del.addEventListener('click', () => {
+      const remaining = readLocalToolboxRefs().filter((item) => item?.url !== entry.url);
+      writeLocalToolboxRefs(remaining);
+      renderToolboxCategories();
+      renderToolboxResults();
+    });
+    foot.append(del);
+  }
+  li.append(foot);
+  return li;
+}
+
 function renderToolboxResults() {
   const list = $('toolbox-results');
   if (!list || !toolboxModule || !toolboxCatalog) return;
@@ -9645,26 +9824,35 @@ function renderToolboxResults() {
   const favorites = readToolboxFavorites();
   const query = ($('toolbox-search')?.value ?? '').trim();
   const rawAccess = $('toolbox-access-filter')?.value || 'all';
+  const rawAuthority = $('toolbox-authority-filter')?.value || 'all';
+  const authority = rawAuthority === 'all' ? null : rawAuthority;
   const accessType = rawAccess === 'all'
     ? null
     : (rawAccess === 'open' ? 'public' : (rawAccess === 'restricted' ? 'free-account-required' : rawAccess));
+
+  if ($('toolbox-search-clear')) $('toolbox-search-clear').hidden = !query;
+  const hasAnyFilter = Boolean(query || authority || accessType || toolboxActiveCategory !== 'all');
+  if ($('toolbox-reset-filters')) $('toolbox-reset-filters').hidden = !hasAnyFilter;
+
   let matches;
   if (toolboxActiveCategory === 'local') {
-    matches = toolboxModule.searchReferences({ references: mergedList.filter((e) => e.sourceScope === 'local') }, { query, accessType });
+    matches = toolboxModule.searchReferences({ references: mergedList.filter((e) => e.sourceScope === 'local') }, { query, accessType, authority });
   } else if (toolboxActiveCategory === 'favorites') {
     matches = toolboxModule.searchReferences({
       references: mergedList.filter((e) => favorites.has(toolboxEntryKey(e))),
-    }, { query, accessType });
+    }, { query, accessType, authority });
   } else {
     matches = toolboxModule.searchReferences({ references: mergedList }, {
       query,
       category: toolboxActiveCategory === 'all' ? null : toolboxActiveCategory,
       accessType,
+      authority,
     });
   }
 
   // Pharmacy-owned files stored in the encrypted sync folder (not just URL bookmarks).
   const vaultRefs = vaultToolboxRefs().filter((ref) => {
+    if (authority) return false;
     if (toolboxActiveCategory === 'favorites') return favorites.has(`vault:${ref.id}`);
     if (!['all', 'local'].includes(toolboxActiveCategory)) return false;
     if (!query) return true;
@@ -9678,71 +9866,95 @@ function renderToolboxResults() {
     ? `${totalRefs} reference${totalRefs > 1 ? 's' : ''}`
     : `${totalRefs} référence${totalRefs > 1 ? 's' : ''}`);
   list.replaceChildren();
+  const showAllWrap = $('toolbox-show-all-wrap');
+  const showAllBtn = $('toolbox-show-all-btn');
+  if (showAllWrap) showAllWrap.hidden = true;
+
   if (!matches.length && !vaultRefs.length) {
-    list.append(el('li', 'muted small', en ? 'No reference found for this filter.' : 'Aucune référence trouvée pour ce filtre.'));
+    list.append(el('li', 'muted small toolbox-empty-state', en ? 'No reference found for this filter.' : 'Aucune référence trouvée pour ce filtre.'));
     return;
   }
   const isGatedAccess = (e) => e?.accessType === 'free-account-required' || e?.accessType === 'restricted';
-  const orderedMatches = [...matches].sort((a, b) => Number(isGatedAccess(a)) - Number(isGatedAccess(b)));
 
-  for (const entry of orderedMatches.slice(0, 60)) {
-    const li = document.createElement('li');
-    li.className = 'toolbox-item';
-    const top = el('div', 'toolbox-item-head');
-    if (typeof entry.url === 'string' && entry.url.startsWith('https://')) {
-      const a = document.createElement('a');
-      a.href = entry.url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = entry.title;
-      top.append(a);
-    } else {
-      top.append(el('strong', '', entry.title));
-    }
-    const key = toolboxEntryKey(entry);
-    const star = document.createElement('button');
-    star.type = 'button';
-    star.className = `ghost compact-btn toolbox-star${favorites.has(key) ? ' is-favorite' : ''}`;
-    star.textContent = favorites.has(key) ? '★' : '☆';
-    star.title = favorites.has(key)
-      ? (en ? 'Remove from favorites' : 'Retirer des favoris')
-      : (en ? 'Add to favorites' : 'Ajouter aux favoris');
-    star.setAttribute('aria-label', `${star.title} : ${entry.title}`);
-    star.setAttribute('aria-pressed', String(favorites.has(key)));
-    star.addEventListener('click', () => toggleToolboxFavorite(key));
-    top.prepend(star);
-    const badges = el('div', 'toolbox-item-badges');
-    if (entry.authority) badges.append(el('span', 'section-role-badge', entry.authority));
-    badges.append(el('span', 'section-role-badge', isGatedAccess(entry)
-      ? (en ? 'Account required' : 'Compte requis')
-      : (en ? 'Open access' : 'Accès libre')));
-    if (entry.sourceScope !== 'local') {
-      badges.append(el('span', 'section-role-badge', entry.verificationStatus === 'pharmacist-verified'
-        ? (en ? 'Pharmacist-verified' : 'Vérifié par un pharmacien')
-        : (en ? 'Official link · auto summary' : 'Lien officiel · résumé auto')));
-    }
-    top.append(badges);
-    li.append(top);
-    if (entry.summary) li.append(el('p', 'small muted', entry.summary));
-    if (entry.sourceScope === 'local') {
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'ghost compact-btn';
-      del.textContent = en ? 'Delete' : 'Supprimer';
-      del.addEventListener('click', () => {
-        const remaining = readLocalToolboxRefs().filter((item) => item?.url !== entry.url);
-        writeLocalToolboxRefs(remaining);
-        renderToolboxResults();
+  // When searching, keep relevance order (with favorites boosted slightly? Keep exact search relevance first!).
+  // When browsing without query, place favorites and open-access tools first.
+  const orderedMatches = query
+    ? matches
+    : [...matches].sort((a, b) => {
+        const favDiff = Number(favorites.has(toolboxEntryKey(b))) - Number(favorites.has(toolboxEntryKey(a)));
+        if (favDiff !== 0) return favDiff;
+        return Number(isGatedAccess(a)) - Number(isGatedAccess(b));
       });
-      li.append(del);
+
+  const INITIAL_LIMIT = 60;
+  const shouldGroupByCategory = toolboxActiveCategory === 'all' && !query && !authority && !accessType;
+
+  if (shouldGroupByCategory) {
+    const catById = new Map((toolboxCatalog.categories || []).map((c) => [c.id, c]));
+    const groups = new Map();
+    for (const item of orderedMatches) {
+      const gid = item.sourceScope === 'local' ? 'local' : (item.category || 'references-rapides');
+      if (!groups.has(gid)) groups.set(gid, []);
+      groups.get(gid).push(item);
     }
-    list.append(li);
+    const order = [
+      'local',
+      'info-medicaments',
+      'outils-cliniques',
+      'lignes-directrices',
+      'populations-particulieres',
+      'pratique-qc',
+      'references-rapides',
+      'algorithmes',
+    ];
+    let rendered = 0;
+    const limit = toolboxShowAll ? Infinity : INITIAL_LIMIT;
+    for (const gid of order) {
+      const items = groups.get(gid);
+      if (!items || !items.length) continue;
+      if (rendered >= limit) break;
+      const cat = catById.get(gid);
+      const headingLabel = gid === 'local'
+        ? (en ? 'Your references' : 'Vos références')
+        : ((en ? (cat?.label?.en || cat?.label?.fr) : (cat?.label?.fr || cat?.label?.en)) || gid);
+      const headerLi = document.createElement('li');
+      headerLi.className = 'toolbox-group-heading';
+      headerLi.append(
+        el('span', '', headingLabel),
+        el('span', 'toolbox-group-count', String(items.length)),
+      );
+      list.append(headerLi);
+      for (const entry of items) {
+        if (rendered >= limit) break;
+        list.append(renderToolboxCard(entry, { favorites, en, isGatedAccess }));
+        rendered += 1;
+      }
+    }
+    if (!toolboxShowAll && orderedMatches.length > rendered && showAllWrap && showAllBtn) {
+      const remaining = orderedMatches.length - rendered;
+      showAllBtn.textContent = en
+        ? `Show all remaining references (+${remaining})`
+        : `Afficher toutes les références (+${remaining})`;
+      showAllWrap.hidden = false;
+    }
+  } else {
+    const visible = toolboxShowAll ? orderedMatches : orderedMatches.slice(0, INITIAL_LIMIT);
+    for (const entry of visible) {
+      list.append(renderToolboxCard(entry, { favorites, en, isGatedAccess }));
+    }
+    if (!toolboxShowAll && orderedMatches.length > INITIAL_LIMIT && showAllWrap && showAllBtn) {
+      const remaining = orderedMatches.length - INITIAL_LIMIT;
+      showAllBtn.textContent = en
+        ? `Show all remaining references (+${remaining})`
+        : `Afficher toutes les références (+${remaining})`;
+      showAllWrap.hidden = false;
+    }
   }
+
   for (const ref of vaultRefs.slice(0, 60)) {
     const li = document.createElement('li');
     li.className = 'toolbox-item';
     const top = el('div', 'toolbox-item-head');
-    top.append(el('strong', '', ref.title || ref.fileName || (en ? 'Reference' : 'Référence')));
     const key = `vault:${ref.id}`;
     const star = document.createElement('button');
     star.type = 'button';
@@ -9754,13 +9966,15 @@ function renderToolboxResults() {
     star.setAttribute('aria-label', `${star.title} : ${ref.title || ref.fileName || ''}`);
     star.setAttribute('aria-pressed', String(favorites.has(key)));
     star.addEventListener('click', () => toggleToolboxFavorite(key));
-    top.prepend(star);
-    const badges = el('div', 'toolbox-item-badges');
-    badges.append(el('span', 'section-role-badge', ref.authority || (en ? 'Local folder' : 'Dossier local')));
-    badges.append(el('span', 'section-role-badge', en ? 'Synced file' : 'Fichier synchronisé'));
-    top.append(badges);
+    top.append(star, el('strong', 'toolbox-item-link', ref.title || ref.fileName || (en ? 'Reference' : 'Référence')));
     li.append(top);
-    if (ref.summary) li.append(el('p', 'small muted', ref.summary));
+    if (ref.summary) li.append(el('p', 'small muted toolbox-item-summary', ref.summary));
+    const foot = el('div', 'toolbox-item-foot');
+    const badges = el('div', 'toolbox-item-badges');
+    badges.append(el('span', 'section-role-badge toolbox-auth-badge', ref.authority || (en ? 'Local folder' : 'Dossier local')));
+    badges.append(el('span', 'section-role-badge toolbox-access-badge is-open', en ? 'Synced file' : 'Fichier synchronisé'));
+    foot.append(badges);
+    const acts = el('div', 'toolbox-item-actions');
     const open = document.createElement('button');
     open.type = 'button';
     open.className = 'ghost compact-btn';
@@ -9771,13 +9985,16 @@ function renderToolboxResults() {
     del.className = 'ghost compact-btn';
     del.textContent = en ? 'Delete' : 'Supprimer';
     del.addEventListener('click', () => removeVaultReference(ref));
-    li.append(open, del);
+    acts.append(open, del);
+    foot.append(acts);
+    li.append(foot);
     list.append(li);
   }
 }
 
 async function openToolboxDialog() {
   const en = isDashEn();
+  toolboxShowAll = false;
   showModal($('toolbox-dialog'), true);
   text('toolbox-count', en ? 'Loading catalog…' : 'Chargement du catalogue…');
   try {
@@ -9786,6 +10003,8 @@ async function openToolboxDialog() {
       text('toolbox-count', en ? 'Clinical catalog unavailable.' : 'Catalogue clinique indisponible.');
       return;
     }
+    renderToolboxAuthorities();
+    renderToolboxQuickTopics();
     renderToolboxCategories();
     renderToolboxResults();
     $('toolbox-search')?.focus?.();
@@ -17105,8 +17324,48 @@ function bindDashboardOnce() {
     void openToolboxDialog();
   });
   $('toolbox-close')?.addEventListener('click', () => showModal($('toolbox-dialog'), false));
-  $('toolbox-search')?.addEventListener('input', () => renderToolboxResults());
-  $('toolbox-access-filter')?.addEventListener('change', () => renderToolboxResults());
+  $('toolbox-search')?.addEventListener('input', () => {
+    toolboxShowAll = false;
+    renderToolboxQuickTopics();
+    renderToolboxResults();
+  });
+  $('toolbox-search-clear')?.addEventListener('click', () => {
+    if ($('toolbox-search')) $('toolbox-search').value = '';
+    toolboxShowAll = false;
+    renderToolboxQuickTopics();
+    renderToolboxResults();
+    $('toolbox-search')?.focus?.();
+  });
+  $('toolbox-authority-filter')?.addEventListener('change', () => {
+    toolboxShowAll = false;
+    renderToolboxResults();
+  });
+  $('toolbox-access-filter')?.addEventListener('change', () => {
+    toolboxShowAll = false;
+    renderToolboxResults();
+  });
+  $('toolbox-reset-filters')?.addEventListener('click', () => {
+    if ($('toolbox-search')) $('toolbox-search').value = '';
+    if ($('toolbox-authority-filter')) $('toolbox-authority-filter').value = 'all';
+    if ($('toolbox-access-filter')) $('toolbox-access-filter').value = 'all';
+    toolboxActiveCategory = 'all';
+    toolboxShowAll = false;
+    renderToolboxQuickTopics();
+    renderToolboxCategories();
+    renderToolboxResults();
+  });
+  $('toolbox-jump-add')?.addEventListener('click', () => {
+    const det = $('toolbox-add-details');
+    if (det) {
+      det.open = true;
+      det.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    }
+    $('toolbox-custom-title')?.focus?.();
+  });
+  $('toolbox-show-all-btn')?.addEventListener('click', () => {
+    toolboxShowAll = true;
+    renderToolboxResults();
+  });
   $('toolbox-custom-add-btn')?.addEventListener('click', async () => {
     await ensureToolboxLoaded();
     if (!toolboxModule) return;
@@ -17125,7 +17384,7 @@ function bindDashboardOnce() {
       title: candidate.title,
       authority: candidate.authority || 'Pharmacie locale',
       url: candidate.url,
-      ...(candidate.summary ? { tags: [candidate.summary] } : {}),
+      ...(candidate.summary ? { summary: candidate.summary, tags: [candidate.summary] } : {}),
     };
     const existing = readLocalToolboxRefs().filter((item) => item?.url !== entry.url);
     existing.unshift(entry);
