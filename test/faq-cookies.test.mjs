@@ -28,7 +28,7 @@ test('faq.html covers all core categories, strict CSP constraints, email protect
   const siteLangJs = readSite('site-lang.js');
 
   assert.match(faqHtml, /<html lang="fr-CA">/);
-  assert.match(faqHtml, /<link rel="stylesheet" href="\/styles\.css\?v=20261225-audit1">/);
+  assert.match(faqHtml, /<link rel="stylesheet" href="\/styles\.css\?v=20261226-ui1">/);
   assert.match(faqHtml, /<script src="\/theme\.js\?v=20261225-audit1"><\/script>/);
   assert.match(faqHtml, /<script type="module" src="\/site-lang\.js\?v=[^"]+"><\/script>/);
   assert.doesNotMatch(faqHtml, /<form\b|<input\b|<style\b|<script(?![^>]*(?:\bsrc=|type="application\/ld\+json"))/i);

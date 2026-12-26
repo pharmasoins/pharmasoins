@@ -214,7 +214,7 @@ test('the build ships crawl assets and a real 404 without inline code', () => {
   assert.match(notFound, /<h1[^>]*>Page introuvable\.<\/h1>/);
   assert.match(notFound, /href="\/">/);
   assert.match(notFound, /href="\/patient">/);
-  assert.match(notFound, /styles\.css\?v=20261225-audit1/);
+  assert.match(notFound, /styles\.css\?v=20261226-ui1/);
   assert.match(notFound, /theme\.js\?v=20261225-audit1/);
   assert.doesNotMatch(notFound, /<style\b|<script(?![^>]*\bsrc=)/i);
   assert.doesNotMatch(notFound, /\son[a-z]+=/i);

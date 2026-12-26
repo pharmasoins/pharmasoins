@@ -33,7 +33,7 @@ test('donation config, Stripe-only monthly-default copy, GNU GPLv3, contact emai
 
   const html = await fs.readFile(new URL('../site/don.html', import.meta.url), 'utf8');
   assert.match(html, /<html lang="fr-CA">/);
-  assert.match(html, /styles\.css\?v=20261225-audit1/);
+  assert.match(html, /styles\.css\?v=20261226-ui1/);
   assert.match(html, /theme\.js\?v=20261225-audit1/);
   assert.match(html, /don\.js\?v=20261224-fr1/);
   assert.match(html, /id="site-lang-toggle"/);
