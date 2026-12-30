@@ -28,6 +28,7 @@ import {
   classifyByokEndpoint,
   clearBrowserByokKeys,
   exportEncryptedByokBundle,
+  fetchCqlAccountStatus,
   fetchLocalByokModels,
   generateClinicCacheSalt,
   importEncryptedByokBundle,
@@ -41,7 +42,7 @@ import {
   testLocalByokConnection,
   validateSmsRelayUrl,
   validateTelnyxRelayUrl,
-} from '/relay/v1/byok-client.js?v=20261228-w18';
+} from '/relay/v1/byok-client.js?v=20261230-ai2';
 import {
   TORONTO,
   closed,
@@ -2817,7 +2818,7 @@ async function ensureAiAssistantMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!aiAssistantModulePromise) aiAssistantModulePromise = import('/ai-assistant-view.js?v=20261230-ai1');
+  if (!aiAssistantModulePromise) aiAssistantModulePromise = import('/ai-assistant-view.js?v=20261230-ai2');
   const mod = await aiAssistantModulePromise;
   if (!aiAssistantController && mod?.mountAiAssistantView) {
     aiAssistantController = mod.mountAiAssistantView(host, {
@@ -2825,7 +2826,11 @@ async function ensureAiAssistantMounted() {
       getByokConfig: () => getByokState(),
       callCqlByok,
       callLocalByok,
+      fetchCqlAccountStatus,
       fetchAiWithTimeout,
+      getVaultDirectoryHandle: () => underlyingLocalAdapter(activeVault?.adapter)?.handle ?? null,
+      getVaultId: () => activeVault?.meta?.vaultId ?? 'default',
+      onStatus: (msg) => result(msg),
       getActiveStaffActor: () => activeVault?.getActiveStaffActor?.() ?? null,
       onRequireStaffActor: async () => {
         if (activeVault?.getActiveStaffActor?.()?.name) return true;

@@ -908,6 +908,89 @@ export async function checkCqlAuthKey(config, { fetchImpl = fetch, timeoutMs = 1
   }
 }
 
+function readOptionalFiniteNumber(obj, keys) {
+  if (!obj || typeof obj !== 'object') return null;
+  for (const k of keys) {
+    const val = obj[k];
+    if (typeof val === 'number' && Number.isFinite(val)) return val;
+    if (typeof val === 'string' && val.trim() !== '' && Number.isFinite(Number(val))) return Number(val);
+  }
+  return null;
+}
+
+/**
+ * Query CQL account/key status & optional credit balance against GET /v1/auth/key.
+ * Gracefully degrades when the gateway omits balance fields (ZDR isolation) or is offline.
+ */
+export async function fetchCqlAccountStatus(config, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
+  const cfg = normalizeByokConfig(config);
+  const endpoint = cfg.cqlCustomEndpointEnabled ? cfg.cqlEndpoint : CQL_BYOK_DEFAULT_ENDPOINT;
+  if (!cfg.cqlEnabled || !cfg.cqlApiKey) {
+    return { ok: false, configured: false, code: 'CQL_KEY_MISSING' };
+  }
+  if (classifyByokEndpoint(endpoint, { allowCustom: cfg.cqlCustomEndpointEnabled }) !== 'cql-direct') {
+    return { ok: false, configured: true, code: 'CQL_CUSTOM_ENDPOINT' };
+  }
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller && timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  const startedAt = Date.now();
+  try {
+    const response = await fetchImpl(`${endpoint.replace(/\/+$/, '')}/auth/key`, {
+      method: 'GET',
+      headers: { authorization: `Bearer ${cfg.cqlApiKey}` },
+      cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+    const latencyMs = Math.max(1, Date.now() - startedAt);
+    const status = Number(response?.status) || 0;
+    if (!response?.ok) {
+      return {
+        ok: false,
+        configured: true,
+        status,
+        latencyMs,
+        code: status === 401 || status === 403 ? 'CQL_AUTH_ERROR' : `HTTP_${status}`,
+      };
+    }
+    const body = await response.json().catch(() => null);
+    const data = (body && typeof body.data === 'object' && body.data) || body || {};
+    const balance = readOptionalFiniteNumber(data, [
+      'balance_cad', 'balance', 'limit_remaining', 'remaining_credits', 'credits_remaining', 'credits',
+    ]);
+    const usage = readOptionalFiniteNumber(data, [
+      'usage_cad', 'usage', 'usage_monthly', 'total_usage', 'spent_cad',
+    ]);
+    const limit = readOptionalFiniteNumber(data, ['limit_cad', 'limit', 'credit_limit']);
+    const currency = str(data.currency || body?.currency).toUpperCase() || 'CAD';
+    const label = str(data.label || data.name || data.key_name);
+    const { models } = extractSovereignModelsList(body);
+    return {
+      ok: true,
+      configured: true,
+      status: 200,
+      latencyMs,
+      balance,
+      usage,
+      limit,
+      currency,
+      label,
+      sovereignModels: models,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      configured: true,
+      status: 0,
+      latencyMs: Math.max(1, Date.now() - startedAt),
+      code: err?.name === 'AbortError' ? 'ABORTED' : 'NETWORK_ERROR',
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 /**
  * Minimal synthetic connection self-test directly against direct.api.cql.ca/v1.
  * Step A: zero-token GET /v1/auth/key check for sovereign_models BC pinning.

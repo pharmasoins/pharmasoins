@@ -545,5 +545,23 @@ export function createVaultPrivacySession({
     resolveAgendaTask,
     resolveChatTab,
     getPatientByAlias: (alias) => patientsByAlias.get(alias) || null,
+    listLinkableRecords() {
+      const patients = [...patientsByAlias.values()].map((p) => ({
+        kind: 'patient',
+        id: p.key,
+        alias: p.alias,
+        label: p.fullName,
+        meta: p.ageBracket || '',
+      }));
+      const consultations = [...casesByAlias.values()].map((c) => ({
+        kind: 'consultation',
+        id: c.id,
+        alias: c.alias,
+        patientAlias: c.patient?.alias || '',
+        label: c.patient?.fullName || c.summary.patientAlias,
+        meta: [c.caseCode, c.summary.reason].filter(Boolean).join(' · ').slice(0, 90),
+      }));
+      return { patients, consultations };
+    },
   };
 }

@@ -56,7 +56,12 @@ export function addDaysToIso(iso, days) {
  * Build the grounded system prompt with compact pseudonymized vault context and the strict
  * action-proposal contract. Never contains any real patient identifier.
  */
-export function buildAssistantSystemPrompt(privacySession, { language = 'fr', clinicalContextBlock = '' } = {}) {
+export function buildAssistantSystemPrompt(privacySession, {
+  language = 'fr',
+  clinicalContextBlock = '',
+  ragContextBlock = '',
+  linkedFocus = null,
+} = {}) {
   const isEn = language === 'en';
   const ctx = privacySession?.scrubbedContext ?? {
     today: new Date().toISOString().slice(0, 10),
@@ -119,6 +124,19 @@ export function buildAssistantSystemPrompt(privacySession, { language = 'fr', cl
     'ÉTAT PSEUDONYMISÉ DU TABLEAU DE BORD LOCAL (JSON) :',
     JSON.stringify(compactCtx),
   ];
+
+  if (linkedFocus && linkedFocus.alias) {
+    parts.push(
+      '',
+      linkedFocus.kind === 'consultation'
+        ? `DOSSIER PRINCIPAL DE CETTE DISCUSSION : Consultation ${linkedFocus.alias}${linkedFocus.patientAlias ? ` (patient ${linkedFocus.patientAlias})` : ''}. Priorise ce dossier dans tes réponses et actions.`
+        : `DOSSIER PRINCIPAL DE CETTE DISCUSSION : Patient ${linkedFocus.alias}. Priorise les consultations, suivis et vaccinations liés à ${linkedFocus.alias}.`,
+    );
+  }
+
+  if (ragContextBlock) {
+    parts.push('', 'DOCUMENTS LOCAUX ATTACHÉS (RAG LOCAL — DÉNOMINALISÉS) :', ragContextBlock);
+  }
 
   if (clinicalContextBlock) {
     parts.push('', 'RÉFÉRENCES CLINIQUES QUÉBEC (DKG / OPQ / INESSS / RAMQ — VÉRIFIER À LA SOURCE) :', clinicalContextBlock);

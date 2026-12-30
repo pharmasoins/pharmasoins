@@ -6,6 +6,13 @@ import path from 'node:path';
 
 import { createVaultPrivacySession, scrubHardPii } from '../site/ai-assistant-privacy.js';
 import {
+  chunkDocumentText,
+  extractLocalFileText,
+  ingestLocalRagFile,
+  removeLocalRagDoc,
+  retrieveRagContext,
+} from '../site/ai-assistant-rag.js';
+import {
   buildAssistantSystemPrompt,
   buildOfflineAssistantReply,
   executeApprovedActions,
@@ -13,6 +20,7 @@ import {
   parseAndValidateActionPlan,
 } from '../site/ai-assistant-tools.js';
 import { renderAssistantMarkdown } from '../site/ai-assistant-view.js';
+import { fetchCqlAccountStatus } from '../clinical/shared/byok-client.mjs';
 import { chatClinicalAssistant } from '../clinical/shared/ai-chat.mjs';
 import { onRequest as onAiChat } from '../functions/api/ai/chat.js';
 import * as vaultCrypto from '../clinical/shared/vault-crypto.mjs';
@@ -418,6 +426,7 @@ test('Pure-DOM Markdown renderer neutralizes XSS and assistant JS modules keep z
 
   for (const rel of [
     'site/ai-assistant-privacy.js',
+    'site/ai-assistant-rag.js',
     'site/ai-assistant-tools.js',
     'site/ai-assistant-view.js',
   ]) {
@@ -425,4 +434,105 @@ test('Pure-DOM Markdown renderer neutralizes XSS and assistant JS modules keep z
     assert.equal(/\.(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(src), false, `${rel} must not use innerHTML`);
     assert.equal(/\.style\./.test(src), false, `${rel} must not mutate inline styles`);
   }
+});
+
+test('Local RAG ingestion saves into pharmacy ai-rag folder, chunks text, and scrubs PHI before retrieval', async () => {
+  const fixture = makeFixtureVaultData();
+  const session = createVaultPrivacySession(fixture);
+
+  // Mock FileSystemDirectoryHandle to verify files copy into <pharmacy-folder>/ai-rag/
+  const writtenFiles = new Map();
+  const makeDirHandle = (prefix = '') => ({
+    async getDirectoryHandle(name) {
+      return makeDirHandle(`${prefix}${name}/`);
+    },
+    async getFileHandle(name) {
+      const fullKey = `${prefix}${name}`;
+      return {
+        async createWritable() {
+          const parts = [];
+          return {
+            async write(chunk) { parts.push(chunk); },
+            async close() { writtenFiles.set(fullKey, parts); },
+            async abort() {},
+          };
+        },
+        async getFile() {
+          const raw = writtenFiles.get(fullKey)?.[0] ?? '';
+          return { text: async () => String(raw) };
+        },
+      };
+    },
+    async removeEntry(name) {
+      writtenFiles.delete(`${prefix}${name}`);
+    },
+  });
+
+  const sampleText = 'Protocole anticoagulation pharmacie : ajuster apixaban 2,5 mg BID si 2 critères (âge >= 80, poids <= 60 kg, créatinine >= 133). Note interne concernant Chantal Pelletier (PELC85541201, 514-555-0199).';
+  const mockFile = {
+    name: 'protocole-anticoag.txt',
+    type: 'text/plain',
+    size: sampleText.length,
+    text: async () => sampleText,
+    arrayBuffer: async () => new TextEncoder().encode(sampleText).buffer,
+  };
+
+  const dirHandle = makeDirHandle('');
+  const ingested = await ingestLocalRagFile(mockFile, { directoryHandle: dirHandle, vaultId: 'v-rag', existingDocs: [] });
+  assert.equal(ingested.ok, true);
+  assert.equal(ingested.doc.savedToFolder, true);
+  assert.equal(ingested.doc.chunkCount, 1);
+  assert.ok([...writtenFiles.keys()].some((k) => k.startsWith('ai-rag/') && k.endsWith('_protocole-anticoag.txt')));
+  assert.ok(writtenFiles.has('ai-rag/rag-index.json'));
+
+  // Retrieval must scrub real patient PII from uploaded document chunks!
+  const rag = retrieveRagContext(ingested.docs, 'posologie apixaban créatinine', session);
+  assert.equal(rag.hits.length, 1);
+  assert.match(rag.promptBlock, /apixaban 2,5 mg BID/i);
+  assert.equal(rag.promptBlock.includes('Chantal'), false, 'RAG chunk must not leak patient name');
+  assert.equal(rag.promptBlock.includes('PELC85541201'), false, 'RAG chunk must not leak RAMQ');
+  assert.equal(rag.promptBlock.includes('514-555-0199'), false, 'RAG chunk must not leak phone');
+  assert.match(rag.promptBlock, /\[P-01\]/);
+  assert.ok(rag.redactionCount >= 2);
+
+  // Removing document cleans both index and stored file in ai-rag/
+  const afterRemove = await removeLocalRagDoc(ingested.doc.id, { directoryHandle: dirHandle, vaultId: 'v-rag', existingDocs: ingested.docs });
+  assert.equal(afterRemove.length, 0);
+
+  // Simple uncompressed PDF text extraction & chunking sanity
+  const pdfBytes = new TextEncoder().encode('%PDF-1.4\nstream\nBT (Protocole INESSS cystite nitrofurantoine 100 mg BID) Tj ET\nendstream\n%%EOF');
+  const pdfExtracted = await extractLocalFileText({
+    name: 'cystite.pdf',
+    type: 'application/pdf',
+    size: pdfBytes.byteLength,
+    arrayBuffer: async () => pdfBytes.buffer,
+  });
+  assert.equal(pdfExtracted.ok, true);
+  assert.match(pdfExtracted.text, /nitrofurantoine 100 mg BID/i);
+  assert.ok(chunkDocumentText('a '.repeat(800)).length >= 2);
+});
+
+test('fetchCqlAccountStatus parses balance/credits cleanly and degrades gracefully when offline', async () => {
+  const okRes = await fetchCqlAccountStatus(
+    { cqlEnabled: true, cqlApiKey: 'cql-test-key' },
+    {
+      fetchImpl: async (url) => {
+        assert.equal(String(url), 'https://direct.api.cql.ca/v1/auth/key');
+        return new Response(JSON.stringify({
+          data: { balance_cad: 18.45, usage_cad: 1.55, currency: 'CAD', sovereign_models: ['Digby-Dart-1'] },
+        }), { status: 200, headers: { 'content-type': 'application/json' } });
+      },
+    },
+  );
+  assert.equal(okRes.ok, true);
+  assert.equal(okRes.balance, 18.45);
+  assert.equal(okRes.usage, 1.55);
+  assert.equal(okRes.currency, 'CAD');
+
+  const offlineRes = await fetchCqlAccountStatus(
+    { cqlEnabled: true, cqlApiKey: 'cql-test-key' },
+    { fetchImpl: async () => { throw new Error('offline'); } },
+  );
+  assert.equal(offlineRes.ok, false);
+  assert.equal(offlineRes.code, 'NETWORK_ERROR');
 });

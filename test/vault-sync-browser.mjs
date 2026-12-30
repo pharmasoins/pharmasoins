@@ -3142,21 +3142,51 @@ try {
   const gifLoaded = await gifBubbleImg.evaluate((img) => img.complete && img.naturalWidth > 0);
   assert.equal(gifLoaded, true, 'sent chat GIF must load cleanly under strict CSP');
 
-  // Gemini-style AI Assistant tab E2E: model/variant switching, privacy inspector, clinical/follow-up
-  // query, Law 25 art. 12.1 action confirmation card, and verified vault mutation.
+  // Streamlined AI Assistant tab E2E: decluttered header/footer, drop-up model & thinking selector,
+  // local file upload & RAG chip, patient/consultation session linking, message actions (branch/info),
+  // and sidebar usage widget.
   await ws2.locator('button[data-panel="assistant"]').click();
   await ws2.locator('#assistant-panel').waitFor({ state: 'visible' });
-  await ws2.locator('#assistant-model-select').selectOption('DeepSeek-V4.1-Flash-1214');
-  await ws2.locator('#assistant-variant-select').selectOption('high');
-  await ws2.locator('#assistant-privacy-pill').click();
-  await ws2.locator('#assistant-privacy-drawer').waitFor({ state: 'visible' });
-  await ws2.locator('#assistant-privacy-pill').click();
-  await ws2.locator('#assistant-privacy-drawer').waitFor({ state: 'hidden' });
+  assert.equal(await ws2.locator('#assistant-provider-select').count(), 0, 'top provider dropdown must be removed');
+  assert.equal(await ws2.locator('#assistant-privacy-pill').count(), 0, 'top Zero-PHI badge must be removed');
+  assert.equal(await ws2.locator('#assistant-disclaimer').count(), 0, 'bottom disclaimer banner must be removed');
+  await ws2.locator('#assistant-usage-widget').waitFor({ state: 'visible' });
+  await ws2.locator('#assistant-settings-gear').waitFor({ state: 'visible' });
 
-  // Ask the assistant to summarize follow-ups (works cleanly via deterministic local fallback when no live CQL key is present in test).
+  // Drop-up model & nested thinking level selector next to Send button
+  await ws2.locator('#assistant-model-pill').click();
+  await ws2.locator('#assistant-model-popover').waitFor({ state: 'visible' });
+  await ws2.locator('#assistant-model-popover [data-model-id="DeepSeek-V4.1-Flash-1214"]').click();
+  await ws2.locator('#assistant-model-popover').waitFor({ state: 'hidden' });
+  await ws2.locator('#assistant-model-pill').click();
+  await ws2.locator('#assistant-thinking-trigger').click();
+  await ws2.locator('#assistant-thinking-submenu [data-thinking-id="high"]').click();
+  assert.match(await ws2.locator('#assistant-model-pill').innerText(), /DeepSeek-V4\.1/i);
+  assert.match(await ws2.locator('#assistant-model-pill').innerText(), /high/i);
+
+  // Upload a local RAG file via the circular + input and verify its removable chip appears
+  await ws2.locator('#assistant-file-input').setInputFiles({
+    name: 'guide-local.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Protocole local pharmacie : suivi tension artérielle à J+14.'),
+  });
+  await ws2.locator('#assistant-rag-chips .assistant-rag-chip').first().waitFor({ state: 'visible' });
+
+  // Link session to an existing patient/consultation record
+  await ws2.locator('#assistant-link-trigger').click();
+  await ws2.locator('#assistant-link-popover').waitFor({ state: 'visible' });
+  await ws2.locator('#assistant-link-popover .assistant-link-pop-item').first().click();
+  await ws2.locator('#assistant-linked-pill').waitFor({ state: 'visible' });
+
+  // Send prompt -> verify sender-free user bubble & borderless assistant response -> test info & branch actions
   await ws2.locator('#assistant-composer-input').fill('Résume mes suivis en retard et aujourd’hui');
   await ws2.locator('#assistant-send-btn').click();
-  await ws2.locator('#assistant-messages .assistant-msg.is-assistant').last().locator('.assistant-md').waitFor({ state: 'visible' });
+  const assistantMsg = ws2.locator('#assistant-messages .assistant-msg.is-assistant').last();
+  await assistantMsg.locator('.assistant-md').waitFor({ state: 'visible' });
+  await assistantMsg.locator('[data-msg-action="info"]').click();
+  await assistantMsg.locator('.assistant-msg-info-pop').waitFor({ state: 'visible' });
+  await assistantMsg.locator('[data-msg-action="branch"]').click();
+  assert.ok((await ws2.locator('#assistant-sessions-list .assistant-session-item').count()) >= 2, 'branching must create a new session');
 
   await remoteCtx.close();
   await ws1Ctx.close();
