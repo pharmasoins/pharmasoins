@@ -3142,16 +3142,59 @@ try {
   const gifLoaded = await gifBubbleImg.evaluate((img) => img.complete && img.naturalWidth > 0);
   assert.equal(gifLoaded, true, 'sent chat GIF must load cleanly under strict CSP');
 
-  // Streamlined AI Assistant tab E2E: decluttered header/footer, drop-up model & thinking selector,
-  // local file upload & RAG chip, patient/consultation session linking, message actions (branch/info),
-  // and sidebar usage widget.
+  // Streamlined AI Assistant tab E2E across BOTH desktop (ws1 1440x900) and mobile (ws2 390x844):
+  // exact viewport fit (no vertical or horizontal overflow), decluttered header/footer, drop-up
+  // model & thinking selector, local RAG chip, dossier linking, message actions, and Usage overlay.
+  await ws1.locator('button[data-panel="assistant"]').click();
+  await ws1.locator('#assistant-panel').waitFor({ state: 'visible' });
+  const ws1AsstFit = await ws1.evaluate(() => {
+    const panel = document.getElementById('assistant-panel');
+    const composer = document.getElementById('assistant-composer-input');
+    const pRect = panel?.getBoundingClientRect();
+    const cRect = composer?.getBoundingClientRect();
+    return {
+      vh: window.innerHeight,
+      vw: window.innerWidth,
+      panelBottom: pRect ? Math.round(pRect.bottom) : 0,
+      panelRight: pRect ? Math.round(pRect.right) : 0,
+      composerBottom: cRect ? Math.round(cRect.bottom) : 0,
+      docOverflowY: document.documentElement.scrollHeight - window.innerHeight,
+    };
+  });
+  assert.ok(ws1AsstFit.panelBottom <= ws1AsstFit.vh + 2, `desktop assistant panel must fit vertically: ${JSON.stringify(ws1AsstFit)}`);
+  assert.ok(ws1AsstFit.composerBottom <= ws1AsstFit.vh + 2, `desktop assistant composer must fit in viewport: ${JSON.stringify(ws1AsstFit)}`);
+  assert.ok(ws1AsstFit.panelRight <= ws1AsstFit.vw + 2, `desktop assistant panel must fit horizontally: ${JSON.stringify(ws1AsstFit)}`);
+  assert.ok(ws1AsstFit.docOverflowY <= 2, `desktop assistant tab must not force vertical page scroll: ${JSON.stringify(ws1AsstFit)}`);
+  await ws1.locator('#assistant-usage-widget').waitFor({ state: 'visible' });
+
   await ws2.locator('button[data-panel="assistant"]').click();
   await ws2.locator('#assistant-panel').waitFor({ state: 'visible' });
+  const asstFit = await ws2.evaluate(() => {
+    const panel = document.getElementById('assistant-panel');
+    const composer = document.getElementById('assistant-composer-input');
+    const pRect = panel?.getBoundingClientRect();
+    const cRect = composer?.getBoundingClientRect();
+    return {
+      vh: window.innerHeight,
+      vw: window.innerWidth,
+      panelBottom: pRect ? Math.round(pRect.bottom) : 0,
+      panelRight: pRect ? Math.round(pRect.right) : 0,
+      composerBottom: cRect ? Math.round(cRect.bottom) : 0,
+      docOverflowY: document.documentElement.scrollHeight - window.innerHeight,
+    };
+  });
+  assert.ok(asstFit.panelBottom <= asstFit.vh + 2, `mobile assistant panel must fit vertically within viewport without overflow: ${JSON.stringify(asstFit)}`);
+  assert.ok(asstFit.composerBottom <= asstFit.vh + 2, `mobile assistant composer must stay visible inside viewport: ${JSON.stringify(asstFit)}`);
+  assert.ok(asstFit.panelRight <= asstFit.vw + 2, `mobile assistant panel must fit horizontally: ${JSON.stringify(asstFit)}`);
+  assert.ok(asstFit.docOverflowY <= 2, `mobile assistant tab must not force vertical page scroll: ${JSON.stringify(asstFit)}`);
   assert.equal(await ws2.locator('#assistant-provider-select').count(), 0, 'top provider dropdown must be removed');
   assert.equal(await ws2.locator('#assistant-privacy-pill').count(), 0, 'top Zero-PHI badge must be removed');
   assert.equal(await ws2.locator('#assistant-disclaimer').count(), 0, 'bottom disclaimer banner must be removed');
+  // On mobile (390px), sidebar starts collapsed as a slide-over drawer; open it to inspect Usage & Settings.
+  await ws2.locator('#assistant-sidebar-toggle').click();
   await ws2.locator('#assistant-usage-widget').waitFor({ state: 'visible' });
   await ws2.locator('#assistant-settings-gear').waitFor({ state: 'visible' });
+  await ws2.locator('#assistant-sidebar-close').click();
 
   // Drop-up model & nested thinking level selector next to Send button (localized FR/EN)
   await ws2.locator('#assistant-model-pill').click();
@@ -3195,6 +3238,7 @@ try {
 
   // Usage widget opens in-tab T3-inspired analytics overlay (does NOT redirect to Settings),
   // supports Cost / Tokens / Limits tabs + pure-SVG chart, and closes cleanly.
+  await ws2.locator('#assistant-sidebar-toggle').click();
   await ws2.locator('#assistant-usage-open-btn').click();
   await ws2.locator('#assistant-usage-analytics').waitFor({ state: 'visible' });
   await ws2.locator('#assistant-usage-analytics .assistant-usage-chart-svg').waitFor({ state: 'visible' });

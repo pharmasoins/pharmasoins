@@ -361,7 +361,7 @@ export function mountAiAssistantView(container, options = {}) {
 
   let sessions = [];
   let activeSessionId = '';
-  let sidebarCollapsed = false;
+  let sidebarCollapsed = Boolean(globalThis.innerWidth && globalThis.innerWidth <= 860);
   let sessionSearch = '';
   let sessionFilter = 'all'; // 'all' | 'linked' | 'general'
   let renamingSessionId = '';
@@ -509,10 +509,18 @@ export function mountAiAssistantView(container, options = {}) {
     sidebar.setAttribute('aria-label', en ? 'Conversations' : 'Discussions');
 
     const sidebarTop = el('div', 'assistant-sidebar-top');
+    const sidebarTopRow = el('div', 'assistant-sidebar-top-row');
     const newChatBtn = el('button', 'primary assistant-new-chat-btn');
     newChatBtn.type = 'button';
     newChatBtn.id = 'assistant-new-chat-btn';
     newChatBtn.append(ICONS.plus(), el('span', '', en ? 'New chat' : 'Nouvelle discussion'));
+
+    const closeSidebarBtn = el('button', 'ghost compact-btn assistant-sidebar-close-btn', '×');
+    closeSidebarBtn.type = 'button';
+    closeSidebarBtn.id = 'assistant-sidebar-close';
+    closeSidebarBtn.title = en ? 'Close sidebar' : 'Fermer le panneau';
+    closeSidebarBtn.setAttribute('aria-label', closeSidebarBtn.title);
+    sidebarTopRow.append(newChatBtn, closeSidebarBtn);
 
     const searchInput = el('input', 'assistant-session-search');
     searchInput.type = 'search';
@@ -535,7 +543,7 @@ export function mountAiAssistantView(container, options = {}) {
       fBtn.setAttribute('aria-pressed', String(sessionFilter === k));
       filterBar.append(fBtn);
     }
-    sidebarTop.append(newChatBtn, searchInput, filterBar);
+    sidebarTop.append(sidebarTopRow, searchInput, filterBar);
 
     const sidebarScroll = el('div', 'assistant-sidebar-scroll');
     const sessionsList = el('div', 'assistant-sessions-list');
@@ -1219,6 +1227,10 @@ export function mountAiAssistantView(container, options = {}) {
     openBtn.setAttribute('aria-expanded', String(usageModalOpen));
     openBtn.addEventListener('click', () => {
       usageModalOpen = !usageModalOpen;
+      if (usageModalOpen && globalThis.innerWidth && globalThis.innerWidth <= 860) {
+        sidebarCollapsed = true;
+        renderSidebar();
+      }
       renderUsageOverlay();
       renderUsageWidget();
       if (usageModalOpen) void refreshCqlAccount();
@@ -1325,6 +1337,9 @@ export function mountAiAssistantView(container, options = {}) {
             activeSessionId = s.id;
             editingMsgId = '';
             openInfoMsgId = '';
+            if (globalThis.innerWidth && globalThis.innerWidth <= 860) {
+              sidebarCollapsed = true;
+            }
             renderTopbar();
             renderSidebar();
             renderMessages();
@@ -2207,10 +2222,18 @@ export function mountAiAssistantView(container, options = {}) {
       renderSidebar();
     });
 
+    q('assistant-sidebar-close')?.addEventListener('click', () => {
+      sidebarCollapsed = true;
+      renderSidebar();
+    });
+
     q('assistant-new-chat-btn')?.addEventListener('click', () => {
       createSession();
       editingMsgId = '';
       openInfoMsgId = '';
+      if (globalThis.innerWidth && globalThis.innerWidth <= 860) {
+        sidebarCollapsed = true;
+      }
       renderTopbar();
       renderSidebar();
       renderMessages();
