@@ -100,10 +100,14 @@ test('licence GNU GPLv3, collaboration ouverte et droits de tiers', () => {
   assert.doesNotMatch(llms, /licence MIT|licence Apache 2\.0|Aucun dépôt public/);
   for (const text of [page, llms]) {
     assert.doesNotMatch(text, /gitlab\.com|href="\/LICENSE"/i);
-    for (const link of text.matchAll(/https:\/\/github\.com\/[^"'\s<]+/g)) {
+    for (const link of text.matchAll(/https:\/\/github\.com\/[^"'\s<`)]+/g)) {
+      const url = link[0].replace(/[.,;:]+$/, '');
+      const allowed = url.startsWith('https://github.com/pharmasoins/pharmasoins/blob/main/docs/')
+        || url === 'https://github.com/pharmasoins/pharmasoins/tree/main/protocols'
+        || url === 'https://github.com/pharmasoins/pharmasoins';
       assert.ok(
-        link[0].startsWith('https://github.com/pharmasoins/pharmasoins/blob/main/docs/'),
-        `only governance-doc links are allowed on public pages, got ${link[0]}`,
+        allowed,
+        `only governance-doc or source-verification links are allowed on public pages, got ${url}`,
       );
     }
   }

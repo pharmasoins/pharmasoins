@@ -3488,14 +3488,22 @@ body.patient-intake :is(h1, h2, h3)[tabindex="-1"]:focus-visible,
   }
   .category-card,
   body.patient-intake .category-card {
+    min-width: 0;
+    max-width: 100%;
     min-height: 76px;
     padding: 11px 10px;
     gap: 4px;
   }
-  .category-cards .category-card-title {
+  .category-cards .category-card-body {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .category-cards .category-card-title,
+  body.patient-intake .category-card .category-card-title {
+    padding-right: 0;
     font-size: 0.94rem;
     line-height: 1.25;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     word-break: normal;
   }
   .category-cards .category-card-desc {

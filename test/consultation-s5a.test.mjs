@@ -318,6 +318,8 @@ async function runPageScript(file, { hash = '', signedIn = false, configAvailabl
   const assignments = [];
   const document = {
     documentElement: {},
+    addEventListener() {},
+    removeEventListener() {},
     getElementById: elementFor,
     createElement: (tag) => pageElement(tag),
     createTextNode: (text) => ({ nodeType: 3, textContent: String(text ?? '') }),
@@ -368,6 +370,8 @@ async function runPageScript(file, { hash = '', signedIn = false, configAvailabl
     handoffFetch, fetch: async () => ({ ok: false }), AbortSignal: globalThis.AbortSignal,
     URL, URLSearchParams, Intl, crypto: globalThis.crypto, Option, console,
     addEventListener() {}, setTimeout, clearTimeout,
+    requestAnimationFrame: () => 0,
+    window: { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) },
     handoffCopy: () => ({}),
     followupCopy: () => ({
       progressTitle: 'Progression de votre consultation',
