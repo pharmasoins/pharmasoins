@@ -90,7 +90,7 @@ if (summary) void loadPharmacyConfigIfCloud().then(async (reply) => {
   }
   if (String(location?.protocol ?? '').startsWith('http')) {
     try {
-      const { LanVaultAdapter } = await import('/vault-adapters.js?v=20261225-oracle1');
+      const { LanVaultAdapter } = await import('/vault-adapters.js?v=20261230-idle15');
       const lan = await LanVaultAdapter.detect();
       if (lan.available) summary.textContent = 'Serveur local de la pharmacie détecté — ouvrez directement votre tableau de bord sans compte.';
     } catch { /* stay quiet */ }
@@ -124,7 +124,7 @@ async function initPharmacyLauncher() {
 
   let mods = null;
   try {
-    mods = await import('/vault-adapters.js?v=20261225-oracle1');
+    mods = await import('/vault-adapters.js?v=20261230-idle15');
   } catch {
     mods = null;
   }

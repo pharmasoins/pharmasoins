@@ -71,7 +71,7 @@ async function submitVaultSignin(error) {
   $('login-submit').disabled = true;
   try {
     const [{ detectVaultState, SharedDirectoryAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef }, { PharmacyVault }] = await Promise.all([
-      import('/vault-adapters.js?v=20261225-oracle1'),
+      import('/vault-adapters.js?v=20261230-idle15'),
       import('/pharmacy-vault.js?v=20261228-w6'),
     ]);
     const state = await detectVaultState();
@@ -193,7 +193,7 @@ async function submitRemoteSignin(error) {
       RemoteCloudAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef, readIdlePrefs,
     }] = await Promise.all([
       import('/relay/v1/vault-crypto.js'),
-      import('/vault-adapters.js?v=20261225-oracle1'),
+      import('/vault-adapters.js?v=20261230-idle15'),
     ]);
     let email = '';
     try {
@@ -384,7 +384,7 @@ $('remote-mfa-form')?.addEventListener?.('submit', async (event) => {
     if ($('remote-mfa-code')) $('remote-mfa-code').value = '';
     const [{ unlockVaultMeta }, { RemoteCloudAdapter, setVaultHandoffSession, setActiveVaultSession, stashPendingClaimRef, readIdlePrefs }] = await Promise.all([
       import('/relay/v1/vault-crypto.js'),
-      import('/vault-adapters.js?v=20261225-oracle1'),
+      import('/vault-adapters.js?v=20261230-idle15'),
     ]);
     await finishRemoteUnlock({
       secret,
@@ -600,7 +600,7 @@ async function init() {
   }
   for (const link of document.querySelectorAll('a[href^="/inscription"]')) link.hidden = true;
   try {
-    const { detectVaultState, RemoteCloudAdapter, stashPendingClaimRef, clearActiveVaultSession, takeVaultHandoffSession } = await import('/vault-adapters.js?v=20261225-oracle1');
+    const { detectVaultState, RemoteCloudAdapter, stashPendingClaimRef, clearActiveVaultSession, takeVaultHandoffSession } = await import('/vault-adapters.js?v=20261230-idle15');
     const [remoteStatus, state] = await Promise.all([
       RemoteCloudAdapter.status(),
       detectVaultState(),

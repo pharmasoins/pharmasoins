@@ -738,7 +738,7 @@ export const VAULT_ACTIVE_SESSION_KEY = 'ps_vault_active_v1';
 export const VAULT_ACTIVE_SESSION_TTL_MS = 0;
 export const PENDING_CLAIM_SESSION_KEY = 'ps_pending_claim_ref';
 export const IDLE_PREFS_PREFIX = 'ps_vault_idle_v1:';
-export const IDLE_TIMEOUT_OPTIONS = [0, 30 * 60_000, 60 * 60_000, 4 * 60 * 60_000, 12 * 60 * 60_000];
+export const IDLE_TIMEOUT_OPTIONS = [0, 15 * 60_000, 30 * 60_000, 60 * 60_000, 4 * 60 * 60_000, 12 * 60 * 60_000];
 
 export function readIdlePrefs(vaultId) {
   if (!vaultId || typeof globalThis.localStorage?.getItem !== 'function') return { idleTimeoutMs: 0 };

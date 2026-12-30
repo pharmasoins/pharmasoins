@@ -183,6 +183,25 @@ test('split-key derivation, sync token sealing, recovery rotation, and direct-mo
   vault.lock('test-done');
 });
 
+test('every auto-lock choice offered in Settings is saved and read back unchanged', async () => {
+  const html = await fs.readFile(new URL('../site/tableau.html', import.meta.url), 'utf8');
+  const select = html.match(/<select id="vault-idle-timeout">([\s\S]*?)<\/select>/)?.[1] ?? '';
+  const choices = [...select.matchAll(/<option value="(\d+)"/g)].map((match) => Number(match[1]));
+  assert.ok(choices.includes(15 * 60_000), 'the recommended 15-minute choice is offered');
+
+  const prevLocal = globalThis.localStorage;
+  globalThis.localStorage = memorySessionStorageMock();
+  try {
+    const vaultId = 'b'.repeat(32);
+    for (const idleTimeoutMs of choices) {
+      assert.deepEqual(writeIdlePrefs(vaultId, { idleTimeoutMs }), { idleTimeoutMs });
+      assert.deepEqual(readIdlePrefs(vaultId), { idleTimeoutMs });
+    }
+  } finally {
+    globalThis.localStorage = prevLocal;
+  }
+});
+
 test('idle timeout defaults to 0 across sessionStorage and locks cleanly when configured', async () => {
   const prevSession = globalThis.sessionStorage;
   const prevLocal = globalThis.localStorage;
