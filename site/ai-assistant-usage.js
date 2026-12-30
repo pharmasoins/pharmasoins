@@ -135,11 +135,17 @@ function isoDateDaysAgo(daysAgo, nowMs = Date.now()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function isoHourKey(tsMs) {
+  const d = new Date(tsMs);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}`;
+}
+
 /**
  * Aggregate usage events for a time window ('24h' | '7d' | '30d' | '90d') & optional provider filter.
  */
 export function aggregateUsage(events, { windowKey = '7d', providerFilter = 'all', nowMs = Date.now() } = {}) {
-  const windowDays = windowKey === '24h' ? 1 : (windowKey === '30d' ? 30 : (windowKey === '90d' ? 90 : 7));
+  const isHourly = windowKey === '24h';
+  const windowDays = isHourly ? 1 : (windowKey === '30d' ? 30 : (windowKey === '90d' ? 90 : 7));
   const cutoffMs = nowMs - windowDays * 86_400_000;
   const filtered = (Array.isArray(events) ? events : []).filter((e) => {
     if (!e || Number(e.ts) < cutoffMs) return false;
@@ -151,13 +157,20 @@ export function aggregateUsage(events, { windowKey = '7d', providerFilter = 'all
   const sessionSet = new Set();
   const byProvider = new Map();
   const byModel = new Map();
-  const byDay = new Map();
+  const byBucket = new Map();
 
-  // Pre-seed continuous date buckets so the daily chart always has a clean X-axis
-  const bucketDays = Math.min(windowDays === 1 ? 7 : windowDays, 30);
-  for (let i = bucketDays - 1; i >= 0; i -= 1) {
-    const iso = isoDateDaysAgo(i, nowMs);
-    byDay.set(iso, { date: iso, costCad: 0, totalTokens: 0, messages: 0 });
+  // Pre-seed continuous buckets: 24 hourly buckets for 24h, daily buckets for 7d/30d/90d
+  if (isHourly) {
+    for (let i = 23; i >= 0; i -= 1) {
+      const k = isoHourKey(nowMs - i * 3_600_000);
+      byBucket.set(k, { date: k, costCad: 0, totalTokens: 0, messages: 0 });
+    }
+  } else {
+    const bucketDays = Math.min(windowDays, 30);
+    for (let i = bucketDays - 1; i >= 0; i -= 1) {
+      const iso = isoDateDaysAgo(i, nowMs);
+      byBucket.set(iso, { date: iso, costCad: 0, totalTokens: 0, messages: 0 });
+    }
   }
 
   let totalCostCad = 0;
@@ -199,21 +212,21 @@ export function aggregateUsage(events, { windowKey = '7d', providerFilter = 'all
     mRec.totalTokens += Number(e.totalTokens) || 0;
     byModel.set(mKey, mRec);
 
-    const dKey = e.date || isoDateDaysAgo(0, e.ts);
-    const dRec = byDay.get(dKey) || { date: dKey, costCad: 0, totalTokens: 0, messages: 0 };
-    dRec.costCad += Number(e.costCad) || 0;
-    dRec.totalTokens += Number(e.totalTokens) || 0;
-    dRec.messages += 1;
-    byDay.set(dKey, dRec);
+    const bKey = isHourly ? isoHourKey(Number(e.ts)) : (e.date || isoDateDaysAgo(0, e.ts));
+    const bRec = byBucket.get(bKey) || { date: bKey, costCad: 0, totalTokens: 0, messages: 0 };
+    bRec.costCad += Number(e.costCad) || 0;
+    bRec.totalTokens += Number(e.totalTokens) || 0;
+    bRec.messages += 1;
+    byBucket.set(bKey, bRec);
   }
 
   const providers = [...byProvider.values()].map((p) => ({
     key: p.key,
-    sessionsCount: Math.max(1, p.sessions.size),
+    sessionsCount: p.sessions.size,
     messages: p.messages,
     costCad: p.costCad,
     totalTokens: p.totalTokens,
-    costShare: totalCostCad > 0 ? (p.costCad / totalCostCad) * 100 : (p.messages > 0 ? 100 : 0),
+    costShare: totalCostCad > 0 ? (p.costCad / totalCostCad) * 100 : 0,
     tokenShare: totalTokens > 0 ? (p.totalTokens / totalTokens) * 100 : 0,
   })).sort((a, b) => b.costCad - a.costCad || b.totalTokens - a.totalTokens);
 
@@ -223,7 +236,7 @@ export function aggregateUsage(events, { windowKey = '7d', providerFilter = 'all
     tokenShare: totalTokens > 0 ? (m.totalTokens / totalTokens) * 100 : 0,
   })).sort((a, b) => b.costCad - a.costCad || b.totalTokens - a.totalTokens);
 
-  const daily = [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date));
+  const daily = [...byBucket.values()].sort((a, b) => a.date.localeCompare(b.date));
 
   return {
     windowKey,
@@ -261,6 +274,15 @@ function svgEl(doc, tag, attrs = {}) {
 }
 
 function formatShortAxisDate(iso, en) {
+  const hm = /^\d{4}-\d{2}-\d{2}T(\d{2})$/.exec(String(iso || ''));
+  if (hm) {
+    const h = Number(hm[1]);
+    if (en) {
+      const h12 = h % 12 || 12;
+      return `${h12} ${h >= 12 ? 'PM' : 'AM'}`;
+    }
+    return `${h} h`;
+  }
   const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(String(iso || ''));
   if (!m) return iso;
   const monthsFr = ['JANV.', 'FÉVR.', 'MARS', 'AVR.', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'];
@@ -571,21 +593,37 @@ export function renderUsageAnalyticsPanel(host, {
     balRow.append(balLeft, balRight);
     cqlGrid.append(balRow);
 
-    // Daily guardrail bar
+    // Real CQL key limit bar when returned by /v1/auth/key
+    if (hasCqlByok && cqlAccountState.ok && Number.isFinite(cqlAccountState.limit) && cqlAccountState.limit > 0) {
+      const usedVal = Number.isFinite(cqlAccountState.usage)
+        ? cqlAccountState.usage
+        : (Number.isFinite(cqlAccountState.balance) ? Math.max(0, cqlAccountState.limit - cqlAccountState.balance) : 0);
+      const keyLeftPct = Math.max(0, Math.min(100, Math.round((1 - usedVal / cqlAccountState.limit) * 100)));
+      const keyRow = el(doc, 'div', 'assistant-limit-bar-row');
+      const keyMeta = el(doc, 'div', 'assistant-limit-bar-meta');
+      keyMeta.append(
+        el(doc, 'span', 'small', en ? `CQL key quota (${keyLeftPct}% left)` : `Plafond clé CQL (${keyLeftPct} % restant)`),
+        el(doc, 'span', 'small muted', `${formatCadAmount(usedVal, { en, currency: cqlAccountState.currency || 'CAD' })} / ${formatCadAmount(cqlAccountState.limit, { en, currency: cqlAccountState.currency || 'CAD' })}`),
+      );
+      keyRow.append(keyMeta, buildMiniProgressBarSvg(doc, keyLeftPct, 'assistant-bar-seg-3'));
+      cqlGrid.append(keyRow);
+    }
+
+    // Daily local guardrail benchmark bar
     const dayRow = el(doc, 'div', 'assistant-limit-bar-row');
     const dayMeta = el(doc, 'div', 'assistant-limit-bar-meta');
     dayMeta.append(
-      el(doc, 'span', 'small', en ? `Daily budget (${dailyLeftPct}% left)` : `Budget quotidien (${dailyLeftPct} % restant)`),
+      el(doc, 'span', 'small', en ? `Local 24h benchmark (${dailyLeftPct}% left)` : `Repère local 24 h (${dailyLeftPct} % restant)`),
       el(doc, 'span', 'small muted', `${formatCadAmount(todayAgg.totalCostCad, { en })} / ${formatCadAmount(dailyCap, { en })}`),
     );
     dayRow.append(dayMeta, buildMiniProgressBarSvg(doc, dailyLeftPct, 'assistant-bar-seg-1'));
     cqlGrid.append(dayRow);
 
-    // Monthly guardrail bar
+    // Monthly local guardrail benchmark bar
     const moRow = el(doc, 'div', 'assistant-limit-bar-row');
     const moMeta = el(doc, 'div', 'assistant-limit-bar-meta');
     moMeta.append(
-      el(doc, 'span', 'small', en ? `30-day budget (${monthLeftPct}% left)` : `Budget 30 jours (${monthLeftPct} % restant)`),
+      el(doc, 'span', 'small', en ? `Local 30d benchmark (${monthLeftPct}% left)` : `Repère local 30 j (${monthLeftPct} % restant)`),
       el(doc, 'span', 'small muted', `${formatCadAmount(monthAgg.totalCostCad, { en })} / ${formatCadAmount(monthlyCap, { en })}`),
     );
     moRow.append(moMeta, buildMiniProgressBarSvg(doc, monthLeftPct, 'assistant-bar-seg-2'));
@@ -625,8 +663,8 @@ export function renderUsageAnalyticsPanel(host, {
         ? formatTokensCompact(agg.totalTokens)
         : formatCadAmount(agg.totalCostCad, { en, currency: 'CAD' })),
       el(doc, 'div', 'small muted', en
-        ? `${agg.messagesCount} request(s) · ${agg.sessionsCount} session(s) · local estimate`
-        : `${agg.messagesCount} requête(s) · ${agg.sessionsCount} session(s) · estimation locale`),
+        ? `${agg.messagesCount} request(s) · ${agg.sessionsCount} session(s) · AI Assistant (this workstation)`
+        : `${agg.messagesCount} requête(s) · ${agg.sessionsCount} session(s) · Assistant IA (ce poste)`),
     );
 
     const provList = el(doc, 'div', 'assistant-usage-provider-list');
@@ -655,9 +693,13 @@ export function renderUsageAnalyticsPanel(host, {
 
     const heroRight = el(doc, 'div', 'assistant-usage-hero-chart');
     heroRight.append(
-      el(doc, 'div', 'small muted assistant-chart-title', isTokens
-        ? (en ? 'Daily processed tokens' : 'Jetons traités par jour')
-        : (en ? 'Daily estimated cost (CAD)' : 'Coût quotidien estimé (CAD)')),
+      el(doc, 'div', 'small muted assistant-chart-title', windowKey === '24h'
+        ? (isTokens
+          ? (en ? 'Hourly processed tokens (24h)' : 'Jetons traités par heure (24 h)')
+          : (en ? 'Hourly estimated cost (24h · CAD)' : 'Coût estimé par heure (24 h · CAD)'))
+        : (isTokens
+          ? (en ? 'Daily processed tokens' : 'Jetons traités par jour')
+          : (en ? 'Daily estimated cost (CAD)' : 'Coût quotidien estimé (CAD)'))),
       buildDailyUsageSvgChart(doc, agg.daily, { mode: isTokens ? 'tokens' : 'cost', en }),
     );
     hero.append(heroLeft, heroRight);
@@ -712,7 +754,10 @@ export function renderUsageAnalyticsPanel(host, {
     const bdHead = el(doc, 'div', 'assistant-usage-bd-head');
     bdHead.append(el(doc, 'h4', 'assistant-usage-sec-title', en ? 'Breakdown' : 'Répartition'));
     const bdToggle = el(doc, 'div', 'assistant-usage-seg');
-    for (const [k, fr, enStr] of [['model', 'Modèle', 'Model'], ['day', 'Jour', 'Day']]) {
+    for (const [k, fr, enStr] of [
+      ['model', 'Modèle', 'Model'],
+      ['day', windowKey === '24h' ? 'Heure' : 'Jour', windowKey === '24h' ? 'Hour' : 'Day'],
+    ]) {
       const b = el(doc, 'button', 'assistant-usage-seg-btn', en ? enStr : fr);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(breakdownTab === k));
@@ -733,9 +778,12 @@ export function renderUsageAnalyticsPanel(host, {
           const pct = ((isTokens ? d.totalTokens : d.costCad) / maxDay) * 100;
           const row = el(doc, 'div', 'assistant-bd-row');
           const top = el(doc, 'div', 'assistant-bd-row-top');
+          const bucketLabel = /^\d{4}-\d{2}-\d{2}T\d{2}$/.test(d.date)
+            ? `${d.date.slice(0, 10)} · ${formatShortAxisDate(d.date, en)}`
+            : d.date;
           top.append(
             el(doc, 'span', 'small muted', String(idx + 1)),
-            el(doc, 'strong', 'small assistant-bd-name', d.date),
+            el(doc, 'strong', 'small assistant-bd-name', bucketLabel),
             el(doc, 'span', 'small', formatCadAmount(d.costCad, { en, compact: true })),
             el(doc, 'span', 'small muted', `${d.messages} msg`),
             el(doc, 'span', 'small muted', formatTokensCompact(d.totalTokens)),

@@ -520,6 +520,8 @@ test('AI usage analytics computes CQL cache savings, filters windows/providers, 
   const agg24Cql = aggregateUsage(events, { windowKey: '24h', providerFilter: 'cql', nowMs: now });
   assert.equal(agg24Cql.messagesCount, 1);
   assert.equal(agg24Cql.models[0].model, 'Digby-Dart-1');
+  assert.equal(agg24Cql.daily.length, 24, '24h window must produce 24 hourly buckets');
+  assert.match(agg24Cql.daily[0].date, /^\d{4}-\d{2}-\d{2}T\d{2}$/);
 
   // Verify pure-SVG chart generation
   const attrsLog = [];

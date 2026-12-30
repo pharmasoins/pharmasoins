@@ -382,7 +382,7 @@ export function mountAiAssistantView(container, options = {}) {
   let localProbeStatus = '';
   let ragDocs = [];
   let ragStatusText = '';
-  let cqlAccountState = { loading: false, ok: false, balance: null, usage: null, currency: 'CAD', checkedAt: 0, error: '' };
+  let cqlAccountState = { loading: false, ok: false, balance: null, usage: null, limit: null, currency: 'CAD', checkedAt: 0, error: '' };
   let usageEvents = [];
 
   let prefs = {
@@ -729,8 +729,9 @@ export function mountAiAssistantView(container, options = {}) {
   async function refreshCqlAccount({ force = false } = {}) {
     const byok = options.getByokConfig?.();
     if (!byok?.cqlEnabled || !byok?.cqlApiKey) {
-      cqlAccountState = { loading: false, ok: false, balance: null, usage: null, currency: 'CAD', checkedAt: 0, error: '' };
+      cqlAccountState = { loading: false, ok: false, balance: null, usage: null, limit: null, currency: 'CAD', checkedAt: 0, error: '' };
       renderUsageWidget();
+      if (usageModalOpen) renderUsageOverlay();
       return;
     }
     if (!force && cqlAccountState.checkedAt && Date.now() - cqlAccountState.checkedAt < 60_000) {
@@ -739,17 +740,20 @@ export function mountAiAssistantView(container, options = {}) {
     }
     cqlAccountState = { ...cqlAccountState, loading: true };
     renderUsageWidget();
+    if (usageModalOpen) renderUsageOverlay();
     const res = await options.fetchCqlAccountStatus?.(byok);
     cqlAccountState = {
       loading: false,
       ok: Boolean(res?.ok),
       balance: res?.balance ?? null,
       usage: res?.usage ?? null,
+      limit: res?.limit ?? null,
       currency: res?.currency || 'CAD',
       checkedAt: Date.now(),
       error: res?.ok ? '' : (res?.code || 'unavailable'),
     };
     renderUsageWidget();
+    if (usageModalOpen) renderUsageOverlay();
   }
 
   async function probeLocalModels() {
@@ -1933,7 +1937,21 @@ export function mountAiAssistantView(container, options = {}) {
           jsonMode: false,
           timeoutMs: 12_000,
         });
-        if (res?.ok) rawTitle = res.text || '';
+        if (res?.ok) {
+          rawTitle = res.text || '';
+          if (res.usage?.prompt_tokens || res.usage?.completion_tokens) {
+            recordLocalUsage({
+              sessionId: session.id,
+              provider: 'local',
+              model: res.model || prefs.localModel,
+              variant: 'title',
+              promptTokens: res.usage?.prompt_tokens || 0,
+              cachedTokens: 0,
+              completionTokens: res.usage?.completion_tokens || 0,
+              latencyMs: res.latencyMs || 0,
+            });
+          }
+        }
       } else if (byok?.cqlEnabled && byok?.cqlApiKey) {
         const res = await options.callCqlByok?.({
           config: byok,
@@ -1945,7 +1963,21 @@ export function mountAiAssistantView(container, options = {}) {
           jsonMode: false,
           timeoutMs: 12_000,
         });
-        if (res?.ok) rawTitle = res.text || '';
+        if (res?.ok) {
+          rawTitle = res.text || '';
+          if (res.tokenCounts?.promptTokens || res.tokenCounts?.completionTokens || res.usage?.prompt_tokens) {
+            recordLocalUsage({
+              sessionId: session.id,
+              provider: 'cql-byok',
+              model: res.model || 'Digby-Dart-1',
+              variant: 'off',
+              promptTokens: res.tokenCounts?.promptTokens || res.usage?.prompt_tokens || 0,
+              cachedTokens: res.tokenCounts?.cachedTokens || 0,
+              completionTokens: res.tokenCounts?.completionTokens || res.usage?.completion_tokens || 0,
+              latencyMs: res.latencyMs || 0,
+            });
+          }
+        }
       } else {
         const fetchAi = options.fetchAiWithTimeout || fetch;
         const resp = await fetchAi('/api/ai/chat', {
@@ -1960,7 +1992,21 @@ export function mountAiAssistantView(container, options = {}) {
           }),
         }, { timeoutMs: 12_000 });
         const data = await resp.json().catch(() => null);
-        if (resp.ok && data?.ok) rawTitle = data.text || '';
+        if (resp.ok && data?.ok) {
+          rawTitle = data.text || '';
+          if (data.tokenUsage?.promptTokens || data.tokenUsage?.completionTokens) {
+            recordLocalUsage({
+              sessionId: session.id,
+              provider: 'cql',
+              model: data.model || 'Digby-Dart-1',
+              variant: 'off',
+              promptTokens: data.tokenUsage?.promptTokens || 0,
+              cachedTokens: data.tokenUsage?.cachedTokens || 0,
+              completionTokens: data.tokenUsage?.completionTokens || 0,
+              latencyMs: data.latencyMs || 0,
+            });
+          }
+        }
       }
 
       const cleaned = String(rawTitle || '')
