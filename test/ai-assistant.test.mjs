@@ -20,6 +20,12 @@ import {
   parseAndValidateActionPlan,
 } from '../site/ai-assistant-tools.js';
 import { renderAssistantMarkdown } from '../site/ai-assistant-view.js';
+import {
+  aggregateUsage,
+  appendUsageEvent,
+  buildDailyUsageSvgChart,
+  computeUsageCostsCad,
+} from '../site/ai-assistant-usage.js';
 import { fetchCqlAccountStatus } from '../clinical/shared/byok-client.mjs';
 import { chatClinicalAssistant } from '../clinical/shared/ai-chat.mjs';
 import { onRequest as onAiChat } from '../functions/api/ai/chat.js';
@@ -428,12 +434,111 @@ test('Pure-DOM Markdown renderer neutralizes XSS and assistant JS modules keep z
     'site/ai-assistant-privacy.js',
     'site/ai-assistant-rag.js',
     'site/ai-assistant-tools.js',
+    'site/ai-assistant-usage.js',
     'site/ai-assistant-view.js',
   ]) {
     const src = await fs.readFile(path.resolve(rel), 'utf8');
     assert.equal(/\.(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(src), false, `${rel} must not use innerHTML`);
     assert.equal(/\.style\./.test(src), false, `${rel} must not mutate inline styles`);
   }
+});
+
+test('Common Quebec surname words like "côté" are not falsely pseudonymized in clinical text, while full names are', () => {
+  const session = createVaultPrivacySession({
+    todayIso: '2026-12-30',
+    cases: [
+      {
+        id: 'c-cote',
+        caseCode: 'PS-COTE-1',
+        form: {
+          identity: { firstName: 'Amélie', lastName: 'Côté-Démo', phone: '514-555-0188' },
+          answers: { reason: 'Contraception orale d’urgence' },
+        },
+      },
+      {
+        id: 'c-zona',
+        caseCode: 'PS-ZONA-1',
+        form: {
+          identity: { firstName: 'Robert', lastName: 'Bouchard-Démo', phone: '514-555-0177' },
+          answers: { reason: 'Éruption douloureuse sur le côté droit du thorax' },
+        },
+      },
+    ],
+    followUps: [],
+  });
+
+  // Standalone everyday word "côté" stays intact; full name "Amélie Côté" is pseudonymized!
+  const clinicalScrub = session.scrubPrompt('Éruption sur le côté droit du thorax pour Amélie Côté.');
+  assert.match(clinicalScrub.text, /sur le côté droit/);
+  assert.equal(clinicalScrub.text.includes('Amélie'), false);
+  assert.match(clinicalScrub.text, /\[P-01\]/);
+
+  // Local linkable records expose raw local consultation reason without leaking [P-xx] tokens.
+  const linkable = session.listLinkableRecords();
+  const zonaItem = linkable.consultations.find((c) => c.id === 'c-zona');
+  assert.ok(zonaItem);
+  assert.match(zonaItem.meta, /sur le côté droit/);
+  assert.equal(zonaItem.meta.includes('[P-'), false);
+});
+
+test('AI usage analytics computes CQL cache savings, filters windows/providers, and builds pure-SVG daily charts', () => {
+  const cqlCost = computeUsageCostsCad({
+    provider: 'cql',
+    model: 'Digby-Dart-1',
+    promptTokens: 100_000,
+    cachedTokens: 80_000,
+    completionTokens: 10_000,
+  });
+  assert.equal(cqlCost.uncachedTokens, 20_000);
+  assert.equal(cqlCost.cachedTokens, 80_000);
+  assert.ok(cqlCost.totalCostCad > 0);
+  assert.ok(cqlCost.cacheSavingsCad > 0.01);
+
+  const localCost = computeUsageCostsCad({
+    provider: 'local',
+    model: 'llama3.3',
+    promptTokens: 50_000,
+    completionTokens: 5_000,
+  });
+  assert.equal(localCost.totalCostCad, 0);
+
+  const mem = new Map();
+  const storage = {
+    getItem: (k) => mem.get(k) ?? null,
+    setItem: (k, v) => mem.set(k, String(v)),
+  };
+  const now = Date.UTC(2026, 11, 30, 15, 0, 0);
+  appendUsageEvent({ ts: now - 3600_000, sessionId: 's1', provider: 'cql-byok', model: 'Digby-Dart-1', promptTokens: 5000, cachedTokens: 2000, completionTokens: 800, redactions: 3 }, storage);
+  const { events } = appendUsageEvent({ ts: now - 3 * 86_400_000, sessionId: 's2', provider: 'local', model: 'qwen2.5', promptTokens: 4000, completionTokens: 600, redactions: 1 }, storage);
+
+  const agg7 = aggregateUsage(events, { windowKey: '7d', providerFilter: 'all', nowMs: now });
+  assert.equal(agg7.messagesCount, 2);
+  assert.equal(agg7.sessionsCount, 2);
+  assert.equal(agg7.totalRedactions, 4);
+  assert.equal(agg7.providers.length, 2);
+
+  const agg24Cql = aggregateUsage(events, { windowKey: '24h', providerFilter: 'cql', nowMs: now });
+  assert.equal(agg24Cql.messagesCount, 1);
+  assert.equal(agg24Cql.models[0].model, 'Digby-Dart-1');
+
+  // Verify pure-SVG chart generation
+  const attrsLog = [];
+  const stubDoc = {
+    createElementNS: (_ns, tag) => {
+      const node = {
+        tagName: tag,
+        attrs: {},
+        children: [],
+        textContent: '',
+        setAttribute(k, v) { this.attrs[k] = v; attrsLog.push([tag, k, v]); },
+        append(...kids) { this.children.push(...kids); },
+      };
+      return node;
+    },
+  };
+  const svg = buildDailyUsageSvgChart(stubDoc, agg7.daily, { mode: 'cost', en: false });
+  assert.equal(svg.tagName, 'svg');
+  assert.ok(svg.children.some((c) => c.tagName === 'path' && c.attrs.class === 'assistant-chart-line'));
 });
 
 test('Local RAG ingestion saves into pharmacy ai-rag folder, chunks text, and scrubs PHI before retrieval', async () => {

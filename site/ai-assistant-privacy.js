@@ -32,6 +32,17 @@ const ACCENT_MAP = {
   y: 'yýÿ',
 };
 
+// Common French/English everyday words that also happen to be Quebec surnames (e.g. "Côté", "Roy", "Blanc")
+// so standalone words like "sur le côté droit" are never misidentified as a patient surname!
+// Full names ("Amélie Côté") still match and pseudonymize cleanly.
+const SURNAME_ONLY_STOP_WORDS = new Set([
+  'cote', 'roy', 'fort', 'blanc', 'noir', 'petit', 'grand', 'jeune', 'long', 'court',
+  'droit', 'gauche', 'champ', 'bois', 'pierre', 'page', 'terre', 'mer', 'vent', 'temps',
+  'jour', 'nuit', 'soir', 'matin', 'main', 'pied', 'tete', 'dos', 'bras', 'oeil', 'nez',
+  'cou', 'rose', 'vert', 'brun', 'gris', 'roux', 'loup', 'pont', 'mont', 'parc', 'rue',
+  'jean', 'marie', 'paul', 'marc', 'luc', 'anne', 'claire', 'louis', 'martin', 'richard',
+]);
+
 function cleanStr(v, max = 500) {
   return String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
@@ -201,14 +212,14 @@ export function createVaultPrivacySession({
       rec.nameVariants.add(`${lastName}, ${firstName}`);
       rec.nameVariants.add(`${lastName} ${firstName}`);
     }
-    if (lastName.length >= 3) rec.nameVariants.add(lastName);
-    if (firstName.length >= 4) rec.nameVariants.add(firstName);
+    if (lastName.length >= 3 && !SURNAME_ONLY_STOP_WORDS.has(fold(lastName))) rec.nameVariants.add(lastName);
+    if (firstName.length >= 4 && !SURNAME_ONLY_STOP_WORDS.has(fold(firstName))) rec.nameVariants.add(firstName);
     // Strip demo suffixes like "-Démo" so typing "Chantal Pelletier" still matches "Chantal Pelletier-Démo"
     const strippedFull = fullName.replace(/-d[eé]mo\b/giu, '').trim();
     if (strippedFull.length >= 3 && strippedFull !== fullName) rec.nameVariants.add(strippedFull);
     const strippedLast = lastName.replace(/-d[eé]mo\b/giu, '').trim();
     if (strippedLast.length >= 3 && strippedLast !== lastName) {
-      rec.nameVariants.add(strippedLast);
+      if (!SURNAME_ONLY_STOP_WORDS.has(fold(strippedLast))) rec.nameVariants.add(strippedLast);
       if (firstName) rec.nameVariants.add(`${firstName} ${strippedLast}`);
     }
     return rec;
@@ -551,16 +562,26 @@ export function createVaultPrivacySession({
         id: p.key,
         alias: p.alias,
         label: p.fullName,
-        meta: p.ageBracket || '',
+        meta: [p.ageBracket, p.phone].filter(Boolean).join(' · '),
       }));
-      const consultations = [...casesByAlias.values()].map((c) => ({
-        kind: 'consultation',
-        id: c.id,
-        alias: c.alias,
-        patientAlias: c.patient?.alias || '',
-        label: c.patient?.fullName || c.summary.patientAlias,
-        meta: [c.caseCode, c.summary.reason].filter(Boolean).join(' · ').slice(0, 90),
-      }));
+      const consultations = [...casesByAlias.values()].map((c) => {
+        const localReason = cleanStr(
+          c.raw?.form?.answers?.reason
+          || c.raw?.form?.answers?.motif
+          || c.raw?.form?.answers?.travelDestination
+          || c.raw?.reason
+          || '',
+          90,
+        );
+        return {
+          kind: 'consultation',
+          id: c.id,
+          alias: c.alias,
+          patientAlias: c.patient?.alias || '',
+          label: c.patient?.fullName || c.caseCode || 'Consultation',
+          meta: [c.caseCode, localReason].filter(Boolean).join(' · ').slice(0, 96),
+        };
+      });
       return { patients, consultations };
     },
   };

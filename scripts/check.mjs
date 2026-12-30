@@ -188,6 +188,7 @@ const FILES = [
   'site/ai-assistant-privacy.js',
   'site/ai-assistant-rag.js',
   'site/ai-assistant-tools.js',
+  'site/ai-assistant-usage.js',
   'site/ai-assistant-view.js',
   'clinical/shared/ai-chat.mjs',
   'functions/api/ai/chat.js',

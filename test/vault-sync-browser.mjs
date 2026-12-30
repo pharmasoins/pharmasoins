@@ -3153,7 +3153,7 @@ try {
   await ws2.locator('#assistant-usage-widget').waitFor({ state: 'visible' });
   await ws2.locator('#assistant-settings-gear').waitFor({ state: 'visible' });
 
-  // Drop-up model & nested thinking level selector next to Send button
+  // Drop-up model & nested thinking level selector next to Send button (localized FR/EN)
   await ws2.locator('#assistant-model-pill').click();
   await ws2.locator('#assistant-model-popover').waitFor({ state: 'visible' });
   await ws2.locator('#assistant-model-popover [data-model-id="DeepSeek-V4.1-Flash-1214"]').click();
@@ -3162,7 +3162,13 @@ try {
   await ws2.locator('#assistant-thinking-trigger').click();
   await ws2.locator('#assistant-thinking-submenu [data-thinking-id="high"]').click();
   assert.match(await ws2.locator('#assistant-model-pill').innerText(), /DeepSeek-V4\.1/i);
-  assert.match(await ws2.locator('#assistant-model-pill').innerText(), /high/i);
+  assert.match(await ws2.locator('#assistant-model-pill').innerText(), /Approfondi|Deep/i);
+
+  // Compact + upload button displays '+' cleanly and fits within compact circular bounds
+  const uploadBtn = ws2.locator('#assistant-upload-btn');
+  assert.equal((await uploadBtn.innerText()).trim(), '+');
+  const uploadBox = await uploadBtn.boundingBox();
+  assert.ok(uploadBox && uploadBox.width <= 36 && uploadBox.height <= 36, `+ button must stay compact, got ${JSON.stringify(uploadBox)}`);
 
   // Upload a local RAG file via the circular + input and verify its removable chip appears
   await ws2.locator('#assistant-file-input').setInputFiles({
@@ -3172,11 +3178,32 @@ try {
   });
   await ws2.locator('#assistant-rag-chips .assistant-rag-chip').first().waitFor({ state: 'visible' });
 
-  // Link session to an existing patient/consultation record
+  // Link session to an existing patient/consultation record — verify zero overlap & zero [P-xx] leak
   await ws2.locator('#assistant-link-trigger').click();
   await ws2.locator('#assistant-link-popover').waitFor({ state: 'visible' });
-  await ws2.locator('#assistant-link-popover .assistant-link-pop-item').first().click();
+  const linkItems = ws2.locator('#assistant-link-popover .assistant-link-pop-item');
+  const linkCount = await linkItems.count();
+  assert.ok(linkCount >= 1);
+  if (linkCount >= 2) {
+    const b1 = await linkItems.nth(0).boundingBox();
+    const b2 = await linkItems.nth(1).boundingBox();
+    assert.ok(b1 && b2 && b2.y >= b1.y + b1.height - 1, `link popover items must not overlap: ${JSON.stringify([b1, b2])}`);
+  }
+  assert.equal((await ws2.locator('#assistant-link-popover').innerText()).includes('[P-'), false, 'local link popover must never show [P-xx] tokens');
+  await linkItems.first().click();
   await ws2.locator('#assistant-linked-pill').waitFor({ state: 'visible' });
+
+  // Usage widget opens in-tab T3-inspired analytics overlay (does NOT redirect to Settings),
+  // supports Cost / Tokens / Limits tabs + pure-SVG chart, and closes cleanly.
+  await ws2.locator('#assistant-usage-open-btn').click();
+  await ws2.locator('#assistant-usage-analytics').waitFor({ state: 'visible' });
+  await ws2.locator('#assistant-usage-analytics .assistant-usage-chart-svg').waitFor({ state: 'visible' });
+  await ws2.locator('#assistant-usage-analytics [data-usage-tab="tokens"]').click();
+  await ws2.locator('#assistant-usage-analytics .assistant-usage-chart-svg').waitFor({ state: 'visible' });
+  await ws2.locator('#assistant-usage-analytics [data-usage-tab="limits"]').click();
+  await ws2.locator('#assistant-usage-analytics .assistant-limit-card').first().waitFor({ state: 'visible' });
+  await ws2.locator('#assistant-usage-close-btn').click();
+  await ws2.locator('#assistant-usage-overlay').waitFor({ state: 'hidden' });
 
   // Send prompt -> verify sender-free user bubble & borderless assistant response -> test info & branch actions
   await ws2.locator('#assistant-composer-input').fill('Résume mes suivis en retard et aujourd’hui');

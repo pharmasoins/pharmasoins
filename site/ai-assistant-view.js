@@ -19,6 +19,14 @@ import {
   isLikelyClinicalQuestion,
   parseAndValidateActionPlan,
 } from './ai-assistant-tools.js';
+import {
+  aggregateUsage,
+  appendUsageEvent,
+  formatCadAmount,
+  formatTokensCompact,
+  loadUsageEvents,
+  renderUsageAnalyticsPanel,
+} from './ai-assistant-usage.js';
 
 const CQL_MODELS = Object.freeze([
   {
@@ -40,22 +48,17 @@ const CQL_MODELS = Object.freeze([
 ]);
 
 const CQL_THINKING_LEVELS = Object.freeze([
-  { id: 'off', fr: 'Instantané (off)', en: 'Instant (off)', shortFr: 'off', shortEn: 'off' },
-  { id: 'low', fr: 'Rapide (low)', en: 'Fast (low)', shortFr: 'low', shortEn: 'low' },
-  { id: 'high', fr: 'Approfondi (high)', en: 'Deep (high)', shortFr: 'high', shortEn: 'high' },
-  { id: 'xhigh', fr: 'Maximum (xhigh)', en: 'Maximum (xhigh)', shortFr: 'max', shortEn: 'max' },
+  { id: 'off', fr: 'Instantané', en: 'Instant', shortFr: 'Instantané', shortEn: 'Instant' },
+  { id: 'low', fr: 'Rapide', en: 'Fast', shortFr: 'Rapide', shortEn: 'Fast' },
+  { id: 'high', fr: 'Approfondi', en: 'Deep', shortFr: 'Approfondi', shortEn: 'Deep' },
+  { id: 'xhigh', fr: 'Maximum', en: 'Maximum', shortFr: 'Maximum', shortEn: 'Maximum' },
 ]);
 
 const LOCAL_THINKING_LEVELS = Object.freeze([
-  { id: 'precise', temp: 0.1, fr: 'Précis (0,1)', en: 'Precise (0.1)', shortFr: '0,1', shortEn: '0.1' },
-  { id: 'balanced', temp: 0.4, fr: 'Équilibré (0,4)', en: 'Balanced (0.4)', shortFr: '0,4', shortEn: '0.4' },
-  { id: 'creative', temp: 0.7, fr: 'Détaillé (0,7)', en: 'Detailed (0.7)', shortFr: '0,7', shortEn: '0.7' },
+  { id: 'precise', temp: 0.1, fr: 'Précis (0,1)', en: 'Precise (0.1)', shortFr: 'Précis', shortEn: 'Precise' },
+  { id: 'balanced', temp: 0.4, fr: 'Équilibré (0,4)', en: 'Balanced (0.4)', shortFr: 'Équilibré', shortEn: 'Balanced' },
+  { id: 'creative', temp: 0.7, fr: 'Détaillé (0,7)', en: 'Detailed (0.7)', shortFr: 'Détaillé', shortEn: 'Detailed' },
 ]);
-
-const MODEL_PRICING_CAD = Object.freeze({
-  'Digby-Dart-1': { inPer1M: 0.14, outPer1M: 0.70 },
-  'DeepSeek-V4.1-Flash-1214': { inPer1M: 0.40, outPer1M: 1.60 },
-});
 
 const STARTER_PROMPTS = Object.freeze([
   {
@@ -134,6 +137,7 @@ const ICONS = {
   chevUp: () => makeIcon(['M18 15l-6-6-6 6'], { size: 13 }),
   chevRight: () => makeIcon(['M9 18l6-6-6-6'], { size: 13 }),
   doc: () => makeIcon(['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6'], { size: 13 }),
+  chart: () => makeIcon(['M4 19h16', 'M7 15v-4', 'M12 15V7', 'M17 15v-6'], { size: 14 }),
 };
 
 function isEn() {
@@ -145,22 +149,33 @@ function localTodayIso() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function currentMonthKey() {
-  return localTodayIso().slice(0, 7);
-}
-
-function formatCompactTokens(n) {
-  const num = Number(n) || 0;
-  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
-  if (num >= 1_000) return `${(num / 1_000).toFixed(1)}k`;
-  return String(num);
-}
-
-function formatCad(n, currency = 'CAD') {
-  const num = Number(n);
-  if (!Number.isFinite(num)) return '';
-  if (num < 0.01 && num > 0) return `< 0,01 $ ${currency}`;
-  return `${num.toFixed(2).replace('.', ',')} $ ${currency}`;
+function buildSmartFallbackTitle(prompt, en) {
+  const low = String(prompt || '').toLowerCase();
+  if (/(?:report|d[eé]plac|reschedul|nettoy|clean)/i.test(low) && /(?:suivi|follow-?up|retard|overdue)/i.test(low)) {
+    return en ? 'Reschedule overdue follow-ups' : 'Report des suivis en retard';
+  }
+  if (/(?:suivi|follow-?up)/i.test(low) && /(?:retard|overdue|aujourd|today)/i.test(low)) {
+    return en ? 'Overdue & today’s follow-ups' : 'Suivis en retard et du jour';
+  }
+  if (/(?:consultation|triage|urgent)/i.test(low)) {
+    return en ? 'Urgent consultations triage' : 'Triage consultations urgentes';
+  }
+  if (/(?:vaccin|shingrix|grippe|piq)/i.test(low)) {
+    return en ? 'Vaccination clinic summary' : 'Résumé clinique vaccination';
+  }
+  if (/(?:cystite|uti|urinaire)/i.test(low)) {
+    return en ? 'Uncomplicated cystitis criteria' : 'Critères cystite simple (PL 67)';
+  }
+  if (/(?:apixaban|warfarine|rni|inr|anticoag)/i.test(low)) {
+    return en ? 'Anticoagulation dosing check' : 'Vérification anticoagulation';
+  }
+  const cleaned = String(prompt || '')
+    .replace(/^(?:peux-tu|pouvez-vous|s['’]il vous pla[iî]t|merci de|fais-moi|donne-moi|pr[eé]pare|can you|please|give me|summarize)\s+/i, '')
+    .replace(/[?!.]+$/g, '')
+    .trim();
+  const words = cleaned.split(/\s+/).filter(Boolean).slice(0, 6).join(' ');
+  const titled = words ? words[0].toUpperCase() + words.slice(1) : (en ? 'Clinical chat' : 'Discussion clinique');
+  return titled.slice(0, 48);
 }
 
 /**
@@ -343,7 +358,6 @@ export function renderAssistantMarkdown(doc, markdownText) {
 
 export function mountAiAssistantView(container, options = {}) {
   const PREFS_KEY = 'pharmasoins:ai-assistant-prefs-v1';
-  const USAGE_KEY = 'pharmasoins:ai-assistant-usage-v1';
 
   let sessions = [];
   let activeSessionId = '';
@@ -355,6 +369,8 @@ export function mountAiAssistantView(container, options = {}) {
   let linkSearch = '';
   let modelMenuOpen = false;
   let thinkingSubmenuOpen = false;
+  let usageModalOpen = false;
+  let usageViewState = { windowKey: '7d', metricTab: 'cost', breakdownTab: 'model', providerFilter: 'all' };
   let editingMsgId = '';
   let openInfoMsgId = '';
   let copiedMsgId = '';
@@ -367,7 +383,7 @@ export function mountAiAssistantView(container, options = {}) {
   let ragDocs = [];
   let ragStatusText = '';
   let cqlAccountState = { loading: false, ok: false, balance: null, usage: null, currency: 'CAD', checkedAt: 0, error: '' };
-  let usageStats = { month: currentMonthKey(), messages: 0, tokens: 0, estCad: 0, sessionMessages: 0, sessionTokens: 0 };
+  let usageEvents = [];
 
   let prefs = {
     provider: 'cql', // 'cql' | 'local'
@@ -415,49 +431,34 @@ export function mountAiAssistantView(container, options = {}) {
   }
 
   function loadUsageStats() {
-    const month = currentMonthKey();
-    try {
-      const raw = globalThis.localStorage?.getItem(USAGE_KEY);
-      if (raw) {
-        const p = JSON.parse(raw);
-        if (p && p.month === month) {
-          usageStats.month = month;
-          usageStats.messages = Number(p.messages) || 0;
-          usageStats.tokens = Number(p.tokens) || 0;
-          usageStats.estCad = Number(p.estCad) || 0;
-        }
-      }
-    } catch { /* ignore */ }
+    usageEvents = loadUsageEvents(globalThis.localStorage);
   }
 
-  function recordLocalUsage({ promptTokens = 0, completionTokens = 0, model = '' } = {}) {
-    const month = currentMonthKey();
-    if (usageStats.month !== month) {
-      usageStats.month = month;
-      usageStats.messages = 0;
-      usageStats.tokens = 0;
-      usageStats.estCad = 0;
-    }
-    const pTok = Math.max(0, Number(promptTokens) || 0);
-    const cTok = Math.max(0, Number(completionTokens) || 0);
-    const total = pTok + cTok;
-    usageStats.messages += 1;
-    usageStats.sessionMessages += 1;
-    usageStats.tokens += total;
-    usageStats.sessionTokens += total;
-    const rate = MODEL_PRICING_CAD[model];
-    if (rate && total > 0) {
-      usageStats.estCad = Number((usageStats.estCad + ((pTok * rate.inPer1M + cTok * rate.outPer1M) / 1_000_000)).toFixed(6));
-    }
-    try {
-      globalThis.localStorage?.setItem(USAGE_KEY, JSON.stringify({
-        month: usageStats.month,
-        messages: usageStats.messages,
-        tokens: usageStats.tokens,
-        estCad: usageStats.estCad,
-      }));
-    } catch { /* ignore */ }
+  function recordLocalUsage({
+    sessionId = '',
+    provider = 'cql',
+    model = '',
+    variant = '',
+    promptTokens = 0,
+    cachedTokens = 0,
+    completionTokens = 0,
+    redactions = 0,
+    latencyMs = 0,
+  } = {}) {
+    const res = appendUsageEvent({
+      sessionId,
+      provider,
+      model,
+      variant,
+      promptTokens,
+      cachedTokens,
+      completionTokens,
+      redactions,
+      latencyMs,
+    }, globalThis.localStorage);
+    usageEvents = res.events;
     renderUsageWidget();
+    if (usageModalOpen) renderUsageOverlay();
   }
 
   function createSession({ title = '', linkedRecord = null, branchedFrom = '', messages = [] } = {}) {
@@ -466,8 +467,10 @@ export function mountAiAssistantView(container, options = {}) {
       id,
       title: title || (isEn() ? 'New conversation' : 'Nouvelle conversation'),
       createdAt: Date.now(),
-      linkedRecord, // { kind: 'patient'|'consultation', id, alias, patientAlias?, label }
+      linkedRecord,
       branchedFrom,
+      autoTitled: Boolean(title),
+      manuallyRenamed: false,
       messages: messages.map((m) => ({ ...m })),
     };
     sessions.unshift(session);
@@ -643,12 +646,11 @@ export function mountAiAssistantView(container, options = {}) {
     fileInput.multiple = true;
     fileInput.accept = '.pdf,.txt,.md,.docx,.csv,.json,image/*';
 
-    const uploadBtn = el('button', 'assistant-upload-btn');
+    const uploadBtn = el('button', 'assistant-upload-btn', '+');
     uploadBtn.type = 'button';
     uploadBtn.id = 'assistant-upload-btn';
     uploadBtn.title = en ? 'Attach local files for RAG (PDF, DOCX, TXT, CSV, images)' : 'Joindre des fichiers locaux pour RAG (PDF, DOCX, TXT, CSV, images)';
     uploadBtn.setAttribute('aria-label', uploadBtn.title);
-    uploadBtn.append(ICONS.plus());
 
     const ragStatus = el('span', 'small muted assistant-rag-status', '');
     ragStatus.id = 'assistant-rag-status';
@@ -692,7 +694,12 @@ export function mountAiAssistantView(container, options = {}) {
     form.append(ragChipsBar, composerBox);
     dock.append(form);
 
-    main.append(topbar, messagesStage, dock);
+    // Dedicated in-tab Usage & Quotas Analytics overlay (T3-inspired)
+    const usageHost = el('div', 'assistant-usage-overlay');
+    usageHost.id = 'assistant-usage-overlay';
+    usageHost.hidden = true;
+
+    main.append(topbar, messagesStage, dock, usageHost);
     shell.append(sidebar, main);
     container.append(shell);
 
@@ -792,10 +799,10 @@ export function mountAiAssistantView(container, options = {}) {
     const en = isEn();
     if (prefs.provider === 'local') {
       const found = LOCAL_THINKING_LEVELS.find((v) => v.id === prefs.localVariant);
-      return found ? (en ? found.shortEn : found.shortFr) : '0.1';
+      return found ? (en ? found.shortEn : found.shortFr) : (en ? 'Precise' : 'Précis');
     }
     const found = CQL_THINKING_LEVELS.find((v) => v.id === prefs.cqlVariant);
-    return found ? (en ? found.shortEn : found.shortFr) : 'low';
+    return found ? (en ? found.shortEn : found.shortFr) : (en ? 'Fast' : 'Rapide');
   }
 
   function renderModelPill() {
@@ -1071,8 +1078,8 @@ export function mountAiAssistantView(container, options = {}) {
         const b = el('button', 'assistant-link-pop-item');
         b.type = 'button';
         b.append(
-          el('strong', 'small', c.label),
-          el('span', 'small muted', c.meta || c.alias),
+          el('span', 'assistant-link-pop-title', c.label),
+          el('span', 'assistant-link-pop-meta', c.meta || (en ? 'Consultation' : 'Consultation')),
         );
         b.addEventListener('click', () => {
           session.linkedRecord = { kind: 'consultation', id: c.id, alias: c.alias, patientAlias: c.patientAlias, label: c.label };
@@ -1091,8 +1098,8 @@ export function mountAiAssistantView(container, options = {}) {
         const b = el('button', 'assistant-link-pop-item');
         b.type = 'button';
         b.append(
-          el('strong', 'small', p.label),
-          el('span', 'small muted', p.meta || p.alias),
+          el('span', 'assistant-link-pop-title', p.label),
+          el('span', 'assistant-link-pop-meta', p.meta || (en ? 'Patient file' : 'Dossier patient')),
         );
         b.addEventListener('click', () => {
           session.linkedRecord = { kind: 'patient', id: p.id, alias: p.alias, label: p.label };
@@ -1159,6 +1166,35 @@ export function mountAiAssistantView(container, options = {}) {
     bar.replaceChildren(...chips);
   }
 
+  function renderUsageOverlay() {
+    const host = q('assistant-usage-overlay');
+    if (!host) return;
+    host.hidden = !usageModalOpen;
+    if (!usageModalOpen) {
+      host.replaceChildren();
+      return;
+    }
+    renderUsageAnalyticsPanel(host, {
+      events: usageEvents,
+      state: usageViewState,
+      cqlAccountState,
+      byokConfig: options.getByokConfig?.() ?? {},
+      ragDocsCount: ragDocs.length,
+      en: isEn(),
+      onStateChange: (patch) => {
+        usageViewState = { ...usageViewState, ...patch };
+        renderUsageOverlay();
+      },
+      onRefreshCql: () => { void refreshCqlAccount({ force: true }); },
+      onOpenSettings: () => { options.onOpenAiSettings?.(); },
+      onClose: () => {
+        usageModalOpen = false;
+        renderUsageOverlay();
+        renderUsageWidget();
+      },
+    });
+  }
+
   function renderUsageWidget() {
     const host = q('assistant-usage-widget');
     if (!host) return;
@@ -1166,54 +1202,42 @@ export function mountAiAssistantView(container, options = {}) {
     const byok = options.getByokConfig?.();
     const isLocal = prefs.provider === 'local';
     const hasCqlByok = Boolean(byok?.cqlEnabled && byok?.cqlApiKey);
+    const agg30 = aggregateUsage(usageEvents, { windowKey: '30d' });
 
     const providerStatus = isLocal
       ? (en ? 'Local LLM' : 'Serveur local')
-      : (hasCqlByok ? 'CQL BYOK (CA)' : 'CQL Canada (ZDR)');
+      : (hasCqlByok ? 'CQL BYOK (CA)' : 'CQL Canada');
 
     const openBtn = el('button', 'assistant-usage-main');
     openBtn.type = 'button';
-    openBtn.title = en ? 'Open AI Settings' : 'Ouvrir Paramètres IA';
-    openBtn.addEventListener('click', () => { options.onOpenAiSettings?.(); });
+    openBtn.id = 'assistant-usage-open-btn';
+    openBtn.title = en ? 'Open AI Usage & Quotas' : 'Ouvrir les statistiques et quotas IA';
+    openBtn.setAttribute('aria-expanded', String(usageModalOpen));
+    openBtn.addEventListener('click', () => {
+      usageModalOpen = !usageModalOpen;
+      renderUsageOverlay();
+      renderUsageWidget();
+      if (usageModalOpen) void refreshCqlAccount();
+    });
 
     const topLine = el('div', 'assistant-usage-top');
     topLine.append(
       el('span', `assistant-usage-dot is-${isLocal ? 'local' : (hasCqlByok ? 'byok' : 'proxy')}`),
       el('strong', 'assistant-usage-provider', providerStatus),
+      ICONS.chart(),
     );
 
     const metricLine = el('div', 'assistant-usage-sub small muted');
     if (!isLocal && hasCqlByok && cqlAccountState.ok && cqlAccountState.balance !== null) {
-      metricLine.textContent = en
-        ? `Balance: ${formatCad(cqlAccountState.balance, cqlAccountState.currency)} · ${formatCompactTokens(usageStats.tokens)} tok`
-        : `Solde : ${formatCad(cqlAccountState.balance, cqlAccountState.currency)} · ${formatCompactTokens(usageStats.tokens)} jet.`;
-    } else if (!isLocal && hasCqlByok && cqlAccountState.loading) {
-      metricLine.textContent = en ? 'Checking CQL balance…' : 'Vérification solde CQL…';
+      metricLine.textContent = `${formatCadAmount(cqlAccountState.balance, { en, compact: true })} · ${formatTokensCompact(agg30.totalTokens)} ${en ? 'tok' : 'jet.'}`;
+    } else if (agg30.totalTokens > 0) {
+      metricLine.textContent = `${formatTokensCompact(agg30.totalTokens)} ${en ? 'tok' : 'jet.'} · ${formatCadAmount(agg30.totalCostCad, { en, compact: true })}`;
     } else {
-      const estTxt = usageStats.estCad > 0 ? ` · ~${formatCad(usageStats.estCad)}` : '';
-      metricLine.textContent = en
-        ? `${usageStats.messages} msg · ${formatCompactTokens(usageStats.tokens)} tok${estTxt}`
-        : `${usageStats.messages} msg · ${formatCompactTokens(usageStats.tokens)} jet.${estTxt}`;
+      metricLine.textContent = en ? 'Usage & quotas' : 'Statistiques et quotas';
     }
 
     openBtn.append(topLine, metricLine);
-
-    const children = [openBtn];
-    if (!isLocal && hasCqlByok) {
-      const refBtn = el('button', 'ghost compact-btn assistant-usage-refresh');
-      refBtn.type = 'button';
-      refBtn.id = 'assistant-usage-refresh-btn';
-      refBtn.title = en ? 'Refresh CQL account balance' : 'Actualiser le solde CQL';
-      refBtn.setAttribute('aria-label', refBtn.title);
-      refBtn.append(ICONS.refresh());
-      refBtn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        void refreshCqlAccount({ force: true });
-      });
-      children.push(refBtn);
-    }
-
-    host.replaceChildren(...children);
+    host.replaceChildren(openBtn);
   }
 
   function renderSidebar() {
@@ -1264,7 +1288,10 @@ export function mountAiAssistantView(container, options = {}) {
             form.addEventListener('submit', (ev) => {
               ev.preventDefault();
               const next = inp.value.trim();
-              if (next) s.title = next;
+              if (next) {
+                s.title = next;
+                s.manuallyRenamed = true;
+              }
               renamingSessionId = '';
               renderSidebar();
               renderTopbar();
@@ -1782,9 +1809,12 @@ export function mountAiAssistantView(container, options = {}) {
           reasoning: res.reasoning || '',
           model: res.model || prefs.localModel,
           variant: localVariant.id,
+          providerKey: 'local',
           providerLabel: isEn() ? 'Local server' : 'Serveur local',
           promptTokens: res.usage?.prompt_tokens || 0,
+          cachedTokens: 0,
           completionTokens: res.usage?.completion_tokens || 0,
+          latencyMs: res.latencyMs || 0,
           clinicalReferences: [],
           allergyAlerts: [],
         };
@@ -1814,9 +1844,12 @@ export function mountAiAssistantView(container, options = {}) {
           reasoning: '',
           model: res.model || prefs.cqlModel,
           variant: prefs.cqlVariant,
+          providerKey: 'cql-byok',
           providerLabel: 'CQL BYOK (CA-BC ZDR)',
           promptTokens: res.tokenCounts?.promptTokens || res.usage?.prompt_tokens || 0,
+          cachedTokens: res.tokenCounts?.cachedTokens || 0,
           completionTokens: res.tokenCounts?.completionTokens || res.usage?.completion_tokens || 0,
+          latencyMs: res.latencyMs || 0,
           clinicalReferences: [],
           allergyAlerts: [],
         };
@@ -1850,9 +1883,12 @@ export function mountAiAssistantView(container, options = {}) {
           reasoning: '',
           model: data.model || prefs.cqlModel,
           variant: data.reasoningEffort || prefs.cqlVariant,
+          providerKey: 'cql',
           providerLabel: 'CQL Canada (ZDR)',
           promptTokens: data.tokenUsage?.promptTokens || 0,
+          cachedTokens: data.tokenUsage?.cachedTokens || 0,
           completionTokens: data.tokenUsage?.completionTokens || 0,
+          latencyMs: data.latencyMs || 0,
           clinicalReferences: Array.isArray(data.clinicalReferences) ? data.clinicalReferences : [],
           allergyAlerts: Array.isArray(data.allergyScreening?.alerts) ? data.allergyScreening.alerts : [],
         };
@@ -1872,15 +1908,90 @@ export function mountAiAssistantView(container, options = {}) {
     }
   }
 
+  async function generateSmartSessionTitle(session, scrubbedPrompt, scrubbedReply, language) {
+    if (!session || session.manuallyRenamed || session.autoTitled) return;
+    session.autoTitled = true;
+    const en = language === 'en';
+    const sys = en
+      ? 'Generate a concise, clear 3-to-6-word title summarizing this pharmacy chat. Output ONLY the title, no quotes, no trailing punctuation, no prefix.'
+      : 'Génère un titre clair et concis de 3 à 6 mots résumant cette demande pharmaceutique en français québécois. Réponds UNIQUEMENT par le titre, sans guillemets, sans préfixe ni point final.';
+    const snippet = `Question: ${String(scrubbedPrompt || '').slice(0, 320)}\nRésumé réponse: ${String(scrubbedReply || '').slice(0, 260)}`;
+    const titleMessages = [
+      { role: 'system', content: sys },
+      { role: 'user', content: snippet },
+    ];
+    try {
+      const byok = options.getByokConfig?.();
+      let rawTitle = '';
+      if (prefs.provider === 'local' && prefs.localModel) {
+        const res = await options.callLocalByok?.({
+          config: { ...(byok || {}), localModel: prefs.localModel },
+          messages: titleMessages,
+          model: prefs.localModel,
+          temperature: 0.1,
+          maxTokens: 32,
+          jsonMode: false,
+          timeoutMs: 12_000,
+        });
+        if (res?.ok) rawTitle = res.text || '';
+      } else if (byok?.cqlEnabled && byok?.cqlApiKey) {
+        const res = await options.callCqlByok?.({
+          config: byok,
+          messages: titleMessages,
+          model: 'Digby-Dart-1',
+          reasoningEffort: 'off',
+          temperature: 0.1,
+          maxTokens: 32,
+          jsonMode: false,
+          timeoutMs: 12_000,
+        });
+        if (res?.ok) rawTitle = res.text || '';
+      } else {
+        const fetchAi = options.fetchAiWithTimeout || fetch;
+        const resp = await fetchAi('/api/ai/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            messages: titleMessages,
+            model: 'Digby-Dart-1',
+            reasoningEffort: 'off',
+            language,
+            includeClinicalRag: false,
+          }),
+        }, { timeoutMs: 12_000 });
+        const data = await resp.json().catch(() => null);
+        if (resp.ok && data?.ok) rawTitle = data.text || '';
+      }
+
+      const cleaned = String(rawTitle || '')
+        .split('\n')[0]
+        .replace(/^(?:titre|title)\s*[:–-]\s*/i, '')
+        .replace(/^["'«»`*#\s]+|["'«»`*#.:;\s]+$/g, '')
+        .trim()
+        .slice(0, 60);
+
+      if (cleaned.length >= 3 && !session.manuallyRenamed) {
+        session.title = vaultPrivacySession
+          ? vaultPrivacySession.rehydrateDisplayText(cleaned)
+          : cleaned;
+        renderTopbar();
+        renderSidebar();
+      }
+    } catch {
+      // Keep the smart deterministic fallback title silently.
+    }
+  }
+
   async function sendPrompt(rawText) {
     const clean = String(rawText ?? '').trim();
     if (!clean || busy) return;
     const en = isEn();
     const session = currentSession();
+    const isFirstTurn = session.messages.length === 0;
     await refreshVaultContext();
 
-    if (session.messages.length === 0) {
-      session.title = clean.slice(0, 48) + (clean.length > 48 ? '…' : '');
+    if (isFirstTurn && !session.manuallyRenamed) {
+      session.title = buildSmartFallbackTitle(clean, en);
     }
 
     // Always pseudonymize & scrub prompt + local RAG chunks before any outbound transmission
@@ -1954,13 +2065,20 @@ export function mountAiAssistantView(container, options = {}) {
         clinicalReferences = aiRes.clinicalReferences || [];
         allergyAlerts = aiRes.allergyAlerts || [];
         recordLocalUsage({
-          promptTokens: aiRes.promptTokens,
-          completionTokens: aiRes.completionTokens,
+          sessionId: session.id,
+          provider: aiRes.providerKey || (prefs.provider === 'local' ? 'local' : 'cql'),
           model: aiRes.model,
+          variant: aiRes.variant,
+          promptTokens: aiRes.promptTokens,
+          cachedTokens: aiRes.cachedTokens || 0,
+          completionTokens: aiRes.completionTokens,
+          redactions: totalRedactions,
+          latencyMs: aiRes.latencyMs || 0,
         });
+        const variantLabel = activeThinkingShortLabel();
         metaInfo = en
-          ? `${aiRes.model} (${aiRes.variant}) · ${aiRes.providerLabel} · Zero-PHI (${totalRedactions} scrubbed)${ragNote}`
-          : `${aiRes.model} (${aiRes.variant}) · ${aiRes.providerLabel} · Zéro-PHI (${totalRedactions} pseudonymisé(s))${ragNote}`;
+          ? `${aiRes.model} (${variantLabel}) · ${aiRes.providerLabel} · Zero-PHI (${totalRedactions} scrubbed)${ragNote}`
+          : `${aiRes.model} (${variantLabel}) · ${aiRes.providerLabel} · Zéro-PHI (${totalRedactions} pseudonymisé(s))${ragNote}`;
       } else if (aiRes.aborted) {
         rawReplyText = en ? '_Generation stopped._' : '_Génération interrompue._';
         metaInfo = en ? 'Stopped by user' : 'Interrompu par l’utilisateur';
@@ -1994,6 +2112,10 @@ export function mountAiAssistantView(container, options = {}) {
         allergyAlerts,
         createdAt: Date.now(),
       });
+
+      if (isFirstTurn && aiRes.ok && !session.manuallyRenamed) {
+        void generateSmartSessionTitle(session, scrub.text, displayMarkdown, language);
+      }
     } finally {
       activeAbort = null;
       setBusyState(false);
@@ -2069,6 +2191,8 @@ export function mountAiAssistantView(container, options = {}) {
       const s = currentSession();
       s.messages = [];
       s.title = isEn() ? 'New conversation' : 'Nouvelle conversation';
+      s.autoTitled = false;
+      s.manuallyRenamed = false;
       editingMsgId = '';
       openInfoMsgId = '';
       renderTopbar();
@@ -2146,13 +2270,15 @@ export function mountAiAssistantView(container, options = {}) {
     });
 
     document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && (modelMenuOpen || linkPopoverOpen)) {
+      if (ev.key === 'Escape' && (modelMenuOpen || linkPopoverOpen || usageModalOpen)) {
         modelMenuOpen = false;
         thinkingSubmenuOpen = false;
         linkPopoverOpen = false;
+        usageModalOpen = false;
         renderModelPill();
         renderModelPopover();
         renderLinkPopover();
+        renderUsageOverlay();
         renderTopbar();
       }
     });
@@ -2189,6 +2315,7 @@ export function mountAiAssistantView(container, options = {}) {
     modelMenuOpen = false;
     thinkingSubmenuOpen = false;
     linkPopoverOpen = false;
+    usageModalOpen = false;
     createSession();
     renderTopbar();
     renderModelPill();
@@ -2196,6 +2323,7 @@ export function mountAiAssistantView(container, options = {}) {
     renderRagChips();
     renderSidebar();
     renderUsageWidget();
+    renderUsageOverlay();
     renderMessages();
   }
 
@@ -2217,6 +2345,7 @@ export function mountAiAssistantView(container, options = {}) {
     renderRagChips();
     renderSidebar();
     renderUsageWidget();
+    if (usageModalOpen) renderUsageOverlay();
     renderMessages();
   });
 
